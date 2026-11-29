@@ -173,6 +173,34 @@ describe('checklistEntries: el arte de la tarjeta', () => {
     expect(entry!.egg).toBeUndefined()
   })
 
+  it('la corona usa el huevo de cada guía: el suyo gana, luego la corrección; un Dofus oculto no sale', () => {
+    const egg = (name: string) =>
+      ({
+        id: 1,
+        url: `/media/${name}.png`,
+        filename: `${name}.png`,
+        width: 128,
+        height: 128,
+        sizes: {},
+      }) as unknown as Media
+    const [entry] = checklistEntries([
+      doc({
+        dofusGuide: null,
+        card: {
+          crown: [
+            { egg: egg('propio'), dofus: { image: egg('vulbis') } },
+            { dofus: { image: egg('esmeralda'), correction: { image: egg('corregido') } } },
+            { dofus: { image: egg('turquesa'), correction: { hidden: true } } },
+          ],
+        },
+      }),
+    ])
+    expect(entry!.crown?.map((c) => c.egg.src)).toEqual([
+      expect.stringContaining('propio'),
+      expect.stringContaining('corregido'),
+    ])
+  })
+
   it('sin corona, ninguna', () => {
     const [entry] = checklistEntries([doc({ card: { scene } })])
     expect(entry!.crown).toBeUndefined()
@@ -316,7 +344,7 @@ describe('readChecklists', () => {
     })
     // ...pero solo el color y el objeto del Dofus, con su imagen.
     expect(args.select).toEqual({ color: true, dofus: true, egg: true })
-    expect(withGuide!.dofusGuide).toEqual({ color: '#7fd6c2', dofus: { image: egg } })
+    expect(withGuide!.dofusGuide).toEqual({ color: '#7fd6c2', dofus: { image: egg }, egg: null })
     expect(withoutGuide!.dofusGuide).toBeNull()
   })
 
@@ -371,6 +399,19 @@ describe('readChecklists', () => {
     expect(pending.map((call) => call.collection).sort()).toEqual(['dofus-guides', 'media'])
     for (const call of pending) call.resolve({ docs: [] })
     await read
+  })
+
+  it('el huevo que Torre subió en la guía llega a su checklist y a la corona', async () => {
+    const own = { ...egg, id: 11, url: '/media/huevo-propio.png' }
+    const find = vi.fn(async ({ collection }: { collection: string }) =>
+      collection === 'checklists'
+        ? { docs: [doc({ dofusGuide: 7, card: { crown: [7] } })] }
+        : { docs: [{ ...guide, egg: own }] },
+    )
+    const [entry] = await readChecklists({ find } as unknown as Payload)
+    expect(entry!.dofusGuide).toMatchObject({ egg: own })
+    expect(entry!.card?.crown).toEqual([expect.objectContaining({ egg: own })])
+    expect(checklistEntries([entry!])[0]!.egg?.src).toContain('huevo-propio')
   })
 
   it('sin guías enlazadas no hace la segunda lectura', async () => {
