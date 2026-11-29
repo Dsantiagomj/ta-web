@@ -1,3 +1,6 @@
+import type { CSSProperties } from 'react'
+
+import { ChevronIcon } from '@/components/game/icons'
 import { pageSection } from '@/components/site/nav'
 import { Picture } from '@/components/ui/Picture'
 import type { IndexAchievement, IndexView, IndexZone } from '@/lib/achievements/metalogros'
@@ -72,32 +75,77 @@ export function Tile({ zone }: { zone: IndexZone }) {
   )
 }
 
-/** Exportada para el catálogo /sistema. */
-export function AchievementCard({ achievement }: { achievement: IndexAchievement }) {
+/**
+ * Un logro del panel: una fila de la lista, sin caja, entera un enlace; En preparación, sin
+ * enlace y con su etiqueta.
+ */
+function AchievementRow({ achievement }: { achievement: IndexAchievement }) {
   const inner = (
     <>
-      <span className="well acard__icon" aria-hidden="true">
+      <span className="well arow__icon" aria-hidden="true">
         {achievement.icon && <Picture image={achievement.icon} alt="" />}
       </span>
-      <span className="acard__txt">
-        <span className="acard__n">{achievement.name}</span>
-        {achievement.meta && <span className="acard__m">{achievement.meta}</span>}
-        {achievement.off && <span className="acard__prep">{s.preparing}</span>}
+      <span className="arow__txt">
+        <span className="arow__n">{achievement.name}</span>
+        {achievement.meta && <span className="arow__m">{achievement.meta}</span>}
+        {achievement.off && <span className="arow__prep">{s.preparing}</span>}
       </span>
     </>
   )
   return (
     <li>
       {achievement.href ? (
-        <a className="acard" href={achievement.href}>
+        <a className="arow" href={achievement.href}>
           {inner}
         </a>
       ) : (
-        <div className="acard acard--off" aria-disabled="true">
+        <div className="arow arow--off" aria-disabled="true">
           {inner}
         </div>
       )}
     </li>
+  )
+}
+
+/**
+ * Los logros de una zona: una columna en el móvil y dos desde 40rem de panel, que se leen de
+ * arriba abajo (--rows filas, como «Las misiones, en orden»). Exportada para /sistema.
+ */
+export function AchievementList({ achievements }: { achievements: IndexAchievement[] }) {
+  return (
+    <ul
+      className="alist"
+      role="list"
+      style={{ '--rows': Math.ceil(achievements.length / 2) } as CSSProperties}
+    >
+      {achievements.map((achievement) => (
+        <AchievementRow key={achievement.name} achievement={achievement} />
+      ))}
+    </ul>
+  )
+}
+
+/**
+ * Las guías sueltas de una zona, en un <details> nativo: plegado si son muchas
+ * (zone.guidesFolded), abierto si no. Exportada para /sistema.
+ */
+export function ZoneGuides({ zone }: { zone: IndexZone }) {
+  return (
+    <details className="zmore" open={!zone.guidesFolded}>
+      <summary className="zmore__s">
+        <h3 className="zmore__k">{zone.achievements.length ? s.otherGuides : s.guides}</h3>
+        <ChevronIcon className="zmore__chev" />
+      </summary>
+      <ul className="zone__guides" role="list">
+        {zone.guides.map((guide) => (
+          <li key={guide.href}>
+            <a className="idx__link" href={guide.href}>
+              {guide.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
   )
 }
 
@@ -115,27 +163,8 @@ function ZoneDetail({ zone }: { zone: IndexZone }) {
           {zone.prep && <p className="zone__prep">{zone.prep}</p>}
         </div>
       </header>
-      {zone.achievements.length > 0 && (
-        <ul className="acards" role="list">
-          {zone.achievements.map((achievement) => (
-            <AchievementCard key={achievement.name} achievement={achievement} />
-          ))}
-        </ul>
-      )}
-      {zone.guides.length > 0 && (
-        <>
-          <h3 className="zone__sub">{zone.achievements.length ? s.otherGuides : s.guides}</h3>
-          <ul className="zone__guides" role="list">
-            {zone.guides.map((guide) => (
-              <li key={guide.href}>
-                <a className="idx__link" href={guide.href}>
-                  {guide.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      {zone.achievements.length > 0 && <AchievementList achievements={zone.achievements} />}
+      {zone.guides.length > 0 && <ZoneGuides zone={zone} />}
     </section>
   )
 }

@@ -87,6 +87,8 @@ export interface IndexZone {
   prep?: string
   achievements: IndexAchievement[]
   guides: { name: string; href: string }[]
+  /** «Otras guías» empieza plegada: tiene más de GUIDES_FOLD_AFTER guías. */
+  guidesFolded: boolean
 }
 
 export interface IndexView {
@@ -94,6 +96,9 @@ export interface IndexView {
   sections: { key: GroupSection; title: string; description: string; zones: IndexZone[] }[]
   search: IndexSearchData
 }
+
+/** Con más guías que estas, «Otras guías» del panel empieza plegada (Alineamiento tiene 235). */
+export const GUIDES_FOLD_AFTER = 12
 
 const s = metalogrosStrings
 const relationId = (value: Relation<{ id: number }>) =>
@@ -187,6 +192,7 @@ export function metalogrosIndexView(data: IndexData): IndexView {
       }),
       achievements,
       guides,
+      guidesFolded: guides.length > GUIDES_FOLD_AFTER,
     })
   }
 

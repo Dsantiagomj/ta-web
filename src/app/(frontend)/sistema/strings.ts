@@ -62,7 +62,7 @@ export const catalogStrings = {
     wells:
       'Los iconos del juego en su rombo: el marco toma el color de lo que llevan (la XP en el tono 3, los kamas en el 2, el combate y la mazmorra en el 1) y el resto, el neutro. El último, sin icono, queda vacío.',
     cards:
-      'Un panel; las fichas del índice de metalogros (con su PNJ y la capa de brillo que en el índice sigue al ratón; solo con el icono de su logro; apagada) y sus tarjetas de logro; y el logro anterior y el siguiente de una página de logro, el siguiente En preparación.',
+      'Un panel; las fichas del índice de metalogros (con su PNJ y la capa de brillo que en el índice sigue al ratón; solo con el icono de su logro; apagada), los logros de su panel en filas (uno En preparación) y sus «Otras guías» plegadas, que se abren al pulsar; y el logro anterior y el siguiente de una página de logro, el siguiente En preparación.',
     theme:
       'El botón de la cabecera con el sombrero en el acento del tema; su menú lista los cuatro temas gratis. Aquí no se abre: lo abre la isla de la cabecera.',
     eggs: 'El huevo de la cabecera de una checklist sin empezar, a medias y terminada (data-ck-state): apagado y flotando hasta el 100 %, encendido con su brillo al terminar.',

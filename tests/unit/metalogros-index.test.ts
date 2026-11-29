@@ -178,6 +178,22 @@ describe('metalogrosIndexView', () => {
     ])
   })
 
+  it('«Otras guías» empieza plegada con más de 12 guías y abierta con 12 o menos', () => {
+    expect(zone('Alineamiento').guidesFolded).toBe(false)
+    expect(zone('Astrub').guidesFolded).toBe(false)
+    const many = (count: number) => {
+      const input = data()
+      const ids = Array.from({ length: count }, (_, index) => 100 + index)
+      input.groups.find((group) => group.name === 'Alineamiento')!.guides = ids
+      for (const id of ids) input.guides.set(id, { title: `Guía ${id}`, slug: `guia-${id}` })
+      return metalogrosIndexView(input)
+        .sections.flatMap((section) => section.zones)
+        .find((z) => z.name === 'Alineamiento')!
+    }
+    expect(many(12).guidesFolded).toBe(false)
+    expect(many(13).guidesFolded).toBe(true)
+  })
+
   it('los datos de la búsqueda: zonas, logros y misiones, con lo apagado marcado', () => {
     expect(view.search.z).toContainEqual(['Misiones de templo', 'misiones-de-templo', '', 1])
     expect(view.search.a).toContainEqual([
