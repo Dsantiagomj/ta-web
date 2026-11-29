@@ -47,6 +47,14 @@ export const clearOnDuplicate: FieldHook = () => null
 /** El mismo permiso para un campo: un editor lo ve, pero no lo cambia. */
 export const isAdminField: FieldAccess = ({ req: { user } }) => isAdminUser(user)
 
+/**
+ * Una marca de importación (`originalUrl`, `importSnapshot`) solo la cambia un
+ * administrador: un editor que la vaciara por la API borraría después lo importado, o haría
+ * que la importación siguiente lo tratara como sin foto. Payload deja el valor guardado. La
+ * importación escribe sin cuenta, y una copia la pierde igual (`clearOnDuplicate`).
+ */
+export const importMarkerAccess = { update: isAdminField }
+
 /** Un administrador, todas las cuentas; un editor, solo la suya. */
 export const adminOrSelf: Access = ({ req: { user } }) => {
   if (!user) return false

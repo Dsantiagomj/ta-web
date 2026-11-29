@@ -1,6 +1,6 @@
 import type { GlobalAfterChangeHook, GlobalConfig } from 'payload'
 
-import { isPanelUser } from '../collections/editorial-access'
+import { importMarkerAccess, isPanelUser } from '../collections/editorial-access'
 import { revalidateChecklists } from '../collections/revalidate-guides'
 import { panelStrings } from '../lib/admin/strings'
 import { checklistStrings } from '../lib/checklists/strings'
@@ -80,6 +80,7 @@ export const ChecklistsIndex: GlobalConfig = {
       // Ni en el panel ni en la API pública: solo la lee la importación (showHiddenFields).
       name: 'importSnapshot',
       type: 'json',
+      access: importMarkerAccess,
       hidden: true,
     },
   ],

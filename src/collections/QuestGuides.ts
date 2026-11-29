@@ -18,6 +18,7 @@ import {
   clearOnDuplicate,
   isPanelUser,
   readPublishedOrAll,
+  importMarkerAccess,
 } from './editorial-access'
 import { originalUrlAdmin, validateOptionalUrl } from './Media'
 import { fillFromQuest } from './quest-guide-autofill'
@@ -502,6 +503,7 @@ export const QuestGuides: CollectionConfig = {
       label: panelStrings.originalUrl.label,
       type: 'text',
       validate: validateOptionalUrl,
+      access: importMarkerAccess,
       // La copia es del editor que la hace, no de la importación (A-15).
       hooks: { beforeDuplicate: [clearOnDuplicate] },
       admin: { ...originalUrlAdmin, position: 'sidebar' },
@@ -512,6 +514,7 @@ export const QuestGuides: CollectionConfig = {
       // ya no coincide lo cambió Torre y no se toca. La copia es del editor que la hace.
       name: 'importSnapshot',
       type: 'json',
+      access: importMarkerAccess,
       hooks: { beforeDuplicate: [clearOnDuplicate] },
       admin: { hidden: true },
     },
