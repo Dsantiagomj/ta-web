@@ -21,6 +21,17 @@ export interface CrawlOptions {
 
 export const USER_AGENT = 'Mozilla/5.0 (compatible; ta-web-inventario)'
 
+/**
+ * Si el estado final de una página cuenta como bajada. Una página, una redirección, un 404 o un
+ * 410 son estados reales de la página; cualquier otro 4xx o 5xx (un 429 que agotó los
+ * reintentos), o no responder, es un fallo: no vale como inventario y la siguiente pasada la
+ * vuelve a bajar.
+ */
+export function pageDownloaded(finalStatus: number): boolean {
+  if (finalStatus === 404 || finalStatus === 410) return true
+  return finalStatus >= 200 && finalStatus < 400
+}
+
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 interface Response1 {

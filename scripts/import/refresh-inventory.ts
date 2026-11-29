@@ -12,7 +12,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { fetchPage } from './inventory/crawl.ts'
+import { fetchPage, pageDownloaded } from './inventory/crawl.ts'
 import { inventoryReport, pageFileSlug, sitemapPaths, SITE } from './inventory/pages.ts'
 import { compareInventories } from './inventory/read.ts'
 
@@ -64,9 +64,10 @@ const readText = (file: string) =>
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 const meta = JSON.parse((await readText(metaFile)) ?? '{}') as Record<string, MetaEntry>
-// Una página que dio un 5xx o no respondió se vuelve a bajar en la siguiente pasada.
+// Una página que falló (un 429, otro 4xx salvo 404 y 410, un 5xx o sin respuesta) se vuelve a
+// bajar en la siguiente pasada.
 const fetched = (entry: MetaEntry | undefined) =>
-  entry !== undefined && entry.final_status > 0 && entry.final_status < 500
+  entry !== undefined && pageDownloaded(entry.final_status)
 
 let failed: string[] = []
 if (!args.includes('--compare-only')) {
@@ -82,7 +83,10 @@ if (!args.includes('--compare-only')) {
     if (index > 0) await sleep(delay)
     try {
       const page = await fetchPage(pathname)
-      await writeFile(path.join(pagesDir, `${pageFileSlug(pathname)}.html`), page.html)
+      // El cuerpo de un error no es la página: no se guarda como tal.
+      if (pageDownloaded(page.finalStatus)) {
+        await writeFile(path.join(pagesDir, `${pageFileSlug(pathname)}.html`), page.html)
+      }
       meta[pathname] = {
         status: page.status,
         final_status: page.finalStatus,
@@ -90,7 +94,7 @@ if (!args.includes('--compare-only')) {
         bytes: Buffer.byteLength(page.html),
         fetched_at: new Date().toISOString(),
       }
-      if (page.finalStatus >= 500) failed.push(`${pathname} (${page.finalStatus})`)
+      if (!pageDownloaded(page.finalStatus)) failed.push(`${pathname} (${page.finalStatus})`)
     } catch (error) {
       failed.push(`${pathname} (${(error as Error).message})`)
       meta[pathname] = { status: -1, final_status: -1, redirects: [], bytes: 0 }

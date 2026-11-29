@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { fetchPage } from '../../scripts/import/inventory/crawl'
+import { fetchPage, pageDownloaded } from '../../scripts/import/inventory/crawl'
 import {
   comparePage,
   inventoryReport,
@@ -102,6 +102,17 @@ describe('inventoryReport', () => {
         'quedaron sin texto: 0 · Nuevas en el sitemap: 1 · Fuera del sitemap: 0',
     )
     expect(lines).toContain('- /nueva «Se busca: Boorro | Descubre ahora»: 0 → 1 palabras')
+  })
+})
+
+describe('pageDownloaded', () => {
+  it.each([200, 301, 302, 404, 410])('%i es un estado de la página: no se repite', (status) => {
+    expect(pageDownloaded(status)).toBe(true)
+  })
+
+  // Un 429 o un 403 que agotan los reintentos guardarían el cuerpo del error como la página.
+  it.each([-1, 0, 400, 401, 403, 429, 500, 503])('%i es un fallo: se repite', (status) => {
+    expect(pageDownloaded(status)).toBe(false)
   })
 })
 
