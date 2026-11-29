@@ -131,7 +131,7 @@ export const AchievementGroups: CollectionConfig = {
       admin: {
         description:
           'Guías que no son de ningún logro, en este orden. Un metalogro puede tener solo guías ' +
-          '(Alineamiento).',
+          '(Misiones de templo).',
       },
     },
   ]),

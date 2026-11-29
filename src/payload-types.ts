@@ -1129,7 +1129,7 @@ export interface AchievementGroup {
     [k: string]: unknown;
   } | null;
   /**
-   * Guías que no son de ningún logro, en este orden. Un metalogro puede tener solo guías (Alineamiento).
+   * Guías que no son de ningún logro, en este orden. Un metalogro puede tener solo guías (Misiones de templo).
    */
   guides?: (number | QuestGuide)[] | null;
   updatedAt: string;
