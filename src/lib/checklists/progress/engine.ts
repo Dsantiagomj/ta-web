@@ -14,7 +14,7 @@
 // paso que lo cierra. Una madre cuya hija para en el paso espera en el objetivo donde empieza
 // la hija (PARENT de silvestre-checklist).
 import type { ChecklistIslandData } from '../page'
-import { ownedParts, type Progress, type QuestEntry } from './store'
+import { ownedParts, PREREQUISITE_PART, type Progress, type QuestEntry } from './store'
 
 type Kind = 'mandatory' | 'optional' | 'take'
 
@@ -554,9 +554,19 @@ export interface ResetChoice {
 }
 
 /**
+ * Lo conseguido es de esta checklist: lo de uno de sus pasos, o un objeto de sus Objetos
+ * (`whole`) marcado entero o para sus prerrequisitos («#pre»).
+ */
+export function ownedInChecklist(key: string, m: ChecklistModel, whole: Set<string>): boolean {
+  const [item, step] = ownedParts(key)
+  if (step === PREREQUISITE_PART) return whole.has(item)
+  return step ? m.index.has(step) : whole.has(key)
+}
+
+/**
  * Borra lo de esta checklist que se elija: sus pasos y las misiones que terminó, sus
- * prerrequisitos y los objetos de sus pasos (`wholeKeys`: los suyos marcados enteros). Lo de
- * las demás checklists no se toca.
+ * prerrequisitos y los objetos de sus pasos y de sus prerrequisitos (`wholeKeys`: los de sus
+ * Objetos). Lo de las demás checklists no se toca.
  */
 export function resetChecklist(
   p: Progress,
@@ -580,8 +590,7 @@ export function resetChecklist(
   if (choice.owned) {
     const whole = new Set(wholeKeys)
     for (const key of Object.keys(next.owned)) {
-      const step = ownedParts(key)[1]
-      if (step ? m.index.has(step) : whole.has(key)) delete next.owned[key]
+      if (ownedInChecklist(key, m, whole)) delete next.owned[key]
     }
   }
   return next
