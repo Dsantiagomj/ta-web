@@ -293,6 +293,85 @@ describe('gameImageTargets', () => {
     }
   })
 
+  it('lo que Torre enlaza a mano en una guía de Dofus: su Dofus, Necesitarás y combates', async () => {
+    const guide = await payload.create({
+      collection: 'dofus-guides',
+      data: {
+        name: 'Dofus de prueba de imágenes',
+        slug: 'dofus-prueba-imagenes',
+        order: 990,
+        state: 'preparing',
+        dofus: items[0]!.id,
+        needs: {
+          groups: [
+            {
+              name: 'recursos',
+              rows: [{ blockType: 'needItem', item: items[1]!.id, quantity: 3 }],
+            },
+          ],
+        },
+        body: [
+          {
+            blockType: 'step',
+            body: [{ blockType: 'fight', monsters: [{ monster: monster.id, quantity: 1 }] }],
+          },
+        ],
+      },
+      draft: true,
+      depth: 0,
+    })
+    try {
+      const targets = await gameImageTargets(payload)
+      expect(targets.items).toEqual(expect.arrayContaining([items[0]!.id, items[1]!.id]))
+      expect(targets.monsters).toContain(monster.id)
+    } finally {
+      await payload.delete({ collection: 'dofus-guides', id: guide.id })
+    }
+  })
+
+  it('los objetos de Necesitarás y los jefes de los pasos de una checklist', async () => {
+    const checklist = await payload.create({
+      collection: 'checklists',
+      data: {
+        name: 'Checklist de prueba de imágenes',
+        slug: 'checklist-prueba-imagenes',
+        order: 990,
+        steps: [{ needs: [{ item: items[1]!.id, quantity: 2 }], bosses: [monster.id] }],
+      },
+      draft: true,
+      depth: 0,
+    })
+    try {
+      const targets = await gameImageTargets(payload)
+      expect(targets.items).toContain(items[1]!.id)
+      expect(targets.monsters).toContain(monster.id)
+    } finally {
+      await payload.delete({ collection: 'checklists', id: checklist.id })
+    }
+  })
+
+  it.each(['pages', 'class-pages', 'dungeon-pages'] as const)(
+    'los monstruos de los combates de %s',
+    async (collection) => {
+      const page = await payload.create({
+        collection,
+        data: {
+          title: 'Página de prueba de imágenes',
+          slug: `${collection}-prueba-imagenes`,
+          state: 'preparing',
+          body: [{ blockType: 'fight', monsters: [{ monster: monster.id, quantity: 2 }] }],
+        },
+        draft: true,
+        depth: 0,
+      })
+      try {
+        expect((await gameImageTargets(payload)).monsters).toContain(monster.id)
+      } finally {
+        await payload.delete({ collection, id: page.id })
+      }
+    },
+  )
+
   it('el monstruo que representa a un metalogro', async () => {
     const group = await payload.create({
       collection: 'achievement-groups',

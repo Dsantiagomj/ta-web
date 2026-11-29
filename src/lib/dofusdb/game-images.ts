@@ -199,13 +199,46 @@ function fightMonsters(blocks: BodyBlock[] | null | undefined): number[] {
   )
 }
 
+const addRelation = (set: Set<number>, value: unknown) => {
+  if (typeof value === 'number') set.add(value)
+  else if (typeof (value as { id?: unknown } | null)?.id === 'number') {
+    set.add((value as { id: number }).id)
+  }
+}
+
+/**
+ * Los objetos y monstruos que Torre enlaza a mano en un documento, a cualquier profundidad:
+ * `item` en Necesitarás, `monster` en los bloques Combate (también dentro de los pasos) y en
+ * las almas, y `bosses` en los pasos de una checklist. Lo que guardó la importación no cuenta.
+ */
+function collectGameLinks(value: unknown, items: Set<number>, monsters: Set<number>): void {
+  if (Array.isArray(value)) {
+    for (const entry of value) collectGameLinks(entry, items, monsters)
+    return
+  }
+  if (value == null || typeof value !== 'object') return
+  for (const [key, entry] of Object.entries(value)) {
+    if (key === 'importSnapshot') continue
+    if (key === 'item') addRelation(items, entry)
+    else if (key === 'monster') addRelation(monsters, entry)
+    else if (key === 'bosses' && Array.isArray(entry)) {
+      for (const boss of entry) addRelation(monsters, boss)
+    } else collectGameLinks(entry, items, monsters)
+  }
+}
+
+/** Las colecciones de Torre que enlazan objetos o monstruos y que ningún hook importa. */
+const HAND_LINKED = ['dofus-guides', 'checklists', 'pages', 'class-pages', 'dungeon-pages'] as const
+
 /**
  * Lo que pinta alguna página: los objetos de las recompensas (también por tramo de nivel) y
  * requisitos de las misiones,
  * los de las recompensas de los logros y de sus páginas, los que piden las guías en su
  * resumen, y los
  * monstruos de los requisitos de las misiones, de los combates de las guías, los que
- * representan a un metalogro y los jefes de las mazmorras. Solo esos: el catálogo entero son decenas de miles de objetos.
+ * representan a un metalogro y los jefes de las mazmorras. Y lo que Torre enlaza a mano en las
+ * guías de Dofus, las checklists y las páginas del sitio, de clase y de mazmorra. Solo esos: el
+ * catálogo entero son decenas de miles de objetos.
  */
 export async function gameImageTargets(
   payload: Payload,
@@ -298,6 +331,21 @@ export async function gameImageTargets(
       for (const id of relationIds(tier.items, 'item')) items.add(id)
     }
     for (const id of fightMonsters(guide.body as BodyBlock[])) monsters.add(id)
+  }
+  // Borradores incluidos, como las guías: lo que Torre enlaza tiene imagen antes de publicar.
+  for (const collection of HAND_LINKED) {
+    const { docs } = await payload.find({
+      collection,
+      pagination: false,
+      depth: 0,
+      draft: true,
+      overrideAccess: true,
+    })
+    for (const doc of docs) {
+      // El Dofus de una guía es un objeto; el `dofus` de un paso es una guía de Dofus.
+      if (collection === 'dofus-guides') addRelation(items, (doc as { dofus?: unknown }).dofus)
+      collectGameLinks(doc, items, monsters)
+    }
   }
   return { items: [...items], monsters: [...monsters] }
 }
