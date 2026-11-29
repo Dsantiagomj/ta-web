@@ -1378,6 +1378,13 @@ a.ck-q__t:focus-visible {
   cursor: pointer;
 }
 
+/* En la hoja, la × va arriba a la derecha, sobre el paso: el paso empieza debajo de ella y su
+   título no pasa por debajo («Un ciudadano modelo» a 390px). Se baja el paso entero y no se
+   estrecha el título: uno corto al lado del icono quedaría una palabra por línea. */
+.ck-sheet .ck-step__scroll {
+  padding-top: 1.875rem;
+}
+
 .ck-x:hover {
   background: var(--color-raised);
   color: var(--color-ink);
