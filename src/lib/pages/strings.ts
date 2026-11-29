@@ -9,7 +9,7 @@ export const sitePageStrings = {
     tabs: { content: 'Contenido', seo: 'SEO' },
     titleDescription: 'El título grande de la página.',
     slugDescription:
-      'La de la página, la misma que en tu web: emote-sealar-con-el-dedo. Si la cambias en una ' +
+      'La de la página, la misma que en tu web: emote-senalar-con-el-dedo. Si la cambias en una ' +
       'página publicada, los enlaces que la gente guardó dejan de funcionar.',
     stateDescription:
       'Publicada: se abre en su dirección. En preparación: no se abre aquí; si tiene «Enlace en ' +
