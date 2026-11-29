@@ -56,6 +56,9 @@ describe('ciScope', () => {
     [['.github/actions/setup/action.yml']],
     [['tests/e2e/guia.spec.ts']],
     [['tests/e2e/seed/guides.ts']],
+    // Los fondos de zona que siembran las E2E y Lighthouse (tests/e2e/seed/).
+    [['tests/fixtures/zones/astrub.jpg']],
+    [['tests/fixtures/zones/anutropia.jpg', 'tests/fixtures/dofusdb/quest.json']],
     [['tests/e2e-dev-gate/x.spec.ts']],
     [['scripts/seed-e2e.ts']],
     [['scripts/lhci.ts']],
