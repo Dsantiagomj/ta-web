@@ -57,31 +57,33 @@ test.describe('índice de metalogros', () => {
     expect(look.radius).toBeCloseTo(0.5)
   })
 
-  test('los logros del panel son una lista: una columna en el móvil y dos de arriba abajo a 1440px', async ({
-    page,
-  }) => {
-    for (const [width, columns] of [
-      [390, 1],
-      [1440, 2],
-    ] as const) {
+  for (const [width, columns] of [
+    [390, 1],
+    [1440, 2],
+  ] as const) {
+    test(`los logros del panel son una lista: ${columns === 1 ? 'una columna' : 'dos columnas de arriba abajo'} a ${width}px`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto(`${url}#astrub`)
       const panel = page.getByRole('region', { name: logro.group.name })
       const rows = panel.locator('.alist > li')
       // Los tres logros sembrados: el anterior, el del logro y el En preparación.
       await expect(rows).toHaveCount(3)
-      const boxes = await rows.evaluateAll((items) =>
-        items.map((item) => {
-          const box = item.getBoundingClientRect()
-          return { x: Math.round(box.x), y: Math.round(box.y) }
-        }),
-      )
-      expect(new Set(boxes.map((box) => box.x)).size, `${width}px`).toBe(columns)
+      const boxes = () =>
+        rows.evaluateAll((items) =>
+          items.map((item) => {
+            const box = item.getBoundingClientRect()
+            return { x: Math.round(box.x), y: Math.round(box.y) }
+          }),
+        )
+      await expect.poll(async () => new Set((await boxes()).map((box) => box.x)).size).toBe(columns)
       if (columns === 2) {
         // De arriba abajo: los dos primeros en la primera columna, el tercero arriba de la segunda.
-        expect(boxes[0]!.x).toBe(boxes[1]!.x)
-        expect(boxes[2]!.x).toBeGreaterThan(boxes[0]!.x)
-        expect(boxes[2]!.y).toBe(boxes[0]!.y)
+        const [first, second, third] = await boxes()
+        expect(second!.x).toBe(first!.x)
+        expect(third!.x).toBeGreaterThan(first!.x)
+        expect(third!.y).toBe(first!.y)
       }
       // Filas sin caja: solo la línea de debajo, y al menos 64px de alto.
       const row = panel.locator('.alist .arow').first()
@@ -91,8 +93,8 @@ test.describe('índice de metalogros', () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         width,
       )
-    }
-  })
+    })
+  }
 
   test('cinco fichas por fila a 1024px y seis a 1440px', async ({ page }) => {
     for (const [width, columns] of [
