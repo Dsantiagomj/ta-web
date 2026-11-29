@@ -10,7 +10,13 @@ import {
   stateField,
 } from './achievement-fields'
 import { refuseReferencedDelete } from './delete-guard'
-import { lockedOnceSet, isAdmin, isPanelUser, readPublishedOrAll } from './editorial-access'
+import {
+  importMarkerAccess,
+  isAdmin,
+  isPanelUser,
+  lockedOnceSet,
+  readPublishedOrAll,
+} from './editorial-access'
 import { proseEditor } from './prose-editor'
 import {
   revalidateAchievementPagesAfterChange,
@@ -254,6 +260,7 @@ export const AchievementPages: CollectionConfig = {
       // (scripts/import/achievements/load-prose.ts).
       name: 'importSnapshot',
       type: 'json',
+      access: importMarkerAccess,
       admin: { hidden: true },
     },
     // «Actualizado el»: cuándo publicó Torre un cambio del contenido (D-03).

@@ -20,6 +20,9 @@ async function cleanUp() {
   for (const collection of [
     'checklists',
     'dofus-guides',
+    'pages',
+    'class-pages',
+    'dungeon-pages',
     'achievement-pages',
     'achievement-groups',
     'quest-guides',
@@ -218,6 +221,108 @@ describe('lo importado y sus copias', () => {
       where: { id: { equals: guide.id } },
     })
     expect(count.totalDocs).toBe(0)
+  })
+})
+
+/** Las marcas de importación que decide quién borra o qué rehace la importación. */
+const MARKERS: [CollectionSlug, string, unknown, () => Promise<Record<string, unknown>>][] = [
+  [
+    'quest-guides',
+    'originalUrl',
+    'https://www.torrentearcano.com/guia-marcada',
+    editorial['quest-guides']!,
+  ],
+  ['quest-guides', 'importSnapshot', { title: 'Guía marcada' }, editorial['quest-guides']!],
+  ['dofus-guides', 'importSnapshot', { name: 'Dofus marcado' }, editorial['dofus-guides']!],
+  ['checklists', 'importSnapshot', { name: 'Checklist marcada' }, editorial.checklists!],
+  [
+    'achievement-pages',
+    'importSnapshot',
+    { intro: 'Prosa marcada' },
+    editorial['achievement-pages']!,
+  ],
+  ...(['pages', 'class-pages', 'dungeon-pages'] as const).map(
+    (collection) =>
+      [
+        collection,
+        'importSnapshot',
+        { title: 'Página marcada' },
+        async () => ({ title: 'Página de prueba', slug: nextSlug(), state: 'preparing' }),
+      ] as [CollectionSlug, string, unknown, () => Promise<Record<string, unknown>>],
+  ),
+]
+
+describe.each(MARKERS)('la marca de importación de %s (%s)', (collection, marker, value, data) => {
+  const imported = async () =>
+    (await payload.create({
+      collection,
+      data: { ...(await data()), [marker]: value } as never,
+    })) as unknown as { id: number } & Record<string, unknown>
+  const stored = async (id: number) => {
+    const doc = await payload.findByID({ collection, id, depth: 0, draft: true })
+    return (doc as unknown as Record<string, unknown>)[marker]
+  }
+
+  it('un editor no la vacía para poder borrarlo después', async () => {
+    const doc = await imported()
+    for (const empty of marker === 'originalUrl' ? ['', null] : [null]) {
+      await payload.update({
+        collection,
+        id: doc.id,
+        data: { [marker]: empty } as never,
+        user: editor,
+        overrideAccess: false,
+      })
+      expect(await stored(doc.id)).toEqual(value)
+    }
+    if (marker === 'originalUrl' || collection !== 'quest-guides') {
+      await expect(
+        payload.delete({ collection, id: doc.id, user: editor, overrideAccess: false }),
+      ).rejects.toThrow()
+    }
+    await payload.delete({ collection, id: doc.id, user: admin, overrideAccess: false })
+  })
+
+  it('un administrador sí la cambia', async () => {
+    const doc = await imported()
+    await payload.update({
+      collection,
+      id: doc.id,
+      data: { [marker]: null } as never,
+      user: admin,
+      overrideAccess: false,
+    })
+    expect((await stored(doc.id)) ?? null).toBeNull()
+    await payload.delete({ collection, id: doc.id, user: admin, overrideAccess: false })
+  })
+})
+
+describe('la marca de importación del índice de checklists', () => {
+  it('un editor no la vacía; un administrador, sí', async () => {
+    const snapshot = { teaserName: 'Huevo marcado' }
+    await payload.updateGlobal({ slug: 'checklists-index', data: { importSnapshot: snapshot } })
+    const stored = async () =>
+      (await payload.findGlobal({ slug: 'checklists-index', showHiddenFields: true }))
+        .importSnapshot
+    try {
+      await payload.updateGlobal({
+        slug: 'checklists-index',
+        data: { importSnapshot: null },
+        user: editor,
+        overrideAccess: false,
+      })
+      expect(await stored()).toEqual(snapshot)
+
+      await payload.updateGlobal({
+        slug: 'checklists-index',
+        data: { importSnapshot: null },
+        user: admin,
+        overrideAccess: false,
+      })
+      expect((await stored()) ?? null).toBeNull()
+    } finally {
+      await payload.updateGlobal({ slug: 'checklists-index', data: { importSnapshot: null } })
+    }
   })
 })
 

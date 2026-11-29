@@ -16,6 +16,7 @@ import {
   clearOnDuplicate,
   isPanelUser,
   readPublishedOrAll,
+  importMarkerAccess,
 } from './editorial-access'
 import { validateOptionalUrl } from './Media'
 import { validateSlug } from './QuestGuides'
@@ -151,6 +152,7 @@ export const Pages: CollectionConfig = {
       // que ya no coincide lo cambió Torre y no se toca. La copia es del editor que la hace.
       name: 'importSnapshot',
       type: 'json',
+      access: importMarkerAccess,
       hooks: { beforeDuplicate: [clearOnDuplicate] },
       admin: { hidden: true },
     },

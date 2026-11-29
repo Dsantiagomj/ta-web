@@ -20,6 +20,7 @@ import {
   clearOnDuplicate,
   isPanelUser,
   readPublishedOrAll,
+  importMarkerAccess,
 } from './editorial-access'
 import { originalUrlAdmin, validateOptionalUrl } from './Media'
 import { validateSlug } from './QuestGuides'
@@ -549,6 +550,7 @@ export const DofusGuides: CollectionConfig = {
       // coincide lo cambió Torre y no se toca (scripts/import/dofus-guides/load.ts).
       name: 'importSnapshot',
       type: 'json',
+      access: importMarkerAccess,
       hooks: { beforeDuplicate: [clearOnDuplicate] },
       admin: { hidden: true },
     },
