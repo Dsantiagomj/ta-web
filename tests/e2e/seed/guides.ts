@@ -159,6 +159,14 @@ export const seedGuide = {
     'Combate: protege a las anutrof',
     'Escolta a las anutrof',
     'Vuelve con Hupe Esse',
+    'Sal de la mina',
+  ],
+  // El paso 5 acaba con una coordenada por párrafo y una captura de cada una: cada chip va
+  // sobre su captura (DESIGN.md, Steps). La primera son las X e Y del paso; la segunda
+  // captura es la alta (tallImage).
+  exits: [
+    { x: 2, y: -15 },
+    { x: 5, y: -18 },
   ],
   tips: 'En la preparación del combate, ordénalas lo más lejos posible.',
   outro: 'Aquí termina la misión. Espero haberte ayudado.',
@@ -653,6 +661,23 @@ export async function seedGuides(payload: Payload): Promise<void> {
               { blockType: 'image', image: image.id },
               { blockType: 'image', image: secondImage.id },
               { blockType: 'image', image: image.id },
+              { blockType: 'image', image: tallImage.id },
+            ],
+          },
+          {
+            blockType: 'step',
+            x: seedGuide.exits[0]!.x,
+            y: seedGuide.exits[0]!.y,
+            body: [
+              {
+                blockType: 'richText',
+                content: richText(
+                  paragraph(text('Sal de la mina por cualquiera de sus dos salidas:')),
+                  ...seedGuide.exits.map(({ x, y }) => paragraph(text(`[${x},${y}]`))),
+                ),
+              },
+              { blockType: 'image', image: image.id },
+              // Alta: va entera también con su coordenada encima.
               { blockType: 'image', image: tallImage.id },
             ],
           },

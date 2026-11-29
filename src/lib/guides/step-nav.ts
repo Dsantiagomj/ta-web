@@ -26,14 +26,22 @@ function textCoordinates(nodes: LexicalNode[]): Coordinates[] {
   )
 }
 
+/** Las coordenadas que la prosa del paso pasó a sus capturas (coordinatesOverShots). */
+function shotCoordinates(step: GuideStep): Coordinates[] {
+  return step.blocks.flatMap((block) =>
+    block.kind === 'image' && block.coordinates ? [block.coordinates] : [],
+  )
+}
+
 /**
  * Las coordenadas del paso como chip al principio de su contenido, solo si su texto no
- * las nombra ya: así un paso con X e Y puestas en el panel no las pierde.
+ * las nombra ya: así un paso con X e Y puestas en el panel no las pierde. Las que van
+ * sobre una captura cuentan como nombradas, se mire el paso antes o después de moverlas.
  */
 export function stepPin(step: GuideStep): Coordinates | undefined {
   const own = step.coordinates
   if (!own) return undefined
-  const named = textCoordinates(stepTextNodes(step)).some(
+  const named = [...textCoordinates(stepTextNodes(step)), ...shotCoordinates(step)].some(
     (found) => found.x === own.x && found.y === own.y,
   )
   return named ? undefined : own
