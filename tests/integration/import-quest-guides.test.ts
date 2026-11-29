@@ -169,6 +169,17 @@ describe('carga de guías importadas de Squarespace', () => {
     await payload.destroy()
   })
 
+  it('en seco cuenta lo que haría y no escribe, no baja ni sube nada', async () => {
+    const guides = converted()
+    const result = await loadQuestGuides(payload, guides, { fetchImage, dryRun: true })
+
+    expect(result.guides).toEqual({ created: 5, updated: 0, unchanged: 0, skipped: 0 })
+    expect(result.media).toEqual({ created: imageUrls(guides).size, reused: 0 })
+    expect(downloads).toEqual([])
+    expect((await guidesBySlug()).size).toBe(0)
+    expect(await importedMedia()).toEqual([])
+  })
+
   it('crea las guías como borradores, con sus bloques, imágenes y misiones', async () => {
     const guides = converted()
     const urls = imageUrls(guides)
@@ -332,6 +343,11 @@ describe('carga de guías importadas de Squarespace', () => {
     const versionsBefore = await versionCount()
     const guides = converted()
     guides[0]!.guide.summary.needs = { notes: 'Un objeto nuevo.' }
+
+    // En seco la cuenta y no la guarda.
+    const dry = await loadQuestGuides(payload, guides, { fetchImage, dryRun: true })
+    expect(dry.guides).toEqual({ created: 0, updated: 1, unchanged: 4, skipped: 0 })
+    expect(await versionCount()).toBe(versionsBefore)
 
     const result = await loadQuestGuides(payload, guides, { fetchImage })
 
