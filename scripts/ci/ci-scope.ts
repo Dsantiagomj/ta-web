@@ -33,7 +33,9 @@ const OFFLINE: RegExp[] = [
   /^scripts\/legacy-links\//,
   /^scripts\/(review-release|review-release-plan|backfill-guides|backfill-shown-items|backfill-guide-rewards|fix-reward-typos|prefer-dofusdb-rewards|backfill-summary-text|seed-site-copy|refresh-game-data|dungeon-notes|links-legacy|url-map|payload-script|media-sizes|zone-backgrounds)\.ts$/,
   /^scripts\/build-[\w-]+\.ts$/,
-  /^tests\/(unit|integration|import|fixtures)\//,
+  /^tests\/(unit|integration|import)\//,
+  // Salvo los fondos de zona, que siembran las E2E y Lighthouse (tests/e2e/seed/).
+  /^tests\/fixtures\/(?!zones\/)/,
   /^vitest(\.integration|\.import)?\.config\.mts$/,
   /^(eslint\.config\.mjs|lefthook\.yml|\.gga|\.prettierrc\.json|\.prettierignore)$/,
   /^(\.mcp\.json|skills-lock\.json|\.env\.example)$/,
