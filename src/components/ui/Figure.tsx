@@ -17,6 +17,7 @@ export function Figure({
   caption,
   priority = false,
   sizes = IMAGE_SIZES.prose,
+  className,
 }: {
   image: ImageAsset
   alt: string
@@ -25,10 +26,12 @@ export function Figure({
   priority?: boolean
   /** Cuánto ocupa: la columna de lectura, o media en la rejilla de un paso. */
   sizes?: string
+  /** La clase de la figura: la que marca una captura alta en la rejilla de un paso. */
+  className?: string
 }) {
   const full = image.original ?? image
   return (
-    <figure>
+    <figure className={className}>
       <a
         href={full.src}
         className="figure__link"

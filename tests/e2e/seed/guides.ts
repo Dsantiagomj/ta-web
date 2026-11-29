@@ -172,6 +172,12 @@ export const seedGuide = {
     file: 'public/img/sistema/seis-pies-combate.webp',
     alt: 'Un combate por turnos en una sala de piedra con tuberías: el personaje y las anutrof frente a tres monstruos.',
   },
+  // Una captura alta, como el tooltip de un objeto: la última del paso 4 va entera, sin el
+  // recorte 17:10 de las demás.
+  tallImage: {
+    file: 'public/img/sistema/npc-4412-left.webp',
+    alt: 'Un personaje de pie, de cuerpo entero, mirando a la izquierda.',
+  },
   callout: 'Debes ganar esta lucha sin que se muera ninguna de ellas.',
   video: {
     url: 'https://www.youtube.com/watch?v=VaY3tyYTq4A',
@@ -490,6 +496,21 @@ export async function seedGuides(payload: Payload): Promise<void> {
       }),
   )
 
+  const tallImage = await findOrCreate(
+    () =>
+      payload.find({
+        collection: 'media',
+        where: { alt: { equals: seedGuide.tallImage.alt } },
+        limit: 1,
+      }),
+    () =>
+      payload.create({
+        collection: 'media',
+        data: { alt: seedGuide.tallImage.alt },
+        filePath: path.resolve(seedGuide.tallImage.file),
+      }),
+  )
+
   if (!(await guideExists(payload, seedGuide.prerequisite.slug))) {
     await payload.create({
       collection: 'quest-guides',
@@ -615,7 +636,8 @@ export async function seedGuides(payload: Payload): Promise<void> {
             ],
           },
           {
-            // Cuatro capturas seguidas: en una pantalla ancha caben más de dos por fila.
+            // Cuatro capturas seguidas: en una pantalla ancha caben más de dos por fila. La
+            // última es alta: va entera.
             blockType: 'step',
             body: [
               {
@@ -631,7 +653,7 @@ export async function seedGuides(payload: Payload): Promise<void> {
               { blockType: 'image', image: image.id },
               { blockType: 'image', image: secondImage.id },
               { blockType: 'image', image: image.id },
-              { blockType: 'image', image: secondImage.id },
+              { blockType: 'image', image: tallImage.id },
             ],
           },
           { blockType: 'video', url: seedGuide.video.url, title: seedGuide.video.title },

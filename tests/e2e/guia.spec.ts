@@ -497,6 +497,33 @@ test.describe('página de guía', () => {
     }
   })
 
+  // Una captura alta (el tooltip de un objeto) no se recorta (Torre, 2026-11-29): va entera,
+  // con la altura de las demás de su fila y su propio ancho, a la izquierda de su columna.
+  test('una captura alta va entera, con la altura de su fila', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(url)
+    const shots = page.locator('#paso-4 .figs img')
+    await expect(shots).toHaveCount(4)
+    const tall = page.locator('#paso-4 .figs__tall img')
+    await expect(tall).toHaveCount(1)
+    const box = (await tall.boundingBox())!
+    const figure = (await page.locator('#paso-4 .figs__tall').boundingBox())!
+    // A 1440px, dos por fila: la alta es la segunda de la segunda fila, al lado de la tercera.
+    const beside = (await shots.nth(2).boundingBox())!
+    expect(box.height).toBeCloseTo(beside.height, 0)
+    expect(box.height).toBeCloseTo((column(1440, 2) * 10) / 17, 0)
+    // Su proporción, la del archivo (331 × 720): nada recortado.
+    expect(box.width / box.height).toBeCloseTo(331 / 720, 2)
+    expect(box.x).toBeCloseTo(figure.x, 0)
+    expect(Math.abs(box.y - beside.y)).toBeLessThan(1)
+
+    // En el móvil, como las demás: todo el ancho y sin recorte.
+    await page.setViewportSize({ width: 390, height: 844 })
+    const phone = (await tall.boundingBox())!
+    expect(Math.round(phone.width)).toBe(390 - 32)
+    expect(phone.width / phone.height).toBeCloseTo(331 / 720, 2)
+  })
+
   // Una sola, debajo del texto, del tamaño de la web anterior: 36rem (633,6px) como mucho.
   test('un paso con una sola captura: el texto encima y la captura debajo, de 634px como mucho', async ({
     page,
