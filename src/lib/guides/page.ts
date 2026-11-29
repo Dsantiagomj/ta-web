@@ -229,7 +229,7 @@ export function gameItem(doc: {
 /** Los objetos con nombre que no ocultó Torre, listos para sus filas. */
 function shownItems(items: NonNullable<LinkedRewards['items']>): Quantity<GameItem>[] {
   return items.flatMap(({ item, quantity }) =>
-    typeof item === 'object' && item.name && !hiddenByTorre(item)
+    item && typeof item === 'object' && item.name && !hiddenByTorre(item)
       ? [{ item: gameItem(item), quantity }]
       : [],
   )
