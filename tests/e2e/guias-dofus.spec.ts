@@ -555,6 +555,35 @@ test.describe('página de una guía de Dofus', () => {
     await expect(linkRow).not.toContainText(/Misión \d/)
   })
 
+  // WCAG 2.4.7: en una fila con varias guías el enlace no cubre la fila (sin ::after), así que
+  // el anillo de foco lo lleva el propio enlace.
+  test('cada enlace de una fila con varias guías enseña el foco del teclado', async ({ page }) => {
+    await page.goto(url)
+    const [first] = dofus.ocre.torreQuests.pair
+    const link = page
+      .getByRole('region', { name: 'El logro' })
+      .getByRole('list')
+      .first()
+      .getByRole('listitem')
+      .nth(1)
+      .getByRole('link', { name: first! })
+    await link.focus()
+    // focus() desde el script no siempre activa :focus-visible; el tabulador, sí.
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    await expect(link).toBeFocused()
+    const ring = await link.evaluate((node) => {
+      const own = getComputedStyle(node)
+      const after = getComputedStyle(node, '::after')
+      const drawn = (style: CSSStyleDeclaration) =>
+        style.content !== 'none' &&
+        style.outlineStyle !== 'none' &&
+        parseFloat(style.outlineWidth) > 0
+      return drawn(own) || drawn(after)
+    })
+    expect(ring).toBe(true)
+  })
+
   test('las misiones en la lista numerada del logro, en una sola columna', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(url)
