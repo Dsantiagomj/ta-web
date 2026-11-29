@@ -302,6 +302,18 @@ describe('loadDofusGuides', () => {
     expect(await read('prueba-dofus-vacio')).toMatchObject({ state: 'preparing', order: 2 })
   })
 
+  it('al repetirla, el estado es de Torre: no cambia aunque su página ya tenga contenido', async () => {
+    const report = await loadDofusGuides(
+      payload,
+      options([
+        { entry, source: source() },
+        { entry: empty, source: source() },
+      ]),
+    )
+    expect(report.updated).toBe(1)
+    expect(await read('prueba-dofus-vacio')).toMatchObject({ state: 'preparing' })
+  })
+
   it('repetirla sin cambios no toca nada', async () => {
     const report = await loadDofusGuides(payload, options([{ entry, source: source() }]))
     expect(report).toMatchObject({ created: 0, updated: 0, unchanged: 1, kept: [] })

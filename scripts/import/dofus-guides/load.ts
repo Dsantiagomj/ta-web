@@ -125,12 +125,14 @@ export interface GainedItem {
   item: string
 }
 
-/** Los campos que escribe la importación; el resto (el estado incluido al repetir) es de Torre. */
+/**
+ * Los campos que escribe la importación; el resto es de Torre. El estado solo lo pone al crear
+ * la guía: después es suyo (AGENTS.md), aunque su página gane o pierda contenido.
+ */
 const IMPORTED_FIELDS = [
   'dofus',
   'name',
   'order',
-  'state',
   'level',
   'tag',
   'color',
@@ -644,7 +646,6 @@ export async function loadDofusGuides(
       dofus: await options.ensureItem(entry.dofusId),
       name: entry.name,
       order: options.guides.findIndex((guide) => guide.entry === entry) + 1,
-      state: source ? 'published' : 'preparing',
       level: entry.level,
       tag: entry.tag,
       color: entry.color,
@@ -674,11 +675,13 @@ export async function loadDofusGuides(
     const current = existing.docs[0]
 
     if (!current) {
+      const state = source ? 'published' : 'preparing'
       if (options.apply) {
         await payload.create({
           collection: 'dofus-guides',
           data: {
             ...data,
+            state,
             slug: entry.slug,
             importSnapshot: snapshotOf(data),
             _status: 'published',
@@ -689,7 +692,7 @@ export async function loadDofusGuides(
       }
       report.created += 1
       reportNeeds(new Set())
-      log(`${entry.slug}: ${options.apply ? 'creada' : 'se crearía'} (${data.state})`)
+      log(`${entry.slug}: ${options.apply ? 'creada' : 'se crearía'} (${state})`)
       continue
     }
 
