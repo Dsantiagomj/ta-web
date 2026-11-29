@@ -142,6 +142,8 @@ export interface StepView {
   label: string
   /** La zona en la que Torre agrupa el paso («Anutropía»). */
   zone?: string
+  /** El tramo de la lista que abre este paso («Nivel 1 a 20 · Incarnam»), si abre uno. */
+  section?: StepSectionView
   segments: SegmentView[]
   hasStop: boolean
   hasResolve: boolean
@@ -160,6 +162,35 @@ export interface StepView {
   note: RichTextState | null
   /** El texto entero, sin acentos y en minúsculas, para el buscador de la isla. */
   search: string
+}
+
+export interface StepSectionView {
+  title: string
+  intro?: string
+}
+
+/**
+ * Los pasos en sus tramos, en orden: cada tramo empieza en el paso que lo abre y sigue hasta el
+ * siguiente. Los pasos de antes del primero (o todos, sin tramos) van en uno sin título.
+ */
+export function stepSections(
+  steps: StepView[],
+): { section: StepSectionView | null; steps: StepView[] }[] {
+  const groups: { section: StepSectionView | null; steps: StepView[] }[] = []
+  for (const step of steps) {
+    const last = groups.at(-1)
+    if (step.section || !last) groups.push({ section: step.section ?? null, steps: [step] })
+    else last.steps.push(step)
+  }
+  return groups.length ? groups : [{ section: null, steps: [] }]
+}
+
+/** El tramo que abre un paso: sin título no abre ninguno. */
+function sectionOf(step: Step): StepSectionView | null {
+  const title = step.section?.title?.trim()
+  if (!title) return null
+  const intro = step.section?.intro?.trim()
+  return { title, ...(intro && { intro }) }
 }
 
 export type IslandQuest =
@@ -503,7 +534,11 @@ export function checklistView(data: ChecklistData): ChecklistView {
   const numbers = (ids: string[]) =>
     ids.flatMap((id) => (numberOf.has(id) ? [numberOf.get(id) as number] : []))
 
+  // El tramo en el que cae cada paso: el buscador también lo encuentra por su título.
+  let currentSection: StepSectionView | null = null
   const steps = rawSteps.map((step, index): StepView => {
+    const section = sectionOf(step)
+    if (section) currentSection = section
     const segments = step.segments ?? []
     const text = segments.map((segment) => segment.text).join(' ')
     // El primer «detente aquí» con misión: uno que solo avisa no para ninguna.
@@ -582,6 +617,7 @@ export function checklistView(data: ChecklistData): ChecklistView {
       n,
       label: stepLabel(text),
       ...(step.zone && { zone: step.zone }),
+      ...(section && { section }),
       segments: segments.map((segment) => ({
         kind: segment.kind,
         parts: segment.kind === 'plain' ? segmentParts(segment.text, links) : [segment.text],
@@ -610,7 +646,9 @@ export function checklistView(data: ChecklistData): ChecklistView {
         return [{ name: monster.name, ...(picture && { image: picture }) }]
       }),
       note: (step.note as RichTextState | null | undefined) ?? null,
-      search: fold([n, step.zone ?? '', text].join(' ')),
+      search: fold(
+        [n, ...(currentSection ? [currentSection.title] : []), step.zone ?? '', text].join(' '),
+      ),
     }
   })
 

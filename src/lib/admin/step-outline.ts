@@ -12,9 +12,11 @@ export interface OutlineRow {
   /** Null si aún no se ha guardado: el hook se lo da al guardar. */
   stepId: string | null
   label: string
+  /** El título del tramo que abre el paso en la lista, si abre uno. */
+  section?: string
 }
 
-const STEP_FIELD = /^steps\.(\d+)\.(?:(id|stepId|zone)|segments\.(\d+)\.text)$/
+const STEP_FIELD = /^steps\.(\d+)\.(?:(id|stepId|zone)|segments\.(\d+)\.text|(section)\.title)$/
 
 const text = (value: unknown) => (typeof value === 'string' && value ? value : null)
 
@@ -29,6 +31,7 @@ export function outlineRows(fields: FormFields): OutlineRow[] {
     id: null as unknown,
     stepId: null as unknown,
     zone: null as unknown,
+    section: null as unknown,
     segments: [] as { at: number; text: unknown }[],
   }))
   for (const [path, field] of Object.entries(fields)) {
@@ -36,20 +39,25 @@ export function outlineRows(fields: FormFields): OutlineRow[] {
     const row = match ? rows[Number(match[1])] : undefined
     if (!match || !row) continue
     if (match[2]) row[match[2] as 'id' | 'stepId' | 'zone'] = field?.value
+    else if (match[4]) row.section = field?.value
     else row.segments.push({ at: Number(match[3]), text: field?.value })
   }
-  return rows.map((row, index) => ({
-    index,
-    id: text(row.id),
-    stepId: text(row.stepId),
-    label: stepRowLabel(
-      {
-        segments: row.segments.sort((a, b) => a.at - b.at).map(({ text }) => ({ text })),
-        zone: row.zone,
-      },
+  return rows.map((row, index) => {
+    const section = typeof row.section === 'string' ? row.section.trim() : ''
+    return {
       index,
-    ),
-  }))
+      id: text(row.id),
+      stepId: text(row.stepId),
+      label: stepRowLabel(
+        {
+          segments: row.segments.sort((a, b) => a.at - b.at).map(({ text }) => ({ text })),
+          zone: row.zone,
+        },
+        index,
+      ),
+      ...(section && { section }),
+    }
+  })
 }
 
 /**

@@ -103,6 +103,13 @@ export const seedChecklists = {
       'Logro "Escapadas y emboscadas". Completo.',
       'Logro "El silencio es áureo". Completo.',
     ],
+    // Sus tramos, como los de la checklist de progresión: el paso 1 abre el primero y el 2 el
+    // segundo, con su entrada; el 3 va en el del 2.
+    sections: [
+      { title: 'Nivel 1 a 20 · Incarnam' },
+      { title: 'Nivel 20 a 50 · Astrub', intro: 'Las misiones de la ciudad, antes de salir.' },
+      null,
+    ] as ({ title: string; intro?: string } | null)[],
   },
   silvestre: {
     slug: 'checklist-silvestre',
@@ -352,6 +359,7 @@ export async function seedChecklistPages(payload: Payload): Promise<void> {
           legacyNumber: index + 1,
           segments: [{ kind: 'plain', text }],
           dofus: road[index],
+          ...(rush.sections[index] && { section: rush.sections[index] }),
         })),
         legacy: { prefix: 'todos:', guideVersion: 1 },
         _status: 'published',

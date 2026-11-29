@@ -34,6 +34,17 @@ describe('outlineRows', () => {
     ])
   })
 
+  it('el paso que abre un tramo lleva su título, para verlo al reordenar', () => {
+    const rows = outlineRows({
+      ...form,
+      'steps.1.section.title': { value: 'Nivel 20 a 50 · Astrub' },
+      'steps.2.section.title': { value: '   ' },
+    })
+    expect(rows[1]).toMatchObject({ section: 'Nivel 20 a 50 · Astrub' })
+    expect(rows[0]).not.toHaveProperty('section')
+    expect(rows[2]).not.toHaveProperty('section')
+  })
+
   it('sin pasos, nada', () => {
     expect(outlineRows({})).toEqual([])
   })

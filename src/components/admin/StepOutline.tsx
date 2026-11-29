@@ -54,10 +54,13 @@ export const StepOutline: UIFieldClientComponent = ({ field }) => {
             key={row.id ?? `fila-${row.index}`}
             className="ta-outline__row"
             tabIndex={0}
-            aria-label={row.label}
+            aria-label={row.section ? `${row.section}. ${row.label}` : row.label}
             onKeyDown={onKeyDown(row.index)}
           >
-            <span className="ta-outline__label">{row.label}</span>
+            <span className="ta-outline__label">
+              {row.section && <span className="ta-outline__section">{row.section}</span>}
+              {row.label}
+            </span>
             <button
               type="button"
               className="btn btn--style-secondary btn--size-small ta-outline__button"

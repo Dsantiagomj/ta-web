@@ -157,6 +157,45 @@ describe('la zona del paso', () => {
   })
 })
 
+describe('los tramos de la lista', () => {
+  const at = (n: number, extra: Partial<StepView> = {}): StepView => ({
+    ...step(route(0)),
+    stepId: `s${n}`,
+    n,
+    ...extra,
+  })
+
+  it('sin tramos, la lista es la de siempre: una sola, «Pasos», sin títulos', () => {
+    const html = renderToStaticMarkup(<StepList steps={[at(1), at(2)]} />)
+    expect(html).toContain('<ol class="ck-rows" role="list" aria-label="Pasos">')
+    expect(html).not.toContain('ck-tramo')
+    expect(html.match(/<ol /g)).toHaveLength(1)
+  })
+
+  it('cada tramo con su título, su entrada y su lista; los pasos de antes, sin título', () => {
+    const html = renderToStaticMarkup(
+      <StepList
+        steps={[
+          at(1),
+          at(2, { section: { title: 'Nivel 1 a 20 · Incarnam' } }),
+          at(3),
+          at(4, { section: { title: 'Nivel 200', intro: 'Cada jefe se pasa una vez.' } }),
+        ]}
+      />,
+    )
+    expect(html).toContain('<ol class="ck-rows" role="list" aria-label="Pasos">')
+    expect(html).toContain(
+      '<section class="ck-tramo" aria-labelledby="ck-tramo-2"><h3 class="ck-tramo__h" id="ck-tramo-2">Nivel 1 a 20 · Incarnam</h3><ol class="ck-rows" role="list" aria-labelledby="ck-tramo-2">',
+    )
+    expect(html).toContain(
+      '<h3 class="ck-tramo__h" id="ck-tramo-4">Nivel 200</h3><p class="ck-tramo__intro">Cada jefe se pasa una vez.</p>',
+    )
+    // Los números siguen siendo los de toda la checklist, sin cifras en los títulos.
+    expect([...html.matchAll(/data-n="(\d+)"/g)].map((m) => m[1])).toEqual(['1', '2', '3', '4'])
+    expect(html.match(/<ol /g)).toHaveLength(3)
+  })
+})
+
 describe('StepDetail: las madres y sus hijas', () => {
   it('una línea dice qué hijas se hacen, delante del objetivo donde empiezan', () => {
     const quest = route(5)
