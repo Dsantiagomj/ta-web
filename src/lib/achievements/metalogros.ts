@@ -5,6 +5,7 @@
 import type { ImageAsset } from '@/components/ui/types'
 import { corrected, hiddenByTorre, type Correction } from '@/lib/game-data/correction'
 import { mediaImageAsset } from '@/lib/media/image-asset'
+import { slugAliases } from '@/lib/redirects/lost-letters'
 import type { Media } from '@/payload-types'
 
 import type { IndexSearchData } from './metalogros-search'
@@ -70,6 +71,11 @@ export interface IndexZone {
   name: string
   /** El ancla del panel y de su lista: astrub. */
   anchor: string
+  /**
+   * Las otras formas del ancla que abren el mismo panel: la de Squarespace sin «ñ»
+   * (montaa-de-los-koalaks) o la corregida, mientras los datos cambian.
+   */
+  aliases: string[]
   /** En preparación: la etiqueta callada. */
   preparing: boolean
   /** Sin nada publicado: se ve apagada entera, sin panel. */
@@ -171,9 +177,11 @@ export function metalogrosIndexView(data: IndexData): IndexView {
       .join(' · ')
     const firstIcon = achievements.find((a) => a.icon)?.icon
     const zoneArt = art(group)
+    const anchor = group.slug.replace(/^metalogro-/, '')
     zones.set(group.id, {
       name: group.name,
-      anchor: group.slug.replace(/^metalogro-/, ''),
+      anchor,
+      aliases: slugAliases(anchor, group.name),
       preparing,
       off,
       ...(zoneArt ? { art: zoneArt } : firstIcon ? { icon: firstIcon } : {}),

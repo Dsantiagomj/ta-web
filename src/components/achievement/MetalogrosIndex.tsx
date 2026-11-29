@@ -66,7 +66,14 @@ export function Tile({ zone }: { zone: IndexZone }) {
         </div>
       ) : (
         // Se inclina hacia el ratón (data-tilt, MetalogrosIsland) con un brillo de su tono.
-        <a className="vd-tile" href={`#${zone.anchor}`} data-zone={zone.anchor} data-tilt="">
+        // data-aliases: las anclas viejas que abren también esta zona (MetalogrosIsland).
+        <a
+          className="vd-tile"
+          href={`#${zone.anchor}`}
+          data-zone={zone.anchor}
+          data-aliases={zone.aliases.join(' ') || undefined}
+          data-tilt=""
+        >
           {inner}
           <span className="vd-tile__foil" aria-hidden="true" />
         </a>

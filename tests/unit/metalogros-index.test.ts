@@ -140,6 +140,32 @@ describe('metalogrosIndexView', () => {
 
   it('el ancla de cada zona es su slug sin «metalogro-»', () => {
     expect(zone('Astrub').anchor).toBe('astrub')
+    expect(zone('Astrub').aliases).toEqual([])
+  })
+
+  it('una zona con «ñ» acepta también el ancla de Squarespace sin ella, y al revés', () => {
+    const koalaks = (slug: string) => {
+      const input = data()
+      input.groups.push({
+        id: 8,
+        name: 'Montaña de los koalaks',
+        slug,
+        section: 'zones',
+        order: 20,
+        state: 'published',
+      })
+      return metalogrosIndexView(input)
+        .sections.flatMap((section) => section.zones)
+        .find((z) => z.name === 'Montaña de los koalaks')!
+    }
+    expect(koalaks('metalogro-montana-de-los-koalaks')).toMatchObject({
+      anchor: 'montana-de-los-koalaks',
+      aliases: ['montaa-de-los-koalaks'],
+    })
+    expect(koalaks('metalogro-montaa-de-los-koalaks')).toMatchObject({
+      anchor: 'montaa-de-los-koalaks',
+      aliases: ['montana-de-los-koalaks'],
+    })
   })
 
   it('una zona sin nada publicado se ve apagada entera', () => {

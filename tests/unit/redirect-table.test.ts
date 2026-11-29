@@ -190,14 +190,24 @@ describe('la tabla de legacy-urls.json', () => {
     })
   })
 
-  it('B-05: los 33 metalogros van a su ancla de /metalogros, la del slug sin «metalogro-»', () => {
+  it('B-05: los 32 metalogros van a su ancla de /metalogros, la del slug sin «metalogro-»', () => {
     const moved = Object.entries(sections.metalogros.moved ?? {})
-    const renamed = ['/metalogro-alineamiento-misiones', '/metalogro-misiones-principales']
+    // Las que no van al ancla de su slug: Squarespace borró la «ñ» de la de los koalaks y el
+    // ancla de ahora la lleva como «n» (src/lib/redirects/lost-letters.ts).
+    const renamed = [
+      '/metalogro-alineamiento-misiones',
+      '/metalogro-misiones-principales',
+      '/metalogro-montaa-de-los-koalaks',
+    ]
     const pages = moved.filter(([from]) => !renamed.includes(from))
-    expect(pages).toHaveLength(33)
+    expect(pages).toHaveLength(32)
     for (const [from, to] of pages) {
       expect(to).toBe(`/metalogros#${from.replace(/^\/metalogro-/, '')}`)
     }
+    expect(lookupLegacyUrl('/metalogro-montaa-de-los-koalaks')).toEqual({
+      status: 301,
+      to: '/metalogros#montana-de-los-koalaks',
+    })
     expect(lookupLegacyUrl('/metalogro-alineamiento-misiones')).toEqual({
       status: 301,
       to: '/metalogros#alineamiento',

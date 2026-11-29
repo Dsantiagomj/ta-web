@@ -18,6 +18,7 @@ const achievement = (name: string, off = false): IndexAchievement => ({
 })
 
 const zone = (z: Partial<IndexZone> & Pick<IndexZone, 'name' | 'anchor'>): IndexZone => ({
+  aliases: [],
   preparing: false,
   off: false,
   count: '',
