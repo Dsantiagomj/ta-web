@@ -120,7 +120,7 @@ describe('refreshGameData', () => {
         failed: 0,
       })
     }
-    expect(summary.newPages).toEqual({ groups: 0, pages: 0 })
+    expect(summary.newPages).toEqual({ groups: 0, pages: 0, failed: 0 })
   })
 
   it('cambia lo de DofusDB y nunca la «Corrección de Torre», ni lo que escribió Torre', async () => {

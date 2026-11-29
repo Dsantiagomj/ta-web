@@ -1,14 +1,18 @@
 // Tras refrescar los datos del juego, crea los metalogros y las páginas de logro que
 // faltan, «En preparación», y deja que el hook de relleno copie lo que da DofusDB. Nunca
-// cambia ni borra uno que ya existe: lo que hay en ellos es de Torre.
+// cambia ni borra uno que ya existe: lo que hay en ellos es de Torre. Uno que no se puede
+// crear se cuenta y se dice, y los demás siguen, como las filas del refresco.
 
 import type { Payload } from 'payload'
 
 import { QUEST_ROOT_CATEGORIES } from '../dofusdb/refresh-achievements'
+import { rowGuard } from '../dofusdb/refresh-quests'
 
 export interface EnsurePagesCounts {
   groups: number
   pages: number
+  /** Metalogros y páginas de logro que no se pudieron crear. */
+  failed: number
 }
 
 const relationId = (value: number | { id: number } | null | undefined) =>
@@ -24,7 +28,7 @@ export async function ensureAchievementPages(
   options: { log?: (message: string) => void } = {},
 ): Promise<EnsurePagesCounts> {
   const log = options.log ?? (() => {})
-  const counts: EnsurePagesCounts = { groups: 0, pages: 0 }
+  const counts: EnsurePagesCounts = { groups: 0, pages: 0, failed: 0 }
 
   // Todas las categorías que cuelgan de Misiones o Eventos, a cualquier profundidad, como
   // las que trae el refresco (src/lib/dofusdb/refresh-achievements.ts).
@@ -57,14 +61,18 @@ export async function ensureAchievementPages(
   })
   // El nombre y el slug los pone el hook de relleno: Payload los tipa como obligatorios.
   const withGroup = new Set(groups.docs.map((group) => relationId(group.category)))
+  const groupGuard = rowGuard('Metalogros', log)
   for (const category of categories.docs) {
     if (withGroup.has(category.id)) continue
-    await payload.create({
-      collection: 'achievement-groups',
-      data: { category: category.id, state: 'preparing', _status: 'published' } as never,
-      depth: 0,
-      overrideAccess: true,
-    })
+    const group = await groupGuard.run(category.dofusId, () =>
+      payload.create({
+        collection: 'achievement-groups',
+        data: { category: category.id, state: 'preparing', _status: 'published' } as never,
+        depth: 0,
+        overrideAccess: true,
+      }),
+    )
+    if (!group) continue
     counts.groups += 1
     log(`Metalogro nuevo: ${category.name}`)
   }
@@ -86,17 +94,22 @@ export async function ensureAchievementPages(
     overrideAccess: true,
   })
   const withPage = new Set(pages.docs.map((page) => relationId(page.achievement)))
+  const pageGuard = rowGuard('Páginas de logro', log)
   for (const achievement of achievements.docs) {
     const hasQuests = (achievement.quests ?? []).some((row) => (row.quests ?? []).length > 0)
     if (withPage.has(achievement.id) || !hasQuests) continue
-    await payload.create({
-      collection: 'achievement-pages',
-      data: { achievement: achievement.id, state: 'preparing', _status: 'published' } as never,
-      depth: 0,
-      overrideAccess: true,
-    })
+    const page = await pageGuard.run(achievement.dofusId, () =>
+      payload.create({
+        collection: 'achievement-pages',
+        data: { achievement: achievement.id, state: 'preparing', _status: 'published' } as never,
+        depth: 0,
+        overrideAccess: true,
+      }),
+    )
+    if (!page) continue
     counts.pages += 1
     log(`Página de logro nueva: ${achievement.name}`)
   }
+  counts.failed = groupGuard.failed + pageGuard.failed
   return counts
 }

@@ -26,7 +26,7 @@ function summary(failedItems = 0): GameDataSummary {
   return {
     collections,
     images: { imported: 0, reused: 0, failed: 0 },
-    newPages: { groups: 0, pages: 0 },
+    newPages: { groups: 0, pages: 0, failed: 0 },
     missing: { prerequisites: 0, items: 0, monsters: 0, bosses: 0, quests: 0 },
   }
 }

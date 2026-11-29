@@ -134,11 +134,14 @@ export async function refreshGameData(
   }
 }
 
-/** Filas que no se pudieron guardar, en todas las colecciones. Una imagen que falta no cuenta. */
+/**
+ * Filas que no se pudieron guardar, en todas las colecciones, más los metalogros y páginas
+ * de logro que no se pudieron crear. Una imagen que falta no cuenta.
+ */
 export function rowFailures(summary: GameDataSummary): number {
   return GAME_DATA_COLLECTIONS.reduce(
     (total, collection) => total + summary.collections[collection].failed,
-    0,
+    summary.newPages.failed,
   )
 }
 
@@ -170,7 +173,8 @@ export function summaryLines(summary: GameDataSummary): string[] {
     `Imágenes: ${images.imported} importadas, ${images.reused} recuperadas de Media y ` +
       `${images.failed} sin imagen.`,
     `Nuevos en el panel, en preparación: ${newPages.groups} metalogros y ${newPages.pages} ` +
-      `páginas de logro.`,
+      `páginas de logro` +
+      (newPages.failed > 0 ? `; ${newPages.failed} no se pudieron crear.` : '.'),
     `Referencias omitidas: ${missing.prerequisites} prerrequisitos, ${missing.items} objetos, ` +
       `${missing.monsters} monstruos, ${missing.quests} misiones y ${missing.bosses} jefes ` +
       `que no existen.`,

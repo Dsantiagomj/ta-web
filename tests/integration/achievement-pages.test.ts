@@ -122,7 +122,7 @@ describe('la sección de un metalogro', () => {
 describe('el refresco crea lo que falta', () => {
   it('un metalogro por categoría de misiones y una página por logro con misiones', async () => {
     const counts = await ensureAchievementPages(payload)
-    expect(counts).toEqual({ groups: 1, pages: 1 })
+    expect(counts).toEqual({ groups: 1, pages: 1, failed: 0 })
 
     const group = (await payload.find({ collection: 'achievement-groups', depth: 0 })).docs[0]!
     expect(group).toMatchObject({
@@ -168,11 +168,11 @@ describe('el refresco crea lo que falta', () => {
         quests: [{ quests: [quests[0]!.id] }],
       },
     })
-    expect(await ensureAchievementPages(payload)).toEqual({ groups: 1, pages: 1 })
+    expect(await ensureAchievementPages(payload)).toEqual({ groups: 1, pages: 1, failed: 0 })
   })
 
   it('repetido no crea ni cambia nada', async () => {
-    expect(await ensureAchievementPages(payload)).toEqual({ groups: 0, pages: 0 })
+    expect(await ensureAchievementPages(payload)).toEqual({ groups: 0, pages: 0, failed: 0 })
   })
 })
 
