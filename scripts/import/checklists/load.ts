@@ -18,6 +18,7 @@ import type { ChecklistCatalogEntry } from './catalog'
 import type {
   ArtRef,
   ChecklistDraft,
+  NewChecklistDraft,
   NeedDraft,
   NeedOption,
   StepDraft,
@@ -27,7 +28,7 @@ import type {
 export interface ChecklistInput {
   entry: ChecklistCatalogEntry
   /** El borrador entero, o null para una checklist sin portar: solo su ficha. */
-  draft: ChecklistDraft | null
+  draft: ChecklistDraft | NewChecklistDraft | null
 }
 
 export interface LoadChecklistsOptions {
@@ -240,7 +241,7 @@ interface StepContext {
 /** Los pasos del borrador con sus referencias resueltas y sus stepId. */
 async function resolveSteps(
   payload: Payload,
-  draft: ChecklistDraft,
+  draft: ChecklistDraft | NewChecklistDraft,
   current: Checklist | undefined,
   context: StepContext,
 ) {
@@ -442,6 +443,7 @@ async function resolveSteps(
       icon: await art(n, step.icon),
       banner: await art(n, step.banner),
       zone: step.zone,
+      ...(step.section && { section: step.section }),
       dofus: step.dofus.flatMap((name) => {
         const found = guides.get(name.toLowerCase())
         if (found === undefined) unmatched(n, 'Dofus', name)
@@ -689,7 +691,7 @@ export async function loadChecklists(
           pending,
           items,
         }))),
-      ...(draft && { legacy: draft.legacy }),
+      ...(draft?.legacy && { legacy: draft.legacy }),
       ...(entry.kind === 'souls' && {
         kind: 'souls',
         soulsQuest: await resolveSouls(payload, entry, unmatched, report, options.apply),

@@ -97,6 +97,8 @@ export interface StepDraft {
   zone: string
   /** Los Dofus que se consiguen en el paso, por su nombre (DOFUS_ROAD): el 190 del rush da dos. */
   dofus: string[]
+  /** El tramo de la lista que abre el paso («Nivel 1 a 20 · Incarnam»), si abre uno. */
+  section?: { title: string; intro?: string }
 }
 
 export interface ChecklistDraft {
@@ -132,6 +134,12 @@ export interface ChecklistDraft {
     genericQuests?: Record<string, number>
   }
 }
+
+/**
+ * Una checklist que no viene de silvestre-checklist (la de progresión): sin nada que migrar del
+ * progreso antiguo, así que no lleva `legacy`.
+ */
+export type NewChecklistDraft = Omit<ChecklistDraft, 'legacy'> & { legacy?: undefined }
 
 /** El texto entero de un paso: sus tramos unidos por un espacio, como estaban en la guía. */
 export const stepText = (step: Pick<StepDraft, 'segments'>) =>

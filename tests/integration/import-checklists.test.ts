@@ -1065,6 +1065,31 @@ describe('el camino de Dofus y una checklist sin guía de Dofus (el rush)', () =
   })
 })
 
+describe('una checklist nueva con tramos (la de progresión)', () => {
+  const slug = `${PREFIX}-tramos`
+
+  it('guarda el tramo que abre cada paso, sin nada que migrar, y una segunda pasada no cambia nada', async () => {
+    const { legacy: _legacy, ...draft } = draftFor(slug)
+    draft.steps[0].section = { title: 'Nivel 1 a 20 · Incarnam' }
+    draft.steps[1].section = { title: 'Nivel 20 a 50 · Astrub', intro: 'Antes de salir.' }
+    const fresh = entry(slug, { legacyHref: '' })
+    const report = await loadChecklists(payload, options([{ entry: fresh, draft }]))
+    expect(report.created).toBe(1)
+
+    const doc = (await read(slug))!
+    expect(doc.steps!.map((step) => step.section?.title ?? null)).toEqual([
+      'Nivel 1 a 20 · Incarnam',
+      'Nivel 20 a 50 · Astrub',
+      null,
+    ])
+    expect(doc.steps![1].section?.intro).toBe('Antes de salir.')
+    expect(doc.legacy?.prefix ?? null).toBeNull()
+
+    const again = await loadChecklists(payload, options([{ entry: fresh, draft }]))
+    expect(again).toMatchObject({ created: 0, updated: 0, unchanged: 1 })
+  })
+})
+
 describe('el ambiente de una checklist importada', () => {
   const slug = `${PREFIX}-ambiente`
 
