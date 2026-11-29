@@ -49,6 +49,8 @@ function connectionFailed(error: unknown): boolean {
 export interface LoadQuestGuidesOptions {
   fetchImage: FetchImage
   log?: (message: string) => void
+  /** En seco: cuenta lo que haría (guías e imágenes por subir) sin bajar ni escribir nada. */
+  dryRun?: boolean
 }
 
 export interface LoadQuestGuidesResult {
@@ -336,6 +338,7 @@ export async function loadQuestGuides(
   options: LoadQuestGuidesOptions,
 ): Promise<LoadQuestGuidesResult> {
   const log = options.log ?? (() => {})
+  const dryRun = options.dryRun ?? false
   const result: LoadQuestGuidesResult = {
     guides: { created: 0, updated: 0, unchanged: 0, skipped: 0 },
     media: { created: 0, reused: 0 },
@@ -358,7 +361,11 @@ export async function loadQuestGuides(
       overrideAccess: true,
     })
     let id = existing.docs[0]?.id
-    if (id === undefined) {
+    if (id === undefined && dryRun) {
+      // En seco se cuenta y no se baja: un ID negativo, que nunca casa con lo guardado.
+      result.media.created += 1
+      id = -result.media.created
+    } else if (id === undefined) {
       const created = await payload.create({
         collection: 'media',
         data: { alt, originalUrl: url },
@@ -410,6 +417,11 @@ export async function loadQuestGuides(
     const { summary } = imported
 
     if (!current) {
+      if (dryRun) {
+        result.guides.created += 1
+        log(`Guía ${guide.slug}: se crearía, ${imported.body.length} bloques`)
+        continue
+      }
       await payload.create({
         collection: 'quest-guides',
         data: {
@@ -460,7 +472,7 @@ export async function loadQuestGuides(
     }
 
     if (changes.size === 0 && stale.length === 0) {
-      if (!isDeepStrictEqual(snapshot, nextSnapshot)) {
+      if (!dryRun && !isDeepStrictEqual(snapshot, nextSnapshot)) {
         // Sin cambios de contenido: solo se anota lo que ya coincide, con el estado que tenía.
         const published = current._status === 'published'
         await payload.update({
@@ -477,6 +489,12 @@ export async function loadQuestGuides(
       continue
     }
 
+    const changed = [...changes.keys()].join(', ') || 'mazmorras'
+    if (dryRun) {
+      result.guides.updated += 1
+      log(`Guía ${guide.slug}: se actualizaría (${changed})`)
+      continue
+    }
     const data: Record<string, unknown> = {}
     const summaryData: Record<string, unknown> = {}
     const needsData: Record<string, unknown> = { dungeons }
@@ -500,7 +518,7 @@ export async function loadQuestGuides(
       overrideAccess: true,
     })
     result.guides.updated += 1
-    log(`Guía ${guide.slug}: actualizada (${[...changes.keys()].join(', ') || 'mazmorras'})`)
+    log(`Guía ${guide.slug}: actualizada (${changed})`)
   }
 
   return result
