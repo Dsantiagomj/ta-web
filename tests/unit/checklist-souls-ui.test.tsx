@@ -516,3 +516,21 @@ describe('las cartas', () => {
     )
   })
 })
+
+describe('los ids del HTML', () => {
+  it('no se repiten aunque el ID de un monstruo sea el número de una etapa', () => {
+    // El monstruo 2 y la etapa 2: la casilla del alma y el título del panel no comparten id.
+    const clash = soulsView({
+      ...data,
+      stages: [{ objectives: [bring(928)] }, { objectives: [bring(2), bring(501)] }],
+      monsters: { ...data.monsters, 2: { name: 'Jalató', levels: [9], subAreaId: 2 } },
+    })
+    document.body.innerHTML = renderToStaticMarkup(<SoulsList view={clash} />)
+    const ids = $$('[id]').map((el) => el.id)
+    expect(ids.filter((id, at) => ids.indexOf(id) !== at)).toEqual([])
+    for (const el of $$('[aria-labelledby]')) {
+      const title = document.getElementById(el.getAttribute('aria-labelledby')!)
+      expect(title?.matches('h2, h3')).toBe(true)
+    }
+  })
+})

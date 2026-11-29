@@ -183,7 +183,9 @@ const ARROW = (to: 'prev' | 'next') => (
  * o archi: el tipo lo dicen el filtro y el grupo.
  */
 function Soul({ soul, by }: { soul: SoulView; by: By }) {
-  const id = `sl-${by}-${soul.id}`
+  // «sl-own-»: el título de un panel es «sl-<vista>-<clave>», y la clave de una etapa es su
+  // número, que puede ser el ID de un monstruo.
+  const id = `sl-own-${by}-${soul.id}`
   const meta = [whereOf(soul), soul.level != null && o.level(soul.level)]
     .filter(Boolean)
     .join(' · ')
