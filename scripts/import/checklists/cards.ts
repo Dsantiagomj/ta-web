@@ -458,7 +458,9 @@ async function publishedVersion(payload: Payload, id: number): Promise<string | 
  * Lo publicado con sus cambios y el borrador a medias con los suyos, que queda el último y sin
  * publicar. Payload publica lo último guardado: primero vuelve lo publicado y se publica; luego
  * se guarda otra vez el borrador, entero. (restoreVersion con draft escribe el borrador también
- * en la tabla de lo publicado: no sirve para esto.)
+ * en la tabla de lo publicado: no sirve para esto.) Si un paso falla, se guarda otra vez el
+ * borrador tal como estaba, para que siga siendo lo último, y la importación falla; si ni eso se
+ * puede, el error nombra la versión del borrador que hay que restaurar en el panel.
  */
 async function writeAroundDraft(
   payload: Payload,
@@ -476,32 +478,52 @@ async function writeAroundDraft(
     overrideAccess: true,
     showHiddenFields: true,
   })
+  const draftVersion = latest.docs[0]!
   const {
     id: _id,
     createdAt: _createdAt,
     updatedAt: _updatedAt,
     _status: _draftStatus,
     ...draft
-  } = latest.docs[0]!.version as unknown as Record<string, unknown>
-  await payload.restoreVersion({
-    collection: 'checklists',
-    id: String(publishedVersionId),
-    depth: 0,
-    overrideAccess: true,
-  })
-  await payload.update({
-    collection: 'checklists',
-    id,
-    data: { ...publishedData, _status: 'published' } as never,
-    depth: 0,
-    overrideAccess: true,
-  })
-  await payload.update({
-    collection: 'checklists',
-    id,
-    data: { ...draft, ...draftData } as never,
-    draft: true,
-    depth: 0,
-    overrideAccess: true,
-  })
+  } = draftVersion.version as unknown as Record<string, unknown>
+  const saveDraft = (data: Record<string, unknown>) =>
+    payload.update({
+      collection: 'checklists',
+      id,
+      data: data as never,
+      draft: true,
+      depth: 0,
+      overrideAccess: true,
+    })
+  try {
+    await payload.restoreVersion({
+      collection: 'checklists',
+      id: String(publishedVersionId),
+      depth: 0,
+      overrideAccess: true,
+    })
+    await payload.update({
+      collection: 'checklists',
+      id,
+      data: { ...publishedData, _status: 'published' } as never,
+      depth: 0,
+      overrideAccess: true,
+    })
+    await saveDraft({ ...draft, ...draftData })
+  } catch (error) {
+    try {
+      await saveDraft(draft)
+    } catch (restoreError) {
+      throw new Error(
+        `La tarjeta de la checklist ${id} falló a medias y no se pudo volver a guardar su ` +
+          `borrador: ya no es lo último. Restaura en el panel la versión ${draftVersion.id}.`,
+        { cause: new AggregateError([error, restoreError]) },
+      )
+    }
+    throw new Error(
+      `La tarjeta de la checklist ${id} falló a medias; su borrador se guardó otra vez tal ` +
+        `como estaba y sigue siendo lo último: ${(error as Error).message}`,
+      { cause: error },
+    )
+  }
 }
