@@ -7,6 +7,7 @@ import type { Checklist, Media, User } from '@/payload-types'
 import { torreLevel } from '@/lib/derive/weights'
 import { SITE_LOCALE } from '@/lib/site/locale'
 
+import { compactChecklistData } from './compact'
 import { checklistDetails, type ChecklistDetails, type DetailsQuest } from './details'
 import type { ChecklistDoc, ChecklistTeaserDoc } from './list'
 import { relationId } from './relations'
@@ -257,7 +258,8 @@ async function findChecklist(
  * La checklist de un slug con lo que enseña su página: sus misiones (nombre y nivel), los
  * objetos de Necesitarás, el nombre de sus logros (para enlazarlo en el texto), figuras, jefes
  * e imágenes, la guía de su Dofus con el huevo, y los slugs de las guías de misión y las
- * páginas de logro publicadas que enlaza.
+ * páginas de logro publicadas que enlaza. Solo con lo que pinta la página (compact.ts): la
+ * caché de Next no guarda nada de más de 2 MB.
  */
 export async function readChecklist(
   payload: Payload,
@@ -276,7 +278,7 @@ export async function readChecklist(
   if (!checklist) return null
   // Una checklist de almas (el Ocre) no tiene pasos: sus almas salen de su misión.
   if (checklist.kind === 'souls') {
-    return {
+    return compactChecklistData({
       checklist,
       questGuides: {},
       torreLevels: {},
@@ -286,7 +288,7 @@ export async function readChecklist(
       stopQuests: {},
       names: { npc: {}, item: {}, monster: {} },
       souls: await readSouls(payload, checklist),
-    }
+    })
   }
 
   const steps = checklist.steps ?? []
@@ -333,7 +335,7 @@ export async function readChecklist(
     readChecklistNames(payload),
   ])
 
-  return {
+  return compactChecklistData({
     checklist,
     questGuides: slugsBy(guides.docs, 'quest'),
     torreLevels: Object.fromEntries(
@@ -348,7 +350,7 @@ export async function readChecklist(
     achievementPages: slugsBy(pages.docs, 'achievement'),
     stopQuests: Object.fromEntries(stops.docs.map((doc) => [doc.id, { stages: doc.stages }])),
     names: await readObjectiveNames(payload, stops.docs),
-  }
+  })
 }
 
 /**
