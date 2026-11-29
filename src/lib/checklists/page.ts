@@ -313,11 +313,13 @@ const CATEGORIES = Object.keys(checklistStrings.needCategories) as NeedCategory[
 
 const image = (value: Relation<Media>) => mediaImageAsset(populated(value)) ?? undefined
 
-const ACHIEVEMENT_QUOTE = /Logro "([^"]+)"/
+// El logro citado, entre comillas rectas (las checklists portadas) o latinas (la de progresión).
+const ACHIEVEMENT_QUOTE = /Logro (?:"([^"]+)"|«([^»]+)»)/
 
 /** El nombre del paso en la lista: el logro que cita o su primera frase. */
 function stepLabel(text: string): string {
-  const quoted = ACHIEVEMENT_QUOTE.exec(text)?.[1]
+  const match = ACHIEVEMENT_QUOTE.exec(text)
+  const quoted = match?.[1] ?? match?.[2]
   if (quoted) return quoted
   return text.split('. ')[0].replace(/\.$/, '').trim()
 }
@@ -332,8 +334,10 @@ function segmentParts(text: string, links: Map<string, string>): TextPart[] {
   for (;;) {
     let first: { at: number; name: string; href: string } | null = null
     for (const [name, href] of links) {
-      const at = rest.indexOf(`"${name}"`)
-      if (at >= 0 && (!first || at < first.at)) first = { at, name, href }
+      for (const quoted of [`"${name}"`, `«${name}»`]) {
+        const at = rest.indexOf(quoted)
+        if (at >= 0 && (!first || at < first.at)) first = { at, name, href }
+      }
     }
     if (!first) break
     parts.push(rest.slice(0, first.at + 1))

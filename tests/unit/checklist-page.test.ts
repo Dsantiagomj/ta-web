@@ -115,6 +115,13 @@ describe('checklistView: la cabecera', () => {
     ])
   })
 
+  it('un nombre que ya dice «Checklist» es el título tal cual, sin «Checklist del» delante', () => {
+    const name = 'Checklist de progresión: del nivel 1 al 200 con todos los dofus'
+    const view = checklistView(data([step('a')], { name }))
+
+    expect(view.title).toBe(name)
+  })
+
   it('sin guía del Dofus publicada, las migas solo llevan el índice y no hay huevo ni color', () => {
     const view = checklistView(data([step('a')], { dofusGuide: null }))
 
@@ -185,6 +192,25 @@ describe('checklistView: el texto de cada paso', () => {
       'Logro "',
       { text: 'De un mundo a otro', href: '/de-un-mundo-a-otro' },
       '". Completo.',
+    ])
+  })
+
+  it('también enlaza el logro citado entre comillas latinas y nombra el paso por él', () => {
+    const steps = [
+      step('a', {
+        segments: [
+          { kind: 'plain', text: 'Logro «Al partir» con Ternauta Unin. Luego «Otra cosa».' },
+        ],
+        achievements: [{ achievement: { id: 212, name: 'Al partir' }, mode: 'all' }],
+      }),
+    ]
+    const view = checklistView(data(steps, {}, { achievementPages: { 212: 'al-partir' } }))
+
+    expect(view.steps[0].label).toBe('Al partir')
+    expect(view.steps[0].segments[0].parts).toEqual([
+      'Logro «',
+      { text: 'Al partir', href: '/al-partir' },
+      '» con Ternauta Unin. Luego «Otra cosa».',
     ])
   })
 

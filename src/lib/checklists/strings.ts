@@ -203,7 +203,8 @@ export const checklistPageStrings = {
     and: ' y ',
     stop: (names: string[], n: number) => `${names.join(' y ')}, paso ${n}`,
   },
-  title: (name: string) => `Checklist del ${name}`,
+  /** «Checklist del Dofus Nebuloso»; un nombre que ya empieza por «Checklist» va tal cual. */
+  title: (name: string) => (/^checklist\b/i.test(name.trim()) ? name : `Checklist del ${name}`),
   lead: 'La guía de Torrente Arcano, paso a paso, con sus misiones y objetivos.',
   index: 'Guías de Dofus',
   windowLabel: 'Checklist',
