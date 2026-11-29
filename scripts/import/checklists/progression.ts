@@ -59,7 +59,7 @@ const listItems = (text: string) =>
 export function closesOf(text: string): { closes: number[]; partial: number[] } {
   const closes: number[] = []
   const partial: number[] = []
-  for (const match of text.matchAll(/Cierra (el \d{3}[^.]*)/g)) {
+  for (const match of text.matchAll(/[Cc]ierra (el \d{3}[^.]*)/g)) {
     let rest = match[1]
     const found: { n: number; partial: boolean }[] = []
     for (;;) {

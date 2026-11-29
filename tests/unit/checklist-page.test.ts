@@ -596,6 +596,22 @@ describe('objectiveText', () => {
   it('si no tiene el nombre, dice qué es en vez de enseñar el ID', () => {
     expect(objectiveText('Ve a ver a {npc,2434}', names)).toBe('Ve a ver a un PNJ')
   })
+
+  it('el mapa sin nombre y la alteración de un ídolo no salen como marcas', () => {
+    expect(
+      objectiveText(
+        'Vence a 1 x {monster,3648} en el mapa {map,218632192} en un solo combate',
+        names,
+      ),
+    ).toBe('Vence a 1 x Rey Nidas en un solo combate')
+    expect(
+      objectiveText(
+        'Vence a 1 x {monster,3648} en un solo combate con la alteración {alteration,242} activa',
+        names,
+      ),
+    ).toBe('Vence a 1 x Rey Nidas en un solo combate con el ídolo de la misión activo')
+    expect(objectiveText('Algo {spell,12} raro', names)).toBe('Algo raro')
+  })
 })
 
 describe('checklistView: Necesitarás', () => {

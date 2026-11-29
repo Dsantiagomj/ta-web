@@ -1090,6 +1090,50 @@ describe('una checklist nueva con tramos (la de progresión)', () => {
   })
 })
 
+describe('la checklist de progresión renumerada', () => {
+  const slug = `${PREFIX}-renumerada`
+
+  it('cada paso conserva su stepId por su clave aunque cambie de sitio, y los prerrequisitos se van', async () => {
+    const { legacy: _legacy, ...first } = draftFor(slug)
+    const fresh = entry(slug, { legacyHref: '' })
+    await loadChecklists(payload, options([{ entry: fresh, draft: first }]))
+    const before = (await read(slug))!
+    const idOf = new Map(before.steps!.map((step) => [step.legacyNumber, step.stepId]))
+    expect(before.prerequisites?.groups).toHaveLength(1)
+
+    // La segunda versión: el 3 va primero, el 2 se parte en dos (la segunda parte con una clave
+    // nueva, 301) y la ruta ya no tiene prerrequisitos.
+    const [one, two, three] = first.steps
+    const renumbered = {
+      ...first,
+      prerequisites: { intro: '', groups: [], notes: [], needs: [] },
+      steps: [
+        three,
+        one,
+        two,
+        {
+          ...two,
+          legacyNumber: 301,
+          segments: [{ kind: 'plain' as const, text: 'La segunda parte.' }],
+        },
+      ],
+    }
+    const report = await loadChecklists(payload, options([{ entry: fresh, draft: renumbered }]))
+    expect(report.updated).toBe(1)
+
+    const after = (await read(slug))!
+    expect(after.steps!.map((step) => step.legacyNumber)).toEqual([3, 1, 2, 301])
+    for (const key of [1, 2, 3]) {
+      expect(after.steps!.find((step) => step.legacyNumber === key)!.stepId).toBe(idOf.get(key))
+    }
+    const split = after.steps!.find((step) => step.legacyNumber === 301)!.stepId
+    expect(split).toBeTruthy()
+    expect([...idOf.values()]).not.toContain(split)
+    expect(after.prerequisites?.groups ?? []).toEqual([])
+    expect(after.prerequisites?.intro ?? '').toBe('')
+  })
+})
+
 describe('el ambiente de una checklist importada', () => {
   const slug = `${PREFIX}-ambiente`
 

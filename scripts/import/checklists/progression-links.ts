@@ -155,7 +155,9 @@ export function linkProgression(steps: ProgressionStep[], index: NameIndex): Lin
     for (const mention of mentionsOf(step.text)) {
       const quest = unique(index.quests, mention.name)
       const achievement = unique(index.achievements, mention.name)
-      if (mention.achievement) {
+      // «Del logro «X», «A» y «B»»: la lista sigue al logro, pero sin logro con ese nombre y con
+      // misión, es la misión.
+      if (mention.achievement && !(achievement.count === 0 && quest.id !== null)) {
         if (achievement.id !== null) achievements.add(achievement.id)
         else {
           report.unresolved.push({

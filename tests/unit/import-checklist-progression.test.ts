@@ -4,7 +4,8 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { closesOf, parseProgression } from '../../scripts/import/checklists/progression'
-import { toProgressionDraft } from '../../scripts/import/checklists/progression-draft'
+import { stepSegments, toProgressionDraft } from '../../scripts/import/checklists/progression-draft'
+import type { GameData } from '../../scripts/import/checklists/progression-game'
 
 // La checklist de progresión, del Markdown de docs/research a lo que se importa: el texto de
 // cada paso tal cual, sus tramos, sus Dofus y los pasos que cierra.
@@ -104,6 +105,10 @@ describe('closesOf', () => {
       closes: [123, 124, 125],
       partial: [],
     })
+    expect(closesOf('Mirador: cierra el 263 y el 273.')).toEqual({
+      closes: [263, 273],
+      partial: [],
+    })
   })
 
   it('lo que cierra a medias no lo termina: queda aparte', () => {
@@ -119,22 +124,108 @@ describe('closesOf', () => {
   })
 })
 
-describe('toProgressionDraft', () => {
-  it('cada paso con su número, su texto tal cual, su zona, su tramo, sus Dofus y sus cierres', () => {
-    const links = new Map([
-      [
-        1,
-        { quests: [{ quest: 10, kind: 'take' as const }], achievements: [50], bosses: [7], npc: 9 },
-      ],
+describe('stepSegments', () => {
+  it('la frase de la parada es un «Detente aquí»; el resto, texto, y juntos dan el texto entero', () => {
+    const text = 'Logro «A». En «B», para delante del jefe. Lee bien los diálogos. Otra frase.'
+    const segments = stepSegments(
+      text,
+      [{ quest: 7, objective: 2, later: true, text: 'En «B», para delante del jefe.' }],
+      () => 'B',
+    )
+    expect(segments).toEqual([
+      { kind: 'plain', text: 'Logro «A».' },
+      {
+        kind: 'stop',
+        text: 'En «B», para delante del jefe.',
+        quest: 7,
+        stopObjective: 2,
+        later: true,
+      },
+      { kind: 'plain', text: 'Lee bien los diálogos. Otra frase.' },
     ])
-    const draft = toProgressionDraft(doc, { links, unresolved: [], textOnly: [], deferred: [] })
+    expect(segments.map((segment) => segment.text).join(' ')).toBe(text)
+  })
+
+  it('dos paradas en la misma frase van en un solo «Detente aquí»', () => {
+    const text = '«A» y «B» hasta el jefe.'
+    expect(
+      stepSegments(
+        text,
+        [
+          { quest: 1, objective: 3, later: true, text },
+          { quest: 2, objective: 1, later: false, text },
+        ],
+        String,
+      ),
+    ).toEqual([
+      {
+        kind: 'stop',
+        text,
+        quest: 1,
+        stopObjective: 3,
+        later: true,
+        more: [{ quest: 2, stopObjective: 1 }],
+      },
+    ])
+  })
+})
+
+describe('toProgressionDraft', () => {
+  const game = {
+    quests: new Map([
+      [
+        10,
+        { dofusId: 10, name: 'X', achievement: null, criterion: null, objectives: [], needs: [] },
+      ],
+    ]),
+    achievements: new Map(),
+    monsters: new Map(),
+    npcs: new Map(),
+    items: new Map(),
+    dungeons: new Map(),
+    bonta: new Map(),
+    series: [],
+    souls: new Map(),
+  } satisfies GameData
+
+  it('cada paso con su clave, su texto, su zona, su tramo, sus Dofus y sus cierres, sin prerrequisitos', () => {
+    const links = new Map([[1, { quests: [], achievements: [], bosses: [7], npc: 9 }]])
+    const anchors = {
+      steps: new Map([
+        [
+          1,
+          {
+            quests: [{ quest: 10, kind: 'take' as const }],
+            stops: [],
+            achievements: [{ achievement: 50, mode: 'all' as const, on: [] }],
+            spans: [],
+          },
+        ],
+      ]),
+      report: {
+        unresolvedStops: [],
+        outOfOrder: [],
+        textOnly: [],
+        unfinished: [],
+        closesNothing: [],
+      },
+    }
+    // Sin numeración nueva, la clave de cada paso es su número.
+    const keys = new Map(doc.steps.map((step) => [step.n, step.n]))
+    const draft = toProgressionDraft({
+      doc,
+      links: { links, unresolved: [], textOnly: [], deferred: [] },
+      anchors,
+      keys,
+      game,
+    })
 
     expect(draft).toMatchObject({
       slug: 'checklist-progresion',
       name: doc.name,
       description: doc.description,
       order: 6,
-      prerequisites: { ...doc.prerequisites, needs: [] },
+      prerequisites: { intro: '', groups: [], notes: [], needs: [] },
       completedBy: [],
     })
     expect(draft).not.toHaveProperty('legacy')
@@ -150,8 +241,9 @@ describe('toProgressionDraft', () => {
       figure: { npc: 9, art: null, role: '' },
     })
     expect(draft.steps[1]).not.toHaveProperty('section')
-    expect(draft.steps[1]).toMatchObject({ quests: [], achievements: [], figure: null })
-    expect(draft.steps[6].dofus).toEqual(['Dofawa'])
-    expect(draft.steps[65].closes).toEqual([65])
+    expect(draft.steps.map((step) => step.legacyNumber)).toEqual(doc.steps.map((step) => step.n))
+    // «Cierra el N» va por la clave del paso N, como el legacyNumber que resuelve load.ts.
+    const closing = doc.steps.find((step) => step.closes.length > 0)!
+    expect(draft.steps[closing.n - 1].closes).toEqual(closing.closes.map((n) => keys.get(n)))
   })
 })

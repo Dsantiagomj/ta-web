@@ -1,13 +1,18 @@
 // Lleva a checklists la checklist de progresión del nivel 1 al 200
-// (docs/research/checklist-progresion-1-200.md): su ficha, sus prerrequisitos, sus tramos y un
-// paso por línea, con el texto tal cual. Enlaza por su nombre exacto las misiones, los logros,
-// los jefes y el PNJ de cada paso con lo que ya hay de DofusDB en la base, y los Dofus que da con
-// su guía; lo que no casa con un único registro se queda como texto y se lista.
+// (docs/research/checklist-progresion-1-200.md): su ficha, sus tramos y un paso por línea, con
+// su texto tal cual. Ancla cada paso a sus misiones de DofusDB (las que nombra, las de su logro,
+// las del alineamiento y las de las series de mazmorras), con dónde se para cada una, y le pone
+// lo que necesita («Necesitarás») de los objetivos de esas misiones. Enlaza los jefes y el PNJ de
+// su texto, y los Dofus que da con su guía. No lleva prerrequisitos.
+// Antes de escribir comprueba que ningún paso se queda sin misiones, que toda parada casa con un
+// objetivo y que todo «Cierra el N» cierra algo: si no, no escribe nada.
 // La crea en borrador y En preparación, como las portadas: la publica Torre. Al crearla le pone
 // la escena de su tarjeta (una de las que ya están en Media) y la corona de los seis primeros
 // Dofus de su camino; después la tarjeta es de Torre. Al repetirla no pisa lo que Torre haya
-// cambiado (importSnapshot) y cada paso conserva su stepId por su número.
-// Uso: pnpm import:checklist-progresion [--from <archivo.md>] [--apply] [--remote] [--production]
+// cambiado (importSnapshot) y cada paso conserva su stepId por su clave estable
+// (docs/research/checklist-progresion-numeracion.json), aunque se renumere.
+// Uso: pnpm import:checklist-progresion [--from <archivo.md>] [--numbering <archivo.json>]
+//   [--apply] [--remote] [--production]
 // Sin --apply no escribe nada. Escribe en la base de DATABASE_URL (vacía: la de pnpm db:dev);
 // contra una base remota pide --remote, y en producción --production.
 import { readFile } from 'node:fs/promises'
@@ -15,33 +20,47 @@ import path from 'node:path'
 import { getPayload, type Payload } from 'payload'
 
 import config from '@payload-config'
+import { createDofusDbClient } from '@/lib/dofusdb/client'
 import { databaseScriptRefusal } from '@/lib/db/script-guard'
 import { corrected } from '@/lib/game-data/correction'
 
 import { loadChecklists } from './checklists/load'
 import { parseProgression } from './checklists/progression'
+import { anchorProgression, type AnchorResult } from './checklists/progression-anchors'
+import { progressionProblems, referenceProblems } from './checklists/progression-checks'
 import {
   progressionEntry,
   PROGRESSION_SLUG,
   toProgressionDraft,
 } from './checklists/progression-draft'
+import { gameData, type GameData, type GameDocs } from './checklists/progression-game'
 import { linkProgression, type LinkReport, type NameIndex } from './checklists/progression-links'
+import { overridesByStep, parseNumbering } from './checklists/progression-numbering'
+import { PROGRESSION_STOPS } from './checklists/progression-stops'
+import { gameItems } from './dofus-guides/game-items'
 import { createHtmlToLexical } from './rich-text'
 
 const USAGE =
-  'Uso: pnpm import:checklist-progresion [--from <archivo.md>] [--apply] [--remote] [--production]'
+  'Uso: pnpm import:checklist-progresion [--from <archivo.md>] [--numbering <archivo.json>] [--apply] [--remote] [--production]'
 const DEFAULT_FROM = 'docs/research/checklist-progresion-1-200.md'
+const DEFAULT_NUMBERING = 'docs/research/checklist-progresion-numeracion.json'
 /** La escena de su tarjeta: una de las zonas que ya subió pnpm import:checklist-cards. */
 const CARD_SCENE = 'checklist-zones-torres-de-la-hermandad.jpg'
 const CROWN_SIZE = 6
 
 const args = process.argv.slice(2)
-const fromIndex = args.indexOf('--from')
-const from = fromIndex === -1 ? DEFAULT_FROM : args[fromIndex + 1]
-if (!from || from.startsWith('--')) {
-  console.error(USAGE)
-  process.exit(1)
+const option = (name: string, fallback: string) => {
+  const at = args.indexOf(name)
+  if (at === -1) return fallback
+  const value = args[at + 1]
+  if (!value || value.startsWith('--')) {
+    console.error(USAGE)
+    process.exit(1)
+  }
+  return value
 }
+const from = option('--from', DEFAULT_FROM)
+const numberingFile = option('--numbering', DEFAULT_NUMBERING)
 const refusal = databaseScriptRefusal(process.env, args, 'importar la checklist de progresión')
 if (refusal) {
   console.error(refusal)
@@ -69,88 +88,96 @@ function byName(docs: Named[]): Map<string, number[]> {
   return index
 }
 
-async function nameIndex(payload: Payload): Promise<NameIndex> {
-  const all = async (collection: 'quests' | 'achievements' | 'monsters' | 'npcs') =>
+/** Lo que el anclaje necesita de las colecciones de DofusDB, leído una vez. */
+async function readGameDocs(payload: Payload): Promise<GameDocs> {
+  // Sin select, la colección entera: con él, Payload devuelve vacías las misiones de cada fila
+  // de un logro (una relación de varios dentro de un array).
+  const all = async (collection: string, select?: Record<string, true>) =>
     (
       await payload.find({
-        collection,
+        collection: collection as 'quests',
         pagination: false,
         depth: 0,
         overrideAccess: true,
-        select: { dofusId: true, name: true, correction: true },
+        ...(select && { select: { ...select, correction: true } as never }),
       })
-    ).docs as Named[]
-  const [quests, achievements, monsters, npcs] = await Promise.all([
-    all('quests'),
+    ).docs as never
+  const [quests, achievements, monsters, npcs, items, dungeons] = await Promise.all([
+    all('quests', {
+      dofusId: true,
+      name: true,
+      startCriterion: true,
+      achievement: true,
+      stages: true,
+      needs: true,
+    }),
     all('achievements'),
-    all('monsters'),
-    all('npcs'),
+    all('monsters', { dofusId: true, name: true }),
+    all('npcs', { dofusId: true, name: true }),
+    all('items', { dofusId: true, name: true, typeId: true, superTypeId: true }),
+    all('dungeons', { name: true, bosses: true }),
   ])
-  const monsterIds = new Map(
-    (monsters as (Named & { id?: number })[]).map((monster) => [monster.id, monster.dofusId]),
-  )
-  const { docs: dungeonDocs } = await payload.find({
-    collection: 'dungeons',
-    pagination: false,
-    depth: 0,
-    overrideAccess: true,
-    select: { name: true, bosses: true, correction: true },
-  })
+  return { quests, achievements, monsters, npcs, items, dungeons }
+}
+
+/** Lo que linkProgression casa por nombre: jefes, PNJ y los nombres que no casan. */
+function nameIndex(docs: GameDocs, game: GameData): NameIndex {
   const dungeons = new Map<string, number[][]>()
-  for (const dungeon of dungeonDocs as (Named & { bosses?: unknown[] | null })[]) {
-    if (dungeon.correction?.hidden) continue
-    const bosses = (dungeon.bosses ?? []).flatMap((boss) => {
-      const id = typeof boss === 'object' && boss ? (boss as { id: number }).id : (boss as number)
-      const dofusId = monsterIds.get(id)
-      return dofusId == null ? [] : [dofusId]
-    })
-    const name = corrected(dungeon).name?.trim()
-    if (name) dungeons.set(name, [...(dungeons.get(name) ?? []), bosses])
-  }
+  for (const [name, bosses] of game.dungeons)
+    dungeons.set(name, [...(dungeons.get(name) ?? []), bosses])
   return {
-    quests: byName(quests),
-    achievements: byName(achievements),
-    monsters: byName(monsters),
-    npcs: byName(npcs),
+    quests: byName(docs.quests),
+    achievements: byName(docs.achievements),
+    monsters: byName(docs.monsters),
+    npcs: byName(docs.npcs),
     dungeons,
   }
 }
 
-function printLinks(report: LinkReport, stepsWithDofus: number, closes: number, partial: number[]) {
-  const links = [...report.links.values()]
-  const quests = links.flatMap((step) => step.quests)
-  const kinds = (kind: string) => quests.filter((row) => row.kind === kind).length
+function printReport(
+  links: LinkReport,
+  anchors: AnchorResult,
+  game: GameData,
+  stepsWithDofus: number,
+) {
+  const steps = [...anchors.steps.values()]
+  const rows = steps.flatMap((step) => step.quests)
+  const kinds = (kind: string) => rows.filter((row) => row.kind === kind).length
   console.log(
-    `Enlazado: ${quests.length} filas de misión (${kinds('mandatory')} obligatorias, ` +
-      `${kinds('take')} solo tomarla, ${kinds('optional')} opcionales), ` +
-      `${links.reduce((sum, step) => sum + step.achievements.length, 0)} logros, ` +
-      `${links.reduce((sum, step) => sum + step.bosses.length, 0)} jefes, ` +
-      `${links.filter((step) => step.npc !== null).length} PNJ, ` +
-      `${stepsWithDofus} pasos con Dofus y ${closes} pasos que cierran otros.`,
+    `Anclado: ${rows.length} filas de misión (${kinds('mandatory')} obligatorias, ` +
+      `${kinds('take')} solo tomarla, ${kinds('optional')} opcionales, ` +
+      `${rows.filter((row) => row.label).length} genéricas), ` +
+      `${steps.reduce((sum, step) => sum + step.stops.length, 0)} paradas, ` +
+      `${steps.reduce((sum, step) => sum + step.achievements.length, 0)} logros, ` +
+      `${[...links.links.values()].reduce((sum, step) => sum + step.bosses.length, 0)} jefes, ` +
+      `${[...links.links.values()].filter((step) => step.npc !== null).length} PNJ y ` +
+      `${stepsWithDofus} pasos con Dofus.`,
   )
-  if (partial.length > 0) {
-    console.log(`Cierres a medias (no se marcan como cierre): pasos ${partial.join(', ')}`)
-  }
-  if (report.unresolved.length === 0) console.log('Sin casar: nada.')
-  else {
-    console.log(`Sin casar (${report.unresolved.length}, se quedan como texto):`)
-    for (const { step, kind, name, reason } of report.unresolved) {
-      console.log(
-        `  paso ${step}: ${kind} «${name}»${reason === 'varios' ? ' (varios con ese nombre)' : ''}`,
-      )
-    }
-  }
-  if (report.textOnly.length > 0) {
+  const name = (quest: number) => game.quests.get(quest)?.name ?? String(quest)
+  for (const { step, series, dungeon } of anchors.report.outOfOrder) {
     console.log(
-      'Misiones que solo van en el texto de este paso (su fila va en el último que las nombra):',
+      `Paso ${step}: ${dungeon} no cuenta aún para «${series}» (la serie pide otra antes).`,
     )
-    for (const { step, name, last } of report.textOnly) {
-      console.log(`  paso ${step}: «${name}» → paso ${last}`)
-    }
   }
-  for (const { step, name } of report.deferred) {
-    console.log(`Se deja para más tarde, sin fila: paso ${step}, «${name}»`)
+  for (const { step, quest, final } of anchors.report.textOnly) {
+    console.log(`Paso ${step}: «${name(quest)}» solo va en el texto; la termina el paso ${final}.`)
   }
+  const unresolved = links.unresolved.filter((row) => row.kind !== 'misión o logro')
+  if (unresolved.length > 0) {
+    console.log(`PNJ y logros sin casar (${unresolved.length}, se quedan como texto):`)
+    for (const { step, kind, name: missing } of unresolved)
+      console.log(`  paso ${step}: ${kind} «${missing}»`)
+  }
+}
+
+/** El nombre de cada misión que no comparte nombre con otra: las referencias del texto. */
+function uniqueQuestNames(game: GameData): Map<string, number> {
+  const seen = new Map<string, number[]>()
+  for (const quest of game.quests.values())
+    seen.set(quest.name, [...(seen.get(quest.name) ?? []), quest.dofusId])
+  return new Map(
+    [...seen].flatMap(([name, ids]) => (ids.length === 1 ? [[name, ids[0]] as const] : [])),
+  )
 }
 
 /** La tarjeta del índice, solo si aún no tiene ninguna: después es de Torre. */
@@ -204,8 +231,27 @@ async function fillCard(payload: Payload, steps: { dofus: string[] }[]) {
   console.log(`Tarjeta: ${scenes[0] ? 'escena y ' : ''}corona de ${crown.length} Dofus.`)
 }
 
+/** Lo guardado no puede tener prerrequisitos: si los tiene (Torre los editó), se dice. */
+async function storedPrerequisites(payload: Payload): Promise<number> {
+  const { docs } = await payload.find({
+    collection: 'checklists',
+    where: { slug: { equals: PROGRESSION_SLUG } },
+    limit: 1,
+    depth: 0,
+    draft: true,
+    overrideAccess: true,
+    select: { prerequisites: true },
+  })
+  const pre = docs[0]?.prerequisites
+  return (pre?.groups?.length ?? 0) + (pre?.notes?.length ?? 0) + (pre?.needs?.length ?? 0)
+}
+
 const markdown = await readFile(path.resolve(from), 'utf8')
 const doc = parseProgression(markdown)
+const numbering = parseNumbering(
+  await readFile(path.resolve(numberingFile), 'utf8'),
+  doc.steps.length,
+)
 console.log(
   `${doc.name}: ${doc.steps.length} pasos en ${doc.steps.filter((s) => s.section).length} tramos.`,
 )
@@ -215,37 +261,61 @@ for (const paragraph of doc.leftOut)
 const payload = await getPayload({ config })
 try {
   const htmlToLexical = await createHtmlToLexical(payload.config)
-  const report = linkProgression(doc.steps, await nameIndex(payload))
-  printLinks(
-    report,
-    doc.steps.filter((step) => step.dofus.length > 0).length,
-    doc.steps.filter((step) => step.closes.length > 0).length,
-    doc.steps.flatMap((step) => (step.partialCloses.length ? [step.n] : [])),
+  const docs = await readGameDocs(payload)
+  const game = gameData(docs)
+  const links = linkProgression(doc.steps, nameIndex(docs, game))
+  const anchors = anchorProgression(doc.steps, game, overridesByStep(PROGRESSION_STOPS, numbering))
+  printReport(links, anchors, game, doc.steps.filter((step) => step.dofus.length > 0).length)
+  const draft = toProgressionDraft({
+    doc,
+    links,
+    anchors,
+    keys: new Map(numbering.map((row) => [row.step, row.key])),
+    game,
+  })
+  const problems = [
+    ...progressionProblems(draft, anchors),
+    ...referenceProblems(doc.steps, anchors, uniqueQuestNames(game)),
+  ]
+  if (problems.length > 0) {
+    console.error(`La checklist no se importa: ${problems.length} problemas.`)
+    for (const problem of problems) console.error(`  ${problem}`)
+    await payload.destroy()
+    process.exit(1)
+  }
+  console.log(
+    `Necesitarás: ${draft.steps.reduce((sum, step) => sum + step.needs.length, 0)} filas en ` +
+      `${draft.steps.filter((step) => step.needs.length > 0).length} pasos.`,
   )
-  const checklists = [{ entry: progressionEntry(doc), draft: toProgressionDraft(doc, report) }]
+
+  const log = (message: string) => console.log(message)
+  const items = gameItems(payload, { client: createDofusDbClient({ log }), log, dryRun: !apply })
   const npcIds = async (dofusId: number) => {
-    const { docs } = await payload.find({
+    const { docs: found } = await payload.find({
       collection: 'npcs',
       where: { dofusId: { equals: dofusId } },
       limit: 1,
       depth: 0,
       overrideAccess: true,
     })
-    return docs[0]?.id ?? null
+    return found[0]?.id ?? null
   }
   const loaded = await loadChecklists(payload, {
-    checklists,
+    checklists: [{ entry: progressionEntry(doc), draft }],
     apply,
     htmlToLexical,
-    // Sin «Necesitarás» ni imágenes propias: no hay objetos ni arte que traer.
-    ensureItem: async () => null,
-    findItem: async () => null,
+    ensureItem: items.ensureItem,
+    findItem: items.findItem,
+    // Sin imágenes propias: no hay arte que traer.
     artFor: async () => null,
     ensureNpc: npcIds,
-    log: (message) => console.log(message),
+    log,
   })
   for (const { step, kind, name } of loaded.unmatched) {
     console.log(`Sin casar al guardar${step ? `, paso ${step}` : ''}: ${kind} «${name}»`)
+  }
+  for (const { step, name } of loaded.labels) {
+    console.log(`Necesitarás sin objeto del juego, paso ${step}: «${name}» (va con su texto)`)
   }
   if (apply) await fillCard(payload, doc.steps)
   console.log(
@@ -253,6 +323,13 @@ try {
       `${loaded.updated} actualizadas, ${loaded.unchanged} sin cambios.`,
   )
   for (const { field } of loaded.kept) console.log(`Se respeta lo que cambió Torre: ${field}`)
+  if (apply && (await storedPrerequisites(payload)) > 0) {
+    console.error(
+      'La checklist guardada sigue con prerrequisitos (Torre los editó en el panel): quítalos allí, la ruta no los lleva.',
+    )
+    await payload.destroy()
+    process.exit(1)
+  }
   await payload.destroy()
 } catch (error) {
   console.error('La importación de la checklist de progresión falló:', error)
