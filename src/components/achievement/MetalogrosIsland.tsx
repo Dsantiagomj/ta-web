@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import { startTilt } from '@/components/ui/tilt'
 import { smoothUpdate } from '@/components/ui/view-transition'
 
+import { zoneForHash } from '@/lib/achievements/metalogros-anchor'
 import type { IndexSearchData, IndexSearchResult } from '@/lib/achievements/metalogros-search'
 import { indexIslandStrings as s } from '@/lib/achievements/index-strings'
 
@@ -30,6 +31,8 @@ function enhanceTiles(root: HTMLElement) {
   region.setAttribute('role', 'region')
   panel.append(region)
   const tiles = new Map<string, HTMLButtonElement>()
+  // Cada ancla y sus formas viejas (#montaa-de-los-koalaks), al ancla de su zona.
+  const anchors = new Map<string, string>()
   let open: HTMLButtonElement | null = null
 
   for (const link of root.querySelectorAll<HTMLAnchorElement>('a.vd-tile')) {
@@ -43,7 +46,12 @@ function enhanceTiles(root: HTMLElement) {
     button.setAttribute('aria-expanded', 'false')
     button.setAttribute('aria-controls', region.id)
     link.replaceWith(button)
-    tiles.set(button.dataset.zone ?? '', button)
+    const zone = button.dataset.zone ?? ''
+    tiles.set(zone, button)
+    anchors.set(zone, zone)
+    for (const alias of link.dataset.aliases?.split(' ') ?? []) {
+      if (alias && !anchors.has(alias)) anchors.set(alias, zone)
+    }
   }
 
   // Tras la última ficha de la fila de la que se abre, en su propia rejilla.
@@ -120,9 +128,11 @@ function enhanceTiles(root: HTMLElement) {
     }
   }
   const fromUrl = () => {
-    const anchor = decodeURIComponent(location.hash.slice(1))
-    if (tiles.has(anchor)) show(anchor, { scroll: true })
-    else hide()
+    const zone = zoneForHash(location.hash, anchors)
+    if (!zone) return hide()
+    // Un enlace viejo con el ancla de Squarespace: la URL pasa a la de ahora, sin otra entrada.
+    if (zone.rewrite) history.replaceState(history.state, '', `#${zone.anchor}`)
+    show(zone.anchor, { scroll: true })
   }
   // Atrás y adelante también se deslizan; la carga de la página, no.
   const onPopState = () => smooth(fromUrl)

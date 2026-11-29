@@ -588,6 +588,7 @@ export const achievementQuestsLong: QuestCard[] = [
 /** Fichas del índice de metalogros: con su PNJ (y su brillo), solo con el icono de
  * su primer logro (el icono, entero dentro del rombo) y apagada, sin nada publicado. */
 const zone = (z: Partial<IndexZone> & Pick<IndexZone, 'name' | 'anchor'>): IndexZone => ({
+  aliases: [],
   preparing: false,
   off: false,
   count: '7 logros',
