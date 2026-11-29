@@ -270,6 +270,56 @@ describe('loadChecklistCards', () => {
     expect(report.withDraft).toEqual([slugs.draft])
   })
 
+  describe('con un borrador a medias, si una escritura falla', () => {
+    /** La base, salvo que `failWhen` decide qué update de checklists falla. */
+    const failing = (failWhen: (data: Record<string, unknown>, draft: boolean) => boolean) =>
+      new Proxy(payload, {
+        get(target, key, receiver) {
+          if (key !== 'update') return Reflect.get(target, key, receiver)
+          return (args: Parameters<Payload['update']>[0]) => {
+            const data = args.data as Record<string, unknown>
+            if (args.collection === 'checklists' && failWhen(data, Boolean(args.draft))) {
+              return Promise.reject(new Error('fallo inyectado'))
+            }
+            return target.update(args)
+          }
+        },
+      })
+
+    /** El ID de la última versión de la checklist: el borrador de Torre antes de importar. */
+    const latestVersionId = async (slug: string) => {
+      const { id } = await read(slug)
+      const { docs } = await payload.findVersions({
+        collection: 'checklists',
+        where: { parent: { equals: id } },
+        sort: '-updatedAt',
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
+      return docs[0]!.id
+    }
+
+    it('al publicar, el borrador de Torre vuelve a ser lo último y la importación falla', async () => {
+      const broken = failing((data) => data._status === 'published')
+      await expect(loadChecklistCards(broken, options(true, [entries[1]!]))).rejects.toThrow(
+        /fallo inyectado/,
+      )
+      const latest = await read(slugs.draft)
+      expect(latest._status).toBe('draft')
+      expect(latest.description).toBe('El borrador sin publicar.')
+      expect(latest.steps?.map((step) => step.zone)).toEqual(['Amakna'])
+    })
+
+    it('si tampoco se puede volver a guardar el borrador, falla nombrando la versión que restaurar', async () => {
+      const draftVersion = await latestVersionId(slugs.draft)
+      const broken = failing((data, draft) => data._status === 'published' || draft)
+      await expect(loadChecklistCards(broken, options(true, [entries[1]!]))).rejects.toThrow(
+        new RegExp(`versión ${draftVersion}\\b`),
+      )
+    })
+  })
+
   it('la tarjeta «???» del índice recibe su escena y su huevo', async () => {
     await loadChecklistCards(payload, options())
     const index = await readIndex()
