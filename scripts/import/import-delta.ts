@@ -5,9 +5,10 @@
 // Uso: pnpm import:delta --from <inventario nuevo> --previous <inventario anterior>
 //        [--apply] [--remote] [--production]
 // Sin --apply solo informa, página a página: guías nuevas, campos que cambian, campos de Torre
-// que se quedan, prosa de logros, metalogros y lo que no trata; no escribe ni sube nada. Escribe
-// en la base de DATABASE_URL (vacía: la de pnpm db:dev); contra una base remota pide --remote, y
-// en producción --production. Contra dev, en seco:
+// que se quedan, prosa de logros, metalogros y lo que no trata; no escribe ni sube nada. Con
+// --apply, una imagen que no baja deja sin guardar la guía ya importada y la importación sale
+// con 1. Escribe en la base de DATABASE_URL (vacía: la de pnpm db:dev); contra una base remota
+// pide --remote, y en producción --production. Contra dev, en seco:
 // railway run -s web -e dev -- pnpm import:delta --from <nuevo> --previous <anterior> --remote
 import { getPayload } from 'payload'
 
@@ -59,6 +60,10 @@ await runPayloadScript(
     })
     console.log('')
     for (const line of deltaReport(report, apply)) console.log(line)
+    if (report.failedImages.length) {
+      // Sale con 1 para que no pase por buena: el informe dice qué guías repetir.
+      throw new Error(`${report.failedImages.length} imágenes no se pudieron bajar`)
+    }
   },
   { label: 'La importación delta' },
 )
