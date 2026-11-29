@@ -1763,6 +1763,19 @@ export interface Checklist {
     | {
         legacyNumber?: number | null;
         /**
+         * Si con este paso empieza un tramo de la lista, como «Nivel 1 a 20 · Incarnam», escribe su título. Los pasos siguientes van en ese tramo hasta el próximo paso con título. Si mueves el paso, su tramo empieza donde lo dejes. Vacío: el paso sigue en el tramo de antes.
+         */
+        section?: {
+          /**
+           * El título del tramo en la lista de pasos.
+           */
+          title?: string | null;
+          /**
+           * Opcional: una frase bajo el título, para todo el tramo.
+           */
+          intro?: string | null;
+        };
+        /**
          * La zona del paso en la lista, como «Anutropía». Agrupa los pasos: no tiene por qué ser donde empiezan sus misiones.
          */
         zone?: string | null;
@@ -3023,6 +3036,12 @@ export interface ChecklistsSelect<T extends boolean = true> {
     | T
     | {
         legacyNumber?: T;
+        section?:
+          | T
+          | {
+              title?: T;
+              intro?: T;
+            };
         zone?: T;
         segments?:
           | T

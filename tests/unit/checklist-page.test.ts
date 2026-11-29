@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   checklistRoute,
   checklistView,
+  stepSections,
   objectiveText,
   stopQuestIds,
   type ChecklistData,
@@ -261,6 +262,53 @@ describe('checklistView: el texto de cada paso', () => {
 
     expect(view.steps[0].zone).toBe('Anutropía')
     expect(view.steps[1]).not.toHaveProperty('zone')
+  })
+
+  it('sin tramos, los pasos no llevan ninguno y van todos en un solo grupo', () => {
+    const view = checklistView(data([step('a'), step('b')]))
+
+    expect(view.steps[0]).not.toHaveProperty('section')
+    expect(stepSections(view.steps)).toEqual([{ section: null, steps: view.steps }])
+  })
+
+  it('el paso que abre un tramo lleva su título y su entrada; los siguientes van en él', () => {
+    const steps = [
+      step('a'),
+      step('b', { section: { title: ' Nivel 1 a 20 · Incarnam ', intro: null } }),
+      step('c'),
+      step('d', { section: { title: 'Nivel 200', intro: 'Cada jefe se pasa una vez.' } }),
+      // Un título vacío no abre tramo.
+      step('e', { section: { title: '  ', intro: 'Sin título no cuenta.' } }),
+    ]
+    const view = checklistView(data(steps))
+
+    expect(view.steps[1].section).toEqual({ title: 'Nivel 1 a 20 · Incarnam' })
+    expect(view.steps[3].section).toEqual({
+      title: 'Nivel 200',
+      intro: 'Cada jefe se pasa una vez.',
+    })
+    expect(view.steps[4]).not.toHaveProperty('section')
+    expect(
+      stepSections(view.steps).map((group) => [
+        group.section?.title ?? null,
+        group.steps.map((s) => s.n),
+      ]),
+    ).toEqual([
+      [null, [1]],
+      ['Nivel 1 a 20 · Incarnam', [2, 3]],
+      ['Nivel 200', [4, 5]],
+    ])
+    // La numeración y el recuento siguen siendo de toda la checklist.
+    expect(view.steps.map((s) => s.n)).toEqual([1, 2, 3, 4, 5])
+  })
+
+  it('el buscador encuentra los pasos de un tramo por su título', () => {
+    const steps = [step('a'), step('b', { section: { title: 'Nivel 50 · Sufokia' } }), step('c')]
+    const view = checklistView(data(steps))
+
+    expect(view.steps[0].search).not.toContain('sufokia')
+    expect(view.steps[1].search).toContain('nivel 50 · sufokia')
+    expect(view.steps[2].search).toContain('nivel 50 · sufokia')
   })
 
   it('nombra cada paso por el logro que cita o, si no cita ninguno, por su primera frase', () => {

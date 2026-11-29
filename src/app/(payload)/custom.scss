@@ -258,6 +258,13 @@ html[data-theme='dark'] {
   margin: 0;
 }
 
+/* El tramo que abre el paso, encima de su nombre: se ve dónde empieza cada uno al reordenar. */
+.ta-outline__section {
+  display: block;
+  margin-top: 0.5rem;
+  font-weight: 700;
+}
+
 .ta-outline__status:empty {
   display: none;
 }

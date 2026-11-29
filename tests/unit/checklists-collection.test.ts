@@ -233,7 +233,7 @@ describe('colección checklists', () => {
         tab.fields.map((f) => ('name' in f ? f.name : f.type)),
       ]),
     ).toEqual([
-      ['Texto', false, ['zone', 'segments', 'closes', 'updates', 'note']],
+      ['Texto', false, ['section', 'zone', 'segments', 'closes', 'updates', 'note']],
       ['Misiones y logros', false, ['quests', 'achievements', 'bosses', 'dofus']],
       ['Necesitarás', false, ['needs']],
       ['Imágenes', false, ['banner', 'icon', 'figure']],
@@ -283,6 +283,19 @@ describe('colección checklists', () => {
 
   it('cada paso guarda su zona, la de Torre, que agrupa los pasos en la lista', () => {
     expect(field(steps.fields, 'zone')).toMatchObject({ type: 'text', localized: true })
+  })
+
+  it('un paso puede abrir un tramo de la lista: su título y una entrada opcional, traducibles', () => {
+    const section = field(steps.fields, 'section') as GroupField
+    expect(section).toMatchObject({
+      type: 'group',
+      label: 'Empieza un tramo',
+      admin: { description: checklistStrings.admin.sectionDescription },
+    })
+    expect(section.fields).toEqual([
+      expect.objectContaining({ name: 'title', type: 'text', localized: true }),
+      expect.objectContaining({ name: 'intro', type: 'textarea', localized: true }),
+    ])
   })
 
   it('cada fila de lo que necesita el paso cabe: un objeto del juego o un texto', () => {

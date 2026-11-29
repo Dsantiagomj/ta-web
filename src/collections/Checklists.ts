@@ -474,6 +474,24 @@ const stepFieldList: Field[] = [
     admin: { description: s.bannerDescription },
   },
   localizedText('zone', 'Zona', s.zoneDescription),
+  {
+    // El tramo que abre el paso en la lista («Nivel 1 a 20 · Incarnam»): va en el paso, así que
+    // se mueve con él al reordenar. Vacío: el paso sigue en el tramo del anterior.
+    name: 'section',
+    label: 'Empieza un tramo',
+    type: 'group',
+    admin: { description: s.sectionDescription },
+    fields: [
+      localizedText('title', 'Título del tramo', s.sectionTitleDescription),
+      {
+        name: 'intro',
+        label: 'Entrada del tramo',
+        type: 'textarea',
+        localized: true,
+        admin: { description: s.sectionIntroDescription },
+      },
+    ],
+  },
 ]
 
 const tabsOf = panelStrings.stepTabs
@@ -485,7 +503,7 @@ const [legacyNumber, ...visibleStepFields] = stepFieldList
 const stepFields: Field[] = [
   legacyNumber,
   placeInTabs(visibleStepFields, [
-    { label: tabsOf.text, names: ['zone', 'segments', 'closes', 'updates', 'note'] },
+    { label: tabsOf.text, names: ['section', 'zone', 'segments', 'closes', 'updates', 'note'] },
     { label: tabsOf.quests, names: ['quests', 'achievements', 'bosses', 'dofus'] },
     { label: tabsOf.needs, names: ['needs'] },
     { label: tabsOf.images, names: ['banner', 'icon', 'figure'] },

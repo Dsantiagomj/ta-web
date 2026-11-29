@@ -19,6 +19,7 @@ import type {
   TextPart,
   TotalRowView,
 } from '@/lib/checklists/page'
+import { stepSections } from '@/lib/checklists/page'
 import { PREREQUISITE_PART } from '@/lib/checklists/progress/store'
 import { checklistPageStrings as s } from '@/lib/checklists/strings'
 import { formatAmount } from '@/lib/guides/display'
@@ -264,6 +265,63 @@ function Tags({ step }: { step: StepView }) {
   )
 }
 
+/** La fila de un paso en la lista: su casilla, su número, su nombre y su zona. */
+function StepRow({ step }: { step: StepView }) {
+  return (
+    <li className="ck-row" data-n={step.n} data-search={step.search}>
+      <input
+        type="checkbox"
+        className="checkbox ck-js"
+        data-step-check={step.n}
+        disabled
+        data-ck-wait
+        aria-label={p.stepDone(step.n)}
+      />
+      <a className="ck-row__b" href={`#paso-${step.n}`} data-pick={step.n}>
+        <span className="ck-row__n">{step.n}</span>
+        <span className="ck-row__x">
+          <span className="ck-row__t">{step.label}</span>
+          {step.zone && <span className="ck-row__z">{step.zone}</span>}
+        </span>
+      </a>
+      {(step.closedBy || step.closes.length > 0) && (
+        <span className="ck-row__tags">
+          <Tags step={step} />
+        </span>
+      )}
+    </li>
+  )
+}
+
+/**
+ * Los pasos de la lista, en sus tramos («Nivel 1 a 20 · Incarnam»): cada tramo con su título y
+ * su lista. Sin tramos, la lista de siempre. La numeración es la de toda la checklist.
+ */
+function StepRows({ steps }: { steps: StepView[] }) {
+  const rows = (list: StepView[]) => list.map((step) => <StepRow key={step.stepId} step={step} />)
+  return stepSections(steps).map(({ section, steps: list }) => {
+    if (!section) {
+      return (
+        <ol key="sin-tramo" className="ck-rows" role="list" aria-label={s.stepsLabel}>
+          {rows(list)}
+        </ol>
+      )
+    }
+    const id = `ck-tramo-${list[0].n}`
+    return (
+      <section key={id} className="ck-tramo" aria-labelledby={id}>
+        <h3 className="ck-tramo__h" id={id}>
+          {section.title}
+        </h3>
+        {section.intro && <p className="ck-tramo__intro">{section.intro}</p>}
+        <ol className="ck-rows" role="list" aria-labelledby={id}>
+          {rows(list)}
+        </ol>
+      </section>
+    )
+  })
+}
+
 /** La lista de pasos del Diario: cada uno enlaza su paso, que la isla abre al lado. */
 export function StepList({ steps }: { steps: StepView[] }) {
   return (
@@ -287,32 +345,7 @@ export function StepList({ steps }: { steps: StepView[] }) {
         ))}
       </div>
       <p className="sr-only" role="status" data-ck-status />
-      <ol className="ck-rows" role="list" aria-label={s.stepsLabel}>
-        {steps.map((step) => (
-          <li key={step.stepId} className="ck-row" data-n={step.n} data-search={step.search}>
-            <input
-              type="checkbox"
-              className="checkbox ck-js"
-              data-step-check={step.n}
-              disabled
-              data-ck-wait
-              aria-label={p.stepDone(step.n)}
-            />
-            <a className="ck-row__b" href={`#paso-${step.n}`} data-pick={step.n}>
-              <span className="ck-row__n">{step.n}</span>
-              <span className="ck-row__x">
-                <span className="ck-row__t">{step.label}</span>
-                {step.zone && <span className="ck-row__z">{step.zone}</span>}
-              </span>
-            </a>
-            {(step.closedBy || step.closes.length > 0) && (
-              <span className="ck-row__tags">
-                <Tags step={step} />
-              </span>
-            )}
-          </li>
-        ))}
-      </ol>
+      <StepRows steps={steps} />
       <p className="ck-empty" data-ck-empty hidden />
     </div>
   )

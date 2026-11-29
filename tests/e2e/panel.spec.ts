@@ -182,6 +182,21 @@ test.describe('el panel para Torre', () => {
     await expect(page.locator('#steps-row-0')).toContainText(nebuloso.steps.first)
   })
 
+  test('el orden de los pasos dice dónde empieza cada tramo de la lista', async () => {
+    const rush = seedChecklists.rush
+    const id = await docId(page, 'checklists', rush.slug)
+    await page.goto(`/admin/collections/checklists/${id}`)
+    const outline = page.locator('.ta-outline')
+    await outline.locator('summary').click()
+    const rows = outline.locator('.ta-outline__row')
+    await expect(rows).toHaveCount(3)
+    await expect(rows.nth(0).locator('.ta-outline__section')).toHaveText(rush.sections[0]!.title)
+    await expect(rows.nth(1).locator('.ta-outline__section')).toHaveText(rush.sections[1]!.title)
+    await expect(rows.nth(2).locator('.ta-outline__section')).toHaveCount(0)
+    const results = await new AxeBuilder({ page }).include('.ta-outline').withTags(WCAG).analyze()
+    expect(results.violations.map((violation) => violation.id)).toEqual([])
+  })
+
   test('los pasos y el objetivo de parada se eligen por su nombre (A-19)', async () => {
     const nebuloso = seedChecklists.nebuloso
     const id = await docId(page, 'checklists', nebuloso.slug)

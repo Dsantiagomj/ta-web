@@ -51,6 +51,7 @@ import * as migration_20261117_005146_zone_backgrounds from './20261117_005146_z
 import * as migration_20261118_173121_content_updated_at from './20261118_173121_content_updated_at';
 import * as migration_20261118_183424_table_block from './20261118_183424_table_block';
 import * as migration_20261118_201912_achievement_objectives from './20261118_201912_achievement_objectives';
+import * as migration_20261129_164340_checklist_step_sections from './20261129_164340_checklist_step_sections';
 
 export const migrations = [
   {
@@ -316,6 +317,11 @@ export const migrations = [
   {
     up: migration_20261118_201912_achievement_objectives.up,
     down: migration_20261118_201912_achievement_objectives.down,
-    name: '20261118_201912_achievement_objectives'
+    name: '20261118_201912_achievement_objectives',
+  },
+  {
+    up: migration_20261129_164340_checklist_step_sections.up,
+    down: migration_20261129_164340_checklist_step_sections.down,
+    name: '20261129_164340_checklist_step_sections'
   },
 ];
