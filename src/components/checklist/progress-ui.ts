@@ -5,6 +5,7 @@
 import {
   checklistModel,
   nextPending,
+  ownedInChecklist,
   progressPct,
   questState,
   resetChecklist,
@@ -280,10 +281,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     const counts = {
       steps: stepsDone(progress, m),
       prereqs: Object.keys(progress.prereqs).filter((key) => key.startsWith(`${m.id}:`)).length,
-      owned: Object.keys(progress.owned).filter((key) => {
-        const step = ownedParts(key)[1]
-        return step ? m.index.has(step) : whole.has(key)
-      }).length,
+      owned: Object.keys(progress.owned).filter((key) => ownedInChecklist(key, m, whole)).length,
     }
     for (const el of $$('[data-ck-reset-count]')) {
       el.textContent = s.resetCount(counts[el.dataset.ckResetCount as keyof typeof counts])

@@ -6,6 +6,7 @@ import {
   progressPct,
   questFinished,
   questState,
+  ownedInChecklist,
   resetChecklist,
   setOwned,
   setPrereq,
@@ -369,6 +370,18 @@ describe('prerrequisitos, objetos y reinicio', () => {
     const onlyPrereqs = resetChecklist(p, model, { steps: false, prereqs: true, owned: false }, [])
     expect(onlyPrereqs.steps).toEqual(p.steps)
     expect(onlyPrereqs.prereqs).toEqual({ '8:l1': 1 })
+  })
+
+  it('reiniciar los objetos borra también los de sus prerrequisitos («#pre») que lista en Objetos', () => {
+    const p = { ...emptyProgress(), owned: { '777#pre': 1, '888#pre': 1, '15533#a': 1 } }
+    const whole = new Set(['777'])
+    expect(Object.keys(p.owned).filter((key) => ownedInChecklist(key, model, whole))).toEqual([
+      '777#pre',
+      '15533#a',
+    ])
+    const next = resetChecklist(p, model, { steps: false, prereqs: false, owned: true }, ['777'])
+    // El 888 no sale en los Objetos de esta checklist: es de los prerrequisitos de otra.
+    expect(next.owned).toEqual({ '888#pre': 1 })
   })
 })
 
