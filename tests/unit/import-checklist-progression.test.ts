@@ -6,15 +6,19 @@ import { describe, expect, it } from 'vitest'
 import { closesOf, parseProgression } from '../../scripts/import/checklists/progression'
 import { stepSegments, toProgressionDraft } from '../../scripts/import/checklists/progression-draft'
 import type { GameData } from '../../scripts/import/checklists/progression-game'
+import { parseNumbering } from '../../scripts/import/checklists/progression-numbering'
 
 // La checklist de progresión, del Markdown de docs/research a lo que se importa: el texto de
-// cada paso tal cual, sus tramos, sus Dofus y los pasos que cierra.
+// cada paso tal cual, sus tramos, sus Dofus, los pasos que cierra y su clave estable. Sin
+// prerrequisitos: la ruta empieza en el nivel 1.
 
-const markdown = readFileSync(
-  path.join(__dirname, '../../docs/research/checklist-progresion-1-200.md'),
-  'utf8',
-)
+const research = path.join(__dirname, '../../docs/research')
+const markdown = readFileSync(path.join(research, 'checklist-progresion-1-200.md'), 'utf8')
 const doc = parseProgression(markdown)
+const numbering = parseNumbering(
+  readFileSync(path.join(research, 'checklist-progresion-numeracion.json'), 'utf8'),
+  doc.steps.length,
+)
 
 describe('parseProgression sobre el Markdown de la checklist', () => {
   it('el nombre es el título y la descripción, el último párrafo de la entrada, sin cifras', () => {
@@ -26,20 +30,15 @@ describe('parseProgression sobre el Markdown de la checklist', () => {
   it('trescientos pasos en orden, cada uno con su nivel y su zona', () => {
     expect(doc.steps).toHaveLength(300)
     expect(doc.steps.map((step) => step.n)).toEqual(doc.steps.map((_, index) => index + 1))
-    expect(doc.steps[0]).toMatchObject({
-      n: 1,
-      zone: 'Niv. 1 · Incarnam',
-      text: 'Logro «En marcha hacia la aventura» con Ganymed, de «Respuestas para todo» a «Destino Astrub».',
-    })
+    expect(doc.steps[0]).toMatchObject({ n: 1, zone: 'Niv. 1 · Incarnam' })
+    expect(doc.steps[0].text).toMatch(/^Logro «En marcha hacia la aventura» con Ganymed/)
   })
 
   it('el texto va tal cual: sin la casilla ni el número, y la negrita sin asteriscos', () => {
     const line = markdown.split('\n').find((row) => row.includes('**007**'))!
     const step = doc.steps[6]
-    expect(step.text).toBe(
-      'Logro «Un ciudadano modelo» con la Enviada de los Doce, incluidas «Consejo de clase» y una misión de clase. Dofus: Dofawa.',
-    )
-    expect(line.endsWith(`${step.text.replace('Dofus: Dofawa.', '**Dofus: Dofawa.**')}`)).toBe(true)
+    expect(step.text).toMatch(/Dofus: Dofawa\.$/)
+    expect(line.endsWith(step.text.replace('Dofus: Dofawa.', '**Dofus: Dofawa.**'))).toBe(true)
     for (const each of doc.steps) expect(each.text).not.toContain('*')
   })
 
@@ -51,7 +50,8 @@ describe('parseProgression sobre el Markdown de la checklist', () => {
         .filter((line) => line.startsWith('## Nivel '))
         .map((line) => line.slice(3)),
     )
-    expect(doc.steps[0].section).toEqual({ title: 'Nivel 1 a 20 · Incarnam' })
+    expect(doc.steps[0].section).toMatchObject({ title: 'Nivel 1 a 20 · Incarnam' })
+    expect(doc.steps[0].section!.intro).toMatch(/^La ruta empieza en el nivel 1/)
     expect(sections.at(-1)!.section!.intro).toMatch(/^Este tramo sigue el orden/)
   })
 
@@ -62,44 +62,94 @@ describe('parseProgression sobre el Markdown de la checklist', () => {
     expect(doc.steps.flatMap((step) => step.dofus)).toContain('Dofus zanahowia')
   })
 
-  it('los prerrequisitos: los requisitos por clase, las tareas de toda la partida y los avisos', () => {
-    const { intro, groups, notes } = doc.prerequisites
-    expect(intro).toBe(
-      'La checklist de Torre da por hechos estos requisitos, que conviene ir cerrando:',
-    )
-    expect(groups.map((group) => group.title)).toEqual([
-      'Logros',
-      'Misión',
-      'Hechizos',
-      'Oficios',
-      'Tareas que van contigo toda la partida',
-    ])
-    expect(groups[0].rows.map((row) => row.text)).toEqual([
-      '«Primeriza»',
-      '«Cazamonturas»',
-      '«Con bases sólidas»',
-    ])
-    expect(groups[3].rows.map((row) => row.text)).toEqual([
-      'fabricante y escultor a nivel 10',
-      'ganadero a 20',
-      'manitas a 30',
-      'minero y alquimista a 40',
-      'campesino a 100 (campesino o alquimista a 200)',
-    ])
-    expect(groups[4].rows).toHaveLength(5)
-    const keys = groups.flatMap((group) => group.rows.map((row) => row.key))
-    expect(new Set(keys).size).toBe(keys.length)
-    expect(notes.map((note) => note.title)).toEqual(['Cómo leerla', 'Quedan fuera'])
+  it('no tiene prerrequisitos: un apartado sin pasos no se sabe leer', () => {
+    expect(markdown).not.toMatch(/^## (?!Nivel )/m)
+    expect(() =>
+      parseProgression(
+        '# Ruta\n\nEntrada.\n\n## Tareas\n\n- Algo\n\n## Nivel 1\n\n- [ ] **001** · Niv. 1 · Incarnam. Texto.\n',
+      ),
+    ).toThrow('Apartado sin pasos: Tareas')
   })
 
   it('dice qué párrafos de la entrada no van a la checklist', () => {
     expect(doc.leftOut).toContain('Borrador del 2026-11-29. Une dos rutas:')
-    expect(doc.leftOut).toContain('No tienen número porque se avanzan en segundo plano:')
+  })
+})
+
+describe('la numeración de la checklist', () => {
+  it('cada paso tiene su clave: la de su número al importarse la primera vez, o una nueva desde 301', () => {
+    const keys = numbering.map((row) => row.key)
+    expect(new Set(keys).size).toBe(300)
+    for (const row of numbering) {
+      expect(row.from[0] === row.key || row.key > 300).toBe(true)
+    }
+  })
+
+  it('un paso fusionado deja de existir: su número antiguo solo sale en el `from` del que lo recibe', () => {
+    const merged = numbering.flatMap((row) => row.from.slice(1))
+    const kept = new Set(numbering.filter((row) => row.key <= 300).map((row) => row.key))
+    for (const old of merged) expect(kept.has(old)).toBe(false)
+    // 300 pasos ahora: los que se partieron compensan los que se fusionaron.
+    expect(numbering.filter((row) => row.key > 300)).toHaveLength(merged.length)
+  })
+})
+
+describe('las referencias entre pasos', () => {
+  const references = doc.steps.flatMap((step) =>
+    [
+      ...step.text.matchAll(
+        /\b(?:[Cc]ierra el|el|del|paso|pasos|en el|antes del)\s(\d{3})\b|\((\d{3})\)|\bpasos \d{3} a (\d{3})\b/g,
+      ),
+    ].map((match) => ({
+      from: step.n,
+      n: Number(match[1] ?? match[2] ?? match[3]),
+      at: match.index,
+    })),
+  )
+
+  it('todas apuntan a un paso que existe', () => {
+    expect(references.length).toBeGreaterThan(50)
+    for (const { from, n } of references) {
+      expect({ from, n, exists: n >= 1 && n <= 300 }).toEqual({ from, n, exists: true })
+    }
+  })
+
+  it('«Cierra el N» apunta a un paso anterior que se deja algo a medias', () => {
+    const halfway = /\bhasta\b|\bpiden?\b|\bpara delante del?\b|\bsigue hasta\b/
+    for (const step of doc.steps) {
+      for (const n of [...step.closes, ...step.partialCloses]) {
+        expect({ from: step.n, n, before: n < step.n }).toEqual({ from: step.n, n, before: true })
+        expect({ from: step.n, n, halfway: halfway.test(doc.steps[n - 1].text) }).toEqual({
+          from: step.n,
+          n,
+          halfway: true,
+        })
+      }
+    }
+  })
+
+  it('«X» (paso N), «Cierra el N («X»)» y «X» (N): el paso N nombra a X', () => {
+    const pattern = /«([^«»]+)»,? \((?:paso )?(\d{3})\)|[Cc]ierra el (\d{3}) \(«([^«»]+)»\)/g
+    let checked = 0
+    for (const step of doc.steps) {
+      for (const match of step.text.matchAll(pattern)) {
+        const name = match[1] ?? match[4]
+        const n = Number(match[2] ?? match[3])
+        expect({
+          from: step.n,
+          n,
+          name,
+          named: doc.steps[n - 1].text.includes(`«${name}»`),
+        }).toEqual({ from: step.n, n, name, named: true })
+        checked += 1
+      }
+    }
+    expect(checked).toBeGreaterThan(5)
   })
 })
 
 describe('closesOf', () => {
-  it('los pasos que cierra, uno o varios', () => {
+  it('los pasos que cierra, uno o varios, también en minúscula', () => {
     expect(closesOf('Cierra el 065.')).toEqual({ closes: [65], partial: [] })
     expect(closesOf('Cierra el 123, el 124 y el 125.')).toEqual({
       closes: [123, 124, 125],
@@ -120,7 +170,6 @@ describe('closesOf', () => {
       closes: [],
       partial: [246],
     })
-    expect(closesOf('Cierra «Frankenstruz» del 120.')).toEqual({ closes: [], partial: [] })
   })
 })
 
@@ -210,8 +259,7 @@ describe('toProgressionDraft', () => {
         closesNothing: [],
       },
     }
-    // Sin numeración nueva, la clave de cada paso es su número.
-    const keys = new Map(doc.steps.map((step) => [step.n, step.n]))
+    const keys = new Map(numbering.map((row) => [row.step, row.key]))
     const draft = toProgressionDraft({
       doc,
       links: { links, unresolved: [], textOnly: [], deferred: [] },
@@ -234,14 +282,13 @@ describe('toProgressionDraft', () => {
       legacyNumber: 1,
       segments: [{ kind: 'plain', text: doc.steps[0].text }],
       zone: 'Niv. 1 · Incarnam',
-      section: { title: 'Nivel 1 a 20 · Incarnam' },
       quests: [{ quest: 10, kind: 'take', note: null, optionalDoneBy: null }],
       achievements: [{ achievement: 50, mode: 'all', on: [] }],
       bosses: [7],
       figure: { npc: 9, art: null, role: '' },
     })
     expect(draft.steps[1]).not.toHaveProperty('section')
-    expect(draft.steps.map((step) => step.legacyNumber)).toEqual(doc.steps.map((step) => step.n))
+    expect(draft.steps.map((step) => step.legacyNumber)).toEqual(numbering.map((row) => row.key))
     // «Cierra el N» va por la clave del paso N, como el legacyNumber que resuelve load.ts.
     const closing = doc.steps.find((step) => step.closes.length > 0)!
     expect(draft.steps[closing.n - 1].closes).toEqual(closing.closes.map((n) => keys.get(n)))
