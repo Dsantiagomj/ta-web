@@ -5,7 +5,7 @@ import {
   AchievementQuests,
   AchievementSheet,
 } from '@/components/achievement/AchievementParts'
-import { AchievementCard, Tile } from '@/components/achievement/MetalogrosIndex'
+import { AchievementList, Tile, ZoneGuides } from '@/components/achievement/MetalogrosIndex'
 import { Emblem } from '@/components/brand/Emblem'
 import { Lockup } from '@/components/brand/Lockup'
 import { AchievementChain } from '@/components/game/AchievementChain'
@@ -67,7 +67,8 @@ import {
   images,
   items,
   longChain,
-  metalogroCards,
+  metalogroGuides,
+  metalogroRows,
   metalogroTiles,
   navNext,
   navPrevious,
@@ -237,11 +238,10 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
                   <Tile key={zone.anchor} zone={zone} />
                 ))}
               </ul>
-              <ul className="acards" role="list">
-                {metalogroCards.map((card) => (
-                  <AchievementCard key={card.name} achievement={card} />
-                ))}
-              </ul>
+              <div className="vd-zone">
+                <AchievementList achievements={metalogroRows} />
+                <ZoneGuides zone={metalogroGuides} />
+              </div>
             </div>
             <div className="logro__main w-full">
               <AchievementNav group={achievement.name} previous={navPrevious} next={navNext} />

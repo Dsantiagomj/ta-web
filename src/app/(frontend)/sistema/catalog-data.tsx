@@ -595,6 +595,7 @@ const zone = (z: Partial<IndexZone> & Pick<IndexZone, 'name' | 'anchor'>): Index
   quests: 50,
   achievements: [],
   guides: [],
+  guidesFolded: false,
   ...z,
 })
 
@@ -611,8 +612,8 @@ export const metalogroTiles: IndexZone[] = [
   }),
 ]
 
-/** Las tarjetas de logro del panel de una zona: una con enlace y otra En preparación. */
-export const metalogroCards: IndexAchievement[] = [
+/** Los logros del panel de una zona, en filas: uno con enlace y otro En preparación. */
+export const metalogroRows: IndexAchievement[] = [
   {
     name: 'La ocasión hace al ladrón',
     href: '#logro',
@@ -622,6 +623,29 @@ export const metalogroCards: IndexAchievement[] = [
   },
   { name: 'La gran biblioteca', meta: '1 misión · Niv. 25', off: true, icon: achievement.icon },
 ]
+
+/** Las guías sueltas de una zona con muchas, como Alineamiento: «Otras guías» plegada. */
+export const metalogroGuides: IndexZone = zone({
+  name: 'Alineamiento',
+  anchor: 'cat-alineamiento',
+  achievements: metalogroRows,
+  guidesFolded: true,
+  guides: [
+    'Entrenamiento con Tarche',
+    'Pan para los valientes',
+    'Esto hace aguas',
+    'Seis pies bajo tierra',
+    'El cazador cazado',
+    'Intoxicación profunda',
+    'La ocasión hace al ladrón',
+    'Un encargo en Astrub',
+    'Ron marino',
+    'Trofeo de caza',
+    'El safari de almas jaras',
+    'El forjador de leyenda',
+    'Aprendizaje escudero',
+  ].map((name, index) => ({ name, href: `#guia-${index + 1}` })),
+})
 
 /** El logro anterior y el siguiente de una página de logro; el siguiente, En preparación. */
 export const navPrevious: GroupItem = {

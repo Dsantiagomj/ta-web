@@ -106,6 +106,27 @@ test.describe('catálogo /sistema', () => {
     await expect(plain.getByRole('link')).toHaveCount(0)
   })
 
+  test('el panel de un metalogro: logros en filas y «Otras guías» plegada, que se abre', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/sistema?tema=arcano&modo=dark')
+    const group = page.locator('[data-component="cards"]')
+    // Una fila con enlace y otra En preparación, sin enlace.
+    await expect(group.locator('.alist a.arow')).toHaveCount(1)
+    await expect(group.locator('.alist .arow--off[aria-disabled="true"]')).toHaveCount(1)
+    const more = group.locator('details.zmore')
+    await expect(more).toHaveCount(1)
+    await expect(more).not.toHaveAttribute('open')
+    const guide = more.locator('.zone__guides a').first()
+    await expect(guide).toBeHidden()
+    const summary = more.locator('summary')
+    expect((await summary.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await summary.click()
+    await expect(more).toHaveAttribute('open')
+    await expect(guide).toBeVisible()
+  })
+
   test('cada bloque del panel tiene su marco de 3:2, del que sale su miniatura', async ({
     page,
   }) => {
