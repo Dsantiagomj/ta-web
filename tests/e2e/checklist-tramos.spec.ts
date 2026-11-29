@@ -52,6 +52,34 @@ test.describe('los tramos de la lista de pasos', () => {
     await expect(heading(page, second.title)).toBeVisible()
   })
 
+  test('en la hoja del móvil, el título del paso no pasa por debajo de la ×', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(`/${rush.slug}`)
+    await page.locator('.ck-rows [data-pick="1"]').click()
+    const sheet = page.locator('[data-ck-sheet]')
+    await expect(sheet.locator('#paso-1')).toBeVisible()
+    // Lo que ocupa el texto, no la caja del título, que va hasta el borde.
+    const lines = await sheet.locator('#paso-1 .ck-dh__t').evaluate((title) => {
+      const range = document.createRange()
+      range.selectNodeContents(title)
+      return [...range.getClientRects()].map(({ left, right, top, bottom }) => ({
+        left,
+        right,
+        top,
+        bottom,
+      }))
+    })
+    const close = (await sheet.locator('.ck-x').boundingBox())!
+    const under = lines.filter(
+      (line) =>
+        line.right > close.x &&
+        line.left < close.x + close.width &&
+        line.bottom > close.y &&
+        line.top < close.y + close.height,
+    )
+    expect(under).toEqual([])
+  })
+
   test('una checklist sin tramos sigue con su lista de siempre', async ({ page }) => {
     await page.goto(`/${seedChecklists.nebuloso.slug}`)
     await expect(page.getByRole('list', { name: 'Pasos' }).getByRole('listitem')).toHaveCount(3)
