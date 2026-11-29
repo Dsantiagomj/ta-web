@@ -128,6 +128,66 @@ describe('coordinatesOverShots', () => {
     expect(coordinatesOverShots(one)).toEqual(one)
   })
 
+  it('la primera coordenada al final de la frase que las presenta también va a su captura', () => {
+    // /volver-a-ver-a-dark-vlad-y-seguir-sin-morirse, paso 3 (Torre, 2026-11-29).
+    const blocks = [
+      prose(
+        't',
+        paragraph(text('Las posiciones son '), text('[-9,-3]:', 1)),
+        paragraph(text('[-9,0]', 1)),
+      ),
+      shot('a'),
+      shot('b'),
+    ]
+    const out = coordinatesOverShots(blocks)
+    expect(coordinatesOf(out)).toEqual([
+      { x: -9, y: -3 },
+      { x: -9, y: 0 },
+    ])
+    // La frase se queda, sin la coordenada y con sus dos puntos.
+    expect(children(out[0])).toEqual([paragraph(text('Las posiciones son:'))])
+    // Sin dos puntos, igual.
+    const plain = [
+      prose('t', paragraph(text('Las posiciones son [-9,-3]')), paragraph(text('[-9,0]'))),
+      shot('a'),
+      shot('b'),
+    ]
+    const outPlain = coordinatesOverShots(plain)
+    expect(coordinatesOf(outPlain)).toEqual([
+      { x: -9, y: -3 },
+      { x: -9, y: 0 },
+    ])
+    expect(children(outPlain[0])).toEqual([paragraph(text('Las posiciones son'))])
+  })
+
+  it('la frase solo presta su coordenada si cierra una lista y cuadra la cuenta', () => {
+    // Con otra coordenada en la frase, no se sabe cuál es de la captura.
+    const two = [
+      prose('t', paragraph(text('Ve de [1,1] a [-9,-3]:')), paragraph(text('[-9,0]'))),
+      shot('a'),
+      shot('b'),
+    ]
+    expect(coordinatesOverShots(two)).toEqual(two)
+    // Sin ningún párrafo de solo coordenadas detrás, una frase normal no pierde la suya.
+    const alone = [prose('t', paragraph(text('Habla con Luci [-9,-3]:'))), shot('a')]
+    expect(coordinatesOverShots(alone)).toEqual(alone)
+    // Con más capturas que coordenadas, nada.
+    const more = [
+      prose('t', paragraph(text('Las posiciones son [-9,-3]:')), paragraph(text('[-9,0]'))),
+      shot('a'),
+      shot('b'),
+      shot('c'),
+    ]
+    expect(coordinatesOverShots(more)).toEqual(more)
+    // Con texto detrás de la coordenada, tampoco.
+    const after = [
+      prose('t', paragraph(text('Ve a [-9,-3] y mira:')), paragraph(text('[-9,0]'))),
+      shot('a'),
+      shot('b'),
+    ]
+    expect(coordinatesOverShots(after)).toEqual(after)
+  })
+
   it('un párrafo con un enlace no cuenta', () => {
     const blocks = [prose('t', paragraph(link(text('[-8,-4]')))), shot('a')]
     expect(coordinatesOverShots(blocks)).toEqual(blocks)

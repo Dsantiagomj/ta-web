@@ -3,9 +3,11 @@
 // rejilla de capturas (.figs) esos chips quedaban apilados encima y no se sabía cuál era de
 // cuál. Aquí, al pintar, esos párrafos pasan a las capturas, en orden: la primera coordenada
 // a la primera captura. Solo si hay exactamente tantas como capturas: nunca una coordenada
-// sobre la captura que no es. Código puro; no cambia lo guardado.
+// sobre la captura que no es. A veces la primera va al final de la frase que las presenta
+// («Las posiciones son [-9,-3]:», y debajo «[-9,0]»): esa también cuenta. Código puro; no
+// cambia lo guardado.
 
-import { type Coordinates, parseCoordinates } from './coordinates'
+import { type Coordinates, parseCoordinates, splitCoordinates } from './coordinates'
 import type { GuideBlock } from './page'
 
 type LexicalNode = { type?: string; text?: string; children?: LexicalNode[] }
@@ -43,11 +45,48 @@ interface Cut {
 }
 
 /**
+ * Una frase que acaba en su única coordenada, con dos puntos o sin ellos («Las posiciones
+ * son [-9,-3]:»): la coordenada y dónde empieza en el texto, o null.
+ */
+function leadCoordinates(
+  node: LexicalNode,
+): { coordinates: Coordinates; at: number; colon: boolean } | null {
+  const text = paragraphText(node)
+  if (text === null) return null
+  const parts = splitCoordinates(text)
+  const found = parts.filter((part) => typeof part !== 'string')
+  if (found.length !== 1) return null
+  const [lead, coordinates, tail = ''] = parts
+  if (typeof lead !== 'string' || !lead.trim() || typeof coordinates === 'string') return null
+  if (typeof tail !== 'string' || !/^\s*:?\s*$/.test(tail)) return null
+  return { coordinates: coordinates!, at: lead.length, colon: tail.includes(':') }
+}
+
+/** El párrafo de la frase sin su coordenada: el texto hasta ella y, si los había, sus dos puntos. */
+function leadParagraph(node: LexicalNode, at: number, colon: boolean): LexicalNode {
+  const kept: LexicalNode[] = []
+  let offset = 0
+  for (const child of node.children ?? []) {
+    const value = child.text ?? ''
+    if (offset < at) kept.push({ ...child, text: value.slice(0, at - offset) })
+    offset += value.length
+  }
+  const last = kept.at(-1)!
+  kept[kept.length - 1] = { ...last, text: `${last.text!.trimEnd()}${colon ? ':' : ''}` }
+  return { ...node, children: kept.filter((child) => child.text) }
+}
+
+/**
  * Las coordenadas del final de la prosa que va justo antes de unas capturas, en orden, y
  * dónde empiezan. Recorre hacia atrás los bloques de prosa seguidos y sus párrafos: cuenta
  * los de solo coordenadas, salta los vacíos y para en cualquier otra cosa.
  */
-function trailingCoordinates(blocks: GuideBlock[]): { found: Coordinates[]; cut?: Cut } {
+function trailingCoordinates(blocks: GuideBlock[]): {
+  found: Coordinates[]
+  cut?: Cut
+  /** El párrafo donde paró, si es una frase que acaba en su única coordenada. */
+  lead?: Cut & NonNullable<ReturnType<typeof leadCoordinates>>
+} {
   const found: Coordinates[] = []
   let cut: Cut | undefined
   for (let b = blocks.length - 1; b >= 0; b--) {
@@ -58,7 +97,10 @@ function trailingCoordinates(blocks: GuideBlock[]): { found: Coordinates[]; cut?
       const node = nodes[n]!
       if (isEmptyParagraph(node)) continue
       const coordinates = paragraphCoordinates(node)
-      if (!coordinates) return { found, cut }
+      if (!coordinates) {
+        const lead = leadCoordinates(node)
+        return { found, cut, ...(lead && { lead: { block: b, node: n, ...lead } }) }
+      }
       found.unshift(coordinates)
       cut = { block: b, node: n }
     }
@@ -76,6 +118,21 @@ function withoutTail(blocks: GuideBlock[], cut: Cut): GuideBlock[] {
     kept.push({ ...block, content: { ...block.content, root } })
   }
   return kept
+}
+
+/** La prosa con la frase de la lista sin su coordenada; no toca los bloques que recibe. */
+function withoutLeadCoordinates(
+  blocks: GuideBlock[],
+  lead: Cut & { at: number; colon: boolean },
+): GuideBlock[] {
+  return blocks.map((block, b) => {
+    if (b !== lead.block || block.kind !== 'richText') return block
+    const nodes = topNodes(block).map((node, n) =>
+      n === lead.node ? leadParagraph(node, lead.at, lead.colon) : node,
+    )
+    const root = { ...block.content.root, children: nodes } as typeof block.content.root
+    return { ...block, content: { ...block.content, root } }
+  })
 }
 
 /**
@@ -96,10 +153,16 @@ export function coordinatesOverShots(blocks: GuideBlock[]): GuideBlock[] {
     }
     const run: ImageBlock[] = []
     while (blocks[index]?.kind === 'image') run.push(blocks[index++] as ImageBlock)
-    const { found, cut } = trailingCoordinates(out)
+    const { found, cut, lead } = trailingCoordinates(out)
     if (cut && found.length === run.length) {
       out = withoutTail(out, cut)
       out.push(...run.map((image, i) => ({ ...image, coordinates: found[i]! })))
+    } else if (cut && lead && found.length + 1 === run.length) {
+      // La frase solo presta su coordenada si cierra una lista: con al menos un párrafo de
+      // solo coordenadas detrás, que es lo que hace cuadrar la cuenta.
+      out = withoutLeadCoordinates(withoutTail(out, cut), lead)
+      const all = [lead.coordinates, ...found]
+      out.push(...run.map((image, i) => ({ ...image, coordinates: all[i]! })))
     } else {
       out.push(...run)
     }
