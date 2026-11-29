@@ -289,6 +289,13 @@ function DofusPanel({
 const menuSections = (sections: Section[]) => sections.filter((sec) => sec.key !== 'checklists')
 
 /**
+ * Las checklists del panel de Dofus: ninguna si Torre ocultó Checklists o la puso
+ * «Próximamente» en «Navegación», como hace el pie con su enlace.
+ */
+const menuChecklists = (sections: Section[], checklists: ChecklistNavItem[]) =>
+  sections.some((sec) => sec.key === 'checklists' && !sec.soon) ? checklists : []
+
+/**
  * Las secciones que abren un panel. Las demás, si no están «Próximamente», son un enlace a su
  * página (Clases y Mazmorras, mientras no tengan panel).
  */
@@ -425,6 +432,7 @@ function Sheet({
   sections: Section[]
 }) {
   const nav = menuSections(sections)
+  const shown = menuChecklists(sections, checklists)
   // Abierta de entrada, la primera que tiene panel.
   const open = nav.find(hasPanel)?.key
   return (
@@ -443,7 +451,7 @@ function Sheet({
               sec={sec}
               counts={counts}
               dofus={dofus}
-              checklists={checklists}
+              checklists={shown}
               open={sec.key === open}
             />
           ))}
@@ -580,7 +588,7 @@ export function SiteHeader({
                       sec={sec}
                       counts={counts}
                       dofus={dofus}
-                      checklists={checklists}
+                      checklists={menuChecklists(sections, checklists)}
                       featured={featured}
                     />
                   </li>

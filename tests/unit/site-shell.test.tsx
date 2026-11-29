@@ -638,6 +638,34 @@ describe('la navegación de Torre (global Navegación)', () => {
     )
   })
 
+  // Checklists va dentro del panel de Dofus: oculta o «Próximamente» en «Navegación», ni el
+  // panel ni el menú del móvil pintan sus tarjetas ni «ver todas», como el pie.
+  it.each([
+    ['oculta', { visible: false }],
+    ['«Próximamente»', { soon: true }],
+  ])('Checklists %s no sale en el panel de Dofus ni en el móvil', (_, extra) => {
+    const hidden = resolveNavigation({
+      sections: [row('misiones'), row('dofus'), row('checklists', extra)],
+    })
+    const markup = html(
+      <SiteHeader
+        counts={counts}
+        dofus={DOFUS}
+        checklists={CHECKLISTS}
+        initialMode="dark"
+        sections={hidden.sections}
+        featured={hidden.featured}
+      />,
+    )
+    const panel = markup.slice(markup.indexOf('id="menu-dofus"'), markup.indexOf('</nav>'))
+    const sheet = markup.slice(markup.indexOf('id="sheet-dofus"'))
+    for (const part of [panel, sheet]) {
+      expect(part).toContain('href="/dofawa"')
+      expect(part).not.toContain('href="/checklist-nebuloso"')
+      expect(part).not.toContain(`href="${section('checklists').href}"`)
+    }
+  })
+
   it('el pie y la búsqueda siguen la misma navegación', () => {
     const markup = html(<SiteFooter year={2026} sections={nav.sections} />)
     const explore = markup.slice(markup.indexOf('ft-explore'), markup.indexOf('ft-com'))
