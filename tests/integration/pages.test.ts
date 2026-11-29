@@ -1,6 +1,7 @@
 import { Forbidden, ValidationError, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { linkHref } from '@/lib/guides/rich-links'
 import { pageNavItems } from '@/lib/pages/page'
 import { readPageNav, readSitePage } from '@/lib/pages/queries'
 import type { User } from '@/payload-types'
@@ -238,5 +239,74 @@ describe('lo que lee el sitio', () => {
     })
     // Los borradores no salen en el pie ni en la búsqueda.
     expect(nav.map((item) => item.slug)).not.toContain(`${PREFIX}-borrador`)
+  })
+
+  it('un enlace interno a otra página En preparación lleva a su página de Squarespace', async () => {
+    const target = await payload.create({
+      collection: 'pages',
+      data: {
+        ...page(`${PREFIX}-destino`, 'preparing'),
+        legacyHref: 'https://www.torrentearcano.com/destino',
+        _status: 'published',
+      },
+      overrideAccess: true,
+    })
+    const link = {
+      type: 'link',
+      version: 3,
+      fields: {
+        linkType: 'internal',
+        newTab: false,
+        doc: { relationTo: 'pages', value: target.id },
+      },
+      children: [
+        {
+          type: 'text',
+          version: 1,
+          text: 'destino',
+          format: 0,
+          detail: 0,
+          mode: 'normal',
+          style: '',
+        },
+      ],
+      direction: null,
+      format: '',
+      indent: 0,
+    }
+    const content = {
+      root: {
+        type: 'root',
+        version: 1,
+        direction: null,
+        format: '',
+        indent: 0,
+        children: [
+          {
+            type: 'paragraph',
+            version: 1,
+            direction: null,
+            format: '',
+            indent: 0,
+            children: [link],
+          },
+        ],
+      },
+    }
+    await payload.create({
+      collection: 'pages',
+      data: {
+        ...page(`${PREFIX}-con-enlace`),
+        body: [{ blockType: 'richText', content }],
+        _status: 'published',
+      } as never,
+      overrideAccess: true,
+    })
+    const found = await readSitePage(payload, `${PREFIX}-con-enlace`)
+    const block = found?.body?.[0] as { content: typeof content } | undefined
+    const stored = block?.content.root.children[0]?.children[0] as typeof link | undefined
+    expect(linkHref(stored?.fields as Parameters<typeof linkHref>[0])).toBe(
+      'https://www.torrentearcano.com/destino',
+    )
   })
 })

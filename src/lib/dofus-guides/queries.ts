@@ -155,10 +155,11 @@ export async function readDofusGuide(
       ...(!preview && { state: { equals: 'published' } }),
     },
     // El objeto Dofus y los de Necesitarás con su imagen; logros y guías solo como ID: se
-    // leen aparte, con lo que hace falta de cada uno.
+    // leen aparte, con lo que hace falta de cada uno. El slug y el estado, para los enlaces
+    // del texto (src/lib/guides/rich-links.ts).
     populate: {
       items: { name: true, image: true, correction: true },
-      'achievement-pages': { name: true },
+      'achievement-pages': { name: true, slug: true, state: true },
       'quest-guides': { slug: true },
     },
     depth: 2,

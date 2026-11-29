@@ -17,7 +17,7 @@ export interface ReadSitePageOptions {
 /**
  * La página del slug, también En preparación: /<slug> la necesita para llevar a su página
  * de Squarespace. Sus capturas (1) y los monstruos de los combates (1) con su imagen (2); de
- * la página superior, solo lo que piden las migas.
+ * la página superior y de las enlazadas en el texto, solo lo que piden las migas y el enlace.
  */
 export async function readSitePage(
   payload: Payload,
@@ -28,7 +28,7 @@ export async function readSitePage(
   const { docs } = await payload.find({
     collection: 'pages',
     where: { slug: { equals: slug } },
-    populate: { pages: { title: true, slug: true, state: true } },
+    populate: { pages: { title: true, slug: true, state: true, legacyHref: true } },
     depth: 2,
     limit: 1,
     pagination: false,

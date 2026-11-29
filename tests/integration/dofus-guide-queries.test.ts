@@ -2,6 +2,7 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { readDofusGuide, readDofusList } from '@/lib/dofus-guides/queries'
+import { linkHref } from '@/lib/guides/rich-links'
 import type { User } from '@/payload-types'
 
 import { createPanelUser, startPayload, tinyPng } from './payload'
@@ -311,5 +312,48 @@ describe('la checklist de la guía', () => {
     expect((await readDofusGuide(payload, 'prueba-dq-abisal'))!.checklist).toEqual({
       slug: 'prueba-dq-lista',
     })
+  })
+})
+
+describe('un enlace interno del texto a una página de logro', () => {
+  it('trae su slug, para que el enlace lleve a /<slug>', async () => {
+    const link = {
+      type: 'link',
+      version: 3,
+      fields: { linkType: 'internal', doc: { relationTo: 'achievement-pages', value: ids.page } },
+      children: [
+        {
+          type: 'text',
+          version: 1,
+          text: '¡Plof!',
+          format: 0,
+          detail: 0,
+          mode: 'normal',
+          style: '',
+        },
+      ],
+      direction: null,
+      format: '',
+      indent: 0,
+    }
+    const paragraph = { type: 'paragraph', version: 1, direction: null, format: '', indent: 0 }
+    await payload.create({
+      collection: 'dofus-guides',
+      data: {
+        level: 50,
+        _status: 'published',
+        name: 'Dofus con enlace',
+        slug: 'prueba-dq-enlace',
+        order: 4,
+        state: 'published',
+        intro: {
+          root: { ...paragraph, type: 'root', children: [{ ...paragraph, children: [link] }] },
+        },
+      } as never,
+    })
+    const guide = (await readDofusGuide(payload, 'prueba-dq-enlace'))!.guide
+    const intro = guide.intro as unknown as { root: { children: { children: (typeof link)[] }[] } }
+    const stored = intro.root.children[0]!.children[0]!
+    expect(linkHref(stored.fields as Parameters<typeof linkHref>[0])).toBe('/prueba-dq-plof')
   })
 })

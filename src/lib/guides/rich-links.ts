@@ -23,18 +23,38 @@ export interface LinkFields {
   doc?: { relationTo?: string; value?: unknown }
 }
 
-// Un enlace interno a otra guía lleva a su página; a cualquier otra cosa, todavía a nada. Los
-// enlaces de Torre a su propia web llegan ya resueltos por la página (withSiteLinks,
-// src/lib/site/site-links.ts): relativos si el sitio sirve esa ruta. Las coordenadas que
-// Squarespace dejó enlazadas a la propia guía con un «#» vacío no llevan a ninguna parte, así
-// que quedan como texto.
+// Las colecciones que viven en /<slug> (AGENTS.md, Guide URLs). Las que tienen `state` solo
+// tienen página Publicadas: En preparación, /<slug> da 404 (logros, guías de Dofus) o lleva a
+// Squarespace (páginas sueltas y checklists, legacyRoute en src/lib/site/legacy.ts), así que el
+// enlace va directo a su `legacyHref`, como en el pie, o a nada.
+const ROOT_COLLECTIONS = new Set(['quest-guides'])
+const STATEFUL_ROOT_COLLECTIONS = new Set([
+  'achievement-pages',
+  'dofus-guides',
+  'pages',
+  'checklists',
+])
+
+type LinkedDoc = { slug?: unknown; state?: unknown; legacyHref?: unknown }
+
+function internalHref(relationTo: string | undefined, doc: LinkedDoc): string | null {
+  if (typeof doc.slug !== 'string' || !relationTo) return null
+  if (ROOT_COLLECTIONS.has(relationTo)) return `/${doc.slug}`
+  if (!STATEFUL_ROOT_COLLECTIONS.has(relationTo)) return null
+  return doc.state === 'published' ? `/${doc.slug}` : safeHref(doc.legacyHref)
+}
+
+// Un enlace interno a algo con página en /<slug> lleva a ella; a cualquier otra cosa (una clase,
+// una imagen), todavía a nada. Los enlaces de Torre a su propia web llegan ya resueltos por la
+// página (withSiteLinks, src/lib/site/site-links.ts): relativos si el sitio sirve esa ruta. Las
+// coordenadas que Squarespace dejó enlazadas a la propia guía con un «#» vacío no llevan a
+// ninguna parte, así que quedan como texto.
 export function linkHref(fields: LinkFields): string | null {
   if (fields.linkType !== 'internal') {
     const href = safeHref(fields.url)
     return href && !isPlaceholderHref(href) ? href : null
   }
   const value = fields.doc?.value
-  if (fields.doc?.relationTo !== 'quest-guides' || !value || typeof value !== 'object') return null
-  const slug = (value as { slug?: unknown }).slug
-  return typeof slug === 'string' ? `/${slug}` : null
+  if (!value || typeof value !== 'object') return null
+  return internalHref(fields.doc?.relationTo, value as LinkedDoc)
 }
