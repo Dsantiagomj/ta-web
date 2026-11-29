@@ -11,7 +11,7 @@ import { triggerFromArgs } from '@/lib/game-data/refresh-run-values'
 // El resumen del refresco de los datos del juego: una línea por colección, con lo creado,
 // actualizado, sin cambios y fallido, que imprime el script y guarda el panel.
 
-function summary(failedItems = 0): GameDataSummary {
+function summary(failedItems = 0, failedPages = 0): GameDataSummary {
   const zero = { created: 0, updated: 0, unchanged: 0, failed: 0 }
   const collections = Object.fromEntries(
     GAME_DATA_COLLECTIONS.map((collection) => [collection, { ...zero }]),
@@ -21,7 +21,7 @@ function summary(failedItems = 0): GameDataSummary {
   return {
     collections,
     images: { imported: 4, reused: 1, failed: 2 },
-    newPages: { groups: 1, pages: 3 },
+    newPages: { groups: 1, pages: 3, failed: failedPages },
     missing: { prerequisites: 0, items: 1, monsters: 0, bosses: 2, quests: 0 },
   }
 }
@@ -42,6 +42,16 @@ describe('summaryLines', () => {
 
     expect(text).toMatch('Imágenes: 4 importadas, 1 recuperadas de Media y 2 sin imagen.')
     expect(text).toMatch('Nuevos en el panel, en preparación: 1 metalogros y 3 páginas de logro.')
+    expect(text).not.toMatch('no se pudieron crear')
+  })
+
+  it('dice cuántos metalogros y páginas de logro no se pudieron crear', () => {
+    const text = summaryLines(summary(0, 2)).join('\n')
+
+    expect(text).toMatch(
+      'Nuevos en el panel, en preparación: 1 metalogros y 3 páginas de logro; ' +
+        '2 no se pudieron crear.',
+    )
   })
 })
 
@@ -49,6 +59,10 @@ describe('rowFailures', () => {
   it('suma las filas fallidas de todas las colecciones', () => {
     expect(rowFailures(summary())).toBe(0)
     expect(rowFailures(summary(4))).toBe(4)
+  })
+
+  it('cuenta también los metalogros y las páginas de logro que no se pudieron crear', () => {
+    expect(rowFailures(summary(1, 2))).toBe(3)
   })
 
   it('una imagen que DofusDB no sirve no cuenta como fallo', () => {
