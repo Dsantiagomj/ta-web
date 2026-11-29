@@ -320,6 +320,20 @@ describe('questHeaderProps', () => {
     expect(questHeaderProps(torre, []).rewards.items).toEqual([])
   })
 
+  it('una fila sin objeto (un borrador: Payload no exige required) no rompe la página', () => {
+    const torre = structuredClone(withData)
+    torre.summary = {
+      ...torre.summary,
+      rewardItems: [
+        { item: null, quantity: 1 },
+        { item: item(500, 'Ala de tofu'), quantity: 2 },
+      ] as never,
+    }
+    expect(questHeaderProps(torre, []).rewards.items).toEqual([
+      { item: { name: 'Ala de tofu' }, quantity: 2 },
+    ])
+  })
+
   it('sin misión, sus recompensas en campos, sin sus líneas de texto', () => {
     const noQuest = {
       ...guide,
