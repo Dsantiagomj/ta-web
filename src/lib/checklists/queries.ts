@@ -483,7 +483,7 @@ export async function readChecklistDetails(
   return checklistDetails(quests, names, subareas)
 }
 
-type GuideArt = { color?: string | null; dofus?: unknown }
+type GuideArt = { color?: string | null; dofus?: unknown; egg?: unknown }
 
 /** El global del índice /checklists, como un visitante: la tarjeta «???» con su arte. */
 export async function readChecklistTeaser(payload: Payload): Promise<ChecklistTeaserDoc> {
@@ -583,7 +583,11 @@ export async function readChecklists(payload: Payload): Promise<ChecklistDoc[]> 
   ])
   const art = new Map<number, GuideArt>()
   for (const guide of guides?.docs ?? []) {
-    art.set(guide.id, { color: guide.color ?? null, dofus: guide.dofus ?? null })
+    art.set(guide.id, {
+      color: guide.color ?? null,
+      dofus: guide.dofus ?? null,
+      egg: guide.egg ?? null,
+    })
   }
   return docs.map((doc) => {
     const id = relationId(doc.dofusGuide)

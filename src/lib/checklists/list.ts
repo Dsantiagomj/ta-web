@@ -35,17 +35,17 @@ export interface ChecklistDoc {
     /** La corona de huevos (el rush): sus guías de Dofus, con su color y su huevo. */
     crown?: Relation<GuideArtDoc>[] | null
   } | null
-  dofusGuide?: Relation<{
-    color?: string | null
-    dofus?: Relation<{ image?: Relation<Media>; correction?: Correction | null }>
-    egg?: Relation<Media>
-  }>
+  dofusGuide?: Relation<GuideArtDoc>
 }
 
-/** Lo que la tarjeta lee de una guía de Dofus: su color y su huevo. */
+/**
+ * Lo que la tarjeta lee de una guía de Dofus: su color y su huevo, el que subió Torre o el
+ * del objeto Dofus con su corrección (dofusEgg).
+ */
 export interface GuideArtDoc {
   color?: string | null
-  dofus?: Relation<{ image?: Relation<Media> }>
+  dofus?: Relation<{ image?: Relation<Media>; correction?: Correction | null }>
+  egg?: Relation<Media>
 }
 
 /** Una checklist del índice. */
@@ -139,7 +139,7 @@ export function checklistEntries(docs: readonly ChecklistDoc[]): ChecklistEntry[
     const fit = npcFit(doc.card)
     const crown = (doc.card?.crown ?? []).flatMap((relation) => {
       const art = object(relation)
-      const crownEgg = image(object(art?.dofus ?? null)?.image)
+      const crownEgg = image(dofusEgg(art))
       const crownColor = text(art?.color)
       return crownEgg ? [{ egg: crownEgg, ...(crownColor && { color: crownColor }) }] : []
     })

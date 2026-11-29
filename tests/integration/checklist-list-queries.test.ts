@@ -27,6 +27,12 @@ beforeAll(async () => {
     data: { alt: 'Huevo de prueba' },
     file: tinyPng(),
   })
+  // El huevo que Torre sube en la guía publicada: gana al del objeto.
+  const own = await payload.create({
+    collection: 'media',
+    data: { alt: 'Huevo propio de prueba' },
+    file: tinyPng(`${PREFIX}-huevo-propio.png`),
+  })
   const item = await payload.create({
     collection: 'items',
     data: { dofusId: 939001, name: 'Dofus de prueba', image: image.id },
@@ -40,6 +46,7 @@ beforeAll(async () => {
       state: 'published',
       color: '#7fd6c2',
       dofus: item.id,
+      egg: own.id,
       _status: 'published',
     } as never,
   })
@@ -109,14 +116,14 @@ describe('readChecklists', () => {
       `${PREFIX}-c`,
     ])
     expect(entries[0]).toMatchObject({ href: `/${PREFIX}-a`, color: '#7fd6c2' })
-    expect(entries[0]!.egg?.src).toMatch(/\.(png|webp)$/)
+    expect(entries[0]!.egg?.src).toContain(`${PREFIX}-huevo-propio`)
     expect(entries[1]!.egg).toBeUndefined()
   })
 
   it('con la guía de su Dofus en borrador, el huevo y el color salen y nada más de ella', async () => {
     const docs = await readChecklists(payload)
     const doc = docs.find((d) => d.slug === `${PREFIX}-c`)!
-    expect(Object.keys(doc.dofusGuide as object).sort()).toEqual(['color', 'dofus'])
+    expect(Object.keys(doc.dofusGuide as object).sort()).toEqual(['color', 'dofus', 'egg'])
     expect(JSON.stringify(doc)).not.toContain('Guía sin publicar')
     const [entry] = checklistEntries([doc])
     expect(entry).toMatchObject({ color: '#d18b23' })
@@ -127,11 +134,12 @@ describe('readChecklists', () => {
     const docs = await readChecklists(payload)
     const doc = docs.find((d) => d.slug === `${PREFIX}-b`)!
     for (const art of doc.card?.crown ?? []) {
-      expect(Object.keys(art as object).sort()).toEqual(['color', 'dofus'])
+      expect(Object.keys(art as object).sort()).toEqual(['color', 'dofus', 'egg'])
     }
     expect(JSON.stringify(doc)).not.toContain('Guía sin publicar')
     const [entry] = checklistEntries([doc])
     expect(entry!.crown?.map((c) => c.color)).toEqual(['#d18b23', '#7fd6c2'])
     expect(entry!.crown![0]!.egg.src).toMatch(/\.(png|webp)$/)
+    expect(entry!.crown![1]!.egg.src).toContain(`${PREFIX}-huevo-propio`)
   })
 })
