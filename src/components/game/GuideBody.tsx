@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Callout } from '@/components/ui/Callout'
 import { Figure } from '@/components/ui/Figure'
 import { IMAGE_SIZES } from '@/components/ui/image-sizes'
+import type { ImageAsset } from '@/components/ui/types'
 import type { GuideBlock, GuideContent, GuideStep } from '@/lib/guides/page'
 import { type GuideStart, startSentenceNpc, stepAnchor, stepPin } from '@/lib/guides/step-nav'
 
@@ -13,6 +14,16 @@ import { GuideTable } from './GuideTable'
 import { QuestSteps } from './QuestSteps'
 import { TorreTips } from './TorreTips'
 import { VideoFacade } from './VideoFacade'
+
+/**
+ * Una captura más estrecha que esto (ancho entre alto) pierde lo importante en la caja 17:10
+ * de .figs: el tooltip de un objeto, casi cuadrado o vertical, se queda sin su nombre arriba
+ * (Torre, 2026-11-29). Las capturas del juego van de 1,35 a 1,71 y se siguen recortando; las
+ * altas van enteras, con la altura de la caja (game.css, .figs__tall).
+ */
+const TALL_SHOT_RATIO = 1.3
+
+const isTallShot = (image: ImageAsset) => image.width / image.height < TALL_SHOT_RATIO
 
 /** Un bloque de la guía con su componente. sizes: el de una captura en su rejilla (.figs). */
 function guideBlock(block: GuideBlock, minHeading: 2 | 3, sizes?: string): ReactNode {
@@ -35,6 +46,7 @@ function guideBlock(block: GuideBlock, minHeading: 2 | 3, sizes?: string): React
           caption={block.caption}
           priority={block.priority}
           {...(sizes && { sizes })}
+          {...(sizes && isTallShot(block.image) && { className: 'figs__tall' })}
         />
       )
     case 'video':

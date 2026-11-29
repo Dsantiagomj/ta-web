@@ -355,6 +355,34 @@ describe('GuideSteps', () => {
       expect(markup.match(new RegExp(`sizes="${escape(IMAGE_SIZES.single)}"`, 'g'))).toHaveLength(1)
     })
 
+    it('una captura alta (el tooltip de un objeto) va marcada para verse entera, sin recorte', () => {
+      const tall = (key: string, width: number, height: number): GuideBlock => {
+        const block = shot(key) as Extract<GuideBlock, { kind: 'image' }>
+        return { ...block, image: { ...block.image, width, height } }
+      }
+      const markup = html(
+        <GuideSteps
+          steps={[
+            {
+              key: 'p',
+              // 800 × 500 (1,6) se recorta a 17:10; 600 × 640 (0,94) y 640 × 500 (1,28), no.
+              blocks: [shot('a'), tall('b', 600, 640), tall('c', 640, 500)],
+            },
+          ]}
+        />,
+      )
+      expect(markup.match(/<figure class="figs__tall">/g)).toHaveLength(2)
+      expect(markup).toMatch(/<figure>.*a-800\.webp/)
+    })
+
+    it('fuera de los pasos, una captura alta no lleva la marca', () => {
+      const block = shot('b') as Extract<GuideBlock, { kind: 'image' }>
+      const markup = html(
+        <GuideBody blocks={[{ ...block, image: { ...block.image, width: 600, height: 640 } }]} />,
+      )
+      expect(markup).not.toContain('figs__tall')
+    })
+
     it('el texto entre dos capturas las separa; una sola va también en su rejilla, debajo', () => {
       const markup = html(
         <GuideSteps

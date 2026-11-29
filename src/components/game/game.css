@@ -1051,6 +1051,20 @@ ul.needs__notes {
     object-fit: cover;
     object-position: center;
   }
+
+  /* Una captura alta (GuideBody, isTallShot: el tooltip de un objeto) no se recorta: va
+     entera, con la altura de la caja 17:10 de su columna y su propio ancho, a la izquierda
+     como el resto de la fila. La figura es un contenedor: 100cqi es el ancho de la columna. */
+  .figs > .figs__tall {
+    container-type: inline-size;
+  }
+
+  .figs > .figs__tall img {
+    width: auto;
+    max-width: 100%;
+    height: calc(100cqi * 10 / 17);
+    aspect-ratio: auto;
+  }
 }
 
 /* Una columna más cada vez que las de la fila pasarían de --width-shot-max (40rem) con el
