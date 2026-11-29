@@ -14,7 +14,9 @@ export const OBJECTIVE_REFERENCE = /\{(npc|item|monster),(\d+)\}/g
 
 /**
  * El texto de un objetivo de DofusDB sin sus marcas: «{map,1::Banco real}» es «Banco real»
- * y «{npc,2351}» el nombre de ese PNJ; si no lo tenemos, «un PNJ».
+ * y «{npc,2351}» el nombre de ese PNJ; si no lo tenemos, «un PNJ». «en el mapa {map,1}» sin
+ * nombre no dice nada y se va; «la alteración {alteration,242} activa» es el ídolo de la misión
+ * (DofusDB no da su nombre en el objetivo). Otra marca sin nombre no sale.
  */
 export function objectiveText(
   text: string | null | undefined,
@@ -22,9 +24,12 @@ export function objectiveText(
 ): string {
   return (text ?? '')
     .replace(/\{[a-zA-Z]+,[^{}]*?::([^{}]*)\}/g, '$1')
+    .replace(/\s*en el mapa \{map,\d+\}/g, '')
+    .replace(/la alteración \{alteration,\d+\} activa/g, s.idol)
     .replace(
       OBJECTIVE_REFERENCE,
       (_, kind: keyof ObjectiveNames, id: string) => names[kind][Number(id)] ?? s.unnamed[kind],
     )
+    .replace(/\s*\{[a-zA-Z]+,\d+\}/g, '')
     .trim()
 }
