@@ -1007,15 +1007,28 @@ ul.needs__notes {
 /* Las capturas seguidas de un paso (GuideBlocks, .figs): una por fila en el móvil; desde
    40rem, tres o más en columnas que llenan la fila, cada una de --width-shot-max (40rem) como
    mucho: dos a 1440px, tres a 1728, 1920 y 2560px. Una sola, debajo del texto, y cada una de
-   una pareja, como mucho --width-shot (634px, el tamaño de la web anterior). */
+   una pareja, como mucho --width-shot (634px, el tamaño de la web anterior). Cada celda es
+   una captura o, si el texto de encima da una coordenada por captura, una .figs__cell con
+   su chip encima: en el escritorio los chips quedan en fila, uno sobre cada captura; en el
+   móvil cada uno sigue pegado a la suya. */
 .figs {
   display: grid;
   gap: 1rem;
   align-items: start;
 }
 
-.figs > figure {
+.figs > figure,
+.figs__cell > figure {
   margin: 0;
+}
+
+/* El chip a la izquierda, 8px sobre su captura. */
+.figs__coord {
+  margin: 0 0 0.5rem;
+}
+
+.figs__coord .coord {
+  margin-left: 0;
 }
 
 .figs img {
@@ -1029,14 +1042,14 @@ ul.needs__notes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .figs > figure:only-child {
+  .figs > :is(figure, .figs__cell):only-child {
     max-width: var(--width-shot);
   }
 
   /* Una pareja no crece con la pantalla (Torre, 2026-11-23: a 1920px medían 855px cada una):
      media fila hasta --width-shot, como una sola, a la izquierda y con el resto de la fila
      vacío. Pesa más que las columnas de .figs de abajo, así que vale a cualquier ancho. */
-  .figs:has(> figure:nth-child(2):last-child) {
+  .figs:has(> :is(figure, .figs__cell):nth-child(2):last-child) {
     grid-template-columns: repeat(2, minmax(0, var(--width-shot)));
   }
 
@@ -1054,12 +1067,15 @@ ul.needs__notes {
 
   /* Una captura alta (GuideBody, isTallShot: el tooltip de un objeto) no se recorta: va
      entera, con la altura de la caja 17:10 de su columna y su propio ancho, a la izquierda
-     como el resto de la fila. La figura es un contenedor: 100cqi es el ancho de la columna. */
-  .figs > .figs__tall {
+     como el resto de la fila, también con su coordenada encima (.figs__cell). La figura es
+     un contenedor: 100cqi es el ancho de la columna. */
+  .figs > .figs__tall,
+  .figs__cell > .figs__tall {
     container-type: inline-size;
   }
 
-  .figs > .figs__tall img {
+  .figs > .figs__tall img,
+  .figs__cell > .figs__tall img {
     width: auto;
     max-width: 100%;
     height: calc(100cqi * 10 / 17);
@@ -1092,19 +1108,19 @@ ul.needs__notes {
 /* Una sola se queda en --width-shot (634px). Un grupo de tres o cuatro con sitio para más
    columnas ocupa una por captura, de 40rem como mucho, y lo que sobra queda a la derecha. */
 @container step (min-width: 81rem) {
-  .figs:has(> figure:only-child) {
+  .figs:has(> :is(figure, .figs__cell):only-child) {
     grid-template-columns: var(--width-shot);
   }
 }
 
 @container step (min-width: 122rem) {
-  .figs:has(> figure:nth-child(3):last-child) {
+  .figs:has(> :is(figure, .figs__cell):nth-child(3):last-child) {
     grid-template-columns: repeat(3, minmax(0, var(--width-shot-max)));
   }
 }
 
 @container step (min-width: 163rem) {
-  .figs:has(> figure:nth-child(4):last-child) {
+  .figs:has(> :is(figure, .figs__cell):nth-child(4):last-child) {
     grid-template-columns: repeat(4, minmax(0, var(--width-shot-max)));
   }
 }

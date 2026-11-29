@@ -141,6 +141,11 @@ export type GuideBlock =
        * primera pantalla y es la LCP. Con el arte, la LCP será la cabecera.
        */
       priority: boolean
+      /**
+       * Las coordenadas que van sobre la captura, sacadas de la prosa de encima al pintarla
+       * (coordinatesOverShots); nunca se guardan.
+       */
+      coordinates?: Coordinates
     }
   | { kind: 'video'; key: string; url: string; title: string }
   /** Un combate: los monstruos con su cantidad (DESIGN.md, Monster chip and fight block). */

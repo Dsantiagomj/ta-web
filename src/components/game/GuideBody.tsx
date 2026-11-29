@@ -5,9 +5,11 @@ import { Figure } from '@/components/ui/Figure'
 import { IMAGE_SIZES } from '@/components/ui/image-sizes'
 import type { ImageAsset } from '@/components/ui/types'
 import type { GuideBlock, GuideContent, GuideStep } from '@/lib/guides/page'
+import { coordinatesOverShots } from '@/lib/guides/shot-coordinates'
 import { type GuideStart, startSentenceNpc, stepAnchor, stepPin } from '@/lib/guides/step-nav'
 
 import './game.css'
+import { CoordinatesChip } from './Coordinates'
 import { FightBlock } from './FightBlock'
 import { GuideRichText } from './GuideRichText'
 import { GuideTable } from './GuideTable'
@@ -75,7 +77,8 @@ function guideBlock(block: GuideBlock, minHeading: 2 | 3, sizes?: string): React
  * Los bloques en orden, sin envoltorio: prosa, capturas, vídeos y avisos. minHeading es el
  * nivel más alto de los títulos del texto: 3 dentro de un paso, bajo el h2 «Pasos»; 4
  * dentro de un aviso, bajo su h3. Con figures, las capturas seguidas van juntas en una
- * rejilla (.figs) que llena la fila desde 40rem (DESIGN.md, Steps); una sola, también.
+ * rejilla (.figs) que llena la fila desde 40rem (DESIGN.md, Steps); una sola, también. Las
+ * coordenadas que el texto de encima da una por captura van sobre la suya, en su celda.
  */
 export function GuideBlocks({
   blocks,
@@ -96,12 +99,23 @@ export function GuideBlocks({
       run.length === 1 ? IMAGE_SIZES.single : run.length === 2 ? IMAGE_SIZES.pair : IMAGE_SIZES.half
     out.push(
       <div key={`figs-${run[0]!.key}`} className="figs">
-        {run.map((image) => guideBlock(image, minHeading, sizes))}
+        {run.map((image) =>
+          image.coordinates ? (
+            <div key={image.key} className="figs__cell">
+              <p className="figs__coord">
+                <CoordinatesChip {...image.coordinates} />
+              </p>
+              {guideBlock(image, minHeading, sizes)}
+            </div>
+          ) : (
+            guideBlock(image, minHeading, sizes)
+          ),
+        )}
       </div>,
     )
     run = []
   }
-  for (const block of blocks) {
+  for (const block of coordinatesOverShots(blocks)) {
     if (block.kind === 'image') {
       run.push(block)
       continue

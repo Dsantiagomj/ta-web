@@ -545,6 +545,63 @@ test.describe('página de guía', () => {
     expect((await alone.boundingBox())!.width).toBeCloseTo(column(1024, 2), 0)
   })
 
+  // Torre (2026-11-29): las coordenadas apiladas encima de la rejilla no decían de qué
+  // captura era cada una. Cada chip va ahora sobre la suya, en la misma celda.
+  test('cada coordenada del final del texto va sobre su captura: en fila en el escritorio, pegada a la suya en el móvil', async ({
+    page,
+  }) => {
+    await page.goto(url)
+    const step = page.locator('#paso-5')
+    const cells = step.locator('.figs .figs__cell')
+    await expect(cells).toHaveCount(seedGuide.exits.length)
+    // Las coordenadas del paso son la primera salida: no se repiten como chincheta.
+    await expect(step.locator('.coord')).toHaveCount(seedGuide.exits.length)
+    await expect(step.locator('.qstep__body > p .coord')).toHaveCount(0)
+
+    const boxes = async () =>
+      Promise.all(
+        seedGuide.exits.map(async ({ x, y }, index) => {
+          const cell = cells.nth(index)
+          await expect(cell.locator('.coord')).toHaveAttribute('data-copy', `/travel ${x},${y}`)
+          return {
+            chip: (await cell.locator('.coord').boundingBox())!,
+            shot: (await cell.locator('img').boundingBox())!,
+          }
+        }),
+      )
+    type Rect = { x: number; y: number; width: number; height: number }
+    const attached = (box: { chip: Rect; shot: Rect }, label: string) => {
+      // A la izquierda de su captura y 8px encima.
+      expect(box.chip.x, label).toBeCloseTo(box.shot.x, 0)
+      const gap = box.shot.y - (box.chip.y + box.chip.height)
+      expect(gap, label).toBeGreaterThan(4)
+      expect(gap, label).toBeLessThan(16)
+    }
+
+    for (const width of [1024, 1440, 2560]) {
+      await page.setViewportSize({ width, height: 900 })
+      const [first, second] = await boxes()
+      attached(first!, `${width}px, primera`)
+      attached(second!, `${width}px, segunda`)
+      // En fila: los dos chips a la misma altura, cada uno sobre su captura.
+      expect(Math.abs(first!.chip.y - second!.chip.y), `${width}px`).toBeLessThan(1)
+      expect(second!.chip.x, `${width}px`).toBeGreaterThan(first!.shot.x + first!.shot.width)
+      // La pareja sigue en 36rem como mucho.
+      expect(first!.shot.width, `${width}px`).toBeLessThanOrEqual(SHOT + 0.5)
+      // La segunda es alta: con su chip encima sigue entera, con la altura de la primera.
+      expect(second!.shot.height, `${width}px`).toBeCloseTo(first!.shot.height, 0)
+      expect(second!.shot.width / second!.shot.height, `${width}px`).toBeCloseTo(331 / 720, 2)
+    }
+    await expect(cells.nth(1).locator('.figs__tall img')).toHaveCount(1)
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    const [first, second] = await boxes()
+    attached(first!, '390px, primera')
+    attached(second!, '390px, segunda')
+    // Una debajo de otra: el segundo chip va tras la primera captura, encima de la suya.
+    expect(second!.chip.y).toBeGreaterThan(first!.shot.y + first!.shot.height)
+  })
+
   // A 1024px, en ¿Dónde está mi samurái?, la lista cerrada de la bolsa (solo invisible) salía
   // de la ventana y daba scroll horizontal. La bolsa se lleva al borde derecho de la columna,
   // como en una guía con XP y kamas largos.

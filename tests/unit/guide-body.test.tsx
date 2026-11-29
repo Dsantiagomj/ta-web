@@ -375,6 +375,33 @@ describe('GuideSteps', () => {
       expect(markup).toMatch(/<figure>.*a-800\.webp/)
     })
 
+    it('una captura alta con su coordenada encima va en su celda y sigue entera', () => {
+      const block = shot('b') as Extract<GuideBlock, { kind: 'image' }>
+      const markup = html(
+        <GuideSteps
+          steps={[
+            {
+              key: 'p',
+              blocks: [
+                {
+                  kind: 'richText',
+                  key: 't',
+                  content: root(paragraph(text('[-8,-4]')), paragraph(text('[-7,-3]'))),
+                },
+                shot('a'),
+                // 600 × 640 (0,94): alta, no se recorta.
+                { ...block, image: { ...block.image, width: 600, height: 640 } },
+              ],
+            },
+          ]}
+        />,
+      )
+      expect(markup).toMatch(
+        /<div class="figs__cell"><p class="figs__coord"><span class="coord" data-copy="\/travel -7,-3"(?:(?!<\/div>)[^])*<figure class="figs__tall">(?:(?!<\/figure>)[^])*b-800\.webp/,
+      )
+      expect(markup.match(/figs__tall/g)).toHaveLength(1)
+    })
+
     it('fuera de los pasos, una captura alta no lleva la marca', () => {
       const block = shot('b') as Extract<GuideBlock, { kind: 'image' }>
       const markup = html(
@@ -391,6 +418,60 @@ describe('GuideSteps', () => {
       )
       expect(markup.match(/<div class="figs">/g)).toHaveLength(2)
       expect(markup).toMatch(/<\/div><p>Luego ve al zaap\.<\/p><div class="figs">/)
+    })
+
+    it('cada coordenada del final del texto va sobre su captura, en la misma celda', () => {
+      const markup = html(
+        <GuideSteps
+          steps={[
+            {
+              key: 'p',
+              coordinates: { x: -8, y: -4 },
+              blocks: [
+                {
+                  kind: 'richText',
+                  key: 't',
+                  content: root(
+                    paragraph(text('Habla con Luci.')),
+                    paragraph(text('[-8,-4]')),
+                    paragraph(text('[-7,-3]')),
+                  ),
+                },
+                shot('a'),
+                shot('b'),
+              ],
+            },
+          ]}
+        />,
+      )
+      // El texto se queda sin esos párrafos: no hay chips sueltos encima de la rejilla.
+      expect(markup).toContain('<p>Habla con Luci.</p><div class="figs">')
+      const cell = (x: number, y: number, key: string) =>
+        `<div class="figs__cell"><p class="figs__coord"><span class="coord" data-copy="/travel ${x},${y}"[^]*?</span></p><figure>(?:(?!</figure>)[^])*${key}-800\\.webp`
+      expect(markup).toMatch(new RegExp(`${cell(-8, -4, 'a')}[^]*${cell(-7, -3, 'b')}`))
+      // Las coordenadas del paso ya se ven sobre la primera captura: sin chincheta repetida.
+      expect(markup.match(/data-copy="\/travel -8,-4"/g)).toHaveLength(1)
+      // Cada una sigue a media columna, como una pareja.
+      expect(markup.match(new RegExp(`sizes="${escape(IMAGE_SIZES.pair)}"`, 'g'))).toHaveLength(2)
+    })
+
+    it('si no hay tantas coordenadas como capturas, el texto se queda como está', () => {
+      const markup = html(
+        <GuideSteps
+          steps={[
+            {
+              key: 'p',
+              blocks: [
+                { kind: 'richText', key: 't', content: root(paragraph(text('[-8,-4]'))) },
+                shot('a'),
+                shot('b'),
+              ],
+            },
+          ]}
+        />,
+      )
+      expect(markup).not.toContain('figs__cell')
+      expect(markup).toMatch(/<p><span class="coord" data-copy="\/travel -8,-4"/)
     })
 
     it('fuera de los pasos, las capturas siguen a lo ancho de la columna', () => {
