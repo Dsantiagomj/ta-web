@@ -21,8 +21,8 @@ function text(message: string, status: number) {
 /**
  * Entrada de la vista previa desde el panel (src/lib/guides/preview.ts). La protege la
  * sesión de Payload, no un secreto en la URL: sin usuario del panel no se activa el draft
- * mode. Solo lleva a la guía, al logro, a la guía de Dofus o a la checklist del slug, nunca a
- * otra dirección.
+ * mode. Solo lleva a la guía, al logro, a la guía de Dofus, a la checklist o a la página suelta
+ * del slug, nunca a otra dirección.
  */
 export async function GET(request: NextRequest) {
   const slug = request.nextUrl.searchParams.get('slug')
