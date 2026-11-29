@@ -1,10 +1,9 @@
 // La checklist de progresión (docs/research/checklist-progresion-1-200.md) leída del Markdown,
-// sin tocar la base: su nombre, su descripción, los prerrequisitos que caben en el modelo, los
-// tramos («## Nivel 1 a 20 · Incarnam») y un paso por cada línea «- [ ] **NNN** · Niv. X · Zona.
-// texto». El texto de cada paso va tal cual, sin el número ni la casilla; solo se quitan los
-// asteriscos de la negrita, que en la página saldrían como asteriscos.
-import { slugify } from '@/lib/dofusdb/map-quest'
-
+// sin tocar la base: su nombre, su descripción, los tramos («## Nivel 1 a 20 · Incarnam») y un
+// paso por cada línea «- [ ] **NNN** · Niv. X · Zona. texto». El texto de cada paso va tal cual,
+// sin el número ni la casilla; solo se quitan los asteriscos de la negrita, que en la página
+// saldrían como asteriscos. No tiene prerrequisitos: la ruta empieza en el nivel 1 y cada
+// requisito va en el paso que lo pide, así que un apartado sin pasos es un error.
 export interface ProgressionSection {
   title: string
   intro?: string
@@ -29,11 +28,6 @@ export interface ProgressionStep {
 export interface ProgressionDoc {
   name: string
   description: string
-  prerequisites: {
-    intro: string
-    groups: { title: string; rows: { key: string; text: string }[] }[]
-    notes: { title: string; text: string }[]
-  }
   steps: ProgressionStep[]
   /** Los párrafos de la introducción que no caben en la ficha ni en los prerrequisitos. */
   leftOut: string[]
@@ -41,19 +35,8 @@ export interface ProgressionDoc {
 
 const STEP = /^- \[ \] \*\*(\d{3})\*\* · (Niv\. [^·]+?) · (.+?)\. (.+)$/
 const DOFUS = /\*\*Dofus: ([^*]+?)\.?\*\*/g
-const READING = 'Cómo leerla'
-const TASKS = 'Tareas que van contigo toda la partida'
-const REQUIREMENTS = 'da por hechos estos requisitos'
-const LEFT_OUT = 'Quedan fuera'
 
 const unbold = (text: string) => text.replace(/\*\*([^*]+)\*\*/g, '$1')
-
-/** «A, B y C» → [A, B, C]. */
-const listItems = (text: string) =>
-  text
-    .split(/, (?:y )?| y /)
-    .map((item) => item.trim())
-    .filter(Boolean)
 
 /** Los pasos que cierra un paso: «Cierra el 123, el 124 y el 125». */
 export function closesOf(text: string): { closes: number[]; partial: number[] } {
@@ -74,36 +57,6 @@ export function closesOf(text: string): { closes: number[]; partial: number[] } 
     for (const { n, partial: half } of found) (half ? partial : closes).push(n)
   }
   return { closes, partial }
-}
-
-/** Los requisitos que da por hechos, un grupo por cada clase: logros, misión, hechizos, oficios. */
-function requirementGroups(paragraph: string) {
-  const [, list = ''] = paragraph.split(/: (.*)/s)
-  const body = list.replace(/\.$/, '')
-  const parts = body.split(
-    /, (?:y )?(?=(?:los|la|las|el) (?:logros?|misión|misiones|hechizos?|oficios?)\b)/,
-  )
-  return parts.flatMap((part) => {
-    const head = /^(?:los|la|las|el) (logros?|misión|misiones|hechizos?|oficios?) (.*)$/.exec(part)
-    if (!head) return []
-    const [, kind, rest] = head
-    const title = kind[0].toLocaleUpperCase('es') + kind.slice(1)
-    // Los oficios llevan su nivel, «minero y alquimista a 40»: se parten solo por las comas.
-    const items = /^oficio/.test(kind)
-      ? rest.split(/, (?:y )?/).map((item) => item.trim())
-      : /^misi/.test(kind)
-        ? [rest]
-        : listItems(rest)
-    return [
-      {
-        title,
-        rows: items.map((text) => ({
-          key: `${slugify(kind)}-${slugify(text)}`.slice(0, 60),
-          text,
-        })),
-      },
-    ]
-  })
 }
 
 export function parseProgression(markdown: string): ProgressionDoc {
@@ -136,37 +89,12 @@ export function parseProgression(markdown: string): ProgressionDoc {
     ...intro.bullets.map((bullet) => `- ${bullet}`),
   ]
 
-  const groups: ProgressionDoc['prerequisites']['groups'] = []
-  const notes: ProgressionDoc['prerequisites']['notes'] = []
-  let prerequisitesIntro = ''
   const steps: ProgressionStep[] = []
 
   for (const block of blocks.slice(1)) {
+    // Un apartado sin pasos serían prerrequisitos o avisos sueltos: la ruta no los tiene.
     if (block.steps.length === 0) {
-      if (block.heading === READING) {
-        notes.push({ title: READING, text: block.bullets.join(' ') })
-        leftOut.push(...block.paragraphs)
-        continue
-      }
-      if (block.heading === TASKS) {
-        groups.push({
-          title: TASKS,
-          rows: block.bullets.map((text) => ({
-            key: `tarea-${slugify(text).split('-').slice(0, 6).join('-')}`,
-            text,
-          })),
-        })
-        for (const paragraph of block.paragraphs) {
-          if (paragraph.includes(REQUIREMENTS)) {
-            prerequisitesIntro = `${paragraph.split(': ')[0]}:`
-            groups.unshift(...requirementGroups(paragraph))
-          } else if (paragraph.startsWith(LEFT_OUT)) {
-            notes.push({ title: LEFT_OUT, text: paragraph })
-          } else leftOut.push(paragraph)
-        }
-        continue
-      }
-      throw new Error(`Apartado sin pasos que no se sabe leer: ${block.heading}`)
+      throw new Error(`Apartado sin pasos: ${block.heading}. Cada requisito va en su paso.`)
     }
 
     const section: ProgressionSection = {
@@ -193,11 +121,5 @@ export function parseProgression(markdown: string): ProgressionDoc {
     })
   }
 
-  return {
-    name,
-    description,
-    prerequisites: { intro: prerequisitesIntro, groups, notes },
-    steps,
-    leftOut,
-  }
+  return { name, description, steps, leftOut }
 }
