@@ -13,6 +13,8 @@ import { isDeepStrictEqual } from 'node:util'
 import type { Payload } from 'payload'
 
 import { livePicks } from '@/lib/guides/need-notes'
+import { readSlugRedirects } from '@/lib/redirects/queries'
+import { redirectTarget } from '@/lib/redirects/slug-redirects'
 import { isLegacySource, LEGACY_URLS } from '@/lib/redirects/table'
 import type { QuestGuide } from '@/payload-types'
 
@@ -175,26 +177,35 @@ export async function loadDelta(payload: Payload, options: LoadDeltaOptions): Pr
     for (const doc of docs) owners.set((doc as { slug: string }).slug, `${collection} (${command})`)
   }
 
+  // Las direcciones que cambiaron aquí (la colección redirects): el inventario sigue con la URL
+  // de Squarespace (/la-camarera-doa-claudia) y la página ya tiene otro slug (…-dona-…).
+  const moved = new Map(await readSlugRedirects(payload))
+  const here = (slug: string) => redirectTarget(moved, slug) ?? slug
+  // El slug de Squarespace de cada página de logro, para leerla del inventario.
+  const sourceOf = new Map<string, string>()
+
   const guideUpdates: { delta: PageDelta; id: number }[] = []
   const newGuides: PageDelta[] = []
   const prosePages: string[] = []
   const metalogroPages: PageDelta[] = []
   for (const delta of options.deltas.filter((d) => TREATED.has(d.status))) {
     const { slug } = delta
+    const current = here(slug)
     const guideId = guideBySource.get(slug)
     if (guideId !== undefined) {
       guideUpdates.push({ delta, id: guideId })
     } else if (slug.startsWith('metalogro-') && metalogroAnchor(slug)) {
       metalogroPages.push(delta)
-    } else if (owners.get(slug)?.startsWith('achievement-pages')) {
-      prosePages.push(slug)
-    } else if (owners.has(slug)) {
+    } else if (owners.get(current)?.startsWith('achievement-pages')) {
+      prosePages.push(current)
+      sourceOf.set(current, slug)
+    } else if (owners.has(current)) {
       report.untreated.push({
         path: delta.path,
         status: delta.status,
-        reason: `es de ${owners.get(slug)}`,
+        reason: `es de ${owners.get(current)}`,
       })
-    } else if (guideSlugs.has(slug)) {
+    } else if (guideSlugs.has(current)) {
       report.untreated.push({
         path: delta.path,
         status: delta.status,
@@ -488,7 +499,7 @@ export async function loadDelta(payload: Payload, options: LoadDeltaOptions): Pr
         dofusDb: doc.achievement != null,
         quests: (doc.quests ?? []).length > 0,
       })),
-      (slug) => readInventoryPage(next, slug),
+      (slug) => readInventoryPage(next, sourceOf.get(slug) ?? slug),
     )
     for (const slug of prosePages) {
       // Una página cada vez, para saber qué capturas subiría cada una.
@@ -545,7 +556,9 @@ export async function loadDelta(payload: Payload, options: LoadDeltaOptions): Pr
       const { docs } = await payload.find({
         collection: 'achievement-groups',
         // El ancla de /metalogros es el slug del metalogro, con o sin «metalogro-» delante.
-        where: { slug: { in: [anchor, `metalogro-${anchor}`] } },
+        // O el de la página de Squarespace, si el ancla de la tabla ya es la corregida y el
+        // metalogro aún no (montaa → montana).
+        where: { slug: { in: [anchor, `metalogro-${anchor}`, delta.slug] } },
         limit: 1,
         depth: 1,
         draft: true,
