@@ -23,6 +23,9 @@ import type {
   GuideSummary,
 } from './squarespace/to-quest-guide'
 
+/** El principio de la rareza de una imagen que no se pudo bajar ni subir a Media. */
+export const IMAGE_NOT_IMPORTED = 'Imagen sin importar'
+
 export interface ImageFile {
   data: Buffer
   mimetype: string
@@ -251,7 +254,7 @@ export async function createGuideBuilder(
         } catch (error) {
           if (!(error instanceof ImageDownloadError) && connectionFailed(error)) throw error
           // Una imagen caída no tumba la guía: queda anotada para revisarla.
-          oddities.push(`Imagen sin importar: ${block.url} (${(error as Error).message})`)
+          oddities.push(`${IMAGE_NOT_IMPORTED}: ${block.url} (${(error as Error).message})`)
           return null
         }
     }

@@ -23,6 +23,7 @@ import { pageFeatures, type PageDelta } from '../inventory/pages'
 import {
   comparable,
   createGuideBuilder,
+  IMAGE_NOT_IMPORTED,
   loadQuestGuides,
   type FetchImage,
   type ImportedGuide,
@@ -91,7 +92,15 @@ export interface DeltaReport {
   /** Páginas que cambiaron y la delta no trata, con el porqué. */
   untreated: { path: string; status: PageDelta['status']; reason: string }[]
   written: { created: number; updated: number; prose: number; uploads: number }
+  /**
+   * Con --apply, las imágenes que no se pudieron bajar. Una guía nueva se crea sin ellas (es un
+   * borrador); una ya importada no se guarda (`saved: false`), para no dejar lo publicado sin su
+   * captura, y la siguiente pasada la vuelve a intentar. La importación falla al final.
+   */
+  failedImages: { slug: string; message: string; saved: boolean }[]
 }
+
+const failedImage = (oddity: string) => oddity.startsWith(IMAGE_NOT_IMPORTED)
 
 const TREATED = new Set<PageDelta['status']>(['changed', 'filled', 'new'])
 
@@ -134,6 +143,7 @@ export async function loadDelta(payload: Payload, options: LoadDeltaOptions): Pr
     metalogros: [],
     untreated: [],
     written: { created: 0, updated: 0, prose: 0, uploads: 0 },
+    failedImages: [],
   }
 
   // Lo que ya hay en ta-web con cada slug.
@@ -319,6 +329,11 @@ export async function loadDelta(payload: Payload, options: LoadDeltaOptions): Pr
     })
     report.written.created += result.guides.created
     report.written.uploads += result.media.created
+    for (const [slug, oddities] of Object.entries(result.oddities)) {
+      for (const message of oddities.filter(failedImage)) {
+        report.failedImages.push({ slug, message, saved: true })
+      }
+    }
   }
 
   // --- Guías ya importadas cuya página cambió ---
@@ -409,13 +424,24 @@ export async function loadDelta(payload: Payload, options: LoadDeltaOptions): Pr
       staleDungeons: stale.map((pick) => pick.note ?? ''),
       noPreviousPage: !oldPage,
     })
-    log(`Guía ${guide.slug}: ${apply ? 'actualizada' : 'cambiaría'} (${changed.join(', ')})`)
-    if (!apply) continue
+    if (!apply) {
+      log(`Guía ${guide.slug}: cambiaría (${changed.join(', ')})`)
+      continue
+    }
 
     let body: unknown
     if (changed.includes('body')) {
       // Ahora sí: el cuerpo con sus imágenes subidas a Media.
-      body = (await uploadBuilder!.build(newPage.guide, [])).body
+      const oddities: string[] = []
+      body = (await uploadBuilder!.build(newPage.guide, oddities)).body
+      const failed = oddities.filter(failedImage)
+      if (failed.length) {
+        // Sin una captura, lo publicado la perdería: la guía se queda como estaba.
+        for (const message of failed)
+          report.failedImages.push({ slug: guide.slug, message, saved: false })
+        log(`Guía ${guide.slug}: sin guardar, ${failed.length} imágenes no bajaron`)
+        continue
+      }
       update.snapshot.body = comparable(body) ?? null
     }
     const data: Record<string, unknown> = {}
@@ -442,6 +468,7 @@ export async function loadDelta(payload: Payload, options: LoadDeltaOptions): Pr
       overrideAccess: true,
     })
     report.written.updated += 1
+    log(`Guía ${guide.slug}: actualizada (${changed.join(', ')})`)
   }
 
   // --- Prosa de las páginas de logro ---
@@ -627,6 +654,12 @@ export function deltaReport(report: DeltaReport, apply: boolean): string[] {
     }
     for (const slug of group.onlyPanel) lines.push(`    En el panel y no en Squarespace: ${slug}`)
     if (!group.onlySquarespace.length && !group.onlyPanel.length) lines.push('    Iguales')
+  }
+  if (report.failedImages.length) {
+    lines.push('', 'Imágenes que no se pudieron bajar (repite la importación):')
+    for (const { slug, message, saved } of report.failedImages) {
+      lines.push(`- ${slug}, ${saved ? 'creada sin ella' : 'sin guardar'}: ${message}`)
+    }
   }
   lines.push('', 'Sin tratar:')
   for (const page of report.untreated) lines.push(`- ${page.path} (${page.status}): ${page.reason}`)

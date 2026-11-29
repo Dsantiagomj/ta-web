@@ -173,6 +173,45 @@ describe('pnpm import:delta', () => {
     expect(lines.at(-1)).toMatch(/^En seco: .*Imágenes que subiría: \d+\.$/)
   }, 120_000)
 
+  it('con --apply, una imagen que no baja deja la guía como estaba y sale en el informe', async () => {
+    const before = await guide(UNEDITED)
+    // La captura nueva de la guía publicada y una de la guía nueva no bajan.
+    const NEW_GUIDE_IMAGE = '185912'
+    const failing: FetchImage = async (url) => {
+      if (url === NEW_IMAGE || url.includes(NEW_GUIDE_IMAGE)) throw new Error('503 del CDN')
+      return fetchImage(url)
+    }
+    const report = await loadDelta(payload, {
+      previous,
+      next,
+      deltas: await compareInventories(previous, next),
+      apply: true,
+      fetchImage: failing,
+      prose,
+    })
+
+    // La guía publicada no se guarda sin su captura: la siguiente pasada la vuelve a intentar.
+    expect(await guide(UNEDITED)).toEqual(before)
+    expect(report.written.updated).toBe(0)
+    expect(report.failedImages).toEqual(
+      expect.arrayContaining([
+        { slug: UNEDITED, saved: false, message: expect.stringContaining(NEW_IMAGE) },
+        { slug: NEW, saved: true, message: expect.stringContaining(NEW_GUIDE_IMAGE) },
+      ]),
+    )
+    const lines = deltaReport(report, true)
+    const failed = report.failedImages.find((image) => image.slug === UNEDITED)!
+    expect(lines).toContain(`- ${UNEDITED}, sin guardar: ${failed.message}`)
+
+    // La guía nueva sí se creó (borrador, sin esa captura): se borra para la prueba siguiente.
+    await payload.delete({
+      collection: 'quest-guides',
+      where: { slug: { equals: NEW } },
+      overrideAccess: true,
+    })
+    downloads.length = 0
+  }, 120_000)
+
   it('con --apply cambia lo que sigue como lo dejó la importación y deja lo de Torre', async () => {
     const editedBody = (await guide(EDITED)).body
     const report = await run(true)
