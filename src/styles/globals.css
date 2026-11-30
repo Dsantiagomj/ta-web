@@ -191,6 +191,10 @@ html:active-view-transition-type(pagina)::view-transition-new(root) {
     --t-kofi-hi: #f6cf6e;
     --t-kofi-ink: #241a00;
     --t-kofi-line: #9a6b00;
+    --t-twitch: #9146ff;
+    --t-twitch-hi: #772ce8;
+    --t-twitch-ink: #ffffff;
+    --t-live: #e91916;
     --t-hue-1: #c23a28;
     --t-hue-2: #946400;
     --t-hue-3: #4b7610;

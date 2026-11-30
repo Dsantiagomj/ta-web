@@ -13,7 +13,6 @@ export const homeStrings = {
   live: {
     label: 'Torre en directo',
     title: 'Torre está en directo',
-    where: (handle: string) => `Twitch · ${handle}`,
     go: 'Ver',
     goMore: ' directo',
   },
