@@ -25,7 +25,26 @@ import { VideoFacade } from './VideoFacade'
  */
 const TALL_SHOT_RATIO = 1.3
 
-const isTallShot = (image: ImageAsset) => image.width / image.height < TALL_SHOT_RATIO
+/**
+ * Una captura que va tal cual, a su tamaño y sin recorte (Torre, 2026-11-30): la que cabe en
+ * una caja 17:10 de este ancho (el archivo que se subió), que la caja de 634px estiraba y
+ * pixelaba (un recorte de 221 × 99 en /el-libro-de-los-toros), y la que es el doble de ancha
+ * que de alta o más, que la caja 17:10 cortaría por los lados (game.css, .figs__loose). Una
+ * estrecha pero más alta que esa caja (el render de un PNJ, 331 × 720) no se estira: va alta.
+ */
+const SMALL_SHOT_WIDTH = 480
+const SMALL_SHOT_HEIGHT = (SMALL_SHOT_WIDTH * 10) / 17
+const WIDE_SHOT_RATIO = 2
+
+/** Cómo va una captura en la rejilla de un paso: recortada a la caja, alta o tal cual. */
+function shotClass(image: ImageAsset): string | undefined {
+  const ratio = image.width / image.height
+  const { width, height } = image.original ?? image
+  const small = width < SMALL_SHOT_WIDTH && height < SMALL_SHOT_HEIGHT
+  if (small || ratio >= WIDE_SHOT_RATIO) return 'figs__loose'
+  if (ratio < TALL_SHOT_RATIO) return 'figs__tall'
+  return undefined
+}
 
 /** Un bloque de la guía con su componente. sizes: el de una captura en su rejilla (.figs). */
 function guideBlock(block: GuideBlock, minHeading: 2 | 3, sizes?: string): ReactNode {
@@ -48,7 +67,7 @@ function guideBlock(block: GuideBlock, minHeading: 2 | 3, sizes?: string): React
           caption={block.caption}
           priority={block.priority}
           {...(sizes && { sizes })}
-          {...(sizes && isTallShot(block.image) && { className: 'figs__tall' })}
+          {...(sizes && { className: shotClass(block.image) })}
         />
       )
     case 'video':
