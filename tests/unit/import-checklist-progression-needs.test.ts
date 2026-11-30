@@ -108,7 +108,7 @@ describe('stepNeeds', () => {
     ])
   })
 
-  it('deja fuera lo que no es un objeto del inventario: seguidores, bendiciones, compañeros', () => {
+  it('deja fuera lo que no es un objeto del inventario: seguidores y bendiciones; los compañeros van', () => {
     const data = game([
       quest(
         13,
@@ -126,7 +126,7 @@ describe('stepNeeds', () => {
       ),
     ])
     const needs = stepNeeds([{ quest: 13, from: 0, to: null, kind: 'mandatory' }], data)
-    expect(needs.map((need) => need.name)).toEqual(['Ámbar'])
+    expect(needs.map((need) => need.name)).toEqual(['Señal de Zíar', 'Ámbar'])
   })
 
   it('las almas que se llevan son su objeto «Alma capturada»; las criaturas, criaturas', () => {

@@ -4,7 +4,7 @@
 // que se llevan (su objeto «Alma capturada: …») y, donde se termina la misión, lo que DofusDB
 // resume además en need.items (lo que se fabrica para ella). Los objetos de misión no van: se
 // consiguen dentro de la misión. Tampoco lo que no es un objeto del inventario (seguidores,
-// bendiciones, compañeros): la misión lo da o lo pone, no se junta. Cada objeto sale una vez por paso, con las misiones
+// bendiciones): la misión lo da o lo pone, no se junta. Cada objeto sale una vez por paso, con las misiones
 // que lo piden. Una fila genérica («Misión de clase», «Recolección en…») no lleva: cada una de sus
 // misiones pide otra cosa. Sin Payload: lo prueba tests/unit.
 import type { AnchoredStep } from './progression-anchors'
@@ -19,9 +19,10 @@ export const MANY_SOULS = 20
 
 /**
  * Los supertipos que no se juntan para una misión: objeto de misión (se da y se gasta dentro de
- * ella), bono de rol (bendiciones, alteraciones), seguidor (el PNJ que te acompaña) y compañero.
+ * ella), bono de rol (bendiciones, alteraciones) y seguidor (el PNJ que te acompaña). Los
+ * compañeros sí van: Torre los pone como equipables.
  */
-const NOT_GATHERED_SUPER_TYPES = new Set([14, 19, 20, 23])
+const NOT_GATHERED_SUPER_TYPES = new Set([14, 19, 20])
 /** Los objetos de misión que DofusDB guarda entre los consumibles. */
 const QUEST_ITEM_TYPES = new Set([80])
 
