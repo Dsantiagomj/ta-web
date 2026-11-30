@@ -375,6 +375,61 @@ describe('GuideSteps', () => {
       expect(markup).toMatch(/<figure>.*a-800\.webp/)
     })
 
+    // Torre, 2026-11-30 (/el-libro-de-los-toros): un recorte de 221 × 99 y otro de 177 × 51
+    // se estiraban a la caja 17:10 de 634px y se veían pixelados. Van tal cual.
+    it('una captura muy pequeña o muy ancha va tal cual: ni se estira ni se recorta', () => {
+      const sized = (
+        key: string,
+        width: number,
+        height: number,
+        original?: { width: number; height: number },
+      ): GuideBlock => {
+        const block = shot(key) as Extract<GuideBlock, { kind: 'image' }>
+        const image = { ...block.image, width, height, srcSet: undefined }
+        return {
+          ...block,
+          image: original
+            ? { ...image, original: { src: `/api/media/file/${key}.png`, ...original } }
+            : image,
+        }
+      }
+      const markup = html(
+        <GuideSteps
+          steps={[
+            {
+              key: 'p',
+              blocks: [
+                // Pequeñas: 221 × 99 (2,23), 378 × 280 (1,35) y un tooltip de 150 × 200, que
+                // sin esto iría alto, a la altura de la caja.
+                sized('a', 221, 99),
+                sized('b', 378, 280),
+                sized('c', 150, 200),
+                // Grande y muy ancha: 1600 × 600 (2,67).
+                sized('d', 1600, 600),
+                // Su WebP es de 480, pero el archivo subido mide 717 × 427: ni pequeña ni ancha.
+                sized('e', 480, 286, { width: 717, height: 427 }),
+                // 1,99: aún se recorta.
+                sized('f', 1194, 600),
+                // Estrecha pero más alta que la caja (el render de un PNJ, 331 × 720): la caja
+                // no la estira, la encoge, así que va alta, a la altura de la caja.
+                sized('g', 331, 720),
+              ],
+            },
+          ]}
+        />,
+      )
+      const classes = [...markup.matchAll(/<figure(?: class="([^"]*)")?>/g)].map((m) => m[1] ?? '')
+      expect(classes).toEqual([
+        'figs__loose',
+        'figs__loose',
+        'figs__loose',
+        'figs__loose',
+        '',
+        '',
+        'figs__tall',
+      ])
+    })
+
     it('una captura alta con su coordenada encima va en su celda y sigue entera', () => {
       const block = shot('b') as Extract<GuideBlock, { kind: 'image' }>
       const markup = html(

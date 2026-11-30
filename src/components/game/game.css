@@ -1083,6 +1083,19 @@ ul.needs__notes {
   }
 }
 
+/* Una captura muy pequeña o muy ancha (GuideBody, shotClass) va tal cual (Torre, 2026-11-30):
+   a su tamaño, sin pasar del ancho de su columna, sin recorte y arriba a la izquierda de su
+   celda. La caja la estiraba (un recorte de 221 × 99 salía a 634px, pixelado). También en el
+   móvil, donde las demás ocupan todo el ancho. */
+.figs > .figs__loose img,
+.figs__cell > .figs__loose img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: fill;
+}
+
 /* Una columna más cada vez que las de la fila pasarían de --width-shot-max (40rem) con el
    hueco de 1rem: 81rem es dos de 40rem y un hueco, 122rem tres y dos, 163rem cuatro y tres.
    La fila llena el paso de margen a margen y ninguna captura pasa de 40rem (704px). Las
