@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 import { expectFilledButton } from './filled-button.ts'
+import { seedChecklists } from './seed/checklists.ts'
 import { indexChecklists } from './seed/checklists-index.ts'
 import { seedGuide } from './seed/guides.ts'
 import { seedPages } from './seed/pages.ts'
@@ -519,21 +520,24 @@ test.describe('portada: las secciones', () => {
     expect(overlaps).toBe(0)
   })
 
-  test('las checklists del menú, de su colección y sin cifras', async ({ page }) => {
+  test('las tres primeras checklists del menú, de su colección y sin cifras', async ({ page }) => {
     await open(page)
     const section = page.getByRole('region', { name: 'Checklists para ir a por tu Dofus' })
-    // Las mismas que el menú (loadChecklistNav): la Publicada abre su página del sitio, la
-    // En preparación con legacyHref abre Squarespace y la que no lo tiene no es un enlace.
+    // Las tres primeras del menú (loadChecklistNav, por orden y nombre): Silvestre (1), Almas
+    // del Ocre y Dofus de los Hielos (2). La Publicada abre su página del sitio y las En
+    // preparación con legacyHref abren Squarespace. Nebuloso y Jyfus van después: solo menú.
+    await expect(section.getByRole('listitem')).toHaveCount(3)
     await expect(
-      section.getByRole('link', { name: new RegExp(indexChecklists.published.name) }),
-    ).toHaveAttribute('href', `/${indexChecklists.published.slug}`)
+      section.getByRole('link', { name: new RegExp(seedChecklists.silvestre.name) }),
+    ).toHaveAttribute('href', seedChecklists.silvestre.legacyHref)
     await expect(
       section.getByRole('link', { name: new RegExp(indexChecklists.legacy.name) }),
     ).toHaveAttribute('href', indexChecklists.legacy.legacyHref)
     await expect(
-      section.getByRole('link', { name: new RegExp(indexChecklists.preparing.name) }),
-    ).toHaveCount(0)
-    await expect(section).toContainText(indexChecklists.published.description)
+      section.getByRole('link', { name: new RegExp(seedChecklists.hielos.name) }),
+    ).toHaveAttribute('href', `/${seedChecklists.hielos.slug}`)
+    await expect(section).not.toContainText(indexChecklists.published.name)
+    await expect(section).not.toContainText(indexChecklists.preparing.name)
     await expect(section).not.toContainText(/\d+ (pasos|almas)/)
   })
 

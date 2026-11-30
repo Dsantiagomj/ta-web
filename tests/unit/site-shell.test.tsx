@@ -227,7 +227,9 @@ describe('SiteHeader', () => {
   it('el panel de Dofus une los Dofus de la colección, en su orden, y los checklists, sin cifras', () => {
     const markup = header()
     const panel = markup.slice(markup.indexOf('id="menu-dofus"'), markup.indexOf('</nav>'))
-    for (const c of CHECKLISTS) expect(panel).toContain(`<span class="chk__t">${c.name}</span>`)
+    for (const c of CHECKLISTS.slice(0, 3)) {
+      expect(panel).toContain(`<span class="chk__t">${c.name}</span>`)
+    }
     for (const d of READY) expect(panel).toContain(`href="${d.href}"`)
     const order = DOFUS.map((d) => panel.indexOf(`<span>${d.name}</span>`))
     expect(order).toEqual([...order].sort((a, b) => a - b))
@@ -246,12 +248,16 @@ describe('SiteHeader', () => {
     )
   })
 
-  it('las checklists salen de su colección, en su orden, con «Ver todas las checklists»', () => {
+  it('las tres primeras checklists de su colección, en su orden, con «Ver todas las checklists»', () => {
     const markup = header()
     const panel = markup.slice(markup.indexOf('id="menu-dofus"'), markup.indexOf('</nav>'))
-    const order = CHECKLISTS.map((c) => panel.indexOf(`<span class="chk__t">${c.name}</span>`))
+    const order = CHECKLISTS.slice(0, 3).map((c) =>
+      panel.indexOf(`<span class="chk__t">${c.name}</span>`),
+    )
     expect(order.every((i) => i > 0)).toBe(true)
     expect(order).toEqual([...order].sort((a, b) => a - b))
+    // La cuarta solo está en el índice, tras «Ver todas las checklists».
+    expect(panel).not.toContain('Dofus Púrpura')
     expect(panel).toContain('href="/checklist-nebuloso"')
     expect(panel).toMatch(
       new RegExp(`<a class="all-link" href="/checklists">Ver todas las checklists<svg`),
@@ -264,7 +270,14 @@ describe('SiteHeader', () => {
   })
 
   it('una checklist En preparación avisa de que abre la web anterior; sin enlace, sale apagada', () => {
-    const markup = header()
+    const markup = html(
+      <SiteHeader
+        counts={counts}
+        dofus={DOFUS}
+        checklists={CHECKLISTS.slice(2)}
+        initialMode="dark"
+      />,
+    )
     const panel = markup.slice(markup.indexOf('id="menu-dofus"'), markup.indexOf('</nav>'))
     expect(panel).toMatch(
       new RegExp(
@@ -276,10 +289,13 @@ describe('SiteHeader', () => {
     )
   })
 
-  it('el menú del móvil lista las mismas checklists y enlaza su índice', () => {
+  it('el menú del móvil lista las mismas tres checklists y enlaza su índice', () => {
     const markup = header()
     const sheet = markup.slice(markup.indexOf('id="sheet-dofus"'))
-    for (const c of CHECKLISTS) expect(sheet).toContain(`<span class="chk__t">${c.name}</span>`)
+    for (const c of CHECKLISTS.slice(0, 3)) {
+      expect(sheet).toContain(`<span class="chk__t">${c.name}</span>`)
+    }
+    expect(sheet).not.toContain('Dofus Púrpura')
     expect(sheet).toContain('<a class="all-link" href="/checklists">Ver todas las checklists<svg')
   })
 

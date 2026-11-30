@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 
-import type { ChecklistNavItem } from '@/components/site/nav'
+import { featuredChecklists, type ChecklistNavItem } from '@/components/site/nav'
 import { StaticImg } from '@/components/site/StaticImg'
 import { siteShellStrings } from '@/components/site/strings'
 
@@ -31,10 +31,11 @@ function Inner({ checklist }: { checklist: ChecklistNavItem }) {
 }
 
 /**
- * «Checklists para ir a por tu Dofus» (DESIGN.md, Home): las checklists del menú, de su
- * colección y en su orden (loadChecklistNav), cada una con su huevo y su frase. Sin cifras:
- * los pasos cambian y Torre suma checklists con el tiempo. El título y la entradilla son de
- * «Portada e índices».
+ * «Checklists para ir a por tu Dofus» (DESIGN.md, Home): las primeras checklists del menú
+ * (featuredChecklists), de su colección y en su orden (loadChecklistNav), cada una con su huevo
+ * y su frase. Torre elige cuáles salen al ordenarlas; las demás están en /checklists. Sin
+ * cifras: los pasos cambian y Torre suma checklists con el tiempo. El título y la entradilla
+ * son de «Portada e índices».
  */
 export function ChecklistsSection({
   checklists,
@@ -43,7 +44,8 @@ export function ChecklistsSection({
   checklists: ChecklistNavItem[]
   texts?: IndexTexts['home']['checklists']
 }) {
-  if (!checklists.length) return null
+  const shown = featuredChecklists(checklists)
+  if (!shown.length) return null
   return (
     <section className="home-sec" aria-labelledby="h-cl">
       <div className="home-wrap cl">
@@ -53,8 +55,8 @@ export function ChecklistsSection({
           </h2>
           <p className="cl__lead rv">{texts.lead}</p>
         </div>
-        <ul className="trio" role="list" style={{ '--n': checklists.length } as CSSProperties}>
-          {checklists.map((checklist) => (
+        <ul className="trio" role="list" style={{ '--n': shown.length } as CSSProperties}>
+          {shown.map((checklist) => (
             <li key={checklist.slug}>
               {checklist.href ? (
                 <a href={checklist.href}>

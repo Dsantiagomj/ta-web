@@ -19,6 +19,7 @@ import {
   DOFUS_FEATURED,
   type DofusNavItem,
   DUNGEONS,
+  featuredChecklists,
   type GameImage,
   KOFI_URL,
   type Section,
@@ -289,11 +290,14 @@ function DofusPanel({
 const menuSections = (sections: Section[]) => sections.filter((sec) => sec.key !== 'checklists')
 
 /**
- * Las checklists del panel de Dofus: ninguna si Torre ocultó Checklists o la puso
+ * Las checklists del panel de Dofus y del móvil: las primeras del menú (featuredChecklists),
+ * las demás tras «Ver todas las checklists». Ninguna si Torre ocultó Checklists o la puso
  * «Próximamente» en «Navegación», como hace el pie con su enlace.
  */
 const menuChecklists = (sections: Section[], checklists: ChecklistNavItem[]) =>
-  sections.some((sec) => sec.key === 'checklists' && !sec.soon) ? checklists : []
+  sections.some((sec) => sec.key === 'checklists' && !sec.soon)
+    ? featuredChecklists(checklists)
+    : []
 
 /**
  * Las secciones que abren un panel. Las demás, si no están «Próximamente», son un enlace a su
