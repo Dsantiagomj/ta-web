@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f70a2133ccd534a9c682e462d60bd60b173c9987ec39187bcf22cf2e7dc5822b",
+  "pageVersion": "sha256:6a3fcc3e843621d653a49eba37eba779904261fe22938b603ebc3064d5e8a060",
   "claims": [
     {
       "id": "claim_9936ebd9dea946e4b427e760c2d1f74d",
@@ -479,8 +479,8 @@
       "statement": "The Squarespace import keeps Torre's dungeon picks when it rewrites Notes, removing and reporting only picks whose note is gone.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/load-quest-guides.ts#L449-L483",
-          "version": "repo-lines-v1:sha256:12b057849efd46121149a03e2d28bdcc786582e37b8a81a8553b44abd0c35f02:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0NGU0ZDMyNDM0OWI0NDgxZDU4MjRlMmI3N2QzZTVlNGUzOWFiNDJmYTc2NTk3YmJhZjYxMzM0NmM1NjA2M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1N2RjM2IxZTBhOGI2ZGUyNTFjODJlNjAxYmNkMzg4MGEzZDVmZTc2OTEyZjcwZDZhNmE1ZWRhZTlhZGVlMjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhMzVjMTkzYzFjODA2MTc2MjI4OWU4Y2Q0NDM4NTI3MzczYzNlZDU5OTVjNzQxN2E1YmU2OGViYzZiY2I5MmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxYTJhMjJkMDU1ZGY2Mzg0MjI1ZDNjMmFiMjY0NWUzZGYzZGZhZjQxZDBmMGM3YjBlNDBmZjUyZmM2YmJkMTYifQ"
+          "resource": "repo://scripts/import/load-quest-guides.ts#L459-L510",
+          "version": "repo-lines-v1:sha256:bc66a296d11511d14b6a7b02c2cf9157d0a02f21e10590138c817fd36a81b5be:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyN2ZiNWY4YjMzZGQ1M2UyMzE2ZmU2YzljZWRhYWMyY2EyNWZiYWYwMDAyYzQwN2Y5ZGJjMWJiZDRiODJiZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3ZDVkYTU2MTcwZWI4ZjQ2NzFhNzNhODEyNzY3ZmQ0NGNjZjE3NjQ0ZThlZjA3Y2JiMjUwMDZiNjJkNmRlYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4MGY1NWIxOWEwODE0OGU1OTlmMmNiYWIzNDM0ZjNiMmI4MzQ3MmYzMGU5Mjk5YmEyZGZlMjFlOGIzMTU3OTkifQ"
         },
         {
           "resource": "repo://src/lib/guides/need-notes.ts#L58-L68",
@@ -533,6 +533,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-20T11:20:16.585Z"
+    "at": "2026-11-30T11:00:23.654Z"
   }
 }

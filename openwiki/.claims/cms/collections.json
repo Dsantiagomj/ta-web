@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:256e16c48392e550b2782ff94af6fc039856225a4ea56ed5eee45dd5ce607789",
+  "pageVersion": "sha256:bc8b181fd19bccc8ee957270b66f2176d41fd686621ad9a565836e8bc455fad3",
   "claims": [
     {
       "id": "claim_8f222a8a3ed24bea93d7a2b89fa079b5",
@@ -357,8 +357,8 @@
       "statement": "The Squarespace import writes title, slug, originalUrl, summary, quest and body through the local API with overrideAccess true, finding guides by original URL and then by slug including drafts and always saving drafts, so a published guide stays published until its new draft is published.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/load-quest-guides.ts#L319-L507",
-          "version": "repo-lines-v1:sha256:5a268b1b9e3cc69965822fefb37a0aa1bbbda6dcd199b930ba096ee5a62d1ab5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYWYyMmNmMDczMjU5MmMyNDcxNDFjYmU2MWVmYTExMDEyNjEyZjVhMzEyMmI5YWY5YmJhZjUyZjU3MjRkMTk0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjU4MGU5NjRmODNhNDczZjQzZDQ0Mzg0NjI5NDlkNjhiNTYwMGZkYTc4N2YxNjM3NDVkMDBkZTg5Y2JmMzZhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzYTA3YTI5ODkwNzAxYjlhNmQ3OTQyMjZhZGY1Yjg5OTQzNTdmOTMzOWUzZjA1ZmYzMjU5NmQ5MTUwOTUzYjUzIn0"
+          "resource": "repo://scripts/import/load-quest-guides.ts#L338-L527",
+          "version": "repo-lines-v1:sha256:2d0c1fa188f4b708755199884b93c412f1164338774f20f06b1f824f324af1a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTkwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5MDY3MDljYmFlZDdiNTIzNzg2MzYyOGFiZjljOTkyY2I4ZWY3ODcwMmExYjk2Yzc2ZTNiN2NiODNiMmI0ODY3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxN2UyYzNkY2YxYjlhMTViNmU5YzAwOTNkYTcxOTAxMTRkYWMxZTUwMzJjNDgxYjdlODVhYTc1NjIzNTA1YTk3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3MWRjN2I1OTA3NjJhNDU0YTE1YzQzNzdhNjc4OTE1YTkzZWM1YzEyMGQxYzE4YTgxZmZiYTlmNmEyZTU5NGFiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyYTI0NDU5NTc4ZWQ2M2ZmMmU2ZmFiMDAyZTgyMzZkOGI3NTFkNWVhM2I1ZWFmMGFkZjkyMWM4ODU5YmE0ZDViIn0"
         }
       ]
     },
@@ -367,8 +367,8 @@
       "statement": "Media records created by the import hold the original file with alt and originalUrl and no variants, and are looked up by originalUrl so each image is stored once.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/load-quest-guides.ts#L345-L370",
-          "version": "repo-lines-v1:sha256:530fe3a1d5ca81b72690a7f7f8eaedd824dfa829cfca61d0fd5c07a0c663c818:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxNjdhZGIzMTY3NWQ5NTE1YmM1ZGU0YmRjMWUxMzY1MjUzY2YxNGQ0ZjJmYjAxZjk4NjJhNDYwYzU0MWJjMGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MDZiMTJjYWE1YjZiOWM1MThkNGY5NThiYjI0ODk1NjUyYzZjZjFlYjdmMjMzMzg0M2M1OGQyN2NlNWI3MTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkMWRmOGMzNmQxNTkwZjNlZjZjMmE0YzZhYjVkZjhjMzUxNDVlZDdhYjZlZjUwZDY1MTY5YjdjMmRhMGUyNDgifQ"
+          "resource": "repo://scripts/import/load-quest-guides.ts#L353-L391",
+          "version": "repo-lines-v1:sha256:8f94437f9cc8faaa5b8282f9c121527cbe17d4dd279457f7d8f1e8c34333d1f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YTIzZTNhM2IxNTlmNWFjZDY1ZTA4ZGM0MGU4NWY5MjNkOWFlNTBmNWE2OTljNGNkMzFkNDk0YTM5Njg3MmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTI3N2RlOTgyMTFhYjIyNzcyZjI3YjZiMTA1MTk1ZDUyZjI0NWEwOTlhNjE0OGI0MTc5OWJhZGYyZmQzNTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5NzMyZGRlYTdiODA4MmM3NDc4ODJkZmI3Y2YzYWUzZjUzMDY4NGZiMmNkZDM5NGM4MzM3MmVkYjUyMDNlZmQifQ"
         }
       ]
     },
@@ -378,11 +378,11 @@
       "evidence": [
         {
           "resource": "repo://scripts/import/load-quest-guides.ts#L149-L183",
-          "version": "repo-lines-v1:sha256:38ed4e5088798d00a7f798c6b73250caf94860ecd816b6673ce6a84fac0cc010:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNTk3YTgzZGE5NWRmMTJmZDEyYjIxYzNhYzFhNmExZWJlYTNhYjcxZTJhMjBlYjk1OWRhOWYyNTYwOTQ1YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4NTI2MzFhZjZjN2Q0N2I4OTc4OTY4Y2Y3ZTRkMWY4MTczNjhlNWFhYWQzYjZlMTU0MzliOGU5ODIyZWU4MmMifQ"
+          "version": "repo-lines-v1:sha256:ad2151cc581924caf7f2eb9c652a1f868baf751c1f37384a4205ea1a1e98615f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1MWZiNDFkM2MwMTI1YjhjM2UzMjBhM2UzNmZhYzY5ZWFiZThmNDZjMjczNWQ1MjcwODBlODc5ODNkYjJkNzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1NDNjNjMwYzhjOTI4NzFiZGFhZWNiZGU0NDg5Yzg1NGJhZWQwMjM5MjVlMWI3NjY3MzQwOGM3ZWRjYTYxY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5YmQxNGE2YTI1MjZkY2IxMTZjZTU5YWNjMmZlNWI5OWYxNDA3MTI2NzhiMmQ1ZGQ5ZWE4MTE0MDY2MmI3ZWYifQ"
         },
         {
-          "resource": "repo://src/collections/QuestGuides.ts#L511-L517",
-          "version": "repo-lines-v1:sha256:f250c0367de384637bf22ac3022d896ea3be69653019a13c3e4ce29dd8a813ad:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjUwMDQxYTQ3OGE3NGJlMDE4NTE3YTU1MTRhZTM5MzJkOGRlMWEyMTM1MzNhYjBiMzI3Y2FmOGVlNWMxMjFkNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTEyMzBkYzY3OTk3YjA1YmFmZWEyYzJkMzZmNzRkNGE5NzQ2NGYzZWE0NDAyNGEwNmI1ZDkzZjVlN2VjZjA4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDQwNWQ1NTQxZDAyMzhmNWU4NzdmMDYyZTM1ZmE4NDdjNmU0MmNhMzIxMjFlNjU4MWVkYjRjNGI2NjEwZDAwYiJ9"
+          "resource": "repo://src/collections/QuestGuides.ts#L511-L520",
+          "version": "repo-lines-v1:sha256:e7cae13713210137aa37a7e63383384a70a5281c959fc9096a90cdb44e052aba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNzMzZjc0ZGM4YzRmODdkMjNkNjkzNzA3ZGQ3NmUyODUxMDZiMDU4ZGMwOTk2N2I1N2JiNjcwOTJmNTRjOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzYTBjNWI0ZmM5ZWZiOGRiNjE5ZDJlNjU4MmE1OThkNzQ3ZDU3ZTMyMTU5YmM2MzUzMzk4YTBlMTg1Mzg5ZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MDVkNTU0MWQwMjM4ZjVlODc3ZjA2MmUzNWZhODQ3YzZlNDJjYTMyMTIxZTY1ODFlZGI0YzRiNjYxMGQwMGIifQ"
         }
       ]
     },
@@ -703,8 +703,8 @@
       "statement": "Quest guides configure Payload live preview and preview URLs through guidePreviewUrl, with 390 by 844 mobile, 1024 by 768 tablet and 1440 by 900 desktop breakpoints shared with the other editorial collections that have a page.",
       "evidence": [
         {
-          "resource": "repo://src/collections/QuestGuides.ts#L242-L243",
-          "version": "repo-lines-v1:sha256:37641e379d2bb47c8c3f87b238dfb467bcd03742dc20130c737836b2a5fd14f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzlmZDE4MGY1OTU1MjQ5ZjMwZTAwMmNkZmJkOTYzNGMwM2EyYWRlOTBmZGU5MmMyODQwOWRiNjk4YWJhZjA3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWY2YzBjMTIxMGFmMzg1ZWQ1ZjEyMGIyZDVkODlmYjJmODU4OTNkYjMwODhmNjQ2ZGE3ZDRkNzZjMGE4MmQxZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2YyZDk1OWViZjQ2MDg2MDE0MWNhYzI0ZmMwMGMwYzUxZmMzZDE5YzE3MDkyZDRjNjYyNzVkMzMwNTAwNzgwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGM1Zjk0ZjM3ZTMxYWE3MDM4NGM4YzgyNDBmZThhMGRhNGNkZjUzNWUzOWFkOTNiYjM1NDJiYTFiZWNkZDk1NSJ9"
+          "resource": "repo://src/collections/QuestGuides.ts#L391-L392",
+          "version": "repo-lines-v1:sha256:4e570bf104717f184cdd300b3f28f9b3d6134ddbea5cbacc475650359355862e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDA2Njk3ZDdiNWM0MjFhZTFhYzRmYTc5MmRjOWU5Yzg3OGMwOWQwODE2Y2M3NWNlYTkwMDg4ZmNmYTRhMzkxOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQwYjBmMTZhMDgxNjdkM2YyOWM3MDA0YTE4YmYzNTkwNDRiZDdiNDM1YzZjNjgzNDFiODJjNTNjZDNmOTliNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWE3M2IwZDUzMDQxMTJlOTI1M2IxYzczNWU5MmMxYjYzYjE4NTFiMWQ0NjBmNWFlMmFjMDVkOGNjOTEwZTY3ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWQxNTg3ODhjMGVjNGFjOWYyMDMwOTlhYTI0OWRjMTgwOTA3MGRkYTZlYjY0YTc5N2FjNmRlOTkyZGQyZGJlMCJ9"
         },
         {
           "resource": "repo://src/lib/admin/live-preview.ts#L11-L31",
@@ -793,8 +793,8 @@
       "statement": "The checklists collection uses the editorial read rules with drafts, deletes through adminOrNotImported('importSnapshot'), disables duplication and mounts the checklist details and poster progress endpoints.",
       "evidence": [
         {
-          "resource": "repo://src/collections/Checklists.ts#L485-L508",
-          "version": "repo-lines-v1:sha256:957fcbf4a754116189041e260ae081ba123a4d5aad8052711f187b317a52e6fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmNWMxN2NhNWI2NTg5YTlmYmE3NGNmMjc2MjQ1NDhkYWEwNmZiZDMwNWE2NGVlMzU0NmNhYzkxM2ZlOTc0ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxYTFlNjliODRjMzY0ZGJmNmZhMzk1MTU1Y2NiMWI3ZGY5ZmI2YjJlN2QwZjQxYzIyNWI3ZTRmZDcxZDk0M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiYTBhN2JiOWVjZTY4Yzk4NmMzMzRjYTUxMjQwMzZjZmJmNjIwYWJiMWVlMGZlYjZiZjQ2ZWVkZDRhZmRhOWQifQ"
+          "resource": "repo://src/collections/Checklists.ts#L524-L538",
+          "version": "repo-lines-v1:sha256:dc28c2779c44e65db9f32d4ec782522734db287cfdf4395729a94e788dacd0fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiYzU0Yzc1MzQwNTlmYjY3OTA2NzdhMzE5Mjc1NGRlNDkzODViYjdiMjVhZThkMmQ3NjhhOWNiYWUzNGJiN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMWRlNzY3NDgxZjJlMjRhZGMyMWYxYmNjZjYwNjkyMzBiMWZmYmQyM2IzNTI3ZGRmYmMzMDFkOGE5YzA4M2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmZjI0OWM2NWU2Mjc2OGNjMDI3NmE2NGIyYzYzYzBiYTAwY2U4NGFiMDI0YjJhYzcxYTU3YTFiYWFlNGQxODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyZjZmZDI3N2RmODNkZjU5YjhmOTAzNzBkNjE1NjJlMTRiNWE5ODcxYmE1ZGM4ZjliNmJmZDFkOGRkMGZhOGUifQ"
         }
       ]
     },
@@ -859,8 +859,8 @@
       "statement": "The pages collection stores standalone pages with drafts, editorial access, a state with a Squarespace link, an optional parent page, the quest guide body blocks, SEO and an import snapshot, and shares the root slug space.",
       "evidence": [
         {
-          "resource": "repo://src/collections/Pages.ts#L30-L160",
-          "version": "repo-lines-v1:sha256:002ec21f88cc4228a301188bbbcc0454fa0e9fc3bfda0305c44651519e1326ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiY2ZjODgxMThiMmQxYjdhYmZmNmEyZDdlN2U0MTJjMGI1NThhNjkwNzA4OGZjZTZmZTllMzQyNTVlODljMDZhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkY2Q4MWFmYmRkNmVhMTc2YWJmM2U2MzEwYzI1MWE3ZjU4ZDFiZDdkYjkxYWM2NTkyODAzZjk1NWFkYjI2OGVkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/collections/Pages.ts#L34-L161",
+          "version": "repo-lines-v1:sha256:a163447699d17833e51cfde08d73ebd2cef2279b6b64f99746416efd14da6e27:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5YTg0ZGYzZDAzZjk3YjA0Njc1ZTMyNDRhNTMyNTdkYjgxZjBjOGI3ZjgzNDQ5ZTNkMzdmYWJiY2Q4MTNiM2YzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NDY1Y2NkYmFhYTQxYWMwYmZlZWY4MjI1M2MwMzhmOTc5ODliYzg4OWEwODczYmU5Njg4NTBjNTJiZjI2YzY3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1YTY5ZWJkNTllMTY0OGM2NmQxNzNlZDNiNTFlMDllODkzOGViOGY0ODAxN2M0N2Q0ZjAwNDExYzJhOTM0MmUyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
         }
       ]
     },
@@ -901,8 +901,8 @@
           "version": "repo-lines-v1:sha256:c4c04886d562081937f2e6e192672f8a5e0de461246ff6d0c7c73aa476f0faaf:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM1OWFmNGJhOWYzNTQ1OWUwYzMwZjdmNzI1MjdlN2MwYTMyZTZmODgxNDliMDgzYzY1NDFiY2MwMTEzY2FmZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWVhODQzNGQ2NWNiMDdiNzUwMDEwYTY2NzNlYzg3MzA3NjM4MGUzMDNmYTE5Zjg3MzEzNWVlNjE3YjQ3ZjFhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTEyYWFjNzFkZjU4ZmQxNmQ5MzA0ZmNlNWQ5ZDE4ZTQyNDBmZGZlYzcwMmEzZDUyNDc4ODdmOWU0YjIxNGI3NyJ9"
         },
         {
-          "resource": "repo://src/collections/section-pages.ts#L46-L189",
-          "version": "repo-lines-v1:sha256:37857cea2096888515a63f7a1a3439785236fd0877eea35c07d405bdb8e0ca81:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyYjc0NzNmMzFhNTg0YjdiZDAzYzkxN2NmZThhNDBhZTA0ZWMzNmMxZGNiNGJkZjE1Nzc4ODRmZjlhYTM1YjIyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/collections/section-pages.ts#L56-L190",
+          "version": "repo-lines-v1:sha256:6de6f73d85c87da20ef776135ad6567694c78c45a195b7bfe4fd842bc6ebf5b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMTk4MzIxZTNkYzNkN2VjOGYwZTU0YTM1ZGU2NDE2Y2YxNWU4ZmI0NTljMzJiNzI5M2YzYjcyNjJjMDVjMDNhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2NjllZWM1MGI1MDk0Y2ZjYzRmNjljMDhmZjhlMGFhMWYyN2IxMzg0YjhjZjE0MDg3MWFlMGVkYWQwY2ZhNjRhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
         }
       ]
     },
@@ -955,10 +955,24 @@
           "version": "repo-lines-v1:sha256:9c522aef736d4ec4cd57b73962f55b52df429fb8b7a093ad11530ed038abb31b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4NzliZWY3ZWNiMTk2MGUxOTYwMDgzNGQzYjc2MDMxYjVlN2FlNGRkNjg5YTFjMDg2ZDVlYzE4YjgyZGVlYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0NzY1NjVlZTRkZjMxMmE1NGQ4MTAwMjI1MzYwNTM3YzQ0MzVhNjJhODBjZTlmMjExODBiYjMwZjExZDQwOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxZmEzN2IyNjcyYTQ0NjM5MGYxNTg1OTE4YmE5Yjk0MWE2MjA2ODcxYjNhZTkwY2JlOWNkNjU2NThkMmEyNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_26319e1c4b2841f786128a0af165fdef",
+      "statement": "A quest guide's originalUrl and importSnapshot use importMarkerAccess, so only an admin can change them.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/QuestGuides.ts#L500-L520",
+          "version": "repo-lines-v1:sha256:c4d58fcfaf8b55dc34e31dfa44939f64b04e7879f6b5c5e9fc33fa0113b4098b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczYzFhYTViNjYyZGY1ZmY4MGUzM2Q5N2ZjYjFmMmU5OWNmODg2OWVlZGMzNWIyOTA1NWJhMzI5ZGU2NjU2MzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MDVkNTU0MWQwMjM4ZjVlODc3ZjA2MmUzNWZhODQ3YzZlNDJjYTMyMTIxZTY1ODFlZGI0YzRiNjYxMGQwMGIifQ"
+        },
+        {
+          "resource": "repo://src/collections/editorial-access.ts#L50-L56",
+          "version": "repo-lines-v1:sha256:258553822054e933d1e18a3d794f3a7fc2504fee64e8031b950c2b2997bfbdd4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM5NDYzMzI1OWNiNmI3Y2VmYzc0ZWU1ZDk3OTAxNzRjMGI0MDU2M2MxNWVkMzhjYTFhYzM2YjYyN2Q3MzRmNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjNiMWY4MDA4ZmQzZmY2NzExYjRmNTkxY2M3YmRiNWI1NTljYWFhYTYyYzgyMTI2YWFhMjhhN2I5ZjM5OTdlMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQ4ZWZhNGQ4YjJkZjM0ZTE3YTU4M2ExNWE2Y2M1NDM1YjM2YzA0MDk3YWQxYzM4Y2YyYmQ4YzJhNTA3NzdmNCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-20T11:20:16.585Z"
+    "at": "2026-11-30T11:00:23.654Z"
   }
 }

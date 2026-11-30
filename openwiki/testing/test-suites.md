@@ -44,6 +44,8 @@ sources:
     resource: repo://tests/e2e/checklist-progreso.spec.ts
   - id: openwiki-source-ae814eafa72f4753869aeeb8
     resource: repo://tests/e2e/checklist-silvestre.spec.ts
+  - id: openwiki-source-e563370eccb4ef7bba56d00d
+    resource: repo://tests/e2e/checklist-tramos.spec.ts
   - id: openwiki-source-e658a4e440d3afffbd1102c8
     resource: repo://tests/e2e/checklist.spec.ts
   - id: openwiki-source-3bd66ce842612aa5530166a6
@@ -164,6 +166,8 @@ sources:
     resource: repo://tests/integration/guide-single-quest-migration.test.ts
   - id: openwiki-source-320ff860c1a7de47e4c8c77d
     resource: repo://tests/integration/import-alignment-achievements.test.ts
+  - id: openwiki-source-3154ea827a6b722a7e3fcda0
+    resource: repo://tests/integration/import-delta-moved.test.ts
   - id: openwiki-source-ad71a64f6dd2ca8539db322b
     resource: repo://tests/integration/import-delta.test.ts
   - id: openwiki-source-6d63967683e8fb611f26b906
@@ -174,6 +178,8 @@ sources:
     resource: repo://tests/integration/legacy-links.test.ts
   - id: openwiki-source-ac4e7288ab3ba74b8c2eb11c
     resource: repo://tests/integration/live-slugs.test.ts
+  - id: openwiki-source-5499b0246aea502e21e3ff29
+    resource: repo://tests/integration/lost-letter-slugs.test.ts
   - id: openwiki-source-a6cdaab0cfeb9dcfe8511d62
     resource: repo://tests/integration/migrations.test.ts
   - id: openwiki-source-5753af90697570a0ebcd954f
@@ -236,6 +242,12 @@ sources:
     resource: repo://tests/unit/guide-summary.test.ts
   - id: openwiki-source-f5bb52b30eff93118a46d132
     resource: repo://tests/unit/home-sections.test.tsx
+  - id: openwiki-source-2ef6e78de90da7d2ae0cc4d0
+    resource: repo://tests/unit/import-checklist-progression-anchors.test.ts
+  - id: openwiki-source-422d380dc9769f33f3d795bf
+    resource: repo://tests/unit/import-checklist-progression-numbering.test.ts
+  - id: openwiki-source-ae709d63dfb187509d920ed6
+    resource: repo://tests/unit/import-checklist-progression.test.ts
   - id: openwiki-source-8131ce8fe0d39424d006607a
     resource: repo://tests/unit/import-dom.test.ts
   - id: openwiki-source-bf890cc4722b5033a81aa698
@@ -248,6 +260,10 @@ sources:
     resource: repo://tests/unit/import-rich-text.test.ts
   - id: openwiki-source-299c190cabc2f0753a302110
     resource: repo://tests/unit/import-to-quest-guide.test.ts
+  - id: openwiki-source-76b373a8d442ad4c95cdc9d3
+    resource: repo://tests/unit/lost-letters.test.ts
+  - id: openwiki-source-e296622f948b01c525761655
+    resource: repo://tests/unit/metalogros-anchor.test.ts
   - id: openwiki-source-263f520aa9ac0f48f3743130
     resource: repo://tests/unit/playwright-projects.test.ts
   - id: openwiki-source-ae7421f61722d14d3413a918
@@ -256,6 +272,8 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-6678095e74d244708e64ddd4
     resource: repo://tests/unit/quests-collection.test.ts
+  - id: openwiki-source-8ee204bac961797c52d4814a
+    resource: repo://tests/unit/shot-coordinates.test.ts
   - id: openwiki-source-252aed3da80ab24fac288bb7
     resource: repo://tests/unit/site-shell.test.tsx
   - id: openwiki-source-56eed4e45701ea6820d33662
@@ -268,10 +286,10 @@ sources:
     resource: repo://vitest.import.config.mts
   - id: openwiki-source-57da85ca1bb457973a5594ff
     resource: repo://vitest.integration.config.mts
-generated: { by: "claude-code", at: "2026-11-24T11:05:28.738Z" }
+generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-24T11:05:28.738Z
+    at: 2026-11-30T11:00:23.654Z
 ---
 
 # Test suites
@@ -316,6 +334,7 @@ The repo works test-first (AGENTS.md: strict TDD). There are seven suites. All o
 - sharing and dates: `share-card`, `share-card-image`, `json-ld`, `content-date` and `updated-date` (`.test.tsx`). See [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md#tests);
 - analytics and links: `umami` (see [Analytics with Umami](../operations/analytics.md#how-the-tests-keep-it-off)); `url-map`, `legacy-links`, `legacy-blockers` and `legacy-link-typos` (see [Legacy link reports and URL map](../operations/legacy-links.md#tests)); `site-links` (`siteLinkHref`) and `external-links` (`.test.tsx`: links to other sites open in a new tab);
 - newest pages and blocks: `guide-table` and `guide-table-render` (`.test.tsx`: the table block), `search-page` (`.test.tsx`: `/buscar`), `checklist-search` and `media-static-dir` (the media folder of each test database).
+- latest additions: `import-checklist-progression`, `import-checklist-progression-anchors`, `-checks`, `-links`, `-needs` and `-numbering` (the progression checklist import; see [Progression checklist import](../data/progression-checklist-import.md#tests)), `lost-letters` (slugs that lost their «ñ»; see [Redirects and SEO](../operations/redirects-and-seo.md#tests)), `shot-coordinates` (coordinates moved onto their screenshots; see [Guide page](../frontend/guide-page.md)) and `metalogros-anchor` (old metalogro anchors; see [Metalogros index](../achievements/metalogros-index.md#budget-and-tests)).
 
 ## Integration
 
@@ -347,6 +366,7 @@ Real Payload (`getPayload`) against a real Postgres with the committed migration
 - Newest files: `import-delta.test.ts` (`pnpm import:delta`: a dry run that writes and uploads nothing, `--apply` changing only what the import left as it was, and an idempotent rerun), `import-alignment-achievements.test.ts` (the Alineamiento pages: dry run, creation «En preparación», rerun, and nothing without the stored category), `backfill-summary-text.test.ts` (`pnpm guides:summary-text`), `content-date.test.ts` (the `contentUpdatedAt` hook), `table-block.test.ts` (the table block saved alone and inside a step, read as a visitor, and its validation), `legacy-links.test.ts` (`collectLegacyLinks` and `readSiteIndex`) and `live-slugs.test.ts` (`readLiveSlugs`).
 - `guide-single-quest-migration.test.ts` calls the `20261104_210644_guide_single_quest` migration's `down` and `up` directly on a guide linked to one quest. After `down` it checks the quest is a relation row for the guide and its version, then adds a second quest behind it; after `up` (in a `finally`) it checks that `quest_id`, `version_quest_id` and Payload's `quest` on the guide and its versions hold the first quest.
 - `zone-background.test.ts` and `zone-backgrounds-script.test.ts` cover the zone background with a fake DofusDB source and the fixture renders in `tests/fixtures/zones/`: the endpoint's access, the cropped render stored once per map, the refresh leaving a background alone, a panel save limited to the background, the map picked from a published guide's start, the page's own image winning, and `pnpm zones:backgrounds` listing, filling and changing nothing on a rerun. See [Zone background](../frontend/zone-background.md#tests).
+- `lost-letter-slugs.test.ts` covers `pnpm slugs:lost-letters` (the report, conflicts, published pages republished with a redirect, drafts left alone, metalogros without a row, `--only` and an idempotent rerun), and `import-delta-moved.test.ts` checks that the delta import follows the slugs changed here instead of taking those pages for new guides.
 
 ## Import golden pages
 
@@ -376,7 +396,7 @@ Specs:
 - `logro.spec.ts` and `metalogros.spec.ts`: the achievement page and the metalogros index on the seeded achievement data. See [Achievement page](../achievements/achievement-page.md#tests) and [Metalogros index](../achievements/metalogros-index.md#budget-and-tests).
 - `guias-dofus.spec.ts`: the Dofus guides index (cards in order, filter and search, no search box without JavaScript, axe), the seeded Dofus guide (header, the sheet on the right from 64rem and folded on phones, Necesitarás that copies item names with one row per line, achievement quests in the numbered list in one column, dungeon bosses, 404 in preparation, axe) and the header's Dofus panel linking published guides. See [Dofus guides index and menu](../dofus-guides/dofus-guides-index.md#tests) and [Dofus guide page](../dofus-guides/dofus-guide-page.md#tests). `needs-layout.ts` (`expectNeedsColumns`) checks that the quest guide header's Necesitarás puts items in columns with the notes below at 1440, 390 and 320 px; since the Dofus guide moved Necesitarás into its sheet, only `guia.spec.ts` uses it.
 - `checklist.spec.ts`, `checklist-progreso.spec.ts`, `checklist-migracion.spec.ts` and `checklists-index.spec.ts`: the checklist page, its progress in the browser, the merge of the old app's keys, and the `/checklists` posters. `checklist-silvestre.spec.ts` and `checklist-ocre.spec.ts` open the Silvestre and Ocre drafts through the panel preview, as they look in dev after the import, while the published documents still lead to Squarespace; `checklist-hielos.spec.ts` checks the generic row and the quest that finishes on its own. See [Checklist page](../checklists/checklist-page.md), [Souls checklist](../checklists/souls-checklist.md), [Checklists index](../checklists/checklists-index.md) and [Checklist progress engine](../checklists/progress.md).
-- `panel.spec.ts` and `panel-papeles.spec.ts`: the panel as Torre sees it (menu, including «Clases» and «Mazmorras», labels, the checklist step outline and pickers, axe on the edit view and the login), and what an editor and an administrator may do. `panel-ola2.spec.ts` covers the publish status line, the preview sizes, the dashboard and the panel guide with its own panel account, and `panel-a11y.spec.ts` runs axe (WCAG 2.2 AA) on five panel pages in both modes with no exceptions. `panel-helpers.ts` holds the shared sign-in and navigation. See [Admin panel](../cms/admin-panel.md) and [Panel dashboard and editing aids](../cms/panel-editing-aids.md).
+- `panel.spec.ts` and `panel-papeles.spec.ts`: the panel as Torre sees it (menu, including «Clases» and «Mazmorras», labels, the checklist step outline, with each section's title where it starts, and pickers, axe on the edit view and the login), and what an editor and an administrator may do. `panel-ola2.spec.ts` covers the publish status line, the preview sizes, the dashboard and the panel guide with its own panel account, and `panel-a11y.spec.ts` runs axe (WCAG 2.2 AA) on five panel pages in both modes with no exceptions. `panel-helpers.ts` holds the shared sign-in and navigation. See [Admin panel](../cms/admin-panel.md) and [Panel dashboard and editing aids](../cms/panel-editing-aids.md).
 - `maquetacion.spec.ts`: the layout review. It loads every public page type (home, a guide, an achievement page, a Dofus guide, each checklist with every step opened and its Prerrequisitos and Objetos, the Ocre souls page, `/metalogros`, `/checklists` and `/guias-dofus`) at 390, 768, 1024, 1440 and 2560 px and runs `lintLayout` (`tests/e2e/layout-lint.ts`), a generic check that knows no component. It flags a page wider than the window, an element whose content overflows it, text clipped by `overflow` or cut with an ellipsis without the full text in `aria-label` or `title`, a text of three or more words broken one word per line, a broken text of two or more words in a box narrower than about 8ch, and overlapping siblings. An element with `data-layout-lint-ignore` is skipped with its subtree, only with a comment that says why. Against a deployment (`SMOKE_BASE_URL`) it reads published pages through Payload's API and signs in to the panel for the previews only with `LAYOUT_LINT_PANEL_LOGIN=1` and its credentials; `LAYOUT_LINT_PATHS` adds routes (see [Environment configuration](../architecture/configuration.md)).
 - `redirecciones.spec.ts`: legacy redirects and 410s, `/sitemap.xml`, `robots.txt` and the home canonical URL. See [Legacy redirects, sitemap and robots.txt](../operations/redirects-and-seo.md).
 - `paginas.spec.ts`: standalone pages (see [Standalone pages](../pages/standalone-pages.md#tests)); `panel-textos.spec.ts`: editing the site copy in the panel and seeing it on the site; `panel-navegacion.spec.ts`: changing the Dofus phrase of the mobile menu in «Navegación» and seeing it on the site; `panel-refrescos.spec.ts`: the last refresh in «Refrescos de datos» and the «Traer ahora» button, which only an administrator sees and the API refuses to an editor; `checklist-rush.spec.ts`: the rush checklist's Dofus road; `ambiente.spec.ts`: the ambience particles.
@@ -397,6 +417,7 @@ Specs:
 - `compartir.spec.ts`: each page's share card and its cache, the home page's brand card and WebSite JSON-LD, no card for a slug without a page, and the «Actualizado el» line with `<time datetime>`. See [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md).
 - `enlaces-externos.spec.ts`: links to other sites open in a new tab and say so. `logro-sin-misiones.spec.ts`: an Alineamiento achievement page counts objectives instead of quests. `tabla.spec.ts` and `panel-tabla.spec.ts`: the table block on the site (headers, numbers aligned right, sideways scroll at 390px, print) and its «Pegar desde una hoja de cálculo» in the panel. See [Guide body blocks](../cms/blocks.md).
 - `sistema.spec.ts`: the `/sistema` component catalog in all five themes and both modes: figures with the narrow no-break thousands space, every component group visible (including the Dofus guide parts), hand-written CSS following each section's theme, coordinate and item name copy, 40px hit targets, icon wells following the mode, no YouTube request before a video click, the 480px screenshot on a phone, the fullscreen image viewer (open, close, focus return, theme), and axe (`@axe-core/playwright`, WCAG 2.2 AA tags) on the open viewer and the whole page. See [Component catalog (/sistema)](../frontend/component-catalog.md).
+- `checklist-tramos.spec.ts`: the sections of a checklist's step list (titles and steps numbered across the checklist, a section hidden when the filter or search leaves it empty, a checklist without sections), and the step title clear of the sheet's close button on a phone. See [Checklist page](../checklists/checklist-page.md#tests).
 
 ## Dev environment
 

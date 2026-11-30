@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e58b29aba48f7741a985688b7f9c665c270d9fe79701c27e6c5a9ff3f885a110",
+  "pageVersion": "sha256:4febcea522abcd095beeeba736484adf5cf9ee31d2a07e788be34c2c4e8d3b61",
   "claims": [
     {
       "id": "claim_077aa066ce244eb191d0365a5822f1e2",
@@ -41,12 +41,12 @@
       "statement": "readDofusGuide returns null for slugs that are not guide slugs, and for visitors only returns guides with draft false and state published, so a preparing Dofus has no public page.",
       "evidence": [
         {
-          "resource": "repo://src/lib/dofus-guides/queries.ts#L142-L175",
-          "version": "repo-lines-v1:sha256:cc5fd4c6ad5bd8b9372365d377b4136b4c0348f91e8eb040739d1a8f685ceaf1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NWYxZDE2YjVkOTBjNjBlZDA5YmI1YzA3NjEzOGQ2ZTkyODExMTNiN2NlYTJlNzM4ZDc2N2RiZGIwNWM1NWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzOTk0N2E0MzZmNWZiYWI5Y2M1ODNiYjM1ZWYzMGM2OGU0MTkzOGYyYTM4ZmVkZjEwOWFiYjRmZTZkMmU5YmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmNDViODBlMmU0YmRhZDZiMTRhNTYwMDE5MzZkMmZhNDgyZWFlMWNjYWM2OWFiYTEwYTU3NDJhODAzODIyYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxMGM4M2E3MDdhYTFlYjc1ZGI4YTc1YjFlNmEwZmZiMDQzYjBmMjRmODBmYzAxYTJhYmI3M2M4NTVmNDYxYTQifQ"
+          "resource": "repo://src/lib/dofus-guides/queries.ts#L142-L176",
+          "version": "repo-lines-v1:sha256:6ef24be61b45e98f3b7d8023e7e77aa661c3d1375ac48506c187e351b3a190be:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NWYxZDE2YjVkOTBjNjBlZDA5YmI1YzA3NjEzOGQ2ZTkyODExMTNiN2NlYTJlNzM4ZDc2N2RiZGIwNWM1NWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzOTk0N2E0MzZmNWZiYWI5Y2M1ODNiYjM1ZWYzMGM2OGU0MTkzOGYyYTM4ZmVkZjEwOWFiYjRmZTZkMmU5YmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmNDViODBlMmU0YmRhZDZiMTRhNTYwMDE5MzZkMmZhNDgyZWFlMWNjYWM2OWFiYTEwYTU3NDJhODAzODIyYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxMGM4M2E3MDdhYTFlYjc1ZGI4YTc1YjFlNmEwZmZiMDQzYjBmMjRmODBmYzAxYTJhYmI3M2M4NTVmNDYxYTQifQ"
         },
         {
           "resource": "repo://tests/integration/dofus-guide-queries.test.ts#L155-L166",
-          "version": "repo-lines-v1:sha256:b6863b564f71c770add5bc6d6c1315f5710f87a1ae9d91aff7d1c2ec2a793426:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ZGQwZTQwMTliMWU2Mzk3ODk3ZjVlNmFlNzIyNDZjNWM0Mzc3ZjAwZTlmZWY0MTk4YzZmYWZmMWFlNzEyMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmOGExOGE4ZmJlMjIyMzdlMTg1OGRkZWNiODc3NzI2NWYwYTgwYzlhN2RiYTY4Y2Y5Y2Q1NjMwMjZkMGM2OWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmMTEwMGZiZTk5N2IyNTM4OWM1MmM0ZWE4ZmFhN2RlMjBiNGYwYjBhZjg0YzNkODI4Y2Q1NGUyYzFhYmFlYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjNTNmNGZmZDkwYWRjYmU2OTExOGQ1ZjMxMDcwY2NkZWU1YTI5Njk5Yzg1Y2Y3Y2Y5NDdlZDZmNTc0NzY1MDMifQ"
+          "version": "repo-lines-v1:sha256:ac343e703c5ab322e72d060ecb79a04967c4015448f37c1c993f857a24caf88c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4NzkwNzU2OWE5Mzg1YWNmOTI2NGRiMjljNTgxYTdkMzYyNjI0ZGQ0OWI2ZmUyMjlhOWE2MTViNzc3MjMzY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjZDY4MjMwOTJiNjdmNDI5MTUyYjY5ZDY1NWY4NDI1NjFiMGZlNTZlZjNjMzViN2E3MjNlOTNlZjQ2YzhiYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiMzYxMDJkZTViYzAyZmI0ZDM1NjRlMGI5MmExN2UzODc2ZmJmZDc3YjQwYjJmZmNmN2UwYTUwYTIxOGVhZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMDUyNGE5NWRlZDZjYTZkZDkyZmE4MGFiNTBlZjA2MTAyMTgzZjc2NWNkNDdjOTE5ZWIwMjRkNzNjZDY4MTgifQ"
         }
       ]
     },
@@ -164,11 +164,11 @@
     },
     {
       "id": "claim_7a0039ea072c402fbeacc641442afeb6",
-      "statement": "The E2E spec checks the guide's breadcrumb, header, sheet, checklist and intro, the sheet beside the column from 64rem and folded on phones, Necesitás copy and row order, achievement quests in the numbered list in one column, the previous Dofus, the step-by-step body, dungeon bosses, a 404 for a preparing Dofus and axe in both modes.",
+      "statement": "The E2E spec checks the guide's breadcrumb, header, sheet, checklist and intro, the sheet beside the column from 64rem and folded on phones, Necesitás copy and row order, achievement quests in the numbered list in one column, keyboard focus on each link of a row with several guides, the previous Dofus, the step-by-step body, dungeon bosses, a 404 for a preparing Dofus and axe in both modes.",
       "evidence": [
         {
-          "resource": "repo://tests/e2e/guias-dofus.spec.ts#L395-L650",
-          "version": "repo-lines-v1:sha256:254bfdd80efacbd1d9c6b431affe331553e421588b535f5888946ded03045607:eyJzZWxlY3RlZExpbmVDb3VudCI6MjU2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzOTBmNGQ3NDVjNzdiNzA1NTlhMzQxNjFhYWJmMjJkYzk1MmM5ZDk5MWNhNWEyMGI1MzJmYmY2M2NkYWY2NTUyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMzcwN2ZlZTU2NmM1M2U3MTJlNDg1MzlkNGVhYmU0MmRiNDM0NzFkOGYyNDY1ZGFjZGFjMWNhODc1NWFkMmVkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3MTc3ODkwODg1YzUzYWI3NDhhYzU5N2YxNWFmMDFmMDBhODEzYjNiYTEwMjlhNTdkZWY2ZTMyZmM2YWFkMmI5In0"
+          "resource": "repo://tests/e2e/guias-dofus.spec.ts#L395-L690",
+          "version": "repo-lines-v1:sha256:30cffb159149ee0e8e7d68a6a9a59be072377679e5aa419fa21a2b21085c0361:eyJzZWxlY3RlZExpbmVDb3VudCI6Mjk2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzOTBmNGQ3NDVjNzdiNzA1NTlhMzQxNjFhYWJmMjJkYzk1MmM5ZDk5MWNhNWEyMGI1MzJmYmY2M2NkYWY2NTUyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmYjFhYTRiZjI1MTQwMzcyZjM0NDQ3ZWQzNmQwOGE4YzgyMDg2ODJiYTNmNWEwOTkyMmU2YTZjYTlkYzFiZDQxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMzcwN2ZlZTU2NmM1M2U3MTJlNDg1MzlkNGVhYmU0MmRiNDM0NzFkOGYyNDY1ZGFjZGFjMWNhODc1NWFkMmVkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5MzIyZTQ0ZDIwMzQ4NTVhZWY0ZDBlZDA0YWUwYmIwYzhkM2YxNDZiY2FjNWYzZDQ0MjNlNjA3NjYyYzJhOTRhIn0"
         }
       ]
     },
@@ -367,10 +367,24 @@
           "version": "repo-lines-v1:sha256:1f2f6a0fe2864cf905e92b95abbdaef2f5b79ed6395324fc8078e88b7b5038d5:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwZjVhOTk0MmU2YjBhZTg1YmNiNDg5ZmJlOTkxMmFjZjIzMTQwMDFhNGZjMTc4NDkyMTVmZGI3OTNhZWY3MmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_9164c4ee768d4c58941277f9085c8b79",
+      "statement": "In a Dofus guide quest row that links several guides, each link carries its own 3px focus outline because the link does not cover the row.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/achievement/achievement.css#L1039-L1044",
+          "version": "repo-lines-v1:sha256:cf7f265a209d71ed37dc72b37e0051a21e8cad1f09af9212e6398259e73e968d:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGFmZTE5YjRmNjI3YzdkZWVhZDY1MWM3NjQ1ZjEyYmU5YWQxOWZhNDI2NWQ2YTA5OWIxNzgxMGZlZjJlZmFiOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTYyOGU2NmRkMzk5NjYwOGViNDgxZTg4NDAwMTgzMDc5OTEwMmUzMDQwY2JhODViYjk4M2Y3NzRhODk3YmU1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTJlY2EwMzc0Njg5MWViZGUwZDc4NzhhM2MwZWI3NDRjMWRkYTk5ODRkNjU2ZDE5MTA0YWUxNzNhY2U0MmIwNiJ9"
+        },
+        {
+          "resource": "repo://tests/e2e/guias-dofus.spec.ts#L558-L580",
+          "version": "repo-lines-v1:sha256:18802807b6fd310a1340ee8778154c87f363e24ea9e560b0a3b015d8fc43b8e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNWZjZDcxN2QyODBkODk2NzM2YjFmMjAwMDRmOTY5M2Y4MmUyMjAyNDQ0OTkzYjI1NWEwZWUzMzFhNjE0NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5MGU1ZTMzOTEyODRmN2VjZTBlNTFhNTBhNjEzM2E2NjhmMGI2NTNiMjE1MTg3NTNmYTU0MjNjN2M2M2Q4NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiZWRiZjcwY2VkNmIyMmMzMzFmZmVkOGE0YjNkOWM4YTc3NjdjYjQ3YjgwOGNiMWU4MmE2YmZhZWNiZDM3MTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4MmY1N2QyNmQ3YmQ4YjM0YjRhNzE0NDUyYWQwM2E2MTA4MmMxNmY0OTQzMjljMmZhZDg0NmZkOWRlN2ZiOTgifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-24T11:05:28.738Z"
+    "at": "2026-11-30T11:00:23.654Z"
   }
 }

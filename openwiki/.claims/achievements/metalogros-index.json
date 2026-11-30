@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7ef593e0e124e279d914fad43b8b80a49dc31de01966156e6f9b8bc71afe009e",
+  "pageVersion": "sha256:e119090afcbd5fa9918c1983e930a06498eb89924bf0c091d238777fd4e84ee2",
   "claims": [
     {
       "id": "claim_d126db27b5074cfcafc8c6c0f8ae0195",
@@ -27,8 +27,8 @@
       "statement": "In the index, an achievement page not in state published is listed without a link, and a metalogro is entirely off only when it is preparing and has no published page and no guide.",
       "evidence": [
         {
-          "resource": "repo://src/lib/achievements/metalogros.ts#L129-L196",
-          "version": "repo-lines-v1:sha256:96cf64a6d6a33faa8fa2a1c74af9fb33d23f52e4713b06e07ed9cd5f1d2996df:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjYTgyYTIxY2M5MmRmZjY2N2UyZDQ1ZTU0N2ViYmM1ZjI3YzNjNWVkMmEzNDgyODlhM2YwNTM4MWUyYjhlYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NDRmYTU4MzE1Y2QyZDc2ZmE4ODAwODA0MTU5MTkxNzc5MTA3YzE5OWNlMzE2ZGViMTdmNzVkOGIyMDcxZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4ZDVmNjkyN2Y3MzdiNWM3MDY5MzMyOWNkMGE2MDRiNGRjODEyY2JlZjg1N2ZmNDZhOWQzZTBiZDEzMTI0MGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0NTE3MzllZjcyOTBlYWMxZDRlOWU2YzZjM2IyOGNiOTMzMmI3YTg5NDllMWQwYTBkNjM3YzFmYTVhNjgwNDgifQ"
+          "resource": "repo://src/lib/achievements/metalogros.ts#L140-L205",
+          "version": "repo-lines-v1:sha256:c87f824e5d2662677043f3b2e12c770d19009989b687093b6971936f691c35c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjYTgyYTIxY2M5MmRmZjY2N2UyZDQ1ZTU0N2ViYmM1ZjI3YzNjNWVkMmEzNDgyODlhM2YwNTM4MWUyYjhlYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4ZDVmNjkyN2Y3MzdiNWM3MDY5MzMyOWNkMGE2MDRiNGRjODEyY2JlZjg1N2ZmNDZhOWQzZTBiZDEzMTI0MGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4YWRjZmVkYzVkNzU0NTNiNGIyMGE4MmE5Yjk0OTA0ZmQ2OTZkZmM2ZjAyMjU3ZDM3MTIyYmI5YTYxOWMwMzkifQ"
         }
       ]
     },
@@ -37,12 +37,12 @@
       "statement": "A zone's anchor is its slug without the metalogro- prefix, and its art is the representative's image or else the first achievement icon.",
       "evidence": [
         {
-          "resource": "repo://src/lib/achievements/metalogros.ts#L120-L126",
-          "version": "repo-lines-v1:sha256:d7599dac5ea9ef94fbd8b8e2309aa6adf143aeebc5c2863b406d084e72be7568:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2IzZDJjNDQ1MWM2NWQ0ODAwOTFiMDAzNGMwZWVlYTNkODA3NTk5ZDk3YzJiMTdhYTZkODU4YTQwOGY5ZjdlNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjI0YjNkMWE2YWUxODllYTYyNWZmNjM0ZTM2MjlhMzc2M2IzMDY2YTQzZjc4YTg4MTlhM2EwNWE1MzY5NDFlNCJ9"
+          "resource": "repo://src/lib/achievements/metalogros.ts#L132-L138",
+          "version": "repo-lines-v1:sha256:940484666f43eeef4012d36043850956a0bb8e6b9c75221d76e3d4b56d4bef9f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2EwMzMyOWE4OTk5MzE5ODcxYzVkYzQ1MTg3MTMzYTY2YWYyYzFkMDcxNWM0OGNiMzVjMTA0YzIwODExNzUyOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzc4ZTRmOTBjODlmNTg5MDM1N2ZiZDI0MjMxZTVkMjAxMTJlNzA4NDU0M2I2NTdhMjFjYjg4OTFlMmUzMzhhYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2VmMjQzZjk0NjMzNDMwNmQ3MjNjZDVjYzdiOTU2NGY3ZmJlOGI5YjIwZTEyMjgxZWZkNTAyNzk5YzFmNGExZCJ9"
         },
         {
-          "resource": "repo://src/lib/achievements/metalogros.ts#L160-L180",
-          "version": "repo-lines-v1:sha256:16a884ef5c3e6398a5ce9ea5daa3286bed0243a332dfd1dfed7d308403cfbe0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3MGRlODEzNGNlOGVmMTI5YWUxMjUwM2RhZWMyYThkOGYzZWFmZDI1NDE4MzY5MDYzYWJkYjVkYzg4NWVjYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmMWU4NzVmZDFhYjZmNzc4MGMzODU4YjI2ODE2ZjY2NGJmMDAxOGFkMDRjNjhiN2M5NTQ2NjExNTM3M2U3N2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhZjBiNzk2Y2UxMTE5NjMzYjFiOGNiYTg0ODJhMGJlMDdhNjdlYTkzZDMzN2FjYzYwZGRlZGUxNDVhMzNlZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmZWVlYjFlNjJmMWZkYWFjY2EwODY1MjQ1NTAzNTQ2MmVmYTU3MjViNTJlMjY5ZDM0ZjE5NDlhOThkN2JkNGIifQ"
+          "resource": "repo://src/lib/achievements/metalogros.ts#L177-L188",
+          "version": "repo-lines-v1:sha256:5a0a502cac5d28d424b1becfa7b6ffe4ee38804a3096eb76f93d0efd192725d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YWQyYTBjYTBhN2YzMGEzYTJhY2VkYjY5ZjFiOTE4YzQ4MzBmOTkwODJkM2Y2ZTkwNGFkNzMwYjAzZWY0NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1ODVkZTNlNDE5ODJjYjAxYjhjM2FjNjhkZmU2ZTkxZGU0YjNkN2U4OTQ4ZDIyYjI5NWRlODJjNjAzMGNlNzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlYzJhNGMzODAxMzdiMjJhNTIyMzQ2YmY1ZGI2ZTVjODM0MDc5NGI2NzAwY2VjNTFiYzFkODhhMDU5MzIxMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyNjQ3ODgxYTMyZTk0ZDM5YjMxZDk0NzFhNjczNDgxN2Q2MDBmNTk0MDcwMTk4YmFkZTA0ZTE1ODAxNzg3MWMifQ"
         }
       ]
     },
@@ -85,12 +85,12 @@
       "statement": "Without JavaScript the tiles are links to each zone's list below; the island turns them into buttons that open a panel across their row, with the URL hash following the panel and Esc returning focus.",
       "evidence": [
         {
-          "resource": "repo://src/components/achievement/MetalogrosIndex.tsx#L47-L73",
-          "version": "repo-lines-v1:sha256:3274739762ccdf52a0fa3ec3dbd2bcb000ab3852b13d7acd86714fffdea391f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYmJjNDQxMmM4ODFjMTJkNTU5YjBiZjAwYWU3MmNlNzhiMjExNTlkZTQ2ZTI3NDVhNDVkNjZjMjMzZGQ5NGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxNmJlNWFjYjY4Yzk3MWQ2ZTUwM2M4ZGZmMzJjMTNmOGRmM2MxODQzMDA2YWMwMzVhNmFjZTFlMjcxNjRiOTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlMzJkNmUzYTc0YTU1MzJmZTkwZWFjNTlmOTg5NDVmOWNiMDZkODJhMzNiNTM5NTFhZDhkY2ZjZTBjNjJkYmIifQ"
+          "resource": "repo://src/components/achievement/MetalogrosIndex.tsx#L51-L83",
+          "version": "repo-lines-v1:sha256:bc665aa6394b47ff5ef5240cc0f0083c7698b7d947eb33ef56b0d7ac5c5b606c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxZmFiOTIzOGQ4NDE5Yjc5MTA1NWY1NWIxNDBiNGJmNzUyMGFkYTQxYjcwMmY3M2VlZDZkMzdmM2RiYTY0MTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2NDNiYmJlMmM4NGE5M2I5OWE3NDBjNmI2N2I5Yzc1ODY3YTFhZTI4NWMzMWFkYmM3NGJiYjc4OTk5M2ZjZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmOWZhMzlkNzM4YTZhMDQzZjA0NGYwZDAxZDNiNjVkNTBlZDBlM2E4NzQ0YjJlNTc5NTNiYzA1ZTAwODEyYTgifQ"
         },
         {
           "resource": "repo://src/components/achievement/MetalogrosIsland.tsx#L11-L16",
-          "version": "repo-lines-v1:sha256:1170b5317a14e5e2c83754293644413b196a734bb1eaf023e325263d7c091d68:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmE1YjlkZmI5Y2VjNWM2YmMwNWEyNTU3YzkwZjNjZDUxZTgyNDM5M2JiNzE4MzkzMzUzZjEyZjA3OTYxMjM2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTZiNzJlMGU3MTRmNjk2NDgyMTIxNmY3Njc4NGQyYWZhN2Y4NWVmMDY3YTljZDZkOGQxYWVhMjYyZTZhMjlhYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWE1ZDc4YzdmZGM5YThjMGVkY2Q5NTViN2I5ZWIxNzEzM2EzMGQzMTk4MDdiMjVmNTIxMzhlZjE2ODY5MTgxMyJ9"
+          "version": "repo-lines-v1:sha256:d837afe02e628e4a6bf6308039e6146e463dab7965a7151420a4af70b83ae2f7:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWZjYjRiMmIyMjVkN2Q3NTM4M2Q1NDJhNTQ5MjU1NGU1YjY5OTM2M2FkN2EwNzNhZDdmNGJiOTUxYjg0ZTA0MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWU5Y2E3YWMyMTY3MTRjOTBmNTUwNmFmMGM3YTBkOWQ3Y2Y3NGJjZjk1ZDc0NGQxMjY5MzJlMjEwY2YwZTlmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTIwODJkZWViMDZlMjRlZTNlYjNlYmE2ZWU5NmNhOTY3ZTI0MzNkMTJkZTlhYzYyNzc1MTcxNDUxMDQ4M2ZkMSJ9"
         }
       ]
     },
@@ -126,11 +126,11 @@
     },
     {
       "id": "claim_cefe8175ae874f9895aa2e29721a741f",
-      "statement": "The metalogros E2E spec covers the tile panel and hash, the flat panel, tiles per row at 1024 and 1440px, the icon inside its diamond, the tile tilt with its foil and its absence on off tiles and under reduced motion, hue borders, dimmed metalogros, search with unselectable preparing items, hash on arrival, no-JavaScript links and axe in both modes.",
+      "statement": "The metalogros E2E spec covers the tile panel and hash, the flat panel, the panel's achievements as a one- or two-column list, tiles per row at 1024 and 1440px, the icon inside its diamond, the tile tilt with its foil and its absence on off tiles and under reduced motion, hue borders, dimmed metalogros, search with unselectable preparing items, hash on arrival, no-JavaScript links and axe in both modes.",
       "evidence": [
         {
-          "resource": "repo://tests/e2e/metalogros.spec.ts#L13-L244",
-          "version": "repo-lines-v1:sha256:40de7209cce612de18a792c33c7bc3c5b1ddc114f43494ba7059073f6cb09735:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MzhhODU2MWNiYTJhYjQ0NmZmZDU5ZjMwNzIwZGFmYWZhNmY4MDIzZGI1MjNmNjc2ODg4MGE3YmRlZDJmMjcxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2U5MGRhNzM1YmVkNzBiM2M1MjliYmQ5YmYxZjRhM2M1ZGFlNTAyYzhlZmM5MmE0MTFhYzhhMTI5NWMzZDcxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://tests/e2e/metalogros.spec.ts#L16-L282",
+          "version": "repo-lines-v1:sha256:51cdf2e8947b71376094ca718da1ee674c3c96067902242d8a4b85f30ff43ceb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjY3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5ZTYwYTgyMzBkNjkyNzJlOWQ1ODJkZjIzNGY2Njc0NGY4NDIxNzdhNDU5MGI5MjA3NDI5YTAzZDIzOTA0ZGE0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxNTQxMTg2NDE3ZmQ2MDkwYTg3OTg1YWY1YTg3M2VmYjQzODE4NmExMjAzOTUyYzZhNmE5NTI2Mjg4YWYzMWVjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1In0"
         }
       ]
     },
@@ -178,15 +178,15 @@
     },
     {
       "id": "claim_8b12055ff66b4161a8b7941ef1631133",
-      "statement": "Metalogro tiles and achievement cards take one of the eight theme hues in order through --v for their 2px border and icon frame, counting only .vd-cell elements so the open panel does not shift the hues of later tiles.",
+      "statement": "Metalogro tiles take one of the eight theme hues in order through --v for their 2px border and icon frame, counting only .vd-cell elements so the open panel does not shift the hues of later tiles; the panel's achievement rows take the same hue sequence for their icon frame.",
       "evidence": [
         {
-          "resource": "repo://src/components/achievement/metalogros.css#L516-L530",
-          "version": "repo-lines-v1:sha256:957cbc22ba7625207390cd6f681ac47f2d5a752b624db168e39d569ef3d6b721:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NzIzYjcxNTI1NzI2YTE0NjNiMzJhOTg1OGE0Zjg5YzQ1YTQ2MDc3OGVhOTI4ZmYyMzkzMDdiMWVkMDllNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3ZTVlNjI5NzA1NzM3MTRjYTA4N2I3Y2QzMmQ3NmZiMDhhZTJhZGFjZmI4ZDAzNjYxNTViZGMyYTFiZWVkZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3YzQ2YTU0YjRiMjIzM2FlNGQzYjQwMWQ4MjVlZDgzNDdkOTE2MWQxODZkYWIwYjExYzY4ZmE3YzE4MDA2NzgifQ"
+          "resource": "repo://src/components/achievement/metalogros.css#L587-L600",
+          "version": "repo-lines-v1:sha256:9908eb3a806efbbac76dfb2d2c21c1dca04d3ad2908cde12253f16254ad75579:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNTk0MjlmYzRiYzJiMGFmYmRlM2RiNDlkNTNlYzYzNmQ5ZDg1OGIyZmViNDRmNzI4Mzg1YzUwYmNmZTVmMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ZDQzZjAyOGYyZmVkMzYwNzUwMDkyNGRiNzA0Y2U0Y2NjYTFmNzYzMmMyMmU5MDYwOTU1NWIyOTkyODU4ZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyOTIxOGE3NGRiMTFkOGE3MTZjOGNjOGY2NjcwMjIyOWQ5NjczYWY4ZDAzZTU2MWVkZTRlZDQ0MTcwYzliMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3NmM0Njk5ZTFjMWE4MTMyYTcyZWUwOTI4Mjg2NWY0NTI5NTdlZTNlMDExMmUxMGUxMWE1ODAzODc4N2FiYTYifQ"
         },
         {
-          "resource": "repo://src/components/achievement/metalogros.css#L802-L828",
-          "version": "repo-lines-v1:sha256:a1440f679df616bafe2bcc30ba29ec15fbea617dd8e7c5526f6c0e092892a1c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNzk1ZWE2NTNlM2RkOGZjNjUxMjgwZDQ0NzU0Y2UxM2ZjMmM1MDQyZjEyNGI4YTQxOTg1OWI0NmFiYTNmNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyNTQwZTZmNzk3Y2Y5ZDg4YjMyZGYxMmVjZTZmMjllNzg5ZTU3NjQ1N2I4ZTFmYjI2ZTljYmIxY2QwMmI4MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhMDA3OGJkMzk4NGUzYjRhOWRmMjZiZGI3YWQ5MTNmMTg4ZTg1MGU0NmMyNzJmZTY3OTEwZjc4ZmM0MzIzZTEifQ"
+          "resource": "repo://src/components/achievement/metalogros.css#L847-L894",
+          "version": "repo-lines-v1:sha256:5039b314c151a8a2fa10e6b0b4c66ee199b0534e1ef686c0b42a9bf5204f02ff:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxZWQ5NmQ1NGIzMzJjOTBkMmU3N2EyYjJiZTdkYjMzYTMyNjQxYjgwYjJmYWNmNzBjOGJlMGQ4YmRlMzQzN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhMzcwOGM4YTBjMGNkZDQzYzQ3MWNhY2VjY2JlYWRhOGQxMjExMTMwMmFjNTFlYzk0YWFjN2I1MmQyYzBiYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhMDA3OGJkMzk4NGUzYjRhOWRmMjZiZGI3YWQ5MTNmMTg4ZTg1MGU0NmMyNzJmZTY3OTEwZjc4ZmM0MzIzZTEifQ"
         }
       ]
     },
@@ -195,20 +195,20 @@
       "statement": "A metalogro tile that opens its zone carries data-tilt and a foil layer in its hue that follows the pointer while tilted; an off tile has neither, and the island keeps data-tilt on the buttons and starts startTilt after converting the links.",
       "evidence": [
         {
-          "resource": "repo://src/components/achievement/MetalogrosIndex.tsx#L59-L73",
-          "version": "repo-lines-v1:sha256:6e82c353db55ae77261bcd06ffaf6c8fa15a0a785dae44fbe70712426d0be167:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2M2Y0YmQ3OTAxYmRkMjYzYmJmYmUyOWVmMzhlMDAwOWVhY2UzZjdmYjFiMTA1MDg5YTEzNWZkMWIyYmQ5ZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NmYzMmM1MWU5ZDNjNjkwM2Y1ZWE3YjQ3ZDI2MTc3N2Q4YmJjZTUzYzQzNzA2OTk5YjhlOTBhNDQxODg3M2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlMzJkNmUzYTc0YTU1MzJmZTkwZWFjNTlmOTg5NDVmOWNiMDZkODJhMzNiNTM5NTFhZDhkY2ZjZTBjNjJkYmIifQ"
+          "resource": "repo://src/components/achievement/MetalogrosIndex.tsx#L62-L81",
+          "version": "repo-lines-v1:sha256:f826da036fb0fea78ae180c270e460b1392cc958528c169cdad195ca9c352367:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2M2Y0YmQ3OTAxYmRkMjYzYmJmYmUyOWVmMzhlMDAwOWVhY2UzZjdmYjFiMTA1MDg5YTEzNWZkMWIyYmQ5ZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NzczZmEwZDljMTA4N2RlZjkzZDQ2MjYzNDYxMjU0ZmQ4MGQyYzllZWMxMjkwN2Q4NTJlOWFmMWRjMjIxMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NmYzMmM1MWU5ZDNjNjkwM2Y1ZWE3YjQ3ZDI2MTc3N2Q4YmJjZTUzYzQzNzA2OTk5YjhlOTBhNDQxODg3M2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgifQ"
         },
         {
-          "resource": "repo://src/components/achievement/MetalogrosIsland.tsx#L313-L320",
-          "version": "repo-lines-v1:sha256:405318b77a08e7b8ce8024c7fe3cc12e7e375f0454c264e5875744a661d796dc:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTg3NjU0YzEwNmI5MjhhNzZjNGQ4NWYwZTQyMDgyZWIwNGEyZDQxZmY0MDI5NjRlNjI4M2MxZTQwMzc1NTViNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGEzZWZlYTBkZmQzNGQ3YzFiNGU1OTQxM2E4YzU0NTFhYTkxNDA3NDY5ZWMxNDMxMmM2Zjk1MzVjY2E4ODllYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWM2ZWNlNTgwNTk3MDQwNDFmMDY2ZTA4Yzk4NTEyZjRlYzNkZTdiMTU2ODUwZGY4NThkNjUxYWE2NjQyM2MyOSJ9"
+          "resource": "repo://src/components/achievement/MetalogrosIsland.tsx#L321-L328",
+          "version": "repo-lines-v1:sha256:79ca7cdb163bf23ced90d81ca1c021cd9746c029ccc921604f2fac25d3452654:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDhhNTI3NmMyMWI5MGFjOWE0OTg3NjRiZGQxYzJmY2FkZWE2Mjc4ZjcxZDM3OWI3YzhiYjhhOTRjY2Q0NmNiMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZiZjVmNjdkZGFmMTc4ZjcxNzY2N2Q2YWZkNTUxZjEyZGRhYTI3NTgxYjNlNTM4OTAwOWY3Njc4ZjRjNjMxMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmI4OTYxZWFiMTA2NjM3MzAyODI1ODViZWQ5YTdmMWE0YjdlODNhYTNkNDgxZWZlMTM0ZDYxM2NlMWYyNWJhMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzRiN2IxMWE5Mzg4Mjk5MjZiNjE4YTRhM2M1MTY0ODhjMzZhM2JiMDFhNTY4ZjVkMDJhNGQ2MGVlZmM2YWI3NSJ9"
         },
         {
-          "resource": "repo://src/components/achievement/MetalogrosIsland.tsx#L38-L42",
-          "version": "repo-lines-v1:sha256:17cabb131e7c2b49c4018b503d615357155708173011909b716de16cfb78f1a0:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc5MzYzODhiOWE2MTMwNjM1YTViYWMxNmVmYWFhMDFhYzhlNTE5ZjdlODJlNDkyMzFiNWFlZmUxNTViYWY0YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGUwZGQwNmUxNDgwOWYzZGM4MGI0ZGZiMjkxMDFiM2FiNTFmYTVmMjc1NmYwMjU5MmViZTQ2NmNlOThiNDFhZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2I1ZmVlZWEyMGE4NTVkMzBlM2RkMmQ0ZmY1NmZmMWQ3Yzk5NTlhMTNiM2YzZGY0OWY2ZGNmYzQ3ZjEzY2M4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzY3MGYzOTA1MTZhMzgwYjQ0YjgyODBmMTg0MzVlZjQzMzA3MmQxNTdlMmZhM2EzYmE3MzUyM2VmYjE0OWVmMiJ9"
+          "resource": "repo://src/components/achievement/MetalogrosIsland.tsx#L41-L49",
+          "version": "repo-lines-v1:sha256:b87de449e08525c0ac2b2b7f29be1c65b8097a772db5bb9f0c14ea449b2617d9:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc5MzYzODhiOWE2MTMwNjM1YTViYWMxNmVmYWFhMDFhYzhlNTE5ZjdlODJlNDkyMzFiNWFlZmUxNTViYWY0YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjM5M2E2Y2E4MGFlOTlmYTA4NTFiODQwNmU4MmM0MjJkNThjZTcxZTlkNmU4Njg0MWMyODRiYmI5ZWVhZDk0NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2I1ZmVlZWEyMGE4NTVkMzBlM2RkMmQ0ZmY1NmZmMWQ3Yzk5NTlhMTNiM2YzZGY0OWY2ZGNmYzQ3ZjEzY2M4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWZmYWJjNTgzY2U2MmMwZGUyYTQ5MTY4MDc0ZGVmMmVlNjFjMjkzOTdmYjUyNGExYWMwMmU4OWExYmU5MjY0NiJ9"
         },
         {
-          "resource": "repo://src/components/achievement/metalogros.css#L832-L880",
-          "version": "repo-lines-v1:sha256:5e1a29c3eef6d3c943578bba3f9938b40b671403f1c86063b035cdd93da95799:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0NzMyOTBjNmM5NjE3OTZlZTZkZWE5OTU4MDk3ODhkMmQzM2VlOTE3YzBmMjcyN2E4OGVhYWM5MzJiMDk2OTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljYjIzN2FlN2UzOWE0MTI1NGY1MDM3N2QxZDAxMmI0MGQ3MTgzMTg3ZjI5ZTNlN2Y5MmNiNGFkMDdmYzc5YTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhMDA3OGJkMzk4NGUzYjRhOWRmMjZiZGI3YWQ5MTNmMTg4ZTg1MGU0NmMyNzJmZTY3OTEwZjc4ZmM0MzIzZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjNjk4ZWFlZWZjNmMwMjcwZDQ0ZjFiZjU0NWUzNmI0NDMxOTA0NDU2YTVkMTYzNDZlODY2N2U2MDE3NGU0YzkifQ"
+          "resource": "repo://src/components/achievement/metalogros.css#L898-L948",
+          "version": "repo-lines-v1:sha256:9373ecbe5d34536923d02c342a390eca6d4095b6404d453c7da06e2f583bc14b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0NzMyOTBjNmM5NjE3OTZlZTZkZWE5OTU4MDk3ODhkMmQzM2VlOTE3YzBmMjcyN2E4OGVhYWM5MzJiMDk2OTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhMDA3OGJkMzk4NGUzYjRhOWRmMjZiZGI3YWQ5MTNmMTg4ZTg1MGU0NmMyNzJmZTY3OTEwZjc4ZmM0MzIzZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxOTMzYTc2YTM5MDVlMzdlZTkwMjkwNzA3ZDM1MzkxMGEzYzMzNTdhMjcxMjY1MjZlZTU3MWQwZDExMDVkOGIifQ"
         }
       ]
     },
@@ -221,10 +221,62 @@
           "version": "repo-lines-v1:sha256:a50834ec55ab7b306860bfb0fa997f5af74ab0b636e5aeac9a617af93b79380d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkZWY1MjQ5ODc4YjM2NWIzYmM3YjJmY2QxOTZkZGRmYmI0MzkzN2ZmYzY1YWE0NzBkZWVlNWU1MjFlMDEyYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2OTU0MzBiNTYyNzRjNTM0YmUxZmI1YjAzNzY5NTMyNTFjOTk2NWNjMDUzNDRjMWMxNmRjYTdmMTcyYTcxYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1YzU1ZTg4ZTcxNzUwODdiNzI3YzhmZmQ2OWYxZGM4MjU0OGE5MzZiMmE1MDA5MDg4MTI2ZmQ0MTg1OTc3YTAifQ"
         }
       ]
+    },
+    {
+      "id": "claim_2e5b426dc0ac41d08d217bb99692e50f",
+      "statement": "A zone's achievements render as a list of rows rather than cards, one column and two top-to-bottom columns from a 40rem zone container width, and its loose guides go in a native details element titled «Otras guías» that starts folded when the zone has more than 12 guides.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/achievement/MetalogrosIndex.tsx#L85-L157",
+          "version": "repo-lines-v1:sha256:1fef71992bdbe709c2038f4c1168df41465ac0217430d64b6e0b3348297ede82:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiOTNjY2MwMGQxMGM4Zjg0ZDJhYWVhMGZkZDkzNjliZWQwNTg2NTJmYTk4ZjUwZGQ5NDEwNWQwYmYyYjM3NmQifQ"
+        },
+        {
+          "resource": "repo://src/components/achievement/metalogros.css#L302-L321",
+          "version": "repo-lines-v1:sha256:bd78d0050a408ad823f375bca66e7c2aa6925f516d60e9eb54f1ddfce2972ff2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzOGUxNWU5ZDYyZGI2NDY4YTBhZjYxMjc0ZjE5YzBhMTJjYTFjMmUwMWQwMmY1MDQ2ZmUxNGNlMWU2ZWI1YzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiMmVkYzZhMDg0ZjY1Y2JmMWE2ZjJiNmMyMzU0NGE4Mzc3NzkxOWQ4ODk4ZGE3MGEwMzg4YTViODM2NjU5NzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3ZmFmNDg4MDYyMWQ2NzE1YTVjYzI4MjE4NmY3YmUzZjYwYzhkMjllNDVkY2I1NjIyNjRkODg4MzkwMDQzMmEifQ"
+        },
+        {
+          "resource": "repo://src/components/achievement/metalogros.css#L400-L462",
+          "version": "repo-lines-v1:sha256:8b069c60e50bc57285afbca2564146bbc4909e5178c77a5c6717a78a67d83021:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NjIwMzUzYjFiNDRlMGUxY2Q0YmVjYjk5NTk3Y2M4OTQzYTllYTU0MmMwZWZhM2QxOGI5ZGZhMTMwMTJkNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyYzg3ZDA0YTVkOGQ2ODI5YzI4OWJiNTNlYTFlMDE5ZGUwMTA5MTJiMjNiMWIzMmU5ZTBjOWFjYTk0NjE0NWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkMzE2MWVjYWE2ODk5ZTMwNTYzYmU3NDY0ODE2MTEwMzAxYjVhZjgwZTk2YTMyMjFlMDU4NjQ4YjEzYmRlNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzMTY4MTEyZTI3Nzg3YWZiYmQ3YmE3ZDMwM2RiNTg0MzQ5NDhjZjhhZTRiZGUzYWE2ZjJhZDAyZTZjY2M3ODYifQ"
+        },
+        {
+          "resource": "repo://src/lib/achievements/metalogros.ts#L106-L107",
+          "version": "repo-lines-v1:sha256:adf41bb3e2a1f83c90d0fc76fc957eeb23c8ee1a45d7b2d46287323b44c5ed11:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWMxMzg5ODE4ZWU1Njk1MmI4MjlkMjYxNDA2YTQzMDMzYzVmM2NkODgxMTkyMmRmMGFmM2EzMzc3MmU1YWYxMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjcwODY5NTlhYjEyZDIxODFmYmM3OWFiN2MxNGNjNzk3NTZiYjE0ZGNiNTRhZjMxZWE1ODY5Mjc3MjY3Mjk0ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjAxOWU2MDJkNWExMjgyZjQyMGYxY2MxYTZkYzIyMzk5YzNkMmJlNTcwYTYwODlhNmJiMjIxYWU5ZTNjMzg4MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjQyNzUxZjRlZWFjNGNkMDE1OTVhZmJkMzRjN2VjYWFmNWE5OTM5MzI0YzAwYzIyOTY0MjdmMTZlYjM5MGVmMiJ9"
+        },
+        {
+          "resource": "repo://tests/unit/metalogros-index.test.ts#L207-L222",
+          "version": "repo-lines-v1:sha256:bc4ad409ec1f487d4d80863f59ad2e5223e483d2a9002e1030c3e43212d8acfb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MjgwNGNiNTEwNmJmZGUwOTkyYTBiN2Q3NDFlZDI2YjNhNDAwZDIzZDRlOWJkNGY5NzEzZmRhNzI0NzE0NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MzdkYzdhZWIyMDcwNzk1NTRlYTdiMDY1MzQ2OGY0Nzk5MjY2ZjE5Njc0ZGM2NzU0YTgwOGJiODc1YzIyYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0MGU3ODBhMjgzMDczZThiOWFhZDVjOTE2Yzk5ZGQ5NmVmMjA4YWE0NDBmNDNkNWZhMzc2NTc1YmRmODllNDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_045c785d005d4ab78a30166fa8554e26",
+      "statement": "A zone also accepts the other forms of its anchor from slugAliases, such as the Squarespace form without «ñ»; the island resolves the hash through zoneForHash, opens that zone and rewrites the URL to the current anchor with history.replaceState.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/achievement/MetalogrosIsland.tsx#L130-L136",
+          "version": "repo-lines-v1:sha256:2626e0f9dcb3cedcd881a9ed690b9143f09645eebda2760a4bb6fafbccad06ea:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGJmZDBmNDA5ODc2NGNmMTBiNzk3ZmY3YzcwZjZjOTFkNDVjMDg2ZmIwNzIyZGMyMWRlNjllZjI0OGQ4NDU0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjliMmFlM2JmMDc2OWE4YmYwNmJmZTY0YzRlYTI5MWJhNDA3Yzk4ZWU0M2UxYWVkNTljMjIwNmY3MGQwZmVhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmYxYjYwZmIwN2VlYjQ3ODRkZWQ5N2M2ZGJlMmM5N2QwNjlhY2YxMWY0NTgwOTQyMmE0MTY2YzVkYTI5OTBkNiJ9"
+        },
+        {
+          "resource": "repo://src/components/achievement/MetalogrosIsland.tsx#L34-L55",
+          "version": "repo-lines-v1:sha256:5a46503217b8cdbfcfcba01136d432535ec6a6bdb2abf76c8801df79dff13420:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkNTc2OTZkMWRjYzY2MTAyNzYzZTA5MTAwMDdiNWViZmU2OTlmMWQxZWIzZGU2ZjgxMTQxYmEyZDQ0MjZhNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhNDY3N2NlOTM1ZDJiMjJlNDQ2ODA1YTgzYTgzMzJhNjNlOTQ5NzBmMWIxNzNkMWE2NTRkMGI4NzE4YjQ2OWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxNGJkNmI3ZGQ1NmEyYWFkNzk1YjhkMzA2NzhkNTAyZjI3ZGFjNGJjZTQ3ZmE3NzMyNzA3ZTc3MzBjMTYxMjUifQ"
+        },
+        {
+          "resource": "repo://src/lib/achievements/metalogros-anchor.ts#L1-L21",
+          "version": "repo-lines-v1:sha256:0555ba7b98530dffece310ad9d6c0f8ca91521a9d9c91c0be94751c4116465f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNzQyNzdiZjc0YTlhM2FlYjU4ZmE1NjMzNzZhOGM1YzczNDlkYTcxNTI5ZTViZjdkZWFjMTM5YjZiOGM0Y2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5OThjZTRiYTdhYzc0OTUwMjEzNDM4MmMxOGRiOTI3NmFkMGUzMDYxZTk5MjY2NjM0OGI5NzBhZGQyNjgzYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://src/lib/achievements/metalogros.ts#L180-L184",
+          "version": "repo-lines-v1:sha256:25138e247fd1453fe5227193bb09e3905bf968dc52fbe9d62b33aa8ebe120c34:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTA3YmI3YzExMzJiYjIwMzcwNDc5NzYwZDI1NmY3ZGMzMWRkZjExNDc0MGRlYzQwYmZkZTk2MWY3NWY4NzdmYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2E0OTA3N2RiMTlkNWVmZDVjNmE4YjcwZjI1ZTEwMTNkZDU1NWQ0NGExYzlmZTNiMzZmYzA2ZTVlNWIwZDhjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTQ1NzZmMDY1YTYxMWViNDI4ZjE5NDJlZTcxNWM5MTZkZWIzN2I2OTI5N2RhZTdlNGI2NTVmNzYzMjAzY2MwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzE5NGUwMjlmNTE2MTYwZjA1YjIzOThjYmNiYzMyMjFkYzZiYjUxZDRhODcyNTk1NzQyN2Y2YzFjNDgwMzliYiJ9"
+        },
+        {
+          "resource": "repo://tests/unit/metalogros-anchor.test.ts#L16-L42",
+          "version": "repo-lines-v1:sha256:fe0aa1ccebe48ce9dc1abbc2b0812432fc102d6aecfaae50867d9c81065f1b51:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZTA4MDE2NmRjNGE0ZDExMTg5MjBhNzY3MGJjOGUwN2Q4MGEyZGE1MWQzMzNlNWZhZTY5OTE3YjA4MzZjNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNTVhNjc3MWQ0Yzk4ZTRkMWU2YmQ0NzQ0MWVlMzZiMGE4Mzk1NmRjNDIzZDgyZjFmZjE4YjU3NGMxNjRkMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-20T11:20:16.585Z"
+    "at": "2026-11-30T11:00:23.654Z"
   }
 }

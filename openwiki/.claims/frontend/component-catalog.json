@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e9ecc9e08e0307a87cc66b9904f2af82075b9ed240ec6e8d1a8ba406ab8b2538",
+  "pageVersion": "sha256:23ac2623e37290a4b09c15cff532aa3ab4b714774a8439c4278b2dfdd701c648",
   "claims": [
     {
       "id": "claim_f3ff1b5273ca4d9da69117d030c9914e",
@@ -145,8 +145,8 @@
       "statement": "The catalog shows the Torre emblem and Sello lockup, the site menu panel and footer, the quest header with and without NPC data, the game icon wells, the steps, the next quest card, the Dofus guide cards, sheet, achievement parts and body, the checklist index posters, the achievement page sheet and quests, and the panel block frames among its component groups.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/sistema/CatalogSection.tsx#L127-L414",
-          "version": "repo-lines-v1:sha256:8ae92e3c7557f6eed3091b0df4340af5c2c0792f75ef0744a9dc57be7922d13a:eyJzZWxlY3RlZExpbmVDb3VudCI6Mjg4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3M2IyZTM5OWRlZmZjMTg1ZmI0ZTZjZGY5Y2JkMzE5ZGFkYTkxN2NiMTcyMTM0NDRmNjg2NDA3NmI3OTJmZGM3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlMTg1NjZlYzE5MzY2ZTRmODBhYTEzMTEwYmE2NWIxZjMxMWIzNjg2NmNlMmM5NjEyZGQ1NDQ4Y2FiNzVjZmEyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmNWUxY2U5NTdlYzRiMDNmODZhNGVkNDMwNTU2MzIzNDZmYTE1MGM4ODkyZGFmMzlkMzBhNzU5NmIxYzg4YjUwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MiwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3ZjEzMTUwZDIxYzZjNjY1NGI3OTVhZDYyMGZmN2ZkYmQ0NWE0NTk1YzIyODczMmFmNGI3N2NmMDA1NTY0NjBhIn0"
+          "resource": "repo://src/app/(frontend)/sistema/CatalogSection.tsx#L128-L412",
+          "version": "repo-lines-v1:sha256:1ef3c3e6f98ab63af64a94abff165283356db378f3b344ba7fbca16abf845240:eyJzZWxlY3RlZExpbmVDb3VudCI6Mjg1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3M2IyZTM5OWRlZmZjMTg1ZmI0ZTZjZGY5Y2JkMzE5ZGFkYTkxN2NiMTcyMTM0NDRmNjg2NDA3NmI3OTJmZGM3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhZjIxNWZkMDNjZmMyYmVlYmY4MDRhMTdhYzVlOTQ3OTUxZjdjZDJkYzA1NjA1MjI0OTljNjA2ZmRiY2Q3MTg1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmNWUxY2U5NTdlYzRiMDNmODZhNGVkNDMwNTU2MzIzNDZmYTE1MGM4ODkyZGFmMzlkMzBhNzU5NmIxYzg4YjUwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4NGNmMDgwOTA1ZjgzZjhmYTA5NDljODRkNjYyNjViYzYxNjkzMzFjYzRlMDIzODUxZmQ2NmE5ZTkxNTRlOGI2In0"
         }
       ]
     },
@@ -214,11 +214,15 @@
     },
     {
       "id": "claim_93bd5ca3081c4ac898af07ee7037226f",
-      "statement": "The catalog also shows the Ko-fi header and floating buttons, the closed theme picker, the metalogros tiles and achievement cards, the previous and next achievement cards, the checklist egg in its todo, doing and done states, a zone background under sample text, and the ambience particles.",
+      "statement": "The catalog also shows the Ko-fi header and floating buttons, the closed theme picker, the metalogros tiles with a zone panel's achievement rows and folded «Otras guías», the previous and next achievement cards, the checklist egg in its todo, doing and done states, a zone background under sample text, and the ambience particles.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/sistema/CatalogSection.tsx#L127-L375",
-          "version": "repo-lines-v1:sha256:e16209190a68013404e8b3f0133810a7615b1f800faecd0e179b531c944689cb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQ5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3M2IyZTM5OWRlZmZjMTg1ZmI0ZTZjZGY5Y2JkMzE5ZGFkYTkxN2NiMTcyMTM0NDRmNjg2NDA3NmI3OTJmZGM3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmNWUxY2U5NTdlYzRiMDNmODZhNGVkNDMwNTU2MzIzNDZmYTE1MGM4ODkyZGFmMzlkMzBhNzU5NmIxYzg4YjUwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNWFkYjk1ZWZhNjEwYzdkMjk5ODEzZjA3YTQ5NjY5MzkxOWRjMWYzYjdhMmNkZGYxNzhmMzZhZTcyZmJhNDU0In0"
+          "resource": "repo://src/app/(frontend)/sistema/CatalogSection.tsx#L128-L376",
+          "version": "repo-lines-v1:sha256:34c9067d6bd122c53310a0e3660e3057ae29417e6fb918c841595356cea1579c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQ5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3M2IyZTM5OWRlZmZjMTg1ZmI0ZTZjZGY5Y2JkMzE5ZGFkYTkxN2NiMTcyMTM0NDRmNjg2NDA3NmI3OTJmZGM3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkYmZkMWFiZjEyNzE5NDRjZTIxYjc1YmFlZWVlMzVmMGZlYTI0YzdkNDgxMDYyNGQ0MTg3ODAxYzRiMWVkNDBkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmNWUxY2U5NTdlYzRiMDNmODZhNGVkNDMwNTU2MzIzNDZmYTE1MGM4ODkyZGFmMzlkMzBhNzU5NmIxYzg4YjUwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmMWIwN2YwMDQzZmQ4YmJlYWJmZTE5NDUwODM3ODBkNzRkMzhlZTJlNzJjMDczNzgxZWUyNWU3MjM0NzI2NWFiIn0"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/sistema/catalog-data.tsx#L613-L649",
+          "version": "repo-lines-v1:sha256:1da7e3d7334762960fea4c241b0bca1a78224958ef1ddd7db07cebd34aedcfdf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZTZmY2RkNGQ3Mjc0ODdlOGI4ZDdhNDM3N2YwNjJjZDFiY2U1OTQ0NGQ2ZDczYWE4OGNhNTg0OGY5NGI0ZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2YTJkNTY2Y2UyMDEyZDg3MmU5ZDI4MjkzZWNhZTZlOTk5OGRhZDJmNTRkNzJkODE5MjQ2ODJkYTg4Y2EyNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxMGExOWI2ZDRhOWQ0ZGY2MGFlMmM0ZGM1ZGU5MWM1YjJkYzM5ZTk5MzAxYmRjMzk3MzFlZDg4M2YwYTI5ZmUifQ"
         }
       ]
     },
@@ -285,6 +289,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-24T11:05:28.738Z"
+    "at": "2026-11-30T11:00:23.654Z"
   }
 }

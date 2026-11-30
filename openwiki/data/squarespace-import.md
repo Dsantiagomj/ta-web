@@ -74,10 +74,10 @@ sources:
     resource: repo://tests/unit/import-summary-text.test.ts
   - id: openwiki-source-299c190cabc2f0753a302110
     resource: repo://tests/unit/import-to-quest-guide.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-11-30T11:00:23.654Z
 ---
 
 # Squarespace import
@@ -188,10 +188,10 @@ It returns counts (`guides`: created, updated, unchanged, skipped; `media`: crea
 ## Running it
 
 ```sh
-pnpm import:guides <inventory dir> [slug…]
+pnpm import:guides <inventory dir> [slug…] [--apply] [--remote] [--production]
 ```
 
-`package.json` runs `payload run scripts/import/import-guides.ts`, like the DofusDB refresh. `<inventory dir>` is the migration inventory folder: the script reads `raw/pages/<slug>.html` and `out/quest_matches.csv` from it. Without slugs it imports the five in `GUIDE_SLUGS`. An ambiguous match in `quest_matches.csv` links no quest and adds the oddity "Cruce ambiguo con DofusDB, sin enlazar", so Torre decides in the panel. The script prints the number of pages read, one line per guide, every oddity as `Rareza en <slug>: …`, and the totals with the elapsed time. On failure it prints `La importación de guías falló:` and exits with code 1, because `payload run` exits 0 whenever the script returns without throwing.
+`package.json` runs `payload run scripts/import/import-guides.ts --`, like the DofusDB refresh. Without `--apply` it is a dry run: `loadQuestGuides` gets `dryRun` and only counts the guides it would create or update and the images it would upload, without downloading, uploading or writing anything (a new image gets a negative placeholder ID that never matches a stored one). Before starting Payload the script runs `databaseScriptRefusal`, so it refuses a remote database without `--remote` and production without `--production`. `<inventory dir>` is the migration inventory folder: the script reads `raw/pages/<slug>.html` and `out/quest_matches.csv` from it. Without slugs it imports the five in `GUIDE_SLUGS`. An ambiguous match in `quest_matches.csv` links no quest and adds the oddity "Cruce ambiguo con DofusDB, sin enlazar", so Torre decides in the panel. The script prints the number of pages read, one line per guide, every oddity as `Rareza en <slug>: …`, and the totals with the elapsed time («por crear», «por actualizar» and «por subir» in a dry run). On failure it prints `La importación de guías falló:` and exits with code 1, because `payload run` exits 0 whenever the script returns without throwing.
 
 - **Target database**: whatever `DATABASE_URL` points to, or the `pnpm db:dev` database when it is empty. Run `pnpm migrate` (or `pnpm dev` once) on a fresh database first.
 - **Images**: they go wherever media storage points, local disk or R2. See [Media storage](../media/storage.md).
@@ -212,7 +212,7 @@ The CDN serves WebP to any client that accepts it, `*/*` included, so the `Accep
 
 ### Dev by default; production needs the owner's yes
 
-The command writes to whatever database `DATABASE_URL` names, with no confirmation prompt. The infrastructure access rules (`docs/legacy/infra.md`, section 8) give agents full access to dev and read access to prod: prod writes, database changes included, go through `release.yml` or need Daniel's explicit yes for that one action. Run it locally or against dev. Do not point `DATABASE_URL` at production without that yes.
+The command writes, with `--apply`, to whatever database `DATABASE_URL` names; a remote database needs `--remote` and production `--production`. The infrastructure access rules (`docs/legacy/infra.md`, section 8) give agents full access to dev and read access to prod: prod writes, database changes included, go through `release.yml` or need Daniel's explicit yes for that one action. Run it locally or against dev. Do not point `DATABASE_URL` at production without that yes.
 
 ## Bringing imported guides up to date
 

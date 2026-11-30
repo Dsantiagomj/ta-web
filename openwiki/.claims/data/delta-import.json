@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ca4145f73ab2d9411ab4c7e8372b8eebce279a1d12f7d0ecf0fc538697776deb",
+  "pageVersion": "sha256:83a7c5f2ce39e5f2db4fc8d397f79d847675d595f0c365b65a76437f7ae14bf9",
   "claims": [
     {
       "id": "claim_97fb6123c8994f5e934adc9c2e547591",
       "statement": "pnpm import:inventory downloads Squarespace's sitemap and every page in it, one at a time with a pause of at least 500 ms, into raw/sitemap.xml, raw/pages/<slug>.html and raw/pages/_meta.json, resumes what is missing or failed unless --refresh, writes out/delta.json and out/delta.txt, never writes to the previous inventory, and exits 1 while a page failed.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/refresh-inventory.ts#L1-L127",
-          "version": "repo-lines-v1:sha256:a75864f951283ec8f61a0427c5fbb11f32eeedbd5adc76453cb430aa2c0790f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NjE1MWQ5NDViYjYxOWE2MjJhMzdmNDgwMzM2YjI1NDAzMTJkMWY5MmMzNjBhNzkyN2M2ZTUwYTIyMGIwNTFkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://scripts/import/refresh-inventory.ts#L1-L130",
+          "version": "repo-lines-v1:sha256:19acb33df81333e4cfdef932c83b7bb5b9a71fb66bb5bb2c6adc9062ebc7dce6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NjE1MWQ5NDViYjYxOWE2MjJhMzdmNDgwMzM2YjI1NDAzMTJkMWY5MmMzNjBhNzkyN2M2ZTUwYTIyMGIwNTFkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4YjJkNWRkNjFmN2EyMmUxZjAzYTA1MzdkZmVjMWM1YjRiYzM2MjE1YWU0MDNkMjZkYzFmYjRlYjM3NGZhZGZhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
         }
       ]
     },
@@ -17,12 +17,12 @@
       "statement": "fetchPage retries a 429 or 5xx response up to three times with a growing wait and follows a redirect only while it stays on Torre's site.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/inventory/crawl.ts#L22-L88",
-          "version": "repo-lines-v1:sha256:086ed1c8182ac6b958fffdfd44d8df21324b47098412dbc86ea70ec5676bc119:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0NDBiMjU1YWM4NmM0YzZmYjdjYzYwMDBjMjhjZjJjY2RkNjNjYjk4MDQ4NmRlMGNjZmNlOGMyNjcxZjMzMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhODZhMmFkZDNkMWI4MTgwY2QxZTJmZjRlMzM5MmVhNDhkOGM2MzMyYmNkMDZmYWQ0ZTM5MjM5ZDY2YTIzOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://scripts/import/inventory/crawl.ts#L33-L98",
+          "version": "repo-lines-v1:sha256:6bcd6372e77d3f6eef28067decb36914196830e9e77707be160bb10a122069f0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwMDFiYThkZGI3NTJkYzg1ZmJiZjAwYjlkMmRhNzgwNGY5MDAzZDQyMWI2YjkzODQ3NDMwYWI3NTUxODAxY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         },
         {
           "resource": "repo://tests/unit/import-inventory.test.ts#L111-L159",
-          "version": "repo-lines-v1:sha256:9a33eb2881ae5d9a1200410262840a2ca9efa7e023fdb34bdd3fd25914124dd7:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkYmMxNGJkMDY4OWViM2M4ZGJlNzI0NTNhNmEyNzhhYjIyMjQwNzEwOWMzNTg2MmNjYTgzYTM5YzJhODhjYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1Mjc3OTQ2ODE3MDM4MjA4MzlkNjIyNGM2MmUzNjZhMmU2NmU2YTlkNjMzZjUyNzBmYWUyOWY5ODQxMTc4OWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:d7112e879dc971572e0dbfaa0d46908c7bc3b8ce5b4a0bd5ea761c4bcfe1adb1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4ZGQ0MDgwMDY2NWRiMzkxNzE1MGNhMjQxMDMyZTcwZmVkODkzNTBkYzYwYjk1OTQ3OWRlZDRkMjQyNTg1NzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwMGNhNDRhMzAxMWExN2NjYzYyNDg5M2JkNjI5OGE5Y2ZjOWU4YjE3YjI4MTVlMGFjMmU5ZGQzYjUwMTRmYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwNjc5ZDIyMDUwZDkwY2NhYTM0NTJlNjgwMzFkZTVlNGE5ZjljYjEwNWU5YzYzZjliZmI5Yjk3ZDUyZjJlYWQifQ"
         }
       ]
     },
@@ -63,8 +63,8 @@
           "version": "repo-lines-v1:sha256:7ef2f8df79cc864b5bc0cbdd6030ec9b273da8c9748055c95d33861d7304bd0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNzVmNmViNGVmMjJhOTQ3YTRhNzgyMDQ1M2Y4ZDRmMjdlMzU1ODU5MjQ4MWI3YTk3MTliMmZjYTk1NmNhMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiYTNiMjlmOTIxYjNkNjc1MjZlNDYyODY0OTI4Zjk0ZTAwOGQ4ZmZiYTEyMmY5MmEwOTkyYzViYTBkNTE3ODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NzNmM2EwZDUzZGM3NGZlOThmODRmZjYzNzE4OTg3ZDRmYzhkOTMxNTg1ZmNjNTVhZGQyOWNlNzQwNGFiNzEifQ"
         },
         {
-          "resource": "repo://scripts/import/import-delta.ts#L1-L64",
-          "version": "repo-lines-v1:sha256:cffd6698f2fc39224962a5887d095d9597d67f85ba91a9498991781fe3445bc4:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNmExYzk2MWIzYTUwZTBlNjcwZDFkODMxNmU1MmZhN2RkZWEzNTQ1ZjAwODdjYjczMDNmNzZiMmU4MmZhNWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://scripts/import/import-delta.ts#L1-L68",
+          "version": "repo-lines-v1:sha256:f06877fbc38270dbb51c2060f5baa1b95d4b0a7a126237842b0c3e78468174b6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNmExYzk2MWIzYTUwZTBlNjcwZDFkODMxNmU1MmZhN2RkZWEzNTQ1ZjAwODdjYjczMDNmNzZiMmU4MmZhNWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNTk3NzRjZTk1N2U3YjlkYzIxODU3ODA2Y2Y4ZTQ2ZDBlN2E4MmFhNTc1YzhmNGZlOGVkN2JlNmNjMTY5YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgifQ"
         }
       ]
     },
@@ -73,8 +73,8 @@
       "statement": "The delta import handles only changed, filled and new pages: it routes each to an imported guide by the slug of its originalUrl, a metalogro page, an achievement page's prose, or a new quest guide when the page looks like one, and lists pages owned by other collections, hand-made guide slugs, nested paths and non-guides as untreated.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/delta/load-delta.ts#L96-L210",
-          "version": "repo-lines-v1:sha256:cf541e9e745acbd1b8bb44237d646bdd744c32b5d539be14abe9b073be1d82fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMzU4ZjNmODE2YjMwYWNhMTg5MjdkYTQzOTA5NWY2Njc3Yzg2MjZjOTBmNTlmYmRjMTUzMmI2NWRjYjgyN2Y4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlYTUzZTFkMjhkZmRiZTg4ZGQxNjhjZGI2YTIwOGFjZTBjM2JkMjI3MWMyM2M3ZDJjYjFmM2YwMWQ4MWM2YjVkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxMThjMjhmYTI0MWYyNGQ0ZDA4OTRjZWNkOTczMDlhZWQ1NWM4ZGQyMWRjOTRkMWYxOTc5MzMxMjUxYTIwMDE2In0"
+          "resource": "repo://scripts/import/delta/load-delta.ts#L109-L240",
+          "version": "repo-lines-v1:sha256:073eed509aa83c61c4ae343e925b0f47a3f49cc2d661bfbe13c2245a84f02e93:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYmIyODRjNDI1MTMyNjZkNTBkZmFiNTZlZWY0Y2IzMDY1Y2Y5NWUyMWU3Y2U5MjVkOWM5MGVlMWI1MjE2YjdhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMjM1MjU4OWMzNGQzYzYwNjg1OTMxYjZlY2M0ZDUwOTkxYTdjNTZjOGZiYTI4OTQxMTQ2NTc2OTAyNzJjYWMzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNzY3NzQ5NWEzNDY1ZDA1OWIwYTE4NGQzM2M4Y2JjMmEzZmM3ZTYzZDM2YmZiOGZiMWMwZDQzMDYxMmE2ZjIxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMjEwNDYwYjkwMmI2YmNhMDM1YmM4NGVmNzE5ZGFmOWE3Mzk2Mzc5Y2U5MTNiNDAwZjhjYTgzYmExMGExMDliIn0"
         }
       ]
     },
@@ -97,8 +97,8 @@
       "statement": "New quest guides whose path is still a legacy redirect source are reported as blocked by the table; the rest are created through loadQuestGuides as drafts.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/delta/load-delta.ts#L274-L322",
-          "version": "repo-lines-v1:sha256:7ad5a1c7b796f3d7ac5484b73f907ff27acfe1633419a8458b5c34bf4e181b96:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMmRhM2ZlNDRkMDk3ODI5YjU1YjFkYWZhM2RlNjkwYWE3MmU3MGQ5MDEyZjM4N2VmZWE1NmZmMDRkMTc5ZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2NzliZjdjOTRkYjY1N2ZjODIxZDFkMGQ0NGJmYjc1YWZjOGQ3NmEzYjU0ZjkwNTIyOWJjNWQ5MDAyMmVhOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4MzRmMDhiNzY1ODI5YmVkNjY3MmRlZjdiMDQ2ZDlhOWEzMDY0NjhmNTFlNDRkOThiYWE4M2M4ZDQyZmNjYTgifQ"
+          "resource": "repo://scripts/import/delta/load-delta.ts#L295-L348",
+          "version": "repo-lines-v1:sha256:989d2d33d267e3ff4752c6ac784d6b096caa9465172fb075eea0f5e90550d332:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMmRhM2ZlNDRkMDk3ODI5YjU1YjFkYWZhM2RlNjkwYWE3MmU3MGQ5MDEyZjM4N2VmZWE1NmZmMDRkMTc5ZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2NzliZjdjOTRkYjY1N2ZjODIxZDFkMGQ0NGJmYjc1YWZjOGQ3NmEzYjU0ZjkwNTIyOWJjNWQ5MDAyMmVhOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4MzRmMDhiNzY1ODI5YmVkNjY3MmRlZjdiMDQ2ZDlhOWEzMDY0NjhmNTFlNDRkOThiYWE4M2M4ZDQyZmNjYTgifQ"
         }
       ]
     },
@@ -121,8 +121,8 @@
       "statement": "An updated guide is saved with the status it had and its new importSnapshot, so a published guide stays published.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/delta/load-delta.ts#L365-L445",
-          "version": "repo-lines-v1:sha256:195db122b983a900ac2212636b0d8a9b04d46e3c1bc959fc89b0bb77a44d5bd3:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyMmE3ZDc0ODgzZGE4Njc3NDMzZjY1NjQ5NTE0OWE3YTgwODU2ODllYjg1ZjI1Y2JmMWIwMGE5YjQ4NTlhNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5NjhmNmVlMzhjM2VkMTNkZTI1YjJhNTM0Y2E3MDY5NmEyMzBkMjc1MDZmYTU0OWZlMzQ0NWRhOGNjZmIyNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMTAzZWRmNjRhOGVmYmYwNzNkMWIwZTgwMjE1YWU1MmZjZmU0NWQ3MzcxODY2Y2I2NGRkNjQ2ZDI4NjQ4MWYifQ"
+          "resource": "repo://scripts/import/delta/load-delta.ts#L350-L483",
+          "version": "repo-lines-v1:sha256:789fdba9a0a0435abeddb9935c22f03d4d3c190d21c1a8212f77eb33af96c9c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmZmRlYzBhZDYwODk1YmYxZjA3MTc5YzM3NTBmMzA2MzM1Y2UxNTU5Mjg0OWNiZDI2MjcxZDk2YzUzYTdiMzRkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5N2Q4NjMyZTU0ZTkyOThhYmI5NTg3MjdlMmQ1MTQwOGFiYWYxMzY2MDM1Mzc5MTAxNDBhYmY2NWIzMGFiNjEzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1ZTEwM2VkZjY0YThlZmJmMDczZDFiMGU4MDIxNWFlNTJmY2ZlNDVkNzM3MTg2NmNiNjRkZDY0NmQyODY0ODFmIn0"
         }
       ]
     },
@@ -131,8 +131,8 @@
       "statement": "For metalogro pages the delta import only reports the slugs the Squarespace page links against the metalogro's achievement pages and loose guides in the panel, never changing them.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/delta/load-delta.ts#L500-L540",
-          "version": "repo-lines-v1:sha256:e76e5db58ee45006b19edb44e086c463d5e48c3e332dfbba7a46897d60823ae5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlOWNhOTFjYTBhNGU2YWE0ZTVkYzZkNjBiOTdlZDYzZDljYmU1NmFhMzBhYWEyMTkwNWJlOGU3MjAwZjdjM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxNjdhZGIzMTY3NWQ5NTE1YmM1ZGU0YmRjMWUxMzY1MjUzY2YxNGQ0ZjJmYjAxZjk4NjJhNDYwYzU0MWJjMGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4ZTRmOGY3YjBmZWUxMDlkYzcwMmQyZTAzYzc1OWM3NTI1ZDkyNDExYmM0M2RiNjA5NzI1M2M5OGZjM2YxY2YifQ"
+          "resource": "repo://scripts/import/delta/load-delta.ts#L538-L600",
+          "version": "repo-lines-v1:sha256:81443a1c5aa15f52bc74d9054e6773c428440fb851b7871364e4d4469eb7d516:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlOWNhOTFjYTBhNGU2YWE0ZTVkYzZkNjBiOTdlZDYzZDljYmU1NmFhMzBhYWEyMTkwNWJlOGU3MjAwZjdjM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliN2Q3ZDliM2RkMzgxMzA5MWNkOGQ1YjlhNzdiY2FjMDI5NzZmNmU2OTVmOGJlNjY2OTU5NzgxMzlkOWMyOGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjMWY4NjY4MjMyMWMxYzBhZmFlZGYwMDQ5Mzg1MWU0Y2QzNWVkZjY1ODA2YzkyZDNiNTIyZDhlMGRkZTM3NTEifQ"
         },
         {
           "resource": "repo://scripts/import/delta/metalogros.ts#L1-L60",
@@ -143,10 +143,72 @@
           "version": "repo-lines-v1:sha256:1bfd5678d7e49b79ac82679293b3a8406284be7d5f117150fcbbf63b319d2a1d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5MmIwNGRkOGUyMzIyNzBiOWZmNWZhNmYxYjAyNzUyMmJmNmJhNDg0YjM1MmVlNTQ4Mjk2NmM5YWVjNjM0MDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhYjIxNDhhOTliYTg5NzRkOGY2ZWIyM2FiMTFmMWQxNjFkMTEwZmE4MzE2MGNlZWFmZjc5ZmYzYmZjMWMzYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_edf98abae5a64cd1be09af77cb2142cd",
+      "statement": "pageDownloaded counts a final status from 200 to 399, 404 and 410 as downloaded and anything else as a failure; the inventory does not save a failed page's body and downloads it again on the next run.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/inventory/crawl.ts#L24-L33",
+          "version": "repo-lines-v1:sha256:c6e6a31404823bb25f512775641be4460555f7d8523555c21cfb2b11008e535d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyOTllMjE0NWI2YjdjZjA3NDFjYmQ5YWRjOGFkMDJlNWQzMTE2ZmM3ZmIyMWRiYWU4MjNmOWY5NGQ4MjVjY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiZDA5MmQzZGVmZTU0YzI0ZDVmNTY1NjJhOGFmNTY2YzdlODY2MTI3Y2NmNmYwNTJhYTVlZDIxMmNiM2MwYWUifQ"
+        },
+        {
+          "resource": "repo://scripts/import/refresh-inventory.ts#L65-L100",
+          "version": "repo-lines-v1:sha256:9a71c724ab4b6af514cb55bd99e64eb88ff4e9721addbdf38cd6fecfebafaca6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4YTljMzA5NDBkMGQ5ZmRmYjEwYTY3MDU0NGJjNWRmNzgwMTk0ZjNhYTgyNzcwMjNmZGFiYTg1NzlhZjFiZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZGVhNmEzMzM1ODA3ZmVmMDhlNTE1OTBmNjVkMzVjYTQyMWNjMzI0NzYxMDUzYzEwNmI5MWRkZTA2MWMyY2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiN2FmMThkYzIxMzhmZGFkM2FkZjkxMjBkYTNjNDU2NmUwYWI1ZjcyYzdiZmZhMjQ5NGM2YTBhZTI3NjM4MjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjZGUxOTA0N2E2M2I3YzIzZWQ0YTQ3NTI3NTI0NjY0YmYxZTEwZGVjNDYwODM2YWVlNjk5ODIxYzFlZDNiZTYifQ"
+        },
+        {
+          "resource": "repo://tests/unit/import-inventory.test.ts#L108-L117",
+          "version": "repo-lines-v1:sha256:f325ea3b31356d2cb1b4c02c673bfae76c270a52a33d13afcf5653bba7bdc36c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiZGUxZTVlMDhkNzgwYWRjNGU0ZDkyMTE3M2YxMzZlNDYzNzM4ODc3MzFlMjgyMTBmNzRhZTQyY2FiNjYxNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExZDI4Yzc0ODI5YjY3YjhjOGQ2YjY1YzQwZmI0YzE5NDgyZGJlMmViZTQyZGZjMDllMjc4ODgyZDc0ZjgwNmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_af69b2665b1449b1b88fd238235e8994",
+      "statement": "Before routing pages, loadDelta follows each Squarespace slug through the slug redirects of the redirects collection to its current slug, so a page renamed here is still matched to its owner and an achievement page's prose is read from the inventory under its Squarespace slug.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/delta/load-delta.ts#L180-L210",
+          "version": "repo-lines-v1:sha256:5e2dc57d0bddf263452c4021cb58c1e058f7006230215fda33a64bdb02f745e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxZjY1ZTVmZGM3NWY0MjE0NmQ4NzMwODA1N2QzNTAzMjM4MDAwZDdlZWM2Mjg0NjEwZmViMTc1YTZmZjg4N2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmNDhhYjYyZGQ2YzZjYTk1YzUzOTY3OThmM2QxN2E0ZTZlMGYxMDVlNDA1ZTE5ZWI1OGQxZTQzZGFiMTVmZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwOWZkNTM4NWIyMGViNzQwMmU2NmYxYmZkMWE3NGRmZDk5NDYzNmI1MjZkMTRhYmU1OGNkZTMyYmEyMTVkMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmYTJkNGVlNGNiMWZhY2MzNDA5YTU1YTVmMDliZjljODExZGU1MzljNmU1ZGMwYzJhMDVjNThjNzRkOWU0NGUifQ"
+        },
+        {
+          "resource": "repo://scripts/import/delta/load-delta.ts#L497-L503",
+          "version": "repo-lines-v1:sha256:c1caa4d656dd048da2b23fa8c4bbff1e225da6e9698f14f0944f807a9b3ff971:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjMyMWU1ZjA3OGZhOGEwM2FkZjVkY2UwNDU4ZTY5YWI5YWRiODczOGMzNTBhMzBjNGFlYjUxMjVmZDM1OGNlMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzBjMWYxODhmMTQyZWQ3YTgyNDY4MGIyMDcxNzJjNTUxOWJjNjE0YTQ4ZmRhN2NmMTY3ZWRiOGRkZjc5OTU2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWNmZWE1ZmYxY2Y1MmNhNmVmY2NlZWNmMGYxZWJiMmMyZDUwNzQzZjhiNmRiZTE4ZDIyZjVhYmFmMDczZWQ2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmU0MWYxNTZmY2M4NjZjN2RiZDBkOTI0Mzk0MjdlMzk1YTJhY2VlZmMxMWYxZWNiYTg1MTk5NzViN2U5NWYyNiJ9"
+        },
+        {
+          "resource": "repo://tests/integration/import-delta-moved.test.ts#L125-L144",
+          "version": "repo-lines-v1:sha256:cee3552435aa9b4ba0c13ebdb9a4bc4a773e416f51736f5a097fd8e5e437b8bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmNjcxZjY0ZDU3MTRmZTlmM2RlMjFmYTZmYzMxZWE3NjAyOTk3NGU3OGFkMDYyZjEwNjcwZDg2YmU1ZGFiNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwNWFlOTdhZWY2MzUzOTdkNzM1ZTg3NGFlZjAzOTczYjdkYWQ3Yzk1ZWNkZjYxMGVkOGNlYTQ4NTVlNzFmZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3c2f08abd2c0444c97b341f50258876a",
+      "statement": "With --apply, an image that cannot be downloaded leaves a new guide created without it and an already imported guide unsaved; the report lists each failed image and the command exits 1.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/delta/load-delta.ts#L340-L348",
+          "version": "repo-lines-v1:sha256:6b4cdfd8171f1e3269f770dba9b5afb0d9719dcfba9eed994df6eb7a9f916595:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQ3NWU5NGE5MDRhYzQ5YjMxNTRkNDY3MmE2NmU4NjI5Yjg2ZGFjNzRlM2UyOTM3YmU2OTI3YWUzZGExMWM1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmM1OTRkYjRiNTI4ODgwMjA5NTQ1NzE0MzgxMGI1MTRmYTYzYWE4YTU5Y2NlMjk5MTQ0OGFhMDlkYjU1NDgyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjgzNGYwOGI3NjU4MjliZWQ2NjcyZGVmN2IwNDZkOWE5YTMwNjQ2OGY1MWU0NGQ5OGJhYTgzYzhkNDJmY2NhOCJ9"
+        },
+        {
+          "resource": "repo://scripts/import/delta/load-delta.ts#L441-L456",
+          "version": "repo-lines-v1:sha256:37b6b5191fa0c2f2fda1569e69d440fc27eaa640674170abd25cba8e7a826e7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMjEwY2ZhZWRmYWM2OThkZTU1YmZmMTg2MWJmM2E2YmMxZjFlZDQ2OTZhOTQwNTViNDIzNzY1NjM1YjI4ZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5MDAxNmE1YzcxYzFhMjBkZjM3NjU0YWNiZmRkZjUxMThmMTg5M2VjOTIxYjAzNjY5NjlhOGUwMmU2ZDZiMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxOTUzZDU0NGU4OTI0YjI4MWJhYmMwODRlZWVhMGI0ZmMyMDcwZGU0NmQ0NWViYmYzMGU3YjI1MGI2MzdkYzYifQ"
+        },
+        {
+          "resource": "repo://scripts/import/delta/load-delta.ts#L97-L106",
+          "version": "repo-lines-v1:sha256:85f0ace769783c7421fbf94b1205d39576e84bf02c855ba9a387fdc6fb9fd2ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMmEyZjk5NmYwOGU2ODBiZDI5MjEzNWE2ZmE0OTc4YmRhMjZlNjAyZDg0ZjMzY2IxZDU5NDc3NWQ0MzA0YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjYTQwYmZkYjAwNThkMTA3ZmU5YjVmODEyODQwZjBlZTY5MWMzNGJhYWEyOThiNzc5ZTdkZGI5N2NkOTNiOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmMTkyMDJiZDhiMjMzY2E5YjhlMmM4MDMzYjdkZjJiMTAzNWE4ZjVmOTZmYzliYmNkMTdiNjg3YzA2OGZjMzgifQ"
+        },
+        {
+          "resource": "repo://scripts/import/import-delta.ts#L60-L67",
+          "version": "repo-lines-v1:sha256:dc5306b7f730224129608b26e607c6321bf21895d7a57e67550ef826b7b1e177:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQ3NWU5NGE5MDRhYzQ5YjMxNTRkNDY3MmE2NmU4NjI5Yjg2ZGFjNzRlM2UyOTM3YmU2OTI3YWUzZGExMWM1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZmZTUyZTUzZDZkMjgxNTlmYTUwMDk3YWEzM2YyZmU5ODE5ZWNkMjkyMTNlNDJjOGVmMDdjN2Q5ZDNlNjg2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjRmNjRhMTdiZDEyMjg4YWExNjY5ZTg4ZjRiN2QxZTUzYTVhMzU1NGIxYjE4YWVkMDNjMWFmNzE1MWFjNTAxNSJ9"
+        },
+        {
+          "resource": "repo://tests/integration/import-delta.test.ts#L176-L214",
+          "version": "repo-lines-v1:sha256:f2dbf776febbc625d8d5c0d14d407d4e4343ea1fb6ea0800ae842b2ea0e18e98:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3YWI0MjdjMDhmZjc1ZGE5ODVhMGFhOTAyYWFiMzQ0Y2JkZGJlNzAxMGMwZjBkZmRhZjAzNDljZDgwMThmMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2YWM1YTk3ZWZhOTIyZTdjMjI5MzhkODkxYmNjN2ExZmJiNmJjOWFiMDhmNTU3ZDNmZjg0MzM5ZDY3Y2YxYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlOTk5NDMzNWU2MDIzMzQ5ZWVhYmU5NzBlZmI4MWJjNmU3YjAzMjUwMTM4NmQyZmRlMjAxMzlkZjliZDY5NzcifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-20T11:20:16.585Z"
+    "at": "2026-11-30T11:00:23.654Z"
   }
 }

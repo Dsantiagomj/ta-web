@@ -46,14 +46,18 @@ sources:
     resource: repo://src/lib/checklists/relations.ts
   - id: openwiki-source-6744ab0739caa2a85b3bb571
     resource: repo://src/lib/checklists/road.ts
+  - id: openwiki-source-08cbe0247863351418b06e35
+    resource: repo://src/lib/checklists/strings.ts
   - id: openwiki-source-fb8279296835a1a58ec3f427
     resource: repo://src/lib/site/legacy.ts
   - id: openwiki-source-8728a958dd5a79ae9c3ca846
     resource: repo://src/styles/theme.css
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+  - id: openwiki-source-e563370eccb4ef7bba56d00d
+    resource: repo://tests/e2e/checklist-tramos.spec.ts
+generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-11-30T11:00:23.654Z
 ---
 
 # Checklist page
@@ -70,7 +74,7 @@ A checklist (see [Checklist data and import](checklist-data.md)) renders at `/<s
 | `preparing` with a `legacyHref` on another origin | `redirect()` to the Squarespace checklist |
 | `preparing` with no link, an invalid link, or a link to this same site (it would loop) | 404 |
 
-`generateMetadata` uses the same rule: only a checklist that would render gets a title (`checklistPageStrings.title`, or the plain name for a souls checklist such as «Almas del Ocre»), its description (or a default) and a canonical `/<slug>`.
+`generateMetadata` uses the same rule: only a checklist that would render gets a title (`checklistPageStrings.title`, «Checklist del <name>», or the name as is when it already starts with «Checklist», such as the progression checklist; the plain name for a souls checklist such as «Almas del Ocre»), its description (or a default) and a canonical `/<slug>`.
 
 ## Loading and caching
 
@@ -89,7 +93,7 @@ Game records go through `shown` (`src/lib/checklists/relations.ts`): Torre's cor
 - the breadcrumb and `ChecklistHeader`, with the «Actualizado el» date under the description (`UpdatedDate`, from `contentDate(checklist).modified`) and the Dofus egg and its color (`eggStyle` passes the color as a CSS custom property). The color is the Dofus guide's, or, for a checklist without one (the rush), its card's `color`;
 - the ambience particles behind the page (`Ambience`, with `checklistAmbience(checklist.ambience)`), rendered inside the page so they inherit the egg color; `theme` leaves the site's own (see [Styles and layout shell](../frontend/styles-and-shell.md));
 - a window (`ck-win`) with the progress strip and three tabs: «Diario» (the step list and the open step; on phones the step opens in a sheet), «Prerrequisitos» (when there are groups, callouts or items) and «Objetos» (the totals, only when some row counts);
-- the step sheet and progress dialogs, used by the island.
+- the step sheet and progress dialogs, used by the island. In the sheet the close button sits over the top right of the step, so the step's scroll area starts 1.875rem lower and a long step title never runs under it (the title is not narrowed, since a short one beside the icon would break into one word per line).
 
 The `<main>` carries `pageSection('dofus')`, so the header marks the Dofus section as current.
 
@@ -106,12 +110,18 @@ A checklist without a Dofus guide (the rush) gets a `road`: the steps whose `dof
 
 `startRoad` (`src/components/checklist/road-ui.ts`), started by the progress island, paints both from the saved progress: it marks done and next stops in the strip and shows in the header the first Dofus whose step is not done (`roadState` in `src/lib/checklists/road.ts`), or the last one lit once all are done. When a tick completes the header's Dofus, its egg lights and flashes and the next one enters after 900 ms; with reduced motion the change is immediate. A checklist with a Dofus guide has no road.
 
+### Sections of the step list
+
+A step with a `section` title opens a section of the «Diario» list («Nivel 1 a 20 · Incarnam»), which lasts until the next step with a title (see [Checklist data](checklist-data.md)). `sectionOf` trims the title and intro and ignores a section without a title; `stepSections` groups the steps in order, and steps before the first section (or all of them, in a checklist without sections) go in one group without a title. `StepRows` renders each titled group as a `<section class="ck-tramo">` with an `<h3>`, its optional intro and its own `<ol>` labelled by the heading; an untitled group is the usual `ck-rows` list. Step numbers run through the whole checklist, not per section.
+
+Only typography separates sections, with no bars or chips. A step's search text includes the title of the section it falls in, so searching a section's title finds its steps; a section whose steps the filter or the search all hide is hidden with its title (`.ck-tramo:not(:has(.ck-row:not([hidden])))`).
+
 ### A step
 
 Each step (`StepDetail`) shows:
 
-- a banner header with the step number, its zone, the figure and the step icon, and its label (the achievement it quotes or its first sentence);
-- Torre's text as segments, with the red «detente aquí», the green «aquí se resuelve» and the callouts; a quoted achievement name becomes a link to its published page;
+- a banner header with the step number, its zone, the figure and the step icon, and its label (the achievement it quotes, in straight quotes as in the ported checklists or in «» as in the progression checklist, or else its first sentence);
+- Torre's text as segments, with the red «detente aquí», the green «aquí se resuelve» and the callouts; a quoted achievement name, in either kind of quotes, becomes a link to its published page;
 - tags that link related steps: «se cierra en el N» (the step that closes this one), «cierra el N», «avanza el N» and «se retoma en el N»;
 - its quests, each linked to its published guide. A generic row shows its label and how many quests satisfy it (`anyOf`);
 - for every quest a step stops in, the route (`Route`): the quest's objectives as text, with Torre's line placed before the objective where it stops. `routeLines` follows the old checklist: without a green segment each stop is where to stop (red); with one, the red is where the quest resumes and the line is the green text (or `resumeLine`), except when another step closes this one and the green leaves no stop of its own. A stop after a green segment and a `later` stop stay red. Child quests of the same step that start inside the quest show at the objective where they start;
@@ -159,4 +169,5 @@ The `/<slug>` route ships this island to quest guides, achievement pages and Dof
 - `tests/unit/checklist-details.test.ts`, `checklist-details-query.test.ts` and `checklist-details-fill.test.ts`: the details payload, the endpoint and how the island paints them.
 - `tests/unit/checklist-components.test.tsx` and `checklist-island.test.tsx`: the parts and the island.
 - `tests/integration/checklist-page-queries.test.ts`: the queries with real access rules.
+- `tests/e2e/checklist-tramos.spec.ts`: sections with their titles and steps numbered across the checklist, the filter and search hiding a section left without steps, the step title clear of the sheet's close button at phone width, and a checklist without sections keeping its plain list.
 - `tests/e2e/checklist.spec.ts`, `checklist-silvestre.spec.ts` and `checklist-hielos.spec.ts`: the seeded Nebuloso, Silvestre and Hielos pages, with axe; `scripts/seed-e2e.ts` seeds them from `tests/e2e/seed/checklists.ts`.

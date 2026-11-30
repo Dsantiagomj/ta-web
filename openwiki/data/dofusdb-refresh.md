@@ -32,6 +32,8 @@ sources:
     resource: repo://src/lib/achievements/dungeon-report-lines.ts
   - id: openwiki-source-d44cdac9cd2322900519745e
     resource: repo://src/lib/achievements/dungeon-report.ts
+  - id: openwiki-source-cccb36aaa2b11479c43f1674
+    resource: repo://src/lib/achievements/ensure-pages.ts
   - id: openwiki-source-6fb0b5f4df5054d4e6c27dc0
     resource: repo://src/lib/concurrency.ts
   - id: openwiki-source-2ad419cae2f45e97a3ca23d7
@@ -114,10 +116,10 @@ sources:
     resource: repo://tests/unit/refresh-game-data-summary.test.ts
   - id: openwiki-source-88f72b375a7085219ea4b361
     resource: repo://tests/unit/refresh-row-failures.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-11-30T11:00:23.654Z
 ---
 
 # DofusDB game data refresh
@@ -347,11 +349,11 @@ After the quests, `refreshAchievements(payload, { achievements, categories })` w
 
 `mapAchievement` (`src/lib/dofusdb/map-achievement.ts`) reads each objective's quests from its criterion (`Qf=` terms; several separated by `|` are alternatives, the class quest), computes the rewards for a level 200 character with the formula of Torre's pages, and lists the game achievements that require it, directly or through another (`countsFor`). The refresh imports achievement icons into `media` once, links quests and items already stored, and skips and counts the ones DofusDB names but the database lacks. It writes a row only when it changed and never deletes.
 
-After the NPCs, `ensureAchievementPages` creates a metalogro for each category under those roots that has none, and an achievement page for each achievement with quests that has none, both in state `preparing`. It never changes or deletes an existing one: what is in them is Torre's.
+After the NPCs, `ensureAchievementPages` creates a metalogro for each category under those roots that has none, and an achievement page for each achievement with quests that has none, both in state `preparing`. It never changes or deletes an existing one: what is in them is Torre's. One that fails to save is counted in `newPages.failed` and logged through the same `rowGuard` as the refresh rows, and the others are still created; the summary line «Nuevos en el panel» then adds how many could not be created, and `rowFailures` counts them, so the run ends `partial`.
 
 ### Game images
 
-Then `gameImageTargets(payload)` collects the items and monsters some page shows: items in quest rewards (level tiers included) and needs, in achievement rewards, in achievement page rewards, in guide needs lists and in a guide's reward items and level tiers; monsters in quest needs, in guide fight blocks (also inside steps), a metalogro's representative when it is a monster, and every dungeon boss (about 140), so a dungeon note shows its boss whichever guide names it. Drafts count. The whole catalog is tens of thousands of items, so only these are imported.
+Then `gameImageTargets(payload)` collects the items and monsters some page shows: items in quest rewards (level tiers included) and needs, in achievement rewards, in achievement page rewards, in guide needs lists and in a guide's reward items and level tiers; monsters in quest needs, in guide fight blocks (also inside steps), a metalogro's representative when it is a monster, and every dungeon boss (about 140), so a dungeon note shows its boss whichever guide names it. It also walks every document, drafts included, of the collections Torre links game data in by hand and no hook imports (`HAND_LINKED`: Dofus guides, checklists, standalone pages, class pages and dungeon pages): `collectGameLinks` takes any `item` (Necesitarás rows), any `monster` (fight blocks, also inside steps, and souls) and any checklist step's `bosses`, at any depth, skipping `importSnapshot`, plus a Dofus guide's own Dofus item. So what Torre links by hand has its image before he publishes. Drafts count. The whole catalog is tens of thousands of items, so only these are imported.
 
 `refreshGameImages` (`src/lib/dofusdb/game-images.ts`) then imports their art into `media`, four at a time:
 
@@ -432,7 +434,7 @@ The script writes to whatever database `DATABASE_URL` names, with no confirmatio
 | `tests/unit/dofusdb-quest-rewards.test.ts` | Torre's and dofusdb.fr's figures for quests 1977 (24,316 XP, 552 kamas) and 1976, the 1.5 × optimum cap (332), the level-200 case (1433), the XP range of 1976 (9,800 to 16,380) and a minimum equal to the maximum for 1433, per-step flooring (241), items summed across steps, the last reward entry at level 200 (880), emote and title IDs, empty steps, and the level tiers: *La crisis de fe* (2056) with Torre's figures, the top tier equal to the level-200 figures, untiered rewards in every tier (2060), quantities per tier (1566), merged tiers (848) and no tiers when nothing differs (880) |
 | `tests/unit/dofusdb-quest-needs.test.ts` | Delivered items, `need.items` without deliveries, the larger-quantity rule (245), deliveries summed across objectives, shown items not summed, every fight objective and souls, `walksMaps` for map and sub-area discovery, and the ignored objectives |
 | `tests/unit/refresh-row-failures.test.ts` | A failed row is counted and logged while the others are saved, only the first failures are logged, and more than `MAX_ROW_FAILURES` stop the refresh |
-| `tests/unit/refresh-game-data-summary.test.ts` | `summaryLines`, `rowFailures` (a missing image is not a failure) and `triggerFromArgs` |
+| `tests/unit/refresh-game-data-summary.test.ts` | `summaryLines`, `rowFailures` (a missing image is not a failure; a metalogro or achievement page that could not be created is), the «no se pudieron crear» line and `triggerFromArgs` |
 | `tests/unit/game-data-refresh-endpoint.test.ts` | The endpoint's 401, 403, 409 and 202 answers |
 | `tests/integration/refresh-game-data.test.ts` | `refreshGameData` saves every game data collection with its counts, a rerun changes nothing, and a change from DofusDB never touches Torre's correction or what Torre wrote |
 | `tests/integration/game-data-refresh-runs.test.ts` | The run row while running and when done, no second run while one runs, a failure recorded with its error and the lock released, `partial` with failed rows, a stale run closed, `lastGameDataRefresh`, and that panel accounts read the log but nobody writes it |
@@ -443,7 +445,7 @@ The script writes to whatever database `DATABASE_URL` names, with no confirmatio
 | `tests/unit/dofusdb-map-achievement.test.ts` | Objective quests and alternatives, no quests from other objectives, the description and every objective name (an «Alineamiento» achievement keeps «Rango 3», «Nivel 130»), the experience figures of Torre's pages, rewards for level 200 only, one row per quest objective in game order, alternatives counted as one quest, `countsFor` through another achievement, and category mapping |
 | `tests/integration/refresh-achievements.test.ts` | Every category and the achievements under Misiones and Eventos are saved; quests, category, items, icon and `countsFor` are linked; a missing quest is skipped and counted; a rerun changes and downloads nothing; DofusDB changes are applied |
 | `tests/unit/dofusdb-game-images.test.ts` | The 128 px PNG URL per kind and one key per image |
-| `tests/integration/refresh-game-images.test.ts` | Each icon is imported once with its key and the name as `alt`, and linked; a rerun downloads nothing; a file already in `media` is reused; a DofusDB failure links nothing and is retried; `gameImageTargets` collects quest, achievement and achievement page items and a metalogro's monster |
+| `tests/integration/refresh-game-images.test.ts` | Each icon is imported once with its key and the name as `alt`, and linked; a rerun downloads nothing; a file already in `media` is reused; a DofusDB failure links nothing and is retried; `gameImageTargets` collects quest, achievement and achievement page items, a metalogro's monster, and what Torre links by hand in a Dofus guide (its Dofus, Necesitarás and fights) and a checklist (Necesitarás and step bosses) |
 | `tests/unit/dofusdb-npc-render.test.ts` | `npcRenderUrl` hex-encodes the look and asks for the full body facing right (1) or left (3), and gives no URL without a look; `npcRenderKey` changes with the look or the direction |
 | `tests/integration/refresh-npcs.test.ts` | Saves an NPC and imports its trimmed renders with the name as `alt`; a rerun downloads and uploads nothing; a render already in `media` but not linked is reused, not duplicated; a new look uploads new renders and keeps the old ones; no look means no renders and no request; a failing renderer saves the NPC without a render and retries next time |
 | `tests/unit/concurrency.test.ts` | `mapWithConcurrency` keeps input order when tasks finish out of order, never has more than `limit` tasks running, runs tasks one after another with `limit` 1, rejects with the first error once running tasks settle without starting more, returns an empty list without calling the function, and rejects a `limit` below 1 or not an integer |

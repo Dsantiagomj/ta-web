@@ -38,10 +38,10 @@ sources:
     resource: repo://src/collections/QuestGuides.ts
   - id: openwiki-source-2f2b90aba3af4142e443ba84
     resource: repo://src/lib/guides/strings.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-11-30T11:00:23.654Z
 ---
 
 # Quickstart
@@ -89,7 +89,8 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Change the Dofus guides collection or the index global (fields, Necesitarás groups, achievement and quest parts, slugs, cache tag) | [Dofus guide data model](dofus-guides/dofus-guide-data.md) |
 | Change how a Dofus guide renders at `/<slug>` (header, Necesitarás, achievements and quests, video, previous and next) | [Dofus guide page](dofus-guides/dofus-guide-page.md) |
 | Change the `/guias-dofus` index, its search and filters, or the Dofus in the header menu | [Dofus guides index and menu](dofus-guides/dofus-guides-index.md) |
-| Change the checklists collection (steps or souls kind), its steps and their identifiers, or import Torre's checklists (`pnpm import:checklists`) | [Checklist data and import](checklists/checklist-data.md) |
+| Change the checklists collection (steps or souls kind), its steps, their sections and their identifiers, or import Torre's checklists (`pnpm import:checklists`) | [Checklist data and import](checklists/checklist-data.md) |
+| Change the level 1 to 200 progression checklist or how it is anchored to DofusDB quests (`pnpm import:checklist-progresion`) | [Progression checklist import](data/progression-checklist-import.md) |
 | Change how a steps checklist renders at `/<slug>`: the route lines inside each quest, «Objetos», its island and details | [Checklist page](checklists/checklist-page.md) |
 | Change the souls checklist (the Ocre): souls derived from a quest and its monsters, stages, regions, the level search and its island | [Souls checklist (Ocre)](checklists/souls-checklist.md) |
 | Change the `/checklists` posters, their art (`pnpm import:checklist-cards`), the «???» teaser, the poster progress or the menu entries | [Checklists index](checklists/checklists-index.md) |
@@ -99,7 +100,7 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Change the schema, connect to Neon, reset local data | [Database and migrations](data/database.md) |
 | Load or refresh DofusDB quests, the monster and item catalogs, achievements and the NPCs, import game images, change how quest rewards (including per level tier), needs, zone and achievement are computed, change how DofusDB requests are retried, or work on the refresh runs (the «Refrescos de datos» list, «Traer ahora», the weekly cron) (`pnpm data:refresh`); print how dungeon notes match (`pnpm data:dungeon-notes`) | [DofusDB game data refresh](data/dofusdb-refresh.md) |
 | Let Torre override a DofusDB name, level or image, or hide a record, and apply that on every page | [Torre corrections to DofusDB data](data/torre-corrections.md) |
-| Change how Squarespace pages become quest guides, import them (`pnpm import:guides`) or bring imported guides up to date (`pnpm guides:backfill`, `pnpm guides:summary-text`) | [Squarespace import](data/squarespace-import.md) |
+| Change how Squarespace pages become quest guides, import them (`pnpm import:guides`, a dry run without `--apply`) or bring imported guides up to date (`pnpm guides:backfill`, `pnpm guides:summary-text`) | [Squarespace import](data/squarespace-import.md) |
 | Import Torre's metalogros index onto the achievement pages (`pnpm import:achievements`) or apply targeted fixes afterwards (`pnpm fix:achievements`) | [Importing Torre's achievement pages](data/achievements-import.md) |
 | Import the prose of Torre's achievement pages (`pnpm import:achievement-prose`) or create the Alineamiento pages (`pnpm achievements:alineamiento`) | [Achievement prose import](data/achievement-prose-import.md) |
 | Import Torre's Dofus guides (`pnpm import:dofus-guides`) or change how a Dofus page becomes a guide | [Importing Torre's Dofus guides](data/dofus-guides-import.md) |
@@ -117,7 +118,7 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Review everything entering a release with AI before releasing (`pnpm review:release`) | [Release review](workflows/release-review.md) |
 | Deploy to dev or release to production | [Deployment and releases](operations/deployment.md) |
 | Check or monitor app health (`/api/health`, `/api/ready`) | [Health and readiness endpoints](operations/health-check.md) |
-| Redirect or retire an old Squarespace URL, regenerate the stubs (`pnpm redirects:stubs`), change how a changed slug answers its old address, or change `/sitemap.xml` or `robots.txt` | [Legacy redirects, sitemap and robots.txt](operations/redirects-and-seo.md) |
+| Redirect or retire an old Squarespace URL, regenerate the stubs (`pnpm redirects:stubs`), fix the slugs that lost their «ñ» (`pnpm slugs:lost-letters`), change how a changed slug answers its old address, or change `/sitemap.xml` or `robots.txt` | [Legacy redirects, sitemap and robots.txt](operations/redirects-and-seo.md) |
 | List every link still pointing at Squarespace or what this site will answer on every old URL before the domain cutover (`pnpm links:legacy`, `pnpm urls:map`) | [Legacy link reports and URL map](operations/legacy-links.md) |
 | Change a page's share image, the Article and WebSite JSON-LD, or the «Actualizado el» date (`contentUpdatedAt`) | [Share cards, JSON-LD and update dates](operations/share-cards-and-structured-data.md) |
 | Turn on or change page-view analytics (Umami) | [Analytics with Umami](operations/analytics.md) |

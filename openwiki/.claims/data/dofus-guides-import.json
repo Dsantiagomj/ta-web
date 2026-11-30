@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5cceb2aab7be651dc76229c5e164adfe1cdbd325b32f0d6dbb75d7edf80fece5",
+  "pageVersion": "sha256:927b3280d8dd0792012182acdd4a811880e78448f17deae9f6ea7c89907f2c84",
   "claims": [
     {
       "id": "claim_9569fdd409a944ff92b2c1726085be24",
@@ -31,8 +31,8 @@
       "statement": "parseDofusGuide returns null for a page without content, and the import then creates the Dofus guide in state preparing.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/dofus-guides/load.ts#L536-L536",
-          "version": "repo-lines-v1:sha256:8afcc63c07a6ba74b45b70aac6cf38ea0b9f8973136982172178c25c4408c6d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGFmY2M2M2MwN2E2YmE3NGI0NWI3MGFhYzZjZjM4ZWEwYjlmODk3MzEzNjk4MjE3MjE3OGMyNWM0NDA4YzZkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGFmY2M2M2MwN2E2YmE3NGI0NWI3MGFhYzZjZjM4ZWEwYjlmODk3MzEzNjk4MjE3MjE3OGMyNWM0NDA4YzZkOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGM3OTQxNjQ3ZWI3ZTI1MWNlMDYxYTJkOTg2MmU5MmY3ODkzMzIwN2QxNmE2YjQ5YTA4NGZjYjc4NzA5YzMwNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2ExOGM0Zjk4YmNlYjhkZTI2MDVmYWNkZWNiNmYzY2UzMDIzYzkyMTk4MjM4YzZmYzZhMjY3NDFlNmQzMjk0ZCJ9"
+          "resource": "repo://scripts/import/dofus-guides/load.ts#L676-L690",
+          "version": "repo-lines-v1:sha256:799b20c1f73e8a4a36f508d1e25e2828e31db02033059b2684bdd1ddfce4ad0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3OGNkZWVlNGRiMDA0NGJiYzc5MzVmNGViOTJkZjkwM2Q5MWIxMGM1NDFiYmVmYjUzNWE4NTU0MmIwMTQzZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2ZGI4NGZjMDNlNGJkYjMzODA5YzY1ZGQ1ZWRiOTY3YjQ1NGNmMGNlYzRmOTJjMjVjZDM1NWIyODk2NTQwNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwMmFiN2FhMmVhOGI5YzhhOGQ0N2Q1MDAyMGNiY2M5YWVmZWJlNmZkY2I2YjE0ODY5ZWQ2ZmQ3NWZkNWQyOTAifQ"
         },
         {
           "resource": "repo://scripts/import/dofus-guides/parse.ts#L357-L359",
@@ -241,10 +241,28 @@
           "version": "repo-lines-v1:sha256:cb776e101422143f0d1354af514ffca9f93872c9f0e286c87acf1ebaf5b0e971:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkMDY0YzNkM2JlNjM3YTU3N2FmYmY4N2I5MmM1NDUwYTY4Yjk1NzA0MmQ2YzM0NGEzNmFiNjk2NGRkNmQ4NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNzJkYzY2OWZkMTVjOTA0MzRjMGMyNWU0NjE3MTAwOTYzYTg1NzU5YjljZWRlZTk3NGE5NTMwZDI4ZDdkYzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3NGMzZDEzNTMzZGYwOTQyMDBhNDJiOWYyNjNkODgwZjg0Y2FkMzg0NmQ2YzYyMDk2NjAyNmQ3OTA5NDA0NjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExN2M2OTE4ODAyNzcwMTUyZWVkMmZlYzFjMmQ4NTNkMTdlNzE3YjAwYTlhNGZhYTkzY2IyZWE5NDVmNGNmMzUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_dee1ee8c10e142e08435a5d5aa991007",
+      "statement": "The Dofus guide import sets state only when it creates a guide, published when Torre's page had content and preparing otherwise; state is not among the imported fields, so a rerun never changes it.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/dofus-guides/load.ts#L128-L145",
+          "version": "repo-lines-v1:sha256:0011c9da06a3cbe5430dae286b62957a75f45c41a0c74959a460b7d88dba1cc1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlMDdhMGRiNGRhNDY0YjVkYjZmOWIzY2MwNTM3MGE4N2EzZDFkYzYwZmQwZDlmZmM4YTRlZmIxZWVlZTA0MjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkYTk3ZWNjMmM2YjVmMDExMDBlMzQ0MGVkMGJhZWYxN2NiMDk1OTAwZTBlNzA2ZjI2YzQ0YThjNTI2ZWE1ZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2ZTNmMjQxOTAxNmM1NDMwYTc3NmNjZmVhMGE1ZmJkZTg5MmZlNzUxMTVkMjM5MzVhOGEwYzNiNGExMmI0NjMifQ"
+        },
+        {
+          "resource": "repo://scripts/import/dofus-guides/load.ts#L676-L690",
+          "version": "repo-lines-v1:sha256:799b20c1f73e8a4a36f508d1e25e2828e31db02033059b2684bdd1ddfce4ad0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3OGNkZWVlNGRiMDA0NGJiYzc5MzVmNGViOTJkZjkwM2Q5MWIxMGM1NDFiYmVmYjUzNWE4NTU0MmIwMTQzZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2ZGI4NGZjMDNlNGJkYjMzODA5YzY1ZGQ1ZWRiOTY3YjQ1NGNmMGNlYzRmOTJjMjVjZDM1NWIyODk2NTQwNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwMmFiN2FhMmVhOGI5YzhhOGQ0N2Q1MDAyMGNiY2M5YWVmZWJlNmZkY2I2YjE0ODY5ZWQ2ZmQ3NWZkNWQyOTAifQ"
+        },
+        {
+          "resource": "repo://tests/integration/import-dofus-guides.test.ts#L301-L320",
+          "version": "repo-lines-v1:sha256:74646074148faaa505470965bbb2c472e546326228065a13ccd9c48c37f22872:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwYzUxMmI2YTFlYzQ0NGE5MTQyMDQxYTdkYzY0MDI0OTYyYjMwNzJjMGU1YTI5ZTNmMTAyYzFlMDRhNDI4OGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MzdkYzdhZWIyMDcwNzk1NTRlYTdiMDY1MzQ2OGY0Nzk5MjY2ZjE5Njc0ZGM2NzU0YTgwOGJiODc1YzIyYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1YzI5OTVjOTI3OGFjMDU5OTRlOTE5MTFkNjdkMzNhODVmZTgzN2U5YTQwYjk5NmFhNTkyNDFhNWJkMDI4YjIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-20T11:20:16.585Z"
+    "at": "2026-11-30T11:00:23.654Z"
   }
 }

@@ -36,10 +36,10 @@ sources:
     resource: repo://tests/unit/checklist-progress-todos.test.ts
   - id: openwiki-source-55947691b7d12812838f6571
     resource: repo://tests/unit/checklist-progress.test.ts
-generated: { by: "claude-code", at: "2026-11-21T11:13:26.962Z" }
+generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-21T11:13:26.962Z
+    at: 2026-11-30T11:00:23.654Z
 ---
 
 # Checklist progress engine
@@ -106,7 +106,7 @@ Two more ways make a quest finished without being stored:
 
 **Percentage.** `progressPct` adds, for each marked step, its weight, and for each unmarked step the share of each finished quest. It rounds to one decimal and clamps: 100 only when every step is marked, 0 only with nothing done, otherwise between 0.1 and 99.9. `tests/unit/checklist-progress-parity.test.ts` checks that the real Nebuloso gives the same percentage as the old `silvestre-checklist` calculation for the same progress.
 
-**Reset.** `resetChecklist` erases only what the visitor picks for this checklist (its steps and the quests it finished, its prerequisites, its items) and never touches other checklists.
+**Reset.** `resetChecklist` erases only what the visitor picks for this checklist (its steps and the quests it finished, its prerequisites, its items) and never touches other checklists. Which items belong to this checklist is `ownedInChecklist`: an item marked for one of its steps, or an item of its «Objetos» totals (`wholeKeys`) marked whole or for its prerequisites (`#pre`). Before 2026-11-29 the prerequisites' items survived a reset of the items; the reset dialog's count uses the same function, so it matches what is erased.
 
 ## Souls progress
 

@@ -14,6 +14,8 @@ sources:
     resource: repo://scripts/import/checklists/load.ts
   - id: openwiki-source-c8c15d26680eaf2e71aba84d
     resource: repo://scripts/import/checklists/to-checklist.ts
+  - id: openwiki-source-e26df9e60d30615aa50a4aa6
+    resource: repo://scripts/import/import-checklist-progression.ts
   - id: openwiki-source-5e5a9deaf2d00890b3600afb
     resource: repo://scripts/import/import-checklists.ts
   - id: openwiki-source-82fd380b426498feb2af7f7d
@@ -32,12 +34,14 @@ sources:
     resource: repo://src/lib/checklists/step-ids.ts
   - id: openwiki-source-08cbe0247863351418b06e35
     resource: repo://src/lib/checklists/strings.ts
+  - id: openwiki-source-a331719c7f25e94cf8d965c3
+    resource: repo://src/migrations/20261129_164340_checklist_step_sections.ts
   - id: openwiki-source-7a4e3f6c5cd439edff79c99b
     resource: repo://tests/integration/import-checklists.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-11-30T11:00:23.654Z
 ---
 
 # Checklist data and import
@@ -71,7 +75,7 @@ Checklists live in the `checklists` collection (`src/collections/Checklists.ts`)
 | `steps` | The route itself (below) |
 | `completedBy` | «Misiones que se terminan solas»: quests the game completes on its own when all the listed quests are done («Bienvenido a Frigost»); they show as done without ticking |
 | `legacy` | Hidden: what the progress migration needs from the old checklist (key prefix, classic keys, guide version, old step numbering, item keys that moved, and `genericQuests`, which maps old generic rows to their first quest) |
-| `importSnapshot` | Hidden: what the import last wrote |
+| `importSnapshot` | Hidden: what the import last wrote. Only an admin can change it (`importMarkerAccess`) |
 
 Access follows the editorial rules: visitors read published documents, panel users read everything and create and update. Deleting uses `adminOrNotImported('importSnapshot')`: an admin deletes any checklist, an editor only one the import did not create (see [Admin panel](../cms/admin-panel.md)). The collection sets `disableDuplicate: true`, because a copy would carry the same step identifiers and two checklists would share progress.
 
@@ -83,7 +87,7 @@ A step's fields sit in four unnamed tabs (`placeInTabs` in `src/collections/fiel
 
 | Tab | Fields |
 |---|---|
-| «Texto» | `zone`, `segments`, `closes`, `updates`, `note` |
+| «Texto» | `section`, `zone`, `segments`, `closes`, `updates`, `note` |
 | «Misiones» | `quests`, `achievements`, `bosses`, `dofus` |
 | «Necesitarás» | `needs` |
 | «Imágenes» | `banner`, `icon`, `figure` |
@@ -96,6 +100,7 @@ Below the tabs, a collapsed technical section holds `stepId`. The fields:
   - «Aquí se resuelve» (`resolve`): finish what earlier steps left half done. It lists the stepIds it `closes`; with none, the step resolves its own stops;
   - the guide's callouts: «Nota» (`note`), «Consejo» (`tip`), «Hay que hacerlo» (`must`) and «Incluye» (`includes`).
 - **`closes`** («También termina») and **`updates`** («Avanza los pasos»): steps whose quests this step finishes without a resolve segment, or advances without finishing (those steps show «Se retoma en el paso N»).
+- **`section`** («Empieza un tramo», 2026-11-29): an optional group with a localized `title` («Nivel 1 a 20 · Incarnam») and an optional `intro`. A step with a title opens a section of the step list, and the following steps stay in it until the next step with a title. The section lives on the step, so it moves with it when Torre reorders steps; an empty title leaves the step in the previous section (see [Checklist page](checklist-page.md)).
 - **`zone`**: Torre's grouping in the step list («Anutropía»). It is not always where the step's quests start.
 - **`note`**: optional rich text.
 - **`achievements`**: achievements the step advances, whole («Completo»), only some of their quests («Solo algunas misiones») or up to one («Hasta una misión»), with the quest positions in `on`.
@@ -145,7 +150,7 @@ A prerequisite row's `key` holds each member's tick for that row, so it never ch
 
 ## Migrations
 
-The schema arrived in several migrations: `20261113_151549_checklists` (the collection), `20261113_160051_checklist_needs` (label rows, group and totals), `20261113_175047_checklist_step_zone` (the step `zone`), `20261114_000512_checklist_owned_moves` (`legacy.ownedMoves`), `20261114_022136_checklist_silvestre` (what the Silvestre needs: callout segments, the «Hasta una misión» achievement mode, stop options and «Más paradas», «Necesitarás» alternatives and reusable rows, prerequisite callouts and needs), `20261114_022458_checklist_hielos` (generic rows and `completedBy`), `20261114_122659_checklist_ocre` (the souls kind and monster game data), `20261114_142119_checklist_cards` (the index card and the `checklists-index` global), `20261115_163339_checklist_step_dofus` (the step `dofus` road), `20261115_174248_checklist_figure_name` (the figure `name`) and `20261115_191357_editable_missing_fields` (among others, `ambience`, `soulOverrides` and the card `crown`). See [Database](../data/database.md).
+The schema arrived in several migrations: `20261113_151549_checklists` (the collection), `20261113_160051_checklist_needs` (label rows, group and totals), `20261113_175047_checklist_step_zone` (the step `zone`), `20261114_000512_checklist_owned_moves` (`legacy.ownedMoves`), `20261114_022136_checklist_silvestre` (what the Silvestre needs: callout segments, the «Hasta una misión» achievement mode, stop options and «Más paradas», «Necesitarás» alternatives and reusable rows, prerequisite callouts and needs), `20261114_022458_checklist_hielos` (generic rows and `completedBy`), `20261114_122659_checklist_ocre` (the souls kind and monster game data), `20261114_142119_checklist_cards` (the index card and the `checklists-index` global), `20261115_163339_checklist_step_dofus` (the step `dofus` road), `20261115_174248_checklist_figure_name` (the figure `name`) and `20261115_191357_editable_missing_fields` (among others, `ambience`, `soulOverrides` and the card `crown`) and `20261129_164340_checklist_step_sections` (the step `section` title and intro, localized). See [Database](../data/database.md).
 
 ## The import
 
@@ -179,6 +184,8 @@ Only with `--apply` does it write.
 **Reruns keep Torre's edits.** Each write stores what the import wrote per field in `importSnapshot`. On a rerun a field is rewritten only when its stored value still equals the snapshot; a field Torre changed is left alone and reported. The fields depend on the entry: a ported checklist with steps writes name, description, order, Dofus guide, Squarespace link, prerequisites, steps, `completedBy` and `legacy`; a souls checklist the entry fields plus kind, quest and `legacy`; a link entry only the entry fields. Step zones are tracked separately per stepId, so a new zone reaches a step even when Torre edited other fields of the steps, while a zone he changed stays. A rerun with no changes writes nothing. The catalog's `ambience` (`forest` for the Silvestre, `snow` for the Hielos) is written only when the checklist is created; after that the field is Torre's. If Torre has a draft in progress, the change goes to his draft and is not published. A step keeps its stepId through reimports via its `legacyNumber`, and the resolve segments, step references and optional quests are written with those stepIds.
 
 The card art of each entry is imported by a separate command, `pnpm import:checklist-cards` (see [Checklists index](checklists-index.md)).
+
+`loadChecklists` also writes the level 1 to 200 progression checklist, which does not come from silvestre-checklist: its draft is a `NewChecklistDraft` without `legacy`, so no `legacy` field is written, and its steps carry the `section` the draft gives them (see [Progression checklist import](../data/progression-checklist-import.md)).
 
 ## Tests
 
