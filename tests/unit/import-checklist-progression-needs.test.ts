@@ -43,6 +43,10 @@ function game(quests: GameQuest[]): GameData {
       [5, { name: 'Corona del Wey Wabbit', typeId: 16, superTypeId: 10 }],
       [6, { name: 'Alma capturada: Nelwynn', typeId: 327, superTypeId: 6 }],
       [7, { name: 'Ámbar', typeId: 50, superTypeId: 9 }],
+      [8, { name: 'Coronel Lyeno', typeId: 32, superTypeId: 20 }],
+      [9, { name: 'Milagro', typeId: 31, superTypeId: 19 }],
+      [11, { name: 'Señal de Zíar', typeId: 169, superTypeId: 23 }],
+      [12, { name: 'Formulario de pesquisa n.° 36', typeId: 80, superTypeId: 6 }],
     ]),
     dungeons: new Map(),
     bonta: new Map(),
@@ -102,6 +106,27 @@ describe('stepNeeds', () => {
         quests: [10],
       },
     ])
+  })
+
+  it('deja fuera lo que no es un objeto del inventario: seguidores, bendiciones, compañeros', () => {
+    const data = game([
+      quest(
+        13,
+        [
+          objective('show', { itemId: 8, quantity: 1 }),
+          objective('bring', { itemId: 9, quantity: 1 }),
+          objective('show', { itemId: 11, quantity: 1 }),
+          objective('bring', { itemId: 12, quantity: 1 }),
+          objective('bring', { itemId: 7, quantity: 2 }),
+        ],
+        [
+          { item: 8, quantity: 1 },
+          { item: 9, quantity: 1 },
+        ],
+      ),
+    ])
+    const needs = stepNeeds([{ quest: 13, from: 0, to: null, kind: 'mandatory' }], data)
+    expect(needs.map((need) => need.name)).toEqual(['Ámbar'])
   })
 
   it('las almas que se llevan son su objeto «Alma capturada»; las criaturas, criaturas', () => {
