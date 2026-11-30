@@ -61,10 +61,12 @@ test.describe('cabecera', () => {
     await dofus.click()
     await expect(dofus).toHaveAttribute('aria-expanded', 'true')
     const panel = page.locator('#menu-dofus')
-    // Las checklists salen de su colección: la Publicada abre su página del sitio.
+    // Las tres primeras checklists de su colección: la Publicada (Hielos) abre su página del
+    // sitio; Nebuloso va después, solo en el índice.
     await expect(
-      panel.getByRole('link', { name: new RegExp(indexChecklists.published.name) }),
-    ).toHaveAttribute('href', `/${indexChecklists.published.slug}`)
+      panel.getByRole('link', { name: new RegExp(seedChecklists.hielos.name) }),
+    ).toHaveAttribute('href', `/${seedChecklists.hielos.slug}`)
+    await expect(panel).not.toContainText(indexChecklists.published.name)
     // Los Dofus salen de la colección de guías de Dofus: los tres sembrados, en su orden.
     await expect(panel.locator('.art-grid--eggs > li')).toHaveCount(3)
     // El que aún no tiene guía publicada no es un enlace.

@@ -137,6 +137,23 @@ describe('Checklists para ir a por tu Dofus', () => {
     expect(markup).not.toContain('class="amount"')
   })
 
+  it('solo las tres primeras del menú: Torre elige cuáles al ordenarlas', () => {
+    const more = html(
+      <ChecklistsSection
+        checklists={[
+          ...checklists,
+          { name: 'Rush de todos los Dofus', slug: 'rush', href: '/rush' },
+          { name: 'Checklist de progresión', slug: 'progresion', href: '/progresion' },
+        ]}
+      />,
+    )
+    expect(more.match(/<li/g)).toHaveLength(3)
+    expect(more).toContain('Dofus Púrpura')
+    expect(more).not.toContain('Rush de todos los Dofus')
+    expect(more).not.toContain('Checklist de progresión')
+    expect(more).toContain('--n:3')
+  })
+
   it('cada tarjeta lleva su slug como clave, no el nombre', () => {
     const section = ChecklistsSection({
       checklists: [

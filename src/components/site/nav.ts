@@ -93,6 +93,16 @@ export interface ChecklistNavItem {
   image?: GameImage
 }
 
+/**
+ * Las checklists a la vista en la portada y en el panel de Dofus: las primeras del menú, en el
+ * orden de Torre, así que él elige cuáles al ordenarlas. Las demás están en /checklists, el pie
+ * y la búsqueda.
+ */
+export const FEATURED_CHECKLISTS = 3
+
+export const featuredChecklists = (checklists: ChecklistNavItem[]) =>
+  checklists.slice(0, FEATURED_CHECKLISTS)
+
 /** Una clase o una mazmorra de siempre, con el slug de su página en la web de Torre. */
 export type SectionLink = NavLink & { slug: string }
 
