@@ -86,6 +86,8 @@ sources:
     resource: repo://src/migrations/20261118_183424_table_block.ts
   - id: openwiki-source-a0dcc61ac4366891f6cca3ba
     resource: repo://src/migrations/20261118_201912_achievement_objectives.ts
+  - id: openwiki-source-a331719c7f25e94cf8d965c3
+    resource: repo://src/migrations/20261129_164340_checklist_step_sections.ts
   - id: openwiki-source-c306fbe28866186a2df852b4
     resource: repo://src/migrations/index.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -104,10 +106,10 @@ sources:
     resource: repo://tests/unit/database-url.test.ts
   - id: openwiki-source-da43a4e7d1afe009d8ad52b0
     resource: repo://tests/unit/migration-needs-group-select.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-11-30T11:00:23.654Z
 ---
 
 # Database and migrations
@@ -174,7 +176,7 @@ This means E2E and CI exercise the same path as production: an empty database pl
 
 ## Migrations
 
-Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are fifty-three today:
+Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are fifty-four today:
 
 - `20261103_030359_initial` creates the `users`, `users_sessions`, `media`, `media_variants`, `media_locales` and Payload system tables (`payload_kv`, `payload_locked_documents`, `payload_preferences`, `payload_migrations` and their relation tables).
 - `20261104_070541_quests` adds the [quests collection](../cms/collections.md): `quests` with a unique index on `dofus_id`, `quests_locales`, `quests_rels` (for `prerequisites`), `quests_start_positions` and `quests_start_positions_locales`, plus a `quests_id` column on `payload_locked_documents_rels`. Its `down` drops all of them. It does not drop the `payload_locked_documents_rels_quests_fk` constraint separately, because `DROP TABLE "quests" CASCADE` already removes it and a second drop would make the rollback fail.
@@ -227,6 +229,7 @@ Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`
   - `20261118_173121_content_updated_at`: `content_updated_at` on `quest_guides`, `achievement_pages`, `dofus_guides`, `checklists` and `pages` and `version_content_updated_at` on their version tables. Versions do not record who wrote them, so the starting date cannot tell Torre from a script: `backfillContentDate` gives each published document the date of its latest published version (or its own `updated_at` when none is left) and copies it to its versions, so the preview shows the same date. From then on only a person publishing moves it (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
   - `20261118_183424_table_block`: the table block's tables (`*_blocks_table`, `_columns`, `_rows` and `_rows_cells`, each with `_locales`, and their version twins) for every collection that offers it (see [Guide body blocks](../cms/blocks.md)).
   - `20261118_201912_achievement_objectives`: `achievements_objectives` and its `_locales` table for the objective names, and a localized `description` column on `achievements_locales` (see [Achievement data model](../achievements/achievement-data.md)).
+  - `20261129_164340_checklist_step_sections`: localized `section_title` and `section_intro` columns on `checklists_steps_locales` and its version twin, for the sections of a checklist's step list (see [Checklist data](../checklists/checklist-data.md)).
 
 Every migration must roll back cleanly: if a `down` fails, a bad deploy has no way back. `tests/integration/migrations.test.ts` checks this. It runs the Payload CLI, `pnpm payload migrate:down` and then `pnpm payload migrate`, against the integration database with `DATABASE_CONNECTION=direct`. `migrate:down` reverts the last batch, which in the test database is every migration, newest first, and `migrate` applies them again, so the database ends as it started; the test asserts the output names the latest migration (the last entry in `src/migrations/index.ts`). Before rolling back it saves a checklist with a segment and an achievement row that use enum values added by later migrations (a «Nota» segment, an achievement «Hasta una misión»), because reverting the migration that added a value must not fail on rows that use it. It uses the CLI because Payload imports migration files with Node, not Vitest. It avoids `migrate:refresh`, which in Payload 3.92 rolls back oldest first and fails. When a command fails, the test rethrows with the CLI's stdout and stderr so the Postgres error is visible. Starting the CLI twice can pass the suite's 30 s default on a loaded machine, so this test has its own 180 s timeout.
 

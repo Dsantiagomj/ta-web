@@ -34,10 +34,10 @@ sources:
     resource: repo://tests/integration/import-dofus-guides.test.ts
   - id: openwiki-source-97156998ae416ce7b748cfeb
     resource: repo://tests/integration/import-dofus-items.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-11-30T11:00:23.654Z
 ---
 
 # Importing Torre's Dofus guides
@@ -61,7 +61,7 @@ Without `--apply` nothing is written: no guide, no media file, no item. The item
 ## Pipeline
 
 1. **Catalog.** `DOFUS_CATALOG` (`scripts/import/dofus-guides/catalog.ts`) lists every Dofus of Torre's `/guias-dofus` page in her order: slug (the same as on her site), name, whether her site has a page, tag (`primordial`, `event` or none), level, color, the DofusDB item ID of the Dofus, optional aliases and an optional checklist. It was copied from the guides embed manifest of silvestre-checklist. After the import, all of it is edited in the panel. `DOFUS_INDEX_INTRO` is the intro text of her index page.
-2. **Download and parse.** For each entry with a page, the script fetches `https://www.torrentearcano.com/<slug>` (30 s timeout) or reads the local file, and `parseDofusGuide` (`scripts/import/dofus-guides/parse.ts`) turns the HTML into data: prerequisites, the Necesitarás groups (quantity, name and note per row, with the rows nested under another row), the intro, the achievements, metalogros and quests in order with the notes between them, the rewards, the YouTube video, the checklist banner and, for step-by-step guides such as the Piñata de pino, the body paragraphs and screenshots. Bold text and links are kept as segments. A page with no content returns null, and the Dofus stays `preparing`.
+2. **Download and parse.** For each entry with a page, the script fetches `https://www.torrentearcano.com/<slug>` (30 s timeout) or reads the local file, and `parseDofusGuide` (`scripts/import/dofus-guides/parse.ts`) turns the HTML into data: prerequisites, the Necesitarás groups (quantity, name and note per row, with the rows nested under another row), the intro, the achievements, metalogros and quests in order with the notes between them, the rewards, the YouTube video, the checklist banner and, for step-by-step guides such as the Piñata de pino, the body paragraphs and screenshots. Bold text and links are kept as segments. A page with no content returns null, and a Dofus created from it starts `preparing`.
 
    The parser drops nothing Torre wrote. A Necesitarás row without «1 x» still keeps its name and note («Varita pitusa.»). A row with links (emotes, quests) is never an item. A second list inside a list item, whose title was lost on Torre's page (the Dorigami's «Combates:»), goes after the item at its level instead of under a heading that is not its own. In a quest list, a line that is neither a quest nor a link is kept as a note in its place and reported; a quest without a guide stays in the list without a link and is reported too.
 3. **Game data for the groups.** Before loading, the script fetches DofusDB's job names and the achievements that «Logro:» rows name, so Necesitarás rows can be classified (below).
@@ -108,7 +108,7 @@ The database only holds the items quests use, so most Dofus and many Necesitará
 
 ## Creating and re-running
 
-The fields the import owns are listed in `IMPORTED_FIELDS`: the Dofus item, name, order (the catalog position), state, level, tag, color, aliases, prerequisites, needs, rewards, intro, parts, body, video, video poster, checklist and original URL. Everything else, and the slug, belongs to Torre.
+The fields the import owns are listed in `IMPORTED_FIELDS`: the Dofus item, name, order (the catalog position), level, tag, color, aliases, prerequisites, needs, rewards, intro, parts, body, video, video poster, checklist and original URL. Everything else, and the slug, belongs to Torre. `state` is set only when the guide is created; after that it is Torre's, even if his Squarespace page gains or loses content, so a rerun never changes it.
 
 - **New guide**: created as published, with `state: published` when Torre's page had content and `preparing` otherwise. The data the import wrote is saved in the hidden `importSnapshot` field.
 - **Existing guide** (found by slug, drafts included): each imported field is compared with what is stored, after `comparable` removes row IDs, empty values and the defaults that fields added later give to what was already stored (`ADDED_DEFAULTS`: «Misiones de su página de logro» checked and an empty own quest list, which are not Torre's edits), and sorts keys (Postgres stores rich text as jsonb, which reorders keys).

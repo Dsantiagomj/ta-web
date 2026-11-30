@@ -4,12 +4,18 @@ title: Legacy redirects, sitemap and robots.txt
 description: How old Squarespace URLs are answered with a 301, 307 or 410 by src/proxy.ts from one validated table, how the generated stubs section is rebuilt, what /sitemap.xml lists and how it is cached, and what robots.txt says in each environment.
 tags: [seo, redirects, proxy, sitemap, robots, cutover]
 sources:
+  - id: openwiki-source-5b54a58d1b51cd490b0e7162
+    resource: repo://package.json
+  - id: openwiki-source-82f1b32e478d5fc16ad98ce4
+    resource: repo://scripts/fix-lost-letter-slugs.ts
   - id: openwiki-source-7ad9a198e69c253980868284
     resource: repo://scripts/redirects/build-stub-redirects.ts
   - id: openwiki-source-fafd2870de82b70071978944
     resource: repo://scripts/redirects/stub-map.ts
   - id: openwiki-source-394f592b7129d91f3031a0e2
     resource: repo://scripts/redirects/stubs.ts
+  - id: openwiki-source-11d341d71890919314cfb155
+    resource: repo://scripts/slugs/lost-letter-slugs.ts
   - id: openwiki-source-14ca87abed0f0ffc69067570
     resource: repo://src/app/(frontend)/%5Bslug%5D/redirect-data.ts
   - id: openwiki-source-e662deaf5fc4b6bc8b7128a5
@@ -32,6 +38,8 @@ sources:
     resource: repo://src/lib/redirects/gone-page.ts
   - id: openwiki-source-c60c97b53b228e22a84074aa
     resource: repo://src/lib/redirects/legacy-urls.json
+  - id: openwiki-source-259062e53093f9093f8068ab
+    resource: repo://src/lib/redirects/lost-letters.ts
   - id: openwiki-source-4d67b0f7b982e950838bad5a
     resource: repo://src/lib/redirects/queries.ts
   - id: openwiki-source-2d620fc50059960f72ea2ef8
@@ -54,10 +62,14 @@ sources:
     resource: repo://src/proxy.ts
   - id: openwiki-source-a976bd3068a0e57bcc18a4a6
     resource: repo://tests/e2e/redirecciones.spec.ts
+  - id: openwiki-source-5499b0246aea502e21e3ff29
+    resource: repo://tests/integration/lost-letter-slugs.test.ts
   - id: openwiki-source-a1af73d9f0a035c2bd1e32e3
     resource: repo://tests/integration/slug-redirects.test.ts
   - id: openwiki-source-ce5bd0fd9f05fa81040e778e
     resource: repo://tests/unit/legacy-redirects-proxy.test.ts
+  - id: openwiki-source-76b373a8d442ad4c95cdc9d3
+    resource: repo://tests/unit/lost-letters.test.ts
   - id: openwiki-source-0c8031c037c760eff8d2923b
     resource: repo://tests/unit/redirect-table.test.ts
   - id: openwiki-source-299f708a96902b808ff05ee6
@@ -68,10 +80,10 @@ sources:
     resource: repo://tests/unit/slug-redirects.test.ts
   - id: openwiki-source-bdd83d0bfa58ad00bbe25676
     resource: repo://tests/unit/stub-redirects.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-11-30T11:00:23.654Z
 ---
 
 # Legacy redirects, sitemap and robots.txt
@@ -92,7 +104,7 @@ Each top-level key is a section:
 Today there are three sections:
 
 - **`hubs`** (B-06, kept by hand): old hubs such as `/home`, `/index` and `/inicio-20` go to `/`, and `/logros` goes to `/metalogros`. The data pages behind the old embeds (`/checklist-silvestre-datos`, `/checklist-hielos-datos`, `/checklist-nebuloso-datos`) held the whole checklist and now go to their checklist. Test copies (`/wip`, `/hielos-test`, `/pruebas`), `/cart` and `/subscribe` answer `410`; `/subscribe` stays gone until member accounts exist (D-01).
-- **`metalogros`** (B-05, kept by hand): each `/metalogro-<x>` goes to the anchor of its panel on the metalogros index, `/metalogros#<x>`. `/metalogro-alineamiento-misiones` also goes to `#alineamiento`, and `/metalogro-misiones-principales`, which Torre links from his guides, goes to the world quests, `#misiones-de-mundo`. `/metalogro-krosmoz` joins when that metalogro exists (S-08).
+- **`metalogros`** (B-05, kept by hand): each `/metalogro-<x>` goes to the anchor of its panel on the metalogros index, `/metalogros#<x>`. `/metalogro-alineamiento-misiones` also goes to `#alineamiento`, and `/metalogro-misiones-principales`, which Torre links from his guides, goes to the world quests, `#misiones-de-mundo`. `/metalogro-montaa-de-los-koalaks`, whose «ñ» Squarespace dropped, goes to the corrected anchor `#montana-de-los-koalaks` (see [Slugs that lost a letter](#slugs-that-lost-a-letter)). `/metalogro-krosmoz` joins when that metalogro exists (S-08).
 - **`stubs`** (B-04, generated, `permanent: false`): Squarespace's empty stub pages, sent to their achievement page or answered with `410`. See [The stubs section](#the-stubs-section).
 
 The rules, also in AGENTS.md (Redirects):
@@ -164,6 +176,16 @@ The legacy table is code; slugs Torre changes after cutover live in data. When a
 - **The collection.** `redirects` (`src/collections/Redirects.ts`, «Redirecciones» in «Ajustes») lets Torre see and edit the rows; anyone reads it, panel accounts write it. `validateRow` lowercases both slugs, rejects an invalid slug or one the legacy table owns (`redirectProblem`), rejects a loop, rejects a `from` that a published page still uses (the page would always win), and shortens the target to the end of any chain (`chainEnd`: A → B with B → C is saved as A → C). `collapseChains` then points rows that led to this row's `from` at its `to`, so the table has no chains. Every change expires the `redirects` cache tag.
 - **Answering.** `/[slug]` consults the table last, only when nothing published has that slug: `redirectOrNotFound` (`src/app/(frontend)/[slug]/redirect-data.ts`) reads all rows as a visitor through `unstable_cache` under the `redirects` tag (600-second `revalidate`), follows the chain with `redirectTarget` (null on a loop), and calls `permanentRedirect` (308) to `/<target>`, or `notFound()`. So an old row never hides a page. See [Request pipeline](../architecture/request-pipeline.md).
 
+## Slugs that lost a letter
+
+Squarespace dropped the «ñ» from addresses instead of turning it into «n» (doña → `doa`, montaña → `montaa`), and the import kept those slugs, so there are addresses such as `/la-camarera-doa-claudia`. `src/lib/redirects/lost-letters.ts` holds the pure rule and `pnpm slugs:lost-letters` applies it.
+
+- **The rule.** `lostLetterFix(slug, title)` compares the slug with its title word by word: a slug word that is a title word without its «ñ», «ü» or «ç» (`LOST_LETTERS`; Squarespace did convert accented vowels) is replaced by the slugified word with the letter («doa» → «dona»), and the rest of the slug stays, because Torre picked some slugs by hand that differ from the title. `lostLetterForm` gives the opposite, the slug as Squarespace would have left it, and `slugAliases` returns both other forms of a slug, so the metalogros index accepts an old anchor and a new one while the data changes (see [Metalogros index](../achievements/metalogros-index.md)).
+- **The report.** `pnpm slugs:lost-letters [--apply] [--only <slug,slug>] [--remote] [--production]` (`scripts/fix-lost-letter-slugs.ts`, logic in `scripts/slugs/lost-letter-slugs.ts`) walks the latest version of every document of the collections with a public slug (quest guides, achievement pages, metalogros, Dofus guides, checklists, standalone, class and dungeon pages) and lists each slug the rule explains, with its fixed form, the letters it lost and whether it is published, published with a pending draft, or a draft never published. A fix conflicts when the fixed slug is already another document's address, already the source of a `redirects` row, or not a valid slug; it also lists the rows of `legacy-urls.json` that point at the old slug, which would become a chain. Slugs that differ from their title for no lost letter count as hand-picked, and one whose word is the lost form of a word in another title is listed apart as a suspect to review. It refuses remote and production databases without their flags and, without `--apply`, changes nothing.
+- **Applying.** With `--apply` (or only the slugs given to `--only`) it changes the slugs without a conflict. A published document is published again with the fixed slug, so the slug move hooks store «old → new» in `redirects` and shorten any row that pointed at the old slug, leaving no chain. With a pending draft only the draft changes, and the address moves when Torre publishes it. A draft never published is listed and left alone: a row to a page that does not exist yet would count as a served address (`readLiveSlugs`), so Torre's links to the old address would stop going to Squarespace and give a 404. A metalogro gets no row, since its slug is an anchor and the island accepts the old one. A second run changes nothing.
+
+The delta import follows these `redirects` rows from each Squarespace slug to its current one, so a fixed page is not taken for a new one (see [Inventory and delta import](../data/delta-import.md)).
+
 ## `/sitemap.xml`
 
 `src/app/sitemap.ts` is `force-dynamic`, like `robots.txt`: the build has no database. `sitemapEntries` (`src/lib/seo/sitemap.ts`, pure code) lists, with absolute URLs on `SITE_URL` and no duplicates:
@@ -183,9 +205,11 @@ The home page also sets its canonical URL to `/`, without the query string.
 
 ## Tests
 
-- `tests/unit/redirect-table.test.ts`: `buildLegacyTable` (301 and 410 merged across sections, 307 with `permanent: false`, repeated sources, chains, non-slug sources, reserved routes, off-site and backslash or whitespace targets), `loadLegacyTable` falling back to an empty table, `isLegacySource`, `legacyKey`, `lookupLegacyUrl`, and the real file: it builds, each section has a description, the hubs and metalogros go where expected with 301, the stubs use 307 or 410, a pending stub has no row, and pages still on Squarespace are not redirected.
+- `tests/unit/redirect-table.test.ts`: `buildLegacyTable` (301 and 410 merged across sections, 307 with `permanent: false`, repeated sources, chains, non-slug sources, reserved routes, off-site and backslash or whitespace targets), `loadLegacyTable` falling back to an empty table, `isLegacySource`, `legacyKey`, `lookupLegacyUrl`, and the real file: it builds, each section has a description, the hubs and metalogros go where expected with 301 (the koalaks metalogro to its corrected anchor), the stubs use 307 or 410, a pending stub has no row, and pages still on Squarespace are not redirected.
 - `tests/unit/legacy-redirects-proxy.test.ts`: the proxy's 301 without the query and with the public origin, the stub's 307, the metalogro anchor, case and trailing slash, the 410 page, pass-through, `noindex` on redirects in dev, and the 410 page's standalone markup, left alignment, system fonts, filled primary button and colors of each free theme in both modes, Amakna dark by default, following the visitor's theme and mode, and Amakna for Ocre.
 - `tests/unit/stub-redirects.test.ts`: stub matching and the generated section.
+- `tests/unit/lost-letters.test.ts`: `lostLetterFix` (the «ñ», «ü» and «ç», a hand-picked prefix, several words, slugs already right or hand-picked, other accents untouched, no title) and `lostLetterForm`.
+- `tests/integration/lost-letter-slugs.test.ts`: the report without changes, hand-picked slugs not listed, a conflict with another page, a published page republished with a redirect from its old slug, a row to the old slug repointed, a never-published draft left alone, a pending draft changed, a metalogro changed without a row, `--only`, and a rerun changing nothing.
 - `tests/unit/slug-redirects.test.ts` and `tests/integration/slug-redirects.test.ts`: following chains and loops, row validation, when a save moves an address, and the hooks writing, updating and releasing rows on real publishes.
 - `tests/unit/sitemap.test.ts`: the entries (home, indexes, published pages), drafts and «En preparación» left out, no panel or API, per-page and per-index dates, no table sources, no duplicates.
 - `tests/unit/robots.test.ts`: `robotsFor` in and out of dev, the sitemap pointer and the production failure without `NEXT_PUBLIC_SITE_URL`.

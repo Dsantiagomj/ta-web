@@ -4,6 +4,8 @@ title: Panel dashboard and editing aids
 description: The panel features that help Torre work - the «Pendiente» dashboard that replaces Payload's collection grid, the panel guide at /admin/guia and a line per collection, the one-line «En la web» publish status, three live preview sizes, tabs on long forms, labelled rows, the checklist step outline and step and objective pickers, the color picker, and the accessibility names added to Payload's controls.
 tags: [payload, admin, panel, dashboard, accessibility, checklists]
 sources:
+  - id: openwiki-source-54dc13df301cba186b948930
+    resource: repo://src/app/(payload)/custom.scss
   - id: openwiki-source-438bb70bf26a27989fd9c6f6
     resource: repo://src/blocks/TableBlock.ts
   - id: openwiki-source-708be0163b21a8d064e79c3c
@@ -58,10 +60,12 @@ sources:
     resource: repo://tests/e2e/panel-ola2.spec.ts
   - id: openwiki-source-993f89ea470e9a6cd87d8250
     resource: repo://tests/e2e/panel-refrescos.spec.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+  - id: openwiki-source-13da69c9d02eeca5519249d5
+    resource: repo://tests/unit/admin-step-outline.test.ts
+generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-11-30T11:00:23.654Z
 ---
 
 # Panel dashboard and editing aids
@@ -136,7 +140,7 @@ The «Tabla» block carries a «Pegar desde una hoja de cálculo» box (`TablePa
 
 ## Checklist step tools (A-18, A-19)
 
-- **Step outline.** `StepOutline` is a UI field above the steps: one line per step with buttons to move it up or down, and Alt with the arrow keys (or Home and End) when it has focus. It moves the form rows like the drag handle does, so each step keeps its stepId and nothing changes until saving. It reads the steps from Payload's form state (`src/lib/admin/step-outline.ts`) and re-renders only when what it shows changes.
+- **Step outline.** `StepOutline` is a UI field above the steps: one line per step with buttons to move it up or down, and Alt with the arrow keys (or Home and End) when it has focus. It moves the form rows like the drag handle does, so each step keeps its stepId and nothing changes until saving. It reads the steps from Payload's form state (`src/lib/admin/step-outline.ts`) and re-renders only when what it shows changes. A step that opens a section of the step list shows the section title in bold above its name, and the line's accessible name starts with it, so Torre sees where each section starts while reordering (see [Checklist data](../checklists/checklist-data.md)).
 - **Step pickers.** `StepRefField` replaces copying a stepId in «Pasos que termina», «También termina», «Avanza los pasos» and «La termina el paso»: steps are picked by name, every step but the field's own. It still stores stepIds. A new step can be picked before saving, because its stepId is born with the row. A chosen id that is no longer a step stays listed so it can be removed.
 - **Stop objective picker.** `StopObjectiveField` lists the objectives of the stop's quest by text, numbered from 1, stage after stage, loaded from the API. It stores the same index from 0. The saved value always shows and can be cleared, also while loading or when it is no longer in the quest, and the field says when the quest has no objectives yet or loading failed.
 

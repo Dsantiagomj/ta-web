@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5b1eead076929e52e76926f566faacb7d91ca38f6a636d84ecd78b5b9a6502db",
+  "pageVersion": "sha256:120a59a088c85bf51eff4cf891e24ee4e95eaa0bd85bbe4beb65a3231c93e8a1",
   "claims": [
     {
       "id": "claim_37b13ecf9b5544928a36841765b9fae7",
@@ -287,10 +287,28 @@
           "version": "repo-lines-v1:sha256:070e873ed6be5bf78026ca4ead250ce746cde890b798570825804f98a4b0a19a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1OTAwZmQzMmVjMjQwNGQ5YWMyZGNiYzZhOTIzODVmNzgxNjk0MTFmOTVhN2YwMTY4ZDg0OTUwZDU5YzY2ZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4ZGNlNGVmOGJjYWVmYjhmMTlhMDNkNjMxNjUyNTNmZDA3OWQ2Yjk0N2VkM2ZhMTY1OTA1Njk1ZWJlOGYxYjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmMjVmN2QxYTYyNzRjMjg3YzYyYWE1NzBhYWU5NGQ4Nzg3MTRiN2IxMGMwNmFkNmI2ZDg5OWRiN2Q0NGZiMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyZDdlOTAxYmFhZThjZTQzMTBhMzc2NjQ5YjZiMDY5Nzc5ZDZlZDhjMWI1NTk4MTI5ZWQzMzZhZDlhNDUyYzkifQ"
         }
       ]
+    },
+    {
+      "id": "claim_6adc4f5cfa604d14b7b53b9d96cc8fd7",
+      "statement": "Resetting a checklist's items erases, through ownedInChecklist, the items marked for its steps and the items of its «Objetos» totals marked whole or for its prerequisites (#pre), and the reset dialog counts items with the same function.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/progress-ui.ts#L281-L285",
+          "version": "repo-lines-v1:sha256:05c53300258e4b03c828a02c054ead29abfcf62826daba0f33cf00dc8bed964f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2VlZmQwMDcxMjVlZDc5ZmNlMzhhYjkxOTJlMDg1ZDBlMTQ5ODVhMGE4MDkzNzNkZjhmNWQ5ZDMwNzFkOWIwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmY0MDFmZjIyN2E1YjlhNjE3ZTExY2I5MTg5ZjMxNmU2YWQ5ZDc2NWFjODhhNmI1NjI1ZTc5MDYxMTUyNGYwMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjEyYmM3N2YxODk1MzJlNjQwNzFjODFiNDI3ZjBiMmI2NDRjYTRlOTQ5NDliY2VhOTlkZGRiNjJkODU3OWQ4NCJ9"
+        },
+        {
+          "resource": "repo://src/lib/checklists/progress/engine.ts#L556-L597",
+          "version": "repo-lines-v1:sha256:bf6e5e9a44d3e6dbc5330c5e14d804b738fd6c422cd57458155f5c292b304a68:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1M2Y3NWVlZjI1MjkwMWIzNTc4ZGYxY2JkMWY4MWIxNzdmMDg5MmVmMTI3NjQyMzZhYWEzNTFkMWFmYTVjMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/checklist-progress.test.ts#L375-L390",
+          "version": "repo-lines-v1:sha256:54893d98ed395e866f22cea256bb7db81cc04d462e60d32aafeb2a63a01378aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MDZiNTg3MDVkNmIzNjQ0MTRmYjhkNjU4MDdiZTk1YmU3MjZiOTFkNzE5MTg2ZjhjZjBmY2E5MWEwZTBlOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwMWM2ODExNzdlOGQ1NjYwYTYzZTJkMjM4MmJiMGFmNTdjZjFmNDI1Mjc2ZmJiMzc2YTM4NWU4NDI1NTlhOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlYzk4NmEzMTQxYzM5NGIxNTdmMzYwOTVlNTY2MTMxOGU3NjQyMjI4YWU0MjFmMWFiMmY2MGFjZDQ1NGM3ZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzZWY5N2E5YTc0MmZhZDE2MmVlNDkwODQ5OWFlZjQ2MzY3ZjVkMDQwMDM1YTI3OTNkYWEwNjBjYTQ4NjgzNGEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-21T11:13:26.962Z"
+    "at": "2026-11-30T11:00:23.654Z"
   }
 }

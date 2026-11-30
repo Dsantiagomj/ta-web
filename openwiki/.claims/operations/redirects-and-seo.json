@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a7b05662edfc59a2b0984104c5eedd7b066b45d1ec90f784afbe6f99a7f98db1",
+  "pageVersion": "sha256:803bcb59f7140d9f10ccae1c348c8d863c19901a1bb0c2e87935a3384c7cca3d",
   "claims": [
     {
       "id": "claim_71d31459773d4adb9c99087735a1162c",
@@ -100,11 +100,11 @@
       "evidence": [
         {
           "resource": "repo://src/lib/redirects/legacy-urls.json",
-          "version": "repo-file-v1:sha256:e21a3ac51df8ad64df47031e6cc8440e483d8a75c9adbd436821e73ab4c3fbc3"
+          "version": "repo-file-v1:sha256:c8e2f223d7c576a04d2e7d3f481421836698417c38b789f27d6f318109dfbc90"
         },
         {
-          "resource": "repo://tests/unit/redirect-table.test.ts#L154-L252",
-          "version": "repo-lines-v1:sha256:44a64d9db276cbc9c3140b64db7f8c11e7e2e59301b4be4cc0d276c7ecea38d7:eyJzZWxlY3RlZExpbmVDb3VudCI6OTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNWEwYWFjMTQ2Y2FjZDM5YTM4YzM5MTIzMWEzNzA0YWRiNTY4MGYzNGNlZjkwYWE5YzJkZWQ5N2VlYjA5MmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiMmNkNjNjODZjNWZiZjZjMjU4N2U4NGIyNTM4ZDEzMDQ1NWRmOGE1YjFjMDk4MmRiMGIxZWM0YzliMGYxOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjODllYWYwZmZhOTc1ZDhlNzk2NTAzMGY3YmJkOWVmOGI5NzA3ZTY1MDdiZmVmMjQ5NjU5MjMyYTYxYmE2Y2YifQ"
+          "resource": "repo://tests/unit/redirect-table.test.ts#L154-L262",
+          "version": "repo-lines-v1:sha256:c696c2b98af3bd792f3e7f9caf35e87cc57c421d79d83431546d30a925a8e611:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmYjVhMGFhYzE0NmNhY2QzOWEzOGMzOTEyMzFhMzcwNGFkYjU2ODBmMzRjZWY5MGFhOWMyZGVkOTdlZWIwOTJhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0YjJjZDYzYzg2YzVmYmY2YzI1ODdlODRiMjUzOGQxMzA0NTVkZjhhNWIxYzA5ODJkYjBiMWVjNGM5YjBmMTljIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2Yzg5ZWFmMGZmYTk3NWQ4ZTc5NjUwMzBmN2JiZDllZjhiOTcwN2U2NTA3YmZlZjI0OTY1OTIzMmE2MWJhNmNmIn0"
         }
       ]
     },
@@ -320,11 +320,11 @@
       "evidence": [
         {
           "resource": "repo://src/lib/redirects/legacy-urls.json",
-          "version": "repo-file-v1:sha256:e21a3ac51df8ad64df47031e6cc8440e483d8a75c9adbd436821e73ab4c3fbc3"
+          "version": "repo-file-v1:sha256:c8e2f223d7c576a04d2e7d3f481421836698417c38b789f27d6f318109dfbc90"
         },
         {
-          "resource": "repo://tests/unit/redirect-table.test.ts#L164-L214",
-          "version": "repo-lines-v1:sha256:0b1bd8f68b1dba5f7748f3717064b0b8a2e4f82af4b81320460242b060fd9fde:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0YzIxYjJiZjgwZTczMTNiYjA2MTU3MjIxODQwYzcwMDk4YWQ0YTMxMWY1N2M5NzkwNTcwOTQyZTNkZDRhNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDE3OGNjMzZiMmMyZDRiNmY5ZmY1OWY0Nzk0M2UzNDJhMzY3ZmU5YzVlMGY3Y2ExMzc1ZjA1NzM2MzZkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4ZmIxZDgxZDJmZGZjMjNiNWE4NmRjNjU3NTJjZGNhODJlMjMxNGQ4M2I1NTBiZGY4Y2MyMzliZGEyMTQ3YWEifQ"
+          "resource": "repo://tests/unit/redirect-table.test.ts#L164-L224",
+          "version": "repo-lines-v1:sha256:ac0e7b15fdcf8ef06eb6b289b10e5f17ffeacbb85fbbf9b69b8215285eeeb0e0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0YzIxYjJiZjgwZTczMTNiYjA2MTU3MjIxODQwYzcwMDk4YWQ0YTMxMWY1N2M5NzkwNTcwOTQyZTNkZDRhNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDE3OGNjMzZiMmMyZDRiNmY5ZmY1OWY0Nzk0M2UzNDJhMzY3ZmU5YzVlMGY3Y2ExMzc1ZjA1NzM2MzZkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4ZmIxZDgxZDJmZGZjMjNiNWE4NmRjNjU3NTJjZGNhODJlMjMxNGQ4M2I1NTBiZGY4Y2MyMzliZGEyMTQ3YWEifQ"
         }
       ]
     },
@@ -373,10 +373,78 @@
           "version": "repo-lines-v1:sha256:216373c6fd826ee91f2b6a5ad4a7fcbfa33dea858647bb816ca1aea8e282f7d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljNDU4ODlkNDI1ZjI1MWYxN2M1MDZlN2Y5NmE0MGE0NjJiNTAwMDIzMTk5YmM2M2FjYjBiZTIyODQyMDQ5NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_dff58a034c4b4c6bbdfb66b5f55f7f0a",
+      "statement": "lostLetterFix replaces each slug word that is a title word without its «ñ», «ü» or «ç» with the slugified word and keeps the rest of the slug; lostLetterForm gives the slug as Squarespace left it, and slugAliases returns both other forms.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/redirects/lost-letters.ts#L1-L97",
+          "version": "repo-lines-v1:sha256:5d968297d86b017d9179761cd49f002e53709605731e3608e7e812900ab79d11:eyJzZWxlY3RlZExpbmVDb3VudCI6OTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZDgzMjYwOTllZmRlOWQ5NWE4ZmYxYWI2NzhhMGRhNWI0Y2U3NzEyY2IwYWQ2MTQ4NTVlM2NkYjViMGViYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MzYzNDc5OWI2NjFmOThlNzU2M2FhOWIzYWRlMDc1MjA2MmY3OWY5OTU0ZDIyNzRjMjQ3ZDE1ZjA3MzQ4NzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://tests/unit/lost-letters.test.ts#L10-L70",
+          "version": "repo-lines-v1:sha256:1b30df2cb05e626886f00009eb2ba70d0b2f0a9f031d81a8e6f7912a19d8916d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2JkNjQ0ZWM5NWEzZjU4NDMxM2YzYjllMTg0MDBlZDRmZGE4ODc5Y2UzZWJlYzc3ZGM1Mzk1ZjM4NmJhMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0MzA2ZTFiMWViNTM3NWQ4ZjQxZTlmMTkwNTA2NDg4NjgwMTA1NTc4ZTkyYmNhZDEwMjM3ODBiYTc1MWZkOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxNjc3ZWUyZTIzN2E2NGQ2MzkwMjU5ODY2YzhiZjQxYjVmNjEyZWE4ODI5YzJkOWEwNWJjMzc1ZWEwNzUyZDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_16e6a353e3b34e6da920dd02d7eb7956",
+      "statement": "pnpm slugs:lost-letters reports the slugs a lost letter explains in every collection with a public slug, with conflicts, legacy rows pointing at the old slug and suspects, refuses remote or production databases without their flags, and changes nothing without --apply.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L66-L66",
+          "version": "repo-lines-v1:sha256:2e675bb2ed44747eb1c32015cf5278ed6ef00b5823b8d5f709ab6d8015fd3495:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmU2NzViYjJlZDQ0NzQ3ZWIxYzMyMDE1Y2Y1Mjc4ZWQ2ZWYwMGI1ODIzYjhkNWY3MDlhYjZkODAxNWZkMzQ5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmU2NzViYjJlZDQ0NzQ3ZWIxYzMyMDE1Y2Y1Mjc4ZWQ2ZWYwMGI1ODIzYjhkNWY3MDlhYjZkODAxNWZkMzQ5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGE3ZmMxMjE5M2JhOGNmM2QxYmEzOTU1OTliZmZkNmNmMWI1NzFmNTVkOWZiMjBlOWNmNDRhMjFjY2QxMTg0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjEzZmQ3MDU4MDM2ZWM3MTllMjI3NGMyMTA5YTVlY2FkZTgzNjg2N2U1ZTMyNTdiYmUyNzBmOGU2YzgyMWVlMSJ9"
+        },
+        {
+          "resource": "repo://scripts/fix-lost-letter-slugs.ts#L1-L42",
+          "version": "repo-lines-v1:sha256:73159c7efac777bb9328ed8ae0d0ea2fb146d6d5978eac12ead2d3510f1c7965:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxNTkwMWQzODY4OTIzOTA3Y2I3NDQ0NjE0NTgyNjExYzdkYjNhMDkxZWM5YTI3OTcxYzcwZGNlNzg2ZWJiNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2ZDAyOWMzZTI2M2U2MzEyYTM2NGJiZTNkMThiYWUzZmIwZDgxYWZjY2FlYjZlN2Q0NDc5N2FjZjdiODA4YjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgifQ"
+        },
+        {
+          "resource": "repo://scripts/slugs/lost-letter-slugs.ts#L147-L210",
+          "version": "repo-lines-v1:sha256:dbe1e61f05e165fec24c92a0b02e54fa81a29358a996da0a9cbf5c27972e7ab2:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiNTUxMDE1MDY1MGU3MTdkN2Q5ODZjODMwMTk0MWFmMjM4YjhkZjljNzE1YzBmMTMxNWMwOGIwNTVjMWQ5ZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlYmFkZTgwNzAwN2ZhZWQxOTJkZjIyNDBkOWNlY2NmODI5OGQwOGY0ZjA2YTFkMjM1NzFiZGYyNmEzY2NhZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlYmUzZmVmYzRjMjIwNTllZmI5NmIwY2ZjNTEwZjJhYzU2OTI0ZTg5MmRjYzE0NWY3ZmMxOGI1N2Q5ODg3MTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3ZmI1MDJhNDU0YzBlODM1ZjI0ZjcxNGQxNGFhNTlmN2FiYjRhODk0ZGYyODUwNzg3NWI1Nzk5NzA2ZWQzY2YifQ"
+        },
+        {
+          "resource": "repo://scripts/slugs/lost-letter-slugs.ts#L20-L75",
+          "version": "repo-lines-v1:sha256:e77d146c3d6ca73801730d2b706bcf259cb993387e90e81966b71a8593f41296:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MGQ4MDY1NDZjOWExZTM5YTYzYjc2YjYyOWEyOWYwYjA0YmQ3NmRhNjJhNDk3MjhmZjJhMWEzOGQzYmMzMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyMWJmZDFkMjRmYzNmZGZlZGQ3YzM5OTdmZmE1MDVhZDRiMTc4MjljMjU5ZjU3MzgwOWI1MjUyNDBhZThiNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmYWVjOTAxMjc0OThjZjYwNzhmY2JhYTRhNTkwZDNjN2NiYjNjYjE3M2ZlMTIwZGQ4MzA2ODljZDA0ZjJjNTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2MDVhNWRmYThmY2Y1NzgyMDExMzczYzVjMjVmNmZkMTJiOTE0YThiYjk3MTdlY2ZhMTU2YzMzN2MxN2M1MDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e4b5b18f8be34b5aac62eedb6f61d04a",
+      "statement": "With --apply a published document is republished with the fixed slug so the slug move hooks record the redirect, a pending draft is changed without publishing, a never-published draft is left alone, and a metalogro changes without a redirects row because its slug is an anchor.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/slugs/lost-letter-slugs.ts#L1-L12",
+          "version": "repo-lines-v1:sha256:ab79e05621b7a7022532665c6b7f014391e3d09d4f50c5c72e29d4638de173c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0Zjk4NDc5YWEwYTYyZWQxOWJiNWI3OTA3OTU2ZDk4MDVhZDIwMDkzYzRlOTdlNDYwZjI4MTlhMzllMTQzNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlNzhiZDYxZTBlMGMzYTY2ZWUxZmEyYTM0OWNkY2E2NWFjYWE1ZDIxYzI4NzhjOTE5YzQyM2M0YjlkMmE2MTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkNzVmNmU4NDViODU0YWEzN2U5MjIwMmRhYjEwZDA5NmU0NTJjMzhiNjRlM2VhNmNjYjIyYjc3MGQ4NDBkMGUifQ"
+        },
+        {
+          "resource": "repo://scripts/slugs/lost-letter-slugs.ts#L209-L230",
+          "version": "repo-lines-v1:sha256:acba89dc9a59098aa7d4949268dad02660727213900c7f7be24aa72b62bbe4c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2N2EyNjcxODkyM2Y4YjlkMDc5ZGYwOTQyYmU1NGJhOGRiNzZmMGY3ZmFhOGFiOGExYTZhMWIwNWQyYjViNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhNTlkN2EwODBkOWI5NTc0NDYzMzNlMTc3NDViNGEwNzRlZmM5ZDRmOGZmY2Y0NzNkZDQyY2RjMDg2MTkwNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4YTlhN2ZiYmY2Y2ViMzk0MWZlNDUxN2VkOWJjNTdmNTBlZjZlYmMwM2YyYWU1NTM5MjIxODZhNmVmOGMxZWUifQ"
+        },
+        {
+          "resource": "repo://tests/integration/lost-letter-slugs.test.ts#L105-L210",
+          "version": "repo-lines-v1:sha256:67af1cca03db9bf717c7784d1a4a46dd18af83908b72fcd18c9c65bed41dddfb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1ODQ3MzlhMmU5MjIxYWE1NGNjNmFlNjg1MGE0NzIyM2M2NWM1ZjllYjBkZDkzMDBlOWIwN2ZkNDU5MzdjZDM3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMjM1MjU4OWMzNGQzYzYwNjg1OTMxYjZlY2M0ZDUwOTkxYTdjNTZjOGZiYTI4OTQxMTQ2NTc2OTAyNzJjYWMzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyNGNjNGQzYTUxZjhkN2U0YjhiOGM2ZjU4YjU5MjRiYjM2YmFkN2EwOWQ4OWE1MWQzMDk2N2VhZTVhNWNiMTNjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_ece20b096b224890bba0af3656d1b4f1",
+      "statement": "The metalogros legacy row for /metalogro-montaa-de-los-koalaks points at the corrected anchor #montana-de-los-koalaks.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/redirects/legacy-urls.json#L43-L43",
+          "version": "repo-lines-v1:sha256:42baf247817c6aa64ef86f3293fd31c694f917e39201a1e17a454e100cf41f45:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDJiYWYyNDc4MTdjNmFhNjRlZjg2ZjMyOTNmZDMxYzY5NGY5MTdlMzkyMDFhMWUxN2E0NTRlMTAwY2Y0MWY0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDJiYWYyNDc4MTdjNmFhNjRlZjg2ZjMyOTNmZDMxYzY5NGY5MTdlMzkyMDFhMWUxN2E0NTRlMTAwY2Y0MWY0NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjI5MGIwMzMwYjc1MDhmNDFmMTg3NzllMmEwNzdkYTVhN2I3YmZiOTAwZjhhOGRkZjNlNDRhOTg0ZjJlZWVkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODlhNmJhZjM3M2VjN2ViODAyNWZkYjEyMzk2M2RiODZhZDhhNThlY2NlYmI2YjY0OWQ1MDkyYzAzMmQxMGM2ZSJ9"
+        },
+        {
+          "resource": "repo://tests/unit/redirect-table.test.ts#L193-L212",
+          "version": "repo-lines-v1:sha256:a43e7cb66f480baf6ebd88edd2776a01ced2fec3579f391f0b6fe28f2a58e05f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkNjQ2ZTYzNjY2ZGEzMGI2MDUyMWY4NmQ1OTdjNzlkZjdhYjQ0ZDRmYjI1MmVhNTA0NTkzZTZjNmM4N2IxOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiNGE5NDY4NDFiYWFiY2QwZDVhNTUzODBkYTM2YmIzNDg2ZjA5NjNkZjUxNmEyZjA4YzhhNDVkMmU2NDcyNTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMGVjOWI3YWQ3YTFhZDk3MjVmNDM0YmM3ZjFlYmM3NmIwMjU3MWVjMjgyOTU2MmUxYzdjNjc1ZDhjYmM0MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzODBlZjViOWI2MDQ5Y2VlYjE5N2NjNWRlMjA2MmY3NTgzZjYwMWVkZDMzMDY5MGMzZDE1NmViOWM3NTJjODEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-20T11:20:16.585Z"
+    "at": "2026-11-30T11:00:23.654Z"
   }
 }

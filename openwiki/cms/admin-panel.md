@@ -20,6 +20,8 @@ sources:
     resource: repo://src/collections/locked-once-saved.ts
   - id: openwiki-source-d58a4d3cf178bb2fa2e94831
     resource: repo://src/collections/Media.ts
+  - id: openwiki-source-85b41a41ce498767de963f3a
+    resource: repo://src/collections/Pages.ts
   - id: openwiki-source-7a2723ea85824e431ff5eb54
     resource: repo://src/collections/QuestGuides.ts
   - id: openwiki-source-899ad2bd146eda3e8bb742c7
@@ -40,10 +42,12 @@ sources:
     resource: repo://src/migrations/20261114_011851_users_roles.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
-generated: { by: "claude-code", at: "2026-11-18T11:06:38.803Z" }
+  - id: openwiki-source-af04d6dd2bdf9fdf9c68bf97
+    resource: repo://tests/integration/panel-roles.test.ts
+generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-18T11:06:38.803Z
+    at: 2026-11-30T11:00:23.654Z
 ---
 
 # Admin panel for editors
@@ -90,6 +94,8 @@ Panel accounts (`src/collections/Users.ts`) have a `role`, `admin` or `editor` (
 | Create, delete and unlock accounts | No | Yes |
 
 `adminOrNotImported(marker)` builds the delete rule for collections that imports also fill: an admin deletes anything; an editor gets a `where` that matches only documents whose marker is empty (a blank `originalUrl` counts as empty). A duplicate drops the marker (`clearOnDuplicate`, a `beforeDuplicate` field hook), so the copy belongs to the editor who made it. An account without a role, such as a session from before roles, is not an admin (`isAdminUser`).
+
+The markers themselves are guarded by `importMarkerAccess` (`{ update: isAdminField }`): only an admin can change `originalUrl` or `importSnapshot`. An editor who emptied one through the API could otherwise delete what the import created, or make the next import treat the document as if it had no snapshot. Payload keeps the saved value when an editor sends another. The import writes without an account, and a copy still loses the marker through `clearOnDuplicate`. Quest guides, Dofus guides, checklists, achievement pages, standalone pages, class and dungeon pages and the checklists-index global all use it.
 
 **Account rules.** A new account defaults to `editor`. `firstAccountIsAdmin`, a `beforeChange` hook, makes the first account (created in `/admin` on an empty database) an admin, or nobody could manage the others. `keepAnAdmin`, a `beforeOperation` hook, refuses any delete or role change, single or bulk, that would leave no admin. It runs once per operation because Payload runs a bulk operation's per-document hooks in parallel, where a per-document check could let every admin go. The role is saved to the JWT. The login locks an account for 10 minutes after 5 failed attempts, pinned explicitly because dev is public. Migration `20261114_011851_users_roles` made every account that existed then an admin.
 

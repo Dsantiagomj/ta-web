@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:91dbe5b7a336a6b3b8ca8ee9f14ba4ae4472cd80545b6b5a6f472711b7ff8a64",
+  "pageVersion": "sha256:9f383c9abd5fa5a779508f193095a88c68a03aa72557033a4642e98433781207",
   "claims": [
     {
       "id": "claim_7b28f62adc5e40749aa22aeb92186936",
@@ -128,19 +128,19 @@
     },
     {
       "id": "claim_e5d336e7ce444af294dabf5b19f87af3",
-      "statement": "GET /vista-previa enables draft mode only for a valid slug, a panel user and a guide, achievement page, Dofus guide or checklist that user can see, answering 400, 401 or 404 otherwise, and redirects only to that page; POST /vista-previa/salir disables draft mode and redirects back with 303.",
+      "statement": "GET /vista-previa enables draft mode only for a valid slug, a panel user and a guide, achievement page, Dofus guide, checklist or standalone page that user can see, answering 400, 401 or 404 otherwise, and redirects only to that page; POST /vista-previa/salir disables draft mode and redirects back with 303.",
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/vista-previa/route.ts#L27-L40",
-          "version": "repo-lines-v1:sha256:e280e7e70bbb0d2c20d74b96dd18faa6152953c546cbe5de7e380050e5c76862:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmNTdlM2M2ZWViMjdmZjkwMzYwNTliNmNhZmQwODE3YWEwMWFkYWE3OWRmN2VmMTM2NmJmMWRkODllMDZhMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiYTU3ZWNmZDU0ZmFkOGNiY2I2MjQxYTQ3MWM2MTkxNmU2OTkzNmE5YjFhZWExMzE1NDlkNzNhNTA3YTgxYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:e280e7e70bbb0d2c20d74b96dd18faa6152953c546cbe5de7e380050e5c76862:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmNTdlM2M2ZWViMjdmZjkwMzYwNTliNmNhZmQwODE3YWEwMWFkYWE3OWRmN2VmMTM2NmJmMWRkODllMDZhMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxOTVmYjg2ZjM1NWM3M2ZiNjJhM2ZmMGEwMGZjZDM4OWE1OWYwMmQ5ZGQ0Y2E0ZThjM2Q0YmE5YWY1YmQ5YTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/app/(frontend)/vista-previa/salir/route.ts#L11-L30",
           "version": "repo-lines-v1:sha256:fbb34362fb818d9fa9e1c878ef7a9468363c74988c558c083a0b6aa8125e403c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjZThkNGExMWMxNzcwOWNmYzBlMjJlMjE2NGI5YmFhYjIzODE2YzI1YWY1ZDkyMjgzN2UwOWIwMjg1Nzc5OTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4NDAyNmRmNGNlYjM3ZjdjNWFlODU5M2Y5MTQwZDllYzM5OTY4NmJmODdjM2M1MDRjYjhhYTNjZGQ3YmNmYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/lib/guides/preview-target.ts#L1-L27",
-          "version": "repo-lines-v1:sha256:6a00ce1d671eb25e3dc41be0d4dced2d24e687b30100be97bc31a6231b3ab0ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5YWQ0Yzc1YmIzOTlhZTAxOTM0ZjYwZGQ0ODQ5YmIyYjJkOWUwMjk2OWU3M2IzMDNmNjFmYmJhMjE3ZDYxN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/guides/preview-target.ts#L1-L29",
+          "version": "repo-lines-v1:sha256:b59b012a4aa502d204869ecd36609e1b7cf333f88764fdf7b9b08875ad08af90:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5YWQ0Yzc1YmIzOTlhZTAxOTM0ZjYwZGQ0ODQ5YmIyYjJkOWUwMjk2OWU3M2IzMDNmNjFmYmJhMjE3ZDYxN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlMzE5YWQ2YWVhNzFhNzk1YTNkOTAxM2NlYmRlMmNlNWVjZDU4YjEzOGI1YjIyNTBjYWM4NGIzOTYyNmI0MDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
     },
@@ -178,11 +178,11 @@
     },
     {
       "id": "claim_77a21e6aec75430ebe02718216d2cedd",
-      "statement": "The guide E2E spec checks the header, Prerrequisitos and Necesitás side by side with Recompensas below and stacked on mobile, the start line without a render, dungeon notes with their boss, the breadcrumb, steps without numbers, a pair of step screenshots capped at 634px each, larger groups filling the row, the fight block, the next quest card, the full-width left-aligned column, the rewards bag by keyboard, without JavaScript and without horizontal scroll, the fullscreen viewer, SEO, 404 with noindex, reserved routes winning over /[slug], accessibility in Arcano dark and light, and that preview JavaScript never reaches visitors.",
+      "statement": "The guide E2E spec checks the header, Prerrequisitos and Necesitás side by side with Recompensas below and stacked on mobile, the start line without a render, dungeon notes with their boss, the breadcrumb, steps without numbers, a pair of step screenshots capped at 634px each, larger groups filling the row, a tall screenshot shown whole, each coordinate over its screenshot, the fight block, the next quest card, the full-width left-aligned column, the rewards bag by keyboard, without JavaScript and without horizontal scroll, the fullscreen viewer, SEO, 404 with noindex, reserved routes winning over /[slug], accessibility in Arcano dark and light, and that preview JavaScript never reaches visitors.",
       "evidence": [
         {
-          "resource": "repo://tests/e2e/guia.spec.ts#L20-L836",
-          "version": "repo-lines-v1:sha256:ab37fe6b8ea312ce04b383ec855369328f09c96c9499d5047087d597eecb5a96:eyJzZWxlY3RlZExpbmVDb3VudCI6ODE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMzFjNWY1OWQ4MDQyYmEzNTRjNTVjYWIzYjYzOTBkYmNhOWQ5ZmRhZGJhZDM5ODE5YWI3MGQ3YjgyNjE2ZGNiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhNWE2OGUzMWZjZmQ0YjlkMzJjNTdiZmI5ZGQ4MGI2YzMxNzUxOGI0NWFmNzBjYjNlYzA2YzgyNDJhM2RhYTZmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://tests/e2e/guia.spec.ts#L20-L918",
+          "version": "repo-lines-v1:sha256:f83285b8f44fbb9e32d489c0514da01a95313c2367eb29aebe55c4b5271203d1:eyJzZWxlY3RlZExpbmVDb3VudCI6ODk5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMzFjNWY1OWQ4MDQyYmEzNTRjNTVjYWIzYjYzOTBkYmNhOWQ5ZmRhZGJhZDM5ODE5YWI3MGQ3YjgyNjE2ZGNiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlYjA4ODBiODRkNWE0Y2NhYTFkZDc3YWU4ODg5MmIyNWNkZDFlZjY3MmU5NzYzZjA1MjRlODJiZDNmZWQ0N2VkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhNWE2OGUzMWZjZmQ0YjlkMzJjNTdiZmI5ZGQ4MGI2YzMxNzUxOGI0NWFmNzBjYjNlYzA2YzgyNDJhM2RhYTZmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MiwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmMWIyMDgyYWRkOWEyOWUwNjJlNjBkNDZkYmExZTFmN2M1M2EwZTA1MGI4ODExOGMxMTAyMThiY2NlMDU1MmQwIn0"
         }
       ]
     },
@@ -219,8 +219,8 @@
       "statement": "stepPin shows a step's coordinates only when its text does not name them, and startSentenceNpc rewrites the start sentence for a text-less step 1 whose coordinates are the summary's start.",
       "evidence": [
         {
-          "resource": "repo://src/lib/guides/step-nav.ts#L29-L67",
-          "version": "repo-lines-v1:sha256:556c2c43acb2ecc56eb6acd4ecc68bf49b7ae5a23f68e2790d75f52d055e71b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/guides/step-nav.ts#L29-L72",
+          "version": "repo-lines-v1:sha256:fff22fcc9d329106965d8e8c36d81f63aa74453937bdf2d30486634df53aee10:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MDIyNTEyNTQ3NDU5ZGFlNzQ3MmIzNjY2MjQxOGU5OWU3ZGZlOTUzMWE0MmMxNTU1ZjU1MmU1M2Q0OWQ4NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3MmIwZjljNzkwMjFkOWE1NjI3YWMyYTNiNjQwOTc5ODczY2ZiZDUwMTBlNzE4YzU4MDMzZGE5ZWMwN2MyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiYjkyOTZiOWIzMWMzM2U5N2JlMDRmYTBhN2I2OWViMjAyZjQxODVkNTcwODQ4ZmIzN2Q1ZjYxMmJlOGIxMmYifQ"
         },
         {
           "resource": "repo://tests/unit/guide-step-nav.test.ts#L39-L56",
@@ -289,8 +289,8 @@
       "statement": "A step's consecutive screenshots fill the row in columns of at most 40rem, cropped to 17:10, adding a column at step widths of 81rem, 122rem and 163rem, while a lone screenshot stays at most --width-shot.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/game.css#L1007-L1096",
-          "version": "repo-lines-v1:sha256:f5ed679f86623460a0505c76082b53dae2dbaad0e8e31b0c07f9abb1407a9e43:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmMzgyMDEwMjEwMDk1NTkxNzYzNDcyNDhjZDFkZmIzYjA1NTU0MmNmMzY0ZTQ0OGQ5ZTgzMDZmMmU1MzY2OTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxOTgzZDE1N2VmMDFhMzQ1NjFkM2FhYmY0OGI3NjYxMTUzZGZiYjgxNmFjYjgzZTgzZWFlNzU4MjlmMDMzNTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmYTBiODJhMWY3ODgzZjMwYTFkYmEzMzVlMjZiMmM4MjQxZmM4OTBhZmRkNjZjOWZjZDI4ZWY1ZDExYzdjYzIifQ"
+          "resource": "repo://src/components/game/game.css#L1007-L1127",
+          "version": "repo-lines-v1:sha256:e00c5b1806d31114688d01376b478b51026f0f253b11b6ad80a20c4b06eaa68c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkZjM4MjAxMDIxMDA5NTU5MTc2MzQ3MjQ4Y2QxZGZiM2IwNTU1NDJjZjM2NGU0NDhkOWU4MzA2ZjJlNTM2NjkxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1MTk4M2QxNTdlZjAxYTM0NTYxZDNhYWJmNDhiNzY2MTE1M2RmYmI4MTZhY2I4M2U4M2VhZTc1ODI5ZjAzMzUzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlODUwMmY4NjE5NGNiZTc0M2FlZDdlNWM3OGMwZmVmYzBkOTY1M2I2OTViMzJlMDVjNDRiOWU1NjBhOTYyZWFhIn0"
         },
         {
           "resource": "repo://src/styles/theme.css#L177-L190",
@@ -347,18 +347,64 @@
       "statement": "A pair of step screenshots is sized like a single one: two columns of at most --width-shot each, left aligned at any width, so a wide screen leaves the rest of the row empty instead of enlarging them.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/game.css#L1036-L1041",
-          "version": "repo-lines-v1:sha256:105b05ab290b39391cc5adeb71ddb4c92415a53218707794bd6252d7666a77e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTM2NThmN2E4MWViMDgwODY1YWU4ZmQ4NmNmMzgxOGY5ZWJjNGE3NTg2MmI2YzFjNTljYWZiNjcyODQyZWM1OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjU4NDhiYWM1MTA5ZGI2YzRlODQzOGJlMGE4N2JmYzE0MDdkODk5ZGRjODNjZjFmODkxZDg4ZmE3MGU4OTUwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDUwODJkNTVhYjczZjI2Mjg2MWQ5ZTU3YzEyZjM1ZWE5MGJiZjVjNzc3Yjk3N2NjMTg2YzVlYjM5YTdhY2NhMyJ9"
+          "resource": "repo://src/components/game/game.css#L1049-L1054",
+          "version": "repo-lines-v1:sha256:27b5872da40e3457d7f3bbe8f2dda35314444408ffd42a9bf6cf4f2eacaf5e8c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTM2NThmN2E4MWViMDgwODY1YWU4ZmQ4NmNmMzgxOGY5ZWJjNGE3NTg2MmI2YzFjNTljYWZiNjcyODQyZWM1OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjU4NDhiYWM1MTA5ZGI2YzRlODQzOGJlMGE4N2JmYzE0MDdkODk5ZGRjODNjZjFmODkxZDg4ZmE3MGU4OTUwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDUwODJkNTVhYjczZjI2Mjg2MWQ5ZTU3YzEyZjM1ZWE5MGJiZjVjNzc3Yjk3N2NjMTg2YzVlYjM5YTdhY2NhMyJ9"
         },
         {
           "resource": "repo://tests/e2e/guia.spec.ts#L423-L466",
           "version": "repo-lines-v1:sha256:6d661890d283be4d109bdd75f73fbfdf01d9e6928b50f0211ad0f09f3f61a69b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmZGQxOGUwYTliZWVjZDk3MjJiN2M0ODhmMGNlYWM1ODBmZGQ2N2UyNTRmMmE5M2MyMDkwMDU4N2ZlYzU4M2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlMjY0ZWE3Yzk2MTQwNGIzNGY3Yzg5MmFhMTEwOTQ4YzU1MjQwM2RiNjdjODZlN2MxZjJhYWRlNGZjYzYzNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0NjY4NmJiMzM2OGE1ODlmYTc1NmRhNGE0YWVlZDVhZDQwMTRkYzMyY2E1NmViNTUzNDliMTIyOGJlOWE4M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjZTZjZmI2YzVkNzI0NGU2NjViYTNiMTA4NDEyNzRlY2FhNDRkNDYzMWE1OTgwZWJhNTczMzQwNTRkNDA4NzUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_e0acf56ea880490587867092d274e567",
+      "statement": "coordinatesOverShots moves the paragraphs holding only coordinates at the end of the prose above a run of screenshots onto those screenshots in order, only when their count matches the screenshots (a closing introductory sentence may lend its coordinates), and never changes what is stored.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/guides/shot-coordinates.ts#L1-L8",
+          "version": "repo-lines-v1:sha256:488a1cd39e5374bdbf4b9ebfc3757ff8fd5079f49aea441912a7fe47bc62ad70:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2IxNTQyMTlhYjczMmUxMDRmMDNhM2I3OWNkMTc2ZWU1YjIzNWU2YjQ0YTA1YWUwYmI3Y2M4Yjk3Mzc4MmY2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzU0MjNmYjUxY2M0MGE4NzkyOTAxMWJmYjUxNzU1YjNlYjM0MjhhOGUyMmUxYjIyMTc0NTljMTc2NDMzZmI0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDYyZGMyNjU1MjIxYzg5NGFhM2Q4MWIxOTgzODY4OWU3Nzc2ZjM3N2FjY2RiYjYzNjMwYWYzOGY3MGZiMmQ5OCJ9"
+        },
+        {
+          "resource": "repo://src/lib/guides/shot-coordinates.ts#L136-L170",
+          "version": "repo-lines-v1:sha256:43316b31bef001434ab41c0ac680aa45764bfe5a3379eac55be9a43d1a851fd7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZmUwY2M3YTRmYmVkNGRiMzJlODU5YWU1MDI4ZWJiMGZjN2Y1NGE2Y2RhNDE2NDFkNzAzOTViNTljNmE0MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlOWExMDc5NzMwNWQyMDI5ZjlhMmQxMGJkMjJjMTZiNTNlNGFmN2QwNmI0ZmE0NDY1ZTkyYjE3YTE1MGVmMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://tests/unit/shot-coordinates.test.ts#L58-L281",
+          "version": "repo-lines-v1:sha256:6b6cfe5abd2474a8c3cd1dd48f123a1f67d857e85a36d8d3bf86c6fc3cd76e1d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjI0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkOTcwOGJmYzQ2ZmY0Yjk2NWJjNjAxYzQ2NmNhMmNmMDU3NTYyNTZiNzkxOTViZjBiZjYwNzc4YmQ2OWFjZDY0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3NDlmOGE5MjY2ZjY5NzEwYzhhOTVjOGMxN2U0NzE2YzJkOTE0MjZjYzNjYWJjNmRlNWI2NjhlY2IzYjIyYjk3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1ZTQ0OTZjODU1ZTNlM2UwOTBmN2M4YzZiNzdmNjlhYmExNjQ1NDc0OWQwOTRjYTg3ZTkxMDFlODRmZGRjMWEyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkY2YxZWM1MDUzMjE1NjE4MDE2NzkyNzJhMzE0YzJkNTg5OGI0YzkzMmYzYWEwYTI3ZmEyNzNkMjgxYjJjOWIxIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_a3ac8fc564d94122a3233a70b5df199d",
+      "statement": "A screenshot with coordinates sits in a figs__cell with its chip 8px above it, and a tall screenshot keeps the 17:10 box's height and its own width instead of being cropped.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/game.css#L1007-L1036",
+          "version": "repo-lines-v1:sha256:6528a51dee49e633746165eb12d25544b83a708186b45d65f9e668a399868e54:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmMzgyMDEwMjEwMDk1NTkxNzYzNDcyNDhjZDFkZmIzYjA1NTU0MmNmMzY0ZTQ0OGQ5ZTgzMDZmMmU1MzY2OTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiYWM4YjY2ODVjMGY0YWE1MDA4M2VlNjEzY2JmMTNmOGM0ZDgzYWEyNzI3NjJmMmExYWEzNTMwM2YzZWRjYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxOTgzZDE1N2VmMDFhMzQ1NjFkM2FhYmY0OGI3NjYxMTUzZGZiYjgxNmFjYjgzZTgzZWFlNzU4MjlmMDMzNTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxOTgzZDE1N2VmMDFhMzQ1NjFkM2FhYmY0OGI3NjYxMTUzZGZiYjgxNmFjYjgzZTgzZWFlNzU4MjlmMDMzNTMifQ"
+        },
+        {
+          "resource": "repo://src/components/game/game.css#L1068-L1084",
+          "version": "repo-lines-v1:sha256:ae5a64e1c261ba4a385257852dcc43fb312e18d0ac3a71394326c4bfd550205c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzNmM5NmIwNWYzNmM4MzYwZmE0OTMxNzcyOTNhZTFjZGE4N2JiOTMyMjk3OWM4YWE5NWJjM2VlZjRjZTgzYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjNjIxNjgwMjVhODY0NDE1ZThkZmZhY2ViMzg4Mzg5MTNmNTU2OTBjMTU5YjVjNWI1ODA3ZTBhY2MzYTk3YjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5NjIzMmY0NWY2ZjIzM2U1MzNiOWVjOTczNDJjYjhiZWY3MDkwMmZkODI5Zjc4OGYwNzM2YmQ1YmUyNGE2ODAifQ"
+        },
+        {
+          "resource": "repo://tests/e2e/guia.spec.ts#L502-L600",
+          "version": "repo-lines-v1:sha256:2eadc2316098b43d462e607fc7cd610e8453ca01d57a059e5d8ee3abe0cbb84a:eyJzZWxlY3RlZExpbmVDb3VudCI6OTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmMGJhZjgzZjcxMTgzNmVhOWQ5ZWU5Yzc2MjQ0NzlkNWRmZDRlM2JmNWM5MzNjZWFlYWIyZjhlZTJhZDY4YTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2ZWU4ZWZiNGQwOGFjZTZkY2Y5MjgyNmU2ZmI3YTgyODQzZWU3ZjgzMzY1ZDljY2YzOTEzNWMxNTU1ZjZmMTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyNDhiZDZjYmEzMzAyZmYwNDRjODY3M2QzYTk3MWVjMjg2N2Q3MzRlYmVlODE4YjdhNWM1ZWRlZjRlNjNiYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiZTdkMmU5ODFhYmFkY2I1NDg1YTRlMjIxYzJhNTA3Y2Q1NjIzYmI2MGJlZDc5OWNmNmY2MjhkMWJmYjc4OGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3cef45459a1340a4a28d05ddefc621ce",
+      "statement": "A reward row whose item is missing or hidden by Torre is left out of the guide header instead of breaking the page.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/guides/page.ts#L229-L237",
+          "version": "repo-lines-v1:sha256:16ff6d70dede6cba94f59283a389789a5adc61e11f2b19783e1fd4c733b6b07b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGUzNTk2NGI4YmI4N2VhODA1Y2EwM2Q3NTAzMTA5YWY0YjZiMzMzYWRiNzdmYjNhOTYwZTk5ZDMyMmFlYTc1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjJiZGI3OTMyNTBmZDg1MmIyMjAxNzQ0NzBlZjVmYWE3MWQxYWEzNjNiNzgzNjI4ZjIwOTViYWQzMjI2ZWY4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmRkYzBjZjk3ODJlNDYxNzc2OTE5OWM2YzRiY2FkNTBmMDljMzM2ZDhhOWI2ZjkxMjhmNDhhYzdjZDY4ZGM5YyJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-24T11:05:28.738Z"
+    "at": "2026-11-30T11:00:23.654Z"
   }
 }

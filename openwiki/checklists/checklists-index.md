@@ -12,6 +12,8 @@ sources:
     resource: repo://src/app/(frontend)/checklists/page.tsx
   - id: openwiki-source-e662deaf5fc4b6bc8b7128a5
     resource: repo://src/app/(frontend)/site-data.ts
+  - id: openwiki-source-eec436a9dcb7734a62bf153f
+    resource: repo://src/collections/editorial-access.ts
   - id: openwiki-source-e6d5c185a004809eb4e5ff36
     resource: repo://src/components/checklists/ChecklistPostersIsland.tsx
   - id: openwiki-source-5bcfa4a2208e49c23a934507
@@ -42,10 +44,10 @@ sources:
     resource: repo://src/lib/dofus-guides/egg.ts
   - id: openwiki-source-3bd66ce842612aa5530166a6
     resource: repo://tests/e2e/checklists-index.spec.ts
-generated: { by: "claude-code", at: "2026-11-18T11:06:38.803Z" }
+generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-18T11:06:38.803Z
+    at: 2026-11-30T11:00:23.654Z
 ---
 
 # Checklists index
@@ -59,7 +61,7 @@ verified:
 `readChecklists` (`src/lib/checklists/queries.ts`) reads as a visitor: every published checklist, «En preparación» included, ordered by `order` then `name`, without steps. In parallel it reads:
 
 - the scene and NPC images of every index card in one Media query;
-- the color and egg of each checklist's Dofus guide and of each guide in its card's `crown`, with `overrideAccess`, even when the guide is still a draft. The poster's egg is `dofusEgg` (`src/lib/dofus-guides/egg.ts`): the egg Torre uploaded on the guide, or else the Dofus item's image with his correction, or none if he hid the item. A crown egg is the crown guide's Dofus item image. They are game data, and nothing else is selected from the guide, so unpublished content never reaches a visitor.
+- the color and egg of each checklist's Dofus guide and of each guide in its card's `crown`, with `overrideAccess`, even when the guide is still a draft. The poster's egg is `dofusEgg` (`src/lib/dofus-guides/egg.ts`): the egg Torre uploaded on the guide, or else the Dofus item's image with his correction, or none if he hid the item. A crown egg goes through the same `dofusEgg`, so Torre's uploaded egg and his correction of the item apply to the crown too. They are game data, and nothing else is selected from the guide, so unpublished content never reaches a visitor.
 
 `checklistEntries` (`src/lib/checklists/list.ts`) turns each document into an entry:
 
@@ -81,7 +83,7 @@ Each poster (3:4) layers the scene, the NPC peeking in from the right, a shade, 
 - A published checklist has a hidden progress ring in its corner, positioned absolutely so showing it moves nothing.
 - The first two posters load their scene and egg with priority, because on a phone one of them can be the LCP image.
 
-The last poster is the teaser from the `checklists-index` global (`src/globals/ChecklistsIndex.ts`): the next checklist Torre is preparing, in grey, with the egg as a black silhouette, no link and no tilt. `checklistTeaser` returns it only when it is enabled and has text. The global sits in the panel's «Contenido» group; anyone can read it, panel users update it, and saving it expires the `checklists` tag. It also keeps a hidden `importSnapshot` that only the card import reads.
+The last poster is the teaser from the `checklists-index` global (`src/globals/ChecklistsIndex.ts`): the next checklist Torre is preparing, in grey, with the egg as a black silhouette, no link and no tilt. `checklistTeaser` returns it only when it is enabled and has text. The global sits in the panel's «Contenido» group; anyone can read it, panel users update it, and saving it expires the `checklists` tag. It also keeps a hidden `importSnapshot` that only the card import reads and only an admin can change (`importMarkerAccess`).
 
 `/sistema` renders the same `ChecklistPosters` component (see [Component catalog](../frontend/component-catalog.md)).
 
@@ -108,7 +110,7 @@ The last poster is the teaser from the `checklists-index` global (`src/globals/C
 
 `loadChecklistCards` (`scripts/import/checklists/cards.ts`) uploads each image to Media once (keyed through `media.gameAsset`, like the checklist art) and fills the card fields. It imports a card `color` only for an entry without a Dofus guide (the rush's gold); otherwise the color stays empty and the poster uses the Dofus guide's. It writes the `crown` as the catalog's Dofus guide slugs resolved to IDs in order; if any of them is missing, it writes no crown and reports the missing guides, since half a crown would move the eggs. Lists compare by content and order when deciding whether Torre changed a field. It also sets the hub's name («Dofus Ocre») when the stored name is still the one `pnpm import:checklists` wrote.
 
-Reruns follow the import rule: a field changes only while it still equals what the last import wrote (`importSnapshot`, `card` on the checklist and `teaser` on the global). A field that already had a value with nothing imported before is Torre's and stays. A checklist with a draft in progress is decided twice: the published version against the published values, and the draft against the draft, so Torre's unpublished edits are not published. Without `--apply` it only counts. It refuses remote and production databases without their flags.
+Reruns follow the import rule: a field changes only while it still equals what the last import wrote (`importSnapshot`, `card` on the checklist and `teaser` on the global). A field that already had a value with nothing imported before is Torre's and stays. A checklist with a draft in progress is decided twice: the published version against the published values, and the draft against the draft, so Torre's unpublished edits are not published. To write both, `writeAroundDraft` restores the published version, publishes it with its changes and then saves the draft again, whole, so the draft stays the latest version. If a step fails halfway, it saves the draft again as it was, so it is still the latest, and the import fails; if even that fails, the error names the draft version to restore in the panel. Without `--apply` it only counts. It refuses remote and production databases without their flags.
 
 ## Tests
 

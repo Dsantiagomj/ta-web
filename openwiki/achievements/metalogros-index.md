@@ -14,6 +14,8 @@ sources:
     resource: repo://src/components/achievement/MetalogrosIndex.tsx
   - id: openwiki-source-0391870516225da61a963c2c
     resource: repo://src/components/achievement/MetalogrosIsland.tsx
+  - id: openwiki-source-2c17fa8f405d957fd0732bd8
+    resource: repo://src/lib/achievements/metalogros-anchor.ts
   - id: openwiki-source-f32f17a5240049daa960c565
     resource: repo://src/lib/achievements/metalogros-search.ts
   - id: openwiki-source-5471b2388f699051910e329b
@@ -26,10 +28,14 @@ sources:
     resource: repo://tests/e2e/metalogros.spec.ts
   - id: openwiki-source-e57aa8deceed5152aa47af8a
     resource: repo://tests/integration/achievement-page-queries.test.ts
-generated: { by: "claude-code", at: "2026-11-18T11:06:38.803Z" }
+  - id: openwiki-source-e296622f948b01c525761655
+    resource: repo://tests/unit/metalogros-anchor.test.ts
+  - id: openwiki-source-17863f3999249d0d7439746c
+    resource: repo://tests/unit/metalogros-index.test.ts
+generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-11-30T11:00:23.654Z
 ---
 
 # Metalogros index
@@ -55,8 +61,9 @@ The whole computed view is cached: `unstable_cache` wraps `metalogrosIndexView(a
 `metalogrosIndexView` (`src/lib/achievements/metalogros.ts`) is pure code. For each metalogro it builds a zone:
 
 - **Achievements**: each page with its quest count and level range. A page not in state `published` is `off`: listed, without a link.
-- **Guides**: the metalogro's loose guides, linked.
+- **Guides**: the metalogro's loose guides, linked. `guidesFolded` is true when there are more than `GUIDES_FOLD_AFTER` (12) of them, so the panel starts with them folded (Alineamiento has 235).
 - **Anchor**: the slug without `metalogro-` (`metalogro-astrub` becomes `#astrub`).
+- **Aliases**: the other forms of that anchor that open the same panel, from `slugAliases` in `src/lib/redirects/lost-letters.ts`: the Squarespace form that lost its «ñ» (`montaa-de-los-koalaks` for `montana-de-los-koalaks`) or the corrected form while the data is still being fixed (see [Redirects and SEO](../operations/redirects-and-seo.md)).
 - **Art**: the representative's image; if none, the icon of the first achievement with one.
 
 Game records go through `shown`, as on the achievement page: Torre's correction (name, level, image) wins, and a quest, representative or achievement he hid is left out (see [Torre corrections to DofusDB data](../data/torre-corrections.md)).
@@ -79,13 +86,18 @@ The same `z` and `a` rows also feed the site-wide search of the header and home 
 
 ## Server HTML
 
-`MetalogrosIndex` (`src/components/achievement/MetalogrosIndex.tsx`) renders the search field, the three sections of tiles and, under them, the list of each zone. Without JavaScript each tile is a link to its zone's list below, so the page works fully without the island. The search data goes into a `<script type="application/json" id="metalogros-data">`, with `<` escaped so no name can close the tag.
+`MetalogrosIndex` (`src/components/achievement/MetalogrosIndex.tsx`) renders the search field, the three sections of tiles and, under them, the list of each zone. Without JavaScript each tile is a link to its zone's list below, so the page works fully without the island. A tile that opens carries its aliases in `data-aliases`.
 
-The `<main>` carries `pageSection('misiones')`, so the header marks «Misiones» as the current section. `Tile` and `AchievementCard` are exported so the [component catalog](../frontend/component-catalog.md) can render them.
+A zone's list (the panel's content once the island runs) has two parts:
+
+- **`AchievementList`**: the achievements as rows, not cards: no box, a line under each, the whole row a link, and a preparing one without a link and with its label. The list is one column, and two columns from a 40rem `zone` container width; the two columns read top to bottom (`grid-auto-flow: column` over `--rows`, half the achievements rounded up), like «Las misiones, en orden» on the achievement page. Torre asked for rows so the panel would not look like a second grid of tiles (2026-11-29).
+- **`ZoneGuides`**: the loose guides in a native `<details>` titled «Otras guías» («Guías» when the zone has no achievements), folded when `guidesFolded`, open otherwise. Where the browser supports `::details-content` and `interpolate-size` it opens and closes by sliding its height; elsewhere it snaps. The search data goes into a `<script type="application/json" id="metalogros-data">`, with `<` escaped so no name can close the tag.
+
+The `<main>` carries `pageSection('misiones')`, so the header marks «Misiones» as the current section. `Tile`, `AchievementList` and `ZoneGuides` are exported so the [component catalog](../frontend/component-catalog.md) can render them.
 
 ### Tiles and hues
 
-The tile grid fits as many 10.5rem tiles as it can, with two fixed breakpoints: two per row under 40rem, five between 64rem and 90rem (with the 110 percent root, 10.5rem gave only four at 1024px), and from 90rem as many as fit (six at 1440px). Each tile and each achievement card is flat: `--color-surface`, an 8px radius and a 2px border in its hue. The hue is one of the eight theme hues, in order, through `--v` (`--color-hue-1` to `--color-hue-8`, at the end of `metalogros.css`). The tiles count only `.vd-cell` elements (`:nth-child(8n + k of .vd-cell)`), so the panel the island inserts into the grid does not shift the hues of the tiles after it. The same `--v` frames the icon well (`--dia`). A tile with only an achievement icon puts it in a 5.5rem diamond well at 2.75rem, so the whole icon fits inside the diamond. The three group titles take their own hues (stories `--color-hue-5`, zones `--color-hue-2`, seasonal `--color-hue-8`). An off tile has a dashed `--color-line` border, a transparent background and a dimmed, mostly grey image. The open panel is flat too: a 2px accent border and an 8px radius.
+The tile grid fits as many 10.5rem tiles as it can, with two fixed breakpoints: two per row under 40rem, five between 64rem and 90rem (with the 110 percent root, 10.5rem gave only four at 1024px), and from 90rem as many as fit (six at 1440px). Each tile is flat: `--color-surface`, an 8px radius and a 2px border in its hue. The hue is one of the eight theme hues, in order, through `--v` (`--color-hue-1` to `--color-hue-8`, at the end of `metalogros.css`). The tiles count only `.vd-cell` elements (`:nth-child(8n + k of .vd-cell)`), so the panel the island inserts into the grid does not shift the hues of the tiles after it. The same `--v` frames the icon well (`--dia`); the achievement rows of the panel take the same sequence of hues for their icon frame only. A tile with only an achievement icon puts it in a 5.5rem diamond well at 2.75rem, so the whole icon fits inside the diamond. The three group titles take their own hues (stories `--color-hue-5`, zones `--color-hue-2`, seasonal `--color-hue-8`). An off tile has a dashed `--color-line` border, a transparent background and a dimmed, mostly grey image. The open panel is flat too: a 2px accent border and an 8px radius.
 
 A tile that opens its zone carries `data-tilt` and a `.vd-tile__foil` layer: it tilts toward the mouse like the Dofus index cards, and the foil, a radial glow in the tile's hue (`screen` in dark mode, a softer `multiply` in light mode), follows the pointer through `--fx` and `--fy` while the tile has `is-tilted`. The representative moves forward (`translateZ`) as it tilts. An off tile has neither, so it never tilts. See [Design system components](../frontend/design-system-components.md) for `startTilt`.
 
@@ -97,6 +109,7 @@ It imports only its own stylesheet, `metalogros.css`. Importing `game.css` and `
 
 - **Tilt**: after turning the links into buttons (a button keeps the link's `data-tilt`), it calls `startTilt` on the page with the reduced-motion query, and stops it on unmount.
 - **Tile panel**: tiles become buttons that open the zone's list in a panel spanning their row, right below. The URL hash follows the open panel, back and forward work, a hash on arrival opens its zone, and Esc or "Cerrar" closes the panel and returns focus to the tile.
+- **Old anchors**: the island maps each anchor and each of its `data-aliases` to its zone, and `zoneForHash` (`src/lib/achievements/metalogros-anchor.ts`) resolves the hash, decoding it and returning null for a malformed or unknown one. An old Squarespace anchor such as `#montaa-de-los-koalaks` opens the same panel, and the island rewrites the URL to the current anchor with `history.replaceState`, so no extra history entry is added.
 - **Search**: a WAI-ARIA combobox with a listbox. It parses the embedded JSON, and the first time it is used it loads `src/lib/achievements/metalogros-search.ts` with `import()`, so the search code is not in the page's initial JavaScript. Arrow keys move `aria-activedescendant` and skip off results; Enter opens; Esc closes and then clears. A zone result opens its panel; the others go to their page.
 
 ### Matching
@@ -107,6 +120,7 @@ It imports only its own stylesheet, `metalogros.css`. Importing `game.css` and `
 
 Lighthouse CI audits `/metalogros` (see [Performance budgets](../testing/performance-budgets.md)).
 
-- `tests/unit/metalogros-index.test.ts`: the view model.
+- `tests/unit/metalogros-index.test.ts`: the view model, including the aliases of a zone with «ñ» and «Otras guías» folding after 12 guides.
+- `tests/unit/metalogros-anchor.test.ts`: `zoneForHash` with a current anchor, an old one that asks for a rewrite, an encoded one, an unknown one and a malformed one.
 - `tests/unit/metalogros-search.test.ts`: folding, small words, limits and highlighting.
-- `tests/e2e/metalogros.spec.ts`: a tile opening its panel with the hash following it; the flat open panel (2px border, 8px radius); five tiles per row at 1024px and six at 1440px; an icon-only tile's icon inside its diamond; with a mouse, a tile tilting with its foil and returning, still opening on click, while an off tile and every tile under reduced motion stay still; each tile's hue border and the off tile's dashed one; a metalogro with nothing published dimmed, without a link or panel; search results with preparing items not selectable; the hash opening its zone on arrival; tiles linking to the lists without JavaScript; axe (WCAG 2.2 AA) in both modes with a panel open.
+- `tests/e2e/metalogros.spec.ts`: a tile opening its panel with the hash following it; the flat open panel (2px border, 8px radius); the panel's achievements as a list, one column or two top-to-bottom columns depending on the width; five tiles per row at 1024px and six at 1440px; an icon-only tile's icon inside its diamond; with a mouse, a tile tilting with its foil and returning, still opening on click, while an off tile and every tile under reduced motion stay still; each tile's hue border and the off tile's dashed one; a metalogro with nothing published dimmed, without a link or panel; search results with preparing items not selectable; the hash opening its zone on arrival; tiles linking to the lists without JavaScript; axe (WCAG 2.2 AA) in both modes with a panel open.

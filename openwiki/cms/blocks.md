@@ -76,10 +76,10 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-d474a682c3ea9ebeaa53059c
     resource: repo://tests/unit/video-url.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-11-30T11:00:23.654Z
 ---
 
 # Guide body blocks
@@ -142,7 +142,7 @@ On the page, `tableView` turns the stored block into what `GuideTable` (`src/com
 
 ### Step
 
-`StepBlock` is one step of the quest walkthrough (DESIGN.md, Steps). Its `body` offers rich text, image, video, callout, fight and table, but not another step, so steps never nest. A step has no title: the page never showed one. `x` and `y` are the step's main map position; when the step text does not already name them, they appear as a coordinates chip at the start of the step (`stepPin` in `src/lib/guides/step-nav.ts`).
+`StepBlock` is one step of the quest walkthrough (DESIGN.md, Steps). Its `body` offers rich text, image, video, callout, fight and table, but not another step, so steps never nest. A step has no title: the page never showed one. `x` and `y` are the step's main map position; when the step text does not already name them, they appear as a coordinates chip at the start of the step (`stepPin` in `src/lib/guides/step-nav.ts`). Coordinates the page moved from the prose onto one of the step's screenshots count as named, so the chip does not repeat them (see [Guide page](../frontend/guide-page.md)).
 
 The step title existed until the `20261107_143215_remove_step_title` migration. Before dropping the title tables, it moves every non-empty title into a new first text block of its step: a paragraph with the title in bold, the same shape the importer gives "ETAPA n:" markers. The step's other blocks move down one place. It does this in the guide and in all its versions, giving the new block the same ID in both.
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:180d2e4a8c068319d704e963a0871bf35a991022ba110da03c893ef34c9b3b42",
+  "pageVersion": "sha256:c952c83fa1fa30efec0914a9c6f1c7cb4d6db7da3cdeca396fe2b3892e4ec798",
   "claims": [
     {
       "id": "claim_7ea7c2a578564a0784fd3a8664a2173a",
@@ -107,8 +107,8 @@
       "statement": "The Squarespace import stores each image once in media as the original file with alt and originalUrl, looking it up by originalUrl before downloading, and Payload generates its sizes on that upload.",
       "evidence": [
         {
-          "resource": "repo://scripts/import/load-quest-guides.ts#L345-L381",
-          "version": "repo-lines-v1:sha256:3bea1782d8fa84d355dac111a8f81cbe5cae74355f01548fb2926d5b448ffd53:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MDZiMTJjYWE1YjZiOWM1MThkNGY5NThiYjI0ODk1NjUyYzZjZjFlYjdmMjMzMzg0M2M1OGQyN2NlNWI3MTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5NzMyZGRlYTdiODA4MmM3NDc4ODJkZmI3Y2YzYWUzZjUzMDY4NGZiMmNkZDM5NGM4MzM3MmVkYjUyMDNlZmQifQ"
+          "resource": "repo://scripts/import/load-quest-guides.ts#L353-L391",
+          "version": "repo-lines-v1:sha256:8f94437f9cc8faaa5b8282f9c121527cbe17d4dd279457f7d8f1e8c34333d1f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YTIzZTNhM2IxNTlmNWFjZDY1ZTA4ZGM0MGU4NWY5MjNkOWFlNTBmNWE2OTljNGNkMzFkNDk0YTM5Njg3MmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTI3N2RlOTgyMTFhYjIyNzcyZjI3YjZiMTA1MTk1ZDUyZjI0NWEwOTlhNjE0OGI0MTc5OWJhZGYyZmQzNTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5NzMyZGRlYTdiODA4MmM3NDc4ODJkZmI3Y2YzYWUzZjUzMDY4NGZiMmNkZDM5NGM4MzM3MmVkYjUyMDNlZmQifQ"
         },
         {
           "resource": "repo://src/collections/Media.ts#L87-L96",
@@ -293,6 +293,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-20T11:20:16.585Z"
+    "at": "2026-11-30T11:00:23.654Z"
   }
 }

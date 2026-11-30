@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:9bd4a01032e59d501d64909fd7b151d86c80ec3727e1ffa2dcdada2b3d5e8880",
+  "claims": [
+    {
+      "id": "claim_e97b7faae96347829651241253151df3",
+      "statement": "pnpm import:checklist-progresion reads the progression route from docs/research/checklist-progresion-1-200.md and the step numbering from docs/research/checklist-progresion-numeracion.json by default, refuses remote or production databases without their flags, and writes nothing without --apply.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L38-L38",
+          "version": "repo-lines-v1:sha256:77af08e6ab470c36090c0d122ec0c91d5c04646bdda7a2766675811fa1e22d2c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhZjA4ZTZhYjQ3MGMzNjA5MGMwZDEyMmVjMGM5MWQ1YzA0NjQ2YmRkYTdhMjc2NjY3NTgxMWZhMWUyMmQyYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhZjA4ZTZhYjQ3MGMzNjA5MGMwZDEyMmVjMGM5MWQ1YzA0NjQ2YmRkYTdhMjc2NjY3NTgxMWZhMWUyMmQyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2M0ZTU5ZjdjYzk4M2I3NzEwZDViMzZkZDVkNDc0YTc1NGE1YTc5MzBhODFhZDkwYTkzMGE0ZTRiMDdjZThhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODc3OGI1ZTc2N2JkMjE3OGVmODhjNTk1NGYyNmQyYjI1ZDI0ZDBhZTBkMWE5ZWFiZWFiMWQzZTc5NjFiMzVkYSJ9"
+        },
+        {
+          "resource": "repo://scripts/import/import-checklist-progression.ts#L1-L17",
+          "version": "repo-lines-v1:sha256:54503f45faa4ca2940bdc7df4f70480f182a118b11ff8e17ab0945c8976be3fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkOThlMWUzMDA5ODAxZTdlNTQwZGZjYmNhMmQ0NGE3YmE0MDQ1ZjZhZWY2YjBiYThhZjA1MmZhYzVkYjBhMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwNzMzNDc2ZDdlZmFlY2Q5Njg2NGRjZTQ0MjNhZWYyYTIwZTI3NTMwYzVjODNiM2IxOTBiMjI0MWViNmMwOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiNDdiNmVkOWMzYWU3ZDVlYzgyZGNiZTIzOTQ2MzMzOTE0ZWQ5MmRhODNkOGEyMTkwZjNhNmJjNGY5NzFjMzIifQ"
+        },
+        {
+          "resource": "repo://scripts/import/import-checklist-progression.ts#L42-L70",
+          "version": "repo-lines-v1:sha256:c159cecffb66b193d3062c26241e1794a862a898af070d28a17eafb885b7f15f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiNDJmN2NkMmQ5YzA4OWYxZjhhNGYyYTY2ZDVhNjcyYjhiOTllMzZkZjdjYzNhOTQ3NDc4YjUxNWVmYmNhM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmNzY4YjJjZmI3YjM4MWE4ZWEzMDYyMTgxMDQ2NWVlNGM4MmZjNDNiNGVkMzdlNGMyNDM2ZGM0NWU2ODdmMDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b44ee7e266f74a108975d2bf89de1576",
+      "statement": "parseProgression takes the name from the # title and the description from the last introduction paragraph, opens a section on the first step of each ## heading with its paragraphs as intro, reads each step line keeping its text verbatim without bold asterisks, uses «Niv. X · Zone» as its zone, and throws on a heading without steps because the route has no prerequisites.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/checklists/progression.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:9cf6b2fab5627ed6a135ad06fed9a215a548b8ed41ef93d850ad30c11d1bb196:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZmJlYzNiOWMwMDkwNDE1ODYyYWMwMDU0NGQ2OWZjYmQzNjc1NGU4NWI0ZDRiYTM2NDVjZWQzZjk5Y2I0OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzM2ZmNzU4Yjk2NjFlZjRkYzY2MGIzNjAwMjg5NzdiOTgzMmMyMDJlODI0Mzk2NGJmMjBmNjRiYWE3ZTQ1OWQifQ"
+        },
+        {
+          "resource": "repo://scripts/import/checklists/progression.ts#L62-L124",
+          "version": "repo-lines-v1:sha256:aa3f2d15b9abbc8b51c765ad311d1d56faea6cd9d1a3d79a0827b333ddd95e3a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllNTM0NDViOTVkYzZiZGQ3M2QzMDE0Y2NmNTQwZjFmZDM5ZmExY2E4NTA2MmFjNzEwMzA5NjJlZDcyZWY2NzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxY2M5ZDU0NDAxN2QwMDkyMWEzNjA2NDBjMjY1Y2Y1OWNjMmZkOThlMTg2YThhZTI3MWU2YzIxYzM3MzNlZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxOTNlZTRmNzJmYWQ5MGQxYzg2MDNhYmQ3ZmVkOGY1MzVjNDIzOGFkZjY3NDBiODE2ZTczNDZkZTJiZjIxNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://tests/unit/import-checklist-progression.test.ts#L24-L79",
+          "version": "repo-lines-v1:sha256:ece3e211ac500a358dd1b2a49f4dff990c8a0fbd652e76f1d508cb79e11d36a1:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyOGQ2MjM3NzFhMjRhM2QzYjNmZmMwNjc4MzI1NDY5NzQ3MGFiZmU5ODM1NGZjMWQ0M2ZkNjZkMmMyODE5YjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1Nzc1ZjMyM2RjMDI2YWE0ZmZhNzE0ODcyNjk2M2QwMTVmOTA2YmU1YTQwYzNiYTMzODA4YjRiYTczZGU5ZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZWMwNDkwMTJkOWFiNDk1YzQyMzkwYWZkNDRhYjRkODEzYTE3NTMyNTZkMDllYTdjZDBiYzEzNmZmMDY4MTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1MWU5YWVlNTllYTBjOWQ0NmJiZDY4ZmI4NzM1NTNlOWE0ZTQxYjRiMDliNWY3ZmYyODAyM2Q0NTM1YTkzNWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f2876b4cedf047c9ad3c00b3d78130d5",
+      "statement": "closesOf reads «Cierra el N» lists into closes and keeps partial closes, with a quoted quest or followed by salvo or en, apart.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/checklists/progression.ts#L41-L60",
+          "version": "repo-lines-v1:sha256:616a869a5553728cd8c3641e3d0e5b07e9fe47b358a50ac498c59bc7f51ca991:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MTk3OTdiYWJkMmQ3NzBhMGJjZDI0NDI3NGM5NDRhYWQwNWY3ZmIzNDQ4ODVhZmY2MGZmNjJlNWRhMDExMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkODNkZWQzOGJjMzExZTY4ZWUyYjA1YzM5MWJiOWNkNjllYWZkZWVmNzUzYWFmYTEwNmE1OWQ5NzllYjc5ZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyNTM5NTM2NTE3MWQ4Y2VhOTc0YjdlM2VhMmZjYTU2NzY1ODNmZTMwM2YxMjMwMGE4Mjg3ZTI3ZmUzMzFhMjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_700d1afb247444a1bb80b39d791e415f",
+      "statement": "Each step's legacyNumber is its stable key from the numbering file, its number at the first import or a new key from 301 for a split step, so renumbering keeps its stepId; parseNumbering requires one row per step in order with unique keys.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/checklists/progression-draft.ts#L104-L127",
+          "version": "repo-lines-v1:sha256:8708844b766af0569e9dac9e8019c80715eac26abffcb1b15a561f88f9b85da5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyNGFkMWYwODI0ZjJkNzY3ZGQzOTYzNzk4NDBhNzI4MWExOGI1Yzc5YzU0MmQ5MDAxZWUzYTBkNTE2NzE1NmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyNGIyYjI4NzY5ZTZkNTc4MTA2YWUyOTRmYmNiYTgyZThhMTg5ODg3ZGYxNWFkMzNlOWRmY2M1MmJhZmZkZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4NWMyMDI0NDdmY2IyNGE2M2FmZjUxYjIyZmYwZWUzYWUwOGIyYzJmMzYwYWE3M2QzYTFlYzNiYjJkOThiNTQifQ"
+        },
+        {
+          "resource": "repo://scripts/import/checklists/progression-numbering.ts#L1-L32",
+          "version": "repo-lines-v1:sha256:b677c113b27f5ed281aba41f5f251b33bf906e14e967637a1f7bdd86fe1dc947:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViNmJhMmY5ZjkzMTJjNGQ3OTFmYmQ0ZDE5YmZiZjcwMmUxN2FlNjFkMjJhMmE3MjRmZTVhYzQ1NGUwM2JiZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4YmQyMDQ1NTRhM2I4MDNmM2M5YmU5ZjhmMjM5YzZmNmYwMmM2NDZlYmY3YzkzY2I3ZmJjOWU3NmJmNGMxNmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_075d5789cf694ab9b5a3464369bdc9b0",
+      "statement": "anchorProgression anchors each step to the quests it names in «», the quests of the achievement it does, the Bonta alignment quests by number, the quests of the two dungeon series and the quests a closing step finishes; a quest goes whole in the last step that works on it and earlier carries a stop marked later.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/checklists/progression-anchors.ts#L1-L15",
+          "version": "repo-lines-v1:sha256:70b58d488e59971dff7c62fd7dc9aae9d275ccdcffccf0d271a7480d235a3f81:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3MjU3Yjg0YWZkMTRkYmZhZDA4NDg2YzE4OWYxODZlOGMxYjZmMmNmMDQ1MDIxOWRhN2VhMTkwOWQ5ZThiNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmOTVmYzA4MzMwMjM2NDg5YjI1YzhjOWMyZjZmNWVjNzgxYWE3Mjg3YTcwYzllOTI4M2JlZTk3NmIwMWMxMjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0N2VmNzdiY2VkZmQyNzg5Zjg5NTk0NjcyZDU2ZGU4ZDk4MDcyZDM2MDU5YmU3YTcxMmRmYWQ4OGNmMmQ4YmMifQ"
+        },
+        {
+          "resource": "repo://scripts/import/checklists/progression-anchors.ts#L855-L870",
+          "version": "repo-lines-v1:sha256:a5243e1eb15a5b00d3feec37e407341ce7b206456de12311b188e0b875c650d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMWQ2YjA5NmE3OTlkMzhkNDQyOGIxM2MwNGVkNTcwZjNhYjZlZmMyNWEzYzI0NjA4NTdhZDBiNWViNzMyYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YjE5ODJlOGRkNzQ4MTE4MTQ2YjM5YTJkMDA2MmY0MDgxZTM0Nzc5Yjg2NzVjMjM0YzRmYjEyNGRjMzkzOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmNzNmNWIwOWQ2ZmFkZThiNWVhNzJhYTBkNTAyNmZhNGQ2MTc3ODk2NDY0ODE5MDk2NzA3OGJiZTlkYmY0OTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxNTQyNDQwMjc5ZWJlNzgyMjFlNmY5MjU4Y2VjMTU2ODI4YTM0MDY0NGMxODhjMmI1MzJhOTBiMjM2ZjY2OGIifQ"
+        },
+        {
+          "resource": "repo://scripts/import/checklists/progression-game.ts#L114-L146",
+          "version": "repo-lines-v1:sha256:985eebedbf49e1746a658c5c997747cfd8105b214e765428339a9cabb6098dda:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjZlMmJmMTQ0OTk0MDc5ZDM5NmM2NDRjODBkY2Y3NzkwNTUzNmU0NjYwYWFkNDRkZmY3NWM4ZTAzYzc1NGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2OGI3M2E1MTk5ZTJjYTYwNjkwNTM5Y2NmOTU2YjJlNDk0OWQ3Y2NhMzY4MjBlNWRiY2Y4YzU0MTY3NTQ4MzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxNWI1ODk4YzI5MTk5NTFlNGU4ZjYyMGI3MTZhN2FlYTM2ZjU0ZDg3MTdlYzUxYWE4MzIzYWE5NDI5MDhmNWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9f28389907ab4301a934c8bdc1fe459c",
+      "statement": "Stops the text cannot match are listed by hand in PROGRESSION_STOPS by step key, DofusDB quest ID and objective index, and overridesByStep maps the keys to current step numbers, throwing on a key that no longer exists.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/checklists/progression-numbering.ts#L33-L45",
+          "version": "repo-lines-v1:sha256:b71d67a0dade445a474e5f79f229715851fa2271df1eadc71ab5c02e41dbaef4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4NTQ3OTM4NDdiM2IzNjZlOGM2OTg0NTRhZTZkNTUzY2UzMTRlZTAwZDQ2ZGRkZDdiODkzMDRjYjE3ODJjMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZmUwY2M3YTRmYmVkNGRiMzJlODU5YWU1MDI4ZWJiMGZjN2Y1NGE2Y2RhNDE2NDFkNzAzOTViNTljNmE0MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczNjZjZGY0MGZjN2YzMGY5MTUzMzcyOTdmYjFlMDk2NGI1OTE1M2VjNThiNjNhMTQ1NThhZjYwNDJkYTc3YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://scripts/import/checklists/progression-stops.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:b9987c6b8a7d781df7e150d8aaf241b94ed1e5dba6591d2cd5f6fb4bfd8b3870:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwY2I5NjU0MmEwYzZhMmZmOWQzYTBhMmZlZTZlYzQ1Nzk0MDAzMGRlMzc2ZGY3ZjA3MjdjMWEzM2E3ODQ0Y2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5ZDUyNDZlZmI0NTk3ZWUxN2Y4MDgxOTgzMmQ2MjBiZTUxMzk0MzJhMDg3ODYwMDg2ZjIzNGEzNWJhOWRmNWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzMDk3NWZjMjU0OTcyOWRmMDA0ZjNjNzAwZTA2NTE4ZTVmNTc2YWE3YWM3MWNhYjIzYjY0ZGE1OGQ4YThhYzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7cb8bd1c1c564a30824a8410dd02b0f7",
+      "statement": "stepSegments turns the sentence that says where to stop into a stop segment with its quest and objective, putting further stops of that sentence in more, and keeps the rest as plain text so the segments rebuild the step text.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/checklists/progression-draft.ts#L31-L81",
+          "version": "repo-lines-v1:sha256:fd553f3ee07749de22ad59dcba1375bba537824706e9b875c35607b1bdaa7d3f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhNjU3YmFjODhkZTgwNWJmODU1MjE2OThmZDYzZWRiMjU4Mjg4NTZlMDg4NTA4M2YyYmNjMjRlZWExNzU0YTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_28e8e98acf4f44828a610e04c3647efd",
+      "statement": "stepNeeds builds a step's Necesitás from the objectives of the part of each quest it does: delivered items add up, shown items count once at the largest quantity, carried souls become their «Alma capturada» item, the ending step adds DofusDB's need.items, and quest items of super type 14 and generic rows bring none.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/checklists/progression-needs.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:5e20d1da20896cd6587ce355d65cdb7e5430706076a9f038b8b6f0604741642e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkODJmZjZmOWVlY2ZkZDIzYjA3ODIwNjdkNmZlMTNlZjBmYjRlOWUwZGQ5NjkyNjgyY2EyODAyN2Y1YzRhMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiNTQ2ZDQ5NDQxOGFjMWNhNTIzMjU5ODA3MDM2ZTdmZGNjODA4ODc0M2NmNGQ2MjkyNDZiZDIyMWU2OGEzZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjOGIyNjYyYmVkMjE3NzYwNzJlMDg0ZDlkOWUwOGNjYzExYWM2YzZkNTI2NTk4MGRhZTEyNThmOTJkODY3ZDkifQ"
+        },
+        {
+          "resource": "repo://scripts/import/checklists/progression-needs.ts#L54-L75",
+          "version": "repo-lines-v1:sha256:c1aaf1c297f8baefbcfdc8971ed3fc8270ea17c99a6700e9c0180c69a48eab91:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5NDg4YzgzNzI1NzgxMTFjMzkxOGM5ZDY4ZjVlOTQ0ZTIzOWMwN2Y3ZjlmZTM3YzQwZDk4YzAwNjNkY2MyNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhMTZmYTM4NzE2NjhhYmQ2MjUzOWY4ZTZlZDE2NTlkODU4ZWQyNDM3MjUwZWIwNTg4YWQ3YjgyMWFjNjZlNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiZWUxNGI5MzZhYTkyMGVmNjM4MDliNGMxODcwY2ZlN2YyNTBhNDJiM2NjYTNjMDlkZWM4ODc0MDE1M2MwOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkOGIxNGY2NDZhODE4YzA5ZDc0OWUxOTYxZTM0NmE1N2E3YWM5MGJhNDM5MTI3NzBkN2ZmMDdlZWE3YTMwNzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_005fa6047d2e4497bbba8998c9eaadb9",
+      "statement": "linkProgression links bosses and the step's NPC only when the name matches a single record, keeping the rest as text and reporting it, without changing the step text.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/checklists/progression-links.ts#L1-L8",
+          "version": "repo-lines-v1:sha256:dd308c0c351db0ac83c4f99b3a38477eec9636144ef9fd61f384603a7b77a01b:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWJiYzAwOTU4Yjg4MmZlMGNmYWNjYTcyNTQxNDQwMzI5OGM5MzdjNmE2NzBiYzkyZjg1MGZlOTRlOWQzMDY0OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmRlOGYxZWFkZTAwY2ViNjA3ODI3MTc0ZjZlMTRlNjM0YmIyZjM1YjlhYzY2ODVlNjUxZjgwZTA3NmFlYTIzMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjM5NDYwZTlmNTA5MTRiNTJiMTBjY2Q0YzJhZWEyNzg5ODU0NWExNzA2NDU5OTM5ZWIyNTI4NTY3ZDcyYTFjMyJ9"
+        },
+        {
+          "resource": "repo://scripts/import/checklists/progression-links.ts#L146-L150",
+          "version": "repo-lines-v1:sha256:6d893faa00581c1ec85357cf93803e3705d2577aeafa12f00f62ad97431760b4:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODZiYTI0OWI5NTkyY2RhNjgyYmY2ODE3YThlNWJjZGNmOTY5OTBhYmYyYjgzMDc5YjU2M2RjMjVmNTRhYzQxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjFiZjU5NGY1ZTJkMDg2NjdhNDZhZmU4YTEyMmYzZjU1Y2Y0MDcxODY5MmEzNTAyZjM0OTVkZGU1ZDA2ODlmMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTI2ZjQ4ODBmMmZkZTgyYThhOWQxYmE4NDg3MzlkZGViNmIyNjQ2ZmM5MjhiYWNmZDBhODFhYWY3YzJiYzBkYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGY5OWE0YTFhMDg2MGEwZDhiZGM0Mjg1ZDYxNWQ2NmM2ZjFhNTdlMjIyMzQ0NTU1ZTY1NGFjZjY0YmZjNWZjNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_af255c399af4482da7f9c86565dd0ada",
+      "statement": "Before writing, the import refuses with exit code 1 a step without quest rows, prerequisites, a stop that matches no objective, a «Cierra el N» that closes nothing, a stopped quest no later step finishes, and a reference to another step that does not exist or does not carry the named quest.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/checklists/progression-checks.ts#L1-L67",
+          "version": "repo-lines-v1:sha256:c64d4d82be155d5d2f681dcbdf4cac6601dff0f02ddeb971541c49f6d43c6bc7:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOTZhMjc4ZmJjNDg5NDU5ODUwNTIzZTYzMjliOTZkMGQ0NDlkMGZmYzQxYjc0YjdhNTY4Yjg2ZTNhYTk3MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjOWM3ZDNjMWYxYzUzM2E0YzI0ZjAxYjNkZTczNjEyNTMxNDY5YTM3OWI3MGUwM2E3ZGI2NWJjMWQzY2Y4MTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://scripts/import/import-checklist-progression.ts#L276-L286",
+          "version": "repo-lines-v1:sha256:287cd2d88da5cf776d6040f651e5b3124af8bd1cd9d094feae667abe54af3e4d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1N2JiOGYzMjI0OWNmYTVjOGFhMzRjZTliNWEyMDA4ZjQwMzA3YjczN2ZmNWRmYjVkM2I5NGZiZTUwZDJmM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyYTQ2ZGQxNTI2Y2FiMjBiMjJkZWFmZjFlNjY1MGY3NDVmODBiOWRiMWNkNmQ5ZGRkMDRmMDdjZWZlYmVlMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkMDljOTRlYzY2NDRjMjhmMTJkMjI0NjYwMzJlN2ZiOTg3OTRhYWJhYWEwMmIwMDFjMzI1MzJiYjUwNGRmMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkZTQ4YmM5NDc2MDYzZTNjNmRiMGEyZTc4ODExMmVjMzhkMmEwMDAyZTlmODNlMjAyNDhjODI4OWE4Y2QyYjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_445a73bdd30d43d49a7e07a007f79117",
+      "statement": "The progression checklist is a NewChecklistDraft with slug checklist-progresion, order 6, no Squarespace link and empty prerequisites, written through the same loadChecklists as the ported checklists with no art to bring.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/checklists/progression-draft.ts#L14-L30",
+          "version": "repo-lines-v1:sha256:1a7b775f15f7d14aa1035888a4238cb59aa84c2269874c7b023b14ef46bc8b3d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjYjRmMGQzZjg3NzQwZjcxOGRmNjVkOTRkNDI4NTI5N2U1MTYxMGE3ZDk5MzY1YmNlM2ViMTRkYmZiZmMzZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5MjExNTcyNDA3YjcyMzk2OWNjODk5NWZjYzZiMTQ0NTQyNmUwYzNmZjYyOWQ2NTBiODVkNjY1NzZmYTc2MzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwNDBhZmQzMzM0MTQzYjUwZDAyOTA5MzQ4MTkxODllNmQ1NzhhYzNlYzczYTVmMjJhYzMxZDdjMTllZDM5N2IifQ"
+        },
+        {
+          "resource": "repo://scripts/import/checklists/progression-draft.ts#L92-L112",
+          "version": "repo-lines-v1:sha256:574b8069c1f6c46606b1bfb0a66b04b8174a7605b2d719cf020bcec3eb11c956:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjYjkxYWMwNjBjNTg1ZjUzOGRlYTBjZWI2ZjA1NzFlNDI4MDRkYzk1YzY3MGM1NzlkMGU2MjlhY2JiNDNmM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMzA1NzkzZjJkNjExNmNjZDkwZjM2MjI2ODlkNDVlZDY5OTNkYzRkZDM2NmJmYTdkMmFmMDcyNjhmZTE4NTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4MTgwNzQzNjlkZGE5YzJhZDI1NWRlYzAzZjc2YzQ5YzkyZDY2YWNkM2VlMTVkMWNjZTg2NjRhYjhlOWM5NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhNTU1OWFkYmZiZTg2ZTAxYTcwNzA5YjgwODU2OWFjY2QzZDBlMWViMjk4MzljZjQwZWI3OGM3MjY0YjRmYjEifQ"
+        },
+        {
+          "resource": "repo://scripts/import/import-checklist-progression.ts#L303-L314",
+          "version": "repo-lines-v1:sha256:a0c6191799d2c333e473f4023d0c371212afdd0a2d8c38b2140ed627a88aefd5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkN2JiMjgxOGY2NDU3OGNkYTZhNmE5NmU5ZjVmMDAyZTdjMTk2OTA5MjJlOTIzMTA2ODJiYjg0ZGFjNWViZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2NTU3MTViYTIyZmUzZjMwZjIwNDEzNmQ4ZWNiYjhmNmU4Nzg5YzM5Y2U3ZTJjMGI5YTk3NTk5ODA2ODFmMmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1YTgyZDViNjNlZmNmZmUzZmYyYzM1NDA3ODk4NWJmZGU3N2I4MTNkNmZlOTI2NzhiNjIwYWZjNmM1NWE5OWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyNjJkNTMxMjRkOWU3MTc4N2NkM2ZjODBjZTBiYTE2MGNiNzY3MmM0MjFiNzEyY2YzOTdmNzkwMzQwZWUxNjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4d9cd3379a664e8d964c075befb04e93",
+      "statement": "With --apply, fillCard gives the card the existing Torres de la Hermandad scene and a crown of the first six Dofus guides of the road only while the card has neither scene nor crown, and the script exits 1 if the stored checklist still has prerequisites.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/import-checklist-progression.ts#L183-L247",
+          "version": "repo-lines-v1:sha256:9b9bf9c1268700dfecfdec2937719efda88531f2641ea125b7d87ebf1699412f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1MzcxZTZlMWNlNTMwOTQzZDBkNGI5MWJlNGYwODk4ZWU2NWRjMTQ0N2ZmYTJhYzRhNWEzODhmNjhkNDc0NjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4NGFiN2NkZjJkMWY5MWNmMGZmZDdkN2M2NDMxNTg3MDMyZDI2YzU1MTBkNDk3NTk3MjkwZGJkOTgxNzliMTUifQ"
+        },
+        {
+          "resource": "repo://scripts/import/import-checklist-progression.ts#L320-L332",
+          "version": "repo-lines-v1:sha256:1a8e812e0c7457f8bc7a8220f571ccd14a7aa6b032fb1503d9a4a8890de845d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ODMyZTZhM2E4YThkOWYzZGI2MzEwZWYzNzJkNzI5M2NiYzU1ZjAxZDBiY2ZiNTc0MjlhNTcyOThhYjg4ZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkNjE5MDk0NGZiZDMyOGRkZGRiY2FkOGUwZmE3NDkxZDliNDdjYjFhZjhhZDc3YmU2MWVkNDAwYmI3ZTkyYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjZjEwNzdjZTkxZThiODg5MTE5ZWE0ZDA0NDYzODc5MzUxOGRjOWVmNTQ4NjNlZGFlYjdjNWEyZTdiODUzMmYifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-11-30T11:00:23.654Z"
+  }
+}

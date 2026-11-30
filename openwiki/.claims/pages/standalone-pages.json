@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7f5236a9d236af0329d70cf3c816dde9c98fcefb4a93e865bf3278e5f98741ce",
+  "pageVersion": "sha256:a244eae2f503c73859477a27ccc55e27bffb2b2e76369002bb1bad2e41d5ff0d",
   "claims": [
     {
       "id": "claim_15a2bbeb947d4f7eb83b31e21c6da94c",
@@ -70,11 +70,11 @@
     },
     {
       "id": "claim_684b0eb966f34e6aa0a9302e5c564f2b",
-      "statement": "readSitePage always reads with overrideAccess false and returns a page in any state, populating only the parent's title, slug and state.",
+      "statement": "readSitePage always reads with overrideAccess false and returns a page in any state, populating only the title, slug, state and legacyHref of the parent and of the pages its text links to.",
       "evidence": [
         {
           "resource": "repo://src/lib/pages/queries.ts#L17-L39",
-          "version": "repo-lines-v1:sha256:5f264f8740dac0ffd99bc9ed619c67e4205b50b4838ec2f12699d7458be6da6e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2ZTdkYTMzY2Y2MThlYTcyNTIxZjM0ZWE5NDE3ZTViODFiYzBkNmQ3ZjlkNjY3ODcyZTdjOWU2MjI1YjVkMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4YzIxYmZlOGRkNDQzMmY1YTY0OTVmMThiYmRiOTU0NWY3ZmQ2MzI2ZTUxYTM3ZjNiMjE3YmQ2NjFlNmEzYmIifQ"
+          "version": "repo-lines-v1:sha256:108122dac82e220b9e0bd0b22d90390a07d652366e20945cf3d719bfcf67e614:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2ZTdkYTMzY2Y2MThlYTcyNTIxZjM0ZWE5NDE3ZTViODFiYzBkNmQ3ZjlkNjY3ODcyZTdjOWU2MjI1YjVkMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4YzIxYmZlOGRkNDQzMmY1YTY0OTVmMThiYmRiOTU0NWY3ZmQ2MzI2ZTUxYTM3ZjNiMjE3YmQ2NjFlNmEzYmIifQ"
         }
       ]
     },
@@ -237,10 +237,34 @@
           "version": "repo-lines-v1:sha256:f2979ab114cea9cfa4e22212f3bc34e2b9d290dd73d99c3e5979d2e6cccd2f13:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjI5NzlhYjExNGNlYTljZmE0ZTIyMjEyZjNiYzM0ZTJiOWQyOTBkZDczZDk5YzNlNTk3OWQyZTZjY2NkMmYxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjI5NzlhYjExNGNlYTljZmE0ZTIyMjEyZjNiYzM0ZTJiOWQyOTBkZDczZDk5YzNlNTk3OWQyZTZjY2NkMmYxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTUwNmE2ZjcxZjNkNWNkMmFjZmI3YmJmMmI3MjUwM2JjODYxYmMyYzdlM2VkZWYzM2JhYjEyMTQ4ZjcxMGZjYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGEzMzlkNmZlMGZhOGYzMmE0MTVhOWM0Yzc2OTZlZmNhNmFlOTZmNDAxZmJiYzkxZTgzNjc0ZGU2Yjg2YjJjYSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_3afaa31c44f1419582ea45349b508527",
+      "statement": "/vista-previa also finds a standalone page, after quest guides, achievement pages, Dofus guides and checklists, so the panel's preview opens it.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/guides/preview-target.ts#L12-L29",
+          "version": "repo-lines-v1:sha256:811e9a1e96a7c54ae4605a80ccbfeb963ed27235cdc2801e424629f41d5b93fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNGZkMGU5ZTU1MDEzZmNiZGViMGExZTA2MmZmOWRhNDMyZjgxNmM1MTA1NDg1OTZlZGY5YjI4M2Y2MzRiNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlMzE5YWQ2YWVhNzFhNzk1YTNkOTAxM2NlYmRlMmNlNWVjZDU4YjEzOGI1YjIyNTBjYWM4NGIzOTYyNmI0MDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhMjA1NjYyNmU1MTM5ZGJiZjhlNzQ3ODY2NGQxZTY3OGUzODBjNzZhOThlNGJmOWYyNzVkODk0MDI5MjY2MGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_85462836b66c43719d8e19d0e9485c6c",
+      "statement": "A standalone page's importSnapshot uses importMarkerAccess, so only an admin can change it.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/Pages.ts#L150-L158",
+          "version": "repo-lines-v1:sha256:00943e58c62ddf690c0b02a5950c4806ab6eb3ab77ea0dedda5c1bb022ff0c6d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjljYTg5MWJmZjdhYzFmN2NlYWFlNDBlZjA1MTA2NmJlOWVmZTQ3YjRlNDI4MWU4NmMzMTliZTJjNTVlYmNlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWQ2NmNkYTRlNjI1Yzg0ZGRlOGM0MWVlN2VlZGU1NTNlYTJkMjBlODZiZWZkODhmZjM1MTY1NTNhYTczOWI2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDQwNWQ1NTQxZDAyMzhmNWU4NzdmMDYyZTM1ZmE4NDdjNmU0MmNhMzIxMjFlNjU4MWVkYjRjNGI2NjEwZDAwYiJ9"
+        },
+        {
+          "resource": "repo://src/collections/editorial-access.ts#L50-L56",
+          "version": "repo-lines-v1:sha256:258553822054e933d1e18a3d794f3a7fc2504fee64e8031b950c2b2997bfbdd4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM5NDYzMzI1OWNiNmI3Y2VmYzc0ZWU1ZDk3OTAxNzRjMGI0MDU2M2MxNWVkMzhjYTFhYzM2YjYyN2Q3MzRmNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjNiMWY4MDA4ZmQzZmY2NzExYjRmNTkxY2M3YmRiNWI1NTljYWFhYTYyYzgyMTI2YWFhMjhhN2I5ZjM5OTdlMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQ4ZWZhNGQ4YjJkZjM0ZTE3YTU4M2ExNWE2Y2M1NDM1YjM2YzA0MDk3YWQxYzM4Y2YyYmQ4YzJhNTA3NzdmNCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-20T11:20:16.585Z"
+    "at": "2026-11-30T11:00:23.654Z"
   }
 }

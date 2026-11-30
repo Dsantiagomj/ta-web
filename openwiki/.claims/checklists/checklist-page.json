@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:eb44faa6a80a052fd5f23380d0266769cbb52db09d21560fd1c20627be18f164",
+  "pageVersion": "sha256:17e44a131dc6f48c304cfa6801d6c61b4e59c3124aba65bf3251bc98e7d1e427",
   "claims": [
     {
       "id": "claim_51ea30f1c59a4b8293b62f471e89f88a",
@@ -163,12 +163,12 @@
       "statement": "Inside a quest a step stops in, the page lists its objectives and places Torre's line at the stop objective: red where to stop without a green segment; with one, the green or resumeLine where the quest resumes, unless another step closes it and the green leaves no stop, while stops after the green and later stops stay red.",
       "evidence": [
         {
-          "resource": "repo://src/components/checklist/ChecklistParts.tsx#L280-L326",
-          "version": "repo-lines-v1:sha256:88e4df59c7679d5edb6c342aa9f30b46ba45fa2f99823b6344a29593ba857b3d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYWY5NWJkZDhkZDEyM2IwMmIyYzU0ZDY5YzdiOTJjOTMxNTYwNjk1MjVmYzNmMDA1ZDExMTM5OWNmZjRmNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5MWE3MTc0MTAyYTE0Mzk5ZTBjOTQyMGQ3YjE5NmQzMjc3MTIyMmFkYTcyYjE2MTBiMjc5MGRjNGY5MWU3YWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjOTU2ZjRkMDljMDUwMjg3YjJlZGE0NzVjYzZiN2M3YTkyYTM3ZmFiYTRkM2FiMzYzZDgyMjEwZmE0MDA4MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlNzI0M2ZhNDFhMDIyNzQ2Y2Y3MzI0ZjRmYWM5NmI5ZGVkMWFjNzZhNTI0MzJjN2Y5ZjQzMmViOWM5MDhjOWIifQ"
+          "resource": "repo://src/components/checklist/ChecklistParts.tsx#L402-L444",
+          "version": "repo-lines-v1:sha256:6fe5973a4410e23b1875da129d6e67695a1ad09dbf134c7daaefbadc2a333262:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYjI0ZDExZjE3MWM4NDc5NmQxMmIzNzA3ODQyZjUxYjU3ZDJlMTE0ZjFmMTM0ODllM2MxMTQ5NzdhOTYwNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhODVlNDMzZmFlOGU2NDhmOTgzN2I2NTllODIxYWNiOWYzM2M0MDVkYTlkOGY5MTYyOTllZGNiYzA0OTM3YjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwODFmZDhiZGQwNDA3M2E0ZWRkOTE3NzBhOTk5Mjg0MjZlMjI2ODMwYzYzMzFhNWQwNDNkZGZlY2E4MGU2YzkifQ"
         },
         {
-          "resource": "repo://src/lib/checklists/page.ts#L417-L445",
-          "version": "repo-lines-v1:sha256:001e28c5dbf109ccc4c4ddb979162f1fbd88001b9acebe8fda92b08553b401a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliMTEwOGI4Nzk5MTY2ODQyOGQxNDkyZDk4MzlhOTlkYmQ4NDBmOGJhYmMxZjU3YzMyN2EwN2UyMDYxOWYyOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0YjhmZmVlMGFlNmU5Y2YwZGIwN2RlZmNmZjhhNGJlZmE1ODBjODgxNjZiNDExM2Y0NWI4MjZjNDM2NzFjNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2ZGQyYzNjOGM1M2EwOGM2M2EzNmQ5NTdiMzBkNDFiZGRjZTlkMjg5YTExYzVmODkzYTRiNzlhM2E2MDEzNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlMmQ5ZjNiN2FiNTNkYjE0YzIyY2RmNWJiMDVhMTI1OGE3ZDc4OTJjM2QzMDU4YTQxYzUzMTVjZGMwMmVjYWMifQ"
+          "resource": "repo://src/lib/checklists/page.ts#L476-L505",
+          "version": "repo-lines-v1:sha256:554ba415ffcdb0d3a046e532807935d8e8289de775861e4034495ff3806465b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1NTEyZjU4MGI2MjNkMTI2NmJkYWU3MjljMWQ3N2IzYmQwZjZmNzJjMWE4Yzc2N2E0YmUwNzcyOWViNjFlMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwMzJkMjk2MDU3OTlkY2ZlMzFkZWY1NzY4ZDZiOTcxZDEzYzgzYmNiZDQ0OWZlYjYxMWE1ZWUyNjFiYzVlMjkifQ"
         }
       ]
     },
@@ -311,10 +311,78 @@
           "version": "repo-lines-v1:sha256:a5541ad9057956d51f7574aff6e661088e6c7e14b108a4d31f750e107af2b311:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlNmYzYjkzOGRiNTBjZWUwM2ZhZWRkZDhjMGMwOTczNzEwNmZmYTFiOTFiY2Q1NTczZDQ2MTk4YWM0MzJlM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhZGI4Njk2MGY2Njc3NTcyNTNmNzA2YjI3MWUzYWZjNDM0NmMzNWY0NTUwNmIwMjI3NzMzMmIyYjY4YjNiZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmNDg5ZDZiMjBlZmQzMzI2MWI4MWI1OTI4MWMzOGZlOTFiYjUyZjNmOTEwYTFjZjgzMDJhNmVjZTUxNGI2ZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2MDAzMDM0YmM4MDBkNDc5MjllYzgzNThiODFkOTM3OGM4ODNhZDBiNzMzMDFhODUyMTUwNDNkZWI2MDhlMDYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_b9daffc908fd41e1be95e4b1046ee552",
+      "statement": "The step list groups steps into sections: a step with a section title opens a titled section with its own heading, optional intro and list until the next titled step, steps before the first section form an untitled list, and numbering runs through the whole checklist.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/ChecklistParts.tsx#L296-L323",
+          "version": "repo-lines-v1:sha256:9b34f44f05a16ebc7505f9cfe1d924851f8c0efac68c074e52628f3d59dbc957:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1NmFjMWE1MmI0N2E5ZTY4NTY0ODZhMmEyZTAyM2EyYWQyYTc1ODdmNzg2N2JkMmIxNTY5ZGU3YTYwYTJiOTYifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/page.ts#L167-L194",
+          "version": "repo-lines-v1:sha256:ace55a5c3d63e20a2366296dacc78b4aacb8ceb912793dede12d69501d3c1150:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3YTA1NDFmMWQ0NjA1ZjU3MmU3ZTkxZjU5MjhmMDlmZjRiOTAyMGJhODIxYmYwODA0ODgzYTllMjk0OTRjZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViY2U5NTZmM2UyNGQ3YTI4N2ViOTliMzI2Y2E2ZGM2YzVmNzMyN2M1ZjkyZGQzNDY0MmZhOGRjYjkwZmQ1OGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkYTBmMjQ2YmIyNzliMzliYTNiM2NhZjExODRiNTA2ZTkwYjU2MWJlNGI2ODc4ZDNkM2YwNGZiMTljNGJjYmQifQ"
+        },
+        {
+          "resource": "repo://tests/e2e/checklist-tramos.spec.ts#L18-L31",
+          "version": "repo-lines-v1:sha256:8ba111c3df426cbf477e58b8cfad484ef58a7eaf4b561cae7abbf22aec1cae47:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkZjU5MzRiNWNiMzlhYjZlZWY4YTkxZTIzZWUxNGJjMDE0NzY1MmU2N2FiNjlkZmRiMDQyYjg4MWU5YTVjOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxZWI3MzI4ODg0NjRjMWIxODdmOGYyYzY1OTEyZDE1NDkyODdhYWU4Y2ZlNTdkMTc1NmE2ZjQ2ZjEzYzUzN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzOTE5ZTIyMzIwZDY4Yjg4ZDM5ZDNkYmU2ODYwZTAxMTcyM2IxNTViOWM0OTVmM2UyOThjODUxMDYwYjQxODYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c3777f86d4414034aaa99eb48d15241f",
+      "statement": "A step's search text includes the title of the section it falls in, and a section whose steps are all hidden by the filter or the search is hidden with its title.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/checklist.css#L452-L479",
+          "version": "repo-lines-v1:sha256:f9f1f71b2d711b5d286d5c8e534dea2c467d1d03cda309c05647adbcb64f934b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzZjgzNDlkYzE2ZmI0NDA0NzUwYjUzMzY1YzcyYTE0NTYwMTA3ODEwMDNiMmRhNzBjZmQ0YTcwOTAwMjM4ODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3MjkxMWYwMTgwOWIwMTBkODRhZTA4MmYwMDhjMDBkNTA4YzA4Y2Y0OWUxM2IzNzA5Nzk1YWUzZjhhMGQ2NDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhNDczOTcyMjVjYjg4NDA3ZDI0NmUyMTg5NGNkNDY1ZDY0N2NlNzI2NTkwZjhlYzg3ZWE4MWFmMWRmYTZiZjcifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/page.ts#L541-L545",
+          "version": "repo-lines-v1:sha256:679c7eca40d2c14277c85a0dc0cad975a40d1f407104a08e5ed165133d1f9ff8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWFjZjdiOGFkNjY2YTk5NTY1ZjIwMTFlN2I5MDdiNzgyZWI0YTM0M2FkMmRjZGM5Y2NkYjJjMmY3NDhjNDM1NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTc5MzVmMmFiOTY1NzY3OGIzZWQwYmYzYzhmOTgyMTBjYzQxNDQ5NGI2NDBlMTg5NDcyMWIzOWZjOTc2MzNmNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWEwOTdlZjFjOWIyM2IyZTZlM2NjNmIyNTdkMjBkMDNmNDg0OTExNDkzODZmMGZjNjA2MjFiMzA3Njk2NTlmZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDgzMWM4MjFjZWM1N2UxMmUwMDBhM2YxNmIxZGFmMDRhYzU4MTBkYjUyMTI0MzdkNDQwZDQ5ZDM4ZGI5MjU5NCJ9"
+        },
+        {
+          "resource": "repo://src/lib/checklists/page.ts#L653-L655",
+          "version": "repo-lines-v1:sha256:b73caf004b95e2333cb423d498eed3c1ffb54145e6404c4fbc6e47ee39566bdd:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2E3ZTQwNzM4MzI5OTA3ZjAzZmQ1MzFlNjY4Y2JmNWQyYmE4NjNhMDMwYTlhYzEzNGJlMTZjZTY4MjkwYmM1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTdlOTNhMGQ2YzM3MTU0YzY4YTEyMmJiOTIzYjU0ZjY2ZWU1Y2I4MzQ0OWI5ZWI0YjJkNDEyODgwYmJjY2MyMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2VjNmJmZDM4ODYwZjJhZmEyYzYyZmVlMjY2YTkxYTE4NTczZDNiYzY2YmMyZWY5ZDM5NGQyYzM4YmZiYzVmZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmFkMTc4Y2MzNmIyYzJkNGI2ZjlmZjU5ZjQ3OTQzZTM0MmEzNjdmZTljNWUwZjdjYTEzNzVmMDU3MzYzNmRlMiJ9"
+        },
+        {
+          "resource": "repo://tests/e2e/checklist-tramos.spec.ts#L32-L54",
+          "version": "repo-lines-v1:sha256:c6ef034f98e6967fa1fa424aba6d0a3c82dda144a279291b9e6dd13683e9ff42:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxMTA2ZDc0ZTljOGEwZDYzZTAyZjE5OWQ3MzA2MWRjYWU1MTk5NGY0YzFlNzE5OTU0M2JkYmFjNTA5NDBjZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2OGU0MmM0MjQ5MjdjNWJjODc1ZDJhOTU5NmU2NjgzZWEzYzNhZGUxOGFhODVlOGZmZjgzM2FmYTZhYTJmY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlMTFkNmU5MTE1NGEyMDQxOTg1MWQ3MzJlZTUxMmFkODY4YTI4N2RkZmVmNTBhODI2MzQ5NzJkMTNlNzQwM2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7bccf932c0254ab6b50d303482ee8786",
+      "statement": "A step's label and achievement links recognise the quoted achievement name in straight quotes or in «», and the page title is «Checklist del <name>» unless the name already starts with «Checklist».",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/checklists/page.ts#L316-L345",
+          "version": "repo-lines-v1:sha256:dc35446c5660b38786ae61e8b2d11da9caa6c22deac0ad09e75e62d0e8b8a09b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ODEwZTkxN2FlZmQ0MGYwZDZhOWM3ZTkzOTNiMDc4YjI3YThkYTJmODMxNTE3ZGNmYjlkOTVhNzQ3ZDFhZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlOThjMTQ2ODJiMmQwYTBkYmQxNmM3ZDZkMTIyMDcyZmQwYmJkOWEyODc5N2NkNmU4MWVkNjViZDQ0NWJjNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkYzNiMzM0YjY3OGNjOWFhNGFhYTE2Mzc4MGUyZmQ4YzI0NTM4OTBmNmZjYjYwNWRjNzQ0N2RhMDI0MDYwNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0MTYwM2IyYmMzMGE2MzdjNTBjZGM1OTY5NGM0NTNmNmI1NTQ0NzExYjkyOGY3YWUzMGNlNTRkZTI2MjkxMDAifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/strings.ts#L206-L207",
+          "version": "repo-lines-v1:sha256:3391d30d8f2fca4d2a4b9e967b1771e1ca2534172b424e9a7313731c8195a334:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzI5MzNhYTQ2Y2QxYmIzODgxNGMxZmUwNTg0OTI3YmMyNDI1MTEzOTUzY2FhZTk4YzhkOTU0ODcwNGUyYjhiOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NlYWUwYWQ0MTgxNWQ5ZjY4MWEyMzQ0NGUwNmNjZGNiODYyMTZiZmI0ODVkN2MzMzg1MGYxZTY2YjBiM2Q5MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGQ2YzY5NmIyMmQzNDNjOWUyNjA5NmViYWU5YmMwZTZjNWU0OGZkNDRmOGI5ZTIxNmNkNWMzYWYwMDEzYjVmZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTk2YjExZjZkOGZhNjljZDdkOGUwYzA3OTE0ZDYxZjMxYmIyYjE0NTVkZGEyNGQzYWQzOGEwMzA4YmZjYTZhNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_74b3fc96b75d40b6a3329233d1874ffa",
+      "statement": "In the step sheet the step's scroll area starts 1.875rem lower so a long step title never runs under the sheet's close button.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/checklist.css#L1381-L1386",
+          "version": "repo-lines-v1:sha256:a3055c5a87a5c819b59c6fe4c59d2ac0fe7f65336e4ee71e3e88982e774c09c3:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjRkYzVhOWY3ZTEzMmE2MzNlZGUzZjIxYTFjMGM4ZDIyNDBkZTc4MWMwMDdhOTU4Y2NkYTc2NzcwYzc1OGFhZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjJjMWFiZTMxMDUyMGM2NDIxNTYxMDg0YjQ2NzhjMGRjOGY2MGMyN2ZmMzhlY2FhMTM1MTFiYTkxZjJhMTcxNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDI2MTI3YTA3M2VjZWRjZTk2MzIxYWI1MmI2ZjhlZjczM2I4NzBjNmM3OWY5NmU2ZWVjMmI2ZTA1NDNlZDM4MyJ9"
+        },
+        {
+          "resource": "repo://tests/e2e/checklist-tramos.spec.ts#L55-L82",
+          "version": "repo-lines-v1:sha256:ab4bcfc5f0562b700cf562260142ed7b8b37a208d2ea537c26e62fcbc70ba404:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2MDUyMmFjNzc0YjE3YTU3Y2IzMTBiN2NiZDRlNDAyNGM2MTE2YjE5Y2ZhNDg1ODg3ZWI3YjZlNGFjYjQ5MDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwMDVjZTQwMDUxZTNjY2VhMTYwNDMxOGE4NWViZmU0M2Q5OWE4OWNiZjdmMDQ3OTFhMGFmNWI3MDRjZDcxOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNjkxZjQxZjI3ZWJmNjNiNzhiMTZjNjhhYzRlNWNkNmQ1ZjAxNDljNzc1OGU3OWNkODU2ZjVlZDg5MmQ1NzMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-20T11:20:16.585Z"
+    "at": "2026-11-30T11:00:23.654Z"
   }
 }
