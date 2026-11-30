@@ -78,6 +78,30 @@ describe('la franja del directo', () => {
     expect(markup).toContain('Torre está en directo')
     expect(markup).toContain('href="https://www.twitch.tv/torrentearcano"')
   })
+
+  // Prototipo A, «Franja» (https://ta-prototipos.netlify.app/directo/): la cara de Torre, el
+  // titular, el título del directo en una línea y el botón violeta de Twitch.
+  it('lleva la cara de Torre, decorativa, y el botón «Ver directo» con el icono de Twitch', () => {
+    const markup = renderToStaticMarkup(<LiveStrip live={{ live: true }} />)
+    const face = markup.match(/<img [^>]*>/)?.[0] ?? ''
+    expect(face).toContain('alt=""')
+    expect(face).toContain('src="/img/torre/avatar.webp"')
+    expect(face).toContain('width="40" height="40"')
+    expect(markup).toMatch(
+      /<span class="live__go"><svg[^>]*>.*?<\/svg><span>Ver<span class="live__more"> directo<\/span><\/span><\/span>/,
+    )
+    // Sin «Twitch · canal»: lo dicen el botón y su icono.
+    expect(markup).not.toContain('Twitch · ')
+  })
+
+  it('el título del directo va tal cual, sin comillas; sin título, solo el titular', () => {
+    const titled = renderToStaticMarkup(
+      <LiveStrip live={{ live: true, title: '[DOFUS 3] MISIONES OSAVORA' }} />,
+    )
+    expect(titled).toContain('<span class="live__title">[DOFUS 3] MISIONES OSAVORA</span>')
+    expect(titled).not.toContain('«')
+    expect(renderToStaticMarkup(<LiveStrip live={{ live: true }} />)).not.toContain('live__title')
+  })
 })
 
 describe('las opciones de la búsqueda de la portada', () => {
@@ -148,6 +172,5 @@ describe('el hero y el directo con los textos de Torre', () => {
     }).socials
     const markup = renderToStaticMarkup(<LiveStrip live={{ live: true }} twitch={twitch} />)
     expect(markup).toContain('href="https://www.twitch.tv/otro"')
-    expect(markup).toContain('Twitch · otro')
   })
 })

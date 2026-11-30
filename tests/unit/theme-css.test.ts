@@ -149,6 +149,8 @@ describe('los colores del pie de theme.css', () => {
     ['discord-ink', 'discord-hi'],
     ['kofi-ink', 'kofi'],
     ['kofi-ink', 'kofi-hi'],
+    ['twitch-ink', 'twitch'],
+    ['twitch-ink', 'twitch-hi'],
   ] as const
 
   it('el Discord es violeta, el Ko-fi dorado con tinta oscura, en los dos modos', () => {
@@ -158,6 +160,9 @@ describe('los colores del pie de theme.css', () => {
       kofi: '#f2c14e',
       'kofi-hi': '#f6cf6e',
       'kofi-ink': '#241a00',
+      twitch: '#9146ff',
+      'twitch-ink': '#ffffff',
+      live: '#e91916',
     })
     expect(modeValues('light')).toMatchObject({
       discord: '#6a42d8',
@@ -165,6 +170,9 @@ describe('los colores del pie de theme.css', () => {
       kofi: '#f2c14e',
       'kofi-hi': '#f6cf6e',
       'kofi-ink': '#241a00',
+      twitch: '#9146ff',
+      'twitch-ink': '#ffffff',
+      live: '#e91916',
     })
   })
 
