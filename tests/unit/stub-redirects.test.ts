@@ -57,8 +57,22 @@ describe('los esbozos que Torre llenó después del rastreo', () => {
       expect(FILLED_STUBS).toContain(slug)
       expect(stubs.has(slug)).toBe(false)
     }
-    expect(FILLED_STUBS).toHaveLength(80)
-    expect(LEGACY_STUBS).toHaveLength(86)
+    expect(FILLED_STUBS).toHaveLength(80 + 4)
+    expect(LEGACY_STUBS).toHaveLength(86 - 4)
+  })
+
+  // El inventario del 2026-11-30 encontró cuatro más, también guías de misión.
+  it('los que llenó antes del 2026-11-30 tampoco son esbozos', () => {
+    const stubs = new Set(LEGACY_STUBS.map(({ slug }) => slug))
+    for (const slug of [
+      'huele-a-podrido-en-el-reino-de-amakna',
+      'como-una-marioneta',
+      'ejercito-de-las-sombras',
+      'prestigio-y-contaminacion',
+    ]) {
+      expect(FILLED_STUBS).toContain(slug)
+      expect(stubs.has(slug)).toBe(false)
+    }
   })
 
   it('cada uno era un esbozo del rastreo, y los que siguen vacíos siguen siendo esbozos', () => {
