@@ -197,8 +197,8 @@ export const CRAWLED_STUBS: readonly LegacyStub[] = [
 ]
 
 /**
- * Los esbozos que Torre llenó después del rastreo, ya como guías de misión: el inventario del
- * 2026-11-18 (pnpm import:inventory). Cuando un inventario nuevo encuentre otro esbozo lleno,
+ * Los esbozos que Torre llenó después del rastreo, ya como guías de misión: los inventarios del
+ * 2026-11-18 y del 2026-11-30 (pnpm import:inventory). Cuando un inventario nuevo encuentre otro esbozo lleno,
  * va aquí y se importa con pnpm import:delta.
  */
 export const FILLED_STUBS: readonly string[] = [
@@ -208,12 +208,14 @@ export const FILLED_STUBS: readonly string[] = [
   'batir-el-hierro-mientras-este-caliente',
   'bichejo-non-grato',
   'como-fieras',
+  'como-una-marioneta',
   'comprobado-y-garantizado',
   'corazon-de-piedra',
   'cuestion-de-reputacion',
   'del-otro-lado-de-miauvizor',
   'dimensiones-absurdas',
   'donde-esta-wallycharly',
+  'ejercito-de-las-sombras',
   'el-conquistador',
   'el-crucero-del-aburrimiento',
   'el-heroe-de-las-plantas-contra-los-mediomuertos',
@@ -221,6 +223,7 @@ export const FILLED_STUBS: readonly string[] = [
   'el-raraton-y-el-miaumiau',
   'fuego-de-dios',
   'hablar-con-el-dios-zurcarak',
+  'huele-a-podrido-en-el-reino-de-amakna',
   'karkasamania',
   'la-muerte-de-mi-vida',
   'la-suerte-llama-a-la-suerte',
@@ -233,6 +236,7 @@ export const FILLED_STUBS: readonly string[] = [
   'no-perdamos-el-juicio',
   'plantas-contra-mediomuertos',
   'por-los-pelos',
+  'prestigio-y-contaminacion',
   'rojo-y-negro',
   'santuarios-de-familia',
   'se-busca-agrisombra',
