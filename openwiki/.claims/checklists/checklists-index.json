@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9129f45c2d3bbd4fb8a352dc546fccb6e632b7811644d44c4d7157d8e1427949",
+  "pageVersion": "sha256:be4c658804d29b259dac18f7e013afc95913ac4a172f48ae7a75c148ae90412e",
   "claims": [
     {
       "id": "claim_83f904341aaf4f7d8436ad4d265eeefe",
@@ -21,7 +21,7 @@
       "statement": "readChecklists lists published checklists including preparing ones, ordered by order and name and without steps, reads the card images in one Media query, and reads only the color and egg of each Dofus guide (its own and its crown's) with overrideAccess so a draft guide's other content never reaches visitors.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/queries.ts#L541-L606",
+          "resource": "repo://src/lib/checklists/queries.ts#L543-L608",
           "version": "repo-lines-v1:sha256:c183c76a00fb5e0d30f204f977724a078a5f43662da0d672fa61f32283f429a3:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4OTY5NjgzYWI4ZWRhNjdlZTVmMmQ4ZGM1Y2E0NGE4YmZiZjRjMTdjOWE4M2JlM2JkN2U5MTliMDU4ZmQyZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2YmM5YzFkMTllOTJiMTEwZDU2ZTFlN2Q0YzUxZWNjMmU3ZDEzN2ViOTNlMDc1NGYzOGRhZWM3MWI2NDdlYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -146,11 +146,11 @@
     },
     {
       "id": "claim_74865b80fabf4625bcd7d02ce8b4b070",
-      "statement": "The E2E spec checks poster order with the teaser last, card art and color precedence, links and the dimmed poster, priority loading, tilt and reduced motion, the percentage after ticking a step, axe, and the menu and footer entries.",
+      "statement": "The E2E spec checks poster order with the teaser last, card art and color precedence, links and the dimmed poster, priority loading, tilt and reduced motion, the percentage after ticking a step, axe, the footer entry, and that the desktop panel and the phone menu list exactly the first three checklists.",
       "evidence": [
         {
-          "resource": "repo://tests/e2e/checklists-index.spec.ts#L43-L363",
-          "version": "repo-lines-v1:sha256:3ecfae0e96bf9d4a4160b57899f48ec49350fd25f5f7f27226e3867de2784138:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwODFiMGMwN2ZjN2E0MzE5MTQxYzc2OWQ1MGVlYWE2MWQ4MmFiMDliNDkyYzEyNTgxZDNkYjVkZjM3NTYyOTM5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1OGEwM2E0NTgzYjBkMzVmYjUyZjQ1MmUyMDViNzMwZWFiMTUzMjI3MzkwZDhjMzVhMjBhMWMxNDZlOTlkOTcyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://tests/e2e/checklists-index.spec.ts#L43-L383",
+          "version": "repo-lines-v1:sha256:9f462996336923e0d818c8af26a341b12e50e3e1cd0d3c5a41af6141dccc4b25:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NDIyYWQ4ODg4ZTBiNzcwYmE0YjhmYTQ0ZTIzOGU0MjBlMDc1Y2UzMzVmNzAzMmJjOGNlMjNjM2VkNzQxYWQ3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzYzc1OWFiOTMzZmU0NTdmMzYwZWM1ZDYxNjdhZjMyODIzYWVlZGMzZTQzMzU3YWU1NzZkMmQ3YjdhMTYyNjQzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -239,7 +239,7 @@
           "version": "repo-lines-v1:sha256:caeae2b7735d8e1ffad7af84e2d66f7033dc6c8520dd010a21f5e91fce7cf2ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwN2Y0ODk1ZDIyODdjOTcxYjllN2QwZmFhZWQwNjEzZmNlNDBiZWRjNGRhMWRlZjAxYjAwMGQ1MjU5Y2MzZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzMzIzNGJmNzIwZDBlM2I1ZTEzOWRjMjQyY2ViY2NjMDk5OGNhM2M2ZDE1M2UwOGNiYTMxMTc2NGY4ZWFkOTcifQ"
         },
         {
-          "resource": "repo://src/lib/checklists/queries.ts#L584-L591",
+          "resource": "repo://src/lib/checklists/queries.ts#L586-L593",
           "version": "repo-lines-v1:sha256:e19541b1fa4ab877ef895aafeba513baa8113e16ca7d189514f9a018d64c8e55:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWUzZTI5YzU0MGVjMGEwNTg4ZmVjM2M4OWRjNTAzODdmNDVmYjNhY2NkMjkxMGMwNTM4YTM5Mjc0M2VjMWY4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTdhOWVkNmZiMmM0YTQ4ZWFiNDJhNjAzYmJmMzQ5NWQwNzYyZDk2YWQyMDIyODYzYTczZWJjMDM2YmQxYmI2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGNhNzk3OWQzZTRmMjg1YTVkYTZlNmVhZDVhNmZmMDU0MjEwYjA1ODcwN2RjMjQzMmRiMmU0NDkzMGE1Y2M3MCJ9"
         }
       ]
@@ -267,10 +267,28 @@
           "version": "repo-lines-v1:sha256:d2a04867b8a9b5ae543f8ab3fdb9af3189d7f6515ef5cd5a324a20d0f9fca8b3:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2IxMWMwOWQ3YTQ5YjJmYTIxMjNiYTAyMDg1ZjA0NzQ5MjEwMzg2ODRmOTVkYWRiYmRiMTdhZTcxM2U2NTQ0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTdkYjUyZTY2NTJjNTYzMjc2ZWMwY2Y4NWMzZmM3YTk2MWM0Y2EwYTY1NmFkMDg2YTM3YjE1YjViNDk4MGYyYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzE2NGI2MWZlNWQ2N2EzZGM3MjhiMzdiNGIwZWM3ODBlZDEwMGRiZThkMGQ5ZTk2NzVmZjM1NjM5ZDU4ZmU5YSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_a93f149149964bd38a5f52b0113f7ede",
+      "statement": "The header's Dofus panel, the phone menu and the home page show only the first three checklists of the menu in Torre's order (featuredChecklists, FEATURED_CHECKLISTS = 3), while the index and the search list every one.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/home/ChecklistsSection.tsx#L46-L48",
+          "version": "repo-lines-v1:sha256:65dc7e30e5e17a78509e993eeeaf3fb8e04b61823e32a85bc52c6c2dddd4b581:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmIxN2FjNGNkNTRiMzA2YzFkNzc2MWZmNGI4Mzg1MTdkZjA1ZTZiYmJlZDMzZGMzZGE3MjZhOTRlYmQ5YTljNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2YxZTk3NmFmYjBiYzI2NmZiOGFiYzc1ZTBkN2M3ODRlMjRhOTQzMmJlYjdjZTFmN2U1ZTA3NGFlODA5NzAzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYThhOGUxOWVhNmViYjg0OTcwNWE0Y2QzN2VjY2Y2NjI5NDE1ZjQ4NzQ3ZWYzOGVkMzE3YjFhOTBlZjg1MDY3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGYxOGY2MmViOTU5MjY2MmE1YWQ5Njk1N2UxN2Q1NjMyYjI1ODNkNWNkM2RkNWZhYTMyZTBiYjkxMzMxNGVmMCJ9"
+        },
+        {
+          "resource": "repo://src/components/site/SiteHeader.tsx#L292-L300",
+          "version": "repo-lines-v1:sha256:6320e075510d422106649793bcee57db6d3d92c27dc7ad6a370e5f7c84934671:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGFiMTljMDAwYmU3ZWUxYTEzYzA5NzMyMjE0ZmI2MGE5ZTE5ZmYyODA1Njg3NmU2NTc5Y2I5NDhhZTdiMDBkOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjlkZDY3MmJjYTAxZWFhYjhlNDZkYjc3Njc0NWZmOTQ3MzU3NWYyNjFjYmI5ODU4MTMyYTJjZDkwMTRiY2VkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzBjMDYyNmI1YWJiYTQwOTViYmRhYTk0YmVlNWNiZGJhYjcxM2ZjMjc0MzIzYTQxMDgyODgxMDA4ZTM3YTUxNCJ9"
+        },
+        {
+          "resource": "repo://src/components/site/nav.ts#L96-L104",
+          "version": "repo-lines-v1:sha256:e04e8aed32ba22d2964a732811423b7ba54128804254a6438b16c74e17d82629:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDk4NWY5MjZkZTY0YzZjZWUxYmIxNjcxMjk1MjVlOWZlMGVlMzFjN2JlZDhjZGExYTM5Nzk2ZGNjNThkZDc1OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZhZmY4ODczZjlhYTVkZDZjOWJkYjg3YzE0YTg4N2EwNzFhNmQ4YzJhNWVkNzc1MzUwMGI1M2EzOWZlNjVmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWQwMGFkMTVlNTIwOTE2NjdkNmU4OGRjZjZmNjAwOGE3ZTI2YjNmZWZlOTdmYjVhM2YwYWQ5NzdlNTNlOWU0NyJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-30T11:00:23.654Z"
+    "at": "2026-12-01T11:09:53.569Z"
   }
 }

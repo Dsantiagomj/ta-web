@@ -22,6 +22,8 @@ sources:
     resource: repo://src/collections/revalidate-guides.ts
   - id: openwiki-source-7ba3e6f5057719fdf70c6941
     resource: repo://src/components/game/game.css
+  - id: openwiki-source-14a42937e4b81401fbe9cbee
+    resource: repo://src/components/game/GuideBody.tsx
   - id: openwiki-source-5439148ebc92dee697c9d9aa
     resource: repo://src/lib/guides/cache.ts
   - id: openwiki-source-78db5ac3e6e2f889c846f969
@@ -44,6 +46,8 @@ sources:
     resource: repo://tests/e2e/guia.spec.ts
   - id: openwiki-source-c1a763f1b73857b38a438dd8
     resource: repo://tests/integration/guide-page-queries.test.ts
+  - id: openwiki-source-40683541093829b688fc32ef
+    resource: repo://tests/unit/guide-body.test.tsx
   - id: openwiki-source-d0bb03e37a11a0837dbc448a
     resource: repo://tests/unit/guide-page-data.test.ts
   - id: openwiki-source-aa555d49f397d3197f9524fc
@@ -52,10 +56,10 @@ sources:
     resource: repo://tests/unit/revalidate-guides.test.ts
   - id: openwiki-source-8ee204bac961797c52d4814a
     resource: repo://tests/unit/shot-coordinates.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-01T11:09:53.569Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-01T11:09:53.569Z
 ---
 
 # Public quest guide page
@@ -131,7 +135,7 @@ The frontend layout reads the mode cookie, so every guide page is rendered per r
 - An image without a file is skipped; images with Payload's generated sizes get `srcset` (see [Media storage](../media/storage.md)). A video without a title gets one built from the guide's title (`guideStrings.page.videoTitle`).
 - The first image in document order, whether an image block or an image uploaded inside a text or callout, inside a step or not, gets `priority`: no lazy loading and `fetchPriority="high"`, because it is the LCP candidate. Only that one. A caller can turn this off with `{ priority: false }`, as the Dofus guide page does for its step-by-step body, which sits below its header (see [Dofus guide page](../dofus-guides/dofus-guide-page.md)).
 
-The page renders the introduction and closing with `GuideBody`, and the steps with `GuideSteps`, which gives each the anchor `paso-N` and separates them with a line; they carry no visible number. Consecutive screenshots inside a step go together in a grid (`.figs`): one per row on a phone; from 40rem, a group of three or more in columns that fill the row, each at most `--width-shot-max` (40rem), all cropped to the same 17:10 box like the old site's «fill». The step is a `step` container, so the grid adds a column each time the row would pass 40rem per screenshot: two at 1440px, three from 81rem of step width, four from 122rem, five from 163rem. A lone screenshot in a step sits under the text at most `--width-shot` (36rem, 634px with the 110 percent root, the old site's size). A pair is sized like a lone one since 2026-11-23: two columns of half the row up to `--width-shot` each, left aligned with the rest of the row empty, so on wide screens it no longer grows (it reached 855px per screenshot at 1920px); its `sizes` value is the single one's (see [Design system components](design-system-components.md)). The video stops at `--width-video`. A screenshot narrower than 1.3 (width over height, such as an item tooltip, which the 17:10 crop cut off) shows whole instead: it keeps the 17:10 box's height and its own width, left aligned (`figs__tall`). A screenshot outside the steps keeps the column width.
+The page renders the introduction and closing with `GuideBody`, and the steps with `GuideSteps`, which gives each the anchor `paso-N` and separates them with a line; they carry no visible number. Consecutive screenshots inside a step go together in a grid (`.figs`): one per row on a phone; from 40rem, a group of three or more in columns that fill the row, each at most `--width-shot-max` (40rem), all cropped to the same 17:10 box like the old site's «fill». The step is a `step` container, so the grid adds a column each time the row would pass 40rem per screenshot: two at 1440px, three from 81rem of step width, four from 122rem, five from 163rem. A lone screenshot in a step sits under the text at most `--width-shot` (36rem, 634px with the 110 percent root, the old site's size). A pair is sized like a lone one since 2026-11-23: two columns of half the row up to `--width-shot` each, left aligned with the rest of the row empty, so on wide screens it no longer grows (it reached 855px per screenshot at 1920px); its `sizes` value is the single one's (see [Design system components](design-system-components.md)). The video stops at `--width-video`. A screenshot narrower than 1.3 (width over height, such as an item tooltip, which the 17:10 crop cut off) shows whole instead: it keeps the 17:10 box's height and its own width, left aligned (`figs__tall`). A very small screenshot (the uploaded original fits under 480 × 282, the 17:10 box at 480px, which the 634px box stretched and pixelated, such as a 221 × 99 crop of the quest tracker) or a very wide one (at least twice as wide as tall, which the box would cut at the sides) goes as it is since 2026-11-30: its own size up to the column width, never stretched or cropped, at the top left of its cell, on phones too (`figs__loose`). A narrow image taller than that box, like an NPC render, still counts as tall, and the loose rule wins over the tall one, so a small tooltip is not blown up to the box height. A screenshot outside the steps keeps the column width.
 
 **Coordinates over their screenshots.** Torre often ends a step's text with one paragraph per position (`[-8,-4]`, `[-7,-3]`) and below them one screenshot of each. In the grid the chips used to pile up above it and it was unclear which went with which. When the page renders, `coordinatesOverShots` (`src/lib/guides/shot-coordinates.ts`, pure code that never changes what is stored) moves those paragraphs onto the screenshots in order, the first coordinates to the first screenshot, but only when the prose right above a run of screenshots ends in exactly as many paragraphs holding only coordinates (bold, split text runs and non-breaking spaces still count; a paragraph with a link or more text does not; empty paragraphs between them go with them). The first coordinates may also close the sentence that introduces them («Las posiciones son [-9,-3]:», followed by `[-9,0]`), and then that sentence lends its coordinates, but only when the count then matches. With any other count nothing moves. Each such screenshot goes in a `.figs__cell` with its chip 8px above it: on the desktop the chips sit in a row, one over each screenshot, and on a phone each stays with its own. Rich text becomes server-rendered HTML with coordinate chips, a warning callout renders as `Callout` and a tip as Torre's tips. See [Design system components](design-system-components.md).
 

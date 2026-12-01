@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d207680f089059b957f623e7bb609d2bc180043cc857fb206de16769e7fc4767",
+  "pageVersion": "sha256:261e681948b63be5197cfe514342ae79b870df1197d1e22427ce0a402562f432",
   "claims": [
     {
       "id": "claim_6299139e25f242d498d2e198fe5b22d6",
@@ -313,16 +313,16 @@
       "statement": "GuideBlocks renders rich text, figures, videos, fight blocks, tables, warning callouts and tip callouts as TorreTips, with headings starting at h3 inside steps and h4 inside callouts.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/GuideBody.tsx#L13-L135",
-          "version": "repo-lines-v1:sha256:ab7cbc8e37941f5fbe76234dfaf8ee7644cd36617fde50bc8f2b65af69d1f910:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyZjY3MDA4YTIyOTMzYjY2ZWY2MzI4NWQ3ZTU0NjBjODEwNTMwZTZhZGNkZTFiZDkxNWFmOTQwMGQ2MTRmYThhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNzY1ODIyNTNlMmFiYWM1NTQwMmRlODUzODQzNDk4MzdhNTUzYTdlM2UwNDIyNjgzMGZlMTlmNDM4MGY2ODk5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjYmVhZDkyZGRjY2Q5ZDJmNzI2NDBhZjcwNzgwMzUyZmVjZjVlYzQ2NmI4MDA0OWExMjliYWY4NTk5ZmJmMmNmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiZTFmZGQ1NjZiYmE0MzNjZGFkZGFkNzVmNTNmZTc2NWQ2ZGI5MzhkMDBiOGUyNDg3ODFmZWQ4NjllZGU0OTkyIn0"
+          "resource": "repo://src/components/game/GuideBody.tsx#L48-L160",
+          "version": "repo-lines-v1:sha256:5fcfb9387a8545ec1a984f5494696220b21b2793932b37d767d43e4c8410e809:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1NjI2NzkzNWZjNjMzNDY1ZDg0OGI0MGE0ZWQ2OTY3ZTdiN2EzMjNmODFjZDUzYzExMGFlMjEwMjk2ODdhYTEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0NDk2MzM3ZWEzMjMxZWNlOGJmNzBjZWY4YmEyOWRhNjI5MjA0OWNkZWQ4OTM1MmQzNGZkMDdiOWRjOTUxY2MzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzNzkyOWU5MWUwZjk5YzNlODI1ZGU2OWI0MzVmYjY0ODRkMWIwYTFkZjJmNDY1NjFhYmYxYTI5ZjA0MTg4Yjg4In0"
         },
         {
           "resource": "repo://tests/unit/guide-body.test.tsx#L193-L223",
           "version": "repo-lines-v1:sha256:136ddd1f0b486040a9e5a81ec4e2c0f26873d6ac461370a7eaa27705cbe5c167:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzZDRhOWIxMTMxMTk4NGY2MGVmYzk3YjEyYTA2NGUzM2ZiZmMyMDFkYTIyNGM0MGJhYjZhNTY0NmUxMTZlOGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlNzVjOTc0NTE5Yjk2MTllNGIzNTZkZDQ0MWMwYTQyZWE4OWNkYWZlZWM2MzU0YmY1MjM1ZjBlY2QwZjllNDQifQ"
         },
         {
-          "resource": "repo://tests/unit/guide-body.test.tsx#L300-L399",
-          "version": "repo-lines-v1:sha256:e72da20bad302f08cfa7aab02cc3594d00bc7044102cf92df4e5e41b5049c207:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkMzYwNGIyZjQxOTQzMTNhMmI3YTI5MWNiOTM5YTNiM2U4ODVjNTI4MzM5OTc4NzhkMDgxYzNlMjdhMDUyZDI5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxNDY4NWJiMGIyODBkZWQzOGExZTdiZjM4MmUxNTY4Y2NjMjFjMGY0OGQwMmJkNTUwZDE1YjNiNGZiNDA1MzZmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyZDBlYzliN2FkN2ExYWQ5NzI1ZjQzNGJjN2YxZWJjNzZiMDI1NzFlYzI4Mjk1NjJlMWM3YzY3NWQ4Y2JjNDIyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NzQ5MWEzMDQxNjk4MmUyNjZkMDI3Zjc3ZjliYWZmOTgwMTYxODBhOTYzMzliZjBiNzRjOGYyZDY2MTFlYjU2In0"
+          "resource": "repo://tests/unit/guide-body.test.tsx#L300-L563",
+          "version": "repo-lines-v1:sha256:2fad1ca4f320261961ede02862c7a7ee91c5417ff3880d11ff474948a7e74e66:eyJzZWxlY3RlZExpbmVDb3VudCI6MjY0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkMzYwNGIyZjQxOTQzMTNhMmI3YTI5MWNiOTM5YTNiM2U4ODVjNTI4MzM5OTc4NzhkMDgxYzNlMjdhMDUyZDI5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyZDBlYzliN2FkN2ExYWQ5NzI1ZjQzNGJjN2YxZWJjNzZiMDI1NzFlYzI4Mjk1NjJlMWM3YzY3NWQ4Y2JjNDIyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -730,29 +730,29 @@
     },
     {
       "id": "claim_2bd2054a330942cdaaee85f68fa47c26",
-      "statement": "GuideBlocks marks a step screenshot narrower than a 1.3 width-to-height ratio with figs__tall so it shows whole instead of cropped, and puts a screenshot that received coordinates from coordinatesOverShots in a figs__cell with its coordinates chip above it.",
+      "statement": "GuideBlocks classifies each step screenshot with shotClass: figs__loose for a very small original (under 480 × 282) or one at least twice as wide as tall, which goes at its own size, otherwise figs__tall for one narrower than a 1.3 width-to-height ratio so it shows whole instead of cropped; a screenshot that received coordinates from coordinatesOverShots goes in a figs__cell with its coordinates chip above it.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/GuideBody.tsx#L20-L28",
-          "version": "repo-lines-v1:sha256:9c54cc494b6035b23417e3d4336270613a59db06c823ec5985ca9eb3ca1bd3b9:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzFiMDBmMGFmOGNlMDkwYTY3OGE2Yzc4YzA4N2IzMWUzNzZlNmE4ZDNlZDQ3MTgxZTRiNzcyMjZhMTdiNTZhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDg4NDBjYWQyNTUwZWNmZWQwMGUyZDA1MmVmOTFiODhhODBkNTRjNTcxNDcwMjlhN2VjMzQzYTA0NWRhZGQ2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzQyYzQyYmExMmY4OGEzNzdiNTNiYmEwYzU2NjgyYTA2ZDQ2YTdiZDM2N2Q3ZjY1ZGZkNzBhMDhhNGQ4MTJiNCJ9"
+          "resource": "repo://src/components/game/GuideBody.tsx#L102-L140",
+          "version": "repo-lines-v1:sha256:68b03e8be8928909d3808d10eeadae91a675d691d729e34461277e55e3515025:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1OTNhNWI3NDRhYzY2MzgwMWQ2NGIxYTZhZTc3ZjhmMDBiYTQyZWNmMTM1YTFjYzFmMzQ3NTk0MDdlYjA3MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0NGJiYzM4Y2I5MjIxNzAxZDY5OTI1NWM4OWNhMTUzMGVmMTQwYjZjMTIxMTc0NmJiOWMyMDgzY2U4MDc4ZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3YTNiODVmNmIwMDA2NjUxYmIwYjEyM2VhODUwOWU2MDQyODdlOGUwMTRlMGI0NjE5OTAxZjQzYTY4NzQzZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2OGRkYzU2MGJmNGQwMzlhMmE3ZDQ1NGYyYWE3NThmNGM2Y2RmZmZmMjM0MDRlZTg5OTYxMDcxN2QwZjMxMzMifQ"
         },
         {
-          "resource": "repo://src/components/game/GuideBody.tsx#L83-L118",
-          "version": "repo-lines-v1:sha256:81ef8e3a053ca915983b090b74e1787b4c5c55fe9be99ebe4fad6f58fb03f087:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1OTNhNWI3NDRhYzY2MzgwMWQ2NGIxYTZhZTc3ZjhmMDBiYTQyZWNmMTM1YTFjYzFmMzQ3NTk0MDdlYjA3MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwOTFjYTcyZGJiNGViYTA5YmMyZTc5M2FkM2UwNDQ1MTFmYjc0NzMzY2FhMjY5YjZkYmFjMjU3MWQwYzRmYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3YTNiODVmNmIwMDA2NjUxYmIwYjEyM2VhODUwOWU2MDQyODdlOGUwMTRlMGI0NjE5OTAxZjQzYTY4NzQzZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0NDk4ZWE2OTFmZTBmM2RhZjU0YTJjNDc1OTM2ZjU5N2MxNjhhMDhkMjk1ODVjMWE2YTU1ZDI5MmYyNGI3NjIifQ"
+          "resource": "repo://src/components/game/GuideBody.tsx#L20-L48",
+          "version": "repo-lines-v1:sha256:b1a55750593578124bd82d4dad8f6cb5f972c58f98a9989533594237cfe2fbd3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4ODQwY2FkMjU1MGVjZmVkMDBlMmQwNTJlZjkxYjg4YTgwZDU0YzU3MTQ3MDI5YTdlYzM0M2EwNDVkYWRkNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0NjgyMTRmMWFmNmRlZmVlYjY2NzljYzFjY2VlYjgxNmE1YzFlYTM2Mzg3NjI0OTA5MDZjOTZiODMxYWQ5YTgifQ"
         },
         {
           "resource": "repo://src/components/ui/Figure.tsx#L14-L34",
           "version": "repo-lines-v1:sha256:0452fa88dec55a6be299c0f10cce60f02b1c658142bfeb676b71467bd5df1912:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjMzE3MTQyMmQ0MzdlOTc1ZTNkYTdhYjFmNGVjZGUwM2MwMjlkNDU2OGVjNjYyMmNlOTVkNzBjNmRmZjZhOGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5Njk2YWMzYjFjYjQwZjY3YjZkYTM1YmYzZDk0NTBiZWM5YTcyNzE1NTk2MTQ2YjBhODE2Zjk2NTg1MzJiYzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkMmQ1ODQzODYyMmNlMDM2YjQ3MzZiODQwMTViM2I0MzEzOGFiYmUzNjBlY2QxNDgwZDFiMjEzZmU3NzMyYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyNWQ4MDI2YjViNDg0OGUwN2FhYWM2ZWNjNzJiOTNiODgzMjQ2MjZjNmJiMTVhMGMyOWVlZDc1N2EyZDE3NmIifQ"
         },
         {
-          "resource": "repo://tests/unit/guide-body.test.tsx#L358-L370",
-          "version": "repo-lines-v1:sha256:4e736ef0861d62210f7e4ceb6a3ed5cb8648fc037cfc649ea13cc9004e849323:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NDM1YzRjYmRlNjE3MGYxM2I5Yzg5ODgyYTJlN2Q1NjQxYjcwMzQ0OWUwY2VkYjUwYzdiNTgxYTc0NDVlMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwOTNkY2UwMmZhM2U1YzBiOGMxYzg2YWM2N2U4NzYzZTNhMjQ5YWFhZDAxZjlhOGVkZTJkNjcyNzE1MGJkNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiOTFjZTZjNTUzOGM5YWM5ZjUyNTFlZWRkNWVmODdlMGYyYWUwN2M5ZjYyZTJkMzRlNTY5ZDU2ODI2YWJhNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjNzVjODkwYjNiZDM0YWRiMGE5YjQ5YjE5Mzk0MjE5NTU4MjJhNjYyMDYxMmY4NmNhY2NlNGM5NTc4MDcxYTMifQ"
+          "resource": "repo://tests/unit/guide-body.test.tsx#L358-L432",
+          "version": "repo-lines-v1:sha256:963c2c98ab804ef01179ae92e0d9949b5dfa71b892ec93fc61616c4633a56f7d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NDM1YzRjYmRlNjE3MGYxM2I5Yzg5ODgyYTJlN2Q1NjQxYjcwMzQ0OWUwY2VkYjUwYzdiNTgxYTc0NDVlMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiOTFjZTZjNTUzOGM5YWM5ZjUyNTFlZWRkNWVmODdlMGYyYWUwN2M5ZjYyZTJkMzRlNTY5ZDU2ODI2YWJhNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhMGMyNTA3OTM1ZjBiNDQxMjhhYzIzYmUyNjIyNWIwZjZkN2JiNzczNTFjYTJjOGJjMjlhNWI5YmMzYzQzZDAifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-30T11:00:23.654Z"
+    "at": "2026-12-01T11:09:53.569Z"
   }
 }
