@@ -24,6 +24,12 @@ sources:
     resource: repo://src/components/checklists/poster-progress-ui.ts
   - id: openwiki-source-901293d1995c83a143fd5fae
     resource: repo://src/components/checklists/posters-ui.ts
+  - id: openwiki-source-228a8245f897217ca3242367
+    resource: repo://src/components/home/ChecklistsSection.tsx
+  - id: openwiki-source-39afe86b52965c905da37bef
+    resource: repo://src/components/site/nav.ts
+  - id: openwiki-source-f25b5fdf49e0879a6c35a45e
+    resource: repo://src/components/site/SiteHeader.tsx
   - id: openwiki-source-6bf04cbb0aa0ee8a237c4b83
     resource: repo://src/components/ui/tilt.ts
   - id: openwiki-source-0dfc60e4771d54c856d97933
@@ -44,15 +50,15 @@ sources:
     resource: repo://src/lib/dofus-guides/egg.ts
   - id: openwiki-source-3bd66ce842612aa5530166a6
     resource: repo://tests/e2e/checklists-index.spec.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-01T11:09:53.569Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-01T11:09:53.569Z
 ---
 
 # Checklists index
 
-`/checklists` lists every published checklist as a row of posters, in Torre's order, like the hub of his old Squarespace site. The header menu, the footer, the search and the home page show the same list. Each checklist's own page is covered in [Checklist page](checklist-page.md) and [Souls checklist](souls-checklist.md).
+`/checklists` lists every published checklist as a row of posters, in Torre's order, like the hub of his old Squarespace site. The header search finds every one of them; the header's Dofus panel, the phone menu and the home page show only the first three (`featuredChecklists` in `src/components/site/nav.ts`, `FEATURED_CHECKLISTS = 3`, decided 2026-11-30 so the panel stays short), so Torre picks which ones by ordering them, and «Ver todas las checklists» leads to the rest here. Each checklist's own page is covered in [Checklist page](checklist-page.md) and [Souls checklist](souls-checklist.md).
 
 ## One cached read
 
@@ -118,4 +124,4 @@ Reruns follow the import rule: a field changes only while it still equals what t
 - `tests/unit/checklists-posters-ui.test.ts`, `tilt.test.ts`, `checklist-poster-progress.test.ts` and `checklist-poster-progress-endpoint.test.ts`: tilt, `hasProgress`, painting, the models and the endpoint.
 - `tests/unit/checklists-index-global.test.ts`: the global.
 - `tests/integration/checklist-list-queries.test.ts` and `import-checklist-cards.test.ts`: the queries with real access rules and the card import.
-- `tests/e2e/checklists-index.spec.ts`: one poster per checklist in Torre's order with the teaser last, the card art and framing, color precedence, links, the dimmed poster, no gap above the footer, the footer portrait not being the phone LCP, priority loading, tilt and reduced motion, the percentage after ticking a step, axe in both modes, and the menu, footer and phone menu entries.
+- `tests/e2e/checklists-index.spec.ts`: one poster per checklist in Torre's order with the teaser last, the card art and framing, color precedence, links, the dimmed poster, no gap above the footer, the footer portrait not being the phone LCP, priority loading, tilt and reduced motion, the percentage after ticking a step, axe in both modes, and the menu entries: the desktop panel and the phone menu list exactly the first three checklists (a published one among them opens its page, the fourth and fifth do not appear) and link «Ver todas las checklists», and the footer links the index.

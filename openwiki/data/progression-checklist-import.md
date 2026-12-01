@@ -3,9 +3,6 @@ type: workflow
 title: Progression checklist import (level 1-200)
 description: How pnpm import:checklist-progresion turns the level 1 to 200 progression route written in Markdown into the checklist-progresion checklist, anchoring every step to DofusDB quests with its stops and Necesitarás, and refusing to write when a step does not hold together.
 tags: [checklists, import, dofusdb, progression]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
 sources:
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
@@ -29,9 +26,14 @@ sources:
     resource: repo://scripts/import/checklists/progression.ts
   - id: openwiki-source-e26df9e60d30615aa50a4aa6
     resource: repo://scripts/import/import-checklist-progression.ts
+  - id: openwiki-source-8dfe29e0961fb8a041b6eaf3
+    resource: repo://tests/unit/import-checklist-progression-needs.test.ts
   - id: openwiki-source-ae709d63dfb187509d920ed6
     resource: repo://tests/unit/import-checklist-progression.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-01T11:09:53.569Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-01T11:09:53.569Z
 ---
 
 # Progression checklist import (level 1-200)
@@ -78,7 +80,7 @@ A quest goes whole in the last step that works on it. In earlier steps it carrie
 
 ## Necesitarás, bosses and NPCs
 
-`stepNeeds` (`progression-needs.ts`) builds each step's «Necesitarás» from the objectives of the part of each quest the step does: items delivered are added up, items shown count once at the largest quantity, souls carried become their «Alma capturada: …» item, and where the quest ends DofusDB's `need.items` summary adds what is crafted for it. Quest items (super type 14) are left out because the quest gives and spends them, and a generic row brings none because each of its quests asks for something else. Each item appears once per step with the quests that ask for it, in the category its DofusDB type and super type give (`needCategory`). A quest with more than 20 souls (the Ocre's «La eterna cosecha») gets one text row, since the souls checklist is its full list.
+`stepNeeds` (`progression-needs.ts`) builds each step's «Necesitarás» from the objectives of the part of each quest the step does: items delivered are added up, items shown count once at the largest quantity, souls carried become their «Alma capturada: …» item, and where the quest ends DofusDB's `need.items` summary adds what is crafted for it. Only what is gathered for the quest goes in (`isGathered`): quest items (super type 14, plus type 80, the quest items DofusDB files among consumables) are left out because the quest gives and spends them, and so are role bonuses such as blessings (super type 19) and followers (super type 20), which the quest grants or places rather than the player collecting them. Companions stay, since Torre lists them as equipment. A generic row brings none because each of its quests asks for something else. Each item appears once per step with the quests that ask for it, in the category its DofusDB type and super type give (`needCategory`). A quest with more than 20 souls (the Ocre's «La eterna cosecha») gets one text row, since the souls checklist is its full list.
 
 `linkProgression` (`progression-links.ts`) matches what the text names against the database by exact name: bosses by the dungeon the text names or a name in parentheses, and the NPC the step talks to («con Ganymed»), which becomes the step's figure. Only a name that matches a single record is linked; the rest stays text and is reported. None of this changes the step text.
 
@@ -103,7 +105,7 @@ The pure modules are tested without Payload:
 
 - `tests/unit/import-checklist-progression.test.ts`: the parse (name, description, steps in order with level and zone, verbatim text, sections with their intro, Dofus, the failure on a heading without steps, left-out paragraphs) and the numbering file.
 - `tests/unit/import-checklist-progression-anchors.test.ts`: anchoring and stops.
-- `tests/unit/import-checklist-progression-needs.test.ts`: Necesitarás.
+- `tests/unit/import-checklist-progression-needs.test.ts`: Necesitarás, including that followers, blessings and type-80 quest items are left out while a companion stays.
 - `tests/unit/import-checklist-progression-links.test.ts`: bosses, NPCs and names.
 - `tests/unit/import-checklist-progression-checks.test.ts`: the checks before writing.
 - `tests/unit/import-checklist-progression-numbering.test.ts`: `parseNumbering` and `overridesByStep`.
