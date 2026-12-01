@@ -27,6 +27,17 @@ Moving the DNS is the last step of the day. Everything below has to be true befo
 4. **Deferred sections.** Classes (S-10), dungeons (S-11) and the inline tools (B-13) render on Squarespace today. Each one is ported, or answers 410, before the cutover. Same for the pages still «En preparación» (S-05).
 5. **Where the domain lives after Squarespace.** Cancelling the Squarespace site must not cancel the domain registration. Either keep the domain at Squarespace Domains on its own, or transfer it (Cloudflare, for example) before cancelling the site.
 
+## Decisions taken on 2026-12-01
+
+The owner took the decisions above on 2026-12-01:
+
+1. The content reaches production as a copy of dev. Dev's database was restored over production with `pg_dump` and `pg_restore` after a rehearsal on a Neon branch, with a snapshot of production taken first (`prod-before-cutover-2026-12-01`). Sessions and document locks were deleted after the copy; the two panel accounts came along. Dev's media bucket was copied object by object to `ta-media-prod`, which was empty.
+2. The freeze and the cutover are on 2026-12-01. The inventory of that day found no change since the one of 2026-11-30, already imported on dev, so no delta import was needed.
+3. Classes, dungeons and the inline tools stay on hold. Their URLs get no table row, so they answer 404 until they are ported.
+4. Who changes the DNS at Squarespace Domains is still open.
+
+`www.torrentearcano.com` and `torrentearcano.com` are custom domains of the production `web` service, and the bare domain answers a 301 to www (#265). B-07 is dropped: the old `silvestre-checklist` site is left as it is.
+
 ## Before the day
 
 - Close the P0 rows of the backlog: B-01, B-04, B-07, B-08, B-14 and the P0 rows of section 3.
