@@ -36,10 +36,10 @@ describe('proxy y la tabla de URL antiguas', () => {
     )
   })
 
-  it('un esbozo, sección que aún cambia, redirige con 307', () => {
+  it('un esbozo redirige con 301 desde el corte', () => {
     const response = proxy(request('/no-hay-cosa-mas-sana-que-una-manzana'))
 
-    expect(response.status).toBe(307)
+    expect(response.status).toBe(301)
     expect(response.headers.get('location')).toBe('http://localhost:3000/un-ciudadano-modelo')
   })
 

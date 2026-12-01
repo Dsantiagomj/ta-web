@@ -54,7 +54,6 @@
   },
   "stubs": {
     "description": "B-04. Los esbozos vacíos de Squarespace: redirección a su página de logro si está publicada, sin fila (404) mientras esté En preparación, 410 si no hay página que esperar. Temporales (307) hasta el corte, cuando pnpm redirects:stubs --cutover las pasa a 301. La escribe pnpm redirects:stubs; no se edita a mano.",
-    "permanent": false,
     "moved": {
       "/no-hay-cosa-mas-sana-que-una-manzana": "/un-ciudadano-modelo",
       "/el-ritual-de-la-cerveza-1": "/logro-quien-dijo-miedo",

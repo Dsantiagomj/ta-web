@@ -222,12 +222,12 @@ describe('la tabla de legacy-urls.json', () => {
     })
   })
 
-  it('B-04: los esbozos van a su página de logro con 307 hasta el corte, o dan 410', () => {
+  it('B-04: los esbozos van a su página de logro con 301 desde el corte, o dan 410', () => {
     const stubs = sections.stubs
-    // Una sección que se regenera cuando Torre publica: redirección temporal hasta el corte.
-    expect(stubs.permanent).toBe(false)
+    // pnpm redirects:stubs --cutover quitó la marca temporal el 2026-12-01: ahora son 301.
+    expect(stubs.permanent).toBeUndefined()
     expect(lookupLegacyUrl('/no-hay-cosa-mas-sana-que-una-manzana')).toEqual({
-      status: 307,
+      status: 301,
       to: '/un-ciudadano-modelo',
     })
     // 86 esbozos siguen vacíos (scripts/redirects/stubs.ts): 9 son guías de Dofus En

@@ -94,7 +94,7 @@ describe('classifyOldUrl', () => {
     })
     expect(classifyOldUrl('/no-hay-cosa-mas-sana-que-una-manzana', site)).toMatchObject({
       kind: 'redirect',
-      status: 307,
+      status: 301,
       section: 'stubs',
     })
     expect(classifyOldUrl('/nombre-viejo', site)).toEqual({
