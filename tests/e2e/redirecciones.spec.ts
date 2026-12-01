@@ -43,13 +43,13 @@ test('un metalogro viejo lleva a su panel de /metalogros', async ({ page, reques
   await expect(page.locator('#astrub')).toBeAttached()
 })
 
-test('un esbozo vacío con logro publicado redirige a su página con 307 hasta el corte', async ({
+test('un esbozo vacío con logro publicado redirige a su página con 301 desde el corte', async ({
   request,
 }) => {
   const [from, to] = Object.entries(legacyUrls.stubs.moved)[0]
   const response = await request.get(from, { maxRedirects: 0 })
 
-  expect(response.status()).toBe(307)
+  expect(response.status()).toBe(301)
   expect(location(response.headers())).toBe(to)
 })
 
