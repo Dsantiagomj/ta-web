@@ -24,7 +24,7 @@ Moving the DNS is the last step of the day. Everything below has to be true befo
    I lean to the copy, because Torre's panel work since 2026-11-03 is the part we cannot regenerate.
 2. **Where Torre edits until the cutover, and when he stops.** Today he writes on Squarespace and on the dev panel. Pick a freeze date for both; after the copy, production's panel is the only place to edit.
 3. **The cutover date.** Lower the DNS TTL a week before (plan §8.7), so the week before is fixed too.
-4. **Deferred sections.** Classes (S-10), dungeons (S-11) and the inline tools (B-13) render on Squarespace today. Each one is ported, or answers 410, before the cutover. Same for the pages still «En preparación» (S-05).
+4. **Deferred sections.** Classes (S-10), dungeons (S-11) and the inline tools (B-13) render on Squarespace today. Each one is ported, or answers 410, before the cutover. Same for the pages still «En preparación» (S-05). Superseded on 2026-12-01: they stay on hold and answer 404 (decision 3 below).
 5. **Where the domain lives after Squarespace.** Cancelling the Squarespace site must not cancel the domain registration. Either keep the domain at Squarespace Domains on its own, or transfer it (Cloudflare, for example) before cancelling the site.
 
 ## Decisions taken on 2026-12-01
@@ -40,7 +40,7 @@ The owner took the decisions above on 2026-12-01:
 
 ## Before the day
 
-- Close the P0 rows of the backlog: B-01, B-04, B-07, B-08, B-14 and the P0 rows of section 3.
+- Close the P0 rows of the backlog: B-01, B-04, B-08, B-14 and the P0 rows of section 3.
 - Add `www.torrentearcano.com` and `torrentearcano.com` as custom domains of the production `web` service in Railway and note the DNS targets it asks for.
 - Check whether Squarespace's DNS can point the apex at Railway. Railway asks for a CNAME, and an apex CNAME needs CNAME flattening or an ALIAS record. If Squarespace cannot do it, the DNS moves to a provider that can (Cloudflare does), which ties into decision 5.
 - Lower the TTL of the apex and `www` records a week before.
@@ -56,8 +56,7 @@ The owner took the decisions above on 2026-12-01:
 5. Set `NEXT_PUBLIC_SITE_URL=https://www.torrentearcano.com` on production. `NEXT_PUBLIC_*` values go into the build, so this needs a new deploy: release `v1.0.0` from `main` with the PR above merged.
 6. Check production on its Railway URL: the golden pages, a sample of old URLs from the map (301, 410 and pages that render), the sitemap and the canonical tags.
 7. Point the DNS at Railway. Wait for Railway to issue the certificates for both hosts.
-8. Switch the GitHub Pages redirect of `silvestre-checklist` (B-07).
-9. Submit the new sitemap in Search Console.
+8. Submit the new sitemap in Search Console.
 
 ## After the day
 
