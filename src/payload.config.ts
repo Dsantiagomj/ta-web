@@ -28,6 +28,7 @@ import { Quests } from './collections/Quests'
 import { Users } from './collections/Users'
 import { dofusDbValuesEndpoint } from './endpoints/dofusdb-values'
 import { gameDataRefreshEndpoint } from './endpoints/game-data-refresh'
+import { panelSearchEndpoint } from './endpoints/panel-search'
 import { ChecklistsIndex } from './globals/ChecklistsIndex'
 import { DofusGuidesIndex } from './globals/DofusGuidesIndex'
 import { IndexTexts } from './globals/IndexTexts'
@@ -70,10 +71,11 @@ export default buildConfig({
       // «Pendiente»: lo que Torre tiene a medias, en lugar de la cuadrícula de colecciones.
       views: {
         dashboard: { Component: '/components/admin/Dashboard#Dashboard' },
-        // La «Guía del panel» (A-14), en /admin/guia, enlazada al final del menú.
+        // La «Guía del panel» (A-14), en /admin/guia, enlazada al final del menú (panel-nav).
         panelGuide: { Component: '/components/admin/PanelGuide#PanelGuide', path: '/guia' },
       },
-      afterNavLinks: ['/components/admin/PanelGuideNavLink#PanelGuideNavLink'],
+      // El menú por tarea (S1), con el buscador del panel y la guía al final, en lugar del de Payload.
+      Nav: '/components/admin/panel-nav/PanelNav#PanelNav',
       // Nombres para los controles de Payload que no los traen (A-21).
       providers: ['/components/admin/PanelA11y#PanelA11y'],
     },
@@ -110,12 +112,14 @@ export default buildConfig({
   // GET /api/search/guides, el índice de la búsqueda de la cabecera.
   // GET /api/dofusdb-values/…, lo que da DofusDB para las notas del panel de logros.
   // POST /api/game-data/refresh, el botón «Traer ahora» de «Refrescos de datos».
+  // GET /api/panel-search?q=, el buscador del menú del panel (solo cuentas del panel).
   endpoints: [
     healthEndpoint,
     readyEndpoint,
     searchIndexEndpoint,
     dofusDbValuesEndpoint,
     gameDataRefreshEndpoint,
+    panelSearchEndpoint,
   ],
   // Panel en español.
   // Algunas palabras de Payload cambian: el estado de la cabecera dice si lo guardado ya está

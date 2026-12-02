@@ -1,13 +1,11 @@
 // @vitest-environment happy-dom
-import { act } from 'react'
-import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-// La vista de la guía (A-14) y su enlace del menú, con la plantilla de Payload sustituida.
+// La vista de la guía (A-14), con la plantilla de Payload sustituida. Su enlace del menú
+// lo pone PanelNav (src/lib/admin/panel-nav.ts, probado en panel-nav.test.ts).
 
 const template = vi.hoisted(() => ({ props: {} as Record<string, unknown> }))
-const nav = vi.hoisted(() => ({ pathname: '/admin' }))
 
 vi.mock('@payloadcms/next/templates', () => ({
   DefaultTemplate: (props: Record<string, unknown> & { children: React.ReactNode }) => {
@@ -25,11 +23,9 @@ vi.mock('next/navigation', () => ({
   redirect: (to: string) => {
     throw new Error(`redirect:${to}`)
   },
-  usePathname: () => nav.pathname,
 }))
 
 const { PanelGuide } = await import('@/components/admin/PanelGuide')
-const { PanelGuideNavLink } = await import('@/components/admin/PanelGuideNavLink')
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -111,32 +107,5 @@ describe('PanelGuide', () => {
     expect(() => PanelGuide(props({ user: null }))).toThrow(
       'redirect:/admin/login?redirect=/admin/guia',
     )
-  })
-})
-
-describe('PanelGuideNavLink', () => {
-  async function render() {
-    const container = document.createElement('div')
-    const root = createRoot(container)
-    await act(async () => root.render(<PanelGuideNavLink />))
-    const link = container.querySelector('a')!.cloneNode(true) as HTMLAnchorElement
-    const indicator = container.querySelector('.nav__link-indicator')
-    act(() => root.unmount())
-    return { link, indicator }
-  }
-
-  it('en la guía, el enlace del menú está marcado como la página actual', async () => {
-    nav.pathname = '/admin/guia'
-    const { link, indicator } = await render()
-    expect(link.getAttribute('aria-current')).toBe('page')
-    expect(indicator).not.toBeNull()
-  })
-
-  it('en otra página, no', async () => {
-    nav.pathname = '/admin/collections/quest-guides'
-    const { link, indicator } = await render()
-    expect(link.getAttribute('href')).toBe('/admin/guia')
-    expect(link.hasAttribute('aria-current')).toBe(false)
-    expect(indicator).toBeNull()
   })
 })
