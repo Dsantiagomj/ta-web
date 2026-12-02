@@ -7,9 +7,15 @@
    el fondo del banner. Los textos usan los tokens, que pasan AA en todos los temas. */
 
 /* A todo el ancho del marco y a la izquierda (DESIGN.md, Layout). */
+/* Torre pidió la letra de la checklist un punto más pequeña (2026-12-02): la página baja un
+   paso sus tres tamaños de texto, y lo que hereda el tamaño del cuerpo baja con ellos. */
 .ck {
   --dofus: var(--egg, var(--color-section));
+  --text-base: 0.9375rem;
+  --text-sm: 0.8125rem;
+  --text-xs: 0.72rem;
   padding: 1rem var(--frame-pad) 4rem;
+  font-size: var(--text-base);
 }
 
 [data-mode='light'] .ck {
@@ -710,16 +716,15 @@ html[data-js] .ck-step[data-open] .ck-step__scroll {
 /* Sin relleno lateral: el clonado en cada línea no cuenta al partir la línea y un tramo que
    llegaba al borde se salía 2px de su párrafo (paso 23 del Nebuloso a 768px). Los 2px del
    tinte a cada lado los pintan dos sombras, que no ocupan sitio. Cada variante pone su tinte
-   (--hl-bg) y su raya de abajo (--hl-line). */
+   (--hl-bg). Sin raya de abajo desde 2026-12-02: Torre la veía como ruido en los tramos
+   largos; el tinte basta. */
 .hl {
   --hl-bg: transparent;
-  --hl-line: transparent;
   padding: 1px 0;
   border-radius: 0.25rem;
   background: var(--hl-bg);
   color: var(--color-ink);
   box-shadow:
-    inset 0 -2px 0 var(--hl-line),
     -2px 0 0 var(--hl-bg),
     2px 0 0 var(--hl-bg);
   box-decoration-break: clone;
@@ -727,13 +732,11 @@ html[data-js] .ck-step[data-open] .ck-step__scroll {
 }
 
 .hl--stop {
-  --hl-bg: color-mix(in srgb, var(--color-danger) 16%, transparent);
-  --hl-line: var(--color-danger);
+  --hl-bg: color-mix(in srgb, var(--color-danger) 22%, transparent);
 }
 
 .hl--resolve {
-  --hl-bg: color-mix(in srgb, var(--color-success) 16%, transparent);
-  --hl-line: var(--color-success);
+  --hl-bg: color-mix(in srgb, var(--color-success) 22%, transparent);
 }
 
 /* Los avisos de la guía: sin el rojo ni el verde, que son de las paradas. */
@@ -747,8 +750,7 @@ html[data-js] .ck-step[data-open] .ck-step__scroll {
 }
 
 .hl--must {
-  --hl-bg: color-mix(in srgb, var(--color-warning) 14%, transparent);
-  --hl-line: var(--color-warning);
+  --hl-bg: color-mix(in srgb, var(--color-warning) 20%, transparent);
 }
 
 .ck-legend {
