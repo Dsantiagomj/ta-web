@@ -6,6 +6,7 @@ import { GuideRichText } from '@/components/game/GuideRichText'
 import { IconWell } from '@/components/game/IconWell'
 import { CloseIcon } from '@/components/game/icons'
 import { CopyName } from '@/components/game/Item'
+import { NEW_TAB, NewTabNote } from '@/components/site/NewTab'
 import { Callout } from '@/components/ui/Callout'
 import { Picture } from '@/components/ui/Picture'
 import type {
@@ -449,6 +450,7 @@ function QuestRow({ quest, n }: { quest: QuestRowView; n: number }) {
       className="ck-q"
       data-q={quest.dofusId}
       data-q-step={n}
+      data-q-name={quest.name}
       {...(quest.route && { 'data-routed': '' })}
     >
       <div className="ck-q__row">
@@ -457,8 +459,10 @@ function QuestRow({ quest, n }: { quest: QuestRowView; n: number }) {
         </span>
         <span className="ck-q__x">
           {quest.href ? (
-            <a className="ck-q__t" href={quest.href} title={s.guideTitle}>
+            // La guía en otra pestaña: la checklist se queda en su paso (decidido 2026-12-02).
+            <a className="ck-q__t" href={quest.href} title={s.guideTitle} {...NEW_TAB}>
               {quest.name}
+              <NewTabNote />
             </a>
           ) : (
             <span className="ck-q__t">{quest.name}</span>
