@@ -32,7 +32,11 @@ export interface QuestEntry {
 export interface Progress {
   v: 1
   quests: Record<string, QuestEntry>
-  steps: Record<string, { done: boolean; at: number }>
+  /**
+   * Los pasos por su stepId. `auto`: lo marcó markFinishedSteps (sus misiones se terminaron en
+   * otra checklist); vuelve a pendiente si dejan de estar terminadas.
+   */
+  steps: Record<string, { done: boolean; at: number; auto?: true }>
   prereqs: Record<string, number>
   owned: Record<string, number>
   /** Las almas que se tienen (el Ocre), por el ID de DofusDB de su monstruo. */
