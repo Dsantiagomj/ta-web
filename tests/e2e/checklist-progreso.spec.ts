@@ -120,7 +120,7 @@ test.describe('progreso de una checklist', () => {
     await expect(giver.locator('[data-q-hit]')).toBeDisabled()
   })
 
-  test('lo hecho en otra checklist sale hecho, cuenta en el porcentaje y se desmarca aquí', async ({
+  test('lo hecho en otra checklist sale hecho, marca su paso, cuenta en el porcentaje y se desmarca aquí', async ({
     page,
   }) => {
     await page.goto(`/${seedChecklists.hielos.slug}`)
@@ -134,10 +134,13 @@ test.describe('progreso de una checklist', () => {
     )
     await expect(giver.locator('[data-q-hit]')).toHaveAttribute('aria-pressed', 'true')
     await expect(pct(page)).not.toHaveText('0 %')
+    // Su única obligatoria ya estaba terminada al abrir esta: el paso sale marcado
+    await expect(stepBox(page, 1)).toBeChecked()
 
     // Desmarcada aquí, también lo está allí, con su paso
     await giver.locator('[data-q-hit]').click()
     await expect(giver.locator('[data-q-hit]')).toHaveAttribute('aria-pressed', 'false')
+    await expect(stepBox(page, 1)).not.toBeChecked()
     await expect(giver.locator('[data-ck-lock]')).toBeHidden()
     await page.goto(`/${seedChecklists.hielos.slug}`)
     await expect(questButton(page, 1, seedGuide.title)).toHaveAttribute('aria-pressed', 'false')
