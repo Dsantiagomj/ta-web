@@ -18,4 +18,10 @@ describe('validatePaths: las vías de una página de logro', () => {
       'Escribe al menos dos vías, o deja la lista vacía si el logro no se divide.',
     )
   })
+
+  it('una vía en blanco no vale: no se sabría cuál es cuál', () => {
+    expect(validatePaths([{ name: 'Traidor' }, { name: '  ' }])).toBe(
+      'Escribe el nombre de cada vía.',
+    )
+  })
 })
