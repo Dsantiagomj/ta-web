@@ -409,6 +409,24 @@ test.describe('página de una checklist', () => {
     await expect(page.getByRole('dialog', { name: 'Paso 2' })).toBeVisible()
   })
 
+  // El Diario mide casi toda la pantalla y empieza a media altura, así que su parte de abajo
+  // queda fuera de la vista. La rueda sobre el paso abierto o sobre la lista recorre el panel
+  // y, al llegar a su final, mueve la página: no hace falta ir a un lateral para bajar.
+  test('en el escritorio, la rueda sobre el paso o sobre la lista acaba moviendo la página', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 800 })
+    for (const pane of ['.ck-step[data-open] .ck-step__scroll', '.ck-list']) {
+      await page.goto(url)
+      await settled(page)
+      const box = await page.locator(pane).boundingBox()
+      if (!box) throw new Error(`${pane} no está en la página`)
+      await page.mouse.move(box.x + box.width / 2, box.y + 40)
+      for (let i = 0; i < 8; i++) await page.mouse.wheel(0, 400)
+      await expect.poll(() => page.evaluate(() => scrollY), { message: pane }).toBeGreaterThan(0)
+    }
+  })
+
   test('sin JavaScript se ven todos los pasos y las tres partes, y no sale el buscador', async ({
     browser,
   }) => {
