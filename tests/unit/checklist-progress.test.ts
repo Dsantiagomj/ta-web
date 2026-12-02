@@ -334,6 +334,18 @@ describe('pasos con todo terminado en otra parte', () => {
     expect(markFinishedSteps(unmarked, model, NOW)).toBe(unmarked)
   })
 
+  it('el paso marcado solo se desmarca y se vuelve a marcar a mano, y lo de la otra checklist sigue hecho', () => {
+    let p = markFinishedSteps(elsewhere([10, 11]), model, NOW)
+    p = setStep(p, model, 0, false, NOW + 1)
+    expect(stepDone(p, model, 0)).toBe(false)
+    expect(p.quests[10]).toEqual({ o: 'done', by: { c: 8, s: 'h1' }, at: 1 })
+    // Al recargar sigue desmarcado
+    expect(markFinishedSteps(p, model, NOW + 2)).toBe(p)
+    p = setStep(p, model, 0, true, NOW + 3)
+    expect(stepDone(p, model, 0)).toBe(true)
+    expect(p.quests[10]).toEqual({ o: 'done', by: { c: 8, s: 'h1' }, at: 1 })
+  })
+
   it('un paso desmarcado a mano no lo vuelve a marcar el que lo cierra al marcarse solo', () => {
     const unmarked = { ...elsewhere([10, 20]), steps: { b: { done: false, at: 5 } } }
     const p = markFinishedSteps(unmarked, model, NOW)

@@ -147,6 +147,27 @@ test.describe('progreso de una checklist', () => {
     await expect(stepBox(page, 1)).not.toBeChecked()
   })
 
+  test('el paso que marca lo hecho en otra checklist se desmarca y se vuelve a marcar a mano', async ({
+    page,
+  }) => {
+    await page.goto(`/${seedChecklists.hielos.slug}`)
+    await questButton(page, 1, seedGuide.title).click()
+    await expect(stepBox(page, 1)).toBeChecked()
+
+    await page.goto(url)
+    await expect(stepBox(page, 1)).toBeChecked()
+    await stepBox(page, 1).uncheck()
+    await page.reload()
+    await expect(stepBox(page, 1)).not.toBeChecked()
+    // La misión sigue hecha en el Hielos
+    await expect(quest(page, 1, seedGuide.title).locator('[data-ck-lock]')).toHaveText(
+      `Hecha en la checklist del ${seedChecklists.hielos.name}`,
+    )
+    await stepBox(page, 1).check()
+    await page.reload()
+    await expect(stepBox(page, 1)).toBeChecked()
+  })
+
   test('los filtros Pendientes y Hechos', async ({ page }) => {
     await page.goto(url)
     await stepBox(page, 1).check()
