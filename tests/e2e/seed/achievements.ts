@@ -64,6 +64,30 @@ export const seedAchievement = {
       objectives: ['Rango 2', 'Nivel 90', 'Hablar con el jefe de la ciudad'],
     },
   },
+  // Un logro que se divide en vías (El monárquico): tres misiones comunes y dos filas con
+  // una misión por vía. Sin metalogro, para no mover el anterior y el siguiente de los demás.
+  paths: {
+    dofusId: 558,
+    name: 'El monárquico',
+    slug: 'el-monarquico',
+    meta: '5 misiones - Niveles 30 a 50 - 10 puntos',
+    paths: ['Traidor', 'No traidor'],
+    common: [
+      { dofusId: 208, name: 'La Guía del Tymador', levelMin: 30 },
+      { dofusId: 209, name: "Cripta 'Onita", levelMin: 30 },
+      { dofusId: 211, name: 'Traicionar o no traicionar, esa es la cuestión...', levelMin: 30 },
+    ],
+    split: [
+      [
+        { dofusId: 216, name: 'Info para un verdadero traidor', levelMin: 40 },
+        { dofusId: 215, name: 'Emisario del rey', levelMin: 40 },
+      ],
+      [
+        { dofusId: 217, name: 'Usuwpación de Identidad', levelMin: 50 },
+        { dofusId: 221, name: 'El Pwíncipe', levelMin: 50 },
+      ],
+    ],
+  },
 }
 
 const paragraph = (text: string) => ({
@@ -236,6 +260,45 @@ export async function seedAchievements(payload: Payload): Promise<void> {
   }
 
   await seedAlignment(payload, icon.id)
+  await seedPaths(payload, icon.id)
+}
+
+/** El logro con vías y sus misiones; repetirla no duplica nada. */
+async function seedPaths(payload: Payload, iconId: number): Promise<void> {
+  const { paths } = seedAchievement
+  if (await findOne(payload, 'achievement-pages', 'slug', paths.slug)) return
+  const questId = async (quest: { dofusId: number; name: string; levelMin: number }) =>
+    (
+      (await findOne<{ id: number }>(payload, 'quests', 'dofusId', quest.dofusId)) ??
+      (await payload.create({ collection: 'quests', data: quest }))
+    ).id
+  const rows = []
+  for (const quest of paths.common) rows.push({ quests: [await questId(quest)] })
+  for (const [index, pair] of paths.split.entries()) {
+    const ids = []
+    for (const quest of pair) ids.push(await questId(quest))
+    rows.push({ name: `Misión ${index + 4} de Allister`, quests: ids })
+  }
+  const achievement =
+    (await findOne<{ id: number }>(payload, 'achievements', 'dofusId', paths.dofusId)) ??
+    (await payload.create({
+      collection: 'achievements',
+      data: { dofusId: paths.dofusId, name: paths.name, icon: iconId },
+    }))
+  await payload.create({
+    collection: 'achievement-pages',
+    data: {
+      achievement: achievement.id,
+      name: paths.name,
+      slug: paths.slug,
+      state: 'published',
+      points: 10,
+      paths: paths.paths.map((name) => ({ name })),
+      quests: rows,
+      rewards: { experience: 868_659, kamas: 6_280 },
+      _status: 'published',
+    },
+  })
 }
 
 /** El metalogro Alineamiento y dos logros sin misiones; repetirla no duplica nada. */

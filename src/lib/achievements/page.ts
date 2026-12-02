@@ -51,6 +51,8 @@ export interface PageDoc {
   contentUpdatedAt?: string | null
   points?: number | null
   quests?: { name?: string | null; quests?: Relation<QuestDoc>[] | null }[] | null
+  /** Las vías del logro, en orden (Traidor y No traidor): reparten las filas de alternativas. */
+  paths?: { name?: string | null }[] | null
   rewards?: {
     experience?: number | null
     kamas?: number | null
@@ -144,6 +146,15 @@ export interface QuestCard {
   giver?: ImageAsset
 }
 
+/** Una vía del logro: su nombre, «6 misiones - Niveles 40 a 80», sus misiones y su total. */
+export interface QuestPath {
+  name: string
+  meta: string[]
+  quests: QuestCard[]
+  /** «Necesitarás en total» de quien elige esta vía: las misiones comunes más las suyas. */
+  needs: AchievementNeeds
+}
+
 export interface GroupItem {
   name: string
   href?: string
@@ -187,7 +198,10 @@ export interface AchievementPageView {
   facts: Pick<QuestHeaderData, 'prerequisites' | 'rewards'>
   /** «Necesitarás en total», su propia zona bajo la cabecera. */
   needs: AchievementNeeds
+  /** Con vías, solo las misiones comunes, las de antes de la división. */
   quests: QuestCard[]
+  /** Las vías, cada una con sus misiones desde la división; sin vías, vacío. */
+  paths: QuestPath[]
   /** Solo sin misiones: lo que pide el logro según DofusDB, o null si no lo dice. */
   objectives: AchievementObjectives | null
   group: { name: string; items: GroupItem[] } | null
@@ -493,6 +507,8 @@ export function questCards(
   rows: QuestRow[],
   guideByQuest: Map<number, { slug: string }>,
   givers: AchievementPageData['givers'],
+  /** El número de la primera fila: las de una vía siguen a las comunes. */
+  first = 1,
 ): QuestCard[] {
   return rows.map((row, index): QuestCard => {
     const level = rowLevel(row.quests)
@@ -501,7 +517,7 @@ export function questCards(
     const npcId = only?.startPositions?.find((position) => position.npcId != null)?.npcId
     const giver = npcId != null ? icon(shown(givers.get(npcId))?.renderRight) : undefined
     return {
-      position: index + 1,
+      position: first + index,
       ...(level && { level }),
       // El nombre que Torre dio a la fila manda; el de DofusDB, solo si la dejó vacía.
       title: row.name.trim() || only?.name || row.name,
@@ -524,10 +540,16 @@ export function achievementNeeds(
     page: Pick<PageDoc, 'quests'>
   },
 ): AchievementNeeds {
+  return rowsNeeds(data, questRows(data.page))
+}
+
+/** «Necesitarás en total» de unas filas: lo que piden las guías de sus misiones sin alternativas. */
+function rowsNeeds(
+  data: Pick<AchievementPageData, 'guides' | 'noteItems' | 'dungeonBosses'>,
+  rows: QuestRow[],
+): AchievementNeeds {
   const guideByQuest = new Map(data.guides.map((guide) => [guide.questId, guide]))
-  const single = questRows(data.page).flatMap((row) =>
-    row.quests.length === 1 ? [row.quests[0]!] : [],
-  )
+  const single = rows.flatMap((row) => (row.quests.length === 1 ? [row.quests[0]!] : []))
   // Los objetos que alguna de esas misiones se queda (objetivo «bring» de DofusDB). Los que
   // solo se enseñan («show») no cuentan: el PNJ los devuelve.
   const brought = new Set(
@@ -545,6 +567,43 @@ export function achievementNeeds(
     data.dungeonBosses,
     brought,
   )
+}
+
+/** Las filas de un logro repartidas en sus vías (splitPaths). */
+export interface PathSplit {
+  /** Las filas de antes de la división; sin vías, todas. */
+  common: QuestRow[]
+  /** Cada vía con sus filas desde la división, cada una con una sola misión si se reparte. */
+  paths: { name: string; rows: QuestRow[] }[]
+}
+
+/**
+ * Reparte las filas de un logro en sus vías (El monárquico: Traidor y No traidor). Una fila
+ * con tantas misiones como vías se divide: la primera misión va a la primera vía, la segunda
+ * a la segunda, y cada una lleva el nombre de su misión. La división empieza en la primera
+ * de esas filas; las de antes son comunes y las de después que no se dividen (una misión, la
+ * misión de clase) van en todas las vías. Con menos de dos vías con nombre, o sin una fila
+ * que se divida, no hay vías.
+ */
+export function splitPaths(rows: QuestRow[], names: string[]): PathSplit {
+  const splits = (row: QuestRow) => names.length >= 2 && row.quests.length === names.length
+  const fork = rows.findIndex(splits)
+  if (fork < 0) return { common: rows, paths: [] }
+  return {
+    common: rows.slice(0, fork),
+    paths: names.map((name, index) => ({
+      name,
+      rows: rows
+        .slice(fork)
+        .map((row) => (splits(row) ? { name: '', quests: [row.quests[index]!] } : row)),
+    })),
+  }
+}
+
+/** Los nombres de las vías; una sin nombre anula todas, porque no se sabría cuál es cuál. */
+function pathNames(page: Pick<PageDoc, 'paths'>): string[] {
+  const names = (page.paths ?? []).map((path) => path.name?.trim() ?? '')
+  return names.every(Boolean) ? names : []
 }
 
 /**
@@ -583,6 +642,7 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
   const { page } = data
   const guideByQuest = new Map(data.guides.map((guide) => [guide.questId, guide]))
   const rows = questRows(page)
+  const split = splitPaths(rows, pathNames(page))
   const ownQuests = new Set(rows.flatMap((row) => row.quests.map((quest) => quest.id)))
 
   // Prerrequisitos: los que escribió Torre; sin ellos, las misiones previas de fuera del
@@ -604,7 +664,7 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
     }
   }
 
-  const needs = achievementNeeds(data)
+  const needs = rowsNeeds(data, split.common)
 
   const max = positive(page.rewards?.experience)
   const kamas = positive(page.rewards?.kamas)
@@ -621,12 +681,24 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
     notes: [],
   }
 
-  const quests = questCards(rows, guideByQuest, data.givers)
+  const quests = questCards(split.common, guideByQuest, data.givers)
+  const paths = split.paths.map((path): QuestPath => {
+    const cards = questCards(path.rows, guideByQuest, data.givers, split.common.length + 1)
+    const pathLevels = levelRange(cards.map((card) => card.level))
+    return {
+      name: path.name,
+      meta: [s.quests(cards.length), ...(pathLevels ? [pathLevels] : [])],
+      quests: cards,
+      needs: rowsNeeds(data, [...split.common, ...path.rows]),
+    }
+  })
 
   const achievement = populated(page.achievement)
   const objectives = rows.length ? null : achievementObjectives(achievement)
 
-  const levels = levelRange(quests.map((card) => card.level))
+  const levels = levelRange(
+    [...quests, ...paths.flatMap((path) => path.quests)].map((card) => card.level),
+  )
   const points = positive(page.points)
   const meta = [
     // Un logro sin misiones no dice «0 misiones»: dice cuántos objetivos tiene, si los sabe.
@@ -668,6 +740,7 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
     facts: { prerequisites, rewards },
     needs,
     quests,
+    paths,
     objectives,
     group: group ? { name: group.name, items: siblings } : null,
     previous: at > 0 ? siblings[at - 1]! : null,

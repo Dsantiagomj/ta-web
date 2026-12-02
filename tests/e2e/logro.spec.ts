@@ -564,3 +564,56 @@ test.describe('página de logro', () => {
     })
   }
 })
+
+test.describe('página de un logro con vías', () => {
+  const vias = logro.paths
+  const viasUrl = `/${vias.slug}`
+
+  test('las misiones comunes, la frase de la división y una tarjeta por vía, lado a lado', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(viasUrl)
+    await expect(page.locator('.qhead__meta')).toHaveText(vias.meta)
+    const section = page.getByRole('region', { name: 'Las misiones, en orden' })
+    await expect(section.locator('.lq__list:not(.lq__list--path) .lq__t')).toHaveText(
+      vias.common.map((quest) => quest.name),
+    )
+    await expect(section.locator('.lq__fork')).toHaveText(
+      'Desde la misión 4, las misiones dependen de la vía que elijas.',
+    )
+    const cards = section.locator('.lq__path')
+    await expect(cards.getByRole('heading', { level: 3 })).toHaveText(vias.paths)
+    // Cada vía, con el nombre real de su misión de cada fila, en orden.
+    for (const [index] of vias.paths.entries()) {
+      await expect(cards.nth(index).getByRole('heading', { level: 4 })).toHaveText(
+        vias.split.map((pair) => pair[index]!.name),
+      )
+      await expect(cards.nth(index).locator('.lq__n')).toHaveText(['4', '5'])
+    }
+    const [first, second] = [await cards.first().boundingBox(), await cards.last().boundingBox()]
+    expect(Math.round(first!.y)).toBe(Math.round(second!.y))
+  })
+
+  test('en el móvil, una vía debajo de la otra', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(viasUrl)
+    const cards = page.locator('.lq__path')
+    const [first, second] = [await cards.first().boundingBox(), await cards.last().boundingBox()]
+    expect(second!.y).toBeGreaterThan(first!.y + first!.height)
+  })
+
+  for (const mode of MODES) {
+    test(`pasa axe (WCAG 2.2 AA) en ${mode}`, async ({ page, context, baseURL }) => {
+      await context.addCookies([{ name: 'ta-mode', value: mode, url: baseURL! }])
+      await page.goto(viasUrl)
+      await expect(page.locator('html')).toHaveAttribute('data-mode', mode)
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+      expect(
+        results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target) })),
+      ).toEqual([])
+    })
+  }
+})

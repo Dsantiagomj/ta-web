@@ -44,7 +44,7 @@ export function AchievementView({
       {data.zoneBackground && <ZoneBackground image={data.zoneBackground} />}
       <main
         id="contenido"
-        className={hasSheet(view.facts, view.needs) ? 'logro logro--sheet' : 'logro'}
+        className={hasSheet(view.facts, view.needs, view.paths) ? 'logro logro--sheet' : 'logro'}
         {...pageSection('misiones')}
       >
         <article className="logro__main">
@@ -55,14 +55,16 @@ export function AchievementView({
             meta={view.meta}
             updated={contentDate(data.page).modified}
           />
-          <AchievementSheet facts={view.facts} needs={view.needs} />
+          <AchievementSheet facts={view.facts} needs={view.needs} paths={view.paths} />
           <div className="logro__body">
             {intro && (
               <div className="logro__prose guide-body">
                 <GuideRichText content={intro} />
               </div>
             )}
-            {view.quests.length > 0 && <AchievementQuests quests={view.quests} />}
+            {(view.quests.length > 0 || view.paths.length > 0) && (
+              <AchievementQuests quests={view.quests} paths={view.paths} />
+            )}
             {/* Un logro sin misiones (Alineamiento): lo que pide, en su lugar. */}
             {view.objectives && <AchievementObjectives objectives={view.objectives} />}
             {outro && (

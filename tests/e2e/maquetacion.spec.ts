@@ -109,6 +109,10 @@ const pages: { name: string; path: (page: Page) => Promise<string> }[] = [
           name: 'una página de logro sin misiones',
           path: async () => `/${seedAchievement.alignment.page.slug}`,
         },
+        {
+          name: 'una página de logro con vías',
+          path: async () => `/${seedAchievement.paths.slug}`,
+        },
       ]),
   {
     name: 'una página suelta',

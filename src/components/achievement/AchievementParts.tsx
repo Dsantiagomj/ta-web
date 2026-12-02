@@ -19,6 +19,7 @@ import type {
   CountsFor,
   GroupItem,
   QuestCard,
+  QuestPath,
 } from '@/lib/achievements/page'
 import { UpdatedDate } from '@/components/ui/UpdatedDate'
 import { formatAmount } from '@/lib/guides/display'
@@ -73,9 +74,16 @@ type SheetFacts = Pick<QuestFactsData, 'prerequisites' | 'rewards'>
 const hasNeeds = ({ items, tasks, others }: Needs) =>
   items.length > 0 || tasks.length > 0 || others.length > 0
 
+/** «Necesitarás en total» de cada vía, para el selector de la ficha. */
+type PathNeedsData = Pick<QuestPath, 'name' | 'needs'>
+
+/** Si «Necesitarás en total» tiene algo: con vías, si lo pide alguna de ellas. */
+const showsNeeds = (needs: Needs, paths: PathNeedsData[]) =>
+  paths.length > 0 ? paths.some((path) => hasNeeds(path.needs)) : hasNeeds(needs)
+
 /** Si la ficha tiene algo que enseñar. Sin ella, la página es una sola columna. */
-export const hasSheet = (facts: SheetFacts, needs: Needs) =>
-  facts.prerequisites.length > 0 || hasRewards(facts.rewards) || hasNeeds(needs)
+export const hasSheet = (facts: SheetFacts, needs: Needs, paths: PathNeedsData[] = []) =>
+  facts.prerequisites.length > 0 || hasRewards(facts.rewards) || showsNeeds(needs, paths)
 
 /**
  * Una parte plegable de la ficha: su título es el resumen de un <details>, con el chevron.
@@ -209,6 +217,36 @@ function NeedsGroups({ id, needs }: { id: string; needs: Needs }) {
 }
 
 /**
+ * «Necesitarás en total» de un logro con vías: un botón de opción por vía, el primero
+ * marcado, y el total de cada una (las misiones comunes más las suyas). Solo se ve el de la
+ * vía marcada, por CSS (achievement.css), sin JavaScript.
+ */
+function PathNeeds({ id, paths }: { id: string; paths: PathNeedsData[] }) {
+  return (
+    <div className="lneeds__paths">
+      <div className="lneeds__seg" role="radiogroup" aria-label={s.pathLabel}>
+        {paths.map((path, index) => (
+          <label key={index} className="lneeds__opt">
+            <input type="radio" name={`${id}-via`} value={index} defaultChecked={index === 0} />
+            <span>{path.name}</span>
+          </label>
+        ))}
+      </div>
+      {paths.map((path, index) => (
+        <div key={index} className="lneeds__path" data-path={index}>
+          <p className="lneeds__path-n">{path.name}</p>
+          {hasNeeds(path.needs) ? (
+            <NeedsGroups id={`${id}-via${index}`} needs={path.needs} />
+          ) : (
+            <p className="lneeds__none">{s.pathNeedsNone}</p>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/**
  * La ficha del logro (DESIGN.md, Achievement page, opción C de «Logro más compacto»):
  * Prerrequisitos y «Necesitarás en total», plegables, y al final «Recompensas del logro»,
  * siempre a la vista. En el escritorio es una columna a la derecha de las misiones, abierta, que no
@@ -216,10 +254,19 @@ function NeedsGroups({ id, needs }: { id: string; needs: Needs }) {
  * con las dos partes plegadas en una fila cada una. Una parte vacía no se pinta; sin nada,
  * no hay ficha.
  */
-export function AchievementSheet({ facts, needs }: { facts: SheetFacts; needs: Needs }) {
+export function AchievementSheet({
+  facts,
+  needs,
+  paths = [],
+}: {
+  facts: SheetFacts
+  needs: Needs
+  /** Con vías, «Necesitarás en total» de cada una, en lugar de needs. */
+  paths?: PathNeedsData[]
+}) {
   // Ids propios: el catálogo (/sistema) pinta la ficha en cada tema y modo.
   const id = useId()
-  if (!hasSheet(facts, needs)) return null
+  if (!hasSheet(facts, needs, paths)) return null
   const { prerequisites, rewards } = facts
   return (
     <div className="lsheet">
@@ -230,9 +277,13 @@ export function AchievementSheet({ facts, needs }: { facts: SheetFacts; needs: N
           </ul>
         </SheetFold>
       )}
-      {hasNeeds(needs) && (
+      {showsNeeds(needs, paths) && (
         <SheetFold id={`${id}-nec`} label={s.needsTotal} className="lsheet__p lneeds">
-          <NeedsGroups id={id} needs={needs} />
+          {paths.length > 0 ? (
+            <PathNeeds id={id} paths={paths} />
+          ) : (
+            <NeedsGroups id={id} needs={needs} />
+          )}
         </SheetFold>
       )}
       {hasRewards(rewards) && (
@@ -257,6 +308,8 @@ export interface NumberedQuest {
   /** El enlace del título cubre la fila: toda la fila abre la guía. */
   link: boolean
   npc?: ReactNode
+  /** El tono del rombo (1 a 8); sin él, el de su lugar en la lista. */
+  hue?: number
   /** El título (lq__t) y lo que va debajo. */
   children: ReactNode
 }
@@ -270,21 +323,31 @@ export interface NumberedQuest {
 export function NumberedQuests({
   quests,
   columns = false,
+  start,
+  modifier,
 }: {
   quests: NumberedQuest[]
   columns?: boolean
+  /** El número de la primera, si no es 1: las misiones de una vía siguen a las comunes. */
+  start?: number
+  modifier?: string
 }) {
   const rows = columns ? Math.ceil(quests.length / 2) : quests.length
+  const className = ['lq__list', columns && 'lq__list--cols', modifier].filter(Boolean).join(' ')
   return (
     <ol
-      className={`lq__list${columns ? ' lq__list--cols' : ''}`}
+      className={className}
       role="list"
+      start={start && start > 1 ? start : undefined}
       style={columns ? ({ '--rows': rows } as CSSProperties) : undefined}
     >
       {quests.map((quest, index) => (
         <li
           key={quest.key}
           className="lq__item"
+          style={
+            quest.hue ? ({ '--v': `var(--color-hue-${quest.hue})` } as CSSProperties) : undefined
+          }
           data-link={quest.link ? '' : undefined}
           data-first={index === 0 ? '' : undefined}
           data-last={index === quests.length - 1 ? '' : undefined}
@@ -305,36 +368,93 @@ export function NumberedQuests({
   )
 }
 
+/** Una misión del logro como fila de la lista numerada, con su título en el nivel dado. */
+function numberedQuest(quest: QuestCard, Heading: 'h3' | 'h4'): NumberedQuest {
+  return {
+    key: quest.position,
+    number: quest.position,
+    link: Boolean(quest.href),
+    npc: quest.giver && <Picture image={quest.giver} alt="" sizes="48px" />,
+    children: (
+      <>
+        <Heading className="lq__t">
+          {quest.href ? <a href={quest.href}>{quest.title}</a> : quest.title}
+        </Heading>
+        {quest.level && <p className="lq__k">{s.questLevel(quest.level)}</p>}
+      </>
+    ),
+  }
+}
+
+/** El tono de una misión por su número, el mismo que tendría en una sola lista. */
+const hueOf = (position: number) => ((position - 1) % 8) + 1
+
+/** La división en vías: un camino que se abre en dos. Decorativo: la frase lo dice. */
+function ForkIcon() {
+  return (
+    <svg className="lq__fork-i" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="6" cy="4" r="2" />
+      <circle cx="6" cy="20" r="2" />
+      <circle cx="18" cy="20" r="2" />
+      <path d="M6 6v12M6 10c0 5 12 3 12 8" />
+    </svg>
+  )
+}
+
 /**
  * Las misiones del logro, en orden (DESIGN.md, Achievement page): una lista numerada, con
  * el número en un círculo sobre la línea que las une, el PNJ que la da, el título y «Nivel
  * 20». Con cuatro o más, en dos columnas. Toda la fila abre la guía; sin guía publicada, no
- * es un enlace. Sin progreso: ni casillas ni contadores.
+ * es un enlace. Sin progreso: ni casillas ni contadores. Con vías, las comunes y después una
+ * tarjeta por vía con sus misiones, que siguen la numeración y los tonos de las comunes.
  */
-export function AchievementQuests({ quests }: { quests: QuestCard[] }) {
+export function AchievementQuests({
+  quests,
+  paths = [],
+}: {
+  quests: QuestCard[]
+  paths?: QuestPath[]
+}) {
   const id = useId()
   return (
     <section className="lq" aria-labelledby={id}>
       <h2 className="lq__h" id={id}>
         {s.questsHeading}
       </h2>
-      <NumberedQuests
-        columns={quests.length >= 4}
-        quests={quests.map((quest) => ({
-          key: quest.position,
-          number: quest.position,
-          link: Boolean(quest.href),
-          npc: quest.giver && <Picture image={quest.giver} alt="" sizes="48px" />,
-          children: (
-            <>
-              <h3 className="lq__t">
-                {quest.href ? <a href={quest.href}>{quest.title}</a> : quest.title}
-              </h3>
-              {quest.level && <p className="lq__k">{s.questLevel(quest.level)}</p>}
-            </>
-          ),
-        }))}
-      />
+      {quests.length > 0 && (
+        <NumberedQuests
+          columns={quests.length >= 4 && paths.length === 0}
+          quests={quests.map((quest) => numberedQuest(quest, 'h3'))}
+        />
+      )}
+      {paths.length > 0 && (
+        <>
+          <p className="lq__fork">
+            <ForkIcon />
+            {s.pathsLead(quests.length + 1)}
+          </p>
+          <div className="lq__paths">
+            {paths.map((path, index) => (
+              <section key={index} className="lq__path" aria-labelledby={`${id}-via${index}`}>
+                <div className="lq__path-h">
+                  <h3 className="lq__path-t" id={`${id}-via${index}`}>
+                    {path.name}
+                  </h3>
+                  <p className="lq__path-m">{path.meta.join(s.metaSeparator)}</p>
+                </div>
+                <NumberedQuests
+                  start={path.quests[0]?.position}
+                  modifier="lq__list--path"
+                  quests={path.quests.map((quest) => ({
+                    ...numberedQuest(quest, 'h4'),
+                    hue: hueOf(quest.position),
+                  }))}
+                />
+              </section>
+            ))}
+          </div>
+        </>
+      )}
     </section>
   )
 }

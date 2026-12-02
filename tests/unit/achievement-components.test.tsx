@@ -381,3 +381,89 @@ describe('AchievementNav', () => {
     expect(markup).not.toMatch(/<b>0<\/b>/)
   })
 })
+
+describe('un logro con vías', () => {
+  const card = (position: number, title: string, href?: string) => ({
+    position,
+    level: 40,
+    title,
+    ...(href && { href }),
+  })
+  const empty = { items: [], tasks: [], others: [] }
+  const combats = (quantity: number) => ({
+    ...empty,
+    tasks: [{ quantity, label: 'Combate (solo)', kind: 'combat' as const }],
+  })
+  const paths = [
+    {
+      name: 'Traidor',
+      meta: ['2 misiones', 'Nivel 40'],
+      quests: [card(3, 'Info para un verdadero traidor', '/info-traidor'), card(4, 'Problemón')],
+      needs: combats(4),
+    },
+    {
+      name: 'No traidor',
+      meta: ['2 misiones', 'Nivel 40'],
+      quests: [card(3, 'Emisario del rey'), card(4, 'Séquito weal')],
+      needs: combats(2),
+    },
+  ]
+
+  it('las misiones comunes, la frase de la división y una sección por vía con su número', () => {
+    const markup = html(
+      <AchievementQuests
+        quests={[card(1, 'La Guía del Tymador'), card(2, 'Cripta')]}
+        paths={paths}
+      />,
+    )
+    expect(markup).toContain('Desde la misión 3, las misiones dependen de la vía que elijas.')
+    expect(markup).toMatch(/<h3 class="lq__path-t"[^>]*>Traidor<\/h3>/)
+    expect(markup).toContain('2 misiones - Nivel 40')
+    // Cada vía sigue la numeración y los tonos de las comunes.
+    expect(markup.match(/<ol[^>]*start="3"/g)).toHaveLength(2)
+    expect(markup).toContain('--v:var(--color-hue-3)')
+    expect(markup).toMatch(
+      /<h4 class="lq__t"><a href="\/info-traidor">Info para un verdadero traidor<\/a><\/h4>/,
+    )
+    expect(markup).toContain('<h4 class="lq__t">Séquito weal</h4>')
+  })
+
+  it('sin misiones comunes, solo las vías y la frase sin número', () => {
+    const markup = html(<AchievementQuests quests={[]} paths={paths} />)
+    expect(markup).toContain('Las misiones dependen de la vía que elijas.')
+    expect(markup).not.toContain('lq__list"')
+    expect(markup.match(/<ol[^>]*start="1"/g) ?? []).toHaveLength(0)
+  })
+
+  it('sin vías, la lista de siempre', () => {
+    const markup = html(<AchievementQuests quests={[card(1, 'La Guía del Tymador')]} />)
+    expect(markup).not.toContain('lq__path')
+    expect(markup).toContain('<h3 class="lq__t">La Guía del Tymador</h3>')
+  })
+
+  it('«Necesitarás en total» elige la vía con botones de opción, la primera marcada', () => {
+    const facts = { prerequisites: [], rewards: { items: [], notes: [] } }
+    expect(hasSheet(facts, empty, paths)).toBe(true)
+    const markup = html(<AchievementSheet facts={facts} needs={empty} paths={paths} />)
+    expect(markup).toMatch(/role="radiogroup" aria-label="Vía"/)
+    expect(markup.match(/type="radio"/g)).toHaveLength(2)
+    const radios = markup.match(/<input type="radio"[^>]*>/g) ?? []
+    expect(
+      radios.map((radio) => [/value="(\d)"/.exec(radio)?.[1], radio.includes('checked')]),
+    ).toEqual([
+      ['0', true],
+      ['1', false],
+    ])
+    expect(markup).toContain('>Traidor</span>')
+    expect(markup).toContain('data-path="0"')
+    expect(markup).toContain('data-path="1"')
+    expect(markup).toContain('<b>4 ×</b>')
+    expect(markup).toContain('<b>2 ×</b>')
+  })
+
+  it('si ninguna vía pide nada, no hay «Necesitarás en total»', () => {
+    const facts = { prerequisites: [], rewards: { items: [], notes: [] } }
+    const quiet = paths.map((path) => ({ ...path, needs: empty }))
+    expect(hasSheet(facts, empty, quiet)).toBe(false)
+  })
+})

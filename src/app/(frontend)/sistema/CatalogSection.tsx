@@ -50,6 +50,7 @@ import {
   achievementFactsEmpty,
   achievementNeeds,
   achievementNeedsItems,
+  achievementPaths,
   achievementQuests,
   achievementQuestsLong,
   dofusAchievementView,
@@ -393,6 +394,15 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
               </div>
               <AchievementQuests quests={achievementQuests} />
               <AchievementQuests quests={achievementQuestsLong} />
+              {/* Un logro con vías: el selector de su total y una tarjeta por vía. */}
+              <div className="w-full max-w-80">
+                <AchievementSheet
+                  facts={achievementFactsEmpty}
+                  needs={achievementNeedsItems}
+                  paths={achievementPaths}
+                />
+              </div>
+              <AchievementQuests quests={achievementQuests} paths={achievementPaths} />
             </div>
           </Group>
 
