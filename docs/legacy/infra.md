@@ -9,7 +9,7 @@ What runs where, the decisions in force and what is left. Inventory as of 2026-1
 | Purpose | Daily work | Every merge to `main`, visible to Torre for review | torrentearcano.com |
 | App | `pnpm dev` on the laptop | Railway service `web`, environment `dev` | Railway service `web`, environment `production` |
 | Database | Embedded Postgres 17 (`pnpm db:dev`) | Neon branch `dev` (child of `main`) | Neon branch `main` |
-| Media | Local disk | R2 bucket `ta-media-dev` | R2 bucket `ta-media-prod` |
+| Media | Local disk | R2 bucket `ta-media-prod`, read-only token | R2 bucket `ta-media-prod` |
 | Domain | `localhost:3000` | `ta-web-dev.up.railway.app`; `dev.torrentearcano.com` after the domain transfer | `ta-web-production-7f45.up.railway.app`; `torrentearcano.com` at cutover |
 | Email | Logged to the console | Resend, sandbox sender (planned) | Resend, verified domain (planned) |
 | Indexing | n/a | `noindex` header and `robots.txt` disallow | Indexed |
@@ -31,11 +31,11 @@ US East, decided 2026-11-02. The audience is mostly Latin America with a share i
 |---|---|---|
 | App | Railway: Railpack, Node 24.22.2 (the security floor), `pnpm build`, `pnpm start`, configured in `.railway/railway.ts` | Health check on `/api/health` |
 | Postgres | Neon | Branches `main` (prod) and `dev`. Pooled URL for the app, direct URL for migrations |
-| Media | Cloudflare R2 | Two buckets. Public through `media.torrentearcano.com` and a dev twin once the domain is on Cloudflare |
+| Media | Cloudflare R2 | One bucket, `ta-media-prod`. Dev reads it with a read-only token, so uploads, deletes and size regeneration fail on dev. `ta-media-dev`, a full copy, was removed on 2026-12-02 to cut cost |
 | DNS, CDN, TLS | Cloudflare | Needs the domain transfer out of Squarespace (plan, decision 1) |
 | Email | Resend | Pending. Prod sender on the domain with SPF, DKIM and DMARC |
 | Errors | Sentry (free tier) | Project `ta-web` in org `dsmjdev`. Server errors only (`src/instrumentation.ts`), no browser SDK. Environments `dev` and `production` appear with their first events |
-| Uptime | Better Stack (free) | Two monitors on `/api/health`, prod and dev, every 3 minutes (the free plan's interval). Down when the body lacks `"status":"ok"`. Alerts by email. `/api/health` never queries the database: until 2026-11-13 it ran `select 1` on every call, so neither Neon compute ever reached its 5-minute suspend, and both ran out of the free plan's quota. The database check is `/api/ready`, for smoke and manual checks only |
+| Uptime | Better Stack (free) | One monitor on production's `/api/health` every 3 minutes (the free plan's interval). Down when the body lacks `"status":"ok"`. Alerts by email. Dev has no monitor: it sleeps when idle (Railway Serverless), and a ping every 3 minutes would keep it awake. `/api/health` never queries the database: until 2026-11-13 it ran `select 1` on every call, so neither Neon compute ever reached its 5-minute suspend, and both ran out of the free plan's quota. The database check is `/api/ready`, for smoke and manual checks only |
 | Analytics | Plausible or self-hosted Umami | Prod only, later |
 | AI review | `gga` in the pre-commit hook (`lefthook.yml`) | Blocks the commit when the review fails. Not in CI since 2026-11-13: it ran twice and the CI copy failed on Codex usage limits |
 
@@ -76,7 +76,7 @@ feature branch ──PR──▶ CI: lint, types, unit, integration,─┐
 | `DATABASE_URL` (pooled) | embedded | Neon `dev` | Neon `main` | Railway |
 | `DATABASE_URL_DIRECT` (migrations) | embedded | Neon `dev` | Neon `main` | Railway |
 | `PAYLOAD_SECRET` | dummy | random, unique | random, unique | Railway |
-| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | unset (disk) | `ta-media-dev` and its token | `ta-media-prod` and its token | Railway |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | unset (disk) | `ta-media-prod` and its read-only token | `ta-media-prod` and its token | Railway |
 | `S3_REGION` | unset | unset (the app defaults to `auto`) | unset | not declared |
 | `MEDIA_BASE_URL` | unset | empty until the media domain exists | empty until the media domain exists | Railway |
 | `NEXT_PUBLIC_SITE_URL` | localhost | dev domain | prod domain | Railway |
@@ -114,8 +114,8 @@ Every variable the app reads goes in `.env.example` in the same PR (AGENTS.md). 
 
 ### Cloudflare R2
 
-- Account `DSMJ`, buckets `ta-media-dev` and `ta-media-prod`, location ENAM.
-- One account API token per bucket, named `ta-web R2 <bucket>`, limited to Object Read & Write on that bucket.
+- Account `DSMJ`, bucket `ta-media-prod`, location ENAM.
+- Two account API tokens on that bucket: `ta-web R2 ta-media-prod` (Object Read & Write) for production, and `ta-web R2 ta-media-prod read-only (dev)` (Object Read) for dev. Never give dev write access: the dev panel would delete or overwrite production's files, since Payload deletes the object with the record and checks file names only against its own database.
 - `S3_REGION` is not set; `MEDIA_BASE_URL` stays empty until the media domain exists.
 
 ### Sentry
@@ -193,7 +193,7 @@ Checked against the real accounts on 2026-11-03:
 | Release version in `/api/health` | Done (`APP_VERSION`, `v0.1.1`) |
 | Branch protection | Done (ruleset `Proteger main`) |
 | Sentry | Done for server errors. Auth token set in both environments |
-| Uptime | Done (Better Stack, both domains) |
+| Uptime | Done (Better Stack, production only) |
 
 What is left:
 1. Resend, together with sign-in and member accounts.

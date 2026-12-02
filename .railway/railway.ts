@@ -45,6 +45,10 @@ export default defineRailway((ctx) => {
       preDeployTimeoutSeconds: 600,
       restartPolicyType: 'ON_FAILURE',
       restartPolicyMaxRetries: 5,
+      // dev duerme tras unos minutos sin tráfico (Serverless) y la primera visita lo
+      // despierta: sin uso, no gasta memoria. Nada puede tocarlo cada pocos minutos, o no
+      // duerme nunca: por eso dev no tiene monitor de Better Stack.
+      sleepApplication: dev,
     },
     env: {
       // Node 24, como .nvmrc y engines.
@@ -82,14 +86,17 @@ export default defineRailway((ctx) => {
     },
   })
 
+  // dev lee las imágenes del bucket de producción con un token de solo lectura, así que no
+  // puede crear media: la tarea semanal solo existe en producción.
+  if (dev) return project('ta-web', { resources: [web] })
+
   // La tarea semanal que trae de DofusDB los datos del juego (pnpm data:refresh, que deja su
   // fila en «Refrescos de datos»). Railway arranca el contenedor a su hora, corre el comando y
-  // lo apaga: entre una vez y otra no gasta nada, y Neon puede dormir. dev despliega main desde
-  // GitHub, como la web; producción no tiene fuente de GitHub: el workflow de release sube el
-  // mismo commit que a la web con `railway up --service game-data`, después de que la web migre.
+  // lo apaga: entre una vez y otra no gasta nada, y Neon puede dormir. No tiene fuente de
+  // GitHub: el workflow de release sube el mismo commit que a la web con
+  // `railway up --service game-data`, después de que la web migre.
   // Los secretos son referencias a los de la web (${{web.X}}): no hay ninguno nuevo que crear.
   const gameData = service('game-data', {
-    ...(dev ? { source: github(REPO, { branch: 'main', checkSuites: false }) } : {}),
     // payload run transpila los scripts al vuelo: el build de Next no hace falta.
     build: {
       builder: 'RAILPACK',
@@ -116,14 +123,10 @@ export default defineRailway((ctx) => {
       S3_SECRET_ACCESS_KEY: web.env.S3_SECRET_ACCESS_KEY,
       MEDIA_BASE_URL: web.env.MEDIA_BASE_URL,
       SENTRY_DSN: web.env.SENTRY_DSN,
-      ...(dev
-        ? { APP_ENV: 'dev' }
-        : {
-            // El release de Sentry de los errores de la tarea: el commit que el workflow de
-            // release fija en la web antes de desplegar las dos. ref() porque el tipo de
-            // web.env solo conoce las variables que la web declara en los dos entornos.
-            GIT_COMMIT_SHA: ref(web, 'GIT_COMMIT_SHA'),
-          }),
+      // El release de Sentry de los errores de la tarea: el commit que el workflow de
+      // release fija en la web antes de desplegar las dos. ref() porque el tipo de
+      // web.env solo conoce las variables que la web declara en los dos entornos.
+      GIT_COMMIT_SHA: ref(web, 'GIT_COMMIT_SHA'),
     },
   })
 
