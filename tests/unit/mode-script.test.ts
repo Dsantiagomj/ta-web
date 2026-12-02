@@ -91,10 +91,13 @@ describe('modeScript', () => {
       expect(run({ cookie: '', stored: null }).theme).toBe('amakna')
     })
 
-    it('nunca pone el Ocre ni un tema desconocido: se queda el del servidor', () => {
-      expect(run({ cookie: 'ta-theme=ocre', stored: null, storedTheme: 'ocre' }).theme).toBe(
-        'amakna',
-      )
+    it('recupera el Ocre de localStorage como cualquier tema gratis', () => {
+      const result = run({ cookie: 'ta-mode=dark', stored: null, storedTheme: 'ocre' })
+      expect(result.theme).toBe('ocre')
+      expect(result.cookie).toContain('ta-theme=ocre')
+    })
+
+    it('nunca pone un tema desconocido: se queda el del servidor', () => {
       expect(run({ cookie: '', stored: null, storedTheme: 'frigost' }).theme).toBe('amakna')
       expect(run({ cookie: 'ta-theme=arcanox', stored: null }).theme).toBe('amakna')
     })

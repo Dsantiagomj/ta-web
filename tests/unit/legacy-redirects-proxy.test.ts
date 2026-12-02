@@ -142,10 +142,10 @@ describe('los colores del 410', () => {
     return response.text().then((html) => expect(html).toBe(gonePage('light', 'bonta')))
   })
 
-  it('el Ocre, premium, pinta Amakna como el resto del sitio sin el derecho', () => {
+  it('el Ocre, gratis, pinta el Ocre como el resto del sitio', () => {
     const response = proxy(
       new NextRequest('http://localhost:3000/cart', { headers: { cookie: 'ta-theme=ocre' } }),
     )
-    return response.text().then((html) => expect(html).toBe(gonePage('dark', 'amakna')))
+    return response.text().then((html) => expect(html).toBe(gonePage('dark', 'ocre')))
   })
 })

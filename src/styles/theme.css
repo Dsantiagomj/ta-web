@@ -218,7 +218,8 @@
 }
 
 /* Paletas: cinco temas, cada uno con modo oscuro y claro. Amakna, Arcano, Bonta y Brâkmar son
-   los de la opción D de Torre (tmp/mockups/color/final.css); el Ocre, premium, es el de antes.
+   los de la opción D de Torre (tmp/mockups/color/final.css); el Ocre, gratis desde el 2026-12-02,
+   es el de antes.
    btn, btn-hi y btn-ink: el relleno de los botones, al pasar el ratón y su texto; chip y
    chip-hi: el de las píldoras; bar: el de la barra de la cabecera y el pie.
    Amakna oscuro, el tema por defecto, también es el valor de :root, para que una página sin

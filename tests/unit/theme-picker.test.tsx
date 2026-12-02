@@ -24,25 +24,30 @@ describe('ThemePicker', () => {
     expect(html).toContain(`id="${controls}" role="menu"`)
   })
 
-  it('ofrece los cuatro temas gratis en orden, con el actual marcado, y nunca el Ocre', () => {
+  it('ofrece los cinco temas gratis en orden, con el actual marcado', () => {
     const html = markup('bonta')
     const items = [...html.matchAll(/role="menuitemradio"[^>]*aria-checked="(true|false)"/g)]
-    expect(items.map(([, checked]) => checked)).toEqual(['false', 'false', 'true', 'false'])
+    expect(items.map(([, checked]) => checked)).toEqual([
+      'false',
+      'false',
+      'true',
+      'false',
+      'false',
+    ])
     const names = [...html.matchAll(/<span class="tp-name">([^<]+)<\/span>/g)].map(([, n]) => n)
-    expect(names).toEqual(['Amakna', 'Torrente Arcano', 'Bonta', 'Brâkmar'])
-    expect(html).not.toContain('Ocre')
-    expect(html).not.toContain('data-theme="ocre"')
+    expect(names).toEqual(['Amakna', 'Torrente Arcano', 'Bonta', 'Brâkmar', 'Ocre'])
+    expect(html).toContain('data-theme="ocre"')
   })
 
   it('cada muestra lleva su tema y el modo actual, para que sus tokens se resuelvan', () => {
     const html = markup('amakna', 'light')
-    for (const theme of ['amakna', 'arcano', 'bonta', 'brakmar']) {
+    for (const theme of ['amakna', 'arcano', 'bonta', 'brakmar', 'ocre']) {
       expect(html).toContain(`data-theme="${theme}" data-mode="light"`)
     }
   })
 
   it('dibuja el sombrero del emblema', () => {
-    expect(markup('amakna').split(EMBLEM_ART.hat).length - 1).toBe(5)
+    expect(markup('amakna').split(EMBLEM_ART.hat).length - 1).toBe(6)
   })
 
   it('el menú empieza cerrado', () => {
@@ -51,7 +56,7 @@ describe('ThemePicker', () => {
 })
 
 describe('strings del selector', () => {
-  it('nombra cada tema, el Ocre incluido para quien lo tenga', () => {
+  it('nombra cada tema, el Ocre incluido', () => {
     expect(themeNames).toEqual({
       amakna: 'Amakna',
       arcano: 'Torrente Arcano',

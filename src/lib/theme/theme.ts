@@ -1,6 +1,6 @@
 // Tema y modo (ver DESIGN.md, Themes). Son dos ajustes distintos:
-// - el tema (data-theme): Amakna, Arcano, Bonta y Brâkmar son gratis y se guardan como el
-//   modo; el Ocre es premium y solo sale con el derecho del miembro;
+// - el tema (data-theme): los cinco son gratis y se guardan como el modo. resolveTheme
+//   sigue aceptando el derecho del miembro para un tema premium futuro;
 // - el modo (data-mode, oscuro o claro) es gratis y vive en una cookie.
 
 export const THEMES = ['arcano', 'amakna', 'bonta', 'brakmar', 'ocre'] as const
@@ -13,6 +13,7 @@ export const FREE_THEMES = [
   'arcano',
   'bonta',
   'brakmar',
+  'ocre',
 ] as const satisfies readonly Theme[]
 export type FreeTheme = (typeof FREE_THEMES)[number]
 

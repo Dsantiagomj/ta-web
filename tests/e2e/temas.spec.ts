@@ -2,12 +2,12 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { seedGuide } from './seed/guides.ts'
 
-// Los temas (DESIGN.md, Themes): Amakna por defecto; Amakna, Torrente Arcano, Bonta y Brâkmar
-// gratis, elegidos en el selector de la cabecera y guardados como el modo (cookie y
-// localStorage). El Ocre es premium y no sale en el selector.
+// Los temas (DESIGN.md, Themes): Amakna por defecto; Amakna, Torrente Arcano, Bonta, Brâkmar y
+// Ocre gratis, elegidos en el selector de la cabecera y guardados como el modo (cookie y
+// localStorage).
 
 const url = `/${seedGuide.slug}`
-const NAMES = ['Amakna', 'Torrente Arcano', 'Bonta', 'Brâkmar']
+const NAMES = ['Amakna', 'Torrente Arcano', 'Bonta', 'Brâkmar', 'Ocre']
 
 async function open(page: Page) {
   await page.goto(url)
@@ -31,10 +31,10 @@ test.describe('tema desde el servidor', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'bonta')
   })
 
-  test('una cookie con el Ocre, premium, pinta Amakna', async ({ page, context, baseURL }) => {
+  test('una cookie con el Ocre pinta el Ocre', async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: 'ta-theme', value: 'ocre', url: baseURL! }])
     await page.goto(url)
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'amakna')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'ocre')
   })
 })
 
@@ -85,9 +85,7 @@ test.describe('selector de tema', () => {
     expect(fill).toBe(hexToRgb(accent))
   })
 
-  test('el menú ofrece los cuatro temas gratis, sin el Ocre, con el actual marcado', async ({
-    page,
-  }) => {
+  test('el menú ofrece los cinco temas gratis, con el actual marcado', async ({ page }) => {
     await open(page)
     await picker(page).click()
     // La lógica del menú llega con import() al primer clic.
@@ -100,7 +98,6 @@ test.describe('selector de tema', () => {
       'true',
     )
     await expect(menu(page).getByRole('menuitemradio', { name: 'Amakna' })).toBeFocused()
-    await expect(menu(page).getByText('Ocre')).toHaveCount(0)
   })
 
   test('cada muestra pinta el sombrero en el acento de su tema, en el modo actual', async ({
@@ -111,7 +108,7 @@ test.describe('selector de tema', () => {
     // La lógica del menú llega con import() al primer clic.
     await expect(menu(page)).toBeVisible()
     const swatches = menu(page).locator('[data-theme]')
-    await expect(swatches).toHaveCount(4)
+    await expect(swatches).toHaveCount(5)
     const seen = new Set<string>()
     for (const swatch of await swatches.all()) {
       await expect(swatch).toHaveAttribute('data-mode', 'dark')
@@ -122,7 +119,7 @@ test.describe('selector de tema', () => {
       expect(fill).toBe(hexToRgb(accent))
       seen.add(fill)
     }
-    expect(seen.size).toBe(4)
+    expect(seen.size).toBe(5)
   })
 
   test('las flechas mueven el foco, Enter aplica el tema y se guarda', async ({
@@ -139,7 +136,7 @@ test.describe('selector de tema', () => {
     await expect(arcano).toBeFocused()
     await page.keyboard.press('ArrowUp')
     await page.keyboard.press('ArrowUp')
-    await expect(menu(page).getByRole('menuitemradio', { name: 'Brâkmar' })).toBeFocused()
+    await expect(menu(page).getByRole('menuitemradio', { name: 'Ocre' })).toBeFocused()
     await page.keyboard.press('Home')
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('Enter')

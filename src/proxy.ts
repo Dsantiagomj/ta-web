@@ -42,7 +42,7 @@ function legacyResponse(request: NextRequest): NextResponse | null {
     return NextResponse.redirect(new URL(rule.to, origin), rule.status)
   }
   const mode = resolveMode(request.cookies.get(MODE_COOKIE)?.value)
-  // El tema del visitante si es uno gratis; el Ocre, premium, pide el derecho: Amakna.
+  // El tema del visitante si es uno gratis; si no, Amakna.
   const saved = request.cookies.get(THEME_COOKIE)?.value
   const theme = isFreeTheme(saved) ? saved : 'amakna'
   return new NextResponse(gonePage(mode, theme), {
