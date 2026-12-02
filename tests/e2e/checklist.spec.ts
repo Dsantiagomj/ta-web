@@ -125,10 +125,13 @@ test.describe('página de una checklist', () => {
       first.locator('.ck-text').getByRole('link', { name: seedAchievement.name }),
     ).toHaveAttribute('href', `/${seedAchievement.slug}`)
     const quest = first.locator('.ck-q').first()
-    await expect(quest.getByRole('link', { name: seedGuide.title })).toHaveAttribute(
-      'href',
-      `/${seedGuide.slug}`,
-    )
+    const guideLink = quest.getByRole('link', {
+      name: `${seedGuide.title} (se abre en otra pestaña)`,
+    })
+    await expect(guideLink).toHaveAttribute('href', `/${seedGuide.slug}`)
+    // La guía se abre en otra pestaña: la checklist se queda donde estaba.
+    await expect(guideLink).toHaveAttribute('target', '_blank')
+    await expect(guideLink).toHaveAttribute('rel', 'noopener')
     await expect(quest).toContainText(`Niv. ${seedGuide.level}`)
     // Sin sección de logros debajo de Necesitarás: el logro ya va enlazado en el texto.
     await expect(first.getByRole('region', { name: 'Logros' })).toHaveCount(0)

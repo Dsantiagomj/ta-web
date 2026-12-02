@@ -74,7 +74,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   // El 0 son los prerrequisitos: su parte de lo conseguido es «#pre».
   const stepIdOf = (n: number) => (n === 0 ? PREREQUISITE_PART : m.steps[n - 1]?.id)
   const nameOf = (id: number) =>
-    document.querySelector(`.ck-q[data-q="${id}"] .ck-q__t`)?.textContent ?? String(id)
+    document.querySelector<HTMLElement>(`.ck-q[data-q="${id}"]`)?.dataset.qName ?? String(id)
   const { show: toast, clear: clearToast } = createToast()
   // El camino de Dofus del rush; null en una checklist de un solo Dofus.
   const road = startRoad()
