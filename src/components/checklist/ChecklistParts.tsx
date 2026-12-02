@@ -20,6 +20,7 @@ import type {
   TextPart,
   TotalRowView,
 } from '@/lib/checklists/page'
+import type { MentionPart } from '@/lib/checklists/mentions'
 import { stepSections } from '@/lib/checklists/page'
 import { PREREQUISITE_PART } from '@/lib/checklists/progress/store'
 import { checklistPageStrings as s } from '@/lib/checklists/strings'
@@ -352,15 +353,37 @@ export function StepList({ steps }: { steps: StepView[] }) {
   )
 }
 
+/**
+ * Una misión o un logro citados: su icono y la comilla de apertura juntos (no se separan al
+ * partir la línea), el nombre, enlazado si tiene página, y la de cierre. El lector de pantalla
+ * oye el tipo, salvo que el texto ya lo diga delante.
+ */
+function Mention({ part }: { part: MentionPart }) {
+  return (
+    <>
+      <span className="ck-ref">
+        {/* eslint-disable-next-line @next/next/no-img-element -- archivo estático ya en WebP */}
+        <img
+          className="ck-ref__i"
+          src={GAME_ICONS[part.kind].src}
+          width={GAME_ICONS[part.kind].size}
+          height={GAME_ICONS[part.kind].size}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        {!part.said && <span className="sr-only">{s.mentionKind[part.kind]} </span>}
+        {part.open}
+      </span>
+      {part.href ? <a href={part.href}>{part.text}</a> : part.text}
+      {part.close}
+    </>
+  )
+}
+
 function Parts({ parts }: { parts: TextPart[] }) {
   return parts.map((part, index) =>
-    typeof part === 'string' ? (
-      part
-    ) : (
-      <a key={index} href={part.href}>
-        {part.text}
-      </a>
-    ),
+    typeof part === 'string' ? part : <Mention key={index} part={part} />,
   )
 }
 

@@ -713,6 +713,20 @@ html[data-js] .ck-step[data-open] .ck-step__scroll {
   text-decoration-thickness: 2px;
 }
 
+/* Una misión o un logro citados: el icono del juego a la altura del texto, pegado a la comilla. */
+.ck-ref {
+  white-space: nowrap;
+}
+
+.ck-ref__i {
+  display: inline-block;
+  width: 1.125em;
+  height: 1.125em;
+  margin-inline-end: 0.2em;
+  object-fit: contain;
+  vertical-align: -0.2em;
+}
+
 /* Sin relleno lateral: el clonado en cada línea no cuenta al partir la línea y un tramo que
    llegaba al borde se salía 2px de su párrafo (paso 23 del Nebuloso a 768px). Los 2px del
    tinte a cada lado los pintan dos sombras, que no ocupan sitio. Cada variante pone su tinte

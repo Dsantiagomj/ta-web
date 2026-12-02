@@ -95,6 +95,7 @@ const data = (
   } as unknown as Checklist,
   questGuides: {},
   achievementPages: {},
+  mentions: {},
   stopQuests: {},
   names: { npc: {}, item: {}, monster: {} },
   siteUrl: 'https://torrentearcano.com',
@@ -189,9 +190,16 @@ describe('checklistView: el texto de cada paso', () => {
     const [segment] = view.steps[0].segments
 
     expect(segment.parts).toEqual([
-      'Logro "',
-      { text: 'De un mundo a otro', href: '/de-un-mundo-a-otro' },
-      '". Completo.',
+      'Logro ',
+      {
+        text: 'De un mundo a otro',
+        href: '/de-un-mundo-a-otro',
+        kind: 'achievement',
+        said: true,
+        open: '"',
+        close: '"',
+      },
+      '. Completo.',
     ])
   })
 
@@ -208,9 +216,16 @@ describe('checklistView: el texto de cada paso', () => {
 
     expect(view.steps[0].label).toBe('Al partir')
     expect(view.steps[0].segments[0].parts).toEqual([
-      'Logro «',
-      { text: 'Al partir', href: '/al-partir' },
-      '» con Ternauta Unin. Luego «Otra cosa».',
+      'Logro ',
+      {
+        text: 'Al partir',
+        href: '/al-partir',
+        kind: 'achievement',
+        said: true,
+        open: '«',
+        close: '»',
+      },
+      ' con Ternauta Unin. Luego «Otra cosa».',
     ])
   })
 
@@ -229,12 +244,107 @@ describe('checklistView: el texto de cada paso', () => {
     )
 
     expect(view.steps[0].segments[0].parts).toEqual([
-      'Logro "',
-      { text: 'B', href: '/logro-b' },
-      '" y luego Logro "',
-      { text: 'A', href: '/logro-a' },
-      '".',
+      'Logro ',
+      { text: 'B', href: '/logro-b', kind: 'achievement', said: true, open: '"', close: '"' },
+      ' y luego Logro ',
+      { text: 'A', href: '/logro-a', kind: 'achievement', said: true, open: '"', close: '"' },
+      '.',
     ])
+  })
+
+  it('marca cada misión y cada logro citados con su tipo y enlaza su página si la tiene, en cualquier tramo', () => {
+    const steps = [
+      step('a', {
+        segments: [
+          {
+            kind: 'plain',
+            text: 'Termina «Fantasmas contra fantasmas» de «Destino Aventura». Luego «Otra cosa».',
+          },
+          { kind: 'note', text: 'Si no, vuelve más tarde: la pide «Verde esmeralda».' },
+        ],
+      }),
+    ]
+    const view = checklistView(
+      data(
+        steps,
+        {},
+        {
+          mentions: {
+            'Fantasmas contra fantasmas': { quest: 'fantasmas-contra-fantasmas' },
+            'Destino Aventura': { achievement: 'destino-aventura' },
+            'Verde esmeralda': { quest: null },
+          },
+        },
+      ),
+    )
+
+    expect(view.steps[0].segments.map((segment) => segment.parts)).toEqual([
+      [
+        'Termina ',
+        {
+          text: 'Fantasmas contra fantasmas',
+          href: '/fantasmas-contra-fantasmas',
+          kind: 'quest',
+          open: '«',
+          close: '»',
+        },
+        ' de ',
+        {
+          text: 'Destino Aventura',
+          href: '/destino-aventura',
+          kind: 'achievement',
+          open: '«',
+          close: '»',
+        },
+        '. Luego «Otra cosa».',
+      ],
+      [
+        'Si no, vuelve más tarde: la pide ',
+        { text: 'Verde esmeralda', kind: 'quest', open: '«', close: '»' },
+        '.',
+      ],
+    ])
+  })
+
+  it('un nombre que es misión y logro es logro solo si el texto lo dice, también en su lista', () => {
+    const both = { quest: 'guia-x', achievement: 'logro-x' }
+    const steps = [
+      step('a', {
+        segments: [{ kind: 'plain', text: 'Haz «X». Logros «Y» y «X».' }],
+      }),
+    ]
+    const view = checklistView(
+      data(steps, {}, { mentions: { X: both, Y: { quest: null, achievement: 'logro-y' } } }),
+    )
+
+    expect(
+      view.steps[0].segments[0].parts.flatMap((part) =>
+        typeof part === 'string' ? [] : [[part.text, part.kind, part.href, part.said ?? false]],
+      ),
+    ).toEqual([
+      ['X', 'quest', '/guia-x', false],
+      ['Y', 'achievement', '/logro-y', true],
+      ['X', 'achievement', '/logro-x', true],
+    ])
+  })
+
+  it('el texto que ya dice «misión» delante del nombre también lo nombra', () => {
+    const view = checklistView(
+      data(
+        [step('a', { segments: [{ kind: 'plain', text: 'Haz la misión «X».' }] })],
+        {},
+        {
+          mentions: { X: { quest: null } },
+        },
+      ),
+    )
+    expect(view.steps[0].segments[0].parts[1]).toEqual({
+      text: 'X',
+      kind: 'quest',
+      said: true,
+      open: '«',
+      close: '»',
+    })
   })
 
   it('los avisos de la guía (nota, consejo, «hay que hacerlo», «incluye») van en su tramo', () => {

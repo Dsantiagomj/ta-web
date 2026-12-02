@@ -94,6 +94,46 @@ describe('StepDetail: lo que trae el Silvestre', () => {
     expect(html).toContain('<mark class="hl hl--must">Hay que tomar la misión.</mark>')
   })
 
+  it('cada misión y logro citados llevan su icono y su tipo delante de las comillas', () => {
+    const withMentions: StepView = {
+      ...step(route(0)),
+      segments: [
+        {
+          kind: 'plain',
+          parts: [
+            'Termina ',
+            { text: 'Fantasmas', href: '/fantasmas', kind: 'quest', open: '«', close: '»' },
+            ' de ',
+            { text: 'Destino Aventura', kind: 'achievement', open: '«', close: '»' },
+            '.',
+          ],
+        },
+      ],
+    }
+    const html = renderToStaticMarkup(<StepDetail step={withMentions} last={1} />)
+    expect(html).toContain(
+      'Termina <span class="ck-ref"><img class="ck-ref__i" src="/img/game/mision.webp" width="70" height="70" alt="" loading="lazy" decoding="async"/><span class="sr-only">Misión </span>«</span><a href="/fantasmas">Fantasmas</a>» de ',
+    )
+    expect(html).toContain(
+      '<span class="ck-ref"><img class="ck-ref__i" src="/img/game/logro.webp" width="28" height="28" alt="" loading="lazy" decoding="async"/><span class="sr-only">Logro </span>«</span>Destino Aventura».',
+    )
+  })
+
+  it('si el texto ya dice «Logro» delante, el lector de pantalla no lo repite', () => {
+    const said: StepView = {
+      ...step(route(0)),
+      segments: [
+        {
+          kind: 'plain',
+          parts: ['Logro ', { text: 'X', kind: 'achievement', said: true, open: '«', close: '»' }],
+        },
+      ],
+    }
+    const html = renderToStaticMarkup(<StepDetail step={said} last={1} />)
+    expect(html).toContain('decoding="async"/>«</span>X»')
+    expect(html).not.toContain('<span class="sr-only">Logro </span>')
+  })
+
   it('una fila con alternativas nombra cada opción con su cantidad', () => {
     const withNeeds: StepView = {
       ...step(route(0)),

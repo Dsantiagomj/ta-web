@@ -215,6 +215,8 @@ export const checklistPageStrings = {
   stepsLabel: 'Pasos',
   stepPrefix: (n: number) => `Paso ${n}: `,
   guideText: 'Texto de la guía',
+  /** Lo que dice el lector de pantalla del icono delante de una misión o un logro citados. */
+  mentionKind: { quest: 'Misión', achievement: 'Logro' },
   legendStop: 'Hasta dónde llegar',
   legendResolve: 'Lo que se resuelve',
   closedIn: (n: number) => `se cierra en el ${n}`,
