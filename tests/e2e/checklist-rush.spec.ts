@@ -44,6 +44,21 @@ test.describe('el camino de Dofus del rush', () => {
     await expect(stop(page, 0)).toHaveAttribute('data-done', '')
   })
 
+  test('cada Dofus de la franja abre su paso', async ({ page }) => {
+    await page.goto(url)
+    await expect(head(page)).toHaveAttribute('data-road-ready', '')
+    // Con el ratón donde está cada uno: el área ampliada de un enlace (hit-target) no puede
+    // caer sobre la de otro, que se llevaría el clic.
+    for (const [i, n] of [
+      [0, 1],
+      [1, 3],
+    ]) {
+      const box = await stop(page, i).getByRole('link').boundingBox()
+      await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2)
+      await expect(page).toHaveURL(new RegExp(`#paso-${n}$`))
+    }
+  })
+
   test('con movimiento reducido, el siguiente llega sin animar', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(url)
