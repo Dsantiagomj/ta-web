@@ -1976,6 +1976,14 @@ html:not([data-js]) .ck-pre label {
   display: none;
 }
 
+/* La casilla de un objeto del juego va por encima del área que copia su nombre
+   (copyname::after cubre toda la fila o la casilla de Objetos): sin esto, casi todo clic en
+   ella copiaba el nombre en vez de marcarla. */
+.copyhost > .checkbox {
+  position: relative;
+  z-index: 1;
+}
+
 .ck-slot__chk {
   position: absolute !important;
   top: -0.375rem;
