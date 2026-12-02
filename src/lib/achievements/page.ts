@@ -484,10 +484,24 @@ export function questRows(page: Pick<PageDoc, 'quests'>): QuestRow[] {
 }
 
 /**
+ * La guía de una fila: la de su misión o, en una fila de alternativas, la única guía a la
+ * que llevan (Torre escribe una para todas y la enlaza a una de ellas). Si llevan a varias,
+ * ninguna: no se sabe cuál harás.
+ */
+function rowGuide(
+  quests: QuestDoc[],
+  guideByQuest: Map<number, { slug: string }>,
+): { slug: string } | undefined {
+  const slugs = new Set(quests.flatMap((quest) => guideByQuest.get(quest.id)?.slug ?? []))
+  return slugs.size === 1 ? { slug: [...slugs][0]! } : undefined
+}
+
+/**
  * Las tarjetas de las misiones de un logro, en orden: el PNJ que da la misión, su nivel y
  * su título (el nombre que Torre dio a la fila, o el de la misión si no le dio ninguno), con
  * enlace si su guía está publicada. Una fila de alternativas es una tarjeta con el nombre de
- * la fila y el nivel más bajo. Las comparte la guía de Dofus.
+ * la fila, el nivel más bajo y el enlace a su guía si todas llevan a la misma. Las comparte
+ * la guía de Dofus.
  */
 export function questCards(
   rows: QuestRow[],
@@ -497,7 +511,7 @@ export function questCards(
   return rows.map((row, index): QuestCard => {
     const level = rowLevel(row.quests)
     const only = row.quests.length === 1 ? row.quests[0]! : null
-    const guide = only ? guideByQuest.get(only.id) : undefined
+    const guide = rowGuide(row.quests, guideByQuest)
     const npcId = only?.startPositions?.find((position) => position.npcId != null)?.npcId
     const giver = npcId != null ? icon(shown(givers.get(npcId))?.renderRight) : undefined
     return {

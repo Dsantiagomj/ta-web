@@ -569,6 +569,28 @@ describe('achievementPageView', () => {
     expect(clase.quests).toEqual([{ position: 1, level: 18, title: 'Misión de clase' }])
   })
 
+  it('una fila con alternativas enlaza la guía si todas llevan a la misma', () => {
+    const casca = {
+      name: 'Casca a los saurios',
+      quests: [quest(7, 'Turistas', 1), quest(8, 'Expertos', 1)],
+    }
+    const one = achievementPageView({
+      ...data({ quests: [casca] }),
+      guides: [{ questId: 8, slug: 'casca-a-los-saurios', needs: null }],
+    })
+    expect(one.quests).toEqual([
+      { position: 1, level: 1, title: 'Casca a los saurios', href: '/casca-a-los-saurios' },
+    ])
+    const two = achievementPageView({
+      ...data({ quests: [casca] }),
+      guides: [
+        { questId: 7, slug: 'casca-turistas', needs: null },
+        { questId: 8, slug: 'casca-expertos', needs: null },
+      ],
+    })
+    expect(two.quests[0]).not.toHaveProperty('href')
+  })
+
   it('el metalogro: sus logros en orden, el actual marcado, los de En preparación apagados', () => {
     expect(view.group?.name).toBe('Astrub')
     expect(
