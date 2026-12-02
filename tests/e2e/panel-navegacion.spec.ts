@@ -23,8 +23,9 @@ test('la frase de Dofus del menú del móvil se cambia en «Navegación»', asyn
   const text = 'Todos los huevos, paso a paso.'
   try {
     await page.goto('/admin/globals/navigation')
-    const settings = page.locator('nav .nav-group').last()
-    await expect(settings.getByText('Navegación', { exact: true })).toBeVisible()
+    // «Navegación» está en el pliegue «Ajustes» del menú, que se abre solo al estar dentro.
+    const settings = page.locator('.ta-nav__fold').filter({ hasText: 'Ajustes' })
+    await expect(settings.getByRole('link', { name: 'Navegación' })).toBeVisible()
     await page.getByRole('button', { name: 'Abrir todo' }).click()
     const field = page.locator('#field-sections__1__description')
     await expect(field).toHaveValue(navigationDefaults.sections[1]!.description)
@@ -55,4 +56,25 @@ test('a 390px la ficha de una guía del panel no desborda a lo ancho', async ({ 
   await page.goto(`/admin/collections/quest-guides/${docs[0]!.id}`)
   await expect(page.locator('.app-header__account')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
+// S1 y S2: el menú reparte por tarea y el buscador (Ctrl K) lleva a una guía, con teclado.
+test('el menú va por tareas y Ctrl K busca una guía y la abre con Enter', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 })
+  await page.goto('/admin')
+  const nav = page.getByRole('navigation', { name: 'Menú del panel' })
+  await expect(nav.locator('.ta-nav__k')).toHaveText(['Escribir', 'Recursos'])
+  await expect(nav.getByRole('link', { name: 'Guías de misiones' })).toBeVisible()
+  await expect(nav.getByRole('button', { name: 'Datos de DofusDB' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  )
+
+  await page.keyboard.press('ControlOrMeta+k')
+  const dialog = page.getByRole('dialog', { name: 'Buscar en el panel' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('combobox').fill('SEIS pies')
+  await expect(dialog.getByRole('option', { name: /Seis pies bajo tierra/ })).toBeVisible()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/admin\/collections\/quest-guides\/\d+$/)
 })

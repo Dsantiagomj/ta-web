@@ -98,9 +98,8 @@ describe('la guía del panel', () => {
   })
 
   it('el menú lleva a la guía', () => {
-    expect(sanitized.admin.components?.afterNavLinks).toContain(
-      '/components/admin/PanelGuideNavLink#PanelGuideNavLink',
-    )
+    // El menú propio (PanelNav) acaba en «Guía del panel»; panel-nav.test.ts prueba el enlace.
+    expect(sanitized.admin.components?.Nav).toBe('/components/admin/panel-nav/PanelNav#PanelNav')
   })
 })
 

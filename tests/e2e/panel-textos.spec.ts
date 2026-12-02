@@ -65,10 +65,13 @@ test('el título de /checklists en Google se cambia en «Portada e índices»', 
 
 test('los dos globales están en «Ajustes», con sus pestañas', async ({ page }) => {
   await page.goto('/admin/globals/index-texts')
-  const settings = page.locator('nav .nav-group').last()
+  // El pliegue «Ajustes» del menú se abre solo al estar dentro, y marca la página abierta.
+  const settings = page.locator('.ta-nav__fold').filter({ hasText: 'Ajustes' })
   await expect(settings.getByRole('link', { name: 'Ajustes del sitio' })).toBeVisible()
-  // La página abierta sale en el menú como texto, no como enlace.
-  await expect(settings.getByText('Portada e índices', { exact: true })).toBeVisible()
+  await expect(settings.getByRole('link', { name: 'Portada e índices' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
   await expect(page.locator('.tabs-field__tab-button')).toHaveText([
     'Portada',
     'Metalogros',

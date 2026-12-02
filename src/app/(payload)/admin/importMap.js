@@ -49,9 +49,9 @@ import { ChecklistStepLabel as ChecklistStepLabel_a30613d846a340cabc3fc2ee7ca0f9
 import { ZoneBackgroundButton as ZoneBackgroundButton_f07cdd5bc0be876130b7359245a7f193 } from '../../../components/admin/ZoneBackgroundButton'
 import { GameDataRefresh as GameDataRefresh_398c52d9c68a3fd4ff5823f52bf26eba } from '../../../components/admin/GameDataRefresh'
 import { LinkUrlField as LinkUrlField_74911af6ff3502b3c4545ebd0c3c16c1 } from '../../../components/admin/ValidatedTextField'
+import { PanelNav as PanelNav_f56354c697ab8f673aa0902d2a04f099 } from '../../../components/admin/panel-nav/PanelNav'
 import { PanelIcon as PanelIcon_b64368432b45f4624802cb0938bfd691 } from '../../../components/admin/PanelBrand'
 import { PanelLogo as PanelLogo_b64368432b45f4624802cb0938bfd691 } from '../../../components/admin/PanelBrand'
-import { PanelGuideNavLink as PanelGuideNavLink_bbc85789170169c628f99d40d0aa0d9d } from '../../../components/admin/PanelGuideNavLink'
 import { LoginWelcome as LoginWelcome_b64368432b45f4624802cb0938bfd691 } from '../../../components/admin/PanelBrand'
 import { PanelA11y as PanelA11y_b451dea695f7ccd0c256c68b1f185174 } from '../../../components/admin/PanelA11y'
 import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
@@ -112,9 +112,9 @@ export const importMap = {
   "/components/admin/ZoneBackgroundButton#ZoneBackgroundButton": ZoneBackgroundButton_f07cdd5bc0be876130b7359245a7f193,
   "/components/admin/GameDataRefresh#GameDataRefresh": GameDataRefresh_398c52d9c68a3fd4ff5823f52bf26eba,
   "/components/admin/ValidatedTextField#LinkUrlField": LinkUrlField_74911af6ff3502b3c4545ebd0c3c16c1,
+  "/components/admin/panel-nav/PanelNav#PanelNav": PanelNav_f56354c697ab8f673aa0902d2a04f099,
   "/components/admin/PanelBrand#PanelIcon": PanelIcon_b64368432b45f4624802cb0938bfd691,
   "/components/admin/PanelBrand#PanelLogo": PanelLogo_b64368432b45f4624802cb0938bfd691,
-  "/components/admin/PanelGuideNavLink#PanelGuideNavLink": PanelGuideNavLink_bbc85789170169c628f99d40d0aa0d9d,
   "/components/admin/PanelBrand#LoginWelcome": LoginWelcome_b64368432b45f4624802cb0938bfd691,
   "/components/admin/PanelA11y#PanelA11y": PanelA11y_b451dea695f7ccd0c256c68b1f185174,
   "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,

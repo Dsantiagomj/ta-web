@@ -71,24 +71,29 @@ test.describe('el panel para Torre', () => {
     await page.context().close()
   })
 
-  test('el menú pone primero el contenido y al final los datos del juego y los ajustes', async () => {
+  test('el menú pone primero lo que escribe Torre y al final los datos del juego y los ajustes', async () => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/admin')
-    const groups = page.locator('nav .nav-group__label')
-    await expect(groups).toHaveText(['Contenido', 'Imágenes', 'Datos del juego', 'Ajustes'])
-    const content = page.locator('nav .nav-group').first()
-    await expect(content.getByRole('link')).toHaveText([
+    const nav = page.getByRole('navigation', { name: 'Menú del panel' })
+    await expect(nav.locator('.ta-nav__k')).toHaveText(['Escribir', 'Recursos'])
+    const write = nav.getByRole('group', { name: 'Escribir' })
+    await write.getByRole('button', { name: 'Más páginas' }).click()
+    await expect(write.getByRole('link')).toHaveText([
       'Guías de misiones',
       'Logros',
       'Metalogros',
       'Guías de Dofus',
       'Checklists',
-      'Páginas',
       'Clases',
       'Mazmorras',
+      'Páginas sueltas',
       'Índice de guías de Dofus',
       'Índice de checklists',
     ])
+    await expect(nav.getByRole('button', { name: 'Datos de DofusDB' })).toBeVisible()
+    await expect(
+      nav.locator('.ta-nav__foot').getByRole('button', { name: 'Ajustes' }),
+    ).toBeVisible()
     await expect(page).toHaveTitle(/ · Torrente Arcano$/)
   })
 
