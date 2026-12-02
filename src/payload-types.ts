@@ -884,9 +884,18 @@ export interface AchievementPage {
     | {
         name?: string | null;
         /**
-         * Varias son alternativas: se hace una (la misión de clase).
+         * Varias son alternativas: se hace una (la misión de clase, o la de cada vía si el logro tiene «Vías»).
          */
         quests?: (number | Quest)[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Solo para un logro que se divide, como El monárquico (Traidor y No traidor). Escribe una vía por fila, en orden. Cada fila de «Misiones» con tantas misiones como vías se reparte: la primera misión es de la primera vía, la segunda de la segunda, y así; arrástralas para cambiarlas. Las filas de antes de la primera que se reparte son comunes. Vacío: el logro no se divide.
+   */
+  paths?:
+    | {
+        name: string;
         id?: string | null;
       }[]
     | null;
@@ -2721,6 +2730,12 @@ export interface AchievementPagesSelect<T extends boolean = true> {
     | {
         name?: T;
         quests?: T;
+        id?: T;
+      };
+  paths?:
+    | T
+    | {
+        name?: T;
         id?: T;
       };
   prerequisites?:

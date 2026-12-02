@@ -865,3 +865,136 @@ describe('guideBreadcrumb', () => {
     expect(guideBreadcrumb(null, guide, 'https://torrentearcano.com')).toBeNull()
   })
 })
+
+describe('un logro con vías (El monárquico, Agricultura o alquimia)', () => {
+  const info = quest(11, 'Info para un verdadero traidor', 40)
+  const emisario = quest(21, 'Emisario del rey', 40)
+  const usurpacion = quest(12, 'Usuwpación de Identidad', 50)
+  const principe = quest(22, 'El Pwíncipe', 50)
+  const conVias = (overrides: Partial<AchievementPageData['page']> = {}) => {
+    const base = data({
+      paths: [{ name: 'Traidor' }, { name: 'No traidor' }],
+      quests: [
+        { name: 'Esto hace aguas', quests: [aguas] },
+        { name: 'Seis pies bajo tierra', quests: [seis] },
+        { name: 'Cuarta misión de Allister', quests: [info, emisario] },
+        { name: 'Quinta misión de Allister', quests: [usurpacion, principe] },
+      ],
+      ...overrides,
+    })
+    return {
+      ...base,
+      guides: [
+        ...base.guides,
+        { questId: 11, slug: 'info-traidor', needs: { notes: '2 x Combate (solo).' } },
+        {
+          questId: 21,
+          slug: 'emisario-del-rey',
+          needs: {
+            items: [
+              { item: { id: 6, name: 'Tela púrpura', image: media(6, 'tela') }, quantity: 1 },
+            ],
+          },
+        },
+      ],
+    }
+  }
+  const view = achievementPageView(conVias())
+
+  it('las filas de antes de la primera fila con una misión por vía son comunes', () => {
+    expect(view.quests.map((card) => [card.position, card.title])).toEqual([
+      [1, 'Esto hace aguas'],
+      [2, 'Seis pies bajo tierra'],
+    ])
+  })
+
+  it('cada vía lleva su misión de cada fila, por orden: su nombre, su nivel y su guía', () => {
+    expect(view.paths.map((path) => path.name)).toEqual(['Traidor', 'No traidor'])
+    expect(
+      view.paths.map((path) =>
+        path.quests.map((card) => [card.position, card.level, card.title, card.href]),
+      ),
+    ).toEqual([
+      [
+        [3, 40, 'Info para un verdadero traidor', '/info-traidor'],
+        [4, 50, 'Usuwpación de Identidad', undefined],
+      ],
+      [
+        [3, 40, 'Emisario del rey', '/emisario-del-rey'],
+        [4, 50, 'El Pwíncipe', undefined],
+      ],
+    ])
+  })
+
+  it('cada vía dice cuántas misiones tiene y sus niveles', () => {
+    expect(view.paths.map((path) => path.meta)).toEqual([
+      ['2 misiones', 'Niveles 40 a 50'],
+      ['2 misiones', 'Niveles 40 a 50'],
+    ])
+  })
+
+  it('la cabecera cuenta las filas y los niveles de todas las vías', () => {
+    expect(view.meta).toEqual(['4 misiones', 'Niveles 15 a 50', '10 puntos'])
+  })
+
+  it('necesitarás en total de cada vía: las misiones comunes más las de esa vía', () => {
+    const [traidor, leal] = view.paths
+    expect(traidor!.needs.tasks).toEqual([{ quantity: 4, label: 'Combate (solo)', kind: 'combat' }])
+    expect(traidor!.needs.items.map(({ item }) => item.name)).toEqual(['Pico de tofu'])
+    expect(leal!.needs.tasks).toEqual([{ quantity: 2, label: 'Combate (solo)', kind: 'combat' }])
+    expect(leal!.needs.items.map(({ item }) => item.name)).toEqual(['Pico de tofu', 'Tela púrpura'])
+    // Lo común solo, para la página sin vías elegidas.
+    expect(view.needs.tasks).toEqual([{ quantity: 2, label: 'Combate (solo)', kind: 'combat' }])
+  })
+
+  it('sin filas comunes (Agricultura o alquimia), todo va en las vías desde la misión 1', () => {
+    const agricultura = achievementPageView(
+      conVias({
+        quests: [
+          { name: 'Recolección en los campos de hielo', quests: [info, emisario] },
+          { name: 'Recolección en el lago helado', quests: [usurpacion, principe] },
+        ],
+      }),
+    )
+    expect(agricultura.quests).toEqual([])
+    expect(agricultura.paths[1]!.quests.map((card) => [card.position, card.title])).toEqual([
+      [1, 'Emisario del rey'],
+      [2, 'El Pwíncipe'],
+    ])
+  })
+
+  it('tras la división, una fila de una misión o de otras alternativas va en todas las vías', () => {
+    const mixta = achievementPageView(
+      conVias({
+        quests: [
+          { name: 'Cuarta misión de Allister', quests: [info, emisario] },
+          { name: 'Misión de clase', quests: [quest(7, 'Yopuka', 20), quest(8, 'Ocra', 18), seis] },
+          { name: 'Esto hace aguas', quests: [aguas] },
+        ],
+      }),
+    )
+    for (const path of mixta.paths) {
+      expect(path.quests.slice(1).map((card) => [card.position, card.title])).toEqual([
+        [2, 'Misión de clase'],
+        [3, 'Esto hace aguas'],
+      ])
+    }
+  })
+
+  it('con menos de dos vías, o sin una fila con una misión por vía, la página no se divide', () => {
+    expect(achievementPageView(conVias({ paths: [{ name: 'Traidor' }] })).paths).toEqual([])
+    const sinFilas = achievementPageView(
+      conVias({ quests: [{ name: 'Esto hace aguas', quests: [aguas] }] }),
+    )
+    expect(sinFilas.paths).toEqual([])
+    expect(sinFilas.quests.map((card) => card.title)).toEqual(['Esto hace aguas'])
+    // Una vía sin nombre no cuenta.
+    expect(
+      achievementPageView(conVias({ paths: [{ name: 'Traidor' }, { name: ' ' }] })).paths,
+    ).toEqual([])
+  })
+
+  it('una página sin vías no cambia', () => {
+    expect(achievementPageView(data()).paths).toEqual([])
+  })
+})

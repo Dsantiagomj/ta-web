@@ -6,7 +6,7 @@ import { Callout } from '@/components/ui/Callout'
 import { Figure } from '@/components/ui/Figure'
 import type { ImageAsset } from '@/components/ui/types'
 import type { IndexAchievement, IndexZone } from '@/lib/achievements/metalogros'
-import type { AchievementNeeds, GroupItem, QuestCard } from '@/lib/achievements/page'
+import type { AchievementNeeds, GroupItem, QuestCard, QuestPath } from '@/lib/achievements/page'
 import { ASTRUB, CAST, CROCANTERIA, KROSMOZ } from '@/components/home/art'
 import type { ChecklistEntry, ChecklistTeaser } from '@/lib/checklists/list'
 import { posterInk } from '@/lib/checklists/poster-ink'
@@ -576,6 +576,39 @@ export const achievementQuests: QuestCard[] = [
     giver: images.npcRight,
   },
   { position: 3, level: 25, title: 'El cazador cazado' },
+]
+
+/**
+ * Las vías de un logro que se divide (El monárquico): cada una sigue la numeración de las
+ * comunes (achievementQuests) y lleva su «Necesitarás en total».
+ */
+export const achievementPaths: QuestPath[] = [
+  {
+    name: 'Traidor',
+    meta: ['2 misiones', 'Niveles 40 a 50'],
+    quests: [
+      { position: 4, level: 40, title: 'Info para un verdadero traidor', href: '#info-traidor' },
+      { position: 5, level: 50, title: 'Usuwpación de Identidad' },
+    ],
+    needs: {
+      items: [{ item: items.intestino, quantity: 2 }],
+      tasks: [{ quantity: 2, label: 'Combates (solo)', kind: 'combat' }],
+      others: [],
+    },
+  },
+  {
+    name: 'No traidor',
+    meta: ['2 misiones', 'Niveles 40 a 50'],
+    quests: [
+      { position: 4, level: 40, title: 'Emisario del rey', href: '#emisario-del-rey' },
+      { position: 5, level: 50, title: 'El Pwíncipe' },
+    ],
+    needs: {
+      items: [{ item: items.purpura, quantity: 1 }],
+      tasks: [{ quantity: 7, label: 'Combates (solo)', kind: 'combat' }],
+      others: [],
+    },
+  },
 ]
 
 /** Las de un logro largo: en dos columnas, que se leen de arriba abajo. */

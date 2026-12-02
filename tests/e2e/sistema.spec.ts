@@ -80,18 +80,18 @@ test.describe('catálogo /sistema', () => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/sistema?tema=arcano&modo=dark')
     const group = page.locator('[data-component="achievement"]')
-    // Con los tres grupos, «Otros» incluido, y con uno solo.
+    // Con los tres grupos, «Otros» incluido, con uno solo y el de un logro con vías.
     const zones = group.getByRole('region', { name: 'Necesitarás en total' })
-    await expect(zones).toHaveCount(2)
+    await expect(zones).toHaveCount(3)
     await expect(zones.first().getByRole('heading', { level: 3 })).toHaveText([
       'Objetos',
       'Combates y mazmorras',
       'Otros',
     ])
-    await expect(zones.last().getByRole('heading', { level: 3 })).toHaveText(['Objetos'])
+    await expect(zones.nth(1).getByRole('heading', { level: 3 })).toHaveText(['Objetos'])
     // Una lista corta en una columna y una larga en dos; una misión sin guía no es enlace.
     const lists = group.getByRole('region', { name: 'Las misiones, en orden' })
-    await expect(lists).toHaveCount(2)
+    await expect(lists).toHaveCount(3)
     const columns = (index: number) =>
       lists
         .nth(index)
@@ -104,6 +104,46 @@ test.describe('catálogo /sistema', () => {
     const plain = lists.first().locator('.lq__item:not([data-link])')
     await expect(plain).toHaveCount(1)
     await expect(plain.getByRole('link')).toHaveCount(0)
+  })
+
+  test('un logro con vías: una tarjeta por vía y «Necesitarás» de la vía marcada', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/sistema?tema=amakna&modo=dark')
+    const group = page.locator('[data-component="achievement"]')
+    const list = group.getByRole('region', { name: 'Las misiones, en orden' }).last()
+    await expect(list.locator('.lq__fork')).toHaveText(
+      'Desde la misión 4, las misiones dependen de la vía que elijas.',
+    )
+    const paths = list.locator('.lq__path')
+    await expect(paths.getByRole('heading', { level: 3 })).toHaveText(['Traidor', 'No traidor'])
+    // Las dos vías, lado a lado, siguen la numeración de las comunes.
+    const tops = await paths.evaluateAll((cards) =>
+      cards.map((card) => Math.round(card.getBoundingClientRect().top)),
+    )
+    expect(new Set(tops).size).toBe(1)
+    await expect(paths.first().locator('ol')).toHaveAttribute('start', '4')
+    await expect(
+      paths.first().getByRole('link', { name: 'Info para un verdadero traidor' }),
+    ).toBeVisible()
+
+    const needs = group.getByRole('region', { name: 'Necesitarás en total' }).last()
+    const radios = needs.getByRole('radiogroup', { name: 'Vía' }).getByRole('radio')
+    await expect(radios).toHaveCount(2)
+    await expect(radios.first()).toBeChecked()
+    const visibleTotal = needs.locator('.lneeds__path:visible')
+    await expect(visibleTotal).toHaveCount(1)
+    await expect(visibleTotal).toContainText('2 × Combates (solo)')
+    // Marcar la otra vía cambia el total, sin JavaScript.
+    await needs.getByRole('radiogroup', { name: 'Vía' }).getByText('No traidor').click()
+    await expect(radios.last()).toBeChecked()
+    await expect(visibleTotal).toHaveCount(1)
+    await expect(visibleTotal).toContainText('7 × Combates (solo)')
+    // Y con el teclado: las flechas mueven la opción marcada.
+    await radios.last().press('ArrowLeft')
+    await expect(radios.first()).toBeChecked()
+    await expect(visibleTotal).toContainText('2 × Combates (solo)')
   })
 
   test('el panel de un metalogro: logros en filas y «Otras guías» plegada, que se abre', async ({

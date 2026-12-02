@@ -42,6 +42,13 @@ export const achievementStrings = {
     prerequisitesDescription:
       'Opcional. Vacío: salen solas las misiones previas de fuera del logro. Si escribes ' +
       'alguna fila, salen las tuyas, en tu orden. Elige su guía para enlazarla.',
+    pathsDescription:
+      'Solo para un logro que se divide, como El monárquico (Traidor y No traidor). Escribe ' +
+      'una vía por fila, en orden. Cada fila de «Misiones» con tantas misiones como vías se ' +
+      'reparte: la primera misión es de la primera vía, la segunda de la segunda, y así; ' +
+      'arrástralas para cambiarlas. Las filas de antes de la primera que se reparte son ' +
+      'comunes. Vacío: el logro no se divide.',
+    pathsTooFew: 'Escribe al menos dos vías, o deja la lista vacía si el logro no se divide.',
     noAchievement: 'Sin logro de DofusDB: escribe tú este dato.',
     nameRequired: 'Escribe un nombre o enlaza el dato de DofusDB.',
     noCategory: 'Sin categoría de DofusDB: escribe tú este dato.',
@@ -72,6 +79,15 @@ export const achievementPageStrings = {
   needsTotal: 'Necesitarás en total',
   rewards: 'Recompensas del logro',
   questsHeading: 'Las misiones, en orden',
+  /** Sobre las vías: desde qué misión dependen de la vía elegida. */
+  pathsLead: (first: number) =>
+    first > 1
+      ? `Desde la misión ${first}, las misiones dependen de la vía que elijas.`
+      : 'Las misiones dependen de la vía que elijas.',
+  /** El nombre del selector de vía de «Necesitarás en total», para lectores de pantalla. */
+  pathLabel: 'Vía',
+  /** Una vía cuyas misiones no piden nada. */
+  pathNeedsNone: 'Nada más.',
   questKicker: (position: number, level?: number) =>
     level ? `Misión ${position} - Nivel ${level}` : `Misión ${position}`,
   /** Bajo el título de la misión, en la lista numerada: el número ya dice su lugar. */

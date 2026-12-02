@@ -1,4 +1,5 @@
 import { achievementStrings } from '../lib/achievements/strings'
+import { validatePaths } from '../lib/achievements/paths'
 import type { CollectionConfig } from 'payload'
 
 import { fillAchievementPage } from './achievement-autofill'
@@ -154,9 +155,24 @@ export const AchievementPages: CollectionConfig = {
                   relationTo: 'quests',
                   hasMany: true,
                   admin: {
-                    description: 'Varias son alternativas: se hace una (la misión de clase).',
+                    description:
+                      'Varias son alternativas: se hace una (la misión de clase, o la de cada ' +
+                      'vía si el logro tiene «Vías»).',
                   },
                 },
+              ],
+            },
+            {
+              // Las reparte splitPaths (src/lib/achievements/page.ts).
+              name: 'paths',
+              label: 'Vías',
+              labels: { singular: 'Vía', plural: 'Vías' },
+              type: 'array',
+              maxRows: 4,
+              validate: validatePaths,
+              admin: { description: achievementStrings.admin.pathsDescription },
+              fields: [
+                { name: 'name', label: 'Nombre', type: 'text', localized: true, required: true },
               ],
             },
             {
