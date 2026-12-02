@@ -138,6 +138,9 @@ export const AchievementPages: CollectionConfig = {
                 initCollapsed: true,
                 components: {
                   ...note('quests').components,
+                  // La lista de misiones y las vías las edita un solo componente: la ruta del logro
+                  // (src/components/admin/achievement-route/QuestRoute.tsx).
+                  Field: '/components/admin/achievement-route/QuestRoute#QuestRoute',
                   ...rowLabel('RelationRowLabel', {
                     singular: panelStrings.rowLabels.quest,
                     textField: 'name',
@@ -170,7 +173,13 @@ export const AchievementPages: CollectionConfig = {
               type: 'array',
               maxRows: 4,
               validate: validatePaths,
-              admin: { description: achievementStrings.admin.pathsDescription },
+              admin: {
+                description: achievementStrings.admin.pathsDescription,
+                // Se editan dentro de QuestRoute, bajo las misiones; este campo no se pinta.
+                components: {
+                  Field: '/components/admin/achievement-route/HiddenField#HiddenField',
+                },
+              },
               fields: [
                 { name: 'name', label: 'Nombre', type: 'text', localized: true, required: true },
               ],

@@ -1,0 +1,880 @@
+/* El editor de las misiones de un logro y el selector de misiones (QuestRoute, QuestPicker). */
+
+/*
+ * Una vía, un color: la primera lleva el acento de Arcano y las demás tonos que se distinguen
+ * de él y entre sí. Cada tono pasa 4.5:1 como texto sobre el fondo de su modo (se usan en el
+ * número de la ficha, con la tinta del fondo encima, y en el borde de la columna).
+ */
+:root {
+  --ta-lane-1: var(--ta-accent);
+  --ta-lane-2: #6b4fd1;
+  --ta-lane-3: #8f5200;
+  --ta-lane-4: #17713f;
+  --ta-route-ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+html[data-theme='dark'] {
+  --ta-lane-2: #b9a2ff;
+  --ta-lane-3: #ffbf5e;
+  --ta-lane-4: #5bdc9a;
+}
+
+/* Botones e iconos del editor y del selector. */
+.ta-icon-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ta-muted);
+  cursor: pointer;
+  transition:
+    background 160ms var(--ta-route-ease),
+    color 160ms var(--ta-route-ease);
+}
+
+.ta-icon-btn:hover:not(:disabled) {
+  background: var(--theme-elevation-100);
+  color: var(--ta-ink);
+}
+
+.ta-icon-btn:focus-visible,
+.ta-btn:focus-visible,
+.ta-slot:focus-visible,
+.ta-swap:focus-visible,
+.ta-pill:focus-visible,
+.ta-switch input:focus-visible,
+.ta-path-chip button:focus-visible {
+  outline: 2px solid var(--ta-accent);
+  outline-offset: 2px;
+}
+
+.ta-icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.ta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px dashed var(--theme-elevation-250);
+  border-radius: 8px;
+  background: none;
+  color: var(--ta-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition:
+    border-color 160ms var(--ta-route-ease),
+    color 160ms var(--ta-route-ease);
+}
+
+.ta-btn:hover {
+  border-color: var(--ta-accent);
+  color: var(--ta-accent);
+}
+
+.ta-btn--ghost {
+  border-style: solid;
+  border-color: transparent;
+  color: var(--ta-muted);
+}
+
+/* Las etiquetas de guía: publicada, en borrador, por crear. */
+.ta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ta-pill--ok {
+  background: color-mix(in oklab, var(--theme-success-500) 16%, transparent);
+  color: color-mix(in oklab, var(--theme-success-500) 45%, var(--ta-ink));
+}
+
+.ta-pill--draft {
+  background: color-mix(in oklab, var(--theme-warning-500) 18%, transparent);
+  color: color-mix(in oklab, var(--theme-warning-500) 40%, var(--ta-ink));
+}
+
+.ta-pill--off {
+  background: var(--theme-elevation-100);
+  color: var(--ta-muted);
+}
+
+.ta-pill--new {
+  border-color: color-mix(in oklab, var(--ta-accent) 55%, transparent);
+  color: var(--ta-accent);
+}
+
+a.ta-pill:hover {
+  background: color-mix(in oklab, var(--ta-accent) 14%, transparent);
+}
+
+/* ---------- El editor ---------- */
+
+.ta-route {
+  margin-bottom: calc(var(--base, 1.25rem) * 1.5);
+}
+
+.ta-route__title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.ta-route__help {
+  margin: 4px 0 14px;
+  color: var(--ta-muted);
+}
+
+/* El interruptor «El logro se divide en vías». */
+.ta-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ta-switch input {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 999px;
+  background: var(--theme-elevation-100);
+  cursor: pointer;
+  appearance: none;
+  transition: background 160ms var(--ta-route-ease);
+}
+
+.ta-switch input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ta-muted);
+  transition:
+    transform 200ms var(--ta-route-ease),
+    background 160ms var(--ta-route-ease);
+}
+
+.ta-switch input:checked {
+  border-color: var(--ta-accent);
+  background: var(--ta-accent);
+}
+
+.ta-switch input:checked::after {
+  background: var(--ta-bg);
+  transform: translateX(16px);
+}
+
+/* Los nombres de las vías, como fichas. */
+.ta-paths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px dashed var(--theme-elevation-250);
+  border-radius: 12px;
+  animation: ta-rise 260ms var(--ta-route-ease);
+}
+
+.ta-paths__label {
+  margin-right: 4px;
+  color: var(--ta-muted);
+  font-size: 0.8125rem;
+}
+
+.ta-paths__problem {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--theme-error-500);
+  font-size: 0.8125rem;
+}
+
+.ta-path-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 6px;
+  border-radius: 999px;
+  background: var(--theme-elevation-100);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ta-path-chip b {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--lane);
+  color: var(--ta-bg);
+  font-size: 0.6875rem;
+}
+
+.ta-path-chip input {
+  box-sizing: content-box;
+  width: 9ch;
+  min-width: 5ch;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  field-sizing: content;
+}
+
+.ta-path-chip input:focus {
+  outline: none;
+}
+
+.ta-path-chip:focus-within {
+  outline: 2px solid var(--ta-accent);
+}
+
+.ta-path-chip button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ta-muted);
+  cursor: pointer;
+}
+
+.ta-path-chip button:hover {
+  background: var(--theme-elevation-150);
+  color: var(--ta-ink);
+}
+
+/* La ruta: una ficha numerada por paso. */
+.ta-route__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ta-step {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+  animation: ta-rise 260ms var(--ta-route-ease);
+}
+
+.ta-step__n {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 30px;
+  height: 30px;
+  margin-top: 10px;
+  border-radius: 50%;
+  background: var(--theme-elevation-100);
+  color: var(--ta-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ta-step__note {
+  margin: 6px 0 0;
+  color: var(--ta-muted);
+  font-size: 0.8125rem;
+}
+
+.ta-step__shared {
+  margin-right: auto;
+  align-self: center;
+  color: var(--ta-muted);
+  font-size: 0.75rem;
+}
+
+.ta-q {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 12px 11px 14px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 12px;
+  background: var(--theme-elevation-50);
+  transition: border-color 160ms var(--ta-route-ease);
+}
+
+.ta-q:hover {
+  border-color: color-mix(in oklab, var(--ta-accent) 45%, var(--theme-elevation-150));
+}
+
+.ta-q__text {
+  min-width: 0;
+}
+
+.ta-q strong {
+  display: block;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ta-q small {
+  color: var(--ta-muted);
+  font-size: 0.8125rem;
+}
+
+.ta-q--empty {
+  grid-template-columns: 1fr;
+  color: var(--ta-muted);
+}
+
+.ta-q__remove {
+  opacity: 0;
+  transition: opacity 160ms var(--ta-route-ease);
+}
+
+.ta-q:hover .ta-q__remove,
+.ta-q:focus-within .ta-q__remove {
+  opacity: 1;
+}
+
+.ta-single {
+  display: grid;
+  gap: 4px;
+}
+
+.ta-row-tools {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  justify-content: flex-end;
+  margin: 0;
+  opacity: 0.55;
+  transition: opacity 160ms var(--ta-route-ease);
+}
+
+.ta-step:hover .ta-row-tools,
+.ta-row-tools:focus-within {
+  opacity: 1;
+}
+
+.ta-row-name {
+  display: grid;
+  gap: 4px;
+  padding: 2px 6px 8px;
+  font-size: 0.75rem;
+  color: var(--ta-muted);
+}
+
+.ta-single .ta-row-name {
+  padding: 4px 0 0;
+}
+
+.ta-row-name input {
+  margin: 0;
+}
+
+/* «Una de estas, a elegir». */
+.ta-alt {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--theme-elevation-100) 40%, transparent);
+}
+
+.ta-alt__k {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px 4px;
+  color: var(--ta-muted);
+  font-size: 0.75rem;
+}
+
+.ta-alt__tools {
+  display: flex;
+  gap: 2px;
+}
+
+/* Aquí el logro se divide. */
+.ta-fork {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0 6px 46px;
+  color: var(--ta-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ta-fork::before,
+.ta-fork::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--theme-elevation-150);
+}
+
+.ta-lanes {
+  display: grid;
+  grid-template-columns: repeat(var(--lanes, 2), minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 6px 46px;
+}
+
+.ta-lane-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 4px 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ta-lane-title b {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--lane);
+  color: var(--ta-bg);
+  font-size: 0.6875rem;
+}
+
+.ta-split-row__cells {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--lanes, 2), minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+.ta-split-row__cell {
+  display: grid;
+}
+
+.ta-split-row__cell .ta-q {
+  grid-template-columns: minmax(0, 1fr) auto;
+  border-top: 3px solid var(--lane);
+}
+
+.ta-split-row__cell .ta-q__remove {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.ta-split-row__cell .ta-q > .ta-pill {
+  grid-column: 1;
+  justify-self: start;
+}
+
+.ta-swap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 50%;
+  background: var(--theme-elevation-0);
+  color: var(--ta-muted);
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.2);
+  translate: -50% -50%;
+  transition:
+    border-color 160ms var(--ta-route-ease),
+    color 160ms var(--ta-route-ease),
+    rotate 300ms var(--ta-route-ease);
+}
+
+.ta-swap:hover {
+  border-color: var(--ta-accent);
+  color: var(--ta-accent);
+  rotate: 180deg;
+}
+
+.ta-slot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  margin: 0;
+  border: 1px dashed var(--theme-elevation-250);
+  border-top: 3px solid var(--lane);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ta-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition:
+    border-color 160ms var(--ta-route-ease),
+    color 160ms var(--ta-route-ease);
+}
+
+.ta-slot:hover {
+  border-color: var(--ta-accent);
+  border-top-color: var(--lane);
+  color: var(--ta-accent);
+}
+
+.ta-route__add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0 46px;
+}
+
+.ta-route__notice {
+  min-height: 1.25rem;
+  margin: 8px 0 0 46px;
+  color: var(--ta-muted);
+  font-size: 0.8125rem;
+}
+
+.ta-route__notice:empty {
+  animation: none;
+}
+
+.ta-callout {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--ta-accent) 10%, transparent);
+  color: var(--ta-ink);
+  font-size: 0.875rem;
+}
+
+.ta-callout svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ta-accent);
+}
+
+.ta-summary {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 12px;
+}
+
+.ta-summary h3 {
+  margin: 0 0 6px;
+  font-size: 0.9375rem;
+}
+
+.ta-summary p {
+  margin: 2px 0;
+  font-size: 0.875rem;
+}
+
+.ta-summary__muted {
+  color: var(--ta-muted);
+}
+
+.ta-summary__lane {
+  color: var(--lane);
+}
+
+@keyframes ta-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ---------- El selector de misiones ---------- */
+
+.ta-picker {
+  width: min(640px, calc(100vw - 32px));
+  max-height: min(640px, calc(100dvh - 64px));
+  margin: 10vh auto 0;
+  padding: 0;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 18px;
+  background: var(--theme-elevation-0);
+  color: var(--ta-ink);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.35);
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 180ms var(--ta-route-ease),
+    transform 220ms var(--ta-route-ease),
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+
+.ta-picker[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.ta-picker[data-closing='true'],
+.ta-picker:not([open]) {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+}
+
+@starting-style {
+  .ta-picker[open] {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+.ta-picker::backdrop {
+  background: rgb(5 4 12 / 0.55);
+  backdrop-filter: blur(2px);
+  opacity: 1;
+  transition:
+    opacity 180ms var(--ta-route-ease),
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+
+.ta-picker[data-closing='true']::backdrop,
+.ta-picker:not([open])::backdrop {
+  opacity: 0;
+}
+
+@starting-style {
+  .ta-picker[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.ta-picker__head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 16px 12px 0 16px;
+}
+
+.ta-picker__title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.ta-picker__description {
+  margin: 4px 0 0;
+  color: var(--ta-muted);
+  font-size: 0.875rem;
+}
+
+.ta-picker__search {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--theme-elevation-150);
+  color: var(--ta-muted);
+}
+
+.ta-picker__search svg {
+  flex: none;
+}
+
+.ta-picker__search input {
+  flex: 1;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ta-ink);
+  font: inherit;
+  font-size: 1.0625rem;
+}
+
+.ta-picker__search input:focus {
+  outline: none;
+}
+
+.ta-picker__list {
+  flex: 1;
+  min-height: 0;
+  padding: 8px;
+  overflow-y: auto;
+}
+
+.ta-picker__empty {
+  margin: 0;
+  padding: 28px 16px;
+  color: var(--ta-muted);
+  text-align: center;
+}
+
+.ta-picker__option {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.ta-picker__option[aria-selected='true'] {
+  background: var(--theme-elevation-100);
+}
+
+.ta-picker__option[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.ta-picker__icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--theme-elevation-50);
+  color: var(--ta-muted);
+}
+
+.ta-picker__text {
+  min-width: 0;
+}
+
+.ta-picker__text strong,
+.ta-picker__text small {
+  display: block;
+}
+
+.ta-picker__text strong {
+  font-weight: 500;
+}
+
+.ta-picker__text small {
+  color: var(--ta-muted);
+  font-size: 0.8125rem;
+}
+
+.ta-picker__text mark {
+  background: none;
+  color: var(--ta-accent);
+  font-weight: 700;
+}
+
+.ta-picker__foot {
+  display: flex;
+  gap: 16px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--theme-elevation-150);
+  color: var(--ta-muted);
+  font-size: 0.75rem;
+}
+
+/* Un teléfono: el número y las herramientas se encogen y la ficha de una vía se apila. */
+@media (max-width: 860px) {
+  .ta-step {
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .ta-step__n {
+    width: 26px;
+    height: 26px;
+    font-size: 0.75rem;
+  }
+
+  .ta-fork,
+  .ta-lanes,
+  .ta-route__add,
+  .ta-route__notice {
+    margin-left: 34px;
+  }
+
+  .ta-q {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .ta-q > .ta-pill {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .ta-q__remove {
+    grid-column: 2;
+    grid-row: 1;
+    opacity: 1;
+  }
+
+  .ta-row-tools {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .ta-split-row__cells,
+  .ta-lanes {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .ta-swap {
+    top: auto;
+    bottom: -15px;
+    left: auto;
+    right: 8px;
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ta-step,
+  .ta-paths,
+  .ta-picker,
+  .ta-picker::backdrop,
+  .ta-swap,
+  .ta-switch input,
+  .ta-switch input::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
