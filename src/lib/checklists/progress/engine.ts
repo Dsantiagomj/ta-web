@@ -7,8 +7,9 @@
 // 1. hecha en este paso: se puede deshacer;
 // 2. hecha en otro paso: «Hecha en el paso N»;
 // 3. la pide terminada otra misión hecha: «La pide “Y”»;
-// 4. el paso está marcado: hecha, y se puede deshacer;
-// 5. hecha en otra checklist (y aquí no): «Hecha en la checklist del Dofus X».
+// 4. hecha en otra checklist (y aquí no): «Hecha en la checklist del Dofus X», aunque su paso
+//    esté marcado;
+// 5. el paso está marcado: hecha, y se puede deshacer.
 // Lo apuntado con el id antiguo de la checklist («nebuloso») es de esta misma checklist.
 // Marcar el paso de un «detente aquí» deja su misión en el objetivo de la parada; la termina el
 // paso que lo cierra. Una madre cuya hija para en el paso espera en el objetivo donde empieza
@@ -322,10 +323,11 @@ export function questState(p: Progress, m: ChecklistModel, index: number, id: nu
   if (alone !== null) return { done: true, lock: { alone } }
   const any = anyBy(p, m, id)
   if (any !== null) return { done: true, lock: { any } }
+  // Hecha en otra checklist, y aquí no: lo dice aunque su paso esté marcado (markFinishedSteps
+  // marca el paso cuyas misiones se terminaron en otra).
+  if (finished) return { done: true, elsewhere: m.names[String(entry.by!.c)] ?? null }
   const row = step.quests.find((quest) => quest.id === id)
   if (row?.kind === 'mandatory' && stepDone(p, m, index)) return { done: true }
-  // Hecha en otra checklist, y aquí no
-  if (finished) return { done: true, elsewhere: m.names[String(entry.by!.c)] ?? null }
   const at = typeof entry?.o === 'number' && entry.o > 0 ? entry.o : undefined
   if (at === undefined) return { done: false }
   const wait = (m.parents[id] ?? [])
@@ -352,7 +354,7 @@ function mark(
   m: ChecklistModel,
   index: number,
   now: number,
-  { markClosed = true, explicit = true } = {},
+  { markClosed = true, explicit = true, untouchedOnly = false } = {},
 ) {
   const step = m.steps[index]
   const by = { c: m.id, s: step.id }
@@ -389,6 +391,8 @@ function mark(
       else if (typeof was !== 'number' || was < stop) next.quests[quest] = { o: stop, by, at: now }
     }
     if (!markClosed || stepDone(next, m, at)) continue
+    // Al cargar (markFinishedSteps), un paso desmarcado a mano se queda así.
+    if (untouchedOnly && next.steps[closed] !== undefined) continue
     if (closable(next, m, at) || !mandatory(m.steps[at]).length) {
       next.steps[closed] = { done: true, at: now }
     }
@@ -403,6 +407,25 @@ function complete(before: Progress, next: Progress, m: ChecklistModel, now: numb
     )
     if (index < 0) break
     mark(next, m, index, now, { explicit: false })
+  }
+  return next
+}
+
+/**
+ * Los pasos nunca tocados (sin entrada en `steps`) con todas sus obligatorias terminadas quedan
+ * marcados, como si su última se hubiera terminado aquí: lo terminado en otra checklist (el
+ * Silvestre) ya lo estaba al abrir esta, y ningún clic de aquí dispara `complete`. Un paso
+ * desmarcado a mano se queda así. Sin nada que marcar, devuelve el mismo progreso.
+ */
+export function markFinishedSteps(p: Progress, m: ChecklistModel, now: number): Progress {
+  const pending = (next: Progress) =>
+    m.steps.findIndex((step, at) => next.steps[step.id] === undefined && allFinished(next, m, at))
+  if (pending(p) < 0) return p
+  const next = copy(p)
+  for (let round = 0; round < m.steps.length; round++) {
+    const index = pending(next)
+    if (index < 0) break
+    mark(next, m, index, now, { explicit: false, untouchedOnly: true })
   }
   return next
 }
@@ -573,11 +596,14 @@ export function resetChecklist(
   m: ChecklistModel,
   choice: ResetChoice,
   wholeKeys: string[],
+  now: number,
 ): Progress {
   const next = copy(p)
   if (choice.steps) {
     const route = new Set(m.steps.flatMap((step) => step.quests.map((quest) => String(quest.id))))
-    for (const id of m.index.keys()) delete next.steps[id]
+    // Desmarcados a mano, no borrados: lo terminado en otra checklist no los vuelve a marcar
+    // al cargar (markFinishedSteps).
+    for (const id of m.index.keys()) next.steps[id] = { done: false, at: now }
     for (const [id, entry] of Object.entries(next.quests)) {
       if (entry.by ? isSelf(m, entry.by.c) : route.has(id)) delete next.quests[id]
     }

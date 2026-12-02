@@ -4,6 +4,7 @@
 // filtros Pendientes y Hechos, la copia de seguridad y el reinicio. Lo usa ChecklistIsland.
 import {
   checklistModel,
+  markFinishedSteps,
   nextPending,
   ownedInChecklist,
   progressPct,
@@ -67,7 +68,7 @@ const $$ = <T extends Element = HTMLElement>(selector: string, root: ParentNode 
 
 export function startProgress(data: ChecklistIslandData, { pick, refilter }: Options): ProgressUi {
   const m = checklistModel(data)
-  let progress: Progress = readProgress(safeStorage)
+  let progress: Progress = settled(readProgress(safeStorage))
   let filter: Filter = 'all'
   let category = ''
   let warned = false
@@ -78,6 +79,16 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   const { show: toast, clear: clearToast } = createToast()
   // El camino de Dofus del rush; null en una checklist de un solo Dofus.
   const road = startRoad()
+
+  /**
+   * Lo leído, con los pasos que otra checklist dejó con todo terminado ya marcados aquí
+   * (markFinishedSteps), y guardado si cambió.
+   */
+  function settled(read: Progress) {
+    const next = markFinishedSteps(read, m, Date.now())
+    if (next !== read) writeProgress(safeStorage, next)
+    return next
+  }
 
   function save(next: Progress) {
     if (next === progress) return
@@ -270,7 +281,13 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   }
 
   // ---------- la copia de seguridad y el reinicio ----------
-  const backup = createBackup({ get: () => progress, save, toast })
+  // Una copia restaurada trae sus pasos como los dejó: los que otra checklist terminó se
+  // marcan ya, como al cargar.
+  const backup = createBackup({
+    get: () => progress,
+    save: (restored) => save(markFinishedSteps(restored, m, Date.now())),
+    toast,
+  })
 
   function wholeKeys() {
     return $$('[data-ck-slot]').map((slot) => slot.dataset.ckSlot ?? '')
@@ -303,6 +320,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
         m,
         { steps: chosen('steps'), prereqs: chosen('prereqs'), owned: chosen('owned') },
         wholeKeys(),
+        Date.now(),
       ),
     )
     toast(s.resetDone)
@@ -455,7 +473,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   }
 
   function reload() {
-    progress = readProgress(safeStorage)
+    progress = settled(readProgress(safeStorage))
     render()
     refilter()
   }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   checklistModel,
+  markFinishedSteps,
   nextPending,
   progressPct,
   questFinished,
@@ -190,12 +191,12 @@ describe('marcar misiones', () => {
     expect(undone.steps['hielos-2']).toEqual({ done: true, at: 1 })
   })
 
-  it('con su paso marcado aquí, una misión hecha también en otra checklist no se bloquea', () => {
+  it('con su paso marcado aquí, una misión hecha en otra checklist no se bloquea y lo dice', () => {
     const p = {
       ...setStep(emptyProgress(), model, 0, true, NOW),
       quests: { 10: { o: 'done' as const, by: { c: 8 }, at: 1 } },
     }
-    expect(questState(p, model, 0, 10)).toEqual({ done: true })
+    expect(questState(p, model, 0, 10)).toEqual({ done: true, elsewhere: 'Dofus de los Hielos' })
   })
 
   it('la que pide terminada otra hecha sale hecha y dice quién la pide', () => {
@@ -299,6 +300,67 @@ describe('marcar pasos', () => {
   })
 })
 
+// Lo terminado en otra checklist (el Silvestre) ya estaba terminado al abrir esta: ningún clic
+// de aquí completa el paso, así que se marca al cargar.
+describe('pasos con todo terminado en otra parte', () => {
+  const elsewhere = (ids: number[]) => ({
+    ...emptyProgress(),
+    quests: Object.fromEntries(
+      ids.map((id) => [id, { o: 'done' as const, by: { c: 8, s: 'h1' }, at: 1 }]),
+    ),
+  })
+
+  it('un paso con todas sus obligatorias terminadas en otra checklist sale marcado', () => {
+    const p = markFinishedSteps(elsewhere([10, 11]), model, NOW)
+    expect(stepDone(p, model, 0)).toBe(true)
+    expect(p.steps.a).toEqual({ done: true, at: NOW })
+    // Las misiones siguen siendo de la otra checklist: se desmarcan allí.
+    expect(p.quests[10]).toEqual({ o: 'done', by: { c: 8, s: 'h1' }, at: 1 })
+    expect(stepsDone(p, model)).toBe(1)
+  })
+
+  it('un paso al que le falta una obligatoria, o con su misión solo en la parada, no', () => {
+    const p = markFinishedSteps(
+      { ...elsewhere([10]), quests: { ...elsewhere([10]).quests, 20: { o: 1, at: 1 } } },
+      model,
+      NOW,
+    )
+    expect(stepDone(p, model, 0)).toBe(false)
+    expect(stepDone(p, model, 1)).toBe(false)
+  })
+
+  it('un paso desmarcado a mano se queda desmarcado', () => {
+    const unmarked = { ...elsewhere([10, 11]), steps: { a: { done: false, at: 5 } } }
+    expect(markFinishedSteps(unmarked, model, NOW)).toBe(unmarked)
+  })
+
+  it('un paso desmarcado a mano no lo vuelve a marcar el que lo cierra al marcarse solo', () => {
+    const unmarked = { ...elsewhere([10, 20]), steps: { b: { done: false, at: 5 } } }
+    const p = markFinishedSteps(unmarked, model, NOW)
+    expect(stepDone(p, model, 2)).toBe(true)
+    expect(p.steps.b).toEqual({ done: false, at: 5 })
+  })
+
+  it('tras reiniciar los pasos, lo terminado en otra checklist no los vuelve a marcar', () => {
+    const marked = markFinishedSteps(elsewhere([10, 11]), model, NOW)
+    const reset = resetChecklist(
+      marked,
+      model,
+      { steps: true, prereqs: false, owned: false },
+      [],
+      NOW + 1,
+    )
+    expect(markFinishedSteps(reset, model, NOW + 2)).toBe(reset)
+    expect(stepDone(reset, model, 0)).toBe(false)
+  })
+
+  it('sin nada que marcar devuelve el mismo progreso; un paso sin misiones nunca se marca solo', () => {
+    const p = emptyProgress()
+    expect(markFinishedSteps(p, model, NOW)).toBe(p)
+    expect(stepDone(markFinishedSteps(elsewhere([10, 11]), model, NOW), model, 3)).toBe(false)
+  })
+})
+
 describe('el porcentaje', () => {
   const total = 150 + 250 + 200 + 1 + 400
 
@@ -362,12 +424,20 @@ describe('prerrequisitos, objetos y reinicio', () => {
       prereqs: { ...p.prereqs, '8:l1': 1 },
       owned: { '15533#a': 1, '15533#zz': 1, '777': 1 },
     }
-    const all = resetChecklist(p, model, { steps: true, prereqs: true, owned: true }, ['777'])
-    expect(all.steps).toEqual({})
+    const all = resetChecklist(p, model, { steps: true, prereqs: true, owned: true }, ['777'], NOW)
+    expect(all.steps).toEqual(
+      Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map((id) => [id, { done: false, at: NOW }])),
+    )
     expect(all.quests).toEqual({ 99: { o: 'done', by: { c: 8 }, at: 1 } })
     expect(all.prereqs).toEqual({ '8:l1': 1 })
     expect(all.owned).toEqual({ '15533#zz': 1 })
-    const onlyPrereqs = resetChecklist(p, model, { steps: false, prereqs: true, owned: false }, [])
+    const onlyPrereqs = resetChecklist(
+      p,
+      model,
+      { steps: false, prereqs: true, owned: false },
+      [],
+      NOW,
+    )
     expect(onlyPrereqs.steps).toEqual(p.steps)
     expect(onlyPrereqs.prereqs).toEqual({ '8:l1': 1 })
   })
@@ -379,7 +449,13 @@ describe('prerrequisitos, objetos y reinicio', () => {
       '777#pre',
       '15533#a',
     ])
-    const next = resetChecklist(p, model, { steps: false, prereqs: false, owned: true }, ['777'])
+    const next = resetChecklist(
+      p,
+      model,
+      { steps: false, prereqs: false, owned: true },
+      ['777'],
+      NOW,
+    )
     // El 888 no sale en los Objetos de esta checklist: es de los prerrequisitos de otra.
     expect(next.owned).toEqual({ '888#pre': 1 })
   })
@@ -441,7 +517,7 @@ describe('revisión del PR 5: el id antiguo de la checklist es la misma checklis
   it('reiniciar también la borra', () => {
     const p = { ...emptyProgress(), quests: { 10: legacyDone } }
     expect(
-      resetChecklist(p, model, { steps: true, prereqs: false, owned: false }, []).quests,
+      resetChecklist(p, model, { steps: true, prereqs: false, owned: false }, [], NOW).quests,
     ).toEqual({})
   })
 })
@@ -539,7 +615,7 @@ describe('lo hecho en otra checklist', () => {
   it('desmarcar aquí, con el paso marcado, la desmarca también en la otra checklist', () => {
     let p = setStep(emptyProgress(), model, 0, true, NOW)
     p = { ...p, quests: { ...p.quests, 11: { o: 'done', by: { c: 8 }, at: 1 } } }
-    expect(questState(p, model, 0, 11)).toEqual({ done: true })
+    expect(questState(p, model, 0, 11)).toEqual({ done: true, elsewhere: 'Dofus de los Hielos' })
     p = setQuest(p, model, 0, 11, false, NOW + 1)
     expect(stepDone(p, model, 0)).toBe(false)
     expect(p.quests[11]).toBeUndefined()
