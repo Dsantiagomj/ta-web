@@ -137,6 +137,11 @@ beforeAll(async () => {
           quest: ids.stop,
           stopObjective: 1,
         },
+        // Los nombres citados: misiones con y sin guía, un logro con página y uno que no existe.
+        {
+          kind: 'note' as const,
+          text: 'Antes, «Con guía», «Sangre fría», «El rey y yo» y «Nadie».',
+        },
       ],
       achievements: [{ achievement: ids.achievement, mode: 'all' as const }],
       quests: [
@@ -231,6 +236,11 @@ describe('readChecklist', () => {
     expect(data?.checklist.steps?.[0].segments?.[0].text).toBe('Logro "El rey y yo". Publicado.')
     expect(data?.questGuides).toEqual({ [ids.guided]: `${PREFIX}-guia` })
     expect(data?.achievementPages).toEqual({ [ids.achievement]: `${PREFIX}-logro` })
+    expect(data?.mentions).toEqual({
+      'Con guía': { quest: `${PREFIX}-guia` },
+      'Sangre fría': { quest: null },
+      'El rey y yo': { achievement: `${PREFIX}-logro` },
+    })
     expect(Object.keys(data?.stopQuests ?? {})).toEqual([String(ids.stop)])
     expect(data?.names.npc).toEqual({ 1: 'Wello', [NPC]: 'Desalmago' })
     expect(data?.names.item).toEqual({ [ITEM]: 'Muestra' })

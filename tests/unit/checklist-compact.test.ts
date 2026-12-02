@@ -197,6 +197,7 @@ const progression = (): Omit<ChecklistData, 'siteUrl'> => {
     } as unknown as Checklist,
     questGuides: Object.fromEntries(steps.map((_, n) => [n + 1, `guia-${n + 1}`])),
     achievementPages: {},
+    mentions: {},
     stopQuests: Object.fromEntries(
       steps.flatMap((_, index) =>
         (index + 1) % 3 === 0

@@ -16,6 +16,7 @@ import { legacyRoute, type LegacyRoute } from '@/lib/site/legacy'
 import { fold } from '@/lib/text/fold'
 import type { Checklist, DofusGuide, Media, Quest } from '@/payload-types'
 
+import { mentionParts, type MentionPart, type MentionTarget } from './mentions'
 import { openStops } from './open-stops'
 import type { SoulsReadData } from './souls'
 import { objectiveText, type ObjectiveNames } from './objective-text'
@@ -36,6 +37,8 @@ export interface ChecklistData {
   questGuides: Record<number, string>
   /** El ID de cada logro con página publicada y el slug de esa página. */
   achievementPages: Record<number, string>
+  /** Los nombres citados en el texto de los pasos que son misión o logro (mentions.ts). */
+  mentions: Record<string, MentionTarget>
   /** Las misiones donde para un «Detente aquí», con sus etapas. */
   stopQuests: Record<number, { stages?: Quest['stages'] }>
   /** Los nombres de lo que sus objetivos nombran por ID de DofusDB. */
@@ -70,8 +73,8 @@ export interface ChecklistName {
 
 export { OBJECTIVE_REFERENCE, objectiveText, type ObjectiveNames } from './objective-text'
 
-/** Un trozo de texto o un enlace dentro de un tramo. */
-export type TextPart = string | { text: string; href: string }
+/** Un trozo de texto, o una misión o un logro citados (con su enlace si tienen página). */
+export type TextPart = string | MentionPart
 
 export interface SegmentView {
   kind: Segment['kind']
@@ -324,30 +327,6 @@ function stepLabel(text: string): string {
   return text.split('. ')[0].replace(/\.$/, '').trim()
 }
 
-/**
- * Un tramo en trozos: el nombre citado de un logro con página pasa a ser su enlace. Busca
- * siempre la cita que va más a la izquierda, así ninguna se salta por el orden de la lista.
- */
-function segmentParts(text: string, links: Map<string, string>): TextPart[] {
-  const parts: TextPart[] = []
-  let rest = text
-  for (;;) {
-    let first: { at: number; name: string; href: string } | null = null
-    for (const [name, href] of links) {
-      for (const quoted of [`"${name}"`, `«${name}»`]) {
-        const at = rest.indexOf(quoted)
-        if (at >= 0 && (!first || at < first.at)) first = { at, name, href }
-      }
-    }
-    if (!first) break
-    parts.push(rest.slice(0, first.at + 1))
-    parts.push({ text: first.name, href: first.href })
-    rest = rest.slice(first.at + 1 + first.name.length)
-  }
-  if (rest) parts.push(rest)
-  return parts
-}
-
 type NeedOption = Pick<Need, 'item' | 'label' | 'quantity'>
 
 /**
@@ -556,7 +535,7 @@ export function checklistView(data: ChecklistData): ChecklistView {
       (step.achievements ?? []).flatMap((row) => {
         const achievement = populated(row.achievement)
         const slug = achievement?.name && data.achievementPages[achievement.id]
-        return slug ? [[achievement.name!, `/${slug}`] as const] : []
+        return slug ? [[achievement.name!, slug] as const] : []
       }),
     )
 
@@ -622,9 +601,10 @@ export function checklistView(data: ChecklistData): ChecklistView {
       label: stepLabel(text),
       ...(step.zone && { zone: step.zone }),
       ...(section && { section }),
+      // Cada misión y logro citados, con su tipo y su enlace, en cualquier tramo.
       segments: segments.map((segment) => ({
         kind: segment.kind,
-        parts: segment.kind === 'plain' ? segmentParts(segment.text, links) : [segment.text],
+        parts: mentionParts(segment.text, data.mentions, links),
       })),
       hasStop: Boolean(stop),
       hasResolve: Boolean(resolve),

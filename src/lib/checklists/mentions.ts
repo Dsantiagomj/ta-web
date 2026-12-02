@@ -1,0 +1,104 @@
+// Los nombres que Torre cita en el texto de un paso («…» o "…") y son una misión o un logro: la
+// página marca cada uno con su tipo y enlaza su página si la tiene. Código puro: la lectura
+// (src/lib/checklists/queries.ts) resuelve los nombres y la vista (page.ts) parte el texto.
+
+export type MentionKind = 'quest' | 'achievement'
+
+/** Lo que es un nombre citado: por tipo, el slug de su página publicada, o null sin ella. */
+export interface MentionTarget {
+  quest?: string | null
+  achievement?: string | null
+}
+
+/** Un nombre citado que es misión o logro, con sus comillas aparte. */
+export interface MentionPart {
+  text: string
+  kind: MentionKind
+  href?: string
+  /** El texto ya dice el tipo justo antes («Logro «…»», «la misión «…»»): no se repite. */
+  said?: boolean
+  open: string
+  close: string
+}
+
+const QUOTED = /«([^«»]+)»|"([^"]+)"/g
+// «Logro «X»», «del logro «X»», «Logros «A» y «B»»: el texto dice que es un logro.
+const ACHIEVEMENT_BEFORE = /\blogros?\s*$/i
+const QUEST_BEFORE = /\bmisi[oó]n(?:es)?\s*$/i
+const LIST_JOIN = /^(?:, | y | e )$/
+
+/** Cada nombre citado en los textos, una vez y sin espacios a los lados. */
+export function quotedNames(texts: string[]): string[] {
+  const names = new Set<string>()
+  for (const text of texts) {
+    for (const match of text.matchAll(QUOTED)) {
+      const name = (match[1] ?? match[2]).trim()
+      if (name) names.add(name)
+    }
+  }
+  return [...names]
+}
+
+function kindOf(
+  target: MentionTarget | undefined,
+  linked: boolean,
+  saysAchievement: boolean,
+): MentionKind | null {
+  const quest = target?.quest !== undefined
+  const achievement = target?.achievement !== undefined || linked
+  // Un nombre que es las dos cosas: misión, salvo que el texto lo llame logro.
+  if (quest && achievement) return saysAchievement ? 'achievement' : 'quest'
+  if (quest) return 'quest'
+  return achievement ? 'achievement' : null
+}
+
+/**
+ * El texto en trozos: cada misión o logro citado pasa a ser un trozo con su tipo y, si tiene
+ * página publicada, su enlace. `linked` suma los logros del paso (nombre → slug), que siguen
+ * enlazados aunque su nombre no esté en `mentions`. Las demás citas quedan como texto.
+ */
+export function mentionParts(
+  text: string,
+  mentions: Record<string, MentionTarget>,
+  linked: Map<string, string> = new Map(),
+): (string | MentionPart)[] {
+  const parts: (string | MentionPart)[] = []
+  let cursor = 0
+  // La cita anterior: su tipo, dónde acaba y si el texto lo decía.
+  let previous = null as { end: number; kind: MentionKind | null; said: boolean } | null
+  for (const match of text.matchAll(QUOTED)) {
+    const at = match.index
+    const end = at + match[0].length
+    const raw = match[1] ?? match[2]
+    const name = raw.trim()
+    const before = text.slice(0, at)
+    // «Logros «A» y «B»»: lo que el texto dice del primero vale para los que lo siguen.
+    const listed: MentionKind | null =
+      previous?.said === true && LIST_JOIN.test(text.slice(previous.end, at)) ? previous.kind : null
+    // Un nombre como «constructor» no es del prototipo.
+    const target = Object.hasOwn(mentions, name) ? mentions[name] : undefined
+    const kind = kindOf(
+      target,
+      linked.has(name),
+      ACHIEVEMENT_BEFORE.test(before) || listed === 'achievement',
+    )
+    const said: boolean =
+      kind !== null &&
+      (listed === kind || (kind === 'achievement' ? ACHIEVEMENT_BEFORE : QUEST_BEFORE).test(before))
+    previous = { end, kind, said }
+    if (!kind) continue
+    const slug = kind === 'achievement' ? (target?.achievement ?? linked.get(name)) : target?.quest
+    if (at > cursor) parts.push(text.slice(cursor, at))
+    parts.push({
+      text: raw,
+      kind,
+      ...(slug && { href: `/${slug}` }),
+      ...(said && { said }),
+      open: match[0][0],
+      close: match[0][match[0].length - 1],
+    })
+    cursor = end
+  }
+  if (cursor < text.length) parts.push(text.slice(cursor))
+  return parts
+}
