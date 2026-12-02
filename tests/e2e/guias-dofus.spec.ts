@@ -434,9 +434,8 @@ test.describe('página de una guía de Dofus', () => {
       ]
       expect(side.x).toBeGreaterThanOrEqual(list.x + list.width)
       expect(Math.abs(side.y - top.y)).toBeLessThan(2)
-      // Como la ficha del logro: unos 20rem, no pegajosa.
+      // Como la ficha del logro: unos 20rem.
       expect(side.width).toBeLessThan(21 * 17.6)
-      await expect(sheet).not.toHaveCSS('position', 'sticky')
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         width,
       )
@@ -448,6 +447,35 @@ test.describe('página de una guía de Dofus', () => {
       await part.locator('summary').click()
       await expect(part.locator('details')).toHaveAttribute('open', '')
     }
+  })
+
+  test('desde 64rem la ficha se queda a la vista al bajar y, si no cabe, se desplaza sola', async ({
+    page,
+  }) => {
+    // Torre, 2026-12-02: la columna de los objetos y los prerrequisitos, fija a la derecha.
+    // Una ventana baja para que la ficha no quepa entera.
+    const height = 400
+    await page.setViewportSize({ width: 1440, height })
+    await page.goto(url)
+    const sheet = page.locator('.lsheet')
+    await expect(sheet).toHaveCSS('position', 'sticky')
+    await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }))
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(400)
+    const header = (await page.locator('.site-hdr').boundingBox())!
+    const box = (await sheet.boundingBox())!
+    // Bajo la cabecera, entera en la ventana y por encima del botón de Ko-fi.
+    expect(box.y).toBeGreaterThanOrEqual(header.y + header.height)
+    expect(box.y + box.height).toBeLessThanOrEqual(height)
+    const fab = (await page.locator('.kofi-fab').boundingBox())!
+    expect(box.y + box.height).toBeLessThanOrEqual(fab.y)
+    // Lo que no cabe se ve desplazando la ficha, sin mover la página.
+    expect(await sheet.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(0)
+    await sheet.hover()
+    await page.mouse.wheel(0, 200)
+    await expect.poll(() => sheet.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      1440,
+    )
   })
 
   test('en el móvil la ficha va plegada entre la cabecera y la entrada, y se abre al pulsarla', async ({

@@ -93,6 +93,20 @@
   }
 }
 
+/* En la guía de Dofus la ficha se queda a la vista al bajar (Torre, 2026-12-02): pegada bajo la
+   cabecera del sitio (4rem) y, si no cabe en la ventana, con su propio desplazamiento. Deja
+   abajo el sitio del botón flotante de Ko-fi. La de la página de logro no: la lista de su bolsa
+   de recompensas es absoluta y el desplazamiento la recortaría. En papel, entera. */
+@media screen and (min-width: 64rem) {
+  .logro--sheet.dg-page > .logro__main > .lsheet {
+    position: sticky;
+    top: 5.5rem;
+    max-height: calc(100dvh - 10.5rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
 /* En el móvil y la tableta la ficha va entre la cabecera y lo demás, y su último filete
    separa las misiones cuando siguen. */
 @media (max-width: 63.99rem) {
