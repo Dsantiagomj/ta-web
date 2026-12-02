@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 import { seedChecklists } from './seed/checklists.ts'
 import { seedDofus } from './seed/dofus-guides.ts'
@@ -211,6 +211,34 @@ test.describe('progreso de una checklist', () => {
     await page.reload()
     await page.getByRole('tab', { name: /Prerrequisitos/ }).click()
     await expect(panel.getByRole('checkbox').first()).toBeChecked()
+  })
+
+  test('la casilla de un objeto del juego se marca con el ratón, por encima del nombre que se copia', async ({
+    page,
+  }) => {
+    // Con el ratón en el centro de la casilla: el área que copia el nombre (copyname::after)
+    // cubre la fila y no puede llevarse el clic.
+    const clickCenter = async (box: Locator) => {
+      await box.scrollIntoViewIfNeeded()
+      const rect = (await box.boundingBox())!
+      await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2)
+    }
+    const ojo = seedDofus.ocre.needsItems[1]!.name
+    await page.goto(`${url}#paso-2`)
+    const inStep = step(page, 2).getByRole('checkbox', { name: `Ya tengo ${ojo}` })
+    await expect(inStep).toBeEnabled()
+    await clickCenter(inStep)
+    await expect(inStep).toBeChecked()
+
+    await page.getByRole('tab', { name: /Objetos/ }).click()
+    const slot = page
+      .getByRole('tabpanel', { name: /Objetos/ })
+      .locator('.ck-slot', { hasText: ojo })
+      .getByRole('checkbox')
+    await clickCenter(slot)
+    await expect(slot).not.toBeChecked()
+    await clickCenter(slot)
+    await expect(slot).toBeChecked()
   })
 
   test('Objetos: lo conseguido se marca y lo de los pasos hechos pasa a «Ya utilizados»', async ({
