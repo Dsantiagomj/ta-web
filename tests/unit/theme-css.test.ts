@@ -129,7 +129,7 @@ describe('las paletas de theme.css', () => {
   })
 })
 
-// Los colores de marca del pie, iguales en los cuatro temas: el Discord violeta y el Ko-fi
+// Los colores de marca del pie, iguales en todos los temas: el Discord violeta y el Ko-fi
 // dorado (opción D). Van por modo, en los bloques [data-mode] de theme.css.
 const modeValues = (mode: string) => {
   const values: Record<string, string> = {}

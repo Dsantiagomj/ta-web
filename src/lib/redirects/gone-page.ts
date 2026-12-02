@@ -72,6 +72,20 @@ export const GONE_COLORS: Record<`${FreeTheme}-${Mode}`, GoneColors> = {
     btn: '#b3261c',
     btnInk: '#ffffff',
   },
+  'ocre-dark': {
+    bg: '#14100a',
+    ink: '#f7efe0',
+    ink2: '#d9c9a8',
+    btn: '#ffb534',
+    btnInk: '#2a1a00',
+  },
+  'ocre-light': {
+    bg: '#f8f1e2',
+    ink: '#23190a',
+    ink2: '#4a3a1f',
+    btn: '#8a5300',
+    btnInk: '#ffffff',
+  },
 }
 
 /**

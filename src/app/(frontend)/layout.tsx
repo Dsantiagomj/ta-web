@@ -44,8 +44,8 @@ export async function generateViewport(): Promise<Viewport> {
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
   const jar = await cookies()
   const mode = resolveMode(jar.get(MODE_COOKIE)?.value)
-  // El tema gratis elegido en la cabecera. Todavía no hay miembros: nadie tiene el derecho
-  // al Ocre, así que una cookie con él pinta Amakna.
+  // El tema gratis elegido en la cabecera (los cinco lo son). Todavía no hay miembros, así
+  // que nadie tiene derecho a un tema premium.
   const theme = resolveTheme(jar.get(THEME_COOKIE)?.value, { premium: false })
   // La vista previa de un borrador (abierta desde el panel): su aviso va encima de la cabecera.
   const preview = (await draftMode()).isEnabled

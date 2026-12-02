@@ -6,13 +6,13 @@ import {
   THEME_COOKIE,
 } from './theme'
 
-// Solo los temas gratis: el Ocre premium nunca sale de una cookie ni de localStorage.
+// Solo los temas gratis: uno premium nunca saldría de una cookie ni de localStorage.
 const freeThemes = FREE_THEMES.join('|')
 
 // Script inline del <head>: fija data-mode y data-theme antes del primer pintado. El
 // servidor ya pinta los dos desde sus cookies; esto cubre la visita sin cookie pero con el
 // valor en localStorage, y vuelve a escribir la cookie para la siguiente petición. Un tema
-// desconocido o premium no se toca: se queda el que pintó el servidor (Amakna).
+// desconocido no se toca: se queda el que pintó el servidor (Amakna).
 // También marca data-js: hay JavaScript, así que la bolsa de recompensas de la guía empieza
 // cerrada desde el primer pintado (sin él, su lista se ve abierta).
 export const modeScript = `(function () {

@@ -35,21 +35,17 @@ describe('resolveTheme', () => {
     expect(resolveTheme(undefined, { premium: true })).toBe('amakna')
   })
 
-  it('ofrece gratis Amakna, Arcano, Bonta y Brâkmar, en ese orden', () => {
-    expect(FREE_THEMES).toEqual(['amakna', 'arcano', 'bonta', 'brakmar'])
+  it('ofrece gratis Amakna, Arcano, Bonta, Brâkmar y Ocre, en ese orden', () => {
+    expect(FREE_THEMES).toEqual(['amakna', 'arcano', 'bonta', 'brakmar', 'ocre'])
     for (const theme of FREE_THEMES) {
       expect(resolveTheme(theme, { premium: false })).toBe(theme)
     }
   })
 
-  it('nunca da el Ocre sin el derecho, aunque esté guardado', () => {
+  it('da el Ocre guardado a cualquiera, como los otros temas gratis', () => {
     expect(THEMES).toContain('ocre')
-    expect(resolveTheme('ocre', { premium: false })).toBe('amakna')
-  })
-
-  it('da el Ocre guardado a quien tiene el derecho', () => {
+    expect(resolveTheme('ocre', { premium: false })).toBe('ocre')
     expect(resolveTheme('ocre', { premium: true })).toBe('ocre')
-    expect(resolveTheme('brakmar', { premium: true })).toBe('brakmar')
   })
 
   it('ignora temas que no existen', () => {

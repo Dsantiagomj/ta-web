@@ -6,8 +6,7 @@ export const themePickerStrings = {
   menu: 'Tema',
 }
 
-// El nombre de cada tema. El Ocre no sale en el selector, pero un miembro con el derecho lo
-// verá en el nombre del botón.
+// El nombre de cada tema, en el selector y en el nombre del botón.
 export const themeNames: Record<Theme, string> = {
   amakna: 'Amakna',
   arcano: 'Torrente Arcano',
