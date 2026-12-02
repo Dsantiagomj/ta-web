@@ -32,6 +32,8 @@ import { SummaryNote as SummaryNote_666e24196e21524e3cb0a6dcd90c8518 } from '../
 import { RelationRowLabel as RelationRowLabel_a30613d846a340cabc3fc2ee7ca0f9f2 } from '../../../components/admin/RowLabels'
 import { DofusDbFill as DofusDbFill_cc2d6f7bd3a13a5aca6ed38abfdd94d4 } from '../../../components/achievement-admin/DofusDbFill'
 import { DofusDbNote as DofusDbNote_ef522a00141bf02817f153aea2a46e82 } from '../../../components/achievement-admin/DofusDbNote'
+import { QuestRoute as QuestRoute_e7f6680563c85b7fa6036ba74a034915 } from '../../../components/admin/achievement-route/QuestRoute'
+import { HiddenField as HiddenField_6e8cccac5d03d996cf9383e95b36d3b1 } from '../../../components/admin/achievement-route/HiddenField'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ColorField as ColorField_f18d715b9f5ea63091d1361f9c46fa22 } from '../../../components/admin/ColorField'
 import { ColorSwatch as ColorSwatch_f18d715b9f5ea63091d1361f9c46fa22 } from '../../../components/admin/ColorField'
@@ -93,6 +95,8 @@ export const importMap = {
   "/components/admin/RowLabels#RelationRowLabel": RelationRowLabel_a30613d846a340cabc3fc2ee7ca0f9f2,
   "/components/achievement-admin/DofusDbFill#DofusDbFill": DofusDbFill_cc2d6f7bd3a13a5aca6ed38abfdd94d4,
   "/components/achievement-admin/DofusDbNote#DofusDbNote": DofusDbNote_ef522a00141bf02817f153aea2a46e82,
+  "/components/admin/achievement-route/QuestRoute#QuestRoute": QuestRoute_e7f6680563c85b7fa6036ba74a034915,
+  "/components/admin/achievement-route/HiddenField#HiddenField": HiddenField_6e8cccac5d03d996cf9383e95b36d3b1,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/ColorField#ColorField": ColorField_f18d715b9f5ea63091d1361f9c46fa22,
   "/components/admin/ColorField#ColorSwatch": ColorSwatch_f18d715b9f5ea63091d1361f9c46fa22,

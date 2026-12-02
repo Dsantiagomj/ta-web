@@ -61,6 +61,115 @@ export const achievementStrings = {
     slugTaken: (slug: string, owner: string) =>
       `/${slug} ya es la página de ${owner}: elige otra dirección.`,
   },
+  /** El editor de la pestaña «Misiones» (QuestRoute) y el selector de misiones (QuestPicker). */
+  editor: {
+    heading: 'Misiones del logro',
+    intro: 'En el orden en que se hacen. Cada misión dice si ya tiene guía.',
+    splitSwitch: 'El logro se divide en vías',
+    pathsLabel: 'Vías',
+    addPath: 'Vía',
+    pathName: (position: number) => `Nombre de la vía ${position}`,
+    removePath: 'Quitar vía',
+    unnamedPath: 'Sin nombre',
+    defaultPath: (position: number) => `Vía ${position}`,
+    guide: {
+      published: 'Guía publicada',
+      draft: 'Guía en borrador',
+      create: 'Crear guía',
+      openPublished: (quest: string) => `Abrir la guía publicada de ${quest}`,
+      openDraft: (quest: string) => `Abrir la guía en borrador de ${quest}`,
+      createFor: (quest: string) => `Crear la guía de ${quest}`,
+    },
+    questLevel: (level: number) => `Nivel ${level}`,
+    questMissing: 'Misión sin cargar',
+    questLoading: 'Cargando…',
+    altKicker: 'Una de estas, a elegir (como la misión de clase)',
+    emptyRow: 'Sin misión',
+    fork: 'Aquí el logro se divide',
+    slot: (path: string) => `Misión de ${path}`,
+    shared: 'En todas las vías',
+    swap: 'Intercambiar las vías de este paso',
+    swapTitle: 'Intercambiar',
+    rotate: 'Rotar',
+    up: 'Subir',
+    down: 'Bajar',
+    remove: 'Quitar',
+    removeQuest: (quest: string) => `Quitar ${quest} del paso`,
+    removed: 'Misión quitada del logro. La guía no se borra.',
+    rowName: 'Nombre en la página',
+    rowNameHelp: 'Opcional. Vacío, sale el nombre de la misión.',
+    renameRow: 'Cambiar nombre',
+    add: { quest: 'Misión', split: 'Paso dividido', alt: 'Misiones a elegir' },
+    partialSplit:
+      'Falta la misión de alguna vía. Al guardar, el paso lleva solo las que ya elegiste ' +
+      'y la página no lo reparte hasta que estén todas.',
+    help: {
+      split: (paths: string[]) =>
+        'Hasta «Aquí el logro se divide», todos hacen las mismas misiones. Después, cada ' +
+        'columna es una vía. Si una misión está en la columna equivocada, pulsa ⇄. El ' +
+        `visitante verá un selector con ${paths.map((path) => `«${path}»`).join(' y ')}.`,
+      splitLead: 'Cómo funcionan las vías.',
+      plain:
+        'Algunos logros tienen caminos distintos, como El monárquico (Traidor o No traidor). ' +
+        'Activa «El logro se divide en vías» y cada camino tendrá su columna. Un recuadro ' +
+        '«Una de estas» es otra cosa: el jugador hace solo una de esas misiones, como la de ' +
+        'su clase.',
+      plainLead: '¿El logro se divide?',
+    },
+    summary: {
+      heading: 'Así se verá',
+      common: (count: number) => (count === 1 ? '1 paso común' : `${count} pasos comunes`),
+      steps: (count: number) => (count === 1 ? '1 paso, sin vías.' : `${count} pasos, sin vías.`),
+      noSteps: 'Todavía no hay misiones.',
+      pathEmpty: 'sin misiones',
+      or: ' o ',
+      arrow: ' › ',
+      withoutGuide: (count: number) =>
+        count === 1
+          ? '1 misión saldrá con «Sin guía todavía».'
+          : `${count} misiones saldrán con «Sin guía todavía».`,
+      allGuides: 'Todas las misiones tienen guía.',
+    },
+    picker: {
+      titles: {
+        single: 'Añadir misión',
+        alt: 'Misiones a elegir',
+        alt2: 'La otra misión a elegir',
+        more: 'Otra misión a elegir',
+        fill: (path: string) => `Misión de la vía ${path}`,
+        guide: 'Misión de DofusDB',
+      },
+      descriptions: {
+        single: 'Se añade al final. Luego puedes subirla o bajarla.',
+        alt: 'Elige la primera; después, la otra alternativa.',
+        alt2: 'El jugador hará solo una de las dos.',
+        more: 'El jugador hará solo una de ellas.',
+        fill: 'Elige la misión que se hace en esta vía.',
+        guide:
+          'Cada misión dice su nivel, su zona y su logro, para no confundir dos con el mismo nombre.',
+      },
+      searchLabel: 'Nombre de la misión',
+      searchPlaceholder: 'Escribe parte del nombre',
+      close: 'Cerrar',
+      results: 'Misiones encontradas',
+      loading: 'Buscando…',
+      empty: 'Ninguna misión con ese nombre.',
+      error: 'No se pudieron cargar las misiones. Prueba otra vez.',
+      none: 'sin logro',
+      detail: (level: string, zone: string, achievement: string) =>
+        [level, zone, achievement].filter(Boolean).join(' · '),
+      level: (level: number) => `Nivel ${level}`,
+      levels: (min: number, max: number) => `Niveles ${min} a ${max}`,
+      achievement: (name: string) => `logro ${name}`,
+      already: 'Ya está',
+      withGuide: 'Con guía',
+      draft: 'Borrador',
+      withoutGuide: 'Sin guía',
+      hintPick: 'Enter elige',
+      hintMove: 'Flechas mueven',
+      hintClose: 'Esc cierra',
+    },
+  },
 } as const
 
 /** La página del logro, /<slug> (DESIGN.md, Achievement page). */
