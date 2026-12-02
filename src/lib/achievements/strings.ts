@@ -49,6 +49,7 @@ export const achievementStrings = {
       'arrástralas para cambiarlas. Las filas de antes de la primera que se reparte son ' +
       'comunes. Vacío: el logro no se divide.',
     pathsTooFew: 'Escribe al menos dos vías, o deja la lista vacía si el logro no se divide.',
+    pathsBlank: 'Escribe el nombre de cada vía.',
     noAchievement: 'Sin logro de DofusDB: escribe tú este dato.',
     nameRequired: 'Escribe un nombre o enlaza el dato de DofusDB.',
     noCategory: 'Sin categoría de DofusDB: escribe tú este dato.',
