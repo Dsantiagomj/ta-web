@@ -381,6 +381,8 @@ function mark(
   for (const closed of m.closes.get(step.id) ?? []) {
     const at = m.index.get(closed)
     if (at === undefined) continue
+    // Al cargar (markFinishedSteps), un paso ya tocado se queda como está, con sus misiones.
+    if (untouchedOnly && next.steps[closed] !== undefined) continue
     const later = laterSet(m, at)
     for (const [quest, stop] of openIn(m, at)) {
       if (questFinished(next, m, quest)) continue
@@ -391,8 +393,6 @@ function mark(
       else if (typeof was !== 'number' || was < stop) next.quests[quest] = { o: stop, by, at: now }
     }
     if (!markClosed || stepDone(next, m, at)) continue
-    // Al cargar (markFinishedSteps), un paso desmarcado a mano se queda así.
-    if (untouchedOnly && next.steps[closed] !== undefined) continue
     if (closable(next, m, at) || !mandatory(m.steps[at]).length) {
       next.steps[closed] = { done: true, at: now }
     }
@@ -413,19 +413,38 @@ function complete(before: Progress, next: Progress, m: ChecklistModel, now: numb
 
 /**
  * Los pasos nunca tocados (sin entrada en `steps`) con todas sus obligatorias terminadas quedan
- * marcados, como si su última se hubiera terminado aquí: lo terminado en otra checklist (el
- * Silvestre) ya lo estaba al abrir esta, y ningún clic de aquí dispara `complete`. Un paso
- * desmarcado a mano se queda así. Sin nada que marcar, devuelve el mismo progreso.
+ * marcados (`auto`), como si su última se hubiera terminado aquí: lo terminado en otra checklist
+ * (el Silvestre) ya lo estaba al abrir esta, y ningún clic de aquí dispara `complete`. Un paso
+ * marcado así vuelve a nunca tocado si sus misiones dejan de estar terminadas (desmarcadas en la
+ * otra): desmarcada en una, lo está en todas. Un paso marcado o desmarcado a mano se queda así.
+ * Sin nada que cambiar, devuelve el mismo progreso.
  */
 export function markFinishedSteps(p: Progress, m: ChecklistModel, now: number): Progress {
+  const stale = (next: Progress) =>
+    m.steps.findIndex((step, at) => next.steps[step.id]?.auto && !allFinished(next, m, at))
   const pending = (next: Progress) =>
     m.steps.findIndex((step, at) => next.steps[step.id] === undefined && allFinished(next, m, at))
-  if (pending(p) < 0) return p
+  if (stale(p) < 0 && pending(p) < 0) return p
   const next = copy(p)
+  for (let round = 0; round < m.steps.length; round++) {
+    const index = stale(next)
+    if (index < 0) break
+    // Lo que dejó terminado al marcarse (las paradas de los que cierra, con su misma hora) se
+    // va con él; lo marcado a mano después en el paso se queda.
+    const id = m.steps[index].id
+    const at = next.steps[id].at
+    delete next.steps[id]
+    for (const [quest, entry] of Object.entries(next.quests)) {
+      if (entry.by && isSelf(m, entry.by.c) && entry.by.s === id && entry.at === at) {
+        delete next.quests[quest]
+      }
+    }
+  }
   for (let round = 0; round < m.steps.length; round++) {
     const index = pending(next)
     if (index < 0) break
     mark(next, m, index, now, { explicit: false, untouchedOnly: true })
+    next.steps[m.steps[index].id] = { done: true, at: now, auto: true }
   }
   return next
 }

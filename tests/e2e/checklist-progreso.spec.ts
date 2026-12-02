@@ -168,6 +168,22 @@ test.describe('progreso de una checklist', () => {
     await expect(stepBox(page, 1)).toBeChecked()
   })
 
+  test('el paso marcado por otra checklist vuelve a pendiente si allí se desmarca la misión', async ({
+    page,
+  }) => {
+    await page.goto(`/${seedChecklists.hielos.slug}`)
+    await questButton(page, 1, seedGuide.title).click()
+    await page.goto(url)
+    await expect(stepBox(page, 1)).toBeChecked()
+
+    await page.goto(`/${seedChecklists.hielos.slug}`)
+    await questButton(page, 1, seedGuide.title).click()
+    await expect(questButton(page, 1, seedGuide.title)).toHaveAttribute('aria-pressed', 'false')
+    await page.goto(url)
+    await expect(stepBox(page, 1)).not.toBeChecked()
+    await expect(questButton(page, 1, seedGuide.title)).toHaveAttribute('aria-pressed', 'false')
+  })
+
   test('los filtros Pendientes y Hechos', async ({ page }) => {
     await page.goto(url)
     await stepBox(page, 1).check()
