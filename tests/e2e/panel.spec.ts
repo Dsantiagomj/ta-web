@@ -72,7 +72,8 @@ test.describe('el panel para Torre', () => {
   })
 
   test('el menú pone primero lo que escribe Torre y al final los datos del juego y los ajustes', async () => {
-    await page.setViewportSize({ width: 1440, height: 900 })
+    // Por debajo de 1600px Payload abre el menú cerrado, encima del contenido.
+    await page.setViewportSize({ width: 1600, height: 900 })
     await page.goto('/admin')
     const nav = page.getByRole('navigation', { name: 'Menú del panel' })
     await expect(nav.locator('.ta-nav__k')).toHaveText(['Escribir', 'Recursos'])
