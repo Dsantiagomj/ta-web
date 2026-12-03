@@ -35,6 +35,13 @@ export const originalUrlAdmin = {
 // Imágenes y archivos. Van a Cloudflare R2 cuando está configurado y al disco local si no.
 // Payload guarda el ancho y el alto del original y, al subirlo (panel o importación), genera
 // sus variantes AVIF y WebP junto a él (ver AGENTS.md, Media). Nunca al pedir la imagen.
+/**
+ * Un día en el navegador y en la CDN; una semana más servida vieja mientras se refresca.
+ * No es immutable: regenerar los tamaños (src/lib/media/regenerate.ts) reescribe los
+ * mismos archivos, y un archivo nuevo siempre tiene otro nombre.
+ */
+export const MEDIA_CACHE_CONTROL = 'public, max-age=86400, stale-while-revalidate=604800'
+
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Imagen', plural: 'Imágenes' },
@@ -99,5 +106,11 @@ export const Media: CollectionConfig = {
     staticDir: mediaStaticDir(),
     imageSizes: mediaImageSizes,
     adminThumbnail: imageSizeName('webp', IMAGE_WIDTHS[0]),
+    // Sin esta cabecera, cada visita vuelve a pedir cada imagen a la web, que la lee de R2:
+    // el grueso del tráfico de salida de Railway. La CDN de Railway respeta el max-age.
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set('Cache-Control', MEDIA_CACHE_CONTROL)
+      return headers
+    },
   },
 }

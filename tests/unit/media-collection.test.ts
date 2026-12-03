@@ -1,7 +1,7 @@
 import type { Field } from 'payload'
 import { describe, expect, it } from 'vitest'
 
-import { Media, validateOptionalUrl } from '@/collections/Media'
+import { Media, MEDIA_CACHE_CONTROL, validateOptionalUrl } from '@/collections/Media'
 import { mediaImageSizes } from '@/lib/media/sizes'
 
 function field(name: string, fields: Field[] = Media.fields): Field {
@@ -31,6 +31,23 @@ describe('colección media', () => {
 
   it('guarda la clave del arte del juego importado, única: el refresco no duplica archivos', () => {
     expect(field('gameAsset')).toMatchObject({ type: 'text', unique: true, index: true })
+  })
+
+  it('las imágenes se cachean un día en el navegador y en la CDN, y se sirven viejas mientras se refrescan', () => {
+    const modify = (
+      Media.upload as { modifyResponseHeaders?: (args: { headers: Headers }) => Headers | void }
+    ).modifyResponseHeaders
+    expect(modify).toBeTypeOf('function')
+
+    const headers = new Headers({ 'Content-Type': 'image/webp', ETag: '"abc"' })
+    const result = modify!({ headers }) ?? headers
+
+    expect(result.get('Cache-Control')).toBe(MEDIA_CACHE_CONTROL)
+    expect(MEDIA_CACHE_CONTROL).toBe('public, max-age=86400, stale-while-revalidate=604800')
+    // No es immutable: regenerar los tamaños reescribe los mismos archivos.
+    expect(MEDIA_CACHE_CONTROL).not.toContain('immutable')
+    expect(result.get('Content-Type')).toBe('image/webp')
+    expect(result.get('ETag')).toBe('"abc"')
   })
 
   it('guarda la URL original de Squarespace de las imágenes migradas', () => {
