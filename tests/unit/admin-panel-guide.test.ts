@@ -23,9 +23,9 @@ const allText = () =>
   ].join('\n')
 
 describe('la guía del panel', () => {
-  it('tiene de seis a ocho secciones cortas, cada una con su ancla', () => {
+  it('tiene de seis a nueve secciones cortas, cada una con su ancla', () => {
     expect(panelGuide.sections.length).toBeGreaterThanOrEqual(6)
-    expect(panelGuide.sections.length).toBeLessThanOrEqual(8)
+    expect(panelGuide.sections.length).toBeLessThanOrEqual(9)
     const ids = panelGuide.sections.map((section) => section.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const section of panelGuide.sections) {
@@ -45,6 +45,11 @@ describe('la guía del panel', () => {
       'texto alternativo',
       'Versiones',
       'Restaurar esta versión',
+      // La segunda ronda del panel (panel-escritura, S10): qué es cada formulario.
+      'Así se verá',
+      'Datos técnicos',
+      'Dejar una misión a medias',
+      'Cómo se consigue',
     ]) {
       expect(text, topic).toContain(topic)
     }
