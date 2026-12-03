@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { NOINDEX_HEADER, isDevEnvironment } from '@/lib/dev-gate/dev-gate'
+import { mediaFileRedirect } from '@/lib/media/file-redirect'
 import { gonePage } from '@/lib/redirects/gone-page'
 import { classifyPath, lookupToken } from '@/lib/redirects/known-slugs'
 import { lookupLegacyUrl } from '@/lib/redirects/table'
@@ -13,7 +14,9 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 
 // Proxy de Next (antes middleware), en el runtime de Node: lee el entorno en cada
 // petición, no al compilar. Sin matcher, para cubrir también los estáticos, la API y el
-// panel. Tres cosas:
+// panel. Cinco cosas:
+// - Con MEDIA_BASE_URL, /api/media/file/<nombre> responde 301 al archivo en el dominio de R2
+//   (src/lib/media/file-redirect.ts): ni Payload ni la base ven la petición.
 // - El dominio sin www (torrentearcano.com) responde 301 a la misma ruta en www, el host
 //   canónico de NEXT_PUBLIC_SITE_URL.
 // - Las URL antiguas de Squarespace (src/lib/redirects/table.ts): redirección directa a la
@@ -25,12 +28,20 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 // - En el entorno dev, que es público pero no se indexa: noindex en cada respuesta.
 export async function proxy(request: NextRequest) {
   const response =
+    mediaFileResponse(request) ??
     canonicalHostResponse(request) ??
     legacyResponse(request) ??
     (await unknownSlugResponse(request)) ??
     NextResponse.next()
   if (isDevEnvironment(process.env)) response.headers.set('X-Robots-Tag', NOINDEX_HEADER)
   return response
+}
+
+/** Solo las lecturas: el panel sigue escribiendo y borrando por la API de Payload. */
+function mediaFileResponse(request: NextRequest): NextResponse | null {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null
+  const target = mediaFileRedirect(request.nextUrl.pathname, process.env)
+  return target ? NextResponse.redirect(target, 301) : null
 }
 
 function canonicalHostResponse(request: NextRequest): NextResponse | null {
