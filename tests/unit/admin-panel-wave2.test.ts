@@ -150,8 +150,25 @@ describe('A-22: pestañas en los formularios largos', () => {
     ])
   })
 
-  it('la checklist se queda como está (otro agente la reorganiza)', () => {
-    expect(tabsOf(Checklists.fields)).toEqual([])
+  it('la checklist: Pasos, Antes de empezar, Tarjeta del índice y Ajustes', () => {
+    expect(tabsOf(Checklists.fields)).toEqual([
+      { label: 'Pasos', names: ['stepOutline', 'steps', 'completedBy'] },
+      { label: 'Antes de empezar', names: ['prerequisites'] },
+      { label: 'Tarjeta del índice', names: ['card'] },
+      {
+        label: 'Ajustes',
+        names: [
+          'description',
+          'dofusGuide',
+          'kind',
+          'ambience',
+          'soulsQuest',
+          'soulOverrides',
+          'order',
+          'legacyHref',
+        ],
+      },
+    ])
   })
 })
 

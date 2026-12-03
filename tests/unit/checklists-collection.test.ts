@@ -222,8 +222,10 @@ describe('colección checklists', () => {
   })
 
   it('un paso va en pestañas sin nombre (no cambian lo guardado) y los datos técnicos al final (A-18)', () => {
-    const [legacyNumber, tabs, technical] = steps.fields as [Field, Field, Field]
+    const [legacyNumber, preview, tabs, technical] = steps.fields as [Field, Field, Field, Field]
     expect(legacyNumber).toMatchObject({ name: 'legacyNumber', admin: { hidden: true } })
+    // «Así se verá» va sobre las pestañas y no guarda nada.
+    expect(preview).toMatchObject({ name: 'preview', type: 'ui' })
     expect(technical).toMatchObject({ type: 'collapsible', label: 'Datos técnicos' })
     if (tabs.type !== 'tabs') throw new Error('Faltan las pestañas del paso')
     expect(
@@ -233,9 +235,10 @@ describe('colección checklists', () => {
         tab.fields.map((f) => ('name' in f ? f.name : f.type)),
       ]),
     ).toEqual([
-      ['Texto', false, ['section', 'zone', 'segments', 'closes', 'updates', 'note']],
+      ['Texto', false, ['section', 'zone', 'segments', 'note']],
       ['Misiones y logros', false, ['quests', 'achievements', 'bosses', 'dofus']],
       ['Necesitarás', false, ['needs']],
+      ['Relación con otros pasos', false, ['relationNote', 'closes', 'updates']],
       ['Imágenes', false, ['banner', 'icon', 'figure']],
     ])
   })
@@ -273,7 +276,7 @@ describe('colección checklists', () => {
   })
 
   it('el esquema de los pasos va antes de los pasos, para reordenarlos (A-18)', () => {
-    const names = Checklists.fields.map((f) => ('name' in f ? f.name : null))
+    const names = layoutFields(Checklists.fields).map((f) => ('name' in f ? f.name : null))
     expect(names.indexOf('stepOutline')).toBe(names.indexOf('steps') - 1)
     expect(field(Checklists.fields, 'stepOutline')).toMatchObject({
       type: 'ui',
@@ -352,11 +355,11 @@ describe('colección checklists', () => {
     expect(field(needs.fields, 'item')).toMatchObject({ relationTo: 'items' })
   })
 
-  it('el texto de Torre va en tramos: normal, «detente aquí», «aquí se resuelve» y avisos', () => {
+  it('el texto de Torre va en tramos: texto, dejar una misión a medias, terminar misiones pendientes y avisos', () => {
     expect((field(segments.fields, 'kind') as SelectField).options).toEqual([
-      { value: 'plain', label: 'Normal' },
-      { value: 'stop', label: 'Detente aquí' },
-      { value: 'resolve', label: 'Aquí se resuelve' },
+      { value: 'plain', label: 'Texto' },
+      { value: 'stop', label: 'Dejar una misión a medias' },
+      { value: 'resolve', label: 'Terminar misiones pendientes' },
       { value: 'note', label: 'Nota' },
       { value: 'tip', label: 'Consejo' },
       { value: 'must', label: 'Hay que hacerlo' },
@@ -391,14 +394,11 @@ describe('checklists: la tarjeta del índice', () => {
   const card = field(Checklists.fields, 'card') as GroupField
 
   it('es un grupo con la escena, el PNJ, su encuadre, el color y la corona', () => {
-    expect(card).toMatchObject({
-      type: 'group',
-      label: 'Tarjeta del índice',
-      admin: { position: 'sidebar' },
-    })
+    expect(card).toMatchObject({ type: 'group', label: 'Tarjeta del índice' })
     expect(card.fields.map((child) => ('name' in child ? child.name : null))).toEqual([
       'scene',
       'npc',
+      'preview',
       'npcHeight',
       'npcRight',
       'npcTop',
@@ -436,7 +436,8 @@ describe('checklists: la tarjeta del índice', () => {
   })
 
   it('cada campo explica a Torre qué cambia en la tarjeta', () => {
-    for (const child of card.fields) {
+    // La vista previa (un campo ui) se explica sola.
+    for (const child of card.fields.filter((candidate) => candidate.type !== 'ui')) {
       expect((child as { admin?: { description?: string } }).admin?.description).toBeTruthy()
     }
   })
@@ -449,7 +450,7 @@ describe('el ambiente de una checklist', () => {
       type: 'select',
       label: 'Ambiente',
       defaultValue: 'egg',
-      admin: { position: 'sidebar', description: checklistStrings.admin.ambienceDescription },
+      admin: { description: checklistStrings.admin.ambienceDescription },
     })
     expect(ambience.options).toEqual([
       { value: 'egg', label: checklistStrings.ambiences.egg },
