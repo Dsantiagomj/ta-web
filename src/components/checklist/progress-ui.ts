@@ -62,6 +62,9 @@ interface Options {
   refilter(): void
 }
 
+/** Lo que dura el destello de una misión recién marcada (`ck-q-flash`, checklist.css). */
+const FLASH_MS = 700
+
 const $$ = <T extends Element = HTMLElement>(selector: string, root: ParentNode = document) => [
   ...root.querySelectorAll<T>(selector),
 ]
@@ -76,7 +79,9 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   const stepIdOf = (n: number) => (n === 0 ? PREREQUISITE_PART : m.steps[n - 1]?.id)
   const nameOf = (id: number) =>
     document.querySelector<HTMLElement>(`.ck-q[data-q="${id}"]`)?.dataset.qName ?? String(id)
-  const { show: toast, clear: clearToast } = createToast()
+  const { show: toast, hide: hideToast, clear: clearToast } = createToast()
+  /** El progreso al que vuelve el «Deshacer» del aviso; null sin aviso que deshaga. */
+  let undoFrom: Progress | null = null
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   // El camino de Dofus del rush; null en una checklist de un solo Dofus.
   const road = startRoad()
@@ -91,9 +96,18 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     return next
   }
 
+  /** Si el progreso ya no es el que dejó la misión marcada, su «Deshacer» se va con el aviso. */
+  function dropUndo() {
+    if (undoFrom && progress !== undoFrom) {
+      undoFrom = null
+      hideToast()
+    }
+  }
+
   function save(next: Progress) {
     if (next === progress) return
     progress = next
+    dropUndo()
     if (!writeProgress(safeStorage, progress) && !warned) {
       warned = true
       toast(s.notSaved)
@@ -369,16 +383,20 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     if (on && !reduceMotion.matches) {
       void row.offsetWidth
       row.setAttribute('data-just', '')
+      // Acabado el destello se quita: un paso que vuelve a mostrarse no lo repite.
+      setTimeout(() => row.removeAttribute('data-just'), FLASH_MS)
     }
     // Si no se pudo guardar, el aviso de eso se queda: deshacer tampoco se guardaría.
     if (warned !== warnedBefore) return
     toast(s.questMarked(hit.dataset.name ?? '', on), {
       label: s.undo,
       run: () => {
+        undoFrom = null
         row.removeAttribute('data-just')
         if (progress === after) save(before)
       },
     })
+    undoFrom = after
   }
 
   function onClick(event: MouseEvent) {
@@ -498,6 +516,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
 
   function reload() {
     progress = settled(readProgress(safeStorage))
+    dropUndo()
     render()
     refilter()
   }
