@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import { robotsFor } from '@/lib/dev-gate/robots'
 
+// Rastreadores que no traen visitas y gastan servidor: fuera de toda la web.
+const BLOCKED = { userAgent: ['AhrefsBot', 'Amazonbot', 'GPTBot'], disallow: '/' }
+
 describe('robotsFor', () => {
   it('en dev prohíbe rastrear todo', () => {
     expect(robotsFor({ APP_ENV: 'dev' })).toEqual({ rules: { userAgent: '*', disallow: '/' } })
@@ -10,18 +13,18 @@ describe('robotsFor', () => {
     })
   })
 
-  it('en producción permite indexar la web pero no el panel, y apunta al sitemap', () => {
+  it('en producción permite indexar la web pero no el panel, cierra el paso a los rastreadores bloqueados y apunta al sitemap', () => {
     expect(
       robotsFor({
         RAILWAY_ENVIRONMENT_NAME: 'production',
         NEXT_PUBLIC_SITE_URL: 'https://www.torrentearcano.com/',
       }),
     ).toEqual({
-      rules: { userAgent: '*', allow: '/', disallow: '/admin' },
+      rules: [{ userAgent: '*', allow: '/', disallow: '/admin' }, BLOCKED],
       sitemap: 'https://www.torrentearcano.com/sitemap.xml',
     })
     expect(robotsFor({ NODE_ENV: 'test' })).toEqual({
-      rules: { userAgent: '*', allow: '/', disallow: '/admin' },
+      rules: [{ userAgent: '*', allow: '/', disallow: '/admin' }, BLOCKED],
       sitemap: 'http://localhost:3000/sitemap.xml',
     })
   })
