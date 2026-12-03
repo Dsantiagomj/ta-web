@@ -1,4 +1,6 @@
+import { QuestContext as QuestContext_1f456a3f103ced7c57d13d78a6832e9a } from '../../../components/quest-guide-admin/QuestContext'
 import { QuestAutofill as QuestAutofill_db21c2373e5db7b21dde152dffc07347 } from '../../../components/quest-guide-admin/QuestAutofill'
+import { QuestPickButton as QuestPickButton_16a8b26df152d55a1cb010414da025c9 } from '../../../components/quest-guide-admin/QuestPickButton'
 import { PublishStatus as PublishStatus_ac4bf174ae52f063700189610d23cd3c } from '../../../components/admin/PublishStatus'
 import { SlugDescription as SlugDescription_e88767310d6ebe16b890909890a6cc49 } from '../../../components/admin/SlugDescription'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -61,7 +63,9 @@ import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc056
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/components/quest-guide-admin/QuestContext#QuestContext": QuestContext_1f456a3f103ced7c57d13d78a6832e9a,
   "/components/quest-guide-admin/QuestAutofill#QuestAutofill": QuestAutofill_db21c2373e5db7b21dde152dffc07347,
+  "/components/quest-guide-admin/QuestPickButton#QuestPickButton": QuestPickButton_16a8b26df152d55a1cb010414da025c9,
   "/components/admin/PublishStatus#PublishStatus": PublishStatus_ac4bf174ae52f063700189610d23cd3c,
   "/components/admin/SlugDescription#SlugDescription": SlugDescription_e88767310d6ebe16b890909890a6cc49,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,

@@ -100,12 +100,21 @@ describe('colección quest-guides', () => {
     expect(quest).not.toHaveProperty('required', true)
   })
 
-  it('la misión es el primer campo, en el área principal, y rellena el formulario al elegirla', () => {
+  it('arriba, la tarjeta de dónde va la misión (S5), que no guarda nada', () => {
     const [first] = QuestGuides.fields
-    expect(first).toMatchObject({ name: 'quest' })
-    expect(first.admin).not.toHaveProperty('position')
+    expect(first).toMatchObject({ name: 'questContext', type: 'ui' })
     expect(first.admin?.components).toEqual({
+      Field: '/components/quest-guide-admin/QuestContext#QuestContext',
+    })
+  })
+
+  it('la misión va después, en el área principal, rellena el formulario y tiene su buscador', () => {
+    const second = QuestGuides.fields[1]
+    expect(second).toMatchObject({ name: 'quest' })
+    expect(second.admin).not.toHaveProperty('position')
+    expect(second.admin?.components).toEqual({
       Description: '/components/quest-guide-admin/QuestAutofill#QuestAutofill',
+      afterInput: ['/components/quest-guide-admin/QuestPickButton#QuestPickButton'],
     })
   })
 

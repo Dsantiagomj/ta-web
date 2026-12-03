@@ -108,6 +108,79 @@ export function viewRoute(current: RouteState): RouteView {
   return { fork, items }
 }
 
+/** Dónde va una misión en su logro, para la tarjeta de arriba de su guía (S5). */
+export interface QuestPlace {
+  /** El paso, desde 1, como lo numera el editor del logro. */
+  step: number
+  /** La vía de la misión (desde 0), o null si es común a todas. */
+  lane: number | null
+  path: string | null
+  /** Las misiones que hace quien sigue el camino de esta misión, en orden. */
+  trail: number[]
+  /** La misión es común y el logro se divide después: la fila acaba antes de la división. */
+  splitsLater: boolean
+}
+
+/** Dónde cae una misión en el logro, con la misma lectura que viewRoute (y splitPaths). */
+export function questPlace(current: RouteState, quest: number): QuestPlace | null {
+  const { fork, items } = viewRoute(current)
+  const own = items.find((item) => item.questIds.includes(quest))
+  if (!own) return null
+  // De cada paso, la misión de esta guía si está en él; si no, la primera.
+  const pick = (item: RouteItem) =>
+    item.questIds.includes(quest) ? quest : (item.questIds[0] ?? null)
+  const along = (lane: number) =>
+    items
+      .map((item) => (item.kind === 'split' ? (item.lanes?.[lane] ?? null) : pick(item)))
+      .filter((id): id is number => id !== null)
+
+  if (own.kind === 'split') {
+    const lane = own.lanes!.indexOf(quest)
+    return {
+      step: own.step,
+      lane,
+      path: current.paths[lane] ?? null,
+      trail: along(lane),
+      splitsLater: false,
+    }
+  }
+  if (fork >= 0 && own.index < fork) {
+    const trail = items
+      .slice(0, fork)
+      .map(pick)
+      .filter((id): id is number => id !== null)
+    return { step: own.step, lane: null, path: null, trail, splitsLater: true }
+  }
+  return { step: own.step, lane: null, path: null, trail: along(0), splitsLater: false }
+}
+
+/** Un logro como lo devuelve /api/achievement-pages con depth 0. */
+export interface AchievementPageLite {
+  id: number | string
+  name?: string | null
+  paths?: { name?: string | null }[] | null
+  quests?: { id?: string | null; name?: string | null; quests?: unknown[] | null }[] | null
+}
+
+/** En qué logros va una misión y dónde, saltando los que no la tienen. */
+export function questPlaces(
+  pages: AchievementPageLite[],
+  quest: number,
+): { id: number | string; name: string; place: QuestPlace }[] {
+  return pages.flatMap((page) => {
+    const state: RouteState = {
+      paths: (page.paths ?? []).map((path) => path.name ?? ''),
+      rows: (page.quests ?? []).map((row, index) => ({
+        id: row.id ?? String(index),
+        name: row.name ?? '',
+        quests: (row.quests ?? []).filter((id): id is number => typeof id === 'number'),
+      })),
+    }
+    const place = questPlace(state, quest)
+    return place ? [{ id: page.id, name: page.name ?? '', place }] : []
+  })
+}
+
 // ---------------------------------------------------------------------------------------
 // Estado de la guía de cada misión
 

@@ -45,6 +45,25 @@ export const guideStrings = {
   admin: {
     /** Las pestañas del formulario (A-22). */
     tabs: { content: 'Contenido', summary: 'Resumen', seo: 'SEO' },
+    /** El botón junto a «Misión de DofusDB» que abre el selector de misiones (S4). */
+    pickQuest: 'Buscar la misión',
+    /** La tarjeta de arriba de la guía: dónde va su misión en su logro (S5). */
+    context: {
+      label: 'Dónde va esta misión',
+      quest: (dofusId: number | null | undefined) =>
+        dofusId ? `Misión de DofusDB #${dofusId}` : 'Misión de DofusDB',
+      level: (level: number) => `nivel ${level}`,
+      step: (step: number) => `Es el paso ${step} de `,
+      inPath: ', en la vía ',
+      common: '.',
+      splitsLater: 'Después, el logro se divide en vías.',
+      trail: 'Misiones de este camino',
+      open: 'Abrir el logro',
+      alsoIn: 'También está en',
+      loading: 'Buscando su logro…',
+      none: 'Esta misión aún no está en ningún logro. Añádela desde la pestaña «Misiones» de su logro.',
+      error: 'No se pudo saber en qué logro va. Recarga la página para probar otra vez.',
+    },
     questDescription:
       'Elige primero la misión de DofusDB de la guía, solo una: al elegirla se rellenan el ' +
       'título, la dirección, el SEO y el resumen que estén vacíos. Lo que vacíes después se ' +

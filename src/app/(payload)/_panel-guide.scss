@@ -1,0 +1,111 @@
+/* La tarjeta de arriba de una guía de misión y su botón «Buscar la misión» (QuestContext, QuestPickButton). */
+
+/* La tarjeta: la misión, dónde va en su logro y el camino, con «Abrir el logro» a la derecha. */
+.ta-quest-context {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 16px 18px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 16px;
+  background: var(--theme-elevation-50);
+  animation: ta-quest-context-in 260ms cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+@keyframes ta-quest-context-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.ta-quest-context p {
+  margin: 0;
+}
+
+.ta-quest-context__quest {
+  color: var(--ta-muted);
+}
+
+.ta-quest-context__quest strong {
+  color: var(--ta-ink);
+  font-weight: 600;
+}
+
+.ta-quest-context__where,
+.ta-quest-context__also {
+  margin-top: 2px;
+  color: var(--theme-elevation-800);
+  font-size: 0.875rem;
+}
+
+.ta-quest-context__where a,
+.ta-quest-context__also a {
+  color: var(--ta-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ta-quest-context__where a:hover,
+.ta-quest-context__also a:hover {
+  text-decoration: underline;
+}
+
+/* El camino: una píldora por misión, con flechas entre ellas y la de esta guía en acento. */
+.ta-quest-context__trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.ta-quest-context__trail li {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--theme-elevation-100);
+  color: var(--theme-elevation-800);
+}
+
+.ta-quest-context__trail li + li {
+  position: relative;
+  margin-left: 14px;
+}
+
+/* La flecha va fuera de la píldora, en el hueco entre las dos. */
+.ta-quest-context__trail li + li::before {
+  content: '›';
+  position: absolute;
+  left: -14px;
+  width: 14px;
+  color: var(--ta-muted);
+  font-weight: 400;
+  text-align: center;
+}
+
+.ta-quest-context__trail li.is-current {
+  background: var(--ta-accent);
+  color: var(--ta-bg);
+  font-weight: 600;
+}
+
+.ta-pick-quest {
+  margin-top: 8px;
+}
+
+@media (max-width: 768px) {
+  .ta-quest-context {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ta-quest-context {
+    animation: none;
+  }
+}
