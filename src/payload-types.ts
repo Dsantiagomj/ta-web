@@ -1211,15 +1211,13 @@ export interface DofusGuide {
    * El nombre del Dofus, como sale en la tarjeta y en el título de la página.
    */
   name: string;
-  slug: string;
   /**
    * Publicada: se ve y se puede abrir. En preparación: se ve apagada, sin enlace, con la etiqueta «En preparación». Lo decides tú; el refresco de DofusDB no lo cambia. Además, pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
    */
   state: 'published' | 'preparing';
   /**
-   * Su lugar en la lista de guías: el 1 sale primero. Cuando ya tiene un número, solo un administrador puede cambiarlo: mueve la página en las listas y el menú de la web.
+   * El texto de Torre bajo la cabecera, antes de la lista de logros y misiones. Opcional.
    */
-  order: number;
   intro?: {
     root: {
       type: string;
@@ -1236,13 +1234,16 @@ export interface DofusGuide {
     [k: string]: unknown;
   } | null;
   /**
-   * Los logros y las misiones en el orden en que se hacen. Cada logro enseña tus misiones, como las escribes aquí, o las de su página de logro.
+   * Los logros y misiones que dan el Dofus. En la web sale como una lista con casillas.
    */
   parts?: (DofusAchievementBlock | DofusMetalogroBlock | DofusQuestsBlock | DofusQuestBlock | DofusNoteBlock)[] | null;
   /**
    * Para las guías paso a paso, como la Piñata de pino.
    */
   body?: (RichTextBlock | ImageBlock | VideoBlock | CalloutBlock | FightBlock | TableBlock | StepBlock)[] | null;
+  /**
+   * El último párrafo, después del paso a paso y antes del vídeo. Opcional.
+   */
   outro?: {
     root: {
       type: string;
@@ -1263,11 +1264,11 @@ export interface DofusGuide {
    */
   level?: number | null;
   /**
-   * Los filtros del índice. Vacío si no es primordial ni de evento.
+   * La pastilla de la tarjeta y el filtro del índice. Vacío si no es primordial ni de evento.
    */
   tag?: ('primordial' | 'event') | null;
   /**
-   * El brillo detrás del huevo, en hexadecimal (#2a5aaa).
+   * El brillo del huevo y el tinte de la tarjeta, en hexadecimal (#2a5aaa).
    */
   color?: string | null;
   /**
@@ -1275,7 +1276,7 @@ export interface DofusGuide {
    */
   egg?: (number | null) | Media;
   /**
-   * Otros nombres con los que se busca, separados por comas (zanahoria, kaliptus).
+   * Para que el buscador lo encuentre aunque se escriba distinto: separados por comas (zanahoria, kaliptus). No se ven.
    */
   aliases?: string | null;
   prerequisites?: {
@@ -1316,7 +1317,7 @@ export interface DofusGuide {
     url?: string | null;
   };
   /**
-   * Enlace al vídeo de la guía en YouTube (youtube.com o youtu.be).
+   * Pega el enlace de YouTube. Sin vídeo, no sale la sección «El vídeo de Torre».
    */
   video?: string | null;
   /**
@@ -1359,6 +1360,15 @@ export interface DofusGuide {
         }[]
       | null;
   };
+  /**
+   * Su lugar en la lista de guías: el 1 sale primero. Cuando ya tiene un número, solo un administrador puede cambiarlo: mueve la página en las listas y el menú de la web.
+   */
+  order: number;
+  /**
+   * Dónde estaba en la web antigua (Squarespace). La pone la importación; no hace falta tocarla.
+   */
+  originalUrl?: string | null;
+  slug: string;
   importSnapshot?:
     | {
         [k: string]: unknown;
@@ -1368,10 +1378,6 @@ export interface DofusGuide {
     | number
     | boolean
     | null;
-  /**
-   * Dónde estaba en la web antigua. La pone la importación; no hace falta tocarla.
-   */
-  originalUrl?: string | null;
   contentUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1387,9 +1393,6 @@ export interface DofusAchievementBlock {
    * Una nota corta junto al nombre, como «(solo empezarla)».
    */
   note?: string | null;
-  /**
-   * Marcado: salen las misiones de la página del logro. Sin marcar: salen las de la lista de abajo, como las escribes tú, aunque esté vacía.
-   */
   pageQuests?: boolean | null;
   /**
    * En el orden en que se hacen. Cuentan en las cifras de la guía y del índice.
@@ -1424,6 +1427,9 @@ export interface DofusAchievementBlock {
  * via the `definition` "DofusMetalogroBlock".
  */
 export interface DofusMetalogroBlock {
+  /**
+   * Varios logros bajo un título, en orden. No son los metalogros del menú: aquellos tienen su propia página.
+   */
   name: string;
   achievements?:
     | {
@@ -1432,9 +1438,6 @@ export interface DofusMetalogroBlock {
          * Una nota corta junto al nombre, como «(solo empezarla)».
          */
         note?: string | null;
-        /**
-         * Marcado: salen las misiones de la página del logro. Sin marcar: salen las de la lista de abajo, como las escribes tú, aunque esté vacía.
-         */
         pageQuests?: boolean | null;
         /**
          * En el orden en que se hacen. Cuentan en las cifras de la guía y del índice.
@@ -2796,9 +2799,7 @@ export interface AchievementGroupsSelect<T extends boolean = true> {
 export interface DofusGuidesSelect<T extends boolean = true> {
   dofus?: T;
   name?: T;
-  slug?: T;
   state?: T;
-  order?: T;
   intro?: T;
   parts?:
     | T
@@ -2855,8 +2856,10 @@ export interface DofusGuidesSelect<T extends boolean = true> {
               id?: T;
             };
       };
-  importSnapshot?: T;
+  order?: T;
   originalUrl?: T;
+  slug?: T;
+  importSnapshot?: T;
   contentUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;

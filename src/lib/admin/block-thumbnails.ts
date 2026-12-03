@@ -21,7 +21,7 @@ export const blockThumbnails = {
   needItem: 'Filas de Necesitarás: cada objeto con su icono y su cantidad.',
   needNote: 'Filas de Necesitarás escritas a mano, como una mazmorra o un combate.',
   dofusAchievement: 'Un logro con su icono y sus misiones numeradas debajo.',
-  dofusMetalogro: 'Un metalogro con su nombre y sus logros uno debajo de otro.',
+  dofusMetalogro: 'Un grupo de logros con su nombre y sus logros uno debajo de otro.',
   dofusQuests: 'Una lista de misiones sueltas con su título.',
   dofusQuest: 'Una misión sola, con el personaje que la da y su nivel.',
   dofusNote: 'Un consejo de Torre escrito entre los logros, con una palabra en negrita.',

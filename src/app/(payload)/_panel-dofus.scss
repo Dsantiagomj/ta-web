@@ -1,0 +1,85 @@
+/*
+ * El editor de las guías de Dofus (prototipo panel-escritura): la vista previa de la tarjeta del
+ * índice en «Ficha y tarjeta». Solo el aspecto del panel; la tarjeta de la web es otra.
+ */
+
+.ta-dprev {
+  margin-bottom: 20px;
+}
+
+.ta-dprev__k {
+  margin: 0 0 8px;
+  color: var(--ta-muted);
+  font-family: var(--ta-font-ui);
+  font-size: 0.8125rem;
+}
+
+.ta-dcard {
+  --egg: var(--ta-accent);
+
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 11rem;
+  padding: 16px 12px;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--egg) 55%, var(--theme-elevation-150));
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--egg) 10%, var(--theme-elevation-50));
+  color: var(--ta-ink);
+  text-align: center;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.ta-dcard__egg {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 45%,
+    color-mix(in oklab, var(--egg) 70%, transparent),
+    color-mix(in oklab, var(--egg) 22%, transparent) 55%,
+    transparent 72%
+  );
+  transition: background 200ms ease;
+}
+
+.ta-dcard__tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--ta-accent);
+  color: var(--theme-bg);
+  font-family: var(--ta-font-ui);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.ta-dcard__n {
+  font-family: var(--ta-font-ui);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ta-dcard__n--empty {
+  color: var(--ta-muted);
+  font-weight: 400;
+}
+
+.ta-dcard__m {
+  color: var(--ta-muted);
+  font-size: 0.8125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ta-dcard,
+  .ta-dcard__egg {
+    transition: none;
+  }
+}

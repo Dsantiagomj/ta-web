@@ -32,6 +32,7 @@ import { rejectSharedSlug } from './root-slug'
 import { applySlugMove, trackSlugMove } from './slug-redirects'
 import { rowLabel } from './row-label'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
+import { foldTechnical } from './field-tabs'
 import { panelStrings } from '../lib/admin/strings'
 import { pagePreview, withPublishStatus } from '../lib/admin/live-preview'
 import { blockImages } from '../lib/admin/block-thumbnails'
@@ -55,7 +56,7 @@ function validateNeedName(
 
 const note: Field = {
   name: 'note',
-  label: 'Nota',
+  label: s.noteLabel,
   type: 'text',
   localized: true,
   admin: { description: s.noteDescription },
@@ -94,7 +95,7 @@ const NeedNoteBlock: Block = {
   slug: 'needNote',
   interfaceName: 'DofusNeedNoteBlock',
   admin: { images: blockImages('needNote') },
-  labels: { singular: 'Nota', plural: 'Notas' },
+  labels: s.needNoteLabels,
   fields: [{ name: 'text', label: 'Texto', type: 'richText', required: true, localized: true }],
 }
 
@@ -128,7 +129,15 @@ const ownQuestFields = (dbName: string): Field[] => [
     label: s.pageQuestsLabel,
     type: 'checkbox',
     defaultValue: true,
-    admin: { description: s.pageQuestsDescription },
+    admin: {
+      // Dos tarjetas que dicen qué hace cada opción; guarda la misma casilla de siempre.
+      components: {
+        Field: {
+          path: '/components/admin/OptionCards#OptionCards',
+          clientProps: { cards: s.pageQuestsCards },
+        },
+      },
+    },
   },
   {
     name: 'ownQuests',
@@ -185,9 +194,18 @@ const MetalogroPartBlock: Block = {
   slug: 'dofusMetalogro',
   interfaceName: 'DofusMetalogroBlock',
   admin: { images: blockImages('dofusMetalogro') },
-  labels: { singular: 'Metalogro', plural: 'Metalogros' },
+  // El slug se queda: cambiarlo movería lo guardado. Solo cambia cómo lo llama el panel, porque
+  // «Metalogro» se confundía con los metalogros del menú.
+  labels: s.metalogroLabels,
   fields: [
-    { name: 'name', label: 'Nombre', type: 'text', required: true, localized: true },
+    {
+      name: 'name',
+      label: 'Nombre',
+      type: 'text',
+      required: true,
+      localized: true,
+      admin: { description: s.metalogroDescription },
+    },
     {
       name: 'achievements',
       label: 'Logros',
@@ -268,16 +286,50 @@ const NotePartBlock: Block = {
   slug: 'dofusNote',
   interfaceName: 'DofusNoteBlock',
   admin: { images: blockImages('dofusNote') },
-  labels: { singular: 'Nota', plural: 'Notas' },
+  labels: s.partNoteLabels,
   fields: [{ name: 'text', label: 'Texto', type: 'richText', required: true, localized: true }],
 }
 
-const richText = (name: string, label: string): Field => ({
+const richText = (name: string, label: string, description?: string): Field => ({
   name,
   label,
   type: 'richText',
   localized: true,
+  ...(description && { admin: { description } }),
 })
+
+const orderField: Field = {
+  name: 'order',
+  label: 'Orden',
+  type: 'number',
+  required: true,
+  access: lockedOnceSet('order'),
+  admin: { description: `${s.orderDescription} ${panelStrings.locks.order}` },
+}
+
+const slugField: Field = {
+  // Sin traducir: la URL es la misma en todos los idiomas. Comparte /<slug> con las guías.
+  name: 'slug',
+  label: SLUG_LABEL,
+  type: 'text',
+  required: true,
+  unique: true,
+  index: true,
+  validate: validateSlug,
+  // En la barra lateral: es obligatoria y nada la rellena, así que una guía nueva la pide a la
+  // vista, no plegada en otra pestaña.
+  admin: slugAdmin(s.slugDescription),
+}
+
+const originalUrlField: Field = {
+  name: 'originalUrl',
+  label: s.originalUrlLabel,
+  type: 'text',
+  validate: validateOptionalUrl,
+  // La copia es del editor que la hace, no de la importación (A-15).
+  hooks: { beforeDuplicate: [clearOnDuplicate] },
+  admin: { ...originalUrlAdmin, description: s.originalUrlDescription },
+}
 
 // Las guías de los Dofus de Torre: qué pide cada Dofus y qué logros y misiones lo dan. Son
 // de Torre, con borradores; las misiones de cada logro son las que él escribe, o las de su
@@ -314,6 +366,20 @@ export const DofusGuides: CollectionConfig = {
   },
   fields: withPublishStatus([
     {
+      // La tarjeta de arriba: qué es y dónde se ve en la web. No guarda nada.
+      name: 'context',
+      label: s.context.label,
+      type: 'ui',
+      admin: {
+        components: {
+          Field: {
+            path: '/components/admin/DocContext#DocContext',
+            clientProps: { kind: s.context.kind, shows: s.context.shows },
+          },
+        },
+      },
+    },
+    {
       name: 'dofus',
       label: 'Dofus de DofusDB',
       type: 'relationship',
@@ -330,40 +396,19 @@ export const DofusGuides: CollectionConfig = {
       localized: true,
       admin: { description: s.nameDescription },
     },
-    {
-      // Sin traducir: la URL es la misma en todos los idiomas. Comparte /<slug> con las guías.
-      name: 'slug',
-      label: SLUG_LABEL,
-      type: 'text',
-      required: true,
-      unique: true,
-      index: true,
-      validate: validateSlug,
-      admin: slugAdmin(s.slugDescription),
-    },
     stateField,
-    {
-      name: 'order',
-      label: 'Orden',
-      type: 'number',
-      required: true,
-      access: lockedOnceSet('order'),
-      admin: {
-        position: 'sidebar',
-        description: `${s.orderDescription} ${panelStrings.locks.order}`,
-      },
-    },
     // Pestañas sin nombre: solo ordenan el formulario; los datos se guardan igual (A-22).
     {
       type: 'tabs',
       tabs: [
         {
           label: s.tabs.content,
+          admin: { description: s.tabHelp.content },
           fields: [
-            richText('intro', 'Introducción'),
+            richText('intro', s.introLabel, s.introDescription),
             {
               name: 'parts',
-              label: 'Logros y misiones',
+              label: s.partsLabel,
               labels: { singular: 'Parte', plural: 'Partes' },
               type: 'blocks',
               admin: { description: s.partsDescription, initCollapsed: true },
@@ -391,12 +436,22 @@ export const DofusGuides: CollectionConfig = {
                 StepBlock,
               ],
             },
-            richText('outro', 'Cierre'),
+            richText('outro', s.outroLabel, s.outroDescription),
           ],
         },
         {
           label: s.tabs.facts,
+          admin: { description: s.tabHelp.facts },
           fields: [
+            {
+              // La tarjeta del índice tal como queda con lo que escribes aquí. No guarda nada.
+              name: 'cardPreview',
+              label: s.preview.label,
+              type: 'ui',
+              admin: {
+                components: { Field: '/components/dofus-admin/DofusCardPreview#DofusCardPreview' },
+              },
+            },
             {
               type: 'row',
               fields: [
@@ -485,6 +540,7 @@ export const DofusGuides: CollectionConfig = {
         },
         {
           label: s.tabs.needs,
+          admin: { description: s.tabHelp.needs },
           fields: [
             {
               name: 'needs',
@@ -501,7 +557,7 @@ export const DofusGuides: CollectionConfig = {
                 },
                 {
                   name: 'note',
-                  label: 'Nota',
+                  label: s.needsNoteLabel,
                   type: 'text',
                   localized: true,
                   admin: { description: s.needsNoteDescription },
@@ -543,8 +599,15 @@ export const DofusGuides: CollectionConfig = {
             },
           ],
         },
+        {
+          label: s.tabs.settings,
+          admin: { description: s.tabHelp.settings },
+          // El orden es obligatorio: a la vista. Lo de la web antigua, plegado.
+          fields: [orderField, foldTechnical(s.technicalDetail, [originalUrlField])],
+        },
       ],
     },
+    slugField,
     {
       // Lo último que escribió la importación en cada campo: al repetirla, un campo que ya no
       // coincide lo cambió Torre y no se toca (scripts/import/dofus-guides/load.ts).
@@ -553,15 +616,6 @@ export const DofusGuides: CollectionConfig = {
       access: importMarkerAccess,
       hooks: { beforeDuplicate: [clearOnDuplicate] },
       admin: { hidden: true },
-    },
-    {
-      name: 'originalUrl',
-      label: panelStrings.originalUrl.label,
-      type: 'text',
-      validate: validateOptionalUrl,
-      // La copia es del editor que la hace, no de la importación (A-15).
-      hooks: { beforeDuplicate: [clearOnDuplicate] },
-      admin: { ...originalUrlAdmin, position: 'sidebar' },
     },
     // «Actualizado el»: cuándo publicó Torre un cambio del contenido (D-03).
     contentDateField,

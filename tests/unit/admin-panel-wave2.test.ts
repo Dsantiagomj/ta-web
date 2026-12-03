@@ -88,12 +88,13 @@ function tabsOf(fields: Field[]): { label: string; names: string[] }[] {
 }
 
 describe('A-22: pestañas en los formularios largos', () => {
-  it('la guía de Dofus: Contenido, Ficha y Necesitarás', () => {
+  it('la guía de Dofus: Contenido, Ficha y tarjeta, Necesitarás y Ajustes', () => {
     expect(tabsOf(DofusGuides.fields)).toEqual([
       { label: 'Contenido', names: ['intro', 'parts', 'body', 'outro'] },
       {
-        label: 'Ficha',
+        label: 'Ficha y tarjeta',
         names: [
+          'cardPreview',
           'level',
           'tag',
           'color',
@@ -107,6 +108,7 @@ describe('A-22: pestañas en los formularios largos', () => {
         ],
       },
       { label: 'Necesitarás', names: ['needs'] },
+      { label: 'Ajustes', names: ['order', 'originalUrl'] },
     ])
   })
 
@@ -115,12 +117,14 @@ describe('A-22: pestañas en los formularios largos', () => {
       .filter((candidate) => adminOf(candidate).position !== 'sidebar')
       .filter((candidate) => candidate.type !== 'tabs' && !adminOf(candidate).hidden)
       .map((candidate) => ('name' in candidate ? candidate.name : candidate.type))
-    expect(above).toEqual(['dofus', 'name'])
+    expect(above).toEqual(['context', 'dofus', 'name'])
   })
 
   it('la ficha pone nivel, etiqueta y color en una fila, y el color se elige con un selector', () => {
     const ficha = (DofusGuides.fields.find((f) => f.type === 'tabs') as TabsField).tabs[1]!
-    const row = ficha.fields[0]
+    // Primero la tarjeta de /guias-dofus en vivo; después la fila.
+    expect(ficha.fields[0]).toMatchObject({ type: 'ui', name: 'cardPreview' })
+    const row = ficha.fields[1]
     expect(row?.type).toBe('row')
     const color = (row as RowField).fields.find((f) => 'name' in f && f.name === 'color')
     expect(adminOf(color!).components).toMatchObject({

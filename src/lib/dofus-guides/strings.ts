@@ -19,11 +19,13 @@ export const dofusGuideStrings = {
     slugDescription: 'La de la guía, la misma que en tu web: dofus-abisal.',
     orderDescription: 'Su lugar en la lista de guías: el 1 sale primero.',
     levelDescription: 'El nivel del Dofus en DofusDB.',
-    tagDescription: 'Los filtros del índice. Vacío si no es primordial ni de evento.',
-    colorDescription: 'El brillo detrás del huevo, en hexadecimal (#2a5aaa).',
+    tagDescription:
+      'La pastilla de la tarjeta y el filtro del índice. Vacío si no es primordial ni de evento.',
+    colorDescription: 'El brillo del huevo y el tinte de la tarjeta, en hexadecimal (#2a5aaa).',
     colorInvalid: 'Tiene que ser un color hexadecimal de seis cifras: #2a5aaa',
     aliasesDescription:
-      'Otros nombres con los que se busca, separados por comas (zanahoria, kaliptus).',
+      'Para que el buscador lo encuentre aunque se escriba distinto: separados por comas ' +
+      '(zanahoria, kaliptus). No se ven.',
     needsDescription:
       'Lo que pide el Dofus, por grupos. Un objeto enlazado sale con su icono y se copia de un clic.',
     needsTitleDescription: 'Vacío: «Necesitarás».',
@@ -36,13 +38,38 @@ export const dofusGuideStrings = {
     needItemNameDescription:
       'El nombre si el objeto no está enlazado. Enlazado, sale el nombre del objeto.',
     needItemNameRequired: 'Enlaza el objeto o escribe su nombre',
+    partsLabel: 'Cómo se consigue',
     partsDescription:
-      'Los logros y las misiones en el orden en que se hacen. Cada logro enseña tus misiones, ' +
-      'como las escribes aquí, o las de su página de logro.',
-    pageQuestsLabel: 'Misiones de su página de logro',
-    pageQuestsDescription:
-      'Marcado: salen las misiones de la página del logro. Sin marcar: salen las de la lista ' +
-      'de abajo, como las escribes tú, aunque esté vacía.',
+      'Los logros y misiones que dan el Dofus. En la web sale como una lista con casillas.',
+    introLabel: 'Introducción',
+    introDescription:
+      'El texto de Torre bajo la cabecera, antes de la lista de logros y misiones. Opcional.',
+    outroLabel: 'Cierre',
+    outroDescription: 'El último párrafo, después del paso a paso y antes del vídeo. Opcional.',
+    metalogroLabels: { singular: 'Grupo de logros', plural: 'Grupos de logros' },
+    metalogroDescription:
+      'Varios logros bajo un título, en orden. No son los metalogros del menú: aquellos tienen ' +
+      'su propia página.',
+    achievementLabels: { singular: 'Logro', plural: 'Logros' },
+    // El mismo nombre en cuatro sitios confundía: cada «Nota» dice ahora a qué se refiere.
+    noteLabel: 'Nota junto al nombre',
+    needsNoteLabel: 'Nota de Necesitarás',
+    partNoteLabels: { singular: 'Consejo de Torre', plural: 'Consejos de Torre' },
+    needNoteLabels: { singular: 'Fila escrita a mano', plural: 'Filas escritas a mano' },
+    // Verificado en page.ts (hasOwnQuests): solo `pageQuests === false` usa las de Torre.
+    pageQuestsLabel: 'Qué misiones enseña',
+    pageQuestsCards: {
+      true: {
+        title: 'Las de su página de logro',
+        help: 'Toma las misiones, en orden, de la página del logro. Si allí cambian, aquí también.',
+      },
+      false: {
+        title: 'Otras que elijo',
+        help:
+          'Eliges tú las misiones de este logro, con su texto y su guía. No cambian si cambia ' +
+          'la página del logro.',
+      },
+    },
     ownQuestsLabel: 'Tus misiones',
     ownQuestsDescription:
       'En el orden en que se hacen. Cuentan en las cifras de la guía y del índice.',
@@ -66,14 +93,48 @@ export const dofusGuideStrings = {
       'que empiece por http:// o https://',
     noteDescription: 'Una nota corta junto al nombre, como «(solo empezarla)».',
     bodyDescription: 'Para las guías paso a paso, como la Piñata de pino.',
-    videoDescription: 'Enlace al vídeo de la guía en YouTube (youtube.com o youtu.be).',
+    // La web lo pone en su propia sección, «El vídeo de Torre» (DofusVideo), no como un botón.
+    videoDescription:
+      'Pega el enlace de YouTube. Sin vídeo, no sale la sección «El vídeo de Torre».',
     videoPosterDescription:
       'La imagen que se ve antes de reproducir el vídeo. La importación trae la de YouTube.',
     indexDescription:
       'El índice /guias-dofus: las tarjetas salen de las guías de Dofus, en su orden.',
     indexIntroDescription: 'El texto bajo el título del índice.',
     /** Las pestañas del formulario (A-22). */
-    tabs: { content: 'Contenido', facts: 'Ficha', needs: 'Necesitarás' },
+    tabs: {
+      content: 'Contenido',
+      facts: 'Ficha y tarjeta',
+      needs: 'Necesitarás',
+      settings: 'Ajustes',
+    },
+    tabHelp: {
+      content:
+        'La guía de arriba abajo, en el orden en que se lee en la web. Rellena las partes que necesites.',
+      facts:
+        'Los datos de la guía y su tarjeta en /guias-dofus. Lo que cambias aquí se ve en la tarjeta.',
+      needs: 'Lo que hace falta antes de empezar: objetos, oficios, mazmorras, kamas.',
+      settings: 'Lo que casi nunca se toca: el orden, la dirección y el enlace antiguo.',
+    },
+    technicalDetail: 'enlace antiguo',
+    originalUrlLabel: 'Dirección original',
+    // Verificado: ningún código lee originalUrl (las redirecciones salen de src/lib/redirects).
+    originalUrlDescription:
+      'Dónde estaba en la web antigua (Squarespace). La pone la importación; no hace falta tocarla.',
+    context: {
+      label: 'Dónde se ve esta guía',
+      kind: 'Guía de Dofus',
+      shows: [
+        { text: 'su página {path}', path: '/{slug}' },
+        { text: 'el índice {path}', path: '/guias-dofus' },
+        { text: 'el menú Dofus' },
+      ],
+    },
+    preview: {
+      label: 'Vista previa de la tarjeta',
+      title: 'Así se verá en /guias-dofus',
+      noName: 'Sin nombre todavía',
+    },
     checklistDescription: 'La checklist de este Dofus, si tiene: sale como tarjeta en la guía.',
   },
 } as const
