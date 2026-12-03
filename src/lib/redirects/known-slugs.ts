@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+
 import type { Payload } from 'payload'
 
 import { isSlugFormat, RESERVED_SLUGS } from '@/lib/guides/slug'
@@ -40,11 +42,68 @@ export async function readKnownSlugs(payload: Payload): Promise<string[]> {
 }
 
 /**
- * El slug de una dirección de un solo segmento con forma de slug y que no es de otra ruta
- * (/buscar, /og, /vista-previa…), o null: solo esas pueden ser una página de /[slug].
+ * La contraseña con la que el proxy llama a /slug-conocido: se calcula del secreto de Payload,
+ * que el proxy y la ruta comparten sin guardarlo en ningún sitio, y la ruta no responde a quien
+ * no la lleva. La lista es pública de todos modos; así no es otro endpoint abierto.
  */
-export function isSlugCandidate(pathname: string): string | null {
-  const match = /^\/([^/]+)$/.exec(pathname)
-  const slug = match?.[1]
-  return slug && isSlugFormat(slug) && !RESERVED_SLUGS.includes(slug) ? slug : null
+export function lookupToken(env: Record<string, string | undefined>): string {
+  return createHash('sha256')
+    .update(`slug-conocido:${env.PAYLOAD_SECRET ?? ''}`)
+    .digest('hex')
+    .slice(0, 32)
+}
+
+/** Lo que el proxy hace con una dirección (ver classifyPath). */
+export type PathClass = { kind: 'pass' } | { kind: 'lookup'; slug: string } | { kind: 'missing' }
+
+// Las rutas de primer nivel que no son de /[slug]: se las lleva su propia ruta.
+const OWN_ROUTES = new Set([
+  'api',
+  'admin',
+  '_next',
+  'vista-previa',
+  'sistema',
+  'buscar',
+  'og',
+  'slug-conocido',
+  'no-existe',
+])
+// Los índices, que no tienen subdirecciones.
+const INDEXES = new Set(['checklists', 'metalogros', 'guias-dofus'])
+// Los archivos del sitio que genera Next, fuera de public/.
+const GENERATED_FILE =
+  /^\/(robots\.txt|sitemap\.xml|(?:icon\d*|apple-icon)-[a-z0-9]+\.(?:png|svg|ico))$/
+
+/**
+ * Qué hace el proxy con una dirección para que ninguna que no sea una página deje una entrada
+ * guardada (Next guarda cada respuesta de una página ISR, un 404 también):
+ * - `pass`: es de una ruta propia (la portada, un índice, /api, /admin, /_next, la vista
+ *   previa, robots y sitemap, un archivo de public/ que existe), o acaba en barra (Next la
+ *   redirige antes de responder);
+ * - `lookup`: puede ser una página (/<slug>) o su tarjeta (/<slug>/og): hay que preguntar si
+ *   el slug existe;
+ * - `missing`: no puede ser nada, lo que piden los escáneres (/zz.php, /WP-Login, /a/b/c,
+ *   /checklists/x): un 404 sin guardar.
+ */
+export function classifyPath(
+  pathname: string,
+  publicFileExists: (path: string) => boolean,
+): PathClass {
+  if (pathname === '/' || GENERATED_FILE.test(pathname)) return { kind: 'pass' }
+  if (pathname.includes('..') || pathname.includes('\0')) return { kind: 'missing' }
+  if (pathname.endsWith('/')) return { kind: 'pass' }
+  const segments = pathname.slice(1).split('/')
+  const [first, second] = segments
+  if (segments.length === 1 && (OWN_ROUTES.has(first) || INDEXES.has(first))) {
+    return { kind: 'pass' }
+  }
+  if (OWN_ROUTES.has(first) && first !== 'slug-conocido' && first !== 'no-existe') {
+    return { kind: 'pass' }
+  }
+  if (isSlugFormat(first) && !RESERVED_SLUGS.includes(first)) {
+    if (segments.length === 1 || (segments.length === 2 && second === 'og')) {
+      return { kind: 'lookup', slug: first }
+    }
+  }
+  return publicFileExists(pathname) ? { kind: 'pass' } : { kind: 'missing' }
 }
