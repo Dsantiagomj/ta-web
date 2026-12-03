@@ -1,0 +1,75 @@
+/*
+ * La vista de la ficha de /metalogros en el formulario del metalogro (TilePreview). Repite el
+ * contenido de la ficha pública, no su estilo.
+ */
+.ta-tile-preview {
+  margin: 8px 0 24px;
+  padding: 16px 18px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 16px;
+  background: var(--theme-elevation-50);
+  color: var(--ta-ink);
+
+  p {
+    margin: 0;
+  }
+}
+
+.ta-tile-preview__k {
+  color: var(--ta-muted);
+  font-family: var(--ta-font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ta-tile-preview__section {
+  margin-top: 10px !important;
+  color: var(--ta-muted);
+  font-size: 0.8125rem;
+}
+
+.ta-tile-preview__tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  margin-top: 6px;
+  max-width: 320px;
+  padding: 10px 14px;
+  overflow: hidden;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 14px;
+  background: var(--theme-elevation-0);
+  transition: border-color 160ms ease;
+}
+
+.ta-tile-preview__name {
+  font-family: var(--ta-font-ui);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ta-tile-preview__art {
+  flex: none;
+  width: 48px;
+  height: 56px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 10px;
+  order: 2;
+  margin-left: auto;
+}
+
+.ta-tile-preview__art--none {
+  padding: 4px 8px;
+  fill: var(--theme-elevation-200);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ta-tile-preview__tile {
+    transition: none;
+  }
+}

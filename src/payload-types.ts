@@ -1103,22 +1103,6 @@ export interface AchievementGroup {
   id: number;
   category?: (number | null) | AchievementCategory;
   name: string;
-  slug: string;
-  /**
-   * Publicada: se ve y se puede abrir. En preparación: se ve apagada, sin enlace, con la etiqueta «En preparación». Lo decides tú; el refresco de DofusDB no lo cambia. Además, pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
-   */
-  state: 'published' | 'preparing';
-  section?: ('stories' | 'zones' | 'seasonal') | null;
-  order?: number | null;
-  representative?:
-    | ({
-        relationTo: 'npcs';
-        value: number | Npc;
-      } | null)
-    | ({
-        relationTo: 'monsters';
-        value: number | Monster;
-      } | null);
   /**
    * Texto antes de los logros. Opcional.
    */
@@ -1141,6 +1125,31 @@ export interface AchievementGroup {
    * Guías que no son de ningún logro, en este orden. Un metalogro puede tener solo guías (Misiones de templo).
    */
   guides?: (number | QuestGuide)[] | null;
+  /**
+   * Antes «Grupo del índice». De DofusDB.
+   */
+  section?: ('stories' | 'zones' | 'seasonal') | null;
+  /**
+   * Su imagen sale recortada a la derecha de la tarjeta. Vacío: sale el icono del primer logro. Antes «Representante».
+   */
+  representative?:
+    | ({
+        relationTo: 'npcs';
+        value: number | Npc;
+      } | null)
+    | ({
+        relationTo: 'monsters';
+        value: number | Monster;
+      } | null);
+  /**
+   * Cuando ya tiene un número, solo un administrador puede cambiarlo: mueve la página en las listas y el menú de la web.
+   */
+  order?: number | null;
+  slug: string;
+  /**
+   * Publicada: se ve y se puede abrir. En preparación: se ve apagada, sin enlace, con la etiqueta «En preparación». Lo decides tú; el refresco de DofusDB no lo cambia. Además, pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
+   */
+  state: 'published' | 'preparing';
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2781,13 +2790,13 @@ export interface AchievementPagesSelect<T extends boolean = true> {
 export interface AchievementGroupsSelect<T extends boolean = true> {
   category?: T;
   name?: T;
-  slug?: T;
-  state?: T;
-  section?: T;
-  order?: T;
-  representative?: T;
   intro?: T;
   guides?: T;
+  section?: T;
+  representative?: T;
+  order?: T;
+  slug?: T;
+  state?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
