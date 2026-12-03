@@ -18,6 +18,7 @@ import { SECTION_PAGES_REVALIDATE, SECTION_PAGES_TAG } from '@/lib/section-pages
 import { readSectionNav } from '@/lib/section-pages/queries'
 import { countSiteGuides } from '@/lib/site/counts'
 import { fetchLiveState, LIVE_REVALIDATE, liveUrl } from '@/lib/site/live'
+import { readKnownSlugs } from '@/lib/redirects/known-slugs'
 import { readLiveSlugs } from '@/lib/site/live-slugs'
 import type { LiveSlug } from '@/lib/site/site-links'
 import { SITE_COPY_REVALIDATE, SITE_COPY_TAG } from '@/lib/site-copy/cache'
@@ -139,3 +140,21 @@ export async function loadLiveSlug(): Promise<LiveSlug> {
   const slugs = new Set(await readLiveSlugsCached())
   return (slug) => slugs.has(slug)
 }
+
+// A qué direcciones de primer nivel responde /<slug> algo que no es un 404 (el proxy manda el
+// resto a /no-existe, que no se guarda): caduca con las etiquetas de todas las páginas.
+export const loadKnownSlugs = unstable_cache(
+  async () => readKnownSlugs(await getPayload({ config })),
+  ['known-slugs'],
+  {
+    tags: [
+      GUIDE_PAGES_TAG,
+      ACHIEVEMENT_PAGES_TAG,
+      DOFUS_GUIDES_TAG,
+      CHECKLISTS_TAG,
+      PAGES_TAG,
+      REDIRECTS_TAG,
+    ],
+    revalidate: GUIDE_PAGES_REVALIDATE,
+  },
+)

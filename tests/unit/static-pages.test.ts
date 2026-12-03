@@ -30,7 +30,14 @@ const read = (path: string) => readFileSync(path, 'utf8')
 
 // Lo que sí es dinámico a propósito: la búsqueda (?q=), el catálogo de diseño (solo fuera de
 // producción) y la vista previa de borradores, que necesita la sesión del panel.
-const DYNAMIC = [`${FRONTEND}/buscar/`, `${FRONTEND}/sistema/`, `${FRONTEND}/vista-previa/`]
+const DYNAMIC = [
+  `${FRONTEND}/buscar/`,
+  `${FRONTEND}/sistema/`,
+  `${FRONTEND}/vista-previa/`,
+  // Las dos rutas del proxy para las direcciones desconocidas.
+  `${FRONTEND}/slug-conocido/`,
+  `${FRONTEND}/no-existe/`,
+]
 
 const publicFiles = files(FRONTEND).filter(
   (path) => /\.tsx?$/.test(path) && !DYNAMIC.some((dynamic) => path.startsWith(dynamic)),

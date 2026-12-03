@@ -18,6 +18,9 @@ export const RESERVED_SLUGS: readonly string[] = [
   'buscar',
   // La tarjeta de la marca al compartir (src/app/(frontend)/og/route.ts).
   'og',
+  // Las dos rutas con las que el proxy resuelve una dirección desconocida (src/proxy.ts).
+  'slug-conocido',
+  'no-existe',
 ]
 
 /** Slug plano en ASCII: minúsculas, cifras y guiones sueltos, sin guiones en los extremos. */

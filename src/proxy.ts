@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 import { NOINDEX_HEADER, isDevEnvironment } from '@/lib/dev-gate/dev-gate'
 import { gonePage } from '@/lib/redirects/gone-page'
+import { isSlugCandidate } from '@/lib/redirects/known-slugs'
 import { lookupLegacyUrl } from '@/lib/redirects/table'
 import { canonicalHostRedirect } from '@/lib/site/canonical-host'
 import { siteUrl } from '@/lib/site/origin'
@@ -15,9 +16,15 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 // - Las URL antiguas de Squarespace (src/lib/redirects/table.ts): redirección directa a la
 //   página nueva (301, o 307 en una sección que aún cambia) o 410. La tabla es un Map en
 //   memoria: una búsqueda por petición, sin base.
+// - Una dirección de primer nivel que no es de ninguna página va a /no-existe, un 404 que no se
+//   guarda: /[slug] es ISR y Next guardaría una entrada en disco por cada dirección inventada.
 // - En el entorno dev, que es público pero no se indexa: noindex en cada respuesta.
-export function proxy(request: NextRequest) {
-  const response = canonicalHostResponse(request) ?? legacyResponse(request) ?? NextResponse.next()
+export async function proxy(request: NextRequest) {
+  const response =
+    canonicalHostResponse(request) ??
+    legacyResponse(request) ??
+    (await unknownSlugResponse(request)) ??
+    NextResponse.next()
   if (isDevEnvironment(process.env)) response.headers.set('X-Robots-Tag', NOINDEX_HEADER)
   return response
 }
@@ -30,6 +37,28 @@ function canonicalHostResponse(request: NextRequest): NextResponse | null {
     siteUrl(process.env, request.nextUrl.origin),
   )
   return target ? NextResponse.redirect(target, 301) : null
+}
+
+/**
+ * Pregunta a /slug-conocido (en caché, caducada por las etiquetas de las páginas) si hay algo
+ * en la dirección. Si no hay respuesta, sigue a la página, que sabe qué hacer: un fallo aquí
+ * nunca tumba una página.
+ */
+async function unknownSlugResponse(request: NextRequest): Promise<NextResponse | null> {
+  const slug = isSlugCandidate(request.nextUrl.pathname)
+  if (!slug) return null
+  // Al propio servidor, no al host público (que pasaría por la CDN).
+  const port = process.env.PORT || request.nextUrl.port || '3000'
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/slug-conocido?slug=${slug}`, {
+      signal: AbortSignal.timeout(2000),
+    })
+    const { known } = (await res.json()) as { known?: boolean }
+    if (known !== false) return null
+  } catch {
+    return null
+  }
+  return NextResponse.rewrite(new URL('/no-existe', request.nextUrl))
 }
 
 function legacyResponse(request: NextRequest): NextResponse | null {

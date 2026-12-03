@@ -58,6 +58,13 @@ export const E2E_PANEL_USER_5 = {
   role: 'admin' as const,
 }
 
+/** La sexta, para el límite de la vista previa y las páginas guardadas (cache-paginas.spec.ts). */
+export const E2E_PANEL_USER_6 = {
+  email: 'e2e-cache@torrentearcano.test',
+  password: 'e2e-clave-solo-local-6',
+  role: 'admin' as const,
+}
+
 export const seedGuide = {
   slug: 'seis-pies-bajo-tierra',
   title: 'Seis pies bajo tierra',
@@ -333,6 +340,7 @@ export async function seedGuides(payload: Payload): Promise<void> {
     E2E_PANEL_USER_3,
     E2E_PANEL_USER_4,
     E2E_PANEL_USER_5,
+    E2E_PANEL_USER_6,
   ]) {
     const users = await payload.count({
       collection: 'users',

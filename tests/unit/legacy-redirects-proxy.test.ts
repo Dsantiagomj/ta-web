@@ -19,16 +19,16 @@ describe('proxy y la tabla de URL antiguas', () => {
     vi.unstubAllEnvs()
   })
 
-  it('una URL movida da un 301 directo a su página, sin la query', () => {
-    const response = proxy(request('/home?format=json'))
+  it('una URL movida da un 301 directo a su página, sin la query', async () => {
+    const response = await proxy(request('/home?format=json'))
 
     expect(response.status).toBe(301)
     expect(response.headers.get('location')).toBe('http://localhost:3000/')
   })
 
-  it('el Location lleva el origen público, no el host interno del proxy de Railway', () => {
+  it('el Location lleva el origen público, no el host interno del proxy de Railway', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://www.torrentearcano.com')
-    const response = proxy(new NextRequest('http://10.0.0.5:8080/metalogro-astrub'))
+    const response = await proxy(new NextRequest('http://10.0.0.5:8080/metalogro-astrub'))
 
     expect(response.status).toBe(301)
     expect(response.headers.get('location')).toBe(
@@ -36,29 +36,29 @@ describe('proxy y la tabla de URL antiguas', () => {
     )
   })
 
-  it('un esbozo redirige con 301 desde el corte', () => {
-    const response = proxy(request('/no-hay-cosa-mas-sana-que-una-manzana'))
+  it('un esbozo redirige con 301 desde el corte', async () => {
+    const response = await proxy(request('/no-hay-cosa-mas-sana-que-una-manzana'))
 
     expect(response.status).toBe(301)
     expect(response.headers.get('location')).toBe('http://localhost:3000/un-ciudadano-modelo')
   })
 
-  it('un metalogro va al ancla de su panel en /metalogros', () => {
-    const response = proxy(request('/metalogro-astrub'))
+  it('un metalogro va al ancla de su panel en /metalogros', async () => {
+    const response = await proxy(request('/metalogro-astrub'))
 
     expect(response.status).toBe(301)
     expect(response.headers.get('location')).toBe('http://localhost:3000/metalogros#astrub')
   })
 
-  it('tolera mayúsculas y la barra final', () => {
-    const response = proxy(request('/Logros/'))
+  it('tolera mayúsculas y la barra final', async () => {
+    const response = await proxy(request('/Logros/'))
 
     expect(response.status).toBe(301)
     expect(response.headers.get('location')).toBe('http://localhost:3000/metalogros')
   })
 
   it('una URL desaparecida da 410 con la página en español', async () => {
-    const response = proxy(request('/cart'))
+    const response = await proxy(request('/cart'))
 
     expect(response.status).toBe(410)
     expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8')
@@ -66,23 +66,23 @@ describe('proxy y la tabla de URL antiguas', () => {
     expect(await response.text()).toBe(gonePage())
   })
 
-  it('lo que no está en la tabla sigue hasta la página', () => {
-    const response = proxy(request('/aprendizaje-escudero'))
+  it('lo que no está en la tabla sigue hasta la página', async () => {
+    const response = await proxy(request('/aprendizaje-escudero'))
 
     expect(response.status).toBe(200)
     expect(response.headers.get('x-middleware-next')).toBe('1')
   })
 
-  it('en dev el 301 y el 410 también llevan noindex', () => {
+  it('en dev el 301 y el 410 también llevan noindex', async () => {
     vi.stubEnv('APP_ENV', 'dev')
 
-    expect(proxy(request('/home')).headers.get('x-robots-tag')).toBe(NOINDEX_HEADER)
-    expect(proxy(request('/cart')).headers.get('x-robots-tag')).toBe(NOINDEX_HEADER)
+    expect((await proxy(request('/home'))).headers.get('x-robots-tag')).toBe(NOINDEX_HEADER)
+    expect((await proxy(request('/cart'))).headers.get('x-robots-tag')).toBe(NOINDEX_HEADER)
   })
 })
 
 describe('gonePage', () => {
-  it('es una página corta en español, sin hojas de estilo ni scripts externos', () => {
+  it('es una página corta en español, sin hojas de estilo ni scripts externos', async () => {
     const html = gonePage()
 
     expect(html).toMatch(/^<!doctype html>/i)
@@ -96,24 +96,24 @@ describe('gonePage', () => {
 })
 
 describe('el aspecto del 410', () => {
-  it('va a la izquierda, con los márgenes del sitio, no en una columna centrada', () => {
+  it('va a la izquierda, con los márgenes del sitio, no en una columna centrada', async () => {
     const html = gonePage()
     expect(html).not.toMatch(/margin:\s*0 auto/)
     expect(html).toMatch(/max-width:62ch/)
   })
 
-  it('no pide Montserrat por su nombre: la página no carga fuentes, usa las del sistema', () => {
+  it('no pide Montserrat por su nombre: la página no carga fuentes, usa las del sistema', async () => {
     expect(gonePage()).not.toMatch(/Montserrat/)
     expect(gonePage()).toMatch(/system-ui/)
   })
 
-  it('«Volver a la portada» es el botón principal relleno', () => {
+  it('«Volver a la portada» es el botón principal relleno', async () => {
     expect(gonePage()).toMatch(/<a class="btn" href="\/">Volver a la portada<\/a>/)
   })
 })
 
 describe('los colores del 410', () => {
-  it('son los de cada tema gratis en theme.css, en los dos modos', () => {
+  it('son los de cada tema gratis en theme.css, en los dos modos', async () => {
     const palette = readPalette(readFileSync('src/styles/theme.css', 'utf8'))
     for (const theme of FREE_THEMES) {
       for (const mode of MODES) {
@@ -129,12 +129,12 @@ describe('los colores del 410', () => {
     }
   })
 
-  it('sin cookie es Amakna oscuro, el tema por defecto', () => {
+  it('sin cookie es Amakna oscuro, el tema por defecto', async () => {
     expect(gonePage()).toContain(`background:${GONE_COLORS['amakna-dark'].bg}`)
   })
 
-  it('sigue el modo y el tema del visitante', () => {
-    const response = proxy(
+  it('sigue el modo y el tema del visitante', async () => {
+    const response = await proxy(
       new NextRequest('http://localhost:3000/cart', {
         headers: { cookie: 'ta-mode=light; ta-theme=bonta' },
       }),
@@ -142,8 +142,8 @@ describe('los colores del 410', () => {
     return response.text().then((html) => expect(html).toBe(gonePage('light', 'bonta')))
   })
 
-  it('el Ocre, gratis, pinta el Ocre como el resto del sitio', () => {
-    const response = proxy(
+  it('el Ocre, gratis, pinta el Ocre como el resto del sitio', async () => {
+    const response = await proxy(
       new NextRequest('http://localhost:3000/cart', { headers: { cookie: 'ta-theme=ocre' } }),
     )
     return response.text().then((html) => expect(html).toBe(gonePage('dark', 'ocre')))
