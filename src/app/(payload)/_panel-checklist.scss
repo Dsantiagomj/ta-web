@@ -1,0 +1,254 @@
+/*
+ * El editor de checklists (odd/tasks/panel-escritura.md, S4): la ayuda de cada tipo de tramo, los
+ * deslizadores del PNJ, la tarjeta del índice de prueba y «Así se verá» de un paso. Sin
+ * animaciones: nada que apagar con prefers-reduced-motion.
+ */
+
+/* Bajo el tipo de un tramo: qué hace y cómo se llamaba. */
+.ta-kind-help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+}
+
+.ta-kind-help__was {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--theme-elevation-100);
+  color: var(--ta-muted);
+  font-size: 0.75rem;
+  font-style: normal;
+}
+
+/* Un porcentaje del encuadre del PNJ como deslizador. */
+.ta-slider {
+  max-width: 28rem;
+  margin-bottom: 18px;
+}
+
+.ta-slider__head {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.ta-slider__head output {
+  color: var(--ta-ink);
+  font-family: var(--ta-font-ui);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ta-slider__usual {
+  color: var(--ta-muted);
+  font-size: 0.8125rem;
+}
+
+.ta-slider__range {
+  width: 100%;
+  accent-color: var(--ta-accent);
+}
+
+.ta-slider__range:focus-visible {
+  outline: 2px solid var(--ta-accent);
+  outline-offset: 3px;
+}
+
+/* La tarjeta del índice como quedará (3:4, como el cartel de /checklists). */
+.ta-card-preview {
+  width: min(100%, 13rem);
+  margin: 0 0 18px;
+}
+
+.ta-card-preview__k {
+  margin: 0 0 8px;
+  color: var(--ta-muted);
+  font-family: var(--ta-font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ta-card-preview__card {
+  --ta-card-color: var(--ta-accent);
+
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 2px solid var(--ta-card-color);
+  border-radius: 14px;
+  background: var(--theme-elevation-100);
+  box-shadow: 0 0 18px color-mix(in oklab, var(--ta-card-color) 35%, transparent);
+}
+
+.ta-card-preview__scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* El PNJ asoma por detrás, a la derecha, y se funde hacia abajo: top, right y height llegan en
+   % de la tarjeta, como las variables de la tarjeta real. */
+.ta-card-preview__npc {
+  position: absolute;
+  top: var(--npc-t);
+  right: var(--npc-r);
+  height: var(--npc-h);
+  z-index: 1;
+  pointer-events: none;
+  mask-image: linear-gradient(0deg, transparent 4%, #000 40%);
+}
+
+.ta-card-preview__npc img,
+.ta-card-preview__npc svg {
+  width: auto;
+  height: 100%;
+  max-width: none;
+}
+
+.ta-card-preview__npc svg {
+  fill: var(--theme-elevation-400);
+}
+
+.ta-card-preview__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(180deg, transparent 50%, color-mix(in oklab, #000 78%, transparent));
+}
+
+.ta-card-preview__name {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  z-index: 3;
+  display: grid;
+  color: #fff;
+  font-family: var(--ta-font-ui);
+  font-weight: 600;
+  text-shadow: 0 1px 3px #000;
+}
+
+.ta-card-preview__name small {
+  color: var(--ta-card-color);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* «Así se verá» del paso abierto: compacto, con su propio desplazamiento si el texto es largo. */
+.ta-sp {
+  max-height: 22rem;
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  overflow-y: auto;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 14px;
+  background: var(--theme-elevation-50);
+  color: var(--theme-elevation-800);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.ta-sp p {
+  margin: 0 0 8px;
+}
+
+.ta-sp__label,
+.ta-sp__k {
+  color: var(--ta-muted);
+  font-family: var(--ta-font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ta-sp__top {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.ta-sp__top > span:last-child {
+  display: grid;
+}
+
+.ta-sp__top strong {
+  color: var(--ta-ink);
+  font-family: var(--ta-font-ui);
+}
+
+.ta-sp__top small {
+  color: var(--ta-muted);
+}
+
+.ta-sp__ban {
+  display: grid;
+  min-width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--ta-accent) 18%, var(--theme-input-bg));
+  color: var(--ta-ink);
+  font-family: var(--ta-font-ui);
+  font-weight: 700;
+}
+
+.ta-sp__empty {
+  color: var(--ta-muted);
+}
+
+/* Un recuadro por tipo, con el color de su borde izquierdo como en la web. */
+.ta-sp__note,
+.ta-sp__tip,
+.ta-sp__must,
+.ta-sp__resolve {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--theme-elevation-400);
+  border-radius: 6px;
+  background: var(--theme-input-bg);
+}
+
+.ta-sp__note {
+  border-left-color: var(--theme-success-500, #3b82f6);
+}
+
+.ta-sp__tip,
+.ta-sp__resolve {
+  border-left-color: var(--theme-success-500, #22a06b);
+}
+
+.ta-sp__must {
+  border-left-color: var(--theme-warning-500, #d99a1d);
+}
+
+/* La misión de un paso, o la que deja a medias un tramo, con la línea de dónde se cierra. */
+.ta-sp__mq {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 8px;
+  background: var(--theme-input-bg);
+}
+
+.ta-sp__mq small {
+  color: var(--ta-muted);
+}
+
+.ta-sp__stop {
+  color: var(--theme-error-500, #d1495b);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}

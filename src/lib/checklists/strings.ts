@@ -13,13 +13,33 @@ export const checklistIndexStrings = {
 
 export const checklistStrings = {
   segmentKinds: {
-    plain: 'Normal',
-    stop: 'Detente aquí',
-    resolve: 'Aquí se resuelve',
+    plain: 'Texto',
+    stop: 'Dejar una misión a medias',
+    resolve: 'Terminar misiones pendientes',
     note: 'Nota',
     tip: 'Consejo',
     must: 'Hay que hacerlo',
     includes: 'Incluye',
+  },
+  /**
+   * Lo que hace cada tipo de trozo de texto y, si el nombre cambió, cómo se llamaba (`was`):
+   * Torre lo ve bajo el selector mientras aprende los nombres nuevos. Es solo del panel: la
+   * página pública pinta cada tipo a su manera y no lee estos textos.
+   */
+  segmentKindGuide: {
+    plain: { help: 'Un párrafo del paso, tal cual.', was: 'Normal' },
+    stop: {
+      help: 'Avanza una misión hasta un objetivo y para. Otro paso la termina después.',
+      was: 'Detente aquí',
+    },
+    resolve: {
+      help: 'Termina misiones que otros pasos dejaron a medias.',
+      was: 'Aquí se resuelve',
+    },
+    note: { help: 'Un recuadro azul con algo que conviene saber.' },
+    tip: { help: 'Un recuadro verde con un truco para ir más rápido.' },
+    must: { help: 'Un recuadro ámbar con algo que no te puedes saltar.' },
+    includes: { help: 'Lo que incluye el paso, en un recuadro.' },
   },
   kinds: {
     steps: 'Pasos de una guía',
@@ -49,6 +69,95 @@ export const checklistStrings = {
     all: 'Completo',
     some: 'Solo algunas misiones',
     upto: 'Hasta una misión',
+  },
+  /** Lo de la pantalla de edición (odd/tasks/panel-escritura.md, S4). */
+  panel: {
+    context: {
+      /** El nombre del campo, que el formulario no pinta: la tarjeta lleva su propio título. */
+      label: 'Dónde se ve',
+      kind: 'Checklist',
+      shows: [
+        { text: 'su página {path}', path: '/{slug}' },
+        { text: 'el índice {path}', path: '/checklists' },
+        { text: 'el menú Dofus' },
+      ],
+    },
+    tabs: {
+      steps: {
+        label: 'Pasos',
+        description:
+          'Los pasos en el orden en que se juegan. Abre uno y mira a la derecha de su texto cómo queda en la web.',
+      },
+      prerequisites: {
+        label: 'Antes de empezar',
+        description: 'Lo que hay que tener hecho antes del paso 1.',
+      },
+      card: {
+        label: 'Tarjeta del índice',
+        description:
+          'Cómo sale esta checklist en el índice /checklists. Mueve los controles y mira la tarjeta.',
+      },
+      settings: {
+        label: 'Ajustes',
+        description: 'Lo que cambia poco. Lo técnico está plegado abajo.',
+      },
+    },
+    settingsTechnical: 'enlace a Squarespace',
+    stepRelationTab: 'Relación con otros pasos',
+    stepRelationDescription:
+      'Las misiones que este paso deja a medias o hace avanzar, y los pasos donde se terminan.',
+    relationNote: {
+      title: 'Misiones que siguen en otro paso.',
+      text:
+        'Se eligen de la lista, por número y nombre. Por ejemplo: este paso deja «El alegre ' +
+        'retirado» a medias y se termina en el paso 11.',
+    },
+    kindCards: {
+      steps: {
+        help: 'Pasos en orden con misiones, objetos y jefes. Nebuloso, Silvestre, Hielos.',
+      },
+      souls: {
+        help: 'Una lista de monstruos que capturar, sacada de una misión. Ocre.',
+      },
+    },
+    ambienceCards: {
+      egg: { help: 'Lo normal. También si lo dejas sin tocar.' },
+      snow: { help: 'Copos cayendo.' },
+      forest: { help: 'Un bosque de noche.' },
+      theme: { help: 'Cambian con el tema que elige el visitante.' },
+    },
+    /** El encuadre del PNJ de la tarjeta: lo de siempre cuando el campo está vacío. */
+    npcSliders: {
+      npcHeight: { label: 'Tamaño', help: 'Alto del PNJ respecto a la tarjeta.', fallback: 52 },
+      npcRight: {
+        label: 'Hacia la derecha',
+        help: 'Negativo: se sale por el borde derecho, como recortado.',
+        fallback: -14,
+      },
+      npcTop: { label: 'Altura', help: 'Distancia desde arriba.', fallback: 9 },
+    },
+    slider: {
+      usual: 'el de siempre',
+      reset: 'Usar el de siempre',
+      value: (n: number) => `${n} %`,
+    },
+    cardPreview: {
+      label: 'Así se verá en /checklists',
+      noScene: 'Sin escena: la tarjeta sale sin fondo.',
+      help: 'La tarjeta real recorta la escena por los lados y funde el PNJ hacia abajo.',
+    },
+    stepPreview: {
+      label: 'Así se verá',
+      empty: 'Escribe el texto del paso y aquí lo verás.',
+      step: (n: number) => `Paso ${n}`,
+      text: 'Texto de la guía',
+      quests: 'Misiones',
+      closesAt: (n: number) => `se cierra en el ${n}`,
+      quest: (id: number) => `Misión #${id}`,
+      tip: 'Consejo.',
+      must: 'Hay que hacerlo.',
+      includes: 'Incluye:',
+    },
   },
   admin: {
     nameDescription: 'El nombre de la checklist, como sale en su página y en el menú.',
@@ -105,15 +214,16 @@ export const checklistStrings = {
     prerequisitesDescription: 'Lo que hay que tener antes de empezar, por grupos.',
     prerequisitesIntroDescription: 'El texto sobre las listas de prerrequisitos.',
     prerequisiteKeyDescription:
-      'Guarda lo que cada persona marcó. Se escribe al crear la fila y luego queda fija: ' +
-      'otra clave borraría esas marcas.',
+      'Guarda lo que cada persona marcó en esta fila. Se escribe al crear la fila y luego ' +
+      'queda fija: otra clave borraría esas marcas. Hazla corta y sin espacios, como llegada-cania.',
     stepsDescription: 'Los pasos de la guía, en tu orden.',
     stepIdDescription:
       'Guarda el progreso de cada persona en este paso. Se crea al guardar y no cambia.',
     stepIdCopyLabel: 'el identificador del paso',
     segmentsDescription:
-      'El texto del paso, por tramos y en orden. Un tramo «Detente aquí» dice hasta dónde ' +
-      'avanzar una misión; uno «Aquí se resuelve» termina las misiones que otros pasos dejaron a medias.',
+      'El texto del paso, por tramos y en orden. Cada tramo tiene un tipo que cambia cómo se ve: ' +
+      '«Dejar una misión a medias» dice hasta dónde avanzar una misión; «Terminar misiones ' +
+      'pendientes» termina las que otros pasos dejaron a medias.',
     segmentGuideDescription:
       'Para una misión que no está en DofusDB, como «Misión: Hablar con el dios Xelor»: el ' +
       'texto del tramo enlaza esta guía. Sin publicar, el texto sale sin enlace.',
@@ -125,7 +235,7 @@ export const checklistStrings = {
     stopLineDescription:
       'El texto de la parada dentro de la misión, si no es el del tramo. Vacío: el del tramo.',
     stopResumeLineDescription:
-      'El texto dentro de la misión cuando el paso se resuelve en sí mismo, si no es el de su tramo «Aquí se resuelve».',
+      'El texto dentro de la misión cuando el paso se resuelve en sí mismo, si no es el de su tramo «Terminar misiones pendientes».',
     stopMoreDescription:
       'Otras misiones u objetivos donde para este mismo texto, cuando son varios.',
     stopObjectiveDescription:
@@ -138,7 +248,8 @@ export const checklistStrings = {
       'Esta misión no tiene objetivos guardados todavía: refresca los datos de DofusDB',
     closesDescription: 'Los pasos cuyas misiones termina este tramo.',
     stepClosesDescription:
-      'Los pasos cuyas misiones termina este paso sin un tramo «Aquí se resuelve». Con ese tramo, van en él.',
+      'Los pasos cuyas misiones termina este paso sin un tramo «Terminar misiones pendientes». ' +
+      'Con ese tramo, van en él.',
     stepUpdatesDescription:
       'Los pasos cuyas misiones avanza este sin terminarlas. En ellos sale «Se retoma en el paso N».',
     stepRefUnknown: (stepId: string) =>

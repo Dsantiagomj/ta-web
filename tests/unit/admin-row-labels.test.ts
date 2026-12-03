@@ -94,9 +94,11 @@ describe('segmentRowLabel', () => {
 
   it('un tramo especial dice su tipo', () => {
     expect(segmentRowLabel({ kind: 'stop', text: 'Para tras la pelea.' }, 1)).toBe(
-      'Tramo 2 (Detente aquí): Para tras la pelea.',
+      'Tramo 2 (Dejar una misión a medias): Para tras la pelea.',
     )
-    expect(segmentRowLabel({ kind: 'resolve', text: '' }, 2)).toBe('Tramo 3 (Aquí se resuelve)')
+    expect(segmentRowLabel({ kind: 'resolve', text: '' }, 2)).toBe(
+      'Tramo 3 (Terminar misiones pendientes)',
+    )
   })
 })
 

@@ -63,7 +63,7 @@ describe('etiquetas de las filas', () => {
     row.data = { kind: 'stop', text: 'Para tras la pelea.' }
     row.rowNumber = 0
     expect(renderToStaticMarkup(<SegmentLabel />)).toContain(
-      'Tramo 1 (Detente aquí): Para tras la pelea.',
+      'Tramo 1 (Dejar una misión a medias): Para tras la pelea.',
     )
   })
 

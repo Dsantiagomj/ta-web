@@ -6,7 +6,7 @@ import { validateColor } from '../lib/dofus-guides/color'
 import { checklistStrings } from '../lib/checklists/strings'
 import { assignStepIds, type StepIdentity } from '../lib/checklists/step-ids'
 import { stateField } from './achievement-fields'
-import { placeInTabs } from './field-tabs'
+import { foldTechnical, placeInTabs } from './field-tabs'
 import {
   validateClosedSteps,
   validateNeedItem,
@@ -39,6 +39,7 @@ import { pagePreview, withPublishStatus } from '../lib/admin/live-preview'
 import { contentDateField, trackContentDate } from './content-date'
 
 const s = checklistStrings.admin
+const ui = checklistStrings.panel
 const rows = panelStrings.rowLabels
 
 type SiblingData = { kind?: unknown; mode?: unknown } | undefined
@@ -77,6 +78,11 @@ type PointAdmin = { description: string; condition?: Condition }
 // Los selectores del panel (A-19): pasos por su nombre y objetivos por su texto.
 const STEP_REF_FIELD = '/components/admin/StepRefField#StepRefField'
 const STOP_OBJECTIVE_FIELD = '/components/admin/StopObjectiveField#StopObjectiveField'
+const SEGMENT_KIND_HELP = '/components/checklist-admin/SegmentKindHelp#SegmentKindHelp'
+const STEP_PREVIEW = '/components/checklist-admin/StepPreview#StepPreview'
+const CARD_PREVIEW = '/components/checklist-admin/CardPreview#CardPreview'
+const NPC_SLIDER = '/components/checklist-admin/NpcSlider#NpcSlider'
+const OPTION_CARDS = '/components/admin/OptionCards#OptionCards'
 const stopPointFields = (
   admin: (description: string) => PointAdmin,
   questValidate?: typeof validateSegmentQuest,
@@ -138,6 +144,8 @@ const segmentFields: Field[] = [
       value,
       label: checklistStrings.segmentKinds[value],
     })),
+    // Bajo el select: qué hace el tipo elegido y cómo se llamaba antes.
+    admin: { components: { Description: SEGMENT_KIND_HELP } },
   },
   { name: 'text', label: 'Texto', type: 'textarea', required: true, localized: true },
   {
@@ -315,6 +323,19 @@ const stepFieldList: Field[] = [
       components: rowLabel('SegmentLabel'),
     },
     fields: segmentFields,
+  },
+  {
+    // Explica la pestaña una vez, en lugar de repetirlo en cada campo.
+    name: 'relationNote',
+    type: 'ui',
+    admin: {
+      components: {
+        Field: {
+          path: '/components/admin/PanelNote#PanelNote',
+          clientProps: { title: ui.relationNote.title, text: ui.relationNote.text },
+        },
+      },
+    },
   },
   {
     name: 'closes',
@@ -511,14 +532,96 @@ const [legacyNumber, ...visibleStepFields] = stepFieldList
 // placeInTabs para si un campo del paso se queda sin pestaña.
 const stepFields: Field[] = [
   legacyNumber,
+  {
+    // «Así se verá» del paso abierto, sobre sus pestañas: lee el formulario y no guarda nada.
+    name: 'preview',
+    type: 'ui',
+    admin: { components: { Field: STEP_PREVIEW } },
+  },
   placeInTabs(visibleStepFields, [
-    { label: tabsOf.text, names: ['section', 'zone', 'segments', 'closes', 'updates', 'note'] },
+    { label: tabsOf.text, names: ['section', 'zone', 'segments', 'note'] },
     { label: tabsOf.quests, names: ['quests', 'achievements', 'bosses', 'dofus'] },
     { label: tabsOf.needs, names: ['needs'] },
+    {
+      label: ui.stepRelationTab,
+      description: ui.stepRelationDescription,
+      names: ['relationNote', 'closes', 'updates'],
+    },
     { label: tabsOf.images, names: ['banner', 'icon', 'figure'] },
   ]),
   technicalFields,
 ]
+
+// Lo que va en «Datos técnicos» de Ajustes: la dirección, el orden y el enlace antiguo.
+const TECHNICAL_NAMES = ['legacyHref']
+
+// Obligatorios y sin relleno automático: a la vista al crear una checklist, el nombre arriba de
+// las pestañas y la dirección en la barra lateral, nunca plegados en otra pestaña.
+const ALWAYS_VISIBLE = ['name', 'slug']
+
+/**
+ * Las cuatro pestañas del documento (S4): Pasos, Antes de empezar, Tarjeta del índice y Ajustes.
+ * Lo técnico de Ajustes va en un desplegable cerrado al final. Solo coloca campos en el panel:
+ * ninguna pestaña ni desplegable tiene nombre, así que lo guardado no cambia.
+ */
+function documentTabs(fields: Field[]): Field[] {
+  const { tabs } = ui
+  const named = (name: string) => fields.find((field) => 'name' in field && field.name === name)!
+  const inTabs = fields.filter((field) => !('name' in field && ALWAYS_VISIBLE.includes(field.name)))
+  const placed = placeInTabs(inTabs, [
+    {
+      label: tabs.steps.label,
+      description: tabs.steps.description,
+      names: ['stepOutline', 'steps', 'completedBy'],
+    },
+    {
+      label: tabs.prerequisites.label,
+      description: tabs.prerequisites.description,
+      names: ['prerequisites'],
+    },
+    { label: tabs.card.label, description: tabs.card.description, names: ['card'] },
+    {
+      label: tabs.settings.label,
+      description: tabs.settings.description,
+      names: [
+        'description',
+        'dofusGuide',
+        'kind',
+        'ambience',
+        'soulsQuest',
+        'soulOverrides',
+        'order',
+        ...TECHNICAL_NAMES,
+      ],
+    },
+  ])
+  const settings = placed.tabs[3]!
+  const isTechnical = (field: Field) => 'name' in field && TECHNICAL_NAMES.includes(field.name)
+  settings.fields = [
+    ...settings.fields.filter((field) => !isTechnical(field)),
+    foldTechnical(ui.settingsTechnical, TECHNICAL_NAMES.map(named)),
+  ]
+  return [named('name'), placed, named('slug')]
+}
+
+/**
+ * Un porcentaje del encuadre del PNJ como deslizador: el mismo campo numérico, con los mismos
+ * límites, y lo de siempre cuando está vacío (checklists-index.css).
+ */
+function npcSlider(name: 'npcHeight' | 'npcRight' | 'npcTop', min: number, max: number): Field {
+  const slider = ui.npcSliders[name]
+  return {
+    name,
+    label: slider.label,
+    type: 'number',
+    min,
+    max,
+    admin: {
+      description: slider.help,
+      components: { Field: { path: NPC_SLIDER, clientProps: { fallback: slider.fallback } } },
+    },
+  }
+}
 
 // Las checklists de Torre: los pasos de cada Dofus, en su orden. Son de Torre, con
 // borradores; el progreso de cada persona va por el stepId de cada paso.
@@ -557,333 +660,349 @@ export const Checklists: CollectionConfig = {
   },
   fields: withPublishStatus([
     {
-      name: 'name',
-      label: 'Nombre',
-      type: 'text',
-      required: true,
-      localized: true,
-      admin: { description: s.nameDescription },
-    },
-    {
-      // Sin traducir: la URL es la misma en todos los idiomas. Comparte /<slug> con las guías.
-      name: 'slug',
-      label: SLUG_LABEL,
-      type: 'text',
-      required: true,
-      unique: true,
-      index: true,
-      validate: validateSlug,
-      admin: slugAdmin(s.slugDescription),
-    },
-    { ...stateField, admin: { ...stateField.admin, description: s.stateDescription } },
-    {
-      // Una checklist de pasos (una guía) o de almas (el Ocre): las almas salen de la misión.
-      name: 'kind',
-      label: 'Tipo de checklist',
-      type: 'select',
-      // Vacío es una de pasos: lo que ya había no cambia.
-      defaultValue: 'steps',
-      options: (['steps', 'souls'] as const).map((value) => ({
-        value,
-        label: checklistStrings.kinds[value],
-      })),
-      admin: { position: 'sidebar', description: s.kindDescription },
-    },
-    {
-      // Sustituye al reparto por el id antiguo (hielos nieva, silvestre tiene luciérnagas).
-      name: 'ambience',
-      label: 'Ambiente',
-      type: 'select',
-      defaultValue: 'egg',
-      options: (['egg', 'snow', 'forest', 'theme'] as const).map((value) => ({
-        value,
-        label: checklistStrings.ambiences[value],
-      })),
-      admin: { position: 'sidebar', description: s.ambienceDescription },
-    },
-    {
-      name: 'soulsQuest',
-      label: 'Misión de las almas',
-      type: 'relationship',
-      relationTo: 'quests',
-      admin: {
-        position: 'sidebar',
-        condition: (data) => data?.kind === 'souls',
-        description: s.soulsQuestDescription,
-      },
-    },
-    {
-      // Lo propio de un alma en esta lista (src/lib/checklists/souls.ts). Su nombre, nivel e
-      // imagen van en la corrección del monstruo, para que valga en toda la web.
-      name: 'soulOverrides',
-      label: 'Almas corregidas',
-      labels: { singular: 'Alma', plural: 'Almas' },
-      type: 'array',
-      admin: {
-        condition: (data) => data?.kind === 'souls',
-        description: s.soulOverridesDescription,
-        initCollapsed: true,
-        components: rowLabel('RelationRowLabel', {
-          singular: panelStrings.rowLabels.soul,
-          relationField: 'monster',
-          relationTo: 'monsters',
-        }),
-      },
-      fields: [
-        {
-          name: 'monster',
-          label: 'Monstruo',
-          type: 'relationship',
-          relationTo: 'monsters',
-          required: true,
-        },
-        { name: 'dungeon', label: 'Mazmorra', type: 'text', localized: true },
-        { name: 'zone', label: 'Subzona', type: 'text', localized: true },
-        { name: 'region', label: 'Región', type: 'text', localized: true },
-        { name: 'hidden', label: 'Ocultar en esta lista', type: 'checkbox' },
-      ],
-    },
-    {
-      name: 'legacyHref',
-      label: 'Enlace en Squarespace',
-      type: 'text',
-      validate: validateOptionalUrl,
-      admin: {
-        position: 'sidebar',
-        condition: (data) => data?.state === 'preparing',
-        description: s.legacyHrefDescription,
-      },
-    },
-    {
-      name: 'order',
-      label: 'Orden',
-      type: 'number',
-      required: true,
-      access: lockedOnceSet('order'),
-      admin: {
-        position: 'sidebar',
-        description: `${s.orderDescription} ${panelStrings.locks.order}`,
-      },
-    },
-    {
-      name: 'description',
-      label: 'Descripción',
-      type: 'textarea',
-      localized: true,
-      admin: { description: s.descriptionDescription },
-    },
-    {
-      name: 'dofusGuide',
-      label: 'Guía del Dofus',
-      type: 'relationship',
-      relationTo: 'dofus-guides',
-      admin: { description: s.dofusGuideDescription },
-    },
-    {
-      // La tarjeta del índice /checklists (DESIGN.md, Checklists index). El encuadre va en % de
-      // la tarjeta; lo que se deja vacío toma el de siempre (checklists-index.css).
-      name: 'card',
-      label: 'Tarjeta del índice',
-      type: 'group',
-      // En la barra lateral, con el estado y el orden: no empuja los pasos hacia abajo.
-      admin: { position: 'sidebar', description: s.card.description },
-      fields: [
-        {
-          name: 'scene',
-          label: 'Escena',
-          type: 'upload',
-          relationTo: 'media',
-          admin: { description: s.card.scene },
-        },
-        {
-          name: 'npc',
-          label: 'PNJ',
-          type: 'upload',
-          relationTo: 'media',
-          admin: { description: s.card.npc },
-        },
-        {
-          name: 'npcHeight',
-          label: 'Alto del PNJ (%)',
-          type: 'number',
-          min: 20,
-          max: 120,
-          admin: { description: s.card.npcHeight, placeholder: '52' },
-        },
-        {
-          name: 'npcRight',
-          label: 'Hacia fuera por la derecha (%)',
-          type: 'number',
-          min: -80,
-          max: 40,
-          admin: { description: s.card.npcRight, placeholder: '-14' },
-        },
-        {
-          name: 'npcTop',
-          label: 'Desde arriba (%)',
-          type: 'number',
-          min: -20,
-          max: 60,
-          admin: { description: s.card.npcTop, placeholder: '9' },
-        },
-        {
-          name: 'color',
-          label: 'Color',
-          type: 'text',
-          validate: validateColor,
-          admin: {
-            description: s.card.color,
-            className: 'ta-color',
-            // El campo de texto de Payload con el selector de color delante, como en las guías
-            // de Dofus (A-22).
-            components: {
-              Field: '/components/admin/ColorField#ColorField',
-              beforeInput: ['/components/admin/ColorField#ColorSwatch'],
-            },
-          },
-        },
-        {
-          name: 'crown',
-          label: 'Corona de huevos',
-          type: 'relationship',
-          relationTo: 'dofus-guides',
-          hasMany: true,
-          maxRows: 6,
-          admin: { description: s.card.crown },
-        },
-      ],
-    },
-    {
-      name: 'prerequisites',
-      label: 'Prerrequisitos',
-      type: 'group',
-      admin: { description: s.prerequisitesDescription },
-      fields: [
-        {
-          name: 'intro',
-          label: 'Introducción',
-          type: 'textarea',
-          localized: true,
-          admin: { description: s.prerequisitesIntroDescription },
-        },
-        {
-          name: 'groups',
-          label: 'Grupos',
-          labels: { singular: 'Grupo', plural: 'Grupos' },
-          type: 'array',
-          admin: {
-            components: rowLabel('TextRowLabel', { singular: rows.group, field: 'title' }),
-          },
-          fields: [
-            localizedText('title', 'Título'),
-            {
-              name: 'rows',
-              label: 'Filas',
-              labels: { singular: 'Fila', plural: 'Filas' },
-              type: 'array',
-              admin: {
-                components: rowLabel('TextRowLabel', { singular: rows.row, field: 'text' }),
-              },
-              fields: [
-                {
-                  name: 'key',
-                  label: 'Clave',
-                  type: 'text',
-                  required: true,
-                  // Se escribe al crear la fila y luego no cambia (A-23).
-                  hooks: { beforeChange: [keepSavedValue] },
-                  admin: {
-                    description: s.prerequisiteKeyDescription,
-                    components: { Field: LOCKED_ONCE_SAVED_FIELD },
-                  },
-                },
-                { name: 'text', label: 'Texto', type: 'text', required: true, localized: true },
-              ],
-            },
-          ],
-        },
-        {
-          name: 'notes',
-          label: 'Avisos',
-          labels: { singular: 'Aviso', plural: 'Avisos' },
-          type: 'array',
-          dbName: 'checklists_pre_notes',
-          admin: {
-            description: s.prerequisiteNotesDescription,
-            components: rowLabel('TextRowLabel', { singular: rows.note, field: 'title' }),
-          },
-          fields: [
-            localizedText('title', 'Título'),
-            { name: 'text', label: 'Texto', type: 'textarea', required: true, localized: true },
-          ],
-        },
-        needsField('needs', {
-          description: s.prerequisiteNeedsDescription,
-          dbName: 'checklists_pre_needs',
-          extra: [
-            {
-              name: 'prerequisite',
-              label: 'Prerrequisito',
-              type: 'text',
-              validate: validateNeedPrerequisite,
-              admin: { description: s.needPrerequisiteDescription },
-            },
-          ],
-        }),
-      ],
-    },
-    {
-      // El esquema que reordena los pasos con botones y con el teclado (A-18).
-      name: 'stepOutline',
-      label: panelStrings.stepOutline.label,
+      // La tarjeta de arriba: qué es el documento y dónde se ve (S2).
+      name: 'context',
+      label: ui.context.label,
       type: 'ui',
-      admin: { components: { Field: '/components/admin/StepOutline#StepOutline' } },
-    },
-    {
-      name: 'steps',
-      label: 'Pasos',
-      labels: { singular: 'Paso', plural: 'Pasos' },
-      type: 'array',
       admin: {
-        description: s.stepsDescription,
-        initCollapsed: true,
-        components: rowLabel('ChecklistStepLabel'),
-      },
-      fields: stepFields,
-    },
-    {
-      name: 'completedBy',
-      label: 'Misiones que se terminan solas',
-      labels: { singular: 'Misión', plural: 'Misiones' },
-      type: 'array',
-      admin: {
-        description: s.completedByDescription,
-        initCollapsed: true,
-        components: rowLabel('RelationRowLabel', {
-          singular: rows.quest,
-          relationField: 'quest',
-          relationTo: 'quests',
-        }),
-      },
-      fields: [
-        {
-          name: 'quest',
-          label: 'Misión',
-          type: 'relationship',
-          relationTo: 'quests',
-          required: true,
+        components: {
+          Field: {
+            path: '/components/admin/DocContext#DocContext',
+            clientProps: { kind: ui.context.kind, shows: ui.context.shows },
+          },
         },
-        {
-          name: 'by',
-          label: 'Se termina al terminar',
-          type: 'relationship',
-          relationTo: 'quests',
-          hasMany: true,
-          required: true,
-          admin: { description: s.completedByByDescription },
-        },
-      ],
+      },
     },
+    // El formulario por pestañas, con nombres de lo que ve quien lo lee. No tienen nombre: no
+    // cambian lo guardado. placeInTabs para si un campo se queda sin pestaña.
+    ...documentTabs([
+      {
+        name: 'name',
+        label: 'Nombre',
+        type: 'text',
+        required: true,
+        localized: true,
+        admin: { description: s.nameDescription },
+      },
+      {
+        // Sin traducir: la URL es la misma en todos los idiomas. Comparte /<slug> con las guías.
+        name: 'slug',
+        label: SLUG_LABEL,
+        type: 'text',
+        required: true,
+        unique: true,
+        index: true,
+        validate: validateSlug,
+        admin: slugAdmin(s.slugDescription),
+      },
+      {
+        // Una checklist de pasos (una guía) o de almas (el Ocre): las almas salen de la misión.
+        name: 'kind',
+        label: 'Tipo de checklist',
+        type: 'select',
+        // Vacío es una de pasos: lo que ya había no cambia.
+        defaultValue: 'steps',
+        options: (['steps', 'souls'] as const).map((value) => ({
+          value,
+          label: checklistStrings.kinds[value],
+        })),
+        admin: {
+          description: s.kindDescription,
+          components: {
+            Field: {
+              path: OPTION_CARDS,
+              clientProps: { cards: ui.kindCards },
+            },
+          },
+        },
+      },
+      {
+        // Sustituye al reparto por el id antiguo (hielos nieva, silvestre tiene luciérnagas).
+        name: 'ambience',
+        label: 'Ambiente',
+        type: 'select',
+        defaultValue: 'egg',
+        options: (['egg', 'snow', 'forest', 'theme'] as const).map((value) => ({
+          value,
+          label: checklistStrings.ambiences[value],
+        })),
+        admin: {
+          description: s.ambienceDescription,
+          components: {
+            Field: {
+              path: OPTION_CARDS,
+              clientProps: { cards: ui.ambienceCards },
+            },
+          },
+        },
+      },
+      {
+        name: 'soulsQuest',
+        label: 'Misión de las almas',
+        type: 'relationship',
+        relationTo: 'quests',
+        admin: {
+          condition: (data) => data?.kind === 'souls',
+          description: s.soulsQuestDescription,
+        },
+      },
+      {
+        // Lo propio de un alma en esta lista (src/lib/checklists/souls.ts). Su nombre, nivel e
+        // imagen van en la corrección del monstruo, para que valga en toda la web.
+        name: 'soulOverrides',
+        label: 'Almas corregidas',
+        labels: { singular: 'Alma', plural: 'Almas' },
+        type: 'array',
+        admin: {
+          condition: (data) => data?.kind === 'souls',
+          description: s.soulOverridesDescription,
+          initCollapsed: true,
+          components: rowLabel('RelationRowLabel', {
+            singular: panelStrings.rowLabels.soul,
+            relationField: 'monster',
+            relationTo: 'monsters',
+          }),
+        },
+        fields: [
+          {
+            name: 'monster',
+            label: 'Monstruo',
+            type: 'relationship',
+            relationTo: 'monsters',
+            required: true,
+          },
+          { name: 'dungeon', label: 'Mazmorra', type: 'text', localized: true },
+          { name: 'zone', label: 'Subzona', type: 'text', localized: true },
+          { name: 'region', label: 'Región', type: 'text', localized: true },
+          { name: 'hidden', label: 'Ocultar en esta lista', type: 'checkbox' },
+        ],
+      },
+      {
+        name: 'legacyHref',
+        label: 'Enlace en Squarespace',
+        type: 'text',
+        validate: validateOptionalUrl,
+        admin: {
+          condition: (data) => data?.state === 'preparing',
+          description: s.legacyHrefDescription,
+        },
+      },
+      {
+        name: 'order',
+        label: 'Orden',
+        type: 'number',
+        required: true,
+        access: lockedOnceSet('order'),
+        admin: {
+          description: `${s.orderDescription} ${panelStrings.locks.order}`,
+        },
+      },
+      {
+        name: 'description',
+        label: 'Descripción',
+        type: 'textarea',
+        localized: true,
+        admin: { description: s.descriptionDescription },
+      },
+      {
+        name: 'dofusGuide',
+        label: 'Guía del Dofus',
+        type: 'relationship',
+        relationTo: 'dofus-guides',
+        admin: { description: s.dofusGuideDescription },
+      },
+      {
+        // La tarjeta del índice /checklists (DESIGN.md, Checklists index). El encuadre va en % de
+        // la tarjeta; lo que se deja vacío toma el de siempre (checklists-index.css).
+        name: 'card',
+        label: 'Tarjeta del índice',
+        type: 'group',
+        admin: { description: s.card.description },
+        fields: [
+          {
+            name: 'scene',
+            label: 'Escena',
+            type: 'upload',
+            relationTo: 'media',
+            admin: { description: s.card.scene },
+          },
+          {
+            name: 'npc',
+            label: 'PNJ',
+            type: 'upload',
+            relationTo: 'media',
+            admin: { description: s.card.npc },
+          },
+          {
+            // La tarjeta como quedará, con el encuadre de los deslizadores de debajo.
+            name: 'preview',
+            type: 'ui',
+            admin: { components: { Field: CARD_PREVIEW } },
+          },
+          npcSlider('npcHeight', 20, 120),
+          npcSlider('npcRight', -80, 40),
+          npcSlider('npcTop', -20, 60),
+          {
+            name: 'color',
+            label: 'Color',
+            type: 'text',
+            validate: validateColor,
+            admin: {
+              description: s.card.color,
+              className: 'ta-color',
+              // El campo de texto de Payload con el selector de color delante, como en las guías
+              // de Dofus (A-22).
+              components: {
+                Field: '/components/admin/ColorField#ColorField',
+                beforeInput: ['/components/admin/ColorField#ColorSwatch'],
+              },
+            },
+          },
+          {
+            name: 'crown',
+            label: 'Corona de huevos',
+            type: 'relationship',
+            relationTo: 'dofus-guides',
+            hasMany: true,
+            maxRows: 6,
+            admin: { description: s.card.crown },
+          },
+        ],
+      },
+      {
+        name: 'prerequisites',
+        label: 'Prerrequisitos',
+        type: 'group',
+        admin: { description: s.prerequisitesDescription },
+        fields: [
+          {
+            name: 'intro',
+            label: 'Introducción',
+            type: 'textarea',
+            localized: true,
+            admin: { description: s.prerequisitesIntroDescription },
+          },
+          {
+            name: 'groups',
+            label: 'Grupos',
+            labels: { singular: 'Grupo', plural: 'Grupos' },
+            type: 'array',
+            admin: {
+              components: rowLabel('TextRowLabel', { singular: rows.group, field: 'title' }),
+            },
+            fields: [
+              localizedText('title', 'Título'),
+              {
+                name: 'rows',
+                label: 'Filas',
+                labels: { singular: 'Fila', plural: 'Filas' },
+                type: 'array',
+                admin: {
+                  components: rowLabel('TextRowLabel', { singular: rows.row, field: 'text' }),
+                },
+                fields: [
+                  {
+                    name: 'key',
+                    label: 'Clave',
+                    type: 'text',
+                    required: true,
+                    // Se escribe al crear la fila y luego no cambia (A-23).
+                    hooks: { beforeChange: [keepSavedValue] },
+                    admin: {
+                      description: s.prerequisiteKeyDescription,
+                      components: { Field: LOCKED_ONCE_SAVED_FIELD },
+                    },
+                  },
+                  { name: 'text', label: 'Texto', type: 'text', required: true, localized: true },
+                ],
+              },
+            ],
+          },
+          {
+            name: 'notes',
+            label: 'Avisos',
+            labels: { singular: 'Aviso', plural: 'Avisos' },
+            type: 'array',
+            dbName: 'checklists_pre_notes',
+            admin: {
+              description: s.prerequisiteNotesDescription,
+              components: rowLabel('TextRowLabel', { singular: rows.note, field: 'title' }),
+            },
+            fields: [
+              localizedText('title', 'Título'),
+              { name: 'text', label: 'Texto', type: 'textarea', required: true, localized: true },
+            ],
+          },
+          needsField('needs', {
+            description: s.prerequisiteNeedsDescription,
+            dbName: 'checklists_pre_needs',
+            extra: [
+              {
+                name: 'prerequisite',
+                label: 'Prerrequisito',
+                type: 'text',
+                validate: validateNeedPrerequisite,
+                admin: { description: s.needPrerequisiteDescription },
+              },
+            ],
+          }),
+        ],
+      },
+      {
+        // El esquema que reordena los pasos con botones y con el teclado (A-18).
+        name: 'stepOutline',
+        label: panelStrings.stepOutline.label,
+        type: 'ui',
+        admin: { components: { Field: '/components/admin/StepOutline#StepOutline' } },
+      },
+      {
+        name: 'steps',
+        label: 'Pasos',
+        labels: { singular: 'Paso', plural: 'Pasos' },
+        type: 'array',
+        admin: {
+          description: s.stepsDescription,
+          initCollapsed: true,
+          components: rowLabel('ChecklistStepLabel'),
+        },
+        fields: stepFields,
+      },
+      {
+        name: 'completedBy',
+        label: 'Misiones que se terminan solas',
+        labels: { singular: 'Misión', plural: 'Misiones' },
+        type: 'array',
+        admin: {
+          description: s.completedByDescription,
+          initCollapsed: true,
+          components: rowLabel('RelationRowLabel', {
+            singular: rows.quest,
+            relationField: 'quest',
+            relationTo: 'quests',
+          }),
+        },
+        fields: [
+          {
+            name: 'quest',
+            label: 'Misión',
+            type: 'relationship',
+            relationTo: 'quests',
+            required: true,
+          },
+          {
+            name: 'by',
+            label: 'Se termina al terminar',
+            type: 'relationship',
+            relationTo: 'quests',
+            hasMany: true,
+            required: true,
+            admin: { description: s.completedByByDescription },
+          },
+        ],
+      },
+    ]),
+    // El estado y «En la web» se quedan en la barra lateral, a la vista en todas las pestañas.
+    { ...stateField, admin: { ...stateField.admin, description: s.stateDescription } },
     {
       // Lo que necesita la migración del progreso guardado en la checklist antigua: el
       // prefijo de sus claves, las del checklist clásico, la versión de la guía, la

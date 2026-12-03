@@ -1604,179 +1604,6 @@ export interface Checklist {
    * El nombre de la checklist, como sale en su página y en el menú.
    */
   name: string;
-  slug: string;
-  /**
-   * Publicada: se ve y se puede abrir. En preparación: sale en el menú sin página propia y enlaza a la checklist de Squarespace. Lo decides tú; la importación no lo cambia. Además, pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
-   */
-  state: 'published' | 'preparing';
-  /**
-   * Pasos de una guía, como el Silvestre, o las almas que pide una misión, como el Ocre.
-   */
-  kind?: ('steps' | 'souls') | null;
-  /**
-   * Las partículas detrás de la página. Vacío o sin tocar: motas del color de su Dofus.
-   */
-  ambience?: ('egg' | 'snow' | 'forest' | 'theme') | null;
-  /**
-   * La misión cuyas almas se marcan («La eterna cosecha»). Las almas salen de sus objetivos y de sus monstruos: no se escriben aquí.
-   */
-  soulsQuest?: (number | null) | Quest;
-  /**
-   * Opcional. Para un alma de esta lista con la mazmorra, la subzona o la región mal, o que no debe salir. Lo que dejes vacío sale de DofusDB. El nombre, el nivel y la imagen se corrigen en el monstruo, en «Corrección de Torre».
-   */
-  soulOverrides?:
-    | {
-        monster: number | Monster;
-        dungeon?: string | null;
-        zone?: string | null;
-        region?: string | null;
-        hidden?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * La checklist en Squarespace mientras esta no esté lista. Deja de usarse al publicarla.
-   */
-  legacyHref?: string | null;
-  /**
-   * Su lugar en la lista de checklists: la 1 sale primero. Cuando ya tiene un número, solo un administrador puede cambiarlo: mueve la página en las listas y el menú de la web.
-   */
-  order: number;
-  /**
-   * Una frase para el índice y el menú. Sin cifras de pasos ni de misiones: cambian.
-   */
-  description?: string | null;
-  /**
-   * La guía de su Dofus: de ella salen el huevo y el color de la página.
-   */
-  dofusGuide?: (number | null) | DofusGuide;
-  /**
-   * Cómo sale la checklist en el índice de checklists: la escena de fondo, el PNJ que asoma por la derecha y el color del borde, el brillo y el nombre.
-   */
-  card?: {
-    /**
-     * La zona de fondo. Mejor una imagen apaisada: se recorta por los lados.
-     */
-    scene?: (number | null) | Media;
-    /**
-     * El PNJ que asoma por detrás, a la derecha, y se funde hacia abajo. Con el fondo transparente.
-     */
-    npc?: (number | null) | Media;
-    /**
-     * Lo alto que sale el PNJ. Vacío: 52.
-     */
-    npcHeight?: number | null;
-    /**
-     * Cuánto se sale por la derecha: con un número negativo asoma menos. Vacío: -14.
-     */
-    npcRight?: number | null;
-    /**
-     * A qué distancia de arriba empieza. Vacío: 9.
-     */
-    npcTop?: number | null;
-    /**
-     * El color del borde, del brillo y del nombre, en hexadecimal (#c3b1f5). Vacío: el de la guía de su Dofus. Si no se lee bien, la web lo aclara o lo oscurece en el nombre.
-     */
-    color?: string | null;
-    /**
-     * Para una checklist sin guía de Dofus, como el rush: los huevos de la tarjeta en vez del PNJ. El primero sale grande en el centro y los demás alrededor, en este orden.
-     */
-    crown?: (number | DofusGuide)[] | null;
-  };
-  /**
-   * Lo que hay que tener antes de empezar, por grupos.
-   */
-  prerequisites?: {
-    /**
-     * El texto sobre las listas de prerrequisitos.
-     */
-    intro?: string | null;
-    groups?:
-      | {
-          title?: string | null;
-          rows?:
-            | {
-                /**
-                 * Guarda lo que cada persona marcó. Se escribe al crear la fila y luego queda fija: otra clave borraría esas marcas.
-                 */
-                key: string;
-                text: string;
-                id?: string | null;
-              }[]
-            | null;
-          id?: string | null;
-        }[]
-      | null;
-    /**
-     * Avisos sobre los prerrequisitos, como empezar el Dofus Ocre cuanto antes.
-     */
-    notes?:
-      | {
-          title?: string | null;
-          text: string;
-          id?: string | null;
-        }[]
-      | null;
-    /**
-     * Los objetos que piden los prerrequisitos.
-     */
-    needs?:
-      | {
-          /**
-           * El objeto del juego. Si no es un objeto (kamas, un hechizo), deja el texto.
-           */
-          item?: (number | null) | Item;
-          /**
-           * Lo que se necesita, cuando no es un objeto del juego: «Kama», un hechizo…
-           */
-          label?: string | null;
-          quantity: number;
-          /**
-           * Otras opciones que valen en lugar de esta, cada una con su cantidad: «Pandaburg o Pandapils».
-           */
-          alternatives?:
-            | {
-                /**
-                 * El objeto del juego. Si no es un objeto (kamas, un hechizo), deja el texto.
-                 */
-                item?: (number | null) | Item;
-                /**
-                 * Lo que se necesita, cuando no es un objeto del juego: «Kama», un hechizo…
-                 */
-                label?: string | null;
-                quantity: number;
-                id?: string | null;
-              }[]
-            | null;
-          note?: string | null;
-          /**
-           * El grupo en el que sale en «Necesitarás».
-           */
-          category?: ('resources' | 'consumables' | 'equipment' | 'souls' | 'creatures' | 'cosmetics') | null;
-          /**
-           * Un grupo dentro de su categoría, como «Misión opcional». Vacío: sin grupo.
-           */
-          group?: string | null;
-          /**
-           * Desmárcalo si sale en el paso pero no cuenta en los totales de lo que hay que reunir.
-           */
-          countsInTotal?: boolean | null;
-          /**
-           * Márcalo si se conserva tras usarlo: en los totales cuenta la mayor cantidad, no la suma.
-           */
-          reusable?: boolean | null;
-          /**
-           * La clave del prerrequisito en el que se gasta, como l11. Al marcarlo, el objeto deja de faltar.
-           */
-          prerequisite?: string | null;
-          /**
-           * Las misiones que piden este objeto.
-           */
-          quests?: (number | Quest)[] | null;
-          id?: string | null;
-        }[]
-      | null;
-  };
   /**
    * Los pasos de la guía, en tu orden.
    */
@@ -1801,7 +1628,7 @@ export interface Checklist {
          */
         zone?: string | null;
         /**
-         * El texto del paso, por tramos y en orden. Un tramo «Detente aquí» dice hasta dónde avanzar una misión; uno «Aquí se resuelve» termina las misiones que otros pasos dejaron a medias.
+         * El texto del paso, por tramos y en orden. Cada tramo tiene un tipo que cambia cómo se ve: «Dejar una misión a medias» dice hasta dónde avanzar una misión; «Terminar misiones pendientes» termina las que otros pasos dejaron a medias.
          */
         segments?:
           | {
@@ -1828,7 +1655,7 @@ export interface Checklist {
                */
               line?: string | null;
               /**
-               * El texto dentro de la misión cuando el paso se resuelve en sí mismo, si no es el de su tramo «Aquí se resuelve».
+               * El texto dentro de la misión cuando el paso se resuelve en sí mismo, si no es el de su tramo «Terminar misiones pendientes».
                */
               resumeLine?: string | null;
               /**
@@ -1853,7 +1680,7 @@ export interface Checklist {
                      */
                     line?: string | null;
                     /**
-                     * El texto dentro de la misión cuando el paso se resuelve en sí mismo, si no es el de su tramo «Aquí se resuelve».
+                     * El texto dentro de la misión cuando el paso se resuelve en sí mismo, si no es el de su tramo «Terminar misiones pendientes».
                      */
                     resumeLine?: string | null;
                     id?: string | null;
@@ -1866,14 +1693,6 @@ export interface Checklist {
               id?: string | null;
             }[]
           | null;
-        /**
-         * Los pasos cuyas misiones termina este paso sin un tramo «Aquí se resuelve». Con ese tramo, van en él.
-         */
-        closes?: string[] | null;
-        /**
-         * Los pasos cuyas misiones avanza este sin terminarlas. En ellos sale «Se retoma en el paso N».
-         */
-        updates?: string[] | null;
         /**
          * Una nota del paso, aparte de su texto.
          */
@@ -1987,6 +1806,14 @@ export interface Checklist {
             }[]
           | null;
         /**
+         * Los pasos cuyas misiones termina este paso sin un tramo «Terminar misiones pendientes». Con ese tramo, van en él.
+         */
+        closes?: string[] | null;
+        /**
+         * Los pasos cuyas misiones avanza este sin terminarlas. En ellos sale «Se retoma en el paso N».
+         */
+        updates?: string[] | null;
+        /**
          * La imagen de cabecera del paso, normalmente el mapa donde empieza.
          */
         banner?: (number | null) | Media;
@@ -2026,6 +1853,179 @@ export interface Checklist {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Lo que hay que tener antes de empezar, por grupos.
+   */
+  prerequisites?: {
+    /**
+     * El texto sobre las listas de prerrequisitos.
+     */
+    intro?: string | null;
+    groups?:
+      | {
+          title?: string | null;
+          rows?:
+            | {
+                /**
+                 * Guarda lo que cada persona marcó en esta fila. Se escribe al crear la fila y luego queda fija: otra clave borraría esas marcas. Hazla corta y sin espacios, como llegada-cania.
+                 */
+                key: string;
+                text: string;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Avisos sobre los prerrequisitos, como empezar el Dofus Ocre cuanto antes.
+     */
+    notes?:
+      | {
+          title?: string | null;
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Los objetos que piden los prerrequisitos.
+     */
+    needs?:
+      | {
+          /**
+           * El objeto del juego. Si no es un objeto (kamas, un hechizo), deja el texto.
+           */
+          item?: (number | null) | Item;
+          /**
+           * Lo que se necesita, cuando no es un objeto del juego: «Kama», un hechizo…
+           */
+          label?: string | null;
+          quantity: number;
+          /**
+           * Otras opciones que valen en lugar de esta, cada una con su cantidad: «Pandaburg o Pandapils».
+           */
+          alternatives?:
+            | {
+                /**
+                 * El objeto del juego. Si no es un objeto (kamas, un hechizo), deja el texto.
+                 */
+                item?: (number | null) | Item;
+                /**
+                 * Lo que se necesita, cuando no es un objeto del juego: «Kama», un hechizo…
+                 */
+                label?: string | null;
+                quantity: number;
+                id?: string | null;
+              }[]
+            | null;
+          note?: string | null;
+          /**
+           * El grupo en el que sale en «Necesitarás».
+           */
+          category?: ('resources' | 'consumables' | 'equipment' | 'souls' | 'creatures' | 'cosmetics') | null;
+          /**
+           * Un grupo dentro de su categoría, como «Misión opcional». Vacío: sin grupo.
+           */
+          group?: string | null;
+          /**
+           * Desmárcalo si sale en el paso pero no cuenta en los totales de lo que hay que reunir.
+           */
+          countsInTotal?: boolean | null;
+          /**
+           * Márcalo si se conserva tras usarlo: en los totales cuenta la mayor cantidad, no la suma.
+           */
+          reusable?: boolean | null;
+          /**
+           * La clave del prerrequisito en el que se gasta, como l11. Al marcarlo, el objeto deja de faltar.
+           */
+          prerequisite?: string | null;
+          /**
+           * Las misiones que piden este objeto.
+           */
+          quests?: (number | Quest)[] | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  /**
+   * Cómo sale la checklist en el índice de checklists: la escena de fondo, el PNJ que asoma por la derecha y el color del borde, el brillo y el nombre.
+   */
+  card?: {
+    /**
+     * La zona de fondo. Mejor una imagen apaisada: se recorta por los lados.
+     */
+    scene?: (number | null) | Media;
+    /**
+     * El PNJ que asoma por detrás, a la derecha, y se funde hacia abajo. Con el fondo transparente.
+     */
+    npc?: (number | null) | Media;
+    /**
+     * Alto del PNJ respecto a la tarjeta.
+     */
+    npcHeight?: number | null;
+    /**
+     * Negativo: se sale por el borde derecho, como recortado.
+     */
+    npcRight?: number | null;
+    /**
+     * Distancia desde arriba.
+     */
+    npcTop?: number | null;
+    /**
+     * El color del borde, del brillo y del nombre, en hexadecimal (#c3b1f5). Vacío: el de la guía de su Dofus. Si no se lee bien, la web lo aclara o lo oscurece en el nombre.
+     */
+    color?: string | null;
+    /**
+     * Para una checklist sin guía de Dofus, como el rush: los huevos de la tarjeta en vez del PNJ. El primero sale grande en el centro y los demás alrededor, en este orden.
+     */
+    crown?: (number | DofusGuide)[] | null;
+  };
+  /**
+   * Una frase para el índice y el menú. Sin cifras de pasos ni de misiones: cambian.
+   */
+  description?: string | null;
+  /**
+   * La guía de su Dofus: de ella salen el huevo y el color de la página.
+   */
+  dofusGuide?: (number | null) | DofusGuide;
+  /**
+   * Pasos de una guía, como el Silvestre, o las almas que pide una misión, como el Ocre.
+   */
+  kind?: ('steps' | 'souls') | null;
+  /**
+   * Las partículas detrás de la página. Vacío o sin tocar: motas del color de su Dofus.
+   */
+  ambience?: ('egg' | 'snow' | 'forest' | 'theme') | null;
+  /**
+   * La misión cuyas almas se marcan («La eterna cosecha»). Las almas salen de sus objetivos y de sus monstruos: no se escriben aquí.
+   */
+  soulsQuest?: (number | null) | Quest;
+  /**
+   * Opcional. Para un alma de esta lista con la mazmorra, la subzona o la región mal, o que no debe salir. Lo que dejes vacío sale de DofusDB. El nombre, el nivel y la imagen se corrigen en el monstruo, en «Corrección de Torre».
+   */
+  soulOverrides?:
+    | {
+        monster: number | Monster;
+        dungeon?: string | null;
+        zone?: string | null;
+        region?: string | null;
+        hidden?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Su lugar en la lista de checklists: la 1 sale primero. Cuando ya tiene un número, solo un administrador puede cambiarlo: mueve la página en las listas y el menú de la web.
+   */
+  order: number;
+  /**
+   * La checklist en Squarespace mientras esta no esté lista. Deja de usarse al publicarla.
+   */
+  legacyHref?: string | null;
+  slug: string;
+  /**
+   * Publicada: se ve y se puede abrir. En preparación: sale en el menú sin página propia y enlaza a la checklist de Squarespace. Lo decides tú; la importación no lo cambia. Además, pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
+   */
+  state: 'published' | 'preparing';
   legacy?: {
     prefix?: string | null;
     classicKeys?:
@@ -2994,35 +2994,106 @@ export interface DofusNeedNoteBlockSelect<T extends boolean = true> {
  */
 export interface ChecklistsSelect<T extends boolean = true> {
   name?: T;
-  slug?: T;
-  state?: T;
-  kind?: T;
-  ambience?: T;
-  soulsQuest?: T;
-  soulOverrides?:
+  steps?:
     | T
     | {
-        monster?: T;
-        dungeon?: T;
+        legacyNumber?: T;
+        section?:
+          | T
+          | {
+              title?: T;
+              intro?: T;
+            };
         zone?: T;
-        region?: T;
-        hidden?: T;
+        segments?:
+          | T
+          | {
+              kind?: T;
+              text?: T;
+              guide?: T;
+              quest?: T;
+              stopObjective?: T;
+              later?: T;
+              line?: T;
+              resumeLine?: T;
+              more?:
+                | T
+                | {
+                    quest?: T;
+                    stopObjective?: T;
+                    later?: T;
+                    line?: T;
+                    resumeLine?: T;
+                    id?: T;
+                  };
+              closes?: T;
+              id?: T;
+            };
+        note?: T;
+        quests?:
+          | T
+          | {
+              quest?: T;
+              kind?: T;
+              note?: T;
+              label?: T;
+              alternatives?: T;
+              optionalDoneBy?: T;
+              id?: T;
+            };
+        achievements?:
+          | T
+          | {
+              achievement?: T;
+              mode?: T;
+              on?: T;
+              id?: T;
+            };
+        bosses?: T;
+        dofus?: T;
+        needs?:
+          | T
+          | {
+              item?: T;
+              label?: T;
+              quantity?: T;
+              alternatives?:
+                | T
+                | {
+                    item?: T;
+                    label?: T;
+                    quantity?: T;
+                    id?: T;
+                  };
+              note?: T;
+              category?: T;
+              group?: T;
+              countsInTotal?: T;
+              reusable?: T;
+              quests?: T;
+              id?: T;
+            };
+        closes?: T;
+        updates?: T;
+        banner?: T;
+        icon?: T;
+        figure?:
+          | T
+          | {
+              npc?: T;
+              image?: T;
+              name?: T;
+              role?: T;
+            };
+        stepId?: T;
         id?: T;
       };
-  legacyHref?: T;
-  order?: T;
-  description?: T;
-  dofusGuide?: T;
-  card?:
+  completedBy?:
     | T
     | {
-        scene?: T;
-        npc?: T;
-        npcHeight?: T;
-        npcRight?: T;
-        npcTop?: T;
-        color?: T;
-        crown?: T;
+        quest?: T;
+        by?: T;
+        id?: T;
       };
   prerequisites?:
     | T
@@ -3072,107 +3143,36 @@ export interface ChecklistsSelect<T extends boolean = true> {
               id?: T;
             };
       };
-  steps?:
+  card?:
     | T
     | {
-        legacyNumber?: T;
-        section?:
-          | T
-          | {
-              title?: T;
-              intro?: T;
-            };
+        scene?: T;
+        npc?: T;
+        npcHeight?: T;
+        npcRight?: T;
+        npcTop?: T;
+        color?: T;
+        crown?: T;
+      };
+  description?: T;
+  dofusGuide?: T;
+  kind?: T;
+  ambience?: T;
+  soulsQuest?: T;
+  soulOverrides?:
+    | T
+    | {
+        monster?: T;
+        dungeon?: T;
         zone?: T;
-        segments?:
-          | T
-          | {
-              kind?: T;
-              text?: T;
-              guide?: T;
-              quest?: T;
-              stopObjective?: T;
-              later?: T;
-              line?: T;
-              resumeLine?: T;
-              more?:
-                | T
-                | {
-                    quest?: T;
-                    stopObjective?: T;
-                    later?: T;
-                    line?: T;
-                    resumeLine?: T;
-                    id?: T;
-                  };
-              closes?: T;
-              id?: T;
-            };
-        closes?: T;
-        updates?: T;
-        note?: T;
-        quests?:
-          | T
-          | {
-              quest?: T;
-              kind?: T;
-              note?: T;
-              label?: T;
-              alternatives?: T;
-              optionalDoneBy?: T;
-              id?: T;
-            };
-        achievements?:
-          | T
-          | {
-              achievement?: T;
-              mode?: T;
-              on?: T;
-              id?: T;
-            };
-        bosses?: T;
-        dofus?: T;
-        needs?:
-          | T
-          | {
-              item?: T;
-              label?: T;
-              quantity?: T;
-              alternatives?:
-                | T
-                | {
-                    item?: T;
-                    label?: T;
-                    quantity?: T;
-                    id?: T;
-                  };
-              note?: T;
-              category?: T;
-              group?: T;
-              countsInTotal?: T;
-              reusable?: T;
-              quests?: T;
-              id?: T;
-            };
-        banner?: T;
-        icon?: T;
-        figure?:
-          | T
-          | {
-              npc?: T;
-              image?: T;
-              name?: T;
-              role?: T;
-            };
-        stepId?: T;
+        region?: T;
+        hidden?: T;
         id?: T;
       };
-  completedBy?:
-    | T
-    | {
-        quest?: T;
-        by?: T;
-        id?: T;
-      };
+  order?: T;
+  legacyHref?: T;
+  slug?: T;
+  state?: T;
   legacy?:
     | T
     | {
