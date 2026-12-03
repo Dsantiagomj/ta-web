@@ -75,7 +75,14 @@ export async function readDofusList(payload: Payload): Promise<DofusListDoc[]> {
       egg: true,
       parts: true,
     },
-    populate: { items: { image: true, correction: true } },
+    // Las partes solo aportan ids (partIds): sin limitar el populate, depth 2 traía cada guía y
+    // página de logro enlazada entera, con su media (~5 700 filas de media por llamada, y el
+    // menú de Dofus lo lee en cada página).
+    populate: {
+      items: { image: true, correction: true },
+      'quest-guides': { slug: true },
+      'achievement-pages': { quests: true },
+    },
     depth: 2,
     pagination: false,
     draft: false,
