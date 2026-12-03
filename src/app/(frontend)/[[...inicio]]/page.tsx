@@ -8,7 +8,6 @@ import { Hero } from '@/components/home/Hero'
 import { LiveStrip } from '@/components/home/LiveStrip'
 import { JsonLd } from '@/components/site/JsonLd'
 import { websiteJsonLd } from '@/lib/seo/json-ld'
-import { liveState } from '@/lib/site/live'
 import { SITE_URL } from '@/lib/site/origin'
 import '@/components/home/home.css'
 
@@ -19,11 +18,19 @@ import {
   loadNavigation,
   loadSiteCounts,
   loadSiteSettings,
-} from './site-data'
+} from '../site-data'
+import { type IndexParams, noStaticIndex, onlyIndex } from '../index-route'
 
-// La URL canónica de la portada: «/», sin la query (?directo=…). El título y la descripción
-// son los del layout, de «Ajustes del sitio».
+// La URL canónica de la portada: «/». El título y la descripción son los del layout, de
+// «Ajustes del sitio».
 export const metadata: Metadata = { alternates: { canonical: '/' } }
+
+// La portada se genera una vez y la CDN la guarda (src/app/(frontend)/[slug]/page.tsx). Lo
+// único que la acorta es el directo de Torre, que se vuelve a mirar cada minuto
+// (loadLiveState): regenerarla solo lee la caché de datos, no la base.
+export const revalidate = 600
+
+export const generateStaticParams = noStaticIndex
 
 /**
  * La portada (DESIGN.md, Layout: Home): el directo si lo hay (el worker de Twitch de Torre, en
@@ -33,19 +40,15 @@ export const metadata: Metadata = { alternates: { canonical: '/' } }
  * textos son de «Portada e índices», las redes de Torre de «Ajustes del sitio» y las secciones
  * de «Navegación»: se leen en el servidor y no suman JavaScript.
  */
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>
-}) {
-  const params = await searchParams
+export default async function HomePage({ params }: { params: IndexParams }) {
+  await onlyIndex(params)
   const [counts, checklists, { home }, settings, nav, live] = await Promise.all([
     loadSiteCounts(),
     loadChecklistNav(),
     loadIndexTexts(),
     loadSiteSettings(),
     loadNavigation(),
-    liveState(params.directo, process.env, loadLiveState),
+    loadLiveState(),
   ])
   const { socials } = settings
   return (

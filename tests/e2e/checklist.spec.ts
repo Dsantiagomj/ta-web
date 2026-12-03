@@ -5,6 +5,7 @@ import sharp from 'sharp'
 import { MODES } from '../../src/lib/theme/theme.ts'
 import { expectFilledButton } from './filled-button.ts'
 import { formatDefects, lintLayout } from './layout-lint.ts'
+import { locationOf } from './location.ts'
 import { seedAchievement } from './seed/achievements.ts'
 import { seedChecklists } from './seed/checklists.ts'
 import { seedDofus } from './seed/dofus-guides.ts'
@@ -478,7 +479,7 @@ test('una checklist En preparación lleva a la de Squarespace', async ({ request
   const { silvestre } = seedChecklists
   const response = await request.get(`/${silvestre.slug}`, { maxRedirects: 0 })
   expect(response.status()).toBe(307)
-  expect(response.headers().location).toBe(silvestre.legacyHref)
+  expect(locationOf(response.headers())).toBe(silvestre.legacyHref)
 })
 
 // Una checklist es de un solo color (DESIGN.md, Dofus checklist): un jefe sin imagen lleva el

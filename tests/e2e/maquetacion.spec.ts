@@ -253,7 +253,7 @@ test.describe('maquetación', () => {
           // Squarespace, cuya dirección también lleva el slug.
           const landed = new URL(page.url())
           expect(landed.origin).toBe(new URL(baseURL!).origin)
-          expect(landed.pathname).toBe(`/${checklist.slug}`)
+          expect(landed.pathname).toBe(`/vista-previa/${checklist.slug}`)
           await ready(page)
           defects.push(...label(`${width}px`, await lintOpenChecklist(page, checklist)))
         }

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 
 import { expect, test } from '@playwright/test'
 
+import { locationOf } from './location'
 import { seedAchievement } from './seed/achievements'
 import { draftGuide, seedGuide } from './seed/guides'
 import { seedRedirect } from './seed/redirects'
@@ -15,7 +16,7 @@ const legacyUrls = JSON.parse(readFileSync('src/lib/redirects/legacy-urls.json',
 
 /** La ruta y el ancla del Location, sea relativo o absoluto. */
 function location(headers: Record<string, string>) {
-  const url = new URL(headers.location, 'http://localhost')
+  const url = new URL(locationOf(headers), 'http://localhost')
   return url.pathname + url.hash
 }
 

@@ -509,7 +509,7 @@ export function SiteHeader({
   /** Las páginas sueltas, solo para la búsqueda (loadPageNav). */
   pages?: PageNavItem[]
   initialMode: Mode
-  /** El tema que pintó el servidor; sin él, el de por defecto. */
+  /** El tema con el que se pinta en el servidor (el de por defecto); sin él, el mismo. */
   initialTheme?: Theme
   /** Las redes de «Ajustes del sitio», para el Ko-fi y el menú del móvil; sin ellas, las de siempre. */
   socials?: SiteSocials

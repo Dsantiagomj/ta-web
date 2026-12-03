@@ -1,12 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import {
-  fetchLiveState,
-  liveState,
-  liveUrl,
-  parseLiveResponse,
-  TWITCH_LIVE_URL,
-} from '@/lib/site/live'
+import { fetchLiveState, liveUrl, parseLiveResponse, TWITCH_LIVE_URL } from '@/lib/site/live'
 
 const URL_OK = 'https://directo.example/'
 
@@ -127,41 +121,5 @@ describe('el directo de Torre: la URL del worker', () => {
     expect(liveUrl({ TWITCH_LIVE_URL: ' https://otro.example/ ' })).toBe('https://otro.example/')
     expect(liveUrl({ TWITCH_LIVE_URL: 'off' })).toBeNull()
     expect(liveUrl({ TWITCH_LIVE_URL: 'OFF' })).toBeNull()
-  })
-})
-
-describe('el directo de Torre: lo que ve la portada', () => {
-  const offline = vi.fn(async () => ({ live: false }))
-
-  it('fuera de la simulación, lo que diga el worker', async () => {
-    const read = vi.fn(async () => ({ live: true, title: 'Ocre' }))
-    await expect(liveState(undefined, { NODE_ENV: 'production' }, read)).resolves.toEqual({
-      live: true,
-      title: 'Ocre',
-    })
-    expect(read).toHaveBeenCalledOnce()
-  })
-
-  it('?directo=1 no hace nada en producción', async () => {
-    await expect(liveState('1', { NODE_ENV: 'production' }, offline)).resolves.toEqual({
-      live: false,
-    })
-    await expect(
-      liveState('1', { NODE_ENV: 'production', APP_ENV: 'prod' }, offline),
-    ).resolves.toEqual({ live: false })
-  })
-
-  it('en desarrollo y en el entorno dev, ?directo=1 lo simula sin leer el worker', async () => {
-    const read = vi.fn(async () => ({ live: false }))
-    await expect(liveState('1', { NODE_ENV: 'development' }, read)).resolves.toEqual({
-      live: true,
-    })
-    await expect(liveState('1', { NODE_ENV: 'production', APP_ENV: 'dev' }, read)).resolves.toEqual(
-      { live: true },
-    )
-    expect(read).not.toHaveBeenCalled()
-    await expect(liveState('0', { NODE_ENV: 'development' }, offline)).resolves.toEqual({
-      live: false,
-    })
   })
 })

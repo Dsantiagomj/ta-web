@@ -14,6 +14,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
+// Dinámica a propósito, como la búsqueda (buscar/page.tsx): nunca se pinta en el build.
+export const dynamic = 'force-dynamic'
+
 /**
  * Catálogo de componentes (DESIGN.md, Component catalog): cada componente en los cinco
  * temas y los dos modos. 404 en producción. ?tema= y ?modo= dejan una sola sección, para

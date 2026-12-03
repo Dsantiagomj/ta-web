@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+import { locationOf } from './location.ts'
+
 import { seedPages } from './seed/pages.ts'
 
 // Las páginas sueltas (backlog B-09, DESIGN.md, Site page), sobre las que siembra
@@ -80,7 +82,7 @@ test.describe('página suelta', () => {
   test('En preparación lleva a su página de Squarespace', async ({ request }) => {
     const response = await request.get(`/${notice.slug}`, { maxRedirects: 0 })
     expect([307, 308]).toContain(response.status())
-    expect(response.headers().location).toBe(notice.legacyHref)
+    expect(locationOf(response.headers())).toBe(notice.legacyHref)
   })
 
   test('el pie enlaza la página publicada y, si no, la de Squarespace', async ({ page }) => {

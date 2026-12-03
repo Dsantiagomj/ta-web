@@ -874,6 +874,31 @@ test.describe('vista previa de borradores', () => {
     const response = await page.goto(`/vista-previa?slug=${draftGuide.slug}`)
     expect(response?.status()).toBe(401)
     expect((await page.goto(`/${draftGuide.slug}`))?.status()).toBe(404)
+    // La página de la vista previa tampoco enseña nada sin sesión: es un 404 y no se guarda.
+    const direct = await page.goto(`/vista-previa/${draftGuide.slug}`)
+    expect(direct?.status()).toBe(404)
+    expect(direct?.headers()['cache-control']).toMatch(/no-store/)
+    await expect(page.getByText(draftGuide.body)).toHaveCount(0)
+  })
+
+  test('el borrador nunca llega a la página pública, ni con sesión', async ({ page }) => {
+    const login = await page.request.post('/api/users/login', { data: E2E_PANEL_USER })
+    expect(login.ok()).toBe(true)
+    await page.goto(`/vista-previa?slug=${draftGuide.slug}`)
+    await expect(page.getByText(draftGuide.body)).toBeVisible()
+    // La página pública se guarda y es igual para todos: con sesión sigue siendo un 404.
+    const response = await page.goto(`/${draftGuide.slug}`)
+    expect(response?.status()).toBe(404)
+    await expect(page.getByText(draftGuide.body)).toHaveCount(0)
+  })
+
+  test('la vista previa no se guarda: nunca lleva s-maxage', async ({ page }) => {
+    const login = await page.request.post('/api/users/login', { data: E2E_PANEL_USER })
+    expect(login.ok()).toBe(true)
+    const response = await page.goto(`/vista-previa/${draftGuide.slug}`)
+    expect(response?.status()).toBe(200)
+    expect(response?.headers()['cache-control']).toMatch(/no-store/)
+    expect(response?.headers()['cache-control']).not.toMatch(/s-maxage/)
   })
 
   test('con sesión enseña el borrador sin indexar y se sale con un botón', async ({ page }) => {
@@ -881,7 +906,7 @@ test.describe('vista previa de borradores', () => {
     expect(login.ok()).toBe(true)
 
     await page.goto(`/vista-previa?slug=${draftGuide.slug}`)
-    await expect(page).toHaveURL(new RegExp(`/${draftGuide.slug}$`))
+    await expect(page).toHaveURL(new RegExp(`/vista-previa/${draftGuide.slug}$`))
     await expect(page.getByRole('heading', { level: 1, name: draftGuide.title })).toBeVisible()
     await expect(page.getByText(draftGuide.body)).toBeVisible()
     // La vista previa vuelve a pedir la página al montarse: puede haber dos metas, ambas noindex.

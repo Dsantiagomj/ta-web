@@ -4,7 +4,19 @@ import { ChecklistsIndex } from '@/components/checklists/ChecklistsIndex'
 import { CHECKLISTS_INDEX_PATH } from '@/lib/checklists/path'
 import { indexMetadata } from '@/lib/site-copy/metadata'
 
-import { loadChecklists, loadChecklistTeaser, loadIndexTexts, loadSiteSettings } from '../site-data'
+import {
+  loadChecklists,
+  loadChecklistTeaser,
+  loadIndexTexts,
+  loadSiteSettings,
+} from '../../site-data'
+import { type IndexParams, noStaticIndex, onlyIndex } from '../../index-route'
+
+// Se genera una vez y la CDN la guarda; se regenera cada 10 minutos como mucho o al guardar en
+// el panel (las etiquetas de abajo), como /<slug> (src/app/(frontend)/[slug]/page.tsx).
+export const revalidate = 600
+
+export const generateStaticParams = noStaticIndex
 
 // El título y la descripción son de «Portada e índices»; el nombre del sitio y la imagen al
 // compartir, de «Ajustes del sitio».
@@ -18,7 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * que el menú (loadChecklists) y la tarjeta «???». El porcentaje de cada cartel lo pide la
  * isla, solo si el navegador tiene progreso (GET /api/checklists/poster-progress).
  */
-export default async function ChecklistsPage() {
+export default async function ChecklistsPage({ params }: { params: IndexParams }) {
+  await onlyIndex(params)
   const [entries, teaser, texts] = await Promise.all([
     loadChecklists(),
     loadChecklistTeaser(),

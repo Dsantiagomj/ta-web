@@ -8,8 +8,9 @@ import { MODE_COOKIE, type Mode, modeCookie, resolveMode } from '@/lib/theme/the
 import './mode-toggle.css'
 import { EGG_SIZE, eggSrcSet, modeEggs, modeSwitchTitle, modeToggleStrings } from './strings'
 
-// El modo vive en <html data-mode>. El servidor lo pinta desde la cookie y el script
-// inline del <head> lo corrige antes del primer pintado; este interruptor lo lee de ahí.
+// El modo vive en <html data-mode>. El servidor pinta siempre el de por defecto y el script
+// inline del <head> aplica el del visitante antes del primer pintado; este interruptor lo lee
+// de ahí al montarse (initialMode solo es lo que se pinta en el servidor).
 const listeners = new Set<() => void>()
 
 function subscribe(listener: () => void) {
@@ -36,8 +37,9 @@ function applyMode(mode: Mode) {
 
 /**
  * La barra del navegador del móvil (<meta name="theme-color">) sigue a la de la cabecera: el
- * servidor la pinta con el tema y el modo de las cookies, y aquí se pone al día cuando cambian
- * en la página (este interruptor, el selector de tema o el script del <head>).
+ * servidor la pinta con el tema y el modo por defecto, el script del <head> con los del
+ * visitante si ya existe la meta, y aquí se pone al día al montarse y cuando cambian en la
+ * página (este interruptor o el selector de tema).
  */
 function syncThemeColor() {
   const meta = document.querySelector('meta[name="theme-color"]')
