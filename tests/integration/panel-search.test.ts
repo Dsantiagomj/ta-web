@@ -1,7 +1,7 @@
 import type { Payload, PayloadRequest } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { panelSearchEndpoint, readPanelSearch } from '@/endpoints/panel-search'
+import { panelSearchEndpoint, readPanelSearch, SEARCH_MAX_LENGTH } from '@/endpoints/panel-search'
 import type { PanelSearchResponse } from '@/lib/admin/panel-search'
 import type { Quest, User } from '@/payload-types'
 
@@ -91,6 +91,32 @@ describe('GET /api/panel-search', () => {
     expect(response.status).toBe(200)
     const body = (await response.json()) as PanelSearchResponse
     expect(body.groups.map((candidate) => candidate.id)).toContain('achievement-pages')
+  })
+
+  // Las pruebas que propuso la verificación independiente: entradas raras y largas.
+  it('ignora una «q» con corchetes: solo salen los atajos', async () => {
+    const response = await panelSearchEndpoint.handler({
+      payload,
+      user: editor,
+      searchParams: new URLSearchParams([['q[]', WORD]]),
+    } as unknown as PayloadRequest)
+    expect(response.status).toBe(200)
+    const body = (await response.json()) as PanelSearchResponse
+    expect(body.query).toBe('')
+    expect(JSON.stringify(body)).not.toContain(WORD)
+  })
+
+  it('recorta una consulta larga', async () => {
+    const response = await call(editor, 'x'.repeat(500))
+    const body = (await response.json()) as PanelSearchResponse
+    expect(body.query).toHaveLength(SEARCH_MAX_LENGTH)
+  })
+
+  it('los caracteres especiales no rompen nada ni encuentran de más', async () => {
+    const response = await call(editor, "' OR 1=1-- %\\ **")
+    expect(response.status).toBe(200)
+    const body = (await response.json()) as PanelSearchResponse
+    expect(body.groups.every((candidate) => candidate.id === 'create')).toBe(true)
   })
 })
 
