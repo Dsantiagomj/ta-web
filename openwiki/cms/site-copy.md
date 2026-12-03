@@ -50,10 +50,10 @@ sources:
     resource: repo://tests/unit/site-copy-seed.test.ts
   - id: openwiki-source-a725082c4dfc2b9a4d985fd5
     resource: repo://tests/unit/site-copy.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Site settings, index texts and navigation
@@ -66,7 +66,7 @@ Three Payload globals hold the copy that used to be hard-coded in the frontend's
 | `IndexTexts` (`src/globals/IndexTexts.ts`) | «Portada e índices» | `index-texts` | The home page copy and the title, lead and SEO text of `/metalogros`, `/guias-dofus` and `/checklists` |
 | `Navigation` (`src/globals/Navigation.ts`) | «Navegación» | `navigation` | The menu sections (order, names, short phrase, shown or hidden, «Próximamente») and the three featured Dofus of the menu's Dofus card |
 
-All three sit in the panel's «Ajustes» group. Anyone reads them, because the site reads them as a visitor; a panel account updates them. Each one's `afterChange` hook (`revalidateSiteCopyAfterChange` in `src/globals/site-copy-fields.ts`) expires the `site-copy` cache tag, so the next visit reads the new text.
+All three sit in the panel's «Ajustes» group, which the panel menu shows as the «Ajustes» fold in its footer (see [Admin panel](admin-panel.md#the-menu-by-task)). Anyone reads them, because the site reads them as a visitor; a panel account updates them. Each one's `afterChange` hook (`revalidateSiteCopyAfterChange` in `src/globals/site-copy-fields.ts`) expires the `site-copy` cache tag, so the next visit reads the new text.
 
 ## The fields
 

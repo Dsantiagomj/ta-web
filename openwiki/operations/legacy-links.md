@@ -3,12 +3,11 @@ type: operations
 title: Legacy link reports and URL map
 description: The two read-only reports for the domain cutover - pnpm urls:map, what this site will do with every old Squarespace URL, and pnpm links:legacy, every link the site would still render to Squarespace - with the shared blocker groups, the typo detection and how they are run.
 tags: [redirects, cutover, squarespace, links, reports, operations]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
 sources:
   - id: openwiki-source-1364a33be7315005959b4797
     resource: repo://.gga
+  - id: openwiki-source-41bc8ab3b55e7231fa5df68d
+    resource: repo://docs/research/url-map.md
   - id: openwiki-source-a178464933a9522821ca6e94
     resource: repo://scripts/legacy-links/blockers.ts
   - id: openwiki-source-b7d1374c969affd28190192e
@@ -35,7 +34,10 @@ sources:
     resource: repo://tests/unit/legacy-links.test.ts
   - id: openwiki-source-e0abb70027786d74189b4925
     resource: repo://tests/unit/url-map.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Legacy link reports and URL map
@@ -60,7 +62,7 @@ pnpm urls:map [--write] [--sitemap <url or file>] [--remote] [--production]
 4. **Deferred**: classes, dungeons and the inline tools without a page here, which the owner decides before cutover.
 5. **Missing**: nothing answers it yet, with who or what unblocks it and a note when there is one.
 
-It prints a summary in Spanish. With `--write` it rewrites `docs/research/url-map.md` in English (backlog B-08): the summary, what is left before cutover grouped by blocker, and every URL with its fate. That file is generated: rerun it after each change to the redirect table or publishing batch, and against production on cutover day while Squarespace still serves its sitemap. The GGA review skips it.
+It prints a summary in Spanish. With `--write` it rewrites `docs/research/url-map.md` in English (backlog B-08): the summary, what is left before cutover grouped by blocker, and every URL with its fate. That file is generated: rerun it after each change to the redirect table or publishing batch, and against production on cutover day while Squarespace still serves its sitemap. The committed copy was generated on 2026-12-01 against the production database. The GGA review skips it.
 
 ## `pnpm links:legacy`: every link to Squarespace
 

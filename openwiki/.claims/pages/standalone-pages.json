@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a244eae2f503c73859477a27ccc55e27bffb2b2e76369002bb1bad2e41d5ff0d",
+  "pageVersion": "sha256:d86401d993f4d2114900f01a2c951602fd117e0110154cb7edc98c201c78f723",
   "claims": [
     {
       "id": "claim_15a2bbeb947d4f7eb83b31e21c6da94c",
@@ -41,8 +41,8 @@
       "statement": "A published page or any page in preview renders; a page «En preparación» redirects to its legacyHref unless that link is missing, invalid or on this same site, in which case it is not found.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/page.tsx#L131-L143",
-          "version": "repo-lines-v1:sha256:1d04d0181fc96ac63cdce9927b9f7ac50cd0139b4df07035e25de5f2612d555c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmYjc3NjhlMmY1NjhiNmIwODI3NTljZWZiMmI5MGMxZTUxYTQ0OTcxMWViZTg1YmFmMjQxNWI5NmEwYTcxZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkMGJkYjQ0MWM5ZDBkODA5NzU1NmNjZDA2MjJhZmQ2OGJjMDc2M2U3MmQ2YTE5OWQ4MjJmNTEwMzQ5YzRmMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlZjZmZmFjNjYyNzJmZWQ1YjA0ZjJhNmFiOWVmMWNmZmEzMDJlMTJiMDRhNTk2NTMwODI0ZWM1ZThhNmU0NGQifQ"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L136-L148",
+          "version": "repo-lines-v1:sha256:97719e7f9ff84d45cf3ba62fd575372795947681cad5ae726e53596de447e05f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmYjc3NjhlMmY1NjhiNmIwODI3NTljZWZiMmI5MGMxZTUxYTQ0OTcxMWViZTg1YmFmMjQxNWI5NmEwYTcxZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkMGJkYjQ0MWM5ZDBkODA5NzU1NmNjZDA2MjJhZmQ2OGJjMDc2M2U3MmQ2YTE5OWQ4MjJmNTEwMzQ5YzRmMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkZTFiM2EzZWNmOWI5NzU2Y2Y0NjM4OTdiMGM1YjU3NzYwNjFhZjBmMTFjMDcwYTFiZWIxZWQ2OGJhMzI3YmEifQ"
         },
         {
           "resource": "repo://src/lib/pages/page.ts#L32-L35",
@@ -56,11 +56,15 @@
     },
     {
       "id": "claim_a7cadcff976a4b76b8507f9db12722eb",
-      "statement": "loadSitePage reads the latest draft uncached for a panel session in draft mode, and otherwise the published page cached under the pages tag for 600 seconds.",
+      "statement": "loadSitePage reads only the published page, cached under the pages tag for 600 seconds, without reading the request; the preview route reads the panel user's latest draft uncached.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/page-data.ts#L15-L37",
-          "version": "repo-lines-v1:sha256:195125db58d1d8463c8eb441094b2aeb4d64d900f5859c2b9bc389b023ebe690:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NjJiMjFiNDU1NzhiMDRkYzFkMDdmOTNiM2NkNGZjYTIwYjlmZmEzMzBkOTZlOTYxOWRmNTk3OGUyNmI1ZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0MjU1M2I1NWM4ZWQ3YWViMWE5OTY3MWE2NDc5NzJjNGU2MTQ0NWM0OWI4NTIzYzJhZTE0MmQ2NWYzMjk4MDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/page-data.ts#L13-L26",
+          "version": "repo-lines-v1:sha256:d2dd7f193bc675e7fa687d1cb556b35fc4c71c65ec7ed37128f8288026a3d540:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NjJiMjFiNDU1NzhiMDRkYzFkMDdmOTNiM2NkNGZjYTIwYjlmZmEzMzBkOTZlOTYxOWRmNTk3OGUyNmI1ZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0MjU1M2I1NWM4ZWQ3YWViMWE5OTY3MWE2NDc5NzJjNGU2MTQ0NWM0OWI4NTIzYzJhZTE0MmQ2NWYzMjk4MDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/vista-previa/%5Bslug%5D/preview-data.ts#L53-L58",
+          "version": "repo-lines-v1:sha256:fafddb4c4e19c8e98e6e55ca07e82d991f9a452113150f01495de8ae17c1c5a3:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTc5OTM0NzkzZDdjYTgzNjI1MjQ4ZTQ5NGNkY2Y4MGEyNjI1YWY4YzU0MDRkMjJkNDMwZTE4ODA0YzdiNGRmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzAxOTk1ZjJhM2U0YTNhNzBmMmVjNmVlZWNmN2I4MTZiZDY5Mjc4ZDRlM2E2NzZhOWZmNDkxOTQ0MGJhYzcyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjhkMjdlYjQyNzc3NjJlNDY3ZmFiYmRiNzcxNGZhZTRkZTgzN2FkYjVlYjAzZTExODI0NTM3NmYyYzE0MGNlNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDEzMDEwZGU4OGQ0MjE1NTU3MTRjYTcxZDUwYzBhM2NlZDFmYjViNWM1MmQzZWYzOTBmMjU1NWJkZDU1MjA2ZCJ9"
         },
         {
           "resource": "repo://src/lib/pages/cache.ts#L7-L10",
@@ -265,6 +269,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-30T11:00:23.654Z"
+    "at": "2026-12-03T11:00:26.677Z"
   }
 }

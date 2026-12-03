@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:98a66e7dd86498b97aeb0c65df5eb518ce89d7bb8839554508f35c548e0ffe9b",
+  "pageVersion": "sha256:67dab18998e853248307a839119e2ec05ae551c7de48e8f89286341eca3bc4df",
   "claims": [
     {
       "id": "claim_a8a2dc96072746c7b9eae417993922de",
@@ -123,8 +123,8 @@
       "statement": "guias-dofus is a reserved route segment, so no root slug document can use it as slug.",
       "evidence": [
         {
-          "resource": "repo://src/lib/guides/slug.ts#L6-L21",
-          "version": "repo-lines-v1:sha256:2f2401a4d4423a60714815586aedf7caddaa99d18f92e6e3d5569a91efc39e11:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmZjllNWQyMzEwYmJkMTU0Njk2NWFhOWM2YWMzMzMzNzNkMDAxZDg4ZGNmMjA5YzA3ZjAzM2E0MzljYzVlYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxMDYzODMxZWRkNTVmNmFlZGVlNzQ5OGJjMTQwNzQyOGRmYjBjMThmZDJhZmUwMWFiYTBlYTk4NDI1ZjNjZmMifQ"
+          "resource": "repo://src/lib/guides/slug.ts#L6-L24",
+          "version": "repo-lines-v1:sha256:71a7df7bc515167700adb397cc2aecbcb17eb114a0b84209c0ecca38dad25988:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmZjllNWQyMzEwYmJkMTU0Njk2NWFhOWM2YWMzMzMzNzNkMDAxZDg4ZGNmMjA5YzA3ZjAzM2E0MzljYzVlYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxMDYzODMxZWRkNTVmNmFlZGVlNzQ5OGJjMTQwNzQyOGRmYjBjMThmZDJhZmUwMWFiYTBlYTk4NDI1ZjNjZmMifQ"
         },
         {
           "resource": "repo://tests/unit/dofus-guides-collection.test.ts#L50-L56",
@@ -291,6 +291,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-30T11:00:23.654Z"
+    "at": "2026-12-03T11:00:26.677Z"
   }
 }

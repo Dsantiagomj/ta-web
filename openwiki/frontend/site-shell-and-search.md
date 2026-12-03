@@ -76,15 +76,15 @@ sources:
     resource: repo://tests/unit/site-search.test.ts
   - id: openwiki-source-252aed3da80ab24fac288bb7
     resource: repo://tests/unit/site-shell.test.tsx
-generated: { by: "claude-code", at: "2026-12-01T11:09:53.569Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-01T11:09:53.569Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Site header, footer and search
 
-The frontend layout (`src/app/(frontend)/layout.tsx`) wraps every public page in `SiteHeader` and `SiteFooter` from `src/components/site/` (DESIGN.md, Layout: Header and Footer). Both are server-rendered; one client island, `HeaderIsland`, adds the interactive parts. The layout loads, in parallel, the header's counts through `loadSiteCounts()`, cached with the `guide-pages` tag (see [Home page](home-page.md#data)), the Dofus list (`loadDofusNav`), the checklists (`loadChecklistNav`), the standalone pages (`loadPageNav`, under the `pages` tag), «Ajustes del sitio» (`loadSiteSettings`, under the `site-copy` tag), «Navegación» (`loadNavigation`, under the `site-copy` and `dofus-guides` tags; see [Site settings, index texts and navigation](../cms/site-copy.md)) and the published class and dungeon pages (`loadSectionNav`, under the `section-pages` tag; see [Class and dungeon pages](../pages/class-and-dungeon-pages.md)). The layout passes the navigation's `sections` to the header and the footer and its `featured` eggs to the header, and turns the class and dungeon pages into the menu lists with `classLinks` and `dungeonLinks`; for now the header only shows how many there are. After the footer it renders the ambience particles (`Ambience`, see [Styles, tokens and site shell](styles-and-shell.md)). Its `metadataBase` is `SITE_URL` (`src/lib/site/origin.ts`). It puts the `arriba` anchor (`TOP_ANCHOR`) on `<body>` for "Volver arriba".
+The frontend layout (`src/app/(frontend)/layout.tsx`) wraps every public page in `SiteHeader` and `SiteFooter` from `src/components/site/` (DESIGN.md, Layout: Header and Footer). Both are server-rendered; one client island, `HeaderIsland`, adds the interactive parts. The layout reads no request data, so stored ISR pages can share it: the header is rendered with the default theme and mode (`initialTheme`, `initialMode`), and the pre-paint script switches them to the visitor's (see [Theme and mode](theme-and-mode.md)). The layout loads, in parallel, the header's counts through `loadSiteCounts()`, cached with the `guide-pages` tag (see [Home page](home-page.md#data)), the Dofus list (`loadDofusNav`), the checklists (`loadChecklistNav`), the standalone pages (`loadPageNav`, under the `pages` tag), «Ajustes del sitio» (`loadSiteSettings`, under the `site-copy` tag), «Navegación» (`loadNavigation`, under the `site-copy` and `dofus-guides` tags; see [Site settings, index texts and navigation](../cms/site-copy.md)) and the published class and dungeon pages (`loadSectionNav`, under the `section-pages` tag; see [Class and dungeon pages](../pages/class-and-dungeon-pages.md)). The layout passes the navigation's `sections` to the header and the footer and its `featured` eggs to the header, and turns the class and dungeon pages into the menu lists with `classLinks` and `dungeonLinks`; for now the header only shows how many there are. After the footer it renders the ambience particles (`Ambience`, see [Styles, tokens and site shell](styles-and-shell.md)). Its `metadataBase` is `SITE_URL` (`src/lib/site/origin.ts`). It puts the `arriba` anchor (`TOP_ANCHOR`) on `<body>` for "Volver arriba".
 
 ## What they link
 
@@ -148,7 +148,7 @@ The dialog finds what the menu links (`searchIndex(dofus, checklists, pages, sec
 
 ### `/buscar`: results without JavaScript
 
-The home search form posts to `/buscar` (`src/app/(frontend)/buscar/page.tsx`), so a reader whose island has not loaded still gets results. The page is a server component that ships no JavaScript of its own:
+The home search form posts to `/buscar` (`src/app/(frontend)/buscar/page.tsx`), so a reader whose island has not loaded still gets results. The page is `force-dynamic`, because every `?q=` is a different request and the layout, which no longer reads the request, would otherwise be rendered at build time without a database. It is a server component that ships no JavaScript of its own:
 
 - `searchPageQuery` takes the first `q`, trims it and caps it at 100 characters (`MAX_QUERY_LENGTH`).
 - With no text it asks what to search; with one letter it asks for another (`queryKind`, the same rule as the islands). Only when there is something to search does it read the index, through the same `cachedSearchIndex` as the endpoint (`needsIndex`).

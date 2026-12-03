@@ -14,6 +14,10 @@ sources:
     resource: repo://src/app/(frontend)/%5Bslug%5D/redirect-data.ts
   - id: openwiki-source-c7403ffa805d074d48baea6e
     resource: repo://src/app/(frontend)/%5Bslug%5D/seo-data.ts
+  - id: openwiki-source-04ac5a05fe6bcbe380470ddf
+    resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
+  - id: openwiki-source-85e62579e26be062b8a8ac5b
+    resource: repo://src/app/(frontend)/vista-previa/%5Bslug%5D/preview-data.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
   - id: openwiki-source-10b98fc83fb5e49b777c3566
@@ -34,6 +38,8 @@ sources:
     resource: repo://src/lib/achievements/page.ts
   - id: openwiki-source-e73131df56ebe53f18c77bc5
     resource: repo://src/lib/achievements/queries.ts
+  - id: openwiki-source-5adac35ccfda79779c93cc21
+    resource: repo://src/lib/achievements/strings.ts
   - id: openwiki-source-af2465572edd8138ad48c4b8
     resource: repo://src/lib/dofus-guides/page.ts
   - id: openwiki-source-d118161b5d38ff2095848286
@@ -48,10 +54,10 @@ sources:
     resource: repo://tests/e2e/logro.spec.ts
   - id: openwiki-source-cc77052249edc8dcdc9064fb
     resource: repo://tests/unit/achievement-page.test.ts
-generated: { by: "claude-code", at: "2026-11-24T11:05:28.738Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-24T11:05:28.738Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Achievement page
@@ -60,34 +66,35 @@ An achievement page (`achievement-pages`, see [Achievement data model](achieveme
 
 ## Route and metadata
 
-`src/app/(frontend)/[slug]/page.tsx`:
+`src/app/(frontend)/[slug]/page.tsx` renders `SlugContent` (`slug-page.tsx`) with the published source (`publishedSource` in `slug-source.ts`); `/vista-previa/<slug>` renders the same `SlugContent` with the draft source (see [Request pipeline](../architecture/request-pipeline.md)). `SlugContent` tries, in order:
 
 1. `loadGuidePage(slug)`: if a guide exists, render the guide (see [Guide page](../frontend/guide-page.md)).
 2. Otherwise `loadAchievementPage(slug)`: if found, render `AchievementView`.
 3. Otherwise `loadDofusGuide(slug)`: if found, render the Dofus guide (see [Dofus guide page](../dofus-guides/dofus-guide-page.md)).
 4. Otherwise `loadSitePage(slug)`: if found, render the standalone page or redirect to its legacy page (see [Standalone pages](../pages/standalone-pages.md)).
 5. Otherwise `loadChecklist(slug)`: if found, render the checklist (`SoulsView` for a souls checklist, `ChecklistView` otherwise) or redirect to its legacy page (see [Checklist page](../checklists/checklist-page.md) and [Souls checklist](../checklists/souls-checklist.md)).
-6. None of them: `redirectOrNotFound(slug)` (`redirect-data.ts`) answers a 308 to the page's new address when Torre changed its slug, and otherwise `notFound()` (see [Redirects, sitemap and robots](../operations/redirects-and-seo.md)).
+6. None of them: the caller's `missing`. On the public route that is `redirectOrNotFound(slug)` (`redirect-data.ts`), which answers a 308 to the page's new address when Torre changed its slug, and otherwise `notFound()` (see [Redirects, sitemap and robots](../operations/redirects-and-seo.md)); the preview always answers 404.
 
 Before rendering, the route passes the loaded data through `withSiteLinks` (`src/lib/site/site-links.ts`), so Torre's links to his own site become relative where this site serves the path (see [Legacy redirects, sitemap and robots.txt](../operations/redirects-and-seo.md)). Each found page also renders `ArticleData`, the page's Article JSON-LD.
 
-`generateMetadata` and `ArticleData` follow the same order through `slugSeo` (`src/app/(frontend)/[slug]/seo-data.ts`). For an achievement the title and description come from `achievementPageStrings.seo` with the page name and its number of quests; the canonical URL is `/<slug>` and Open Graph uses type `article` with the site name from «Ajustes del sitio» (`openGraphDefaults`, see [Site settings and index texts](../cms/site-copy.md)). The share image is the page's own card, `/<slug>/og`, drawn with the achievement's name over its zone background, and Twitter gets `summary_large_image` (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)). A preview sets `robots: { index: false, follow: false }`.
+`slugMetadata` and `ArticleData` (both in `slug-page.tsx`) follow the same order through `slugSeo` (`src/app/(frontend)/[slug]/seo-data.ts`). For an achievement the title and description come from `achievementPageStrings.seo` with the page name and its number of quests; the canonical URL is `/<slug>` and Open Graph uses type `article` with the site name from «Ajustes del sitio» (`openGraphDefaults`, see [Site settings and index texts](../cms/site-copy.md)). The share image is the page's own card, `/<slug>/og`, drawn with the achievement's name over its zone background, and Twitter gets `summary_large_image` (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)). A preview sets `robots: { index: false, follow: false }`.
 
 An achievement page in state `preparing` has no public page: the query filters it out for visitors, so the route returns 404.
 
 ## Loading and caching
 
-`loadAchievementPage` (`src/app/(frontend)/[slug]/achievement-data.ts`) is wrapped in React `cache`, so the page and its metadata share one read per request.
+The public `/<slug>` page is ISR: it is generated on the first visit and regenerated at most every 10 minutes or when a save expires its tags, and it never reads the request (see [Request pipeline](../architecture/request-pipeline.md)).
 
-- **Visitors** read through `unstable_cache` with the `achievement-pages` tag and a 600-second `revalidate` (`src/lib/achievements/cache.ts`).
-- **Preview**: with Next's draft mode on and a valid panel session, it reads the latest draft without the cache, including pages in `preparing`. Draft mode without a session falls back to the published read.
+`loadAchievementPage` (`src/app/(frontend)/[slug]/achievement-data.ts`) is wrapped in React `cache`, so the page and its metadata share one read per request. It reads only published pages, through `unstable_cache` with the `achievement-pages` tag and a 600-second `revalidate` (`src/lib/achievements/cache.ts`).
+
+The preview has its own loader in `src/app/(frontend)/vista-previa/[slug]/preview-data.ts`: with a panel session it calls `readAchievement(slug, { preview: { user } })` without the cache, so it gets the latest draft, including pages in `preparing`, and `hydrateAchievement(stored, true)` marks it as a preview. Without a session there is nothing to show and the route answers 404.
 
 `unstable_cache` stores JSON, so the quest givers, the note items and the dungeon bosses travel as arrays of pairs and become `Map`s again after the read. The loader adds `SITE_URL` (`src/lib/site/origin.ts`, from `NEXT_PUBLIC_SITE_URL`) for the absolute URLs of the JSON-LD.
 
 `readAchievementPage` (`src/lib/achievements/queries.ts`) always runs with the viewer's permissions (`overrideAccess: false`):
 
 1. Return null for a reserved or malformed slug (`isGuideSlug`).
-2. Find the page by slug at depth 2. A visitor gets `draft: false` and `state: published` only.
+2. Find the page by slug at depth 2. A visitor gets `draft: false` and `state: published` only. Its metalogro is populated with only `name` and `slug`: the whole document would bring every loose guide it lists.
 3. Load the pages of the same metalogro, sorted by `order` then `name`, with only the achievement icon, quest `levelMin` and their Torre corrections populated.
 4. Load the published guides of the page's quests and of their prerequisites, with each guide's "Necesitarás" items, notes and dungeon picks.
 5. Load the NPCs that start each quest, keyed by DofusDB ID.
@@ -107,12 +114,13 @@ Outside a Next request (scripts, the import, tests) `revalidateTag` throws a "st
 
 `achievementPageView` (`src/lib/achievements/page.ts`) is pure code: it turns the loaded documents into what the components render and never invents a missing value.
 
-- **Header meta**: "N misiones", the level range of the quest rows when known (a row's level is the lowest `levelMin` of its alternatives), and the points when positive.
+- **Header meta**: "N misiones" (the stored rows), the level range of all the cards, common and per path when known (a row's level is the lowest `levelMin` of its alternatives), and the points when positive.
 - **Facts** (reused from the guide's `QuestFacts` data): Prerrequisitos and Recompensas. They go in the side sheet with «Necesitarás en total», not in the header.
   - Prerequisites: the rows Torre wrote in the page's «Prerrequisitos», each linked to its guide when a visitor can see it. With no rows, the quests required by the page's quests that are not part of the achievement, deduplicated, each linked to its published guide when there is one.
   - Rewards: experience, kamas and items from the page's `rewards`.
 - **Necesitarás en total** (`achievementNeeds`, below).
-- **Quest cards**: one per quest row, built by the exported `questCards`, with its number, level, title and the NPC render of its giver. The title is the name Torre gave the row, or the quest's name when he left it empty. The card links to the guide only when the row has one quest and that quest has a published guide. The [Dofus guide page](../dofus-guides/dofus-guide-page.md) reuses `questRows`, `questCards` and `cardLevels` for the quests of each achievement it lists.
+- **Quest cards**: one per quest row, built by the exported `questCards`, with its number, level, title and the NPC render of its giver. The title is the name Torre gave the row, or the quest's name when he left it empty. The card links to a published guide when the row has one quest with a guide, or when every alternative of the row leads to the same guide (Torre writes one guide for all and links it to one of them); alternatives that lead to different guides get no link (`rowGuide`).
+- **Paths** («Vías»): when the page names two or more paths and a row splits (see [Achievement data model](achievement-data.md)), `splitPaths` divides the rows. `quests` then holds only the common rows, and `paths` holds one entry per path with its name, «N misiones - Niveles X a Y», its cards (numbered after the common ones) and its own «Necesitarás en total» (the common rows plus its own). The [Dofus guide page](../dofus-guides/dofus-guide-page.md) reuses `questRows`, `questCards` and `cardLevels` for the quests of each achievement it lists.
 - **Metalogro list**: the metalogro's pages in order (`group.items`). The current one is marked; one that is not `published` is disabled, without a link. The page does not render this list; it only feeds previous and next.
 - **Previous and next**: the neighbours of the current page in that list. A neighbour that is not published shows dimmed with "En preparación" and no link.
 - **Counts for**: the game achievements that require this one, from the DofusDB achievement's `countsFor`.
@@ -149,7 +157,9 @@ A part that yields several dungeons is a doubt, and any doubt means the note doe
 
 ## Components
 
-`AchievementView` (`src/app/(frontend)/[slug]/AchievementView.tsx`) renders the breadcrumb, `AchievementHeader` (the achievement icon, title, "3 misiones - Niveles 15 a 25 - 10 puntos" and the «Actualizado el» date from `contentDate(page).modified`), `AchievementSheet`, and a `logro__body` with Torre's `intro`, `AchievementQuests` (the numbered quest list, only when the page has quest rows; two columns read top to bottom from four quests) or `AchievementObjectives`, his `outro`, `AchievementCountsFor` ("Cuenta para") and `AchievementNav` (previous and next, labelled "Logros de <metalogro>"). There is no list of the metalogro's pages. When the page has a zone background, `ZoneBackground` renders first inside the page wrapper, before `<main>`. The `<main>` carries `pageSection('misiones')`, which marks «Misiones» as the current section in the header. The parts live in `src/components/achievement/AchievementParts.tsx` and their styles in `achievement.css`, which the Dofus guide page shares (`logro`, `logro__main`, `logro__prose`, `logro--sheet`). Two parts are exported for the Dofus guide page: `SheetFold`, one foldable part of the sheet (a `<details data-sheet>` whose summary is the part title with a chevron, closed in the HTML), and `NumberedQuests`, the numbered list itself. `NumberedQuests` takes rows of a key, an optional number (without one the diamond stays empty), whether the title link covers the row, what goes in the NPC slot and the text, plus a `columns` flag; `AchievementQuests` passes it the quest cards with `columns` from four quests, and the Dofus guide always draws one column. The page's section color is `--color-sec-logros`.
+`AchievementView` (`src/app/(frontend)/[slug]/AchievementView.tsx`) renders the breadcrumb, `AchievementHeader` (the achievement icon, title, "3 misiones - Niveles 15 a 25 - 10 puntos" and the «Actualizado el» date from `contentDate(page).modified`), `AchievementSheet`, and a `logro__body` with Torre's `intro`, `AchievementQuests` (the numbered quest list, only when the page has quest rows or paths; two columns read top to bottom from four quests when there are no paths) or `AchievementObjectives`, his `outro`, `AchievementCountsFor` ("Cuenta para") and `AchievementNav` (previous and next, labelled "Logros de <metalogro>"). There is no list of the metalogro's pages. When the page has a zone background, `ZoneBackground` renders first inside the page wrapper, before `<main>`. The `<main>` carries `pageSection('misiones')`, which marks «Misiones» as the current section in the header. The parts live in `src/components/achievement/AchievementParts.tsx` and their styles in `achievement.css`, which the Dofus guide page shares (`logro`, `logro__main`, `logro__prose`, `logro--sheet`). Two parts are exported for the Dofus guide page: `SheetFold`, one foldable part of the sheet (a `<details data-sheet>` whose summary is the part title with a chevron, closed in the HTML), and `NumberedQuests`, the numbered list itself. `NumberedQuests` takes rows of a key, an optional number (without one the diamond stays empty), whether the title link covers the row, what goes in the NPC slot and the text, plus a `columns` flag; `AchievementQuests` passes it the quest cards with `columns` from four quests and no paths, and the Dofus guide always draws one column.
+
+With paths, `AchievementQuests` renders the common quests, then a line with a fork icon («Desde la misión N, las misiones dependen de la vía que elijas.») and one card per path (`lq__path`) with its name, meta and its numbered quests, which continue the numbering and hues of the common list. The page's section color is `--color-sec-logros`.
 
 ### An achievement without quests
 
@@ -166,10 +176,10 @@ The rules between the sheet's parts, under the header and along the quest list u
 `AchievementSheet` is the page's "ficha" (option C of the compact achievement design in `DESIGN.md`). It holds, in this order:
 
 1. «Prerrequisitos», foldable.
-2. «Necesitarás en total», foldable, with its groups.
+2. «Necesitarás en total», foldable, with its groups. With paths, it starts with one radio button per path (the first checked) and shows only the selected path's total, through CSS and without JavaScript (`PathNeeds`); a path whose quests ask for nothing says «Nada más.».
 3. «Recompensas del logro», always visible, last.
 
-An empty part is not rendered; with nothing to show there is no sheet (`hasSheet`), and the page stays one column. When the sheet exists, the main element gets `logro--sheet`:
+An empty part is not rendered; with nothing to show there is no sheet (`hasSheet`, which with paths counts «Necesitarás en total» when any path needs something), and the page stays one column. When the sheet exists, the main element gets `logro--sheet`:
 
 - **From 64rem (desktop)** the sheet is a 20rem column against the right gutter, and the quest column takes the rest and grows with the window, so a wide screen leaves no empty strip on the right. The quests sit right under the title. The CSS shows its parts open, and `PageEnhancements` sets every `details[data-sheet]` open and stops a click on its summary from folding it, so the open state is also what assistive tech reads.
 - **Below 64rem (phone and tablet)** the sheet sits between the header and the rest of the page, with Prerrequisitos and «Necesitarás en total» as one collapsed row each that opens on tap. The rewards stay visible at the end.

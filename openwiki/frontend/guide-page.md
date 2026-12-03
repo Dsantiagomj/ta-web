@@ -1,23 +1,23 @@
 ---
 type: system
 title: Public quest guide page
-description: How a published quest guide renders at /<slug> (guide page v5) - loading and caching the guide, its quest, the quest giver, the next quest and its achievement page, turning the stored body into the breadcrumb, header, introduction, steps, closing and next quest card, draft preview from the panel, and revalidation on save.
+description: How a published quest guide renders at /<slug> (guide page v5) - loading and caching the guide, its quest, the quest giver, the next quest and its achievement page, turning the stored body into the breadcrumb, header, introduction, steps, closing and next quest card, draft preview on its own route from the panel, and revalidation on save.
 tags: [frontend, guides, routing, caching, preview]
 sources:
   - id: openwiki-source-5070cf9485858a3914a90ea6
     resource: repo://src/app/(frontend)/%5Bslug%5D/data.ts
   - id: openwiki-source-57a1bcccb8c49e3210958ed7
     resource: repo://src/app/(frontend)/%5Bslug%5D/LivePreviewRefresh.tsx
-  - id: openwiki-source-cb49e3c4d1015b8673e71275
-    resource: repo://src/app/(frontend)/%5Bslug%5D/page.tsx
-  - id: openwiki-source-7a2845694b67f1018000b585
-    resource: repo://src/app/(frontend)/layout.tsx
+  - id: openwiki-source-04ac5a05fe6bcbe380470ddf
+    resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
   - id: openwiki-source-55e66e24d582261478c4f2e5
     resource: repo://src/app/(frontend)/PreviewBar.tsx
+  - id: openwiki-source-4bc03cfbb356f5cb5b290aa6
+    resource: repo://src/app/(frontend)/vista-previa/%5Bslug%5D/page.tsx
+  - id: openwiki-source-85e62579e26be062b8a8ac5b
+    resource: repo://src/app/(frontend)/vista-previa/%5Bslug%5D/preview-data.ts
   - id: openwiki-source-78958b9431f22ab5b15fe28e
     resource: repo://src/app/(frontend)/vista-previa/route.ts
-  - id: openwiki-source-f92b640ca9942c667019d58b
-    resource: repo://src/app/(frontend)/vista-previa/salir/route.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
   - id: openwiki-source-7ba3e6f5057719fdf70c6941
@@ -56,22 +56,23 @@ sources:
     resource: repo://tests/unit/revalidate-guides.test.ts
   - id: openwiki-source-8ee204bac961797c52d4814a
     resource: repo://tests/unit/shot-coordinates.test.ts
-generated: { by: "claude-code", at: "2026-12-01T11:09:53.569Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-01T11:09:53.569Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Public quest guide page
 
-Quest guides are served at the site root, `/<slug>`, the same flat Spanish slugs as the old torrentearcano.com (`/seis-pies-bajo-tierra`). The route is `src/app/(frontend)/[slug]/page.tsx`. It is a server component that loads one guide and renders the v5 layout from DESIGN.md (Quest guide): a single reading column, left aligned and as wide as the frame (`.quest` pads its sides with `--frame-pad`; running text stops at `--measure`, 75ch; see [Styles and layout shell](styles-and-shell.md)), with the zone landscape behind the whole page when the guide has one (see [Zone background](zone-background.md)), the breadcrumb to the guide's achievement, the quest header (the render of the NPC who gives the quest, title, subtitle, a start line «Empieza con» with the NPC's name and start coordinates, and the "Prerrequisitos", "Necesitarás" and "Recompensas" parts in one band, with the reward items in the rewards bag), the introduction, the steps separated by a line, the closing and the next quest card. What the guide does not store is not rendered. When no guide has the slug, the same route renders an achievement page instead, then a Dofus guide, then a standalone page, then a checklist (see [Achievement page](../achievements/achievement-page.md), [Dofus guide page](../dofus-guides/dofus-guide-page.md), [Standalone pages](../pages/standalone-pages.md) and [Checklist page](../checklists/checklist-page.md)). A standalone page or checklist still in preparation has no page: the route redirects to its old Squarespace page or answers 404. With nothing at all, a slug Torre changed answers a 308 to its new address (see [Redirects, sitemap and robots](../operations/redirects-and-seo.md)).
+Quest guides are served at the site root, `/<slug>`, the same flat Spanish slugs as the old torrentearcano.com (`/seis-pies-bajo-tierra`). The route is `src/app/(frontend)/[slug]/page.tsx`, an ISR page (generated on the first visit, regenerated at most every 10 minutes or when a save expires its tags, never reading the request; see [Request pipeline](../architecture/request-pipeline.md)). It renders `SlugContent` (`slug-page.tsx`) with the published loaders, a server component that loads one guide and renders the v5 layout from DESIGN.md (Quest guide): a single reading column, left aligned and as wide as the frame (`.quest` pads its sides with `--frame-pad`; running text stops at `--measure`, 75ch; see [Styles and layout shell](styles-and-shell.md)), with the zone landscape behind the whole page when the guide has one (see [Zone background](zone-background.md)), the breadcrumb to the guide's achievement, the quest header (the render of the NPC who gives the quest, title, subtitle, a start line «Empieza con» with the NPC's name and start coordinates, and the "Prerrequisitos", "Necesitarás" and "Recompensas" parts in one band, with the reward items in the rewards bag), the introduction, the steps separated by a line, the closing and the next quest card. What the guide does not store is not rendered. When no guide has the slug, the same route renders an achievement page instead, then a Dofus guide, then a standalone page, then a checklist (see [Achievement page](../achievements/achievement-page.md), [Dofus guide page](../dofus-guides/dofus-guide-page.md), [Standalone pages](../pages/standalone-pages.md) and [Checklist page](../checklists/checklist-page.md)). A standalone page or checklist still in preparation has no page: the route redirects to its old Squarespace page or answers 404. With nothing at all, a slug Torre changed answers a 308 to its new address (see [Redirects, sitemap and robots](../operations/redirects-and-seo.md)).
 
 ```
 GET /<slug>
-  └─ page.tsx (server)            generateMetadata + SlugPage → QuestGuideView
+  └─ page.tsx (server, ISR)       slugMetadata + SlugContent(publishedSource) → QuestGuideView
        └─ loadGuidePage(slug)      [slug]/data.ts, React cache: once per request
-            ├─ draft mode + panel session → readGuide(slug, { preview })   no cache
-            └─ otherwise → readPublishedGuide(slug)   unstable_cache, tag guide-pages
+            └─ readPublishedGuide(slug)   unstable_cache, tag guide-pages
+GET /vista-previa/<slug>          same SlugContent with previewSource (force-dynamic)
+       └─ readGuide(slug, { preview: { user } })   no cache, needs a panel session
                  findGuideBySlug         depth 2, overrideAccess false
                  then, in parallel:
                  findPublishedGuideLinks prerequisites that have a published guide
@@ -95,7 +96,7 @@ GET /<slug>
 
 `readGuide` runs the last four in parallel once the guide is found, together with the dungeon bosses of the needs notes (`readDungeonBosses`, with Torre's picks) and the zone background (`readZoneBackground` with the guide's own `background` as override and its quest). Both travel inside the cached read, so a visit costs no extra query; a cache entry stored before a field existed renders without it (the generic dungeon icon, no landscape). `QuestGuideView` renders `ZoneBackground` first inside the page wrapper, and its `<main>` carries `pageSection('misiones')` so the header marks «Misiones» as current.
 
-`loadGuidePage(slug)` in `[slug]/data.ts` is wrapped in React's `cache`, so the page and `generateMetadata` share one load per request. When Next's draft mode is on and `payload.auth` finds a panel user in the request headers, it reads the latest draft without any cache and marks the result `preview: true`. Otherwise, even with the draft mode cookie set, it reads the published guide through `unstable_cache`.
+`loadGuidePage(slug)` in `[slug]/data.ts` is wrapped in React's `cache`, so the page and its metadata share one load per request. It never reads the request: it reads the published guide through `unstable_cache` and marks the result `preview: false`. The draft comes only from the preview route (below), whose loader in `vista-previa/[slug]/preview-data.ts` calls `readGuide(slug, { preview: { user } })` without any cache and marks the result `preview: true`.
 
 An unknown slug, an unpublished guide and a malformed slug all end in `notFound()`. Next renders the Spanish 404 (`not-found.tsx`) and adds `noindex`. When no guide matches, the route tries an achievement page, a Dofus guide, a standalone page and then a checklist, and finally the table of changed slugs, before giving up. Top-level routes such as `/sistema`, `/admin`, `/vista-previa`, `/metalogros`, `/guias-dofus` and `/checklists` win over `/[slug]`; the reserved slug list in `src/lib/guides/slug.ts` keeps a guide from taking one of them (see [Collections and access](../cms/collections.md#quest-guides-editorial-guides-with-drafts)).
 
@@ -155,7 +156,7 @@ The "Pasos" side list and its current-step tracking were removed with the v5 sin
 
 ### Metadata
 
-`generateMetadata` uses `guideSeo`: the guide's `seo.metaTitle` and `seo.metaDescription`, or, when empty, the same templates the autofill uses (title, level and XP). It sets the canonical URL to `/<slug>` and Open Graph (`article`, site name, `es_ES`) with the guide's own share card, `/<slug>/og`, drawn with its title over its zone background, and a `summary_large_image` Twitter card. A preview adds `robots: noindex, nofollow`. The page also renders an Article JSON-LD with the card, the guide's creation date and its content date (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
+`slugMetadata` (`slug-page.tsx`) uses `guideSeo`: the guide's `seo.metaTitle` and `seo.metaDescription`, or, when empty, the same templates the autofill uses (title, level and XP). It sets the canonical URL to `/<slug>` and Open Graph (`article`, site name, `es_ES`) with the guide's own share card, `/<slug>/og`, drawn with its title over its zone background, and a `summary_large_image` Twitter card. A preview adds `robots: noindex, nofollow`. The page also renders an Article JSON-LD with the card, the guide's creation date and its content date (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
 
 Before rendering, the route passes the loaded guide through `withSiteLinks`, so Torre's links to his own site become relative where this site serves the path and otherwise point at his Squarespace page. `QuestHeader` gets `updated={contentDate(guide).modified}` and shows «Actualizado el …» under the subtitle.
 
@@ -164,11 +165,10 @@ Before rendering, the route passes the loaded guide through `withSiteLinks`, so 
 Editors preview a draft from the panel without a secret in the URL; the Payload session protects it.
 
 1. The collection's `preview` button and `livePreview` iframe point at `guidePreviewUrl(slug, origin)`: `/vista-previa?slug=…`, or nothing until the guide has a valid, non-reserved slug. The origin is `NEXT_PUBLIC_SITE_URL` when set, because behind Railway's proxy the request does not know the public domain and the live preview posts messages to that exact origin.
-2. `GET /vista-previa` checks the slug (400 otherwise), authenticates the request with Payload (401 without a panel user) and finds the guide as that user, drafts included, or else the achievement page, the Dofus guide, the checklist or the standalone page with that slug (`findPreviewSlug` in `src/lib/guides/preview-target.ts`; 404 if none). Only then does it enable Next's draft mode and redirect to `/<slug>`, never to any other address. Achievement pages, Dofus guides, checklists and standalone pages use the same preview URL. Error answers are `text/plain` with `Cache-Control: no-store`.
-3. In draft mode with a session, the page shows the latest draft and `LivePreviewRefresh`, and the frontend layout renders `PreviewBar` (`src/app/(frontend)/PreviewBar.tsx`) above the site header on every page type, with a note and a ghost exit button. That client component renders Payload's `RefreshRouteOnSave` with the browser's origin, so each save in the panel re-renders the page on the server. Both only render in draft mode, so their JavaScript never reaches visitors.
-4. The exit button posts to `/vista-previa/salir`, which disables draft mode and answers `303` back to `/<slug>` (or `/` for a bad slug). The layout does not know which page it wraps, so the slug comes from the form when it carries one, and otherwise from the path of the `Referer`.
+2. `GET /vista-previa` checks the slug (400 otherwise), authenticates the request with Payload (401 without a panel user) and finds the guide as that user, drafts included, or else the achievement page, the Dofus guide, the checklist or the standalone page with that slug (`findPreviewSlug` in `src/lib/guides/preview-target.ts`; 404 if none). Only then does it redirect to `/vista-previa/<slug>` (`previewPagePath`), never to any other address. Achievement pages, Dofus guides, checklists and standalone pages use the same preview URL. Error answers are `text/plain` with `Cache-Control: no-store`.
+3. `/vista-previa/<slug>` (`src/app/(frontend)/vista-previa/[slug]/page.tsx`) is `force-dynamic` and the only page that reads the session (`previewUser`, once per request). It renders the same `SlugContent` as `/<slug>` with `previewSource`, which reads the latest draft for that user without any cache, or 404 without a session, so a draft never reaches a page the CDN stores. Its metadata marks it `noindex`. It renders `PreviewBar` (`src/app/(frontend)/PreviewBar.tsx`) on the server just under the site header, with a note and a ghost button whose `GET` form goes to the public `/<slug>`; no public page loads its code. The guide view adds `LivePreviewRefresh`, which renders Payload's `RefreshRouteOnSave` with the browser's origin, so each save in the panel re-renders the page on the server; it renders only in preview, so its JavaScript never reaches visitors.
 
-Without a panel session the draft mode cookie does nothing: the page shows what is published.
+There is no draft mode and no exit route: leaving the preview is just opening the public address.
 
 ## Tests
 
@@ -176,7 +176,7 @@ Without a panel session the draft mode cookie does nothing: the page shows what 
 - `tests/unit/guide-step-nav.test.ts` covers stable anchors and the pin rule.
 - `tests/unit/guide-slug.test.ts`, `tests/unit/guide-preview.test.ts` and `tests/unit/revalidate-guides.test.ts` cover reserved slugs, preview URLs and origins, and the revalidation hooks.
 - `tests/integration/guide-page-queries.test.ts` runs the queries against Postgres: the published guide with its quest and rewards populated; no draft-only guide for a visitor; no result for unknown, malformed or reserved slugs; the latest draft in preview with a user and none without; links only to published prerequisite guides; the NPC with its renders; the next quest and its published guide.
-- `tests/e2e/guia.spec.ts` runs against the seeded guides (`pnpm seed:e2e`, `tests/e2e/seed/guides.ts`): the header with NPC, subtitle and columns; Prerrequisitos and Necesitarás side by side with Recompensas below, stacked on mobile; the left-facing NPC with «Empieza con» under the title and the one-crumb breadcrumb on mobile; «Empieza con» with the name and coordinates and no NPC column when there is no render; a dungeon note with the boss it names or the dungeon icon; everything 10 percent bigger from 1024px; introduction, steps without numbers, titles or checkboxes, and closing; the fight block; the next quest card only when its guide is published; one left-aligned, full-width column with the steps separated by a line; a pair of step screenshots at 634px each at most in 17:10 from 1440px up to 2560px, leaving the end of the row empty, one per row on mobile; a group of three or more filling the row without passing 40rem; and a lone one under the text at 634px at most; a tall screenshot shown whole at its row's height; each coordinate at the end of the text over its screenshot, in a row on the desktop and next to its own on a phone; the subtitle breaking between its parts on a phone, never starting a line with the dash; the header hues, the diamond wells and Torre's speech bubble at each width; the 404 leading back home with the filled primary button; the rewards bag with the keyboard (Enter opens, Esc and tabbing out close), open in the page on mobile, visible without JavaScript, without horizontal scroll at any width and inside the window after a resize; a guide without steps read as prose; SEO, canonical and Open Graph; 404 with `noindex`; site routes winning over `/[slug]`; the fullscreen viewer showing the original, enlarged without cropping; the video facade at 390 px; copying a coordinates chip; axe WCAG 2.2 AA in Arcano dark and light with the bag open and closed; and preview (inactive without a session, the draft with `noindex` and an exit button with one, no preview JavaScript for visitors).
+- `tests/e2e/guia.spec.ts` runs against the seeded guides (`pnpm seed:e2e`, `tests/e2e/seed/guides.ts`): the header with NPC, subtitle and columns; Prerrequisitos and Necesitarás side by side with Recompensas below, stacked on mobile; the left-facing NPC with «Empieza con» under the title and the one-crumb breadcrumb on mobile; «Empieza con» with the name and coordinates and no NPC column when there is no render; a dungeon note with the boss it names or the dungeon icon; everything 10 percent bigger from 1024px; introduction, steps without numbers, titles or checkboxes, and closing; the fight block; the next quest card only when its guide is published; one left-aligned, full-width column with the steps separated by a line; a pair of step screenshots at 634px each at most in 17:10 from 1440px up to 2560px, leaving the end of the row empty, one per row on mobile; a group of three or more filling the row without passing 40rem; and a lone one under the text at 634px at most; a tall screenshot shown whole at its row's height; each coordinate at the end of the text over its screenshot, in a row on the desktop and next to its own on a phone; the subtitle breaking between its parts on a phone, never starting a line with the dash; the header hues, the diamond wells and Torre's speech bubble at each width; the 404 leading back home with the filled primary button; the rewards bag with the keyboard (Enter opens, Esc and tabbing out close), open in the page on mobile, visible without JavaScript, without horizontal scroll at any width and inside the window after a resize; a guide without steps read as prose; SEO, canonical and Open Graph; 404 with `noindex`; site routes winning over `/[slug]`; the fullscreen viewer showing the original, enlarged without cropping; the video facade at 390 px; copying a coordinates chip; axe WCAG 2.2 AA in Arcano dark and light with the bag open and closed; and preview (inactive without a session, the draft never on the public page even with a session, the preview never stored with `s-maxage`, the draft with `noindex` and an exit button with one, no preview JavaScript for visitors).
 - Lighthouse CI measures `/seis-pies-bajo-tierra` next to the home page, an achievement page and `/metalogros`. See [Performance budgets](../testing/performance-budgets.md).
 
 ## Related pages

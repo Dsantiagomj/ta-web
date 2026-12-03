@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f360fb21dd79a87c7fe960a94f473769f8b75b3b0941d19f425657a6c6de5edb",
+  "pageVersion": "sha256:e6efff534b302bd56446414aea6707021fc60ea45a0556cab6878b5776f821e7",
   "claims": [
     {
       "id": "claim_f3d462ee00ed47e58163c0a043b32bae",
@@ -46,15 +46,15 @@
     },
     {
       "id": "claim_177fdaa1b57b4f619ebdbbae729bdd89",
-      "statement": "The frontend layout reads umamiConfig on every request and renders the tracker script in head only when it returns a configuration.",
+      "statement": "The frontend layout reads umamiConfig when a page is generated and renders the tracker script in head only when it returns a configuration.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/layout.tsx#L63-L65",
-          "version": "repo-lines-v1:sha256:f8b0167513908799806a1009b45efcc1714637f72adf8af12b8c078dfc95efb3:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWU3NDU3MzNhMjkyZjU5NGJiOTUwZjQ3YjNiZGM3ZTY1OWQ4Y2ExNzZmOTYzOTE5YTJjZGQzMmI2ZWRhNzFmMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGM2YmQ3MDIzNTljYTJlZGMxYTkwNDI3ZTQ1MDI4MzgxYjZmOTExYTdiOGE5NmVjZWEyY2E4NWU2NWZjOTM0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmNlNWFiMjY1OGFjZjVmNTRiOWEyMzBlMzFkNTI5NDM1ZjUxYjI1M2RmMmQ2YmNkMTgzNDRlZjE2ODExZDY3YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjM2ZjIzODA4MGMzMTU1OTYwODIxOTNkZDg1YmNjNjFjZGUyNjZkYzhjMjkyNGRlNjUyMTBmYmZjYjEyYmM5ZiJ9"
+          "resource": "repo://src/app/(frontend)/layout.tsx#L52-L54",
+          "version": "repo-lines-v1:sha256:bd0a8ebd7e699b6d268f96981ebf8ca47834ac136f1c4be1f72b98acdac49381:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzkxZDZhZjgzZjVmNTcyZGNlNTExZDNkN2RlZDYzN2VlNTMxMmMwMGE1MmM5OWEzOTg5M2E3MjMyNzdkZTgyNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGM2YmQ3MDIzNTljYTJlZGMxYTkwNDI3ZTQ1MDI4MzgxYjZmOTExYTdiOGE5NmVjZWEyY2E4NWU2NWZjOTM0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmNlNWFiMjY1OGFjZjVmNTRiOWEyMzBlMzFkNTI5NDM1ZjUxYjI1M2RmMmQ2YmNkMTgzNDRlZjE2ODExZDY3YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjM2ZjIzODA4MGMzMTU1OTYwODIxOTNkZDg1YmNjNjFjZGUyNjZkYzhjMjkyNGRlNjUyMTBmYmZjYjEyYmM5ZiJ9"
         },
         {
-          "resource": "repo://src/app/(frontend)/layout.tsx#L79-L82",
-          "version": "repo-lines-v1:sha256:50faaad5fda91f4f4d4d962911f72085bc7a373edccee59fc28465429b9f7d1d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGU2ZjAxNzBiZmJmZjNhYTUzOGQwMGZmZDEwODcwZWViZTdmMjhlNTJhNDhhYjVhZjY0ZDYyMmY3NGVkZDZjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY5MDM1MWNjYWE2OGRhZTNkMTIxODI0NjExNzZlOTAwZjZhNmIwM2VkZmQzOWUwNGM5OTMwNjliNTdjZWQ1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzMyYmZiNWJjNzkwZDFjOWEzODljMTU1OTkwNDAzZDExZTZmYzhmZDkxNDAxN2E1Mjc5OGFlYTJkZjkyODc0YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODgyNDhmZTQ5MDc4MWNlZmU2YjllNjY1Y2NiMjczNTMyOGY2NWY1ZDQ3MjZmMjdiMWU3NzJmMDU5ZTg4Yjc1MiJ9"
+          "resource": "repo://src/app/(frontend)/layout.tsx#L68-L71",
+          "version": "repo-lines-v1:sha256:50faaad5fda91f4f4d4d962911f72085bc7a373edccee59fc28465429b9f7d1d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGU2ZjAxNzBiZmJmZjNhYTUzOGQwMGZmZDEwODcwZWViZTdmMjhlNTJhNDhhYjVhZjY0ZDYyMmY3NGVkZDZjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY5MDM1MWNjYWE2OGRhZTNkMTIxODI0NjExNzZlOTAwZjZhNmIwM2VkZmQzOWUwNGM5OTMwNjliNTdjZWQ1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzMyYmZiNWJjNzkwZDFjOWEzODljMTU1OTkwNDAzZDExZTZmYzhmZDkxNDAxN2E1Mjc5OGFlYTJkZjkyODc0YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjIzYzM2MDZmYTUwNDcwZmJjMDRkN2FkODVkNzEwYmY0MDA2NzZkZTA1OTdlMDgyMmQwMmIwYWYwNmZhOThjMiJ9"
         }
       ]
     },
@@ -70,7 +70,7 @@
     },
     {
       "id": "claim_1ab0a19ecf3746c8a4bec81ee9a32950",
-      "statement": "The E2E and Lighthouse app servers blank both Umami variables, while a second E2E server on the same build and database turns Umami on against https://umami.e2e.invalid, whose requests the analytics spec intercepts.",
+      "statement": "The E2E and Lighthouse app servers blank both Umami variables, while a second E2E server on the same database and a copy of the same build turns Umami on against https://umami.e2e.invalid, whose requests the analytics spec intercepts.",
       "evidence": [
         {
           "resource": "repo://scripts/lhci-env.ts#L31-L36",
@@ -78,11 +78,11 @@
         },
         {
           "resource": "repo://tests/e2e/analitica.spec.ts#L1-L93",
-          "version": "repo-lines-v1:sha256:7854b62a69eb36f34a59d177c3ae731e6e6bbc23e50d2ca9308b2d0273660f8c:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZWZhNTUwYTQ1YjA2NTU3Y2U2MWRjZGY5ZTZkZmQ4ZWExZjA1OGFiMTA2ZTg5MWMwODFhODc5N2ZmMWE0MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:fa017dd7f06597d167d34acf7272cf101f2b168e0a44efcb85d0caa81ba7af63:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZWZhNTUwYTQ1YjA2NTU3Y2U2MWRjZGY5ZTZkZmQ4ZWExZjA1OGFiMTA2ZTg5MWMwODFhODc5N2ZmMWE0MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://tests/e2e/app-server.ts#L40-L72",
-          "version": "repo-lines-v1:sha256:8ff3fce1f66369e2b2960b245288135d44d899e56e0bcdcf6fac857e27633f00:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkYjYzMzc5YTVjNTM0MWQ0OTc1MzYyNDg3MTg4OWI0Yzk5NmVlNTc4ODc3MzY5ZjdiMTdkZmUzMmFiMzVjNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyZTE0ZjI0Y2M1NTJlOGNkZTVmODYyZmRmNWIzMzBiNjUyNjBjOWMzZmQ4MWQ4MWY2NGRhZDExNzg5ZTM4MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiMzQ1NjVjZGFhNDVmMDkzOTM0ZjU5NjIxMWJlMTYzMDM3NjkxNmQyOGM1MjNkMTJlZDljMDFjMmU3ZGVlZDAifQ"
+          "resource": "repo://tests/e2e/app-server.ts#L40-L80",
+          "version": "repo-lines-v1:sha256:fa5ca5afcc84f57b71d45f4712d24f6d716d7cf9720714b2c8204d1cb62170ed:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkYjYzMzc5YTVjNTM0MWQ0OTc1MzYyNDg3MTg4OWI0Yzk5NmVlNTc4ODc3MzY5ZjdiMTdkZmUzMmFiMzVjNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyZTE0ZjI0Y2M1NTJlOGNkZTVmODYyZmRmNWIzMzBiNjUyNjBjOWMzZmQ4MWQ4MWY2NGRhZDExNzg5ZTM4MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjYjcwOTljNTc1MGE0ZTAwMjliNjY2YWMzMzQ1ZmU1OGM0YzViNTA0ZTk0ZjRkNjU4ZTIzMGQ1MDVmZDU3MTkifQ"
         }
       ]
     },
@@ -99,10 +99,24 @@
           "version": "repo-lines-v1:sha256:1b64b2527853eabe75edfb6d24a7cf2737ab9907485e1d3f910a71014e1475f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZWZhNTUwYTQ1YjA2NTU3Y2U2MWRjZGY5ZTZkZmQ4ZWExZjA1OGFiMTA2ZTg5MWMwODFhODc5N2ZmMWE0MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_38d99b81b31f4224b9caed52ed312ff3",
+      "statement": "copyBuild copies the Next build to another folder without its cache and server/route-cache, so the analytics server, started with NEXT_DIST_DIR on the copy, never serves ISR pages the main server generated without Umami.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/copy-build.ts#L1-L24",
+          "version": "repo-lines-v1:sha256:beb8590924deecea4501cb4c56ee34eb10b1301f725eb492054ea29a70c3bbde:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkYzEyZjM0YTFjZWZkOWMwMjMxODM5YzQzMjRhM2NmZGEyZjQxODMyZmU1NDdkNDA3NmQ4Y2UxY2YxNDQ1YWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/e2e/app-server.ts#L55-L75",
+          "version": "repo-lines-v1:sha256:e81a64efcbd7348cfd3cc7b94b11ca308b4d12aa5bcff03e720ac3cff316f957:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5NThjYzE4MDQxNmM5ZWZiZmY3OGYyYmNjNmU4NzI1MmI5MmRhMjZmNDAwZTcwOGIwODc5MGRiMzBmYzdjZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmY2UxOWEzMWY3MmE0OGE5MmZkNDAzNjg1NjYzM2RkMmQ5NGJmMjQwMDhmNmZmMzAwY2MzYzc0MDE3YjBkZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1NDBlZWI5ZmY5YzY1MGYyNTFhNDdhNjVkMmI0MDJlNzY1NmYyM2MwYTFhN2Q4NjE3MDI1MTBkN2I4YjVkZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxZjQ5YmEwYmI1NmMyNjJmOWRlZWM4NmI2MmQzZGMyMzYzOGE5ZTI4YTgxYmIzZDQzZTYyMWIyYzM5MjFjNTQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-20T11:20:16.585Z"
+    "at": "2026-12-03T11:00:26.677Z"
   }
 }

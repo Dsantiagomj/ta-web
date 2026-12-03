@@ -4,8 +4,8 @@ title: Design system components
 description: The generic UI components in src/components/ui and the quest guide components in src/components/game, how they are styled, the single PageEnhancements client island that copies coordinates, plays videos and opens images fullscreen, and the pure helpers in src/lib/guides they rely on.
 tags: [design-system, components, frontend, accessibility, client-island]
 sources:
-  - id: openwiki-source-cb49e3c4d1015b8673e71275
-    resource: repo://src/app/(frontend)/%5Bslug%5D/page.tsx
+  - id: openwiki-source-04ac5a05fe6bcbe380470ddf
+    resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
   - id: openwiki-source-102ac9d3e731f9c02830d89f
     resource: repo://src/app/(frontend)/sistema/page.tsx
   - id: openwiki-source-f22b7bdcf1597ce881ef1073
@@ -113,7 +113,7 @@ sources:
 generated: { by: "claude-code", at: "2026-12-01T11:09:53.569Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-01T11:09:53.569Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Design system components

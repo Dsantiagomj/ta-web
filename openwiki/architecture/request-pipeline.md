@@ -12,14 +12,30 @@ sources:
     resource: repo://src/app/(frontend)/%5Bslug%5D/page.tsx
   - id: openwiki-source-14ca87abed0f0ffc69067570
     resource: repo://src/app/(frontend)/%5Bslug%5D/redirect-data.ts
+  - id: openwiki-source-04ac5a05fe6bcbe380470ddf
+    resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
   - id: openwiki-source-f6463aeeb13df0785c5218a1
     resource: repo://src/app/(frontend)/error.tsx
   - id: openwiki-source-57f8bec0258d7f32b9cf331b
     resource: repo://src/app/(frontend)/ErrorView.tsx
+  - id: openwiki-source-93873b18f46661549e12a3c0
+    resource: repo://src/app/(frontend)/index-route.ts
   - id: openwiki-source-7a2845694b67f1018000b585
     resource: repo://src/app/(frontend)/layout.tsx
+  - id: openwiki-source-0c3a96ff44c53e57263a3bdf
+    resource: repo://src/app/(frontend)/no-existe/page.tsx
+  - id: openwiki-source-55e66e24d582261478c4f2e5
+    resource: repo://src/app/(frontend)/PreviewBar.tsx
   - id: openwiki-source-e662deaf5fc4b6bc8b7128a5
     resource: repo://src/app/(frontend)/site-data.ts
+  - id: openwiki-source-9693c3b4699e943c55c0d6f4
+    resource: repo://src/app/(frontend)/slug-conocido/route.ts
+  - id: openwiki-source-4bc03cfbb356f5cb5b290aa6
+    resource: repo://src/app/(frontend)/vista-previa/%5Bslug%5D/page.tsx
+  - id: openwiki-source-85e62579e26be062b8a8ac5b
+    resource: repo://src/app/(frontend)/vista-previa/%5Bslug%5D/preview-data.ts
+  - id: openwiki-source-78958b9431f22ab5b15fe28e
+    resource: repo://src/app/(frontend)/vista-previa/route.ts
   - id: openwiki-source-07144b2bfe70fe832648abcc
     resource: repo://src/app/(payload)/api/%5B...slug%5D/route.ts
   - id: openwiki-source-1cc46ad4e4240a3b361caf82
@@ -48,16 +64,22 @@ sources:
     resource: repo://src/lib/checklists/poster-progress-url.ts
   - id: openwiki-source-66d7fca83a6f05e9ffb3f658
     resource: repo://src/lib/guides/slug.ts
+  - id: openwiki-source-b8d4f279e5701176cf6805d4
+    resource: repo://src/lib/redirects/known-slugs.ts
+  - id: openwiki-source-a02ad5732395a77e7898a0c9
+    resource: repo://src/lib/site/canonical-host.ts
+  - id: openwiki-source-069b818e16fe64dcbe2eebbc
+    resource: repo://src/lib/site/public-image-headers.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
   - id: openwiki-source-486ad82a8c55c43af9a04fc7
     resource: repo://tests/unit/next-compression.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Request pipeline
@@ -66,27 +88,30 @@ ta-web is a single Next.js App Router application with Payload CMS 3 mounted ins
 
 ```
 request
-  └─ src/proxy.ts            legacy URL → 301/307 redirect or 410 page (no rendering);
+  └─ src/proxy.ts            bare domain → 301 to www; legacy URL → 301/307 or 410;
+       │                       unknown address → rewrite to /no-existe (uncached 404);
        │                       dev only: adds X-Robots-Tag noindex
        ├─ src/app/robots.ts               /robots.txt, computed per request
        ├─ src/app/sitemap.ts              /sitemap.xml, computed per request, cached data
-       ├─ src/app/(frontend)/…            public site (server components)
-       │    ├─ page.tsx                   home page
+       ├─ src/app/(frontend)/…            public site (server components, ISR)
+       │    ├─ [[...inicio]]              home page
        │    ├─ [slug]                     quest guide, achievement page, Dofus guide,
        │    │                               standalone page or checklist; else slug redirect or 404
-       │    ├─ metalogros                 metalogros index
-       │    ├─ guias-dofus                Dofus guides index
-       │    ├─ checklists                 checklists index
+       │    ├─ metalogros/[[...ruta]]     metalogros index
+       │    ├─ guias-dofus/[[...ruta]]    Dofus guides index
+       │    ├─ checklists/[[...ruta]]     checklists index
        │    ├─ sistema                    component catalog (not in production)
        │    ├─ buscar                     /buscar, search results without JavaScript
        │    ├─ og                         /og, the brand share card (and /[slug]/og per page)
        │    ├─ error.tsx                  error page inside the site shell
-       │    └─ vista-previa               draft preview on/off
+       │    ├─ slug-conocido              does /<slug> exist? (proxy only)
+       │    ├─ no-existe                  dynamic 404 target of unknown addresses
+       │    └─ vista-previa               /vista-previa?slug= entry, /vista-previa/<slug> draft page
        └─ src/app/(payload)/…             Payload, generated files
             ├─ admin/[[...segments]]      /admin panel
             ├─ api/[...slug]              REST + custom endpoints (/api/health, /api/ready,
             │                               /api/search/guides, /api/dofusdb-values,
-            │                               /api/game-data/refresh,
+            │                               /api/game-data/refresh, /api/panel-search,
             │                               /api/checklists/:slug/details,
             │                               /api/checklists/poster-progress,
             │                               /api/subareas/:id/zone-background)
@@ -99,33 +124,46 @@ errors → src/instrumentation.ts → Sentry (server only, when configured)
 
 `src/proxy.ts` is the Next 16 proxy (formerly middleware). It runs in the Node runtime and has no `matcher`, so it sees every request, including static files and the admin panel. It reads `process.env` on each request rather than at build time, which lets one build serve both dev and production.
 
-It does two things:
+It tries three answers in order and passes the request on when none applies:
 
-1. **Legacy URLs.** `lookupLegacyUrl` (`src/lib/redirects/table.ts`) looks the path up in a `Map` built once from `src/lib/redirects/legacy-urls.json`. A hit answers before Next renders anything: a 301 (or 307 for a section still being rewritten) to the new page on the public origin (`siteUrl`, falling back to the request's origin), without the old query string, or a 410 with a short Spanish HTML page (`gonePage`) in the visitor's mode and theme: the `ta-theme` cookie when it names a free theme (`isFreeTheme`), otherwise Amakna, since Ocre needs an entitlement. A miss passes through. See [Redirects, sitemap and robots](../operations/redirects-and-seo.md).
-2. **Dev gate.** When `isDevEnvironment(process.env)` is true it adds `X-Robots-Tag: noindex, nofollow` to whatever response it returns, redirects and 410s included. Dev is public, with no basic auth. Details are in [Dev environment gate](../operations/dev-gate.md).
+1. **Canonical host.** `canonicalHostRedirect` (`src/lib/site/canonical-host.ts`) answers a 301 to the same path and query on `www` when the request reached the bare domain (`torrentearcano.com`) and the public origin (`NEXT_PUBLIC_SITE_URL`) is on `www`. Behind Railway's proxy the public host arrives in `X-Forwarded-Host`, otherwise in `Host`. The path is appended to the origin, never resolved against it, so `//other.com` cannot change the host. An origin without `www` (dev, tests) never redirects.
+2. **Legacy URLs.** `lookupLegacyUrl` (`src/lib/redirects/table.ts`) looks the path up in a `Map` built once from `src/lib/redirects/legacy-urls.json`. A hit answers before Next renders anything: a 301 (or 307 for a section still being rewritten) to the new page on the public origin (`siteUrl`, falling back to the request's origin), without the old query string, or a 410 with a short Spanish HTML page (`gonePage`) in the visitor's mode and theme: the `ta-theme` cookie when it names a free theme (`isFreeTheme`), otherwise Amakna. See [Redirects, sitemap and robots](../operations/redirects-and-seo.md).
+3. **Unknown addresses.** `/[slug]` is ISR, so Next would store an entry on disk for every invented address it renders, a 404 included. `classifyPath` (`src/lib/redirects/known-slugs.ts`) sorts the path: `pass` for the home page, the indexes, the own routes (`/api`, `/admin`, `/_next`, the preview, `/sistema`, `/buscar`, `/og`), `robots.txt`, the sitemap, the generated icons, an existing file in `public/` and any path ending in a slash; `lookup` for `/<slug>` and `/<slug>/og` with a valid, unreserved slug; `missing` for everything else (`/zz.php`, `/a/b/c`, `/checklists/x`). A `missing` path is rewritten to `/no-existe`. For `lookup` the proxy asks its own server, `http://127.0.0.1:<PORT>/slug-conocido?slug=…` with a two-second timeout and the `x-slug-lookup` header from `lookupToken` (a hash of `PAYLOAD_SECRET`), and rewrites to `/no-existe` only when the answer is `known: false`. Any error or timeout passes the request on, so a failed lookup never takes a page down.
 
-It never asks for credentials and never queries the database.
+On top of whichever response it returns, when `isDevEnvironment(process.env)` is true it adds `X-Robots-Tag: noindex, nofollow`, redirects and 410s included. Dev is public, with no basic auth. Details are in [Dev environment gate](../operations/dev-gate.md).
+
+It never asks for credentials and never queries the database itself.
+
+### Known slugs
+
+`/slug-conocido` (`src/app/(frontend)/slug-conocido/route.ts`) answers only a request carrying the right `x-slug-lookup` header (anything else gets a bare 404) with `{ known }` and `Cache-Control: no-store`. It reads `loadKnownSlugs` (`site-data.ts`): `readKnownSlugs` lists the published slugs of the five collections with a page (quest guides, achievement pages, Dofus guides, standalone pages and checklists, «En preparación» included, because those redirect to Squarespace) plus the sources of the changed-slug redirects, through `unstable_cache` under every page tag. So a lookup touches the database only after a save expires the list.
+
+`/no-existe` (`src/app/(frontend)/no-existe/page.tsx`) is `force-dynamic` and calls `notFound()`: the 404 renders with the site layout and is stored neither on disk nor in the CDN, however many different addresses are requested. Both segments are in `RESERVED_SLUGS`.
 
 ## 2. Route groups
 
 The App Router tree has two route groups, each with its own root layout.
 
-**`src/app/(frontend)/`** is the public site. Its layout reads the mode cookie (`ta-mode`) and the theme cookie (`ta-theme`), resolves both on the server (`resolveMode`, and `resolveTheme` with `premium: false`, since there are no members yet: a free theme from the cookie, otherwise `amakna`), renders `<html lang="es" data-theme data-mode>` and injects the pre-paint mode script, plus the inline Umami tracker when `umamiConfig(process.env)` returns a configuration (see [Analytics with Umami](../operations/analytics.md)). Its `generateViewport` resolves the same cookies and returns the theme-color of the header bar (`themeViewport`), so a phone browser's bar matches the header; see [Theme and mode](../frontend/theme-and-mode.md). In draft mode it renders `PreviewBar` above the header. It wraps every page in the site header and footer, puts the floating Ko-fi button (`KofiFloat`) right before the footer, adds the ambience particles (`Ambience`) after the footer, and loads in parallel, from `src/app/(frontend)/site-data.ts`, the header's guide counts (`loadSiteCounts`, `unstable_cache` under the `guide-pages` tag), the Dofus of the menu and search (`loadDofusNav`, under the `dofus-guides` tag, from the `dofus-guides` collection), the checklists of the menu (`loadChecklistNav`, mapped from `loadChecklists` under the `checklists` tag), the standalone pages for the footer's legal links (`loadPageNav`, under the `pages` tag), «Ajustes del sitio» (`loadSiteSettings`, under the `site-copy` tag) for the footer, the social links and the site-wide metadata, «Navegación» (`loadNavigation`, under the `site-copy` and `dofus-guides` tags) for the menu sections and the featured Dofus eggs, and the published class and dungeon pages (`loadSectionNav`, under the `section-pages` tag), whose menu lists only give the header its class and dungeon counts for now. Its `generateMetadata` builds `metadataBase` from `SITE_URL` and the site name, description and share image from those settings (see [Site settings and index texts](../cms/site-copy.md) and [Class and dungeon pages](../pages/class-and-dungeon-pages.md)); see [Site header, footer and search](../frontend/site-shell-and-search.md). Because it reads a cookie, every page renders per request; what is cached is the data.
+**`src/app/(frontend)/`** is the public site. Its pages are generated once and stored (ISR): `/[slug]`, the home page and the three indexes export `revalidate = 600` and `generateStaticParams` returning no params, so the build, which has no database, renders none of them, the first visit generates each one and Railway's CDN keeps its HTML. A save in the panel regenerates them sooner through the cache tags its hooks expire. None of them reads the request (cookies, headers or draft mode); the only page that does is the preview, in its own dynamic route.
+
+The home page and the indexes are optional catch-all routes (`[[...inicio]]`, `[[...ruta]]`) for one reason: a page without params would be rendered at build time and fail without a database. `src/app/(frontend)/index-route.ts` holds `noStaticIndex` (no static params) and `onlyIndex`, which answers 404 when the address has any extra segment (`/checklists/otra-cosa`).
+
+The layout does not read cookies either: it renders `<html lang="es">` with `data-theme` and `data-mode` set to the defaults (`DEFAULT_THEME`, `DEFAULT_MODE`) and injects the pre-paint mode script, which applies the visitor's saved theme and mode before paint, plus the inline Umami tracker when `umamiConfig(process.env)` returns a configuration when the page is generated (see [Analytics with Umami](../operations/analytics.md)). Its `generateViewport` returns the header bar's theme-color for the default theme and mode (`themeViewport`), and the same script updates it for the visitor; see [Theme and mode](../frontend/theme-and-mode.md). It wraps every page in the site header and footer, puts the floating Ko-fi button (`KofiFloat`) right before the footer, adds the ambience particles (`Ambience`) after the footer, and loads in parallel, from `src/app/(frontend)/site-data.ts`, the header's guide counts (`loadSiteCounts`, `unstable_cache` under the `guide-pages` tag), the Dofus of the menu and search (`loadDofusNav`, under the `dofus-guides` tag, from the `dofus-guides` collection), the checklists of the menu (`loadChecklistNav`, mapped from `loadChecklists` under the `checklists` tag), the standalone pages for the footer's legal links (`loadPageNav`, under the `pages` tag), «Ajustes del sitio» (`loadSiteSettings`, under the `site-copy` tag) for the footer, the social links and the site-wide metadata, «Navegación» (`loadNavigation`, under the `site-copy` and `dofus-guides` tags) for the menu sections and the featured Dofus eggs, and the published class and dungeon pages (`loadSectionNav`, under the `section-pages` tag), whose menu lists only give the header its class and dungeon counts for now. Its `generateMetadata` builds `metadataBase` from `SITE_URL` and the site name, description and share image from those settings (see [Site settings and index texts](../cms/site-copy.md) and [Class and dungeon pages](../pages/class-and-dungeon-pages.md)); see [Site header, footer and search](../frontend/site-shell-and-search.md).
 
 The group holds:
 
 - the [home page](../frontend/home-page.md) at `/`;
-- `/[slug]`, which tries in order a quest guide, a published achievement page, a published Dofus guide, a standalone page and a checklist, loading each once per request. When none exists, `redirectOrNotFound` (`src/app/(frontend)/[slug]/redirect-data.ts`) looks the slug up in the cached table of changed slugs and answers a 308 to the page's current address, or calls `notFound()`; it runs last, so a page that takes an old address wins over its redirect row. A standalone page or checklist «En preparación» redirects to its Squarespace page instead, and a souls checklist renders `SoulsView` instead of `ChecklistView`. Guides, achievement pages, metalogros, Dofus guides, checklists and standalone pages share one slug space, so they never collide. See [Public quest guide page](../frontend/guide-page.md), [Achievement page](../achievements/achievement-page.md), [Dofus guide page](../dofus-guides/dofus-guide-page.md), [Standalone pages](../pages/standalone-pages.md), [Checklist page](../checklists/checklist-page.md), [Souls checklist](../checklists/souls-checklist.md) and [Redirects, sitemap and robots](../operations/redirects-and-seo.md);
+- `/[slug]`, which renders `SlugContent` (`src/app/(frontend)/[slug]/slug-page.tsx`) with `publishedSource` (`slug-source.ts`, the cached published loaders). `SlugContent` tries in order a quest guide, a published achievement page, a published Dofus guide, a standalone page and a checklist, loading each once per request. When none exists, `redirectOrNotFound` (`src/app/(frontend)/[slug]/redirect-data.ts`) looks the slug up in the cached table of changed slugs and answers a 308 to the page's current address, or calls `notFound()`; it runs last, so a page that takes an old address wins over its redirect row. A standalone page or checklist «En preparación» redirects to its Squarespace page instead, and a souls checklist renders `SoulsView` instead of `ChecklistView`. Guides, achievement pages, metalogros, Dofus guides, checklists and standalone pages share one slug space, so they never collide. See [Public quest guide page](../frontend/guide-page.md), [Achievement page](../achievements/achievement-page.md), [Dofus guide page](../dofus-guides/dofus-guide-page.md), [Standalone pages](../pages/standalone-pages.md), [Checklist page](../checklists/checklist-page.md), [Souls checklist](../checklists/souls-checklist.md) and [Redirects, sitemap and robots](../operations/redirects-and-seo.md);
 - the [metalogros index](../achievements/metalogros-index.md) at `/metalogros`;
 - the [Dofus guides index](../dofus-guides/dofus-guides-index.md) at `/guias-dofus`;
 - the [checklists index](../checklists/checklists-index.md) at `/checklists`;
 - `/buscar`, the search results page that works without JavaScript (see [Site header, footer and search](../frontend/site-shell-and-search.md));
 - `/og` and `/[slug]/og`, the route handlers that draw the share cards (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md));
-- the `/vista-previa` routes that turn Next's draft mode on and off for editors;
+- the preview: `/vista-previa?slug=…` (`vista-previa/route.ts`) answers 400 for a bad slug and 401 without a Payload session, finds the document for the panel user and redirects to `/vista-previa/<slug>`. That page is `force-dynamic` and renders the same `SlugContent` with `previewSource` (`vista-previa/[slug]/preview-data.ts`), which reads the latest draft for the session's user without the cache, plus the server-rendered `PreviewBar` under the header with a button back to `/<slug>`. Without a session it answers 404. A draft therefore never reaches a page the CDN stores. See [Guide authoring](../cms/guide-authoring.md);
 - the `/sistema` component catalog outside production;
 - `error.tsx`, a client error boundary that renders `ErrorView` (`src/app/(frontend)/ErrorView.tsx`) inside the header and footer: the page title, a sentence, a «retry» button that calls `reset` and a full-load link to the home page, styled like the 404. It has no state or effects, because Next loads it on every page. There is no `global-error.tsx`: it pushed the guide pages past their 150 KB JavaScript budget (see [Performance budgets](../testing/performance-budgets.md)).
 
-Top-level routes win over `/[slug]`, so their segments (`admin`, `api`, `sistema`, `vista-previa`, `metalogros`, `guias-dofus`, `checklists`, `buscar`, `og`) are listed in `RESERVED_SLUGS` in `src/lib/guides/slug.ts`. The panel rejects them as slugs and the page returns 404 before querying. A new top-level route adds its segment there.
+Top-level routes win over `/[slug]`, so their segments (`admin`, `api`, `sistema`, `vista-previa`, `metalogros`, `guias-dofus`, `checklists`, `buscar`, `og`, `slug-conocido`, `no-existe`) are listed in `RESERVED_SLUGS` in `src/lib/guides/slug.ts`. The panel rejects them as slugs and the page returns 404 before querying. A new top-level route adds its segment there.
 
 AGENTS.md defines the conventions: server components by default, data fetched on the server through Payload's local API, and client islands only where interaction requires them.
 
@@ -139,7 +177,7 @@ AGENTS.md defines the conventions: server components by default, data fetched on
 
 ## 4. Custom endpoints
 
-Endpoints listed in the Payload config's `endpoints` array are mounted under `/api` by the REST catch-all route. `src/payload.config.ts` registers five:
+Endpoints listed in the Payload config's `endpoints` array are mounted under `/api` by the REST catch-all route. `src/payload.config.ts` registers six:
 
 | Endpoint | File | Purpose |
 |---|---|---|
@@ -147,6 +185,7 @@ Endpoints listed in the Payload config's `endpoints` array are mounted under `/a
 | `GET /api/ready` | `src/endpoints/ready.ts` | The database check, for deploy smoke checks and manual checks only |
 | `GET /api/search/guides` | `src/endpoints/search-index.ts` | The header and home page search index of published guides, fetched by the browser on first use. See [Site header, footer and search](../frontend/site-shell-and-search.md) |
 | `GET /api/dofusdb-values/:source/:id` | `src/endpoints/dofusdb-values.ts` | What DofusDB gives for an achievement page or a metalogro, for the panel notes; panel users only. See [Achievement data model](../achievements/achievement-data.md) |
+| `GET /api/panel-search?q=` | `src/endpoints/panel-search.ts` | The search of the panel menu (Ctrl K); panel accounts only. See [Admin panel](../cms/admin-panel.md) |
 | `POST /api/game-data/refresh` | `src/endpoints/game-data-refresh.ts` | The panel's «Traer ahora»: starts a full DofusDB refresh in the server process; admins only. See [DofusDB game data refresh](../data/dofusdb-refresh.md) |
 
 A collection can mount its own endpoints under its slug. The `subareas` collection mounts `POST /api/subareas/:id/zone-background` (`src/endpoints/zone-background.ts`), the panel's «Traer fondo de DofusDB» button, admins only; see [Zone background](../frontend/zone-background.md). The `checklists` collection mounts two:
@@ -169,6 +208,8 @@ The JSON endpoints (the search index and both checklist endpoints) return plain 
 - `images.unoptimized: true`. The app never resizes images on request; Payload generates the AVIF and WebP variants on upload.
 - `agentRules: false`, so `next dev` does not append its own block to `AGENTS.md`.
 - `devIndicators: false`, so the Next indicator bubble does not cover the panel in development screenshots.
+- `distDir` from `NEXT_DIST_DIR` (default `.next`), so the E2E analytics server can run on a copy of the build (see [Configuration](configuration.md)).
+- `headers: publicImageHeaders` (`src/lib/site/public-image-headers.ts`) gives `/img/*` from `public/` `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`, so the browser and the CDN keep them for a day (see [Media storage](../media/storage.md)).
 - `experimental.clientTraceMetadata` is deleted after `withSentryConfig`, so pages do not ship `sentry-trace` and `baggage` meta tags that would only serve a browser SDK and expose the DSN key.
 
 ## Related pages

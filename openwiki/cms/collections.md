@@ -118,10 +118,10 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-6678095e74d244708e64ddd4
     resource: repo://tests/unit/quests-collection.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Collections and access
@@ -158,7 +158,7 @@ The dev panel is public (dev has no basic auth), so an account locks for ten min
 | `gameAsset` | text | Unique, indexed, read-only in the panel and shown only when set. Set only on art imported from DofusDB (NPC renders, achievement icons, item icons, monster images, dungeon bosses) or from the old checklist; the refresh and the imports look files up by it so they never upload one twice |
 | `originalUrl` | text | «Dirección en Squarespace», only on migrated images, read-only and hidden when empty (`originalUrlAdmin`); validated by `validateOptionalUrl`. The import looks images up by it so each one is stored once |
 
-Upload settings are `staticDir: 'media'`, `imageSizes: mediaImageSizes` and the narrowest WebP size as the admin thumbnail. Payload records the original's width and height and generates the AVIF and WebP sizes on upload (panel or import), never on request. See [Media storage](../media/storage.md).
+Upload settings are `staticDir: 'media'`, `imageSizes: mediaImageSizes` and the narrowest WebP size as the admin thumbnail. `modifyResponseHeaders` sets `Cache-Control` to `MEDIA_CACHE_CONTROL` (`public, max-age=86400, stale-while-revalidate=604800`), so the browser and Railway's CDN keep each file a day. Payload records the original's width and height and generates the AVIF and WebP sizes on upload (panel or import), never on request. See [Media storage](../media/storage.md).
 
 After a change or delete, the collection's hooks expire the cached guide pages, achievement pages, Dofus guides and checklists, because all of them render each image's alt text and dimensions. See [Public quest guide page](../frontend/guide-page.md#caching-and-revalidation).
 
@@ -264,13 +264,14 @@ The renders are imported into `media` once, keyed by `gameAsset`; nothing is loa
 
 ## Quest guides: editorial guides with drafts
 
-`src/collections/QuestGuides.ts` defines `quest-guides`, Torre's quest guides. It is the first editorial collection: people write it in the panel, unlike `quests`, which only the refresh writes. In the panel it sits under the «Contenido» group, uses `title` as the title, shows `title`, `_status` and `updatedAt` as default columns and searches by title and slug.
+`src/collections/QuestGuides.ts` defines `quest-guides`, Torre's quest guides. It is the first editorial collection: people write it in the panel, unlike `quests`, which only the refresh writes. In the panel it sits under the «Contenido» group, uses `title` as the title, shows `title`, «Logro» (`achievementPlace`, a `ui` column that stores nothing, see [Admin panel](admin-panel.md#list-columns)), `_status` and `updatedAt` as default columns and searches by title and slug.
 
 The fields. `quest`, `title` and `slug` sit above three unnamed tabs: «Contenido» (`body`), «Resumen» (`summary`) and «SEO» (`seo`). Unnamed tabs only arrange the form; the data paths stay the same. The publish status line sits at the top of the sidebar:
 
 | Field | Type | Notes |
 |---|---|---|
-| `quest` | relationship to `quests` (single) | Optional; the one DofusDB quest the guide covers, labelled "Misión de DofusDB". First field, in the main area (not the sidebar), above the tabs, with the `QuestAutofill` component as its description. Locked once set (`lockedOnceSet('quest')`): only an admin changes it |
+| `questContext` | `ui` | Stores nothing: the card at the top (`QuestContext`) that says in which step and path of its achievement the guide's quest goes (see [Panel dashboard and editing aids](panel-editing-aids.md)) |
+| `quest` | relationship to `quests` (single) | Optional; the one DofusDB quest the guide covers, labelled "Misión de DofusDB". In the main area (not the sidebar), right under the context card and above the tabs, with the `QuestAutofill` component as its description and the «Buscar la misión» button (`QuestPickButton`) after its input. Locked once set (`lockedOnceSet('quest')`): only an admin changes it |
 | `title` | text | Required, localized; validated by `validateGuideTitle` |
 | `slug` | text | «Dirección en la web». Required, unique and indexed, not localized (the URL is the same in every language); validated by `validateGuideSlug`; in the sidebar with the full address shown live (`slugAdmin`) |
 | `summary` | group | `prerequisites` (localized textarea), `needs` (group, below), the rewards (below), `startNpc` (localized text), `startX`, `startY` (numbers), and `zone` (localized text) and `level` (number), which override DofusDB's in the guide's subtitle, search and quest card when set |
@@ -307,7 +308,7 @@ The title and slug validators follow from that. `validateGuideTitle` accepts an 
 
 `pnpm import:guides --apply` writes `title`, `slug`, `originalUrl`, `summary`, `quest` and `body` through the local API with `overrideAccess: true`, always as a draft, and records what it wrote in `importSnapshot`, so a rerun skips any field Torre changed since: it finds an existing guide by `originalUrl` first and then by `slug`, drafts included, skips a hand-made guide that already uses the slug, and never publishes. It links a quest only when the page names exactly one DofusDB ID; with several it links none and records an oddity so Torre picks one in the panel. The Squarespace "Necesitarás" text goes to `summary.needs.notes`. It sends every `summary` field, `null` for any the page no longer has, and then fills the empty ones from the linked quest exactly as the hook would, so a value removed from Squarespace is replaced by DofusDB's value, or cleared when DofusDB gives none, and a rerun compares equal and saves no new version. A published guide gets a new draft and stays published as it was until someone publishes that draft in the panel. Each image becomes a `media` record with `alt` and `originalUrl` and no `variants`. `seo` is left to the hook. Without `--apply` the import only counts the guides and images it would create or update. See [Squarespace import](../data/squarespace-import.md#loading-into-payload).
 
-`validateSlug` accepts only plain ASCII: lowercase letters and digits in runs joined by single hyphens, with no hyphen at either end (`aprendizaje-escudero`, `dofus-ocre-2`). Accents, `ñ`, capitals, spaces, doubled or edge hyphens and empty values return a Spanish error, so a guide's URL never needs percent-encoding. It also rejects the reserved slugs in `src/lib/guides/slug.ts` (`admin`, `api`, `sistema`, `vista-previa`, `metalogros`): those top-level routes win over `/[slug]`, so a guide with one of them would never be reachable. Each new top-level route is added to that list.
+`validateSlug` accepts only plain ASCII: lowercase letters and digits in runs joined by single hyphens, with no hyphen at either end (`aprendizaje-escudero`, `dofus-ocre-2`). Accents, `ñ`, capitals, spaces, doubled or edge hyphens and empty values return a Spanish error, so a guide's URL never needs percent-encoding. It also rejects the reserved slugs in `src/lib/guides/slug.ts` (`admin`, `api`, `sistema`, `vista-previa`, `metalogros`, `guias-dofus`, `checklists`, `buscar`, `og`, `slug-conocido`, `no-existe`): those top-level routes win over `/[slug]`, so a guide with one of them would never be reachable. Each new top-level route is added to that list.
 
 Guides share `/<slug>` with achievement pages, metalogros, Dofus guides, checklists and standalone pages. After `fillFromQuest`, a second `beforeValidate` hook, `rejectSharedSlug('quest-guides')` (`src/collections/root-slug.ts`), rejects a slug one of those collections already uses, stored or in its latest draft. When a published guide changes its slug, `trackSlugMove` (`beforeChange`) and `applySlugMove` (`afterChange`) add a redirect from the old address (see [Redirects, sitemap and robots](../operations/redirects-and-seo.md)). See [Achievement data model](../achievements/achievement-data.md#one-slug-space-at-the-root).
 

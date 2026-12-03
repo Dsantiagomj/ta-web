@@ -25,10 +25,10 @@ sources:
     resource: repo://tests/unit/dev-gate.test.ts
   - id: openwiki-source-299f708a96902b808ff05ee6
     resource: repo://tests/unit/robots.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 
@@ -36,7 +36,7 @@ verified:
 
 The `dev` deployment runs the same build as production with `APP_ENV=dev` (or Railway's `RAILWAY_ENVIRONMENT_NAME=dev`). Since 2026-11-05 it is public: nothing asks for credentials. It is kept out of search engines instead. Until that date the same proxy put the whole site behind basic auth; it was dropped once Torre had his own panel account (`docs/legacy/infra.md`, sections 1 and 7).
 
-The code lives in `src/lib/dev-gate/` and `src/proxy.ts`. In production, locally and in CI none of it changes anything. The proxy also answers old Squarespace URLs with a redirect or a 410 in every environment; that part is described in [Legacy redirects and SEO](redirects-and-seo.md).
+The code lives in `src/lib/dev-gate/` and `src/proxy.ts`. In production, locally and in CI none of it changes anything. In every environment the proxy also redirects the bare domain to `www`, answers old Squarespace URLs with a redirect or a 410 and sends unknown addresses to an uncached 404 (see [Request pipeline](../architecture/request-pipeline.md)); the redirects are described in [Legacy redirects and SEO](redirects-and-seo.md). The `noindex` header goes on top of whichever response the proxy returns.
 
 ## Detecting dev
 

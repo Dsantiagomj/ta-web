@@ -116,10 +116,10 @@ sources:
     resource: repo://tests/unit/refresh-game-data-summary.test.ts
   - id: openwiki-source-88f72b375a7085219ea4b361
     resource: repo://tests/unit/refresh-row-failures.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # DofusDB game data refresh
@@ -133,7 +133,7 @@ Three things start a refresh, and all of them go through `startGameDataRefresh` 
 | Trigger | How | Where it runs |
 |---|---|---|
 | `script` | `pnpm data:refresh` by hand (`pnpm data:quests` is an alias) | wherever the command runs |
-| `schedule` | the weekly Railway cron task (Wednesdays at 06:00 UTC, no automatic retry), `pnpm data:refresh --schedule` (see [Deployment](../operations/deployment.md)) | its own `game-data` container, in dev and in production |
+| `schedule` | the weekly Railway cron task (Wednesdays at 06:00 UTC, no automatic retry), `pnpm data:refresh --schedule` (see [Deployment](../operations/deployment.md)) | its own `game-data` container, only in production |
 | `panel` | «Traer ahora» above the «Refrescos de datos» list, admins only (`POST /api/game-data/refresh`) | the web server process |
 
 ## Pipeline
@@ -408,7 +408,7 @@ A full run downloads about 2,000 quests, the whole monster catalog of about 5,00
 - **Write concurrency**: `DOFUSDB_WRITE_CONCURRENCY=4 pnpm data:refresh` (or the same line in `.env`) changes how many rows are written at once; empty means 8. See [Write concurrency](#write-concurrency).
 - **Target database**: whatever `DATABASE_URL` points to, or the `ta_web` database of `pnpm db:dev` when it is empty. See [Database and migrations](database.md).
 - **Schema first**: the tables must exist. Schema push only happens under `next dev`, so on a fresh database run `pnpm migrate` (or `pnpm dev` once) before the refresh.
-- **When**: every Wednesday at 06:00 UTC in dev through the Railway task, after Ankama's usual Tuesday patch; on demand with the panel button or the command.
+- **When**: every Wednesday at 06:00 UTC in production through the Railway task (dev has no task: it reads the production bucket with a read-only token and cannot create media), after Ankama's usual Tuesday patch; on demand with the panel button or the command.
 
 ### The run log and the lock
 

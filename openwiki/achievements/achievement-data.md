@@ -5,7 +5,7 @@ description: The four achievement collections (DofusDB achievements and categori
 tags: [achievements, payload, collections, dofusdb, autofill, slugs]
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-03T11:00:26.677Z
 sources:
   - id: openwiki-source-b086b6b1802f507b0e5a4c8f
     resource: repo://scripts/dungeon-notes.ts
@@ -35,6 +35,10 @@ sources:
     resource: repo://src/collections/zone-background-field.ts
   - id: openwiki-source-a034fdee8bbd1156be43f216
     resource: repo://src/components/achievement-admin/DofusDbFill.tsx
+  - id: openwiki-source-b7b0466148f94919b1a388b5
+    resource: repo://src/components/admin/achievement-route/HiddenField.tsx
+  - id: openwiki-source-460b69b2f9ee6843ebf6bf6e
+    resource: repo://src/components/admin/achievement-route/QuestRoute.tsx
   - id: openwiki-source-2d2a5acdd3240297c5f42f27
     resource: repo://src/endpoints/dofusdb-values.ts
   - id: openwiki-source-ad5f614f83919569e05c45bd
@@ -45,6 +49,10 @@ sources:
     resource: repo://src/lib/achievements/ensure-pages.ts
   - id: openwiki-source-6c5141b803eb1f150eb8e36d
     resource: repo://src/lib/achievements/page.ts
+  - id: openwiki-source-539da5d9d5f90ca52989ef09
+    resource: repo://src/lib/achievements/paths.ts
+  - id: openwiki-source-cea3d2d1cc486b9216bd2d26
+    resource: repo://src/lib/achievements/route-model.ts
   - id: openwiki-source-5adac35ccfda79779c93cc21
     resource: repo://src/lib/achievements/strings.ts
   - id: openwiki-source-589bfa7373a4546b25115691
@@ -67,9 +75,13 @@ sources:
     resource: repo://tests/integration/legacy-slugs.test.ts
   - id: openwiki-source-69a5fa7edb72294e823509c1
     resource: repo://tests/unit/achievement-dofusdb-values.test.ts
+  - id: openwiki-source-708b869c6870099fa6d5fe52
+    resource: repo://tests/unit/achievement-paths.test.ts
+  - id: openwiki-source-db5e9c8c0506c3d720ba1080
+    resource: repo://tests/unit/achievement-route-model.test.ts
   - id: openwiki-source-cbf5c4f18a579bd2ca1d824f
     resource: repo://tests/unit/dofusdb-map-achievement.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 ---
 
 # Achievement data model
@@ -101,13 +113,28 @@ Each editorial document links one game record and copies what its page shows. An
 
 ## Editorial collections
 
-`achievement-pages` (`src/collections/AchievementPages.ts`) is one page per achievement, rendered at `/<slug>` (see [Achievement page](achievement-page.md)). It links one DofusDB achievement (`achievement`, optional and unique) and carries `name`, `slug` (labelled «Dirección en la web»), `state`, `group` (its metalogro), `order` in that metalogro, `quests`, `prerequisites`, `points`, `rewards`, optional `intro` and `outro` rich text, and an optional `background` («Fondo de la página», an upload in the sidebar, shared with quest guides through `pageBackgroundField` in `src/collections/zone-background-field.ts`) that replaces the zone landscape behind the page (see [Zone background](../frontend/zone-background.md)). It has live preview and preview URLs through the same `/vista-previa` route as guides. A hidden `contentUpdatedAt` date, set by the `trackContentDate` hook when a panel user publishes a content change, feeds the page's «Actualizado el» line and its JSON-LD (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
+`achievement-pages` (`src/collections/AchievementPages.ts`) is one page per achievement, rendered at `/<slug>` (see [Achievement page](achievement-page.md)). It links one DofusDB achievement (`achievement`, optional and unique) and carries `name`, `slug` (labelled «Dirección en la web»), `state`, `group` (its metalogro), `order` in that metalogro, `quests`, `paths` («Vías»), `prerequisites`, `points`, `rewards`, optional `intro` and `outro` rich text, and an optional `background` («Fondo de la página», an upload in the sidebar, shared with quest guides through `pageBackgroundField` in `src/collections/zone-background-field.ts`) that replaces the zone landscape behind the page (see [Zone background](../frontend/zone-background.md)). It has live preview and preview URLs through the same `/vista-previa` route as guides. A hidden `contentUpdatedAt` date, set by the `trackContentDate` hook when a panel user publishes a content change, feeds the page's «Actualizado el» line and its JSON-LD (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
+
+The list view shows a «Misiones con guía» column (`guideCoverage`, a `ui` field that stores nothing, see [Admin panel](../cms/admin-panel.md)).
 
 The link is optional because DofusDB lacks some achievements Torre documents (the Krosmoz metalogro): such a page is written by hand with its name. Two pages cannot link the same achievement, but several can link none.
 
 `prerequisites` is a list of rows with a text and an optional quest guide to link. When it has rows, the page shows them instead of the prerequisites it computes from the quests (`ownPrerequisites` in `src/lib/achievements/page.ts`).
 
-The page form arranges its fields in three unnamed tabs (A-22): «Misiones» (metalogro, order, quests and prerequisites), «Texto» (intro and outro) and «Recompensas» (points and rewards). Unnamed tabs only order the form; the data is stored exactly as before. The quest rows start collapsed and show the quest's name as their label, and the form shows the one-line publish status like every editorial collection (see [Panel dashboard and editing aids](../cms/panel-editing-aids.md)).
+`paths` («Vías», 2026-12-02, migration `20261202_222113_achievement_page_paths`) names the routes of an achievement that splits, such as El monárquico (Traidor and No traidor). It holds at most four rows, each a localized `name`. `validatePaths` (`src/lib/achievements/paths.ts`) accepts no paths or at least two, all named: one path splits nothing and a blank name voids the split. Nothing new is stored per quest: `splitPaths` in `src/lib/achievements/page.ts` reads the existing `quests` rows. The first row with as many quests as there are paths starts the split, and its first quest goes to the first path, the second to the second, and so on. Rows before it are common to every path, and later rows that do not split (a single quest, the class quest) appear in every path. With fewer than two named paths, or no row that splits, the page has no paths. How the page shows them is on [Achievement page](achievement-page.md).
+
+### The route editor
+
+The «Misiones» and «Vías» fields are edited by one client component, `QuestRoute` (`src/components/admin/achievement-route/QuestRoute.tsx`), mounted as the `quests` array's `Field`. The `paths` field renders nothing (`HiddenField`) but stays a collection field with its validation. `QuestRoute` reads and writes the same `quests` and `paths` form rows, so drafts, autosave and unsaved changes behave as before. Its logic lives in the pure model `src/lib/achievements/route-model.ts`:
+
+- `viewRoute` numbers steps from 1 across common and split rows and lays split rows out as one lane per path, the same way `splitPaths` reads them.
+- Actions add a quest row, a «Misiones a elegir» (alternatives) row or a split step, add a quest to a row, fill a path slot, move, swap (with two paths ⇄ swaps the step's quests; with three or four it rotates) and remove rows; `addPath`, `removePath`, `renamePath` and `togglePaths` edit the paths (2 to 4, `MIN_PATHS`/`MAX_PATHS`; turning the switch off empties them and turning it back on restores the names, or proposes «Vía 1» and «Vía 2»).
+- A split step filled halfway keeps its empty slots only in the editor (`slots`); what is saved is the row with the quests it has (`storedRows`), and `withSlots` restores the slots while they still match what was saved.
+- `planRowChanges` and `planPathChanges` turn the new state into Payload form operations that keep each row's `id`.
+
+The editor picks quests through `QuestPicker` (`src/components/admin/quest-picker/`, see [Panel dashboard and editing aids](../cms/panel-editing-aids.md)) and shows each quest's name, level and whether it has a published or draft guide (`useQuestInfo`, `useGuideInfo` in `route-data.ts`). The «Vías» switch and path names are `PathsEditor.tsx`.
+
+The page form arranges its fields in three unnamed tabs (A-22): «Misiones» (metalogro, order, the route editor and prerequisites), «Texto» (intro and outro) and «Recompensas» (points and rewards). Unnamed tabs only order the form; the data is stored exactly as before. The quest rows start collapsed and show the quest's name as their label, and the form shows the one-line publish status like every editorial collection (see [Panel dashboard and editing aids](../cms/panel-editing-aids.md)).
 
 `intro` and `outro` use the shared prose editor (`src/collections/prose-editor.ts`), which adds a YouTube «Vídeo» block (`ProseVideoBlock`) to the rich text toolbar; the page renders it as the video facade. A hidden `importSnapshot` JSON field keeps what `pnpm import:achievement-prose` last wrote into those two fields, so a rerun leaves alone any field Torre changed since (see [Achievement prose import](../data/achievement-prose-import.md)). Only an admin can change `importSnapshot` (`importMarkerAccess` in `src/collections/editorial-access.ts`): an editor who emptied it through the API would make the next import treat Torre's edits as its own.
 
@@ -185,6 +212,8 @@ Torre's existing pages and states come from his site through a separate import (
 - `tests/unit/achievement-dofusdb-values.test.ts`: `groupSection`, `fillFromValues` and the note text.
 - `tests/unit/dofusdb-map-achievement.test.ts`: quest objectives, the description and every objective name, rewards and `countsFor`.
 - `tests/unit/dofusdb-values-endpoint.test.ts`: the endpoint's status codes.
+- `tests/unit/achievement-paths.test.ts`: `validatePaths` (none, two or more, one, a blank name).
+- `tests/unit/achievement-route-model.test.ts`: the route editor model (layout like `splitPaths`, step numbering, row and path actions, pending slots).
 - `tests/unit/achievement-editorial-collections.test.ts` and `tests/unit/achievement-game-collections.test.ts`: collection config.
 - `tests/integration/achievement-pages.test.ts`: values from the database, sections at any depth, `ensureAchievementPages` (including idempotence), Torre's edits surviving, a cleared field staying empty, a cleared name coming back, a new link filling, and the shared slug rules.
 - `tests/integration/legacy-slugs.test.ts`: slugs in the redirect table are rejected and skipped by autofill.

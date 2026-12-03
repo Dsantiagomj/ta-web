@@ -8,10 +8,12 @@ sources:
     resource: repo://src/app/(frontend)/%5Bslug%5D/dofus-data.ts
   - id: openwiki-source-a139cba41ecfce162ffa7efc
     resource: repo://src/app/(frontend)/%5Bslug%5D/DofusGuideView.tsx
-  - id: openwiki-source-cb49e3c4d1015b8673e71275
-    resource: repo://src/app/(frontend)/%5Bslug%5D/page.tsx
   - id: openwiki-source-c7403ffa805d074d48baea6e
     resource: repo://src/app/(frontend)/%5Bslug%5D/seo-data.ts
+  - id: openwiki-source-04ac5a05fe6bcbe380470ddf
+    resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
+  - id: openwiki-source-85e62579e26be062b8a8ac5b
+    resource: repo://src/app/(frontend)/vista-previa/%5Bslug%5D/preview-data.ts
   - id: openwiki-source-10b98fc83fb5e49b777c3566
     resource: repo://src/components/achievement/achievement.css
   - id: openwiki-source-4d5101e22a43d90e5f3610c9
@@ -28,10 +30,10 @@ sources:
     resource: repo://tests/unit/dofus-guide-page.test.ts
   - id: openwiki-source-e5664fd020f70db255ed74ad
     resource: repo://tests/unit/dofus-sheet.test.tsx
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Dofus guide page
@@ -40,7 +42,7 @@ A published Dofus guide (see [Dofus guide data model](dofus-guide-data.md)) rend
 
 ## Route
 
-`src/app/(frontend)/[slug]/page.tsx` tries, in order, a quest guide, an achievement page, a Dofus guide, a standalone page and a checklist; slugs never collide across them. `loadDofusGuide(slug)` runs only when neither of the first two exists; when it returns null the route tries the rest and finally answers a 308 to a changed slug's new address or 404 (see [Request pipeline](../architecture/request-pipeline.md)). `generateMetadata` uses the same order: for a Dofus guide the title and description come from `dofusPageStrings.seo` with the guide name, the canonical URL is `/<slug>`, Open Graph type is `article` with the site name from «Ajustes del sitio» and the page's own share card (`/<slug>/og`, the Dofus egg on the card), and a preview sets `robots: { index: false, follow: false }`. The route also renders the page's Article JSON-LD and passes the loaded guide and the live slugs to the view, so Torre's links to his own site become relative where this site serves the path (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
+`SlugContent` (`src/app/(frontend)/[slug]/slug-page.tsx`), which the public `/<slug>` page and the preview share, tries, in order, a quest guide, an achievement page, a Dofus guide, a standalone page and a checklist; slugs never collide across them. `loadDofusGuide(slug)` runs only when neither of the first two exists; when it returns null the route tries the rest and finally answers a 308 to a changed slug's new address or 404 (see [Request pipeline](../architecture/request-pipeline.md)). `slugMetadata` uses the same order: for a Dofus guide the title and description come from `dofusPageStrings.seo` with the guide name, the canonical URL is `/<slug>`, Open Graph type is `article` with the site name from «Ajustes del sitio» and the page's own share card (`/<slug>/og`, the Dofus egg on the card), and a preview sets `robots: { index: false, follow: false }`. The route also renders the page's Article JSON-LD and passes the loaded guide and the live slugs to the view, so Torre's links to his own site become relative where this site serves the path (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
 
 A guide in state `preparing` has no page: the query filters it out for visitors, so the route returns 404.
 
@@ -48,8 +50,8 @@ A guide in state `preparing` has no page: the query filters it out for visitors,
 
 `loadDofusGuide` (`src/app/(frontend)/[slug]/dofus-data.ts`) is wrapped in React `cache`, so the page and its metadata share one read per request.
 
-- **Visitors** read through `unstable_cache` under the `dofus-guides` tag with a 600-second `revalidate`.
-- **Preview**: with Next's draft mode on and a valid panel session it reads the latest draft without the cache, `preparing` guides included. Draft mode without a session falls back to the published read.
+- **Visitors** read through `unstable_cache` under the `dofus-guides` tag with a 600-second `revalidate`; the loader never reads the request, so the ISR page is stored once and regenerated when the tag expires (see [Request pipeline](../architecture/request-pipeline.md)).
+- **Preview**: `/vista-previa/<slug>` reads the latest draft for the panel user without the cache, `preparing` guides included (`readDofus(slug, { preview: { user } })` and `hydrateDofus(stored, true)` in `vista-previa/[slug]/preview-data.ts`); without a session it answers 404.
 
 `unstable_cache` stores JSON, so the loader's maps (achievement pages, quest guides, guide by quest, quest givers and dungeon bosses) travel as arrays of pairs and become `Map`s again; a cache entry saved before the bosses existed gives an empty map. The loader adds `SITE_URL` for the breadcrumb's JSON-LD.
 
@@ -64,7 +66,7 @@ A guide in state `preparing` has no page: the query filters it out for visitors,
 7. Read the boss image of each dungeon note in «Necesitarás» (`readDungeonBosses`, matching by name or boss; Dofus guides have no hand-picked dungeons).
 8. Find the first published checklist (in Torre's order) whose `dofusGuide` is this guide, for the checklist card.
 
-`readDofusList` returns every Dofus guide a visitor can read, sorted by `order` then `name`, with the Dofus item's image (the egg) and counts of achievements and quests. The counts only include what a visitor can read: an achievement page counts when it has a published version, with its number of quest rows, and a loose quest counts when its guide has one. The index and the header menu use the same list (see [Dofus guides index and menu](dofus-guides-index.md)).
+`readDofusList` returns every Dofus guide a visitor can read, sorted by `order` then `name`, with the Dofus item's image (the egg) and counts of achievements and quests. Its parts are populated with only what the counts need (each linked quest guide's `slug`, each achievement page's `quests`): at depth 2 they used to bring every linked guide and page whole with its media, about 5,700 media rows per call, and the Dofus menu reads the list on every page. The counts only include what a visitor can read: an achievement page counts when it has a published version, with its number of quest rows, and a loose quest counts when its guide has one. The index and the header menu use the same list (see [Dofus guides index and menu](dofus-guides-index.md)).
 
 ## View model
 
@@ -90,7 +92,7 @@ A guide in state `preparing` has no page: the query filters it out for visitors,
 
 ## Components
 
-`DofusGuideView` (`src/app/(frontend)/[slug]/DofusGuideView.tsx`) lays out the page in a `main.logro.dg-page`, with `logro--sheet` when `hasDofusSheet` finds prerequisites, Necesitarás or rewards; without any, the page is a single column. Inside `logro__main` go the breadcrumb, `DofusHeader`, `DofusSheet` and a `logro__body` with the checklist card, the intro, `DofusParts`, `DofusBody`, the outro, `DofusVideo` and `DofusNav`. The achievement page's grid puts the sheet in the right column from the breadcrumb down, so it adds no height above the quests (see [Achievement page](../achievements/achievement-page.md)).
+`DofusGuideView` (`src/app/(frontend)/[slug]/DofusGuideView.tsx`) lays out the page in a `main.logro.dg-page`, with `logro--sheet` when `hasDofusSheet` finds prerequisites, Necesitarás or rewards; without any, the page is a single column. Inside `logro__main` go the breadcrumb, `DofusHeader`, `DofusSheet` and a `logro__body` with the checklist card, the intro, `DofusParts`, `DofusBody`, the outro, `DofusVideo` and `DofusNav`. The achievement page's grid puts the sheet in the right column from the breadcrumb down, so it adds no height above the quests (see [Achievement page](../achievements/achievement-page.md)). Unlike the achievement page's, the Dofus guide's sheet stays in view while scrolling from 64rem (2026-12-02): it is `position: sticky` 5.5rem from the top, under the site header, and when it is taller than the window it scrolls on its own (`max-height: calc(100dvh - 10.5rem)`), leaving room for the floating Ko-fi button. The achievement page keeps a static sheet because its rewards bag list is absolutely positioned and an inner scroll would clip it.
 
 The parts are in `src/components/dofus/DofusGuideParts.tsx`. They reuse the achievement page's styles (`achievement.css`, classes `logro`, `lhead`, `lsheet`, `lneeds`, `lq`, `lnav`), two of its exported components (`SheetFold` and `NumberedQuests` from `AchievementParts.tsx`) and the guide components. What only the Dofus guide needs sits in the `dg-` rules of the same stylesheet, because the `/<slug>` route serves several page types and every extra stylesheet blocks the first paint.
 

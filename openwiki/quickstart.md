@@ -24,24 +24,28 @@ sources:
     resource: repo://scripts/refresh-game-data.ts
   - id: openwiki-source-4a5208ee002f2e6da1e00546
     resource: repo://scripts/zone-backgrounds.ts
-  - id: openwiki-source-cb49e3c4d1015b8673e71275
-    resource: repo://src/app/(frontend)/%5Bslug%5D/page.tsx
+  - id: openwiki-source-04ac5a05fe6bcbe380470ddf
+    resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
   - id: openwiki-source-803782f80e96170da42df0a4
     resource: repo://src/app/(frontend)/buscar/page.tsx
-  - id: openwiki-source-5f0afecf4f0bcd886ec62fb5
-    resource: repo://src/app/(frontend)/checklists/page.tsx
-  - id: openwiki-source-2335a47ac9395688d636b848
-    resource: repo://src/app/(frontend)/guias-dofus/page.tsx
-  - id: openwiki-source-2db76d84ebc87095c44118ff
-    resource: repo://src/app/(frontend)/metalogros/page.tsx
+  - id: openwiki-source-8ef83526baab66750f3eb1a4
+    resource: repo://src/app/(frontend)/checklists/%5B%5B...ruta%5D%5D/page.tsx
+  - id: openwiki-source-954c0f54667cd990822aed35
+    resource: repo://src/app/(frontend)/guias-dofus/%5B%5B...ruta%5D%5D/page.tsx
+  - id: openwiki-source-be63b47a28a2e8db31b2a5e2
+    resource: repo://src/app/(frontend)/metalogros/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-7a2723ea85824e431ff5eb54
     resource: repo://src/collections/QuestGuides.ts
+  - id: openwiki-source-b3e5a101dc3bb27b242618da
+    resource: repo://src/endpoints/panel-search.ts
   - id: openwiki-source-2f2b90aba3af4142e443ba84
     resource: repo://src/lib/guides/strings.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+  - id: openwiki-source-2c42ff828c6d8e213a2f7416
+    resource: repo://src/payload.config.ts
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Quickstart
@@ -70,21 +74,21 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | I want to… | Read |
 |---|---|
 | Understand what exists and what is planned | [Project overview](overview.md) |
-| Follow a request from the proxy to a route | [Request pipeline](architecture/request-pipeline.md) |
+| Follow a request from the proxy to a route, change what is stored as ISR, the bare-domain redirect, the uncached 404 for unknown addresses or the `/vista-previa/<slug>` preview | [Request pipeline](architecture/request-pipeline.md) |
 | Know what an environment variable does, or add one | [Environment configuration](architecture/configuration.md) |
 | Change Payload settings, add an endpoint or admin component | [Payload CMS configuration](cms/payload-config.md) |
 | Add or change a collection, or its access rules | [Collections and access](cms/collections.md) |
-| Change how the panel looks and behaves for Torre: labels, menu groups, admin and editor roles, refused deletes, fields that lock once saved | [Admin panel](cms/admin-panel.md) |
-| Change the «Pendiente» dashboard, the panel guide, the «En la web» status line, the preview sizes, form tabs, row labels, the checklist step outline and pickers, the color picker or the accessible names added to Payload's controls | [Panel dashboard and editing aids](cms/panel-editing-aids.md) |
+| Change how the panel looks and behaves for Torre: labels, the menu by task and its Ctrl K search (`/api/panel-search`), list columns, the panel look, admin and editor roles, refused deletes, fields that lock once saved | [Admin panel](cms/admin-panel.md) |
+| Change the «Pendiente» dashboard, the quest picker, a guide's «Buscar la misión» button and its achievement context card, the panel guide, the «En la web» status line, the preview sizes, form tabs, row labels, the checklist step outline and pickers, the color picker or the accessible names added to Payload's controls | [Panel dashboard and editing aids](cms/panel-editing-aids.md) |
 | Write a quest guide in the panel, or change what its DofusDB quest fills in (title, slug, SEO, summary, the "Necesitarás" list) and the notes under each field | [Writing a quest guide](cms/guide-authoring.md) |
 | Add or change a block in a guide body (rich text, image, YouTube video, callout, fight, table, step) | [Guide body blocks](cms/blocks.md) |
-| Change how a published guide renders at `/<slug>`, its breadcrumb, header, steps or next quest card, draft preview or cache revalidation | [Public quest guide page](frontend/guide-page.md) |
+| Change how a published guide renders at `/<slug>`, its breadcrumb, header, steps or next quest card, the draft preview at `/vista-previa/<slug>` or cache revalidation | [Public quest guide page](frontend/guide-page.md) |
 | Change a quest guide's reward fields (XP, kamas, items, level tiers, other rewards), how the header picks between them and DofusDB, or run the reward maintenance scripts (`pnpm guides:rewards`, `guides:rewards-dofusdb`, `guides:reward-typos`, `guides:shown-items`) | [Quest guide rewards](data/guide-rewards.md) |
 | Add or change a standalone page (emotes, how-tos, legal pages), how `/<slug>` renders it or sends it to Squarespace, or import them (`pnpm import:pages`) | [Standalone pages](pages/standalone-pages.md) |
 | Change the class or dungeon pages in the panel (builds, «Sale en el menú»), the menu's class and dungeon lists, or import them (`pnpm import:section-pages`) | [Class and dungeon pages](pages/class-and-dungeon-pages.md) |
 | Change the site name, description, share image, footer, social links, the home and index copy or the menu sections and featured Dofus Torre edits in «Ajustes del sitio», «Portada e índices» and «Navegación», or seed them (`pnpm seed:site-copy`) | [Site settings, index texts and navigation](cms/site-copy.md) |
-| Change the achievement collections (DofusDB achievements, achievement pages, metalogros, dungeons), their fill from DofusDB and panel notes, or the shared root slug space | [Achievement data model](achievements/achievement-data.md) |
-| Change how an achievement page renders at `/<slug>`, or a guide's achievement breadcrumb and "Misión 2 de 3" | [Achievement page](achievements/achievement-page.md) |
+| Change the achievement collections (DofusDB achievements, achievement pages and their paths («Vías»), metalogros, dungeons), the visual route editor of an achievement's quests, their fill from DofusDB and panel notes, or the shared root slug space | [Achievement data model](achievements/achievement-data.md) |
+| Change how an achievement page renders at `/<slug>`, including an achievement that splits into paths, or a guide's achievement breadcrumb and "Misión 2 de 3" | [Achievement page](achievements/achievement-page.md) |
 | Change the metalogros index at `/metalogros` or its search | [Metalogros index](achievements/metalogros-index.md) |
 | Change the Dofus guides collection or the index global (fields, Necesitarás groups, achievement and quest parts, slugs, cache tag) | [Dofus guide data model](dofus-guides/dofus-guide-data.md) |
 | Change how a Dofus guide renders at `/<slug>` (header, Necesitarás, achievements and quests, video, previous and next) | [Dofus guide page](dofus-guides/dofus-guide-page.md) |
@@ -106,8 +110,8 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Import Torre's Dofus guides (`pnpm import:dofus-guides`) or change how a Dofus page becomes a guide | [Importing Torre's Dofus guides](data/dofus-guides-import.md) |
 | Download a new inventory of Torre's Squarespace site and bring what he changed there into ta-web without undoing his panel edits (`pnpm import:inventory`, `pnpm import:delta`) | [Inventory and delta import](data/delta-import.md) |
 | Check that a converter change or a Squarespace markup change does not alter imported content (`pnpm test:import`, `pnpm import:golden-refresh`) | [Import golden tests](testing/import-golden.md) |
-| Upload files, configure R2, serve images, backfill image sizes (`pnpm media:sizes`) | [Media storage](media/storage.md) |
-| Work on the themes (Amakna by default, the header theme picker, Ocre premium), dark/light mode or the browser bar color | [Theme and mode](frontend/theme-and-mode.md) |
+| Upload files, configure R2, serve images and their browser and CDN caching, backfill image sizes (`pnpm media:sizes`) | [Media storage](media/storage.md) |
+| Work on the five free themes (Amakna by default, the header theme picker), dark/light mode, the pre-paint script or the browser bar color | [Theme and mode](frontend/theme-and-mode.md) |
 | Change the zone landscape behind quest guides and achievement pages, a subarea's «Fondo de la zona», the «Traer fondo de DofusDB» button or `pnpm zones:backgrounds` | [Zone background](frontend/zone-background.md) |
 | Use design tokens and the item hues, rem units and the root size, the full-width page frame and its margins, fonts, the three-stylesheet limit, the page shell, the emblem or the favicon, print and forced colors, or change page transitions and motion | [Styles, tokens and site shell](frontend/styles-and-shell.md) |
 | Use or change a button, callout, figure, amount or a quest guide component (quest header, rewards bag, icon wells, fight block, steps, next quest card, Torre's tips, video), or the island that copies coordinates and item names, opens images fullscreen and opens the rewards bag | [Design system components](frontend/design-system-components.md) |

@@ -18,10 +18,10 @@ sources:
     resource: repo://scripts/import/section-pages/load.ts
   - id: openwiki-source-85326c2edd09ecaf8cb69ad7
     resource: repo://src/app/(frontend)/%5Bslug%5D/page-data.ts
-  - id: openwiki-source-cb49e3c4d1015b8673e71275
-    resource: repo://src/app/(frontend)/%5Bslug%5D/page.tsx
   - id: openwiki-source-033c6b075349ca47608b1252
     resource: repo://src/app/(frontend)/%5Bslug%5D/SitePageView.tsx
+  - id: openwiki-source-04ac5a05fe6bcbe380470ddf
+    resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
   - id: openwiki-source-f6463aeeb13df0785c5218a1
     resource: repo://src/app/(frontend)/error.tsx
   - id: openwiki-source-57f8bec0258d7f32b9cf331b
@@ -30,6 +30,8 @@ sources:
     resource: repo://src/app/(frontend)/not-found.tsx
   - id: openwiki-source-d91bcfe9b85be5b5860292ba
     resource: repo://src/app/(frontend)/strings.ts
+  - id: openwiki-source-85e62579e26be062b8a8ac5b
+    resource: repo://src/app/(frontend)/vista-previa/%5Bslug%5D/preview-data.ts
   - id: openwiki-source-eec436a9dcb7734a62bf153f
     resource: repo://src/collections/editorial-access.ts
   - id: openwiki-source-85b41a41ce498767de963f3a
@@ -50,10 +52,10 @@ sources:
     resource: repo://src/lib/site/legacy.ts
   - id: openwiki-source-d33df43572e5728236d37447
     resource: repo://tests/unit/error-pages.test.tsx
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Standalone pages
@@ -80,9 +82,9 @@ Hooks: `trackSlugMove('pages')` and `applySlugMove('pages')` record a changed sl
 
 ## How `/<slug>` serves a page
 
-The `[slug]` route tries, in order, a quest guide, an achievement page, a Dofus guide, a standalone page and a checklist (see [Request pipeline](../architecture/request-pipeline.md)). For a page:
+`SlugContent` (`src/app/(frontend)/[slug]/slug-page.tsx`), which the public ISR page and the preview share, tries, in order, a quest guide, an achievement page, a Dofus guide, a standalone page and a checklist (see [Request pipeline](../architecture/request-pipeline.md)). For a page:
 
-1. `loadSitePage` (`src/app/(frontend)/[slug]/page-data.ts`) reads it once per request. With Next's draft mode and a panel session it reads the latest draft as that user, uncached; otherwise it reads the published version through `unstable_cache` under the `pages` tag with a 600-second `revalidate` (`src/lib/pages/cache.ts`). `readSitePage` (`src/lib/pages/queries.ts`) always reads with `overrideAccess: false`, returns a page in any state, and populates only the title, slug, state and `legacyHref` of the parent and of the pages its text links to, which the breadcrumb and the links need (an internal link to a page «En preparación» goes to its `legacyHref`).
+1. `loadSitePage` (`src/app/(frontend)/[slug]/page-data.ts`) reads it once per request and never reads the request: it reads the published version through `unstable_cache` under the `pages` tag with a 600-second `revalidate` (`src/lib/pages/cache.ts`). The preview route reads the latest draft as the panel user, uncached (`readPage(slug, { preview: { user } })` in `vista-previa/[slug]/preview-data.ts`). `readSitePage` (`src/lib/pages/queries.ts`) always reads with `overrideAccess: false`, returns a page in any state, and populates only the title, slug, state and `legacyHref` of the parent and of the pages its text links to, which the breadcrumb and the links need (an internal link to a page «En preparación» goes to its `legacyHref`).
 2. `sitePageRoute` applies `legacyRoute` (`src/lib/site/legacy.ts`), the same rule as checklists: a published page, or any page in preview, renders; a page «En preparación» redirects to its `legacyHref`, unless that link is missing, invalid or points at this same site, which answers 404.
 3. `SitePageView` renders the quest guide's reading column: the breadcrumb, the title as the `h1` with the «Actualizado el» date under it (`UpdatedDate`), and the body through `GuideSections`, with `PageEnhancements` as the only client island and the live preview refresh in draft mode (the preview bar comes from the layout, above the header). No quest header, next quest card or progress.
 

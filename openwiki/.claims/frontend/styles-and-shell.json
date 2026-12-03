@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:21bec39ae9e59db6b71aa4cb198baa5696ef53678496e5afa9ccbf28e4d9f9d5",
+  "pageVersion": "sha256:c47920c97196f6b51dd2daa1bb412044e529c6142c4e72113158f659f9539399",
   "claims": [
     {
       "id": "claim_be169c6219cf4e229c071dc13c472c68",
@@ -37,8 +37,8 @@
       "statement": "Palettes are defined per theme and mode with [data-theme][data-mode] selectors, and Amakna dark, the default theme, is also the :root default.",
       "evidence": [
         {
-          "resource": "repo://src/styles/theme.css#L216-L402",
-          "version": "repo-lines-v1:sha256:4b10148ce233d12b668fdad115799568f5b90d98831f1d4157d137b3c67df578:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ZDE3NDY0NTA5YmZlZjM3M2FlMmQzZjUwNGVjMjAyYmRlODgxNWUyODQyN2E4MWQ4ODRiZTJmNTQ1NTQ5OTlhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjU4MGU5NjRmODNhNDczZjQzZDQ0Mzg0NjI5NDlkNjhiNTYwMGZkYTc4N2YxNjM3NDVkMDBkZTg5Y2JmMzZhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlMjZhYzUxYmFhMmMwNjlkZWZmZWE4YmIzNTk5OWM5MzhiZGQ3YjFhYWU0ZTMxMTc5NTg4ZDdmZmY2YWUyYzE1In0"
+          "resource": "repo://src/styles/theme.css#L217-L403",
+          "version": "repo-lines-v1:sha256:5cfa91d56e6c446406d0953d10759b09b6b44b7b79bcc1a21a8b1d961a502b7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhMDYzYzI0YTg3MzExNzBkNjYyZGQ1OWZkNTY5ZDExYTZlZTMyODY1OWVkYjYzYzg3YWMzM2UzODQyMmY1OTE3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyNjYwZjk5Y2E2YTJiMjBlODAyZjhlNTRhMzkyYTk2MjdiNGNkM2Q4OTk0Njc0MzNhZTJhNGNjYTFiYzk3YTcxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2MThmZjA2MzZiODdlOThhMjk5ZmNhODQxMzk0MzM3MjE2ZWM2MmZhOWQ3OWQwNWYzNDljYjAxYWY1NzAyODIyIn0"
         }
       ]
     },
@@ -84,11 +84,11 @@
     },
     {
       "id": "claim_3762655a230e484884541f478225a199",
-      "statement": "The frontend layout renders html with lang es, theme, mode, data-scroll-behavior, font variables and suppressHydrationWarning, injects the mode script, and renders SiteHeader with the cached counts and menus, the page, SiteFooter and the site ambience.",
+      "statement": "The frontend layout renders html with lang es, the default theme and mode, data-scroll-behavior, font variables and suppressHydrationWarning, injects the mode script, and renders SiteHeader with the cached counts and menus, the page, SiteFooter and the site ambience.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/layout.tsx#L44-L110",
-          "version": "repo-lines-v1:sha256:f3115d99467fa8d5ed9b5333ad113a9f139be250a787692cac64c2011ac29598:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0YWZiNGRhMmYyMjEzMDdkMDhiMzMyMGI5MTk4YzcwYjAzNTc3MWZjMzUyZjdhZDQxYzFlNThhNjYwNTAxZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2YzIxZDNjNzBhZmM1OTAyMzgyYTcyMThhMjM4NzIzOWVhMGM3ODQyYzQzNjA1OTY1NzMxZmFiMGM2NjhiNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/layout.tsx#L40-L98",
+          "version": "repo-lines-v1:sha256:dd38dea3d3decc947f64a7d9ccc298172c98541a080368c79f750b619cfa716c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0YWZiNGRhMmYyMjEzMDdkMDhiMzMyMGI5MTk4YzcwYjAzNTc3MWZjMzUyZjdhZDQxYzFlNThhNjYwNTAxZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5NDU1NDc1ZDZhMGMxYTdiZjI5NTMzOWIzZjgxMGZmNGI5NDdhNzQxYjUyZjQ5N2VlYWNkZGRlZTQxYzY1NTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -97,8 +97,8 @@
       "statement": "The home page renders the hero search and its sections with the same counts as the header.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/page.tsx#L36-L69",
-          "version": "repo-lines-v1:sha256:9e9021722846adf613c4ae8b17f4cbb30ffe01d2e98f894845f0bb3f80ffc5e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlOGVhZDNmYmU2ZWZlZTQ5MDhiODY4YTdlOTVkMDMwZDAyNGU0MmFmZjIwZTZiNDM0NDYxYjQ4OWIxNWYwMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExYTVjMzgxNzBjNDQ0NWRmODE2Njk1YTNkOWZjZjM2NjcwMjEzMmQ2YzQ5NjJiZWFkOGUwMGQ3Y2ZjNDVlMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L43-L72",
+          "version": "repo-lines-v1:sha256:4d9ec4908cdd316dd67c507c19ec715076d9f04472e80fe1520022a6388c9ae4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5N2Q3NzhlNmZmMjA0NDY5MDJlOWMzZGNkZWNkY2MxNzc0MmM3ODNkZWQ0ZjYxMjE1YmU0ODRhNmQ1Y2Y5M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExYTVjMzgxNzBjNDQ0NWRmODE2Njk1YTNkOWZjZjM2NjcwMjEzMmQ2YzQ5NjJiZWFkOGUwMGQ3Y2ZjNDVlMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -431,6 +431,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-01T11:09:53.569Z"
+    "at": "2026-12-03T11:00:26.677Z"
   }
 }

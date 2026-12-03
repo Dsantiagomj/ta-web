@@ -3,14 +3,13 @@ type: operations
 title: Analytics with Umami
 description: How ta-web counts page views with a self-hosted Umami through its own small inline script, without cookies or personal data, how two environment variables turn it on in production only, and how the tests keep it off or point it at a fake Umami.
 tags: [analytics, umami, privacy, operations, testing]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
 sources:
   - id: openwiki-source-d60a6f0f1e9b6eab797ff859
     resource: repo://.railway/railway.ts
   - id: openwiki-source-e97ce5e3668d477e63c70413
     resource: repo://playwright.dev-gate.config.ts
+  - id: openwiki-source-46e3a73cc0193a1423e94520
+    resource: repo://scripts/copy-build.ts
   - id: openwiki-source-f0b0dfee6a793bb5e8050714
     resource: repo://scripts/lhci-env.ts
   - id: openwiki-source-7a2845694b67f1018000b585
@@ -25,7 +24,10 @@ sources:
     resource: repo://tests/e2e/app-server.ts
   - id: openwiki-source-dd62398385d25039a9f7793a
     resource: repo://tests/unit/umami.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Analytics with Umami
@@ -47,7 +49,7 @@ The configuration enters the script as JSON with every `<` escaped, so no value 
 
 ## Turning it on
 
-`umamiConfig(process.env)` decides on every request whether the layout renders the script:
+`umamiConfig(process.env)` decides, each time the layout is rendered, whether it renders the script:
 
 | Condition | Result |
 |---|---|
@@ -56,13 +58,13 @@ The configuration enters the script as JSON with every `<` escaped, so no value 
 | `UMAMI_HOST` is not an `http` or `https` URL, or carries credentials | Off |
 | Both valid | On, with the host's origin and path without a trailing slash (Umami may live under a path) |
 
-Because the variables are read per request, changing them needs a restart, not a build. Only production declares them in `.railway/railway.ts`, with `preserve()` (see [Environment configuration](../architecture/configuration.md)).
+Public pages are generated once and stored (ISR), so the variables are read when a page is generated: changing them needs a restart, not a build, and a stored page shows the change when it regenerates. Only production declares them in `.railway/railway.ts`, with `preserve()` (see [Environment configuration](../architecture/configuration.md)).
 
 Owner setup, once: in Umami, Settings, Websites, «Add website» with the production domain; copy its Website ID from the website's edit page; in Railway's production `web` service set `UMAMI_HOST` to Umami's public URL (no trailing slash) and `UMAMI_WEBSITE_ID` to that ID, then redeploy. The site has no Content Security Policy today; one added later needs Umami's origin in `connect-src`.
 
 ## How the tests keep it off
 
 - **Main E2E suite and Lighthouse.** The app servers always start with both variables blank (`appEnv` in `tests/e2e/app-server.ts`, `lhciEnv` in `scripts/lhci-env.ts`), so no test counts a visit even when the shell has them.
-- **Analytics server.** `pnpm test:e2e` starts a second server on the same build and database (`analyticsWebServer`), on `E2E_ANALYTICS_PORT` (default `E2E_PORT` + 2), with Umami pointed at `https://umami.e2e.invalid`. `tests/e2e/analitica.spec.ts` intercepts every request to it and to any `/api/send` (`tests/e2e/analytics-capture.ts`), so nothing leaves the machine. It checks that the main server renders no script and sends nothing, that each loaded page sends one visit with its path and title and no cookies, and that App Router route changes count once per path. The analytics server only starts locally, not against `SMOKE_BASE_URL`.
+- **Analytics server.** `pnpm test:e2e` starts a second server on the same database and a copy of the same build (`analyticsWebServer`): `scripts/copy-build.ts` copies `.next` to `.next-analytics` without `cache` and `server/route-cache`, and the server starts with `NEXT_DIST_DIR=.next-analytics`, because stored ISR pages carry the environment they were generated with and pages from the main server would come without Umami. It runs on `E2E_ANALYTICS_PORT` (default `E2E_PORT` + 2), with Umami pointed at `https://umami.e2e.invalid`. `tests/e2e/analitica.spec.ts` intercepts every request to it and to any `/api/send` (`tests/e2e/analytics-capture.ts`), so nothing leaves the machine. It checks that the main server renders no script and sends nothing, that each loaded page sends one visit with its path and title and no cookies, and that App Router route changes count once per path. The analytics server only starts locally, not against `SMOKE_BASE_URL`.
 - **Dev gate suite.** `playwright.dev-gate.config.ts` sets both variables on a `APP_ENV=dev` server, and `tests/e2e-dev-gate/analitica.spec.ts` checks that dev renders no script and sends no visit.
 - **Unit tests.** `tests/unit/umami.test.ts` covers `umamiConfig` (both variables, a host under a path, invalid IDs and hosts, the dev environment) and runs the script against a fake window: the visit on load and not before, path only, each route change with the new title and previous page, no repeat for the same path, `popstate`, a navigation before load, a network error, the escaped JSON and the size under 1 KB.

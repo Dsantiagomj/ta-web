@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6e69df2f69d88cf6d3df31b82064cde81de0e2ee09d9519e0df0c696380a9ca6",
+  "pageVersion": "sha256:b61a2f8bf67df6e2eb717ae89ed84c17a32f0898d74044dcdf66675969907bac",
   "claims": [
     {
       "id": "claim_a1f066f59b4545ba84536e9305fee505",
@@ -49,8 +49,8 @@
       "statement": "An achievement page links at most one DofusDB achievement through an optional, unique relationship (a page for an achievement DofusDB lacks links none) and has drafts with up to 50 versions per document and live preview; panel users create and update it, but only admins delete it.",
       "evidence": [
         {
-          "resource": "repo://src/collections/AchievementPages.ts#L33-L76",
-          "version": "repo-lines-v1:sha256:a90ba92d49dd61c96edbcf9619e253a583341749c8dbdb5e402fa549c8590259:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2YmMzZGFjMGYyM2U0NTdlN2Q2ZTVhZWIxYjY4N2UxMDE2YmI4MjE2OWM0Y2JhYjk2OWE4YjViZDQ0NWI3MzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZTkzYTBkNmMzNzE1NGM2OGExMjJiYjkyM2I1NGY2NmVlNWNiODM0NDliOWViNGIyZDQxMjg4MGJiY2NjMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhZGJlNTc2Y2RmZTc1YzFiMzc4NGM1OTZkNjIzYWIzMTdiYWE1MWFkYjFlNjFkMTQzZDNmNGQ3ZjBiYjE1YWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhYzQ2NDZiZWI3MTQ2MGNhNTUyYWJiZjhlY2ExN2E5ODNiN2VmYjNiNDYxNjYzZDhhNjU0OTJkYTY4YjhjNmIifQ"
+          "resource": "repo://src/collections/AchievementPages.ts#L41-L80",
+          "version": "repo-lines-v1:sha256:edc308a21218bf8b359e9c8fb1866c0ff24ff825993dc39f29b5251df4b917c9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZmExMjZhMDE4YmZhMmE1ZTMxMTM4OTBhZDZlZDM3ZDE4NzgyYTA0MGM2ZWVjNWQxM2U5ZTJhZjFjMmM3NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYmI0NzA5NjdlNzIzYzAyYTc4YWJhMzI5NjQ0YzUwMjNlODM2YTk0ZDQwMTQ2OGM0ZTUwODQyZmRhYTM2ZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1OGRhYTI1MzZiYjgwZTc1OTE2OWM3YmIwNjE3Y2ExMWQyY2JlNTRhZWM3MmI4OThjYzZmYWU5ZDc3YjgxODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5MjU0ZmZlZDdhNThjN2JmN2E5NDlkMTcyNTFjNjE4ZWE2YWU1Y2ViNGM5NmY4OWNiYTEwOTJhMmRiNTNlNzEifQ"
         }
       ]
     },
@@ -241,8 +241,8 @@
           "version": "repo-lines-v1:sha256:c19952fe95b0d38c73494c58053a868b67a0eaa133735fc255ba4cf22224b6b0:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWExNDQ0NDZlZDQxMmI5MmUzOGE0NTZjZGMzOTRhZTFiNjc3ZmY5YzYxYjViZWYxMjI0NTBjYjU1MmQ0ZjFjZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDI2MTM5ZWZlZmRmYWE2ODZhY2FiNWE3ODAzMWYzYjZhMmE5ZTI1ZGZhYzBkNmNiZTYxOWU1YjZjZDU3NmVlMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzc1ZDk1YTdmMjhmZGRhOGM2NDYzY2VlNzdiNjExNWY1NGZhYjIzMGYzMjY1ZDY3NDg0NGNkNTdmMjhiMzVjZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzFiNjM2OWRiYTcwNDYwNWNlOWRjMDQ3Y2I0NGMzZDNiMjU5NGJmZTI1ZjhkNjk5OTg2YjhlMWNmZTRlYTdmZCJ9"
         },
         {
-          "resource": "repo://src/collections/AchievementPages.ts#L53-L60",
-          "version": "repo-lines-v1:sha256:2d60b22bca99f575c95833f4ca7d2b0fda436fe29ce22c8fdf7c3dac5b7ba8e6:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzAxZGU3Njc0ODFmMmUyNGFkYzIxZjFiY2NmNjA2OTIzMGIxZmZiZDIzYjM1MjdkZGZiYzMwMWQ4YTljMDgzZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzk5ZDQzMWYxY2FkOWIwOTNjZTIwNTFlYjc2NzYzODY4MDBlMjhiZjIwNGY3YzVlOWIxMTk2ZjJiZWE3NzczYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjNhMGUyOWQwOGRmZGYxMGY0NDllYTUzNjU3MjAzNzBjNTE1ZWIzNDk0N2ZhMmE2NTBmZWNmZDg2NWU5MTFiMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzFiNjM2OWRiYTcwNDYwNWNlOWRjMDQ3Y2I0NGMzZDNiMjU5NGJmZTI1ZjhkNjk5OTg2YjhlMWNmZTRlYTdmZCJ9"
+          "resource": "repo://src/collections/AchievementPages.ts#L61-L69",
+          "version": "repo-lines-v1:sha256:a60eaf0058f07e3f08ae5440ebcd18f2509d283f54b1915111ddc5016fa4faba:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDhmYjhmN2YxOTczNWFmMjg4M2Y4MmI5YmNjMTJmY2MzYjg1NTkzYTIyOWE2NjZmNTlhOTliNzI0ZjliMWMzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDUyMWQ0ZWJkNmI0MDQ5NTAxNzcxMDQxZmY4YjMzMjg4NzkxYzVjNjkxOTYwNmM2MWIzYzQ0NWU2Mzg5YmQ4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjk5YTUzYzFlNWE5YmRmMTVjYThmMzBiMTIzMWUzMTQ3MDNhYjNmYTgyODI2ZTYxOWNkNWI4Njc2NDUwY2QyZSJ9"
         }
       ]
     },
@@ -255,12 +255,12 @@
           "version": "repo-lines-v1:sha256:af02864a318d3d62ba7b9a90504d09023cae6e723d84c1303d55f8e5bde0c5ed:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMThjYjUwMGIyOTNlN2M3MzNhZjZkNjc1OTVkYzg4N2ZkNmM0ZTg2MmE1YzA4MzdiYjIyYjYzMzcwYzE4MjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjMjJlMjE2YmQ3ZmEwZDg0ZDNhYThmODkzODEyYmM4ZGI3YzRkYmI0OWM2YjVjNTQxNWI3MTNiM2VlZmU0M2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlMjhiYmQ0YjIyYjI1YjUwMjAwYmRmNGFhMTEzMTBjNTA5NmUzYTczYjYxYWJlNzQxZmY0M2U4MjAzNzIwOTgifQ"
         },
         {
-          "resource": "repo://src/collections/AchievementPages.ts#L64-L122",
-          "version": "repo-lines-v1:sha256:dbc719b52be342bd726e75a2f63f20e5884f5fa2314fe142b1c9fe07dd03548b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5Y2E4OTFiZmY3YWMxZjdjZWFhZTQwZWYwNTEwNjZiZTllZmU0N2I0ZTQyODFlODZjMzE5YmUyYzU1ZWJjZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjOTE5NmUzMzgzZmE5YThlYjEzYTA2MWQ2ZmVmZjFkYmU5ZTJiMGEzMjk0NzNhOWQwMWU1ZTJmYzI2MGY5MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxYjYzNjlkYmE3MDQ2MDVjZTlkYzA0N2NiNDRjM2QzYjI1OTRiZmUyNWY4ZDY5OTk4NmI4ZTFjZmU0ZWE3ZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNGYyM2QxMDJhMTNkNTU5ZDNhNDIxNGE4MzY2MGYxZWQ3NTUzYTQ4OTBhNzQ2NWUzMDcxMTBlMDYyMDcxOTUifQ"
+          "resource": "repo://src/collections/AchievementPages.ts#L71-L130",
+          "version": "repo-lines-v1:sha256:801dd9fe45a5c783b19767a28dc920eac6229143816d36906bcad5f21e0e89fc:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5Y2E4OTFiZmY3YWMxZjdjZWFhZTQwZWYwNTEwNjZiZTllZmU0N2I0ZTQyODFlODZjMzE5YmUyYzU1ZWJjZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwOTNkY2UwMmZhM2U1YzBiOGMxYzg2YWM2N2U4NzYzZTNhMjQ5YWFhZDAxZjlhOGVkZTJkNjcyNzE1MGJkNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxYjYzNjlkYmE3MDQ2MDVjZTlkYzA0N2NiNDRjM2QzYjI1OTRiZmUyNWY4ZDY5OTk4NmI4ZTFjZmU0ZWE3ZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3NTkzM2YxMDIzODg2MTA0ZDY4ZDc5NTU3ODE0ZTRlMmIxMmVmZGE3Nzc5NGZiOGY4Y2RkOTFmNjc4ZmEzODIifQ"
         },
         {
           "resource": "repo://src/collections/editorial-access.ts#L59-L69",
-          "version": "repo-lines-v1:sha256:c63f2046a4046279a4f93a2573ea0310d8cccaf2a4d7468399de4dfdf509bd62:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhZGI5OWUxODUwMTk2YTI0YWRmMGQ3MjY2ZDg4NmEyZDg4NGM4NTZmZDBhYWMzZDE1OTc5MDlkNWUwMTViOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:9e223338ee8918a2599340e64d5d0bc092c2b222a6a33a1a998541b84945cf33:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyM2M1YjM3ZDU2NGVlYmI1NjVmYWZmNjlhY2EyZTU5MzgyZDAxMzdhMjUwOGIzZTQ1OThkNzhiMGIxY2M5NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwZTE1MmU0OGQ3ODdlNGZhZmFlMmQ5M2JjOTRlNDAyODdkNTY0MDdlNzRmZWE3NDcwODMzZmIwYzA1NThhODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwYTJkMzBlYjg2ODczNmFkOTg4ZTBlZTNlNjA5NzNlOGUzOTI5YWE2MGMwNzllNzQyMmVkNDM3MmE4Y2JhODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyYjA1MTZlNTNhZTY4MzZlNGQ1MGRlYzI0MjdhNTg3YWFmNDFlMWNmNWM1YmE2OGFlMTFkNzBlZmNkMmNkMzkifQ"
         }
       ]
     },
@@ -269,8 +269,8 @@
       "statement": "An achievement page's intro and outro use the shared prose editor that accepts a YouTube video block, and a hidden importSnapshot field, which only an admin can change, records what the prose import last wrote so reruns skip fields Torre changed.",
       "evidence": [
         {
-          "resource": "repo://src/collections/AchievementPages.ts#L190-L265",
-          "version": "repo-lines-v1:sha256:31338bc83b5de0343608a31df677b83a22c7c858d774b68125bdbc747394251a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5M2ZjOTc4OTQxNDA2MjMwOTZjYTlkYjcxNTQ0MjJkNDA0NGNkZGJmYzk1YWQ0MGRhYTc4NWY5YjkzNDJjZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmMDYxNGIyNTJmOWIzYTFjZmViYjBmMDNjZTc3OTYyYzFkNjU2YWIxM2U4NzFmMTA2YjJmZGM1ZDRhNWJkY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MDVkNTU0MWQwMjM4ZjVlODc3ZjA2MmUzNWZhODQ3YzZlNDJjYTMyMTIxZTY1ODFlZGI0YzRiNjYxMGQwMGIifQ"
+          "resource": "repo://src/collections/AchievementPages.ts#L214-L290",
+          "version": "repo-lines-v1:sha256:d4faf0f73abe3d5295b518ed37ca632c5203d6b38f0292feceaadba2d00d1e48:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjOGM2N2NkZDQ3NGRkYzJiYTRjYmY2MmEwZjNjNTNlYTFhNTc0YjJiNWViZTEwNWVjNzA0YWJjOWEyMzFiOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlNmFkNjAzZDk4MWIwNTU2NjQ4OWY4MWI2NjAyMThiNTAwNDhmYTNmZjc3NjZiYzVhYmI0ZGY3OTFmMWViZDAifQ"
         },
         {
           "resource": "repo://src/collections/editorial-access.ts#L50-L56",
@@ -301,8 +301,8 @@
       "statement": "The achievement page form groups metalogro, order, quests and prerequisites, intro and outro, and points and rewards in three unnamed tabs that only arrange the form without changing how data is stored.",
       "evidence": [
         {
-          "resource": "repo://src/collections/AchievementPages.ts#L102-L251",
-          "version": "repo-lines-v1:sha256:d6feff224ed2b5159c0b0f374170ce732a28eacc2f3c34383312ce470d102a7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2ZTczM2Y3NGRjOGM0Zjg3ZDIzZDY5MzcwN2RkNzZlMjg1MTA2YjA1OGRjMDk5NjdiNTdiYjY3MDkyZjU0YzlmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmOWNhODkxYmZmN2FjMWY3Y2VhYWU0MGVmMDUxMDY2YmU5ZWZlNDdiNGU0MjgxZTg2YzMxOWJlMmM1NWViY2U0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1MzRjZGZlYzAwMzE1NjYzYmQyMmEwNmQ2YmZlMmFiMDA0MjY0YWYzMTdjMTBkMjM1ZjljZWExNDQ3ZWEwOWJmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyZGVkYjMxZTQ4MDU3M2QwMWI4Y2M3MTcwMDhkMjJjOWIzMWM0MDliNDcyMDg1MzUyNzQ2ZmQxYzFlNjBhMjc0In0"
+          "resource": "repo://src/collections/AchievementPages.ts#L110-L281",
+          "version": "repo-lines-v1:sha256:9cadd4d522717379a71d59f7e1949f0418a216c20947958935ee9da116f17345:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjYjEwOWMzNDFjYjczNWE3ZmMxYzVhZTM2YmZlMTY4OGUxMzU5MzY3YmYxMzA4ZjAzYjA5OGNmNDQxMzg0ODJmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxZjBjZGI5NzJhN2JmYjdlZDI0NmY5ZmY2NzIzODVlNTVmNDk2OGZjMTEwNDNkYzViNjg0ZDUxZGZhMzFkYmNiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxYThjMjQzMDA4NzJlOWNlOGFmZWFkYTAyY2Y5N2VlZjgyNTJjYzczYmY0NTFjOWVjYjZlMjRkOTNiZjM0Y2Q3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyM2E4ZGI1ZGEzOGFmODgyMGM0YTBlYTRhZTgzNTk0ODY1YmJlYzA1ZTViYmNhYzU2M2Q4MTVjNWFmMjQxM2Q2In0"
         },
         {
           "resource": "repo://src/lib/achievements/strings.ts#L31-L31",
@@ -315,12 +315,12 @@
       "statement": "An achievement page's own Prerrequisitos rows, each a text with an optional quest guide link, replace the prerequisites the page otherwise computes from earlier quests outside the achievement.",
       "evidence": [
         {
-          "resource": "repo://src/collections/AchievementPages.ts#L154-L179",
-          "version": "repo-lines-v1:sha256:3e88df9c35a3062696d2ae34fc8066fa263374e92bd240c7e6b86b9b4ac3b056:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwYzVjYjg2NzEzMGYxZGY2ZDM5MTRjYjVlMjM2MjhmZWY2ZDkzOWMzZjUxNjE5OGZiZWZkOWI3ZmM4YWFjOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxY2E3YWJiNzg3Mzc2NTY1ODQxNzRlNjcyMGIwYjk1MGU3NmU0ZDlkNjJlMjdhODJiYWNkY2I4NGViNTZkYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5NGRlNTg5YjVkNTBlMmExZDllMmViNjBlYzJlOGVlMmZiZTFkYjMyODBkNjg4YmU4Mzg4ZWFkMTdlNjJlYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjOGM2N2NkZDQ3NGRkYzJiYTRjYmY2MmEwZjNjNTNlYTFhNTc0YjJiNWViZTEwNWVjNzA0YWJjOWEyMzFiOTYifQ"
+          "resource": "repo://src/collections/AchievementPages.ts#L187-L212",
+          "version": "repo-lines-v1:sha256:31c8a78bee50652681ac09927a6d8e7e01dc67b8997afa2f58b0a31e04645336:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZWY0ZDE1ODU3OTc0MDc4Y2YzYTBhNDY4M2M4N2Y1ZDMzZjc5YmMyYThjYWViZjk4NTg4NTM1NDJiMmJkNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwOTNkY2UwMmZhM2U1YzBiOGMxYzg2YWM2N2U4NzYzZTNhMjQ5YWFhZDAxZjlhOGVkZTJkNjcyNzE1MGJkNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzM2E2OWU2MTkyNjYyZTA4ZGZkZDE4OGM1MzllODEyMWNjMGNjNTYyNDg3ZDIxMDU0ZDdkYjNkMGQzZTY3NzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwNDZkMWNlZThjODA1Y2IxZDA5NjUzNTU1YTA4Y2U5MjQ5ZTVjYzcyNjA3MTE0MDk3Y2RkZTQ1NTgyYjBhNjgifQ"
         },
         {
-          "resource": "repo://src/lib/achievements/page.ts#L545-L602",
-          "version": "repo-lines-v1:sha256:e9290d63ed649bd1c43b3d9b7c38ba51ce889711de04d7cfa2153cb36d4e5a39:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1N2U4OTExMjFjMDg0YTk4ZmYyM2I4OTYyOWJlYWQyZThiMzZlMzJiNmMyM2RmOWYzNTE0OTAxOTE1NjkwNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliMjIyMTFmOTgwZWU5YWIxYTE5MGRmY2VhNmQ3NDlmNjgzNTE1ODcxNjI3Y2U4NjFiNGNkYTg0YTU1OTgwMjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwZWQyMDNiY2U4ZTU0NTBlYmM3OTJkYjdiZGM1MjRmYmEwNmZhNDg1NGIyOWQ2MDgyOWQzZjgyZjBmODMwZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwMGQyNTdhNjEwNTBmZWRhMWFiMDBlMGZkOWQwMGVhZmQwNzgzYTllMjFjZTQwY2I1ZmFjZjZhZDNkYjhlZjUifQ"
+          "resource": "repo://src/lib/achievements/page.ts#L623-L665",
+          "version": "repo-lines-v1:sha256:ba319bea305c629ba85347360540155eac285b4bf13848b29d8835cd21ce8ad8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2YzRlMzI4MGIwZDEyNjc0MjJiYTExNGU5ZGE2OTIyMDA3YjgyNDhkMTA1ZWViMjJiYzYyMTcxYzgyYzgyNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmN2EwYTM3ZDc3NGFiYzNmYmMwNTI5MDIyNGUzMjFiMmU1MWViOGVmMDVmNTljZjg4YzlmZTExNjIzZjkzY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3YzBjZmY0NTE3YWQzYmI5YTlmZTIxMGY3N2VlNjU0ZWZhYjZjMzRlMTlhZGI4MDQ0MTBiMWNjM2Q5NTVmMWYifQ"
         }
       ]
     },
@@ -347,8 +347,8 @@
       "statement": "Achievement pages record a slug change in beforeChange and apply it in afterChange through the slug-redirects hooks, so the old address redirects to the new one.",
       "evidence": [
         {
-          "resource": "repo://src/collections/AchievementPages.ts#L53-L57",
-          "version": "repo-lines-v1:sha256:43273259c81de883acd64216bfb9c57538df4165304a237691bcadd6a9921dc5:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzAxZGU3Njc0ODFmMmUyNGFkYzIxZjFiY2NmNjA2OTIzMGIxZmZiZDIzYjM1MjdkZGZiYzMwMWQ4YTljMDgzZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjA1OTVlMDc5NTZjZmUyNmFhMjA0ZTc4NzhlOTkyNmEyZDU1MmIxZDlkZmJlM2RiZmQ5YTk3ZDNlNmZhZGEzZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjNhMGUyOWQwOGRmZGYxMGY0NDllYTUzNjU3MjAzNzBjNTE1ZWIzNDk0N2ZhMmE2NTBmZWNmZDg2NWU5MTFiMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzY0NTQ1YjVkNmRlNWVjY2NkNWIxZDIzZjQ5NTQyNWYzYTg5MzBmNGJmYzc0NjMwMDc1NTE2NTg4NjcwYjcxNCJ9"
+          "resource": "repo://src/collections/AchievementPages.ts#L61-L65",
+          "version": "repo-lines-v1:sha256:eb49f264fd301fa41d89539a0d7ef1bf565198c02a4f2d6116c6fc1512d3f9db:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDhmYjhmN2YxOTczNWFmMjg4M2Y4MmI5YmNjMTJmY2MzYjg1NTkzYTIyOWE2NjZmNTlhOTliNzI0ZjliMWMzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzBlODU2MWQ0YTFjOTZmNWZmNGUyZjc3Njg3YjExMjg1NDBhODkwNDYyM2IzYWU4YjlkNjk3YjdiZjM3YWYzNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDUyMWQ0ZWJkNmI0MDQ5NTAxNzcxMDQxZmY4YjMzMjg4NzkxYzVjNjkxOTYwNmM2MWIzYzQ0NWU2Mzg5YmQ4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmQ2NmI4MmMzYTI0ZDcwY2QxOTJlNGZmNGNlYzhjZDRmMzI2MzhiZWNjNGU4M2RjOTZlOTg5OGMzNGI2NDgyYiJ9"
         }
       ]
     },
@@ -375,7 +375,7 @@
       "statement": "Achievement pages and quest guides share an optional sidebar upload field `background` («Fondo de la página», pageBackgroundField) whose image replaces the subarea's zone background behind that page.",
       "evidence": [
         {
-          "resource": "repo://src/collections/AchievementPages.ts#L101-L102",
+          "resource": "repo://src/collections/AchievementPages.ts#L108-L109",
           "version": "repo-lines-v1:sha256:89be63c8bd0ceb1417a6ca3cd3323a9a2d77e0f75eb2a1d1784d1cc0a875d9ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjQ3YTEyZDQyYjBjY2UzNDQ0NmIwNTMwYTg3NDM5ODlhYzk1N2QwY2YxMWIxNmE0N2VmMmVhNWRlOTM1YzU0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmU3MzNmNzRkYzhjNGY4N2QyM2Q2OTM3MDdkZDc2ZTI4NTEwNmIwNThkYzA5OTY3YjU3YmI2NzA5MmY1NGM5ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTNlZWM3MTEyNDI0ZjUwNDVhYjNkZjNkYTk3ZDJlMzUxY2U0NTYwNGZkZDcwZGExN2Q2Y2QzYjc4OTNlMTQ4YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjc0Y2JlYjFjMzNiMDQzZjU1MTdmYjI1YTQ2MjRkZTJmYjQ0ZDE5MGNiNzJkMjc1YWZmZTEyZWZjNzA2ZGJjZCJ9"
         },
         {
@@ -415,11 +415,11 @@
       "statement": "Achievement pages carry a hidden contentUpdatedAt date that the trackContentDate beforeChange hook sets when a panel user publishes a content change.",
       "evidence": [
         {
-          "resource": "repo://src/collections/AchievementPages.ts#L259-L260",
-          "version": "repo-lines-v1:sha256:17643c50c46718ca0c6f1fc810e72e04b95529e9eae5e8983256a0c96fadba23:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY5ODYzZjUxM2JmYmIxMWRkNmQyOTBjZWM0NTY4NjgxZDRjYjBlMDBhODUzMmVjYTE2ODIwYWZiMjM1ZDYwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjQxOTdmMWU4MDQ3MGQ3NDBhNmI1ZDQzNjk2NGYyMzQxZjQyMmM2NjZkMjkzMTg0OGI2NjRjZTkyMGYwZWU5OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjgyMTdmZDZiYWNjNjU2NGIxYTdlYTg5YjExNzQ5MTgxNmFmOWE5MmY2OGU4MWUwOWQ2YjFjY2MwMzYxYzNmYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmQ4NjM2ZWQxZjY4YzhiYWRlZTI4YzAwZDYyYmIyN2IwZTM2ZTgyNDlkYzQ4MzdhZjY2ZjJhYjg1MThhNWU3ZCJ9"
+          "resource": "repo://src/collections/AchievementPages.ts#L299-L300",
+          "version": "repo-lines-v1:sha256:b36b39aac980ea3912073cb1bca6aedf80b7b7026f794486cb92c83a23a8b438:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY5ODYzZjUxM2JmYmIxMWRkNmQyOTBjZWM0NTY4NjgxZDRjYjBlMDBhODUzMmVjYTE2ODIwYWZiMjM1ZDYwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2NiZTU4Y2Y4MGVmOTcyZmIxYjM0YjE4ZGIzYmI4ZDg1MWQ3NzFlNzk2ZWJmNTcwZjZlYTc3NmNlOTk5NzJlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWQxOTkzZDYyNWZkMGMyZDkzN2QyNWI2YjM2M2M3ODI2ZTE2ODA0NTU4MWQ3YzEwMjk3OWM2MTg4MDI2ODY3MiJ9"
         },
         {
-          "resource": "repo://src/collections/AchievementPages.ts#L57-L57",
+          "resource": "repo://src/collections/AchievementPages.ts#L64-L64",
           "version": "repo-lines-v1:sha256:f0595e07956cfe26aa204e7878e9926a2d552b1d9dfbe3dbfd9a97d3e6fada3e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjA1OTVlMDc5NTZjZmUyNmFhMjA0ZTc4NzhlOTkyNmEyZDU1MmIxZDlkZmJlM2RiZmQ5YTk3ZDNlNmZhZGEzZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjA1OTVlMDc5NTZjZmUyNmFhMjA0ZTc4NzhlOTkyNmEyZDU1MmIxZDlkZmJlM2RiZmQ5YTk3ZDNlNmZhZGEzZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGNlYTdhNTg5NWNhNmMwMmViNGM0NWY1ODYxNDg5N2U4ZjhmMmRmODAzY2ZjMzQ3NWNjNzdkNzdkY2RkMmJjYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzY0NTQ1YjVkNmRlNWVjY2NkNWIxZDIzZjQ5NTQyNWYzYTg5MzBmNGJmYzc0NjMwMDc1NTE2NTg4NjcwYjcxNCJ9"
         },
         {
@@ -431,10 +431,70 @@
           "version": "repo-lines-v1:sha256:902acbb9a2fc12bba10a662761ef942b84d15f7916670794781deab216b28271:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0NzY1NjVlZTRkZjMxMmE1NGQ4MTAwMjI1MzYwNTM3YzQ0MzVhNjJhODBjZTlmMjExODBiYjMwZjExZDQwOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlMTg5Nzc3NGM0ZTc5MGVmYmNhZWUyNmVkYjQ1ZWI4NjBhMDIxNjcxMTkzYTc2OWI4MmY3ZDY4NjQ3MDFlNWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_8b17fb0dd8574414aaeef532bbe26e5b",
+      "statement": "An achievement page's paths («Vías») field holds at most four localized names, and validatePaths accepts no paths or at least two, all non-blank.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/AchievementPages.ts#L168-L186",
+          "version": "repo-lines-v1:sha256:535d33b61a4929e1eb46d1844bb4de84357eaedbc8b3504114ec55c391a207aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZWY0ZDE1ODU3OTc0MDc4Y2YzYTBhNDY4M2M4N2Y1ZDMzZjc5YmMyYThjYWViZjk4NTg4NTM1NDJiMmJkNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwOTNkY2UwMmZhM2U1YzBiOGMxYzg2YWM2N2U4NzYzZTNhMjQ5YWFhZDAxZjlhOGVkZTJkNjcyNzE1MGJkNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1NTRhODQ0MTA3ZGRiZGNjOGMwMTRkN2Y4M2Q4YTdkMTAyNzUzYmVlNzhmNWM1NmE2Njc0NDgzYWNiNTE5ZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzMmQzY2VhMjdjOWJlYzcwMTJmZTE1MWNiOTM1ZmVmZjEzYzUyZDdmNmJlOWQ3MmM0ZjU0MzAxNDUwNWY1YzIifQ"
+        },
+        {
+          "resource": "repo://src/lib/achievements/paths.ts#L5-L14",
+          "version": "repo-lines-v1:sha256:161b3139e22326c21cc87188311349cb2d6cc341a99a2ad88b0e973153607d52:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiODJhOTAwN2U4ZjRiOGRhYjE0ZDBkYTdhNDRhMmE1Mzk4Yjg1M2I1ODFlZTg4NjI3ZDA4Y2U1OTIwMDg2MzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/achievement-paths.test.ts#L1-L27",
+          "version": "repo-lines-v1:sha256:232495c0d3e03dfdf2d09024f11fb9e9648d402bd3c2aedb88b8e3cbaa880ade:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MDM3NzM4NmIzNjVjOTI0NzIyYzU0MzRhZDQ0ZTk1YzM0YmQ5MGEzZTk4ZjlkMzA5NjdiYmM2ODRkY2Y1ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_024339a2849d4bf3adbed10ace9f4409",
+      "statement": "splitPaths starts the split at the first quest row with as many quests as there are named paths, gives each path one quest of every such row, keeps earlier rows common and repeats later non-splitting rows in every path; fewer than two named paths or a blank path name means no paths.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/achievements/page.ts#L586-L621",
+          "version": "repo-lines-v1:sha256:29e72694d98db250a173e82f14f522dcaace02ebede895af0eb055eaeb7fa19c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4ZTFhZGE0NDQ4NmFlZDg0ZGVhMmM4NGE3NmI4NDQyZjgyYzExZWQzNDZiMDc4Mjc1ZjVhMjUwMzYxNzllMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhMDkyZmUwNTA1MjRkOGE5YThjNjg4MzRhZGVkMjM5MmZiZGYxYjBmOGQ5NjM4MTIxMGJhZjI5NmI3ZTdmZTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aef81bfd411f4da49c32368d7098c956",
+      "statement": "The quests and paths fields are edited by one QuestRoute client component, mounted as the quests array's Field while paths renders through HiddenField, and it writes the same quests and paths form rows so drafts and autosave behave as before.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/AchievementPages.ts#L136-L146",
+          "version": "repo-lines-v1:sha256:71ad51ae5cd1b6a277a3b83d14680f66ae6f3871e31b0a9fd467f2540b33a1ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwODQ5YmYxYWIzY2MyMzMxY2VhZThjOTRkZDYyYTBiMTgzMmM1MzBkZmUzNzIwZjRjZTA0NDM5M2ZmZjRhMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmMWJmMGU0Yjk3MDI3ZWJlNjQ3NzI3NWMwODRlMWZhZDViYjcwNWUwMDk5ZGYyMzFkOTJkNmI2ZDAwZTQyZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2YmZlNDc0ZTY2MjQ3OGNjY2MzYmIyYmY0ZDY2MDFlMTJkYjE2YmU4NzlkM2VmMThmOGRmMGQ2Nzg0N2MzZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2YmMwMWQzNWRjYjAxYzEzYTRkZGJiOWQ1NzlmMWUzYzE0MDE3YmQ3YTQ3NzUzYWYxMzQzMmM1MjM3YTZiYjgifQ"
+        },
+        {
+          "resource": "repo://src/components/admin/achievement-route/HiddenField.tsx#L1-L9",
+          "version": "repo-lines-v1:sha256:c4ec574bbf428bfd30782a9a1bcdd1f38858c0e7c7bef2bc4b2f2984cacc8d96:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY2NGUwMGVhNTdlYzM5ZDg4ZmMzZjY5MzRjNGI3MDkxZGIwNTZhNmMyZDViMTFhOTcxMjMwMGQwNmY4ZDIzYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/components/admin/achievement-route/QuestRoute.tsx#L66-L71",
+          "version": "repo-lines-v1:sha256:18e7e644d56f8683d3e2f4d64482784d0a2a3c24bd51fd999542bb62e5f3e240:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmNhNjgwNGI3MTE1NTAxZjU1NzZlOTIxMWVkYmRjYjJjNjExNjJmNzZmODAyYjJkOWRmMWM3MzE5NmU4ZDZlNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTc4ZjhhYzUzNTNiYTAzZmM2YTY1MmE5ZTVhM2Y1Y2RmNmZlMjVhNGZkZDI1ZmIxMzNiYjM5YmVlZmZiMGM2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTgwODk0ZmM0MDNiZThkNjBjMzY1MmJlZDk0NzE5NWFkYTQ1MDFjOTU2YTgzMzhlZWZhODMyYmYwNWQxY2YzNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_345fe06d84f043f38fe06c5975e842fb",
+      "statement": "The pure route model keeps a half-filled split step's empty slots only in the editor, saves each row with the quests it has, and restores the slots through withSlots only while they still match the saved row.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/achievements/route-model.ts#L11-L72",
+          "version": "repo-lines-v1:sha256:2dd4784b98331ae0fae2ee7c9852ca1f64e6a54c1159c590b710ddff921823c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmZmMxYWVhZDQxMjM4MWYzMWI2ODFhMWM3NGUyMTZkZDk2ZGEyMDA4OTlhMTE4NTA1NWMwZTNhNjU3OWU0OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiN2NhMTkzMjJhMTBlZGMzM2ViMWE3NTc4NWQ2ZDBkMGY0YjU1ZjI4NDRmYjA1NDg1MTE3YjAyODNhZTA1OTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2ZjdlNDRkZjQ0MmQyYzA3NzY0NmUxOGU5NmNiOTQ3ZDYxZjc4MjUzZmQ0ZTVhZmU5ZTkyOTgyMGIyYzVlODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmY2FmMzQ0NTllNDAyODY3MDVkZWFkMTY0NWNjNzExMmIwZTA4NTQzMDc2N2M0MWVhZDllYTM0MGRhZWFlZmIifQ"
+        },
+        {
+          "resource": "repo://tests/unit/achievement-route-model.test.ts#L134-L183",
+          "version": "repo-lines-v1:sha256:cc960925dc8e92bd6c82994a38594f646c70555e39044e69fa685c09ccbd035e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzNTlkYmE2ZmFiNzQ3ZGQ3OTIwNDFmODIyZWJiNDMzOTg1ZjIxYTkxOTU3MmE3ZTViYjJkOWRjMjg4M2ZmNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3OWRmZmY0YmRkODY0NTNjNzU0MjdhNmM1MTE2YzVkNjE3OWUzYjBkNDEwNjg5YjdiZDM3YzI4MmFkMmIzY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxYWJjNWIyYWE0ZDBmMjgxNGFkNDExNTNmYzUzNGFkYTQ4ODFiZmExNjY1ZjBlYWEwZGUxMmZmYmM0NDQ3OTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3NWRmMjE1ZDk4ZDNlMTlhNDA3ZDRlMmViMDI0ZjE5NTE5NTk0M2I5Y2NiMjdlNzBlYzliYmNlZmQ3YWYwYmYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-30T11:00:23.654Z"
+    "at": "2026-12-03T11:00:26.677Z"
   }
 }

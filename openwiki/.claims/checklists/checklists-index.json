@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:be4c658804d29b259dac18f7e013afc95913ac4a172f48ae7a75c148ae90412e",
+  "pageVersion": "sha256:997fee5498aa88b3ad58dbc34c8414be921d004e14a21a6fb29656c3e4c24193",
   "claims": [
     {
       "id": "claim_83f904341aaf4f7d8436ad4d265eeefe",
       "statement": "loadChecklists is one cached read with the checklists tag shared by /checklists, the menu, footer, search and home page, and loadChecklistNav maps it to menu items; the teaser is read under the same tag.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/checklists/page.tsx#L16-L28",
-          "version": "repo-lines-v1:sha256:9cb41481e4cdf0bc2bf03c2c1ebfb0b7a4db6ccf87530c3ab20e25f516a2505d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzYzY4N2EzMWZhMmVlOThmZjE1MzlkMTBmZTViYWIxY2JmYzRmNWNhYjQ1YTEwYzhiZDNmNzdjNzM0OGRlMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/checklists/%5B%5B...ruta%5D%5D/page.tsx#L28-L41",
+          "version": "repo-lines-v1:sha256:013b25de0f5eb1f12b745a451f5b2ee64cfdd4d93e6fa836d72758095d7d172d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzYzY4N2EzMWZhMmVlOThmZjE1MzlkMTBmZTViYWIxY2JmYzRmNWNhYjQ1YTEwYzhiZDNmNzdjNzM0OGRlMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/app/(frontend)/site-data.ts#L35-L52",
-          "version": "repo-lines-v1:sha256:22bae8faa6e7e616a4e593d7b2962c0244f49bafd967757ee71387becc677836:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjM2ZlNWI4Yjg0ZGU5YjIyOTIyOWMyNWFjN2E3ZjY5MWU0ZWM5MTdlYjNkM2QyM2U0MGU4MmM5MWUzYjc1MzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczM2Q1YjVkODBmZDNjOWU1NmFiMTMzOTI5ODg1ZjA3M2FlOTZjOTc1ODM2OWU0MDY2YmRlMDRmYmFkNDhjMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3OGY0OTk3OTE4ZTRjODM5MjMyNTdmNzA3Mjk4YjM5MjU5YjZhNDBhMmU0Mjc5YjI2NzkwOTdkMzAxZDRjMzQifQ"
+          "version": "repo-lines-v1:sha256:0d47392c3f606b3395b30641d711f5143d0aebb0b7b6d1d309de22de9877738d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNTFmYmY2NWYxMzBmNTcxNTYxYTdkNzczNTRmMmQ0ZGRmZmY2MWRkNjQxODViY2FkYzBkZWU3MTk3MDg4ZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MDRiMWVhMjAwNWE0MDNiMmRiNmYwOGRjZDk1MWM5MWZkNzdmZTEyZWM0MWYzMjJjMWZlYWZmMmI0ZWI5MmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExODEyZGYxNjUwZGVhYmU4ZWNkZWUxZTMzZTFmZDE2MTZkZmM0NTQ5ODM2ZThmYTljZmNlMDdmMzI5NWYxNzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyNzM1MWJmZWY1ODMyZGMwOTNmNmNjNzk2OWFiZWQwNGM0MWFmNjQ3MTBkY2Y5NThkZjkwYTIzNDAwMzEyMmEifQ"
         }
       ]
     },
@@ -183,8 +183,8 @@
       "statement": "The checklists index takes its eyebrow, title, lead, empty message and SEO text from the «Portada e índices» global and its share defaults from «Ajustes del sitio».",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/checklists/page.tsx#L1-L28",
-          "version": "repo-lines-v1:sha256:ad0c5467ce362a9ab6260f2fbb5ed56301afeb1509edf21a3029fd413d2540b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/checklists/%5B%5B...ruta%5D%5D/page.tsx#L1-L41",
+          "version": "repo-lines-v1:sha256:e2f64a70b45579e6809fc9b8189f8a81441db8dbe637ec2d697a4ac5177b6715:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -285,10 +285,24 @@
           "version": "repo-lines-v1:sha256:e04e8aed32ba22d2964a732811423b7ba54128804254a6438b16c74e17d82629:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDk4NWY5MjZkZTY0YzZjZWUxYmIxNjcxMjk1MjVlOWZlMGVlMzFjN2JlZDhjZGExYTM5Nzk2ZGNjNThkZDc1OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZhZmY4ODczZjlhYTVkZDZjOWJkYjg3YzE0YTg4N2EwNzFhNmQ4YzJhNWVkNzc1MzUwMGI1M2EzOWZlNjVmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWQwMGFkMTVlNTIwOTE2NjdkNmU4OGRjZjZmNjAwOGE3ZTI2YjNmZWZlOTdmYjVhM2YwYWQ5NzdlNTNlOWU0NyJ9"
         }
       ]
+    },
+    {
+      "id": "claim_e79c4477cc9c4053b945ecce55674bcf",
+      "statement": "The checklists index is an optional catch-all route with no static params, generated on first visit and kept with a 600-second revalidate, and onlyIndex answers 404 for a longer address.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/checklists/%5B%5B...ruta%5D%5D/page.tsx#L13-L19",
+          "version": "repo-lines-v1:sha256:035266dbf8d15b600c5e21621bc88a26059a4c1a24c2e4b2b77cd52431b04f6b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWY1OTE0YjRjNWJlMTZjOWE4ZDdhODkwNzA5ODk3MmJjMzUxZjU1NTcyOTg1YTk5NjY1ZDczYzU5MThmYzczMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUyZGYzYjE2Mzc3ZWMxOTYxZjE2ZmFlZmYzMmI3YmRmMzQwY2VmOWQ1ODQ5MjQxMjEzZDc0ZjQ1ZmRjZjAxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjI1NzhkMWFkZTllMzk2MGU0ODUzMmRkYmUwYmJlODJlZGQ5M2E5ZTFjMWFiNjZiNDhkNWEyYTE3NDkwZDNjZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzY5MGI0NTU0YjUzMzYzOWEzYTk0OTc4YTM3ZjQ5ZTcxODY5ZTNiZjBjNDVjZjRmOTY1ZjQ1MmIzY2QyNWE5MSJ9"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/index-route.ts#L1-L21",
+          "version": "repo-lines-v1:sha256:3f82999074f3c8edab27e9b62a8b94fb2e27792ffc5e487261ca95cd750fd16f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDdhMTRiZTkxODNhMTMwYTI4NmQxOWYzOTc4ODhkMDliZjNjOTE4MGI0ZWZlYTIzNTE0NTg2YTZkMjAxZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-01T11:09:53.569Z"
+    "at": "2026-12-03T11:00:26.677Z"
   }
 }

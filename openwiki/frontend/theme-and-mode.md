@@ -1,7 +1,7 @@
 ---
 type: concept
 title: Theme and mode
-description: The two appearance settings, the theme (four free themes with Amakna as default, Ocre premium and entitlement-checked) and the dark or light mode, both kept in a cookie and localStorage and rendered by the server, plus the pre-paint script, the header theme picker, the ModeToggle island and the browser bar color.
+description: The two appearance settings, the theme (five free themes with Amakna as default) and the dark or light mode, both kept in a cookie and localStorage and applied before first paint by the head script over a server render in the defaults, plus the pre-paint script, the header theme picker, the ModeToggle island and the browser bar color.
 tags: [frontend, theming, entitlements, client-island, accessibility]
 sources:
   - id: openwiki-source-baf8ef0ad43916de8d10e9b0
@@ -34,10 +34,10 @@ sources:
     resource: repo://tests/unit/theme-picker.test.tsx
   - id: openwiki-source-ca22a46c7864184d49dc01b8
     resource: repo://tests/unit/theme.test.ts
-generated: { by: "claude-code", at: "2026-11-18T11:06:38.803Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-18T11:06:38.803Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Theme and mode
@@ -48,34 +48,37 @@ The site has two appearance settings. Both live on `<html>` as attributes, and t
 |---|---|---|
 | Values | `amakna`, `arcano`, `bonta`, `brakmar`, `ocre` | `dark`, `light` |
 | Default | `amakna` | `dark` |
-| Cost | Amakna, Arcano, Bonta and Brâkmar are free (`FREE_THEMES`, in the picker's order); Ocre is premium | Free for everyone |
-| Who chooses | The visitor, in the header's theme picker; the server renders it, and only with the entitlement for Ocre | The visitor, with the mode switch |
+| Cost | All five are free (`FREE_THEMES`, in the picker's order: Amakna, Arcano, Bonta, Brâkmar, Ocre); Ocre became free on 2026-12-02 | Free for everyone |
+| Who chooses | The visitor, in the header's theme picker; the head script applies it | The visitor, with the mode switch |
 | Where it lives | Cookie `ta-theme` plus `localStorage` | Cookie `ta-mode` plus `localStorage` |
 
 Both cookies carry the same attributes: `Path=/; Max-Age=31536000; SameSite=Lax` (one year, whole site), built by `themeCookie` and `modeCookie` in `src/lib/theme/theme.ts`.
 
 ## Server rendering
 
-The frontend layout reads both cookies on every request:
+The server never reads the cookies: public pages are generated once and stored (ISR), so the layout renders every page with `data-theme="amakna"` and `data-mode="dark"` (`DEFAULT_THEME`, `DEFAULT_MODE`), and the head script applies the visitor's choice before first paint (see [Request pipeline](../architecture/request-pipeline.md)). Without JavaScript a visitor always sees Amakna dark.
+
+`src/lib/theme/theme.ts` keeps the resolvers:
 
 - `resolveMode(value)` accepts only `dark` or `light` and falls back to `dark`.
-- `resolveTheme(saved, { premium })` returns `amakna` (`DEFAULT_THEME`) for a missing or unknown value, the saved theme when it is free or the caller has the premium entitlement, and `amakna` otherwise. A saved value, from a cookie or the client, is never enough on its own to unlock Ocre: hiding a premium theme behind a client switch would hand it to everyone. There are no members yet, so the layout passes `{ premium: false }` and a cookie with `ocre` renders Amakna. When Better Auth and entitlements land, the layout will pass the member's real entitlement.
+- `resolveTheme(saved, { premium })` returns `amakna` for a missing or unknown value, the saved theme when it is free or the caller has the premium entitlement, and `amakna` otherwise. Every theme is free today; the entitlement stays for a future premium theme, because a saved value from a cookie or the client must never unlock one on its own.
 
-The HTML therefore arrives with the right `data-theme` and `data-mode` whenever the cookies exist, and the page renders per request. The proxy's 410 page reads the same cookies, with `isFreeTheme` instead of the entitlement (see [Request pipeline](../architecture/request-pipeline.md)).
+The proxy's 410 page is not rendered by Next, so it does read both cookies, with `isFreeTheme`, and draws its colors for any of the five themes (see [Request pipeline](../architecture/request-pipeline.md)).
 
 ## Inline `<head>` script
 
 `src/lib/theme/mode-script.ts` runs before first paint:
 
 - It first sets `data-js` on `<html>`: JavaScript is running, so the guide's rewards bag starts closed from the first paint (without JavaScript its list shows open). See [Design system components](design-system-components.md#the-client-island-pageenhancements).
-- For the mode and the theme in turn, `pick` keeps a valid cookie (the server already rendered it); without one it reads `localStorage` under the same key (`ta-mode`, `ta-theme`), applies a valid value and writes it back to the cookie for the next request. `localStorage` access sits in `try/catch`, so strict private browsing does not break the page.
-- The mode falls back to `dark`. The theme pattern lists only the free themes, so a stored `ocre` or an unknown value is ignored and the server's theme (Amakna) stays.
+- For the mode and the theme in turn, `pick` takes a valid cookie; without one it reads `localStorage` under the same key (`ta-mode`, `ta-theme`), takes a valid value and writes it back to the cookie. The script then sets `data-mode` (the value or `dark`) and, when it found one, `data-theme`. `localStorage` access sits in `try/catch`, so strict private browsing does not break the page.
+- The theme pattern lists only the free themes, now all five, so an unknown value is ignored and the server's theme (Amakna) stays.
+- It does not touch `<meta name="theme-color">`: React compares the head's metas on hydration and, if the script changed one, would add a second. `ModeToggle` updates it on mount.
 
 Because the script may change `data-mode`, `data-theme` and add `data-js` before React hydrates, `<html>` carries `suppressHydrationWarning`.
 
 ## Theme picker
 
-`ThemePicker` (`src/components/theme-picker/ThemePicker.tsx`) sits in the site header before the mode switch. It is server markup, not an island: a `.tp-btn` menu button (`aria-haspopup="menu"`, its accessible name says the current theme) with the emblem's hat in the theme accent and a chevron, and a hidden popup with the title and one `menuitemradio` per free theme, the current one checked. Each option shows a swatch, a hat drawn inside a `data-theme`/`data-mode` element so its tokens resolve to that theme in the current mode. Ocre never appears in the menu. `idPrefix` lets the `/sistema` catalog render several without repeating ids.
+`ThemePicker` (`src/components/theme-picker/ThemePicker.tsx`) sits in the site header before the mode switch. It is server markup, not an island: a `.tp-btn` menu button (`aria-haspopup="menu"`, its accessible name says the current theme) with the emblem's hat in the theme accent and a chevron, and a hidden popup with the title and one `menuitemradio` per free theme, the current one checked. Each option shows a swatch, a hat drawn inside a `data-theme`/`data-mode` element so its tokens resolve to that theme in the current mode. All five free themes appear, Ocre last. `idPrefix` lets the `/sistema` catalog render several without repeating ids.
 
 The behavior lives in `picker-ui.ts`, which `HeaderIsland` loads with `import()` the first time the button is clicked or receives Down or Up, so it adds nothing to the initial JavaScript of guide pages (see [Site header, footer and search](site-shell-and-search.md)):
 
@@ -83,19 +86,19 @@ The behavior lives in `picker-ui.ts`, which `HeaderIsland` loads with `import()`
 - In the menu, Down, Up, Home and End move the focus; Tab closes; Escape or a click outside closes and returns focus to the button unless the click moved it elsewhere.
 - Choosing a theme calls `changeTheme`: with View Transitions and without reduced motion it adds `vt-tema` to `<html>` and applies the theme inside `document.startViewTransition`, so the colors cross-fade; otherwise it applies it at once. `applyTheme` sets `data-theme`, writes the `ta-theme` cookie and writes `localStorage` inside `try/catch`.
 - A `MutationObserver` on `data-theme` and `data-mode` keeps the open menu in sync, so the swatches follow the mode switch.
-- On mount, the island loads the module only when the picker's `data-current` differs from `<html data-theme>` (the head script restored a theme from `localStorage`), to fix the button and options.
+- The server renders the picker with the default theme, so on mount the island loads the module only when the picker's `data-current` differs from `<html data-theme>` (the head script applied the visitor's theme), to fix the button and options.
 
 Styles live in `theme-picker.css`, imported by `site.css`.
 
 ## Browser bar color
 
-`src/lib/theme/theme-color.ts` maps each theme and mode to the header bar color (`BAR_COLORS`, the `--t-bar` of `theme.css`; `tests/unit/theme-color.test.ts` checks they match). The layout's `generateViewport` returns `themeViewport(theme, mode)`, the `themeColor` and `colorScheme` of the cookies' theme and mode, so a phone browser's bar and the site header are one. On the client, `ModeToggle` keeps `<meta name="theme-color">` up to date: on mount and whenever a `MutationObserver` sees `data-theme` or `data-mode` change (the mode switch, the theme picker or the head script), it writes the computed `--color-bar`.
+`src/lib/theme/theme-color.ts` maps each theme and mode to the header bar color (`BAR_COLORS`, the `--t-bar` of `theme.css`; `tests/unit/theme-color.test.ts` checks they match). The layout's `generateViewport` returns `themeViewport(DEFAULT_THEME, DEFAULT_MODE)`, the `themeColor` and `colorScheme` of the default theme and mode. On the client, `ModeToggle` keeps `<meta name="theme-color">` up to date: on mount and whenever a `MutationObserver` sees `data-theme` or `data-mode` change (the mode switch or the theme picker), it writes the computed `--color-bar`, so a phone browser's bar and the site header are one once the island mounts.
 
 ## ModeToggle island
 
 `src/components/mode-toggle/ModeToggle.tsx` is a `"use client"` island rendered by the site header (`SiteHeader`), on every public page.
 
-- It reads the mode from `<html data-mode>` through `useSyncExternalStore`, with the server value (`initialMode`) as the server snapshot, so the DOM attribute is the single source of truth.
+- It reads the mode from `<html data-mode>` through `useSyncExternalStore`, with the server value (`initialMode`, always the default) as the server snapshot, so the DOM attribute is the single source of truth.
 - `applyMode` sets the attribute, writes the cookie, writes `localStorage` inside `try/catch` (the cookie is enough if storage throws) and notifies subscribers synchronously with `flushSync`.
 - When View Transitions exist and the user has not asked for reduced motion, `changeMode` adds `vt-to-dark` or `vt-to-light` to `<html>` and runs `applyMode` inside `document.startViewTransition`; the CSS reveals the new mode diagonally. Otherwise the mode changes immediately.
 - The button is a `role="switch"` with `aria-checked` true in light mode, a fixed Spanish accessible name ("Modo claro") and a `title` that names the current mode, its egg and the action.
@@ -107,12 +110,12 @@ Copy and asset paths live in `src/components/mode-toggle/strings.ts`; styles and
 
 ## Tests
 
-- `tests/unit/theme.test.ts`: mode fallback; Amakna for a visitor without a saved theme; the free themes Amakna, Arcano, Bonta and Brâkmar in that order; Ocre never without the entitlement even when saved, and given with it; unknown themes ignored; both cookies kept a year for the whole site.
-- `tests/unit/mode-script.test.ts`: `data-js` set before first paint; for the mode, the cookie respected, `localStorage` recovered and written back to the cookie, dark default, unknown values ignored and a throwing `localStorage` tolerated; for the theme, a free theme's cookie respected, `localStorage` recovered and written back, Amakna left without either, Ocre or an unknown theme never applied, and a throwing `localStorage` tolerated.
-- `tests/unit/theme-picker.test.tsx`: a menu button named after the current theme; the four free themes in order with the current one checked and never Ocre; each swatch carrying its theme and the current mode; the emblem's hat; the menu closed at first; every theme named, Ocre included for whoever has it; server markup, not an island; the header island loading `picker-ui` only with `import()`.
+- `tests/unit/theme.test.ts`: mode fallback; Amakna for a visitor without a saved theme; the free themes Amakna, Arcano, Bonta, Brâkmar and Ocre in that order; a saved Ocre given to anyone like the other free themes; unknown themes ignored; both cookies kept a year for the whole site.
+- `tests/unit/mode-script.test.ts`: `data-js` set before first paint; for the mode, the cookie respected, `localStorage` recovered and written back to the cookie, dark default, unknown values ignored and a throwing `localStorage` tolerated; for the theme, a free theme's cookie respected, `localStorage` recovered and written back, Amakna left without either, an unknown theme never applied, and a throwing `localStorage` tolerated.
+- `tests/unit/theme-picker.test.tsx`: a menu button named after the current theme; the five free themes in order with the current one checked; each swatch carrying its theme and the current mode; the emblem's hat; the menu closed at first; every theme named, Ocre included; server markup, not an island; the header island loading `picker-ui` only with `import()`.
 - `tests/unit/theme-color.test.ts`: `BAR_COLORS` equal to each theme and mode's `--t-bar`, and `themeViewport`.
 - `tests/unit/mode-toggle-strings.test.ts`: accessible name, egg per mode, `srcset` format, title text.
-- `tests/e2e/temas.spec.ts`: Amakna without a cookie; a free theme's cookie rendered; an Ocre cookie rendering Amakna; the `localStorage` theme applied and the cookie rewritten; the picker before the mode switch; the four free themes without Ocre; swatches in their theme's accent and the current mode; arrows, Enter and saving; a click applying the theme and changing the page colors; Down opening on the current theme; Escape and an outside click closing and returning focus; swatches following the mode; the menu as a fixed panel under the header inside the viewport; and the browser bar color rendered from the cookies and following the mode switch.
+- `tests/e2e/temas.spec.ts`: the server rendering Amakna dark even with other cookies; each free theme's cookie applied before first paint and named by the picker; the light mode cookie applied; the `localStorage` theme applied and the cookie rewritten; the picker before the mode switch; the five free themes; swatches in their theme's accent and the current mode; arrows, Enter and saving; a click applying the theme and changing the page colors; Down opening on the current theme; Escape and an outside click closing and returning focus; swatches following the mode; the menu as a fixed panel under the header inside the viewport; and the browser bar color: Amakna dark from the server, even without JavaScript, updated to the cookies' theme and mode and following the mode switch.
 
 ## Related pages
 

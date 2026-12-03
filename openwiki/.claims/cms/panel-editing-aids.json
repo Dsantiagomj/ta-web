@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:58c7d2f3988e9cb829ffc3f1a2bed3f33ff137d4d27f3fdfa4797517d0dd7c7b",
+  "pageVersion": "sha256:09b2dc156543bbf5ab2e07dd360694e2394075947dc0855f2d2e04f8fc66c79b",
   "claims": [
     {
       "id": "claim_a4fe83c8b9444aa4a544cc932d96d44d",
-      "statement": "The Payload config replaces the dashboard with the Dashboard component, adds the panel guide view at /guia linked after the menu, and wraps the panel in the PanelA11y provider.",
+      "statement": "The Payload config replaces the dashboard with the Dashboard component, adds the panel guide view at /guia linked from the footer of the custom panel menu, and wraps the panel in the PanelA11y provider.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L55-L70",
-          "version": "repo-lines-v1:sha256:4e584e0c03dd49c5ac65830dbf9e529759d224600caabc784a2807fd78b0c4dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhYTc1NmE2ZmU3YzNiMDkzMmFlMjE3MzczNDg4OGI5NjI3ZjcyMTU3Zjg2M2E4NjViNGU4ZWJiNDA5YjMxYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjMjUyMTFkNjExZjgxYTA4MGQxMWVmYjhhNzkyYjkwOGY0YWYwYWNlMTc0NWUyYmY3OTI1MWM2ZGQyMGM1MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmM2Y2YThjYTFkMzYwMGRhM2I0MWU0OTA2NTU2YzI5MWM0MWNmOGNlMzgzZWVjZTNhYjZmOWI5NmRjMDdhZTQifQ"
+          "resource": "repo://src/payload.config.ts#L70-L81",
+          "version": "repo-lines-v1:sha256:ea66a895c500d6ddbba8a53e2a3f9e67a3c992d540624d9430cec237e01d1315:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZWNjNTc5YzM5MzRmOGNmMmQ3ZTM3NTQxOTc1MTY0MjVmYzNiNDMzMTg3Yzg0Yzc4ZmYwZWVhMDY3NmMzMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmMGZhZjRhOWRlNGRiZmU1MDVjM2UwYWMxMGM1NDA2MGNjMGUzNWZkYjQ3ZDA4ZDE3YTZkYWRjZDEyOTQ0NjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmM2Y2YThjYTFkMzYwMGRhM2I0MWU0OTA2NTU2YzI5MWM0MWNmOGNlMzgzZWVjZTNhYjZmOWI5NmRjMDdhZTQifQ"
         }
       ]
     },
@@ -269,10 +269,44 @@
           "version": "repo-lines-v1:sha256:1a7ac496a656995d1a82f81167a41b0bd698fbfa405e9b82b857779b7a73ea5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxMzJhYzk5ZTEyZTgxOTllZGM5NTg5N2JiMTE3ODJhOWIwMGUzMGJmNjhkNTlhMDY4MzM1NDA3ZDYzMGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MzdkYzdhZWIyMDcwNzk1NTRlYTdiMDY1MzQ2OGY0Nzk5MjY2ZjE5Njc0ZGM2NzU0YTgwOGJiODc1YzIyYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhYWIwOWZhNjBhZGEzNjdiOTEzNGE3M2NmYzE3ZGU2NWM5NWZmNTBjZGY5Nzc2Nzc3MDQyZDgyMjBiYTAwNjYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_2c48c51780e24f429a0233d935822d3d",
+      "statement": "QuestPicker, shared by the achievement route editor and the quest guide form, searches DofusDB quests by game or corrected name ignoring accents and case, sending a wildcard pattern to the server and filtering every word locally, and shows each quest's level, zone, achievement and guide.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/admin/quest-picker/QuestPicker.tsx#L46-L51",
+          "version": "repo-lines-v1:sha256:4ad52c317166c15c46b64b296b736519f9470fd9c70bfe446f43fbb955677e26:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjVhZjBmYzY0ZjEzZDIwN2EwNTM1NTFjNDdmZWU0NDQ2MTk3MjNlNmMyNjliMWQ3MTZlNGY2MzIyODY3NDM2OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2JjZjM3YTAwY2FkMTAwYjQyNzk4ZTM2YmVlNmQzMzE4ZmIwMzIxNDU4NWQwNzliMWQxZmFmZTY5YzIwM2QxZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjk2ZjY2MDMxYWNkZWQ2NzIyMTg3M2RiOTc0MGVmZThmMzRhYTliNTAyYzVlNTAzY2M5MTE0MDc0YzEwOTYyMSJ9"
+        },
+        {
+          "resource": "repo://src/components/admin/quest-picker/quest-search.ts#L29-L118",
+          "version": "repo-lines-v1:sha256:06d0cf1a0d3de2295efa0668438189a210e210f8ffdd48143c93e0ce6e451079:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiMTc2Y2MwOWY5ZDg2NGU2ZDNmYTZjMThhMThlODUxOTZhMzZiNjNkMzQyZDlkZDI1MjQxMDViMGE0NTdlYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5MTk4YWU2ZTAyYTE2MjM5MmFjMjVlOGI1ZDUyYTM1NDMxOWNkZTc5YzliOTg3M2EyNTQ4MmYzMWQ2OTU3YTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0M2Y1NjY1YjE0ODYxNjUyN2M4Y2NlYTk5ZjFmYWFhMDM0M2NkNDU2Mzg3OWQxYTg3MTZkMjRhYWRhZDUzYmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ff9259002948405eaeb5fa7e66a425f7",
+      "statement": "QuestPickButton opens the quest picker under a guide's quest field, picks the quest from ?quest=<id> when the guide is created from an achievement's Crear guía, and does not show once the quest is set.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/quest-guide-admin/QuestPickButton.tsx#L16-L68",
+          "version": "repo-lines-v1:sha256:e9223fed865cc6bade26df27c91c3c81d8b6ffc0a7f5772e3cc2bc5372faf14a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlOTNmMDAwOWVlYWViOWMwZGQ3NGU3MjQyODllNTg1MDhjNTc1ODA1MDIzMTUxMTk2ZDU1NjFlZTQwMWFiMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzZWVkNTM3ZTEzNGI3ZjE3NjQxNjA5NTRkMTkzNDYzYTljNjAwZDM5MzkwYWMzMTExYWQ5ZjM2ODY1MWEwY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_eb1c8315722948cea87db248cb5e5f39",
+      "statement": "QuestContext shows a guide's quest id, level and zone and fetches the achievement pages (latest drafts) whose quests include it to say in which step and path it goes, with a link to that page's form, or that none holds it or the request failed.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/quest-guide-admin/QuestContext.tsx#L19-L136",
+          "version": "repo-lines-v1:sha256:1639f9801aae0ffc58a0aa993949da85fb77336da4e8931e4bd75eec6ca30568:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxYWJiYjY2OGY4Yjg2MjlhODNmMmM2NmE4ZjFkZWVlMWViNTA5ODFkOWMzYWQ0Zjk4MDk1ODI1OTUwMjMzZTM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjZDYyODhhY2E1Mjg2OTRkNzdmMDhhNWQ4ODk3YTVhZjNkMGU5ODRjYTlhMmQzZWVhMzYzOWIyMzllM2E2MTIwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-30T11:00:23.654Z"
+    "at": "2026-12-03T11:00:26.677Z"
   }
 }

@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6a3fcc3e843621d653a49eba37eba779904261fe22938b603ebc3064d5e8a060",
+  "pageVersion": "sha256:6de37253cfcc0aff5cdf528b47e57b8db7301ac2d9874d4e51066fc8ab1ac49c",
   "claims": [
     {
       "id": "claim_9936ebd9dea946e4b427e760c2d1f74d",
-      "statement": "The quest relationship is the first field of a quest guide, in the main area, and its description component QuestAutofill fills the form when a quest is picked.",
+      "statement": "The quest relationship is the first data field of a quest guide, in the main area under the QuestContext card, and its description component QuestAutofill fills the form when a quest is picked.",
       "evidence": [
         {
-          "resource": "repo://src/collections/QuestGuides.ts#L256-L271",
-          "version": "repo-lines-v1:sha256:bcfb50dd89ff6a94a9bdb73fe6134a23edf440db45739a7f0dd0e1a66b2bef9e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1ODk1OTRhZTJhMWFhODRhOTA5NjY0NDQ2MjZmYWMwMmYyOGU1Mjc1OGNjNTU0MGM2ZDJhZmYzNGM4NTg2YjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZTYyYjdlMDJkZTRjMWIzYjRjZDdmYWU0YzU4ZDE0NTJlNjFjNzk2Y2MxM2VkMjk4NWE0YTlmNWY0MmNkYTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkYTYyYzA1NmZlMDdjNWE1NDMxNjM5YWNmZmZiMTVkZmFlOTE4YWFiYjc1NTAxMzE5NWI1ZDYzZGI2NzA1NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2YWI1ZTU4ZWI1NzAxNzY2YzEzNzIzOWI2ODRlOTEzMzIwN2Y1Y2U3OWNlYzFkNmU0ZGY2NjgxN2Q0MzU3MjYifQ"
+          "resource": "repo://src/collections/QuestGuides.ts#L405-L432",
+          "version": "repo-lines-v1:sha256:8be11859afa8daca660db63af1fa5dd0606f4a2b00c7a47644e2573eb1e7e96b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxMjk0NzRhYjdmZWNlYmQxOWYzNjhkNDI1NzY3ZGFlNDFjYTk3ZDkyZTdkNDZmYTQ4MzQ4MDM1YjczMmExOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzhlMjUwM2I4Y2YzN2EwNmY3ZDZmMGEzYTZiNmZlMzU2OTFmYmNhYjUwYjg3NzVjYWI2ZmFiYzcxYzU5MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhYWI3ZTczOWNlYTU0OWUzNTI5YjI5N2YyY2JkNjYyYTJmZmQzNjQ5NjQ5MTFmZTgzNGUwMGNkMjFkZWIwMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYjQ3ODA0MzBhZjg2OWFkNTc1ZThlYTcwMTFkOTE4Njg0ZDc0NzFhOTcyZDRkMmUzNDFhZGJhMjU4MjFmOWMifQ"
         },
         {
-          "resource": "repo://tests/unit/quest-guides-collection.test.ts#L89-L97",
-          "version": "repo-lines-v1:sha256:40b83a25b3b25c9027b91c79731fc252fd66f750b1e9d54604ba45d289bf0c5b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIzNTI1ODljMzRkM2M2MDY4NTkzMWI2ZWNjNGQ1MDk5MWE3YzU2YzhmYmEyODk0MTE0NjU3NjkwMjcyY2FjMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZjZDM2NzZhMGZkZDc0MmE5NDEzY2FkN2VlYzk2YWVlNDkyMWZiMGY3NGM4ZTg2YjcyYjI1MGRkZTczOTMxOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzM3ZmJiMmJhNTQyMmNlMzY1MmYwNmY2MDA2OGE0Y2VhNzk2MTNiOTQxZWExMTUzZjUxMGQ5NzVmOGVjOWZiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjVlMjE1YzkwZWZhNDBiYTM3YTg3MjAzNjIwZTk5MmZlMGYxNjhiMzczN2ViZjUxMjdjNWZhNGRmNTcwNjNjNyJ9"
+          "resource": "repo://tests/unit/quest-guides-collection.test.ts#L103-L120",
+          "version": "repo-lines-v1:sha256:167d52d6026114f17009ed672717e0e75e4eccc983ba023264341b14f8667aca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MGVhNzc4MDA3MWQwNGVhMGIzYTBiYjJjMWQ1NmZkZmYyNTBiNWY0YTU3YmY1OTgyZGY5NWE5ZDRhNTIzZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3YjgzZmY5YzY5N2U5NjZhNDI4YzE0YmEyYTA3NjVlMzlkZGYyZTJiNjBkZWVkODMwNGZiZTc4ZTg3ZGNiZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwYzdlNjAyMmYyNzc1Y2E1ZWEzNGE4NzA2NTFjMTY5NTI3NGYzMzk3MmI3NTA1ZTcwZjlkZDZmMDdjMDRmZTEifQ"
         }
       ]
     },
@@ -430,11 +430,11 @@
     },
     {
       "id": "claim_03551f6a74ef417e941b2bbed865bf4b",
-      "statement": "The panel's preview opens /vista-previa?slug=… on the origin from NEXT_PUBLIC_SITE_URL, or the request origin when it is unset, and offers no preview URL until the guide has a valid, non-reserved slug.",
+      "statement": "The panel's preview opens /vista-previa?slug=… on the origin from NEXT_PUBLIC_SITE_URL, or the request origin when it is unset, which leads to /vista-previa/<slug>, and offers no preview URL until the guide has a valid, non-reserved slug.",
       "evidence": [
         {
-          "resource": "repo://src/lib/guides/preview.ts#L7-L23",
-          "version": "repo-lines-v1:sha256:41205c9177b9d6074c6c8e0d204636e7b7cc879564c1ee382ea0528c6c1c9ca3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwZjk0NTE4ZjRhZWU1NmI2YjU0YzE5MTViYzI5NmJiNzljOGY3MDg3YTI3MzJjZTU3OTFkNDY0YjVmMjZmYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiZjkwYWQwYzcyMDUzYjgwYTQ1NDMzNWQ4MDZmOWExZjFhMDkwNjE5YjhlZmQ5NzhmYzZmOGY2YTFkZDU5OTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/guides/preview.ts#L1-L28",
+          "version": "repo-lines-v1:sha256:1ebecdf074ab395e23bd7f016fdc79f777c0430d4d37c0beff1b019675f2e805:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4NGQ1YzJkZmVlZmFhMWIwMmMyNTQ1OWIwNTAzYTQ3YjZhYzlkY2Y3OWQ5MzI4NjAyZDNiMTg4NGMyMzE0NWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/unit/guide-preview.test.ts#L7-L35",
@@ -529,10 +529,28 @@
           "version": "repo-lines-v1:sha256:6d7f88e8b6eed552fbd9756dd413dde2265a964890031942d2b4742ef09ea37a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmZGZkNzU2Y2EwN2I3YzYwY2NlNTg4MDU1N2NmOWI1ZDYyY2E0NDE4OTljMTdiNjI2OGNkNDFjYTdiOGZlZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_73026fd542914123b45971c8678b6c8e",
+      "statement": "/vista-previa?slug= checks the panel session and redirects to /vista-previa/<slug>, which renders the latest draft on every request with a bar whose button leaves for the public page; the public /<slug> never shows a draft.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/PreviewBar.tsx#L6-L26",
+          "version": "repo-lines-v1:sha256:29875d768a16e6f15acc5326cd076d7c5c4187cafbd6f0c1d9d981eab34ef178:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwY2UwYTY1YzM4NjE4Nzg3MTJkNGEzOWQ2YWVmMjBhNDMxMTk5NzY2ZDYzZjlkNzU2ZjlmMDc4YTM0YWM3OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/vista-previa/%5Bslug%5D/page.tsx#L11-L33",
+          "version": "repo-lines-v1:sha256:bed1dd708c87c3821916c5c8009f507f930ee82c100c0a8531f471dbd078107b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwNGQ5ZmNlMGQwOGQ3Yzg1MzE5NTQ5YzEzZDFjMmFkYzIzODRiNmEwMWJmODcwNDE1ZTE0NjZkNmZlNWExYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyYjQ1ZGFmOGIwZjlmNzBkMWZlODNkOTYyY2U5NzllNDc3MDk4ZjAzYTc5NDRlZDUyMDU1MWZjMWQzYzY1MmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/vista-previa/route.ts#L21-L39",
+          "version": "repo-lines-v1:sha256:c7a55ddbb9d421133394b6abf98fff184bf4e2a815553396cf2d4f69b6912561:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-30T11:00:23.654Z"
+    "at": "2026-12-03T11:00:26.677Z"
   }
 }

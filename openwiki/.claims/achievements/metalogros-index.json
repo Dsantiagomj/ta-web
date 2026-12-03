@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e119090afcbd5fa9918c1983e930a06498eb89924bf0c091d238777fd4e84ee2",
+  "pageVersion": "sha256:95683d9b6e4667181dc2e93d7601b6135c415cd367ed4faf3d87b97f0fb19336",
   "claims": [
     {
       "id": "claim_d126db27b5074cfcafc8c6c0f8ae0195",
       "statement": "The /metalogros page caches its whole computed view with unstable_cache under the achievement-pages tag and the achievement pages' revalidate interval.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/metalogros/page.tsx#L22-L31",
-          "version": "repo-lines-v1:sha256:69481b014fb4f88727d90d4c668051c72765e864e09d34a9dacd0f91e7cc6635:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1MjAyZTI2ODYxYzdkYmI4YmU0YzkyODg4ZDIyYmQyZmNiMzliYzdhZGEyYTRjNjkzNjk5M2M0ODExZDVlMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkZmE1ZmFhZmEyOTA5YWUyMmMzNDY4ZWExYWVkMTM5MDFjM2YyOTdlNjg4MTM0YmQ4ODk4NzQ3OGI2ZWE0OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0MDEzYTFhYjVlMTc2MjI0ZTI1OTIxMTA2MGZhZWUwYzEyNGVkNGQ2MjQ5YzVhMjY2ZGMyMmQyYzEwZmJjYjMifQ"
+          "resource": "repo://src/app/(frontend)/metalogros/%5B%5B...ruta%5D%5D/page.tsx#L29-L38",
+          "version": "repo-lines-v1:sha256:69481b014fb4f88727d90d4c668051c72765e864e09d34a9dacd0f91e7cc6635:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1MjAyZTI2ODYxYzdkYmI4YmU0YzkyODg4ZDIyYmQyZmNiMzliYzdhZGEyYTRjNjkzNjk5M2M0ODExZDVlMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkZmE1ZmFhZmEyOTA5YWUyMmMzNDY4ZWExYWVkMTM5MDFjM2YyOTdlNjg4MTM0YmQ4ODk4NzQ3OGI2ZWE0OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyYjA3NzZlNTcxNWM0YTEwYmFmMDk2YzU0ZjcxN2Y2M2YxZjJlOTMxZjMwZDNjMWUxNTJkMGMyNDAxNjU0MGQifQ"
         }
       ]
     },
@@ -17,8 +17,8 @@
       "statement": "readMetalogrosIndex reads as a visitor: published metalogros with their representative's image, published achievement pages with a metalogro sorted by order then name, and the published loose guides.",
       "evidence": [
         {
-          "resource": "repo://src/lib/achievements/queries.ts#L233-L283",
-          "version": "repo-lines-v1:sha256:39ab2ffc3f7c047dbc325799bdebb7e0ca2b37d22e0b7189e327029b13f309e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YjE5ODJlOGRkNzQ4MTE4MTQ2YjM5YTJkMDA2MmY0MDgxZTM0Nzc5Yjg2NzVjMjM0YzRmYjEyNGRjMzkzOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljZGVjZmExMzg1NmIyZDBkZmM3ZmNjMzc0YTk4NTM5YThhMzYyYWRmNzg5OTQ4OGM5ZDA3NGFlZDQ1ZGQwM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1ZmMwZjAyODlmMDBkY2I5OGRhYTkzZGExZDdjMGI1ZDYxZGU5NTY5MGMyMjA0ZmU0Y2FmOTk1YTA1MjJmY2EifQ"
+          "resource": "repo://src/lib/achievements/queries.ts#L239-L297",
+          "version": "repo-lines-v1:sha256:2c9a8db7b2afea23d5d04e1d2202395d3d9cb3f5e289cd0ff232d2206cd14368:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
     },
@@ -153,12 +153,12 @@
       "statement": "The metalogros index takes its title, lead and SEO text from the «Portada e índices» global and its Open Graph site name and image from «Ajustes del sitio», with defaults when the global is empty.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/metalogros/page.tsx#L1-L41",
-          "version": "repo-lines-v1:sha256:9369cf1c2deef5c9a0cd4fec68592d7b1869f50ed2869994a6aeff350722768d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYjAyMDJiMDFlMjY4NzYzMzhmNjI5NjFkY2UyYTk3ZGMzNzI2MTNmM2Q3ZDdjMzk1M2JhMmUzYmExMTQ1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/metalogros/%5B%5B...ruta%5D%5D/page.tsx#L22-L49",
+          "version": "repo-lines-v1:sha256:534d080b3b39fe5d58dbee74bcb362056578bb36afaf486ec29016e1f820258b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmMjNlMDU3YTc5ZDFkMzNlYTMxMTdmZWY2ZjBiNTNiNzg3ZTMxNWU3YjUyZTBlNmM3MGM3NWQ3NTA2MDMyMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3YTBlMzM1ZmM1NzdjNjdlZjFiMjMzYjNiN2M1YjIxMmNlMDMwMzg1ODY4MjY3NjQ3Y2U2NzE3OWJhMDZlOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/components/achievement/MetalogrosIndex.tsx#L142-L164",
-          "version": "repo-lines-v1:sha256:03c57e673bb8961d626dfc9375a157e540470739fa0e93e5e655a3717041d87b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkMTQ5ZjRhOTEyYTJlOTA2MjJiMDgzODZjNzFjMzc0NTM4N2ZhZTM3ZjQwODQxNDM0ZTk2ZGFiNjQwNDRiMDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjN2Q0NjQ3NjFkOWU5MTdlYTgxZDQ2NDc2NzRiMzgzOWE1ZDkwZmNhZmFjYmQ5YzFjZTU3YWI5OWQ1ZWQxZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlM2M5ZjBhOTk3YWU5YjM1MWExYjgzYWU2YmM2NWVkMmZjYjI2MjkxNTMyOTUzZmU5YjA1NmM5ZjFkYWJjNzgifQ"
+          "version": "repo-lines-v1:sha256:e9767f02433680fa2e818cc08248e06265a5edeed9a8a706581cf30d4506f883:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxY2U3MThkN2I5ZDgzZmU4MmNmYTc2Y2I4ZGU2NWJhNWU2YTg1ZDQ2NzI5M2MxZWQzZTdkZmQ4ZTQ0NWVhNmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjODBjY2NlYTZmMDg4ZTNmMWYzZDZkYTNkMTc0ODdlMmNlYmU4OWE3MWM0NWU1YjRmYTlmNmExNmQ1NzZmNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0NTVlYTFmODVlNDQ4MmVjMWQxZmMyMzM4MDMxMWM5NDJmNGE5MWY2NjFkMzVlM2EyOGQ5MmVhYTJmZjg4NDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiNjBkN2JhYTRhYzUzMjZlYWNiNWJiNDM4NGY3NzczODUyNWYwYWMzMzkwYmQ1NmI2NjE3NjU0NmUzZmI3YjgifQ"
         }
       ]
     },
@@ -273,10 +273,34 @@
           "version": "repo-lines-v1:sha256:fe0aa1ccebe48ce9dc1abbc2b0812432fc102d6aecfaae50867d9c81065f1b51:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZTA4MDE2NmRjNGE0ZDExMTg5MjBhNzY3MGJjOGUwN2Q4MGEyZGE1MWQzMzNlNWZhZTY5OTE3YjA4MzZjNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNTVhNjc3MWQ0Yzk4ZTRkMWU2YmQ0NzQ0MWVlMzZiMGE4Mzk1NmRjNDIzZDgyZjFmZjE4YjU3NGMxNjRkMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_301ee80acad443f7baea4138b8d47681",
+      "statement": "The metalogros index is an optional catch-all route with no static params: the build renders none, the first visit generates and keeps it with a 600-second revalidate, and any longer address answers 404 through onlyIndex.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/index-route.ts#L1-L21",
+          "version": "repo-lines-v1:sha256:3f82999074f3c8edab27e9b62a8b94fb2e27792ffc5e487261ca95cd750fd16f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDdhMTRiZTkxODNhMTMwYTI4NmQxOWYzOTc4ODhkMDliZjNjOTE4MGI0ZWZlYTIzNTE0NTg2YTZkMjAxZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/metalogros/%5B%5B...ruta%5D%5D/page.tsx#L16-L20",
+          "version": "repo-lines-v1:sha256:875c6e8b8633d622dff9cb50822c8ea74aed67497b1a0f1529e325fd16791a65:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZlNWRmYjE3NjE3MWZiYmMzOTJhNTU3NTViYmUyMDBhMjk0MTBiYTdjOGE0Njk2ZmExOWM2NDgwZTU0NWMxZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUyZGYzYjE2Mzc3ZWMxOTYxZjE2ZmFlZmYzMmI3YmRmMzQwY2VmOWQ1ODQ5MjQxMjEzZDc0ZjQ1ZmRjZjAxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGFjYTc0ZjBiZmZmN2VmOThiMWUxODExNDg3YTY1ODRlZDEwNjkzNTM4OWEwZTc3ODBkNzBlZTU3NTRmZjhhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzY5MGI0NTU0YjUzMzYzOWEzYTk0OTc4YTM3ZjQ5ZTcxODY5ZTNiZjBjNDVjZjRmOTY1ZjQ1MmIzY2QyNWE5MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_609600dfb00d40d2841f266e993859e5",
+      "statement": "The metalogros index read populates each metalogro's loose guides with only their slug and reads their titles and slugs in a separate query of published guides by ID.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/achievements/queries.ts#L248-L297",
+          "version": "repo-lines-v1:sha256:5b25759899af2e90442899085f76740b31a4b5b4049c2bd7347b6cac17efbc44:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1ZDIxOWQ2YjI1OWQ4NDllOWE3YmE5OTI0MDViMTZjMjU2Y2I2ZTVmYmNjNTIzZDZiM2IzMzc2Nzg3ZDUwNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0OWZkNDA5ZjJiZTBkNTg0NzBmODA3YzkwYWU3MTExYTcwMTNkYTc5ODQ4YzcwZDMzZmM0ZTIzNGExNzlkYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-30T11:00:23.654Z"
+    "at": "2026-12-03T11:00:26.677Z"
   }
 }

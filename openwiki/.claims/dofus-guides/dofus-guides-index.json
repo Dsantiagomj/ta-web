@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:fec971e3d1074c4ed5ad4ca766f16d6d5a41e3e5ac92b4ed0b4300c0776cb66f",
+  "pageVersion": "sha256:f4eb5e2d093cbdace17e617c54e6c9a3d4f5c2fbe996a3e9be19477304c45590",
   "claims": [
     {
       "id": "claim_966f57c6a0e448e090e2394b90358acc",
       "statement": "The /guias-dofus page reads the Dofus list and the index global's intro as a visitor inside unstable_cache under the dofus-guides tag with a 600-second revalidate, and builds its metadata with indexMetadata from the «Portada e índices» SEO text, canonical /guias-dofus and Open Graph type website.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/guias-dofus/page.tsx#L1-L42",
-          "version": "repo-lines-v1:sha256:a5e5d6a5e5faf143e8bc3231fc981214b079904778ad841782995f6837ef9faa:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYjAyMDJiMDFlMjY4NzYzMzhmNjI5NjFkY2UyYTk3ZGMzNzI2MTNmM2Q3ZDdjMzk1M2JhMmUzYmExMTQ1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/guias-dofus/%5B%5B...ruta%5D%5D/page.tsx#L1-L50",
+          "version": "repo-lines-v1:sha256:f4351c4cd2594e47c63cb1f9527d93174925a2ff2ab298603bb3f975ce350b6e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYjAyMDJiMDFlMjY4NzYzMzhmNjI5NjFkY2UyYTk3ZGMzNzI2MTNmM2Q3ZDdjMzk1M2JhMmUzYmExMTQ1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -227,10 +227,24 @@
           "version": "repo-lines-v1:sha256:a63fc568e5c3983434fc6e731dcacacc479b50abe1d714471d742444fff55e38:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyN2I3ZTlhMDk1M2Y5NTBmOGRjMzYwN2Y1Y2UwMjlhNmNhZjBlMzhkZjA3M2Q1NzlhYjYyZTAwMjVmM2Q1MTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0NTc5YjQwMDkzYmI5M2MyNDM0MzQzNjllNzY1MzE5MzRmN2RlZTZlMTk1MmU2MTBjYzBlYTE3ZjMxMmJlZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlMTIxZTE5N2Y4ZTJmNDU3YTZmNWRmMDQ3ZWI2YjQwMDFjM2MzNjNhMjhmYWNjZDM2ZDdiODQ5OWI0ODQwZmQifQ"
         }
       ]
+    },
+    {
+      "id": "claim_e4612d1b62714abab9af229688931e9a",
+      "statement": "The Dofus guides index is an optional catch-all route with no static params, generated on first visit and kept with a 600-second revalidate, and onlyIndex answers 404 for a longer address.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/guias-dofus/%5B%5B...ruta%5D%5D/page.tsx#L15-L25",
+          "version": "repo-lines-v1:sha256:cf7648661901925a9868f7da387f94a8005d06f1042a359226b63c14874eb394:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmNTkxNGI0YzViZTE2YzlhOGQ3YTg5MDcwOTg5NzJiYzM1MWY1NTU3Mjk4NWE5OTY2NWQ3M2M1OTE4ZmM3MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0MWYzNTkzZjI3ZjMyOWRlYzg4NWFmZTAwZWU2ZjA1NDJlMTBkNGVkZmMwNzQ1OTUzN2NlNzgwZDA5Nzc0YzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4ZDAwNTZlMDE2OTE4MzBhNTU5ZDAxZmZlOTA3NTUzYTVjM2E1Y2E0NDkyN2U1MGE3MTRlYzE3MjljOWJjNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiMGMwMmIxNGIwNDYwNWE2NjIzZjU0MmQ1MDA2MTNkY2E0ODFmYzVjMTVlOGQ5NzU5ZGI4ZGJhMDRjYWZmYWEifQ"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/index-route.ts#L1-L21",
+          "version": "repo-lines-v1:sha256:3f82999074f3c8edab27e9b62a8b94fb2e27792ffc5e487261ca95cd750fd16f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDdhMTRiZTkxODNhMTMwYTI4NmQxOWYzOTc4ODhkMDliZjNjOTE4MGI0ZWZlYTIzNTE0NTg2YTZkMjAxZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-24T11:05:28.738Z"
+    "at": "2026-12-03T11:00:26.677Z"
   }
 }

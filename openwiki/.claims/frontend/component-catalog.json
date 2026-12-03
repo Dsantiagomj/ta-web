@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:23ac2623e37290a4b09c15cff532aa3ab4b714774a8439c4278b2dfdd701c648",
+  "pageVersion": "sha256:30dd065fc269d04ce1662c15d696a7c8963c03f32b3d423fd31e1ed98ee5b6b9",
   "claims": [
     {
       "id": "claim_f3ff1b5273ca4d9da69117d030c9914e",
@@ -145,8 +145,8 @@
       "statement": "The catalog shows the Torre emblem and Sello lockup, the site menu panel and footer, the quest header with and without NPC data, the game icon wells, the steps, the next quest card, the Dofus guide cards, sheet, achievement parts and body, the checklist index posters, the achievement page sheet and quests, and the panel block frames among its component groups.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/sistema/CatalogSection.tsx#L128-L412",
-          "version": "repo-lines-v1:sha256:1ef3c3e6f98ab63af64a94abff165283356db378f3b344ba7fbca16abf845240:eyJzZWxlY3RlZExpbmVDb3VudCI6Mjg1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3M2IyZTM5OWRlZmZjMTg1ZmI0ZTZjZGY5Y2JkMzE5ZGFkYTkxN2NiMTcyMTM0NDRmNjg2NDA3NmI3OTJmZGM3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhZjIxNWZkMDNjZmMyYmVlYmY4MDRhMTdhYzVlOTQ3OTUxZjdjZDJkYzA1NjA1MjI0OTljNjA2ZmRiY2Q3MTg1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmNWUxY2U5NTdlYzRiMDNmODZhNGVkNDMwNTU2MzIzNDZmYTE1MGM4ODkyZGFmMzlkMzBhNzU5NmIxYzg4YjUwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4NGNmMDgwOTA1ZjgzZjhmYTA5NDljODRkNjYyNjViYzYxNjkzMzFjYzRlMDIzODUxZmQ2NmE5ZTkxNTRlOGI2In0"
+          "resource": "repo://src/app/(frontend)/sistema/CatalogSection.tsx#L128-L426",
+          "version": "repo-lines-v1:sha256:573c1f05fe949d40099830f061efa143b50d17c959b231e7abb93f6cae3beaab:eyJzZWxlY3RlZExpbmVDb3VudCI6Mjk5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZmYyMTBjODc3YmI1ZGZhZDM5MGQyMWY1MmQ0NTI3MDUxZjQ1OTQzNGVkOGY2NGI1NTk4NjllNDU1YmI4NGM1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmZTRiODU5MzJiM2ZlYjUyMGQyMTk3YjM1NTNmNzJhY2FhMjE0MTdhNjBlMDE4ODllMDU1OGY0ODM5NWNmOGU0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -175,12 +175,12 @@
       "statement": "The catalog shows the achievement page's sheet with the grouped Necesitás en total and the numbered quests, and an E2E test checks them.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/sistema/CatalogSection.tsx#L382-L408",
-          "version": "repo-lines-v1:sha256:0b62c54b0ec884ba22ed79a538ec1c55866a370c2a2fefc84337bb1afff0fec5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1N2RiMTM0NTY1N2E5NzVhMzBjODkzYjJmMDk3YzAwOTZkZTZiYTEzNGEzNDVkMGQxNDJjYWRiNjQ5MDUxYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5N2IyMmU1OTc0MDViNDY3NTQ4YWMxMmQwYWExNWE4YTEwYjQ2NTRkNTMyNDA3MjI4NzViZGFmNzRiMDA3NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhN2Q3ZGM1MzU3NTNjM2M0N2M0NmZlYjc0YTZiZTVjNGUwNWVlMGVhNjg3OGY0YzA2OGM0OTZhNDc2YTU1ZTQifQ"
+          "resource": "repo://src/app/(frontend)/sistema/CatalogSection.tsx#L383-L408",
+          "version": "repo-lines-v1:sha256:41435b689112cfddc0bafac96a983444c4704469a095b792418aa0470625ad15:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1N2RiMTM0NTY1N2E5NzVhMzBjODkzYjJmMDk3YzAwOTZkZTZiYTEzNGEzNDVkMGQxNDJjYWRiNjQ5MDUxYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5N2IyMmU1OTc0MDViNDY3NTQ4YWMxMmQwYWExNWE4YTEwYjQ2NTRkNTMyNDA3MjI4NzViZGFmNzRiMDA3NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5YTU3YmE2NmI1ZjBiMmU0MzFkYTYyZWM4NTI0OGMzYzAxZDg0YmNkNDQ5ZGMzN2MxYTk4NmNmYzM2MDE3MWYifQ"
         },
         {
           "resource": "repo://tests/e2e/sistema.spec.ts#L79-L108",
-          "version": "repo-lines-v1:sha256:a4fbb71956aaea022902f4d1a8be1933c7c2fa14f4d3b7dab352d728513c9c93:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MTUwOTM4ZGNlMTMxMWU4NjI4MzhhMjY5NWJjMWMwZTg4ZWE0YzMxNTQyMjZmZGQ3YjNhZTgyOGI0ZTNkMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDE3OGNjMzZiMmMyZDRiNmY5ZmY1OWY0Nzk0M2UzNDJhMzY3ZmU5YzVlMGY3Y2ExMzc1ZjA1NzM2MzZkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5ZTQ2ODZlNDJkY2QxNTZlZTdlMTBiOTFjMzMxNzI3MTI5ZjFjOWVhZDAzYzcyMmJmOTRjMWM1ZGNlNzJlYWQifQ"
+          "version": "repo-lines-v1:sha256:a24e4d575b99b9e7ef5ba24191e2b54097b55fe4f6201edfea3b9347c0177bf9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MTUwOTM4ZGNlMTMxMWU4NjI4MzhhMjY5NWJjMWMwZTg4ZWE0YzMxNTQyMjZmZGQ3YjNhZTgyOGI0ZTNkMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDE3OGNjMzZiMmMyZDRiNmY5ZmY1OWY0Nzk0M2UzNDJhMzY3ZmU5YzVlMGY3Y2ExMzc1ZjA1NzM2MzZkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzMzM4M2VkOGFmZTY1ZDkwOWRhMTUyYzc0MzA0YTYwNDBjZWYxMmViNzdhNWM4YTg4ODI3ZTcwODlmMTgxMzQifQ"
         }
       ]
     },
@@ -285,10 +285,34 @@
           "version": "repo-lines-v1:sha256:6512106bc345a90c3eea00c953fc1416efcc7350eb33de7596b5e0ee24aeedc1:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjkzZjI3NzYzNmU1MWI5OWZlNzdmNGY1ZDdhZDZkYTg1Y2ZlMTg3ODQ0OGYzODU0NWY0Y2JkNjA5YTZiNzU4MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFmYmEwNTI3YzM5NTNjNGI2ZTBlNWI1NzM5YmE4MzYxMmY4MDUzYmNkYzk0NjY3MzAxOTNjZDFkNTkwYjQwOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTRjNDI4MDg5YTU4NmQ3NzU1YzZjZjgxNzMxNzliMDgxNDFmNzhhZWEzN2U3NmVlYzI5NTE5OTg1NjBhOGQ0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjY0NmZhMTUyZWQ3MWI2YjFlYWNlYjNmMjcxNjYwZWExMjEwMTI2OGZhNTc4N2NmYjQ2ZmIxODE1ODJiYTIyYSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_57cda650b0ea4649996ecbf06e2ef0a7",
+      "statement": "The catalog's achievement group also draws an achievement that splits into two paths, with the sheet's path selector and the common quests followed by one card per path, from the achievementPaths sample data.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/sistema/CatalogSection.tsx#L396-L405",
+          "version": "repo-lines-v1:sha256:3742e878d12f79343b638ee7735f7c017f9eca854cd3df04c08f01223c20f9a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyMmQ5NWJhMjUyMTZkOTFiYTI5YzVmNjFiMGQxZmYxYTExMDQ2YWFjZDRiNzY4OTAxZGM4MjI0MGQwYzgxMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyZjk5ZmNlMDE2OGRhMzFkMTBiYzA4MWE4M2E3NTUxZjdhN2U4NjcwMmRlNWFkYTA0MmUwMGRiMTM4OTE0ZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjMDFhNTlmMWY2MzY5YWQyZWNmM2RhYTk5NWFlNGYwYjc3ZWYxYTg3YWYxZDc3YTQ0ODdmY2Y5MDVmOTQ5ZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5N2IyMmU1OTc0MDViNDY3NTQ4YWMxMmQwYWExNWE4YTEwYjQ2NTRkNTMyNDA3MjI4NzViZGFmNzRiMDA3NGUifQ"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/sistema/catalog-data.tsx#L581-L620",
+          "version": "repo-lines-v1:sha256:d445c8196c365e36f986da1e7b763f385bf2e7a89b1fb6e3013e632d98188002:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiNjBkODgxN2U1NTZjNDZhNmY3Nzg4MGFmYTBjYjI1YTJlNTdmZmVhODI5OGQ1MjJlZmM5NmJjY2I4MzFmNjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExMWI0YTliYWY5MTkwZDU3NmEwN2U5NzYwY2UzMTkxYzc4NWVhZDU2M2U4MTJjOWJjNDNhMWFhYTg4MDVmZDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_57ab120938714b049d8d06e722f5c6ba",
+      "statement": "The /sistema page is force-dynamic, so it is never rendered at build time.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/sistema/page.tsx#L17-L18",
+          "version": "repo-lines-v1:sha256:7dcc33867f0c716f2ecc6f0a08351b7d32a997889536cd4758d50db660f08e33:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjExMGZiNGQxNWY5NjE2MmViN2FiOThjNDljYjFlNWI5NmQ4OTcwNTMwYzgxNGM5MmU1MmU5ZDY2NDY0NTA3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY1YjcyNjU3YzQyNjY2Y2JmYTgxYWNmYmIwMmFlZmRmYjMwMjJkNDk1ZGJhMzRhMmNjYTcxOTgzMWY0ZmEzMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjY0YTc4OTJmNTllMmQ0ZmE3ZDY0NDc0Mjk3MGJkOTVkZWQ3YjBjNzQ3YzlhZWFmOTk2OTU3M2RkZTY0NWNjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTkzMGFmM2UyNTYxY2VlNmZlOTY1NzM2NDczOGQ5YzZiNmI3NGIwMjUyMjY2YmQzYzUwMDYyODQzMDY1OWE3NCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-30T11:00:23.654Z"
+    "at": "2026-12-03T11:00:26.677Z"
   }
 }

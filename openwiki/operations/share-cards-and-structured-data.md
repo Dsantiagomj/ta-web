@@ -3,14 +3,13 @@ type: operations
 title: Share cards, JSON-LD and update dates
 description: How each page gets its own share image drawn on the server with next/og, which Article and WebSite JSON-LD the site emits, and how contentUpdatedAt records when Torre last published a content change for the «Actualizado el» line and dateModified.
 tags: [seo, share-card, og-image, json-ld, content-date, next]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
 sources:
   - id: openwiki-source-9f8dd5dda3040f346fabae9c
     resource: repo://src/app/(frontend)/%5Bslug%5D/og/route.ts
   - id: openwiki-source-c7403ffa805d074d48baea6e
     resource: repo://src/app/(frontend)/%5Bslug%5D/seo-data.ts
+  - id: openwiki-source-04ac5a05fe6bcbe380470ddf
+    resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
   - id: openwiki-source-3d7e89cc738ee796619fcc12
     resource: repo://src/app/(frontend)/og/route.ts
   - id: openwiki-source-b5ebd1b0d78d15bedec5d16c
@@ -41,7 +40,10 @@ sources:
     resource: repo://tests/unit/share-card-image.test.ts
   - id: openwiki-source-83e585f1b55d4116590df9be
     resource: repo://tests/unit/share-card.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Share cards, JSON-LD and update dates
@@ -53,9 +55,9 @@ Three pieces of backlog S-19 and D-03 make a shared link and a search result loo
 A link pasted in WhatsApp or Discord shows the page's own card, 1200 × 630 (`SHARE_CARD_SIZE`), drawn in the default theme's colors (Amakna dark, `SHARE_CARD_COLORS`, which `tests/unit/share-card.test.ts` compares with `theme.css`).
 
 - **What it shows** (`ShareCard` in `src/lib/seo/share-card.ts`): the kind of page («Misión», «Logro», «Guía de Dofus», «Checklist», «Página», from `shareStrings` in `src/lib/seo/strings.ts`), the title in Rowdies capitals and the site's lockup. A quest guide or achievement page puts its zone landscape behind, under a flat veil of the background color at 74 percent, lighter than the page's own veil because the text is large and short and still passes 4.5:1 over a white map. A Dofus guide puts its egg beside the title. The title takes the largest size, of 88, 76, 66 and 56 px, that keeps it within three lines (`shareTitleSize`), narrower with the egg.
-- **Where the data comes from**: `slugSeo` (`src/app/(frontend)/[slug]/seo-data.ts`), the same read the page and its metadata use. Quest guides and achievement pages pass their zone background's URL, Dofus guides their egg (`dofusEgg`), and standalone pages and checklists none.
+- **Where the data comes from**: `slugSeo` (`src/app/(frontend)/[slug]/seo-data.ts`), the same read the page and its metadata use. It takes a `source` (the published loaders by default, the preview's draft loaders for `/vista-previa/<slug>`). Quest guides and achievement pages pass their zone background's URL, Dofus guides their egg (`dofusEgg`), and standalone pages and checklists none.
 - **Drawing it** (`src/lib/seo/share-card-image.tsx`): `next/og` renders the card on the server with Rowdies and Lexend TTF files from `src/styles/fonts/share-card/` (it cannot read woff2). `readShareArt` (`src/lib/seo/share-card-art.ts`) fetches the landscape or egg file wherever Media keeps it (public URL, bucket or disk, through the media regeneration's `originalReader`) and waits at most 5 seconds; a missing or slow file gives the plain card, so a page never loses its image. A card with a landscape is a JPEG, at the best quality of 82, 74, 66 or 58 that stays under 200 KB; a plain card or one with an egg is a palette PNG. Its inline styles are the one exception to the "inline styles only pass data" rule (see [Design system components](../frontend/design-system-components.md)), because `next/og` has no stylesheets.
-- **Routes**: `/<slug>/og` (`src/app/(frontend)/[slug]/og/route.ts`) is `force-static` with a 600-second `revalidate`: it is drawn on the first request and kept as a static page. No card is built at build time (`generateStaticParams` returns none, the build has no database). A draft never reaches it, since a static route has no draft mode, and a slug with no page answers 404. `/og` (`src/app/(frontend)/og/route.ts`) is the brand card («Torrente Arcano» and «Guías de Dofus en español»), drawn at build time without reading the database. `og` is a reserved slug.
+- **Routes**: `/<slug>/og` (`src/app/(frontend)/[slug]/og/route.ts`) is `force-static` with a 600-second `revalidate`: it is drawn on the first request and kept as a static page. No card is built at build time (`generateStaticParams` returns none, the build has no database). A draft never reaches it, since it calls `slugSeo` without a source and so reads only what is published, and a slug with no page answers 404. `/og` (`src/app/(frontend)/og/route.ts`) is the brand card («Torrente Arcano» and «Guías de Dofus en español»), drawn at build time without reading the database. `og` is a reserved slug.
 - **URLs**: `shareCardImage` gives a page's `og:image` as `/<slug>/og?v=<version>`, relative so `metadataBase` makes it absolute, with its alt text and type. The version is a short hash of the card's kind, title, art and content date (`shareCardVersion`), because WhatsApp and Discord keep an image by its URL: when what the card draws changes, the URL changes and they fetch the new one.
 
 Every `/<slug>` page uses its own card for Open Graph and a `summary_large_image` Twitter card, never the «Ajustes del sitio» image. The home page and the three indexes use Torre's image from «Ajustes del sitio» when he uploaded one, and the brand card otherwise (`siteShareImage`, see [Site settings, index texts and navigation](../cms/site-copy.md)).
@@ -64,7 +66,7 @@ Every `/<slug>` page uses its own card for Open Graph and a `summary_large_image
 
 `src/lib/seo/json-ld.ts` builds the structured data and `JsonLd` (`src/components/site/JsonLd.tsx`) renders it in a `<script type="application/ld+json">` with every `<` escaped (`jsonForScript`), so no name can close the tag.
 
-- **Article**, on every quest guide, achievement page, Dofus guide and standalone page (`ArticleData` in `src/app/(frontend)/[slug]/page.tsx`; not on checklists). It carries the headline (the page's `h1`, cut to 110 characters as Google asks), the description, the share card as image, `datePublished` and `dateModified` from the content dates, `inLanguage: 'es'`, the page URL as `mainEntityOfPage`, Torre as author with his site and his social links from «Ajustes del sitio» as `sameAs`, and the site as publisher with its 512 px logo (`/img/marca/logo.png`, from `scripts/build-icons.ts`). Every URL is absolute. No `HowTo`: Google dropped its rich results.
+- **Article**, on every quest guide, achievement page, Dofus guide and standalone page (`ArticleData` in `src/app/(frontend)/[slug]/slug-page.tsx`, shared by the public page and the preview; not on checklists). It carries the headline (the page's `h1`, cut to 110 characters as Google asks), the description, the share card as image, `datePublished` and `dateModified` from the content dates, `inLanguage: 'es'`, the page URL as `mainEntityOfPage`, Torre as author with his site and his social links from «Ajustes del sitio» as `sameAs`, and the site as publisher with its 512 px logo (`/img/marca/logo.png`, from `scripts/build-icons.ts`). Every URL is absolute. No `HowTo`: Google dropped its rich results.
 - **WebSite**, on the home page, with a `SearchAction` whose target is `/buscar?q={search_term_string}`, the search results page that works without JavaScript (see [Site header, footer and search](../frontend/site-shell-and-search.md)).
 - **BreadcrumbList**, rendered by the breadcrumb itself (see [Achievement page](../achievements/achievement-page.md)).
 
