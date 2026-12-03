@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { robotsFor } from '@/lib/dev-gate/robots'
 
 // Rastreadores que no traen visitas y gastan servidor: fuera de toda la web.
-const BLOCKED = { userAgent: ['AhrefsBot', 'Amazonbot', 'GPTBot'], disallow: '/' }
+const BLOCKED = {
+  userAgent: ['AhrefsBot', 'Amazonbot', 'GPTBot', 'SemrushBot', 'Bytespider', 'DotBot', 'PetalBot'],
+  disallow: '/',
+}
 
 describe('robotsFor', () => {
   it('en dev prohíbe rastrear todo', () => {
