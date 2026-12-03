@@ -1,10 +1,15 @@
 import type { ArrayField, Field, GroupField } from 'payload'
 import { describe, expect, it } from 'vitest'
 
+import { layoutFields } from './helpers/fields'
+
 import { Quests, questsAccess } from '@/collections/Quests'
 
+// Los datos en bruto van en desplegables sin nombre: no cambian dónde se guardan.
 function field(name: string, fields: Field[] = Quests.fields): Field {
-  const found = fields.find((candidate) => 'name' in candidate && candidate.name === name)
+  const found = layoutFields(fields).find(
+    (candidate) => 'name' in candidate && candidate.name === name,
+  )
   if (!found) throw new Error(`Falta el campo ${name}`)
   return found
 }

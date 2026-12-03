@@ -1,0 +1,98 @@
+/*
+ * La ficha de una misión de DofusDB (prototipo panel-escritura): lo que dice DofusDB bajo cada
+ * campo de «Tu corrección» y «Dónde se usa» en el lateral.
+ */
+
+.ta-dofus-says {
+  margin-top: 4px;
+  color: var(--ta-muted);
+  font-family: var(--ta-font-ui);
+  font-size: 0.8125rem;
+
+  strong {
+    color: var(--ta-ink);
+    font-weight: 600;
+  }
+}
+
+.ta-where-used {
+  padding: 14px 16px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 12px;
+  background: var(--theme-elevation-50);
+  font-family: var(--ta-font-ui);
+  font-size: 0.875rem;
+
+  p,
+  h3,
+  h4,
+  ul {
+    margin: 0;
+  }
+
+  &__title {
+    color: var(--ta-ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  &__help {
+    margin-top: 2px !important;
+    color: var(--ta-muted);
+    font-size: 0.8125rem;
+  }
+
+  &__group {
+    margin-top: 12px;
+
+    h4 {
+      color: var(--ta-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    ul {
+      margin-top: 4px;
+      padding: 0;
+      list-style: none;
+    }
+
+    li + li {
+      margin-top: 2px;
+    }
+
+    a {
+      color: var(--ta-accent);
+      text-decoration: none;
+      transition: color 160ms ease;
+
+      &:hover,
+      &:focus-visible {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__more {
+    margin-top: 2px !important;
+    color: var(--ta-muted);
+  }
+
+  [role='status'],
+  [role='alert'] {
+    margin-top: 8px;
+    color: var(--ta-muted);
+  }
+
+  [role='alert'] {
+    color: var(--theme-error-600, var(--ta-ink));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ta-where-used__group a {
+    transition: none;
+  }
+}
