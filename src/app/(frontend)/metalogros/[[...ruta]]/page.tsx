@@ -10,7 +10,14 @@ import { METALOGROS_PATH } from '@/lib/achievements/page'
 import { readMetalogrosIndex } from '@/lib/achievements/queries'
 import { indexMetadata } from '@/lib/site-copy/metadata'
 
-import { loadIndexTexts, loadSiteSettings } from '../site-data'
+import { loadIndexTexts, loadSiteSettings } from '../../site-data'
+import { type IndexParams, noStaticIndex, onlyIndex } from '../../index-route'
+
+// Se genera una vez y la CDN la guarda; se regenera cada 10 minutos como mucho o al guardar en
+// el panel (las etiquetas de abajo), como /<slug> (src/app/(frontend)/[slug]/page.tsx).
+export const revalidate = 600
+
+export const generateStaticParams = noStaticIndex
 
 // El título y la descripción son de «Portada e índices»; el nombre del sitio y la imagen al
 // compartir, de «Ajustes del sitio».
@@ -31,7 +38,8 @@ const readIndex = unstable_cache(
 )
 
 /** El índice de metalogros (DESIGN.md, Metalogros index). */
-export default async function MetalogrosPage() {
+export default async function MetalogrosPage({ params }: { params: IndexParams }) {
+  await onlyIndex(params)
   const [view, texts] = await Promise.all([readIndex(), loadIndexTexts()])
   return (
     <div className="[--color-section:var(--color-sec-logros)]">

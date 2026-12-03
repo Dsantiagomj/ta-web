@@ -1,0 +1,26 @@
+import { loadAchievementPage } from './achievement-data'
+import { loadChecklist } from './checklist-data'
+import { loadGuidePage } from './data'
+import { loadDofusGuide } from './dofus-data'
+import { loadSitePage } from './page-data'
+
+/**
+ * De dónde lee una página de /<slug> lo que pinta: lo publicado (la página pública, que se
+ * genera una vez y no lee la petición) o el último borrador de un usuario del panel (la
+ * vista previa, en vista-previa/[slug]/preview-data.ts). Las dos pintan con las mismas vistas.
+ */
+export interface SlugSource {
+  guide: typeof loadGuidePage
+  achievement: typeof loadAchievementPage
+  dofus: typeof loadDofusGuide
+  sitePage: typeof loadSitePage
+  checklist: typeof loadChecklist
+}
+
+export const publishedSource: SlugSource = {
+  guide: loadGuidePage,
+  achievement: loadAchievementPage,
+  dofus: loadDofusGuide,
+  sitePage: loadSitePage,
+  checklist: loadChecklist,
+}

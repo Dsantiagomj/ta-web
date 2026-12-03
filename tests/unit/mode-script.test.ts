@@ -74,6 +74,17 @@ describe('modeScript', () => {
     expect(run({ cookie: '', stored: 'light', storageThrows: true }).mode).toBe('dark')
   })
 
+  it('no toca las metas del <head>: React las compara al hidratar y pintaría otra', () => {
+    const touched: string[] = []
+    const document = {
+      cookie: 'ta-theme=bonta; ta-mode=light',
+      documentElement: { setAttribute: () => {} },
+      querySelector: (selector: string) => void touched.push(selector),
+    }
+    new Function('document', 'localStorage', modeScript)(document, { getItem: () => null })
+    expect(touched).toEqual([])
+  })
+
   describe('el tema', () => {
     it('respeta la cookie de un tema gratis', () => {
       expect(run({ cookie: 'ta-theme=bonta', stored: null, storedTheme: 'arcano' }).theme).toBe(

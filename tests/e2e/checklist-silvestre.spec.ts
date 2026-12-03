@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 import { MODES } from '../../src/lib/theme/theme.ts'
+import { locationOf } from './location.ts'
 import { seedChecklists } from './seed/checklists.ts'
 import { E2E_PANEL_USER } from './seed/guides.ts'
 
@@ -18,7 +19,7 @@ async function preview(page: Page, open = 1) {
   const login = await page.request.post('/api/users/login', { data: E2E_PANEL_USER })
   expect(login.ok()).toBe(true)
   await page.goto(`/vista-previa?slug=${silvestre.slug}`)
-  await expect(page).toHaveURL(new RegExp(`/${silvestre.slug}$`))
+  await expect(page).toHaveURL(new RegExp(`/vista-previa/${silvestre.slug}$`))
   // La vista previa ya está en la página: el paso se abre desde la lista, como lo haría Torre.
   if (open > 1) await page.locator(`.ck-row__b[data-pick="${open}"]`).click()
   await expect(step(page, open)).toBeVisible()
@@ -37,7 +38,7 @@ test.describe('el Silvestre en la vista previa', () => {
   test('sin sesión, la ficha En preparación sigue llevando a Squarespace', async ({ request }) => {
     const response = await request.get(`/${silvestre.slug}`, { maxRedirects: 0 })
     expect(response.status()).toBe(307)
-    expect(response.headers().location).toBe(silvestre.legacyHref)
+    expect(locationOf(response.headers())).toBe(silvestre.legacyHref)
   })
 
   test('los avisos de la guía, resaltados en su tramo, y sin la sección de logros', async ({

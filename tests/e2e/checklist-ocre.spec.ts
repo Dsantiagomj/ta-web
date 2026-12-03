@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 import { MODES } from '../../src/lib/theme/theme.ts'
+import { locationOf } from './location.ts'
 import { indexChecklists } from './seed/checklists-index.ts'
 import { E2E_PANEL_USER_4 } from './seed/guides.ts'
 
@@ -20,13 +21,13 @@ async function preview(page: Page, hash = '') {
   const login = await page.request.post('/api/users/login', { data: E2E_PANEL_USER_4 })
   expect(login.ok()).toBe(true)
   await page.goto(`/vista-previa?slug=${ocre.slug}`)
-  await expect(page).toHaveURL(new RegExp(`/${ocre.slug}(#.*)?$`))
+  await expect(page).toHaveURL(new RegExp(`/vista-previa/${ocre.slug}(#.*)?$`))
   // Un enlace con lo elegido se abre de cero, como lo abre quien lo recibe: ir a la dirección
   // con otro # desde la misma página no recarga, y el router de Next, que aún no ha arrancado,
   // la cambiaría por la suya.
   if (hash) {
     await page.goto('about:blank')
-    await page.goto(`/${ocre.slug}${hash}`)
+    await page.goto(`/vista-previa/${ocre.slug}${hash}`)
   }
   // La isla está lista cuando suelta las casillas.
   await expect(page.locator('[data-sl-own]').first()).toBeEnabled()
@@ -58,7 +59,7 @@ test.describe('el Ocre en la vista previa', () => {
   test('sin sesión, la ficha En preparación sigue llevando a Squarespace', async ({ request }) => {
     const response = await request.get(`/${ocre.slug}`, { maxRedirects: 0 })
     expect(response.status()).toBe(307)
-    expect(response.headers().location).toBe(ocre.legacyHref)
+    expect(locationOf(response.headers())).toBe(ocre.legacyHref)
   })
 
   test('una etapa a la vez: su título, lo que se tiene, el anillo y sus almas', async ({

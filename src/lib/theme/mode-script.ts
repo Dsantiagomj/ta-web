@@ -10,9 +10,13 @@ import {
 const freeThemes = FREE_THEMES.join('|')
 
 // Script inline del <head>: fija data-mode y data-theme antes del primer pintado. El
-// servidor ya pinta los dos desde sus cookies; esto cubre la visita sin cookie pero con el
-// valor en localStorage, y vuelve a escribir la cookie para la siguiente petición. Un tema
-// desconocido no se toca: se queda el que pintó el servidor (Amakna).
+// servidor no lee las cookies (las páginas se generan una vez y la CDN las guarda), así que
+// pinta siempre Amakna oscuro y este script es quien aplica la elección del visitante: la
+// cookie o, si falta, el valor de localStorage, que vuelve a escribir como cookie. Un tema
+// desconocido no se toca: se queda el de por defecto (Amakna).
+// No toca <meta name="theme-color">: React compara el contenido de las metas del <head> al
+// hidratar y, si el script lo ha cambiado, pinta otra y deja las dos. La barra del navegador
+// la pone al día ModeToggle al montarse.
 // También marca data-js: hay JavaScript, así que la bolsa de recompensas de la guía empieza
 // cerrada desde el primer pintado (sin él, su lista se ve abierta).
 export const modeScript = `(function () {

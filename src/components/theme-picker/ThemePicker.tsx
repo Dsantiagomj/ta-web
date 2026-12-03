@@ -4,7 +4,8 @@ import { FREE_THEMES, type Mode, type Theme } from '@/lib/theme/theme'
 import { themeNames, themePickerLabel, themePickerStrings as s } from './strings'
 
 // El selector de tema de la cabecera (DESIGN.md, Theme picker). Se pinta en el servidor con
-// el tema y el modo de las cookies; lo que hace (abrir el menú, mover el foco, aplicar el
+// el tema y el modo por defecto, y HeaderIsland lo pone al día con los de <html> al montarse
+// (picker-ui.ts, sync) si el visitante eligió otros; lo que hace (abrir el menú, mover el foco, aplicar el
 // tema) está en picker-ui.ts, que HeaderIsland carga con import() al primer uso, para no
 // sumar JavaScript a la carga de las páginas de guía (AGENTS.md, Next rules). Los estilos van
 // en theme-picker.css, que importa site.css.

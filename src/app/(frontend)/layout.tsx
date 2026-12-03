@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next'
-import { cookies, draftMode } from 'next/headers'
 import type { ReactNode } from 'react'
 
 import { Ambience } from '@/components/site/Ambience'
@@ -10,7 +9,7 @@ import { SiteHeader } from '@/components/site/SiteHeader'
 import { umamiConfig, umamiScript } from '@/lib/analytics/umami'
 import { modeScript } from '@/lib/theme/mode-script'
 import { themeViewport } from '@/lib/theme/theme-color'
-import { MODE_COOKIE, resolveMode, resolveTheme, THEME_COOKIE } from '@/lib/theme/theme'
+import { DEFAULT_MODE, DEFAULT_THEME } from '@/lib/theme/theme'
 import { SITE_URL } from '@/lib/site/origin'
 import { siteMetadata } from '@/lib/site-copy/metadata'
 import { fontVariables } from '@/styles/fonts'
@@ -32,23 +31,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { metadataBase: new URL(SITE_URL), ...siteMetadata(await loadSiteSettings()) }
 }
 
-// La barra del navegador del móvil toma el color de la barra de la cabecera, en el tema y el
-// modo de las cookies, como el resto de la página.
-export async function generateViewport(): Promise<Viewport> {
-  const jar = await cookies()
-  const mode = resolveMode(jar.get(MODE_COOKIE)?.value)
-  const theme = resolveTheme(jar.get(THEME_COOKIE)?.value, { premium: false })
-  return themeViewport(theme, mode)
+// La barra del navegador del móvil toma el color de la barra de la cabecera del tema por
+// defecto. El layout no lee las cookies (así las páginas se guardan en la CDN): el script del
+// <head> la pone al día con el tema y el modo del visitante (src/lib/theme/mode-script.ts).
+export function generateViewport(): Viewport {
+  return themeViewport(DEFAULT_THEME, DEFAULT_MODE)
 }
 
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
-  const jar = await cookies()
-  const mode = resolveMode(jar.get(MODE_COOKIE)?.value)
-  // El tema gratis elegido en la cabecera (los cinco lo son). Todavía no hay miembros, así
-  // que nadie tiene derecho a un tema premium.
-  const theme = resolveTheme(jar.get(THEME_COOKIE)?.value, { premium: false })
-  // La vista previa de un borrador (abierta desde el panel): su aviso va encima de la cabecera.
-  const preview = (await draftMode()).isEnabled
   const [counts, dofus, checklists, pages, settings, nav, sectionNav] = await Promise.all([
     loadSiteCounts(),
     loadDofusNav(),
@@ -60,7 +50,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   ])
   // Las listas de clases y mazmorras: de momento el menú solo enseña cuántas hay.
   const classes = classLinks(sectionNav.classes)
-  // La analítica sin cookies (Umami), leída en cada petición: sin UMAMI_HOST y
+  // La analítica sin cookies (Umami), leída del entorno al generar la página: sin UMAMI_HOST y
   // UMAMI_WEBSITE_ID, o en el entorno dev, no se pinta nada.
   const analytics = umamiConfig(process.env)
   const dungeons = dungeonLinks(sectionNav.dungeons)
@@ -70,8 +60,8 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   return (
     <html
       lang="es"
-      data-theme={theme}
-      data-mode={mode}
+      data-theme={DEFAULT_THEME}
+      data-mode={DEFAULT_MODE}
       data-scroll-behavior="smooth"
       className={fontVariables}
       suppressHydrationWarning
@@ -81,14 +71,14 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         {analytics && <script dangerouslySetInnerHTML={{ __html: umamiScript(analytics) }} />}
       </head>
       <body id={TOP_ANCHOR}>
-        {preview && <PreviewBar />}
+        <PreviewBar />
         <SiteHeader
           counts={{ ...counts, classes: classes.length, dungeons: dungeons.length }}
           dofus={dofus}
           checklists={checklists}
           pages={pages}
-          initialMode={mode}
-          initialTheme={theme}
+          initialMode={DEFAULT_MODE}
+          initialTheme={DEFAULT_THEME}
           socials={settings.socials}
           sections={nav.sections}
           featured={nav.featured}

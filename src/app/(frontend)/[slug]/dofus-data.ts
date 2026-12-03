@@ -1,6 +1,5 @@
 import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
-import { draftMode, headers } from 'next/headers'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
@@ -8,11 +7,10 @@ import { DOFUS_GUIDES_REVALIDATE, DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/ca
 import type { DofusGuideData } from '@/lib/dofus-guides/page'
 import { readDofusGuide, type ReadDofusGuideOptions } from '@/lib/dofus-guides/queries'
 import { SITE_URL } from '@/lib/site/origin'
-import type { User } from '@/payload-types'
 
 // unstable_cache guarda JSON: los mapas van como pares y se vuelven a juntar al leer. Una
 // entrada guardada antes de dungeonBosses da un Map vacío.
-async function read(slug: string, options?: ReadDofusGuideOptions) {
+export async function readDofus(slug: string, options?: ReadDofusGuideOptions) {
   const payload = await getPayload({ config })
   const data = await readDofusGuide(payload, slug, options)
   return (
@@ -28,39 +26,35 @@ async function read(slug: string, options?: ReadDofusGuideOptions) {
 }
 
 // Lo publicado, en caché con la etiqueta de las guías de Dofus (src/lib/dofus-guides/cache.ts).
-const readPublished = unstable_cache((slug: string) => read(slug), ['dofus-guide'], {
+const readPublished = unstable_cache((slug: string) => readDofus(slug), ['dofus-guide'], {
   tags: [DOFUS_GUIDES_TAG],
   revalidate: DOFUS_GUIDES_REVALIDATE,
 })
 
+/** Lo leído (pares, como los guarda unstable_cache) vuelto a juntar en mapas para pintar. */
+export function hydrateDofus(
+  stored: NonNullable<Awaited<ReturnType<typeof readDofus>>>,
+  preview: boolean,
+): DofusGuideData & { preview: boolean } {
+  return {
+    ...stored,
+    achievements: new Map(stored.achievements),
+    questGuides: new Map(stored.questGuides),
+    guideByQuest: new Map(stored.guideByQuest),
+    givers: new Map(stored.givers),
+    dungeonBosses: new Map(stored.dungeonBosses ?? []),
+    siteUrl: SITE_URL,
+    preview,
+  }
+}
+
 /**
- * La guía de Dofus del slug, una vez por petición. Con el draft mode de Next y una sesión
- * del panel, el último borrador y sin caché, también En preparación; sin sesión, lo
- * publicado.
+ * La guía de Dofus publicada del slug, una vez por petición. Nunca lee la petición: el
+ * borrador, también En preparación, sale de vista-previa/[slug]/preview-data.ts.
  */
 export const loadDofusGuide = cache(
   async (slug: string): Promise<(DofusGuideData & { preview: boolean }) | null> => {
-    let stored: Awaited<ReturnType<typeof read>> = null
-    let preview = false
-    if ((await draftMode()).isEnabled) {
-      const payload = await getPayload({ config })
-      const { user } = await payload.auth({ headers: await headers() })
-      if (user) {
-        stored = await read(slug, { preview: { user: user as User } })
-        preview = true
-      }
-    }
-    if (!preview) stored = await readPublished(slug)
-    if (!stored) return null
-    return {
-      ...stored,
-      achievements: new Map(stored.achievements),
-      questGuides: new Map(stored.questGuides),
-      guideByQuest: new Map(stored.guideByQuest),
-      givers: new Map(stored.givers),
-      dungeonBosses: new Map(stored.dungeonBosses ?? []),
-      siteUrl: SITE_URL,
-      preview,
-    }
+    const stored = await readPublished(slug)
+    return stored && hydrateDofus(stored, false)
   },
 )

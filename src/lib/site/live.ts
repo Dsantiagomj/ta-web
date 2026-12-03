@@ -1,5 +1,3 @@
-import { isDevEnvironment } from '@/lib/dev-gate/dev-gate'
-
 type Env = Record<string, string | undefined>
 
 /** Si Torre está en directo y con qué título, cuando se sepa. */
@@ -68,19 +66,4 @@ export async function fetchLiveState(
   } catch {
     return OFFLINE
   }
-}
-
-/**
- * El directo de Torre en la portada. En desarrollo y en el entorno dev, ?directo=1 lo simula
- * sin preguntar al worker; en producción no hace nada. Si no, lo que dé `read`, la lectura en
- * caché del worker (loadLiveState en src/app/(frontend)/site-data.ts).
- */
-export async function liveState(
-  simulate: string | string[] | undefined,
-  env: Env,
-  read: () => Promise<LiveState>,
-): Promise<LiveState> {
-  const devOnly = env.NODE_ENV === 'development' || isDevEnvironment(env)
-  if (devOnly && simulate === '1') return { live: true }
-  return read()
 }

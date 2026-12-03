@@ -17,24 +17,57 @@ async function open(page: Page) {
 const picker = (page: Page) => page.getByRole('button', { name: /^Tema: / })
 const menu = (page: Page) => page.getByRole('menu', { name: 'Tema' })
 
-test.describe('tema desde el servidor', () => {
+// Las páginas se generan una vez y la CDN las guarda: el servidor no lee las cookies y pinta
+// siempre Amakna oscuro. El script del <head> aplica la elección del visitante antes del primer
+// pintado; sin JavaScript, el visitante ve el tema por defecto.
+test.describe('tema sin JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('sin cookie pinta Amakna', async ({ page }) => {
+  test('el servidor pinta Amakna oscuro, también con cookies de otro tema', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
     await page.goto(url)
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'amakna')
-  })
-
-  test('la cookie de un tema gratis pinta ese tema', async ({ page, context, baseURL }) => {
-    await context.addCookies([{ name: 'ta-theme', value: 'bonta', url: baseURL! }])
+    await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark')
+    await context.addCookies([
+      { name: 'ta-theme', value: 'bonta', url: baseURL! },
+      { name: 'ta-mode', value: 'light', url: baseURL! },
+    ])
     await page.goto(url)
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'bonta')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'amakna')
+    await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark')
   })
+})
 
-  test('una cookie con el Ocre pinta el Ocre', async ({ page, context, baseURL }) => {
-    await context.addCookies([{ name: 'ta-theme', value: 'ocre', url: baseURL! }])
-    await page.goto(url)
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'ocre')
+test.describe('tema desde la cookie', () => {
+  for (const theme of ['bonta', 'ocre'] as const) {
+    test(`la cookie con ${theme} lo pinta antes del primer pintado y el selector lo dice`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      await context.addCookies([{ name: 'ta-theme', value: theme, url: baseURL! }])
+      await page.goto(url)
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+      // El servidor pintó Amakna en el botón; la isla de la cabecera lo pone al día.
+      await expect(picker(page)).toHaveAccessibleName(`Tema: ${NAMES[theme === 'bonta' ? 2 : 4]}`)
+    })
+  }
+
+  test('la cookie del modo claro lo pinta y el interruptor la sigue', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([{ name: 'ta-mode', value: 'light', url: baseURL! }])
+    await open(page)
+    await expect(page.locator('html')).toHaveAttribute('data-mode', 'light')
+    await expect(page.getByRole('switch', { name: 'Modo claro' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
   })
 })
 
@@ -232,9 +265,13 @@ function hexToRgb(hex: string) {
 }
 
 // La barra del navegador del móvil toma el color de la barra de la cabecera (--color-bar):
-// el servidor la pinta con las cookies y la página la pone al día al cambiar de modo o tema.
+// el servidor la pinta con el tema por defecto y la página la pone al día con la elección del
+// visitante y al cambiar de modo o tema.
 test.describe('color de la barra del navegador', () => {
-  test('el servidor la pinta del tema y el modo de las cookies', async ({ browser, baseURL }) => {
+  test('sin JavaScript la pinta el servidor, siempre la de Amakna oscuro', async ({
+    browser,
+    baseURL,
+  }) => {
     const context = await browser.newContext({ javaScriptEnabled: false })
     await context.addCookies([
       { name: 'ta-theme', value: 'bonta', url: baseURL! },
@@ -242,8 +279,27 @@ test.describe('color de la barra del navegador', () => {
     ])
     const page = await context.newPage()
     await page.goto(url)
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#ffffff')
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      'content',
+      /^#000(000)?$/,
+    )
     await context.close()
+  })
+
+  test('con las cookies de Bonta claro, la página la pone al día', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: 'ta-theme', value: 'bonta', url: baseURL! },
+      { name: 'ta-mode', value: 'light', url: baseURL! },
+    ])
+    await open(page)
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      'content',
+      /^#(fff|ffffff)$/,
+    )
   })
 
   test('sin cookies es la barra de Amakna oscuro, y sigue al interruptor de modo', async ({

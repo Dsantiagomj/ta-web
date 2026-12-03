@@ -9,11 +9,7 @@ import { sitePageRoute, sitePageSeo } from '@/lib/pages/page'
 import type { ShareCard } from '@/lib/seo/share-card'
 import { SITE_URL } from '@/lib/site/origin'
 
-import { loadAchievementPage } from './achievement-data'
-import { loadChecklist } from './checklist-data'
-import { loadGuidePage } from './data'
-import { loadDofusGuide } from './dofus-data'
-import { loadSitePage } from './page-data'
+import { publishedSource, type SlugSource } from './slug-source'
 
 /** Lo que dicen de una página de /<slug> sus metadatos, su JSON-LD y su tarjeta al compartir. */
 export interface SlugSeo {
@@ -37,10 +33,14 @@ function achievementSeo(name: string, quests: number) {
 
 /**
  * Lo que dicen los metadatos de la página del slug, o null si no hay página (o la que hay
- * lleva a Squarespace). Las lecturas son las de la página, en caché y una vez por petición.
+ * lleva a Squarespace). Las lecturas son las de la página, en caché y una vez por petición;
+ * sin `source`, lo publicado.
  */
-export async function slugSeo(slug: string): Promise<SlugSeo | null> {
-  const page = await loadGuidePage(slug)
+export async function slugSeo(
+  slug: string,
+  source: SlugSource = publishedSource,
+): Promise<SlugSeo | null> {
+  const page = await source.guide(slug)
   if (page) {
     const { guide } = page
     const zone = page.zoneBackground?.src
@@ -58,7 +58,7 @@ export async function slugSeo(slug: string): Promise<SlugSeo | null> {
       article: true,
     }
   }
-  const achievement = await loadAchievementPage(slug)
+  const achievement = await source.achievement(slug)
   if (achievement) {
     const { name, quests } = achievement.page
     const zone = achievement.zoneBackground?.src
@@ -72,7 +72,7 @@ export async function slugSeo(slug: string): Promise<SlugSeo | null> {
       article: true,
     }
   }
-  const dofus = await loadDofusGuide(slug)
+  const dofus = await source.dofus(slug)
   if (dofus) {
     const { seo } = dofusPageStrings
     const { guide } = dofus
@@ -89,7 +89,7 @@ export async function slugSeo(slug: string): Promise<SlugSeo | null> {
       article: true,
     }
   }
-  const site = await loadSitePage(slug)
+  const site = await source.sitePage(slug)
   if (site) {
     if (sitePageRoute(site.page, site.preview, SITE_URL).kind !== 'page') return null
     return {
@@ -102,7 +102,7 @@ export async function slugSeo(slug: string): Promise<SlugSeo | null> {
       article: true,
     }
   }
-  const checklist = await loadChecklist(slug)
+  const checklist = await source.checklist(slug)
   if (
     checklist &&
     checklistRoute(checklist.checklist, checklist.preview, SITE_URL).kind === 'page'

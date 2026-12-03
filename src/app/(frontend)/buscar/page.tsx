@@ -14,6 +14,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 }
 
+// Dinámica a propósito: cada ?q= es una petición distinta y el layout, que ya no lee la petición,
+// intentaría pintarla en el build, que no tiene base de datos.
+export const dynamic = 'force-dynamic'
+
 type Props = { searchParams: Promise<{ q?: string | string[] }> }
 
 /**
