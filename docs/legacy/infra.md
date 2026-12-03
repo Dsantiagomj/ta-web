@@ -29,7 +29,7 @@ US East, decided 2026-11-02. The audience is mostly Latin America with a share i
 
 | Service | Provider | Notes |
 |---|---|---|
-| App | Railway: Railpack, Node 24.22.2 (the security floor), `pnpm build`, `pnpm start`, configured in `.railway/railway.ts` | Health check on `/api/health` |
+| App | Railway: Railpack, Node 24.22.2 (the security floor), `pnpm build`, `pnpm start`, configured in `.railway/railway.ts` | Health check on `/api/health`. `pnpm start` sets `MALLOC_ARENA_MAX=2`: on 2026-12-03 the Node heap was 160-310 MB while the process held 970 MB, the rest in glibc malloc arenas that Railway bills as memory |
 | Postgres | Neon | Branches `main` (prod) and `dev`. Pooled URL for the app, direct URL for migrations |
 | Media | Cloudflare R2 | One bucket, `ta-media-prod`. Dev reads it with a read-only token, so uploads, deletes and size regeneration fail on dev. `ta-media-dev`, a full copy, was removed on 2026-12-02 to cut cost |
 | DNS, CDN, TLS | Cloudflare | Needs the domain transfer out of Squarespace (plan, decision 1) |
