@@ -41,22 +41,50 @@ export const safeStorage: ProgressStorage = {
 export const progressDialog = (name: string) =>
   document.querySelector<HTMLDialogElement>(`[data-ck-dialog="${name}"]`)
 
-/** El aviso de abajo (`data-ck-toast`): dice algo cinco segundos; `clear` para su reloj. */
-export function createToast(): { show: (text: string) => void; clear: () => void } {
+/** Lo que el aviso deja hacer con un botón al lado del texto («Deshacer»). */
+export interface ToastAction {
+  label: string
+  run: () => void
+}
+
+/**
+ * El aviso de abajo (`data-ck-toast`): dice algo cinco segundos, con un botón si lleva
+ * `action` (pulsarlo lo cierra); `hide` lo cierra ya y `clear` para su reloj.
+ */
+export function createToast(): {
+  show: (text: string, action?: ToastAction) => void
+  hide: () => void
+  clear: () => void
+} {
   const el = document.querySelector<HTMLElement>('[data-ck-toast]')
   let timer: ReturnType<typeof setTimeout> | undefined
-  const show = (text: string) => {
+  const hide = () => {
+    clearTimeout(timer)
+    if (el) el.hidden = true
+  }
+  const show = (text: string, action?: ToastAction) => {
     if (!el) return
     // Con un diálogo abierto, lo de fuera queda inerte y debajo: el aviso va dentro de él, en
     // la capa de arriba, donde se ve y se anuncia.
     const host = document.querySelector('dialog[open]') ?? document.body
     if (el.parentElement !== host) host.append(el)
     el.textContent = text
+    if (action) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'ck-toast__act'
+      button.textContent = action.label
+      button.addEventListener('click', () => {
+        hide()
+        action.run()
+      })
+      el.append(' ', button)
+    }
     el.hidden = false
     clearTimeout(timer)
     timer = setTimeout(() => (el.hidden = true), 5000)
   }
-  return { show, clear: () => clearTimeout(timer) }
+  return { show, hide, clear: () => clearTimeout(timer) }
 }
 
 /** La copia de seguridad: cuándo fue la última, descargarla y restaurarla. */
