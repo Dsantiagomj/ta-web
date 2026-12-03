@@ -20,7 +20,7 @@ export const cacheEntrySize = (value: unknown) =>
 export function warnNearCacheLimit<T>(
   slug: string,
   value: T,
-  log: (message: string) => void = console.warn,
+  log: (message: string, info: { slug: string; size: number }) => void = console.warn,
 ): T {
   if (value === null) return value
   const size = cacheEntrySize(value)
@@ -29,6 +29,7 @@ export function warnNearCacheLimit<T>(
     log(
       `La checklist ${slug} pesa ${mb} MB en la caché de Next, cerca del límite de 2 MB ` +
         `(${Math.round((size / CACHE_ENTRY_LIMIT) * 100)}%): recórtala en src/lib/checklists/compact.ts.`,
+      { slug, size },
     )
   }
   return value
