@@ -9,6 +9,7 @@ import { TableBlock } from '../blocks/TableBlock'
 import { VideoBlock } from '../blocks/VideoBlock'
 import { linkedQuestId } from '../lib/guides/autofill'
 import { isDungeonNoteIn } from '../lib/guides/need-notes'
+import { achievementStrings } from '../lib/achievements/strings'
 import { guideStrings } from '../lib/guides/strings'
 import type { FillableField, NotedField } from '../lib/guides/summary'
 import { refuseReferencedDelete } from './delete-guard'
@@ -386,7 +387,7 @@ export const QuestGuides: CollectionConfig = {
     useAsTitle: 'title',
     group: panelStrings.groups.content,
     hideAPIURL: true,
-    defaultColumns: ['title', '_status', 'updatedAt'],
+    defaultColumns: ['title', 'achievementPlace', '_status', 'updatedAt'],
     listSearchableFields: ['title', 'slug'],
     // La página pública en el panel, borrador incluido (src/lib/guides/preview.ts).
     ...pagePreview,
@@ -528,6 +529,15 @@ export const QuestGuides: CollectionConfig = {
       access: importMarkerAccess,
       hooks: { beforeDuplicate: [clearOnDuplicate] },
       admin: { hidden: true },
+    },
+    {
+      // Columna «Logro» de la lista (S6): logro, paso y vía de la misión. No guarda nada.
+      name: 'achievementPlace',
+      label: achievementStrings.editor.columns.placeLabel,
+      type: 'ui',
+      admin: {
+        components: { Cell: '/components/admin/list-cells/ListCells#GuidePlaceCell' },
+      },
     },
     // «Actualizado el»: cuándo publicó Torre un cambio del contenido (D-03).
     contentDateField,

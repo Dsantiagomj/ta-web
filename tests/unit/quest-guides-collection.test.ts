@@ -52,7 +52,7 @@ describe('colección quest-guides', () => {
     expect(QuestGuides.admin).toMatchObject({
       useAsTitle: 'title',
       group: 'Contenido',
-      defaultColumns: ['title', '_status', 'updatedAt'],
+      defaultColumns: ['title', 'achievementPlace', '_status', 'updatedAt'],
     })
   })
 
