@@ -20,10 +20,10 @@ sources:
     resource: repo://tests/unit/health.test.ts
   - id: openwiki-source-a1c0ffa5bc07218f51606c8e
     resource: repo://tests/unit/ready.test.ts
-generated: { by: "claude-code", at: "2026-11-14T11:00:46.827Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-16T11:00:16.891Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Health and readiness endpoints
@@ -35,7 +35,7 @@ Two public Payload custom endpoints report on a running app. Both are registered
 
 ## Why two endpoints
 
-Until 2026-11-13 `/api/health` pinged the database on every call. The uptime monitors call it every few minutes, and a query on each call kept the Neon compute from scaling to zero; on 2026-11-13 that used up the quota and took dev and production down. Since then `/api/health` only says the process responds, and the database check lives in `/api/ready`, which nothing calls periodically: the smoke tests after a deploy and a person checking by hand. `healthEndpoint`'s handler does not even take the request, so it has no way to reach `req.payload.db`.
+Until 2026-11-13 `/api/health` pinged the database on every call. The uptime monitors called it every few minutes, and a query on each call kept the Neon compute from scaling to zero; on 2026-11-13 that used up the quota and took dev and production down. Since then `/api/health` only says the process responds, and the database check lives in `/api/ready`, which nothing calls periodically: the smoke tests after a deploy and a person checking by hand. `healthEndpoint`'s handler does not even take the request, so it has no way to reach `req.payload.db`.
 
 A database that does not answer still stops a deploy: Railway runs `pnpm migrate` before the new version starts, and the migration fails without a connection (see [Deployment and releases](deployment.md)).
 
@@ -64,7 +64,7 @@ Both are public, so they never include error messages, stack traces or anything 
 | `Smoke de dev` workflow | `/api/health` | Polls until `commit` equals the deployed SHA before running the smoke suite |
 | `Release` workflow | `/api/health` | Polls production until `commit` equals the tagged SHA |
 | `@smoke` Playwright tests | both | `/api/health`: `200`, `no-store`, `status` `ok` and no `db` field. `/api/ready`: `200` with `status` and `db` both `ok` |
-| Uptime monitors (Better Stack) | `/api/health` | Ping dev and production every 3 minutes; down when the body lacks `"status":"ok"` |
+| Uptime monitor (Better Stack) | `/api/health` | Pings production every 3 minutes; down when the body lacks `"status":"ok"`. Dev has no monitor: it sleeps when idle (Railway's `sleepApplication`, see [Deployment](deployment.md)), and a ping every 3 minutes would keep it awake |
 
 In the dev environment both answer like every other route, with the `noindex` header (see [Dev environment: public, never indexed](dev-gate.md)).
 

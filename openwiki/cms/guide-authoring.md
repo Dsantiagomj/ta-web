@@ -6,6 +6,12 @@ tags: [quest-guides, payload, admin, dofusdb, autofill, workflow]
 sources:
   - id: openwiki-source-3fc9f0484081f9ab441d6219
     resource: repo://scripts/import/load-quest-guides.ts
+  - id: openwiki-source-55e66e24d582261478c4f2e5
+    resource: repo://src/app/(frontend)/PreviewBar.tsx
+  - id: openwiki-source-4bc03cfbb356f5cb5b290aa6
+    resource: repo://src/app/(frontend)/vista-previa/%5Bslug%5D/page.tsx
+  - id: openwiki-source-78958b9431f22ab5b15fe28e
+    resource: repo://src/app/(frontend)/vista-previa/route.ts
   - id: openwiki-source-b5ebd1b0d78d15bedec5d16c
     resource: repo://src/collections/content-date.ts
   - id: openwiki-source-f6a77b87c2cce3530ab6695f
@@ -58,15 +64,15 @@ sources:
     resource: repo://tests/unit/guide-summary.test.ts
   - id: openwiki-source-1970468d3fcc651d5071b312
     resource: repo://tests/unit/quest-guides-collection.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Writing a quest guide
 
-A quest guide starts from its DofusDB quest. `quest`, labelled "Misión de DofusDB", is the first field of the guide form, in the main area, above the title, the slug and the form's three tabs: «Contenido» (the body blocks), «Resumen» (the summary) and «SEO». The tabs have no name, so they only arrange the form and the stored data keeps its paths. It is an optional single relationship to `quests`: a guide links one quest or none. Once Torre picks a quest, every empty field the quest can answer is filled: the title, the slug, the two SEO fields and the summary (prerequisites, the "Necesitarás" item list, the rewards, start NPC and coordinates). What is left to write is the guide itself: the body blocks, the "Necesitarás" notes, and anything DofusDB does not give.
+A quest guide starts from its DofusDB quest. `quest`, labelled "Misión de DofusDB", is the first data field of the guide form, in the main area under the card that says in which step and path of its achievement the quest goes (`QuestContext`), and above the title, the slug and the form's three tabs: «Contenido» (the body blocks), «Resumen» (the summary) and «SEO». The «Buscar la misión» button after the field (`QuestPickButton`) opens a quest picker that shows each quest's level, zone and achievement (see [Panel dashboard and editing aids](panel-editing-aids.md)). The tabs have no name, so they only arrange the form and the stored data keeps its paths. It is an optional single relationship to `quests`: a guide links one quest or none. Once Torre picks a quest, every empty field the quest can answer is filled: the title, the slug, the two SEO fields and the summary (prerequisites, the "Necesitarás" item list, the rewards, start NPC and coordinates). What is left to write is the guide itself: the body blocks, the "Necesitarás" notes, and anything DofusDB does not give.
 
 The fill uses one rule set in three places: live in the form when Torre picks another quest, on request with the «Rellenar desde DofusDB» button under the quest field, and on the server when a guide is created or its quest changes. All three fill only **empty** fields. A value that is already there, typed by Torre or brought by the Squarespace import, is never overwritten, and a field Torre empties later stays empty until he asks for the fill again (only the required title and slug come back on their own).
 
@@ -78,7 +84,7 @@ The collection schema itself (field types, validators, access) is in [Collection
 2. The form fills the empty title, slug, SEO and summary fields right away, without saving, and marks the form as modified.
 3. Under each summary field, a note says where its value comes from (see [The notes under the summary](#the-notes-under-the-summary)). Torre edits whatever reads wrong; nothing typed is replaced later.
 4. Write the "Necesitarás" notes and, if a dungeon note shows the generic dungeon icon on the achievement page, pick its dungeon under «Mazmorras de las notas» (below). Then write the body: an introduction, the walkthrough as "Paso" blocks (each with optional X and Y and its own text, images, videos, callouts, fights and tables; a step has no title, so a heading goes in bold at the start of its text), "Combate" blocks for fights (monsters from DofusDB with their quantities, introduced by the text before them), "Tabla" blocks for tables (pasted from a spreadsheet with «Pegar desde una hoja de cálculo») and a closing. See [Guide body blocks](blocks.md).
-5. Check the draft with the panel's live preview (desktop or the 390 px "Móvil" breakpoint) or the preview button, both of which open the public page through `/vista-previa` with the current draft. See [Public quest guide page](../frontend/guide-page.md#draft-preview).
+5. Check the draft with the panel's live preview (desktop or the 390 px "Móvil" breakpoint) or the preview button. Both open `/vista-previa?slug=…` (`guidePreviewUrl` in `src/lib/guides/preview.ts`), which checks the panel session and redirects to `/vista-previa/<slug>` (`previewPagePath`): the same page as `/<slug>`, rendered on every request from the latest draft, with a bar under the header whose button leaves for the public page. The public `/<slug>` never shows a draft. See [Public quest guide page](../frontend/guide-page.md#draft-preview).
 6. Save a draft or publish. On a guide's first save the hook fills anything still empty; later saves fill only an empty title or slug, so a field Torre cleared on purpose stays cleared. Every save expires the cached guide pages, so a published change shows on the next visit. Publishing a content change also moves the guide's «Actualizado el» date (the hidden `contentUpdatedAt`); a save by a script or an import does not (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
 
 A guide links a single quest, and that quest feeds the fill and the notes. One quest per guide fits the existing content: of Torre's 1,272 Squarespace guides, 1,234 match exactly one DofusDB quest, 29 match none and 9 are ambiguous, and none matches more than one. The [Squarespace import](../data/squarespace-import.md#loading-into-payload) leaves a guide that names several quest IDs unlinked for Torre to choose.

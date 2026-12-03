@@ -10,8 +10,10 @@ sources:
     resource: repo://src/app/(frontend)/%5Bslug%5D/checklist-data.ts
   - id: openwiki-source-824582d159abdf0aa24a3451
     resource: repo://src/app/(frontend)/%5Bslug%5D/ChecklistView.tsx
-  - id: openwiki-source-cb49e3c4d1015b8673e71275
-    resource: repo://src/app/(frontend)/%5Bslug%5D/page.tsx
+  - id: openwiki-source-04ac5a05fe6bcbe380470ddf
+    resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
+  - id: openwiki-source-85e62579e26be062b8a8ac5b
+    resource: repo://src/app/(frontend)/vista-previa/%5Bslug%5D/preview-data.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
   - id: openwiki-source-ebf2f4a61c1a17652d2f7655
@@ -30,6 +32,8 @@ sources:
     resource: repo://src/components/checklist/road-ui.ts
   - id: openwiki-source-3565ad21d65bf23ebb27b148
     resource: repo://src/endpoints/checklist-details.ts
+  - id: openwiki-source-83b759074c191577b1a7df7a
+    resource: repo://src/lib/checklists/cache-size.ts
   - id: openwiki-source-7c15ae8d86f1d3a4af1d4666
     resource: repo://src/lib/checklists/cache.ts
   - id: openwiki-source-ca10bee9313bd6a52b23b00a
@@ -38,6 +42,8 @@ sources:
     resource: repo://src/lib/checklists/details-url.ts
   - id: openwiki-source-b302606a8cc84af7a30d22cd
     resource: repo://src/lib/checklists/details.ts
+  - id: openwiki-source-a9d35f2b15b7ce3b8ca33963
+    resource: repo://src/lib/checklists/mentions.ts
   - id: openwiki-source-0cb986b9dee2806b719ee720
     resource: repo://src/lib/checklists/page.ts
   - id: openwiki-source-371e358f6a2c7ae51f93192b
@@ -58,10 +64,10 @@ sources:
     resource: repo://tests/e2e/checklist-tramos.spec.ts
   - id: openwiki-source-32d243fc1b3c75f6d8fa3f97
     resource: repo://tests/unit/checklist-compact.test.ts
-generated: { by: "claude-code", at: "2026-12-01T11:09:53.569Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-01T11:09:53.569Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Checklist page
@@ -70,7 +76,7 @@ A checklist (see [Checklist data and import](checklist-data.md)) renders at `/<s
 
 ## Route
 
-`src/app/(frontend)/[slug]/page.tsx` tries a quest guide, an achievement page, a Dofus guide and a standalone page first, then `loadChecklist(slug)`. With no checklist it answers a 308 to a changed slug's new address or 404 (`redirectOrNotFound`). Otherwise `checklistRoute` (`src/lib/checklists/page.ts`) decides through `legacyRoute` (`src/lib/site/legacy.ts`), the rule standalone pages share:
+`SlugContent` (`src/app/(frontend)/[slug]/slug-page.tsx`, shared by the public `/<slug>` page and the preview, see [Request pipeline](../architecture/request-pipeline.md)) tries a quest guide, an achievement page, a Dofus guide and a standalone page first, then the source's checklist loader. With no checklist the public page answers a 308 to a changed slug's new address or 404 (`redirectOrNotFound`), and the preview answers 404. Otherwise `checklistRoute` (`src/lib/checklists/page.ts`) decides through `legacyRoute` (`src/lib/site/legacy.ts`), the rule standalone pages share:
 
 | Case | Result |
 |---|---|
@@ -82,9 +88,11 @@ A checklist (see [Checklist data and import](checklist-data.md)) renders at `/<s
 
 ## Loading and caching
 
-`loadChecklist` (`src/app/(frontend)/[slug]/checklist-data.ts`) is wrapped in React `cache`. With Next's draft mode and a panel session it reads the latest draft without any cache. Otherwise it calls `readPublishedChecklist` (`src/lib/checklists/published.ts`), which wraps `readChecklist` in `unstable_cache` with the `checklists` tag and a 600-second `revalidate` (`src/lib/checklists/cache.ts`). The poster progress endpoint of the index reuses the same cached read. The published read includes checklists «En preparación», because the route decides what to do with them.
+`loadChecklist` (`src/app/(frontend)/[slug]/checklist-data.ts`) is wrapped in React `cache` and never reads the request. It calls `readPublishedChecklist` (`src/lib/checklists/published.ts`), which wraps `readChecklist` in `unstable_cache` with the `checklists` tag and a 600-second `revalidate` (`src/lib/checklists/cache.ts`). The poster progress endpoint of the index reuses the same cached read. The published read includes checklists «En preparación», because the route decides what to do with them. The preview route reads the latest draft for the panel user without any cache (`readChecklistPage(slug, { preview: { user } })` in `vista-previa/[slug]/preview-data.ts`).
 
-`readChecklist` (`src/lib/checklists/queries.ts`) loads the checklist with its quests (name and level), the «Necesitarás» items, achievements, figures, bosses and images, its Dofus guide with the egg, and the slugs of the published quest guides and achievement pages it links. Linked guides and pages are always read as a visitor would, so an unpublished one never becomes a link. It also reads the stages of every quest a step stops in (including «Más paradas»), with the names of the NPCs, items and monsters their objectives mention (`readObjectiveNames`), so the page can print the objectives as text. `readQuestGraph` adds what the progress engine needs: each quest's objectives, start criteria and prerequisites, following prerequisites outside the checklist to the end of the chain in at most two queries. A souls checklist skips all of this and reads its souls instead.
+Before storing, `readPublishedChecklist` passes the result through `warnNearCacheLimit` (`src/lib/checklists/cache-size.ts`), which measures the entry the way Next does (`cacheEntrySize`) and, from three quarters of Next's 2 MB limit (`CACHE_ENTRY_WARN_AT`), logs a warning with the slug and size and sends it to Sentry as a `warning` message fingerprinted per checklist (without an initialized SDK, locally and in CI, nothing is sent). Next only logs when it refuses an oversized entry and then keeps serving the old one, so the warning arrives before that happens.
+
+`readChecklist` (`src/lib/checklists/queries.ts`) loads the checklist with its quests (name and level), the «Necesitarás» items, achievements, figures, bosses and images, its Dofus guide with the egg, and the slugs of the published quest guides and achievement pages it links. Linked guides and pages are always read as a visitor would, so an unpublished one never becomes a link. It also reads the stages of every quest a step stops in (including «Más paradas»), with the names of the NPCs, items and monsters their objectives mention (`readObjectiveNames`), so the page can print the objectives as text. `readQuestGraph` adds what the progress engine needs: each quest's objectives, start criteria and prerequisites, following prerequisites outside the checklist to the end of the chain. It reads only those quests by ID, one query per level of the chain, each quest once; it used to read the whole quests table (almost 2,000 rows) to follow the chain in memory. `readMentions` resolves the names quoted in the steps' text (below). A souls checklist skips all of this and reads its souls instead.
 
 Both branches return through `compactChecklistData` (`src/lib/checklists/compact.ts`), which keeps the same shape but drops what the page never renders: every populated Media document is cut to its id, alt text, URL, size and the image sizes that have a file (what `mediaImageAsset` reads); an empty Torre correction is removed; `importSnapshot` is left out; the quests of a «Necesitarás» row are kept only by id; and the quests a step stops in keep only the kind and text of their objectives. Next does not store an `unstable_cache` entry over 2 MB and keeps serving the old one, and with whole Media documents repeated on every item, boss, banner and NPC the progression checklist reached 2.9 MB. `tests/unit/checklist-compact.test.ts` builds a 300-step checklist and fails when the compacted data passes 1.5 MB (three quarters of the limit) or when the page renders differently from the full data.
 
@@ -127,9 +135,9 @@ Only typography separates sections, with no bars or chips. A step's search text 
 Each step (`StepDetail`) shows:
 
 - a banner header with the step number, its zone, the figure and the step icon, and its label (the achievement it quotes, in straight quotes as in the ported checklists or in «» as in the progression checklist, or else its first sentence);
-- Torre's text as segments, with the red «detente aquí», the green «aquí se resuelve» and the callouts; a quoted achievement name, in either kind of quotes, becomes a link to its published page;
+- Torre's text as segments, with the red «detente aquí», the green «aquí se resuelve» and the callouts. Every name quoted in any segment («…» or "…") that is a quest or an achievement, by its game name or Torre's corrected one, is a mention (`src/lib/checklists/mentions.ts`): `readMentions` finds the quests and achievements with that name, skipping what Torre hid, and for each kind the slug of its published guide or achievement page, or none when there is no page or several with that name have different ones. `mentionParts` cuts the text, and `Mention` (`ChecklistParts.tsx`) renders the quest or achievement icon glued to the opening quote, the name linked when it has a page, and the type for screen readers unless the text already says it right before («Logro «…»», «la misión «…»»). The achievements a step lists still link their quoted names;
 - tags that link related steps: «se cierra en el N» (the step that closes this one), «cierra el N», «avanza el N» and «se retoma en el N»;
-- its quests, each linked to its published guide. A generic row shows its label and how many quests satisfy it (`anyOf`);
+- its quests, each linked to its published guide, which opens in a new tab so the checklist stays on its step. A generic row shows its label and how many quests satisfy it (`anyOf`);
 - for every quest a step stops in, the route (`Route`): the quest's objectives as text, with Torre's line placed before the objective where it stops. `routeLines` follows the old checklist: without a green segment each stop is where to stop (red); with one, the red is where the quest resumes and the line is the green text (or `resumeLine`), except when another step closes this one and the green leaves no stop of its own. A stop after a green segment and a `later` stop stay red. Child quests of the same step that start inside the quest show at the objective where they start;
 - the note, the «Necesitarás» rows grouped by category and sub-group (with their alternatives, «Pandaburg o Pandapils»), and the bosses.
 
@@ -159,7 +167,7 @@ A generic row's progress key is the DofusDB id of its first quest, negated (`que
 What the page does not put in its HTML (who gives each quest and where, each objective's text, coordinates and subarea) comes from `GET /api/checklists/:slug/details` (`src/endpoints/checklist-details.ts`), mounted on the `checklists` collection. `checklistDetails` (`src/lib/checklists/details.ts`) packs it as short tuples keyed by DofusDB quest id, because a checklist has many quests; the URL and tuple types live in the dependency-free `details-url.ts`, which the island imports.
 
 - A visitor reads the published checklist through `unstable_cache` with the `checklists` tag, and the response carries `Cache-Control: public, max-age=300, stale-while-revalidate=3600`.
-- A panel user with Next's draft mode reads the latest draft, sent as `private, no-store`.
+- A panel user who asks for the preview (`?vista-previa=1`, which the island adds when it runs under `/vista-previa/`, `checklistDetailsUrl(slug, preview)`) reads the latest draft, sent as `private, no-store`. Without a session the parameter does nothing, so a draft never goes out.
 - No checklist answers 404.
 - The endpoint returns plain JSON; Next compresses it like any response (see [Request pipeline](../architecture/request-pipeline.md)).
 

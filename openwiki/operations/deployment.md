@@ -22,15 +22,15 @@ sources:
     resource: repo://tests/unit/railway-config.test.ts
   - id: openwiki-source-08e650b22bfa14056549a098
     resource: repo://tests/unit/release-workflow.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Deployment and releases
 
-The app runs as one long-lived Node container per environment on Railway: service `web`, environments `dev` and `production`. Both also have a `game-data` cron service that refreshes the DofusDB data once a week. The same build serves both; behavior that differs (the dev `noindex` header, robots, the `/sistema` catalog, the Sentry environment) is read from the environment at runtime.
+The app runs as one long-lived Node container per environment on Railway: service `web`, environments `dev` and `production`. Production also has a `game-data` cron service that refreshes the DofusDB data once a week; dev has none. The same build serves both; behavior that differs (the dev `noindex` header, robots, the `/sistema` catalog, the Sentry environment) is read from the environment at runtime.
 
 ```
 PR ──▶ CI (Pruebas required) ──▶ merge to main
@@ -55,26 +55,27 @@ The service is described as code with `railway/iac`. Railway does not read this 
 | Restart policy | `ON_FAILURE`, up to 5 retries |
 | Replicas | 1, in `us-east4-eqdc4a` (US East, next to Neon `us-east-1`) |
 | Source | `dev`: GitHub `main` with `checkSuites: false`. `production`: none |
+| Sleep | `sleepApplication` only in `dev`: dev sleeps after a few minutes without traffic and the first visit wakes it, so it spends no memory unused. Nothing may poll it every few minutes or it never sleeps, which is why dev has no Better Stack monitor. Production never sleeps, so no visit waits for a cold start |
 
 The function throws for any environment other than `dev` or `production` rather than guessing. Secrets use `preserve()`, which keeps the value stored in Railway and never writes one; `config apply` deletes undeclared variables, so declare a new variable here before creating it. See [Environment configuration](../architecture/configuration.md).
 
 ### The weekly game data task
 
-In both environments the file also declares the `game-data` service (`resources: [web, gameData]`):
+Only `production` declares the `game-data` service (`resources: [web, gameData]`). For `dev` the file returns the project with the web alone: dev reads the images from the production bucket with a read-only R2 token, so it cannot create media, and a refresh there would fail to import game images.
 
 | Setting | Value |
 |---|---|
-| Source | In `dev`, GitHub `main` with `checkSuites: false`, like the web. In `production`, none: the release workflow deploys it with the web |
+| Source | None: the release workflow deploys it with the web |
 | Build | Railpack with `RAILPACK_NODE_VERSION=24.22.2`; the build command only echoes, because `payload run` transpiles the script and the Next build is not needed |
 | Start | `pnpm data:refresh --schedule` |
 | Cron | `0 6 * * 3`: Wednesdays at 06:00 UTC, after Ankama's usual Tuesday patch |
 | Restart policy | `NEVER`: a failed run is not retried; it stays in «Refrescos de datos» until next week or the panel's «Traer ahora» |
 | Replicas | 1, in the same region |
-| Variables | References to the web's (`web.env.DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`, the `S3_*` set, `MEDIA_BASE_URL`, `SENTRY_DSN`), plus `APP_ENV=dev` in `dev` and, in `production`, `GIT_COMMIT_SHA` as a reference to the web's so the task's Sentry errors carry the release commit; no secret has to be created by hand |
+| Variables | References to the web's (`web.env.DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`, the `S3_*` set, `MEDIA_BASE_URL`, `SENTRY_DSN`), plus `GIT_COMMIT_SHA` as a reference to the web's so the task's Sentry errors carry the release commit; no secret has to be created by hand |
 
 Railway starts the container at the scheduled time, runs the command and stops it, so it costs nothing between runs and Neon can sleep; once a week because each run wakes Neon for a few minutes. It never migrates: the web's pre-deploy migration owns the schema. Production got the service on 2026-11-18, created once by hand with `railway config apply` with the owner's one-time yes; from then on each release deploys it. The refresh it runs, its run log and its lock against a concurrent panel run are in [DofusDB game data refresh](../data/dofusdb-refresh.md).
 
-`tests/unit/railway-config.test.ts` evaluates the file for both environments: build and start commands, migration with timeout, health check and restart policy, region, secrets preserved, dev wired to GitHub `main` with `checkSuites: false`, `APP_ENV=dev` and no basic-auth variables, production without a GitHub source and with `GIT_COMMIT_SHA` and `APP_VERSION`, unknown environments rejected, and the `game-data` task in both environments (its weekly cron and command, no retry, no Next build, the web's secrets by reference; in dev deploying `main` and marked dev, in production without a GitHub source and with the web's commit for Sentry).
+`tests/unit/railway-config.test.ts` evaluates the file for both environments: build and start commands, migration with timeout, health check and restart policy, region, secrets preserved, dev wired to GitHub `main` with `checkSuites: false`, `APP_ENV=dev` and no basic-auth variables, dev sleeping without traffic and without the weekly task or Umami, production without a GitHub source, never sleeping and with `GIT_COMMIT_SHA` and `APP_VERSION`, unknown environments rejected, and the production `game-data` task (its weekly cron and command, no retry, no Next build, the web's secrets by reference, no GitHub source and the web's commit for Sentry).
 
 ### What protects a deploy
 

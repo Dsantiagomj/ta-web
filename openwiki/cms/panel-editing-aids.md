@@ -24,6 +24,10 @@ sources:
     resource: repo://src/components/admin/PanelGuide.tsx
   - id: openwiki-source-990f1cd4ee63709cb8ffc39c
     resource: repo://src/components/admin/PublishStatus.tsx
+  - id: openwiki-source-67e10fe0487bb86520b814bc
+    resource: repo://src/components/admin/quest-picker/quest-search.ts
+  - id: openwiki-source-c97f726bad7d136b08768d08
+    resource: repo://src/components/admin/quest-picker/QuestPicker.tsx
   - id: openwiki-source-40d43c16ac9634b348a445ee
     resource: repo://src/components/admin/RowLabels.tsx
   - id: openwiki-source-c37365279b9dd8320b557c91
@@ -36,6 +40,10 @@ sources:
     resource: repo://src/components/admin/TablePaste.tsx
   - id: openwiki-source-adf44973ef388bebd9654b5b
     resource: repo://src/components/admin/ValidatedTextField.tsx
+  - id: openwiki-source-2448d9891a9bacc2d14ade40
+    resource: repo://src/components/quest-guide-admin/QuestContext.tsx
+  - id: openwiki-source-6ebe092711119dc730739ca5
+    resource: repo://src/components/quest-guide-admin/QuestPickButton.tsx
   - id: openwiki-source-a7371ddcaee8097eeffe6662
     resource: repo://src/lib/admin/a11y-fixes.ts
   - id: openwiki-source-337e6f640b09837764c23c06
@@ -62,10 +70,10 @@ sources:
     resource: repo://tests/e2e/panel-refrescos.spec.ts
   - id: openwiki-source-13da69c9d02eeca5519249d5
     resource: repo://tests/unit/admin-step-outline.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Panel dashboard and editing aids
@@ -87,7 +95,7 @@ It also has shortcuts to create a quest guide, a Dofus guide, an achievement pag
 
 ## The panel guide (A-14)
 
-`PanelGuide` is a custom admin view at `/admin/guia` (`PANEL_GUIDE_PATH`), linked from the end of the menu by `PanelGuideNavLink`. A custom view gets neither the panel template nor a session check on its own, so it adds both: without a user it redirects to the login. It says which role the account has and explains drafts, publishing, «Visible en la web» and «En preparación» (with how each collection shows a preparing document, from `preparingOnSite`), game data from DofusDB, images, versions as the undo button, the web address, and what is in each part of the panel. That last section lists only the collections this account can see, each with its description.
+`PanelGuide` is a custom admin view at `/admin/guia` (`PANEL_GUIDE_PATH`), linked from the footer of the panel menu (`PanelNav`, see [Admin panel](admin-panel.md#the-menu-by-task)). A custom view gets neither the panel template nor a session check on its own, so it adds both: without a user it redirects to the login. It says which role the account has and explains drafts, publishing, «Visible en la web» and «En preparación» (with how each collection shows a preparing document, from `preparingOnSite`), game data from DofusDB, images, versions as the undo button, the web address, and what is in each part of the panel. That last section lists only the collections this account can see, each with its description.
 
 The same descriptions sit above each collection's list: `withPanelDescriptions` (`src/lib/admin/panel-guide.ts`) wraps the `collections` array in the Payload config and sets `admin.description` from `panelStrings.collections`.
 
@@ -109,7 +117,7 @@ Unsaved form changes add «Lo que acabas de cambiar aún no está guardado».
 
 ## Live preview sizes (A-20)
 
-`pagePreview` (`src/lib/admin/live-preview.ts`) is shared by the collections that have a page at `/<slug>` (quest guides, achievement pages, Dofus guides and checklists). It opens `/vista-previa` with the latest draft, live and in a separate tab, with three sizes (`livePreviewBreakpoints`): «Móvil» 390 × 844, «Tableta» 1024 × 768 and «Escritorio» 1440 × 900, the widths of the `DESIGN.md` screenshots.
+`pagePreview` (`src/lib/admin/live-preview.ts`) is shared by the collections that have a page at `/<slug>` (quest guides, achievement pages, Dofus guides and checklists). It opens `/vista-previa?slug=…`, which leads to `/vista-previa/<slug>` with the latest draft (see [Guide authoring](guide-authoring.md)), live and in a separate tab, with three sizes (`livePreviewBreakpoints`): «Móvil» 390 × 844, «Tableta» 1024 × 768 and «Escritorio» 1440 × 900, the widths of the `DESIGN.md` screenshots.
 
 ## Tabs on long forms (A-18, A-22)
 
@@ -154,6 +162,15 @@ Payload does not validate in the browser on save, and when the form-state round 
 - `VideoUrlField`, the required YouTube link of the video blocks (see [Guide body blocks](blocks.md));
 - `OptionalVideoUrlField`, the optional video of a Dofus guide;
 - `LinkUrlField`, a social link in «Ajustes del sitio» (see [Site settings and index texts](site-copy.md)).
+
+## Picking a quest
+
+`QuestPicker` (`src/components/admin/quest-picker/QuestPicker.tsx`) is the DofusDB quest picker shared by the achievement route editor (see [Achievement data model](../achievements/achievement-data.md#the-route-editor)) and the quest guide form. It searches by name, the game's and Torre's corrected one, without accents or case, and shows each quest's level, zone, achievement and whether it has a guide, so two quests with the same name are not confused. Its pure query and row logic is `quest-search.ts`: `like` on the server ignores case but not accents, so `searchPattern` turns every vowel and `ñ` into a single-character wildcard and `matchesQuery` then keeps only names that hold every word, in any order; `buildQuestsQuery` asks `/api/quests` for 40 results with only the list fields, and `buildGuidesQuery` the guides of those quests with their latest draft. With reduced motion it closes without animation.
+
+On a quest guide:
+
+- `QuestPickButton` («Buscar la misión», the quest field's `afterInput`) opens the picker. When the guide is created from an achievement page's «Crear guía», which opens the create view with `?quest=<id>`, it picks that quest on its own, and `QuestAutofill` fills the rest as if Torre had picked it. Once the quest is set (locked for editors) the button does not show.
+- `QuestContext` (the `questContext` `ui` field, at the top of the form) shows the quest's DofusDB id, level and zone, and asks the REST API for the achievement pages whose quests include it, with each page's latest draft, to say in which step and path of which achievement it goes, linked to that page's form; it says so when no achievement holds it or when the request fails.
 
 ## «Rellenar desde DofusDB»
 

@@ -36,6 +36,8 @@ sources:
     resource: repo://src/lib/media/static-dir.ts
   - id: openwiki-source-47a80445306e82d0ef444872
     resource: repo://src/lib/media/storage.ts
+  - id: openwiki-source-069b818e16fe64dcbe2eebbc
+    resource: repo://src/lib/site/public-image-headers.ts
   - id: openwiki-source-0ea598c55dee67445d1c39bb
     resource: repo://src/lib/zones/background.ts
   - id: openwiki-source-b294c0a1322121b959884eaf
@@ -46,16 +48,20 @@ sources:
     resource: repo://tests/integration/media-regenerate.test.ts
   - id: openwiki-source-4c9b27d1a40129a469ae6ca5
     resource: repo://tests/integration/media-sizes.test.ts
+  - id: openwiki-source-46725d1a0efabea76f3841c8
+    resource: repo://tests/unit/media-collection.test.ts
   - id: openwiki-source-35c9ea6f75f53bd3fad443d0
     resource: repo://tests/unit/media-regenerate.test.ts
   - id: openwiki-source-f6a598d99014d83cbcbd1c18
     resource: repo://tests/unit/media-static-dir.test.ts
   - id: openwiki-source-034e7fb4a132a9270c2ca2d0
     resource: repo://tests/unit/media-storage.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+  - id: openwiki-source-6a2de9393b334cd05466e8f0
+    resource: repo://tests/unit/public-image-headers.test.ts
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Media storage
@@ -95,6 +101,12 @@ With `MEDIA_BASE_URL` (the bucket's CDN domain), the plugin config for `media` s
 - `generateFileURL`, which calls `mediaFileUrl(baseUrl, prefix, filename)`.
 
 `mediaFileUrl` joins the base URL, an optional prefix and the filename, dropping empty parts and URL-encoding each path segment while keeping `/` separators, so names with spaces or accents still produce valid URLs. Media is publicly readable anyway (see [Collections and access](../cms/collections.md)), so bypassing Payload for file bytes does not expose anything new.
+
+## Browser and CDN caching
+
+Every media file response carries `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` (`MEDIA_CACHE_CONTROL`, set by `modifyResponseHeaders` on the `media` upload config in `src/collections/Media.ts`): a day in the browser and in Railway's CDN, which respects `max-age`, and a week more served stale while it refreshes. Without it every visit asked the web for every image again and the web read it from R2, the bulk of Railway's outbound traffic. It is not `immutable`: `pnpm media:sizes` rewrites the same files, and a new file always gets another name.
+
+The static images in `public/img` (the mode eggs, the game art, the home art) get the same header through `headers: publicImageHeaders` in `next.config.ts` (`src/lib/site/public-image-headers.ts`, source `/img/:path*`), because Next serves `public/` with `max-age=0` and the CDN would not keep them. They are not `immutable` either: their names carry no hash and a deploy can change them.
 
 ## Image sizes: generated on upload, never on request
 
@@ -148,6 +160,7 @@ The panel calls the collection «Imágenes» and lists the file name, alt text a
 
 - `tests/unit/media-storage.test.ts`: `null` with no variables, full settings, region and base URL handling, the error listing missing variables, blanks treated as missing, `mediaFileUrl` joining and encoding, and `mediaObjectKey` (no prefix, prefix plus `_objectKey`, a `..` prefix kept inside its folder).
 - `tests/unit/media-regenerate.test.ts`: `regenerationRefusal` (local runs, `--production` in production, `--remote` for a remote database, an unreadable URL, the flags passed through `--`), `originalReader` reading from the bucket, the public URL or disk, an R2 error that names the key and not the credentials, and a filename that leaves its folder.
+- `tests/unit/media-collection.test.ts` and `tests/unit/public-image-headers.test.ts`: the one-day, week-stale `Cache-Control` of media files and of `public/img`, neither `immutable`.
 - The integration suite forces the disk backend by blanking every `S3_*` variable and `MEDIA_BASE_URL` (`tests/integration/env.ts`), then uploads a 1×1 PNG through the local API.
 
 ## Related pages

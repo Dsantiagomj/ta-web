@@ -1,9 +1,11 @@
 ---
 type: subsystem
 title: Admin panel for editors
-description: How the Payload panel is shaped for Torre, a non-technical editor - plain Spanish labels, menu groups and branding, custom admin components, admin and editor roles with a last-admin guard, refusal to delete anything a guide still references or any game art, and fields that lock once saved.
+description: How the Payload panel is shaped for Torre, a non-technical editor - plain Spanish labels, branding and look, the menu by task with its Ctrl K search, list columns, custom admin components, admin and editor roles with a last-admin guard, refusal to delete anything a guide still references or any game art, and fields that lock once saved.
 tags: [payload, admin, access-control, roles, panel, editors]
 sources:
+  - id: openwiki-source-750b3203ca7354c8d81efdbc
+    resource: repo://src/app/(payload)/_panel-look.scss
   - id: openwiki-source-54dc13df301cba186b948930
     resource: repo://src/app/(payload)/custom.scss
   - id: openwiki-source-05f379ec302676e4aba3f51c
@@ -30,10 +32,24 @@ sources:
     resource: repo://src/collections/SubAreas.ts
   - id: openwiki-source-c46dfd6e94656494b7d9df7b
     resource: repo://src/collections/Users.ts
+  - id: openwiki-source-3b7148382a5bade845ffc38f
+    resource: repo://src/components/admin/list-cells/ListCells.tsx
+  - id: openwiki-source-a6f7850bb05f459dc71c9f8e
+    resource: repo://src/components/admin/panel-nav/PanelNav.tsx
+  - id: openwiki-source-7c0b810221c83d2a75751bdf
+    resource: repo://src/components/admin/panel-nav/PanelSearch.tsx
+  - id: openwiki-source-b3e5a101dc3bb27b242618da
+    resource: repo://src/endpoints/panel-search.ts
   - id: openwiki-source-66dbb4d960232b7c95cf77e8
     resource: repo://src/globals/Navigation.ts
+  - id: openwiki-source-67c797ddc290945d656fe38f
+    resource: repo://src/lib/achievements/list-columns.ts
   - id: openwiki-source-94e2f9e375bd23f24e192e98
     resource: repo://src/lib/admin/locked-row.ts
+  - id: openwiki-source-6cc84e4f65d081d12bad77c7
+    resource: repo://src/lib/admin/panel-nav.ts
+  - id: openwiki-source-c897d8a6cca367ca33b21b76
+    resource: repo://src/lib/admin/panel-search.ts
   - id: openwiki-source-9d056b50271cc5d3275bd3d9
     resource: repo://src/lib/admin/references.ts
   - id: openwiki-source-589bfa7373a4546b25115691
@@ -44,10 +60,10 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-af04d6dd2bdf9fdf9c68bf97
     resource: repo://tests/integration/panel-roles.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Admin panel for editors
@@ -57,10 +73,38 @@ The Payload panel at `/admin` is where Torre, who came from Squarespace and is n
 ## How the panel speaks
 
 - **Plain Spanish, with tú and no jargon.** Labels, descriptions and messages live in `src/lib/admin/strings.ts` (`panelStrings`) and collection strings files. The slug field is «Dirección en la web» (`SLUG_LABEL` in `src/collections/slug-field.ts`); Torre's `state` field is «Visible en la web». `panelStrings.translations` overrides some of Payload's own Spanish words, so the header's «Estado» only means Payload's publish status («Borrador, sin publicar», «Publicado en la web», «Con cambios sin publicar»).
-- **Menu order and groups.** The menu follows the order of the `collections` array in `src/payload.config.ts`, and each collection names its group through `panelStrings.groups`: «Contenido» (quest guides, achievement pages, metalogros, Dofus guides, checklists, standalone pages, class pages («Clases»), dungeon pages («Mazmorras»), and the «Índice de guías de Dofus» and «Índice de checklists» globals), «Imágenes» (media), «Datos del juego» (quests, items, monsters, dungeons, NPCs, subareas, achievement categories, achievements and «Refrescos de datos») and «Ajustes» (redirects, panel accounts, and the «Ajustes del sitio», «Portada e índices» and «Navegación» globals). The game data group lost its «(solo lectura)» suffix when quests, items, monsters, dungeons, NPCs and achievements gained the editable «Corrección de Torre» group (see [Torre corrections to DofusDB data](../data/torre-corrections.md)); their DofusDB fields stay read-only. Subareas are the other exception: an admin edits only their zone background («Fondo de la zona» and «Mapa del fondo»), and `scopeSubAreaWrite` puts every other field back to its saved value on a panel update (see [Zone background](../frontend/zone-background.md)).
+- **Collection groups.** Each collection still names its Payload group through `panelStrings.groups`, in the order of the `collections` array in `src/payload.config.ts` (the dashboard and the tests rely on it), though the side menu now arranges entries by task (see [The menu by task](#the-menu-by-task)): «Contenido» (quest guides, achievement pages, metalogros, Dofus guides, checklists, standalone pages, class pages («Clases»), dungeon pages («Mazmorras»), and the «Índice de guías de Dofus» and «Índice de checklists» globals), «Imágenes» (media), «Datos del juego» (quests, items, monsters, dungeons, NPCs, subareas, achievement categories, achievements and «Refrescos de datos») and «Ajustes» (redirects, panel accounts, and the «Ajustes del sitio», «Portada e índices» and «Navegación» globals). The game data group lost its «(solo lectura)» suffix when quests, items, monsters, dungeons, NPCs and achievements gained the editable «Corrección de Torre» group (see [Torre corrections to DofusDB data](../data/torre-corrections.md)); their DofusDB fields stay read-only. Subareas are the other exception: an admin edits only their zone background («Fondo de la zona» and «Mapa del fondo»), and `scopeSubAreaWrite` puts every other field back to its saved value on a panel update (see [Zone background](../frontend/zone-background.md)).
 - **Hidden until it means something.** Every collection sets `hideAPIURL: true`. With one locale, `src/app/(payload)/custom.scss` hides the locale switch (`.localizer` and the header's `.localizer-button`, which pushed a guide form 76px past a phone screen) and the «— Español» suffix of localized fields; `tests/unit/admin-panel-config.test.ts` fails if a second locale is added without removing that rule. The header breadcrumb (`.app-header__step-nav-wrapper`) shrinks and clips on a phone instead of pushing the account button off screen.
 - **Branding.** `PanelBrand.tsx` replaces Payload's logo and icon with the Torrente Arcano emblem and adds a welcome above the login form; the panel uses the site's icons and a title suffix.
 - **A line per collection.** `withPanelDescriptions` (`src/lib/admin/panel-guide.ts`) puts one plain sentence above each collection's list saying what it holds.
+- **Look.** `src/app/(payload)/_panel-look.scss` (imported by `custom.scss`) sets Lexend, the site's UI font, on what is interface (titles, menu, buttons, labels, tabs and table headers) and rounder corners on buttons, fields and cards; the text Torre writes keeps Payload's system font. `_panel-nav.scss`, `_panel-route.scss` and `_panel-guide.scss` style the menu, the achievement route editor and the panel guide.
+
+## The menu by task
+
+`admin.components.Nav` in `src/payload.config.ts` replaces Payload's side menu with `PanelNav` (`src/components/admin/panel-nav/PanelNav.tsx`). It keeps Payload's pieces (`NavWrapper` for the phone drawer, `NavHamburger` and `Logout`) and shows the same entities Payload would: `pickNavEntities` keeps the visible collections and globals the account can read and drops those with `admin.group: false`, so hiding something still works. Only the arrangement changes, through the pure `buildPanelNav` (`src/lib/admin/panel-nav.ts`), which sorts by what Torre does:
+
+| Section | Entries |
+|---|---|
+| (top) | «Pendiente», the dashboard, active only on `/admin` itself |
+| «Escribir» | quest guides, achievement pages, metalogros, Dofus guides and checklists, each with its icon, then the fold «Más páginas» (class pages, dungeon pages, standalone pages and the two index globals) |
+| «Recursos» | media, then the fold «Datos de DofusDB» (quests, achievements, items, monsters, dungeons, NPCs, subareas, achievement categories and «Refrescos de datos») |
+| «Otros» | anything in no list, with Payload's name and in config order, so nothing is lost |
+| (footer) | the fold «Ajustes» (the three site globals, redirects and panel accounts) and the panel guide at `/admin/guia` |
+
+A fold opens on its own only when the open page is inside it (`isActivePath`). Labels come from `navStrings` (`src/lib/admin/nav-strings.ts`), falling back to Payload's. `PanelNavClient` renders the folds and the active entry.
+
+### The panel search
+
+The menu's «Buscar en el panel» button (`PanelSearch.tsx`) opens a dialog (`PanelSearchDialog.tsx`), also with Ctrl K (⌘ K on a Mac) or «/» outside a field. The dialog waits briefly after typing, asks `GET /api/panel-search?q=` (`src/endpoints/panel-search.ts`) and moves through the results with the arrow keys.
+
+The endpoint answers 401 without a panel account and otherwise reads as that account, so what it cannot read does not show, with `Cache-Control: no-store` because drafts change on every save. It keeps the first 80 characters of the query (`SEARCH_MAX_LENGTH`) and matches every word, ignoring accents and case, against achievement pages, quest guides, metalogros, Dofus guides, checklists, standalone pages, class pages and dungeon pages, drafts included, each result with its state («borrador», «en preparación», published). It also lists quests of achievement pages that have no guide yet («Misiones sin guía», up to `UNGUIDED_CAP`), «Crear» shortcuts to the create view of each collection the account can create, and an «Ir a» shortcut to the panel guide. Results come grouped in a fixed order, at most five per group (`SEARCH_LIMITS`). The collections are read whole: a cap per collection left out the guides past the first thousand in alphabetical order, whose quests then showed as without a guide. A group that fails is logged and comes back empty without breaking the others. Without a query only the shortcuts show.
+
+### List columns
+
+Two `ui` fields add columns to lists without storing anything, rendered by server cells in `src/components/admin/list-cells/ListCells.tsx` that read as the viewing account once per request (React `cache`) for every row; their pure logic is `src/lib/achievements/list-columns.ts`:
+
+- `achievement-pages` → «Misiones con guía» (`GuideCoverageCell`): «3 de 7», the page's distinct quests with a published guide, with a bar.
+- `quest-guides` → «Logro» (`GuidePlaceCell`): the first achievement page that holds the guide's quest and where, «El monárquico · paso 4 · vía No traidor», read from each page's latest draft, or «Sin logro».
 
 AGENTS.md prefers admin config over custom components. The custom ones live in `src/components/admin/`, with their strings and pure logic in `src/lib/admin/`; adding one requires `pnpm generate:importmap`:
 
@@ -71,13 +115,16 @@ AGENTS.md prefers admin config over custom components. The custom ones live in `
 | `CopyValueDescription.tsx` | A checklist step's identifier | A copy button, so Torre can paste a stepId into «Pasos que termina» |
 | `LockedOnceSavedText.tsx` | A checklist prerequisite's key | Editable in a new row, read-only once saved |
 | `PanelBrand.tsx` | Login and navigation | Logo, icon and login welcome |
-| `Dashboard.tsx`, `PanelGuide.tsx`, `PanelGuideNavLink.tsx` | `/admin` and `/admin/guia` | The «Pendiente» dashboard and the panel guide |
+| `Dashboard.tsx`, `PanelGuide.tsx` | `/admin` and `/admin/guia` | The «Pendiente» dashboard and the panel guide |
+| `panel-nav/` | The side menu | The menu by task and the panel search (above) |
+| `list-cells/ListCells.tsx` | Achievement page and quest guide lists | «Misiones con guía» and «Logro» columns (above) |
+| `achievement-route/`, `quest-picker/` | An achievement page's quests; a quest guide's quest | The route editor and the quest picker (see [Achievement data model](../achievements/achievement-data.md) and [Panel dashboard and editing aids](panel-editing-aids.md)) |
 | `PublishStatus.tsx` | Sidebar of editorial documents | The one-line publish status |
 | `StepOutline.tsx`, `StepRefField.tsx`, `StopObjectiveField.tsx` | A checklist's steps | Reorder steps; pick steps by name and stop objectives by text |
 | `ColorField.tsx` | Color fields | A color picker in front of Payload's text field |
 | `PanelA11y.tsx` | Provider around the panel | Names for Payload controls that have none |
 
-The last five are described in [Panel dashboard and editing aids](panel-editing-aids.md).
+The dashboard, the panel guide, `PublishStatus`, the step fields, `ColorField` and `PanelA11y` are described in [Panel dashboard and editing aids](panel-editing-aids.md).
 
 ## Roles
 
@@ -132,4 +179,5 @@ Some fields break data when edited (A-23). Each says why in its help text (`pane
 - `tests/integration/delete-references.test.ts`: the delete guard across collections, drafts and prose.
 - `tests/integration/field-locks.test.ts`: `lockedOnceSet` and the prerequisite key.
 - `tests/unit/delete-guard.test.ts`, `admin-references.test.ts`, `admin-locked-row.test.ts`, `admin-row-labels.test.ts`, `admin-slug-problem.test.ts`, `admin-components.test.tsx` and `admin-panel-config.test.ts`: the pure pieces and the config.
-- `tests/e2e/panel.spec.ts` and `tests/e2e/panel-papeles.spec.ts`: the panel in a browser, including the roles.
+- `tests/unit/panel-nav.test.ts`, `tests/unit/panel-search.test.ts`, `tests/integration/panel-search.test.ts`, `tests/unit/list-columns.test.ts` and `tests/unit/list-cells.test.tsx`: the menu model, the search (including odd queries) and the list columns.
+- `tests/e2e/panel.spec.ts`, `tests/e2e/panel-papeles.spec.ts` and `tests/e2e/panel-navegacion.spec.ts`: the panel in a browser, including the roles and the menu with its search.

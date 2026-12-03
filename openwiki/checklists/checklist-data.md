@@ -41,7 +41,7 @@ sources:
 generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Checklist data and import

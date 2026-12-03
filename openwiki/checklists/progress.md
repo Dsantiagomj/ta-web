@@ -36,10 +36,10 @@ sources:
     resource: repo://tests/unit/checklist-progress-todos.test.ts
   - id: openwiki-source-55947691b7d12812838f6571
     resource: repo://tests/unit/checklist-progress.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Checklist progress engine
@@ -88,10 +88,10 @@ A quest shows as done, in this order of precedence:
 1. done in this step, which can be undone here;
 2. done in another step: «Hecha en el paso N»;
 3. required as finished by another quest that is done: «La pide “Y”»;
-4. its step is marked done;
-5. done in another checklist and not here: «Hecha en la checklist del Dofus X».
+4. done in another checklist and not here: «Hecha en la checklist del Dofus X», even when its step is marked here;
+5. its step is marked done, which can be undone.
 
-Only the first four can lock a quest. A quest done in another checklist is not locked (`QuestState.elsewhere` carries that checklist's name, or `null` when unknown, and `progress-ui` shows it as «Hecha en la checklist del Dofus X», or «Hecha en otra checklist»): the visitor can unmark it here. Progress is one store, so unmarking it removes it everywhere, and when the other checklist's step that recorded it is marked, that step is unmarked too, as if the visitor had unmarked the quest there.
+Only the first three can lock a quest. A quest done in another checklist is not locked (`QuestState.elsewhere` carries that checklist's name, or `null` when unknown, and `progress-ui` shows it as «Hecha en la checklist del Dofus X», or «Hecha en otra checklist»): the visitor can unmark it here. Progress is one store, so unmarking it removes it everywhere, and when the other checklist's step that recorded it is marked, that step is unmarked too, as if the visitor had unmarked the quest there.
 
 What was recorded under the checklist's old id (`nebuloso`) counts as this checklist.
 
@@ -106,7 +106,9 @@ Two more ways make a quest finished without being stored:
 
 **Percentage.** `progressPct` adds, for each marked step, its weight, and for each unmarked step the share of each finished quest. It rounds to one decimal and clamps: 100 only when every step is marked, 0 only with nothing done, otherwise between 0.1 and 99.9. `tests/unit/checklist-progress-parity.test.ts` checks that the real Nebuloso gives the same percentage as the old `silvestre-checklist` calculation for the same progress.
 
-**Reset.** `resetChecklist` erases only what the visitor picks for this checklist (its steps and the quests it finished, its prerequisites, its items) and never touches other checklists. Which items belong to this checklist is `ownedInChecklist`: an item marked for one of its steps, or an item of its «Objetos» totals (`wholeKeys`) marked whole or for its prerequisites (`#pre`). Before 2026-11-29 the prerequisites' items survived a reset of the items; the reset dialog's count uses the same function, so it matches what is erased.
+**Steps finished elsewhere.** A step whose mandatory quests were all finished in another checklist (the Silvestre's quests inside the rush) would never be marked, because no click here runs `complete`. `markFinishedSteps` fixes that whenever progress is read (on load, after a `storage` event from another tab and when a backup is restored): every step never touched (no entry in `steps`) with all its mandatory quests finished is marked as if its last quest had been finished here, with `auto: true` on its entry, and the store is written back when it changed. A step marked that way goes back to never touched when its quests stop being finished (unmarked in the other checklist), and the stops it left finished go with it, while what the visitor marked by hand in the step stays. A step marked or unmarked by hand keeps its state, a step without quests is never marked this way, and with nothing to change the function returns the same object.
+
+**Reset.** `resetChecklist` erases only what the visitor picks for this checklist (its steps and the quests it finished, its prerequisites, its items) and never touches other checklists. Resetting the steps writes each one as unmarked by hand rather than deleting it, so quests finished in another checklist do not mark them again on the next load. Which items belong to this checklist is `ownedInChecklist`: an item marked for one of its steps, or an item of its «Objetos» totals (`wholeKeys`) marked whole or for its prerequisites (`#pre`). Before 2026-11-29 the prerequisites' items survived a reset of the items; the reset dialog's count uses the same function, so it matches what is erased.
 
 ## Souls progress
 

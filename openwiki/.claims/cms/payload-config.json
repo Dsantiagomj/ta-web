@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5df3a23c9fbe350eed63ca0e1db9462cd59599759c24820f72c9ce93edbaae2f",
+  "pageVersion": "sha256:cb22648571e998bd4ab0fcd9ba2ed80ca41342fe1074726fc8763f0613130156",
   "claims": [
     {
       "id": "claim_35fde34cdf674edca408fee7ff5d2483",
-      "statement": "src/payload.config.ts configures the admin user collection, the import map base directory, the panel branding, dashboard, panel guide and accessibility provider, twenty collections in menu order, the DofusGuidesIndex, ChecklistsIndex, SiteSettings, IndexTexts and Navigation globals, the Lexical editor, the health, ready, guide search index, DofusDB values and game data refresh endpoints, Spanish-only i18n with overridden strings and localization, PAYLOAD_SECRET, the generated types output file, sharp and the media storage plugin.",
+      "statement": "src/payload.config.ts configures the admin user collection, the import map base directory, the panel branding, dashboard, panel guide, custom menu and accessibility provider, twenty collections in menu order, the DofusGuidesIndex, ChecklistsIndex, SiteSettings, IndexTexts and Navigation globals, the Lexical editor, the health, ready, guide search index, DofusDB values, game data refresh and panel search endpoints, Spanish-only i18n with overridden strings and localization, PAYLOAD_SECRET, the generated types output file, sharp and the media storage plugin.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L48-L165",
-          "version": "repo-lines-v1:sha256:5f1442727d6744cf226566f7e1a7b8b4cdaacee5fb9ae6384d6632de9bcf1cb6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ODI3ZWU0ZGNjM2NjNDZkOGQ1NDY4NTNiZjVkYTkxYmM4M2VhNzFjYjlhY2VlM2ZlODJkMTlkMTcyYzAzODU0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNWVhYmYzODkxMzIyZDBjMzE1NTQ5NGQ1YmYyNTk0MTE4ZDM1YmEwYmZhZTRkYWQyODM5NDA3MWQ5N2Q5N2FiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/payload.config.ts#L48-L169",
+          "version": "repo-lines-v1:sha256:4fdc162392d80217b9ce01e5494c727393a43c12ad200d5954e76599332ec8e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzMjE0MDNhNjQ1OTBmYzU0MzYyZjMxM2UxZTA3Mzg4OTE2OWJlZTNmZTg1Y2Y5NzMxNTIxNWIxOWM1NGM5YmUzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -54,11 +54,11 @@
     },
     {
       "id": "claim_0788bbcfc16141f2be648685d5c9d452",
-      "statement": "The generated admin import map registers the project's QuestAutofill, SummaryNote, DofusDbNote and DofusDbFill components, the panel components from src/components/admin including the validated text fields, GameDataRefresh, ZoneBackgroundButton and TablePaste, the Lexical rich text field, cell, diff and client feature components including BlocksFeatureClient, Payload's CollectionCards and the S3 client upload handler.",
+      "statement": "The generated admin import map registers the project's QuestAutofill, SummaryNote, QuestContext, QuestPickButton, DofusDbNote and DofusDbFill components, the panel components from src/components/admin including the validated text fields, GameDataRefresh, ZoneBackgroundButton, TablePaste, PanelNav, the list cells and the achievement route editor, the Lexical rich text field, cell, diff and client feature components including BlocksFeatureClient, Payload's CollectionCards and the S3 client upload handler.",
       "evidence": [
         {
-          "resource": "repo://src/app/(payload)/admin/importMap.js#L1-L120",
-          "version": "repo-lines-v1:sha256:972dfdf28557766e0f15ff6a58ccb2f157e82ca7c4f737cc89b3bcad38e3baef:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNTBjZjlhNTE2ZjA2NzY3YmU0OGFlN2E3NDBiMmU4ZDkyMmRmZDJjNmVhZGFkNTk3MmU3MDg3NjlhNTUyZTdmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/(payload)/admin/importMap.js#L1-L132",
+          "version": "repo-lines-v1:sha256:a5cf26dd293604b261ecec680d1eddf747257a2ed38dc3081b988eb7d5b74be6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjOGJhZThiZjUwODBkZTMzNDdkNWQ1ZTc0NDQzNzk5NmMzZTEzN2VmYzQ3OTZhNGZmMTUzYTY0OTA2ZWQwYjljIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -77,8 +77,8 @@
       "statement": "next.config.ts wraps the config with withPayload using devBundleServerPackages false, sets a webpack extensionAlias mapping .js to TypeScript sources, and pins the Turbopack root.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L16-L36",
-          "version": "repo-lines-v1:sha256:a0a6987e1897b48bab7c2df9f6682c282c1a952fd6bd3e28faad43b5d1ced30b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkOTdlMTU2Y2RjN2Q3YjE1ODExMzQyYTNhYjk5MGJkZmZiZDRkM2JkYzRjNWZlOWU0ZjVmMWNiYzAwZTg5MDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlYWZlZDAzMmIxNzZjODlhOWVhOWIzNmYzYmY3ZjE4YzNkNWRmMzQwZTFiNDc3ZDIzOTBiNjY0Y2E3MTA4NzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxNTU1MDBiODVkYjNkYTYyOTkxYWE1ODg4N2M3NTU2OTk1OThmYmVjYjYwYmM2OWI3MjFhZjc4Y2RiOTE3ZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwNjZiZjUxN2IzMDI2YTRmODA5MzZlNGQ5ZGQ0ZTk4NjM0M2VlZTJmOTU1MTRkNjk3NDM5MjE0MDc3ZGVkYWEifQ"
+          "resource": "repo://next.config.ts#L26-L44",
+          "version": "repo-lines-v1:sha256:9ddf3d9c86916fd18dc8cc4c8021b68d1c21e7b79c561c2f6088e867f5e90c02:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmY2Q2Mzg3NjllZTYyMTNkZjlhMzBhZGUyODIzNTc2ZTVjZjg0M2RlNmVlZWNmNWU5YWY5ZDQyMGZhZDIzOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlYWZlZDAzMmIxNzZjODlhOWVhOWIzNmYzYmY3ZjE4YzNkNWRmMzQwZTFiNDc3ZDIzOTBiNjY0Y2E3MTA4NzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3ZmM2ZWFmY2RlYzA5YzMxM2YxODljNmUwZDM4YWQ1NTBlMmM5ZjY1M2QwMjdmMmU5MDY3NmFlODM1MTFkNjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwNjZiZjUxN2IzMDI2YTRmODA5MzZlNGQ5ZGQ0ZTk4NjM0M2VlZTJmOTU1MTRkNjk3NDM5MjE0MDc3ZGVkYWEifQ"
         }
       ]
     },
@@ -188,11 +188,11 @@
     },
     {
       "id": "claim_11ec64e25d794c608d976238a863d1ed",
-      "statement": "The admin components config replaces the dashboard view with Dashboard, adds the PanelGuide view at /guia with a nav link after the menu, and mounts PanelA11y as a provider.",
+      "statement": "The admin components config replaces the dashboard view with Dashboard, adds the PanelGuide view at /guia, replaces Payload's side menu with PanelNav, and mounts PanelA11y as a provider.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L61-L69",
-          "version": "repo-lines-v1:sha256:dff5205c549b529309f8f5ad4208b876829634d7ccca691142d888df6a7f3369:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDI3YTJkNzJlN2VkOTM1NWUxYTRjZGMyN2VlMWM1MTU4OTE4MjM2ZDJhMzQ5Y2EwMzEwYTM3MTQ3MTA0MTE1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODZlMzcxMTIwNGVlMTIwMzVkYmE1ZmFhMjYxNDE4MTNlNTdiODZhNDM0ODk1NDRkZDk0N2Y0MGU3YTc4MmU2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTg0YzEyYTg4MjFlNDY1ZmIyOTMyNDEzYjcxZDhlZDViY2NiMWZkNDZjMzdjMGIwZTI2ZGJjODliNDI1MzMyZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjkxNWM4ZTk2ZDk0NGY0N2VjNWU2MGNiNTg1NjQ0OGNlMzVlYmY2MmFmOWRiNTZhMWQyNDkzNWUwZjFjYTY1YSJ9"
+          "resource": "repo://src/payload.config.ts#L70-L81",
+          "version": "repo-lines-v1:sha256:ea66a895c500d6ddbba8a53e2a3f9e67a3c992d540624d9430cec237e01d1315:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZWNjNTc5YzM5MzRmOGNmMmQ3ZTM3NTQxOTc1MTY0MjVmYzNiNDMzMTg3Yzg0Yzc4ZmYwZWVhMDY3NmMzMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmMGZhZjRhOWRlNGRiZmU1MDVjM2UwYWMxMGM1NDA2MGNjMGUzNWZkYjQ3ZDA4ZDE3YTZkYWRjZDEyOTQ0NjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmM2Y2YThjYTFkMzYwMGRhM2I0MWU0OTA2NTU2YzI5MWM0MWNmOGNlMzgzZWVjZTNhYjZmOWI5NmRjMDdhZTQifQ"
         }
       ]
     },
@@ -233,6 +233,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-20T11:20:16.585Z"
+    "at": "2026-12-03T11:00:26.677Z"
   }
 }

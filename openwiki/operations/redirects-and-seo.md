@@ -1,7 +1,7 @@
 ---
 type: operations
 title: Legacy redirects, sitemap and robots.txt
-description: How old Squarespace URLs are answered with a 301, 307 or 410 by src/proxy.ts from one validated table, how the generated stubs section is rebuilt, what /sitemap.xml lists and how it is cached, and what robots.txt says in each environment.
+description: How src/proxy.ts sends the bare domain to www, answers old Squarespace URLs with a 301, 307 or 410 from one validated table and unknown addresses with an uncached 404, how the generated stubs section is rebuilt, what /sitemap.xml lists and how it is cached, and what robots.txt says in each environment.
 tags: [seo, redirects, proxy, sitemap, robots, cutover]
 sources:
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
@@ -36,6 +36,8 @@ sources:
     resource: repo://src/lib/redirects/cache.ts
   - id: openwiki-source-ccfbe498557680796b2d7513
     resource: repo://src/lib/redirects/gone-page.ts
+  - id: openwiki-source-b8d4f279e5701176cf6805d4
+    resource: repo://src/lib/redirects/known-slugs.ts
   - id: openwiki-source-c60c97b53b228e22a84074aa
     resource: repo://src/lib/redirects/legacy-urls.json
   - id: openwiki-source-259062e53093f9093f8068ab
@@ -52,6 +54,8 @@ sources:
     resource: repo://src/lib/seo/read-sitemap.ts
   - id: openwiki-source-f2cbd23a46d400c9ec031b6b
     resource: repo://src/lib/seo/sitemap.ts
+  - id: openwiki-source-a02ad5732395a77e7898a0c9
+    resource: repo://src/lib/site/canonical-host.ts
   - id: openwiki-source-d7984cca81aea65b0b072b91
     resource: repo://src/lib/site/live-slugs.ts
   - id: openwiki-source-2e24cfbb628a19f71e2bf154
@@ -66,10 +70,14 @@ sources:
     resource: repo://tests/integration/lost-letter-slugs.test.ts
   - id: openwiki-source-a1af73d9f0a035c2bd1e32e3
     resource: repo://tests/integration/slug-redirects.test.ts
+  - id: openwiki-source-3d30092a8434bc7a5696b17c
+    resource: repo://tests/unit/canonical-host-proxy.test.ts
   - id: openwiki-source-ce5bd0fd9f05fa81040e778e
     resource: repo://tests/unit/legacy-redirects-proxy.test.ts
   - id: openwiki-source-76b373a8d442ad4c95cdc9d3
     resource: repo://tests/unit/lost-letters.test.ts
+  - id: openwiki-source-682b4ae84c67d5f34ac5396f
+    resource: repo://tests/unit/proxy-unknown-slug.test.ts
   - id: openwiki-source-0c8031c037c760eff8d2923b
     resource: repo://tests/unit/redirect-table.test.ts
   - id: openwiki-source-299f708a96902b808ff05ee6
@@ -80,10 +88,10 @@ sources:
     resource: repo://tests/unit/slug-redirects.test.ts
   - id: openwiki-source-bdd83d0bfa58ad00bbe25676
     resource: repo://tests/unit/stub-redirects.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Legacy redirects, sitemap and robots.txt
@@ -128,10 +136,16 @@ The rules, also in AGENTS.md (Redirects):
 
 ## How the proxy answers
 
-`src/proxy.ts` runs on every request (no `matcher`). `legacyResponse` looks the path up:
+`src/proxy.ts` runs on every request (no `matcher`) and tries three answers in order (see [Request pipeline](../architecture/request-pipeline.md)):
+
+1. **Bare domain.** `canonicalHostRedirect` (`src/lib/site/canonical-host.ts`) answers a 301 to the same path and query on `www` when the request reached `torrentearcano.com` (read from `X-Forwarded-Host`, else `Host`) and the public origin is on `www`. The path is appended to the origin, never resolved against it, so `//other.com` or `/\other.com` cannot change the host; an origin without `www` (dev, tests) never redirects. `tests/unit/canonical-host-proxy.test.ts` covers it.
+2. **The legacy table** (below).
+3. **Unknown addresses.** Because `/[slug]` is ISR and Next would store a 404 for every invented address, `classifyPath` (`src/lib/redirects/known-slugs.ts`) sends what can be no page (`/zz.php`, `/a/b/c`, `/checklists/x`) straight to `/no-existe`, an uncached 404 with the site layout, and asks `/slug-conocido` about a possible `/<slug>` or `/<slug>/og`; only a definite `known: false` is rewritten, and any lookup failure lets the request through. `tests/unit/proxy-unknown-slug.test.ts` covers it.
+
+For the legacy table, `legacyResponse` looks the path up:
 
 - **Moved (301 or 307).** A redirect to the target on the public origin, `siteUrl(process.env, request.nextUrl.origin)` from `src/lib/site/origin.ts`, because behind Railway's proxy the request only knows the internal host. The old query string is dropped; the target keeps its anchor.
-- **Gone (410).** A short Spanish HTML page written by `gonePage(mode, theme)` (`src/lib/redirects/gone-page.ts`): «Esta página ya no existe», a line saying the address belonged to the old site, and «Volver a la portada» as the filled primary button. It is left aligned with the site's side margins, not a centered column, and uses the system fonts. The proxy writes it without going through Next, so it is standalone HTML with its CSS inline and no stylesheet, font or script. Its colors (`GONE_COLORS`: background, ink, secondary ink, button and button ink) are those of the visitor's free theme and mode, read from the `ta-theme` and `ta-mode` cookies: Amakna dark without cookies, and Amakna for an Ocre cookie, as on the rest of the site without the entitlement. `tests/unit/legacy-redirects-proxy.test.ts` checks they still match each free theme in `theme.css`.
+- **Gone (410).** A short Spanish HTML page written by `gonePage(mode, theme)` (`src/lib/redirects/gone-page.ts`): «Esta página ya no existe», a line saying the address belonged to the old site, and «Volver a la portada» as the filled primary button. It is left aligned with the site's side margins, not a centered column, and uses the system fonts. The proxy writes it without going through Next, so it is standalone HTML with its CSS inline and no stylesheet, font or script. Its colors (`GONE_COLORS`: background, ink, secondary ink, button and button ink) are those of the visitor's free theme and mode, read from the `ta-theme` and `ta-mode` cookies: Amakna dark without cookies or with an unknown theme. All five themes, Ocre included since 2026-12-02, are free and have their colors. `tests/unit/legacy-redirects-proxy.test.ts` checks they still match each free theme in `theme.css`.
 - **Not in the table.** The request continues to its page.
 
 In the dev environment the proxy then adds the `noindex` header to every response, redirects and 410s included (see [Dev environment: public, never indexed](dev-gate.md)). The lookup is one `Map` read per request and never touches the database.
@@ -154,9 +168,9 @@ The 2026-11-02 crawl found 166 empty stub pages (`CRAWLED_STUBS` in `scripts/red
    - `gone`: an achievement with no page to wait for, a quest that no achievement of ta-web asks for, or a name that matches nothing, so `410`; the report gives each reason its own group;
    - `ambiguous`: the name matches several achievements, so no row and a report naming the candidates, for Torre to pick one in `STUB_OVERRIDES`;
    - `skipped`: the slug is already a ta-web document or is in another section.
-3. `stubsSection` writes the redirects with `permanent: false` (307), plus the 410s, and prints a report of what went where. `--dry-run` writes nothing.
+3. `stubsSection` writes the redirects, with `permanent: false` (307) before the cutover, plus the 410s, and prints a report of what went where. `--dry-run` writes nothing.
 
-Rerun it after Torre publishes achievement pages. On cutover day it runs against production with `--cutover`, which drops `permanent: false` so the stub redirects become 301. `tests/unit/stub-redirects.test.ts` covers the matching, the outcomes, the section and the report.
+Rerun it after Torre publishes achievement pages. On cutover day it ran against production with `--cutover`, which drops `permanent: false`, so since the cutover (2026-12-01) the committed stubs section has no `permanent` flag and its redirects are 301. `FILLED_STUBS` lists the stubs Torre filled as quest guides, found by the inventories of 2026-11-18 and 2026-11-30. `tests/unit/stub-redirects.test.ts` covers the matching, the outcomes, the section and the report.
 
 ## Torre's links to his own site
 
@@ -206,14 +220,15 @@ The home page also sets its canonical URL to `/`, without the query string.
 ## Tests
 
 - `tests/unit/redirect-table.test.ts`: `buildLegacyTable` (301 and 410 merged across sections, 307 with `permanent: false`, repeated sources, chains, non-slug sources, reserved routes, off-site and backslash or whitespace targets), `loadLegacyTable` falling back to an empty table, `isLegacySource`, `legacyKey`, `lookupLegacyUrl`, and the real file: it builds, each section has a description, the hubs and metalogros go where expected with 301 (the koalaks metalogro to its corrected anchor), the stubs use 307 or 410, a pending stub has no row, and pages still on Squarespace are not redirected.
-- `tests/unit/legacy-redirects-proxy.test.ts`: the proxy's 301 without the query and with the public origin, the stub's 307, the metalogro anchor, case and trailing slash, the 410 page, pass-through, `noindex` on redirects in dev, and the 410 page's standalone markup, left alignment, system fonts, filled primary button and colors of each free theme in both modes, Amakna dark by default, following the visitor's theme and mode, and Amakna for Ocre.
+- `tests/unit/canonical-host-proxy.test.ts` and `tests/unit/proxy-unknown-slug.test.ts`: the bare domain's 301 to `www` (path and query kept, no host change through `//` or `\`, nothing without `www` in the origin) and the uncached 404 for addresses that can be no page or whose slug is unknown.
+- `tests/unit/legacy-redirects-proxy.test.ts`: the proxy's 301 without the query and with the public origin, the stub's 301 since the cutover, the metalogro anchor, case and trailing slash, the 410 page, pass-through, `noindex` on redirects in dev, and the 410 page's standalone markup, left alignment, system fonts, filled primary button and colors of each free theme in both modes, Amakna dark by default, following the visitor's theme and mode, and Amakna for Ocre.
 - `tests/unit/stub-redirects.test.ts`: stub matching and the generated section.
 - `tests/unit/lost-letters.test.ts`: `lostLetterFix` (the «ñ», «ü» and «ç», a hand-picked prefix, several words, slugs already right or hand-picked, other accents untouched, no title) and `lostLetterForm`.
 - `tests/integration/lost-letter-slugs.test.ts`: the report without changes, hand-picked slugs not listed, a conflict with another page, a published page republished with a redirect from its old slug, a row to the old slug repointed, a never-published draft left alone, a pending draft changed, a metalogro changed without a row, `--only`, and a rerun changing nothing.
 - `tests/unit/slug-redirects.test.ts` and `tests/integration/slug-redirects.test.ts`: following chains and loops, row validation, when a save moves an address, and the hooks writing, updating and releasing rows on real publishes.
 - `tests/unit/sitemap.test.ts`: the entries (home, indexes, published pages), drafts and «En preparación» left out, no panel or API, per-page and per-index dates, no table sources, no duplicates.
 - `tests/unit/robots.test.ts`: `robotsFor` in and out of dev, the sitemap pointer and the production failure without `NEXT_PUBLIC_SITE_URL`.
-- `tests/e2e/redirecciones.spec.ts`: a hub's 301, a metalogro landing on its panel, a published stub's 307, the 410 page, a stub with no page (410) and one whose page is in preparation (404), `/sitemap.xml` without drafts, the panel or the API, `robots.txt` pointing at the sitemap, the home page's canonical URL, and a changed slug answering a 308 to its new address, which opens its page.
+- `tests/e2e/redirecciones.spec.ts`: a hub's 301, a metalogro landing on its panel, a published stub's 301 since the cutover, a stub Torre filled as a guide waiting for its guide, the 410 page, a stub with no page (410) and one whose page is in preparation (404), `/sitemap.xml` without drafts, the panel or the API, `robots.txt` pointing at the sitemap, the home page's canonical URL, and a changed slug answering a 308 to its new address, which opens its page.
 
 ## Related pages
 

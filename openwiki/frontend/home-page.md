@@ -6,8 +6,10 @@ tags: [frontend, home, search, islands, performance, images]
 sources:
   - id: openwiki-source-08041eccd454d12ff003046d
     resource: repo://scripts/build-home-images.ts
-  - id: openwiki-source-aafaf952c3fb594c6ce91656
-    resource: repo://src/app/(frontend)/page.tsx
+  - id: openwiki-source-8b054a832ae70e24221792f3
+    resource: repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx
+  - id: openwiki-source-93873b18f46661549e12a3c0
+    resource: repo://src/app/(frontend)/index-route.ts
   - id: openwiki-source-e662deaf5fc4b6bc8b7128a5
     resource: repo://src/app/(frontend)/site-data.ts
   - id: openwiki-source-382f77fb14b472e2e42a644e
@@ -46,15 +48,15 @@ sources:
     resource: repo://tests/unit/home-sections.test.tsx
   - id: openwiki-source-a2796d58a6f59336ef40d234
     resource: repo://tests/unit/site-live.test.ts
-generated: { by: "claude-code", at: "2026-12-01T11:09:53.569Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-01T11:09:53.569Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Home page
 
-`src/app/(frontend)/page.tsx` renders the home page (DESIGN.md, Layout: Home). It is a server component; its only client island is the hero's quest search. Its styles are in `src/components/home/home.css`. Its `metadata` sets the canonical URL to `/`, without the query (`?directo=…`); the title and description come from the layout, which takes them from «Ajustes del sitio». The page reads the «Portada e índices» texts, «Ajustes del sitio» and «Navegación» on the server alongside its data and passes each section its texts (`home.*`) and Torre's links (`socials`): the hero, the areas, the tour, the checklists section and the author section show what Torre wrote in the panel, falling back to `indexTextDefaults.home` and `siteSettingsDefaults` when rendered without them, and the areas get the sections of «Navegación» (see [Site settings, index texts and navigation](../cms/site-copy.md)). This adds no JavaScript. It also renders the site's `WebSite` JSON-LD with a `SearchAction` that points search engines at `/buscar?q=` (`websiteJsonLd`, see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
+`src/app/(frontend)/[[...inicio]]/page.tsx` renders the home page (DESIGN.md, Layout: Home). It is a server component; its only client island is the hero's quest search. It is an optional catch-all route only so the build, which has no database, renders nothing (`noStaticIndex` in `src/app/(frontend)/index-route.ts`), and `onlyIndex` answers 404 for any longer address. The first visit generates the page and Next and Railway's CDN keep it (ISR, `revalidate = 600`); regenerating it only reads the data cache, and what shortens its life is Torre's live state, read again every minute (see [Request pipeline](../architecture/request-pipeline.md)). Its styles are in `src/components/home/home.css`. Its `metadata` sets the canonical URL to `/`; the title and description come from the layout, which takes them from «Ajustes del sitio». The page reads the «Portada e índices» texts, «Ajustes del sitio» and «Navegación» on the server alongside its data and passes each section its texts (`home.*`) and Torre's links (`socials`): the hero, the areas, the tour, the checklists section and the author section show what Torre wrote in the panel, falling back to `indexTextDefaults.home` and `siteSettingsDefaults` when rendered without them, and the areas get the sections of «Navegación» (see [Site settings, index texts and navigation](../cms/site-copy.md)). This adds no JavaScript. It also renders the site's `WebSite` JSON-LD with a `SearchAction` that points search engines at `/buscar?q=` (`websiteJsonLd`, see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
 
 ## Sections
 
@@ -73,7 +75,7 @@ In order:
 
 - **Counts.** `loadSiteCounts()` (`src/app/(frontend)/site-data.ts`) is the same cached read the header uses, so the two never disagree. `countSiteGuides` (`src/lib/site/counts.ts`) counts, as a visitor (`overrideAccess: false`), published quest guides and achievement pages that are published and in state `published`, the same ones the metalogros index links. The read is cached with the `guide-pages` tag and the guide pages' 600-second `revalidate`.
 - **Checklists.** `loadChecklistNav()` (`site-data.ts`) turns the cached checklists read (`loadChecklists`) into menu items with `checklistNavItems`, the same list the header menu and footer use (see [Checklist data](../checklists/checklist-data.md)).
-- **Live state.** `LiveStrip` and `Author` link Torre's Twitch and other channels from «Ajustes del sitio», each opening in a new tab with the screen reader note. Whether he is live comes from Torre's own Cloudflare Worker, which asks Twitch and answers `{"live":false,"channel":…}` with a 120-second cache (`TWITCH_LIVE_URL` in `src/lib/site/live.ts`). `fetchLiveState` asks it with a 2-second timeout and never throws: a network error, a non-2xx answer, broken JSON or a timeout count as not live, and only `live: true` counts as live, with the stream title when the worker sends a non-empty one. `loadLiveState` (`src/app/(frontend)/site-data.ts`) caches the answer with `unstable_cache` for 60 seconds, so a stream that starts shows within about three minutes. The `TWITCH_LIVE_URL` variable changes the worker's address and `off` never asks, which the E2E and Lighthouse servers set (see [Environment configuration](../architecture/configuration.md)). `liveState` returns what the cached read gives; in development or the dev environment `?directo=1` simulates a live stream without asking, and in production it does nothing.
+- **Live state.** `LiveStrip` and `Author` link Torre's Twitch and other channels from «Ajustes del sitio», each opening in a new tab with the screen reader note. Whether he is live comes from Torre's own Cloudflare Worker, which asks Twitch and answers `{"live":false,"channel":…}` with a 120-second cache (`TWITCH_LIVE_URL` in `src/lib/site/live.ts`). `fetchLiveState` asks it with a 2-second timeout and never throws: a network error, a non-2xx answer, broken JSON or a timeout count as not live, and only `live: true` counts as live, with the stream title when the worker sends a non-empty one. `loadLiveState` (`src/app/(frontend)/site-data.ts`) caches the answer with `unstable_cache` for 60 seconds, so a stream that starts shows within about three minutes. The `TWITCH_LIVE_URL` variable changes the worker's address and `off` never asks, which the E2E and Lighthouse servers set (see [Environment configuration](../architecture/configuration.md)). The page passes that cached read straight to `LiveStrip` and `Author`; there is no `?directo=1` simulation any more, because the stored page never reads the request.
 
 ## Hero search
 
@@ -111,6 +113,6 @@ Lighthouse CI measures `/`; see [Performance budgets](../testing/performance-bud
 
 - `tests/unit/home-hero.test.tsx`: the hero (the name one word per line) and its search island markup, `HeroOptions` with one group (no titles) and several (titled groups, option ids continuing across them), and the live strip: Torre's decorative face, the «Ver directo» button with the Twitch icon, the stream title as written or no title line without one, and the Twitch channel from «Ajustes del sitio».
 - `tests/unit/home-sections.test.tsx`: the other sections, including the Classes and Dungeons cards rendered without a link and with «Próximamente», the cards following a «Navegación» with a hidden section and an unticked «Próximamente», and the checklists in the collection's order, only the first three, keyed by slug, without figures, with the legacy note or no link when in preparation.
-- `tests/unit/site-live.test.ts`: the worker's answer (not live, live with or without a title, a non-boolean `live`), the read (non-2xx, broken JSON, a network error, a timeout, no URL with `off`), the worker URL, and `liveState` (`?directo=1` only outside production).
+- `tests/unit/site-live.test.ts`: the worker's answer (not live, live with or without a title, a non-boolean `live`), the read (non-2xx, broken JSON, a network error, a timeout, no URL with `off`), and the worker URL.
 - `tests/integration/site-counts.test.ts`: the counts as a visitor.
 - `tests/e2e/inicio.spec.ts`: the hero; no index request on load, only on focus; one letter versus two; no layout shift; arrows and Enter, including a key pressed while a new list arrives; «Buscar» as the filled, capitalized 3rem button; the veil under the field while the panel is open; the whole placeholder fitting at 1024px; Esc and outside clicks; a click opening a quest; the load error and retry; published achievements found in their own titled group, a preparing one not found, and the arrows crossing from one group to the next; the header button stepping aside; axe (WCAG 2.2 AA) in every search state; Torre not moving on focus; the field and panel on mobile; no horizontal overflow; the missions card matching the header count; each card one link going where the menu goes, and the Classes and Dungeons cards showing «Próximamente» with no link; the guide tour framing; only the first three of the menu's checklists from their collection, without figures, and never a single one alone on the last row; the painted hero already in place on first paint; the author; the compact footer; every image loading; axe on the whole page in both modes; the 2 × 2 cards on mobile.

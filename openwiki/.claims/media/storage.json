@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c952c83fa1fa30efec0914a9c6f1c7cb4d6db7da3cdeca396fe2b3892e4ec798",
+  "pageVersion": "sha256:8a9b0370955a7b12fee9a2159e112cf1f28424afbd1b320132b864f53c496473",
   "claims": [
     {
       "id": "claim_7ea7c2a578564a0784fd3a8664a2173a",
@@ -83,8 +83,8 @@
       "statement": "Without R2 configured, uploads are stored under the media static directory: ./media, or the folder MEDIA_STATIC_DIR names.",
       "evidence": [
         {
-          "resource": "repo://src/collections/Media.ts#L97-L102",
-          "version": "repo-lines-v1:sha256:bcc493904ea44c44d3d9a558481d816bd7baa20ca11eedb309f6ca9c4d9259f0:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmRhMzk5M2E3MzE1ZGQ3NWEyNGZkNDI2OWIyMThmYWJiYjVjZjI1ZDAyMTIzZDZhNTI3MTU3MDhhNDMzODQ2YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWExYzA4MTQ5MDEwZTAwMDZiMGFlODBmMTJlNDU1ZDE2NzE3ZWYzYTE4MDc3MmYwOThlNzc3MmFmNjJmN2VhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
+          "resource": "repo://src/collections/Media.ts#L104-L110",
+          "version": "repo-lines-v1:sha256:78c167fc97ee9d0ed1f34e72d937f295079a0b31e4c2410005b01c91ec21dd5c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmRhMzk5M2E3MzE1ZGQ3NWEyNGZkNDI2OWIyMThmYWJiYjVjZjI1ZDAyMTIzZDZhNTI3MTU3MDhhNDMzODQ2YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzczZjkxMGU3NDUzNmYxYzIzMTAxYmI0NDZjNmIzODNkNjI1MDE2OTI1MmE3MGJhYzdlNmMxNDZlMGRjMjcxZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWExYzA4MTQ5MDEwZTAwMDZiMGFlODBmMTJlNDU1ZDE2NzE3ZWYzYTE4MDc3MmYwOThlNzc3MmFmNjJmN2VhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzA5YTcyYWNiNWJjNmM4YTBhZDk0OWQ3NGJmYzAzN2M3OWI4YzliNWYzNjMxYjQzZTY0ZjUxZWM4ZWM5NjA2ZiJ9"
         },
         {
           "resource": "repo://src/lib/media/static-dir.ts#L10-L17",
@@ -289,10 +289,46 @@
           "version": "repo-lines-v1:sha256:1d0b67e48c496a2dcb04d79854536758f9503964213fb80227f2bf52a97e2fd1:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlZGU3MDZhMjJhZTY1ZWMwMWE0M2FkMDVhOTdmMWIxZWRmMDhiNjZiYWQxM2RkZmExMmViNmJhZTg3Mzg1ZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzZTExMTQzOWExZjUxMjcwMzcyYzAzY2FkMTNkYTZmOWQyOWY0MjY2ZTg5OWQ0ZmQ4M2U0ZWU5MzEyMjA2NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiNGIwZmYxZTVmMDViMDg5OTAyMGVmYjgxYWY5Mzg4ZjdjYjI1ZmYwY2VhNDIxMjQ1YWZiODEwNDdhYzM3YzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5ODMwOWZmNDI0NTQ5YmU3NDZkZGZkMzZjODAxZTRmNTJmOThkYjllMWViYzY4OThjMGNhNDJiMDg4NmNlMzUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_15c62d3916514c3998ac509f84244a5a",
+      "statement": "Media file responses carry Cache-Control public, max-age=86400, stale-while-revalidate=604800 through modifyResponseHeaders, not immutable because regenerating sizes rewrites the same files.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/Media.ts#L109-L115",
+          "version": "repo-lines-v1:sha256:32ae423f934e66b399dc1a8a0d2edec4d708e0abe1a197a4ebf139631e4556c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGFhOTc2NjgxZDRkNzYyYTk5NTFlY2VhYjdiOGMwOWUwZmMzYjA2ODVmMWY2OTAyMDMwM2I4YzZhZTg0ZTkzMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDY5YWJhNWZlMzQ0NWZlZDQzMWE1NGZjYmNiNTA4NTYxNTBmYmQyNjliNTdiMWJiODQyZjJlNmM1OTJkZTIxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
+        },
+        {
+          "resource": "repo://src/collections/Media.ts#L38-L44",
+          "version": "repo-lines-v1:sha256:b21b14a1f3966d26908a3984a6a2e2e3e81820f59a33370bc2aad13eee358c0f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWE1YWQwY2UyNTU2MGEwODExN2UxZDFkYTU3NzZmNDE5NzlmODBmNzEzMzg3MWYxNWVhNjJiNGUyNjY5MDk1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFjZDFkYzU2MWRkNGFjY2Q2MGQzYzZiNjgwYmE3MTU1ZDRlMWZlNjRlOWM5ZjViOTk4MjhhODIzODBkZGY0NCJ9"
+        },
+        {
+          "resource": "repo://tests/unit/media-collection.test.ts#L36-L52",
+          "version": "repo-lines-v1:sha256:53487eb3feb2d21ae4c9850fb5ae2b6ae5f1862034f6964bcf6f99c0f6e9e8ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxZjFiMjk3YTg5ZTkxYWMzZmMwZDNjNmZmNmMxODcxNWRlYjEwY2RlOTA4YWJiYmFhZWU2OGIyZGMxNTFlZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2Y2Y1YmVjYmUxYjVjNzhlNWRiZDUwZTRmZWRiNGIwYTgxZmQ1MDkwNzUwN2NhYjg0YWY0NzQwNWNhNWI5M2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzYWUyNzkwMGQyYTFjYzdlYzg2ZGVmNDQzN2MwNWNlZmFmNGNhMTVlMTRmMGMwYTBhMjg3Y2E5MDY3NGUxNmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_81254124aeff42bfa1a7c85f3c21a176",
+      "statement": "next.config.ts gives /img/* from public the same one-day, week-stale Cache-Control through publicImageHeaders because Next serves public with max-age=0, and it is not immutable because those names carry no hash.",
+      "evidence": [
+        {
+          "resource": "repo://next.config.ts#L24-L25",
+          "version": "repo-lines-v1:sha256:ed5746b9cba42f5f5fb0a291e797c886b794b0105bc40564b2b93920146ef429:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmIzMTA0NmNmNzRlZjBmNGNhMGNhYWY0MTRmZWE0N2Q0MjZjODdkYTM0ZTJmZmU5YWQ1ODYwMzI1NDlkZmZiNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2I2N2I2YzUyNDM5ZDkzYWVjYTJkNmFkZmYwZmVkNjQ2ZTY0ODE1NzllNzU1ZWNmNzIxMmRmYzJmOWJjZWMzNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDU2MzgyNWFkZTY3NGEwYWVmZmU4ZDUyY2UwMDYxOTM1ZmI1M2RhM2ZlN2IzNzZhZWZjZjgxZGYwOTU3NmQ5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjViZGJiMGEyYmM3ODVlMWVjODU4YWZkZjEzMWYxNGRhZWIzZmM2YzZhM2FkYzVlMWExN2NjNWU0OTJiMWMxMyJ9"
+        },
+        {
+          "resource": "repo://src/lib/site/public-image-headers.ts#L1-L18",
+          "version": "repo-lines-v1:sha256:2985d44acfa439f672bee42700e247d879da80d537ec3c62f2fbfcdd3d0bfe4b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/public-image-headers.test.ts#L1-L22",
+          "version": "repo-lines-v1:sha256:78fe8940ba6e7f8b6fc1e2857425ef7c309ceb82ef45be9b60de74f072b9d712:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MDM3NzM4NmIzNjVjOTI0NzIyYzU0MzRhZDQ0ZTk1YzM0YmQ5MGEzZTk4ZjlkMzA5NjdiYmM2ODRkY2Y1ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-30T11:00:23.654Z"
+    "at": "2026-12-03T11:00:26.677Z"
   }
 }

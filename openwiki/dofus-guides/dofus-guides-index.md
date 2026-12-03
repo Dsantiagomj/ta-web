@@ -4,8 +4,10 @@ title: Dofus guides index and menu
 description: The /guias-dofus index (Torre's intro, one card per Dofus in her order, a search and tag filter island that animates with view transitions) and how the site header's Dofus menu and search list the Dofus from the dofus-guides collection.
 tags: [dofus-guides, frontend, index, search, navigation, cache]
 sources:
-  - id: openwiki-source-2335a47ac9395688d636b848
-    resource: repo://src/app/(frontend)/guias-dofus/page.tsx
+  - id: openwiki-source-954c0f54667cd990822aed35
+    resource: repo://src/app/(frontend)/guias-dofus/%5B%5B...ruta%5D%5D/page.tsx
+  - id: openwiki-source-93873b18f46661549e12a3c0
+    resource: repo://src/app/(frontend)/index-route.ts
   - id: openwiki-source-e662deaf5fc4b6bc8b7128a5
     resource: repo://src/app/(frontend)/site-data.ts
   - id: openwiki-source-9491a82d406f14a4574f8c9d
@@ -40,10 +42,10 @@ sources:
     resource: repo://tests/unit/dofus-index-view.test.ts
   - id: openwiki-source-b9fc2eac8ee9b162727decdc
     resource: repo://tests/unit/dofus-nav.test.ts
-generated: { by: "claude-code", at: "2026-11-18T11:06:38.803Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-24T11:05:28.738Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Dofus guides index and menu
@@ -52,7 +54,7 @@ verified:
 
 ## The route
 
-`src/app/(frontend)/guias-dofus/page.tsx` is a top-level route, so `guias-dofus` is in `RESERVED_SLUGS` and no `/<slug>` page can take it. Its `generateMetadata` uses `indexMetadata` with the SEO title and description of the «Portada e índices» global, the canonical `/guias-dofus` (`DOFUS_INDEX_PATH`), Open Graph type `website` and the share defaults of «Ajustes del sitio» (see [Site settings and index texts](../cms/site-copy.md)).
+`src/app/(frontend)/guias-dofus/[[...ruta]]/page.tsx` is a top-level route, so `guias-dofus` is in `RESERVED_SLUGS` and no `/<slug>` page can take it. It is an optional catch-all route only so the build, which has no database, renders nothing (`noStaticIndex` in `src/app/(frontend)/index-route.ts`): the first visit generates the page and Next keeps it (ISR, `revalidate = 600`), and `onlyIndex` answers 404 for a longer address such as `/guias-dofus/x` (see [Request pipeline](../architecture/request-pipeline.md)). Its `generateMetadata` uses `indexMetadata` with the SEO title and description of the «Portada e índices» global, the canonical `/guias-dofus` (`DOFUS_INDEX_PATH`), Open Graph type `website` and the share defaults of «Ajustes del sitio» (see [Site settings and index texts](../cms/site-copy.md)).
 
 `readIndex` reads, in parallel and as a visitor, the list of Dofus (`readDofusList`, the same query the guide page uses for previous and next, see [Dofus guide page](dofus-guide-page.md#loading)) and the global's intro. It is wrapped in `unstable_cache` under the `dofus-guides` tag with a 600-second `revalidate`, so saving a Dofus guide, the global, an achievement page, a quest guide or a Media file expires it.
 

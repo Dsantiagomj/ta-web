@@ -6,8 +6,10 @@ tags: [achievements, metalogros, frontend, search, caching, islands]
 sources:
   - id: openwiki-source-7382aecd8b46a81ca66efc96
     resource: repo://lighthouserc.cjs
-  - id: openwiki-source-2db76d84ebc87095c44118ff
-    resource: repo://src/app/(frontend)/metalogros/page.tsx
+  - id: openwiki-source-93873b18f46661549e12a3c0
+    resource: repo://src/app/(frontend)/index-route.ts
+  - id: openwiki-source-be63b47a28a2e8db31b2a5e2
+    resource: repo://src/app/(frontend)/metalogros/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-a1d8b400072b85ec65dece30
     resource: repo://src/components/achievement/metalogros.css
   - id: openwiki-source-b8e52bc64cf2890509532ce9
@@ -32,10 +34,10 @@ sources:
     resource: repo://tests/unit/metalogros-anchor.test.ts
   - id: openwiki-source-17863f3999249d0d7439746c
     resource: repo://tests/unit/metalogros-index.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-03T11:00:26.677Z
 ---
 
 # Metalogros index
@@ -44,7 +46,7 @@ verified:
 
 ## Route and cache
 
-`src/app/(frontend)/metalogros/page.tsx` builds its metadata with `indexMetadata` (canonical `/metalogros`, Open Graph type `website`): the title and description come from the «Portada e índices» global and the site name and share image from «Ajustes del sitio» (see [Site settings and index texts](../cms/site-copy.md)). It renders `MetalogrosIndex` in the achievements section color, passing the index's title and lead from the same global; without them the component falls back to `indexTextDefaults.metalogros`.
+`src/app/(frontend)/metalogros/[[...ruta]]/page.tsx` is an optional catch-all route only so the build, which has no database, renders nothing: `generateStaticParams` returns no params (`noStaticIndex` in `src/app/(frontend)/index-route.ts`), the first visit generates the page and Next keeps it (ISR, `revalidate = 600`), and `onlyIndex` answers 404 for any longer address such as `/metalogros/x` (see [Request pipeline](../architecture/request-pipeline.md)). The page builds its metadata with `indexMetadata` (canonical `/metalogros`, Open Graph type `website`): the title and description come from the «Portada e índices» global and the site name and share image from «Ajustes del sitio» (see [Site settings and index texts](../cms/site-copy.md)). It renders `MetalogrosIndex` in the achievements section color, passing the index's title and lead from the same global; without them the component falls back to `indexTextDefaults.metalogros`.
 
 The whole computed view is cached: `unstable_cache` wraps `metalogrosIndexView(await readMetalogrosIndex(payload))` under the `achievement-pages` tag with the same 600-second `revalidate` as achievement pages. The hooks that expire that tag (achievement pages, metalogros, quest guides and media) therefore also refresh the index; see [Achievement page](achievement-page.md#revalidation).
 
@@ -54,7 +56,7 @@ The whole computed view is cached: `unstable_cache` wraps `metalogrosIndexView(a
 
 - the published metalogros at depth 2, with only the representative's name and image populated (`renderRight` for an NPC, `image` for a monster);
 - every published achievement page with a metalogro, sorted by `order` then `name`, including pages in `preparing` (they show dimmed), with the achievement icon and quest names and levels;
-- the published quest guides each metalogro lists in `guides`.
+- the published quest guides each metalogro lists in `guides`. The metalogro read populates those guides with only their `slug`, and their titles and slugs are read in a separate query of published guides by ID: populating them whole brought every block and image of hundreds of guides on each read.
 
 ## The view model
 

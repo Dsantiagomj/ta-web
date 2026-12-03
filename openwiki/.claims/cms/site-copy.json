@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8be46110adbea72759124b3eab3ef6d90c2b7dc5f27f3e0a88e1752ef7e74206",
+  "pageVersion": "sha256:7fa8dd9603921424d9541c0b928a501ae344ec7b76bcad4b460969f63889bfcd",
   "claims": [
     {
       "id": "claim_2d93ccec07cb4611835a5c6ca78e0fdc",
@@ -135,8 +135,8 @@
       "statement": "Tests cover the default resolution, the globals' config, the seed, access and reads against a database, and editing the copy in the panel end to end.",
       "evidence": [
         {
-          "resource": "repo://tests/e2e/panel-textos.spec.ts#L22-L79",
-          "version": "repo-lines-v1:sha256:58aff683f7bca7e2e12194b6b380ffd44f5968709827390177f040c6ba0f5611:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYTM2YmYyYzg4ZmY2ZmYyMDVmMGYwNGMwNzQwNjhjMGVjM2MyOWRhNTY2NWU1NmJmZjNkMTg2MzhkNzI3MTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2OWUzNGQyMWI4N2E3ZThhNGI1Y2ViMzZkNDMzMDJlMjlhMTc5ODFlYTgwZDU5YTRiYTkyNGU5MmVjYmZlNDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/e2e/panel-textos.spec.ts#L22-L82",
+          "version": "repo-lines-v1:sha256:4cf0090070abb971982cedfed549b1cd29ac21b4df21c94c342f40867016f494:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYTM2YmYyYzg4ZmY2ZmYyMDVmMGYwNGMwNzQwNjhjMGVjM2MyOWRhNTY2NWU1NmJmZjNkMTg2MzhkNzI3MTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2OWUzNGQyMWI4N2E3ZThhNGI1Y2ViMzZkNDMzMDJlMjlhMTc5ODFlYTgwZDU5YTRiYTkyNGU5MmVjYmZlNDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/integration/site-copy.test.ts#L45-L100",
@@ -237,6 +237,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-20T11:20:16.585Z"
+    "at": "2026-12-03T11:00:26.677Z"
   }
 }
