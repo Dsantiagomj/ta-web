@@ -45,7 +45,7 @@ export const AchievementPages: CollectionConfig = {
     useAsTitle: 'name',
     group: panelStrings.groups.content,
     hideAPIURL: true,
-    defaultColumns: ['name', 'group', 'state', '_status', 'updatedAt'],
+    defaultColumns: ['name', 'group', 'guideCoverage', 'state', '_status', 'updatedAt'],
     listSearchableFields: ['name', 'slug'],
     // La página pública en el panel, borrador incluido, como las guías.
     ...pagePreview,
@@ -287,6 +287,15 @@ export const AchievementPages: CollectionConfig = {
       type: 'json',
       access: importMarkerAccess,
       admin: { hidden: true },
+    },
+    {
+      // Columna «Misiones con guía» de la lista (S6): no guarda nada ni sale en el formulario.
+      name: 'guideCoverage',
+      label: achievementStrings.editor.columns.coverageLabel,
+      type: 'ui',
+      admin: {
+        components: { Cell: '/components/admin/list-cells/ListCells#GuideCoverageCell' },
+      },
     },
     // «Actualizado el»: cuándo publicó Torre un cambio del contenido (D-03).
     contentDateField,

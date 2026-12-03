@@ -114,3 +114,41 @@
     animation: none;
   }
 }
+
+/* Columnas de las listas (ListCells): «Misiones con guía» con su barra, y «Sin logro» apagado. */
+.ta-coverage {
+  display: inline-grid;
+  gap: 5px;
+  min-width: 96px;
+}
+
+.ta-coverage__bar {
+  width: 100%;
+  height: 5px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--theme-elevation-100);
+  appearance: none;
+}
+
+.ta-coverage__bar::-webkit-meter-bar {
+  border: 0;
+  border-radius: 3px;
+  background: var(--theme-elevation-100);
+}
+
+.ta-coverage__bar::-webkit-meter-optimum-value,
+.ta-coverage__bar::-webkit-meter-suboptimum-value,
+.ta-coverage__bar::-webkit-meter-even-less-good-value {
+  border-radius: 3px;
+  background: var(--theme-success-500);
+}
+
+.ta-coverage__bar::-moz-meter-bar {
+  border-radius: 3px;
+  background: var(--theme-success-500);
+}
+
+.ta-cell-muted {
+  color: var(--ta-muted);
+}

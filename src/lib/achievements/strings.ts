@@ -130,6 +130,16 @@ export const achievementStrings = {
           : `${count} misiones saldrán con «Sin guía todavía».`,
       allGuides: 'Todas las misiones tienen guía.',
     },
+    /** Las columnas de las listas de logros y de guías (S6). */
+    columns: {
+      coverageLabel: 'Misiones con guía',
+      coverage: (guided: number, total: number) => `${guided} de ${total}`,
+      noQuests: 'Sin misiones',
+      placeLabel: 'Logro',
+      step: (step: number) => `paso ${step}`,
+      path: (path: string) => `vía ${path}`,
+      noAchievement: 'Sin logro',
+    },
     picker: {
       titles: {
         single: 'Añadir misión',
