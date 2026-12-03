@@ -20,6 +20,17 @@ export const BLOCKED_CRAWLERS = [
   'PetalBot',
 ]
 
+const BLOCKED_PATTERN = new RegExp(BLOCKED_CRAWLERS.join('|'), 'i')
+
+/**
+ * Si el agente de usuario es de un rastreador bloqueado. robots.txt solo frena a los que lo
+ * leen; src/proxy.ts les responde 403 a los demás. Una petición sin agente pasa: la CDN de
+ * Railway revalida las páginas así.
+ */
+export function isBlockedCrawler(userAgent: string | null): boolean {
+  return Boolean(userAgent) && BLOCKED_PATTERN.test(userAgent as string)
+}
+
 // robots.txt según el entorno: dev no se rastrea nunca; producción se indexa, salvo el
 // panel de Payload y los rastreadores bloqueados, y anuncia /sitemap.xml con el origen
 // público del sitio.
