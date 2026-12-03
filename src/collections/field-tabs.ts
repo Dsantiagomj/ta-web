@@ -1,4 +1,6 @@
-import type { Field, TabsField } from 'payload'
+import type { CollapsibleField, Field, TabsField } from 'payload'
+
+import { panelStrings } from '@/lib/admin/strings'
 
 /**
  * Coloca campos en pestañas sin nombre (no cambian lo guardado). Cada campo con nombre tiene que
@@ -7,7 +9,7 @@ import type { Field, TabsField } from 'payload'
  */
 export function placeInTabs(
   fields: Field[],
-  tabs: { label: string; names: string[] }[],
+  tabs: { label: string; description?: string; names: string[] }[],
 ): TabsField {
   const byName = new Map(
     fields.flatMap((field) => ('name' in field ? [[field.name, field] as const] : [])),
@@ -23,7 +25,24 @@ export function placeInTabs(
     type: 'tabs',
     tabs: tabs.map((tab) => ({
       label: tab.label,
+      // La línea de ayuda bajo el nombre de la pestaña: qué parte de la página se escribe ahí.
+      ...(tab.description ? { admin: { description: tab.description } } : {}),
       fields: tab.names.map((name) => byName.get(name)!),
     })),
+  }
+}
+
+/**
+ * Lo que Torre casi nunca toca (orden, dirección, enlaces antiguos, datos en bruto) en un
+ * desplegable cerrado al final: «Datos técnicos: orden y dirección». Es un desplegable, así que
+ * solo coloca los campos en el panel y no cambia lo guardado.
+ */
+export function foldTechnical(detail: string | undefined, fields: Field[]): CollapsibleField {
+  const label = panelStrings.technical.label
+  return {
+    type: 'collapsible',
+    label: detail ? `${label}: ${detail}` : label,
+    admin: { initCollapsed: true },
+    fields,
   }
 }
