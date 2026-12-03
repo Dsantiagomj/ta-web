@@ -79,6 +79,40 @@ test.describe('progreso de una checklist', () => {
     await expect(page.getByText('1/3 pasos')).toBeVisible()
   })
 
+  test('marcar o desmarcar una misión lo confirma con un aviso que lo deshace', async ({
+    page,
+  }) => {
+    await page.goto(url)
+    const row = quest(page, 1, seedGuide.title)
+    const button = questButton(page, 1, seedGuide.title)
+    const toast = page.locator('[data-ck-toast]')
+    const undo = toast.getByRole('button', { name: 'Deshacer' })
+
+    await button.click()
+    await expect(toast).toContainText(`«${seedGuide.title}» hecha`)
+    // Hecha se ve conseguida, no apagada: borde continuo y el nombre sin tachar
+    const look = await row.evaluate((el) => ({
+      border: getComputedStyle(el).borderTopStyle,
+      struck: getComputedStyle(el.querySelector('.ck-q__t')!).textDecorationLine.includes(
+        'line-through',
+      ),
+    }))
+    expect(look).toEqual({ border: 'solid', struck: false })
+
+    await undo.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'false')
+    await expect(stepBox(page, 1)).not.toBeChecked()
+    await expect(toast).toBeHidden()
+    expect((await stored(page)).quests['1976']).toBeUndefined()
+
+    await button.click()
+    await button.click()
+    await expect(toast).toContainText(`«${seedGuide.title}» sin hacer`)
+    await undo.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await expect(stepBox(page, 1)).toBeChecked()
+  })
+
   test('«Completar paso» marca el paso y abre el siguiente; desmarcarlo lo deja como estaba', async ({
     page,
   }) => {

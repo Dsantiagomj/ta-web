@@ -1788,28 +1788,80 @@ html[data-js] .ck-q__row:has(.ck-q__hit) {
   }
 }
 
+/* Hecha se ve conseguida, no apagada: el verde de «hecho» de la web anterior, en fondo, borde
+   y ✓, y el nombre solo atenuado (decidido 2026-12-03: el borde discontinuo, el tachado y el
+   icono en gris no dejaban claro si estaba hecha) */
 .ck-q[data-state='done'] {
-  border-style: dashed;
-  background: transparent;
+  border-color: color-mix(in srgb, var(--color-success) 55%, var(--color-line));
+  background: color-mix(in srgb, var(--color-success) 9%, var(--color-surface));
 }
 
 .ck-q[data-state='done'] .ck-q__ck {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
+  border-color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 20%, transparent);
 }
 
 .ck-q[data-state='done'] .ck-q__ck svg {
+  stroke: var(--color-success);
   opacity: 1;
 }
 
 .ck-q[data-state='done'] .ck-q__t {
   color: var(--color-ink-2);
-  text-decoration-line: line-through;
 }
 
-.ck-q[data-state='done'] .ck-q__mark img {
-  filter: grayscale(1);
-  opacity: 0.6;
+/* Recién marcada: la fila destella y su ✓ salta (progress-ui.ts, nunca con movimiento reducido) */
+/* El destello va en un ::after con su halo fijo: solo cambian su opacidad y su escala */
+.ck-q[data-just] {
+  position: relative;
+}
+
+.ck-q[data-just]::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0.375rem color-mix(in srgb, var(--color-success) 45%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: ck-q-flash 700ms var(--ease-out);
+}
+
+.ck-q[data-just] .ck-q__ck {
+  animation: ck-q-pop 350ms var(--ease-out);
+}
+
+@keyframes ck-q-flash {
+  from {
+    opacity: 1;
+    transform: scale(0.98);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.01);
+  }
+}
+
+@keyframes ck-q-pop {
+  0% {
+    transform: scale(0.6);
+  }
+
+  60% {
+    transform: scale(1.2);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-q[data-just]::after,
+  .ck-q[data-just] .ck-q__ck {
+    animation: none;
+  }
 }
 
 .ck-q[data-state='stop'] .ck-q__ck,
@@ -2113,6 +2165,8 @@ html[data-js] .ck-slot:not([data-owned], [data-used]) .ck-slot__w img {
   bottom: 1.5rem;
   left: 50%;
   z-index: var(--z-toast);
+  /* Su ancho, no la mitad de la pantalla que le deja left: 50% (en un móvil partía el texto) */
+  width: max-content;
   max-width: calc(100vw - 2rem);
   padding: 0.75rem 1.125rem;
   border-radius: 0.875rem;
@@ -2122,6 +2176,36 @@ html[data-js] .ck-slot:not([data-owned], [data-used]) .ck-slot__w img {
   font-size: var(--text-sm);
   font-weight: 600;
   transform: translateX(-50%);
+}
+
+/* El aviso con un botón («Deshacer»): el texto y el botón en una fila */
+.ck-toast:has(.ck-toast__act) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.25rem;
+  padding-right: 0.375rem;
+}
+
+.ck-toast__act {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 0.625rem;
+  color: var(--color-accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ck-toast__act:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ck-toast__act:hover {
+    background: var(--color-surface);
+  }
 }
 
 .ck-toast[hidden] {

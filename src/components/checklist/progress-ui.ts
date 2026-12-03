@@ -77,6 +77,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   const nameOf = (id: number) =>
     document.querySelector<HTMLElement>(`.ck-q[data-q="${id}"]`)?.dataset.qName ?? String(id)
   const { show: toast, clear: clearToast } = createToast()
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   // El camino de Dofus del rush; null en una checklist de un solo Dofus.
   const road = startRoad()
 
@@ -349,20 +350,43 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     if (after >= 0) setTimeout(() => pick(after + 1), 260)
   }
 
+  /**
+   * Marcar o desmarcar una misión: su ✓ salta y la fila destella al marcarla, y el aviso lo
+   * confirma con «Deshacer», que vuelve al progreso de antes mientras nada más haya cambiado.
+   */
+  function markQuest(hit: HTMLButtonElement) {
+    const row = hit.closest<HTMLElement>('.ck-q')
+    if (!row) return
+    const on = hit.getAttribute('aria-pressed') !== 'true'
+    const before = progress
+    const warnedBefore = warned
+    save(
+      setQuest(progress, m, Number(row.dataset.qStep) - 1, Number(row.dataset.q), on, Date.now()),
+    )
+    const after = progress
+    if (after === before) return
+    row.removeAttribute('data-just')
+    if (on && !reduceMotion.matches) {
+      void row.offsetWidth
+      row.setAttribute('data-just', '')
+    }
+    // Si no se pudo guardar, el aviso de eso se queda: deshacer tampoco se guardaría.
+    if (warned !== warnedBefore) return
+    toast(s.questMarked(hit.dataset.name ?? '', on), {
+      label: s.undo,
+      run: () => {
+        row.removeAttribute('data-just')
+        if (progress === after) save(before)
+      },
+    })
+  }
+
   function onClick(event: MouseEvent) {
     const target = event.target instanceof Element ? event.target : null
     if (!target) return
     if (!target.closest('.ck-tools')) setMenu(false)
     const hit = target.closest<HTMLButtonElement>('[data-q-hit]')
-    if (hit) {
-      const row = hit.closest<HTMLElement>('.ck-q')
-      const index = Number(row?.dataset.qStep) - 1
-      const id = Number(row?.dataset.q)
-      save(
-        setQuest(progress, m, index, id, hit.getAttribute('aria-pressed') !== 'true', Date.now()),
-      )
-      return
-    }
+    if (hit) return markQuest(hit)
     const complete = target.closest<HTMLElement>('[data-complete]')
     if (complete) return completeStep(Number(complete.dataset.complete))
     if (target.closest('[data-ck-next]')) {

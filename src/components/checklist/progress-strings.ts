@@ -33,6 +33,9 @@ export const progressStrings = {
     'Pulsa una misión para darla por hecha. Su nombre abre su guía de Torrente Arcano, con adónde ir y qué hacer.',
   markQuest: (name: string) => `Marcar «${name}» como hecha`,
   unmarkQuest: (name: string) => `Marcar «${name}» sin hacer`,
+  /** El aviso al marcar o desmarcar una misión, con su «Deshacer». */
+  questMarked: (name: string, done: boolean) => `«${name}» ${done ? 'hecha' : 'sin hacer'}`,
+  undo: 'Deshacer',
   lockedStep: (n: number) => `Hecha en el paso ${n}`,
   doneElsewhere: (name: string | null) =>
     name ? `Hecha en la checklist del ${name}` : 'Hecha en otra checklist',
