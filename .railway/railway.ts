@@ -31,7 +31,10 @@ export default defineRailway((ctx) => {
     // production de GitHub y de Pruebas en el commit.
     ...(dev ? { source: github(REPO, { branch: 'main', checkSuites: false }) } : {}),
     build: { builder: 'RAILPACK', buildCommand: 'pnpm build' },
-    start: 'pnpm start',
+    // Next sin pnpm delante: con `pnpm start`, el proceso de pnpm se quedaba vivo solo para
+    // lanzarlo, 0,14 GB que Railway cobra. Las opciones son las de `pnpm start` (package.json):
+    // sin avisos de funciones obsoletas y con el espacio de objetos nuevos de V8 limitado.
+    start: 'node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start',
     // Migraciones por la URL directa de Neon; si fallan, el despliegue se para y la
     // versión anterior sigue sirviendo.
     preDeploy: 'pnpm migrate',
@@ -40,6 +43,10 @@ export default defineRailway((ctx) => {
     healthcheck: '/api/health',
     healthcheckTimeout: 120,
     replicas: { [REGION]: 1 },
+    // La CDN de Railway guarda las páginas y los archivos estáticos de producción: lo que
+    // sirve de su copia no llega al servicio ni cobra salida. Un día para lo que no trae
+    // Cache-Control propio. Tiene que estar aquí: `railway config apply` la apaga si falta.
+    ...(dev ? {} : { cdn: { enabled: true, defaultTtlSeconds: 86400 } }),
     deploy: {
       // Un `payload migrate` colgado no deja el despliegue en marcha para siempre.
       preDeployTimeoutSeconds: 600,
@@ -53,6 +60,9 @@ export default defineRailway((ctx) => {
     env: {
       // Node 24, como .nvmrc y engines.
       RAILPACK_NODE_VERSION: '24.22.2',
+      // glibc crea hasta ocho arenas de malloc por núcleo y no devuelve al sistema lo que
+      // queda suelto en cada una: el proceso de Next ocupaba 970 MB con 160-310 MB de heap.
+      MALLOC_ARENA_MAX: '2',
       DATABASE_URL: preserve(),
       DATABASE_URL_DIRECT: preserve(),
       PAYLOAD_SECRET: preserve(),
