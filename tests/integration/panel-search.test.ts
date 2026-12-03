@@ -1,5 +1,5 @@
 import type { Payload, PayloadRequest } from 'payload'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { panelSearchEndpoint, readPanelSearch, SEARCH_MAX_LENGTH } from '@/endpoints/panel-search'
 import type { PanelSearchResponse } from '@/lib/admin/panel-search'
@@ -144,6 +144,22 @@ describe('readPanelSearch', () => {
       detail: 'Borrador',
       href: `/admin/collections/achievement-pages/${pageId}`,
     })
+  })
+
+  // Producción tiene más de mil guías: con un tope por colección, las que caían después por
+  // orden alfabético no salían, y sus misiones aparecían como «Misiones sin guía».
+  it('lee todos los títulos de cada colección, sin tope', async () => {
+    const find = vi.spyOn(payload, 'find')
+    try {
+      await search(WORD)
+      const reads = find.mock.calls
+        .map(([options]) => options)
+        .filter((options) => options.collection !== 'quests')
+      expect(reads.map((options) => options.collection)).toContain('quest-guides')
+      for (const options of reads) expect(options.limit, options.collection).toBe(0)
+    } finally {
+      find.mockRestore()
+    }
   })
 
   it('«Misiones sin guía» trae solo la misión de un logro que ninguna guía tiene', async () => {

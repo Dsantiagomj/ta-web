@@ -5,7 +5,7 @@ import type { User } from '@/payload-types'
 import { adminDocHref } from '../lib/admin/dashboard'
 import { searchStrings } from '../lib/admin/nav-strings'
 import {
-  READ_CAP,
+  UNGUIDED_CAP,
   SEARCH_LIMITS,
   SEARCHED,
   createShortcuts,
@@ -89,7 +89,8 @@ export async function readPanelSearch(
       const found = await payload.find({
         collection: slug,
         ...asUser,
-        limit: READ_CAP,
+        // Todas: 0 es sin límite en Payload, aunque pagination sea false.
+        limit: 0,
         pagination: false,
         ...options,
       } as Parameters<Payload['find']>[0])
@@ -172,7 +173,7 @@ export async function readPanelSearch(
         .map((doc) => relationId(doc.quest))
         .filter((id): id is number => id !== null),
     )
-    const missing = unguidedQuests(pages, guided).slice(0, READ_CAP)
+    const missing = unguidedQuests(pages, guided).slice(0, UNGUIDED_CAP)
     if (missing.length > 0) {
       const quests = await find('quests', {
         where: { id: { in: missing.map((item) => item.questId) } },

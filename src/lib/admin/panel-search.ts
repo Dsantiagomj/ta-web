@@ -6,8 +6,8 @@ import { NAV_GUIDE_PATH, type NavIconName } from './panel-nav'
 // así que solo devuelve lo que esa cuenta puede leer. El navegador solo pinta el JSON:
 // cada resultado ya trae su título, su segunda línea, su icono y su dirección.
 //
-// La base no compara sin tildes, así que se leen los títulos de cada colección (sin más
-// campos, hasta READ_CAP) y se filtran aquí: Torre escribe «mision» y encuentra «Misión».
+// La base no compara sin tildes, así que se leen todos los títulos de cada colección (sin
+// más campos) y se filtran aquí: Torre escribe «mision» y encuentra «Misión».
 // Este módulo no importa Payload: el navegador usa sus funciones puras (normalizar, tipos) y
 // la lectura de la base está en src/endpoints/panel-search.ts.
 
@@ -26,8 +26,12 @@ export type PanelSearchResponse = { query: string; groups: PanelSearchGroup[] }
 /** Cuántos resultados enseña cada grupo: es un atajo, no una lista. */
 export const SEARCH_LIMITS = { perGroup: 5, create: 4, shortcuts: 8 } as const
 
-/** Cuántos documentos se leen por colección para filtrar aquí. Lejos de lo que hay. */
-export const READ_CAP = 1000
+/**
+ * Cuántas misiones sin guía se buscan por nombre como mucho. Las colecciones se leen enteras:
+ * un tope por colección dejaba fuera las guías que caían después por orden alfabético (hay más
+ * de mil), y sus misiones salían como «Misiones sin guía».
+ */
+export const UNGUIDED_CAP = 1000
 
 /** Las colecciones donde se busca, en el orden de los grupos. */
 export const SEARCHED = [
