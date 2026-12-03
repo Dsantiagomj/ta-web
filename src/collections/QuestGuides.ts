@@ -405,6 +405,15 @@ export const QuestGuides: CollectionConfig = {
   },
   fields: withPublishStatus([
     {
+      // La tarjeta de arriba (S5): en qué paso y vía de su logro va la misión. No guarda nada.
+      name: 'questContext',
+      label: guideStrings.admin.context.label,
+      type: 'ui',
+      admin: {
+        components: { Field: '/components/quest-guide-admin/QuestContext#QuestContext' },
+      },
+    },
+    {
       // Una sola misión por guía: es la que rellena el título, el slug, el SEO y el resumen.
       name: 'quest',
       label: 'Misión de DofusDB',
@@ -416,6 +425,8 @@ export const QuestGuides: CollectionConfig = {
         // Muestra la descripción y rellena el formulario al elegir la misión.
         components: {
           Description: '/components/quest-guide-admin/QuestAutofill#QuestAutofill',
+          // «Buscar la misión»: el selector con nivel, zona y logro (S4) y el ?quest= de un logro.
+          afterInput: ['/components/quest-guide-admin/QuestPickButton#QuestPickButton'],
         },
       },
     },
