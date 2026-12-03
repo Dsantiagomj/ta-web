@@ -1,5 +1,5 @@
 // Cuánto dura lo leído de Postgres con unstable_cache (AGENTS.md, Next rules, Revalidate on
-// publish). Las páginas se regeneran cada diez minutos (su `revalidate`), pero regenerar solo
+// publish). Las páginas se regeneran cada hora (su `revalidate`), pero regenerar solo
 // lee esta caché: mientras nadie publique, la base no recibe consultas y Neon puede dormir.
 //
 // Lo que cambia lo leído es la etiqueta, que los hooks del panel caducan al guardar. Lo que se
