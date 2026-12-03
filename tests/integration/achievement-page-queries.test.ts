@@ -279,6 +279,45 @@ describe('readMetalogrosIndex', () => {
   })
 })
 
+// Un metalogro con guías sueltas (Misiones de templo tiene cientos): leer sus páginas o el
+// índice no debe traer cada guía entera, con sus bloques y sus imágenes. En producción eso
+// eran 341 guías y 5.678 imágenes en cada lectura del índice.
+describe('el metalogro de una lectura trae solo lo que se pinta', () => {
+  beforeAll(async () => {
+    const guides = await payload.find({
+      collection: 'quest-guides',
+      draft: true,
+      pagination: false,
+    })
+    const group = (await payload.find({ collection: 'achievement-groups', limit: 1 })).docs[0]!
+    await payload.update({
+      collection: 'achievement-groups',
+      id: group.id,
+      data: { guides: guides.docs.map((guide) => guide.id) },
+    })
+  })
+
+  const heavy = (guide: unknown) =>
+    typeof guide === 'object' && guide !== null && ('summary' in guide || 'blocks' in guide)
+  const withGuides = (group: unknown) =>
+    typeof group === 'object' && group !== null && 'guides' in group
+
+  it('el índice de metalogros no trae las guías sueltas enteras', async () => {
+    const index = await readMetalogrosIndex(payload)
+    expect(index.groups[0]!.guides?.some(heavy)).toBe(false)
+    expect([...index.guides.values()].map((guide) => guide.slug)).toEqual(['seis-pies-bajo-tierra'])
+    // Las páginas de logro del índice tampoco traen su metalogro con sus guías.
+    expect(index.pages.some((page) => withGuides(page.group))).toBe(false)
+  })
+
+  it('una página de logro trae su metalogro y sus hermanas sin las guías del metalogro', async () => {
+    const data = await readAchievementPage(payload, 'la-ocasion-hace-al-ladron')
+    expect(data?.page.group).toMatchObject({ name: 'Astrub', slug: 'metalogro-astrub' })
+    expect(withGuides(data?.page.group)).toBe(false)
+    expect(data?.siblings.some((doc) => withGuides((doc as { group?: unknown }).group))).toBe(false)
+  })
+})
+
 describe('readSearchIndex', () => {
   it('lleva los logros publicados con su metalogro y los metalogros que se abren', async () => {
     const index = await readSearchIndex(payload)
