@@ -59,20 +59,25 @@ export const IndexTexts: GlobalConfig = {
             copyField('title', s.title, home.title),
             copyField('lead', s.lead, home.lead, { long: true }),
             copyField('question', s.question, home.question),
-            group('areas', s.areas.label, [
-              copyField('title', s.title, home.areas.title),
-              copyField('questsText', s.areas.questsText, home.areas.questsText, { long: true }),
-              copyField('dofusText', s.areas.dofusText, home.areas.dofusText, { long: true }),
-              copyField('checklistsText', s.areas.checklistsText, home.areas.checklistsText, {
-                long: true,
-              }),
-              copyField('classesText', s.areas.classesText, home.areas.classesText, {
-                long: true,
-              }),
-              copyField('dungeonsText', s.areas.dungeonsText, home.areas.dungeonsText, {
-                long: true,
-              }),
-            ]),
+            group(
+              'areas',
+              s.areas.label,
+              [
+                copyField('title', s.title, home.areas.title),
+                copyField('questsText', s.areas.questsText, home.areas.questsText, { long: true }),
+                copyField('dofusText', s.areas.dofusText, home.areas.dofusText, { long: true }),
+                copyField('checklistsText', s.areas.checklistsText, home.areas.checklistsText, {
+                  long: true,
+                }),
+                copyField('classesText', s.areas.classesText, home.areas.classesText, {
+                  long: true,
+                }),
+                copyField('dungeonsText', s.areas.dungeonsText, home.areas.dungeonsText, {
+                  long: true,
+                }),
+              ],
+              s.areas.description,
+            ),
             group(
               'tour',
               s.tour.label,
@@ -87,20 +92,30 @@ export const IndexTexts: GlobalConfig = {
               ],
               s.tour.description,
             ),
-            group('checklists', s.homeChecklists.label, [
-              copyField('title', s.title, home.checklists.title),
-              copyField('lead', s.lead, home.checklists.lead, { long: true }),
-            ]),
-            group('author', s.author.label, [
-              copyField('title', s.title, home.author.title),
-              copyField('lead', s.lead, home.author.lead, { long: true }),
-              copyField('join', s.author.join, home.author.join),
-              copyField('joinText', s.author.joinText, home.author.joinText, { long: true }),
-              copyField('offlineTitle', s.author.offlineTitle, home.author.offlineTitle),
-              copyField('offlineText', s.author.offlineText, home.author.offlineText, {
-                long: true,
-              }),
-            ]),
+            group(
+              'checklists',
+              s.homeChecklists.label,
+              [
+                copyField('title', s.title, home.checklists.title),
+                copyField('lead', s.lead, home.checklists.lead, { long: true }),
+              ],
+              s.homeChecklists.description,
+            ),
+            group(
+              'author',
+              s.author.label,
+              [
+                copyField('title', s.title, home.author.title),
+                copyField('lead', s.lead, home.author.lead, { long: true }),
+                copyField('join', s.author.join, home.author.join),
+                copyField('joinText', s.author.joinText, home.author.joinText, { long: true }),
+                copyField('offlineTitle', s.author.offlineTitle, home.author.offlineTitle),
+                copyField('offlineText', s.author.offlineText, home.author.offlineText, {
+                  long: true,
+                }),
+              ],
+              s.author.description,
+            ),
           ],
         },
         {

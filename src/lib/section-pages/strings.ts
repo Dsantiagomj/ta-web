@@ -17,7 +17,7 @@ const shared = {
   bodyDescription: 'El texto, las capturas y los vídeos, con los mismos bloques que las guías.',
   seoDescription:
     'Opcional. Sin título SEO se usa el de la página; sin descripción, el principio del texto.',
-  tabs: { content: 'Contenido', seo: 'SEO' },
+  tabs: { content: 'Contenido', seo: 'En Google' },
 } as const
 
 export const classPageStrings = {
@@ -25,7 +25,7 @@ export const classPageStrings = {
   slugDescription:
     'La de la página, la misma que en tu web: feca-1. Si la cambias en una página publicada, ' +
     'los enlaces que la gente guardó dejan de funcionar.',
-  tabs: { builds: 'Builds', content: 'Texto', seo: shared.tabs.seo },
+  tabs: { builds: 'Builds', content: 'Contenido', seo: shared.tabs.seo },
   bodyDescription: 'Opcional: la guía de la clase, con los mismos bloques que las guías.',
   pvm: 'Builds PVM',
   pvp: 'Builds PVP',

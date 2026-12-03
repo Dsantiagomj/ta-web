@@ -1,0 +1,109 @@
+/*
+ * El panel de las páginas y de los textos de los índices (prototipo panel-escritura): la
+ * vista previa de Google (SearchPreview), la de «Dónde va» (WherePreview) y el estado de un
+ * texto por defecto (CopyDefaultDescription).
+ */
+
+/* Las dos vistas previas: una caja con lo que verá la gente. */
+.ta-serp,
+.ta-where {
+  margin: 0 0 24px;
+  padding: 14px 16px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 14px;
+  background: var(--theme-elevation-50);
+  font-family: var(--ta-font-ui);
+  transition: border-color 160ms ease;
+}
+
+.ta-serp p,
+.ta-where p {
+  margin: 0;
+}
+
+.ta-serp__label,
+.ta-where__label {
+  margin-bottom: 10px !important;
+  color: var(--ta-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* El resultado de búsqueda, con los colores de Google en claro y la tinta del panel en oscuro. */
+.ta-serp__url {
+  overflow: hidden;
+  color: var(--ta-muted);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ta-serp__title {
+  margin-top: 2px !important;
+  color: var(--ta-accent);
+  font-size: 1.125rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.ta-serp__description {
+  margin-top: 4px !important;
+  color: var(--theme-elevation-800);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Dónde va: una línea por cosa, con su nombre a la izquierda. */
+.ta-where__line {
+  display: grid;
+  grid-template-columns: minmax(7rem, max-content) 1fr;
+  gap: 4px 14px;
+  padding: 6px 0;
+  font-size: 0.875rem;
+}
+
+.ta-where__line > span:first-child {
+  color: var(--ta-muted);
+}
+
+.ta-where__crumbs,
+.ta-where__address,
+.ta-where__menu {
+  color: var(--ta-ink);
+  overflow-wrap: anywhere;
+}
+
+.ta-where__address {
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+.ta-where__note {
+  padding: 4px 0 6px;
+  color: var(--ta-muted);
+  font-size: 0.8125rem;
+}
+
+/* El estado de un texto de los índices: por defecto, igual o cambiado. */
+.ta-copy-state p {
+  margin: 0;
+}
+
+.ta-copy-state__line {
+  margin-top: 4px !important;
+  color: var(--ta-muted);
+}
+
+.ta-copy-state__reset {
+  margin: 0 0 0 6px;
+  vertical-align: baseline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ta-serp,
+  .ta-where {
+    transition: none;
+  }
+}

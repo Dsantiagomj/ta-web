@@ -1,6 +1,7 @@
 import type { Field } from 'payload'
 
 import { classPageStrings as s } from '../lib/section-pages/strings'
+import { pageAdminStrings } from '../lib/site-pages/admin-strings'
 import { validateOptionalUrl } from './Media'
 import { rowLabel } from './row-label'
 import { sectionPageCollection } from './section-pages'
@@ -41,6 +42,7 @@ export const ClassPages = sectionPageCollection({
   slug: 'class-pages',
   labels: { singular: 'Clase', plural: 'Clases' },
   strings: s,
+  context: pageAdminStrings.context.classPage,
   tabsBefore: [
     { label: s.tabs.builds, fields: [builds('pvmBuilds', s.pvm), builds('pvpBuilds', s.pvp)] },
   ],

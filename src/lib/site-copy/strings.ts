@@ -109,6 +109,13 @@ export const siteCopyStrings = {
         `no encuentra la guía de Dofus ${slugs}; deja los Dofus destacados sin elegir.`,
     },
   },
+  /** Bajo cada texto: lo que enseña la web (CopyDefaultDescription). */
+  state: {
+    empty: (text: string) => `Por defecto: «${text}»`,
+    same: 'Es el texto por defecto.',
+    changed: 'Cambiado.',
+    reset: 'Volver al texto por defecto',
+  },
   indexes: {
     label: 'Portada e índices',
     intro:
@@ -121,7 +128,8 @@ export const siteCopyStrings = {
       checklists: 'Checklists',
     },
     homeDescription:
-      'En Google, la portada lleva el nombre y la descripción de «Ajustes del sitio».',
+      'Los textos de la portada, de arriba abajo, como salen en la web. En Google, la portada ' +
+      'lleva el nombre y la descripción de «Ajustes del sitio».',
     dofusGuidesDescription:
       'La entradilla de /guias-dofus está en Contenido › Índice de guías de Dofus.',
     checklistsDescription: 'La tarjeta «Próximamente» está en Contenido › Índice de checklists.',
@@ -132,6 +140,7 @@ export const siteCopyStrings = {
     empty: 'Aviso cuando no hay checklists publicadas',
     areas: {
       label: 'Qué vas a encontrar',
+      description: 'Las tarjetas grandes de las áreas del sitio, debajo de la cabecera.',
       questsText: 'Misiones y logros: texto tras las cifras',
       dofusText: 'Guías de Dofus: texto',
       checklistsText: 'Checklists: texto',
@@ -145,9 +154,13 @@ export const siteCopyStrings = {
       stepText: 'Texto',
       more: 'Botón a las misiones',
     },
-    homeChecklists: { label: 'Checklists para ir a por tu Dofus' },
+    homeChecklists: {
+      label: 'Checklists para ir a por tu Dofus',
+      description: 'La franja de checklists, entre el tour y la caja sobre Torre.',
+    },
     author: {
       label: 'Las guías son de Torre',
+      description: 'La caja sobre Torre y el Discord, al final de la portada.',
       join: 'Discord: título',
       joinText: 'Discord: texto',
       offlineTitle: 'Sin directo: primera frase, en negrita',

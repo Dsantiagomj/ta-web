@@ -93,11 +93,11 @@ describe('colección pages', () => {
     expect(legacy.validate('javascript:alert(1)', {})).not.toBe(true)
   })
 
-  it('una página superior opcional, para las migas', () => {
+  it('una página superior opcional, para las migas: «Va dentro de»', () => {
     expect(field(Pages.fields, 'parent')).toMatchObject({
       type: 'relationship',
       relationTo: 'pages',
-      label: 'Página superior',
+      label: 'Va dentro de',
     })
   })
 
@@ -116,10 +116,10 @@ describe('colección pages', () => {
 
   it('SEO como en las guías: título y descripción de 160 caracteres', () => {
     const seo = field(Pages.fields, 'seo') as GroupField
-    expect(seo.label).toBe('SEO')
-    expect(field(seo.fields, 'metaTitle')).toMatchObject({ label: 'Título SEO' })
+    expect(seo.label).toBe('En Google')
+    expect(field(seo.fields, 'metaTitle')).toMatchObject({ label: 'Título en Google' })
     expect(field(seo.fields, 'metaDescription')).toMatchObject({
-      label: 'Descripción SEO',
+      label: 'Descripción en Google',
       maxLength: 160,
     })
   })

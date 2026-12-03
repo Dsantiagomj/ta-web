@@ -20,7 +20,18 @@ export function copyField(
   defaultValue: string,
   { long = false, description }: { long?: boolean; description?: string } = {},
 ): Field {
-  const admin = description ? { admin: { description } } : {}
+  // Bajo el campo: si la web enseña el texto por defecto o el de Torre, y cómo volver al de
+  // siempre (odd/tasks/panel-escritura.md, S9). La ayuda del campo va dentro del mismo aviso.
+  const admin = {
+    admin: {
+      components: {
+        Description: {
+          path: '/components/page-admin/CopyDefaultDescription#CopyDefaultDescription',
+          clientProps: { ...(description ? { help: description } : {}), defaultText: defaultValue },
+        },
+      },
+    },
+  }
   const base = { name, label, localized: true, defaultValue, ...admin }
   return long ? { ...base, type: 'textarea' } : { ...base, type: 'text' }
 }
