@@ -10,7 +10,7 @@ import { SECTION_PAGES_REVALIDATE } from '@/lib/section-pages/cache'
 import { DATA_CACHE_REVALIDATE } from '@/lib/site/data-cache'
 import { SITE_COPY_REVALIDATE } from '@/lib/site-copy/cache'
 
-// Las páginas se regeneran cada diez minutos (static-pages.test.ts), pero lo leído de Postgres
+// Las páginas se regeneran cada hora (static-pages.test.ts), pero lo leído de Postgres
 // dura un día: regenerar una página solo lee la caché de datos, y Neon puede dormir.
 describe('la caché de datos', () => {
   it('dura un día', () => {

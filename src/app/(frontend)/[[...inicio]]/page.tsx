@@ -28,7 +28,7 @@ export const metadata: Metadata = { alternates: { canonical: '/' } }
 // La portada se genera una vez y la CDN la guarda (src/app/(frontend)/[slug]/page.tsx). Lo
 // único que la acorta es el directo de Torre, que se vuelve a mirar cada minuto
 // (loadLiveState): regenerarla solo lee la caché de datos, no la base.
-export const revalidate = 600
+export const revalidate = 3600
 
 export const generateStaticParams = noStaticIndex
 

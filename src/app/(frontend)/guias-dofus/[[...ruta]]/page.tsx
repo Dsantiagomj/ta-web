@@ -14,9 +14,9 @@ import { indexMetadata } from '@/lib/site-copy/metadata'
 import { loadIndexTexts, loadSiteSettings } from '../../site-data'
 import { type IndexParams, noStaticIndex, onlyIndex } from '../../index-route'
 
-// Se genera una vez y la CDN la guarda; se regenera cada 10 minutos como mucho o al guardar en
+// Se genera una vez y la CDN la guarda; se regenera cada hora como mucho o al guardar en
 // el panel (las etiquetas de abajo), como /<slug> (src/app/(frontend)/[slug]/page.tsx).
-export const revalidate = 600
+export const revalidate = 3600
 
 export const generateStaticParams = noStaticIndex
 
