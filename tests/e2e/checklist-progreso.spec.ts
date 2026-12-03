@@ -113,6 +113,25 @@ test.describe('progreso de una checklist', () => {
     await expect(stepBox(page, 1)).toBeChecked()
   })
 
+  test('el destello de una misión marcada no se repite y su «Deshacer» se va si el progreso cambia', async ({
+    page,
+  }) => {
+    await page.goto(url)
+    const row = quest(page, 1, seedGuide.title)
+    const toast = page.locator('[data-ck-toast]')
+
+    await questButton(page, 1, seedGuide.title).click()
+    await expect(row).toHaveAttribute('data-just', '')
+    // Acabado el destello, se quita: al volver a mostrar el paso no destella otra vez
+    await expect(row).not.toHaveAttribute('data-just')
+
+    await expect(toast).toContainText(`«${seedGuide.title}» hecha`)
+    // Otro cambio del progreso: deshacer ya no volvería al de antes, así que el aviso se va
+    await stepBox(page, 2).check()
+    await expect(toast).toBeHidden()
+    await expect(questButton(page, 1, seedGuide.title)).toHaveAttribute('aria-pressed', 'true')
+  })
+
   test('«Completar paso» marca el paso y abre el siguiente; desmarcarlo lo deja como estaba', async ({
     page,
   }) => {
