@@ -140,6 +140,10 @@ export const panelStrings = {
             'web: visible», «Tienes cambios sin publicar» o por qué no se ve.',
           'Para ver cómo queda antes de publicar, pulsa el botón del ojo: la vista previa enseña ' +
             'tu borrador como Móvil, Tableta o Escritorio. Solo la ves tú.',
+          `«Dirección en la web» es el final del enlace: ${SITE_HOST}/aprendizaje-escudero. ` +
+            'Solo minúsculas sin tildes, cifras y guiones.',
+          'En una página ya publicada, mejor no cambiarla: los enlaces que la gente guardó dejarían ' +
+            'de funcionar.',
         ],
       },
       {
@@ -152,6 +156,23 @@ export const panelStrings = {
             'dice la línea «En la web» de cada página:',
           'Para que una página se abra hacen falta las dos cosas: «Visible en la web» en ' +
             'Publicada y «Publicar cambios».',
+        ],
+      },
+      {
+        id: 'misiones-de-un-logro',
+        title: 'Las misiones de un logro: pasos, «a elegir» y vías',
+        paragraphs: [
+          'En la pestaña «Misiones» de un logro ves sus misiones en orden, como pasos. Cada una ' +
+            'dice si tiene guía; si no, «Crear guía» abre una guía nueva con esa misión ya elegida.',
+          '«Misiones a elegir» es un paso en el que el jugador hace solo una de varias misiones, ' +
+            'como la misión de su clase.',
+          'Algunos logros tienen caminos distintos, como El monárquico (Traidor o No traidor). ' +
+            'Activa «El logro se divide en vías» y escribe el nombre de cada vía. Desde «Aquí el ' +
+            'logro se divide», cada columna es una vía: si una misión está en la equivocada, ' +
+            'pulsa ⇄. Antes de la división, todos hacen las mismas misiones.',
+          'Al elegir una misión, cada una dice su nivel, su zona y su logro, para no confundir ' +
+            'dos con el mismo nombre. En una guía, la tarjeta de arriba dice en qué paso y en qué ' +
+            'vía de su logro va su misión.',
         ],
       },
       {
@@ -200,21 +221,18 @@ export const panelStrings = {
         ],
       },
       {
-        id: 'direccion',
-        title: 'La dirección en la web',
-        paragraphs: [
-          `«Dirección en la web» es el final del enlace: ${SITE_HOST}/aprendizaje-escudero. ` +
-            'Solo minúsculas sin tildes, cifras y guiones.',
-          'En una página ya publicada, mejor no cambiarla: los enlaces que la gente guardó dejarían ' +
-            'de funcionar.',
-        ],
-      },
-      {
         id: 'partes',
         title: 'Qué hay en cada parte',
         paragraphs: [
-          'El menú de la izquierda pone primero tu contenido, luego las imágenes, los datos del ' +
-            'juego y los ajustes. Cada lista empieza con una línea que dice qué guarda.',
+          'El menú de la izquierda va por tareas: en «Escribir» está tu contenido (lo menos usado, ' +
+            'en «Más páginas»); en «Recursos», las imágenes y los datos de DofusDB, plegados; ' +
+            'abajo, los ajustes y esta guía. Cada lista empieza con una línea que dice qué guarda.',
+          'Pulsa «Buscar en el panel», arriba del menú, o Ctrl K (⌘ K en Mac) desde cualquier ' +
+            'pantalla, y escribe parte del nombre: salen logros, guías, metalogros, guías de ' +
+            'Dofus, checklists y páginas, y también las misiones de tus logros que aún no tienen ' +
+            'guía.',
+          'Muévete con las flechas y abre con Enter. Abajo tienes atajos para crear una guía o ' +
+            'un logro nuevo.',
           'Hay dos tipos de cuenta. Editor: crea, edita y publica, y borra las guías que hizo a ' +
             'mano. Administrador: además borra lo importado y las imágenes, cambia el orden y los ' +
             'enlaces con DofusDB, y gestiona las cuentas.',
