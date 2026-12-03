@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { SlugContent, slugMetadata } from '../../[slug]/slug-page'
+import { PreviewBar } from '../../PreviewBar'
 
 import { previewSource } from './preview-data'
 
@@ -22,5 +23,11 @@ async function missing(): Promise<never> {
 }
 
 export default async function PreviewPage({ params }: Props) {
-  return <SlugContent slug={(await params).slug} source={previewSource} missing={missing} />
+  const { slug } = await params
+  return (
+    <>
+      <PreviewBar slug={slug} />
+      <SlugContent slug={slug} source={previewSource} missing={missing} />
+    </>
+  )
 }

@@ -15,7 +15,6 @@ import { siteMetadata } from '@/lib/site-copy/metadata'
 import { fontVariables } from '@/styles/fonts'
 import '@/styles/globals.css'
 
-import { PreviewBar } from './PreviewBar'
 import {
   loadChecklistNav,
   loadDofusNav,
@@ -71,7 +70,6 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         {analytics && <script dangerouslySetInnerHTML={{ __html: umamiScript(analytics) }} />}
       </head>
       <body id={TOP_ANCHOR}>
-        <PreviewBar />
         <SiteHeader
           counts={{ ...counts, classes: classes.length, dungeons: dungeons.length }}
           dofus={dofus}
