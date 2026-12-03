@@ -176,6 +176,27 @@ export const panelStrings = {
         ],
       },
       {
+        id: 'cada-formulario',
+        title: 'Cada formulario: qué es y dónde se ve',
+        paragraphs: [
+          'Arriba de cada página tienes una tarjeta que dice qué es y dónde sale en la web, con ' +
+            'enlaces. Cada pestaña dice en una línea qué se escribe en ella, y lo que casi nunca ' +
+            'tocas (enlaces de la web antigua, datos en bruto) está plegado al final en «Datos ' +
+            'técnicos».',
+          'Lo visual se ve mientras escribes: el paso de una checklist en «Así se verá», la ' +
+            'tarjeta del índice, la tarjeta de una guía de Dofus o de un metalogro y cómo sale una ' +
+            'página en Google.',
+          'En una checklist, el texto de cada paso va en trozos. «Dejar una misión a medias» la ' +
+            'avanza hasta un objetivo y para; «Terminar misiones pendientes» acaba las que otros ' +
+            'pasos dejaron así. «Relación con otros pasos» dice qué pasos siguen sus misiones.',
+          'En una guía de Dofus, «Cómo se consigue» son los logros y misiones que lo dan. Un logro ' +
+            'puede enseñar las misiones de su página o las que elijas tú; «Grupo de logros» junta ' +
+            'varios bajo un título.',
+          'Cuando una opción cambió de nombre, sale «Antes: …» con el nombre viejo, para que la ' +
+            'encuentres.',
+        ],
+      },
+      {
         id: 'datos-del-juego',
         title: 'Datos del juego: vienen de DofusDB',
         paragraphs: [
@@ -189,7 +210,7 @@ export const panelStrings = {
             'resto del dato no se cambia: es el de DofusDB.',
           'En las guías y los logros, lo vacío se rellena con DofusDB al crearlos o al cambiar ' +
             'su misión o su logro. Lo que escribas tú no lo pisa nadie, y lo que vacíes se queda ' +
-            'vacío. La nota bajo cada campo te dice de dónde viene.',
+            'vacío. Una nota bajo el campo, o al principio del formulario, te dice de dónde viene.',
           'Para volver a copiar lo vacío, pulsa «Rellenar desde DofusDB» bajo la misión o el ' +
             'logro y luego guarda. Solo rellena lo vacío: lo escrito se queda como está.',
         ],
