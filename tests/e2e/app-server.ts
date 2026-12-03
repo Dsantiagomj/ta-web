@@ -38,7 +38,7 @@ function appEnv(databaseUrl: string, port: number): Record<string, string> {
     S3_SECRET_ACCESS_KEY: '',
     MEDIA_BASE_URL: '',
     // Sin el worker de Twitch (src/lib/site/live.ts): las pruebas no salen a la red y la
-    // portada nunca está en directo; ?directo=1 lo simula donde haga falta.
+    // portada nunca está en directo.
     TWITCH_LIVE_URL: 'off',
     // Sin analítica: las pruebas nunca cuentan visitas, aunque el shell tenga las UMAMI_*.
     UMAMI_HOST: '',

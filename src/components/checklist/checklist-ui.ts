@@ -280,7 +280,9 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
 
   // Los detalles, una vez por página, después de pintarla.
   const controller = new AbortController()
-  fetch(checklistDetailsUrl(latest().slug), { signal: controller.signal })
+  fetch(checklistDetailsUrl(latest().slug, location.pathname.startsWith('/vista-previa/')), {
+    signal: controller.signal,
+  })
     .then((response) => {
       if (!response.ok) throw new Error(String(response.status))
       return response.json() as Promise<ChecklistDetails>

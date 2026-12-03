@@ -6,19 +6,19 @@ import { NOINDEX_HEADER, isDevEnvironment } from '@/lib/dev-gate/dev-gate'
 import { proxy } from '@/proxy'
 
 describe('isDevEnvironment', () => {
-  it('reconoce APP_ENV=dev', () => {
+  it('reconoce APP_ENV=dev', async () => {
     expect(isDevEnvironment({ APP_ENV: 'dev' })).toBe(true)
   })
 
-  it('reconoce también el entorno dev de Railway', () => {
+  it('reconoce también el entorno dev de Railway', async () => {
     expect(isDevEnvironment({ RAILWAY_ENVIRONMENT_NAME: 'dev' })).toBe(true)
   })
 
-  it('tolera espacios y mayúsculas', () => {
+  it('tolera espacios y mayúsculas', async () => {
     expect(isDevEnvironment({ APP_ENV: ' Dev ' })).toBe(true)
   })
 
-  it('producción, local y CI no son dev', () => {
+  it('producción, local y CI no son dev', async () => {
     expect(isDevEnvironment({})).toBe(false)
     expect(isDevEnvironment({ APP_ENV: 'production' })).toBe(false)
     expect(isDevEnvironment({ RAILWAY_ENVIRONMENT_NAME: 'production' })).toBe(false)
@@ -35,10 +35,10 @@ describe('proxy', () => {
     vi.unstubAllEnvs()
   })
 
-  it('en dev deja pasar sin pedir credenciales y añade noindex', () => {
+  it('en dev deja pasar sin pedir credenciales y añade noindex', async () => {
     vi.stubEnv('APP_ENV', 'dev')
 
-    const response = proxy(request())
+    const response = await proxy(request())
 
     expect(response.status).toBe(200)
     expect(response.headers.get('www-authenticate')).toBeNull()
@@ -47,28 +47,28 @@ describe('proxy', () => {
     expect(response.headers.get('x-robots-tag')).toBe(NOINDEX_HEADER)
   })
 
-  it('en el entorno dev de Railway también añade noindex', () => {
+  it('en el entorno dev de Railway también añade noindex', async () => {
     vi.stubEnv('RAILWAY_ENVIRONMENT_NAME', 'dev')
 
-    expect(proxy(request()).headers.get('x-robots-tag')).toBe(NOINDEX_HEADER)
+    expect((await proxy(request())).headers.get('x-robots-tag')).toBe(NOINDEX_HEADER)
   })
 
-  it('fuera de dev no toca la respuesta: producción se indexa', () => {
+  it('fuera de dev no toca la respuesta: producción se indexa', async () => {
     vi.stubEnv('APP_ENV', '')
     vi.stubEnv('RAILWAY_ENVIRONMENT_NAME', 'production')
 
-    const response = proxy(request())
+    const response = await proxy(request())
 
     expect(response.status).toBe(200)
     expect(response.headers.get('x-middleware-next')).toBe('1')
     expect(response.headers.get('x-robots-tag')).toBeNull()
   })
 
-  it('la cabecera noindex bloquea indexar y seguir enlaces', () => {
+  it('la cabecera noindex bloquea indexar y seguir enlaces', async () => {
     expect(NOINDEX_HEADER).toBe('noindex, nofollow')
   })
 
-  it('el módulo ya no tiene puerta de basic auth', () => {
+  it('el módulo ya no tiene puerta de basic auth', async () => {
     expect(Object.keys(devGate).sort()).toEqual(['NOINDEX_HEADER', 'isDevEnvironment'])
   })
 })

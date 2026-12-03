@@ -14,36 +14,36 @@ describe('proxy y el host canónico', () => {
     vi.unstubAllEnvs()
   })
 
-  it('el dominio sin www va a www con un 301, con su ruta y su query', () => {
+  it('el dominio sin www va a www con un 301, con su ruta y su query', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://www.torrentearcano.com')
-    const response = proxy(fromHost('torrentearcano.com', '/la-prueba?x=1'))
+    const response = await proxy(fromHost('torrentearcano.com', '/la-prueba?x=1'))
 
     expect(response.status).toBe(301)
     expect(response.headers.get('location')).toBe('https://www.torrentearcano.com/la-prueba?x=1')
   })
 
-  it('una ruta que empieza con // o con \\ nunca sale del sitio', () => {
+  it('una ruta que empieza con // o con \\ nunca sale del sitio', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://www.torrentearcano.com')
 
     for (const path of ['//evil.com/x', '/\\evil.com/x']) {
-      const location = proxy(fromHost('torrentearcano.com', path)).headers.get('location')
+      const location = (await proxy(fromHost('torrentearcano.com', path))).headers.get('location')
       expect(location && new URL(location).host).toBe('www.torrentearcano.com')
     }
   })
 
-  it('lee primero el host reenviado, como lo manda Railway', () => {
+  it('lee primero el host reenviado, como lo manda Railway', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://www.torrentearcano.com')
     const request = new NextRequest('http://10.0.0.5:8080/', {
       headers: { host: '10.0.0.5:8080', 'x-forwarded-host': 'TorrenteArcano.com' },
     })
 
-    const response = proxy(request)
+    const response = await proxy(request)
 
     expect(response.status).toBe(301)
     expect(response.headers.get('location')).toBe('https://www.torrentearcano.com/')
   })
 
-  it('no toca www, la URL de Railway ni localhost', () => {
+  it('no toca www, la URL de Railway ni localhost', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://www.torrentearcano.com')
 
     for (const host of [
@@ -51,13 +51,13 @@ describe('proxy y el host canónico', () => {
       'ta-web-production-7f45.up.railway.app',
       'localhost:3000',
     ]) {
-      expect(proxy(fromHost(host, '/la-prueba')).headers.get('location')).toBeNull()
+      expect((await proxy(fromHost(host, '/la-prueba'))).headers.get('location')).toBeNull()
     }
   })
 
-  it('no hace nada si el origen público no lleva www', () => {
+  it('no hace nada si el origen público no lleva www', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://ta-web-dev.up.railway.app')
 
-    expect(proxy(fromHost('up.railway.app', '/')).headers.get('location')).toBeNull()
+    expect((await proxy(fromHost('up.railway.app', '/'))).headers.get('location')).toBeNull()
   })
 })

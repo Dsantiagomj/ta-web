@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { checklistDetailsResponse, previewUser } from '@/endpoints/checklist-details'
+import { checklistDetailsResponse, previewUser, wantsPreview } from '@/endpoints/checklist-details'
+import { checklistDetailsUrl } from '@/lib/checklists/details-url'
 import { checklistDetails } from '@/lib/checklists/details'
 
 // Los detalles que la isla carga al abrir la página (GET /api/checklists/<slug>/details):
@@ -88,10 +89,28 @@ describe('checklistDetailsResponse', () => {
 describe('previewUser', () => {
   const editor = { id: 1, collection: 'users' }
 
-  it('el borrador solo con sesión del panel y draft mode, como la página', () => {
+  it('el borrador solo con sesión del panel y la señal de vista previa, como la página', () => {
     expect(previewUser(editor, true)).toBe(editor)
     expect(previewUser(editor, false)).toBeNull()
     expect(previewUser(null, true)).toBeNull()
     expect(previewUser({ id: 2, collection: 'members' }, true)).toBeNull()
+  })
+})
+
+describe('wantsPreview', () => {
+  it('lo pide ?vista-previa=1 y nada más', () => {
+    expect(wantsPreview('http://x/api/checklists/a/details?vista-previa=1')).toBe(true)
+    expect(wantsPreview('http://x/api/checklists/a/details')).toBe(false)
+    expect(wantsPreview('http://x/api/checklists/a/details?vista-previa=0')).toBe(false)
+    expect(wantsPreview(undefined)).toBe(false)
+  })
+})
+
+describe('checklistDetailsUrl', () => {
+  it('en la vista previa pide el borrador; en la página pública, lo publicado', () => {
+    expect(checklistDetailsUrl('nebuloso')).toBe('/api/checklists/nebuloso/details')
+    expect(checklistDetailsUrl('nebuloso', true)).toBe(
+      '/api/checklists/nebuloso/details?vista-previa=1',
+    )
   })
 })

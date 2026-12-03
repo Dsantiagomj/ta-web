@@ -3,7 +3,12 @@
 // Los tipos se borran al compilar.
 import type { QuestObjectiveKind } from '@/lib/dofusdb/types'
 
-export const checklistDetailsUrl = (slug: string) => `/api/checklists/${slug}/details`
+/** El parámetro con el que la vista previa pide el borrador (lo valida la sesión del panel). */
+export const PREVIEW_PARAM = 'vista-previa'
+
+/** En la vista previa (/vista-previa/<slug>) la isla pide el borrador; en la pública, lo publicado. */
+export const checklistDetailsUrl = (slug: string, preview = false) =>
+  `/api/checklists/${slug}/details${preview ? `?${PREVIEW_PARAM}=1` : ''}`
 
 /** [tipo, texto, x, y, subzona] */
 export type ObjectiveDetail = [
