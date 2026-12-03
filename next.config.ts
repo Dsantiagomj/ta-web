@@ -9,6 +9,10 @@ import { publicImageHeaders } from './src/lib/site/public-image-headers'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const nextConfig: NextConfig = {
+  // La suite E2E arranca un segundo servidor, con Umami encendido, sobre una copia del build en
+  // otra carpeta (tests/e2e/app-server.ts): las páginas guardadas (ISR) llevan el entorno con el
+  // que se generaron y no se pueden compartir entre servidores con entornos distintos.
+  distDir: process.env.NEXT_DIST_DIR?.trim() || '.next',
   // AGENTS.md es nuestro contrato, escrito a mano; next dev no debe añadirle su bloque.
   agentRules: false,
   // Sin la burbuja de Next en desarrollo: tapaba el panel en cada captura.

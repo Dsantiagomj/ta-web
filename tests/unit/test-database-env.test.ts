@@ -144,12 +144,15 @@ describe('appWebServers', () => {
 describe('analyticsWebServer', () => {
   afterEach(() => vi.unstubAllEnvs())
 
-  it('arranca el mismo build en otro puerto, sobre la misma base, con Umami encendido', () => {
+  it('arranca una copia del build en otro puerto, sobre la misma base, con Umami encendido', () => {
     vi.stubEnv('DATABASE_URL', 'postgres://ci@localhost/pruebas')
 
     const server = analyticsWebServer({ port: 3102 })
 
-    expect(server.command).toBe('pnpm start --port 3102')
+    expect(server.command).toBe(
+      'node scripts/copy-build.ts .next .next-analytics && pnpm start --port 3102',
+    )
+    expect(server.env?.NEXT_DIST_DIR).toBe('.next-analytics')
     expect(server.url).toBe('http://localhost:3102')
     expect(server.env).toMatchObject({
       DATABASE_URL: 'postgres://ci@localhost/pruebas',
@@ -164,7 +167,7 @@ describe('analyticsWebServer', () => {
     const servers = [config.webServer].flat()
     const commands = servers.map((server) => server?.command ?? '')
 
-    expect(commands.at(-1)).toMatch(/^pnpm start --port \d+$/)
+    expect(commands.at(-1)).toMatch(/&& pnpm start --port \d+$/)
     expect(commands.at(-2)).toMatch(/pnpm seed:e2e/)
   })
 })

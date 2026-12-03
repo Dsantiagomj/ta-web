@@ -20,6 +20,7 @@ export default defineConfig([
   },
   globalIgnores([
     '.next/**',
+    '.next-analytics/**',
     'next-env.d.ts',
     'src/payload-types.ts',
     'src/payload-generated-schema.ts',

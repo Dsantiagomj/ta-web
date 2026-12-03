@@ -3,6 +3,7 @@ node_modules/
 
 # Next.js y TypeScript
 .next/
+.next-analytics/
 out/
 next-env.d.ts
 *.tsbuildinfo
