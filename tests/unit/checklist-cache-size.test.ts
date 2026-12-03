@@ -46,6 +46,8 @@ describe('warnNearCacheLimit', () => {
     expect(log).toHaveBeenCalledTimes(1)
     expect(log.mock.calls[0][0]).toMatch(/checklist-x/)
     expect(log.mock.calls[0][0]).toMatch(/2 MB/)
+    expect(log.mock.calls[0][1]).toMatchObject({ slug: 'checklist-x' })
+    expect(log.mock.calls[0][1].size).toBeGreaterThanOrEqual(CACHE_ENTRY_WARN_AT)
   })
 
   it('con null (no hay checklist) no mide nada', () => {
