@@ -5,7 +5,7 @@ import { ANALYTICS_E2E } from './app-server'
 import { seedGuide } from './seed/guides'
 
 // La analítica sin cookies (Umami, backlog S-18). La suite principal corre sin UMAMI_* y no
-// envía nada; un segundo servidor, con el mismo build y la misma base, tiene Umami
+// envía nada; un segundo servidor, con una copia del mismo build y la misma base, tiene Umami
 // encendido contra un Umami falso que se intercepta aquí: ninguna petición sale a la red.
 
 const analyticsUrl = process.env.E2E_ANALYTICS_URL

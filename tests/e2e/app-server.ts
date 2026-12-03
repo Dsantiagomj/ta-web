@@ -52,17 +52,23 @@ export const ANALYTICS_E2E = {
   websiteId: '00000000-0000-4000-8000-000000000e2e',
 }
 
+/** La copia del build sobre la que arranca el servidor con Umami (scripts/copy-build.ts). */
+export const ANALYTICS_DIST_DIR = '.next-analytics'
+
 /**
  * Un segundo servidor con Umami encendido (tests/e2e/analitica.spec.ts), para que la suite
  * principal siga sin analítica. Arranca el build y la base que deja listos appWebServers,
- * así que va después de él en la configuración: Playwright los arranca en orden.
+ * así que va después de él en la configuración: Playwright los arranca en orden. Las páginas
+ * se guardan en disco con el entorno con el que se generaron (ISR), así que no comparte la
+ * carpeta del build: trabaja sobre una copia sin las páginas que el principal ya guardó.
  */
 export function analyticsWebServer({ port }: { port: number }): WebServer {
   return {
-    command: `pnpm start --port ${port}`,
+    command: `node scripts/copy-build.ts .next ${ANALYTICS_DIST_DIR} && pnpm start --port ${port}`,
     url: `http://localhost:${port}`,
     env: {
       ...appEnv(e2eDatabaseUrl(), port),
+      NEXT_DIST_DIR: ANALYTICS_DIST_DIR,
       UMAMI_HOST: ANALYTICS_E2E.host,
       UMAMI_WEBSITE_ID: ANALYTICS_E2E.websiteId,
     },
