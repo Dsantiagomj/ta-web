@@ -1,0 +1,53 @@
+/*
+ * El aspecto general del panel (S7, el prototipo del panel de Torre): Lexend, la letra de la
+ * interfaz del sitio (DESIGN.md, Typography), en lo que es interfaz (títulos, menú, botones,
+ * etiquetas, pestañas y cabeceras de tabla), y esquinas más redondas en botones, campos y
+ * tarjetas. El texto que Torre escribe sigue en la letra del sistema que pone Payload.
+ */
+@font-face {
+  font-family: 'TA Lexend';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../../styles/fonts/lexend-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --ta-font-ui: 'TA Lexend', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --style-radius-s: 6px;
+  --style-radius-m: 10px;
+  --style-radius-l: 16px;
+}
+
+h1,
+h2,
+h3,
+h4,
+.btn,
+.field-label,
+.tabs-field__tab-button,
+.collapsible__toggle,
+.array-field__header-heading,
+.blocks-field__header-heading,
+.step-nav,
+.pill,
+.table thead th,
+.ta-nav__body,
+.ta-find {
+  font-family: var(--ta-font-ui);
+}
+
+h1 {
+  letter-spacing: -0.01em;
+}
+
+.btn {
+  font-weight: 500;
+}
+
+.field-label {
+  font-weight: 500;
+}
