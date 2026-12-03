@@ -96,31 +96,55 @@ test.describe('el borrador no entra en una página guardada', () => {
 
 const ROUTE_CACHE = join('.next', 'server', 'route-cache')
 
-function storedFiles(dir: string): number {
+function storedFiles(dir: string): string[] {
   try {
-    return readdirSync(dir).reduce((count, name) => {
+    return readdirSync(dir).flatMap((name) => {
       const path = join(dir, name)
-      return count + (statSync(path).isDirectory() ? storedFiles(path) : 1)
-    }, 0)
+      return statSync(path).isDirectory() ? storedFiles(path) : [path]
+    })
   } catch {
-    return 0
+    return []
   }
 }
+
+// Otras pruebas, en paralelo, guardan páginas de verdad: se miran las rutas guardadas, no su
+// número. Todas las direcciones de abajo llevan esta marca.
+const MARK = 'zzq'
 
 test.describe('direcciones desconocidas', () => {
   test.skip(!!process.env.SMOKE_BASE_URL, 'Mira la caché en disco del servidor local')
 
   test('cada una es un 404 que no se guarda, ni en disco ni en la CDN', async ({ request }) => {
-    // Una primera para que el layout y sus lecturas ya estén en caché.
-    await request.get('/zz-azar-calentar')
-    const before = storedFiles(ROUTE_CACHE)
-    for (let n = 0; n < 40; n++) {
-      const response = await request.get(`/zz-azar-${n}`)
-      expect(response.status()).toBe(404)
-      expect(response.headers()['cache-control']).not.toMatch(/s-maxage/)
-      expect(response.headers()['x-nextjs-cache']).toBeUndefined()
+    // Una primera de cada forma para que el layout y sus lecturas ya estén en caché.
+    const shapes = [
+      (n: string) => `/${MARK}-azar-${n}`,
+      (n: string) => `/f${MARK}${n}.php`,
+      (n: string) => `/WP-Login${MARK}${n}`,
+      (n: string) => `/mix_${MARK}${n}`,
+      (n: string) => `/deep${MARK}${n}/x${n}`,
+      (n: string) => `/a/b/c${MARK}${n}`,
+      (n: string) => `/checklists/${MARK}${n}`,
+      (n: string) => `/metalogros/${MARK}${n}`,
+      (n: string) => `/guias-dofus/${MARK}${n}`,
+      (n: string) => `/${MARK}-azar-${n}/og`,
+    ]
+    for (const shape of shapes) await request.get(shape('calentar'))
+    for (let n = 0; n < 8; n++) {
+      for (const shape of shapes) {
+        const path = shape(String(n))
+        const response = await request.get(path)
+        expect(response.status(), path).toBe(404)
+        expect(response.headers()['cache-control'], path).not.toMatch(/s-maxage/)
+        expect(response.headers()['x-nextjs-cache'], path).toBeUndefined()
+      }
     }
-    expect(storedFiles(ROUTE_CACHE)).toBeLessThanOrEqual(before)
+    expect(storedFiles(ROUTE_CACHE).filter((file) => file.toLowerCase().includes(MARK))).toEqual([])
+  })
+
+  test('la consulta del proxy no responde a quien no lleva su contraseña', async ({ request }) => {
+    const response = await request.get(`/slug-conocido?slug=${seedGuide.slug}`)
+    expect(response.status()).toBe(404)
+    expect(await response.text()).toBe('')
   })
 
   test('lo que sí existe sigue como antes: la redirección de un slug cambiado, lo no publicado y lo antiguo', async ({
@@ -132,5 +156,11 @@ test.describe('direcciones desconocidas', () => {
     expect((await request.get(`/${draftGuide.slug}`)).status()).toBe(404)
     expect((await request.get('/home', { maxRedirects: 0 })).status()).toBe(301)
     expect((await request.get(`/${seedGuide.slug}`)).status()).toBe(200)
+    // Los archivos de public/, la tarjeta de una página y las demás rutas propias.
+    expect((await request.get('/img/marca/logo.png')).status()).toBe(200)
+    expect((await request.get(`/${seedGuide.slug}/og`)).status()).toBe(200)
+    expect((await request.get('/robots.txt')).status()).toBe(200)
+    expect((await request.get('/sitemap.xml')).status()).toBe(200)
+    expect((await request.get('/checklists/')).status()).toBe(200)
   })
 })

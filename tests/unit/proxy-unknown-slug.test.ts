@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { isSlugCandidate } from '@/lib/redirects/known-slugs'
+import { classifyPath, lookupToken } from '@/lib/redirects/known-slugs'
 import { proxy } from '@/proxy'
 
 // Una dirección de primer nivel que no es de ninguna página no puede pasar por la ruta
@@ -24,24 +24,82 @@ function answer(known: boolean | 'error') {
 
 afterEach(() => vi.unstubAllGlobals())
 
-describe('isSlugCandidate', () => {
-  it('solo una dirección de un segmento con forma de slug y que no es de otra ruta', () => {
-    expect(isSlugCandidate('/seis-pies-bajo-tierra')).toBe('seis-pies-bajo-tierra')
+describe('classifyPath', () => {
+  const exists = (path: string) => path === '/img/marca/logo.png'
+
+  it('las rutas propias del sitio pasan sin más', () => {
     for (const path of [
       '/',
+      '/checklists',
+      '/metalogros',
+      '/guias-dofus',
       '/buscar',
+      '/sistema',
       '/og',
       '/vista-previa',
-      '/slug-conocido',
-      '/no-existe',
+      '/vista-previa/seis-pies',
       '/api/health',
-      '/a/b',
-      '/Mal Escrito',
+      '/admin/collections/pages',
+      '/_next/static/chunks/a.js',
+      '/robots.txt',
       '/sitemap.xml',
       '/icon1-4usi79.png',
+      '/apple-icon-4usi79.png',
+      '/slug-conocido',
+      '/no-existe',
+      '/seis-pies/',
     ]) {
-      expect(isSlugCandidate(path), path).toBeNull()
+      expect(classifyPath(path, exists), path).toEqual({ kind: 'pass' })
     }
+  })
+
+  it('un archivo de public/ pasa si existe, y si no es un 404 de los de no guardar', () => {
+    expect(classifyPath('/img/marca/logo.png', exists)).toEqual({ kind: 'pass' })
+    expect(classifyPath('/img/marca/otro.png', exists)).toEqual({ kind: 'missing' })
+    expect(classifyPath('/img/../package.json', () => true)).toEqual({ kind: 'missing' })
+  })
+
+  it('un slug, o la tarjeta de un slug, hay que preguntar si existe', () => {
+    expect(classifyPath('/seis-pies-bajo-tierra', exists)).toEqual({
+      kind: 'lookup',
+      slug: 'seis-pies-bajo-tierra',
+    })
+    expect(classifyPath('/seis-pies-bajo-tierra/og', exists)).toEqual({
+      kind: 'lookup',
+      slug: 'seis-pies-bajo-tierra',
+    })
+  })
+
+  it('todo lo demás es un 404 sin guardar: lo que piden los escáneres', () => {
+    for (const path of [
+      '/zz.php',
+      '/f1234.php',
+      '/.env',
+      '/WP-Login',
+      '/Mix1',
+      '/a_b',
+      '/a/b/c',
+      '/deep1/x123',
+      '/checklists/zz1',
+      '/metalogros/x',
+      '/guias-dofus/y/z',
+      '/seis-pies/ogx',
+      '/seis-pies/og/x',
+      '/slug-conocido/x',
+      '/vista-previa-x/y',
+    ]) {
+      expect(classifyPath(path, exists), path).toEqual({ kind: 'missing' })
+    }
+  })
+})
+
+describe('lookupToken', () => {
+  it('sale del secreto de Payload: el proxy y la ruta lo calculan igual, y nadie de fuera', () => {
+    const token = lookupToken({ PAYLOAD_SECRET: 'uno' })
+    expect(token).toBe(lookupToken({ PAYLOAD_SECRET: 'uno' }))
+    expect(token).not.toBe(lookupToken({ PAYLOAD_SECRET: 'otro' }))
+    expect(token).not.toContain('uno')
+    expect(token).toMatch(/^[0-9a-f]{32}$/)
   })
 })
 
@@ -53,7 +111,7 @@ describe('proxy y las direcciones desconocidas', () => {
     expect(rewriteOf(response)).toBe('http://localhost:3000/no-existe')
     expect(fetcher).toHaveBeenCalledWith(
       'http://127.0.0.1:3000/slug-conocido?slug=zz-azar-1',
-      expect.anything(),
+      expect.objectContaining({ headers: { 'x-slug-lookup': lookupToken(process.env) } }),
     )
   })
 
@@ -67,12 +125,25 @@ describe('proxy y las direcciones desconocidas', () => {
     expect(rewriteOf(await proxy(request('/zz-azar-2')))).toBeNull()
   })
 
-  it('lo que no es una dirección de slug no pregunta nada', async () => {
+  it('lo que no puede ser una página va a /no-existe sin preguntar nada', async () => {
+    const fetcher = answer(true)
+    for (const path of ['/zz.php', '/WP-Login', '/a/b/c', '/checklists/zz1']) {
+      expect(rewriteOf(await proxy(request(path))), path).toBe('http://localhost:3000/no-existe')
+    }
+    expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it('las rutas propias no preguntan nada ni se mandan a ningún sitio', async () => {
     const fetcher = answer(false)
-    for (const path of ['/', '/buscar?q=a', '/api/health', '/admin', '/a/b']) {
+    for (const path of ['/', '/buscar?q=a', '/api/health', '/admin', '/checklists']) {
       expect(rewriteOf(await proxy(request(path))), path).toBeNull()
     }
     expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it('la tarjeta de una página que no existe también va a /no-existe', async () => {
+    answer(false)
+    expect(rewriteOf(await proxy(request('/zz-azar-3/og')))).toBe('http://localhost:3000/no-existe')
   })
 
   it('una URL antigua de Squarespace se resuelve antes, sin preguntar', async () => {
