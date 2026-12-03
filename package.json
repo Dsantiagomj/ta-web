@@ -12,7 +12,7 @@
   "scripts": {
     "dev": "NODE_OPTIONS=--no-deprecation next dev",
     "build": "NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
-    "start": "NODE_OPTIONS=--no-deprecation next start",
+    "start": "MALLOC_ARENA_MAX=2 NODE_OPTIONS=--no-deprecation next start",
     "lint": "NODE_OPTIONS=--no-deprecation eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
