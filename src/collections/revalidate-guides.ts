@@ -67,6 +67,25 @@ export function revalidateSiteCopy(): void {
   expire(SITE_COPY_TAG)
 }
 
+/**
+ * Las páginas que enseñan datos del juego (nombres, niveles e imágenes de misiones, objetos,
+ * monstruos, PNJ, logros y mazmorras): guías, logros, guías de Dofus y checklists.
+ */
+export function revalidateGameData(): void {
+  revalidateGuidePages()
+  revalidateAchievementPages()
+  revalidateDofusGuides()
+  revalidateChecklists()
+}
+
+// Una «Corrección de Torre» guardada en el panel se ve en la siguiente visita. Un script sin
+// cuenta (el refresco de DofusDB, que escribe miles de registros) no caduca nada por registro:
+// «Traer ahora» caduca una vez al acabar (src/endpoints/game-data-refresh.ts).
+export const revalidateGameDataAfterCorrection: CollectionAfterChangeHook = ({ doc, req }) => {
+  if (req.user) revalidateGameData()
+  return doc
+}
+
 // Las guías y Media salen en todas las páginas: una guía publicada enlaza su tarjeta en el
 // logro, su fila en la guía de Dofus y su misión en la checklist, y un archivo es el icono o
 // el render de todas y una captura de las páginas sueltas.
