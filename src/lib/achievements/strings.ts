@@ -22,6 +22,36 @@ export const achievementStrings = {
     zones: 'Zonas',
     seasonal: 'Eventos de temporada',
   } satisfies Record<GroupSection, string>,
+  /** El formulario del metalogro (S6 de odd/tasks/panel-escritura.md). */
+  groupPanel: {
+    kind: 'Metalogro',
+    where:
+      'Agrupa logros. No tiene página propia: en /metalogros es una tarjeta que abre un panel ' +
+      'con sus logros.',
+    bannerTitle: 'El nombre y la sección vienen de DofusDB.',
+    bannerText:
+      'Al crear el metalogro o cambiar su categoría, lo vacío se rellena con lo que da DofusDB; ' +
+      '«Rellenar desde DofusDB», bajo la categoría, vuelve a copiar solo lo vacío. Lo que ' +
+      'corrijas no lo pisa ningún refresco y lo que vacíes se queda vacío.',
+    readTitle: 'Lo que lee la gente',
+    readHelp: 'Sale arriba del panel, antes de la lista de logros.',
+    cardTitle: 'Cómo sale en /metalogros',
+    cardHelp: 'La tarjeta del índice. Mira la vista de abajo.',
+    technicalDetail: 'orden',
+    sectionLabel: 'Sección del índice',
+    sectionDescription: 'Antes «Grupo del índice». De DofusDB.',
+    sectionCards: {
+      stories: { help: 'En el orden del juego.' },
+      zones: { help: 'De la A a la Z, sola.' },
+      seasonal: { help: 'De la A a la Z, sola.' },
+    },
+    representativeLabel: 'Personaje de la tarjeta',
+    representativeDescription:
+      'Su imagen sale recortada a la derecha de la tarjeta. Vacío: sale el icono del primer ' +
+      'logro. Antes «Representante».',
+    orderPlaceholder: 'Solo cuenta en Misiones generales e historias',
+    previewTitle: 'Así se verá en /metalogros',
+  },
   states: {
     published: 'Publicada',
     preparing: 'En preparación',

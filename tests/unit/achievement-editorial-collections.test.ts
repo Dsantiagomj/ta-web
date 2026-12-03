@@ -85,8 +85,17 @@ describe.each([
     })
   })
 
-  it('el nombre lleva la nota de DofusDB', () => {
-    expect(noteOf(field(collection.fields, 'name'))).toEqual({ source, field: 'name' })
+  it('lo que viene de DofusDB se explica: nota en el nombre del logro, aviso arriba en el metalogro', () => {
+    if (slug === 'achievement-pages') {
+      expect(noteOf(field(collection.fields, 'name'))).toEqual({ source, field: 'name' })
+      return
+    }
+    // El metalogro lo dice una vez, en un aviso antes de sus campos (panel-escritura, S2/S6).
+    expect(noteOf(field(collection.fields, 'name'))).toBeUndefined()
+    expect(field(collection.fields, 'dofusDbBanner')).toMatchObject({
+      type: 'ui',
+      admin: { components: { Field: { path: '/components/admin/PanelNote#PanelNote' } } },
+    })
   })
 })
 

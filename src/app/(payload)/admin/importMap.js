@@ -40,7 +40,9 @@ import { HiddenField as HiddenField_6e8cccac5d03d996cf9383e95b36d3b1 } from '../
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { GuideCoverageCell as GuideCoverageCell_13714f064ef9811492326612d6e5d13a } from '../../../components/admin/list-cells/ListCells'
 import { DocContext as DocContext_a223533972d67a2eb190cb50021f46aa } from '../../../components/admin/DocContext'
+import { PanelNote as PanelNote_ba16451db7021e10e0f8624f512e2b34 } from '../../../components/admin/PanelNote'
 import { OptionCards as OptionCards_44413ea75f227396df2b6732ced3d9a0 } from '../../../components/admin/OptionCards'
+import { TilePreview as TilePreview_8839a0650401fb3ca8d057f635e9b37f } from '../../../components/metalogro-admin/TilePreview'
 import { DofusCardPreview as DofusCardPreview_64f2b2d6fef3468e31d2b580e6756e21 } from '../../../components/dofus-admin/DofusCardPreview'
 import { ColorField as ColorField_f18d715b9f5ea63091d1361f9c46fa22 } from '../../../components/admin/ColorField'
 import { ColorSwatch as ColorSwatch_f18d715b9f5ea63091d1361f9c46fa22 } from '../../../components/admin/ColorField'
@@ -110,7 +112,9 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/list-cells/ListCells#GuideCoverageCell": GuideCoverageCell_13714f064ef9811492326612d6e5d13a,
   "/components/admin/DocContext#DocContext": DocContext_a223533972d67a2eb190cb50021f46aa,
+  "/components/admin/PanelNote#PanelNote": PanelNote_ba16451db7021e10e0f8624f512e2b34,
   "/components/admin/OptionCards#OptionCards": OptionCards_44413ea75f227396df2b6732ced3d9a0,
+  "/components/metalogro-admin/TilePreview#TilePreview": TilePreview_8839a0650401fb3ca8d057f635e9b37f,
   "/components/dofus-admin/DofusCardPreview#DofusCardPreview": DofusCardPreview_64f2b2d6fef3468e31d2b580e6756e21,
   "/components/admin/ColorField#ColorField": ColorField_f18d715b9f5ea63091d1361f9c46fa22,
   "/components/admin/ColorField#ColorSwatch": ColorSwatch_f18d715b9f5ea63091d1361f9c46fa22,

@@ -4,11 +4,11 @@ import { achievementStrings, type GroupSection } from '../lib/achievements/strin
 import { fillAchievementGroup } from './achievement-autofill'
 import {
   dofusDbFill,
-  dofusDbNote,
   linkedNameValidator,
   linkedSlugValidator,
   stateField,
 } from './achievement-fields'
+import { foldTechnical } from './field-tabs'
 import { refuseReferencedDelete } from './delete-guard'
 import { lockedOnceSet, isAdmin, isPanelUser, readPublishedOrAll } from './editorial-access'
 import {
@@ -20,8 +20,8 @@ import { SLUG_LABEL, slugAdmin } from './slug-field'
 import { panelStrings } from '../lib/admin/strings'
 import { withPublishStatus } from '../lib/admin/live-preview'
 
-const note = (field: string) => dofusDbNote('group', field)
 const SECTIONS: GroupSection[] = ['stories', 'zones', 'seasonal']
+const g = achievementStrings.groupPanel
 
 // Los metalogros del índice de Torre (/metalogros): una zona o historia del juego que agrupa
 // logros, casi siempre una categoría de DofusDB. Lo vacío se rellena con DofusDB al crearlo,
@@ -54,6 +54,39 @@ export const AchievementGroups: CollectionConfig = {
   },
   fields: withPublishStatus([
     {
+      name: 'docContext',
+      label: g.kind,
+      type: 'ui',
+      admin: {
+        components: {
+          Field: {
+            path: '/components/admin/DocContext#DocContext',
+            clientProps: {
+              kind: g.kind,
+              where: g.where,
+              // Un metalogro no tiene /<slug>: su ancla (/metalogros#astrub) no llega al servidor.
+              shows: [{ text: '/metalogros', path: '/metalogros' }],
+            },
+          },
+        },
+      },
+    },
+    {
+      // Una vez, en lugar de una nota en cada campo (S2).
+      name: 'dofusDbBanner',
+      label: g.bannerTitle,
+      type: 'ui',
+      admin: {
+        components: {
+          Field: {
+            path: '/components/admin/PanelNote#PanelNote',
+            clientProps: { title: g.bannerTitle, text: g.bannerText },
+          },
+        },
+      },
+    },
+    {
+      // Lo primero de un metalogro nuevo: su categoría rellena el nombre y la sección.
       name: 'category',
       label: 'Categoría de DofusDB',
       type: 'relationship',
@@ -66,15 +99,91 @@ export const AchievementGroups: CollectionConfig = {
       ),
     },
     {
-      name: 'name',
-      label: 'Nombre',
-      type: 'text',
-      required: true,
-      localized: true,
-      validate: linkedNameValidator('category'),
-      admin: note('name'),
+      type: 'collapsible',
+      label: g.readTitle,
+      admin: { description: g.readHelp },
+      fields: [
+        {
+          name: 'name',
+          label: 'Nombre',
+          type: 'text',
+          required: true,
+          localized: true,
+          validate: linkedNameValidator('category'),
+        },
+        {
+          name: 'intro',
+          label: 'Entrada',
+          type: 'richText',
+          localized: true,
+          admin: { description: 'Texto antes de los logros. Opcional.' },
+        },
+        {
+          name: 'guides',
+          label: 'Otras guías',
+          type: 'relationship',
+          relationTo: 'quest-guides',
+          hasMany: true,
+          admin: {
+            description:
+              'Guías que no son de ningún logro, en este orden. Un metalogro puede tener solo ' +
+              'guías (Misiones de templo).',
+          },
+        },
+      ],
     },
     {
+      type: 'collapsible',
+      label: g.cardTitle,
+      admin: { description: g.cardHelp },
+      fields: [
+        {
+          name: 'section',
+          label: g.sectionLabel,
+          type: 'select',
+          options: SECTIONS.map((value) => ({ value, label: achievementStrings.sections[value] })),
+          admin: {
+            description: g.sectionDescription,
+            components: {
+              Field: {
+                path: '/components/admin/OptionCards#OptionCards',
+                clientProps: { cards: g.sectionCards },
+              },
+            },
+          },
+        },
+        {
+          // Un PNJ o un monstruo: el arte de la tarjeta del índice. Por defecto, quien da la
+          // primera misión del primer logro.
+          name: 'representative',
+          label: g.representativeLabel,
+          type: 'relationship',
+          relationTo: ['npcs', 'monsters'],
+          admin: { description: g.representativeDescription },
+        },
+        {
+          name: 'tilePreview',
+          label: g.previewTitle,
+          type: 'ui',
+          admin: { components: { Field: '/components/metalogro-admin/TilePreview#TilePreview' } },
+        },
+      ],
+    },
+    foldTechnical(g.technicalDetail, [
+      {
+        name: 'order',
+        label: 'Orden',
+        type: 'number',
+        access: lockedOnceSet('order'),
+        admin: {
+          description: panelStrings.locks.order,
+          // Solo «Misiones generales e historias» se ordena por este número (metalogrosIndexView).
+          placeholder: g.orderPlaceholder,
+        },
+      },
+    ]),
+    {
+      // En la barra lateral, como en las demás colecciones: es obligatoria.
       name: 'slug',
       label: SLUG_LABEL,
       type: 'text',
@@ -88,51 +197,5 @@ export const AchievementGroups: CollectionConfig = {
       ),
     },
     stateField,
-    {
-      name: 'section',
-      label: 'Grupo del índice',
-      type: 'select',
-      options: SECTIONS.map((value) => ({ value, label: achievementStrings.sections[value] })),
-      admin: note('section'),
-    },
-    {
-      name: 'order',
-      label: 'Orden',
-      type: 'number',
-      access: lockedOnceSet('order'),
-      admin: {
-        ...dofusDbNote('group', 'order', panelStrings.locks.order),
-        // La nota explica de dónde sale; esto, cómo se usa.
-        placeholder: 'En Zonas el índice ordena de la A a la Z',
-      },
-    },
-    {
-      // Un PNJ o un monstruo: el arte de la tarjeta del índice. Por defecto, quien da la
-      // primera misión del primer logro.
-      name: 'representative',
-      label: 'Representante',
-      type: 'relationship',
-      relationTo: ['npcs', 'monsters'],
-      admin: note('representative'),
-    },
-    {
-      name: 'intro',
-      label: 'Entrada',
-      type: 'richText',
-      localized: true,
-      admin: { description: 'Texto antes de los logros. Opcional.' },
-    },
-    {
-      name: 'guides',
-      label: 'Otras guías',
-      type: 'relationship',
-      relationTo: 'quest-guides',
-      hasMany: true,
-      admin: {
-        description:
-          'Guías que no son de ningún logro, en este orden. Un metalogro puede tener solo guías ' +
-          '(Misiones de templo).',
-      },
-    },
   ]),
 }
