@@ -1,22 +1,15 @@
-'use client'
-
-import { usePathname } from 'next/navigation'
-
 import { Button } from '@/components/ui/Button'
-import { previewSlug } from '@/lib/guides/preview'
 import { guideStrings } from '@/lib/guides/strings'
 
 const s = guideStrings.page.preview
 
 /**
- * Aviso de la vista previa, encima de la cabecera (DESIGN.md, Quest guide: Draft preview), con
- * el botón fantasma para salir. El layout es el mismo para todas las páginas y no puede leer
- * la petición sin dejar de guardarse en la CDN, así que el aviso mira la dirección: solo
- * /vista-previa/<slug> lo enseña. La salida es la página pública del mismo slug.
+ * Aviso de la vista previa, justo debajo de la cabecera (DESIGN.md, Quest guide: Draft
+ * preview), con el botón fantasma para salir a la página pública del mismo slug. Lo pinta el
+ * servidor en /vista-previa/<slug>, la única página que lo lleva: el layout es de todas las
+ * páginas y no puede saber en cuál está sin leer la petición ni cargar JavaScript en todas.
  */
-export function PreviewBar() {
-  const slug = previewSlug(usePathname())
-  if (!slug) return null
+export function PreviewBar({ slug }: { slug: string }) {
   return (
     <aside
       aria-label={s.label}

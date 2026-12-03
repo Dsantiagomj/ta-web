@@ -12,17 +12,6 @@ export function previewPagePath(slug: string): string {
   return `${PREVIEW_PATH}/${slug}`
 }
 
-/** El slug de una dirección de vista previa (/vista-previa/<slug>), o null si no lo es. */
-export function previewSlug(pathname: string | null): string | null {
-  const match = pathname && new RegExp(`^${PREVIEW_PATH}/([^/]+)$`).exec(pathname)
-  if (!match) return null
-  try {
-    return decodeURIComponent(match[1])
-  } catch {
-    return null
-  }
-}
-
 /** La URL de la vista previa de una guía, o null si aún no tiene un slug de guía. */
 export function guidePreviewUrl(slug: unknown, origin: string): string | null {
   if (typeof slug !== 'string' || !isGuideSlug(slug)) return null
