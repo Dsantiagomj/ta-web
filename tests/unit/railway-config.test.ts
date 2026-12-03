@@ -18,15 +18,38 @@ async function webService(environment: string) {
     build: Record<string, unknown>
     deploy: Record<string, unknown>
     variables: Record<string, { type: string; value?: string }>
+    cdn?: { enabled?: boolean; defaultTtlSeconds?: number } | null
   }
 }
 
+describe('la CDN de Railway', () => {
+  // `railway config apply` apaga la CDN si el archivo no la declara, y sin ella cada visita
+  // llega al servicio.
+  it('producción la tiene encendida, con un día para lo que no trae Cache-Control', async () => {
+    const web = await webService('production')
+
+    expect(web.cdn).toEqual({ enabled: true, defaultTtlSeconds: 86400 })
+  })
+
+  it('dev no la tiene: duerme sin tráfico y nadie lo visita', async () => {
+    const web = await webService('dev')
+
+    expect(web.cdn ?? null).toBeNull()
+  })
+})
+
 describe.each(['dev', 'production'])('servicio web en %s', (environment) => {
-  it('compila con Railpack y pnpm build y arranca con pnpm start', async () => {
+  it('compila con Railpack y pnpm build y arranca Next sin pnpm', async () => {
     const web = await webService(environment)
 
     expect(web.build).toMatchObject({ builder: 'RAILPACK', buildCommand: 'pnpm build' })
-    expect(web.deploy.startCommand).toBe('pnpm start')
+    // Con `pnpm start`, el proceso de pnpm se quedaba vivo solo para lanzar a Next: 0,14 GB
+    // que Railway cobra (medido el 2026-12-03). Mismas opciones que `pnpm start`
+    // (tests/unit/start-script.test.ts).
+    expect(web.deploy.startCommand).toBe(
+      'node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start',
+    )
+    expect(web.variables.MALLOC_ARENA_MAX).toEqual({ type: 'literal', value: '2' })
     // Node 24, el de .nvmrc y engines; explícito para que Railpack no elija otro.
     expect(web.variables.RAILPACK_NODE_VERSION).toEqual({ type: 'literal', value: '24.22.2' })
   })
