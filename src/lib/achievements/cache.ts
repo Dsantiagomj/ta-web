@@ -4,7 +4,9 @@
 // Media. Lo que se escribe fuera del servidor (pnpm data:quests, la importación) se ve como
 // mucho tras ACHIEVEMENT_PAGES_REVALIDATE segundos.
 
+import { DATA_CACHE_REVALIDATE } from '../site/data-cache'
+
 export const ACHIEVEMENT_PAGES_TAG = 'achievement-pages'
 
-/** Diez minutos, como las guías. */
-export const ACHIEVEMENT_PAGES_REVALIDATE = 600
+/** Un día, como toda la caché de datos (src/lib/site/data-cache.ts). */
+export const ACHIEVEMENT_PAGES_REVALIDATE = DATA_CACHE_REVALIDATE

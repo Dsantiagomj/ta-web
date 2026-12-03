@@ -5,7 +5,9 @@
 // capturas). Lo que se escribe fuera del servidor (la importación) se ve como mucho tras
 // DOFUS_GUIDES_REVALIDATE segundos.
 
+import { DATA_CACHE_REVALIDATE } from '../site/data-cache'
+
 export const DOFUS_GUIDES_TAG = 'dofus-guides'
 
-/** Diez minutos, como las guías y los logros. */
-export const DOFUS_GUIDES_REVALIDATE = 600
+/** Un día, como toda la caché de datos (src/lib/site/data-cache.ts). */
+export const DOFUS_GUIDES_REVALIDATE = DATA_CACHE_REVALIDATE

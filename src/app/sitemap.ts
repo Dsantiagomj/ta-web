@@ -14,7 +14,7 @@ import { SITE_URL } from '@/lib/site/origin'
 
 // Se pinta en cada petición, como robots.txt: el build no tiene base. Lo que se guarda es la
 // lectura, con las etiquetas de lo que lista: los hooks de guías, logros, metalogros, guías de
-// Dofus, checklists y páginas la caducan al publicar, y lo de fuera del panel se ve en diez minutos.
+// Dofus, checklists y páginas la caducan al publicar, y lo de fuera del panel se ve en un día.
 export const dynamic = 'force-dynamic'
 
 const readData = unstable_cache(

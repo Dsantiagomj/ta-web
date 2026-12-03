@@ -6,7 +6,9 @@
 // fuera del servidor (la importación, pnpm data:quests) no puede avisarle: se ve como
 // mucho tras GUIDE_PAGES_REVALIDATE segundos.
 
+import { DATA_CACHE_REVALIDATE } from '../site/data-cache'
+
 export const GUIDE_PAGES_TAG = 'guide-pages'
 
-/** Diez minutos: el tope de lo que tarda en verse un cambio hecho fuera del panel. */
-export const GUIDE_PAGES_REVALIDATE = 600
+/** Un día, como toda la caché de datos (src/lib/site/data-cache.ts). */
+export const GUIDE_PAGES_REVALIDATE = DATA_CACHE_REVALIDATE

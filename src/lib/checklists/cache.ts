@@ -7,7 +7,9 @@
 // como mucho tras CHECKLISTS_REVALIDATE segundos.
 // El índice /checklists y el menú comparten una lectura (loadChecklists) con esta etiqueta.
 
+import { DATA_CACHE_REVALIDATE } from '../site/data-cache'
+
 export const CHECKLISTS_TAG = 'checklists'
 
-/** Diez minutos, como las guías, los logros y las guías de Dofus. */
-export const CHECKLISTS_REVALIDATE = 600
+/** Un día, como toda la caché de datos (src/lib/site/data-cache.ts). */
+export const CHECKLISTS_REVALIDATE = DATA_CACHE_REVALIDATE
