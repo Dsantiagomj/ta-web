@@ -102,6 +102,11 @@
   .ta-quest-context {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* En una columna, el botón no se estira: sigue pareciendo un botón. */
+  .ta-quest-context > .btn {
+    justify-self: start;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
