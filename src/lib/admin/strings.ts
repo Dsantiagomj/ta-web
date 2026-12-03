@@ -537,6 +537,15 @@ export const panelStrings = {
     nothing: 'No hay nada vacío que DofusDB pueda rellenar.',
     error: 'No se pudieron cargar los datos de DofusDB. Prueba otra vez.',
   },
+  /** La tarjeta de arriba de un formulario (DocContext). */
+  context: {
+    label: (kind: string) => `${kind}: dónde se ve`,
+    shows: 'Se ve en:',
+  },
+  /** Las opciones explicadas (OptionCards): el nombre viejo, mientras Torre aprende el nuevo. */
+  options: {
+    was: (name: string) => `Antes: «${name}»`,
+  },
   technical: {
     label: 'Datos técnicos',
     copy: 'Copiar',
