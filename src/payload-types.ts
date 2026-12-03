@@ -2092,30 +2092,33 @@ export interface Page {
    * El título grande de la página.
    */
   title: string;
-  slug: string;
-  /**
-   * Publicada: se abre en su dirección. En preparación: no se abre aquí; si tiene «Enlace en Squarespace», su dirección y los enlaces del sitio llevan a tu web antigua. Lo decides tú. Además, pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
-   */
-  state: 'published' | 'preparing';
-  /**
-   * La página en Squarespace mientras esta no esté lista. Deja de usarse al publicarla.
-   */
-  legacyHref?: string | null;
-  /**
-   * Opcional. Sale en las migas encima del título, como «Emotes» sobre un emote.
-   */
-  parent?: (number | null) | Page;
   /**
    * El texto, las capturas y los vídeos, con los mismos bloques que las guías.
    */
   body?: (RichTextBlock | ImageBlock | VideoBlock | CalloutBlock | FightBlock | TableBlock | StepBlock)[] | null;
   /**
-   * Opcional. Sin título SEO se usa el de la página; sin descripción, el principio del texto.
+   * Opcional. La página bajo la que cuelga: sale en las migas encima del título, como «Emotes» sobre un emote, si esa está Publicada. No cambia la dirección.
    */
+  parent?: (number | null) | Page;
+  /**
+   * La página en Squarespace mientras esta no esté lista. Deja de usarse al publicarla.
+   */
+  legacyHref?: string | null;
   seo?: {
+    /**
+     * Opcional. Vacío: se usa el título de la página.
+     */
     metaTitle?: string | null;
+    /**
+     * Opcional, hasta 160 caracteres. Vacío: se usa el principio del texto de la página.
+     */
     metaDescription?: string | null;
   };
+  slug: string;
+  /**
+   * Publicada: se abre en su dirección. En preparación: no se abre aquí; si tiene «Enlace en Squarespace», su dirección y los enlaces del sitio llevan a tu web antigua. Lo decides tú. Además, pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
+   */
+  state: 'published' | 'preparing';
   importSnapshot?:
     | {
         [k: string]: unknown;
@@ -2138,27 +2141,6 @@ export interface Page {
  */
 export interface ClassPage {
   id: number;
-  /**
-   * El título grande de la página.
-   */
-  title: string;
-  slug: string;
-  /**
-   * Su página en esta web llega más adelante: de momento déjala En preparación. Con «Enlace en Squarespace», el menú lleva a tu web antigua. Pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
-   */
-  state: 'published' | 'preparing';
-  /**
-   * La página en Squarespace mientras esta no esté lista. Deja de usarse al publicarla.
-   */
-  legacyHref?: string | null;
-  /**
-   * Quítalo para que no salga en la lista del menú.
-   */
-  inMenu?: boolean | null;
-  /**
-   * Opcional. Vacío: el nombre de siempre del menú o, si no tiene, el título.
-   */
-  menuName?: string | null;
   /**
    * Cada build es una imagen y, si quieres, el enlace al que lleva.
    */
@@ -2194,16 +2176,40 @@ export interface ClassPage {
       }[]
     | null;
   /**
+   * El título grande de la página.
+   */
+  title: string;
+  /**
    * Opcional: la guía de la clase, con los mismos bloques que las guías.
    */
   body?: (RichTextBlock | ImageBlock | VideoBlock | CalloutBlock | FightBlock | TableBlock | StepBlock)[] | null;
   /**
-   * Opcional. Sin título SEO se usa el de la página; sin descripción, el principio del texto.
+   * Quítalo para que no salga en la lista del menú.
    */
+  inMenu?: boolean | null;
+  /**
+   * Opcional. Vacío: el nombre de siempre del menú o, si no tiene, el título.
+   */
+  menuName?: string | null;
+  /**
+   * La página en Squarespace mientras esta no esté lista. Deja de usarse al publicarla.
+   */
+  legacyHref?: string | null;
   seo?: {
+    /**
+     * Opcional. Vacío: se usa el título de la página.
+     */
     metaTitle?: string | null;
+    /**
+     * Opcional, hasta 160 caracteres. Vacío: se usa el principio del texto de la página.
+     */
     metaDescription?: string | null;
   };
+  slug: string;
+  /**
+   * Su página en esta web llega más adelante: de momento déjala En preparación. Con «Enlace en Squarespace», el menú lleva a tu web antigua. Pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
+   */
+  state: 'published' | 'preparing';
   importSnapshot?:
     | {
         [k: string]: unknown;
@@ -2229,15 +2235,10 @@ export interface DungeonPage {
    * El título grande de la página.
    */
   title: string;
-  slug: string;
   /**
-   * Su página en esta web llega más adelante: de momento déjala En preparación. Con «Enlace en Squarespace», el menú lleva a tu web antigua. Pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
+   * El texto, las capturas y los vídeos, con los mismos bloques que las guías.
    */
-  state: 'published' | 'preparing';
-  /**
-   * La página en Squarespace mientras esta no esté lista. Deja de usarse al publicarla.
-   */
-  legacyHref?: string | null;
+  body?: (RichTextBlock | ImageBlock | VideoBlock | CalloutBlock | FightBlock | TableBlock | StepBlock)[] | null;
   /**
    * Quítalo para que no salga en la lista del menú.
    */
@@ -2247,20 +2248,28 @@ export interface DungeonPage {
    */
   menuName?: string | null;
   /**
+   * La página en Squarespace mientras esta no esté lista. Deja de usarse al publicarla.
+   */
+  legacyHref?: string | null;
+  seo?: {
+    /**
+     * Opcional. Vacío: se usa el título de la página.
+     */
+    metaTitle?: string | null;
+    /**
+     * Opcional, hasta 160 caracteres. Vacío: se usa el principio del texto de la página.
+     */
+    metaDescription?: string | null;
+  };
+  slug: string;
+  /**
+   * Su página en esta web llega más adelante: de momento déjala En preparación. Con «Enlace en Squarespace», el menú lleva a tu web antigua. Pulsa «Publicar cambios» arriba para que lo que cambies salga en la web.
+   */
+  state: 'published' | 'preparing';
+  /**
    * Opcional: la mazmorra de DofusDB, con sus jefes y su nivel.
    */
   dungeon?: (number | null) | Dungeon;
-  /**
-   * El texto, las capturas y los vídeos, con los mismos bloques que las guías.
-   */
-  body?: (RichTextBlock | ImageBlock | VideoBlock | CalloutBlock | FightBlock | TableBlock | StepBlock)[] | null;
-  /**
-   * Opcional. Sin título SEO se usa el de la página; sin descripción, el principio del texto.
-   */
-  seo?: {
-    metaTitle?: string | null;
-    metaDescription?: string | null;
-  };
   importSnapshot?:
     | {
         [k: string]: unknown;
@@ -3186,10 +3195,6 @@ export interface ChecklistsSelect<T extends boolean = true> {
  */
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
-  state?: T;
-  legacyHref?: T;
-  parent?: T;
   body?:
     | T
     | {
@@ -3201,12 +3206,16 @@ export interface PagesSelect<T extends boolean = true> {
         table?: T | TableBlockSelect<T>;
         step?: T | StepBlockSelect<T>;
       };
+  parent?: T;
+  legacyHref?: T;
   seo?:
     | T
     | {
         metaTitle?: T;
         metaDescription?: T;
       };
+  slug?: T;
+  state?: T;
   importSnapshot?: T;
   contentUpdatedAt?: T;
   updatedAt?: T;
@@ -3218,12 +3227,6 @@ export interface PagesSelect<T extends boolean = true> {
  * via the `definition` "class-pages_select".
  */
 export interface ClassPagesSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  state?: T;
-  legacyHref?: T;
-  inMenu?: T;
-  menuName?: T;
   pvmBuilds?:
     | T
     | {
@@ -3240,6 +3243,7 @@ export interface ClassPagesSelect<T extends boolean = true> {
         link?: T;
         id?: T;
       };
+  title?: T;
   body?:
     | T
     | {
@@ -3251,12 +3255,17 @@ export interface ClassPagesSelect<T extends boolean = true> {
         table?: T | TableBlockSelect<T>;
         step?: T | StepBlockSelect<T>;
       };
+  inMenu?: T;
+  menuName?: T;
+  legacyHref?: T;
   seo?:
     | T
     | {
         metaTitle?: T;
         metaDescription?: T;
       };
+  slug?: T;
+  state?: T;
   importSnapshot?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3268,12 +3277,6 @@ export interface ClassPagesSelect<T extends boolean = true> {
  */
 export interface DungeonPagesSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
-  state?: T;
-  legacyHref?: T;
-  inMenu?: T;
-  menuName?: T;
-  dungeon?: T;
   body?:
     | T
     | {
@@ -3285,12 +3288,18 @@ export interface DungeonPagesSelect<T extends boolean = true> {
         table?: T | TableBlockSelect<T>;
         step?: T | StepBlockSelect<T>;
       };
+  inMenu?: T;
+  menuName?: T;
+  legacyHref?: T;
   seo?:
     | T
     | {
         metaTitle?: T;
         metaDescription?: T;
       };
+  slug?: T;
+  state?: T;
+  dungeon?: T;
   importSnapshot?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3883,13 +3892,7 @@ export interface ChecklistsIndex {
  */
 export interface SiteSetting {
   id: number;
-  /**
-   * El título de la portada en Google y en las pestañas, y el del © del pie.
-   */
   name?: string | null;
-  /**
-   * La frase bajo el título de la portada en Google y al compartirla.
-   */
   description?: string | null;
   /**
    * La que enseñan WhatsApp, Discord o X al pegar un enlace de la web. Mejor de 1200 × 630 píxeles, en JPG o PNG. Sin imagen, cada red elige.
@@ -3960,6 +3963,9 @@ export interface IndexText {
     title?: string | null;
     lead?: string | null;
     question?: string | null;
+    /**
+     * Las tarjetas grandes de las áreas del sitio, debajo de la cabecera.
+     */
     areas?: {
       title?: string | null;
       questsText?: string | null;
@@ -3992,10 +3998,16 @@ export interface IndexText {
       };
       more?: string | null;
     };
+    /**
+     * La franja de checklists, entre el tour y la caja sobre Torre.
+     */
     checklists?: {
       title?: string | null;
       lead?: string | null;
     };
+    /**
+     * La caja sobre Torre y el Discord, al final de la portada.
+     */
     author?: {
       title?: string | null;
       lead?: string | null;

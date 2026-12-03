@@ -11,6 +11,8 @@ import { VideoBlock } from '../blocks/VideoBlock'
 import { withPublishStatus } from '../lib/admin/live-preview'
 import { panelStrings } from '../lib/admin/strings'
 import type { SectionPageStrings } from '../lib/section-pages/strings'
+import { pageAdminStrings as t } from '../lib/site-pages/admin-strings'
+import { docContextField, pageEditorTabs, seoGroup } from '../lib/site-pages/editor'
 import { stateField } from './achievement-fields'
 import {
   adminOrNotImported,
@@ -40,7 +42,9 @@ export interface SectionPageOptions {
   slug: SectionPageSlug
   labels: { singular: string; plural: string }
   strings: SectionPageStrings
-  /** Los campos propios de la barra lateral, tras «Sale en el menú». */
+  /** La tarjeta de arriba: qué es y qué dice de su página. */
+  context: { kind: string; where: string }
+  /** Los campos propios de la barra lateral, tras el estado. */
   sidebar?: Field[]
   /** Las pestañas propias, delante de la del texto. */
   tabsBefore?: Tab[]
@@ -54,50 +58,7 @@ const notPublishedYet =
 
 /** Las colecciones de las páginas de clase y de mazmorra, con sus campos propios. */
 export function sectionPageCollection(options: SectionPageOptions): CollectionConfig {
-  const { slug, strings: s } = options
-  const contentTab: Tab = {
-    label: s.tabs.content,
-    fields: [
-      {
-        name: 'body',
-        label: 'Contenido',
-        labels: { singular: 'Bloque', plural: 'Bloques' },
-        type: 'blocks',
-        admin: { description: s.bodyDescription },
-        blocks: [
-          RichTextBlock,
-          ImageBlock,
-          VideoBlock,
-          CalloutBlock,
-          FightBlock,
-          TableBlock,
-          StepBlock,
-        ],
-      },
-    ],
-  }
-  const seoTab: Tab = {
-    label: s.tabs.seo,
-    fields: [
-      {
-        name: 'seo',
-        label: 'SEO',
-        type: 'group',
-        admin: { description: s.seoDescription },
-        fields: [
-          { name: 'metaTitle', label: 'Título SEO', type: 'text', localized: true },
-          {
-            name: 'metaDescription',
-            label: 'Descripción SEO',
-            type: 'textarea',
-            localized: true,
-            maxLength: 160,
-          },
-        ],
-      },
-    ],
-  }
-
+  const { slug, strings: s, context } = options
   return {
     slug,
     labels: options.labels,
@@ -124,16 +85,67 @@ export function sectionPageCollection(options: SectionPageOptions): CollectionCo
       afterDelete: [revalidateSectionPagesAfterDelete],
     },
     fields: withPublishStatus([
+      docContextField(context.kind, context.where),
+      // Pestañas sin nombre: solo ordenan el formulario; los datos se guardan igual (A-22).
+      pageEditorTabs({
+        fields: [
+          {
+            name: 'title',
+            label: 'Título',
+            type: 'text',
+            required: true,
+            localized: true,
+            admin: { description: s.titleDescription },
+          },
+          {
+            name: 'body',
+            label: 'Contenido',
+            labels: { singular: 'Bloque', plural: 'Bloques' },
+            type: 'blocks',
+            admin: { description: s.bodyDescription },
+            blocks: [
+              RichTextBlock,
+              ImageBlock,
+              VideoBlock,
+              CalloutBlock,
+              FightBlock,
+              TableBlock,
+              StepBlock,
+            ],
+          },
+          {
+            name: 'inMenu',
+            label: 'Sale en el menú',
+            type: 'checkbox',
+            defaultValue: true,
+            admin: { description: s.inMenuDescription },
+          },
+          {
+            name: 'menuName',
+            label: 'Nombre en el menú',
+            type: 'text',
+            localized: true,
+            admin: { description: s.menuNameDescription },
+          },
+          seoGroup(),
+        ],
+        where: ['inMenu', 'menuName'],
+        whereHelp: t.tabs.whereSection,
+        preview: { showMenu: true },
+        legacyHref: {
+          name: 'legacyHref',
+          label: 'Enlace en Squarespace',
+          type: 'text',
+          validate: validateOptionalUrl,
+          admin: {
+            condition: (data) => data?.state === 'preparing',
+            description: s.legacyHrefDescription,
+          },
+        },
+        tabsBefore: options.tabsBefore,
+      }),
       {
-        name: 'title',
-        label: 'Título',
-        type: 'text',
-        required: true,
-        localized: true,
-        admin: { description: s.titleDescription },
-      },
-      {
-        // Sin traducir: la URL es la misma en todos los idiomas. Comparte /<slug> con las guías.
+        // En la barra lateral: es obligatoria y nada la rellena (como en las páginas sueltas).
         name: 'slug',
         label: SLUG_LABEL,
         type: 'text',
@@ -149,34 +161,7 @@ export function sectionPageCollection(options: SectionPageOptions): CollectionCo
         validate: notPublishedYet(s.notYet),
         admin: { ...stateField.admin, description: s.stateDescription },
       },
-      {
-        name: 'legacyHref',
-        label: 'Enlace en Squarespace',
-        type: 'text',
-        validate: validateOptionalUrl,
-        admin: {
-          position: 'sidebar',
-          condition: (data) => data?.state === 'preparing',
-          description: s.legacyHrefDescription,
-        },
-      },
-      {
-        name: 'inMenu',
-        label: 'Sale en el menú',
-        type: 'checkbox',
-        defaultValue: true,
-        admin: { position: 'sidebar', description: s.inMenuDescription },
-      },
-      {
-        name: 'menuName',
-        label: 'Nombre en el menú',
-        type: 'text',
-        localized: true,
-        admin: { position: 'sidebar', description: s.menuNameDescription },
-      },
       ...(options.sidebar ?? []),
-      // Pestañas sin nombre: solo ordenan el formulario; los datos se guardan igual (A-22).
-      { type: 'tabs', tabs: [...(options.tabsBefore ?? []), contentTab, seoTab] },
       {
         // Lo último que escribió la importación: al repetirla, un campo que ya no coincide lo
         // cambió Torre y no se toca. La copia es del editor que la hace.

@@ -1,4 +1,5 @@
 import { dungeonPageStrings as s } from '../lib/section-pages/strings'
+import { pageAdminStrings } from '../lib/site-pages/admin-strings'
 import { sectionPageCollection } from './section-pages'
 
 // Las páginas de mazmorra de Torre (backlog S-11): su explicación de los monstruos, el jefe y
@@ -9,6 +10,7 @@ export const DungeonPages = sectionPageCollection({
   slug: 'dungeon-pages',
   labels: { singular: 'Mazmorra', plural: 'Mazmorras' },
   strings: s,
+  context: pageAdminStrings.context.dungeonPage,
   sidebar: [
     {
       name: 'dungeon',

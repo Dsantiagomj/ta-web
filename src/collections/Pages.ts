@@ -10,6 +10,8 @@ import { VideoBlock } from '../blocks/VideoBlock'
 import { pagePreview, withPublishStatus } from '../lib/admin/live-preview'
 import { panelStrings } from '../lib/admin/strings'
 import { sitePageStrings } from '../lib/pages/strings'
+import { pageAdminStrings as t } from '../lib/site-pages/admin-strings'
+import { docContextField, pageEditorTabs, seoGroup } from '../lib/site-pages/editor'
 import { stateField } from './achievement-fields'
 import {
   adminOrNotImported,
@@ -59,16 +61,66 @@ export const Pages: CollectionConfig = {
     afterDelete: [revalidatePagesAfterDelete],
   },
   fields: withPublishStatus([
-    {
-      name: 'title',
-      label: 'Título',
-      type: 'text',
-      required: true,
-      localized: true,
-      admin: { description: s.titleDescription },
-    },
+    docContextField(t.context.page.kind, t.context.page.where, [
+      { text: '{path}', path: '/{slug}' },
+    ]),
+    // Pestañas sin nombre: solo ordenan el formulario; los datos se guardan igual (A-22).
+    pageEditorTabs({
+      fields: [
+        {
+          name: 'title',
+          label: 'Título',
+          type: 'text',
+          required: true,
+          localized: true,
+          admin: { description: s.titleDescription },
+        },
+        {
+          name: 'body',
+          label: 'Contenido',
+          labels: { singular: 'Bloque', plural: 'Bloques' },
+          type: 'blocks',
+          admin: { description: s.bodyDescription },
+          blocks: [
+            RichTextBlock,
+            ImageBlock,
+            VideoBlock,
+            CalloutBlock,
+            FightBlock,
+            TableBlock,
+            StepBlock,
+          ],
+        },
+        {
+          // La página bajo la que cuelga: solo sale en las migas, la dirección sigue siendo /<slug>.
+          name: 'parent',
+          label: t.parent.label,
+          type: 'relationship',
+          relationTo: 'pages',
+          // Una página no es su propia superior.
+          filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
+          admin: { description: t.parent.help },
+        },
+        seoGroup(),
+      ],
+      where: ['parent'],
+      whereHelp: t.tabs.whereHelp,
+      preview: { parentCollection: 'pages' },
+      legacyHref: {
+        name: 'legacyHref',
+        label: 'Enlace en Squarespace',
+        type: 'text',
+        validate: validateOptionalUrl,
+        admin: {
+          condition: (data) => data?.state === 'preparing',
+          description: s.legacyHrefDescription,
+        },
+      },
+    }),
     {
       // Sin traducir: la URL es la misma en todos los idiomas. Comparte /<slug> con las guías.
+      // En la barra lateral: es obligatoria y nada la rellena, así que una página nueva la pide
+      // a la vista, no escondida en otra pestaña.
       name: 'slug',
       label: SLUG_LABEL,
       type: 'text',
@@ -79,74 +131,6 @@ export const Pages: CollectionConfig = {
       admin: slugAdmin(s.slugDescription),
     },
     { ...stateField, admin: { ...stateField.admin, description: s.stateDescription } },
-    {
-      name: 'legacyHref',
-      label: 'Enlace en Squarespace',
-      type: 'text',
-      validate: validateOptionalUrl,
-      admin: {
-        position: 'sidebar',
-        condition: (data) => data?.state === 'preparing',
-        description: s.legacyHrefDescription,
-      },
-    },
-    {
-      name: 'parent',
-      label: 'Página superior',
-      type: 'relationship',
-      relationTo: 'pages',
-      // Una página no es su propia superior.
-      filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
-      admin: { position: 'sidebar', description: s.parentDescription },
-    },
-    // Pestañas sin nombre: solo ordenan el formulario; los datos se guardan igual (A-22).
-    {
-      type: 'tabs',
-      tabs: [
-        {
-          label: s.tabs.content,
-          fields: [
-            {
-              name: 'body',
-              label: 'Contenido',
-              labels: { singular: 'Bloque', plural: 'Bloques' },
-              type: 'blocks',
-              admin: { description: s.bodyDescription },
-              blocks: [
-                RichTextBlock,
-                ImageBlock,
-                VideoBlock,
-                CalloutBlock,
-                FightBlock,
-                TableBlock,
-                StepBlock,
-              ],
-            },
-          ],
-        },
-        {
-          label: s.tabs.seo,
-          fields: [
-            {
-              name: 'seo',
-              label: 'SEO',
-              type: 'group',
-              admin: { description: s.seoDescription },
-              fields: [
-                { name: 'metaTitle', label: 'Título SEO', type: 'text', localized: true },
-                {
-                  name: 'metaDescription',
-                  label: 'Descripción SEO',
-                  type: 'textarea',
-                  localized: true,
-                  maxLength: 160,
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    },
     {
       // Lo último que escribió la importación (scripts/import/pages): al repetirla, un campo
       // que ya no coincide lo cambió Torre y no se toca. La copia es del editor que la hace.

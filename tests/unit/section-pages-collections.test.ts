@@ -145,7 +145,7 @@ describe.each(BOTH)('colección %s', (slug, collection, singular, plural) => {
 
   it('SEO como en las páginas sueltas', () => {
     const seo = field(collection.fields, 'seo') as GroupField
-    expect(field(seo.fields, 'metaTitle')).toMatchObject({ label: 'Título SEO' })
+    expect(field(seo.fields, 'metaTitle')).toMatchObject({ label: 'Título en Google' })
     expect(field(seo.fields, 'metaDescription')).toMatchObject({ maxLength: 160 })
   })
 
