@@ -225,9 +225,10 @@ async function readMentions(
  * inicio y lo que piden terminado), y las que estas piden, de dentro o de fuera de la
  * checklist, hasta el final de la cadena. Por ID de Payload; lo que piden, por ID de DofusDB.
  *
- * Dos consultas como mucho, sea cual sea el largo de la cadena: las misiones de la checklist y,
- * si alguna pide una de fuera, lo que pide cada misión guardada (el ID, el de DofusDB y sus
- * prerrequisitos), que se sigue en memoria. La página lo guarda en su caché (cache.ts).
+ * Solo se leen esas misiones, por ID: las de la checklist y, si alguna pide una de fuera, una
+ * consulta por nivel de la cadena con lo que pide cada una (el ID, el de DofusDB y sus
+ * prerrequisitos). Antes se leía la tabla entera (casi 2.000 filas) para seguirla en memoria.
+ * La página lo guarda en su caché (cache.ts).
  */
 export async function readQuestGraph(
   payload: Payload,
@@ -261,27 +262,33 @@ export async function readQuestGraph(
       needs: ids(doc.prerequisites ?? []),
     })
   }
-  const outside = [...found.values()].some(({ needs }) => needs.some((id) => !found.has(id)))
-  if (outside) {
-    const all = await payload.find({
+  // Lo que piden las de fuera de la checklist, nivel a nivel y solo por ID: nunca la tabla
+  // entera de misiones, que son miles de filas en cada fallo de la caché. Una consulta por
+  // nivel de la cadena; cada misión se pide una sola vez.
+  let frontier = [...new Set([...found.values()].flatMap(({ needs }) => needs))].filter(
+    (id) => !found.has(id),
+  )
+  while (frontier.length) {
+    const level = await payload.find({
       collection: 'quests',
+      where: { id: { in: frontier } },
       select: { dofusId: true, prerequisites: true },
       depth: 0,
       pagination: false,
       ...visitor,
     })
-    const byId = new Map(all.docs.map((doc) => [doc.id, doc]))
-    const queue = [...found.values()].flatMap(({ needs }) => needs)
-    for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
-      const doc = byId.get(id)
-      if (!doc || found.has(id)) continue
-      const needs = ids(doc.prerequisites ?? [])
-      found.set(id, {
+    for (const doc of level.docs) {
+      found.set(doc.id, {
         node: { dofusId: doc.dofusId, levelMin: null, startCriterion: null, objectives: [] },
-        needs,
+        needs: ids(doc.prerequisites ?? []),
       })
-      queue.push(...needs)
     }
+    // Un ID que no existe no vuelve a la lista: solo salen de misiones leídas.
+    frontier = [
+      ...new Set(
+        level.docs.flatMap((doc) => found.get(doc.id)!.needs).filter((id) => !found.has(id)),
+      ),
+    ]
   }
   return Object.fromEntries(
     [...found].map(([id, { node, needs }]) => [

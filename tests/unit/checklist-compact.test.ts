@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { CACHE_ENTRY_LIMIT, cacheEntrySize } from '@/lib/checklists/cache-size'
 import { compactChecklistData } from '@/lib/checklists/compact'
 import { checklistView, type ChecklistData } from '@/lib/checklists/page'
 import { soulsView, type SoulsReadData } from '@/lib/checklists/souls'
@@ -10,15 +11,7 @@ import type { Checklist } from '@/payload-types'
 // progresión del 1 al 200 llegó a 2,9 MB con los documentos de Media enteros en cada objeto,
 // jefe, banner y PNJ. Lo que se guarda es lo que pinta la página, ni una línea menos.
 
-/** Lo que mide Next antes de guardar (incremental-cache): el JSON de la entrada, con el valor dentro como texto. */
-const cacheEntrySize = (value: unknown) =>
-  JSON.stringify({
-    kind: 'FETCH',
-    data: { headers: {}, body: JSON.stringify(value), status: 200, url: '' },
-    revalidate: 600,
-  }).length
-
-const NEXT_DATA_CACHE_LIMIT = 2 * 1024 * 1024
+const NEXT_DATA_CACHE_LIMIT = CACHE_ENTRY_LIMIT
 /**
  * Tres cuartos del límite para una checklist de 300 pasos: sitio para que crezca. Con los
  * documentos de Media enteros, esta misma checklist pasa de 3 MB.
