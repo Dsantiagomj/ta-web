@@ -43,7 +43,7 @@ async function cleanUp() {
   }
 }
 
-const ids = { stop: 0, guided: 0, before: 0, achievement: 0 }
+const ids = { stop: 0, guided: 0, before: 0, achievement: 0, god: 0 }
 
 beforeAll(async () => {
   payload = await startPayload()
@@ -116,6 +116,13 @@ beforeAll(async () => {
       _status: 'published',
     },
   })
+  // Una misión de Torre que no está en DofusDB: solo su guía, que un tramo enlaza.
+  ids.god = (
+    await payload.create({
+      collection: 'quest-guides',
+      data: { title: 'Hablar con el dios Xelor', slug: `${PREFIX}-dios`, _status: 'published' },
+    })
+  ).id
   await payload.create({
     collection: 'achievement-pages',
     data: {
@@ -142,6 +149,7 @@ beforeAll(async () => {
           kind: 'note' as const,
           text: 'Antes, «Con guía», «Sangre fría», «El rey y yo» y «Nadie».',
         },
+        { kind: 'plain' as const, text: 'Misión: Hablar con el dios Xelor.', guide: ids.god },
       ],
       achievements: [{ achievement: ids.achievement, mode: 'all' as const }],
       quests: [
@@ -303,6 +311,31 @@ describe('readChecklist', () => {
       await payload.update({
         collection: 'quest-guides',
         where: { slug: { equals: `${PREFIX}-guia` } },
+        data: { _status: 'published' },
+      })
+    }
+  })
+
+  it('un tramo enlazado a una guía de misión lleva su slug; sin publicar, solo su id, ni en la vista previa', async () => {
+    const guideOf = (data: Awaited<ReturnType<typeof readChecklist>>) =>
+      data?.checklist.steps?.[0].segments?.[3].guide
+
+    expect(guideOf(await readChecklist(payload, `${PREFIX}-publicada`))).toEqual({
+      id: ids.god,
+      slug: `${PREFIX}-dios`,
+    })
+    await payload.update({
+      collection: 'quest-guides',
+      id: ids.god,
+      data: { _status: 'draft' },
+    })
+    try {
+      const preview = { preview: { user: editor } }
+      expect(guideOf(await readChecklist(payload, `${PREFIX}-publicada`, preview))).toBe(ids.god)
+    } finally {
+      await payload.update({
+        collection: 'quest-guides',
+        id: ids.god,
         data: { _status: 'published' },
       })
     }

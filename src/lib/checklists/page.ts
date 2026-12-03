@@ -16,7 +16,7 @@ import { legacyRoute, type LegacyRoute } from '@/lib/site/legacy'
 import { fold } from '@/lib/text/fold'
 import type { Checklist, DofusGuide, Media, Quest } from '@/payload-types'
 
-import { mentionParts, type MentionPart, type MentionTarget } from './mentions'
+import { guideParts, mentionParts, type MentionPart, type MentionTarget } from './mentions'
 import { openStops } from './open-stops'
 import type { SoulsReadData } from './souls'
 import { objectiveText, type ObjectiveNames } from './objective-text'
@@ -602,10 +602,16 @@ export function checklistView(data: ChecklistData): ChecklistView {
       ...(step.zone && { zone: step.zone }),
       ...(section && { section }),
       // Cada misión y logro citados, con su tipo y su enlace, en cualquier tramo.
-      segments: segments.map((segment) => ({
-        kind: segment.kind,
-        parts: mentionParts(segment.text, data.mentions, links),
-      })),
+      segments: segments.map((segment) => {
+        // Sin poblar, la guía no se puede leer (sin publicar): el texto va sin enlace.
+        const guideSlug = populated(segment.guide)?.slug
+        return {
+          kind: segment.kind,
+          parts: guideSlug
+            ? guideParts(segment.text, guideSlug)
+            : mentionParts(segment.text, data.mentions, links),
+        }
+      }),
       hasStop: Boolean(stop),
       hasResolve: Boolean(resolve),
       closes: numbers(closedSteps(step)),

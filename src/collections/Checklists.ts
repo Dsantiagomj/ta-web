@@ -140,6 +140,15 @@ const segmentFields: Field[] = [
     })),
   },
   { name: 'text', label: 'Texto', type: 'textarea', required: true, localized: true },
+  {
+    // Las misiones de Torre que no están en DofusDB («Hablar con el dios Xelor») solo tienen
+    // su guía: el tramo la enlaza, sin fila de misión ni progreso propio.
+    name: 'guide',
+    label: 'Guía de misión',
+    type: 'relationship',
+    relationTo: 'quest-guides',
+    admin: { description: s.segmentGuideDescription },
+  },
   ...stopPointFields(onStop),
   {
     name: 'more',

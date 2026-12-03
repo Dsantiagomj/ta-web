@@ -2,7 +2,7 @@ import type { Payload, Where } from 'payload'
 
 import { corrected, hiddenByTorre } from '@/lib/game-data/correction'
 import { isGuideSlug } from '@/lib/guides/slug'
-import type { Checklist, Media, User } from '@/payload-types'
+import type { Checklist, Media, QuestGuide, User } from '@/payload-types'
 
 import { torreLevel } from '@/lib/derive/weights'
 import { SITE_LOCALE } from '@/lib/site/locale'
@@ -137,6 +137,48 @@ function slugsBy<T extends { slug: string }>(docs: T[], field: keyof T): Record<
 }
 
 type Named = { id: number; name?: string | null; correction?: { name?: string | null } | null }
+
+/**
+ * Las guías de misión que enlazan los tramos, por id, con su slug: como las ve un visitante,
+ * también en la vista previa (una guía sin publicar no se enlaza).
+ */
+async function readSegmentGuides(
+  payload: Payload,
+  steps: NonNullable<Checklist['steps']>,
+): Promise<Map<number, string>> {
+  const guideIds = ids(
+    steps.flatMap((step) => (step.segments ?? []).map((segment) => segment.guide)),
+  )
+  if (guideIds.length === 0) return new Map()
+  const { docs } = await payload.find({
+    collection: 'quest-guides',
+    where: { id: { in: guideIds } },
+    select: { slug: true },
+    depth: 0,
+    pagination: false,
+    ...visitor,
+  })
+  return new Map(docs.map((doc) => [doc.id, doc.slug]))
+}
+
+/** La checklist con la guía de cada tramo poblada solo si un visitante la ve; si no, su id. */
+function withSegmentGuides(checklist: Checklist, slugs: Map<number, string>): Checklist {
+  if (!checklist.steps) return checklist
+  return {
+    ...checklist,
+    steps: checklist.steps.map((step) => ({
+      ...step,
+      ...(step.segments && {
+        segments: step.segments.map((segment) => {
+          const id = relationId(segment.guide)
+          if (id === null) return segment
+          const slug = slugs.get(id)
+          return { ...segment, guide: slug ? ({ id, slug } as QuestGuide) : id }
+        }),
+      }),
+    })),
+  }
+}
 
 /**
  * Lo que es cada nombre citado en el texto de los pasos (src/lib/checklists/mentions.ts): las
@@ -366,6 +408,8 @@ export async function readChecklist(
     npcs: { name: true, renderRight: true, correction: true },
     monsters: { dofusId: true, name: true, image: true, correction: true },
     'dofus-guides': { name: true, slug: true, state: true, color: true, dofus: true, egg: true },
+    // La guía que enlaza un tramo: solo su slug, no el documento entero.
+    'quest-guides': { slug: true },
   })
   if (!checklist) return null
   // Una checklist de almas (el Ocre) no tiene pasos: sus almas salen de su misión.
@@ -392,45 +436,48 @@ export async function readChecklist(
   // Las misiones donde para algún paso, también las de «más paradas»: llevan ruta.
   const stopIds = ids(stopQuestIds(steps))
 
-  const [guides, pages, stops, questGraph, checklists, mentions] = await Promise.all([
-    questIds.length
-      ? payload.find({
-          collection: 'quest-guides',
-          where: { quest: { in: questIds } },
-          select: { slug: true, quest: true, summary: { prerequisites: true } },
-          depth: 0,
-          pagination: false,
-          ...visitor,
-        })
-      : { docs: [] },
-    achievementIds.length
-      ? payload.find({
-          collection: 'achievement-pages',
-          // Una página En preparación no tiene página: no se enlaza.
-          where: { achievement: { in: achievementIds }, state: { equals: 'published' } },
-          select: { slug: true, achievement: true },
-          depth: 0,
-          pagination: false,
-          ...visitor,
-        })
-      : { docs: [] },
-    stopIds.length
-      ? payload.find({
-          collection: 'quests',
-          where: { id: { in: stopIds } },
-          select: { stages: true, startPositions: true },
-          depth: 0,
-          pagination: false,
-          ...visitor,
-        })
-      : { docs: [] },
-    readQuestGraph(payload, questIds),
-    readChecklistNames(payload),
-    readMentions(payload, steps),
-  ])
+  const [guides, pages, stops, questGraph, checklists, mentions, segmentGuides] = await Promise.all(
+    [
+      questIds.length
+        ? payload.find({
+            collection: 'quest-guides',
+            where: { quest: { in: questIds } },
+            select: { slug: true, quest: true, summary: { prerequisites: true } },
+            depth: 0,
+            pagination: false,
+            ...visitor,
+          })
+        : { docs: [] },
+      achievementIds.length
+        ? payload.find({
+            collection: 'achievement-pages',
+            // Una página En preparación no tiene página: no se enlaza.
+            where: { achievement: { in: achievementIds }, state: { equals: 'published' } },
+            select: { slug: true, achievement: true },
+            depth: 0,
+            pagination: false,
+            ...visitor,
+          })
+        : { docs: [] },
+      stopIds.length
+        ? payload.find({
+            collection: 'quests',
+            where: { id: { in: stopIds } },
+            select: { stages: true, startPositions: true },
+            depth: 0,
+            pagination: false,
+            ...visitor,
+          })
+        : { docs: [] },
+      readQuestGraph(payload, questIds),
+      readChecklistNames(payload),
+      readMentions(payload, steps),
+      readSegmentGuides(payload, steps),
+    ],
+  )
 
   return compactChecklistData({
-    checklist,
+    checklist: withSegmentGuides(checklist, segmentGuides),
     questGuides: slugsBy(guides.docs, 'quest'),
     torreLevels: Object.fromEntries(
       guides.docs.flatMap((guide) => {

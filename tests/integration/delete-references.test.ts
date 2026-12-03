@@ -373,6 +373,33 @@ describe('lo que enlazan las guías', () => {
     expect(message).toContain('«Alineamiento»')
   })
 
+  it('una guía de misión que enlaza el texto de un paso de una checklist no se borra', async () => {
+    const guide = await payload.create({
+      collection: 'quest-guides',
+      data: { title: 'Hablar con el dios Xelor', slug: slug() },
+    })
+    await payload.create({
+      collection: 'checklists',
+      data: {
+        name: 'Dofus Nebuloso',
+        slug: slug(),
+        order: 905,
+        state: 'preparing',
+        steps: [
+          {
+            segments: [
+              { kind: 'plain', text: 'Misión: Hablar con el dios Xelor.', guide: guide.id },
+            ],
+          },
+        ],
+      },
+    })
+
+    expect(await refusal('quest-guides', guide.id)).toMatch(
+      /^Esta guía de misión sale en 1 guía: «Dofus Nebuloso»/,
+    )
+  })
+
   it('una guía de misión que Torre pone en la lista de un logro de una guía de Dofus no se borra', async () => {
     const achievement = await payload.create({
       collection: 'achievements',

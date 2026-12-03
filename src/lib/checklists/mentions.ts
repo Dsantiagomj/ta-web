@@ -102,3 +102,27 @@ export function mentionParts(
   if (cursor < text.length) parts.push(text.slice(cursor))
   return parts
 }
+
+// «Misión: Hablar con el dios Xelor.»: lo de delante dice el tipo; el punto final no es nombre.
+const GUIDE_TEXT = /^(\s*misi[oó]n(?:es)?\s*:?\s*)?(.*?)([.\s]*)$/is
+
+/**
+ * Un tramo enlazado a una guía de misión de Torre (una misión que no está en DofusDB): su texto
+ * es el nombre de la misión, con su enlace, sin el «Misión:» de delante ni el punto final.
+ */
+export function guideParts(text: string, slug: string): (string | MentionPart)[] {
+  const [, before = '', name = '', after = ''] = GUIDE_TEXT.exec(text) ?? []
+  if (!name) return [text]
+  return [
+    ...(before ? [before] : []),
+    {
+      text: name,
+      kind: 'quest',
+      href: `/${slug}`,
+      ...(before && { said: true }),
+      open: '',
+      close: '',
+    },
+    ...(after ? [after] : []),
+  ]
+}

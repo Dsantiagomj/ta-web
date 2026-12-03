@@ -103,6 +103,7 @@ export const REFERRERS: Record<ReferencedCollection, Referrer[]> = {
     },
     { collection: 'achievement-groups', title: 'name', paths: ['guides'] },
     { collection: 'achievement-pages', title: 'name', paths: ['prerequisites.guide'] },
+    { collection: 'checklists', title: 'name', paths: ['steps.segments.guide'] },
   ],
   'achievement-groups': [{ collection: 'achievement-pages', title: 'name', paths: ['group'] }],
   'dofus-guides': [

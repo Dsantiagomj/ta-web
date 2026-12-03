@@ -114,6 +114,9 @@ export const checklistStrings = {
     segmentsDescription:
       'El texto del paso, por tramos y en orden. Un tramo «Detente aquí» dice hasta dónde ' +
       'avanzar una misión; uno «Aquí se resuelve» termina las misiones que otros pasos dejaron a medias.',
+    segmentGuideDescription:
+      'Para una misión que no está en DofusDB, como «Misión: Hablar con el dios Xelor»: el ' +
+      'texto del tramo enlaza esta guía. Sin publicar, el texto sale sin enlace.',
     segmentQuestDescription:
       'La misión que se deja a medias. Déjala vacía si el tramo solo avisa y ninguna misión para aquí.',
     segmentQuestRequired: 'Elige la misión que se deja a medias',
