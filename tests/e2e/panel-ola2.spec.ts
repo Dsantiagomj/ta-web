@@ -70,10 +70,10 @@ test.describe('el panel para Torre, ola 2', () => {
       await expect(statusLine()).toHaveText('En la web: el huevo sale apagado, sin página')
       await expect(publishStatus()).not.toContainText('Tienes cambios sin publicar')
 
-      // «Otros nombres» va en la pestaña «Ficha» (A-22).
+      // «Otros nombres» va en la pestaña «Ficha y tarjeta» (A-22).
       await page
         .locator('.tabs-field__tabs')
-        .getByRole('button', { name: 'Ficha', exact: true })
+        .getByRole('button', { name: 'Ficha y tarjeta', exact: true })
         .click()
       await page.locator('#field-aliases').fill('jyfus prueba')
       await expect(publishStatus()).toContainText('Lo que acabas de cambiar aún no está guardado.')
@@ -182,13 +182,13 @@ test.describe('el panel para Torre, ola 2', () => {
     const id = await docId(page, 'dofus-guides', seedDofus.ocre.slug)
     await page.goto(`/admin/collections/dofus-guides/${id}`)
     const tabs = page.locator('.tabs-field__tabs')
-    for (const label of ['Contenido', 'Ficha', 'Necesitarás']) {
+    for (const label of ['Contenido', 'Ficha y tarjeta', 'Necesitarás', 'Ajustes']) {
       await expect(tabs.getByRole('button', { name: label, exact: true })).toBeVisible()
     }
     // El Dofus y el nombre siguen fuera, siempre a la vista.
     await expect(page.locator('#field-name')).toBeVisible()
 
-    await tabs.getByRole('button', { name: 'Ficha', exact: true }).click()
+    await tabs.getByRole('button', { name: 'Ficha y tarjeta', exact: true }).click()
     await expect(page.locator('#field-color')).toHaveValue('#d18b23')
     const swatch = page.getByLabel('Elegir color con el selector')
     await expect(swatch).toHaveValue('#d18b23')
@@ -198,7 +198,7 @@ test.describe('el panel para Torre, ola 2', () => {
     // Un color mal escrito no se publica, y el panel dice por qué bajo el campo: al salir de
     // él, antes de guardar, y después del rechazo del servidor. Payload no valida en el
     // navegador al guardar (disableValidationOnSubmit) y, si la vuelta del form-state acaba
-    // antes del clic, solo enseñaba el aviso «El siguiente campo es inválido: Ficha → Color».
+    // antes del clic, solo enseñaba el aviso «El siguiente campo es inválido: Ficha y tarjeta → Color».
     // Se espera a esa vuelta, como le pasa a Torre.
     const color = page.locator('.ta-color')
     const formState = page.waitForResponse(
@@ -217,7 +217,9 @@ test.describe('el panel para Torre, ola 2', () => {
     )
     await page.getByRole('button', { name: 'Publicar cambios', exact: true }).click()
     expect((await save).status()).toBe(400)
-    await expect(page.getByText('El siguiente campo es inválido: Ficha → Color')).toBeVisible()
+    await expect(
+      page.getByText('El siguiente campo es inválido: Ficha y tarjeta → Color'),
+    ).toBeVisible()
     await expect(color.getByText(COLOR_INVALID)).toBeVisible()
     const stored = await page.request.get(`/api/dofus-guides/${id}?depth=0&draft=true`)
     expect(((await stored.json()) as { color?: string }).color).not.toBe('azul')
@@ -261,7 +263,7 @@ test.describe('el panel para Torre, ola 2', () => {
     await page.goto(`/admin/collections/dofus-guides/${id}`)
     await page
       .locator('.tabs-field__tabs')
-      .getByRole('button', { name: 'Ficha', exact: true })
+      .getByRole('button', { name: 'Ficha y tarjeta', exact: true })
       .click()
     await expect(page.getByLabel('Elegir color con el selector')).toBeVisible()
     // Solo el campo del color: el resto del formulario lo mira panel-a11y.spec.ts (A-21).
