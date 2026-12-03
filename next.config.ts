@@ -4,6 +4,8 @@ import type { NextConfig } from 'next'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+import { publicImageHeaders } from './src/lib/site/public-image-headers'
+
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const nextConfig: NextConfig = {
@@ -15,6 +17,8 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  // public/img se cachea en el navegador y en la CDN (src/lib/site/public-image-headers.ts).
+  headers: publicImageHeaders,
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],
