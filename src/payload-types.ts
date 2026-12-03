@@ -304,33 +304,13 @@ export interface Quest {
      */
     level?: number | null;
   };
-  dofusId: number;
   name: string;
   levelMin?: number | null;
   levelMax?: number | null;
-  categoryId?: number | null;
-  /**
-   * Criterio en bruto de DofusDB, como Ps=1&Pa=1&PL>29&Qf=55.
-   */
-  startCriterion?: string | null;
   /**
    * Misiones que hay que terminar antes.
    */
   prerequisites?: (number | Quest)[] | null;
-  startPositions?:
-    | {
-        npcId?: number | null;
-        npcName?: string | null;
-        mapId?: number | null;
-        x?: number | null;
-        y?: number | null;
-        /**
-         * La subzona del mapa: de ella sale el fondo de la guía.
-         */
-        subAreaId?: number | null;
-        id?: string | null;
-      }[]
-    | null;
   /**
    * El área del mapa de inicio, como Astrub.
    */
@@ -414,12 +394,13 @@ export interface Quest {
    */
   stages?:
     | {
-        dofusId: number;
         name?: string | null;
+        dofusId: number;
         objectives?:
           | {
-              dofusId: number;
               kind: 'free' | 'npc' | 'bring' | 'show' | 'fight' | 'map' | 'craft';
+              quantity?: number | null;
+              dofusId: number;
               /**
                * Tal cual lo da DofusDB, con marcas como {npc,2646} sin resolver.
                */
@@ -427,7 +408,6 @@ export interface Quest {
               npcId?: number | null;
               monsterId?: number | null;
               itemId?: number | null;
-              quantity?: number | null;
               mapId?: number | null;
               x?: number | null;
               y?: number | null;
@@ -435,6 +415,26 @@ export interface Quest {
               id?: string | null;
             }[]
           | null;
+        id?: string | null;
+      }[]
+    | null;
+  dofusId: number;
+  categoryId?: number | null;
+  /**
+   * Criterio en bruto de DofusDB, como Ps=1&Pa=1&PL>29&Qf=55.
+   */
+  startCriterion?: string | null;
+  startPositions?:
+    | {
+        npcId?: number | null;
+        npcName?: string | null;
+        mapId?: number | null;
+        x?: number | null;
+        y?: number | null;
+        /**
+         * La subzona del mapa: de ella sale el fondo de la guía.
+         */
+        subAreaId?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -3423,24 +3423,10 @@ export interface QuestsSelect<T extends boolean = true> {
         name?: T;
         level?: T;
       };
-  dofusId?: T;
   name?: T;
   levelMin?: T;
   levelMax?: T;
-  categoryId?: T;
-  startCriterion?: T;
   prerequisites?: T;
-  startPositions?:
-    | T
-    | {
-        npcId?: T;
-        npcName?: T;
-        mapId?: T;
-        x?: T;
-        y?: T;
-        subAreaId?: T;
-        id?: T;
-      };
   zone?: T;
   achievement?:
     | T
@@ -3507,24 +3493,38 @@ export interface QuestsSelect<T extends boolean = true> {
   stages?:
     | T
     | {
-        dofusId?: T;
         name?: T;
+        dofusId?: T;
         objectives?:
           | T
           | {
-              dofusId?: T;
               kind?: T;
+              quantity?: T;
+              dofusId?: T;
               text?: T;
               npcId?: T;
               monsterId?: T;
               itemId?: T;
-              quantity?: T;
               mapId?: T;
               x?: T;
               y?: T;
               subAreaId?: T;
               id?: T;
             };
+        id?: T;
+      };
+  dofusId?: T;
+  categoryId?: T;
+  startCriterion?: T;
+  startPositions?:
+    | T
+    | {
+        npcId?: T;
+        npcName?: T;
+        mapId?: T;
+        x?: T;
+        y?: T;
+        subAreaId?: T;
         id?: T;
       };
   refreshedAt?: T;

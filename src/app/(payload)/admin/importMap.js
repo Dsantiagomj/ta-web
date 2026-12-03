@@ -57,6 +57,8 @@ import { CopyValueDescription as CopyValueDescription_2baecbdeb96cc0bdee0814f263
 import { ChecklistStepLabel as ChecklistStepLabel_a30613d846a340cabc3fc2ee7ca0f9f2 } from '../../../components/admin/RowLabels'
 import { WherePreview as WherePreview_1c32aff44c5bece4c381e784b7332add } from '../../../components/page-admin/WherePreview'
 import { SearchPreview as SearchPreview_98ccb23a974de9dada220f12d7bf67c9 } from '../../../components/page-admin/SearchPreview'
+import { DofusDbSays as DofusDbSays_562b7089608fb6ce01318588e356d283 } from '../../../components/game-data-admin/DofusDbSays'
+import { WhereUsed as WhereUsed_57f9ef66b39103367fd98c15f04e22ed } from '../../../components/game-data-admin/WhereUsed'
 import { ZoneBackgroundButton as ZoneBackgroundButton_f07cdd5bc0be876130b7359245a7f193 } from '../../../components/admin/ZoneBackgroundButton'
 import { GameDataRefresh as GameDataRefresh_398c52d9c68a3fd4ff5823f52bf26eba } from '../../../components/admin/GameDataRefresh'
 import { CopyDefaultDescription as CopyDefaultDescription_27aa1a0121c379121a9ebc79fb4cf751 } from '../../../components/page-admin/CopyDefaultDescription'
@@ -132,6 +134,8 @@ export const importMap = {
   "/components/admin/RowLabels#ChecklistStepLabel": ChecklistStepLabel_a30613d846a340cabc3fc2ee7ca0f9f2,
   "/components/page-admin/WherePreview#WherePreview": WherePreview_1c32aff44c5bece4c381e784b7332add,
   "/components/page-admin/SearchPreview#SearchPreview": SearchPreview_98ccb23a974de9dada220f12d7bf67c9,
+  "/components/game-data-admin/DofusDbSays#DofusDbSays": DofusDbSays_562b7089608fb6ce01318588e356d283,
+  "/components/game-data-admin/WhereUsed#WhereUsed": WhereUsed_57f9ef66b39103367fd98c15f04e22ed,
   "/components/admin/ZoneBackgroundButton#ZoneBackgroundButton": ZoneBackgroundButton_f07cdd5bc0be876130b7359245a7f193,
   "/components/admin/GameDataRefresh#GameDataRefresh": GameDataRefresh_398c52d9c68a3fd4ff5823f52bf26eba,
   "/components/page-admin/CopyDefaultDescription#CopyDefaultDescription": CopyDefaultDescription_27aa1a0121c379121a9ebc79fb4cf751,

@@ -1,7 +1,22 @@
 import type { CollectionConfig, Field } from 'payload'
 
 import { correctableAccess, withTorreCorrection } from './torre-correction'
+import { foldTechnical } from './field-tabs'
 import { panelStrings } from '../lib/admin/strings'
+import { gameDataStrings } from '../lib/game-data/strings'
+
+const t = gameDataStrings.quest
+
+/** De solo lectura, como el resto de lo que trae DofusDB (los campos de un desplegable no pasan por withTorreCorrection). */
+function readOnly(field: Field): Field {
+  if (!('name' in field)) return field
+  return { ...field, admin: { ...field.admin, readOnly: true } } as Field
+}
+
+/** Un desplegable cerrado dentro de una fila o un grupo: solo coloca campos, no cambia lo guardado. */
+function rawFold(label: string, fields: Field[]): Field {
+  return { type: 'collapsible', label, admin: { initCollapsed: true }, fields }
+}
 
 export const questsAccess = correctableAccess
 
@@ -34,7 +49,7 @@ function dofusIds(name: string, label: string): Field {
 }
 
 // Misiones de DofusDB. Torre las elige desde las guías con campos de relación.
-export const Quests: CollectionConfig = withTorreCorrection(
+const questsWithCorrection: CollectionConfig = withTorreCorrection(
   {
     slug: 'quests',
     labels: { singular: 'Misión de DofusDB', plural: 'Misiones de DofusDB' },
@@ -46,14 +61,6 @@ export const Quests: CollectionConfig = withTorreCorrection(
     },
     fields: [
       {
-        name: 'dofusId',
-        label: 'ID en DofusDB',
-        type: 'number',
-        required: true,
-        unique: true,
-        index: true,
-      },
-      {
         name: 'name',
         label: 'Nombre',
         type: 'text',
@@ -62,16 +69,6 @@ export const Quests: CollectionConfig = withTorreCorrection(
       },
       { name: 'levelMin', label: 'Nivel mínimo', type: 'number' },
       { name: 'levelMax', label: 'Nivel máximo', type: 'number' },
-      { name: 'categoryId', label: 'ID de categoría en DofusDB', type: 'number' },
-      {
-        name: 'startCriterion',
-        label: 'Criterio de inicio',
-        type: 'text',
-        admin: {
-          // Se guarda tal cual para calcular datos derivados más adelante.
-          description: 'Criterio en bruto de DofusDB, como Ps=1&Pa=1&PL>29&Qf=55.',
-        },
-      },
       {
         name: 'prerequisites',
         label: 'Prerrequisitos',
@@ -81,25 +78,6 @@ export const Quests: CollectionConfig = withTorreCorrection(
         admin: {
           description: 'Misiones que hay que terminar antes.',
         },
-      },
-      {
-        // DofusDB puede dar varias, por ejemplo una por clase.
-        name: 'startPositions',
-        label: 'Posiciones de inicio',
-        type: 'array',
-        fields: [
-          { name: 'npcId', label: 'ID del PNJ', type: 'number' },
-          { name: 'npcName', label: 'Nombre del PNJ', type: 'text', localized: true },
-          { name: 'mapId', label: 'ID del mapa', type: 'number' },
-          { name: 'x', label: 'X', type: 'number' },
-          { name: 'y', label: 'Y', type: 'number' },
-          {
-            name: 'subAreaId',
-            label: 'ID de la subzona',
-            type: 'number',
-            admin: { description: 'La subzona del mapa: de ella sale el fondo de la guía.' },
-          },
-        ],
       },
       {
         name: 'zone',
@@ -139,10 +117,12 @@ export const Quests: CollectionConfig = withTorreCorrection(
           },
           { name: 'kamas', label: 'Kamas', type: 'number' },
           quantities('items', 'Objetos', 'item'),
-          dofusIds('emoteIds', 'IDs de emotes'),
-          dofusIds('spellIds', 'IDs de hechizos'),
-          dofusIds('titleIds', 'IDs de títulos'),
-          dofusIds('jobIds', 'IDs de oficios'),
+          rawFold(t.rawRewards, [
+            dofusIds('emoteIds', 'IDs de emotes'),
+            dofusIds('spellIds', 'IDs de hechizos'),
+            dofusIds('titleIds', 'IDs de títulos'),
+            dofusIds('jobIds', 'IDs de oficios'),
+          ]),
           {
             name: 'byLevel',
             label: 'Por nivel',
@@ -185,19 +165,19 @@ export const Quests: CollectionConfig = withTorreCorrection(
         label: 'Etapas',
         type: 'array',
         admin: {
-          readOnly: true,
           description:
             'Las etapas de DofusDB con sus objetivos, en el orden del checklist. El progreso de una misión cuenta objetivos en este orden.',
         },
         fields: [
-          { name: 'dofusId', label: 'ID en DofusDB', type: 'number', required: true },
           { name: 'name', label: 'Nombre', type: 'text', localized: true },
+          rawFold(t.rawStage, [
+            { name: 'dofusId', label: 'ID en DofusDB', type: 'number', required: true },
+          ]),
           {
             name: 'objectives',
             label: 'Objetivos',
             type: 'array',
             fields: [
-              { name: 'dofusId', label: 'ID en DofusDB', type: 'number', required: true },
               {
                 name: 'kind',
                 label: 'Tipo',
@@ -213,36 +193,134 @@ export const Quests: CollectionConfig = withTorreCorrection(
                   { label: 'Fabricar', value: 'craft' },
                 ],
               },
-              {
-                name: 'text',
-                label: 'Texto',
-                type: 'text',
-                localized: true,
-                admin: {
-                  description: 'Tal cual lo da DofusDB, con marcas como {npc,2646} sin resolver.',
-                },
-              },
-              { name: 'npcId', label: 'ID del PNJ', type: 'number' },
-              { name: 'monsterId', label: 'ID del monstruo', type: 'number' },
-              { name: 'itemId', label: 'ID del objeto', type: 'number' },
               { name: 'quantity', label: 'Cantidad', type: 'number' },
-              { name: 'mapId', label: 'ID del mapa', type: 'number' },
-              { name: 'x', label: 'X', type: 'number' },
-              { name: 'y', label: 'Y', type: 'number' },
-              { name: 'subAreaId', label: 'ID de la subzona', type: 'number' },
+              rawFold(t.rawObjective, [
+                { name: 'dofusId', label: 'ID en DofusDB', type: 'number', required: true },
+                {
+                  name: 'text',
+                  label: 'Texto',
+                  type: 'text',
+                  localized: true,
+                  admin: {
+                    description: 'Tal cual lo da DofusDB, con marcas como {npc,2646} sin resolver.',
+                  },
+                },
+                { name: 'npcId', label: 'ID del PNJ', type: 'number' },
+                { name: 'monsterId', label: 'ID del monstruo', type: 'number' },
+                { name: 'itemId', label: 'ID del objeto', type: 'number' },
+                { name: 'mapId', label: 'ID del mapa', type: 'number' },
+                { name: 'x', label: 'X', type: 'number' },
+                { name: 'y', label: 'Y', type: 'number' },
+                { name: 'subAreaId', label: 'ID de la subzona', type: 'number' },
+              ]),
             ],
           },
         ],
       },
-      {
-        name: 'refreshedAt',
-        label: 'Actualizada el',
-        type: 'date',
-        admin: {
-          description: 'La pone el script de refresco.',
-        },
-      },
+      foldTechnical(
+        t.rawDetail,
+        (
+          [
+            {
+              name: 'dofusId',
+              label: 'ID en DofusDB',
+              type: 'number',
+              required: true,
+              unique: true,
+              index: true,
+            },
+            { name: 'categoryId', label: 'ID de categoría en DofusDB', type: 'number' },
+            {
+              name: 'startCriterion',
+              label: 'Criterio de inicio',
+              type: 'text',
+              admin: {
+                // Se guarda tal cual para calcular datos derivados más adelante.
+                description: 'Criterio en bruto de DofusDB, como Ps=1&Pa=1&PL>29&Qf=55.',
+              },
+            },
+            {
+              // DofusDB puede dar varias, por ejemplo una por clase.
+              name: 'startPositions',
+              label: 'Posiciones de inicio',
+              type: 'array',
+              fields: [
+                { name: 'npcId', label: 'ID del PNJ', type: 'number' },
+                { name: 'npcName', label: 'Nombre del PNJ', type: 'text', localized: true },
+                { name: 'mapId', label: 'ID del mapa', type: 'number' },
+                { name: 'x', label: 'X', type: 'number' },
+                { name: 'y', label: 'Y', type: 'number' },
+                {
+                  name: 'subAreaId',
+                  label: 'ID de la subzona',
+                  type: 'number',
+                  admin: { description: 'La subzona del mapa: de ella sale el fondo de la guía.' },
+                },
+              ],
+            },
+            {
+              name: 'refreshedAt',
+              label: 'Actualizada el',
+              type: 'date',
+              admin: {
+                description: 'La pone el script de refresco.',
+              },
+            },
+          ] as Field[]
+        ).map(readOnly),
+      ),
     ],
   },
   { level: true, image: false },
 )
+
+const SAYS = '/components/game-data-admin/DofusDbSays#DofusDbSays'
+
+// El aviso va arriba del todo, «Tu corrección» justo debajo (torre-correction.ts la pone la
+// primera de lo que pasamos), cada campo de la corrección dice lo que trae DofusDB y «Dónde se
+// usa» va en el lateral. Solo colocan y explican: no cambian lo guardado.
+export const Quests: CollectionConfig = {
+  ...questsWithCorrection,
+  fields: [
+    readOnly({
+      name: 'dofusDbNote',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: {
+            path: '/components/admin/PanelNote#PanelNote',
+            clientProps: { title: t.noteTitle, text: t.noteText },
+          },
+        },
+      },
+    }),
+    ...questsWithCorrection.fields.map((field): Field => {
+      if (!('name' in field) || field.name !== 'correction' || field.type !== 'group') return field
+      return {
+        ...field,
+        fields: field.fields.map((inner): Field => {
+          if (!('name' in inner) || (inner.name !== 'name' && inner.name !== 'level')) return inner
+          const help = (inner.admin as { description?: string } | undefined)?.description
+          return {
+            ...inner,
+            admin: {
+              ...inner.admin,
+              components: {
+                ...inner.admin?.components,
+                Description: { path: SAYS, clientProps: { field: inner.name, help } },
+              },
+            },
+          } as Field
+        }),
+      }
+    }),
+    readOnly({
+      name: 'whereUsed',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: { Field: '/components/game-data-admin/WhereUsed#WhereUsed' },
+      },
+    }),
+  ],
+}
