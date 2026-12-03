@@ -9,6 +9,7 @@ import type {
 import { panelStrings } from '../lib/admin/strings'
 import { hasCorrection, type Correction } from '../lib/game-data/correction'
 import { isPanelUser } from './editorial-access'
+import { revalidateGameDataAfterCorrection } from './revalidate-guides'
 
 // «Corrección de Torre» en los datos de DofusDB: un grupo que solo edita el panel y que los
 // scripts de refresco nunca escriben. Lo demás del dato sigue siendo de DofusDB.
@@ -119,6 +120,7 @@ export function withTorreCorrection(
     hooks: {
       ...collection.hooks,
       beforeChange: [...(collection.hooks?.beforeChange ?? []), scopeCorrectionWrite],
+      afterChange: [...(collection.hooks?.afterChange ?? []), revalidateGameDataAfterCorrection],
     },
     fields: [
       correctionField(options),

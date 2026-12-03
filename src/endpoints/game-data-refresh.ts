@@ -1,6 +1,8 @@
+import { after } from 'next/server'
 import type { Endpoint } from 'payload'
 
 import { isAdminUser } from '../collections/editorial-access'
+import { revalidateGameData } from '../collections/revalidate-guides'
 import { REFRESH_ENDPOINT_PATH } from '../lib/game-data/refresh-run-values'
 import { startGameDataRefresh, type StartRefreshResult } from '../lib/game-data/refresh-runs'
 
@@ -8,6 +10,10 @@ import { startGameDataRefresh, type StartRefreshResult } from '../lib/game-data/
 // administrador. Responde en cuanto el refresco está apuntado y lo deja corriendo en este
 // proceso: tarda unos minutos y su fila dice cómo acabó. Si ya hay uno en marcha (la tarea
 // semanal u otro clic), no empieza otro.
+//
+// Al acabar caduca las páginas que enseñan datos del juego: la caché de datos dura un día
+// (src/lib/site/data-cache.ts) y el refresco escribe sin cuenta, así que ningún hook lo hace.
+// Va en after(): Next solo aplica un revalidateTag hecho dentro de la petición o de su after.
 
 type UserLike = { id: number | string; role?: string | null } | null | undefined
 
@@ -18,9 +24,12 @@ function json(body: unknown, status: number): Response {
 export async function gameDataRefreshResponse({
   user,
   start,
+  afterResponse = () => {},
 }: {
   user: UserLike
   start: (userId: number) => Promise<StartRefreshResult>
+  /** Deja un trabajo para después de responder (after de Next). */
+  afterResponse?: (work: () => Promise<void>) => void
 }): Promise<Response> {
   if (!user) return json({ error: 'Inicia sesión en el panel.' }, 401)
   if (!isAdminUser(user)) {
@@ -31,7 +40,10 @@ export async function gameDataRefreshResponse({
     return json({ error: 'Ya hay uno en marcha.', startedAt: result.running.startedAt }, 409)
   }
   // `done` nunca rechaza: un fallo queda apuntado en la fila del refresco.
-  void result.done
+  afterResponse(async () => {
+    await result.done
+    revalidateGameData()
+  })
   return json({ id: result.run.id, startedAt: result.run.startedAt }, 202)
 }
 
@@ -41,6 +53,7 @@ export const gameDataRefreshEndpoint: Endpoint = {
   handler: (req) =>
     gameDataRefreshResponse({
       user: req.user,
+      afterResponse: after,
       start: (userId) =>
         startGameDataRefresh(req.payload, {
           trigger: 'panel',
