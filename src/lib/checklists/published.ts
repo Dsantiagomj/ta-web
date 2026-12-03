@@ -7,12 +7,13 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
 import { CHECKLISTS_REVALIDATE, CHECKLISTS_TAG } from './cache'
+import { warnNearCacheLimit } from './cache-size'
 import { readChecklist } from './queries'
 
 export const readPublishedChecklist = unstable_cache(
   async (slug: string) => {
     const { default: config } = await import('@payload-config')
-    return readChecklist(await getPayload({ config }), slug)
+    return warnNearCacheLimit(slug, await readChecklist(await getPayload({ config }), slug))
   },
   ['checklist'],
   { tags: [CHECKLISTS_TAG], revalidate: CHECKLISTS_REVALIDATE },
