@@ -78,7 +78,7 @@ feature branch ──PR──▶ CI: lint, types, unit, integration,─┐
 | `PAYLOAD_SECRET` | dummy | random, unique | random, unique | Railway |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | unset (disk) | `ta-media-prod` and its read-only token | `ta-media-prod` and its token | Railway |
 | `S3_REGION` | unset | unset (the app defaults to `auto`) | unset | not declared |
-| `MEDIA_BASE_URL` | unset | empty until the media domain exists | empty until the media domain exists | Railway |
+| `MEDIA_BASE_URL` | unset | unset | `https://media.torrentearcano.com`, the R2 custom domain of `ta-media-prod` | Railway |
 | `NEXT_PUBLIC_SITE_URL` | localhost | dev domain | prod domain | Railway |
 | `APP_ENV` | unset | `dev` | unset | `.railway/railway.ts` |
 | `GIT_COMMIT_SHA` | unset | unset (Railway injects `RAILWAY_GIT_COMMIT_SHA`) | set by `release.yml` on each deploy | Railway |
@@ -116,7 +116,8 @@ Every variable the app reads goes in `.env.example` in the same PR (AGENTS.md). 
 
 - Account `DSMJ`, bucket `ta-media-prod`, location ENAM.
 - Two account API tokens on that bucket: `ta-web R2 ta-media-prod` (Object Read & Write) for production, and `ta-web R2 ta-media-prod read-only (dev)` (Object Read) for dev. Never give dev write access: the dev panel would delete or overwrite production's files, since Payload deletes the object with the record and checks file names only against its own database.
-- `S3_REGION` is not set; `MEDIA_BASE_URL` stays empty until the media domain exists.
+- `S3_REGION` is not set.
+- `media.torrentearcano.com` is the bucket's custom domain (the zone `torrentearcano.com` is on Cloudflare since 2026-12-03), and production's `MEDIA_BASE_URL` points to it: images go from R2 to the visitor through Cloudflare's cache, without touching the web service or the database. Set the variable only on a release that has the `/api/media/file/` redirect (`src/lib/media/file-redirect.ts`).
 
 ### Sentry
 
