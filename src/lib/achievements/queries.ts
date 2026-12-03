@@ -52,6 +52,8 @@ export async function readAchievementPage(
       slug: { equals: slug },
       ...(!preview && { state: { equals: 'published' } }),
     },
+    // Del metalogro solo el nombre y el slug: entero trae sus guías sueltas con cada bloque.
+    populate: { 'achievement-groups': { name: true, slug: true } },
     depth: 2,
     limit: 1,
     pagination: false,
@@ -73,6 +75,7 @@ export async function readAchievementPage(
             // Los objetivos: el anterior y el siguiente sin misiones dicen cuántos tienen.
             achievements: { icon: true, correction: true, objectives: true },
             quests: { levelMin: true, correction: true },
+            'achievement-groups': { name: true, slug: true },
           },
           depth: 2,
           pagination: false,
@@ -245,6 +248,9 @@ export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> 
     populate: {
       npcs: { name: true, renderRight: true, correction: true },
       monsters: { name: true, image: true, correction: true },
+      // Las guías sueltas van por id: su título y su slug se leen aparte, solo las publicadas.
+      // Enteras eran cada bloque y cada imagen de cientos de guías en cada lectura.
+      'quest-guides': { slug: true },
     },
     pagination: false,
     draft: false,
@@ -259,6 +265,7 @@ export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> 
     populate: {
       achievements: { icon: true, correction: true },
       quests: { name: true, levelMin: true, correction: true },
+      'achievement-groups': { name: true, slug: true },
     },
     pagination: false,
     draft: false,
