@@ -1796,6 +1796,10 @@ export interface Checklist {
               kind: 'plain' | 'stop' | 'resolve' | 'note' | 'tip' | 'must' | 'includes';
               text: string;
               /**
+               * Para una misión que no está en DofusDB, como «Misión: Hablar con el dios Xelor»: el texto del tramo enlaza esta guía. Sin publicar, el texto sale sin enlace.
+               */
+              guide?: (number | null) | QuestGuide;
+              /**
                * La misión que se deja a medias. Déjala vacía si el tramo solo avisa y ninguna misión para aquí.
                */
               quest?: (number | null) | Quest;
@@ -3063,6 +3067,7 @@ export interface ChecklistsSelect<T extends boolean = true> {
           | {
               kind?: T;
               text?: T;
+              guide?: T;
               quest?: T;
               stopObjective?: T;
               later?: T;

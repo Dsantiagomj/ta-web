@@ -53,6 +53,7 @@ import * as migration_20261118_183424_table_block from './20261118_183424_table_
 import * as migration_20261118_201912_achievement_objectives from './20261118_201912_achievement_objectives';
 import * as migration_20261129_164340_checklist_step_sections from './20261129_164340_checklist_step_sections';
 import * as migration_20261202_222113_achievement_page_paths from './20261202_222113_achievement_page_paths';
+import * as migration_20261203_145814_checklist_segment_guide from './20261203_145814_checklist_segment_guide';
 
 export const migrations = [
   {
@@ -328,6 +329,11 @@ export const migrations = [
   {
     up: migration_20261202_222113_achievement_page_paths.up,
     down: migration_20261202_222113_achievement_page_paths.down,
-    name: '20261202_222113_achievement_page_paths'
+    name: '20261202_222113_achievement_page_paths',
+  },
+  {
+    up: migration_20261203_145814_checklist_segment_guide.up,
+    down: migration_20261203_145814_checklist_segment_guide.down,
+    name: '20261203_145814_checklist_segment_guide'
   },
 ];

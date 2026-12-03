@@ -347,6 +347,71 @@ describe('checklistView: el texto de cada paso', () => {
     })
   })
 
+  it('un tramo con su guía de misión enlaza el nombre de la misión, después de «Misión:»', () => {
+    const guide = { id: 535, slug: 'hablar-con-el-dios-anutrof' }
+    const view = checklistView(
+      data([
+        step('a', {
+          segments: [
+            { kind: 'plain', text: 'Misión: Hablar con el dios Anutrof.', guide },
+            { kind: 'must', text: 'Habla con el dios Sram', guide: { id: 536, slug: 'sram' } },
+          ],
+        }),
+      ]),
+    )
+
+    expect(view.steps[0].segments.map((segment) => segment.parts)).toEqual([
+      [
+        'Misión: ',
+        {
+          text: 'Hablar con el dios Anutrof',
+          kind: 'quest',
+          href: '/hablar-con-el-dios-anutrof',
+          said: true,
+          open: '',
+          close: '',
+        },
+        '.',
+      ],
+      [{ text: 'Habla con el dios Sram', kind: 'quest', href: '/sram', open: '', close: '' }],
+    ])
+  })
+
+  it('un tramo con guía sin nombre tras «Misión:» queda como texto, y su guía gana a las citas', () => {
+    const guide = { id: 535, slug: 'dios' }
+    const view = checklistView(
+      data(
+        [
+          step('a', {
+            segments: [
+              { kind: 'plain', text: 'Misión:', guide },
+              { kind: 'plain', text: '«X»', guide },
+            ],
+          }),
+        ],
+        {},
+        { mentions: { X: { quest: 'x' } } },
+      ),
+    )
+
+    expect(view.steps[0].segments.map((segment) => segment.parts)).toEqual([
+      ['Misión:'],
+      [{ text: '«X»', kind: 'quest', href: '/dios', open: '', close: '' }],
+    ])
+  })
+
+  it('un tramo cuya guía no se puede leer (sin publicar) queda como texto', () => {
+    const view = checklistView(
+      data([
+        step('a', {
+          segments: [{ kind: 'plain', text: 'Misión: Hablar con el dios Xelor.', guide: 537 }],
+        }),
+      ]),
+    )
+
+    expect(view.steps[0].segments[0].parts).toEqual(['Misión: Hablar con el dios Xelor.'])
+  })
+
   it('los avisos de la guía (nota, consejo, «hay que hacerlo», «incluye») van en su tramo', () => {
     const [view] = checklistView(
       data([
