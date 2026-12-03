@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { NOINDEX_HEADER, isDevEnvironment } from '@/lib/dev-gate/dev-gate'
+import { isBlockedCrawler } from '@/lib/dev-gate/robots'
 import { mediaFileRedirect } from '@/lib/media/file-redirect'
 import { gonePage } from '@/lib/redirects/gone-page'
 import { classifyPath, lookupToken } from '@/lib/redirects/known-slugs'
@@ -14,7 +15,9 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 
 // Proxy de Next (antes middleware), en el runtime de Node: lee el entorno en cada
 // petición, no al compilar. Sin matcher, para cubrir también los estáticos, la API y el
-// panel. Cinco cosas:
+// panel. Seis cosas:
+// - Los rastreadores de BLOCKED_CRAWLERS (src/lib/dev-gate/robots.ts) reciben 403 en todo
+//   salvo robots.txt: robots.txt solo frena a los que lo respetan.
 // - Con MEDIA_BASE_URL, /api/media/file/<nombre> responde 301 al archivo en el dominio de R2
 //   (src/lib/media/file-redirect.ts): ni Payload ni la base ven la petición.
 // - El dominio sin www (torrentearcano.com) responde 301 a la misma ruta en www, el host
@@ -28,6 +31,7 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 // - En el entorno dev, que es público pero no se indexa: noindex en cada respuesta.
 export async function proxy(request: NextRequest) {
   const response =
+    blockedCrawlerResponse(request) ??
     mediaFileResponse(request) ??
     canonicalHostResponse(request) ??
     legacyResponse(request) ??
@@ -35,6 +39,12 @@ export async function proxy(request: NextRequest) {
     NextResponse.next()
   if (isDevEnvironment(process.env)) response.headers.set('X-Robots-Tag', NOINDEX_HEADER)
   return response
+}
+
+function blockedCrawlerResponse(request: NextRequest): NextResponse | null {
+  if (request.nextUrl.pathname === '/robots.txt') return null
+  if (!isBlockedCrawler(request.headers.get('user-agent'))) return null
+  return new NextResponse(null, { status: 403, headers: { 'Cache-Control': 'private, no-store' } })
 }
 
 /** Solo las lecturas: el panel sigue escribiendo y borrando por la API de Payload. */
