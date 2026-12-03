@@ -4,7 +4,9 @@
 // de su cuerpo). Lo que se escribe fuera del servidor (la importación) se ve como mucho tras
 // PAGES_REVALIDATE segundos.
 
+import { DATA_CACHE_REVALIDATE } from '../site/data-cache'
+
 export const PAGES_TAG = 'pages'
 
-/** Diez minutos, como las guías y los logros. */
-export const PAGES_REVALIDATE = 600
+/** Un día, como toda la caché de datos (src/lib/site/data-cache.ts). */
+export const PAGES_REVALIDATE = DATA_CACHE_REVALIDATE
