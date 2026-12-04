@@ -6,8 +6,7 @@ import { resolveCommit, resolveVersion } from './health'
 
 // Comprobación de que la app está lista: además de responder, llega a la base. Solo para
 // los smoke tests tras un despliegue y para mirarla a mano; nada periódico la llama,
-// porque cada llamada despierta a Neon y no lo deja escalar a cero (los monitores usan
-// /api/health). Pública: no lleva autenticación, así que nunca devuelve secretos,
+// para que la base no reciba consultas sin motivo (los monitores usan /api/health). Pública: no lleva autenticación, así que nunca devuelve secretos,
 // mensajes de error ni trazas.
 
 const DEFAULT_TIMEOUT_MS = 2000

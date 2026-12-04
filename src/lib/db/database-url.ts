@@ -5,15 +5,15 @@ export { DEV_DATABASE_URL }
 type Env = Record<string, string | undefined>
 
 /**
- * La cadena de conexión de Postgres. DATABASE_URL siempre gana (Neon, CI, producción).
+ * La cadena de conexión de Postgres. DATABASE_URL siempre gana (Railway, CI, producción).
  * Sin ella, desarrollo y pruebas usan la base embebida de `pnpm db:dev`; producción
  * falla en vez de conectar a una base local. `next build` no abre conexiones, así que
  * compila sin la variable.
  *
  * `pnpm migrate` fija DATABASE_CONNECTION=direct: las migraciones van por
- * DATABASE_URL_DIRECT (la URL de Neon sin pooler, que admite las sesiones largas y los
- * bloqueos de una migración) si existe, y si no por DATABASE_URL. La app en marcha
- * usa siempre DATABASE_URL, la del pooler.
+ * DATABASE_URL_DIRECT si existe (una URL sin pooler, para una base que lo tenga delante:
+ * admite las sesiones largas y los bloqueos de una migración), y si no por DATABASE_URL.
+ * En Railway no hay pooler ni URL directa: todo va por DATABASE_URL.
  */
 export function resolveDatabaseUrl(env: Env): string {
   const direct = env.DATABASE_CONNECTION === 'direct' ? env.DATABASE_URL_DIRECT?.trim() : undefined

@@ -8,34 +8,34 @@ What runs where, the decisions in force and what is left. Inventory as of 2026-1
 |---|---|---|---|
 | Purpose | Daily work | Every merge to `main`, visible to Torre for review | torrentearcano.com |
 | App | `pnpm dev` on the laptop | Railway service `web`, environment `dev` | Railway service `web`, environment `production` |
-| Database | Embedded Postgres 17 (`pnpm db:dev`) | Neon branch `dev` (child of `main`) | Neon branch `main` |
+| Database | Embedded Postgres 17 (`pnpm db:dev`) | Railway `Postgres`, environment `dev` | Railway `Postgres`, environment `production` |
 | Media | Local disk | R2 bucket `ta-media-prod`, read-only token | R2 bucket `ta-media-prod` |
 | Domain | `localhost:3000` | `ta-web-dev.up.railway.app`; `dev.torrentearcano.com` after the domain transfer | `ta-web-production-7f45.up.railway.app`; `torrentearcano.com` at cutover |
 | Email | Logged to the console | Resend, sandbox sender (planned) | Resend, verified domain (planned) |
 | Indexing | n/a | `noindex` header and `robots.txt` disallow | Indexed |
-| Data | Seed script | Copy of prod content, refreshed by resetting the Neon branch from `main` | Real |
+| Data | Seed script | Copy of prod content, refreshed with a dump of production restored into dev | Real |
 | Secrets | `.env.local` (never committed) | Railway variables of `dev` | Railway variables of `production` |
 
 Rules:
 - Dev never sends real email to members and never charges money: payments run in test mode there.
 - Dev is public but never indexed (decided 2026-11-05, once Torre had his own panel account). The Next proxy (`src/proxy.ts`) adds `X-Robots-Tag: noindex, nofollow` to every dev response and `robots.txt` disallows everything. The admin panel is protected by the Payload login, which locks an account for 10 minutes after 5 failed attempts. Until 2026-11-05 dev was behind basic auth in the same proxy.
-- Prod content is the source of truth. Dev gets a fresh copy by resetting its Neon branch from `main`, never the other way around.
+- Prod content is the source of truth. Dev gets a fresh copy from a dump of production restored into the dev database (`pg_dump -Fc`, then `pg_restore --clean --no-owner`), never the other way around.
 
 ## 2. Region and host
 
-US East, decided 2026-11-02. The audience is mostly Latin America with a share in Europe, and US East sits between both: roughly 50 to 150 ms from most of Latin America and 80 to 100 ms from Western Europe (estimates). The app runs in Railway US East (Virginia) and the database in Neon AWS `us-east-1`, side by side. Cloudflare serves images and static files from the edge, so only page renders and API calls travel to Virginia. Railway won over Fly.io and a VPS on effort: environments, GitHub deploys and a pre-deploy command for migrations come built in.
+US East, decided 2026-11-02. The audience is mostly Latin America with a share in Europe, and US East sits between both: roughly 50 to 150 ms from most of Latin America and 80 to 100 ms from Western Europe (estimates). The app runs in Railway US East (Virginia) with the database in the same Railway project and region (until 2026-12-04 it was Neon AWS `us-east-1`). Cloudflare serves images and static files from the edge, so only page renders and API calls travel to Virginia. Railway won over Fly.io and a VPS on effort: environments, GitHub deploys and a pre-deploy command for migrations come built in.
 
 ## 3. Services
 
 | Service | Provider | Notes |
 |---|---|---|
 | App | Railway: Railpack, Node 24.22.2 (the security floor), `pnpm build`, Next started without pnpm, configured in `.railway/railway.ts` | Health check on `/api/health`. Railway bills memory, so the start is tuned from what was measured in production on 2026-12-03. `MALLOC_ARENA_MAX=2`: the Node heap was 160-310 MB while the process held 970 MB, the rest in glibc malloc arenas; with two arenas the native part fell from about 550 MB to about 150 MB. No `pnpm` in front: its process stayed alive only to launch Next, 0.14 GB. `--max-semi-space-size=16`: V8 let the new-object space grow to 128 MB. `pnpm start` carries the same options for local runs and E2E. The container also holds 0.3-0.5 GB of file cache (the build output it reads); a memory limit low enough to reclaim it would be under the 1 GB the process reaches while it fills its caches after a deploy, so there is none |
-| Postgres | Neon | Branches `main` (prod) and `dev`. Pooled URL for the app, direct URL for migrations |
+| Postgres | Railway | Service `Postgres` (image `postgres-ssl:17`) in each environment, declared in `.railway/railway.ts`. The app reaches it over the private network (`postgres.railway.internal`), one URL for the app and migrations. Moved from Neon on 2026-12-04: with production traffic every minute, Neon's compute never suspended and cost about $19 a month. Backups: section 6, «Database backups» |
 | Media | Cloudflare R2 | One bucket, `ta-media-prod`. Dev reads it with a read-only token, so uploads, deletes and size regeneration fail on dev. `ta-media-dev`, a full copy, was removed on 2026-12-02 to cut cost |
 | DNS, proxy, bots | Cloudflare (Free) | Zone `torrentearcano.com`, nameservers moved from Squarespace on 2026-12-03 (the domain stays registered there). Since 2026-12-03 the apex and `www` CNAMEs to Railway are proxied (orange cloud), with SSL/TLS `Full`, not `Full (strict)`, as Railway asks. Cloudflare does not cache HTML by default, so the Railway CDN still decides page caching and its purge on deploy. Bot Fight Mode, JS detections and «Block AI bots» are on, and a WAF custom rule blocks the `BLOCKED_CRAWLERS` user agents except on `/robots.txt`. Rollback: set both records to DNS only. `media.torrentearcano.com` is the R2 custom domain |
 | Email | Resend | Pending. Prod sender on the domain with SPF, DKIM and DMARC |
 | Errors | Sentry (free tier) | Project `ta-web` in org `dsmjdev`. Server errors only (`src/instrumentation.ts`), no browser SDK. Environments `dev` and `production` appear with their first events |
-| Uptime | Better Stack (free) | One monitor on production's `/api/health` every 3 minutes (the free plan's interval). Down when the body lacks `"status":"ok"`. Alerts by email. Dev has no monitor: it sleeps when idle (Railway Serverless), and a ping every 3 minutes would keep it awake. `/api/health` never queries the database: until 2026-11-13 it ran `select 1` on every call, so neither Neon compute ever reached its 5-minute suspend, and both ran out of the free plan's quota. The database check is `/api/ready`, for smoke and manual checks only |
+| Uptime | Better Stack (free) | One monitor on production's `/api/health` every 3 minutes (the free plan's interval). Down when the body lacks `"status":"ok"`. Alerts by email. Dev has no monitor: it sleeps when idle (Railway Serverless), and a ping every 3 minutes would keep it awake. `/api/health` never queries the database: until 2026-11-13 it ran `select 1` on every call, so neither Neon compute (the database then) ever reached its 5-minute suspend, and both ran out of the free plan's quota. The database check is `/api/ready`, for smoke and manual checks only |
 | Analytics | Plausible or self-hosted Umami | Prod only, later |
 | AI review | `gga` in the pre-commit hook (`lefthook.yml`) | Blocks the commit when the review fails. Not in CI since 2026-11-13: it ran twice and the CI copy failed on Codex usage limits |
 
@@ -49,14 +49,14 @@ feature branch ──PR──▶ CI: lint, types, unit, integration,─┐
                                    merge (rebase or squash) to main
                                                            │
                          Railway deploys main to DEV ◀─────┘
-                         pre-deploy: pnpm migrate (Neon dev)
+                         pre-deploy: pnpm migrate (dev DB)  
                          "Smoke de dev": waits for DEV_URL to
                          serve the commit, then smoke tests it
                                                            │
                     "Release" workflow, run by the owner   │
                     from main with a semver version         ▼
                          tag vX.Y.Z, railway up to PROD
-                         pre-deploy: pnpm migrate (Neon main)
+                         pre-deploy: pnpm migrate (prod DB)  
                          checks the commit on /api/health
                          smoke test against PROD_URL
 ```
@@ -64,17 +64,16 @@ feature branch ──PR──▶ CI: lint, types, unit, integration,─┐
 - **Branch protection.** The ruleset `Proteger main` (section 6).
 - **Dev deploys.** Every push to `main`, through Railway's GitHub integration, without waiting for the GitHub checks on `main`: each PR already passed the same CI (`Pruebas`) before its rebase merge, and history is linear. No manual step. Then `deploy-dev-smoke.yml` polls `$DEV_URL/api/health` for up to 5 minutes until it reports the deployment's commit, and runs the smoke suite against `DEV_URL`. It never uses the deployment's `environment_url` (section 9).
 - **Prod deploys.** Only `release.yml`, run by hand from `main` with a semver version. It refuses to run unless the repository owner triggered it, checks that `Pruebas` passed on the commit, creates the tag and GitHub release, sets `GIT_COMMIT_SHA`, checks that the `game-data` cron service exists in production, deploys the web with `railway up` and the `RAILWAY_TOKEN` of the GitHub environment `production`, waits until `/api/health` reports the commit, deploys the same tag to `game-data` with `railway up`, then runs the smoke suite. Railway's `production` has no GitHub source, so nothing else deploys it.
-- **Migrations.** `pnpm migrate` is the pre-deploy command in both environments, against the direct Neon URL. A failed migration stops the deploy and the previous version keeps serving.
-- **Rollback.** For code, redeploy the previous Railway deployment. Schema changes are forward-only: a bad migration gets a new migration. Neon point-in-time restore is the last resort for data, and the Free plan keeps only 6 hours of history.
+- **Migrations.** `pnpm migrate` is the pre-deploy command in both environments, against `DATABASE_URL`. A failed migration stops the deploy and the previous version keeps serving.
+- **Rollback.** For code, redeploy the previous Railway deployment. Schema changes are forward-only: a bad migration gets a new migration. For data, the last resort is a daily dump (section 6, «Database backups»): up to a day of changes can be lost.
 - **Smoke tests.** The `@smoke` Playwright subset against the deployed URL: home renders, `/admin` responds, `/api/health` is ok, `/api/ready` reports `db: 'ok'`. Read-only.
-- **PR preview environments.** Later, once Torre reviews content changes in PRs. Railway can create one per PR with a Neon branch each.
+- **PR preview environments.** Later, once Torre reviews content changes in PRs. Railway can create one per PR, each with its own database.
 
 ## 5. Secrets and variables
 
 | Variable | Local | Dev | Prod | Stored in |
 |---|---|---|---|---|
-| `DATABASE_URL` (pooled) | embedded | Neon `dev` | Neon `main` | Railway |
-| `DATABASE_URL_DIRECT` (migrations) | embedded | Neon `dev` | Neon `main` | Railway |
+| `DATABASE_URL` | embedded | `${{Postgres.DATABASE_URL}}` | `${{Postgres.DATABASE_URL}}` | Railway (reference) |
 | `PAYLOAD_SECRET` | dummy | random, unique | random, unique | Railway |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | unset (disk) | `ta-media-prod` and its read-only token | `ta-media-prod` and its token | Railway |
 | `S3_REGION` | unset | unset (the app defaults to `auto`) | unset | not declared |
@@ -105,12 +104,10 @@ Every variable the app reads goes in `.env.example` in the same PR (AGENTS.md). 
 - First prod deploy succeeded on 2026-11-03 with release `v0.1.0` (commit `172686b`): the pre-deploy applied `20261103_030359_initial` to Neon `main`, `/api/health` reported the commit, and the smoke suite passed. Prod serves without basic auth, and `robots.txt` allows everything except `/admin`.
 - Release `v0.1.1` (commit `004de36`) deployed on 2026-11-03 with `SENTRY_AUTH_TOKEN` applied: the build uploaded source maps to Sentry, `/api/health` reported version `0.1.1` and the commit, and the smoke suite passed.
 
-### Neon
+### Neon (retired)
 
-- Organization on the Free plan, project `ta-web` (`holy-cake-31058356`), AWS `us-east-1`, Postgres 17.
-- Branches `main` (default, prod) and `dev` (child of `main`).
-- `main` is not protected: the Free plan has no protected branches (Launch allows 2, Scale 5). Point-in-time history on Free is 6 hours.
-- Each branch's pooled URL is `DATABASE_URL`; its direct URL is `DATABASE_URL_DIRECT`.
+- Project `ta-web` (`holy-cake-31058356`), AWS `us-east-1`, Postgres 17, Launch plan. It held the database until 2026-12-04, when production and dev moved to Railway (`Postgres`).
+- Nothing reads it since then. It stays as a rollback for a week: rolling back means pointing `DATABASE_URL` at it again and losing what was written on Railway meanwhile. Deleting it is the owner's call.
 
 ### Database backups
 
@@ -144,7 +141,7 @@ Every variable the app reads goes in `.env.example` in the same PR (AGENTS.md). 
 | Question | Decision |
 |---|---|
 | Host | Railway, both environments (section 2) |
-| Region | US East: Railway US East (Virginia), Neon AWS `us-east-1` |
+| Region | US East: Railway US East (Virginia), app and database |
 | Prod deploy mechanism | Railway CLI (`railway up`) from `release.yml`, with a project token in the GitHub environment `production`. No auto-deploy on prod |
 | Prod approval | The repository owner (Daniel) runs or re-runs `release.yml`; anyone else is refused |
 | Dev deploy | Railway's GitHub integration on `main`, without waiting for the checks: the PR already passed them |
@@ -160,13 +157,12 @@ Daniel provides the tools once, and the coding agent operates the infrastructure
 |---|---|---|---|
 | GitHub | `gh` CLI | GitHub MCP | PRs, checks, rulesets, environments, secrets |
 | Railway | Railway MCP (OAuth) | `railway` CLI, project linked | Deploy status, logs, variables, `config plan`/`apply`, redeploys |
-| Neon | Neon MCP | `neonctl` | Branches (reset dev from main, PR branches), connection strings, query plans |
 | Cloudflare | Cloudflare MCP | `wrangler` | R2 buckets and tokens; DNS, cache and Access after the domain transfer |
 | Sentry | Sentry MCP (`mcp.sentry.dev/mcp`) | `sentry-cli` | Issues, stack traces, errors linked to commits |
 
 Access rules:
 - **Least privilege.** Full access to dev, read access to prod. Prod writes (variables, redeploys, database changes) go through `release.yml` or need Daniel's explicit yes for that one action.
-- **Destructive actions ask first.** Deleting a service, bucket, database branch or DNS record, rotating secrets, a Neon point-in-time restore, a forced prod redeploy. The agent states what will change and waits.
+- **Destructive actions ask first.** Deleting a service, bucket, database branch or DNS record, rotating secrets, restoring a database dump, a forced prod redeploy. The agent states what will change and waits.
 - **Secrets never pass through the chat.** Tokens go in through a private prompt or a CLI login on Daniel's machine. The agent never prints, commits or copies them.
 - **Scoped tokens.** Where a service supports it, the agent's token is limited to this project and revocable on its own.
 - **Audit.** The PR or the conversation records each infra change the agent makes. Railway configuration changes go through `.railway/railway.ts` and a PR.
@@ -193,7 +189,7 @@ Checked against the real accounts on 2026-11-03:
 | Item | Status |
 |---|---|
 | `/api/health` and the `@smoke` suite | Done |
-| Railway, Neon and R2 accounts, resources and variables | Done |
+| Railway and R2 accounts, resources and variables | Done |
 | Pre-deploy migrations | Done |
 | Dev `noindex` and `robots.txt` (basic auth removed 2026-11-05) | Done |
 | Dev smoke workflow | Done |
@@ -206,5 +202,4 @@ Checked against the real accounts on 2026-11-03:
 What is left:
 1. Resend, together with sign-in and member accounts.
 2. Domain transfer to Cloudflare, then `dev.torrentearcano.com`, the media domains and Cloudflare Access.
-3. Neon Launch plan, if `main` has to be protected or 6 hours of point-in-time history is too short.
-4. Optionally, `sslmode=verify-full` in the Neon URLs: `pg` warns that `require` changes meaning in `pg` v9.
+3. Off-site database copies: the daily dumps live on Railway, next to the database.
