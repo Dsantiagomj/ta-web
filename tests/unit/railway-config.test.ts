@@ -327,7 +327,14 @@ describe('copias de la base', () => {
     expect(job?.deploy.cronSchedule).toBe('30 5 * * *')
     expect(job?.deploy.restartPolicyType).toBe('NEVER')
     expect(job?.deploy.startCommand).toMatch(/pg_dump "\$DATABASE_URL" -Fc/)
-    expect(job?.deploy.startCommand).toMatch(/-mtime \+13 -delete/)
+    const start = String(job?.deploy.startCommand)
+    // Limpia antes de volcar: un volumen lleno no puede bloquear las copias siguientes.
+    expect(start.indexOf('-mtime +13 -delete')).toBeLessThan(start.indexOf('pg_dump'))
+    expect(start.indexOf('rm -f /backups/ta-web-*.dump.part')).toBeLessThan(
+      start.indexOf('pg_dump'),
+    )
+    // Un volcado fallido no deja su .part.
+    expect(start).toMatch(/trap "rm -f \$f\.part" EXIT/)
     expect(job?.variables.DATABASE_URL).toEqual({
       type: 'reference',
       resource: 'database.Postgres',
