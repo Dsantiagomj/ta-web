@@ -4,7 +4,7 @@ import {
   type JSXConvertersFunction,
   RichText,
 } from '@payloadcms/richtext-lexical/react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import { NewTabNote } from '@/components/site/NewTab'
 import { Figure } from '@/components/ui/Figure'
@@ -90,6 +90,25 @@ function converters(priorityImage: boolean, minHeading: HeadingLevel): JSXConver
       text: ({ node, parent }) => formattedText(node.text, node.format ?? 0, parent),
       link,
       autolink: link,
+      // Una lista numerada puede empezar en cualquier número (las misiones de alineamiento van
+      // del 1 al 100): su sangría crece con las cifras del más largo (--ol-digits, game.css).
+      list: (args) => {
+        const { node, nodesToJSX } = args
+        if (node.listType !== 'number') {
+          return (defaultConverters.list as (value: typeof args) => ReactNode)(args)
+        }
+        const values = node.children.map((child) =>
+          'value' in child && typeof child.value === 'number' ? child.value : 0,
+        )
+        const start = node.start ?? 1
+        const last = Math.max(start + node.children.length - 1, ...values)
+        const style = { '--ol-digits': String(last).length } as CSSProperties
+        return (
+          <ol className="list-number" start={start} style={style}>
+            {nodesToJSX({ nodes: node.children })}
+          </ol>
+        )
+      },
       // El único h1 de la página es el título de la guía; dentro de un paso, los títulos
       // del texto quedan por debajo del h3 del paso.
       heading: ({ node, nodesToJSX }) => {
