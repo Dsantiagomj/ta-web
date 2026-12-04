@@ -7,7 +7,6 @@ import { IconWell } from '@/components/game/IconWell'
 import { CloseIcon } from '@/components/game/icons'
 import { CopyName } from '@/components/game/Item'
 import { NEW_TAB, NewTabNote } from '@/components/site/NewTab'
-import { Callout } from '@/components/ui/Callout'
 import { Picture } from '@/components/ui/Picture'
 import type {
   ChecklistView,
@@ -897,11 +896,26 @@ export function Prerequisites({ view }: { view: ChecklistView }) {
         </div>
       </div>
       {intro && <p className="ck-text ck-intro">{intro}</p>}
-      {notes.map((note, index) => (
-        <Callout key={index} variant="warning" title={note.title}>
-          <p>{note.text}</p>
-        </Callout>
-      ))}
+      {notes.length > 0 && (
+        <section className="ck-notes" aria-labelledby="ck-notes-h">
+          <h3 className="ck-micro ck-notes__h" id="ck-notes-h">
+            {s.prerequisiteNotes}
+          </h3>
+          {notes.map((note, index) => (
+            <div
+              key={index}
+              className="ck-notes__i"
+              role="note"
+              aria-labelledby={`ck-note-${index}`}
+            >
+              <h4 className="ck-notes__t" id={`ck-note-${index}`}>
+                {note.title}
+              </h4>
+              <p className="ck-notes__p">{note.text}</p>
+            </div>
+          ))}
+        </section>
+      )}
       {groups.map((group, index) => (
         <section key={index} className="ck-pg" aria-labelledby={`ck-pg-${index}`}>
           <h3 className="ck-micro ck-pg__h" id={`ck-pg-${index}`}>

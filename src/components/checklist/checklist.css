@@ -1167,9 +1167,46 @@ a.ck-q__t:focus-visible {
   margin-top: 1.25rem;
 }
 
-/* Los avisos de Torre, 18px entre ellos y del primer grupo (DESIGN.md, Callout) */
-.ck-pad > .callout + :is(.callout, .ck-pg) {
-  margin-top: 1.125rem;
+/* Los avisos de Torre, juntos en «Antes de empezar»: un panel con un toque de aviso, cada
+   aviso una fila con su título a la izquierda y su texto a la derecha (en el móvil, debajo). */
+.ck-notes {
+  margin-bottom: 1.25rem;
+  padding: 0.375rem 1.125rem;
+  border: 1px solid color-mix(in srgb, var(--color-warning) 38%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-warning) 6%, var(--color-surface));
+}
+
+.ck-notes__h {
+  margin: 0.625rem 0 0.125rem;
+  color: var(--color-warning);
+}
+
+.ck-notes__i {
+  display: grid;
+  gap: 0.25rem 1.5rem;
+  padding: 0.75rem 0;
+}
+
+.ck-notes__i + .ck-notes__i {
+  border-top: 1px solid var(--color-line);
+}
+
+.ck-notes__t {
+  font: 600 var(--text-sm) / 1.4 var(--font-display);
+}
+
+.ck-notes__p {
+  max-width: 72ch;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+@media (width >= 40rem) {
+  .ck-notes__i {
+    grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+  }
 }
 
 .ck-pg__h {

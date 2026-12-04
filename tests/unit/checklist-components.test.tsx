@@ -392,6 +392,37 @@ describe('revisión de #119', () => {
     expect(html).toContain('data-ck-pg-n')
   })
 
+  it('los avisos de Torre van juntos en «Antes de empezar», cada uno una nota con su título', () => {
+    const view = {
+      prerequisites: {
+        intro: null,
+        notes: [
+          { title: 'Empieza el Dofus Ocre cuanto antes', text: 'Es larga.' },
+          { title: 'La guía sigue la orden Espíritu de la salvación', text: 'Solo esa.' },
+        ],
+        needs: [],
+        groups: [],
+      },
+    } as unknown as ChecklistView
+    const html = renderToStaticMarkup(<Prerequisites view={view} />)
+
+    expect(html).toContain(
+      '<section class="ck-notes" aria-labelledby="ck-notes-h"><h3 class="ck-micro ck-notes__h" id="ck-notes-h">Antes de empezar</h3>',
+    )
+    expect(html).toContain(
+      '<div class="ck-notes__i" role="note" aria-labelledby="ck-note-0"><h4 class="ck-notes__t" id="ck-note-0">Empieza el Dofus Ocre cuanto antes</h4><p class="ck-notes__p">Es larga.</p></div>',
+    )
+    expect(html).toContain('id="ck-note-1">La guía sigue la orden Espíritu de la salvación</h4>')
+    expect(html).not.toContain('class="callout"')
+  })
+
+  it('sin avisos no hay «Antes de empezar»', () => {
+    const view = {
+      prerequisites: { intro: null, notes: [], needs: [], groups: [] },
+    } as unknown as ChecklistView
+    expect(renderToStaticMarkup(<Prerequisites view={view} />)).not.toContain('ck-notes')
+  })
+
   it('la pestaña de prerrequisitos sale aunque solo haya avisos', () => {
     const view = {
       prerequisites: { count: 0, shown: true },
