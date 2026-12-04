@@ -1167,6 +1167,11 @@ a.ck-q__t:focus-visible {
   margin-top: 1.25rem;
 }
 
+/* Los avisos de Torre, 18px entre ellos y del primer grupo (DESIGN.md, Callout) */
+.ck-pad > .callout + :is(.callout, .ck-pg) {
+  margin-top: 1.125rem;
+}
+
 .ck-pg__h {
   margin-bottom: 0.5rem;
 }
