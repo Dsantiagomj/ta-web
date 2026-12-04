@@ -14,6 +14,8 @@ sources:
     resource: repo://pnpm-workspace.yaml
   - id: openwiki-source-098744f35eb292781a6734eb
     resource: repo://src/app/(payload)/admin/importMap.js
+  - id: openwiki-source-54dc13df301cba186b948930
+    resource: repo://src/app/(payload)/custom.scss
   - id: openwiki-source-44aeca5f08eb84b9d5189371
     resource: repo://src/collections/achievement-fields.ts
   - id: openwiki-source-7a2723ea85824e431ff5eb54
@@ -40,10 +42,10 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-98d5ddb014a0fd4d678f6f2a
     resource: repo://tsconfig.json
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Payload CMS configuration
@@ -61,7 +63,7 @@ Payload 3 runs inside the Next.js process. There is one config, `src/payload.con
 | `collections` | `withPanelDescriptions([QuestGuides, AchievementPages, AchievementGroups, DofusGuides, Checklists, Pages, ClassPages, DungeonPages, Media, Quests, Items, Monsters, Dungeons, Npcs, SubAreas, AchievementCategories, Achievements, GameDataRefreshes, Redirects, Users])` | One file per collection in `src/collections/`; `withPanelDescriptions` adds each collection's one-line description above its list. The order is the panel menu's: Torre's content first, then images, the DofusDB game data with its refresh log, the redirects and the panel accounts; each collection names its menu group in `admin.group`. See [Collections and access](collections.md) |
 | `globals` | `[DofusGuidesIndex, ChecklistsIndex, SiteSettings, IndexTexts, Navigation]` | One file per global in `src/globals/`: the intro of the `/guias-dofus` index, the «???» teaser poster of `/checklists`, «Ajustes del sitio» (footer, social links, share defaults) «Portada e índices» (home and index titles, leads and SEO) and «Navegación» (the menu sections and the featured Dofus). See [Dofus guides index and menu](../dofus-guides/dofus-guides-index.md), [Checklists index](../checklists/checklists-index.md) and [Site settings and index texts](site-copy.md) |
 | `editor` | `lexicalEditor()` with the panel's Spanish placeholder | Default rich text editor; the guide body blocks use it (see [Guide body blocks](blocks.md)). Achievement page prose uses `proseEditor`, the same editor plus a YouTube block |
-| `endpoints` | `[healthEndpoint, readyEndpoint, searchIndexEndpoint, dofusDbValuesEndpoint, gameDataRefreshEndpoint, panelSearchEndpoint]` | Custom endpoints, mounted under `/api`: `/api/health`, `/api/ready`, `/api/search/guides`, `/api/dofusdb-values/:source/:id`, `POST /api/game-data/refresh` (the admin-only «Traer ahora», see [DofusDB game data refresh](../data/dofusdb-refresh.md)) and `GET /api/panel-search?q=` (the panel menu's search, panel accounts only, see [Admin panel](admin-panel.md#the-panel-search)). The two checklist endpoints (details and poster progress) and the subareas' `POST /api/subareas/:id/zone-background` (the admin-only «Traer fondo de DofusDB», see [Zone background](../frontend/zone-background.md)) are mounted by their collections instead |
+| `endpoints` | `[healthEndpoint, readyEndpoint, searchIndexEndpoint, dofusDbValuesEndpoint, gameDataRefreshEndpoint, panelSearchEndpoint]` | Custom endpoints, mounted under `/api`: `/api/health`, `/api/ready`, `/api/search/guides`, `/api/dofusdb-values/:source/:id`, `POST /api/game-data/refresh` (the admin-only «Traer ahora»: 202 once the run is recorded, 409 while another runs, and after the run ends it expires the pages that show game data through Next's `after()`; see [DofusDB game data refresh](../data/dofusdb-refresh.md)) and `GET /api/panel-search?q=` (the panel menu's search, panel accounts only, see [Admin panel](admin-panel.md#the-panel-search)). The two checklist endpoints (details and poster progress) and the subareas' `POST /api/subareas/:id/zone-background` (the admin-only «Traer fondo de DofusDB», see [Zone background](../frontend/zone-background.md)) are mounted by their collections instead |
 | `i18n` | Spanish only, fallback `es`, with `panelStrings.translations` | The panel UI is in Spanish; some of Payload's own words are overridden so the header status only speaks of publishing |
 | `localization` | One locale, `es`, default and fallback | Content is Spanish; localized fields keep a second language possible |
 | `secret` | `PAYLOAD_SECRET` | Signs panel sessions |
@@ -94,11 +96,11 @@ Payload writes several files that are committed and must not be edited by hand:
 | File | Regenerate with | Notes |
 |---|---|---|
 | `src/app/(payload)/**` (layout, admin page, API routes) | Payload's Next template | Each file starts with "THIS FILE WAS GENERATED AUTOMATICALLY BY PAYLOAD" |
-| `src/app/(payload)/admin/importMap.js` | `pnpm generate:importmap` | Maps admin component paths to imports; today it holds the quest guide components (`QuestAutofill`, `SummaryNote`), the achievement panel components (`DofusDbNote` and `DofusDbFill`), the panel components of `src/components/admin/` (`SlugDescription`, the row labels, `LockedOnceSavedText`, `CopyValueDescription`, `PanelBrand`, `Dashboard`, `PanelGuide`, `PanelNav`, `PublishStatus`, `StepOutline`, `StepRefField`, `StopObjectiveField`, `ColorField` and `ColorSwatch`, the validated text fields `VideoUrlField`, `OptionalVideoUrlField` and `LinkUrlField`, `GameDataRefresh`, `PanelA11y`, `ZoneBackgroundButton`, the button under a subarea's «Mapa del fondo», `TablePaste`, the table block's paste box, the list cells `GuideCoverageCell` and `GuidePlaceCell`, and the achievement route editor's `QuestRoute` and `HiddenField`), the quest guide's `QuestContext` and `QuestPickButton`, the Lexical rich text components (field, cell, diff, the client feature toolbar entries and `BlocksFeatureClient` for the prose video block), `CollectionCards` and the S3 client upload handler |
+| `src/app/(payload)/admin/importMap.js` | `pnpm generate:importmap` | Maps admin component paths to imports; today it holds the quest guide components (`QuestAutofill`, `SummaryNote`), the achievement panel components (`DofusDbNote` and `DofusDbFill`), the panel components of `src/components/admin/` (`SlugDescription`, the row labels, `LockedOnceSavedText`, `CopyValueDescription`, `PanelBrand`, `Dashboard`, `PanelGuide`, `PanelNav`, `PublishStatus`, `StepOutline`, `StepRefField`, `StopObjectiveField`, `ColorField` and `ColorSwatch`, the validated text fields `VideoUrlField`, `OptionalVideoUrlField` and `LinkUrlField`, `GameDataRefresh`, `PanelA11y`, `ZoneBackgroundButton`, the button under a subarea's «Mapa del fondo», `TablePaste`, the table block's paste box, the list cells `GuideCoverageCell` and `GuidePlaceCell`, and the achievement route editor's `QuestRoute` and `HiddenField`), the quest guide's `QuestContext` and `QuestPickButton`, the writing kit (`DocContext`, `PanelNote`, `OptionCards`), the checklist editor's `StepPreview`, `SegmentKindHelp`, `CardPreview` and `NpcSlider`, the Dofus guide's `DofusCardPreview`, the metalogro's `TilePreview`, the page editor's `WherePreview` and `SearchPreview`, the site copy's `CopyDefaultDescription`, the quest form's `DofusDbSays` and `WhereUsed` (see [Panel dashboard and editing aids](panel-editing-aids.md)), the Lexical rich text components (field, cell, diff, the client feature toolbar entries and `BlocksFeatureClient` for the prose video block), `CollectionCards` and the S3 client upload handler |
 | `src/payload-types.ts` | `pnpm generate:types` | CI regenerates it and fails on any diff |
 | `src/migrations/*` | `pnpm migrate:create <name>` | Schema history; see the database page |
 
-`src/app/(payload)/custom.scss` holds the admin style overrides: the brand colors (the panel does not load the site's styles), the multi-line field notes, the full address under the slug field, and hiding the locale switch while there is one locale.
+`src/app/(payload)/custom.scss` holds the admin style overrides: the brand colors (the panel does not load the site's styles), the multi-line field notes, the full address under the slug field, and hiding the locale switch while there is one locale. It pulls in one partial per part of the panel with `@use`: `_panel-nav`, `_panel-route`, `_panel-guide`, `_panel-look`, and for the writing kit and its previews `_panel-writing`, `_panel-dofus`, `_panel-metalogro`, `_panel-pages`, `_panel-game-data` and `_panel-checklist`.
 
 ## Custom admin components
 

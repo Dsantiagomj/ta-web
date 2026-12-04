@@ -52,10 +52,10 @@ sources:
     resource: repo://src/lib/dofus-guides/egg.ts
   - id: openwiki-source-3bd66ce842612aa5530166a6
     resource: repo://tests/e2e/checklists-index.spec.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Checklists index
@@ -80,7 +80,7 @@ verified:
 
 ## The page
 
-`src/app/(frontend)/checklists/[[...ruta]]/page.tsx` is an optional catch-all route only so the build, which has no database, renders nothing (`noStaticIndex` in `src/app/(frontend)/index-route.ts`): the first visit generates the page and Next keeps it (ISR, `revalidate = 600`), a save regenerates it sooner through the cache tags, and `onlyIndex` answers 404 for a longer address such as `/checklists/x` (see [Request pipeline](../architecture/request-pipeline.md)). It loads the entries, the teaser and the «Portada e índices» texts in parallel and renders `ChecklistsIndex` (`src/components/checklists/ChecklistsIndex.tsx`, styled in `checklists-index.css`): an eyebrow, a title, a lead and a list of posters. The eyebrow, title, lead, empty message and SEO title and description come from that global, and `generateMetadata` (`indexMetadata`) adds the site name and share image from «Ajustes del sitio» (see [Site settings and index texts](../cms/site-copy.md)); without the global the component uses `indexTextDefaults.checklists`. With no checklist it shows a message instead of an empty row. Nothing in the copy counts checklists.
+`src/app/(frontend)/checklists/[[...ruta]]/page.tsx` is an optional catch-all route only so the build, which has no database, renders nothing (`noStaticIndex` in `src/app/(frontend)/index-route.ts`): the first visit generates the page and Next keeps it (ISR, `revalidate = 3600`: at most every hour, the time Railway's CDN also keeps it), a save regenerates it sooner through the cache tags, and `onlyIndex` answers 404 for a longer address such as `/checklists/x` (see [Request pipeline](../architecture/request-pipeline.md)). It loads the entries, the teaser and the «Portada e índices» texts in parallel and renders `ChecklistsIndex` (`src/components/checklists/ChecklistsIndex.tsx`, styled in `checklists-index.css`): an eyebrow, a title, a lead and a list of posters. The eyebrow, title, lead, empty message and SEO title and description come from that global, and `generateMetadata` (`indexMetadata`) adds the site name and share image from «Ajustes del sitio» (see [Site settings and index texts](../cms/site-copy.md)); without the global the component uses `indexTextDefaults.checklists`. With no checklist it shows a message instead of an empty row. Nothing in the copy counts checklists.
 
 The page uses the full frame width, left aligned: `.ck-index` pads its sides with `--frame-pad`, and the poster row bleeds to the gutter (`--gutter`) and starts at the left instead of centering. The eyebrow is `--color-accent` in Lexend (`--font-ui`) and the title Rowdies (`--font-title`) in capitals, like other page titles (see [Styles and layout shell](../frontend/styles-and-shell.md)). The `<main>` carries `pageSection('dofus')`, so the header marks the Dofus section as current.
 

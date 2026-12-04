@@ -22,6 +22,8 @@ sources:
     resource: repo://src/components/site/nav.ts
   - id: openwiki-source-6bf04cbb0aa0ee8a237c4b83
     resource: repo://src/components/ui/tilt.ts
+  - id: openwiki-source-98fb658ab637ba5e751fb194
+    resource: repo://src/lib/dofus-guides/cache.ts
   - id: openwiki-source-82f7e2d5fa988b170f5dea19
     resource: repo://src/lib/dofus-guides/egg-line.ts
   - id: openwiki-source-41abc2470d715ccd870d5740
@@ -42,10 +44,10 @@ sources:
     resource: repo://tests/unit/dofus-index-view.test.ts
   - id: openwiki-source-b9fc2eac8ee9b162727decdc
     resource: repo://tests/unit/dofus-nav.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Dofus guides index and menu
@@ -54,9 +56,9 @@ verified:
 
 ## The route
 
-`src/app/(frontend)/guias-dofus/[[...ruta]]/page.tsx` is a top-level route, so `guias-dofus` is in `RESERVED_SLUGS` and no `/<slug>` page can take it. It is an optional catch-all route only so the build, which has no database, renders nothing (`noStaticIndex` in `src/app/(frontend)/index-route.ts`): the first visit generates the page and Next keeps it (ISR, `revalidate = 600`), and `onlyIndex` answers 404 for a longer address such as `/guias-dofus/x` (see [Request pipeline](../architecture/request-pipeline.md)). Its `generateMetadata` uses `indexMetadata` with the SEO title and description of the «Portada e índices» global, the canonical `/guias-dofus` (`DOFUS_INDEX_PATH`), Open Graph type `website` and the share defaults of «Ajustes del sitio» (see [Site settings and index texts](../cms/site-copy.md)).
+`src/app/(frontend)/guias-dofus/[[...ruta]]/page.tsx` is a top-level route, so `guias-dofus` is in `RESERVED_SLUGS` and no `/<slug>` page can take it. It is an optional catch-all route only so the build, which has no database, renders nothing (`noStaticIndex` in `src/app/(frontend)/index-route.ts`): the first visit generates the page and Next and the CDN keep it (ISR, `revalidate = 3600`, regenerated at most every hour or when a panel save expires its tags), and `onlyIndex` answers 404 for a longer address such as `/guias-dofus/x` (see [Request pipeline](../architecture/request-pipeline.md)). Its `generateMetadata` uses `indexMetadata` with the SEO title and description of the «Portada e índices» global, the canonical `/guias-dofus` (`DOFUS_INDEX_PATH`), Open Graph type `website` and the share defaults of «Ajustes del sitio» (see [Site settings and index texts](../cms/site-copy.md)).
 
-`readIndex` reads, in parallel and as a visitor, the list of Dofus (`readDofusList`, the same query the guide page uses for previous and next, see [Dofus guide page](dofus-guide-page.md#loading)) and the global's intro. It is wrapped in `unstable_cache` under the `dofus-guides` tag with a 600-second `revalidate`, so saving a Dofus guide, the global, an achievement page, a quest guide or a Media file expires it.
+`readIndex` reads, in parallel and as a visitor, the list of Dofus (`readDofusList`, the same query the guide page uses for previous and next, see [Dofus guide page](dofus-guide-page.md#loading)) and the global's intro. It is wrapped in `unstable_cache` under the `dofus-guides` tag for a day (`DOFUS_GUIDES_REVALIDATE`), so saving a Dofus guide, the global, an achievement page, a quest guide or a Media file expires it.
 
 ## Cards
 

@@ -25,10 +25,10 @@ sources:
     resource: repo://tests/unit/dev-gate.test.ts
   - id: openwiki-source-299f708a96902b808ff05ee6
     resource: repo://tests/unit/robots.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 
@@ -36,7 +36,7 @@ verified:
 
 The `dev` deployment runs the same build as production with `APP_ENV=dev` (or Railway's `RAILWAY_ENVIRONMENT_NAME=dev`). Since 2026-11-05 it is public: nothing asks for credentials. It is kept out of search engines instead. Until that date the same proxy put the whole site behind basic auth; it was dropped once Torre had his own panel account (`docs/legacy/infra.md`, sections 1 and 7).
 
-The code lives in `src/lib/dev-gate/` and `src/proxy.ts`. In production, locally and in CI none of it changes anything. In every environment the proxy also redirects the bare domain to `www`, answers old Squarespace URLs with a redirect or a 410 and sends unknown addresses to an uncached 404 (see [Request pipeline](../architecture/request-pipeline.md)); the redirects are described in [Legacy redirects and SEO](redirects-and-seo.md). The `noindex` header goes on top of whichever response the proxy returns.
+The code lives in `src/lib/dev-gate/` and `src/proxy.ts`. In production, locally and in CI none of it changes anything. In every environment the proxy also runs a chain of answers, first match wins: a 403 for the crawlers in `BLOCKED_CRAWLERS` on anything but `robots.txt`, a 301 from `/api/media/file/<name>` to the CDN domain when `MEDIA_BASE_URL` is set (see [Media storage](../media/storage.md)), then it redirects the bare domain to `www`, answers old Squarespace URLs with a redirect or a 410 and sends unknown addresses to an uncached 404 (see [Request pipeline](../architecture/request-pipeline.md)); the redirects are described in [Legacy redirects and SEO](redirects-and-seo.md). The `noindex` header goes on top of whichever response the proxy returns.
 
 ## Detecting dev
 
@@ -47,7 +47,7 @@ The code lives in `src/lib/dev-gate/` and `src/proxy.ts`. In production, locally
 | Piece | In dev | Elsewhere |
 |---|---|---|
 | `src/proxy.ts` | Adds `X-Robots-Tag: noindex, nofollow` (`NOINDEX_HEADER`) to every response, without asking for credentials | No header: production is indexed |
-| `robots.txt` (`robotsFor` in `src/lib/dev-gate/robots.ts`, served by the force-dynamic `src/app/robots.ts`) | `User-Agent: *` / `Disallow: /` | Allows everything except `/admin` and points at `<public origin>/sitemap.xml` (`siteUrl`) |
+| `robots.txt` (`robotsFor` in `src/lib/dev-gate/robots.ts`, served by the force-dynamic `src/app/robots.ts`) | `User-Agent: *` / `Disallow: /` | Allows everything except `/admin`, disallows everything for the crawlers in `BLOCKED_CRAWLERS`, and points at `<public origin>/sitemap.xml` (`siteUrl`) |
 | `/sistema` (`isDesignCatalogEnabled`) | Renders the component catalog, itself `noindex` | 404 in production |
 | Sentry | Reports with the `dev` environment when `SENTRY_DSN` is set | `production`, or off locally and in CI |
 
@@ -61,7 +61,7 @@ With no basic auth in front, the panel relies on Payload's login. The `users` co
 
 - `tests/unit/dev-gate.test.ts` covers `isDevEnvironment` (`APP_ENV`, Railway's variable, spaces and case, non-dev values) and the proxy: in dev it passes without asking for credentials and adds `noindex`, outside dev it leaves the response alone, and the module no longer exports a basic-auth gate.
 - `pnpm test:e2e:dev-gate` (`playwright.dev-gate.config.ts`) builds and starts the app the E2E way with `APP_ENV=dev` on `E2E_DEV_GATE_PORT` (3101); `E2E_SKIP_BUILD=1` reuses the `pnpm test:e2e` build because the proxy reads the environment at start. `tests/e2e-dev-gate/gate.spec.ts` checks that the home page and a seeded guide load with no credentials and with `noindex`; that `/admin` asks for Payload's own login; that Next's static files and API responses (`/api/ready`, which reports the database as `ok`, and `/api/users`) carry `noindex` and never a `WWW-Authenticate` challenge; and that `robots.txt` disallows everything. The server also gets both `UMAMI_*` variables, and `tests/e2e-dev-gate/analitica.spec.ts` checks that dev still renders no tracker and sends no visit (see [Analytics with Umami](analytics.md)).
-- `tests/unit/robots.test.ts` covers `robotsFor` in and out of dev, including the sitemap pointer, which in production needs `NEXT_PUBLIC_SITE_URL`: without it `robotsFor` throws rather than announce localhost.
+- `tests/unit/robots.test.ts` covers `robotsFor` in and out of dev, including the blocked crawlers' rule in production and the sitemap pointer, which in production needs `NEXT_PUBLIC_SITE_URL`: without it `robotsFor` throws rather than announce localhost.
 - `tests/unit/railway-config.test.ts` checks that `dev` sets `APP_ENV=dev` and declares no basic-auth variables and no Umami variables.
 
 ## Related pages

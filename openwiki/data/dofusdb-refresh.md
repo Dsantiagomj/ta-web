@@ -24,10 +24,14 @@ sources:
     resource: repo://src/collections/quest-guide-autofill.ts
   - id: openwiki-source-7a2723ea85824e431ff5eb54
     resource: repo://src/collections/QuestGuides.ts
+  - id: openwiki-source-4f2e53306895c158accd92ec
+    resource: repo://src/collections/revalidate-guides.ts
   - id: openwiki-source-4563c6781f32461806ff9616
     resource: repo://src/collections/SubAreas.ts
   - id: openwiki-source-c59753480751a9469ce8e192
     resource: repo://src/collections/torre-correction.ts
+  - id: openwiki-source-34975589d0e682c3e93c6920
+    resource: repo://src/endpoints/game-data-refresh.ts
   - id: openwiki-source-8db870ce022f19bcd8eefdc9
     resource: repo://src/lib/achievements/dungeon-report-lines.ts
   - id: openwiki-source-d44cdac9cd2322900519745e
@@ -112,14 +116,16 @@ sources:
     resource: repo://tests/unit/dofusdb-quest-rewards.test.ts
   - id: openwiki-source-e73350ef868f2379d51909ed
     resource: repo://tests/unit/dofusdb-write-concurrency.test.ts
+  - id: openwiki-source-b0c03f191207160d51c403df
+    resource: repo://tests/unit/game-data-revalidate.test.ts
   - id: openwiki-source-90a6758868d3dc51a18e2373
     resource: repo://tests/unit/refresh-game-data-summary.test.ts
   - id: openwiki-source-88f72b375a7085219ea4b361
     resource: repo://tests/unit/refresh-row-failures.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # DofusDB game data refresh
@@ -420,9 +426,11 @@ A full run downloads about 2,000 quests, the whole monster catalog of about 5,00
 
 Above the «Refrescos de datos» list, `GameDataRefresh` shows how the last refresh ended (`refreshStatusLine`) with its error when it failed. An admin also sees «Traer ahora» (`GameDataRefreshButton`), which posts to `POST /api/game-data/refresh` and does not wait. The endpoint (`src/endpoints/game-data-refresh.ts`) answers 401 without a session, 403 for an editor, 409 with the running row's start time when a refresh is already running, and 202 with the new row's ID otherwise, and always sends `Cache-Control: no-store`. The refresh then runs in the web server's process and its row says how it ended. See [Panel dashboard and editing aids](../cms/panel-editing-aids.md).
 
+The pages that show game data (quest guides, achievement pages, Dofus guides and checklists) read it through a data cache that lasts a day (`src/lib/site/data-cache.ts`). The refresh writes without a user, so no collection hook expires anything per record: a run writes thousands of rows. Instead, the endpoint hands Next's `after()` a task that waits for `done` and then calls `revalidateGameData` once, so a «Traer ahora» run shows on the next visit after it ends. It goes in `after()` because Next applies a `revalidateTag` only inside the request or its `after`. With another run already going (409), nothing is queued. A run from the weekly task or `pnpm data:refresh` happens in another process, which cannot expire the web's cache, so its changes show within a day or at the next deploy. A «Corrección de Torre» saved in the panel expires the same pages through `revalidateGameDataAfterCorrection` (see [Torre corrections to DofusDB data](torre-corrections.md)). `tests/unit/game-data-revalidate.test.ts` checks both paths.
+
 ### Never against production without the owner's yes
 
-The script writes to whatever database `DATABASE_URL` names, with no confirmation prompt. The infrastructure access rules (docs/legacy/infra.md, section 8) give agents full access to dev and read access to prod: prod writes, database changes included, go through `release.yml` or need Daniel's explicit yes for that one action. Do not point `DATABASE_URL` at the Neon `main` branch and run `pnpm data:refresh` without that yes. Run it locally, or against the Neon `dev` branch. The weekly `game-data` task runs in both environments: production got it on 2026-11-18 with a one-time yes, and each release deploys it with the web (see [Deployment](../operations/deployment.md)).
+The script writes to whatever database `DATABASE_URL` names, with no confirmation prompt. The infrastructure access rules (docs/legacy/infra.md, section 8) give agents full access to dev and read access to prod: prod writes, database changes included, go through `release.yml` or need Daniel's explicit yes for that one action. Do not point `DATABASE_URL` at the Neon `main` branch and run `pnpm data:refresh` without that yes. Run it locally, or against the Neon `dev` branch. The weekly `game-data` task exists only in production, because dev reads the production bucket read-only and cannot create media; production got it on 2026-11-18 with a one-time yes, and each release deploys it with the web (see [Deployment](../operations/deployment.md)).
 
 ## Tests
 

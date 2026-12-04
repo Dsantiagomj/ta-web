@@ -26,6 +26,8 @@ sources:
     resource: repo://src/lib/db/script-guard.ts
   - id: openwiki-source-35adf9ddd0461732aa114ae7
     resource: repo://src/lib/dofusdb/game-images.ts
+  - id: openwiki-source-238961e68d3c736e4d4da44e
+    resource: repo://src/lib/media/file-redirect.ts
   - id: openwiki-source-8dfc57c57c9b90054e3c47fe
     resource: repo://src/lib/media/image-asset.ts
   - id: openwiki-source-8b2827e4ec1d6adb07aad1c1
@@ -44,12 +46,16 @@ sources:
     resource: repo://src/lib/zones/fill.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
+  - id: openwiki-source-f34ac1e549d94dc3ac475ae4
+    resource: repo://src/proxy.ts
   - id: openwiki-source-e23fdf54a39358c494ec8932
     resource: repo://tests/integration/media-regenerate.test.ts
   - id: openwiki-source-4c9b27d1a40129a469ae6ca5
     resource: repo://tests/integration/media-sizes.test.ts
   - id: openwiki-source-46725d1a0efabea76f3841c8
     resource: repo://tests/unit/media-collection.test.ts
+  - id: openwiki-source-c27b276344b04dcf9b8e5864
+    resource: repo://tests/unit/media-file-redirect.test.ts
   - id: openwiki-source-35c9ea6f75f53bd3fad443d0
     resource: repo://tests/unit/media-regenerate.test.ts
   - id: openwiki-source-f6a598d99014d83cbcbd1c18
@@ -58,10 +64,10 @@ sources:
     resource: repo://tests/unit/media-storage.test.ts
   - id: openwiki-source-6a2de9393b334cd05466e8f0
     resource: repo://tests/unit/public-image-headers.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Media storage
@@ -101,6 +107,8 @@ With `MEDIA_BASE_URL` (the bucket's CDN domain), the plugin config for `media` s
 - `generateFileURL`, which calls `mediaFileUrl(baseUrl, prefix, filename)`.
 
 `mediaFileUrl` joins the base URL, an optional prefix and the filename, dropping empty parts and URL-encoding each path segment while keeping `/` separators, so names with spaces or accents still produce valid URLs. Media is publicly readable anyway (see [Collections and access](../cms/collections.md)), so bypassing Payload for file bytes does not expose anything new.
+
+Old `/api/media/file/<name>` addresses keep working once `MEDIA_BASE_URL` is set, although `storage-s3` stops serving that route: pages still held by the CDN and outside links ask for them. The Next proxy (`src/proxy.ts`) answers a `GET` or `HEAD` there with a 301 to the same file on the CDN domain, built by `mediaFileRedirect` (`src/lib/media/file-redirect.ts`), so neither Payload nor the database sees the request. The redirect drops the query string, strips trailing slashes from the base URL, decodes the name once and re-encodes each segment, so spaces and accents are encoded exactly once. It is exact because no `media` record has a prefix: the bucket key is the file name. It returns `null`, letting the request through to Payload, without `MEDIA_BASE_URL`, for any other path (including `/api/media/file/` with no name) and for a malformed encoding. Other methods are never redirected, so the panel keeps uploading and deleting through Payload's API. The module does not import `storage.ts`, keeping the S3 SDK out of the proxy. `tests/unit/media-file-redirect.test.ts` covers the function and the proxy's answer.
 
 ## Browser and CDN caching
 

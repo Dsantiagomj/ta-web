@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8c718b3c17d3505f633663c8ba39618f5f844008dac664d337c5b0bedba544b4",
+  "pageVersion": "sha256:4360e44b31a1b9c7c9eb6cf96a7e50088273acb05f2c62ce5c3a8d6140b3f1ab",
   "claims": [
     {
       "id": "claim_9e98be3531c84f3ba746d0774548afa1",
@@ -44,11 +44,11 @@
     },
     {
       "id": "claim_2499e47deb0647d2a91b20a1258cfa88",
-      "statement": "/<slug>/og is force-static with a 600-second revalidate, builds no card at build time, answers 404 for a slug without a page and never sees drafts, while /og is the brand card drawn without reading the database.",
+      "statement": "/<slug>/og is force-static with a 3600-second revalidate, builds no card at build time, answers 404 for a slug without a page and never sees drafts, while /og is the brand card drawn without reading the database.",
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/%5Bslug%5D/og/route.ts#L1-L27",
-          "version": "repo-lines-v1:sha256:3042968941a727d7c5e1e5f8cccff3c95ad99a2a988fe79c80dedf0d63d480d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlYzI2OWQzMjE1YWU1MDYyOTdkNmE5NDhlYjYwYmVmZWY3YjZlOTlkYTBmOTRjNmZmMjg2ZGUwMTFjOWY1NjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:a92531c478d3d16b116115d97202cc6da1e4c6db8498c32b0edf1e70136573a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlYzI2OWQzMjE1YWU1MDYyOTdkNmE5NDhlYjYwYmVmZWY3YjZlOTlkYTBmOTRjNmZmMjg2ZGUwMTFjOWY1NjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/app/(frontend)/og/route.ts#L1-L10",
@@ -151,6 +151,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-03T11:00:26.677Z"
+    "at": "2026-12-04T11:07:04.191Z"
   }
 }

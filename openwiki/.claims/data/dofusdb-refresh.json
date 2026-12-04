@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4913ee3c9cce13c4f958132bdf9f5f1eba1836b14f3e7f3c551e8bdae38023d6",
+  "pageVersion": "sha256:1287178af2af5f74e9d49eaffc1689a99c02ed81802cab712353cf82f81bfbc0",
   "claims": [
     {
       "id": "claim_a1981ccc312a49f2aad1295589522c0e",
@@ -11,8 +11,8 @@
           "version": "repo-lines-v1:sha256:1634b7487086efefb2d56e56020b3bdddc2bf5674967f1ab63425234646c5415:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0MGRmNTZiMGQ2N2Y4NWY1ZjlkMWJkZmEwOTZmMWE1OWM2MDljNmM3YzFmNGM5MmM4NjBiODYzODI0ODNlNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5Y2E4OTFiZmY3YWMxZjdjZWFhZTQwZWYwNTEwNjZiZTllZmU0N2I0ZTQyODFlODZjMzE5YmUyYzU1ZWJjZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjOWQzMzQ5YWRkNTNkYjU3NDhkN2UwMTQ3YWI3YTVmOTU5MDY4NmFiMmM0MTI3NjA3ZjA3M2NlMGJmMTljMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxZWU2OTBlZTEyMWMyMzcyNWNjMTY1NjM0MmIxMmJlNTA5NDRjMzc0OWI0MzgwMWVmNWZmYWI3M2E0MmZiNzEifQ"
         },
         {
-          "resource": "repo://src/collections/torre-correction.ts#L18-L24",
-          "version": "repo-lines-v1:sha256:33a0e75d1dde13151b3c038cda1b2bf9ec6f927d33e735cf355e18da052cc92b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY5ZDRmMGFhNGEyYzEzYzVjZWY2Y2FkMGZhMWRjNDQ3MTNmOWNiYzA5NDMxOWFiZWE5YWY4Yzk0ODc5YmM2OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTU4ODAwOTEwOTA2NDhhNTBkZWQwMjMxNTgwZGJhYjI4NjFjMGIwOTI4ZjZkODFkOTk5OTdlY2Y0YmExNzdkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDI0NDZlZDNkOTE0ZmQ3ZDJjOGE0YjQxMzM1MDM1MzY5NmYyOGJlYTZlNzBiNTdjNjcwYWVkYjIwNGM5MGNlZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTlhOWRmZDUzZGRhZDA0YzAzZjNmOGY3ZGNhMmM4ZGM1NjJjMjJmMDk4ZTJiMTdjYWRjNThjZWIzN2JjZjUwMiJ9"
+          "resource": "repo://src/collections/torre-correction.ts#L20-L25",
+          "version": "repo-lines-v1:sha256:58ffb7f05ad850f7ea80d77223ab295edeb2d57f34e59b021a4f368b05312d94:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NlOWJiNDYzYzIwZjgyYTQ4NWJhNTE4NDU1YTc4NDMyNTM0NmZlMWJmOGMyYzkyODU2MWUyOWM1NjIxMGQxYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTU4ODAwOTEwOTA2NDhhNTBkZWQwMjMxNTgwZGJhYjI4NjFjMGIwOTI4ZjZkODFkOTk5OTdlY2Y0YmExNzdkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODkxODQ4ZWI2YTI4ZDMzYTkwYzA1M2FkMDhlYjgzMzNlYzg5NjhhNmQ0NTQ1NjhiOTVhZGQyNmZmMzVlOGM3MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTlhOWRmZDUzZGRhZDA0YzAzZjNmOGY3ZGNhMmM4ZGM1NjJjMjJmMDk4ZTJiMTdjYWRjNThjZWIzN2JjZjUwMiJ9"
         }
       ]
     },
@@ -979,8 +979,8 @@
       "statement": "The weekly game-data cron task runs pnpm data:refresh --schedule on Wednesdays at 06:00 UTC only in the production Railway environment, with no automatic retry; dev has no such task because it reads the production bucket read-only.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L89-L133",
-          "version": "repo-lines-v1:sha256:abef2609d2cff34c55e21d0309a1e01bb90ab0c1b05a8e958aa0a05b930230fc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MDdiZDRiNGZlOTBkMWZhOTdhNDNlMDNlOWQ3YTAyZGY4MDI1OGY0OTMxNWU5Mzg5OWUxNjIxYmQ1MjlhOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmNzE3MDI1ZjgzMGVmMGEwNDkyYzc0OGNlMDI3NjMzOGYyYjgyYTg0ZmNiNWExNjY2NTdmODg1ZDg0YjZmYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUifQ"
+          "resource": "repo://.railway/railway.ts#L99-L141",
+          "version": "repo-lines-v1:sha256:7051c666604ff8cb2dda6eff6cd5167a1bab6b308cc5526b432839208119b049:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MDdiZDRiNGZlOTBkMWZhOTdhNDNlMDNlOWQ3YTAyZGY4MDI1OGY0OTMxNWU5Mzg5OWUxNjIxYmQ1MjlhOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzNzI5MzM5ZjA2OWNiN2FjYmZhZmYyZGExZTg5ZmNjM2E5NzgzZDA3NDNmZGYwNGY5MThiNWFiYzEwYWNmZTMifQ"
         }
       ]
     },
@@ -997,10 +997,38 @@
           "version": "repo-lines-v1:sha256:ab83c709736a71a721769de7b97a098b34cc7c3b0e8524d9b4e5b298227854ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWI4M2M3MDk3MzZhNzFhNzIxNzY5ZGU3Yjk3YTA5OGIzNGNjN2MzYjBlODUyNGQ5YjRlNWIyOTgyMjc4NTRiYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWI4M2M3MDk3MzZhNzFhNzIxNzY5ZGU3Yjk3YTA5OGIzNGNjN2MzYjBlODUyNGQ5YjRlNWIyOTgyMjc4NTRiYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWViMjFkMDEwMjczMDY5NmQ5ODdiOTI5ZDAxNzQ4ZDhhOWY5NGI0M2U1OGI1M2RiMjQxYTc2MmZkNzQwZmJiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmMyMDJlOWMzNmI5YWQxNjg3YmNkZmQ5NGM1OTM3NzkzMjRiYzI3MzRhZGNhZWJmM2Y0NDJmMmQ4MDE4M2JjYyJ9"
         }
       ]
+    },
+    {
+      "id": "claim_ddc278a826fe47b3a1d20585cdc73bcf",
+      "statement": "The «Traer ahora» endpoint queues a task in Next's after() that waits for the run to end and then calls revalidateGameData once, because the refresh writes without a user and no hook expires the one-day data cache; with another run going nothing is queued.",
+      "evidence": [
+        {
+          "resource": "repo://src/endpoints/game-data-refresh.ts#L9-L48",
+          "version": "repo-lines-v1:sha256:308cc21872fb0d2ebf74a3bc20e9d23cc1a2dab74986e06ffd6a000d5482e0ab:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjZjM3Njg2ODkwMjEwMGQyY2I0ZjZhNzVmNzAxNDNkY2JiNzcyMGRhZWMyZWI0N2Y1M2VlNGIyMDEzOGVjYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0MWFmNmZiYzg2OGVlODRhOWQ3YmMxYjQxYWVhYjdhNTk1NDYyOGRmZTFmMzYyNjBlMmJjMzQ4OTU0YjMxNGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5N2E0NTliODgyYzgxOGVhYjRiYzQwMWIzNzgwYmJiNDdmZTJiNmE4ZTU5ODU4ZTgyOTdlYzU2Yzc1ODk5MmQifQ"
+        },
+        {
+          "resource": "repo://tests/unit/game-data-revalidate.test.ts#L53-L92",
+          "version": "repo-lines-v1:sha256:c47282a12985567520a021a8894eda4082ac17621e4f6417d79c1d0cbe1c2f44:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4NzgyZTliZDdlZWJlMzk5MGIyMWVhMTZkNjIyYjU5Y2MyZTFmZDM3M2Q1Zjg2MjU4YWIwODQ1N2JkMmU4NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiYjFiN2FiYTljOTNjMTZhNTI3YTcyOWFmMzZmMzdjMjc3YTk2Yzg5ZjBiZWMzMzgxZWQ3YTg1ZGViNzQ4ZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f59d0269a35a40a794519a951d43cab0",
+      "statement": "A Torre correction saved by a panel account expires the pages that show game data, while a save without a user, such as the refresh, expires nothing.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/revalidate-guides.ts#L70-L87",
+          "version": "repo-lines-v1:sha256:c400d0a17b987fee902349b39106a8e00bb8c14171335561bfbdece1bac54b00:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwYjljNmYzNGIwYTFiNjRlN2YwNjc2ZjEwYjBmYzZlMDQ4NTBkYzBhYzAwNTAxYjQ1Njk3ZmMxNDQzMjU2ODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiMDE0NzZiMjc5YjNlNjMyMjNjYjJlZDQyYzFlZWI5MDg1OWM0ZjQyMDM3N2JiNDJkMjMxOTY0ZDM5NzBlN2QifQ"
+        },
+        {
+          "resource": "repo://tests/unit/game-data-revalidate.test.ts#L32-L51",
+          "version": "repo-lines-v1:sha256:dc4ab0e38055fa675061c07e5b91ad8355637347b399c027ff63b9484594ef49:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhZmJlMWRhMmI2YmNmMzllYjRlZDQ2YTRiODYxMzYyYTU0MmY1ZWUwNjg1MGNmNDYyNjM4NjVkNjNlNGM4MDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4OWRkODA2ZTU2NWU5ODIzZjY3NmU5MWNhMjJhNDhiNWFkMjc1MzZkYTJhZWMyNDI2MzIyMjY0NjMxMGI3MTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3NmZmYjgyZmU5YTBiMWZlY2ZiNmQ2Y2NmYTRmYTY3OGE4ODliM2NlMTRmMjEwYmI0NTQzN2I0YmRkNTU4N2YifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-03T11:00:26.677Z"
+    "at": "2026-12-04T11:07:04.191Z"
   }
 }

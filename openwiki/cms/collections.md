@@ -74,6 +74,8 @@ sources:
     resource: repo://src/lib/dofusdb/map-items-monsters.ts
   - id: openwiki-source-4ce5bfd40fc86e2e8680d71f
     resource: repo://src/lib/dofusdb/refresh-quests.ts
+  - id: openwiki-source-26f879dfb0558760e684c2f7
+    resource: repo://src/lib/game-data/strings.ts
   - id: openwiki-source-4b87b2bd0648fe28c52dc5e5
     resource: repo://src/lib/guides/autofill.ts
   - id: openwiki-source-66d7fca83a6f05e9ffb3f658
@@ -84,6 +86,8 @@ sources:
     resource: repo://src/lib/guides/summary.ts
   - id: openwiki-source-47a80445306e82d0ef444872
     resource: repo://src/lib/media/storage.ts
+  - id: openwiki-source-2d2abaa0e342ff94984403f3
+    resource: repo://src/lib/site-pages/editor.ts
   - id: openwiki-source-4b2f49d061cc7bd95a39ce1a
     resource: repo://src/migrations/20261103_030359_initial.ts
   - id: openwiki-source-a4ca0c9844f6e5f5c7edac75
@@ -118,10 +122,10 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-6678095e74d244708e64ddd4
     resource: repo://tests/unit/quests-collection.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Collections and access
@@ -174,6 +178,8 @@ When `MEDIA_BASE_URL` is set, the storage plugin also sets `disablePayloadAccess
 
 `src/collections/Quests.ts` defines `quests`, a copy of the quest data from DofusDB. It is reference data that guides pick through relationship fields, not editorial content. In the panel it sits under the "Datos del juego" group, uses `name` as the title and shows `name`, `dofusId` and `levelMin` as default columns, plus the «Corregido por Torre» column that `withTorreCorrection` adds.
 
+The form only arranges and explains; it stores the same fields. A `PanelNote` (`dofusDbNote`) at the top says the data comes from DofusDB, «Tu corrección» sits right under it, and the correction's name and level fields carry `DofusDbSays` as their description, which shows what DofusDB brings for that field. «Dónde se usa» (`WhereUsed`) sits in the sidebar. The raw DofusDB detail is folded away: `dofusId`, `categoryId`, `startCriterion`, `startPositions` and `refreshedAt` in a closed «Datos técnicos: datos en bruto de DofusDB» fold (`foldTechnical`), the reward ID lists in a closed «IDs de la recompensa» fold inside the rewards, and each stage's and objective's raw IDs in closed folds inside `stages`. Every DofusDB field is read-only.
+
 | Field | Type | Notes |
 |---|---|---|
 | `dofusId` | number | Required, unique and indexed; the quest's ID in DofusDB |
@@ -209,7 +215,7 @@ The item and monster rows point at Payload IDs, so a guide can show names and ic
 
 ### Access
 
-`Quests` is wrapped in `withTorreCorrection` (`src/collections/torre-correction.ts`), and `questsAccess` is its `correctableAccess`: `read` returns `true` for anyone, because it is public game data; `create` and `delete` always return `false`; `update` requires a panel account. A `beforeChange` hook (`scopeCorrectionWrite`) keeps that update to the «Corrección de Torre» group: for a request with a user, every other field goes back to the saved value, while a script without a user writes DofusDB's fields and never the correction. The wrapper puts the correction group on top of the form, makes every other field read-only, adds the «Corregido por Torre» flag column and searches by both names. Items, monsters, dungeons, NPCs and achievements use the same wrapper; achievement categories keep `gameDataAccess` (`src/collections/game-data-access.ts`), where `create`, `update` and `delete` always return `false`; subareas have their own access, where only an admin updates the zone background (see Dungeons and subareas below). See [Torre corrections to DofusDB data](../data/torre-corrections.md).
+`Quests` is wrapped in `withTorreCorrection` (`src/collections/torre-correction.ts`), and `questsAccess` is its `correctableAccess`: `read` returns `true` for anyone, because it is public game data; `create` and `delete` always return `false`; `update` requires a panel account. A `beforeChange` hook (`scopeCorrectionWrite`) keeps that update to the «Corrección de Torre» group: for a request with a user, every other field goes back to the saved value, while a script without a user writes DofusDB's fields and never the correction. The wrapper puts the correction group on top of the form, makes every other field read-only, adds the «Corregido por Torre» flag column and searches by both names. Its `afterChange` hook `revalidateGameDataAfterCorrection` expires the guide pages, achievement pages, Dofus guides and checklists when a panel account saves, so a correction shows on the next visit; a script without a user expires nothing per record (the refresh's «Traer ahora» expires once when it ends, see [DofusDB game data refresh](../data/dofusdb-refresh.md)). Items, monsters, dungeons, NPCs and achievements use the same wrapper; achievement categories keep `gameDataAccess` (`src/collections/game-data-access.ts`), where `create`, `update` and `delete` always return `false`; subareas have their own access, where only an admin updates the zone background (see Dungeons and subareas below). See [Torre corrections to DofusDB data](../data/torre-corrections.md).
 
 ### How quests are filled
 
@@ -344,11 +350,11 @@ The `dofus-guides-index` global (`src/globals/DofusGuidesIndex.ts`) has one loca
 
 ## Standalone pages
 
-`pages` (`src/collections/Pages.ts`) holds Torre's loose pages (emotes, how to reach a place, the legal texts) at `/<slug>`. It follows the editorial rules: drafts with up to 50 versions, `readPublishedOrAll`, create and update for panel users, delete through `adminOrNotImported('importSnapshot')`, live preview, `rejectSharedSlug('pages')`, the slug move hooks and `afterChange`/`afterDelete` hooks that expire the `pages` tag. Its fields are a title, slug, `state` with a `legacyHref`, an optional `parent` page, the same body blocks as quest guides, SEO, a hidden `importSnapshot` and the hidden `contentUpdatedAt`. See [Standalone pages](../pages/standalone-pages.md).
+`pages` (`src/collections/Pages.ts`) holds Torre's loose pages (emotes, how to reach a place, the legal texts) at `/<slug>`. It follows the editorial rules: drafts with up to 50 versions, `readPublishedOrAll`, create and update for panel users, delete through `adminOrNotImported('importSnapshot')`, live preview, `rejectSharedSlug('pages')`, the slug move hooks and `afterChange`/`afterDelete` hooks that expire the `pages` tag. Its fields are a title, slug, `state` with a `legacyHref`, an optional `parent` page, the same body blocks as quest guides, SEO, a hidden `importSnapshot` and the hidden `contentUpdatedAt`. The form starts with the `DocContext` card and arranges the fields with `pageEditorTabs` (`src/lib/site-pages/editor.ts`) into three unnamed tabs: «Contenido» (title and body), «Dónde va» (`parent` and the `WherePreview` of where the page shows, with `legacyHref` folded in «Datos técnicos: enlace antiguo») and «En Google» (`seo` and the `SearchPreview` of the search result). The slug and the state stay in the sidebar. See [Standalone pages](../pages/standalone-pages.md).
 
 ## Class and dungeon pages
 
-`class-pages` (`src/collections/ClassPages.ts`) and `dungeon-pages` (`src/collections/DungeonPages.ts`) hold Torre's class and dungeon pages. Both come from `sectionPageCollection` in `src/collections/section-pages.ts`, so they share the editorial rules of `pages`: drafts with up to 50 versions, `readPublishedOrAll`, create and update for panel users, delete through `adminOrNotImported('importSnapshot')`, `rejectSharedSlug`, the slug move hooks, and `afterChange`/`afterDelete` hooks that expire the `section-pages` tag (`revalidateSectionPagesAfterChange`, `revalidateSectionPagesAfterDelete`). Their fields are a title, slug, `state` with a `legacyHref`, «Sale en el menú» (`inMenu`) and «Nombre en el menú» (`menuName`), the quest guide body blocks, SEO and a hidden `importSnapshot`. Class pages add PVM and PVP build rows (an image and an optional link each); dungeon pages add an optional link to the DofusDB dungeon. Neither has a public page yet, so `state` refuses «Publicada» and they have no live preview. See [Class and dungeon pages](../pages/class-and-dungeon-pages.md).
+`class-pages` (`src/collections/ClassPages.ts`) and `dungeon-pages` (`src/collections/DungeonPages.ts`) hold Torre's class and dungeon pages. Both come from `sectionPageCollection` in `src/collections/section-pages.ts`, so they share the editorial rules of `pages`: drafts with up to 50 versions, `readPublishedOrAll`, create and update for panel users, delete through `adminOrNotImported('importSnapshot')`, `rejectSharedSlug`, the slug move hooks, and `afterChange`/`afterDelete` hooks that expire the `section-pages` tag (`revalidateSectionPagesAfterChange`, `revalidateSectionPagesAfterDelete`). Their fields are a title, slug, `state` with a `legacyHref`, «Sale en el menú» (`inMenu`) and «Nombre en el menú» (`menuName`), the quest guide body blocks, SEO and a hidden `importSnapshot`. Class pages add PVM and PVP build rows (an image and an optional link each) in a «Builds» tab placed before the others; dungeon pages add an optional link to the DofusDB dungeon in the sidebar. The form uses the same `DocContext` card and `pageEditorTabs` as `pages`, with «Sale en el menú» and «Nombre en el menú» in the «Dónde va» tab and a `WherePreview` that shows the menu. Neither has a public page yet, so `state` refuses «Publicada» and they have no live preview. See [Class and dungeon pages](../pages/class-and-dungeon-pages.md).
 
 ## Game data refreshes
 

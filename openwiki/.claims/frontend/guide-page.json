@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9dcbd5da1f732c229156d2f2b01221ef693fa38239120d5a743ef1320ff1afc0",
+  "pageVersion": "sha256:761c80bba2df28e5f1765666783eede431bd7479a9500751267998f0bf36965d",
   "claims": [
     {
       "id": "claim_7b28f62adc5e40749aa22aeb92186936",
@@ -36,7 +36,7 @@
     },
     {
       "id": "claim_63e9af5c8f2a46029af9447d19e8718b",
-      "statement": "The public page reads the published guide through unstable_cache tagged guide-pages with a 600-second revalidate and never reads the request; the preview route reads the panel user's latest draft without cache.",
+      "statement": "The public page reads the published guide through unstable_cache tagged guide-pages with GUIDE_PAGES_REVALIDATE, the one-day data cache lifetime, and never reads the request; the preview route reads the panel user's latest draft without cache.",
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/%5Bslug%5D/data.ts#L62-L71",
@@ -47,22 +47,26 @@
           "version": "repo-lines-v1:sha256:4204da4a8ca1676e620e54c805d6ed41be57e80ff1db68ccdbf07071d9535719:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWNmNmU4NmMyZDAxNDRjNTAyZDc4YmQ5NjQxMTJiODBkOTEzYmFkZWY4N2IyZWYwMDk1ZjkyMGYzN2IzNDViYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzAxOTk1ZjJhM2U0YTNhNzBmMmVjNmVlZWNmN2I4MTZiZDY5Mjc4ZDRlM2E2NzZhOWZmNDkxOTQ0MGJhYzcyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzRjMmUzZGJiNDI2NmIyM2ViOWExZWVhMmJhM2ZhNWU0OTk4ODlhYTFjN2I5YmU5ZjE3YTRkZmEwNDAwMDUwYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQ0MzVkOTljOTE3ZGYxMmNjNGNjZDRlNTE5NmQ0YWI5MjQ0MjE5YTNkODc2ZTY5M2E3NTA5OTQ3YjViMzlkOCJ9"
         },
         {
-          "resource": "repo://src/lib/guides/cache.ts#L1-L12",
-          "version": "repo-lines-v1:sha256:d494f32b7880f21b6750b2bcb8c1fe09535792c5cc796b07e24225cde55e6296:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1YTIyYWQyYjBkYjNkNWMyMTBhYzEyNzJiMjM5MWRhODk3ZGQzOWYzZjNmYmQ1NmMxNGMxMzBmYTkxMjAxODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1ZjNiMWY3MDIxN2U2NGZkYTk0YzRhN2JmMmZhYzU1MGVkMWUyZmJkMzI3MjYxNTg3ODZiZmNmMDVmM2JkM2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/guides/cache.ts#L1-L14",
+          "version": "repo-lines-v1:sha256:c3177516fe202cf24d237761b6c3aac37ab93a0185e1a96d4adda3c5665bd289:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1YTIyYWQyYjBkYjNkNWMyMTBhYzEyNzJiMjM5MWRhODk3ZGQzOWYzZjNmYmQ1NmMxNGMxMzBmYTkxMjAxODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkZjdkMjcyMGM2N2JlNmUxNmQyN2I0OTU2Y2UzZjgxZmYwMzNlNWQyMzBjZTZkNmFlZjZlZTFiYzI1NTJkY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_7bde77bd4fac4b9dae547561fd86d490",
-      "statement": "Saving or deleting a quest guide or media document expires the guide-pages, achievement-pages, dofus-guides, checklists and pages tags; outside a Next request the missing static generation store error is ignored, so imports and scripts show up after at most the revalidate period.",
+      "statement": "Saving or deleting a quest guide or media document expires the guide-pages, achievement-pages, dofus-guides, checklists and pages tags; outside a Next request the missing static generation store error is ignored, so imports and scripts show up after at most a day, when the cached read expires.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L1-L90",
-          "version": "repo-lines-v1:sha256:6ab32ad04ef09440705d34a8f0022465a715610b22b315590f285cd01fb22182:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxM2UyNzZmMTc4YTJhZWQzNzk4YWZkZjAwZTkzZWMxMWIyOTdkMDM2ZTM4ZTAzNjUyY2M2Zjk2OTdmODJhNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1MzM5NmM0ODFhZDdiZWJmNDkzZmM0OTJkNjcxZDE5MTFkZTc3NWU2MjE1OTY0OGI2OTI0ZjBlNzJjYzcwMGQifQ"
+          "resource": "repo://src/collections/revalidate-guides.ts#L13-L28",
+          "version": "repo-lines-v1:sha256:707d242b2330d6f9013fced31e47e3643673d0dfbeababb012b46174bc780930:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkZjk5M2I3ZjIyMmZhNWEzYjU2ZjU0Yzg1NTZhN2NkNGYxMWE5MGFjNWQwYjcwOWIwYWY3MmExNTU5NmU1ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxMzZlNDNmZjgzYTljM2M5YTZjZWVmNmM4NDVjZDdiNGMwNGU3MDc0ZDExOWUzMDBhMzU2Y2U1NWVmZTMxMGYifQ"
         },
         {
-          "resource": "repo://src/lib/guides/cache.ts#L3-L12",
-          "version": "repo-lines-v1:sha256:ad0d301ae5c1ac3b7e4a6d51571f81bce5e3792f2ede06d3435f5e1a23626332:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczOTE4YzhkNDBlNzUyZWVkODRlOGI2YjVjMzY3NTZjNDNmM2M2N2UyNjFhZmY5NmI0NDcyNjVkNDlmN2E3NDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1ZjNiMWY3MDIxN2U2NGZkYTk0YzRhN2JmMmZhYzU1MGVkMWUyZmJkMzI3MjYxNTg3ODZiZmNmMDVmM2JkM2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3MjYwOTY5MjlkYjZmN2YxMjMwMzNkMzViNmFkMjY3YTBkYmNkZWVjNDg2NzBhMzFkZWRkOWI3MjRhMmQxYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/collections/revalidate-guides.ts#L89-L108",
+          "version": "repo-lines-v1:sha256:4d354310ab2949716827013575edd1c496f553e528f672c33ed922893d69c2d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzY2Q5MmY3Zjg2YTQ1MmJkNGZiNTg4YzQ0OTM0MDdkZmI5MzMwZmEzZGY3NmFmY2ZhNjI5MjZlYWY3NTRiZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0MjIxZTgwNTBjZWEwMTI1NDc2OWM5NGRjMDUxNjBjZmJhNzBjMzBiNWUwM2Q3MWNmMTc3OWZiYzkyZTJmODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhZjQ0MmU5YjY0NzU1M2QxMjk0YTQyYjg4NmQ2MzMxODg0NTMwZjZmYWM5YTMzYWM0YzczMmViZTRmMzY3MzYifQ"
+        },
+        {
+          "resource": "repo://src/lib/guides/cache.ts#L1-L14",
+          "version": "repo-lines-v1:sha256:c3177516fe202cf24d237761b6c3aac37ab93a0185e1a96d4adda3c5665bd289:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1YTIyYWQyYjBkYjNkNWMyMTBhYzEyNzJiMjM5MWRhODk3ZGQzOWYzZjNmYmQ1NmMxNGMxMzBmYTkxMjAxODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkZjdkMjcyMGM2N2JlNmUxNmQyN2I0OTU2Y2UzZjgxZmYwMzNlNWQyMzBjZTZkNmFlZjZlZTFiYzI1NTJkY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/unit/revalidate-guides.test.ts#L1-L193",
@@ -419,10 +423,20 @@
           "version": "repo-lines-v1:sha256:5b19c4986821fbf9276fcf1a0276d09710ffa7a18f51f732b3d5ba0ef314837b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNTE4NjJjZWYzOTEwZTcwYTgyMmQ4ZGIzMDNlMzAzNTQ5MDZhMTkwZmVlYWIzNzAzYjI2NjE2OGQ2YjVkOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiYjFiN2FiYTljOTNjMTZhNTI3YTcyOWFmMzZmMzdjMjc3YTk2Yzg5ZjBiZWMzMzgxZWQ3YTg1ZGViNzQ4ZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_6997907c1f274e4ba41e6382f7f54bcd",
+      "statement": "revalidateGameData expires the guide-pages, achievement-pages, dofus-guides and checklists tags; a saved Torre correction calls it only when the request has a user, so the DofusDB refresh script expires nothing per record.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/revalidate-guides.ts#L70-L87",
+          "version": "repo-lines-v1:sha256:c400d0a17b987fee902349b39106a8e00bb8c14171335561bfbdece1bac54b00:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwYjljNmYzNGIwYTFiNjRlN2YwNjc2ZjEwYjBmYzZlMDQ4NTBkYzBhYzAwNTAxYjQ1Njk3ZmMxNDQzMjU2ODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiMDE0NzZiMjc5YjNlNjMyMjNjYjJlZDQyYzFlZWI5MDg1OWM0ZjQyMDM3N2JiNDJkMjMxOTY0ZDM5NzBlN2QifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-03T11:00:26.677Z"
+    "at": "2026-12-04T11:07:04.191Z"
   }
 }

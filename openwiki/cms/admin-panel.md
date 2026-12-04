@@ -32,12 +32,18 @@ sources:
     resource: repo://src/collections/SubAreas.ts
   - id: openwiki-source-c46dfd6e94656494b7d9df7b
     resource: repo://src/collections/Users.ts
+  - id: openwiki-source-9c29df45aa57f79a56b28bed
+    resource: repo://src/components/admin/DocContext.tsx
   - id: openwiki-source-3b7148382a5bade845ffc38f
     resource: repo://src/components/admin/list-cells/ListCells.tsx
+  - id: openwiki-source-31e54893ff7bbbb49a9ad595
+    resource: repo://src/components/admin/OptionCards.tsx
   - id: openwiki-source-a6f7850bb05f459dc71c9f8e
     resource: repo://src/components/admin/panel-nav/PanelNav.tsx
   - id: openwiki-source-7c0b810221c83d2a75751bdf
     resource: repo://src/components/admin/panel-nav/PanelSearch.tsx
+  - id: openwiki-source-ae94d93f6d25a1bfb52dac16
+    resource: repo://src/components/admin/PanelNote.tsx
   - id: openwiki-source-b3e5a101dc3bb27b242618da
     resource: repo://src/endpoints/panel-search.ts
   - id: openwiki-source-66dbb4d960232b7c95cf77e8
@@ -60,10 +66,10 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-af04d6dd2bdf9fdf9c68bf97
     resource: repo://tests/integration/panel-roles.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Admin panel for editors
@@ -122,6 +128,7 @@ AGENTS.md prefers admin config over custom components. The custom ones live in `
 | `PublishStatus.tsx` | Sidebar of editorial documents | The one-line publish status |
 | `StepOutline.tsx`, `StepRefField.tsx`, `StopObjectiveField.tsx` | A checklist's steps | Reorder steps; pick steps by name and stop objectives by text |
 | `ColorField.tsx` | Color fields | A color picker in front of Payload's text field |
+| `DocContext.tsx`, `PanelNote.tsx`, `OptionCards.tsx` | The top of metalogro, Dofus guide, checklist, page and class/dungeon forms; banners; select fields | The shared writing kit: what the document is and where it shows (with links to its public addresses), a one-time note instead of a note under every field, and a select drawn as cards with one line of help each (see [Panel dashboard and editing aids](panel-editing-aids.md#the-writing-kit)) |
 | `PanelA11y.tsx` | Provider around the panel | Names for Payload controls that have none |
 
 The dashboard, the panel guide, `PublishStatus`, the step fields, `ColorField` and `PanelA11y` are described in [Panel dashboard and editing aids](panel-editing-aids.md).
@@ -154,7 +161,7 @@ Deleting something a guide uses used to leave a hole with no warning (A-17). `re
 |---|---|
 | `media` | a quest guide's `background` and body images, an achievement page's `background`, a subarea's zone background (`subareas.background`), a Dofus guide's `videoPoster`, `egg` and body images, a standalone page's body images, a class page's PVM and PVP build images and body images, a dungeon page's body images, the `correction.image` of NPCs, monsters, items, achievements and dungeons, a checklist step's figure image, icon and banner, a checklist's index card scene and NPC, achievement page prose, the scene and egg of the checklists index teaser, and the «Ajustes del sitio» share image (`ogImage`) |
 | `achievement-pages` | Dofus guide achievement parts |
-| `quest-guides` | Dofus guide quest parts and the guides of their own quest rows (`parts.ownQuests.guides`, `parts.achievements.ownQuests.guides`), a metalogro's `guides`, an achievement page's `prerequisites.guide` |
+| `quest-guides` | Dofus guide quest parts and the guides of their own quest rows (`parts.ownQuests.guides`, `parts.achievements.ownQuests.guides`), a metalogro's `guides`, an achievement page's `prerequisites.guide`, a checklist step segment's `guide` (`steps.segments.guide`) |
 | `achievement-groups` | an achievement page's `group` |
 | `dofus-guides` | a checklist's `dofusGuide`, its steps' `dofus` and its card's `crown`, and the featured Dofus of the «Navegación» global |
 

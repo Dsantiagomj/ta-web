@@ -62,12 +62,14 @@ sources:
     resource: repo://src/styles/theme.css
   - id: openwiki-source-e563370eccb4ef7bba56d00d
     resource: repo://tests/e2e/checklist-tramos.spec.ts
+  - id: openwiki-source-1382709055f587d276bd6a96
+    resource: repo://tests/integration/checklist-page-queries.test.ts
   - id: openwiki-source-32d243fc1b3c75f6d8fa3f97
     resource: repo://tests/unit/checklist-compact.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Checklist page
@@ -88,7 +90,7 @@ A checklist (see [Checklist data and import](checklist-data.md)) renders at `/<s
 
 ## Loading and caching
 
-`loadChecklist` (`src/app/(frontend)/[slug]/checklist-data.ts`) is wrapped in React `cache` and never reads the request. It calls `readPublishedChecklist` (`src/lib/checklists/published.ts`), which wraps `readChecklist` in `unstable_cache` with the `checklists` tag and a 600-second `revalidate` (`src/lib/checklists/cache.ts`). The poster progress endpoint of the index reuses the same cached read. The published read includes checklists «En preparación», because the route decides what to do with them. The preview route reads the latest draft for the panel user without any cache (`readChecklistPage(slug, { preview: { user } })` in `vista-previa/[slug]/preview-data.ts`).
+`loadChecklist` (`src/app/(frontend)/[slug]/checklist-data.ts`) is wrapped in React `cache` and never reads the request. It calls `readPublishedChecklist` (`src/lib/checklists/published.ts`), which wraps `readChecklist` in `unstable_cache` with the `checklists` tag and a one-day `revalidate` (`CHECKLISTS_REVALIDATE` in `src/lib/checklists/cache.ts`, the shared `DATA_CACHE_REVALIDATE`). The poster progress endpoint of the index reuses the same cached read. The published read includes checklists «En preparación», because the route decides what to do with them. The preview route reads the latest draft for the panel user without any cache (`readChecklistPage(slug, { preview: { user } })` in `vista-previa/[slug]/preview-data.ts`).
 
 Before storing, `readPublishedChecklist` passes the result through `warnNearCacheLimit` (`src/lib/checklists/cache-size.ts`), which measures the entry the way Next does (`cacheEntrySize`) and, from three quarters of Next's 2 MB limit (`CACHE_ENTRY_WARN_AT`), logs a warning with the slug and size and sends it to Sentry as a `warning` message fingerprinted per checklist (without an initialized SDK, locally and in CI, nothing is sent). Next only logs when it refuses an oversized entry and then keeps serving the old one, so the warning arrives before that happens.
 
@@ -135,7 +137,7 @@ Only typography separates sections, with no bars or chips. A step's search text 
 Each step (`StepDetail`) shows:
 
 - a banner header with the step number, its zone, the figure and the step icon, and its label (the achievement it quotes, in straight quotes as in the ported checklists or in «» as in the progression checklist, or else its first sentence);
-- Torre's text as segments, with the red «detente aquí», the green «aquí se resuelve» and the callouts. Every name quoted in any segment («…» or "…") that is a quest or an achievement, by its game name or Torre's corrected one, is a mention (`src/lib/checklists/mentions.ts`): `readMentions` finds the quests and achievements with that name, skipping what Torre hid, and for each kind the slug of its published guide or achievement page, or none when there is no page or several with that name have different ones. `mentionParts` cuts the text, and `Mention` (`ChecklistParts.tsx`) renders the quest or achievement icon glued to the opening quote, the name linked when it has a page, and the type for screen readers unless the text already says it right before («Logro «…»», «la misión «…»»). The achievements a step lists still link their quoted names;
+- Torre's text as segments, with the red «detente aquí», the green «aquí se resuelve» and the callouts. Every name quoted in any segment («…» or "…") that is a quest or an achievement, by its game name or Torre's corrected one, is a mention (`src/lib/checklists/mentions.ts`): `readMentions` finds the quests and achievements with that name, skipping what Torre hid, and for each kind the slug of its published guide or achievement page, or none when there is no page or several with that name have different ones. `mentionParts` cuts the text, and `Mention` (`ChecklistParts.tsx`) renders the quest or achievement icon glued to the opening quote, the name linked when it has a page, and the type for screen readers unless the text already says it right before («Logro «…»», «la misión «…»»). A segment that links a quest guide (`guide`, for a Torre quest that is not in DofusDB) skips the mention search: `guideParts` in the same file turns its text into one quest mention linking the guide, without the leading «Misión:» and the final period. `readChecklist` reads those guides' slugs separately (`readSegmentGuides`) as a visitor, also in the preview, and `withSegmentGuides` replaces each segment's link with the slug only when a visitor can see the guide, so an unpublished guide leaves the text unlinked. The achievements a step lists still link their quoted names;
 - tags that link related steps: «se cierra en el N» (the step that closes this one), «cierra el N», «avanza el N» and «se retoma en el N»;
 - its quests, each linked to its published guide, which opens in a new tab so the checklist stays on its step. A generic row shows its label and how many quests satisfy it (`anyOf`);
 - for every quest a step stops in, the route (`Route`): the quest's objectives as text, with Torre's line placed before the objective where it stops. `routeLines` follows the old checklist: without a green segment each stop is where to stop (red); with one, the red is where the quest resumes and the line is the green text (or `resumeLine`), except when another step closes this one and the green leaves no stop of its own. A stop after a green segment and a `later` stop stay red. Child quests of the same step that start inside the quest show at the objective where they start;

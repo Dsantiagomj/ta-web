@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:09b2dc156543bbf5ab2e07dd360694e2394075947dc0855f2d2e04f8fc66c79b",
+  "pageVersion": "sha256:0119ad6ed3085befc22e426311571617c0c17e06e980698f8105322a6d167ca8",
   "claims": [
     {
       "id": "claim_a4fe83c8b9444aa4a544cc932d96d44d",
@@ -93,8 +93,8 @@
       "statement": "placeInTabs places named fields in unnamed tabs and throws if a field is in two tabs, does not exist, or is in no tab, because a missing field would drop from the schema.",
       "evidence": [
         {
-          "resource": "repo://src/collections/field-tabs.ts#L1-L29",
-          "version": "repo-lines-v1:sha256:6c7fd46a56f77537adfdaad5378832c6b0b829d9247aa2a78d633d0d792db4f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3YmRjZDNiZjJkYmFhNjQ2NDdiNDBlMzY2Y2U4NDhkZDFhODUwNjJjYmQyNjQ1OWRmNGMwYWUyODUxNzY2NTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/collections/field-tabs.ts#L5-L33",
+          "version": "repo-lines-v1:sha256:2c31d30bf8dd190553d6d38a64497e12657f93a04e8d6718878e9e913b55b844:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyZjBiMmU3OTI5ZjFmN2I4MGUyNjJhNGQ0NWYzYWZmZDQyZmRiZGY2MTM0NzQyNzZiMmM0YTVmNjBhZjBiMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxYjY0M2M5MTY2YmExN2NhMjJkMjk4ZGU4YzRjNGExZDBkZGJmODNkYTg0NGZjY2RjNTQ3MTg0YjMxZTNiNTIifQ"
         }
       ]
     },
@@ -145,8 +145,8 @@
       "statement": "ColorField is the validated text field that checks the color in the browser and shows its message under the field, and ColorSwatch writes the picked color into the same field once on release.",
       "evidence": [
         {
-          "resource": "repo://src/collections/DofusGuides.ts#L327-L334",
-          "version": "repo-lines-v1:sha256:0009328c8989bac7712c66760776e317edaf728133d5a1c572eabd5c410667cb:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTQ5YjIwNTZmZWM0ODVkZGYyZmVjYjMzYjg0ZGI5ZDE0NTNmZmJjNjY2ZDhmMWVkMTNjYmU2NjdlMzZiZjM2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI2ZDQ1NDkyNmYxYmU0MzgwODJiZGYyMTMzMGU3NzVjNzJiMDlkMmYxZWJiNTAwZmM2MzNkNTdkZDA3MjUzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmQ0YWUyNTk4ZDg1NjE3ODNhZjcxZDMwY2Y3ZDU2N2IzOTlhNTMwOGZiN2RiMDkzOGJlMzFlYTcxMWVlZWJkMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2QyNzJmYTMzMDg3NDVmZjk4ZmZmMzMyY2QxMjQ0NTQ2YzBlOGMyNTgwZmVkYzJkOTUzYjY0M2NjOGIwMjFhMCJ9"
+          "resource": "repo://src/collections/DofusGuides.ts#L475-L489",
+          "version": "repo-lines-v1:sha256:ff1243fcb064912dd21f66c43e0e2fa055c10e01decbc16fa84e993fab8a0fff:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3YjUzNmM4NjQ5ZWQxNDYwZDU3MjE3ZTVjYzBiMmVkNjEyNDdmMmUwMDE0MjI2NGZhN2EwMjFiY2Q4MDU5OGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxY2E3YWJiNzg3Mzc2NTY1ODQxNzRlNjcyMGIwYjk1MGU3NmU0ZDlkNjJlMjdhODJiYWNkY2I4NGViNTZkYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwNDczMmI1Y2QxMDAxNWNhNWIzMTdiZGQ2NmQxNTk5ZWZiNjcxMWM3ZmIzNWU2OTViN2RhM2ZiMDZjYTRmMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjYWMyZjJiMzZkNTBlNTVhNmE4MThjMzI1Zjk1NjlhZGYzN2IyNjI5N2JlNGVlYTA1ODQ4OWNkMWU2OTBmNTAifQ"
         },
         {
           "resource": "repo://src/components/admin/ColorField.tsx#L1-L56",
@@ -173,8 +173,8 @@
       "statement": "The panel E2E spec checks the publish status line, the live preview sizes, the dashboard with its shortcuts and axe, the panel guide and the line above each list.",
       "evidence": [
         {
-          "resource": "repo://tests/e2e/panel-ola2.spec.ts#L47-L180",
-          "version": "repo-lines-v1:sha256:20bc6c0586e644d9b5f1e547f37ab2cad56707682b5c32461b5fb1d61ecb21a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjODFjMjdhYWM3ZTQwMWRkMDM2NDA2ZDNjMWJhMmY1MDdjODRkOTQwNTM2OWEwZjQ1ZmZlMzY3OGM0YzYzOTEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MDZlM2MxNzRmZTVjNDk3YWM2MzYwY2M3MjE3N2E1NjRmZmNjZWVkOWIwOWEyYzg0N2ZjMDU5YTY3NGIwZjdmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0NzU4MTgzNDkyNjFjMjkyNTRkMDk1N2IyYjFkYmI2YTVlMDI1MTgzNmU5ODU1MmJhNjJkYWJkNzA1MTlkMjUxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxOTAwZGEzNmQwNjQ2YWNiNGMwNWZiOTA1ZDNiMTQ1N2E3YmU4OWFjZjhiOTU3MDQ3ZDQ2NDYwZTQ2NmQ3M2NmIn0"
+          "resource": "repo://tests/e2e/panel-ola2.spec.ts#L50-L179",
+          "version": "repo-lines-v1:sha256:5b83ce8fb4940223f97ee7e3282d1edc2d82956a5ff30d3704a4b8e2aacba12c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjODFjMjdhYWM3ZTQwMWRkMDM2NDA2ZDNjMWJhMmY1MDdjODRkOTQwNTM2OWEwZjQ1ZmZlMzY3OGM0YzYzOTEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMjM1MjU4OWMzNGQzYzYwNjg1OTMxYjZlY2M0ZDUwOTkxYTdjNTZjOGZiYTI4OTQxMTQ2NTc2OTAyNzJjYWMzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0NzU4MTgzNDkyNjFjMjkyNTRkMDk1N2IyYjFkYmI2YTVlMDI1MTgzNmU5ODU1MmJhNjJkYWJkNzA1MTlkMjUxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzNTFlM2ZiOGEwYTQ5ZjM0YTEzOTQzYjJhZTIzMGIwMzJlOWYwNzYxMGFhMjU3MzMyNjhiZTEwMjI3ZDE2Yzk2In0"
         }
       ]
     },
@@ -303,10 +303,114 @@
           "version": "repo-lines-v1:sha256:1639f9801aae0ffc58a0aa993949da85fb77336da4e8931e4bd75eec6ca30568:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxYWJiYjY2OGY4Yjg2MjlhODNmMmM2NmE4ZjFkZWVlMWViNTA5ODFkOWMzYWQ0Zjk4MDk1ODI1OTUwMjMzZTM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjZDYyODhhY2E1Mjg2OTRkNzdmMDhhNWQ4ODk3YTVhZjNkMGU5ODRjYTlhMmQzZWVhMzYzOWIyMzllM2E2MTIwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
+    },
+    {
+      "id": "claim_e283187102ee468db00ab5dd5c551c41",
+      "statement": "DocContext is the card at the top of a form that says what the document is and links the public pages that show it, resolving {slug} from the form's slug and dropping slug links while the document has none.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/admin/DocContext.tsx#L1-L51",
+          "version": "repo-lines-v1:sha256:f4d7412b4e5e73e6647617b65d7f61b40eba4c6cd93555072289f46059f7cfeb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/admin/doc-context.ts#L1-L26",
+          "version": "repo-lines-v1:sha256:55fbcfc9082ceda5c54cac0a9b70a87b2f2b080928345d69610a976cd34e2966:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_479183b3d11840e188748906ff7de7fd",
+      "statement": "PanelNote is a single role=note line that explains a whole part of a form once, and OptionCards draws a select, radio or checkbox as aria-pressed buttons with a title, help and old name while saving the same value.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/admin/OptionCards.tsx#L1-L79",
+          "version": "repo-lines-v1:sha256:fcfefb37607f2f7dc4c65af6685dd787f4b948eb527dc89b118096cb4f09b371:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/admin/PanelNote.tsx#L1-L13",
+          "version": "repo-lines-v1:sha256:2ea6fca813e8458e8c0aa83bf6cbc15e712aad9933c0ffdcb83c514020f0c5c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c657ec321a254ee5bf877f9586de1521",
+      "statement": "foldTechnical puts rarely touched fields in a closed collapsible labelled «Datos técnicos», optionally followed by a detail.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/field-tabs.ts#L35-L48",
+          "version": "repo-lines-v1:sha256:cf89146f539e22949ff25922ce33f64e5fc4dcd3f532e6ce18049b221245f251:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/panel-writing-kit.test.tsx#L59-L74",
+          "version": "repo-lines-v1:sha256:56bf3ccf3efd56955562a88fa27974ef95f1f4122e4053f5516d2ce3e57c96db:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MjMyZjFjZTc2NmMzMDllYzJhZGRmOWQ0NGZhM2Y4Zjk1ZWMxNjQ3YzYzMWJiODU1MTEyODY0YzRhOThlMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNTMzMTk0OGQ4NzE3NTRhYzE2MzE3MDI0MDcyNzI5ZDA3Y2Y1MDNiZGUxNjNmYzM1OGQxY2Q2OTc4OGRmOTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_45ac33367b63401e820f2ba8be5d10bd",
+      "statement": "SearchPreview shows the search result built from the slug, the SEO title or title and the SEO description, and WherePreview shows the breadcrumbs and address, with a parent page only when it is published.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/page-admin/SearchPreview.tsx#L1-L31",
+          "version": "repo-lines-v1:sha256:c356a08b1a2fbde11347f47c3500073eda32fe323f2a70bf11a943ed1cc34965:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/page-admin/WherePreview.tsx#L21-L26",
+          "version": "repo-lines-v1:sha256:a7fb9b19c97ee1465bfb54f3165c90df7a8289faafaf601ea24c465020e463b0:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmU1M2M1NjZhN2QzY2E1NWEwNzFkMTNhZmY2OGIxN2IyNDI4Yzg1MGNiOWY5OTNjNjkwZWE3MzgzM2ZlYWQ1OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjM3N2E3ZjU1Y2ZhNGJiYWQ2MmYxMTJjY2Q5OGQxM2E4Yjg1MThmMzM3ODM1YjA3MmYyYjQ4MjQxMmRhNzAyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGRkNWFkNjUxNjRhMzI4NDUxMzM5NDYwNmNiZDNkM2RhNDVlMzYyNDVjMTVmYjU1ZGM1NDFmMDMwMGQxNTIwZCJ9"
+        },
+        {
+          "resource": "repo://src/lib/site-pages/preview.ts#L20-L55",
+          "version": "repo-lines-v1:sha256:9df7d07d62d3d15666ddfb4acddb55d189e1c2a93b1544e2e1480c1cc7dbda79:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYzJhYWQ4ZmU1ZTBhMWNmZmM3NWYzMTA3NDc0YjA4ZDYxNzEwMmVhMDM3MmZkZDA3YmMzZjg0NTEyMTFjMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwYjFiYzVjMzJhMWQzMmQ4Y2I3N2VkNDA4YTI2ODA2YTA3OTkwMGQ4ZTNjMWJjY2Q1MWY4ZDMxOTc5ZGJjM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyZTZkMWNkMWM5YTJlYzg0OWM1NzBmNmNkOGRhM2I3ZWE2OTIyNGJiMDIzZDE4ZjkxYzNiOWJlOTkyNjA1YzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9f05f2a22a0a4cc7ba1e46771ce01570",
+      "statement": "On the quest form, DofusDbSays shows under the correction's name and level what DofusDB says, and WhereUsed lists the checklists, quest guides and achievement pages that name the quest, drafts included, up to five each.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game-data-admin/DofusDbSays.tsx#L1-L30",
+          "version": "repo-lines-v1:sha256:dca6fe0273021fb0bcc240e17a414d01cbe7975ec32af3e8b52832cb05453bf1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/game-data-admin/WhereUsed.tsx#L19-L50",
+          "version": "repo-lines-v1:sha256:387c9378e2e9106e8a4217ac4e41f8932330ced19df61e39c21c29439f152821:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkMTEwNTNhNzZhYzI3OGNlYmExOGJkNTkwOWU4MDViNGI3YmY3YWYyMjE2NDcwYmFjNjEzOGY1Y2M1NzQ3MWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxOTdhOGY2Zjc5MTMwYzUxNGI5NGZiMzFjNzc5M2Y4MjA1MjcwMTFmZDJmNWM2ZjFhMzg1YTViMTc3NDBhMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiNjI3ZTBiM2QxNzQxMWQ5ZmZjNmRlMDY2ZmRmZDM1MThjYjI1NmI1YjM5YzUyNThmNWQzYWEwYTU3ZTEzYzEifQ"
+        },
+        {
+          "resource": "repo://src/lib/game-data/quest-admin.ts#L17-L35",
+          "version": "repo-lines-v1:sha256:3fde58ee93ca71da0a0df62c462e8de6e6faa6000e404e3bc1c901db5bf10bf9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczMjBjOWQwYjFlZTlmYWY1NjdhMTZkNTAzNzNmOWZiMTFjNThkNDM1NmI1NTg5ZmUyYTUyOWQxNTI0OTk0MzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmZDIxYzI3NGEyMDE5NzZiZGY5NjdhMjA1MzA5Zjg5ODVlMjkwMTIwMDU5ZmUzOGZlM2U3OTgxNDI3ZDVlMWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlNjBhMjk5M2E2MmYwMjhhMjJkZWFlZGIzMmVmODNkYjdlYzZhNTIyZjRlYjJhMjAzYTI1NTUzOTFjMTNjYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0NzU1NTlmMTY5NzlmM2Q1Y2UxMjg2NTg0ODNkODc5M2RkYjc2ZDE5OWMxMjE3ZDAyZTliNDBlMWEyZGEwNzgifQ"
+        },
+        {
+          "resource": "repo://src/lib/game-data/quest-admin.ts#L97-L105",
+          "version": "repo-lines-v1:sha256:340fc8152eb248b7e883a4609160b6889b707b357e4f9ce6f5e3d94ce9e85b82:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWZiZDFkODljZmI5YzU2YzJjMmVmYjc5NGY1ZGVjZjZkZDQ4NDUyOTExNDg0OTVmOTFhNjMxYTc1YWU2NGMyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODBiYTQxMzJmNjA4ZGE2NDFjYzEzMTE5NmE3NmU0YzcyZTg2YzNmYjkxMTVhYWUyY2E4ZTgyMTI4YTI4ODgwYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_25170a6b37084e6c91e047a93c21c680",
+      "statement": "DofusCardPreview shows a Dofus guide's /guias-dofus card with the egg glow in its color, name, level and label, and CopyDefaultDescription says whether a site copy text shows the default or Torre's text.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/DofusGuides.ts#L452-L452",
+          "version": "repo-lines-v1:sha256:1c968db04878f8b4d71ea8ee1fed6115a9ae4333651a6d8924b5f9beb2d9af38:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWM5NjhkYjA0ODc4ZjhiNGQ3MWVhOGVlMWZlZDYxMTVhOWFlNDMzMzY1MWE2ZDg5MjRiNWY5YmViMmQ5YWYzOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWM5NjhkYjA0ODc4ZjhiNGQ3MWVhOGVlMWZlZDYxMTVhOWFlNDMzMzY1MWE2ZDg5MjRiNWY5YmViMmQ5YWYzOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmZlYTAxNDRjZDNlYWQwNjI0ZDRhN2U1ZjU2NjVlNDYwZWM2ZTRiZDUzMjc2ZDNmZjcwODQ1ZTNhODVkMDlhYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWEwMjMzZDFhYTQ3MjZlZTdkZDM0ZWRjZTU1MGFlYTIwYjY5NWNkZWE4NDgxYzQwZGQ3YWQ1YjE1YzJlNDU1MCJ9"
+        },
+        {
+          "resource": "repo://src/components/dofus-admin/DofusCardPreview.tsx#L11-L17",
+          "version": "repo-lines-v1:sha256:b9a444c5914c0c8e9f5a85096363e3109617de917230ae83ba228666bbb14c4a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDk3ODZkMWI5ODRjMWRkZWFmNWI0ODMwZjZmMzIwZTZmZmY1ODMyYWQzMDgyMmQ4NWNhNGQwOGIxOGQxY2VhMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI4NTU4MDFhNzYwMTQ5ZjAyMTkzZWM4NThkMzIwOTRjYjcxYzlkMDJiNmJkZjBiNmU4ZTY5Y2FmY2RkZTJjMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ0MzMzZDVhMWIxNmZlMThmYzU4MGM5ZTJmM2IyNDdjOGZmYzk5MmVmNzU4OWZkMzVkODNhNTBiNzFkNmFkYyJ9"
+        },
+        {
+          "resource": "repo://src/components/page-admin/CopyDefaultDescription.tsx#L17-L21",
+          "version": "repo-lines-v1:sha256:4a0fcde38fed7e116424c31adde852127529a4002a41e952a1d366d49591f13b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzVkZTk3NDMyNDM1ODhmZDUzMzEwNzc0ZDVkNDcxZThmNGI5NGZmZTljZjY2Y2VlYTM4MDdlZTFiOWMxNzk4YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmZmYjRiZGU1M2U0ZmZmNTU1M2I2NTBmYWIwYjJhZDNlNWI1YTEwZWQyY2Y2MTc5ODRmZjE0MjIwZjVhMTEzNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDJmNTM3NmY4MmJhNjcxZDRjYmVlNDk5ZjAxODkzNTY1MmU3NTkzZDg1NDE5N2NjMGY2OWEyZWYxMGRhOTA0MSJ9"
+        },
+        {
+          "resource": "repo://src/globals/site-copy-fields.ts#L29-L29",
+          "version": "repo-lines-v1:sha256:7e7209bab6285f59ed792c9a3d0012c1713ef64a57bff0b5b713cf978d9eea43:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2U3MjA5YmFiNjI4NWY1OWVkNzkyYzlhM2QwMDEyYzE3MTNlZjY0YTU3YmZmMGI1YjcxM2NmOTc4ZDllZWE0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2U3MjA5YmFiNjI4NWY1OWVkNzkyYzlhM2QwMDEyYzE3MTNlZjY0YTU3YmZmMGI1YjcxM2NmOTc4ZDllZWE0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTIzZTcwMGE4Njc4MjIzNTQ0MzUwNDdiMzJkNWE0MDZjYzA3OTM2NmJjY2RhZDY2ZTJiZWYxZjk5ZjE3YzM5OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmVhMTNmZmUzNDM1Y2E0Yjg5NzhjMGViOGZkNjU1YzU3ODcyNmFmMGNhYmZmYjI4MmE2YzVlZjRlOTJlNDhhOSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-03T11:00:26.677Z"
+    "at": "2026-12-04T11:07:04.191Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4f6ba4a35f0dc6386bcf73f5b41dbe42bf2a06268b366d04614d106d4212b865",
+  "pageVersion": "sha256:265479bc7f508ac4c90f3e50bcf68d79330092c1a68f4898d5b6bd9ed4096651",
   "claims": [
     {
       "id": "claim_eccffb3ebcc84bb8964b0e0776f7288e",
@@ -11,12 +11,12 @@
           "version": "repo-lines-v1:sha256:8ccc24e3766b43aac5e387409ac4a2cd3c76466b228e7a653e52c87a4c9b7558:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGNjYzI0ZTM3NjZiNDNhYWM1ZTM4NzQwOWFjNGEyY2QzYzc2NDY2YjIyOGU3YTY1M2U1MmM4N2E0YzliNzU1OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGNjYzI0ZTM3NjZiNDNhYWM1ZTM4NzQwOWFjNGEyY2QzYzc2NDY2YjIyOGU3YTY1M2U1MmM4N2E0YzliNzU1OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWNmOTdhOGU4YjA4YjUwMjY3MDEwNWY3MzMzNmFlNDhkZWZhN2VhZWZjNzQ0NmY1Njg4MWY2MjBkYjMxOTQ3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmFmYmEwNTI3YzM5NTNjNGI2ZTBlNWI1NzM5YmE4MzYxMmY4MDUzYmNkYzk0NjY3MzAxOTNjZDFkNTkwYjQwOCJ9"
         },
         {
-          "resource": "repo://src/collections/Quests.ts#L241-L241",
-          "version": "repo-lines-v1:sha256:93bd6f60f0f8fec53a7038ff9ef90743ac29c60b77f1b05b3c5edf38cf93f01c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTNiZDZmNjBmMGY4ZmVjNTNhNzAzOGZmOWVmOTA3NDNhYzI5YzYwYjc3ZjFiMDViM2M1ZWRmMzhjZjkzZjAxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTNiZDZmNjBmMGY4ZmVjNTNhNzAzOGZmOWVmOTA3NDNhYzI5YzYwYjc3ZjFiMDViM2M1ZWRmMzhjZjkzZjAxYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWNmOTdhOGU4YjA4YjUwMjY3MDEwNWY3MzMzNmFlNDhkZWZhN2VhZWZjNzQ0NmY1Njg4MWY2MjBkYjMxOTQ3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmFmYmEwNTI3YzM5NTNjNGI2ZTBlNWI1NzM5YmE4MzYxMmY4MDUzYmNkYzk0NjY3MzAxOTNjZDFkNTkwYjQwOCJ9"
+          "resource": "repo://src/collections/Quests.ts#L274-L274",
+          "version": "repo-lines-v1:sha256:93bd6f60f0f8fec53a7038ff9ef90743ac29c60b77f1b05b3c5edf38cf93f01c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTNiZDZmNjBmMGY4ZmVjNTNhNzAzOGZmOWVmOTA3NDNhYzI5YzYwYjc3ZjFiMDViM2M1ZWRmMzhjZjkzZjAxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTNiZDZmNjBmMGY4ZmVjNTNhNzAzOGZmOWVmOTA3NDNhYzI5YzYwYjc3ZjFiMDViM2M1ZWRmMzhjZjkzZjAxYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzU0NjRiZjJhMjhiZTNlNTY1ZmIxYWRlZWNiODkyNDMzYWEwNTgwOWFhY2JjNWEzZWI3MmE4OTNiNmY2ZTkwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2M5ZTRmMjM2YWQ5YmJlOTU3N2NkN2I5YTNhN2Q3YzMxYWUxMzQzZjQ2OGIwYWRmODQyNjNiNTk1NTdlYzA0ZSJ9"
         },
         {
           "resource": "repo://src/collections/torre-correction.ts#L26-L70",
-          "version": "repo-lines-v1:sha256:0ed5362b063cd07dd181135364b12d5627dc902722f8d3961bff8ae51add8f60:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3YmI2NDI4ZWZjZWY1ZjZkYjJmMThhNjM5N2JlYWNkNGQ2ZjVhNTMxM2FiMmQ2ZWY1NjhjNjQxZTFmMzU5MDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxODE0NjI0NTI4NGQxNWI0ZDM2NDUxMDE2YmYzYTRiYjI1MTJlYzZhMTIwNmQ3MzVhN2RjMDhlODMyNTM4YWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiZTA2NmRjYjBhY2EzNjE1ZDNlYTIyMTlkNmUxZjM0NzkzY2YwZjllNWZjYWNhMGVhZjczNzIxMGI2N2YwMGEifQ"
+          "version": "repo-lines-v1:sha256:446f598f303dfc40ea4ff641b41ec4a5f97dfa9d56ba6700da66be2f874fc06a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2ODZhOGNlMDA0OTE1MDQyNmI2N2YzOGY4YzQ3Nzg2NjdmZWNiMGYxZjEzYWI4M2I4MDYzOGVkMmUxZjExMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwNDk0MmNlZGY4MTUyMGFmZTQ5YWNiMWM4MTBiY2RlMzZlNGJkYjEzNzE3MWExYzg0NzE2OTkwZjg4OGRhNGIifQ"
         }
       ]
     },
@@ -25,12 +25,12 @@
       "statement": "The wrapper puts the correction group first, makes every other field read-only, adds an indexed read-only Corregido por Torre flag as a list column, searches by both names, and gives anyone read, panel accounts update and nobody create or delete.",
       "evidence": [
         {
-          "resource": "repo://src/collections/torre-correction.ts#L18-L24",
-          "version": "repo-lines-v1:sha256:33a0e75d1dde13151b3c038cda1b2bf9ec6f927d33e735cf355e18da052cc92b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY5ZDRmMGFhNGEyYzEzYzVjZWY2Y2FkMGZhMWRjNDQ3MTNmOWNiYzA5NDMxOWFiZWE5YWY4Yzk0ODc5YmM2OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTU4ODAwOTEwOTA2NDhhNTBkZWQwMjMxNTgwZGJhYjI4NjFjMGIwOTI4ZjZkODFkOTk5OTdlY2Y0YmExNzdkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDI0NDZlZDNkOTE0ZmQ3ZDJjOGE0YjQxMzM1MDM1MzY5NmYyOGJlYTZlNzBiNTdjNjcwYWVkYjIwNGM5MGNlZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTlhOWRmZDUzZGRhZDA0YzAzZjNmOGY3ZGNhMmM4ZGM1NjJjMjJmMDk4ZTJiMTdjYWRjNThjZWIzN2JjZjUwMiJ9"
+          "resource": "repo://src/collections/torre-correction.ts#L104-L138",
+          "version": "repo-lines-v1:sha256:9b2a5d753e0b170ca51e5ce3328b2c59c639681f6da563e6fdaad68a0291e4f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjZDAwYjBjYTU5YWJiY2VlZDc1MDZhZmYyZWViZTU5YjE4MjdkZjdmMjkzNTVmMGUwODBhZWExNDVhODQ0MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/collections/torre-correction.ts#L98-L136",
-          "version": "repo-lines-v1:sha256:021d9b0b0acc45e808bd3b0b44b36c67cfef929b7427623d418fbb370cfb0280:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1YmE0ZDc2NDdiMzAzZDE3NDg0YzRmNzE0NDMxZmIxZTA3NWYzNWY1ZjE3YTY3Njc1NWMxNjZhMzRkN2M2N2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1YzZhYWVhYjE2MTU0MWFlOWQyYjA2ODY3YmE1YjNiMWE0ODI1MGM2ODk0YTFlYTA0ZmM4ZjUxYjdjODBmZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/collections/torre-correction.ts#L20-L25",
+          "version": "repo-lines-v1:sha256:58ffb7f05ad850f7ea80d77223ab295edeb2d57f34e59b021a4f368b05312d94:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NlOWJiNDYzYzIwZjgyYTQ4NWJhNTE4NDU1YTc4NDMyNTM0NmZlMWJmOGMyYzkyODU2MWUyOWM1NjIxMGQxYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTU4ODAwOTEwOTA2NDhhNTBkZWQwMjMxNTgwZGJhYjI4NjFjMGIwOTI4ZjZkODFkOTk5OTdlY2Y0YmExNzdkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODkxODQ4ZWI2YTI4ZDMzYTkwYzA1M2FkMDhlYjgzMzNlYzg5NjhhNmQ0NTQ1NjhiOTVhZGQyNmZmMzVlOGM3MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTlhOWRmZDUzZGRhZDA0YzAzZjNmOGY3ZGNhMmM4ZGM1NjJjMjJmMDk4ZTJiMTdjYWRjNThjZWIzN2JjZjUwMiJ9"
         },
         {
           "resource": "repo://tests/unit/torre-correction.test.ts#L38-L94",
@@ -43,7 +43,7 @@
       "statement": "scopeCorrectionWrite restores every field but the correction to its saved value for an update with a user, restores the correction for an update without a user, stores everything on create, and recomputes the corrected flag from hasCorrection.",
       "evidence": [
         {
-          "resource": "repo://src/collections/torre-correction.ts#L72-L96",
+          "resource": "repo://src/collections/torre-correction.ts#L73-L97",
           "version": "repo-lines-v1:sha256:3f355ecec7664183e01db0a242568bafc11ada732683c2bfe443a7b63a39b7d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyYmNhM2JkY2EwZWFmYzcyNWZlODU0YmQ4NGQxZmEzYTE5MjcxMmU0NDNhZWM5NWYxM2FiMzExZTE5M2EzNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkODQyZGRmYTE3MWJmNTRlMjViYTExNTI3YzRkM2M5ZmIzZDUwZTk2MmVmNWYyNDdlNjBlODZjODRjYjExOTAifQ"
         },
         {
@@ -107,10 +107,46 @@
           "version": "repo-lines-v1:sha256:da6bfb1501d0bc1df731b4d7fb2fa844e7e606511193dc175122b2b3b1698328:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGJjZmQ5MzM3NjliMDc3NTQ0OTU0YWQwNTI3ZWFhMGI3MWQ2YzkyMjI1OTc1MjlhYWM1OWQ5YjhjMDkxYWFlMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzAwYzk5MjY5NjMzNzczZGI3MjM4YTY5OThiMjA2Zjc3MDJkYTFmZmVhYTRhYTcyYmIxOGMyYjQxYjFkZWE4YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTI2ZDQzNDBiYTViMTJhNzcxNDEwN2FkMDU4YWJmOWUxYjAxNTNjZDkyNmYwNmUzZTYyNWI4YWEzYmRkYWFkMiJ9"
         }
       ]
+    },
+    {
+      "id": "claim_dd228ad5a37f4d5c91e374e9bb969444",
+      "statement": "withTorreCorrection appends revalidateGameDataAfterCorrection as an afterChange hook, which expires the guide pages, achievement pages, Dofus guides and checklists only when the save has a user, so a script such as the refresh expires nothing per record.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/revalidate-guides.ts#L70-L87",
+          "version": "repo-lines-v1:sha256:c400d0a17b987fee902349b39106a8e00bb8c14171335561bfbdece1bac54b00:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwYjljNmYzNGIwYTFiNjRlN2YwNjc2ZjEwYjBmYzZlMDQ4NTBkYzBhYzAwNTAxYjQ1Njk3ZmMxNDQzMjU2ODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiMDE0NzZiMjc5YjNlNjMyMjNjYjJlZDQyYzFlZWI5MDg1OWM0ZjQyMDM3N2JiNDJkMjMxOTY0ZDM5NzBlN2QifQ"
+        },
+        {
+          "resource": "repo://src/collections/torre-correction.ts#L120-L124",
+          "version": "repo-lines-v1:sha256:c5d0f68f4983d1de0c8e6975990f0782205854d51ebecdc869bc4ceb1844d103:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2UyZTVkMzRlZTVmN2NlZDM0MjJiNmM5Nzc5MDRiMjcwY2M5YTdjYjIzNGZiYjE1ZGY3ZTU4N2I5NTY3OGJhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzdjZDlmNDM5NzJkZmNhOTM0YjAyY2JmMjcxNGYxZDE4NWFlMTdlZmFmYjljNmRkZjY2OTlkMmE5OTg1MWI0ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzhhZjI4MjIxNjRiYWI2ZjkyNmM2MWNjM2QwNGJmMGQzYWNlZWViNDRjMGEyYzc4MDI3Y2Q3NTE3Zjk0ZDIzOCJ9"
+        },
+        {
+          "resource": "repo://tests/unit/game-data-revalidate.test.ts#L27-L51",
+          "version": "repo-lines-v1:sha256:c81e2f582d8a76679ef3f9de5ac33d1f4bf29bd53635ca7aa242b47067bba03e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3YTRlN2ExYjg5ZjFmMjQ2ODRmN2IwM2E3ZTE0YWUyNzc5ZjYxMGQwNjQwOTVkMzFjNjdjYTEzZmQ2ZmYzZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNDBjZjE1YjgzNjAzZjgyNWQzNTExYWFiNDE1OGZhNmU4NGY2ZWVkYmIwNmE5MjAzNWNkYWE5NGY1OTNmZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3NmZmYjgyZmU5YTBiMWZlY2ZiNmQ2Y2NmYTRmYTY3OGE4ODliM2NlMTRmMjEwYmI0NTQzN2I0YmRkNTU4N2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_22c15d62194b42dda170ab20f83b4321",
+      "statement": "On the quest form, the correction's name and level carry DofusDbSays, which repeats the field help and shows what DofusDB says: the trimmed name, or the level as levelMin or a min a max range.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/Quests.ts#L277-L316",
+          "version": "repo-lines-v1:sha256:1a7830dc77f63788e25aaf63b8aa9b1380925fe1117f6563b088db84a3ef9c07:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjMzE4NmQxNWYyYzNiYmVmYWU3NmNmM2YyYWY2NmExMTUzNTRhZWFkODI1NGM0MTZlNzRhMTdjOTMyOTgzNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5OTBlYjZjY2RiMGZlZmNjM2M5YTg4M2M4NzljOTg2NmJlMzM5MzFjYWFhYmYzNjYyZDdhYzRjNDEzZWM4YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1MWIzMmNlNDhhMTU3NTA4Y2FhZDk3MzEzZmUzOGZlYmZlYTQ2ODI0NDc1OWJjOGEwZDkwNDUxM2RkNTJiMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0ZTZjNTJhNDRhM2M3OWJkNDliZGMxMmY5OWMxZDMwOGQ5MWU1OTZjMzJkM2ZjNDdlMWJlYmVmMjEyZGI2ODEifQ"
+        },
+        {
+          "resource": "repo://src/components/game-data-admin/DofusDbSays.tsx#L1-L30",
+          "version": "repo-lines-v1:sha256:dca6fe0273021fb0bcc240e17a414d01cbe7975ec32af3e8b52832cb05453bf1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/game-data/quest-admin.ts#L97-L105",
+          "version": "repo-lines-v1:sha256:340fc8152eb248b7e883a4609160b6889b707b357e4f9ce6f5e3d94ce9e85b82:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWZiZDFkODljZmI5YzU2YzJjMmVmYjc5NGY1ZGVjZjZkZDQ4NDUyOTExNDg0OTVmOTFhNjMxYTc1YWU2NGMyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODBiYTQxMzJmNjA4ZGE2NDFjYzEzMTE5NmE3NmU0YzcyZTg2YzNmYjkxMTVhYWUyY2E4ZTgyMTI4YTI4ODgwYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-30T11:00:23.654Z"
+    "at": "2026-12-04T11:07:04.191Z"
   }
 }

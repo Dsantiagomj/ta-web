@@ -48,14 +48,22 @@ sources:
     resource: repo://src/lib/pages/page.ts
   - id: openwiki-source-af4106cf9cee172fa9209bee
     resource: repo://src/lib/pages/queries.ts
+  - id: openwiki-source-2d2abaa0e342ff94984403f3
+    resource: repo://src/lib/site-pages/editor.ts
+  - id: openwiki-source-597002e2a7fd35c193289d17
+    resource: repo://src/lib/site-pages/preview.ts
   - id: openwiki-source-fb8279296835a1a58ec3f427
     resource: repo://src/lib/site/legacy.ts
   - id: openwiki-source-d33df43572e5728236d37447
     resource: repo://tests/unit/error-pages.test.tsx
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+  - id: openwiki-source-1351e09db98ec93252501857
+    resource: repo://tests/unit/section-pages-panel.test.ts
+  - id: openwiki-source-3f13270d4d1458e3fe94d56d
+    resource: repo://tests/unit/site-pages-preview.test.ts
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Standalone pages
@@ -69,14 +77,19 @@ Torre's site has a handful of pages that are not a quest, an achievement, a Dofu
 | `title` | Required, localized |
 | `slug` | Required, unique and indexed, validated like a quest guide's slug. It shares the root slug space with the other `/<slug>` collections: `rejectSharedSlug('pages')` refuses one another collection already uses |
 | `state` | «Publicada» or «En preparación», the same field as achievement pages |
-| `legacyHref` | «Enlace en Squarespace», a sidebar field shown only while the page is «En preparación»; must be a valid URL when set |
-| `parent` | «Página superior», a relationship to another page (never itself), used only for the breadcrumb |
+| `legacyHref` | «Enlace en Squarespace», shown only while the page is «En preparación», folded in «Datos técnicos» at the end of the «Dónde va» tab; must be a valid URL when set |
+| `parent` | «Va dentro de», a relationship to another page (never itself), used only for the breadcrumb; its help says it does not change the address |
 | `body` | Rich text, image, video, callout, fight, table and step blocks, in the «Contenido» tab |
 | `contentUpdatedAt` | Hidden: when a panel user last published a content change, for the «Actualizado el» line and the JSON-LD (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)) |
-| `seo` | `metaTitle` and `metaDescription` (at most 160 characters), localized, in the «SEO» tab |
+| `seo` | `metaTitle` and `metaDescription` (at most 160 characters), localized, in the «En Google» tab, each saying what fills it when empty |
 | `importSnapshot` | Hidden JSON with what the last import wrote; only an admin can change it (`importMarkerAccess`); cleared on duplicate |
 
 Access follows the other editorial collections: anyone reads published pages and the panel reads everything (`readPublishedOrAll`), a panel account creates and updates, and an imported page can be deleted only by an administrator (`adminOrNotImported('importSnapshot')`). Pages keep drafts and up to 50 versions, have live preview (`/vista-previa` finds a standalone page after the guides, achievement pages, Dofus guides and checklists; see [Guide page](../frontend/guide-page.md)) and the «En la web» line, and sit in the panel's «Contenido» group.
+
+The form opens with the `DocContext` card («Qué es y dónde se ve»: «Página suelta» and its `/<slug>` address), then `pageEditorTabs` (`src/lib/site-pages/editor.ts`, shared with class and dungeon pages) arranges the fields in unnamed tabs that change nothing stored: «Contenido» (title and body), «Dónde va» (`parent`, the `WherePreview` and the folded Squarespace link) and «En Google» (`seo` and the `SearchPreview`). The slug and the state stay in the sidebar, since the slug is required and nothing fills it. The two previews are client `ui` fields in `src/components/page-admin/` that read the form as Torre types, with their logic in pure functions in `src/lib/site-pages/preview.ts`:
+
+- `SearchPreview` draws the Google result: `searchResult` gives the address («torrentearcano.com › <slug>»), the SEO title or else the page title, and the SEO description or a note that the site will use the start of the text.
+- `WherePreview` draws the breadcrumb and the address. It fetches the parent page through the REST API and `breadcrumbPreview` puts it in the trail only when it is «Publicada», as the site does, warning otherwise; the address stays `/<slug>` either way. With `showMenu`, as on class and dungeon pages, it also says how the entry appears in the menu.
 
 Hooks: `trackSlugMove('pages')` and `applySlugMove('pages')` record a changed slug in `redirects`, so the old address answers with a 308 (see [Legacy redirects, sitemap and robots.txt](../operations/redirects-and-seo.md)); `revalidatePagesAfterChange` and `revalidatePagesAfterDelete` expire the `pages` cache tag.
 
@@ -84,7 +97,7 @@ Hooks: `trackSlugMove('pages')` and `applySlugMove('pages')` record a changed sl
 
 `SlugContent` (`src/app/(frontend)/[slug]/slug-page.tsx`), which the public ISR page and the preview share, tries, in order, a quest guide, an achievement page, a Dofus guide, a standalone page and a checklist (see [Request pipeline](../architecture/request-pipeline.md)). For a page:
 
-1. `loadSitePage` (`src/app/(frontend)/[slug]/page-data.ts`) reads it once per request and never reads the request: it reads the published version through `unstable_cache` under the `pages` tag with a 600-second `revalidate` (`src/lib/pages/cache.ts`). The preview route reads the latest draft as the panel user, uncached (`readPage(slug, { preview: { user } })` in `vista-previa/[slug]/preview-data.ts`). `readSitePage` (`src/lib/pages/queries.ts`) always reads with `overrideAccess: false`, returns a page in any state, and populates only the title, slug, state and `legacyHref` of the parent and of the pages its text links to, which the breadcrumb and the links need (an internal link to a page «En preparación» goes to its `legacyHref`).
+1. `loadSitePage` (`src/app/(frontend)/[slug]/page-data.ts`) reads it once per request and never reads the request: it reads the published version through `unstable_cache` under the `pages` tag for a day (`PAGES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`, in `src/lib/pages/cache.ts`). The preview route reads the latest draft as the panel user, uncached (`readPage(slug, { preview: { user } })` in `vista-previa/[slug]/preview-data.ts`). `readSitePage` (`src/lib/pages/queries.ts`) always reads with `overrideAccess: false`, returns a page in any state, and populates only the title, slug, state and `legacyHref` of the parent and of the pages its text links to, which the breadcrumb and the links need (an internal link to a page «En preparación» goes to its `legacyHref`).
 2. `sitePageRoute` applies `legacyRoute` (`src/lib/site/legacy.ts`), the same rule as checklists: a published page, or any page in preview, renders; a page «En preparación» redirects to its `legacyHref`, unless that link is missing, invalid or points at this same site, which answers 404.
 3. `SitePageView` renders the quest guide's reading column: the breadcrumb, the title as the `h1` with the «Actualizado el» date under it (`UpdatedDate`), and the body through `GuideSections`, with `PageEnhancements` as the only client island and the live preview refresh in draft mode (the preview bar comes from the layout, above the header). No quest header, next quest card or progress.
 
@@ -127,6 +140,8 @@ The class and dungeon import reuses this conversion and the loader's helpers (`b
 
 - `tests/unit/pages-collection.test.ts`: fields, access, hooks.
 - `tests/unit/site-pages.test.ts`: the route rule, SEO, breadcrumb and nav links.
+- `tests/unit/section-pages-panel.test.ts`: the shared editor for pages, classes and dungeons (the context card, the three tabs with their help lines, the Squarespace link folded in «Datos técnicos», slug and state in the sidebar, the same stored fields, «Va dentro de», the classes' «Builds» tab).
+- `tests/unit/site-pages-preview.test.ts` and `tests/unit/page-admin.test.tsx`: `searchResult`, `breadcrumbPreview` and `parentId`, and the rendered `SearchPreview`, `WherePreview` (parent published or not, menu entry) and `CopyDefaultDescription`.
 - `tests/unit/error-pages.test.tsx`: the error page shows the page title and the sentence without the error, retries with the primary button and goes home with the secondary one.
 - `tests/unit/import-pages-convert.test.ts`: the conversion, with fixtures in `tests/fixtures/pages/`.
 - `tests/integration/pages.test.ts` and `tests/integration/import-pages.test.ts`: reads and the import against a real database.
