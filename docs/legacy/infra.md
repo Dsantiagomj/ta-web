@@ -107,7 +107,7 @@ Every variable the app reads goes in `.env.example` in the same PR (AGENTS.md). 
 ### Neon (retired)
 
 - Project `ta-web` (`holy-cake-31058356`), AWS `us-east-1`, Postgres 17, Launch plan. It held the database until 2026-12-04, when production and dev moved to Railway (`Postgres`).
-- Nothing reads it since then. It stays as a rollback for a week: rolling back means pointing `DATABASE_URL` at it again and losing what was written on Railway meanwhile. Deleting it is the owner's call.
+- Deleted on 2026-12-04 at the owner's request, once nothing read it. Neon can recover a deleted project for 7 days (until about 2026-12-11); after that the only copies are the Railway database and the `db-backup` dumps.
 
 ### Database backups
 
