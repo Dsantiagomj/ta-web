@@ -2186,7 +2186,11 @@ html[data-js] .ck-q__row:has(.ck-q__hit) {
   font-size: var(--text-xs);
 }
 
-/* Objetos: los grupos, las categorías y lo conseguido */
+/* Objetos: el buscador, los grupos, las categorías y lo conseguido */
+.ck-isearch {
+  margin-bottom: 0.75rem;
+}
+
 .ck-itools {
   display: flex;
   flex-wrap: wrap;

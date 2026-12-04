@@ -25,6 +25,7 @@ import { stepSections } from '@/lib/checklists/page'
 import { PREREQUISITE_PART } from '@/lib/checklists/progress/store'
 import { checklistPageStrings as s } from '@/lib/checklists/strings'
 import { formatAmount } from '@/lib/guides/display'
+import { fold } from '@/lib/text/fold'
 
 import { progressStrings as p } from './progress-strings'
 
@@ -949,6 +950,11 @@ function TotalSlot({ row, category }: { row: TotalRowView; category: string }) {
       data-steps={row.steps.join(' ')}
       {...(row.prerequisites?.length && { 'data-pre': row.prerequisites.join(' ') })}
       data-cat={category}
+      data-search={fold(
+        needOptions(row)
+          .map((option) => option.name)
+          .join(' '),
+      )}
     >
       <span className="ck-slot__w copywell" aria-hidden="true">
         {row.kind === 'item' && row.icon && <Picture image={row.icon} alt="" />}
@@ -996,6 +1002,12 @@ export function Totals({ view }: { view: ChecklistView }) {
     <div className="ck-pad">
       <h2 className="sr-only">{s.tabs.items}</h2>
       <p className="ck-text ck-intro">{s.totalsIntro}</p>
+      <label className="ck-search ck-find ck-isearch">
+        <span className="sr-only">{p.itemSearchLabel}</span>
+        {SEARCH_ICON}
+        <input type="search" placeholder={p.itemSearch} autoComplete="off" data-ck-iq />
+      </label>
+      <p className="sr-only" role="status" data-ck-istatus />
       <div className="ck-itools ck-js">
         <div className="ck-cats" role="group" aria-label={p.categories}>
           <button
@@ -1057,6 +1069,7 @@ export function Totals({ view }: { view: ChecklistView }) {
           )
         })}
       </div>
+      <p className="ck-empty" data-ck-iempty hidden />
     </div>
   )
 }
