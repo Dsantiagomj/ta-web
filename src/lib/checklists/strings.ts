@@ -342,6 +342,11 @@ export const checklistPageStrings = {
   /** Entre las opciones de una fila de Necesitarás: «Pandaburg o Pandapils». */
   needOr: 'o',
   prerequisiteNeeds: 'Objetos para los prerrequisitos',
+  /** El enlace de un prerrequisito a la guía o la página de logro que nombra. */
+  prerequisiteGuide: 'Guía',
+  prerequisiteOptional: 'Opcional',
+  /** El nivel que pide un prerrequisito, del final de su texto («Campesino nivel 100»). */
+  prerequisiteLevel: (level: string) => `Nivel ${level}`,
   /** Para qué prerrequisito es un objeto de los prerrequisitos. */
   prerequisiteFor: (text: string) => `Para «${text}»`,
   /** Una opción de «Necesitarás» cuyo objeto se borró de la base. */

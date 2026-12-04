@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   ChecklistHeader,
   ChecklistTabs,
+  Prerequisites,
   ProgressStrip,
   StepDetail,
   StepList,
@@ -334,6 +335,61 @@ describe('revisión de #119', () => {
     const row = html.match(/<li class="([^"]*ck-need[^"]*)"/)![1]
     expect(row).not.toContain('copyhost')
     expect(html.match(/<span class="copyhost ck-opt[ "]/g)).toHaveLength(2)
+  })
+
+  it('cada prerrequisito es una tarjeta: su casilla, su icono, su texto, «Opcional» y su guía', () => {
+    const view = {
+      prerequisites: {
+        intro: null,
+        notes: [],
+        needs: [],
+        groups: [
+          {
+            title: 'Logros previos',
+            rows: [
+              {
+                key: 'l10',
+                text: 'Isla de Otomaï: Logro "Altos vuelos", misión 1. (Opcional pero útil)',
+                zone: 'Isla de Otomaï',
+                title: 'Logro "Altos vuelos", misión 1',
+                detail: 'Útil',
+                optional: true,
+                icon: { kind: 'quest' },
+                href: '/altos-vuelos',
+              },
+              {
+                key: 'o4',
+                text: 'Minero y Alquimista nivel 40',
+                title: 'Minero y Alquimista',
+                detail: 'Nivel 40',
+                optional: false,
+                icon: { kind: 'jobs', jobs: ['minero', 'alquimista'] },
+              },
+            ],
+          },
+        ],
+      },
+    } as unknown as ChecklistView
+    const html = renderToStaticMarkup(<Prerequisites view={view} />)
+
+    // La casilla sigue guardando el progreso con la clave de Torre.
+    expect(html).toContain('data-pre-check="l10"')
+    expect(html).toContain('<label for="ck-pre-l10" class="ck-pre__body"')
+    expect(html).toContain('<span class="ck-pre__zone">Isla de Otomaï</span>')
+    expect(html).toContain(
+      '<span class="ck-pre__t">Logro &quot;Altos vuelos&quot;, misión 1</span>',
+    )
+    expect(html).toContain('<li class="ck-pre" data-optional="">')
+    expect(html).toContain('<span class="ck-pre__tag" aria-hidden="true">Opcional</span>')
+    expect(html).toMatch(
+      /<a class="ck-pre__guide hit-target" href="\/altos-vuelos"[^>]*target="_blank"/,
+    )
+    // Dos oficios, dos iconos en fila.
+    expect(html).toContain('data-n="2"')
+    expect(html).toContain('/img/game/oficios/minero.webp')
+    expect(html).toContain('/img/game/oficios/alquimista.webp')
+    // El contador del grupo lo rellena el progreso.
+    expect(html).toContain('data-ck-pg-n')
   })
 
   it('la pestaña de prerrequisitos sale aunque solo haya avisos', () => {

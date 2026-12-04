@@ -310,9 +310,36 @@ test.describe('página de una checklist', () => {
     await expect(panel.getByText(neb.intro)).toBeVisible()
     for (const group of neb.prerequisites) {
       await expect(panel.getByRole('heading', { name: group.title })).toBeVisible()
-      await expect(panel.getByText(group.rows[0]!.text)).toBeVisible()
+      // Cada prerrequisito es una tarjeta cuya casilla lleva el texto de Torre tal cual.
+      await expect(panel.getByRole('checkbox', { name: group.rows[0]!.text })).toBeVisible()
     }
+    // La tarjeta parte el texto: «Captura de almas» y, debajo, «Obligatorio».
+    const spell = panel.locator('.ck-pre', { hasText: 'Captura de almas' })
+    await expect(spell.locator('.ck-pre__t')).toHaveText('Captura de almas')
+    await expect(spell.locator('.ck-pre__d')).toHaveText('Obligatorio')
     await expect(page.getByRole('searchbox')).toBeHidden()
+  })
+
+  test('Prerrequisitos: pulsar la tarjeta la marca y el grupo cuenta los hechos', async ({
+    page,
+  }) => {
+    await page.goto(url)
+    await page.getByRole('tab', { name: /Prerrequisitos/ }).click()
+    const panel = page.getByRole('tabpanel', { name: /Prerrequisitos/ })
+    const group = panel.locator('.ck-pg', { hasText: neb.prerequisites[0]!.title })
+    const box = group.getByRole('checkbox', { name: neb.prerequisites[0]!.rows[0]!.text })
+    await expect(box).toBeEnabled()
+    await expect(group.locator('.ck-pg__n')).toHaveText('0/1')
+    // En cualquier punto de la tarjeta: aquí su icono, luego su centro.
+    await group
+      .locator('.ck-pre')
+      .first()
+      .click({ position: { x: 24, y: 24 } })
+    await expect(box).toBeChecked()
+    await expect(group.locator('.ck-pg__n')).toHaveText('1/1')
+    await group.locator('.ck-pre').first().click()
+    await expect(box).not.toBeChecked()
+    await expect(group.locator('.ck-pg__n')).toHaveText('0/1')
   })
 
   test('el buscador deja los pasos que tienen lo escrito, o el número', async ({ page }) => {

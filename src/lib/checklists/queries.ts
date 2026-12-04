@@ -11,7 +11,7 @@ import { compactChecklistData } from './compact'
 import { checklistDetails, type ChecklistDetails, type DetailsQuest } from './details'
 import type { ChecklistDoc, ChecklistTeaserDoc } from './list'
 import { quotedNames, type MentionTarget } from './mentions'
-import { relationId } from './relations'
+import { relationId, shown } from './relations'
 import type { SoulsReadData } from './souls'
 import {
   OBJECTIVE_REFERENCE,
@@ -180,20 +180,26 @@ function withSegmentGuides(checklist: Checklist, slugs: Map<number, string>): Ch
   }
 }
 
+/** Los nombres citados y, de los logros que nombran los prerrequisitos, su icono. */
+interface Mentions {
+  mentions: Record<string, MentionTarget>
+  achievementIcons: Record<string, Media>
+}
+
 /**
- * Lo que es cada nombre citado en el texto de los pasos (src/lib/checklists/mentions.ts): las
- * misiones y los logros con ese nombre, el del juego o el que corrigió Torre, y por cada tipo el
- * slug de su página publicada (null si no tiene, o si varios con ese nombre tienen una distinta).
- * Lo que Torre ocultó no cuenta.
+ * Lo que es cada nombre citado en el texto de los pasos y de los prerrequisitos
+ * (src/lib/checklists/mentions.ts): las misiones y los logros con ese nombre, el del juego o el
+ * que corrigió Torre, y por cada tipo el slug de su página publicada (null si no tiene, o si
+ * varios con ese nombre tienen una distinta). Lo que Torre ocultó no cuenta. De los logros de
+ * `iconNames` (los que citan los prerrequisitos) trae también su icono, con el de Torre encima.
  */
 async function readMentions(
   payload: Payload,
-  steps: NonNullable<Checklist['steps']>,
-): Promise<Record<string, MentionTarget>> {
-  const names = quotedNames(
-    steps.flatMap((step) => (step.segments ?? []).map((segment) => segment.text ?? '')),
-  )
-  if (names.length === 0) return {}
+  texts: string[],
+  iconNames: Set<string>,
+): Promise<Mentions> {
+  const names = quotedNames(texts)
+  if (names.length === 0) return { mentions: {}, achievementIcons: {} }
   const quoted = new Set(names)
   const where: Where = {
     or: [{ name: { in: names } }, { 'correction.name': { in: names } }],
@@ -220,7 +226,14 @@ async function readMentions(
   const questIds = all(questNames)
   const achievementIds = all(achievementNames)
 
-  const [guides, pages] = await Promise.all([
+  // El primer logro con cada nombre que cita un prerrequisito: el que da su icono.
+  const iconOf = new Map(
+    [...achievementNames].flatMap(([name, found]) =>
+      iconNames.has(name) ? [[found[0]!, name] as const] : [],
+    ),
+  )
+
+  const [guides, pages, withIcons] = await Promise.all([
     questIds.length
       ? payload.find({
           collection: 'quest-guides',
@@ -241,7 +254,23 @@ async function readMentions(
           ...visitor,
         })
       : { docs: [] },
+    iconOf.size
+      ? payload.find({
+          collection: 'achievements',
+          where: { id: { in: [...iconOf.keys()] } },
+          select: { icon: true, correction: true },
+          depth: 1,
+          pagination: false,
+          ...visitor,
+        })
+      : { docs: [] },
   ])
+  const achievementIcons: Record<string, Media> = {}
+  for (const doc of withIcons.docs) {
+    const icon = shown(doc)?.icon
+    const name = iconOf.get(doc.id)
+    if (name && icon && typeof icon === 'object') achievementIcons[name] = icon
+  }
   const guideOf = slugsBy(guides.docs, 'quest')
   const pageOf = slugsBy(pages.docs, 'achievement')
   const slugOf = (ids: number[], pagesBy: Record<number, string>) => {
@@ -259,7 +288,7 @@ async function readMentions(
       ...(achievement && { achievement: slugOf(achievement, pageOf) }),
     }
   }
-  return mentions
+  return { mentions, achievementIcons }
 }
 
 /**
@@ -436,6 +465,13 @@ export async function readChecklist(
   // Las misiones donde para algún paso, también las de «más paradas»: llevan ruta.
   const stopIds = ids(stopQuestIds(steps))
 
+  const prerequisiteTexts = (checklist.prerequisites?.groups ?? []).flatMap((group) =>
+    (group.rows ?? []).map((row) => row.text),
+  )
+  const stepTexts = steps.flatMap((step) =>
+    (step.segments ?? []).map((segment) => segment.text ?? ''),
+  )
+
   const [guides, pages, stops, questGraph, checklists, mentions, segmentGuides] = await Promise.all(
     [
       questIds.length
@@ -471,7 +507,11 @@ export async function readChecklist(
         : { docs: [] },
       readQuestGraph(payload, questIds),
       readChecklistNames(payload),
-      readMentions(payload, steps),
+      readMentions(
+        payload,
+        [...stepTexts, ...prerequisiteTexts],
+        new Set(quotedNames(prerequisiteTexts)),
+      ),
       readSegmentGuides(payload, steps),
     ],
   )
@@ -489,7 +529,7 @@ export async function readChecklist(
     questGraph,
     checklists,
     achievementPages: slugsBy(pages.docs, 'achievement'),
-    mentions,
+    ...mentions,
     stopQuests: Object.fromEntries(stops.docs.map((doc) => [doc.id, { stages: doc.stages }])),
     names: await readObjectiveNames(payload, stops.docs),
   })
