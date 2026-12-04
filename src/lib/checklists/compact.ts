@@ -11,6 +11,7 @@
 // - importSnapshot es de la importación, no de la página.
 // - De las misiones donde para un «Detente aquí», solo el tipo y el texto de sus objetivos.
 // - Las misiones de una fila de Necesitarás, solo por su ID: la página no las pinta.
+// - Los iconos de los logros que citan los prerrequisitos: Media recortado, como el resto.
 import type { Checklist, Quest } from '@/payload-types'
 
 import type { ChecklistData } from './page'
@@ -97,5 +98,8 @@ export function compactChecklistData<T extends ReadData>(data: T): T {
     checklist: compactChecklist(data.checklist),
     stopQuests: compactStops(data.stopQuests),
     ...(data.souls && { souls: compactValue(data.souls) as T['souls'] }),
+    ...(data.achievementIcons && {
+      achievementIcons: compactValue(data.achievementIcons) as T['achievementIcons'],
+    }),
   }
 }
