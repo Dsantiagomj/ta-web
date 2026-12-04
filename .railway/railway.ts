@@ -1,4 +1,14 @@
-import { database, defineRailway, github, preserve, project, ref, service } from 'railway/iac'
+import {
+  database,
+  defineRailway,
+  github,
+  image,
+  preserve,
+  project,
+  ref,
+  service,
+  volume,
+} from 'railway/iac'
 
 // Infraestructura como código de Railway (docs/legacy/infra.md). Railway no la lee al
 // desplegar: se aplica a mano, una vez por entorno, con `railway config plan` y
@@ -150,5 +160,26 @@ export default defineRailway((ctx) => {
     },
   })
 
-  return project('ta-web', { resources: [postgres, web, gameData] })
+  // Copias de la base: en Hobby, Railway no copia los volúmenes (las copias son del plan
+  // Pro). Cada día a las 05:30 UTC esta tarea guarda un pg_dump de la base en su propio
+  // volumen y borra los de más de dos semanas. La imagen oficial de Postgres 17 trae el
+  // pg_dump de la versión de la base. Restaurar: docs/legacy/infra.md («Database backups»).
+  const backups = volume('db-backups', { region: REGION })
+  const dbBackup = service('db-backup', {
+    source: image('postgres:17'),
+    start: [
+      "sh -c 'set -eu",
+      'f=/backups/ta-web-$(date -u +%Y%m%dT%H%MZ).dump',
+      'pg_dump "$DATABASE_URL" -Fc --no-owner --no-privileges -f "$f.part"',
+      'mv "$f.part" "$f"',
+      'find /backups -name "ta-web-*.dump" -mtime +13 -delete',
+      "ls -lh /backups'",
+    ].join('; '),
+    replicas: { [REGION]: 1 },
+    deploy: { cronSchedule: '30 5 * * *', restartPolicyType: 'NEVER' },
+    volumeMounts: { '/backups': backups },
+    env: { DATABASE_URL: ref(postgres, 'DATABASE_URL') },
+  })
+
+  return project('ta-web', { resources: [postgres, web, gameData, backups, dbBackup] })
 })

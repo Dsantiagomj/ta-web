@@ -285,3 +285,45 @@ describe.each(['dev', 'production'])('base de datos en %s', (environment) => {
     })
   })
 })
+
+describe('copias de la base', () => {
+  async function backupService(environment: string) {
+    const ctx = createRailwayContext({ environment } as RailwayContextInput)
+    const definition = await railway(ctx, project)
+    return (definition.resources ?? []).find(
+      (resource) => 'address' in resource && resource.address === 'service.db-backup',
+    ) as unknown as
+      | {
+          source?: { type: string; image?: string }
+          deploy: Record<string, unknown>
+          variables: Record<string, { type: string; resource?: string; output?: string }>
+          volumeAttachments?: Record<string, { volume: string; mountPath: string }>
+        }
+      | undefined
+  }
+
+  // En Hobby, Railway no hace copias de los volúmenes (son del plan Pro): una tarea diaria
+  // guarda un pg_dump de la base en su propio volumen y borra los de más de dos semanas.
+  it('producción guarda un pg_dump diario en su propio volumen', async () => {
+    const job = await backupService('production')
+
+    expect(job, 'falta el servicio db-backup').toBeDefined()
+    expect(job?.source).toMatchObject({ type: 'image', image: 'postgres:17' })
+    expect(job?.deploy.cronSchedule).toBe('30 5 * * *')
+    expect(job?.deploy.restartPolicyType).toBe('NEVER')
+    expect(job?.deploy.startCommand).toMatch(/pg_dump "\$DATABASE_URL" -Fc/)
+    expect(job?.deploy.startCommand).toMatch(/-mtime \+13 -delete/)
+    expect(job?.variables.DATABASE_URL).toEqual({
+      type: 'reference',
+      resource: 'database.Postgres',
+      output: 'DATABASE_URL',
+    })
+    expect(job?.volumeAttachments).toEqual({
+      'db-backups': expect.objectContaining({ volume: 'volume.db-backups', mountPath: '/backups' }),
+    })
+  })
+
+  it('dev no la tiene: su base es una copia de producción', async () => {
+    expect(await backupService('dev')).toBeUndefined()
+  })
+})

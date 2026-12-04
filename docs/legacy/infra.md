@@ -112,6 +112,13 @@ Every variable the app reads goes in `.env.example` in the same PR (AGENTS.md). 
 - `main` is not protected: the Free plan has no protected branches (Launch allows 2, Scale 5). Point-in-time history on Free is 6 hours.
 - Each branch's pooled URL is `DATABASE_URL`; its direct URL is `DATABASE_URL_DIRECT`.
 
+### Database backups
+
+- Railway copies volumes only on the Pro plan, so the `db-backup` service in `.railway/railway.ts` (production only) does it: a cron at 05:30 UTC runs `pg_dump -Fc` of the `Postgres` database into its own volume `db-backups` (`/backups/ta-web-<UTC timestamp>.dump`) and deletes dumps older than 14 days.
+- A failed dump leaves no file (it writes `.part` first) and the run ends with an error in the service's deployments.
+- To restore, run a one-off command in the `db-backup` service with the dump you want, for example by setting its start command to `sh -c 'pg_restore --clean --if-exists --no-owner --no-privileges -d "$DATABASE_URL" /backups/<file>.dump'`, deploying it once, then putting the backup command back. Restoring overwrites the live data: stop Torre's edits first.
+- These copies live on Railway, next to the database. They cover mistakes in the data, not the loss of the Railway account.
+
 ### Cloudflare R2
 
 - Account `DSMJ`, bucket `ta-media-prod`, location ENAM.
