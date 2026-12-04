@@ -134,7 +134,7 @@ describe('dev', () => {
       'address' in resource ? resource.address : undefined,
     )
 
-    expect(addresses).toEqual(['service.web'])
+    expect(addresses).toEqual(['database.Postgres', 'service.web'])
   })
 
   it('no declara Umami: en dev la analítica está apagada', async () => {
@@ -262,6 +262,26 @@ describe('tarea semanal en producción', () => {
       type: 'reference',
       resource: 'service.web',
       output: 'GIT_COMMIT_SHA',
+    })
+  })
+})
+
+describe.each(['dev', 'production'])('base de datos en %s', (environment) => {
+  // La base vive en Railway junto a la web (antes, en Neon): Postgres 17, como la base local
+  // de `pnpm db:dev` y la de CI, en la región de la web.
+  it('declara un Postgres 17 en la región de la web', async () => {
+    const ctx = createRailwayContext({ environment } as RailwayContextInput)
+    const definition = await railway(ctx, project)
+    const db = (definition.resources ?? []).find(
+      (resource) => 'address' in resource && resource.address === 'database.Postgres',
+    ) as unknown as { engine: string; image: string; output: string; deploy?: unknown }
+
+    expect(db, 'falta la base Postgres').toBeDefined()
+    expect(db.engine).toBe('postgres')
+    expect(db.image).toBe('ghcr.io/railwayapp-templates/postgres-ssl:17')
+    expect(db.output).toBe('DATABASE_URL')
+    expect(db.deploy).toMatchObject({
+      multiRegionConfig: { 'us-east4-eqdc4a': { numReplicas: 1 } },
     })
   })
 })

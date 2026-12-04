@@ -1,4 +1,4 @@
-import { defineRailway, github, preserve, project, ref, service } from 'railway/iac'
+import { database, defineRailway, github, preserve, project, ref, service } from 'railway/iac'
 
 // Infraestructura como código de Railway (docs/legacy/infra.md). Railway no la lee al
 // desplegar: se aplica a mano, una vez por entorno, con `railway config plan` y
@@ -10,7 +10,7 @@ import { defineRailway, github, preserve, project, ref, service } from 'railway/
 // sección 9).
 
 const REPO = 'Dsantiagomj/ta-web'
-// US East (Virginia), junto a Neon en AWS us-east-1.
+// US East (Virginia).
 const REGION = 'us-east4-eqdc4a'
 
 const ENVIRONMENTS = ['dev', 'production'] as const
@@ -23,6 +23,16 @@ export default defineRailway((ctx) => {
     )
   }
   const dev = environment === 'dev'
+
+  // La base de datos, en el mismo proyecto que la web (antes estaba en Neon). Postgres 17,
+  // como la base local de `pnpm db:dev` y la de CI; la imagen de Railway por defecto es la 18.
+  // La web llega a ella por la red privada (${{Postgres.DATABASE_URL}}), sin salida que pagar.
+  const postgres = database('Postgres', 'postgres', {
+    image: 'ghcr.io/railwayapp-templates/postgres-ssl:17',
+    output: 'DATABASE_URL',
+    defaultMountPath: '/var/lib/postgresql/data',
+    region: REGION,
+  })
 
   const web = service('web', {
     // dev despliega cada push a main sin esperar a los checks de GitHub: el PR ya pasó
@@ -98,7 +108,7 @@ export default defineRailway((ctx) => {
 
   // dev lee las imágenes del bucket de producción con un token de solo lectura, así que no
   // puede crear media: la tarea semanal solo existe en producción.
-  if (dev) return project('ta-web', { resources: [web] })
+  if (dev) return project('ta-web', { resources: [postgres, web] })
 
   // La tarea semanal que trae de DofusDB los datos del juego (pnpm data:refresh, que deja su
   // fila en «Refrescos de datos»). Railway arranca el contenedor a su hora, corre el comando y
@@ -140,5 +150,5 @@ export default defineRailway((ctx) => {
     },
   })
 
-  return project('ta-web', { resources: [web, gameData] })
+  return project('ta-web', { resources: [postgres, web, gameData] })
 })
