@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:95683d9b6e4667181dc2e93d7601b6135c415cd367ed4faf3d87b97f0fb19336",
+  "pageVersion": "sha256:11deb941a8e259899ce697f2a0ff7f4e186a9d1f698f68a817a7667f9c681b2c",
   "claims": [
     {
       "id": "claim_d126db27b5074cfcafc8c6c0f8ae0195",
@@ -276,7 +276,7 @@
     },
     {
       "id": "claim_301ee80acad443f7baea4138b8d47681",
-      "statement": "The metalogros index is an optional catch-all route with no static params: the build renders none, the first visit generates and keeps it with a 600-second revalidate, and any longer address answers 404 through onlyIndex.",
+      "statement": "The metalogros index is an optional catch-all route with no static params: the build renders none, the first visit generates and keeps it with a 3600-second revalidate, and any longer address answers 404 through onlyIndex.",
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/index-route.ts#L1-L21",
@@ -284,7 +284,7 @@
         },
         {
           "resource": "repo://src/app/(frontend)/metalogros/%5B%5B...ruta%5D%5D/page.tsx#L16-L20",
-          "version": "repo-lines-v1:sha256:875c6e8b8633d622dff9cb50822c8ea74aed67497b1a0f1529e325fd16791a65:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZlNWRmYjE3NjE3MWZiYmMzOTJhNTU3NTViYmUyMDBhMjk0MTBiYTdjOGE0Njk2ZmExOWM2NDgwZTU0NWMxZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUyZGYzYjE2Mzc3ZWMxOTYxZjE2ZmFlZmYzMmI3YmRmMzQwY2VmOWQ1ODQ5MjQxMjEzZDc0ZjQ1ZmRjZjAxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGFjYTc0ZjBiZmZmN2VmOThiMWUxODExNDg3YTY1ODRlZDEwNjkzNTM4OWEwZTc3ODBkNzBlZTU3NTRmZjhhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzY5MGI0NTU0YjUzMzYzOWEzYTk0OTc4YTM3ZjQ5ZTcxODY5ZTNiZjBjNDVjZjRmOTY1ZjQ1MmIzY2QyNWE5MSJ9"
+          "version": "repo-lines-v1:sha256:cdd2d0241c4fe8311fb99418f605c58fcd3227a88780f21a12fc69d1921a7c9c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ1YzZiMDEyZDlhMjA2NzJkNDkwMGRmYmRjMjAzZDcxN2IwOGFkNTljZjliNGY3ZjNmODc2MDkwYmQwODRkZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUyZGYzYjE2Mzc3ZWMxOTYxZjE2ZmFlZmYzMmI3YmRmMzQwY2VmOWQ1ODQ5MjQxMjEzZDc0ZjQ1ZmRjZjAxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGFjYTc0ZjBiZmZmN2VmOThiMWUxODExNDg3YTY1ODRlZDEwNjkzNTM4OWEwZTc3ODBkNzBlZTU3NTRmZjhhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzY5MGI0NTU0YjUzMzYzOWEzYTk0OTc4YTM3ZjQ5ZTcxODY5ZTNiZjBjNDVjZjRmOTY1ZjQ1MmIzY2QyNWE5MSJ9"
         }
       ]
     },
@@ -301,6 +301,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-03T11:00:26.677Z"
+    "at": "2026-12-04T11:07:04.191Z"
   }
 }

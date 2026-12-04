@@ -28,6 +28,8 @@ sources:
     resource: repo://src/lib/derive/checklist.ts
   - id: openwiki-source-a0d227ecd2178cbf6eddd683
     resource: repo://src/lib/derive/weights.ts
+  - id: openwiki-source-6212fdd267ee82835596b325
+    resource: repo://tests/e2e/checklist-progreso.spec.ts
   - id: openwiki-source-593566627930c1980a42dd12
     resource: repo://tests/unit/checklist-progress-parity.test.ts
   - id: openwiki-source-627236609fa87eec0f2bab55
@@ -36,10 +38,10 @@ sources:
     resource: repo://tests/unit/checklist-progress-todos.test.ts
   - id: openwiki-source-55947691b7d12812838f6571
     resource: repo://tests/unit/checklist-progress.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Checklist progress engine
@@ -53,6 +55,8 @@ Members do not exist yet, so checklist progress lives in the visitor's browser. 
 | Derived data | `src/lib/derive/weights.ts`, `src/lib/derive/checklist.ts` | server, when the page data is built |
 
 `src/components/checklist/progress-ui.ts` binds them to a steps checklist page, and `souls-ui.ts` to a souls checklist page. What both share (safe `localStorage`, the toast, the backup, the dialogs and `paintProgressState`) lives in `progress-shared.ts`, loaded with them and never with the island. On every render both UIs call `paintProgressState(pct)`, which writes `data-ck-state` on `main.ck` from `progressState` (`src/lib/checklists/progress/state.ts`): `todo` at 0, `doing` between, `done` at 100. The checklist header's egg stays dim until `done` (see [Checklist page](checklist-page.md#one-color)); without JavaScript there is no attribute and the egg stays dim. Each island loads its UI with `import()` only on its own page (see [Checklist page](checklist-page.md) and [Souls checklist](souls-checklist.md)). The `/checklists` posters reuse the engine to paint a percentage per checklist (see [Checklists index](checklists-index.md)).
+
+**Marking a quest.** `markQuest` in `progress-ui.ts` saves the quest through `setQuest` and, when the visitor marks it (not unmarks) and reduced motion is off, sets `data-just` on the row for 700 ms (`FLASH_MS`): the row flashes and its tick pops (`ck-q-flash` and `ck-q-pop` in `checklist.css`), and the attribute is removed when the flash ends so a step shown again does not repeat it. A done quest looks achieved rather than dimmed: the site's former «done» green as its background, border and tick. Then the toast says ««<name>» hecha» or «sin hacer» with a «Deshacer» button (`createToast` in `progress-shared.ts` takes an optional `ToastAction`; clicking the button closes the toast and runs it). «Deshacer» puts back the progress from before the click, but only while the progress is still the one the click left: any other change (another click, a change or reset, or progress arriving from another tab through the `storage` event) calls `dropUndo`, which forgets the undo and hides the toast. When the write failed and the one-time «could not save» toast is showing, no undo toast replaces it, since undoing could not be saved either.
 
 ## The store
 

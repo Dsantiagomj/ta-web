@@ -14,6 +14,8 @@ sources:
     resource: repo://src/collections/revalidate-guides.ts
   - id: openwiki-source-a93f1ff2ed8916a30885274d
     resource: repo://src/collections/root-slug.ts
+  - id: openwiki-source-03c3a5f04c11ef281ccd09b3
+    resource: repo://src/components/dofus-admin/DofusCardPreview.tsx
   - id: openwiki-source-b450986b88b66a930e94b109
     resource: repo://src/globals/DofusGuidesIndex.ts
   - id: openwiki-source-98fb658ab637ba5e751fb194
@@ -30,6 +32,8 @@ sources:
     resource: repo://src/lib/dofus-guides/strings.ts
   - id: openwiki-source-66d7fca83a6f05e9ffb3f658
     resource: repo://src/lib/guides/slug.ts
+  - id: openwiki-source-01f990e0303471b855257171
+    resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-923f2de442e5ba235acca1ce
     resource: repo://tests/integration/dofus-guides.test.ts
   - id: openwiki-source-17fc3d83b00f0267e2dab471
@@ -38,10 +42,10 @@ sources:
     resource: repo://tests/unit/dofus-guides-index-global.test.ts
   - id: openwiki-source-bf9fb1ff7357ca38b1ad1283
     resource: repo://tests/unit/revalidate-guides.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Dofus guide data model
@@ -57,7 +61,7 @@ The collection follows the rules of the other editorial collections (see [Collec
 - **Drafts** with up to 50 versions per document (`versions: { drafts: true, maxPerDoc: 50 }`).
 - **Access**: `readPublishedOrAll` (panel users read drafts, visitors only `_status: published`); create and update need a panel user. Delete is `adminOrNotImported('importSnapshot')`: an admin deletes any guide, an editor only one the import did not create; a duplicate drops `importSnapshot` and `originalUrl` (`clearOnDuplicate`), so the copy is the editor's. A `beforeDelete` hook (`refuseReferencedDelete('dofus-guides')`) refuses to delete a guide a checklist points at. See [Admin panel](../cms/admin-panel.md).
 - **Locked fields**: the Dofus item (`dofus`) and `order` take `lockedOnceSet`: anyone fills them while empty, only an admin changes a saved value.
-- **Preview**: `livePreview` with a 390 × 844 "Móvil" breakpoint and `preview`, both through `guidePreviewUrl`, the same `/vista-previa` route as quest guides.
+- **Preview**: `pagePreview`, with the «Móvil», «Tableta» and «Escritorio» live preview sizes and `preview`, both through `guidePreviewUrl`, the same `/vista-previa` route as quest guides.
 - **Default order**: `order`. The default columns are name, order, state, status and updated date.
 
 Two states matter and they are different things. `_status` (draft or published) is Payload's version status. `state` (`published` or `preparing`, the shared `stateField` from `src/collections/achievement-fields.ts`) is Torre's: a Dofus "En preparación" has a card on the index and an entry in the menu, but no page and no link.
@@ -83,10 +87,17 @@ Two states matter and they are different things. `_status` (draft or published) 
 | `videoPoster` | upload to `media` | The video's poster, stored in Media so the page never fetches it from YouTube |
 | `checklist` | group of `name` and `url` | The checklist card on the page; `url` is validated by `validateOptionalUrl` |
 | `importSnapshot` | json, hidden | What the import last wrote per field, so a rerun never overwrites Torre's edits (see [Dofus guides import](../data/dofus-guides-import.md)). Only an admin can change it (`importMarkerAccess`), so an editor cannot empty it to delete an imported guide |
-| `originalUrl` | text | The Squarespace URL, in the sidebar |
+| `originalUrl` | text | The Squarespace URL, folded in «Datos técnicos: enlace antiguo» in the «Ajustes» tab |
 | `contentUpdatedAt` | date, hidden | When a panel user last published a content change (`trackContentDate`); the page's «Actualizado el» date (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)) |
 
-The form arranges these fields in three unnamed tabs, which only order the form: «Contenido» (intro, parts, body and outro), «Ficha» (level, tag, color, egg, prerequisites, rewards, aliases, checklist, video and poster) and «Necesitarás». The Dofus item, name, slug, state and order sit above the tabs.
+The form starts with the `DocContext` card («Guía de Dofus» and a link to its page) and then the Dofus item and name; the state and slug sit in the sidebar. The rest goes in four unnamed tabs, which only order the form, each with a help line under its name:
+
+- «Contenido»: intro, parts, body and outro, in the order the page reads.
+- «Ficha y tarjeta»: `DofusCardPreview` on top, the `/guias-dofus` card as it will look with the egg glow in the chosen color, the name, level and tag (it does not draw the egg); then level, tag and color in one row, egg, prerequisites, rewards, aliases, checklist, video and poster.
+- «Necesitarás».
+- «Ajustes»: `order`, and `originalUrl` folded in «Datos técnicos: enlace antiguo».
+
+An achievement part's «Qué misiones enseña» choice (`pageQuests`) is drawn with `OptionCards`, two cards that say what each option does; it stores the same checkbox. See [Panel dashboard and editing aids](../cms/panel-editing-aids.md#the-writing-kit).
 
 ### Necesitarás groups
 
@@ -108,14 +119,14 @@ Before migration `20261114_163904_needs_group_select` the group name was free te
 | Block | Holds | Example |
 |---|---|---|
 | `dofusAchievement` | a required `achievement` (an achievement page), a `note`, and the own quest fields below | A single achievement with its quests |
-| `dofusMetalogro` | a required `name` and an array of `achievements`, each with a `note` and the own quest fields | "Un comienzo ejemplar" in the Plateado |
+| `dofusMetalogro` | a required `name` and an array of `achievements`, each with a `note` and the own quest fields. The panel calls it «Grupo de logros» so it is not confused with the metalogros of the menu, which have their own page; the slug stays | "Un comienzo ejemplar" in the Plateado |
 | `dofusQuests` | an optional `title` and an array of `quests`, each with a quest guide, a `title` (empty means the guide's title), a `link` and a `note`; a row needs its guide or, when it is not a quest, Torre's text (`validateLooseQuest`) | "También algunas misiones random" |
 | `dofusQuest` | one required quest guide, a `title` and a `note` | A quest that is a step on its own, such as the Nebuloso's gods |
 | `dofusNote` | required rich `text` | One of Torre's tips between achievements |
 
 Each achievement (alone or in a metalogro) carries `ownQuestFields`:
 
-- `pageQuests` («Misiones de su página de logro»), checked by default: the quests come from the achievement page, where they are edited.
+- `pageQuests` («Qué misiones enseña», two option cards; «Las de su página de logro» by default): the quests come from the achievement page, where they are edited.
 - `ownQuests` («Tus misiones»), shown only when `pageQuests` is unchecked: Torre's rows in his order, each with a required localized `title` as he wants it shown («La fatalidad - El destino - La rivalidad»), the quest `guides` it links (several when he joins alternatives) and a `note`. Unchecked with no rows means no quests. They count in the guide's and the index's figures.
 - `link`: his link to the achievement on his old site (`/en-marcha-hacia-la-aventura`), used while the achievement page is «En preparación».
 
@@ -133,7 +144,7 @@ Dofus guides share `/<slug>` with quest guides, achievement pages, metalogros, c
 
 ## Cache and revalidation
 
-Every reader of Dofus guide data caches it under the `dofus-guides` tag with a 600-second `revalidate` (`DOFUS_GUIDES_TAG` and `DOFUS_GUIDES_REVALIDATE` in `src/lib/dofus-guides/cache.ts`): the guide pages, the index and the header menu. The hooks in `src/collections/revalidate-guides.ts` expire it whenever something a Dofus guide shows changes:
+Every reader of Dofus guide data caches it under the `dofus-guides` tag for a day (`DOFUS_GUIDES_TAG`, and `DOFUS_GUIDES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`, in `src/lib/dofus-guides/cache.ts`): the guide pages, the index and the header menu. The hooks in `src/collections/revalidate-guides.ts` expire it whenever something a Dofus guide shows changes:
 
 | Saved or deleted | Tags expired |
 |---|---|
@@ -143,7 +154,7 @@ Every reader of Dofus guide data caches it under the `dofus-guides` tag with a 6
 | An achievement page or a metalogro | `achievement-pages`, `guide-pages`, `dofus-guides` and `checklists` |
 | A checklist | `checklists` and `dofus-guides` (a Dofus guide links its checklist once it is published) |
 
-The hooks run on drafts too, which is cheap and also covers unpublishing. Outside a Next request (the import, scripts, tests) `revalidateTag` throws a "static generation store missing" invariant, which `expire` ignores. Writes made outside the server, such as the import, show within ten minutes.
+The hooks run on drafts too, which is cheap and also covers unpublishing. Outside a Next request (the import, scripts, tests) `revalidateTag` throws a "static generation store missing" invariant, which `expire` ignores. Writes made outside the server, such as the import, show within a day or at the next deploy.
 
 ## Migrations
 

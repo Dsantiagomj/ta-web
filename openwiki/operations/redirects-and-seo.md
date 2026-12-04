@@ -32,6 +32,8 @@ sources:
     resource: repo://src/lib/admin/slug.ts
   - id: openwiki-source-2ce84534e6026072681beb8b
     resource: repo://src/lib/dev-gate/robots.ts
+  - id: openwiki-source-5439148ebc92dee697c9d9aa
+    resource: repo://src/lib/guides/cache.ts
   - id: openwiki-source-5b8e10db0e9c77418822b1a4
     resource: repo://src/lib/redirects/cache.ts
   - id: openwiki-source-ccfbe498557680796b2d7513
@@ -70,6 +72,8 @@ sources:
     resource: repo://tests/integration/lost-letter-slugs.test.ts
   - id: openwiki-source-a1af73d9f0a035c2bd1e32e3
     resource: repo://tests/integration/slug-redirects.test.ts
+  - id: openwiki-source-d00bc1a8220306cbef7cfd3d
+    resource: repo://tests/unit/blocked-crawlers-proxy.test.ts
   - id: openwiki-source-3d30092a8434bc7a5696b17c
     resource: repo://tests/unit/canonical-host-proxy.test.ts
   - id: openwiki-source-ce5bd0fd9f05fa81040e778e
@@ -88,10 +92,10 @@ sources:
     resource: repo://tests/unit/slug-redirects.test.ts
   - id: openwiki-source-bdd83d0bfa58ad00bbe25676
     resource: repo://tests/unit/stub-redirects.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Legacy redirects, sitemap and robots.txt
@@ -188,7 +192,7 @@ The legacy table is code; slugs Torre changes after cutover live in data. When a
 
 - **Recording a move.** Each of those collections runs `trackSlugMove` (`beforeChange`) and `applySlugMove` (`afterChange`) from `src/collections/slug-redirects.ts`. `trackSlugMove` reads the stored row, which holds the published version (saving a draft only writes versions), and `slugMove` reports a move only when the save publishes with a slug different from the one that was published; a draft or a page never published has no address to keep. `applySlugMove`, after a publish, deletes any row whose `from` is the page's new slug (a page that publishes an old address takes it back) and, for a move, creates or updates the row `from: old, to: new` with `auto: true`. An old address that can no longer redirect (now a site route, or answered first by the legacy table) is skipped and never blocks publishing.
 - **The collection.** `redirects` (`src/collections/Redirects.ts`, «Redirecciones» in «Ajustes») lets Torre see and edit the rows; anyone reads it, panel accounts write it. `validateRow` lowercases both slugs, rejects an invalid slug or one the legacy table owns (`redirectProblem`), rejects a loop, rejects a `from` that a published page still uses (the page would always win), and shortens the target to the end of any chain (`chainEnd`: A → B with B → C is saved as A → C). `collapseChains` then points rows that led to this row's `from` at its `to`, so the table has no chains. Every change expires the `redirects` cache tag.
-- **Answering.** `/[slug]` consults the table last, only when nothing published has that slug: `redirectOrNotFound` (`src/app/(frontend)/[slug]/redirect-data.ts`) reads all rows as a visitor through `unstable_cache` under the `redirects` tag (600-second `revalidate`), follows the chain with `redirectTarget` (null on a loop), and calls `permanentRedirect` (308) to `/<target>`, or `notFound()`. So an old row never hides a page. See [Request pipeline](../architecture/request-pipeline.md).
+- **Answering.** `/[slug]` consults the table last, only when nothing published has that slug: `redirectOrNotFound` (`src/app/(frontend)/[slug]/redirect-data.ts`) reads all rows as a visitor through `unstable_cache` under the `redirects` tag (`REDIRECTS_REVALIDATE`, one day), follows the chain with `redirectTarget` (null on a loop), and calls `permanentRedirect` (308) to `/<target>`, or `notFound()`. So an old row never hides a page. See [Request pipeline](../architecture/request-pipeline.md).
 
 ## Slugs that lost a letter
 
@@ -209,11 +213,13 @@ The delta import follows these `redirects` rows from each Squarespace slug to it
 
 Each page carries `lastModified` from its `updatedAt`. An index's date is the latest change among what it shows, its «En preparación» cards included because they appear on it (achievement pages count only when they belong to a metalogro; the Dofus index also counts its introduction global, `dofus-guides-index`). The home page's date is the latest of the guides and the three indexes. An index with nothing to show has no date.
 
-`readSitemapData` (`src/lib/seo/read-sitemap.ts`) reads as an anonymous visitor (`overrideAccess: false`, `draft: false`, `_status: published`), selecting only slugs, dates, states and the achievement page's group. The read is wrapped in `unstable_cache` tagged `guide-pages`, `achievement-pages`, `dofus-guides`, `checklists` and `pages` with the guide pages' 600-second `revalidate`, so a publish in the panel expires it and writes outside the panel show within ten minutes. Drafts, the panel, the API, the `/sistema` catalog and the preview route are never listed.
+`readSitemapData` (`src/lib/seo/read-sitemap.ts`) reads as an anonymous visitor (`overrideAccess: false`, `draft: false`, `_status: published`), selecting only slugs, dates, states and the achievement page's group. The read is wrapped in `unstable_cache` tagged `guide-pages`, `achievement-pages`, `dofus-guides`, `checklists` and `pages` with the guide pages' `revalidate` (`GUIDE_PAGES_REVALIDATE`, one day), so a publish in the panel expires it and writes outside the panel show within a day. Drafts, the panel, the API, the `/sistema` catalog and the preview route are never listed.
 
 ## `robots.txt`
 
-`robotsFor(env)` (`src/lib/dev-gate/robots.ts`, served by `src/app/robots.ts`) disallows everything in dev. Elsewhere it allows everything except `/admin` and points at `<public origin>/sitemap.xml`. In production `siteUrl` throws without `NEXT_PUBLIC_SITE_URL` instead of announcing localhost.
+`robotsFor(env)` (`src/lib/dev-gate/robots.ts`, served by `src/app/robots.ts`) disallows everything in dev. Elsewhere it allows everything except `/admin`, adds a second rule that disallows everything for the crawlers in `BLOCKED_CRAWLERS` (AhrefsBot, Amazonbot, GPTBot, SemrushBot, Bytespider, DotBot and PetalBot: third-party SEO tools and model-training scrapers that bring no visits and cost server time; search engines are not on the list), and points at `<public origin>/sitemap.xml`. In production `siteUrl` throws without `NEXT_PUBLIC_SITE_URL` instead of announcing localhost.
+
+`robots.txt` only stops crawlers that read it, so the proxy also turns the others away. Its first check, before any redirect, is `isBlockedCrawler`: a user agent matching any `BLOCKED_CRAWLERS` name, ignoring case, gets an empty 403 with `Cache-Control: private, no-store` on every path, the API and static files included, except `/robots.txt`, which stays readable because it is where they are told not to come in. A request without a user agent passes, since Railway's CDN revalidates pages that way, and so do search engines and browsers. In dev the `noindex` header is added on top as usual (see [Dev environment: public, never indexed](dev-gate.md)).
 
 The home page also sets its canonical URL to `/`, without the query string.
 
@@ -227,7 +233,8 @@ The home page also sets its canonical URL to `/`, without the query string.
 - `tests/integration/lost-letter-slugs.test.ts`: the report without changes, hand-picked slugs not listed, a conflict with another page, a published page republished with a redirect from its old slug, a row to the old slug repointed, a never-published draft left alone, a pending draft changed, a metalogro changed without a row, `--only`, and a rerun changing nothing.
 - `tests/unit/slug-redirects.test.ts` and `tests/integration/slug-redirects.test.ts`: following chains and loops, row validation, when a save moves an address, and the hooks writing, updating and releasing rows on real publishes.
 - `tests/unit/sitemap.test.ts`: the entries (home, indexes, published pages), drafts and «En preparación» left out, no panel or API, per-page and per-index dates, no table sources, no duplicates.
-- `tests/unit/robots.test.ts`: `robotsFor` in and out of dev, the sitemap pointer and the production failure without `NEXT_PUBLIC_SITE_URL`.
+- `tests/unit/robots.test.ts`: `robotsFor` in and out of dev, the blocked crawlers' rule, the sitemap pointer and the production failure without `NEXT_PUBLIC_SITE_URL`.
+- `tests/unit/blocked-crawlers-proxy.test.ts`: `isBlockedCrawler` (case-insensitive match, search engines, browsers and requests without a user agent let through) and the proxy's uncached 403, also on the API and files, with `robots.txt` still served and nothing changed for anyone else.
 - `tests/e2e/redirecciones.spec.ts`: a hub's 301, a metalogro landing on its panel, a published stub's 301 since the cutover, a stub Torre filled as a guide waiting for its guide, the 410 page, a stub with no page (410) and one whose page is in preparation (404), `/sitemap.xml` without drafts, the panel or the API, `robots.txt` pointing at the sitemap, the home page's canonical URL, and a changed slug answering a 308 to its new address, which opens its page.
 
 ## Related pages

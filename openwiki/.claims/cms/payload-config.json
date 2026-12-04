@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cb22648571e998bd4ab0fcd9ba2ed80ca41342fe1074726fc8763f0613130156",
+  "pageVersion": "sha256:cc5c45c054e06eb24d4fe2558dcdf23b9ab1ad791375594335bbf29b2613a86d",
   "claims": [
     {
       "id": "claim_35fde34cdf674edca408fee7ff5d2483",
@@ -54,11 +54,11 @@
     },
     {
       "id": "claim_0788bbcfc16141f2be648685d5c9d452",
-      "statement": "The generated admin import map registers the project's QuestAutofill, SummaryNote, QuestContext, QuestPickButton, DofusDbNote and DofusDbFill components, the panel components from src/components/admin including the validated text fields, GameDataRefresh, ZoneBackgroundButton, TablePaste, PanelNav, the list cells and the achievement route editor, the Lexical rich text field, cell, diff and client feature components including BlocksFeatureClient, Payload's CollectionCards and the S3 client upload handler.",
+      "statement": "The generated admin import map registers the project's QuestAutofill, SummaryNote, QuestContext, QuestPickButton, DofusDbNote and DofusDbFill components, the panel components from src/components/admin including the validated text fields, GameDataRefresh, ZoneBackgroundButton, TablePaste, PanelNav, the list cells, the achievement route editor and the writing kit, the per-collection previews of the checklist, Dofus guide, metalogro, page, site copy and quest forms, the Lexical rich text field, cell, diff and client feature components including BlocksFeatureClient, Payload's CollectionCards and the S3 client upload handler.",
       "evidence": [
         {
-          "resource": "repo://src/app/(payload)/admin/importMap.js#L1-L132",
-          "version": "repo-lines-v1:sha256:a5cf26dd293604b261ecec680d1eddf747257a2ed38dc3081b988eb7d5b74be6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjOGJhZThiZjUwODBkZTMzNDdkNWQ1ZTc0NDQzNzk5NmMzZTEzN2VmYzQ3OTZhNGZmMTUzYTY0OTA2ZWQwYjljIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/(payload)/admin/importMap.js#L1-L160",
+          "version": "repo-lines-v1:sha256:f5055a92cd09d3b25697e7863bf980ba72f567757c3749725bcb6e6e29aa1993:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjOGJhZThiZjUwODBkZTMzNDdkNWQ1ZTc0NDQzNzk5NmMzZTEzN2VmYzQ3OTZhNGZmMTUzYTY0OTA2ZWQwYjljIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -198,11 +198,11 @@
     },
     {
       "id": "claim_4426e8f03fef4e788c10566c2a9e2038",
-      "statement": "The game data refresh endpoint POST /api/game-data/refresh answers 401 without a user and 403 for a non-admin, starts the refresh in the server process and reports a refresh already running instead of starting another.",
+      "statement": "The game data refresh endpoint POST /api/game-data/refresh answers 401 without a user and 403 for a non-admin, starts the refresh in the server process and answers 202, reports a refresh already running with 409 instead of starting another, and after the run ends expires the pages that show game data inside Next's after().",
       "evidence": [
         {
-          "resource": "repo://src/endpoints/game-data-refresh.ts#L1-L51",
-          "version": "repo-lines-v1:sha256:ee2d97ddcbf865c52c73d4d9404d3828cd6259f67113ba2a1acdf9b124a55dbe:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwY2I4OTMxNTNkMDhkYTU1MzdmZjg5ZGY4MjQ4YTU4ZWZmMjlkMjkyZDhhOWQ3NjNiMTg2MzMxMmYxYThlMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/endpoints/game-data-refresh.ts#L1-L64",
+          "version": "repo-lines-v1:sha256:98e0c5010526d8f20b180da376e5a121536e76c5bceb1f17901134301f4e8844:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2QzMDg3NTMxMDFmODA5YzQxZGQyMTc0M2ZmYWI1MWVjNTFhOGI2MGNkYzlmODQyMWIxNWM1ZWZkYzNhZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -229,10 +229,20 @@
           "version": "repo-lines-v1:sha256:2992f53a3377f14ca1b6745e5a4f18550b4b6d10625cb1eaa629961fc99a1581:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwY2I4OTMxNTNkMDhkYTU1MzdmZjg5ZGY4MjQ4YTU4ZWZmMjlkMjkyZDhhOWQ3NjNiMTg2MzMxMmYxYThlMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_ceae8423ea6e4c80ac8264b747341506",
+      "statement": "custom.scss pulls in one Sass partial per part of the panel with @use, including _panel-writing, _panel-dofus, _panel-metalogro, _panel-pages, _panel-game-data and _panel-checklist for the writing kit and its previews.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(payload)/custom.scss#L1-L11",
+          "version": "repo-lines-v1:sha256:fe7d3f2f5c8e76f44a0bb0661ffcf47ed7f1bb4ca60335950c52d39e9bfe072a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5MjNhNjFiY2NkMDNlNWEzMTBmZmZiYjUyM2E3NTI2MzJlNzZjZjQwZDRhMGY5YWMzYWFlNmY2NGZlZDBmOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1ODQ4ZmIxNWE0ZTY0MzFmNTBiY2MxNGNmYjZlZjIxYWI5ZjUxMjM3NmFjODVlNWQ4OTY0M2RkZGJjZDVjNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyYzUyODE0NDY4MWEyMjRlOTEyOTFlYjU5YzVlMzcxY2M3YWZhYmYzMWYxYWY3MmFlNzg1NGYxOGFlYWIzZWUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-03T11:00:26.677Z"
+    "at": "2026-12-04T11:07:04.191Z"
   }
 }

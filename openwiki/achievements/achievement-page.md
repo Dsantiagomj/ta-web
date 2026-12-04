@@ -32,6 +32,8 @@ sources:
     resource: repo://src/components/game/PageEnhancements.tsx
   - id: openwiki-source-2a67994ef743619f0decb35a
     resource: repo://src/components/site/Breadcrumb.tsx
+  - id: openwiki-source-34975589d0e682c3e93c6920
+    resource: repo://src/endpoints/game-data-refresh.ts
   - id: openwiki-source-014c13a445f559e314d219dd
     resource: repo://src/lib/achievements/cache.ts
   - id: openwiki-source-6c5141b803eb1f150eb8e36d
@@ -48,16 +50,18 @@ sources:
     resource: repo://src/lib/guides/dungeon-bosses.ts
   - id: openwiki-source-e103be6c7e1a74cdcb0bea91
     resource: repo://src/lib/guides/dungeons.ts
+  - id: openwiki-source-01f990e0303471b855257171
+    resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-0ea598c55dee67445d1c39bb
     resource: repo://src/lib/zones/background.ts
   - id: openwiki-source-1f65cb688406ef2eb6ebe494
     resource: repo://tests/e2e/logro.spec.ts
   - id: openwiki-source-cc77052249edc8dcdc9064fb
     resource: repo://tests/unit/achievement-page.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Achievement page
@@ -83,9 +87,9 @@ An achievement page in state `preparing` has no public page: the query filters i
 
 ## Loading and caching
 
-The public `/<slug>` page is ISR: it is generated on the first visit and regenerated at most every 10 minutes or when a save expires its tags, and it never reads the request (see [Request pipeline](../architecture/request-pipeline.md)).
+The public `/<slug>` page is ISR: it is generated on the first visit and regenerated at most every hour (`revalidate = 3600`, the time Railway's CDN also keeps its HTML) or when a save expires its tags, and it never reads the request (see [Request pipeline](../architecture/request-pipeline.md)).
 
-`loadAchievementPage` (`src/app/(frontend)/[slug]/achievement-data.ts`) is wrapped in React `cache`, so the page and its metadata share one read per request. It reads only published pages, through `unstable_cache` with the `achievement-pages` tag and a 600-second `revalidate` (`src/lib/achievements/cache.ts`).
+`loadAchievementPage` (`src/app/(frontend)/[slug]/achievement-data.ts`) is wrapped in React `cache`, so the page and its metadata share one read per request. It reads only published pages, through `unstable_cache` with the `achievement-pages` tag and a one-day `revalidate` (`ACHIEVEMENT_PAGES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE` from `src/lib/site/data-cache.ts`, in `src/lib/achievements/cache.ts`). Regenerating the page every hour only rereads that cache, so Postgres gets no query while nobody publishes.
 
 The preview has its own loader in `src/app/(frontend)/vista-previa/[slug]/preview-data.ts`: with a panel session it calls `readAchievement(slug, { preview: { user } })` without the cache, so it gets the latest draft, including pages in `preparing`, and `hydrateAchievement(stored, true)` marks it as a preview. Without a session there is nothing to show and the route answers 404.
 
@@ -108,7 +112,7 @@ The preview has its own loader in `src/app/(frontend)/vista-previa/[slug]/previe
 - Saves and deletes of `quest-guides` and `media` expire `guide-pages`, `achievement-pages`, `dofus-guides`, `checklists` and `pages`. A published guide makes its quest card a link on the achievement page, on the Dofus guide and on the checklist, and a media file is an icon or a render on all of them and a screenshot on standalone pages.
 - Saves and deletes of `achievement-pages` and `achievement-groups` expire the same four tags: a guide shows its achievement page in its breadcrumb and "Misión 2 de 3", a Dofus guide lists each achievement's quests, and a checklist links each achievement.
 
-Outside a Next request (scripts, the import, tests) `revalidateTag` throws a "static generation store missing" invariant; `expire` ignores that one error and rethrows any other. Writes made outside the server show within the 10-minute `revalidate`.
+Outside a Next request (scripts, the import, tests) `revalidateTag` throws a "static generation store missing" invariant; `expire` ignores that one error and rethrows any other. Writes made outside the server show within the one-day data cache, or at the next deploy, which starts with an empty cache. A «Corrección de Torre» saved in the panel and the panel's «Traer ahora» refresh expire the game-data pages, this one included, through `revalidateGameData` (see [Torre corrections](../data/torre-corrections.md)).
 
 ## The view model
 

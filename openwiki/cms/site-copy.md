@@ -10,6 +10,8 @@ sources:
     resource: repo://src/app/(frontend)/site-data.ts
   - id: openwiki-source-153285322f1fa0bfb7572570
     resource: repo://src/collections/delete-guard.ts
+  - id: openwiki-source-677095b92435a5eb2c7e3b19
+    resource: repo://src/components/page-admin/CopyDefaultDescription.tsx
   - id: openwiki-source-39afe86b52965c905da37bef
     resource: repo://src/components/site/nav.ts
   - id: openwiki-source-235314341fcbbcc37ee21742
@@ -36,6 +38,10 @@ sources:
     resource: repo://src/lib/site-copy/resolve.ts
   - id: openwiki-source-4cd5acba535d7e293dbbf2dd
     resource: repo://src/lib/site-copy/seed.ts
+  - id: openwiki-source-c6f871d2b26d6b93ac1d6d39
+    resource: repo://src/lib/site-copy/strings.ts
+  - id: openwiki-source-01f990e0303471b855257171
+    resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-45d3a3fa020aa956d217eed4
     resource: repo://tests/e2e/panel-textos.spec.ts
   - id: openwiki-source-6d5181f8350df174de7a3fa0
@@ -50,10 +56,10 @@ sources:
     resource: repo://tests/unit/site-copy-seed.test.ts
   - id: openwiki-source-a725082c4dfc2b9a4d985fd5
     resource: repo://tests/unit/site-copy.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Site settings, index texts and navigation
@@ -70,7 +76,7 @@ All three sit in the panel's «Ajustes» group, which the panel menu shows as th
 
 ## The fields
 
-Every text field comes from `copyField(name, label, default)`: a localized `text` or, for long copy, `textarea`, whose `defaultValue` is the built-in text from `src/lib/site-copy/defaults.ts`. A new document therefore opens with the text the site already shows, and Torre edits it in place.
+Every text field comes from `copyField(name, label, default)`: a localized `text` or, for long copy, `textarea`, whose `defaultValue` is the built-in text from `src/lib/site-copy/defaults.ts`. A new document therefore opens with the text the site already shows, and Torre edits it in place. Under each field, `CopyDefaultDescription` (`src/components/page-admin/CopyDefaultDescription.tsx`) repeats the field's help and says which text the site shows: «Por defecto: «…»» when the field is empty, «Es el texto por defecto.» when it matches, or «Cambiado.» with a «Volver al texto por defecto» button that empties the field.
 
 «Ajustes del sitio» has three unnamed tabs:
 
@@ -80,7 +86,7 @@ Every text field comes from `copyField(name, label, default)`: a localized `text
 
 «Portada e índices» has one named tab per page:
 
-- `home`: eyebrow, title, lead and question of the hero, the «Áreas» texts (quests, Dofus, checklists, classes, dungeons), the guided tour's title, lead, steps and «more» link, the checklists section and the author section (see [Home page](../frontend/home-page.md)).
+- `home`: eyebrow, title, lead and question of the hero, the «Áreas» texts (quests, Dofus, checklists, classes, dungeons), the guided tour's title, lead, steps and «more» link, the checklists section and the author section (see [Home page](../frontend/home-page.md)). Each of the areas, tour, checklists and author groups carries a help line that says which part of the home page it writes.
 - `metalogros`: title, lead and an `seo` group (title and description).
 - `dofusGuides`: eyebrow, title and `seo`.
 - `checklists`: eyebrow, title, lead, the message shown with no checklist, and `seo`.
@@ -98,7 +104,7 @@ The delete guard counts `ogImage` as a use of its image, so an image set as the 
 
 So clearing a field in the panel brings back the built-in text rather than an empty heading.
 
-`src/app/(frontend)/site-data.ts` wraps both reads in `unstable_cache` under the `site-copy` tag with a 600-second `revalidate` (`src/lib/site-copy/cache.ts`), as `loadSiteSettings` and `loadIndexTexts`; `loadNavigation` does the same for «Navegación» (see below). Writes made outside the server, such as the seed script, show within those ten minutes.
+`src/app/(frontend)/site-data.ts` wraps both reads in `unstable_cache` under the `site-copy` tag with `SITE_COPY_REVALIDATE` (`src/lib/site-copy/cache.ts`), which is `DATA_CACHE_REVALIDATE`, one day, as `loadSiteSettings` and `loadIndexTexts`; `loadNavigation` does the same for «Navegación» (see below). Writes made outside the server, such as the seed script, show within a day or at the next deploy.
 
 ## Where the site uses them
 

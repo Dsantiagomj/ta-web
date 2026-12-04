@@ -14,14 +14,20 @@ sources:
     resource: repo://src/collections/field-tabs.ts
   - id: openwiki-source-b8ba80851b51332e590ccfed
     resource: repo://src/components/admin/ColorField.tsx
+  - id: openwiki-source-9c29df45aa57f79a56b28bed
+    resource: repo://src/components/admin/DocContext.tsx
   - id: openwiki-source-be972822e2b129fa8f05470c
     resource: repo://src/components/admin/GameDataRefresh.tsx
   - id: openwiki-source-d85e5f8f80a6046555c0b450
     resource: repo://src/components/admin/GameDataRefreshButton.tsx
+  - id: openwiki-source-31e54893ff7bbbb49a9ad595
+    resource: repo://src/components/admin/OptionCards.tsx
   - id: openwiki-source-297fac5ff26d4e592262a3c5
     resource: repo://src/components/admin/PanelA11y.tsx
   - id: openwiki-source-e61fca19fd9274a2b22965b7
     resource: repo://src/components/admin/PanelGuide.tsx
+  - id: openwiki-source-ae94d93f6d25a1bfb52dac16
+    resource: repo://src/components/admin/PanelNote.tsx
   - id: openwiki-source-990f1cd4ee63709cb8ffc39c
     resource: repo://src/components/admin/PublishStatus.tsx
   - id: openwiki-source-67e10fe0487bb86520b814bc
@@ -40,16 +46,32 @@ sources:
     resource: repo://src/components/admin/TablePaste.tsx
   - id: openwiki-source-adf44973ef388bebd9654b5b
     resource: repo://src/components/admin/ValidatedTextField.tsx
+  - id: openwiki-source-03c3a5f04c11ef281ccd09b3
+    resource: repo://src/components/dofus-admin/DofusCardPreview.tsx
+  - id: openwiki-source-d05afb9dde0cfad0f4a83a72
+    resource: repo://src/components/game-data-admin/DofusDbSays.tsx
+  - id: openwiki-source-c347d806210f224ec6a5190f
+    resource: repo://src/components/game-data-admin/WhereUsed.tsx
+  - id: openwiki-source-677095b92435a5eb2c7e3b19
+    resource: repo://src/components/page-admin/CopyDefaultDescription.tsx
+  - id: openwiki-source-7402c60cee9aec66df7d9b1b
+    resource: repo://src/components/page-admin/SearchPreview.tsx
+  - id: openwiki-source-06dc84e94aa610e128dd8948
+    resource: repo://src/components/page-admin/WherePreview.tsx
   - id: openwiki-source-2448d9891a9bacc2d14ade40
     resource: repo://src/components/quest-guide-admin/QuestContext.tsx
   - id: openwiki-source-6ebe092711119dc730739ca5
     resource: repo://src/components/quest-guide-admin/QuestPickButton.tsx
+  - id: openwiki-source-67b6d2da80f2712a983f21b4
+    resource: repo://src/globals/site-copy-fields.ts
   - id: openwiki-source-a7371ddcaee8097eeffe6662
     resource: repo://src/lib/admin/a11y-fixes.ts
   - id: openwiki-source-337e6f640b09837764c23c06
     resource: repo://src/lib/admin/checklist-pickers.ts
   - id: openwiki-source-e43c332bc061e0267b6104f4
     resource: repo://src/lib/admin/dashboard.ts
+  - id: openwiki-source-046503d67406948de431c56c
+    resource: repo://src/lib/admin/doc-context.ts
   - id: openwiki-source-21608b24def9c73939548b30
     resource: repo://src/lib/admin/live-preview.ts
   - id: openwiki-source-a70d61852b4fc9e65288e597
@@ -62,6 +84,10 @@ sources:
     resource: repo://src/lib/admin/step-outline.ts
   - id: openwiki-source-589bfa7373a4546b25115691
     resource: repo://src/lib/admin/strings.ts
+  - id: openwiki-source-ba136e9d1f1b3620a72f9cd8
+    resource: repo://src/lib/game-data/quest-admin.ts
+  - id: openwiki-source-597002e2a7fd35c193289d17
+    resource: repo://src/lib/site-pages/preview.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-555fe60f70722da3d8252927
@@ -70,10 +96,12 @@ sources:
     resource: repo://tests/e2e/panel-refrescos.spec.ts
   - id: openwiki-source-13da69c9d02eeca5519249d5
     resource: repo://tests/unit/admin-step-outline.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+  - id: openwiki-source-c37468b2cd395ca6f92ba8f6
+    resource: repo://tests/unit/panel-writing-kit.test.tsx
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Panel dashboard and editing aids
@@ -119,16 +147,39 @@ Unsaved form changes add «Lo que acabas de cambiar aún no está guardado».
 
 `pagePreview` (`src/lib/admin/live-preview.ts`) is shared by the collections that have a page at `/<slug>` (quest guides, achievement pages, Dofus guides and checklists). It opens `/vista-previa?slug=…`, which leads to `/vista-previa/<slug>` with the latest draft (see [Guide authoring](guide-authoring.md)), live and in a separate tab, with three sizes (`livePreviewBreakpoints`): «Móvil» 390 × 844, «Tableta» 1024 × 768 and «Escritorio» 1440 × 900, the widths of the `DESIGN.md` screenshots.
 
+## The writing kit
+
+Three shared components explain a form without changing what it stores. Each goes in as a `ui` field or a field component, so none of them adds a column.
+
+- `DocContext` (`src/components/admin/DocContext.tsx`) is the card at the top of a form: what the document is («Checklist», «Metalogro», «Página suelta»), an optional sentence on where it shows, and links to the public pages that show it, which open in a new tab. `contextShows` (`src/lib/admin/doc-context.ts`) resolves `{slug}` in each link path from the form's slug field and drops the links that need a slug while the document has none, so a new document never links to `/`. Checklists, metalogros, Dofus guides and the standalone, class and dungeon pages start with it.
+- `PanelNote` (`src/components/admin/PanelNote.tsx`) is a single `role="note"` line that says once what holds for a whole part of the form, such as «Todo esto lo trae DofusDB y se actualiza solo.» on the quest form, instead of repeating it on every field.
+- `OptionCards` (`src/components/admin/OptionCards.tsx`) draws a select, radio or checkbox as a group of buttons with `aria-pressed`, each with a title, one line of help and, while Torre learns renamed options, the old name. It saves the same value as Payload's field. Checklist kind and ambience, the metalogro section and the Dofus guide's `pageQuests` checkbox use it.
+
+`foldTechnical` (`src/collections/field-tabs.ts`) puts what Torre rarely touches (order, address, old links, raw DofusDB data) in a closed collapsible at the end, labelled «Datos técnicos» or «Datos técnicos: <detail>». A collapsible only arranges the form.
+
+## Previews per collection
+
+Each preview reads the unsaved form and stores nothing.
+
+- Checklists: `StepPreview` («Así se verá», the open step as on the site), `CardPreview` (the `/checklists` card) and `NpcSlider` (the NPC framing as sliders, which keeps the field empty until Torre moves it); `SegmentKindHelp` explains the chosen segment kind and its old name. See [Checklist data and import](../checklists/checklist-data.md).
+- Dofus guides: `DofusCardPreview`, the `/guias-dofus` card with the egg glow in the guide's color, its name, level and label.
+- Metalogros: `TilePreview`, the `/metalogros` tile (see [Achievement data model](../achievements/achievement-data.md)).
+- Standalone, class and dungeon pages: `WherePreview` («Dónde va», the breadcrumbs and full address, where a parent page shows only when it is published, plus the menu for class and dungeon pages) and `SearchPreview` («En Google», the search result built by `searchResult` from the slug, the SEO title or the title, and the SEO description).
+- Site copy: `CopyDefaultDescription` says under a text whether the site shows the default or Torre's text (see [Site settings and index texts](site-copy.md)).
+- Quests: `DofusDbSays` sits under the correction's name and level and shows what DofusDB says («DofusDB dice: 98»); `WhereUsed` («Dónde se usa», in the sidebar) asks the REST API, drafts included, for the checklists, quest guides and achievement pages that name the quest, shows up to five of each with a link to their form and counts the rest.
+
 ## Tabs on long forms (A-18, A-22)
 
 Long forms are split into unnamed tabs. An unnamed tab only arranges the form; the stored data and its paths do not change, so no migration is needed.
 
 - quest guides: «Contenido», «Resumen», «SEO»;
 - achievement pages: «Misiones», «Texto», «Recompensas»;
-- Dofus guides: their own tabs (see [Dofus guide data model](../dofus-guides/dofus-guide-data.md));
-- a checklist step: «Texto», «Misiones», «Necesitarás», «Imágenes».
+- Dofus guides: «Contenido», «Ficha y tarjeta», «Necesitarás», «Ajustes» (see [Dofus guide data model](../dofus-guides/dofus-guide-data.md));
+- checklists: «Pasos», «Antes de empezar», «Tarjeta del índice», «Ajustes»;
+- a checklist step: «Texto», «Misiones», «Necesitarás», «Relación con otros pasos», «Imágenes»;
+- standalone, class and dungeon pages: «Contenido», «Dónde va», «En Google» (`pageEditorTabs`), with «Builds» first on class pages.
 
-The checklist step uses `placeInTabs` (`src/collections/field-tabs.ts`), which throws if a named field is missing from every tab, appears in two, or does not exist. A field left out would silently drop from the schema, and the next migration would delete its column.
+The checklist forms and the page editor use `placeInTabs` (`src/collections/field-tabs.ts`), which throws if a named field is missing from every tab, appears in two, or does not exist, and can give each tab a help line under its name. A field left out would silently drop from the schema, and the next migration would delete its column.
 
 ## Labelled rows
 
@@ -198,4 +249,6 @@ Payload renders some controls without an accessible name, and its config cannot 
 - `tests/unit/admin-color-field.test.tsx`: the color picker and the message under the field.
 - `tests/e2e/panel-refrescos.spec.ts`: the «Refrescos de datos» line and button.
 - `tests/unit/admin-a11y-fixes.test.ts` and `admin-panel-a11y-provider.test.tsx`: the accessibility names.
+- `tests/unit/panel-writing-kit.test.tsx`: `DocContext`, `PanelNote`, `OptionCards` and `foldTechnical`.
+- `tests/unit/checklist-admin-components.test.tsx`, `dofus-admin-card.test.tsx`, `metalogro-admin.test.tsx`, `page-admin.test.tsx`, `site-pages-preview.test.ts`, `game-data-admin.test.tsx` and `quest-admin.test.ts`: the previews per collection.
 - `tests/e2e/panel-ola2.spec.ts` and `tests/e2e/panel-a11y.spec.ts`: these aids in a browser, and axe on the panel with no exceptions.

@@ -30,18 +30,22 @@ sources:
     resource: repo://src/collections/locked-once-saved.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
+  - id: openwiki-source-af5afd2d1725747befedf675
+    resource: repo://src/components/checklist-admin/card-preview.ts
   - id: openwiki-source-32333eb2cc7b26611e0b6e10
     resource: repo://src/lib/checklists/step-ids.ts
   - id: openwiki-source-08cbe0247863351418b06e35
     resource: repo://src/lib/checklists/strings.ts
   - id: openwiki-source-a331719c7f25e94cf8d965c3
     resource: repo://src/migrations/20261129_164340_checklist_step_sections.ts
+  - id: openwiki-source-13720cfcafd8ac08126784c1
+    resource: repo://src/migrations/20261203_145814_checklist_segment_guide.ts
   - id: openwiki-source-7a4e3f6c5cd439edff79c99b
     resource: repo://tests/integration/import-checklists.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Checklist data and import
@@ -61,15 +65,15 @@ Checklists live in the `checklists` collection (`src/collections/Checklists.ts`)
 |---|---|
 | `name`, `slug` | The title and the address. The slug shares the root slug space with guides, achievement pages, metalogros, Dofus guides and standalone pages (`rejectSharedSlug('checklists')`, see [Achievement data model](../achievements/achievement-data.md)) |
 | `state` | «Publicada» or «En preparación», Torre's own field («Visible en la web»), shared with achievement pages |
-| `kind` | «Pasos de una guía» (`steps`, default, so older documents stay steps) or «Almas de una misión» (`souls`), in the sidebar |
-| `ambience` | «Ambiente», in the sidebar: the particles behind the page, `egg` (default: specks in its Dofus color), `snow`, `forest` or `theme` (the site theme's own). It replaced the old choice by checklist ID (see [Styles and layout shell](../frontend/styles-and-shell.md)) |
+| `kind` | «Pasos de una guía» (`steps`, default, so older documents stay steps) or «Almas de una misión» (`souls`), in «Ajustes», picked through `OptionCards` |
+| `ambience` | «Ambiente», in «Ajustes» and picked through `OptionCards`: the particles behind the page, `egg` (default: specks in its Dofus color), `snow`, `forest` or `theme` (the site theme's own). It replaced the old choice by checklist ID (see [Styles and layout shell](../frontend/styles-and-shell.md)) |
 | `soulsQuest` | Only for a souls checklist: the quest whose souls are ticked («La eterna cosecha») |
 | `soulOverrides` | «Almas corregidas», only for a souls checklist: rows naming a `monster` with this list's own `dungeon`, `zone` or `region` text, or `hidden` to leave it out. A soul's name, level and image are corrected on the monster itself, in «Corrección de Torre» (see [Souls checklist](souls-checklist.md)) |
-| `legacyHref` | Shown only while `state` is `preparing`: the Squarespace checklist that `/<slug>` redirects a visitor to |
+| `legacyHref` | Shown only while `state` is `preparing`, folded in the technical details collapsible of «Ajustes»: the Squarespace checklist that `/<slug>` redirects a visitor to |
 | `order` | Position in `/checklists` and the menu; required and locked once set (`lockedOnceSet('order')`) |
 | `description` | The sentence of its index card and menu entry, with no step or quest counts |
 | `dofusGuide` | The Dofus guide it belongs to, the source of its egg, color and breadcrumb. Optional: the rush has none, and takes its color from its card and its eggs from the Dofus of its steps (see [Checklist page](checklist-page.md)) |
-| `card` | «Tarjeta del índice», in the sidebar: the background `scene`, the `npc` that peeks in from the right with its height and offsets in percent, a hex `color` with the color picker, and `crown`, up to six Dofus guides whose eggs replace the NPC (the rush's crown of eggs). Empty values take the defaults of `checklists-index.css` and the Dofus guide's color (see [Checklists index](checklists-index.md)) |
+| `card` | «Tarjeta del índice», its own tab: the background `scene`, the `npc` that peeks in from the right with its height and offsets in percent (`npcHeight`, `npcRight`, `npcTop`, each a `NpcSlider` slider over the same number field, showing the default when empty), a live `CardPreview` of the card («Así se verá en /checklists», built by `cardNpcStyle` in `src/components/checklist-admin/card-preview.ts` with the same CSS variables as the index), a hex `color` with the color picker, and `crown`, up to six Dofus guides whose eggs replace the NPC (the rush's crown of eggs). Empty values take the defaults of `checklists-index.css` and the Dofus guide's color (see [Checklists index](checklists-index.md)) |
 | `prerequisites` | An intro, groups of rows (each row has a `key` and a text), callouts (`notes`) and a «Necesitarás» list whose rows can name the `prerequisite` key they are spent on |
 | `stepOutline` | A UI field, not stored: the outline that reorders steps with buttons and the keyboard (see [Panel dashboard and editing aids](../cms/panel-editing-aids.md)) |
 | `steps` | The route itself (below) |
@@ -77,27 +81,30 @@ Checklists live in the `checklists` collection (`src/collections/Checklists.ts`)
 | `legacy` | Hidden: what the progress migration needs from the old checklist (key prefix, classic keys, guide version, old step numbering, item keys that moved, and `genericQuests`, which maps old generic rows to their first quest) |
 | `importSnapshot` | Hidden: what the import last wrote. Only an admin can change it (`importMarkerAccess`) |
 
+The form is arranged for Torre (S4 of the panel writing work): `name` on top and `slug` in the sidebar stay always visible, and every other field sits in four unnamed tabs built by `documentTabs` with `placeInTabs`: «Pasos» (`stepOutline`, `steps`, `completedBy`), «Antes de empezar» (`prerequisites`), «Tarjeta del índice» (`card`) and «Ajustes» (`description`, `dofusGuide`, `kind`, `ambience`, `soulsQuest`, `soulOverrides`, `order`, and `legacyHref` folded by `foldTechnical`). Above them a `DocContext` field says what a checklist is and where it shows (its page `/<slug>`, the `/checklists` index and the Dofus menu). Tabs and collapsibles have no name, so the stored data is the same as before. The panel strings are `checklistStrings.panel` in `src/lib/checklists/strings.ts`.
+
 Access follows the editorial rules: visitors read published documents, panel users read everything and create and update. Deleting uses `adminOrNotImported('importSnapshot')`: an admin deletes any checklist, an editor only one the import did not create (see [Admin panel](../cms/admin-panel.md)). The collection sets `disableDuplicate: true`, because a copy would carry the same step identifiers and two checklists would share progress.
 
 The collection mounts `GET /api/checklists/:slug/details` and `GET /api/checklists/poster-progress`, and expires the `checklists` and `dofus-guides` cache tags on every save and delete, drafts included (a Dofus guide links its checklist once it is published). When a published checklist changes its slug, `trackSlugMove` and `applySlugMove` add a redirect from the old address (see [Redirects, sitemap and robots](../operations/redirects-and-seo.md)). A hidden `contentUpdatedAt` date, set by `trackContentDate` when a panel user publishes a content change, gives the checklist's «Actualizado el» date (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
 
 ### Steps
 
-A step's fields sit in four unnamed tabs (`placeInTabs` in `src/collections/field-tabs.ts`; A-18), because an open step used to be over 4,000 px tall. Unnamed tabs only arrange the form; the stored data does not change. `placeInTabs` fails if a step field is left without a tab.
+A step's fields sit in five unnamed tabs (`placeInTabs` in `src/collections/field-tabs.ts`; A-18), because an open step used to be over 4,000 px tall. Unnamed tabs only arrange the form; the stored data does not change. `placeInTabs` fails if a step field is left without a tab.
 
 | Tab | Fields |
 |---|---|
-| «Texto» | `section`, `zone`, `segments`, `closes`, `updates`, `note` |
+| «Texto» | `section`, `zone`, `segments`, `note` |
 | «Misiones» | `quests`, `achievements`, `bosses`, `dofus` |
 | «Necesitarás» | `needs` |
+| «Relación con otros pasos» | a `PanelNote` explaining quests that go on in another step, `closes`, `updates` |
 | «Imágenes» | `banner`, `icon`, `figure` |
 
-Below the tabs, a collapsed technical section holds `stepId`. The fields:
+Above the tabs, «Así se verá» (`StepPreview`, a `ui` field that saves nothing) renders the open step from the unsaved form: its number, zone, text pieces with the quest a stop leaves half done and the step that finishes it, and its quest rows (`src/components/checklist-admin/step-preview.ts` reads the form state without React or network). Below the tabs, a collapsed technical section holds `stepId`. The fields:
 
-- **Text as segments.** `segments` is Torre's text cut into ordered pieces, each with a `kind`:
-  - «Normal» (`plain`);
-  - «Detente aquí» (`stop`): leave a quest half done before one objective. A stop names a `quest` and a `stopObjective`, chosen in the panel by the objective's text and stored as its index. It can also set `later` (a later step that carries the quest finishes it, not the one that closes this step), `line` (the stop's text inside the quest, when it differs from the segment) and `resumeLine` (the text when the step resolves itself). `more` lists further stops with the same text. A stop without a quest only warns;
-  - «Aquí se resuelve» (`resolve`): finish what earlier steps left half done. It lists the stepIds it `closes`; with none, the step resolves its own stops;
+- **Text as segments.** `segments` is Torre's text cut into ordered pieces, each with a `kind` (under the select, `SegmentKindHelp` says what the chosen kind does and its former name). Any segment can also link a published quest guide (`guide`, «Guía de misión», added by migration `20261203_145814_checklist_segment_guide`): for a Torre quest that is not in DofusDB, such as «Misión: Hablar con el dios Xelor», the segment's text links that guide, with no quest row or progress of its own; unpublished, the text shows without a link. The kinds:
+  - «Texto» (`plain`, formerly «Normal»);
+  - «Dejar una misión a medias» (`stop`, formerly «Detente aquí»): leave a quest half done before one objective. A stop names a `quest` and a `stopObjective`, chosen in the panel by the objective's text and stored as its index. It can also set `later` (a later step that carries the quest finishes it, not the one that closes this step), `line` (the stop's text inside the quest, when it differs from the segment) and `resumeLine` (the text when the step resolves itself). `more` lists further stops with the same text. A stop without a quest only warns;
+  - «Terminar misiones pendientes» (`resolve`, formerly «Aquí se resuelve»): finish what earlier steps left half done. It lists the stepIds it `closes`; with none, the step resolves its own stops;
   - the guide's callouts: «Nota» (`note`), «Consejo» (`tip`), «Hay que hacerlo» (`must`) and «Incluye» (`includes`).
 - **`closes`** («También termina») and **`updates`** («Avanza los pasos»): steps whose quests this step finishes without a resolve segment, or advances without finishing (those steps show «Se retoma en el paso N»).
 - **`section`** («Empieza un tramo», 2026-11-29): an optional group with a localized `title` («Nivel 1 a 20 · Incarnam») and an optional `intro`. A step with a title opens a section of the step list, and the following steps stay in it until the next step with a title. The section lives on the step, so it moves with it when Torre reorders steps; an empty title leaves the step in the previous section (see [Checklist page](checklist-page.md)).
@@ -137,9 +144,9 @@ An identifier is never repeated, so a row duplicated in the panel gets a new one
 
 | Rule | Check |
 |---|---|
-| `validateSegmentQuest` | A stop in «Más paradas» needs its quest. The «Detente aquí» segment itself may go without one: then it only warns |
+| `validateSegmentQuest` | A stop in «Más paradas» needs its quest. A «Dejar una misión a medias» segment itself may go without one: then it only warns |
 | `validateStopObjective` | When a stop has a quest, its objective is a non-negative integer smaller than the number of objectives in the quest's stored stages, flattened stage by stage (the order of `src/lib/dofusdb/quest-stages.ts`, the same as the old checklist). A quest with no stored objectives is rejected |
-| `validateClosedSteps` | A «Aquí se resuelve» closes only steps of this checklist; an empty list means the step resolves itself |
+| `validateClosedSteps` | A «Terminar misiones pendientes» segment closes only steps of this checklist; an empty list means the step resolves itself |
 | `validateStepRefs`, `validateStepRef` | A step's `closes` and `updates`, and an optional quest's finishing step, name only steps of this checklist |
 | `validateNeedPrerequisite` | A prerequisite «Necesitarás» row names an existing prerequisite key |
 | `validateNeedItem` | A «Necesitarás» row has an item or a non-blank label |
@@ -174,7 +181,7 @@ A new ported checklist is created as a draft in «En preparación», so Torre re
 **Dry run first, always.** The script runs `loadChecklists` with `apply: false` and prints:
 
 - what did not match (quests, achievements, NPCs, bosses, images);
-- the «Detente aquí» segments with no quest to stop in (kept as warnings);
+- the stop segments with no quest to stop in (kept as warnings);
 - the «Necesitarás» rows that will be kept as text, and plural names matched to a singular item;
 - for each souls checklist, its soul count and the monsters missing or lacking game data (run `pnpm data:refresh` before publishing it);
 - what it would fetch and upload.
@@ -190,6 +197,7 @@ The card art of each entry is imported by a separate command, `pnpm import:check
 ## Tests
 
 - `tests/unit/checklists-collection.test.ts`: the collection config, including the step tabs.
+- `tests/unit/checklist-admin-collection.test.ts`, `checklist-admin-components.test.tsx` and `checklist-admin-helpers.test.ts`: the document tabs, the segment guide link, the step and card previews, the NPC sliders and the segment kind help.
 - `tests/unit/checklist-step-ids.test.ts`: `assignStepIds`.
 - `tests/unit/checklist-segment-rules.test.ts`: the validation rules.
 - `tests/unit/import-checklist-map.test.ts`, `import-checklist-silvestre.test.ts`, `import-checklist-hielos.test.ts` and `import-checklist-generic.test.ts`: the conversion of the fixtures in `tests/fixtures/silvestre-checklist/` and `tests/fixtures/legacy-checklist/`, and the generic rows.

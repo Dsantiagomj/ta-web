@@ -22,10 +22,12 @@ sources:
     resource: repo://tests/unit/railway-config.test.ts
   - id: openwiki-source-08e650b22bfa14056549a098
     resource: repo://tests/unit/release-workflow.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+  - id: openwiki-source-5aa24ca81d57174a70968ace
+    resource: repo://tests/unit/start-script.test.ts
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Deployment and releases
@@ -49,12 +51,15 @@ The service is described as code with `railway/iac`. Railway does not read this 
 | Setting | Value |
 |---|---|
 | Builder | Railpack, `RAILPACK_NODE_VERSION=24.22.2` |
-| Build / start | `pnpm build` / `pnpm start` |
+| Build | `pnpm build` |
+| Start | `node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start`: Next without pnpm in front, because with `pnpm start` the pnpm process stayed alive only to launch it, 0.14 GB that Railway bills. The flags are those of `pnpm start` in `package.json`: no deprecation warnings and V8's new-object space capped at 16 MB |
+| Memory | `MALLOC_ARENA_MAX=2`: glibc creates up to eight malloc arenas per core and never returns what is left loose in each, so the Next process took 970 MB with a 160-310 MB heap (measured in production on 2026-12-03) |
 | Pre-deploy | `pnpm migrate`, timeout 600 s |
 | Health check | `/api/health`, timeout 120 s. It only says the process answers and never touches the database |
 | Restart policy | `ON_FAILURE`, up to 5 retries |
 | Replicas | 1, in `us-east4-eqdc4a` (US East, next to Neon `us-east-1`) |
 | Source | `dev`: GitHub `main` with `checkSuites: false`. `production`: none |
+| CDN | Production only: `cdn: { enabled: true, defaultTtlSeconds: 86400 }`. Railway's CDN keeps production pages and static files, so what it serves from its copy never reaches the service nor bills egress; a response without its own `Cache-Control` is kept a day. It must be declared, because `railway config apply` turns the CDN off when the file omits it. Dev has none |
 | Sleep | `sleepApplication` only in `dev`: dev sleeps after a few minutes without traffic and the first visit wakes it, so it spends no memory unused. Nothing may poll it every few minutes or it never sleeps, which is why dev has no Better Stack monitor. Production never sleeps, so no visit waits for a cold start |
 
 The function throws for any environment other than `dev` or `production` rather than guessing. Secrets use `preserve()`, which keeps the value stored in Railway and never writes one; `config apply` deletes undeclared variables, so declare a new variable here before creating it. See [Environment configuration](../architecture/configuration.md).
@@ -75,7 +80,7 @@ Only `production` declares the `game-data` service (`resources: [web, gameData]`
 
 Railway starts the container at the scheduled time, runs the command and stops it, so it costs nothing between runs and Neon can sleep; once a week because each run wakes Neon for a few minutes. It never migrates: the web's pre-deploy migration owns the schema. Production got the service on 2026-11-18, created once by hand with `railway config apply` with the owner's one-time yes; from then on each release deploys it. The refresh it runs, its run log and its lock against a concurrent panel run are in [DofusDB game data refresh](../data/dofusdb-refresh.md).
 
-`tests/unit/railway-config.test.ts` evaluates the file for both environments: build and start commands, migration with timeout, health check and restart policy, region, secrets preserved, dev wired to GitHub `main` with `checkSuites: false`, `APP_ENV=dev` and no basic-auth variables, dev sleeping without traffic and without the weekly task or Umami, production without a GitHub source, never sleeping and with `GIT_COMMIT_SHA` and `APP_VERSION`, unknown environments rejected, and the production `game-data` task (its weekly cron and command, no retry, no Next build, the web's secrets by reference, no GitHub source and the web's commit for Sentry).
+`tests/unit/railway-config.test.ts` evaluates the file for both environments: the CDN on in production with a one-day default and absent in dev, build and the direct Next start command with `MALLOC_ARENA_MAX=2`, migration with timeout, health check and restart policy, region, secrets preserved, dev wired to GitHub `main` with `checkSuites: false`, `APP_ENV=dev` and no basic-auth variables, dev sleeping without traffic and without the weekly task or Umami, production without a GitHub source, never sleeping and with `GIT_COMMIT_SHA` and `APP_VERSION`, unknown environments rejected, and the production `game-data` task (its weekly cron and command, no retry, no Next build, the web's secrets by reference, no GitHub source and the web's commit for Sentry). `tests/unit/start-script.test.ts` pins the same options on `pnpm start`, the local and E2E start: `MALLOC_ARENA_MAX=2`, `--max-semi-space-size=16` and `--no-deprecation` in `NODE_OPTIONS`, then `next start`.
 
 ### What protects a deploy
 

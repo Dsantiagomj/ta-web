@@ -80,10 +80,12 @@ sources:
     resource: repo://src/lib/site-copy/seed.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+  - id: openwiki-source-5aa24ca81d57174a70968ace
+    resource: repo://tests/unit/start-script.test.ts
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Local development
@@ -129,7 +131,7 @@ Commit both with the change. CI fails when `src/payload-types.ts` is stale. Afte
 
 | Script | What it does |
 |---|---|
-| `pnpm dev`, `pnpm build`, `pnpm start` | Next.js. All set `NODE_OPTIONS=--no-deprecation`; `build` also raises the heap to 8000 MB |
+| `pnpm dev`, `pnpm build`, `pnpm start` | Next.js. All set `NODE_OPTIONS=--no-deprecation`; `build` also raises the heap to 8000 MB, and `start` caps V8's new-object space at 16 MB (`--max-semi-space-size=16`) and sets `MALLOC_ARENA_MAX=2`, the same options Railway passes when it starts Next without pnpm (see [Deployment and releases](../operations/deployment.md)) |
 | `pnpm lint`, `pnpm format`, `pnpm format:check` | ESLint and Prettier |
 | `pnpm typecheck` | `next typegen`, then `tsc --noEmit` |
 | `pnpm test`, `pnpm test:integration`, `pnpm test:import`, `pnpm test:e2e`, `pnpm test:e2e:dev-gate`, `pnpm test:smoke` | The test suites; see [Test suites](../testing/test-suites.md). `pnpm test:e2e` also starts a second server with Umami pointed at a fake host on `E2E_ANALYTICS_PORT` (default `E2E_PORT` + 2) |

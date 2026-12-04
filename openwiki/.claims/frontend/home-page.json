@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1f928b0af11c072c11ef899a44e4cdf2b994a39d63703602873a6b68a17b220b",
+  "pageVersion": "sha256:0a5f97de687b6767ab60b55cfd0f55de35965db1258734a2d4f57f67dd329afa",
   "claims": [
     {
       "id": "claim_fd7ce3bd93db451db660f3db73a2994d",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L1-L72",
-          "version": "repo-lines-v1:sha256:c32210262f48192866c0ec610f5955d63ffd75a3f841e0fb79e4ba50a2423320:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:8b75fa0dbfaae521db159930771d9d19c68b7c714baf6002a02ec3c6fa502c5a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -366,11 +366,11 @@
     },
     {
       "id": "claim_2afe13053ab54d8ea3ff00b00101b7f7",
-      "statement": "The home page is an optional catch-all route with no static params, kept as ISR with a 600-second revalidate, and onlyIndex answers 404 for any longer address.",
+      "statement": "The home page is an optional catch-all route with no static params, kept as ISR with a 3600-second revalidate, and onlyIndex answers 404 for any longer address.",
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L28-L33",
-          "version": "repo-lines-v1:sha256:08a74e460c3e9eb20b55bb1cefd2367afc53a758bd61b5549a2718bb37fe94e4:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTE0NGIzYzE1ZWVhNmEzNWI2Mzk1YzcwM2ZlMmNjNGVmMjM4YjI0OTJhMjBhZmYxODM0YTU1MjI3MjkzYWQ3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUyZGYzYjE2Mzc3ZWMxOTYxZjE2ZmFlZmYzMmI3YmRmMzQwY2VmOWQ1ODQ5MjQxMjEzZDc0ZjQ1ZmRjZjAxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmYxNjlkZWM0OTYyNzI2NzQyNjljNmY2MDg2MDBkYzU3NzQ4OWMwMDEyOGQ5MDUwMmVjZjFiYjQ3ZTEzOTRmZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzk4NzcyNDhmMGE2YmNkOTFmMmEwYzJhNjgzMjA3YTQwZDZkY2ExZTA3OTRjZGIyMmExZmUxZTA3ODk2NGY0MiJ9"
+          "version": "repo-lines-v1:sha256:fe91932061961b755fb7220938f7b57eb179d174cb1a54860e8b5cef9be3123b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTE0NGIzYzE1ZWVhNmEzNWI2Mzk1YzcwM2ZlMmNjNGVmMjM4YjI0OTJhMjBhZmYxODM0YTU1MjI3MjkzYWQ3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUyZGYzYjE2Mzc3ZWMxOTYxZjE2ZmFlZmYzMmI3YmRmMzQwY2VmOWQ1ODQ5MjQxMjEzZDc0ZjQ1ZmRjZjAxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmYxNjlkZWM0OTYyNzI2NzQyNjljNmY2MDg2MDBkYzU3NzQ4OWMwMDEyOGQ5MDUwMmVjZjFiYjQ3ZTEzOTRmZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzk4NzcyNDhmMGE2YmNkOTFmMmEwYzJhNjgzMjA3YTQwZDZkY2ExZTA3OTRjZGIyMmExZmUxZTA3ODk2NGY0MiJ9"
         },
         {
           "resource": "repo://src/app/(frontend)/index-route.ts#L1-L21",
@@ -391,6 +391,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-03T11:00:26.677Z"
+    "at": "2026-12-04T11:07:04.191Z"
   }
 }

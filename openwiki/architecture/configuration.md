@@ -48,6 +48,8 @@ sources:
     resource: repo://src/lib/dev-gate/robots.ts
   - id: openwiki-source-4ce5bfd40fc86e2e8680d71f
     resource: repo://src/lib/dofusdb/refresh-quests.ts
+  - id: openwiki-source-238961e68d3c736e4d4da44e
+    resource: repo://src/lib/media/file-redirect.ts
   - id: openwiki-source-47a80445306e82d0ef444872
     resource: repo://src/lib/media/storage.ts
   - id: openwiki-source-c31449ae998e78dd836b84bc
@@ -70,10 +72,10 @@ sources:
     resource: repo://tests/integration/env.ts
   - id: openwiki-source-e73350ef868f2379d51909ed
     resource: repo://tests/unit/dofusdb-write-concurrency.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Environment configuration
@@ -92,7 +94,8 @@ Each group of variables has one small resolver function that takes an `env` reco
 | `PAYLOAD_SECRET` | `src/payload.config.ts`; `lookupToken` (`src/lib/redirects/known-slugs.ts`) derives from it the header with which the proxy calls `/slug-conocido` | `.env`, Railway, CI (a dummy value) |
 | `NEXT_PUBLIC_SITE_URL` | `siteUrl` and `SITE_URL` in `src/lib/site/origin.ts`: `metadataBase` in `src/app/(frontend)/layout.tsx`, canonical URLs, the JSON-LD, the `robots.txt` sitemap line, `/sitemap.xml` and the `Location` of legacy redirects. Trailing slashes are dropped. Required in production; development and tests fall back to `http://localhost:3000` | `.env`, Railway; the E2E and Lighthouse servers set it to their own `localhost` port |
 | `APP_ENV` | `isDevEnvironment` (the `noindex` header, `robots.txt`, the `/sistema` catalog), `sentryServerOptions` | Railway `dev` sets `dev`; empty locally and in production |
-| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`, `MEDIA_BASE_URL` | `readS3Settings` (`src/lib/media/storage.ts`) | Railway |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`, `MEDIA_BASE_URL` | `readS3Settings` (`src/lib/media/storage.ts`); `MEDIA_BASE_URL` also drives `mediaFileRedirect` (`src/lib/media/file-redirect.ts`) in the proxy | Railway |
+| `MALLOC_ARENA_MAX` | glibc's malloc, not the app: at most two allocator arenas, so the Next process returns freed memory instead of holding it in up to eight arenas per core | Railway sets `2` on `web`; `pnpm start` sets `2` too |
 | `MEDIA_STATIC_DIR` | `src/lib/media/static-dir.ts`: another folder instead of `./media` when there is no R2 | Not needed by hand: the E2E and Lighthouse servers set it to `media/test/<database>`, one folder per test database |
 | `TWITCH_LIVE_URL` | `liveUrl` (`src/lib/site/live.ts`): the Cloudflare Worker that says whether Torre is live on Twitch, for the home page. Empty means Torre's worker (`TWITCH_LIVE_URL` constant); `off` never asks and the home page is never live | Empty in deployments; the E2E and Lighthouse servers set `off` |
 | `UMAMI_HOST`, `UMAMI_WEBSITE_ID` | `umamiConfig` (`src/lib/analytics/umami.ts`): Umami's URL and the website's UUID. Both valid or no tracker renders; never on the dev environment; read when a page is generated (public pages are ISR), so a change needs a restart and reaches a stored page when it regenerates | Railway production only (preserved secrets); the test servers blank them, except the E2E analytics server. See [Analytics with Umami](../operations/analytics.md) |
@@ -131,11 +134,11 @@ Each group of variables has one small resolver function that takes an `env` reco
 
 ### Media storage
 
-`readS3Settings` treats the four required S3 variables as all-or-nothing. With none set it returns `null` and Payload writes uploads to `./media`. With some but not all set it throws at startup and names the missing ones, so a half-configured production never silently writes to the container disk. `S3_REGION` defaults to `auto` and `MEDIA_BASE_URL` loses any trailing slash. See [Media storage](../media/storage.md).
+`readS3Settings` treats the four required S3 variables as all-or-nothing. With none set it returns `null` and Payload writes uploads to `./media`. With some but not all set it throws at startup and names the missing ones, so a half-configured production never silently writes to the container disk. `S3_REGION` defaults to `auto` and `MEDIA_BASE_URL` loses any trailing slash. See [Media storage](../media/storage.md). With `MEDIA_BASE_URL` set, the proxy also answers `GET` and `HEAD` requests for `/api/media/file/<name>` with a 301 to the same file on that domain, because storage-s3 stops serving that path while pages kept in the CDN and outside links still ask for it.
 
 ### Dev environment detection
 
-`isDevEnvironment` returns true when either `APP_ENV` or `RAILWAY_ENVIRONMENT_NAME` equals `dev`, ignoring case and surrounding spaces. The proxy, `robots.txt`, the design catalog and the Sentry environment all use it. Dev is public, with no basic auth: when dev is detected, the proxy adds `X-Robots-Tag: noindex, nofollow` to every response and `robots.txt` disallows everything. See [Dev environment gate](../operations/dev-gate.md).
+`isDevEnvironment` returns true when either `APP_ENV` or `RAILWAY_ENVIRONMENT_NAME` equals `dev`, ignoring case and surrounding spaces. The proxy, `robots.txt`, the design catalog and the Sentry environment all use it. Dev is public, with no basic auth: when dev is detected, the proxy adds `X-Robots-Tag: noindex, nofollow` to every response (the last of its steps, after the blocked-crawler 403, the media redirect, the canonical host and the legacy redirects) and `robots.txt` disallows everything. See [Dev environment gate](../operations/dev-gate.md).
 
 ### The public origin
 
@@ -159,7 +162,7 @@ Each group of variables has one small resolver function that takes an `env` reco
 
 ## Railway variable declarations
 
-`.railway/railway.ts` declares every Railway variable for the `web` service. Secrets use `preserve()`, which keeps the value already stored in Railway and never creates one, so secrets are entered in the Railway dashboard. A variable missing from this file is deleted by `railway config apply`, so any new Railway variable must be declared here first. The file sets `APP_ENV=dev` only for `dev`, and `GIT_COMMIT_SHA`, `APP_VERSION`, `UMAMI_HOST` and `UMAMI_WEBSITE_ID` only for `production`.
+`.railway/railway.ts` declares every Railway variable for the `web` service. Secrets use `preserve()`, which keeps the value already stored in Railway and never creates one, so secrets are entered in the Railway dashboard. A variable missing from this file is deleted by `railway config apply`, so any new Railway variable must be declared here first. The file sets `APP_ENV=dev` only for `dev`, and `GIT_COMMIT_SHA`, `APP_VERSION`, `UMAMI_HOST` and `UMAMI_WEBSITE_ID` only for `production`. Both environments set `RAILPACK_NODE_VERSION` and `MALLOC_ARENA_MAX=2`: glibc creates up to eight malloc arenas per core and does not return what is left loose in each, and the Next process took 970 MB with a 160-310 MB heap. The web service starts Next with `node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start`, the same options as `pnpm start` without pnpm kept alive as a parent process (see [Deployment](../operations/deployment.md)).
 
 The `web` service sets `sleepApplication` only in `dev`: dev sleeps after a few minutes without traffic and the first visit wakes it, which is also why dev has no uptime monitor.
 

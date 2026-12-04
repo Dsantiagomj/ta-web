@@ -30,6 +30,8 @@ sources:
     resource: repo://src/lib/section-pages/nav.ts
   - id: openwiki-source-771de7318e6d8f1525d0a4f1
     resource: repo://src/lib/section-pages/queries.ts
+  - id: openwiki-source-2d2abaa0e342ff94984403f3
+    resource: repo://src/lib/site-pages/editor.ts
   - id: openwiki-source-0b53d378630fd717d81b69e3
     resource: repo://tests/integration/import-section-pages.test.ts
   - id: openwiki-source-f388fec8a6ac97cf6b55ef10
@@ -40,10 +42,10 @@ sources:
     resource: repo://tests/unit/section-nav.test.ts
   - id: openwiki-source-ead0a954a62073d6b4b2a256
     resource: repo://tests/unit/section-pages-collections.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Class and dungeon pages
@@ -55,10 +57,10 @@ Torre's class pages (backlog S-10) and dungeon pages (S-11) live in two Payload 
 `sectionPageCollection(options)` in `src/collections/section-pages.ts` builds both collections from the same field set, the way standalone pages are built (see [Standalone pages](standalone-pages.md)):
 
 - **Access and versions.** Drafts with up to 50 versions per document, `readPublishedOrAll` (visitors read only what is published, panel accounts also drafts), create and update for panel accounts, and delete through `adminOrNotImported('importSnapshot')`: an editor deletes only what the import did not bring, an admin anything (see [Admin panel](../cms/admin-panel.md)).
-- **Slug.** A required, unique, non-localized slug validated like quest guide slugs, with Torre's Squarespace slugs (`feca-1`, `mazmorra-crunchidor`). Both collections are in `ROOT_SLUG_COLLECTIONS`, so `rejectSharedSlug` keeps their slugs apart from every other page at `/<slug>`, and in `SLUG_REDIRECT_COLLECTIONS`, so a published slug change stores a redirect (see [Achievement data model](../achievements/achievement-data.md#one-slug-space-at-the-root) and [Redirects, sitemap and robots](../operations/redirects-and-seo.md)).
-- **State.** The shared `state` field, single-valued. Its validator refuses «Publicada» with the message that the page does not exist here yet, so every document stays «En preparación». `legacyHref` («Enlace en Squarespace») shows in the sidebar only while the state is «En preparación».
+- **Slug.** A required, unique, non-localized slug in the sidebar, validated like quest guide slugs, with Torre's Squarespace slugs (`feca-1`, `mazmorra-crunchidor`). Both collections are in `ROOT_SLUG_COLLECTIONS`, so `rejectSharedSlug` keeps their slugs apart from every other page at `/<slug>`, and in `SLUG_REDIRECT_COLLECTIONS`, so a published slug change stores a redirect (see [Achievement data model](../achievements/achievement-data.md#one-slug-space-at-the-root) and [Redirects, sitemap and robots](../operations/redirects-and-seo.md)).
+- **State.** The shared `state` field, single-valued. Its validator refuses «Publicada» with the message that the page does not exist here yet, so every document stays «En preparación». `legacyHref` («Enlace en Squarespace») shows only while the state is «En preparación», folded inside «Datos técnicos» (summary «enlace antiguo») at the end of the «Dónde va» tab.
 - **Menu.** «Sale en el menú» (`inMenu`, ticked by default) and «Nombre en el menú» (`menuName`, optional and localized) decide whether and how the entry appears in the menu list.
-- **Content.** Unnamed tabs only arrange the form: the body uses the quest guide blocks (rich text, image, video, callout, fight, table and step), and the SEO group has a title and a description of at most 160 characters. A hidden `importSnapshot` records what the import last wrote, only an admin can change it (`importMarkerAccess`), and it is cleared on duplicate.
+- **Content.** The form opens with the `DocContext` card («Qué es y dónde se ve»: «Clase» or «Mazmorra», and that its page on this site comes later, so the menu leads to Squarespace for now). Then `pageEditorTabs` (`src/lib/site-pages/editor.ts`, shared with standalone pages) arranges the fields in unnamed tabs that change nothing stored: «Contenido» with the title and the body, which uses the quest guide blocks (rich text, image, video, callout, fight, table and step); «Dónde va» with «Sale en el menú», «Nombre en el menú» and the `WherePreview` of the address and of the menu entry; and «En Google» with the `seoGroup` (a title and a description of at most 160 characters, each saying what fills it when empty) and the `SearchPreview` of the result. A hidden `importSnapshot` records what the import last wrote, only an admin can change it (`importMarkerAccess`), and it is cleared on duplicate.
 - **Hooks.** `beforeValidate` runs `rejectSharedSlug`, `beforeChange` and `afterChange` record and apply slug moves, and `afterChange` and `afterDelete` expire the `section-pages` cache tag (`revalidateSectionPagesAfterChange`, `revalidateSectionPagesAfterDelete` in `src/collections/revalidate-guides.ts`).
 
 There is no live preview, since there is no page to preview. The publish status line in the sidebar (`withPublishStatus`) says, for a published version «En preparación», whether the menu takes visitors to the Squarespace page or keeps its usual link (see [Panel dashboard and editing aids](../cms/panel-editing-aids.md)). The dashboard lists preparing class and dungeon pages like the other small collections.
@@ -67,7 +69,7 @@ Each collection adds its own fields:
 
 | Collection | File | Extra fields |
 |---|---|---|
-| `class-pages` | `src/collections/ClassPages.ts` | A «Builds» tab before the text with `pvmBuilds` and `pvpBuilds`: rows with an optional localized name (only the row label in the panel), a required image in Media and an optional link validated as a web address, usually the build on Dofusbook. Most class pages are only builds; the Yopuka and Selotrop pages are long guides in the text tab |
+| `class-pages` | `src/collections/ClassPages.ts` | A «Builds» tab before «Contenido» with `pvmBuilds` and `pvpBuilds`: rows with an optional localized name (only the row label in the panel), a required image in Media and an optional link validated as a web address, usually the build on Dofusbook. Most class pages are only builds; the Yopuka and Selotrop pages are long guides in the text tab |
 | `dungeon-pages` | `src/collections/DungeonPages.ts` | An optional `dungeon` relationship in the sidebar to the DofusDB `dungeons` collection, which gives its bosses and level. The slug is `dungeon-pages` because `dungeons` is the game data collection |
 
 The delete guard counts a class page's build images and body images, and a dungeon page's body images, as uses of a Media file. The panel texts live in `src/lib/section-pages/strings.ts`. The schema arrived in the `20261116_122735_class_and_dungeon_pages` migration.
@@ -81,7 +83,7 @@ The delete guard counts a class page's build images and body images, and a dunge
 - A published document with no built-in entry joins the list with its menu name or title, but only when it is in the menu and has somewhere to lead.
 - Everything is sorted by name with a Spanish collator.
 
-`readSectionNav(payload, collection)` (`src/lib/section-pages/queries.ts`) reads as a visitor (`overrideAccess: false`, `draft: false`, `_status` published) only the fields the menu needs. The layout loads both collections through `loadSectionNav` in `src/app/(frontend)/site-data.ts`, cached under the `section-pages` tag for 600 seconds (`src/lib/section-pages/cache.ts`); writes from outside the server, such as the import, show within those ten minutes. Today the menu only shows how many classes and dungeons there are, in the Clases and Mazmorras phrases; the sections themselves start as «Próximamente» in «Navegación». See [Site header, footer and search](../frontend/site-shell-and-search.md) and [Site settings, index texts and navigation](../cms/site-copy.md).
+`readSectionNav(payload, collection)` (`src/lib/section-pages/queries.ts`) reads as a visitor (`overrideAccess: false`, `draft: false`, `_status` published) only the fields the menu needs. The layout loads both collections through `loadSectionNav` in `src/app/(frontend)/site-data.ts`, cached under the `section-pages` tag for a day (`SECTION_PAGES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`, in `src/lib/section-pages/cache.ts`); writes from outside the server, such as the import, show within that day. Today the menu only shows how many classes and dungeons there are, in the Clases and Mazmorras phrases; the sections themselves start as «Próximamente» in «Navegación». See [Site header, footer and search](../frontend/site-shell-and-search.md) and [Site settings, index texts and navigation](../cms/site-copy.md).
 
 ## Importing from Squarespace: `pnpm import:section-pages`
 

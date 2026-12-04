@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b61a2f8bf67df6e2eb717ae89ed84c17a32f0898d74044dcdf66675969907bac",
+  "pageVersion": "sha256:962fec9335543e0433310d721737a51fdd4a7c22c0dc48f8a52b77e21c06900a",
   "claims": [
     {
       "id": "claim_a1f066f59b4545ba84536e9305fee505",
@@ -59,8 +59,8 @@
       "statement": "A metalogro links an optional unique DofusDB category, has a section of stories, zones or seasonal, a representative that is an NPC or a monster, and a list of quest guides that belong to no achievement.",
       "evidence": [
         {
-          "resource": "repo://src/collections/AchievementGroups.ts#L55-L136",
-          "version": "repo-lines-v1:sha256:ea40b6d35033f4c22f01b20be1a8ad790936aadc6e97c98b82dfe71fdf0144e9:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5NmUyODg5ZDc3NTRlOWVkZmQwN2U5NjY1MmE3MjRiMWQ2NjQ3NzcyNDM0MmZmN2MyOTgyOWIzYzkxNDk2OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMTA1ZWUzMDQxN2I0ZGI0ZGJhMDU5ZTYwMWNiNTNmZjdkZDhiMGFhYWNlOGNjNDkzZDQzZjJiMjM3ODJkN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkODYzNmVkMWY2OGM4YmFkZWUyOGMwMGQ2MmJiMjdiMGUzNmU4MjQ5ZGM0ODM3YWY2NmYyYWI4NTE4YTVlN2QifQ"
+          "resource": "repo://src/collections/AchievementGroups.ts#L89-L170",
+          "version": "repo-lines-v1:sha256:2438e3fc608e6fae9dd569fbf7eedff77e3073163df38be15b978b1404279883:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1YzdlZWJlYWMzNjRhNjA4N2FlMzMyYmJkN2NmNTA3NWI4ZDdjYWZhMTI4NzQyNzVhM2Y0YmIwY2E3ZDQyYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5NDE5MTE5Nzk5YTUwNDVmOWY5OTkxY2YxZjkxMGE0OGZjYmNlNDU4MmRlMDE3NmM4MzJhNjRhYmM3ZmYzNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwNWVkZDAwZGM1NmViMmJmMGY0OGMxZWQ5OTk4OWNiMDQ0N2U0YzQ0YWQxNzcxNjI4ODk5M2I0NmQ5ZDA3ZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNWNlYjQ5NmQwYzVjNjdiYmRhMTVjYWYxNGQwMzMxZDEzN2ZkMGY1MjZiYmVkYTg2ZWFmZTFlMThmNTg2MDkifQ"
         }
       ]
     },
@@ -251,8 +251,12 @@
       "statement": "The DofusDB link (achievement or category) and order fields use lockedOnceSet: anyone fills them while empty, but once saved only an admin can change them and Payload keeps the saved value for an editor.",
       "evidence": [
         {
-          "resource": "repo://src/collections/AchievementGroups.ts#L54-L104",
-          "version": "repo-lines-v1:sha256:af02864a318d3d62ba7b9a90504d09023cae6e723d84c1303d55f8e5bde0c5ed:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMThjYjUwMGIyOTNlN2M3MzNhZjZkNjc1OTVkYzg4N2ZkNmM0ZTg2MmE1YzA4MzdiYjIyYjYzMzcwYzE4MjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjMjJlMjE2YmQ3ZmEwZDg0ZDNhYThmODkzODEyYmM4ZGI3YzRkYmI0OWM2YjVjNTQxNWI3MTNiM2VlZmU0M2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlMjhiYmQ0YjIyYjI1YjUwMjAwYmRmNGFhMTEzMTBjNTA5NmUzYTczYjYxYWJlNzQxZmY0M2U4MjAzNzIwOTgifQ"
+          "resource": "repo://src/collections/AchievementGroups.ts#L172-L184",
+          "version": "repo-lines-v1:sha256:d41eeb71988eb48e782890ca07a9fe635bfdcf8f6bc5351757f559c29d441585:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxZGEwNzUyMDhiNzYzNWYwYmZjYjUxMzA2OWQzM2Y2ZGRhMmE1NDUxNGFjZDVmY2M1M2JiN2ZjOWVmZjFmMjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMzMzYTcxOGRlZjU3NzRjZTU1MDY1MDc1MDZiZmEzN2E4MmVlOTM2Mzk5NDM4ZWE2ZGM5MjI5YmUzOWJhNjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkNjZjZGE0ZTYyNWM4NGRkZThjNDFlZTdlZWRlNTUzZWEyZDIwZTg2YmVmZDg4ZmYzNTE2NTUzYWE3MzliNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlZDQ2MmU5NWZlODc0OTViYzQ4MWQ5MmUyMGRmZGIxNDE4MTIyNmE5MGI1MTQ3M2JlODhhYWU2MjliNDhiNTcifQ"
+        },
+        {
+          "resource": "repo://src/collections/AchievementGroups.ts#L89-L99",
+          "version": "repo-lines-v1:sha256:3b2747ba6d5409e19389344859db8075fa84ba8c27d4d880d6917cf3f4ba64b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1YzdlZWJlYWMzNjRhNjA4N2FlMzMyYmJkN2NmNTA3NWI4ZDdjYWZhMTI4NzQyNzVhM2Y0YmIwY2E3ZDQyYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZTkzYTBkNmMzNzE1NGM2OGExMjJiYjkyM2I1NGY2NmVlNWNiODM0NDliOWViNGIyZDQxMjg4MGJiY2NjMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwNWVkZDAwZGM1NmViMmJmMGY0OGMxZWQ5OTk4OWNiMDQ0N2U0YzQ0YWQxNzcxNjI4ODk5M2I0NmQ5ZDA3ZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyY2I1ZjdhY2EyOWM0MTc3NjNiMGQ4NjczODBkM2UxY2U0ZDhjOTU5ZjViZGEwZTEzNjEwYjQ3YTBhNzE5ZWYifQ"
         },
         {
           "resource": "repo://src/collections/AchievementPages.ts#L71-L130",
@@ -491,10 +495,34 @@
           "version": "repo-lines-v1:sha256:cc960925dc8e92bd6c82994a38594f646c70555e39044e69fa685c09ccbd035e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzNTlkYmE2ZmFiNzQ3ZGQ3OTIwNDFmODIyZWJiNDMzOTg1ZjIxYTkxOTU3MmE3ZTViYjJkOWRjMjg4M2ZmNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3OWRmZmY0YmRkODY0NTNjNzU0MjdhNmM1MTE2YzVkNjE3OWUzYjBkNDEwNjg5YjdiZDM3YzI4MmFkMmIzY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxYWJjNWIyYWE0ZDBmMjgxNGFkNDExNTNmYzUzNGFkYTQ4ODFiZmExNjY1ZjBlYWEwZGUxMmZmYmM0NDQ3OTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3NWRmMjE1ZDk4ZDNlMTlhNDA3ZDRlMmViMDI0ZjE5NTE5NTk0M2I5Y2NiMjdlNzBlYzliYmNlZmQ3YWYwYmYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_090703da57a946c79ff07305c28b0300",
+      "statement": "The metalogro form shows a DocContext header and one DofusDB PanelNote banner instead of per-field notes, groups name, intro and guides under «Lo que lee la gente», puts section (chosen through OptionCards), representative and a TilePreview of the index tile under «Cómo sale en /metalogros», and folds order into the technical details collapsible.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/AchievementGroups.ts#L54-L185",
+          "version": "repo-lines-v1:sha256:df5b3d558cd89f0e28664768303bdd1ed0be8f0b4dbbca307b095a2284efc0ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ZDVjZDJmYjRmM2RmODg0NTE1MjU1YjM5NTIzZjJmOGI1NDcyYmVlYTlmNTY2ZmZjYTIwNGRiODAyNTYxMDQxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmOWNhODkxYmZmN2FjMWY3Y2VhYWU0MGVmMDUxMDY2YmU5ZWZlNDdiNGU0MjgxZTg2YzMxOWJlMmM1NWViY2U0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiYzIyZTIxNmJkN2ZhMGQ4NGQzYWE4Zjg5MzgxMmJjOGRiN2M0ZGJiNDljNmI1YzU0MTViNzEzYjNlZWZlNDNiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3MjlhNmNhMjNkYjczNjE4MzUzNDBlNzJhYzJmZjZmZThhOGE2NDJkN2U3YzYwZGNmNDE5ODk5Nzg5N2RkZTVkIn0"
+        },
+        {
+          "resource": "repo://src/lib/achievements/strings.ts#L25-L54",
+          "version": "repo-lines-v1:sha256:2767da526ed6ea691416e758aab5fce54c2817ab8ed6246be7525b7188456012:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzZWZlMzAzOWIyZGEzMjdkMDA5MDFlNmIwODlkMzZhNDdkNTUzOWQyYjBmMWYwMzVkOTk3ZmFmZDY4ZGNlY2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4YzU3YjIzMmRkMzhlYjg2MDEwMzE0NjczNDY0ZTFiOWEyMmI4MTEyMTQ3NzBmNDcwMjM1YTBmYmQwYTlmZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkMDkzZTliYzU1OTczZWRmMDVmY2EyOWE0Y2NkZjZmYWIwYzZmOGI4OTQ4YzY1ZmQyZDAzOGZkM2QzODBmOTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b613f6ed6d634d1cb82fb8e12e33bf00",
+      "statement": "The metalogro tile preview picks an NPC's right render or a monster's image with Torre's correction applied, and no image when Torre hid the character.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/metalogro-admin/preview-model.ts#L1-L36",
+          "version": "repo-lines-v1:sha256:3528bccb3bef0dcba70f428225623a0046d835be80ce03d60b1f8eca4ed7b033:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4NTM1NjFhNWM1MWM5ZmI2YTViOWYzODVjOGRkMjIwZDdlMTVjZWNiYzQyNWQ1NTlkYzA5MjBkMTRjNThiN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-03T11:00:26.677Z"
+    "at": "2026-12-04T11:07:04.191Z"
   }
 }

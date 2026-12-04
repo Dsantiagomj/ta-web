@@ -18,6 +18,8 @@ sources:
     resource: repo://src/components/achievement/achievement.css
   - id: openwiki-source-4d5101e22a43d90e5f3610c9
     resource: repo://src/components/dofus/DofusGuideParts.tsx
+  - id: openwiki-source-98fb658ab637ba5e751fb194
+    resource: repo://src/lib/dofus-guides/cache.ts
   - id: openwiki-source-af2465572edd8138ad48c4b8
     resource: repo://src/lib/dofus-guides/page.ts
   - id: openwiki-source-103e36851b256d561f7bbe2b
@@ -30,10 +32,10 @@ sources:
     resource: repo://tests/unit/dofus-guide-page.test.ts
   - id: openwiki-source-e5664fd020f70db255ed74ad
     resource: repo://tests/unit/dofus-sheet.test.tsx
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Dofus guide page
@@ -50,7 +52,7 @@ A guide in state `preparing` has no page: the query filters it out for visitors,
 
 `loadDofusGuide` (`src/app/(frontend)/[slug]/dofus-data.ts`) is wrapped in React `cache`, so the page and its metadata share one read per request.
 
-- **Visitors** read through `unstable_cache` under the `dofus-guides` tag with a 600-second `revalidate`; the loader never reads the request, so the ISR page is stored once and regenerated when the tag expires (see [Request pipeline](../architecture/request-pipeline.md)).
+- **Visitors** read through `unstable_cache` under the `dofus-guides` tag for a day (`DOFUS_GUIDES_REVALIDATE`, the shared `DATA_CACHE_REVALIDATE`); the loader never reads the request, so the ISR page is stored once and regenerated every hour or when the tag expires, reading the cache rather than Postgres (see [Request pipeline](../architecture/request-pipeline.md)).
 - **Preview**: `/vista-previa/<slug>` reads the latest draft for the panel user without the cache, `preparing` guides included (`readDofus(slug, { preview: { user } })` and `hydrateDofus(stored, true)` in `vista-previa/[slug]/preview-data.ts`); without a session it answers 404.
 
 `unstable_cache` stores JSON, so the loader's maps (achievement pages, quest guides, guide by quest, quest givers and dungeon bosses) travel as arrays of pairs and become `Map`s again; a cache entry saved before the bosses existed gives an empty map. The loader adds `SITE_URL` for the breadcrumb's JSON-LD.

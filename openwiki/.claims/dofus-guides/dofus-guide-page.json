@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:636e83176db0a370b0997451e3eda60d7e998877450d45043a699a60fa53393a",
+  "pageVersion": "sha256:0f7d75a6773e29e7fe9745615b0c4aaba163d5dc57fe478a52211a2453add7e8",
   "claims": [
     {
       "id": "claim_077aa066ce244eb191d0365a5822f1e2",
@@ -28,7 +28,7 @@
     },
     {
       "id": "claim_7d9bf3bcfc5b4be8902c61667321d4f4",
-      "statement": "loadDofusGuide reads only published guides through unstable_cache under the dofus-guides tag with a 600-second revalidate and never reads the request, rebuilding its maps from pairs after the read; the preview route reads the panel user's latest draft without the cache through the same hydrateDofus.",
+      "statement": "loadDofusGuide reads only published guides through unstable_cache under the dofus-guides tag with DOFUS_GUIDES_REVALIDATE, one day, and never reads the request, rebuilding its maps from pairs after the read; the preview route reads the panel user's latest draft without the cache through the same hydrateDofus.",
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/%5Bslug%5D/dofus-data.ts#L11-L60",
@@ -37,6 +37,10 @@
         {
           "resource": "repo://src/app/(frontend)/vista-previa/%5Bslug%5D/preview-data.ts#L47-L52",
           "version": "repo-lines-v1:sha256:1360640c8d895a895fa575a663114de220a6b8b9e87cd3fdc1fdf54324f2ebf5:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2ZmMjgwMTg0OGRlZmM2YjcwZjNlOGM5NTFjYjU5NGU5MmUzMzJhYzk4NmE2ZjE1OGFmMTJhOWM5Y2Q5MTQxMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzAxOTk1ZjJhM2U0YTNhNzBmMmVjNmVlZWNmN2I4MTZiZDY5Mjc4ZDRlM2E2NzZhOWZmNDkxOTQ0MGJhYzcyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjQyMjRlNDg3MTc3NWE4NjgwZjNmYzRmNDU1OTAwNjM2NjdlYzBmYmQ1ODA3Mzg2Y2FjMjI1MmJhZDgwYWIwOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODBhNzYxZjZlNmEyMGViMGJiYTQ0NTUxYzg3MWYzNTc1MWRmMDA1ODczZjcwZWI2Mjc0ZDM5NjQ2MDgxYjRlOSJ9"
+        },
+        {
+          "resource": "repo://src/lib/dofus-guides/cache.ts#L8-L13",
+          "version": "repo-lines-v1:sha256:5d8b0338fd4540d02f071196407af1d4a01602af2a29b4bdd9b278acc01a6d18:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTdjZjU5ZjFjZWYyZjQ5MzRmOWI3ODQ3M2MxZWQwMmExOGJjOTEzOWYyNzMxYjdmMDZiYzI2NDU4ZWU4ODMxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDU1ODA5MjliZGY1NDI5MDE2MGM5ZGJkYTdjOGU1Y2Y5OTZmMWU1NzlkYzdmN2M5ZjRiMzhhOTIzYjdiNDU1ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzI1ZTczMjY0YzY4YzJmNTY0MDdhMGNlMWJlNzg1MTRhZWFjZTUzYjAzMDM3ODYwYTBiZmViZDY1ZTBiYWJmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
     },
@@ -413,6 +417,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-03T11:00:26.677Z"
+    "at": "2026-12-04T11:07:04.191Z"
   }
 }

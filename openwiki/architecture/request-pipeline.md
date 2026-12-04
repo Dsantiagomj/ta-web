@@ -62,24 +62,32 @@ sources:
     resource: repo://src/instrumentation.ts
   - id: openwiki-source-9f27f890e8ed62d0c9064556
     resource: repo://src/lib/checklists/poster-progress-url.ts
+  - id: openwiki-source-2ce84534e6026072681beb8b
+    resource: repo://src/lib/dev-gate/robots.ts
+  - id: openwiki-source-5439148ebc92dee697c9d9aa
+    resource: repo://src/lib/guides/cache.ts
   - id: openwiki-source-66d7fca83a6f05e9ffb3f658
     resource: repo://src/lib/guides/slug.ts
   - id: openwiki-source-b8d4f279e5701176cf6805d4
     resource: repo://src/lib/redirects/known-slugs.ts
   - id: openwiki-source-a02ad5732395a77e7898a0c9
     resource: repo://src/lib/site/canonical-host.ts
+  - id: openwiki-source-01f990e0303471b855257171
+    resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-069b818e16fe64dcbe2eebbc
     resource: repo://src/lib/site/public-image-headers.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
+  - id: openwiki-source-d00bc1a8220306cbef7cfd3d
+    resource: repo://tests/unit/blocked-crawlers-proxy.test.ts
   - id: openwiki-source-486ad82a8c55c43af9a04fc7
     resource: repo://tests/unit/next-compression.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-04T11:07:04.191Z
 ---
 
 # Request pipeline
@@ -88,7 +96,8 @@ ta-web is a single Next.js App Router application with Payload CMS 3 mounted ins
 
 ```
 request
-  └─ src/proxy.ts            bare domain → 301 to www; legacy URL → 301/307 or 410;
+  └─ src/proxy.ts            blocked crawler → 403; /api/media/file/* → 301 to R2 domain;
+       │                       bare domain → 301 to www; legacy URL → 301/307 or 410;
        │                       unknown address → rewrite to /no-existe (uncached 404);
        │                       dev only: adds X-Robots-Tag noindex
        ├─ src/app/robots.ts               /robots.txt, computed per request
@@ -124,11 +133,13 @@ errors → src/instrumentation.ts → Sentry (server only, when configured)
 
 `src/proxy.ts` is the Next 16 proxy (formerly middleware). It runs in the Node runtime and has no `matcher`, so it sees every request, including static files and the admin panel. It reads `process.env` on each request rather than at build time, which lets one build serve both dev and production.
 
-It tries three answers in order and passes the request on when none applies:
+It tries five answers in order and passes the request on when none applies:
 
-1. **Canonical host.** `canonicalHostRedirect` (`src/lib/site/canonical-host.ts`) answers a 301 to the same path and query on `www` when the request reached the bare domain (`torrentearcano.com`) and the public origin (`NEXT_PUBLIC_SITE_URL`) is on `www`. Behind Railway's proxy the public host arrives in `X-Forwarded-Host`, otherwise in `Host`. The path is appended to the origin, never resolved against it, so `//other.com` cannot change the host. An origin without `www` (dev, tests) never redirects.
-2. **Legacy URLs.** `lookupLegacyUrl` (`src/lib/redirects/table.ts`) looks the path up in a `Map` built once from `src/lib/redirects/legacy-urls.json`. A hit answers before Next renders anything: a 301 (or 307 for a section still being rewritten) to the new page on the public origin (`siteUrl`, falling back to the request's origin), without the old query string, or a 410 with a short Spanish HTML page (`gonePage`) in the visitor's mode and theme: the `ta-theme` cookie when it names a free theme (`isFreeTheme`), otherwise Amakna. See [Redirects, sitemap and robots](../operations/redirects-and-seo.md).
-3. **Unknown addresses.** `/[slug]` is ISR, so Next would store an entry on disk for every invented address it renders, a 404 included. `classifyPath` (`src/lib/redirects/known-slugs.ts`) sorts the path: `pass` for the home page, the indexes, the own routes (`/api`, `/admin`, `/_next`, the preview, `/sistema`, `/buscar`, `/og`), `robots.txt`, the sitemap, the generated icons, an existing file in `public/` and any path ending in a slash; `lookup` for `/<slug>` and `/<slug>/og` with a valid, unreserved slug; `missing` for everything else (`/zz.php`, `/a/b/c`, `/checklists/x`). A `missing` path is rewritten to `/no-existe`. For `lookup` the proxy asks its own server, `http://127.0.0.1:<PORT>/slug-conocido?slug=…` with a two-second timeout and the `x-slug-lookup` header from `lookupToken` (a hash of `PAYLOAD_SECRET`), and rewrites to `/no-existe` only when the answer is `known: false`. Any error or timeout passes the request on, so a failed lookup never takes a page down.
+1. **Blocked crawlers.** A request whose `User-Agent` matches one of `BLOCKED_CRAWLERS` (`src/lib/dev-gate/robots.ts`: AhrefsBot, Amazonbot, GPTBot, SemrushBot, Bytespider, DotBot and PetalBot, case-insensitive) gets an empty 403 with `Cache-Control: private, no-store`, on every path except `/robots.txt`. `robots.txt` already disallows them, but only crawlers that read it obey it. A request without a user agent passes, because Railway's CDN revalidates pages that way (see [Redirects, sitemap and robots.txt](../operations/redirects-and-seo.md)).
+2. **Media files.** With `MEDIA_BASE_URL` set, a `GET` or `HEAD` for `/api/media/file/<name>` gets a 301 to the same file on the R2 domain (`mediaFileRedirect` in `src/lib/media/file-redirect.ts`), so neither Payload nor the database sees it. Writes and deletes through the Payload API pass untouched (see [Media storage](../media/storage.md)).
+3. **Canonical host.** `canonicalHostRedirect` (`src/lib/site/canonical-host.ts`) answers a 301 to the same path and query on `www` when the request reached the bare domain (`torrentearcano.com`) and the public origin (`NEXT_PUBLIC_SITE_URL`) is on `www`. Behind Railway's proxy the public host arrives in `X-Forwarded-Host`, otherwise in `Host`. The path is appended to the origin, never resolved against it, so `//other.com` cannot change the host. An origin without `www` (dev, tests) never redirects.
+4. **Legacy URLs.** `lookupLegacyUrl` (`src/lib/redirects/table.ts`) looks the path up in a `Map` built once from `src/lib/redirects/legacy-urls.json`. A hit answers before Next renders anything: a 301 (or 307 for a section still being rewritten) to the new page on the public origin (`siteUrl`, falling back to the request's origin), without the old query string, or a 410 with a short Spanish HTML page (`gonePage`) in the visitor's mode and theme: the `ta-theme` cookie when it names a free theme (`isFreeTheme`), otherwise Amakna. See [Redirects, sitemap and robots](../operations/redirects-and-seo.md).
+5. **Unknown addresses.** `/[slug]` is ISR, so Next would store an entry on disk for every invented address it renders, a 404 included. `classifyPath` (`src/lib/redirects/known-slugs.ts`) sorts the path: `pass` for the home page, the indexes, the own routes (`/api`, `/admin`, `/_next`, the preview, `/sistema`, `/buscar`, `/og`), `robots.txt`, the sitemap, the generated icons, an existing file in `public/` and any path ending in a slash; `lookup` for `/<slug>` and `/<slug>/og` with a valid, unreserved slug; `missing` for everything else (`/zz.php`, `/a/b/c`, `/checklists/x`). A `missing` path is rewritten to `/no-existe`. For `lookup` the proxy asks its own server, `http://127.0.0.1:<PORT>/slug-conocido?slug=…` with a two-second timeout and the `x-slug-lookup` header from `lookupToken` (a hash of `PAYLOAD_SECRET`), and rewrites to `/no-existe` only when the answer is `known: false`. Any error or timeout passes the request on, so a failed lookup never takes a page down.
 
 On top of whichever response it returns, when `isDevEnvironment(process.env)` is true it adds `X-Robots-Tag: noindex, nofollow`, redirects and 410s included. Dev is public, with no basic auth. Details are in [Dev environment gate](../operations/dev-gate.md).
 
@@ -144,7 +155,7 @@ It never asks for credentials and never queries the database itself.
 
 The App Router tree has two route groups, each with its own root layout.
 
-**`src/app/(frontend)/`** is the public site. Its pages are generated once and stored (ISR): `/[slug]`, the home page and the three indexes export `revalidate = 600` and `generateStaticParams` returning no params, so the build, which has no database, renders none of them, the first visit generates each one and Railway's CDN keeps its HTML. A save in the panel regenerates them sooner through the cache tags its hooks expire. None of them reads the request (cookies, headers or draft mode); the only page that does is the preview, in its own dynamic route.
+**`src/app/(frontend)/`** is the public site. Its pages are generated once and stored (ISR): `/[slug]`, the home page and the three indexes export `revalidate = 3600` and `generateStaticParams` returning no params, so the build, which has no database, renders none of them, the first visit generates each one and Railway's CDN keeps its HTML for that hour. A save in the panel regenerates them sooner through the cache tags its hooks expire, but the CDN does not learn about it, so a published change can take up to an hour to show; with ten minutes, almost every visit to a little-read page reached Railway. Regenerating a page only rereads the data cache: every `unstable_cache` read from Postgres lives one day (`DATA_CACHE_REVALIDATE` in `src/lib/site/data-cache.ts`), so while nobody publishes the database gets no queries and Neon can sleep. What is written outside the server (the imports, `pnpm data:quests`, `pnpm seed:site-copy`) cannot expire a tag and shows within that day, or at the next deploy, which starts with an empty cache. The production CDN itself is declared in `.railway/railway.ts` (`cdn: { enabled: true, defaultTtlSeconds: 86400 }` for responses without their own `Cache-Control`; see [Deployment](../operations/deployment.md)). None of them reads the request (cookies, headers or draft mode); the only page that does is the preview, in its own dynamic route.
 
 The home page and the indexes are optional catch-all routes (`[[...inicio]]`, `[[...ruta]]`) for one reason: a page without params would be rendered at build time and fail without a database. `src/app/(frontend)/index-route.ts` holds `noStaticIndex` (no static params) and `onlyIndex`, which answers 404 when the address has any extra segment (`/checklists/otra-cosa`).
 
@@ -171,9 +182,9 @@ AGENTS.md defines the conventions: server components by default, data fetched on
 
 ## 3. robots.txt and sitemap.xml
 
-`src/app/robots.ts` is marked `force-dynamic` so it is computed per request: the environment is only known when the container starts, not at build time. It returns `robotsFor(process.env)`, which disallows everything in dev and, elsewhere, allows everything except `/admin` and points to `<public origin>/sitemap.xml`.
+`src/app/robots.ts` is marked `force-dynamic` so it is computed per request: the environment is only known when the container starts, not at build time. It returns `robotsFor(process.env)`, which disallows everything in dev and, elsewhere, allows everything except `/admin` to every crawler, disallows the whole site to the crawlers in `BLOCKED_CRAWLERS`, and points to `<public origin>/sitemap.xml`.
 
-`src/app/sitemap.ts` is `force-dynamic` too, because the build has no database. Its data read (`readSitemapData`) goes through `unstable_cache` with the `guide-pages`, `achievement-pages`, `dofus-guides`, `checklists` and `pages` tags, so publishing expires it like the pages themselves. See [Redirects, sitemap and robots](../operations/redirects-and-seo.md).
+`src/app/sitemap.ts` is `force-dynamic` too, because the build has no database. Its data read (`readSitemapData`) goes through `unstable_cache` with the `guide-pages`, `achievement-pages`, `dofus-guides`, `checklists` and `pages` tags, so publishing expires it like the pages themselves; what changes outside the panel shows within the one-day data cache. See [Redirects, sitemap and robots](../operations/redirects-and-seo.md).
 
 ## 4. Custom endpoints
 
