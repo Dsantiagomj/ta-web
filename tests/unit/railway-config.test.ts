@@ -1,7 +1,15 @@
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+
 import { createRailwayContext, project, type RailwayContextInput } from 'railway/iac'
 import { describe, expect, it } from 'vitest'
 
 import railway from '../../.railway/railway'
+
+/** La limpieza de db-backup: deja las 13 copias más nuevas, que con la de hoy son 14. */
+const RETENTION = 'ls -1t /backups/ta-web-*.dump 2>/dev/null | tail -n +14 | xargs -r rm -f'
 
 // La configuración de Railway (.railway/railway.ts) evaluada como la evalúa
 // `railway config plan` para cada entorno, sin cuenta ni red.
@@ -318,7 +326,7 @@ describe('copias de la base', () => {
   }
 
   // En Hobby, Railway no hace copias de los volúmenes (son del plan Pro): una tarea diaria
-  // guarda un pg_dump de la base en su propio volumen y borra los de más de dos semanas.
+  // guarda un pg_dump de la base en su propio volumen y se queda con los 14 más nuevos.
   it('producción guarda un pg_dump diario en su propio volumen', async () => {
     const job = await backupService('production')
 
@@ -328,8 +336,11 @@ describe('copias de la base', () => {
     expect(job?.deploy.restartPolicyType).toBe('NEVER')
     expect(job?.deploy.startCommand).toMatch(/pg_dump "\$DATABASE_URL" -Fc/)
     const start = String(job?.deploy.startCommand)
-    // Limpia antes de volcar: un volumen lleno no puede bloquear las copias siguientes.
-    expect(start.indexOf('-mtime +13 -delete')).toBeLessThan(start.indexOf('pg_dump'))
+    // Limpia antes de volcar: un volumen lleno no puede bloquear las copias siguientes. Borra
+    // por número, no por fecha: si pg_dump falla días seguidos, las copias buenas se quedan.
+    expect(start).not.toMatch(/-mtime/)
+    expect(start.indexOf(RETENTION)).toBeGreaterThan(-1)
+    expect(start.indexOf(RETENTION)).toBeLessThan(start.indexOf('pg_dump'))
     expect(start.indexOf('rm -f /backups/ta-web-*.dump.part')).toBeLessThan(
       start.indexOf('pg_dump'),
     )
@@ -343,6 +354,37 @@ describe('copias de la base', () => {
     expect(job?.volumeAttachments).toEqual({
       'db-backups': expect.objectContaining({ volume: 'volume.db-backups', mountPath: '/backups' }),
     })
+  })
+
+  it('la limpieza deja las 13 copias más nuevas y no borra nada en días de fallo', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'db-backups-'))
+    try {
+      const retention = RETENTION.replaceAll('/backups', dir)
+      const dump = (day: number) => {
+        const file = path.join(dir, `ta-web-202611${String(day).padStart(2, '0')}T0530Z.dump`)
+        writeFileSync(file, '')
+        const time = new Date(Date.UTC(2026, 10, day, 5, 30))
+        utimesSync(file, time, time)
+      }
+      const left = () => readdirSync(dir).sort()
+      for (let day = 1; day <= 20; day++) dump(day)
+
+      execFileSync('sh', ['-c', `set -eu; ${retention}`])
+      expect(left()).toHaveLength(13)
+      expect(left()[0]).toBe('ta-web-20261108T0530Z.dump')
+
+      // Días seguidos con pg_dump fallando: no llega ninguna copia nueva y no se borra nada.
+      for (let run = 0; run < 20; run++) execFileSync('sh', ['-c', `set -eu; ${retention}`])
+      expect(left()).toHaveLength(13)
+
+      // Sin ninguna copia (el primer día) tampoco falla.
+      rmSync(dir, { recursive: true })
+      mkdirSync(dir)
+      execFileSync('sh', ['-c', `set -eu; ${retention}`])
+      expect(left()).toEqual([])
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   it('dev no la tiene: su base es una copia de producción', async () => {

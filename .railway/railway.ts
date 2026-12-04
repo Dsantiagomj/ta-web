@@ -164,8 +164,10 @@ export default defineRailway((ctx) => {
 
   // Copias de la base: en Hobby, Railway no copia los volúmenes (las copias son del plan
   // Pro). Cada día a las 05:30 UTC esta tarea guarda un pg_dump de la base en su propio
-  // volumen y borra los de más de dos semanas. Limpia antes de volcar: un volumen lleno no
-  // puede bloquear las copias siguientes, y un volcado fallido no deja su .part. La imagen
+  // volumen y se queda con las 14 más nuevas. Limpia antes de volcar: un volumen lleno no
+  // puede bloquear las copias siguientes, y un volcado fallido no deja su .part. Borra por
+  // número y no por fecha: si pg_dump falla días seguidos, no llega ninguna copia nueva y no
+  // se borra ninguna de las buenas. La imagen
   // oficial de Postgres 17 trae el pg_dump de la versión de la base. Restaurar:
   // docs/legacy/infra.md («Database backups»).
   const backups = volume('db-backups', { region: REGION })
@@ -174,7 +176,7 @@ export default defineRailway((ctx) => {
     start: [
       "sh -c 'set -eu",
       'rm -f /backups/ta-web-*.dump.part',
-      'find /backups -name "ta-web-*.dump" -mtime +13 -delete',
+      'ls -1t /backups/ta-web-*.dump 2>/dev/null | tail -n +14 | xargs -r rm -f',
       'f=/backups/ta-web-$(date -u +%Y%m%dT%H%MZ).dump',
       'trap "rm -f $f.part" EXIT',
       'pg_dump "$DATABASE_URL" -Fc --no-owner --no-privileges -f "$f.part"',
