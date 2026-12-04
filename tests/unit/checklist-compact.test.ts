@@ -285,6 +285,27 @@ describe('compactChecklistData: lo que guarda la caché de la página de una che
     })
   })
 
+  it('los iconos de los logros que citan los prerrequisitos guardan solo lo que pinta la tarjeta', () => {
+    const data = {
+      ...progression(),
+      achievementIcons: { Primeriza: media(70001, 'logro-1', 48, 48) as never },
+    }
+
+    expect(compactChecklistData(data).achievementIcons).toEqual({
+      Primeriza: {
+        id: 70001,
+        alt: 'Imagen logro-1',
+        url: '/api/media/file/logro-1.png',
+        width: 48,
+        height: 48,
+        sizes: {
+          'avif-480': { url: '/api/media/file/logro-1-48x48.avif', width: 48, height: 48 },
+          'webp-480': { url: '/api/media/file/logro-1-48x48.webp', width: 48, height: 48 },
+        },
+      },
+    })
+  })
+
   it('una checklist de almas pinta las mismas almas con sus imágenes', () => {
     const souls: SoulsReadData = {
       stages: [
