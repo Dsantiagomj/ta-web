@@ -157,7 +157,7 @@ export default buildConfig({
       },
     },
   }),
-  // Una conexión inactiva que se cae (Neon las reinicia) se registra y el pool la
+  // Una conexión inactiva que se cae (un reinicio de la base o un corte de red) se registra y el pool la
   // sustituye; sin este manejador, el error tumbaría el proceso
   onInit: async (payload) => {
     ;(payload.db as unknown as PostgresAdapter).pool.on('error', (error) => {

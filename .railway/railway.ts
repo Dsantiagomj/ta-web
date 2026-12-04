@@ -34,9 +34,10 @@ export default defineRailway((ctx) => {
   }
   const dev = environment === 'dev'
 
-  // La base de datos, en el mismo proyecto que la web (antes estaba en Neon). Postgres 17,
-  // como la base local de `pnpm db:dev` y la de CI; la imagen de Railway por defecto es la 18.
-  // La web llega a ella por la red privada (${{Postgres.DATABASE_URL}}), sin salida que pagar.
+  // La base de datos, en el mismo proyecto que la web (hasta el 2026-12-04 estaba en Neon).
+  // Postgres 17, como la base local de `pnpm db:dev` y la de CI; la imagen de Railway por
+  // defecto es la 18. La web y la tarea semanal llegan a ella por la red privada
+  // (${{Postgres.DATABASE_URL}}), sin salida que pagar.
   const postgres = database('Postgres', 'postgres', {
     image: 'ghcr.io/railwayapp-templates/postgres-ssl:17',
     output: 'DATABASE_URL',
@@ -55,11 +56,11 @@ export default defineRailway((ctx) => {
     // lanzarlo, 0,14 GB que Railway cobra. Las opciones son las de `pnpm start` (package.json):
     // sin avisos de funciones obsoletas y con el espacio de objetos nuevos de V8 limitado.
     start: 'node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start',
-    // Migraciones por la URL directa de Neon; si fallan, el despliegue se para y la
-    // versión anterior sigue sirviendo.
+    // Migraciones antes de cada despliegue; si fallan, el despliegue se para y la versión
+    // anterior sigue sirviendo.
     preDeploy: 'pnpm migrate',
     // /api/health solo dice que el proceso responde; nunca toca la base. Una base caída
-    // ya para el despliegue en el pre-deploy: `pnpm migrate` falla si Neon no contesta.
+    // ya para el despliegue en el pre-deploy: `pnpm migrate` falla si la base no contesta.
     healthcheck: '/api/health',
     healthcheckTimeout: 120,
     replicas: { [REGION]: 1 },
@@ -83,8 +84,8 @@ export default defineRailway((ctx) => {
       // glibc crea hasta ocho arenas de malloc por núcleo y no devuelve al sistema lo que
       // queda suelto en cada una: el proceso de Next ocupaba 970 MB con 160-310 MB de heap.
       MALLOC_ARENA_MAX: '2',
-      DATABASE_URL: preserve(),
-      DATABASE_URL_DIRECT: preserve(),
+      // Sin pooler delante: las migraciones usan la misma URL que la app.
+      DATABASE_URL: ref(postgres, 'DATABASE_URL'),
       PAYLOAD_SECRET: preserve(),
       NEXT_PUBLIC_SITE_URL: preserve(),
       S3_ENDPOINT: preserve(),
@@ -122,10 +123,11 @@ export default defineRailway((ctx) => {
 
   // La tarea semanal que trae de DofusDB los datos del juego (pnpm data:refresh, que deja su
   // fila en «Refrescos de datos»). Railway arranca el contenedor a su hora, corre el comando y
-  // lo apaga: entre una vez y otra no gasta nada, y Neon puede dormir. No tiene fuente de
+  // lo apaga: entre una vez y otra no gasta nada, y la base no recibe consultas. No tiene fuente de
   // GitHub: el workflow de release sube el mismo commit que a la web con
   // `railway up --service game-data`, después de que la web migre.
-  // Los secretos son referencias a los de la web (${{web.X}}): no hay ninguno nuevo que crear.
+  // Los secretos son referencias a los de la web (${{web.X}}) y la base es la del proyecto:
+  // no hay ninguno nuevo que crear.
   const gameData = service('game-data', {
     // payload run transpila los scripts al vuelo: el build de Next no hace falta.
     build: {
@@ -136,7 +138,7 @@ export default defineRailway((ctx) => {
     replicas: { [REGION]: 1 },
     deploy: {
       // Los miércoles a las 06:00 UTC (07:00 u 08:00 en Madrid): Ankama suele parchear el
-      // martes. Una vez por semana: cada vuelta despierta a Neon unos minutos.
+      // martes. Una vez por semana.
       cronSchedule: '0 6 * * 3',
       // Un fallo no se reintenta solo: queda en «Refrescos de datos» y lo repite la semana
       // siguiente o el botón del panel.
@@ -144,7 +146,7 @@ export default defineRailway((ctx) => {
     },
     env: {
       RAILPACK_NODE_VERSION: '24.22.2',
-      DATABASE_URL: web.env.DATABASE_URL,
+      DATABASE_URL: ref(postgres, 'DATABASE_URL'),
       PAYLOAD_SECRET: web.env.PAYLOAD_SECRET,
       NEXT_PUBLIC_SITE_URL: web.env.NEXT_PUBLIC_SITE_URL,
       S3_ENDPOINT: web.env.S3_ENDPOINT,

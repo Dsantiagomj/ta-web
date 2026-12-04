@@ -71,7 +71,7 @@ describe.each(['dev', 'production'])('servicio web en %s', (environment) => {
     expect(web.deploy.restartPolicyMaxRetries).toBeGreaterThan(0)
   })
 
-  it('corre en US East, junto a Neon us-east-1', async () => {
+  it('corre en US East (Virginia)', async () => {
     const web = await webService(environment)
 
     expect(web.deploy.multiRegionConfig).toEqual({ 'us-east4-eqdc4a': { numReplicas: 1 } })
@@ -81,8 +81,6 @@ describe.each(['dev', 'production'])('servicio web en %s', (environment) => {
     const web = await webService(environment)
 
     for (const name of [
-      'DATABASE_URL',
-      'DATABASE_URL_DIRECT',
       'PAYLOAD_SECRET',
       'NEXT_PUBLIC_SITE_URL',
       'S3_ENDPOINT',
@@ -96,6 +94,19 @@ describe.each(['dev', 'production'])('servicio web en %s', (environment) => {
     ]) {
       expect(web.variables[name], name).toEqual({ type: 'preserve' })
     }
+  })
+
+  // La base es el Postgres del mismo proyecto, por la red privada. Sin pooler, no hay URL
+  // directa aparte para las migraciones: `pnpm migrate` usa DATABASE_URL.
+  it('se conecta al Postgres del proyecto, sin URL directa aparte', async () => {
+    const web = await webService(environment)
+
+    expect(web.variables.DATABASE_URL).toEqual({
+      type: 'reference',
+      resource: 'database.Postgres',
+      output: 'DATABASE_URL',
+    })
+    expect(web.variables.DATABASE_URL_DIRECT).toBeUndefined()
   })
 })
 
@@ -227,8 +238,12 @@ describe.each(['production'])('tarea semanal de los datos del juego en %s', (env
   it('usa los secretos de la web por referencia: ninguno nuevo que crear a mano', async () => {
     const job = await gameDataService(environment)
 
+    expect(job.variables.DATABASE_URL).toEqual({
+      type: 'reference',
+      resource: 'database.Postgres',
+      output: 'DATABASE_URL',
+    })
     for (const name of [
-      'DATABASE_URL',
       'PAYLOAD_SECRET',
       'NEXT_PUBLIC_SITE_URL',
       'S3_ENDPOINT',
