@@ -303,6 +303,28 @@ test.describe('página de una checklist', () => {
     await expect(pico).toBeHidden()
   })
 
+  test('Objetos: el buscador deja los objetos que tienen lo escrito en su nombre', async ({
+    page,
+  }) => {
+    await page.goto(url)
+    await page.getByRole('tab', { name: /Objetos/ }).click()
+    const panel = page.getByRole('tabpanel', { name: /Objetos/ })
+    const search = panel.getByRole('searchbox', { name: 'Buscar un objeto por su nombre' })
+    const pico = panel.locator('.ck-slot', { hasText: seedDofus.ocre.needsItems[0]!.name })
+    const kama = panel.locator('.ck-slot', { hasText: neb.labels.kama })
+    await expect(kama).toBeVisible()
+    // Sin importar mayúsculas ni tildes
+    await search.fill('PÍCO')
+    await expect(pico).toBeVisible()
+    await expect(kama).toBeHidden()
+    await search.fill('nada parecido')
+    await expect(panel.locator('.ck-slot:not([hidden])')).toHaveCount(0)
+    await expect(panel.getByText('Ningún objeto tiene «nada parecido».')).toBeVisible()
+    await search.fill('')
+    await expect(kama).toBeVisible()
+    await expect(panel.getByText('Ningún objeto tiene «nada parecido».')).toBeHidden()
+  })
+
   test('Prerrequisitos: la introducción y los grupos de Torre', async ({ page }) => {
     await page.goto(url)
     await page.getByRole('tab', { name: /Prerrequisitos/ }).click()
@@ -412,7 +434,7 @@ test.describe('página de una checklist', () => {
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 844 })
       await page.goto(url)
-      const search = (await page.locator('.ck-find').boundingBox())!
+      const search = (await page.locator('.ck-tabsrow .ck-find').boundingBox())!
       const more = page.locator('[data-ck-more]')
       await expect(more).toBeEnabled()
       const button = (await more.boundingBox())!
@@ -467,7 +489,9 @@ test.describe('página de una checklist', () => {
     for (const n of [1, 2, 3]) await expect(step(page, n)).toBeVisible()
     await expect(page.locator('#ck-p-pre')).toBeVisible()
     await expect(page.locator('#ck-p-obj')).toBeVisible()
-    await expect(page.locator('.ck-find')).toBeHidden()
+    // Ni el del Diario ni el de Objetos
+    await expect(page.locator('.ck-find')).toHaveCount(2)
+    for (const search of await page.locator('.ck-find').all()) await expect(search).toBeHidden()
     await context.close()
   })
 

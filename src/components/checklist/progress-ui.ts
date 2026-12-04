@@ -29,6 +29,7 @@ import {
 } from '@/lib/checklists/progress/store'
 import { pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
+import { fold } from '@/lib/text/fold'
 
 import {
   closeOnOutsideClick,
@@ -201,6 +202,9 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     ])
     const pendingOnly =
       document.querySelector<HTMLInputElement>('[data-ck-pending]')?.checked ?? true
+    // El buscador de Objetos: cada palabra, sin tildes, en los nombres de la casilla.
+    const query = document.querySelector<HTMLInputElement>('[data-ck-iq]')?.value.trim() ?? ''
+    const words = fold(query).split(/\s+/).filter(Boolean)
     const lists = new Map(
       $$('[data-ck-group]').map((section) => [section.dataset.ckGroup, section] as const),
     )
@@ -224,7 +228,10 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       }
       slot.toggleAttribute('data-owned', have)
       slot.toggleAttribute('data-used', spent)
-      slot.hidden = Boolean(category) && slot.dataset.cat !== category
+      const text = slot.dataset.search ?? ''
+      slot.hidden =
+        (Boolean(category) && slot.dataset.cat !== category) ||
+        !words.every((word) => text.includes(word))
       sorted[spent ? 'used' : steps.some((n) => soon.has(n)) ? 'soon' : 'later'].push(slot)
     }
     for (const [group, list] of Object.entries(sorted)) {
@@ -237,6 +244,16 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       if (count) count.textContent = s.groupCount(shown)
       section.hidden = !shown || (group === 'used' && pendingOnly)
     }
+    const visible = slots.filter(
+      (slot) => !slot.hidden && !slot.closest<HTMLElement>('[data-ck-group]')?.hidden,
+    ).length
+    const empty = document.querySelector<HTMLElement>('[data-ck-iempty]')
+    if (empty) {
+      empty.hidden = !query || visible > 0
+      empty.textContent = empty.hidden ? '' : s.itemsEmpty(query)
+    }
+    const status = document.querySelector('[data-ck-istatus]')
+    if (status) status.textContent = query ? s.itemsFound(visible) : ''
     badge('obj', pending)
   }
 
@@ -453,6 +470,14 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     closeOnOutsideClick(target, event)
   }
 
+  // Como el buscador del Diario: espera a que se deje de escribir.
+  let itemTimer: ReturnType<typeof setTimeout> | undefined
+  function onInput(event: Event) {
+    if (!(event.target instanceof HTMLInputElement) || !event.target.matches('[data-ck-iq]')) return
+    clearTimeout(itemTimer)
+    itemTimer = setTimeout(renderItems, 140)
+  }
+
   function onChange(event: Event) {
     const box = event.target instanceof HTMLInputElement ? event.target : null
     if (!box) return
@@ -538,6 +563,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   const resetDialog = progressDialog('reset')
   document.addEventListener('click', onClick)
   document.addEventListener('change', onChange)
+  document.addEventListener('input', onInput)
   document.addEventListener('keydown', onKeyDown)
   window.addEventListener('storage', onStorage)
   resetDialog?.addEventListener('close', onResetClose)
@@ -579,7 +605,9 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       clearToast()
       road?.destroy()
       document.removeEventListener('click', onClick)
+      clearTimeout(itemTimer)
       document.removeEventListener('change', onChange)
+      document.removeEventListener('input', onInput)
       document.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('storage', onStorage)
       resetDialog?.removeEventListener('close', onResetClose)

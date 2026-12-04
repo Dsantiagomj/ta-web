@@ -455,6 +455,32 @@ describe('revisión de #119', () => {
       '<span class="ck-slot__g">Misión opcional</span>',
     )
   })
+
+  it('en Objetos, un buscador y cada casilla con sus nombres sin tildes', () => {
+    const view = {
+      totals: [
+        {
+          category: 'consumables',
+          title: 'Consumibles',
+          rows: [
+            {
+              kind: 'item',
+              key: '1',
+              name: 'Pandaburg',
+              quantity: 1,
+              alternatives: [{ kind: 'item', name: 'Pandapils Élfico', quantity: 1 }],
+              steps: [1],
+            },
+          ],
+        },
+      ],
+      soonSteps: [1],
+    } as unknown as Parameters<typeof Totals>[0]['view']
+    const html = renderToStaticMarkup(<Totals view={view} />)
+    expect(html).toContain('<span class="sr-only">Buscar un objeto por su nombre</span>')
+    expect(html).toContain('placeholder="Buscar objeto"')
+    expect(html).toContain('data-search="pandaburg pandapils elfico"')
+  })
 })
 
 describe('el camino de Dofus del rush', () => {
