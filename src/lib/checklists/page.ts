@@ -18,6 +18,12 @@ import type { Checklist, DofusGuide, Media, Quest } from '@/payload-types'
 
 import { guideParts, mentionParts, type MentionPart, type MentionTarget } from './mentions'
 import { openStops } from './open-stops'
+import {
+  prerequisiteLook,
+  prerequisiteParts,
+  type PrerequisiteIcon,
+  type PrerequisiteParts,
+} from './prerequisite-card'
 import type { SoulsReadData } from './souls'
 import { objectiveText, type ObjectiveNames } from './objective-text'
 import { populated, relationId, shown, type Relation } from './relations'
@@ -37,8 +43,10 @@ export interface ChecklistData {
   questGuides: Record<number, string>
   /** El ID de cada logro con página publicada y el slug de esa página. */
   achievementPages: Record<number, string>
-  /** Los nombres citados en el texto de los pasos que son misión o logro (mentions.ts). */
+  /** Los nombres citados en el texto de los pasos y los prerrequisitos que son misión o logro. */
   mentions: Record<string, MentionTarget>
+  /** El icono de cada logro que cita un prerrequisito, por su nombre citado. */
+  achievementIcons?: Record<string, Media>
   /** Las misiones donde para un «Detente aquí», con sus etapas. */
   stopQuests: Record<number, { stages?: Quest['stages'] }>
   /** Los nombres de lo que sus objetivos nombran por ID de DofusDB. */
@@ -52,6 +60,19 @@ export interface ChecklistData {
   siteUrl: string
   /** Solo en una checklist de almas (el Ocre): lo que pinta su página (souls.ts). */
   souls?: SoulsReadData
+}
+
+/**
+ * Un prerrequisito como tarjeta (prerequisite-card.ts): su clave de progreso, el texto de Torre
+ * entero (el nombre de su casilla) y partido, su icono y la guía que nombra.
+ */
+export interface PrerequisiteRowView extends PrerequisiteParts {
+  key: string
+  text: string
+  /** El logro, con su icono del juego si lo tiene; si no, el trofeo. */
+  icon:
+    Exclude<PrerequisiteIcon, { kind: 'achievement' }> | { kind: 'achievement'; image?: ImageAsset }
+  href?: string
 }
 
 export interface QuestNode {
@@ -293,7 +314,7 @@ export interface ChecklistView {
   steps: StepView[]
   prerequisites: {
     intro: string | null
-    groups: { title: string; rows: { key: string; text: string }[] }[]
+    groups: { title: string; rows: PrerequisiteRowView[] }[]
     count: number
     /** Los avisos de Torre (el Dofus Ocre, la orden de alineamiento). */
     notes: { title: string; text: string }[]
@@ -669,7 +690,19 @@ export function checklistView(data: ChecklistData): ChecklistView {
   const publishedGuide = guide?.state === 'published' ? guide : null
   const egg = image(dofusEgg(guide))
   const groups = (checklist.prerequisites?.groups ?? []).flatMap((group) => {
-    const rows = (group.rows ?? []).map(({ key, text }) => ({ key, text }))
+    const rows = (group.rows ?? []).map(({ key, text }): PrerequisiteRowView => {
+      const { icon, href } = prerequisiteLook(text, data.mentions)
+      const art =
+        icon.kind === 'achievement' ? image(data.achievementIcons?.[icon.name]) : undefined
+      return {
+        key,
+        text,
+        ...prerequisiteParts(text),
+        icon:
+          icon.kind === 'achievement' ? { kind: 'achievement', ...(art && { image: art }) } : icon,
+        ...(href && { href }),
+      }
+    })
     return rows.length ? [{ title: group.title ?? '', rows }] : []
   })
   const title = s.title(checklist.name)

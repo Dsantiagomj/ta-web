@@ -20,7 +20,12 @@
 // Los iconos de los objetivos de misión de las checklists son los que eligió la checklist
 // antigua (OBJ_ICONS de silvestre-checklist): iconos de objetos del juego de DofusDB, de
 // 128px reducidos a 64px. El de combate es el de arriba.
+//
+// Los de los prerrequisitos de las checklists son los de la checklist antigua: los oficios, de
+// job_images_64 de dofusdude/dofus3-main (versión 3.7.10.10), a 64px; los hechizos, de DofusDB
+// (sort_12461, sort_11763 y sort_11775), de 96px reducidos a 64px.
 
+import type { PrerequisiteJob, PrerequisiteSpell } from '@/lib/checklists/prerequisite-card'
 import type { QuestObjectiveKind } from '@/lib/dofusdb/types'
 
 export type GameIconName = 'combat' | 'kamas' | 'quest' | 'xp' | 'achievement' | 'bag' | 'dungeon'
@@ -55,4 +60,31 @@ export const OBJECTIVE_ICONS: Record<QuestObjectiveKind, GameIconFile> = {
   craft: { src: '/img/game/objetivos/craft.webp', size: 64 },
   free: { src: '/img/game/objetivos/free.webp', size: 64 },
   fight: { src: '/img/game/combate.webp', size: 96 },
+}
+
+const job = (file: string): GameIconFile => ({ src: `/img/game/oficios/${file}.webp`, size: 64 })
+
+/** El icono de cada oficio que nombran los prerrequisitos de las checklists. */
+export const JOB_ICONS: Record<PrerequisiteJob, GameIconFile> = {
+  fabricante: job('fabricante'),
+  escultor: job('escultor'),
+  ganadero: job('ganadero'),
+  manitas: job('manitas'),
+  minero: job('minero'),
+  alquimista: job('alquimista'),
+  campesino: job('campesino'),
+  leñador: job('lenador'),
+  pescador: job('pescador'),
+  herrero: job('herrero'),
+  sastre: job('sastre'),
+  joyero: job('joyero'),
+}
+
+const spell = (file: string): GameIconFile => ({ src: `/img/game/hechizos/${file}.webp`, size: 64 })
+
+/** El icono de cada hechizo que nombran los prerrequisitos de las checklists. */
+export const SPELL_ICONS: Record<PrerequisiteSpell, GameIconFile> = {
+  'captura de almas': spell('captura-de-almas'),
+  llamilla: spell('llamilla'),
+  'zanahowia sabwosa': spell('zanahowia-sabwosa'),
 }

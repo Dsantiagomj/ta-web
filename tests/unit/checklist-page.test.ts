@@ -1204,6 +1204,79 @@ describe('checklistView: el resto del paso', () => {
     ])
     expect(view.prerequisites.count).toBe(2)
   })
+
+  it('cada prerrequisito como tarjeta: partido, con su icono y la página que nombra', () => {
+    const view = checklistView(
+      data(
+        [step('a')],
+        {
+          prerequisites: {
+            groups: [
+              {
+                title: 'Logros previos',
+                rows: [
+                  { key: 'l1', text: 'Ganadería · General: Logro "Primeriza".' },
+                  {
+                    key: 'l5',
+                    text: 'Isla de Otomaï: Logro "Turbera maldita", misión 1: El guardián. (Opcional pero útil)',
+                  },
+                ],
+              },
+              { title: 'Oficios', rows: [{ key: 'o1', text: 'Fabricante y Escultor nivel 10' }] },
+            ],
+          },
+        } as unknown as Partial<Checklist>,
+        {
+          mentions: {
+            Primeriza: { achievement: null },
+            'Turbera maldita': { achievement: 'turbera-maldita' },
+          },
+          achievementIcons: { Primeriza: media(7, 'primeriza') },
+        },
+      ),
+    )
+
+    const [logros, oficios] = view.prerequisites.groups
+    expect(logros!.rows[0]).toMatchObject({
+      key: 'l1',
+      text: 'Ganadería · General: Logro "Primeriza".',
+      zone: 'Ganadería · General',
+      title: 'Logro "Primeriza"',
+      optional: false,
+      icon: {
+        kind: 'achievement',
+        image: expect.objectContaining({ src: '/media/primeriza.png' }),
+      },
+    })
+    expect(logros!.rows[0]).not.toHaveProperty('href')
+    expect(logros!.rows[1]).toMatchObject({
+      zone: 'Isla de Otomaï',
+      detail: 'Útil',
+      optional: true,
+      icon: { kind: 'quest' },
+      href: '/turbera-maldita',
+    })
+    expect(oficios!.rows[0]).toMatchObject({
+      title: 'Fabricante y Escultor',
+      detail: 'Nivel 10',
+      icon: { kind: 'jobs', jobs: ['fabricante', 'escultor'] },
+    })
+  })
+
+  it('un logro sin icono en la base lleva el trofeo', () => {
+    const view = checklistView(
+      data(
+        [step('a')],
+        {
+          prerequisites: {
+            groups: [{ title: 'Logros', rows: [{ key: 'l1', text: 'Logro "Primeriza".' }] }],
+          },
+        } as unknown as Partial<Checklist>,
+        { mentions: { Primeriza: { achievement: null } } },
+      ),
+    )
+    expect(view.prerequisites.groups[0]!.rows[0]!.icon).toEqual({ kind: 'achievement' })
+  })
 })
 
 describe('checklistView: lo que recibe la isla', () => {

@@ -287,6 +287,13 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       box.checked = Boolean(progress.prereqs[`${m.id}:${box.dataset.preCheck}`])
       if (!box.checked) prereqsPending++
     }
+    // Cuántos hay hechos en cada grupo: «3/11».
+    for (const count of $$('[data-ck-pg-n]')) {
+      const group = count.closest('.ck-pg')
+      if (!group) continue
+      const boxes = $$<HTMLInputElement>('[data-pre-check]', group)
+      count.textContent = `${boxes.filter((box) => box.checked).length}/${boxes.length}`
+    }
     badge('pre', prereqsPending)
     renderItems()
     road?.paint((stepId) => {
