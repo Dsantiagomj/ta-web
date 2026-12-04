@@ -111,7 +111,7 @@ Every variable the app reads goes in `.env.example` in the same PR (AGENTS.md). 
 
 ### Database backups
 
-- Railway copies volumes only on the Pro plan, so the `db-backup` service in `.railway/railway.ts` (production only) does it: a cron at 05:30 UTC runs `pg_dump -Fc` of the `Postgres` database into its own volume `db-backups` (`/backups/ta-web-<UTC timestamp>.dump`) and deletes dumps older than 14 days. It cleans up before dumping (old dumps and any leftover `.part`), so a full volume cannot block the next runs.
+- Railway copies volumes only on the Pro plan, so the `db-backup` service in `.railway/railway.ts` (production only) does it: a cron at 05:30 UTC runs `pg_dump -Fc` of the `Postgres` database into its own volume `db-backups` (`/backups/ta-web-<UTC timestamp>.dump`) and keeps the 14 newest. It cleans up before dumping (all but the 13 newest dumps, and any leftover `.part`), so a full volume cannot block the next runs. It deletes by count, not by age: when `pg_dump` fails several days in a row, no new dump arrives and none of the good ones is deleted.
 - A failed dump removes its `.part` file and the run ends with an error. Nothing alerts on it: a failure shows only in the service's deployments and logs, so look at them after a schema change or an incident.
 - To restore (it overwrites the live data, so stop Torre's edits first):
   1. Set the `db-backup` start command to `sh -c 'pg_restore --clean --if-exists --no-owner --no-privileges -d "$DATABASE_URL" /backups/<file>.dump'` (Railway dashboard, or the Railway MCP `update-service`). The file names are in the logs of the last run.
