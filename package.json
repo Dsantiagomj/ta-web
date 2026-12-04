@@ -63,7 +63,8 @@
     "test:integration": "vitest run --config vitest.integration.config.mts",
     "test:import": "vitest run --config vitest.import.config.mts",
     "redirects:stubs": "node scripts/redirects/build-stub-redirects.ts --",
-    "slugs:lost-letters": "NODE_OPTIONS=--no-deprecation payload run scripts/fix-lost-letter-slugs.ts --"
+    "slugs:lost-letters": "NODE_OPTIONS=--no-deprecation payload run scripts/fix-lost-letter-slugs.ts --",
+    "alignment:numbers": "NODE_OPTIONS=--no-deprecation payload run scripts/fix-alignment-numbers.ts --"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1161.0",
