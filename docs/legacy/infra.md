@@ -111,9 +111,14 @@ Every variable the app reads goes in `.env.example` in the same PR (AGENTS.md). 
 
 ### Database backups
 
-- Railway copies volumes only on the Pro plan, so the `db-backup` service in `.railway/railway.ts` (production only) does it: a cron at 05:30 UTC runs `pg_dump -Fc` of the `Postgres` database into its own volume `db-backups` (`/backups/ta-web-<UTC timestamp>.dump`) and deletes dumps older than 14 days.
-- A failed dump leaves no file (it writes `.part` first) and the run ends with an error in the service's deployments.
-- To restore, run a one-off command in the `db-backup` service with the dump you want, for example by setting its start command to `sh -c 'pg_restore --clean --if-exists --no-owner --no-privileges -d "$DATABASE_URL" /backups/<file>.dump'`, deploying it once, then putting the backup command back. Restoring overwrites the live data: stop Torre's edits first.
+- Railway copies volumes only on the Pro plan, so the `db-backup` service in `.railway/railway.ts` (production only) does it: a cron at 05:30 UTC runs `pg_dump -Fc` of the `Postgres` database into its own volume `db-backups` (`/backups/ta-web-<UTC timestamp>.dump`) and deletes dumps older than 14 days. It cleans up before dumping (old dumps and any leftover `.part`), so a full volume cannot block the next runs.
+- A failed dump removes its `.part` file and the run ends with an error. Nothing alerts on it: a failure shows only in the service's deployments and logs, so look at them after a schema change or an incident.
+- To restore (it overwrites the live data, so stop Torre's edits first):
+  1. Set the `db-backup` start command to `sh -c 'pg_restore --clean --if-exists --no-owner --no-privileges -d "$DATABASE_URL" /backups/<file>.dump'` (Railway dashboard, or the Railway MCP `update-service`). The file names are in the logs of the last run.
+  2. Run `railway redeploy --from-source --environment production --service db-backup`. A plain `redeploy` reuses the previous deployment and keeps the old command.
+  3. Run it at once with «Run now» in the dashboard (or the MCP `run-cron`) and read its logs. Do not wait for 05:30 UTC.
+  4. Put the backup command back right away: `railway config apply --environment production`, then the same `redeploy --from-source`, so the next scheduled run dumps instead of restoring.
+- Tested on 2026-12-04 with this procedure, restoring the latest dump into a scratch database `restore_check` on the same server: 421 tables and 29,134 `media` rows, as in production; the scratch database was dropped afterwards.
 - These copies live on Railway, next to the database. They cover mistakes in the data, not the loss of the Railway account.
 
 ### Cloudflare R2
