@@ -345,6 +345,7 @@ export const checklistPageStrings = {
   /** El enlace de un prerrequisito a la guía o la página de logro que nombra. */
   prerequisiteGuide: 'Guía',
   prerequisiteOptional: 'Opcional',
+  prerequisiteNotes: 'Antes de empezar',
   /** El nivel que pide un prerrequisito, del final de su texto («Campesino nivel 100»). */
   prerequisiteLevel: (level: string) => `Nivel ${level}`,
   /** Para qué prerrequisito es un objeto de los prerrequisitos. */
