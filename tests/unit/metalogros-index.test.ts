@@ -233,17 +233,41 @@ describe('metalogrosIndexView', () => {
     expect(view.search.q).toContainEqual(['Seis pies bajo tierra', 2, ocasion])
   })
 
-  it('una misión se busca por el nombre que Torre dio a su fila; sin él, por el de DofusDB', () => {
+  it('una misión se busca por el nombre que Torre dio a su fila y por el de cada misión de la fila', () => {
     const input = data()
     input.pages[0]!.quests = [
       { name: 'El safari de almas jaras', quests: [quest('Trofeo de caza', 15)] },
       { name: '', quests: [quest('Seis pies bajo tierra', 20)] },
+      { name: '', quests: [quest('Un lirio', 30), quest('Otro lirio', 30)] },
+      { name: 'Esto hace aguas', quests: [quest('Esto hace aguas', 15)] },
     ]
     const { search } = metalogrosIndexView(input)
     const ocasion = search.a.findIndex((a) => a[0] === 'La ocasión hace al ladrón')
     expect(search.q).toContainEqual(['El safari de almas jaras', 1, ocasion])
+    expect(search.q).toContainEqual(['Trofeo de caza', 1, ocasion])
     expect(search.q).toContainEqual(['Seis pies bajo tierra', 2, ocasion])
-    expect(search.q.map((row) => row[0])).not.toContain('Trofeo de caza')
+    expect(search.q).toContainEqual(['Un lirio', 3, ocasion])
+    expect(search.q).toContainEqual(['Otro lirio', 3, ocasion])
+    // Si la misión se llama como su fila, sale una vez.
+    expect(search.q.filter((row) => row[0] === 'Esto hace aguas')).toHaveLength(1)
+  })
+
+  it('las guías que no están en la fila de un logro publicado se buscan aparte', () => {
+    const input = data()
+    // Una guía suelta, de ningún metalogro.
+    input.guides.set(80, { title: 'La leyenda del bosque', slug: 'la-leyenda-del-bosque' })
+    // Con el nombre de una fila de un logro publicado: ya se encuentra por la fila.
+    input.guides.set(81, { title: 'Esto hace aguas', slug: 'esto-hace-aguas' })
+    // Con el nombre de una fila de un logro En preparación: la fila no se elige, la guía sí.
+    input.pages[1]!.quests = [{ name: 'El libro perdido', quests: [quest('El libro perdido', 40)] }]
+    input.guides.set(82, { title: 'El libro perdido', slug: 'el-libro-perdido' })
+    const { search } = metalogrosIndexView(input)
+    expect(search.g).toEqual([
+      ['Entrenamiento con Tarche', '/entrenamiento-con-tarche', 'Alineamiento'],
+      ['Pan para los valientes', '/pan-para-los-valientes', 'Alineamiento'],
+      ['El libro perdido', '/el-libro-perdido', ''],
+      ['La leyenda del bosque', '/la-leyenda-del-bosque', ''],
+    ])
   })
 })
 

@@ -21,6 +21,10 @@ const data: IndexSearchData = {
     ['Esto hace aguas', 1, 0],
     ['Seis pies bajo tierra', 2, 0],
   ],
+  g: [
+    ['Entrenamiento con Tarche', '/entrenamiento-con-tarche', 'Alineamiento'],
+    ['La leyenda del bosque', '/la-leyenda-del-bosque', ''],
+  ],
 }
 
 describe('searchWords', () => {
@@ -58,6 +62,36 @@ describe('searchIndex', () => {
   it('lo que está En preparación sale, marcado como no elegible', () => {
     expect(searchIndex(data, 'templo')[0]).toMatchObject({ name: 'Misiones de templo', off: true })
     expect(searchIndex(data, 'biblioteca')[0]).toMatchObject({ off: true })
+  })
+
+  it('una guía que no está en un logro se encuentra y lleva a su guía', () => {
+    expect(searchIndex(data, 'tarche')).toEqual([
+      {
+        kind: 'quest',
+        name: 'Entrenamiento con Tarche',
+        href: '/entrenamiento-con-tarche',
+        meta: '→ guía de Alineamiento',
+        off: false,
+      },
+    ])
+    expect(searchIndex(data, 'leyenda bosque')[0]).toMatchObject({
+      href: '/la-leyenda-del-bosque',
+      meta: '→ guía de misión',
+    })
+  })
+
+  it('las misiones van de la que mejor encaja a la que peor: la exacta no se queda fuera', () => {
+    const many: IndexSearchData = {
+      ...data,
+      q: Array.from({ length: 9 }, (_, i) => [`Bajo las aguas ${i + 1}`, i + 1, 0]),
+      g: [['Aguas turbias', '/aguas-turbias', '']],
+    }
+    const names = searchIndex(many, 'aguas turbias').map((r) => r.name)
+    expect(names).toEqual(['Aguas turbias'])
+    const ranked = searchIndex(many, 'aguas').map((r) => r.name)
+    expect(ranked).toHaveLength(7)
+    expect(ranked[0]).toBe('Aguas turbias')
+    expect(ranked[1]).toBe('Bajo las aguas 1')
   })
 
   it('con menos de dos letras, nada', () => {
