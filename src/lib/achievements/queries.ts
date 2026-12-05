@@ -239,7 +239,7 @@ export async function findGuideAchievement(
 /**
  * Lo que pinta el índice de metalogros, como un visitante: los metalogros publicados con su
  * representante, sus páginas de logro en orden (también las En preparación, que se ven
- * apagadas) con el icono y las misiones, y sus guías sueltas publicadas.
+ * apagadas) con el icono y las misiones, y todas las guías publicadas (título y slug).
  */
 export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> {
   const groups = await payload.find({
@@ -271,25 +271,19 @@ export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> 
     draft: false,
     overrideAccess: false,
   })
-  const guideIds = groups.docs.flatMap((group) =>
-    (group.guides ?? []).flatMap((guide) => {
-      const id = relationId(guide as number | { id: number })
-      return id === null ? [] : [id]
-    }),
-  )
-  const guides = guideIds.length
-    ? (
-        await payload.find({
-          collection: 'quest-guides',
-          where: { id: { in: guideIds } },
-          select: { title: true, slug: true },
-          depth: 0,
-          pagination: false,
-          draft: false,
-          overrideAccess: false,
-        })
-      ).docs
-    : []
+  // Todas las guías publicadas, solo título y slug: las de «Otras guías» del panel y, para
+  // la búsqueda del índice, las que no están en la fila de ningún logro.
+  const guides = (
+    await payload.find({
+      collection: 'quest-guides',
+      select: { title: true, slug: true },
+      sort: 'title',
+      depth: 0,
+      pagination: false,
+      draft: false,
+      overrideAccess: false,
+    })
+  ).docs
   return {
     groups: groups.docs as unknown as IndexData['groups'],
     pages: pages.docs as unknown as IndexData['pages'],

@@ -273,6 +273,8 @@ export const metalogrosStrings = {
   quests: (count: number) => (count === 1 ? '1 misión' : `${formatAmount(count)} misiones`),
   questResult: (position: number, achievement: string, zone: string) =>
     `→ misión ${position} de ${achievement} · ${zone}`,
+  /** Una guía que no está en un logro: la zona de su «Otras guías», si la tiene. */
+  guideResult: (zone: string) => (zone ? `→ guía de ${zone}` : '→ guía de misión'),
   level: (level: number) => `Niv. ${level}`,
   levels: (min: number, max: number) => `Niv. ${min}–${max}`,
   prepPartial: (missing: number, total: number) =>

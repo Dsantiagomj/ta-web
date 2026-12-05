@@ -55,7 +55,7 @@ export interface IndexData {
   groups: IndexGroupDoc[]
   /** Las páginas de logro, en el orden de su metalogro. */
   pages: IndexPageDoc[]
-  /** Las guías publicadas de «Otras guías», por su ID. */
+  /** Las guías publicadas, por su ID: las de «Otras guías» y las que busca el índice. */
   guides: Map<number, { title: string; slug: string }>
 }
 
@@ -118,6 +118,12 @@ const shown = <T extends object>(value: Relation<T>): T | null => {
 }
 const asset = (value: MediaRef) => mediaImageAsset(populated(value) as Media | null) ?? undefined
 const collator = new Intl.Collator('es', { sensitivity: 'base' })
+const fold = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim()
 
 function levels(page: IndexPageDoc): string | null {
   const known = (page.quests ?? []).flatMap((row) => {
@@ -218,13 +224,15 @@ export function metalogrosIndexView(data: IndexData): IndexView {
       .map((group) => zones.get(group.id)!),
   }))
 
-  const search: IndexSearchData = { z: [], a: [], q: [] }
+  const search: IndexSearchData = { z: [], a: [], q: [], g: [] }
   const ordered = sections.flatMap((section) => section.zones)
   for (const zone of ordered) {
     search.z.push(
       zone.off ? [zone.name, zone.anchor, zone.counts, 1] : [zone.name, zone.anchor, zone.counts],
     )
   }
+  // Los nombres que ya llevan a un logro que se abre, sin tildes ni mayúsculas.
+  const selectable = new Set<string>()
   for (const group of data.groups) {
     const zone = zones.get(group.id)!
     for (const page of byGroup.get(group.id) ?? []) {
@@ -238,12 +246,33 @@ export function metalogrosIndexView(data: IndexData): IndexView {
             : [page.name, zone.name, href, rows.length],
         ) - 1
       rows.forEach((row, position) => {
-        const quests = (row.quests ?? []).map((quest) => shown(quest)).filter((q) => q?.name)
-        // El nombre que Torre dio a la fila manda, como en la página del logro.
-        const name = row.name?.trim() || (quests.length === 1 ? quests[0]!.name! : row.name)
-        if (name) search.q.push([name, position + 1, index])
+        // El nombre que Torre dio a la fila y el de cada misión de la fila, con su corrección:
+        // «Recolección en…» se encuentra, y también cada misión que agrupa.
+        const quests = (row.quests ?? []).flatMap((quest) => shown(quest)?.name?.trim() || [])
+        const names = new Set([row.name?.trim(), ...quests].filter((name) => !!name))
+        for (const name of names) {
+          search.q.push([name!, position + 1, index])
+          if (!off) selectable.add(fold(name!))
+        }
       })
     }
+  }
+
+  // Las guías publicadas que no se encuentran ya por la fila de un logro publicado: las de
+  // «Otras guías», con su zona, y luego las sueltas, por orden alfabético.
+  const inZone = new Set(data.groups.flatMap((group) => (group.guides ?? []).map(relationId)))
+  const zoneGuides = ordered.flatMap((zone) =>
+    zone.guides.map((guide) => [guide.name, guide.href, zone.name] as [string, string, string]),
+  )
+  const looseGuides = [...data.guides]
+    .filter(([id]) => !inZone.has(id))
+    .map(([, guide]) => [guide.title, `/${guide.slug}`, ''] as [string, string, string])
+    .sort((a, b) => collator.compare(a[0], b[0]))
+  const seen = new Set<string>()
+  for (const row of [...zoneGuides, ...looseGuides]) {
+    if (selectable.has(fold(row[0])) || seen.has(row[1])) continue
+    seen.add(row[1])
+    search.g!.push(row)
   }
 
   const achievementsTotal = ordered.reduce((total, zone) => total + zone.achievements.length, 0)

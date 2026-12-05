@@ -277,6 +277,26 @@ describe('readMetalogrosIndex', () => {
     // Solo la guía publicada: el borrador no llega a un visitante.
     expect([...index.guides.values()].map((guide) => guide.slug)).toEqual(['seis-pies-bajo-tierra'])
   })
+
+  it('también las guías publicadas que no están en «Otras guías»: las busca el índice', async () => {
+    const group = (await payload.find({ collection: 'achievement-groups', limit: 1 })).docs[0]!
+    const before = group.guides
+    await payload.update({ collection: 'achievement-groups', id: group.id, data: { guides: [] } })
+    try {
+      const index = await readMetalogrosIndex(payload)
+      expect([...index.guides.values()]).toEqual([
+        { title: 'Seis pies bajo tierra', slug: 'seis-pies-bajo-tierra' },
+      ])
+    } finally {
+      await payload.update({
+        collection: 'achievement-groups',
+        id: group.id,
+        data: {
+          guides: (before ?? []).map((guide) => (typeof guide === 'number' ? guide : guide.id)),
+        },
+      })
+    }
+  })
 })
 
 // Un metalogro con guías sueltas (Misiones de templo tiene cientos): leer sus páginas o el

@@ -6,13 +6,17 @@ import { metalogrosStrings as s } from './strings'
 
 /**
  * Lo que busca el índice, compacto para ir en la página: zonas [nombre, ancla, recuentos,
- * apagada], logros [nombre, zona, enlace, misiones, apagado] y misiones [nombre, posición,
- * índice de su logro]. «Apagado» (1) es lo que está En preparación: sale, pero no se elige.
+ * apagada], logros [nombre, zona, enlace, misiones, apagado], misiones [nombre, posición,
+ * índice de su logro] y las guías que no están en la fila de un logro publicado [título,
+ * enlace, zona de su «Otras guías» o vacío]. «Apagado» (1) es lo que está En preparación:
+ * sale, pero no se elige.
  */
 export interface IndexSearchData {
   z: ([string, string, string] | [string, string, string, 1])[]
   a: ([string, string, string, number] | [string, string, string, number, 1])[]
   q: [string, number, number][]
+  /** Opcional: una página vieja en la caché del navegador no lo trae. */
+  g?: [string, string, string][]
 }
 
 export interface IndexSearchResult {
@@ -49,51 +53,81 @@ export function searchWords(query: string): string[] {
   return words.length ? words : all
 }
 
-const matches = (text: string, words: string[]) => {
-  const folded = fold(text)
-  return words.every((word) => folded.includes(word))
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * Cómo encaja un nombre, de mejor a peor: 0 si empieza por lo buscado (sin contar los signos
+ * del principio, como ¡ o ¿), 1 si cada palabra empieza una palabra del nombre, 2 si solo
+ * aparece dentro; null si falta alguna palabra. Como la búsqueda de la cabecera.
+ */
+function score(name: string, words: string[], phrase: string): number | null {
+  const folded = fold(name)
+  if (!words.every((word) => folded.includes(word))) return null
+  if (folded.replace(/^[^\p{L}\p{N}]+/u, '').startsWith(phrase)) return 0
+  const atWordStart = words.every((word) =>
+    new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegExp(word)}`, 'u').test(folded),
+  )
+  return atWordStart ? 1 : 2
 }
 
-/** Hasta 4 zonas, 7 logros y 7 misiones que tienen todas las palabras. */
-export function searchIndex(data: IndexSearchData, query: string): IndexSearchResult[] {
+/** Las que tienen todas las palabras, de la que mejor encaja a la que peor, hasta max. */
+function best<T>(rows: T[], name: (row: T) => string, query: string, max: number): T[] {
   const words = searchWords(query)
-  if (!words.length || query.trim().length < 2) return []
-  const zones = data.z
-    .filter(([name]) => matches(name, words))
-    .slice(0, MAX.z)
-    .map(([name, anchor, counts, off]): IndexSearchResult => ({
+  const phrase = fold(query.trim())
+  return rows
+    .map((row, order) => ({ row, order, score: score(name(row), words, phrase) }))
+    .filter((m): m is { row: T; order: number; score: number } => m.score !== null)
+    .sort((a, b) => a.score - b.score || a.order - b.order)
+    .slice(0, max)
+    .map((m) => m.row)
+}
+
+/**
+ * Hasta 4 zonas, 7 logros y 7 misiones que tienen todas las palabras, cada grupo de lo que
+ * mejor encaja a lo que peor. Las misiones son las filas de los logros y las guías que no
+ * están en ninguna fila publicada: una misión lleva a su logro; una guía, a su guía.
+ */
+export function searchIndex(data: IndexSearchData, query: string): IndexSearchResult[] {
+  if (!searchWords(query).length || query.trim().length < 2) return []
+  const zones = best(data.z, ([name]) => name, query, MAX.z).map(
+    ([name, anchor, counts, off]): IndexSearchResult => ({
       kind: 'zone',
       name,
       href: `#${anchor}`,
       meta: counts,
       off: off === 1,
-    }))
-  const achievements = data.a
-    .filter(([name]) => matches(name, words))
-    .slice(0, MAX.a)
-    .map(([name, zone, href, quests, off]): IndexSearchResult => ({
+    }),
+  )
+  const achievements = best(data.a, ([name]) => name, query, MAX.a).map(
+    ([name, zone, href, quests, off]): IndexSearchResult => ({
       kind: 'achievement',
       name,
       href,
       meta: quests ? `${zone} · ${s.quests(quests)}` : zone,
       off: off === 1,
-    }))
-  const quests = data.q
-    .filter(([name]) => matches(name, words))
-    .slice(0, MAX.q)
-    .flatMap(([name, position, index]): IndexSearchResult[] => {
-      const achievement = data.a[index]
-      if (!achievement) return []
-      return [
-        {
-          kind: 'quest',
-          name,
-          href: achievement[2],
-          meta: s.questResult(position, achievement[0], achievement[1]),
-          off: achievement[4] === 1,
-        },
-      ]
-    })
+    }),
+  )
+  const questRows = data.q.flatMap(([name, position, index]): IndexSearchResult[] => {
+    const achievement = data.a[index]
+    if (!achievement) return []
+    return [
+      {
+        kind: 'quest',
+        name,
+        href: achievement[2],
+        meta: s.questResult(position, achievement[0], achievement[1]),
+        off: achievement[4] === 1,
+      },
+    ]
+  })
+  const guides = (data.g ?? []).map(([name, href, zone]): IndexSearchResult => ({
+    kind: 'quest',
+    name,
+    href,
+    meta: s.guideResult(zone),
+    off: false,
+  }))
+  const quests = best([...questRows, ...guides], (result) => result.name, query, MAX.q)
   return [...zones, ...achievements, ...quests]
 }
 
