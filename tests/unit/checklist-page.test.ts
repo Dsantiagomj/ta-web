@@ -1800,13 +1800,33 @@ describe('checklistView: el camino de Dofus (el rush)', () => {
     expect(view.road).toBeUndefined()
   })
 
-  it('con guía de su Dofus, la checklist enseña su huevo y no el camino', () => {
+  it('el rush pone el camino en su cabecera', () => {
+    const view = rush([step('a', { dofus: [guide(1, 'Dofawa', 'dofawa', '#ff9118')] })])
+    expect(view.roadInHeader).toBe(true)
+  })
+
+  it('con guía de su Dofus, la checklist enseña su huevo y el camino solo en la franja', () => {
     const view = checklistView(
       data([
-        step('a', { dofus: [guide(1, 'Dofus de los vigilantes', 'dofus-vigilante', '#1fdcd1')] }),
+        step('a'),
+        step('b', { dofus: [guide(1, 'Dofus de los vigilantes', 'dofus-vigilante', '#1fdcd1')] }),
       ]),
     )
-    expect(view.road).toBeUndefined()
+    expect(view.road).toEqual([
+      {
+        stepId: 'b',
+        n: 2,
+        dofus: [
+          expect.objectContaining({ name: 'Dofus de los vigilantes', href: '/dofus-vigilante' }),
+        ],
+      },
+    ])
+    expect(view.roadInHeader).toBeUndefined()
     expect(view.egg?.src).toBe('/media/egg.png')
+  })
+
+  it('con guía de su Dofus y sin Dofus en sus pasos, no hay camino', () => {
+    const view = checklistView(data([step('a')]))
+    expect(view.road).toBeUndefined()
   })
 })
