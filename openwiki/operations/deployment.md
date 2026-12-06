@@ -24,15 +24,15 @@ sources:
     resource: repo://tests/unit/release-workflow.test.ts
   - id: openwiki-source-5aa24ca81d57174a70968ace
     resource: repo://tests/unit/start-script.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-06T11:02:59.513Z
 ---
 
 # Deployment and releases
 
-The app runs as one long-lived Node container per environment on Railway: service `web`, environments `dev` and `production`. Production also has a `game-data` cron service that refreshes the DofusDB data once a week; dev has none. The same build serves both; behavior that differs (the dev `noindex` header, robots, the `/sistema` catalog, the Sentry environment) is read from the environment at runtime.
+The app runs as one long-lived Node container per environment on Railway: service `web`, environments `dev` and `production`, next to the project's own `Postgres` service in each environment (the database moved there from Neon on 2026-12-04). Production also has two cron services: `game-data`, which refreshes the DofusDB data once a week, and `db-backup`, which dumps the database every day; dev has neither. The same build serves both; behavior that differs (the dev `noindex` header, robots, the `/sistema` catalog, the Sentry environment) is read from the environment at runtime.
 
 ```
 PR ──▶ CI (Pruebas required) ──▶ merge to main
@@ -57,16 +57,21 @@ The service is described as code with `railway/iac`. Railway does not read this 
 | Pre-deploy | `pnpm migrate`, timeout 600 s |
 | Health check | `/api/health`, timeout 120 s. It only says the process answers and never touches the database |
 | Restart policy | `ON_FAILURE`, up to 5 retries |
-| Replicas | 1, in `us-east4-eqdc4a` (US East, next to Neon `us-east-1`) |
+| Replicas | 1, in `us-east4-eqdc4a` (US East), the region of the project's Postgres too |
+| Database | `DATABASE_URL` is a reference to the project's `Postgres` service (`ref(postgres, 'DATABASE_URL')`), reached over the private network. There is no pooler in front, so there is no `DATABASE_URL_DIRECT`: `pnpm migrate` uses the same URL as the app |
 | Source | `dev`: GitHub `main` with `checkSuites: false`. `production`: none |
 | CDN | Production only: `cdn: { enabled: true, defaultTtlSeconds: 86400 }`. Railway's CDN keeps production pages and static files, so what it serves from its copy never reaches the service nor bills egress; a response without its own `Cache-Control` is kept a day. It must be declared, because `railway config apply` turns the CDN off when the file omits it. Dev has none |
 | Sleep | `sleepApplication` only in `dev`: dev sleeps after a few minutes without traffic and the first visit wakes it, so it spends no memory unused. Nothing may poll it every few minutes or it never sleeps, which is why dev has no Better Stack monitor. Production never sleeps, so no visit waits for a cold start |
 
 The function throws for any environment other than `dev` or `production` rather than guessing. Secrets use `preserve()`, which keeps the value stored in Railway and never writes one; `config apply` deletes undeclared variables, so declare a new variable here before creating it. See [Environment configuration](../architecture/configuration.md).
 
+### The database
+
+Both environments declare a `Postgres` database service with the image `ghcr.io/railwayapp-templates/postgres-ssl:17`, output `DATABASE_URL`, data mounted at `/var/lib/postgresql/data` and the web's region. It is Postgres 17, like the local `pnpm db:dev` database and CI's; Railway's default image is 18. The web, `game-data` and `db-backup` reach it over the private network, so no egress is billed. See [Database](../data/database.md).
+
 ### The weekly game data task
 
-Only `production` declares the `game-data` service (`resources: [web, gameData]`). For `dev` the file returns the project with the web alone: dev reads the images from the production bucket with a read-only R2 token, so it cannot create media, and a refresh there would fail to import game images.
+Only `production` declares the `game-data` service (`resources: [postgres, web, gameData, backups, dbBackup]`). For `dev` the file returns the project with `Postgres` and the web alone: dev reads the images from the production bucket with a read-only R2 token, so it cannot create media, and a refresh there would fail to import game images.
 
 | Setting | Value |
 |---|---|
@@ -76,11 +81,24 @@ Only `production` declares the `game-data` service (`resources: [web, gameData]`
 | Cron | `0 6 * * 3`: Wednesdays at 06:00 UTC, after Ankama's usual Tuesday patch |
 | Restart policy | `NEVER`: a failed run is not retried; it stays in «Refrescos de datos» until next week or the panel's «Traer ahora» |
 | Replicas | 1, in the same region |
-| Variables | References to the web's (`web.env.DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`, the `S3_*` set, `MEDIA_BASE_URL`, `SENTRY_DSN`), plus `GIT_COMMIT_SHA` as a reference to the web's so the task's Sentry errors carry the release commit; no secret has to be created by hand |
+| Variables | `DATABASE_URL` as a reference to the project's `Postgres`, references to the web's (`PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`, the `S3_*` set, `MEDIA_BASE_URL`, `SENTRY_DSN`), plus `GIT_COMMIT_SHA` as a reference to the web's so the task's Sentry errors carry the release commit; no secret has to be created by hand |
 
-Railway starts the container at the scheduled time, runs the command and stops it, so it costs nothing between runs and Neon can sleep; once a week because each run wakes Neon for a few minutes. It never migrates: the web's pre-deploy migration owns the schema. Production got the service on 2026-11-18, created once by hand with `railway config apply` with the owner's one-time yes; from then on each release deploys it. The refresh it runs, its run log and its lock against a concurrent panel run are in [DofusDB game data refresh](../data/dofusdb-refresh.md).
+Railway starts the container at the scheduled time, runs the command and stops it, so it costs nothing between runs and the database gets no queries from it. It never migrates: the web's pre-deploy migration owns the schema. Production got the service on 2026-11-18, created once by hand with `railway config apply` with the owner's one-time yes; from then on each release deploys it. The refresh it runs, its run log and its lock against a concurrent panel run are in [DofusDB game data refresh](../data/dofusdb-refresh.md).
 
-`tests/unit/railway-config.test.ts` evaluates the file for both environments: the CDN on in production with a one-day default and absent in dev, build and the direct Next start command with `MALLOC_ARENA_MAX=2`, migration with timeout, health check and restart policy, region, secrets preserved, dev wired to GitHub `main` with `checkSuites: false`, `APP_ENV=dev` and no basic-auth variables, dev sleeping without traffic and without the weekly task or Umami, production without a GitHub source, never sleeping and with `GIT_COMMIT_SHA` and `APP_VERSION`, unknown environments rejected, and the production `game-data` task (its weekly cron and command, no retry, no Next build, the web's secrets by reference, no GitHub source and the web's commit for Sentry). `tests/unit/start-script.test.ts` pins the same options on `pnpm start`, the local and E2E start: `MALLOC_ARENA_MAX=2`, `--max-semi-space-size=16` and `--no-deprecation` in `NODE_OPTIONS`, then `next start`.
+### Database backups
+
+Railway copies volumes only on the Pro plan, so production has a `db-backup` cron service. It runs the official `postgres:17` image, which ships the `pg_dump` of the database's version, with a volume `db-backups` mounted at `/backups` and `DATABASE_URL` as a reference to the project's `Postgres`.
+
+| Setting | Value |
+|---|---|
+| Source | Image `postgres:17` |
+| Cron | `30 5 * * *`: every day at 05:30 UTC |
+| Restart policy | `NEVER` |
+| Start | A `sh -c` with `set -eu` that removes any leftover `.part`, deletes all but the 13 newest `ta-web-*.dump` files, dumps with `pg_dump "$DATABASE_URL" -Fc --no-owner --no-privileges` into `ta-web-<UTC timestamp>.dump.part`, renames it on success and lists the folder; a `trap` removes the `.part` of a failed dump |
+
+It cleans up before dumping, so a full volume cannot block the next runs, and keeps 14 dumps with the new one. It deletes by count, not by age: when `pg_dump` fails several days in a row, no new dump arrives and none of the good ones is deleted. Nothing alerts on a failed run; it shows only in the service's deployments and logs. Dev has no backups, because its database is a copy of production. The restore procedure (point the service's start command at `pg_restore`, redeploy from source, run it once, then apply the IaC again) is in `docs/legacy/infra.md`, «Database backups»; it was tested on 2026-12-04 into a scratch database.
+
+`tests/unit/railway-config.test.ts` evaluates the file for both environments: the CDN on in production with a one-day default and absent in dev, build and the direct Next start command with `MALLOC_ARENA_MAX=2`, migration with timeout, health check and restart policy, region, secrets preserved, `DATABASE_URL` as a reference to the project's Postgres with no `DATABASE_URL_DIRECT`, dev wired to GitHub `main` with `checkSuites: false`, `APP_ENV=dev` and no basic-auth variables, dev sleeping without traffic and without the weekly task or Umami, production without a GitHub source, never sleeping and with `GIT_COMMIT_SHA` and `APP_VERSION`, unknown environments rejected, the production `game-data` task (its weekly cron and command, no retry, no Next build, the database and the web's secrets by reference, no GitHub source and the web's commit for Sentry), a Postgres 17 in the web's region in both environments, and the production `db-backup` task (image, cron, no retry, cleanup before `pg_dump`, the `.part` trap, the volume and the database reference; a run of the cleanup command on 20 dump files in a temporary folder leaves the 13 newest and deletes nothing more on later runs or with no dumps), absent in dev. `tests/unit/start-script.test.ts` pins the same options on `pnpm start`, the local and E2E start: `MALLOC_ARENA_MAX=2`, `--max-semi-space-size=16` and `--no-deprecation` in `NODE_OPTIONS`, then `next start`.
 
 ### What protects a deploy
 

@@ -6,6 +6,8 @@ tags: [checklists, progress, localstorage, engine, weights, migration]
 sources:
   - id: openwiki-source-16a41dc2ee1a57346c5e2241
     resource: repo://src/components/checklist/progress-shared.ts
+  - id: openwiki-source-d8923fbcfbb18e49399b9348
+    resource: repo://src/components/checklist/progress-strings.ts
   - id: openwiki-source-7d0703f319f0f8dba577fd0a
     resource: repo://src/components/checklist/progress-ui.ts
   - id: openwiki-source-d6f80588b0c529412fb9c0ec
@@ -38,10 +40,10 @@ sources:
     resource: repo://tests/unit/checklist-progress-todos.test.ts
   - id: openwiki-source-55947691b7d12812838f6571
     resource: repo://tests/unit/checklist-progress.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-06T11:02:59.513Z
 ---
 
 # Checklist progress engine
@@ -113,6 +115,8 @@ Two more ways make a quest finished without being stored:
 **Steps finished elsewhere.** A step whose mandatory quests were all finished in another checklist (the Silvestre's quests inside the rush) would never be marked, because no click here runs `complete`. `markFinishedSteps` fixes that whenever progress is read (on load, after a `storage` event from another tab and when a backup is restored): every step never touched (no entry in `steps`) with all its mandatory quests finished is marked as if its last quest had been finished here, with `auto: true` on its entry, and the store is written back when it changed. A step marked that way goes back to never touched when its quests stop being finished (unmarked in the other checklist), and the stops it left finished go with it, while what the visitor marked by hand in the step stays. A step marked or unmarked by hand keeps its state, a step without quests is never marked this way, and with nothing to change the function returns the same object.
 
 **Reset.** `resetChecklist` erases only what the visitor picks for this checklist (its steps and the quests it finished, its prerequisites, its items) and never touches other checklists. Resetting the steps writes each one as unmarked by hand rather than deleting it, so quests finished in another checklist do not mark them again on the next load. Which items belong to this checklist is `ownedInChecklist`: an item marked for one of its steps, or an item of its «Objetos» totals (`wholeKeys`) marked whole or for its prerequisites (`#pre`). Before 2026-11-29 the prerequisites' items survived a reset of the items; the reset dialog's count uses the same function, so it matches what is erased.
+
+**On the page.** `startProgress` (`src/components/checklist/progress-ui.ts`) paints the engine's state on every render. In «Prerrequisitos» it fills each group heading's count with the ticked rows of that group («3/11») and sets the tab badge to the pending ones. In «Objetos», `renderItems` marks each row owned or used, moves it to «Tus próximos pasos», «Más adelante» or «Ya utilizados», and hides the rows outside the chosen category or without every word of the search field («Buscar objeto»), folded without accents or case and matched against the row's `data-search`. The search waits 140 ms after the last keystroke, like the Diario's, then says how many items it found in a hidden status line for screen readers and shows «Ningún objeto tiene «…».» when none is left. Every render then repaints the Dofus road when the page has one.
 
 ## Souls progress
 

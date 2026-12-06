@@ -122,10 +122,10 @@ sources:
     resource: repo://tests/unit/refresh-game-data-summary.test.ts
   - id: openwiki-source-88f72b375a7085219ea4b361
     resource: repo://tests/unit/refresh-row-failures.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-06T11:02:59.513Z
 ---
 
 # DofusDB game data refresh
@@ -381,7 +381,7 @@ After the refresh, `scripts/refresh-game-data.ts` prints `dungeonNoteReport` (`s
 
 ### Write concurrency
 
-Each Payload write is several round trips to the database. Written one at a time, a run against Neon took about half an hour (comment on `refreshQuests`). So within each step (items, monsters, dungeons, quest pass 1, quest pass 2) the refresh writes several rows at a time with `mapWithConcurrency(items, limit, fn)` from `src/lib/concurrency.ts`:
+Each Payload write is several round trips to the database. Written one at a time, a run against Neon, the database until 2026-12-04, took about half an hour (comment on `refreshQuests`). So within each step (items, monsters, dungeons, quest pass 1, quest pass 2) the refresh writes several rows at a time with `mapWithConcurrency(items, limit, fn)` from `src/lib/concurrency.ts`:
 
 - It returns the results in input order, whatever order the writes finish in.
 - At most `limit` calls run at once.
@@ -394,7 +394,7 @@ The limit comes from `options.concurrency`, which defaults to `DEFAULT_WRITE_CON
 
 Each concurrent write holds one connection from the Postgres pool. `src/payload.config.ts` sets no `max` on the pool, so pg's default of 10 applies; 8 leaves room for the reads the refresh also makes, and `.env.example` advises not going above 9.
 
-Measured locally, the write phase took 8.3 s with 1 write at a time and 4.5 s with 8. Local writes are CPU-bound, so the gain there is modest. Against Neon each write waits on network round trips, so the gain should be larger, but it has not been measured yet.
+Measured locally, the write phase took 8.3 s with 1 write at a time and 4.5 s with 8. Local writes are CPU-bound, so the gain there is modest. Against a deployed database each write waits on network round trips, so the gain should be larger, but it has not been measured on Railway's Postgres yet.
 
 ## Running it
 

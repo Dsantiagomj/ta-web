@@ -10,6 +10,8 @@ sources:
     resource: repo://.mcp.json
   - id: openwiki-source-7c03237a6b57ffb3e526a51b
     resource: repo://.nvmrc
+  - id: openwiki-source-d60a6f0f1e9b6eab797ff859
+    resource: repo://.railway/railway.ts
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
   - id: openwiki-source-7382aecd8b46a81ca66efc96
@@ -30,6 +32,8 @@ sources:
     resource: repo://scripts/db-dev.ts
   - id: openwiki-source-b086b6b1802f507b0e5a4c8f
     resource: repo://scripts/dungeon-notes.ts
+  - id: openwiki-source-bcacbc59a75c894fb379881b
+    resource: repo://scripts/fix-alignment-numbers.ts
   - id: openwiki-source-82f1b32e478d5fc16ad98ce4
     resource: repo://scripts/fix-lost-letter-slugs.ts
   - id: openwiki-source-e83c2fdd2947ea7668ffa73d
@@ -82,10 +86,10 @@ sources:
     resource: repo://src/proxy.ts
   - id: openwiki-source-5aa24ca81d57174a70968ace
     resource: repo://tests/unit/start-script.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-06T11:02:59.513Z
 ---
 
 # Local development
@@ -108,7 +112,7 @@ pnpm db:dev           # terminal 1: Postgres on 127.0.0.1:54329, data in .postgr
 pnpm dev              # terminal 2: http://localhost:3000, panel at /admin
 ```
 
-With `DATABASE_URL` empty, the app connects to the `ta_web` database of `pnpm db:dev`. Setting `DATABASE_URL` (for example to a Neon branch) always wins, and `pnpm db:dev` prints a warning when it is set. On an empty database, `/admin` asks you to create the first panel user.
+With `DATABASE_URL` empty, the app connects to the `ta_web` database of `pnpm db:dev`. Setting `DATABASE_URL` (for example to another Postgres server) always wins, and `pnpm db:dev` prints a warning when it is set. On an empty database, `/admin` asks you to create the first panel user. The deployed databases are Railway Postgres services reachable only over Railway's private network, so a script that must write to dev or production runs inside the web service (`railway ssh -s web -e dev`, then the script with `--remote`).
 
 Uploads go to `./media` unless the four required `S3_*` variables are set. Setting only some of them stops the app at startup. `MEDIA_STATIC_DIR` picks another folder; you never need to set it, because the E2E and Lighthouse CI servers already use `media/test/<database>`, one folder per test database. See [Media storage](../media/storage.md).
 
@@ -138,7 +142,7 @@ Commit both with the change. CI fails when `src/payload-types.ts` is stale. Afte
 | `pnpm seed:e2e` | Seeds the E2E test guides, the test achievement page and metalogros (with two Alineamiento achievements without quests), the test Dofus guides with the index intro, the test checklists and extra `/checklists` index entries, the test standalone pages (one with a long table), a slug redirect, and the panel users (`tests/e2e/seed/`); refuses any database that is not local. The E2E and Lighthouse runs call it themselves |
 | `pnpm test:lhci` | Lighthouse CI against the `DESIGN.md` budgets on the production path (port 3110, or the one `LHCI_PORT` names so two checkouts can measure at once; its own `ta_web_lhci` database); needs Playwright's Chromium (`pnpm exec playwright install chromium`) or `CHROME_PATH`. See [Performance budgets](../testing/performance-budgets.md) |
 | `pnpm db:dev` | Embedded Postgres in the foreground; `--verbose` prints its log; Ctrl+C stops it |
-| `pnpm migrate` | Applies pending migrations, using `DATABASE_URL_DIRECT` when set, else `DATABASE_URL` |
+| `pnpm migrate` | Applies pending migrations, using `DATABASE_URL_DIRECT` (the direct URL of a database behind a pooler) when set, else `DATABASE_URL`. Railway's Postgres has no pooler, so the deploy migrates with `DATABASE_URL` |
 | `pnpm data:refresh [--schedule]` (old name `pnpm data:quests`) | Downloads every quest from the public DofusDB API (about 2,000), the whole monster catalog (about 5,000) and the whole item catalog (about 21,500), and writes them to `quests`, `items` and `monsters` in the `DATABASE_URL` database (the `pnpm db:dev` one when empty). Then it saves every achievement category and the achievements under Misiones and Eventos with their icons, saves the quest-giving NPCs to `npcs` with their renders (the first run takes a while: two images per NPC), creates the missing metalogros and achievement pages «En preparación», saves the sub-areas with their areas and the dungeons with their bosses, and imports the images of the items and monsters some page shows, dungeon bosses included, into `media`. Monsters also get their grade levels, boss and archmonster flags and subarea, and dungeons their level, for the souls checklist. At the end it prints the dungeon report: how each dungeon note of the published achievement pages matched (by name, by boss, picked in the panel or not at all) and which rows still carry the generic icon. The quest download takes about two and a half minutes; writing takes seconds. Failed requests are retried. Writes 8 rows at a time; `DOFUSDB_WRITE_CONCURRENCY` changes that. It never touches Torre's corrections, leaves a row in the panel's «Refrescos de datos», does nothing when another refresh is running, ends with one line per collection, and exits 1 if the refresh failed or a row could not be saved. The weekly Railway cron passes `--schedule`. Never against production without the owner's yes; see [DofusDB game data refresh](../data/dofusdb-refresh.md) |
 | `pnpm data:dungeon-notes` | Prints only the dungeon report of `pnpm data:refresh`: no DofusDB download, no writes. Against dev: `railway run --service web --environment dev pnpm data:dungeon-notes`, to check how each «Necesitarás» dungeon note matches before or after a matcher change. See [DofusDB game data refresh](../data/dofusdb-refresh.md#dungeon-report) |
 | `pnpm import:guides <dir> [slug…] [--apply] [--remote] [--production]` | Imports Squarespace quest pages from the migration inventory folder into `quest-guides` as drafts, with their images in `media`; without slugs, the five demo guides. Without `--apply` it only counts what it would create, update and upload. Writes to the `DATABASE_URL` database (the `pnpm db:dev` one when empty); a remote database needs `--remote` and production `--production`. Run `pnpm data:quests` first so quests link. Never against production without the owner's yes; see [Squarespace import](../data/squarespace-import.md#running-it) |
@@ -156,6 +160,7 @@ Commit both with the change. CI fails when `src/payload-types.ts` is stale. Afte
 | `pnpm panel:block-thumbs [--url <origin>]` | Captures each frame of the «Bloques del panel» group of `/sistema` in Arcano dark as a 480 × 320 WebP in `public/img/panel/bloques`, the thumbnails of the panel's block picker. Needs `pnpm dev` running. See [Guide body blocks](../cms/blocks.md) |
 | `pnpm redirects:stubs [--from <origin>] [--dry-run] [--cutover]` | Rewrites the `stubs` section of the legacy redirect table from a deployed site's public API (dev by default). See [Legacy redirects, sitemap and robots.txt](../operations/redirects-and-seo.md#the-stubs-section) |
 | `pnpm slugs:lost-letters [--apply] [--only <slug,slug>] [--remote] [--production]` | Lists the slugs Squarespace left without their «ñ» (`/la-camarera-doa-claudia`) and, with `--apply`, fixes the published ones without a conflict, keeping the old address as a redirect. See [Redirects and SEO](../operations/redirects-and-seo.md#slugs-that-lost-a-letter) |
+| `pnpm alignment:numbers [--apply] [--remote] [--production]` | Numbers the alignment quests on the Alineamiento achievement pages as Squarespace's `/metalogro-alineamiento` did: on each rank page, «Bonta:» and «Brakmar:» become a label and their ten quests an ordered list starting at that page's number. Without `--apply` it only reports; it refuses a remote database without `--remote` and production without `--production`. See [Achievement page](../achievements/achievement-page.md#alignment-quest-numbers) |
 | `pnpm achievements:alineamiento [--from <dir>] [--apply] [--remote] [--production]` | Creates the Alineamiento achievement pages, which DofusDB gives without quests so the refresh never creates them, «En preparación» with Torre's slug and his prose. Run after `pnpm data:refresh`; dry run without `--apply`. See [Achievement prose import](../data/achievement-prose-import.md) |
 | `pnpm import:inventory --to <dir> [--previous <dir>] [--delay <ms>] [--refresh] [--compare-only]` | Downloads a new copy of Torre's Squarespace site, one page at a time, and reports what changed against the previous inventory. Resumable; exits 1 while any page failed. See [Inventory and delta import](../data/delta-import.md) |
 | `pnpm import:delta --from <dir> --previous <dir> [--apply] [--remote] [--production]` | Brings the changes between two inventories into ta-web (new quest guides, updated imported guides, achievement prose) without undoing Torre's panel edits, and reports metalogro differences. Dry run without `--apply`. See [Inventory and delta import](../data/delta-import.md#pnpm-importdelta) |

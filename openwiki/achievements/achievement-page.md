@@ -4,6 +4,12 @@ title: Achievement page
 description: How the shared /<slug> route renders a published achievement page, what it loads and caches, how the view model builds the header, the side sheet with «Necesitarás en total», the quest list and breadcrumb, and how a guide shows its achievement in its breadcrumb and "Misión N de M".
 tags: [achievements, nextjs, routing, caching, breadcrumb, frontend]
 sources:
+  - id: openwiki-source-5b54a58d1b51cd490b0e7162
+    resource: repo://package.json
+  - id: openwiki-source-c1bfd4657a71baffdcb8b818
+    resource: repo://scripts/alignment/quest-numbers.ts
+  - id: openwiki-source-bcacbc59a75c894fb379881b
+    resource: repo://scripts/fix-alignment-numbers.ts
   - id: openwiki-source-acca2e871fe004f24b362dc3
     resource: repo://src/app/(frontend)/%5Bslug%5D/achievement-data.ts
   - id: openwiki-source-6a9f262dafd7786ce50a74e8
@@ -56,12 +62,16 @@ sources:
     resource: repo://src/lib/zones/background.ts
   - id: openwiki-source-1f65cb688406ef2eb6ebe494
     resource: repo://tests/e2e/logro.spec.ts
+  - id: openwiki-source-edbd66d9c855ba77b37d8bcb
+    resource: repo://tests/integration/alignment-numbers.test.ts
   - id: openwiki-source-cc77052249edc8dcdc9064fb
     resource: repo://tests/unit/achievement-page.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+  - id: openwiki-source-11e7656b6f45e0df5e5226e7
+    resource: repo://tests/unit/alignment-quest-numbers.test.ts
+generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-06T11:02:59.513Z
 ---
 
 # Achievement page
@@ -169,6 +179,16 @@ With paths, `AchievementQuests` renders the common quests, then a line with a fo
 
 Some achievements ask for no quest: the «Alineamiento» ones ask for an alignment rank or a level. DofusDB gives them no quest rows, so `pnpm achievements:alineamiento` creates their pages (see [Achievement prose import](../data/achievement-prose-import.md)). For a page with no quest rows, `achievementPageView` returns `objectives`: the achievement's DofusDB `description` and its objective names in order, or null when DofusDB gives none. `AchievementObjectives` renders them in place of the quest list as a plain list with no numbers or links, because the objectives are met together, not in steps. The header meta drops «0 misiones» and says how many objectives there are («2 objetivos»), and the previous and next cards of such a page count objectives instead of quests (`GroupItem.objectives`).
 
+### Alignment quest numbers
+
+On Squarespace, `/metalogro-alineamiento` numbered the 100 alignment quests of each side (Bonta and Brakmar), and players look quests up by that number. That page is now `/metalogros#alineamiento`, which lists only the achievements. Each rank page (`en-guardia` to `servicio-a-la-comunidad`) carries, in Torre's intro or outro, one bullet list per side whose first item is just «Brakmar:» or «Bonta:», followed by its ten quests.
+
+`pnpm alignment:numbers` (`scripts/fix-alignment-numbers.ts`, logic in `scripts/alignment/quest-numbers.ts`) puts those numbers back. `ALIGNMENT_FIRST_NUMBER` maps each rank page's slug to its first number (1, 11, ..., 91, the same on both sides, checked against the 2026-12-01 crawl). `numberAlignmentLists` turns a list that matches exactly (a bullet list of eleven items whose first item is the side label) into the label as a paragraph and a numbered list starting at that number, each item carrying its `value`. Any other list is left alone, and a list already numbered is no longer a bullet list, so a second run changes nothing.
+
+Without `--apply` the script only reports. With it, a page whose latest version is published is saved published; when a draft is pending only the draft changes, so the published page changes when Torre publishes it; a page that was never published is left alone. It uses the same database guards as the other data scripts and, because Railway's Postgres is reachable only on the private network, runs inside the `web` service (`railway ssh`).
+
+The numbered list keeps its start on the site: `GuideRichText` renders a number list with its `start` and sets `--ol-digits` so the indent grows with the longest number (see [Design system components](../frontend/design-system-components.md)).
+
 ### Hues
 
 Each list item takes one of the eight theme hues in order through `--v` (`--color-hue-1` to `--color-hue-8`, repeating every eight; the rules sit at the end of `achievement.css`): the quest rows (`.lq__item`), the objectives of an achievement without quests (`.lobj__item`), the «Necesitarás en total» rows, the «Cuenta para» achievements (`.metas`) and the previous and next cards. The Dofus guide's quests use the same `.lq__item` rows through `NumberedQuests`, so they take the hues too. A quest's number sits in a filled diamond of its hue (`.lq__n::before`, rotated 45 degrees) with the number in `--color-on-hue`. The previous and next cards (`.lnav__card`) take a 2px border and an eyebrow in their hue; on hover the eyebrow turns to ink, because a deep light-mode hue drops under 4.5:1 on `--color-raised`. The sheet's part titles take the same hues as the guide header's parts (`game.css`): Prerrequisitos `--color-hue-5`, «Necesitarás en total» `--color-hue-1` and the rewards `--color-hue-2`. Checklists never use hues.
@@ -213,6 +233,8 @@ The guide loader calls `findGuideAchievement(payload, questId)` alongside its ot
 
 - `tests/unit/achievement-page.test.ts`: the view model, including the needs groups.
 - `tests/unit/achievement-dungeons.test.ts`: dungeon matching and Torre's picks.
+- `tests/unit/alignment-quest-numbers.test.ts`: the side lists become a label and a numbered list from the page's first number, other lists stay, a second pass changes nothing, and the 100 quests of each side split ten per rank page.
+- `tests/integration/alignment-numbers.test.ts`: the dry run saves nothing, a published page is saved published and a pending draft only in its draft, and a second run changes nothing.
 - `tests/unit/achievement-components.test.tsx`: the parts.
 - `tests/integration/achievement-page-queries.test.ts`: the queries with real access rules.
 - `tests/e2e/logro.spec.ts`: breadcrumb and header with the sheet beside the quests on desktop; on phone and tablet, Prerrequisitos and «Necesitarás en total» collapsed and the rewards last and visible; the sheet without JavaScript; fold animation and reduced motion; the three needs groups with «Otros» on one line; copying a name without layout shift; quest cards linking only published guides; quest numbers in diamonds of their hue, the sheet titles in their part's hue and the previous and next cards with their hue border; no metalogro list, with "Cuenta para" and previous/next in the quest column; Torre's prose with the video facade; a hand-picked dungeon showing its boss; 404 for a `preparing` page; the phone breadcrumb; axe (WCAG 2.2 AA) in both modes. The zone background on achievement pages is covered by `tests/e2e/fondo-zona.spec.ts`.

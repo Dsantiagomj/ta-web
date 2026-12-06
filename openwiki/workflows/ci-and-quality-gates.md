@@ -38,10 +38,10 @@ sources:
     resource: repo://tests/unit/commit-msg.test.ts
   - id: openwiki-source-ced3a64571b8d5ee005bfe33
     resource: repo://tests/unit/gga-review-hook.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-06T11:02:59.513Z
 ---
 
 # CI and quality gates
@@ -106,7 +106,7 @@ The `changes` job decides which jobs a change needs. On a pull request it lists 
 | Scope | Files | Jobs |
 |---|---|---|
 | `docs` | `docs/`, `openwiki/`, and Markdown anywhere except `src/` and `public/` | `install`, `lint`, `audit` |
-| `offline` | What never enters the build or the E2E and Lighthouse servers: the import, redirect and legacy-link scripts, hooks and a few other scripts (the release review, `backfill-guides`, `backfill-summary-text`, `links-legacy`, `url-map`, the guide reward and shown-items scripts (`backfill-guide-rewards`, `prefer-dofusdb-rewards`, `fix-reward-typos`, `backfill-shown-items`), `seed-site-copy`, `refresh-game-data`, `dungeon-notes`, `payload-script`, `media-sizes`, `zone-backgrounds`, `fix-lost-letter-slugs` and everything under `scripts/slugs/`, and the `build-*` image scripts), `tests/unit`, `tests/integration`, `tests/import`, fixtures except the zone backgrounds in `tests/fixtures/zones/` (the E2E and Lighthouse seeds use them, so they run the build, the E2E and the budgets), the Vitest (including `vitest.import.config.mts`), ESLint, lefthook, gga and Prettier configs, `.mcp.json`, `skills-lock.json`, `.env.example`, `.claude/`, `.railway/` | adds `typecheck`, `unit`, `integration`, `import` |
+| `offline` | What never enters the build or the E2E and Lighthouse servers: the import, redirect and legacy-link scripts, hooks and a few other scripts (the release review, `backfill-guides`, `backfill-summary-text`, `links-legacy`, `url-map`, the guide reward and shown-items scripts (`backfill-guide-rewards`, `prefer-dofusdb-rewards`, `fix-reward-typos`, `backfill-shown-items`), `seed-site-copy`, `refresh-game-data`, `dungeon-notes`, `payload-script`, `media-sizes`, `zone-backgrounds`, `fix-lost-letter-slugs` and everything under `scripts/slugs/`, `fix-alignment-numbers` and everything under `scripts/alignment/`, and the `build-*` image scripts), `tests/unit`, `tests/integration`, `tests/import`, fixtures except the zone backgrounds in `tests/fixtures/zones/` (the E2E and Lighthouse seeds use them, so they run the build, the E2E and the budgets), the Vitest (including `vitest.import.config.mts`), ESLint, lefthook, gga and Prettier configs, `.mcp.json`, `skills-lock.json`, `.env.example`, `.claude/`, `.railway/` | adds `typecheck`, `unit`, `integration`, `import` |
 | `full` | Everything else, including anything unrecognized | adds `build`, `e2e`, `lighthouse` |
 
 A push to `main`, an empty file list or a diff that cannot be computed runs everything (`CI_SCOPE_FULL=1`). The audit runs in every scope, so a new critical advisory blocks every PR. A new script under `scripts/` counts as `full` until it is added to the offline list. If the script writes no `jobs`, the job fails. `tests/unit/ci-scope.test.ts` covers the rules.

@@ -46,6 +46,8 @@ sources:
     resource: repo://src/lib/checklists/mentions.ts
   - id: openwiki-source-0cb986b9dee2806b719ee720
     resource: repo://src/lib/checklists/page.ts
+  - id: openwiki-source-73026502786207e17ff8413e
+    resource: repo://src/lib/checklists/prerequisite-card.ts
   - id: openwiki-source-371e358f6a2c7ae51f93192b
     resource: repo://src/lib/checklists/published.ts
   - id: openwiki-source-64cb67184a332f58fce45aeb
@@ -62,14 +64,18 @@ sources:
     resource: repo://src/styles/theme.css
   - id: openwiki-source-e563370eccb4ef7bba56d00d
     resource: repo://tests/e2e/checklist-tramos.spec.ts
+  - id: openwiki-source-e658a4e440d3afffbd1102c8
+    resource: repo://tests/e2e/checklist.spec.ts
   - id: openwiki-source-1382709055f587d276bd6a96
     resource: repo://tests/integration/checklist-page-queries.test.ts
   - id: openwiki-source-32d243fc1b3c75f6d8fa3f97
     resource: repo://tests/unit/checklist-compact.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+  - id: openwiki-source-5725e0d36321b0c5eee90e65
+    resource: repo://tests/unit/checklist-prerequisite-card.test.ts
+generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-06T11:02:59.513Z
 ---
 
 # Checklist page
@@ -94,9 +100,9 @@ A checklist (see [Checklist data and import](checklist-data.md)) renders at `/<s
 
 Before storing, `readPublishedChecklist` passes the result through `warnNearCacheLimit` (`src/lib/checklists/cache-size.ts`), which measures the entry the way Next does (`cacheEntrySize`) and, from three quarters of Next's 2 MB limit (`CACHE_ENTRY_WARN_AT`), logs a warning with the slug and size and sends it to Sentry as a `warning` message fingerprinted per checklist (without an initialized SDK, locally and in CI, nothing is sent). Next only logs when it refuses an oversized entry and then keeps serving the old one, so the warning arrives before that happens.
 
-`readChecklist` (`src/lib/checklists/queries.ts`) loads the checklist with its quests (name and level), the «Necesitarás» items, achievements, figures, bosses and images, its Dofus guide with the egg, and the slugs of the published quest guides and achievement pages it links. Linked guides and pages are always read as a visitor would, so an unpublished one never becomes a link. It also reads the stages of every quest a step stops in (including «Más paradas»), with the names of the NPCs, items and monsters their objectives mention (`readObjectiveNames`), so the page can print the objectives as text. `readQuestGraph` adds what the progress engine needs: each quest's objectives, start criteria and prerequisites, following prerequisites outside the checklist to the end of the chain. It reads only those quests by ID, one query per level of the chain, each quest once; it used to read the whole quests table (almost 2,000 rows) to follow the chain in memory. `readMentions` resolves the names quoted in the steps' text (below). A souls checklist skips all of this and reads its souls instead.
+`readChecklist` (`src/lib/checklists/queries.ts`) loads the checklist with its quests (name and level), the «Necesitarás» items, achievements, figures, bosses and images, its Dofus guide with the egg, and the slugs of the published quest guides and achievement pages it links. Linked guides and pages are always read as a visitor would, so an unpublished one never becomes a link. It also reads the stages of every quest a step stops in (including «Más paradas»), with the names of the NPCs, items and monsters their objectives mention (`readObjectiveNames`), so the page can print the objectives as text. `readQuestGraph` adds what the progress engine needs: each quest's objectives, start criteria and prerequisites, following prerequisites outside the checklist to the end of the chain. It reads only those quests by ID, one query per level of the chain, each quest once; it used to read the whole quests table (almost 2,000 rows) to follow the chain in memory. `readMentions` resolves the names quoted in the steps' text and in the prerequisite rows (below); for the achievements the prerequisites quote, it also reads the achievement's icon (Torre's corrected one first) into `achievementIcons`, keyed by the quoted name, from the first achievement with that name. A souls checklist skips all of this and reads its souls instead.
 
-Both branches return through `compactChecklistData` (`src/lib/checklists/compact.ts`), which keeps the same shape but drops what the page never renders: every populated Media document is cut to its id, alt text, URL, size and the image sizes that have a file (what `mediaImageAsset` reads); an empty Torre correction is removed; `importSnapshot` is left out; the quests of a «Necesitarás» row are kept only by id; and the quests a step stops in keep only the kind and text of their objectives. Next does not store an `unstable_cache` entry over 2 MB and keeps serving the old one, and with whole Media documents repeated on every item, boss, banner and NPC the progression checklist reached 2.9 MB. `tests/unit/checklist-compact.test.ts` builds a 300-step checklist and fails when the compacted data passes 1.5 MB (three quarters of the limit) or when the page renders differently from the full data.
+Both branches return through `compactChecklistData` (`src/lib/checklists/compact.ts`), which keeps the same shape but drops what the page never renders: every populated Media document is cut to its id, alt text, URL, size and the image sizes that have a file (what `mediaImageAsset` reads); an empty Torre correction is removed; `importSnapshot` is left out; the quests of a «Necesitarás» row are kept only by id; and the quests a step stops in keep only the kind and text of their objectives. The achievement icons of the prerequisites are cut like any other Media. Next does not store an `unstable_cache` entry over 2 MB and keeps serving the old one, and with whole Media documents repeated on every item, boss, banner and NPC the progression checklist reached 2.9 MB. `tests/unit/checklist-compact.test.ts` builds a 300-step checklist and fails when the compacted data passes 1.5 MB (three quarters of the limit) or when the page renders differently from the full data.
 
 The tag is expired by the hooks of `checklists`, `quest-guides`, `achievement-pages`, `dofus-guides` and `media` (`src/collections/revalidate-guides.ts`). Quests and subareas change only through `pnpm data:refresh`, outside the request that renders the page, so they show within the 10-minute `revalidate`.
 
@@ -108,7 +114,7 @@ Game records go through `shown` (`src/lib/checklists/relations.ts`): Torre's cor
 
 - the breadcrumb and `ChecklistHeader`, with the «Actualizado el» date under the description (`UpdatedDate`, from `contentDate(checklist).modified`) and the Dofus egg and its color (`eggStyle` passes the color as a CSS custom property). The color is the Dofus guide's, or, for a checklist without one (the rush), its card's `color`;
 - the ambience particles behind the page (`Ambience`, with `checklistAmbience(checklist.ambience)`), rendered inside the page so they inherit the egg color; `theme` leaves the site's own (see [Styles and layout shell](../frontend/styles-and-shell.md));
-- a window (`ck-win`) with the progress strip and three tabs: «Diario» (the step list and the open step; on phones the step opens in a sheet), «Prerrequisitos» (when there are groups, callouts or items) and «Objetos» (the totals, only when some row counts);
+- a window (`ck-win`) with the progress strip and three tabs: «Diario» (the step list and the open step; on phones the step opens in a sheet), «Prerrequisitos» (when there are groups, notes or items) and «Objetos» (the totals, only when some row counts);
 - the step sheet and progress dialogs, used by the island. In the sheet the close button sits over the top right of the step, so the step's scroll area starts 1.875rem lower and a long step title never runs under it (the title is not narrowed, since a short one beside the icon would break into one word per line).
 
 The `<main>` carries `pageSection('dofus')`, so the header marks the Dofus section as current.
@@ -147,9 +153,21 @@ The step does not list its achievements.
 
 ### Prerrequisitos and Objetos
 
-«Prerrequisitos» shows Torre's intro, his callouts (start the Dofus Ocre early, the alignment order) and his groups, each row with its tick, plus the items the prerequisites ask for with the prerequisite that spends each one.
+«Prerrequisitos» shows Torre's intro, his notes (start the Dofus Ocre early, the alignment order) and his groups, plus the items the prerequisites ask for with the prerequisite that spends each one.
 
-«Objetos» (`totalRows`) sums what the prerequisites (as step 0) and every step ask for, one row per item, or per text when the row is not an item, keyed like its tick. Rows with `countsInTotal` off are left out. A row marked reusable in any step takes the largest quantity of each option instead of the sum. Each row remembers the steps that ask for it and sits in the group of the first one. The server renders it in three groups: «Tus próximos pasos» (without progress, what the prerequisites and the first five steps that ask for something need), «Más adelante» and «Ya utilizados» (empty on the server). The island moves each row to its group from the saved progress and filters by category.
+The notes go together in one panel titled «Antes de empezar» (`ck-notes`, a `section` labelled by its heading), each a `role="note"` block with its title as an `h4` and its text. Without notes there is no panel.
+
+Each group heading carries a count slot (`data-ck-pg-n`) that the progress island fills with the ticked rows of that group («3/11»). Each row is a card, as on the old site (`PrerequisiteCard`). `prerequisiteParts` (`src/lib/checklists/prerequisite-card.ts`) splits Torre's text without changing what it says:
+
+- a final parenthesis becomes the detail, and «no obligatorio», «opcional», «Opcional pero útil» and the like at its start mark the row optional, keeping what follows;
+- a trailing «nivel N» becomes «Nivel N» at the front of the detail («Nivel 100 · Para ser autosuficiente»);
+- what comes before «: » becomes the zone, unless it quotes something or says «misión N».
+
+`prerequisiteLook` picks the icon and the link from the names the row quotes, resolved by `readMentions`: a row that mentions quests («misión 1: …», even of an achievement) shows the quest mark; a row quoting an achievement shows that achievement's game icon (the trophy when it has none); a row quoting only a quest shows the quest mark; otherwise up to four job icons in the order the text names them (`JOB_ICONS`, from the old checklist's job images) or a spell icon (`SPELL_ICONS`: «captura de almas», «llamilla», «zanahowia sabwosa»), and the quest mark when it recognises nothing. The link is the published achievement page of a quoted name, else its quest guide, and shows as «Guía ↗» in a new tab.
+
+The card's checkbox is invisible and covers the whole card, so a click anywhere ticks it, with Torre's full text as its accessible name; the label with the icon, zone, title and detail is hidden from assistive tech. «Opcional» and the ✓ sit at the top right, and the guide link sits above the checkbox.
+
+«Objetos» (`totalRows`) sums what the prerequisites (as step 0) and every step ask for, one row per item, or per text when the row is not an item, keyed like its tick. Rows with `countsInTotal` off are left out. A row marked reusable in any step takes the largest quantity of each option instead of the sum. Each row remembers the steps that ask for it and sits in the group of the first one. The server renders it in three groups: «Tus próximos pasos» (without progress, what the prerequisites and the first five steps that ask for something need), «Más adelante» and «Ya utilizados» (empty on the server). The island moves each row to its group from the saved progress and filters by category. A search field («Buscar objeto») above the categories filters rows by name: each row carries `data-search`, the names of all its options folded without accents or case, and the island keeps the rows that contain every typed word (see [Checklist progress](progress.md)).
 
 ### What the island receives
 
@@ -183,7 +201,8 @@ The `/<slug>` route ships this island to quest guides, achievement pages and Dof
 
 - `tests/unit/checklist-page.test.ts`, `tests/unit/checklist-helpers.test.ts`, `tests/unit/checklist-quest-graph.test.ts` and `tests/unit/checklist-open-stops.test.ts`: the view model, `checklistRoute`, the quest graph and the open stops.
 - `tests/unit/checklist-details.test.ts`, `checklist-details-query.test.ts` and `checklist-details-fill.test.ts`: the details payload, the endpoint and how the island paints them.
-- `tests/unit/checklist-components.test.tsx` and `checklist-island.test.tsx`: the parts and the island.
+- `tests/unit/checklist-components.test.tsx` and `checklist-island.test.tsx`: the parts and the island, including the prerequisite cards, «Antes de empezar» and the Objetos search field.
+- `tests/unit/checklist-prerequisite-card.test.ts`: how a prerequisite's text splits into zone, title, detail and optional, and which icon and link it gets.
 - `tests/integration/checklist-page-queries.test.ts`: the queries with real access rules.
 - `tests/e2e/checklist-tramos.spec.ts`: sections with their titles and steps numbered across the checklist, the filter and search hiding a section left without steps, the step title clear of the sheet's close button at phone width, and a checklist without sections keeping its plain list.
-- `tests/e2e/checklist.spec.ts`, `checklist-silvestre.spec.ts` and `checklist-hielos.spec.ts`: the seeded Nebuloso, Silvestre and Hielos pages, with axe; `scripts/seed-e2e.ts` seeds them from `tests/e2e/seed/checklists.ts`.
+- `tests/e2e/checklist.spec.ts`, `checklist-silvestre.spec.ts` and `checklist-hielos.spec.ts`: the seeded Nebuloso, Silvestre and Hielos pages, with axe; `checklist.spec.ts` also clicks a prerequisite card and checks its group count, and filters Objetos by name; `scripts/seed-e2e.ts` seeds them from `tests/e2e/seed/checklists.ts`.

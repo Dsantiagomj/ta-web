@@ -72,10 +72,10 @@ sources:
     resource: repo://tests/integration/env.ts
   - id: openwiki-source-e73350ef868f2379d51909ed
     resource: repo://tests/unit/dofusdb-write-concurrency.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-06T11:02:59.513Z
 ---
 
 # Environment configuration
@@ -88,8 +88,8 @@ Each group of variables has one small resolver function that takes an `env` reco
 
 | Variable | Read by | Set where |
 |---|---|---|
-| `DATABASE_URL` | `resolveDatabaseUrl` (`src/lib/db/database-url.ts`) | `.env` locally, Railway (preserved secret), CI job env |
-| `DATABASE_URL_DIRECT` | `resolveDatabaseUrl`, only when `DATABASE_CONNECTION=direct` | Railway (Neon non-pooled URL) |
+| `DATABASE_URL` | `resolveDatabaseUrl` (`src/lib/db/database-url.ts`) | `.env` locally, Railway (a reference to the project's `Postgres` service, `${{Postgres.DATABASE_URL}}`), CI job env |
+| `DATABASE_URL_DIRECT` | `resolveDatabaseUrl`, only when `DATABASE_CONNECTION=direct` | Only for a database behind a pooler: its non-pooled URL. Railway has no pooler and does not declare it; tests set it equal to `DATABASE_URL` |
 | `DATABASE_CONNECTION` | `resolveDatabaseUrl` | The `pnpm migrate` script sets it to `direct`; never set by hand |
 | `PAYLOAD_SECRET` | `src/payload.config.ts`; `lookupToken` (`src/lib/redirects/known-slugs.ts`) derives from it the header with which the proxy calls `/slug-conocido` | `.env`, Railway, CI (a dummy value) |
 | `NEXT_PUBLIC_SITE_URL` | `siteUrl` and `SITE_URL` in `src/lib/site/origin.ts`: `metadataBase` in `src/app/(frontend)/layout.tsx`, canonical URLs, the JSON-LD, the `robots.txt` sitemap line, `/sitemap.xml` and the `Location` of legacy redirects. Trailing slashes are dropped. Required in production; development and tests fall back to `http://localhost:3000` | `.env`, Railway; the E2E and Lighthouse servers set it to their own `localhost` port |
@@ -113,7 +113,7 @@ Each group of variables has one small resolver function that takes an `env` reco
 | `SMOKE_BASE_URL` | `playwright.config.ts` | The shell or the smoke workflow; never `.env` |
 | `RAILWAY_TOKEN`, `PROD_URL`, `DEV_URL` | GitHub workflows only | GitHub environment secrets and repository variables |
 | `GGA_CLAUDE_MODEL` | `scripts/hooks/gga-review.sh`: exported as `ANTHROPIC_MODEL` for the per-commit gga review; empty means `claude-sonnet-5-5` | The shell; local tooling only, the app never reads it |
-| `LHCI_SHARD` | `lighthouserc.cjs`: `1/2` or `2/2` measures one contiguous part of the page list; unset measures every page; a malformed value or more parts than pages throws | CI's two budget jobs; unset locally |
+| `LHCI_SHARD` | `lighthouserc.cjs`: `part/total` (CI passes `1/4` to `4/4`) measures one contiguous part of the page list; unset measures every page; a malformed value or more parts than pages throws | CI's four budget jobs; unset locally |
 | `RELEASE_REVIEW_MODEL`, `RELEASE_REVIEW_JOBS`, `RELEASE_REVIEW_TIMEOUT_MINUTES`, `RELEASE_REVIEW_BATCH_CHARS` | `scripts/review-release.ts` (`pnpm review:release`): model, parallel batches, minutes per batch and diff characters per batch; empty means `fable`, 3, 20 and 120000 | The shell; local tooling only. See [Release review](../workflows/release-review.md) |
 | `LAYOUT_LINT_PANEL_LOGIN`, `LAYOUT_LINT_PANEL_EMAIL`, `LAYOUT_LINT_PANEL_PASSWORD`, `LAYOUT_LINT_PATHS` | `tests/e2e/maquetacion.spec.ts`, the layout review, when it runs against a deployment through `SMOKE_BASE_URL`. There it only reads, unless `LAYOUT_LINT_PANEL_LOGIN` is exactly `1` and both credentials are set: then it signs in to that environment's panel to lint the draft previews, which writes a session it closes at the end. `LAYOUT_LINT_PATHS` adds comma-separated routes. Locally the spec uses the seeded panel account and ignores the credentials | The process environment; local tooling only. See [Test suites](../testing/test-suites.md) |
 
@@ -162,11 +162,11 @@ Each group of variables has one small resolver function that takes an `env` reco
 
 ## Railway variable declarations
 
-`.railway/railway.ts` declares every Railway variable for the `web` service. Secrets use `preserve()`, which keeps the value already stored in Railway and never creates one, so secrets are entered in the Railway dashboard. A variable missing from this file is deleted by `railway config apply`, so any new Railway variable must be declared here first. The file sets `APP_ENV=dev` only for `dev`, and `GIT_COMMIT_SHA`, `APP_VERSION`, `UMAMI_HOST` and `UMAMI_WEBSITE_ID` only for `production`. Both environments set `RAILPACK_NODE_VERSION` and `MALLOC_ARENA_MAX=2`: glibc creates up to eight malloc arenas per core and does not return what is left loose in each, and the Next process took 970 MB with a 160-310 MB heap. The web service starts Next with `node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start`, the same options as `pnpm start` without pnpm kept alive as a parent process (see [Deployment](../operations/deployment.md)).
+`.railway/railway.ts` declares every Railway variable for the `web` service. Secrets use `preserve()`, which keeps the value already stored in Railway and never creates one, so secrets are entered in the Railway dashboard. `DATABASE_URL` is not a secret to enter: it is a reference to the `Postgres` service of the same project, reached over the private network, and with no pooler in front migrations use it too. A variable missing from this file is deleted by `railway config apply`, so any new Railway variable must be declared here first. The file sets `APP_ENV=dev` only for `dev`, and `GIT_COMMIT_SHA`, `APP_VERSION`, `UMAMI_HOST` and `UMAMI_WEBSITE_ID` only for `production`. Both environments set `RAILPACK_NODE_VERSION` and `MALLOC_ARENA_MAX=2`: glibc creates up to eight malloc arenas per core and does not return what is left loose in each, and the Next process took 970 MB with a 160-310 MB heap. The web service starts Next with `node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start`, the same options as `pnpm start` without pnpm kept alive as a parent process (see [Deployment](../operations/deployment.md)).
 
 The `web` service sets `sleepApplication` only in `dev`: dev sleeps after a few minutes without traffic and the first visit wakes it, which is also why dev has no uptime monitor.
 
-Only `production` declares the `game-data` service; for `dev` the file returns the project with the web service alone, because dev reads the production bucket with a read-only token and cannot create media. `game-data` is the weekly `pnpm data:refresh --schedule` cron task. Its variables are references to the `web` service's (`web.env.DATABASE_URL`, `PAYLOAD_SECRET`, the `S3_*` set, `MEDIA_BASE_URL`, `SENTRY_DSN` and `NEXT_PUBLIC_SITE_URL`), plus `RAILPACK_NODE_VERSION`, and `GIT_COMMIT_SHA` is a reference to the web's, so the task's Sentry errors carry the release commit. It needs no secret of its own (see [Deployment](../operations/deployment.md)).
+Only `production` declares the `game-data` service; for `dev` the file returns the project with the web service alone, because dev reads the production bucket with a read-only token and cannot create media. `game-data` is the weekly `pnpm data:refresh --schedule` cron task. Its `DATABASE_URL` is the same reference to the `Postgres` service, and its other variables are references to the `web` service's (`PAYLOAD_SECRET`, the `S3_*` set, `MEDIA_BASE_URL`, `SENTRY_DSN` and `NEXT_PUBLIC_SITE_URL`), plus `RAILPACK_NODE_VERSION`, and `GIT_COMMIT_SHA` is a reference to the web's, so the task's Sentry errors carry the release commit. It needs no secret of its own. Production also declares the `db-backup` cron service, whose only variable is the same `DATABASE_URL` reference (see [Deployment](../operations/deployment.md)).
 
 ## Test isolation from real databases
 
