@@ -307,6 +307,17 @@ describe.each(['dev', 'production'])('base de datos en %s', (environment) => {
       multiRegionConfig: { 'us-east4-eqdc4a': { numReplicas: 1 } },
     })
   })
+
+  // dev duerme con su web: sin visitas, la base de dev no gasta memoria. Producción nunca.
+  it(`${environment === 'dev' ? 'duerme' : 'nunca duerme'} sin tráfico`, async () => {
+    const ctx = createRailwayContext({ environment } as RailwayContextInput)
+    const definition = await railway(ctx, project)
+    const db = (definition.resources ?? []).find(
+      (resource) => 'address' in resource && resource.address === 'database.Postgres',
+    ) as unknown as { deploy: { sleepApplication?: boolean } }
+
+    expect(db.deploy.sleepApplication).toBe(environment === 'dev')
+  })
 })
 
 describe('copias de la base', () => {

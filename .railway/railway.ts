@@ -38,12 +38,16 @@ export default defineRailway((ctx) => {
   // Postgres 17, como la base local de `pnpm db:dev` y la de CI; la imagen de Railway por
   // defecto es la 18. La web y la tarea semanal llegan a ella por la red privada
   // (${{Postgres.DATABASE_URL}}), sin salida que pagar.
-  const postgres = database('Postgres', 'postgres', {
+  const db = database('Postgres', 'postgres', {
     image: 'ghcr.io/railwayapp-templates/postgres-ssl:17',
     output: 'DATABASE_URL',
     defaultMountPath: '/var/lib/postgresql/data',
     region: REGION,
   })
+  // La base de dev duerme con su web (Serverless): cuando la web duerme cierra sus
+  // conexiones, y la siguiente conexión por la red privada la despierta. database() solo
+  // acepta la región como opción de despliegue, así que el resto se añade aquí.
+  const postgres = { ...db, deploy: { ...db.deploy, sleepApplication: dev } }
 
   const web = service('web', {
     // dev despliega cada push a main sin esperar a los checks de GitHub: el PR ya pasó
