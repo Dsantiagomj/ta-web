@@ -84,10 +84,10 @@ sources:
     resource: repo://tests/unit/blocked-crawlers-proxy.test.ts
   - id: openwiki-source-486ad82a8c55c43af9a04fc7
     resource: repo://tests/unit/next-compression.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-06T11:02:59.513Z
 ---
 
 # Request pipeline
@@ -155,7 +155,7 @@ It never asks for credentials and never queries the database itself.
 
 The App Router tree has two route groups, each with its own root layout.
 
-**`src/app/(frontend)/`** is the public site. Its pages are generated once and stored (ISR): `/[slug]`, the home page and the three indexes export `revalidate = 3600` and `generateStaticParams` returning no params, so the build, which has no database, renders none of them, the first visit generates each one and Railway's CDN keeps its HTML for that hour. A save in the panel regenerates them sooner through the cache tags its hooks expire, but the CDN does not learn about it, so a published change can take up to an hour to show; with ten minutes, almost every visit to a little-read page reached Railway. Regenerating a page only rereads the data cache: every `unstable_cache` read from Postgres lives one day (`DATA_CACHE_REVALIDATE` in `src/lib/site/data-cache.ts`), so while nobody publishes the database gets no queries and Neon can sleep. What is written outside the server (the imports, `pnpm data:quests`, `pnpm seed:site-copy`) cannot expire a tag and shows within that day, or at the next deploy, which starts with an empty cache. The production CDN itself is declared in `.railway/railway.ts` (`cdn: { enabled: true, defaultTtlSeconds: 86400 }` for responses without their own `Cache-Control`; see [Deployment](../operations/deployment.md)). None of them reads the request (cookies, headers or draft mode); the only page that does is the preview, in its own dynamic route.
+**`src/app/(frontend)/`** is the public site. Its pages are generated once and stored (ISR): `/[slug]`, the home page and the three indexes export `revalidate = 3600` and `generateStaticParams` returning no params, so the build, which has no database, renders none of them, the first visit generates each one and Railway's CDN keeps its HTML for that hour. A save in the panel regenerates them sooner through the cache tags its hooks expire, but the CDN does not learn about it, so a published change can take up to an hour to show; with ten minutes, almost every visit to a little-read page reached Railway. Regenerating a page only rereads the data cache: every `unstable_cache` read from Postgres lives one day (`DATA_CACHE_REVALIDATE` in `src/lib/site/data-cache.ts`), so while nobody publishes the database gets no queries. What is written outside the server (the imports, `pnpm data:quests`, `pnpm seed:site-copy`) cannot expire a tag and shows within that day, or at the next deploy, which starts with an empty cache. The production CDN itself is declared in `.railway/railway.ts` (`cdn: { enabled: true, defaultTtlSeconds: 86400 }` for responses without their own `Cache-Control`; see [Deployment](../operations/deployment.md)). None of them reads the request (cookies, headers or draft mode); the only page that does is the preview, in its own dynamic route.
 
 The home page and the indexes are optional catch-all routes (`[[...inicio]]`, `[[...ruta]]`) for one reason: a page without params would be rendered at build time and fail without a database. `src/app/(frontend)/index-route.ts` holds `noStaticIndex` (no static params) and `onlyIndex`, which answers 404 when the address has any extra segment (`/checklists/otra-cosa`).
 

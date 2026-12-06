@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:017b01f778abc29fd0bb0eff151ccfb58b8fa03e73ba672ca4c7c65fc550a7b9",
+  "pageVersion": "sha256:3a80639b87c6d2bb8ecd656ae78bbc2d360c628e752fbbe01dc1bfc403e9873a",
   "claims": [
     {
       "id": "claim_93262fb2f5024ce793cdd746a57b16e6",
@@ -56,7 +56,7 @@
         },
         {
           "resource": "repo://src/lib/site/data-cache.ts#L1-L10",
-          "version": "repo-lines-v1:sha256:66e0921bd167008e19c861ed951811e9492126fcc2f3db045f525578fba3e4ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMDY3YmE3YTVjNTRhZGRjMzVhMjI3YjYxMDA1MzAyZjU2MmRlNjQwMjQ2ZDhiYmEyNmQ0OTEzM2VhZGM3YTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2N2VjMzFmOWNkNzE5ODIyMmVkZDcyNDZiYWMyNDg0YjM5NTNjM2Q2N2Y3YzA5ZGI5ODE3YzdkYzA1NGQ0NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:65615fed0aacd2f54215fb13f467fe8d3d8fbc469446e1494061ac3c6060bd44:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMDY3YmE3YTVjNTRhZGRjMzVhMjI3YjYxMDA1MzAyZjU2MmRlNjQwMjQ2ZDhiYmEyNmQ0OTEzM2VhZGM3YTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2N2VjMzFmOWNkNzE5ODIyMmVkZDcyNDZiYWMyNDg0YjM5NTNjM2Q2N2Y3YzA5ZGI5ODE3YzdkYzA1NGQ0NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -511,10 +511,62 @@
           "version": "repo-lines-v1:sha256:eeecddcc3c1af111b364d2dc37100cd02cefacff93b23f5c8f9b1a88a2f2c05a:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgyOTZjMzAzMDBhM2JmYTI1ODI1M2MzMGM2NjAwMDUxZTM3ZjZmN2U0N2I2N2I0ZTU2NTBkMzAyMzgyN2ZiYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk5MTE3ZDYyMjY3MmZkZDE3NjBjMDM0NmE1NWI0OTYzM2MyZjNkOTNjZDYxMTAzN2MyNTkyNTE2M2JjYmUzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjc3MTM3OGZlZjY4MWU5OThiNmZjZjU2MWQ3MTI4OGJlNWZhOWUwNTVmYTE4YjUzNDczMWNmZTllZWI5MDM4NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmRhNTYxNjE4ZGRhYTBiYmViOGEzM2M3MDM5YjU2NGU2NDU0YTc0OTRiOTI1NmE3ZDAyZGNhNWRhZGQxZDVlZCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_8e47d40f263549dab960d557c572fbbe",
+      "statement": "ALIGNMENT_FIRST_NUMBER maps each of the ten alignment rank page slugs to the number of its first quest (1 to 91 in steps of ten), the same on the Bonta and Brakmar sides.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/alignment/quest-numbers.ts#L1-L26",
+          "version": "repo-lines-v1:sha256:15816f19aefc7af1b52427c31a192777eea0e35855725154df806c1a85bef26d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhN2M3YjQ2Y2QyMWZiNmZhOTFlNmI5ZjE1N2M2ODlkZWQxN2ZjNGEyNTQ0ZTg4MDlkODAzZGNmOWUwYjJlNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzNTFkZGIyN2UxNjBiYjFiNTI5N2Y4ZmQ4ZDRmNWFiNjc5MDZkYmEwNWE1OWFlOTUxMTVlNDg2NWE5ZjY0MDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d1ee8aab07fb49f582b06d22fa80e16e",
+      "statement": "numberAlignmentLists rewrites only a bullet list of eleven items whose first item is just «Bonta:» or «Brakmar:», turning it into that label as a paragraph and an ordered list starting at the page's first number with each item's value set; any other list is left unchanged, so a second pass changes nothing.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/alignment/quest-numbers.ts#L39-L101",
+          "version": "repo-lines-v1:sha256:fa1195c363ff462db84fd521461b95b8ad6ebabf3bd56a88b6f247e138bac927:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4YTcyZmZiOWUzZGJiODk2NzNjYWE2NWNhYjMwMTkyZjM2ZWM1YzI2OTdlOWRjOWEwOWExNTFiYThmZDY5ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwOGQ0OWNiZjIyODY4MzFlYjJmZDk5MDhjOWZjYzA2MTQ5ZTQ0MTJhNmUyYzRlM2ExNWQzYTRiNTE4M2UxNzUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/alignment-quest-numbers.test.ts#L68-L130",
+          "version": "repo-lines-v1:sha256:8af1a23f1061d81d7a8885d204d1809785df8edb1b3c85368153aa64b6e6b513:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyNzFhZGUxMjlmNDE3ZTY5YmZjMzM2ODVkNTlkOTIwYzQ5ZjhlNWRhMDQzMzE2ZTAxNDU1Nzk5ODJlMmUzZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmZGU5YWM2YzNiMjkzM2YxMzkxOGVkNmViMTliNTY5M2JjYjE5OGIwZTVmNzIzNTZiZDkwZTA1ZTg5MzQxYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyYjRmOWQ4ZTU5MGU1YzFlMTY2MzllZjhhMjI5Y2E3YTg3NmVmZmI3YmY2NTY0NzIzODExMjg1YTRjODQ4MzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_980d1a5a3ed447b7863daec557ed2e0e",
+      "statement": "fixAlignmentNumbers only reports without apply; with apply it saves a page whose latest version is published as published, changes only the draft when a draft is pending, and leaves a never-published page alone.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/alignment/quest-numbers.ts#L141-L189",
+          "version": "repo-lines-v1:sha256:20771f3ec9905b23f32de4209978efd96184a40250ca4f2f0114fd2a14d19b31:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiNGRmODkwMTBmZGYwNjQ3MzJkM2VmYjkzYWJkZTA2ODExNzFmNzg1NTAwYjI3ZDI5ZmRjMGRhNzJmZDdhYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNjhjMjU0NzY5MzVmMjYzMzBiNWRlZTM2MDNiNDY2MmE3NTIzNWM1ZWI5OTZkZWYxZTdiZjk1NDg4YjliODQifQ"
+        },
+        {
+          "resource": "repo://tests/integration/alignment-numbers.test.ts#L122-L155",
+          "version": "repo-lines-v1:sha256:6dc06d0f839bcb3d560bfadc51c0c9d458a171ed112b2d19071b432474378645:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NDhkMTBkMWVkYzU3MzliNTkzOTM1MGQ1Yzg1NWRmODBkMGVhYjA3MGYxNzUxOGQzZmJkNTU3MjljZjkyYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1YmM0MjA1Y2M5OTE5MjFjNGU4ZDBhZjZhYzc3OTc0Zjc5ZTExNzdiMzI4Yjg3Njg1ZTM4NzQzY2FmYzc4ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_984275cd589f4f718550534a259a03b1",
+      "statement": "pnpm alignment:numbers refuses a remote or production database without the matching flag through databaseScriptRefusal before starting Payload.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L66-L67",
+          "version": "repo-lines-v1:sha256:7021ea081b4aca3a70bea7dbcbb9264d4732731a7b38449bf223bc36b0206cde:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmFhMzJjYTAxMzEzMDU0MzNjY2YwNjQ0YzU4NTNlZmJhZDgxNTVkMzdmMzU5ZTY2ZDdlZTAzMGE0M2FmYTg1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgzMDM5N2ZhYTBlNjJkZDE1ZjM2YjQ4MDQwYzY5NTk1OGU2MTEzNmZlODhmYTFkNjNhMTJlYzRhZTZkMmFjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGE3ZmMxMjE5M2JhOGNmM2QxYmEzOTU1OTliZmZkNmNmMWI1NzFmNTVkOWZiMjBlOWNmNDRhMjFjY2QxMTg0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjEzZmQ3MDU4MDM2ZWM3MTllMjI3NGMyMTA5YTVlY2FkZTgzNjg2N2U1ZTMyNTdiYmUyNzBmOGU2YzgyMWVlMSJ9"
+        },
+        {
+          "resource": "repo://scripts/fix-alignment-numbers.ts#L1-L32",
+          "version": "repo-lines-v1:sha256:06c8818404631325ba01cb68686667e6c2d1c9d0be5122bd19048038f80bf02c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3YmRjY2IzNjU5MTFkYzQ4MDUyMDlmYjUyNWY0ZWEzOGNjMDg1YmUxZTEzN2YyNDFjMjM5OGI4MWI2M2IzYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-04T11:07:04.191Z"
+    "at": "2026-12-06T11:02:59.513Z"
   }
 }

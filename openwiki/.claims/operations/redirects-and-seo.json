@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:00935cb650c6e3286764ed6f79946eacfc17095c9f014746877929082cc43e96",
+  "pageVersion": "sha256:ac6263db9907eafbc0c5583087625c28ab9291157cf6afcdae3828ca651e5058",
   "claims": [
     {
       "id": "claim_71d31459773d4adb9c99087735a1162c",
@@ -402,7 +402,7 @@
       "evidence": [
         {
           "resource": "repo://package.json#L66-L66",
-          "version": "repo-lines-v1:sha256:2e675bb2ed44747eb1c32015cf5278ed6ef00b5823b8d5f709ab6d8015fd3495:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmU2NzViYjJlZDQ0NzQ3ZWIxYzMyMDE1Y2Y1Mjc4ZWQ2ZWYwMGI1ODIzYjhkNWY3MDlhYjZkODAxNWZkMzQ5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmU2NzViYjJlZDQ0NzQ3ZWIxYzMyMDE1Y2Y1Mjc4ZWQ2ZWYwMGI1ODIzYjhkNWY3MDlhYjZkODAxNWZkMzQ5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGE3ZmMxMjE5M2JhOGNmM2QxYmEzOTU1OTliZmZkNmNmMWI1NzFmNTVkOWZiMjBlOWNmNDRhMjFjY2QxMTg0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjEzZmQ3MDU4MDM2ZWM3MTllMjI3NGMyMTA5YTVlY2FkZTgzNjg2N2U1ZTMyNTdiYmUyNzBmOGU2YzgyMWVlMSJ9"
+          "version": "repo-lines-v1:sha256:7021ea081b4aca3a70bea7dbcbb9264d4732731a7b38449bf223bc36b0206cde:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmFhMzJjYTAxMzEzMDU0MzNjY2YwNjQ0YzU4NTNlZmJhZDgxNTVkMzdmMzU5ZTY2ZDdlZTAzMGE0M2FmYTg1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgzMDM5N2ZhYTBlNjJkZDE1ZjM2YjQ4MDQwYzY5NTk1OGU2MTEzNmZlODhmYTFkNjNhMTJlYzRhZTZkMmFjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGE3ZmMxMjE5M2JhOGNmM2QxYmEzOTU1OTliZmZkNmNmMWI1NzFmNTVkOWZiMjBlOWNmNDRhMjFjY2QxMTg0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjEzZmQ3MDU4MDM2ZWM3MTllMjI3NGMyMTA5YTVlY2FkZTgzNjg2N2U1ZTMyNTdiYmUyNzBmOGU2YzgyMWVlMSJ9"
         },
         {
           "resource": "repo://scripts/fix-lost-letter-slugs.ts#L1-L42",
@@ -517,6 +517,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-04T11:07:04.191Z"
+    "at": "2026-12-06T11:02:59.513Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1287178af2af5f74e9d49eaffc1689a99c02ed81802cab712353cf82f81bfbc0",
+  "pageVersion": "sha256:f65cb2d14bc9a52112d1ae231096929161c3b4d656b477e24a08cce4856ac745",
   "claims": [
     {
       "id": "claim_a1981ccc312a49f2aad1295589522c0e",
@@ -171,8 +171,8 @@
       "statement": "A full refresh downloads about 2,000 quests, the whole monster catalog of about 5,000 and the whole item catalog of about 21,500 items from DofusDB, and a rerun changes only what DofusDB changed without deleting rows.",
       "evidence": [
         {
-          "resource": "repo://README.md#L100-L101",
-          "version": "repo-lines-v1:sha256:d29445af38b4fb5994e0952d419e172463a44f696bd889af1320dc89da4e234e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDYyZmEwMGE0NzcyZDMyNGFkYjAwNDk1MDU0NDcwNWI5MTM0MTk2NzA4ZTExZTI1NWI4MWE4ZWYwOWQ3NThjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTJjMGFlY2Y3ZDc2MzJmMDc5OWMwNWM2ZmI3ZTAwNTViYmIzZDk1MjQyMzFhNjJlMzI3NWFhYmMxMzU1NDE0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjA5Y2FlMTQ2ZWFjYTcyYTgzY2ZhN2U3YzBkNmIwZWU1YzI0ZDMyMTllOWY5YzU5MTg0ZjA0ZjNkMjMwOGIxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWY3OTBhMmMzYjM2NTE1Zjc4YjNmNzNiZmYxZWYxYWNlMTY5MTk2ZWFiNGU4MmVlZmRkNzI2NTg4YTlkY2Y3OCJ9"
+          "resource": "repo://README.md#L101-L101",
+          "version": "repo-lines-v1:sha256:52c0aecf7d7632f0799c05c6fb7e0055bbb3d9524231a62e3275aabc13554148:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTJjMGFlY2Y3ZDc2MzJmMDc5OWMwNWM2ZmI3ZTAwNTViYmIzZDk1MjQyMzFhNjJlMzI3NWFhYmMxMzU1NDE0OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTJjMGFlY2Y3ZDc2MzJmMDc5OWMwNWM2ZmI3ZTAwNTViYmIzZDk1MjQyMzFhNjJlMzI3NWFhYmMxMzU1NDE0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTU1MzVjNDIzZDUyNGU4NDdjMDMxOTU1YzRmODIxZDk2N2UyZWU5YjMwMWNkYjE3MzE3ODdkYTdiYjNlY2FmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTA5MDI0ZjZmZTQyZjY1YTQ1ZTUyOTQzOWEzZGU5MjAwYTE4YzgzNmE2MTc1NDY5OTc3ZjFlMDUzOTMwMGFhYiJ9"
         }
       ]
     },
@@ -399,8 +399,8 @@
       "statement": "The refresh source notes that writing rows one at a time took about half an hour against Neon because each write is several round trips to the database.",
       "evidence": [
         {
-          "resource": "repo://src/lib/dofusdb/refresh-quests.ts#L276-L285",
-          "version": "repo-lines-v1:sha256:785ff8663e6ce2f0e65a775236d1509c6e7345829865eb2c9d682b1926e3a52d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0ZjQ4NDJjN2Q2ZTBmNTVjNDEzNzQzOWE0ZjI5NDZhZTA3Y2U1N2ZkZGY3MjA2ZjRhMjkzNjUwYmRmNjNhZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkZmM5MzE0NWFjMTM0YWY2Zjg4YTIxZjZmMTk3ZmFkYTc1NjFkMDU3NGU2NDEwMzY5MzE2ZjA0MTg3MDJhMDAifQ"
+          "resource": "repo://src/lib/dofusdb/refresh-quests.ts#L340-L350",
+          "version": "repo-lines-v1:sha256:481afd2c093ee534479e31ed55591aa8558d2bf794d92fdb96bdfb4f8205f1f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YjY1ZWQ4MGVhNTYyNzJhOTRlZjkyZTg2ODkxN2MzMDljZDdmNjNhNGM2MThmZThiY2NhZTVhNTZiY2UyMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNTBhZDU3NWQyZDliZTY0MmQ0ZTRjZTIyNTJmYzc4ODU5OTgxMzJlMGE3NzYzY2U0NjhhYjg0YWE2MGQwMjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhNzI5MmQ2OTYyYTQ5ODVkMjBiYzY3MjVmYzAwY2Y1Y2U2MDI1NzAwMGRiYTVjMjA1MTQ5ZDdkZTc1MzZkZTMifQ"
         }
       ]
     },
@@ -979,8 +979,8 @@
       "statement": "The weekly game-data cron task runs pnpm data:refresh --schedule on Wednesdays at 06:00 UTC only in the production Railway environment, with no automatic retry; dev has no such task because it reads the production bucket read-only.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L99-L141",
-          "version": "repo-lines-v1:sha256:7051c666604ff8cb2dda6eff6cd5167a1bab6b308cc5526b432839208119b049:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MDdiZDRiNGZlOTBkMWZhOTdhNDNlMDNlOWQ3YTAyZGY4MDI1OGY0OTMxNWU5Mzg5OWUxNjIxYmQ1MjlhOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzNzI5MzM5ZjA2OWNiN2FjYmZhZmYyZGExZTg5ZmNjM2E5NzgzZDA3NDNmZGYwNGY5MThiNWFiYzEwYWNmZTMifQ"
+          "resource": "repo://.railway/railway.ts#L119-L163",
+          "version": "repo-lines-v1:sha256:6bae16c21fcc529751ebf188fd7b57e83c468d56f7be9c255bc28cc07b6f1b6c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyNzJhZTgxYmRkODBlNzczYTQ4NmNhZTE3MDY4NDc3YjhkYzE3NTA4MzYwMjE4ZWRkNzZmNzg0NGY2Y2FhODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmOGMxYzljZTMzNGQ4NTgxYTExYzgxODE0ZjY2NjliNzdhOTE3Yzg0MDg2OTUwMzc0NTY5OWM2ZTM5MzRkNTIifQ"
         }
       ]
     },
@@ -1029,6 +1029,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-04T11:07:04.191Z"
+    "at": "2026-12-06T11:02:59.513Z"
   }
 }

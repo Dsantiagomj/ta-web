@@ -24,6 +24,8 @@ sources:
     resource: repo://src/lib/achievements/metalogros.ts
   - id: openwiki-source-e73131df56ebe53f18c77bc5
     resource: repo://src/lib/achievements/queries.ts
+  - id: openwiki-source-5adac35ccfda79779c93cc21
+    resource: repo://src/lib/achievements/strings.ts
   - id: openwiki-source-74617dd61aed35536e30e4de
     resource: repo://src/lib/search/read-index.ts
   - id: openwiki-source-cf2cbbdb1dcdabf3a2d7fb52
@@ -34,10 +36,12 @@ sources:
     resource: repo://tests/unit/metalogros-anchor.test.ts
   - id: openwiki-source-17863f3999249d0d7439746c
     resource: repo://tests/unit/metalogros-index.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+  - id: openwiki-source-a1ead0c1e033aef609146559
+    resource: repo://tests/unit/metalogros-search.test.ts
+generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-06T11:02:59.513Z
 ---
 
 # Metalogros index
@@ -56,7 +60,7 @@ The whole computed view is cached: `unstable_cache` wraps `metalogrosIndexView(a
 
 - the published metalogros at depth 2, with only the representative's name and image populated (`renderRight` for an NPC, `image` for a monster);
 - every published achievement page with a metalogro, sorted by `order` then `name`, including pages in `preparing` (they show dimmed), with the achievement icon and quest names and levels;
-- the published quest guides each metalogro lists in `guides`. The metalogro read populates those guides with only their `slug`, and their titles and slugs are read in a separate query of published guides by ID: populating them whole brought every block and image of hundreds of guides on each read.
+- every published quest guide, sorted by title, with only its `title` and `slug`. The metalogro read populates each metalogro's `guides` with only their `slug`, and the titles come from this one query: populating them whole brought every block and image of hundreds of guides on each read. The view uses it both for each zone's «Otras guías» and for the guides the search finds outside any achievement row.
 
 ## The view model
 
@@ -80,9 +84,12 @@ The view also builds the search data, compact so it can ship inside the page:
 |---|---|
 | `z` | zone name, anchor, counts, `1` when off |
 | `a` | achievement name, zone name, href, quest count, `1` when off |
-| `q` | quest name (the name Torre gave the row, or the single quest's name), position in its achievement, index of the achievement in `a` |
+| `q` | quest name, position in its achievement, index of the achievement in `a`. A row gives one entry for the name Torre gave it and one for each quest it groups (with Torre's correction), without repeats, so «Recolección en…» and each quest inside it are found |
+| `g` | guide title, href, zone name (empty for a guide in no zone): the published guides not already found through the row of a published achievement page |
 
 An achievement is off when its zone is off or the page is not published.
+
+`g` lists first each zone's «Otras guías» with that zone's name, in section order, then the remaining published guides alphabetically. A guide is left out when a quest row of a published (not off) page already has its name, compared without accents or case, and each href appears once. `g` is optional in the type: a page an old browser cache kept may not carry it.
 
 The same `z` and `a` rows also feed the site-wide search of the header and home page. `achievementSearchRows` in `src/lib/search/read-index.ts` builds this view from `readMetalogrosIndex`, drops every row marked off, and keeps achievements as `[name, slug, metalogro, quests]` and metalogros as `[name, anchor, counts]`. The header and home searches therefore list exactly the achievements and metalogros this page opens (see [Site shell and search](../frontend/site-shell-and-search.md)).
 
@@ -116,13 +123,13 @@ It imports only its own stylesheet, `metalogros.css`. Importing `game.css` and `
 
 ### Matching
 
-`searchIndex` folds accents and case one character at a time, so match positions in the folded text line up with the original for highlighting. It requires every word in any order, and drops small words (`de`, `del`, `la`, `las`, `el`, `los`, `y`, `a`, `en`) unless the query has nothing else. It needs at least two characters and returns up to 4 zones, 7 achievements and 7 quests; a quest result links to its achievement page. `markMatches` escapes the name and wraps each match in `<mark>`.
+`searchIndex` folds accents and case one character at a time, so match positions in the folded text line up with the original for highlighting. It requires every word in any order, and drops small words (`de`, `del`, `la`, `las`, `el`, `los`, `y`, `a`, `en`) unless the query has nothing else. It needs at least two characters and returns up to 4 zones, 7 achievements and 7 quests. Each group is sorted by how well the name fits, like the header search: first names that start with the query (ignoring leading signs such as «¡» or «¿»), then names where each word starts a word, then names that only contain the words, keeping index order within a tier. The quest group ranks the `q` rows and the `g` guides together, so an exact title is not cut off by earlier partial matches. A quest result links to its achievement page («→ misión N de <logro> · <zona>»); a guide result links to the guide («→ guía de <zona>», or «→ guía de misión» without a zone). `markMatches` escapes the name and wraps each match in `<mark>`.
 
 ## Budget and tests
 
 Lighthouse CI audits `/metalogros` (see [Performance budgets](../testing/performance-budgets.md)).
 
-- `tests/unit/metalogros-index.test.ts`: the view model, including the aliases of a zone with «ñ» and «Otras guías» folding after 12 guides.
+- `tests/unit/metalogros-index.test.ts`: the view model, including the aliases of a zone with «ñ», «Otras guías» folding after 12 guides, a row searchable by its own name and each quest's, and the guides not in a published row going to `g`.
 - `tests/unit/metalogros-anchor.test.ts`: `zoneForHash` with a current anchor, an old one that asks for a rewrite, an encoded one, an unknown one and a malformed one.
-- `tests/unit/metalogros-search.test.ts`: folding, small words, limits and highlighting.
+- `tests/unit/metalogros-search.test.ts`: folding, small words, limits, ranking (the exact match is not left out), guides outside achievements leading to their guide, and highlighting.
 - `tests/e2e/metalogros.spec.ts`: a tile opening its panel with the hash following it; the flat open panel (2px border, 8px radius); the panel's achievements as a list, one column or two top-to-bottom columns depending on the width; five tiles per row at 1024px and six at 1440px; an icon-only tile's icon inside its diamond; with a mouse, a tile tilting with its foil and returning, still opening on click, while an off tile and every tile under reduced motion stay still; each tile's hue border and the off tile's dashed one; a metalogro with nothing published dimmed, without a link or panel; search results with preparing items not selectable; the hash opening its zone on arrival; tiles linking to the lists without JavaScript; axe (WCAG 2.2 AA) in both modes with a panel open.

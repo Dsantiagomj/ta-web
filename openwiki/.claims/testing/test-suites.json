@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:bf156de12f03b06cc8688669ce27621e32cc3a6eba5bc43f39fcac7f3f2efcc9",
+  "pageVersion": "sha256:852d55c8e60a79c88fd36715559250aa20fd585411f425bcaa26034928766afd",
   "claims": [
     {
       "id": "claim_764b0485963845c99d60b85472ceccba",
@@ -854,7 +854,7 @@
         },
         {
           "resource": "repo://tests/e2e/checklist.spec.ts",
-          "version": "repo-file-v1:sha256:744bb6f21debadcb2d3af85911840b2258dfc7b37ab1d33069de023f50bb4694"
+          "version": "repo-file-v1:sha256:39e493a71afccad2364649bd121aab0ca5711129431a1b7a2c51438d1ab38395"
         },
         {
           "resource": "repo://tests/e2e/checklists-index.spec.ts",
@@ -1270,11 +1270,11 @@
     },
     {
       "id": "claim_56517ca3d5b447a4b7d3bdcfda98324b",
-      "statement": "The checklist-compact unit test builds a 300-step checklist and checks the compacted cache data stays under 1.5 MB, renders the same page as the full data, keeps Torre's corrections and drops the import snapshot and unread Media fields.",
+      "statement": "The checklist-compact unit test builds a 300-step checklist and checks the compacted cache data stays under 1.5 MB, renders the same page as the full data, keeps Torre's corrections, drops the import snapshot and unread Media fields, and keeps only what the prerequisite cards draw of the achievement icons.",
       "evidence": [
         {
-          "resource": "repo://tests/unit/checklist-compact.test.ts#L242-L319",
-          "version": "repo-lines-v1:sha256:b062c14811f0ff65452c0edc4ab00af9b6a5d256696deb1d02466f0118d00ba7:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjOTZjZmMzOWZhNmZiMzM1ODk0MmQ4NDM5Mjc5MzYwYjM3NWYyZTdjMTFjMTYxZTYwZWE3YTdiYjY5NWZmODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4OTEwMDYyZmM3MjlhNWQ2ZDA4MDIyNDlmNDk3ZTY5YjI5ZGRhNGY1MDBjNmFkZDAyOTk5MTVlNDI5OTMxYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/unit/checklist-compact.test.ts#L236-L334",
+          "version": "repo-lines-v1:sha256:69df8a50a078fcffc2fd53a0740c76af6801fb0fb4b2969f4ae4069a377e342b:eyJzZWxlY3RlZExpbmVDb3VudCI6OTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjOTZjZmMzOWZhNmZiMzM1ODk0MmQ4NDM5Mjc5MzYwYjM3NWYyZTdjMTFjMTYxZTYwZWE3YTdiYjY5NWZmODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4OTEwMDYyZmM3MjlhNWQ2ZDA4MDIyNDlmNDk3ZTY5YjI5ZGRhNGY1MDBjNmFkZDAyOTk5MTVlNDI5OTMxYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -1335,10 +1335,58 @@
           "version": "repo-lines-v1:sha256:12307ea76e697c9e4fb29c333748892851c8408adb19f9bc7c17b1f4ee8087e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MDM3NzM4NmIzNjVjOTI0NzIyYzU0MzRhZDQ0ZTk1YzM0YmQ5MGEzZTk4ZjlkMzA5NjdiYmM2ODRkY2Y1ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_df6a53dc84334b0e9963b402293bddb5",
+      "statement": "The checklist-prerequisite-card unit test checks that prerequisiteParts splits Torre's prerequisite text into its parts without changing it, and that prerequisiteLook gives an achievement its icon, links quest and achievement prerequisites to their guide or page, names jobs and spells, and falls back to the quest mark.",
+      "evidence": [
+        {
+          "resource": "repo://tests/unit/checklist-prerequisite-card.test.ts#L1-L138",
+          "version": "repo-lines-v1:sha256:d1932683f2ba14ed84cbf8ba508b9d93226f3710a7b0eed44cabf7422bd7c147:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNjAzNzczODZiMzY1YzkyNDcyMmM1NDM0YWQ0NGU5NWMzNGJkOTBhM2U5OGY5ZDMwOTY3YmJjNjg0ZGNmNWQ0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_20b8aebaeafd46969bcdd2b1907254b2",
+      "statement": "The alignment-quest-numbers unit test checks that numberAlignmentLists takes the side label out of an alignment list and numbers its quests from the page's first number, leaves other lists alone and is idempotent, and the alignment-numbers integration test checks that fixAlignmentNumbers saves nothing on a dry run, numbers the published page or only a pending draft, and changes nothing on a second pass.",
+      "evidence": [
+        {
+          "resource": "repo://tests/integration/alignment-numbers.test.ts#L121-L155",
+          "version": "repo-lines-v1:sha256:ddebf9fe7dc0b1e819552943a1959f0b6494750c96b786b4503b26fa6f8b22c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5ZDBkZjM2ODIyNTQzODUxNzQzYmZjMmZkMDY3ODI3NWViNzA3MDQ4OGEyMTkzZDZiMGY2MWMxZDQwM2FkNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzZWZkNzg3Nzk2MjNlMzQ4MWRjNGVjMTcwMzAxMjkwMjU1M2JlNDEzZmQ0YTc1ODYxYzg3YWM4ZGQ1MmM0MWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/alignment-quest-numbers.test.ts#L67-L136",
+          "version": "repo-lines-v1:sha256:547051aa05b8e0070e25666702302b9306d7d1d4e0cdfdc4e5396bf3d415880a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0YmVjNzQ3ZWU3OTc4YjkzMTQ1OGQzNTlhMTczNjdhYWU4NmIyMTJlMjcyMWJiYTVkOGYyODNmYTcxMjNkMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViZTM1OTUyYmM2MDRmNWYzNGQxZTBiYjE1ZGEwMjZmOWZlZGE0Y2QwNDU0ZWQ3ZmJmYjc2NmIxMjgwZDMwMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e973fe3edb7140f590e2c5c353327929",
+      "statement": "The railway-config unit test also checks the Postgres 17 service in both environments, the web's DATABASE_URL reference without DATABASE_URL_DIRECT, and the production db-backup cron, running its cleanup command on dump files in a temporary folder.",
+      "evidence": [
+        {
+          "resource": "repo://tests/unit/railway-config.test.ts#L107-L119",
+          "version": "repo-lines-v1:sha256:1a2354bef902c0d4a2f7713b223277d1a58afbefd149a98cef17767e9a9aefe6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyY2QxNDFmYzhlMmMwOGE5YThmOTA5NzdiNjFiMDk2Y2JkYmZiMmIzM2NmYzJjZTE4MzBjN2NiOGUxOWMxYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDE3OGNjMzZiMmMyZDRiNmY5ZmY1OWY0Nzk0M2UzNDJhMzY3ZmU5YzVlMGY3Y2ExMzc1ZjA1NzM2MzZkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlNzU1OTcyNzNiNjlkOGQyODAzYmU4NjcyNzdkMzk5ZTJlNDFlYjFmNzQ4OGFlZDljMGI3YzI2ZGFhMTUyMjEifQ"
+        },
+        {
+          "resource": "repo://tests/unit/railway-config.test.ts#L292-L393",
+          "version": "repo-lines-v1:sha256:18bb7566a7ea46029ce147c89b71adc6e21d933e86ab30437e389bfe04ca9e11:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1ZWRlZjQwMGYzNWIyNGI0MDU3NzY1ZmMyOWZiMTM0MWJmOTQxNmY4OWEyYWY5OTc3YTBhYjM4ODI5NjA1ZTRjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZWYwYjlkYzJiNWUxYjlhYmVjYmYyZjEwMTVhNDUyM2NiMmE3NTFlZWQ4MjQ0MmEwYTcwODgwZmZjYWY5YmZmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_627fd6e3d0294fc79e54c2095dcf5263",
+      "statement": "The guide-rich-text-lists unit test checks that a numbered list keeps its start and the digit count of its largest number, that a list from 1 keeps one digit, and that a bullet list does not change.",
+      "evidence": [
+        {
+          "resource": "repo://tests/unit/guide-rich-text-lists.test.tsx#L52-L86",
+          "version": "repo-lines-v1:sha256:bf72f71054b4591d39a12f65f12bc6c798635ecfe5080d59fd30f4603b579d9e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwYWQ0NzRjNmY4NjZjMDdjMTRhN2NlNmMwZDVjZjg4NjA4MmE4YTBmMThmYjkyNjE0ZGE2YjA5N2MwNGJhY2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxOTFjOWQyMDhkMzg5ODEzMjNiMTM5ZDBmYjc4ODA2NGI3OGEwZWJlMTMyODA0MDEwNTM3ZTM2YTA0ZTMyNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-04T11:07:04.191Z"
+    "at": "2026-12-06T11:02:59.513Z"
   }
 }

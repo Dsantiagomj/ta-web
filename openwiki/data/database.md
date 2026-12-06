@@ -112,15 +112,17 @@ sources:
     resource: repo://tests/unit/database-url.test.ts
   - id: openwiki-source-da43a4e7d1afe009d8ad52b0
     resource: repo://tests/unit/migration-needs-group-select.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+  - id: openwiki-source-6d7290acd85912e8a5ebb6cc
+    resource: repo://tests/unit/railway-config.test.ts
+generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-06T11:02:59.513Z
 ---
 
 # Database and migrations
 
-The app uses Postgres through Payload's Postgres adapter. Deployed environments use Neon; local development and tests use an embedded Postgres 17 started by `pnpm db:dev`, with no Docker and no system install. Our own tables through Drizzle (member progress) are planned and do not exist yet.
+The app uses Postgres through Payload's Postgres adapter. Deployed environments use a Postgres 17 service (`Postgres`, image `postgres-ssl:17`) in the same Railway project as the web, declared in `.railway/railway.ts` and reached over the private network; until 2026-12-04 the database was on Neon. Local development and tests use an embedded Postgres 17 started by `pnpm db:dev`, with no Docker and no system install. Our own tables through Drizzle (member progress) are planned and do not exist yet.
 
 ## Connection resolution
 
@@ -128,8 +130,10 @@ The app uses Postgres through Payload's Postgres adapter. Deployed environments 
 
 | Caller | URL used | Why |
 |---|---|---|
-| The running app | `DATABASE_URL` (Neon's pooled URL) | Many short connections through the pooler |
-| `pnpm migrate` (sets `DATABASE_CONNECTION=direct`) | `DATABASE_URL_DIRECT` if set, else `DATABASE_URL` | Migrations need a long session and locks, which the pooler does not support |
+| The running app | `DATABASE_URL` | The app's connection string, with a pooler in front when the database has one |
+| `pnpm migrate` (sets `DATABASE_CONNECTION=direct`) | `DATABASE_URL_DIRECT` if set, else `DATABASE_URL` | Migrations need a long session and locks, which a pooler does not support |
+
+Railway's Postgres has no pooler, so Railway declares no `DATABASE_URL_DIRECT` and migrations run on `DATABASE_URL` too, a reference to the `Postgres` service (`${{Postgres.DATABASE_URL}}`).
 
 The running app ignores `DATABASE_URL_DIRECT` entirely; having only the direct URL is not enough to start in production.
 
@@ -257,10 +261,14 @@ In deployed environments, Railway runs `pnpm migrate` as the pre-deploy command 
 ## Connection resilience
 
 - The pool's `connectionTimeoutMillis` is 5000, so acquiring a connection gives up instead of hanging.
-- Pages read Postgres through `unstable_cache`, and every data cache lasts `DATA_CACHE_REVALIDATE` (`src/lib/site/data-cache.ts`), one day. A page regenerating every hour reads that cache, not the database, so while nobody publishes the database gets no queries and Neon can suspend its compute. Panel saves expire the cache tags; writes from outside the server (imports, the DofusDB refresh run as a script, `pnpm seed:site-copy`) show within a day or at the next deploy, which starts with an empty cache. See [Request pipeline](../architecture/request-pipeline.md).
-- An `error` listener on the pool, attached in Payload's `onInit`, logs idle-connection failures (Neon restarts idle connections) so they do not crash the process.
+- Pages read Postgres through `unstable_cache`, and every data cache lasts `DATA_CACHE_REVALIDATE` (`src/lib/site/data-cache.ts`), one day. A page regenerating every hour reads that cache, not the database, so while nobody publishes the database gets no queries. Panel saves expire the cache tags; writes from outside the server (imports, the DofusDB refresh run as a script, `pnpm seed:site-copy`) show within a day or at the next deploy, which starts with an empty cache. See [Request pipeline](../architecture/request-pipeline.md).
+- An `error` listener on the pool, attached in Payload's `onInit`, logs idle-connection failures (a database restart or a network cut) so they do not crash the process.
 - `pg` takes the pool's listener off a client while it is checked out, so `pool.onConnect` gives every client its own `error` listener. A connection lost in the middle of a transaction is logged (`Conexión de Postgres prestada perdida`) instead of crashing the process. The code that owns the transaction gets the error and releases the client, `pg` drops a client that can no longer run queries, and nothing retries the transaction. `tests/integration/import-disconnect.test.ts` proves this against a real backend kill; see [Squarespace import](squarespace-import.md).
 - The health check uses its own short-lived transaction with a local `statement_timeout` and discards connections that fail or time out. See [Health check endpoint](../operations/health-check.md).
+
+## Backups
+
+Railway copies volumes only on the Pro plan, so production has a `db-backup` cron service (`.railway/railway.ts`, image `postgres:17`, so its `pg_dump` matches the server version). Every day at 05:30 UTC it runs `pg_dump -Fc --no-owner --no-privileges` of `DATABASE_URL` into its own volume `db-backups`, as `/backups/ta-web-<UTC timestamp>.dump`. It cleans up before dumping: it removes any leftover `.part` and all but the 13 newest dumps, so it keeps 14 with the new one and a full volume cannot block the next runs. It deletes by count, not by age, so when `pg_dump` fails several days in a row no good dump is deleted. A dump is written to `<file>.part` and renamed only when it completes; a failed run removes its `.part` and ends with an error, which nothing alerts on. The restore procedure (pointing the same service at `pg_restore` for one run) and its 2026-12-04 test are in `docs/legacy/infra.md`, «Database backups». These copies live next to the database on Railway: they cover data mistakes, not the loss of the account.
 
 ## Related pages
 
