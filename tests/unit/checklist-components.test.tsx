@@ -506,6 +506,7 @@ describe('el camino de Dofus del rush', () => {
     name: 'Rush de todos los Dofus',
     steps: [],
     road,
+    roadInHeader: true,
   } as unknown as ChecklistView
 
   it('la cabecera enseña el primer Dofus y su línea; los demás esperan ocultos', () => {
@@ -550,5 +551,16 @@ describe('el camino de Dofus del rush', () => {
     const one = { ...view, road: undefined } as ChecklistView
     expect(renderToStaticMarkup(<ProgressStrip view={one} />)).not.toContain('ck-road')
     expect(renderToStaticMarkup(<ChecklistHeader view={one} />)).not.toContain('data-road')
+  })
+
+  it('una checklist de un solo Dofus lleva su camino en la franja, no en la cabecera', () => {
+    const one = { ...view, egg: egg('silvestre'), roadInHeader: undefined } as ChecklistView
+    const strip = renderToStaticMarkup(<ProgressStrip view={one} />)
+    expect(strip).toContain('Dofus del camino')
+    expect(strip.match(/data-road-stop=/g)).toHaveLength(2)
+    const header = renderToStaticMarkup(<ChecklistHeader view={one} />)
+    expect(header).not.toContain('data-road')
+    expect(header).not.toContain('ck-egg--road')
+    expect(header).toContain('src="/media/silvestre.png"')
   })
 })

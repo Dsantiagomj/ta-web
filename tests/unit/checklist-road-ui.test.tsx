@@ -21,6 +21,7 @@ const view = {
   name: 'Rush',
   steps: [],
   road,
+  roadInHeader: true,
 } as unknown as ChecklistView
 
 let reduced = false
@@ -56,6 +57,20 @@ describe('startRoad', () => {
   it('sin camino en la página, nada', () => {
     document.body.innerHTML = '<p>Otra checklist</p>'
     expect(startRoad()).toBeNull()
+  })
+
+  it('sin el camino en la cabecera (un solo Dofus), enciende la franja igual', () => {
+    const one = { ...view, roadInHeader: undefined } as ChecklistView
+    document.body.innerHTML =
+      renderToStaticMarkup(<ChecklistHeader view={one} />) +
+      renderToStaticMarkup(<ProgressStrip view={one} />)
+    const ui = startRoad()!
+    ui.paint((id) => id === 'a', false)
+    expect(stop(0).hasAttribute('data-done')).toBe(true)
+    expect(stop(1).hasAttribute('data-next')).toBe(true)
+    ui.paint((id) => id === 'a' || id === 'b', true)
+    expect(stop(1).hasAttribute('data-flash')).toBe(true)
+    expect(document.querySelector('[data-road-egg]')).toBeNull()
   })
 
   it('al cargar, sin animar: los conseguidos encendidos y el siguiente en la cabecera', () => {

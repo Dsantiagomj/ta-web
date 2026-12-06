@@ -306,10 +306,12 @@ export interface ChecklistView {
   egg?: ImageAsset
   color?: string
   /**
-   * El camino de Dofus de una checklist sin guía de Dofus (el rush, que los da todos): los pasos
-   * que dan Dofus, en orden. Su cabecera enseña el siguiente y la franja, todos.
+   * El camino de Dofus: los pasos que dan Dofus, en orden. La franja los enseña todos; la de un
+   * solo Dofus (el Silvestre) también, con los que da por el camino.
    */
   road?: RoadStopView[]
+  /** Sin guía de Dofus (el rush, que los da todos), la cabecera enseña el siguiente del camino. */
+  roadInHeader?: true
   breadcrumb: BreadcrumbData
   steps: StepView[]
   prerequisites: {
@@ -669,24 +671,22 @@ export function checklistView(data: ChecklistData): ChecklistView {
 
   const guide = populated(checklist.dofusGuide)
   // Una guía en borrador no llega poblada a un visitante: no sale en el camino.
-  const road = guide
-    ? []
-    : rawSteps.flatMap((step, index): RoadStopView[] => {
-        const dofus = (step.dofus ?? []).flatMap((relation): RoadDofusView[] => {
-          const found = populated(relation as Relation<DofusGuide>)
-          if (!found) return []
-          const egg = image(populated(found.dofus)?.image)
-          return [
-            {
-              name: found.name,
-              ...(found.color && { color: found.color }),
-              ...(egg && { egg }),
-              ...(found.state === 'published' && { href: `/${found.slug}` }),
-            },
-          ]
-        })
-        return dofus.length ? [{ stepId: step.stepId ?? '', n: index + 1, dofus }] : []
-      })
+  const road = rawSteps.flatMap((step, index): RoadStopView[] => {
+    const dofus = (step.dofus ?? []).flatMap((relation): RoadDofusView[] => {
+      const found = populated(relation as Relation<DofusGuide>)
+      if (!found) return []
+      const egg = image(populated(found.dofus)?.image)
+      return [
+        {
+          name: found.name,
+          ...(found.color && { color: found.color }),
+          ...(egg && { egg }),
+          ...(found.state === 'published' && { href: `/${found.slug}` }),
+        },
+      ]
+    })
+    return dofus.length ? [{ stepId: step.stepId ?? '', n: index + 1, dofus }] : []
+  })
   const publishedGuide = guide?.state === 'published' ? guide : null
   const egg = image(dofusEgg(guide))
   const groups = (checklist.prerequisites?.groups ?? []).flatMap((group) => {
@@ -732,7 +732,7 @@ export function checklistView(data: ChecklistData): ChecklistView {
     title,
     description: checklist.description || s.lead,
     ...(egg && { egg }),
-    ...(road.length > 0 && { road }),
+    ...(road.length > 0 && { road, ...(!guide && { roadInHeader: true as const }) }),
     // Sin guía de Dofus (el rush, que los da todos), el de su tarjeta.
     ...((guide?.color || checklist.card?.color) && {
       color: (guide?.color || checklist.card?.color)!,

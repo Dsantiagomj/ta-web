@@ -1,6 +1,6 @@
-// El camino de Dofus del rush sobre el HTML del servidor (ChecklistHeader y la franja de
-// ChecklistParts.tsx): enciende en la franja los Dofus cuyo paso está hecho y enseña en la
-// cabecera el siguiente. Al hacer su paso, el de la cabecera se enciende y, después, llega el
+// El camino de Dofus sobre el HTML del servidor (ChecklistHeader y la franja de
+// ChecklistParts.tsx): enciende en la franja los Dofus cuyo paso está hecho y, en el rush, enseña
+// en la cabecera el siguiente. Al hacer su paso, el de la cabecera se enciende y, después, llega el
 // siguiente; con movimiento reducido el cambio es inmediato. Lo usa progress-ui.ts.
 import { roadState } from '@/lib/checklists/road'
 
@@ -17,11 +17,11 @@ export interface RoadUi {
 
 const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)]
 
-/** El camino de la página, o null si no tiene (una checklist de un solo Dofus). */
+/** El camino de la página, o null si no tiene. La cabecera solo lo enseña en el rush. */
 export function startRoad(): RoadUi | null {
   const stops = all('[data-road-stop]')
+  if (stops.length === 0) return null
   const hero = document.querySelector<HTMLElement>('[data-road-hero]')
-  if (stops.length === 0 || !hero) return null
   const eggs = all('[data-road-egg]')
   const lines = all('[data-road-line]')
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -70,6 +70,8 @@ export function startRoad(): RoadUi | null {
         if (motion && done[index] && before && !before[index]) flash(el)
       })
       before = done
+      // Una checklist de un solo Dofus enseña su huevo: la cabecera no cambia.
+      if (!hero) return
       hero.setAttribute('data-road-ready', '')
 
       const from = shown

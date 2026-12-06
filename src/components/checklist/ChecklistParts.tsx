@@ -85,11 +85,12 @@ export function ChecklistHeader({
   view,
   updated,
 }: {
-  view: Pick<ChecklistView, 'egg' | 'title' | 'description' | 'road'>
+  view: Pick<ChecklistView, 'egg' | 'title' | 'description' | 'road' | 'roadInHeader'>
   /** La fecha en que Torre cambió la checklist: «Actualizado el …» bajo su descripción. */
   updated?: string | null
 }) {
-  const road = view.road
+  // Una checklist de un solo Dofus enseña su huevo; su camino va solo en la franja.
+  const road = view.roadInHeader ? view.road : undefined
   const last = road?.at(-1)
   return (
     <header className="ck-head" {...(road && { 'data-road-hero': '' })}>
@@ -128,7 +129,7 @@ export function ChecklistHeader({
   )
 }
 
-/** «Dofus del camino»: todos los Dofus del rush con su paso; la isla enciende los conseguidos. */
+/** «Dofus del camino»: los Dofus que dan sus pasos, con su paso; la isla enciende los conseguidos. */
 function RoadRow({ road }: { road: RoadStopView[] }) {
   return (
     <div className="ck-road">
