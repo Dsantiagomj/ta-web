@@ -395,15 +395,23 @@ export function questHeaderProps(
       : { label, quest: Boolean(match) }
   })
 
+  const neededShown = neededItems(summary.needs).flatMap(({ item, quantity }) =>
+    hiddenByTorre(item) ? [] : [{ item: gameItem(item), quantity }],
+  )
+  // Una nota que repite un objeto de la lista, con su misma cantidad, ya sale con su icono: la
+  // importación copió el texto de Torre y DofusDB trae los mismos objetos. Si la cantidad
+  // difiere, la nota se queda para que se vea.
+  const shownAmount = new Map(
+    neededShown.map(({ item, quantity }) => [needKey(item.name), quantity]),
+  )
   const needs = {
-    items: neededItems(summary.needs).flatMap(({ item, quantity }) =>
-      hiddenByTorre(item) ? [] : [{ item: gameItem(item), quantity }],
-    ),
-    notes: lines(summary.needs?.notes).map((line): NeedRow => {
+    items: neededShown,
+    notes: lines(summary.needs?.notes).flatMap((line): NeedRow[] => {
       const note = needNote(line)
-      if (!isDungeonNote(note.label)) return note
+      if (note.quantity != null && shownAmount.get(needKey(note.label)) === note.quantity) return []
+      if (!isDungeonNote(note.label)) return [note]
       const boss = mediaImageAsset(dungeonBosses.get(needKey(note.label)))
-      return { ...note, dungeon: true, ...(boss && { boss }) }
+      return [{ ...note, dungeon: true, ...(boss && { boss }) }]
     }),
   }
 

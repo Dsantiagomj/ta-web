@@ -218,6 +218,34 @@ describe('questHeaderProps', () => {
     ])
   })
 
+  it('Necesitarás: una nota que repite un objeto con su cantidad no sale; si difiere, sí', () => {
+    const notes =
+      '1 x Dofus esmeralda.\n1 x Carta de Hupe.\n2 x Dofus Esmeralda (o la receta).\n1 x Combate (solo).'
+    const repeated = {
+      ...guide,
+      summary: { ...guide.summary, needs: { ...guide.summary!.needs, notes } },
+    }
+    expect(questHeaderProps(repeated, []).needs).toEqual({
+      items: [{ item: { name: 'Dofus Esmeralda' }, quantity: 1 }],
+      notes: [
+        // La Carta de Hupe es de misión y no sale como objeto: su nota se queda.
+        { quantity: 1, label: 'Carta de Hupe', combat: false },
+        { quantity: 2, label: 'Dofus Esmeralda (o la receta)', combat: false },
+        { quantity: 1, label: 'Combate (solo)', combat: true },
+      ],
+    })
+    const otherAmount = {
+      ...guide,
+      summary: {
+        ...guide.summary,
+        needs: { ...guide.summary!.needs, notes: '3 x Dofus Esmeralda.' },
+      },
+    }
+    expect(questHeaderProps(otherAmount, []).needs.notes).toEqual([
+      { quantity: 3, label: 'Dofus Esmeralda', combat: false },
+    ])
+  })
+
   it('Necesitarás: una nota de mazmorra lleva el jefe que nombra, o el icono si no nombra una', () => {
     const notes = '1 x Mazmorra Kumijo.\nMazmorras nivel 200\n1 x Combate en la mazmorra.\nHechizo.'
     const dungeonGuide = { ...guide, summary: { ...guide.summary, needs: { notes } } }
