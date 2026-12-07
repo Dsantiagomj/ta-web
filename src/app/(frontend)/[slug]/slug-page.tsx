@@ -19,9 +19,10 @@ import { articleJsonLd } from '@/lib/seo/json-ld'
 import { shareCardImage } from '@/lib/seo/share-card'
 import { SITE_URL } from '@/lib/site/origin'
 import { withSiteLinks } from '@/lib/site/site-links'
+import type { TitleLinks } from '@/lib/site/title-links'
 import { openGraphDefaults } from '@/lib/site-copy/metadata'
 
-import { loadLiveSlug, loadSiteSettings } from '../site-data'
+import { loadLiveSlug, loadSiteSettings, loadTitleLinks } from '../site-data'
 
 import { AchievementView } from './AchievementView'
 import { ChecklistView } from './ChecklistView'
@@ -109,7 +110,7 @@ export async function SlugContent({
     return (
       <>
         {article}
-        <QuestGuideView page={await linked(page)} />
+        <QuestGuideView page={await linked(page)} titles={await loadTitleLinks()} />
       </>
     )
   }
@@ -167,8 +168,10 @@ export async function SlugContent({
  */
 function QuestGuideView({
   page,
+  titles,
 }: {
   page: NonNullable<Awaited<ReturnType<typeof loadGuidePage>>>
+  titles: TitleLinks
 }) {
   const { guide, links, giver, next, preview, achievement } = page
   // Una entrada de la caché guardada antes de los jefes no los trae: el icono de mazmorra.
@@ -187,7 +190,7 @@ function QuestGuideView({
           {crumbs && <Breadcrumb {...crumbs} />}
           <QuestHeader
             title={guide.title}
-            data={questHeaderProps(guide, links, giver, place, bosses, noteItems)}
+            data={questHeaderProps(guide, links, giver, place, bosses, noteItems, titles)}
             updated={contentDate(guide).modified}
           />
           <GuideSections

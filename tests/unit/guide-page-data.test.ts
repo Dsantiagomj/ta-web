@@ -16,6 +16,7 @@ import {
   type GuideDoc,
   type NextGuideDoc,
 } from '@/lib/guides/page'
+import { titleLinks } from '@/lib/site/title-links'
 
 const richText = (text: string) => ({
   root: {
@@ -202,6 +203,76 @@ describe('questHeaderProps', () => {
     expect(questHeaderProps(guide, []).prerequisites[1]).toEqual({
       label: 'Esto hace aguas',
       quest: true,
+    })
+  })
+
+  describe('enlaces por título', () => {
+    const titles = titleLinks({
+      guides: [
+        ['Barnabé en el espacio', 'barnabe-en-el-espacio', null, 50],
+        ['Toma de conciencia', 'toma-de-conciencia', null, 100],
+        ['Seis pies bajo tierra', 'seis-pies-bajo-tierra', null, 20],
+        ['Esto hace aguas', 'esto-hace-aguas', null, 20],
+      ],
+      achievements: [['Andaduras felinas', 'andaduras-felinas', 'Krosmoz', 4]],
+      content: [['dofus', 'Dofus moteado', '/dofus-moteado', null]],
+    })
+    const withSummary = (summary: object): GuideDoc => ({
+      ...guide,
+      summary: { ...guide.summary, ...summary },
+    })
+
+    it('S1: una línea que es el título de una guía publicada enlaza aunque DofusDB no la liste', () => {
+      const own = withSummary({ prerequisites: 'Barnabé en el espacio.' })
+      expect(
+        questHeaderProps(own, [], null, null, undefined, undefined, titles).prerequisites,
+      ).toEqual([{ label: 'Barnabé en el espacio', href: '/barnabe-en-el-espacio', quest: true }])
+    })
+
+    it('S2: una línea que contiene un título publicado enlaza con la línea entera como texto', () => {
+      const own = withSummary({
+        prerequisites: 'Toma de conciencia en curso.\nLogro: Andaduras felinas.',
+      })
+      expect(
+        questHeaderProps(own, [], null, null, undefined, undefined, titles).prerequisites,
+      ).toEqual([
+        { label: 'Toma de conciencia en curso', href: '/toma-de-conciencia', quest: true },
+        { label: 'Logro: Andaduras felinas', href: '/andaduras-felinas', quest: false },
+      ])
+    })
+
+    it('S3: una nota de Necesitarás que es un título publicado lleva su enlace', () => {
+      const own = withSummary({
+        needs: { notes: 'Dofus moteado.\nHablar con Toma de conciencia.' },
+      })
+      const { notes } = questHeaderProps(own, [], null, null, undefined, undefined, titles).needs
+      expect(notes[0]).toMatchObject({ label: 'Dofus moteado', href: '/dofus-moteado' })
+      // Solo exacto: una frase que contiene un título no se enlaza.
+      expect(notes[1]).not.toHaveProperty('href')
+    })
+
+    it('S3: una nota de Recompensas que es un título publicado lleva su enlace', () => {
+      const own = withSummary({ rewardNotes: 'Dofus moteado.\nUn emote.' })
+      const { rewards } = questHeaderProps(own, [], null, null, undefined, undefined, titles)
+      expect(rewards.notes).toEqual(['Dofus moteado', 'Un emote'])
+      expect(rewards.noteLinks).toEqual({ 'Dofus moteado': '/dofus-moteado' })
+    })
+
+    it('una guía no se enlaza a sí misma', () => {
+      const own = withSummary({ prerequisites: 'Seis pies bajo tierra.' })
+      expect(
+        questHeaderProps(own, [], null, null, undefined, undefined, titles).prerequisites,
+      ).toEqual([{ label: 'Seis pies bajo tierra', quest: false }])
+    })
+
+    it('la misión previa de DofusDB sigue mandando: su enlace y su icono', () => {
+      const linked = [{ questId: 1975, slug: 'esto-hace-aguas' }]
+      expect(
+        questHeaderProps(guide, linked, null, null, undefined, undefined, titles).prerequisites,
+      ).toEqual([
+        { label: 'Nivel mínimo 20', quest: false },
+        { label: 'Esto hace aguas', href: '/esto-hace-aguas', quest: true },
+      ])
     })
   })
 
