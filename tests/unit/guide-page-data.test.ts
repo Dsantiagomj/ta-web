@@ -298,7 +298,7 @@ describe('questHeaderProps', () => {
     ])
   })
 
-  it('Necesitarás: una nota que repite un objeto con su cantidad no sale; si difiere, sí', () => {
+  it('Necesitarás: una nota que repite un objeto no sale; con otra cantidad, la de Torre gana', () => {
     const notes =
       '1 x Dofus esmeralda.\n1 x Carta de Hupe.\n2 x Dofus Esmeralda (o la receta).\n1 x Combate (solo).'
     const repeated = {
@@ -321,9 +321,11 @@ describe('questHeaderProps', () => {
         needs: { ...guide.summary!.needs, notes: '3 x Dofus Esmeralda.' },
       },
     }
-    expect(questHeaderProps(otherAmount, []).needs.notes).toEqual([
-      { quantity: 3, label: 'Dofus Esmeralda', combat: false },
-    ])
+    // Torre escribió otra cantidad que la enlazada: una sola fila, con la de la nota.
+    expect(questHeaderProps(otherAmount, []).needs).toEqual({
+      items: [{ item: { name: 'Dofus Esmeralda' }, quantity: 3 }],
+      notes: [],
+    })
   })
 
   describe('Necesitarás: una nota que nombra un objeto del juego', () => {
@@ -389,12 +391,13 @@ describe('questHeaderProps', () => {
       })
     })
 
-    it('oculto por Torre, repetido o con otra cantidad, la nota se queda', () => {
+    it('oculto por Torre, o con dos cantidades en notas, la nota se queda; si no, la de Torre gana', () => {
       expect(
         header('1 x Polvo oculto.\n2 x Dofus Esmeralda (o la receta).\n2 x Arroz.\n3 x Arroz.'),
       ).toEqual({
         items: [
-          { item: { name: 'Dofus Esmeralda' }, quantity: 1 },
+          // Enlazado con 1: la nota de Torre dice 2 y gana, con su paréntesis.
+          { item: { name: 'Dofus Esmeralda' }, quantity: 2, detail: 'o la receta' },
           {
             item: {
               name: 'Arroz',
@@ -405,7 +408,7 @@ describe('questHeaderProps', () => {
         ],
         notes: [
           { quantity: 1, label: 'Polvo oculto', combat: false },
-          { quantity: 2, label: 'Dofus Esmeralda (o la receta)', combat: false },
+          // Dos notas con cantidades que no casan: la primera manda y la otra se ve.
           { quantity: 3, label: 'Arroz', combat: false },
         ],
       })
@@ -584,6 +587,16 @@ describe('questHeaderProps', () => {
       ])
     })
 
+    it('dentro de un bloque la nota no cambia la cantidad del enlazado: es de la receta', () => {
+      expect(header('1 x Varita pitusa (o la receta):\n5 x Dofus Esmeralda.')).toEqual({
+        items: [{ item: { name: 'Dofus Esmeralda' }, quantity: 1 }],
+        notes: [
+          { quantity: 1, label: 'Varita pitusa (o la receta):', combat: false },
+          { quantity: 5, label: 'Dofus Esmeralda', combat: false },
+        ],
+      })
+    })
+
     it('un objeto de misión que nombra una nota se queda como nota', () => {
       const quest = new Map<string, NoteItemDoc>([
         ['Carta sellada', item(9000, 'Carta sellada', 14)],
@@ -631,9 +644,10 @@ describe('questHeaderProps', () => {
         items: [{ item: { name: 'Dofus Esmeralda' }, quantity: 1, detail: 'opcional' }],
         notes: [],
       })
+      // Con otra cantidad, la nota gana también cuando nombra al objeto con otro nombre.
       expect(needs('2 x Esmeralda vieja.')).toEqual({
-        items: [{ item: { name: 'Dofus Esmeralda' }, quantity: 1 }],
-        notes: [{ quantity: 2, label: 'Esmeralda vieja', combat: false }],
+        items: [{ item: { name: 'Dofus Esmeralda' }, quantity: 2 }],
+        notes: [],
       })
     })
   })
