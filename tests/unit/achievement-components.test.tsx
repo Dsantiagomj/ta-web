@@ -257,6 +257,37 @@ describe('AchievementSheet', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
+  it('«Otros» y Prerrequisitos enlazan solo los títulos de una frase', () => {
+    const markup = html(
+      <AchievementSheet
+        facts={{
+          ...facts,
+          prerequisites: [
+            {
+              label: 'Nordalía en curso',
+              segments: [{ text: 'Nordalía', href: '/nordalia' }, { text: ' en curso' }],
+              quest: true,
+            },
+          ],
+        }}
+        needs={{
+          ...needs,
+          others: [
+            {
+              label: 'Hablar tras Bienvenido a Frigost',
+              segments: [
+                { text: 'Hablar tras ' },
+                { text: 'Bienvenido a Frigost', href: '/bienvenido-a-frigost' },
+              ],
+            },
+          ],
+        }}
+      />,
+    )
+    expect(markup).toContain('<a href="/nordalia">Nordalía</a> en curso')
+    expect(markup).toContain('Hablar tras <a href="/bienvenido-a-frigost">Bienvenido a Frigost</a>')
+  })
+
   it('una parte o un grupo vacíos no se pintan; sin nada, no hay ficha', () => {
     const empty = { items: [], tasks: [], others: [] }
     const noRewards = { items: [], notes: [] }
