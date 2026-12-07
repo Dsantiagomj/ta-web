@@ -688,7 +688,7 @@ Decided 2026-11-05 from the approved guide v4 prototype, revised 2026-11-06 by g
 Rules shared by all of them:
 
 - **Text never sits on art.** The quest giver's render stands beside the title, and its name is text in the start line under the subtitle.
-- **Links** in the header and the prose are underlined, so they never rely on color alone.
+- **Links** in the header, the achievement and Dofus sheets, and the prose are underlined, so they never rely on color alone.
 - **Focus** follows Accessibility: a 2px `--color-ink` outline, or `--color-accent` on accent-colored controls (the coordinates chip, the copy button).
 - **Motion** is CSS only. Every transition below drops to 0.01ms under `prefers-reduced-motion: reduce` through the global rule in `globals.css`.
 
