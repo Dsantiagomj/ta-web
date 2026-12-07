@@ -20,6 +20,8 @@ import { countSiteGuides } from '@/lib/site/counts'
 import { fetchLiveState, LIVE_REVALIDATE, liveUrl } from '@/lib/site/live'
 import { readKnownSlugs } from '@/lib/redirects/known-slugs'
 import { readLiveSlugs } from '@/lib/site/live-slugs'
+import { cachedSearchIndex } from '@/lib/search/cached-index'
+import { titleLinks, type TitleLinks } from '@/lib/site/title-links'
 import type { LiveSlug } from '@/lib/site/site-links'
 import { SITE_COPY_REVALIDATE, SITE_COPY_TAG } from '@/lib/site-copy/cache'
 import { readIndexTexts, readNavigation, readSiteSettings } from '@/lib/site-copy/queries'
@@ -134,6 +136,14 @@ const readLiveSlugsCached = unstable_cache(
     revalidate: GUIDE_PAGES_REVALIDATE,
   },
 )
+
+/**
+ * Los títulos de lo publicado, para enlazar un nombre que Torre escribe en un texto libre
+ * (src/lib/site/title-links.ts). Del índice de la búsqueda en caché, que caduca con cada página.
+ */
+export async function loadTitleLinks(): Promise<TitleLinks> {
+  return titleLinks(await cachedSearchIndex(await getPayload({ config })))
+}
 
 /** Si /<slug> es una página que el sitio enseña, leído una vez por petición. */
 export async function loadLiveSlug(): Promise<LiveSlug> {
