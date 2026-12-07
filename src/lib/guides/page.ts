@@ -22,6 +22,7 @@ import {
   type NeedNote,
   noteItemName,
   noteItemNames,
+  opensBlock,
   rowText,
 } from './need-notes'
 import type { GuideStart } from './step-nav'
@@ -419,10 +420,14 @@ export function questHeaderProps(
       : { label, quest: Boolean(match) }
   })
 
-  const neededShown: NeedItemRow[] = neededItems(summary.needs).flatMap(({ item, quantity }) =>
-    hiddenByTorre(item) ? [] : [{ item: gameItem(item), quantity }],
-  )
-  // Cada objeto de la lista por su nombre: los enlazados y los que salen de una nota.
+  // Cada objeto de la lista por su id y por su nombre: los enlazados y los que salen de una nota.
+  const rowById = new Map<number, NeedItemRow>()
+  const neededShown: NeedItemRow[] = neededItems(summary.needs).flatMap(({ item, quantity }) => {
+    if (hiddenByTorre(item)) return []
+    const row: NeedItemRow = { item: gameItem(item), quantity }
+    rowById.set(item.id, row)
+    return [row]
+  })
   const rowByName = new Map(neededShown.map((row) => [needKey(row.item.name), row]))
   const named = new Map([...noteItems].map(([name, doc]) => [needKey(name), doc]))
   // Si una fila de objeto (enlazada o nueva) cubre la nota: entonces no sale como nota.
@@ -433,8 +438,10 @@ export function questHeaderProps(
       const key = needKey(candidate.name)
       // Una nota que repite un objeto de la lista, con su misma cantidad, ya sale con su
       // icono (la importación copió el texto de Torre y DofusDB trae los mismos objetos) y le
-      // deja su paréntesis. Si la cantidad difiere, la nota se queda para que se vea.
-      const row = rowByName.get(key)
+      // deja su paréntesis. Si la cantidad difiere, la nota se queda para que se vea. Por id
+      // también: la nota puede nombrar con el nombre de DofusDB un objeto que Torre corrigió.
+      const doc = named.get(key)
+      const row = rowByName.get(key) ?? (doc && rowById.get(doc.id))
       if (row) {
         if (row.quantity !== note.quantity) return false
         if (candidate.detail && !row.detail) row.detail = candidate.detail
@@ -443,7 +450,6 @@ export function questHeaderProps(
       // Una nota que nombra un objeto del juego que la guía no enlaza (el arroz que se
       // entrega en un diálogo, no como objetivo de DofusDB) sale como ese objeto, con su
       // icono, como en «Necesitarás en total». Uno que Torre ocultó se queda como nota.
-      const doc = named.get(key)
       if (!doc || hiddenByTorre(doc)) continue
       const added: NeedItemRow = {
         item: gameItem(doc),
@@ -451,18 +457,21 @@ export function questHeaderProps(
         ...(candidate.detail && { detail: candidate.detail }),
       }
       neededShown.push(added)
+      rowById.set(doc.id, added)
       rowByName.set(key, added)
       rowByName.set(needKey(added.item.name), added)
       return true
     }
     return false
   }
+  let inBlock = false
   const noteRows = lines(summary.needs?.notes).flatMap((line): NeedRow[] => {
     const note = needNote(line)
+    inBlock ||= opensBlock(line)
     if (note.quantity != null && rowByName.get(needKey(note.label))?.quantity === note.quantity) {
       return []
     }
-    if (isItemNote(note) && asItem(note)) return []
+    if (!inBlock && isItemNote(note) && asItem(note)) return []
     if (!isDungeonNote(note.label)) return [note]
     const boss = mediaImageAsset(dungeonBosses.get(needKey(note.label)))
     return [{ ...note, dungeon: true, ...(boss && { boss }) }]
