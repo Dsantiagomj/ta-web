@@ -322,6 +322,19 @@ describe.each(['dev', 'production'])('base de datos en %s', (environment) => {
 })
 
 describe('copias de la base', () => {
+  // Railway le dio 5000 MB al crearlo. Sin tamaño en el archivo, `railway config plan`
+  // proponía `config.sizeMB (5000 → null)` en cada apply de producción.
+  it('declara el volumen db-backups con el tamaño que tiene en Railway', async () => {
+    const ctx = createRailwayContext({ environment: 'production' } as RailwayContextInput)
+    const definition = await railway(ctx, project)
+    const backups = (definition.resources ?? []).find(
+      (resource) => 'address' in resource && resource.address === 'volume.db-backups',
+    ) as unknown as { config?: { sizeMB?: number | null } } | undefined
+
+    expect(backups, 'falta el volumen db-backups').toBeDefined()
+    expect(backups?.config?.sizeMB).toBe(5000)
+  })
+
   async function backupService(environment: string) {
     const ctx = createRailwayContext({ environment } as RailwayContextInput)
     const definition = await railway(ctx, project)
