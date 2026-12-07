@@ -52,25 +52,8 @@ describe('titleLinks', () => {
     expect(links.exact('Dofus Esmeralda')?.href).toBe('/guia-mision-dofus-esmeralda')
   })
 
-  it('encuentra el nombre más largo dentro de una frase', () => {
-    expect(links.within('Toma de conciencia en curso')).toEqual({
-      title: 'Toma de conciencia',
-      href: '/toma-de-conciencia',
-    })
-    expect(links.within('Logro: Andaduras felinas')?.href).toBe('/andaduras-felinas')
-    expect(links.within('Haber empezado Allá en la montaña')?.href).toBe('/alla-en-la-montana')
-  })
-
-  it('dentro de una frase no enlaza nombres de una palabra ni trozos de palabra', () => {
-    expect(links.within('Nordalía en curso')).toBeUndefined()
-    expect(links.within('Retoma de conciencias')).toBeUndefined()
-  })
-
   it('no se enlaza a sí misma', () => {
     expect(links.exact('Toma de conciencia', { except: '/toma-de-conciencia' })).toBeUndefined()
-    expect(
-      links.within('Toma de conciencia en curso', { except: '/toma-de-conciencia' }),
-    ).toBeUndefined()
   })
 
   it('dice qué es la página de un enlace: misión, logro u otra', () => {
@@ -78,5 +61,75 @@ describe('titleLinks', () => {
     expect(links.kindOf('/andaduras-felinas')).toBe('achievement')
     expect(links.kindOf('/checklist-silvestre')).toBe('page')
     expect(links.kindOf('/no-existe')).toBeUndefined()
+  })
+})
+
+describe('titleLinks.find: los títulos publicados dentro de un texto', () => {
+  const links = titleLinks({
+    guides: [
+      ['Nordalía', 'nordalia', null, 10],
+      ['¡Kapla!', 'kapla', null, 10],
+      ['¡Superviviente!', 'superviviente', null, 10],
+      ['Los tótems de Maimane', 'los-totems-de-maimane', null, 10],
+      ['Muy frugal, sí señor', 'muy-frugal-si-senor', null, 10],
+      ['Tranquilidad', 'tranquilidad', null, 10],
+      ['Toma de conciencia', 'toma-de-conciencia', null, 10],
+    ],
+    achievements: [['Angorafobia', 'angorafobia', 'Krosmoz', 4]],
+    content: [['dofus', 'Dofus moteado', '/dofus-moteado', null]],
+  } as SearchIndex)
+  const found = (text: string, options = {}) =>
+    links.find(text, options).map((match) => [text.slice(match.start, match.end), match.href])
+
+  it('devuelve cada título con su posición y el texto original', () => {
+    expect(found('Terminar la misión Los tótems de Maimane para continuar')).toEqual([
+      ['Los tótems de Maimane', '/los-totems-de-maimane'],
+    ])
+    expect(found('Tener el DOFUS moteado.')).toEqual([['DOFUS moteado', '/dofus-moteado']])
+    // Acentos, comillas y puntuación no cuentan al comparar; el texto del enlace es el original.
+    expect(found('50 000 kamas o haber hecho la misión Muy frugal, sí señor')).toEqual([
+      ['Muy frugal, sí señor', '/muy-frugal-si-senor'],
+    ])
+    expect(found('haber hecho Muy frugal si senor')).toEqual([
+      ['Muy frugal si senor', '/muy-frugal-si-senor'],
+    ])
+  })
+
+  it('un título de una palabra solo con singles y si el resto de palabras es de marco', () => {
+    expect(found('Nordalía en curso', { singles: true })).toEqual([['Nordalía', '/nordalia']])
+    expect(found('Logro: Angorafobia', { singles: true })).toEqual([
+      ['Angorafobia', '/angorafobia'],
+    ])
+    expect(found('Nordalía en curso')).toEqual([])
+    expect(found('Tranquilidad absoluta en el bosque', { singles: true })).toEqual([])
+  })
+
+  it('varios títulos en una fila, de izquierda a derecha', () => {
+    expect(found('¡Kapla! o ¡Superviviente! completada', { singles: true })).toEqual([
+      ['Kapla', '/kapla'],
+      ['Superviviente', '/superviviente'],
+    ])
+  })
+
+  it('no parte palabras ni se solapa: gana el título más largo', () => {
+    expect(found('Retoma de conciencias')).toEqual([])
+    expect(found('Toma de conciencia en curso')).toEqual([
+      ['Toma de conciencia', '/toma-de-conciencia'],
+    ])
+  })
+
+  it('no enlaza la página propia', () => {
+    expect(found('Nordalía en curso', { singles: true, except: '/nordalia' })).toEqual([])
+    expect(found('Terminar Los tótems de Maimane', { except: '/los-totems-de-maimane' })).toEqual(
+      [],
+    )
+  })
+
+  it('inline parte el texto en trozos con enlace solo en los títulos', () => {
+    expect(links.inline('Nordalía en curso', { singles: true })).toEqual([
+      { text: 'Nordalía', href: '/nordalia' },
+      { text: ' en curso' },
+    ])
+    expect(links.inline('Nivel 50')).toBeUndefined()
   })
 })

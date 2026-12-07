@@ -27,7 +27,7 @@ import {
 } from './need-notes'
 import type { GuideStart } from './step-nav'
 import { guideStrings } from './strings'
-import type { TitleLinks } from '@/lib/site/title-links'
+import { prerequisiteLink, type TitleLinks, type TitleSegment } from '@/lib/site/title-links'
 import type { LinkedLevelRewards, LinkedRewards, LinkedNeeds } from './summary'
 import { type TableBlockDoc, type TableView, tableView } from './table'
 
@@ -290,7 +290,13 @@ export interface AchievementPlace {
  * hueco el jefe de la mazmorra que nombra (boss) o, si no nombra una sola, el icono de
  * mazmorra, como «Necesitarás en total» de la página de logro (DESIGN.md, Quest header).
  */
-export type NeedRow = NeedNote & { dungeon?: true; boss?: ImageAsset; href?: string }
+export type NeedRow = NeedNote & {
+  dungeon?: true
+  boss?: ImageAsset
+  href?: string
+  /** La frase con enlace en cada título publicado que nombra (sin cantidad). */
+  segments?: TitleSegment[]
+}
 
 /**
  * Un objeto de Necesitarás en la cabecera. detail: lo que su nota decía entre paréntesis
@@ -338,7 +344,7 @@ export interface QuestHeaderData {
    * la cabecera lleva solo la línea «Empieza con».
    */
   giver?: { name: string; right?: ImageAsset; left?: ImageAsset; coordinates?: Coordinates }
-  prerequisites: { label: string; href?: string; quest: boolean }[]
+  prerequisites: { label: string; href?: string; segments?: TitleSegment[]; quest: boolean }[]
   needs: { items: NeedItemRow[]; notes: NeedRow[] }
   rewards: {
     /** La XP del nivel óptimo (min) a la del tope (max), si son distintas. */
@@ -428,10 +434,7 @@ export function questHeaderProps(
     // DofusDB la conoce y no tiene guía publicada: es esa misión, no otra página con su nombre.
     if (match) return { label, quest: true }
     // Sin la misión previa de DofusDB: el título de una página publicada, entero o dentro de la línea.
-    const found = titles?.exact(line, own) ?? titles?.within(line, own)
-    return found
-      ? { label, href: found.href, quest: titles?.kindOf(found.href) === 'quest' }
-      : { label, quest: false }
+    return { label, ...(prerequisiteLink(titles, label, own) ?? { quest: false }) }
   })
 
   // Cada objeto de la lista por su id y por su nombre: los enlazados y los que salen de una nota.
@@ -506,9 +509,10 @@ export function questHeaderProps(
       return []
     }
     if (!inBlock && isItemNote(note) && asItem(note)) return []
-    // Solo un título entero: dentro de una cantidad o una receta daría falsos enlaces.
+    // Con cantidad, solo un título entero: dentro de una receta daría falsos enlaces.
     const page = titles?.exact(note.label, own)
-    const linkedNote = page ? { ...note, href: page.href } : note
+    const segments = !page && note.quantity == null ? titles?.inline(note.label, own) : undefined
+    const linkedNote = page ? { ...note, href: page.href } : segments ? { ...note, segments } : note
     if (!isDungeonNote(note.label)) return [linkedNote]
     const boss = mediaImageAsset(dungeonBosses.get(needKey(note.label)))
     return [{ ...linkedNote, dungeon: true, ...(boss && { boss }) }]
