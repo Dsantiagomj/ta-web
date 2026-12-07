@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { accessHeaders, sendAccessToken } from './cloudflare-access'
+import { accessHeaders, sendAccessToken, withoutAccessSecret } from './cloudflare-access'
 import { expectSecurityHeaders } from './security-headers'
 
 // En producción, Cloudflare Access está delante de /admin: el smoke entra con el service
@@ -25,7 +25,10 @@ test('el panel de Payload responde en /admin @smoke', async ({ page, baseURL }) 
 
 // Sin redirecciones: el token solo va a /admin/login, que responde sin saltar.
 test('el panel lleva las cabeceras de seguridad @smoke', async ({ request }) => {
-  const response = await request.get('/admin/login', { headers: accessHeaders(), maxRedirects: 0 })
+  // Un fallo de red traería las cabeceras en su «Call log»: el error sale sin el secreto.
+  const response = await withoutAccessSecret(() =>
+    request.get('/admin/login', { headers: accessHeaders(), maxRedirects: 0 }),
+  )
 
   expect(response.status()).toBe(200)
   expectSecurityHeaders(response.headers(), '/admin/login')
