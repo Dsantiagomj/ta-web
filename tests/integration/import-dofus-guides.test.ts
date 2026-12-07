@@ -792,7 +792,7 @@ describe('loadDofusGuides: texto que no es una misión', () => {
       title: 'Prerrequisitos de misiones secundarias',
       quests: [
         { guide: ids.luces, title: 'Luces y sombra' },
-        { title: '100 misiones de alineamiento', link: '/metalogro-alineamiento' },
+        { title: '100 misiones de alineamiento', link: '/metalogros#alineamiento' },
       ],
     })
     expect(JSON.stringify(parts[3])).toContain('Hazla antes de la siguiente')
