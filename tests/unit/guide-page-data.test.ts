@@ -382,11 +382,9 @@ describe('questHeaderProps', () => {
       })
     })
 
-    it('sin cantidad, oculto por Torre, repetido o con otra cantidad, la nota se queda', () => {
+    it('oculto por Torre, repetido o con otra cantidad, la nota se queda', () => {
       expect(
-        header(
-          'Arroz.\n1 x Polvo oculto.\n2 x Dofus Esmeralda (o la receta).\n2 x Arroz.\n3 x Arroz.',
-        ),
+        header('1 x Polvo oculto.\n2 x Dofus Esmeralda (o la receta).\n2 x Arroz.\n3 x Arroz.'),
       ).toEqual({
         items: [
           { item: { name: 'Dofus Esmeralda' }, quantity: 1 },
@@ -399,12 +397,63 @@ describe('questHeaderProps', () => {
           },
         ],
         notes: [
-          { label: 'Arroz', combat: false },
           { quantity: 1, label: 'Polvo oculto', combat: false },
           { quantity: 2, label: 'Dofus Esmeralda (o la receta)', combat: false },
           { quantity: 3, label: 'Arroz', combat: false },
         ],
       })
+    })
+
+    it('sin cantidad, sale como el objeto sin inventarle una; la nota que no es objeto se queda', () => {
+      // «Elixir de Arakna (cuantos más mejor).»: Torre no dice cuántos, la fila tampoco.
+      expect(
+        header('Arroz.\nVarita pitusa (cuantas más mejor).\nDofus Esmeralda.\nHechizo.'),
+      ).toEqual({
+        items: [
+          // Ya enlazado: la nota sin cantidad lo nombra y no se repite.
+          { item: { name: 'Dofus Esmeralda' }, quantity: 1 },
+          {
+            item: {
+              name: 'Arroz',
+              icon: { src: '/api/media/file/item-80.png', width: 128, height: 128 },
+            },
+          },
+          {
+            item: {
+              name: 'Varita pitusa',
+              icon: { src: '/api/media/file/item-81.png', width: 128, height: 128 },
+            },
+            detail: 'cuantas más mejor',
+          },
+        ],
+        notes: [{ label: 'Hechizo', combat: false }],
+      })
+    })
+
+    it('el mismo objeto sin cantidad y con ella es una sola fila, con la cantidad', () => {
+      expect(header('Arroz.\n2 x Arroz.').items).toEqual([
+        { item: { name: 'Dofus Esmeralda' }, quantity: 1 },
+        {
+          item: {
+            name: 'Arroz',
+            icon: { src: '/api/media/file/item-80.png', width: 128, height: 128 },
+          },
+          quantity: 2,
+        },
+      ])
+    })
+
+    it('casa sin mirar mayúsculas ni tildes, y la fila lleva el nombre del juego', () => {
+      expect(header('6 x arróz.').items).toEqual([
+        { item: { name: 'Dofus Esmeralda' }, quantity: 1 },
+        {
+          item: {
+            name: 'Arroz',
+            icon: { src: '/api/media/file/item-80.png', width: 128, height: 128 },
+          },
+          quantity: 6,
+        },
+      ])
     })
 
     it('una nota que acaba en dos puntos y las que presenta se quedan como notas, en orden', () => {
@@ -520,6 +569,8 @@ describe('questHeaderProps', () => {
       'Arroz',
       'Varita pitusa (opcional)',
       'Varita pitusa',
+      // Sin cantidad también: «Hechizo.» se busca y, si no es un objeto, se queda como nota.
+      'Hechizo',
       // Una nota que acaba en dos puntos presenta las siguientes: ni ella ni ellas son objetos.
     ])
   })

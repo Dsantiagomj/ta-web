@@ -122,7 +122,7 @@ export interface AchievementPageData {
   guides: GuideRef[]
   /** Los PNJ que dan las misiones, por su ID de DofusDB, con sus renders. */
   givers: Map<number, { name?: string | null; renderRight?: MediaRef } & Corrected>
-  /** Los objetos del juego que nombran las notas de Necesitarás, por su nombre exacto. */
+  /** Los objetos del juego que nombran las notas de Necesitarás (readNoteItems, por needKey). */
   noteItems: Map<string, NoteItemDoc>
   /**
    * La imagen del jefe de la mazmorra que nombra cada nota de mazmorra, por su clave
@@ -267,7 +267,7 @@ export interface AchievementNeeds {
   others: { quantity?: number; label: string; href?: string }[]
 }
 
-/** Un objeto del juego que nombra una nota, por su nombre exacto (readAchievementPage). */
+/** Un objeto del juego que nombra una nota, sin mirar mayúsculas ni tildes (readNoteItems). */
 export type NoteItemDoc = {
   id: number
   name: string
@@ -384,7 +384,7 @@ function onlyHeld(tally: ItemTally, brought: Set<number>): boolean {
  * objeto: se cruzan al final, así que da igual en qué guía venga cada uno. Si la misma guía lo
  * enlaza, la nota es la misma petición y no se suma (guideAsks). Una nota que dice algo más
  * que la cantidad y el nombre no casa con el objeto y sale tal cual. Una nota cuyo
- * texto es el nombre exacto de un objeto del juego (noteItems) pasa a ser ese objeto, con su
+ * texto es el nombre de un objeto del juego (noteItems) pasa a ser ese objeto, con su
  * icono, y cuenta su cantidad con la que pidan otras notas; las que solo cambian en
  * mayúsculas o tildes cuentan como él. Un objeto que se gasta suma lo que pide cada guía; uno
  * que solo hay que tener (onlyHeld) se queda con lo que pide la guía que más pide. Nada
@@ -420,7 +420,7 @@ function totalNeeds(
     }
   })
   const itemByName = new Map([...items.values()].map((entry) => [needKey(entry.item.name), entry]))
-  // Los objetos que alguna nota nombra exactamente, por la misma clave que junta las notas:
+  // Los objetos que alguna nota nombra, por la misma clave que junta las notas:
   // si «1 x Piedra de alma mediana» y «2 x piedra de alma mediana» se juntan en una fila,
   // esa fila es el objeto venga primero la exacta o la otra.
   const namedByKey = new Map([...noteItems].map(([name, doc]) => [needKey(name), doc]))

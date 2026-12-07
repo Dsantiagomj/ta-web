@@ -215,7 +215,12 @@ export function QuestFacts({
                   <li key={`${index}-${item.name}`} className="row copyhost">
                     <IconWell image={item.icon} />
                     <span>
-                      <b>{s.quantity(quantity)}</b> <CopyName name={item.name} />
+                      {quantity != null && (
+                        <>
+                          <b>{s.quantity(quantity)}</b>{' '}
+                        </>
+                      )}
+                      <CopyName name={item.name} />
                       {detail && (
                         <>
                           {' '}

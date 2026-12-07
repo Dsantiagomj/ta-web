@@ -44,9 +44,11 @@ export function noteItemName(label: string): { name: string; detail?: string } {
  */
 export const opensBlock = (line: string) => /:\s*$/u.test(line)
 
-/** Si una nota puede ser un objeto: con cantidad, y ni combate ni mazmorra. */
-export const isItemNote = (note: NeedNote) =>
-  note.quantity != null && !note.combat && !isDungeonNote(note.label)
+/**
+ * Si una nota puede ser un objeto: ni combate ni mazmorra. Con cantidad o sin ella: «Elixir
+ * de Arakna (cuantos más mejor).» es el elixir, aunque Torre no diga cuántos.
+ */
+export const isItemNote = (note: NeedNote) => !note.combat && !isDungeonNote(note.label)
 
 /**
  * Los nombres de objeto que pueden decir unas Notas, para buscarlos en el catálogo
