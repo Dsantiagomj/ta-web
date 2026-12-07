@@ -45,7 +45,7 @@ describe('contentSecurityPolicy en producción', () => {
         "default-src 'self'",
         "script-src 'self' 'unsafe-inline'",
         "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' https://media.torrentearcano.com data: blob:",
+        "img-src 'self' https://media.torrentearcano.com https://api.dofusdb.fr data: blob:",
         "font-src 'self'",
         "connect-src 'self' https://umami.torrentearcano.com",
         "frame-src 'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com",
@@ -72,8 +72,11 @@ describe('contentSecurityPolicy en producción', () => {
     expect(map.get('base-uri')).toBe("'self'")
   })
 
-  it('las imágenes: propias, el dominio de los medios, data: y blob: (subidas del panel)', () => {
-    expect(map.get('img-src')).toBe("'self' https://media.torrentearcano.com data: blob:")
+  // El buscador de objetos del panel enseña el icono de DofusDB de lo que aún no está en Media.
+  it('las imágenes: propias, los medios, los iconos de DofusDB, data: y blob: (subidas del panel)', () => {
+    expect(map.get('img-src')).toBe(
+      "'self' https://media.torrentearcano.com https://api.dofusdb.fr data: blob:",
+    )
   })
 
   it('las fuentes salen de la propia web (next/font/local)', () => {
@@ -221,15 +224,17 @@ describe('contentSecurityPolicy según el entorno', () => {
       ...PRODUCTION,
       MEDIA_BASE_URL: 'https://cdn.example.com/media/',
     })
-    expect(directives(withPath).get('img-src')).toBe("'self' https://cdn.example.com data: blob:")
+    expect(directives(withPath).get('img-src')).toBe(
+      "'self' https://cdn.example.com https://api.dofusdb.fr data: blob:",
+    )
   })
 
-  it('sin MEDIA_BASE_URL (local, CI) las imágenes son las de la propia web', () => {
+  it('sin MEDIA_BASE_URL (local, CI) las imágenes son las de la propia web y DofusDB', () => {
     for (const MEDIA_BASE_URL of [undefined, '', '  ', 'no es una url', 'ftp://x.example']) {
       expect(
         directives(contentSecurityPolicy({ ...PRODUCTION, MEDIA_BASE_URL })).get('img-src'),
         String(MEDIA_BASE_URL),
-      ).toBe("'self' data: blob:")
+      ).toBe("'self' https://api.dofusdb.fr data: blob:")
     }
   })
 

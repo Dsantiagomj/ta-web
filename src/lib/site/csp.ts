@@ -72,7 +72,8 @@ function sentryReportUri(env: Env): string | undefined {
  * usa de verdad:
  * - media: el dominio de los archivos (MEDIA_BASE_URL); /api/media/file/<nombre> responde 301
  *   allí (src/lib/media/file-redirect.ts) y la redirección también cuenta como imagen.
- *   blob: son las vistas previas de las subidas del panel.
+ *   blob: son las vistas previas de las subidas del panel. api.dofusdb.fr: los iconos del
+ *   buscador de objetos del panel que aún no están en Media.
  * - connect-src: lo propio (la API, el índice de búsqueda, el panel) y el Umami propio.
  *   El navegador no llama a nadie más: DofusDB y el worker de Twitch los llama el servidor.
  * - frame-src: la fachada de vídeo (src/components/game/VideoFacade.tsx) incrusta
@@ -82,6 +83,10 @@ function sentryReportUri(env: Env): string | undefined {
  *   (PAY-2) añadirá el suyo cuando se elija el proveedor.
  * - style-src con 'unsafe-inline': Next, Payload y los componentes escriben `style="…"`.
  */
+// Los iconos de objetos que el buscador del panel enseña antes de guardarlos en Media
+// (src/lib/dofusdb/game-images.ts).
+const DOFUSDB_IMAGES = 'https://api.dofusdb.fr'
+
 export function contentSecurityPolicy(env: Env): string {
   const media = originOf(env.MEDIA_BASE_URL)
   const umami = umamiConfig(env)
@@ -94,7 +99,7 @@ export function contentSecurityPolicy(env: Env): string {
     ['default-src', [SELF]],
     ['script-src', [SELF, "'unsafe-inline'", ...(development ? ["'unsafe-eval'"] : [])]],
     ['style-src', [SELF, "'unsafe-inline'"]],
-    ['img-src', [SELF, ...(media ? [media] : []), 'data:', 'blob:']],
+    ['img-src', [SELF, ...(media ? [media] : []), DOFUSDB_IMAGES, 'data:', 'blob:']],
     ['font-src', [SELF]],
     [
       'connect-src',
