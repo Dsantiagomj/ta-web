@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { SearchIndex } from '@/lib/search/guide-index'
-import { withTitleLinks } from '@/lib/site/rich-title-links'
+import { withInlineTitleLinks, withTitleLinks } from '@/lib/site/rich-title-links'
 import { titleLinks } from '@/lib/site/title-links'
 
 const titles = titleLinks({
@@ -78,5 +78,54 @@ describe('withTitleLinks: texto rico', () => {
     expect(withTitleLinks(heading, titles)).toBe(heading)
     const code = root(paragraph(text('Dofus Esmeralda', 16)))
     expect(withTitleLinks(code, titles)).toBe(code)
+  })
+})
+
+describe('withInlineTitleLinks: los títulos dentro de una frase', () => {
+  const link = (href: string, ...children: unknown[]) => ({
+    type: 'link',
+    version: 1,
+    fields: { url: href, linkType: 'custom', newTab: false },
+    children,
+  })
+
+  it('parte el nodo de texto y enlaza solo el título, con su formato', () => {
+    const state = root(paragraph(text('Ve a Paseo por el bosque y sigue', 1)))
+    expect(firstChildren(withInlineTitleLinks(state, titles))).toEqual([
+      text('Ve a ', 1),
+      link('/paseo-por-el-bosque', text('Paseo por el bosque', 1)),
+      text(' y sigue', 1),
+    ])
+  })
+
+  it('no toca un título que ya es enlace, código, encabezados ni la propia página', () => {
+    const linked = root(paragraph(link('/otra', text('Ve a Paseo por el bosque'))))
+    expect(withInlineTitleLinks(linked, titles)).toBe(linked)
+    const code = root(paragraph(text('Paseo por el bosque', 16), text(' y más')))
+    expect(withInlineTitleLinks(code, titles)).toBe(code)
+    const heading = root({
+      type: 'heading',
+      tag: 'h2',
+      version: 1,
+      children: [text('Ve a Paseo por el bosque')],
+    })
+    expect(withInlineTitleLinks(heading, titles)).toBe(heading)
+    const own = root(paragraph(text('Ve a Paseo por el bosque')))
+    expect(withInlineTitleLinks(own, titles, { except: '/paseo-por-el-bosque' })).toBe(own)
+  })
+
+  it('un título de una palabra solo con singles y palabras de marco', () => {
+    const one = titleLinks({ guides: [['Nordalía', 'nordalia', null, 10]] } as SearchIndex)
+    const state = root(paragraph(text('Nordalía en curso')))
+    expect(withInlineTitleLinks(state, one)).toBe(state)
+    expect(firstChildren(withInlineTitleLinks(state, one, { singles: true }))).toEqual([
+      link('/nordalia', text('Nordalía')),
+      text(' en curso'),
+    ])
+  })
+
+  it('un título partido en dos nodos de formato distinto no se enlaza', () => {
+    const state = root(paragraph(text('Ve a Paseo por ', 0), text('el bosque', 1)))
+    expect(withInlineTitleLinks(state, titles)).toBe(state)
   })
 })

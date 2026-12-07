@@ -699,3 +699,44 @@ describe('QuestFacts: notas con enlace', () => {
     expect(markup).toContain('<b>')
   })
 })
+
+describe('QuestFacts: títulos dentro de una frase', () => {
+  const facts = (extra: Partial<QuestHeaderData['needs']['notes'][number]> = {}) => ({
+    prerequisites: [
+      {
+        label: 'Nordalía en curso',
+        segments: [{ text: 'Nordalía', href: '/nordalia' }, { text: ' en curso' }],
+        quest: true,
+      },
+      { label: 'Esto hace aguas', href: '/esto-hace-aguas', quest: true },
+    ],
+    needs: {
+      items: [],
+      notes: [
+        {
+          label: 'Terminar Los tótems de Maimane',
+          segments: [
+            { text: 'Terminar ' },
+            { text: 'Los tótems de Maimane', href: '/los-totems-de-maimane' },
+          ],
+          combat: false,
+          ...extra,
+        },
+      ],
+    },
+    rewards: { items: [], notes: [] },
+  })
+
+  it('Prerrequisitos y Necesitarás enlazan solo el título y dejan el resto como texto', () => {
+    const markup = html(<QuestFacts facts={facts()} />)
+    expect(markup).toContain('<a href="/nordalia">Nordalía</a> en curso')
+    expect(markup).toContain('Terminar <a href="/los-totems-de-maimane">Los tótems de Maimane</a>')
+    expect(markup).not.toContain('<a href="/nordalia">Nordalía en curso</a>')
+  })
+
+  it('una fila que es entera un título sigue enlazada entera, con su icono de misión', () => {
+    const markup = html(<QuestFacts facts={facts()} />)
+    expect(markup).toContain('<a href="/esto-hace-aguas">Esto hace aguas</a>')
+    expect(markup).toContain('src="/img/game/mision.webp"')
+  })
+})
