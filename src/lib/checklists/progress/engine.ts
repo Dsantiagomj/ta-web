@@ -533,7 +533,8 @@ export function setQuest(
   // checklist, ese paso también se desmarca, como al desmarcarla allí.
   const own = next.quests[id]
   delete next.quests[id]
-  const undone = [String(id)]
+  // Una misión que no estaba marcada no deja marca de borrado: nada que borrar en otra copia.
+  const undone = own ? [String(id)] : []
   const elsewhere = own?.by && !isSelf(m, own.by.c) ? own.by.s : undefined
   if (elsewhere && next.steps[elsewhere]?.done) next.steps[elsewhere] = { done: false, at: now }
   // Las de este paso que piden terminada a esta y apuntó este paso vuelven a lo suyo, como en
@@ -574,8 +575,10 @@ export function setPrereq(
   const next = { ...p, prereqs }
   if (on) prereqs[`${m.id}:${key}`] = now
   else {
-    delete prereqs[`${m.id}:${key}`]
-    forget(next, 'prereqs', [`${m.id}:${key}`], now)
+    const id = `${m.id}:${key}`
+    const was = Object.hasOwn(prereqs, id)
+    delete prereqs[id]
+    if (was) forget(next, 'prereqs', [id], now)
   }
   return next
 }
@@ -583,11 +586,13 @@ export function setPrereq(
 export function setOwned(p: Progress, keys: string[], on: boolean, now: number): Progress {
   const owned = { ...p.owned }
   const next = { ...p, owned }
+  // Al desmarcar solo se apunta lo que estaba marcado: un hueco pide sus partes y la entera.
+  const was = keys.filter((key) => Object.hasOwn(owned, key))
   for (const key of keys) {
     if (on) owned[key] = now
     else delete owned[key]
   }
-  if (!on) forget(next, 'owned', keys, now)
+  if (!on) forget(next, 'owned', was, now)
   return next
 }
 

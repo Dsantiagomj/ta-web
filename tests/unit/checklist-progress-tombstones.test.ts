@@ -15,6 +15,7 @@ import {
 import { migrateLegacy } from '@/lib/checklists/progress/legacy'
 import { mergeProgress } from '@/lib/checklists/progress/merge'
 import { resetSouls, setSoul } from '@/lib/checklists/progress/souls'
+import { undoTo } from '@/lib/checklists/progress/undo'
 import {
   backupFile,
   emptyProgress,
@@ -290,5 +291,146 @@ describe('lo guardado antes de esto sigue valiendo', () => {
     p = setOwned(p, ['222'], true, T3)
     expect(p).not.toHaveProperty('gone')
     expect(PROGRESS_KEY).toBe('ta-web:progress')
+  })
+})
+
+describe('desmarcar algo que nunca estuvo marcado no deja marca', () => {
+  it('un objeto, un alma, un prerrequisito y una misión sin marcar siguen sin marcas', () => {
+    expect(setOwned(emptyProgress(), ['111'], false, T2)).not.toHaveProperty('gone')
+    expect(setSoul(emptyProgress(), 928, false, T2)).not.toHaveProperty('gone')
+    expect(setPrereq(emptyProgress(), model, 'k', false, T2)).not.toHaveProperty('gone')
+    expect(setQuest(emptyProgress(), model, 0, 10, false, T2)).not.toHaveProperty('gone')
+  })
+
+  it('desmarcar un hueco apunta solo las claves que estaban marcadas', () => {
+    // Como el clic en un hueco: sus partes («k#a») y la entera («k»), de las que solo una existe.
+    const owned = setOwned(emptyProgress(), ['k'], true, T1)
+    const unticked = setOwned(owned, ['k#a', 'k#b', 'k'], false, T2)
+    expect(unticked.owned).toEqual({})
+    expect(gone(unticked).owned).toEqual({ k: T2 })
+    expect(gone(setOwned(emptyProgress(), ['k#a', 'k'], false, T2))).toEqual({})
+  })
+
+  it('un alma que no estaba no se apunta, una que sí, sí', () => {
+    const p = setSoul(setSoul(emptyProgress(), 928, true, T1), 147, false, T2)
+    expect(p.gone).toBeUndefined()
+    expect(gone(setSoul(p, 928, false, T3)).souls).toEqual({ 928: T3 })
+  })
+})
+
+describe('las claves raras no se cuelan al mezclar', () => {
+  const entry = { o: 'done', at: T1 }
+
+  it('«__proto__» se queda como clave, no cambia el prototipo de lo mezclado', () => {
+    const a = parseProgress(
+      `{"v":1,"quests":{"__proto__":${JSON.stringify(entry)}},"owned":{"__proto__":${T1}},"gone":{"souls":{"__proto__":${T1}}}}`,
+    )
+    expect(Object.hasOwn(a.quests, '__proto__')).toBe(true)
+    for (const merged of [mergeProgress(a, emptyProgress()), mergeProgress(emptyProgress(), a)]) {
+      expect(Object.getPrototypeOf(merged.quests)).toBe(Object.prototype)
+      expect(Object.keys(merged.quests)).toEqual(['__proto__'])
+      expect(Object.keys(merged.owned)).toEqual(['__proto__'])
+      expect(Object.keys(merged.gone?.souls ?? {})).toEqual(['__proto__'])
+      expect(JSON.parse(JSON.stringify(merged))).toEqual(JSON.parse(JSON.stringify(a)))
+    }
+  })
+
+  it('«toString» y «hasOwnProperty» son claves como las demás', () => {
+    const a = parseProgress(
+      `{"v":1,"owned":{"toString":${T1}},"gone":{"owned":{"hasOwnProperty":${T2}},"souls":{"toString":${T1}}},"migrated":{"constructor":${T1}}}`,
+    )
+    const b = parseProgress(`{"v":1,"souls":{"toString":${T2}},"migrated":{"valueOf":${T1}}}`)
+    for (const merged of [mergeProgress(a, b), mergeProgress(b, a)]) {
+      expect(Object.keys(merged.owned)).toEqual(['toString'])
+      expect(merged.owned.toString).toBe(T1)
+      expect(Object.keys(merged.gone?.owned ?? {})).toEqual(['hasOwnProperty'])
+      expect(merged.gone?.owned.hasOwnProperty).toBe(T2)
+      // El alma «toString» marcada en T2 le gana a su marca de borrado de T1.
+      expect(merged.souls.toString).toBe(T2)
+      expect(Object.keys(merged.migrated).sort()).toEqual(['constructor', 'valueOf'])
+    }
+  })
+
+  it('una copia sin esas claves no las inventa', () => {
+    const merged = mergeProgress(emptyProgress(), emptyProgress())
+    expect(merged.owned).toEqual({})
+    expect(merged).not.toHaveProperty('gone')
+  })
+})
+
+describe('markFinishedSteps al borrar misiones', () => {
+  // El paso «a» se marcó solo (`auto`) al terminar la 10 y la 11 en otra checklist; la 11 ya no
+  // lo está, así que el paso vuelve a nunca tocado y se va con la 10 que dejó terminada.
+  const before: Progress = {
+    ...emptyProgress(),
+    steps: { a: { done: true, at: T1, auto: true } },
+    quests: {
+      10: { o: 'done', by: { c: 7, s: 'a' }, at: T1 },
+      30: { o: 'done', by: { c: 7, s: 'zz' }, at: T1 },
+    },
+  }
+  const after = markFinishedSteps(before, model, T2)
+
+  it('quita el paso y la misión que dejó, y los apunta', () => {
+    expect(after.steps.a).toBeUndefined()
+    expect(after.quests[10]).toBeUndefined()
+    // La de otro paso, aunque con la misma hora, se queda.
+    expect(after.quests[30]).toBeDefined()
+    expect(gone(after).steps).toEqual({ a: T2 })
+    expect(gone(after).quests).toEqual({ 10: T2 })
+  })
+
+  it('mezclar con la copia anterior, en cualquier orden, no los resucita', () => {
+    for (const merged of [mergeProgress(after, before), mergeProgress(before, after)]) {
+      expect(merged.steps.a).toBeUndefined()
+      expect(merged.quests[10]).toBeUndefined()
+      expect(merged.quests[30]).toBeDefined()
+      expect(gone(merged).steps).toEqual({ a: T2 })
+      expect(gone(merged).quests).toEqual({ 10: T2 })
+    }
+  })
+})
+
+describe('deshacer una misión', () => {
+  const merges = (a: Progress, b: Progress) => [mergeProgress(a, b), mergeProgress(b, a)]
+
+  it('deshacer un marcado deja una marca de borrado: la copia que lo tiene no lo trae de vuelta', () => {
+    const before = emptyProgress()
+    const after = setQuest(before, model, 0, 11, true, T2)
+    expect(after.quests[11]).toBeDefined()
+    const undone = undoTo(after, before, T3)
+    expect(undone.quests[11]).toBeUndefined()
+    expect(gone(undone).quests).toEqual({ 11: T3 })
+    for (const merged of merges(undone, after)) expect(merged.quests[11]).toBeUndefined()
+  })
+
+  it('deshacer un desmarcado vuelve a marcar con hora nueva: una marca de borrado ya sincronizada no lo gana', () => {
+    const ticked = setQuest(emptyProgress(), model, 0, 11, true, T1)
+    const after = setQuest(ticked, model, 0, 11, false, T2)
+    const undone = undoTo(after, ticked, T3)
+    expect(undone.quests[11]).toMatchObject({ o: 'done', at: T3 })
+    for (const merged of merges(undone, after)) {
+      expect(merged.quests[11]).toMatchObject({ o: 'done', at: T3 })
+      expect(questFinished(merged, model, 11)).toBe(true)
+    }
+  })
+
+  it('deshacer un desmarcado que arrastró otras claves las devuelve todas, y solo ellas', () => {
+    const base = setOwned(setStep(emptyProgress(), model, 0, true, T1), ['111'], true, T1)
+    const after = setQuest(base, model, 0, 10, false, T2)
+    const undone = undoTo(after, base, T3)
+    expect(questFinished(undone, model, 10)).toBe(true)
+    expect(stepsDone(undone, model)).toBe(stepsDone(base, model))
+    // Lo que el desmarcado no tocó se queda tal cual, con su hora.
+    expect(undone.owned).toEqual({ 111: T1 })
+    for (const merged of merges(undone, after)) {
+      expect(questFinished(merged, model, 10)).toBe(true)
+      expect(stepsDone(merged, model)).toBe(stepsDone(base, model))
+    }
+  })
+
+  it('sin nada que deshacer devuelve el mismo progreso', () => {
+    const p = setQuest(emptyProgress(), model, 0, 11, true, T1)
+    expect(undoTo(p, p, T2)).toBe(p)
   })
 })
