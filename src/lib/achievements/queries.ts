@@ -165,13 +165,14 @@ interface ReadAccess {
   overrideAccess?: boolean
 }
 
-// needKey en SQL: sin mayúsculas, tildes ni espacios de más. translate quita las tildes
-// (también de las mayúsculas, así lower no depende del locale de la base). La clase POSIX
-// y no «\s»: en un template literal «\s» llega a Postgres como una «s».
+// needKey en SQL: sin mayúsculas, tildes, puntuación ni espacios de más. translate quita las
+// tildes (también de las mayúsculas, así lower no depende del locale de la base). La clase
+// POSIX y no «\W»: en un template literal «\W» llega a Postgres como una «W». Lo que no es
+// letra ni número pasa a un espacio, como en needKey (JS).
 const ACCENTED = 'ÁÀÄÂÉÈËÊÍÌÏÎÓÒÖÔÚÙÜÛÑÇáàäâéèëêíìïîóòöôúùüûñç'
 const PLAIN = 'aaaaeeeeiiiioooouuuunc'.repeat(2)
 const folded = (column: string) =>
-  sql`lower(trim(regexp_replace(translate(${sql.identifier(column)}, ${ACCENTED}, ${PLAIN}), '[[:space:]]+', ' ', 'g')))`
+  sql`lower(trim(regexp_replace(translate(${sql.identifier(column)}, ${ACCENTED}, ${PLAIN}), '[^[:alnum:]]+', ' ', 'g')))`
 
 /**
  * Las notas de Necesitarás que nombran un objeto del juego: la página las pinta como ese

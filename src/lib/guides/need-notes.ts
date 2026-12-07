@@ -2,6 +2,8 @@
 // la página (src/lib/guides/page.ts, src/lib/achievements/page.ts) y el panel
 // (src/collections/QuestGuides.ts).
 
+import { fold } from '@/lib/text/fold'
+
 /** Una línea del resumen como fila: sin el punto final. */
 export function rowText(line: string): string {
   return line.replace(/\.$/, '')
@@ -68,14 +70,16 @@ export function noteItemNames(notes: string | null | undefined): string[] {
   return [...names]
 }
 
-/** Para casar una nota con otra o con un objeto: sin mayúsculas, tildes ni espacios de más. */
+/**
+ * Para casar una nota con otra o con un objeto: sin mayúsculas, tildes, puntuación ni espacios
+ * de más. Torre escribe «Tejido de rata kekomepoko-» y «N’yalg» donde el juego dice «Tejido de
+ * rata kekomepoko» y «N'yalg». Dobla igual que titleKey (src/lib/site/title-links.ts): lo que
+ * no es letra ni número pasa a un espacio. El SQL de readNoteItems (folded) da la misma clave.
+ */
 export function needKey(label: string): string {
-  return label
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .replace(/\s+/gu, ' ')
+  return fold(label)
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
-    .toLocaleLowerCase('es')
 }
 
 /** La clave de una nota escrita a mano, como la de su fila: sin cantidad ni punto final. */
