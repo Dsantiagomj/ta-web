@@ -6,6 +6,7 @@ import { CopyName } from '@/components/game/Item'
 import { gameStrings } from '@/components/game/strings'
 import {
   hasRewards,
+  LinkedText,
   PrerequisiteRows,
   RewardRows,
   type QuestFactsData,
@@ -203,11 +204,11 @@ function NeedsGroups({ id, needs }: { id: string; needs: Needs }) {
           className="lneeds__others"
           modifier="lneeds__g--others"
         >
-          {others.map(({ quantity, label, href }) => (
+          {others.map(({ quantity, label, href, segments }) => (
             <li key={label} className="row">
               <span className="lneeds__t">
                 <Quantity value={quantity} />
-                {href ? <a href={href}>{label}</a> : label}
+                <LinkedText label={label} href={href} segments={segments} />
               </span>
             </li>
           ))}
