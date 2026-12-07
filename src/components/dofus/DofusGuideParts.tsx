@@ -5,7 +5,7 @@ import { GuideSections } from '@/components/game/GuideBody'
 import { GuideRichText } from '@/components/game/GuideRichText'
 import { IconWell } from '@/components/game/IconWell'
 import { CopyName } from '@/components/game/Item'
-import { PrerequisiteRows } from '@/components/game/QuestFacts'
+import { PrerequisiteRows, RewardItemRow } from '@/components/game/QuestFacts'
 import { VideoFacade } from '@/components/game/VideoFacade'
 import { SiteOrWebLink } from '@/components/site/NewTab'
 import { Picture } from '@/components/ui/Picture'
@@ -156,11 +156,16 @@ function PrerequisiteRow({ line }: { line: PrerequisiteLine }) {
   )
 }
 
-type SheetView = Pick<DofusGuideView, 'prerequisites' | 'needs' | 'rewards'>
+// rewardItems es opcional: una ficha sin objetos de recompensa (el catálogo) no lo trae.
+type SheetView = Pick<DofusGuideView, 'prerequisites' | 'needs' | 'rewards'> &
+  Partial<Pick<DofusGuideView, 'rewardItems'>>
 
 /** Si la ficha tiene algo que enseñar. Sin ella, la página es una sola columna. */
 export const hasDofusSheet = (view: SheetView) =>
-  view.prerequisites.length > 0 || Boolean(view.needs) || Boolean(view.rewards)
+  view.prerequisites.length > 0 ||
+  Boolean(view.needs) ||
+  Boolean(view.rewards) ||
+  Boolean(view.rewardItems?.length)
 
 /**
  * La ficha de la guía (DESIGN.md, Dofus guide page): la de la página de logro, con
@@ -172,7 +177,7 @@ export function DofusSheet({ view }: { view: SheetView }) {
   // Ids propios: el catálogo (/sistema) pinta la ficha en cada tema y modo.
   const id = useId()
   if (!hasDofusSheet(view)) return null
-  const { prerequisites, needs, rewards } = view
+  const { prerequisites, needs, rewards, rewardItems = [] } = view
   return (
     <div className="lsheet">
       {prerequisites.length > 0 && (
@@ -194,14 +199,24 @@ export function DofusSheet({ view }: { view: SheetView }) {
           </div>
         </SheetFold>
       )}
-      {rewards && (
+      {(rewards || rewardItems.length > 0) && (
         <section className="lsheet__p" aria-labelledby={`${id}-rec`}>
           <h2 className="lsheet__k" id={`${id}-rec`}>
             {s.rewards}
           </h2>
-          <div className="dg-rew">
-            <GuideRichText content={rewards} />
-          </div>
+          {rewardItems.length > 0 && (
+            // Filas sueltas, sin la bolsa: la ficha se desplaza por dentro y recortaría su lista.
+            <ul role="list" className="lsheet__rew">
+              {rewardItems.map((reward) => (
+                <RewardItemRow key={reward.item.name} reward={reward} />
+              ))}
+            </ul>
+          )}
+          {rewards && (
+            <div className="dg-rew">
+              <GuideRichText content={rewards} />
+            </div>
+          )}
         </section>
       )}
     </div>
