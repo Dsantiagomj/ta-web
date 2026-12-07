@@ -95,9 +95,14 @@ export function withTitleLinks<T>(value: T, titles: TitleLinks, options: TitleLi
   return rewrite(value, titles, options) as T
 }
 
-/** El texto de un nodo y de sus hijos, para buscar títulos en la frase entera. */
+/**
+ * El texto de un nodo y de sus hijos, para buscar títulos en la frase entera. Un salto de
+ * línea o un tabulador separan palabras: sin ellos, «bosque» y «Luego» se leerían pegadas.
+ */
 function plainText(node: unknown): string {
   if (isText(node)) return node.text
+  if (isObject(node) && node.type === 'linebreak') return '\n'
+  if (isObject(node) && node.type === 'tab') return '\t'
   if (!isObject(node) || !Array.isArray(node.children)) return ''
   return node.children.map(plainText).join('')
 }

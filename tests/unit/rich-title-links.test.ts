@@ -98,6 +98,20 @@ describe('withInlineTitleLinks: los títulos dentro de una frase', () => {
     ])
   })
 
+  it('un salto de línea separa palabras: el título que acaba o empieza junto a él se enlaza', () => {
+    const linebreak = { type: 'linebreak', version: 1 }
+    const state = root(
+      paragraph(text('Ve a Paseo por el bosque'), linebreak, text('Dofus Esmeralda después')),
+    )
+    expect(firstChildren(withInlineTitleLinks(state, titles))).toEqual([
+      text('Ve a '),
+      link('/paseo-por-el-bosque', text('Paseo por el bosque')),
+      linebreak,
+      link('/guia-mision-dofus-esmeralda', text('Dofus Esmeralda')),
+      text(' después'),
+    ])
+  })
+
   it('no toca un título que ya es enlace, código, encabezados ni la propia página', () => {
     const linked = root(paragraph(link('/otra', text('Ve a Paseo por el bosque'))))
     expect(withInlineTitleLinks(linked, titles)).toBe(linked)
