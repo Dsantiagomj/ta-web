@@ -7,21 +7,31 @@
 import { forget, GONE_KINDS, ownEntry, putEntry, type Progress } from './store'
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
-const fresh = (entry: unknown, now: number) =>
-  typeof entry === 'number' ? now : { ...(entry as object), at: now }
+const timeOf = (entry: unknown) =>
+  typeof entry === 'number' ? entry : (entry as { at?: unknown } | undefined)?.at
+const restamp = (entry: unknown, at: number) =>
+  typeof entry === 'number' ? at : { ...(entry as object), at }
 
 /**
  * `current` con lo marcado como en `snapshot`, escrito en `now`. Lo que ya es igual no se toca;
  * sin nada que cambiar devuelve el mismo `current`.
+ *
+ * Las horas van por grupos: un paso automático y las misiones que dejó terminadas comparten la
+ * suya, y `markFinishedSteps` las reconoce por ella al reabrir el paso. Así que cada hora vieja
+ * de lo que vuelve pasa a una hora nueva (`now`, `now + 1`… en el mismo orden), y todo lo que en
+ * `snapshot` tenía esa hora la recibe también, aunque no haya cambiado (solo pasos y misiones:
+ * un objeto o un alma marcados en el mismo momento conservan su hora si no cambian).
  */
 export function undoTo(current: Progress, snapshot: Progress, now: number): Progress {
-  const next: Progress = { ...current }
+  const maps = new Map<(typeof GONE_KINDS)[number], Record<string, unknown>>()
+  const removed = new Map<(typeof GONE_KINDS)[number], string[]>()
+  const oldTimes = new Set<number>()
   let changed = false
   for (const kind of GONE_KINDS) {
     const here = current[kind] as Record<string, unknown>
     const want = snapshot[kind] as Record<string, unknown>
     const map: Record<string, unknown> = { ...here }
-    const removed: string[] = []
+    const gone: string[] = []
     for (const key of new Set([...Object.keys(here), ...Object.keys(want)])) {
       const was = ownEntry(here, key)
       const wanted = ownEntry(want, key)
@@ -29,13 +39,35 @@ export function undoTo(current: Progress, snapshot: Progress, now: number): Prog
       changed = true
       if (wanted === undefined) {
         delete map[key]
-        removed.push(key)
+        gone.push(key)
       } else {
-        putEntry(map, key, fresh(wanted, now))
+        putEntry(map, key, wanted)
+        const at = timeOf(wanted)
+        if (typeof at === 'number') oldTimes.add(at)
       }
     }
-    Object.assign(next, { [kind]: map })
-    forget(next, kind, removed, now)
+    maps.set(kind, map)
+    removed.set(kind, gone)
   }
-  return changed ? next : current
+  if (!changed) return current
+
+  const newTime = new Map([...oldTimes].sort((a, b) => a - b).map((at, i) => [at, now + i]))
+  const next: Progress = { ...current }
+  for (const kind of GONE_KINDS) {
+    const map = maps.get(kind)!
+    const want = snapshot[kind] as Record<string, unknown>
+    // Solo pasos y misiones van en grupo por la hora; un objeto marcado en el mismo momento no.
+    const grouped = kind === 'steps' || kind === 'quests'
+    for (const key of Object.keys(want)) {
+      const wanted = ownEntry(want, key)
+      if (!grouped && same(ownEntry(current[kind] as Record<string, unknown>, key), wanted))
+        continue
+      const at = newTime.get(timeOf(wanted) as number)
+      if (at !== undefined && ownEntry(map, key) !== undefined)
+        putEntry(map, key, restamp(wanted, at))
+    }
+    Object.assign(next, { [kind]: map })
+    forget(next, kind, removed.get(kind)!, now)
+  }
+  return next
 }

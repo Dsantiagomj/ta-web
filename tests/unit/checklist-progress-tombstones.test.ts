@@ -429,6 +429,37 @@ describe('deshacer una misión', () => {
     }
   })
 
+  it('deshacer mantiene juntas las horas que iban juntas y separadas las que no', () => {
+    // Un paso automático y las misiones que dejó terminadas comparten su hora: markFinishedSteps
+    // las reconoce por ella al reabrir el paso. Si deshacer solo cambiara la hora de lo
+    // devuelto, al reabrir el paso se irían unas misiones y otras no.
+    const by = { c: 'x', s: 's1' }
+    const snapshot: Progress = {
+      ...emptyProgress(),
+      steps: { s1: { done: true, at: T1, auto: true } },
+      quests: {
+        10: { o: 'done', at: T1, by },
+        11: { o: 'done', at: T1, by },
+        12: { o: 'done', at: T1 - 500 },
+      },
+    } as Progress
+    const current: Progress = {
+      ...snapshot,
+      steps: {},
+      quests: { 10: snapshot.quests[10] },
+      gone: { steps: { s1: T2 }, quests: { 11: T2, 12: T2 } },
+    } as unknown as Progress
+
+    const undone = undoTo(current, snapshot, T3)
+    const step = undone.steps.s1?.at
+    expect(undone.quests[10]?.at).toBe(step)
+    expect(undone.quests[11]?.at).toBe(step)
+    expect(step).toBeGreaterThanOrEqual(T3)
+    // Lo que tenía otra hora sigue teniéndola distinta, en el mismo orden.
+    expect(undone.quests[12]?.at).toBeGreaterThanOrEqual(T3)
+    expect(undone.quests[12]!.at).toBeLessThan(step!)
+  })
+
   it('sin nada que deshacer devuelve el mismo progreso', () => {
     const p = setQuest(emptyProgress(), model, 0, 11, true, T1)
     expect(undoTo(p, p, T2)).toBe(p)
