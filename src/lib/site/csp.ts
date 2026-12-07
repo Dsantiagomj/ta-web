@@ -46,6 +46,8 @@ function sentryReportUri(env: Env): string | undefined {
   const segments = dsn.pathname.split('/').filter(Boolean)
   const project = segments.pop()
   if (!dsn.username || !project || !/^\d+$/.test(project)) return undefined
+  // La ruta delante del proyecto tampoco puede cerrar la directiva con un «;».
+  if (!segments.every((segment) => /^[A-Za-z0-9._-]+$/.test(segment))) return undefined
   const prefix = segments.length ? `/${segments.join('/')}` : ''
   const query = new URLSearchParams({
     sentry_key: dsn.username,
@@ -117,6 +119,8 @@ export function contentSecurityPolicy(env: Env): string {
 export function carriesCsp(pathname: string): boolean {
   if (pathname === '/api' || pathname.startsWith('/api/')) return false
   if (pathname.startsWith('/_next/') || pathname === '/og') return false
+  // La imagen para compartir de cada página (src/app/(frontend)/[slug]/og/route.ts).
+  if (/^\/[^/]+\/og$/.test(pathname)) return false
   const last = pathname.split('/').pop() ?? ''
   return !last.includes('.')
 }
