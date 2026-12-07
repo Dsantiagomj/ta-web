@@ -305,7 +305,9 @@ export function rewardLineNames(rows: string[]): string[] {
  * Necesitarás: con su cantidad aparte y el paréntesis tras el nombre) pasan a ser ese objeto,
  * con su icono, detrás de los que ya había. Uno que Torre ocultó se queda como nota. Si el
  * objeto ya era recompensa no suma otra fila: la cantidad de la nota, si la dice, gana a la
- * de la fila, como en Necesitarás. taken[i] dice si la línea i ya es una fila.
+ * de la fila, como en Necesitarás, y su paréntesis va tras el nombre. Si otra nota ya puso
+ * ese objeto con otra cantidad u otro paréntesis, la segunda sigue como nota, para no perder
+ * lo que dice. taken[i] dice si la línea i ya es una fila.
  */
 export function foldRewardNotes(
   rows: string[],
@@ -314,6 +316,8 @@ export function foldRewardNotes(
 ): { items: RewardItem[]; taken: boolean[] } {
   const named = new Map([...noteItems].map(([name, doc]) => [needKey(name), doc]))
   const items = [...rewards]
+  // Las filas que ya puso una nota, con lo que dijo: la siguiente del mismo objeto se compara.
+  const noted = new Map<number, { quantity?: number; detail?: string }>()
   const taken = rows.map((row) => {
     const note = needNote(row.trim())
     const { name, detail } = noteItemName(note.label)
@@ -322,15 +326,24 @@ export function foldRewardNotes(
       const doc = named.get(needKey(candidate.name))
       if (!doc || hiddenByTorre(doc)) continue
       const shown = gameItem(doc)
+      const said = { quantity: note.quantity ?? undefined, detail: candidate.detail }
       const at = items.findIndex((existing) => needKey(existing.item.name) === needKey(shown.name))
       if (at >= 0) {
-        if (note.quantity != null) items[at] = { ...items[at]!, quantity: note.quantity }
+        const before = noted.get(at)
+        if (before) return before.quantity === said.quantity && before.detail === said.detail
+        noted.set(at, said)
+        items[at] = {
+          ...items[at]!,
+          ...(said.quantity != null && { quantity: said.quantity }),
+          ...(said.detail && { detail: said.detail }),
+        }
         return true
       }
+      noted.set(items.length, said)
       items.push({
         item: shown,
-        ...(note.quantity != null && { quantity: note.quantity }),
-        ...(candidate.detail && { detail: candidate.detail }),
+        ...(said.quantity != null && { quantity: said.quantity }),
+        ...(said.detail && { detail: said.detail }),
       })
       return true
     }
