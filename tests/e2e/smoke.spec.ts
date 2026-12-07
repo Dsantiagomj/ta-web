@@ -162,3 +162,22 @@ test('la comprobación de la base responde ok en /api/ready @smoke', async ({ re
   expect(response.headers()['cache-control']).toBe('no-store')
   expect(await response.json()).toMatchObject({ status: 'ok', db: 'ok' })
 })
+
+// Una auditoría externa (2026-12-07) vio las respuestas sin cabeceras de seguridad y con
+// `X-Powered-By: Next.js, Payload`. Se mira la web, el panel y la API.
+test('las respuestas llevan las cabeceras de seguridad y no dicen qué hay detrás @smoke', async ({
+  request,
+}) => {
+  for (const path of ['/', '/admin/login', '/api/health']) {
+    const headers = (await request.get(path)).headers()
+
+    expect(headers['strict-transport-security'], path).toBe('max-age=31536000')
+    expect(headers['x-content-type-options'], path).toBe('nosniff')
+    expect(headers['x-frame-options'], path).toBe('SAMEORIGIN')
+    expect(headers['referrer-policy'], path).toBe('strict-origin-when-cross-origin')
+    expect(headers['permissions-policy'], path).toBe(
+      'camera=(), microphone=(), geolocation=(), payment=()',
+    )
+    expect(headers['x-powered-by'], path).toBeUndefined()
+  }
+})

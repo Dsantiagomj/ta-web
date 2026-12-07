@@ -5,6 +5,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 
 import { publicImageHeaders } from './src/lib/site/public-image-headers'
+import { securityHeaders } from './src/lib/site/security-headers'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -21,8 +22,11 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  // public/img se cachea en el navegador y en la CDN (src/lib/site/public-image-headers.ts).
-  headers: publicImageHeaders,
+  // Sin `X-Powered-By`: ni el de Next ni el que añade withPayload. No dice a nadie qué hay detrás.
+  poweredByHeader: false,
+  // Las cabeceras de seguridad en todas las rutas (src/lib/site/security-headers.ts), y
+  // public/img cacheada en el navegador y en la CDN (src/lib/site/public-image-headers.ts).
+  headers: async () => [...(await securityHeaders()), ...(await publicImageHeaders())],
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],
