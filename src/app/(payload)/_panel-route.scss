@@ -627,7 +627,7 @@ a.ta-pill:hover {
   }
 }
 
-/* ---------- El selector de misiones ---------- */
+/* ---------- El selector de misiones y el de objetos de DofusDB ---------- */
 
 .ta-picker {
   width: min(640px, calc(100vw - 32px));
@@ -757,10 +757,17 @@ a.ta-pill:hover {
   padding: 9px 10px;
   border-radius: 10px;
   cursor: pointer;
+  animation: ta-rise 0.2s ease both;
+  transition: background-color 0.15s ease;
 }
 
 .ta-picker__option[aria-selected='true'] {
   background: var(--theme-elevation-100);
+}
+
+.ta-picker__option[data-saving='true'] {
+  opacity: 0.7;
+  pointer-events: none;
 }
 
 .ta-picker__option[aria-disabled='true'] {
@@ -776,6 +783,13 @@ a.ta-pill:hover {
   border-radius: 8px;
   background: var(--theme-elevation-50);
   color: var(--ta-muted);
+}
+
+.ta-picker__thumb {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
 }
 
 .ta-picker__text {
@@ -871,6 +885,7 @@ a.ta-pill:hover {
   .ta-paths,
   .ta-picker,
   .ta-picker::backdrop,
+  .ta-picker__option,
   .ta-swap,
   .ta-switch input,
   .ta-switch input::after {

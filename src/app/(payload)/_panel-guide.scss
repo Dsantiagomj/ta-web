@@ -1,4 +1,4 @@
-/* La tarjeta de arriba de una guía de misión y su botón «Buscar la misión» (QuestContext, QuestPickButton). */
+/* La tarjeta de arriba de una guía de misión y su botón «Buscar la misión» (QuestContext, QuestPickButton); también el espacio de «Buscar en DofusDB» bajo un campo de objeto (ItemPickButton). */
 
 /* La tarjeta: la misión, dónde va en su logro y el camino, con «Abrir el logro» a la derecha. */
 .ta-quest-context {
@@ -94,7 +94,8 @@
   font-weight: 600;
 }
 
-.ta-pick-quest {
+.ta-pick-quest,
+.ta-pick-item {
   margin-top: 8px;
 }
 

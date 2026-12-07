@@ -33,6 +33,7 @@ import { rowLabel } from './row-label'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
 import { slugFormatProblem } from '../lib/admin/slug'
 import { panelStrings } from '../lib/admin/strings'
+import { itemPickerComponents } from '../lib/admin/item-picker'
 import { pagePreview, withPublishStatus } from '../lib/admin/live-preview'
 import { pageBackgroundField } from './zone-background-field'
 import { contentDateField, trackContentDate } from './content-date'
@@ -160,6 +161,7 @@ const summaryFields: Field[] = [
             type: 'relationship',
             relationTo: 'items',
             required: true,
+            admin: { components: itemPickerComponents },
           },
           {
             name: 'quantity',
@@ -252,6 +254,7 @@ const summaryFields: Field[] = [
             type: 'relationship',
             relationTo: 'items',
             required: true,
+            admin: { components: itemPickerComponents },
           },
           {
             name: 'quantity',
@@ -313,6 +316,7 @@ const summaryFields: Field[] = [
                 type: 'relationship',
                 relationTo: 'items',
                 required: true,
+                admin: { components: itemPickerComponents },
               },
               {
                 name: 'quantity',

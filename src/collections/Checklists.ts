@@ -35,6 +35,7 @@ import { applySlugMove, trackSlugMove } from './slug-redirects'
 import { rowLabel } from './row-label'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
 import { panelStrings } from '../lib/admin/strings'
+import { itemPickerComponents } from '../lib/admin/item-picker'
 import { pagePreview, withPublishStatus } from '../lib/admin/live-preview'
 import { contentDateField, trackContentDate } from './content-date'
 
@@ -219,7 +220,7 @@ const needItemFields: Field[] = [
     type: 'relationship',
     relationTo: 'items',
     validate: validateNeedItem,
-    admin: { description: s.needItemDescription },
+    admin: { description: s.needItemDescription, components: itemPickerComponents },
   },
   localizedText('label', 'Texto', s.needLabelDescription),
   {
