@@ -3,7 +3,7 @@
 // se enseña. Lo que la guía y su misión no guardan (render del PNJ, zona, logro) no se inventa, y sin bloques
 // Paso no hay pasos: la prosa nunca se parte en pasos aquí.
 
-import type { GameItem, Monster, Quantity } from '@/components/game/types'
+import type { GameItem, Monster, Quantity, RewardItem } from '@/components/game/types'
 import type { CalloutVariant } from '@/components/ui/strings'
 import type { ImageAsset } from '@/components/ui/types'
 import type { Coordinates } from '@/lib/guides/coordinates'
@@ -279,6 +279,82 @@ function rewardLevels(guide: GuideDoc): RewardLevel[] | undefined {
   })
 }
 
+/**
+ * Los nombres de objeto que pueden decir unas notas de Recompensas, para buscarlos en el
+ * catálogo (readNoteItems): cada línea con su paréntesis y sin él. A diferencia de
+ * Necesitarás, aquí no hay bloques: una recompensa no presenta a las siguientes.
+ */
+export function rewardNoteNames(...texts: (string | null | undefined)[]): string[] {
+  return rewardLineNames(texts.flatMap(lines))
+}
+
+/** Lo mismo que rewardNoteNames, de líneas ya partidas (las de un texto enriquecido). */
+export function rewardLineNames(rows: string[]): string[] {
+  const names = new Set<string>()
+  for (const row of rows) {
+    const { label } = needNote(row.trim())
+    if (!label) continue
+    names.add(label)
+    names.add(noteItemName(label).name)
+  }
+  return [...names]
+}
+
+/**
+ * Las líneas de Recompensas que nombran un objeto del juego (noteItems por needKey, como
+ * Necesitarás: con su cantidad aparte y el paréntesis tras el nombre) pasan a ser ese objeto,
+ * con su icono, detrás de los que ya había. Uno que Torre ocultó se queda como nota. Si el
+ * objeto ya era recompensa no suma otra fila: la cantidad de la nota, si la dice, gana a la
+ * de la fila, como en Necesitarás. taken[i] dice si la línea i ya es una fila.
+ */
+export function foldRewardNotes(
+  rows: string[],
+  noteItems: ReadonlyMap<string, NoteItemDoc>,
+  rewards: RewardItem[],
+): { items: RewardItem[]; taken: boolean[] } {
+  const named = new Map([...noteItems].map(([name, doc]) => [needKey(name), doc]))
+  const items = [...rewards]
+  const taken = rows.map((row) => {
+    const note = needNote(row.trim())
+    const { name, detail } = noteItemName(note.label)
+    const candidates = detail ? [{ name: note.label }, { name, detail }] : [{ name }]
+    for (const candidate of candidates) {
+      const doc = named.get(needKey(candidate.name))
+      if (!doc || hiddenByTorre(doc)) continue
+      const shown = gameItem(doc)
+      const at = items.findIndex((existing) => needKey(existing.item.name) === needKey(shown.name))
+      if (at >= 0) {
+        if (note.quantity != null) items[at] = { ...items[at]!, quantity: note.quantity }
+        return true
+      }
+      items.push({
+        item: shown,
+        ...(note.quantity != null && { quantity: note.quantity }),
+        ...(candidate.detail && { detail: candidate.detail }),
+      })
+      return true
+    }
+    return false
+  })
+  return { items, taken }
+}
+
+/**
+ * A cada objeto de recompensa cuyo nombre es el título entero de una página publicada, el
+ * enlace a ella (nunca a la propia página: except).
+ */
+export function linkRewardItems(
+  items: RewardItem[],
+  titles: TitleLinks | undefined,
+  except: string,
+): RewardItem[] {
+  if (!titles) return items
+  return items.map((row) => {
+    const page = titles.exact(row.item.name, { except })
+    return page ? { ...row, href: page.href } : row
+  })
+}
+
 /** El lugar de la misión en su logro: la misión 2 de 3. */
 export interface AchievementPlace {
   position: number
@@ -307,9 +383,18 @@ export type NeedRow = NeedNote & {
  */
 export type NeedItemRow = { item: GameItem; quantity?: number; detail?: string; quest?: true }
 
-/** Los nombres de objeto que pueden decir las notas de Necesitarás de la guía (noteItemNames). */
+/**
+ * Los nombres de objeto que pueden decir las notas de Necesitarás y de Recompensas de la guía
+ * (noteItemNames, rewardNoteNames).
+ */
 export function guideNoteNames(guide: Pick<GuideDoc, 'summary'>): string[] {
-  return noteItemNames(guide.summary?.needs?.notes)
+  const { summary } = guide
+  return [
+    ...new Set([
+      ...noteItemNames(summary?.needs?.notes),
+      ...rewardNoteNames(summary?.rewardNotes, summary?.rewards),
+    ]),
+  ]
 }
 
 /**
@@ -328,7 +413,7 @@ export interface RewardLevel {
   levelMax: number
   xp?: number
   kamas?: number
-  items: Quantity<GameItem>[]
+  items: RewardItem[]
 }
 
 /** Datos de la cabecera de la guía (DESIGN.md, Quest header). */
@@ -350,7 +435,7 @@ export interface QuestHeaderData {
     /** La XP del nivel óptimo (min) a la del tope (max), si son distintas. */
     xp?: { min?: number; max: number }
     kamas?: number
-    items: Quantity<GameItem>[]
+    items: RewardItem[]
     /**
      * Un grupo por tramo de nivel, cuando la misión da otra cosa según el nivel: entonces no
      * hay XP, kamas ni objetos sueltos.
@@ -519,16 +604,32 @@ export function questHeaderProps(
   })
   const needs = { items: neededShown, notes: noteRows }
 
-  const notes = lines(summary.rewardNotes).map(rowText)
-  const noteLinks = rewardNoteLinks(notes, titles, own.except)
+  // Una línea de Recompensas que nombra un objeto del juego sale como ese objeto, y los objetos
+  // que se llaman como una página publicada enlazan a ella.
+  const rewardLines = lines(summary.rewardNotes)
   const levels = rewardLevels(guide)
+  const linkItems = (items: RewardItem[]) => linkRewardItems(items, titles, own.except)
+  const withItems = (rows: string[], items: RewardItem[]) => {
+    const folded = foldRewardNotes(rows, noteItems, items)
+    return {
+      items: linkItems(folded.items),
+      notes: rows.filter((_, index) => !folded.taken[index]).map(rowText),
+    }
+  }
+  const { items: rewardRows, notes } = withItems(rewardLines, levels ? [] : rewardItems(guide))
+  const noteLinks = rewardNoteLinks(notes, titles, own.except)
   if (levels) {
     return {
       meta,
       ...(giver && { giver }),
       prerequisites,
       needs,
-      rewards: { levels, items: [], notes, ...noteLinks },
+      rewards: {
+        levels: levels.map((tier) => ({ ...tier, items: linkItems(tier.items) })),
+        items: rewardRows,
+        notes,
+        ...noteLinks,
+      },
     }
   }
 
@@ -537,18 +638,17 @@ export function questHeaderProps(
   const max = positive(ownXp ? summary.rewardExperience : quest?.rewards?.experience)
   const min = positive(ownXp ? summary.rewardExperienceMin : quest?.rewards?.experienceMin)
   const kamas = positive(summary.rewardKamas ?? quest?.rewards?.kamas)
-  const items = rewardItems(guide)
   const set = ownXp || summary.rewardKamas != null
   const rewards: QuestHeaderData['rewards'] =
-    set || max || kamas || items.length || notes.length
+    set || max || kamas || rewardRows.length || notes.length
       ? {
           ...(max && { xp: min && min < max ? { min, max } : { max } }),
           ...(kamas && { kamas }),
-          items,
+          items: rewardRows,
           notes,
           ...noteLinks,
         }
-      : { items: [], notes: lines(summary.rewards).map(rowText) }
+      : withItems(lines(summary.rewards), [])
 
   return { meta, ...(giver && { giver }), prerequisites, needs, rewards }
 }
