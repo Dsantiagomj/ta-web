@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { expectSecurityHeaders } from './security-headers'
+
 test.describe('portada', () => {
   test('pinta el título en Amakna oscuro por defecto @smoke', async ({ page }) => {
     await page.goto('/')
@@ -156,21 +158,13 @@ test('la comprobación de la base responde ok en /api/ready @smoke', async ({ re
 })
 
 // Una auditoría externa (2026-12-07) vio las respuestas sin cabeceras de seguridad y con
-// `X-Powered-By: Next.js, Payload`. Se mira la web, el panel, la API y una imagen fija.
+// `X-Powered-By: Next.js, Payload`. Se mira la web, la API y una imagen fija; el panel está
+// detrás de Cloudflare Access y se mira con el token en smoke-acceso.spec.ts.
 test('las respuestas llevan las cabeceras de seguridad y no dicen qué hay detrás @smoke', async ({
   request,
 }) => {
-  for (const path of ['/', '/admin/login', '/api/health', '/img/marca/logo.png']) {
-    const headers = (await request.get(path)).headers()
-
-    expect(headers['strict-transport-security'], path).toBe('max-age=31536000')
-    expect(headers['x-content-type-options'], path).toBe('nosniff')
-    expect(headers['x-frame-options'], path).toBe('SAMEORIGIN')
-    expect(headers['referrer-policy'], path).toBe('strict-origin-when-cross-origin')
-    expect(headers['permissions-policy'], path).toBe(
-      'camera=(), microphone=(), geolocation=(), payment=()',
-    )
-    expect(headers['x-powered-by'], path).toBeUndefined()
+  for (const path of ['/', '/api/health', '/img/marca/logo.png']) {
+    expectSecurityHeaders((await request.get(path)).headers(), path)
   }
   // Las de seguridad se suman a la caché de public/img, no la reemplazan.
   const image = (await request.get('/img/marca/logo.png')).headers()

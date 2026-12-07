@@ -97,14 +97,35 @@ describe('los workflows pasan el service token al smoke', () => {
 })
 
 describe('el smoke con el token no guarda trazas', () => {
-  it('cada archivo de pruebas que llama a sendAccessToken apaga la traza arriba del todo', () => {
-    const dir = path.join(process.cwd(), 'tests/e2e')
-    const users = readdirSync(dir)
-      .filter((name) => name.endsWith('.spec.ts'))
-      .map((name) => ({ name, source: readFileSync(path.join(dir, name), 'utf8') }))
-      .filter(({ source }) => /sendAccessToken\(page, baseURL\)/.test(source))
+  const dir = path.join(process.cwd(), 'tests/e2e')
+  const specs = readdirSync(dir)
+    .filter((name) => name.endsWith('.spec.ts'))
+    .map((name) => ({ name, source: readFileSync(path.join(dir, name), 'utf8') }))
+  const users = specs.filter(({ source }) =>
+    /sendAccessToken\(page, baseURL\)|accessHeaders\(\)/.test(source),
+  )
 
+  it('solo smoke-acceso.spec.ts usa el token, y apaga la traza arriba del todo', () => {
     expect(users.map(({ name }) => name)).toEqual(['smoke-acceso.spec.ts'])
     for (const { source } of users) expect(source).toMatch(/^test\.use\(\{ trace: 'off' \}\)$/m)
+  })
+
+  // Con Access delante, /admin pide sus scripts mientras el test termina: una petición a
+  // medias dentro del manejador rompe la ejecución («route.fetch: Test ended»).
+  it('quien llama a sendAccessToken quita sus rutas antes de terminar', () => {
+    for (const { name, source } of users.filter(({ source }) =>
+      /sendAccessToken\(page, baseURL\)/.test(source),
+    )) {
+      expect(source, name).toContain("page.unrouteAll({ behavior: 'ignoreErrors' })")
+    }
+  })
+
+  // El panel está detrás de Access: sin el token, la petición recibe la redirección de Access
+  // y no las cabeceras de la app. Su comprobación vive con el token, sin traza.
+  it('las cabeceras de seguridad del panel se miran con el token', () => {
+    const smoke = specs.find(({ name }) => name === 'smoke.spec.ts')
+    // La lista de rutas de la prueba de cabeceras de smoke.spec.ts ya no lleva el panel.
+    expect(smoke?.source).not.toMatch(/\[[^\]]*'\/admin\/login'[^\]]*\]/)
+    expect(users[0]?.source).toContain("'/admin/login'")
   })
 })
