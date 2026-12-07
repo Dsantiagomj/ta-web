@@ -445,25 +445,33 @@ export function questHeaderProps(
   // antes, pero nunca un ingrediente porque otra nota ya lo sacara como objeto.
   const linkedByName = new Map(rowByName)
   const named = new Map([...noteItems].map(([name, doc]) => [needKey(name), doc]))
+  // Las filas cuya cantidad ya dijo una nota de Torre: otra nota que no casa no la cambia.
+  const byNote = new Set<NeedItemRow>()
   // Si una fila de objeto (enlazada o nueva) cubre la nota: entonces no sale como nota.
   const asItem = (note: NeedNote): boolean => {
     const { name, detail } = noteItemName(note.label)
     const names = detail ? [{ name: note.label }, { name, detail }] : [{ name }]
     for (const candidate of names) {
       const key = needKey(candidate.name)
-      // Una nota que repite un objeto de la lista, con su misma cantidad, ya sale con su
-      // icono (la importación copió el texto de Torre y DofusDB trae los mismos objetos) y le
-      // deja su paréntesis. Si la cantidad difiere, la nota se queda para que se vea. Por id
-      // también: la nota puede nombrar con el nombre de DofusDB un objeto que Torre corrigió.
+      // Una nota que repite un objeto de la lista ya sale con su icono (la importación copió
+      // el texto de Torre y DofusDB trae los mismos objetos) y le deja su paréntesis. Si dice
+      // otra cantidad, la de Torre gana a la enlazada, como su nivel gana al de DofusDB: una
+      // sola fila, con la cantidad de la nota. Por id también: la nota puede nombrar con el
+      // nombre de DofusDB un objeto que Torre corrigió.
       const doc = named.get(key)
       const row = rowByName.get(key) ?? (doc && rowById.get(doc.id))
       if (row) {
         // Otro paréntesis para el mismo objeto: la nota se queda para que se vea.
         if (candidate.detail && row.detail && row.detail !== candidate.detail) return false
-        // Sin cantidad, la nota solo nombra el objeto: la fila la cubre. Una fila sin
-        // cantidad (de otra nota que no la decía) toma la de esta.
-        if (row.quantity == null) row.quantity = note.quantity
-        else if (note.quantity != null && row.quantity !== note.quantity) return false
+        if (note.quantity != null) {
+          // Dos notas del mismo objeto con cantidades que no casan: manda la primera y la
+          // otra se queda para que se vea. Solo la enlazada cede ante una nota.
+          if (byNote.has(row) && row.quantity != null && row.quantity !== note.quantity) {
+            return false
+          }
+          row.quantity = note.quantity
+          byNote.add(row)
+        }
         if (candidate.detail) row.detail = candidate.detail
         return true
       }
@@ -478,6 +486,7 @@ export function questHeaderProps(
         ...(candidate.detail && { detail: candidate.detail }),
       }
       neededShown.push(added)
+      byNote.add(added)
       rowById.set(doc.id, added)
       rowByName.set(key, added)
       rowByName.set(needKey(added.item.name), added)
@@ -488,6 +497,8 @@ export function questHeaderProps(
   const noteRows = noteLines(summary.needs?.notes).flatMap(({ note, inBlock }): NeedRow[] => {
     const repeated = (inBlock ? linkedByName : rowByName).get(needKey(note.label))
     if (note.quantity != null && repeated?.quantity === note.quantity) {
+      // Fuera de un bloque la nota dice la cantidad de la fila: otra que no case no la cambia.
+      if (!inBlock) byNote.add(repeated)
       return []
     }
     if (!inBlock && isItemNote(note) && asItem(note)) return []
