@@ -2,6 +2,7 @@ import { useId } from 'react'
 
 import { formatAmount } from '@/lib/guides/display'
 import type { QuestHeaderData } from '@/lib/guides/page'
+import type { TitleSegment } from '@/lib/site/title-links'
 
 import './game.css'
 import { ChevronIcon } from './icons'
@@ -60,12 +61,44 @@ function Amount({ value }: { value: number }) {
   return <b>{formatAmount(value)}</b>
 }
 
+/**
+ * El texto de una fila: entero como enlace si la fila es el título de una página publicada
+ * (href), con enlace solo en cada título que nombra la frase (segments), o sin enlaces.
+ */
+export function LinkedText({
+  label,
+  href,
+  segments,
+}: {
+  label: string
+  href?: string
+  segments?: TitleSegment[]
+}) {
+  if (href) return <a href={href}>{label}</a>
+  if (!segments) return label
+  return segments.map((segment, index) =>
+    segment.href ? (
+      <a key={index} href={segment.href}>
+        {segment.text}
+      </a>
+    ) : (
+      segment.text
+    ),
+  )
+}
+
 /** Las filas de Prerrequisitos: el libro de misión y el enlace a su guía, si está publicada. */
 export function PrerequisiteRows({ lines }: { lines: QuestFactsData['prerequisites'] }) {
   return lines.map((line) => (
     <li key={line.label} className="row">
       {line.quest && <IconWell icon="quest" />}
-      {line.href ? <a href={line.href}>{line.label}</a> : <span>{line.label}</span>}
+      {line.href ? (
+        <a href={line.href}>{line.label}</a>
+      ) : (
+        <span>
+          <LinkedText label={line.label} segments={line.segments} />
+        </span>
+      )}
     </li>
   ))
 }
@@ -240,7 +273,7 @@ export function QuestFacts({
                     <NoteSlot note={note} />
                     <span>
                       {note.quantity != null && <b>{s.quantity(note.quantity)} </b>}
-                      {note.href ? <a href={note.href}>{note.label}</a> : note.label}
+                      <LinkedText label={note.label} href={note.href} segments={note.segments} />
                     </span>
                   </li>
                 ))}
