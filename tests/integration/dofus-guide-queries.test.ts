@@ -27,6 +27,7 @@ async function cleanUp() {
   await payload.delete({ collection: 'npcs', where: { dofusId: { equals: 929201 } } })
   await payload.delete({ collection: 'dungeons', where: { dofusId: { equals: 929301 } } })
   await payload.delete({ collection: 'monsters', where: { dofusId: { equals: 929302 } } })
+  await payload.delete({ collection: 'items', where: { dofusId: { equals: 929401 } } })
   await payload.delete({ collection: 'media', where: { alt: { equals: 'Jefazo Dqprueba' } } })
 }
 
@@ -152,6 +153,11 @@ beforeAll(async () => {
     data: { dofusId: 929301, name: 'Antro de Prueba Dqjefe', bosses: [boss.id] },
   })
 
+  await payload.create({
+    collection: 'items',
+    data: { dofusId: 929401, name: 'Domakuro Dqprueba', iconId: null },
+  })
+
   const base = { level: 180, _status: 'published' as const }
   await payload.create({
     collection: 'dofus-guides',
@@ -161,6 +167,7 @@ beforeAll(async () => {
       slug: 'prueba-dq-abisal',
       order: 1,
       state: 'published',
+      rewards: needNote('1 x Domakuro Dqprueba.').text,
       needs: {
         groups: [
           { name: 'combates', rows: [needNote('Un par de combates.')] },
@@ -222,6 +229,11 @@ describe('readDofusGuide', () => {
     ])
     const found = data!.dungeonBosses.get('mazmorra jefazo dqprueba')
     expect(typeof found === 'object' && found?.id).toBe(ids.bossImage)
+  })
+
+  it('trae los objetos que nombran las líneas de Recompensas, por la clave de su nombre', async () => {
+    const data = await readDofusGuide(payload, 'prueba-dq-abisal')
+    expect([...data!.noteItems!.keys()]).toEqual(['domakuro dqprueba'])
   })
 
   it('una guía En preparación no tiene página para un visitante; sí en la vista previa', async () => {
