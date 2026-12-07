@@ -11,7 +11,7 @@ import { corrected, hiddenByTorre, type Correction } from '@/lib/game-data/corre
 import { mediaImageAsset } from '@/lib/media/image-asset'
 import type { Media, RichTextBlock } from '@/payload-types'
 
-import { formatThousands, neededItems } from './format'
+import { formatThousands, neededItems, QUEST_ITEM_SUPER_TYPE_ID } from './format'
 import type { NoteItemDoc } from '@/lib/achievements/page'
 
 import {
@@ -429,6 +429,9 @@ export function questHeaderProps(
     return [row]
   })
   const rowByName = new Map(neededShown.map((row) => [needKey(row.item.name), row]))
+  // Solo los enlazados: dentro de un bloque (opensBlock) se quita la nota que los repite, como
+  // antes, pero nunca un ingrediente porque otra nota ya lo sacara como objeto.
+  const linkedByName = new Map(rowByName)
   const named = new Map([...noteItems].map(([name, doc]) => [needKey(name), doc]))
   // Si una fila de objeto (enlazada o nueva) cubre la nota: entonces no sale como nota.
   const asItem = (note: NeedNote): boolean => {
@@ -444,13 +447,16 @@ export function questHeaderProps(
       const row = rowByName.get(key) ?? (doc && rowById.get(doc.id))
       if (row) {
         if (row.quantity !== note.quantity) return false
-        if (candidate.detail && !row.detail) row.detail = candidate.detail
+        // Otro paréntesis para el mismo objeto: la nota se queda para que se vea.
+        if (candidate.detail && row.detail && row.detail !== candidate.detail) return false
+        if (candidate.detail) row.detail = candidate.detail
         return true
       }
       // Una nota que nombra un objeto del juego que la guía no enlaza (el arroz que se
       // entrega en un diálogo, no como objetivo de DofusDB) sale como ese objeto, con su
       // icono, como en «Necesitarás en total». Uno que Torre ocultó se queda como nota.
-      if (!doc || hiddenByTorre(doc)) continue
+      // Un objeto de misión nunca sale en la lista, como en neededItems.
+      if (!doc || hiddenByTorre(doc) || doc.superTypeId === QUEST_ITEM_SUPER_TYPE_ID) continue
       const added: NeedItemRow = {
         item: gameItem(doc),
         quantity: note.quantity!,
@@ -468,7 +474,8 @@ export function questHeaderProps(
   const noteRows = lines(summary.needs?.notes).flatMap((line): NeedRow[] => {
     const note = needNote(line)
     inBlock ||= opensBlock(line)
-    if (note.quantity != null && rowByName.get(needKey(note.label))?.quantity === note.quantity) {
+    const repeated = (inBlock ? linkedByName : rowByName).get(needKey(note.label))
+    if (note.quantity != null && repeated?.quantity === note.quantity) {
       return []
     }
     if (!inBlock && isItemNote(note) && asItem(note)) return []

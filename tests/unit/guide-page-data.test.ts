@@ -364,6 +364,64 @@ describe('questHeaderProps', () => {
       })
     })
 
+    it('dentro de un bloque solo se quita la nota que repite un objeto enlazado, como antes', () => {
+      // El arroz de antes del bloque sale de una nota, no está enlazado: su ingrediente se
+      // queda en la receta. El Dofus Esmeralda enlazado con la misma cantidad se quita (#328).
+      expect(
+        header('50 x Arroz.\n1 x Varita pitusa (o la receta):\n50 x Arroz.\n1 x Dofus Esmeralda.'),
+      ).toEqual({
+        items: [
+          { item: { name: 'Dofus Esmeralda' }, quantity: 1 },
+          {
+            item: {
+              name: 'Arroz',
+              icon: { src: '/api/media/file/item-80.png', width: 128, height: 128 },
+            },
+            quantity: 50,
+          },
+        ],
+        notes: [
+          { quantity: 1, label: 'Varita pitusa (o la receta):', combat: false },
+          { quantity: 50, label: 'Arroz', combat: false },
+        ],
+      })
+    })
+
+    it('un objeto de misión que nombra una nota se queda como nota', () => {
+      const quest = new Map<string, NoteItemDoc>([
+        ['Carta sellada', item(9000, 'Carta sellada', 14)],
+      ])
+      const needs = questHeaderProps(
+        withNotes('1 x Carta sellada.'),
+        [],
+        null,
+        null,
+        new Map(),
+        quest,
+      ).needs
+      expect(needs).toEqual({
+        items: [{ item: { name: 'Dofus Esmeralda' }, quantity: 1 }],
+        notes: [{ quantity: 1, label: 'Carta sellada', combat: false }],
+      })
+    })
+
+    it('una segunda nota del mismo objeto con otro paréntesis se queda para que se vea', () => {
+      expect(header('1 x Varita pitusa (opcional).\n1 x Varita pitusa (para el paso 3).')).toEqual({
+        items: [
+          { item: { name: 'Dofus Esmeralda' }, quantity: 1 },
+          {
+            item: {
+              name: 'Varita pitusa',
+              icon: { src: '/api/media/file/item-81.png', width: 128, height: 128 },
+            },
+            quantity: 1,
+            detail: 'opcional',
+          },
+        ],
+        notes: [{ quantity: 1, label: 'Varita pitusa (para el paso 3)', combat: false }],
+      })
+    })
+
     it('un objeto ya enlazado que la nota escribe con otro nombre no sale dos veces', () => {
       // readNoteItems también encuentra un objeto por su nombre de DofusDB cuando Torre lo
       // corrigió: es el mismo objeto que la fila enlazada, con otro nombre.
