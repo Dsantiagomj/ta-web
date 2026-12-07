@@ -72,4 +72,10 @@ describe('titleLinks', () => {
       links.within('Toma de conciencia en curso', { except: '/toma-de-conciencia' }),
     ).toBeUndefined()
   })
+
+  it('isQuest dice si el enlace lleva a una guía de misión', () => {
+    expect(links.isQuest('/barnabe-en-el-espacio')).toBe(true)
+    expect(links.isQuest('/andaduras-felinas')).toBe(false)
+    expect(links.isQuest('/dofus-esmeralda')).toBe(false)
+  })
 })

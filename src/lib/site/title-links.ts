@@ -21,6 +21,8 @@ export interface TitleLinks {
   exact(text: string, options?: TitleLinkOptions): TitleLink | undefined
   /** La página de título más largo (dos palabras o más) que aparece entera en el texto. */
   within(text: string, options?: TitleLinkOptions): TitleLink | undefined
+  /** Si el enlace lleva a una guía de misión (la cabecera le pone el icono de misión). */
+  isQuest(href: string): boolean
 }
 
 /** El texto para comparar: sin acentos, mayúsculas, comillas ni puntuación. */
@@ -44,7 +46,11 @@ export function titleLinks(index: SearchIndex): TitleLinks {
     const key = titleKey(title)
     if (key && href.startsWith('/') && !byKey.has(key)) byKey.set(key, { title, href })
   }
-  for (const [title, slug] of index.guides) add(title, `/${slug}`)
+  const quests = new Set<string>()
+  for (const [title, slug] of index.guides) {
+    add(title, `/${slug}`)
+    quests.add(`/${slug}`)
+  }
   for (const [name, slug] of index.achievements ?? []) add(name, `/${slug}`)
   for (const [, name, href] of index.content ?? []) add(name, href)
 
@@ -52,6 +58,7 @@ export function titleLinks(index: SearchIndex): TitleLinks {
     link && link.href !== options?.except ? link : undefined
 
   return {
+    isQuest: (href) => quests.has(href),
     exact: (text, options) => allowed(byKey.get(titleKey(text)), options),
     within(text, options) {
       const words = titleKey(text).split(' ').filter(Boolean)

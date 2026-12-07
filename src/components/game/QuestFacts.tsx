@@ -162,7 +162,9 @@ export function RewardRows({
       ))}
       {rewards.notes.map((note) => (
         <li key={note} className="row">
-          <span>{note}</span>
+          <span>
+            {rewards.noteLinks?.[note] ? <a href={rewards.noteLinks[note]}>{note}</a> : note}
+          </span>
         </li>
       ))}
     </>
@@ -232,7 +234,7 @@ export function QuestFacts({
                     <NoteSlot note={note} />
                     <span>
                       {note.quantity != null && <b>{s.quantity(note.quantity)} </b>}
-                      {note.label}
+                      {note.href ? <a href={note.href}>{note.label}</a> : note.label}
                     </span>
                   </li>
                 ))}

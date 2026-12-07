@@ -9,6 +9,7 @@ import { ItemChip, ItemSlot } from '@/components/game/Item'
 import { GAME_ICONS } from '@/components/game/game-icons'
 import { IconWell } from '@/components/game/IconWell'
 import { PageEnhancements } from '@/components/game/PageEnhancements'
+import { QuestFacts } from '@/components/game/QuestFacts'
 import { QuestHeader } from '@/components/game/QuestHeader'
 import { QuestSteps } from '@/components/game/QuestSteps'
 import { TorreTips } from '@/components/game/TorreTips'
@@ -639,5 +640,29 @@ describe('PageEnhancements', () => {
     const markup = html(<PageEnhancements />)
     expect(markup).toMatch(/<dialog [^>]*aria-label="Imagen a pantalla completa"/)
     expect(markup).not.toMatch(/<dialog [^>]*\bopen\b/)
+  })
+})
+
+describe('QuestFacts: notas con enlace', () => {
+  it('una nota de Necesitarás y una de Recompensas con href se pintan como enlace, con su texto', () => {
+    const markup = html(
+      <QuestFacts
+        facts={{
+          prerequisites: [],
+          needs: {
+            items: [],
+            notes: [{ quantity: 2, label: 'Dofus moteado', combat: false, href: '/dofus-moteado' }],
+          },
+          rewards: {
+            items: [],
+            notes: ['Tinta espectacular'],
+            noteLinks: { 'Tinta espectacular': '/tinta' },
+          },
+        }}
+      />,
+    )
+    expect(markup).toContain('<a href="/dofus-moteado">Dofus moteado</a>')
+    expect(markup).toContain('<a href="/tinta">Tinta espectacular</a>')
+    expect(markup).toContain('<b>')
   })
 })

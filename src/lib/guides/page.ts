@@ -27,6 +27,7 @@ import {
 } from './need-notes'
 import type { GuideStart } from './step-nav'
 import { guideStrings } from './strings'
+import type { TitleLinks } from '@/lib/site/title-links'
 import type { LinkedLevelRewards, LinkedRewards, LinkedNeeds } from './summary'
 import { type TableBlockDoc, type TableView, tableView } from './table'
 
@@ -289,7 +290,7 @@ export interface AchievementPlace {
  * hueco el jefe de la mazmorra que nombra (boss) o, si no nombra una sola, el icono de
  * mazmorra, como «Necesitarás en total» de la página de logro (DESIGN.md, Quest header).
  */
-export type NeedRow = NeedNote & { dungeon?: true; boss?: ImageAsset }
+export type NeedRow = NeedNote & { dungeon?: true; boss?: ImageAsset; href?: string }
 
 /**
  * Un objeto de Necesitarás en la cabecera. detail: lo que su nota decía entre paréntesis
@@ -351,6 +352,8 @@ export interface QuestHeaderData {
      * DofusDB, las líneas de su texto.
      */
     notes: string[]
+    /** La página publicada que nombra una nota entera, por el texto de la nota. */
+    noteLinks?: Record<string, string>
   }
 }
 
@@ -369,8 +372,11 @@ export function questHeaderProps(
   place?: AchievementPlace | null,
   dungeonBosses: ReadonlyMap<string, Media> = new Map(),
   noteItems: ReadonlyMap<string, NoteItemDoc> = new Map(),
+  titles?: TitleLinks,
 ): QuestHeaderData {
   const quest = linkedQuest(guide)
+  // La guía nunca se enlaza a sí misma.
+  const own = { except: `/${guide.slug}` }
   const summary = guide.summary ?? {}
 
   const meta: QuestHeaderData['meta'] = {}
@@ -415,8 +421,11 @@ export function questHeaderProps(
   const prerequisites = lines(summary.prerequisites).map((line) => {
     const match = previous.find((candidate) => candidate.name === comparable(line))
     const label = rowText(line)
-    return match?.slug
-      ? { label, href: `/${match.slug}`, quest: true }
+    if (match?.slug) return { label, href: `/${match.slug}`, quest: true }
+    // Sin la misión previa de DofusDB: el título de una página publicada, entero o dentro de la línea.
+    const found = titles?.exact(line, own) ?? titles?.within(line, own)
+    return found
+      ? { label, href: found.href, quest: titles!.isQuest(found.href) }
       : { label, quest: Boolean(match) }
   })
 
@@ -479,13 +488,17 @@ export function questHeaderProps(
       return []
     }
     if (!inBlock && isItemNote(note) && asItem(note)) return []
-    if (!isDungeonNote(note.label)) return [note]
+    // Solo un título entero: dentro de una cantidad o una receta daría falsos enlaces.
+    const page = titles?.exact(note.label, own)
+    const linkedNote = page ? { ...note, href: page.href } : note
+    if (!isDungeonNote(note.label)) return [linkedNote]
     const boss = mediaImageAsset(dungeonBosses.get(needKey(note.label)))
-    return [{ ...note, dungeon: true, ...(boss && { boss }) }]
+    return [{ ...linkedNote, dungeon: true, ...(boss && { boss }) }]
   })
   const needs = { items: neededShown, notes: noteRows }
 
   const notes = lines(summary.rewardNotes).map(rowText)
+  const noteLinks = rewardNoteLinks(notes, titles, own.except)
   const levels = rewardLevels(guide)
   if (levels) {
     return {
@@ -493,7 +506,7 @@ export function questHeaderProps(
       ...(giver && { giver }),
       prerequisites,
       needs,
-      rewards: { levels, items: [], notes },
+      rewards: { levels, items: [], notes, ...noteLinks },
     }
   }
 
@@ -511,10 +524,24 @@ export function questHeaderProps(
           ...(kamas && { kamas }),
           items,
           notes,
+          ...noteLinks,
         }
       : { items: [], notes: lines(summary.rewards).map(rowText) }
 
   return { meta, ...(giver && { giver }), prerequisites, needs, rewards }
+}
+
+/** Las notas de Recompensas que son el título entero de una página publicada, con su enlace. */
+function rewardNoteLinks(
+  notes: string[],
+  titles: TitleLinks | undefined,
+  except: string,
+): { noteLinks?: Record<string, string> } {
+  const entries = notes.flatMap((note) => {
+    const page = titles?.exact(note, { except })
+    return page ? [[note, page.href] as const] : []
+  })
+  return entries.length > 0 ? { noteLinks: Object.fromEntries(entries) } : {}
 }
 
 type LexicalNode = { type?: string; value?: unknown; children?: LexicalNode[] }
