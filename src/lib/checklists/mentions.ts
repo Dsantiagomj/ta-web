@@ -2,7 +2,24 @@
 // página marca cada uno con su tipo y enlaza su página si la tiene. Código puro: la lectura
 // (src/lib/checklists/queries.ts) resuelve los nombres y la vista (page.ts) parte el texto.
 
+import type { TitleLinks } from '@/lib/site/title-links'
+
 export type MentionKind = 'quest' | 'achievement'
+
+/**
+ * El respaldo de un nombre citado que la lectura no resolvió (sin misión ni logro en DofusDB, o
+ * sin guía): la página publicada con ese título (src/lib/site/title-links.ts), nunca la propia.
+ */
+export interface TitleFallback {
+  titles?: TitleLinks
+  except?: string
+}
+
+/** La página publicada que se llama así: su enlace y qué es. */
+export function titlePage(name: string, fallback?: TitleFallback) {
+  const link = fallback?.titles?.exact(name, { except: fallback.except })
+  return link && { href: link.href, kind: fallback?.titles?.kindOf(link.href) ?? 'page' }
+}
 
 /** Lo que es un nombre citado: por tipo, el slug de su página publicada, o null sin ella. */
 export interface MentionTarget {
@@ -13,7 +30,8 @@ export interface MentionTarget {
 /** Un nombre citado que es misión o logro, con sus comillas aparte. */
 export interface MentionPart {
   text: string
-  kind: MentionKind
+  /** 'page': una página que no es misión ni logro (una guía de Dofus, una checklist): sin icono. */
+  kind: MentionKind | 'page'
   href?: string
   /** El texto ya dice el tipo justo antes («Logro «…»», «la misión «…»»): no se repite. */
   said?: boolean
@@ -61,6 +79,7 @@ export function mentionParts(
   text: string,
   mentions: Record<string, MentionTarget>,
   linked: Map<string, string> = new Map(),
+  fallback?: TitleFallback,
 ): (string | MentionPart)[] {
   const parts: (string | MentionPart)[] = []
   let cursor = 0
@@ -86,13 +105,18 @@ export function mentionParts(
       kind !== null &&
       (listed === kind || (kind === 'achievement' ? ACHIEVEMENT_BEFORE : QUEST_BEFORE).test(before))
     previous = { end, kind, said }
-    if (!kind) continue
-    const slug = kind === 'achievement' ? (target?.achievement ?? linked.get(name)) : target?.quest
+    // Con su misión o logro, el enlace de la lectura; si no lo tiene, o no es ninguno de los dos,
+    // la página publicada que se llama así.
+    const slug =
+      kind && (kind === 'achievement' ? (target?.achievement ?? linked.get(name)) : target?.quest)
+    const page = slug ? undefined : titlePage(name, fallback)
+    if (!kind && !page) continue
+    const shownKind = kind ?? page!.kind
     if (at > cursor) parts.push(text.slice(cursor, at))
     parts.push({
       text: raw,
-      kind,
-      ...(slug && { href: `/${slug}` }),
+      kind: shownKind,
+      ...(slug ? { href: `/${slug}` } : page && { href: page.href }),
       ...(said && { said }),
       open: match[0][0],
       close: match[0][match[0].length - 1],

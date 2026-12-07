@@ -16,13 +16,16 @@ export interface TitleLinkOptions {
   except?: string
 }
 
+/** Qué es la página: una guía de misión, un logro o cualquier otra (Dofus, checklist, página). */
+export type TitleKind = 'quest' | 'achievement' | 'page'
+
 export interface TitleLinks {
+  /** Qué es la página de ese enlace (la cabecera pone el icono de misión a una guía). */
+  kindOf(href: string): TitleKind | undefined
   /** La página cuyo título es el texto entero. */
   exact(text: string, options?: TitleLinkOptions): TitleLink | undefined
   /** La página de título más largo (dos palabras o más) que aparece entera en el texto. */
   within(text: string, options?: TitleLinkOptions): TitleLink | undefined
-  /** Si el enlace lleva a una guía de misión (la cabecera le pone el icono de misión). */
-  isQuest(href: string): boolean
 }
 
 /** El texto para comparar: sin acentos, mayúsculas, comillas ni puntuación. */
@@ -42,23 +45,23 @@ const MAX_WORDS = 14
  */
 export function titleLinks(index: SearchIndex): TitleLinks {
   const byKey = new Map<string, TitleLink>()
-  const add = (title: string, href: string) => {
+  const kinds = new Map<string, TitleKind>()
+  const add = (title: string, href: string, kind: TitleKind) => {
     const key = titleKey(title)
-    if (key && href.startsWith('/') && !byKey.has(key)) byKey.set(key, { title, href })
+    if (key && href.startsWith('/') && !byKey.has(key)) {
+      byKey.set(key, { title, href })
+      if (!kinds.has(href)) kinds.set(href, kind)
+    }
   }
-  const quests = new Set<string>()
-  for (const [title, slug] of index.guides) {
-    add(title, `/${slug}`)
-    quests.add(`/${slug}`)
-  }
-  for (const [name, slug] of index.achievements ?? []) add(name, `/${slug}`)
-  for (const [, name, href] of index.content ?? []) add(name, href)
+  for (const [title, slug] of index.guides) add(title, `/${slug}`, 'quest')
+  for (const [name, slug] of index.achievements ?? []) add(name, `/${slug}`, 'achievement')
+  for (const [, name, href] of index.content ?? []) add(name, href, 'page')
 
   const allowed = (link: TitleLink | undefined, options?: TitleLinkOptions) =>
     link && link.href !== options?.except ? link : undefined
 
   return {
-    isQuest: (href) => quests.has(href),
+    kindOf: (href) => kinds.get(href),
     exact: (text, options) => allowed(byKey.get(titleKey(text)), options),
     within(text, options) {
       const words = titleKey(text).split(' ').filter(Boolean)

@@ -8,6 +8,8 @@ import {
   type AchievementPageData,
   type NoteItemDoc,
 } from '@/lib/achievements/page'
+import type { SearchIndex } from '@/lib/search/guide-index'
+import { titleLinks } from '@/lib/site/title-links'
 import { questNeeds } from '@/lib/dofusdb/quest-needs'
 import { questStages } from '@/lib/dofusdb/quest-stages'
 import type { RawQuest } from '@/lib/dofusdb/types'
@@ -996,5 +998,31 @@ describe('un logro con vías (El monárquico, Agricultura o alquimia)', () => {
 
   it('una página sin vías no cambia', () => {
     expect(achievementPageView(data()).paths).toEqual([])
+  })
+})
+
+describe('achievementPageView: una fila de Torre sin guía enlaza la página que se llama así', () => {
+  const titles = titleLinks({
+    guides: [
+      ['El cazador cazado.', 'el-cazador-cazado', null, 25],
+      ['Esto hace aguas', 'otra-aguas', null, 15],
+    ],
+    achievements: [['La ocasión hace al ladrón', 'la-ocasion-hace-al-ladron', 'Astrub', 10]],
+  } as SearchIndex)
+  const cards = (extra: Partial<AchievementPageData> = {}) =>
+    achievementPageView({ ...data(), titles, ...extra }).quests
+
+  it('una fila sin enlace cuyo nombre es el título de una página publicada la enlaza', () => {
+    expect(cards()[2]).toMatchObject({ title: 'El cazador cazado', href: '/el-cazador-cazado' })
+  })
+
+  it('una fila que ya enlaza su guía conserva su enlace', () => {
+    expect(cards()[0]).toMatchObject({ title: 'Esto hace aguas', href: '/esto-hace-aguas' })
+  })
+
+  it('una fila no enlaza la propia página del logro', () => {
+    const quests = [{ name: 'La ocasión hace al ladrón', quests: [quest(9, 'X', 1)] }]
+    const [card] = achievementPageView({ ...data({ quests }), titles }).quests
+    expect(card!.href).toBeUndefined()
   })
 })

@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest'
+
+import type { SearchIndex } from '@/lib/search/guide-index'
+import { withTitleLinks } from '@/lib/site/rich-title-links'
+import { titleLinks } from '@/lib/site/title-links'
+
+const titles = titleLinks({
+  guides: [
+    ['Paseo por el bosque', 'paseo-por-el-bosque', null, 50],
+    ['Dofus Esmeralda', 'guia-mision-dofus-esmeralda', null, 100],
+  ],
+} as SearchIndex)
+
+const text = (value: string, format = 0) => ({ type: 'text', text: value, format, version: 1 })
+const paragraph = (...children: unknown[]) => ({ type: 'paragraph', version: 1, children })
+const root = (...children: unknown[]) => ({ root: { type: 'root', version: 1, children } })
+const firstChildren = (state: unknown) =>
+  (state as { root: { children: { children: unknown[] }[] } }).root.children[0]!.children
+
+describe('withTitleLinks: texto rico', () => {
+  it('un nodo de texto que es entero el título de una página publicada pasa a enlace', () => {
+    const state = root(paragraph(text('Paseo por el bosque', 1)))
+    expect(firstChildren(withTitleLinks(state, titles))).toEqual([
+      {
+        type: 'link',
+        version: 1,
+        fields: { url: '/paseo-por-el-bosque', linkType: 'custom', newTab: false },
+        children: [text('Paseo por el bosque', 1)],
+      },
+    ])
+  })
+
+  it('un título dentro de una frase no se enlaza', () => {
+    const state = root(paragraph(text('Ve a Paseo por el bosque y sigue')))
+    expect(withTitleLinks(state, titles)).toBe(state)
+  })
+
+  it('un texto que ya está dentro de un enlace conserva su destino', () => {
+    const link = {
+      type: 'link',
+      version: 1,
+      fields: { url: 'https://example.com', linkType: 'custom' },
+      children: [text('Dofus Esmeralda')],
+    }
+    const state = root(paragraph(link))
+    expect(withTitleLinks(state, titles)).toBe(state)
+  })
+
+  it('una página no se enlaza a sí misma', () => {
+    const state = root(paragraph(text('Paseo por el bosque')))
+    expect(withTitleLinks(state, titles, { except: '/paseo-por-el-bosque' })).toBe(state)
+  })
+
+  it('con espacios alrededor, los espacios quedan fuera del enlace', () => {
+    const state = root(paragraph(text(' Dofus Esmeralda ')))
+    const [before, link, after] = firstChildren(withTitleLinks(state, titles)) as { type: string }[]
+    expect([before, link!.type, after]).toEqual([text(' '), 'link', text(' ')])
+  })
+})

@@ -11,6 +11,7 @@ import { gameItem, needNote, type NeedNote, type QuestHeaderData } from '@/lib/g
 import { isDungeonNote, needKey, noteKey } from '@/lib/guides/need-notes'
 import type { LinkedNeeds } from '@/lib/guides/summary'
 import { mediaImageAsset } from '@/lib/media/image-asset'
+import type { TitleLinks } from '@/lib/site/title-links'
 import type { Media } from '@/payload-types'
 
 export { isDungeonNote, needKey } from '@/lib/guides/need-notes'
@@ -133,6 +134,11 @@ export interface AchievementPageData {
    * de él no lo trae: sin fondo.
    */
   zoneBackground?: ImageAsset | null
+  /**
+   * Los títulos de lo publicado: una fila de Torre sin enlace enlaza la página que se llama así
+   * (src/lib/site/title-links.ts). Se añade al pintar, no viene de la caché.
+   */
+  titles?: TitleLinks
   /** El origen público del sitio, para el JSON-LD. */
   siteUrl: string
 }
@@ -541,6 +547,23 @@ export function questCards(
   })
 }
 
+/**
+ * Las mismas tarjetas, y la que no tiene enlace lo toma de la página publicada que se llama como
+ * ella (sin el «:» ni el «.» finales); nunca la propia página. Las que ya enlazan no cambian.
+ */
+export function linkCardTitles<T extends { title: string; href?: string; kind?: string }>(
+  cards: T[],
+  titles: TitleLinks | undefined,
+  except: string,
+): T[] {
+  if (!titles) return cards
+  return cards.map((card) => {
+    if (card.href || card.kind === 'link') return card
+    const link = titles.exact(card.title, { except })
+    return link ? { ...card, href: link.href } : card
+  })
+}
+
 /** «Niveles 15 a 25» de unas tarjetas, o nada. */
 export const cardLevels = (cards: QuestCard[]) => levelRange(cards.map((card) => card.level))
 
@@ -695,9 +718,18 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
     notes: [],
   }
 
-  const quests = questCards(split.common, guideByQuest, data.givers)
+  const self = `/${page.slug}`
+  const quests = linkCardTitles(
+    questCards(split.common, guideByQuest, data.givers),
+    data.titles,
+    self,
+  )
   const paths = split.paths.map((path): QuestPath => {
-    const cards = questCards(path.rows, guideByQuest, data.givers, split.common.length + 1)
+    const cards = linkCardTitles(
+      questCards(path.rows, guideByQuest, data.givers, split.common.length + 1),
+      data.titles,
+      self,
+    )
     const pathLevels = levelRange(cards.map((card) => card.level))
     return {
       name: path.name,

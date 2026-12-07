@@ -3,7 +3,7 @@
 // icono y la guía que enlaza. Código puro: queries.ts resuelve los nombres citados y page.ts se
 // los pasa.
 
-import { quotedNames, type MentionTarget } from './mentions'
+import { quotedNames, titlePage, type MentionTarget, type TitleFallback } from './mentions'
 import { checklistPageStrings as s } from './strings'
 
 /** El texto de Torre partido para la tarjeta. */
@@ -104,11 +104,20 @@ const at = (text: string, name: string) =>
   text.search(new RegExp(`(?<!\\p{L})${escape(name)}(?!\\p{L})`, 'iu'))
 
 /** La página de un nombre citado: la de su logro primero, luego la guía de su misión. */
-function pageOf(names: string[], mentions: Record<string, MentionTarget>): string | undefined {
+function pageOf(
+  names: string[],
+  mentions: Record<string, MentionTarget>,
+  fallback?: TitleFallback,
+): string | undefined {
   for (const name of names) {
     const target = mentions[name]
     const slug = target?.achievement || target?.quest
     if (slug) return `/${slug}`
+  }
+  // Ninguno tiene guía ni logro conocidos: la página publicada que se llama como uno de ellos.
+  for (const name of names) {
+    const page = titlePage(name, fallback)
+    if (page) return page.href
   }
   return undefined
 }
@@ -121,9 +130,10 @@ function pageOf(names: string[], mentions: Record<string, MentionTarget>): strin
 export function prerequisiteLook(
   text: string,
   mentions: Record<string, MentionTarget>,
+  fallback?: TitleFallback,
 ): PrerequisiteLook {
   const names = quotedNames([text])
-  const href = pageOf(names, mentions)
+  const href = pageOf(names, mentions, fallback)
   const withHref = (icon: PrerequisiteIcon): PrerequisiteLook => ({ icon, ...(href && { href }) })
 
   if (QUEST_WORD.test(text)) return withHref({ kind: 'quest' })

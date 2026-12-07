@@ -73,9 +73,10 @@ describe('titleLinks', () => {
     ).toBeUndefined()
   })
 
-  it('isQuest dice si el enlace lleva a una guía de misión', () => {
-    expect(links.isQuest('/barnabe-en-el-espacio')).toBe(true)
-    expect(links.isQuest('/andaduras-felinas')).toBe(false)
-    expect(links.isQuest('/dofus-esmeralda')).toBe(false)
+  it('dice qué es la página de un enlace: misión, logro u otra', () => {
+    expect(links.kindOf('/barnabe-en-el-espacio')).toBe('quest')
+    expect(links.kindOf('/andaduras-felinas')).toBe('achievement')
+    expect(links.kindOf('/checklist-silvestre')).toBe('page')
+    expect(links.kindOf('/no-existe')).toBeUndefined()
   })
 })

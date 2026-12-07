@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import type { SearchIndex } from '@/lib/search/guide-index'
+import { titleLinks } from '@/lib/site/title-links'
 import { prerequisiteLook, prerequisiteParts } from '@/lib/checklists/prerequisite-card'
 
 describe('prerequisiteParts: el texto de Torre, partido sin cambiar lo que dice', () => {
@@ -134,5 +136,37 @@ describe('prerequisiteLook: el icono y la guía de un prerrequisito', () => {
 
   it('lo que no reconoce lleva la marca de misión', () => {
     expect(prerequisiteLook('Nivel mínimo 150', {})).toEqual({ icon: { kind: 'quest' } })
+  })
+})
+
+describe('prerequisiteLook: nombres que son una página publicada', () => {
+  const titles = titleLinks({
+    guides: [['Dos alientos, una inspiración', 'dos-alientos-una-inspiracion', null, 50]],
+  } as SearchIndex)
+
+  it('un nombre citado sin misión ni logro en DofusDB enlaza su página por el título', () => {
+    expect(
+      prerequisiteLook('Isla de Moon: "Dos alientos, una inspiración".', {}, { titles }).href,
+    ).toBe('/dos-alientos-una-inspiracion')
+  })
+
+  it('el enlace de la misión conocida no cambia', () => {
+    const mentions = { 'Dos alientos, una inspiración': { quest: 'la-mia' } }
+    expect(prerequisiteLook('"Dos alientos, una inspiración"', mentions, { titles }).href).toBe(
+      '/la-mia',
+    )
+  })
+
+  it('no se enlaza a sí misma', () => {
+    expect(
+      prerequisiteLook(
+        '"Dos alientos, una inspiración"',
+        {},
+        {
+          titles,
+          except: '/dos-alientos-una-inspiracion',
+        },
+      ).href,
+    ).toBeUndefined()
   })
 })

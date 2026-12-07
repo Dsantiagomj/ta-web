@@ -16,6 +16,7 @@ import { legacyRoute, type LegacyRoute } from '@/lib/site/legacy'
 import { fold } from '@/lib/text/fold'
 import type { Checklist, DofusGuide, Media, Quest } from '@/payload-types'
 
+import type { TitleLinks } from '@/lib/site/title-links'
 import { guideParts, mentionParts, type MentionPart, type MentionTarget } from './mentions'
 import { openStops } from './open-stops'
 import {
@@ -57,6 +58,11 @@ export interface ChecklistData {
   questGraph: Record<number, QuestNode>
   /** Todas las checklists: «Hecha en la checklist del Dofus X». */
   checklists: ChecklistName[]
+  /**
+   * Los títulos de lo publicado: un nombre citado que la lectura no resolvió enlaza la página que
+   * se llama así (src/lib/site/title-links.ts). Se añade al pintar, no viene de la caché.
+   */
+  titles?: TitleLinks
   siteUrl: string
   /** Solo en una checklist de almas (el Ocre): lo que pinta su página (souls.ts). */
   souls?: SoulsReadData
@@ -525,6 +531,8 @@ function flatObjectives(stages: Quest['stages'], names: ObjectiveNames) {
 
 export function checklistView(data: ChecklistData): ChecklistView {
   const { checklist } = data
+  // Sin enlazarse a sí misma.
+  const titleFallback = { titles: data.titles, except: `/${checklist.slug}` }
   const island = islandData(data)
   const rawSteps = checklist.steps ?? []
   const numberOf = new Map(rawSteps.map((step, index) => [step.stepId ?? '', index + 1]))
@@ -632,7 +640,7 @@ export function checklistView(data: ChecklistData): ChecklistView {
           kind: segment.kind,
           parts: guideSlug
             ? guideParts(segment.text, guideSlug)
-            : mentionParts(segment.text, data.mentions, links),
+            : mentionParts(segment.text, data.mentions, links, titleFallback),
         }
       }),
       hasStop: Boolean(stop),
@@ -691,7 +699,7 @@ export function checklistView(data: ChecklistData): ChecklistView {
   const egg = image(dofusEgg(guide))
   const groups = (checklist.prerequisites?.groups ?? []).flatMap((group) => {
     const rows = (group.rows ?? []).map(({ key, text }): PrerequisiteRowView => {
-      const { icon, href } = prerequisiteLook(text, data.mentions)
+      const { icon, href } = prerequisiteLook(text, data.mentions, titleFallback)
       const art =
         icon.kind === 'achievement' ? image(data.achievementIcons?.[icon.name]) : undefined
       return {
