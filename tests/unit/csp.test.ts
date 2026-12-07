@@ -97,6 +97,22 @@ describe('contentSecurityPolicy en producción', () => {
 })
 
 describe('contentSecurityPolicy según el entorno', () => {
+  it('una variable mal escrita no añade directivas: un ; o una , en el host la deja fuera', () => {
+    const clean = [...directives(contentSecurityPolicy(PRODUCTION)).keys()]
+    for (const env of [
+      { MEDIA_BASE_URL: 'https://a.com;sandbox' },
+      { MEDIA_BASE_URL: 'https://a.com,b.com' },
+      { UMAMI_HOST: 'https://u;sandbox.com' },
+      { SENTRY_DSN: 'https://clave@o0.ingest.sentry.io;sandbox/4510' },
+    ]) {
+      const policy = contentSecurityPolicy({ ...PRODUCTION, ...env })
+      expect([...directives(policy).keys()], JSON.stringify(env)).toEqual(
+        clean.filter((name) => !('SENTRY_DSN' in env && name === 'report-uri')),
+      )
+      expect(policy, JSON.stringify(env)).not.toMatch(/sandbox|b\.com/)
+    }
+  })
+
   it('sin Umami, connect-src es solo lo propio', () => {
     const policy = contentSecurityPolicy({ ...PRODUCTION, UMAMI_HOST: '', UMAMI_WEBSITE_ID: '' })
     expect(directives(policy).get('connect-src')).toBe("'self'")
