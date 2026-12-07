@@ -12,6 +12,7 @@ export type Category =
   | 'enlace-redireccion'
   | 'enlace-roto'
   | 'enlace-location-doble'
+  | 'sin-comprobar'
 
 export interface AuditRow {
   categoria: Category
@@ -231,7 +232,7 @@ export function findOffsiteLinks(
       if (sitemapPaths.has(target) || sitemapPaths.has(raw) || sitemapPaths.has(url.pathname))
         continue
       if (SKIPPED_PREFIXES.some((p) => target === p || target.startsWith(`${p}/`))) continue
-      found.push({ page: page.path, text: link.text, href: link.href, target: url.pathname })
+      found.push({ page: page.path, text: link.text, href: link.href, target: raw })
     }
   }
   return found
@@ -293,6 +294,7 @@ const LABELS: Record<Category, string> = {
   'enlace-redireccion': 'Enlaces que pasan por una redirección',
   'enlace-roto': 'Enlaces rotos (404/410)',
   'enlace-location-doble': 'Redirecciones con la cabecera location duplicada',
+  'sin-comprobar': 'Enlaces sin comprobar (sin respuesta)',
 }
 
 export function summary(rows: AuditRow[], pages: number): string {

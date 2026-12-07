@@ -40,21 +40,28 @@ await mkdir(out, { recursive: true })
 const cacheDir = join(out, 'html')
 if (!cache) await rm(cacheDir, { recursive: true, force: true })
 
-const sitemap = await readSitemap(base)
+let sitemap: string[]
+try {
+  sitemap = await readSitemap(base)
+} catch (error) {
+  // Un informe, no una puerta: sin sitemap no hay nada que rastrear, y lo dice.
+  console.log(`No se pudo leer el sitemap de ${base}: ${(error as Error).message}`)
+  process.exit(0)
+}
 const paths = sitemap.slice(0, limit)
 console.log(`Rastreando ${paths.length} de ${sitemap.length} páginas de ${base}…`)
 
 // Cada página se baja, se analiza y se suelta: solo queda lo extraído, no el HTML.
 const parse = createParser()
 const pages: PageFacts[] = []
-let failed = 0
+let failedPages = 0
 await pool(paths, async (path) => {
   const html = await fetchPage(base, path, cache ? cacheDir : undefined)
-  if (html === undefined) failed++
+  if (html === undefined) failedPages++
   else pages.push(extractPage(parse(html), path))
 })
 pages.sort((a, b) => a.path.localeCompare(b.path))
-if (failed) console.log(`${failed} páginas no se pudieron bajar.`)
+if (failedPages) console.log(`${failedPages} páginas no se pudieron bajar.`)
 
 const rows: AuditRow[] = findUnlinked(pages)
 
@@ -65,8 +72,9 @@ const resolved = new Map<string, ReturnType<typeof classifyTarget>>()
 await pool(targets, async (target) => {
   try {
     resolved.set(target, classifyTarget(await resolveTarget(base, target)))
-  } catch {
-    failed++
+  } catch (error) {
+    // Sin respuesta: va al CSV y al resumen como «sin comprobar», no desaparece.
+    resolved.set(target, { categoria: 'sin-comprobar', contexto: (error as Error).message })
   }
 })
 for (const link of offsite) {

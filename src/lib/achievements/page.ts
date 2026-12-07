@@ -549,8 +549,9 @@ export function questCards(
 }
 
 /**
- * Las mismas tarjetas, y la que no tiene enlace lo toma de la página publicada que se llama como
- * ella (sin el «:» ni el «.» finales); nunca la propia página. Las que ya enlazan no cambian.
+ * Las mismas tarjetas, y la que no tiene enlace lo toma de la guía de misión publicada que se
+ * llama como ella (sin el «:» ni el «.» finales); nunca la propia página. Las que ya enlazan no
+ * cambian.
  */
 export function linkCardTitles<T extends { title: string; href?: string; kind?: string }>(
   cards: T[],
@@ -560,8 +561,9 @@ export function linkCardTitles<T extends { title: string; href?: string; kind?: 
   if (!titles) return cards
   return cards.map((card) => {
     if (card.href || card.kind === 'link') return card
+    // Solo una guía de misión: un logro o una guía de Dofus homónimos no son esa misión.
     const link = titles.exact(card.title, { except })
-    return link ? { ...card, href: link.href } : card
+    return link && titles.kindOf(link.href) === 'quest' ? { ...card, href: link.href } : card
   })
 }
 
@@ -672,6 +674,8 @@ function ownPrerequisites(
     if (!label) return []
     const guide = populated(row.guide)
     if (guide) return [{ label, href: `/${guide.slug}`, quest: true }]
+    // Con una guía elegida sin publicar, la fila espera a esa guía: no se busca otra.
+    if (row.guide != null) return [{ label, quest: true }]
     // Sin guía elegida: la página publicada que nombra la fila, entera o dentro de ella.
     const found = titles?.exact(label, own) ?? titles?.within(label, own)
     if (found) return [{ label, href: found.href, quest: titles?.kindOf(found.href) === 'quest' }]

@@ -1020,6 +1020,13 @@ describe('achievementPageView: una fila de Torre sin guía enlaza la página que
     expect(cards()[0]).toMatchObject({ title: 'Esto hace aguas', href: '/esto-hace-aguas' })
   })
 
+  it('una fila solo enlaza una guía de misión, no un logro ni otra página con su nombre', () => {
+    const quests = [{ name: 'La ocasión hace al ladrón', quests: [quest(9, 'X', 1)] }]
+    const page = { ...data({ quests }).page, slug: 'otro-logro' }
+    const [card] = achievementPageView({ ...data({ quests }), page, titles }).quests
+    expect(card!.href).toBeUndefined()
+  })
+
   it('una fila no enlaza la propia página del logro', () => {
     const quests = [{ name: 'La ocasión hace al ladrón', quests: [quest(9, 'X', 1)] }]
     const [card] = achievementPageView({ ...data({ quests }), titles }).quests
@@ -1055,6 +1062,14 @@ describe('achievementPageView: la ficha enlaza lo que nombra una página publica
       { label: 'Bienvenido a Frigost en curso', href: '/bienvenido-a-frigost', quest: true },
       { label: 'Nivel 50', quest: false },
     ])
+  })
+
+  it('un prerrequisito con una guía elegida sin publicar no toma otra página', () => {
+    const view = achievementPageView({
+      ...data({ prerequisites: [{ text: 'Bienvenido a Frigost', guide: 77 }] }),
+      titles,
+    })
+    expect(view.facts.prerequisites).toEqual([{ label: 'Bienvenido a Frigost', quest: true }])
   })
 
   it('un prerrequisito con su guía enlazada no cambia', () => {

@@ -93,7 +93,13 @@ describe('findOffsiteLinks y classifyTarget', () => {
 
   it('devuelve solo los enlaces del sitio que no están en el sitemap', () => {
     const links = findOffsiteLinks([g], new Set(['/la-guia']), base)
-    expect(links).toEqual([{ page: '/la-guia', text: 'Viejo', href: '/viejo/', target: '/viejo/' }])
+    expect(links).toEqual([{ page: '/la-guia', text: 'Viejo', href: '/viejo/', target: '/viejo' }])
+  })
+
+  it('/x y /x/ son el mismo destino', () => {
+    const page = guide('<a href="/viejo/">Uno</a><a href="/viejo">Dos</a>')
+    const targets = findOffsiteLinks([page], new Set(['/la-guia']), base).map((l) => l.target)
+    expect(new Set(targets)).toEqual(new Set(['/viejo']))
   })
 
   it('clasifica redirección, roto y location duplicada', () => {
@@ -128,5 +134,10 @@ describe('toCsv y summary', () => {
     expect(text).toContain('3 páginas')
     expect(text).toContain('Nombres entre «…» sin enlazar: 1')
     expect(text).toContain('Enlaces rotos (404/410): 0')
+  })
+
+  it('cuenta los destinos que no respondieron', () => {
+    const unchecked = [{ ...rows[0]!, categoria: 'sin-comprobar' as const }]
+    expect(summary(unchecked, 1)).toContain('Enlaces sin comprobar (sin respuesta): 1')
   })
 })

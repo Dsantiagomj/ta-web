@@ -84,6 +84,13 @@ describe('resolveSiteLink', () => {
     )
   })
 
+  it('un archivo en la raíz (/algo.pdf, /favicon.ico) no es una página: se deja tal cual', () => {
+    expect(resolveSiteLink('/algo.pdf', live)).toBe('/algo.pdf')
+    expect(resolveSiteLink('https://www.torrentearcano.com/favicon.ico', live)).toBe(
+      'https://www.torrentearcano.com/favicon.ico',
+    )
+  })
+
   it('una URL que aquí responde 410 tampoco es un enlace', () => {
     expect(resolveSiteLink('https://www.torrentearcano.com/cart', live)).toBeNull()
     expect(resolveSiteLink('/frambuesa', live)).toBeNull()
