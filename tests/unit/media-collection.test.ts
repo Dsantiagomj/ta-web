@@ -12,8 +12,12 @@ function field(name: string, fields: Field[] = Media.fields): Field {
 
 describe('colección media', () => {
   it('guarda el texto alternativo y los créditos, traducibles', () => {
-    expect(field('alt')).toMatchObject({ type: 'text', required: true, localized: true })
+    expect(field('alt')).toMatchObject({ type: 'text', localized: true })
     expect(field('credits')).toMatchObject({ type: 'text', localized: true })
+  })
+
+  it('el texto alternativo es opcional: una captura se sube sin describirla (Torre, 2026-12-07)', () => {
+    expect(field('alt')).not.toHaveProperty('required', true)
   })
 
   it('genera las variantes AVIF y WebP al subir el archivo, no al pedirlo', () => {

@@ -768,7 +768,7 @@ export function guideContent(
             kind: 'image',
             key,
             image,
-            alt: block.image.alt ?? '',
+            alt: block.image.alt?.trim() || caption || guide.title,
             ...(caption && { caption }),
             priority,
           },

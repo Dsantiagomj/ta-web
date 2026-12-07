@@ -65,10 +65,11 @@ export const Media: CollectionConfig = {
   },
   fields: [
     {
+      // Opcional (Torre, 2026-12-07): describir cada captura frenaba subir una guía. Vacío,
+      // la guía usa el pie o su título (src/lib/guides/page.ts, guideContent).
       name: 'alt',
       label: 'Texto alternativo',
       type: 'text',
-      required: true,
       localized: true,
       admin: { description: panelStrings.media.altDescription },
     },
