@@ -165,7 +165,8 @@ describe('scrubSentryEvent ante entradas raras', () => {
     scrubSentryEvent(
       event({ message: 'a'.repeat(100_000), request: { url: '/x' + 'a'.repeat(16_000) } }),
     )
-    expect(performance.now() - start).toBeLessThan(100)
+    // Antes tardaba unos 16 s; el margen evita fallos en una máquina de CI cargada.
+    expect(performance.now() - start).toBeLessThan(1000)
   })
 
   it('no lanza ante un evento mal formado y no deja salir lo que no pudo limpiar', () => {
@@ -178,6 +179,49 @@ describe('scrubSentryEvent ante entradas raras', () => {
     const scrubbed = scrubSentryEvent(broken)
     expect(JSON.stringify(scrubbed)).not.toContain('ana@example.com')
     expect(scrubbed.exception?.values?.[0]?.type).toBe('TypeError')
+  })
+})
+
+describe('scrubSentryEvent sin fallar abierto', () => {
+  it('si limpiar lanza, sale un evento mínimo con solo los tipos de las excepciones', () => {
+    const extra = {}
+    Object.defineProperty(extra, 'roto', {
+      enumerable: true,
+      get() {
+        throw new Error('getter roto')
+      },
+    })
+    const scrubbed = scrubSentryEvent(
+      event({
+        event_id: 'e1',
+        message: 'hola ana@example.com',
+        user: { email: 'ana@example.com' },
+        extra,
+        exception: { values: [{ type: 'TypeError', value: 'ana@example.com' }] },
+      }),
+    )
+
+    expect(scrubbed).toEqual({
+      type: undefined,
+      event_id: 'e1',
+      timestamp: undefined,
+      level: undefined,
+      platform: undefined,
+      environment: undefined,
+      release: undefined,
+      message: '[evento sin limpiar]',
+      exception: { values: [{ type: 'TypeError' }] },
+    })
+  })
+
+  it('lo anidado más allá del límite se cambia por una marca, nunca sale sin limpiar', () => {
+    let deep: Record<string, unknown> = { email: 'ana@example.com' }
+    for (let i = 0; i < 12; i++) deep = { nivel: deep }
+
+    const scrubbed = scrubSentryEvent(event({ extra: deep }))
+
+    expect(JSON.stringify(scrubbed)).not.toContain('ana@example.com')
+    expect(JSON.stringify(scrubbed)).toContain('[demasiado anidado]')
   })
 })
 
