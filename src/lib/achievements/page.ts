@@ -356,14 +356,13 @@ const sum = (quantities: Iterable<number>) => {
 
 /**
  * Lo que pide cada guía de un objeto. Si la guía lo enlaza y además lo escribe en una nota
- * («25 x Esquíritu majestuoso.» en La última piedra, que enlaza 25), es la misma petición:
- * cuenta la mayor de las dos, nunca las dos sumadas.
+ * («25 x Esquíritu majestuoso.» en La última piedra, que enlaza 25), es la misma petición, y
+ * la que vale es la de Torre: la nota gana a la enlazada, sea mayor o menor («35 x Belladona.»
+ * cuando DofusDB enlaza 70), como en la cabecera de la guía. Nunca las dos sumadas.
  */
 function guideAsks(tally: ItemTally): number[] {
   const guides = new Set([...tally.linked.keys(), ...tally.noted.keys()])
-  return [...guides].map((guide) =>
-    Math.max(tally.linked.get(guide) ?? 0, tally.noted.get(guide) ?? 0),
-  )
+  return [...guides].map((guide) => tally.noted.get(guide) ?? tally.linked.get(guide) ?? 0)
 }
 
 /**
