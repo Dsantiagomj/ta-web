@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import type { NoteItemDoc } from '@/lib/achievements/page'
 import {
   countParts,
   dofusGuideView,
@@ -1153,5 +1154,106 @@ describe('dofusGuideView: la ficha enlaza los títulos que nombra una frase', ()
     expect(links(first!.text)).toEqual(['/los-totems-de-maimane'])
     expect(links(single!.text)).toEqual([])
     expect(links(counted!.text)).toEqual([])
+  })
+})
+
+describe('dofusGuideView: las recompensas con objetos', () => {
+  const paragraph = (value: string) => ({
+    type: 'paragraph',
+    format: '',
+    indent: 0,
+    version: 1,
+    children: [{ type: 'text', text: value, format: 0, version: 1 }],
+  })
+  const bullets = (...items: string[]) => ({
+    type: 'list',
+    listType: 'bullet',
+    tag: 'ul',
+    version: 1,
+    children: items.map((value, index) => ({
+      type: 'listitem',
+      value: index + 1,
+      version: 1,
+      children: [{ type: 'text', text: value, format: 0, version: 1 }],
+    })),
+  })
+  const rich = (...children: object[]): RichTextState =>
+    ({
+      root: { type: 'root', direction: null, format: '', indent: 0, version: 1, children },
+    }) as RichTextState
+  const texts = (state: RichTextState | null) =>
+    JSON.stringify(state)
+      .match(/"text":"([^"]*)"/g)
+      ?.map((match) => match.slice(8, -1)) ?? []
+  const noteItems = new Map<string, NoteItemDoc>([
+    ['Domakuro', { id: 1, name: 'Domakuro', image: media(31, 'domakuro') }],
+    ['Dofus Esmeralda', { id: 2, name: 'Dofus Esmeralda' }],
+    ['Pepita', { id: 3, name: 'Pepita', correction: { hidden: true } }],
+  ])
+  const view = (
+    rewards: RichTextState | null,
+    extra: Partial<DofusGuideData> = {},
+    slug = 'dofus-abisal',
+  ) =>
+    dofusGuideView({
+      ...data({ rewards, slug }),
+      noteItems,
+      ...extra,
+    })
+
+  it('S6: una línea de Recompensas que nombra un objeto sale como ese objeto, con su icono y cantidad', () => {
+    const result = view(rich(paragraph('1 x Domakuro.'), paragraph('Un título.')))
+    expect(result.rewardItems).toEqual([
+      {
+        item: { name: 'Domakuro', icon: expect.objectContaining({ src: expect.any(String) }) },
+        quantity: 1,
+      },
+    ])
+    // La línea del objeto desaparece del texto; lo demás se queda.
+    expect(texts(result.rewards)).toEqual(['Un título.'])
+  })
+
+  it('S6: también en una lista, sin tocar los demás puntos; sin cantidad no la inventa', () => {
+    const result = view(rich(bullets('Domakuro', 'Otra cosa.', '2 x Dofus Esmeralda')))
+    expect(result.rewardItems.map(({ item, quantity }) => [item.name, quantity])).toEqual([
+      ['Domakuro', undefined],
+      ['Dofus Esmeralda', 2],
+    ])
+    expect(texts(result.rewards)).toEqual(['Otra cosa.'])
+  })
+
+  it('S6: un objeto que Torre ocultó se queda en el texto', () => {
+    const result = view(rich(paragraph('1 x Pepita.')))
+    expect(result.rewardItems).toEqual([])
+    expect(texts(result.rewards)).toEqual(['1 x Pepita.'])
+  })
+
+  it('S6: si todas las líneas son objetos, no queda texto', () => {
+    expect(view(rich(paragraph('1 x Domakuro.'))).rewards).toBeNull()
+  })
+
+  it('S6: el objeto enlaza a la página que se llama igual, nunca a la propia', () => {
+    const titles = titleLinks({
+      guides: [],
+      content: [
+        ['dofus', 'Domakuro', '/domakuro', null],
+        ['dofus', 'Dofus Esmeralda', '/dofus-esmeralda', null],
+      ],
+    } as SearchIndex)
+    const rewards = rich(paragraph('1 x Domakuro.'), paragraph('1 x Dofus Esmeralda.'))
+    expect(
+      view(rewards, { titles }, 'verde-esmeralda').rewardItems.map(({ href }) => href),
+    ).toEqual(['/domakuro', '/dofus-esmeralda'])
+    expect(view(rewards, { titles }, 'domakuro').rewardItems.map(({ href }) => href)).toEqual([
+      undefined,
+      '/dofus-esmeralda',
+    ])
+  })
+
+  it('sin objetos del catálogo, el texto de Torre pasa tal cual', () => {
+    const own = rich(paragraph('1 x Domakuro.'))
+    const result = dofusGuideView({ ...data({ rewards: own }) })
+    expect(result.rewardItems).toEqual([])
+    expect(result.rewards).toBe(own)
   })
 })
