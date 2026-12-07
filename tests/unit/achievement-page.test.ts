@@ -494,15 +494,32 @@ describe('achievementPageView', () => {
       expect(totals(guides)).toEqual([['Esquíritu majestuoso', 25]])
     })
 
-    it('si la nota pide más que el enlace, la que más pide', () => {
-      const guides = [
+    it('si la nota pide otra cantidad que el enlace, la de la nota, sea mayor o menor', () => {
+      const guide = (linked: number, note: number) => [
         {
           questId: 2,
           slug: 'la-ultima-piedra',
-          needs: { items: [{ item: esquiritu, quantity: 20 }], notes: '25 x esquiritu majestuoso' },
+          needs: {
+            items: [{ item: esquiritu, quantity: linked }],
+            notes: `${note} x esquiritu majestuoso`,
+          },
         },
       ]
-      expect(totals(guides)).toEqual([['Esquíritu majestuoso', 25]])
+      expect(totals(guide(20, 25))).toEqual([['Esquíritu majestuoso', 25]])
+      // /una-espada-que-huele-mal: el enlace pide el doble que la nota.
+      expect(totals(guide(70, 35))).toEqual([['Esquíritu majestuoso', 35]])
+    })
+
+    it('la nota gana guía a guía: otra guía que solo enlaza el objeto sigue sumando lo suyo', () => {
+      const guides = [
+        {
+          questId: 2,
+          slug: 'a',
+          needs: { items: [{ item: esquiritu, quantity: 70 }], notes: '35 x Esquíritu majestuoso' },
+        },
+        { questId: 3, slug: 'b', needs: { items: [{ item: esquiritu, quantity: 10 }] } },
+      ]
+      expect(totals(guides)).toEqual([['Esquíritu majestuoso', 45]])
     })
 
     it('el mismo objeto que se gasta en dos guías distintas: la suma', () => {
