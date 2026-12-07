@@ -167,12 +167,13 @@ function NeedsGroups({ id, needs }: { id: string; needs: Needs }) {
     <div className="lneeds__groups">
       {items.length > 0 && (
         <NeedsGroup id={`${id}-objetos`} label={s.needsGroups.items} className="lneeds__items">
-          {items.map(({ item, quantity }) => (
+          {items.map(({ item, quantity, detail }) => (
             <li key={item.name} className="row copyhost">
               <IconWell image={item.icon} />
               <span className="lneeds__t">
                 <Quantity value={quantity} />
                 <CopyName name={item.name} />
+                {detail && <span className="lneeds__detail">({detail})</span>}
               </span>
             </li>
           ))}

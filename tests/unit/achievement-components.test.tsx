@@ -181,6 +181,19 @@ describe('AchievementSheet', () => {
     expect(text(markup)).not.toContain('× Llave')
   })
 
+  it('el paréntesis de una nota va bajo el nombre del objeto, sin entrar en lo que se copia', () => {
+    const markup = sheet({
+      needs: {
+        items: [{ item: { name: 'Ginseng', icon }, quantity: 12, detail: 'para el elixir' }],
+        tasks: [],
+        others: [],
+      },
+    })
+    expect(markup).toContain('<span class="lneeds__detail">(para el elixir)</span>')
+    expect(markup).toContain('data-copy="Ginseng"')
+    expect(text(markup)).toContain('12 × Ginseng(para el elixir)')
+  })
+
   it('combates con su icono, la mazmorra con el de mazmorra; las notas no copian nada', () => {
     const markup = sheet()
     expect(markup).toContain('src="/img/game/combate.webp"')
