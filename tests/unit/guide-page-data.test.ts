@@ -597,12 +597,12 @@ describe('questHeaderProps', () => {
       })
     })
 
-    it('un objeto de misión que nombra una nota se queda como nota', () => {
+    it('un objeto de misión que nombra una nota sale como objeto de misión: icono y cantidad, sin copia', () => {
       const quest = new Map<string, NoteItemDoc>([
-        ['Carta sellada', item(9000, 'Carta sellada', 14)],
+        ['Carta sellada', { ...item(9000, 'Carta sellada', 14), image: icon(82) }],
       ])
       const needs = questHeaderProps(
-        withNotes('1 x Carta sellada.'),
+        withNotes('1 x Carta sellada.\n1 x Carta de Hupe.'),
         [],
         null,
         null,
@@ -610,8 +610,19 @@ describe('questHeaderProps', () => {
         quest,
       ).needs
       expect(needs).toEqual({
-        items: [{ item: { name: 'Dofus Esmeralda' }, quantity: 1 }],
-        notes: [{ quantity: 1, label: 'Carta sellada', combat: false }],
+        items: [
+          { item: { name: 'Dofus Esmeralda' }, quantity: 1 },
+          {
+            item: {
+              name: 'Carta sellada',
+              icon: { src: '/api/media/file/item-82.png', width: 128, height: 128 },
+            },
+            quantity: 1,
+            quest: true,
+          },
+        ],
+        // La Carta de Hupe está enlazada por DofusDB y ninguna nota la nombra del catálogo: se queda.
+        notes: [{ quantity: 1, label: 'Carta de Hupe', combat: false }],
       })
     })
 

@@ -209,10 +209,11 @@ export function QuestFacts({
             <Sub id={`${id}-nec`}>{s.needs}</Sub>
             {needs.items.length > 0 && (
               <ul role="list" className="needs__items">
-                {needs.items.map(({ item, quantity, detail }, index) => (
+                {needs.items.map(({ item, quantity, detail, quest }, index) => (
                   // Dos filas pueden llamarse igual: una nota puede nombrar otro objeto con el
-                  // nombre corregido de uno de la lista.
-                  <li key={`${index}-${item.name}`} className="row copyhost">
+                  // nombre corregido de uno de la lista. Uno de misión no se copia: sin
+                  // copyhost y con el nombre en texto.
+                  <li key={`${index}-${item.name}`} className={quest ? 'row' : 'row copyhost'}>
                     <IconWell image={item.icon} />
                     <span>
                       {quantity != null && (
@@ -220,7 +221,7 @@ export function QuestFacts({
                           <b>{s.quantity(quantity)}</b>{' '}
                         </>
                       )}
-                      <CopyName name={item.name} />
+                      {quest ? item.name : <CopyName name={item.name} />}
                       {detail && (
                         <>
                           {' '}

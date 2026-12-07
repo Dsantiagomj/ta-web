@@ -629,6 +629,21 @@ describe('achievementPageView', () => {
       ])
     })
 
+    it('un objeto de misión que nombra una nota se suma como objeto de misión; el enlazado, no', () => {
+      const kama = { id: 50, name: 'Kama de hielo', superTypeId: 14 } as unknown as NoteItemDoc
+      const carta = { id: 51, dofusId: 8000, name: 'Carta de Hupe', superTypeId: 14 }
+      const needs = view(['25 x Kama de hielo.\n10 x Kama de hielo.'], {
+        noteItems: new Map([['Kama de hielo', kama]]),
+        guides: [
+          { questId: 2, slug: 'a', needs: { notes: '25 x Kama de hielo.' } },
+          { questId: 3, slug: 'b', needs: { items: [{ item: carta, quantity: 1 }] } },
+        ],
+      })
+      expect(needs.items.map(({ item, quantity, quest }) => [item.name, quantity, quest])).toEqual([
+        ['Kama de hielo', 25, true],
+      ])
+    })
+
     it('un bloque sin cantidad: sus líneas son notas en Otros y desde la primera cantidad, objetos', () => {
       const needs = view([
         'Te pedirá haber completado estas misiones:\nUn viaje inesperado\nLa prueba del fuego\n200 x Pepita.',
