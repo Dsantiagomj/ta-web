@@ -176,7 +176,9 @@ export default defineRailway((ctx) => {
   // se borra ninguna de las buenas. La imagen
   // oficial de Postgres 17 trae el pg_dump de la versión de la base. Restaurar:
   // docs/legacy/infra.md («Database backups»).
-  const backups = volume('db-backups', { region: REGION })
+  // 5000 MB, el tamaño que Railway le dio al crearlo: sin él, cada `railway config plan`
+  // proponía cambiarlo a null.
+  const backups = volume('db-backups', { region: REGION, sizeMB: 5000 })
   const dbBackup = service('db-backup', {
     source: image('postgres:17'),
     start: [
