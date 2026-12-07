@@ -29,4 +29,8 @@ test('el panel lleva las cabeceras de seguridad @smoke', async ({ request }) => 
 
   expect(response.status()).toBe(200)
   expectSecurityHeaders(response.headers(), '/admin/login')
+  // La política en Report-Only (SEC-2) también va en el panel.
+  expect(response.headers()['content-security-policy-report-only']).toContain(
+    "script-src 'self' 'unsafe-inline';",
+  )
 })
