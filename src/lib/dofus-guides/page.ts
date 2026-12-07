@@ -8,6 +8,7 @@ import type { ImageAsset } from '@/components/ui/types'
 import {
   buildBreadcrumb,
   cardLevels,
+  linkCardTitles,
   questCards,
   questRows,
   type BreadcrumbData,
@@ -15,6 +16,7 @@ import {
   type QuestCard,
   type QuestDoc,
 } from '@/lib/achievements/page'
+import type { TitleLinks } from '@/lib/site/title-links'
 import type { PageState } from '@/lib/achievements/strings'
 import {
   gameItem,
@@ -189,6 +191,11 @@ export interface DofusGuideData {
   /** La checklist de este Dofus publicada en la web, si la hay: la tarjeta lleva a ella. */
   checklist?: { slug: string }
   siteUrl: string
+  /**
+   * Los títulos de lo publicado: una fila de Torre sin enlace enlaza la página que se llama así
+   * (src/lib/site/title-links.ts). Se añade al pintar, no viene de la caché.
+   */
+  titles?: TitleLinks
   /**
    * Lo que el sitio enseña en /<slug>: con ello los enlaces de Torre a su propia web pasan a
    * relativos (src/lib/site/site-links.ts). Sin él, se pintan como los escribió.
@@ -756,10 +763,39 @@ function listItem(doc: DofusListDoc, currentId: number): DofusListItem {
   }
 }
 
+/** Las filas de Torre sin enlace toman el de la página publicada que se llama como ellas. */
+function withTitleLinks(parts: PartView[], titles: TitleLinks | undefined, except: string) {
+  const link = <T extends { title: string; href?: string; kind?: string }>(cards: T[]) =>
+    linkCardTitles(cards, titles, except)
+  return parts.map((part): PartView => {
+    switch (part.kind) {
+      case 'achievement':
+        return {
+          ...part,
+          achievement: { ...part.achievement, quests: link(part.achievement.quests) },
+        }
+      case 'metalogro':
+        return {
+          ...part,
+          achievements: part.achievements.map((achievement) => ({
+            ...achievement,
+            quests: link(achievement.quests),
+          })),
+        }
+      case 'quests':
+        return { ...part, quests: link(part.quests) }
+      case 'quest':
+        return { ...part, quest: link([part.quest])[0]! }
+      default:
+        return part
+    }
+  })
+}
+
 /** Lo que pinta la página de una guía de Dofus. */
 export function dofusGuideView(data: DofusGuideData): DofusGuideView {
   const { guide } = data
-  const parts = partsView(data)
+  const parts = withTitleLinks(partsView(data), data.titles, `/${guide.slug}`)
   // Las cifras de lo que la página enseña.
   const achievementViews = parts.flatMap((part) =>
     part.kind === 'achievement'

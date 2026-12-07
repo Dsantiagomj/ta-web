@@ -9,6 +9,8 @@ import {
   type DofusListDoc,
 } from '@/lib/dofus-guides/page'
 import type { RichTextState } from '@/lib/guides/page'
+import type { SearchIndex } from '@/lib/search/guide-index'
+import { titleLinks } from '@/lib/site/title-links'
 import type { Media } from '@/payload-types'
 
 // Lo que pinta la página de una guía de Dofus sale de la guía guardada y de lo que enlaza:
@@ -1058,5 +1060,50 @@ describe('dofusGuideView: la ficha', () => {
     expect(loose).toEqual({ kind: 'note', text: text('Algunos combates.'), combat: true })
     // Fuera de Combates y Mazmorras, sin icono; «1 100 kamas» no es una cantidad de veces.
     expect(others!.parts[0]!.rows[0]).toEqual({ kind: 'note', text: text('1 100 kamas.') })
+  })
+})
+
+describe('dofusGuideView: una fila de Torre sin guía enlaza la página que se llama así', () => {
+  const titles = titleLinks({
+    guides: [
+      ['Misión de clase', 'mision-de-clase', null, 50],
+      ['Heh, ¿dónde está Bizcana?', 'otra-bizcana', null, 50],
+    ],
+    achievements: [['Dofus Abisal', 'dofus-abisal', 'Dofus', 10]],
+  } as SearchIndex)
+  const rows = (...ownQuests: { title: string; guides: number[] }[]): DofusGuideDoc['parts'] => [
+    { blockType: 'dofusAchievement', achievement: 100, note: null, pageQuests: false, ownQuests },
+  ]
+  const quests = (parts: DofusGuideDoc['parts']) => {
+    const base = data({ parts })
+    const view = dofusGuideView({ ...base, titles })
+    const part = view.parts[0]
+    if (part?.kind !== 'achievement') throw new Error('Se esperaba un logro')
+    return part.achievement.quests
+  }
+
+  it('una fila sin enlace cuyo texto es el título de una página publicada la enlaza', () => {
+    expect(quests(rows({ title: 'Misión de clase.', guides: [] }))[0]).toMatchObject({
+      href: '/mision-de-clase',
+    })
+  })
+
+  it('una fila que ya enlaza su guía conserva su enlace', () => {
+    const base = data({ parts: rows({ title: 'Heh, ¿dónde está Bizcana?', guides: [600] }) })
+    const withGuide = {
+      ...base,
+      titles,
+      questGuides: new Map([
+        [600, { id: 600, slug: 'donde-esta-bizcana', title: 'Bizcana', quest: null }],
+      ]),
+    } as unknown as DofusGuideData
+    const part = dofusGuideView(withGuide).parts[0]
+    expect(part?.kind === 'achievement' && part.achievement.quests[0]?.href).toBe(
+      '/donde-esta-bizcana',
+    )
+  })
+
+  it('una fila no enlaza la propia guía', () => {
+    expect(quests(rows({ title: 'Dofus Abisal', guides: [] }))[0]!.href).toBeUndefined()
   })
 })

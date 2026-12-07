@@ -18,6 +18,7 @@ import { sitePageRoute } from '@/lib/pages/page'
 import { articleJsonLd } from '@/lib/seo/json-ld'
 import { shareCardImage } from '@/lib/seo/share-card'
 import { SITE_URL } from '@/lib/site/origin'
+import { withTitleLinks } from '@/lib/site/rich-title-links'
 import { withSiteLinks } from '@/lib/site/site-links'
 import type { TitleLinks } from '@/lib/site/title-links'
 import { openGraphDefaults } from '@/lib/site-copy/metadata'
@@ -104,13 +105,20 @@ export async function SlugContent({
   // Los enlaces de Torre a su propia web pasan a relativos donde este sitio sirve la ruta
   // (src/lib/site/site-links.ts); el resto lleva a su página de Squarespace.
   const linked = async <T,>(data: T): Promise<T> => withSiteLinks(data, await loadLiveSlug())
+  // Además, el nombre de una página publicada que es entero un texto de Torre la enlaza
+  // (src/lib/site/rich-title-links.ts), y las vistas reciben los títulos para sus filas y citas.
+  const titled = async <T extends object>(data: T) => {
+    const titles = await loadTitleLinks()
+    return { ...withTitleLinks(await linked(data), titles, { except: `/${slug}` }), titles }
+  }
   const article = <ArticleData slug={slug} source={source} />
   const page = await source.guide(slug)
   if (page) {
+    const guidePage = await titled(page)
     return (
       <>
         {article}
-        <QuestGuideView page={await linked(page)} titles={await loadTitleLinks()} />
+        <QuestGuideView page={guidePage} titles={guidePage.titles} />
       </>
     )
   }
@@ -120,17 +128,19 @@ export async function SlugContent({
     return (
       <>
         {article}
-        <AchievementView data={await linked(achievement)} preview={achievement.preview} />
+        <AchievementView data={await titled(achievement)} preview={achievement.preview} />
       </>
     )
   }
   const dofus = await source.dofus(slug)
   if (dofus) {
     const live = await loadLiveSlug()
+    const titles = await loadTitleLinks()
+    const linkedDofus = withTitleLinks(withSiteLinks(dofus, live), titles, { except: `/${slug}` })
     return (
       <>
         {article}
-        <DofusGuideView data={{ ...withSiteLinks(dofus, live), live }} preview={dofus.preview} />
+        <DofusGuideView data={{ ...linkedDofus, live, titles }} preview={dofus.preview} />
       </>
     )
   }
@@ -143,7 +153,7 @@ export async function SlugContent({
     return (
       <>
         {article}
-        <SitePageView page={await linked(site.page)} preview={site.preview} />
+        <SitePageView page={await titled(site.page)} preview={site.preview} />
       </>
     )
   }
@@ -154,9 +164,9 @@ export async function SlugContent({
   if (route.kind === 'legacy') redirect(route.href)
   if (route.kind === 'none') notFound()
   if (checklist.checklist.kind === 'souls') {
-    return <SoulsView data={await linked(checklist)} preview={checklist.preview} />
+    return <SoulsView data={await titled(checklist)} preview={checklist.preview} />
   }
-  return <ChecklistView data={await linked(checklist)} preview={checklist.preview} />
+  return <ChecklistView data={await titled(checklist)} preview={checklist.preview} />
 }
 
 /**

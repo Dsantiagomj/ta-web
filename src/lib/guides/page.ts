@@ -425,7 +425,7 @@ export function questHeaderProps(
     // Sin la misión previa de DofusDB: el título de una página publicada, entero o dentro de la línea.
     const found = titles?.exact(line, own) ?? titles?.within(line, own)
     return found
-      ? { label, href: found.href, quest: titles!.isQuest(found.href) }
+      ? { label, href: found.href, quest: titles?.kindOf(found.href) === 'quest' }
       : { label, quest: Boolean(match) }
   })
 

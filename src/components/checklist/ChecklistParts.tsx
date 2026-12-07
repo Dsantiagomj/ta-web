@@ -361,6 +361,16 @@ export function StepList({ steps }: { steps: StepView[] }) {
  * oye el tipo, salvo que el texto ya lo diga delante.
  */
 function Mention({ part }: { part: MentionPart }) {
+  // Una página que no es misión ni logro lleva solo el nombre enlazado, sin icono.
+  if (part.kind === 'page') {
+    return (
+      <>
+        {part.open}
+        {part.href ? <a href={part.href}>{part.text}</a> : part.text}
+        {part.close}
+      </>
+    )
+  }
   return (
     <>
       <span className="ck-ref">
