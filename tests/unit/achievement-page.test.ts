@@ -5,6 +5,7 @@ import {
   achievementPageView,
   dungeonPicks,
   guideBreadcrumb,
+  noteLabels,
   type AchievementPageData,
   type NoteItemDoc,
 } from '@/lib/achievements/page'
@@ -512,7 +513,7 @@ describe('achievementPageView', () => {
       expect(totals(guides)).toEqual([['Esquíritu majestuoso', 50]])
     })
 
-    it('una nota con algo más que el nombre y la cantidad se sigue viendo', () => {
+    it('una nota con un paréntesis es el objeto, con su paréntesis aparte', () => {
       const guides = [
         {
           questId: 2,
@@ -524,10 +525,134 @@ describe('achievementPageView', () => {
         },
       ]
       const { items, others } = view(guides).needs
+      expect(items.map(({ item, quantity, detail }) => [item.name, quantity, detail])).toEqual([
+        ['Esquíritu majestuoso', 25, 'los vende el PNJ'],
+      ])
+      expect(others).toEqual([])
+    })
+
+    it('una nota con algo más que el nombre y la cantidad, sin paréntesis, se sigue viendo', () => {
+      const guides = [
+        {
+          questId: 2,
+          slug: 'la-ultima-piedra',
+          needs: {
+            items: [{ item: esquiritu, quantity: 25 }],
+            notes: '25 x Esquíritu majestuoso que vende el PNJ.',
+          },
+        },
+      ]
+      const { items, others } = view(guides).needs
       expect(items.map(({ item, quantity }) => [item.name, quantity])).toEqual([
         ['Esquíritu majestuoso', 25],
       ])
-      expect(others).toEqual([{ quantity: 25, label: 'Esquíritu majestuoso (los vende el PNJ)' }])
+      expect(others).toEqual([{ quantity: 25, label: 'Esquíritu majestuoso que vende el PNJ' }])
+    })
+  })
+
+  describe('necesitarás en total: el paréntesis de una nota y los bloques', () => {
+    const doc = (id: number, name: string) => ({ id, name }) as unknown as NoteItemDoc
+    const noteItems = new Map<string, NoteItemDoc>([
+      ['Ginseng', doc(40, 'Ginseng')],
+      ['Pepita', doc(41, 'Pepita')],
+      ['Ámbar gris', doc(42, 'Ámbar gris')],
+      ['Ginseng raro (de verdad)', doc(43, 'Ginseng raro (de verdad)')],
+    ])
+    const view = (notes: string[], extra: Partial<AchievementPageData> = {}) =>
+      achievementPageView({
+        ...data(),
+        guides: notes.map((text, at) => ({
+          questId: 2 + at,
+          slug: `g${at}`,
+          needs: { notes: text },
+        })),
+        noteItems,
+        ...extra,
+      }).needs
+    const items = (notes: string[]) =>
+      view(notes).items.map(({ item, quantity, detail }) => [item.name, quantity, detail])
+
+    it('«12 × Ginseng (para el elixir)» es Ginseng, con el paréntesis aparte', () => {
+      const needs = view(['12 × Ginseng (para el elixir)'])
+      expect(
+        needs.items.map(({ item, quantity, detail }) => [item.name, quantity, detail]),
+      ).toEqual([['Ginseng', 12, 'para el elixir']])
+      expect(needs.others).toEqual([])
+    })
+
+    it('con y sin paréntesis suma al mismo objeto, y los paréntesis distintos se juntan', () => {
+      expect(
+        items(['12 × Ginseng (para el elixir)', '3 x Ginseng', '2 x Ginseng (para la poción)']),
+      ).toEqual([['Ginseng', 17, 'para el elixir; para la poción']])
+    })
+
+    it('un objeto cuyo nombre lleva un paréntesis casa entero, sin detalle', () => {
+      expect(items(['1 x Ginseng raro (de verdad)'])).toEqual([
+        ['Ginseng raro (de verdad)', 1, undefined],
+      ])
+    })
+
+    it('un paréntesis que no es de un objeto deja la nota entera, como Torre la escribió', () => {
+      const needs = view(['2 x Hechizo raro (de fuego)'])
+      expect(needs.items).toEqual([])
+      expect(needs.others).toEqual([{ quantity: 2, label: 'Hechizo raro (de fuego)' }])
+    })
+
+    it('noteLabels: la nota entera y su nombre sin paréntesis, este solo fuera de un bloque', () => {
+      const guide = (notes: string) => ({ needs: { notes } })
+      expect(noteLabels([guide('12 × Ginseng (para el elixir)')])).toEqual([
+        'Ginseng (para el elixir)',
+        'Ginseng',
+      ])
+      expect(noteLabels([guide('Ten esto:\nGinseng (aparte)\n1 x Pepita (b).')])).toEqual([
+        'Ten esto:',
+        'Ginseng (aparte)',
+        'Pepita (b)',
+        'Pepita',
+      ])
+    })
+
+    it('un bloque sin cantidad: sus líneas son notas en Otros y desde la primera cantidad, objetos', () => {
+      const needs = view([
+        'Te pedirá haber completado estas misiones:\nUn viaje inesperado\nLa prueba del fuego\n200 x Pepita.',
+      ])
+      expect(needs.items.map(({ item, quantity }) => [item.name, quantity])).toEqual([
+        ['Pepita', 200],
+      ])
+      expect(needs.others).toEqual([
+        { label: 'Te pedirá haber completado estas misiones:' },
+        { label: 'Un viaje inesperado' },
+        { label: 'La prueba del fuego' },
+      ])
+    })
+
+    it('una receta con cantidad: sus ingredientes son notas y no suman a ningún objeto', () => {
+      const needs = view(['1 x Varita ósea (o la receta):\n2 x Ámbar gris.', '5 x Ámbar gris.'])
+      // Solo la nota de fuera del bloque suma: la del bloque se queda como texto.
+      expect(needs.items.map(({ item, quantity }) => [item.name, quantity])).toEqual([
+        ['Ámbar gris', 5],
+      ])
+      expect(needs.others).toEqual([
+        { quantity: 1, label: 'Varita ósea (o la receta):' },
+        { quantity: 2, label: 'Ámbar gris' },
+      ])
+    })
+
+    it('un ingrediente de un bloque no suma al objeto que otra guía enlaza', () => {
+      const ambar = { id: 42, dofusId: 6000, name: 'Ámbar gris', superTypeId: 9 }
+      const needs = view(['1 x Varita ósea (o la receta):\n2 x Ámbar gris.'], {
+        guides: [
+          {
+            questId: 2,
+            slug: 'a',
+            needs: { notes: '1 x Varita ósea (o la receta):\n2 x Ámbar gris.' },
+          },
+          { questId: 3, slug: 'b', needs: { items: [{ item: ambar, quantity: 3 }] } },
+        ],
+      })
+      expect(needs.items.map(({ item, quantity }) => [item.name, quantity])).toEqual([
+        ['Ámbar gris', 3],
+      ])
     })
   })
 

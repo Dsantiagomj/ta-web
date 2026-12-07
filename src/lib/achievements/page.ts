@@ -7,8 +7,15 @@ import type { ImageAsset } from '@/components/ui/types'
 import { itemGroup } from '@/lib/dofus-guides/need-groups'
 import { neededItems } from '@/lib/guides/format'
 import { corrected, hiddenByTorre, type Correction } from '@/lib/game-data/correction'
-import { gameItem, needNote, type NeedNote, type QuestHeaderData } from '@/lib/guides/page'
-import { isDungeonNote, needKey, noteKey } from '@/lib/guides/need-notes'
+import { gameItem, type NeedNote, type QuestHeaderData } from '@/lib/guides/page'
+import {
+  isDungeonNote,
+  isItemNote,
+  needKey,
+  noteItemName,
+  noteKey,
+  noteLines,
+} from '@/lib/guides/need-notes'
 import type { LinkedNeeds } from '@/lib/guides/summary'
 import { mediaImageAsset } from '@/lib/media/image-asset'
 import type { TitleLinks } from '@/lib/site/title-links'
@@ -254,6 +261,8 @@ function rowLevel(quests: (QuestDoc | null)[]): number | undefined {
 export interface NeedItem {
   item: GameItem
   quantity?: number
+  /** Lo que las notas decían entre paréntesis («para el elixir»): va bajo el nombre. */
+  detail?: string
 }
 
 /** «Necesitarás en total» en sus tres grupos (DESIGN.md, Achievement page components). */
@@ -277,20 +286,17 @@ export type NoteItemDoc = {
   correction?: Correction | null
 }
 
-/** Las notas de Necesitarás de unas guías, cada línea como la lee la página. */
-function guideNotes(guides: Pick<GuideRef, 'needs'>[]): NeedNote[] {
-  return guides.flatMap((guide) =>
-    (guide.needs?.notes ?? '')
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .map(needNote),
-  )
-}
-
-/** Lo que dicen las notas de unas guías, para buscar los objetos que nombran. */
+/** Lo que dicen las notas de unas guías, para buscar los objetos y mazmorras que nombran. */
 export function noteLabels(guides: Pick<GuideRef, 'needs'>[]): string[] {
-  return [...new Set(guideNotes(guides).map((note) => note.label))]
+  const labels = new Set<string>()
+  for (const guide of guides) {
+    for (const { note, inBlock } of noteLines(guide.needs?.notes)) {
+      labels.add(note.label)
+      // El objeto sin su paréntesis («12 × Ginseng (para el elixir)»), solo fuera de un bloque.
+      if (!inBlock && isItemNote(note)) labels.add(noteItemName(note.label).name)
+    }
+  }
+  return [...labels]
 }
 
 /**
@@ -326,11 +332,15 @@ interface ItemTally {
   superTypeId?: number | null
   linked: ByGuide
   noted: ByGuide
+  /** Los paréntesis de las notas que lo nombran, sin repetir. */
+  details: Set<string>
 }
 
 /** Una nota mientras se reúne: lo que pide cada guía que la escribe con cantidad. */
 interface NoteTally {
   note: NeedNote
+  /** Dentro de un bloque (noteLines): se queda como nota y no cuenta para ningún objeto. */
+  inBlock: boolean
   asked: ByGuide
 }
 
@@ -399,11 +409,12 @@ function totalNeeds(
   const notes = new Map<string, NoteTally>()
   const items = new Map<number, ItemTally>()
   guides.forEach((guide, index) => {
-    for (const note of guideNotes([guide])) {
-      // Con y sin cantidad no se mezclan: «1 x Combate» y «Combate» son filas distintas.
-      const key = `${note.quantity == null ? '-' : '#'}${needKey(note.label)}`
+    for (const { note, inBlock } of noteLines(guide.needs?.notes)) {
+      // Con y sin cantidad no se mezclan: «1 x Combate» y «Combate» son filas distintas. Ni
+      // dentro y fuera de un bloque: la de dentro es texto.
+      const key = `${inBlock ? 'b' : 'o'}${note.quantity == null ? '-' : '#'}${needKey(note.label) || note.label}`
       let same = notes.get(key)
-      if (!same) notes.set(key, (same = { note, asked: new Map() }))
+      if (!same) notes.set(key, (same = { note, inBlock, asked: new Map() }))
       if (note.quantity != null) add(same.asked, index, note.quantity)
     }
   })
@@ -413,7 +424,14 @@ function totalNeeds(
       let known = items.get(item.id)
       if (!known) {
         const { dofusId, superTypeId } = item
-        known = { item: gameItem(item), dofusId, superTypeId, linked: new Map(), noted: new Map() }
+        known = {
+          item: gameItem(item),
+          dofusId,
+          superTypeId,
+          linked: new Map(),
+          noted: new Map(),
+          details: new Set(),
+        }
         items.set(item.id, known)
       }
       add(known.linked, index, quantity)
@@ -425,23 +443,38 @@ function totalNeeds(
   // esa fila es el objeto venga primero la exacta o la otra.
   const namedByKey = new Map([...noteItems].map(([name, doc]) => [needKey(name), doc]))
   const needs: AchievementNeeds = { items: [], tasks: [], others: [] }
-  for (const { note, asked } of notes.values()) {
+  for (const { note, inBlock, asked } of notes.values()) {
     const { quantity, label } = note
-    const linked = quantity == null ? undefined : itemByName.get(needKey(label))
-    const found = linked ? undefined : namedByKey.get(needKey(label))
-    // Un objeto que Torre ocultó no sale: su nota queda como texto.
-    const named = found && !hiddenByTorre(found) ? found : undefined
-    if (named && !items.has(named.id)) {
-      items.set(named.id, {
-        item: gameItem(named),
-        dofusId: named.dofusId,
-        superTypeId: named.superTypeId,
-        linked: new Map(),
-        noted: new Map(),
-      })
+    // La nota entera y, con paréntesis, el objeto sin él (noteItemName): como en la guía.
+    // Dentro de un bloque no nombra ningún objeto.
+    const { name, detail } = noteItemName(label)
+    const candidates = inBlock ? [] : detail ? [{ name: label }, { name, detail }] : [{ name }]
+    let target: ItemTally | undefined
+    let targetDetail: string | undefined
+    for (const candidate of candidates) {
+      const key = needKey(candidate.name)
+      const linked = quantity == null ? undefined : itemByName.get(key)
+      const found = linked ? undefined : namedByKey.get(key)
+      // Un objeto que Torre ocultó no sale: su nota queda como texto.
+      const named = found && !hiddenByTorre(found) ? found : undefined
+      if (named && !items.has(named.id)) {
+        items.set(named.id, {
+          item: gameItem(named),
+          dofusId: named.dofusId,
+          superTypeId: named.superTypeId,
+          linked: new Map(),
+          noted: new Map(),
+          details: new Set(),
+        })
+      }
+      target = linked ?? (named && items.get(named.id))
+      if (target) {
+        targetDetail = 'detail' in candidate ? candidate.detail : undefined
+        break
+      }
     }
-    const target = linked ?? (named && items.get(named.id))
     if (target) {
+      if (targetDetail) target.details.add(targetDetail)
       // Una cantidad pedida cuenta siempre, aunque otra guía nombrara antes el objeto sin
       // ella: el resultado no depende del orden de las guías.
       for (const [guide, quantity] of asked) add(target.noted, guide, quantity)
@@ -456,9 +489,10 @@ function totalNeeds(
   }
   needs.items = [...items.values()].map((tally): NeedItem => {
     const asks = guideAsks(tally)
-    if (asks.length === 0) return { item: tally.item }
-    const quantity = onlyHeld(tally, brought) ? Math.max(...asks) : sum(asks)
-    return { item: tally.item, quantity }
+    const detail = tally.details.size > 0 ? [...tally.details].join('; ') : undefined
+    const row: NeedItem = { item: tally.item, ...(detail && { detail }) }
+    if (asks.length === 0) return row
+    return { ...row, quantity: onlyHeld(tally, brought) ? Math.max(...asks) : sum(asks) }
   })
   return needs
 }
