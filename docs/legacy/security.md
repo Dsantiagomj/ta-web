@@ -1,8 +1,77 @@
-# Dependency security
+# Security
+
+Two parts: the threat model for member accounts and Premium (the reference every review of the `cuentas-premium` work checks against), and how we track advisories in our dependencies.
+
+## Member accounts threat model
+
+Written on 2026-12-07, before any member code exists (task SEC-5 of `cuentas-premium`). It states the rules the later tasks implement; when a task needs to break one, it changes this section in the same PR and says why. Task IDs refer to the feature document `odd/tasks/cuentas-premium.md`.
+
+### What we protect
+
+| Asset | Where it lives | Worst case |
+|---|---|---|
+| Member identity: email, password hash, linked Google and Discord accounts | Postgres, `member*` tables (Better Auth) | Account takeover; leaked emails |
+| Sessions | Postgres `member_session`, cookie `ta-session` | Someone acts as the member |
+| Progress (quests, steps, items, souls per profile) | Postgres `member_progress`, and the browser's `ta-web:progress` | Lost or overwritten progress |
+| Entitlements (Premium) | Postgres `member_entitlement`, written by the panel (manual grants) and the payment webhook | Premium for free, or a paying member locked out |
+| Payment events | The merchant of record (Polar, Paddle as plan B); we keep subscription ids and status, never card data | Forged or replayed events changing entitlements |
+| The editorial panel | Payload `users`, cookie `payload-token`, `/admin` | Content defaced or deleted |
+| The page cache | Railway CDN, Cloudflare, Next's ISR cache | One member's data served to everyone |
+| Backups | `db-backup` volume (daily `pg_dump`, 14 kept) | A restore that does not work, or member data in a place nobody protects |
+
+### Trust boundaries
+
+Browser → Cloudflare (proxy, WAF, bot rules) → Railway CDN → the Next app (one Node container) → Postgres on Railway's private network. Outside parties the app talks to: Google and Discord (OAuth), Resend (email), the merchant of record (checkout and webhooks), Sentry (server errors), Umami (page views, self-hosted). Everything that arrives from the browser, from a webhook or from an OAuth callback is untrusted until the server checks it.
+
+### Threats and rules
+
+| Threat | Rule | Task |
+|---|---|---|
+| Takeover by account linking: an attacker registers a Discord account with the victim's email, unverified, and signs in as the victim | Automatic linking only when Google says the email is verified. Discord, or any second provider, links only from `/cuenta` while signed in. An unverified provider email never links and never counts as verified. A test covers the takeover attempt | AUTH-5, AUTH-6 |
+| Credential stuffing and password guessing | Minimum 10 characters, the haveibeenpwned check, Better Auth rate limits stored in Postgres (sign-in 5 per minute per IP, sign-up 3 per 10 minutes per IP, reset 3 per hour per email). Cloudflare Free has one rate-limit rule and it stays on `/api/users/login` (the panel) | AUTH-3 |
+| Sign-up and reset spam (fake accounts, burning the Resend quota of 100 a day) | Turnstile on sign-up and reset, verified on the server; email verification required before sign-in; alert at 70 % of the quota | AUTH-3, AUTH-8 |
+| Account enumeration | Sign-up, sign-in and reset answer the same for a known and an unknown email; the reset page always says «si existe, te llega un correo» | AUTH-3 |
+| Session theft | Cookie `ta-session`: `HttpOnly`, `Secure`, `SameSite=Lax`, host-only (no `Domain`), 30 days rolling; cookie cache 5 minutes. A password reset or change revokes every session; `/cuenta` lists sessions and signs out everywhere. Sessions are stored server-side, so revoking works at once (after the 5-minute cookie cache) | AUTH-7, AUTH-3 |
+| Cross-site request forgery | `SameSite=Lax` plus an `Origin` check on every state-changing member route (Better Auth's trusted origins for `/api/auth/*`, our own check for `/api/progress` and `/api/billing/*` except the webhook). No state change on GET | AUTH-7, PROG-4 |
+| Member data in a cached page (S11) | Guide, achievement, metalogro, Dofus guide and checklist pages stay ISR and never read the session. Member state reaches them only through client islands calling `no-store` endpoints (`/api/me`, `/api/progress`). Every member route answers `private, no-store`; neither CDN caches a response that sets a cookie. An E2E test proves a guide page still answers `x-nextjs-cache: HIT` with a session cookie present | AUTH-10, OPS-2 |
+| Premium content leaking to visitors without it | Entitlements are checked on the server only, in route handlers and dynamic routes (`getViewer()`); a unit test fails if an ISR route module imports it. Gated content never ships in ISR HTML or an RSC payload: the free page stays the full guide, and the Premium view (`/compacto/*`) is a dynamic, `noindex` route that renders the lock page without the entitlement. Hiding content with CSS or client code does not count | ENT-3, PREM-2, PREM-3 |
+| Panel and member confusion | Members are not Payload users. A member session never authenticates `/admin` or Payload REST, and `payload-token` never authenticates a member route; integration tests both ways. `/admin` sits behind Cloudflare Access for the two editors | AUTH-9, SEC-1 |
+| Forged or replayed payment webhooks | Signature checked over the raw body with the provider's secret before parsing; events older than the provider's tolerance rejected; idempotency by the provider's event id (`billing_event`, unique); the entitlement row is derived from the provider's subscription state, never from the checkout redirect. A daily reconciliation compares provider subscriptions with `member_entitlement` | PAY-2, PAY-6 |
+| Checkout tampering (another member's id, another price) | The checkout is created on the server for the signed-in member, with prices from config; the webhook trusts only the member id the server put in the checkout metadata | PAY-2 |
+| Progress API abuse (huge batches, other members' profiles, clocks in the future) | Member only; profile ownership checked; at most 500 entries and 64 KB per batch; keys validated by kind; `at` beyond now + 5 minutes clamped to now; rate limited | PROG-3, PROG-4 |
+| Lost progress on merge (an untick resurrected by an older copy) | Unticking writes a tombstone with its timestamp, never deletes the key; the merge picks the newer entry per key | PROG-1, PROG-3 |
+| Personal data in third parties | Sentry gets no user, cookies, headers, bodies or query strings (already off in `src/lib/monitoring/sentry.ts`), and `beforeSend` removes email-shaped strings from what is left. Umami never receives a member id or an email; a unit test rejects email-shaped event data | SEC-4, ANA-1 |
+| Cross-site scripting stealing a session | The session cookie is `HttpOnly`, so script cannot read it; a Content-Security-Policy in Report-Only first, enforced after a clean week. Nonces are out: they force dynamic rendering and break S11 | SEC-2, SEC-2b |
+| Data loss | Daily `pg_dump` kept 14 days; a restore drill proves it works and records RPO (24 h) and RTO; the drill is repeated after the member tables exist | SEC-3 |
+| Secrets leaking | Secrets live only in Railway variables (`BETTER_AUTH_SECRET`, OAuth, Resend, Turnstile, payment keys), never `NEXT_PUBLIC_`, never in the repo; `.env.example` lists names only | OPS-1 |
+
+### Where Premium is checked
+
+| Place | Checks the entitlement? |
+|---|---|
+| ISR pages (guides, achievements, metalogros, Dofus guides, checklists, `/premium`) | Never. Same HTML for everyone |
+| Client islands | Never decide access; they show what a `no-store` endpoint returned |
+| `GET /api/me` | Reports `premium` for display only |
+| Route handlers and dynamic routes that serve Premium data or actions (`/compacto/*`, profile limits in `/api/progress`) | Always, on the server, through `getViewer()` |
+| Payment webhook | Writes entitlements; checks the signature, not a session |
+
+`isPremium` is true for an active entitlement, a canceled one inside its paid period, or one whose renewal failed less than 3 days ago (ENT-1).
+
+### Review checklist
+
+A PR that touches auth, sessions, member data, entitlements or payments answers these in its description:
+
+1. Which rows above does it touch, and does it keep their rule?
+2. Does any ISR route import session, entitlement or member code?
+3. Does any new response set a cookie or return member data without `private, no-store`?
+4. Does any new state-changing route lack the `Origin` check or the rate limit?
+5. Can any new log line, Sentry event or Umami event carry an email or a member id?
+
+## Dependency security
 
 How we track advisories in our dependencies, and which ones we accept for now.
 
-## Audit of 2026-11-03
+### Audit of 2026-11-03
 
 `pnpm audit` reported 22 advisories (3 critical, 9 high, 6 moderate, 4 low). With `--prod`, 21 (3 critical, 9 high, 5 moderate, 4 low).
 
@@ -24,7 +93,7 @@ Some versions are younger than our two-week rule (Payload 3.92.1, embedded-postg
 
 After the change, `pnpm audit` reports 2 advisories (1 moderate, 1 low) and `pnpm audit --prod` reports 1 (low). Both are below.
 
-## Accepted risks
+### Accepted risks
 
 | Advisory | Severity | Where | Why we accept it |
 |---|---|---|---|
@@ -33,7 +102,7 @@ After the change, `pnpm audit` reports 2 advisories (1 moderate, 1 low) and `pnp
 | [GHSA-c475-qrg2-pj4r](https://github.com/advisories/GHSA-c475-qrg2-pj4r), `basic-ftp` CPU DoS parsing a directory listing | high | `@lhci/cli` > `proxy-agent` > `pac-proxy-agent` > `get-uri` > `basic-ftp` 5.3.1, dev only (`pnpm test:lhci`) | The fix is basic-ftp 6.2.1 and later, a major version that `get-uri` (`^5.3.1`, also in its latest release) does not declare. The code only runs to fetch a PAC file over `ftp://` when a PAC proxy is configured; Lighthouse CI here only talks to `localhost` and never configures one. Drop it when `get-uri` moves to basic-ftp 6 |
 | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), `minimatch` globparts DoS | moderate | `minimatch` 3.1.5 via ESLint and its plugins, dev only | The only fix is 11.x, and 11.x no longer exports a callable function. `eslint-plugin-react`, `eslint-plugin-jsx-a11y` and `eslint-plugin-import` call `require('minimatch')(…)`, so a global override breaks those rules at runtime (`m is not a function`). It only runs on our own lint globs. Revisit when ESLint 10 and the plugins move off minimatch 3 |
 
-## CI rule
+### CI rule
 
 The `Auditoría` job in `.github/workflows/ci.yml` runs on every PR and push to `main`, and `Pruebas` requires it. It reads `pnpm-lock.yaml` and installs nothing.
 
