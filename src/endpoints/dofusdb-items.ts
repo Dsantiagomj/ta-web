@@ -6,12 +6,13 @@ import {
   importPickedItem,
   searchItemsForPicker,
   type ImportedItem,
-  type PickerItem,
+  type PickerSearch,
 } from '../lib/dofusdb/item-picker'
 
 // El selector de objetos del panel: buscar en DofusDB cualquier objeto del juego y traerlo a la
 // base cuando Torre lo elige (la colección `items` solo tenía los que usan las misiones).
-//   GET  /api/dofusdb-items/search?q=   los objetos de DofusDB con ese nombre (los 20 primeros).
+//   GET  /api/dofusdb-items/search?q=   los objetos de DofusDB con ese nombre (los 20 primeros) y
+//                                       `more` si DofusDB llegó con la página llena.
 //   POST /api/dofusdb-items/import      { dofusId }: lo guarda con su icono y responde con su ID.
 // Solo para una cuenta del panel. Sin caché: es lo que DofusDB dice ahora.
 
@@ -33,7 +34,7 @@ export async function itemSearchResponse({
 }: {
   user: unknown
   query: unknown
-  search: (query: string) => Promise<PickerItem[]>
+  search: (query: string) => Promise<PickerSearch>
   onError?: (error: unknown) => void
 }): Promise<Response> {
   if (!user) return json({ error: t.signIn }, 401)
@@ -41,7 +42,7 @@ export async function itemSearchResponse({
     return json({ error: t.invalid }, 400)
   }
   try {
-    return json({ items: await search(query.trim()) }, 200)
+    return json(await search(query.trim()), 200)
   } catch (error) {
     onError?.(error)
     return json({ error: t.dofusDbDown }, 502)

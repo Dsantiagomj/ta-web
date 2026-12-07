@@ -33,7 +33,7 @@ describe('GET /api/dofusdb-items/search', () => {
   })
 
   it('devuelve lo que encuentra, sin caché', async () => {
-    const search = vi.fn().mockResolvedValue(found)
+    const search = vi.fn().mockResolvedValue({ items: found, more: true })
     const response = await itemSearchResponse({
       user: { id: 1 },
       query: ' piel de rojiva ',
@@ -42,14 +42,15 @@ describe('GET /api/dofusdb-items/search', () => {
     expect(search).toHaveBeenCalledWith('piel de rojiva')
     expect(response.status).toBe(200)
     expect(response.headers.get('Cache-Control')).toBe('no-store')
-    expect(await response.json()).toEqual({ items: found })
+    // more: DofusDB llegó con la página llena y quizá falte alguno; el panel pide afinar.
+    expect(await response.json()).toEqual({ items: found, more: true })
   })
 
   it('con una búsqueda corta responde vacío, no un error', async () => {
-    const search = vi.fn().mockResolvedValue([])
+    const search = vi.fn().mockResolvedValue({ items: [], more: false })
     const response = await itemSearchResponse({ user: { id: 1 }, query: 'pi', search })
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ items: [] })
+    expect(await response.json()).toEqual({ items: [], more: false })
   })
 
   it('si DofusDB no responde, un 502 con el motivo en cristiano', async () => {

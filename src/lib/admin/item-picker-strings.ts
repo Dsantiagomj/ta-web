@@ -15,6 +15,8 @@ export const itemPickerStrings = {
   hint: 'Escribe al menos 3 letras.',
   loading: 'Buscando…',
   empty: 'DofusDB no tiene ningún objeto con ese nombre.',
+  /** DofusDB llegó con la página llena: quizá falte el que busca. */
+  more: 'Hay más objetos con ese nombre: escribe más para afinar.',
   error: 'No se pudo buscar. Prueba otra vez.',
   saving: 'Guardando…',
   saveError: 'No se pudo traer el objeto. Prueba otra vez.',

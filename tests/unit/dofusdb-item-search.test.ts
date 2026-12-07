@@ -6,6 +6,7 @@ import {
   ITEM_SEARCH_LIMIT,
   MIN_ITEM_SEARCH_LETTERS,
   searchDofusDbItems,
+  searchDofusDbItemsPage,
 } from '@/lib/dofusdb/item-search'
 import type { RawItem } from '@/lib/dofusdb/types'
 
@@ -27,9 +28,11 @@ describe('itemContainsPattern', () => {
     expect(matches('a.c', 'abc')).toBe(false)
   })
 
-  it('con varias palabras pide la más larga, que el resto lo afina quien filtra', () => {
+  it('con varias palabras exige todas, en cualquier orden: DofusDB ya filtra por todas', () => {
     expect(matches('piel de rojiva', 'Piel de Rojiva')).toBe(true)
-    expect(itemContainsPattern('de la piel')).toBe(itemContainsPattern('piel'))
+    expect(matches('rojiva piel', 'Piel de Rojiva')).toBe(true)
+    expect(matches('piel rojiva', 'Piel de larva azul')).toBe(false)
+    expect(matches('anillo pío', 'Anillo de Pio')).toBe(true)
   })
 })
 
@@ -62,7 +65,8 @@ function fakeClient(rows: RawItem[] = RAW) {
       expect(collection).toBe('items')
       asked.push(query)
       const pattern = new RegExp(String(query['name.es[$regex]']), 'i')
-      return rows.filter((row) => pattern.test(row.name?.es ?? '')) as T[]
+      // Como DofusDB: una sola página de 50 filas, sin orden.
+      return rows.filter((row) => pattern.test(row.name?.es ?? '')).slice(0, 50) as T[]
     },
   }
   return { client, asked }
@@ -141,6 +145,28 @@ describe('searchDofusDbItems', () => {
     expect(found[0]?.name).toBe('Hoja')
     const few = await searchDofusDbItems(client, 'hoja', 3)
     expect(few).toHaveLength(3)
+  })
+
+  it('encuentra el objeto aunque su primera palabra sea común: DofusDB filtra por todas', async () => {
+    const rings: RawItem[] = Array.from({ length: 60 }, (_, index) => ({
+      id: 400 + index,
+      name: { es: `Anillo ${String(index).padStart(2, '0')}` },
+    }))
+    const { client } = fakeClient([...rings, { id: 500, name: { es: 'Anillo de Pío' } }])
+    const found = await searchDofusDbItems(client, 'anillo pio')
+    expect(found.map((item) => item.dofusId)).toEqual([500])
+  })
+
+  it('avisa de que hay más cuando DofusDB llega con la página llena', async () => {
+    const skins: RawItem[] = Array.from({ length: 60 }, (_, index) => ({
+      id: 600 + index,
+      name: { es: `Piel ${String(index).padStart(2, '0')}` },
+    }))
+    const { client } = fakeClient(skins)
+    expect(await searchDofusDbItemsPage(client, 'piel')).toMatchObject({ more: true })
+    expect(await searchDofusDbItemsPage(client, 'piel 05')).toMatchObject({ more: false })
+    const { client: few } = fakeClient()
+    expect(await searchDofusDbItemsPage(few, 'ro')).toEqual({ items: [], more: false })
   })
 
   it('el nivel y el icono que DofusDB no da salen vacíos, no inventados', async () => {

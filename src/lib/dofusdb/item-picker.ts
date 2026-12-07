@@ -7,7 +7,7 @@ import type { Payload } from 'payload'
 import type { DofusDbClient } from './client'
 import { gameItems } from './game-items'
 import { gameImageUrl, type FetchImage } from './game-images'
-import { searchDofusDbItems, type ItemSearchResult } from './item-search'
+import { searchDofusDbItemsPage, type ItemSearchResult } from './item-search'
 
 /** Un resultado del selector: lo de DofusDB, y si el objeto ya está en la base, su ID en Payload. */
 export interface PickerItem extends ItemSearchResult {
@@ -17,14 +17,20 @@ export interface PickerItem extends ItemSearchResult {
   iconUrl: string | null
 }
 
+/** Lo que responde la búsqueda del selector; `more`: quizá falte alguno, que Torre afine. */
+export interface PickerSearch {
+  items: PickerItem[]
+  more: boolean
+}
+
 /** Lo que busca Torre, con el estado de cada objeto en la base. */
 export async function searchItemsForPicker(
   payload: Payload,
   client: DofusDbClient,
   query: string,
-): Promise<PickerItem[]> {
-  const found = await searchDofusDbItems(client, query)
-  if (found.length === 0) return []
+): Promise<PickerSearch> {
+  const { items: found, more } = await searchDofusDbItemsPage(client, query)
+  if (found.length === 0) return { items: [], more }
   const { docs } = await payload.find({
     collection: 'items',
     where: { dofusId: { in: found.map((item) => item.dofusId) } },
@@ -33,12 +39,13 @@ export async function searchItemsForPicker(
     overrideAccess: true,
   })
   const stored = new Map(docs.map((doc) => [doc.dofusId, doc]))
-  return found.map((item) => {
+  const items = found.map((item) => {
     const doc = stored.get(item.dofusId)
     const image = typeof doc?.image === 'object' ? doc.image : null
     const remote = item.iconId == null ? null : gameImageUrl('item', item.iconId)
     return { ...item, id: doc?.id ?? null, iconUrl: image?.url ?? remote }
   })
+  return { items, more }
 }
 
 /** El objeto ya guardado en la base: su ID en Payload y su nombre. */

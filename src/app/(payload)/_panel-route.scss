@@ -749,6 +749,14 @@ a.ta-pill:hover {
   text-align: center;
 }
 
+.ta-picker__more {
+  margin: 0;
+  padding: 10px 16px 6px;
+  color: var(--ta-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
 .ta-picker__option {
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr) auto;

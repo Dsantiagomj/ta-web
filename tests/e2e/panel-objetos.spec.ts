@@ -140,3 +140,21 @@ test('si DofusDB no responde, el selector lo dice sin romperse; Esc lo cierra', 
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
 })
+
+test('con la página de DofusDB llena pide afinar; cerrar corta un guardado que no acaba', async ({
+  page,
+}) => {
+  await page.route('**/api/dofusdb-items/search*', (route) =>
+    route.fulfill({ json: { items: FOUND, more: true } }),
+  )
+  // Un DofusDB colgado: el guardado nunca responde.
+  await page.route('**/api/dofusdb-items/import', () => {})
+  const dialog = await openPicker(page)
+  await dialog.getByRole('combobox', { name: 'Nombre del objeto' }).fill('piel')
+  await expect(
+    dialog.getByText('Hay más objetos con ese nombre: escribe más para afinar.'),
+  ).toBeVisible()
+  await dialog.getByRole('option').first().click()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+})

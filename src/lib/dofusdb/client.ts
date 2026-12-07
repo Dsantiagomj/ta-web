@@ -41,7 +41,9 @@ interface Page<T> {
 }
 
 // DofusDB nunca devuelve más de 50 filas por petición, pida lo que se pida.
-const PAGE_SIZE = 50
+/** Las filas de una página de DofusDB: fetchWhere nunca devuelve más. */
+export const DOFUSDB_PAGE_SIZE = 50
+const PAGE_SIZE = DOFUSDB_PAGE_SIZE
 // 40 IDs por petición mantienen la URL corta y caben en una sola página de 50.
 const IDS_PER_REQUEST = 40
 // Una pausa breve entre peticiones para no cargar una API gratuita.

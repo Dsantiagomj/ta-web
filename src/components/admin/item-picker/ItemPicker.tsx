@@ -24,7 +24,7 @@ export interface ItemPickerProps {
 }
 
 /** Lo último que contestó el servidor, con la búsqueda a la que contesta. */
-type Answer = { query: string; items: PickerItem[] | null }
+type Answer = { query: string; items: PickerItem[] | null; more: boolean }
 
 const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -106,11 +106,11 @@ function PickerDialog({ closing, onClose, onPick }: ItemPickerProps & { closing:
           signal: controller.signal,
         })
         if (!response.ok) throw new Error(String(response.status))
-        const { items } = (await response.json()) as { items: PickerItem[] }
-        setAnswer({ query: debounced, items })
+        const { items, more } = (await response.json()) as { items: PickerItem[]; more?: boolean }
+        setAnswer({ query: debounced, items, more: Boolean(more) })
         setChosen(0)
       } catch {
-        if (!controller.signal.aborted) setAnswer({ query: debounced, items: null })
+        if (!controller.signal.aborted) setAnswer({ query: debounced, items: null, more: false })
       }
     })()
     return () => controller.abort()
@@ -118,20 +118,28 @@ function PickerDialog({ closing, onClose, onPick }: ItemPickerProps & { closing:
 
   const items = current?.items ?? []
   const busy = saving !== null
+  // El guardado en curso: cerrar lo corta, para que un DofusDB colgado no deje el diálogo abierto.
+  const importRef = useRef<AbortController | null>(null)
+  useEffect(() => () => importRef.current?.abort(), [])
 
   const close = () => {
-    if (!closing && !busy) onClose()
+    if (closing) return
+    importRef.current?.abort()
+    onClose()
   }
 
   // Pide al servidor que guarde el objeto (si no estaba) y devuelve su ID en Payload.
   const pick = async (item: PickerItem | undefined) => {
     if (!item || busy) return
+    const controller = new AbortController()
+    importRef.current = controller
     setSaving(item.dofusId)
     setSaveFailed(false)
     try {
       const response = await fetch(itemImportUrl(apiUrl), {
         method: 'POST',
         credentials: 'include',
+        signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ dofusId: item.dofusId }),
       })
@@ -139,9 +147,9 @@ function PickerDialog({ closing, onClose, onPick }: ItemPickerProps & { closing:
       const saved = (await response.json()) as { id: number; name: string }
       onPick({ id: saved.id, name: saved.name })
     } catch {
-      setSaveFailed(true)
+      if (!controller.signal.aborted) setSaveFailed(true)
     } finally {
-      setSaving(null)
+      if (!controller.signal.aborted) setSaving(null)
     }
   }
 
@@ -240,6 +248,7 @@ function PickerDialog({ closing, onClose, onPick }: ItemPickerProps & { closing:
             saving={saving === item.dofusId}
           />
         ))}
+        {current?.more && items.length > 0 ? <p className="ta-picker__more">{t.more}</p> : null}
       </div>
       <div aria-hidden="true" className="ta-picker__foot">
         <span>{t.hintPick}</span>
