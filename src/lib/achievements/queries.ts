@@ -2,9 +2,11 @@
 // quien mira (AGENTS.md, Payload rules): un visitante solo recibe lo publicado, y un logro
 // En preparación no tiene página. La vista previa del panel enseña el último borrador.
 
+import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 
 import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
+import { needKey } from '@/lib/guides/need-notes'
 import { isGuideSlug } from '@/lib/guides/slug'
 import { achievementZoneQuest, type ZoneQuest } from '@/lib/zones/background'
 import { readZoneBackground } from '@/lib/zones/read'
@@ -163,9 +165,21 @@ interface ReadAccess {
   overrideAccess?: boolean
 }
 
+// needKey en SQL: sin mayúsculas, tildes ni espacios de más. translate quita las tildes
+// (también de las mayúsculas, así lower no depende del locale de la base). La clase POSIX
+// y no «\s»: en un template literal «\s» llega a Postgres como una «s».
+const ACCENTED = 'ÁÀÄÂÉÈËÊÍÌÏÎÓÒÖÔÚÙÜÛÑÇáàäâéèëêíìïîóòöôúùüûñç'
+const PLAIN = 'aaaaeeeeiiiioooouuuunc'.repeat(2)
+const folded = (column: string) =>
+  sql`lower(trim(regexp_replace(translate(${sql.identifier(column)}, ${ACCENTED}, ${PLAIN}), '[[:space:]]+', ' ', 'g')))`
+
 /**
- * Las notas de Necesitarás que son el nombre exacto de un objeto del juego: la página las
- * pinta como ese objeto, con su icono. Si varios se llaman igual, el de ID de DofusDB menor.
+ * Las notas de Necesitarás que nombran un objeto del juego: la página las pinta como ese
+ * objeto, con su icono. Casan como needKey, sin mirar mayúsculas, tildes ni espacios de más:
+ * Torre escribe «Pixel de Fraktal» y el juego «Píxel de Fraktal». Por el nombre de DofusDB o
+ * por el que le dio Torre en su corrección. Si varios se llaman igual, el de ID de DofusDB
+ * menor. Las claves del mapa son needKey del nombre del objeto: «Llave De La Fábrica» y
+ * «Llave de la fábrica» son una clave, y gana el de ID menor, no el último que se lea.
  */
 export async function readNoteItems(
   payload: Payload,
@@ -173,11 +187,20 @@ export async function readNoteItems(
   { overrideAccess = false }: ReadAccess = {},
 ): Promise<Map<string, NoteItemDoc>> {
   const noteItems = new Map<string, NoteItemDoc>()
-  if (labels.length === 0) return noteItems
+  const keys = [...new Set(labels.map(needKey).filter(Boolean))]
+  if (keys.length === 0) return noteItems
+  // Payload no compara sin tildes: los IDs salen de la tabla de nombres, y los objetos, de
+  // Payload, con los permisos de quien lee.
+  const { rows } = await (payload.db as unknown as PostgresAdapter).drizzle.execute<{
+    id: number
+  }>(sql`
+    SELECT DISTINCT "_parent_id" AS "id" FROM "items_locales"
+    WHERE ${folded('name')} IN ${keys} OR ${folded('correction_name')} IN ${keys}
+  `)
+  if (rows.length === 0) return noteItems
   const { docs } = await payload.find({
     collection: 'items',
-    // Por su nombre de DofusDB o por el que le dio Torre en su corrección.
-    where: { or: [{ name: { in: labels } }, { 'correction.name': { in: labels } }] },
+    where: { id: { in: rows.map((row) => row.id) } },
     select: { name: true, dofusId: true, superTypeId: true, image: true, correction: true },
     sort: 'dofusId',
     depth: 1,
@@ -186,7 +209,8 @@ export async function readNoteItems(
   })
   for (const item of docs) {
     for (const name of [item.name, item.correction?.name?.trim()]) {
-      if (name && !noteItems.has(name)) noteItems.set(name, item as NoteItemDoc)
+      const key = name ? needKey(name) : ''
+      if (key && !noteItems.has(key)) noteItems.set(key, item as NoteItemDoc)
     }
   }
   return noteItems

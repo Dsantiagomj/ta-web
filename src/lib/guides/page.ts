@@ -293,9 +293,10 @@ export type NeedRow = NeedNote & { dungeon?: true; boss?: ImageAsset }
 
 /**
  * Un objeto de Necesitarás en la cabecera. detail: lo que su nota decía entre paréntesis
- * («opcional», la receta), que va tras el nombre.
+ * («opcional», la receta), que va tras el nombre. Sin cantidad cuando lo nombra una nota que
+ * no la dice: la fila no se la inventa.
  */
-export type NeedItemRow = Quantity<GameItem> & { detail?: string }
+export type NeedItemRow = { item: GameItem; quantity?: number; detail?: string }
 
 /** Los nombres de objeto que pueden decir las notas de Necesitarás de la guía (noteItemNames). */
 export function guideNoteNames(guide: Pick<GuideDoc, 'summary'>): string[] {
@@ -446,9 +447,12 @@ export function questHeaderProps(
       const doc = named.get(key)
       const row = rowByName.get(key) ?? (doc && rowById.get(doc.id))
       if (row) {
-        if (row.quantity !== note.quantity) return false
         // Otro paréntesis para el mismo objeto: la nota se queda para que se vea.
         if (candidate.detail && row.detail && row.detail !== candidate.detail) return false
+        // Sin cantidad, la nota solo nombra el objeto: la fila la cubre. Una fila sin
+        // cantidad (de otra nota que no la decía) toma la de esta.
+        if (row.quantity == null) row.quantity = note.quantity
+        else if (note.quantity != null && row.quantity !== note.quantity) return false
         if (candidate.detail) row.detail = candidate.detail
         return true
       }
@@ -459,7 +463,7 @@ export function questHeaderProps(
       if (!doc || hiddenByTorre(doc) || doc.superTypeId === QUEST_ITEM_SUPER_TYPE_ID) continue
       const added: NeedItemRow = {
         item: gameItem(doc),
-        quantity: note.quantity!,
+        ...(note.quantity != null && { quantity: note.quantity }),
         ...(candidate.detail && { detail: candidate.detail }),
       }
       neededShown.push(added)

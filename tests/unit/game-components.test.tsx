@@ -306,6 +306,16 @@ describe('QuestHeader', () => {
     expect(text(markup)).toContain('10 × Pluma de Kwak de viento')
   })
 
+  it('un objeto de Necesitarás sin cantidad sale solo con su nombre, sin «×»', () => {
+    const needs = {
+      ...data,
+      needs: { items: [{ item: { name: 'Elixir de arakna', icon } }], notes: [] },
+    }
+    const markup = html(<QuestHeader title="x" data={needs} />)
+    expect(markup).toMatch(/<span><span class="copyname" data-copy="Elixir de arakna"/)
+    expect(text(markup)).not.toContain('× Elixir de arakna')
+  })
+
   it('Necesitarás: primero la lista de objetos y después, aparte, la de notas', () => {
     const needs = {
       ...data,

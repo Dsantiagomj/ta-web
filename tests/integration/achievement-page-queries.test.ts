@@ -5,6 +5,7 @@ import {
   findGuideAchievement,
   readAchievementPage,
   readMetalogrosIndex,
+  readNoteItems,
 } from '@/lib/achievements/queries'
 import { metalogrosIndexView } from '@/lib/achievements/metalogros'
 import { achievementPageView } from '@/lib/achievements/page'
@@ -35,7 +36,7 @@ async function cleanUp() {
   await payload.delete({ collection: 'npcs', where: { dofusId: { equals: 4412 } } })
   await payload.delete({
     collection: 'items',
-    where: { dofusId: { in: [990_366, 990_367, 990_368] } },
+    where: { dofusId: { in: [990_366, 990_367, 990_368, 990_369] } },
   })
   await payload.delete({ collection: 'monsters', where: { dofusId: { equals: 990_394 } } })
   await payload.delete({ collection: 'media', where: { alt: { equals: 'Kumijo (prueba)' } } })
@@ -65,7 +66,7 @@ beforeAll(async () => {
     data: { dofusId: 990_366, name: 'Pico de tofu' },
   })
   // Objetos que una nota de Necesitarás nombra sin enlazarlos; el segundo, con otra
-  // capitalización, no es el mismo nombre.
+  // capitalización: Torre no siempre copia las mayúsculas del juego.
   await payload.create({
     collection: 'items',
     data: { dofusId: 990_367, name: 'Piedra de alma mediana' },
@@ -74,6 +75,8 @@ beforeAll(async () => {
     collection: 'items',
     data: { dofusId: 990_368, name: 'Llave De La Fábrica' },
   })
+  // Con «s»: la búsqueda colapsa espacios, no letras.
+  await payload.create({ collection: 'items', data: { dofusId: 990_369, name: 'Dofus Esmeralda' } })
   const [aguas, seis, cazador] = [
     await payload.create({
       collection: 'quests',
@@ -182,12 +185,33 @@ describe('readAchievementPage', () => {
     expect([...(data?.givers.values() ?? [])].map((npc) => npc.name)).toEqual(['Hupe Esse'])
   })
 
-  it('trae los objetos que nombran las notas de Necesitarás, por su nombre exacto', async () => {
+  it('trae los objetos que nombran las notas de Necesitarás, aunque cambien mayúsculas o tildes', async () => {
     const data = await readAchievementPage(payload, 'la-ocasion-hace-al-ladron')
-    expect([...(data?.noteItems.keys() ?? [])]).toEqual(['Piedra de alma mediana'])
-    expect(data?.noteItems.get('Piedra de alma mediana')).toMatchObject({
+    // «Llave de la fábrica» en la nota, «Llave De La Fábrica» en el juego: el mismo objeto.
+    expect([...(data?.noteItems.keys() ?? [])].sort()).toEqual([
+      'llave de la fabrica',
+      'piedra de alma mediana',
+    ])
+    expect(data?.noteItems.get('llave de la fabrica')).toMatchObject({
+      name: 'Llave De La Fábrica',
+    })
+    expect(data?.noteItems.get('piedra de alma mediana')).toMatchObject({
       name: 'Piedra de alma mediana',
     })
+  })
+
+  it('readNoteItems no mira mayúsculas, tildes ni espacios de más; sí el resto del nombre', async () => {
+    const found = await readNoteItems(payload, [
+      'piedra  de ALMA mediána',
+      'llave de la fabrica',
+      'Piedra de alma',
+      'dofus   ESMERALDA',
+    ])
+    expect([...found.values()].map((doc) => doc.name).sort()).toEqual([
+      'Dofus Esmeralda',
+      'Llave De La Fábrica',
+      'Piedra de alma mediana',
+    ])
   })
 
   it('trae la imagen del jefe de cada mazmorra que nombra una nota, por la clave de la nota', async () => {
