@@ -282,6 +282,67 @@ describe('gameImageTargets', () => {
     }
   })
 
+  it('los objetos que nombra una nota de Recompensas de una guía, de Otras recompensas o del texto', async () => {
+    const guide = await payload.create({
+      collection: 'quest-guides',
+      data: {
+        title: 'Guía de prueba de recompensas',
+        slug: 'guia-prueba-recompensas',
+        summary: {
+          rewardNotes: '1 x Pico de tofu dorado (opcional).\nUn emote.',
+          rewards: '2 x Sin icono.',
+        },
+      },
+      draft: true,
+      depth: 0,
+    })
+    try {
+      expect((await gameImageTargets(payload)).items).toEqual(
+        expect.arrayContaining([items[1]!.id, items[2]!.id]),
+      )
+    } finally {
+      await payload.delete({ collection: 'quest-guides', id: guide.id })
+    }
+  })
+
+  it('los objetos que nombran las Recompensas de texto de una guía de Dofus', async () => {
+    const rewards = {
+      root: {
+        type: 'root',
+        direction: null,
+        format: '' as const,
+        indent: 0,
+        version: 1,
+        children: [
+          {
+            type: 'paragraph',
+            format: '',
+            indent: 0,
+            version: 1,
+            children: [{ type: 'text', text: '1 x Sin icono.', format: 0, version: 1 }],
+          },
+        ],
+      },
+    }
+    const guide = await payload.create({
+      collection: 'dofus-guides',
+      data: {
+        name: 'Dofus de prueba de recompensas',
+        slug: 'dofus-prueba-recompensas',
+        order: 991,
+        state: 'preparing',
+        rewards,
+      },
+      draft: true,
+      depth: 0,
+    })
+    try {
+      expect((await gameImageTargets(payload)).items).toContain(items[2]!.id)
+    } finally {
+      await payload.delete({ collection: 'dofus-guides', id: guide.id })
+    }
+  })
+
   it('los objetos de cada tramo de nivel de las misiones y de las guías', async () => {
     const tier = { levelMin: 1, levelMax: 109, experience: 10, kamas: 5 }
     const quest = await payload.create({

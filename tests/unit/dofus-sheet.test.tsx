@@ -170,6 +170,33 @@ describe('DofusSheet', () => {
     expect(text(`<li${note}`)).toBe('Piedras de alma.También del mercadillo.')
   })
 
+  it('S6: Recompensas con objetos: una fila con icono y cantidad, el nombre enlazado, sin copiar', () => {
+    const view: Sheet & Pick<DofusGuideView, 'rewardItems'> = {
+      prerequisites: [],
+      needs: null,
+      rewards: rich('Un título.'),
+      rewardItems: [
+        { item: { name: 'Domakuro' }, quantity: 1, href: '/domakuro' },
+        { item: { name: 'Dofus Esmeralda' } },
+      ],
+    }
+    expect(
+      hasDofusSheet({
+        prerequisites: [],
+        needs: null,
+        rewards: null,
+        rewardItems: view.rewardItems,
+      }),
+    ).toBe(true)
+    const html = renderToStaticMarkup(<DofusSheet view={view} />)
+    expect(html).toContain('<a href="/domakuro">Domakuro</a>')
+    expect(text(html)).toContain('1 × Domakuro')
+    // Sin cantidad, la fila no la inventa; los objetos de recompensa no se copian.
+    expect(text(html)).toContain('Dofus Esmeralda')
+    expect(html).not.toContain('data-copy')
+    expect(html.indexOf('Domakuro')).toBeLessThan(html.indexOf('Un título.'))
+  })
+
   it('sin nada que enseñar no hay ficha', () => {
     const empty: Sheet = { prerequisites: [], needs: null, rewards: null }
     expect(hasDofusSheet(empty)).toBe(false)

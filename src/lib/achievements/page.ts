@@ -7,7 +7,7 @@ import type { ImageAsset } from '@/components/ui/types'
 import { itemGroup } from '@/lib/dofus-guides/need-groups'
 import { neededItems, QUEST_ITEM_SUPER_TYPE_ID } from '@/lib/guides/format'
 import { corrected, hiddenByTorre, type Correction } from '@/lib/game-data/correction'
-import { gameItem, type NeedNote, type QuestHeaderData } from '@/lib/guides/page'
+import { gameItem, linkRewardItems, type NeedNote, type QuestHeaderData } from '@/lib/guides/page'
 import {
   isDungeonNote,
   isItemNote,
@@ -777,12 +777,16 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
 
   const max = positive(page.rewards?.experience)
   const kamas = positive(page.rewards?.kamas)
-  const items = (page.rewards?.items ?? []).flatMap(({ item, quantity }) => {
-    const doc = shown(item)
-    return doc?.name
-      ? [{ item: gameItem(doc as { name: string; image?: Media | null }), quantity }]
-      : []
-  })
+  const items = linkRewardItems(
+    (page.rewards?.items ?? []).flatMap(({ item, quantity }) => {
+      const doc = shown(item)
+      return doc?.name
+        ? [{ item: gameItem(doc as { name: string; image?: Media | null }), quantity }]
+        : []
+    }),
+    data.titles,
+    `/${page.slug}`,
+  )
   const rewards: QuestHeaderData['rewards'] = {
     ...(max && { xp: { max } }),
     ...(kamas && { kamas }),
