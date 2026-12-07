@@ -97,6 +97,17 @@ describe('contentSecurityPolicy en producción', () => {
 })
 
 describe('contentSecurityPolicy según el entorno', () => {
+  it('un DSN con ; o , en la ruta no deja report-uri a medias ni añade directivas', () => {
+    for (const dsn of [
+      'https://clave@o0.ingest.sentry.io/a;sandbox/4510',
+      'https://clave@o0.ingest.sentry.io/a,b/4510',
+    ]) {
+      const policy = contentSecurityPolicy({ ...PRODUCTION, SENTRY_DSN: dsn })
+      expect(directives(policy).has('report-uri'), dsn).toBe(false)
+      expect(policy, dsn).not.toMatch(/sandbox/)
+    }
+  })
+
   it('una variable mal escrita no añade directivas: un ; o una , en el host la deja fuera', () => {
     const clean = [...directives(contentSecurityPolicy(PRODUCTION)).keys()]
     for (const env of [
@@ -288,6 +299,7 @@ describe('carriesCsp: qué respuestas la llevan', () => {
       '/sitemap.xml',
       '/icon2.svg',
       '/og',
+      '/seis-pies-bajo-tierra/og',
     ]) {
       expect(carriesCsp(path), path).toBe(false)
     }
