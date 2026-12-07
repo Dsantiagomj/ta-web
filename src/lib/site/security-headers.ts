@@ -5,7 +5,9 @@
  *   obligarían HTTPS en subdominios que no controla esta app y son difíciles de deshacer.
  * - `X-Frame-Options: SAMEORIGIN`: la vista previa del panel enmarca la web desde el mismo
  *   dominio; nadie más puede enmarcarla.
- * - Sin Content-Security-Policy todavía: necesita probarse antes en modo Report-Only.
+ * - La Content-Security-Policy, en modo Report-Only, no está aquí: lleva UMAMI_HOST y SENTRY_DSN,
+ *   que se leen al ejecutar y no al compilar, así que la pone src/proxy.ts en cada documento
+ *   (src/lib/site/csp.ts). next.config evalúa headers() una vez, al compilar.
  *
  * Los chunks de /_next/static solo llevan `nosniff`: las demás actúan sobre documentos y
  * navegaciones, y cada script sumaba unos 200 bytes al presupuesto de JS (lighthouserc.cjs

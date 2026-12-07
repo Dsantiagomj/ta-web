@@ -1,0 +1,118 @@
+import { umamiConfig } from '../analytics/umami'
+import { sentryServerOptions } from '../monitoring/sentry'
+
+type Env = Record<string, string | undefined>
+
+/** Report-Only: el navegador avisa de lo que bloquearía y no bloquea nada (SEC-2). */
+export const CSP_HEADER = 'Content-Security-Policy-Report-Only'
+
+const SELF = "'self'"
+
+// El origen de una URL de configuración, o undefined si no es http(s). Nunca la ruta: la
+// política abre un origen entero.
+function originOf(value: string | undefined): string | undefined {
+  try {
+    const url = new URL(value?.trim() ?? '')
+    return ['http:', 'https:'].includes(url.protocol) ? url.origin : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * El endpoint de Sentry para informes de CSP, sacado del DSN:
+ * `https://<host>/api/<proyecto>/security/?sentry_key=<clave pública>` más el entorno y la
+ * versión desplegada. Solo con las condiciones con las que arranca Sentry en el servidor
+ * (sentryServerOptions): sin DSN o sin entorno desplegado (local, CI), nada. Un DSN que no se
+ * entiende tampoco deja un informe a medias.
+ *
+ * Los informes los manda el navegador a Sentry, no el servidor: no pasan por el depurador de
+ * src/lib/monitoring/scrub.ts. Llevan la URL de la página y la IP del visitante.
+ */
+function sentryReportUri(env: Env): string | undefined {
+  const options = sentryServerOptions(env)
+  if (!options) return undefined
+  let dsn: URL
+  try {
+    dsn = new URL(options.dsn)
+  } catch {
+    return undefined
+  }
+  if (!['http:', 'https:'].includes(dsn.protocol)) return undefined
+  const segments = dsn.pathname.split('/').filter(Boolean)
+  const project = segments.pop()
+  if (!dsn.username || !project || !/^\d+$/.test(project)) return undefined
+  const prefix = segments.length ? `/${segments.join('/')}` : ''
+  const query = new URLSearchParams({
+    sentry_key: dsn.username,
+    sentry_environment: options.environment,
+  })
+  if (options.release) query.set('sentry_release', options.release)
+  return `${dsn.origin}${prefix}/api/${project}/security/?${query}`
+}
+
+/**
+ * La Content-Security-Policy que lleva cada documento, construida con el entorno de
+ * ejecución: UMAMI_HOST y SENTRY_DSN cambian con un reinicio, no con un build, así que la
+ * pone el proxy en cada petición y no next.config (que evalúa headers() al compilar).
+ *
+ * Los scripts son `'self' 'unsafe-inline'`, sin hashes ni nonces, por decisión del usuario
+ * (cuentas-premium, L8 y L17): Next emite scripts en línea distintos en cada página y cada
+ * build (`self.__next_f.push(...)`, el arranque de Turbopack), así que ningún hash los cubre
+ * y, con uno presente, el navegador ignora `'unsafe-inline'`; los nonces obligarían a
+ * renderizar cada petición y romperían las páginas guardadas (S11).
+ *
+ * Fuera de este módulo no hay ninguna lista de orígenes. Cada uno sale de algo que la web
+ * usa de verdad:
+ * - media: el dominio de los archivos (MEDIA_BASE_URL); /api/media/file/<nombre> responde 301
+ *   allí (src/lib/media/file-redirect.ts) y la redirección también cuenta como imagen.
+ *   blob: son las vistas previas de las subidas del panel.
+ * - connect-src: lo propio (la API, el índice de búsqueda, el panel) y el Umami propio.
+ *   El navegador no llama a nadie más: DofusDB y el worker de Twitch los llama el servidor.
+ * - frame-src: la fachada de vídeo (src/components/game/VideoFacade.tsx) incrusta
+ *   youtube-nocookie.com al hacer clic; Turnstile (cuentas, AUTH-3); y lo propio, porque
+ *   la vista previa en vivo del panel enmarca /vista-previa.
+ * - form-action: el inicio de sesión con Google y Discord (AUTH-4 y AUTH-5). El cobro
+ *   (PAY-2) añadirá el suyo cuando se elija el proveedor.
+ * - style-src con 'unsafe-inline': Next, Payload y los componentes escriben `style="…"`.
+ */
+export function contentSecurityPolicy(env: Env): string {
+  const media = originOf(env.MEDIA_BASE_URL)
+  const umami = umamiConfig(env)
+  const umamiOrigin = umami ? originOf(umami.host) : undefined
+  // next dev recarga con eval y un websocket; nada de esto llega a producción ni a los tests.
+  const development = env.NODE_ENV === 'development'
+  const reportUri = sentryReportUri(env)
+
+  const directives: [string, string[]][] = [
+    ['default-src', [SELF]],
+    ['script-src', [SELF, "'unsafe-inline'", ...(development ? ["'unsafe-eval'"] : [])]],
+    ['style-src', [SELF, "'unsafe-inline'"]],
+    ['img-src', [SELF, ...(media ? [media] : []), 'data:', 'blob:']],
+    ['font-src', [SELF]],
+    [
+      'connect-src',
+      [SELF, ...(umamiOrigin ? [umamiOrigin] : []), ...(development ? ['ws:', 'wss:'] : [])],
+    ],
+    ['frame-src', [SELF, 'https://www.youtube-nocookie.com', 'https://challenges.cloudflare.com']],
+    ['frame-ancestors', [SELF]],
+    ['form-action', [SELF, 'https://accounts.google.com', 'https://discord.com']],
+    ['base-uri', [SELF]],
+    ['object-src', ["'none'"]],
+    ...(reportUri ? [['report-uri', [reportUri]] as [string, string[]]] : []),
+  ]
+  return directives.map(([name, sources]) => `${name} ${sources.join(' ')}`).join('; ')
+}
+
+/**
+ * Si la respuesta de esta ruta es un documento: páginas, panel y vista previa. No los chunks
+ * de /_next (una cabecera de más en cada script suma al presupuesto de JS, igual que las
+ * demás de security-headers.ts), ni la API, ni las imágenes generadas, ni los archivos
+ * (un punto en el último tramo: robots.txt, sitemap.xml, public/img).
+ */
+export function carriesCsp(pathname: string): boolean {
+  if (pathname === '/api' || pathname.startsWith('/api/')) return false
+  if (pathname.startsWith('/_next/') || pathname === '/og') return false
+  const last = pathname.split('/').pop() ?? ''
+  return !last.includes('.')
+}
