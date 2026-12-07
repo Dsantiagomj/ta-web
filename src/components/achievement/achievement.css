@@ -419,6 +419,15 @@
   visibility: hidden;
 }
 
+/* Lo que las notas decían entre paréntesis («para el elixir»): bajo el nombre, más discreto,
+   como en Necesitarás de la guía (.needs__detail). */
+.lneeds__items .lneeds__detail {
+  display: block;
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+
 /* Otros es prosa, no objetos: una sola línea debajo de las listas, «Otros» delante y las
    notas una detrás de otra con un punto medio entre ellas, tal como las escribió Torre. */
 .lneeds__g--others .lneeds__k {
