@@ -1103,3 +1103,55 @@ describe('dofusGuideView: una fila de Torre sin guía enlaza la página que se l
     expect(quests(rows({ title: 'Dofus Abisal', guides: [] }))[0]!.href).toBeUndefined()
   })
 })
+
+describe('dofusGuideView: la ficha enlaza los títulos que nombra una frase', () => {
+  const titles = titleLinks({
+    guides: [
+      ['Los tótems de Maimane', 'los-totems-de-maimane', null, 50],
+      ['Nordalía', 'nordalia', null, 50],
+      ['Tranquilidad', 'tranquilidad', null, 50],
+    ],
+    achievements: [['Dofus Abisal', 'dofus-abisal', 'Dofus', 10]],
+  } as SearchIndex)
+  const view = (extra: Partial<DofusGuideDoc>) => dofusGuideView({ ...data(extra), titles })
+  const links = (state: unknown) =>
+    [...JSON.stringify(state).matchAll(/"url":"([^"]+)"/g)].map((match) => match[1])
+  const note = (line: string) => ({ blockType: 'needNote' as const, text: text(line) })
+  const needsOf = (...lines: string[]) =>
+    ({ title: null, groups: [{ name: 'otros', rows: lines.map(note) }] }) as DofusGuideDoc['needs']
+
+  it('Prerrequisitos: una frase enlaza solo sus títulos; una palabra, con palabras de marco', () => {
+    const [guide, one, loose, own] = view({
+      prerequisites: {
+        root: {
+          ...text('x').root,
+          children: [
+            'Terminar Los tótems de Maimane para continuar.',
+            'Nordalía en curso.',
+            'Tranquilidad absoluta.',
+            'Haber hecho Dofus Abisal.',
+          ].map((line) => text(line).root.children[0]!),
+        },
+      } as RichTextState,
+    }).prerequisites
+    expect(links((guide as { text: unknown }).text)).toEqual(['/los-totems-de-maimane'])
+    expect(links((one as { text: unknown }).text)).toEqual(['/nordalia'])
+    expect(links((loose as { text: unknown }).text)).toEqual([])
+    // La propia guía (Dofus Abisal) no se enlaza.
+    expect(links((own as { text: unknown }).text)).toEqual([])
+  })
+
+  it('Necesitarás: una nota sin cantidad enlaza títulos de varias palabras; con cantidad, no', () => {
+    const [rows] = view({
+      needs: needsOf(
+        'Terminar Los tótems de Maimane.',
+        'Nordalía en curso.',
+        '2 x Terminar Los tótems de Maimane.',
+      ),
+    }).needs!.groups
+    const [first, single, counted] = rows!.parts[0]!.rows as { text: unknown }[]
+    expect(links(first!.text)).toEqual(['/los-totems-de-maimane'])
+    expect(links(single!.text)).toEqual([])
+    expect(links(counted!.text)).toEqual([])
+  })
+})

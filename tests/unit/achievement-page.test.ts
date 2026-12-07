@@ -1196,8 +1196,17 @@ describe('achievementPageView: la ficha enlaza lo que nombra una página publica
     guides: [
       ['Paciencia', 'paciencia', null, 10],
       ['Bienvenido a Frigost', 'bienvenido-a-frigost', null, 60],
+      ['Nordalía', 'nordalia', null, 10],
+      ['La ocasión hace al ladrón', 'la-ocasion-hace-al-ladron', null, 10],
     ],
   } as SearchIndex)
+  const withNotes = (notes: string) => ({
+    ...data(),
+    titles,
+    guides: [
+      { questId: 3, slug: 'seis-pies-bajo-tierra', needs: { notes } },
+    ] as AchievementPageData['guides'],
+  })
 
   it('una nota de «Otros» cuyo texto entero es una página publicada la enlaza', () => {
     expect(achievementPageView({ ...data(), titles }).needs.others).toEqual([
@@ -1216,9 +1225,77 @@ describe('achievementPageView: la ficha enlaza lo que nombra una página publica
       titles,
     })
     expect(view.facts.prerequisites).toEqual([
-      { label: 'Bienvenido a Frigost en curso', href: '/bienvenido-a-frigost', quest: true },
+      {
+        label: 'Bienvenido a Frigost en curso',
+        segments: [
+          { text: 'Bienvenido a Frigost', href: '/bienvenido-a-frigost' },
+          { text: ' en curso' },
+        ],
+        quest: true,
+      },
       { label: 'Nivel 50', quest: false },
     ])
+  })
+
+  it('un prerrequisito de Torre que es entero un título lo enlaza entero, con su icono', () => {
+    const view = achievementPageView({
+      ...data({ prerequisites: [{ text: 'Bienvenido a Frigost', guide: null }] }),
+      titles,
+    })
+    expect(view.facts.prerequisites).toEqual([
+      { label: 'Bienvenido a Frigost', href: '/bienvenido-a-frigost', quest: true },
+    ])
+  })
+
+  it('un prerrequisito enlaza un título de una palabra si el resto es de marco', () => {
+    const view = achievementPageView({
+      ...data({
+        prerequisites: [
+          { text: 'Nordalía en curso', guide: null },
+          { text: 'Nordalía al amanecer', guide: null },
+        ],
+      }),
+      titles,
+    })
+    expect(view.facts.prerequisites).toEqual([
+      {
+        label: 'Nordalía en curso',
+        segments: [{ text: 'Nordalía', href: '/nordalia' }, { text: ' en curso' }],
+        quest: true,
+      },
+      { label: 'Nordalía al amanecer', quest: false },
+    ])
+  })
+
+  it('un prerrequisito no enlaza la propia página', () => {
+    const view = achievementPageView({
+      ...data({ prerequisites: [{ text: 'Haber hecho La ocasión hace al ladrón', guide: null }] }),
+      titles,
+    })
+    expect(view.facts.prerequisites[0]).not.toHaveProperty('segments')
+  })
+
+  it('«Otros» enlaza los títulos de varias palabras de una nota sin cantidad', () => {
+    const { others } = achievementPageView(
+      withNotes(
+        'Hablar tras Bienvenido a Frigost.\nPaciencia absoluta.\n2 x Hablar de Bienvenido a Frigost.',
+      ),
+    ).needs
+    expect(others[0]).toEqual({
+      label: 'Hablar tras Bienvenido a Frigost',
+      segments: [
+        { text: 'Hablar tras ' },
+        { text: 'Bienvenido a Frigost', href: '/bienvenido-a-frigost' },
+      ],
+    })
+    // Una palabra suelta fuera de Prerrequisitos y una nota con cantidad no se enlazan.
+    expect(others[1]).toEqual({ label: 'Paciencia absoluta' })
+    expect(others[2]).not.toHaveProperty('segments')
+  })
+
+  it('«Otros» no enlaza la propia página', () => {
+    const { others } = achievementPageView(withNotes('Repetir La ocasión hace al ladrón.')).needs
+    expect(others[0]).not.toHaveProperty('segments')
   })
 
   it('un prerrequisito con una guía elegida sin publicar no toma otra página', () => {

@@ -1,4 +1,4 @@
-import type { TitleLinkOptions, TitleLinks } from './title-links'
+import type { TitleFindOptions, TitleLinkOptions, TitleLinks } from './title-links'
 
 // En el texto rico de Torre (guías, logros, guías de Dofus, páginas, checklists), un bloque cuyo
 // único texto es el título de una página publicada (un párrafo o un punto de lista, quizá con un
@@ -93,4 +93,79 @@ function rewrite(value: unknown, titles: TitleLinks, options: TitleLinkOptions):
  */
 export function withTitleLinks<T>(value: T, titles: TitleLinks, options: TitleLinkOptions = {}): T {
   return rewrite(value, titles, options) as T
+}
+
+/** El texto de un nodo y de sus hijos, para buscar títulos en la frase entera. */
+function plainText(node: unknown): string {
+  if (isText(node)) return node.text
+  if (!isObject(node) || !Array.isArray(node.children)) return ''
+  return node.children.map(plainText).join('')
+}
+
+/** Un nodo de texto partido en trozos: enlace en cada título que cae entero dentro de él. */
+function splitText(
+  node: Json & { text: string },
+  at: number,
+  matches: { start: number; end: number; href: string }[],
+): Json[] {
+  const out: Json[] = []
+  let done = 0
+  for (const match of matches) {
+    const start = match.start - at
+    const end = match.end - at
+    if (start > done) out.push({ ...node, text: node.text.slice(done, start) })
+    out.push(linkNode(match.href, { ...node, text: node.text.slice(start, end) }))
+    done = end
+  }
+  if (done < node.text.length) out.push({ ...node, text: node.text.slice(done) })
+  return out
+}
+
+function rewriteInline(value: unknown, titles: TitleLinks, options: TitleFindOptions): unknown {
+  if (Array.isArray(value)) {
+    // La frase es todo lo que cuelga del mismo padre: el marco de un título de una palabra se
+    // mira en ella entera, aunque la negrita la parta en varios nodos de texto.
+    const matches = value.some(isText) ? titles.find(value.map(plainText).join(''), options) : []
+    let changed = false
+    let at = 0
+    const out = value.flatMap((item) => {
+      const from = at
+      const to = from + plainText(item).length
+      at = to
+      const inside = matches.filter((match) => match.start >= from && match.end <= to)
+      if (isText(item) && (Number(item.format) & CODE_FORMAT) === 0 && inside.length > 0) {
+        changed = true
+        return splitText(item, from, inside)
+      }
+      const next = rewriteInline(item, titles, options)
+      if (next !== item) changed = true
+      return [next]
+    })
+    return changed ? out : value
+  }
+  if (!isObject(value)) return value
+  if (typeof value.type === 'string' && SKIPPED.has(value.type)) return value
+  let out: Json | null = null
+  for (const [key, child] of Object.entries(value)) {
+    const next = rewriteInline(child, titles, options)
+    if (next !== child) {
+      out ??= { ...value }
+      out[key] = next
+    }
+  }
+  return out ?? value
+}
+
+/**
+ * Los mismos datos con un enlace en cada título de una página publicada que aparece dentro de
+ * una frase: solo el título, con su formato, y el resto de la frase como estaba. No toca lo que
+ * ya es enlace, código ni encabezados, ni un título partido entre nodos de texto. Devuelve el
+ * mismo objeto donde nada cambia.
+ */
+export function withInlineTitleLinks<T>(
+  value: T,
+  titles: TitleLinks,
+  options: TitleFindOptions = {},
+): T {
+  return rewriteInline(value, titles, options) as T
 }
