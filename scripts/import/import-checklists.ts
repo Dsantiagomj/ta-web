@@ -29,7 +29,7 @@ import {
   type LoadChecklistsReport,
 } from './checklists/load'
 import { toChecklistDraft } from './checklists/to-checklist'
-import { gameItems } from './dofus-guides/game-items'
+import { gameItems } from '@/lib/dofusdb/game-items'
 import { npcEnsurer } from './ensure-npc'
 import { createHtmlToLexical } from './rich-text'
 

@@ -37,7 +37,7 @@ import { gameData, type GameData, type GameDocs } from './checklists/progression
 import { linkProgression, type LinkReport, type NameIndex } from './checklists/progression-links'
 import { overridesByStep, parseNumbering } from './checklists/progression-numbering'
 import { PROGRESSION_STOPS } from './checklists/progression-stops'
-import { gameItems } from './dofus-guides/game-items'
+import { gameItems } from '@/lib/dofusdb/game-items'
 import { createHtmlToLexical } from './rich-text'
 
 const USAGE =

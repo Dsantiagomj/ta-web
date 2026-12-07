@@ -1,11 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import {
-  itemNamePattern,
-  onlyItem,
-  singularForms,
-} from '../../scripts/import/dofus-guides/item-match'
+import { itemNamePattern, onlyItem, singularForms } from '@/lib/dofusdb/item-match'
 import { parseDofusGuide, type DofusGuideSource } from '../../scripts/import/dofus-guides/parse'
 import type { RawItem } from '@/lib/dofusdb/types'
 

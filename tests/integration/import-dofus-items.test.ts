@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { gameItems } from '../../scripts/import/dofus-guides/game-items'
+import { gameItems } from '@/lib/dofusdb/game-items'
 import type { DofusDbClient } from '@/lib/dofusdb/client'
 import type { RawItem } from '@/lib/dofusdb/types'
 

@@ -16,7 +16,7 @@ import {
 } from '@/lib/dofus-guides/need-groups'
 import { needNote } from '@/lib/guides/need-notes'
 
-import { fold } from './fold'
+import { fold } from '@/lib/dofusdb/fold'
 
 /** Una fila de Necesitarás tal como sale de la página de Torre, antes de repartirla. */
 export interface NeedEntry {
