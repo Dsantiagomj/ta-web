@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
 import { load } from 'js-yaml'
@@ -93,5 +93,18 @@ describe('los workflows pasan el service token al smoke', () => {
       cf_access_client_id: '${{ secrets.SMOKE_CF_ACCESS_CLIENT_ID }}',
       cf_access_client_secret: '${{ secrets.SMOKE_CF_ACCESS_CLIENT_SECRET }}',
     })
+  })
+})
+
+describe('el smoke con el token no guarda trazas', () => {
+  it('cada archivo de pruebas que llama a sendAccessToken apaga la traza arriba del todo', () => {
+    const dir = path.join(process.cwd(), 'tests/e2e')
+    const users = readdirSync(dir)
+      .filter((name) => name.endsWith('.spec.ts'))
+      .map((name) => ({ name, source: readFileSync(path.join(dir, name), 'utf8') }))
+      .filter(({ source }) => /sendAccessToken\(page, baseURL\)/.test(source))
+
+    expect(users.map(({ name }) => name)).toEqual(['smoke-acceso.spec.ts'])
+    for (const { source } of users) expect(source).toMatch(/^test\.use\(\{ trace: 'off' \}\)$/m)
   })
 })
