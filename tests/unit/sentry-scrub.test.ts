@@ -30,7 +30,8 @@ describe('scrubSentryEvent', () => {
 
     expect(scrubbed.user).toBeUndefined()
     expect(scrubbed.request?.cookies).toBeUndefined()
-    expect(scrubbed.request?.headers).toEqual({ 'user-agent': 'Mozilla/5.0' })
+    // Ninguna cabecera sale: también llevan IP (x-forwarded-for, cf-connecting-ip) o el referer.
+    expect(scrubbed.request?.headers).toBeUndefined()
     expect(scrubbed.request?.url).toBe('https://torrentearcano.com/aprendizaje-escudero')
   })
 
@@ -105,11 +106,78 @@ describe('scrubSentryEvent', () => {
   it('deja igual un evento sin datos personales', () => {
     const original = event({
       message: 'Fallo al leer la guía',
-      request: { url: '/aprendizaje-escudero', headers: { 'user-agent': 'Mozilla/5.0' } },
+      request: { url: '/aprendizaje-escudero', method: 'GET' },
       tags: { route: '/[slug]' },
     })
 
     expect(scrubSentryEvent(structuredClone(original))).toEqual(original)
+  })
+})
+
+describe('scrubSentryEvent ante entradas raras', () => {
+  it('quita las cabeceras de IP y el entorno de la petición', () => {
+    const scrubbed = scrubSentryEvent(
+      event({
+        request: {
+          url: '/x',
+          headers: { 'x-forwarded-for': '1.2.3.4', 'cf-connecting-ip': '5.6.7.8' },
+          env: { REMOTE_ADDR: '1.2.3.4' },
+        },
+      }),
+    )
+
+    expect(scrubbed.request?.headers).toBeUndefined()
+    expect(scrubbed.request?.env).toBeUndefined()
+  })
+
+  it('cambia los correos codificados en una URL (%40)', () => {
+    const scrubbed = scrubSentryEvent(
+      event({
+        message: 'fetch failed https://x.io/y?email=ana%40example.com',
+        request: {
+          url: 'https://t.com/cuenta?email=ana%40example.com',
+          query_string: [['email', 'ana%2540example.com']],
+        },
+      }),
+    )
+
+    expect(JSON.stringify(scrubbed)).not.toMatch(/example\.com/)
+    expect(scrubbed.message).toBe('fetch failed https://x.io/y?email=[correo]')
+  })
+
+  it.each(['/API/auth/sign-in', '//api/auth/sign-in', '/api/%61uth/sign-in', '/api/progressive'])(
+    'quita el cuerpo aunque la ruta llegue con otra forma: %s',
+    (url) => {
+      expect(
+        scrubSentryEvent(event({ request: { url, data: { a: 1 } } })).request?.data,
+      ).toBeUndefined()
+    },
+  )
+
+  it.each(['/api/authors', '/api/billingx'])('mantiene el cuerpo de %s', (url) => {
+    expect(scrubSentryEvent(event({ request: { url, data: { a: 1 } } })).request?.data).toEqual({
+      a: 1,
+    })
+  })
+
+  it('no se queda colgado con textos largos sin @', () => {
+    const start = performance.now()
+    scrubSentryEvent(
+      event({ message: 'a'.repeat(100_000), request: { url: '/x' + 'a'.repeat(16_000) } }),
+    )
+    expect(performance.now() - start).toBeLessThan(100)
+  })
+
+  it('no lanza ante un evento mal formado y no deja salir lo que no pudo limpiar', () => {
+    const broken = event({
+      message: { texto: 'ana@example.com' } as never,
+      request: { url: { a: 1 } as never },
+      exception: { values: [{ type: 'TypeError', value: 'ana@example.com' }] },
+    })
+
+    const scrubbed = scrubSentryEvent(broken)
+    expect(JSON.stringify(scrubbed)).not.toContain('ana@example.com')
+    expect(scrubbed.exception?.values?.[0]?.type).toBe('TypeError')
   })
 })
 

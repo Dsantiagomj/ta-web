@@ -7,30 +7,40 @@ import type { ErrorEvent } from '@sentry/nextjs'
  * mensaje de un error, en una miga o en un extra, y cualquier cosa que una integración o
  * una versión futura del SDK añada al evento.
  *
- * - Sin usuario, sin cookies y sin las cabeceras de sesión o autorización.
+ * - Sin usuario, sin cookies, sin cabeceras y sin el entorno de la petición.
  * - Sin cuerpo en las rutas de cuentas, progreso y pagos.
- * - Cada texto con forma de correo pasa a «[correo]», salvo en la pila: las rutas de
- *   archivo no llevan datos de miembros y las de pnpm (`@sentry+core@11.8.0`) llevan @.
+ * - Cada texto con forma de correo (también con la @ codificada) pasa a «[correo]», salvo
+ *   en la pila: las rutas de archivo no llevan datos de miembros y las de pnpm
+ *   (`@sentry+core@11.8.0`) llevan @.
  */
 
-const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g
+// Cuantificadores acotados (RFC 5321: 64 para la parte local, 63 por etiqueta): sin tope, una
+// URL larga sin @ costaba tiempo cuadrático y bloqueaba el proceso al enviar el error. La @
+// también puede llegar codificada en una URL (%40, o %2540 si se codificó dos veces).
+const EMAIL =
+  /[A-Za-z0-9._%+-]{1,64}(?:@|%40|%2540)[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,8}\.[A-Za-z]{2,24}/gi
 const EMAIL_MARK = '[correo]'
 
-const SECRET_HEADERS = new Set(['cookie', 'set-cookie', 'authorization', 'proxy-authorization'])
-
-// Rutas cuyo cuerpo puede llevar contraseñas, correos o progreso de un miembro.
+// Rutas cuyo cuerpo puede llevar contraseñas, correos o progreso de un miembro. Se comparan
+// sobre la ruta normalizada (minúsculas, sin barras repetidas, decodificada).
 const PRIVATE_BODY_PATHS = [/^\/api\/auth(\/|$)/, /^\/api\/progress/, /^\/api\/billing(\/|$)/]
 
 function pathOf(url: string): string {
-  try {
-    return new URL(url, 'http://localhost').pathname
-  } catch {
-    return url
+  // Una ruta suelta (también «//api/…», que URL leería como un host) se corta a mano.
+  let path = url.split(/[?#]/)[0] ?? ''
+  if (!url.startsWith('/')) {
+    try {
+      path = new URL(url).pathname
+    } catch {}
   }
+  try {
+    path = decodeURIComponent(path)
+  } catch {}
+  return path.toLowerCase().replace(/\/{2,}/g, '/')
 }
 
-function hasPrivateBody(url: string | undefined): boolean {
-  if (!url) return false
+function hasPrivateBody(url: unknown): boolean {
+  if (typeof url !== 'string' || !url) return false
   const path = pathOf(url)
   return PRIVATE_BODY_PATHS.some((pattern) => pattern.test(path))
 }
@@ -50,30 +60,27 @@ function scrubValue<T>(value: T, depth = 0): T {
   return out as T
 }
 
-export function scrubSentryEvent(event: ErrorEvent): ErrorEvent {
+function scrub(event: ErrorEvent): ErrorEvent {
   delete event.user
 
   if (event.request) {
     const request = event.request
+    // Ninguna cabecera: además de cookies y autorización llevan la IP (x-forwarded-for,
+    // cf-connecting-ip) y el referer. dataCollection ya no las recoge.
     delete request.cookies
-    if (request.headers) {
-      request.headers = Object.fromEntries(
-        Object.entries(request.headers).filter(([name]) => !SECRET_HEADERS.has(name.toLowerCase())),
-      )
-    }
+    delete request.headers
+    delete request.env
     if (hasPrivateBody(request.url)) delete request.data
-    if (request.url) request.url = scrubText(request.url)
-    if (typeof request.query_string === 'string') {
-      request.query_string = scrubText(request.query_string)
-    }
+    if (request.url !== undefined) request.url = scrubValue(request.url)
+    if (request.query_string !== undefined) request.query_string = scrubValue(request.query_string)
     if (request.data !== undefined) request.data = scrubValue(request.data)
   }
 
-  if (event.message) event.message = scrubText(event.message)
-  if (event.transaction) event.transaction = scrubText(event.transaction)
+  if (event.message !== undefined) event.message = scrubValue(event.message)
+  if (event.transaction !== undefined) event.transaction = scrubValue(event.transaction)
   if (event.logentry) event.logentry = scrubValue(event.logentry)
   for (const exception of event.exception?.values ?? []) {
-    if (exception.value) exception.value = scrubText(exception.value)
+    if (exception.value !== undefined) exception.value = scrubValue(exception.value)
   }
   if (event.breadcrumbs) event.breadcrumbs = scrubValue(event.breadcrumbs)
   if (event.extra) event.extra = scrubValue(event.extra)
@@ -81,4 +88,32 @@ export function scrubSentryEvent(event: ErrorEvent): ErrorEvent {
   if (event.contexts) event.contexts = scrubValue(event.contexts)
 
   return event
+}
+
+// Si limpiar falla (un getter que lanza, un tipo inesperado), un error de beforeSend haría que
+// el SDK descartara el informe entero. Sale entonces lo mínimo, sin nada que pudo no limpiarse:
+// el tipo de cada excepción, el nivel y el momento.
+function minimalEvent(event: ErrorEvent): ErrorEvent {
+  const types = (event.exception?.values ?? []).map((exception) => ({
+    type: typeof exception.type === 'string' ? exception.type : 'Error',
+  }))
+  return {
+    type: undefined,
+    event_id: event.event_id,
+    timestamp: event.timestamp,
+    level: event.level,
+    platform: event.platform,
+    environment: event.environment,
+    release: event.release,
+    message: '[evento sin limpiar]',
+    ...(types.length ? { exception: { values: types } } : {}),
+  }
+}
+
+export function scrubSentryEvent(event: ErrorEvent): ErrorEvent {
+  try {
+    return scrub(event)
+  } catch {
+    return minimalEvent(event)
+  }
 }
