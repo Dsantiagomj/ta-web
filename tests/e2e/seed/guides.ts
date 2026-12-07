@@ -65,6 +65,13 @@ export const E2E_PANEL_USER_6 = {
   role: 'admin' as const,
 }
 
+/** La séptima, para el selector de objetos de DofusDB del panel (panel-objetos.spec.ts). */
+export const E2E_PANEL_USER_7 = {
+  email: 'e2e-objetos@torrentearcano.test',
+  password: 'e2e-clave-solo-local-7',
+  role: 'admin' as const,
+}
+
 export const seedGuide = {
   slug: 'seis-pies-bajo-tierra',
   title: 'Seis pies bajo tierra',
@@ -341,6 +348,7 @@ export async function seedGuides(payload: Payload): Promise<void> {
     E2E_PANEL_USER_4,
     E2E_PANEL_USER_5,
     E2E_PANEL_USER_6,
+    E2E_PANEL_USER_7,
   ]) {
     const users = await payload.count({
       collection: 'users',

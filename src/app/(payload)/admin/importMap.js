@@ -31,6 +31,7 @@ import { TablePaste as TablePaste_9e417949892c9a128ffc7a61a806b536 } from '../..
 import { TextRowLabel as TextRowLabel_a30613d846a340cabc3fc2ee7ca0f9f2 } from '../../../components/admin/RowLabels'
 import { TableRowLabel as TableRowLabel_a30613d846a340cabc3fc2ee7ca0f9f2 } from '../../../components/admin/RowLabels'
 import { SummaryNote as SummaryNote_666e24196e21524e3cb0a6dcd90c8518 } from '../../../components/quest-guide-admin/SummaryNote'
+import { ItemPickButton as ItemPickButton_9c3e8136d32eacd48f4e9b04889ee722 } from '../../../components/admin/item-picker/ItemPickButton'
 import { RelationRowLabel as RelationRowLabel_a30613d846a340cabc3fc2ee7ca0f9f2 } from '../../../components/admin/RowLabels'
 import { GuidePlaceCell as GuidePlaceCell_13714f064ef9811492326612d6e5d13a } from '../../../components/admin/list-cells/ListCells'
 import { DofusDbFill as DofusDbFill_cc2d6f7bd3a13a5aca6ed38abfdd94d4 } from '../../../components/achievement-admin/DofusDbFill'
@@ -112,6 +113,7 @@ export const importMap = {
   "/components/admin/RowLabels#TextRowLabel": TextRowLabel_a30613d846a340cabc3fc2ee7ca0f9f2,
   "/components/admin/RowLabels#TableRowLabel": TableRowLabel_a30613d846a340cabc3fc2ee7ca0f9f2,
   "/components/quest-guide-admin/SummaryNote#SummaryNote": SummaryNote_666e24196e21524e3cb0a6dcd90c8518,
+  "/components/admin/item-picker/ItemPickButton#ItemPickButton": ItemPickButton_9c3e8136d32eacd48f4e9b04889ee722,
   "/components/admin/RowLabels#RelationRowLabel": RelationRowLabel_a30613d846a340cabc3fc2ee7ca0f9f2,
   "/components/admin/list-cells/ListCells#GuidePlaceCell": GuidePlaceCell_13714f064ef9811492326612d6e5d13a,
   "/components/achievement-admin/DofusDbFill#DofusDbFill": DofusDbFill_cc2d6f7bd3a13a5aca6ed38abfdd94d4,

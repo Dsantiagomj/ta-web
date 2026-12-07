@@ -35,6 +35,7 @@ import { rowLabel } from './row-label'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
 import { foldTechnical } from './field-tabs'
 import { panelStrings } from '../lib/admin/strings'
+import { itemPickerComponents } from '../lib/admin/item-picker'
 import { pagePreview, withPublishStatus } from '../lib/admin/live-preview'
 import { blockImages } from '../lib/admin/block-thumbnails'
 import { contentDateField, trackContentDate } from './content-date'
@@ -70,7 +71,13 @@ const NeedItemBlock: Block = {
   admin: { images: blockImages('needItem') },
   labels: { singular: 'Objeto', plural: 'Objetos' },
   fields: [
-    { name: 'item', label: 'Objeto', type: 'relationship', relationTo: 'items' },
+    {
+      name: 'item',
+      label: 'Objeto',
+      type: 'relationship',
+      relationTo: 'items',
+      admin: { components: itemPickerComponents },
+    },
     {
       name: 'quantity',
       label: 'Cantidad',
