@@ -26,7 +26,7 @@ export function needNote(line: string): NeedNote {
 }
 
 // «Varita pitusa (opcional)»: el objeto y, entre paréntesis, lo que Torre añadió.
-const ITEM_DETAIL = /^(.+?)\s*\((.+)\)\s*:?$/u
+const ITEM_DETAIL = /^(.+?)\s*\((.+)\)$/u
 
 /**
  * El nombre del objeto que puede nombrar una nota y, si lo lleva, su paréntesis aparte:
@@ -37,18 +37,27 @@ export function noteItemName(label: string): { name: string; detail?: string } {
   return match ? { name: match[1]!, detail: match[2]!.trim() } : { name: label.trim() }
 }
 
+/**
+ * Si una nota presenta a las siguientes, acabada en dos puntos: «1 x Varita ósea (o la
+ * receta):» y sus ingredientes, o «Ten preparado esto:». Desde ella, las notas se quedan juntas
+ * y en orden como notas: la varita va con su receta, no al lado de sus ingredientes.
+ */
+export const opensBlock = (line: string) => /:\s*$/u.test(line)
+
 /** Si una nota puede ser un objeto: con cantidad, y ni combate ni mazmorra. */
 export const isItemNote = (note: NeedNote) =>
   note.quantity != null && !note.combat && !isDungeonNote(note.label)
 
 /**
  * Los nombres de objeto que pueden decir unas Notas, para buscarlos en el catálogo
- * (readNoteItems): cada nota con su paréntesis y sin él.
+ * (readNoteItems): cada nota con su paréntesis y sin él, hasta la que presenta a las
+ * siguientes (opensBlock).
  */
 export function noteItemNames(notes: string | null | undefined): string[] {
   const names = new Set<string>()
   for (const line of (notes ?? '').split('\n')) {
     if (!line.trim()) continue
+    if (opensBlock(line)) break
     const note = needNote(line.trim())
     if (!isItemNote(note)) continue
     names.add(note.label)

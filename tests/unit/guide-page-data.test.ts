@@ -335,19 +335,63 @@ describe('questHeaderProps', () => {
         ],
       })
     })
+
+    it('una nota que acaba en dos puntos y las que presenta se quedan como notas, en orden', () => {
+      // «1 x Varita ósea (o la receta):» y sus ingredientes: la varita O su receta, no la
+      // varita Y sus ingredientes. Lo de antes de esa nota sí sale como objeto.
+      expect(
+        header(
+          '50 x Arroz.\n1 x Varita pitusa (o la receta):\n1 x Cerveza fuerte ligera.\n' +
+            'Ten preparado esto:\n1 x Cerveza fuerte ligera.',
+        ),
+      ).toEqual({
+        items: [
+          { item: { name: 'Dofus Esmeralda' }, quantity: 1 },
+          {
+            item: {
+              name: 'Arroz',
+              icon: { src: '/api/media/file/item-80.png', width: 128, height: 128 },
+            },
+            quantity: 50,
+          },
+        ],
+        notes: [
+          { quantity: 1, label: 'Varita pitusa (o la receta):', combat: false },
+          { quantity: 1, label: 'Cerveza fuerte ligera', combat: false },
+          { label: 'Ten preparado esto:', combat: false },
+          { quantity: 1, label: 'Cerveza fuerte ligera', combat: false },
+        ],
+      })
+    })
+
+    it('un objeto ya enlazado que la nota escribe con otro nombre no sale dos veces', () => {
+      // readNoteItems también encuentra un objeto por su nombre de DofusDB cuando Torre lo
+      // corrigió: es el mismo objeto que la fila enlazada, con otro nombre.
+      const renamed = new Map<string, NoteItemDoc>([
+        ['Esmeralda vieja', { ...item(737, 'Esmeralda vieja'), correction: { name: 'X' } }],
+      ])
+      const needs = (notes: string) =>
+        questHeaderProps(withNotes(notes), [], null, null, new Map(), renamed).needs
+      expect(needs('1 x Esmeralda vieja (opcional).')).toEqual({
+        items: [{ item: { name: 'Dofus Esmeralda' }, quantity: 1, detail: 'opcional' }],
+        notes: [],
+      })
+      expect(needs('2 x Esmeralda vieja.')).toEqual({
+        items: [{ item: { name: 'Dofus Esmeralda' }, quantity: 1 }],
+        notes: [{ quantity: 2, label: 'Esmeralda vieja', combat: false }],
+      })
+    })
   })
 
   it('guideNoteNames: los nombres que pueden ser un objeto, con y sin su paréntesis', () => {
     const notes =
       '50 x Arroz.\n1 x Varita pitusa (opcional).\nHechizo.\n1 x Mazmorra Kumijo.\n' +
-      '1 x Combate (solo).\n1 x Varita ósea (o la receta para fabricarla):'
+      '1 x Combate (solo).\n1 x Varita ósea (o la receta para fabricarla):\n2 x Ámbar gris.'
     expect(guideNoteNames({ summary: { ...guide.summary, needs: { notes } } })).toEqual([
       'Arroz',
       'Varita pitusa (opcional)',
       'Varita pitusa',
-      // Una nota que presenta la receta de las líneas siguientes acaba en dos puntos.
-      'Varita ósea (o la receta para fabricarla):',
-      'Varita ósea',
+      // Una nota que acaba en dos puntos presenta las siguientes: ni ella ni ellas son objetos.
     ])
   })
 
