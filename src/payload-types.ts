@@ -514,7 +514,7 @@ export interface Item {
 export interface Media {
   id: number;
   /**
-   * Opcional. Describe lo que se ve, para quien no puede ver la imagen y para Google: «Torre frente al PNJ Ganymede en Astrub». Vacío, en una guía sale su pie o el título de la guía.
+   * Opcional. Describe lo que se ve, para quien no puede ver la imagen y para Google: «Torre frente al PNJ Ganymede en Astrub». Vacío, en un bloque Imagen de una guía sale su pie o el título de la guía.
    */
   alt?: string | null;
   /**

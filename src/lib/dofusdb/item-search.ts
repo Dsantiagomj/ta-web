@@ -1,7 +1,7 @@
 // La búsqueda de objetos en DofusDB para el panel: por el nombre en español, sin mirar
 // mayúsculas ni tildes. Torre enlaza cualquier objeto del juego, no solo los que piden las
 // misiones (la base solo tiene esos, ver game-items.ts).
-import type { DofusDbClient } from './client'
+import { DOFUSDB_PAGE_SIZE, type DofusDbClient } from './client'
 import { fold } from './fold'
 import { itemContainsPattern, itemNamePattern } from './item-match'
 import { spanish } from './localized'
@@ -31,20 +31,26 @@ function rank(name: string, query: string): number {
   return name.includes(` ${query}`) ? 2 : 3
 }
 
+/** Lo que encontró la búsqueda y si DofusDB llegó con la página llena (quizá falte alguno). */
+export interface ItemSearchPage {
+  items: ItemSearchResult[]
+  more: boolean
+}
+
 /**
  * Los objetos de DofusDB cuyo nombre en español contiene todas las palabras de la búsqueda,
  * el nombre exacto primero, luego los que empiezan así y luego el resto por orden alfabético.
- * DofusDB da una sola página de 50 filas sin orden: el nombre exacto se pide aparte, para
- * que un recuento largo no lo deje fuera.
+ * DofusDB da una sola página de 50 filas sin orden: filtra por todas las palabras, el nombre
+ * exacto se pide aparte, y `more` dice si la página llegó llena, para pedir a Torre que afine.
  */
-export async function searchDofusDbItems(
+export async function searchDofusDbItemsPage(
   client: DofusDbClient,
   query: string,
   limit: number = ITEM_SEARCH_LIMIT,
-): Promise<ItemSearchResult[]> {
+): Promise<ItemSearchPage> {
   const words = fold(query).split(' ').filter(Boolean)
   const wanted = words.join(' ')
-  if (wanted.replace(/ /g, '').length < MIN_ITEM_SEARCH_LETTERS) return []
+  if (wanted.replace(/ /g, '').length < MIN_ITEM_SEARCH_LETTERS) return { items: [], more: false }
 
   const ask = (pattern: string) =>
     client.fetchWhere<RawItem>(
@@ -77,7 +83,7 @@ export async function searchDofusDbItems(
     })
   }
 
-  return found
+  const items = found
     .sort(
       (a, b) =>
         rank(a.folded, wanted) - rank(b.folded, wanted) ||
@@ -85,4 +91,14 @@ export async function searchDofusDbItems(
     )
     .slice(0, limit)
     .map(({ result }) => result)
+  return { items, more: contains.length >= DOFUSDB_PAGE_SIZE }
+}
+
+/** searchDofusDbItemsPage sin el aviso: solo los objetos. */
+export async function searchDofusDbItems(
+  client: DofusDbClient,
+  query: string,
+  limit: number = ITEM_SEARCH_LIMIT,
+): Promise<ItemSearchResult[]> {
+  return (await searchDofusDbItemsPage(client, query, limit)).items
 }

@@ -163,7 +163,8 @@ describe('buscar objetos en el selector', () => {
   it('dice cuáles ya están en la base y cómo se ve cada uno', async () => {
     const { client } = fakeClient()
     const kept = await importPickedItem(payload, 961001, { client, fetchImage })
-    const found = await searchItemsForPicker(payload, client, 'fibra')
+    const { items: found, more } = await searchItemsForPicker(payload, client, 'fibra')
+    expect(more).toBe(false)
 
     expect(found.map((item) => item.dofusId).sort()).toEqual(RAW_IDS.slice().sort())
     const byId = new Map(found.map((item) => [item.dofusId, item]))
@@ -181,7 +182,7 @@ describe('buscar objetos en el selector', () => {
 
   it('sin letras suficientes no pregunta a DofusDB', async () => {
     const { client, asked } = fakeClient()
-    expect(await searchItemsForPicker(payload, client, 'fi')).toEqual([])
+    expect(await searchItemsForPicker(payload, client, 'fi')).toEqual({ items: [], more: false })
     expect(asked).toEqual([])
   })
 })
