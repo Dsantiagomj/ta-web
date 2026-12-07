@@ -10,10 +10,14 @@ const SELF = "'self'"
 
 // El origen de una URL de configuración, o undefined si no es http(s). Nunca la ruta: la
 // política abre un origen entero.
+// Un origen que puede ir tal cual en una directiva. URL acepta «;» y «,» en el host, y un «;»
+// cerraría la directiva: una variable mal escrita podría añadir otra (`;sandbox`).
+const SAFE_ORIGIN = /^https?:\/\/[A-Za-z0-9.-]+(:\d+)?$/
+
 function originOf(value: string | undefined): string | undefined {
   try {
     const url = new URL(value?.trim() ?? '')
-    return ['http:', 'https:'].includes(url.protocol) ? url.origin : undefined
+    return SAFE_ORIGIN.test(url.origin) ? url.origin : undefined
   } catch {
     return undefined
   }
@@ -38,7 +42,7 @@ function sentryReportUri(env: Env): string | undefined {
   } catch {
     return undefined
   }
-  if (!['http:', 'https:'].includes(dsn.protocol)) return undefined
+  if (!SAFE_ORIGIN.test(dsn.origin)) return undefined
   const segments = dsn.pathname.split('/').filter(Boolean)
   const project = segments.pop()
   if (!dsn.username || !project || !/^\d+$/.test(project)) return undefined

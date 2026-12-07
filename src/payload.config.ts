@@ -51,7 +51,7 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     // Sin Gravatar: Payload pediría el avatar a gravatar.com con el hash del correo de cada
-    // cuenta, un dato personal de las editoras en un tercero (docs/legacy/security.md, SEC-2).
+    // cuenta, un dato personal de las editoras en un tercero (SEC-2; tests/e2e/panel-csp.spec.ts).
     avatar: 'default',
     importMap: {
       baseDir: path.resolve(dirname),
