@@ -263,7 +263,8 @@ export interface AchievementNeeds {
   /** «Combates y mazmorras»: una mazmorra casada lleva la imagen de su jefe. */
   tasks: { quantity?: number; label: string; kind: 'combat' | 'dungeon'; boss?: ImageAsset }[]
   /** «Otros»: el resto de las notas, tal como las escribió Torre. */
-  others: { quantity?: number; label: string }[]
+  /** href: la página publicada que nombra la nota entera (src/lib/site/title-links.ts). */
+  others: { quantity?: number; label: string; href?: string }[]
 }
 
 /** Un objeto del juego que nombra una nota, por su nombre exacto (readAchievementPage). */
@@ -564,6 +565,20 @@ export function linkCardTitles<T extends { title: string; href?: string; kind?: 
   })
 }
 
+/** «Otros» de Necesitarás en total: la nota que es entera el título de una página publicada la enlaza. */
+function linkNeedNotes(
+  needs: AchievementNeeds,
+  titles: TitleLinks | undefined,
+  except: string,
+): AchievementNeeds {
+  if (!titles) return needs
+  const others = needs.others.map((note) => {
+    const link = titles.exact(note.label, { except })
+    return link ? { ...note, href: link.href } : note
+  })
+  return { ...needs, others }
+}
+
 /** «Niveles 15 a 25» de unas tarjetas, o nada. */
 export const cardLevels = (cards: QuestCard[]) => levelRange(cards.map((card) => card.level))
 
@@ -647,12 +662,19 @@ function pathNames(page: Pick<PageDoc, 'paths'>): string[] {
  * Los Prerrequisitos que escribió Torre, cada fila con el enlace a su guía si un visitante la
  * ve (sin publicar llega sin poblar: sin enlace). Null si no escribió ninguna.
  */
-function ownPrerequisites(page: PageDoc): QuestHeaderData['prerequisites'] | null {
+function ownPrerequisites(
+  page: PageDoc,
+  titles?: TitleLinks,
+): QuestHeaderData['prerequisites'] | null {
+  const own = { except: `/${page.slug}` }
   const rows = (page.prerequisites ?? []).flatMap((row) => {
     const label = row.text?.trim()
     if (!label) return []
     const guide = populated(row.guide)
     if (guide) return [{ label, href: `/${guide.slug}`, quest: true }]
+    // Sin guía elegida: la página publicada que nombra la fila, entera o dentro de ella.
+    const found = titles?.exact(label, own) ?? titles?.within(label, own)
+    if (found) return [{ label, href: found.href, quest: titles?.kindOf(found.href) === 'quest' }]
     return [{ label, quest: row.guide != null }]
   })
   return rows.length ? rows : null
@@ -684,7 +706,7 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
 
   // Prerrequisitos: los que escribió Torre; sin ellos, las misiones previas de fuera del
   // logro, sin repetir.
-  const own = ownPrerequisites(page)
+  const own = ownPrerequisites(page, data.titles)
   const prerequisites: QuestHeaderData['prerequisites'] = own ?? []
   const seen = new Set<number>()
   for (const quest of own ? [] : rows.flatMap((row) => row.quests)) {
@@ -701,7 +723,7 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
     }
   }
 
-  const needs = rowsNeeds(data, split.common)
+  const needs = linkNeedNotes(rowsNeeds(data, split.common), data.titles, `/${page.slug}`)
 
   const max = positive(page.rewards?.experience)
   const kamas = positive(page.rewards?.kamas)
@@ -735,7 +757,11 @@ export function achievementPageView(data: AchievementPageData): AchievementPageV
       name: path.name,
       meta: [s.quests(cards.length), ...(pathLevels ? [pathLevels] : [])],
       quests: cards,
-      needs: rowsNeeds(data, [...split.common, ...path.rows]),
+      needs: linkNeedNotes(
+        rowsNeeds(data, [...split.common, ...path.rows]),
+        data.titles,
+        `/${page.slug}`,
+      ),
     }
   })
 

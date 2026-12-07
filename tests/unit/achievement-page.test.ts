@@ -1026,3 +1026,48 @@ describe('achievementPageView: una fila de Torre sin guía enlaza la página que
     expect(card!.href).toBeUndefined()
   })
 })
+
+describe('achievementPageView: la ficha enlaza lo que nombra una página publicada', () => {
+  const titles = titleLinks({
+    guides: [
+      ['Paciencia', 'paciencia', null, 10],
+      ['Bienvenido a Frigost', 'bienvenido-a-frigost', null, 60],
+    ],
+  } as SearchIndex)
+
+  it('una nota de «Otros» cuyo texto entero es una página publicada la enlaza', () => {
+    expect(achievementPageView({ ...data(), titles }).needs.others).toEqual([
+      { label: 'Paciencia', href: '/paciencia' },
+    ])
+  })
+
+  it('un prerrequisito de Torre sin guía enlaza la página que nombra', () => {
+    const view = achievementPageView({
+      ...data({
+        prerequisites: [
+          { text: 'Bienvenido a Frigost en curso', guide: null },
+          { text: 'Nivel 50', guide: null },
+        ],
+      }),
+      titles,
+    })
+    expect(view.facts.prerequisites).toEqual([
+      { label: 'Bienvenido a Frigost en curso', href: '/bienvenido-a-frigost', quest: true },
+      { label: 'Nivel 50', quest: false },
+    ])
+  })
+
+  it('un prerrequisito con su guía enlazada no cambia', () => {
+    const view = achievementPageView({
+      ...data({
+        prerequisites: [
+          { text: 'Archi y sus principios', guide: { slug: 'archi-y-sus-principios' } },
+        ],
+      }),
+      titles,
+    })
+    expect(view.facts.prerequisites).toEqual([
+      { label: 'Archi y sus principios', href: '/archi-y-sus-principios', quest: true },
+    ])
+  })
+})
