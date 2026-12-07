@@ -164,11 +164,11 @@ test('la comprobación de la base responde ok en /api/ready @smoke', async ({ re
 })
 
 // Una auditoría externa (2026-12-07) vio las respuestas sin cabeceras de seguridad y con
-// `X-Powered-By: Next.js, Payload`. Se mira la web, el panel y la API.
+// `X-Powered-By: Next.js, Payload`. Se mira la web, el panel, la API y una imagen fija.
 test('las respuestas llevan las cabeceras de seguridad y no dicen qué hay detrás @smoke', async ({
   request,
 }) => {
-  for (const path of ['/', '/admin/login', '/api/health']) {
+  for (const path of ['/', '/admin/login', '/api/health', '/img/marca/logo.png']) {
     const headers = (await request.get(path)).headers()
 
     expect(headers['strict-transport-security'], path).toBe('max-age=31536000')
@@ -180,4 +180,7 @@ test('las respuestas llevan las cabeceras de seguridad y no dicen qué hay detr�
     )
     expect(headers['x-powered-by'], path).toBeUndefined()
   }
+  // Las de seguridad se suman a la caché de public/img, no la reemplazan.
+  const image = (await request.get('/img/marca/logo.png')).headers()
+  expect(image['cache-control']).toBe('public, max-age=86400, stale-while-revalidate=604800')
 })
