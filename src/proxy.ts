@@ -15,7 +15,7 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 
 // Proxy de Next (antes middleware), en el runtime de Node: lee el entorno en cada
 // petición, no al compilar. Sin matcher, para cubrir también los estáticos, la API y el
-// panel. Seis cosas:
+// panel. Siete cosas:
 // - Los rastreadores de BLOCKED_CRAWLERS (src/lib/dev-gate/robots.ts) reciben 403 en todo
 //   salvo robots.txt: robots.txt solo frena a los que lo respetan.
 // - Con MEDIA_BASE_URL, /api/media/file/<nombre> responde 301 al archivo en el dominio de R2
@@ -25,6 +25,8 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 // - Las URL antiguas de Squarespace (src/lib/redirects/table.ts): redirección directa a la
 //   página nueva (301, o 307 en una sección que aún cambia) o 410. La tabla es un Map en
 //   memoria: una búsqueda por petición, sin base.
+// - Una dirección cambiada (colección redirects) responde 308 a la nueva, con una sola cabecera
+//   Location (ver unknownSlugResponse).
 // - Una dirección que no es de ninguna página ni de ninguna ruta va a /no-existe, un 404 que no
 //   se guarda: /[slug] es ISR y Next guardaría una entrada en disco por cada dirección inventada
 //   (src/lib/redirects/known-slugs.ts, classifyPath).
@@ -66,7 +68,7 @@ function canonicalHostResponse(request: NextRequest): NextResponse | null {
 
 /**
  * Pregunta a /slug-conocido (en caché, caducada por las etiquetas de las páginas) si hay algo
- * en la dirección. Si no hay respuesta, sigue a la página, que sabe qué hacer: un fallo aquí
+ * en la dirección, y a dónde va si Torre la cambió. Si no hay respuesta, sigue a la página, que sabe qué hacer: un fallo aquí
  * nunca tumba una página.
  */
 async function unknownSlugResponse(request: NextRequest): Promise<NextResponse | null> {
@@ -81,7 +83,15 @@ async function unknownSlugResponse(request: NextRequest): Promise<NextResponse |
       signal: AbortSignal.timeout(2000),
       headers: { 'x-slug-lookup': lookupToken(process.env) },
     })
-    const { known } = (await res.json()) as { known?: boolean }
+    const { known, to } = (await res.json()) as { known?: boolean; to?: string }
+    // Una dirección cambiada la responde el proxy, no la página: la ruta /[slug] es ISR y su
+    // primera visita mandaba la cabecera Location dos veces (permanentRedirect al generar).
+    if (to && request.nextUrl.pathname === `/${slug}`) {
+      return NextResponse.redirect(
+        new URL(`/${to}`, siteUrl(process.env, request.nextUrl.origin)),
+        308,
+      )
+    }
     if (known !== false) return null
   } catch {
     return null

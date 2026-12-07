@@ -5,6 +5,7 @@ import type { Payload } from 'payload'
 import { isSlugFormat, RESERVED_SLUGS } from '@/lib/guides/slug'
 
 import { readSlugRedirects } from './queries'
+import { redirectTarget } from './slug-redirects'
 
 type Collection = 'quest-guides' | 'achievement-pages' | 'dofus-guides' | 'pages' | 'checklists'
 
@@ -16,29 +17,53 @@ const COLLECTIONS: Collection[] = [
   'checklists',
 ]
 
+/** Lo que el sitio sabe de las direcciones de primer nivel: las páginas y las cambiadas. */
+export interface SlugLookup {
+  /** Los slugs de lo publicado de las cinco colecciones con página (también En preparación). */
+  pages: string[]
+  /** Las direcciones que Torre cambió, como pares [antigua, nueva]. */
+  redirects: [string, string][]
+}
+
 /**
- * Los slugs a los que /<slug> responde algo que no es un 404: todo lo publicado de las cinco
- * colecciones con página, también En preparación (lleva a Squarespace), más las direcciones
- * que Torre cambió (colección redirects, que llevan a su página nueva). Lo demás es un 404,
- * y el proxy lo resuelve sin pasar por la ruta /[slug], que guarda cada respuesta.
+ * Las páginas con algo que enseñar en /<slug>, todo lo publicado de las cinco colecciones con
+ * página, también En preparación (lleva a Squarespace), y las direcciones que Torre cambió
+ * (colección redirects, que llevan a su página nueva). Lo demás es un 404, y el proxy lo
+ * resuelve sin pasar por la ruta /[slug], que guarda cada respuesta.
  */
-export async function readKnownSlugs(payload: Payload): Promise<string[]> {
-  const lists = await Promise.all([
-    ...COLLECTIONS.map(async (collection) => {
-      const { docs } = await payload.find({
-        collection,
-        where: { _status: { equals: 'published' } },
-        select: { slug: true },
-        depth: 0,
-        draft: false,
-        pagination: false,
-        overrideAccess: false,
-      })
-      return docs.map((doc) => doc.slug).filter((slug): slug is string => Boolean(slug))
-    }),
-    readSlugRedirects(payload).then((rows) => rows.map(([from]) => from)),
+export async function readSlugLookup(payload: Payload): Promise<SlugLookup> {
+  const [pages, redirects] = await Promise.all([
+    Promise.all(
+      COLLECTIONS.map(async (collection) => {
+        const { docs } = await payload.find({
+          collection,
+          where: { _status: { equals: 'published' } },
+          select: { slug: true },
+          depth: 0,
+          draft: false,
+          pagination: false,
+          overrideAccess: false,
+        })
+        return docs.map((doc) => doc.slug).filter((slug): slug is string => Boolean(slug))
+      }),
+    ),
+    readSlugRedirects(payload),
   ])
-  return [...new Set(lists.flat())].sort()
+  return { pages: [...new Set(pages.flat())].sort(), redirects }
+}
+
+/**
+ * Qué responde /<slug>: `known` si hay algo (una página o una dirección cambiada) y `to`, el
+ * slug final de la cadena, si es una dirección cambiada. Una página que publica una dirección
+ * vieja gana a su fila, como en la ruta. Una cadena que da la vuelta es conocida pero sin
+ * destino: la página la resuelve con un 404.
+ */
+export function answerLookup(lookup: SlugLookup, slug: string): { known: boolean; to?: string } {
+  if (lookup.pages.includes(slug)) return { known: true }
+  const rows = new Map(lookup.redirects)
+  if (!rows.has(slug)) return { known: false }
+  const to = redirectTarget(rows, slug)
+  return to ? { known: true, to } : { known: true }
 }
 
 /**

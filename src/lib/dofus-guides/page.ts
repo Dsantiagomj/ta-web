@@ -31,7 +31,7 @@ import { youtubeId } from '@/lib/guides/video'
 import { corrected, hiddenByTorre, type Correction } from '@/lib/game-data/correction'
 import { mediaImageAsset } from '@/lib/media/image-asset'
 import { isExternalHref } from '@/lib/site/external'
-import { type LiveSlug, ownSitePath, siteLinkHref } from '@/lib/site/site-links'
+import { type LiveSlug, ownSitePath, resolveSiteLink } from '@/lib/site/site-links'
 import type { Media } from '@/payload-types'
 
 import { dofusEgg } from './egg'
@@ -203,9 +203,12 @@ export interface DofusGuideData {
   live?: LiveSlug
 }
 
-/** Un enlace que Torre escribió, relativo si lleva a una página que el sitio sirve. */
-function ownLink(data: DofusGuideData, href: string): string {
-  return data.live ? siteLinkHref(href, data.live) : href
+/**
+ * Un enlace que Torre escribió, relativo si lleva a una página que el sitio sirve; null si no
+ * lleva a nada (el nombre se pinta sin enlace).
+ */
+function ownLink(data: DofusGuideData, href: string): string | null {
+  return data.live ? resolveSiteLink(href, data.live) : href
 }
 
 /**
@@ -690,7 +693,7 @@ function achievementPart(data: DofusGuideData, ref: AchievementRefDoc): Achievem
   const href = !disabled
     ? `/${page.slug}`
     : path !== null
-      ? siteLinkHref(path, data.live ?? (() => false))
+      ? resolveSiteLink(path, data.live ?? (() => false))
       : undefined
   return {
     name: page.name,

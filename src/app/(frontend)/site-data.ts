@@ -18,11 +18,12 @@ import { SECTION_PAGES_REVALIDATE, SECTION_PAGES_TAG } from '@/lib/section-pages
 import { readSectionNav } from '@/lib/section-pages/queries'
 import { countSiteGuides } from '@/lib/site/counts'
 import { fetchLiveState, LIVE_REVALIDATE, liveUrl } from '@/lib/site/live'
-import { readKnownSlugs } from '@/lib/redirects/known-slugs'
+import { readSlugLookup } from '@/lib/redirects/known-slugs'
+import { redirectResolver } from '@/lib/redirects/slug-redirects'
 import { readLiveSlugs } from '@/lib/site/live-slugs'
 import { cachedSearchIndex } from '@/lib/search/cached-index'
 import { titleLinks, type TitleLinks } from '@/lib/site/title-links'
-import type { LiveSlug } from '@/lib/site/site-links'
+import { type LiveSlug, withRedirects } from '@/lib/site/site-links'
 import { SITE_COPY_REVALIDATE, SITE_COPY_TAG } from '@/lib/site-copy/cache'
 import { readIndexTexts, readNavigation, readSiteSettings } from '@/lib/site-copy/queries'
 
@@ -145,17 +146,23 @@ export async function loadTitleLinks(): Promise<TitleLinks> {
   return titleLinks(await cachedSearchIndex(await getPayload({ config })))
 }
 
-/** Si /<slug> es una página que el sitio enseña, leído una vez por petición. */
+/**
+ * Si /<slug> es una página que el sitio enseña, leído una vez por petición. Lleva también las
+ * direcciones cambiadas (siteLinkHref las sigue hasta la página final): se leen de la misma
+ * caché que usa el proxy, sin otra consulta.
+ */
 export async function loadLiveSlug(): Promise<LiveSlug> {
-  const slugs = new Set(await readLiveSlugsCached())
-  return (slug) => slugs.has(slug)
+  const [list, lookup] = await Promise.all([readLiveSlugsCached(), loadSlugLookup()])
+  const slugs = new Set(list)
+  return withRedirects((slug) => slugs.has(slug), redirectResolver(new Map(lookup.redirects)))
 }
 
 // A qué direcciones de primer nivel responde /<slug> algo que no es un 404 (el proxy manda el
-// resto a /no-existe, que no se guarda): caduca con las etiquetas de todas las páginas.
-export const loadKnownSlugs = unstable_cache(
-  async () => readKnownSlugs(await getPayload({ config })),
-  ['known-slugs'],
+// resto a /no-existe, que no se guarda) y a dónde llevan las cambiadas: caduca con las etiquetas
+// de todas las páginas.
+export const loadSlugLookup = unstable_cache(
+  async () => readSlugLookup(await getPayload({ config })),
+  ['slug-lookup'],
   {
     tags: [
       GUIDE_PAGES_TAG,

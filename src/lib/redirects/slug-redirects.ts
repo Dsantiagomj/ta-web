@@ -48,6 +48,16 @@ export function redirectTarget(rows: ReadonlyMap<string, string>, slug: string):
 }
 
 /**
+ * redirectTarget como lo pide siteLinkHref (src/lib/site/site-links.ts): el slug final;
+ * `undefined` si /<slug> no tiene fila; `null` si la tiene pero la cadena da la vuelta.
+ */
+export function redirectResolver(
+  rows: ReadonlyMap<string, string>,
+): (slug: string) => string | null | undefined {
+  return (slug) => (rows.has(slug.toLowerCase()) ? redirectTarget(rows, slug) : undefined)
+}
+
+/**
  * El destino final de una fila from → to, acortando la cadena de las otras filas (si B ya
  * lleva a C, A → B se guarda A → C), o un bucle si acaba volviendo a from. La fila vieja de
  * from no cuenta: es la que se está editando.

@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { classifyPath, lookupToken } from '@/lib/redirects/known-slugs'
+import { answerLookup, classifyPath, lookupToken } from '@/lib/redirects/known-slugs'
 import { proxy } from '@/proxy'
 
 // Una dirección de primer nivel que no es de ninguna página no puede pasar por la ruta
@@ -13,10 +13,10 @@ import { proxy } from '@/proxy'
 const request = (path: string) => new NextRequest(`http://localhost:3000${path}`)
 const rewriteOf = (response: Response) => response.headers.get('x-middleware-rewrite')
 
-function answer(known: boolean | 'error') {
+function answer(known: boolean | 'error', to?: string) {
   const fetcher = vi.fn(async () => {
     if (known === 'error') throw new Error('sin respuesta')
-    return Response.json({ known })
+    return Response.json({ known, ...(to && { to }) })
   })
   vi.stubGlobal('fetch', fetcher)
   return fetcher
@@ -150,5 +150,77 @@ describe('proxy y las direcciones desconocidas', () => {
     const fetcher = answer(false)
     expect((await proxy(request('/home'))).status).toBe(301)
     expect(fetcher).not.toHaveBeenCalled()
+  })
+})
+
+// Una dirección cambiada la responde el proxy con un único 308: si la respondiera la página
+// ISR de /[slug] (permanentRedirect), la primera visita, la que Next genera en ese momento,
+// mandaría la cabecera Location dos veces y fetch (undici) las junta en «/a, /a» y da 404.
+describe('proxy y las direcciones cambiadas', () => {
+  it('responde 308 con una sola cabecera Location, sin pasar por la página', async () => {
+    answer(true, 'el-extrano-ermitano')
+    const response = await proxy(request('/el-extrao-ermitao'))
+
+    expect(response.status).toBe(308)
+    expect(response.headers.get('location')).toBe('http://localhost:3000/el-extrano-ermitano')
+    // Una sola línea Location: Headers las junta con «, » si hubiera dos.
+    expect([...response.headers].filter(([name]) => name === 'location')).toHaveLength(1)
+  })
+
+  it('la tarjeta de una dirección cambiada no se redirige: la sirve su ruta', async () => {
+    answer(true, 'el-extrano-ermitano')
+    const response = await proxy(request('/el-extrao-ermitao/og'))
+    expect(response.status).toBe(200)
+    expect(response.headers.get('location')).toBeNull()
+  })
+
+  it('una dirección conocida sin destino sigue a su página', async () => {
+    answer(true)
+    const response = await proxy(request('/seis-pies-bajo-tierra'))
+    expect(response.status).toBe(200)
+    expect(response.headers.get('location')).toBeNull()
+  })
+})
+
+describe('answerLookup', () => {
+  const data = {
+    pages: ['seis-pies-bajo-tierra', 'el-extrano-ermitano'],
+    redirects: [
+      ['el-extrao-ermitao', 'el-extrano-ermitano'],
+      ['viejo', 'medio'],
+      ['medio', 'seis-pies-bajo-tierra'],
+    ] as [string, string][],
+  }
+
+  it('una página publicada es conocida y no redirige', () => {
+    expect(answerLookup(data, 'seis-pies-bajo-tierra')).toEqual({ known: true })
+  })
+
+  it('una dirección cambiada lleva a su destino final, siguiendo la cadena', () => {
+    expect(answerLookup(data, 'el-extrao-ermitao')).toEqual({
+      known: true,
+      to: 'el-extrano-ermitano',
+    })
+    expect(answerLookup(data, 'viejo')).toEqual({ known: true, to: 'seis-pies-bajo-tierra' })
+  })
+
+  it('una página que publica una dirección vieja gana a su fila', () => {
+    const both = { ...data, pages: [...data.pages, 'viejo'] }
+    expect(answerLookup(both, 'viejo')).toEqual({ known: true })
+  })
+
+  it('lo que no está en ninguna parte es desconocido', () => {
+    expect(answerLookup(data, 'zz-azar')).toEqual({ known: false })
+  })
+
+  it('una cadena que da la vuelta no redirige, pero la dirección sigue siendo conocida', () => {
+    const loop = {
+      pages: [],
+      redirects: [
+        ['a', 'b'],
+        ['b', 'a'],
+      ] as [string, string][],
+    }
+    expect(answerLookup(loop, 'a')).toEqual({ known: true })
   })
 })
