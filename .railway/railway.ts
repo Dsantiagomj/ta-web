@@ -61,10 +61,12 @@ export default defineRailway((ctx) => {
     // sin avisos de funciones obsoletas y con el espacio de objetos nuevos de V8 limitado.
     start: 'node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start',
     // Migraciones antes de cada despliegue; si fallan, el despliegue se para y la versión
-    // anterior sigue sirviendo.
-    preDeploy: 'pnpm migrate',
+    // anterior sigue sirviendo. Antes espera hasta 2 minutos a que la base conteste: la de dev
+    // duerme con su web, y la migración la despertaba y se rendía antes de que arrancara
+    // (scripts/wait-for-db.ts).
+    preDeploy: 'pnpm migrate:deploy',
     // /api/health solo dice que el proceso responde; nunca toca la base. Una base caída
-    // ya para el despliegue en el pre-deploy: `pnpm migrate` falla si la base no contesta.
+    // ya para el despliegue en el pre-deploy: `pnpm migrate:deploy` falla si la base no contesta en 2 minutos.
     healthcheck: '/api/health',
     healthcheckTimeout: 120,
     replicas: { [REGION]: 1 },

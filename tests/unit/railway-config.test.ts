@@ -62,10 +62,11 @@ describe.each(['dev', 'production'])('servicio web en %s', (environment) => {
     expect(web.variables.RAILPACK_NODE_VERSION).toEqual({ type: 'literal', value: '24.22.2' })
   })
 
-  it('migra antes de cada despliegue, con plazo', async () => {
+  it('migra antes de cada despliegue, con plazo, tras esperar a la base', async () => {
     const web = await webService(environment)
 
-    expect(web.deploy.preDeployCommand).toEqual(['pnpm migrate'])
+    // La base de dev duerme: el pre-deploy espera a que despierte (scripts/wait-for-db.ts).
+    expect(web.deploy.preDeployCommand).toEqual(['pnpm migrate:deploy'])
     expect(web.deploy.preDeployTimeoutSeconds).toBeGreaterThan(0)
   })
 
