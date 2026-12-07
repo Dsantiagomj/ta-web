@@ -142,4 +142,11 @@ describe('GuideRichText, listas de Bonta y Brâkmar', () => {
     ])
     expect(html.querySelectorAll('ol')).toHaveLength(2)
   })
+
+  // Un bloque Texto vacío en un borrador puede llegar sin estado: la página no debe caerse.
+  it('un texto sin estado o sin raíz no rompe la página', () => {
+    for (const content of [null, undefined, {}, { root: {} }]) {
+      expect(() => render(content as unknown as RichTextState)).not.toThrow()
+    }
+  })
 })

@@ -50,7 +50,10 @@ function cityOf(node: LexicalNode): City | null {
  * su ciudad. Devuelve el mismo objeto si no hay ninguno.
  */
 export function withCityLists<T extends { root: { children: unknown[] } }>(state: T): T {
-  const nodes = state.root.children as LexicalNode[]
+  // Un bloque vacío de un borrador puede llegar sin estado o sin raíz: se deja como viene.
+  const children = (state as { root?: { children?: unknown } } | null | undefined)?.root?.children
+  if (!Array.isArray(children)) return state
+  const nodes = children as LexicalNode[]
   const out: (LexicalNode | CityListsNode)[] = []
   let changed = false
   for (let index = 0; index < nodes.length; index++) {
