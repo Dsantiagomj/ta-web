@@ -5,7 +5,7 @@
 import type { GameItem } from '@/components/game/types'
 import type { ImageAsset } from '@/components/ui/types'
 import { itemGroup } from '@/lib/dofus-guides/need-groups'
-import { neededItems } from '@/lib/guides/format'
+import { neededItems, QUEST_ITEM_SUPER_TYPE_ID } from '@/lib/guides/format'
 import { corrected, hiddenByTorre, type Correction } from '@/lib/game-data/correction'
 import { gameItem, type NeedNote, type QuestHeaderData } from '@/lib/guides/page'
 import {
@@ -263,6 +263,8 @@ export interface NeedItem {
   quantity?: number
   /** Lo que las notas decían entre paréntesis («para el elixir»): va bajo el nombre. */
   detail?: string
+  /** Un objeto de misión que nombra una nota: con su icono y cantidad, pero sin copia. */
+  quest?: true
 }
 
 /** «Necesitarás en total» en sus tres grupos (DESIGN.md, Achievement page components). */
@@ -489,7 +491,11 @@ function totalNeeds(
   needs.items = [...items.values()].map((tally): NeedItem => {
     const asks = guideAsks(tally)
     const detail = tally.details.size > 0 ? [...tally.details].join('; ') : undefined
-    const row: NeedItem = { item: tally.item, ...(detail && { detail }) }
+    const row: NeedItem = {
+      item: tally.item,
+      ...(detail && { detail }),
+      ...(tally.superTypeId === QUEST_ITEM_SUPER_TYPE_ID && { quest: true as const }),
+    }
     if (asks.length === 0) return row
     return { ...row, quantity: onlyHeld(tally, brought) ? Math.max(...asks) : sum(asks) }
   })

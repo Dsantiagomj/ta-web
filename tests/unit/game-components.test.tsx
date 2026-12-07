@@ -361,6 +361,29 @@ describe('QuestHeader', () => {
     expect(markup).toMatch(/<\/span> <span class="needs__detail">\(opcional\)<\/span>/)
   })
 
+  it('Necesitarás: un objeto de misión va con su icono y cantidad, pero su nombre no se copia', () => {
+    const needs = {
+      ...data,
+      needs: {
+        items: [
+          { item: pico, quantity: 1 },
+          { item: { name: 'Kama de hielo', icon }, quantity: 25, quest: true as const },
+        ],
+        notes: [],
+      },
+    }
+    const markup = html(<QuestHeader title="x" data={needs} />)
+    const rows = markup.split('<li ').filter((row) => row.includes('Kama de hielo'))
+    expect(rows).toHaveLength(1)
+    expect(text(rows[0]!)).toContain('25 × Kama de hielo')
+    expect(rows[0]).toContain('<img')
+    // Sin copia: ni el control ni la fila que lo cubre.
+    expect(rows[0]).not.toContain('data-copy')
+    expect(rows[0]).not.toContain('copyhost')
+    // El resto sigue copiándose.
+    expect(markup).toContain('data-copy="Pico de tofu"')
+  })
+
   it('Necesitarás sin notas no pinta su lista; sin objetos, tampoco la de objetos', () => {
     const onlyItems = { ...data, needs: { items: [{ item: pico, quantity: 1 }], notes: [] } }
     expect(html(<QuestHeader title="x" data={onlyItems} />)).not.toContain('needs__notes')
