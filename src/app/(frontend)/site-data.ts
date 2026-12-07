@@ -18,8 +18,7 @@ import { SECTION_PAGES_REVALIDATE, SECTION_PAGES_TAG } from '@/lib/section-pages
 import { readSectionNav } from '@/lib/section-pages/queries'
 import { countSiteGuides } from '@/lib/site/counts'
 import { fetchLiveState, LIVE_REVALIDATE, liveUrl } from '@/lib/site/live'
-import { readSlugLookup } from '@/lib/redirects/known-slugs'
-import { redirectResolver } from '@/lib/redirects/slug-redirects'
+import { linkRedirects, readSlugLookup } from '@/lib/redirects/known-slugs'
 import { readLiveSlugs } from '@/lib/site/live-slugs'
 import { cachedSearchIndex } from '@/lib/search/cached-index'
 import { titleLinks, type TitleLinks } from '@/lib/site/title-links'
@@ -154,7 +153,7 @@ export async function loadTitleLinks(): Promise<TitleLinks> {
 export async function loadLiveSlug(): Promise<LiveSlug> {
   const [list, lookup] = await Promise.all([readLiveSlugsCached(), loadSlugLookup()])
   const slugs = new Set(list)
-  return withRedirects((slug) => slugs.has(slug), redirectResolver(new Map(lookup.redirects)))
+  return withRedirects((slug) => slugs.has(slug), linkRedirects(lookup))
 }
 
 // A qué direcciones de primer nivel responde /<slug> algo que no es un 404 (el proxy manda el

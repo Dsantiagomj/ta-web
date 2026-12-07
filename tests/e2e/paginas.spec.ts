@@ -30,7 +30,7 @@ test.describe('página suelta', () => {
     await expect(page.getByRole('note').getByText(emote.warning)).toBeVisible()
   })
 
-  test('los enlaces de Torre a su web: aquí si el sitio sirve la página, si no a Squarespace', async ({
+  test('los enlaces de Torre a su web: aquí si el sitio sirve la página, si no, texto sin enlace', async ({
     page,
   }) => {
     await page.goto(`/${emote.slug}`)
@@ -40,16 +40,12 @@ test.describe('página suelta', () => {
     const here = body.getByRole('link', { name: served.name, exact: true })
     await expect(here).toHaveAttribute('href', `/${emotes.slug}`)
     await expect(here).not.toHaveAttribute('target', '_blank')
-    // Sin página aquí: a la de Squarespace, también si Torre lo escribió relativo.
-    await expect(body.getByRole('link', { name: missing.name, exact: true })).toHaveAttribute(
-      'href',
-      `https://www.torrentearcano.com${missing.url}`,
-    )
-    // Lo que aquí responde 410 sigue en Squarespace hasta el cambio de dominio.
-    await expect(body.getByRole('link', { name: gone.name, exact: true })).toHaveAttribute(
-      'href',
-      gone.url,
-    )
+    // Sin página aquí, ni redirección conocida, ni lo que responde 410: el texto sin enlace,
+    // nunca un enlace muerto (Squarespace es ya este mismo dominio).
+    await expect(body.getByRole('link', { name: missing.name, exact: true })).toHaveCount(0)
+    await expect(body).toContainText(missing.name)
+    await expect(body.getByRole('link', { name: gone.name, exact: true })).toHaveCount(0)
+    await expect(body).toContainText(gone.name)
   })
 
   test('lleva el SEO de Torre, su URL canónica y Open Graph', async ({ page }) => {

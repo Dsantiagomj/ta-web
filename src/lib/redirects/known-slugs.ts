@@ -5,7 +5,7 @@ import type { Payload } from 'payload'
 import { isSlugFormat, RESERVED_SLUGS } from '@/lib/guides/slug'
 
 import { readSlugRedirects } from './queries'
-import { redirectTarget } from './slug-redirects'
+import { redirectResolver, redirectTarget } from './slug-redirects'
 
 type Collection = 'quest-guides' | 'achievement-pages' | 'dofus-guides' | 'pages' | 'checklists'
 
@@ -64,6 +64,17 @@ export function answerLookup(lookup: SlugLookup, slug: string): { known: boolean
   if (!rows.has(slug)) return { known: false }
   const to = redirectTarget(rows, slug)
   return to ? { known: true, to } : { known: true }
+}
+
+/**
+ * A dónde lleva un enlace a /<slug>, con la misma regla que answerLookup (lo que hace el proxy):
+ * una página que existe gana a una fila vieja con su dirección; si no, el final de la cadena de
+ * direcciones cambiadas, o undefined si el slug no se cambió.
+ */
+export function linkRedirects(lookup: SlugLookup): (slug: string) => string | null | undefined {
+  const pages = new Set(lookup.pages)
+  const resolve = redirectResolver(new Map(lookup.redirects))
+  return (slug) => (pages.has(slug.toLowerCase()) ? undefined : resolve(slug))
 }
 
 /**

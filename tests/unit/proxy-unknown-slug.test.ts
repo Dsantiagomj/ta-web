@@ -1,7 +1,8 @@
 import { NextRequest } from 'next/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { answerLookup, classifyPath, lookupToken } from '@/lib/redirects/known-slugs'
+import { answerLookup, classifyPath, linkRedirects, lookupToken } from '@/lib/redirects/known-slugs'
+import { resolveSiteLink } from '@/lib/site/site-links'
 import { proxy } from '@/proxy'
 
 // Una dirección de primer nivel que no es de ninguna página no puede pasar por la ruta
@@ -222,5 +223,26 @@ describe('answerLookup', () => {
       ] as [string, string][],
     }
     expect(answerLookup(loop, 'a')).toEqual({ known: true })
+  })
+})
+
+describe('linkRedirects: los enlaces siguen las direcciones cambiadas como el proxy', () => {
+  const lookup = {
+    pages: ['real', 'otra', 'nueva'],
+    redirects: [
+      ['real', 'otra'],
+      ['vieja', 'nueva'],
+    ] as [string, string][],
+  }
+  const live = (slug: string) => lookup.pages.includes(slug) || slug === 'vieja'
+
+  it('una página que existe gana a una fila vieja con su dirección', () => {
+    expect(linkRedirects(lookup)('real')).toBeUndefined()
+    expect(resolveSiteLink('/real', live, linkRedirects(lookup))).toBe('/real')
+  })
+
+  it('una dirección cambiada lleva a la nueva', () => {
+    expect(linkRedirects(lookup)('vieja')).toBe('nueva')
+    expect(resolveSiteLink('/vieja#paso', live, linkRedirects(lookup))).toBe('/nueva#paso')
   })
 })
