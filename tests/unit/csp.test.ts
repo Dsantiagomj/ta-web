@@ -1,0 +1,283 @@
+import { describe, expect, it } from 'vitest'
+
+import { CSP_HEADER, carriesCsp, contentSecurityPolicy } from '@/lib/site/csp'
+
+// La Content-Security-Policy en modo Report-Only (SEC-2). Una sola función pura construye la
+// política desde el entorno de ejecución: se lee en cada petición (src/proxy.ts), no al compilar.
+
+// DSN de ejemplo con el formato real; no apunta a ningún proyecto.
+const DSN = 'https://clave@o0.ingest.us.sentry.io/4510'
+const UMAMI = {
+  UMAMI_HOST: 'https://umami.torrentearcano.com',
+  UMAMI_WEBSITE_ID: '0a1b2c3d-0000-4000-8000-0123456789ab',
+}
+const PRODUCTION = {
+  RAILWAY_ENVIRONMENT_NAME: 'production',
+  SENTRY_DSN: DSN,
+  GIT_COMMIT_SHA: 'abc1234',
+  MEDIA_BASE_URL: 'https://media.torrentearcano.com',
+  ...UMAMI,
+}
+
+/** La política como un mapa directiva → valor, para fijar cada una por separado. */
+function directives(policy: string): Map<string, string> {
+  return new Map(
+    policy.split('; ').map((part) => {
+      const [name = '', ...value] = part.split(' ')
+      return [name, value.join(' ')]
+    }),
+  )
+}
+
+describe('la cabecera', () => {
+  it('es Report-Only: el navegador avisa de lo que bloquearía y no bloquea nada', () => {
+    expect(CSP_HEADER).toBe('Content-Security-Policy-Report-Only')
+  })
+})
+
+describe('contentSecurityPolicy en producción', () => {
+  const policy = contentSecurityPolicy(PRODUCTION)
+  const map = directives(policy)
+
+  it('la política completa', () => {
+    expect(policy).toBe(
+      [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' https://media.torrentearcano.com data: blob:",
+        "font-src 'self'",
+        "connect-src 'self' https://umami.torrentearcano.com",
+        "frame-src 'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com",
+        "frame-ancestors 'self'",
+        "form-action 'self' https://accounts.google.com https://discord.com",
+        "base-uri 'self'",
+        "object-src 'none'",
+        'report-uri https://o0.ingest.us.sentry.io/api/4510/security/?sentry_key=clave&sentry_environment=production&sentry_release=abc1234',
+      ].join('; '),
+    )
+  })
+
+  it('los scripts: propios y en línea, sin hashes ni nonces ni eval (L8, L17)', () => {
+    // Next emite scripts en línea distintos en cada página y en cada build: con un hash, el
+    // navegador ignora 'unsafe-inline' y avisaría de todas las páginas; los nonces obligarían
+    // a renderizar cada petición y romperían las páginas guardadas (S11).
+    expect(map.get('script-src')).toBe("'self' 'unsafe-inline'")
+    expect(policy).not.toMatch(/'sha(256|384|512)-|'nonce-|'strict-dynamic'|'unsafe-eval'/)
+  })
+
+  it('todo lo demás cae en lo propio, y no hay plugins', () => {
+    expect(map.get('default-src')).toBe("'self'")
+    expect(map.get('object-src')).toBe("'none'")
+    expect(map.get('base-uri')).toBe("'self'")
+  })
+
+  it('las imágenes: propias, el dominio de los medios, data: y blob: (subidas del panel)', () => {
+    expect(map.get('img-src')).toBe("'self' https://media.torrentearcano.com data: blob:")
+  })
+
+  it('las fuentes salen de la propia web (next/font/local)', () => {
+    expect(map.get('font-src')).toBe("'self'")
+  })
+
+  it('solo se enmarca YouTube sin cookies, Turnstile y la propia web (vista previa del panel)', () => {
+    expect(map.get('frame-src')).toBe(
+      "'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com",
+    )
+    expect(map.get('frame-ancestors')).toBe("'self'")
+  })
+
+  it('los formularios: la propia web y los proveedores de inicio de sesión', () => {
+    expect(map.get('form-action')).toBe("'self' https://accounts.google.com https://discord.com")
+  })
+
+  it('no lleva upgrade-insecure-requests, que en Report-Only el navegador ignora', () => {
+    expect(policy).not.toContain('upgrade-insecure-requests')
+  })
+})
+
+describe('contentSecurityPolicy según el entorno', () => {
+  it('sin Umami, connect-src es solo lo propio', () => {
+    const policy = contentSecurityPolicy({ ...PRODUCTION, UMAMI_HOST: '', UMAMI_WEBSITE_ID: '' })
+    expect(directives(policy).get('connect-src')).toBe("'self'")
+  })
+
+  it('con Umami a medias o inválido tampoco lo permite', () => {
+    for (const env of [
+      { UMAMI_HOST: UMAMI.UMAMI_HOST },
+      { UMAMI_WEBSITE_ID: UMAMI.UMAMI_WEBSITE_ID },
+      { ...UMAMI, UMAMI_HOST: 'no es una url' },
+      { ...UMAMI, UMAMI_WEBSITE_ID: 'texto libre' },
+      { ...UMAMI, UMAMI_HOST: 'ftp://umami.example' },
+    ]) {
+      expect(directives(contentSecurityPolicy(env)).get('connect-src'), JSON.stringify(env)).toBe(
+        "'self'",
+      )
+    }
+  })
+
+  it('de Umami solo entra el origen, nunca la ruta', () => {
+    const policy = contentSecurityPolicy({
+      ...UMAMI,
+      UMAMI_HOST: 'https://panel.example.com/umami/',
+    })
+    expect(directives(policy).get('connect-src')).toBe("'self' https://panel.example.com")
+  })
+
+  it('un Umami en un puerto lo lleva en el origen', () => {
+    const policy = contentSecurityPolicy({ ...UMAMI, UMAMI_HOST: 'http://127.0.0.1:3300' })
+    expect(directives(policy).get('connect-src')).toBe("'self' http://127.0.0.1:3300")
+  })
+
+  it('en el entorno dev no hay Umami (nunca se activa) pero sí informe de Sentry', () => {
+    const policy = contentSecurityPolicy({ ...PRODUCTION, RAILWAY_ENVIRONMENT_NAME: 'dev' })
+    const map = directives(policy)
+    expect(map.get('connect-src')).toBe("'self'")
+    expect(map.get('report-uri')).toBe(
+      'https://o0.ingest.us.sentry.io/api/4510/security/?sentry_key=clave&sentry_environment=dev&sentry_release=abc1234',
+    )
+  })
+
+  it('sin SENTRY_DSN no hay directiva de informes', () => {
+    const policy = contentSecurityPolicy({ ...PRODUCTION, SENTRY_DSN: undefined })
+    expect(policy).not.toContain('report-uri')
+    expect(policy).not.toContain('report-to')
+  })
+
+  it('las mismas condiciones que Sentry: sin entorno desplegado (local, CI) no hay informes', () => {
+    expect(contentSecurityPolicy({ SENTRY_DSN: DSN })).not.toContain('report-uri')
+    expect(contentSecurityPolicy({ SENTRY_DSN: DSN, APP_ENV: 'development' })).not.toContain(
+      'report-uri',
+    )
+    expect(
+      contentSecurityPolicy({ SENTRY_DSN: DSN, RAILWAY_ENVIRONMENT_NAME: 'staging' }),
+    ).not.toContain('report-uri')
+  })
+
+  it('un DSN que no se entiende no deja un informe a medias', () => {
+    for (const dsn of [
+      'no es un dsn',
+      'https://o0.ingest.us.sentry.io/4510',
+      'https://clave@o0.ingest.us.sentry.io/',
+      'https://clave@o0.ingest.us.sentry.io/proyecto',
+      'ftp://clave@o0.ingest.us.sentry.io/4510',
+    ]) {
+      const policy = contentSecurityPolicy({ ...PRODUCTION, SENTRY_DSN: dsn })
+      expect(policy, dsn).not.toContain('report-uri')
+    }
+  })
+
+  it('sin versión desplegada, el informe va sin release', () => {
+    const policy = contentSecurityPolicy({ ...PRODUCTION, GIT_COMMIT_SHA: undefined })
+    expect(directives(policy).get('report-uri')).toBe(
+      'https://o0.ingest.us.sentry.io/api/4510/security/?sentry_key=clave&sentry_environment=production',
+    )
+  })
+
+  it('un Sentry con ruta antes del proyecto (autoalojado) la conserva', () => {
+    const policy = contentSecurityPolicy({
+      ...PRODUCTION,
+      SENTRY_DSN: 'https://clave@sentry.example.com/prefijo/7',
+    })
+    expect(directives(policy).get('report-uri')).toMatch(
+      /^https:\/\/sentry\.example\.com\/prefijo\/api\/7\/security\/\?sentry_key=clave&/,
+    )
+  })
+
+  it('el release se codifica: nunca puede cortar la directiva', () => {
+    const policy = contentSecurityPolicy({ ...PRODUCTION, GIT_COMMIT_SHA: 'a b;c' })
+    expect(directives(policy).get('report-uri')).toContain('sentry_release=a+b%3Bc')
+  })
+
+  it('las imágenes: el dominio de MEDIA_BASE_URL, solo el origen', () => {
+    const withPath = contentSecurityPolicy({
+      ...PRODUCTION,
+      MEDIA_BASE_URL: 'https://cdn.example.com/media/',
+    })
+    expect(directives(withPath).get('img-src')).toBe("'self' https://cdn.example.com data: blob:")
+  })
+
+  it('sin MEDIA_BASE_URL (local, CI) las imágenes son las de la propia web', () => {
+    for (const MEDIA_BASE_URL of [undefined, '', '  ', 'no es una url', 'ftp://x.example']) {
+      expect(
+        directives(contentSecurityPolicy({ ...PRODUCTION, MEDIA_BASE_URL })).get('img-src'),
+        String(MEDIA_BASE_URL),
+      ).toBe("'self' data: blob:")
+    }
+  })
+
+  it('en desarrollo (next dev) añade lo que Next necesita: eval y el websocket de recarga', () => {
+    const map = directives(contentSecurityPolicy({ ...PRODUCTION, NODE_ENV: 'development' }))
+    expect(map.get('script-src')).toBe("'self' 'unsafe-inline' 'unsafe-eval'")
+    expect(map.get('connect-src')).toBe("'self' https://umami.torrentearcano.com ws: wss:")
+  })
+
+  it('en producción y en las pruebas no hay eval ni websockets', () => {
+    for (const NODE_ENV of ['production', 'test', undefined]) {
+      const policy = contentSecurityPolicy({ ...PRODUCTION, NODE_ENV })
+      expect(policy, String(NODE_ENV)).not.toContain('unsafe-eval')
+      expect(policy, String(NODE_ENV)).not.toMatch(/\bwss?:/)
+    }
+  })
+
+  it('el entorno vacío da una política válida y estricta', () => {
+    const map = directives(contentSecurityPolicy({}))
+    expect(map.get('default-src')).toBe("'self'")
+    expect(map.get('connect-src')).toBe("'self'")
+    expect(map.has('report-uri')).toBe(false)
+  })
+
+  it('ninguna directiva se repite y ninguna queda vacía', () => {
+    for (const env of [{}, PRODUCTION, { ...PRODUCTION, NODE_ENV: 'development' }]) {
+      const parts = contentSecurityPolicy(env).split('; ')
+      const names = parts.map((part) => part.split(' ')[0])
+      expect(new Set(names).size).toBe(names.length)
+      for (const part of parts) expect(part.split(' ').length, part).toBeGreaterThan(1)
+    }
+  })
+})
+
+describe('carriesCsp: qué respuestas la llevan', () => {
+  it('los documentos: páginas, el panel y la vista previa', () => {
+    for (const path of [
+      '/',
+      '/seis-pies-bajo-tierra',
+      '/buscar',
+      '/checklists',
+      '/admin',
+      '/admin/collections/quest-guides/3',
+      '/vista-previa/el-cazador-cazado',
+      '/no-existe',
+    ]) {
+      expect(carriesCsp(path), path).toBe(true)
+    }
+  })
+
+  it('no los chunks de /_next (cada cabecera sumaría bytes al presupuesto de JS)', () => {
+    for (const path of [
+      '/_next/static/chunks/main-abc.js',
+      '/_next/static/css/x.css',
+      '/_next/image',
+    ]) {
+      expect(carriesCsp(path), path).toBe(false)
+    }
+  })
+
+  it('ni la API ni los archivos ni las imágenes generadas', () => {
+    for (const path of [
+      '/api/health',
+      '/api/search/guides',
+      '/img/marca/logo.png',
+      '/robots.txt',
+      '/sitemap.xml',
+      '/icon2.svg',
+      '/og',
+    ]) {
+      expect(carriesCsp(path), path).toBe(false)
+    }
+  })
+
+  it('un punto en medio de la ruta no la saca: solo cuenta el último tramo', () => {
+    expect(carriesCsp('/guia.v2/paso')).toBe(true)
+  })
+})

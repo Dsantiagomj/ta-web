@@ -10,12 +10,13 @@ import { gonePage } from '@/lib/redirects/gone-page'
 import { classifyPath, lookupToken } from '@/lib/redirects/known-slugs'
 import { lookupLegacyUrl } from '@/lib/redirects/table'
 import { canonicalHostRedirect } from '@/lib/site/canonical-host'
+import { CSP_HEADER, carriesCsp, contentSecurityPolicy } from '@/lib/site/csp'
 import { siteUrl } from '@/lib/site/origin'
 import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme/theme'
 
 // Proxy de Next (antes middleware), en el runtime de Node: lee el entorno en cada
 // petición, no al compilar. Sin matcher, para cubrir también los estáticos, la API y el
-// panel. Siete cosas:
+// panel. Ocho cosas:
 // - Los rastreadores de BLOCKED_CRAWLERS (src/lib/dev-gate/robots.ts) reciben 403 en todo
 //   salvo robots.txt: robots.txt solo frena a los que lo respetan.
 // - Con MEDIA_BASE_URL, /api/media/file/<nombre> responde 301 al archivo en el dominio de R2
@@ -31,6 +32,10 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 //   se guarda: /[slug] es ISR y Next guardaría una entrada en disco por cada dirección inventada
 //   (src/lib/redirects/known-slugs.ts, classifyPath).
 // - En el entorno dev, que es público pero no se indexa: noindex en cada respuesta.
+// - La Content-Security-Policy en Report-Only (src/lib/site/csp.ts) en los documentos: aquí y
+//   no en next.config porque lleva UMAMI_HOST y SENTRY_DSN, que se leen al ejecutar, no al
+//   compilar. El proxy corre antes de la caché de las páginas guardadas (ISR): poner una
+//   cabecera no las vuelve dinámicas (tests/e2e/csp.spec.ts).
 export async function proxy(request: NextRequest) {
   const response =
     blockedCrawlerResponse(request) ??
@@ -40,6 +45,13 @@ export async function proxy(request: NextRequest) {
     (await unknownSlugResponse(request)) ??
     NextResponse.next()
   if (isDevEnvironment(process.env)) response.headers.set('X-Robots-Tag', NOINDEX_HEADER)
+  // Solo los documentos: ni redirecciones ni el 403 de un rastreador, ni /_next/static, la API
+  // y los archivos (carriesCsp).
+  if (!response.headers.has('location') && response.status !== 403) {
+    if (carriesCsp(request.nextUrl.pathname)) {
+      response.headers.set(CSP_HEADER, contentSecurityPolicy(process.env))
+    }
+  }
   return response
 }
 
