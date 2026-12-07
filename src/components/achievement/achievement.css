@@ -922,6 +922,10 @@
 .dg-rew :where(p, li) + :where(p, li) {
   margin-top: 0.25rem;
 }
+/* Sus objetos (filas con icono) y, debajo, el resto de su texto. */
+.lsheet__rew + .dg-rew {
+  margin-top: 0.25rem;
+}
 @media (min-width: 64rem) {
   .dg-rew {
     padding-bottom: 0;

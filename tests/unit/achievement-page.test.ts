@@ -1320,3 +1320,33 @@ describe('achievementPageView: la ficha enlaza lo que nombra una página publica
     ])
   })
 })
+
+describe('achievementPageView: los objetos de recompensa que son una página publicada', () => {
+  const titles = titleLinks({
+    guides: [],
+    content: [
+      ['dofus', 'Dofus Esmeralda', '/dofus-esmeralda', null],
+      ['dofus', 'Piel pachucha', '/la-ocasion-hace-al-ladron', null],
+    ],
+  } as SearchIndex)
+  const rewards = {
+    items: [
+      { item: { id: 9, name: 'Piel pachucha', image: media(9, 'piel') }, quantity: 1 },
+      { item: { id: 10, name: 'Dofus Esmeralda' }, quantity: 1 },
+    ],
+  }
+
+  it('S6: enlazan su nombre a esa página, y la propia página no se enlaza a sí misma', () => {
+    const { items } = achievementPageView({ ...data({ rewards }), titles }).facts.rewards
+    expect(items).toEqual([
+      // Su título es el de esta misma página: sin enlace.
+      { item: expect.objectContaining({ name: 'Piel pachucha' }), quantity: 1 },
+      { item: { name: 'Dofus Esmeralda' }, quantity: 1, href: '/dofus-esmeralda' },
+    ])
+  })
+
+  it('sin títulos publicados, los objetos salen como siempre', () => {
+    const { items } = achievementPageView(data({ rewards })).facts.rewards
+    expect(items.every((row) => !('href' in row))).toBe(true)
+  })
+})

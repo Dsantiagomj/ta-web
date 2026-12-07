@@ -3,12 +3,13 @@
 // se enseña. Todo sale de la colección dofus-guides y de lo que enlaza: nada está escrito
 // aquí, para que Torre lo cambie en el panel.
 
-import type { GameItem } from '@/components/game/types'
+import type { GameItem, RewardItem } from '@/components/game/types'
 import type { ImageAsset } from '@/components/ui/types'
 import {
   buildBreadcrumb,
   cardLevels,
   linkCardTitles,
+  type NoteItemDoc,
   questCards,
   questRows,
   type BreadcrumbData,
@@ -20,8 +21,11 @@ import { withInlineTitleLinks } from '@/lib/site/rich-title-links'
 import type { TitleLinks } from '@/lib/site/title-links'
 import type { PageState } from '@/lib/achievements/strings'
 import {
+  foldRewardNotes,
   gameItem,
   guideContent,
+  linkRewardItems,
+  rewardLineNames,
   type GuideContent,
   type GuideDoc,
   type RichTextState,
@@ -198,6 +202,12 @@ export interface DofusGuideData {
    */
   titles?: TitleLinks
   /**
+   * Los objetos del juego que nombran las líneas de Recompensas (readNoteItems con
+   * dofusRewardNames, por needKey): cada una pasa a ser ese objeto. Sin ellos, el texto de
+   * Torre sale tal cual.
+   */
+  noteItems?: ReadonlyMap<string, NoteItemDoc>
+  /**
    * Lo que el sitio enseña en /<slug>: con ello los enlaces de Torre a su propia web pasan a
    * relativos (src/lib/site/site-links.ts). Sin él, se pintan como los escribió.
    */
@@ -283,7 +293,10 @@ export interface DofusGuideView {
   /** «7 logros», «40 misiones», «Nivel 180». */
   meta: string[]
   prerequisites: PrerequisiteLine[]
+  /** El texto de Recompensas de Torre, sin las líneas que ya son un objeto (rewardItems). */
   rewards: RichTextState | null
+  /** Los objetos que nombran sus líneas de Recompensas, con icono, cantidad y enlace. */
+  rewardItems: RewardItem[]
   intro: RichTextState | null
   outro: RichTextState | null
   /** El paso a paso, con los bloques de las guías de misión. */
@@ -432,6 +445,64 @@ function loneSiteLink(line: LexicalNode): { label: string; href: string } | null
   const label = plainText(only).trim().replace(/\.$/u, '').trim()
   const page = href && /^(\/(?!\/)|https?:)/u.test(href) && !isExternalHref(href)
   return page && label ? { label, href } : null
+}
+
+/** Los nombres de objeto que pueden decir las líneas de Recompensas de Torre (readNoteItems). */
+export function dofusRewardNames(state: RichTextState | null | undefined): string[] {
+  if (!state?.root) return []
+  return rewardLineNames(
+    textLines((state.root as RichRoot).children as LexicalNode[]).map((line) => plainText(line)),
+  )
+}
+
+/** Si un punto de lista tiene texto propio: cuenta como línea (textLines). */
+const ownText = (item: LexicalNode) =>
+  (item.children ?? []).some((child) => child.type !== 'list' && plainText(child).trim())
+
+/**
+ * El texto sin las líneas marcadas (por su número en textLines), y sin las listas que se
+ * quedan vacías. at lleva la cuenta entre llamadas.
+ */
+function withoutLines(nodes: LexicalNode[], taken: boolean[], at = { line: 0 }): LexicalNode[] {
+  return nodes.flatMap((node): LexicalNode[] => {
+    if (node.type !== 'list') return taken[at.line++] ? [] : [node]
+    const children = (node.children ?? []).flatMap((item): LexicalNode[] => {
+      const own = ownText(item) && taken[at.line++]
+      const nested = (item.children ?? []).filter((child) => child.type === 'list')
+      const inline = (item.children ?? []).filter((child) => child.type !== 'list')
+      const rest = withoutLines(nested, taken, at)
+      const kept = [...(own ? [] : inline), ...rest]
+      return kept.length ? [{ ...item, children: kept }] : []
+    })
+    return children.length ? [{ ...node, children }] : []
+  })
+}
+
+/**
+ * Las Recompensas de Torre: cada línea que nombra un objeto del juego pasa a ser ese objeto,
+ * con su icono y cantidad (foldRewardNotes), y se quita del texto, que se queda con lo demás.
+ * Sin ningún objeto, el texto sale tal cual.
+ */
+function rewardsView(
+  state: RichTextState | null | undefined,
+  noteItems: ReadonlyMap<string, NoteItemDoc> | undefined,
+  titles: TitleLinks | undefined,
+  except: string,
+): { rewards: RichTextState | null; rewardItems: RewardItem[] } {
+  if (!state?.root) return { rewards: null, rewardItems: [] }
+  const nodes = (state.root as RichRoot).children as LexicalNode[]
+  const { items, taken } = foldRewardNotes(
+    textLines(nodes).map((line) => plainText(line)),
+    noteItems ?? new Map(),
+    [],
+  )
+  if (!items.length) return { rewards: state, rewardItems: [] }
+  const rest = withoutLines(nodes, taken)
+  const shown = rest.some((node) => plainText(node).trim() || node.type === 'upload')
+  return {
+    rewards: shown ? withChildren(state, rest) : null,
+    rewardItems: linkRewardItems(items, titles, except),
+  }
 }
 
 /** Prerrequisitos de Torre, línea a línea, para la ficha (PrerequisiteLine). */
@@ -885,7 +956,7 @@ export function dofusGuideView(data: DofusGuideData): DofusGuideView {
       data.titles,
       `/${guide.slug}`,
     ),
-    rewards: guide.rewards ?? null,
+    ...rewardsView(guide.rewards, data.noteItems, data.titles, `/${guide.slug}`),
     intro: guide.intro ?? null,
     outro: guide.outro ?? null,
     body: dofusBody(guide),
