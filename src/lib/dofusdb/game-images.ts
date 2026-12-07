@@ -7,7 +7,9 @@ import type { Payload } from 'payload'
 import type { Media } from '../../payload-types'
 import { readNoteItems } from '../achievements/queries'
 import { mapWithConcurrency } from '../concurrency'
+import { dofusRewardNames } from '../dofus-guides/page'
 import { noteItemNames } from '../guides/need-notes'
+import { rewardNoteNames, type RichTextState } from '../guides/page'
 import { fetchRenderFromDofusDb } from './refresh-npcs'
 
 export type GameImageKind = 'item' | 'monster' | 'achievement'
@@ -322,13 +324,23 @@ export async function gameImageTargets(
     draft: true,
     select: {
       body: true,
-      summary: { needs: { items: true, notes: true }, rewardItems: true, rewardLevels: true },
+      summary: {
+        needs: { items: true, notes: true },
+        rewardItems: true,
+        rewardLevels: true,
+        rewardNotes: true,
+        rewards: true,
+      },
     },
     overrideAccess: true,
   })
   const noteNames = new Set<string>()
   for (const guide of guides.docs) {
     for (const name of noteItemNames(guide.summary?.needs?.notes)) noteNames.add(name)
+    // Y los de sus notas de Recompensas (Otras recompensas y Recompensas en texto).
+    for (const name of rewardNoteNames(guide.summary?.rewardNotes, guide.summary?.rewards)) {
+      noteNames.add(name)
+    }
     for (const id of relationIds(guide.summary?.needs?.items, 'item')) items.add(id)
     for (const id of relationIds(guide.summary?.rewardItems, 'item')) items.add(id)
     for (const tier of guide.summary?.rewardLevels ?? []) {
@@ -336,8 +348,20 @@ export async function gameImageTargets(
     }
     for (const id of fightMonsters(guide.body as BodyBlock[])) monsters.add(id)
   }
-  // Los objetos que nombra una nota de Necesitarás: la guía y «Necesitarás en total» los pintan
-  // con su icono aunque nadie los enlace.
+  // Las Recompensas de texto de las guías de Dofus: sus líneas que nombran un objeto.
+  const dofusGuides = await payload.find({
+    collection: 'dofus-guides',
+    pagination: false,
+    depth: 0,
+    draft: true,
+    select: { rewards: true },
+    overrideAccess: true,
+  })
+  for (const guide of dofusGuides.docs) {
+    for (const name of dofusRewardNames(guide.rewards as RichTextState | null)) noteNames.add(name)
+  }
+  // Los objetos que nombra una nota de Necesitarás o de Recompensas: la guía, «Necesitarás en
+  // total» y la ficha de Dofus los pintan con su icono aunque nadie los enlace.
   const noteItems = await readNoteItems(payload, [...noteNames], { overrideAccess: true })
   for (const item of noteItems.values()) items.add(item.id)
   // Borradores incluidos, como las guías: lo que Torre enlaza tiene imagen antes de publicar.

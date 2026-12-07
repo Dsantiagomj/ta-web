@@ -9,11 +9,43 @@ import { ChevronIcon } from './icons'
 import { IconWell } from './IconWell'
 import { CopyName } from './Item'
 import { gameStrings } from './strings'
+import type { RewardItem } from './types'
 
 const s = gameStrings.header
 
 /** Las tres columnas: lo mismo en la cabecera de la guía y en la del logro. */
 export type QuestFactsData = Pick<QuestHeaderData, 'prerequisites' | 'needs' | 'rewards'>
+
+/**
+ * Un objeto de Recompensas: su hueco y «**4 ×** Pico de tofu», con el nombre enlazado a la
+ * página que se llama igual cuando la hay. Sin cantidad cuando la nota no la decía. Nunca lleva
+ * el control de copiar (DESIGN.md, Copy).
+ */
+export function RewardItemRow({
+  reward: { item, quantity, detail, href },
+}: {
+  reward: RewardItem
+}) {
+  return (
+    <li className="row">
+      <IconWell image={item.icon} />
+      <span>
+        {quantity != null && (
+          <>
+            <b>{s.quantity(quantity)}</b>{' '}
+          </>
+        )}
+        {href ? <a href={href}>{item.name}</a> : item.name}
+        {detail && (
+          <>
+            {' '}
+            <span className="rew__detail">({detail})</span>
+          </>
+        )}
+      </span>
+    </li>
+  )
+}
 
 /**
  * Los objetos de la recompensa en la bolsa del inventario (DESIGN.md, Quest header): un
@@ -32,13 +64,8 @@ function RewardBag({ id, items }: { id: string; items: QuestHeaderData['rewards'
         <ChevronIcon className="bag__chev" />
       </button>
       <ul role="list" id={id} className="bag__list" aria-label={s.bagList}>
-        {items.map(({ item, quantity }) => (
-          <li key={item.name} className="row">
-            <IconWell image={item.icon} />
-            <span>
-              <b>{s.quantity(quantity)}</b> {item.name}
-            </span>
-          </li>
+        {items.map((reward) => (
+          <RewardItemRow key={reward.item.name} reward={reward} />
         ))}
       </ul>
     </li>
@@ -141,13 +168,8 @@ function LevelRewards({ level }: { level: RewardLevel }) {
             </span>
           </li>
         )}
-        {level.items.map(({ item, quantity }) => (
-          <li key={item.name} className="row">
-            <IconWell image={item.icon} />
-            <span>
-              <b>{s.quantity(quantity)}</b> {item.name}
-            </span>
-          </li>
+        {level.items.map((reward) => (
+          <RewardItemRow key={reward.item.name} reward={reward} />
         ))}
       </ul>
     </li>
