@@ -21,6 +21,7 @@ import {
   isPanelUser,
   readPublishedOrAll,
   importMarkerAccess,
+  isPanelUserField,
 } from './editorial-access'
 import { originalUrlAdmin, validateOptionalUrl } from './Media'
 import { validateSlug } from './QuestGuides'
@@ -326,6 +327,8 @@ const originalUrlField: Field = {
   label: s.originalUrlLabel,
   type: 'text',
   validate: validateOptionalUrl,
+  // La dirección de la web antigua: no es de la web nueva, un visitante no la ve.
+  access: { read: isPanelUserField },
   // La copia es del editor que la hace, no de la importación (A-15).
   hooks: { beforeDuplicate: [clearOnDuplicate] },
   admin: { ...originalUrlAdmin, description: s.originalUrlDescription },
