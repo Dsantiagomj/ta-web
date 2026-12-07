@@ -1603,3 +1603,210 @@ describe('guideSeo', () => {
     })
   })
 })
+
+describe('questHeaderProps: Recompensas con objetos', () => {
+  const icon = (id: number): Media => ({
+    id,
+    alt: 'Toalla',
+    url: `/api/media/file/item-${id}.png`,
+    filename: `item-${id}.png`,
+    mimeType: 'image/png',
+    width: 128,
+    height: 128,
+    updatedAt: '',
+    createdAt: '',
+  })
+  const withSummary = (summary: object): GuideDoc => ({
+    ...guide,
+    summary: { ...guide.summary, ...summary },
+  })
+  // Lo que lee readNoteItems con las notas de Recompensas.
+  const noteItems = new Map<string, NoteItemDoc>([
+    ['Toalla de playa', { ...item(8101, 'Toalla de playa'), image: icon(90) }],
+    ['Globiluz obscuranti', { ...item(8102, 'Globiluz obscuranti'), image: icon(91) }],
+    ['Bronceador', { ...item(8103, 'Bronceador'), correction: { hidden: true } }],
+    ['Pico de tofu', item(366, 'Pico de tofu')],
+    ['Varita pitusa', { ...item(6896, 'Varita pitusa'), image: icon(92) }],
+  ])
+  const rewardsOf = (summary: object, titles?: ReturnType<typeof titleLinks>) =>
+    questHeaderProps(withSummary(summary), [], null, null, new Map(), noteItems, titles).rewards
+
+  it('S6: una nota de Recompensas que nombra un objeto sale como ese objeto, con icono y cantidad', () => {
+    const rewards = rewardsOf({ rewardNotes: '1 x Toalla de playa.\nUn emote.' })
+    expect(rewards.items).toContainEqual({
+      item: { name: 'Toalla de playa', icon: expect.objectContaining({ src: expect.any(String) }) },
+      quantity: 1,
+    })
+    // La nota que era el objeto desaparece; las demás se quedan.
+    expect(rewards.notes).toEqual(['Un emote'])
+  })
+
+  it('S6: sin cantidad en la nota, la fila no la inventa', () => {
+    const { items, notes } = rewardsOf({ rewardNotes: 'Globiluz obscuranti.' })
+    const row = items.find(({ item: found }) => found.name === 'Globiluz obscuranti')
+    expect(row).toBeDefined()
+    expect(row).not.toHaveProperty('quantity')
+    expect(notes).toEqual([])
+  })
+
+  it('S6: casa como las notas de Necesitarás: sin tildes ni mayúsculas, y con su paréntesis aparte', () => {
+    const { items, notes } = rewardsOf({
+      rewardNotes: '2 × TOALLA DE PLAYA\n1 x Varita pitusa (opcional).',
+    })
+    expect(items.slice(-2)).toEqual([
+      { item: expect.objectContaining({ name: 'Toalla de playa' }), quantity: 2 },
+      { item: expect.objectContaining({ name: 'Varita pitusa' }), quantity: 1, detail: 'opcional' },
+    ])
+    expect(notes).toEqual([])
+  })
+
+  it('S6: un objeto que Torre ocultó se queda como nota', () => {
+    const { items, notes } = rewardsOf({ rewardNotes: '1 x Bronceador.' })
+    expect(items.map(({ item: found }) => found.name)).not.toContain('Bronceador')
+    expect(notes).toEqual(['1 x Bronceador'])
+  })
+
+  it('S6: un objeto que ya es recompensa no suma otra fila, y la cantidad de la nota gana', () => {
+    const { items, notes } = rewardsOf({ rewardNotes: '5 x Pico de tofu.' })
+    expect(items.filter(({ item: found }) => found.name === 'Pico de tofu')).toEqual([
+      { item: { name: 'Pico de tofu' }, quantity: 5 },
+    ])
+    expect(notes).toEqual([])
+    // Sin cantidad en la nota, la de la fila se queda.
+    expect(
+      rewardsOf({ rewardNotes: 'Pico de tofu.' }).items.filter(
+        ({ item: found }) => found.name === 'Pico de tofu',
+      ),
+    ).toEqual([{ item: { name: 'Pico de tofu' }, quantity: 2 }])
+  })
+
+  it('S6: las Recompensas en texto, cuando no hay nada más, también salen como objetos', () => {
+    // Una guía sin recompensas en campos ni de DofusDB.
+    const bare: GuideDoc = {
+      ...withSummary({ rewards: '1 x Toalla de playa.\n24 316 XP.' }),
+      quest: null,
+    }
+    const { rewards } = {
+      rewards: questHeaderProps(bare, [], null, null, new Map(), noteItems).rewards,
+    }
+    expect(rewards.items).toEqual([
+      { item: expect.objectContaining({ name: 'Toalla de playa' }), quantity: 1 },
+    ])
+    expect(rewards.notes).toEqual(['24 316 XP'])
+  })
+
+  it('S6: con tramos de nivel, el objeto de la nota va en la bolsa y los tramos siguen', () => {
+    const tiers = [
+      { levelMin: 1, levelMax: 99, items: [{ item: item(1, 'Cupón chocolate'), quantity: 1 }] },
+      { levelMin: 100, levelMax: 200, items: [{ item: item(3, 'Cupón praliné'), quantity: 3 }] },
+    ]
+    const rewards = rewardsOf({ rewardLevels: tiers, rewardNotes: '1 x Toalla de playa.' })
+    expect(rewards.levels).toHaveLength(2)
+    expect(rewards.items).toEqual([
+      { item: expect.objectContaining({ name: 'Toalla de playa' }), quantity: 1 },
+    ])
+    expect(rewards.notes).toEqual([])
+  })
+
+  it('S6: guideNoteNames incluye los nombres de las notas de Recompensas para buscarlos en el catálogo', () => {
+    const names = guideNoteNames(
+      withSummary({
+        needs: { notes: '1 x Pico de tofu.' },
+        rewardNotes: '1 x Toalla de playa.\nVarita pitusa (opcional).\nUn emote.',
+        rewards: '2 x Globiluz obscuranti.',
+      }),
+    )
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'Pico de tofu',
+        'Toalla de playa',
+        'Varita pitusa (opcional)',
+        'Varita pitusa',
+        'Un emote',
+        'Globiluz obscuranti',
+      ]),
+    )
+  })
+
+  describe('enlaces de los objetos', () => {
+    const titles = titleLinks({
+      guides: [['Seis pies bajo tierra', 'seis-pies-bajo-tierra', null, 20]],
+      content: [
+        ['dofus', 'Dofus Esmeralda', '/dofus-esmeralda', null],
+        ['dofus', 'Pico de tofu', '/pico-de-tofu', null],
+      ],
+    })
+    const esmeralda: GuideDoc = {
+      ...guide,
+      summary: {
+        ...guide.summary,
+        rewardItems: [{ item: item(737, 'Dofus Esmeralda'), quantity: 1 }],
+      },
+    }
+
+    it('S6: un objeto de recompensa cuyo nombre es el título de una página enlaza a ella', () => {
+      const { items } = questHeaderProps(
+        esmeralda,
+        [],
+        null,
+        null,
+        new Map(),
+        noteItems,
+        titles,
+      ).rewards
+      expect(items).toEqual([
+        { item: { name: 'Dofus Esmeralda' }, quantity: 1, href: '/dofus-esmeralda' },
+      ])
+    })
+
+    it('S6: los objetos de DofusDB y los de una nota enlazan igual, y el de un tramo también', () => {
+      const own = withSummary({
+        rewardNotes: '1 x Pico de tofu.',
+        rewardLevels: [
+          {
+            levelMin: 1,
+            levelMax: 99,
+            items: [{ item: item(737, 'Dofus Esmeralda'), quantity: 1 }],
+          },
+          { levelMin: 100, levelMax: 200, items: [] },
+        ],
+      })
+      const { items, levels } = questHeaderProps(
+        own,
+        [],
+        null,
+        null,
+        new Map(),
+        noteItems,
+        titles,
+      ).rewards
+      expect(items).toEqual([
+        { item: { name: 'Pico de tofu' }, quantity: 1, href: '/pico-de-tofu' },
+      ])
+      expect(levels?.[0]?.items).toEqual([
+        { item: { name: 'Dofus Esmeralda' }, quantity: 1, href: '/dofus-esmeralda' },
+      ])
+    })
+
+    it('S6: nunca enlaza a la propia página', () => {
+      const own: GuideDoc = {
+        ...guide,
+        slug: 'dofus-esmeralda',
+        summary: {
+          ...guide.summary,
+          rewardItems: [{ item: item(737, 'Dofus Esmeralda'), quantity: 1 }],
+        },
+      }
+      const { items } = questHeaderProps(own, [], null, null, new Map(), noteItems, titles).rewards
+      expect(items).toEqual([{ item: { name: 'Dofus Esmeralda' }, quantity: 1 }])
+    })
+
+    it('un objeto que no es el título entero de una página no enlaza', () => {
+      const other = titleLinks({
+        guides: [['Pico de tofu dorado', 'pico-de-tofu-dorado', null, 20]],
+      })
+      const { items } = questHeaderProps(guide, [], null, null, new Map(), noteItems, other).rewards
+      expect(items.every((row) => !('href' in row))).toBe(true)
+    })
+  })
+})
