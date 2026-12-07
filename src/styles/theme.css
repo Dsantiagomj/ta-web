@@ -124,6 +124,8 @@
   --color-hue-7: var(--t-hue-7);
   --color-hue-8: var(--t-hue-8);
   --color-on-hue: var(--t-on-hue);
+  --color-city-bonta: var(--t-city-bonta);
+  --color-city-brakmar: var(--t-city-brakmar);
 
   --color-well: var(--t-well);
   --color-well-line: var(--t-well-line);
@@ -501,6 +503,20 @@
   --t-on-hue: #ffffff;
 }
 
+/* Bonta azul y Brâkmar rojo (DESIGN.md, City lists): los enlaces de las listas de misiones de
+   cada ciudad. Iguales en todos los temas, por modo; cada uno da al menos 4,5:1 sobre bg,
+   surface y raised de cada tema (tests/unit/theme-css.test.ts). */
+:root,
+[data-mode='dark'] {
+  --t-city-bonta: #8fb8ff;
+  --t-city-brakmar: #ff7a63;
+}
+
+[data-mode='light'] {
+  --t-city-bonta: #1f4fa8;
+  --t-city-brakmar: #b02a1e;
+}
+
 /* Sombras: en modo claro, la mitad de alfa. */
 :root,
 [data-mode='dark'] {
@@ -585,6 +601,8 @@
     --color-hue-7: var(--t-hue-7);
     --color-hue-8: var(--t-hue-8);
     --color-on-hue: var(--t-on-hue);
+    --color-city-bonta: var(--t-city-bonta);
+    --color-city-brakmar: var(--t-city-brakmar);
     --color-well: var(--t-well);
     --color-well-line: var(--t-well-line);
     --color-slot: var(--t-slot);

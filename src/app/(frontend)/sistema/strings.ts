@@ -34,6 +34,7 @@ export const catalogStrings = {
     fight: 'Combate',
     table: 'Tabla',
     coordinates: 'Coordenadas',
+    cities: 'Misiones de Bonta y Brâkmar',
     steps: 'Pasos',
     next: 'Siguiente misión',
     chain: 'Cadena del logro',
@@ -67,6 +68,8 @@ export const catalogStrings = {
       'El botón de la cabecera con el sombrero en el acento del tema; su menú lista los cinco temas gratis. Aquí no se abre: lo abre la isla de la cabecera.',
     eggs: 'El huevo de la cabecera de una checklist sin empezar, a medias y terminada (data-ck-state): apagado y flotando hasta el 100 %, encendido con su brillo al terminar.',
     zone: 'El paisaje de la zona de una guía o un logro bajo el velo plano del fondo, con texto en tinta, en muted y en un tono encima.',
+    cities:
+      'Un párrafo «Bonta:» o «Brakmar:» con una lista debajo sale como el panel de la ciudad: su escudo del juego, su nombre, los enlaces en su color y su ambiente detrás. Uno al lado del otro si caben.',
     coordinates:
       'Los [x,y] de la prosa se convierten en chips; pulsar copia /travel x,y. Sin JavaScript son texto.',
     steps:

@@ -1489,6 +1489,144 @@ ul.needs__notes {
   margin-top: 0.5rem;
 }
 
+/* ---------- listas de Bonta y Brâkmar (DESIGN.md, City lists) ---------- */
+
+/* «Bonta:» y «Brakmar:» con su lista debajo (GuideRichText, withCityLists): el panel de cada
+   ciudad, uno al lado del otro si caben. Su color (--c, theme.css) tiñe una esquina de la
+   superficie, el borde, los números y los enlaces; --c2 es el segundo color de su tema, el oro
+   de Bonta y el ámbar de Brâkmar, para las partículas. Detrás, su ambiente: las motas de luz
+   del tema Bonta o las brasas del tema Brâkmar (ambience.css), en la caja del panel. */
+:root,
+[data-mode='dark'] {
+  --city-wash: 16%;
+  --city-edge: 38%;
+  --city-bonta-2: #f0c75e;
+  --city-brakmar-2: #ffb347;
+  --city-core: 60%;
+  --city-glow: 45%;
+}
+
+[data-mode='light'] {
+  --city-wash: 9%;
+  --city-edge: 30%;
+  --city-bonta-2: #8a5d00;
+  --city-brakmar-2: #8a4f00;
+  --city-core: 0%;
+  --city-glow: 0%;
+}
+
+.city-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+  max-width: 60rem;
+}
+
+.city-list {
+  --c: var(--color-city-bonta);
+  --c2: var(--city-bonta-2);
+  --wash-at: 0% 0%;
+  --amb-anim: amb-drift;
+  --amb-ease: ease-in-out;
+  --amb-pace: 1.25;
+  --amb-shape: 50%;
+  --amb-k: 1;
+  --amb-start: auto -1rem;
+  --amb-bg: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--c2), #fff var(--city-core)) 0%,
+    var(--c2) 40%,
+    transparent 72%
+  );
+  --amb-bg-2: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--c), #fff var(--city-core)) 0%,
+    var(--c) 40%,
+    transparent 72%
+  );
+  --amb-glow: color-mix(in srgb, var(--c2) var(--city-glow), transparent);
+  --amb-glow-2: color-mix(in srgb, var(--c) var(--city-glow), transparent);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--c) var(--city-edge), var(--color-line));
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(
+      120% 80% at var(--wash-at),
+      color-mix(in srgb, var(--c) var(--city-wash), transparent),
+      transparent 70%
+    ),
+    var(--color-surface);
+}
+
+.city-list--brakmar {
+  --c: var(--color-city-brakmar);
+  --c2: var(--city-brakmar-2);
+  --wash-at: 100% 100%;
+  --amb-anim: amb-ember;
+  --amb-ease: ease-out;
+  --amb-pace: 0.65;
+}
+
+.city-list .city-list__name {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  font-weight: var(--text-xl--font-weight);
+  color: var(--color-ink);
+}
+
+.city-list__emblem {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-block: -0.5rem;
+}
+
+/* El escudo otra vez, grande y apagado en una esquina, detrás de la lista (como mucho a sus
+   128 px, el tamaño del icono). */
+.city-list__mark {
+  position: absolute;
+  z-index: -1;
+  right: -1rem;
+  bottom: -1rem;
+  width: 8rem;
+  height: 8rem;
+  opacity: 0.1;
+  rotate: -12deg;
+  pointer-events: none;
+}
+
+.city-list--brakmar .city-list__mark {
+  top: -1rem;
+  bottom: auto;
+  rotate: 12deg;
+}
+
+.city-list ol {
+  margin: 0;
+}
+
+.city-list li::marker {
+  color: color-mix(in srgb, var(--c) 70%, var(--color-muted));
+}
+
+.city-list a {
+  color: var(--c);
+}
+
+@media (max-width: 39.9375rem) {
+  .city-list {
+    padding: 1rem 1.125rem 1.25rem;
+  }
+}
+
 /* ---------- cadena del logro ---------- */
 
 .chain {

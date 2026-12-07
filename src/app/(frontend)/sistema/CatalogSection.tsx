@@ -13,6 +13,7 @@ import { CoordinatesText, TravelButton } from '@/components/game/Coordinates'
 import { IconWell } from '@/components/game/IconWell'
 import { ItemChip, ItemSlot } from '@/components/game/Item'
 import { FightBlock } from '@/components/game/FightBlock'
+import { GuideRichText } from '@/components/game/GuideRichText'
 import { GuideTable } from '@/components/game/GuideTable'
 import { NextQuestCard } from '@/components/game/NextQuestCard'
 import { QuestHeader } from '@/components/game/QuestHeader'
@@ -57,6 +58,7 @@ import {
   checklistCards,
   checklistTeaserCard,
   dofusCards,
+  cityLists,
   dofusNeeds,
   dofusPrerequisites,
   fight,
@@ -292,6 +294,12 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
               <CoordinatesText>{prose}</CoordinatesText>
             </p>
             <TravelButton x={guide.start.x} y={guide.start.y} />
+          </Group>
+
+          <Group name="cities" note={s.notes.cities} wide>
+            <div className="guide-body w-full">
+              <GuideRichText content={cityLists} />
+            </div>
           </Group>
 
           <Group name="steps" note={s.notes.steps} wide>
