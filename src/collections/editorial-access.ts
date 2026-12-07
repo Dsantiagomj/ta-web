@@ -48,12 +48,20 @@ export const clearOnDuplicate: FieldHook = () => null
 export const isAdminField: FieldAccess = ({ req: { user } }) => isAdminUser(user)
 
 /**
+ * Un campo interno que solo leen las cuentas del panel: a un visitante, la API pública no se
+ * lo devuelve, ni deja filtrar por él. El servidor lo sigue leyendo sin cuenta (la importación,
+ * los hooks).
+ */
+export const isPanelUserField: FieldAccess = ({ req: { user } }) => Boolean(user)
+
+/**
  * Una marca de importación (`originalUrl`, `importSnapshot`) solo la cambia un
  * administrador: un editor que la vaciara por la API borraría después lo importado, o haría
  * que la importación siguiente lo tratara como sin foto. Payload deja el valor guardado. La
- * importación escribe sin cuenta, y una copia la pierde igual (`clearOnDuplicate`).
+ * importación escribe sin cuenta, y una copia la pierde igual (`clearOnDuplicate`). Es de la
+ * importación, no de la web: un visitante no la ve (una auditoría externa, 2026-12-07).
  */
-export const importMarkerAccess = { update: isAdminField }
+export const importMarkerAccess = { read: isPanelUserField, update: isAdminField }
 
 /** Un administrador, todas las cuentas; un editor, solo la suya. */
 export const adminOrSelf: Access = ({ req: { user } }) => {

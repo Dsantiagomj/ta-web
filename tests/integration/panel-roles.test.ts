@@ -224,6 +224,18 @@ describe('lo importado y sus copias', () => {
   })
 })
 
+/** Lo que recibe del campo `field` un visitante (sin `user`) o una cuenta del panel. */
+async function seenBy(collection: CollectionSlug, id: number, field: string, user?: User) {
+  const doc = await payload.findByID({
+    collection,
+    id,
+    depth: 0,
+    overrideAccess: false,
+    ...(user && { user }),
+  })
+  return (doc as unknown as Record<string, unknown>)[field]
+}
+
 /** Las marcas de importación que decide quién borra o qué rehace la importación. */
 const MARKERS: [CollectionSlug, string, unknown, () => Promise<Record<string, unknown>>][] = [
   [
@@ -281,6 +293,16 @@ describe.each(MARKERS)('la marca de importación de %s (%s)', (collection, marke
       ).rejects.toThrow()
     }
     await payload.delete({ collection, id: doc.id, user: admin, overrideAccess: false })
+  })
+
+  it('un visitante no la ve; un editor sí', async () => {
+    const doc = (await payload.create({
+      collection,
+      data: { ...(await data()), [marker]: value, _status: 'published' } as never,
+    })) as unknown as { id: number }
+    expect(await seenBy(collection, doc.id, marker)).toBeUndefined()
+    expect(await seenBy(collection, doc.id, marker, editor)).toEqual(value)
+    await payload.delete({ collection, id: doc.id })
   })
 
   it('un administrador sí la cambia', async () => {
@@ -528,5 +550,38 @@ describe('papeles en users', () => {
       collection: 'users',
       where: { id: { in: [first.id, second.id] } },
     })
+  })
+})
+
+// Una auditoría externa (2026-12-07) vio en la API pública lo que dejó la importación: la copia
+// de Squarespace (`importSnapshot`) y la dirección de origen (`originalUrl`).
+describe('lo de la importación no sale hacia los visitantes', () => {
+  it('la dirección de origen de una imagen', async () => {
+    const created = await payload.create({
+      collection: 'media',
+      data: { alt: `${PREFIX} importada`, originalUrl: 'https://images.squarespace-cdn.com/a.png' },
+      file: tinyPng(),
+    })
+    expect(await seenBy('media', created.id, 'originalUrl')).toBeUndefined()
+    expect(await seenBy('media', created.id, 'originalUrl', editor)).toBe(
+      'https://images.squarespace-cdn.com/a.png',
+    )
+    await payload.delete({ collection: 'media', id: created.id })
+  })
+
+  it('la dirección antigua de una guía de Dofus', async () => {
+    const created = await payload.create({
+      collection: 'dofus-guides',
+      data: {
+        ...(await editorial['dofus-guides']!()),
+        originalUrl: 'https://www.torrentearcano.com/dofus-de-prueba',
+        _status: 'published',
+      } as never,
+    })
+    expect(await seenBy('dofus-guides', created.id, 'originalUrl')).toBeUndefined()
+    expect(await seenBy('dofus-guides', created.id, 'originalUrl', editor)).toBe(
+      'https://www.torrentearcano.com/dofus-de-prueba',
+    )
+    await payload.delete({ collection: 'dofus-guides', id: created.id })
   })
 })

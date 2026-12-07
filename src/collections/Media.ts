@@ -4,7 +4,7 @@ import { panelStrings } from '../lib/admin/strings'
 import { IMAGE_WIDTHS, imageSizeName, mediaImageSizes } from '../lib/media/sizes'
 import { mediaStaticDir } from '../lib/media/static-dir'
 import { refuseGameAssetDelete, refuseReferencedDelete } from './delete-guard'
-import { isAdmin } from './editorial-access'
+import { isAdmin, isPanelUserField } from './editorial-access'
 import {
   revalidateGuidePagesAfterChange,
   revalidateGuidePagesAfterDelete,
@@ -98,6 +98,8 @@ export const Media: CollectionConfig = {
       label: panelStrings.originalUrl.label,
       type: 'text',
       validate: validateOptionalUrl,
+      // De dónde vino la imagen en la importación: no es de la web.
+      access: { read: isPanelUserField },
       admin: originalUrlAdmin,
     },
   ],
