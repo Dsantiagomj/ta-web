@@ -15,7 +15,7 @@
 // paso que lo cierra. Una madre cuya hija para en el paso espera en el objetivo donde empieza
 // la hija (PARENT de silvestre-checklist).
 import type { ChecklistIslandData } from '../page'
-import { ownedParts, PREREQUISITE_PART, type Progress, type QuestEntry } from './store'
+import { forget, ownedParts, PREREQUISITE_PART, type Progress, type QuestEntry } from './store'
 
 type Kind = 'mandatory' | 'optional' | 'take'
 
@@ -337,6 +337,7 @@ export function questState(p: Progress, m: ChecklistModel, index: number, id: nu
   return { done: false, at, ...(wait.length > 0 && { wait }) }
 }
 
+// `gone` no se copia: `forget` lo sustituye, nunca lo toca.
 const copy = (p: Progress): Progress => ({
   ...p,
   quests: { ...p.quests },
@@ -434,11 +435,17 @@ export function markFinishedSteps(p: Progress, m: ChecklistModel, now: number): 
     const id = m.steps[index].id
     const at = next.steps[id].at
     delete next.steps[id]
-    for (const [quest, entry] of Object.entries(next.quests)) {
-      if (entry.by && isSelf(m, entry.by.c) && entry.by.s === id && entry.at === at) {
-        delete next.quests[quest]
-      }
-    }
+    forget(next, 'steps', [id], now)
+    const left = Object.entries(next.quests).filter(
+      ([, entry]) => entry.by && isSelf(m, entry.by.c) && entry.by.s === id && entry.at === at,
+    )
+    for (const [quest] of left) delete next.quests[quest]
+    forget(
+      next,
+      'quests',
+      left.map(([quest]) => quest),
+      now,
+    )
   }
   for (let round = 0; round < m.steps.length; round++) {
     const index = pending(next)
@@ -481,9 +488,16 @@ export function setStep(
     return complete(p, next, m, now)
   }
   next.steps[step.id] = { done: false, at: now }
-  for (const [id, entry] of Object.entries(next.quests)) {
-    if (entry.by && isSelf(m, entry.by.c) && entry.by.s === step.id) delete next.quests[id]
-  }
+  const left = Object.entries(next.quests).filter(
+    ([, entry]) => entry.by && isSelf(m, entry.by.c) && entry.by.s === step.id,
+  )
+  for (const [id] of left) delete next.quests[id]
+  forget(
+    next,
+    'quests',
+    left.map(([id]) => id),
+    now,
+  )
   // Lo que este dejó terminado de los que cierra vuelve a su parada, si siguen marcados.
   for (const closed of m.closes.get(step.id) ?? []) {
     const at = m.index.get(closed)
@@ -519,6 +533,7 @@ export function setQuest(
   // checklist, ese paso también se desmarca, como al desmarcarla allí.
   const own = next.quests[id]
   delete next.quests[id]
+  const undone = [String(id)]
   const elsewhere = own?.by && !isSelf(m, own.by.c) ? own.by.s : undefined
   if (elsewhere && next.steps[elsewhere]?.done) next.steps[elsewhere] = { done: false, at: now }
   // Las de este paso que piden terminada a esta y apuntó este paso vuelven a lo suyo, como en
@@ -528,8 +543,10 @@ export function setQuest(
     const entry = next.quests[quest.id]
     if (dependents.has(quest.id) && entry?.by && isSelf(m, entry.by.c) && entry.by.s === step.id) {
       delete next.quests[quest.id]
+      undone.push(String(quest.id))
     }
   }
+  forget(next, 'quests', undone, now)
   if (stepDone(next, m, index)) {
     // Desmarcar una misión de un paso hecho lo desmarca. Las demás quedan como las dejaba el
     // paso: terminadas, o en su parada las que se quedan a medias. Nunca se termina nada.
@@ -554,18 +571,24 @@ export function setPrereq(
   now: number,
 ): Progress {
   const prereqs = { ...p.prereqs }
+  const next = { ...p, prereqs }
   if (on) prereqs[`${m.id}:${key}`] = now
-  else delete prereqs[`${m.id}:${key}`]
-  return { ...p, prereqs }
+  else {
+    delete prereqs[`${m.id}:${key}`]
+    forget(next, 'prereqs', [`${m.id}:${key}`], now)
+  }
+  return next
 }
 
 export function setOwned(p: Progress, keys: string[], on: boolean, now: number): Progress {
   const owned = { ...p.owned }
+  const next = { ...p, owned }
   for (const key of keys) {
     if (on) owned[key] = now
     else delete owned[key]
   }
-  return { ...p, owned }
+  if (!on) forget(next, 'owned', keys, now)
+  return next
 }
 
 /**
@@ -623,20 +646,22 @@ export function resetChecklist(
     // Desmarcados a mano, no borrados: lo terminado en otra checklist no los vuelve a marcar
     // al cargar (markFinishedSteps).
     for (const id of m.index.keys()) next.steps[id] = { done: false, at: now }
-    for (const [id, entry] of Object.entries(next.quests)) {
-      if (entry.by ? isSelf(m, entry.by.c) : route.has(id)) delete next.quests[id]
-    }
+    const left = Object.entries(next.quests)
+      .filter(([id, entry]) => (entry.by ? isSelf(m, entry.by.c) : route.has(id)))
+      .map(([id]) => id)
+    for (const id of left) delete next.quests[id]
+    forget(next, 'quests', left, now)
   }
   if (choice.prereqs) {
-    for (const key of Object.keys(next.prereqs)) {
-      if (key.startsWith(`${m.id}:`)) delete next.prereqs[key]
-    }
+    const left = Object.keys(next.prereqs).filter((key) => key.startsWith(`${m.id}:`))
+    for (const key of left) delete next.prereqs[key]
+    forget(next, 'prereqs', left, now)
   }
   if (choice.owned) {
     const whole = new Set(wholeKeys)
-    for (const key of Object.keys(next.owned)) {
-      if (ownedInChecklist(key, m, whole)) delete next.owned[key]
-    }
+    const left = Object.keys(next.owned).filter((key) => ownedInChecklist(key, m, whole))
+    for (const key of left) delete next.owned[key]
+    forget(next, 'owned', left, now)
   }
   return next
 }

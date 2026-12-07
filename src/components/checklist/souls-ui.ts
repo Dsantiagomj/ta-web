@@ -519,7 +519,7 @@ export function startSouls(data: SoulsIslandData): () => void {
     if (this.returnValue !== 'reset') return
     const chosen = document.querySelector<HTMLInputElement>('[data-ck-reset="souls"]')?.checked
     if (!chosen) return
-    save(resetSouls(progress, data))
+    save(resetSouls(progress, data, Date.now()))
     toast(s.resetDone)
   }
 

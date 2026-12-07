@@ -3,6 +3,8 @@
 // los pasos por su stepId, los prerrequisitos por «<ID de la checklist>:<clave>» y los objetos
 // por su ID de DofusDB (o «x:<texto>» si no son un objeto), con «#<stepId>» si solo cuentan para
 // un paso. Cada entrada lleva cuándo cambió (`at`), para mezclarla algún día con la del servidor.
+// Lo que se desmarca no deja un hueco: queda apuntado en `gone` con su hora, para que mezclar con
+// una copia más antigua, donde seguía marcado, no lo vuelva a marcar (./merge.ts).
 //
 // Todo acceso a localStorage va en try/catch: sin él (modo privado, cuota llena, bloqueado) la
 // checklist sigue funcionando, solo que no guarda.
@@ -43,6 +45,29 @@ export interface Progress {
   souls: Record<string, number>
   /** Las checklists antiguas ya migradas, por su id («nebuloso»). */
   migrated: Record<string, number>
+  /**
+   * Lo que se desmarcó, por tipo y clave, con cuándo: la marca de borrado. Solo está si se
+   * desmarcó algo; lo guardado antes de esto no la lleva y se lee igual. Lo que se lee del
+   * progreso no la mira: una clave con marca es una clave sin marcar.
+   */
+  gone?: Gone
+}
+
+/** Los tipos de entrada que se pueden desmarcar. Los pasos desmarcados a mano ya son `done: false`. */
+export const GONE_KINDS = ['quests', 'steps', 'prereqs', 'owned', 'souls'] as const
+export type GoneKind = (typeof GONE_KINDS)[number]
+export type Gone = Record<GoneKind, Record<string, number>>
+
+export const emptyGone = (): Gone => ({ quests: {}, steps: {}, prereqs: {}, owned: {}, souls: {} })
+
+/**
+ * Apunta en `p.gone` que `keys` se desmarcaron en `at`. Cambia `p`, que ha de ser un progreso
+ * nuevo (una copia, no el que se recibió): su `gone` se sustituye, nunca se toca el anterior.
+ */
+export function forget(p: Progress, kind: GoneKind, keys: string[], at: number): void {
+  if (!keys.length) return
+  const gone = p.gone ?? emptyGone()
+  p.gone = { ...gone, [kind]: { ...gone[kind], ...Object.fromEntries(keys.map((k) => [k, at])) } }
 }
 
 export interface ProgressStorage {
@@ -88,6 +113,13 @@ function isQuest(entry: unknown): entry is QuestEntry {
 const isStep = (entry: unknown): entry is Progress['steps'][string] =>
   isObject(entry) && typeof entry.done === 'boolean' && isTime(entry.at)
 
+/** Las marcas de borrado de lo guardado, o nada si no hay ninguna. */
+function parseGone(value: unknown): Gone | undefined {
+  if (!isObject(value)) return undefined
+  const gone = Object.fromEntries(GONE_KINDS.map((k) => [k, entries(value[k], isTime)])) as Gone
+  return GONE_KINDS.some((k) => Object.keys(gone[k]).length > 0) ? gone : undefined
+}
+
 /** El progreso de un texto guardado; lo que no se entiende se descarta. */
 export function parseProgress(text: string | null): Progress {
   let raw: unknown
@@ -97,6 +129,7 @@ export function parseProgress(text: string | null): Progress {
     return emptyProgress()
   }
   if (!isObject(raw) || raw.v !== 1) return emptyProgress()
+  const gone = parseGone(raw.gone)
   return {
     v: 1,
     quests: entries(raw.quests, isQuest),
@@ -105,6 +138,7 @@ export function parseProgress(text: string | null): Progress {
     owned: entries(raw.owned, isTime),
     souls: entries(raw.souls, isTime),
     migrated: entries(raw.migrated, isTime),
+    ...(gone && { gone }),
   }
 }
 

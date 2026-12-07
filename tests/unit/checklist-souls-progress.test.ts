@@ -9,6 +9,7 @@ import {
 } from '@/lib/checklists/progress/souls'
 import {
   backupFile,
+  emptyGone,
   emptyProgress,
   parseBackup,
   parseProgress,
@@ -64,7 +65,12 @@ describe('marcar almas y el porcentaje', () => {
 
   it('reiniciar quita solo las almas de esta checklist', () => {
     const p = { ...emptyProgress(), souls: { 928: NOW, 9999: NOW }, owned: { 1: NOW } }
-    expect(resetSouls(p, data)).toEqual({ ...p, souls: { 9999: NOW } })
+    // Lo que quita queda apuntado como borrado (gone): mezclar con una copia antigua no lo vuelve.
+    expect(resetSouls(p, data, NOW + 1)).toEqual({
+      ...p,
+      souls: { 9999: NOW },
+      gone: { ...emptyGone(), souls: { 928: NOW + 1 } },
+    })
   })
 })
 
