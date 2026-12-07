@@ -49,14 +49,14 @@ feature branch ──PR──▶ CI: lint, types, unit, integration,─┐
                                    merge (rebase or squash) to main
                                                            │
                          Railway deploys main to DEV ◀─────┘
-                         pre-deploy: pnpm migrate (dev DB)  
+                         pre-deploy: pnpm migrate:deploy (dev DB)
                          "Smoke de dev": waits for DEV_URL to
                          serve the commit, then smoke tests it
                                                            │
                     "Release" workflow, run by the owner   │
                     from main with a semver version         ▼
                          tag vX.Y.Z, railway up to PROD
-                         pre-deploy: pnpm migrate (prod DB)  
+                         pre-deploy: pnpm migrate:deploy (prod DB)
                          checks the commit on /api/health
                          smoke test against PROD_URL
 ```
@@ -64,7 +64,7 @@ feature branch ──PR──▶ CI: lint, types, unit, integration,─┐
 - **Branch protection.** The ruleset `Proteger main` (section 6).
 - **Dev deploys.** Every push to `main`, through Railway's GitHub integration, without waiting for the GitHub checks on `main`: each PR already passed the same CI (`Pruebas`) before its rebase merge, and history is linear. No manual step. Then `deploy-dev-smoke.yml` polls `$DEV_URL/api/health` for up to 5 minutes until it reports the deployment's commit, and runs the smoke suite against `DEV_URL`. It never uses the deployment's `environment_url` (section 9).
 - **Prod deploys.** Only `release.yml`, run by hand from `main` with a semver version. It refuses to run unless the repository owner triggered it, checks that `Pruebas` passed on the commit, creates the tag and GitHub release, sets `GIT_COMMIT_SHA`, checks that the `game-data` cron service exists in production, deploys the web with `railway up` and the `RAILWAY_TOKEN` of the GitHub environment `production`, waits until `/api/health` reports the commit, deploys the same tag to `game-data` with `railway up`, then runs the smoke suite. Railway's `production` has no GitHub source, so nothing else deploys it.
-- **Migrations.** `pnpm migrate` is the pre-deploy command in both environments, against `DATABASE_URL`. A failed migration stops the deploy and the previous version keeps serving.
+- **Migrations.** `pnpm migrate:deploy` is the pre-deploy command in both environments: it waits up to two minutes for the database to answer (`scripts/wait-for-db.ts`; dev's Postgres sleeps and wakes on the first connection) and then runs `pnpm migrate` against `DATABASE_URL`. A failed migration stops the deploy and the previous version keeps serving.
 - **Rollback.** For code, redeploy the previous Railway deployment. Schema changes are forward-only: a bad migration gets a new migration. For data, the last resort is a daily dump (section 6, «Database backups»): up to a day of changes can be lost.
 - **Smoke tests.** The `@smoke` Playwright subset against the deployed URL: home renders, `/admin` responds, `/api/health` is ok, `/api/ready` reports `db: 'ok'`. Read-only.
 - **PR preview environments.** Later, once Torre reviews content changes in PRs. Railway can create one per PR, each with its own database.

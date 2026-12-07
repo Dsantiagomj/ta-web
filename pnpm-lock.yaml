@@ -56,6 +56,9 @@ importers:
       payload:
         specifier: 3.92.1
         version: 3.92.1(patch_hash=f6f4027994dba9c5f173d99d4e60e02b3784d602732f08898c203cd536fa910c)(graphql@16.14.2)(supports-color@8.1.1)(typescript@5.9.3)
+      pg:
+        specifier: 8.20.0
+        version: 8.20.0
       react:
         specifier: 19.2.9
         version: 19.2.9
@@ -81,6 +84,9 @@ importers:
       '@types/node':
         specifier: 24.19.2
         version: 24.19.2
+      '@types/pg':
+        specifier: 8.20.0
+        version: 8.20.0
       '@types/react':
         specifier: 19.2.18
         version: 19.2.18
