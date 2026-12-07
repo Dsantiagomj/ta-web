@@ -250,3 +250,8 @@ jobs:
     uses: ./.github/workflows/smoke.yml
     with:
       base_url: ${{ needs.deploy.outputs.prod_url }}
+    # Secretos del repositorio, no del entorno production: un job que llama a otro workflow
+    # no puede declarar environment. Cloudflare Access pide este token en /admin (SEC-1).
+    secrets:
+      cf_access_client_id: ${{ secrets.SMOKE_CF_ACCESS_CLIENT_ID }}
+      cf_access_client_secret: ${{ secrets.SMOKE_CF_ACCESS_CLIENT_SECRET }}

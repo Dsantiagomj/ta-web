@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { sendAccessToken } from './cloudflare-access'
+
 test.describe('portada', () => {
   test('pinta el título en Amakna oscuro por defecto @smoke', async ({ page }) => {
     await page.goto('/')
@@ -111,7 +113,11 @@ test.describe('portada', () => {
   })
 })
 
-test('el panel de Payload responde en /admin @smoke', async ({ page }) => {
+// En producción, Cloudflare Access está delante de /admin: el smoke entra con el service
+// token (SMOKE_CF_ACCESS_CLIENT_ID y SMOKE_CF_ACCESS_CLIENT_SECRET). Sin él, Access
+// redirige a su pantalla de acceso y la URL deja de ser /admin.
+test('el panel de Payload responde en /admin @smoke', async ({ page, baseURL }) => {
+  await sendAccessToken(page, baseURL)
   const response = await page.goto('/admin')
 
   expect(response?.status()).toBeLessThan(400)
