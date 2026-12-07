@@ -22,7 +22,7 @@ import {
   type NeedNote,
   noteItemName,
   noteItemNames,
-  opensBlock,
+  noteLines,
   rowText,
 } from './need-notes'
 import type { GuideStart } from './step-nav'
@@ -441,7 +441,7 @@ export function questHeaderProps(
     return [row]
   })
   const rowByName = new Map(neededShown.map((row) => [needKey(row.item.name), row]))
-  // Solo los enlazados: dentro de un bloque (opensBlock) se quita la nota que los repite, como
+  // Solo los enlazados: dentro de un bloque (noteLines) se quita la nota que los repite, como
   // antes, pero nunca un ingrediente porque otra nota ya lo sacara como objeto.
   const linkedByName = new Map(rowByName)
   const named = new Map([...noteItems].map(([name, doc]) => [needKey(name), doc]))
@@ -485,10 +485,7 @@ export function questHeaderProps(
     }
     return false
   }
-  let inBlock = false
-  const noteRows = lines(summary.needs?.notes).flatMap((line): NeedRow[] => {
-    const note = needNote(line)
-    inBlock ||= opensBlock(line)
+  const noteRows = noteLines(summary.needs?.notes).flatMap(({ note, inBlock }): NeedRow[] => {
     const repeated = (inBlock ? linkedByName : rowByName).get(needKey(note.label))
     if (note.quantity != null && repeated?.quantity === note.quantity) {
       return []

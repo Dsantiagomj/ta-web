@@ -39,12 +39,48 @@ export function noteItemName(label: string): { name: string; detail?: string } {
   return match ? { name: match[1]!, detail: match[2]!.trim() } : { name: label.trim() }
 }
 
-/**
- * Si una nota presenta a las siguientes, acabada en dos puntos: «1 x Varita ósea (o la
- * receta):» y sus ingredientes, o «Ten preparado esto:». Desde ella, las notas se quedan juntas
- * y en orden como notas: la varita va con su receta, no al lado de sus ingredientes.
- */
+/** Si una nota presenta a las siguientes: acaba en dos puntos («Ten preparado esto:»). */
 export const opensBlock = (line: string) => /:\s*$/u.test(line)
+
+/** Una línea de Notas con su nota y si va dentro de un bloque (noteLines). */
+export interface NoteLine {
+  line: string
+  note: NeedNote
+  inBlock: boolean
+}
+
+/**
+ * Las líneas de unas Notas y cuáles van dentro de un bloque: lo único que decide qué notas
+ * pueden pasar a ser objetos. Una nota acabada en dos puntos abre un bloque, y sus líneas se
+ * quedan como notas, juntas y en orden.
+ *
+ * - Con cantidad («1 x Varita ósea (o la receta):») es una receta: la varita va con sus
+ *   ingredientes, no al lado de ellos, y el bloque sigue hasta el final.
+ * - Sin cantidad («Ten preparado esto:», «…las siguientes misiones:») solo presenta una lista:
+ *   acaba en la primera línea con cantidad («200 x Pepita.»). Esa y las siguientes ya van
+ *   fuera, y un «:» posterior puede abrir otro bloque.
+ *
+ * La página de la guía, las del logro («Necesitarás en total») y la descarga de iconos
+ * (noteItemNames) usan esta función, así que las tres cuentan lo mismo.
+ */
+export function noteLines(notes: string | null | undefined): NoteLine[] {
+  let state: 'out' | 'list' | 'recipe' = 'out'
+  const result: NoteLine[] = []
+  for (const raw of (notes ?? '').split('\n')) {
+    const line = raw.trim()
+    if (!line) continue
+    const note = needNote(line)
+    // Una lista sin cantidad acaba en la primera línea que la tiene.
+    if (state === 'list' && note.quantity != null) state = 'out'
+    if (state === 'out' && opensBlock(line)) state = note.quantity == null ? 'list' : 'recipe'
+    else if (state === 'out') {
+      result.push({ line, note, inBlock: false })
+      continue
+    }
+    result.push({ line, note, inBlock: true })
+  }
+  return result
+}
 
 /**
  * Si una nota puede ser un objeto: ni combate ni mazmorra. Con cantidad o sin ella: «Elixir
@@ -54,16 +90,12 @@ export const isItemNote = (note: NeedNote) => !note.combat && !isDungeonNote(not
 
 /**
  * Los nombres de objeto que pueden decir unas Notas, para buscarlos en el catálogo
- * (readNoteItems): cada nota con su paréntesis y sin él, hasta la que presenta a las
- * siguientes (opensBlock).
+ * (readNoteItems): cada nota con su paréntesis y sin él, sin las de un bloque (noteLines).
  */
 export function noteItemNames(notes: string | null | undefined): string[] {
   const names = new Set<string>()
-  for (const line of (notes ?? '').split('\n')) {
-    if (!line.trim()) continue
-    if (opensBlock(line)) break
-    const note = needNote(line.trim())
-    if (!isItemNote(note)) continue
+  for (const { note, inBlock } of noteLines(notes)) {
+    if (inBlock || !isItemNote(note)) continue
     names.add(note.label)
     names.add(noteItemName(note.label).name)
   }
