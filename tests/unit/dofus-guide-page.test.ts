@@ -710,7 +710,7 @@ describe('dofusGuideView: las misiones de cada logro como las escribe Torre', ()
     expect(achievementOf(view).meta).toEqual(['10 puntos'])
   })
 
-  it('un logro En preparación que Torre enlaza lleva a su página de siempre', () => {
+  it('un logro En preparación que Torre enlaza a una página que el sitio no sirve va sin enlace', () => {
     const view = dofusGuideView(
       withRows([
         {
@@ -722,10 +722,8 @@ describe('dofusGuideView: las misiones de cada logro como las escribe Torre', ()
     )
     const part = view.parts[0]
     if (part?.kind !== 'metalogro') throw new Error('Se esperaba un metalogro')
-    expect(part.achievements[0]).toMatchObject({
-      disabled: true,
-      href: 'https://www.torrentearcano.com/al-partir',
-    })
+    expect(part.achievements[0]).toMatchObject({ disabled: true })
+    expect(part.achievements[0]!.href).toBeUndefined()
   })
 
   it('las misiones sueltas y las de un paso salen con el texto de Torre', () => {
@@ -846,7 +844,7 @@ describe('dofusGuideView: los enlaces de Torre a su propia web', () => {
   // Lo que este sitio enseña: con ello sus enlaces pasan a relativos (src/lib/site/site-links.ts).
   const live = (slug: string) => ['emote-x', 'al-partir', 'checklist-hielos'].includes(slug)
 
-  it('una fila que no es misión lleva aquí si el sitio sirve la página; si no, a Squarespace', () => {
+  it('una fila que no es misión lleva aquí si el sitio sirve la página; si no, va sin enlace', () => {
     const view = dofusGuideView({
       ...data({
         parts: [
@@ -866,7 +864,7 @@ describe('dofusGuideView: los enlaces de Torre a su propia web', () => {
     if (quests?.kind !== 'quests') throw new Error('Se esperaban misiones sueltas')
     expect(quests.quests.map((quest) => quest.href)).toEqual([
       '/emote-x',
-      'https://www.torrentearcano.com/cazadores-cazados',
+      undefined,
       'https://www.youtube.com/watch?v=x',
     ])
   })
@@ -891,13 +889,11 @@ describe('dofusGuideView: los enlaces de Torre a su propia web', () => {
     expect(part.achievements[0]).toMatchObject({ disabled: true, href: '/al-partir' })
   })
 
-  it('la checklist En preparación de Squarespace, relativa si el sitio ya la sirve', () => {
+  it('la checklist En preparación, relativa si el sitio ya la sirve; si no, sin enlace', () => {
     const view = (url: string) =>
       dofusGuideView({ ...data({ checklist: { name: 'Checklist', url } }), live }).checklist
     expect(view('https://www.torrentearcano.com/checklist-hielos')?.href).toBe('/checklist-hielos')
-    expect(view('https://www.torrentearcano.com/lista-ocre')?.href).toBe(
-      'https://www.torrentearcano.com/lista-ocre',
-    )
+    expect(view('https://www.torrentearcano.com/lista-ocre')).toBeNull()
   })
 })
 

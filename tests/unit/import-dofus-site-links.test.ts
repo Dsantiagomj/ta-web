@@ -23,7 +23,8 @@ describe('siteHref', () => {
 
   it('las rutas propias y las URL antiguas de la tabla de redirecciones las responde el sitio', () => {
     expect(siteHref('/metalogros', live)).toBe('/metalogros')
-    expect(siteHref('/metalogro-alineamiento', live)).toBe('/metalogro-alineamiento')
+    // Una URL antigua de la tabla se guarda ya con su destino.
+    expect(siteHref('/metalogro-alineamiento', live)).toBe('/metalogros#alineamiento')
   })
 
   it('lo que no es un enlace a la web de Torre no se toca', () => {
