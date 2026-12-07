@@ -49,11 +49,15 @@ function scrubText(text: string): string {
   return text.replace(EMAIL, EMAIL_MARK)
 }
 
+const TOO_DEEP = '[demasiado anidado]'
+
 // Recorre objetos y listas y cambia los correos de cada texto. Profundidad limitada: un
-// extra con ciclos o muy anidado no debe colgar el envío del error.
+// extra con ciclos o muy anidado no debe colgar el envío del error. Lo que pasa del límite
+// se cambia por una marca en vez de salir sin limpiar.
 function scrubValue<T>(value: T, depth = 0): T {
   if (typeof value === 'string') return scrubText(value) as T
-  if (depth > 8 || value === null || typeof value !== 'object') return value
+  if (value === null || typeof value !== 'object') return value
+  if (depth > 8) return TOO_DEEP as T
   if (Array.isArray(value)) return value.map((item) => scrubValue(item, depth + 1)) as T
   const out: Record<string, unknown> = {}
   for (const [key, item] of Object.entries(value)) out[key] = scrubValue(item, depth + 1)
