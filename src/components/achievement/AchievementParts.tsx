@@ -202,11 +202,11 @@ function NeedsGroups({ id, needs }: { id: string; needs: Needs }) {
           className="lneeds__others"
           modifier="lneeds__g--others"
         >
-          {others.map(({ quantity, label }) => (
+          {others.map(({ quantity, label, href }) => (
             <li key={label} className="row">
               <span className="lneeds__t">
                 <Quantity value={quantity} />
-                {label}
+                {href ? <a href={href}>{label}</a> : label}
               </span>
             </li>
           ))}
