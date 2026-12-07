@@ -27,12 +27,35 @@ export function isAppRequest(url: URL, baseURL: string): boolean {
   return url.origin === new URL(baseURL).origin
 }
 
-/** Añade el service token a cada petición de la página a la propia app. */
-export async function sendAccessToken(page: Page, baseURL: string | undefined): Promise<void> {
-  const headers = accessHeaders()
+const MAX_REDIRECTS = 10
+
+/**
+ * Añade el service token a cada petición de la página a la propia app. Con la autenticación
+ * estricta de service tokens, Access no devuelve cookie: cada petición, también cada salto de
+ * una redirección dentro del sitio, lleva las cabeceras. Por eso los saltos dentro del sitio
+ * se siguen aquí, con el token, y un salto a otro origen (Access con un token caducado manda
+ * a su pantalla de acceso) vuelve al navegador, que lo sigue sin el token. Con
+ * route.continue, Chromium mantendría las cabeceras también en ese salto.
+ */
+export async function sendAccessToken(
+  page: Page,
+  baseURL: string | undefined,
+  headers: AccessHeaders | undefined = accessHeaders(),
+): Promise<void> {
   if (!headers || !baseURL) return
   await page.route(
     (url) => isAppRequest(url, baseURL),
-    (route) => route.continue({ headers: { ...route.request().headers(), ...headers } }),
+    async (route) => {
+      const withToken = { ...route.request().headers(), ...headers }
+      let response = await route.fetch({ headers: withToken, maxRedirects: 0 })
+      for (let hop = 0; hop < MAX_REDIRECTS; hop++) {
+        const location = response.headers()['location']
+        if (response.status() < 300 || response.status() > 399 || !location) break
+        const next = new URL(location, response.url())
+        if (!isAppRequest(next, baseURL)) break
+        response = await route.fetch({ url: next.href, headers: withToken, maxRedirects: 0 })
+      }
+      await route.fulfill({ response })
+    },
   )
 }
