@@ -1680,6 +1680,28 @@ describe('questHeaderProps: Recompensas con objetos', () => {
     ).toEqual([{ item: { name: 'Pico de tofu' }, quantity: 2 }])
   })
 
+  it('S6: el paréntesis de la nota no se pierde cuando el objeto ya es recompensa', () => {
+    const { items, notes } = rewardsOf({ rewardNotes: '5 x Pico de tofu (solo si eres nivel 50).' })
+    expect(items.filter(({ item: found }) => found.name === 'Pico de tofu')).toEqual([
+      { item: { name: 'Pico de tofu' }, quantity: 5, detail: 'solo si eres nivel 50' },
+    ])
+    expect(notes).toEqual([])
+  })
+
+  it('S6: dos notas del mismo objeto que no coinciden: la primera es la fila y la segunda sigue como nota', () => {
+    const { items, notes } = rewardsOf({
+      rewardNotes: '1 x Toalla de playa.\n3 x Toalla de playa (nivel 100).',
+    })
+    expect(items.filter(({ item: found }) => found.name === 'Toalla de playa')).toEqual([
+      { item: expect.objectContaining({ name: 'Toalla de playa' }), quantity: 1 },
+    ])
+    expect(notes).toEqual(['3 x Toalla de playa (nivel 100)'])
+    // La misma nota dos veces no deja nada como texto.
+    expect(rewardsOf({ rewardNotes: '1 x Toalla de playa.\n1 x Toalla de playa.' }).notes).toEqual(
+      [],
+    )
+  })
+
   it('S6: las Recompensas en texto, cuando no hay nada más, también salen como objetos', () => {
     // Una guía sin recompensas en campos ni de DofusDB.
     const bare: GuideDoc = {
