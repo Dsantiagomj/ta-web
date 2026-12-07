@@ -514,6 +514,76 @@ describe('questHeaderProps', () => {
       })
     })
 
+    it('un bloque sin cantidad acaba en la primera línea con cantidad: desde ahí, objetos', () => {
+      // /mediante-este-juramento-se-escribe-el-mundo: las tres misiones son notas y los
+      // recursos de después, objetos con su icono.
+      const opener =
+        'No es requisito para empezar la misión, pero DURANTE la misión te pedirá haber completado las siguientes misiones:'
+      const withPepita = new Map(noteItems).set('Pepita', item(7100, 'Pepita'))
+      const needs = questHeaderProps(
+        withNotes(
+          `${opener}\nUn viaje inesperado\nLa prueba del fuego\n200 x Pepita.\n50 x Arroz.`,
+        ),
+        [],
+        null,
+        null,
+        new Map(),
+        withPepita,
+      ).needs
+      expect(needs.items.map((row) => [row.item.name, row.quantity])).toEqual([
+        ['Dofus Esmeralda', 1],
+        ['Pepita', 200],
+        ['Arroz', 50],
+      ])
+      expect(needs.notes).toEqual([
+        { label: opener, combat: false },
+        { label: 'Un viaje inesperado', combat: false },
+        { label: 'La prueba del fuego', combat: false },
+      ])
+    })
+
+    it('«ten preparado esto:» y su primera cantidad: el objeto sale y la presentación se queda', () => {
+      const withOjo = new Map(noteItems).set('Ojo de arpilla', item(7200, 'Ojo de arpilla'))
+      const needs = questHeaderProps(
+        withNotes('Para estar seguros, ten preparado esto:\n3 x Ojo de arpilla.'),
+        [],
+        null,
+        null,
+        new Map(),
+        withOjo,
+      ).needs
+      expect(needs.items.map((row) => [row.item.name, row.quantity])).toEqual([
+        ['Dofus Esmeralda', 1],
+        ['Ojo de arpilla', 3],
+      ])
+      expect(needs.notes).toEqual([
+        { label: 'Para estar seguros, ten preparado esto:', combat: false },
+      ])
+    })
+
+    it('«uno de estos 3:» con kamas y un combate: la patata de después es objeto', () => {
+      const withPatata = new Map(noteItems).set('Patata', item(7300, 'Patata'))
+      const needs = questHeaderProps(
+        withNotes(
+          'Salir de prisión, necesitas uno de estos 3:\n32 000 Kamas.\n1 x Combate realizable en grupo.\n35 x Patata.',
+        ),
+        [],
+        null,
+        null,
+        new Map(),
+        withPatata,
+      ).needs
+      expect(needs.items.map((row) => [row.item.name, row.quantity])).toEqual([
+        ['Dofus Esmeralda', 1],
+        ['Patata', 35],
+      ])
+      expect(needs.notes).toEqual([
+        { label: 'Salir de prisión, necesitas uno de estos 3:', combat: false },
+        { label: '32 000 Kamas', combat: false },
+        { quantity: 1, label: 'Combate realizable en grupo', combat: true },
+      ])
+    })
+
     it('un objeto de misión que nombra una nota se queda como nota', () => {
       const quest = new Map<string, NoteItemDoc>([
         ['Carta sellada', item(9000, 'Carta sellada', 14)],
