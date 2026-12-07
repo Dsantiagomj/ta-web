@@ -1,14 +1,27 @@
 import { describe, expect, it } from 'vitest'
 
-import { SECURITY_HEADERS, securityHeaders } from '@/lib/site/security-headers'
+import {
+  DOCUMENT_HEADERS,
+  SECURITY_HEADERS,
+  STATIC_ASSET_HEADERS,
+  securityHeaders,
+} from '@/lib/site/security-headers'
 
 // Una auditoría externa (2026-12-07) vio que ninguna respuesta llevaba cabeceras de seguridad.
 
 const value = (key: string) => SECURITY_HEADERS.find((header) => header.key === key)?.value
 
 describe('securityHeaders', () => {
-  it('las pone en todas las rutas', async () => {
-    expect(await securityHeaders()).toEqual([{ source: '/:path*', headers: SECURITY_HEADERS }])
+  it('nosniff en todas las rutas; las de documento, en todas menos /_next/static', async () => {
+    // Los chunks de /_next/static no se enmarcan ni navegan: HSTS, X-Frame-Options,
+    // Referrer-Policy y Permissions-Policy no hacen nada en ellos y sumaban unos 200 bytes por
+    // script al presupuesto de JS (lighthouserc.cjs cuenta bytes transferidos, cabeceras incluidas).
+    expect(await securityHeaders()).toEqual([
+      { source: '/:path*', headers: STATIC_ASSET_HEADERS },
+      { source: '/:path((?!_next/static/).*)', headers: DOCUMENT_HEADERS },
+    ])
+    expect(STATIC_ASSET_HEADERS).toEqual([{ key: 'X-Content-Type-Options', value: 'nosniff' }])
+    expect(SECURITY_HEADERS).toEqual([...STATIC_ASSET_HEADERS, ...DOCUMENT_HEADERS])
   })
 
   it('obliga HTTPS un año, sin subdominios ni preload', () => {

@@ -1,21 +1,31 @@
 /**
- * Las cabeceras de seguridad de todas las respuestas, del sitio y del panel.
+ * Las cabeceras de seguridad, del sitio, del panel y de la API.
  *
  * - HSTS un año, solo para el dominio que responde: sin `includeSubDomains` ni `preload`, que
  *   obligarían HTTPS en subdominios que no controla esta app y son difíciles de deshacer.
  * - `X-Frame-Options: SAMEORIGIN`: la vista previa del panel enmarca la web desde el mismo
  *   dominio; nadie más puede enmarcarla.
  * - Sin Content-Security-Policy todavía: necesita probarse antes en modo Report-Only.
+ *
+ * Los chunks de /_next/static solo llevan `nosniff`: las demás actúan sobre documentos y
+ * navegaciones, y cada script sumaba unos 200 bytes al presupuesto de JS (lighthouserc.cjs
+ * cuenta bytes transferidos, cabeceras incluidas).
  */
-export const SECURITY_HEADERS = [
+export const STATIC_ASSET_HEADERS = [{ key: 'X-Content-Type-Options', value: 'nosniff' }]
+
+export const DOCUMENT_HEADERS = [
   { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
-  { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
 ]
 
-/** Las cabeceras de next.config para todas las rutas. */
+export const SECURITY_HEADERS = [...STATIC_ASSET_HEADERS, ...DOCUMENT_HEADERS]
+
+/** Las cabeceras de next.config: `nosniff` en todas las rutas, el resto fuera de /_next/static. */
 export async function securityHeaders() {
-  return [{ source: '/:path*', headers: SECURITY_HEADERS }]
+  return [
+    { source: '/:path*', headers: STATIC_ASSET_HEADERS },
+    { source: '/:path((?!_next/static/).*)', headers: DOCUMENT_HEADERS },
+  ]
 }

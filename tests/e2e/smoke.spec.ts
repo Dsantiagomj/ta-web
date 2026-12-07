@@ -184,3 +184,18 @@ test('las respuestas llevan las cabeceras de seguridad y no dicen quÃ© hay detrÃ
   const image = (await request.get('/img/marca/logo.png')).headers()
   expect(image['cache-control']).toBe('public, max-age=86400, stale-while-revalidate=604800')
 })
+
+// Las cabeceras de documento no viajan en cada script: cuentan en el presupuesto de JS.
+test('los scripts de /_next/static solo llevan nosniff @smoke', async ({ request }) => {
+  const html = await (await request.get('/')).text()
+  const script = html.match(/\/_next\/static\/[^"']+\.js/)?.[0]
+  expect(script).toBeDefined()
+
+  const headers = (await request.get(script!)).headers()
+  expect(headers['x-content-type-options']).toBe('nosniff')
+  expect(headers['strict-transport-security']).toBeUndefined()
+  expect(headers['x-frame-options']).toBeUndefined()
+  expect(headers['referrer-policy']).toBeUndefined()
+  expect(headers['permissions-policy']).toBeUndefined()
+  expect(headers['x-powered-by']).toBeUndefined()
+})
