@@ -360,6 +360,15 @@ ul.needs__notes {
   column-gap: 0.3em;
 }
 
+/* Lo que la nota de Torre decía entre paréntesis («opcional», la receta): bajo el nombre, en
+   su columna y más discreto. */
+.needs__items .needs__detail {
+  grid-column: 2;
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+
 /* El icono de copiar va 5px a la derecha del nombre y mide 14px (.copyname__i): la fila le
    guarda ese hueco para que un nombre que llena la columna no lo saque de la página. */
 .needs__items > .row {

@@ -5,7 +5,9 @@
 import type { Payload } from 'payload'
 
 import type { Media } from '../../payload-types'
+import { readNoteItems } from '../achievements/queries'
 import { mapWithConcurrency } from '../concurrency'
+import { noteItemNames } from '../guides/need-notes'
 import { fetchRenderFromDofusDb } from './refresh-npcs'
 
 export type GameImageKind = 'item' | 'monster' | 'achievement'
@@ -320,11 +322,13 @@ export async function gameImageTargets(
     draft: true,
     select: {
       body: true,
-      summary: { needs: { items: true }, rewardItems: true, rewardLevels: true },
+      summary: { needs: { items: true, notes: true }, rewardItems: true, rewardLevels: true },
     },
     overrideAccess: true,
   })
+  const noteNames = new Set<string>()
   for (const guide of guides.docs) {
+    for (const name of noteItemNames(guide.summary?.needs?.notes)) noteNames.add(name)
     for (const id of relationIds(guide.summary?.needs?.items, 'item')) items.add(id)
     for (const id of relationIds(guide.summary?.rewardItems, 'item')) items.add(id)
     for (const tier of guide.summary?.rewardLevels ?? []) {
@@ -332,6 +336,10 @@ export async function gameImageTargets(
     }
     for (const id of fightMonsters(guide.body as BodyBlock[])) monsters.add(id)
   }
+  // Los objetos que nombra una nota de Necesitarás: la guía y «Necesitarás en total» los pintan
+  // con su icono aunque nadie los enlace.
+  const noteItems = await readNoteItems(payload, [...noteNames], { overrideAccess: true })
+  for (const item of noteItems.values()) items.add(item.id)
   // Borradores incluidos, como las guías: lo que Torre enlaza tiene imagen antes de publicar.
   for (const collection of HAND_LINKED) {
     const { docs } = await payload.find({

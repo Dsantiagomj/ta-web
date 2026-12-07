@@ -4,12 +4,13 @@ import { getPayload } from 'payload'
 import { cache } from 'react'
 
 import { dungeonPicks } from '@/lib/achievements/page'
-import { findGuideAchievement } from '@/lib/achievements/queries'
+import { findGuideAchievement, readNoteItems } from '@/lib/achievements/queries'
 import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
 import { GUIDE_PAGES_REVALIDATE, GUIDE_PAGES_TAG } from '@/lib/guides/cache'
 import {
   guideAchievement,
   guideDungeonNotes,
+  guideNoteNames,
   prerequisiteQuestIds,
   questGiverId,
 } from '@/lib/guides/page'
@@ -27,21 +28,25 @@ export async function readGuide(slug: string, options: FindGuideOptions = {}) {
   const guide = await findGuideBySlug(payload, slug, options)
   if (!guide) return null
   const questId = typeof guide.quest === 'object' && guide.quest ? guide.quest.id : null
-  const [links, giver, next, achievement, dungeonBosses, zoneBackground] = await Promise.all([
-    findPublishedGuideLinks(payload, prerequisiteQuestIds(guide)),
-    findQuestGiver(payload, questGiverId(guide)),
-    findNextQuest(payload, guideAchievement(guide)),
-    // Su página de logro: las migas y «Misión 2 de 3».
-    findGuideAchievement(payload, questId),
-    // El jefe de cada nota de mazmorra: la mazmorra que Torre eligió en esta guía y, si no,
-    // la que casa por nombre, como en la página de logro.
-    readDungeonBosses(payload, guideDungeonNotes(guide), {
-      picks: dungeonPicks([{ needs: guide.summary?.needs ?? null }]),
-    }),
-    // El fondo de zona: el propio de la guía o el de la subzona de su misión.
-    readZoneBackground(payload, { override: guide.background, quest: guide.quest }),
-  ])
-  // unstable_cache guarda JSON: los jefes van como pares y se vuelven a juntar al pintar.
+  const [links, giver, next, achievement, dungeonBosses, zoneBackground, noteItems] =
+    await Promise.all([
+      findPublishedGuideLinks(payload, prerequisiteQuestIds(guide)),
+      findQuestGiver(payload, questGiverId(guide)),
+      findNextQuest(payload, guideAchievement(guide)),
+      // Su página de logro: las migas y «Misión 2 de 3».
+      findGuideAchievement(payload, questId),
+      // El jefe de cada nota de mazmorra: la mazmorra que Torre eligió en esta guía y, si no,
+      // la que casa por nombre, como en la página de logro.
+      readDungeonBosses(payload, guideDungeonNotes(guide), {
+        picks: dungeonPicks([{ needs: guide.summary?.needs ?? null }]),
+      }),
+      // El fondo de zona: el propio de la guía o el de la subzona de su misión.
+      readZoneBackground(payload, { override: guide.background, quest: guide.quest }),
+      // Los objetos del juego que nombran sus notas de Necesitarás: salen con su icono.
+      readNoteItems(payload, guideNoteNames(guide)),
+    ])
+  // unstable_cache guarda JSON: los jefes y los objetos de las notas van como pares y se
+  // vuelven a juntar al pintar.
   return {
     guide,
     links,
@@ -49,6 +54,7 @@ export async function readGuide(slug: string, options: FindGuideOptions = {}) {
     next,
     achievement,
     dungeonBosses: [...dungeonBosses],
+    noteItems: [...noteItems],
     zoneBackground,
   }
 }

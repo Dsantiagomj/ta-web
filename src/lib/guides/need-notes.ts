@@ -25,6 +25,38 @@ export function needNote(line: string): NeedNote {
   return match ? { quantity: Number(match[1]), label, combat } : { label, combat }
 }
 
+// «Varita pitusa (opcional)»: el objeto y, entre paréntesis, lo que Torre añadió.
+const ITEM_DETAIL = /^(.+?)\s*\((.+)\)\s*:?$/u
+
+/**
+ * El nombre del objeto que puede nombrar una nota y, si lo lleva, su paréntesis aparte:
+ * «Estatuilla de Snedon (1 x Zócalo… + 2 x Ámbar gris)» es la estatuilla y su receta.
+ */
+export function noteItemName(label: string): { name: string; detail?: string } {
+  const match = ITEM_DETAIL.exec(label.trim())
+  return match ? { name: match[1]!, detail: match[2]!.trim() } : { name: label.trim() }
+}
+
+/** Si una nota puede ser un objeto: con cantidad, y ni combate ni mazmorra. */
+export const isItemNote = (note: NeedNote) =>
+  note.quantity != null && !note.combat && !isDungeonNote(note.label)
+
+/**
+ * Los nombres de objeto que pueden decir unas Notas, para buscarlos en el catálogo
+ * (readNoteItems): cada nota con su paréntesis y sin él.
+ */
+export function noteItemNames(notes: string | null | undefined): string[] {
+  const names = new Set<string>()
+  for (const line of (notes ?? '').split('\n')) {
+    if (!line.trim()) continue
+    const note = needNote(line.trim())
+    if (!isItemNote(note)) continue
+    names.add(note.label)
+    names.add(noteItemName(note.label).name)
+  }
+  return [...names]
+}
+
 /** Para casar una nota con otra o con un objeto: sin mayúsculas, tildes ni espacios de más. */
 export function needKey(label: string): string {
   return label

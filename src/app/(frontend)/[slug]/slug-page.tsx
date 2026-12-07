@@ -173,6 +173,8 @@ function QuestGuideView({
   const { guide, links, giver, next, preview, achievement } = page
   // Una entrada de la caché guardada antes de los jefes no los trae: el icono de mazmorra.
   const bosses = new Map(page.dungeonBosses ?? [])
+  // Igual con los objetos de las notas: sin ellos, las notas salen como texto.
+  const noteItems = new Map(page.noteItems ?? [])
   const crumbs = guideBreadcrumb(achievement, guide, SITE_URL)
   const place = achievement && { position: achievement.position, total: achievement.total }
   const card = next && nextQuestCard(next.quest, next.guide)
@@ -185,7 +187,7 @@ function QuestGuideView({
           {crumbs && <Breadcrumb {...crumbs} />}
           <QuestHeader
             title={guide.title}
-            data={questHeaderProps(guide, links, giver, place, bosses)}
+            data={questHeaderProps(guide, links, giver, place, bosses, noteItems)}
             updated={contentDate(guide).modified}
           />
           <GuideSections

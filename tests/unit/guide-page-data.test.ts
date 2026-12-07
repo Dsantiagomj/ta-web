@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import type { NoteItemDoc } from '@/lib/achievements/page'
 import type { Media } from '@/payload-types'
 import {
   guideStart,
@@ -7,6 +8,7 @@ import {
   guideContent,
   guideDungeonNotes,
   guideLevel,
+  guideNoteNames,
   guideSeo,
   prerequisiteQuestIds,
   questGiverId,
@@ -243,6 +245,109 @@ describe('questHeaderProps', () => {
     }
     expect(questHeaderProps(otherAmount, []).needs.notes).toEqual([
       { quantity: 3, label: 'Dofus Esmeralda', combat: false },
+    ])
+  })
+
+  describe('Necesitarás: una nota que nombra un objeto del juego', () => {
+    const icon = (id: number): Media => ({
+      id,
+      alt: 'Arroz',
+      url: `/api/media/file/item-${id}.png`,
+      filename: `item-${id}.png`,
+      mimeType: 'image/png',
+      width: 128,
+      height: 128,
+      updatedAt: '',
+      createdAt: '',
+    })
+    const withNotes = (notes: string): GuideDoc => ({
+      ...guide,
+      summary: { ...guide.summary, needs: { ...guide.summary!.needs, notes } },
+    })
+    // Lo que lee readNoteItems: el objeto por su nombre, tal como lo escribe la nota.
+    const noteItems = new Map<string, NoteItemDoc>([
+      ['Arroz', { ...item(7018, 'Arroz'), image: icon(80) }],
+      ['Cerveza fuerte ligera', item(24021, 'Cerveza fuerte ligera')],
+      ['Varita pitusa', { ...item(6896, 'Varita pitusa'), image: icon(81) }],
+      ['Polvo oculto', { ...item(6000, 'Polvo oculto'), correction: { hidden: true } }],
+    ])
+    const header = (notes: string) =>
+      questHeaderProps(withNotes(notes), [], null, null, new Map(), noteItems).needs
+
+    it('sale como ese objeto, con su icono y su cantidad, detrás de los enlazados', () => {
+      // «Una profecía bastante extraña»: el arroz y la cerveza se entregan en un diálogo, no
+      // son objetivos de DofusDB, y Torre los escribió a mano.
+      expect(header('50 x Arroz.\n1 x Cerveza fuerte ligera.\n1 x Combate (solo).')).toEqual({
+        items: [
+          { item: { name: 'Dofus Esmeralda' }, quantity: 1 },
+          {
+            item: {
+              name: 'Arroz',
+              icon: { src: '/api/media/file/item-80.png', width: 128, height: 128 },
+            },
+            quantity: 50,
+          },
+          { item: { name: 'Cerveza fuerte ligera' }, quantity: 1 },
+        ],
+        notes: [{ quantity: 1, label: 'Combate (solo)', combat: true }],
+      })
+    })
+
+    it('con un paréntesis, casa por el nombre y el paréntesis va como detalle de su fila', () => {
+      expect(header('1 x Varita pitusa (opcional).\n1 x Dofus Esmeralda (o la receta).')).toEqual({
+        items: [
+          // Ya enlazado con la misma cantidad: la nota no se repite y deja su detalle.
+          { item: { name: 'Dofus Esmeralda' }, quantity: 1, detail: 'o la receta' },
+          {
+            item: {
+              name: 'Varita pitusa',
+              icon: { src: '/api/media/file/item-81.png', width: 128, height: 128 },
+            },
+            quantity: 1,
+            detail: 'opcional',
+          },
+        ],
+        notes: [],
+      })
+    })
+
+    it('sin cantidad, oculto por Torre, repetido o con otra cantidad, la nota se queda', () => {
+      expect(
+        header(
+          'Arroz.\n1 x Polvo oculto.\n2 x Dofus Esmeralda (o la receta).\n2 x Arroz.\n3 x Arroz.',
+        ),
+      ).toEqual({
+        items: [
+          { item: { name: 'Dofus Esmeralda' }, quantity: 1 },
+          {
+            item: {
+              name: 'Arroz',
+              icon: { src: '/api/media/file/item-80.png', width: 128, height: 128 },
+            },
+            quantity: 2,
+          },
+        ],
+        notes: [
+          { label: 'Arroz', combat: false },
+          { quantity: 1, label: 'Polvo oculto', combat: false },
+          { quantity: 2, label: 'Dofus Esmeralda (o la receta)', combat: false },
+          { quantity: 3, label: 'Arroz', combat: false },
+        ],
+      })
+    })
+  })
+
+  it('guideNoteNames: los nombres que pueden ser un objeto, con y sin su paréntesis', () => {
+    const notes =
+      '50 x Arroz.\n1 x Varita pitusa (opcional).\nHechizo.\n1 x Mazmorra Kumijo.\n' +
+      '1 x Combate (solo).\n1 x Varita ósea (o la receta para fabricarla):'
+    expect(guideNoteNames({ summary: { ...guide.summary, needs: { notes } } })).toEqual([
+      'Arroz',
+      'Varita pitusa (opcional)',
+      'Varita pitusa',
+      // Una nota que presenta la receta de las líneas siguientes acaba en dos puntos.
+      'Varita ósea (o la receta para fabricarla):',
+      'Varita ósea',
     ])
   })
 
