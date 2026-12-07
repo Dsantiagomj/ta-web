@@ -12,7 +12,18 @@ import { mediaImageAsset } from '@/lib/media/image-asset'
 import type { Media, RichTextBlock } from '@/payload-types'
 
 import { formatThousands, neededItems } from './format'
-import { isDungeonNote, needKey, needNote, type NeedNote, rowText } from './need-notes'
+import type { NoteItemDoc } from '@/lib/achievements/page'
+
+import {
+  isDungeonNote,
+  isItemNote,
+  needKey,
+  needNote,
+  type NeedNote,
+  noteItemName,
+  noteItemNames,
+  rowText,
+} from './need-notes'
 import type { GuideStart } from './step-nav'
 import { guideStrings } from './strings'
 import type { LinkedLevelRewards, LinkedRewards, LinkedNeeds } from './summary'
@@ -280,6 +291,17 @@ export interface AchievementPlace {
 export type NeedRow = NeedNote & { dungeon?: true; boss?: ImageAsset }
 
 /**
+ * Un objeto de Necesitarás en la cabecera. detail: lo que su nota decía entre paréntesis
+ * («opcional», la receta), que va tras el nombre.
+ */
+export type NeedItemRow = Quantity<GameItem> & { detail?: string }
+
+/** Los nombres de objeto que pueden decir las notas de Necesitarás de la guía (noteItemNames). */
+export function guideNoteNames(guide: Pick<GuideDoc, 'summary'>): string[] {
+  return noteItemNames(guide.summary?.needs?.notes)
+}
+
+/**
  * Las notas de mazmorra de la guía, sin cantidad: las que se casan con una mazmorra
  * (readDungeonBosses) para poner su jefe en la cabecera.
  */
@@ -312,7 +334,7 @@ export interface QuestHeaderData {
    */
   giver?: { name: string; right?: ImageAsset; left?: ImageAsset; coordinates?: Coordinates }
   prerequisites: { label: string; href?: string; quest: boolean }[]
-  needs: { items: Quantity<GameItem>[]; notes: NeedRow[] }
+  needs: { items: NeedItemRow[]; notes: NeedRow[] }
   rewards: {
     /** La XP del nivel óptimo (min) a la del tope (max), si son distintas. */
     xp?: { min?: number; max: number }
@@ -336,7 +358,8 @@ export interface QuestHeaderData {
  * Recompensas). Lo que falta no se pinta ni se inventa: sin logro no hay «Misión k de n»,
  * sin render no hay columna del PNJ (su nombre y coordenadas siguen en «Empieza con»). `linked` son las guías publicadas de las misiones previas. `place`
  * es el lugar de la misión en su página de logro, cuando la tiene: cuenta las misiones como
- * Torre (la de clase es una); sin ella, el de DofusDB.
+ * Torre (la de clase es una); sin ella, el de DofusDB. `noteItems` son los objetos del juego
+ * que nombran sus notas (readNoteItems con guideNoteNames).
  */
 export function questHeaderProps(
   guide: GuideDoc,
@@ -344,6 +367,7 @@ export function questHeaderProps(
   giverDoc?: GiverDoc | null,
   place?: AchievementPlace | null,
   dungeonBosses: ReadonlyMap<string, Media> = new Map(),
+  noteItems: ReadonlyMap<string, NoteItemDoc> = new Map(),
 ): QuestHeaderData {
   const quest = linkedQuest(guide)
   const summary = guide.summary ?? {}
@@ -395,25 +419,55 @@ export function questHeaderProps(
       : { label, quest: Boolean(match) }
   })
 
-  const neededShown = neededItems(summary.needs).flatMap(({ item, quantity }) =>
+  const neededShown: NeedItemRow[] = neededItems(summary.needs).flatMap(({ item, quantity }) =>
     hiddenByTorre(item) ? [] : [{ item: gameItem(item), quantity }],
   )
-  // Una nota que repite un objeto de la lista, con su misma cantidad, ya sale con su icono: la
-  // importación copió el texto de Torre y DofusDB trae los mismos objetos. Si la cantidad
-  // difiere, la nota se queda para que se vea.
-  const shownAmount = new Map(
-    neededShown.map(({ item, quantity }) => [needKey(item.name), quantity]),
-  )
-  const needs = {
-    items: neededShown,
-    notes: lines(summary.needs?.notes).flatMap((line): NeedRow[] => {
-      const note = needNote(line)
-      if (note.quantity != null && shownAmount.get(needKey(note.label)) === note.quantity) return []
-      if (!isDungeonNote(note.label)) return [note]
-      const boss = mediaImageAsset(dungeonBosses.get(needKey(note.label)))
-      return [{ ...note, dungeon: true, ...(boss && { boss }) }]
-    }),
+  // Cada objeto de la lista por su nombre: los enlazados y los que salen de una nota.
+  const rowByName = new Map(neededShown.map((row) => [needKey(row.item.name), row]))
+  const named = new Map([...noteItems].map(([name, doc]) => [needKey(name), doc]))
+  // Si una fila de objeto (enlazada o nueva) cubre la nota: entonces no sale como nota.
+  const asItem = (note: NeedNote): boolean => {
+    const { name, detail } = noteItemName(note.label)
+    const names = detail ? [{ name: note.label }, { name, detail }] : [{ name }]
+    for (const candidate of names) {
+      const key = needKey(candidate.name)
+      // Una nota que repite un objeto de la lista, con su misma cantidad, ya sale con su
+      // icono (la importación copió el texto de Torre y DofusDB trae los mismos objetos) y le
+      // deja su paréntesis. Si la cantidad difiere, la nota se queda para que se vea.
+      const row = rowByName.get(key)
+      if (row) {
+        if (row.quantity !== note.quantity) return false
+        if (candidate.detail && !row.detail) row.detail = candidate.detail
+        return true
+      }
+      // Una nota que nombra un objeto del juego que la guía no enlaza (el arroz que se
+      // entrega en un diálogo, no como objetivo de DofusDB) sale como ese objeto, con su
+      // icono, como en «Necesitarás en total». Uno que Torre ocultó se queda como nota.
+      const doc = named.get(key)
+      if (!doc || hiddenByTorre(doc)) continue
+      const added: NeedItemRow = {
+        item: gameItem(doc),
+        quantity: note.quantity!,
+        ...(candidate.detail && { detail: candidate.detail }),
+      }
+      neededShown.push(added)
+      rowByName.set(key, added)
+      rowByName.set(needKey(added.item.name), added)
+      return true
+    }
+    return false
   }
+  const noteRows = lines(summary.needs?.notes).flatMap((line): NeedRow[] => {
+    const note = needNote(line)
+    if (note.quantity != null && rowByName.get(needKey(note.label))?.quantity === note.quantity) {
+      return []
+    }
+    if (isItemNote(note) && asItem(note)) return []
+    if (!isDungeonNote(note.label)) return [note]
+    const boss = mediaImageAsset(dungeonBosses.get(needKey(note.label)))
+    return [{ ...note, dungeon: true, ...(boss && { boss }) }]
+  })
+  const needs = { items: neededShown, notes: noteRows }
 
   const notes = lines(summary.rewardNotes).map(rowText)
   const levels = rewardLevels(guide)

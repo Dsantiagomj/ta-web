@@ -150,6 +150,14 @@ test.describe('página de guía', () => {
       await expect(needs.getByRole('button', { name: `Copiar ${name}` })).toBeVisible()
       await expect(needs).toContainText(`${quantity} × ${name}`)
     }
+    // La nota «1 x Pico de tofu.» nombra un objeto del juego que la guía no enlaza: sale con
+    // los objetos, con su icono, y no como nota.
+    const noted = needs.locator('.needs__items > li').filter({ hasText: 'Pico de tofu' })
+    await expect(noted.getByRole('button', { name: 'Copiar Pico de tofu' })).toBeVisible()
+    await expect(noted.locator('.well img')).toHaveAttribute('src', /\/api\/media\/file\//)
+    await expect(
+      needs.locator('.needs__notes > li').filter({ hasText: 'Pico de tofu' }),
+    ).toHaveCount(0)
     // Con la columna de la guía a 73rem, Necesitarás tiene sitio para dos columnas de objetos
     // al lado de Prerrequisitos.
     await expectNeedsColumns(page, needs)

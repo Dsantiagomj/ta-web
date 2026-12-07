@@ -336,6 +336,20 @@ describe('QuestHeader', () => {
     expect(text(section.slice(notes))).toContain('1 × Mazmorra Guarida del Maxilubo')
   })
 
+  it('Necesitarás: el detalle de un objeto va tras su nombre, fuera del botón de copiar', () => {
+    const needs = {
+      ...data,
+      needs: {
+        items: [{ item: pico, quantity: 1, detail: 'opcional' }],
+        notes: [],
+      },
+    }
+    const markup = html(<QuestHeader title="x" data={needs} />)
+    expect(text(markup)).toContain('1 × Pico de tofu (opcional)')
+    expect(markup).toContain('data-copy="Pico de tofu"')
+    expect(markup).toMatch(/<\/span> <span class="needs__detail">\(opcional\)<\/span>/)
+  })
+
   it('Necesitarás sin notas no pinta su lista; sin objetos, tampoco la de objetos', () => {
     const onlyItems = { ...data, needs: { items: [{ item: pico, quantity: 1 }], notes: [] } }
     expect(html(<QuestHeader title="x" data={onlyItems} />)).not.toContain('needs__notes')

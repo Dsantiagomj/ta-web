@@ -262,6 +262,26 @@ describe('gameImageTargets', () => {
     }
   })
 
+  it('los objetos que nombra una nota de Necesitarás de una guía, con su paréntesis o sin él', async () => {
+    const guide = await payload.create({
+      collection: 'quest-guides',
+      data: {
+        title: 'Guía de prueba de notas',
+        slug: 'guia-prueba-notas',
+        summary: { needs: { notes: '1 x Sin icono (opcional).\n2 x Pico de tofu dorado.' } },
+      },
+      draft: true,
+      depth: 0,
+    })
+    try {
+      expect((await gameImageTargets(payload)).items).toEqual(
+        expect.arrayContaining([items[1]!.id, items[2]!.id]),
+      )
+    } finally {
+      await payload.delete({ collection: 'quest-guides', id: guide.id })
+    }
+  })
+
   it('los objetos de cada tramo de nivel de las misiones y de las guías', async () => {
     const tier = { levelMin: 1, levelMax: 109, experience: 10, kamas: 5 }
     const quest = await payload.create({

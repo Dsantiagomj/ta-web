@@ -207,11 +207,17 @@ export function QuestFacts({
             <Sub id={`${id}-nec`}>{s.needs}</Sub>
             {needs.items.length > 0 && (
               <ul role="list" className="needs__items">
-                {needs.items.map(({ item, quantity }) => (
+                {needs.items.map(({ item, quantity, detail }) => (
                   <li key={item.name} className="row copyhost">
                     <IconWell image={item.icon} />
                     <span>
                       <b>{s.quantity(quantity)}</b> <CopyName name={item.name} />
+                      {detail && (
+                        <>
+                          {' '}
+                          <span className="needs__detail">({detail})</span>
+                        </>
+                      )}
                     </span>
                   </li>
                 ))}

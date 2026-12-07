@@ -147,12 +147,17 @@ export const header: QuestHeaderData = {
     coordinates: { x: 7, y: -19 },
   },
   prerequisites: [{ label: 'Esto hace aguas', href: '#esto-hace-aguas', quest: true }],
-  // Varios objetos, para ver sus columnas, y las notas debajo.
+  // Varios objetos, para ver sus columnas, y las notas debajo. El último lleva el paréntesis
+  // de su nota de Torre bajo el nombre.
   needs: {
     items: [
       { item: items.ojo, quantity: 3 },
       { item: items.intestino, quantity: 2 },
-      { item: items.pelos, quantity: 10 },
+      {
+        item: items.pelos,
+        quantity: 10,
+        detail: 'se compran en el mercadillo de recursos de Astrub',
+      },
     ],
     notes: [
       { quantity: 1, label: 'Combate (solo)', combat: true },
