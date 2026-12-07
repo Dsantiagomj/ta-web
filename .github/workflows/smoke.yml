@@ -11,6 +11,15 @@ on:
         description: URL del entorno, sin barra final (https://dev.torrentearcano.com)
         required: true
         type: string
+    # Service token de Cloudflare Access para entrar en /admin (SEC-1). Solo producción lo
+    # tiene delante; sin estos secretos el smoke no manda ninguna cabecera.
+    secrets:
+      cf_access_client_id:
+        description: CF-Access-Client-Id del service token del smoke
+        required: false
+      cf_access_client_secret:
+        description: CF-Access-Client-Secret del service token del smoke
+        required: false
   workflow_dispatch:
     inputs:
       base_url:
@@ -59,6 +68,8 @@ jobs:
       - run: pnpm test:smoke
         env:
           SMOKE_BASE_URL: ${{ inputs.base_url }}
+          SMOKE_CF_ACCESS_CLIENT_ID: ${{ secrets.cf_access_client_id }}
+          SMOKE_CF_ACCESS_CLIENT_SECRET: ${{ secrets.cf_access_client_secret }}
 
       - name: Informe de Playwright
         if: failure()
