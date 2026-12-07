@@ -4,7 +4,7 @@
 // En un empate gana lo marcado (los cambios que el motor apunta solo, como los pasos `auto`, caen
 // en la misma hora que su borrado) y, entre dos marcadas, la de texto mayor, para que el orden de
 // las copias no cambie el resultado.
-import { GONE_KINDS, type GoneKind, type Progress } from './store'
+import { GONE_KINDS, ownEntry as own, putEntry as put, type GoneKind, type Progress } from './store'
 
 interface Candidate<T> {
   at: number
@@ -40,14 +40,14 @@ function mergeKind<T>(
   for (const key of keys) {
     const candidates: Candidate<T>[] = []
     for (const p of [a, b]) {
-      const entry = mapOf(p)[key]
+      const entry = own(mapOf(p), key)
       if (entry !== undefined) candidates.push({ at: at(entry), entry })
-      const removed = p.gone?.[kind][key]
+      const removed = own(p.gone?.[kind], key)
       if (removed !== undefined) candidates.push({ at: removed })
     }
     const won = winner(candidates)
-    if (won.entry !== undefined) live[key] = won.entry
-    else gone[key] = won.at
+    if (won.entry !== undefined) put(live, key, won.entry)
+    else put(gone, key, won.at)
   }
   return { live, gone }
 }
@@ -72,7 +72,7 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
   // Lo migrado solo se suma: la hora más reciente de cada checklist antigua.
   const migrated: Record<string, number> = { ...a.migrated }
   for (const [source, at] of Object.entries(b.migrated)) {
-    migrated[source] = Math.max(at, migrated[source] ?? at)
+    put(migrated, source, Math.max(at, own(migrated, source) ?? at))
   }
   return {
     v: 1,

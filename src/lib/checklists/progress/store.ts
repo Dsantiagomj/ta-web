@@ -58,6 +58,13 @@ export const GONE_KINDS = ['quests', 'steps', 'prereqs', 'owned', 'souls'] as co
 export type GoneKind = (typeof GONE_KINDS)[number]
 export type Gone = Record<GoneKind, Record<string, number>>
 
+// Las claves llegan de lo guardado y pueden llamarse «__proto__» o «toString»: se lee solo lo
+// propio y se escribe como propiedad propia (con `[]=`, «__proto__» cambiaría el prototipo).
+export const ownEntry = <T>(map: Record<string, T> | undefined, key: string): T | undefined =>
+  map && Object.hasOwn(map, key) ? map[key] : undefined
+export const putEntry = <T>(map: Record<string, T>, key: string, value: T) =>
+  Object.defineProperty(map, key, { value, enumerable: true, writable: true, configurable: true })
+
 export const emptyGone = (): Gone => ({ quests: {}, steps: {}, prereqs: {}, owned: {}, souls: {} })
 
 /**

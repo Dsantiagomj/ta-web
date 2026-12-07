@@ -13,8 +13,9 @@ export function setSoul(p: Progress, id: number, on: boolean, now: number): Prog
   const next = { ...p, souls }
   if (on) souls[id] = now
   else {
+    const was = Object.hasOwn(souls, id)
     delete souls[id]
-    forget(next, 'souls', [String(id)], now)
+    if (was) forget(next, 'souls', [String(id)], now)
   }
   return next
 }

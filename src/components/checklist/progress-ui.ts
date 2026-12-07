@@ -28,6 +28,7 @@ import {
   type Progress,
 } from '@/lib/checklists/progress/store'
 import { pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
+import { undoTo } from '@/lib/checklists/progress/undo'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { fold } from '@/lib/text/fold'
 
@@ -390,7 +391,8 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
 
   /**
    * Marcar o desmarcar una misión: su ✓ salta y la fila destella al marcarla, y el aviso lo
-   * confirma con «Deshacer», que vuelve al progreso de antes mientras nada más haya cambiado.
+   * confirma con «Deshacer», que vuelve al progreso de antes mientras nada más haya cambiado (`undoTo`:
+   * lo que vuelve se escribe con la hora de ahora y lo que quita deja su marca de borrado).
    */
   function markQuest(hit: HTMLButtonElement) {
     const row = hit.closest<HTMLElement>('.ck-q')
@@ -417,7 +419,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       run: () => {
         undoFrom = null
         row.removeAttribute('data-just')
-        if (progress === after) save(before)
+        if (progress === after) save(undoTo(progress, before, Date.now()))
       },
     })
     undoFrom = after
