@@ -14,7 +14,7 @@ const text = guideStrings.summary
 
 // Supertipo 14 de DofusDB, «Objetos de misión»: el juego los da durante la misión, no
 // son algo que haya que llevar.
-const QUEST_ITEM_SUPER_TYPE_ID = 14
+export const QUEST_ITEM_SUPER_TYPE_ID = 14
 
 function lines(entries: (string | null)[]): string | null {
   const present = entries.filter((entry): entry is string => Boolean(entry))
