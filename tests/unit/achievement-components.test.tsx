@@ -194,6 +194,25 @@ describe('AchievementSheet', () => {
     expect(text(markup)).toContain('12 × Ginseng(para el elixir)')
   })
 
+  it('un objeto de misión va con su icono y cantidad, sin nombre que se copie', () => {
+    const markup = sheet({
+      needs: {
+        items: [
+          { item: { name: 'Ginseng', icon }, quantity: 12 },
+          { item: { name: 'Kama de hielo', icon }, quantity: 25, quest: true },
+        ],
+        tasks: [],
+        others: [],
+      },
+    })
+    const row = markup.split('<li ').find((li) => li.includes('Kama de hielo'))!
+    expect(text(row)).toContain('25 × Kama de hielo')
+    expect(row).toContain('<img')
+    expect(row).not.toContain('data-copy')
+    expect(row).not.toContain('copyhost')
+    expect(markup).toContain('data-copy="Ginseng"')
+  })
+
   it('combates con su icono, la mazmorra con el de mazmorra; las notas no copian nada', () => {
     const markup = sheet()
     expect(markup).toContain('src="/img/game/combate.webp"')
