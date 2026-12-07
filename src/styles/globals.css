@@ -204,6 +204,8 @@ html:active-view-transition-type(pagina)::view-transition-new(root) {
     --t-hue-7: #ad540c;
     --t-hue-8: #b23672;
     --t-on-hue: #ffffff;
+    --t-city-bonta: #1f4fa8;
+    --t-city-brakmar: #b02a1e;
     --t-shadow-alpha-1: 0.15;
     --t-shadow-alpha-2: 0.175;
     --t-shadow-alpha-3: 0.225;

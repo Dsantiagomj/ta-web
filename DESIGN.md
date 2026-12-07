@@ -379,6 +379,19 @@ How they are handed out:
 
 The prototype also maps the «Necesitarás en total» groups (`-objetos` hue 6, `-tareas` hue 1, `-otros` hue 7), but its selector targets a `section` and those groups are lists, so it never painted. The approved look has ink group titles and one hue per row, and that is what ships.
 
+### City lists
+
+Decided 2026-12-07 for Torre's alignment pages (prototype «Ciudades + color», `ta-prototipos.netlify.app/bonta-brakmar/?v=mezcla`). Torre writes the missions of each city as a paragraph that only names it («Bonta:», «Brakmar:», with or without bold, colon or accent) and a list right under it. `GuideRichText` turns each pair into the panel of its city (`withCityLists`, `src/lib/guides/city-lists.ts`), and consecutive panels sit side by side when they fit (`.city-lists`, columns of at least 22rem, up to 60rem wide). Any other paragraph, or a city paragraph with no list right under it, stays as Torre wrote it.
+
+Each panel (`CityList`, styles in `game.css`) is a `surface` card with `--radius-card`, washed with its city color in one corner (Bonta top left, Brâkmar bottom right: 16 percent in dark mode, 9 percent in light) and bordered with it (38 and 30 percent over `line`). Its heading is the city name as the game writes it, «Bonta» or «Brâkmar», in the display face at `text-xl`, after the city's shield: the game's Escudo bontariano and Escudo brakmariano item icons (DofusDB icons 82182 and 82183, `public/img/game/ciudades/`, 128px WebP), never drawn art. The same shield sits big and faded (10 percent, tilted) in a corner behind the list. The links take the city color and the numbers a softer mix of it with `muted`. Behind everything runs the city's ambience (Motion, Ambience) in the panel's box: Bonta's light motes or Brâkmar's embers, from the city color and its theme's second color (Bonta gold, Brâkmar amber).
+
+| Token | Dark | Light |
+|---|---|---|
+| `--color-city-bonta` | `#8fb8ff` | `#1f4fa8` |
+| `--color-city-brakmar` | `#ff7a63` | `#b02a1e` |
+
+Both are the same in every theme of a mode, so Bonta stays blue inside the Brâkmar theme. `tests/unit/theme-css.test.ts` checks each at 4.5:1 on `bg`, `surface` and `raised` of every theme in its mode.
+
 ### Icon wells
 
 Decided 2026-11-05 with guide v4. Game icons sit in wells, like the slots of the game's inventory. Two pairs of tokens, set per mode in `theme.css` from the theme's own colors:
@@ -939,7 +952,7 @@ The second round follows the «Panel de escritura» prototype (decided 2026-12-0
 
 ### Component catalog
 
-Every component above, and the generic ones in the components table that already exist in code, render on `/sistema` with real content, in the five themes and both modes (each section carries its own `data-theme` and `data-mode`), left aligned like every page, each section up to `--width-guide`, with the page title in Rowdies and the section and group titles in Lexend. Since 2026-11-17 it also shows the Ko-fi buttons (the header one with its text and with the cup alone, and the floating one), the theme picker, the metalogros tiles (with a representative, with only an achievement icon, and off), the achievement rows of a metalogro's panel (one «En preparación») and its folded «Otras guías», the previous and next achievement cards, the checklist header egg in its three states and the zone background under its veil. The page answers 404 in production: it renders only in development (`NODE_ENV=development`), on the dev environment (`APP_ENV=dev`, public but not indexed) and in the E2E run (`E2E_DESIGN_CATALOG=1`, set only by `playwright.config.ts`). `?tema=` and `?modo=` keep a single section, for screenshots. Its last group, «Bloques del panel», renders every panel block in a 3:2 frame, the source of the block picker thumbnails (`AGENTS.md`, Payload rules). It is not in the Lighthouse list. A new component, or a new state, is added there in the same PR.
+Every component above, and the generic ones in the components table that already exist in code, render on `/sistema` with real content, in the five themes and both modes (each section carries its own `data-theme` and `data-mode`), left aligned like every page, each section up to `--width-guide`, with the page title in Rowdies and the section and group titles in Lexend. Since 2026-11-17 it also shows the Ko-fi buttons (the header one with its text and with the cup alone, and the floating one), the theme picker, the metalogros tiles (with a representative, with only an achievement icon, and off), the achievement rows of a metalogro's panel (one «En preparación») and its folded «Otras guías», the previous and next achievement cards, the checklist header egg in its three states and the zone background under its veil. Since 2026-12-07 it shows the Bonta and Brâkmar mission lists (City lists). The page answers 404 in production: it renders only in development (`NODE_ENV=development`), on the dev environment (`APP_ENV=dev`, public but not indexed) and in the E2E run (`E2E_DESIGN_CATALOG=1`, set only by `playwright.config.ts`). `?tema=` and `?modo=` keep a single section, for screenshots. Its last group, «Bloques del panel», renders every panel block in a 3:2 frame, the source of the block picker thumbnails (`AGENTS.md`, Payload rules). It is not in the Lighthouse list. A new component, or a new state, is added there in the same PR.
 
 ## Motion
 

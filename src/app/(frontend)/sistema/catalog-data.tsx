@@ -13,7 +13,12 @@ import { posterInk } from '@/lib/checklists/poster-ink'
 import { eggLine } from '@/lib/dofus-guides/egg-line'
 import type { DofusCard } from '@/lib/dofus-guides/index-view'
 import type { DofusGuideView } from '@/lib/dofus-guides/page'
-import type { GuideBlock, NextQuestCardData, QuestHeaderData } from '@/lib/guides/page'
+import type {
+  GuideBlock,
+  NextQuestCardData,
+  QuestHeaderData,
+  RichTextState,
+} from '@/lib/guides/page'
 
 // Contenido real del catálogo: la guía de Torre «Seis pies bajo tierra» (DofusDB 1976),
 // «Entretanto, un renacer» (2420) y el vídeo de «Intoxicación profunda» (1433), con el arte
@@ -269,6 +274,65 @@ export const steps = (prefix: string) => [
 
 export const prose =
   'A continuación, dirígete a [1,-17] para hablar con Gasdora. Si te pierdes, el zaap está en [ 5 , -18 ]. Nivel [20] no es una coordenada.'
+
+// Las misiones de Bonta y de Brâkmar como las escribe Torre: «Bonta:» en negrita y la lista
+// debajo (DESIGN.md, City lists). GuideRichText las pinta como el panel de cada ciudad.
+const cityText = (text: string, format = 0) => ({ type: 'text', text, format, version: 1 })
+const cityMissions = (prefix: string, names: string[]) => ({
+  type: 'list',
+  tag: 'ol',
+  listType: 'number',
+  start: 1,
+  version: 1,
+  children: names.map((name, index) => ({
+    type: 'listitem',
+    value: index + 1,
+    version: 1,
+    children: [
+      {
+        type: 'link',
+        version: 1,
+        fields: { url: `#${prefix}-${index + 1}`, linkType: 'custom', newTab: false },
+        children: [cityText(name, 1)],
+      },
+    ],
+  })),
+})
+
+export const cityLists = {
+  root: {
+    type: 'root',
+    version: 1,
+    children: [
+      { type: 'paragraph', version: 1, children: [cityText('Bonta:', 1)] },
+      cityMissions('bonta', [
+        'Entrenamiento con Tarche.',
+        'La camarera Doña Claudia.',
+        'Pan para los valientes.',
+        'Ned el dentista.',
+        'Entrenamiento con Torcha.',
+        'Cartas especiales de Amayiro.',
+        'A vista de pájaro.',
+        '¡Nada de vagos en las filas!',
+        'Primera visita a Brakmar.',
+        'Un jabalí demasiado agresivo...',
+      ]),
+      { type: 'paragraph', version: 1, children: [cityText('Brakmar:', 1)] },
+      cityMissions('brakmar', [
+        'El loco entrechocar de las armas.',
+        'El profesional.',
+        'Un latigazo.',
+        'El dentista demente.',
+        'La revancha de Mak.',
+        'Un arma blanca muy oscura.',
+        'La ejecución.',
+        'Hay que castigar a... algunos guardias de honor.',
+        'Un lamentable descuido.',
+        'Cabeza blanda.',
+      ]),
+    ],
+  },
+} as unknown as RichTextState
 
 export const video = {
   url: 'https://www.youtube.com/watch?v=VaY3tyYTq4A',

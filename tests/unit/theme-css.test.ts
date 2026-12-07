@@ -304,6 +304,43 @@ describe('los tonos de theme.css', () => {
   })
 })
 
+// Los colores de Bonta y Brâkmar (DESIGN.md, City lists): azul y rojo en todos los temas de un
+// modo, para los enlaces de las listas de misiones de cada ciudad. Se leen como texto sobre el
+// fondo y la superficie de cada tema, también el rojo dentro del tema Brâkmar.
+describe('los colores de ciudad de theme.css', () => {
+  const CITIES = ['city-bonta', 'city-brakmar'] as const
+
+  it('son los del prototipo: azul y rojo vivos en el oscuro, hondos en el claro', () => {
+    expect(modeValues('dark')).toMatchObject({ 'city-bonta': '#8fb8ff', 'city-brakmar': '#ff7a63' })
+    expect(modeValues('light')).toMatchObject({
+      'city-bonta': '#1f4fa8',
+      'city-brakmar': '#b02a1e',
+    })
+  })
+
+  it('cada uno pasa 4,5:1 sobre bg, surface y raised de cada tema', () => {
+    for (const theme of THEMES) {
+      for (const mode of MODES) {
+        const cities = modeValues(mode)
+        const values = palette[`${theme}-${mode}`]
+        for (const city of CITIES) {
+          for (const ground of ['bg', 'surface', 'raised'] as const) {
+            expect(
+              contrastRatio(cities[city], values[ground]),
+              `${theme}-${mode}: ${city} sobre ${ground}`,
+            ).toBeGreaterThanOrEqual(4.5)
+          }
+        }
+      }
+    }
+  })
+
+  it('expone los colores de ciudad como tokens semánticos', () => {
+    const tokens = semanticTokens.map(({ token }) => token)
+    for (const city of CITIES) expect(tokens).toContain(`--color-${city}`)
+  })
+})
+
 // Los colores de estado y de sección son los mismos en todos los temas de un modo (DESIGN.md,
 // Shared colors y Section accents): cada uno se lee como texto sobre el fondo, la superficie y
 // raised de cada tema. El de la sección también va en el menú de la cabecera, sobre la barra.

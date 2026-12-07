@@ -8,12 +8,14 @@ import type { CSSProperties, ReactNode } from 'react'
 
 import { NewTabNote } from '@/components/site/NewTab'
 import { Figure } from '@/components/ui/Figure'
+import { type CityListNode, type CityListsNode, withCityLists } from '@/lib/guides/city-lists'
 import type { RichTextState } from '@/lib/guides/page'
 import { linkHref, type LinkFields } from '@/lib/guides/rich-links'
 import { mediaImageAsset } from '@/lib/media/image-asset'
 import { isExternalHref } from '@/lib/site/external'
 import type { Media } from '@/payload-types'
 
+import { CityList } from './CityList'
 import { CoordinatesText } from './Coordinates'
 import { VideoFacade } from './VideoFacade'
 
@@ -109,6 +111,13 @@ function converters(priorityImage: boolean, minHeading: HeadingLevel): JSXConver
           </ol>
         )
       },
+      // «Bonta:» y «Brakmar:» con su lista (withCityLists): el panel de cada ciudad, juntos.
+      cityLists: ({ node, nodesToJSX }: JSXConverterArgs<CityListsNode>) => (
+        <div className="city-lists">{nodesToJSX({ nodes: node.children })}</div>
+      ),
+      cityList: ({ node, nodesToJSX }: JSXConverterArgs<CityListNode>) => (
+        <CityList city={node.city}>{nodesToJSX({ nodes: node.children })}</CityList>
+      ),
       // El único h1 de la página es el título de la guía; dentro de un paso, los títulos
       // del texto quedan por debajo del h3 del paso.
       heading: ({ node, nodesToJSX }) => {
@@ -155,7 +164,7 @@ export function GuideRichText({
 }) {
   return (
     <RichText
-      data={content as Parameters<typeof RichText>[0]['data']}
+      data={withCityLists(content) as Parameters<typeof RichText>[0]['data']}
       converters={converters(priorityImage, minHeading)}
       disableContainer
       disableTextAlign
