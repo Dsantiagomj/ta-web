@@ -56,4 +56,27 @@ describe('withTitleLinks: texto rico', () => {
     const [before, link, after] = firstChildren(withTitleLinks(state, titles)) as { type: string }[]
     expect([before, link!.type, after]).toEqual([text(' '), 'link', text(' ')])
   })
+
+  it('un fragmento con formato dentro de una frase no se enlaza', () => {
+    const state = root(paragraph(text('Habla con '), text('Paseo por el bosque', 1), text(' hoy')))
+    expect(withTitleLinks(state, titles)).toBe(state)
+  })
+
+  it('el título que llena el párrafo se enlaza aunque lo siga un signo suelto', () => {
+    const state = root(paragraph(text('Paseo por el bosque', 1), text(':')))
+    const [link, colon] = firstChildren(withTitleLinks(state, titles)) as { type: string }[]
+    expect([link!.type, colon]).toEqual(['link', text(':')])
+  })
+
+  it('ni los encabezados ni el código se enlazan', () => {
+    const heading = root({
+      type: 'heading',
+      tag: 'h3',
+      version: 1,
+      children: [text('Dofus Esmeralda')],
+    })
+    expect(withTitleLinks(heading, titles)).toBe(heading)
+    const code = root(paragraph(text('Dofus Esmeralda', 16)))
+    expect(withTitleLinks(code, titles)).toBe(code)
+  })
 })

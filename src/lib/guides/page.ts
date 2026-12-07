@@ -423,11 +423,13 @@ export function questHeaderProps(
     const match = previous.find((candidate) => candidate.name === comparable(line))
     const label = rowText(line)
     if (match?.slug) return { label, href: `/${match.slug}`, quest: true }
+    // DofusDB la conoce y no tiene guía publicada: es esa misión, no otra página con su nombre.
+    if (match) return { label, quest: true }
     // Sin la misión previa de DofusDB: el título de una página publicada, entero o dentro de la línea.
     const found = titles?.exact(line, own) ?? titles?.within(line, own)
     return found
       ? { label, href: found.href, quest: titles?.kindOf(found.href) === 'quest' }
-      : { label, quest: Boolean(match) }
+      : { label, quest: false }
   })
 
   // Cada objeto de la lista por su id y por su nombre: los enlazados y los que salen de una nota.

@@ -265,6 +265,13 @@ describe('questHeaderProps', () => {
       ).toEqual([{ label: 'Seis pies bajo tierra', quest: false }])
     })
 
+    it('una misión previa de DofusDB sin guía publicada no toma otra página por su nombre', () => {
+      const other = titleLinks({ guides: [['Hace aguas', 'hace-aguas', null, 10]] })
+      expect(
+        questHeaderProps(guide, [], null, null, undefined, undefined, other).prerequisites[1],
+      ).toEqual({ label: 'Esto hace aguas', quest: true })
+    })
+
     it('la misión previa de DofusDB sigue mandando: su enlace y su icono', () => {
       const linked = [{ questId: 1975, slug: 'esto-hace-aguas' }]
       expect(

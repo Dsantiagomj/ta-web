@@ -71,6 +71,9 @@ export function servedPath(path: string, live: LiveSlug): ServedKind | null {
   return live(slug) ? 'page' : null
 }
 
+/** Un archivo en la raíz (/algo.pdf, /favicon.ico): un slug nunca lleva punto. */
+const FILE_PATH = /\.[a-z0-9]{2,5}$/iu
+
 /** Más saltos que estos es una tabla rota: sin enlace antes que dar vueltas. */
 const MAX_HOPS = 8
 
@@ -79,8 +82,8 @@ const MAX_HOPS = 8
  * enlace). Relativo si lleva a la web de Torre y este sitio sirve esa ruta; si la ruta es una
  * URL antigua de la tabla o una dirección cambiada, va directo a la página final, con su ancla
  * (la del destino, o si no la del enlace), siguiendo la cadena y parando si da la vuelta. Una
- * URL que aquí responde 410 no lleva a nada. Una subruta (/s/guia.pdf, /api/…) no es una página
- * del sitio y se deja como se escribió, igual que lo que no es la web de Torre.
+ * URL que aquí responde 410 no lleva a nada. Una subruta (/s/guia.pdf, /api/…) o un archivo en la
+ * raíz (/algo.pdf) no es una página del sitio y se deja como se escribió, igual que lo que no es la web de Torre.
  * `redirect` son las direcciones cambiadas; por defecto, las de `live` (withRedirects).
  */
 export function resolveSiteLink(
@@ -92,7 +95,7 @@ export function resolveSiteLink(
   if (path === null) return href
   const resolve = redirect ?? (live as LiveSlugWithRedirects).redirect
   const first = splitPath(path)
-  if (first.pathname.slice(1).includes('/')) return href
+  if (first.pathname.slice(1).includes('/') || FILE_PATH.test(first.pathname)) return href
   let { pathname, hash } = first
   const seen = new Set<string>()
   for (let hop = 0; hop <= MAX_HOPS; hop++) {
