@@ -169,8 +169,9 @@ interface ReadAccess {
 // tildes (también de las mayúsculas, así lower no depende del locale de la base). La clase
 // POSIX y no «\W»: en un template literal «\W» llega a Postgres como una «W». Lo que no es
 // letra ni número pasa a un espacio, como en needKey (JS).
-const ACCENTED = 'ÁÀÄÂÉÈËÊÍÌÏÎÓÒÖÔÚÙÜÛÑÇáàäâéèëêíìïîóòöôúùüûñç'
-const PLAIN = 'aaaaeeeeiiiioooouuuunc'.repeat(2)
+// Más el macrón y el caron que trae el catálogo («chafer Rōnin», «Dǒulì»).
+const ACCENTED = 'ÁÀÄÂÉÈËÊÍÌÏÎÓÒÖÔÚÙÜÛÑÇáàäâéèëêíìïîóòöôúùüûñçŌōǑǒ'
+const PLAIN = 'aaaaeeeeiiiioooouuuunc'.repeat(2) + 'oooo'
 const folded = (column: string) =>
   sql`lower(trim(regexp_replace(translate(${sql.identifier(column)}, ${ACCENTED}, ${PLAIN}), '[^[:alnum:]]+', ' ', 'g')))`
 
