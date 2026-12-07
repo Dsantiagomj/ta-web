@@ -29,6 +29,16 @@ const CASES: { id: number; name: string; written: string[] }[] = [
   },
   { id: 991_003, name: 'Píxel de Fraktal', written: ['pixel de fraktal', 'PÍXEL  de   Fraktal'] },
   { id: 991_004, name: 'Ojo de arpilla', written: ['  Ojo de arpilla: ', 'Ojo de arpilla.'] },
+  // Letras con macrón o caron del catálogo («chafer Rōnin», «Dǒulì»): needKey les quita la marca.
+  {
+    id: 991_011,
+    name: 'Hueso con tuétano y cebolla del chafer Rōnin',
+    written: [
+      'hueso con tuetano y cebolla del chafer Ronin',
+      'Hueso con tuétano y cebolla del chafer Rōnin.',
+    ],
+  },
+  { id: 991_012, name: 'Dǒulì de maestro de armas', written: ['Douli de maestro de armas'] },
 ]
 
 beforeAll(async () => {
