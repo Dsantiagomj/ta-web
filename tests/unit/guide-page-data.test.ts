@@ -213,6 +213,11 @@ describe('questHeaderProps', () => {
         ['Toma de conciencia', 'toma-de-conciencia', null, 100],
         ['Seis pies bajo tierra', 'seis-pies-bajo-tierra', null, 20],
         ['Esto hace aguas', 'esto-hace-aguas', null, 20],
+        ['Nordalía', 'nordalia', null, 20],
+        ['¡Kapla!', 'kapla', null, 20],
+        ['¡Superviviente!', 'superviviente', null, 20],
+        ['Tranquilidad', 'tranquilidad', null, 20],
+        ['Los tótems de Maimane', 'los-totems-de-maimane', null, 20],
       ],
       achievements: [['Andaduras felinas', 'andaduras-felinas', 'Krosmoz', 4]],
       content: [['dofus', 'Dofus moteado', '/dofus-moteado', null]],
@@ -229,16 +234,85 @@ describe('questHeaderProps', () => {
       ).toEqual([{ label: 'Barnabé en el espacio', href: '/barnabe-en-el-espacio', quest: true }])
     })
 
-    it('S2: una línea que contiene un título publicado enlaza con la línea entera como texto', () => {
+    it('S4: una línea que contiene un título publicado enlaza solo ese título, en la frase', () => {
       const own = withSummary({
-        prerequisites: 'Toma de conciencia en curso.\nLogro: Andaduras felinas.',
+        prerequisites:
+          'Toma de conciencia en curso.\nLogro: Andaduras felinas.\nNordalía en curso.\n¡Kapla! o ¡Superviviente! completada.',
       })
       expect(
         questHeaderProps(own, [], null, null, undefined, undefined, titles).prerequisites,
       ).toEqual([
-        { label: 'Toma de conciencia en curso', href: '/toma-de-conciencia', quest: true },
-        { label: 'Logro: Andaduras felinas', href: '/andaduras-felinas', quest: false },
+        {
+          label: 'Toma de conciencia en curso',
+          segments: [
+            { text: 'Toma de conciencia', href: '/toma-de-conciencia' },
+            { text: ' en curso' },
+          ],
+          quest: true,
+        },
+        {
+          label: 'Logro: Andaduras felinas',
+          segments: [
+            { text: 'Logro: ' },
+            { text: 'Andaduras felinas', href: '/andaduras-felinas' },
+          ],
+          quest: false,
+        },
+        {
+          label: 'Nordalía en curso',
+          segments: [{ text: 'Nordalía', href: '/nordalia' }, { text: ' en curso' }],
+          quest: true,
+        },
+        {
+          label: '¡Kapla! o ¡Superviviente! completada',
+          segments: [
+            { text: '¡' },
+            { text: 'Kapla', href: '/kapla' },
+            { text: '! o ¡' },
+            { text: 'Superviviente', href: '/superviviente' },
+            { text: '! completada' },
+          ],
+          quest: true,
+        },
       ])
+    })
+
+    it('S4: un título de una palabra no enlaza con otras palabras que no son de marco', () => {
+      const own = withSummary({ prerequisites: 'Tranquilidad absoluta en el bosque.' })
+      expect(
+        questHeaderProps(own, [], null, null, undefined, undefined, titles).prerequisites,
+      ).toEqual([{ label: 'Tranquilidad absoluta en el bosque', quest: false }])
+    })
+
+    it('S4: Necesitarás enlaza los títulos de varias palabras de una nota sin cantidad', () => {
+      const own = withSummary({
+        needs: {
+          notes:
+            'Terminar la misión Los tótems de Maimane para continuar.\nTranquilidad absoluta en el bosque.\n1 × Terminar Los tótems de Maimane.',
+        },
+      })
+      const { notes } = questHeaderProps(own, [], null, null, undefined, undefined, titles).needs
+      expect(notes[0]).toMatchObject({
+        label: 'Terminar la misión Los tótems de Maimane para continuar',
+        segments: [
+          { text: 'Terminar la misión ' },
+          { text: 'Los tótems de Maimane', href: '/los-totems-de-maimane' },
+          { text: ' para continuar' },
+        ],
+      })
+      // Una palabra suelta fuera de Prerrequisitos y una fila con cantidad no se enlazan.
+      expect(notes[1]).not.toHaveProperty('segments')
+      expect(notes[2]).not.toHaveProperty('segments')
+    })
+
+    it('S4: una frase que nombra la propia guía no la enlaza', () => {
+      const own = withSummary({
+        prerequisites: 'Haber hecho Seis pies bajo tierra antes.',
+        needs: { notes: 'Repetir Seis pies bajo tierra.' },
+      })
+      const header = questHeaderProps(own, [], null, null, undefined, undefined, titles)
+      expect(header.prerequisites[0]).not.toHaveProperty('segments')
+      expect(header.needs.notes[0]).not.toHaveProperty('segments')
     })
 
     it('S3: una nota de Necesitarás que es un título publicado lleva su enlace', () => {
@@ -247,7 +321,7 @@ describe('questHeaderProps', () => {
       })
       const { notes } = questHeaderProps(own, [], null, null, undefined, undefined, titles).needs
       expect(notes[0]).toMatchObject({ label: 'Dofus moteado', href: '/dofus-moteado' })
-      // Solo exacto: una frase que contiene un título no se enlaza.
+      // Una frase con un título no lleva enlace de fila entera (sus títulos, en `segments`).
       expect(notes[1]).not.toHaveProperty('href')
     })
 

@@ -16,6 +16,7 @@ import {
   type QuestCard,
   type QuestDoc,
 } from '@/lib/achievements/page'
+import { withInlineTitleLinks } from '@/lib/site/rich-title-links'
 import type { TitleLinks } from '@/lib/site/title-links'
 import type { PageState } from '@/lib/achievements/strings'
 import {
@@ -795,6 +796,41 @@ function withTitleLinks(parts: PartView[], titles: TitleLinks | undefined, excep
   })
 }
 
+/**
+ * Las frases de la ficha (Prerrequisitos y las notas de Necesitarás sin cantidad) enlazan cada
+ * título de una página publicada que nombran, sin enlazar la propia guía. Un título de una
+ * palabra solo en Prerrequisitos y con palabras de marco alrededor (src/lib/site/title-links.ts).
+ */
+function withSheetTitleLinks(
+  prerequisites: PrerequisiteLine[],
+  needs: DofusGuideView['needs'],
+  titles: TitleLinks | undefined,
+  except: string,
+): Pick<DofusGuideView, 'prerequisites' | 'needs'> {
+  if (!titles) return { prerequisites, needs }
+  return {
+    prerequisites: prerequisites.map((line) =>
+      line.kind === 'text'
+        ? { ...line, text: withInlineTitleLinks(line.text, titles, { except, singles: true }) }
+        : line,
+    ),
+    needs: needs && {
+      ...needs,
+      groups: needs.groups.map((group) => ({
+        ...group,
+        parts: group.parts.map((part) => ({
+          ...part,
+          rows: part.rows.map((row) =>
+            row.kind === 'note' && row.quantity == null
+              ? { ...row, text: withInlineTitleLinks(row.text, titles, { except }) }
+              : row,
+          ),
+        })),
+      })),
+    },
+  }
+}
+
 /** Lo que pinta la página de una guía de Dofus. */
 export function dofusGuideView(data: DofusGuideData): DofusGuideView {
   const { guide } = data
@@ -843,12 +879,16 @@ export function dofusGuideView(data: DofusGuideData): DofusGuideView {
     ...(guide.color && { color: guide.color }),
     ...(guide.tag && { tag: dofusGuideStrings.tags[guide.tag] }),
     meta: dofusMeta({ ...counts, level: guide.level }),
-    prerequisites: prerequisiteLines(guide.prerequisites),
+    ...withSheetTitleLinks(
+      prerequisiteLines(guide.prerequisites),
+      needsView(guide, data.dungeonBosses),
+      data.titles,
+      `/${guide.slug}`,
+    ),
     rewards: guide.rewards ?? null,
     intro: guide.intro ?? null,
     outro: guide.outro ?? null,
     body: dofusBody(guide),
-    needs: needsView(guide, data.dungeonBosses),
     parts,
     achievementCount: counts.achievements,
     video: videoId ? { id: videoId, title: guide.name, ...(poster && { poster }) } : null,

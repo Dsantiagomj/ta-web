@@ -18,7 +18,7 @@ import {
 } from '@/lib/guides/need-notes'
 import type { LinkedNeeds } from '@/lib/guides/summary'
 import { mediaImageAsset } from '@/lib/media/image-asset'
-import type { TitleLinks } from '@/lib/site/title-links'
+import { prerequisiteLink, type TitleLinks, type TitleSegment } from '@/lib/site/title-links'
 import type { Media } from '@/payload-types'
 
 export { isDungeonNote, needKey } from '@/lib/guides/need-notes'
@@ -273,9 +273,12 @@ export interface AchievementNeeds {
   items: NeedItem[]
   /** «Combates y mazmorras»: una mazmorra casada lleva la imagen de su jefe. */
   tasks: { quantity?: number; label: string; kind: 'combat' | 'dungeon'; boss?: ImageAsset }[]
-  /** «Otros»: el resto de las notas, tal como las escribió Torre. */
-  /** href: la página publicada que nombra la nota entera (src/lib/site/title-links.ts). */
-  others: { quantity?: number; label: string; href?: string }[]
+  /**
+   * «Otros»: el resto de las notas, tal como las escribió Torre.
+   * href: la página publicada que nombra la nota entera (src/lib/site/title-links.ts);
+   * segments: la nota sin cantidad que nombra títulos dentro de la frase.
+   */
+  others: { quantity?: number; label: string; href?: string; segments?: TitleSegment[] }[]
 }
 
 /** Un objeto del juego que nombra una nota, sin mirar mayúsculas ni tildes (readNoteItems). */
@@ -606,7 +609,10 @@ export function linkCardTitles<T extends { title: string; href?: string; kind?: 
   })
 }
 
-/** «Otros» de Necesitarás en total: la nota que es entera el título de una página publicada la enlaza. */
+/**
+ * «Otros» de Necesitarás en total: la nota que es entera el título de una página publicada la
+ * enlaza; sin cantidad, una frase enlaza los títulos de varias palabras que nombra.
+ */
 function linkNeedNotes(
   needs: AchievementNeeds,
   titles: TitleLinks | undefined,
@@ -615,7 +621,9 @@ function linkNeedNotes(
   if (!titles) return needs
   const others = needs.others.map((note) => {
     const link = titles.exact(note.label, { except })
-    return link ? { ...note, href: link.href } : note
+    if (link) return { ...note, href: link.href }
+    const segments = note.quantity == null ? titles.inline(note.label, { except }) : undefined
+    return segments ? { ...note, segments } : note
   })
   return { ...needs, others }
 }
@@ -716,9 +724,8 @@ function ownPrerequisites(
     // Con una guía elegida sin publicar, la fila espera a esa guía: no se busca otra.
     if (row.guide != null) return [{ label, quest: true }]
     // Sin guía elegida: la página publicada que nombra la fila, entera o dentro de ella.
-    const found = titles?.exact(label, own) ?? titles?.within(label, own)
-    if (found) return [{ label, href: found.href, quest: titles?.kindOf(found.href) === 'quest' }]
-    return [{ label, quest: row.guide != null }]
+    const found = prerequisiteLink(titles, label, own)
+    return [{ label, ...(found ?? { quest: false }) }]
   })
   return rows.length ? rows : null
 }
