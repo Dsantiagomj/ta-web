@@ -443,6 +443,7 @@ export const dofusAchievementView: DofusGuideView = {
   meta: [],
   prerequisites: [],
   rewards: null,
+  rewardItems: [],
   intro: null,
   outro: null,
   // El paso a paso de la Piñata de pino: prosa, una captura y un paso con sus coordenadas.
