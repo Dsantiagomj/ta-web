@@ -63,6 +63,8 @@ export const items = {
   ojo: { name: 'Ojo de arakmutada', icon: icon('item-2491') },
   esmeralda: { name: 'Dofus Esmeralda', icon: icon('item-737') },
   purpura: { name: 'Dofus Púrpura', icon: icon('item-694') },
+  // Un objeto de misión (DofusDB super tipo 14): no se busca en el mercado, no se copia.
+  kamaHielo: { name: 'Kama de hielo', icon: icon('item-11196') },
 } satisfies Record<string, GameItem>
 
 export const monsters = {
@@ -146,9 +148,21 @@ export const header: QuestHeaderData = {
     left: images.npcLeft,
     coordinates: { x: 7, y: -19 },
   },
-  prerequisites: [{ label: 'Esto hace aguas', href: '#esto-hace-aguas', quest: true }],
-  // Varios objetos, para ver sus columnas, y las notas debajo. El último lleva el paréntesis
-  // de su nota de Torre bajo el nombre.
+  // Una fila que es el título entero y una frase que solo enlaza el título que nombra.
+  prerequisites: [
+    { label: 'Esto hace aguas', href: '#esto-hace-aguas', quest: true },
+    {
+      label: 'Terminar la misión Esto hace aguas para continuar',
+      segments: [
+        { text: 'Terminar la misión ' },
+        { text: 'Esto hace aguas', href: '#esto-hace-aguas' },
+        { text: ' para continuar' },
+      ],
+      quest: true,
+    },
+  ],
+  // Varios objetos, para ver sus columnas, y las notas debajo. El tercero lleva el paréntesis
+  // de su nota de Torre bajo el nombre; el último es un objeto de misión, sin copia.
   needs: {
     items: [
       { item: items.ojo, quantity: 3 },
@@ -158,10 +172,16 @@ export const header: QuestHeaderData = {
         quantity: 10,
         detail: 'se compran en el mercadillo de recursos de Astrub',
       },
+      { item: items.kamaHielo, quantity: 25, quest: true },
     ],
     notes: [
       { quantity: 1, label: 'Combate (solo)', combat: true },
       { quantity: 1, label: 'Mazmorra Guarida del Maxilubo', combat: false },
+      {
+        label: 'Tener el Dofus Esmeralda',
+        combat: false,
+        segments: [{ text: 'Tener el ' }, { text: 'Dofus Esmeralda', href: '#dofus-esmeralda' }],
+      },
     ],
   },
   rewards: {
@@ -443,7 +463,12 @@ export const dofusAchievementView: DofusGuideView = {
   meta: [],
   prerequisites: [],
   rewards: null,
-  rewardItems: [],
+  // Los objetos que nombran las líneas de Recompensas, encima del texto de Torre: uno enlaza
+  // la página que se llama como él, otro no dice cantidad y lleva el paréntesis de su nota.
+  rewardItems: [
+    { item: items.purpura, quantity: 1, href: '#dofus-purpura' },
+    { item: items.pelos, detail: 'si eliges la receta' },
+  ],
   intro: null,
   outro: null,
   // El paso a paso de la Piñata de pino: prosa, una captura y un paso con sus coordenadas.
@@ -535,11 +560,24 @@ export const dofusAchievementView: DofusGuideView = {
 
 /** Lo que pide y lo que da un logro, en su ficha: un prerrequisito y las recompensas. */
 export const achievementFacts: Pick<QuestHeaderData, 'prerequisites' | 'rewards'> = {
-  prerequisites: [{ label: 'Esto hace aguas', href: '#esto-hace-aguas', quest: true }],
+  // Un título de una palabra solo se enlaza si lo demás son palabras de marco.
+  prerequisites: [
+    { label: 'Esto hace aguas', href: '#esto-hace-aguas', quest: true },
+    {
+      label: 'Logro: Angorafobia',
+      segments: [{ text: 'Logro: ' }, { text: 'Angorafobia', href: '#angorafobia' }],
+      quest: false,
+    },
+  ],
+  // Un objeto de recompensa con enlace a su página y otro sin cantidad, con su paréntesis.
   rewards: {
     xp: { max: 102128 },
     kamas: 1105,
-    items: [{ item: items.pico, quantity: 1 }],
+    items: [
+      { item: items.pico, quantity: 1 },
+      { item: items.purpura, quantity: 1, href: '#dofus-purpura' },
+      { item: items.intestino, detail: 'para la receta' },
+    ],
     notes: [],
   },
 }
@@ -556,12 +594,28 @@ export const achievementFactsEmpty: Pick<QuestHeaderData, 'prerequisites' | 'rew
  */
 export const achievementNeeds: AchievementNeeds = {
   // Sin el Pico de tofu ni el Ojo de arakmutada, que ya copian en otras pruebas del catálogo.
-  items: [{ item: items.intestino, quantity: 2 }, { item: items.pelos }],
+  // El intestino lleva el paréntesis de su nota; el Kama de hielo es de misión, sin copia.
+  items: [
+    { item: items.intestino, quantity: 2, detail: 'para el elixir' },
+    { item: items.pelos },
+    { item: items.kamaHielo, quantity: 25, quest: true },
+  ],
   tasks: [
     { quantity: 3, label: 'Combates realizables en grupo', kind: 'combat' },
     { quantity: 1, label: 'Mazmorra Malefíscof', kind: 'dungeon' },
   ],
-  others: [{ label: 'Hechizo Captura de almas' }, { label: '1 kama' }],
+  others: [
+    { label: 'Hechizo Captura de almas' },
+    { label: '1 kama' },
+    {
+      label: 'Terminar la misión Esto hace aguas para continuar',
+      segments: [
+        { text: 'Terminar la misión ' },
+        { text: 'Esto hace aguas', href: '#esto-hace-aguas' },
+        { text: ' para continuar' },
+      ],
+    },
+  ],
 }
 
 /** Un logro que solo pide objetos: un grupo. */
