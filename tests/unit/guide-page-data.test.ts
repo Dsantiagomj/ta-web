@@ -1142,6 +1142,21 @@ describe('guideContent sin pasos', () => {
     ])
   })
 
+  it('una imagen sin texto alternativo usa su pie y, sin pie, el título de la guía', () => {
+    const blank = { ...image, alt: null }
+    const blocks = guideBlocks({
+      ...guide,
+      body: [
+        { blockType: 'image', id: 'a', image: blank, caption: 'Hupe Esse.' },
+        { blockType: 'image', id: 'b', image: { ...blank, alt: '  ' } },
+      ],
+    })
+    expect(blocks).toMatchObject([
+      { kind: 'image', alt: 'Hupe Esse.' },
+      { kind: 'image', alt: 'Seis pies bajo tierra' },
+    ])
+  })
+
   it('usa las variantes que Payload generó al subir: el WebP más ancho y los srcset', () => {
     const size = (format: string, width: number) => ({
       url: `/api/media/file/hupe-${width}.${format}`,
