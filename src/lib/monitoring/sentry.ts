@@ -2,6 +2,7 @@ import type { init } from '@sentry/nextjs'
 
 import { deployedCommit } from '../deploy/commit'
 import { isDevEnvironment } from '../dev-gate/dev-gate'
+import { scrubSentryEvent } from './scrub'
 
 type Env = Record<string, string | undefined>
 
@@ -67,5 +68,8 @@ export function sentryServerOptions(env: Env): SentryServerOptions | undefined {
     environment,
     ...(release ? { release } : {}),
     dataCollection: DATA_COLLECTION,
+    // Lo que dataCollection no cubre: correos en mensajes, migas o extras, y cuerpos de las
+    // rutas de cuentas, progreso y pagos (scrub.ts).
+    beforeSend: scrubSentryEvent,
   }
 }
