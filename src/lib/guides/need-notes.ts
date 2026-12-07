@@ -1,5 +1,5 @@
-// Las notas de Necesitarás, línea a línea: código puro y sin dependencias, para que lo usen
-// la página (src/lib/guides/page.ts, src/lib/achievements/page.ts) y el panel
+// Las notas de Necesitarás, línea a línea: código puro, sin más dependencia que fold, para
+// que lo usen la página (src/lib/guides/page.ts, src/lib/achievements/page.ts) y el panel
 // (src/collections/QuestGuides.ts).
 
 import { fold } from '@/lib/text/fold'
