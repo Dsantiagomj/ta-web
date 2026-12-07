@@ -1,12 +1,14 @@
-// Los objetos del juego que piden las guías de Dofus: el propio Dofus y las filas de
-// Necesitarás. La base solo tiene los objetos que usan las misiones (pnpm data:quests); lo que
-// falta se trae de DofusDB una vez, con su icono en Media, igual que hace ese refresco.
+// Los objetos del juego que piden las guías, las checklists y el panel: el propio Dofus, las
+// filas de Necesitarás y lo que Torre elige en el selector de objetos. La base solo tiene los
+// objetos que usan las misiones (pnpm data:quests); lo que falta se trae de DofusDB una vez, con
+// su icono en Media, igual que hace ese refresco. Lo comparten la importación (scripts/import) y
+// el selector del panel (item-picker.ts), para que traigan un objeto igual.
 import type { Payload } from 'payload'
 
-import type { DofusDbClient } from '@/lib/dofusdb/client'
-import { gameImageImporter, type FetchImage } from '@/lib/dofusdb/game-images'
-import { mapItem } from '@/lib/dofusdb/map-items-monsters'
-import type { RawItem } from '@/lib/dofusdb/types'
+import type { DofusDbClient } from './client'
+import { gameImageImporter, type FetchImage } from './game-images'
+import { mapItem } from './map-items-monsters'
+import type { RawItem } from './types'
 
 import { fold } from './fold'
 import { itemNamePattern, sameItem, singularForms } from './item-match'
@@ -90,14 +92,22 @@ export function gameItems(
       if (options.dryRun) return -raw.id
       const item = mapItem(raw)
       const image = item.iconId === null ? null : await images.media('item', item.iconId, item.name)
-      const created = await payload.create({
-        collection: 'items',
-        data: { ...item, image },
-        depth: 0,
-        overrideAccess: true,
-      })
-      options.log?.(`Objeto de DofusDB importado: ${item.name} (${item.dofusId})`)
-      return created.id
+      try {
+        const created = await payload.create({
+          collection: 'items',
+          data: { ...item, image },
+          depth: 0,
+          overrideAccess: true,
+        })
+        options.log?.(`Objeto de DofusDB importado: ${item.name} (${item.dofusId})`)
+        return created.id
+      } catch (error) {
+        // El ID de DofusDB es único: si otra petición lo trajo a la vez (dos clics en el
+        // panel), se usa el suyo en lugar de fallar.
+        const raced = await stored(raw.id)
+        if (raced !== null) return raced
+        throw error
+      }
     })()
     byDofusId.set(raw.id, pending)
     return pending

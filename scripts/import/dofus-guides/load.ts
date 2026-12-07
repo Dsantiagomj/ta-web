@@ -8,10 +8,10 @@ import type { DofusGuide } from '@/payload-types'
 
 import type { LexicalState } from '../rich-text'
 import type { DofusCatalogEntry } from './catalog'
-import type { ItemMatch } from './game-items'
+import type { ItemMatch } from '@/lib/dofusdb/game-items'
 import { headingGroup, type NeedGroup } from '@/lib/dofus-guides/need-groups'
 
-import { fold } from './fold'
+import { fold } from '@/lib/dofusdb/fold'
 import { liveSiteSlugs } from '../live-slugs'
 import { siteHref } from './site-links'
 import { needClassifiers, normalizeNeeds, type NeedEntry, type Placement } from './normalize-needs'
@@ -188,7 +188,7 @@ const same = (a: unknown, b: unknown) =>
 const snapshotOf = (data: Imported): Imported =>
   Object.fromEntries(IMPORTED_FIELDS.map((field) => [field, comparable(data[field]) ?? null]))
 
-export { fold } from './fold'
+export { fold } from '@/lib/dofusdb/fold'
 
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')

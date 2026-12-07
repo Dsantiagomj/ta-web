@@ -117,6 +117,19 @@ export function gameImageImporter(
         counts.imported += 1
         return created.id
       } catch (error) {
+        // La clave es única: si otra petición subió la misma imagen a la vez (dos clics en el
+        // panel), se usa su archivo en lugar de dar la imagen por perdida.
+        const raced = await payload.find({
+          collection: 'media',
+          where: { gameAsset: { equals: key } },
+          limit: 1,
+          depth: 0,
+          overrideAccess: true,
+        })
+        if (raced.docs[0]) {
+          counts.reused += 1
+          return raced.docs[0].id
+        }
         counts.failed += 1
         log(`Imagen de DofusDB ${kind} ${imageId} no disponible: ${String(error)}`)
         return null

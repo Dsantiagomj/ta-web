@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { fold } from '../../scripts/import/dofus-guides/fold'
+import { fold } from '@/lib/dofusdb/fold'
 
 // Los nombres de Torre frente a los del juego: sin mayúsculas, tildes ni signos.
 

@@ -16,7 +16,7 @@ import { createDofusDbClient } from '@/lib/dofusdb/client'
 import { needGroupLabel } from '@/lib/dofus-guides/need-groups'
 
 import { DOFUS_CATALOG, DOFUS_INDEX_INTRO } from './dofus-guides/catalog'
-import { gameItems } from './dofus-guides/game-items'
+import { gameItems } from '@/lib/dofusdb/game-items'
 import { loadDofusGuides, loadDofusIndexIntro, type DofusGuideInput } from './dofus-guides/load'
 import { achievementName } from './dofus-guides/normalize-needs'
 import { parseDofusGuide, type NeedRow } from './dofus-guides/parse'

@@ -35,6 +35,17 @@ export function itemNamePattern(names: string | string[]): string {
     : `^(?:${list.map(namePattern).join('|')})$`
 }
 
+/**
+ * Un $regex de DofusDB que casa los nombres que contienen la búsqueda, sin mirar tildes; con
+ * $options i, tampoco mayúsculas. Con varias palabras toma la más larga: DofusDB devuelve de
+ * más y quien busca afina con todas (`searchDofusDbItems`).
+ */
+export function itemContainsPattern(query: string): string {
+  const words = query.trim().split(/\s+/).filter(Boolean)
+  const longest = words.reduce((best, word) => (word.length > best.length ? word : best), '')
+  return namePattern(longest)
+}
+
 /** Un objeto de la base (nombre en texto) o de DofusDB (nombre por idioma). */
 type Candidate = {
   id: number

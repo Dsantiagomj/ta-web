@@ -26,6 +26,7 @@ import { QuestGuides } from './collections/QuestGuides'
 import { Redirects } from './collections/Redirects'
 import { Quests } from './collections/Quests'
 import { Users } from './collections/Users'
+import { dofusDbItemImportEndpoint, dofusDbItemSearchEndpoint } from './endpoints/dofusdb-items'
 import { dofusDbValuesEndpoint } from './endpoints/dofusdb-values'
 import { gameDataRefreshEndpoint } from './endpoints/game-data-refresh'
 import { panelSearchEndpoint } from './endpoints/panel-search'
@@ -111,6 +112,8 @@ export default buildConfig({
   // GET /api/ready, la de la base, para los smoke tests tras un despliegue;
   // GET /api/search/guides, el índice de la búsqueda de la cabecera.
   // GET /api/dofusdb-values/…, lo que da DofusDB para las notas del panel de logros.
+  // GET /api/dofusdb-items/search?q= y POST /api/dofusdb-items/import, el selector de objetos
+  // de DofusDB de los campos de objeto del panel (solo cuentas del panel).
   // POST /api/game-data/refresh, el botón «Traer ahora» de «Refrescos de datos».
   // GET /api/panel-search?q=, el buscador del menú del panel (solo cuentas del panel).
   endpoints: [
@@ -118,6 +121,8 @@ export default buildConfig({
     readyEndpoint,
     searchIndexEndpoint,
     dofusDbValuesEndpoint,
+    dofusDbItemSearchEndpoint,
+    dofusDbItemImportEndpoint,
     gameDataRefreshEndpoint,
     panelSearchEndpoint,
   ],

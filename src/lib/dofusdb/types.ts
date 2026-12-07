@@ -71,8 +71,11 @@ export interface RawItem {
   level?: number | null
   typeId?: number | null
   iconId?: number | null
-  /** El tipo del objeto, que DofusDB añade por typeId; de él solo usamos el supertipo. */
-  type?: { superTypeId?: number | null } | null
+  /**
+   * El tipo del objeto, que DofusDB añade por typeId: el supertipo para agrupar y el nombre
+   * («Piel») para decir de qué se trata.
+   */
+  type?: { superTypeId?: number | null; name?: LocalizedText | null } | null
 }
 
 /** Una mazmorra de DofusDB: su nombre y los IDs de sus jefes (monstruos), en su orden. */
