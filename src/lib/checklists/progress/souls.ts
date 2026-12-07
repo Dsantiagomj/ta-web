@@ -2,7 +2,7 @@
 // ta-web:progress, por el ID de DofusDB de su monstruo. Compartidas con cualquier otra checklist
 // de almas. Funciones puras sobre el progreso guardado (./store.ts); lo prueba tests/unit.
 import type { SoulsIslandData } from '../souls'
-import type { Progress } from './store'
+import { forget, type Progress } from './store'
 
 /** La clave antigua del Ocre en silvestre-checklist: la lista de almas marcadas. */
 const COSECHA_DONE = 'cosecha:done'
@@ -10,9 +10,13 @@ const COSECHA = 'cosecha'
 
 export function setSoul(p: Progress, id: number, on: boolean, now: number): Progress {
   const souls = { ...p.souls }
+  const next = { ...p, souls }
   if (on) souls[id] = now
-  else delete souls[id]
-  return { ...p, souls }
+  else {
+    delete souls[id]
+    forget(next, 'souls', [String(id)], now)
+  }
+  return next
 }
 
 /** Cuántas almas de esta checklist se tienen. */
@@ -27,13 +31,20 @@ export function soulsPct(p: Progress, data: SoulsIslandData): number {
   return Math.min(99.9, Math.max(0.1, Math.round((done / data.souls.length) * 1000) / 10))
 }
 
-/** Quita las almas de esta checklist; las de otras, si las hubiera, se quedan. */
-export function resetSouls(p: Progress, data: SoulsIslandData): Progress {
+/** Quita las almas de esta checklist, apuntadas como borradas en `now`; las de otras se quedan. */
+export function resetSouls(p: Progress, data: SoulsIslandData, now: number): Progress {
   const mine = new Set(data.souls.map(String))
-  return {
+  const next = {
     ...p,
     souls: Object.fromEntries(Object.entries(p.souls).filter(([id]) => !mine.has(id))),
   }
+  forget(
+    next,
+    'souls',
+    Object.keys(p.souls).filter((id) => mine.has(id)),
+    now,
+  )
+  return next
 }
 
 export interface SoulsLegacyInput {
