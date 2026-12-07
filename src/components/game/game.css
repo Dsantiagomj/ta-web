@@ -27,15 +27,16 @@
   }
 }
 
-/* Los enlaces de la cabecera y de la prosa van subrayados: el color solo no basta. */
-:is(.qhead, .prose-guide, .guide-body, .torre__body)
+/* Los enlaces de la cabecera, de la ficha del logro o del Dofus y de la prosa van
+   subrayados: el color solo no basta, sobre todo con un título enlazado dentro de una frase. */
+:is(.qhead, .lsheet, .prose-guide, .guide-body, .torre__body)
   a:not(.coord, .video__link, [data-image-viewer]) {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
 
-:is(.qhead, .prose-guide, .guide-body, .torre__body)
+:is(.qhead, .lsheet, .prose-guide, .guide-body, .torre__body)
   a:not(.coord, .video__link, [data-image-viewer]):hover {
   text-decoration-thickness: 2px;
 }
