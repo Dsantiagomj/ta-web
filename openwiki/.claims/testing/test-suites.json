@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:852d55c8e60a79c88fd36715559250aa20fd585411f425bcaa26034928766afd",
+  "pageVersion": "sha256:fc3ef28899e5ec3459a5f3f65a6a64d2c833177962ce166cb77fdd86912ba30f",
   "claims": [
     {
       "id": "claim_764b0485963845c99d60b85472ceccba",
@@ -1362,15 +1362,15 @@
     },
     {
       "id": "claim_e973fe3edb7140f590e2c5c353327929",
-      "statement": "The railway-config unit test also checks the Postgres 17 service in both environments, the web's DATABASE_URL reference without DATABASE_URL_DIRECT, and the production db-backup cron, running its cleanup command on dump files in a temporary folder.",
+      "statement": "The railway-config unit test also checks the Postgres 17 service in both environments, sleeping in dev and never in production, the web's DATABASE_URL reference without DATABASE_URL_DIRECT, and the production db-backup cron, running its cleanup command on dump files in a temporary folder.",
       "evidence": [
         {
           "resource": "repo://tests/unit/railway-config.test.ts#L107-L119",
           "version": "repo-lines-v1:sha256:1a2354bef902c0d4a2f7713b223277d1a58afbefd149a98cef17767e9a9aefe6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyY2QxNDFmYzhlMmMwOGE5YThmOTA5NzdiNjFiMDk2Y2JkYmZiMmIzM2NmYzJjZTE4MzBjN2NiOGUxOWMxYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDE3OGNjMzZiMmMyZDRiNmY5ZmY1OWY0Nzk0M2UzNDJhMzY3ZmU5YzVlMGY3Y2ExMzc1ZjA1NzM2MzZkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlNzU1OTcyNzNiNjlkOGQyODAzYmU4NjcyNzdkMzk5ZTJlNDFlYjFmNzQ4OGFlZDljMGI3YzI2ZGFhMTUyMjEifQ"
         },
         {
-          "resource": "repo://tests/unit/railway-config.test.ts#L292-L393",
-          "version": "repo-lines-v1:sha256:18bb7566a7ea46029ce147c89b71adc6e21d933e86ab30437e389bfe04ca9e11:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1ZWRlZjQwMGYzNWIyNGI0MDU3NzY1ZmMyOWZiMTM0MWJmOTQxNmY4OWEyYWY5OTc3YTBhYjM4ODI5NjA1ZTRjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZWYwYjlkYzJiNWUxYjlhYmVjYmYyZjEwMTVhNDUyM2NiMmE3NTFlZWQ4MjQ0MmEwYTcwODgwZmZjYWY5YmZmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://tests/unit/railway-config.test.ts#L292-L404",
+          "version": "repo-lines-v1:sha256:e309d769505715688b2d669e80093e10d4d6f326cf77dd1ef16bb781ab60605b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1ZWRlZjQwMGYzNWIyNGI0MDU3NzY1ZmMyOWZiMTM0MWJmOTQxNmY4OWEyYWY5OTc3YTBhYjM4ODI5NjA1ZTRjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZWYwYjlkYzJiNWUxYjlhYmVjYmYyZjEwMTVhNDUyM2NiMmE3NTFlZWQ4MjQ0MmEwYTcwODgwZmZjYWY5YmZmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -1383,10 +1383,32 @@
           "version": "repo-lines-v1:sha256:bf72f71054b4591d39a12f65f12bc6c798635ecfe5080d59fd30f4603b579d9e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwYWQ0NzRjNmY4NjZjMDdjMTRhN2NlNmMwZDVjZjg4NjA4MmE4YTBmMThmYjkyNjE0ZGE2YjA5N2MwNGJhY2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxOTFjOWQyMDhkMzg5ODEzMjNiMTM5ZDBmYjc4ODA2NGI3OGEwZWJlMTMyODA0MDEwNTM3ZTM2YTA0ZTMyNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_21ac4674796041fb95561c189931cc89",
+      "statement": "Unit tests pin that a single-Dofus checklist gets its Dofus road in the progress strip but not in the header, that the road UI still lights the strip without a header road, and that a «Necesitarás» note repeating a shown item with its quantity is left out of the guide header.",
+      "evidence": [
+        {
+          "resource": "repo://tests/unit/checklist-components.test.tsx#L556-L566",
+          "version": "repo-lines-v1:sha256:b76e5ca0e5cd3c79cd996ba70c3c63b6018e21131ac8943d7269cfc86faec082:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiYTdlYTc0ZWRkZTcxYzkyYTNiM2Y1YzZlNDA4NWM0N2E1ZmM2MjdlZjI0NmJlYmFiZGYyZmQzMzRkMTk1MjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNGQyM2Y3NTJiZjdmOGMxZDA3NDQ1MjhjZjIwZWMxOTYxYWIwYjc0N2E4ODBmZjRiNDMwYjY0M2Q0YWJlZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/checklist-page.test.ts#L1803-L1825",
+          "version": "repo-lines-v1:sha256:42c409f0283056e003362c5089bcf287040be02671ce0c4dc7717fb2e4c77ccd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjZDE2M2EzYTkxMGZmMzRlNzNjMWYxMDQ4ODZlZDc3YjQ0NGMwMzIwNWQ3YjU4M2QzYTYyNjRhNzMxYzNlN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkMTU3MTM1NmMyNGIyYzk1MDU3N2M3ZmZlNjQyMDI1MTY3ZDdjY2M2ZjMyZWE5MDEzYzNmMWNmMzc1MmNhMGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0Mjk5N2MxNmY2NjQzNmI0YmM5NDVmMjkyMDg2Y2NjYzQ3ZjliNGVlNWJlMDZmYjE0NWNiYjQ5Mzc1YTBjNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4ZDY2MWM3N2U2ZmJhZjMwN2NjYjBiZDYxZDNiY2ZiMGJhZmUwNTgyZDA5N2NjMjA0MTBkNjVhYzQzMmI0ZmMifQ"
+        },
+        {
+          "resource": "repo://tests/unit/checklist-road-ui.test.tsx#L62-L63",
+          "version": "repo-lines-v1:sha256:32c5f2d71da92db4f737a9c458ab2e027fac661e9c11ef3c701653518437c3ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjA2ZDdjY2RiYzU0MDExZWQyOTE0MjMzZGJhNjRiMjAzMzgwYjUzNTdjZGExMzgwNjI5OTk0Nzk5NzQ0ZDc0MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTAxODA3NTY1MGUxYzNjYTM4MjYzZjQ1MWI0MjliMzM5ZDFmNDRkNDg4ZmZjNTk0MGYyMjZlOTM1ODVhODk2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDU4ZmEyZWU5NGZhYjlhMGJmYzBiYmFlYWIwMGUzYzYwOGM4NzM1OGIxNTcxODNjYjZhOWQ4ZmI0ZmNhMTM2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmY5MjlhODJmM2Y2MTcxN2Y2YzkwMGRhZDNmZDBkZjQwMzY4NjkyNDRmYmNkZmM4MzdmYzg0YTUwZjIyMzJhZCJ9"
+        },
+        {
+          "resource": "repo://tests/unit/guide-page-data.test.ts#L221-L247",
+          "version": "repo-lines-v1:sha256:5bbe6f8653aa927d7764cc1892d7c3a98c014e670dcca2b2b0ff1d64d3003810:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MWI2MzUzNmY0ZmQyOGU3ODI1ZGU3NmZjMzViNTBmNGU4MDIxZTg4NTQyYmYyNjZiNjIyMjU0YTI1NWYzOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MzdkYzdhZWIyMDcwNzk1NTRlYTdiMDY1MzQ2OGY0Nzk5MjY2ZjE5Njc0ZGM2NzU0YTgwOGJiODc1YzIyYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1YzRjMzk1NWNkZDhlYmU1ZmY3MDg5YzY5YjBmODRlZDdkYmU5ZGRmYjk2YmRiMTAyMmJlMDAyZWQwMTIyZjAifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-06T11:02:59.513Z"
+    "at": "2026-12-07T11:10:17.831Z"
   }
 }

@@ -10,6 +10,8 @@ sources:
     resource: repo://src/components/checklist/progress-strings.ts
   - id: openwiki-source-7d0703f319f0f8dba577fd0a
     resource: repo://src/components/checklist/progress-ui.ts
+  - id: openwiki-source-3d2f7744bdd8a581e6cbd2c0
+    resource: repo://src/components/checklist/road-ui.ts
   - id: openwiki-source-d6f80588b0c529412fb9c0ec
     resource: repo://src/components/checklist/souls-ui.ts
   - id: openwiki-source-0cb986b9dee2806b719ee720
@@ -40,10 +42,12 @@ sources:
     resource: repo://tests/unit/checklist-progress-todos.test.ts
   - id: openwiki-source-55947691b7d12812838f6571
     resource: repo://tests/unit/checklist-progress.test.ts
-generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
+  - id: openwiki-source-61555a7ba595ee970c5606d9
+    resource: repo://tests/unit/checklist-road-ui.test.tsx
+generated: { by: "claude-code", at: "2026-12-07T11:10:17.831Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-06T11:02:59.513Z
+    at: 2026-12-07T11:10:17.831Z
 ---
 
 # Checklist progress engine
@@ -83,7 +87,7 @@ Every entry carries a time (`at`), so it can one day merge with server-side prog
 
 **Other tabs.** `progress-ui` listens to the `storage` event, so what another tab saves (another checklist) appears without a reload.
 
-**The Dofus road.** On a checklist with a Dofus road (the rush), every render also repaints the road through `startRoad` (`road-ui.ts`, see [Checklist page](checklist-page.md#the-dofus-road)). Only a render caused by the visitor's own tick animates it; the first paint and a change from another tab do not.
+**The Dofus road.** On a checklist with a Dofus road (any checklist whose steps give Dofus), every render also repaints the road through `startRoad` (`road-ui.ts`, see [Checklist page](checklist-page.md#the-dofus-road)): the strip on every such checklist, the header only on the rush, the one checklist that carries the road there. Only a render caused by the visitor's own tick animates it; the first paint and a change from another tab do not.
 
 ## The engine
 

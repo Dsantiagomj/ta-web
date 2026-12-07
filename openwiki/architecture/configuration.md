@@ -72,10 +72,12 @@ sources:
     resource: repo://tests/integration/env.ts
   - id: openwiki-source-e73350ef868f2379d51909ed
     resource: repo://tests/unit/dofusdb-write-concurrency.test.ts
-generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
+  - id: openwiki-source-6d7290acd85912e8a5ebb6cc
+    resource: repo://tests/unit/railway-config.test.ts
+generated: { by: "claude-code", at: "2026-12-07T11:10:17.831Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-06T11:02:59.513Z
+    at: 2026-12-07T11:10:17.831Z
 ---
 
 # Environment configuration
@@ -164,7 +166,7 @@ Each group of variables has one small resolver function that takes an `env` reco
 
 `.railway/railway.ts` declares every Railway variable for the `web` service. Secrets use `preserve()`, which keeps the value already stored in Railway and never creates one, so secrets are entered in the Railway dashboard. `DATABASE_URL` is not a secret to enter: it is a reference to the `Postgres` service of the same project, reached over the private network, and with no pooler in front migrations use it too. A variable missing from this file is deleted by `railway config apply`, so any new Railway variable must be declared here first. The file sets `APP_ENV=dev` only for `dev`, and `GIT_COMMIT_SHA`, `APP_VERSION`, `UMAMI_HOST` and `UMAMI_WEBSITE_ID` only for `production`. Both environments set `RAILPACK_NODE_VERSION` and `MALLOC_ARENA_MAX=2`: glibc creates up to eight malloc arenas per core and does not return what is left loose in each, and the Next process took 970 MB with a 160-310 MB heap. The web service starts Next with `node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start`, the same options as `pnpm start` without pnpm kept alive as a parent process (see [Deployment](../operations/deployment.md)).
 
-The `web` service sets `sleepApplication` only in `dev`: dev sleeps after a few minutes without traffic and the first visit wakes it, which is also why dev has no uptime monitor.
+The `web` service sets `sleepApplication` only in `dev`: dev sleeps after a few minutes without traffic and the first visit wakes it, which is also why dev has no uptime monitor. Dev's `Postgres` sleeps with it: `database()` only takes the region as a deploy option, so the file spreads the database resource and adds `sleepApplication: dev` to its `deploy`. When dev `web` sleeps it closes its connections, and the next private-network connection wakes the database. Production's database never sleeps.
 
 Only `production` declares the `game-data` service; for `dev` the file returns the project with the web service alone, because dev reads the production bucket with a read-only token and cannot create media. `game-data` is the weekly `pnpm data:refresh --schedule` cron task. Its `DATABASE_URL` is the same reference to the `Postgres` service, and its other variables are references to the `web` service's (`PAYLOAD_SECRET`, the `S3_*` set, `MEDIA_BASE_URL`, `SENTRY_DSN` and `NEXT_PUBLIC_SITE_URL`), plus `RAILPACK_NODE_VERSION`, and `GIT_COMMIT_SHA` is a reference to the web's, so the task's Sentry errors carry the release commit. It needs no secret of its own. Production also declares the `db-backup` cron service, whose only variable is the same `DATABASE_URL` reference (see [Deployment](../operations/deployment.md)).
 
