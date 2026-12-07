@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:71d3adf80171cbc4361aa504bdee8d51a9c5f5659ce5ab9e10c928006ce70873",
+  "pageVersion": "sha256:89c0fa3776312812a3d34d84b8469d5aedfda7d79c3e93d534d56278cbec4aef",
   "claims": [
     {
       "id": "claim_37b13ecf9b5544928a36841765b9fae7",
@@ -405,10 +405,28 @@
           "version": "repo-lines-v1:sha256:6f0014e77766bbcb95548cf747878452ea73069321016d16860e39972e6f52a0:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDdlMDM5OWIyZDZmY2Y2YzZmNDQ5MzYxNjc5NTdjNTEyZjdkMTdiNmZmNjBmNDc1OTBjYmJmNjYxZDM5ZjNmOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTkwNDg2ODFiMTcwYTdjZTAzNWQ4YmM3NzI3YjFlNGUzMzUyZmJhMzE1ZjczYTFlODY1YjA2YjcxMWJhNDI1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjc0YmI4MjM2ZTIxMjM0MTIxNzMwNzZjM2M2MGY0MTk4MzhkMjE4NjcxMjk2MzQyZTMzODI5NjUxMzMyMzkwMCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_e2ec69502c2a4f9bbe0300f89251178a",
+      "statement": "startRoad returns a road UI whenever the page has road stops, and changes the header only when it carries the road (data-road-hero), so a single-Dofus checklist lights its strip while its header stays as rendered.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/road-ui.ts#L20-L26",
+          "version": "repo-lines-v1:sha256:0eb9ccc62fe6c208124c03c252ddeccfc0cf4fe9592f71f906b50405b5399871:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjBkNWJiM2ZmY2E5NjUwNWZiODk2ODYxYWEwYTJlMzliZmJhYjJkMjEwMzlmZGM1NTk1ODliMjcxNTExM2NhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDNiZWY2Yzk2YmM1M2JhOTViYmZlZTFkNzhlODkxNDYwNDIwNDJhMjIxNjhhNzQxNjQ2NzhlZjM5OGU1ZDY4NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjc4MjVhYjY3ZWE3ZmY3M2JkZThiN2U0ZDM5MzY4N2YxMGY5ZjZhMmE4NGUwNTlhMGU0NTM2MGQwMDliZGFjMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmRhMmI3ZWIyMTQ2YTIwMGUxMjRjMThlM2FhNjhiOGZkM2FmYmRiOTVlY2NmMDI4NWNlMzFhM2NjNjFhMDRhNiJ9"
+        },
+        {
+          "resource": "repo://src/components/checklist/road-ui.ts#L64-L76",
+          "version": "repo-lines-v1:sha256:7a10fa600f8f719f8c598038605dc511b78a56f981aff68c79066367e168845a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5Y2EzZmU2NjExYzJjYjg5N2M5Y2IxMmYzZmE3ZWY2MWY5MjY2OTI2ZmQzZGQ4NGI5MWFmOWE5MTU0YzY5MTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2OGQyMzliMWNkZGVmMTZmYWQ2Y2JkYzllY2I4NzE1NjJjNmNjYzkwZDVlYmRiNGU1YzM5MmFmMmM0NGU5ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1MzE2MTgxZTVhNWM2NjdjODYwZTNiNzE3Nzc0YjU5YTY5YTg3YTVjZmU3M2NhZjZkNTYxNzE4MjkxZjU0N2QifQ"
+        },
+        {
+          "resource": "repo://tests/unit/checklist-road-ui.test.tsx#L62-L63",
+          "version": "repo-lines-v1:sha256:32c5f2d71da92db4f737a9c458ab2e027fac661e9c11ef3c701653518437c3ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjA2ZDdjY2RiYzU0MDExZWQyOTE0MjMzZGJhNjRiMjAzMzgwYjUzNTdjZGExMzgwNjI5OTk0Nzk5NzQ0ZDc0MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTAxODA3NTY1MGUxYzNjYTM4MjYzZjQ1MWI0MjliMzM5ZDFmNDRkNDg4ZmZjNTk0MGYyMjZlOTM1ODVhODk2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDU4ZmEyZWU5NGZhYjlhMGJmYzBiYmFlYWIwMGUzYzYwOGM4NzM1OGIxNTcxODNjYjZhOWQ4ZmI0ZmNhMTM2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmY5MjlhODJmM2Y2MTcxN2Y2YzkwMGRhZDNmZDBkZjQwMzY4NjkyNDRmYmNkZmM4MzdmYzg0YTUwZjIyMzJhZCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-06T11:02:59.513Z"
+    "at": "2026-12-07T11:10:17.831Z"
   }
 }

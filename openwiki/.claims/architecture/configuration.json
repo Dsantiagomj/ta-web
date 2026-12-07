@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:89436f6f860d1080a317fa3565ec79bc204590642c934f76c6d31e59c12403de",
+  "pageVersion": "sha256:f60ac93d2db798f531c9697f4efdf17861bdc339ffa577bbb317d20db2667101",
   "claims": [
     {
       "id": "claim_42400d3df44b4e5298904441ab906a39",
@@ -81,7 +81,7 @@
           "version": "repo-lines-v1:sha256:ff9cada1a05785c5cdc0bde9fb055cb70023272589cb4ba22573210e3fc02f60:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDkzYzdlOGNmNWJiZjM2NTIzOWQ0ZjY0YmI4ZjBhY2IyYjhkMGQzMzIwNTIyMGMyODU2MjlkODhmYzE0NDA1OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzk5NTRiNjY1NWJiMzBjZmM0ODM5Y2I1YTk0MjY2ZWZiMTg1N2E0Y2UyYzQxOTNjMzI1ZmMyMDhmYjJkMmUyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWMyNDBiOTRkYWJjNjI4ZmNkZDJkMzYwZDhiMDUzYzUzYTUwNDY1MTU0MDY0ZjYxMWUwZjE0MThiMzE4MWJlZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDRjNDc2OTVjZmQ1ZjMzYThhZGE1OWI3OWYyNmNkMDg3ZTEwYzY5ZGQwMWY4M2IxOTIzMjQ0NDdhYWRhYjFmOCJ9"
         },
         {
-          "resource": "repo://.railway/railway.ts#L81-L117",
+          "resource": "repo://.railway/railway.ts#L85-L121",
           "version": "repo-lines-v1:sha256:1c680d8899c77d84028cfb9d37bcfaf2091ad1f041eeb38e568f0457425a571f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmZGZmMjA5OWRkMTY4OTJhZDc2MTg4ZmNkYTBkZjFkMzU1ODdhZmE3ZDc3NjE1ZDVhNDM3M2VjNmJmN2EwOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjZWY4NjRjZWIyODI0ZTkzNjE3MzZhZTA4MDg5YTQxMGEwZWUzMWNhYjRiMjBkY2UxNjNjODZjNGIwZjczZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjMjkwZjJmM2NlYjk2ZTAyZjhhNDQ5OTRkM2E5ODY2NzBkZjM5MzljNjQ1MzAxMzVmOTczNGJmM2FhYzIxYmYifQ"
         }
       ]
@@ -319,8 +319,8 @@
       "statement": "The game-data Railway service is declared only in production; its DATABASE_URL is a reference to the project's Postgres service and its Payload, storage, Sentry and site URL variables and GIT_COMMIT_SHA are references to the web service's variables, so it needs no secret of its own.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L122-L163",
-          "version": "repo-lines-v1:sha256:bc9c49e15fdeedc6072bed85767fe430888812689a694e0e56f035473d7078cf:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZWRjOGIwNTJlMjc5YTMyMWIxYzhlYjEyY2I1YmRlZWZmMzY0ODQ3YTVmM2MyYTdjMGI3NWI0ZDlhYzQ5MGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxMDRjZDgwMGFlNzI2MWRhMDQ3NTYxY2JkMTQxZjNjZGJiZmY4NDY3ZGI2ZDFlMjVjYzRhOWZiMGY1OGFiN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmOGMxYzljZTMzNGQ4NTgxYTExYzgxODE0ZjY2NjliNzdhOTE3Yzg0MDg2OTUwMzc0NTY5OWM2ZTM5MzRkNTIifQ"
+          "resource": "repo://.railway/railway.ts#L124-L167",
+          "version": "repo-lines-v1:sha256:d5ed26bd8692ef075363270ea3a56e8ae5e898b949914ea6bae6659c7a2da056:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MDdiZDRiNGZlOTBkMWZhOTdhNDNlMDNlOWQ3YTAyZGY4MDI1OGY0OTMxNWU5Mzg5OWUxNjIxYmQ1MjlhOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmOGMxYzljZTMzNGQ4NTgxYTExYzgxODE0ZjY2NjliNzdhOTE3Yzg0MDg2OTUwMzc0NTY5OWM2ZTM5MzRkNTIifQ"
         }
       ]
     },
@@ -339,7 +339,7 @@
       "statement": "umamiConfig returns null on the dev environment, when UMAMI_WEBSITE_ID is not a UUID, or when UMAMI_HOST is not an http(s) URL without credentials; Railway declares both Umami variables only in production.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L112-L116",
+          "resource": "repo://.railway/railway.ts#L116-L120",
           "version": "repo-lines-v1:sha256:7a6f901c26522f673b05dffc37b9bfcdc35e2f1d9655213ca5c21838fa4c72c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBiNmYzN2EzM2Q5YzVmNzJjZThkOTFjNDllN2JhZDA1YWNmMjNjMDU5Yzk3NzM4MTFjYjE1NTFmMzQzYTViMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjRiMzIzNDg2M2VjNzUxYjAwNDFjMzQ4OGUxNTVmZDUxMTUzNWRiMGIzMjhlNjFkYjhkNmNhMDAzNGYzNWRjMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWU3MDk2Y2UxZTEyN2ZmMDkwNmE4N2Q4MjgwY2M1Nzg0ODVlMWRjOWEwNjViMWU1ZDQ0ZDk4N2Q2MjViZmUxNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzQ1MmI1Yjk3YzUzYzE5MGM3ZjhmYmFiMDhlNGE3MmU2MzM5N2Q2MWE3MDczNmI0NTJiM2MxZGJhMDRlYzVlMyJ9"
         },
         {
@@ -367,7 +367,7 @@
       "statement": "The Railway web service sets sleepApplication only in dev, so dev sleeps without traffic and wakes on the first visit.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L75-L80",
+          "resource": "repo://.railway/railway.ts#L79-L84",
           "version": "repo-lines-v1:sha256:f3934876d827dc3653b33e392e89011b3adf52f244dac65912bc05acc98c1bfc:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUzMTdmYTI5NTBlYTVlNThmOTBmNDQ0YjlkZGZmMjlkNjQ3Yzc0N2E0MGMzOTZhOGVmOGQ3YzNiMjlkNjU2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzBkMjg3OGZkN2NkZDUzOWU0OTEyYzcxZThlNzkxZDhkMzNjMGQxZGJjMGEzNzcwYjEzYjcyZDBkODZlNDUzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTNhZjk2OGY5ZGNlYmFmNmYwZjgzODc1Njk3YTA4OTRkZTI0YzdkMzAxZDQxOThiODE5ZGVhZDM2ZWNiMTgxZiJ9"
         }
       ]
@@ -387,7 +387,7 @@
       "statement": "Railway sets MALLOC_ARENA_MAX=2 on the web service, and pnpm start sets it too, so glibc keeps at most two malloc arenas instead of holding freed memory in many.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L81-L88",
+          "resource": "repo://.railway/railway.ts#L85-L92",
           "version": "repo-lines-v1:sha256:55595ac1accda32d707e498fd38072d1842dbf88078dd7a5e96392ca35b4027d:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ZkZmYyMDk5ZGQxNjg5MmFkNzYxODhmY2RhMGRmMWQzNTU4N2FmYTdkNzc2MTVkNWE0MzczZWM2YmY3YTA5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWQwYWNiY2UzZTQwMDhlMmI0ZmU4YjM1NGY2ZWU3YzcwZTI2MjY2NWM4NWM0ODM3NDIxNDBlYmJlNjIyMzVlYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmNlZjg2NGNlYjI4MjRlOTM2MTczNmFlMDgwODlhNDEwYTBlZTMxY2FiNGIyMGRjZTE2M2M4NmM0YjBmNzNlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGU0NTEzYWE1NDEwMGRkNmE0ZDBjMjVlMjQ0ZmEwNDY3OTcxZDNmYzQ2NTk0MWUyYTFlZWFhYjgyZDExZmRjNiJ9"
         },
         {
@@ -415,14 +415,28 @@
       "statement": "Production declares a db-backup cron service whose only variable is DATABASE_URL as a reference to the project's Postgres service.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L165-L193",
-          "version": "repo-lines-v1:sha256:5453a34d3ce8d41cc6890a28f552692cdb356415cd4845568777420df02ac220:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhYWQ4MDc1MDc3MGZkOTc0ZmJhMWFjNDgxOTMxODk5NGI0NGRiNjg1NmNhMTQ4NTkyOTViYjVjMjBkNzUwYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://.railway/railway.ts#L169-L194",
+          "version": "repo-lines-v1:sha256:f13e1377fc725cb8d1cecee0110e5323df4fd8a6904faa715176aa478ca26b8e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhYWQ4MDc1MDc3MGZkOTc0ZmJhMWFjNDgxOTMxODk5NGI0NGRiNjg1NmNhMTQ4NTkyOTViYjVjMjBkNzUwYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhYzRiNzM3OGU1YjVjOTE1MzRmOWY0ZjQ0NDI3M2VjNWY2YzUwY2M2YmE0NThjNWI3YThkN2RlOWI0YTUyMjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_78fbf292c7144ed39da98fad31ff5a37",
+      "statement": "Dev's Railway Postgres also sets sleepApplication (added to the database resource's deploy because database() only accepts the region), so it sleeps with dev web and wakes on the next private-network connection; production's database never sleeps.",
+      "evidence": [
+        {
+          "resource": "repo://.railway/railway.ts#L41-L50",
+          "version": "repo-lines-v1:sha256:c26eaf8196a2d301628584e1c7e9dbf7f80e73f0955059d1929c392cdf09605f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNGI3NTM5ODk3YmNlYTQ5M2EzZDAyYTg2YWRmNzMyOTg3Y2M3ZmE4MmI3MDBhZjMwNTQzZWJhMDBhOWY4NTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZjczMWM3Y2NhYTM2OGQ4ODQzOGZkY2RkNThlZjI5ZjM0OTI5YjMyZDQ4NTc5M2FhMjRhZTEwN2E1NTM5MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3YTFlOTg5ZmUzMjYwZDJmZjI4ZmVhMmJlMWQ1MmQ1OTIyMDA1YmE5NGM0N2FlNmUxNTcxOTEzYWEwZjZmMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDliMmFiYWFkYWU4OWRiODQyMmExNWEyZDQ4YTQzZTM5NmI5NjJkYWNhMWRmYWUzMzFiNmFiOWQzNzFmMDMifQ"
+        },
+        {
+          "resource": "repo://tests/unit/railway-config.test.ts",
+          "version": "repo-file-v1:sha256:f7d6c0056f5199f474c955f7c5e43153d67849a143d4197615ad030e92eebbe8"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-06T11:02:59.513Z"
+    "at": "2026-12-07T11:10:17.831Z"
   }
 }

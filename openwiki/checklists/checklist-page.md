@@ -58,6 +58,8 @@ sources:
     resource: repo://src/lib/checklists/road.ts
   - id: openwiki-source-08cbe0247863351418b06e35
     resource: repo://src/lib/checklists/strings.ts
+  - id: openwiki-source-01f990e0303471b855257171
+    resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-fb8279296835a1a58ec3f427
     resource: repo://src/lib/site/legacy.ts
   - id: openwiki-source-8728a958dd5a79ae9c3ca846
@@ -70,12 +72,18 @@ sources:
     resource: repo://tests/integration/checklist-page-queries.test.ts
   - id: openwiki-source-32d243fc1b3c75f6d8fa3f97
     resource: repo://tests/unit/checklist-compact.test.ts
+  - id: openwiki-source-047e09f9b2ecbf06e4bdfa8e
+    resource: repo://tests/unit/checklist-components.test.tsx
+  - id: openwiki-source-3334082eaeaee281cc62905a
+    resource: repo://tests/unit/checklist-page.test.ts
   - id: openwiki-source-5725e0d36321b0c5eee90e65
     resource: repo://tests/unit/checklist-prerequisite-card.test.ts
-generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
+  - id: openwiki-source-61555a7ba595ee970c5606d9
+    resource: repo://tests/unit/checklist-road-ui.test.tsx
+generated: { by: "claude-code", at: "2026-12-07T11:59:46.554Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-06T11:02:59.513Z
+    at: 2026-12-07T11:59:46.554Z
 ---
 
 # Checklist page
@@ -104,7 +112,7 @@ Before storing, `readPublishedChecklist` passes the result through `warnNearCach
 
 Both branches return through `compactChecklistData` (`src/lib/checklists/compact.ts`), which keeps the same shape but drops what the page never renders: every populated Media document is cut to its id, alt text, URL, size and the image sizes that have a file (what `mediaImageAsset` reads); an empty Torre correction is removed; `importSnapshot` is left out; the quests of a «Necesitarás» row are kept only by id; and the quests a step stops in keep only the kind and text of their objectives. The achievement icons of the prerequisites are cut like any other Media. Next does not store an `unstable_cache` entry over 2 MB and keeps serving the old one, and with whole Media documents repeated on every item, boss, banner and NPC the progression checklist reached 2.9 MB. `tests/unit/checklist-compact.test.ts` builds a 300-step checklist and fails when the compacted data passes 1.5 MB (three quarters of the limit) or when the page renders differently from the full data.
 
-The tag is expired by the hooks of `checklists`, `quest-guides`, `achievement-pages`, `dofus-guides` and `media` (`src/collections/revalidate-guides.ts`). Quests and subareas change only through `pnpm data:refresh`, outside the request that renders the page, so they show within the 10-minute `revalidate`.
+The tag is expired by the hooks of `checklists`, `quest-guides`, `achievement-pages`, `dofus-guides` and `media` (`src/collections/revalidate-guides.ts`). Quests and subareas change only through `pnpm data:refresh`, outside the request that renders the page, so they show within the one-day `revalidate` (`CHECKLISTS_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`) or at the next deploy.
 
 Game records go through `shown` (`src/lib/checklists/relations.ts`): Torre's correction wins and a record he hid is left out; a hidden item drops out of «Necesitarás» (see [Torre corrections to DofusDB data](../data/torre-corrections.md)). A step figure shows Torre's uploaded image before the NPC's render, and its `name` before the NPC's name or the image's alt text.
 
@@ -125,12 +133,12 @@ A checklist page uses no item hues (the theme hues that tint lists on guide, ach
 
 ### The Dofus road
 
-A checklist without a Dofus guide (the rush) gets a `road`: the steps whose `dofus` field names Dofus guides, in order, each with the Dofus's name, color, egg and, when the guide is published, its link. A draft guide reaches a visitor unpopulated, so it is left out.
+Every checklist whose steps give Dofus gets a `road`: the steps whose `dofus` field names Dofus guides, in order, each with the Dofus's name, color, egg and, when the guide is published, its link. A draft guide reaches a visitor unpopulated, so it is left out. Only a checklist without a Dofus guide (the rush, which gives every Dofus) also gets `roadInHeader`; a checklist of a single Dofus (the Silvestre's twelve, the Nebuloso's Dofus de los vigilantes) keeps its one egg in the header and shows its steps' Dofus only in the strip (`DESIGN.md`, Dofus checklist).
 
-- `ChecklistHeader` renders one egg and one «Siguiente Dofus: …, en el paso N.» line per road stop, all hidden but the first, plus a «Camino terminado» line.
-- `RoadRow` renders «Dofus del camino» at the end of the progress strip: every road stop as a link to its step, with its eggs.
+- `ChecklistHeader` renders the road only when `roadInHeader` is set: one egg and one «Siguiente Dofus: …, en el paso N.» line per road stop, all hidden but the first, plus a «Camino terminado» line. Otherwise it renders the checklist's own egg.
+- `RoadRow` renders «Dofus del camino» at the end of the progress strip for any checklist with a road: every road stop as a link to its step, with its eggs.
 
-`startRoad` (`src/components/checklist/road-ui.ts`), started by the progress island, paints both from the saved progress: it marks done and next stops in the strip and shows in the header the first Dofus whose step is not done (`roadState` in `src/lib/checklists/road.ts`), or the last one lit once all are done. When a tick completes the header's Dofus, its egg lights and flashes and the next one enters after 900 ms; with reduced motion the change is immediate. A checklist with a Dofus guide has no road.
+`startRoad` (`src/components/checklist/road-ui.ts`), started by the progress island, paints both from the saved progress: it marks done and next stops in the strip and, when the header carries the road (`data-road-hero`, the rush only), shows there the first Dofus whose step is not done (`roadState` in `src/lib/checklists/road.ts`), or the last one lit once all are done. When a tick completes the header's Dofus, its egg lights and flashes and the next one enters after 900 ms; with reduced motion the change is immediate. On a single-Dofus checklist the strip lights the same way and the header does not change. A checklist whose steps give no Dofus has no road and `startRoad` returns null.
 
 ### Sections of the step list
 

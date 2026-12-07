@@ -114,15 +114,15 @@ sources:
     resource: repo://tests/unit/migration-needs-group-select.test.ts
   - id: openwiki-source-6d7290acd85912e8a5ebb6cc
     resource: repo://tests/unit/railway-config.test.ts
-generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
+generated: { by: "claude-code", at: "2026-12-07T11:10:17.831Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-06T11:02:59.513Z
+    at: 2026-12-07T11:10:17.831Z
 ---
 
 # Database and migrations
 
-The app uses Postgres through Payload's Postgres adapter. Deployed environments use a Postgres 17 service (`Postgres`, image `postgres-ssl:17`) in the same Railway project as the web, declared in `.railway/railway.ts` and reached over the private network; until 2026-12-04 the database was on Neon. Local development and tests use an embedded Postgres 17 started by `pnpm db:dev`, with no Docker and no system install. Our own tables through Drizzle (member progress) are planned and do not exist yet.
+The app uses Postgres through Payload's Postgres adapter. Deployed environments use a Postgres 17 service (`Postgres`, image `postgres-ssl:17`) in the same Railway project as the web, declared in `.railway/railway.ts` and reached over the private network; until 2026-12-04 the database was on Neon. Dev's database sleeps with dev `web` (Railway's `sleepApplication`, added to the database resource's `deploy` because `database()` only takes the region as a deploy option): when dev `web` sleeps it closes its connections, and the next private-network connection wakes the database. Production's database never sleeps. Local development and tests use an embedded Postgres 17 started by `pnpm db:dev`, with no Docker and no system install. Our own tables through Drizzle (member progress) are planned and do not exist yet.
 
 ## Connection resolution
 

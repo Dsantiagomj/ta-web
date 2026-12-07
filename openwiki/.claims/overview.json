@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3078c02e3810b56e6e86429d8d4b560b4c86c3fdc4e3dbcf4fda4b09a5b737dd",
+  "pageVersion": "sha256:754b6cf9953a26f951793f015da66ab655e9b7b716eb3aeaba8eed8d1c2f8fcf",
   "claims": [
     {
       "id": "claim_46a7ecf7c01f4151af666d14fb666d91",
@@ -67,8 +67,8 @@
       "statement": "Railway runs one web service in two environments, dev and production, from the same build.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L26-L58",
-          "version": "repo-lines-v1:sha256:3e26f1f494343fbb81de2fe3814bb95db3aae17e0edfbc00f9400bb9860e3116:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMWU2NGViYmJmODMxNGRjMzNmMGExMDVhYTFmM2U1ODcxY2QyOWRlYzEzNTg0NTlhZjEyMmIxMGZhMGZmYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMjEzYzdlMjAxOWY4ZWM5YzhhNTFlOGRjODk1YzZmODY3OTY2MjUzMjdlY2NhMmYwNjdkYzY4OThhYzgyODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5MmRlNDQ0NTE3MTM5NDU3ZjA3Zjc1Y2Q0NWMyMWQ2ODdjYTAzNTM1ZWJiZGY2Mzk0MGYzYmExZTM0NjJhZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwYjg0OGEyNjgwZWNiM2RmMTgwYjVlNGI5NzNhOWIxM2NlMGQ4MjVlZTIyZDNhODljY2JmOTUyZjRkZWY4M2QifQ"
+          "resource": "repo://.railway/railway.ts#L26-L62",
+          "version": "repo-lines-v1:sha256:7e8eb562e945475f0cde8f85291822076dde17fb53630bfa6923a0ad9ee9021e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMWU2NGViYmJmODMxNGRjMzNmMGExMDVhYTFmM2U1ODcxY2QyOWRlYzEzNTg0NTlhZjEyMmIxMGZhMGZmYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMjEzYzdlMjAxOWY4ZWM5YzhhNTFlOGRjODk1YzZmODY3OTY2MjUzMjdlY2NhMmYwNjdkYzY4OThhYzgyODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5MmRlNDQ0NTE3MTM5NDU3ZjA3Zjc1Y2Q0NWMyMWQ2ODdjYTAzNTM1ZWJiZGY2Mzk0MGYzYmExZTM0NjJhZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwYjg0OGEyNjgwZWNiM2RmMTgwYjVlNGI5NzNhOWIxM2NlMGQ4MjVlZTIyZDNhODljY2JmOTUyZjRkZWY4M2QifQ"
         }
       ]
     },
@@ -463,7 +463,7 @@
       "statement": "The game data refresh also runs as a weekly Railway cron service in production, every Wednesday at 06:00 UTC with pnpm data:refresh --schedule, and a failed run is not retried automatically.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L120-L163",
+          "resource": "repo://.railway/railway.ts#L124-L167",
           "version": "repo-lines-v1:sha256:d5ed26bd8692ef075363270ea3a56e8ae5e898b949914ea6bae6659c7a2da056:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MDdiZDRiNGZlOTBkMWZhOTdhNDNlMDNlOWQ3YTAyZGY4MDI1OGY0OTMxNWU5Mzg5OWUxNjIxYmQ1MjlhOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmOGMxYzljZTMzNGQ4NTgxYTExYzgxODE0ZjY2NjliNzdhOTE3Yzg0MDg2OTUwMzc0NTY5OWM2ZTM5MzRkNTIifQ"
         }
       ]
@@ -623,18 +623,32 @@
       "statement": "Each Railway environment has its own Postgres 17 service next to the web, and production also runs a weekly game-data cron service and a daily db-backup cron service that keeps pg_dump copies on its own volume.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L120-L192",
+          "resource": "repo://.railway/railway.ts#L124-L196",
           "version": "repo-lines-v1:sha256:9663a50036f5fdf611c2c0da8364caa30c3c3b1052d181309eb896a9254d147a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MDdiZDRiNGZlOTBkMWZhOTdhNDNlMDNlOWQ3YTAyZGY4MDI1OGY0OTMxNWU5Mzg5OWUxNjIxYmQ1MjlhOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MmM5ZjkzZDdmYjNhZjQyYzNmMWQyNmQyNzI1ZjEzZDhkZGM0MzllZGNiNGI2MGFkMjM2MTRkMGZjYTNkMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUifQ"
         },
         {
-          "resource": "repo://.railway/railway.ts#L37-L46",
-          "version": "repo-lines-v1:sha256:8be0b3a51d41e698ae17ac3152585f745f43ac1b10194e1dd1897ed9574c84c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMWMwZmRhMmVkYTQ0ZjZkN2MwNDE1ZDBkYWM0NzI1YzY5Njk2Y2VjMjhmOWIzYjAxNTliNjlmNzk0YjQ4NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNzE1Y2RhNWVjNDEwNjlmMTAxY2JjNDk0OTI2NDMxZTkwNDgwNWNhNjA1NTZlMGM3ZGIxOGJmMjhiM2NkNTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDliMmFiYWFkYWU4OWRiODQyMmExNWEyZDQ4YTQzZTM5NmI5NjJkYWNhMWRmYWUzMzFiNmFiOWQzNzFmMDMifQ"
+          "resource": "repo://.railway/railway.ts#L37-L50",
+          "version": "repo-lines-v1:sha256:6c0bc37cafde991e0f960427c4cf3f1af950d9dc0a56cec806399ce59ad17d34:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMWMwZmRhMmVkYTQ0ZjZkN2MwNDE1ZDBkYWM0NzI1YzY5Njk2Y2VjMjhmOWIzYjAxNTliNjlmNzk0YjQ4NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZjczMWM3Y2NhYTM2OGQ4ODQzOGZkY2RkNThlZjI5ZjM0OTI5YjMyZDQ4NTc5M2FhMjRhZTEwN2E1NTM5MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNzE1Y2RhNWVjNDEwNjlmMTAxY2JjNDk0OTI2NDMxZTkwNDgwNWNhNjA1NTZlMGM3ZGIxOGJmMjhiM2NkNTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDliMmFiYWFkYWU4OWRiODQyMmExNWEyZDQ4YTQzZTM5NmI5NjJkYWNhMWRmYWUzMzFiNmFiOWQzNzFmMDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6f07a69bbfe640bb908d5a6f3ed5df24",
+      "statement": "In dev both the web service and its Postgres set sleepApplication, so they sleep without traffic; in production neither sleeps.",
+      "evidence": [
+        {
+          "resource": "repo://.railway/railway.ts#L47-L50",
+          "version": "repo-lines-v1:sha256:1ed02dee130ab43e0682e896186098897385710f6c7af3688bc52aec9f9b13d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzZlODJhNmViMGRhYjVkYjRmN2EzNWZhMzYzNWE4NTMyNDJiNzY2MjkxZTAxMWFmYWNiODc0ODc4MjI5OTU0MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRmNzMxYzdjY2FhMzY4ZDg4NDM4ZmRjZGQ1OGVmMjlmMzQ5MjliMzJkNDg1NzkzYWEyNGFlMTA3YTU1MzkzOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDI4NmYyY2JmNTk3ZmQxNDEyNDNiZWI0ZGY2NTBkYzc4MWFmMTdlZjJhZDA1NjQwMWQ0NGNiNTFmMTE3ODY1MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGE0OWIyYWJhYWRhZTg5ZGI4NDIyYTE1YTJkNDhhNDNlMzk2Yjk2MmRhY2ExZGZhZTMzMWI2YWI5ZDM3MWYwMyJ9"
+        },
+        {
+          "resource": "repo://.railway/railway.ts#L80-L83",
+          "version": "repo-lines-v1:sha256:0c65ed35ef21aebb7377eb9c478c84f3a0debd639dd5b5ca88e9af77c46838e2:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGZlYTQ4NWY3ZThmYWUxZjYzZDk0YWM4OWU1ZjRlMGNhYmQxNjIwNmFjYjVhOWM0NDZhN2IwNjQ0MmRjNzE1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q2MTA5OTEzOTM3MDRjNmM1YWZlYWFlYTdmZTBiZmM5OTU3ZThkZDdlN2VjYWQwYzk3N2JiMjdmNWRjM2I0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjk4NDA2MmQxYmNlMTlhOGYxODJiZDExZDZkMDdiZDBiZWUyYzhkMDA4NmQ4Y2QwODdhZDU0MTJiYzhkZWFhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWFhMzMzYzE0ZjE0MmY0OGJjNDE4NzJiZTQ2YzQ3MjZjM2NmYTgwMGJlZmY3YjgwOGQ1YmYyYTkwYzdjYzJjMyJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-06T11:02:59.513Z"
+    "at": "2026-12-07T11:10:17.831Z"
   }
 }

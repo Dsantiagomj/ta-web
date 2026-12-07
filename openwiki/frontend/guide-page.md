@@ -8,8 +8,12 @@ sources:
     resource: repo://src/app/(frontend)/%5Bslug%5D/data.ts
   - id: openwiki-source-57a1bcccb8c49e3210958ed7
     resource: repo://src/app/(frontend)/%5Bslug%5D/LivePreviewRefresh.tsx
+  - id: openwiki-source-cb49e3c4d1015b8673e71275
+    resource: repo://src/app/(frontend)/%5Bslug%5D/page.tsx
   - id: openwiki-source-04ac5a05fe6bcbe380470ddf
     resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
+  - id: openwiki-source-7a2845694b67f1018000b585
+    resource: repo://src/app/(frontend)/layout.tsx
   - id: openwiki-source-55e66e24d582261478c4f2e5
     resource: repo://src/app/(frontend)/PreviewBar.tsx
   - id: openwiki-source-4bc03cfbb356f5cb5b290aa6
@@ -56,10 +60,10 @@ sources:
     resource: repo://tests/unit/revalidate-guides.test.ts
   - id: openwiki-source-8ee204bac961797c52d4814a
     resource: repo://tests/unit/shot-coordinates.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-07T11:59:46.554Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-07T11:59:46.554Z
 ---
 
 # Public quest guide page
@@ -102,7 +106,7 @@ An unknown slug, an unpublished guide and a malformed slug all end in `notFound(
 
 ## Caching and revalidation
 
-The frontend layout reads the mode cookie, so every guide page is rendered per request. What is cached is the guide data read from Postgres: `readPublishedGuide` is an `unstable_cache` entry tagged `guide-pages` (`GUIDE_PAGES_TAG`), with `revalidate` set to `GUIDE_PAGES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`: one day, like the rest of the data cache.
+The frontend layout never reads the request's cookies: it always renders the default theme and mode, and a `<head>` script applies the visitor's theme and mode before paint. So the guide route is ISR (`revalidate = 3600`): each page is generated once and stored, regenerated at most every hour or when a save expires its tags. Under it, what is cached is the guide data read from Postgres: `readPublishedGuide` is an `unstable_cache` entry tagged `guide-pages` (`GUIDE_PAGES_TAG`), with `revalidate` set to `GUIDE_PAGES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`: one day, like the rest of the data cache.
 
 - **Saves from the panel.** `quest-guides` and `media` run their `afterChange` and `afterDelete` hooks, which call `revalidateTag('guide-pages', { expire: 0 })` and the same for `achievement-pages`, `dofus-guides`, `checklists` and `pages`, since achievement pages, Dofus guides and checklists link the published guides and a media file can be a screenshot on a standalone page. `achievement-pages` and `achievement-groups` expire all four too, because a guide shows its achievement page in its breadcrumb and "Misión 2 de 3". A saved or deleted Dofus guide expires `guide-pages` and `checklists` as well as its own tag: every page's menu lists the published Dofus, and a checklist takes its egg, color and breadcrumb from its Dofus guide. A saved or deleted checklist expires `checklists` and `dofus-guides`, since a Dofus guide links its published checklist. The next visit reads what is published. Drafts revalidate too: it is cheap and covers unpublishing. Media is included because guides render each image's alt text and size.
 - **Game data.** `revalidateGameData` expires `guide-pages`, `achievement-pages`, `dofus-guides` and `checklists`, the pages that show quest, item, monster, NPC, achievement and dungeon names, levels and images. A Torre correction saved in the panel calls it from its `afterChange` hook only when the request has a user, so the DofusDB refresh script, which writes thousands of records, expires nothing per record; «Traer ahora» calls it once when the run ends (see [DofusDB refresh](../data/dofusdb-refresh.md) and [Torre corrections](../data/torre-corrections.md)).
@@ -120,7 +124,7 @@ The frontend layout reads the mode cookie, so every guide page is rendered per r
 - **Subtitle.** The zone (the guide's `summary.zone` when Torre wrote one, else the quest's), the level (`guideLevel`: the guide's `summary.level`, else the linked quest's `levelMin` with Torre's correction) and "Misión k de n". `place` is the quest's row and the row count in its achievement page, counted as Torre counts them (a class quest with alternatives is one); without an achievement page, the DofusDB position and total stored on the quest. The subtitle has no link: the achievement page is in the breadcrumb above the title.
 - **Quest giver.** The name is the guide's `summary.startNpc`, else the NPC's name (with Torre's correction); the start coordinates come from `startX` and `startY`. They go in the «Empieza con» start line under the subtitle whether or not the NPC has a render. The render column appears only when the NPC has a right-facing render; the left-facing one is used on phones when it exists.
 - **Prerrequisitos.** One row per line of `summary.prerequisites`, without the final full stop. A line that matches a prerequisite quest's name (ignoring accents, case and punctuation) gets the quest icon, and a link to that quest's guide when one is published.
-- **Necesitarás.** The `summary.needs.items` list without quest items (supertype 14), plus one row per line of the notes. A note such as "1 x Combate (solo)" shows the quantity apart in bold, and a note about a fight gets the combat icon. A dungeon note (one that says «mazmorra») gets the boss of the dungeon it names, or the generic dungeon icon when it names no single one, as in «Necesitarás en total» on an achievement page: the loader reads the boss images for `guideDungeonNotes(guide)` with `readDungeonBosses`, using the dungeons Torre picked in this guide first and matching by name otherwise. A hidden item (Torre's correction) is left out. The note parsing (`needNote`, `rowText`) lives in `src/lib/guides/need-notes.ts`, pure code shared with the achievement page and the panel.
+- **Necesitarás.** The `summary.needs.items` list without quest items (supertype 14), plus one row per line of the notes. A note such as "1 x Combate (solo)" shows the quantity apart in bold, and a note about a fight gets the combat icon. A dungeon note (one that says «mazmorra») gets the boss of the dungeon it names, or the generic dungeon icon when it names no single one, as in «Necesitarás en total» on an achievement page: the loader reads the boss images for `guideDungeonNotes(guide)` with `readDungeonBosses`, using the dungeons Torre picked in this guide first and matching by name otherwise. A hidden item (Torre's correction) is left out. A note that repeats a shown item with the same quantity («1 x Dofus esmeralda.» next to the Dofus Esmeralda icon row) is dropped, because the import copied Torre's text and DofusDB brings the same items: the names are compared with `needKey` (no accents, case or extra spaces), and a note with a different quantity, without a quantity, or naming an item not shown (a quest item) stays. The note parsing (`needNote`, `rowText`) lives in `src/lib/guides/need-notes.ts`, pure code shared with the achievement page and the panel.
 - **Recompensas.** Torre's reward fields win over the linked quest's, field by field (a `0` removes a figure); see [Quest guide rewards](../data/guide-rewards.md). With two or more level tiers (his, or DofusDB's when he wrote none), the header shows one row per tier instead of loose figures. Otherwise: the XP as a range from the minimum to the XP when the minimum is lower, otherwise one figure (his XP goes only with his own minimum); kamas; and the reward items, his in his order or DofusDB's reversed into Torre's order, in the rewards bag; plus his «Otras recompensas» lines. A reward row whose item is missing (deleted, or not populated) or hidden by Torre is left out instead of breaking the page (`shownItems`). With nothing in fields or from DofusDB, the lines Torre wrote in `summary.rewards`.
 - **Item and monster icons.** `gameItem` uses the item's or monster's imported `image` from Media when the refresh has imported it; otherwise the well stays empty.
 
@@ -173,7 +177,7 @@ There is no draft mode and no exit route: leaving the preview is just opening th
 
 ## Tests
 
-- `tests/unit/guide-page-data.test.ts` covers `guideLevel`, `questHeaderProps` (subtitle parts with "Misión k de n" from the achievement page or DofusDB, the giver's renders and name, prerequisite rows and links, needs items and notes, the XP range, Torre's zone, level and rewards winning field by field, a 0 removing a figure, level tiers, Torre's reward lines as a fallback), `questGiverId`, `prerequisiteQuestIds`, `guideContent` with and without steps (order, loose blocks, fight blocks, image priority in document order, skipped images, video titles, `srcset`), `nextQuestCard` and `guideSeo`.
+- `tests/unit/guide-page-data.test.ts` covers `guideLevel`, `questHeaderProps` (subtitle parts with "Misión k de n" from the achievement page or DofusDB, the giver's renders and name, prerequisite rows and links, needs items and notes, a note repeating an item with its quantity left out, the XP range, Torre's zone, level and rewards winning field by field, a 0 removing a figure, level tiers, Torre's reward lines as a fallback), `questGiverId`, `prerequisiteQuestIds`, `guideContent` with and without steps (order, loose blocks, fight blocks, image priority in document order, skipped images, video titles, `srcset`), `nextQuestCard` and `guideSeo`.
 - `tests/unit/guide-step-nav.test.ts` covers stable anchors and the pin rule.
 - `tests/unit/guide-slug.test.ts`, `tests/unit/guide-preview.test.ts` and `tests/unit/revalidate-guides.test.ts` cover reserved slugs, preview URLs and origins, and the revalidation hooks.
 - `tests/integration/guide-page-queries.test.ts` runs the queries against Postgres: the published guide with its quest and rewards populated; no draft-only guide for a visitor; no result for unknown, malformed or reserved slugs; the latest draft in preview with a user and none without; links only to published prerequisite guides; the NPC with its renders; the next quest and its published guide.

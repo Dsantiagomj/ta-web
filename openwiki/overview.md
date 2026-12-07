@@ -118,10 +118,10 @@ sources:
     resource: repo://src/migrations/index.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
-generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
+generated: { by: "claude-code", at: "2026-12-07T11:10:17.831Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-06T11:02:59.513Z
+    at: 2026-12-07T11:10:17.831Z
 ---
 
 # Project overview
@@ -141,7 +141,7 @@ The site, the CMS panel and the UI copy are in Spanish. The repo's docs are in E
 | Styles | Tailwind v4 with the tokens from `DESIGN.md` | |
 | Members | | Better Auth (Google, Discord, magic link) |
 | Search | Name search over a JSON index of published quest guides, achievement pages and metalogros, plus the Dofus guides, checklists and standalone pages the menu links (`GET /api/search/guides`), shared by the header dialog, the home page and `/buscar` | Postgres full text (`spanish` plus `unaccent`) |
-| Hosting | One Node container per environment on Railway (`dev`, `production`) next to that environment's `Postgres` service; production also runs a weekly `game-data` cron service and a daily `db-backup` cron service | |
+| Hosting | One Node container per environment on Railway (`dev`, `production`) next to that environment's `Postgres` service; dev's web and database sleep without traffic; production also runs a weekly `game-data` cron service and a daily `db-backup` cron service | |
 | Errors | Sentry, server only | |
 | Analytics | Self-hosted Umami, page views through an inline script, no cookies, production only | |
 

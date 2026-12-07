@@ -24,10 +24,10 @@ sources:
     resource: repo://tests/unit/release-workflow.test.ts
   - id: openwiki-source-5aa24ca81d57174a70968ace
     resource: repo://tests/unit/start-script.test.ts
-generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
+generated: { by: "claude-code", at: "2026-12-07T11:10:17.831Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-06T11:02:59.513Z
+    at: 2026-12-07T11:10:17.831Z
 ---
 
 # Deployment and releases
@@ -61,13 +61,13 @@ The service is described as code with `railway/iac`. Railway does not read this 
 | Database | `DATABASE_URL` is a reference to the project's `Postgres` service (`ref(postgres, 'DATABASE_URL')`), reached over the private network. There is no pooler in front, so there is no `DATABASE_URL_DIRECT`: `pnpm migrate` uses the same URL as the app |
 | Source | `dev`: GitHub `main` with `checkSuites: false`. `production`: none |
 | CDN | Production only: `cdn: { enabled: true, defaultTtlSeconds: 86400 }`. Railway's CDN keeps production pages and static files, so what it serves from its copy never reaches the service nor bills egress; a response without its own `Cache-Control` is kept a day. It must be declared, because `railway config apply` turns the CDN off when the file omits it. Dev has none |
-| Sleep | `sleepApplication` only in `dev`: dev sleeps after a few minutes without traffic and the first visit wakes it, so it spends no memory unused. Nothing may poll it every few minutes or it never sleeps, which is why dev has no Better Stack monitor. Production never sleeps, so no visit waits for a cold start |
+| Sleep | `sleepApplication` only in `dev`: dev sleeps after a few minutes without traffic and the first visit wakes it, so it spends no memory unused. Nothing may poll it every few minutes or it never sleeps, which is why dev has no Better Stack monitor. Production never sleeps, so no visit waits for a cold start. Dev's `Postgres` sleeps with it (below) |
 
 The function throws for any environment other than `dev` or `production` rather than guessing. Secrets use `preserve()`, which keeps the value stored in Railway and never writes one; `config apply` deletes undeclared variables, so declare a new variable here before creating it. See [Environment configuration](../architecture/configuration.md).
 
 ### The database
 
-Both environments declare a `Postgres` database service with the image `ghcr.io/railwayapp-templates/postgres-ssl:17`, output `DATABASE_URL`, data mounted at `/var/lib/postgresql/data` and the web's region. It is Postgres 17, like the local `pnpm db:dev` database and CI's; Railway's default image is 18. The web, `game-data` and `db-backup` reach it over the private network, so no egress is billed. See [Database](../data/database.md).
+Both environments declare a `Postgres` database service with the image `ghcr.io/railwayapp-templates/postgres-ssl:17`, output `DATABASE_URL`, data mounted at `/var/lib/postgresql/data` and the web's region. It is Postgres 17, like the local `pnpm db:dev` database and CI's; Railway's default image is 18. The web, `game-data` and `db-backup` reach it over the private network, so no egress is billed. Dev's database sleeps with dev `web`: `database()` only takes the region as a deploy option, so the file spreads the resource and adds `sleepApplication: dev` to its `deploy`. When dev `web` sleeps it closes its connections, and the next private-network connection wakes the database; production's never sleeps. See [Database](../data/database.md).
 
 ### The weekly game data task
 
@@ -98,7 +98,7 @@ Railway copies volumes only on the Pro plan, so production has a `db-backup` cro
 
 It cleans up before dumping, so a full volume cannot block the next runs, and keeps 14 dumps with the new one. It deletes by count, not by age: when `pg_dump` fails several days in a row, no new dump arrives and none of the good ones is deleted. Nothing alerts on a failed run; it shows only in the service's deployments and logs. Dev has no backups, because its database is a copy of production. The restore procedure (point the service's start command at `pg_restore`, redeploy from source, run it once, then apply the IaC again) is in `docs/legacy/infra.md`, «Database backups»; it was tested on 2026-12-04 into a scratch database.
 
-`tests/unit/railway-config.test.ts` evaluates the file for both environments: the CDN on in production with a one-day default and absent in dev, build and the direct Next start command with `MALLOC_ARENA_MAX=2`, migration with timeout, health check and restart policy, region, secrets preserved, `DATABASE_URL` as a reference to the project's Postgres with no `DATABASE_URL_DIRECT`, dev wired to GitHub `main` with `checkSuites: false`, `APP_ENV=dev` and no basic-auth variables, dev sleeping without traffic and without the weekly task or Umami, production without a GitHub source, never sleeping and with `GIT_COMMIT_SHA` and `APP_VERSION`, unknown environments rejected, the production `game-data` task (its weekly cron and command, no retry, no Next build, the database and the web's secrets by reference, no GitHub source and the web's commit for Sentry), a Postgres 17 in the web's region in both environments, and the production `db-backup` task (image, cron, no retry, cleanup before `pg_dump`, the `.part` trap, the volume and the database reference; a run of the cleanup command on 20 dump files in a temporary folder leaves the 13 newest and deletes nothing more on later runs or with no dumps), absent in dev. `tests/unit/start-script.test.ts` pins the same options on `pnpm start`, the local and E2E start: `MALLOC_ARENA_MAX=2`, `--max-semi-space-size=16` and `--no-deprecation` in `NODE_OPTIONS`, then `next start`.
+`tests/unit/railway-config.test.ts` evaluates the file for both environments: the CDN on in production with a one-day default and absent in dev, build and the direct Next start command with `MALLOC_ARENA_MAX=2`, migration with timeout, health check and restart policy, region, secrets preserved, `DATABASE_URL` as a reference to the project's Postgres with no `DATABASE_URL_DIRECT`, dev wired to GitHub `main` with `checkSuites: false`, `APP_ENV=dev` and no basic-auth variables, dev sleeping without traffic and without the weekly task or Umami, production without a GitHub source, never sleeping and with `GIT_COMMIT_SHA` and `APP_VERSION`, unknown environments rejected, the production `game-data` task (its weekly cron and command, no retry, no Next build, the database and the web's secrets by reference, no GitHub source and the web's commit for Sentry), a Postgres 17 in the web's region in both environments, sleeping in dev and never in production, and the production `db-backup` task (image, cron, no retry, cleanup before `pg_dump`, the `.part` trap, the volume and the database reference; a run of the cleanup command on 20 dump files in a temporary folder leaves the 13 newest and deletes nothing more on later runs or with no dumps), absent in dev. `tests/unit/start-script.test.ts` pins the same options on `pnpm start`, the local and E2E start: `MALLOC_ARENA_MAX=2`, `--max-semi-space-size=16` and `--no-deprecation` in `NODE_OPTIONS`, then `next start`.
 
 ### What protects a deploy
 
