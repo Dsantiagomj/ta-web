@@ -295,9 +295,11 @@ export type NeedRow = NeedNote & { dungeon?: true; boss?: ImageAsset; href?: str
 /**
  * Un objeto de Necesitarás en la cabecera. detail: lo que su nota decía entre paréntesis
  * («opcional», la receta), que va tras el nombre. Sin cantidad cuando lo nombra una nota que
- * no la dice: la fila no se la inventa.
+ * no la dice: la fila no se la inventa. quest: es un objeto de misión (DofusDB super tipo 14)
+ * que nombra una nota de Torre: va con su icono y cantidad, pero no se busca en el mercado,
+ * así que su nombre no se copia.
  */
-export type NeedItemRow = { item: GameItem; quantity?: number; detail?: string }
+export type NeedItemRow = { item: GameItem; quantity?: number; detail?: string; quest?: true }
 
 /** Los nombres de objeto que pueden decir las notas de Necesitarás de la guía (noteItemNames). */
 export function guideNoteNames(guide: Pick<GuideDoc, 'summary'>): string[] {
@@ -478,10 +480,12 @@ export function questHeaderProps(
       // Una nota que nombra un objeto del juego que la guía no enlaza (el arroz que se
       // entrega en un diálogo, no como objetivo de DofusDB) sale como ese objeto, con su
       // icono, como en «Necesitarás en total». Uno que Torre ocultó se queda como nota.
-      // Un objeto de misión nunca sale en la lista, como en neededItems.
-      if (!doc || hiddenByTorre(doc) || doc.superTypeId === QUEST_ITEM_SUPER_TYPE_ID) continue
+      // Uno de misión que DofusDB enlaza nunca sale (neededItems), pero si lo nombra Torre
+      // sale con su icono y sin copia (quest): no se puede buscar en el mercado.
+      if (!doc || hiddenByTorre(doc)) continue
       const added: NeedItemRow = {
         item: gameItem(doc),
+        ...(doc.superTypeId === QUEST_ITEM_SUPER_TYPE_ID && { quest: true as const }),
         ...(note.quantity != null && { quantity: note.quantity }),
         ...(candidate.detail && { detail: candidate.detail }),
       }
