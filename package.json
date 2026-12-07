@@ -56,7 +56,7 @@
     "panel:block-thumbs": "node scripts/build-block-thumbnails.ts",
     "media:sizes": "NODE_OPTIONS=--no-deprecation payload run scripts/media-sizes.ts --",
     "zones:backgrounds": "NODE_OPTIONS=--no-deprecation payload run scripts/zone-backgrounds.ts --",
-    "migrate": "NODE_OPTIONS=--no-deprecation DATABASE_CONNECTION=direct payload migrate",
+    "migrate": "NODE_OPTIONS=--no-deprecation DATABASE_CONNECTION=direct node scripts/migrate.ts",
     "migrate:create": "NODE_OPTIONS=--no-deprecation payload migrate:create",
     "payload": "NODE_OPTIONS=--no-deprecation payload",
     "generate:types": "NODE_OPTIONS=--no-deprecation payload generate:types",

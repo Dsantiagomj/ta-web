@@ -98,8 +98,9 @@ describe('resolveDatabaseUrl para las migraciones (DATABASE_CONNECTION=direct)',
 
 describe('pnpm migrate', () => {
   it('pide la conexión directa con DATABASE_CONNECTION=direct', () => {
+    // scripts/migrate.ts lanza `payload migrate` con el mismo entorno.
     expect(packageJson.scripts.migrate).toMatch(
-      /\bDATABASE_CONNECTION=direct\b.*\bpayload migrate\b/,
+      /\bDATABASE_CONNECTION=direct\b.*\bnode scripts\/migrate\.ts$/,
     )
   })
 })

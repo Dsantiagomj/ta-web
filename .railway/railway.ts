@@ -45,7 +45,8 @@ export default defineRailway((ctx) => {
     region: REGION,
   })
   // La base de dev duerme con su web (Serverless): cuando la web duerme cierra sus
-  // conexiones, y la siguiente conexión por la red privada la despierta. database() solo
+  // conexiones, y la siguiente conexión por la red privada la despierta. Tarda en
+  // aceptarla: el pre-deploy (`pnpm migrate --wait`) reintenta mientras tanto. database() solo
   // acepta la región como opción de despliegue, así que el resto se añade aquí.
   const postgres = { ...db, deploy: { ...db.deploy, sleepApplication: dev } }
 
@@ -61,8 +62,9 @@ export default defineRailway((ctx) => {
     // sin avisos de funciones obsoletas y con el espacio de objetos nuevos de V8 limitado.
     start: 'node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start',
     // Migraciones antes de cada despliegue; si fallan, el despliegue se para y la versión
-    // anterior sigue sirviendo.
-    preDeploy: 'pnpm migrate',
+    // anterior sigue sirviendo. --wait reintenta unos dos minutos mientras Postgres no
+    // conteste: la base de dev duerme y tarda en aceptar la conexión que la despierta.
+    preDeploy: 'pnpm migrate --wait',
     // /api/health solo dice que el proceso responde; nunca toca la base. Una base caída
     // ya para el despliegue en el pre-deploy: `pnpm migrate` falla si la base no contesta.
     healthcheck: '/api/health',
