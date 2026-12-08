@@ -96,6 +96,8 @@ sources:
     resource: repo://src/migrations/20261104_124207_quest_guides.ts
   - id: openwiki-source-41c7ddbf5fd75671b00c11c5
     resource: repo://src/migrations/20261104_174941_dofusdb_items_rewards.ts
+  - id: openwiki-source-6cfbbfb585d01c423cdcb8ed
+    resource: repo://src/migrations/20261207_205104_media_alt_optional.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-46cbabf1b3d2b7c36423da7e
@@ -122,10 +124,10 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-6678095e74d244708e64ddd4
     resource: repo://tests/unit/quests-collection.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Collections and access
@@ -157,10 +159,10 @@ The dev panel is public (dev has no basic auth), so an account locks for ten min
 
 | Field | Type | Notes |
 |---|---|---|
-| `alt` | text | Required, localized |
+| `alt` | text | Optional, localized. Describing every screenshot slowed down uploading a guide, so since the `media_alt_optional` migration it can stay empty; a guide image then uses its caption or the guide title as alt text |
 | `credits` | text | Localized |
 | `gameAsset` | text | Unique, indexed, read-only in the panel and shown only when set. Set only on art imported from DofusDB (NPC renders, achievement icons, item icons, monster images, dungeon bosses) or from the old checklist; the refresh and the imports look files up by it so they never upload one twice |
-| `originalUrl` | text | «Dirección en Squarespace», only on migrated images, read-only and hidden when empty (`originalUrlAdmin`); validated by `validateOptionalUrl`. The import looks images up by it so each one is stored once |
+| `originalUrl` | text | «Dirección en Squarespace», only on migrated images, read-only and hidden when empty (`originalUrlAdmin`); validated by `validateOptionalUrl`. The import looks images up by it so each one is stored once. Only panel accounts read it (`access.read: isPanelUserField`), so the public API neither returns it nor filters by it |
 
 Upload settings are `staticDir: 'media'`, `imageSizes: mediaImageSizes` and the narrowest WebP size as the admin thumbnail. `modifyResponseHeaders` sets `Cache-Control` to `MEDIA_CACHE_CONTROL` (`public, max-age=86400, stale-while-revalidate=604800`), so the browser and Railway's CDN keep each file a day. Payload records the original's width and height and generates the AVIF and WebP sizes on upload (panel or import), never on request. See [Media storage](../media/storage.md).
 
@@ -283,9 +285,9 @@ The fields. `quest`, `title` and `slug` sit above three unnamed tabs: «Contenid
 | `summary` | group | `prerequisites` (localized textarea), `needs` (group, below), the rewards (below), `startNpc` (localized text), `startX`, `startY` (numbers), and `zone` (localized text) and `level` (number), which override DofusDB's in the guide's subtitle, search and quest card when set |
 | `body` | blocks | Rich text, image, video, callout, fight, table and step blocks; see [Guide body blocks](blocks.md) |
 | `seo` | group | `metaTitle` (localized text) and `metaDescription` (localized textarea, at most 160 characters) |
-| `originalUrl` | text | The guide's Squarespace URL, set by the import; read-only and hidden when empty; validated by `validateOptionalUrl`, the same validator `media` uses; in the sidebar. Only an admin can change it (`importMarkerAccess`). A duplicate drops it (`clearOnDuplicate`) |
+| `originalUrl` | text | The guide's Squarespace URL, set by the import; read-only and hidden when empty; validated by `validateOptionalUrl`, the same validator `media` uses; in the sidebar. Only an admin can change it and only a panel account can read it (`importMarkerAccess`), so the public API never shows it to a visitor. A duplicate drops it (`clearOnDuplicate`) |
 | `background` | upload to `media`, optional | «Fondo de la página», in the sidebar (`pageBackgroundField` in `src/collections/zone-background-field.ts`, shared with achievement pages). It replaces the zone background of the guide's subarea |
-| `importSnapshot` | json, hidden | What `pnpm import:guides` last wrote, field by field, so a rerun leaves alone what Torre changed. Only an admin can change it (`importMarkerAccess`). A duplicate drops it |
+| `importSnapshot` | json, hidden | What `pnpm import:guides` last wrote, field by field, so a rerun leaves alone what Torre changed. Only an admin can change it and only a panel account can read it (`importMarkerAccess`). A duplicate drops it |
 | `contentUpdatedAt` | date, hidden | When a panel user last published a content change (`contentDateField` and the `trackContentDate` hook in `src/collections/content-date.ts`); the page's «Actualizado el» date and the JSON-LD `dateModified`. Scripts and imports never move it, and a duplicate starts without it. Achievement pages, Dofus guides, checklists and standalone pages carry the same field; see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md) |
 
 ### The summary and its needs list

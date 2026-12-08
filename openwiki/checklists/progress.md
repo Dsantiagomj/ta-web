@@ -22,12 +22,16 @@ sources:
     resource: repo://src/lib/checklists/progress/legacy-keys.ts
   - id: openwiki-source-4a21d02260a6efada9e88ad1
     resource: repo://src/lib/checklists/progress/legacy.ts
+  - id: openwiki-source-2ea517e9d3f56474fd174fe0
+    resource: repo://src/lib/checklists/progress/merge.ts
   - id: openwiki-source-88f171d1c78a86ee4646e5fd
     resource: repo://src/lib/checklists/progress/souls.ts
   - id: openwiki-source-645c55a4d5ffbcae4ffdacda
     resource: repo://src/lib/checklists/progress/state.ts
   - id: openwiki-source-af7dedc474ce28c9ff75bf80
     resource: repo://src/lib/checklists/progress/store.ts
+  - id: openwiki-source-2f954da07f31549544c913eb
+    resource: repo://src/lib/checklists/progress/undo.ts
   - id: openwiki-source-ede372402a144740e1c5a80c
     resource: repo://src/lib/derive/checklist.ts
   - id: openwiki-source-a0d227ecd2178cbf6eddd683
@@ -40,14 +44,16 @@ sources:
     resource: repo://tests/unit/checklist-progress-state.test.ts
   - id: openwiki-source-451433a2fc814a425a9fc7e3
     resource: repo://tests/unit/checklist-progress-todos.test.ts
+  - id: openwiki-source-6fa90806f898567a1eb0ca24
+    resource: repo://tests/unit/checklist-progress-tombstones.test.ts
   - id: openwiki-source-55947691b7d12812838f6571
     resource: repo://tests/unit/checklist-progress.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
-generated: { by: "claude-code", at: "2026-12-07T11:10:17.831Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-07T11:10:17.831Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Checklist progress engine
@@ -62,11 +68,11 @@ Members do not exist yet, so checklist progress lives in the visitor's browser. 
 
 `src/components/checklist/progress-ui.ts` binds them to a steps checklist page, and `souls-ui.ts` to a souls checklist page. What both share (safe `localStorage`, the toast, the backup, the dialogs and `paintProgressState`) lives in `progress-shared.ts`, loaded with them and never with the island. On every render both UIs call `paintProgressState(pct)`, which writes `data-ck-state` on `main.ck` from `progressState` (`src/lib/checklists/progress/state.ts`): `todo` at 0, `doing` between, `done` at 100. The checklist header's egg stays dim until `done` (see [Checklist page](checklist-page.md#one-color)); without JavaScript there is no attribute and the egg stays dim. Each island loads its UI with `import()` only on its own page (see [Checklist page](checklist-page.md) and [Souls checklist](souls-checklist.md)). The `/checklists` posters reuse the engine to paint a percentage per checklist (see [Checklists index](checklists-index.md)).
 
-**Marking a quest.** `markQuest` in `progress-ui.ts` saves the quest through `setQuest` and, when the visitor marks it (not unmarks) and reduced motion is off, sets `data-just` on the row for 700 ms (`FLASH_MS`): the row flashes and its tick pops (`ck-q-flash` and `ck-q-pop` in `checklist.css`), and the attribute is removed when the flash ends so a step shown again does not repeat it. A done quest looks achieved rather than dimmed: the site's former «done» green as its background, border and tick. Then the toast says ««<name>» hecha» or «sin hacer» with a «Deshacer» button (`createToast` in `progress-shared.ts` takes an optional `ToastAction`; clicking the button closes the toast and runs it). «Deshacer» puts back the progress from before the click, but only while the progress is still the one the click left: any other change (another click, a change or reset, or progress arriving from another tab through the `storage` event) calls `dropUndo`, which forgets the undo and hides the toast. When the write failed and the one-time «could not save» toast is showing, no undo toast replaces it, since undoing could not be saved either.
+**Marking a quest.** `markQuest` in `progress-ui.ts` saves the quest through `setQuest` and, when the visitor marks it (not unmarks) and reduced motion is off, sets `data-just` on the row for 700 ms (`FLASH_MS`): the row flashes and its tick pops (`ck-q-flash` and `ck-q-pop` in `checklist.css`), and the attribute is removed when the flash ends so a step shown again does not repeat it. A done quest looks achieved rather than dimmed: the site's former «done» green as its background, border and tick. Then the toast says ««<name>» hecha» or «sin hacer» with a «Deshacer» button (`createToast` in `progress-shared.ts` takes an optional `ToastAction`; clicking the button closes the toast and runs it). «Deshacer» puts back the progress from before the click through `undoTo` (`src/lib/checklists/progress/undo.ts`), but only while the progress is still the one the click left. Undoing is one more change, not a rewrite of the past: what comes back marked is written with the current time and what it removes leaves a tombstone, so a copy that still holds the undone state cannot bring it back in a merge. Old times are mapped to new ones in the same order (`now`, `now + 1`, …), and every step and quest that shared an old time gets the new one too, because an automatic step and the quests it finished are recognised by that shared time when the step reopens. The undo applies only while nothing else changed: any other change (another click, a change or reset, or progress arriving from another tab through the `storage` event) calls `dropUndo`, which forgets the undo and hides the toast. When the write failed and the one-time «could not save» toast is showing, no undo toast replaces it, since undoing could not be saved either.
 
 ## The store
 
-`PROGRESS_KEY` is `ta-web:progress`. Its value is versioned JSON (`v: 1`) with six maps:
+`PROGRESS_KEY` is `ta-web:progress`. Its value is versioned JSON (`v: 1`) with six maps and an optional seventh:
 
 | Map | Key | Value |
 |---|---|---|
@@ -76,8 +82,13 @@ Members do not exist yet, so checklist progress lives in the visitor's browser. 
 | `owned` | the row's key: the DofusDB item id, or `x:<text>` for a row that is not an item, with its alternatives joined by `\|` and `@<sub-group>` when it has one (`7045\|7047`); `#<stepId>` appended when it counts only for one step, `#pre` for a prerequisite item | time |
 | `souls` | DofusDB monster id of a soul the visitor has (souls checklists) | time |
 | `migrated` | old checklist id (`nebuloso`) | time |
+| `gone` (optional) | per kind (`quests`, `steps`, `prereqs`, `owned`, `souls`), the key that was unmarked | when it was unmarked |
 
 Every entry carries a time (`at`), so it can one day merge with server-side progress by latest timestamp. Quests and items are keyed by DofusDB id and steps by their stable stepId, never by position (see [Checklist data and import](checklist-data.md)).
+
+**Tombstones.** Unmarking leaves no gap: `forget` writes the key and the time into `gone`, so merging with an older copy where it was still marked does not mark it again. Every change function records them: unmarking a quest, a prerequisite, an item or a soul, a step unmarked with the quests it had finished, the quests an automatic step leaves when it reopens, and every key a reset erases. Only keys that were marked leave one: unmarking something that was never marked records nothing. A step unmarked by hand is already stored as `done: false`. Readers ignore `gone`: a key with a tombstone is simply unmarked. Progress saved before tombstones has no `gone` and reads the same, and `parseProgress` keeps only well-formed tombstones. Keys come from storage and may be named `__proto__` or `toString`, so `ownEntry` reads only own properties and `putEntry` writes them with `Object.defineProperty`.
+
+**Merging.** `mergeProgress` (`src/lib/checklists/progress/merge.ts`) combines two copies key by key: the most recent wins, whether a marked entry or a tombstone. On a tie a marked entry beats a tombstone (changes the engine makes on its own, such as `auto` steps, fall at the same time as their removal), and between two marked entries the one with the larger JSON text wins, so the order of the copies never changes the result. `migrated` keeps the latest time per old checklist. Nothing in the UI calls it yet; it is ready for progress kept in an account.
 
 `parseProgress` drops anything it does not understand and returns an empty store for unreadable JSON or another version. `readProgress` and `writeProgress` wrap every `localStorage` access in `try/catch`: in a private window, with a full quota or blocked storage, the checklist still works and only stops saving. `progress-ui` shows a toast the first time a write fails.
 
@@ -128,7 +139,7 @@ A souls checklist (the Ocre) keeps the souls the visitor has in `souls`, by mons
 
 - `setSoul` adds or removes one soul;
 - `soulsPct` is the share of this checklist's souls the visitor has, with one decimal, 100 only with all of them and 0 only with none;
-- `resetSouls` removes only this checklist's souls;
+- `resetSouls` removes only this checklist's souls, leaving a tombstone for each;
 - `migrateSouls` brings once what the old Ocre stored in `cosecha:done`, by union, records `cosecha` in `migrated`, and never touches the old key. It keeps souls of monsters the checklist does not have yet; `soulsDone` counts only the checklist's own.
 
 ## Derived data
@@ -160,6 +171,7 @@ Old generic rows (`clase`, `alt:…`) map to the key of this checklist's row, th
 
 - `tests/unit/checklist-progress.test.ts` and `tests/unit/checklist-progress-silvestre.test.ts`: the engine, including the Silvestre's stops, generic rows and quests that finish on their own.
 - `tests/unit/checklist-souls-progress.test.ts`: souls progress and its migration.
+- `tests/unit/checklist-progress-tombstones.test.ts`: tombstones on every kind of unmark and reset, the merge (latest wins, ties, order independence, keys like `__proto__`), and `undoTo` reopening a step and everything that shared its time.
 - `tests/unit/checklist-progress-parity.test.ts`: the same percentage as the old calculation on the real Nebuloso.
 - `tests/unit/checklist-progress-todos.test.ts`: quests finished in the Silvestre, the Hielos and the Nebuloso show done in the rush, which repeats them, including what was stored under the old `nebuloso` id.
 - `tests/unit/checklist-weights.test.ts` and `tests/unit/derive-checklist.test.ts`: weights and quest relations.

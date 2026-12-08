@@ -80,6 +80,8 @@ sources:
     resource: repo://src/lib/game-data/refresh-runs.ts
   - id: openwiki-source-d5cdfb9f4d8e25639ff82c78
     resource: repo://src/lib/guides/format.ts
+  - id: openwiki-source-78db5ac3e6e2f889c846f969
+    resource: repo://src/lib/guides/need-notes.ts
   - id: openwiki-source-89155127340f422ef94e950a
     resource: repo://src/lib/guides/summary.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -122,10 +124,10 @@ sources:
     resource: repo://tests/unit/refresh-game-data-summary.test.ts
   - id: openwiki-source-88f72b375a7085219ea4b361
     resource: repo://tests/unit/refresh-row-failures.test.ts
-generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-06T11:02:59.513Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # DofusDB game data refresh
@@ -186,7 +188,7 @@ pnpm data:refresh [--schedule]        POST /api/game-data/refresh (admin)
 
 - `fetchAll(collection, { select })` requests pages of 50 (DofusDB never returns more per request) until `skip + 50` reaches the reported `total`. An empty page also stops the loop, whatever the total says. With `select`, each page request adds one Feathers `$select[]=<field>` per field, so DofusDB returns only those fields instead of the whole row.
 - `fetchByIds(collection, ids)` drops duplicate IDs and requests them in chunks of 40 with `id[$in][]=…` filters, which keeps URLs short and each answer inside one page. IDs that do not exist simply do not come back.
-- `fetchWhere(collection, query, { select })` returns only the first page (50 rows) of the rows that match a Feathers query such as `{ 'name.es': 'Pepita' }`, with each value URL-encoded. It is for searching, not for walking a collection: the [Dofus guides import](dofus-guides-import.md) uses it to find a Necesitarás item by name.
+- `fetchWhere(collection, query, { select })` returns only the first page (50 rows) of the rows that match a Feathers query such as `{ 'name.es': 'Pepita' }`, with each value URL-encoded. It is for searching, not for walking a collection: the [Dofus guides import](dofus-guides-import.md) uses it to find a Necesitarás item by name, and the panel's [DofusDB item picker](../cms/dofusdb-item-picker.md) to search items, reading `DOFUSDB_PAGE_SIZE` (50) to tell Torre when a full page may have left a match out.
 - It waits 50 ms between requests, so it does not load a free API, and sends a generic `User-Agent: ta-web/datos-del-juego`.
 - Each request has a 30 s timeout (`AbortSignal.timeout`), so a hung connection fails instead of waiting for minutes.
 - `fetch`, `sleep`, `baseUrl`, `log` and `random` are injectable, so the tests never reach the network or wait for real.
@@ -359,14 +361,14 @@ After the NPCs, `ensureAchievementPages` creates a metalogro for each category u
 
 ### Game images
 
-Then `gameImageTargets(payload)` collects the items and monsters some page shows: items in quest rewards (level tiers included) and needs, in achievement rewards, in achievement page rewards, in guide needs lists and in a guide's reward items and level tiers; monsters in quest needs, in guide fight blocks (also inside steps), a metalogro's representative when it is a monster, and every dungeon boss (about 140), so a dungeon note shows its boss whichever guide names it. It also walks every document, drafts included, of the collections Torre links game data in by hand and no hook imports (`HAND_LINKED`: Dofus guides, checklists, standalone pages, class pages and dungeon pages): `collectGameLinks` takes any `item` (Necesitarás rows), any `monster` (fight blocks, also inside steps, and souls) and any checklist step's `bosses`, at any depth, skipping `importSnapshot`, plus a Dofus guide's own Dofus item. So what Torre links by hand has its image before he publishes. Drafts count. The whole catalog is tens of thousands of items, so only these are imported.
+Then `gameImageTargets(payload)` collects the items and monsters some page shows: items in quest rewards (level tiers included) and needs, in achievement rewards, in achievement page rewards, in guide needs lists and in a guide's reward items and level tiers; monsters in quest needs, in guide fight blocks (also inside steps), a metalogro's representative when it is a monster, and every dungeon boss (about 140), so a dungeon note shows its boss whichever guide names it. It also walks every document, drafts included, of the collections Torre links game data in by hand and no hook imports (`HAND_LINKED`: Dofus guides, checklists, standalone pages, class pages and dungeon pages): `collectGameLinks` takes any `item` (Necesitarás rows), any `monster` (fight blocks, also inside steps, and souls) and any checklist step's `bosses`, at any depth, skipping `importSnapshot`, plus a Dofus guide's own Dofus item. So what Torre links by hand has its image before he publishes. Drafts count. It also imports the icons of items a note only names, which the pages draw with their icon although nothing links them: the item names in a quest guide's «Necesitarás» notes (`noteItemNames`, with or without a detail in brackets), in its «Otras recompensas» and rewards text (`rewardNoteNames`), and in a Dofus guide's rewards text (`dofusRewardNames`), resolved to stored items by `readNoteItems`. The whole catalog is tens of thousands of items, so only these are imported.
 
 `refreshGameImages` (`src/lib/dofusdb/game-images.ts`) then imports their art into `media`, four at a time:
 
 1. An item or monster without `iconId` has no image.
 2. If it already links a file with the right key (`dofusdb-<kind>-image:<id>`), it is unchanged.
 3. Otherwise `gameImageImporter` looks the key up in `media`; a match is reused without downloading.
-4. Otherwise it downloads the 128 px PNG from `https://api.dofusdb.fr/img/<items|monsters>/<id>.png` and uploads it with the name as `alt`. The key is per image, so items sharing an icon share the file.
+4. Otherwise it downloads the 128 px PNG from `https://api.dofusdb.fr/img/<items|monsters>/<id>.png` and uploads it with the name as `alt`. The key is per image, so items sharing an icon share the file. If the upload fails because another request uploaded the same key at the same moment (two clicks in the panel's item picker), it reuses that file instead of counting the image as missing.
 5. If DofusDB fails, nothing is linked and the next refresh tries again; the page leaves the slot empty.
 
 Achievement icons go through the same importer with the `achievement` kind.
@@ -453,7 +455,7 @@ The script writes to whatever database `DATABASE_URL` names, with no confirmatio
 | `tests/unit/dofusdb-map-achievement.test.ts` | Objective quests and alternatives, no quests from other objectives, the description and every objective name (an «Alineamiento» achievement keeps «Rango 3», «Nivel 130»), the experience figures of Torre's pages, rewards for level 200 only, one row per quest objective in game order, alternatives counted as one quest, `countsFor` through another achievement, and category mapping |
 | `tests/integration/refresh-achievements.test.ts` | Every category and the achievements under Misiones and Eventos are saved; quests, category, items, icon and `countsFor` are linked; a missing quest is skipped and counted; a rerun changes and downloads nothing; DofusDB changes are applied |
 | `tests/unit/dofusdb-game-images.test.ts` | The 128 px PNG URL per kind and one key per image |
-| `tests/integration/refresh-game-images.test.ts` | Each icon is imported once with its key and the name as `alt`, and linked; a rerun downloads nothing; a file already in `media` is reused; a DofusDB failure links nothing and is retried; `gameImageTargets` collects quest, achievement and achievement page items, a metalogro's monster, and what Torre links by hand in a Dofus guide (its Dofus, Necesitarás and fights) and a checklist (Necesitarás and step bosses) |
+| `tests/integration/refresh-game-images.test.ts` | Each icon is imported once with its key and the name as `alt`, and linked; a rerun downloads nothing; a file already in `media` is reused; a DofusDB failure links nothing and is retried; the items named in a quest guide's needs or rewards notes and in a Dofus guide's rewards text get their icon; `gameImageTargets` collects quest, achievement and achievement page items, a metalogro's monster, and what Torre links by hand in a Dofus guide (its Dofus, Necesitarás and fights) and a checklist (Necesitarás and step bosses) |
 | `tests/unit/dofusdb-npc-render.test.ts` | `npcRenderUrl` hex-encodes the look and asks for the full body facing right (1) or left (3), and gives no URL without a look; `npcRenderKey` changes with the look or the direction |
 | `tests/integration/refresh-npcs.test.ts` | Saves an NPC and imports its trimmed renders with the name as `alt`; a rerun downloads and uploads nothing; a render already in `media` but not linked is reused, not duplicated; a new look uploads new renders and keeps the old ones; no look means no renders and no request; a failing renderer saves the NPC without a render and retries next time |
 | `tests/unit/concurrency.test.ts` | `mapWithConcurrency` keeps input order when tasks finish out of order, never has more than `limit` tasks running, runs tasks one after another with `limit` 1, rejects with the first error once running tasks settle without starting more, returns an empty list without calling the function, and rejects a `limit` below 1 or not an integer |

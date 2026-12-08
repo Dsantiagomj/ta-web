@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:bf79c6322df2b6435edca8114980b9efbc28e876c2913797097b27cc51151409",
+  "pageVersion": "sha256:b1169f8cbc8d7b81304e536990c727e1a3d85da97f23c972fc9980055eb1f1bd",
   "claims": [
     {
       "id": "claim_b918f6d1cc124cf385437a508e649e6b",
@@ -44,11 +44,11 @@
     },
     {
       "id": "claim_8571efb5af9941e49928afd36ba57734",
-      "statement": "The package scripts define dev, build, start, lint, format, typecheck, the test suites including test:lhci and test:import, review:release, seed:e2e, db:dev, data:refresh with data:quests as its alias, data:dungeon-notes, links:legacy, urls:map, the import scripts (guides, Dofus guides, checklists, checklist cards, the progression checklist, achievements, achievement prose, Alineamiento achievements, pages, section pages, inventory, delta, golden refresh), fix:achievements, the guides:* maintenance scripts including guides:summary-text, seed:site-copy, panel:block-thumbs, media:sizes, zones:backgrounds, migrate, migrate:create, payload, generate:types, generate:importmap, redirects:stubs, slugs:lost-letters and alignment:numbers, with build raising the Node heap to 8000 MB.",
+      "statement": "The package scripts define dev, build, start, lint, format, typecheck, the test suites including test:lhci and test:import, review:release, seed:e2e, db:dev, data:refresh with data:quests as its alias, data:dungeon-notes, links:legacy, links:audit, urls:map, the import scripts (guides, Dofus guides, checklists, checklist cards, the progression checklist, achievements, achievement prose, Alineamiento achievements, pages, section pages, inventory, delta, golden refresh), fix:achievements, the guides:* maintenance scripts including guides:summary-text, seed:site-copy, panel:block-thumbs, media:sizes, zones:backgrounds, migrate, migrate:deploy, migrate:create, payload, generate:types, generate:importmap, redirects:stubs, slugs:lost-letters and alignment:numbers, with build raising the Node heap to 8000 MB.",
       "evidence": [
         {
-          "resource": "repo://package.json#L12-L68",
-          "version": "repo-lines-v1:sha256:94a6fa190c87c6a40808633329066d92cdb47e02e4904a6d9ebc5089760fb3e2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ODMzZDU5NDljMDNhNDBjYTk1MjQ5MTYxMGE2NjU5NjQ0YjNhYTQ2NjM2MmY3OTkwMjBkYmYxOTgxNTQ3ZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3MzhmMDQyOWU5N2Y0ODI2MWJjZjM1NmYzOWIyZjJlNDVmMWFhZjA2NGY3Yjg2MTQ0YjcxZjE3ODU0NjE4OWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNDQwZDkzMjUxZDhlNzY0Y2IzNjMzMjFhNjY2YjljNjgxNjM3YjNhMWY4ZWVkMDJlNDc3OTE3NTFhMDI2YTMifQ"
+          "resource": "repo://package.json#L12-L70",
+          "version": "repo-lines-v1:sha256:4bd899b82b175089a18ab526062254b476189e5997606a3a2f41e6ea52c0e7c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ODMzZDU5NDljMDNhNDBjYTk1MjQ5MTYxMGE2NjU5NjQ0YjNhYTQ2NjM2MmY3OTkwMjBkYmYxOTgxNTQ3ZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3MzhmMDQyOWU5N2Y0ODI2MWJjZjM1NmYzOWIyZjJlNDVmMWFhZjA2NGY3Yjg2MTQ0YjcxZjE3ODU0NjE4OWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNDQwZDkzMjUxZDhlNzY0Y2IzNjMzMjFhNjY2YjljNjgxNjM3YjNhMWY4ZWVkMDJlNDc3OTE3NTFhMDI2YTMifQ"
         }
       ]
     },
@@ -101,8 +101,8 @@
       "statement": "pnpm import:guides imports Squarespace quest pages from the migration inventory into quest-guides as drafts with their images in media, defaulting to the five demo guides, counting only without --apply, and writing to the DATABASE_URL database or the pnpm db:dev one when it is empty.",
       "evidence": [
         {
-          "resource": "repo://package.json#L34-L34",
-          "version": "repo-lines-v1:sha256:35b6f572212546d1a64de8db9a4a4b455140476c8dede3a862b042fdf2ab6f24:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzViNmY1NzIyMTI1NDZkMWE2NGRlOGRiOWE0YTRiNDU1MTQwNDc2YzhkZWRlM2E4NjJiMDQyZmRmMmFiNmYyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzViNmY1NzIyMTI1NDZkMWE2NGRlOGRiOWE0YTRiNDU1MTQwNDc2YzhkZWRlM2E4NjJiMDQyZmRmMmFiNmYyNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZThiNzkyYmI0MmFmZjdkZDAxNjZiZTdlMGJjYWU5N2JmZTg3Nzk1MWI1N2Q4MjJjYTY0ZDIwNzAwNjUyNWNhYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2M0ZTU5ZjdjYzk4M2I3NzEwZDViMzZkZDVkNDc0YTc1NGE1YTc5MzBhODFhZDkwYTkzMGE0ZTRiMDdjZThhNiJ9"
+          "resource": "repo://package.json#L35-L35",
+          "version": "repo-lines-v1:sha256:35b6f572212546d1a64de8db9a4a4b455140476c8dede3a862b042fdf2ab6f24:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzViNmY1NzIyMTI1NDZkMWE2NGRlOGRiOWE0YTRiNDU1MTQwNDc2YzhkZWRlM2E4NjJiMDQyZmRmMmFiNmYyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzViNmY1NzIyMTI1NDZkMWE2NGRlOGRiOWE0YTRiNDU1MTQwNDc2YzhkZWRlM2E4NjJiMDQyZmRmMmFiNmYyNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTVjNDQzZTcxODY5N2Q2MWNkYWFhNzk1OTAzZjY2NzMxNTczMjRmYjM2NjU0M2JhMDljNWMyOGFhZWQwNmMxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2M0ZTU5ZjdjYzk4M2I3NzEwZDViMzZkZDVkNDc0YTc1NGE1YTc5MzBhODFhZDkwYTkzMGE0ZTRiMDdjZThhNiJ9"
         },
         {
           "resource": "repo://scripts/import/import-guides.ts#L1-L9",
@@ -195,8 +195,8 @@
       "statement": "pnpm media:sizes regenerates missing media sizes and takes --remote and --production flags passed through to the script.",
       "evidence": [
         {
-          "resource": "repo://package.json#L55-L55",
-          "version": "repo-lines-v1:sha256:a190c5a8c97660309b192adbbe882b861dee8ddbd08d5efb78a9e0b50b606fcc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTE5MGM1YThjOTc2NjAzMDliMTkyYWRiYmU4ODJiODYxZGVlOGRkYmQwOGQ1ZWZiNzhhOWUwYjUwYjYwNmZjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTE5MGM1YThjOTc2NjAzMDliMTkyYWRiYmU4ODJiODYxZGVlOGRkYmQwOGQ1ZWZiNzhhOWUwYjUwYjYwNmZjYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGUzYzFiN2U5NmRkOGExZjI5NzA2NzRjYjcwNzQ4NjliNTdiYWI4ZDdiMTkyZjY0MjBmMzc3NGJmYWMyNmMwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmRlM2Q4YWU0MTZlNTkxNmJlMjM0NDhmN2Y5YTE0YTdmMWE1MTY4NjhjMmVlYTc4YjhiZDJhMWQ4ZmY4Zjg4YiJ9"
+          "resource": "repo://package.json#L57-L57",
+          "version": "repo-lines-v1:sha256:a190c5a8c97660309b192adbbe882b861dee8ddbd08d5efb78a9e0b50b606fcc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTE5MGM1YThjOTc2NjAzMDliMTkyYWRiYmU4ODJiODYxZGVlOGRkYmQwOGQ1ZWZiNzhhOWUwYjUwYjYwNmZjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTE5MGM1YThjOTc2NjAzMDliMTkyYWRiYmU4ODJiODYxZGVlOGRkYmQwOGQ1ZWZiNzhhOWUwYjUwYjYwNmZjYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGUzYzFiN2U5NmRkOGExZjI5NzA2NzRjYjcwNzQ4NjliNTdiYWI4ZDdiMTkyZjY0MjBmMzc3NGJmYWMyNmMwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDRmM2I3MjIwNzZlNjc1Njg3MjA3Mjc2OGY1MWQ0Y2NhMGRlNGNhYTBjYzU2NmFhNGNmY2YxYTZkMDFjYWMwMiJ9"
         },
         {
           "resource": "repo://scripts/media-sizes.ts#L1-L19",
@@ -223,8 +223,8 @@
           "version": "repo-lines-v1:sha256:10b576fe42bc3538b0649cd13cb9ef1b39c28420e64054c0a97e6ecf0e7fd97e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFlZWY4OTMzZjczNGU3YTU0OTlmOTU5NmY3Njg1MTAyMWRjYmI2OTI2YjZmNWE2ZDkyYWM1MDk3M2I1YmI1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ZkOGRhYjk5MDY5YjJjZDFiN2U4MTQ0ZDc1M2E1NmVkY2RhNTU0Nzk3YmU1MDJkMDc4ODQ4MzQ5MTNlNTQ4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODJmZjViNzM5ODgwNDE2ZGJlZmM3MTVlNGI0YjZlOTdhNTAxY2JlZTYzZGViNDZhMjc2Nzg2Zjg2MDQyY2NlYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmJkMWM0N2U4OGJlNmExMjFkNWQ2MjY2MmJlYzJjNGNjNWZmNDZlM2ZhNzk4MzhmODI0ZDhkYjk3NmQyYmM2YyJ9"
         },
         {
-          "resource": "repo://src/proxy.ts#L32-L42",
-          "version": "repo-lines-v1:sha256:eff22fabd00df42281d820ba3be6d02e205ee03ffb0f0f9999458871883bbbbf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MzY4ZDYxZDJmYTVjOTViODAxYjdhMGZjZWEyYzFlNjg1MWEyMDZjMmY2OWVlZGE5N2FlOTEzY2QxMGNiZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwNGU2NzllOWExNDA4MTc5NTEzOGUxZDc1NWVlNWQyNDhiODU2Mjk4NTkwYzc2OWU2MmQ4NjkyN2VhM2E3NWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3MDQ2MGZjNGQxM2I3NTA5Yzk0MzUxYjNhNDY1MGM5MzkxYWNiMTM0YmIxODg1MGI2Mjk4NGE1NmQ3ZjMyZGEifQ"
+          "resource": "repo://src/proxy.ts#L39-L47",
+          "version": "repo-lines-v1:sha256:a341dd2ec6512efca91a6bd782ec9a841f2875da28252c94a04acd5fa83c9172:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQzNjhkNjFkMmZhNWM5NWI4MDFiN2EwZmNlYTJjMWU2ODUxYTIwNmMyZjY5ZWVkYTk3YWU5MTNjZDEwY2JmNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzg1NWNhNzY4YzBiN2I4YjdhZjgxMTNkMzVhNjgxZmQ4OTU4N2M4YjkzZmU1MmZkYjVhZTlhYTE4ZDkzMjhkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGNhMTQ3NTJjODg3ZjE2NWVmNmUwYjdkODY4OTFlZDBkOTYwYzYyOTYyOTQ0YWY4Y2RiNzcwNjRlNjUwMWEwYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzk2ZDIwN2ZkODVlZGNhZjJkZmFjZGEwYjVjOTVjYzI2YjA0MWJiNjdmMmNlNjgwODAwNTY5YmNjZTg5MzFkOSJ9"
         }
       ]
     },
@@ -233,8 +233,8 @@
       "statement": "pnpm import:achievements, pnpm fix:achievements and pnpm guides:backfill are payload run scripts that pass their flags through and only count or report without --apply.",
       "evidence": [
         {
-          "resource": "repo://package.json#L38-L47",
-          "version": "repo-lines-v1:sha256:23a17fae017b846bb1891f14c50cc5980038e5201c5f1c73aa9a82519de4e856:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwNDg3NzA1OWQwY2FkNzU2Mzc5NzQ3ZWE1NjJlNGMyMGU0N2I5ZjhjYzgyNmE3NzMwZGU4MzY0MWI3MzI3ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjNWU5NmQzNTVlMDBlNGQ3ZmE4YmMxYTkyNzQ3NjA1YTRlODExNTk0ZTA5ZTk2ODE1NjUxMDcxM2MzNDkxNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjNGU1OWY3Y2M5ODNiNzcxMGQ1YjM2ZGQ1ZDQ3NGE3NTRhNWE3OTMwYTgxYWQ5MGE5MzBhNGU0YjA3Y2U4YTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlZmYzZjdhNWM0YzNlNjc3M2Q4ZjcwOTM3NjNhNzJkMmE0Y2I2ZGM4ZjA4MjhhYWM4MmFkZGExOWQ0YzExOTQifQ"
+          "resource": "repo://package.json#L40-L49",
+          "version": "repo-lines-v1:sha256:23a17fae017b846bb1891f14c50cc5980038e5201c5f1c73aa9a82519de4e856:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwNDg3NzA1OWQwY2FkNzU2Mzc5NzQ3ZWE1NjJlNGMyMGU0N2I5ZjhjYzgyNmE3NzMwZGU4MzY0MWI3MzI3ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjNWU5NmQzNTVlMDBlNGQ3ZmE4YmMxYTkyNzQ3NjA1YTRlODExNTk0ZTA5ZTk2ODE1NjUxMDcxM2MzNDkxNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhZDE3ODJjMWI2OGI1MTZlMWNiZjNhZjJjMDc5MGQxNDNiOWUyNTlmMmQ0MTI4MTMwODFkMmM2MzE0NGNiZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlZmYzZjdhNWM0YzNlNjc3M2Q4ZjcwOTM3NjNhNzJkMmE0Y2I2ZGM4ZjA4MjhhYWM4MmFkZGExOWQ0YzExOTQifQ"
         },
         {
           "resource": "repo://scripts/backfill-guides.ts#L8-L12",
@@ -255,8 +255,8 @@
       "statement": "pnpm import:dofus-guides is a payload run script that passes its flags through, only counts without --apply, and reads local HTML files with --from.",
       "evidence": [
         {
-          "resource": "repo://package.json#L35-L35",
-          "version": "repo-lines-v1:sha256:cd6dd651045b58bac56c5ffd886feed870c6822f6be248c5bcd51352b2fb259c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q2ZGQ2NTEwNDViNThiYWM1NmM1ZmZkODg2ZmVlZDg3MGM2ODIyZjZiZTI0OGM1YmNkNTEzNTJiMmZiMjU5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q2ZGQ2NTEwNDViNThiYWM1NmM1ZmZkODg2ZmVlZDg3MGM2ODIyZjZiZTI0OGM1YmNkNTEzNTJiMmZiMjU5YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmExNzUzYTcyYTJlZjhhZDdhNzg2OTZjODI1MTk1YzJjYWNkMWY1ZmY0ZmVlYmQxMjIyZDBhY2Y1ODYxOGY2YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTA0ZDc3Mzc1MmY2NzI3YTE2ZmVkNTAwMGY1NTBjYWMyODQwZGRjNjczNmU4MDg5OWQ2MGRjMDNmYTY2M2YzOCJ9"
+          "resource": "repo://package.json#L36-L36",
+          "version": "repo-lines-v1:sha256:cd6dd651045b58bac56c5ffd886feed870c6822f6be248c5bcd51352b2fb259c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q2ZGQ2NTEwNDViNThiYWM1NmM1ZmZkODg2ZmVlZDg3MGM2ODIyZjZiZTI0OGM1YmNkNTEzNTJiMmZiMjU5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q2ZGQ2NTEwNDViNThiYWM1NmM1ZmZkODg2ZmVlZDg3MGM2ODIyZjZiZTI0OGM1YmNkNTEzNTJiMmZiMjU5YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWU3OTg5YmRkM2E1MGJkMDhiOGY0YjE4NTAwN2MxOWIwM2U1MDhiMGNmOThkZGJhNGIxYmRlNzliMzNiOWNiMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGFkMTc4MmMxYjY4YjUxNmUxY2JmM2FmMmMwNzkwZDE0M2I5ZTI1OWYyZDQxMjgxMzA4MWQyYzYzMTQ0Y2JlYiJ9"
         },
         {
           "resource": "repo://scripts/import/import-dofus-guides.ts#L1-L8",
@@ -269,8 +269,8 @@
       "statement": "pnpm import:checklists, pnpm import:checklist-cards and pnpm import:achievement-prose are payload run scripts that pass their flags through and only count without --apply, and pnpm redirects:stubs rewrites the stubs section of the legacy redirect table.",
       "evidence": [
         {
-          "resource": "repo://package.json#L36-L65",
-          "version": "repo-lines-v1:sha256:cea8b1cfeebddb1c7398094796f5e770e1b31b7348b5f40e07e34a33f478a91d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1ZjI4ODViYmYxZGJiOTI4YWZiOTIwNzU2YTc2M2NmODgyYjc4ZDUyZmQ2Y2I0MTAyNDUwMmUyNGZhMDNlNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MzZhYzM1ODgzOWZkM2IyMjJiZDg4Njg1MTkzYTJhNjQyMmY0OWNhNjVmN2EwOTBkNzczOWE3MWQ3ZjNmODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjMTc4OWRiMDcyM2ViMGFlOTlkMTQ2YzdlZDU4YjRmNTdkM2VhZGJmNDU0ZjAyMTlhNjQ2MmU5ZDNjZDVmMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1MDQxNzFkNDIwZDczYThlOTc1YmQzYTUyN2Y4YWQxZTMzOWUyNTA4ZTU4ZmI2N2UyNzgxNmNlMmVlMGM4MzgifQ"
+          "resource": "repo://package.json#L37-L67",
+          "version": "repo-lines-v1:sha256:94bb896016360bd4dcc73d1393a61ac9b88a9d335fa5ac2bd3dda0b31bef5acb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1ZjI4ODViYmYxZGJiOTI4YWZiOTIwNzU2YTc2M2NmODgyYjc4ZDUyZmQ2Y2I0MTAyNDUwMmUyNGZhMDNlNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MzZhYzM1ODgzOWZkM2IyMjJiZDg4Njg1MTkzYTJhNjQyMmY0OWNhNjVmN2EwOTBkNzczOWE3MWQ3ZjNmODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjMTc4OWRiMDcyM2ViMGFlOTlkMTQ2YzdlZDU4YjRmNTdkM2VhZGJmNDU0ZjAyMTlhNjQ2MmU5ZDNjZDVmMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkMzUzZjQzMzM1YjE1NjczYjlhZmExYWI1ZTkxYjI1YzI3NDI5YTk0NjRmNDZhZGY0ZWY4OTljMDE0NjZmMWUifQ"
         },
         {
           "resource": "repo://scripts/import/import-achievement-prose.ts#L1-L10",
@@ -296,11 +296,11 @@
       "evidence": [
         {
           "resource": "repo://README.md#L102-L102",
-          "version": "repo-lines-v1:sha256:2247b08e885be7e79a55605dcb875235550d0e2722211f9956772e01c0cb4ab6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjI0N2IwOGU4ODViZTdlNzlhNTU2MDVkY2I4NzUyMzU1NTBkMGUyNzIyMjExZjk5NTY3NzJlMDFjMGNiNGFiNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjI0N2IwOGU4ODViZTdlNzlhNTU2MDVkY2I4NzUyMzU1NTBkMGUyNzIyMjExZjk5NTY3NzJlMDFjMGNiNGFiNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjZiZTliMDlhZWZiZTA0YTcwMzgxMGFhMGE0YTI1M2Q4ZDk0MDgxODA0NTMyMzg2NDExM2YwODAyYmE5YmY1NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWUxMzA2ODY4NmYwZjI4ODUyNTRkMTJmZDBkODhmY2QwNWMzNmJkMzIwODFkMDMwNmEyNDIzMWU3MjBkNTg1YyJ9"
+          "version": "repo-lines-v1:sha256:2247b08e885be7e79a55605dcb875235550d0e2722211f9956772e01c0cb4ab6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjI0N2IwOGU4ODViZTdlNzlhNTU2MDVkY2I4NzUyMzU1NTBkMGUyNzIyMjExZjk5NTY3NzJlMDFjMGNiNGFiNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjI0N2IwOGU4ODViZTdlNzlhNTU2MDVkY2I4NzUyMzU1NTBkMGUyNzIyMjExZjk5NTY3NzJlMDFjMGNiNGFiNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWQxZjllNmM3NGM0M2Y3ODkzM2E1ZDkwM2ZjN2NlZDVkZjI0YTQyMWZjMmZkZWQ4ZTQxZWM3MDZhYjE1NTE5YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzExODMxNjY3MGU4NTIzZjBhY2IzZDkyZjdkMDQ4ZDkxMDM4ZDhkNzZkZGFkNjkyMGZkZWI5OTQzMzJkODIzMyJ9"
         },
         {
-          "resource": "repo://package.json#L30-L30",
-          "version": "repo-lines-v1:sha256:34394d3ffc26adcf2e6340307f918965e169e383164be0a998f5392fd0a2c949:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQzOTRkM2ZmYzI2YWRjZjJlNjM0MDMwN2Y5MTg5NjVlMTY5ZTM4MzE2NGJlMGE5OThmNTM5MmZkMGEyYzk0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQzOTRkM2ZmYzI2YWRjZjJlNjM0MDMwN2Y5MTg5NjVlMTY5ZTM4MzE2NGJlMGE5OThmNTM5MmZkMGEyYzk0OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjRjZmQzMTg3YjA1N2QwMDQ3YWQyZjlhY2VlMDFiOWExMTdlODExZTFlZTVjZDgzMWNlNTBhYmFjYWY3OWYzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDIyN2I2NWM3ODAwZjYxOGEwYTFmMmQzNTI0MmE0Y2RiY2I2YTg0OWM0ZTk1YTRhNjAwYzRmOTU2MDA2MmY5OCJ9"
+          "resource": "repo://package.json#L31-L31",
+          "version": "repo-lines-v1:sha256:34394d3ffc26adcf2e6340307f918965e169e383164be0a998f5392fd0a2c949:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQzOTRkM2ZmYzI2YWRjZjJlNjM0MDMwN2Y5MTg5NjVlMTY5ZTM4MzE2NGJlMGE5OThmNTM5MmZkMGEyYzk0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQzOTRkM2ZmYzI2YWRjZjJlNjM0MDMwN2Y5MTg5NjVlMTY5ZTM4MzE2NGJlMGE5OThmNTM5MmZkMGEyYzk0OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTJjODc1NjEzNmE0ZDAwZmVkMDhlM2ExZjMzMDNjMjE0YzQ5ZWQzNTRkNGJkZGM5NDA1ZjBiM2YzOThhNWMwNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTVjNDQzZTcxODY5N2Q2MWNkYWFhNzk1OTAzZjY2NzMxNTczMjRmYjM2NjU0M2JhMDljNWMyOGFhZWQwNmMxMiJ9"
         },
         {
           "resource": "repo://scripts/dungeon-notes.ts#L1-L6",
@@ -323,7 +323,7 @@
       "statement": "pnpm import:pages brings Torre's loose Squarespace pages into pages, reading saved HTML with --from and only counting without --apply.",
       "evidence": [
         {
-          "resource": "repo://package.json#L42-L42",
+          "resource": "repo://package.json#L44-L44",
           "version": "repo-lines-v1:sha256:f0e43a35957f6c824ada2d198226166e692faa21024df04836f8a35ce1cf909d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjBlNDNhMzU5NTdmNmM4MjRhZGEyZDE5ODIyNjE2NmU2OTJmYWEyMTAyNGRmMDQ4MzZmOGEzNWNlMWNmOTA5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjBlNDNhMzU5NTdmNmM4MjRhZGEyZDE5ODIyNjE2NmU2OTJmYWEyMTAyNGRmMDQ4MzZmOGEzNWNlMWNmOTA5ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzU2YjJhM2UzMDBiMTFlMmViOTM0NDRiZDk0M2E1YjhmZGIyMzA5NDg0YTNhZTZlOWEzM2E1NmFkYjJiODNjNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDRhN2U0NzMxNmExMTQwMjcyMTk0Y2Q2ZWRhYzFkZTE5ZTQ3MWM1ZmNhOTg3ZjYxNmY1OWZlNDJjOGI5MmVkNSJ9"
         },
         {
@@ -337,7 +337,7 @@
       "statement": "pnpm seed:site-copy writes the built-in text only into empty fields of «Ajustes del sitio», «Portada e índices» and «Navegación», so a rerun changes nothing, and lists what it would do without --apply.",
       "evidence": [
         {
-          "resource": "repo://package.json#L53-L53",
+          "resource": "repo://package.json#L55-L55",
           "version": "repo-lines-v1:sha256:ef93d10c95fa08e2ec379726567c033c208a7bc87b92b9a38637aaea30193cd2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWY5M2QxMGM5NWZhMDhlMmVjMzc5NzI2NTY3YzAzM2MyMDhhN2JjODdiOTJiOWEzODYzN2FhZWEzMDE5M2NkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWY5M2QxMGM5NWZhMDhlMmVjMzc5NzI2NTY3YzAzM2MyMDhhN2JjODdiOTJiOWEzODYzN2FhZWEzMDE5M2NkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjU4ZjE1ODEyOWUyYjhkZGFjNTNiNDJjZDlhMjYyZmI1OGU3NjVmYjI4ZThmNDBhNGIxOTY5NTRjYjRjMGNmYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzM2MDJlZGIwM2VjYWEzZDk2YmQ5NDBiOTQxNjQwY2IxZDcwZDQ1MDhiNzQ1NGVjYjI3MjA2N2NhYjkyMzA5YiJ9"
         },
         {
@@ -355,7 +355,7 @@
       "statement": "pnpm panel:block-thumbs captures each frame of the «Bloques del panel» group of /sistema in Arcano dark as a 480 by 320 WebP in public/img/panel/bloques and needs the app running.",
       "evidence": [
         {
-          "resource": "repo://package.json#L54-L54",
+          "resource": "repo://package.json#L56-L56",
           "version": "repo-lines-v1:sha256:3b3d11bb8c065c4dd06086089b16e231211b05c3c8af61403dc3152cf00ccb5c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2IzZDExYmI4YzA2NWM0ZGQwNjA4NjA4OWIxNmUyMzEyMTFiMDVjM2M4YWY2MTQwM2RjMzE1MmNmMDBjY2I1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2IzZDExYmI4YzA2NWM0ZGQwNjA4NjA4OWIxNmUyMzEyMTFiMDVjM2M4YWY2MTQwM2RjMzE1MmNmMDBjY2I1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmJjM2E3N2ZjZGMyMzliODZjYjU2YzgwOTUxODA5NmYwODY3NjJmMTBiZTgxODRkZDY3YTBjNmM5OGU5ODcyYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmQ5NWVlNDY5YjE2Njk2NTViN2JjNjIxOTkwNTlmM2JmYTc5ZTY0OGJmZjdlZWM2MWI1YmZkMWZkZjQ2Y2M3OSJ9"
         },
         {
@@ -369,7 +369,7 @@
       "statement": "The guides:rewards, guides:rewards-dofusdb, guides:reward-typos and guides:shown-items scripts are payload run maintenance scripts for quest guides that pass their flags through.",
       "evidence": [
         {
-          "resource": "repo://package.json#L48-L51",
+          "resource": "repo://package.json#L50-L53",
           "version": "repo-lines-v1:sha256:9892b8ddce3ae4e9cc755bfc621d1fdf0b355b922bb6cad814daae38ab4cd6e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWI5ODViYzk4NWVkNmU3YjY3YTM3ZjRlNzlmZTMyYjIxY2Q4YWY4YmY1MGQxMGYwYjQ4NTViNDIwYTJkYzBiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGZiOTQxOTI1YjBhZTc3ZDc5MDY3YTAxNDRkY2UyYzM3YTk0ZjE4ZjEyMmU2NWJjNDgxMGU3Njg4NzhhYjJkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQ1YTc5MGJiNDJlMjZmY2FiMzBiNDEzZWZkZWE3ODc4ZDQ2YzBmNzljOGNjNjY0NWJhNTExMDQ2Yjk0NGFlNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGUzYzFiN2U5NmRkOGExZjI5NzA2NzRjYjcwNzQ4NjliNTdiYWI4ZDdiMTkyZjY0MjBmMzc3NGJmYWMyNmMwMSJ9"
         }
       ]
@@ -379,7 +379,7 @@
       "statement": "pnpm import:section-pages is a payload run script that passes its flags through, reads saved HTML with --from and only counts without --apply.",
       "evidence": [
         {
-          "resource": "repo://package.json#L43-L43",
+          "resource": "repo://package.json#L45-L45",
           "version": "repo-lines-v1:sha256:785cb2105a5339ce273e41f28a639f2ef3bb0689a4822f825821e0ba1c450ec5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg1Y2IyMTA1YTUzMzljZTI3M2U0MWYyOGE2MzlmMmVmM2JiMDY4OWE0ODIyZjgyNTgyMWUwYmExYzQ1MGVjNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg1Y2IyMTA1YTUzMzljZTI3M2U0MWYyOGE2MzlmMmVmM2JiMDY4OWE0ODIyZjgyNTgyMWUwYmExYzQ1MGVjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTg2ZjYzNDE1OWViM2RlMmFjYThjY2FiMjE4M2ZkMjZiY2E5OTNhOGZkMTAzNTIwMmYwOTVhMzYyMzJhZGE1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGExYmNmNjk3NTcwYTgxNzU4Y2Q3NWQ0NDZiYzY0YmE5ZGZkNzcxMzhiODg1MTM3Y2ExODU4NjI1MWM5NDNiZCJ9"
         },
         {
@@ -393,8 +393,8 @@
       "statement": "pnpm zones:backgrounds is a payload run script that lists the subareas published pages use without a background and fills them with --apply, refusing a remote database without --remote and production without --production.",
       "evidence": [
         {
-          "resource": "repo://package.json#L56-L56",
-          "version": "repo-lines-v1:sha256:91a7df78dc05e8aee5b45728c695f66f4e04b5da4d940c04ef41af39245d2a55:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFhN2RmNzhkYzA1ZThhZWU1YjQ1NzI4YzY5NWY2NmY0ZTA0YjVkYTRkOTQwYzA0ZWY0MWFmMzkyNDVkMmE1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFhN2RmNzhkYzA1ZThhZWU1YjQ1NzI4YzY5NWY2NmY0ZTA0YjVkYTRkOTQwYzA0ZWY0MWFmMzkyNDVkMmE1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODIxOTFlY2FhZDNhNDc3Mjk1NGVhMTUwZWJmMGVhMTMzYzFmZDViODQyYjc1MzZiNzU3YzA3YzQzOGZiYzgyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDU3MjkxNGYxYjQ1ZjcxOWMzZmExNGVjOTQ0NTI2YjI1N2Q5OGMxNmQ3MjYyMWIwMzY5NTU2ZWJlNzU4YTU4NSJ9"
+          "resource": "repo://package.json#L58-L58",
+          "version": "repo-lines-v1:sha256:91a7df78dc05e8aee5b45728c695f66f4e04b5da4d940c04ef41af39245d2a55:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFhN2RmNzhkYzA1ZThhZWU1YjQ1NzI4YzY5NWY2NmY0ZTA0YjVkYTRkOTQwYzA0ZWY0MWFmMzkyNDVkMmE1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFhN2RmNzhkYzA1ZThhZWU1YjQ1NzI4YzY5NWY2NmY0ZTA0YjVkYTRkOTQwYzA0ZWY0MWFmMzkyNDVkMmE1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODIxOTFlY2FhZDNhNDc3Mjk1NGVhMTUwZWJmMGVhMTMzYzFmZDViODQyYjc1MzZiNzU3YzA3YzQzOGZiYzgyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWI1MzkzNDYyNWYzZjcwYTU2ZGVjZDM5YTcyYjNmNDFmZjJiM2ViN2UxOTQyMTI1Mzk2MTZkNDBjNDlhZDQ0NyJ9"
         },
         {
           "resource": "repo://scripts/zone-backgrounds.ts#L1-L40",
@@ -407,8 +407,8 @@
       "statement": "MEDIA_STATIC_DIR picks another upload folder than ./media without R2, and the E2E and Lighthouse CI servers use media/test/<database>, one folder per test database.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L34-L37",
-          "version": "repo-lines-v1:sha256:5ea14db3390213c2ae7725df87f0907b3875b193670bee66a660839bac40c6c8:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGFmMzIzYWNlZGVlMTY3MDg3ZWM0NGZkMTc1ZDYwMWM0NDZmZTQ4MjA4Y2EzZTg5NDI1OWE2NmE3NWMzOTNjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTI5NDQ5MDcyOWNlNjgyMGEyN2U3YTkyYjdkMjdiZTZlZmI1NTcwMzM0OGE4YmJiNDUyMjBiYTZmYzg4OTU5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjMzYWFjZTRkNzUzYTkzZjcwNzgzYjA3YzU2ZDA1MDhmZTBiZTRlYzhmZWUyYzk2NmI0NzZjZDVlODBiN2QzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTUwMjRlYjgzZjlhYTljOWVjYjJlOTZkYjhhMTc5MTM0NGVlZTA0ZmNjM2U0NzhjNzEwMzI2OGM2NGNmMGY1MCJ9"
+          "resource": "repo://.env.example#L36-L38",
+          "version": "repo-lines-v1:sha256:9a4420c7b6acc9336340f08fc5a47a76ade1faddff3fc3a407241d8bb7d566f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWEyNjdmNGQxOGJiMjQ1NGI3MzdmZTc1MTkxZjk2N2JjNjRmMTBmMDk3ZjgyYTIzZmE2MDAzZWY1ZmRjOTBjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTI5NDQ5MDcyOWNlNjgyMGEyN2U3YTkyYjdkMjdiZTZlZmI1NTcwMzM0OGE4YmJiNDUyMjBiYTZmYzg4OTU5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDc4NDhhNTljNjU1MjlmZTJlMjg3Y2U4ODljNTRhMzk0YzlkYjdmYjNjNzk0ZjRiNGExNGRmYzIxMjc0Y2RkYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTUwMjRlYjgzZjlhYTljOWVjYjJlOTZkYjhhMTc5MTM0NGVlZTA0ZmNjM2U0NzhjNzEwMzI2OGM2NGNmMGY1MCJ9"
         }
       ]
     },
@@ -417,8 +417,8 @@
       "statement": ".env.example documents TWITCH_LIVE_URL, where off never asks the live worker, and UMAMI_HOST with UMAMI_WEBSITE_ID, which turn analytics on only together and never in the dev environment.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L39-L55",
-          "version": "repo-lines-v1:sha256:968762fc4ed0210b17b3847edb2d27d07c1cec14fb8ac423d5207b5a3bfffd0f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmM2FlZTBiMzI4NTRhOGJlYzE2NGM5NGE3NGI1MDM0ZmFmZGQxYjJiMGU2YWUxNmU3OGM3Y2QyZjVhNDQ5YTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwNjQ2YzkxODM5M2E3MmFlMTA5OTllNTQ4NjhmYjZkY2FiOTFmNDMyOGQxNWFhOTIxYjIyODczM2VjYWNmN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwMzVhNTIwMmIxYTViZGIwZjY2ODIyZDgxYmIwZWUyNDliMjA0ZjVkMTJhMTQ5OTkzYTFkOWI5ZjAzZGM5MzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmMzYzNTczYTRmZmM2OTVkOGMwYzRhNjllYzBhZDk0Mzg2MTllZWFjNmM2ZjVjZmYzMWRlNGY3MDlkOTAyNmEifQ"
+          "resource": "repo://.env.example#L40-L57",
+          "version": "repo-lines-v1:sha256:e6c49418018eb31ef786b469c4a3acf45f488ab870b99ecd151c2b60dcdc8b96:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmM2FlZTBiMzI4NTRhOGJlYzE2NGM5NGE3NGI1MDM0ZmFmZGQxYjJiMGU2YWUxNmU3OGM3Y2QyZjVhNDQ5YTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwNjQ2YzkxODM5M2E3MmFlMTA5OTllNTQ4NjhmYjZkY2FiOTFmNDMyOGQxNWFhOTIxYjIyODczM2VjYWNmN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwMzVhNTIwMmIxYTViZGIwZjY2ODIyZDgxYmIwZWUyNDliMjA0ZjVkMTJhMTQ5OTkzYTFkOWI5ZjAzZGM5MzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmMzYzNTczYTRmZmM2OTVkOGMwYzRhNjllYzBhZDk0Mzg2MTllZWFjNmM2ZjVjZmYzMWRlNGY3MDlkOTAyNmEifQ"
         }
       ]
     },
@@ -427,7 +427,7 @@
       "statement": "LHCI_PORT, read only from the process environment, changes the port pnpm test:lhci measures from the default 3110.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L76-L77",
+          "resource": "repo://.env.example#L78-L79",
           "version": "repo-lines-v1:sha256:f9047bcc9f910b2ef6edecee3cacf12a69f23f6d5b4b65a60ced5d060a45a11a:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTI3ZDA5NWFkYzdhMjM2NGYxZGUwYzliMjk1NjU0NWU3Nzk0YjRkYmI3NTc5NWFmMGI3MDgzM2U5MTA5YTk4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDM2MGNlMzhhNWY0MDY2YTJjM2U2MmNjYjYyMDQ0MTMyMmUwNzIyYzIxZWVjYjc0ZGE4NDVjOGE5ZTUxM2M2NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWY2OTUzOTliYzk2NjI0NDI5YTdlNDY3MGM2NTAwMmRkZDU2YTEwZWQ5OGYyZDVjNmRhMzFkYWQ5NDRkYTM4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2Y3NjU0NGFlYjk0YjUxY2M5ZDIxYWJlYTEyY2ZjMjk5ZWMzN2ExOGU4OTY0YmM4YjY1Njg3YTUzMzlkZjIxMyJ9"
         },
         {
@@ -441,7 +441,7 @@
       "statement": "pnpm achievements:alineamiento creates the missing Alineamiento achievement pages «En preparación» with Torre's slug and prose after pnpm data:refresh, only counting without --apply.",
       "evidence": [
         {
-          "resource": "repo://package.json#L41-L41",
+          "resource": "repo://package.json#L43-L43",
           "version": "repo-lines-v1:sha256:df0f65c528c79e586912bc0d889edbf94523f4716eda9a8016f67373b175f966:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGYwZjY1YzUyOGM3OWU1ODY5MTJiYzBkODg5ZWRiZjk0NTIzZjQ3MTZlZGE5YTgwMTZmNjczNzNiMTc1Zjk2NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGYwZjY1YzUyOGM3OWU1ODY5MTJiYzBkODg5ZWRiZjk0NTIzZjQ3MTZlZGE5YTgwMTZmNjczNzNiMTc1Zjk2NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODc3OGI1ZTc2N2JkMjE3OGVmODhjNTk1NGYyNmQyYjI1ZDI0ZDBhZTBkMWE5ZWFiZWFiMWQzZTc5NjFiMzVkYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmI1ZWVkYmU2NzQ4ZDcyNDBiZWY4NzQ5MjcyYzdiYjMwZTQ4MmVlZmU5YmVmNzQ0YzY5MTg1YmQ4YTVmNGUxZiJ9"
         },
         {
@@ -455,8 +455,8 @@
       "statement": "pnpm import:inventory, pnpm import:delta and pnpm import:golden-refresh are the delta import commands, and import:golden-refresh writes to no database and uploads nothing.",
       "evidence": [
         {
-          "resource": "repo://package.json#L41-L46",
-          "version": "repo-lines-v1:sha256:b4530356cf869fd6c46c26f4692b4af85d2810d162cc4f11fd02eab424cfc679:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGYwZjY1YzUyOGM3OWU1ODY5MTJiYzBkODg5ZWRiZjk0NTIzZjQ3MTZlZGE5YTgwMTZmNjczNzNiMTc1Zjk2NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2MxZjE2NjBjMDdlNzk3NjA3MjQxZjdmNzU5YjMxNjAxNGVlODhjYTRmNTA4ODFkOTgyNWRhODIyMzY1NDNjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODc3OGI1ZTc2N2JkMjE3OGVmODhjNTk1NGYyNmQyYjI1ZDI0ZDBhZTBkMWE5ZWFiZWFiMWQzZTc5NjFiMzVkYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTA3MzZkMWE3Y2FlNDIxYTVmNGY4ZGY4OTAwODQ5Y2M4MjE1ODQ1OGQ0YmVlZTA3MGQ4M2FiZjkzZWMxOWY2MiJ9"
+          "resource": "repo://package.json#L46-L48",
+          "version": "repo-lines-v1:sha256:4a1bcf697570a81758cd75d446bc64ba9dfd77138b885137ca18586251c943bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2I4NDNmZGExZmQ2YzM0ODgzYjM4ODg3OTAwOGY0NTk4NjhiNjE0ZjM3ZTQ3NjM4NDdkMWY2ZGM2YmEwZTcyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2MxZjE2NjBjMDdlNzk3NjA3MjQxZjdmNzU5YjMxNjAxNGVlODhjYTRmNTA4ODFkOTgyNWRhODIyMzY1NDNjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmQ1OWEyMzM1NjMzODQwZDEwZWJkYjcwMjk0YmY5MzM0NWMyOTY4M2UyNDcwM2FkYzEzNzFmZjIxNDIzNmYxYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTA3MzZkMWE3Y2FlNDIxYTVmNGY4ZGY4OTAwODQ5Y2M4MjE1ODQ1OGQ0YmVlZTA3MGQ4M2FiZjkzZWMxOWY2MiJ9"
         },
         {
           "resource": "repo://scripts/import/refresh-golden.ts#L1-L8",
@@ -476,11 +476,11 @@
     },
     {
       "id": "claim_77f9afdfb2ec484a922ce0e773acdca9",
-      "statement": "pnpm links:legacy and pnpm urls:map are payload run scripts that pass their flags through.",
+      "statement": "pnpm links:legacy, pnpm links:audit and pnpm urls:map are payload run scripts that pass their flags through.",
       "evidence": [
         {
-          "resource": "repo://package.json#L32-L33",
-          "version": "repo-lines-v1:sha256:31c9bff2f209fcc1314cb0b6aa079e6f9210f4bd2a230725c71c10f4819cd5c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NkYWZmYTllYTQ1Yzk1YzZiZDkyMjQyZTRkMzVhNjIzY2JlNGM5YjY2YzQ2NzczNGJmMTAwMDE0YmM2YzU2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzJiZTZiMzJmMzE1OTNhNmVmNTZhZDBjNDg1OGMyNmE3OTZjMmQ1MWFmYTA2MjBkNzQ3ODliMDQ0YmQ1ZDA5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTM3MGI0NzM0MjlmNDkwNzUxNDc3ZDgzNmMwNGE2ZjVhY2U4ZDhiNGZlMzYxMjA4ODljYmJmMWJiMTE5MmJlZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDIyN2I2NWM3ODAwZjYxOGEwYTFmMmQzNTI0MmE0Y2RiY2I2YTg0OWM0ZTk1YTRhNjAwYzRmOTU2MDA2MmY5OCJ9"
+          "resource": "repo://package.json#L32-L34",
+          "version": "repo-lines-v1:sha256:a5c443e718697d61cdaaa795903f6673157324fb366543ba09c5c28aaed06c12:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NkYWZmYTllYTQ1Yzk1YzZiZDkyMjQyZTRkMzVhNjIzY2JlNGM5YjY2YzQ2NzczNGJmMTAwMDE0YmM2YzU2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzJiZTZiMzJmMzE1OTNhNmVmNTZhZDBjNDg1OGMyNmE3OTZjMmQ1MWFmYTA2MjBkNzQ3ODliMDQ0YmQ1ZDA5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTM3MGI0NzM0MjlmNDkwNzUxNDc3ZDgzNmMwNGE2ZjVhY2U4ZDhiNGZlMzYxMjA4ODljYmJmMWJiMTE5MmJlZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzNjN2U3NGYxYzQyYTY5YTdmYzYzNjdhMzQxZDU5M2IyYjhlZmM0MTMzNjFlZGVkMWNkNWU0NTU0Yjg0MDIxYyJ9"
         }
       ]
     },
@@ -489,7 +489,7 @@
       "statement": ".env.example lists E2E_ANALYTICS_PORT, the port of the second pnpm test:e2e server with Umami on, defaulting to E2E_PORT + 2.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L57-L68",
+          "resource": "repo://.env.example#L59-L70",
           "version": "repo-lines-v1:sha256:0808fda5989b32b122745236b11049d4edb4fc6b31497fd2dd535e616f02c018:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzOTg1OWYxNzE4MjI4NTZiNGRlN2IxMDUzOGM1ZTE4MWE5MjFiN2YxODAyYjcyODRjOTBiN2U0Mzk5Zjg1NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzZDkyOTQ2YmU4ZjE4YTAyNzk4YzE5MjI4YzBhYmZmMjYyNjk5ZDM5YTU3YjU1Y2U3OGUzNjgzNzBiNTk5OTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2Y2RlNTAyMDIwODg4ZGNmZTdjNzFlYzJiMDAyZWM2MDU2ZTVjZTZmZGU1NjM3NDM3YWQ5NGE2YWE4NTllZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyMDkzZWNmMjI2YWZmY2JmNTY2ZDM3MWMxZGQ5MzdiZjFlNmI5ZWJhZThlMzNjYWNlYzliMGEyMTc2YmY4NjkifQ"
         }
       ]
@@ -499,12 +499,12 @@
       "statement": "pnpm import:checklist-progresion and pnpm slugs:lost-letters are payload run scripts that pass their flags through and change nothing without --apply.",
       "evidence": [
         {
-          "resource": "repo://package.json#L38-L38",
+          "resource": "repo://package.json#L39-L39",
           "version": "repo-lines-v1:sha256:77af08e6ab470c36090c0d122ec0c91d5c04646bdda7a2766675811fa1e22d2c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhZjA4ZTZhYjQ3MGMzNjA5MGMwZDEyMmVjMGM5MWQ1YzA0NjQ2YmRkYTdhMjc2NjY3NTgxMWZhMWUyMmQyYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhZjA4ZTZhYjQ3MGMzNjA5MGMwZDEyMmVjMGM5MWQ1YzA0NjQ2YmRkYTdhMjc2NjY3NTgxMWZhMWUyMmQyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2M0ZTU5ZjdjYzk4M2I3NzEwZDViMzZkZDVkNDc0YTc1NGE1YTc5MzBhODFhZDkwYTkzMGE0ZTRiMDdjZThhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODc3OGI1ZTc2N2JkMjE3OGVmODhjNTk1NGYyNmQyYjI1ZDI0ZDBhZTBkMWE5ZWFiZWFiMWQzZTc5NjFiMzVkYSJ9"
         },
         {
-          "resource": "repo://package.json#L66-L66",
-          "version": "repo-lines-v1:sha256:7021ea081b4aca3a70bea7dbcbb9264d4732731a7b38449bf223bc36b0206cde:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmFhMzJjYTAxMzEzMDU0MzNjY2YwNjQ0YzU4NTNlZmJhZDgxNTVkMzdmMzU5ZTY2ZDdlZTAzMGE0M2FmYTg1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgzMDM5N2ZhYTBlNjJkZDE1ZjM2YjQ4MDQwYzY5NTk1OGU2MTEzNmZlODhmYTFkNjNhMTJlYzRhZTZkMmFjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGE3ZmMxMjE5M2JhOGNmM2QxYmEzOTU1OTliZmZkNmNmMWI1NzFmNTVkOWZiMjBlOWNmNDRhMjFjY2QxMTg0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjEzZmQ3MDU4MDM2ZWM3MTllMjI3NGMyMTA5YTVlY2FkZTgzNjg2N2U1ZTMyNTdiYmUyNzBmOGU2YzgyMWVlMSJ9"
+          "resource": "repo://package.json#L68-L68",
+          "version": "repo-lines-v1:sha256:6aa32ca0131305433ccf0644c5853efbad8155d37f359e66d7ee030a43afa853:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmFhMzJjYTAxMzEzMDU0MzNjY2YwNjQ0YzU4NTNlZmJhZDgxNTVkMzdmMzU5ZTY2ZDdlZTAzMGE0M2FmYTg1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmFhMzJjYTAxMzEzMDU0MzNjY2YwNjQ0YzU4NTNlZmJhZDgxNTVkMzdmMzU5ZTY2ZDdlZTAzMGE0M2FmYTg1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGE3ZmMxMjE5M2JhOGNmM2QxYmEzOTU1OTliZmZkNmNmMWI1NzFmNTVkOWZiMjBlOWNmNDRhMjFjY2QxMTg0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWM2YWJiYjhhZmQ2MzEwMjJhYzdkNDVlNTI1MzYyMmUxYThmM2QwNjE1YWY3MTJlYzhlZWY3ZTVjNTk2NGUwYSJ9"
         },
         {
           "resource": "repo://scripts/fix-lost-letter-slugs.ts#L7-L9",
@@ -535,7 +535,7 @@
       "statement": "pnpm alignment:numbers runs scripts/fix-alignment-numbers.ts with payload run, refusing a remote or production database without its flag before Payload starts, only reporting without --apply, and is meant to run inside the web service through railway ssh because Railway's Postgres is reachable only over the private network.",
       "evidence": [
         {
-          "resource": "repo://package.json#L67-L67",
+          "resource": "repo://package.json#L69-L69",
           "version": "repo-lines-v1:sha256:1830397faa0e62dd15f36b48040c695958e61136fe88fa1d63a12ec4ae6d2ac4:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgzMDM5N2ZhYTBlNjJkZDE1ZjM2YjQ4MDQwYzY5NTk1OGU2MTEzNmZlODhmYTFkNjNhMTJlYzRhZTZkMmFjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgzMDM5N2ZhYTBlNjJkZDE1ZjM2YjQ4MDQwYzY5NTk1OGU2MTEzNmZlODhmYTFkNjNhMTJlYzRhZTZkMmFjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWI1ZDZhOTYxY2VjOTI5ZjgyNjljMGRhMzc1ZGRiNmI3Y2Q3YzNjOGNmYzNhOWVmZThhNzhmNzkyYzRhNTFhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjEzZmQ3MDU4MDM2ZWM3MTllMjI3NGMyMTA5YTVlY2FkZTgzNjg2N2U1ZTMyNTdiYmUyNzBmOGU2YzgyMWVlMSJ9"
         },
         {
@@ -553,14 +553,66 @@
           "version": "repo-lines-v1:sha256:8bc6824185f9dc2304b6910f439d1155764e26adcd611cda8169a1daaf48b13b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGExZTczZmZmMzQ3MmQzNmRjNzU0ZGMzYTgwNDE0ODVmNmYwMTIzMWEyM2U0YTkxMDZiMjk3ZWU4ODQyNjA5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjEzZDVlN2NlOTVlYjk1YWM1YjYwOGEyYmI4MTA5ZDBmMTFkYjU4NzNiMjk0OTNhNzI1OWY1ZWQzYmVhYzlmNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODg5YTMyNjczOWU2ZjY2Mjk0MTRmZjJhYTFiNmQ4M2E1MDlhZjdmMzFkZWU5MGEzZTg5ZmYyOTMwZTNiNzBhYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNkMWEyYWFhYTViNjIyMGU2MTQ2NTI5YWM5MDFiNmYwMzU5NWIyZmIxYzkzMzUxNzA4YTZiM2RlYWNmN2RlZSJ9"
         },
         {
-          "resource": "repo://.railway/railway.ts#L87-L88",
+          "resource": "repo://.railway/railway.ts#L93-L94",
           "version": "repo-lines-v1:sha256:27a83a65485a055a22e23d7854e85640bbf23833b7130863f5942ee43cc35ba5:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBiN2U5MDY3MjFhMjlmYzU5Y2ZhMGM0NWYxNGZkNjVkMWU1MjA1OTA4ODU1YTY1NmYzYjBhY2VhZTY2NTI2ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWQwYWNiY2UzZTQwMDhlMmI0ZmU4YjM1NGY2ZWU3YzcwZTI2MjY2NWM4NWM0ODM3NDIxNDBlYmJlNjIyMzVlYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmY3MjAyYjBkOTNkYTQ4NzlkYmExMjc3Nzg0MzdlYjViYzUyZWY0NGFiZGNlMDkyNmMwNjlkMzI5NjRjMzgxZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGU0NTEzYWE1NDEwMGRkNmE0ZDBjMjVlMjQ0ZmEwNDY3OTcxZDNmYzQ2NTk0MWUyYTFlZWFhYjgyZDExZmRjNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f92fe8362875475c8743bbd30d4076d3",
+      "statement": "pnpm migrate:deploy runs scripts/wait-for-db.ts, which probes the database with SELECT 1 every 3 seconds for up to 2 minutes, and then pnpm migrate.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L60-L60",
+          "version": "repo-lines-v1:sha256:f880a4992d9c013c35592e7fb4a1eb9cdfb693f7056630b91a7c6e10a953357f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4MGE0OTkyZDljMDEzYzM1NTkyZTdmYjRhMWViOWNkZmI2OTNmNzA1NjYzMGI5MWE3YzZlMTBhOTUzMzU3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4MGE0OTkyZDljMDEzYzM1NTkyZTdmYjRhMWViOWNkZmI2OTNmNzA1NjYzMGI5MWE3YzZlMTBhOTUzMzU3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmQ5NWVlNDY5YjE2Njk2NTViN2JjNjIxOTkwNTlmM2JmYTc5ZTY0OGJmZjdlZWM2MWI1YmZkMWZkZjQ2Y2M3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDQxZjI2ZGI3MjIxNzBkMmNiYzc4N2ZlMDk0ZGE2MWFkMzc4MjYyNjdkOTdmODhmMWVmMmI1MDNhYTBkZWJkZiJ9"
+        },
+        {
+          "resource": "repo://scripts/wait-for-db.ts",
+          "version": "repo-file-v1:sha256:d66398048dbfaf470a88d46ed0fe1fdbf4784dd40cdb8c8850d2e5b4d148dbc4"
+        },
+        {
+          "resource": "repo://src/lib/db/wait-for-database.ts#L1-L14",
+          "version": "repo-lines-v1:sha256:b85a172c32f73d5fdb2b971befc467c35c48c666db3446f528631328889a984a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5YjM1OTE2ZDVhZTZhOTBkOGRmNDkzOWRiOWYxMDNiNWE4NmRhY2Q5NWZhOTMxY2NkZGUwMTM5NmI1NmU1YjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1MTgxZmVkODljOGRkY2RiOTk5NWEzZjA3NWFiZjM2OWZhYzRiZGZiMWZmYjE5OWEwZGM2MGMzODU5N2IxNzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2702b408cd714f2b8825ee82dfedeed1",
+      "statement": "pnpm links:audit is a read-only crawl of a deployed site's sitemap, by default production, that writes its CSV report to tmp/links-audit/ outside git and always exits 0.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/links-audit.ts#L1-L7",
+          "version": "repo-lines-v1:sha256:a7e9dd51b0f3ba0130bde03e49cc8d786e14f3c42e59816bed82a90d888ac239:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODIyMDk4NGFmNDYzMmM4MGJlYjA5MDZhYTg3MDdlNmM3OTIwMmI4ODk3ZGU4NDljYWU4ZGMwMWVjNGU4MjA3OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2EyZGMwMDU3YTAxNGNiNmFhZGQ5NTkyMzZiZDBkYjk1NzFkZjQ5OTg5OGZiYjdhZjBmYzM2ODA4ZDlkZWRmNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTdmMmMwNzEwYjgxNjIxMGExZDYzZjQ0YzUxYjY4NjMzN2M2YzJkZDE0MDA1YTU5NTE5OWM5OWYxNTdmMzgyZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_aaaf97e568d546358e40bcb08da855bc",
+      "statement": ".env.example documents SMOKE_CF_ACCESS_CLIENT_ID and SMOKE_CF_ACCESS_CLIENT_SECRET, the Cloudflare Access service token for the production /admin smoke, read from the process environment and set together or not at all.",
+      "evidence": [
+        {
+          "resource": "repo://.env.example#L81-L88",
+          "version": "repo-lines-v1:sha256:184bb69339aef529a69f4c83afc9fef8c56e4ccdf70046c52b963d16b0ce6267:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYzNzIxMDUxYjc2MTQ5MWViZmVlNWE5ZmFjMjc2ZjlhNGJlN2E1YmJjZTk3NjhjMjAzM2I5MGIxMGMzYzZkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc1ZDAxYWFmNDU2MWQ1ZmYyNjI5N2JmNGEzYWY5OWNhNDBjNzIwNTRjMWFlYTU1NWUwNWEwYjRmODI3ZTlkNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjAxMmNlZTZlNzRhNGQ2NmVhYTFhMTU4YmI4MzVkMWUzMDQxNTM0Y2NiNTI4Y2MzNmFlOGZmNWQ2YzYyZmY2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmUzNTk1M2M5MmNmOGEyMzNiZTRhY2ZjZTgwMmI1OWFhYzRiZGJmYzViOTA0Y2Q3MDU0NGVmNmQ4NjRkNmJiMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4e045649ba4b474aad2baf868f6141b1",
+      "statement": "The origins of MEDIA_BASE_URL and UMAMI_HOST enter the Content-Security-Policy's img-src and connect-src.",
+      "evidence": [
+        {
+          "resource": "repo://.env.example#L32-L35",
+          "version": "repo-lines-v1:sha256:8a9504964e0d138b3a5726b755c29622685c5dc054c1cf7b6d622a40c20b7a9c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmFmMWRiYjFiNDRkNDIxOWQxMGJlYTUwMDYyODI1MjYwOWNmMjhjMGNmNGM5YTYxZmEyZWVlZmIxOTM5Mzk1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGFmMzIzYWNlZGVlMTY3MDg3ZWM0NGZkMTc1ZDYwMWM0NDZmZTQ4MjA4Y2EzZTg5NDI1OWE2NmE3NWMzOTNjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWRkY2M3NGNiM2NkNWFlODVmYjVlYjg2ZWE4NjUwMTY2ODcwNDI1ODc5OTJkMjI2NTkxMzQ4NGM3MGY5OWE4MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWE0NDIwYzdiNmFjYzkzMzYzNDBmMDhmYzVhNDdhNzZhZGUxZmFkZGZmM2ZjM2E0MDcyNDFkOGJiN2Q1NjZmMSJ9"
+        },
+        {
+          "resource": "repo://.env.example#L53-L55",
+          "version": "repo-lines-v1:sha256:b9acc614f8e61b668099b46cd86adc581d3f895796562163371b69ebb1624757:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTFiOTlkNTNhZWEyOGJkNGM0NzFmNzdjOTM0YzFkNDMyMDRlYWE4ZjlmODA4ZTU5N2Y5NmRhMjVkMGUwZTI3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjIxMDA5OTQ3NGFiZDUxMTczMmNkMzU1OGViNzg3ZTAyZmE3MmNhZTc5NDg2N2NmZWNjZGEwYjgwNmNmYTYyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2QzMTRiN2YyY2RiYjAzNDkyNGY2Yjc3YTllMWZkNzY2NWUyMzIxZGNlMzkxM2I3Y2RlZWQ3NzZkYThlNjhiMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODZjZGU1MDIwMjA4ODhkY2ZlN2M3MWVjMmIwMDJlYzYwNTZlNWNlNmZkZTU2Mzc0MzdhZDk0YTZhYTg1OWVmYSJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-06T11:02:59.513Z"
+    "at": "2026-12-08T11:00:21.553Z"
   }
 }

@@ -56,6 +56,8 @@ sources:
     resource: repo://src/lib/monitoring/sentry.ts
   - id: openwiki-source-b8d4f279e5701176cf6805d4
     resource: repo://src/lib/redirects/known-slugs.ts
+  - id: openwiki-source-dca604e662a0d79c401fba6f
+    resource: repo://src/lib/site/csp.ts
   - id: openwiki-source-e917033cef40494d844249a6
     resource: repo://src/lib/site/live.ts
   - id: openwiki-source-2e24cfbb628a19f71e2bf154
@@ -66,6 +68,8 @@ sources:
     resource: repo://src/proxy.ts
   - id: openwiki-source-15d81576125ffd9d62dc8605
     resource: repo://tests/e2e/app-server.ts
+  - id: openwiki-source-a691469d98d0246cdda073e4
+    resource: repo://tests/e2e/cloudflare-access.ts
   - id: openwiki-source-9484de14d1905b6558564507
     resource: repo://tests/e2e/maquetacion.spec.ts
   - id: openwiki-source-ba0c02c20c1203ccdd8a9159
@@ -74,10 +78,10 @@ sources:
     resource: repo://tests/unit/dofusdb-write-concurrency.test.ts
   - id: openwiki-source-6d7290acd85912e8a5ebb6cc
     resource: repo://tests/unit/railway-config.test.ts
-generated: { by: "claude-code", at: "2026-12-07T11:10:17.831Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-07T11:10:17.831Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Environment configuration
@@ -92,17 +96,17 @@ Each group of variables has one small resolver function that takes an `env` reco
 |---|---|---|
 | `DATABASE_URL` | `resolveDatabaseUrl` (`src/lib/db/database-url.ts`) | `.env` locally, Railway (a reference to the project's `Postgres` service, `${{Postgres.DATABASE_URL}}`), CI job env |
 | `DATABASE_URL_DIRECT` | `resolveDatabaseUrl`, only when `DATABASE_CONNECTION=direct` | Only for a database behind a pooler: its non-pooled URL. Railway has no pooler and does not declare it; tests set it equal to `DATABASE_URL` |
-| `DATABASE_CONNECTION` | `resolveDatabaseUrl` | The `pnpm migrate` script sets it to `direct`; never set by hand |
+| `DATABASE_CONNECTION` | `resolveDatabaseUrl` | The `pnpm migrate` script sets it to `direct` (`pnpm migrate:deploy`, Railway's pre-deploy, first waits for the database and then runs it); never set by hand |
 | `PAYLOAD_SECRET` | `src/payload.config.ts`; `lookupToken` (`src/lib/redirects/known-slugs.ts`) derives from it the header with which the proxy calls `/slug-conocido` | `.env`, Railway, CI (a dummy value) |
 | `NEXT_PUBLIC_SITE_URL` | `siteUrl` and `SITE_URL` in `src/lib/site/origin.ts`: `metadataBase` in `src/app/(frontend)/layout.tsx`, canonical URLs, the JSON-LD, the `robots.txt` sitemap line, `/sitemap.xml` and the `Location` of legacy redirects. Trailing slashes are dropped. Required in production; development and tests fall back to `http://localhost:3000` | `.env`, Railway; the E2E and Lighthouse servers set it to their own `localhost` port |
 | `APP_ENV` | `isDevEnvironment` (the `noindex` header, `robots.txt`, the `/sistema` catalog), `sentryServerOptions` | Railway `dev` sets `dev`; empty locally and in production |
-| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`, `MEDIA_BASE_URL` | `readS3Settings` (`src/lib/media/storage.ts`); `MEDIA_BASE_URL` also drives `mediaFileRedirect` (`src/lib/media/file-redirect.ts`) in the proxy | Railway |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`, `MEDIA_BASE_URL` | `readS3Settings` (`src/lib/media/storage.ts`); `MEDIA_BASE_URL` also drives `mediaFileRedirect`, and its origin joins the CSP `img-src` (`contentSecurityPolicy` in `src/lib/site/csp.ts`), and (`src/lib/media/file-redirect.ts`) in the proxy | Railway |
 | `MALLOC_ARENA_MAX` | glibc's malloc, not the app: at most two allocator arenas, so the Next process returns freed memory instead of holding it in up to eight arenas per core | Railway sets `2` on `web`; `pnpm start` sets `2` too |
 | `MEDIA_STATIC_DIR` | `src/lib/media/static-dir.ts`: another folder instead of `./media` when there is no R2 | Not needed by hand: the E2E and Lighthouse servers set it to `media/test/<database>`, one folder per test database |
 | `TWITCH_LIVE_URL` | `liveUrl` (`src/lib/site/live.ts`): the Cloudflare Worker that says whether Torre is live on Twitch, for the home page. Empty means Torre's worker (`TWITCH_LIVE_URL` constant); `off` never asks and the home page is never live | Empty in deployments; the E2E and Lighthouse servers set `off` |
-| `UMAMI_HOST`, `UMAMI_WEBSITE_ID` | `umamiConfig` (`src/lib/analytics/umami.ts`): Umami's URL and the website's UUID. Both valid or no tracker renders; never on the dev environment; read when a page is generated (public pages are ISR), so a change needs a restart and reaches a stored page when it regenerates | Railway production only (preserved secrets); the test servers blank them, except the E2E analytics server. See [Analytics with Umami](../operations/analytics.md) |
+| `UMAMI_HOST`, `UMAMI_WEBSITE_ID` | `umamiConfig` (`src/lib/analytics/umami.ts`): Umami's URL and the website's UUID; the host's origin joins the CSP `connect-src`. Both valid or no tracker renders; never on the dev environment; read when a page is generated (public pages are ISR), so a change needs a restart and reaches a stored page when it regenerates | Railway production only (preserved secrets); the test servers blank them, except the E2E analytics server. See [Analytics with Umami](../operations/analytics.md) |
 | `NEXT_DIST_DIR` | `next.config.ts` `distDir`; `.next` when empty | Only `analyticsWebServer` (`tests/e2e/app-server.ts`), which runs on a copy of the build in `.next-analytics`: stored ISR pages carry the environment they were generated with, so two servers with different environments cannot share one build folder |
-| `SENTRY_DSN` | `sentryServerOptions` (`src/lib/monitoring/sentry.ts`) | Railway |
+| `SENTRY_DSN` | `sentryServerOptions` (`src/lib/monitoring/sentry.ts`); `sentryReportUri` in `src/lib/site/csp.ts` derives from it the CSP `report-uri`, under the same conditions | Railway |
 | `SENTRY_AUTH_TOKEN` | `next.config.ts`, at build time | Railway (declared, not yet populated) |
 | `DOFUSDB_WRITE_CONCURRENCY` | `writeConcurrencyFromEnv` (`src/lib/dofusdb/refresh-quests.ts`), only for `pnpm data:refresh` (alias `pnpm data:quests`) | `.env` or the shell; empty means 8 |
 | `GIT_COMMIT_SHA` | `deployedCommit` (`src/lib/deploy/commit.ts`) | The release workflow, for production |
@@ -113,6 +117,7 @@ Each group of variables has one small resolver function that takes an `env` reco
 | `CHROME_PATH` | `scripts/lhci.ts`: the browser Lighthouse measures with; Playwright's Chromium when empty | The process environment only, not `.env` |
 | `LHCI_PORT` | `scripts/lhci.ts`: the port of the app Lighthouse measures; 3110 when empty, so two worktrees can measure at once | The process environment only |
 | `SMOKE_BASE_URL` | `playwright.config.ts` | The shell or the smoke workflow; never `.env` |
+| `SMOKE_CF_ACCESS_CLIENT_ID`, `SMOKE_CF_ACCESS_CLIENT_SECRET` | `tests/e2e/cloudflare-access.ts`: the Cloudflare Access service token with which the production smoke enters `/admin`. Both or neither; with only one the smoke fails | The shell, or the smoke workflow from repository secrets |
 | `RAILWAY_TOKEN`, `PROD_URL`, `DEV_URL` | GitHub workflows only | GitHub environment secrets and repository variables |
 | `GGA_CLAUDE_MODEL` | `scripts/hooks/gga-review.sh`: exported as `ANTHROPIC_MODEL` for the per-commit gga review; empty means `claude-sonnet-5-5` | The shell; local tooling only, the app never reads it |
 | `LHCI_SHARD` | `lighthouserc.cjs`: `part/total` (CI passes `1/4` to `4/4`) measures one contiguous part of the page list; unset measures every page; a malformed value or more parts than pages throws | CI's four budget jobs; unset locally |
@@ -148,7 +153,7 @@ Each group of variables has one small resolver function that takes an `env` reco
 
 ### Sentry
 
-`sentryServerOptions` returns options only when `SENTRY_DSN` is set and the environment resolves to `dev` or `production` (through `APP_ENV` or `RAILWAY_ENVIRONMENT_NAME`). Locally and in CI it returns `undefined` and the SDK never initializes. See [Error monitoring with Sentry](../operations/error-monitoring.md).
+`sentryServerOptions` returns options only when `SENTRY_DSN` is set and the environment resolves to `dev` or `production` (through `APP_ENV` or `RAILWAY_ENVIRONMENT_NAME`). Locally and in CI it returns `undefined` and the SDK never initializes. When it returns options, they include `beforeSend: scrubSentryEvent`, which strips personal data before an event leaves the server. See [Error monitoring with Sentry](../operations/error-monitoring.md).
 
 ### Deployed commit
 

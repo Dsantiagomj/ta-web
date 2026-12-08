@@ -8,10 +8,6 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-f7d84855aad8bdfb59c0ef1e
     resource: repo://scripts/import/dofus-guides/catalog.ts
-  - id: openwiki-source-9eabd2ef0ee39f79a722d607
-    resource: repo://scripts/import/dofus-guides/game-items.ts
-  - id: openwiki-source-6f669a13c3ec0c8888a74fdc
-    resource: repo://scripts/import/dofus-guides/item-match.ts
   - id: openwiki-source-f5dea83b5bd0492c2fc34a39
     resource: repo://scripts/import/dofus-guides/load.ts
   - id: openwiki-source-37e439f86aa0a43e8b3ed81e
@@ -28,16 +24,22 @@ sources:
     resource: repo://scripts/import/live-slugs.ts
   - id: openwiki-source-5405923907e430198e1340e6
     resource: repo://scripts/import/media-by-url.ts
+  - id: openwiki-source-e4f4bdf04b81ed5ccb4bcf63
+    resource: repo://src/lib/dofusdb/game-items.ts
+  - id: openwiki-source-565145ae141e58b88a55fe5d
+    resource: repo://src/lib/dofusdb/item-match.ts
+  - id: openwiki-source-a7f8ae4b1ea41d8723aba501
+    resource: repo://src/lib/dofusdb/item-search.ts
   - id: openwiki-source-0d7ee8b23c7e115457b05c3b
     resource: repo://src/lib/site/site-links.ts
   - id: openwiki-source-aca8c5eca0bb9faed8b02eb3
     resource: repo://tests/integration/import-dofus-guides.test.ts
   - id: openwiki-source-97156998ae416ce7b748cfeb
     resource: repo://tests/integration/import-dofus-items.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-30T11:00:23.654Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Importing Torre's Dofus guides
@@ -69,7 +71,7 @@ Without `--apply` nothing is written: no guide, no media file, no item. The item
 
 ## Matching
 
-Names are compared after `fold`: lowercase, no accents, punctuation turned into spaces.
+Names are compared after `fold` (`src/lib/dofusdb/fold.ts`): lowercase, no accents, punctuation turned into spaces. The name matching rules (`itemNamePattern`, `onlyItem`, `sameItem`, `singularForms`) live in `src/lib/dofusdb/item-match.ts`. Both moved out of the import into `src/lib/dofusdb/` because the panel's [DofusDB item picker](../cms/dofusdb-item-picker.md) searches DofusDB with the same rules.
 
 - **Quest guides**: by the slug Torre links, otherwise by folded title. For a set of alternatives the first one that matches wins.
 - **Achievement pages**: by linked slug, otherwise by folded name. A matched achievement becomes a `dofusAchievement` part with `pageQuests: false` and `ownQuests`: the quest rows as Torre wrote them, in his order, each with its title (`rowTitle`: the text up to its last link, without his step number or final full stop), the guides it links (several when he joins alternatives) and its note. What is not a quest (how to do the achievement) goes after it as a note. The part keeps `link`, his link to the achievement, for when its page is «En preparación». When his list differs from the quests of the achievement page, the report lists both under "Misiones distintas".
@@ -94,7 +96,7 @@ Everything that does not match is listed in the report as "Sin casar" with its k
 
 ## Items from DofusDB
 
-`gameItems` (`scripts/import/dofus-guides/game-items.ts`) provides two lookups backed by the `items` collection and the DofusDB client:
+`gameItems` (`src/lib/dofusdb/game-items.ts`, shared with the panel's item picker, which brings a picked item in through the same `ensureItem`) provides two lookups backed by the `items` collection and the DofusDB client:
 
 - `ensureItem(dofusId)` returns the stored item with that DofusDB ID, or fetches it from DofusDB and creates it with its icon. The Dofus item of each guide goes through it.
 - `matchItem(name)` looks for the exact name in the database; if there is none, it asks DofusDB for the name ignoring case and accents (`itemNamePattern`, a `$regex` with every vowel's accented variants and the rest escaped), keeping only rows whose folded name matches exactly. If nothing matches, it tries the singular forms of the name (`singularForms`: «Bananaranjas» → «Bananaranja») with the same rule, and records the match for the report. With several results it takes the lowest ID only when they are the same item (same name and type, `sameItem`); otherwise it returns null and logs that it will not guess. `findItem` returns just the Payload ID; the checklist import uses it too.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:fb360e567f9082dded79c0b50234153b24f2528066ed47431762ddc4fc7702c8",
+  "pageVersion": "sha256:4622613810c1f2951cba9251d540e7e16d73b2c78dddef150f092de39a46313a",
   "claims": [
     {
       "id": "claim_cb74801dca844af99590395d68fa512d",
@@ -131,8 +131,8 @@
       "statement": "The accepted dependency risks and the reasoning for each are recorded in docs/legacy/security.md.",
       "evidence": [
         {
-          "resource": "repo://docs/legacy/security.md#L27-L34",
-          "version": "repo-lines-v1:sha256:3669102906550302cb555da5312312f24b2f5563145e27b87749b2b2ddf3ab17:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODFjODM1Njc2NjU4NjUzYmY5NjllM2RmNDNhYTliODgzMmRmNzM2NWFkMzU5MDU2NWZmODAyOGU3ODllMzQ4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU5MTU1MDEwYTEyMzMzOGYwYTEyZGJiZjA1YjFjY2RmNDY3M2Q3NmFmZDUxM2E3YzMyYjMyNzY4ZDZlNDc5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTYxNzg1YTEyNWI4ZGY4MjU5ZTQ3OGFiNzZkYzlhNjQ3NWZiOGNhMDAwMDVhOWUyMjkwZTdiNmZkNDAzMWMxZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmRhYTRkYjNlZDBkMDZkODg4MTE0NWJkNmU2NGEyZGMzM2VhOTAxOGY0N2U5ZTNjMDcyYWFlNjBkN2FlYzMyMCJ9"
+          "resource": "repo://docs/legacy/security.md#L96-L103",
+          "version": "repo-lines-v1:sha256:d8f3fb8d1db0bde5a29272d99dd4dbbd271085bb450eeb04b26f85873e91e31d:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU3ZTU4NDYyNGY1ZTVmMDIzYjhkNTRlMjUzYWM4MTRkMTZmMGQ3ODAyZmIxZDIzZDMzMTM2MzBhN2YxZTc4NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU5MTU1MDEwYTEyMzMzOGYwYTEyZGJiZjA1YjFjY2RmNDY3M2Q3NmFmZDUxM2E3YzMyYjMyNzY4ZDZlNDc5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTYxNzg1YTEyNWI4ZGY4MjU5ZTQ3OGFiNzZkYzlhNjQ3NWZiOGNhMDAwMDVhOWUyMjkwZTdiNmZkNDAzMWMxZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQ5YWVmN2Y1ODQyNWVhMTlkYjBiNzAzZDUyYTIzYjAxYThjNjAzNWQ0MTI2MzZhMWY2YjE3OTcyYWQ3Zjc4NCJ9"
         }
       ]
     },
@@ -141,12 +141,12 @@
       "statement": "happy-dom is pinned by an override for @lexical/headless and is also a direct dev dependency at the same version because the Squarespace import parses untrusted HTML with it.",
       "evidence": [
         {
-          "resource": "repo://docs/legacy/security.md#L16-L16",
+          "resource": "repo://docs/legacy/security.md#L85-L85",
           "version": "repo-lines-v1:sha256:681a2ab45df376853d35360d90c85e406f34334e52337ba22122c1d4482278cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgxYTJhYjQ1ZGYzNzY4NTNkMzUzNjBkOTBjODVlNDA2ZjM0MzM0ZTUyMzM3YmEyMjEyMmMxZDQ0ODIyNzhjZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgxYTJhYjQ1ZGYzNzY4NTNkMzUzNjBkOTBjODVlNDA2ZjM0MzM0ZTUyMzM3YmEyMjEyMmMxZDQ0ODIyNzhjZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTFjNGI0ZjhjYWRjZjM1MjM1MTY1MjExOWY4Mjk4ZmExZDBkNjRmOTQzOGUyMzFiOTJiYzA5MWFhMzkxMDkxNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTBiZWJmYWRjYmJhNDA3OTBjZGYxMDgyMzVjY2IxY2IzYmE0ZDVhOTdkOWI5YmIxZjg4YzRkYTQ5NDhlZjJmMyJ9"
         },
         {
           "resource": "repo://package.json#L95-L95",
-          "version": "repo-lines-v1:sha256:f76c7d72bbb6a2cc73b1d8c43f3eb767482679b7ad350f6079ad2dc3935f68c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjc2YzdkNzJiYmI2YTJjYzczYjFkOGM0M2YzZWI3Njc0ODI2NzliN2FkMzUwZjYwNzlhZDJkYzM5MzVmNjhjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjc2YzdkNzJiYmI2YTJjYzczYjFkOGM0M2YzZWI3Njc0ODI2NzliN2FkMzUwZjYwNzlhZDJkYzM5MzVmNjhjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmU0MWQyNTJjNmRjNjBhNTExYjYzNzc0ODkyNWU0MzdkZWRkYmU4NDc3OWY5OWRmMTcwMzExYzA1NTRhZjY0MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTY1ZDFmZDI2OWQwMjVmNDIzYmQyNDIxZTk2M2Q4YTVhNWFhOTRjZjIxNzFhOWUwZGUyNWNkZTQ0YzQ4M2Y3NSJ9"
+          "version": "repo-lines-v1:sha256:4c17a6570345f951c08f92d69db996a76d60d6d5d36c8904f07f21c5ab55c8c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGMxN2E2NTcwMzQ1Zjk1MWMwOGY5MmQ2OWRiOTk2YTc2ZDYwZDZkNWQzNmM4OTA0ZjA3ZjIxYzVhYjU1YzhjNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGMxN2E2NTcwMzQ1Zjk1MWMwOGY5MmQ2OWRiOTk2YTc2ZDYwZDZkNWQzNmM4OTA0ZjA3ZjIxYzVhYjU1YzhjNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmE2ZWI3Y2FhN2ZlOWRhZTU1MDc4MjFhY2MwMzcyMzgzYmI1YTQ4MjdiZjYxMGEyZWQ5NDQzMDUxNzZjNzVhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmZkYjAxOGJlYmRhNjM3NTM3ZDYxOGFjNzhhMjA1OTBhYzlmY2E5N2NkNWIyOTRjYWI3YTliNGQwZTk1OTQwOCJ9"
         },
         {
           "resource": "repo://pnpm-workspace.yaml#L18-L19",
@@ -169,8 +169,8 @@
       "statement": "The accepted dependency risks are deepmerge via Payload, glob 13 via the Sentry build plugins, basic-ftp via @lhci/cli (dev only, reachable only through a PAC file over ftp://) and minimatch 3 via ESLint plugins.",
       "evidence": [
         {
-          "resource": "repo://docs/legacy/security.md#L31-L34",
-          "version": "repo-lines-v1:sha256:71660df9e08643de8998a1126c922a3ce529edfd5773060d0f5f81bd13b4f909:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWQzNTBmZGVhNTVjOWZmNDU2MDUyMmI2ZmU0Mzk4M2I0NTBjNzI0MmE1ZjU2NzRmZjAyNGM1YWEzM2Q3YTE0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU5MTU1MDEwYTEyMzMzOGYwYTEyZGJiZjA1YjFjY2RmNDY3M2Q3NmFmZDUxM2E3YzMyYjMyNzY4ZDZlNDc5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGQ0MGJlMGZiYmU4NDBiOGIwZDUwNGM3ZWZkNzRlNjI4MjI5YjFiYzVlMGZiYmExMWI5NzRjZjk4ZDg3Yzc1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmRhYTRkYjNlZDBkMDZkODg4MTE0NWJkNmU2NGEyZGMzM2VhOTAxOGY0N2U5ZTNjMDcyYWFlNjBkN2FlYzMyMCJ9"
+          "resource": "repo://docs/legacy/security.md#L100-L103",
+          "version": "repo-lines-v1:sha256:71660df9e08643de8998a1126c922a3ce529edfd5773060d0f5f81bd13b4f909:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWQzNTBmZGVhNTVjOWZmNDU2MDUyMmI2ZmU0Mzk4M2I0NTBjNzI0MmE1ZjU2NzRmZjAyNGM1YWEzM2Q3YTE0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU5MTU1MDEwYTEyMzMzOGYwYTEyZGJiZjA1YjFjY2RmNDY3M2Q3NmFmZDUxM2E3YzMyYjMyNzY4ZDZlNDc5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGQ0MGJlMGZiYmU4NDBiOGIwZDUwNGM3ZWZkNzRlNjI4MjI5YjFiYzVlMGZiYmExMWI5NzRjZjk4ZDg3Yzc1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQ5YWVmN2Y1ODQyNWVhMTlkYjBiNzAzZDUyYTIzYjAxYThjNjAzNWQ0MTI2MzZhMWY2YjE3OTcyYWQ3Zjc4NCJ9"
         }
       ]
     },
@@ -211,8 +211,8 @@
       "statement": "ci-scope.ts classifies changed files as docs, offline or full, with the highest scope winning and unknown files counting as full, and maps docs to install, lint and audit, offline to adding typecheck, unit, integration and import, and full to every job.",
       "evidence": [
         {
-          "resource": "repo://scripts/ci/ci-scope.ts#L1-L82",
-          "version": "repo-lines-v1:sha256:e9b5976a5be61a8ab0b175f3dd4943ff1a1cd20c624906ebcfa4f1731147af08:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMWE5YzFkNDAxNzY0NzAyYjY1MzgxOWVkNmUyZmI1NjQ5NDcwZGViYzc3MGIzMWU2MjY4MjljZDUzM2RmMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNGFmZmQzM2U0OWY3NGQxNmM4NjY3MTIwZTk5ZGI0ZTA0NTkwOTIxZGNiYmI2OWI5ODZmNTMwZTYwN2JiNzUifQ"
+          "resource": "repo://scripts/ci/ci-scope.ts#L1-L83",
+          "version": "repo-lines-v1:sha256:c155aa3f3c93d89f42e2c5a2059a145d6e6ccb7f8ed8de2030ce283846888966:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMWE5YzFkNDAxNzY0NzAyYjY1MzgxOWVkNmUyZmI1NjQ5NDcwZGViYzc3MGIzMWU2MjY4MjljZDUzM2RmMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNGFmZmQzM2U0OWY3NGQxNmM4NjY3MTIwZTk5ZGI0ZTA0NTkwOTIxZGNiYmI2OWI5ODZmNTMwZTYwN2JiNzUifQ"
         },
         {
           "resource": "repo://tests/unit/ci-scope.test.ts#L1-L178",
@@ -229,8 +229,8 @@
           "version": "repo-lines-v1:sha256:2f5f4598d5846ba001c847a2b8aaf3ce3577a4653c15158406dea8448cf0d9a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZDgwMTU0ZWQ0MmZjNWM3NzliMTMzMTU3OGI1OGI4OWM4MDFlYWNlNzRmMjRjZDQ4ZWI0YTIzNTc5NDBhOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNTU5NzljZTczMDIwMzNlNmIyZmQ3ZDg4ZjUzN2EzYjhlMDkxZWEzMDVjODExZmZhMTI3NGJmNTc2NGVhNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ZTBiMWUzZDRmZDEyYTc3ZTk0MzRiOWE4NjM3ZGIwNWU3Y2QwMTczM2I0YmRhY2E5MTI3NzA3NDdlMzJjMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljMzAwZmIxMzdjMzY5ZWExNzQwZDQwZjFkNjA5YmQ0ZDIzMTM5NGNjMjBkM2ZiOTY3N2E5YTdkZGRhNThiOGMifQ"
         },
         {
-          "resource": "repo://scripts/ci/ci-scope.ts#L84-L95",
-          "version": "repo-lines-v1:sha256:7e639d8030b28c3a2b9ff96bfa9cd604aed806b4343803bb1026b79663a15d30:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiOTM0YWE4Yjk5MmJiYWMwOGRkOGMwOWEyNjFmOTI5YWYxZTc0MGEzNTMwYTY4MThlMzdhZTRkYTIxNGM4YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3NDY1ODhkMmQ3M2I0ZTJkOTgzNGVkNDk3OWExOGUwOTgxMGQ0NWM1ZTAwY2VjYTJhZDgwZWVlOTg2YjdmZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://scripts/ci/ci-scope.ts#L85-L97",
+          "version": "repo-lines-v1:sha256:0f8eb5de38826b37d8888b51588007356c4e7d384767dffaabbf1b5e86c52dde:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiOTM0YWE4Yjk5MmJiYWMwOGRkOGMwOWEyNjFmOTI5YWYxZTc0MGEzNTMwYTY4MThlMzdhZTRkYTIxNGM4YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3NDY1ODhkMmQ3M2I0ZTJkOTgzNGVkNDk3OWExOGUwOTgxMGQ0NWM1ZTAwY2VjYTJhZDgwZWVlOTg2YjdmZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -250,11 +250,11 @@
     },
     {
       "id": "claim_65a97e5bb9d841ca8304b8cee6e0825c",
-      "statement": "The offline scope lists the refresh-game-data, guide reward, shown-items, summary-text, legacy-link report, URL map, seed-site-copy, dungeon-notes, payload-script, media-sizes, zone-backgrounds, fix-lost-letter-slugs and fix-alignment-numbers scripts and scripts/slugs/ and scripts/alignment/ with the other offline scripts.",
+      "statement": "The offline scope lists the refresh-game-data, guide reward, shown-items, summary-text, legacy-link report, links audit, URL map, seed-site-copy, dungeon-notes, payload-script, media-sizes, zone-backgrounds, fix-lost-letter-slugs and fix-alignment-numbers scripts, scripts/links-audit/, scripts/slugs/ and scripts/alignment/ with the other offline scripts.",
       "evidence": [
         {
-          "resource": "repo://scripts/ci/ci-scope.ts#L26-L46",
-          "version": "repo-lines-v1:sha256:76666fa75e9038cc6ddf60d325da016f08f887d996b97bf82e9c6d65eab73def:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmZmVlNTAzODM1NTA5YzY4M2UxMTIyOWUzZDhhZTE1NTQ2NjQ0NzMyN2Y4Mjg5OGQwNjlkNDA3YWQ2MjUzM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxODcxYzE4NjBmZjZhZGQyMjRlMjI4ZDA5NjVhYWI5MTg5N2NjN2RkNDBhYWY0ZTFmNjBkY2E3MGVhNmE0NjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0ODQ2ODJmMzg0YjA0YzgwYWNhNmYzN2ViYzBlZTIyMjM1NmJlYTRiYjAwMWZhZDYxMDFmZGQ0MTE3ZDBjNmYifQ"
+          "resource": "repo://scripts/ci/ci-scope.ts#L29-L47",
+          "version": "repo-lines-v1:sha256:f98cf6b4cf5036f9c061bcf858fcbfaa2274bcd5bc73dd826e440f4919d5b0f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkYWM1MGFkZDBlNWJlMDUzMzA2ZTkwYTYyNmEzZmJlZTgzMGVhN2Y2MjQzM2IyZmM0N2I4YzIxNzc4ODI4YWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwOTNkMWUxYTdmMGFjZWU0YTNjZWU5OWVlZDZhZjc4N2IzZGRhMGU2NWQxMDdhMmY4ZjFiZjIyODA4ZGNhZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0ODQ2ODJmMzg0YjA0YzgwYWNhNmYzN2ViYzBlZTIyMjM1NmJlYTRiYjAwMWZhZDYxMDFmZGQ0MTE3ZDBjNmYifQ"
         }
       ]
     },
@@ -297,14 +297,24 @@
       "statement": "Test fixtures count as offline except the zone backgrounds in tests/fixtures/zones/, which the E2E and Lighthouse seeds use, so a change there runs the full scope.",
       "evidence": [
         {
-          "resource": "repo://scripts/ci/ci-scope.ts#L37-L41",
-          "version": "repo-lines-v1:sha256:8a115396aac6a08edca7fcdd747db750da6d1f996c7026896d3841bb9406bb95:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjMxMDE1NTQ0ZWMyNmM3NjY4NjY3YmYwMmJlMGY4NzEzMDkwYjBiNDIxZThiYTY2M2I5NTkyYmM5NjY1ODhkZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWRhMjc4YzNmYTg4ZTBkMjRmY2UwMTM5MjJkYWQxZTI4ZjcxMTYxMzBlZDk5NjRkYzJkYzJlMzE0YmZlZjIwNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjZlNjg4NDFhMTE5YzM4NWRlMWQ1OWUxZWQ4OTgwMWMwYmI4ZDk4ZjlmODAyNzQwNjA2ZjdhYzkzZmY1NDgxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjEwMTY2ZDU1Mzg4ZjRiN2RhZmI4ZWYyOTA1ODk1NzljODMxYjhhY2FlYjcxZWZiY2RjYTc2ZjBmZmM0NmMwMyJ9"
+          "resource": "repo://scripts/ci/ci-scope.ts#L39-L41",
+          "version": "repo-lines-v1:sha256:1bf34890754a3f686847202ba787c63b8cd7ccb8df8a261f231b032f59c7444b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTBjODhhYTUxNmU2ZDdhNTk1Yzc5MGUwYTM1MzQ2MjhjNjZlOGUwNTVhMDA2YjllZTY5NzRhZDhjZTA1MzY5ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjIwNWJkYWQ3MTIzNGJjMTY5MjViYjZiNDNiNWU3M2I5OTNhNGQxYjRhNTc4OTBjODdmNzM3MThmMWI0NjU1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDU3ZTNmZDc2M2M2YTcxMGMxYWJhZmIyNjhiZGM4NGI0ZDJiYmZiYjQxMjlmMTAyMWMzOTVlYzA5OTZlZDA5NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDdkYWU2MzQyNmNiODM5YTQ5M2RlMWYyMzBkMjU4NmViZTY5MGQ1NzRhNzQ2Yjk5OTg5ZGRkODdkMWFhZDAwMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a51348eba6dd44fc9cdbe5d9207fd233",
+      "statement": "docs/legacy/security.md also holds the member accounts threat model, with what is protected, the trust boundaries and the rule and task for each threat, ahead of its dependency security section.",
+      "evidence": [
+        {
+          "resource": "repo://docs/legacy/security.md#L5-L70",
+          "version": "repo-lines-v1:sha256:6730751cd1541ac156e06bd66741764f1c35f6c9e7fb5fa82389d2b9659e0db9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMjRjNTAzOTE0Njg5ZGM5YWNhM2EyNzEyNTRiNjU1ZmZkNDhmMDMzODRmNjRhYmFkNWQzY2I4YmViZDFkM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxNGZiODUwNzI1NWM5YzkxNDUxM2FmNGU2NmVkOGQ4YjM2MjFiZjM1NGIwM2UzODYwMTdhNDhkMGQ3NWE2NjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMGQ5M2RhYjk2NDUwNzIyMzlhMGVmMDkyNzAyZGIxOWYyODg2ODg5N2Q4MzFiNmJlMjk4YTgwYjU2YmMwZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2YTBkNmVlOTg3ZTFhNmU5NWRmMTkwMGMxNjVhM2ViNGM0NGVkYTFiMzBmZDI5ZGY5YTFjYzZkYzg1NjBkY2IifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-06T11:02:59.513Z"
+    "at": "2026-12-08T11:00:21.553Z"
   }
 }

@@ -62,6 +62,8 @@ sources:
     resource: repo://scripts/import/refresh-golden.ts
   - id: openwiki-source-95f46342bb37caacc4ce1dbc
     resource: repo://scripts/lhci.ts
+  - id: openwiki-source-3afed8861dcfde25369bd3e5
+    resource: repo://scripts/links-audit.ts
   - id: openwiki-source-52bd7f492006181f268b8ce3
     resource: repo://scripts/media-sizes.ts
   - id: openwiki-source-7ad9a198e69c253980868284
@@ -70,12 +72,16 @@ sources:
     resource: repo://scripts/refresh-game-data.ts
   - id: openwiki-source-92731ee12f8edc4d50be198e
     resource: repo://scripts/seed-site-copy.ts
+  - id: openwiki-source-329138b63b2cdac2f89c95ad
+    resource: repo://scripts/wait-for-db.ts
   - id: openwiki-source-4a5208ee002f2e6da1e00546
     resource: repo://scripts/zone-backgrounds.ts
   - id: openwiki-source-102ac9d3e731f9c02830d89f
     resource: repo://src/app/(frontend)/sistema/page.tsx
   - id: openwiki-source-2ad419cae2f45e97a3ca23d7
     resource: repo://src/lib/db/database-url.ts
+  - id: openwiki-source-a41c2d29d2458115330bad58
+    resource: repo://src/lib/db/wait-for-database.ts
   - id: openwiki-source-7b3f34dd948192f72aa88058
     resource: repo://src/lib/dofusdb/client.ts
   - id: openwiki-source-4ce5bfd40fc86e2e8680d71f
@@ -86,10 +92,10 @@ sources:
     resource: repo://src/proxy.ts
   - id: openwiki-source-5aa24ca81d57174a70968ace
     resource: repo://tests/unit/start-script.test.ts
-generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-06T11:02:59.513Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Local development
@@ -116,7 +122,7 @@ With `DATABASE_URL` empty, the app connects to the `ta_web` database of `pnpm db
 
 Uploads go to `./media` unless the four required `S3_*` variables are set. Setting only some of them stops the app at startup. `MEDIA_STATIC_DIR` picks another folder; you never need to set it, because the E2E and Lighthouse CI servers already use `media/test/<database>`, one folder per test database. See [Media storage](../media/storage.md).
 
-The other optional variables in `.env.example` can stay empty locally: `TWITCH_LIVE_URL` (`off` never asks Torre's worker whether he is live), `UMAMI_HOST` and `UMAMI_WEBSITE_ID` (analytics, production only; see [Analytics with Umami](../operations/analytics.md)).
+The other optional variables in `.env.example` can stay empty locally: `TWITCH_LIVE_URL` (`off` never asks Torre's worker whether he is live), `UMAMI_HOST` and `UMAMI_WEBSITE_ID` (analytics, production only; see [Analytics with Umami](../operations/analytics.md)). The origins of `MEDIA_BASE_URL` and `UMAMI_HOST` also enter the Content-Security-Policy (see [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md)). `SMOKE_BASE_URL`, `SMOKE_CF_ACCESS_CLIENT_ID` and `SMOKE_CF_ACCESS_CLIENT_SECRET` are read only from the shell, for `pnpm test:smoke` against a deployed site; the two Access variables go together (see [Test suites](../testing/test-suites.md#smoke)).
 
 ## Schema changes
 
@@ -143,6 +149,7 @@ Commit both with the change. CI fails when `src/payload-types.ts` is stale. Afte
 | `pnpm test:lhci` | Lighthouse CI against the `DESIGN.md` budgets on the production path (port 3110, or the one `LHCI_PORT` names so two checkouts can measure at once; its own `ta_web_lhci` database); needs Playwright's Chromium (`pnpm exec playwright install chromium`) or `CHROME_PATH`. See [Performance budgets](../testing/performance-budgets.md) |
 | `pnpm db:dev` | Embedded Postgres in the foreground; `--verbose` prints its log; Ctrl+C stops it |
 | `pnpm migrate` | Applies pending migrations, using `DATABASE_URL_DIRECT` (the direct URL of a database behind a pooler) when set, else `DATABASE_URL`. Railway's Postgres has no pooler, so the deploy migrates with `DATABASE_URL` |
+| `pnpm migrate:deploy` | Railway's pre-deploy command: `scripts/wait-for-db.ts` waits until the database answers (a `SELECT 1` every 3 seconds, failing after 2 minutes), then `pnpm migrate`. See [Deployment and releases](../operations/deployment.md) |
 | `pnpm data:refresh [--schedule]` (old name `pnpm data:quests`) | Downloads every quest from the public DofusDB API (about 2,000), the whole monster catalog (about 5,000) and the whole item catalog (about 21,500), and writes them to `quests`, `items` and `monsters` in the `DATABASE_URL` database (the `pnpm db:dev` one when empty). Then it saves every achievement category and the achievements under Misiones and Eventos with their icons, saves the quest-giving NPCs to `npcs` with their renders (the first run takes a while: two images per NPC), creates the missing metalogros and achievement pages «En preparación», saves the sub-areas with their areas and the dungeons with their bosses, and imports the images of the items and monsters some page shows, dungeon bosses included, into `media`. Monsters also get their grade levels, boss and archmonster flags and subarea, and dungeons their level, for the souls checklist. At the end it prints the dungeon report: how each dungeon note of the published achievement pages matched (by name, by boss, picked in the panel or not at all) and which rows still carry the generic icon. The quest download takes about two and a half minutes; writing takes seconds. Failed requests are retried. Writes 8 rows at a time; `DOFUSDB_WRITE_CONCURRENCY` changes that. It never touches Torre's corrections, leaves a row in the panel's «Refrescos de datos», does nothing when another refresh is running, ends with one line per collection, and exits 1 if the refresh failed or a row could not be saved. The weekly Railway cron passes `--schedule`. Never against production without the owner's yes; see [DofusDB game data refresh](../data/dofusdb-refresh.md) |
 | `pnpm data:dungeon-notes` | Prints only the dungeon report of `pnpm data:refresh`: no DofusDB download, no writes. Against dev: `railway run --service web --environment dev pnpm data:dungeon-notes`, to check how each «Necesitarás» dungeon note matches before or after a matcher change. See [DofusDB game data refresh](../data/dofusdb-refresh.md#dungeon-report) |
 | `pnpm import:guides <dir> [slug…] [--apply] [--remote] [--production]` | Imports Squarespace quest pages from the migration inventory folder into `quest-guides` as drafts, with their images in `media`; without slugs, the five demo guides. Without `--apply` it only counts what it would create, update and upload. Writes to the `DATABASE_URL` database (the `pnpm db:dev` one when empty); a remote database needs `--remote` and production `--production`. Run `pnpm data:quests` first so quests link. Never against production without the owner's yes; see [Squarespace import](../data/squarespace-import.md#running-it) |
@@ -166,6 +173,7 @@ Commit both with the change. CI fails when `src/payload-types.ts` is stale. Afte
 | `pnpm import:delta --from <dir> --previous <dir> [--apply] [--remote] [--production]` | Brings the changes between two inventories into ta-web (new quest guides, updated imported guides, achievement prose) without undoing Torre's panel edits, and reports metalogro differences. Dry run without `--apply`. See [Inventory and delta import](../data/delta-import.md#pnpm-importdelta) |
 | `pnpm import:golden-refresh` | Downloads the thirty golden pages of `pnpm test:import` again and prints how their converted output changed; writes only the saved pages. Run before a delta import, then review and accept with `pnpm test:import -u`. See [Import golden tests](../testing/import-golden.md) |
 | `pnpm links:legacy [--remote] [--production]`, `pnpm urls:map [--write] [--sitemap <url or file>] [--remote] [--production]` | Read-only cutover reports: every link the site would still render to Squarespace, and what this site will answer on every old Squarespace URL (`--write` rewrites `docs/research/url-map.md`). See [Legacy link reports and URL map](../operations/legacy-links.md) |
+| `pnpm links:audit [--base <url>] [--limit <n>] [--out <dir>] [--cache]` | Read-only crawl of a deployed site's sitemap (production by default) that writes `enlaces.csv` with prerequisite rows and page names left unlinked and own-site links that are broken or pass through a redirect; GET requests only, always exits 0, output in `tmp/links-audit/` outside git. See [Published-title links and links audit](../frontend/title-links.md#links-audit) |
 | `pnpm guides:summary-text <dir> [--apply] [--remote] [--production]` | Rewrites the summary text (Prerrequisitos, Necesitarás, Recompensas) of guides imported before two importer fixes, only where a field still holds what the last import wrote. Dry run without `--apply`. See [Squarespace import](../data/squarespace-import.md) |
 | `pnpm guides:backfill <dir> [--apply] [--remote] [--production]` | Brings guides imported before two importer changes up to date: restores the closing sentence from the cached Squarespace page and turns monster lists into fight blocks. Dry run without `--apply`; run after `pnpm data:quests`. See [Squarespace import](../data/squarespace-import.md#bringing-imported-guides-up-to-date) |
 | `pnpm media:sizes [--remote] [--production]` | Generates the missing AVIF/WebP sizes of `media` files uploaded before Payload generated them; safe to rerun. Against a non-local database it needs `--remote`, in production `--production`. See [Media storage](../media/storage.md#backfilling-missing-sizes-pnpm-mediasizes) |

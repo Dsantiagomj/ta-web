@@ -40,12 +40,18 @@ sources:
     resource: repo://src/endpoints/panel-search.ts
   - id: openwiki-source-2f2b90aba3af4142e443ba84
     resource: repo://src/lib/guides/strings.ts
+  - id: openwiki-source-dca604e662a0d79c401fba6f
+    resource: repo://src/lib/site/csp.ts
+  - id: openwiki-source-e8f899e04122bc971bcfbf9a
+    resource: repo://src/lib/site/title-links.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
-generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
+  - id: openwiki-source-f34ac1e549d94dc3ac475ae4
+    resource: repo://src/proxy.ts
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-06T11:02:59.513Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Quickstart
@@ -82,6 +88,7 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Change the «Pendiente» dashboard, the quest picker, a guide's «Buscar la misión» button and its achievement context card, the panel guide, the «En la web» status line, the preview sizes, form tabs, row labels, the checklist step outline and pickers, the color picker or the accessible names added to Payload's controls | [Panel dashboard and editing aids](cms/panel-editing-aids.md) |
 | Write a quest guide in the panel, or change what its DofusDB quest fills in (title, slug, SEO, summary, the "Necesitarás" list) and the notes under each field | [Writing a quest guide](cms/guide-authoring.md) |
 | Add or change a block in a guide body (rich text, image, YouTube video, callout, fight, table, step) | [Guide body blocks](cms/blocks.md) |
+| Let Torre bring any DofusDB item into an item field from the panel («Buscar en DofusDB»), or change the picker's search or its `/api/dofusdb-items` endpoints | [DofusDB item picker](cms/dofusdb-item-picker.md) |
 | Change how a published guide renders at `/<slug>`, its breadcrumb, header, steps or next quest card, the draft preview at `/vista-previa/<slug>` or cache revalidation | [Public quest guide page](frontend/guide-page.md) |
 | Change a quest guide's reward fields (XP, kamas, items, level tiers, other rewards), how the header picks between them and DofusDB, or run the reward maintenance scripts (`pnpm guides:rewards`, `guides:rewards-dofusdb`, `guides:reward-typos`, `guides:shown-items`) | [Quest guide rewards](data/guide-rewards.md) |
 | Add or change a standalone page (emotes, how-tos, legal pages), how `/<slug>` renders it or sends it to Squarespace, or import them (`pnpm import:pages`) | [Standalone pages](pages/standalone-pages.md) |
@@ -100,6 +107,7 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Change the `/checklists` posters, their art (`pnpm import:checklist-cards`), the «???» teaser, the poster progress or the menu entries | [Checklists index](checklists/checklists-index.md) |
 | Change how checklist and souls progress is stored in the browser, or how the old app's progress is merged | [Checklist progress engine](checklists/progress.md) |
 | Change the site header, footer, menu links (the Dofus and the checklists come from their collections), the search dialog, the `/buscar` results page without JavaScript or the `/api/search/guides` index | [Site header, footer and search](frontend/site-shell-and-search.md) |
+| Change how the names of published pages Torre writes by hand become links, where his links to his own site lead, or run the production links audit (`pnpm links:audit`) | [Published-title links and links audit](frontend/title-links.md) |
 | Change the home page or its hero quest search | [Home page](frontend/home-page.md) |
 | Change the schema, connect to the Railway Postgres, find or restore a database backup, reset local data | [Database and migrations](data/database.md) |
 | Load or refresh DofusDB quests, the monster and item catalogs, achievements and the NPCs, import game images, change how quest rewards (including per level tier), needs, zone and achievement are computed, change how DofusDB requests are retried, or work on the refresh runs (the «Refrescos de datos» list, «Traer ahora», the weekly cron) (`pnpm data:refresh`); print how dungeon notes match (`pnpm data:dungeon-notes`) | [DofusDB game data refresh](data/dofusdb-refresh.md) |
@@ -128,4 +136,5 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Turn on or change page-view analytics (Umami) | [Analytics with Umami](operations/analytics.md) |
 | Understand why dev is public but never indexed | [Dev environment](operations/dev-gate.md) |
 | Find a server error | [Error monitoring with Sentry](operations/error-monitoring.md) |
+| Change the security headers or the Content-Security-Policy, or allow a new origin a page loads from | [Security headers and Content-Security-Policy](operations/security-headers-and-csp.md) |
 | Set up a laptop | [Local development](workflows/local-development.md) |

@@ -42,10 +42,10 @@ sources:
     resource: repo://tests/unit/dofus-guides-index-global.test.ts
   - id: openwiki-source-bf9fb1ff7357ca38b1ad1283
     resource: repo://tests/unit/revalidate-guides.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Dofus guide data model
@@ -86,8 +86,8 @@ Two states matter and they are different things. `_status` (draft or published) 
 | `video` | text | Optional YouTube URL, validated like the video block (`validateOptionalVideoUrl`), in the browser too through `OptionalVideoUrlField` |
 | `videoPoster` | upload to `media` | The video's poster, stored in Media so the page never fetches it from YouTube |
 | `checklist` | group of `name` and `url` | The checklist card on the page; `url` is validated by `validateOptionalUrl` |
-| `importSnapshot` | json, hidden | What the import last wrote per field, so a rerun never overwrites Torre's edits (see [Dofus guides import](../data/dofus-guides-import.md)). Only an admin can change it (`importMarkerAccess`), so an editor cannot empty it to delete an imported guide |
-| `originalUrl` | text | The Squarespace URL, folded in «Datos técnicos: enlace antiguo» in the «Ajustes» tab |
+| `importSnapshot` | json, hidden | What the import last wrote per field, so a rerun never overwrites Torre's edits (see [Dofus guides import](../data/dofus-guides-import.md)). Only an admin can change it and only a panel account can read it (`importMarkerAccess`), so an editor cannot empty it to delete an imported guide and the public API never returns it |
+| `originalUrl` | text | The Squarespace URL, folded in «Datos técnicos: enlace antiguo» in the «Ajustes» tab. Only panel accounts read it (`access.read: isPanelUserField`): it belongs to the old site, so the public API does not return it |
 | `contentUpdatedAt` | date, hidden | When a panel user last published a content change (`trackContentDate`); the page's «Actualizado el» date (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)) |
 
 The form starts with the `DocContext` card («Guía de Dofus» and a link to its page) and then the Dofus item and name; the state and slug sit in the sidebar. The rest goes in four unnamed tabs, which only order the form, each with a help line under its name:
@@ -107,7 +107,7 @@ An achievement part's «Qué misiones enseña» choice (`pageQuests`) is drawn w
 - `subtitle`: optional, localized, shown under the group name above its rows, such as «1 x Mazmorra» or «Dependiendo de tu nivel».
 - `rows` of two block types:
 
-- `needItem`: an `item` relationship to `items`, a required `quantity` (at least 1, default 1), a localized `name` and a short `note` such as "(solo empezarla)". A row without a linked item must have a name (`validateNeedName`), or it would render empty.
+- `needItem`: an `item` relationship to `items`, a required `quantity` (at least 1, default 1), a localized `name` and a short `note` such as "(solo empezarla)". A row without a linked item must have a name (`validateNeedName`), or it would render empty. The `item` field carries «Buscar en DofusDB» (`itemPickerComponents`), so Torre can link any game item, not only those quests use (see [DofusDB item picker](../cms/dofusdb-item-picker.md)).
 - `needNote`: a required localized rich `text` for what is not an item, such as a job, a dungeon or kamas.
 
 Before migration `20261114_163904_needs_group_select` the group name was free text. The migration moved the old name to `subtitle` and derived the group from it (see [Database](../data/database.md)). `itemGroup` maps a DofusDB item supertype to «Recursos», «Consumibles» or «Equipables», and `headingGroup` reads a group from a heading of Torre's, singular or plural; the import uses both to place rows (see [Dofus guides import](../data/dofus-guides-import.md)).

@@ -5,7 +5,7 @@ description: The four achievement collections (DofusDB achievements and categori
 tags: [achievements, payload, collections, dofusdb, autofill, slugs]
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-08T11:00:21.553Z
 sources:
   - id: openwiki-source-b086b6b1802f507b0e5a4c8f
     resource: repo://scripts/dungeon-notes.ts
@@ -83,7 +83,7 @@ sources:
     resource: repo://tests/unit/achievement-route-model.test.ts
   - id: openwiki-source-cbf5c4f18a579bd2ca1d824f
     resource: repo://tests/unit/dofusdb-map-achievement.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 ---
 
 # Achievement data model
@@ -121,7 +121,7 @@ The list view shows a «Misiones con guía» column (`guideCoverage`, a `ui` fie
 
 The link is optional because DofusDB lacks some achievements Torre documents (the Krosmoz metalogro): such a page is written by hand with its name. Two pages cannot link the same achievement, but several can link none.
 
-`prerequisites` is a list of rows with a text and an optional quest guide to link. When it has rows, the page shows them instead of the prerequisites it computes from the quests (`ownPrerequisites` in `src/lib/achievements/page.ts`).
+`prerequisites` is a list of rows with a text and an optional quest guide to link. When it has rows, the page shows them instead of the prerequisites it computes from the quests (`ownPrerequisites` in `src/lib/achievements/page.ts`). A row whose guide is chosen but unpublished waits for that guide and shows no link; a row with no guide links the published page its text names, whole or inside the text (see [Published-title links](../frontend/title-links.md)).
 
 `paths` («Vías», 2026-12-02, migration `20261202_222113_achievement_page_paths`) names the routes of an achievement that splits, such as El monárquico (Traidor and No traidor). It holds at most four rows, each a localized `name`. `validatePaths` (`src/lib/achievements/paths.ts`) accepts no paths or at least two, all named: one path splits nothing and a blank name voids the split. Nothing new is stored per quest: `splitPaths` in `src/lib/achievements/page.ts` reads the existing `quests` rows. The first row with as many quests as there are paths starts the split, and its first quest goes to the first path, the second to the second, and so on. Rows before it are common to every path, and later rows that do not split (a single quest, the class quest) appear in every path. With fewer than two named paths, or no row that splits, the page has no paths. How the page shows them is on [Achievement page](achievement-page.md).
 
@@ -136,9 +136,9 @@ The «Misiones» and «Vías» fields are edited by one client component, `Quest
 
 The editor picks quests through `QuestPicker` (`src/components/admin/quest-picker/`, see [Panel dashboard and editing aids](../cms/panel-editing-aids.md)) and shows each quest's name, level and whether it has a published or draft guide (`useQuestInfo`, `useGuideInfo` in `route-data.ts`). The «Vías» switch and path names are `PathsEditor.tsx`.
 
-The page form arranges its fields in three unnamed tabs (A-22): «Misiones» (metalogro, order, the route editor and prerequisites), «Texto» (intro and outro) and «Recompensas» (points and rewards). Unnamed tabs only order the form; the data is stored exactly as before. The quest rows start collapsed and show the quest's name as their label, and the form shows the one-line publish status like every editorial collection (see [Panel dashboard and editing aids](../cms/panel-editing-aids.md)).
+The page form arranges its fields in three unnamed tabs (A-22): «Misiones» (metalogro, order, the route editor and prerequisites), «Texto» (intro and outro) and «Recompensas» (points and rewards; each reward item row has the «Buscar en DofusDB» picker, see [DofusDB item picker](../cms/dofusdb-item-picker.md)). Unnamed tabs only order the form; the data is stored exactly as before. The quest rows start collapsed and show the quest's name as their label, and the form shows the one-line publish status like every editorial collection (see [Panel dashboard and editing aids](../cms/panel-editing-aids.md)).
 
-`intro` and `outro` use the shared prose editor (`src/collections/prose-editor.ts`), which adds a YouTube «Vídeo» block (`ProseVideoBlock`) to the rich text toolbar; the page renders it as the video facade. A hidden `importSnapshot` JSON field keeps what `pnpm import:achievement-prose` last wrote into those two fields, so a rerun leaves alone any field Torre changed since (see [Achievement prose import](../data/achievement-prose-import.md)). Only an admin can change `importSnapshot` (`importMarkerAccess` in `src/collections/editorial-access.ts`): an editor who emptied it through the API would make the next import treat Torre's edits as its own.
+`intro` and `outro` use the shared prose editor (`src/collections/prose-editor.ts`), which adds a YouTube «Vídeo» block (`ProseVideoBlock`) to the rich text toolbar; the page renders it as the video facade. A hidden `importSnapshot` JSON field keeps what `pnpm import:achievement-prose` last wrote into those two fields, so a rerun leaves alone any field Torre changed since (see [Achievement prose import](../data/achievement-prose-import.md)). Only an admin can change `importSnapshot` and only panel accounts read it (`importMarkerAccess` in `src/collections/editorial-access.ts`): an editor who emptied it through the API would make the next import treat Torre's edits as its own, and the public API neither returns it nor filters by it.
 
 `achievement-groups` (`src/collections/AchievementGroups.ts`) is a metalogro: a game zone or story that groups achievements, shown on the [Metalogros index](metalogros-index.md). It links one DofusDB category (`category`, unique, optional) and carries `name`, `slug`, `state`, `section` (`stories`, `zones` or `seasonal`), `order`, `representative`, `intro` and `guides`. A metalogro without a category (temple quests) is written by hand; `guides` lists quest guides that belong to no achievement, so a metalogro can hold only guides.
 

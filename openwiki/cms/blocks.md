@@ -40,6 +40,8 @@ sources:
     resource: repo://src/components/game/GuideTable.tsx
   - id: openwiki-source-76694de563dbbd721057a4a7
     resource: repo://src/lib/admin/block-thumbnails.ts
+  - id: openwiki-source-09ec39f59a9916ea0a2bf2d6
+    resource: repo://src/lib/guides/page.ts
   - id: openwiki-source-7c8d27e389afcc66bc579a2f
     resource: repo://src/lib/guides/step-nav.ts
   - id: openwiki-source-2f2b90aba3af4142e443ba84
@@ -76,10 +78,10 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-d474a682c3ea9ebeaa53059c
     resource: repo://tests/unit/video-url.test.ts
-generated: { by: "claude-code", at: "2026-11-30T11:00:23.654Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Guide body blocks
@@ -108,7 +110,7 @@ Each block sets a `slug` (stored as the item's `blockType`), Spanish panel label
 
 ### Image
 
-`ImageBlock` points at a `media` document instead of storing a file itself. The alternative text is not a block field: it lives on the media document (`alt` is required there), so the same screenshot keeps one alt text wherever it is used. The block adds only an optional, localized caption. Media is publicly readable, which lets an anonymous read of a published guide populate the image at `depth: 1`. See [Media storage](../media/storage.md).
+`ImageBlock` points at a `media` document instead of storing a file itself. The alternative text is not a block field: it lives on the media document, so the same screenshot keeps one alt text wherever it is used. `alt` is optional there (describing every screenshot slowed Torre down when uploading a guide); when it is empty, the guide uses the caption or the guide title instead (`guideContent` in `src/lib/guides/page.ts`). The block adds only an optional, localized caption. Media is publicly readable, which lets an anonymous read of a published guide populate the image at `depth: 1`. See [Media storage](../media/storage.md).
 
 ### Video
 

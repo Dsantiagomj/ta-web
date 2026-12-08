@@ -26,6 +26,8 @@ sources:
     resource: repo://src/lib/db/script-guard.ts
   - id: openwiki-source-35adf9ddd0461732aa114ae7
     resource: repo://src/lib/dofusdb/game-images.ts
+  - id: openwiki-source-09ec39f59a9916ea0a2bf2d6
+    resource: repo://src/lib/guides/page.ts
   - id: openwiki-source-238961e68d3c736e4d4da44e
     resource: repo://src/lib/media/file-redirect.ts
   - id: openwiki-source-8dfc57c57c9b90054e3c47fe
@@ -64,10 +66,10 @@ sources:
     resource: repo://tests/unit/media-storage.test.ts
   - id: openwiki-source-6a2de9393b334cd05466e8f0
     resource: repo://tests/unit/public-image-headers.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Media storage
@@ -153,12 +155,12 @@ Before Payload starts, `regenerationRefusal` stops the run in the wrong place. I
 `pnpm data:refresh` imports game art from DofusDB into `media`, each file once, keyed by the unique `gameAsset`, so the refresh looks the key up before downloading and never stores a file twice:
 
 - NPC renders, keyed by the NPC, the direction and a hash of its look. See [DofusDB game data refresh](../data/dofusdb-refresh.md#npcs-and-their-renders).
-- Achievement icons, item icons and monster images (including the bosses of every dungeon, which «Necesitarás en total» draws for a dungeon a note names), the 128 px PNGs DofusDB serves, keyed `dofusdb-<kind>-image:<id>`; items sharing an icon share the file. See [DofusDB game data refresh](../data/dofusdb-refresh.md#game-images).
+- Achievement icons, item icons and monster images (including the bosses of every dungeon, which «Necesitarás en total» draws for a dungeon a note names), the 128 px PNGs DofusDB serves, keyed `dofusdb-<kind>-image:<id>`; items sharing an icon share the file. Since 2026-12-07 the items include those Torre names in his notes: Necesitarás notes and reward lines of quest guides and the Recompensas of Dofus guides, resolved to catalog items with `readNoteItems` (`gameImageTargets`). `gameImageImporter` uploads one file at a time and, when two requests upload the same key at once (the panel's item picker), reuses the file the other one created instead of losing the image. See [DofusDB game data refresh](../data/dofusdb-refresh.md#game-images).
 - Zone backgrounds, the render of a DofusDB map with its watermark cropped off, keyed `dofusdb-map-render:{mapId}`. They are not brought by the refresh but by the panel's «Traer fondo de DofusDB» on a subarea and by `pnpm zones:backgrounds`, through the same look-up-then-upload rule (`fillZoneBackground` in `src/lib/zones/fill.ts`). See [Zone background](../frontend/zone-background.md).
 
 Payload generates their sizes on that upload like any other image.
 
-Media records also keep alt text and credits (both localized) and the original Squarespace URL. Images come from the real game only; nothing loads from DofusDB or Ankama at runtime (AGENTS.md, Media).
+Media records also keep alt text and credits (both localized) and the original Squarespace URL. The alt text is optional since 2026-12-07 (describing every screenshot slowed Torre's uploads; the migration `20261207_205104_media_alt_optional` drops its `NOT NULL`): without it a guide image uses its caption or the guide title. The original URL is readable only by panel accounts (`access.read: isPanelUserField`), so the public API never returns it. Images come from the real game only; nothing loads from DofusDB or Ankama at runtime (AGENTS.md, Media).
 
 ## In the panel
 

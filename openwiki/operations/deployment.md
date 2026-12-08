@@ -14,8 +14,16 @@ sources:
     resource: repo://.railway/railway.ts
   - id: openwiki-source-2615540ec7553288b52f775d
     resource: repo://docs/legacy/infra.md
+  - id: openwiki-source-5b54a58d1b51cd490b0e7162
+    resource: repo://package.json
   - id: openwiki-source-8a351af10d89cd949447bf39
     resource: repo://scripts/ci/playwright-chromium.sh
+  - id: openwiki-source-329138b63b2cdac2f89c95ad
+    resource: repo://scripts/wait-for-db.ts
+  - id: openwiki-source-a41c2d29d2458115330bad58
+    resource: repo://src/lib/db/wait-for-database.ts
+  - id: openwiki-source-a691469d98d0246cdda073e4
+    resource: repo://tests/e2e/cloudflare-access.ts
   - id: openwiki-source-a493eb920ff6a7f8859a6c69
     resource: repo://tests/e2e/smoke.spec.ts
   - id: openwiki-source-6d7290acd85912e8a5ebb6cc
@@ -24,10 +32,12 @@ sources:
     resource: repo://tests/unit/release-workflow.test.ts
   - id: openwiki-source-5aa24ca81d57174a70968ace
     resource: repo://tests/unit/start-script.test.ts
-generated: { by: "claude-code", at: "2026-12-07T11:10:17.831Z" }
+  - id: openwiki-source-3cc3bac17c893a0f803fb3a1
+    resource: repo://tests/unit/wait-for-database.test.ts
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-07T11:10:17.831Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Deployment and releases
@@ -54,7 +64,7 @@ The service is described as code with `railway/iac`. Railway does not read this 
 | Build | `pnpm build` |
 | Start | `node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start`: Next without pnpm in front, because with `pnpm start` the pnpm process stayed alive only to launch it, 0.14 GB that Railway bills. The flags are those of `pnpm start` in `package.json`: no deprecation warnings and V8's new-object space capped at 16 MB |
 | Memory | `MALLOC_ARENA_MAX=2`: glibc creates up to eight malloc arenas per core and never returns what is left loose in each, so the Next process took 970 MB with a 160-310 MB heap (measured in production on 2026-12-03) |
-| Pre-deploy | `pnpm migrate`, timeout 600 s |
+| Pre-deploy | `pnpm migrate:deploy`, timeout 600 s: `scripts/wait-for-db.ts` waits for the database to answer, then `pnpm migrate` migrates (below) |
 | Health check | `/api/health`, timeout 120 s. It only says the process answers and never touches the database |
 | Restart policy | `ON_FAILURE`, up to 5 retries |
 | Replicas | 1, in `us-east4-eqdc4a` (US East), the region of the project's Postgres too |
@@ -96,13 +106,15 @@ Railway copies volumes only on the Pro plan, so production has a `db-backup` cro
 | Restart policy | `NEVER` |
 | Start | A `sh -c` with `set -eu` that removes any leftover `.part`, deletes all but the 13 newest `ta-web-*.dump` files, dumps with `pg_dump "$DATABASE_URL" -Fc --no-owner --no-privileges` into `ta-web-<UTC timestamp>.dump.part`, renames it on success and lists the folder; a `trap` removes the `.part` of a failed dump |
 
-It cleans up before dumping, so a full volume cannot block the next runs, and keeps 14 dumps with the new one. It deletes by count, not by age: when `pg_dump` fails several days in a row, no new dump arrives and none of the good ones is deleted. Nothing alerts on a failed run; it shows only in the service's deployments and logs. Dev has no backups, because its database is a copy of production. The restore procedure (point the service's start command at `pg_restore`, redeploy from source, run it once, then apply the IaC again) is in `docs/legacy/infra.md`, «Database backups»; it was tested on 2026-12-04 into a scratch database.
+It cleans up before dumping, so a full volume cannot block the next runs, and keeps 14 dumps with the new one. It deletes by count, not by age: when `pg_dump` fails several days in a row, no new dump arrives and none of the good ones is deleted. Nothing alerts on a failed run; it shows only in the service's deployments and logs. Dev has no backups, because its database is a copy of production. The volume is declared with `sizeMB: 5000`, the size Railway gave it when it was created; without it every production `railway config plan` proposed changing it to `null`.
 
-`tests/unit/railway-config.test.ts` evaluates the file for both environments: the CDN on in production with a one-day default and absent in dev, build and the direct Next start command with `MALLOC_ARENA_MAX=2`, migration with timeout, health check and restart policy, region, secrets preserved, `DATABASE_URL` as a reference to the project's Postgres with no `DATABASE_URL_DIRECT`, dev wired to GitHub `main` with `checkSuites: false`, `APP_ENV=dev` and no basic-auth variables, dev sleeping without traffic and without the weekly task or Umami, production without a GitHub source, never sleeping and with `GIT_COMMIT_SHA` and `APP_VERSION`, unknown environments rejected, the production `game-data` task (its weekly cron and command, no retry, no Next build, the database and the web's secrets by reference, no GitHub source and the web's commit for Sentry), a Postgres 17 in the web's region in both environments, sleeping in dev and never in production, and the production `db-backup` task (image, cron, no retry, cleanup before `pg_dump`, the `.part` trap, the volume and the database reference; a run of the cleanup command on 20 dump files in a temporary folder leaves the 13 newest and deletes nothing more on later runs or with no dumps), absent in dev. `tests/unit/start-script.test.ts` pins the same options on `pnpm start`, the local and E2E start: `MALLOC_ARENA_MAX=2`, `--max-semi-space-size=16` and `--no-deprecation` in `NODE_OPTIONS`, then `next start`.
+The restore procedure (point the service's start command at `pg_restore`, redeploy from source, run it once, then apply the IaC again) is in `docs/legacy/infra.md`, «Database backups»; it was tested on 2026-12-04 into a scratch database. A restore drill on 2026-12-07 copied the latest dump (18 MB) off the volume, without touching the production database, restored it into a local Postgres 17 and built and started the app on it: `pg_restore` took 3 s with no errors, and the smoke suite passed. The same section states the targets: an RPO of 24 hours (one dump a day) and an RTO of about 10 minutes for a restore into production, plus the time to stop Torre's edits. The copies live on Railway next to the database, so they cover mistakes in the data, not the loss of the Railway account.
+
+`tests/unit/railway-config.test.ts` evaluates the file for both environments: the CDN on in production with a one-day default and absent in dev, build and the direct Next start command with `MALLOC_ARENA_MAX=2`, migration with timeout after waiting for the database, health check and restart policy, region, secrets preserved, `DATABASE_URL` as a reference to the project's Postgres with no `DATABASE_URL_DIRECT`, dev wired to GitHub `main` with `checkSuites: false`, `APP_ENV=dev` and no basic-auth variables, dev sleeping without traffic and without the weekly task or Umami, production without a GitHub source, never sleeping and with `GIT_COMMIT_SHA` and `APP_VERSION`, unknown environments rejected, the production `game-data` task (its weekly cron and command, no retry, no Next build, the database and the web's secrets by reference, no GitHub source and the web's commit for Sentry), a Postgres 17 in the web's region in both environments, sleeping in dev and never in production, and the production `db-backup` task (image, cron, no retry, cleanup before `pg_dump`, the `.part` trap, the volume and the database reference; the volume's 5000 MB; a run of the cleanup command on 20 dump files in a temporary folder leaves the 13 newest and deletes nothing more on later runs or with no dumps), absent in dev. `tests/unit/start-script.test.ts` pins the same options on `pnpm start`, the local and E2E start: `MALLOC_ARENA_MAX=2`, `--max-semi-space-size=16` and `--no-deprecation` in `NODE_OPTIONS`, then `next start`. `tests/unit/wait-for-database.test.ts` checks that `waitForDatabase` goes on at once with an awake database, retries every 3 s while it wakes, and gives up after 2 minutes with the last error.
 
 ### What protects a deploy
 
-1. `pnpm migrate` runs before the new version starts. If it fails or times out, the deploy stops and the previous version keeps serving. A database that does not answer stops the deploy here, because the migration cannot connect.
+1. `pnpm migrate:deploy` runs before the new version starts. It first runs `scripts/wait-for-db.ts`, which opens a connection and runs `SELECT 1` every 3 seconds for up to 2 minutes (`waitForDatabase` in `src/lib/db/wait-for-database.ts`), because dev's database sleeps with its web and the first connection wakes it before it accepts queries: the migration used to give up half a second before Postgres was ready. With an awake database it goes on at the first attempt. Then `pnpm migrate` runs. If the database does not answer in 2 minutes, or the migration fails or times out, the deploy stops and the previous version keeps serving.
 2. Railway waits for `/api/health` to return `200`, which only needs the process to answer; the database check lives in `/api/ready`. See [Health check endpoint](health-check.md).
 3. A crashed process restarts up to five times.
 
@@ -142,11 +154,11 @@ Railway reports each deploy as a GitHub deployment, and `.github/workflows/deplo
 
 Before setting the variables (step 4) the job also checks that the `game-data` service exists in production with `railway service list`, so a missing service stops the release before it touches the web rather than halfway through. The job's time limit is 40 minutes. `tests/unit/release-workflow.test.ts` checks that the workflow targets both services in `production`, deploys `game-data` from the same tag only after production serves the commit, checks the service first, and stays behind the `production` environment and the owner check.
 
-**Job `smoke`** calls the reusable smoke workflow against `PROD_URL`.
+**Job `smoke`** calls the reusable smoke workflow against `PROD_URL`, passing the repository secrets `SMOKE_CF_ACCESS_CLIENT_ID` and `SMOKE_CF_ACCESS_CLIENT_SECRET` (a Cloudflare Access service token, because Access guards `/admin` in production). They are repository secrets, not `production` environment secrets, because a job that calls a reusable workflow cannot declare an environment.
 
 ## Reusable smoke workflow
 
-`.github/workflows/smoke.yml` runs on `workflow_call` (with `base_url`) or by hand. It installs dependencies and Chromium (cached by Playwright version) through `scripts/ci/playwright-chromium.sh`, the same script CI runs through its `.github/actions/chromium` composite action (see [CI and quality gates](../workflows/ci-and-quality-gates.md)): it skips apt when Chromium already starts with the runner's libraries, and retries each step with a time limit. It then runs `pnpm test:smoke` with `SMOKE_BASE_URL` set, which makes Playwright test the remote URL without building or starting anything locally. The `@smoke` tests only read: home page, `/admin`, `/api/health` and `/api/ready`, which must report the database as `ok`. See [Test suites](../testing/test-suites.md).
+`.github/workflows/smoke.yml` runs on `workflow_call` (with `base_url`) or by hand. It installs dependencies and Chromium (cached by Playwright version) through `scripts/ci/playwright-chromium.sh`, the same script CI runs through its `.github/actions/chromium` composite action (see [CI and quality gates](../workflows/ci-and-quality-gates.md)): it skips apt when Chromium already starts with the runner's libraries, and retries each step with a time limit. It then runs `pnpm test:smoke` with `SMOKE_BASE_URL` set, which makes Playwright test the remote URL without building or starting anything locally. The workflow takes two optional secrets, `cf_access_client_id` and `cf_access_client_secret`, and passes them to the run as `SMOKE_CF_ACCESS_CLIENT_ID` and `SMOKE_CF_ACCESS_CLIENT_SECRET`. `tests/e2e/cloudflare-access.ts` adds them as `CF-Access-Client-Id` and `CF-Access-Client-Secret` only to requests to the tested site's own origin; with neither set nothing is sent (dev and local have no Access in front), and with only one the smoke fails naming the missing variable. The `@smoke` tests only read: the home page, `/api/health`, `/api/ready` (which must report the database as `ok`), the security headers of the site, the API and a public image, and, in `tests/e2e/smoke-acceso.spec.ts` with the token and the Playwright trace off so a retry's trace cannot keep the headers, `/admin` and the panel's security headers. See [Test suites](../testing/test-suites.md) and [Security headers and CSP](security-headers-and-csp.md).
 
 ## Related pages
 

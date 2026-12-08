@@ -3,21 +3,29 @@ type: operations
 title: Error monitoring with Sentry
 description: Server-only error reporting to Sentry, when it turns on, how events are tagged with environment and release, what data collection is switched off, and how build-time source map upload works.
 tags: [observability, sentry, errors, privacy]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-11-04T00:16:52.047Z
 sources:
+  - id: openwiki-source-d60a6f0f1e9b6eab797ff859
+    resource: repo://.railway/railway.ts
+  - id: openwiki-source-2615540ec7553288b52f775d
+    resource: repo://docs/legacy/infra.md
   - id: openwiki-source-50a18d054b596a7ed0eeffb0
     resource: repo://next.config.ts
   - id: openwiki-source-2dcb4ef15a24888e2bf6e8b3
     resource: repo://src/instrumentation.ts
+  - id: openwiki-source-77a4e91cbc7fe712a219148e
+    resource: repo://src/lib/monitoring/scrub.ts
   - id: openwiki-source-c31449ae998e78dd836b84bc
     resource: repo://src/lib/monitoring/sentry.ts
   - id: openwiki-source-7b3622645d9508310c14db47
     resource: repo://tests/unit/next-config.test.ts
   - id: openwiki-source-62048cd47900a7a4048ed58c
     resource: repo://tests/unit/sentry-options.test.ts
-generated: { by: "claude-code", at: "2026-11-04T00:16:52.047Z" }
+  - id: openwiki-source-76c8c671f368baddd4f36987
+    resource: repo://tests/unit/sentry-scrub.test.ts
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Error monitoring with Sentry
@@ -49,6 +57,16 @@ A DSN in a local `.env` therefore sends nothing, and an unknown environment send
 
 Sentry SDK 11 collects broadly by default. The options switch each category off explicitly through `dataCollection`: user info (including IP), cookies, HTTP headers, HTTP bodies, URL query parameters, GraphQL documents and variables, GenAI inputs and outputs, database query data, queue data and stack frame local variables. Member data or secrets could appear in any of them.
 
+## Scrubbing before send
+
+`dataCollection` keeps the SDK from collecting those categories, but an email can still slip in through an error message, a breadcrumb or an extra, and an integration or a future SDK version can add fields. `sentryServerOptions` therefore sets `beforeSend: scrubSentryEvent` (`src/lib/monitoring/scrub.ts`), the last filter before an event leaves the process (the «personal data in third parties» threat in `docs/legacy/security.md`):
+
+- It deletes the user, and from the request the cookies, every header (besides cookies and authorization they carry the IP in `x-forwarded-for` or `cf-connecting-ip`, and the referer) and the request environment.
+- It deletes the request body for the member account, progress and payment paths (`/api/auth`, `/api/progress`, `/api/billing`), compared on the normalized path: lowercased, decoded, without repeated slashes, and cut by hand for a bare path such as `//api/…` that `URL` would read as a host. Other bodies are kept, scrubbed.
+- It replaces every email-shaped string with «[correo]» in the request URL, query string and body, the message, the transaction, the log entry, exception values, breadcrumbs, extras, tags and contexts, including an `@` encoded as `%40` or `%2540`. The pattern has bounded quantifiers (64 characters for the local part, 63 per label, as in RFC 5321), because an unbounded one took quadratic time on a long URL without `@` and blocked the process while sending. Stack frames are left alone: file paths carry no member data, and pnpm paths such as `@sentry+core@11.8.0` contain `@`.
+- Objects and lists are walked to a depth of 8; anything deeper is replaced with «[demasiado anidado]» instead of leaving unscrubbed.
+- If scrubbing throws (a getter that throws, an unexpected type), an error in `beforeSend` would make the SDK drop the whole report, so it sends a minimal event instead: id, timestamp, level, platform, environment, release, the message «[evento sin limpiar]» and only the type of each exception.
+
 `SentryServerOptions` is typed from `Parameters<typeof Sentry.init>[0]`, so if the SDK renames or removes an option the type check fails. That is how the move from `sendDefaultPii` in version 11 surfaced.
 
 No `tracesSampleRate` is set. Any value, even `0`, makes the SDK install tracing instrumentation on every request; leaving it out keeps the overhead and transaction quota at zero.
@@ -57,7 +75,7 @@ No `tracesSampleRate` is set. Any value, even `0`, makes the SDK install tracing
 
 `next.config.ts` wraps the config with `withSentryConfig`:
 
-- Source maps are uploaded only when `SENTRY_AUTH_TOKEN` is set at build time; otherwise `sourcemaps.disable` is true and the build never contacts Sentry. The token is declared in the Railway IaC but not yet populated.
+- Source maps are uploaded only when `SENTRY_AUTH_TOKEN` is set at build time; otherwise `sourcemaps.disable` is true and the build never contacts Sentry. The token is an organization token set in both Railway environments (declared with `preserve()` in the IaC), so builds there upload source maps; production has done so since release `v0.1.1`.
 - `routeManifestInjection: false`: the route manifest only helps a browser SDK and would list `/admin`.
 - `telemetry: false`: the plugin does not report its own build data.
 - `silent` unless `CI` is set.
@@ -66,7 +84,7 @@ No `tracesSampleRate` is set. Any value, even `0`, makes the SDK install tracing
 
 ## Tests
 
-`tests/unit/sentry-options.test.ts` covers: no DSN means off, even in production; local and CI produce no options; dev and production detection; trimmed DSN and every data-collection flag off; no traces sample rate; release equal to the deployed commit; no release without a commit.
+`tests/unit/sentry-options.test.ts` covers: no DSN means off, even in production; local and CI produce no options; dev and production detection; trimmed DSN and every data-collection flag off; no traces sample rate; release equal to the deployed commit; no release without a commit. `tests/unit/sentry-scrub.test.ts` covers the scrubber: user, cookies and session or authorization headers removed; private bodies dropped and other bodies kept without emails; emails replaced in the message, exceptions, breadcrumbs, extras, tags and URL, also when encoded as `%40`; stack paths untouched; an event without personal data unchanged; IP headers and the request environment removed; no hang on long strings without `@`; malformed events and a throwing scrub falling back to the minimal event; nesting past the limit replaced by the mark; and `sentryServerOptions` passing every event through `scrubSentryEvent`.
 
 ## Related pages
 

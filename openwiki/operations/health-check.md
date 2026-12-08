@@ -8,6 +8,8 @@ sources:
     resource: repo://.railway/railway.ts
   - id: openwiki-source-2615540ec7553288b52f775d
     resource: repo://docs/legacy/infra.md
+  - id: openwiki-source-5b54a58d1b51cd490b0e7162
+    resource: repo://package.json
   - id: openwiki-source-e6259e232b376ac021274244
     resource: repo://src/endpoints/health.ts
   - id: openwiki-source-c2422c944d24c107c4548327
@@ -20,10 +22,10 @@ sources:
     resource: repo://tests/unit/health.test.ts
   - id: openwiki-source-a1c0ffa5bc07218f51606c8e
     resource: repo://tests/unit/ready.test.ts
-generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-06T11:02:59.513Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Health and readiness endpoints
@@ -37,7 +39,7 @@ Two public Payload custom endpoints report on a running app. Both are registered
 
 Until 2026-11-13 `/api/health` pinged the database on every call. The uptime monitors called it every few minutes, and a query on each call kept the Neon compute from scaling to zero; on 2026-11-13 that used up the quota and took dev and production down. Since then `/api/health` only says the process responds, and the database check lives in `/api/ready`, which nothing calls periodically: the smoke tests after a deploy and a person checking by hand. The database has been the project's Railway Postgres since 2026-12-04, which does not scale to zero, and the split stays so the database gets no queries without reason. `healthEndpoint`'s handler does not even take the request, so it has no way to reach `req.payload.db`.
 
-A database that does not answer still stops a deploy: Railway runs `pnpm migrate` before the new version starts, and the migration fails without a connection (see [Deployment and releases](deployment.md)).
+A database that does not answer still stops a deploy: Railway runs `pnpm migrate:deploy` before the new version starts, which waits up to 2 minutes for the database and then migrates, and fails without a connection (see [Deployment and releases](deployment.md)). The database moved from Neon to Railway on 2026-12-04; `/api/ready` stays off the monitors so the database gets no queries without a reason.
 
 ## Contract
 
