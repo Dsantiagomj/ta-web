@@ -12,6 +12,8 @@ sources:
     resource: repo://src/collections/AchievementGroups.ts
   - id: openwiki-source-931b952fdbc6f599d8c88e75
     resource: repo://src/collections/AchievementPages.ts
+  - id: openwiki-source-c74463529d89880b13383ea1
+    resource: repo://src/collections/Checklists.ts
   - id: openwiki-source-153285322f1fa0bfb7572570
     resource: repo://src/collections/delete-guard.ts
   - id: openwiki-source-708be0163b21a8d064e79c3c
@@ -46,10 +48,14 @@ sources:
     resource: repo://src/components/admin/PanelNote.tsx
   - id: openwiki-source-b3e5a101dc3bb27b242618da
     resource: repo://src/endpoints/panel-search.ts
+  - id: openwiki-source-0dfc60e4771d54c856d97933
+    resource: repo://src/globals/ChecklistsIndex.ts
   - id: openwiki-source-66dbb4d960232b7c95cf77e8
     resource: repo://src/globals/Navigation.ts
   - id: openwiki-source-67c797ddc290945d656fe38f
     resource: repo://src/lib/achievements/list-columns.ts
+  - id: openwiki-source-0fab52c266af4d550e1f149b
+    resource: repo://src/lib/admin/item-picker.ts
   - id: openwiki-source-94e2f9e375bd23f24e192e98
     resource: repo://src/lib/admin/locked-row.ts
   - id: openwiki-source-6cc84e4f65d081d12bad77c7
@@ -66,10 +72,10 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-af04d6dd2bdf9fdf9c68bf97
     resource: repo://tests/integration/panel-roles.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Admin panel for editors
@@ -82,6 +88,7 @@ The Payload panel at `/admin` is where Torre, who came from Squarespace and is n
 - **Collection groups.** Each collection still names its Payload group through `panelStrings.groups`, in the order of the `collections` array in `src/payload.config.ts` (the dashboard and the tests rely on it), though the side menu now arranges entries by task (see [The menu by task](#the-menu-by-task)): «Contenido» (quest guides, achievement pages, metalogros, Dofus guides, checklists, standalone pages, class pages («Clases»), dungeon pages («Mazmorras»), and the «Índice de guías de Dofus» and «Índice de checklists» globals), «Imágenes» (media), «Datos del juego» (quests, items, monsters, dungeons, NPCs, subareas, achievement categories, achievements and «Refrescos de datos») and «Ajustes» (redirects, panel accounts, and the «Ajustes del sitio», «Portada e índices» and «Navegación» globals). The game data group lost its «(solo lectura)» suffix when quests, items, monsters, dungeons, NPCs and achievements gained the editable «Corrección de Torre» group (see [Torre corrections to DofusDB data](../data/torre-corrections.md)); their DofusDB fields stay read-only. Subareas are the other exception: an admin edits only their zone background («Fondo de la zona» and «Mapa del fondo»), and `scopeSubAreaWrite` puts every other field back to its saved value on a panel update (see [Zone background](../frontend/zone-background.md)).
 - **Hidden until it means something.** Every collection sets `hideAPIURL: true`. With one locale, `src/app/(payload)/custom.scss` hides the locale switch (`.localizer` and the header's `.localizer-button`, which pushed a guide form 76px past a phone screen) and the «— Español» suffix of localized fields; `tests/unit/admin-panel-config.test.ts` fails if a second locale is added without removing that rule. The header breadcrumb (`.app-header__step-nav-wrapper`) shrinks and clips on a phone instead of pushing the account button off screen.
 - **Branding.** `PanelBrand.tsx` replaces Payload's logo and icon with the Torrente Arcano emblem and adds a welcome above the login form; the panel uses the site's icons and a title suffix.
+- **No Gravatar.** `admin.avatar` is `'default'`, so the panel never asks gravatar.com for an avatar built from each account's email hash; an editor's email is personal data that stays out of a third party.
 - **A line per collection.** `withPanelDescriptions` (`src/lib/admin/panel-guide.ts`) puts one plain sentence above each collection's list saying what it holds.
 - **Look.** `src/app/(payload)/_panel-look.scss` (imported by `custom.scss`) sets Lexend, the site's UI font, on what is interface (titles, menu, buttons, labels, tabs and table headers) and rounder corners on buttons, fields and cards; the text Torre writes keeps Payload's system font. `_panel-nav.scss`, `_panel-route.scss` and `_panel-guide.scss` style the menu, the achievement route editor and the panel guide.
 
@@ -130,6 +137,7 @@ AGENTS.md prefers admin config over custom components. The custom ones live in `
 | `ColorField.tsx` | Color fields | A color picker in front of Payload's text field |
 | `DocContext.tsx`, `PanelNote.tsx`, `OptionCards.tsx` | The top of metalogro, Dofus guide, checklist, page and class/dungeon forms; banners; select fields | The shared writing kit: what the document is and where it shows (with links to its public addresses), a one-time note instead of a note under every field, and a select drawn as cards with one line of help each (see [Panel dashboard and editing aids](panel-editing-aids.md#the-writing-kit)) |
 | `PanelA11y.tsx` | Provider around the panel | Names for Payload controls that have none |
+| `item-picker/` | Under item relationship fields (quest guide rewards and needs, Dofus guide items, achievement page rewards, checklist needs) | «Buscar en DofusDB»: find an item by name and bring it into the database before picking it (see [DofusDB item picker](dofusdb-item-picker.md)) |
 
 The dashboard, the panel guide, `PublishStatus`, the step fields, `ColorField` and `PanelA11y` are described in [Panel dashboard and editing aids](panel-editing-aids.md).
 
@@ -149,7 +157,7 @@ Panel accounts (`src/collections/Users.ts`) have a `role`, `admin` or `editor` (
 
 `adminOrNotImported(marker)` builds the delete rule for collections that imports also fill: an admin deletes anything; an editor gets a `where` that matches only documents whose marker is empty (a blank `originalUrl` counts as empty). A duplicate drops the marker (`clearOnDuplicate`, a `beforeDuplicate` field hook), so the copy belongs to the editor who made it. An account without a role, such as a session from before roles, is not an admin (`isAdminUser`).
 
-The markers themselves are guarded by `importMarkerAccess` (`{ update: isAdminField }`): only an admin can change `originalUrl` or `importSnapshot`. An editor who emptied one through the API could otherwise delete what the import created, or make the next import treat the document as if it had no snapshot. Payload keeps the saved value when an editor sends another. The import writes without an account, and a copy still loses the marker through `clearOnDuplicate`. Quest guides, Dofus guides, checklists, achievement pages, standalone pages, class and dungeon pages and the checklists-index global all use it.
+The markers themselves are guarded by `importMarkerAccess` (`{ read: isPanelUserField, update: isAdminField }`): only an admin can change `originalUrl` or `importSnapshot`, and only a panel account can read them, so the public API neither returns them to a visitor nor filters by them (the server still reads them without an account for the import and the hooks). An editor who emptied one through the API could otherwise delete what the import created, or make the next import treat the document as if it had no snapshot. Payload keeps the saved value when an editor sends another. The import writes without an account, and a copy still loses the marker through `clearOnDuplicate`. Quest guides, Dofus guides, checklists, achievement pages, standalone pages, class and dungeon pages and the checklists-index global all use it.
 
 **Account rules.** A new account defaults to `editor`. `firstAccountIsAdmin`, a `beforeChange` hook, makes the first account (created in `/admin` on an empty database) an admin, or nobody could manage the others. `keepAnAdmin`, a `beforeOperation` hook, refuses any delete or role change, single or bulk, that would leave no admin. It runs once per operation because Payload runs a bulk operation's per-document hooks in parallel, where a per-document check could let every admin go. The role is saved to the JWT. The login locks an account for 10 minutes after 5 failed attempts, pinned explicitly because dev is public. Migration `20261114_011851_users_roles` made every account that existed then an admin.
 

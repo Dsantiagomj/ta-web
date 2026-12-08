@@ -52,10 +52,16 @@ sources:
     resource: repo://tests/e2e/checklist.spec.ts
   - id: openwiki-source-3bd66ce842612aa5530166a6
     resource: repo://tests/e2e/checklists-index.spec.ts
+  - id: openwiki-source-dc95e5dd62ceee7c357b5ad5
+    resource: repo://tests/e2e/cloudflare-access.spec.ts
+  - id: openwiki-source-a691469d98d0246cdda073e4
+    resource: repo://tests/e2e/cloudflare-access.ts
   - id: openwiki-source-521a6f9330c660134b3f506f
     resource: repo://tests/e2e/colores-forzados.spec.ts
   - id: openwiki-source-fac0617efe4abe58dae7ad5d
     resource: repo://tests/e2e/compartir.spec.ts
+  - id: openwiki-source-5ee695624fc63f00c807b515
+    resource: repo://tests/e2e/csp.spec.ts
   - id: openwiki-source-cc8de129cc22529dbe506ad9
     resource: repo://tests/e2e/enlaces-externos.spec.ts
   - id: openwiki-source-4416cc7317c4d82e3e3b5a9d
@@ -90,8 +96,12 @@ sources:
     resource: repo://tests/e2e/needs-layout.ts
   - id: openwiki-source-b64702b83579d77dfa9a4750
     resource: repo://tests/e2e/panel-a11y.spec.ts
+  - id: openwiki-source-bf51634fabe85c63e00d3500
+    resource: repo://tests/e2e/panel-csp.spec.ts
   - id: openwiki-source-627e78b53ddd1ca56967a800
     resource: repo://tests/e2e/panel-navegacion.spec.ts
+  - id: openwiki-source-0e959ffb83b41d7aae982abe
+    resource: repo://tests/e2e/panel-objetos.spec.ts
   - id: openwiki-source-555fe60f70722da3d8252927
     resource: repo://tests/e2e/panel-ola2.spec.ts
   - id: openwiki-source-558d32d2c7f599abb54614a4
@@ -122,6 +132,8 @@ sources:
     resource: repo://tests/e2e/seed/redirects.ts
   - id: openwiki-source-8b0b9cc5ebf1012175c3d759
     resource: repo://tests/e2e/sistema.spec.ts
+  - id: openwiki-source-153af485acd1231d85069139
+    resource: repo://tests/e2e/smoke-acceso.spec.ts
   - id: openwiki-source-a493eb920ff6a7f8859a6c69
     resource: repo://tests/e2e/smoke.spec.ts
   - id: openwiki-source-44e10325cb132cfb3088b93a
@@ -152,6 +164,10 @@ sources:
     resource: repo://tests/integration/content-date.test.ts
   - id: openwiki-source-7da6adea234eeecb4f217f67
     resource: repo://tests/integration/delete-references.test.ts
+  - id: openwiki-source-468b96c85f857d8367516aa9
+    resource: repo://tests/integration/dofusdb-items-picker-refresh.test.ts
+  - id: openwiki-source-b64cf2544ffb3c2400000395
+    resource: repo://tests/integration/dofusdb-items-picker.test.ts
   - id: openwiki-source-ba0c02c20c1203ccdd8a9159
     resource: repo://tests/integration/env.ts
   - id: openwiki-source-ff50f021366362730c72a7ac
@@ -186,6 +202,8 @@ sources:
     resource: repo://tests/integration/lost-letter-slugs.test.ts
   - id: openwiki-source-a6cdaab0cfeb9dcfe8511d62
     resource: repo://tests/integration/migrations.test.ts
+  - id: openwiki-source-6021ce640693dcec468af31c
+    resource: repo://tests/integration/need-key-sql-parity.test.ts
   - id: openwiki-source-5753af90697570a0ebcd954f
     resource: repo://tests/integration/needs-list-migration.test.ts
   - id: openwiki-source-af04d6dd2bdf9fdf9c68bf97
@@ -228,10 +246,14 @@ sources:
     resource: repo://tests/unit/checklist-page.test.ts
   - id: openwiki-source-5725e0d36321b0c5eee90e65
     resource: repo://tests/unit/checklist-prerequisite-card.test.ts
+  - id: openwiki-source-6fa90806f898567a1eb0ca24
+    resource: repo://tests/unit/checklist-progress-tombstones.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
   - id: openwiki-source-3fc2c02c456e1e51768c4446
     resource: repo://tests/unit/concurrency.test.ts
+  - id: openwiki-source-66ee8c4949e282b4b8752ad3
+    resource: repo://tests/unit/csp.test.ts
   - id: openwiki-source-3952946ec9612fea51e9bf6c
     resource: repo://tests/unit/data-cache-revalidate.test.ts
   - id: openwiki-source-e5664fd020f70db255ed74ad
@@ -242,6 +264,8 @@ sources:
     resource: repo://tests/unit/dofusdb-criterion.test.ts
   - id: openwiki-source-5c15ceedf8492ffd0f430eca
     resource: repo://tests/unit/dofusdb-fetch-quest-data.test.ts
+  - id: openwiki-source-eaeca49fdd179b26c95199ff
+    resource: repo://tests/unit/dofusdb-item-search.test.ts
   - id: openwiki-source-1a4d893bc4ddfe68ab2aff11
     resource: repo://tests/unit/dofusdb-map-quest.test.ts
   - id: openwiki-source-5168230ef1521672cbb49873
@@ -288,16 +312,22 @@ sources:
     resource: repo://tests/unit/import-rich-text.test.ts
   - id: openwiki-source-299c190cabc2f0753a302110
     resource: repo://tests/unit/import-to-quest-guide.test.ts
+  - id: openwiki-source-7b961fe237cfc0a28f12a46d
+    resource: repo://tests/unit/item-picker-model.test.ts
   - id: openwiki-source-76b373a8d442ad4c95cdc9d3
     resource: repo://tests/unit/lost-letters.test.ts
   - id: openwiki-source-c27b276344b04dcf9b8e5864
     resource: repo://tests/unit/media-file-redirect.test.ts
   - id: openwiki-source-e296622f948b01c525761655
     resource: repo://tests/unit/metalogros-anchor.test.ts
+  - id: openwiki-source-ba586d7ff18fe69fca7e3c65
+    resource: repo://tests/unit/need-notes.test.ts
   - id: openwiki-source-c37468b2cd395ca6f92ba8f6
     resource: repo://tests/unit/panel-writing-kit.test.tsx
   - id: openwiki-source-263f520aa9ac0f48f3743130
     resource: repo://tests/unit/playwright-projects.test.ts
+  - id: openwiki-source-e2201f7458144d68c4449dfc
+    resource: repo://tests/unit/proxy-csp.test.ts
   - id: openwiki-source-ae7421f61722d14d3413a918
     resource: repo://tests/unit/quest-guide-blocks.test.ts
   - id: openwiki-source-1970468d3fcc651d5071b312
@@ -308,26 +338,36 @@ sources:
     resource: repo://tests/unit/railway-config.test.ts
   - id: openwiki-source-1351e09db98ec93252501857
     resource: repo://tests/unit/section-pages-panel.test.ts
+  - id: openwiki-source-a768e820e78cd4215f3d23bb
+    resource: repo://tests/unit/security-headers.test.ts
+  - id: openwiki-source-76c8c671f368baddd4f36987
+    resource: repo://tests/unit/sentry-scrub.test.ts
   - id: openwiki-source-8ee204bac961797c52d4814a
     resource: repo://tests/unit/shot-coordinates.test.ts
   - id: openwiki-source-252aed3da80ab24fac288bb7
     resource: repo://tests/unit/site-shell.test.tsx
+  - id: openwiki-source-29c8bcc6063bca00dd49ae09
+    resource: repo://tests/unit/smoke-access.test.ts
   - id: openwiki-source-5aa24ca81d57174a70968ace
     resource: repo://tests/unit/start-script.test.ts
   - id: openwiki-source-56eed4e45701ea6820d33662
     resource: repo://tests/unit/test-database-env.test.ts
+  - id: openwiki-source-d06948302d69517a1c352582
+    resource: repo://tests/unit/title-links.test.ts
   - id: openwiki-source-ec6f86966a8f8c08cdb73603
     resource: repo://tests/unit/ui-components.test.tsx
+  - id: openwiki-source-3cc3bac17c893a0f803fb3a1
+    resource: repo://tests/unit/wait-for-database.test.ts
   - id: openwiki-source-b58f839a189d87a7e1f37d39
     resource: repo://vitest.config.mts
   - id: openwiki-source-6084df42bc550c2967b0e6f1
     resource: repo://vitest.import.config.mts
   - id: openwiki-source-57da85ca1bb457973a5594ff
     resource: repo://vitest.integration.config.mts
-generated: { by: "claude-code", at: "2026-12-07T11:10:17.831Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-07T11:10:17.831Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Test suites
@@ -348,10 +388,10 @@ The repo works test-first (AGENTS.md: strict TDD). There are seven suites. All o
 
 `vitest.config.mts` runs `tests/unit/**/*.test.{ts,tsx}` in the Node environment, with `vite-tsconfig-paths` so `@/…` imports work. Unit tests target the pure resolvers and builders that take an `env` record, which is why most server logic is written that way:
 
-- configuration: `database-url` (including `isLocalDatabaseUrl`), `media-storage`, `sentry-options`, `railway-config` (evaluates `.railway/railway.ts` for each environment, including the `Postgres` 17 service, sleeping in dev and never in production, the web's `DATABASE_URL` reference without a direct URL, and the production `db-backup` cron, whose cleanup command it runs on dump files in a temporary folder), `next-config`, `test-database-env`;
+- configuration: `database-url` (including `isLocalDatabaseUrl`), `media-storage`, `sentry-options`, `railway-config` (evaluates `.railway/railway.ts` for each environment, including the `Postgres` 17 service, sleeping in dev and never in production, the web's `DATABASE_URL` reference without a direct URL, and the production `db-backup` cron, whose cleanup command it runs on dump files in a temporary folder, with its 5000 MB backups volume), `next-config`, `test-database-env`;
 - behavior: `health` (the liveness check never touches the database), `ready` (the database check, with a fake pool and timers), `dev-gate` (dev detection and the proxy's `noindex`), `robots` (including the sitemap pointer), `site-origin` (`siteUrl`), `css-units` (rem sizes and data-only inline styles across `src`), `ci-scope` (which CI jobs a change selects), `theme`, `mode-script`, `mode-toggle-strings`, `users-collection` (the pinned login lockout), `media-collection` (sizes and `gameAsset`), `media-regenerate` (`pnpm media:sizes`: refusals and where originals are read from), `quests-collection` (including the zone, achievement, `rewards` and `needs` groups), `game-data-collections` (the `items`, `monsters` and `npcs` fields, including the optional `superTypeId` on items, the imported `image` on items and monsters, and the «Corrección de Torre» wrapper with `correctableAccess`; `subareas` read by anyone, edited only by an administrator, with its zone background fields and `scopeSubAreaWrite`), `script-guard` (`databaseScriptRefusal`: local runs, `--production` and `--remote`);
 - quest guides: `quest-guides-collection` (fields in order, with the single, optional `quest` relationship first and in the main area, the needs group and the note components, versions, the `fillFromQuest` hook, `validateGuideTitle`, `validateGuideSlug`, `validateSlug` and the access functions), `quest-guide-blocks` (each body block's fields, `validateVideoUrl`, which accepts only YouTube video links, the fight block, and the step block without a title and with `validateStepCoordinate`), `guide-slug` (reserved slugs), `guide-preview` (preview URLs and origin), `revalidate-guides` (the cache-expiring hooks), `guide-summary` (Torre's summary format checked against the parsed Squarespace pages of quests 1977, 1976 and 1433, the minimum level read only from a `PL>` the criterion always requires, the needed items without quest items, the fill rules and every note state), `guide-form-fill` (the live form fill planned from the empty fields, and only the fields still empty after the slug check filled, so what Torre types meanwhile stays) and `guide-autofill` (slugs, slug suffixes, the SEO templates and the 160-character cut, never touching written fields, and `linkedQuestId`). See [Writing a quest guide](../cms/guide-authoring.md#tests);
-- guide page: `guide-page-data` (header data with "Misión k de n", a «Necesitarás» note that repeats a shown item with its quantity left out, the body split into introduction, steps and closing, image priority, the next quest card, SEO), `guide-step-nav` (anchors and the step pin) and `guide-body` (`.test.tsx`: rich text rendering, blocks, fights and steps, and how each screenshot shows: boxed, tall or, when very small or very wide, as it is). See [Public quest guide page](../frontend/guide-page.md#tests);
+- guide page: `guide-page-data` (header data with "Misión k de n", a «Necesitarás» note that repeats a shown item left out, or merged into one row with the note's quantity when Torre wrote another, the body split into introduction, steps and closing, image priority, the next quest card, SEO), `guide-step-nav` (anchors and the step pin) and `guide-body` (`.test.tsx`: rich text rendering, blocks, fights and steps, and how each screenshot shows: boxed, tall or, when very small or very wide, as it is). See [Public quest guide page](../frontend/guide-page.md#tests);
 - achievements: `achievement-game-collections` and `achievement-editorial-collections` (the four collections' fields, access, drafts, state, hooks and panel notes), `achievement-dofusdb-values` (`groupSection`, `fillFromValues`, the note text), `dofusdb-values-endpoint` (status codes of `/api/dofusdb-values`), `achievement-page` (the achievement page view model), `achievement-components` (`.test.tsx`: its parts), `metalogros-index` and `metalogros-search` (the index view model and its search). See [Achievement data model](../achievements/achievement-data.md#tests), [Achievement page](../achievements/achievement-page.md#tests) and [Metalogros index](../achievements/metalogros-index.md#budget-and-tests);
 - site shell and home: `site-search` (the shared search engine, its limits, highlighting, one index request and the lazy `import()` boundary), `search-index-endpoint` (gzip and cache headers), `site-shell` (`.test.tsx`: the nav data, header and footer, including the «Próximamente» sections, the Dofus in preparation and only the first three checklists in the Dofus panel and the phone menu), `site-live` (`liveState`), `home-hero` and `home-sections` (`.test.tsx`: the home page, including the live strip and only the first three checklists). See [Site header, footer and search](../frontend/site-shell-and-search.md#tests) and [Home page](../frontend/home-page.md#tests);
 - DofusDB refresh: `dofusdb-client` (paging, `$select[]` fields, ID chunks, pauses and errors through an injected fake `fetch`, never the network; retries of network errors and 429, 502, 503 and 504 with doubling waits, jitter, `Retry-After` and one log line each, giving up after 5 attempts with the URL in the error, and no retry on 400 or 404, through injected `sleep`, `log` and `random`), `dofusdb-criterion` (`requiredTerms`: the terms joined by `&` at the top level or inside `&`-only brackets, nothing from a level with `|`, nothing for an empty criterion), `dofusdb-map-quest` (names, start positions, zone, achievement, rewards and needs from the steps, and the prerequisite rule), `dofusdb-quest-rewards` (the level-200 XP and kamas formula against Torre's and dofusdb.fr's figures, the XP range, per-step flooring, the last reward entry, items and IDs), `dofusdb-npc-render` (render URLs and keys), `dofusdb-quest-needs` (which objectives count, the larger-quantity rule between `need.items` and deliveries, `walksMaps`), `dofusdb-fetch-quest-data` (only the NPCs and maps named in start positions are looked up by ID; the sub-areas and areas of the start maps; the whole monster and item catalogs, every achievement and every achievement category come from `fetchAll` with only the fields used), `dofusdb-map-achievement` (objectives, alternatives, the experience of Torre's pages, rewards for level 200, `countsFor`), `dofusdb-game-images` (the 128 px image URL and the per-image key) and `dofusdb-write-concurrency` (`DOFUSDB_WRITE_CONCURRENCY`: empty gives the default, which stays below pg's pool of 10, a positive integer is read, and `0`, `-2`, `1.5` and `ocho` throw);
@@ -376,6 +416,7 @@ The repo works test-first (AGENTS.md: strict TDD). There are seven suites. All o
 - latest additions: `import-checklist-progression`, `import-checklist-progression-anchors`, `-checks`, `-links`, `-needs` and `-numbering` (the progression checklist import; see [Progression checklist import](../data/progression-checklist-import.md#tests)), `lost-letters` (slugs that lost their «ñ»; see [Redirects and SEO](../operations/redirects-and-seo.md#tests)), `shot-coordinates` (coordinates moved onto their screenshots; see [Guide page](../frontend/guide-page.md)), `checklist-compact` (the checklist page's cached data stays under 1.5 MB for a 300-step checklist, renders the same as the full data and keeps only what the prerequisite cards draw of the achievement icons; see [Checklist page](../checklists/checklist-page.md)) and `metalogros-anchor` (old metalogro anchors; see [Metalogros index](../achievements/metalogros-index.md#budget-and-tests)).
 - panel writing aids, caches and operations (2026-12-04): `panel-writing-kit` (`.test.tsx`: tab help lines, the «Datos técnicos» fold, the context card's lines), `site-copy-fields` (the copy fields' state under each field and where each home group shows), `section-pages-panel`, `site-pages-preview` and `page-admin` (`.test.tsx`: the editor shared by standalone, class and dungeon pages and its Google and address previews; see [Standalone pages](../pages/standalone-pages.md#tests)), `checklist-admin-collection`, `checklist-admin-helpers` and `checklist-admin-components` (`.test.tsx`: the checklist form's tabs, segment kind help and the NPC slider), `dofus-admin-editor` and `dofus-admin-card` (`.test.tsx`: the Dofus guide form and its card preview), `achievement-groups-panel` and `metalogro-admin` (`.test.tsx`: the metalogro form and its representative art), `quest-admin` and `game-data-admin` (`.test.tsx`: where a quest is used and `DofusDbSays`; see [Torre corrections to DofusDB data](../data/torre-corrections.md)), `checklist-page` (the checklist header's title, egg, color and breadcrumb), `data-cache-revalidate` (the data cache lasts a day for every tagged read) and `game-data-revalidate` (a saved Torre correction and the end of «Traer ahora» expire the game data pages), `blocked-crawlers-proxy` (the 403 for blocked crawlers; see [Legacy redirects, sitemap and robots.txt](../operations/redirects-and-seo.md#tests)), `media-file-redirect` (the 301 from `/api/media/file`; see [Media storage](../media/storage.md)) and `start-script` (the options of `pnpm start`; see [Deployment and releases](../operations/deployment.md)).
 - additions since 2026-12-04: `checklist-prerequisite-card` (`prerequisiteParts` splits Torre's prerequisite text into zone, title, detail and optional without changing it; `prerequisiteLook` picks the quest, achievement, jobs or spell icon and the guide or achievement page it links), `alignment-quest-numbers` (`numberAlignmentLists` takes «Bonta:» or «Brakmar:» out of its list and numbers the quests from the page's first number, leaves other lists alone and changes nothing on a second pass; `ALIGNMENT_FIRST_NUMBER` splits each side's 100 quests ten per rank page; see [Achievement page](../achievements/achievement-page.md)) and `guide-rich-text-lists` (`.test.tsx`: a numbered list keeps its start and the digit count of its largest number; see [Design system components](../frontend/design-system-components.md)).
+- additions of 2026-12-07 and 2026-12-08: `title-links`, `rich-title-links` and `links-audit` (published-title links, own-site links and the production links audit; see [Published-title links and links audit](../frontend/title-links.md#tests)); `need-notes` (`needKey` ignoring punctuation, quotes and extra spaces but not numbers) and `dofus-data-note-items` (the Dofus guide's reward items surviving the JSON round trip of `unstable_cache`); `guide-rich-text-cities` (`.test.tsx`, happy-dom: «Bonta:» and «Brakmar:» paragraphs with a list below drawn as city panels, and text left as written otherwise); `checklist-progress-tombstones` (unmarking a quest, prerequisite, item, soul or step, or resetting, leaves a timed removal mark that is saved, read and carried in the backup file, so merging with an older copy in any order never brings it back; marking again later wins, a tie goes to the mark, reads ignore the marks, progress saved before them reads and saves byte for byte, keys such as `__proto__` stay plain keys, and undo restores exactly what it removed; see [Checklist page](../checklists/checklist-page.md)); `dofusdb-item-search`, `dofusdb-items-endpoint` and `item-picker-model` (the panel's DofusDB item picker; see [DofusDB item picker](../cms/dofusdb-item-picker.md#tests)); `security-headers`, `csp` and `proxy-csp` (the security headers and the Report-Only policy; see [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md#tests)); `sentry-scrub` (the Sentry scrubber; see [Error monitoring](../operations/error-monitoring.md#tests)); `smoke-access` (`accessHeaders`, `isAppRequest` and `withoutAccessSecret`: the Access token sent complete or not at all, only to the site's own origin, and its secret kept out of what is logged); and `wait-for-database` (the pre-deploy wait for the database; see [Deployment and releases](../operations/deployment.md)).
 
 ## Integration
 
@@ -408,6 +449,7 @@ Real Payload (`getPayload`) against a real Postgres with the committed migration
 - `guide-single-quest-migration.test.ts` calls the `20261104_210644_guide_single_quest` migration's `down` and `up` directly on a guide linked to one quest. After `down` it checks the quest is a relation row for the guide and its version, then adds a second quest behind it; after `up` (in a `finally`) it checks that `quest_id`, `version_quest_id` and Payload's `quest` on the guide and its versions hold the first quest.
 - `zone-background.test.ts` and `zone-backgrounds-script.test.ts` cover the zone background with a fake DofusDB source and the fixture renders in `tests/fixtures/zones/`: the endpoint's access, the cropped render stored once per map, the refresh leaving a background alone, a panel save limited to the background, the map picked from a published guide's start, the page's own image winning, and `pnpm zones:backgrounds` listing, filling and changing nothing on a rerun. See [Zone background](../frontend/zone-background.md#tests).
 - `panel-search.test.ts` runs the panel search against Postgres: refused without a panel account, odd or long queries, drafts found without accents and with every word, every title of each collection read without a cap, quests without a guide and the shortcuts.
+- `need-key-sql-parity.test.ts` checks that `needKey` in JavaScript and the SQL `folded()` of `readNoteItems` give the same key for the same text, so a note that matches an item on the guide page also matches it in the catalog; `dofusdb-items-picker.test.ts` and `dofusdb-items-picker-refresh.test.ts` cover the panel's item picker against Postgres with a fake DofusDB, and that the DofusDB refresh never deletes or strips the icon of an item the picker stored, only updating DofusDB's values when it brings the item. `panel-roles.test.ts` also checks that a visitor never receives import markers: a media record's or a Dofus guide's `originalUrl` and the `importSnapshot` are hidden without a panel account and readable by an editor.
 - `alignment-numbers.test.ts` covers `fixAlignmentNumbers` (`pnpm alignment:numbers`): a dry run reports and saves nothing, a published page is numbered and, with a pending draft, only the draft, and a second pass changes nothing.
 - `lost-letter-slugs.test.ts` covers `pnpm slugs:lost-letters` (the report, conflicts, published pages republished with a redirect, drafts left alone, metalogros without a row, `--only` and an idempotent rerun), and `import-delta-moved.test.ts` checks that the delta import follows the slugs changed here instead of taking those pages for new guides.
 
@@ -433,7 +475,7 @@ Playwright runs Chromium only, with one worker, one retry and `forbidOnly` in CI
 
 Specs:
 
-- `smoke.spec.ts`: home renders in Amakna dark, the default theme; the toggle switches to light and the mode survives reload; the egg medallion per mode and its hover state; the head script recovers the mode from `localStorage` without a cookie; `/admin` responds and hydrates the login form without errors (the seeded panel user exists); `/api/health` is ok without a `db` field and `/api/ready` reports the database `ok`.
+- `smoke.spec.ts`: home renders in Amakna dark, the default theme; the toggle switches to light and the mode survives reload; the egg medallion per mode and its hover state; the head script recovers the mode from `localStorage` without a cookie; the panel hydrates the login form without errors (the seeded panel user exists); `/api/health` is ok without a `db` field and `/api/ready` reports the database `ok`; the security headers and no `X-Powered-By` on `/`, `/api/health` and a public image, the Report-Only policy only on the document, and only `nosniff` on `/_next/static` scripts. `smoke-acceso.spec.ts` checks `/admin` and the panel's security headers, with the Cloudflare Access token when it is set.
 - `robots.spec.ts`: outside dev, `robots.txt` allows indexing except `/admin`, closes the whole site to the blocked crawlers in a second block that never names `*`, Googlebot or bingbot, and the home page has no `X-Robots-Tag`.
 - `guia.spec.ts`: the public guide page on the seeded guides (header with Prerrequisitos and Necesitarás side by side, the mobile NPC with «Empieza con» and breadcrumb, the 10 % larger root from 1024px, steps with screenshots filling the row and a lone one under the text, the subtitle breaking between its parts, the header hues and diamond wells, fight block, next quest card, the left-aligned full-width column, the rewards bag by keyboard, without JavaScript and without horizontal scroll, prose-only guide, SEO, 404, reserved routes, viewer, video at 390px, coordinate copy, axe in Arcano dark and light) and draft preview.
 - `logro.spec.ts` and `metalogros.spec.ts`: the achievement page and the metalogros index on the seeded achievement data. See [Achievement page](../achievements/achievement-page.md#tests) and [Metalogros index](../achievements/metalogros-index.md#budget-and-tests).
@@ -461,6 +503,7 @@ Specs:
 - `enlaces-externos.spec.ts`: links to other sites open in a new tab and say so. `logro-sin-misiones.spec.ts`: an Alineamiento achievement page counts objectives instead of quests. `tabla.spec.ts` and `panel-tabla.spec.ts`: the table block on the site (headers, numbers aligned right, sideways scroll at 390px, print) and its «Pegar desde una hoja de cálculo» in the panel. See [Guide body blocks](../cms/blocks.md).
 - `sistema.spec.ts`: the `/sistema` component catalog in all five themes and both modes: figures with the narrow no-break thousands space, every component group visible (including the Dofus guide parts), hand-written CSS following each section's theme, coordinate and item name copy, 40px hit targets, icon wells following the mode, no YouTube request before a video click, the 480px screenshot on a phone, the fullscreen image viewer (open, close, focus return, theme), and axe (`@axe-core/playwright`, WCAG 2.2 AA tags) on the open viewer and the whole page. See [Component catalog (/sistema)](../frontend/component-catalog.md).
 - `cache-paginas.spec.ts`: the ISR pages. Each public page type answers its second request from the cache with a CDN-cacheable header and no cookies; `/buscar` and `/api/health` are never stored; with a panel session the public address still never shows a draft; the preview without a session is a 404 that is not stored; a draft checklist's details come only with a session and `?vista-previa=1`, privately, while a published one's stay public; invented addresses are each an uncached 404, neither on disk nor in the CDN; `/slug-conocido` answers nobody without its token; and changed slugs, unpublished pages and legacy URLs still answer as before. `location.ts` reads a redirect's `Location` header, which a first ISR response repeats.
+- `csp.spec.ts` and `panel-csp.spec.ts`: the Report-Only Content-Security-Policy on the site and in the panel, stored pages still cached with it, and normal use leaving no violation events; `panel-objetos.spec.ts`: the DofusDB item picker in the real panel; `cloudflare-access.spec.ts`: with two local servers standing in for the site and another origin, the Access token reaches the site and is not carried across a redirect to another origin. See [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md#tests) and [DofusDB item picker](../cms/dofusdb-item-picker.md#tests).
 - `checklist-tramos.spec.ts`: the sections of a checklist's step list (titles and steps numbered across the checklist, a section hidden when the filter or search leaves it empty, a checklist without sections), and the step title clear of the sheet's close button on a phone. See [Checklist page](../checklists/checklist-page.md#tests).
 
 ## Dev environment
@@ -469,7 +512,9 @@ Specs:
 
 ## Smoke
 
-`pnpm test:smoke` runs only tests tagged `@smoke` (home, `/admin`, `/api/health`, `/api/ready`). They only read, so they are safe against dev or production.
+`pnpm test:smoke` runs only tests tagged `@smoke` (home, `/admin`, `/api/health`, `/api/ready`, the security headers). They only read, so they are safe against dev or production.
+
+In production Cloudflare Access guards `/admin`, so the smoke reads a service token from `SMOKE_CF_ACCESS_CLIENT_ID` and `SMOKE_CF_ACCESS_CLIENT_SECRET` (only from the shell, never from `.env`). `tests/e2e/cloudflare-access.ts` sends it only to the tested site's own origin, sends nothing when neither is set, and fails naming the missing one when only one is. `smoke-acceso.spec.ts` turns the Playwright trace off for the whole file, because a retry's trace would keep the headers and CI uploads the report on failure. See [Deployment and releases](../operations/deployment.md#reusable-smoke-workflow).
 
 - Without `SMOKE_BASE_URL` it behaves like E2E and starts a local server.
 - With `SMOKE_BASE_URL` it tests that URL and starts nothing: no build, no migrations, no database.

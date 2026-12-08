@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4d92fa22e6d9ba945afd45958946dfe9e7923de0f723ed17c32592e2bcd42777",
+  "pageVersion": "sha256:be7c9061aa5b907c94d73dbf5edfc5018a1007e6305e6a374fb004eb942f6c5e",
   "claims": [
     {
       "id": "claim_b4362eed31424aac9b09224480f137a4",
@@ -36,11 +36,11 @@
     },
     {
       "id": "claim_fb108684bd2b4edc9d0d363bdf4b21da",
-      "statement": "Each class or dungeon page decides whether it appears in the menu (inMenu, ticked by default) and with which name (menuName), uses the quest guide body blocks and an SEO group, and keeps a hidden importSnapshot that only an admin can change and a duplicate clears.",
+      "statement": "Each class or dungeon page decides whether it appears in the menu (inMenu, ticked by default) and with which name (menuName), uses the quest guide body blocks and an SEO group, and keeps a hidden importSnapshot that only an admin can change, only panel accounts can read, and a duplicate clears.",
       "evidence": [
         {
-          "resource": "repo://src/collections/editorial-access.ts#L50-L56",
-          "version": "repo-lines-v1:sha256:258553822054e933d1e18a3d794f3a7fc2504fee64e8031b950c2b2997bfbdd4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM5NDYzMzI1OWNiNmI3Y2VmYzc0ZWU1ZDk3OTAxNzRjMGI0MDU2M2MxNWVkMzhjYTFhYzM2YjYyN2Q3MzRmNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjNiMWY4MDA4ZmQzZmY2NzExYjRmNTkxY2M3YmRiNWI1NTljYWFhYTYyYzgyMTI2YWFhMjhhN2I5ZjM5OTdlMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQ4ZWZhNGQ4YjJkZjM0ZTE3YTU4M2ExNWE2Y2M1NDM1YjM2YzA0MDk3YWQxYzM4Y2YyYmQ4YzJhNTA3NzdmNCJ9"
+          "resource": "repo://src/collections/editorial-access.ts#L50-L64",
+          "version": "repo-lines-v1:sha256:5951e8b3451f853865f124b17536afa88f00ae1d933f562d191ba77e25955b9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMzVjNjVkYmM5YjcyZjczZDIwODU1NTQ3YzA1MDc0NjE5MGQ5NDM4ZjBjZTk2NjI2ZDRmZWU5ZWFmZTlkZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzYjFmODAwOGZkM2ZmNjcxMWI0ZjU5MWNjN2JkYjViNTU5Y2FhYWE2MmM4MjEyNmFhYTI4YTdiOWYzOTk3ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkOGVmYTRkOGIyZGYzNGUxN2E1ODNhMTVhNmNjNTQzNWIzNmMwNDA5N2FkMWMzOGNmMmJkOGMyYTUwNzc3ZjQifQ"
         },
         {
           "resource": "repo://src/collections/section-pages.ts#L100-L131",
@@ -189,6 +189,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-04T11:07:04.191Z"
+    "at": "2026-12-08T11:00:21.553Z"
   }
 }

@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:cfc466701123039c8a579978fd1777a89a81126e6eaa48f8ba87d402eb1d2bdf",
+  "claims": [
+    {
+      "id": "claim_68b7ddd1b03b41999477e195024246b4",
+      "statement": "titleLinks builds the published-title resolver from the cached search index: quest guides, achievement pages and the other indexed content with on-site links, metalogros left out, the quest guide winning a shared title, and titles compared with titleKey, which folds accents and case and turns everything but letters and digits into spaces.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/site-data.ts#L140-L146",
+          "version": "repo-lines-v1:sha256:a67dd1a4aaf9463dc2d6c3f5637c3ffdb482699c0348dad1cb620040b43f7251:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjlkOTA4ODBjNTI3MDg3ZjYyZWEzNWY3NTc4MDNmMjE2MzM3OGY1MDBjYTU0ZTM3NjBmYjAxZWY5NDY0ZDExYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzdmZjZiYmExYWUxOGI5ZjQ4ZGMyOTkyOGYzMDdiNThhMjg2ZTU4NmUwYmM4ZThjNjQ0NDI4NDBkMTQ1M2Y4ZCJ9"
+        },
+        {
+          "resource": "repo://src/lib/site/title-links.ts#L112-L130",
+          "version": "repo-lines-v1:sha256:cf3cf4ae0872486ccf497ae98f87f7174db15d517fc2b459f7473afece40bbac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2OTFiYTMzOGFmMTVmYmI5ZjIzYWU4NjdmYjMxNmMxNGZkYmUzNjQwZWE0M2YwN2E1YjAwZTRmNmQ4N2MwZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmNDM3MGE3NDIyMGEwZGRjMDEzY2UyOTAyODdiYzM3MmIxMDFmYjQwOGU0ODc5N2Q4ZDM3NThmNDYxZWY3MTMifQ"
+        },
+        {
+          "resource": "repo://src/lib/site/title-links.ts#L57-L62",
+          "version": "repo-lines-v1:sha256:34950eaa0d6a920a9e771fe75d61b272fbbf0f085fa6495491d8c8cf49cebd8b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzMwNzc1NjQyMzY5NTc1NzhkMTMzNDk1NjlhMWY2N2VmYmU5MDllYjRjZTdkZWNiOWYxZjkwY2EzMjY2NjVhYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODdmMmRjMjVjNjNmNjkyNWJmYTg3NjBkOTM1NmNmMzgyYjhkYzYzODY0ZDA5NzI4ZGYxOTMwZjljMGYwMDI2NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGFkN2M5ZDU4NjBkNDBmYjQ1NDhiY2RkYTk4MDcyMDUzN2VhNGZkZTc0ZGQ3Njk2ZDE5MjgwZWM5NTYyZWZhZiJ9"
+        },
+        {
+          "resource": "repo://tests/unit/title-links.test.ts#L23-L66",
+          "version": "repo-lines-v1:sha256:4e725e9699aa95eab74ddd7f698dd73560219290a69d91d853577c0208b88292:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzMjFhYWM1YjY5OTFlZjZjY2E5NDU5YTk4ZGU1Y2IyNTViM2FlNWEwNGNhYjRlNzhiY2I4ZjNkNjcxMzUyNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyMDRjNGUyNzA0YjI5MTExMjBiYTc3MTQwMzM0ZTg5YmE5MGVkYzI1MDI5YWIxZmEwZGM2ZjdkODM1OTViNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0NzA4NjFlNDc1NjQ1ZDU3Y2M0MGYzZDU4MzA4MzllMTgzNDI2MjY4ZDlhODZiMmEwYTg5MWVhNTcyODZjM2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f9992108d12547cda260bab25a57f234",
+      "statement": "find matches whole published titles inside a text from the longest run of at most 14 words down to two, without splitting words or overlapping, returns them left to right with their positions in the original text, and matches a one-word title only with singles when every other word is a framing word.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/title-links.ts#L134-L174",
+          "version": "repo-lines-v1:sha256:f57e5bbc6de4ab07e5a4a44aee11895b8f76738c7bfe9344a721423b9406aafc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1YzhlYjBiZTIzNWI0YTYxYmFmOTQ5MzAzMDU0NTQ4NjMzOWMyYmNlNTVhNzgyYWEzMDZjNmM5ZGUyODM2ODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmNDM3MGE3NDIyMGEwZGRjMDEzY2UyOTAyODdiYzM3MmIxMDFmYjQwOGU0ODc5N2Q4ZDM3NThmNDYxZWY3MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjNTFmNWYxM2JkMjQ0NTMyNzhhNmE1ODc4OTg2OTE1NTY4MjI0NmIyZjI4MzQwMTQ1MmJjMDEyMTM2Mjk1ZTkifQ"
+        },
+        {
+          "resource": "repo://src/lib/site/title-links.ts#L64-L110",
+          "version": "repo-lines-v1:sha256:a554d8a2b067c6d4497661a7d984f1af84eadb4e256962f8284629b30e0fe5a6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExN2IwMGI3YTdkN2Y0NTIzODc4ZDFkNWQ3ZjQ3ZjE0ZjY4MDg2NjEzNTY1NmJjY2U0OGIwNWQyYWQ4ZjA5NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5MTUwZjhlN2RmNzgyZGJhNWEwMGYwMzkyMjM5NzI4ZjJjZmQ0NmUyNTc5ZjhlNjAyZjQ1NDQ5OTM2ZTllZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1MTUzODc0Zjk4ZWJjMjU2Y2M2NjJhMzU5ZjBiZmQ3ZDA5YjkyNjM5OWZkYzEwZjdjZTg4ZGEzOTc2OTAxNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0ZTMwNDJiYTRmZGFmMWY5ZGNmMjE0Y2VmYWI1OTA0ZjIyNGQ4YzE2ZmIzNTY1OTc3YWYzNjk5NGQ5ZDRiY2IifQ"
+        },
+        {
+          "resource": "repo://tests/unit/title-links.test.ts#L67-L135",
+          "version": "repo-lines-v1:sha256:241e0d6f9f0cf0b0368fa9fa6d064d8660f9e9cf5d189664c794bf43a8ca4056:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwNWFhNTYyNzgyZWQ1YmJlNDRlMDRkMTM0ZTA5OGIyMWJjMTcyMjA0ZThiNDAwNzdiNDBiMDFlMmEyODIyMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6cc39238e9f44ea900f1ba9fa2645d2",
+      "statement": "A page never links itself: exact, find and inline drop the page given as except, while its own title still takes its words.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/title-links.ts#L131-L150",
+          "version": "repo-lines-v1:sha256:dba517fbb5c0669ed631f67746ac970792681e9e16af0bbdb06ac4e19f88c582:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NWExOGUzNWU1ZTgxMGVjNTg5Mzc3ZWYxZmVlZGZiZmRhYjc2NTNhYjNiNDI4YTBiZjNhNmJhMGVkODMyMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkYmIyOGViOThmYWNlMTJhNDI0NGU1MjkyYzhmYzdjOTFmMTFlNThmNGRiYjVmZGFlZTA2ZjdiZmQwZWQzNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3MTQzMWRkZDViYTI2MjM5NWYxMWI5OGQ0YTdiNTI4MDAxNTAzZjBhNGRmYWY0OWE2MmU4NzNmM2Y1M2Y0NDkifQ"
+        },
+        {
+          "resource": "repo://tests/unit/title-links.test.ts#L121-L127",
+          "version": "repo-lines-v1:sha256:19494d495a2c322ed240bd6f0765c2f8fbf2697836d1acae9551752b0dc5cead:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjEwNGUxYTg4Mjg4NDA2ODBkZjlkZDZhNjJlODgwZjNkYjc0YmM1ZWRhMTAzZTkwMjlkMjczYzIyOTMzZDNmZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTgzN2RjN2FlYjIwNzA3OTU1NGVhN2IwNjUzNDY4ZjQ3OTkyNjZmMTk2NzRkYzY3NTRhODA4YmI4NzVjMjJhZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzVlMzYyMjkyZmZlYTRhMjVlMWEyODgwYzAyMzBjMjZhMTVlODVmZDY0N2JiNjNkMDI1NjUyZjBkNzQ1YzYyZCJ9"
+        },
+        {
+          "resource": "repo://tests/unit/title-links.test.ts#L55-L58",
+          "version": "repo-lines-v1:sha256:68122d08a1e6cc8fcdcfe6ee78fe65366a557b15ee1e089a0ae45cacd5377a77:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDRkZGYwODRkMTAxNzNhNDkzMzU4MzM3N2QyZTA4NTRiZmFhZmY5ZGI3MDI2ZWVlNDk2NTU0NDA5NzY2N2FmNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmU1NDM1Nzc1ZjI1YWU4OTU0MmU5NzJiMGU5ZDU3MWMxZjFmMDMyODg5YmQzYWUwZGZiNzhjMjhlZGQzNzFlMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmQyNjFmMzg2NmE1N2RiY2M0MWI1MzhmNzRmMTVkMzVjZDBiMmZiYzBkYzU2Y2I0NjZkZDNlN2FlYWJhYjk0MiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e0a6296d73e24de887793f0f51fb637c",
+      "statement": "prerequisiteLink links a prerequisite row as a whole when it is a published title, otherwise only the titles it names with singles, and marks it a quest when it names a quest guide.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/title-links.ts#L196-L221",
+          "version": "repo-lines-v1:sha256:06c1b03f4742a02a82ccdb6834669bac3b3f0bc04600f453cf3d77bef8ab11a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxYTgxYzRiNDEyZTdlZjM2ZGU1N2E0MjE5NjkwY2JhMTBkNDE5MTRmZmIxMmExOWFmOTE3YzhiMzJmY2NlOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4c28a4fb85e6426dbc40e778cc66d54a",
+      "statement": "withTitleLinks turns a text node into a link only when it is the sole worded text among its siblings and exactly a published title, keeping surrounding spaces outside the link and leaving existing links, headings and code untouched, while withInlineTitleLinks links titles inside a sentence by splitting the text node and keeping its format.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/rich-title-links.ts#L1-L96",
+          "version": "repo-lines-v1:sha256:ac1709d15c5d4a79a6edc15cda83e3619f1a0bd554adadd890a470c424365228:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzYmY4ODVhZTdlMmYyNzg2ZTlmNmUzZmUyOGNkMGQwMTczNjBlYzZlMGY2NTQyZDJmYmRkYzMyZDEwNjJjNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhYTZhODk4ZGVmZDc1MDY0YTE1ZGQ4ZjYyMzExNTdmMmNhMjEwY2VhMjU1Zjk3NThjZGFkMzc1MmEwZTJiYzMifQ"
+        },
+        {
+          "resource": "repo://src/lib/site/rich-title-links.ts#L98-L176",
+          "version": "repo-lines-v1:sha256:8ec7d14d3f904dc13b3b12adcacbee5b69a1357b9536de3f02c98cdb3691111e:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1OTYyN2EzOTEzZTI0MDA0Nzk5OWQzM2QzNDVhNmM4YTI5ODUyNDFmNmMwZjVhMWYxNTdkNTk0YzdhM2I4NDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/rich-title-links.test.ts#L20-L145",
+          "version": "repo-lines-v1:sha256:ec8e4b758a4b839faac71646442b854dea7156bdc84a91082466f8e9c39f6f8c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhODdmMzIwYTM1YmY4YmRlYzg4N2Q0ZWVmNTRjZDQ3MjJmZDIxODZkOGQxMGM3ZmRiMzY5ZThiY2IxZTkwYmIyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyNjc2MzNlYzllNzFmNTNmZDg2MzY0MDhhMzU4ZTkxNzE4YTg0YTUxNTRkNjlkMmJjZTMzM2ZlOGZiNzUyMTdhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_1daf467542eb4e0ca965ae138c33cc30",
+      "statement": "SlugContent loads the published titles once and passes each quest guide, achievement page, standalone page, checklist and Dofus guide through withSiteLinks and then withTitleLinks with the page's own path excluded, handing the titles to the views.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L105-L146",
+          "version": "repo-lines-v1:sha256:2ac3c188b0dc528c73615d8e6555f93a431009a2dcdeb737c974dcbc9effb6df:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkNzZjZGIwNjg5NTA1YzQ3YjExYWRkMDY5ZGYyMjU3ZjgxMDk0MmNkZDJjYjdhMmE2ZDFjNzQ3ODA0MTgyYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwZWU4MTQzOTk5ODhjZWE3ZTkwOWEwNjQ0NGI2MzViZDQ0ZDE5ZGYxZjJiZTYxMzIwMmVmYzhmMzAxMjhiYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmYjkxMzUwMWQyZmE2Mzk1NDI5YjNkMjQ2OGE1YmY4MzhkZTlkM2RmZjMyNjYzMDVhY2RjMDFkZjYzYzMxZTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb6c6136035f458aadde0137dcc483e7",
+      "statement": "linkCardTitles gives an unlinked achievement quest card the link of the quest guide with its title, never an achievement or Dofus guide with the same name, and checklist mentions fall back to the published page with that title.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/achievements/page.ts#L598-L610",
+          "version": "repo-lines-v1:sha256:aec986deaf586c7693a739c877badb7b1117ce8640aa0ff6f1166605ac07f0d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZDY1ODkyNDdhMjAwNWZhZGQ3MWYxODY4MDJhMTU1ZTFmNDFkZmJhZmFmYTFkNDhmZTY4YTBiMGZjZmZjZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhZDdkYmU2OTM3ODZhNzVmYzJhMTU4MTU4NzAxMThiMWRjMjA4YmMzNDgyMWZkOGUxZmY2ZmJhN2JiNWU3ODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzMDA4MzI1MmQ5NmIwNmQwOTk3YmZhMDI0NDczZDc1ZWRlY2ZmMmYzYzZjZDdlMjc4ZjIxZmFkNjAyZTM0ZmEifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/mentions.ts#L14-L22",
+          "version": "repo-lines-v1:sha256:d26838ca088c5cf8a7e52f0cccadd9570823b0ed2ba481de50b2ffe1bde1e3c7:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWZkZmEwMTdiNWY4YTE0ZWJmYTVkZjFhMDg2MmZjOTA3N2ZjMWVlODlkMzZiZDZkZWM2Y2JkZjIyZjIwMWYwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2IxYzI4MTNlZDg0OWMzMDcxZTU1ZTBlZDRhYTM4NDMzMDRhOTliNzMxMzRiYTVlM2FlZWFhMWVhNjNhN2RiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmI5NWVkOGFhNTM0NzMxMDAzYTliZWUwZDRlYjYyNmI1MTNhZGJhOTNhYjAxYjhkMWZhMmRhNDdjMjdkODE1OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e2305e6e973d49d8a2e6f1de654a9d60",
+      "statement": "resolveSiteLink leaves other sites, subroutes and root files as written, follows the redirects table and changed slugs to the final served page keeping an anchor, keeps an unredirected link exactly as Torre wrote it, and returns null for a 410, an unserved path, a loop or more than 8 hops.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/site-links.ts#L74-L125",
+          "version": "repo-lines-v1:sha256:3c089e1487a83c585aa1b2936aab8aafe99b65bfc01173f866d5393ec55ada1f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyOWJhMDNkMWQxMjMzN2ZhNzczMDdmZjI5Yjk4Yzc5ZjcyZTA3YTJiNTg3MGI3Y2RjOTA4YmZmMjM1ZTZhMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmYmI2NmRkMzJjNzgzZmViNzdkZjA0YmQ5ZDk5ODdjYTJmYzhkZjBkNWYwMWVhMGZhN2I5NjI5ZTZkNDNhN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczMmZiN2QyMWI2YTVkMzI4OWEzNTNiYTAwMGU2ODlhZGIxYTMwOTA0YWE5MWQyNzM1MDExN2JkMjIzMWJjMTIifQ"
+        },
+        {
+          "resource": "repo://tests/unit/site-links.test.ts#L201-L240",
+          "version": "repo-lines-v1:sha256:3e244230adbf6cfed096e6254759ba50afe0b37b59a1552498da2430703dd4f5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyZGI2ZjAzNTMxNGRhMzgxZGUwNzI2MTNjMTllNDQ4MWEzY2Q3NTAzYmNiYmE4NDg3YWFiY2U5MTFjNTA0Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzMzY2MjQ1NDE2NmRkNDFiMTQ0MmNkZTRhNGFkMmM2MzI5NTg0ZDA4NmVhYWNmZjRjZTAzNWQ3NmJjZTg0OGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0OWIzNGExMzQ4M2JiYzAzY2IyOGZkNDVhNDllMWFjNzdlNTdkMDk1ZDQ0OWM3YWEwNTNmZTA3Y2FhMGQyMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmM2QyODRhZTBkYzcxNTcxNTE3MDhmNjAzMTUwMWZhYTZlMjc3NTViOTk0OWYyMWJmOGRkMjU5NmRlZmQ0MDIifQ"
+        },
+        {
+          "resource": "repo://tests/unit/site-links.test.ts#L62-L124",
+          "version": "repo-lines-v1:sha256:f6f6df6b5d680d24fa2dd703bf998527d6c29c655635419f8efa33f10f5e4c2c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiYzEzOWQ1ZDQ5YjMxZDczMjhmYzFlNDI5NTNmMjJiYTIzM2ZkY2MyNTcwMTM0YzIzZTdmMWMyNGI4N2YyNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhNTc2YjY5OTczYjQxNzMwYzUzZTVjYWNjNTMzMzY5M2JlYzA3Y2UwN2Y0N2UxOGQ5YWRlNjZkYWY5N2RlMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5NGQxOTEyNzYxYTk2Y2RlZDFkNzhjNzMwZGJiNmRhNmUyNDMzZWMzMDFmNzM5ZGU5NjFiZjJjYzQ4MDljZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwZDQyZThmMzE5NGVjYjY2ODJjZGU5NmMzZGNlNzQyY2M0YmM2NDgzODVjOTBmYmY5NjA4ODAxMjljMmVkNmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d8cbda28ec4f4d7fa7fa8ada1a09d0a5",
+      "statement": "withSiteLinks rewrites every rich-text link with a written URL through resolveSiteLink and replaces a link that leads nowhere with its children, while siteLinkHref keeps the old-site address for the importer and the links:legacy report.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/site-links.ts#L127-L216",
+          "version": "repo-lines-v1:sha256:368e99006599d52a26c6102881f7d9d751347387683e1653f4786d48fa0247fc:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MDAzMmZkZGViNzBmMTg0NjBlM2JiZGEyMDRmYjg3ZmVkMmU4ZTQ1N2FkZGFkOGFmZDc2NTA1NGY2NGRhODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/site-links.test.ts#L241-L272",
+          "version": "repo-lines-v1:sha256:81c0c61448e1c33fd0428340aee1aaba834704ca98537c913326c4db929e87db:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlNWJjMjFjMjVjOTIyYjE2YmRmMTQzYWU1N2ZlYzZlMzU5OGY1MDdiYjZjNWEwMzQ5YmJhOGI4YWVjOGZjNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1MWJkOTBlNzg2ODQ1ODMzNTUyY2M4MDkyYzJjOTFmZDU0YjViZWUxNmZlNTc2YjkxMDJhNjI3YjNjYWZmZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_08b11833294a435b8ce71c0ba494edd2",
+      "statement": "loadLiveSlug returns the served-slug check together with the changed-slug resolver read from the proxy's cache, so following redirects costs no extra query.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/site-data.ts#L148-L157",
+          "version": "repo-lines-v1:sha256:271ce6063a2aa0286dff3917569e51e467eae021040e1fb85ec85287dfa18894:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzOWZkNzc1MzQzZjExMDk4ZWNkYWJkMmQ3ZjkyNTY3MGM1MmQ3MTU1NGZkMmEzZTU2NmEzNDZkZGQ0NTEwYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiMTI1NGM4ZThhMzc2NDgxYTYwZmEyMDkyNjU3NjBhZGY0YzY1N2NmZjAyMDc0OTljNjExMWI2OGE5YWEyOWYifQ"
+        },
+        {
+          "resource": "repo://src/lib/site/site-links.ts#L24-L37",
+          "version": "repo-lines-v1:sha256:893e1de08b3d5bda0ca8db385740598d14b00c609d7e2a0db6b875d7f5abeae4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwYjJhODkzZGE3ODNlMjIwYzhjMThlZjc3NmZjOTYzZmQzNGRjNjdjMzBiOGNiODY3NzljN2ZiODcxMzRkMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3NjFmOWMyODQ1OWRkMDgzODNkMTAxMDk4OWUxNzdkNTQ4OWZiMTMyMDBmNDg2YzFkMDhlM2M5YjIyNzdjZGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e2a76fe1f5844be5a45ed42ec12e5583",
+      "statement": "pnpm links:audit crawls the sitemap of a base URL (production by default) with GET requests only, writes enlaces.csv under tmp/links-audit with a summary by category, accepts --base, --limit, --out and --cache, and always exits 0 because it is a report, not a gate.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L33-L33",
+          "version": "repo-lines-v1:sha256:57ef1cb31437cdf41a37fa3ad693419cd9e615f61ce9a5dcdbcc8a21ec7487b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTdlZjFjYjMxNDM3Y2RmNDFhMzdmYTNhZDY5MzQxOWNkOWU2MTVmNjFjZTlhNWRjZGJjYzhhMjFlYzc0ODdiNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTdlZjFjYjMxNDM3Y2RmNDFhMzdmYTNhZDY5MzQxOWNkOWU2MTVmNjFjZTlhNWRjZGJjYzhhMjFlYzc0ODdiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDNiNjI4Mjc5NTU4ZDQ3ODYyNzdiZjVmZGZiYWE1YmU0MjBjNTMwZjBiYjU2ZWM5MzEwZTk0MGI4ZTRiYzgwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmMxNzg5ZGIwNzIzZWIwYWU5OWQxNDZjN2VkNThiNGY1N2QzZWFkYmY0NTRmMDIxOWE2NDYyZTlkM2NkNWYzOSJ9"
+        },
+        {
+          "resource": "repo://scripts/links-audit.ts#L1-L96",
+          "version": "repo-lines-v1:sha256:3cf13abd247f77b50845c3c4a2e2a17eb6ec02be15211854fdcc5991799b8156:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyMjA5ODRhZjQ2MzJjODBiZWIwOTA2YWE4NzA3ZTZjNzkyMDJiODg5N2RlODQ5Y2FlOGRjMDFlYzRlODIwNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhNmE0MGQxMmNlYTE1MzM3ODE4M2U0MjIzOTA3NGVmOWJhYjI1NmI1NDhkNmIyYjllZTFlMDkxYzQxNGQ2MzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1458237d21f444bc8bec8b9d0f91b225",
+      "statement": "The audit resolves link targets with manual redirects, following up to five hops and keeping each Location header, and classifies a target as enlace-roto, enlace-redireccion or enlace-location-doble, reporting targets that did not answer as sin-comprobar.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/links-audit.ts#L68-L91",
+          "version": "repo-lines-v1:sha256:581d0812da885840120f27f15db7f9b8b5aca748a8001f00f6830fcf21106a5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MDEyZTg4YWUwZjZmMDU2MjQzNGJlYTI0YzI4N2ZjZWZhNTIxMDg1NGU2MDdmMDM0ZmNmMTEyYjYyMmFlNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5NjMyM2VhNjVlNjY5ZTVhOTk5ZjljMDEzOTg5ZWI0NjIyOTAwMzA1MTJkNjMzMTM4MTk5ZTQ2NTMxM2IyMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlNTg0NjM3OTQ1MzRhZjA0YmVkZTNjMDMyYjcxODE1NTc2NjY5ZjgzNTFjYzgwOTAxNTA1NWYyNGI2NDdiOTYifQ"
+        },
+        {
+          "resource": "repo://scripts/links-audit/analyze.ts#L241-L277",
+          "version": "repo-lines-v1:sha256:7c18e85a3a98713b2bc6ba5a00d49f59fe28438317ab8b17ecac21896a42c69c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YzI3ZjZlOTgyYTRhYWIzMTBmZTYyNDhjZjFkNDA1MGIyNjE0NzA4MWRmZjVkYjJmYjAxNDEyMmY5ZWJhMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3MjM4YWRlZDExMzA2Zjg1MzNiYmNlOTM4OTQ5NjlhZTljNTczNTM5ZjhmYmM4ODQzNTFhNTIzNzM5YWEyNzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiY2M2NTkxMTc5NzRkMTViMWZhYzA3YjZlZDhjYWYwYmYzOTY1NDFjMWM1ZjYyNzRjMWU4MmNkODY1ZDUwOGQifQ"
+        },
+        {
+          "resource": "repo://scripts/links-audit/crawl.ts#L56-L80",
+          "version": "repo-lines-v1:sha256:9b070ee724da9dde8d015c9d272e83699d6a60ca31a99c3c51191db5056bcf08:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwYWYxMDRmYzEyMTJkMmI0M2EzZTMxY2EyMzg1OWFmNzMzZDlkODU2MjI4ZGE5NWJlMzYzZTNjZmNmNjY0YWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/links-audit.test.ts#L88-L143",
+          "version": "repo-lines-v1:sha256:7c567055bf1298b4dc40f4523d8ee604610f6137ca21b36a2c26b63b82796249:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3NDY1NDkxNGNkNmNkOGY2MWQwN2JlYTA0NmYzYWJjYjcxMzRkYjdiOTRjOTljOWRhMzEyODcxZDIzNDUyM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6a5e243165d04d8591f7f64237b8fc83",
+      "statement": "findUnlinked reports prerequisite rows without a link that are or contain another page's title, elements whose whole text is another page's title, and quoted names that are not linked on the page, never a page mentioning itself.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/links-audit/analyze.ts#L75-L196",
+          "version": "repo-lines-v1:sha256:2dd954853b9f993aa57da8a646e8439e1a21fd7be534b2d4f8ee838b5f0b9f16:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2ZmRhMzhhZDg2N2VmZWRjNGY2MTkxNTJjYWQ0ZjA2MjdjNzhlNDEzY2I3YTk4NGQ5ODlmZDkzZTliNzA5NGFmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2MDFhYjU0Yjg5NmYwMGY3MzU3OTA4NDMwN2Q3YmI3NjdmZGQ3NDJiMWZkNTVmN2M4NzVlNmJjY2VkZTliZDdhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2ZjVjODcwYTFlOGFiMDY2NWRjYWU4OTUyOWNkYzQ1MmM2MjE4ZDhhZjJmYzcxNWE5NmQ0ZTg5ZGE5MTAwY2M4In0"
+        },
+        {
+          "resource": "repo://tests/unit/links-audit.test.ts#L21-L87",
+          "version": "repo-lines-v1:sha256:35202ce4828db57f1dfec742404e7845802252aa39d716196ea7aebd14d41217:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyMWZhNGM5Y2IzODc2ZGIzNTY0MGYzNjMxNDUxZWY3ZDRlZDVhZmMxZThhMGFjMTBiMWRkNmI1N2VlNjMyNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxYWZkYzEyZGIyNjljOGJhNTU1OThjZWYwM2VlNzY1ZWU5NDhiMjM3NjJhNjU1NDM3NjdjZDBlNTVlZDI2MzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3OTAzOTgxYWRhMDdmMTVjNTAxYjlhZDc2ZDhjMzdkZmJjOTFlNDNkOTI1YmE2ZDRlMGEyNmIyMGRjMGM2Y2EifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-08T11:00:21.553Z"
+  }
+}

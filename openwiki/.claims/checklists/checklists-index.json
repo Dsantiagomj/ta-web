@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:bd18bf42f478ae89ab40b75db42565fd4c33b73205145b3ece92f556e46b9c64",
+  "pageVersion": "sha256:446562eb58ae11632889b260da2799ab8a807c19b5e5146b9d0d2cfc253209a1",
   "claims": [
     {
       "id": "claim_83f904341aaf4f7d8436ad4d265eeefe",
@@ -256,11 +256,11 @@
     },
     {
       "id": "claim_ac0a258ff63e4413bbe6fb790e2ade53",
-      "statement": "The checklists-index global's hidden importSnapshot uses importMarkerAccess, so only an admin can change it.",
+      "statement": "The checklists-index global's hidden importSnapshot uses importMarkerAccess, so only an admin can change it and only panel accounts can read it.",
       "evidence": [
         {
-          "resource": "repo://src/collections/editorial-access.ts#L50-L56",
-          "version": "repo-lines-v1:sha256:258553822054e933d1e18a3d794f3a7fc2504fee64e8031b950c2b2997bfbdd4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM5NDYzMzI1OWNiNmI3Y2VmYzc0ZWU1ZDk3OTAxNzRjMGI0MDU2M2MxNWVkMzhjYTFhYzM2YjYyN2Q3MzRmNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjNiMWY4MDA4ZmQzZmY2NzExYjRmNTkxY2M3YmRiNWI1NTljYWFhYTYyYzgyMTI2YWFhMjhhN2I5ZjM5OTdlMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQ4ZWZhNGQ4YjJkZjM0ZTE3YTU4M2ExNWE2Y2M1NDM1YjM2YzA0MDk3YWQxYzM4Y2YyYmQ4YzJhNTA3NzdmNCJ9"
+          "resource": "repo://src/collections/editorial-access.ts#L50-L64",
+          "version": "repo-lines-v1:sha256:5951e8b3451f853865f124b17536afa88f00ae1d933f562d191ba77e25955b9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMzVjNjVkYmM5YjcyZjczZDIwODU1NTQ3YzA1MDc0NjE5MGQ5NDM4ZjBjZTk2NjI2ZDRmZWU5ZWFmZTlkZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzYjFmODAwOGZkM2ZmNjcxMWI0ZjU5MWNjN2JkYjViNTU5Y2FhYWE2MmM4MjEyNmFhYTI4YTdiOWYzOTk3ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkOGVmYTRkOGIyZGYzNGUxN2E1ODNhMTVhNmNjNTQzNWIzNmMwNDA5N2FkMWMzOGNmMmJkOGMyYTUwNzc3ZjQifQ"
         },
         {
           "resource": "repo://src/globals/ChecklistsIndex.ts#L78-L85",
@@ -303,6 +303,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-04T11:07:04.191Z"
+    "at": "2026-12-08T11:00:21.553Z"
   }
 }

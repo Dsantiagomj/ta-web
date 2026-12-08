@@ -72,10 +72,14 @@ sources:
     resource: repo://src/lib/redirects/known-slugs.ts
   - id: openwiki-source-a02ad5732395a77e7898a0c9
     resource: repo://src/lib/site/canonical-host.ts
+  - id: openwiki-source-dca604e662a0d79c401fba6f
+    resource: repo://src/lib/site/csp.ts
   - id: openwiki-source-01f990e0303471b855257171
     resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-069b818e16fe64dcbe2eebbc
     resource: repo://src/lib/site/public-image-headers.ts
+  - id: openwiki-source-7f135c28b19dea5b6aa48c68
+    resource: repo://src/lib/site/security-headers.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
@@ -84,10 +88,10 @@ sources:
     resource: repo://tests/unit/blocked-crawlers-proxy.test.ts
   - id: openwiki-source-486ad82a8c55c43af9a04fc7
     resource: repo://tests/unit/next-compression.test.ts
-generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-06T11:02:59.513Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Request pipeline
@@ -98,8 +102,10 @@ ta-web is a single Next.js App Router application with Payload CMS 3 mounted ins
 request
   └─ src/proxy.ts            blocked crawler → 403; /api/media/file/* → 301 to R2 domain;
        │                       bare domain → 301 to www; legacy URL → 301/307 or 410;
+       │                       changed slug → 308 to its new address;
        │                       unknown address → rewrite to /no-existe (uncached 404);
-       │                       dev only: adds X-Robots-Tag noindex
+       │                       dev only: adds X-Robots-Tag noindex;
+       │                       documents: adds the Report-Only CSP
        ├─ src/app/robots.ts               /robots.txt, computed per request
        ├─ src/app/sitemap.ts              /sitemap.xml, computed per request, cached data
        ├─ src/app/(frontend)/…            public site (server components, ISR)
@@ -139,15 +145,17 @@ It tries five answers in order and passes the request on when none applies:
 2. **Media files.** With `MEDIA_BASE_URL` set, a `GET` or `HEAD` for `/api/media/file/<name>` gets a 301 to the same file on the R2 domain (`mediaFileRedirect` in `src/lib/media/file-redirect.ts`), so neither Payload nor the database sees it. Writes and deletes through the Payload API pass untouched (see [Media storage](../media/storage.md)).
 3. **Canonical host.** `canonicalHostRedirect` (`src/lib/site/canonical-host.ts`) answers a 301 to the same path and query on `www` when the request reached the bare domain (`torrentearcano.com`) and the public origin (`NEXT_PUBLIC_SITE_URL`) is on `www`. Behind Railway's proxy the public host arrives in `X-Forwarded-Host`, otherwise in `Host`. The path is appended to the origin, never resolved against it, so `//other.com` cannot change the host. An origin without `www` (dev, tests) never redirects.
 4. **Legacy URLs.** `lookupLegacyUrl` (`src/lib/redirects/table.ts`) looks the path up in a `Map` built once from `src/lib/redirects/legacy-urls.json`. A hit answers before Next renders anything: a 301 (or 307 for a section still being rewritten) to the new page on the public origin (`siteUrl`, falling back to the request's origin), without the old query string, or a 410 with a short Spanish HTML page (`gonePage`) in the visitor's mode and theme: the `ta-theme` cookie when it names a free theme (`isFreeTheme`), otherwise Amakna. See [Redirects, sitemap and robots](../operations/redirects-and-seo.md).
-5. **Unknown addresses.** `/[slug]` is ISR, so Next would store an entry on disk for every invented address it renders, a 404 included. `classifyPath` (`src/lib/redirects/known-slugs.ts`) sorts the path: `pass` for the home page, the indexes, the own routes (`/api`, `/admin`, `/_next`, the preview, `/sistema`, `/buscar`, `/og`), `robots.txt`, the sitemap, the generated icons, an existing file in `public/` and any path ending in a slash; `lookup` for `/<slug>` and `/<slug>/og` with a valid, unreserved slug; `missing` for everything else (`/zz.php`, `/a/b/c`, `/checklists/x`). A `missing` path is rewritten to `/no-existe`. For `lookup` the proxy asks its own server, `http://127.0.0.1:<PORT>/slug-conocido?slug=…` with a two-second timeout and the `x-slug-lookup` header from `lookupToken` (a hash of `PAYLOAD_SECRET`), and rewrites to `/no-existe` only when the answer is `known: false`. Any error or timeout passes the request on, so a failed lookup never takes a page down.
+5. **Unknown addresses.** `/[slug]` is ISR, so Next would store an entry on disk for every invented address it renders, a 404 included. `classifyPath` (`src/lib/redirects/known-slugs.ts`) sorts the path: `pass` for the home page, the indexes, the own routes (`/api`, `/admin`, `/_next`, the preview, `/sistema`, `/buscar`, `/og`), `robots.txt`, the sitemap, the generated icons, an existing file in `public/` and any path ending in a slash; `lookup` for `/<slug>` and `/<slug>/og` with a valid, unreserved slug; `missing` for everything else (`/zz.php`, `/a/b/c`, `/checklists/x`). A `missing` path is rewritten to `/no-existe`. For `lookup` the proxy asks its own server, `http://127.0.0.1:<PORT>/slug-conocido?slug=…` with a two-second timeout and the `x-slug-lookup` header from `lookupToken` (a hash of `PAYLOAD_SECRET`), and rewrites to `/no-existe` only when the answer is `known: false`. When the answer carries `to` (a slug Torre changed, followed to the end of its chain) and the request is `/<slug>` itself, the proxy answers a 308 to `/<to>` on the public origin: the `/[slug]` route is ISR, and its first visit used to send the `Location` header twice when the page itself redirected. Any error or timeout passes the request on, so a failed lookup never takes a page down.
 
 On top of whichever response it returns, when `isDevEnvironment(process.env)` is true it adds `X-Robots-Tag: noindex, nofollow`, redirects and 410s included. Dev is public, with no basic auth. Details are in [Dev environment gate](../operations/dev-gate.md).
+
+Last, a response that is neither a redirect nor the crawler 403 gets the `Content-Security-Policy-Report-Only` header when `carriesCsp` says its path is a document (pages, the panel and the preview, but not `/api`, `/_next`, share images or files). The policy is built per request by `contentSecurityPolicy(process.env)` because it carries `UMAMI_HOST` and the Sentry report endpoint, read at run time; setting a header in the proxy does not make ISR pages dynamic. The other security headers come from `next.config.ts`. See [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md).
 
 It never asks for credentials and never queries the database itself.
 
 ### Known slugs
 
-`/slug-conocido` (`src/app/(frontend)/slug-conocido/route.ts`) answers only a request carrying the right `x-slug-lookup` header (anything else gets a bare 404) with `{ known }` and `Cache-Control: no-store`. It reads `loadKnownSlugs` (`site-data.ts`): `readKnownSlugs` lists the published slugs of the five collections with a page (quest guides, achievement pages, Dofus guides, standalone pages and checklists, «En preparación» included, because those redirect to Squarespace) plus the sources of the changed-slug redirects, through `unstable_cache` under every page tag. So a lookup touches the database only after a save expires the list.
+`/slug-conocido` (`src/app/(frontend)/slug-conocido/route.ts`) answers only a request carrying the right `x-slug-lookup` header (anything else gets a bare 404) with `{ known, to? }` (`answerLookup`) and `Cache-Control: no-store`. It reads `loadSlugLookup` (`site-data.ts`): `readSlugLookup` lists the published slugs of the five collections with a page (quest guides, achievement pages, Dofus guides, standalone pages and checklists, «En preparación» included, because those redirect to Squarespace) plus the changed-slug redirects as old/new pairs, through `unstable_cache` under every page tag and the `redirects` tag. A page that publishes an old address wins over its redirect row, and a chain that loops is known but has no target, so the page answers 404. `loadLiveSlug` reads the same cached lookup to send Torre's links straight to the final page (see [Published-title links](../frontend/title-links.md)). So a lookup touches the database only after a save expires the list.
 
 `/no-existe` (`src/app/(frontend)/no-existe/page.tsx`) is `force-dynamic` and calls `notFound()`: the 404 renders with the site layout and is stored neither on disk nor in the CDN, however many different addresses are requested. Both segments are in `RESERVED_SLUGS`.
 
@@ -188,7 +196,7 @@ AGENTS.md defines the conventions: server components by default, data fetched on
 
 ## 4. Custom endpoints
 
-Endpoints listed in the Payload config's `endpoints` array are mounted under `/api` by the REST catch-all route. `src/payload.config.ts` registers six:
+Endpoints listed in the Payload config's `endpoints` array are mounted under `/api` by the REST catch-all route. `src/payload.config.ts` registers eight:
 
 | Endpoint | File | Purpose |
 |---|---|---|
@@ -196,6 +204,7 @@ Endpoints listed in the Payload config's `endpoints` array are mounted under `/a
 | `GET /api/ready` | `src/endpoints/ready.ts` | The database check, for deploy smoke checks and manual checks only |
 | `GET /api/search/guides` | `src/endpoints/search-index.ts` | The header and home page search index of published guides, fetched by the browser on first use. See [Site header, footer and search](../frontend/site-shell-and-search.md) |
 | `GET /api/dofusdb-values/:source/:id` | `src/endpoints/dofusdb-values.ts` | What DofusDB gives for an achievement page or a metalogro, for the panel notes; panel users only. See [Achievement data model](../achievements/achievement-data.md) |
+| `GET /api/dofusdb-items/search?q=` and `POST /api/dofusdb-items/import` | `src/endpoints/dofusdb-items.ts` | The panel's «Buscar en DofusDB» under item fields: search DofusDB and bring one item into the catalog; panel accounts only. See [DofusDB item picker](../cms/dofusdb-item-picker.md) |
 | `GET /api/panel-search?q=` | `src/endpoints/panel-search.ts` | The search of the panel menu (Ctrl K); panel accounts only. See [Admin panel](../cms/admin-panel.md) |
 | `POST /api/game-data/refresh` | `src/endpoints/game-data-refresh.ts` | The panel's «Traer ahora»: starts a full DofusDB refresh in the server process; admins only. See [DofusDB game data refresh](../data/dofusdb-refresh.md) |
 
@@ -220,7 +229,8 @@ The JSON endpoints (the search index and both checklist endpoints) return plain 
 - `agentRules: false`, so `next dev` does not append its own block to `AGENTS.md`.
 - `devIndicators: false`, so the Next indicator bubble does not cover the panel in development screenshots.
 - `distDir` from `NEXT_DIST_DIR` (default `.next`), so the E2E analytics server can run on a copy of the build (see [Configuration](configuration.md)).
-- `headers: publicImageHeaders` (`src/lib/site/public-image-headers.ts`) gives `/img/*` from `public/` `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`, so the browser and the CDN keep them for a day (see [Media storage](../media/storage.md)).
+- `poweredByHeader: false`, so no response says `X-Powered-By` (neither Next's nor the one `withPayload` adds).
+- `headers` returns `securityHeaders()` (`src/lib/site/security-headers.ts`: `nosniff` on every path, HSTS, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` outside `/_next/static`) and `publicImageHeaders` (`src/lib/site/public-image-headers.ts`), which gives `/img/*` from `public/` `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`, so the browser and the CDN keep them for a day (see [Media storage](../media/storage.md) and [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md)).
 - `experimental.clientTraceMetadata` is deleted after `withSentryConfig`, so pages do not ship `sentry-trace` and `baggage` meta tags that would only serve a browser SDK and expose the DSN key.
 
 ## Related pages

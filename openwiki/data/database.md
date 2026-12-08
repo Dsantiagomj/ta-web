@@ -18,6 +18,8 @@ sources:
     resource: repo://scripts/reset-dev-database.ts
   - id: openwiki-source-b8d2cb44b5c8224f8b87d0ce
     resource: repo://scripts/seed-e2e.ts
+  - id: openwiki-source-329138b63b2cdac2f89c95ad
+    resource: repo://scripts/wait-for-db.ts
   - id: openwiki-source-7a2723ea85824e431ff5eb54
     resource: repo://src/collections/QuestGuides.ts
   - id: openwiki-source-2ad419cae2f45e97a3ca23d7
@@ -26,6 +28,8 @@ sources:
     resource: repo://src/lib/db/dev-database.ts
   - id: openwiki-source-7c66f643dce69fb67291a883
     resource: repo://src/lib/db/script-guard.ts
+  - id: openwiki-source-a41c2d29d2458115330bad58
+    resource: repo://src/lib/db/wait-for-database.ts
   - id: openwiki-source-01f990e0303471b855257171
     resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-4b2f49d061cc7bd95a39ce1a
@@ -94,6 +98,8 @@ sources:
     resource: repo://src/migrations/20261202_222113_achievement_page_paths.ts
   - id: openwiki-source-13720cfcafd8ac08126784c1
     resource: repo://src/migrations/20261203_145814_checklist_segment_guide.ts
+  - id: openwiki-source-6cfbbfb585d01c423cdcb8ed
+    resource: repo://src/migrations/20261207_205104_media_alt_optional.ts
   - id: openwiki-source-c306fbe28866186a2df852b4
     resource: repo://src/migrations/index.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -114,10 +120,12 @@ sources:
     resource: repo://tests/unit/migration-needs-group-select.test.ts
   - id: openwiki-source-6d7290acd85912e8a5ebb6cc
     resource: repo://tests/unit/railway-config.test.ts
-generated: { by: "claude-code", at: "2026-12-07T11:10:17.831Z" }
+  - id: openwiki-source-3cc3bac17c893a0f803fb3a1
+    resource: repo://tests/unit/wait-for-database.test.ts
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-07T11:10:17.831Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Database and migrations
@@ -186,7 +194,7 @@ This means E2E and CI exercise the same path as production: an empty database pl
 
 ## Migrations
 
-Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are fifty-six today:
+Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are fifty-seven today:
 
 - `20261103_030359_initial` creates the `users`, `users_sessions`, `media`, `media_variants`, `media_locales` and Payload system tables (`payload_kv`, `payload_locked_documents`, `payload_preferences`, `payload_migrations` and their relation tables).
 - `20261104_070541_quests` adds the [quests collection](../cms/collections.md): `quests` with a unique index on `dofus_id`, `quests_locales`, `quests_rels` (for `prerequisites`), `quests_start_positions` and `quests_start_positions_locales`, plus a `quests_id` column on `payload_locked_documents_rels`. Its `down` drops all of them. It does not drop the `payload_locked_documents_rels_quests_fk` constraint separately, because `DROP TABLE "quests" CASCADE` already removes it and a second drop would make the rollback fail.
@@ -242,6 +250,7 @@ Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`
   - `20261129_164340_checklist_step_sections`: localized `section_title` and `section_intro` columns on `checklists_steps_locales` and its version twin, for the sections of a checklist's step list (see [Checklist data](../checklists/checklist-data.md)).
   - `20261202_222113_achievement_page_paths`: `achievement_pages_paths` and its `_locales` table (each path's localized `name`) with version twins, for the «Vías» of an achievement page (see [Achievement data model](../achievements/achievement-data.md)); its `down` drops the four tables.
   - `20261203_145814_checklist_segment_guide`: a nullable `guide_id` on `checklists_steps_segments` and its version twin, a foreign key to `quest_guides` with `ON DELETE set null` and an index, for the quest guide a step segment links (see [Checklist data](../checklists/checklist-data.md)); its `down` drops the column, key and index.
+  - `20261207_205104_media_alt_optional`: drops `NOT NULL` from `media_locales.alt`, so an image can be uploaded without alt text (a guide image then uses its caption or the guide title, see [Collections and access](../cms/collections.md)); its `down` sets it back, which fails while any row has no alt.
 
 Every migration must roll back cleanly: if a `down` fails, a bad deploy has no way back. `tests/integration/migrations.test.ts` checks this. It runs the Payload CLI, `pnpm payload migrate:down` and then `pnpm payload migrate`, against the integration database with `DATABASE_CONNECTION=direct`. `migrate:down` reverts the last batch, which in the test database is every migration, newest first, and `migrate` applies them again, so the database ends as it started; the test asserts the output names the latest migration (the last entry in `src/migrations/index.ts`). Before rolling back it saves a checklist with a segment and an achievement row that use enum values added by later migrations (a «Nota» segment, an achievement «Hasta una misión»), because reverting the migration that added a value must not fail on rows that use it. It uses the CLI because Payload imports migration files with Node, not Vitest. It avoids `migrate:refresh`, which in Payload 3.92 rolls back oldest first and fails. When a command fails, the test rethrows with the CLI's stdout and stderr so the Postgres error is visible. Starting the CLI twice can pass the suite's 30 s default on a loaded machine, so this test has its own 180 s timeout.
 
@@ -249,7 +258,7 @@ Every migration must roll back cleanly: if a `down` fails, a bad deploy has no w
 
 `tests/integration/guide-single-quest-migration.test.ts` checks the single-quest migration the same way, in both directions. It creates a guide linked to one quest and calls that migration's `down`: the quest is back as a relation row for the guide and for its version. It then adds a second quest with `order` 2 to both and runs `up` in a `finally`. Afterwards `quest_id` and `version_quest_id` hold the first quest, and Payload reads it as `quest` on the guide and on its versions.
 
-In deployed environments, Railway runs `pnpm migrate` as the pre-deploy command with a 600-second timeout. If it fails, the deploy stops and the previous version keeps serving. See [Deployment and releases](../operations/deployment.md).
+In deployed environments, Railway runs `pnpm migrate:deploy` as the pre-deploy command with a 600-second timeout. It first runs `scripts/wait-for-db.ts`, which opens a connection and runs `SELECT 1` every 3 seconds until the database answers, for up to 2 minutes (`waitForDatabase` in `src/lib/db/wait-for-database.ts`, tested in `tests/unit/wait-for-database.test.ts`), and then `pnpm migrate`. Dev's database sleeps with dev web, and before this wait the migration woke it and gave up before Postgres had started. With an awake database the first attempt passes. The wait uses `DATABASE_URL_DIRECT` when set, else `DATABASE_URL`, like `pnpm migrate`. If the wait or the migration fails, the deploy stops and the previous version keeps serving. See [Deployment and releases](../operations/deployment.md).
 
 ### Changing the schema
 
@@ -268,7 +277,7 @@ In deployed environments, Railway runs `pnpm migrate` as the pre-deploy command 
 
 ## Backups
 
-Railway copies volumes only on the Pro plan, so production has a `db-backup` cron service (`.railway/railway.ts`, image `postgres:17`, so its `pg_dump` matches the server version). Every day at 05:30 UTC it runs `pg_dump -Fc --no-owner --no-privileges` of `DATABASE_URL` into its own volume `db-backups`, as `/backups/ta-web-<UTC timestamp>.dump`. It cleans up before dumping: it removes any leftover `.part` and all but the 13 newest dumps, so it keeps 14 with the new one and a full volume cannot block the next runs. It deletes by count, not by age, so when `pg_dump` fails several days in a row no good dump is deleted. A dump is written to `<file>.part` and renamed only when it completes; a failed run removes its `.part` and ends with an error, which nothing alerts on. The restore procedure (pointing the same service at `pg_restore` for one run) and its 2026-12-04 test are in `docs/legacy/infra.md`, «Database backups». These copies live next to the database on Railway: they cover data mistakes, not the loss of the account.
+Railway copies volumes only on the Pro plan, so production has a `db-backup` cron service (`.railway/railway.ts`, image `postgres:17`, so its `pg_dump` matches the server version). Every day at 05:30 UTC it runs `pg_dump -Fc --no-owner --no-privileges` of `DATABASE_URL` into its own volume `db-backups` (5000 MB, declared so `railway config plan` stops proposing to change it), as `/backups/ta-web-<UTC timestamp>.dump`. It cleans up before dumping: it removes any leftover `.part` and all but the 13 newest dumps, so it keeps 14 with the new one and a full volume cannot block the next runs. It deletes by count, not by age, so when `pg_dump` fails several days in a row no good dump is deleted. A dump is written to `<file>.part` and renamed only when it completes; a failed run removes its `.part` and ends with an error, which nothing alerts on. The restore procedure (pointing the same service at `pg_restore` for one run) and its 2026-12-04 test are in `docs/legacy/infra.md`, «Database backups». These copies live next to the database on Railway: they cover data mistakes, not the loss of the account.
 
 ## Related pages
 

@@ -20,6 +20,8 @@ sources:
     resource: repo://src/app/(frontend)/%5Bslug%5D/redirect-data.ts
   - id: openwiki-source-e662deaf5fc4b6bc8b7128a5
     resource: repo://src/app/(frontend)/site-data.ts
+  - id: openwiki-source-9693c3b4699e943c55c0d6f4
+    resource: repo://src/app/(frontend)/slug-conocido/route.ts
   - id: openwiki-source-90182fdeabeb5c115ecbd1e9
     resource: repo://src/app/sitemap.ts
   - id: openwiki-source-9b463f6e95f19dbe107025a0
@@ -86,16 +88,18 @@ sources:
     resource: repo://tests/unit/redirect-table.test.ts
   - id: openwiki-source-299f708a96902b808ff05ee6
     resource: repo://tests/unit/robots.test.ts
+  - id: openwiki-source-1671321acf5a442819c95f78
+    resource: repo://tests/unit/site-links.test.ts
   - id: openwiki-source-7d83132159a0b5463b4737b0
     resource: repo://tests/unit/sitemap.test.ts
   - id: openwiki-source-903f34c0649a5042a4e32af3
     resource: repo://tests/unit/slug-redirects.test.ts
   - id: openwiki-source-bdd83d0bfa58ad00bbe25676
     resource: repo://tests/unit/stub-redirects.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-06T11:02:59.513Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Legacy redirects, sitemap and robots.txt
@@ -140,11 +144,11 @@ The rules, also in AGENTS.md (Redirects):
 
 ## How the proxy answers
 
-`src/proxy.ts` runs on every request (no `matcher`) and tries three answers in order (see [Request pipeline](../architecture/request-pipeline.md)):
+`src/proxy.ts` runs on every request (no `matcher`). After the blocked crawlers' 403 and the media file redirect, it tries these answers in order (see [Request pipeline](../architecture/request-pipeline.md)):
 
 1. **Bare domain.** `canonicalHostRedirect` (`src/lib/site/canonical-host.ts`) answers a 301 to the same path and query on `www` when the request reached `torrentearcano.com` (read from `X-Forwarded-Host`, else `Host`) and the public origin is on `www`. The path is appended to the origin, never resolved against it, so `//other.com` or `/\other.com` cannot change the host; an origin without `www` (dev, tests) never redirects. `tests/unit/canonical-host-proxy.test.ts` covers it.
 2. **The legacy table** (below).
-3. **Unknown addresses.** Because `/[slug]` is ISR and Next would store a 404 for every invented address, `classifyPath` (`src/lib/redirects/known-slugs.ts`) sends what can be no page (`/zz.php`, `/a/b/c`, `/checklists/x`) straight to `/no-existe`, an uncached 404 with the site layout, and asks `/slug-conocido` about a possible `/<slug>` or `/<slug>/og`; only a definite `known: false` is rewritten, and any lookup failure lets the request through. `tests/unit/proxy-unknown-slug.test.ts` covers it.
+3. **Unknown addresses.** Because `/[slug]` is ISR and Next would store a 404 for every invented address, `classifyPath` (`src/lib/redirects/known-slugs.ts`) sends what can be no page (`/zz.php`, `/a/b/c`, `/checklists/x`) straight to `/no-existe`, an uncached 404 with the site layout, and asks `/slug-conocido` about a possible `/<slug>` or `/<slug>/og`; only a definite `known: false` is rewritten, and any lookup failure lets the request through. The same lookup answers changed slugs: when `/slug-conocido` returns a `to` for `/<slug>` itself (not its `/og` card), the proxy answers a 308 to `/<to>` on the public origin with a single `Location` header. Before 2026-12-07 the ISR route sent that redirect, and its first render emitted the `Location` header twice. `tests/unit/proxy-unknown-slug.test.ts` covers it.
 
 For the legacy table, `legacyResponse` looks the path up:
 
@@ -178,13 +182,16 @@ Rerun it after Torre publishes achievement pages. On cutover day it ran against 
 
 ## Torre's links to his own site
 
-Torre's rich text, written for Squarespace, links his own pages as `https://www.torrentearcano.com/<path>` or `/<path>`. Before the cutover some of those paths are served here and some are not. `siteLinkHref` (`src/lib/site/site-links.ts`) decides what each link renders:
+Torre's rich text, written for Squarespace, links his own pages as `https://www.torrentearcano.com/<path>` or `/<path>`. Since the domain moved here, Squarespace is this same site, so `resolveSiteLink` (`src/lib/site/site-links.ts`) decides what each link renders, and the pages go straight to the page that answers it (see [Published-title links and links audit](../frontend/title-links.md)):
 
 - `ownSitePath` reads the path of a link to Torre's site, absolute (with or without `www`) or relative; a link to another site, an anchor or a non-address is left alone.
 - `servedPath` says what this site answers there: an own route (the home page, a reserved slug), a legacy table row (`redirect`, or `gone` for a 410), a page whose slug is live, or nothing.
-- When this site serves the path (and it is not a 410), the link becomes relative. Otherwise it points at Squarespace, which still has the page; a relative link is made absolute there. So a link never leads to a 404 here, and a 410 path stays on Squarespace for `pnpm links:legacy` to list.
+- The link follows the chain to a page this site serves: a legacy table row to its target (taking the target's anchor, or keeping the link's), a changed slug to its new slug, at most 8 hops. A link that went through no redirect stays exactly as Torre wrote it; one that did points at the final page. A 410, a 404, a loop or a chain that is too long returns `null`, and `withSiteLinks` replaces that link with its children, so the text stays without a link. Subroutes (`/s/guia.pdf`, `/api/…`) and root files are returned unchanged.
+- `siteLinkHref` keeps the old behaviour for the importer and `pnpm links:legacy`: what leads nowhere keeps an absolute address on the old site, so the report can count it.
 
-`readLiveSlugs` (`src/lib/site/live-slugs.ts`) gives the live slugs as an anonymous visitor sees them: published quest guides, and achievement pages, Dofus guides, standalone pages and checklists in the Publicada state, plus the slugs Torre changed. `loadLiveSlug` caches them under every page's cache tag. The `/<slug>` route passes each loaded page through `withSiteLinks`, which rewrites every Lexical link and autolink node with a written URL, anywhere in the data, without touching the cached original. The Dofus guide import applies the same rule when it stores links (see [Importing Torre's Dofus guides](../data/dofus-guides-import.md)). The read-only reports that check what is left before cutover are in [Legacy link reports and URL map](legacy-links.md).
+The changed slugs follow the same rule as the proxy: `linkRedirects` (`src/lib/redirects/known-slugs.ts`) lets a page that exists win over an old row with its address, otherwise it gives the end of the chain (`redirectResolver` in `src/lib/redirects/slug-redirects.ts`), `null` on a loop, or `undefined` when the slug was not changed.
+
+`readLiveSlugs` (`src/lib/site/live-slugs.ts`) gives the live slugs as an anonymous visitor sees them: published quest guides, and achievement pages, Dofus guides, standalone pages and checklists in the Publicada state, plus the slugs Torre changed. `loadLiveSlug` caches them under every page's cache tag and attaches the changed-slug resolver with `withRedirects`, built from `loadSlugLookup`, the same cache the proxy's `/slug-conocido` reads, so following redirects costs no extra query. The `/<slug>` route passes each loaded page through `withSiteLinks`, which rewrites every Lexical link and autolink node with a written URL, anywhere in the data, without touching the cached original. The Dofus guide import applies the same rule when it stores links (see [Importing Torre's Dofus guides](../data/dofus-guides-import.md)). The read-only reports that check what is left before cutover are in [Legacy link reports and URL map](legacy-links.md).
 
 ## Changed slugs: the `redirects` collection
 
@@ -192,7 +199,7 @@ The legacy table is code; slugs Torre changes after cutover live in data. When a
 
 - **Recording a move.** Each of those collections runs `trackSlugMove` (`beforeChange`) and `applySlugMove` (`afterChange`) from `src/collections/slug-redirects.ts`. `trackSlugMove` reads the stored row, which holds the published version (saving a draft only writes versions), and `slugMove` reports a move only when the save publishes with a slug different from the one that was published; a draft or a page never published has no address to keep. `applySlugMove`, after a publish, deletes any row whose `from` is the page's new slug (a page that publishes an old address takes it back) and, for a move, creates or updates the row `from: old, to: new` with `auto: true`. An old address that can no longer redirect (now a site route, or answered first by the legacy table) is skipped and never blocks publishing.
 - **The collection.** `redirects` (`src/collections/Redirects.ts`, «Redirecciones» in «Ajustes») lets Torre see and edit the rows; anyone reads it, panel accounts write it. `validateRow` lowercases both slugs, rejects an invalid slug or one the legacy table owns (`redirectProblem`), rejects a loop, rejects a `from` that a published page still uses (the page would always win), and shortens the target to the end of any chain (`chainEnd`: A → B with B → C is saved as A → C). `collapseChains` then points rows that led to this row's `from` at its `to`, so the table has no chains. Every change expires the `redirects` cache tag.
-- **Answering.** `/[slug]` consults the table last, only when nothing published has that slug: `redirectOrNotFound` (`src/app/(frontend)/[slug]/redirect-data.ts`) reads all rows as a visitor through `unstable_cache` under the `redirects` tag (`REDIRECTS_REVALIDATE`, one day), follows the chain with `redirectTarget` (null on a loop), and calls `permanentRedirect` (308) to `/<target>`, or `notFound()`. So an old row never hides a page. See [Request pipeline](../architecture/request-pipeline.md).
+- **Answering.** The proxy answers first: `/slug-conocido` reads `readSlugLookup` (the published slugs of the five collections with a page, and the rows) through `loadSlugLookup`, cached under every page tag and `redirects`, and `answerLookup` returns `known` with `to`, the end of the chain, for a changed slug. A page that publishes an old address wins over its row, and a loop is known without a target, so the page answers it with a 404. Behind it, `/[slug]` still consults the table last, only when nothing published has that slug: `redirectOrNotFound` (`src/app/(frontend)/[slug]/redirect-data.ts`) reads all rows as a visitor through `unstable_cache` under the `redirects` tag (`REDIRECTS_REVALIDATE`, one day), follows the chain with `redirectTarget` (null on a loop), and calls `permanentRedirect` (308) to `/<target>`, or `notFound()`. So an old row never hides a page. See [Request pipeline](../architecture/request-pipeline.md).
 
 ## Slugs that lost a letter
 
@@ -226,7 +233,7 @@ The home page also sets its canonical URL to `/`, without the query string.
 ## Tests
 
 - `tests/unit/redirect-table.test.ts`: `buildLegacyTable` (301 and 410 merged across sections, 307 with `permanent: false`, repeated sources, chains, non-slug sources, reserved routes, off-site and backslash or whitespace targets), `loadLegacyTable` falling back to an empty table, `isLegacySource`, `legacyKey`, `lookupLegacyUrl`, and the real file: it builds, each section has a description, the hubs and metalogros go where expected with 301 (the koalaks metalogro to its corrected anchor), the stubs use 307 or 410, a pending stub has no row, and pages still on Squarespace are not redirected.
-- `tests/unit/canonical-host-proxy.test.ts` and `tests/unit/proxy-unknown-slug.test.ts`: the bare domain's 301 to `www` (path and query kept, no host change through `//` or `\`, nothing without `www` in the origin) and the uncached 404 for addresses that can be no page or whose slug is unknown.
+- `tests/unit/canonical-host-proxy.test.ts` and `tests/unit/proxy-unknown-slug.test.ts`: the bare domain's 301 to `www` (path and query kept, no host change through `//` or `\`, nothing without `www` in the origin) and the uncached 404 for addresses that can be no page or whose slug is unknown; the changed slug's 308 with one `Location` header, its `/og` card left to its route, `answerLookup` (a page beating its row, chains, loops) and `linkRedirects`.
 - `tests/unit/legacy-redirects-proxy.test.ts`: the proxy's 301 without the query and with the public origin, the stub's 301 since the cutover, the metalogro anchor, case and trailing slash, the 410 page, pass-through, `noindex` on redirects in dev, and the 410 page's standalone markup, left alignment, system fonts, filled primary button and colors of each free theme in both modes, Amakna dark by default, following the visitor's theme and mode, and Amakna for Ocre.
 - `tests/unit/stub-redirects.test.ts`: stub matching and the generated section.
 - `tests/unit/lost-letters.test.ts`: `lostLetterFix` (the «ñ», «ü» and «ç», a hand-picked prefix, several words, slugs already right or hand-picked, other accents untouched, no title) and `lostLetterForm`.

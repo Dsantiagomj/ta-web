@@ -52,10 +52,10 @@ sources:
     resource: repo://src/lib/dofus-guides/egg.ts
   - id: openwiki-source-3bd66ce842612aa5530166a6
     resource: repo://tests/e2e/checklists-index.spec.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Checklists index
@@ -91,7 +91,7 @@ Each poster (3:4) layers the scene, the NPC peeking in from the right, a shade, 
 - A published checklist has a hidden progress ring in its corner, positioned absolutely so showing it moves nothing.
 - The first two posters load their scene and egg with priority, because on a phone one of them can be the LCP image.
 
-The last poster is the teaser from the `checklists-index` global (`src/globals/ChecklistsIndex.ts`): the next checklist Torre is preparing, in grey, with the egg as a black silhouette, no link and no tilt. `checklistTeaser` returns it only when it is enabled and has text. The global sits in the panel's «Contenido» group; anyone can read it, panel users update it, and saving it expires the `checklists` tag. It also keeps a hidden `importSnapshot` that only the card import reads and only an admin can change (`importMarkerAccess`).
+The last poster is the teaser from the `checklists-index` global (`src/globals/ChecklistsIndex.ts`): the next checklist Torre is preparing, in grey, with the egg as a black silhouette, no link and no tilt. `checklistTeaser` returns it only when it is enabled and has text. The global sits in the panel's «Contenido» group; anyone can read it, panel users update it, and saving it expires the `checklists` tag. It also keeps a hidden `importSnapshot` that only the card import uses: only an admin can change it and only panel accounts read it, so the public API never returns it (`importMarkerAccess`).
 
 `/sistema` renders the same `ChecklistPosters` component (see [Component catalog](../frontend/component-catalog.md)).
 

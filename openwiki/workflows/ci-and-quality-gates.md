@@ -38,10 +38,10 @@ sources:
     resource: repo://tests/unit/commit-msg.test.ts
   - id: openwiki-source-ced3a64571b8d5ee005bfe33
     resource: repo://tests/unit/gga-review-hook.test.ts
-generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-06T11:02:59.513Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # CI and quality gates
@@ -106,7 +106,7 @@ The `changes` job decides which jobs a change needs. On a pull request it lists 
 | Scope | Files | Jobs |
 |---|---|---|
 | `docs` | `docs/`, `openwiki/`, and Markdown anywhere except `src/` and `public/` | `install`, `lint`, `audit` |
-| `offline` | What never enters the build or the E2E and Lighthouse servers: the import, redirect and legacy-link scripts, hooks and a few other scripts (the release review, `backfill-guides`, `backfill-summary-text`, `links-legacy`, `url-map`, the guide reward and shown-items scripts (`backfill-guide-rewards`, `prefer-dofusdb-rewards`, `fix-reward-typos`, `backfill-shown-items`), `seed-site-copy`, `refresh-game-data`, `dungeon-notes`, `payload-script`, `media-sizes`, `zone-backgrounds`, `fix-lost-letter-slugs` and everything under `scripts/slugs/`, `fix-alignment-numbers` and everything under `scripts/alignment/`, and the `build-*` image scripts), `tests/unit`, `tests/integration`, `tests/import`, fixtures except the zone backgrounds in `tests/fixtures/zones/` (the E2E and Lighthouse seeds use them, so they run the build, the E2E and the budgets), the Vitest (including `vitest.import.config.mts`), ESLint, lefthook, gga and Prettier configs, `.mcp.json`, `skills-lock.json`, `.env.example`, `.claude/`, `.railway/` | adds `typecheck`, `unit`, `integration`, `import` |
+| `offline` | What never enters the build or the E2E and Lighthouse servers: the import, redirect, legacy-link and links-audit scripts (`scripts/links-audit.ts` and everything under `scripts/links-audit/`), hooks and a few other scripts (the release review, `backfill-guides`, `backfill-summary-text`, `links-legacy`, `url-map`, the guide reward and shown-items scripts (`backfill-guide-rewards`, `prefer-dofusdb-rewards`, `fix-reward-typos`, `backfill-shown-items`), `seed-site-copy`, `refresh-game-data`, `dungeon-notes`, `payload-script`, `media-sizes`, `zone-backgrounds`, `fix-lost-letter-slugs` and everything under `scripts/slugs/`, `fix-alignment-numbers` and everything under `scripts/alignment/`, and the `build-*` image scripts), `tests/unit`, `tests/integration`, `tests/import`, fixtures except the zone backgrounds in `tests/fixtures/zones/` (the E2E and Lighthouse seeds use them, so they run the build, the E2E and the budgets), the Vitest (including `vitest.import.config.mts`), ESLint, lefthook, gga and Prettier configs, `.mcp.json`, `skills-lock.json`, `.env.example`, `.claude/`, `.railway/` | adds `typecheck`, `unit`, `integration`, `import` |
 | `full` | Everything else, including anything unrecognized | adds `build`, `e2e`, `lighthouse` |
 
 A push to `main`, an empty file list or a diff that cannot be computed runs everything (`CI_SCOPE_FULL=1`). The audit runs in every scope, so a new critical advisory blocks every PR. A new script under `scripts/` counts as `full` until it is added to the offline list. If the script writes no `jobs`, the job fails. `tests/unit/ci-scope.test.ts` covers the rules.
@@ -123,7 +123,7 @@ The `audit` job reads `pnpm-lock.yaml` only; it does not install anything.
 - `pnpm audit --prod --audit-level high` only adds a warning annotation, so a fresh high advisory does not freeze the repo while it is assessed.
 - Dev-only advisories do not count; they never reach the server.
 
-Transitive security fixes are applied as `overrides` in `pnpm-workspace.yaml` (pnpm 11 ignores the `pnpm` field of `package.json`). Current overrides: `dompurify` (via the admin's Monaco editor), `happy-dom` (via `@lexical/headless`; it is also a direct dev dependency at the same version, because the [Squarespace import](../data/squarespace-import.md) parses untrusted HTML with it), `esbuild` scoped to `@esbuild-kit/core-utils`, and `minimatch@10` scoped to the 10.x line, because ESLint plugins still call minimatch 3 as a function and 11.x no longer allows that. A critical advisory accepted without a fix is listed under `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`; the reasoning for each accepted risk is recorded in `docs/legacy/security.md`. Its accepted list today: `deepmerge` (low, via Payload, no patched version), `glob` 13 (moderate, via the Sentry build plugins), `basic-ftp` (high, dev only, via `@lhci/cli`; only reachable when fetching a PAC file over `ftp://`, which Lighthouse CI against `localhost` never does) and `minimatch` 3 (moderate, dev only, via ESLint plugins).
+Transitive security fixes are applied as `overrides` in `pnpm-workspace.yaml` (pnpm 11 ignores the `pnpm` field of `package.json`). Current overrides: `dompurify` (via the admin's Monaco editor), `happy-dom` (via `@lexical/headless`; it is also a direct dev dependency at the same version, because the [Squarespace import](../data/squarespace-import.md) parses untrusted HTML with it), `esbuild` scoped to `@esbuild-kit/core-utils`, and `minimatch@10` scoped to the 10.x line, because ESLint plugins still call minimatch 3 as a function and 11.x no longer allows that. A critical advisory accepted without a fix is listed under `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`; the reasoning for each accepted risk is recorded in `docs/legacy/security.md`, which since 2026-12-07 also holds the member accounts threat model (what is protected, trust boundaries and the rule and task for each threat) ahead of its dependency section. Its accepted list today: `deepmerge` (low, via Payload, no patched version), `glob` 13 (moderate, via the Sentry build plugins), `basic-ftp` (high, dev only, via `@lhci/cli`; only reachable when fetching a PAC file over `ftp://`, which Lighthouse CI against `localhost` never does) and `minimatch` 3 (moderate, dev only, via ESLint plugins).
 
 
 ## Related pages

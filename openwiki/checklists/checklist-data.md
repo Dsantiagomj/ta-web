@@ -42,10 +42,10 @@ sources:
     resource: repo://src/migrations/20261203_145814_checklist_segment_guide.ts
   - id: openwiki-source-7a4e3f6c5cd439edff79c99b
     resource: repo://tests/integration/import-checklists.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Checklist data and import
@@ -79,7 +79,7 @@ Checklists live in the `checklists` collection (`src/collections/Checklists.ts`)
 | `steps` | The route itself (below) |
 | `completedBy` | «Misiones que se terminan solas»: quests the game completes on its own when all the listed quests are done («Bienvenido a Frigost»); they show as done without ticking |
 | `legacy` | Hidden: what the progress migration needs from the old checklist (key prefix, classic keys, guide version, old step numbering, item keys that moved, and `genericQuests`, which maps old generic rows to their first quest) |
-| `importSnapshot` | Hidden: what the import last wrote. Only an admin can change it (`importMarkerAccess`) |
+| `importSnapshot` | Hidden: what the import last wrote. Only an admin can change it and only panel accounts read it (`importMarkerAccess`) |
 
 The form is arranged for Torre (S4 of the panel writing work): `name` on top and `slug` in the sidebar stay always visible, and every other field sits in four unnamed tabs built by `documentTabs` with `placeInTabs`: «Pasos» (`stepOutline`, `steps`, `completedBy`), «Antes de empezar» (`prerequisites`), «Tarjeta del índice» (`card`) and «Ajustes» (`description`, `dofusGuide`, `kind`, `ambience`, `soulsQuest`, `soulOverrides`, `order`, and `legacyHref` folded by `foldTechnical`). Above them a `DocContext` field says what a checklist is and where it shows (its page `/<slug>`, the `/checklists` index and the Dofus menu). Tabs and collapsibles have no name, so the stored data is the same as before. The panel strings are `checklistStrings.panel` in `src/lib/checklists/strings.ts`.
 
@@ -112,7 +112,7 @@ Above the tabs, «Así se verá» (`StepPreview`, a `ui` field that saves nothin
 - **`note`**: optional rich text.
 - **`achievements`**: achievements the step advances, whole («Completo»), only some of their quests («Solo algunas misiones») or up to one («Hasta una misión»), with the quest positions in `on`.
 - **`quests`**: the quests of the step, each «Obligatoria», «Opcional» or «Solo tomarla», with an optional `note`. A row that any of several quests satisfies (the class quest, one per alignment) has a `label` shown instead of the quest's name and the other quests in `alternatives`. An optional quest may name the step that finishes it (`optionalDoneBy`).
-- **`needs`** («Necesitarás»): rows that are a game `item` or, when the thing is not an item (kamas, a spell), a text `label`, with a quantity and:
+- **`needs`** («Necesitarás»): rows that are a game `item` (with the «Buscar en DofusDB» picker under it, see [DofusDB item picker](../cms/dofusdb-item-picker.md)) or, when the thing is not an item (kamas, a spell), a text `label`, with a quantity and:
   - `alternatives` («O también»): other options with their own quantity («Pandaburg o Pandapils»);
   - a `note`, a `category` (`resources`, `consumables`, `equipment`, `souls`, `creatures`, `cosmetics`) and an optional `group` inside it («Misión opcional»);
   - `countsInTotal`, and `reusable` («Se conserva»: the totals take the largest quantity instead of the sum);

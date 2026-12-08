@@ -34,14 +34,16 @@ sources:
     resource: repo://tests/integration/backfill-shown-items.test.ts
   - id: openwiki-source-7ab84230ee2d55c9e4283715
     resource: repo://tests/integration/fix-reward-typos.test.ts
+  - id: openwiki-source-d0bb03e37a11a0837dbc448a
+    resource: repo://tests/unit/guide-page-data.test.ts
   - id: openwiki-source-403efce73a50b56d930b2a02
     resource: repo://tests/unit/guide-prefer-dofusdb.test.ts
   - id: openwiki-source-74f2a6a0ab63cbfa580c3571
     resource: repo://tests/unit/guide-reward-text.test.ts
-generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Quest guide rewards
@@ -70,6 +72,10 @@ Every figure and list has a `SummaryNote` under it comparing it with DofusDB, an
 2. **Otherwise the figures.** Torre's XP wins and goes with his own minimum, never DofusDB's, because two figures from different sources would not form a range. Without his XP, DofusDB's XP and minimum. Kamas are his or DofusDB's. Items are his rows, or DofusDB's reversed. Only positive figures show.
 3. **The text last.** When neither Torre nor DofusDB gives any figure, item or note, the header shows the lines of «Recompensas en texto».
 
+**A note that names an item becomes that item.** `foldRewardNotes` reads each line of «Otras recompensas» (and of «Recompensas en texto» when that is what shows) the way «Necesitarás» reads its notes: the quantity apart, the bracketed detail after the name, and the name matched to the item catalog by `needKey` (case, accents and punctuation folded) through the `noteItems` that `readNoteItems` found for the guide's note names (`rewardNoteNames`). A matching line is shown as that item, with its icon, after the item rows already there, and leaves the notes; an item Torre hid stays a note. When the item already is a reward row, no second row is added: the note's quantity, if it says one, wins over the row's, and its bracket goes after the name. When a second note names the same item with another quantity or bracket, it stays a note so nothing it says is lost. With level tiers the folded items show beside the tiers.
+
+**Links.** `linkRewardItems` gives every reward item (rows, folded notes and each tier's items) whose name is the whole title of a published page a link to that page, never to the guide itself, and `rewardNoteLinks` does the same for a note that is a whole published title (`noteLinks`). Titles come from the site's title index (see [Title links](../frontend/title-links.md)). The weekly refresh imports the icons of items named only in these notes (see [DofusDB refresh](dofusdb-refresh.md)).
+
 ## The maintenance scripts
 
 The fields arrived after about 1,250 guides existed, so a set of one-off scripts filled and cleaned them. All of them refuse a remote database without `--remote` and production without `--production`, run dry unless `--apply`, are idempotent, and print what they changed and what they left for Torre.
@@ -97,6 +103,7 @@ The fields arrived after about 1,250 guides existed, so a set of one-off scripts
 ## Tests
 
 - `tests/unit/guide-reward-text.test.ts`: reading Torre's rewards text and per-tier text.
+- `tests/unit/guide-page-data.test.ts`: the header's rewards: Torre's fields winning over DofusDB's, a single tier of Torre's, hidden items, a reward note shown as its item with icon and quantity, and a note that is a published title carrying its link.
 - `tests/unit/guide-backfill-rewards.test.ts` and `tests/integration/backfill-guide-rewards.test.ts`: what the backfill fills and lists.
 - `tests/unit/guide-prefer-dofusdb.test.ts` and `tests/integration/prefer-dofusdb-rewards.test.ts`: the tolerance and what switches.
 - `tests/unit/guide-reward-typos.test.ts` and `tests/integration/fix-reward-typos.test.ts`: which lines are typos and the rewritten text.

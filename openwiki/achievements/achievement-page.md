@@ -56,6 +56,8 @@ sources:
     resource: repo://src/lib/guides/dungeon-bosses.ts
   - id: openwiki-source-e103be6c7e1a74cdcb0bea91
     resource: repo://src/lib/guides/dungeons.ts
+  - id: openwiki-source-78db5ac3e6e2f889c846f969
+    resource: repo://src/lib/guides/need-notes.ts
   - id: openwiki-source-01f990e0303471b855257171
     resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-0ea598c55dee67445d1c39bb
@@ -68,10 +70,10 @@ sources:
     resource: repo://tests/unit/achievement-page.test.ts
   - id: openwiki-source-11e7656b6f45e0df5e5226e7
     resource: repo://tests/unit/alignment-quest-numbers.test.ts
-generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-06T11:02:59.513Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Achievement page
@@ -89,7 +91,7 @@ An achievement page (`achievement-pages`, see [Achievement data model](achieveme
 5. Otherwise `loadChecklist(slug)`: if found, render the checklist (`SoulsView` for a souls checklist, `ChecklistView` otherwise) or redirect to its legacy page (see [Checklist page](../checklists/checklist-page.md) and [Souls checklist](../checklists/souls-checklist.md)).
 6. None of them: the caller's `missing`. On the public route that is `redirectOrNotFound(slug)` (`redirect-data.ts`), which answers a 308 to the page's new address when Torre changed its slug, and otherwise `notFound()` (see [Redirects, sitemap and robots](../operations/redirects-and-seo.md)); the preview always answers 404.
 
-Before rendering, the route passes the loaded data through `withSiteLinks` (`src/lib/site/site-links.ts`), so Torre's links to his own site become relative where this site serves the path (see [Legacy redirects, sitemap and robots.txt](../operations/redirects-and-seo.md)). Each found page also renders `ArticleData`, the page's Article JSON-LD.
+Before rendering, the route passes the loaded data through `withSiteLinks` (`src/lib/site/site-links.ts`), so Torre's links to his own site become relative where this site serves the path (see [Legacy redirects, sitemap and robots.txt](../operations/redirects-and-seo.md)), and then through `withTitleLinks` (`src/lib/site/rich-title-links.ts`) with the published titles from `loadTitleLinks`, so a text of Torre's that names a published page links it; the view model also receives those `titles` for its prerequisites, notes, rewards and cards (see [Published-title links](../frontend/title-links.md)). Each found page also renders `ArticleData`, the page's Article JSON-LD.
 
 `slugMetadata` and `ArticleData` (both in `slug-page.tsx`) follow the same order through `slugSeo` (`src/app/(frontend)/[slug]/seo-data.ts`). For an achievement the title and description come from `achievementPageStrings.seo` with the page name and its number of quests; the canonical URL is `/<slug>` and Open Graph uses type `article` with the site name from «Ajustes del sitio» (`openGraphDefaults`, see [Site settings and index texts](../cms/site-copy.md)). The share image is the page's own card, `/<slug>/og`, drawn with the achievement's name over its zone background, and Twitter gets `summary_large_image` (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)). A preview sets `robots: { index: false, follow: false }`.
 
@@ -130,10 +132,10 @@ Outside a Next request (scripts, the import, tests) `revalidateTag` throws a "st
 
 - **Header meta**: "N misiones" (the stored rows), the level range of all the cards, common and per path when known (a row's level is the lowest `levelMin` of its alternatives), and the points when positive.
 - **Facts** (reused from the guide's `QuestFacts` data): Prerrequisitos and Recompensas. They go in the side sheet with «Necesitarás en total», not in the header.
-  - Prerequisites: the rows Torre wrote in the page's «Prerrequisitos», each linked to its guide when a visitor can see it. With no rows, the quests required by the page's quests that are not part of the achievement, deduplicated, each linked to its published guide when there is one.
-  - Rewards: experience, kamas and items from the page's `rewards`.
+  - Prerequisites: the rows Torre wrote in the page's «Prerrequisitos», each linked to its guide when a visitor can see it; a row with a chosen but unpublished guide has no link, and a row with no guide links the published page its text names (`prerequisiteLink`). With no rows, the quests required by the page's quests that are not part of the achievement, deduplicated, each linked to its published guide when there is one.
+  - Rewards: experience, kamas and items from the page's `rewards`; an item row links the published page named like the item (`linkRewardItems`).
 - **Necesitarás en total** (`achievementNeeds`, below).
-- **Quest cards**: one per quest row, built by the exported `questCards`, with its number, level, title and the NPC render of its giver. The title is the name Torre gave the row, or the quest's name when he left it empty. The card links to a published guide when the row has one quest with a guide, or when every alternative of the row leads to the same guide (Torre writes one guide for all and links it to one of them); alternatives that lead to different guides get no link (`rowGuide`).
+- **Quest cards**: one per quest row, built by the exported `questCards`, with its number, level, title and the NPC render of its giver. The title is the name Torre gave the row, or the quest's name when he left it empty. The card links to a published guide when the row has one quest with a guide, or when every alternative of the row leads to the same guide (Torre writes one guide for all and links it to one of them); alternatives that lead to different guides get no link (`rowGuide`). A card still without a link takes one from the published quest guide whose title matches its own (`linkCardTitles`), never from an achievement or Dofus guide of the same name and never the page itself; the Dofus guide page reuses it.
 - **Paths** («Vías»): when the page names two or more paths and a row splits (see [Achievement data model](achievement-data.md)), `splitPaths` divides the rows. `quests` then holds only the common rows, and `paths` holds one entry per path with its name, «N misiones - Niveles X a Y», its cards (numbered after the common ones) and its own «Necesitarás en total» (the common rows plus its own). The [Dofus guide page](../dofus-guides/dofus-guide-page.md) reuses `questRows`, `questCards` and `cardLevels` for the quests of each achievement it lists.
 - **Metalogro list**: the metalogro's pages in order (`group.items`). The current one is marked; one that is not `published` is disabled, without a link. The page does not render this list; it only feeds previous and next.
 - **Previous and next**: the neighbours of the current page in that list. A neighbour that is not published shows dimmed with "En preparación" and no link.
@@ -149,15 +151,17 @@ Every game record the view model reads (quests, the achievement icon, NPC render
 
 | Group | What goes in |
 |---|---|
-| «Objetos» | the items the guides link; a quantified note that names one of them ("2 x Dragopavo pelirrojo.") counts for it; a note whose text is the exact name of a game item becomes that item, with its icon |
+| «Objetos» | the items the guides link; a quantified note that names one of them ("2 x Dragopavo pelirrojo.") counts for it; a note whose text names a game item (with or without a quantity, with or without a trailing parenthesis) becomes that item, with its icon; the parenthesis goes under the name as its detail; a quest item (`QUEST_ITEM_SUPER_TYPE_ID`) shows its icon and quantity but no copy button |
 | «Combates y mazmorras» | combat notes and dungeon notes; a dungeon note carries its boss image when one is known |
-| «Otros» | every other note, as Torre wrote it |
+| «Otros» | every other note, as Torre wrote it; a note that is entirely a published page's title links it, and a note without a quantity links the multi-word titles it names inside the sentence (`linkNeedNotes`) |
 
-Notes with a quantity ("1 x Combate (solo).") are summed by their normalised label; notes without one ("Hechizo Captura de almas.") show once even when several guides repeat them, so nothing Torre wrote is lost. A note with and without a quantity are separate rows. Matching ignores case, accents and extra spaces and happens after every guide is read, so the result does not depend on the order of the guides.
+Notes with a quantity ("1 x Combate (solo).") are summed by their normalised label; notes without one ("Hechizo Captura de almas.") show once even when several guides repeat them, so nothing Torre wrote is lost. A note with and without a quantity are separate rows. Matching uses `needKey` (`src/lib/guides/need-notes.ts`), which ignores case, accents, punctuation and extra spaces, and happens after every guide is read, so the result does not depend on the order of the guides. The SQL of `readNoteItems` folds catalog names to the same key, so a note finds its item in the database the same way (`tests/integration/need-key-sql-parity.test.ts`).
+
+Notes inside a block never become items (`noteLines`). A note ending in «:» opens a block: with a quantity («1 x Varita ósea (o la receta):») it is a recipe and the block runs to the end, so the ingredients stay with it; without one («Ten preparado esto:») it only introduces a list and the block ends at the first line with a quantity. Block notes stay as text rows, together and in order.
 
 Item quantities are counted per guide first:
 
-- **Same guide, linked and noted.** When one guide links an item and also writes it in a note ("25 x Esquíritu majestuoso." in a guide that links 25), that is the same request: `guideAsks` takes the larger of the two, never their sum.
+- **Same guide, linked and noted.** When one guide links an item and also writes it in a note ("25 x Esquíritu majestuoso." in a guide that links 25), that is the same request: `guideAsks` takes Torre's note, larger or smaller than the linked quantity, never their sum, as the guide header does.
 - **Consumed items sum across guides.** Each guide's ask is added up.
 - **Items you only hold count once.** `onlyHeld` treats an item as held when DofusDB groups it as equipment (`itemGroup(superTypeId) === 'equipables'`: gear, pets, Dofus, trophies) and no single-quest row of the achievement has a `bring` objective for it. A quest that checks you own a Dofus Turquesa does not keep it, so the total takes the largest single ask instead of summing. A `show` objective («Enséñale») is not a `bring`: the NPC gives the item back, so it counts once too. An item without a DofusDB ID cannot be checked and sums as before. `achievementNeeds` builds the set of brought item IDs from the stored quest objectives.
 
@@ -210,7 +214,7 @@ An empty part is not rendered; with nothing to show there is no sheet (`hasSheet
 
 The folds are `<details>` elements closed in the HTML, so the page works without JavaScript.
 
-Inside «Necesitarás en total», each non-empty group has its title. Items and combats keep an icon slot aligned with the first line of text, a matched dungeon shows its boss, and a quantity renders as a bold "3 ×" before the text. «Otros» has no icons. Item names use `CopyName`, so a click copies the name for the game's search.
+Inside «Necesitarás en total», each non-empty group has its title. Items and combats keep an icon slot aligned with the first line of text, a matched dungeon shows its boss, and a quantity renders as a bold "3 ×" before the text. «Otros» has no icons and renders linked notes through `LinkedText`. Item names use `CopyName`, so a click copies the name for the game's search, except quest items, which cannot be searched; an item's detail shows in parentheses under its name.
 
 The intro and outro render through `GuideRichText`, so a «Vídeo» block in Torre's prose shows as the video facade that loads YouTube only on click.
 

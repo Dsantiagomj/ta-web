@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:668d99194accc3c0c6432bb22d997b9a57d8a9e2ad75b389ebb6b472f392bc3a",
+  "pageVersion": "sha256:724250e5c0b75571581049176ec9b3ab64e34b57ef75b337c916a83a3fc66598",
   "claims": [
     {
       "id": "claim_ef4f404736644b89ae37b4f3e616fbb9",
-      "statement": "The Railway IaC defines one web service built with Railpack and pnpm build, started with node running next start directly, running pnpm migrate as a pre-deploy command with a 600 second timeout, health-checked on /api/health with a 120 second timeout, restarting on failure up to 5 times, with one replica in US East.",
+      "statement": "The Railway IaC defines one web service built with Railpack and pnpm build, started with node running next start directly, running pnpm migrate:deploy as a pre-deploy command with a 600 second timeout, health-checked on /api/health with a 120 second timeout, restarting on failure up to 5 times, with one replica in US East.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L52-L84",
-          "version": "repo-lines-v1:sha256:88fa04b0a50b01983788074131b0c0f57115e816cd29a456f2fb41047fa4fda4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxYWE4OGQ2ZGE5NjUxMGU4ZjAxOGFkMDFjNDBjMTdjZDdlZWZkMzVmNWNiNjZjOTYzZGVhODE1ZmEwODkzNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlZmM5OGQzZDMzZDMyZjg5NjY0MTE5ZTdkMjExZDEyOWM3NDk2NTRkODk1ZDgyYTFjNTJkZWNhNWE5ZGU2MjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzYWY5NjhmOWRjZWJhZjZmMGY4Mzg3NTY5N2EwODk0ZGUyNGM3ZDMwMWQ0MTk4YjgxOWRlYWQzNmVjYjE4MWYifQ"
+          "resource": "repo://.railway/railway.ts#L52-L86",
+          "version": "repo-lines-v1:sha256:9beddf4ac94c54029883738ac6b452a33ecc881f8078d2f942bd8ef05dc98924:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxYWE4OGQ2ZGE5NjUxMGU4ZjAxOGFkMDFjNDBjMTdjZDdlZWZkMzVmNWNiNjZjOTYzZGVhODE1ZmEwODkzNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlZmM5OGQzZDMzZDMyZjg5NjY0MTE5ZTdkMjExZDEyOWM3NDk2NTRkODk1ZDgyYTFjNTJkZWNhNWE5ZGU2MjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzYWY5NjhmOWRjZWJhZjZmMGY4Mzg3NTY5N2EwODk0ZGUyNGM3ZDMwMWQ0MTk4YjgxOWRlYWQzNmVjYjE4MWYifQ"
         },
         {
-          "resource": "repo://tests/unit/railway-config.test.ts#L48-L87",
-          "version": "repo-lines-v1:sha256:212f89774f1b4886ed3b476e88ece7957c8a16fcad655450d1bfc289ede3e51b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjYWE1N2JlNTkyZTU3ZTQyMmZkZGEyNWQ1YzU2MzVmMjQzOTc4ZjcyZGIzYTNiYTg2NmU3ODk5ZWUxZGMxNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhZjc5NWE4ZjlmNDU3ZmEzZDRjZGJiMzc0NjY5NGFjMDZiOWQ5ZTQ0OWU1ZTVjNjIzZDUyMTY1NzlkODU3MjgifQ"
+          "resource": "repo://tests/unit/railway-config.test.ts#L50-L87",
+          "version": "repo-lines-v1:sha256:48e033acb997f9366a26539d08ed81b075425a0ee97ee9e3836a599a97e7b524:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNDRmNWY0NTFjZDViMWM1NjQ2MjRiNDE3ZmJhYjQ2ZjE0Nzg1ZjFkYjIwMjU0MGM3ODE0M2NlODE1ZDkwMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0MzlhNWFiMDZlZDExNTA1YjliYzk3YWQzMzRkYmY4NzE5Mzg0ZTA4MWNhNWMxNzM4ZDkwNjY4YTkyYjIwZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlNDE0MGViZDIzMjU3ZTg3YTYyMDcxNGNlNmMxMjc4OTY3NDdkZjQ0MDkzN2QyN2Y3MmFiZTY5MTNlNDUzZWMifQ"
         }
       ]
     },
@@ -127,8 +127,8 @@
       "statement": "The reusable smoke workflow installs Chromium through scripts/ci/playwright-chromium.sh and runs pnpm test:smoke with SMOKE_BASE_URL set to the given URL.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/smoke.yml#L7-L69",
-          "version": "repo-lines-v1:sha256:cc940e3397cb15827f8875e5fabe41175d43e5f1217700a89dfa1826535eec2d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NmRjNDgxNDlmNWE4M2QxZWQ2ZGJiMzliYmM3ZTJiOTAyYWEzZDM0ZDZiZDVhZTRiMjkxYjY4ZGYwY2E3OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZjQ1ZDJiYzIxMDg5NWU2N2JkMWQyMGRhYWFjMWI1OTgyYTc2NjQwODI5ZmQxZjFiYjRhNjk5NTUyOTI5NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0Mzg2YjRkYWQ5MjllN2NkMDllMDVjOWIwMjg0MmNmZTc0NDk3NmZkZjExMTNmMjZhZTEwNGE2ODZiYWM4ZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://.github/workflows/smoke.yml#L1-L80",
+          "version": "repo-lines-v1:sha256:78f67db93bfd11b6c092b3a0446d8dd80d405cdadef11474dd1d0962533185a8:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZGI3MWQ2MjUyMzc2M2E3ODA2YTUzMzU0MTBhZWNkZTM3ODQwOGE0MWVhNmQ3ODI4NmY1YjQ2YTkwMjJkN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZjQ1ZDJiYzIxMDg5NWU2N2JkMWQyMGRhYWFjMWI1OTgyYTc2NjQwODI5ZmQxZjFiYjRhNjk5NTUyOTI5NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -155,8 +155,8 @@
       "statement": "railway config plan always shows a restartPolicyType change from null to ON_FAILURE because Railway stores the default ON_FAILURE policy as null; the diff is harmless.",
       "evidence": [
         {
-          "resource": "repo://docs/legacy/infra.md#L181-L181",
-          "version": "repo-lines-v1:sha256:9df8577388c797038f8b4a40bb8f8d9b8a7336889a9c5b51e85f88f2b53fba74:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWRmODU3NzM4OGM3OTcwMzhmOGI0YTQwYmI4ZjhkOWI4YTczMzY4ODlhOWM1YjUxZTg1Zjg4ZjJiNTNmYmE3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWRmODU3NzM4OGM3OTcwMzhmOGI0YTQwYmI4ZjhkOWI4YTczMzY4ODlhOWM1YjUxZTg1Zjg4ZjJiNTNmYmE3NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGM3NThkOWRjZjM2MWQ1NTVjNGQwMGExZWMyNDEwODAxZGUzZGNkOGE1YzIyMDZhMDgyZDE1NDJhYzE1MDhmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjZlMmFjYWMyMzdiOGM5NzYzYjFlNDJlOTJmYzBhNTI3YTEwYzgxYmRhNjFhZWQwYzQ1YmNmNzM1YjNiYWUzYyJ9"
+          "resource": "repo://docs/legacy/infra.md#L195-L195",
+          "version": "repo-lines-v1:sha256:6170b8923a9816974ff87b79226bbfd2f2f7f3581567ba9a1d9740fc3eccef1f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjE3MGI4OTIzYTk4MTY5NzRmZjg3Yjc5MjI2YmJmZDJmMmY3ZjM1ODE1NjdiYTlhMWQ5NzQwZmMzZWNjZWYxZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjE3MGI4OTIzYTk4MTY5NzRmZjg3Yjc5MjI2YmJmZDJmMmY3ZjM1ODE1NjdiYTlhMWQ5NzQwZmMzZWNjZWYxZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGM3NThkOWRjZjM2MWQ1NTVjNGQwMGExZWMyNDEwODAxZGUzZGNkOGE1YzIyMDZhMDgyZDE1NDJhYzE1MDhmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYThlMWViMjkzYzY4MTIyNTFlZjc5NTMxYzJjODUxYjRmN2M1OTYxNTZhM2U3Mjk0N2E0OGZmN2Y0MmJkNTg5YSJ9"
         }
       ]
     },
@@ -172,11 +172,11 @@
     },
     {
       "id": "claim_3e38a00cb0f044ddbc952605ed062c05",
-      "statement": "Railway's health check on /api/health only confirms the process answers and never touches the database; a database that does not answer stops the deploy at the pnpm migrate pre-deploy step.",
+      "statement": "Railway's health check on /api/health only confirms the process answers and never touches the database; a database that does not answer within two minutes stops the deploy at the pnpm migrate:deploy pre-deploy step.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L63-L69",
-          "version": "repo-lines-v1:sha256:384a414bec6cf586db65400b80dccc2d4f7acfb9c0d8a96d88fd373427482111:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjJkM2I2NDA2NWIxNTc4M2JjMWY0YjRjYjQ0ODRmMDdhNjY2NmJmNThkNTJmMDA4ZjUxMmVkYTE4NzFjNmI1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQ1YmY2MzYzMTIzM2I0Mjg4YjNhM2Y3MzM5MDMwYjIzMzBjODIxYmU3NTMwYWNhNTIwOTZjYWRiY2M0ZDY2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjc0NzFlMWMxODhiNWMyOThjYzY1NmJlMTYwMWExM2EyYjJkNDYxNmI4YzA2YTdhNzA3YTNjNjIzZTM1Nzc1OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTc3YTAzZGE2YjBiOWI5ZjM2NmZkNjZhNTc3MDk2YTRlNTc1Zjc4YjY3YzRhMjMyOWM1NzEwMWZhZWI1OGQ0ZiJ9"
+          "resource": "repo://.railway/railway.ts#L63-L71",
+          "version": "repo-lines-v1:sha256:f71abc2480aa8bc251f25cdfa4a5ddc46a90874c50016787fae8e5e3a8464a9d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjJkM2I2NDA2NWIxNTc4M2JjMWY0YjRjYjQ0ODRmMDdhNjY2NmJmNThkNTJmMDA4ZjUxMmVkYTE4NzFjNmI1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQ1YmY2MzYzMTIzM2I0Mjg4YjNhM2Y3MzM5MDMwYjIzMzBjODIxYmU3NTMwYWNhNTIwOTZjYWRiY2M0ZDY2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjc0NzFlMWMxODhiNWMyOThjYzY1NmJlMTYwMWExM2EyYjJkNDYxNmI4YzA2YTdhNzA3YTNjNjIzZTM1Nzc1OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTc3YTAzZGE2YjBiOWI5ZjM2NmZkNjZhNTc3MDk2YTRlNTc1Zjc4YjY3YzRhMjMyOWM1NzEwMWZhZWI1OGQ0ZiJ9"
         }
       ]
     },
@@ -189,8 +189,8 @@
           "version": "repo-lines-v1:sha256:a939cb608eda3473077601442d22868a5c0b7864270118813d38e319cbe27d75:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZGI3MWQ2MjUyMzc2M2E3ODA2YTUzMzU0MTBhZWNkZTM3ODQwOGE0MWVhNmQ3ODI4NmY1YjQ2YTkwMjJkN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4ZGNmZDU4NDliNWFlYTIxMTE5MGMxZTM4ZTMzZmY3M2NhYTJlMTMyYmQyNWE2NWM1YjcyMGE5MjNjY2Q3M2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzOWU1YjJlNjVjYmQwMmE1ZjM1YzAxY2FjMjJiMTZkMGE3YzE2Mzk1Zjg5NjcxNzBhM2Q2ZDRlNDZiMzVlZmEifQ"
         },
         {
-          "resource": "repo://tests/e2e/smoke.spec.ts#L145-L164",
-          "version": "repo-lines-v1:sha256:c76eb101ea2ff88fbf376b96f6e3ef972ed4e5c0817805d3c6dcf15893bdda1c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1Y2JmMjFmYWY1MTQ0MDc2YzczMDRlMzQ5MGU3NjQxY2NiMWZiNGFiZWNlZGIwZWZiMmRjODI5Mjg5OWQ5N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4OTVmNTQwYWM3MmVkNTM0MThhN2ExYmI2ODFkZGRmYWE1ZWJkMGRiNWQ0NTFkNTk2NGM2NDJiMTk4YjMxNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/e2e/smoke.spec.ts#L139-L161",
+          "version": "repo-lines-v1:sha256:613924016dfebc06fa859b6d8500218f6e8c94eb3d254994db7c6ad4ae99e0a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1Y2JmMjFmYWY1MTQ0MDc2YzczMDRlMzQ5MGU3NjQxY2NiMWZiNGFiZWNlZGIwZWZiMmRjODI5Mjg5OWQ5N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlMTgwMmE2ODI1MzMzNjRhOTY0NzI5MjBiZWQxMWQ5NTMwZDUxMTdjMzBhMDJmYjUwMmViNTU2YWRkYzYyZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4OTVmNTQwYWM3MmVkNTM0MThhN2ExYmI2ODFkZGRmYWE1ZWJkMGRiNWQ0NTFkNTk2NGM2NDJiMTk4YjMxNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNzNjMjZjZjdmNjczNmVhZDVkNGU0ZjFiMDg2MmJmMzQyYjI3MGJmY2UxYzg3YzRkZTYwZGZlYzhhMTYzMzkifQ"
         }
       ]
     },
@@ -313,12 +313,12 @@
       "statement": "Only production declares the db-backup service: the postgres:17 image on a 30 5 * * * cron with a NEVER restart policy, the db-backups volume at /backups and DATABASE_URL by reference, whose start command removes leftover .part files and all but the 13 newest dumps before pg_dump -Fc writes a .part file that is renamed on success and removed by a trap on failure.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L169-L194",
-          "version": "repo-lines-v1:sha256:f13e1377fc725cb8d1cecee0110e5323df4fd8a6904faa715176aa478ca26b8e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhYWQ4MDc1MDc3MGZkOTc0ZmJhMWFjNDgxOTMxODk5NGI0NGRiNjg1NmNhMTQ4NTkyOTViYjVjMjBkNzUwYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhYzRiNzM3OGU1YjVjOTE1MzRmOWY0ZjQ0NDI3M2VjNWY2YzUwY2M2YmE0NThjNWI3YThkN2RlOWI0YTUyMjQifQ"
+          "resource": "repo://.railway/railway.ts#L171-L200",
+          "version": "repo-lines-v1:sha256:756e6df885d111611b0893e7daae38c7678855271e17c4715f98793420099bef:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhYWQ4MDc1MDc3MGZkOTc0ZmJhMWFjNDgxOTMxODk5NGI0NGRiNjg1NmNhMTQ4NTkyOTViYjVjMjBkNzUwYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MmM5ZjkzZDdmYjNhZjQyYzNmMWQyNmQyNzI1ZjEzZDhkZGM0MzllZGNiNGI2MGFkMjM2MTRkMGZjYTNkMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUifQ"
         },
         {
           "resource": "repo://tests/unit/railway-config.test.ts#L322-L404",
-          "version": "repo-lines-v1:sha256:cd9dd254a42cef835faff869bd492f9415f28c15d4ba2827d1e2b25a823a2cec:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkODUyNGVhYjk1MmFhN2FiMzc4NDFmNThkNzRiNTlmMWVkNjk0ZTdmNDE2ZjI3NzAxYWE1MDk0Y2ZhMTcyY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:e782d5ecf801200e61bd45a604ee4279c342b5a5f181d8666d4dc81deded0f12:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzOWZlMTUzY2JhOTJkNTIwZjVkMWUyNWJjOWUxNWJmYzdhNDYxNzlmMWU4ZDVkYzE1MmEwM2MwOWQ5ZDgzNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwN2Y1ZTJkNjdjYzA5MGU0MjU2MTQxMWFmMzY4OGJlODE2ZDNlNDNkYzA3MjBlNWJkYmYwYjY1NTM5YTRkMGIifQ"
         }
       ]
     },
@@ -327,12 +327,12 @@
       "statement": "Database backups delete by count, not by age, so when pg_dump fails several days in a row no good dump is deleted; nothing alerts on a failed run, and the restore procedure in docs/legacy/infra.md was tested on 2026-12-04.",
       "evidence": [
         {
-          "resource": "repo://docs/legacy/infra.md#L112-L123",
-          "version": "repo-lines-v1:sha256:65947a9fe9ad8d35ec12d17d7f97dd6a7d0a7e695af314078851c8ecab5ab808:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3ZTg3ZDAzMmJkYzhmZTNiYjU1NzYyYTAwOTVkNzZkOGFlMTRjYzdjZDdlNzM5NTczZDI2NmRkZDE5NTVlNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzNmY5OTA3YWU4NzQxOGI4MWIyMzRlZjBhOGQxNTE4MzIxNGUwZjhlMmE4YTdmNWMxNTYyMjNhYmM0MTQ3NDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5MmMyNGU2YTFkMTY2NWZiMWMxZTZhMDJkZGRlNWMwMDhjYzJmYzQ0YmQ3NjU1YjcxN2U0YTdkM2MyOGM1NjUifQ"
+          "resource": "repo://docs/legacy/infra.md#L112-L121",
+          "version": "repo-lines-v1:sha256:c0a9146d145aff07c3db12c3d83b9d1defca8b50a10259cafd23fc322939ea74:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3ZTg3ZDAzMmJkYzhmZTNiYjU1NzYyYTAwOTVkNzZkOGFlMTRjYzdjZDdlNzM5NTczZDI2NmRkZDE5NTVlNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkMmY3MmY4OGFhOWUyYmI5Y2M3NTVjMDZkNWIwZDQxODdlNWMwYzUxMjZkMjZhMWU1NWY5NTk3MzdhMjczZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzNmY5OTA3YWU4NzQxOGI4MWIyMzRlZjBhOGQxNTE4MzIxNGUwZjhlMmE4YTdmNWMxNTYyMjNhYmM0MTQ3NDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0YzA1ZjI4NTAyZTNiNjIxYzY3YTdhMzdhZTQ5NWM1YTA0YTBiM2FmNTQ3OTMwMzAyZTdhYTMxZTVmNDUxZDAifQ"
         },
         {
           "resource": "repo://tests/unit/railway-config.test.ts#L370-L399",
-          "version": "repo-lines-v1:sha256:b9269d2419a5cb03025444a702217d459f6dd13cc5fbda0e7288067726aeae63:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkMmVjOWQwYmRlYTVjZmQxZjg0N2I5ZWZhZTlmMjRiYjRmNDliODkzY2I0OTNiODBhYjMwMDQzNjdmZTNjOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMGVjOWI3YWQ3YTFhZDk3MjVmNDM0YmM3ZjFlYmM3NmIwMjU3MWVjMjgyOTU2MmUxYzdjNjc1ZDhjYmM0MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiZGEzNWQ4OTEwYjg1ZjNmZGI5Yjc2MDljODA5NDM4Y2UxZDJmMGNmZmJlZDYzNTA1MWVlYjVjZGVkY2JiODYifQ"
+          "version": "repo-lines-v1:sha256:cd51a5c76dc65ec2aadd99d316f48349d6b999ce6319f74011675f84505f4007:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2NGM4ODk1OTAwYjE0MGQwODFjYTY1MjRiNjQyNTdjYmVjZDM1MmZlZTI2YjgyOGFkNmMzNTVhMTc2NTA4MGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlMTM4N2RiMWRjMzFlMzg0OTU3NGI1ZTFkNThlN2E0NjlhN2ZkZDYyYTkwNjA5NzM5NTUzYmIwMzAyNDhkNjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1YzM3ZGE0ZmQ0YzUwNTY0YmQ3OTc0MzFkODBhNDUxZjBmZjc3NzQ1ZGM4NDM2NjczYzE5OGUyMWRiMTBlOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3NTk1ZDE5NGIzNDA3MWRjY2Y2YzJmNTA3MjdiZjcwNTQ1MWM2ZTk4MjJlMWVmMWRhNzk4YzlhMWI4NzY4ZjIifQ"
         }
       ]
     },
@@ -349,10 +349,78 @@
           "version": "repo-lines-v1:sha256:bd4f47a8d7a8ce748f9377f0db6dd4c5c2a2146f68056c0d640db2c803355f29:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5ZDBjNjhjMWE0NGZmMzNjNGMzYmYzZjE4Zjc5NmYwYmJmMzFiYTY2YTBlZGNhNmY1YTc3YzVjNjllNzY5MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMGVjOWI3YWQ3YTFhZDk3MjVmNDM0YmM3ZjFlYmM3NmIwMjU3MWVjMjgyOTU2MmUxYzdjNjc1ZDhjYmM0MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0MjEwMGZmOWY0ZDRjYmUzNDkyNzM1YTY2MDAwNTZkNTU5Y2ExNjk5NzAzY2ZjNWQwZDhlNGE3ZGE4M2JjMDAifQ"
         }
       ]
+    },
+    {
+      "id": "claim_75cd1c7c8359474c871c1240a160b6b6",
+      "statement": "The pre-deploy pnpm migrate:deploy runs scripts/wait-for-db.ts, which probes the database with SELECT 1 every 3 seconds for up to 2 minutes through waitForDatabase, before running pnpm migrate, because dev's sleeping database used to make the migration give up before it was ready.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L59-L60",
+          "version": "repo-lines-v1:sha256:a2f44815a54fe671fc380a201e33a73ac5af13681d121bc8d667dc7d010d2ca8:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JkNTM4ZDIwNmViYzhiZjMzN2E1M2I4NGQwNDdkZWU4ZWI4YzRhMjBkZTM2ZjRmNDY1ODFmYzg4NWIyN2NmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg4MGE0OTkyZDljMDEzYzM1NTkyZTdmYjRhMWViOWNkZmI2OTNmNzA1NjYzMGI5MWE3YzZlMTBhOTUzMzU3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzM2MDJlZGIwM2VjYWEzZDk2YmQ5NDBiOTQxNjQwY2IxZDcwZDQ1MDhiNzQ1NGVjYjI3MjA2N2NhYjkyMzA5YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDQxZjI2ZGI3MjIxNzBkMmNiYzc4N2ZlMDk0ZGE2MWFkMzc4MjYyNjdkOTdmODhmMWVmMmI1MDNhYTBkZWJkZiJ9"
+        },
+        {
+          "resource": "repo://scripts/wait-for-db.ts#L1-L33",
+          "version": "repo-lines-v1:sha256:d66398048dbfaf470a88d46ed0fe1fdbf4784dd40cdb8c8850d2e5b4d148dbc4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiNzEyOTRjNDE1MDI2MDQ2NjFiM2Q4MjUzZWQzZmFkODFlNWE0MWExZTIwZDJkZWNjNDIzOTNlODYxMDg4MjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/db/wait-for-database.ts#L1-L39",
+          "version": "repo-lines-v1:sha256:94b3c444a4d00250b5b1c6eafefe170617d1ee0ec760e17fb74f54d9da0fb8ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/wait-for-database.test.ts#L36-L70",
+          "version": "repo-lines-v1:sha256:5ba30c2b7db2d2dd55ae824dfb8ffd4290e524c20c74a91e8bbe7ad1897d1d28:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNmFkNTc2MThkYmVlZjNjZjU3ZDA1ZmNlZjhmYTFmNWEyN2M3M2IwMDNmMzJkOTY1NjA2MTI0NjJhM2U2MjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiY2Q4ODgxZWRkMzE3ZThlY2U4MGIzODFjZmE1YTQ1NmI2MTBhNGNjZGQwYzk0MDE2YjZlOTcwNzdkNWY5OGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_642f9410a22c43ae92e853630f2d57f0",
+      "statement": "The release workflow passes the repository secrets SMOKE_CF_ACCESS_CLIENT_ID and SMOKE_CF_ACCESS_CLIENT_SECRET to the reusable smoke workflow, which exposes its optional cf_access secrets to pnpm test:smoke; the smoke sends the Cloudflare Access headers only to the tested site's origin, sends nothing without both, and fails naming the missing one when only one is set.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/release.yml#L245-L257",
+          "version": "repo-lines-v1:sha256:b7485f826dee1c6df424b2d8f42a7e4b13e2ca8c4413b8b87c1f2a80a6031773:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NmI4YTY3OGJlOWU3YjdmNzQ1YTc1N2JiNWQzYTcwN2VlYTIwN2ZjZTg1NDNjYThhYjljNGQ3NjA1M2ZhODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0N2JkZjI1NmRmNWMxMmEwOGE1MjVmOGNiODYyMDM5MWIwODhkMThhMzQzYTEzMjQ1MmYwYWVmZGZjZmM4OWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxMjM5NWMyM2M3ZTQ0ODQxYWRhOGQ5NTMzOWM5NzVkOTEzNDM4NzBmN2ZhMWI1OTZmM2NlMzlkOGM0MTBmMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/smoke.yml#L14-L22",
+          "version": "repo-lines-v1:sha256:0f78002321019a1297f31f52fa1c4ce8f4e31c54e4d996bc3a01c605a861810f:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWEzNjQwNzM5ZjY3OWY5ZDQ0NjJjNWU4ZWVhZTc2NWE4MmNmN2Y5YThmZWIxN2ViMThiYjc5MWNjM2NkNzc3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODQxNmFjNjUyZmUwNmY1NzM0YjQ5YjkxMTY5NjM2MWJiNjFmMGM4Mjc3ODlhNDc2YWE3MDUyYzRiM2UzYWYwNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTM5ZTViMmU2NWNiZDAyYTVmMzVjMDFjYWMyMmIxNmQwYTdjMTYzOTVmODk2NzE3MGEzZDZkNGU0NmIzNWVmYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzgwNjNjMjBiYmU2NmY4YjRkNzA3ZDdhOTk4ZDg2MjgzYTI5ZWJkZDMxZDZjNWNiNzFhNjg3NjdhOGI0Yjk1OSJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/smoke.yml#L67-L72",
+          "version": "repo-lines-v1:sha256:d8f662e4442679f0d6d02ae8b536e248d0815d1732bee2aa4654272eec704bbc:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzY2ZDUzNmI1YWMwOTY4ZTljNmM2ZDg1MDBkZWM2ZmYwZDJiYjkzOGFkZWVjOTQ2MGI4NmVjMjliYWY2NDZkMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGM3MWNmYjY1NGRhNDk1ZDNlMGU4MDIwYzBmMGE2OWRlZGM0YTY3YThjYmU1MTk2NzdmY2Q5ODhhNGNiNTU5YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzBmOWJkYmNlMDVhZTQ5ZjExOGU3NmU4ODJmZGY5N2JiZjRjNjA3NjE3ZTlmNmY4MWZkODE1ODg5MTkwYzc4NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmQzNGUxMmYwZWQyM2I0YWM3MGZiOTRlMDQyOTVmODQwZjcyOTE0Yjc1NTQzMjk5MGNhNGM0NjQ3NmQxNzRlMSJ9"
+        },
+        {
+          "resource": "repo://tests/e2e/cloudflare-access.ts#L1-L28",
+          "version": "repo-lines-v1:sha256:18c712b3f0df5ccc74853c1beecf4e4728f794fa7307bd832733b98534bea99e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0MmU4NTJjYjE5YTU0NTBkMThkZWZhZTQ0YzcyYmJiODg0N2IzMjU5ZTQ3ZmNiODllY2Q3ZTc3NmYzMjQ3OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5ODZmYzliZTg3MDcyNzk4Nzk4YjJhNWMzNDcwM2Q0NDFkM2RiZDQxNDc1NzAxY2JjNmQzZDQzNjQ5M2UwZDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_53ffc038a43a44a1afe0942b83bd76ec",
+      "statement": "The db-backups volume is declared with sizeMB 5000, the size Railway gave it, because without it every production railway config plan proposed changing it to null.",
+      "evidence": [
+        {
+          "resource": "repo://.railway/railway.ts#L179-L181",
+          "version": "repo-lines-v1:sha256:2217c2264325f0e29c18f51091b0796f6aa10fcff37b271474d1c3087aeaa820:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzc5ZDNmMDlkMGI0YjRhMjYyMzc2OTI4YmRhZDY5NDE2N2YzZWUxZmJkZTc2MjU3MTZhNmExMTMwNjI1NzdjZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODFmZjk2NGViY2M2MzQ0NmY5ODNjNDRkZjg5NTFlN2YwZGM3YzZlMWQxNDUzNmNjYmM5OGI5ZjM4NTBlMjM5YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjAwMzMwYjlhZmVjYWRhNTJjMmVjMjhmOWRlMWI5OWMyMmVkOTNkZTc1ODQyN2MzY2NjMmIwMDNhYjAxMGZlYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2Y3ZmI4ZjY4MmZhZDE2YmFlOTdjMGNkNzUzM2JkNjNjNzk4OTBhODRmMDU2ZTkyMjliZTBiODA4N2MyZDNlYyJ9"
+        },
+        {
+          "resource": "repo://tests/unit/railway-config.test.ts#L322-L336",
+          "version": "repo-lines-v1:sha256:570128497003d7befac6e71783392d296f91b55307059d367163a1614852fe85:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzOWZlMTUzY2JhOTJkNTIwZjVkMWUyNWJjOWUxNWJmYzdhNDYxNzlmMWU4ZDVkYzE1MmEwM2MwOWQ5ZDgzNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmM2Y0YjZiYWJiM2Y4MGUwY2VlYWQyYjc0MGNmNmIyOTUyYzlkMjQ0YWJkMzNjMjZkOTI2MGYzM2JkYjU0NzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0403a80e5e0843b780b9bc2ec88a04e2",
+      "statement": "A restore drill on 2026-12-07 restored the latest production dump into a local Postgres 17 without touching the production database, and docs/legacy/infra.md sets an RPO of 24 hours and an RTO of about 10 minutes for a restore into production.",
+      "evidence": [
+        {
+          "resource": "repo://docs/legacy/infra.md#L122-L130",
+          "version": "repo-lines-v1:sha256:b7d2f69a341b2675d8a4fe113fd5308d9fa962fc59d571a99f1903950caa4e0d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NhNTBjNWVmNzhkN2E4MjRiYzNhNDNmMmNmZmU3MWI3YjBhMTMyYTA1MWVkNmNhMjRiY2JkNDJmODBmNWYwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGZiM2JhNjc0YTYxYjliMDViZDI5OGVjNDE0NjU1OWI3OTM2MTAzODk0NjM2YzE2ZTlhMTc4NTFjNzlkMWQ5MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2UyMWE4MTA4N2QzOTVhOWE2ZDI1NzcwZmY0NWM2YzViYjc0MGU0MmUwMjIyY2MxYTQwMDg3MWNiZTgyMzg2OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjMwNjY3YjIwY2EzODBkYzBjNmY0YmI4MTNmZGQ2M2YzNzdlMTExY2Q2ZWY5YzViZDMwNTViMDdhYjZiNDJhNCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-07T11:10:17.831Z"
+    "at": "2026-12-08T11:00:21.553Z"
   }
 }

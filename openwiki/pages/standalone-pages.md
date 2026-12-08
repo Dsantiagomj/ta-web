@@ -60,10 +60,10 @@ sources:
     resource: repo://tests/unit/section-pages-panel.test.ts
   - id: openwiki-source-3f13270d4d1458e3fe94d56d
     resource: repo://tests/unit/site-pages-preview.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-08T11:00:21.553Z
 ---
 
 # Standalone pages
@@ -82,7 +82,7 @@ Torre's site has a handful of pages that are not a quest, an achievement, a Dofu
 | `body` | Rich text, image, video, callout, fight, table and step blocks, in the «Contenido» tab |
 | `contentUpdatedAt` | Hidden: when a panel user last published a content change, for the «Actualizado el» line and the JSON-LD (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)) |
 | `seo` | `metaTitle` and `metaDescription` (at most 160 characters), localized, in the «En Google» tab, each saying what fills it when empty |
-| `importSnapshot` | Hidden JSON with what the last import wrote; only an admin can change it (`importMarkerAccess`); cleared on duplicate |
+| `importSnapshot` | Hidden JSON with what the last import wrote; only an admin can change it and only panel accounts can read it (`importMarkerAccess`), so the public API never returns it; cleared on duplicate |
 
 Access follows the other editorial collections: anyone reads published pages and the panel reads everything (`readPublishedOrAll`), a panel account creates and updates, and an imported page can be deleted only by an administrator (`adminOrNotImported('importSnapshot')`). Pages keep drafts and up to 50 versions, have live preview (`/vista-previa` finds a standalone page after the guides, achievement pages, Dofus guides and checklists; see [Guide page](../frontend/guide-page.md)) and the «En la web» line, and sit in the panel's «Contenido» group.
 
@@ -99,7 +99,7 @@ Hooks: `trackSlugMove('pages')` and `applySlugMove('pages')` record a changed sl
 
 1. `loadSitePage` (`src/app/(frontend)/[slug]/page-data.ts`) reads it once per request and never reads the request: it reads the published version through `unstable_cache` under the `pages` tag for a day (`PAGES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`, in `src/lib/pages/cache.ts`). The preview route reads the latest draft as the panel user, uncached (`readPage(slug, { preview: { user } })` in `vista-previa/[slug]/preview-data.ts`). `readSitePage` (`src/lib/pages/queries.ts`) always reads with `overrideAccess: false`, returns a page in any state, and populates only the title, slug, state and `legacyHref` of the parent and of the pages its text links to, which the breadcrumb and the links need (an internal link to a page «En preparación» goes to its `legacyHref`).
 2. `sitePageRoute` applies `legacyRoute` (`src/lib/site/legacy.ts`), the same rule as checklists: a published page, or any page in preview, renders; a page «En preparación» redirects to its `legacyHref`, unless that link is missing, invalid or points at this same site, which answers 404.
-3. `SitePageView` renders the quest guide's reading column: the breadcrumb, the title as the `h1` with the «Actualizado el» date under it (`UpdatedDate`), and the body through `GuideSections`, with `PageEnhancements` as the only client island and the live preview refresh in draft mode (the preview bar comes from the layout, above the header). No quest header, next quest card or progress.
+3. `SitePageView` renders the quest guide's reading column: the breadcrumb, the title as the `h1` with the «Actualizado el» date under it (`UpdatedDate`), and the body through `GuideSections`, with `PageEnhancements` as the only client island and the live preview refresh in draft mode (the preview bar comes from the layout, above the header). No quest header, next quest card or progress. Before it renders, `SlugContent` passes the page through `withSiteLinks` and then `withTitleLinks`, so Torre's links to his own site go straight to the final page (or become text when they lead nowhere) and a paragraph that is exactly the title of another published page links to it (see [Published-title links and links audit](../frontend/title-links.md)).
 
 `sitePageSeo` (`src/lib/pages/page.ts`) gives the metadata: Torre's SEO title and description when written; otherwise the page title, and the first text of the body (rich text, callout or a step's text) clipped at a word to 160 characters, or the title when the body has no text. Open Graph adds the site name from «Ajustes del sitio» (see [Site settings and index texts](../cms/site-copy.md)) and the page's own share card, `/<slug>/og`, and the page renders an Article JSON-LD (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)). Torre's links to his own site become relative where this site serves the path (`withSiteLinks`). A draft in preview is never indexed.
 
