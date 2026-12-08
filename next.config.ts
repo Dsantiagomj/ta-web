@@ -39,6 +39,11 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(dirname),
   },
+  experimental: {
+    // El panel guarda cada documento con una Server Action; una checklist larga (200 pasos)
+    // pasa del límite de 1 MB de Next y el guardado falla. /admin va tras Cloudflare Access.
+    serverActions: { bodySizeLimit: '10mb' },
+  },
 }
 
 const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN?.trim() || undefined
