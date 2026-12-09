@@ -103,7 +103,8 @@ export function applyPanelA11yFixes(root: ParentNode): number {
   }
 
   // Las casillas de las listas llevan aria-label="" (y la de todas se nombra a sí misma). La
-  // de una fila sigue a su título.
+  // de una fila sigue a su título. La de un campo del formulario (un checkbox de Payload, que
+  // también lleva aria-label="") dice la etiqueta de su campo.
   for (const box of root.querySelectorAll(
     `input[type="checkbox"][aria-label=""], input[type="checkbox"][${mark('aria-label')}]`,
   )) {
@@ -113,6 +114,10 @@ export function applyPanelA11yFixes(root: ParentNode): number {
     }
     changed += name(box, () => {
       if (box.id === 'select-all') return s.selectAll
+      if (!box.closest('tr')) {
+        const field = fieldLabel(box)
+        if (field) return field
+      }
       const title = clean(box.closest('tr')?.querySelector('a')?.textContent)
       return title ? s.selectRow(title) : s.selectThisRow
     })

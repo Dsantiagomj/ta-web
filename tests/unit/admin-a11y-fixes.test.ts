@@ -67,6 +67,15 @@ describe('applyPanelA11yFixes', () => {
     expect($('#fila-2').getAttribute('aria-label')).toBe('Elegir esta fila')
   })
 
+  it('la casilla de un campo del formulario dice su etiqueta, no «Elegir esta fila»', () => {
+    render(`
+      <div class="field-type checkbox"><div class="checkbox-input"><div class="checkbox-input__input">
+        <input aria-label="" aria-labelledby="notice.active" id="field-notice__active" name="notice.active" type="checkbox">
+      </div><label class="field-label" for="field-notice__active">Activo<span class="required">*</span></label></div></div>
+    `)
+    expect($('#field-notice__active').getAttribute('aria-label')).toBe('Activo')
+  })
+
   it('el editor de texto y los desplegables toman la etiqueta de su campo', () => {
     render(`
       <div class="field-type"><label class="field-label">Introducción<span class="required">*</span></label>
