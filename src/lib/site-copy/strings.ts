@@ -9,7 +9,7 @@ export const siteCopyStrings = {
     intro:
       'Lo que sale en todas las páginas: el nombre del sitio, lo que ven Google y las redes, ' +
       `el pie de página y tus redes. ${blank}`,
-    tabs: { general: 'General', footer: 'Pie de página', socials: 'Redes' },
+    tabs: { general: 'General', footer: 'Pie de página', socials: 'Redes', notice: 'Aviso' },
     name: {
       label: 'Nombre del sitio',
       description: 'El título de la portada en Google y en las pestañas, y el del © del pie.',
@@ -50,6 +50,35 @@ export const siteCopyStrings = {
       url: 'Enlace',
       urlDescription: 'La dirección completa, empezando por https://',
       handle: 'Nombre de usuario',
+    },
+    notice: {
+      label: 'Aviso en la portada',
+      description:
+        'Un bocadillo tuyo encima de «¿Qué misión estás haciendo?», para contar una novedad. ' +
+        'Sale solo mientras está activo y entre sus fechas. Quien lo cierra no lo vuelve a ver ' +
+        'hasta que cambias el texto. Puede tardar un minuto en salir o en irse de la web.',
+      active: 'Activo',
+      text: {
+        label: 'Texto',
+        description: 'Una frase corta. Por ejemplo: «¡Ya están las misiones de La Fuente!»',
+      },
+      url: {
+        label: 'Enlace',
+        description:
+          'Opcional. Una página de la web, como /la-fuente, o la dirección completa de otra web.',
+      },
+      linkLabel: {
+        label: 'Texto del enlace',
+        description: 'Por ejemplo, «Ver misiones». Vacío, pone «Ver más».',
+      },
+      startsAt: { label: 'Desde', description: 'Vacío, sale desde ya.' },
+      endsAt: { label: 'Hasta', description: 'Vacío, sale hasta que lo desactives.' },
+      /** El nombre del enlace en la web cuando Torre no escribe uno. */
+      defaultLinkLabel: 'Ver más',
+      errors: {
+        url: 'Pega una ruta de la web, como /la-fuente, o la dirección completa, empezando por https://',
+        end: 'El final tiene que ir después del inicio.',
+      },
     },
   },
   navigation: {

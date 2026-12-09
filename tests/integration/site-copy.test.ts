@@ -25,6 +25,7 @@ async function blank() {
       ogImage: null,
       footer: { bio: '', disclaimer: '' },
       socials: { twitch: { url: '', handle: '' } },
+      notice: { active: false, text: '', url: '', label: '', startsAt: null, endsAt: null },
     },
     overrideAccess: true,
   })
@@ -119,6 +120,55 @@ describe('lo que lee la web', () => {
       overrideAccess: true,
     })
     await payload.delete({ collection: 'media', id: image.id, overrideAccess: true })
+  })
+})
+
+describe('el aviso de la portada', () => {
+  beforeAll(blank)
+
+  it('Torre lo guarda con su enlace y sus fechas, y la web lo lee', async () => {
+    await payload.updateGlobal({
+      slug: 'site-settings',
+      data: {
+        notice: {
+          active: true,
+          text: '¡Ya están disponibles las misiones de La Fuente!',
+          url: '/la-fuente',
+          label: 'Ver misiones',
+          startsAt: '2026-12-10T00:00:00.000Z',
+          endsAt: '2026-12-17T00:00:00.000Z',
+        },
+      },
+      user: editor,
+      overrideAccess: false,
+    })
+    expect((await readSiteSettings(payload)).notice).toEqual({
+      active: true,
+      text: '¡Ya están disponibles las misiones de La Fuente!',
+      url: '/la-fuente',
+      label: 'Ver misiones',
+      startsAt: '2026-12-10T00:00:00.000Z',
+      endsAt: '2026-12-17T00:00:00.000Z',
+    })
+  })
+
+  it('no se guarda con un enlace roto ni con el final antes del inicio', async () => {
+    const save = (notice: Record<string, unknown>) =>
+      payload.updateGlobal({
+        slug: 'site-settings',
+        data: { notice: { active: true, text: 'Hola', ...notice } },
+        user: editor,
+        overrideAccess: false,
+      })
+    await expect(save({ url: 'javascript:alert(1)' })).rejects.toThrow(/Enlace/)
+    await expect(
+      save({ startsAt: '2026-12-17T00:00:00.000Z', endsAt: '2026-12-10T00:00:00.000Z' }),
+    ).rejects.toThrow(/Hasta/)
+  })
+
+  it('en blanco no hay aviso', async () => {
+    await blank()
+    expect((await readSiteSettings(payload)).notice).toMatchObject({ active: false, text: '' })
   })
 })
 

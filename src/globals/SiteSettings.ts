@@ -4,12 +4,77 @@ import { isPanelUser } from '../collections/editorial-access'
 import { panelStrings } from '../lib/admin/strings'
 import { siteSettingsDefaults as d, type SiteSocials } from '../lib/site-copy/defaults'
 import { validateLinkUrl } from '../lib/site-copy/link'
+import { validateNoticeEnd, validateNoticeUrl } from '../lib/site-copy/notice'
 import { siteCopyStrings } from '../lib/site-copy/strings'
 import { copyField, revalidateSiteCopyAfterChange } from './site-copy-fields'
 
 const s = siteCopyStrings.settings
 const f = s.footer
 const n = s.socials
+const a = s.notice
+
+/** Una fecha con su hora, en la hora del ordenador de Torre. */
+const noticeDate = (name: 'startsAt' | 'endsAt'): Field => ({
+  name,
+  label: a[name].label,
+  type: 'date',
+  ...(name === 'endsAt' && { validate: validateNoticeEnd }),
+  admin: {
+    width: '50%',
+    description: a[name].description,
+    date: { pickerAppearance: 'dayAndTime', displayFormat: 'd MMM yyyy, HH:mm' },
+  },
+})
+
+// El aviso de la portada (src/lib/site-copy/notice.ts): no es un texto de siempre, así que no
+// usa copyField; vacío es que no hay aviso.
+const noticeTab = {
+  label: s.tabs.notice,
+  fields: [
+    {
+      name: 'notice',
+      label: a.label,
+      type: 'group',
+      admin: { description: a.description },
+      fields: [
+        { name: 'active', label: a.active, type: 'checkbox', defaultValue: false },
+        {
+          name: 'text',
+          label: a.text.label,
+          type: 'text',
+          localized: true,
+          maxLength: 140,
+          admin: { description: a.text.description },
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'url',
+              label: a.url.label,
+              type: 'text',
+              validate: validateNoticeUrl,
+              admin: {
+                width: '50%',
+                description: a.url.description,
+                components: { Field: '/components/admin/ValidatedTextField#NoticeUrlField' },
+              },
+            },
+            {
+              name: 'label',
+              label: a.linkLabel.label,
+              type: 'text',
+              localized: true,
+              maxLength: 40,
+              admin: { width: '50%', description: a.linkLabel.description },
+            },
+          ],
+        },
+        { type: 'row', fields: [noticeDate('startsAt'), noticeDate('endsAt')] },
+      ],
+    },
+  ] satisfies Field[],
+}
 
 /** Una red: su enlace, que se comprueba en el navegador y al guardar, y su nombre de usuario. */
 function network(key: keyof SiteSocials): Field {
@@ -96,6 +161,7 @@ export const SiteSettings: GlobalConfig = {
             },
           ],
         },
+        noticeTab,
       ],
     },
   ],

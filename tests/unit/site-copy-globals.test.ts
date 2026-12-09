@@ -27,6 +27,8 @@ function leaves(fields: Field[], prefix = ''): Leaf[] {
           : leaves(tab.fields, prefix),
       )
     }
+    // Las filas solo colocan los campos: no cuentan en el camino.
+    if (field.type === 'row') return leaves(field.fields, prefix)
     if (field.type === 'group' && 'name' in field && field.name) {
       return leaves(field.fields, `${prefix}${field.name}.`)
     }
@@ -93,7 +95,9 @@ describe('Ajustes del sitio', () => {
   })
 
   it('las direcciones de las redes se comprueban en el navegador y al guardar', () => {
-    const urls = leaves(SiteSettings.fields).filter((leaf) => leaf.path.endsWith('.url'))
+    const urls = leaves(SiteSettings.fields).filter(
+      (leaf) => leaf.path.startsWith('socials.') && leaf.path.endsWith('.url'),
+    )
     expect(urls.map((leaf) => leaf.path)).toEqual([
       'socials.twitch.url',
       'socials.kick.url',
@@ -109,5 +113,25 @@ describe('Ajustes del sitio', () => {
       expect(validate('https://kick.com/torretv')).toBe(true)
       expect(validate('kick.com')).not.toBe(true)
     }
+  })
+
+  it('el aviso de la portada: activo, texto, enlace, nombre del enlace y fechas', () => {
+    const byPath = new Map(leaves(SiteSettings.fields).map((leaf) => [leaf.path, leaf.field]))
+    expect(byPath.get('notice.active')).toMatchObject({ type: 'checkbox', defaultValue: false })
+    expect(byPath.get('notice.text')).toMatchObject({ type: 'text', localized: true })
+    expect(byPath.get('notice.url')).toMatchObject({
+      type: 'text',
+      admin: { components: { Field: '/components/admin/ValidatedTextField#NoticeUrlField' } },
+    })
+    expect(byPath.get('notice.label')).toMatchObject({ type: 'text', localized: true })
+    for (const path of ['notice.startsAt', 'notice.endsAt']) {
+      expect(byPath.get(path), path).toMatchObject({
+        type: 'date',
+        admin: { date: { pickerAppearance: 'dayAndTime' } },
+      })
+    }
+    const url = byPath.get('notice.url') as { validate: (value: unknown) => true | string }
+    expect(url.validate('/la-fuente')).toBe(true)
+    expect(url.validate('la-fuente')).not.toBe(true)
   })
 })

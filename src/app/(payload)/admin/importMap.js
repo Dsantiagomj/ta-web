@@ -68,6 +68,7 @@ import { ZoneBackgroundButton as ZoneBackgroundButton_f07cdd5bc0be876130b7359245
 import { GameDataRefresh as GameDataRefresh_398c52d9c68a3fd4ff5823f52bf26eba } from '../../../components/admin/GameDataRefresh'
 import { CopyDefaultDescription as CopyDefaultDescription_27aa1a0121c379121a9ebc79fb4cf751 } from '../../../components/page-admin/CopyDefaultDescription'
 import { LinkUrlField as LinkUrlField_74911af6ff3502b3c4545ebd0c3c16c1 } from '../../../components/admin/ValidatedTextField'
+import { NoticeUrlField as NoticeUrlField_74911af6ff3502b3c4545ebd0c3c16c1 } from '../../../components/admin/ValidatedTextField'
 import { PanelNav as PanelNav_f56354c697ab8f673aa0902d2a04f099 } from '../../../components/admin/panel-nav/PanelNav'
 import { PanelIcon as PanelIcon_b64368432b45f4624802cb0938bfd691 } from '../../../components/admin/PanelBrand'
 import { PanelLogo as PanelLogo_b64368432b45f4624802cb0938bfd691 } from '../../../components/admin/PanelBrand'
@@ -150,6 +151,7 @@ export const importMap = {
   "/components/admin/GameDataRefresh#GameDataRefresh": GameDataRefresh_398c52d9c68a3fd4ff5823f52bf26eba,
   "/components/page-admin/CopyDefaultDescription#CopyDefaultDescription": CopyDefaultDescription_27aa1a0121c379121a9ebc79fb4cf751,
   "/components/admin/ValidatedTextField#LinkUrlField": LinkUrlField_74911af6ff3502b3c4545ebd0c3c16c1,
+  "/components/admin/ValidatedTextField#NoticeUrlField": NoticeUrlField_74911af6ff3502b3c4545ebd0c3c16c1,
   "/components/admin/panel-nav/PanelNav#PanelNav": PanelNav_f56354c697ab8f673aa0902d2a04f099,
   "/components/admin/PanelBrand#PanelIcon": PanelIcon_b64368432b45f4624802cb0938bfd691,
   "/components/admin/PanelBrand#PanelLogo": PanelLogo_b64368432b45f4624802cb0938bfd691,

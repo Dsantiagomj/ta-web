@@ -3947,6 +3947,32 @@ export interface SiteSetting {
       url?: string | null;
     };
   };
+  /**
+   * Un bocadillo tuyo encima de «¿Qué misión estás haciendo?», para contar una novedad. Sale solo mientras está activo y entre sus fechas. Quien lo cierra no lo vuelve a ver hasta que cambias el texto. Puede tardar un minuto en salir o en irse de la web.
+   */
+  notice?: {
+    active?: boolean | null;
+    /**
+     * Una frase corta. Por ejemplo: «¡Ya están las misiones de La Fuente!»
+     */
+    text?: string | null;
+    /**
+     * Opcional. Una página de la web, como /la-fuente, o la dirección completa de otra web.
+     */
+    url?: string | null;
+    /**
+     * Por ejemplo, «Ver misiones». Vacío, pone «Ver más».
+     */
+    label?: string | null;
+    /**
+     * Vacío, sale desde ya.
+     */
+    startsAt?: string | null;
+    /**
+     * Vacío, sale hasta que lo desactives.
+     */
+    endsAt?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -4171,6 +4197,16 @@ export interface SiteSettingsSelect<T extends boolean = true> {
           | {
               url?: T;
             };
+      };
+  notice?:
+    | T
+    | {
+        active?: T;
+        text?: T;
+        url?: T;
+        label?: T;
+        startsAt?: T;
+        endsAt?: T;
       };
   updatedAt?: T;
   createdAt?: T;
