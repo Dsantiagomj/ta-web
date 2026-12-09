@@ -7,13 +7,20 @@
 import type { Payload } from 'payload'
 
 import { ensureAchievementPages, type EnsurePagesCounts } from '../achievements/ensure-pages'
-import { createDofusDbClient } from './client'
+import { createDofusDbClient, type SkippedDofusDbRow } from './client'
 import { fetchQuestData, type QuestData } from './fetch-quest-data'
 import { type FetchImage, gameImageTargets, refreshGameImages } from './game-images'
 import { refreshAchievements } from './refresh-achievements'
 import { refreshNpcs } from './refresh-npcs'
 import { DEFAULT_WRITE_CONCURRENCY, refreshQuests, type UpsertCounts } from './refresh-quests'
 import { refreshSubAreas } from './refresh-subareas'
+
+/**
+ * Reintentos de cada petición a DofusDB en un refresco: 8, con esperas de 0,5 s a 64 s, unos
+ * 2 minutos en total. Nadie espera delante (la tarea semanal o el botón del panel, que corre
+ * en segundo plano), así que aguanta un tropiezo de DofusDB en vez de perder la semana.
+ */
+export const REFRESH_DOFUSDB_RETRIES = 8
 
 /** Las colecciones que escribe el refresco, en su orden. */
 export const GAME_DATA_COLLECTIONS = [
@@ -42,6 +49,11 @@ export interface GameDataSummary {
     bosses: number
     quests: number
   }
+  /**
+   * Filas que DofusDB no pudo servir ni solas: se dejaron fuera y lo guardado de ellas no se
+   * tocó. Falta en los resúmenes de antes del 2026-12-09.
+   */
+  unavailable?: SkippedDofusDbRow[]
 }
 
 export interface RefreshGameDataOptions {
@@ -66,7 +78,23 @@ export async function refreshGameData(
   const log = options.log ?? (() => {})
   const concurrency = options.concurrency ?? DEFAULT_WRITE_CONCURRENCY
   const now = options.now ?? new Date()
-  const fetchData = options.fetchData ?? (() => fetchQuestData(createDofusDbClient({ log })))
+  const unavailable: SkippedDofusDbRow[] = []
+  const fetchData =
+    options.fetchData ??
+    (() =>
+      fetchQuestData(
+        createDofusDbClient({
+          log,
+          retries: REFRESH_DOFUSDB_RETRIES,
+          onSkippedRow: (row) => {
+            unavailable.push(row)
+            log(
+              `DofusDB no sirve la fila ${row.position} de ${row.collection}` +
+                `${row.id === null ? '' : ` (ID ${row.id})`}; se deja como estaba: ${row.error}`,
+            )
+          },
+        }),
+      ))
   const write = { concurrency, log, now }
 
   log('Descargando los datos de DofusDB…')
@@ -131,6 +159,7 @@ export async function refreshGameData(
       bosses: quests.missingBosses,
       quests: achievements.missingQuests,
     },
+    unavailable,
   }
 }
 
@@ -179,5 +208,16 @@ export function summaryLines(summary: GameDataSummary): string[] {
       `${missing.monsters} monstruos, ${missing.quests} misiones y ${missing.bosses} jefes ` +
       `que no existen.`,
   )
+  const unavailable = summary.unavailable ?? []
+  if (unavailable.length > 0) {
+    const names = unavailable.map(({ collection, position, id }) =>
+      id === null ? `${collection} (posición ${position})` : `${collection} ${id}`,
+    )
+    lines.push(
+      `DofusDB no pudo servir ${unavailable.length} ` +
+        `${unavailable.length === 1 ? 'fila; se dejó como estaba' : 'filas; se dejaron como estaban'}: ` +
+        `${names.join(', ')}.`,
+    )
+  }
   return lines
 }

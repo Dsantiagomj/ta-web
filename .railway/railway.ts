@@ -143,11 +143,13 @@ export default defineRailway((ctx) => {
     start: 'pnpm data:refresh --schedule',
     replicas: { [REGION]: 1 },
     deploy: {
-      // Los miércoles a las 06:00 UTC (07:00 u 08:00 en Madrid): Ankama suele parchear el
-      // martes. Una vez por semana.
-      cronSchedule: '0 6 * * 3',
-      // Un fallo no se reintenta solo: queda en «Refrescos de datos» y lo repite la semana
-      // siguiente o el botón del panel.
+      // Los miércoles a las 05:00 UTC, medianoche en Colombia (06:00 o 07:00 en Madrid):
+      // Ankama suele parchear el martes. Una vez por semana. Media hora antes del pg_dump de
+      // db-backup (05:30 UTC); el volcado es una foto coherente aunque el refresco siga.
+      cronSchedule: '0 5 * * 3',
+      // Cada petición a DofusDB se reintenta unos 2 minutos (REFRESH_DOFUSDB_RETRIES); si aun
+      // así falla, el contenedor no se reinicia: queda en «Refrescos de datos» y lo repite la
+      // semana siguiente o el botón del panel.
       restartPolicyType: 'NEVER',
     },
     env: {

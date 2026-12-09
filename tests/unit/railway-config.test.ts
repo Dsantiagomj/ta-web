@@ -219,11 +219,11 @@ async function gameDataService(environment: string) {
 }
 
 describe.each(['production'])('tarea semanal de los datos del juego en %s', (environment) => {
-  it('corre pnpm data:refresh --schedule una vez por semana, el miércoles a las 06:00 UTC', async () => {
+  it('corre pnpm data:refresh --schedule una vez por semana, el miércoles a las 05:00 UTC (medianoche en Colombia)', async () => {
     const job = await gameDataService(environment)
 
     expect(job.deploy.startCommand).toBe('pnpm data:refresh --schedule')
-    expect(job.deploy.cronSchedule).toBe('0 6 * * 3')
+    expect(job.deploy.cronSchedule).toBe('0 5 * * 3')
   })
 
   it('no reintenta un fallo ni se queda encendida: la siguiente semana o el panel lo repiten', async () => {

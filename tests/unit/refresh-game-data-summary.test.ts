@@ -45,6 +45,26 @@ describe('summaryLines', () => {
     expect(text).not.toMatch('no se pudieron crear')
   })
 
+  it('nombra las filas que DofusDB no pudo servir y que se dejaron como estaban', () => {
+    const text = summaryLines({
+      ...summary(),
+      unavailable: [
+        { collection: 'achievements', position: 2816, id: 9107, error: 'DofusDB respondió 500' },
+        { collection: 'quests', position: 12, id: null, error: 'DofusDB respondió 500' },
+      ],
+    }).join('\n')
+
+    expect(text).toMatch(
+      'DofusDB no pudo servir 2 filas; se dejaron como estaban: achievements 9107, quests ' +
+        '(posición 12).',
+    )
+  })
+
+  it('no habla de filas sin servir si no hubo ninguna', () => {
+    expect(summaryLines(summary()).join('\n')).not.toMatch('no pudo servir')
+    expect(summaryLines({ ...summary(), unavailable: [] }).join('\n')).not.toMatch('no pudo servir')
+  })
+
   it('dice cuántos metalogros y páginas de logro no se pudieron crear', () => {
     const text = summaryLines(summary(0, 2)).join('\n')
 
