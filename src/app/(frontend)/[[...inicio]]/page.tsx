@@ -7,6 +7,7 @@ import { GuideTour } from '@/components/home/GuideTour'
 import { Hero } from '@/components/home/Hero'
 import { LiveStrip } from '@/components/home/LiveStrip'
 import { JsonLd } from '@/components/site/JsonLd'
+import { visibleNotice } from '@/lib/site-copy/notice'
 import { websiteJsonLd } from '@/lib/seo/json-ld'
 import { SITE_URL } from '@/lib/site/origin'
 import '@/components/home/home.css'
@@ -38,7 +39,8 @@ export const generateStaticParams = noStaticIndex
  * vas a encontrar, cómo es una guía, las checklists y Torre. Las cifras y las checklists son
  * las mismas de la cabecera (loadSiteCounts, loadChecklistNav), así que nunca discrepan. Los
  * textos son de «Portada e índices», las redes de Torre de «Ajustes del sitio» y las secciones
- * de «Navegación»: se leen en el servidor y no suman JavaScript.
+ * de «Navegación»: se leen en el servidor y no suman JavaScript. El aviso de Torre (pestaña Aviso
+ * de «Ajustes del sitio») sale si está activo y en sus fechas al generar la página.
  */
 export default async function HomePage({ params }: { params: IndexParams }) {
   await onlyIndex(params)
@@ -62,7 +64,7 @@ export default async function HomePage({ params }: { params: IndexParams }) {
         })}
       />
       <LiveStrip live={live} twitch={socials.twitch} />
-      <Hero texts={home} />
+      <Hero texts={home} notice={visibleNotice(settings.notice, new Date())} />
       <Areas counts={counts} texts={home.areas} sections={nav.sections} />
       <GuideTour texts={home.tour} />
       <ChecklistsSection checklists={checklists} texts={home.checklists} />

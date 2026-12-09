@@ -174,3 +174,57 @@ describe('el hero y el directo con los textos de Torre', () => {
     expect(markup).toContain('href="https://www.twitch.tv/otro"')
   })
 })
+
+describe('el aviso de Torre en la portada', () => {
+  const notice = {
+    id: 'k3x9a',
+    text: '¡Ya están disponibles las misiones de La Fuente!',
+    link: { url: '/la-fuente', label: 'Ver misiones' },
+    endsAt: '2026-12-17T00:00:00.000Z',
+  }
+
+  it('sin aviso no hay bocadillo', () => {
+    expect(hero()).not.toContain('ask-news')
+  })
+
+  it('va sobre su pregunta, fuera del formulario: el texto, el enlace y el botón de cerrar', () => {
+    const markup = renderToStaticMarkup(<Hero notice={notice} />)
+    const aside = markup.match(/<aside class="ask-news"[^>]*>[\s\S]*?<\/aside>/)?.[0] ?? ''
+    expect(aside).toContain('aria-label="Aviso de Torre"')
+    expect(aside).toContain('¡Ya están disponibles las misiones de La Fuente!')
+    expect(aside).toMatch(/<a class="ask-news__go" href="\/la-fuente">Ver misiones/)
+    expect(aside).not.toContain('target="_blank"')
+    expect(aside).toMatch(/<button type="button" class="notice__x" aria-label="Cerrar el aviso"/)
+    expect(markup.indexOf('ask-news')).toBeLessThan(markup.indexOf('<form'))
+  })
+
+  it('quien ya lo cerró no lo ve: la regla que lo esconde va con el aviso', () => {
+    const markup = renderToStaticMarkup(<Hero notice={notice} />)
+    expect(markup).toContain(
+      '<style>html[data-notice-closed="k3x9a"] .ask-news{display:none}</style>',
+    )
+  })
+
+  it('un enlace a otra web se abre en otra pestaña y lo avisa', () => {
+    const markup = renderToStaticMarkup(
+      <Hero notice={{ ...notice, link: { url: 'https://www.youtube.com/@x', label: 'Verlo' } }} />,
+    )
+    expect(markup).toMatch(
+      /<a class="ask-news__go" href="https:\/\/www.youtube.com\/@x" target="_blank"/,
+    )
+  })
+
+  it('sin enlace, solo el texto', () => {
+    const markup = renderToStaticMarkup(<Hero notice={{ ...notice, link: null }} />)
+    expect(markup).toContain('ask-news__t')
+    expect(markup).not.toContain('ask-news__go')
+  })
+
+  // La portada va justa de JavaScript (AGENTS.md, Next rules): la isla de la X solo trae React
+  // y la clave, nunca notice.ts con sus textos ni los iconos.
+  it('la X es una isla mínima: solo React y la clave de localStorage', () => {
+    const source = readFileSync('src/components/home/NoticeClose.tsx', 'utf8')
+    const imports = [...source.matchAll(/from '([^']+)'/g)].map((match) => match[1])
+    expect(imports).toEqual(['react', '@/lib/site-copy/notice-key'])
+  })
+})

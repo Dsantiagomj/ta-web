@@ -7,6 +7,7 @@ type Page = {
   stored: string | null
   storedTheme?: string | null
   storageThrows?: boolean
+  noticeClosed?: string | null
 }
 
 // Ejecuta el script inline con un document y un localStorage falsos. El servidor ya pintó
@@ -26,6 +27,7 @@ function run(page: Page) {
       if (page.storageThrows) throw new Error('SecurityError')
       if (key === 'ta-mode') return page.stored
       if (key === 'ta-theme') return page.storedTheme ?? null
+      if (key === 'ta-web:notice-closed') return page.noticeClosed ?? null
       return null
     },
   }
@@ -44,6 +46,7 @@ function run(page: Page) {
     theme: attributes['data-theme'],
     cookie: document.cookie,
     js: attributes['data-js'],
+    noticeClosed: attributes['data-notice-closed'],
   }
 }
 
@@ -116,6 +119,22 @@ describe('modeScript', () => {
     it('no rompe la página si localStorage lanza', () => {
       const result = run({ cookie: '', stored: null, storedTheme: 'bonta', storageThrows: true })
       expect(result.theme).toBe('amakna')
+    })
+  })
+
+  describe('el aviso de la portada cerrado', () => {
+    it('marca el aviso que el visitante cerró, para esconderlo antes del primer pintado', () => {
+      expect(run({ cookie: '', stored: null, noticeClosed: 'k3x9a' }).noticeClosed).toBe('k3x9a')
+    })
+
+    it('sin aviso cerrado, o con un valor raro, no marca nada', () => {
+      expect(run({ cookie: '', stored: null }).noticeClosed).toBeUndefined()
+      expect(run({ cookie: '', stored: null, noticeClosed: '"] *{x' }).noticeClosed).toBeUndefined()
+    })
+
+    it('no rompe la página si localStorage lanza', () => {
+      const result = run({ cookie: '', stored: null, noticeClosed: 'k3x9a', storageThrows: true })
+      expect(result.noticeClosed).toBeUndefined()
     })
   })
 })
