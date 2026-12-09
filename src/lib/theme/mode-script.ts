@@ -5,6 +5,7 @@ import {
   MODE_COOKIE_ATTRIBUTES,
   THEME_COOKIE,
 } from './theme'
+import { NOTICE_CLOSED_KEY } from '../site-copy/notice-key'
 
 // Solo los temas gratis: uno premium nunca saldría de una cookie ni de localStorage.
 const freeThemes = FREE_THEMES.join('|')
@@ -19,6 +20,8 @@ const freeThemes = FREE_THEMES.join('|')
 // la pone al día ModeToggle al montarse.
 // También marca data-js: hay JavaScript, así que la bolsa de recompensas de la guía empieza
 // cerrada desde el primer pintado (sin él, su lista se ve abierta).
+// Y marca data-notice-closed con el aviso de la portada que el visitante cerró: la regla que
+// llega con el aviso (noticeClosedStyle) lo esconde antes de pintarlo.
 export const modeScript = `(function () {
   var d = document.documentElement;
   d.setAttribute('data-js', '');
@@ -37,4 +40,8 @@ export const modeScript = `(function () {
   d.setAttribute('data-mode', pick('${MODE_COOKIE}', 'dark|light') || '${DEFAULT_MODE}');
   var theme = pick('${THEME_COOKIE}', '${freeThemes}');
   if (theme) d.setAttribute('data-theme', theme);
+  try {
+    var closed = localStorage.getItem('${NOTICE_CLOSED_KEY}');
+    if (closed && /^[a-z0-9]+$/.test(closed)) d.setAttribute('data-notice-closed', closed);
+  } catch (e) {}
 })();`

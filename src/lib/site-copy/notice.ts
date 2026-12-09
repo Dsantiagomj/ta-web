@@ -15,8 +15,7 @@ const asRecord = (value: unknown): Record<string, unknown> =>
     : {}
 const filled = (value: unknown): value is string => typeof value === 'string' && !!value.trim()
 
-/** La clave de localStorage con el aviso que el visitante cerró (el script del <head> la lee). */
-export const NOTICE_CLOSED_KEY = 'ta-web:notice-closed'
+export { NOTICE_CLOSED_KEY } from './notice-key'
 
 /** Lo guardado en el global, ya limpio. */
 export interface StoredNotice {

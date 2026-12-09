@@ -1,11 +1,14 @@
-import { ArrowIcon, SearchIcon } from '@/components/site/icons'
+import { SiteOrWebLink } from '@/components/site/NewTab'
+import { ArrowIcon, CloseIcon, SearchIcon } from '@/components/site/icons'
 import { StaticImg } from '@/components/site/StaticImg'
 import { Picture } from '@/components/ui/Picture'
 import { indexTextDefaults, type IndexTexts } from '@/lib/site-copy/defaults'
+import { type HomeNotice, noticeClosedStyle } from '@/lib/site-copy/notice'
 
 import { KROSMOZ, ORBS, TORRE_ASK } from './art'
 import { HERO_SEARCH_ID } from './hero-search-strings'
 import { HeroSearch } from './HeroSearch'
+import { NoticeClose } from './NoticeClose'
 import { homeStrings as s } from './strings'
 
 /**
@@ -13,8 +16,15 @@ import { homeStrings as s } from './strings'
  * pregunta qué misión estás haciendo sobre la búsqueda de misiones. A un lado, la isla del
  * Krosmoz con los seis Dofus primordiales, que es la imagen principal en el móvil. Sin
  * JavaScript, la búsqueda manda el texto a /buscar. Los textos son de «Portada e índices».
+ * Si Torre tiene un aviso activo, va en un bocadillo suyo sobre la pregunta (NoticeBubble).
  */
-export function Hero({ texts = indexTextDefaults.home }: { texts?: IndexTexts['home'] }) {
+export function Hero({
+  texts = indexTextDefaults.home,
+  notice = null,
+}: {
+  texts?: IndexTexts['home']
+  notice?: HomeNotice | null
+}) {
   return (
     <section className="hero" aria-labelledby="h-hero">
       <div className="home-wrap hero__in">
@@ -52,6 +62,7 @@ export function Hero({ texts = indexTextDefaults.home }: { texts?: IndexTexts['h
             </span>
           </h1>
           <p className="hero__lead">{texts.lead}</p>
+          {notice && <NoticeBubble notice={notice} />}
           <form className="ask" role="search" aria-label={s.searchForm} action="/buscar">
             <div className="ask__top">
               <span className="ask__torre">
@@ -79,5 +90,30 @@ export function Hero({ texts = indexTextDefaults.home }: { texts?: IndexTexts['h
         </div>
       </div>
     </section>
+  )
+}
+
+/**
+ * El aviso de Torre (prototipo B, «Torre lo dice»): un bocadillo con la cola hacia su cabeza,
+ * fuera del formulario de búsqueda. Quien lo cerró no lo ve: el script del <head> marca
+ * data-notice-closed y la regla que va con el aviso lo esconde antes de pintarlo.
+ */
+function NoticeBubble({ notice }: { notice: HomeNotice }) {
+  return (
+    <aside className="ask-news" aria-label={s.notice.label}>
+      <style>{noticeClosedStyle(notice.id)}</style>
+      <p className="ask-news__txt">
+        <span className="ask-news__t">{notice.text}</span>
+        {notice.link && (
+          <SiteOrWebLink className="ask-news__go" href={notice.link.url}>
+            {notice.link.label}
+            <ArrowIcon className="ask-news__arrow" />
+          </SiteOrWebLink>
+        )}
+      </p>
+      <NoticeClose id={notice.id} endsAt={notice.endsAt} label={s.notice.close}>
+        <CloseIcon className="notice__xi" />
+      </NoticeClose>
+    </aside>
   )
 }

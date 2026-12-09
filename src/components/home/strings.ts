@@ -10,6 +10,10 @@ export const homeStrings = {
   searchForm: 'Buscar una misión',
   searchHelp:
     'Escribe al menos 2 letras; las flechas recorren las misiones e Intro abre la elegida.',
+  notice: {
+    label: 'Aviso de Torre',
+    close: 'Cerrar el aviso',
+  },
   live: {
     label: 'Torre en directo',
     title: 'Torre está en directo',
