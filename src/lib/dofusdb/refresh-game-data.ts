@@ -15,7 +15,6 @@ import { refreshNpcs } from './refresh-npcs'
 import { DEFAULT_WRITE_CONCURRENCY, refreshQuests, type UpsertCounts } from './refresh-quests'
 import { refreshSubAreas } from './refresh-subareas'
 
-/** Las colecciones que escribe el refresco, en su orden. */
 /**
  * Reintentos de cada petición a DofusDB en un refresco: 8, con esperas de 0,5 s a 64 s, unos
  * 2 minutos en total. Nadie espera delante (la tarea semanal o el botón del panel, que corre
@@ -23,6 +22,7 @@ import { refreshSubAreas } from './refresh-subareas'
  */
 export const REFRESH_DOFUSDB_RETRIES = 8
 
+/** Las colecciones que escribe el refresco, en su orden. */
 export const GAME_DATA_COLLECTIONS = [
   'quests',
   'items',
