@@ -8,6 +8,7 @@ import {
   siteSettingsDefaults,
 } from './defaults'
 import { isWebUrl } from './link'
+import { resolveNotice, type StoredNotice } from './notice'
 
 type Stored = Record<string, unknown>
 
@@ -54,7 +55,11 @@ export interface ShareImage {
   alt?: string
 }
 
-export type SiteSettings = SiteSettingsTexts & { ogImage: ShareImage | null }
+export type SiteSettings = SiteSettingsTexts & {
+  ogImage: ShareImage | null
+  /** El aviso de la portada tal cual se guardó; visibleNotice decide si sale ahora. */
+  notice: StoredNotice
+}
 
 /**
  * La imagen al compartir: el archivo original que subió Torre, que los buscadores y las
@@ -75,7 +80,7 @@ export function resolveSiteSettings(stored: unknown): SiteSettings {
     const fallback = siteSettingsDefaults.socials[key as keyof typeof settings.socials].url
     if (!isWebUrl(link.url)) link.url = fallback
   }
-  return { ...settings, ogImage: shareImage(doc.ogImage) }
+  return { ...settings, ogImage: shareImage(doc.ogImage), notice: resolveNotice(doc.notice) }
 }
 
 export function resolveIndexTexts(stored: unknown): IndexTexts {

@@ -7,6 +7,7 @@ import { useCallback, useState } from 'react'
 import { validateColor } from '@/lib/dofus-guides/color'
 import { validateOptionalVideoUrl, validateVideoUrl } from '@/lib/guides/video'
 import { validateLinkUrl } from '@/lib/site-copy/link'
+import { validateNoticeUrl } from '@/lib/site-copy/notice'
 
 type Validate = (value: unknown) => true | string
 
@@ -77,3 +78,6 @@ export const OptionalVideoUrlField = validatedTextField(validateOptionalVideoUrl
 
 /** El enlace de una red en «Ajustes del sitio»: vacío, o una dirección web completa. */
 export const LinkUrlField = validatedTextField(validateLinkUrl)
+
+/** El enlace del aviso de la portada: vacío, una ruta de la web o una dirección completa. */
+export const NoticeUrlField = validatedTextField(validateNoticeUrl)
