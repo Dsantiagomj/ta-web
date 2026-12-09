@@ -127,6 +127,9 @@ export const panelStrings = {
           '«Guardar borrador» guarda lo que escribiste, pero la web sigue enseñando lo de antes. ' +
             'Guarda tantas veces como quieras.',
           'Una página nueva empieza como borrador: nadie la ve hasta que la publicas.',
+          'Una guía de misión nueva ya trae sus pasos, cada uno con un texto y dos capturas: solo ' +
+            'tienes que pegar lo que preparaste. Si te faltan pasos, añade más. Los pasos, textos ' +
+            'y capturas que dejes vacíos desaparecen al publicar; en el borrador siguen ahí.',
           'En «Pendiente», la portada del panel, tienes la lista de borradores a medias.',
         ],
       },
