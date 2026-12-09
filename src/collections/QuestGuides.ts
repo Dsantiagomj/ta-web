@@ -1,4 +1,4 @@
-import type { CollectionConfig, Field, FieldHook } from 'payload'
+import type { CollectionBeforeValidateHook, CollectionConfig, Field, FieldHook } from 'payload'
 
 import { CalloutBlock } from '../blocks/CalloutBlock'
 import { FightBlock } from '../blocks/FightBlock'
@@ -11,6 +11,7 @@ import { linkedQuestId } from '../lib/guides/autofill'
 import { isDungeonNoteIn } from '../lib/guides/need-notes'
 import { achievementStrings } from '../lib/achievements/strings'
 import { guideStrings } from '../lib/guides/strings'
+import { questStepTemplate, withoutEmptySteps } from '../lib/guides/step-template'
 import type { FillableField, NotedField } from '../lib/guides/summary'
 import { refuseReferencedDelete } from './delete-guard'
 import {
@@ -373,6 +374,18 @@ const summaryFields: Field[] = [
   },
 ]
 
+/**
+ * Quita los huecos vacíos de la plantilla (src/lib/guides/step-template.ts) en toda escritura
+ * que no sea guardar un borrador desde el panel: al publicar, una misión corta no obliga a
+ * Torre a borrar los pasos que sobran, y un hueco vacío no tumba la publicación.
+ */
+export const dropEmptyStepsOnPublish: CollectionBeforeValidateHook = ({ data, req }) => {
+  if (!data || !Array.isArray(data.body)) return data
+  const draftSave = String(req.query?.draft) === 'true' && data._status !== 'published'
+  if (draftSave) return data
+  return { ...data, body: withoutEmptySteps(data.body) }
+}
+
 export const questGuidesAccess = {
   read: readPublishedOrAll,
   create: isPanelUser,
@@ -400,7 +413,7 @@ export const QuestGuides: CollectionConfig = {
   versions: { drafts: true, maxPerDoc: 50 },
   hooks: {
     // Primero el slug sale de la misión; luego no puede ser el de un logro o un metalogro.
-    beforeValidate: [fillFromQuest, rejectSharedSlug('quest-guides')],
+    beforeValidate: [fillFromQuest, rejectSharedSlug('quest-guides'), dropEmptyStepsOnPublish],
     // Borradores incluidos: es barato y cubre despublicar.
     beforeChange: [trackSlugMove('quest-guides'), trackContentDate('quest-guides')],
     afterChange: [revalidateGuidePagesAfterChange, applySlugMove('quest-guides')],
@@ -467,6 +480,11 @@ export const QuestGuides: CollectionConfig = {
               label: 'Contenido',
               labels: { singular: 'Bloque', plural: 'Bloques' },
               type: 'blocks',
+              // Una guía nueva trae pasos con su texto y sus dos capturas, listos para pegar.
+              defaultValue: questStepTemplate,
+              // Payload también pone el valor por defecto al leer una guía sin bloques: así una
+              // guía guardada vacía se lee vacía, y la plantilla solo sale al crear una nueva.
+              hooks: { afterRead: [({ value }) => value ?? []] },
               blocks: [
                 RichTextBlock,
                 ImageBlock,

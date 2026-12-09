@@ -26,6 +26,7 @@ import {
   rowText,
 } from './need-notes'
 import type { GuideStart } from './step-nav'
+import { withoutEmptySteps } from './step-template'
 import { guideStrings } from './strings'
 import { prerequisiteLink, type TitleLinks, type TitleSegment } from '@/lib/site/title-links'
 import type { LinkedLevelRewards, LinkedRewards, LinkedNeeds } from './summary'
@@ -779,7 +780,8 @@ export function guideContent(
     }
   }
 
-  const body = guide.body ?? []
+  // Un borrador puede traer huecos de la plantilla: se ven como en la página publicada.
+  const body = withoutEmptySteps(guide.body ?? [])
   let lastStep = -1
   body.forEach((block, index) => {
     if (block.blockType === 'step') lastStep = index

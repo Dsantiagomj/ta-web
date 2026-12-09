@@ -12,6 +12,7 @@ import { TableBlock } from '@/blocks/TableBlock'
 import { VideoBlock } from '@/blocks/VideoBlock'
 import { validateOptionalUrl } from '@/collections/Media'
 import {
+  dropEmptyStepsOnPublish,
   QuestGuides,
   questGuidesAccess,
   validateGuideSlug,
@@ -72,7 +73,11 @@ describe('colección quest-guides', () => {
   it('rellena título, slug y SEO vacíos desde la misión antes de validar', () => {
     // Después, el slug se compara con el de logros y metalogros (tests/integration).
     expect(QuestGuides.hooks?.beforeValidate?.[0]).toBe(fillFromQuest)
-    expect(QuestGuides.hooks?.beforeValidate).toHaveLength(2)
+    expect(QuestGuides.hooks?.beforeValidate).toHaveLength(3)
+  })
+
+  it('quita los huecos vacíos de la plantilla de pasos después de rellenar desde la misión', () => {
+    expect(QuestGuides.hooks?.beforeValidate?.at(-1)).toBe(dropEmptyStepsOnPublish)
   })
 
   it('guarda un slug único, indexado, no traducible y validado', () => {
