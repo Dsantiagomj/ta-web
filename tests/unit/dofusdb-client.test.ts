@@ -192,6 +192,28 @@ describe('cliente de DofusDB', () => {
       expect(logs[0]).toContain(url)
     })
 
+    it('reintenta las veces que se le pidan, con las mismas esperas que se doblan', async () => {
+      const { fetch, calls } = scriptedFetch(Array.from({ length: 9 }, () => 503))
+      const sleeps: number[] = []
+      const logs: string[] = []
+      const client = createDofusDbClient({
+        fetch,
+        sleep: async (ms) => {
+          sleeps.push(ms)
+        },
+        log: (message) => logs.push(message),
+        random: () => 0,
+        retries: 8,
+      })
+
+      await expect(client.fetchAll('quests')).rejects.toThrow(
+        `DofusDB respondió 503 Estado 503 en ${url} tras 9 intentos`,
+      )
+      expect(calls).toHaveLength(9)
+      expect(sleeps).toEqual([500, 1000, 2000, 4000, 8000, 16_000, 32_000, 64_000])
+      expect(logs[7]).toContain('reintento 8 de 8')
+    })
+
     it('añade a la espera un poco de azar', async () => {
       const { fetch } = scriptedFetch([503, 200])
       const sleeps: number[] = []
@@ -241,6 +263,15 @@ describe('cliente de DofusDB', () => {
       }
     })
 
+    it('no reintenta un 500: DofusDB lo da siempre igual para la misma fila', async () => {
+      const { fetch, calls } = scriptedFetch([500, 200])
+      const { client, sleeps } = retryingClient(fetch)
+
+      await expect(client.fetchByIds('quests', [1])).rejects.toThrow('DofusDB respondió 500')
+      expect(calls).toHaveLength(1)
+      expect(sleeps).toEqual([])
+    })
+
     it('respeta el Retry-After de un 429', async () => {
       const { fetch } = scriptedFetch([
         new Response('{}', { status: 429, headers: { 'Retry-After': '7' } }),
@@ -250,6 +281,100 @@ describe('cliente de DofusDB', () => {
 
       expect(await client.fetchAll('quests')).toHaveLength(1)
       expect(sleeps).toEqual([7000])
+    })
+  })
+
+  // El 2026-12-09 (Dofus 3.8) DofusDB respondía 500 a cualquier página de logros con el 9107
+  // («Parangón belíade») si se pedían sus objetivos: un objetivo nulo rompe su servidor. Una
+  // fila rota no puede parar el refresco de todo lo demás.
+  describe('una página que DofusDB no sirve por una fila rota', () => {
+    const select = '&$select[]=id&$select[]=objectiveIds'
+    const pageUrl = (skip: number) =>
+      `https://api.dofusdb.fr/achievements?$limit=50&$skip=${skip}${select}`
+    const rowUrl = (skip: number) =>
+      `https://api.dofusdb.fr/achievements?$limit=1&$skip=${skip}${select}`
+    const idUrl = (skip: number) =>
+      `https://api.dofusdb.fr/achievements?$limit=1&$skip=${skip}&$select[]=id`
+    const broken = () =>
+      new Response(
+        '{"name":"GeneralError","message":"Cannot read properties of null (reading \'order\')"}',
+        { status: 500, statusText: 'Internal Server Error' },
+      )
+
+    /** 53 logros; la fila 51 (ID 9107) rompe cualquier petición que pida sus objetivos. */
+    function achievementsApi() {
+      const total = 53
+      const ids = Array.from({ length: total }, (_, index) => (index === 51 ? 9107 : index))
+      const calls: string[] = []
+      const fetch: FetchLike = async (requested) => {
+        const url = String(requested)
+        calls.push(url)
+        const params = new URL(url).searchParams
+        const skip = Number(params.get('$skip'))
+        const limit = Number(params.get('$limit'))
+        const slice = ids.slice(skip, skip + limit)
+        if (slice.includes(9107) && url.includes('objectiveIds')) return broken()
+        return Response.json({ total, limit, skip, data: slice.map((id) => ({ id })) })
+      }
+      return { fetch, calls }
+    }
+
+    it('pide sus filas de una en una, deja fuera la rota y sigue', async () => {
+      const { fetch, calls } = achievementsApi()
+      const skipped: unknown[] = []
+      const client = createDofusDbClient({
+        fetch,
+        sleep: noSleep,
+        onSkippedRow: (row) => skipped.push(row),
+      })
+
+      const result = await client.fetchAll<{ id: number }>('achievements', {
+        select: ['id', 'objectiveIds'],
+      })
+
+      expect(result.map((row) => row.id)).toEqual([...rows(0, 51), { id: 52 }].map((row) => row.id))
+      expect(calls.slice(0, 3)).toEqual([pageUrl(0), pageUrl(50), rowUrl(50)])
+      expect(calls).toContain(idUrl(51))
+      expect(calls.at(-1)).toBe(rowUrl(52))
+      expect(skipped).toEqual([
+        {
+          collection: 'achievements',
+          position: 51,
+          id: 9107,
+          error: expect.stringContaining(
+            `DofusDB respondió 500 Internal Server Error en ${rowUrl(51)}`,
+          ),
+        },
+      ])
+    })
+
+    it('sin onSkippedRow, lo dice en el registro', async () => {
+      const { fetch } = achievementsApi()
+      const logs: string[] = []
+      const client = createDofusDbClient({ fetch, sleep: noSleep, log: (line) => logs.push(line) })
+
+      await client.fetchAll('achievements', { select: ['id', 'objectiveIds'] })
+
+      expect(logs).toEqual([
+        expect.stringContaining(
+          'se deja fuera la fila 51 (ID 9107) de achievements, que no sirve ni sola',
+        ),
+      ])
+    })
+
+    it('si ninguna fila de la página responde, falla como antes: no es una fila rota', async () => {
+      const calls: string[] = []
+      const fetch: FetchLike = async (requested) => {
+        calls.push(String(requested))
+        return calls.length === 1
+          ? Response.json({ total: 60, limit: 50, skip: 0, data: rows(0, 50) })
+          : broken()
+      }
+      const client = createDofusDbClient({ fetch, sleep: noSleep })
+
+      await expect(
+        client.fetchAll('achievements', { select: ['id', 'objectiveIds'] }),
+      ).rejects.toThrow(`DofusDB respondió 500 Internal Server Error en ${pageUrl(50)}`)
     })
   })
 
