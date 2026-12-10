@@ -19,6 +19,7 @@ function body(call: [string, RequestInit]) {
 
 afterEach(() => {
   setMemberEmailTransport(undefined)
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
@@ -104,7 +105,6 @@ describe('sendMemberEmail con RESEND_API_KEY', () => {
     expect(fetch).toHaveBeenCalledOnce()
     expect(new Headers(fetch.mock.calls[0][1].headers).get('authorization')).toBe('Bearer re_prod')
     expect(body(fetch.mock.calls[0]).from).toBe('Torrente Arcano <cuentas@torrentearcano.com>')
-    vi.unstubAllGlobals()
   })
 
   it('MEMBER_EMAIL_FROM cambia el remitente', async () => {
@@ -116,7 +116,6 @@ describe('sendMemberEmail con RESEND_API_KEY', () => {
       MEMBER_EMAIL_FROM: 'Pruebas <pruebas@torrentearcano.com>',
     })
     expect(body(fetch.mock.calls[0]).from).toBe('Pruebas <pruebas@torrentearcano.com>')
-    vi.unstubAllGlobals()
   })
 
   it('un transporte fijado (las pruebas) gana a Resend', async () => {
@@ -127,6 +126,5 @@ describe('sendMemberEmail con RESEND_API_KEY', () => {
     await sendMemberEmail(message, { NODE_ENV: 'production', RESEND_API_KEY: 're_prod' })
     expect(transport).toHaveBeenCalledOnce()
     expect(fetch).not.toHaveBeenCalled()
-    vi.unstubAllGlobals()
   })
 })
