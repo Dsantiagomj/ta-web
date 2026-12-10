@@ -136,12 +136,15 @@ describe('revocar', () => {
     expect(await viewerOf(m)).toMatchObject({ premium: true })
     const [before] = await rowsOf(m.member.id)
 
-    await revokeEntitlement(db(), admin, { entitlementId: before!.id })
+    // Un `now` explícito: la fila nace con el reloj de Postgres y la revocación usa el de la
+    // app, que pueden caer en el mismo milisegundo.
+    const now = new Date(before!.updatedAt.getTime() + 60_000)
+    await revokeEntitlement(db(), admin, { entitlementId: before!.id, now })
 
     expect(await viewerOf(m)).toMatchObject({ premium: false })
     const [after] = await rowsOf(m.member.id)
     expect(after!.status).toBe('revoked')
-    expect(after!.updatedAt.getTime()).toBeGreaterThan(before!.updatedAt.getTime())
+    expect(after!.updatedAt.getTime()).toBe(now.getTime())
     expect(after!.currentPeriodEnd?.getTime()).toBe(before!.currentPeriodEnd?.getTime())
   })
 
