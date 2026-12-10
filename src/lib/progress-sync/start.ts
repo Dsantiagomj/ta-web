@@ -6,8 +6,8 @@
 // hay progreso o claves antiguas, no se envía ni se trae nada: se abre el diálogo de importar y
 // la sincronización arranca cuando el miembro elige (S7: nada se escribe antes de confirmar).
 import { findLocal } from './import'
-import { readState, writeState, type SyncStorage } from './queue'
-import { createPageSync, type Sync } from './sync'
+import { clearQueue, readState, writeState, type SyncStorage } from './queue'
+import { createPageSync, localCapturedAt, type Sync } from './sync'
 
 let active: Sync | undefined
 let starting = false
@@ -52,11 +52,17 @@ export async function startProgressSync(me: unknown): Promise<Sync | undefined> 
       return undefined
     }
     const profile = defaultProfile(me)
-    if (!profile || readState(storage).profile === profile.id) return launch(storage)
+    const bound = readState(storage).profile
+    if (!profile || bound === profile.id) return launch(storage)
+    // La cola que quedó es de otro perfil (su sesión caducó o no pudo salir): nunca se sube a
+    // esta cuenta. Lo de ese perfil sigue en el navegador y el diálogo lo ofrece.
+    if (bound) clearQueue(storage)
 
     const findings = await findLocal(storage)
     if (!findings.found) {
-      writeState(storage, { v: 1, profile: profile.id })
+      // Nada que ofrecer (a lo sumo marcas de borrado): cuenta como visto, no se sube solo.
+      const capturedAt = localCapturedAt(storage)
+      writeState(storage, { v: 1, profile: profile.id, ...(capturedAt && { capturedAt }) })
       return launch(storage)
     }
     // Algo que ofrecer: hasta elegir no se envía nada y cerrar sesión no borra nada (`pending`).

@@ -334,6 +334,16 @@ export function createSync(deps: SyncDeps): Sync {
 }
 
 /**
+ * El `at` más reciente de lo que hay en el navegador. Al atar un perfil (importar o «No
+ * importar») se apunta como `capturedAt`: lo que ya estaba se ofreció en el diálogo y solo sube
+ * lo elegido, nunca lo demás por su cuenta al arrancar.
+ */
+export function localCapturedAt(storage: SyncStorage): number | undefined {
+  const entries = toEntries(readProgress(storage))
+  return entries.length > 0 ? Math.max(...entries.map((entry) => entry.at)) : undefined
+}
+
+/**
  * El sincronizador de la página: el `fetch` del navegador y todo guardado del progreso como
  * propio, porque las islas guardan por su envoltorio (`safeStorage`) pero acaba en este mismo
  * localStorage. Lo usan start.ts, signout.ts y el diálogo de importar.

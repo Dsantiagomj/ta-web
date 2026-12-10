@@ -88,6 +88,20 @@ describe('arranque de la sincronización', () => {
     expect(openImport).toHaveBeenCalledTimes(1)
   })
 
+  it('la cola que dejó otro perfil no se envía a la cuenta de quien entra', async () => {
+    withProgress()
+    window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'otro' }))
+    window.localStorage.setItem(
+      QUEUE_KEY,
+      JSON.stringify([{ kind: 'quest', key: '1203', at: 100, value: { o: 'done' } }]),
+    )
+    await startProgressSync(me())
+    expect(window.localStorage.getItem(QUEUE_KEY)).toBeNull()
+    expect(fetch).not.toHaveBeenCalled()
+    // Lo del navegador se queda: se ofrece en el diálogo, no se sube solo.
+    expect(window.localStorage.getItem(PROGRESS_KEY)).not.toBeNull()
+  })
+
   it('arranca una sola vez por página, aunque se pida dos veces', async () => {
     const [a, b] = await Promise.all([startProgressSync(me()), startProgressSync(me())])
     expect(a ?? b).toBeDefined()

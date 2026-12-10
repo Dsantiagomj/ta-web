@@ -14,7 +14,7 @@ import {
   type Findings,
   type ImportResult,
 } from '@/lib/progress-sync/import'
-import { createPageSync, type Sync } from '@/lib/progress-sync/sync'
+import { createPageSync, localCapturedAt, type Sync } from '@/lib/progress-sync/sync'
 
 import { ImportDialog, type ImportPhase } from './ImportDialog'
 import { importStrings as s } from './import-strings'
@@ -88,7 +88,13 @@ export async function openImport({ storage, profile, findings, onSync }: OpenImp
 
   function skip() {
     // «No importar»: no se sube ni se toca nada de este navegador; desde ahora, lo que se marque sí.
-    writeState(storage, { v: 1, ...(profile && { profile: profile.id }), declined: true })
+    const capturedAt = localCapturedAt(storage)
+    writeState(storage, {
+      v: 1,
+      ...(profile && { profile: profile.id }),
+      ...(capturedAt && { capturedAt }),
+      declined: true,
+    })
     const target = syncOf()
     target.start()
     onSync(target)

@@ -221,6 +221,23 @@ describe('confirmar y subir', () => {
     sync.stop()
   })
 
+  it('al confirmar solo una parte, lo que no se eligió no se sube al arrancar', async () => {
+    const local = emptyProgress()
+    local.quests['1203'] = { o: 'done', at: 100 }
+    local.quests['1204'] = { o: 'done', at: 200 }
+    window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(local))
+    const fetch = ack()
+    const sync = createSync({ storage: window.localStorage, fetch, locks: null })
+    beginImport(
+      window.localStorage,
+      'perfil-1',
+      [{ kind: 'quest', key: '1203', at: 100, value: { o: 'done' } }],
+      sync,
+    )
+    expect(readQueue(window.localStorage).map((entry) => entry.key)).toEqual(['1203'])
+    sync.stop()
+  })
+
   it('si el servidor no confirma, no se borra nada de este navegador y la cola se queda', async () => {
     const legacy = legacyFixture('nebuloso-current')
     seed(legacy)

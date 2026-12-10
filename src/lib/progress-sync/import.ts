@@ -16,7 +16,7 @@ import {
 
 import { slotKey, toEntries, type SyncEntry } from './entries'
 import { enqueue, readQueue, readState, writeState, type SyncStorage } from './queue'
-import type { Sync } from './sync'
+import { localCapturedAt, type Sync } from './sync'
 
 export interface Findings {
   /** El progreso de este navegador, con lo antiguo ya pasado si se pudo (solo en memoria). */
@@ -197,7 +197,8 @@ export function beginImport(
 ): void {
   // El perfil se apunta al confirmar: lo elegido ya está en la cola y, aunque se cierre la
   // pestaña antes de subirse, la sincronización de la próxima página lo envía.
-  writeState(storage, { v: 1, ...(profile && { profile }) })
+  const capturedAt = localCapturedAt(storage)
+  writeState(storage, { v: 1, ...(profile && { profile }), ...(capturedAt && { capturedAt }) })
   enqueue(storage, entries)
   sync.start()
 }
