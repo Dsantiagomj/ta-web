@@ -104,6 +104,23 @@ describe('antes de cerrar sesión', () => {
     expect(storage.getItem(PROGRESS_KEY)).toBeNull()
   })
 
+  it('lo marcado sin sincronizador se envía antes de borrar; sin red, no se borra', async () => {
+    storage.setItem(PROGRESS_KEY, JSON.stringify({ v: 1, quests: {}, souls: { '62': 1000 } }))
+    const offline = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
+    const idle = createSync({ storage, fetch: offline, locks: null })
+    expect(await beforeSignOut({ storage, sync: idle })).toBe(false)
+    expect(storage.getItem(PROGRESS_KEY)).not.toBeNull()
+
+    const online = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ stored: 1, skipped: 0, now: 5 })))
+    const sync = createSync({ storage, fetch: online, locks: null })
+    expect(await beforeSignOut({ storage, sync })).toBe(true)
+    const body = JSON.parse(String(online.mock.calls[0]![1].body)) as { entries: unknown[] }
+    expect(body.entries).toEqual([{ kind: 'soul', key: '62', at: 1000 }])
+    expect(storage.getItem(PROGRESS_KEY)).toBeNull()
+  })
+
   it('con un sincronizador de verdad y sin red, la cola y el progreso se quedan', async () => {
     const fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
     const sync = createSync({ storage, fetch, locks: null })

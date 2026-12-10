@@ -8,7 +8,7 @@ import { PROGRESS_KEY } from '@/lib/checklists/progress/store'
 
 import { LOCK_KEY, QUEUE_KEY, STATE_KEY, readQueue, type SyncStorage } from './queue'
 import { activeSync } from './start'
-import { createSync, type Sync } from './sync'
+import { captureUnsent, createSync, type Sync } from './sync'
 
 export interface SignOutDeps {
   storage?: SyncStorage
@@ -40,6 +40,9 @@ export async function beforeSignOut(deps: SignOutDeps = {}): Promise<boolean> {
     activeSync() ??
     createSync({ storage, fetch: (input, init) => window.fetch(input, init) })
 
+  // Lo marcado sin sincronizador (sin red al cargar, sesión caducada) también tiene que salir
+  // antes de borrar: si no, la cola vacía diría que el servidor ya lo tiene.
+  captureUnsent(storage)
   // Lo que se marque mientras se envía también sale: se repite hasta ver la cola vacía.
   for (let attempt = 0; attempt < 3; attempt++) {
     const result = await sync.flush({ wait: true })
