@@ -1,9 +1,13 @@
+import { randomUUID } from 'node:crypto'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+
 import { resendTransport } from './email-resend'
 
 // El envío de correos de miembros. Better Auth llama a `sendMemberEmail` (src/lib/members/auth.ts
 // es el único que importa esto) y este módulo entrega el mensaje: al transporte fijado con
-// `setMemberEmailTransport` (las pruebas) o, si hay `RESEND_API_KEY`, a Resend (AUTH-8), que pone
-// las plantillas en español. Aquí viaja solo el destinatario, el tipo y el enlace.
+// `setMemberEmailTransport` (las pruebas), a la carpeta `MEMBER_EMAIL_OUTBOX` (las pruebas E2E) o,
+// si hay `RESEND_API_KEY`, a Resend (AUTH-8), que pone las plantillas en español. Aquí viaja solo el destinatario, el tipo y el enlace.
 type Env = Record<string, string | undefined>
 
 export type MemberEmailKind = 'verification' | 'reset' | 'change-email'
@@ -28,12 +32,30 @@ export function setMemberEmailTransport(next: MemberEmailTransport | undefined):
 }
 
 /**
+ * El buzón de las pruebas E2E: el servidor de Playwright es otro proceso y corre un build de
+ * producción, así que no puede fijar un transporte. Con `MEMBER_EMAIL_OUTBOX=<carpeta>` cada
+ * mensaje se escribe como un JSON (`{ to, kind, url }`; el enlace es una credencial de un solo
+ * uso). Nunca debe quedar encendido en un despliegue real: con `NODE_ENV=production` lanza,
+ * salvo que `E2E_OUTBOX_ALLOWED=1` (que solo pone `playwright.config.ts`) lo permita.
+ */
+async function writeToOutbox(message: MemberEmail, dir: string, env: Env): Promise<void> {
+  if (env.NODE_ENV === 'production' && env.E2E_OUTBOX_ALLOWED !== '1') {
+    throw new Error('MEMBER_EMAIL_OUTBOX solo se permite en las pruebas E2E (E2E_OUTBOX_ALLOWED=1)')
+  }
+  await mkdir(dir, { recursive: true })
+  // El prefijo (nanosegundos, con ceros a la izquierda) ordena los archivos como se enviaron.
+  const order = process.hrtime.bigint().toString().padStart(20, '0')
+  await writeFile(join(dir, `${order}-${randomUUID()}.json`), JSON.stringify(message))
+}
+
+/**
  * Entrega el mensaje. Sin transporte ni `RESEND_API_KEY`, en producción lanza (un miembro que espera un correo
  * que nunca llega es peor que un error); fuera de producción no hace nada. En ningún caso
  * escribe el correo ni el enlace en los registros: el enlace es una credencial.
  */
 export async function sendMemberEmail(message: MemberEmail, env: Env = process.env): Promise<void> {
   if (transport) return transport(message)
+  if (env.MEMBER_EMAIL_OUTBOX) return writeToOutbox(message, env.MEMBER_EMAIL_OUTBOX, env)
   const apiKey = env.RESEND_API_KEY
   if (apiKey) {
     const from = env.MEMBER_EMAIL_FROM || DEFAULT_MEMBER_EMAIL_FROM
