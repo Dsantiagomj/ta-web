@@ -5,6 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AccountButton } from '@/components/site/AccountButton'
 
+// La sincronización del progreso (PROG-5) se carga con import() al montarse el botón; aquí se
+// vigila que se pida, sin que corra de verdad.
+const startProgressSync = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync }))
+
 // AUTH-10, OPS-3. El botón de cuenta de la cabecera (DESIGN.md, Header account button): el
 // avatar con su menú. `AccountSlot` (account-slot.test.tsx) pide /api/me y solo baja este botón
 // con sesión, pasándole la cuenta; aquí no hay `fetch` de la cuenta.
@@ -39,6 +44,8 @@ const menu = () => host.querySelector<HTMLElement>('[role="menu"]')
 
 beforeEach(() => {
   document.body.innerHTML = ''
+  startProgressSync.mockClear()
+  startProgressSync.mockReset()
 })
 
 afterEach(async () => {
@@ -51,6 +58,14 @@ describe('AccountButton', () => {
     const fetch = await mount(member())
     expect(fetch).not.toHaveBeenCalled()
     expect(host.querySelector('a[href="/entrar"]')).toBeNull()
+  })
+
+  it('al montarse arranca la sincronización del progreso con la cuenta que recibe', async () => {
+    const account = member({ profiles: [{ id: 'p1', isDefault: true }] })
+    await mount(account)
+    await act(async () => {})
+    expect(startProgressSync).toHaveBeenCalledTimes(1)
+    expect(startProgressSync.mock.calls[0]![0]).toMatchObject({ signedIn: true, name: 'Mariana' })
   })
 
   it('con sesión enseña el avatar con su nombre accesible, y «, Premium» si lo es', async () => {
