@@ -15,20 +15,28 @@ const render = (links: { privacyHref: string; termsHref: string | null }) => {
   return host
 }
 
+/** El texto que se ve, sin el aviso de pestaña nueva para el lector de pantalla. */
+const visible = (node: Element) => {
+  const copy = node.cloneNode(true) as Element
+  copy.querySelectorAll('.sr-only').forEach((note) => note.remove())
+  return copy.textContent
+}
+
 describe('SignUpConsent', () => {
   it('dice la línea aprobada con los dos enlaces en una pestaña nueva', () => {
     const host = render({ privacyHref: '/politica-de-privacidad', termsHref: '/terminos' })
-    expect(host.textContent).toBe(
+    expect(visible(host)).toBe(
       'Tengo al menos 14 años y acepto los términos y la política de privacidad.',
     )
     const links = [...host.querySelectorAll('a')]
-    expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+    expect(links.map((a) => [visible(a), a.getAttribute('href')])).toEqual([
       ['los términos', '/terminos'],
       ['la política de privacidad', '/politica-de-privacidad'],
     ])
     for (const a of links) {
       expect(a.getAttribute('target')).toBe('_blank')
-      expect(a.getAttribute('rel')).toBe('noopener noreferrer')
+      expect(a.getAttribute('rel')).toBe('noopener')
+      expect(a.querySelector('.sr-only')?.textContent).toBeTruthy()
     }
   })
 
@@ -42,12 +50,10 @@ describe('SignUpConsent', () => {
 
   it('sin página de términos, «los términos» va sin enlace y el texto no cambia', () => {
     const host = render({ privacyHref: '/politica-de-privacidad', termsHref: null })
-    expect(host.textContent).toBe(
+    expect(visible(host)).toBe(
       'Tengo al menos 14 años y acepto los términos y la política de privacidad.',
     )
-    expect([...host.querySelectorAll('a')].map((a) => a.textContent)).toEqual([
-      'la política de privacidad',
-    ])
+    expect([...host.querySelectorAll('a')].map(visible)).toEqual(['la política de privacidad'])
   })
 })
 

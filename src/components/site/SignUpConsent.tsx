@@ -1,4 +1,5 @@
 import { accountStrings as s } from './account-strings'
+import { NEW_TAB, NewTabNote } from './NewTab'
 
 interface SignUpConsentProps {
   privacyHref: string
@@ -19,15 +20,17 @@ export function SignUpConsent({ privacyHref, termsHref }: SignUpConsentProps) {
       <span>
         {c.before}
         {termsHref ? (
-          <a href={termsHref} target="_blank" rel="noopener noreferrer">
+          <a href={termsHref} {...NEW_TAB}>
             {c.terms}
+            <NewTabNote />
           </a>
         ) : (
           c.terms
         )}
         {c.between}
-        <a href={privacyHref} target="_blank" rel="noopener noreferrer">
+        <a href={privacyHref} {...NEW_TAB}>
           {c.privacy}
+          <NewTabNote />
         </a>
         {c.after}
       </span>
