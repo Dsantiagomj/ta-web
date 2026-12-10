@@ -57,10 +57,11 @@ export default defineConfig({
     },
     // Las cuentas de miembros, contra el servidor con MEMBERS_ENABLED=1 y el correo en una
     // carpeta. Van por la API HTTP (`request`), sin navegador: aún no hay página de registro.
+    // En el smoke no hay servidor local: sus pruebas @smoke van contra la URL desplegada.
     {
       name: 'cuentas',
       testMatch: CUENTAS,
-      use: { baseURL: `http://localhost:${accountsPort}` },
+      use: { baseURL: smokeBaseUrl ?? `http://localhost:${accountsPort}` },
     },
   ],
   // E2E_DESIGN_CATALOG=1 abre el catálogo /sistema en el build de producción de las pruebas
