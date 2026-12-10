@@ -42,6 +42,26 @@ describe('validateSlug con las rutas del sitio', () => {
   })
 })
 
+// Las rutas de las cuentas de miembros (AUTH-9): sus páginas llegan después, pero ningún
+// documento puede quedarse ya con su dirección.
+describe('rutas reservadas para las cuentas de miembros', () => {
+  const MEMBER_ROUTES = ['entrar', 'cuenta', 'premium', 'compacto']
+
+  it('ninguna guía, página ni otro documento de la raíz puede tomarlas', () => {
+    for (const slug of MEMBER_ROUTES) {
+      expect(RESERVED_SLUGS, slug).toContain(slug)
+      expect(isGuideSlug(slug), slug).toBe(false)
+      expect(validateSlug(slug), slug).toBe(guideStrings.admin.slugReserved(slug))
+    }
+  })
+
+  it('un slug parecido sigue siendo libre', () => {
+    for (const slug of ['entrar-al-templo', 'mi-cuenta', 'premium-2', 'compacta']) {
+      expect(isGuideSlug(slug), slug).toBe(true)
+    }
+  })
+})
+
 describe('availableSlug con las rutas del sitio', () => {
   it('un slug reservado cuenta como ocupado', async () => {
     expect(await availableSlug('sistema', async () => false)).toBe('sistema-2')

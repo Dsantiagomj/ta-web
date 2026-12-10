@@ -54,6 +54,26 @@ describe('classifyPath', () => {
     }
   })
 
+  it('las rutas de las cuentas de miembros pasan, con sus subdirecciones, sin preguntar', () => {
+    for (const path of [
+      '/entrar',
+      '/cuenta',
+      '/cuenta/sesiones',
+      '/premium',
+      '/compacto',
+      '/entrar/',
+    ]) {
+      expect(classifyPath(path, exists), path).toEqual({ kind: 'pass' })
+    }
+  })
+
+  it('un slug que solo se parece a una ruta de miembros sigue preguntándose', () => {
+    expect(classifyPath('/entrar-al-templo', exists)).toEqual({
+      kind: 'lookup',
+      slug: 'entrar-al-templo',
+    })
+  })
+
   it('un archivo de public/ pasa si existe, y si no es un 404 de los de no guardar', () => {
     expect(classifyPath('/img/marca/logo.png', exists)).toEqual({ kind: 'pass' })
     expect(classifyPath('/img/marca/otro.png', exists)).toEqual({ kind: 'missing' })

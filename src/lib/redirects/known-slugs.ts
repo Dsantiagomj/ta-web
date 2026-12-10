@@ -100,6 +100,11 @@ const OWN_ROUTES = new Set([
   'vista-previa',
   'sistema',
   'buscar',
+  // Las cuentas de miembros (AUTH-9): sus páginas, con subdirecciones, no son de /[slug].
+  'entrar',
+  'cuenta',
+  'premium',
+  'compacto',
   'og',
   'slug-conocido',
   'no-existe',

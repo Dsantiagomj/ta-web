@@ -16,6 +16,13 @@ export const RESERVED_SLUGS: readonly string[] = [
   'guias-dofus',
   'checklists',
   'buscar',
+  // Las páginas de las cuentas de miembros: entrar, la cuenta, la oferta premium y el modo
+  // compacto. Sus páginas llegan después; el slug se guarda ya para que ningún documento
+  // se quede con su dirección.
+  'entrar',
+  'cuenta',
+  'premium',
+  'compacto',
   // La tarjeta de la marca al compartir (src/app/(frontend)/og/route.ts).
   'og',
   // Las dos rutas con las que el proxy resuelve una dirección desconocida (src/proxy.ts).
