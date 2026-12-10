@@ -79,6 +79,7 @@
     "@payloadcms/translations": "3.92.1",
     "@payloadcms/ui": "3.92.1",
     "@sentry/nextjs": "11.8.0",
+    "better-auth": "1.7.28",
     "graphql": "16.14.2",
     "next": "16.4.6",
     "payload": "3.92.1",
