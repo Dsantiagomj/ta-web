@@ -3,7 +3,8 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
-import { ACHIEVEMENT_PAGES_REVALIDATE, ACHIEVEMENT_PAGES_TAG } from '@/lib/achievements/cache'
+import { ACHIEVEMENT_PAGES_REVALIDATE } from '@/lib/achievements/cache'
+import { dataTag, docTag } from '@/lib/site/doc-tag'
 import type { AchievementPageData } from '@/lib/achievements/page'
 import { readAchievementPage, type ReadAchievementOptions } from '@/lib/achievements/queries'
 import { SITE_URL } from '@/lib/site/origin'
@@ -24,15 +25,13 @@ export async function readAchievement(slug: string, options?: ReadAchievementOpt
   )
 }
 
-// Lo publicado, en caché con la etiqueta de las páginas de logro (src/lib/achievements/cache.ts).
-const readPublished = unstable_cache(
-  (slug: string) => readAchievement(slug),
-  ['achievement-page'],
-  {
-    tags: [ACHIEVEMENT_PAGES_TAG],
+// Lo publicado, en caché con la etiqueta de la propia página y la de los datos de todas
+// (src/lib/site/doc-tag.ts).
+const readPublished = (slug: string) =>
+  unstable_cache(() => readAchievement(slug), ['achievement-page', slug], {
+    tags: [docTag('achievement-pages', slug), dataTag('achievement-pages')],
     revalidate: ACHIEVEMENT_PAGES_REVALIDATE,
-  },
-)
+  })()
 
 /** Lo leído (pares, como los guarda unstable_cache) vuelto a juntar en mapas para pintar. */
 export function hydrateAchievement(

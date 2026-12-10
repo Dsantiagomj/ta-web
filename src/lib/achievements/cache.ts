@@ -3,6 +3,10 @@
 // logro, de los metalogros, de las guías (sus tarjetas enlazan las guías publicadas) y de
 // Media. Lo que se escribe fuera del servidor (pnpm data:quests, la importación) se ve como
 // mucho tras ACHIEVEMENT_PAGES_REVALIDATE segundos.
+//
+// Esta etiqueta marca las listas (el menú, las cifras, la búsqueda, los índices); la lectura de
+// la página de cada documento lleva docTag y dataTag (src/lib/site/doc-tag.ts). Los hooks solo
+// la caducan cuando cambia algo que leen las listas (src/collections/revalidate-guides.ts).
 
 import { DATA_CACHE_REVALIDATE } from '../site/data-cache'
 

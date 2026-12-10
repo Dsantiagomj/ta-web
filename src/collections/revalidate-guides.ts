@@ -9,11 +9,17 @@ import { PAGES_TAG } from '../lib/pages/cache'
 import { REDIRECTS_TAG } from '../lib/redirects/cache'
 import { SECTION_PAGES_TAG } from '../lib/section-pages/cache'
 import { SITE_COPY_TAG } from '../lib/site-copy/cache'
-import { docTag, type PageCollection, SITEMAP_TAG } from '../lib/site/doc-tag'
+import { dataTag, docTag, type PageCollection, SITEMAP_TAG } from '../lib/site/doc-tag'
 
 import { type BodyBlockDoc, firstBodyImage } from '../lib/guides/page'
 
-import { publicRevalidation } from './public-change'
+import { publicRevalidation, type SharedChange } from './public-change'
+import {
+  ids,
+  pagesShowingAchievementPage,
+  pagesShowingGroup,
+  pagesShowingGuide,
+} from './revalidate-dependents'
 
 /**
  * Caduca una etiqueta de la caché de páginas: la siguiente visita lee lo publicado, sin
@@ -32,29 +38,40 @@ function expire(tag: string): void {
   }
 }
 
-/** Las guías en caché (src/lib/guides/cache.ts). */
+// Dos clases de etiqueta (src/lib/site/doc-tag.ts): las de las colecciones (GUIDE_PAGES_TAG…)
+// van en las listas que salen en todas las páginas (el menú, las cifras, la búsqueda, los slugs,
+// los índices); las de datos (dataTag, docTag), en la lectura de la página de cada documento.
+// Caducar una lista vuelve a pintar el HTML de todas las páginas en su siguiente visita, pero con
+// sus datos en caché: sin volver a leer Postgres.
+
+/** Las listas y los datos de todas las guías (src/lib/guides/cache.ts). */
 export function revalidateGuidePages(): void {
   expire(GUIDE_PAGES_TAG)
+  expire(dataTag('quest-guides'))
 }
 
-/** Las páginas de logro en caché (src/lib/achievements/cache.ts). */
+/** Las listas y los datos de todas las páginas de logro (src/lib/achievements/cache.ts). */
 export function revalidateAchievementPages(): void {
   expire(ACHIEVEMENT_PAGES_TAG)
+  expire(dataTag('achievement-pages'))
 }
 
-/** Las guías de Dofus en caché (src/lib/dofus-guides/cache.ts). */
+/** Las listas y los datos de todas las guías de Dofus (src/lib/dofus-guides/cache.ts). */
 export function revalidateDofusGuides(): void {
   expire(DOFUS_GUIDES_TAG)
+  expire(dataTag('dofus-guides'))
 }
 
-/** Las checklists en caché (src/lib/checklists/cache.ts). */
+/** Las listas y los datos de todas las checklists (src/lib/checklists/cache.ts). */
 export function revalidateChecklists(): void {
   expire(CHECKLISTS_TAG)
+  expire(dataTag('checklists'))
 }
 
-/** Las páginas sueltas en caché (src/lib/pages/cache.ts). */
+/** Las listas y los datos de todas las páginas sueltas (src/lib/pages/cache.ts). */
 export function revalidatePages(): void {
   expire(PAGES_TAG)
+  expire(dataTag('pages'))
 }
 
 /** Las clases y mazmorras del menú en caché (src/lib/section-pages/cache.ts). */
@@ -91,20 +108,34 @@ export const revalidateGameDataAfterCorrection: CollectionAfterChangeHook = ({ d
   return doc
 }
 
+/** Caduca la página de cada slug (los de antes y después de un cambio de dirección). */
+function expireDocs(collection: PageCollection, slugs: Iterable<unknown>): void {
+  for (const slug of new Set(slugs)) {
+    if (typeof slug === 'string' && slug) expire(docTag(collection, slug))
+  }
+}
+
 /** Caduca la página de un documento y lo que lee sus campos propios (el sitemap, su fecha). */
 function expireOwn(collection: PageCollection, slug: string): void {
-  expire(docTag(collection, slug))
+  expireDocs(collection, [slug])
   expire(SITEMAP_TAG)
 }
 
+const rowsOf = ({ before, after }: SharedChange) => [before, after].filter((row) => row !== null)
+const slugsOf = (change: SharedChange) => rowsOf(change).map((row) => row.slug)
+const touches = ({ paths }: SharedChange, fields: readonly string[]) =>
+  paths.some((path) => fields.includes(path))
+
 // Lo que se caduca al cambiar lo publicado de cada colección (src/collections/public-change.ts):
 // un borrador no caduca nada; un cambio en campos que solo enseña su página caduca esa página;
-// lo demás caduca todo lo de la colección y lo que la enseña, como siempre.
+// un cambio que leen otras páginas caduca esas páginas (src/collections/revalidate-dependents.ts)
+// y, si cambia algo que leen las listas (listFields), las listas.
 //
-// ownOnly: los campos que ninguna otra lectura pinta. Los que leen otras páginas (el slug, el
-// título, la misión, el estado; en las guías, summary.needs, summary.prerequisites y
-// summary.level, que leen los logros, las checklists y la búsqueda) no van: cambiarlos caduca
-// todo. Un campo nuevo tampoco va hasta comprobar que solo lo pinta su página.
+// ownOnly: los campos que ninguna otra lectura pinta. Un campo nuevo no va hasta comprobar que
+// solo lo pinta su página. listFields: los que leen las listas de todas las páginas; publicar,
+// despublicar o borrar (`_status`) siempre cuenta.
+//
+// fallback: si una búsqueda falla, todo lo de la colección y lo que la enseña, como antes.
 
 /** El ID de un archivo en una fila sin poblar (o ya poblada, con su id). */
 const mediaId = (media: unknown) =>
@@ -114,13 +145,24 @@ const mediaId = (media: unknown) =>
       ? (media as { id: unknown }).id
       : undefined
 
-// Una guía publicada enlaza su tarjeta en el logro, su fila en la guía de Dofus, su misión en
-// la checklist, su título en la búsqueda y en el menú. La primera imagen de su cuerpo es la de
-// la tarjeta «Siguiente misión» de la guía anterior: el cuerpo es propio mientras no cambie.
-// Un archivo sin imagen que pintar no cuenta en la tarjeta y aquí sí: en ese caso raro, la
-// tarjeta puede seguir vieja hasta un día.
+// Las listas leen de una guía su título, slug y nivel (la búsqueda, los enlaces por título),
+// que esté publicada (las cifras, los slugs), y su misión (la búsqueda y el índice de
+// metalogros). Las de los logros y las de los Dofus cuentan sus guías publicadas.
+const GUIDE_LIST_FIELDS = ['_status', 'title', 'slug', 'quest', 'summary.level']
+
+const revalidateGuideEverywhere = () => {
+  revalidateGuidePages()
+  revalidateAchievementPages()
+  revalidateDofusGuides()
+  revalidateChecklists()
+  revalidatePages()
+}
+
+// La primera imagen de su cuerpo es la de la tarjeta «Siguiente misión» de la guía anterior:
+// el cuerpo es propio mientras no cambie. Un archivo sin imagen que pintar no cuenta en la
+// tarjeta y aquí sí: en ese caso raro, la tarjeta puede seguir vieja hasta un día.
 export const questGuidesRevalidation = publicRevalidation('quest-guides', {
-  shared: (row) => firstBodyImage(row.body as BodyBlockDoc[] | undefined, mediaId),
+  derived: (row) => firstBodyImage(row.body as BodyBlockDoc[] | undefined, mediaId),
   ownOnly: [
     'body',
     'seo',
@@ -141,40 +183,40 @@ export const questGuidesRevalidation = publicRevalidation('quest-guides', {
     'summary.zone',
   ],
   own: (slug) => expireOwn('quest-guides', slug),
-  all: () => {
-    revalidateGuidePages()
-    revalidateAchievementPages()
-    revalidateDofusGuides()
-    revalidateChecklists()
-    revalidatePages()
+  shared: async (change) => {
+    const rows = rowsOf(change)
+    const shown = await pagesShowingGuide(
+      change.req,
+      ids(rows.map((row) => row.quest)),
+      ids(rows.map((row) => row.id)),
+    )
+    expireDocs('quest-guides', [...slugsOf(change), ...shown.guides])
+    expireDocs('achievement-pages', shown.achievements)
+    expire(dataTag('dofus-guides'))
+    expire(dataTag('checklists'))
+    expire(SITEMAP_TAG)
+    if (touches(change, GUIDE_LIST_FIELDS)) {
+      expire(GUIDE_PAGES_TAG)
+      expire(ACHIEVEMENT_PAGES_TAG)
+      expire(DOFUS_GUIDES_TAG)
+    }
   },
+  fallback: revalidateGuideEverywhere,
 })
 
 // Media no tiene borradores. Un archivo nuevo todavía no sale en ninguna página: no caduca
 // nada. Cambiar o borrar uno sí, porque es el icono o el render de todas y una captura de las
-// páginas sueltas.
-const revalidateMedia = () => {
-  revalidateGuidePages()
-  revalidateAchievementPages()
-  revalidateDofusGuides()
-  revalidateChecklists()
-  revalidatePages()
-}
-
+// páginas sueltas, y no se puede rastrear dónde sale.
 export const revalidateMediaAfterChange: CollectionAfterChangeHook = ({ doc, operation }) => {
-  if (operation !== 'create') revalidateMedia()
+  if (operation !== 'create') revalidateGuideEverywhere()
   return doc
 }
 
 export const revalidateMediaAfterDelete: CollectionAfterDeleteHook = ({ doc }) => {
-  revalidateMedia()
+  revalidateGuideEverywhere()
   return doc
 }
 
-// Una página de logro o un metalogro salen también en las guías (sus migas y «Misión 2 de
-// 3»), en las guías de Dofus (las misiones de cada logro) y en las checklists (el enlace de
-// cada logro). Esas lecturas traen la página entera (sin select), así que no hay campos
-// propios: un cambio publicado caduca todo, un borrador nada.
 const revalidateAchievementEverywhere = () => {
   revalidateAchievementPages()
   revalidateGuidePages()
@@ -182,17 +224,87 @@ const revalidateAchievementEverywhere = () => {
   revalidateChecklists()
 }
 
+// Las listas leen de una página de logro su nombre, slug, estado, metalogro, orden, misiones y
+// logro (el índice de metalogros, la búsqueda, las cifras, los slugs, las cifras de los Dofus).
+const ACHIEVEMENT_LIST_FIELDS = [
+  '_status',
+  'name',
+  'slug',
+  'state',
+  'group',
+  'order',
+  'quests',
+  'achievement',
+]
+
+// Una página de logro sale en las guías de sus misiones (las migas y «Misión 2 de 3»), en todas
+// las de su metalogro, en las guías de Dofus (las misiones y los puntos de cada logro) y en las
+// checklists (el enlace de cada logro). Su texto, sus vías y sus recompensas solo salen en su
+// página.
 export const achievementPagesRevalidation = publicRevalidation('achievement-pages', {
-  all: revalidateAchievementEverywhere,
+  ownOnly: [
+    'intro',
+    'outro',
+    'paths',
+    'prerequisites',
+    'rewards',
+    'background',
+    'importSnapshot',
+    'contentUpdatedAt',
+  ],
+  own: (slug) => expireOwn('achievement-pages', slug),
+  shared: async (change) => {
+    const shown = await pagesShowingAchievementPage(change.req, rowsOf(change))
+    expireDocs('achievement-pages', [...slugsOf(change), ...shown.achievements])
+    expireDocs('quest-guides', shown.guides)
+    expire(dataTag('dofus-guides'))
+    expire(dataTag('checklists'))
+    expire(SITEMAP_TAG)
+    if (touches(change, ACHIEVEMENT_LIST_FIELDS)) {
+      expire(ACHIEVEMENT_PAGES_TAG)
+      expire(GUIDE_PAGES_TAG)
+      expire(DOFUS_GUIDES_TAG)
+    }
+  },
+  fallback: revalidateAchievementEverywhere,
 })
 
+// Un metalogro sale en el índice de metalogros y la búsqueda (todo lo suyo) y, por su nombre y
+// su slug, en las migas de sus páginas de logro y de las guías de sus misiones.
 export const achievementGroupsRevalidation = publicRevalidation('achievement-groups', {
-  all: revalidateAchievementEverywhere,
+  shared: async (change) => {
+    const id = ids(rowsOf(change).map((row) => row.id))[0]
+    if (id !== undefined && touches(change, ['_status', 'name', 'slug'])) {
+      const shown = await pagesShowingGroup(change.req, id)
+      expireDocs('achievement-pages', shown.achievements)
+      expireDocs('quest-guides', shown.guides)
+    }
+    expire(ACHIEVEMENT_PAGES_TAG)
+    expire(GUIDE_PAGES_TAG)
+    expire(SITEMAP_TAG)
+  },
+  fallback: revalidateAchievementEverywhere,
 })
 
-// Una guía de Dofus sale en su página y en el índice, y el menú de todas las páginas
-// enlaza los Dofus publicados: la caché de las guías también caduca. Su checklist toma de
-// ella el huevo, el color y las migas; el informe de mazmorras, sus «Necesitarás».
+// Las listas leen de una guía de Dofus lo del menú, el índice y la búsqueda (readDofusList), y
+// las de las checklists su color y su huevo.
+const DOFUS_LIST_FIELDS = [
+  '_status',
+  'name',
+  'slug',
+  'state',
+  'order',
+  'level',
+  'tag',
+  'color',
+  'aliases',
+  'dofus',
+  'egg',
+  'parts',
+]
+
+// Una guía de Dofus sale en las demás (la anterior y la siguiente) y en las checklists (el
+// huevo, el color y las migas): son pocas, caducan todas sus páginas.
 export const dofusGuidesRevalidation = publicRevalidation('dofus-guides', {
   ownOnly: [
     'intro',
@@ -207,15 +319,37 @@ export const dofusGuidesRevalidation = publicRevalidation('dofus-guides', {
     'contentUpdatedAt',
   ],
   own: (slug) => expireOwn('dofus-guides', slug),
-  all: () => {
+  shared: (change) => {
+    expire(dataTag('dofus-guides'))
+    expire(dataTag('checklists'))
+    expire(SITEMAP_TAG)
+    if (touches(change, DOFUS_LIST_FIELDS)) {
+      expire(DOFUS_GUIDES_TAG)
+      expire(CHECKLISTS_TAG)
+    }
+  },
+  fallback: () => {
     revalidateDofusGuides()
     revalidateGuidePages()
     revalidateChecklists()
   },
 })
 
-// Una checklist publicada sale en el índice, el menú, la búsqueda y la guía de su Dofus. Sus
-// pasos los lee también el porcentaje de los carteles del índice.
+// Las listas leen de una checklist lo del índice, el menú y la búsqueda (readChecklists).
+const CHECKLIST_LIST_FIELDS = [
+  '_status',
+  'name',
+  'slug',
+  'state',
+  'order',
+  'description',
+  'legacyHref',
+  'dofusGuide',
+  'card',
+]
+
+// Una checklist sale en las demás (sus nombres) y en la guía de su Dofus: son pocas, caducan
+// todas sus páginas. Sus pasos los lee también el porcentaje de los carteles del índice.
 export const checklistsRevalidation = publicRevalidation('checklists', {
   ownOnly: [
     'steps',
@@ -232,20 +366,38 @@ export const checklistsRevalidation = publicRevalidation('checklists', {
     expireOwn('checklists', slug)
     expire(CHECKLIST_POSTER_TAG)
   },
-  all: () => {
+  shared: (change) => {
+    expire(dataTag('checklists'))
+    expire(dataTag('dofus-guides'))
+    expire(CHECKLIST_POSTER_TAG)
+    expire(SITEMAP_TAG)
+    if (touches(change, CHECKLIST_LIST_FIELDS)) expire(CHECKLISTS_TAG)
+  },
+  fallback: () => {
     revalidateChecklists()
     revalidateDofusGuides()
   },
 })
 
-// Una página suelta sale también en el pie (los enlaces legales), la búsqueda, el sitemap y
-// las migas y enlaces de otras páginas, que leen su título, slug, estado y dirección vieja.
+// Las listas leen de una página suelta su título, slug, estado y dirección vieja (el pie, la
+// búsqueda, los slugs), y las demás páginas lo mismo (sus migas y enlaces): caducan todas.
+const PAGE_LIST_FIELDS = ['_status', 'title', 'slug', 'state', 'legacyHref']
+
 export const pagesRevalidation = publicRevalidation('pages', {
   ownOnly: ['body', 'seo', 'importSnapshot', 'contentUpdatedAt'],
   own: (slug) => expireOwn('pages', slug),
-  all: revalidatePages,
+  shared: (change) => {
+    expireDocs('pages', slugsOf(change))
+    expire(dataTag('pages'))
+    expire(SITEMAP_TAG)
+    if (touches(change, PAGE_LIST_FIELDS)) expire(PAGES_TAG)
+  },
+  fallback: revalidatePages,
 })
 
 // Las clases y mazmorras solo salen en las listas del menú.
 export const sectionPagesRevalidation = (collection: 'class-pages' | 'dungeon-pages') =>
-  publicRevalidation(collection, { all: revalidateSectionPages })
+  publicRevalidation(collection, {
+    shared: revalidateSectionPages,
+    fallback: revalidateSectionPages,
+  })

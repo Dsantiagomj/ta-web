@@ -3,8 +3,8 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
-import { DOFUS_GUIDES_REVALIDATE, DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
-import { docTag } from '@/lib/site/doc-tag'
+import { DOFUS_GUIDES_REVALIDATE } from '@/lib/dofus-guides/cache'
+import { dataTag, docTag } from '@/lib/site/doc-tag'
 import type { DofusGuideData } from '@/lib/dofus-guides/page'
 import { readDofusGuide, type ReadDofusGuideOptions } from '@/lib/dofus-guides/queries'
 import { SITE_URL } from '@/lib/site/origin'
@@ -27,11 +27,11 @@ export async function readDofus(slug: string, options?: ReadDofusGuideOptions) {
   )
 }
 
-// Lo publicado, en caché con la etiqueta de las guías de Dofus (src/lib/dofus-guides/cache.ts)
-// y la de la propia guía, que caduca sola cuando cambia algo que solo enseña su página.
+// Lo publicado, en caché con la etiqueta de la propia guía y la de los datos de todas
+// (src/lib/site/doc-tag.ts).
 const readPublished = (slug: string) =>
   unstable_cache(() => readDofus(slug), ['dofus-guide', slug], {
-    tags: [DOFUS_GUIDES_TAG, docTag('dofus-guides', slug)],
+    tags: [docTag('dofus-guides', slug), dataTag('dofus-guides')],
     revalidate: DOFUS_GUIDES_REVALIDATE,
   })()
 
