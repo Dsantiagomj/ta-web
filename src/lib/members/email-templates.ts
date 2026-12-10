@@ -1,0 +1,82 @@
+import type { MemberEmailKind } from './email'
+
+// Las plantillas de los correos de miembros (AUTH-8). Texto plano y un HTML mínimo con estilos
+// en línea: los clientes de correo no cargan hojas de estilo. Sin imágenes ni enlaces de
+// seguimiento; el único enlace es el de un solo uso que pide Better Auth.
+
+export interface RenderedEmail {
+  subject: string
+  text: string
+  html: string
+}
+
+interface Copy {
+  subject: string
+  intro: string
+  action: string
+  outro: string
+}
+
+const COPY: Record<MemberEmailKind, Copy> = {
+  verification: {
+    subject: 'Confirma tu correo en Torrente Arcano',
+    intro: 'Gracias por crear tu cuenta. Para empezar a usarla, confirma que este correo es tuyo.',
+    action: 'Confirmar mi correo',
+    outro: 'Si no creaste una cuenta en Torrente Arcano, ignora este mensaje.',
+  },
+  reset: {
+    subject: 'Elige una nueva contraseña en Torrente Arcano',
+    intro: 'Pediste cambiar la contraseña de tu cuenta. Abre el enlace para elegir una nueva.',
+    action: 'Elegir una nueva contraseña',
+    outro:
+      'Si no lo pediste tú, ignora este mensaje: tu contraseña sigue igual. Al cambiarla se cierran todas tus sesiones.',
+  },
+  'change-email': {
+    subject: 'Confirma tu nuevo correo en Torrente Arcano',
+    intro: 'Pediste usar esta dirección en tu cuenta. Confírmala para terminar el cambio.',
+    action: 'Confirmar mi nuevo correo',
+    outro: 'Si no lo pediste tú, ignora este mensaje: tu cuenta sigue con el correo de antes.',
+  },
+}
+
+const SIGNATURE = 'Torrente Arcano · torrentearcano.com'
+const NO_REPLY = 'Este correo se envía solo; no respondas a él.'
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+}
+
+/** El asunto, el texto y el HTML de un correo de miembro, con su enlace de un solo uso. */
+export function renderMemberEmail(kind: MemberEmailKind, url: string): RenderedEmail {
+  const copy = COPY[kind]
+  const text = [
+    copy.intro,
+    '',
+    `${copy.action}: ${url}`,
+    '',
+    copy.outro,
+    '',
+    '—',
+    SIGNATURE,
+    NO_REPLY,
+  ].join('\n')
+  const href = escapeHtml(url)
+  const html = `<!doctype html>
+<html lang="es">
+<body style="margin:0;padding:24px;background:#f4f1ea;font-family:Georgia,'Times New Roman',serif;color:#2b2620;">
+<div style="max-width:520px;margin:0 auto;background:#fffdf8;border:1px solid #e2dccf;border-radius:8px;padding:28px;">
+<p style="margin:0 0 20px;font-size:16px;line-height:1.5;">${escapeHtml(copy.intro)}</p>
+<p style="margin:0 0 20px;"><a href="${href}" style="display:inline-block;padding:12px 20px;background:#2b2620;color:#fffdf8;border-radius:6px;text-decoration:none;font-family:Arial,sans-serif;font-size:15px;">${escapeHtml(copy.action)}</a></p>
+<p style="margin:0 0 20px;font-size:13px;line-height:1.5;color:#6b6257;">Si el botón no funciona, copia este enlace en tu navegador:<br><a href="${href}" style="color:#6b6257;word-break:break-all;">${href}</a></p>
+<p style="margin:0 0 20px;font-size:14px;line-height:1.5;">${escapeHtml(copy.outro)}</p>
+<p style="margin:0;font-size:12px;color:#8a8175;">${escapeHtml(SIGNATURE)}<br>${escapeHtml(NO_REPLY)}</p>
+</div>
+</body>
+</html>`
+  return { subject: copy.subject, text, html }
+}
