@@ -1,10 +1,18 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { getPayload } from 'payload'
+import { afterAll, afterEach, describe, expect, it } from 'vitest'
+
+import config from '@payload-config'
 
 import { GET, POST } from '@/app/(frontend)/api/auth/[...all]/route'
 
 // /api/auth/* (Better Auth) existe solo con MEMBERS_ENABLED=1, para que el código llegue a
 // producción apagado. Encendida, ninguna respuesta se guarda en una caché.
 const previous = process.env.MEMBERS_ENABLED
+
+// La ruta arranca su propio Payload (getMemberAuth); se cierra su pool al terminar.
+afterAll(async () => {
+  await (await getPayload({ config })).destroy()
+})
 
 afterEach(() => {
   if (previous === undefined) delete process.env.MEMBERS_ENABLED
