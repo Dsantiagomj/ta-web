@@ -3,6 +3,7 @@ import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import {
+  BREACHED_PASSWORD,
   GOOD_PASSWORD,
   ORIGIN,
   authFor,
@@ -89,23 +90,78 @@ async function look(response: Response) {
 }
 
 describe('registro con correo y clave', () => {
-  it('un correo fuera de la lista no se registra: no hay miembro ni correo', async () => {
+  /** La forma de la respuesta sin lo que cambia cada vez: el id y las fechas. */
+  async function shape(response: Response) {
+    const body = (await response.json()) as { token: unknown; user: Record<string, unknown> }
+    const { id, createdAt, updatedAt, email, ...rest } = body.user
+    return {
+      status: response.status,
+      token: body.token,
+      keys: Object.keys(body.user).sort(),
+      types: Object.fromEntries(Object.entries(body.user).map(([k, v]) => [k, typeof v])),
+      rest,
+      email,
+      idIsText: typeof id === 'string' && id.length > 0,
+      datesAreIso: [createdAt, updatedAt].every((d) => !Number.isNaN(Date.parse(String(d)))),
+    }
+  }
+
+  it('un correo fuera de la lista recibe lo mismo que un registro aceptado: sin miembro, correo ni sesión', async () => {
     const response = await signUp(beta(listed), stranger)
-    expect(response.status).toBe(403)
+    const answer = await shape(response)
+    expect(answer.status).toBe(200)
+    expect(answer.token).toBeNull()
+    expect(answer.email).toBe(stranger)
+    expect(answer.rest).toMatchObject({ emailVerified: false, image: null })
     expect(await memberCount(stranger)).toBe(0)
+    expect(await sessionCount(stranger)).toBe(0)
     expect(mail.to(stranger)).toHaveLength(0)
   })
 
-  it('el rechazo es el mismo si ese correo ya tenía cuenta de antes de la lista', async () => {
+  it('la respuesta tiene las mismas claves y tipos que la de un correo de la lista que ya tenía cuenta', async () => {
+    const taken = freshEmail()
+    const auth = beta(taken)
+    await signUp(auth, taken)
+    const duplicate = await shape(await signUp(auth, taken))
+    const outside = await shape(await signUp(auth, freshEmail()))
+    expect(outside).toEqual({ ...duplicate, email: outside.email })
+  })
+
+  it('el miembro creado antes de la lista recibe la misma respuesta que un desconocido', async () => {
     const older = freshEmail()
     await registerVerified(open(), mail, older)
     expect(await memberCount(older)).toBe(1)
     mail.messages.length = 0
 
-    const known = await look(await signUp(beta(listed), older))
-    const unknown = await look(await signUp(beta(listed), freshEmail()))
-    expect(known).toEqual(unknown)
+    const known = await shape(await signUp(beta(listed), older))
+    const unknown = await shape(await signUp(beta(listed), freshEmail()))
+    expect(known).toEqual({ ...unknown, email: known.email })
+    expect(known.status).toBe(200)
     expect(mail.messages).toHaveLength(0)
+    expect(await memberCount(older)).toBe(1)
+  })
+
+  it('una clave corta recibe el mismo error con o sin correo en la lista', async () => {
+    const inside = await look(await signUp(beta(listed), listed, 'corta'))
+    const outside = await look(await signUp(beta(listed), freshEmail(), 'corta'))
+    expect(inside.status).toBe(400)
+    expect(outside).toEqual(inside)
+    expect(JSON.parse(outside.body).code).toBe('PASSWORD_TOO_SHORT')
+  })
+
+  it('una clave filtrada se rechaza igual fuera de la lista', async () => {
+    const outside = await look(await signUp(beta(listed), freshEmail(), BREACHED_PASSWORD))
+    expect(outside.status).toBe(400)
+    expect(JSON.parse(outside.body).code).toBe('PASSWORD_COMPROMISED')
+  })
+
+  it('fuera de la lista también pasa por Turnstile: sin desafío resuelto se rechaza como uno de la lista', async () => {
+    const inside = await look(await signUp(beta(listed), listed, GOOD_PASSWORD, { captcha: null }))
+    const outside = await look(
+      await signUp(beta(listed), freshEmail(), GOOD_PASSWORD, { captcha: null }),
+    )
+    expect(inside.status).toBe(400)
+    expect(outside).toEqual(inside)
   })
 
   it('un correo de la lista se registra y recibe su enlace, aunque se escriba con otras mayúsculas', async () => {

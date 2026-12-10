@@ -303,7 +303,9 @@ export function memberAuthPlugins(env: Env): BetterAuthPlugin[] {
     throw new Error('TURNSTILE_SECRET_KEY falta (Cloudflare Turnstile, widget del sitio)')
   }
   return [
-    // La beta primero: quien no está en la lista no gasta captcha ni límites de otro correo.
+    // La beta primero, y solo en la entrada: el registro de un correo fuera de la lista lo
+    // responde un `hooks.before`, después de Turnstile, para que pase por el mismo desafío que
+    // uno de la lista.
     memberBeta(env),
     haveIBeenPwned(),
     // Sin secreto (solo fuera de producción) no hay Turnstile: el registro de desarrollo

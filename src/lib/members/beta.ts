@@ -3,7 +3,8 @@
 // rechazo es el mismo exista o no una cuenta con ese correo: nada aquí delata a un miembro
 // (docs/legacy/security.md, «Beta allowlist» y «Account enumeration»).
 import type { BetterAuthPlugin } from 'better-auth'
-import { createAuthMiddleware } from 'better-auth/api'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
+import { buildSyntheticUserOutput, parseUserOutput } from 'better-auth/db'
 
 import { betaAllows, membersMode } from './flags'
 
@@ -14,6 +15,20 @@ const WRONG_CREDENTIALS = {
   message: 'Invalid email or password',
   code: 'INVALID_EMAIL_OR_PASSWORD',
 }
+
+// Los errores que Better Auth da antes de mirar si el correo existe (BASE_ERROR_CODES).
+const INVALID_EMAIL = { code: 'INVALID_EMAIL', message: 'Invalid email' }
+const INVALID_PASSWORD = { code: 'INVALID_PASSWORD', message: 'Invalid password' }
+const PASSWORD_TOO_SHORT = { code: 'PASSWORD_TOO_SHORT', message: 'Password too short' }
+const PASSWORD_TOO_LONG = { code: 'PASSWORD_TOO_LONG', message: 'Password too long' }
+const VALIDATION = {
+  code: 'VALIDATION_ERROR',
+  message: '[body.name] Invalid input: expected string',
+}
+
+// La expresión de `z.email()` de Zod 4, que es la que Better Auth aplica al correo.
+const EMAIL =
+  /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/
 
 /** El correo del cuerpo de la petición, sin tocar el cuerpo que leerá Better Auth. */
 async function emailOf(request: Request): Promise<string> {
@@ -42,10 +57,14 @@ export async function allowSessionCreate(
 
 /**
  * La beta como complemento de Better Auth:
- * - Registrarse o entrar con un correo fuera de la lista se corta antes de mirar si existe:
- *   el registro con un 403 y la entrada con el mismo 401 de una clave que no vale, tengan o no
- *   cuenta. Sin esto, el registro de un miembro anterior a la lista (que Better Auth responde
- *   200 aparte) y el de un correo nuevo se distinguirían.
+ * - Entrar con un correo fuera de la lista se corta antes de mirar si existe, con el mismo 401
+ *   de una clave que no vale, tenga o no cuenta.
+ * - Registrarse con un correo fuera de la lista responde lo mismo que Better Auth a un registro
+ *   cuyo correo ya existe (200, `token: null` y un usuario inventado): «revisa tu correo», sin
+ *   crear nada ni enviar nada. Así no se distingue a un miembro anterior a la lista, ni a uno
+ *   de la lista, de un correo cualquiera. Va en un `hooks.before`, no en `onRequest`, para
+ *   pasar por Turnstile como un registro de la lista y por `haveIBeenPwned` (que envuelve
+ *   `password.hash`); y responde siempre él mismo: nunca llega al registro de verdad.
  * - Una sesión que ya existía de un miembro que dejó de estar en la lista se lee como «sin
  *   sesión» (`/get-session`, que es por donde `getViewer` la lee): /api/me y /api/progress
  *   lo ven como anónimo sin esperar a que caduque la cookie.
@@ -57,19 +76,58 @@ export function memberBeta(env: Env): BetterAuthPlugin {
       if (request.method !== 'POST') return
       const basePath = (ctx.options.basePath ?? '/api/auth').replace(/\/$/, '')
       const route = new URL(request.url).pathname.replace(/\/$/, '').slice(basePath.length)
-      if (route !== '/sign-up/email' && route !== '/sign-in/email') return
+      if (route !== '/sign-in/email') return
       if (betaAllows(env, await emailOf(request))) return
-      return {
-        response:
-          route === '/sign-up/email'
-            ? Response.json(
-                { code: 'MEMBERS_BETA_CLOSED', message: 'Sign-up is closed to this email' },
-                { status: 403 },
-              )
-            : Response.json(WRONG_CREDENTIALS, { status: 401 }),
-      }
+      return { response: Response.json(WRONG_CREDENTIALS, { status: 401 }) }
     },
     hooks: {
+      before: [
+        {
+          matcher: (context) => context.path === '/sign-up/email',
+          handler: createAuthMiddleware(async (ctx) => {
+            const body = (ctx.body ?? {}) as Record<string, unknown>
+            const { name, email, password, image } = body
+            if (typeof email === 'string' && betaAllows(env, email)) return
+            if (membersMode(env) !== 'beta') return
+            // Las comprobaciones que Better Auth hace antes de mirar si el correo existe: así
+            // un cuerpo malo falla igual dentro y fuera de la lista.
+            if (typeof name !== 'string') throw APIError.from('BAD_REQUEST', VALIDATION)
+            if (typeof email !== 'string' || !EMAIL.test(email)) {
+              throw APIError.from('BAD_REQUEST', INVALID_EMAIL)
+            }
+            if (!password || typeof password !== 'string') {
+              throw APIError.from('BAD_REQUEST', INVALID_PASSWORD)
+            }
+            const { minPasswordLength, maxPasswordLength } = ctx.context.password.config
+            if (password.length < minPasswordLength) {
+              throw APIError.from('BAD_REQUEST', PASSWORD_TOO_SHORT)
+            }
+            if (password.length > maxPasswordLength) {
+              throw APIError.from('BAD_REQUEST', PASSWORD_TOO_LONG)
+            }
+            // Mismo trabajo que el registro de un correo que ya existe, para el mismo tiempo; y
+            // aquí `haveIBeenPwned` rechaza las claves filtradas como en cualquier registro.
+            await ctx.context.password.hash(password)
+            const now = new Date()
+            const synthetic = buildSyntheticUserOutput(ctx.context.options, {
+              id: ctx.context.generateId({ model: 'user' }) || crypto.randomUUID(),
+              name,
+              email: email.toLowerCase(),
+              emailVerified: false,
+              image: typeof image === 'string' ? image : null,
+              createdAt: now,
+              updatedAt: now,
+            })
+            return ctx.json({
+              token: null,
+              user: parseUserOutput(
+                ctx.context.options,
+                synthetic as Parameters<typeof parseUserOutput>[1],
+              ),
+            })
+          }),
+        },
+      ],
       after: [
         {
           matcher: (context) => context.path === '/get-session',
