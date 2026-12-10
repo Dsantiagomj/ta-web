@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest'
+
+import { PAST_DUE_GRACE_MS, isPremium, type Entitlement } from '../../src/lib/members/entitlements'
+
+// ENT-1: Premium es una fila activa, una cancelada que aún está dentro del periodo pagado,
+// o una con el cobro fallido dentro de los 3 días de gracia tras el fin del periodo.
+const NOW = new Date('2026-12-10T12:00:00.000Z')
+const at = (offsetMs: number) => new Date(NOW.getTime() + offsetMs)
+const DAY = 24 * 60 * 60 * 1000
+
+function row(status: Entitlement['status'], currentPeriodEnd: Date | null): Entitlement {
+  return { status, currentPeriodEnd }
+}
+
+describe('isPremium', () => {
+  it('sin filas no es Premium', () => {
+    expect(isPremium([], NOW)).toBe(false)
+  })
+
+  describe('active', () => {
+    it('sin fecha de fin es Premium (una concesión manual sin caducidad)', () => {
+      expect(isPremium([row('active', null)], NOW)).toBe(true)
+    })
+
+    it('con el fin en el futuro es Premium', () => {
+      expect(isPremium([row('active', at(1))], NOW)).toBe(true)
+    })
+
+    it('justo en el instante del fin ya no lo es', () => {
+      expect(isPremium([row('active', at(0))], NOW)).toBe(false)
+    })
+
+    it('con el fin pasado no lo es, ni un milisegundo después', () => {
+      expect(isPremium([row('active', at(-1))], NOW)).toBe(false)
+      expect(isPremium([row('active', at(-30 * DAY))], NOW)).toBe(false)
+    })
+  })
+
+  describe('canceled', () => {
+    it('dentro del periodo pagado sigue siendo Premium', () => {
+      expect(isPremium([row('canceled', at(1))], NOW)).toBe(true)
+      expect(isPremium([row('canceled', at(20 * DAY))], NOW)).toBe(true)
+    })
+
+    it('justo en el instante del fin deja de serlo, y sin gracia', () => {
+      expect(isPremium([row('canceled', at(0))], NOW)).toBe(false)
+      expect(isPremium([row('canceled', at(-1))], NOW)).toBe(false)
+      expect(isPremium([row('canceled', at(-DAY))], NOW)).toBe(false)
+    })
+
+    it('sin fecha de fin no hay periodo pagado que respetar', () => {
+      expect(isPremium([row('canceled', null)], NOW)).toBe(false)
+    })
+  })
+
+  describe('past_due', () => {
+    it('la gracia son 3 días', () => {
+      expect(PAST_DUE_GRACE_MS).toBe(3 * DAY)
+    })
+
+    it('dentro de los 3 días de gracia tras el fin sigue siendo Premium', () => {
+      expect(isPremium([row('past_due', at(-1))], NOW)).toBe(true)
+      expect(isPremium([row('past_due', at(-3 * DAY + 1))], NOW)).toBe(true)
+    })
+
+    it('antes del fin (renovación fallida adelantada) también', () => {
+      expect(isPremium([row('past_due', at(DAY))], NOW)).toBe(true)
+    })
+
+    it('justo a los 3 días del fin deja de serlo', () => {
+      expect(isPremium([row('past_due', at(-3 * DAY))], NOW)).toBe(false)
+      expect(isPremium([row('past_due', at(-3 * DAY - 1))], NOW)).toBe(false)
+      expect(isPremium([row('past_due', at(-10 * DAY))], NOW)).toBe(false)
+    })
+
+    it('sin fecha de fin no se puede medir la gracia', () => {
+      expect(isPremium([row('past_due', null)], NOW)).toBe(false)
+    })
+  })
+
+  describe('revoked', () => {
+    it('nunca es Premium, tenga el periodo que tenga', () => {
+      expect(isPremium([row('revoked', null)], NOW)).toBe(false)
+      expect(isPremium([row('revoked', at(30 * DAY))], NOW)).toBe(false)
+    })
+  })
+
+  it('basta una fila que cuente: las demás no la anulan', () => {
+    const rows = [row('revoked', null), row('canceled', at(-DAY)), row('active', at(DAY))]
+    expect(isPremium(rows, NOW)).toBe(true)
+    expect(isPremium([...rows].reverse(), NOW)).toBe(true)
+    expect(isPremium(rows.slice(0, 2), NOW)).toBe(false)
+  })
+
+  it('no toca las filas que recibe', () => {
+    const rows = [row('active', at(DAY))]
+    const copy = structuredClone(rows)
+    isPremium(rows, NOW)
+    expect(rows).toEqual(copy)
+  })
+})

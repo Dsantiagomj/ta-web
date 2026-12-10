@@ -1,0 +1,45 @@
+// Quién es Premium (ENT-1). Función pura sobre las filas de `member_entitlement`: no lee la
+// base ni el reloj, así que la usan por igual los manejadores de ruta, `/api/me` y las
+// pruebas. Solo la importan rutas dinámicas, nunca una página ISR (AGENTS.md).
+
+/**
+ * Estado de una fila de `member_entitlement`:
+ * - `active`: vigente; sin fecha de fin (concesión manual) o con el fin por llegar.
+ * - `canceled`: la suscripción no se renueva, pero lo pagado dura hasta el fin del periodo.
+ * - `past_due`: la renovación falló; hay gracia unos días tras el fin del periodo.
+ * - `revoked`: corta el acceso al instante (reembolso o retirada manual), quede periodo o no.
+ * Un acceso que se acabó no necesita estado propio: es una fila `active` con el fin pasado.
+ */
+export const ENTITLEMENT_STATUSES = ['active', 'canceled', 'past_due', 'revoked'] as const
+export type EntitlementStatus = (typeof ENTITLEMENT_STATUSES)[number]
+
+/** De dónde viene la fila: concesión manual del panel o el proveedor de pagos. */
+export const ENTITLEMENT_SOURCES = ['manual', 'polar', 'paddle', 'kofi'] as const
+export type EntitlementSource = (typeof ENTITLEMENT_SOURCES)[number]
+
+/** Cuánto sigue siendo Premium quien tiene el cobro fallido, desde el fin del periodo. */
+export const PAST_DUE_GRACE_MS = 3 * 24 * 60 * 60 * 1000
+
+export type Entitlement = {
+  status: EntitlementStatus
+  currentPeriodEnd: Date | null
+}
+
+function grantsAccess({ status, currentPeriodEnd }: Entitlement, now: number): boolean {
+  const end = currentPeriodEnd?.getTime()
+  switch (status) {
+    case 'active':
+      return end === undefined || now < end
+    case 'canceled':
+      return end !== undefined && now < end
+    case 'past_due':
+      return end !== undefined && now < end + PAST_DUE_GRACE_MS
+    case 'revoked':
+      return false
+  }
+}
+
+/** Premium si alguna fila da acceso en `now`; en el instante exacto del fin ya no. */
+export function isPremium(entitlements: readonly Entitlement[], now: Date): boolean {
+  return entitlements.some((entitlement) => grantsAccess(entitlement, now.getTime()))
+}

@@ -19,6 +19,8 @@ import {
   uuid,
 } from '@payloadcms/db-postgres/drizzle/pg-core'
 
+import { ENTITLEMENT_SOURCES, ENTITLEMENT_STATUSES } from './entitlements'
+
 const moment = (name: string) => timestamp(name, { withTimezone: true, precision: 3 })
 
 export const member = pgTable('member', {
@@ -137,6 +139,36 @@ export const memberProgress = pgTable(
   (table) => [primaryKey({ columns: [table.profileId, table.kind, table.key] })],
 )
 
+export const memberEntitlementSource = pgEnum('member_entitlement_source', ENTITLEMENT_SOURCES)
+export const memberEntitlementStatus = pgEnum('member_entitlement_status', ENTITLEMENT_STATUSES)
+
+// ENT-1. Una fila por concesión o suscripción; `isPremium` (entitlements.ts) decide con ellas.
+// `provider_ref` es el id de la suscripción en el proveedor: nulo en una concesión manual.
+// Nada actualiza `updated_at` solo: quien cambia la fila lo pone.
+export const memberEntitlement = pgTable(
+  'member_entitlement',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    memberId: text('member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    source: memberEntitlementSource('source').notNull(),
+    plan: text('plan').notNull(),
+    status: memberEntitlementStatus('status').notNull(),
+    currentPeriodEnd: moment('current_period_end'),
+    providerRef: text('provider_ref'),
+    createdAt: moment('created_at').notNull().defaultNow(),
+    updatedAt: moment('updated_at').notNull().defaultNow(),
+  },
+  (table) => [
+    index('member_entitlement_member_id_idx').on(table.memberId),
+    // El mismo evento del proveedor no crea dos filas; las concesiones manuales no lo tienen.
+    uniqueIndex('member_entitlement_provider_ref_idx')
+      .on(table.source, table.providerRef)
+      .where(sql`${table.providerRef} is not null`),
+  ],
+)
+
 /** Las tablas de miembros por nombre de tabla, como las guarda Payload en `schema.tables`. */
 export const memberTables = {
   member,
@@ -146,11 +178,14 @@ export const memberTables = {
   member_rate_limit: memberRateLimit,
   member_profile: memberProfile,
   member_progress: memberProgress,
+  member_entitlement: memberEntitlement,
 }
 
 /** Los enums de Postgres de esas tablas, por nombre, como los guarda Payload en `schema.enums`. */
 export const memberEnums = {
   member_progress_kind: memberProgressKind,
+  member_entitlement_source: memberEntitlementSource,
+  member_entitlement_status: memberEntitlementStatus,
 }
 
 type SchemaLike = { tables: Record<string, unknown>; enums?: Record<string, unknown> }

@@ -59,6 +59,7 @@ import * as migration_20261209_191407_home_notice from './20261209_191407_home_n
 import * as migration_20261210_133420_member_accounts from './20261210_133420_member_accounts';
 import * as migration_20261210_135455_member_rate_limit from './20261210_135455_member_rate_limit';
 import * as migration_20261210_135641_member_profiles from './20261210_135641_member_profiles';
+import * as migration_20261210_135843_member_entitlements from './20261210_135843_member_entitlements';
 
 export const migrations = [
   {
@@ -364,6 +365,11 @@ export const migrations = [
   {
     up: migration_20261210_135641_member_profiles.up,
     down: migration_20261210_135641_member_profiles.down,
-    name: '20261210_135641_member_profiles'
+    name: '20261210_135641_member_profiles',
+  },
+  {
+    up: migration_20261210_135843_member_entitlements.up,
+    down: migration_20261210_135843_member_entitlements.down,
+    name: '20261210_135843_member_entitlements'
   },
 ];

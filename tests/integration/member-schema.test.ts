@@ -13,6 +13,7 @@ import { startPayload } from './payload'
 const MEMBER_TABLES = [
   'member',
   'member_account',
+  'member_entitlement',
   'member_profile',
   'member_progress',
   'member_rate_limit',
@@ -88,6 +89,17 @@ describe('tablas de miembros', () => {
       'updated_at timestamp with time zone',
       'user_id text',
     ])
+    expect(byTable.member_entitlement).toEqual([
+      'created_at timestamp with time zone',
+      'current_period_end? timestamp with time zone',
+      'id uuid',
+      'member_id text',
+      'plan text',
+      'provider_ref? text',
+      'source USER-DEFINED',
+      'status USER-DEFINED',
+      'updated_at timestamp with time zone',
+    ])
     expect(byTable.member_profile).toEqual([
       'breed_id? integer',
       'created_at timestamp with time zone',
@@ -140,6 +152,7 @@ describe('tablas de miembros', () => {
     expect(has('member_account', 'user_id')).toBe(true)
     expect(has('member_verification', 'identifier')).toBe(true)
     expect(has('member_profile', 'member_id')).toBe(true)
+    expect(has('member_entitlement', 'member_id')).toBe(true)
     expect(
       defs.some(
         (def) =>
@@ -212,6 +225,82 @@ describe('tablas de miembros', () => {
         VALUES (${randomUUID()}, ${key}, 1, ${Date.now()})`),
     ).rejects.toThrow()
     await payload.db.drizzle.execute(sql`DELETE FROM member_rate_limit WHERE key = ${key}`)
+  })
+
+  describe('member_entitlement', () => {
+    async function member() {
+      const id = randomUUID()
+      await payload.db.drizzle.execute(sql`
+        INSERT INTO member (id, name, email)
+        VALUES (${id}, 'Miembro', ${`miembro-${id}@torrentearcano.test`})`)
+      return id
+    }
+
+    function grant(
+      memberId: string,
+      { source = 'manual', status = 'active', ref = null as string | null } = {},
+    ) {
+      return payload.db.drizzle.execute(sql`
+        INSERT INTO member_entitlement (member_id, source, plan, status, provider_ref)
+        VALUES (${memberId}, ${source}::member_entitlement_source, 'premium',
+                ${status}::member_entitlement_status, ${ref})`)
+    }
+
+    it('admite las cuatro fuentes y los cuatro estados, y nada más', async () => {
+      const id = await member()
+      for (const source of ['manual', 'polar', 'paddle', 'kofi']) await grant(id, { source })
+      for (const status of ['active', 'canceled', 'past_due', 'revoked']) {
+        await grant(id, { status })
+      }
+      await expect(grant(id, { source: 'paypal' })).rejects.toThrow()
+      await expect(grant(id, { status: 'expired' })).rejects.toThrow()
+    })
+
+    it('empieza sin fin de periodo ni referencia, con fechas de creación y cambio', async () => {
+      const id = await member()
+      await grant(id)
+
+      const [row] = await rows(sql`
+        SELECT current_period_end, provider_ref, created_at IS NOT NULL AS created,
+               updated_at IS NOT NULL AS updated
+        FROM member_entitlement WHERE member_id = ${id}`)
+
+      expect(row).toEqual({
+        current_period_end: null,
+        provider_ref: null,
+        created: true,
+        updated: true,
+      })
+    })
+
+    it('la referencia del proveedor no se repite dentro de una fuente, pero la ausencia sí', async () => {
+      const [one, two] = [await member(), await member()]
+      const ref = `sub_${randomUUID()}`
+
+      await grant(one, { source: 'polar', ref })
+      await expect(grant(two, { source: 'polar', ref })).rejects.toThrow()
+      await grant(two, { source: 'paddle', ref })
+      await grant(one)
+      await grant(one)
+      await grant(two)
+    })
+
+    it('un miembro puede tener varias filas, y borrarlo las borra', async () => {
+      const id = await member()
+      await grant(id)
+      await grant(id, { source: 'polar', ref: `sub_${randomUUID()}` })
+      const count = () =>
+        rows(sql`SELECT count(*)::int AS n FROM member_entitlement WHERE member_id = ${id}`)
+      expect(await count()).toEqual([{ n: 2 }])
+
+      await payload.db.drizzle.execute(sql`DELETE FROM member WHERE id = ${id}`)
+
+      expect(await count()).toEqual([{ n: 0 }])
+    })
+
+    it('no admite una fila sin miembro', async () => {
+      await expect(grant(randomUUID())).rejects.toThrow()
+    })
   })
 
   it('Payload las conoce, así que el push de desarrollo no las borra', () => {
