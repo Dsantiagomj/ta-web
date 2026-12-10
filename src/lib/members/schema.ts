@@ -3,7 +3,15 @@
 // claves de cada tabla son los nombres de campo de Better Auth; las columnas van en
 // snake_case. Payload las recibe en `afterSchemaInit` (ver `withMemberTables`), así que el
 // push de desarrollo y `pnpm migrate:create` las conocen y no proponen borrarlas.
-import { boolean, index, pgTable, text, timestamp } from '@payloadcms/db-postgres/drizzle/pg-core'
+import {
+  bigint,
+  boolean,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+} from '@payloadcms/db-postgres/drizzle/pg-core'
 
 const moment = (name: string) => timestamp(name, { withTimezone: true, precision: 3 })
 
@@ -69,12 +77,22 @@ export const memberVerification = pgTable(
   (table) => [index('member_verification_identifier_idx').on(table.identifier)],
 )
 
+// El modelo `rateLimit` de Better Auth con `rateLimit.storage: 'database'` (AUTH-3 lo
+// enciende): una fila por clave (ruta + IP o correo), con el contador y el último intento.
+export const memberRateLimit = pgTable('member_rate_limit', {
+  id: text('id').primaryKey(),
+  key: text('key').notNull().unique(),
+  count: integer('count').notNull(),
+  lastRequest: bigint('last_request', { mode: 'number' }).notNull(),
+})
+
 /** Las tablas de miembros por nombre de tabla, como las guarda Payload en `schema.tables`. */
 export const memberTables = {
   member,
   member_session: memberSession,
   member_account: memberAccount,
   member_verification: memberVerification,
+  member_rate_limit: memberRateLimit,
 }
 
 type SchemaInitArgs<Schema extends { tables: Record<string, unknown> }> = { schema: Schema }

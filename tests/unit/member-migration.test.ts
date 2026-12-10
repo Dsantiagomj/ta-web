@@ -27,25 +27,33 @@ function tablesTouched(statements: string): string[] {
   return [...statements.matchAll(pattern)].map((match) => match[1]!)
 }
 
-const MEMBER_MIGRATION = migrations.find((entry) => entry.name.endsWith('_member_accounts'))
+// Toda migración de miembros (`<fecha>_member_*`) se comprueba igual.
+const MEMBER_MIGRATIONS = migrations.filter((entry) => entry.name.includes('_member_'))
 
-describe('migración de las cuentas de miembros', () => {
-  it('existe', () => {
-    expect(MEMBER_MIGRATION?.name).toBeDefined()
-  })
+function migrationNamed(suffix: string) {
+  const migration = MEMBER_MIGRATIONS.find((entry) => entry.name.endsWith(`_${suffix}`))
+  if (!migration) throw new Error(`No existe la migración *_${suffix}`)
+  return migration
+}
 
+describe.each([
+  ['member_accounts', ['member', 'member_session', 'member_account', 'member_verification']],
+  ['member_rate_limit', ['member_rate_limit']],
+] as const)('migración %s', (suffix, created) => {
   it.each(['up', 'down'] as const)('%s solo toca tablas member*', async (step) => {
-    const statements = await statementsOf(step, MEMBER_MIGRATION!.name)
-    const tables = tablesTouched(statements)
+    const tables = tablesTouched(await statementsOf(step, migrationNamed(suffix).name))
 
     expect(tables.length).toBeGreaterThan(0)
     expect(tables.filter((table) => !table.startsWith('member'))).toEqual([])
   })
 
-  it('down borra las cuatro tablas', async () => {
-    const statements = await statementsOf('down', MEMBER_MIGRATION!.name)
-    for (const table of ['member', 'member_session', 'member_account', 'member_verification']) {
-      expect(statements).toMatch(new RegExp(`DROP TABLE[^;]*"${table}"`))
+  it('up crea sus tablas y down las borra', async () => {
+    const name = migrationNamed(suffix).name
+    const up = await statementsOf('up', name)
+    const down = await statementsOf('down', name)
+    for (const table of created) {
+      expect(up).toMatch(new RegExp(`CREATE TABLE[^;]*"${table}"`))
+      expect(down).toMatch(new RegExp(`DROP TABLE[^;]*"${table}"`))
     }
   })
 })

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 import { sql } from '@payloadcms/db-postgres'
+import { getAuthTables } from 'better-auth/db'
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -9,7 +10,13 @@ import { startPayload } from './payload'
 // Las cuentas de miembros (Better Auth) viven en tablas propias con prefijo `member`, no en
 // colecciones de Payload. Payload tiene que conocerlas (si no, el push de desarrollo propone
 // borrarlas) y `pnpm migrate` tiene que crearlas en una base vacía.
-const MEMBER_TABLES = ['member', 'member_account', 'member_session', 'member_verification']
+const MEMBER_TABLES = [
+  'member',
+  'member_account',
+  'member_rate_limit',
+  'member_session',
+  'member_verification',
+]
 
 type Row = Record<string, unknown>
 
@@ -79,6 +86,12 @@ describe('tablas de miembros', () => {
       'updated_at timestamp with time zone',
       'user_id text',
     ])
+    expect(byTable.member_rate_limit).toEqual([
+      'count integer',
+      'id text',
+      'key text',
+      'last_request bigint',
+    ])
     expect(byTable.member_verification).toEqual([
       'created_at timestamp with time zone',
       'expires_at timestamp with time zone',
@@ -142,6 +155,35 @@ describe('tablas de miembros', () => {
       SELECT (SELECT count(*) FROM member_session WHERE user_id = ${id})::int AS sessions,
              (SELECT count(*) FROM member_account WHERE user_id = ${id})::int AS accounts`)
     expect(left).toEqual([{ sessions: 0, accounts: 0 }])
+  })
+
+  it('el límite de peticiones tiene los campos que Better Auth guarda en la base', async () => {
+    // `rateLimit.storage: 'database'` (AUTH-3) escribe el modelo `rateLimit`; cada campo suyo,
+    // en snake_case, tiene que ser una columna de `member_rate_limit`.
+    const model = getAuthTables({
+      rateLimit: { storage: 'database', modelName: 'member_rate_limit' },
+    }).rateLimit
+    const columns = (
+      await rows(sql`
+        SELECT column_name FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'member_rate_limit'`)
+    ).map((column) => String(column.column_name))
+    for (const field of Object.keys(model!.fields)) {
+      expect(columns, field).toContain(
+        field.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`),
+      )
+    }
+
+    const key = `ip:${randomUUID()}`
+    await payload.db.drizzle.execute(sql`
+      INSERT INTO member_rate_limit (id, key, count, last_request)
+      VALUES (${randomUUID()}, ${key}, 1, ${Date.now()})`)
+    await expect(
+      payload.db.drizzle.execute(sql`
+        INSERT INTO member_rate_limit (id, key, count, last_request)
+        VALUES (${randomUUID()}, ${key}, 1, ${Date.now()})`),
+    ).rejects.toThrow()
+    await payload.db.drizzle.execute(sql`DELETE FROM member_rate_limit WHERE key = ${key}`)
   })
 
   it('Payload las conoce, así que el push de desarrollo no las borra', () => {
