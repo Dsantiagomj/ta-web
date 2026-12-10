@@ -3,7 +3,8 @@
 // ./store.ts). Así una clave desmarcada en la copia nueva no vuelve a salir marcada por la antigua.
 // En un empate gana lo marcado (los cambios que el motor apunta solo, como los pasos `auto`, caen
 // en la misma hora que su borrado) y, entre dos marcadas, la de texto mayor, para que el orden de
-// las copias no cambie el resultado.
+// las copias no cambie el resultado. El servidor usa esta misma mezcla, tras
+// `clampFutureTimes`.
 import { GONE_KINDS, ownEntry as own, putEntry as put, type GoneKind, type Progress } from './store'
 
 interface Candidate<T> {
@@ -83,5 +84,49 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     souls: souls.live,
     migrated,
     ...(GONE_KINDS.some((kind) => Object.keys(gone[kind]).length > 0) && { gone }),
+  }
+}
+
+/** Cuánto puede adelantarse el reloj de un navegador antes de que el servidor lo corrija. */
+export const MAX_CLOCK_SKEW_MS = 5 * 60_000
+
+/**
+ * La copia con las horas de más de `MAX_CLOCK_SKEW_MS` en el futuro traídas a `now`, marcas de
+ * borrado incluidas. El servidor la aplica a lo que recibe antes de mezclarlo: un reloj
+ * adelantado no puede dejar una clave ganando todas las mezclas siguientes. No cambia la copia.
+ */
+export function clampFutureTimes(progress: Progress, now: number): Progress {
+  const limit = now + MAX_CLOCK_SKEW_MS
+  const clampTime = (at: number) => (at > limit ? now : at)
+  const times = (map: Record<string, number>) => {
+    const out: Record<string, number> = {}
+    for (const [key, at] of Object.entries(map)) put(out, key, clampTime(at))
+    return out
+  }
+  const entries = <T extends { at: number }>(map: Record<string, T>) => {
+    const out: Record<string, T> = {}
+    for (const [key, entry] of Object.entries(map)) {
+      put(out, key, entry.at > limit ? { ...entry, at: now } : entry)
+    }
+    return out
+  }
+  const { gone } = progress
+  return {
+    v: 1,
+    quests: entries(progress.quests),
+    steps: entries(progress.steps),
+    prereqs: times(progress.prereqs),
+    owned: times(progress.owned),
+    souls: times(progress.souls),
+    migrated: times(progress.migrated),
+    ...(gone && {
+      gone: {
+        quests: times(gone.quests),
+        steps: times(gone.steps),
+        prereqs: times(gone.prereqs),
+        owned: times(gone.owned),
+        souls: times(gone.souls),
+      },
+    }),
   }
 }
