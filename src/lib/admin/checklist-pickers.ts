@@ -4,6 +4,7 @@
 // (identificadores y el índice desde 0). Sin React: lo usan StepRefField.tsx y
 // StopObjectiveField.tsx en src/components/admin/.
 import { objectiveText } from '../checklists/objective-text'
+import { perFormState } from './per-form-state'
 import { outlineRows } from './step-outline'
 import { panelStrings } from './strings'
 
@@ -32,9 +33,11 @@ export const stepOptions = (fields: FormFields): Option[] =>
 
 /**
  * Los pasos como texto: el selector se suscribe a esto y no a todo el formulario, así que solo se
- * vuelve a pintar si cambia un paso.
+ * vuelve a pintar si cambia un paso. Se calcula una vez por estado para todos los selectores.
  */
-export const stepsSignature = (fields: FormFields) => JSON.stringify(stepOptions(fields))
+export const stepsSignature = perFormState((fields: FormFields) =>
+  JSON.stringify(stepOptions(fields)),
+)
 
 /**
  * Las opciones de un campo de pasos: todos menos el suyo. Un identificador elegido que ya no es
