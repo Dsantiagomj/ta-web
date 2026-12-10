@@ -38,10 +38,7 @@ export async function beforeSignOut(deps: SignOutDeps = {}): Promise<boolean> {
   // Con el diálogo de importar sin contestar, lo de este navegador no está en la cuenta: salir
   // no lo borra (se ofrecerá otra vez al entrar).
   if (readState(storage).pending) return true
-  const sync =
-    deps.sync ??
-    activeSync() ??
-    createPageSync(storage)
+  const sync = deps.sync ?? activeSync() ?? createPageSync(storage)
 
   // Lo marcado sin sincronizador (sin red al cargar, sesión caducada) también tiene que salir
   // antes de borrar: si no, la cola vacía diría que el servidor ya lo tiene.
