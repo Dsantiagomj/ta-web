@@ -453,7 +453,6 @@ export const panelStrings = {
     premium: 'Premium',
     free: 'Sin Premium',
     noEntitlements: 'Todavía no tiene ningún Premium.',
-    entitlementsTitle: 'Su Premium',
     sources: { manual: 'Manual', polar: 'Polar', paddle: 'Paddle', kofi: 'Ko-fi' },
     statuses: {
       active: 'Vigente',
@@ -462,6 +461,8 @@ export const panelStrings = {
       revoked: 'Revocado',
     },
     until: (date: string) => `hasta el ${date}`,
+    /** Un Premium quitado: su fecha ya no es hasta cuándo dura, sino hasta cuándo iba a durar. */
+    wasUntil: (date: string) => `iba hasta el ${date}`,
     noEnd: 'sin fecha de fin',
     untilLabel: 'Premium hasta',
     untilHelp: 'Hasta el final de ese día, hora de Colombia.',

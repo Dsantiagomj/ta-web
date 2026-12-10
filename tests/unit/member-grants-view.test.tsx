@@ -118,6 +118,41 @@ describe('MembersView', () => {
     expect(template.props.viewType).toBe('members')
   })
 
+  it('un Premium quitado dice hasta cuándo iba, y la lista no lleva el título «Su Premium»', async () => {
+    const end = new Date('2027-01-15T04:59:59.999Z')
+    grants.searchMembers.mockResolvedValue([
+      {
+        id: 'm1',
+        name: 'Ana',
+        email: 'ana@example.com',
+        premium: true,
+        entitlements: [
+          {
+            id: 'e1',
+            source: 'manual',
+            plan: 'beta',
+            status: 'active',
+            currentPeriodEnd: end,
+            active: true,
+          },
+          {
+            id: 'e2',
+            source: 'manual',
+            plan: 'beta',
+            status: 'revoked',
+            currentPeriodEnd: end,
+            active: false,
+          },
+        ],
+      },
+    ])
+    const html = renderToStaticMarkup(await MembersView(props({ searchParams: { q: 'ana' } })))
+    expect(html).not.toContain('Su Premium')
+    expect(html).toMatch(/Vigente, hasta el /)
+    expect(html).toMatch(/Revocado, iba hasta el /)
+    expect(html).not.toMatch(/Revocado, hasta el /)
+  })
+
   it('sin resultados lo dice, y un aviso desconocido de la dirección no se pinta', async () => {
     const html = renderToStaticMarkup(
       await MembersView(props({ searchParams: { q: 'nadie', notice: '<script>x</script>' } })),

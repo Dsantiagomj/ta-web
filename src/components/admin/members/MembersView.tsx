@@ -96,6 +96,13 @@ export async function MembersView({ initPageResult, params, searchParams }: Admi
   )
 }
 
+/** El fin de un Premium en palabras: uno quitado dice hasta cuándo iba, no hasta cuándo dura. */
+function entitlementEnd(entitlement: MemberSummary['entitlements'][number]): string {
+  if (!entitlement.currentPeriodEnd) return t.noEnd
+  const day = formatDay(entitlement.currentPeriodEnd)
+  return entitlement.status === 'revoked' ? t.wasUntil(day) : t.until(day)
+}
+
 function MemberCard({ found, query }: { found: MemberSummary; query: string }) {
   return (
     <li className="ta-members__card">
@@ -109,15 +116,11 @@ function MemberCard({ found, query }: { found: MemberSummary; query: string }) {
         <p>{t.noEntitlements}</p>
       ) : (
         <>
-          <h3>{t.entitlementsTitle}</h3>
           <ul>
             {found.entitlements.map((entitlement) => (
               <li key={entitlement.id}>
                 {t.sources[entitlement.source]} · {entitlement.plan} ·{' '}
-                {t.statuses[entitlement.status]},{' '}
-                {entitlement.currentPeriodEnd
-                  ? t.until(formatDay(entitlement.currentPeriodEnd))
-                  : t.noEnd}
+                {t.statuses[entitlement.status]}, {entitlementEnd(entitlement)}
                 {entitlement.source === 'manual' && entitlement.active && (
                   <form action={revokePremiumAction}>
                     <input type="hidden" name="entitlementId" value={entitlement.id} />
