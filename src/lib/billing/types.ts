@@ -12,7 +12,12 @@ export type CheckoutInput = {
   memberId: string
   /** Id del producto (Polar) o del precio (Paddle), de la configuración. */
   priceId: string
-  successUrl: string
+  /**
+   * Adónde vuelve el miembro tras pagar. Solo Polar lo usa (va en la petición). Paddle no lo
+   * recibe: su API de transacciones no tiene ese campo y la vuelta la pone Paddle.js donde se
+   * abre el pago (PAY-2). Por eso es opcional: quien lo pase con Paddle sabe que no viaja.
+   */
+  successUrl?: string
 }
 
 export type PortalInput = {

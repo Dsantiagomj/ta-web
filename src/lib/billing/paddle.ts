@@ -58,7 +58,7 @@ export function createPaddleAdapter(config: PaddleConfig): BillingAdapter {
     provider: 'paddle',
 
     async createCheckout({ memberId, priceId }) {
-      // La página de éxito de Paddle se configura en el panel del proveedor, no por petición.
+      // Sin successUrl: la API de Paddle no tiene campo de vuelta; lo pone Paddle.js (types.ts).
       const response = asObject(
         await requestJson('paddle', fetchImpl, `${base}/transactions`, {
           method: 'POST',

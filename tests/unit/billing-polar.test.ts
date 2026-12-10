@@ -341,6 +341,16 @@ describe('polar peticiones', () => {
     })
   })
 
+  it('createCheckout sin successUrl no manda success_url', async () => {
+    const fetchImpl = vi.fn(async () => json({ url: 'https://sandbox.polar.sh/c/2' }, 201))
+    await adapter(fetchImpl as unknown as typeof fetch).createCheckout({
+      memberId: 'member-7',
+      priceId: 'prod_1',
+    })
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]
+    expect(JSON.parse(init.body as string)).not.toHaveProperty('success_url')
+  })
+
   it('portalUrl pide una sesión de cliente por el id del miembro', async () => {
     const fetchImpl = vi.fn(async () => json({ customer_portal_url: 'https://portal.test/p' }, 201))
     const result = await adapter(fetchImpl as unknown as typeof fetch).portalUrl({

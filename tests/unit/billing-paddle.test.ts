@@ -251,7 +251,8 @@ describe('paddle peticiones', () => {
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 
-  it('createCheckout crea una transacción con el precio y el miembro', async () => {
+  // successUrl no viaja: la API de transacciones de Paddle no tiene campo de vuelta (types.ts).
+  it('createCheckout crea una transacción con el precio y el miembro, sin successUrl', async () => {
     const fetchImpl = vi.fn(async () =>
       json({ data: { checkout: { url: 'https://pay.test/c/1' } } }, 201),
     )
@@ -264,10 +265,12 @@ describe('paddle peticiones', () => {
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]
     expect(url).toBe('https://sandbox-api.paddle.com/transactions')
     expect((init.headers as Record<string, string>).authorization).toBe('Bearer paddle_key')
-    expect(JSON.parse(init.body as string)).toEqual({
+    const body = JSON.parse(init.body as string)
+    expect(body).toEqual({
       items: [{ price_id: 'pri_1', quantity: 1 }],
       custom_data: { memberId: 'member-7' },
     })
+    expect(JSON.stringify(body)).not.toContain('https://x.test/ok')
   })
 
   it('portalUrl necesita el cliente de Paddle y devuelve el enlace general', async () => {
