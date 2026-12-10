@@ -5,10 +5,11 @@ import {
   writeFileSync,
   existsSync,
   readdirSync,
+  rmSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it } from 'vitest'
 
 // ENT-3 / S11. Las páginas ISR nunca leen la sesión ni los derechos del miembro: el mismo
 // HTML para todos. Esta guarda recorre el grafo de imports locales de cada módulo de ruta
@@ -113,8 +114,15 @@ export function findIsrViolations(src: string): string[] {
   return violations
 }
 
+// Los árboles de prueba van al directorio temporal del sistema y se borran al terminar.
+const fixtures: string[] = []
+afterAll(() => {
+  for (const dir of fixtures) rmSync(dir, { recursive: true, force: true })
+})
+
 function fixture(files: Record<string, string>): string {
   const src = mkdtempSync(path.join(tmpdir(), 'isr-guard-'))
+  fixtures.push(src)
   for (const [name, content] of Object.entries(files)) {
     const full = path.join(src, name)
     mkdirSync(path.dirname(full), { recursive: true })
