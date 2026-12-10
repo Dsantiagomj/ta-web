@@ -1,12 +1,16 @@
 // Better Auth para las cuentas de miembros, sobre la instancia de Drizzle de Payload (un solo
 // pool de Postgres) y las tablas de ./schema.ts. Solo lo importan rutas dinámicas: una página
 // ISR nunca lee la sesión (AGENTS.md, Members and progress; docs/legacy/security.md).
+import { createHmac } from 'node:crypto'
+
 import { betterAuth, type BetterAuthOptions, type BetterAuthPlugin } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
+import { captcha, haveIBeenPwned } from 'better-auth/plugins'
 import { getPayload } from 'payload'
 
 import config from '@payload-config'
 
+import { sendMemberEmail } from './email'
 import { memberProfile, memberTables } from './schema'
 
 type Env = Record<string, string | undefined>
@@ -14,6 +18,7 @@ type Drizzle = Awaited<ReturnType<typeof getPayload>>['db']['drizzle']
 
 /** El nombre de la cookie de sesión; con https sale como `__Secure-ta-session`. */
 export const MEMBER_SESSION_COOKIE = 'ta-session'
+const MEMBER_COOKIE_PREFIX = 'ta-'
 /** 30 días; cada día de uso la sesión se alarga otros 30. */
 export const SESSION_EXPIRES_IN_SECONDS = 30 * 24 * 60 * 60
 const SESSION_UPDATE_AGE_SECONDS = 24 * 60 * 60
@@ -24,6 +29,15 @@ export const SESSION_COOKIE_CACHE_SECONDS = 5 * 60
 export const DEFAULT_PROFILE_NAME = 'Principal'
 
 const MIN_SECRET_LENGTH = 32
+const MIN_PASSWORD_LENGTH = 10
+
+// Límites de uso (docs/legacy/security.md, «Credential stuffing»): ventana en segundos.
+const SIGN_IN_LIMIT = { window: 60, max: 5 } as const
+const SIGN_UP_LIMIT = { window: 10 * 60, max: 3 } as const
+/** Por correo: lo aplica `resetEmailLimit`, que Better Auth no sabe hacer. */
+const RESET_EMAIL_LIMIT = { window: 60 * 60, max: 3 } as const
+/** Por IP, más ancho: solo frena a quien prueba muchos correos desde un sitio. */
+const RESET_IP_LIMIT = { window: 60 * 60, max: 10 } as const
 
 function secretFrom(env: Env): string | undefined {
   const secret = env.BETTER_AUTH_SECRET?.trim() || undefined
@@ -35,13 +49,49 @@ function secretFrom(env: Env): string | undefined {
   return secret
 }
 
-/** Las opciones que no dependen de la base. Aún sin métodos de entrada (AUTH-3 en adelante). */
+/** Better Auth manda un enlace de cambio de correo por el mismo callback que el de registro. */
+function isChangeEmail(request: Request | undefined): boolean {
+  if (!request) return false
+  return new URL(request.url).pathname.endsWith('/change-email')
+}
+
+/** Las opciones que no dependen de la base. */
 export function memberAuthOptions(env: Env) {
   return {
     secret: secretFrom(env),
     baseURL: env.BETTER_AUTH_URL?.trim() || env.NEXT_PUBLIC_SITE_URL?.trim() || undefined,
     basePath: '/api/auth',
-    user: { modelName: 'member' },
+    user: {
+      modelName: 'member',
+      // Sin `sendChangeEmailConfirmation` (aviso al correo viejo) Better Auth manda el enlace
+      // al correo nuevo, y el cambio no se aplica hasta abrirlo. Sin
+      // `updateEmailWithoutVerification` nunca cambia el correo sin verificar.
+      changeEmail: { enabled: true },
+    },
+    emailAndPassword: {
+      enabled: true,
+      // Sin correo verificado no hay sesión, y registrarse tampoco abre una.
+      requireEmailVerification: true,
+      autoSignIn: false,
+      minPasswordLength: MIN_PASSWORD_LENGTH,
+      // Restablecer la clave cierra todas las sesiones: quien la robó deja de entrar.
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user, url }) => {
+        await sendMemberEmail({ to: user.email, kind: 'reset', url })
+      },
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      // Quien acierta la clave de una cuenta sin verificar recibe un enlace nuevo.
+      sendOnSignIn: true,
+      sendVerificationEmail: async ({ user, url }, request) => {
+        await sendMemberEmail({
+          to: user.email,
+          kind: isChangeEmail(request) ? 'change-email' : 'verification',
+          url,
+        })
+      },
+    },
     session: {
       modelName: 'member_session',
       expiresIn: SESSION_EXPIRES_IN_SECONDS,
@@ -50,10 +100,28 @@ export function memberAuthOptions(env: Env) {
     },
     account: { modelName: 'member_account' },
     verification: { modelName: 'member_verification' },
+    // En la base y encendidos en todos los entornos (Better Auth los apaga fuera de
+    // producción). La clave de cada contador es IP + ruta; el límite por correo del reinicio
+    // está en `resetEmailLimit`.
+    rateLimit: {
+      enabled: true,
+      storage: 'database',
+      modelName: 'member_rate_limit',
+      customRules: {
+        '/sign-in/email': SIGN_IN_LIMIT,
+        '/sign-up/email': SIGN_UP_LIMIT,
+        '/request-password-reset': RESET_IP_LIMIT,
+      },
+    },
     advanced: {
       // Sin `domain`: la cookie es solo de este host. HttpOnly y SameSite=Lax son los valores
       // de Better Auth; Secure (y el prefijo __Secure-) llegan solos con un origen https.
-      cookies: { session_token: { name: MEMBER_SESSION_COOKIE } },
+      // Las auxiliares de Better Auth también viven en la familia `ta-`.
+      cookies: {
+        session_token: { name: MEMBER_SESSION_COOKIE },
+        session_data: { name: `${MEMBER_COOKIE_PREFIX}session-data` },
+        dont_remember: { name: `${MEMBER_COOKIE_PREFIX}dont-remember` },
+      },
       // Cloudflare pone cf-connecting-ip con la IP del visitante y pisa la que mande el
       // cliente. x-forwarded-for, la de Better Auth por defecto, trae varias direcciones
       // detrás de Cloudflare y Railway, y Better Auth la descartaría.
@@ -64,6 +132,134 @@ export function memberAuthOptions(env: Env) {
       disableCSRFCheck: false,
     },
   } satisfies BetterAuthOptions
+}
+
+/**
+ * Límite de peticiones de reinicio por correo (3 por hora). El límite de Better Auth cuenta
+ * por IP y ruta y no ve el cuerpo, así que se hace aquí, en la misma tabla. Cuenta igual si
+ * el correo existe o no, y guarda un HMAC del correo, no el correo.
+ */
+function resetEmailLimit(): BetterAuthPlugin {
+  return {
+    id: 'member-reset-limit',
+    onRequest: async (request, ctx) => {
+      if (request.method !== 'POST') return
+      const basePath = (ctx.options.basePath ?? '/api/auth').replace(/\/$/, '')
+      const path = new URL(request.url).pathname.replace(/\/$/, '')
+      if (path !== `${basePath}/request-password-reset`) return
+
+      const body: unknown = await request
+        .clone()
+        .json()
+        .catch(() => undefined)
+      const email =
+        typeof (body as { email?: unknown } | undefined)?.email === 'string'
+          ? (body as { email: string }).email.trim().toLowerCase()
+          : ''
+      // Sin correo la petición no llega a nada: Better Auth contesta el 400 de siempre.
+      if (!email) return
+
+      const key = `reset-email:${createHmac('sha256', ctx.secret).update(email).digest('hex')}`
+      const retryAfter = await consumeLimit(ctx.adapter, key, RESET_EMAIL_LIMIT)
+      if (retryAfter === null) return
+      return {
+        response: Response.json(
+          { message: 'Too many requests. Please try again later.' },
+          { status: 429, headers: { 'X-Retry-After': String(retryAfter) } },
+        ),
+      }
+    },
+  }
+}
+
+type Adapter = Parameters<NonNullable<BetterAuthPlugin['onRequest']>>[1]['adapter']
+
+/** Cuenta una petición en `member_rate_limit`; devuelve los segundos de espera si se pasó. */
+async function consumeLimit(
+  db: Adapter,
+  key: string,
+  rule: { window: number; max: number },
+): Promise<number | null> {
+  const model = 'rateLimit'
+  const windowMs = rule.window * 1000
+  const read = async () => {
+    const row = (
+      await db.findMany<{ count: number; lastRequest: number | string }>({
+        model,
+        where: [{ field: 'key', value: key }],
+      })
+    )[0]
+    return row ? { ...row, lastRequest: Number(row.lastRequest) } : undefined
+  }
+
+  for (;;) {
+    const now = Date.now()
+    const row = await read()
+    if (!row) {
+      try {
+        await db.create({ model, data: { key, count: 1, lastRequest: now } })
+        return null
+      } catch (error) {
+        // Otra petición creó la fila a la vez: se cuenta contra la suya.
+        if (!(await read())) throw error
+        continue
+      }
+    }
+    if (now - row.lastRequest >= windowMs) {
+      const reset = await db.incrementOne({
+        model,
+        where: [
+          { field: 'key', value: key },
+          { field: 'lastRequest', operator: 'lte', value: row.lastRequest },
+        ],
+        increment: {},
+        set: { count: 1, lastRequest: now },
+      })
+      if (reset) return null
+      continue
+    }
+    const counted = await db.incrementOne({
+      model,
+      where: [
+        { field: 'key', value: key },
+        { field: 'lastRequest', operator: 'gt', value: now - windowMs },
+        { field: 'count', operator: 'lt', value: rule.max },
+      ],
+      increment: { count: 1 },
+      set: { lastRequest: now },
+    })
+    if (counted) return null
+    const fresh = await read()
+    if (!fresh || now - fresh.lastRequest >= windowMs) continue
+    return Math.ceil((fresh.lastRequest + windowMs - now) / 1000)
+  }
+}
+
+/**
+ * Los plugins de la app: claves filtradas (solo viajan 5 caracteres del hash), Turnstile en
+ * el registro y la petición de reinicio, y el límite del reinicio por correo. Turnstile va
+ * antes que el límite: quien no resuelve el desafío no gasta los intentos de otro correo.
+ */
+export function memberAuthPlugins(env: Env): BetterAuthPlugin[] {
+  const turnstileSecret = env.TURNSTILE_SECRET_KEY?.trim() || undefined
+  if (!turnstileSecret && env.NODE_ENV === 'production') {
+    throw new Error('TURNSTILE_SECRET_KEY falta (Cloudflare Turnstile, widget del sitio)')
+  }
+  return [
+    haveIBeenPwned(),
+    // Sin secreto (solo fuera de producción) no hay Turnstile: el registro de desarrollo
+    // no necesita una clave de Cloudflare.
+    ...(turnstileSecret
+      ? [
+          captcha({
+            provider: 'cloudflare-turnstile',
+            secretKey: turnstileSecret,
+            endpoints: ['/sign-up/email', '/request-password-reset'],
+          }),
+        ]
+      : []),
+    resetEmailLimit(),
+  ]
 }
 
 /**
@@ -94,7 +290,7 @@ export function createMemberAuth<Plugins extends BetterAuthPlugin[] = []>(
     ...memberAuthOptions(env),
     database: drizzleAdapter(db, { provider: 'pg', schema: memberTables }),
     databaseHooks: memberDatabaseHooks(db),
-    plugins: plugins ?? ([] as unknown as Plugins),
+    plugins: [...memberAuthPlugins(env), ...(plugins ?? [])] as unknown as Plugins,
   })
 }
 

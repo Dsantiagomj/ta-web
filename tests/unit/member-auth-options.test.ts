@@ -2,7 +2,7 @@ import type { BetterAuthOptions } from 'better-auth'
 import { describe, expect, it } from 'vitest'
 
 import { membersEnabled } from '@/lib/members/flags'
-import { memberAuthOptions } from '@/lib/members/auth'
+import { memberAuthOptions, memberAuthPlugins } from '@/lib/members/auth'
 
 // Las opciones de Better Auth que no dependen de la base: de dónde salen el secreto y el
 // origen, qué cabecera da la IP del visitante y qué pasa si falta el secreto en producción.
@@ -39,10 +39,72 @@ describe('memberAuthOptions', () => {
     )
   })
 
-  it('no activa ningún método de entrada todavía', () => {
+  it('activa correo y clave: mínimo 10 caracteres, correo verificado y sin entrar al registrarse', () => {
     const options: BetterAuthOptions = memberAuthOptions({ BETTER_AUTH_SECRET: secret })
-    expect(options.emailAndPassword?.enabled ?? false).toBe(false)
+    expect(options.emailAndPassword).toMatchObject({
+      enabled: true,
+      requireEmailVerification: true,
+      minPasswordLength: 10,
+      autoSignIn: false,
+      revokeSessionsOnPasswordReset: true,
+    })
+    expect(options.emailVerification).toMatchObject({ sendOnSignUp: true, sendOnSignIn: true })
     expect(options.socialProviders ?? {}).toEqual({})
+  })
+
+  it('cambiar de correo se confirma en el correo nuevo, sin saltarse la verificación', () => {
+    const { user } = memberAuthOptions({ BETTER_AUTH_SECRET: secret })
+    expect(user.changeEmail.enabled).toBe(true)
+    // Con un aviso al correo viejo, Better Auth mandaría el enlace allí y no al nuevo.
+    expect(user.changeEmail).not.toHaveProperty('sendChangeEmailConfirmation')
+    expect(user.changeEmail).not.toHaveProperty('updateEmailWithoutVerification')
+  })
+
+  it('los límites de uso van a la tabla member_rate_limit, encendidos en todos los entornos', () => {
+    const { rateLimit } = memberAuthOptions({ BETTER_AUTH_SECRET: secret })
+    expect(rateLimit).toMatchObject({
+      enabled: true,
+      storage: 'database',
+      modelName: 'member_rate_limit',
+    })
+    expect(rateLimit.customRules['/sign-in/email']).toEqual({ window: 60, max: 5 })
+    expect(rateLimit.customRules['/sign-up/email']).toEqual({ window: 10 * 60, max: 3 })
+  })
+
+  it('las cookies auxiliares de Better Auth entran en la familia ta-', () => {
+    const { cookies } = memberAuthOptions({ BETTER_AUTH_SECRET: secret }).advanced
+    expect(cookies.session_token.name).toBe('ta-session')
+    expect(cookies.session_data.name).toBe('ta-session-data')
+    expect(cookies.dont_remember.name).toBe('ta-dont-remember')
+  })
+})
+
+describe('memberAuthPlugins', () => {
+  const secret = 'a'.repeat(32)
+  const ids = (env: Record<string, string>) => memberAuthPlugins(env).map((plugin) => plugin.id)
+
+  it('lleva la comprobación de claves filtradas, el límite del reinicio por correo y Turnstile', () => {
+    expect(ids({ BETTER_AUTH_SECRET: secret, TURNSTILE_SECRET_KEY: 'x' })).toEqual([
+      'have-i-been-pwned',
+      'captcha',
+      'member-reset-limit',
+    ])
+  })
+
+  it('Turnstile cubre el registro y la petición de reinicio, y nada más', () => {
+    const captcha = memberAuthPlugins({ TURNSTILE_SECRET_KEY: 'x' }).find(
+      (plugin) => plugin.id === 'captcha',
+    )
+    expect(captcha?.options).toMatchObject({
+      provider: 'cloudflare-turnstile',
+      secretKey: 'x',
+      endpoints: ['/sign-up/email', '/request-password-reset'],
+    })
+  })
+
+  it('sin TURNSTILE_SECRET_KEY: en producción falla, fuera de ella no hay Turnstile', () => {
+    expect(() => memberAuthPlugins({ NODE_ENV: 'production' })).toThrow(/TURNSTILE_SECRET_KEY/)
+    expect(ids({ NODE_ENV: 'development' })).not.toContain('captcha')
   })
 })
 
