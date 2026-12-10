@@ -253,6 +253,24 @@ export function legalLinks(pages: PageNavItem[] = []): NavLink[] {
   }))
 }
 
+/** El slug de la página de términos en la colección pages, cuando exista (LEGAL-2). */
+export const TERMS_SLUG = 'terminos'
+
+/**
+ * Los dos enlaces de la línea de aceptación del registro: la privacidad como en el pie
+ * (legalLinks) y los términos solo si su página tiene enlace; sin ella, null.
+ */
+export function signUpLegalLinks(pages: PageNavItem[] = []): {
+  privacyHref: string
+  termsHref: string | null
+} {
+  const privacy = LEGAL_PAGES.findIndex((page) => page.slug === 'politica-de-privacidad')
+  return {
+    privacyHref: legalLinks(pages)[privacy].href,
+    termsHref: pages.find((page) => page.slug === TERMS_SLUG)?.href ?? null,
+  }
+}
+
 /** Los enlaces legales sin leer la colección: el catálogo /sistema. */
 export const LEGAL_LINKS: NavLink[] = legalLinks()
 

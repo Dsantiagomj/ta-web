@@ -19,4 +19,12 @@ export const accountStrings = {
     lapsed: { label: 'Volver a Premium', href: '/premium' },
   },
   signOut: 'Cerrar sesión',
+  /** La línea de aceptación del registro (DESIGN.md, Sign-up form); los trozos enlazados van aparte. */
+  consent: {
+    before: 'Tengo al menos 14 años y acepto ',
+    terms: 'los términos',
+    between: ' y ',
+    privacy: 'la política de privacidad',
+    after: '.',
+  },
 } as const
