@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import config from '../../playwright.config'
 
@@ -39,5 +39,29 @@ describe('proyectos de Playwright', () => {
 
   it('el resto sigue en paralelo', () => {
     expect(projectsOf('movimiento.spec.ts').map((project) => project.workers)).toEqual([undefined])
+  })
+})
+
+// El smoke (`pnpm test:smoke`) corre las pruebas @smoke de todos los proyectos contra la URL
+// desplegada y no arranca ningún servidor local. Un proyecto que fijara su propio localhost
+// fallaría con ECONNREFUSED en cada despliegue (le pasó a smoke-cache-cuentas.spec.ts en v1.14.0).
+describe('proyectos de Playwright en el smoke', () => {
+  it('todos los proyectos apuntan a SMOKE_BASE_URL', async () => {
+    vi.stubEnv('SMOKE_BASE_URL', 'https://smoke.example')
+    vi.resetModules()
+    try {
+      const { default: smoke } = await import('../../playwright.config')
+      const urls = (smoke.projects ?? []).map((project) => ({
+        name: project.name,
+        baseURL: project.use?.baseURL ?? smoke.use?.baseURL,
+      }))
+      expect(urls.length).toBeGreaterThan(0)
+      for (const url of urls)
+        expect(url).toEqual({ name: url.name, baseURL: 'https://smoke.example' })
+      expect(smoke.webServer).toEqual([])
+    } finally {
+      vi.unstubAllEnvs()
+      vi.resetModules()
+    }
   })
 })
