@@ -1,0 +1,362 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import {
+  PROGRESS_KEY,
+  emptyProgress,
+  parseProgress,
+  readProgress,
+} from '@/lib/checklists/progress/store'
+import { QUEUE_KEY, STATE_KEY, readQueue, readState } from '@/lib/progress-sync/queue'
+import { FLUSH_DELAY_MS, createSync, type Sync } from '@/lib/progress-sync/sync'
+
+// PROG-5. El sincronizador: la cola, el retraso, ocultar o cerrar la pestaña, sin red, 401, 429,
+// traer y mezclar, y un solo envío a la vez entre pestañas.
+
+const json = (body: unknown, init: ResponseInit = {}) =>
+  new Response(JSON.stringify(body), { status: 200, ...init })
+
+type Call = { url: string; method: string; body?: { entries: unknown[] }; keepalive?: boolean }
+
+function server(handler: (call: Call) => Response | Promise<Response>) {
+  const calls: Call[] = []
+  const fetch = vi.fn(async (url: string, init?: RequestInit) => {
+    const call: Call = {
+      url,
+      method: init?.method ?? 'GET',
+      body: init?.body ? (JSON.parse(String(init.body)) as Call['body']) : undefined,
+      keepalive: init?.keepalive,
+    }
+    calls.push(call)
+    return handler(call)
+  })
+  return { fetch, calls }
+}
+
+const okServer = () =>
+  server((call) =>
+    call.method === 'POST'
+      ? json({ stored: call.body?.entries.length ?? 0, skipped: 0, now: 5_000_000 })
+      : json({ profile: 'p', now: 5_000_000, entries: [] }),
+  )
+
+/** Lo que hace una isla: guardar `ta-web:progress` con setItem. */
+function tick(quest: string, at: number) {
+  const progress = readProgress(window.localStorage)
+  progress.quests[quest] = { o: 'done', at }
+  window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress))
+}
+
+let sync: Sync | undefined
+const make = (fetch: ReturnType<typeof server>['fetch'], extra = {}) => {
+  sync = createSync({
+    storage: window.localStorage,
+    fetch,
+    now: () => Date.now(),
+    locks: null,
+    ...extra,
+  })
+  return sync
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: 1_000_000 })
+  window.localStorage.clear()
+})
+afterEach(() => {
+  sync?.stop()
+  sync = undefined
+  vi.useRealTimers()
+})
+
+/** Avanza el reloj y deja correr las promesas encadenadas de lo que disparó. */
+const advance = async (ms: number) => {
+  await vi.advanceTimersByTimeAsync(ms)
+  for (let i = 0; i < 8; i++) await vi.advanceTimersByTimeAsync(0)
+}
+
+const started = async (s: Sync) => {
+  s.start()
+  await advance(0)
+}
+
+describe('escrituras en la cola', () => {
+  it('una marca de una isla entra en la cola de localStorage sin enviarse al instante', async () => {
+    const api = okServer()
+    await started(make(api.fetch))
+    api.calls.length = 0
+    tick('1203', 100)
+    expect(readQueue(window.localStorage)).toEqual([
+      { kind: 'quest', key: '1203', at: 100, value: { o: 'done' } },
+    ])
+    expect(window.localStorage.getItem(QUEUE_KEY)).not.toBeNull()
+    expect(api.calls).toEqual([])
+  })
+
+  it('envía con retraso y junta varias marcas seguidas en una sola petición', async () => {
+    const api = okServer()
+    await started(make(api.fetch))
+    api.calls.length = 0
+    tick('1', 100)
+    await advance(FLUSH_DELAY_MS - 100)
+    tick('2', 110)
+    await advance(FLUSH_DELAY_MS - 100)
+    expect(api.calls).toEqual([])
+    await advance(200)
+    expect(api.calls).toHaveLength(1)
+    expect(api.calls[0]!.method).toBe('POST')
+    expect(api.calls[0]!.body!.entries).toHaveLength(2)
+    expect(readQueue(window.localStorage)).toEqual([])
+  })
+
+  it('al ocultar la pestaña envía enseguida, sin esperar al retraso', async () => {
+    const api = okServer()
+    await started(make(api.fetch))
+    api.calls.length = 0
+    tick('1', 100)
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    await advance(0)
+    expect(api.calls.filter((c) => c.method === 'POST')).toHaveLength(1)
+    expect(api.calls.find((c) => c.method === 'POST')!.keepalive).toBe(true)
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
+  })
+
+  it('al cerrar la pestaña (pagehide) envía enseguida', async () => {
+    const api = okServer()
+    await started(make(api.fetch))
+    api.calls.length = 0
+    tick('1', 100)
+    window.dispatchEvent(new Event('pagehide'))
+    await advance(0)
+    expect(api.calls.filter((c) => c.method === 'POST')).toHaveLength(1)
+    expect(readQueue(window.localStorage)).toEqual([])
+  })
+
+  it('lo que cambia en la cola mientras se envía no se pierde al confirmar', async () => {
+    let release: (() => void) | undefined
+    const api = server(
+      (call) =>
+        new Promise<Response>((resolve) => {
+          release = () =>
+            resolve(
+              call.method === 'POST'
+                ? json({ stored: 1, skipped: 0, now: 5 })
+                : json({ profile: 'p', now: 5, entries: [] }),
+            )
+        }),
+    )
+    const s = make(api.fetch)
+    s.start()
+    await advance(0)
+    release?.() // el pull inicial
+    await advance(0)
+    tick('1', 100)
+    const flushing = s.flush()
+    await advance(0)
+    tick('1', 300) // la misma clave cambia mientras la petición va
+    release?.()
+    await flushing
+    expect(readQueue(window.localStorage)).toEqual([
+      { kind: 'quest', key: '1', at: 300, value: { o: 'done' } },
+    ])
+  })
+})
+
+describe('sin red y errores del servidor', () => {
+  it('sin red la cola se queda y se reintenta al volver la red', async () => {
+    let offline = true
+    const api = server((call) => {
+      if (offline) throw new TypeError('Failed to fetch')
+      return call.method === 'POST'
+        ? json({ stored: 1, skipped: 0, now: 5 })
+        : json({ profile: 'p', now: 5, entries: [] })
+    })
+    await started(make(api.fetch))
+    tick('1', 100)
+    await advance(FLUSH_DELAY_MS + 10)
+    expect(readQueue(window.localStorage)).toHaveLength(1)
+    offline = false
+    window.dispatchEvent(new Event('online'))
+    await advance(0)
+    expect(readQueue(window.localStorage)).toEqual([])
+  })
+
+  it('un 500 reintenta con espera creciente y no pierde nada', async () => {
+    let status = 500
+    const api = server((call) =>
+      call.method === 'POST'
+        ? status === 200
+          ? json({ stored: 1, skipped: 0, now: 5 })
+          : new Response(null, { status })
+        : json({ profile: 'p', now: 5, entries: [] }),
+    )
+    await started(make(api.fetch))
+    tick('1', 100)
+    await advance(FLUSH_DELAY_MS + 10)
+    const posts = () => api.calls.filter((c) => c.method === 'POST').length
+    expect(posts()).toBe(1)
+    await advance(FLUSH_DELAY_MS) // antes del primer reintento (2x)
+    expect(posts()).toBe(1)
+    status = 200
+    await advance(FLUSH_DELAY_MS * 2)
+    expect(posts()).toBe(2)
+    expect(readQueue(window.localStorage)).toEqual([])
+  })
+
+  it('con un 429 espera lo que dice Retry-After y apunta el aviso para todas las pestañas', async () => {
+    let limited = true
+    const api = server((call) => {
+      if (call.method === 'POST') {
+        return limited
+          ? new Response(null, { status: 429, headers: { 'Retry-After': '30' } })
+          : json({ stored: 1, skipped: 0, now: 5 })
+      }
+      return json({ profile: 'p', now: 5, entries: [] })
+    })
+    await started(make(api.fetch))
+    tick('1', 100)
+    await advance(FLUSH_DELAY_MS + 10)
+    const posts = () => api.calls.filter((c) => c.method === 'POST').length
+    expect(posts()).toBe(1)
+    expect(readState(window.localStorage).retryAt).toBe(Date.now() - 10 + 30_000)
+    expect(await sync!.flush()).toBe('rate-limited')
+    expect(posts()).toBe(1)
+    limited = false
+    await advance(30_000)
+    expect(posts()).toBe(2)
+    expect(readQueue(window.localStorage)).toEqual([])
+  })
+
+  it('con un 401 deja de sincronizar y la cola se queda; las marcas nuevas también se apuntan', async () => {
+    const api = server((call) =>
+      call.method === 'POST'
+        ? new Response(null, { status: 401 })
+        : json({ profile: 'p', now: 5, entries: [] }),
+    )
+    const s = make(api.fetch)
+    await started(s)
+    tick('1', 100)
+    await advance(FLUSH_DELAY_MS + 10)
+    expect(s.stopped).toBe(true)
+    tick('2', 120)
+    await advance(FLUSH_DELAY_MS * 4)
+    expect(api.calls.filter((c) => c.method === 'POST')).toHaveLength(1)
+    expect(readQueue(window.localStorage).map((e) => e.key)).toEqual(['1', '2'])
+    expect(await s.flush()).toBe('stopped')
+  })
+
+  it('una entrada que el servidor rechaza se suelta sin atascar a las demás', async () => {
+    const api = server((call) => {
+      if (call.method !== 'POST') return json({ profile: 'p', now: 5, entries: [] })
+      const keys = (call.body!.entries as { key: string }[]).map((e) => e.key)
+      return keys.includes('mala')
+        ? new Response(JSON.stringify({ error: 'invalid_entries' }), { status: 400 })
+        : json({ stored: keys.length, skipped: 0, now: 5 })
+    })
+    const s = make(api.fetch)
+    await started(s)
+    for (const [i, key] of ['1', 'mala', '3'].entries()) tick(key, 100 + i)
+    expect(await s.flush()).toBe('ok')
+    expect(readQueue(window.localStorage)).toEqual([])
+  })
+})
+
+describe('traer lo del servidor', () => {
+  it('al arrancar trae todo y lo mezcla con lo local: gana lo más reciente', async () => {
+    const local = emptyProgress()
+    local.quests['1'] = { o: 'done', at: 100 }
+    local.quests['2'] = { o: 'done', at: 500 }
+    window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(local))
+    const api = server(() =>
+      json({
+        profile: 'p',
+        now: 5_000_000,
+        entries: [
+          { kind: 'quest', key: '1', at: 200, removed: true },
+          { kind: 'quest', key: '2', at: 300, removed: true },
+          { kind: 'soul', key: '62', at: 50 },
+        ],
+      }),
+    )
+    const heard = vi.fn()
+    window.addEventListener('storage', heard)
+    await started(make(api.fetch))
+    expect(api.calls[0]!.url).toBe('/api/progress')
+    const merged = parseProgress(window.localStorage.getItem(PROGRESS_KEY))
+    expect(merged.quests['1']).toBeUndefined()
+    expect(merged.quests['2']).toEqual({ o: 'done', at: 500 })
+    expect(merged.souls['62']).toBe(50)
+    // Lo traído no se vuelve a enviar y la checklist abierta se repinta.
+    expect(readQueue(window.localStorage)).toEqual([])
+    expect(heard).toHaveBeenCalled()
+    window.removeEventListener('storage', heard)
+  })
+
+  it('al volver a la pestaña pide solo lo posterior a la última respuesta', async () => {
+    const api = okServer()
+    await started(make(api.fetch))
+    api.calls.length = 0
+    document.dispatchEvent(new Event('visibilitychange'))
+    await advance(0)
+    const get = api.calls.find((c) => c.method === 'GET')!
+    expect(get.url).toBe(`/api/progress?since=${5_000_000 - 5 * 60_000}`)
+  })
+
+  it('un 401 al traer también para la sincronización', async () => {
+    const api = server(() => new Response(null, { status: 401 }))
+    const s = make(api.fetch)
+    await started(s)
+    expect(s.stopped).toBe(true)
+    expect(window.localStorage.getItem(STATE_KEY)).toBeNull()
+  })
+})
+
+describe('un solo envío entre pestañas', () => {
+  it('con Web Locks, quien no tiene el candado no envía y lo deja a la otra', async () => {
+    const held = new Set<string>()
+    const locks = {
+      request: async (
+        name: string,
+        options: { ifAvailable?: boolean },
+        run: (lock: object | null) => Promise<unknown>,
+      ) => {
+        if (held.has(name) && options.ifAvailable) return run(null)
+        held.add(name)
+        try {
+          return await run({})
+        } finally {
+          held.delete(name)
+        }
+      },
+    } as unknown as LockManager
+    const api = okServer()
+    const s = make(api.fetch, { locks })
+    await started(s)
+    tick('1', 100)
+    held.add('ta-web:progress-sync') // otra pestaña está enviando
+    expect(await s.flush()).toBe('busy')
+    expect(api.calls.filter((c) => c.method === 'POST')).toEqual([])
+    held.clear()
+    expect(await s.flush()).toBe('ok')
+    expect(api.calls.filter((c) => c.method === 'POST')).toHaveLength(1)
+  })
+
+  it('sin Web Locks, el préstamo en localStorage deja pasar a una pestaña sola y se suelta', async () => {
+    const api = okServer()
+    const s = make(api.fetch, { tabId: 'a' })
+    await started(s)
+    tick('1', 100)
+    window.localStorage.setItem(
+      'ta-web:progress-sync-lock',
+      JSON.stringify({ id: 'b', until: Date.now() + 10_000 }),
+    )
+    expect(await s.flush()).toBe('busy')
+    expect(api.calls.filter((c) => c.method === 'POST')).toEqual([])
+    // El préstamo de la otra pestaña caduca (se cayó sin soltarlo).
+    await advance(10_001)
+    expect(await s.flush()).toBe('ok')
+    expect(api.calls.filter((c) => c.method === 'POST')).toHaveLength(1)
+    expect(window.localStorage.getItem('ta-web:progress-sync-lock')).toBeNull()
+  })
+})
