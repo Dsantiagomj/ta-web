@@ -81,7 +81,11 @@ test.describe('el panel con la política Report-Only', () => {
     await expect(frame).toHaveAttribute('src', /\/vista-previa/, { timeout: 20_000 })
     // La web enmarcada carga y se pinta: sin la política en el marco no habría nada que contar.
     await expect(page.frameLocator('iframe#live-preview-iframe').locator('main')).toBeVisible()
-    await page.waitForLoadState('networkidle')
+    // Las violaciones salen al cargar los recursos del marco, así que basta con su «load». Esperar
+    // «networkidle» colgaba la prueba en CI: el panel deja una conexión abierta y la red nunca calla.
+    const preview = page.frame({ url: /\/vista-previa\// })
+    expect(preview).not.toBeNull()
+    await preview!.waitForLoadState('load')
     expect(violations).toEqual([])
   })
 })
