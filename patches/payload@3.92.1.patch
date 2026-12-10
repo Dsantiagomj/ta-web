@@ -16,3 +16,86 @@ index 9fa23ae83b25a515bbb55d563a40aefd25396ee8..efa6ca2f1bf88b528b0b18845e46ea5a
          const imageToResize = sharpBase.clone();
          let resized = imageToResize;
          if (resizeAction === 'resizeWithFocalPoint') {
+diff --git a/dist/utilities/formFieldKeys.js b/dist/utilities/formFieldKeys.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..49d18f939cf4c49383de9a753a12363c80055388
+--- /dev/null
++++ b/dist/utilities/formFieldKeys.js
+@@ -0,0 +1,35 @@
++// ta-web: getDataByPath y getSiblingData recorrían todos los campos del formulario en cada
++// llamada. El panel las llama por cada fila de array (RowLabelProvider) y por cada campo al
++// validar, así que una checklist de 200 pasos (~18 mil campos) colgaba el panel. Las claves se
++// indexan una vez por estado del formulario: el reducer del formulario devuelve un objeto nuevo
++// con cada cambio y no toca el anterior, así que el objeto sirve de clave. Los valores se leen
++// del estado en cada llamada; el índice solo guarda claves, en el orden de Object.keys.
++const indexes = new WeakMap();
++/**
++ * Las claves de `fields` iguales a `path` o que empiezan por `${path}.`, en el orden de Object.keys.
++ */ export const formFieldKeys = (fields, path)=>{
++    let index = indexes.get(fields);
++    if (!index) {
++        index = new Map();
++        const add = (prefix, key)=>{
++            const keys = index.get(prefix);
++            if (keys) {
++                keys.push(key);
++            } else {
++                index.set(prefix, [
++                    key
++                ]);
++            }
++        };
++        for (const key of Object.keys(fields)){
++            let dot = key.indexOf('.');
++            while(dot !== -1){
++                add(key.slice(0, dot), key);
++                dot = key.indexOf('.', dot + 1);
++            }
++            add(key, key);
++        }
++        indexes.set(fields, index);
++    }
++    return index.get(path) ?? [];
++};
+diff --git a/dist/utilities/getDataByPath.js b/dist/utilities/getDataByPath.js
+index 934266aac7fd84a636f9caaf6c04a18a93398f91..c2f61bf26211d129fd9d6087932ea6588e922124 100644
+--- a/dist/utilities/getDataByPath.js
++++ b/dist/utilities/getDataByPath.js
+@@ -1,10 +1,12 @@
++import { formFieldKeys } from './formFieldKeys.js';
+ import { unflatten } from './unflatten.js';
+ export const getDataByPath = (fields, path)=>{
+     const pathPrefixToRemove = path.substring(0, path.lastIndexOf('.') + 1);
+     const name = path.split('.').pop();
+     const data = {};
+-    Object.keys(fields).forEach((key)=>{
+-        if (!fields[key]?.disableFormData && (key.indexOf(`${path}.`) === 0 || key === path)) {
++    // ta-web: solo las claves bajo `path`, de un índice hecho una vez por estado (formFieldKeys.js).
++    formFieldKeys(fields, path).forEach((key)=>{
++        if (!fields[key]?.disableFormData) {
+             data[key.replace(pathPrefixToRemove, '')] = fields[key]?.value;
+             if (fields[key]?.rows && fields[key].rows.length === 0) {
+                 data[key.replace(pathPrefixToRemove, '')] = [];
+diff --git a/dist/utilities/getSiblingData.js b/dist/utilities/getSiblingData.js
+index d5b3201fe859359e2beeff6261953009985c1401..fe7213ac58f4cb2b29a91177d005f9b1034fa190 100644
+--- a/dist/utilities/getSiblingData.js
++++ b/dist/utilities/getSiblingData.js
+@@ -1,3 +1,4 @@
++import { formFieldKeys } from './formFieldKeys.js';
+ import { reduceFieldsToValues } from './reduceFieldsToValues.js';
+ import { unflatten } from './unflatten.js';
+ export const getSiblingData = (fields, path)=>{
+@@ -24,8 +25,11 @@ export const getSiblingData = (fields, path)=>{
+         // and it should be removed
+         parentFieldPath = path.substring(0, path.lastIndexOf('.') + 1);
+     }
+-    Object.keys(fields).forEach((fieldKey)=>{
+-        if (!fields[fieldKey]?.disableFormData && fieldKey.indexOf(parentFieldPath) === 0) {
++    // ta-web: solo las claves bajo el padre, de un índice hecho una vez por estado
++    // (formFieldKeys.js). parentFieldPath acaba en punto: la clave del propio padre no cuenta.
++    const parentPath = parentFieldPath.slice(0, -1);
++    formFieldKeys(fields, parentPath).forEach((fieldKey)=>{
++        if (!fields[fieldKey]?.disableFormData && fieldKey !== parentPath) {
+             siblingFields[fieldKey.replace(parentFieldPath, '')] = fields[fieldKey]?.value;
+         }
+     });
