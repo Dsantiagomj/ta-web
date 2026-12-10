@@ -4,6 +4,7 @@
 import { captureException } from '@sentry/nextjs'
 
 import { getMemberAuth } from '@/lib/members/auth'
+import { edgeSecretFrom, withTrustedClientIp } from '@/lib/members/client-ip'
 import { membersEnabled } from '@/lib/members/flags'
 
 export const dynamic = 'force-dynamic'
@@ -16,8 +17,10 @@ async function handle(request: Request): Promise<Response> {
   }
   let response: Response
   try {
+    // Antes que Better Auth: sin EDGE_SECRET en producción no hay IP fiable para los límites.
+    const trusted = withTrustedClientIp(request, edgeSecretFrom(process.env))
     const auth = await getMemberAuth()
-    response = await auth.handler(request)
+    response = await auth.handler(trusted)
   } catch (error) {
     // Sin esto Next respondería su 500 sin Cache-Control; el error sigue llegando a Sentry.
     captureException(error)
