@@ -17,6 +17,7 @@ import {
   cookieFrom,
   fakeNetwork,
   freshEmail,
+  freshIp,
   recordEmails,
   registerVerified,
   signIn,
@@ -204,10 +205,16 @@ describe('sesiones de miembros: cookies auxiliares, renovación e IP', () => {
 
     const request = new Request('http://localhost:3000/api/auth/sign-in/email', {
       method: 'POST',
-      headers: { origin: 'http://localhost:3000', 'content-type': 'application/json' },
+      headers: {
+        origin: 'http://localhost:3000',
+        'content-type': 'application/json',
+        // Su propia IP: sin ella contaría en el contador compartido de 127.0.0.1.
+        'cf-connecting-ip': freshIp(),
+      },
       body: JSON.stringify({ email, password: 'una-clave-larga-y-limpia-7', rememberMe: false }),
     })
     const remembered = await auth.handler(request)
+    expect(remembered.status).toBe(200)
     expect(cookieFrom(remembered, 'ta-dont-remember')).toBeDefined()
     expect(
       remembered.headers.getSetCookie().filter((line) => line.includes('better-auth')),
@@ -250,11 +257,19 @@ describe('sesiones de miembros: cookies auxiliares, renovación e IP', () => {
     await signIn(auth, email, undefined, { ip: '203.0.113.7' })
     expect((await storedSession(email)).ip_address).toBe('203.0.113.7')
 
-    // Un cliente que escribe x-forwarded-for no elige la IP de su sesión.
-    await signIn(auth, email, undefined, {
+    // Un cliente que escribe x-forwarded-for no elige la IP de su sesión. Sin cf-connecting-ip
+    // la petición cuenta en el contador de 127.0.0.1, que se vacía antes para no dar un 429.
+    await payload.db.drizzle.execute(
+      sql`DELETE FROM member_rate_limit WHERE key = '127.0.0.1|/sign-in/email'`,
+    )
+    const first = await storedSession(email)
+    const second = await signIn(auth, email, undefined, {
       ip: null,
       headers: { 'x-forwarded-for': '198.51.100.9' },
     })
-    expect((await storedSession(email)).ip_address).not.toBe('198.51.100.9')
+    expect(second.status).toBe(200)
+    const newest = await storedSession(email)
+    expect(newest.token).not.toBe(first.token)
+    expect(newest.ip_address).not.toBe('198.51.100.9')
   })
 })
