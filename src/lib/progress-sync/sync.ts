@@ -268,8 +268,9 @@ export function createSync(deps: SyncDeps): Sync {
       } finally {
         applying = false
       }
-      // Lo traído ya está en el servidor: no hace falta apuntarlo al arrancar otra vez.
-      markCaptured(storage, result.entries)
+      // Lo traído no sube `capturedAt`: sus `at` vienen de otros aparatos (con otro reloj) y
+      // darían por apuntado lo que otra pestaña escribió sin sincronizador. A cambio, lo traído
+      // más nuevo se reenvía una vez al arrancar; mezclar es idempotente.
       // Quien pintó el progreso antes de traerlo lo repinta con este aviso (los `storage`
       // de verdad solo llegan a las otras pestañas).
       win?.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))

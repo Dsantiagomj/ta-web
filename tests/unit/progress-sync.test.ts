@@ -368,6 +368,29 @@ describe('lo que se marcó sin sincronizador', () => {
   })
 })
 
+describe('capturedAt y lo traído', () => {
+  it('traer no da por apuntado lo que otra pestaña sin sincronizador escribió', async () => {
+    const api = server((call) =>
+      call.method === 'POST'
+        ? json({ stored: call.body?.entries.length ?? 0, skipped: 0, now: 5 })
+        : json({ profile: 'p', now: 5, entries: [{ kind: 'soul', key: '70', at: 5000 }] }),
+    )
+    const s = make(api.fetch)
+    await started(s)
+    // Otra pestaña, sin sincronizador, guarda directamente en localStorage.
+    const other = readProgress(window.localStorage)
+    other.souls['62'] = 1000
+    window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(other))
+    expect(await s.pull()).toBe('ok')
+    // Al arrancar otra vez (o al cerrar sesión) sale: traer no lo dio por enviado.
+    s.stop()
+    api.calls.length = 0
+    await started(make(api.fetch))
+    const sent = api.calls.filter((c) => c.method === 'POST').flatMap((c) => c.body!.entries)
+    expect(sent).toContainEqual({ kind: 'soul', key: '62', at: 1000 })
+  })
+})
+
 describe('traer lo del servidor', () => {
   it('al arrancar trae todo y lo mezcla con lo local: gana lo más reciente', async () => {
     const local = emptyProgress()
