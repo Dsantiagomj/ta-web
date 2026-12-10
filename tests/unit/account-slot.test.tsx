@@ -1,0 +1,119 @@
+// @vitest-environment happy-dom
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { AccountSlot } from '@/components/site/AccountSlot'
+
+// OPS-3. El hueco del botón de cuenta en la cabecera. Es el único que pide /api/me (una vez,
+// con `fetch` sin cliente de Better Auth) y solo si hay sesión baja el trozo de AccountButton,
+// pasándole la cuenta: quien no ha entrado nunca descarga ese trozo, en ningún modo.
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+const member = (overrides: Record<string, unknown> = {}) => ({
+  signedIn: true,
+  name: 'Mariana',
+  email: 'mariana@ejemplo.test',
+  avatar: null,
+  premium: false,
+  plan: 'free',
+  profiles: [],
+  ...overrides,
+})
+
+const json = (body: unknown, status = 200) =>
+  Promise.resolve(new Response(JSON.stringify(body), { status }))
+
+// La importación del botón: se cuenta cuántas veces se pide el módulo.
+const loaded = vi.hoisted(() => ({ count: 0 }))
+vi.mock('@/components/site/AccountButton', async (importOriginal) => {
+  loaded.count += 1
+  return importOriginal()
+})
+
+let root: Root
+let host: HTMLElement
+
+async function mount(mode: 'beta' | 'on', answer: () => Promise<Response>) {
+  const fetch = vi.fn(answer)
+  vi.stubGlobal('fetch', fetch)
+  host = document.createElement('div')
+  document.body.append(host)
+  root = createRoot(host)
+  await act(async () => root.render(<AccountSlot mode={mode} />))
+  // La respuesta de /api/me, la importación del botón y el render que provocan.
+  // La importación del botón tarda más con toda la suite en marcha: se espera a que termine.
+  await act(async () => {
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
+    await new Promise((resolve) => setTimeout(resolve, 150))
+  })
+  return fetch
+}
+
+const trigger = () => host.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')
+const signIn = () => host.querySelector('a[href="/entrar"]')
+
+beforeEach(() => {
+  document.body.innerHTML = ''
+  loaded.count = 0
+})
+
+afterEach(async () => {
+  await act(async () => root?.unmount())
+  vi.unstubAllGlobals()
+})
+
+describe('AccountSlot', () => {
+  it('el HTML del servidor: «Entrar» encendido para todos, nada en la beta', () => {
+    expect(renderToStaticMarkup(<AccountSlot mode="on" />)).toContain('href="/entrar"')
+    expect(renderToStaticMarkup(<AccountSlot mode="beta" />)).toBe('')
+  })
+
+  it('pide /api/me una vez, sin caché y con sus cookies', async () => {
+    const fetch = await mount('on', () => json({ signedIn: false }))
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(fetch).toHaveBeenCalledWith('/api/me', { cache: 'no-store', credentials: 'same-origin' })
+  })
+
+  it('sin sesión, encendido para todos: «Entrar» y no baja el botón', async () => {
+    await mount('on', () => json({ signedIn: false }))
+    expect(signIn()?.textContent).toBe('Entrar')
+    expect(trigger()).toBeNull()
+    expect(loaded.count).toBe(0)
+  })
+
+  it('sin sesión, en la beta: nada en pantalla y no baja el botón', async () => {
+    await mount('beta', () => json({ signedIn: false }))
+    expect(host.innerHTML).toBe('')
+    expect(loaded.count).toBe(0)
+  })
+
+  it('si /api/me falla o no responde JSON, no cambia nada y no baja el botón', async () => {
+    await mount('on', () => json({}, 500))
+    expect(signIn()).not.toBeNull()
+    await act(async () => root.unmount())
+    await mount('beta', () => Promise.reject(new Error('sin red')))
+    expect(host.innerHTML).toBe('')
+    expect(loaded.count).toBe(0)
+  })
+
+  it('con sesión baja el botón con la cuenta, sin pedir /api/me otra vez', async () => {
+    const fetch = await mount('on', () => json(member()))
+    expect(loaded.count).toBe(1)
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(signIn()).toBeNull()
+    expect(trigger()?.getAttribute('aria-label')).toBe('Tu cuenta: Mariana')
+  })
+
+  it('con sesión, en la beta también sale el botón', async () => {
+    await mount('beta', () => json(member({ premium: true, plan: 'premium' })))
+    expect(trigger()?.getAttribute('aria-label')).toBe('Tu cuenta: Mariana, Premium')
+  })
+
+  it('una respuesta con sesión pero de forma rara no pinta el botón', async () => {
+    await mount('on', () => json({ signedIn: true, name: 7 }))
+    expect(trigger()).toBeNull()
+    expect(signIn()).not.toBeNull()
+  })
+})

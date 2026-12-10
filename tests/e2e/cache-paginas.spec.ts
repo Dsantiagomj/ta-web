@@ -59,6 +59,21 @@ test.describe('cabeceras de caché', () => {
     expect(response.headers()['x-nextjs-cache']).toBeUndefined()
   })
 
+  test('apagadas las cuentas (OPS-3), todo responde 404 y la página no enseña ninguna entrada', async ({
+    request,
+  }) => {
+    for (const path of ['/api/auth/get-session', '/api/progress']) {
+      const response = await request.get(path)
+      expect(response.status(), path).toBe(404)
+      expect(response.headers()['cache-control'], path).toBe('private, no-store')
+    }
+    const page = await request.get(`/${seedGuide.slug}`)
+    expect(page.status()).toBe(200)
+    const html = await page.text()
+    expect(html).not.toContain('href="/entrar"')
+    expect(html).not.toContain('acct-in')
+  })
+
   test('la búsqueda y la comprobación de vida no se guardan', async ({ request }) => {
     for (const path of ['/buscar?q=es', '/api/health']) {
       const response = await request.get(path)

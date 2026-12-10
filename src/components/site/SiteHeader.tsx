@@ -5,6 +5,7 @@ import { ModeToggle } from '@/components/mode-toggle/ModeToggle'
 import { ThemePicker } from '@/components/theme-picker/ThemePicker'
 import { Amount } from '@/components/ui/Amount'
 import { iconSize } from '@/components/ui/icon-size'
+import type { MembersMode } from '@/lib/members/flags'
 import type { PageNavItem } from '@/lib/pages/page'
 import type { SiteSocials } from '@/lib/site-copy/defaults'
 import { DEFAULT_THEME, type Mode, type Theme } from '@/lib/theme/theme'
@@ -501,7 +502,7 @@ export function SiteHeader({
   socials,
   sections = SECTIONS,
   featured = DOFUS_FEATURED,
-  accounts = false,
+  accounts = 'off',
 }: {
   counts: SiteCounts
   /** Los Dofus de la colección de guías, para el panel y la búsqueda (loadDofusNav). */
@@ -520,10 +521,11 @@ export function SiteHeader({
   /** Los huevos de la tarjeta de las guías de Dofus, de «Navegación». */
   featured?: GameImage[]
   /**
-   * Con las cuentas de miembros encendidas (MEMBERS_ENABLED=1), el botón de cuenta entre el
-   * modo y el menú. Apagadas, no sale ni se pide /api/me.
+   * El modo de las cuentas de miembros (`membersMode`). `off`: no sale nada ni se pide /api/me.
+   * `on`: el botón de cuenta entre el modo y el menú, con «Entrar» para quien no ha entrado.
+   * `beta`: solo quien ya tiene sesión ve el botón; nadie más ve ninguna entrada.
    */
-  accounts?: boolean
+  accounts?: MembersMode
 }) {
   return (
     <>
@@ -620,7 +622,7 @@ export function SiteHeader({
             </button>
             <ThemePicker initialTheme={initialTheme} initialMode={initialMode} />
             <ModeToggle initialMode={initialMode} />
-            {accounts && <AccountSlot />}
+            {accounts !== 'off' && <AccountSlot mode={accounts} />}
             <button
               type="button"
               className="ib burger"

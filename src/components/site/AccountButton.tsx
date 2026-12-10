@@ -6,17 +6,15 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Emblem } from '@/components/brand/Emblem'
 
 import { accountStrings as s } from './account-strings'
-import { AccountSignIn } from './AccountSignIn'
 
-// El botón de cuenta de la cabecera (AUTH-10; DESIGN.md, Header account button). La página es
-// la misma para todos (ISR), así que el servidor siempre pinta «Entrar»; al cargar, la isla
-// pide /api/me con `fetch` (sin el cliente de Better Auth: las guías no cargan más JavaScript)
-// y, si hay sesión, cambia el enlace por el avatar con su menú. Este módulo no importa nada de
-// `src/lib/members`: solo conoce la forma de la respuesta.
+// El botón de cuenta de la cabecera (AUTH-10; DESIGN.md, Header account button): el avatar con
+// su menú. Lo carga `AccountSlot` solo cuando /api/me dijo que hay sesión y le pasa la cuenta,
+// así que aquí no hay `fetch` de la cuenta ni «Entrar»: quien no ha entrado nunca descarga este
+// módulo. No importa nada de `src/lib/members`: solo conoce la forma de la respuesta.
 
 type Plan = keyof typeof s.plans
 
-type Member = {
+export type Member = {
   signedIn: true
   name: string
   email: string
@@ -25,7 +23,8 @@ type Member = {
   plan: Plan
 }
 
-function isMember(value: unknown): value is Member {
+/** Si la respuesta de /api/me es la de un miembro con la forma que el botón sabe pintar. */
+export function isMember(value: unknown): value is Member {
   if (typeof value !== 'object' || value === null) return false
   const data = value as Record<string, unknown>
   return (
@@ -36,18 +35,6 @@ function isMember(value: unknown): value is Member {
     typeof data.plan === 'string' &&
     data.plan in s.plans
   )
-}
-
-/** La respuesta de /api/me si es un miembro; cualquier otra cosa (sin sesión, error) es nada. */
-async function loadMember(): Promise<Member | null> {
-  try {
-    const response = await fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' })
-    if (!response.ok) return null
-    const data: unknown = await response.json()
-    return isMember(data) ? data : null
-  } catch {
-    return null
-  }
 }
 
 function Avatar({ member, size }: { member: Member; size: 'sm' | 'lg' }) {
@@ -64,23 +51,11 @@ function Avatar({ member, size }: { member: Member; size: 'sm' | 'lg' }) {
   )
 }
 
-export function AccountButton() {
-  const [member, setMember] = useState<Member | null>(null)
+export function AccountButton({ member }: { member: Member }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const menuId = useId()
-
-  // Sincroniza con el servidor, fuera de React: pide /api/me una vez al montar.
-  useEffect(() => {
-    let active = true
-    void loadMember().then((found) => {
-      if (active) setMember(found)
-    })
-    return () => {
-      active = false
-    }
-  }, [])
 
   // Abierto, un clic fuera lo cierra y Escape lo cierra devolviendo el foco al botón.
   useEffect(() => {
@@ -100,10 +75,6 @@ export function AccountButton() {
       document.removeEventListener('keydown', onKey)
     }
   }, [open])
-
-  if (!member) {
-    return <AccountSignIn />
-  }
 
   const upsell = member.plan === 'premium' ? null : s.upsell[member.plan]
 

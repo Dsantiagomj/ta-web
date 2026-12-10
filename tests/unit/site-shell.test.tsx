@@ -139,25 +139,35 @@ describe('los datos del menú', () => {
   })
 })
 
-describe('el botón de cuenta (AUTH-10)', () => {
-  it('con las cuentas apagadas no sale: ni «Entrar» ni enlace a /entrar', () => {
-    expect(header()).not.toContain('href="/entrar"')
-  })
-
-  it('encendidas, el servidor pinta «Entrar» entre el modo y el menú, igual para todos', () => {
-    const markup = html(
+describe('el botón de cuenta (AUTH-10, OPS-3)', () => {
+  const withAccounts = (accounts?: 'off' | 'beta' | 'on') =>
+    html(
       <SiteHeader
         counts={counts}
         dofus={DOFUS}
         checklists={CHECKLISTS}
         initialMode="dark"
-        accounts
+        accounts={accounts}
       />,
     )
+
+  it('con las cuentas apagadas no sale: ni «Entrar» ni enlace a /entrar', () => {
+    expect(header()).not.toContain('href="/entrar"')
+    expect(withAccounts('off')).not.toContain('href="/entrar"')
+  })
+
+  it('encendidas para todos, el servidor pinta «Entrar» entre el modo y el menú, igual para todos', () => {
+    const markup = withAccounts('on')
     const signIn = markup.indexOf('href="/entrar"')
     expect(signIn).toBeGreaterThan(-1)
     expect(signIn).toBeGreaterThan(markup.indexOf('mode-switch'))
     expect(signIn).toBeLessThan(markup.indexOf('burger'))
+  })
+
+  it('en la beta el servidor no pinta ninguna entrada: ni visitantes ni buscadores ven /entrar', () => {
+    const markup = withAccounts('beta')
+    expect(markup).not.toContain('href="/entrar"')
+    expect(markup).not.toContain('acct-in')
   })
 })
 
