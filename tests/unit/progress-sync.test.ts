@@ -280,8 +280,9 @@ describe('sin red y errores del servidor', () => {
     const api = server((call) => {
       if (call.method !== 'POST') return json({ profile: 'p', now: 5, entries: [] })
       const keys = (call.body!.entries as { key: string }[]).map((e) => e.key)
-      return keys.includes('mala')
-        ? new Response(JSON.stringify({ error: 'invalid_entries' }), { status: 400 })
+      const bad = keys.flatMap((key, index) => (key === 'mala' ? [index] : []))
+      return bad.length > 0
+        ? new Response(JSON.stringify({ error: 'invalid_entries', indexes: bad }), { status: 400 })
         : json({ stored: keys.length, skipped: 0, now: 5 })
     })
     const s = make(api.fetch)
@@ -289,6 +290,81 @@ describe('sin red y errores del servidor', () => {
     for (const [i, key] of ['1', 'mala', '3'].entries()) tick(key, 100 + i)
     expect(await s.flush()).toBe('ok')
     expect(readQueue(window.localStorage)).toEqual([])
+    const sent = api.calls.filter((call) => call.method === 'POST').at(-1)!
+    expect((sent.body!.entries as { key: string }[]).map((e) => e.key)).toEqual(['1', '3'])
+  })
+
+  it('un 413 parte el envío en dos y todo acaba en el servidor', async () => {
+    const api = server((call) => {
+      if (call.method !== 'POST') return json({ profile: 'p', now: 5, entries: [] })
+      const count = call.body!.entries.length
+      return count > 1
+        ? new Response(JSON.stringify({ error: 'too_large' }), { status: 413 })
+        : json({ stored: count, skipped: 0, now: 5 })
+    })
+    const s = make(api.fetch)
+    await started(s)
+    for (const [i, key] of ['1', '2', '3'].entries()) tick(key, 100 + i)
+    expect(await s.flush()).toBe('ok')
+    expect(readQueue(window.localStorage)).toEqual([])
+    const stored = api.calls.filter((c) => c.method === 'POST' && c.body!.entries.length === 1)
+    expect(stored.flatMap((c) => (c.body!.entries as { key: string }[]).map((e) => e.key))).toEqual(
+      ['1', '2', '3'],
+    )
+  })
+
+  it('un 400 que no señala entradas no suelta la cola: para y la deja', async () => {
+    const api = server((call) =>
+      call.method === 'POST'
+        ? new Response(JSON.stringify({ error: 'invalid_json' }), { status: 400 })
+        : json({ profile: 'p', now: 5, entries: [] }),
+    )
+    const s = make(api.fetch)
+    await started(s)
+    for (const [i, key] of ['1', '2', '3'].entries()) tick(key, 100 + i)
+    expect(await s.flush()).toBe('stopped')
+    expect(readQueue(window.localStorage).map((e) => e.key)).toEqual(['1', '2', '3'])
+  })
+})
+
+describe('lo que se marcó sin sincronizador', () => {
+  it('al arrancar apunta y envía lo del navegador que nunca se apuntó', async () => {
+    const local = emptyProgress()
+    local.souls['62'] = 1000
+    writeProgress(window.localStorage, local)
+    const api = okServer()
+    await started(make(api.fetch))
+    const posts = api.calls.filter((call) => call.method === 'POST')
+    expect(posts.flatMap((call) => call.body!.entries)).toEqual([
+      { kind: 'soul', key: '62', at: 1000 },
+    ])
+    expect(readQueue(window.localStorage)).toEqual([])
+  })
+
+  it('al arrancar otra vez no reenvía lo que ya se apuntó', async () => {
+    const local = emptyProgress()
+    local.souls['62'] = 1000
+    writeProgress(window.localStorage, local)
+    await started(make(okServer().fetch))
+    sync!.stop()
+    const api = okServer()
+    await started(make(api.fetch))
+    expect(api.calls.filter((call) => call.method === 'POST')).toEqual([])
+  })
+
+  it('lo marcado después de lo ya apuntado sí sale al arrancar', async () => {
+    const local = emptyProgress()
+    local.souls['62'] = 1000
+    writeProgress(window.localStorage, local)
+    await started(make(okServer().fetch))
+    sync!.stop()
+    const later = readProgress(window.localStorage)
+    later.souls['63'] = 2000
+    writeProgress(window.localStorage, later)
+    const api = okServer()
+    await started(make(api.fetch))
+    const sent = api.calls.filter((call) => call.method === 'POST').flatMap((c) => c.body!.entries)
+    expect(sent).toEqual([{ kind: 'soul', key: '63', at: 2000 }])
   })
 })
 

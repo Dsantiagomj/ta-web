@@ -17,8 +17,10 @@ export type PushResult =
   | { status: 'rate-limited'; retryAfterMs: number }
   /** No hay red o el servidor falló: se reintenta más tarde. */
   | { status: 'retry' }
-  /** Alguna entrada no vale (400, 413): se parte el envío para soltar solo la que falla. */
-  | { status: 'rejected' }
+  /** El servidor señaló qué entradas no valen (400 `invalid_entries`): se sueltan solo esas. */
+  | { status: 'rejected'; indexes: number[] }
+  /** El envío pesa demasiado (413): se parte en dos. */
+  | { status: 'too-large' }
   /** Algo que no se arregla reintentando (403 de Origin, 404 de cuentas apagadas o de perfil). */
   | { status: 'stop' }
 
@@ -57,14 +59,20 @@ export async function pushEntries(
   if (response.status === 401) return { status: 'unauthorized' }
   if (response.status === 429)
     return { status: 'rate-limited', retryAfterMs: retryAfterMs(response) }
-  if (response.status === 400 || response.status === 413) return { status: 'rejected' }
+  if (response.status === 413) return { status: 'too-large' }
+  if (response.status === 400) {
+    // Solo un 400 que dice qué entradas fallan deja soltar algo; cualquier otro (cuerpo, perfil,
+    // un intermediario) para la sincronización con la cola intacta.
+    const indexes = await rejectedIndexes(response, entries.length)
+    return indexes ? { status: 'rejected', indexes } : { status: 'stop' }
+  }
   if (response.status >= 500 || response.status === 408) return { status: 'retry' }
   return { status: 'stop' }
 }
 
 export type PullResult =
   | { status: 'ok'; now: number; entries: SyncEntry[] }
-  | Exclude<PushResult, { status: 'ok' } | { status: 'rejected' }>
+  | Exclude<PushResult, { status: 'ok' } | { status: 'rejected' } | { status: 'too-large' }>
 
 /** Lo del servidor: todo, o solo lo posterior a `since` (ms). */
 export async function pullEntries(fetcher: FetchLike, since?: number): Promise<PullResult> {
@@ -92,4 +100,18 @@ export async function pullEntries(fetcher: FetchLike, since?: number): Promise<P
     return { status: 'rate-limited', retryAfterMs: retryAfterMs(response) }
   if (response.status >= 500 || response.status === 408) return { status: 'retry' }
   return { status: 'stop' }
+}
+
+/** Las posiciones que un 400 `invalid_entries` señala, si son válidas para este envío. */
+async function rejectedIndexes(response: Response, sent: number): Promise<number[] | null> {
+  try {
+    const body = (await response.json()) as { error?: unknown; indexes?: unknown }
+    if (body.error !== 'invalid_entries' || !Array.isArray(body.indexes)) return null
+    const indexes = body.indexes.filter(
+      (index): index is number => Number.isInteger(index) && index >= 0 && index < sent,
+    )
+    return indexes.length > 0 ? indexes : null
+  } catch {
+    return null
+  }
 }

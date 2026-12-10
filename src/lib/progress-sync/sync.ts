@@ -22,7 +22,7 @@ import {
   writeProgress,
 } from '@/lib/checklists/progress/store'
 
-import { changedEntries, chunkEntries, fromEntries, type SyncEntry } from './entries'
+import { changedEntries, chunkEntries, fromEntries, toEntries, type SyncEntry } from './entries'
 import {
   LOCK_KEY,
   dequeue,
@@ -77,6 +77,26 @@ export interface Sync {
   start(): void
   stop(): void
   readonly stopped: boolean
+}
+
+/** Sube `capturedAt` hasta el `at` más reciente de estas entradas. */
+function markCaptured(storage: SyncStorage, entries: SyncEntry[]): void {
+  if (entries.length === 0) return
+  const state = readState(storage)
+  const latest = Math.max(state.capturedAt ?? 0, ...entries.map((entry) => entry.at))
+  if (latest !== state.capturedAt) writeState(storage, { ...state, capturedAt: latest })
+}
+
+/**
+ * Apunta en la cola lo del navegador posterior a `capturedAt`: lo que se marcó mientras no
+ * había sincronizador (sin red al cargar, la sesión caducada). Sin esto, cerrar sesión lo
+ * borraría sin que el servidor lo tuviera. Lo usan el arranque y cerrar sesión.
+ */
+export function captureUnsent(storage: SyncStorage): void {
+  const since = readState(storage).capturedAt ?? 0
+  const unsent = toEntries(readProgress(storage)).filter((entry) => entry.at > since)
+  enqueue(storage, unsent)
+  markCaptured(storage, unsent)
 }
 
 export function createSync(deps: SyncDeps): Sync {
@@ -178,8 +198,18 @@ export function createSync(deps: SyncDeps): Sync {
         schedule(Math.min(MAX_BACKOFF_MS, FLUSH_DELAY_MS * 2 ** failures))
         return 'retry'
       case 'rejected': {
+        // Lo que el servidor señaló nunca se admitirá: se suelta y lo demás se envía otra vez.
+        const bad = new Set(result.indexes)
+        dequeue(
+          storage,
+          chunk.filter((_, index) => bad.has(index)),
+        )
+        const rest = chunk.filter((_, index) => !bad.has(index))
+        return rest.length > 0 ? send(rest, keepalive) : 'ok'
+      }
+      case 'too-large': {
         if (chunk.length === 1) {
-          // Una entrada que el servidor no admite nunca se admitirá: se suelta para no atascar la cola.
+          // Una sola entrada que no cabe nunca cabrá: se suelta para no atascar la cola.
           dequeue(storage, chunk)
           return 'ok'
         }
@@ -238,6 +268,8 @@ export function createSync(deps: SyncDeps): Sync {
       } finally {
         applying = false
       }
+      // Lo traído ya está en el servidor: no hace falta apuntarlo al arrancar otra vez.
+      markCaptured(storage, result.entries)
       // Quien pintó el progreso antes de traerlo lo repinta con este aviso (los `storage`
       // de verdad solo llegan a las otras pestañas).
       win?.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
@@ -277,12 +309,15 @@ export function createSync(deps: SyncDeps): Sync {
         if (delta.length === 0) return
         // Parada (401), la cola sigue creciendo: se envía cuando la sesión vuelva.
         enqueue(storage, delta)
+        markCaptured(storage, delta)
         schedule()
       })
       doc?.addEventListener('visibilitychange', onVisibility)
       win?.addEventListener('pagehide', onPageHide)
       win?.addEventListener('online', onOnline)
-      // Lo que quedó en la cola de otra visita sale ya; luego se trae todo lo del servidor.
+      // Lo marcado sin sincronizador (sin red al cargar, sesión caducada) entra en la cola; lo
+      // que quedó en la cola de otra visita sale ya; luego se trae todo lo del servidor.
+      captureUnsent(storage)
       void flush().then(() => pull())
     },
     stop() {

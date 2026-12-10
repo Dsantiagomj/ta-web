@@ -71,6 +71,11 @@ export interface SyncState {
   profile?: string
   /** Hasta cuándo no se pide nada al servidor (ms): lo que dijo su 429. */
   retryAt?: number
+  /**
+   * El `at` más reciente de lo apuntado: todo lo del navegador con un `at` igual o menor ya
+   * está en la cola o en el servidor. Lo posterior se marcó sin sincronizador y sale al arrancar.
+   */
+  capturedAt?: number
   /** El miembro dijo «No importar» al entrar la primera vez en este navegador. */
   declined?: true
 }
@@ -79,11 +84,12 @@ export function readState(storage: SyncStorage): SyncState {
   try {
     const raw: unknown = JSON.parse(storage.getItem(STATE_KEY) ?? 'null')
     if (typeof raw !== 'object' || raw === null) return { v: 1 }
-    const { profile, retryAt, declined } = raw as Record<string, unknown>
+    const { profile, retryAt, capturedAt, declined } = raw as Record<string, unknown>
     return {
       v: 1,
       ...(typeof profile === 'string' && { profile }),
       ...(typeof retryAt === 'number' && Number.isFinite(retryAt) && { retryAt }),
+      ...(typeof capturedAt === 'number' && Number.isFinite(capturedAt) && { capturedAt }),
       ...(declined === true && { declined: true as const }),
     }
   } catch {
