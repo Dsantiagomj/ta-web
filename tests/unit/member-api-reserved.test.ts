@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest'
+
+import config from '@payload-config'
+
+// Better Auth vive en /api/auth/* (src/app/(frontend)/api/auth/[...all]) y Payload sirve
+// /api/[...slug]: si algo de Payload se llamara «auth», /api/auth y sus subrutas chocarían
+// (AUTH-9). El segmento `auth` de /api queda reservado para las cuentas de miembros.
+describe('el segmento /api/auth es de Better Auth', () => {
+  it('ninguna colección, global ni endpoint de Payload se llama «auth»', async () => {
+    const payloadConfig = await config
+    const names = [
+      ...payloadConfig.collections.map((collection) => collection.slug),
+      ...payloadConfig.globals.map((global) => global.slug),
+    ]
+    const paths = [
+      ...(payloadConfig.endpoints ?? []),
+      ...payloadConfig.collections.flatMap((collection) => collection.endpoints || []),
+      ...payloadConfig.globals.flatMap((global) => global.endpoints || []),
+    ].map((endpoint) => endpoint.path)
+
+    expect(names.length).toBeGreaterThan(0)
+    expect(names).not.toContain('auth')
+    for (const path of paths) {
+      expect(path.split('/').filter(Boolean)[0], path).not.toBe('auth')
+    }
+  })
+
+  it('el guardia ve los nombres reales: users sigue siendo una colección', async () => {
+    const payloadConfig = await config
+    expect(payloadConfig.collections.map((collection) => collection.slug)).toContain('users')
+  })
+})
