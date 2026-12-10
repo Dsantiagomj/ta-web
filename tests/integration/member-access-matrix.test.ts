@@ -251,7 +251,10 @@ describe('la API local de Payload con overrideAccess: false', () => {
         limit: 200,
         depth: 0,
       })
-      return { ok: true, ids: found.docs.map((doc) => String(doc.id)).sort() }
+      return {
+        ok: true,
+        ids: (found.docs as { id: number | string }[]).map((doc) => String(doc.id)).sort(),
+      }
     } catch (error) {
       if (error instanceof Forbidden) return { ok: false, ids: [] as string[] }
       throw error

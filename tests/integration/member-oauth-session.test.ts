@@ -1,3 +1,5 @@
+import { randomInt } from 'node:crypto'
+
 import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -70,6 +72,9 @@ afterAll(async () => {
   }
 })
 
+// Un id de proveedor distinto cada vez: la base se reutiliza entre ejecuciones.
+const freshId = () => String(randomInt(1, 2 ** 31) * 1_000_003 + randomInt(1_000_000))
+
 const sessionsOf = async (email: string) =>
   (
     (
@@ -92,7 +97,7 @@ describe('entrar con Google', () => {
   it('la sesión llega a /api/me como Cuenta gratis y /sign-out la cierra', async () => {
     const email = freshEmail()
     const callback = await oauthCallback(auth, network, 'google', {
-      id: '1042',
+      id: freshId(),
       email,
       verified: true,
       name: 'Aventurera de Google',
@@ -113,7 +118,7 @@ describe('entrar con Google', () => {
 
   it('sin red real: ninguna petición salió a una dirección que no sea la del proveedor', async () => {
     await oauthCallback(auth, network, 'google', {
-      id: '2048',
+      id: freshId(),
       email: freshEmail(),
       verified: true,
     })
@@ -133,7 +138,7 @@ describe('enlazar Discord desde /cuenta', () => {
       auth,
       network,
       'discord',
-      { id: '70000000000000001', email, verified: true, name: 'discord-de-la-prueba' },
+      { id: freshId(), email, verified: true, name: 'discord-de-la-prueba' },
       { cookie },
     )
     expect(linked.headers.get('location')).toContain('/cuenta')
