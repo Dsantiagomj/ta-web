@@ -9,6 +9,7 @@ import type { PageNavItem } from '@/lib/pages/page'
 import type { SiteSocials } from '@/lib/site-copy/defaults'
 import { DEFAULT_THEME, type Mode, type Theme } from '@/lib/theme/theme'
 
+import { AccountButton } from './AccountButton'
 import { HeaderIsland } from './HeaderIsland'
 import { KofiHeaderButton } from './Kofi'
 import { NEW_TAB } from './NewTab'
@@ -500,6 +501,7 @@ export function SiteHeader({
   socials,
   sections = SECTIONS,
   featured = DOFUS_FEATURED,
+  accounts = false,
 }: {
   counts: SiteCounts
   /** Los Dofus de la colección de guías, para el panel y la búsqueda (loadDofusNav). */
@@ -517,6 +519,11 @@ export function SiteHeader({
   sections?: Section[]
   /** Los huevos de la tarjeta de las guías de Dofus, de «Navegación». */
   featured?: GameImage[]
+  /**
+   * Con las cuentas de miembros encendidas (MEMBERS_ENABLED=1), el botón de cuenta entre el
+   * modo y el menú. Apagadas, no sale ni se pide /api/me.
+   */
+  accounts?: boolean
 }) {
   return (
     <>
@@ -613,6 +620,7 @@ export function SiteHeader({
             </button>
             <ThemePicker initialTheme={initialTheme} initialMode={initialMode} />
             <ModeToggle initialMode={initialMode} />
+            {accounts && <AccountButton />}
             <button
               type="button"
               className="ib burger"

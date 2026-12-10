@@ -76,8 +76,10 @@ describe('getViewer', () => {
       signedIn: true,
       memberId: member.id,
       name: 'Gratuita',
+      email: member.email,
       image: null,
       premium: false,
+      plan: 'free',
     })
   })
 

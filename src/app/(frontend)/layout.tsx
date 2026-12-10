@@ -6,6 +6,7 @@ import { KofiFloat } from '@/components/site/Kofi'
 import { SiteFooter } from '@/components/site/SiteFooter'
 import { classLinks, dungeonLinks, legalLinks, TOP_ANCHOR } from '@/components/site/nav'
 import { SiteHeader } from '@/components/site/SiteHeader'
+import { membersEnabled } from '@/lib/members/flags'
 import { umamiConfig, umamiScript } from '@/lib/analytics/umami'
 import { modeScript } from '@/lib/theme/mode-script'
 import { themeViewport } from '@/lib/theme/theme-color'
@@ -80,6 +81,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           socials={settings.socials}
           sections={nav.sections}
           featured={nav.featured}
+          accounts={membersEnabled(process.env)}
         />
         {children}
         {/* El Ko-fi flotante va justo antes del pie: pegado abajo, se queda encima de él al

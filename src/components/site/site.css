@@ -2016,3 +2016,243 @@ mark.hit {
     min-height: 2.75rem;
   }
 }
+
+/* El botón de cuenta (DESIGN.md, Header account button): «Entrar» para quien no tiene
+   sesión, el avatar con su menú para un miembro. Entre el modo y el menú del móvil. */
+.acct-in,
+.acct-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 999px;
+  color: var(--color-ink);
+  font: 700 0.9375rem/1 var(--font-ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.acct-in {
+  padding: 0 1rem;
+  background: var(--color-raised);
+}
+
+.acct-in:active,
+.acct-btn:active {
+  transform: scale(0.97);
+}
+
+.acct {
+  position: relative;
+  flex: none;
+}
+
+.acct-btn {
+  gap: 0.5rem;
+  padding: 0.25rem;
+  background: transparent;
+}
+
+.acct-btn[aria-expanded='true'] {
+  background: var(--color-raised);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .acct-in:hover {
+    background: var(--color-line);
+  }
+
+  .acct-btn:hover {
+    background: var(--color-raised);
+  }
+}
+
+/* El chevron desde 48rem; el «Premium» junto al avatar desde 80rem. */
+.acct-btn__chev {
+  display: none;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.25rem;
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.acct-btn__tag {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .acct-btn__chev {
+    display: block;
+  }
+}
+
+@media (min-width: 80rem) {
+  .acct-btn__tag {
+    display: inline-flex;
+  }
+}
+
+.acct-av {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--color-slot-line);
+  border-radius: 50%;
+  background: var(--color-slot);
+  color: var(--color-ink);
+}
+
+.acct-av--sm {
+  width: 2rem;
+  height: 2rem;
+}
+
+.acct-av--lg {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.acct-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* El anillo de Premium, con un hueco del color de la barra. */
+.acct-av[data-premium] {
+  box-shadow:
+    0 0 0 2px var(--color-bar),
+    0 0 0 4px var(--color-accent-2);
+}
+
+/* Etiqueta: Premium en accent-2; los demás planes, neutros. Siempre una palabra. */
+.acct-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 1.5rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--color-accent-2);
+  border-radius: 999px;
+  color: var(--color-accent-2);
+  font: 600 var(--text-sm)/1 var(--font-ui);
+}
+
+.acct-tag[data-plan='free'],
+.acct-tag[data-plan='lapsed'] {
+  border-color: var(--color-muted);
+  color: var(--color-ink-2);
+}
+
+.acct-menu {
+  position: absolute;
+  z-index: var(--z-menu);
+  top: calc(100% + 0.75rem);
+  right: 0;
+  display: grid;
+  width: 18rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-well-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-float);
+  transform-origin: calc(100% - 1.25rem) 0;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+@starting-style {
+  .acct-menu {
+    opacity: 0;
+    transform: translateY(-0.375rem) scale(0.97);
+  }
+}
+
+/* En el móvil, fijo bajo la cabecera con 16px a cada lado. */
+@media (max-width: 47.99rem) {
+  .acct-menu {
+    position: fixed;
+    top: calc(3.5rem + 0.5rem);
+    right: 1rem;
+    left: 1rem;
+    width: auto;
+  }
+}
+
+.acct-menu__who {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.5rem 0.5rem 0.75rem;
+}
+
+.acct-menu__who > div {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+  min-width: 0;
+}
+
+.acct-menu__name {
+  margin: 0;
+  font: 700 1rem/1.25 var(--font-ui);
+}
+
+.acct-menu__mail {
+  overflow: hidden;
+  max-width: 100%;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acct-menu__row {
+  display: flex;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: transparent;
+  color: var(--color-ink);
+  font: 600 0.9375rem/1 var(--font-ui);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .acct-menu__row:hover {
+    background: var(--color-raised);
+  }
+}
+
+.acct-menu__rule {
+  margin: 0.375rem 0.5rem;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acct-in,
+  .acct-btn,
+  .acct-menu {
+    transition-duration: 0.01ms;
+  }
+
+  .acct-in:active,
+  .acct-btn:active {
+    transform: none;
+  }
+}

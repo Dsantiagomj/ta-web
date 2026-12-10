@@ -10,20 +10,34 @@ import { getMemberAuth } from './auth'
 import { isPremium } from './entitlements'
 import { memberEntitlement } from './schema'
 
-type Drizzle = Awaited<ReturnType<typeof getPayload>>['db']['drizzle']
+export type Drizzle = Awaited<ReturnType<typeof getPayload>>['db']['drizzle']
 
 /** Lo mínimo que `getViewer` pide a Better Auth: leer la sesión de unas cabeceras. */
 type SessionReader = {
   api: {
     getSession(context: { headers: Headers }): Promise<{
-      user: { id: string; name: string; image?: string | null }
+      user: { id: string; name: string; email: string; image?: string | null }
     } | null>
   }
 }
 
+/**
+ * El plan de quien mira: «Cuenta gratis», «Premium» o «Premium terminado» (tuvo algún derecho,
+ * pero ninguno da acceso ahora).
+ */
+export type ViewerPlan = 'free' | 'premium' | 'lapsed'
+
 export type Viewer =
   | { signedIn: false }
-  | { signedIn: true; memberId: string; name: string; image: string | null; premium: boolean }
+  | {
+      signedIn: true
+      memberId: string
+      name: string
+      email: string
+      image: string | null
+      premium: boolean
+      plan: ViewerPlan
+    }
 
 export type ViewerDeps = {
   auth?: SessionReader
@@ -32,7 +46,8 @@ export type ViewerDeps = {
   now?: Date
 }
 
-async function defaultDb(): Promise<Drizzle> {
+/** La base de Payload, para quien no recibe una en las pruebas. */
+export async function memberDb(): Promise<Drizzle> {
   const [{ getPayload }, { default: config }] = await Promise.all([
     import('payload'),
     import('@payload-config'),
@@ -50,7 +65,7 @@ export async function getViewer(headers: Headers, deps: ViewerDeps = {}): Promis
   const session = await auth.api.getSession({ headers })
   if (!session) return { signedIn: false }
 
-  const db = deps.db ?? (await defaultDb())
+  const db = deps.db ?? (await memberDb())
   const rows = await db
     .select({
       status: memberEntitlement.status,
@@ -59,11 +74,14 @@ export async function getViewer(headers: Headers, deps: ViewerDeps = {}): Promis
     .from(memberEntitlement)
     .where(eq(memberEntitlement.memberId, session.user.id))
 
+  const premium = isPremium(rows, deps.now ?? new Date())
   return {
     signedIn: true,
     memberId: session.user.id,
     name: session.user.name,
+    email: session.user.email,
     image: session.user.image ?? null,
-    premium: isPremium(rows, deps.now ?? new Date()),
+    premium,
+    plan: premium ? 'premium' : rows.length > 0 ? 'lapsed' : 'free',
   }
 }

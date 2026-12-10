@@ -33,6 +33,32 @@ test.describe('cabeceras de caché', () => {
     })
   }
 
+  // S11 (AUTH-10): una cookie de sesión de miembro no cambia nada. La cabecera pide /api/me con
+  // fetch al cargar; el HTML guardado es el mismo para todos.
+  test('con cookie de sesión de miembro, la guía sigue saliendo de la caché', async ({
+    request,
+  }) => {
+    const path = `/${seedGuide.slug}`
+    const cookie =
+      'better-auth.session_token=sesion.falsa; __Secure-better-auth.session_token=sesion.falsa'
+    await request.get(path, { headers: { cookie } })
+    const response = await request.get(path, { headers: { cookie } })
+    expect(response.status()).toBe(200)
+    expect(response.headers()['x-nextjs-cache']).toBe('HIT')
+    expect(response.headers()['cache-control']).not.toMatch(/private|no-store/)
+    expect(response.headers().vary ?? '').not.toMatch(/cookie/i)
+    expect(response.headers()['set-cookie']).toBeUndefined()
+  })
+
+  test('/api/me nunca se guarda (apagada sin MEMBERS_ENABLED, responde 404)', async ({
+    request,
+  }) => {
+    const response = await request.get('/api/me')
+    expect(response.status()).toBe(404)
+    expect(response.headers()['cache-control']).toBe('private, no-store')
+    expect(response.headers()['x-nextjs-cache']).toBeUndefined()
+  })
+
   test('la búsqueda y la comprobación de vida no se guardan', async ({ request }) => {
     for (const path of ['/buscar?q=es', '/api/health']) {
       const response = await request.get(path)

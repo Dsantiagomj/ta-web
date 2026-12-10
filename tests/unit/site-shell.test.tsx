@@ -139,6 +139,28 @@ describe('los datos del menú', () => {
   })
 })
 
+describe('el botón de cuenta (AUTH-10)', () => {
+  it('con las cuentas apagadas no sale: ni «Entrar» ni enlace a /entrar', () => {
+    expect(header()).not.toContain('href="/entrar"')
+  })
+
+  it('encendidas, el servidor pinta «Entrar» entre el modo y el menú, igual para todos', () => {
+    const markup = html(
+      <SiteHeader
+        counts={counts}
+        dofus={DOFUS}
+        checklists={CHECKLISTS}
+        initialMode="dark"
+        accounts
+      />,
+    )
+    const signIn = markup.indexOf('href="/entrar"')
+    expect(signIn).toBeGreaterThan(-1)
+    expect(signIn).toBeGreaterThan(markup.indexOf('mode-switch'))
+    expect(signIn).toBeLessThan(markup.indexOf('burger'))
+  })
+})
+
 describe('la búsqueda del menú', () => {
   const index = searchIndex(DOFUS, CHECKLISTS)
 
