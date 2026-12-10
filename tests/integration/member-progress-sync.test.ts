@@ -5,7 +5,7 @@ import { testUtils } from 'better-auth/plugins'
 import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { PROGRESS_KEY, parseProgress } from '@/lib/checklists/progress/store'
+import { PROGRESS_KEY, parseProgress, writeProgress } from '@/lib/checklists/progress/store'
 import { createMemberAuth } from '@/lib/members/auth'
 import { handleProgressGet, handleProgressPost } from '@/lib/members/progress-http'
 import { member, memberRateLimit } from '@/lib/members/schema'
@@ -71,13 +71,13 @@ function fetcher(headers: Headers | undefined) {
 const tick = (storage: SyncStorage, key: string, at: number) => {
   const progress = parseProgress(storage.getItem(PROGRESS_KEY))
   progress.quests[key] = { o: 'done', at }
-  storage.setItem(PROGRESS_KEY, JSON.stringify(progress))
+  writeProgress(storage, progress)
 }
 const untick = (storage: SyncStorage, key: string, at: number) => {
   const progress = parseProgress(storage.getItem(PROGRESS_KEY))
   delete progress.quests[key]
   progress.gone = { quests: { [key]: at }, steps: {}, prereqs: {}, owned: {}, souls: {} }
-  storage.setItem(PROGRESS_KEY, JSON.stringify(progress))
+  writeProgress(storage, progress)
 }
 const quests = (storage: SyncStorage) =>
   Object.keys(parseProgress(storage.getItem(PROGRESS_KEY)).quests)
@@ -142,7 +142,7 @@ describe('sincronización contra /api/progress', () => {
     progress.prereqs['5:armadura'] = at
     progress.owned[`17994@orden #2#${STEP}`] = at
     progress.souls['62'] = at
-    store.setItem(PROGRESS_KEY, JSON.stringify(progress))
+    writeProgress(store, progress)
     expect(readQueue(store)).toHaveLength(5)
     expect(await sync.flush()).toBe('ok')
     expect(readQueue(store)).toEqual([])

@@ -1,0 +1,76 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import {
+  PROGRESS_KEY,
+  emptyProgress,
+  onProgressWrite,
+  writeProgress,
+  type ProgressStorage,
+} from '@/lib/checklists/progress/store'
+
+// El aviso de guardado del progreso (PROG-5): la sincronización con la cuenta lo escucha en vez
+// de parchear localStorage.
+
+function memory(): ProgressStorage & { data: Map<string, string> } {
+  const data = new Map<string, string>()
+  return {
+    data,
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => void data.set(key, value),
+  }
+}
+
+let off: (() => void) | undefined
+afterEach(() => {
+  off?.()
+  off = undefined
+})
+
+describe('onProgressWrite', () => {
+  it('avisa con lo de antes, lo de después y el almacén de cada guardado', () => {
+    const storage = memory()
+    storage.data.set(PROGRESS_KEY, 'antes')
+    const listener = vi.fn()
+    off = onProgressWrite(listener)
+    const next = emptyProgress()
+    expect(writeProgress(storage, next)).toBe(true)
+    expect(listener).toHaveBeenCalledWith('antes', JSON.stringify(next), storage)
+  })
+
+  it('deja de avisar al soltarlo', () => {
+    const listener = vi.fn()
+    onProgressWrite(listener)()
+    writeProgress(memory(), emptyProgress())
+    expect(listener).not.toHaveBeenCalled()
+  })
+
+  it('un guardado que falla no avisa y devuelve false', () => {
+    const listener = vi.fn()
+    off = onProgressWrite(listener)
+    const storage = memory()
+    storage.setItem = () => {
+      throw new Error('QuotaExceededError')
+    }
+    expect(writeProgress(storage, emptyProgress())).toBe(false)
+    expect(listener).not.toHaveBeenCalled()
+  })
+
+  it('quien escucha y falla no rompe el guardado', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    off = onProgressWrite(() => {
+      throw new Error('roto')
+    })
+    const storage = memory()
+    expect(writeProgress(storage, emptyProgress())).toBe(true)
+    expect(storage.data.get(PROGRESS_KEY)).toBe(JSON.stringify(emptyProgress()))
+    expect(error).toHaveBeenCalled()
+    error.mockRestore()
+  })
+
+  it('sin nadie escuchando no lee lo anterior', () => {
+    const storage = memory()
+    const getItem = vi.spyOn(storage, 'getItem')
+    writeProgress(storage, emptyProgress())
+    expect(getItem).not.toHaveBeenCalled()
+  })
+})

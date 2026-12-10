@@ -2,9 +2,9 @@
 // `start.ts` solo cuando /api/me dice que hay sesión, así que con las cuentas apagadas o sin
 // sesión este código no se descarga.
 //
-// - Las escrituras se apuntan solas: las islas guardan `ta-web:progress` con `setItem` y este
-//   módulo mira ese guardado (`installWriteHook`), saca lo que cambió y lo deja en la cola
-//   (queue.ts), en localStorage. Se envía con un retraso (debounce) y, sin él, al ocultar la
+// - Las escrituras se apuntan solas: las islas guardan `ta-web:progress` con `writeProgress` y
+//   este módulo escucha ese guardado (`onProgressWrite`, en el almacén), saca lo que cambió y lo
+//   deja en la cola (queue.ts), en localStorage. Se envía con un retraso (debounce) y, sin él, al ocultar la
 //   pestaña (`visibilitychange`) o cerrarla (`pagehide`).
 // - Sin red, o con el servidor caído, la cola se queda y se reintenta con espera creciente y
 //   al volver la red. Con un 429 se espera lo que diga `Retry-After`; con un 401 se deja de
@@ -16,6 +16,7 @@
 import { mergeProgress } from '@/lib/checklists/progress/merge'
 import {
   PROGRESS_KEY,
+  onProgressWrite,
   parseProgress,
   readProgress,
   writeProgress,
@@ -53,6 +54,11 @@ export type FlushResult =
 
 export interface SyncDeps {
   storage: SyncStorage
+  /**
+   * Si un guardado del progreso es de este almacén. Por defecto, solo el mismo objeto; en el
+   * navegador todo guardado acaba en el único localStorage (start.ts).
+   */
+  ownsWrite?: (written: unknown) => boolean
   fetch: FetchLike
   now?: () => number
   /** `navigator.locks`, o nada. */
@@ -73,75 +79,8 @@ export interface Sync {
   readonly stopped: boolean
 }
 
-type WriteListener = (before: string | null, after: string) => void
-
-/** Quien escucha los guardados de `ta-web:progress`; el prototipo de Storage se parchea una vez. */
-const writeListeners = new Set<WriteListener>()
-let prototypePatched = false
-
-function patchStoragePrototype(proto: { setItem: (key: string, value: string) => void }) {
-  if (prototypePatched) return
-  prototypePatched = true
-  const original = proto.setItem
-  proto.setItem = function (this: Storage, key: string, value: string) {
-    // `localStorage` y `sessionStorage` comparten prototipo: la de sesión no cuenta.
-    if (key !== PROGRESS_KEY || writeListeners.size === 0 || this === sessionStorageOrNull()) {
-      return original.call(this, key, value)
-    }
-    let before: string | null = null
-    try {
-      before = this.getItem(key)
-    } catch {
-      // Sin lectura no hay con qué comparar: se apunta todo lo guardado.
-    }
-    original.call(this, key, value)
-    for (const listener of [...writeListeners]) {
-      try {
-        listener(before, String(value))
-      } catch (error) {
-        console.error(error)
-      }
-    }
-  }
-}
-
-/**
- * Mira lo que se guarda en `ta-web:progress` con `setItem` y avisa con lo que cambió. Las islas
- * (checklist, almas) escriben directamente en localStorage; esta es la única forma de apuntarlo
- * sin tocar cada una. Devuelve cómo dejar de mirar.
- */
-export function installWriteHook(
-  storage: Storage | SyncStorage,
-  onWrite: WriteListener,
-): () => void {
-  if (typeof Storage !== 'undefined' && storage instanceof Storage) {
-    patchStoragePrototype(Object.getPrototypeOf(storage))
-    writeListeners.add(onWrite)
-    return () => void writeListeners.delete(onWrite)
-  }
-  // Un almacén que no es el del navegador (las pruebas): se envuelve su propio `setItem`.
-  const target = storage as SyncStorage
-  const original = target.setItem
-  const patched = (key: string, value: string) => {
-    const before = key === PROGRESS_KEY ? target.getItem(key) : null
-    original.call(target, key, value)
-    if (key === PROGRESS_KEY) onWrite(before, value)
-  }
-  target.setItem = patched
-  return () => {
-    if (target.setItem === patched) target.setItem = original
-  }
-}
-
-function sessionStorageOrNull(): Storage | null {
-  try {
-    return window.sessionStorage
-  } catch {
-    return null
-  }
-}
-
 export function createSync(deps: SyncDeps): Sync {
+  const ownsWrite = deps.ownsWrite ?? ((written: unknown) => written === deps.storage)
   const { storage } = deps
   const now = deps.now ?? Date.now
   const win = deps.win ?? (typeof window === 'undefined' ? undefined : window)
@@ -332,8 +271,8 @@ export function createSync(deps: SyncDeps): Sync {
     start() {
       if (started || stopped) return
       started = true
-      unhook = installWriteHook(storage, (before, after) => {
-        if (applying) return
+      unhook = onProgressWrite((before, after, written) => {
+        if (applying || !ownsWrite(written)) return
         const delta = changedEntries(parseProgress(before), parseProgress(after))
         if (delta.length === 0) return
         // Parada (401), la cola sigue creciendo: se envía cuando la sesión vuelva.

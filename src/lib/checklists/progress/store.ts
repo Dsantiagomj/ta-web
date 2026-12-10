@@ -201,12 +201,46 @@ export function readProgress(storage: ProgressStorage): Progress {
   }
 }
 
+type ProgressWriteListener = (
+  before: string | null,
+  after: string,
+  storage: ProgressStorage,
+) => void
+
+const writeListeners = new Set<ProgressWriteListener>()
+
+/**
+ * Avisa de cada guardado del progreso, con lo de antes, lo de después y dónde se guardó (la
+ * sincronización con la cuenta, PROG-5, saca de ahí lo que cambió). Todo guardado pasa por `writeProgress`, así que
+ * nadie más tiene que avisar. Devuelve cómo dejar de escuchar.
+ */
+export function onProgressWrite(listener: ProgressWriteListener): () => void {
+  writeListeners.add(listener)
+  return () => void writeListeners.delete(listener)
+}
+
 /** Guarda el progreso; false si el navegador no deja. */
 export function writeProgress(storage: ProgressStorage, progress: Progress): boolean {
+  const after = JSON.stringify(progress)
+  let before: string | null = null
+  if (writeListeners.size > 0) {
+    try {
+      before = storage.getItem(PROGRESS_KEY)
+    } catch {
+      // Sin lectura no hay con qué comparar: quien escucha toma todo lo guardado.
+    }
+  }
   try {
-    storage.setItem(PROGRESS_KEY, JSON.stringify(progress))
-    return true
+    storage.setItem(PROGRESS_KEY, after)
   } catch {
     return false
   }
+  for (const listener of [...writeListeners]) {
+    try {
+      listener(before, after, storage)
+    } catch (error) {
+      console.error(error)
+    }
+  }
+  return true
 }

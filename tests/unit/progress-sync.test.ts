@@ -6,6 +6,7 @@ import {
   emptyProgress,
   parseProgress,
   readProgress,
+  writeProgress,
 } from '@/lib/checklists/progress/store'
 import { QUEUE_KEY, STATE_KEY, readQueue, readState } from '@/lib/progress-sync/queue'
 import { FLUSH_DELAY_MS, createSync, type Sync } from '@/lib/progress-sync/sync'
@@ -40,11 +41,11 @@ const okServer = () =>
       : json({ profile: 'p', now: 5_000_000, entries: [] }),
   )
 
-/** Lo que hace una isla: guardar `ta-web:progress` con setItem. */
+/** Lo que hace una isla: guardar `ta-web:progress` con `writeProgress`. */
 function tick(quest: string, at: number) {
   const progress = readProgress(window.localStorage)
   progress.quests[quest] = { o: 'done', at }
-  window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress))
+  writeProgress(window.localStorage, progress)
 }
 
 let sync: Sync | undefined
@@ -91,6 +92,35 @@ describe('escrituras en la cola', () => {
     ])
     expect(window.localStorage.getItem(QUEUE_KEY)).not.toBeNull()
     expect(api.calls).toEqual([])
+  })
+
+  it('un guardado en otro almacén no entra en la cola', async () => {
+    const api = okServer()
+    await started(make(api.fetch))
+    const other = new Map<string, string>()
+    const progress = emptyProgress()
+    progress.quests['1203'] = { o: 'done', at: 100 }
+    writeProgress(
+      {
+        getItem: (key) => other.get(key) ?? null,
+        setItem: (key, value) => void other.set(key, value),
+      },
+      progress,
+    )
+    expect(readQueue(window.localStorage)).toEqual([])
+  })
+
+  it('con ownsWrite, un guardado por un envoltorio de localStorage entra en la cola', async () => {
+    const api = okServer()
+    await started(make(api.fetch, { ownsWrite: () => true }))
+    const wrapper = {
+      getItem: (key: string) => window.localStorage.getItem(key),
+      setItem: (key: string, value: string) => window.localStorage.setItem(key, value),
+    }
+    const progress = readProgress(window.localStorage)
+    progress.quests['1203'] = { o: 'done', at: 100 }
+    writeProgress(wrapper, progress)
+    expect(readQueue(window.localStorage).map((entry) => entry.key)).toEqual(['1203'])
   })
 
   it('envía con retraso y junta varias marcas seguidas en una sola petición', async () => {

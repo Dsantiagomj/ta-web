@@ -32,7 +32,12 @@ export function startProgressSync(me: unknown): Sync | undefined {
   }
   const profile = defaultProfile(me)
   if (profile && readState(storage).profile !== profile) writeState(storage, { v: 1, profile })
-  active = createSync({ storage, fetch: (input, init) => window.fetch(input, init) })
+  active = createSync({
+    storage,
+    // Las islas guardan por su envoltorio (`safeStorage`), pero acaba en este mismo localStorage.
+    ownsWrite: () => true,
+    fetch: (input, init) => window.fetch(input, init),
+  })
   active.start()
   return active
 }
