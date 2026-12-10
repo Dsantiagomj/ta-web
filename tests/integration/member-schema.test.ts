@@ -228,8 +228,17 @@ describe('tablas de miembros', () => {
   })
 
   describe('member_entitlement', () => {
+    const created: string[] = []
+    // Borrar el miembro se lleva sus derechos por la cascada.
+    afterAll(async () => {
+      for (const id of created) {
+        await payload.db.drizzle.execute(sql`DELETE FROM member WHERE id = ${id}`)
+      }
+    })
+
     async function member() {
       const id = randomUUID()
+      created.push(id)
       await payload.db.drizzle.execute(sql`
         INSERT INTO member (id, name, email)
         VALUES (${id}, 'Miembro', ${`miembro-${id}@torrentearcano.test`})`)

@@ -31,9 +31,13 @@ async function rows(query: ReturnType<typeof sql>): Promise<Row[]> {
   return result.rows as Row[]
 }
 
+// Miembros que crea este archivo; al final se borran y la cascada se lleva perfiles y progreso.
+const created: string[] = []
+
 async function newMember(auth = newAuth()) {
   const { test } = await auth.$context
   const id = randomUUID()
+  created.push(id)
   const member = await test.saveUser(
     test.createUser({ id, email: `miembro-${id}@torrentearcano.test`, name: 'Miembro' }),
   )
@@ -43,6 +47,7 @@ async function newMember(auth = newAuth()) {
 /** Un miembro por SQL, sin pasar por Better Auth: no tiene perfil por defecto. */
 async function bareMember() {
   const id = randomUUID()
+  created.push(id)
   await payload.db.drizzle.execute(sql`
     INSERT INTO member (id, name, email)
     VALUES (${id}, 'Miembro', ${`miembro-${id}@torrentearcano.test`})`)
@@ -60,6 +65,9 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
+  for (const id of created) {
+    await payload.db.drizzle.execute(sql`DELETE FROM member WHERE id = ${id}`)
+  }
   await payload.destroy()
 })
 
