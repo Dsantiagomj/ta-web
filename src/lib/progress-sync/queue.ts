@@ -78,19 +78,22 @@ export interface SyncState {
   capturedAt?: number
   /** El miembro dijo «No importar» al entrar la primera vez en este navegador. */
   declined?: true
+  /** El diálogo de importar está abierto y aún no se ha elegido: no se envía ni se borra nada. */
+  pending?: true
 }
 
 export function readState(storage: SyncStorage): SyncState {
   try {
     const raw: unknown = JSON.parse(storage.getItem(STATE_KEY) ?? 'null')
     if (typeof raw !== 'object' || raw === null) return { v: 1 }
-    const { profile, retryAt, capturedAt, declined } = raw as Record<string, unknown>
+    const { profile, retryAt, capturedAt, declined, pending } = raw as Record<string, unknown>
     return {
       v: 1,
       ...(typeof profile === 'string' && { profile }),
       ...(typeof retryAt === 'number' && Number.isFinite(retryAt) && { retryAt }),
       ...(typeof capturedAt === 'number' && Number.isFinite(capturedAt) && { capturedAt }),
       ...(declined === true && { declined: true as const }),
+      ...(pending === true && { pending: true as const }),
     }
   } catch {
     return { v: 1 }

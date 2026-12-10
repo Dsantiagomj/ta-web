@@ -1,0 +1,105 @@
+// Abre el diálogo de importar en la página (PROG-6) y lo lleva de elegir a subir y a terminar.
+// Lo pide `src/lib/progress-sync/start.ts` con import() solo cuando hay algo que ofrecer, así que
+// ni el diálogo ni su CSS viajan a nadie más.
+import { createRoot } from 'react-dom/client'
+
+import { posterPct } from '@/lib/checklists/poster-progress'
+import { readQueue, writeState, type SyncStorage } from '@/lib/progress-sync/queue'
+import {
+  beginImport,
+  finishImport,
+  groupRows,
+  loadModels,
+  selectedEntries,
+  type Findings,
+  type ImportResult,
+} from '@/lib/progress-sync/import'
+import { createPageSync, type Sync } from '@/lib/progress-sync/sync'
+
+import { ImportDialog, type ImportPhase } from './ImportDialog'
+import { importStrings as s } from './import-strings'
+
+export interface OpenImportOptions {
+  storage: Storage
+  profile?: { id: string; name: string }
+  findings: Findings
+  /** El sincronizador en marcha cuando se resuelve: lo guarda quien arrancó todo. */
+  onSync: (sync: Sync) => void
+}
+
+const TOAST_MS = 4000
+
+export async function openImport({ storage, profile, findings, onSync }: OpenImportOptions) {
+  const rows = groupRows(findings.progress, findings.entries, await loadModels(), posterPct, {
+    all: s.all,
+    other: s.other,
+  })
+  const host = document.createElement('div')
+  document.body.append(host)
+  const root = createRoot(host)
+  const close = () => {
+    root.unmount()
+    host.remove()
+  }
+
+  let sync: Sync | undefined
+  const syncOf = () => {
+    sync ??= createPageSync(storage)
+    return sync
+  }
+
+  let total = 0
+  let ticker: ReturnType<typeof setInterval> | undefined
+  const render = (phase: ImportPhase, ratio = 0) =>
+    root.render(
+      <ImportDialog
+        rows={rows}
+        legacy={findings.legacy.length > 0}
+        profileName={profile?.name ?? ''}
+        phase={phase}
+        ratio={ratio}
+        onConfirm={confirm}
+        onSkip={skip}
+        onRetry={upload}
+        onFinish={close}
+      />,
+    )
+
+  async function upload() {
+    const target = syncOf()
+    render('uploading', 0)
+    // El avance sale de lo que falta en la cola: lo que el servidor ya confirmó ha salido de ella.
+    ticker = setInterval(
+      () => render('uploading', total === 0 ? 0 : 1 - readQueue(storage).length / total),
+      400,
+    )
+    const result: ImportResult = await finishImport(storage as Storage & SyncStorage, target)
+    clearInterval(ticker)
+    render(result === 'ok' ? 'done' : result === 'session' ? 'session' : 'failed', 1)
+    onSync(target)
+  }
+
+  function confirm(ids: string[]) {
+    const entries = selectedEntries(rows, ids)
+    total = entries.length
+    beginImport(storage as Storage & SyncStorage, profile?.id, entries, syncOf())
+    void upload()
+  }
+
+  function skip() {
+    // «No importar»: no se sube ni se toca nada de este navegador; desde ahora, lo que se marque sí.
+    writeState(storage, { v: 1, ...(profile && { profile: profile.id }), declined: true })
+    const target = syncOf()
+    target.start()
+    onSync(target)
+    // El diálogo se va y queda el aviso unos segundos.
+    root.render(
+      <p className="imp__toast" role="status">
+        {s.declined}
+      </p>,
+    )
+    setTimeout(close, TOAST_MS)
+  }
+
+  render('choose')
+}

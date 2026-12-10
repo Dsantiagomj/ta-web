@@ -332,3 +332,16 @@ export function createSync(deps: SyncDeps): Sync {
     },
   }
 }
+
+/**
+ * El sincronizador de la página: el `fetch` del navegador y todo guardado del progreso como
+ * propio, porque las islas guardan por su envoltorio (`safeStorage`) pero acaba en este mismo
+ * localStorage. Lo usan start.ts, signout.ts y el diálogo de importar.
+ */
+export function createPageSync(storage: SyncStorage): Sync {
+  return createSync({
+    storage,
+    ownsWrite: () => true,
+    fetch: (input, init) => window.fetch(input, init),
+  })
+}

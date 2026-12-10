@@ -64,6 +64,14 @@ describe('antes de cerrar sesión', () => {
     expect(left(storage)).toEqual(['ta-web:tema'])
   })
 
+  it('con el diálogo de importar sin contestar no borra nada: lo de este navegador no está en la cuenta', async () => {
+    storage.setItem(STATE_KEY, JSON.stringify({ v: 1, pending: true }))
+    const sync = fakeSync(['ok'], [])
+    expect(await beforeSignOut({ storage, sync })).toBe(true)
+    expect(sync.flush).not.toHaveBeenCalled()
+    expect(storage.getItem(PROGRESS_KEY)).toBe('{"v":1}')
+  })
+
   it.each<FlushResult>(['retry', 'rate-limited', 'busy'])(
     'si no se pudo enviar (%s) no borra nada y no deja salir',
     async (result) => {

@@ -9,6 +9,7 @@ import { PROGRESS_KEY, parseProgress, writeProgress } from '@/lib/checklists/pro
 import { createMemberAuth } from '@/lib/members/auth'
 import { handleProgressGet, handleProgressPost } from '@/lib/members/progress-http'
 import { member, memberRateLimit } from '@/lib/members/schema'
+import { beginImport, findLocal, finishImport } from '@/lib/progress-sync/import'
 import { readQueue, type SyncStorage } from '@/lib/progress-sync/queue'
 import { createSync } from '@/lib/progress-sync/sync'
 
@@ -158,5 +159,29 @@ describe('sincronización contra /api/progress', () => {
     expect(sync.stopped).toBe(true)
     expect(readQueue(store)).toHaveLength(1)
     sync.stop()
+  })
+
+  it('la importación sube lo elegido, el servidor lo confirma y otro navegador lo trae', async () => {
+    const { headers } = await newMember()
+    const [a, b] = [browser(), browser()]
+    const at = Date.now() - 1000
+    const progress = parseProgress(null)
+    progress.quests['1203'] = { o: 'done', at }
+    progress.souls['62'] = at
+    a.setItem(PROGRESS_KEY, JSON.stringify(progress))
+
+    const found = await findLocal(a, { keys: [] })
+    expect(found.found).toBe(true)
+    const syncA = createSync({ storage: a, fetch: fetcher(headers), locks: null })
+    beginImport(a, undefined, found.entries, syncA)
+    expect(await finishImport(a, syncA, [])).toBe('ok')
+    expect(readQueue(a)).toEqual([])
+
+    const syncB = createSync({ storage: b, fetch: fetcher(headers), locks: null })
+    expect(await syncB.pull()).toBe('ok')
+    expect(quests(b)).toEqual(['1203'])
+    expect(parseProgress(b.getItem(PROGRESS_KEY)).souls['62']).toBe(at)
+    syncA.stop()
+    syncB.stop()
   })
 })

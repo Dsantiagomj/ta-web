@@ -1,0 +1,136 @@
+/* El diálogo de la primera vez que se entra con progreso en el navegador (DESIGN.md, First
+   sign-in import dialog). Un <dialog> nativo de 36rem; solo se descarga cuando hay algo que
+   importar. */
+.imp {
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 3rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-well-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-dialog);
+  overflow: hidden;
+}
+
+.imp::backdrop {
+  background: color-mix(in srgb, var(--color-bg) 78%, transparent);
+}
+
+.imp__step {
+  display: grid;
+  gap: 1rem;
+  max-height: calc(100dvh - 3rem);
+  padding: 1.5rem 1.5rem 0;
+  overflow-y: auto;
+  animation: imp-rise var(--duration-base) var(--ease-out);
+}
+
+@keyframes imp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .imp__step {
+    animation: none;
+  }
+}
+
+.imp__title {
+  margin: 0;
+  font: 600 var(--text-xl) / 1.2 var(--font-display);
+}
+
+.imp__step p {
+  margin: 0;
+  color: var(--color-ink-2);
+  line-height: 1.55;
+}
+
+.imp__rows {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.imp__row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+}
+
+.imp__art {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-slot);
+  color: var(--color-ink-2);
+  font: 700 var(--text-lg) / 1 var(--font-display);
+}
+
+.imp__name {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.imp__act {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.625rem;
+  margin: 0 -1.5rem;
+  padding: 1rem 1.5rem 1.5rem;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.imp__tick {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface));
+  color: var(--color-success);
+}
+
+.imp__tick svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.imp__toast {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  z-index: 60;
+  width: fit-content;
+  max-width: calc(100vw - 2rem);
+  margin-inline: auto;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-dialog);
+  animation: imp-rise var(--duration-base) var(--ease-out);
+}

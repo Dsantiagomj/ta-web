@@ -6,9 +6,9 @@
 // recargar, en ese orden. Un envío que falla no borra nada.
 import { PROGRESS_KEY } from '@/lib/checklists/progress/store'
 
-import { LOCK_KEY, QUEUE_KEY, STATE_KEY, readQueue, type SyncStorage } from './queue'
+import { LOCK_KEY, QUEUE_KEY, STATE_KEY, readQueue, readState, type SyncStorage } from './queue'
 import { activeSync } from './start'
-import { captureUnsent, createSync, type Sync } from './sync'
+import { captureUnsent, createPageSync, type Sync } from './sync'
 
 export interface SignOutDeps {
   storage?: SyncStorage
@@ -35,10 +35,13 @@ export async function beforeSignOut(deps: SignOutDeps = {}): Promise<boolean> {
       return true
     }
   }
+  // Con el diálogo de importar sin contestar, lo de este navegador no está en la cuenta: salir
+  // no lo borra (se ofrecerá otra vez al entrar).
+  if (readState(storage).pending) return true
   const sync =
     deps.sync ??
     activeSync() ??
-    createSync({ storage, fetch: (input, init) => window.fetch(input, init) })
+    createPageSync(storage)
 
   // Lo marcado sin sincronizador (sin red al cargar, sesión caducada) también tiene que salir
   // antes de borrar: si no, la cola vacía diría que el servidor ya lo tiene.
