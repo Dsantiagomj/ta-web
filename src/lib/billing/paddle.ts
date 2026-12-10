@@ -1,8 +1,10 @@
 // Paddle Billing (plan B, S5). Firma del webhook:
 // https://developer.paddle.com/webhooks/signature-verification (cabecera
 // `Paddle-Signature: ts=<segundos>;h1=<hex>`, h1 = HMAC-SHA256 hex de "ts:cuerpo" con el
-// secreto del destino; con la rotación del secreto pueden venir varias h1; las SDK admiten
-// 5 segundos de diferencia). API: https://developer.paddle.com/api-reference/overview
+// secreto del destino; con la rotación del secreto pueden venir varias h1). La guía fija 5
+// segundos como valor de sus SDK y marca la comprobación como opcional en una implementación
+// manual; aquí el valor por defecto es 300 s, el de Polar, para no rechazar webhooks reales
+// por desfase de reloj. El replay lo cubre la idempotencia por `event_id` (PAY-2). API: https://developer.paddle.com/api-reference/overview
 // (transacciones, portal-sessions y cancelación de suscripciones).
 import { createHmac } from 'node:crypto'
 
@@ -19,13 +21,13 @@ import {
 import type { BillingAdapter, BillingEvent, WebhookInput, WebhookVerification } from './types'
 import type { EntitlementStatus } from '@/lib/members/entitlements'
 
-const DEFAULT_TOLERANCE_SECONDS = 5
+const DEFAULT_TOLERANCE_SECONDS = 5 * 60
 
 export type PaddleConfig = {
   apiKey: string
   webhookSecret: string
   environment: 'production' | 'sandbox'
-  /** Diferencia máxima de reloj con el webhook; 5 s como las SDK de Paddle. */
+  /** Diferencia máxima de reloj con el webhook; 300 s por defecto (ver arriba). */
   toleranceSeconds?: number
   fetch?: FetchLike
 }
@@ -153,6 +155,7 @@ export function createPaddleAdapter(config: PaddleConfig): BillingAdapter {
           customerRef: asString(data?.customer_id),
           memberId: null,
           currentPeriodEnd: null,
+          occurredAt: asDate(event.occurred_at),
         }
       }
 
@@ -168,6 +171,11 @@ export function createPaddleAdapter(config: PaddleConfig): BillingAdapter {
           : mapStatus(data?.status, asObject(data?.scheduled_change)?.action)
       if (status === null) return { kind: 'ignored', eventId, reason: 'unsupported_status' }
 
+      const currentPeriodEnd = asDate(asObject(data?.current_billing_period)?.ends_at)
+      // Un fin ausente o ilegible con un estado que da acceso fallaría abierto (null = manual).
+      if (status !== 'revoked' && currentPeriodEnd === null) {
+        return { kind: 'ignored', eventId, reason: 'malformed' }
+      }
       return {
         kind: 'subscription',
         provider: 'paddle',
@@ -176,7 +184,8 @@ export function createPaddleAdapter(config: PaddleConfig): BillingAdapter {
         subscriptionId,
         customerRef: asString(data?.customer_id),
         memberId: asString(asObject(data?.custom_data)?.memberId),
-        currentPeriodEnd: asDate(asObject(data?.current_billing_period)?.ends_at),
+        currentPeriodEnd,
+        occurredAt: asDate(event.occurred_at),
       }
     },
   }

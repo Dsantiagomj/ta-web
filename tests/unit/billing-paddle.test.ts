@@ -62,7 +62,7 @@ describe('paddle verifyWebhook', () => {
   })
 
   it('rechaza una marca de tiempo fuera de la tolerancia aunque la firma sea buena', () => {
-    for (const offset of [-6, 6]) {
+    for (const offset of [-301, 301]) {
       const t = ts(offset)
       expect(
         adapter().verifyWebhook({
@@ -72,6 +72,25 @@ describe('paddle verifyWebhook', () => {
         }),
       ).toEqual({ ok: false, reason: 'stale_timestamp' })
     }
+  })
+
+  it('tolera un desfase de reloj razonable y rechaza el futuro lejano', () => {
+    const near = ts(-120)
+    expect(
+      adapter().verifyWebhook({
+        headers: withSignature(`ts=${near};h1=${sign(near, body)}`),
+        body,
+        now: NOW,
+      }).ok,
+    ).toBe(true)
+    const future = ts(600)
+    expect(
+      adapter().verifyWebhook({
+        headers: withSignature(`ts=${future};h1=${sign(future, body)}`),
+        body,
+        now: NOW,
+      }),
+    ).toEqual({ ok: false, reason: 'stale_timestamp' })
   })
 
   it('rechaza una cabecera ausente o sin ts o sin h1', () => {
@@ -121,7 +140,59 @@ describe('paddle parseEvent', () => {
       customerRef: 'ctm_1',
       memberId: 'member-7',
       currentPeriodEnd: new Date('2027-01-10T00:00:00Z'),
+      occurredAt: null,
     })
+  })
+
+  it('lleva occurred_at, o null si falta o no se entiende', () => {
+    const at = (occurred: unknown) =>
+      sub('subscription.activated', {}).replace(
+        '"event_type"',
+        `"occurred_at":${JSON.stringify(occurred)},"event_type"`,
+      )
+    expect(adapter().parseEvent(at('2026-12-10T11:00:00Z'), null)).toMatchObject({
+      occurredAt: new Date('2026-12-10T11:00:00Z'),
+    })
+    expect(adapter().parseEvent(at('garbage'), null)).toMatchObject({ occurredAt: null })
+    expect(adapter().parseEvent(sub('subscription.activated'), null)).toMatchObject({
+      occurredAt: null,
+    })
+  })
+
+  it.each([
+    ['subscription.activated', { current_billing_period: { ends_at: 'garbage' } }],
+    ['subscription.activated', { current_billing_period: { ends_at: 123 } }],
+    ['subscription.activated', { current_billing_period: null }],
+    ['subscription.updated', { status: 'active', current_billing_period: undefined }],
+    [
+      'subscription.updated',
+      { scheduled_change: { action: 'cancel' }, current_billing_period: null },
+    ],
+    ['subscription.past_due', { status: 'past_due', current_billing_period: null }],
+  ])(
+    '%s con fin de periodo inservible no concede acceso: se ignora como malformed',
+    (type, data) => {
+      expect(adapter().parseEvent(sub(type, data), null)).toEqual({
+        kind: 'ignored',
+        eventId: 'evt_1',
+        reason: 'malformed',
+      })
+    },
+  )
+
+  it('el caso mínimo sin fecha de periodo se ignora', () => {
+    expect(
+      adapter().parseEvent('{"event_type":"subscription.activated","data":{"id":"s"}}', null),
+    ).toMatchObject({ kind: 'ignored', reason: 'malformed' })
+  })
+
+  it('un estado revocado sin fecha de periodo se acepta con null', () => {
+    expect(
+      adapter().parseEvent(
+        sub('subscription.canceled', { status: 'canceled', current_billing_period: null }),
+        null,
+      ),
+    ).toMatchObject({ status: 'revoked', currentPeriodEnd: null })
   })
 
   it('un reembolso aprobado revoca la suscripción del ajuste', () => {

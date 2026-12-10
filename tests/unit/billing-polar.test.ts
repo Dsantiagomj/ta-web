@@ -61,6 +61,42 @@ describe('polar verifyWebhook', () => {
     )
   })
 
+  it('acepta si solo vale la segunda firma de la lista', () => {
+    const t = ts()
+    const list = `${sign('evt_1', t, body, Buffer.from('otra'))} ${sign('evt_1', t, body)}`
+    expect(adapter().verifyWebhook({ headers: headers('evt_1', t, list), body, now: NOW }).ok).toBe(
+      true,
+    )
+  })
+
+  it('rechaza un prefijo de versión distinto de v1', () => {
+    const t = ts()
+    const bad = sign('evt_1', t, body).replace('v1,', 'v1a,')
+    expect(adapter().verifyWebhook({ headers: headers('evt_1', t, bad), body, now: NOW })).toEqual({
+      ok: false,
+      reason: 'bad_signature',
+    })
+  })
+
+  it('el secreto con y sin whsec_ se comporta como cada esquema manda', () => {
+    const t = ts()
+    const make = (webhookSecret: string) =>
+      createPolarAdapter({
+        accessToken: 'x',
+        webhookSecret,
+        server: 'sandbox',
+        fetch: vi.fn() as unknown as typeof fetch,
+      })
+    const decoded = headers('evt_1', t, sign('evt_1', t, body, KEY))
+    const raw = KEY.toString('base64')
+    // Con whsec_ la clave es el base64 decodificado.
+    expect(make(`whsec_${raw}`).verifyWebhook({ headers: decoded, body, now: NOW }).ok).toBe(true)
+    // Sin whsec_ la clave es el texto entero: la firma hecha con la clave decodificada no vale.
+    expect(make(raw).verifyWebhook({ headers: decoded, body, now: NOW }).ok).toBe(false)
+    const asText = headers('evt_1', t, sign('evt_1', t, body, Buffer.from(raw, 'utf8')))
+    expect(make(raw).verifyWebhook({ headers: asText, body, now: NOW }).ok).toBe(true)
+  })
+
   it('rechaza una firma equivocada', () => {
     const t = ts()
     const result = adapter().verifyWebhook({
@@ -154,6 +190,69 @@ describe('polar parseEvent', () => {
       customerRef: 'cus_1',
       memberId: 'member-7',
       currentPeriodEnd: new Date('2027-01-10T00:00:00Z'),
+      occurredAt: null,
+    })
+  })
+
+  it('subscription.canceled y subscription.revoked fijan su estado sin mirar status', () => {
+    expect(
+      adapter().parseEvent(sub('subscription.canceled', { status: 'zzz' }), 'e'),
+    ).toMatchObject({
+      status: 'canceled',
+    })
+    expect(adapter().parseEvent(sub('subscription.revoked', { status: 'zzz' }), 'e')).toMatchObject(
+      {
+        status: 'revoked',
+      },
+    )
+  })
+
+  it('lleva el instante del evento (timestamp) o null si falta o no se entiende', () => {
+    const at = (timestamp: unknown) =>
+      JSON.stringify({
+        type: 'subscription.active',
+        timestamp,
+        data: {
+          id: 'sub_1',
+          status: 'active',
+          current_period_end: '2027-01-10T00:00:00Z',
+          customer: { id: 'c' },
+        },
+      })
+    expect(adapter().parseEvent(at('2026-12-10T11:00:00Z'), 'e')).toMatchObject({
+      occurredAt: new Date('2026-12-10T11:00:00Z'),
+    })
+    expect(adapter().parseEvent(at(undefined), 'e')).toMatchObject({ occurredAt: null })
+    expect(adapter().parseEvent(at('garbage'), 'e')).toMatchObject({ occurredAt: null })
+  })
+
+  it.each([
+    ['garbage', 'subscription.updated'],
+    [undefined, 'subscription.updated'],
+    [12345, 'subscription.updated'],
+    ['garbage', 'subscription.active'],
+    ['garbage', 'subscription.canceled'],
+    ['garbage', 'subscription.past_due'],
+  ])('un fin de periodo %j en %s no concede acceso: se ignora como malformed', (end, type) => {
+    const body = JSON.stringify({
+      type,
+      data: { id: 's', status: 'active', current_period_end: end, customer: { id: 'c' } },
+    })
+    expect(adapter().parseEvent(body, 'e')).toEqual({
+      kind: 'ignored',
+      eventId: 'e',
+      reason: 'malformed',
+    })
+  })
+
+  it('subscription.revoked sin fin de periodo se acepta con null', () => {
+    const body = JSON.stringify({
+      type: 'subscription.revoked',
+      data: { id: 's', status: 'canceled', customer: { id: 'c' } },
+    })
+    expect(adapter().parseEvent(body, 'e')).toMatchObject({
+      status: 'revoked',
+      currentPeriodEnd: null,
     })
   })
 
@@ -204,15 +303,17 @@ describe('polar parseEvent', () => {
     })
   })
 
-  it('sin miembro, sin fecha o con fecha ilegible deja null en vez de lanzar', () => {
+  it('sin miembro deja memberId en null en vez de lanzar', () => {
     const body = JSON.stringify({
       type: 'subscription.active',
-      data: { id: 'sub_1', status: 'active', current_period_end: 'x', customer: { id: 'c' } },
+      data: {
+        id: 'sub_1',
+        status: 'active',
+        current_period_end: '2027-01-10T00:00:00Z',
+        customer: { id: 'c' },
+      },
     })
-    expect(adapter().parseEvent(body, 'e')).toMatchObject({
-      memberId: null,
-      currentPeriodEnd: null,
-    })
+    expect(adapter().parseEvent(body, 'e')).toMatchObject({ memberId: null })
   })
 })
 

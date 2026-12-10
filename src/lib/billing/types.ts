@@ -43,7 +43,14 @@ export type SubscriptionEvent = {
   customerRef: string | null
   /** El `memberId` de `createCheckout`; null si el evento no lo trae. */
   memberId: string | null
+  /**
+   * Fin del periodo pagado. Solo es null con `revoked`: para los demás estados un fin
+   * ausente o ilegible se ignora, porque ENT-1 trata un fin null como concesión manual sin
+   * caducidad.
+   */
   currentPeriodEnd: Date | null
+  /** Cuándo ocurrió el evento en el proveedor; PAY-2 descarta un `updated` posterior a `revoked`. */
+  occurredAt: Date | null
 }
 
 /** Un evento que no cambia ningún derecho; el webhook lo responde 2xx sin hacer nada. */

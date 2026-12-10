@@ -129,6 +129,7 @@ export function createPolarAdapter(config: PolarConfig): BillingAdapter {
       const data = asObject(event?.data)
       if (!event || !type) return { kind: 'ignored', eventId, reason: 'malformed' }
 
+      const occurredAt = asDate(event.timestamp)
       const customer = asObject(data?.customer)
       const common = {
         kind: 'subscription' as const,
@@ -149,6 +150,7 @@ export function createPolarAdapter(config: PolarConfig): BillingAdapter {
           status: 'revoked',
           subscriptionId,
           currentPeriodEnd: null,
+          occurredAt,
         }
       }
 
@@ -182,12 +184,12 @@ export function createPolarAdapter(config: PolarConfig): BillingAdapter {
       }
       if (status === null) return { kind: 'ignored', eventId, reason: 'unsupported_status' }
 
-      return {
-        ...common,
-        status,
-        subscriptionId,
-        currentPeriodEnd: asDate(data?.current_period_end),
+      const currentPeriodEnd = asDate(data?.current_period_end)
+      // Un fin ausente o ilegible con un estado que da acceso fallaría abierto (null = manual).
+      if (status !== 'revoked' && currentPeriodEnd === null) {
+        return { kind: 'ignored', eventId, reason: 'malformed' }
       }
+      return { ...common, status, subscriptionId, currentPeriodEnd, occurredAt }
     },
   }
 }
