@@ -150,6 +150,16 @@ describe('Google (AUTH-4)', () => {
     expect(await memberCount(email)).toBe(1)
   })
 
+  it('con un correo sin verificar tampoco registra a nadie', async () => {
+    const email = freshEmail()
+    const response = await oauthCallback(auth, network, 'google', profile(email, false))
+    expect(cookieFrom(response, MEMBER_SESSION_COOKIE)).toBeUndefined()
+    expect(redirectOf(response)?.pathname).toBe('/error')
+    expect(await memberCount(email)).toBe(0)
+    expect(await providersOf(email)).toEqual([])
+    expect(mail.to(email)).toEqual([])
+  })
+
   it('un correo de Google distinto nunca enlaza: es otro miembro', async () => {
     const mine = freshEmail()
     const other = freshEmail()
@@ -209,12 +219,30 @@ describe('Discord (AUTH-5)', () => {
     )
   })
 
-  it('con el correo sin verificar crea al miembro sin verificar y sin sesión', async () => {
+  it('con el correo sin verificar no crea ni miembro ni cuenta ni sesión ni correo', async () => {
     const email = freshEmail()
     const response = await oauthCallback(auth, network, 'discord', profile(email, false))
     expect(cookieFrom(response, MEMBER_SESSION_COOKIE)).toBeUndefined()
-    expect(await memberByEmail(email)).toMatchObject({ email_verified: false })
-    expect(await sessionCount(email)).toBe(0)
+    expect(redirectOf(response)?.pathname).toBe('/error')
+    expect(redirectOf(response)?.searchParams.get('error')).toBeTruthy()
+    expect(await memberCount(email)).toBe(0)
+    expect(await providersOf(email)).toEqual([])
+    expect(mail.to(email)).toEqual([])
+  })
+
+  it('el ataque previo al registro: sin miembro tras el primer paso, no hay sesión ni con la víctima verificada', async () => {
+    const victim = freshEmail()
+    const attacker = profile(victim, false)
+    const first = await oauthCallback(auth, network, 'discord', attacker)
+    expect(cookieFrom(first, MEMBER_SESSION_COOKIE)).toBeUndefined()
+    expect(await memberCount(victim)).toBe(0)
+    expect(mail.to(victim)).toEqual([])
+
+    // La víctima se registra y verifica su correo por su cuenta; el mismo Discord sigue fuera.
+    await passwordMember(victim)
+    const second = await oauthCallback(auth, network, 'discord', attacker)
+    expect(cookieFrom(second, MEMBER_SESSION_COOKIE)).toBeUndefined()
+    expect(await providersOf(victim)).toEqual(['credential'])
   })
 
   it('el ataque: un Discord sin verificar con el correo de un miembro no entra a su cuenta', async () => {

@@ -76,3 +76,22 @@ export async function allowAccountCreate(
   const accounts = await context.context.internalAdapter.findAccounts(account.userId)
   return accounts.length === 0
 }
+
+/**
+ * Gancho de `databaseHooks.user.create.before`: un callback de OAuth con el correo sin
+ * verificar no crea al miembro. Sin esto, quien entra con un Discord que dice «sin verificar»
+ * deja creado un miembro con el correo de la víctima y su cuenta enlazada; cuando la víctima
+ * abre el enlace de verificación que le llega, el miembro pasa a verificado y el atacante
+ * entra con su Discord por la cuenta ya enlazada. `requireEmailVerification` del proveedor
+ * solo mira el correo después de crear (better-auth, oauth2/link-account.mjs), así que no
+ * basta. `handleOAuthUserInfo` crea el miembro antes que la cuenta: abortar aquí no deja
+ * ninguna de las dos filas, ni sesión ni correo. El registro con correo y clave no pasa por
+ * un callback y no cambia.
+ */
+export function allowUserCreate(
+  user: { emailVerified?: boolean | null },
+  context: GenericEndpointContext | null,
+): boolean {
+  if (!context?.path.startsWith('/callback/')) return true
+  return user.emailVerified === true
+}

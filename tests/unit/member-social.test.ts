@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { memberAuthOptions } from '@/lib/members/auth'
-import { memberSocialProviders } from '@/lib/members/social'
+import { allowUserCreate, memberSocialProviders } from '@/lib/members/social'
 
 // AUTH-4 y AUTH-5: cada proveedor se registra solo con su id y su secreto; sin ellos la
 // instancia arranca igual y el inicio de sesión con correo y clave no cambia.
@@ -51,5 +51,22 @@ describe('memberSocialProviders', () => {
     const { account } = memberAuthOptions({ BETTER_AUTH_SECRET: 'a'.repeat(32) })
     expect(account.accountLinking).toMatchObject({ enabled: true, trustedProviders: [] })
     expect(account.accountLinking).not.toHaveProperty('allowDifferentEmails', true)
+  })
+})
+
+describe('allowUserCreate', () => {
+  const callback = { path: '/callback/discord' } as Parameters<typeof allowUserCreate>[1]
+  const signUp = { path: '/sign-up/email' } as Parameters<typeof allowUserCreate>[1]
+
+  it('un callback de OAuth solo crea miembros con el correo verificado', () => {
+    expect(allowUserCreate({ emailVerified: false }, callback)).toBe(false)
+    expect(allowUserCreate({ emailVerified: null }, callback)).toBe(false)
+    expect(allowUserCreate({}, callback)).toBe(false)
+    expect(allowUserCreate({ emailVerified: true }, callback)).toBe(true)
+  })
+
+  it('el registro con correo y clave, y la creación fuera de una petición, no cambian', () => {
+    expect(allowUserCreate({ emailVerified: false }, signUp)).toBe(true)
+    expect(allowUserCreate({ emailVerified: false }, null)).toBe(true)
   })
 })

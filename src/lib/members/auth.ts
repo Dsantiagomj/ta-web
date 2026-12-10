@@ -18,7 +18,12 @@ import config from '@payload-config'
 
 import { sendMemberEmail } from './email'
 import { memberProfile, memberTables } from './schema'
-import { memberAccountLinking, memberSocialProviders, allowAccountCreate } from './social'
+import {
+  memberAccountLinking,
+  memberSocialProviders,
+  allowAccountCreate,
+  allowUserCreate,
+} from './social'
 
 type Env = Record<string, string | undefined>
 type Drizzle = Awaited<ReturnType<typeof getPayload>>['db']['drizzle']
@@ -310,6 +315,11 @@ function memberDatabaseHooks(db: Drizzle) {
   return {
     user: {
       create: {
+        // Un callback de OAuth con el correo sin verificar no crea al miembro (social.ts).
+        before: async (
+          user: { emailVerified?: boolean | null },
+          context: GenericEndpointContext | null,
+        ) => (allowUserCreate(user, context) ? undefined : false),
         after: async (user: { id: string }) => {
           await db
             .insert(memberProfile)
