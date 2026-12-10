@@ -16,6 +16,10 @@ import type { Row } from './public-change'
 // - Un metalogro sale en sus páginas de logro y en las guías de sus misiones (las migas).
 //
 // Las guías de Dofus (30) y las checklists (4) se caducan enteras: son pocas y leen mucho.
+//
+// Las búsquedas van fuera de la transacción del guardado (sin `req` en find): solo leen otros
+// documentos, ya guardados, y una consulta que falla dentro de la transacción la aborta en
+// Postgres, con lo que el guardado se perdería aunque el error se capture.
 
 export interface Shown {
   guides: string[]
@@ -58,7 +62,6 @@ async function slugs(
     depth: 0,
     pagination: false,
     overrideAccess: true,
-    req,
   })
   return docs.map((doc) => doc.slug).filter((slug): slug is string => typeof slug === 'string')
 }
@@ -71,7 +74,6 @@ async function questIds(req: PayloadRequest, where: Where): Promise<number[]> {
     depth: 0,
     pagination: false,
     overrideAccess: true,
-    req,
   })
   return docs.map((doc) => doc.id)
 }
@@ -92,7 +94,6 @@ async function questsBefore(req: PayloadRequest, quests: number[]): Promise<numb
     depth: 0,
     pagination: false,
     overrideAccess: true,
-    req,
   })
   const previous = docs.flatMap(({ achievement }): Where[] =>
     achievement?.dofusId != null && achievement.position != null && achievement.position > 1
@@ -156,7 +157,6 @@ export async function pagesShowingGroup(req: PayloadRequest, group: number): Pro
     depth: 0,
     pagination: false,
     overrideAccess: true,
-    req,
   })
   const quests = achievementQuestIds(docs as unknown as Row[])
   return {
