@@ -45,8 +45,17 @@ function hasPrivateBody(url: unknown): boolean {
   return PRIVATE_BODY_PATHS.some((pattern) => pattern.test(path))
 }
 
+// Los enlaces de un solo uso de las cuentas de miembros son credenciales: el token del
+// reinicio va en la ruta y el de la verificación en `token=`. Longitudes acotadas, como EMAIL.
+const RESET_TOKEN = /(\/reset-password\/)[^/?#\s"'<>]{1,512}/gi
+const QUERY_TOKEN = /([?&]token=)[^&#\s"'<>]{1,4096}/gi
+const TOKEN_MARK = '[token]'
+
 function scrubText(text: string): string {
-  return text.replace(EMAIL, EMAIL_MARK)
+  return text
+    .replace(EMAIL, EMAIL_MARK)
+    .replace(RESET_TOKEN, `$1${TOKEN_MARK}`)
+    .replace(QUERY_TOKEN, `$1${TOKEN_MARK}`)
 }
 
 const TOO_DEEP = '[demasiado anidado]'

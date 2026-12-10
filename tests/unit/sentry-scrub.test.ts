@@ -130,6 +130,19 @@ describe('scrubSentryEvent ante entradas raras', () => {
     expect(scrubbed.request?.env).toBeUndefined()
   })
 
+  it('quita los tokens de los enlaces de reinicio y de verificación', () => {
+    const scrubbed = scrubSentryEvent(
+      event({
+        message: 'falló /api/auth/reset-password/AbC123xyz?callbackURL=%2Fr',
+        request: { url: 'https://torrentearcano.com/api/auth/reset-password/AbC123xyz' },
+        breadcrumbs: [{ message: 'GET /api/auth/verify-email?token=eyJhbGci.x.y&callbackURL=/' }],
+      }),
+    )
+
+    expect(JSON.stringify(scrubbed)).not.toMatch(/AbC123xyz|eyJhbGci/)
+    expect(scrubbed.request?.url).toBe('https://torrentearcano.com/api/auth/reset-password/[token]')
+  })
+
   it('cambia los correos codificados en una URL (%40)', () => {
     const scrubbed = scrubSentryEvent(
       event({

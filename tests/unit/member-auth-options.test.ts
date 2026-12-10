@@ -2,7 +2,7 @@ import type { BetterAuthOptions } from 'better-auth'
 import { describe, expect, it } from 'vitest'
 
 import { membersEnabled } from '@/lib/members/flags'
-import { memberAuthOptions, memberAuthPlugins } from '@/lib/members/auth'
+import { PER_EMAIL_LIMITS, memberAuthOptions, memberAuthPlugins } from '@/lib/members/auth'
 
 // Las opciones de Better Auth que no dependen de la base: de dónde salen el secreto y el
 // origen, qué cabecera da la IP del visitante y qué pasa si falta el secreto en producción.
@@ -71,6 +71,22 @@ describe('memberAuthOptions', () => {
     expect(rateLimit.customRules['/sign-up/email']).toEqual({ window: 10 * 60, max: 3 })
   })
 
+  it('los correos salen después de responder: el tiempo no delata si la cuenta existe', () => {
+    const { advanced } = memberAuthOptions({ BETTER_AUTH_SECRET: secret })
+    expect(advanced.backgroundTasks?.handler).toBeTypeOf('function')
+  })
+
+  it('los contadores por correo duran lo que su ventana: Better Auth no los borra antes', () => {
+    // Better Auth borra las filas de member_rate_limit más viejas que la ventana más larga de
+    // `customRules`; si fuera más corta que la de un límite por correo, el contador se
+    // reiniciaría antes de tiempo.
+    const { rateLimit } = memberAuthOptions({ BETTER_AUTH_SECRET: secret })
+    const windows = Object.values(rateLimit.customRules).map((rule) => rule.window)
+    for (const limit of Object.values(PER_EMAIL_LIMITS)) {
+      expect(Math.max(...windows)).toBeGreaterThanOrEqual(limit.window)
+    }
+  })
+
   it('las cookies auxiliares de Better Auth entran en la familia ta-', () => {
     const { cookies } = memberAuthOptions({ BETTER_AUTH_SECRET: secret }).advanced
     expect(cookies.session_token.name).toBe('ta-session')
@@ -83,22 +99,22 @@ describe('memberAuthPlugins', () => {
   const secret = 'a'.repeat(32)
   const ids = (env: Record<string, string>) => memberAuthPlugins(env).map((plugin) => plugin.id)
 
-  it('lleva la comprobación de claves filtradas, el límite del reinicio por correo y Turnstile', () => {
+  it('lleva la comprobación de claves filtradas, los límites por correo y Turnstile', () => {
     expect(ids({ BETTER_AUTH_SECRET: secret, TURNSTILE_SECRET_KEY: 'x' })).toEqual([
       'have-i-been-pwned',
       'captcha',
-      'member-reset-limit',
+      'member-email-limit',
     ])
   })
 
-  it('Turnstile cubre el registro y la petición de reinicio, y nada más', () => {
+  it('Turnstile cubre el registro, la petición de reinicio y el reenvío de la verificación, y nada más', () => {
     const captcha = memberAuthPlugins({ TURNSTILE_SECRET_KEY: 'x' }).find(
       (plugin) => plugin.id === 'captcha',
     )
     expect(captcha?.options).toMatchObject({
       provider: 'cloudflare-turnstile',
       secretKey: 'x',
-      endpoints: ['/sign-up/email', '/request-password-reset'],
+      endpoints: ['/sign-up/email', '/request-password-reset', '/send-verification-email'],
     })
   })
 

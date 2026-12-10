@@ -3,6 +3,7 @@
 // ISR nunca lee la sesión (AGENTS.md, Members and progress; docs/legacy/security.md).
 import { createHmac } from 'node:crypto'
 
+import { captureException } from '@sentry/nextjs'
 import { betterAuth, type BetterAuthOptions, type BetterAuthPlugin } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { captcha, haveIBeenPwned } from 'better-auth/plugins'
@@ -34,10 +35,35 @@ const MIN_PASSWORD_LENGTH = 10
 // Límites de uso (docs/legacy/security.md, «Credential stuffing»): ventana en segundos.
 const SIGN_IN_LIMIT = { window: 60, max: 5 } as const
 const SIGN_UP_LIMIT = { window: 10 * 60, max: 3 } as const
-/** Por correo: lo aplica `resetEmailLimit`, que Better Auth no sabe hacer. */
-const RESET_EMAIL_LIMIT = { window: 60 * 60, max: 3 } as const
+/**
+ * Por correo, en las rutas que mandan un correo a quien escriba la dirección: los aplica
+ * `perEmailLimit`, porque Better Auth no sabe. Sin esto un atacante llena el buzón de una
+ * víctima y gasta la cuota de envío (docs/legacy/security.md, «Sign-up spam»).
+ */
+export const PER_EMAIL_LIMITS = {
+  '/request-password-reset': { prefix: 'reset-email', window: 60 * 60, max: 3 },
+  '/send-verification-email': { prefix: 'verify-email', window: 60 * 60, max: 3 },
+} as const
 /** Por IP, más ancho: solo frena a quien prueba muchos correos desde un sitio. */
-const RESET_IP_LIMIT = { window: 60 * 60, max: 10 } as const
+const EMAIL_IP_LIMIT = { window: 60 * 60, max: 10 } as const
+
+// Lo que Better Auth deja para después de responder (sobre todo, enviar correos). Esperarlo
+// haría que la respuesta tardara más con un correo que existe: el tiempo delataría la cuenta.
+const backgroundTasks = new Set<Promise<unknown>>()
+
+function runAfterResponse(task: Promise<unknown>): void {
+  const tracked: Promise<unknown> = task
+    .catch((error: unknown) => {
+      captureException(error)
+    })
+    .finally(() => backgroundTasks.delete(tracked))
+  backgroundTasks.add(tracked)
+}
+
+/** Espera a que terminen las tareas de después de responder. Para pruebas. */
+export async function settleMemberBackgroundTasks(): Promise<void> {
+  while (backgroundTasks.size > 0) await Promise.all(backgroundTasks)
+}
 
 function secretFrom(env: Env): string | undefined {
   const secret = env.BETTER_AUTH_SECRET?.trim() || undefined
@@ -102,7 +128,7 @@ export function memberAuthOptions(env: Env) {
     verification: { modelName: 'member_verification' },
     // En la base y encendidos en todos los entornos (Better Auth los apaga fuera de
     // producción). La clave de cada contador es IP + ruta; el límite por correo del reinicio
-    // está en `resetEmailLimit`.
+    // y del reenvío de la verificación está en `perEmailLimit`.
     rateLimit: {
       enabled: true,
       storage: 'database',
@@ -110,7 +136,8 @@ export function memberAuthOptions(env: Env) {
       customRules: {
         '/sign-in/email': SIGN_IN_LIMIT,
         '/sign-up/email': SIGN_UP_LIMIT,
-        '/request-password-reset': RESET_IP_LIMIT,
+        '/request-password-reset': EMAIL_IP_LIMIT,
+        '/send-verification-email': EMAIL_IP_LIMIT,
       },
     },
     advanced: {
@@ -130,23 +157,28 @@ export function memberAuthOptions(env: Env) {
       // encendida siempre, para que las pruebas vean lo mismo que producción.
       disableOriginCheck: false,
       disableCSRFCheck: false,
+      backgroundTasks: { handler: runAfterResponse },
     },
   } satisfies BetterAuthOptions
 }
 
 /**
- * Límite de peticiones de reinicio por correo (3 por hora). El límite de Better Auth cuenta
- * por IP y ruta y no ve el cuerpo, así que se hace aquí, en la misma tabla. Cuenta igual si
- * el correo existe o no, y guarda un HMAC del correo, no el correo.
+ * Límite por correo de las rutas de `PER_EMAIL_LIMITS` (pedir un reinicio, reenviar la
+ * verificación). El límite de Better Auth cuenta por IP y ruta y no ve el cuerpo, así que se
+ * hace aquí, en la misma tabla. Cuenta igual si el correo existe o no, y guarda un HMAC del
+ * correo, no el correo.
  */
-function resetEmailLimit(): BetterAuthPlugin {
+function perEmailLimit(): BetterAuthPlugin {
   return {
-    id: 'member-reset-limit',
+    id: 'member-email-limit',
     onRequest: async (request, ctx) => {
       if (request.method !== 'POST') return
       const basePath = (ctx.options.basePath ?? '/api/auth').replace(/\/$/, '')
       const path = new URL(request.url).pathname.replace(/\/$/, '')
-      if (path !== `${basePath}/request-password-reset`) return
+      if (!path.startsWith(`${basePath}/`)) return
+      const route = path.slice(basePath.length)
+      if (!Object.hasOwn(PER_EMAIL_LIMITS, route)) return
+      const rule = PER_EMAIL_LIMITS[route as keyof typeof PER_EMAIL_LIMITS]
 
       const body: unknown = await request
         .clone()
@@ -159,8 +191,8 @@ function resetEmailLimit(): BetterAuthPlugin {
       // Sin correo la petición no llega a nada: Better Auth contesta el 400 de siempre.
       if (!email) return
 
-      const key = `reset-email:${createHmac('sha256', ctx.secret).update(email).digest('hex')}`
-      const retryAfter = await consumeLimit(ctx.adapter, key, RESET_EMAIL_LIMIT)
+      const key = `${rule.prefix}:${createHmac('sha256', ctx.secret).update(email).digest('hex')}`
+      const retryAfter = await consumeLimit(ctx.adapter, key, rule)
       if (retryAfter === null) return
       return {
         response: Response.json(
@@ -237,7 +269,7 @@ async function consumeLimit(
 
 /**
  * Los plugins de la app: claves filtradas (solo viajan 5 caracteres del hash), Turnstile en
- * el registro y la petición de reinicio, y el límite del reinicio por correo. Turnstile va
+ * el registro, la petición de reinicio y el reenvío de la verificación, y los límites por correo. Turnstile va
  * antes que el límite: quien no resuelve el desafío no gasta los intentos de otro correo.
  */
 export function memberAuthPlugins(env: Env): BetterAuthPlugin[] {
@@ -254,11 +286,11 @@ export function memberAuthPlugins(env: Env): BetterAuthPlugin[] {
           captcha({
             provider: 'cloudflare-turnstile',
             secretKey: turnstileSecret,
-            endpoints: ['/sign-up/email', '/request-password-reset'],
+            endpoints: ['/sign-up/email', '/request-password-reset', '/send-verification-email'],
           }),
         ]
       : []),
-    resetEmailLimit(),
+    perEmailLimit(),
   ]
 }
 

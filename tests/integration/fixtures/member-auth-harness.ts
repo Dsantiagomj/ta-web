@@ -1,11 +1,10 @@
-import { randomInt, randomUUID } from 'node:crypto'
-import { createHash } from 'node:crypto'
+import { createHash, randomInt, randomUUID } from 'node:crypto'
 
 import { testUtils } from 'better-auth/plugins'
 import type { Payload } from 'payload'
 import { vi } from 'vitest'
 
-import { createMemberAuth } from '@/lib/members/auth'
+import { createMemberAuth, settleMemberBackgroundTasks } from '@/lib/members/auth'
 import { setMemberEmailTransport, type MemberEmail } from '@/lib/members/email'
 
 // Lo común de las pruebas de correo y clave de los miembros (AUTH-3): una instancia de
@@ -103,13 +102,25 @@ export function postJson(
   const out = new Headers({ origin: ORIGIN, 'content-type': 'application/json', ...headers })
   if (ip) out.set('cf-connecting-ip', ip)
   if (captcha) out.set('x-captcha-response', captcha)
-  return auth.handler(
-    new Request(`${ORIGIN}/api/auth${path}`, {
-      method: 'POST',
-      headers: out,
-      body: JSON.stringify(body),
-    }),
+  return settled(
+    auth.handler(
+      new Request(`${ORIGIN}/api/auth${path}`, {
+        method: 'POST',
+        headers: out,
+        body: JSON.stringify(body),
+      }),
+    ),
   )
+}
+
+/**
+ * La respuesta, después de que terminen los envíos de correo que Better Auth deja para luego
+ * (`backgroundTasks` en auth.ts): así una prueba ve el correo en cuanto tiene la respuesta.
+ */
+async function settled(response: Promise<Response>): Promise<Response> {
+  const result = await response
+  await settleMemberBackgroundTasks()
+  return result
 }
 
 export function signUp(
@@ -132,7 +143,7 @@ export function signIn(
 
 /** Abre un enlace de un correo, como lo haría el navegador. */
 export function follow(auth: HarnessAuth, url: string, headers: Record<string, string> = {}) {
-  return auth.handler(new Request(url, { headers }))
+  return settled(auth.handler(new Request(url, { headers })))
 }
 
 /** El valor de una cookie que el servidor acaba de poner, como `nombre=valor`. */

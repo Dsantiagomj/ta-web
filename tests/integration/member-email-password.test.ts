@@ -2,7 +2,8 @@ import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { MEMBER_SESSION_COOKIE } from '@/lib/members/auth'
+import { MEMBER_SESSION_COOKIE, settleMemberBackgroundTasks } from '@/lib/members/auth'
+import { setMemberEmailTransport } from '@/lib/members/email'
 
 import {
   BREACHED_PASSWORD,
@@ -14,6 +15,7 @@ import {
   fakeNetwork,
   follow,
   freshEmail,
+  freshIp,
   postJson,
   recordEmails,
   signIn,
@@ -239,6 +241,47 @@ describe('enumeración de cuentas', () => {
     expect(cookieFrom(repeated, MEMBER_SESSION_COOKIE)).toBeUndefined()
     // El dueño de la cuenta no recibe un segundo enlace de verificación por esto.
     expect(mail.to(taken, 'verification')).toHaveLength(1)
+  })
+
+  it('la respuesta no espera al correo: un envío lento no delata que la cuenta existe', async () => {
+    const known = freshEmail()
+    await verifiedSession(known)
+    // Un transporte que no termina hasta que la prueba lo suelta.
+    let release = () => {}
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    setMemberEmailTransport(() => gate)
+    const send = (path: string, body: unknown) =>
+      auth.handler(
+        new Request(`${ORIGIN}/api/auth${path}`, {
+          method: 'POST',
+          headers: {
+            origin: ORIGIN,
+            'content-type': 'application/json',
+            'cf-connecting-ip': freshIp(),
+            'x-captcha-response': 'token',
+          },
+          body: JSON.stringify(body),
+        }),
+      )
+    const answered = (response: Promise<Response>) =>
+      Promise.race([
+        response.then((r) => r.status),
+        new Promise((resolve) => setTimeout(() => resolve('esperando el correo'), 2000)),
+      ])
+
+    try {
+      expect(
+        await answered(send('/request-password-reset', { email: known, redirectTo: '/r' })),
+      ).toBe(200)
+      expect(
+        await answered(
+          send('/sign-up/email', { email: freshEmail(), password: GOOD_PASSWORD, name: 'M' }),
+        ),
+      ).toBe(200)
+    } finally {
+      release()
+      await settleMemberBackgroundTasks()
+    }
   })
 
   it('pedir un reinicio para un correo desconocido responde igual que para uno conocido, sin enviar nada', async () => {

@@ -140,6 +140,39 @@ describe('pedir un reinicio: 3 por hora y por correo', () => {
   })
 })
 
+describe('reenviar la verificación: Turnstile, 3 por hora y por correo', () => {
+  const ask = (email: string, ip = freshIp(), captcha: string | null = 'token') =>
+    postJson(auth, '/send-verification-email', { email, callbackURL: '/' }, { ip, captcha })
+
+  it('sin desafío resuelto da 400 y no envía nada', async () => {
+    const email = freshEmail()
+    expect((await signUp(auth, email)).status).toBe(200)
+    const sent = mail.to(email, 'verification').length
+
+    expect((await ask(email, freshIp(), null)).status).toBe(400)
+    expect(mail.to(email, 'verification')).toHaveLength(sent)
+  })
+
+  it('el cuarto reenvío al mismo correo da 429 aunque cada uno venga de otra IP', async () => {
+    const email = freshEmail()
+    expect((await signUp(auth, email)).status).toBe(200)
+    for (let n = 1; n <= 3; n++) expect((await ask(email)).status).toBe(200)
+
+    expect((await ask(email)).status).toBe(429)
+    // El del registro más los tres reenvíos: el buzón de la víctima no se llena.
+    expect(mail.to(email, 'verification')).toHaveLength(4)
+    for (const row of await limitRows('verify-email:%')) {
+      expect(row.key).toMatch(/^verify-email:[0-9a-f]{64}$/)
+    }
+  })
+
+  it('también hay un límite por IP, más ancho', async () => {
+    const ip = freshIp()
+    for (let n = 1; n <= 10; n++) expect((await ask(freshEmail(), ip)).status).toBe(200)
+    expect((await ask(freshEmail(), ip)).status).toBe(429)
+  })
+})
+
 describe('una IP que no viene de cf-connecting-ip no cuenta', () => {
   // Sin la cabecera de Cloudflare, Better Auth usa 127.0.0.1 en pruebas y desarrollo, y en
   // producción un contador común (`no-trusted-ip`): en los dos casos un solo contador por ruta.
