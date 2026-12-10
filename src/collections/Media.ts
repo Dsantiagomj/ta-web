@@ -5,10 +5,7 @@ import { IMAGE_WIDTHS, imageSizeName, mediaImageSizes } from '../lib/media/sizes
 import { mediaStaticDir } from '../lib/media/static-dir'
 import { refuseGameAssetDelete, refuseReferencedDelete } from './delete-guard'
 import { isAdmin, isPanelUserField } from './editorial-access'
-import {
-  revalidateGuidePagesAfterChange,
-  revalidateGuidePagesAfterDelete,
-} from './revalidate-guides'
+import { revalidateMediaAfterChange, revalidateMediaAfterDelete } from './revalidate-guides'
 
 /** Vacío o una URL http(s). Devuelve true o el mensaje de error, como espera Payload. */
 export function validateOptionalUrl(value: string | null | undefined): true | string {
@@ -58,10 +55,10 @@ export const Media: CollectionConfig = {
   },
   // Las guías pintan el texto alternativo y el tamaño de sus imágenes.
   hooks: {
-    afterChange: [revalidateGuidePagesAfterChange],
+    afterChange: [revalidateMediaAfterChange],
     // No se borra el arte del juego ni una imagen que sale en una guía (A-17).
     beforeDelete: [refuseGameAssetDelete, refuseReferencedDelete('media')],
-    afterDelete: [revalidateGuidePagesAfterDelete],
+    afterDelete: [revalidateMediaAfterDelete],
   },
   fields: [
     {

@@ -68,7 +68,7 @@ describe.each(BOTH)('colección %s', (slug, collection, singular, plural) => {
     expect(ROOT_SLUG_COLLECTIONS).toContain(slug)
     expect(SLUG_REDIRECT_COLLECTIONS).toContain(slug)
     expect(collection.hooks?.beforeValidate).toHaveLength(1)
-    expect(collection.hooks?.beforeChange).toHaveLength(1)
+    expect(collection.hooks?.beforeChange).toHaveLength(2)
     expect(collection.hooks?.afterChange?.filter(isSlugMoveHook)).toHaveLength(1)
   })
 

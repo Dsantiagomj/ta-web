@@ -25,10 +25,7 @@ import {
 } from './editorial-access'
 import { originalUrlAdmin, validateOptionalUrl } from './Media'
 import { validateSlug } from './QuestGuides'
-import {
-  revalidateDofusGuidesAfterChange,
-  revalidateDofusGuidesAfterDelete,
-} from './revalidate-guides'
+import { dofusGuidesRevalidation } from './revalidate-guides'
 import { rejectSharedSlug } from './root-slug'
 import { applySlugMove, trackSlugMove } from './slug-redirects'
 import { rowLabel } from './row-label'
@@ -368,11 +365,15 @@ export const DofusGuides: CollectionConfig = {
   hooks: {
     beforeValidate: [rejectSharedSlug('dofus-guides')],
     // Borradores incluidos: es barato y cubre despublicar.
-    beforeChange: [trackSlugMove('dofus-guides'), trackContentDate('dofus-guides')],
-    afterChange: [revalidateDofusGuidesAfterChange, applySlugMove('dofus-guides')],
+    beforeChange: [
+      trackSlugMove('dofus-guides'),
+      trackContentDate('dofus-guides'),
+      dofusGuidesRevalidation.beforeChange,
+    ],
+    afterChange: [dofusGuidesRevalidation.afterChange, applySlugMove('dofus-guides')],
     // No se borra una guía de Dofus que enlaza una checklist (A-17).
     beforeDelete: [refuseReferencedDelete('dofus-guides')],
-    afterDelete: [revalidateDofusGuidesAfterDelete],
+    afterDelete: [dofusGuidesRevalidation.afterDelete],
   },
   fields: withPublishStatus([
     {

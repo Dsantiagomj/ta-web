@@ -24,10 +24,7 @@ import {
 } from './editorial-access'
 import { originalUrlAdmin, validateOptionalUrl } from './Media'
 import { fillFromQuest } from './quest-guide-autofill'
-import {
-  revalidateGuidePagesAfterChange,
-  revalidateGuidePagesAfterDelete,
-} from './revalidate-guides'
+import { questGuidesRevalidation } from './revalidate-guides'
 import { rejectSharedSlug } from './root-slug'
 import { applySlugMove, trackSlugMove } from './slug-redirects'
 import { rowLabel } from './row-label'
@@ -415,11 +412,16 @@ export const QuestGuides: CollectionConfig = {
     // Primero el slug sale de la misión; luego no puede ser el de un logro o un metalogro.
     beforeValidate: [fillFromQuest, rejectSharedSlug('quest-guides'), dropEmptyStepsOnPublish],
     // Borradores incluidos: es barato y cubre despublicar.
-    beforeChange: [trackSlugMove('quest-guides'), trackContentDate('quest-guides')],
-    afterChange: [revalidateGuidePagesAfterChange, applySlugMove('quest-guides')],
+    // La fila publicada se lee después de fijar la fecha de contenido, como se guarda.
+    beforeChange: [
+      trackSlugMove('quest-guides'),
+      trackContentDate('quest-guides'),
+      questGuidesRevalidation.beforeChange,
+    ],
+    afterChange: [questGuidesRevalidation.afterChange, applySlugMove('quest-guides')],
     // No se borra una guía que sale en una guía de Dofus o en un metalogro (A-17).
     beforeDelete: [refuseReferencedDelete('quest-guides')],
-    afterDelete: [revalidateGuidePagesAfterDelete],
+    afterDelete: [questGuidesRevalidation.afterDelete],
   },
   fields: withPublishStatus([
     {

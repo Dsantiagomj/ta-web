@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import { cache } from 'react'
 
 import { DOFUS_GUIDES_REVALIDATE, DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
+import { docTag } from '@/lib/site/doc-tag'
 import type { DofusGuideData } from '@/lib/dofus-guides/page'
 import { readDofusGuide, type ReadDofusGuideOptions } from '@/lib/dofus-guides/queries'
 import { SITE_URL } from '@/lib/site/origin'
@@ -26,11 +27,13 @@ export async function readDofus(slug: string, options?: ReadDofusGuideOptions) {
   )
 }
 
-// Lo publicado, en caché con la etiqueta de las guías de Dofus (src/lib/dofus-guides/cache.ts).
-const readPublished = unstable_cache((slug: string) => readDofus(slug), ['dofus-guide'], {
-  tags: [DOFUS_GUIDES_TAG],
-  revalidate: DOFUS_GUIDES_REVALIDATE,
-})
+// Lo publicado, en caché con la etiqueta de las guías de Dofus (src/lib/dofus-guides/cache.ts)
+// y la de la propia guía, que caduca sola cuando cambia algo que solo enseña su página.
+const readPublished = (slug: string) =>
+  unstable_cache(() => readDofus(slug), ['dofus-guide', slug], {
+    tags: [DOFUS_GUIDES_TAG, docTag('dofus-guides', slug)],
+    revalidate: DOFUS_GUIDES_REVALIDATE,
+  })()
 
 /** Lo leído (pares, como los guarda unstable_cache) vuelto a juntar en mapas para pintar. */
 export function hydrateDofus(

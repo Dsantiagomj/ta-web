@@ -11,10 +11,7 @@ import {
 import { foldTechnical } from './field-tabs'
 import { refuseReferencedDelete } from './delete-guard'
 import { lockedOnceSet, isAdmin, isPanelUser, readPublishedOrAll } from './editorial-access'
-import {
-  revalidateAchievementPagesAfterChange,
-  revalidateAchievementPagesAfterDelete,
-} from './revalidate-guides'
+import { achievementGroupsRevalidation } from './revalidate-guides'
 import { rejectSharedSlug } from './root-slug'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
 import { panelStrings } from '../lib/admin/strings'
@@ -46,11 +43,12 @@ export const AchievementGroups: CollectionConfig = {
   versions: { drafts: true, maxPerDoc: 50 },
   hooks: {
     beforeValidate: [fillAchievementGroup, rejectSharedSlug('achievement-groups')],
-    // Borradores incluidos: es barato y cubre despublicar.
-    afterChange: [revalidateAchievementPagesAfterChange],
+    // Un borrador no caduca nada; publicar, despublicar o cambiar lo publicado sí.
+    beforeChange: [achievementGroupsRevalidation.beforeChange],
+    afterChange: [achievementGroupsRevalidation.afterChange],
     // No se borra un metalogro que tiene páginas de logro (A-17).
     beforeDelete: [refuseReferencedDelete('achievement-groups')],
-    afterDelete: [revalidateAchievementPagesAfterDelete],
+    afterDelete: [achievementGroupsRevalidation.afterDelete],
   },
   fields: withPublishStatus([
     {
