@@ -22,7 +22,7 @@ import {
 } from './editorial-access'
 import { validateOptionalUrl } from './Media'
 import { validateSlug } from './QuestGuides'
-import { revalidatePagesAfterChange, revalidatePagesAfterDelete } from './revalidate-guides'
+import { pagesRevalidation } from './revalidate-guides'
 import { rejectSharedSlug } from './root-slug'
 import { applySlugMove, trackSlugMove } from './slug-redirects'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
@@ -56,9 +56,13 @@ export const Pages: CollectionConfig = {
   hooks: {
     beforeValidate: [rejectSharedSlug('pages')],
     // Borradores incluidos: es barato y cubre despublicar.
-    beforeChange: [trackSlugMove('pages'), trackContentDate('pages')],
-    afterChange: [revalidatePagesAfterChange, applySlugMove('pages')],
-    afterDelete: [revalidatePagesAfterDelete],
+    beforeChange: [
+      trackSlugMove('pages'),
+      trackContentDate('pages'),
+      pagesRevalidation.beforeChange,
+    ],
+    afterChange: [pagesRevalidation.afterChange, applySlugMove('pages')],
+    afterDelete: [pagesRevalidation.afterDelete],
   },
   fields: withPublishStatus([
     docContextField(t.context.page.kind, t.context.page.where, [

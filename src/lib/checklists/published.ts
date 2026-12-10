@@ -7,6 +7,8 @@ import * as Sentry from '@sentry/nextjs'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
+import { docTag } from '../site/doc-tag'
+
 import { CHECKLISTS_REVALIDATE, CHECKLISTS_TAG } from './cache'
 import { warnNearCacheLimit } from './cache-size'
 import { readChecklist } from './queries'
@@ -23,15 +25,18 @@ const reportNearLimit = (message: string, { slug, size }: { slug: string; size: 
   })
 }
 
-export const readPublishedChecklist = unstable_cache(
-  async (slug: string) => {
-    const { default: config } = await import('@payload-config')
-    return warnNearCacheLimit(
-      slug,
-      await readChecklist(await getPayload({ config }), slug),
-      reportNearLimit,
-    )
-  },
-  ['checklist'],
-  { tags: [CHECKLISTS_TAG], revalidate: CHECKLISTS_REVALIDATE },
-)
+// Con la etiqueta de las checklists y la de la propia checklist, que caduca sola cuando cambia
+// algo que solo enseña su página (src/collections/public-change.ts).
+export const readPublishedChecklist = (slug: string) =>
+  unstable_cache(
+    async () => {
+      const { default: config } = await import('@payload-config')
+      return warnNearCacheLimit(
+        slug,
+        await readChecklist(await getPayload({ config }), slug),
+        reportNearLimit,
+      )
+    },
+    ['checklist', slug],
+    { tags: [CHECKLISTS_TAG, docTag('checklists', slug)], revalidate: CHECKLISTS_REVALIDATE },
+  )()

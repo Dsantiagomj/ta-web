@@ -19,10 +19,7 @@ import {
   readPublishedOrAll,
 } from './editorial-access'
 import { proseEditor } from './prose-editor'
-import {
-  revalidateAchievementPagesAfterChange,
-  revalidateAchievementPagesAfterDelete,
-} from './revalidate-guides'
+import { achievementPagesRevalidation } from './revalidate-guides'
 import { rejectSharedSlug } from './root-slug'
 import { applySlugMove, trackSlugMove } from './slug-redirects'
 import { rowLabel } from './row-label'
@@ -62,11 +59,15 @@ export const AchievementPages: CollectionConfig = {
   hooks: {
     beforeValidate: [fillAchievementPage, rejectSharedSlug('achievement-pages')],
     // Borradores incluidos: es barato y cubre despublicar.
-    beforeChange: [trackSlugMove('achievement-pages'), trackContentDate('achievement-pages')],
-    afterChange: [revalidateAchievementPagesAfterChange, applySlugMove('achievement-pages')],
+    beforeChange: [
+      trackSlugMove('achievement-pages'),
+      trackContentDate('achievement-pages'),
+      achievementPagesRevalidation.beforeChange,
+    ],
+    afterChange: [achievementPagesRevalidation.afterChange, applySlugMove('achievement-pages')],
     // No se borra una página de logro que sale en una guía de Dofus (A-17).
     beforeDelete: [refuseReferencedDelete('achievement-pages')],
-    afterDelete: [revalidateAchievementPagesAfterDelete],
+    afterDelete: [achievementPagesRevalidation.afterDelete],
   },
   fields: withPublishStatus([
     {

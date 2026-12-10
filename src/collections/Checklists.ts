@@ -26,10 +26,7 @@ import {
 import { keepSavedValue, LOCKED_ONCE_SAVED_FIELD, rememberRowsWithoutId } from './locked-once-saved'
 import { validateOptionalUrl } from './Media'
 import { validateSlug } from './QuestGuides'
-import {
-  revalidateChecklistsAfterChange,
-  revalidateChecklistsAfterDelete,
-} from './revalidate-guides'
+import { checklistsRevalidation } from './revalidate-guides'
 import { rejectSharedSlug } from './root-slug'
 import { applySlugMove, trackSlugMove } from './slug-redirects'
 import { rowLabel } from './row-label'
@@ -655,9 +652,13 @@ export const Checklists: CollectionConfig = {
     beforeOperation: [rememberRowsWithoutId('prerequisites.groups.rows')],
     beforeValidate: [rejectSharedSlug('checklists'), keepStepIds],
     // Borradores incluidos: es barato y cubre despublicar.
-    beforeChange: [trackSlugMove('checklists'), trackContentDate('checklists')],
-    afterChange: [revalidateChecklistsAfterChange, applySlugMove('checklists')],
-    afterDelete: [revalidateChecklistsAfterDelete],
+    beforeChange: [
+      trackSlugMove('checklists'),
+      trackContentDate('checklists'),
+      checklistsRevalidation.beforeChange,
+    ],
+    afterChange: [checklistsRevalidation.afterChange, applySlugMove('checklists')],
+    afterDelete: [checklistsRevalidation.afterDelete],
   },
   fields: withPublishStatus([
     {

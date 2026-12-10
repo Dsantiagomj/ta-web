@@ -95,7 +95,7 @@ type StepBlockDoc = {
   body?: ContentBlockDoc[] | null
 }
 
-type BodyBlockDoc = ContentBlockDoc | StepBlockDoc
+export type BodyBlockDoc = ContentBlockDoc | StepBlockDoc
 
 /** Lo que la página lee de una guía de quest-guides; QuestGuide encaja. */
 export interface GuideDoc {
@@ -847,37 +847,47 @@ export interface NextGuideDoc {
 }
 
 /** La primera imagen subida de un texto, en orden de lectura, que tiene archivo y tamaño. */
-function richTextImage(content: RichTextState): ImageAsset | undefined {
-  const visit = (nodes: LexicalNode[] = []): ImageAsset | undefined => {
+function richTextImage<T>(
+  content: RichTextState | null | undefined,
+  pick: (media: unknown) => T | undefined,
+): T | undefined {
+  const visit = (nodes: LexicalNode[] = []): T | undefined => {
     for (const node of nodes) {
-      const image =
-        node.type === 'upload' ? mediaImageAsset(node.value as Media | number) : undefined
-      const found = image ?? visit(node.children)
+      const found = (node.type === 'upload' ? pick(node.value) : undefined) ?? visit(node.children)
       if (found) return found
     }
     return undefined
   }
-  return visit(content.root.children as LexicalNode[])
+  return visit(content?.root?.children as LexicalNode[] | undefined)
 }
 
 /**
- * La primera imagen de un cuerpo en orden de lectura, como la pinta la página: un bloque
- * Imagen o una imagen subida dentro de un texto o un aviso, también dentro de los pasos.
+ * La primera imagen de un cuerpo en orden de lectura: un bloque Imagen o una imagen subida
+ * dentro de un texto o un aviso, también dentro de los pasos. `pick` dice qué cuenta como
+ * imagen: la página pide un archivo que se pueda pintar; el hook que caduca la caché, con la
+ * fila sin poblar, el ID del archivo (src/collections/revalidate-guides.ts).
  */
-function firstImage(body: BodyBlockDoc[] | null | undefined): ImageAsset | undefined {
+export function firstBodyImage<T>(
+  body: readonly BodyBlockDoc[] | null | undefined,
+  pick: (media: unknown) => T | undefined,
+): T | undefined {
   for (const block of body ?? []) {
     const image =
       block.blockType === 'image'
-        ? mediaImageAsset(block.image)
+        ? pick(block.image)
         : block.blockType === 'richText' || block.blockType === 'callout'
-          ? richTextImage(block.content)
+          ? richTextImage(block.content, pick)
           : block.blockType === 'step'
-            ? firstImage(block.body)
+            ? firstBodyImage(block.body, pick)
             : undefined
     if (image) return image
   }
   return undefined
 }
+
+/** La primera imagen del cuerpo que se puede pintar: la de la tarjeta de la misión siguiente. */
+const firstImage = (body: BodyBlockDoc[] | null | undefined): ImageAsset | undefined =>
+  firstBodyImage(body, (media) => mediaImageAsset(media as Media | number) ?? undefined)
 
 /**
  * La tarjeta de la siguiente misión: solo si su guía está publicada (sin guía, null). Lo que

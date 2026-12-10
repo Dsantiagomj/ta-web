@@ -1,7 +1,11 @@
 import { unstable_cache } from 'next/cache'
 import type { Endpoint, PayloadRequest } from 'payload'
 
-import { CHECKLISTS_REVALIDATE, CHECKLISTS_TAG } from '../lib/checklists/cache'
+import {
+  CHECKLIST_POSTER_TAG,
+  CHECKLISTS_REVALIDATE,
+  CHECKLISTS_TAG,
+} from '../lib/checklists/cache'
 import { readPosterModels } from '../lib/checklists/poster-models'
 import type { PosterProgressModel } from '../lib/checklists/poster-progress'
 import { POSTER_PROGRESS_PATH } from '../lib/checklists/poster-progress-url'
@@ -29,7 +33,7 @@ const readModels = (req: PayloadRequest) =>
       )
     },
     ['checklist-poster-models'],
-    { tags: [CHECKLISTS_TAG], revalidate: CHECKLISTS_REVALIDATE },
+    { tags: [CHECKLISTS_TAG, CHECKLIST_POSTER_TAG], revalidate: CHECKLISTS_REVALIDATE },
   )()
 
 export const checklistPosterProgressEndpoint: Endpoint = {

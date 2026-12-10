@@ -23,10 +23,7 @@ import {
 } from './editorial-access'
 import { validateOptionalUrl } from './Media'
 import { validateSlug } from './QuestGuides'
-import {
-  revalidateSectionPagesAfterChange,
-  revalidateSectionPagesAfterDelete,
-} from './revalidate-guides'
+import { sectionPagesRevalidation } from './revalidate-guides'
 import { rejectSharedSlug } from './root-slug'
 import { applySlugMove, trackSlugMove } from './slug-redirects'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
@@ -59,6 +56,7 @@ const notPublishedYet =
 /** Las colecciones de las páginas de clase y de mazmorra, con sus campos propios. */
 export function sectionPageCollection(options: SectionPageOptions): CollectionConfig {
   const { slug, strings: s, context } = options
+  const revalidation = sectionPagesRevalidation(slug)
   return {
     slug,
     labels: options.labels,
@@ -79,10 +77,10 @@ export function sectionPageCollection(options: SectionPageOptions): CollectionCo
     versions: { drafts: true, maxPerDoc: 50 },
     hooks: {
       beforeValidate: [rejectSharedSlug(slug)],
-      beforeChange: [trackSlugMove(slug)],
-      // El menú lee lo publicado con caché: guardar o borrar la caduca.
-      afterChange: [revalidateSectionPagesAfterChange, applySlugMove(slug)],
-      afterDelete: [revalidateSectionPagesAfterDelete],
+      beforeChange: [trackSlugMove(slug), revalidation.beforeChange],
+      // El menú lee lo publicado con caché: cambiar lo publicado o borrarlo la caduca.
+      afterChange: [revalidation.afterChange, applySlugMove(slug)],
+      afterDelete: [revalidation.afterDelete],
     },
     fields: withPublishStatus([
       docContextField(context.kind, context.where),

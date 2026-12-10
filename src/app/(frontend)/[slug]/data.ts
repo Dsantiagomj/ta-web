@@ -7,6 +7,7 @@ import { dungeonPicks } from '@/lib/achievements/page'
 import { findGuideAchievement, readNoteItems } from '@/lib/achievements/queries'
 import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
 import { GUIDE_PAGES_REVALIDATE, GUIDE_PAGES_TAG } from '@/lib/guides/cache'
+import { docTag } from '@/lib/site/doc-tag'
 import {
   guideAchievement,
   guideDungeonNotes,
@@ -59,12 +60,14 @@ export async function readGuide(slug: string, options: FindGuideOptions = {}) {
   }
 }
 
-// Lo publicado se guarda en caché con la etiqueta de las guías: los hooks de la colección
-// la caducan al guardar desde el panel (src/lib/guides/cache.ts).
-const readPublishedGuide = unstable_cache((slug: string) => readGuide(slug), ['guide-page'], {
-  tags: [GUIDE_PAGES_TAG],
-  revalidate: GUIDE_PAGES_REVALIDATE,
-})
+// Lo publicado se guarda en caché con la etiqueta de las guías y la de la propia guía: los
+// hooks de la colección caducan la suya al cambiar solo su página, y la de todas cuando cambia
+// algo que enseñan otras (src/lib/guides/cache.ts, src/collections/public-change.ts).
+const readPublishedGuide = (slug: string) =>
+  unstable_cache(() => readGuide(slug), ['guide-page', slug], {
+    tags: [GUIDE_PAGES_TAG, docTag('quest-guides', slug)],
+    revalidate: GUIDE_PAGES_REVALIDATE,
+  })()
 
 /**
  * La guía publicada de la página, una vez por petición (la piden la página y sus metadatos).

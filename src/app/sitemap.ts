@@ -10,6 +10,7 @@ import { GUIDE_PAGES_REVALIDATE, GUIDE_PAGES_TAG } from '@/lib/guides/cache'
 import { PAGES_TAG } from '@/lib/pages/cache'
 import { readSitemapData } from '@/lib/seo/read-sitemap'
 import { sitemapEntries } from '@/lib/seo/sitemap'
+import { SITEMAP_TAG } from '@/lib/site/doc-tag'
 import { SITE_URL } from '@/lib/site/origin'
 
 // Se pinta en cada petición, como robots.txt: el build no tiene base. Lo que se guarda es la
@@ -21,7 +22,14 @@ const readData = unstable_cache(
   async () => readSitemapData(await getPayload({ config })),
   ['sitemap'],
   {
-    tags: [GUIDE_PAGES_TAG, ACHIEVEMENT_PAGES_TAG, DOFUS_GUIDES_TAG, CHECKLISTS_TAG, PAGES_TAG],
+    tags: [
+      GUIDE_PAGES_TAG,
+      ACHIEVEMENT_PAGES_TAG,
+      DOFUS_GUIDES_TAG,
+      CHECKLISTS_TAG,
+      PAGES_TAG,
+      SITEMAP_TAG,
+    ],
     revalidate: GUIDE_PAGES_REVALIDATE,
   },
 )

@@ -11,5 +11,11 @@ import { DATA_CACHE_REVALIDATE } from '../site/data-cache'
 
 export const CHECKLISTS_TAG = 'checklists'
 
+/**
+ * El porcentaje de los carteles del índice (GET /api/checklists/poster-progress) lee los pasos
+ * de todas las checklists publicadas: caduca también cuando una checklist cambia solo su página.
+ */
+export const CHECKLIST_POSTER_TAG = 'checklist-poster'
+
 /** Un día, como toda la caché de datos (src/lib/site/data-cache.ts). */
 export const CHECKLISTS_REVALIDATE = DATA_CACHE_REVALIDATE

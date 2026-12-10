@@ -13,18 +13,23 @@ import { DofusGuides } from '@/collections/DofusGuides'
 import { Media } from '@/collections/Media'
 import { Pages } from '@/collections/Pages'
 import { QuestGuides } from '@/collections/QuestGuides'
-import { revalidateGuidePages } from '@/collections/revalidate-guides'
-import { isSlugMoveHook } from '@/collections/slug-redirects'
+import {
+  achievementGroupsRevalidation,
+  achievementPagesRevalidation,
+  checklistsRevalidation,
+  dofusGuidesRevalidation,
+  pagesRevalidation,
+  questGuidesRevalidation,
+  revalidateGuidePages,
+} from '@/collections/revalidate-guides'
 import { ACHIEVEMENT_PAGES_TAG } from '@/lib/achievements/cache'
-import { CHECKLISTS_TAG } from '@/lib/checklists/cache'
+import { CHECKLIST_POSTER_TAG, CHECKLISTS_TAG } from '@/lib/checklists/cache'
 import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
 import { GUIDE_PAGES_TAG } from '@/lib/guides/cache'
 import { PAGES_TAG } from '@/lib/pages/cache'
+import { docTag, SITEMAP_TAG } from '@/lib/site/doc-tag'
 
 afterEach(() => revalidateTag.mockReset())
-
-/** Los hooks afterChange que revalidan: sin el que guarda las redirecciones de slug. */
-const own = <T extends object>(hooks: T[] = []) => hooks.filter((hook) => !isSlugMoveHook(hook))
 
 describe('revalidateGuidePages', () => {
   it('marca caducadas las guías en caché: la siguiente visita ya lee lo publicado', () => {
@@ -46,148 +51,220 @@ describe('revalidateGuidePages', () => {
   })
 })
 
-describe('hooks de revalidación', () => {
-  const hookArgs = { doc: { id: 1 } } as never
+type Revalidation = typeof questGuidesRevalidation
 
-  it('una guía guardada, publicada o borrada revalida las páginas de guía', async () => {
-    for (const hook of [
-      ...own(QuestGuides.hooks?.afterChange),
-      ...(QuestGuides.hooks?.afterDelete ?? []),
-    ]) {
-      revalidateTag.mockReset()
-      expect(await hook(hookArgs)).toEqual({ id: 1 })
-      expect(revalidateTag).toHaveBeenCalledWith(GUIDE_PAGES_TAG, { expire: 0 })
-    }
-    expect(own(QuestGuides.hooks?.afterChange)).toHaveLength(1)
-    expect(QuestGuides.hooks?.afterDelete).toHaveLength(1)
+const row = (fields: Record<string, unknown> = {}) => ({
+  id: 1,
+  _status: 'published',
+  slug: 'la-pagina',
+  title: 'La página',
+  ...fields,
+})
+
+/** Las etiquetas que caduca un guardado cuya fila publicada pasa de `before` a `after`. */
+async function expiredBy(revalidation: Revalidation, before: object | null, after: object) {
+  revalidateTag.mockReset()
+  const findOne = vi.fn()
+  if (before) findOne.mockResolvedValueOnce(before)
+  findOne.mockResolvedValueOnce(after)
+  const req = { payload: { db: { findOne } }, context: {} }
+  const operation = before ? 'update' : 'create'
+  const doc = { id: 1 }
+  await revalidation.beforeChange({ data: {}, operation, originalDoc: doc, req } as never)
+  expect(await revalidation.afterChange({ doc, operation, req } as never)).toEqual(doc)
+  return revalidateTag.mock.calls.map(([tag]) => tag as string)
+}
+
+async function expiredByDelete(revalidation: Revalidation, doc: object) {
+  revalidateTag.mockReset()
+  expect(await revalidation.afterDelete({ doc } as never)).toEqual(doc)
+  return revalidateTag.mock.calls.map(([tag]) => tag as string)
+}
+
+const ALL_GUIDES = [
+  GUIDE_PAGES_TAG,
+  ACHIEVEMENT_PAGES_TAG,
+  DOFUS_GUIDES_TAG,
+  CHECKLISTS_TAG,
+  PAGES_TAG,
+]
+
+describe('hooks de revalidación', () => {
+  it.each([
+    ['quest-guides', QuestGuides, questGuidesRevalidation],
+    ['achievement-pages', AchievementPages, achievementPagesRevalidation],
+    ['achievement-groups', AchievementGroups, achievementGroupsRevalidation],
+    ['dofus-guides', DofusGuides, dofusGuidesRevalidation],
+    ['checklists', Checklists, checklistsRevalidation],
+    ['pages', Pages, pagesRevalidation],
+  ])('%s lleva los tres hooks de lo publicado', (_, collection, revalidation) => {
+    expect(collection.hooks?.beforeChange).toContain(revalidation.beforeChange)
+    expect(collection.hooks?.afterChange).toContain(revalidation.afterChange)
+    expect(collection.hooks?.afterDelete).toEqual([revalidation.afterDelete])
   })
 
-  it('un archivo de media cambiado también: su texto alternativo sale en las guías', async () => {
-    expect(own(Media.hooks?.afterChange)).toHaveLength(1)
-    expect(Media.hooks?.afterDelete).toHaveLength(1)
-    await Media.hooks?.afterChange?.[0](hookArgs)
-    expect(revalidateTag).toHaveBeenCalledWith(GUIDE_PAGES_TAG, { expire: 0 })
+  it.each([
+    ['quest-guides', questGuidesRevalidation],
+    ['achievement-pages', achievementPagesRevalidation],
+    ['achievement-groups', achievementGroupsRevalidation],
+    ['dofus-guides', dofusGuidesRevalidation],
+    ['checklists', checklistsRevalidation],
+    ['pages', pagesRevalidation],
+  ])('%s: guardar un borrador no caduca nada', async (_, revalidation) => {
+    expect(await expiredBy(revalidation, row(), row())).toEqual([])
+    expect(await expiredBy(revalidation, null, row({ _status: 'draft' }))).toEqual([])
+  })
+})
+
+describe('guías de misión', () => {
+  it('publicar, cambiar el título o borrar una guía publicada caduca todo lo que la enseña', async () => {
+    const draft = row({ _status: 'draft' })
+    for (const tags of [
+      await expiredBy(questGuidesRevalidation, draft, row()),
+      await expiredBy(questGuidesRevalidation, row(), row({ title: 'Otra' })),
+      await expiredBy(questGuidesRevalidation, row(), row({ summary: { level: 20 } })),
+      await expiredByDelete(questGuidesRevalidation, row()),
+    ]) {
+      expect(tags).toEqual(expect.arrayContaining(ALL_GUIDES))
+    }
+  })
+
+  it('cambiar solo su cuerpo o sus recompensas caduca solo su página y el sitemap', async () => {
+    for (const after of [
+      row({ body: 'otro', summary: { rewards: 'unas', level: 10 } }),
+      row({ body: 'texto', summary: { rewards: 'otras', level: 10 } }),
+    ]) {
+      const before = row({ body: 'texto', summary: { rewards: 'unas', level: 10 } })
+      expect(await expiredBy(questGuidesRevalidation, before, after)).toEqual([
+        docTag('quest-guides', 'la-pagina'),
+        SITEMAP_TAG,
+      ])
+    }
+  })
+
+  it('cambiar la primera imagen de su cuerpo caduca todas: es la tarjeta «Siguiente misión» de la anterior', async () => {
+    const image = (id: number) => ({ blockType: 'image', image: id })
+    const text = (words: string) => ({
+      blockType: 'richText',
+      content: { root: { children: [{ type: 'paragraph', text: words }] } },
+    })
+    const step = (...body: object[]) => ({ blockType: 'step', body })
+    const guide = (...body: object[]) => row({ body })
+    // El texto cambia y la primera imagen sigue: solo su página.
+    expect(
+      await expiredBy(
+        questGuidesRevalidation,
+        guide(step(text('a'), image(7)), image(8)),
+        guide(step(text('b'), image(7)), image(9)),
+      ),
+    ).toEqual([docTag('quest-guides', 'la-pagina'), SITEMAP_TAG])
+    // Otra primera imagen, también la subida dentro de un texto de un paso: todas.
+    const upload = (id: number) => ({
+      blockType: 'richText',
+      content: { root: { children: [{ type: 'upload', value: id }] } },
+    })
+    for (const after of [guide(step(image(5)), image(8)), guide(step(upload(5)), image(7))]) {
+      expect(
+        await expiredBy(questGuidesRevalidation, guide(step(text('a'), image(7))), after),
+      ).toEqual(expect.arrayContaining(ALL_GUIDES))
+    }
+  })
+
+  it('borrar un borrador no caduca nada', async () => {
+    expect(await expiredByDelete(questGuidesRevalidation, row({ _status: 'draft' }))).toEqual([])
+  })
+
+  it('un archivo nuevo no caduca nada; cambiarlo o borrarlo caduca todo: sale en todas', async () => {
+    const [afterChange] = Media.hooks?.afterChange ?? []
+    const [afterDelete] = Media.hooks?.afterDelete ?? []
+    revalidateTag.mockReset()
+    await afterChange({ doc: { id: 1 }, operation: 'create' } as never)
+    expect(revalidateTag).not.toHaveBeenCalled()
+    await afterChange({ doc: { id: 1 }, operation: 'update' } as never)
+    for (const tag of ALL_GUIDES) expect(revalidateTag).toHaveBeenCalledWith(tag, { expire: 0 })
+    revalidateTag.mockReset()
+    await afterDelete({ doc: { id: 1 } } as never)
+    for (const tag of ALL_GUIDES) expect(revalidateTag).toHaveBeenCalledWith(tag, { expire: 0 })
   })
 })
 
 describe('páginas de logro', () => {
-  const hookArgs = { doc: { id: 1 } } as never
-
-  it('una guía o un archivo cambiados también caducan las páginas de logro: las enlazan', async () => {
-    await QuestGuides.hooks?.afterChange?.[0](hookArgs)
-    expect(revalidateTag).toHaveBeenCalledWith(ACHIEVEMENT_PAGES_TAG, { expire: 0 })
-    revalidateTag.mockReset()
-    await Media.hooks?.afterDelete?.[0](hookArgs)
-    expect(revalidateTag).toHaveBeenCalledWith(ACHIEVEMENT_PAGES_TAG, { expire: 0 })
-  })
-
   it.each([
-    ['achievement-pages', AchievementPages],
-    ['achievement-groups', AchievementGroups],
+    ['achievement-pages', achievementPagesRevalidation],
+    ['achievement-groups', achievementGroupsRevalidation],
   ])(
-    '%s guardado o borrado caduca las páginas de logro y las guías, por sus migas',
-    async (_, collection) => {
-      for (const hook of [
-        ...own(collection.hooks?.afterChange),
-        ...(collection.hooks?.afterDelete ?? []),
+    '%s: cualquier cambio publicado caduca logros, guías, guías de Dofus y checklists',
+    async (_, revalidation) => {
+      // Sin campos propios: las guías y las guías de Dofus leen la página entera.
+      for (const tags of [
+        await expiredBy(revalidation, row(), row({ intro: 'otra' })),
+        await expiredByDelete(revalidation, row()),
       ]) {
-        revalidateTag.mockReset()
-        expect(await hook(hookArgs)).toEqual({ id: 1 })
-        expect(revalidateTag).toHaveBeenCalledWith(ACHIEVEMENT_PAGES_TAG, { expire: 0 })
-        expect(revalidateTag).toHaveBeenCalledWith(GUIDE_PAGES_TAG, { expire: 0 })
+        expect(tags).toEqual(
+          expect.arrayContaining([
+            ACHIEVEMENT_PAGES_TAG,
+            GUIDE_PAGES_TAG,
+            DOFUS_GUIDES_TAG,
+            CHECKLISTS_TAG,
+          ]),
+        )
       }
-      expect(own(collection.hooks?.afterChange)).toHaveLength(1)
-      expect(collection.hooks?.afterDelete).toHaveLength(1)
     },
   )
 })
 
 describe('guías de Dofus', () => {
-  const hookArgs = { doc: { id: 1 } } as never
-
-  it('una guía de Dofus guardada o borrada caduca su caché y la de las guías: el menú la lista', async () => {
-    for (const hook of [
-      ...own(DofusGuides.hooks?.afterChange),
-      ...(DofusGuides.hooks?.afterDelete ?? []),
+  it('un cambio que enseñan otras páginas caduca las guías de Dofus, las guías y las checklists', async () => {
+    for (const tags of [
+      await expiredBy(dofusGuidesRevalidation, row(), row({ name: 'Otro' })),
+      await expiredByDelete(dofusGuidesRevalidation, row()),
     ]) {
-      revalidateTag.mockReset()
-      expect(await hook(hookArgs)).toEqual({ id: 1 })
-      expect(revalidateTag).toHaveBeenCalledWith(DOFUS_GUIDES_TAG, { expire: 0 })
-      expect(revalidateTag).toHaveBeenCalledWith(GUIDE_PAGES_TAG, { expire: 0 })
+      expect(tags).toEqual(
+        expect.arrayContaining([DOFUS_GUIDES_TAG, GUIDE_PAGES_TAG, CHECKLISTS_TAG]),
+      )
     }
-    expect(own(DofusGuides.hooks?.afterChange)).toHaveLength(1)
-    expect(DofusGuides.hooks?.afterDelete).toHaveLength(1)
   })
 
-  it.each([
-    ['quest-guides', QuestGuides],
-    ['achievement-pages', AchievementPages],
-    ['achievement-groups', AchievementGroups],
-    ['media', Media],
-  ])('%s guardado o borrado caduca las guías de Dofus: las muestran', async (_, collection) => {
-    for (const hook of [
-      ...own(collection.hooks?.afterChange),
-      ...(collection.hooks?.afterDelete ?? []),
-    ]) {
-      revalidateTag.mockReset()
-      await hook(hookArgs)
-      expect(revalidateTag).toHaveBeenCalledWith(DOFUS_GUIDES_TAG, { expire: 0 })
-    }
+  it('cambiar solo su texto caduca solo su página y el sitemap', async () => {
+    expect(await expiredBy(dofusGuidesRevalidation, row(), row({ intro: 'otra' }))).toEqual([
+      docTag('dofus-guides', 'la-pagina'),
+      SITEMAP_TAG,
+    ])
   })
 })
 
 describe('checklists', () => {
-  const hookArgs = { doc: { id: 1 } } as never
-
-  it('una checklist guardada, publicada o borrada caduca su caché', async () => {
+  it('un cambio que enseñan otras páginas caduca las checklists y las guías de Dofus', async () => {
     expect(CHECKLISTS_TAG).toBe('checklists')
-    for (const hook of [
-      ...own(Checklists.hooks?.afterChange),
-      ...(Checklists.hooks?.afterDelete ?? []),
+    for (const tags of [
+      await expiredBy(checklistsRevalidation, row(), row({ name: 'Otra' })),
+      await expiredByDelete(checklistsRevalidation, row()),
     ]) {
-      revalidateTag.mockReset()
-      expect(await hook(hookArgs)).toEqual({ id: 1 })
-      expect(revalidateTag).toHaveBeenCalledWith(CHECKLISTS_TAG, { expire: 0 })
       // La guía de su Dofus enlaza la checklist publicada en la web: cambia con ella.
-      expect(revalidateTag).toHaveBeenCalledWith(DOFUS_GUIDES_TAG, { expire: 0 })
+      expect(tags).toEqual(expect.arrayContaining([CHECKLISTS_TAG, DOFUS_GUIDES_TAG]))
     }
-    expect(own(Checklists.hooks?.afterChange)).toHaveLength(1)
-    expect(Checklists.hooks?.afterDelete).toHaveLength(1)
   })
 
-  it.each([
-    ['quest-guides', QuestGuides],
-    ['achievement-pages', AchievementPages],
-    ['dofus-guides', DofusGuides],
-    ['media', Media],
-  ])('%s guardado o borrado caduca las checklists: su página lo enseña', async (_, collection) => {
-    const hooks = [...own(collection.hooks?.afterChange), ...(collection.hooks?.afterDelete ?? [])]
-    expect(hooks.length).toBeGreaterThan(0)
-    for (const hook of hooks) {
-      revalidateTag.mockReset()
-      expect(await hook(hookArgs)).toEqual({ id: 1 })
-      expect(revalidateTag).toHaveBeenCalledWith(CHECKLISTS_TAG, { expire: 0 })
-    }
+  it('cambiar solo sus pasos caduca su página, el sitemap y el porcentaje de los carteles', async () => {
+    expect(await expiredBy(checklistsRevalidation, row(), row({ steps: [] }))).toEqual([
+      docTag('checklists', 'la-pagina'),
+      SITEMAP_TAG,
+      CHECKLIST_POSTER_TAG,
+    ])
   })
 })
 
 describe('pages', () => {
-  const hookArgs = { doc: { id: 1 } } as never
-
-  it('una página guardada, publicada o borrada caduca su caché', async () => {
+  it('un cambio que enseñan otras páginas caduca las páginas', async () => {
     expect(PAGES_TAG).toBe('pages')
-    for (const hook of [...own(Pages.hooks?.afterChange), ...(Pages.hooks?.afterDelete ?? [])]) {
-      revalidateTag.mockReset()
-      expect(await hook(hookArgs)).toEqual({ id: 1 })
-      expect(revalidateTag).toHaveBeenCalledWith(PAGES_TAG, { expire: 0 })
-    }
+    expect(await expiredBy(pagesRevalidation, row(), row({ title: 'Otra' }))).toEqual([PAGES_TAG])
+    expect(await expiredByDelete(pagesRevalidation, row())).toEqual([PAGES_TAG])
   })
 
-  it('una imagen guardada o borrada caduca las páginas: salen en su cuerpo', async () => {
-    for (const hook of [...own(Media.hooks?.afterChange), ...(Media.hooks?.afterDelete ?? [])]) {
-      revalidateTag.mockReset()
-      await hook(hookArgs)
-      expect(revalidateTag).toHaveBeenCalledWith(PAGES_TAG, { expire: 0 })
-    }
+  it('cambiar solo su cuerpo caduca solo su página y el sitemap', async () => {
+    expect(await expiredBy(pagesRevalidation, row(), row({ body: 'otro' }))).toEqual([
+      docTag('pages', 'la-pagina'),
+      SITEMAP_TAG,
+    ])
   })
 })
