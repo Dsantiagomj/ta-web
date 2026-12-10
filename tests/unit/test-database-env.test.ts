@@ -167,7 +167,12 @@ describe('analyticsWebServer', () => {
     const servers = [config.webServer].flat()
     const commands = servers.map((server) => server?.command ?? '')
 
-    expect(commands.at(-1)).toMatch(/&& pnpm start --port \d+$/)
-    expect(commands.at(-2)).toMatch(/pnpm seed:e2e/)
+    // El principal compila, migra y siembra; después van las copias del build (analítica y
+    // cuentas, AUTH-12), cada una con su `pnpm start` en su puerto.
+    const seeded = commands.findIndex((command) => /pnpm seed:e2e/.test(command))
+    expect(seeded).toBeGreaterThanOrEqual(0)
+    const copies = commands.slice(seeded + 1)
+    expect(copies.length).toBeGreaterThanOrEqual(1)
+    for (const command of copies) expect(command).toMatch(/&& pnpm start --port \d+$/)
   })
 })

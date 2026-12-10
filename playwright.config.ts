@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 import { analyticsWebServer, appWebServers, loadE2eEnvFromFile } from './tests/e2e/app-server'
+import { cuentasWebServer, outboxDir } from './tests/e2e/fixtures/cuentas-server'
 
 loadE2eEnvFromFile()
 
@@ -10,12 +11,21 @@ const port = Number(process.env.E2E_PORT ?? 3100)
 // la URL de E2E_ANALYTICS_URL: los workers heredan el entorno del proceso principal.
 const analyticsPort = Number(process.env.E2E_ANALYTICS_PORT ?? port + 2)
 process.env.E2E_ANALYTICS_URL = `http://localhost:${analyticsPort}`
+// El tercero, con las cuentas de miembros encendidas (tests/e2e/cuentas-*.spec.ts): ahí y solo
+// ahí MEMBERS_ENABLED=1, porque el resto de pruebas espera /api/me apagada. Sus pruebas leen la
+// URL y la carpeta de correos del entorno, como las de analítica.
+const accountsPort = Number(process.env.E2E_ACCOUNTS_PORT ?? port + 6)
+process.env.E2E_ACCOUNTS_URL = `http://localhost:${accountsPort}`
+process.env.E2E_OUTBOX_DIR = outboxDir(accountsPort)
 
 // Smoke tests contra un entorno desplegado (pnpm test:smoke): con SMOKE_BASE_URL no se
 // arranca nada en local, ni build, ni migraciones, ni base. Solo se lee del entorno del
 // proceso, nunca de .env, para no apuntar las pruebas a un despliegue sin querer.
 const smokeBaseUrl = process.env.SMOKE_BASE_URL?.trim() || undefined
 const baseURL = smokeBaseUrl ?? `http://localhost:${port}`
+
+/** Las pruebas de cuentas de miembros: corren contra su propio servidor (`cuentas`). */
+const CUENTAS = /cuentas(-[a-z0-9]+)?\.spec\.ts$/
 
 /** Los archivos de pruebas que abren documentos del panel de Payload. */
 const PANEL_DOCUMENTS = /panel(-[a-z0-9]+)?\.spec\.ts$/
@@ -33,7 +43,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: PANEL_DOCUMENTS,
+      testIgnore: [PANEL_DOCUMENTS, CUENTAS],
       use: { ...devices['Desktop Chrome'] },
     },
     // Payload bloquea el documento que una cuenta tiene abierto: dos archivos que abren el
@@ -45,6 +55,13 @@ export default defineConfig({
       workers: 1,
       use: { ...devices['Desktop Chrome'] },
     },
+    // Las cuentas de miembros, contra el servidor con MEMBERS_ENABLED=1 y el correo en una
+    // carpeta. Van por la API HTTP (`request`), sin navegador: aún no hay página de registro.
+    {
+      name: 'cuentas',
+      testMatch: CUENTAS,
+      use: { baseURL: `http://localhost:${accountsPort}` },
+    },
   ],
   // E2E_DESIGN_CATALOG=1 abre el catálogo /sistema en el build de producción de las pruebas
   // (src/lib/dev-gate/design-catalog.ts). Nunca se pone en un entorno desplegado.
@@ -53,5 +70,6 @@ export default defineConfig({
     : [
         ...appWebServers({ port, env: { E2E_DESIGN_CATALOG: '1' } }),
         analyticsWebServer({ port: analyticsPort }),
+        cuentasWebServer({ port: accountsPort }),
       ],
 })
