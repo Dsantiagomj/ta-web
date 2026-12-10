@@ -1,4 +1,4 @@
-import { getDataByPath, getSiblingData, unflatten } from 'payload/shared'
+import { getDataByPath, getSiblingData, rowLabelData, unflatten } from 'payload/shared'
 import { describe, expect, it } from 'vitest'
 
 // patches/payload@3.92.1.patch: getSiblingData y getDataByPath recorrían todos los campos del
@@ -140,5 +140,57 @@ describe('getSiblingData y getDataByPath parcheados', () => {
       getDataByPath(form as never, `steps.${i}`)
     }
     expect(reads).toBe(1)
+  })
+})
+
+// rowLabelData es lo que lee la etiqueta de cada fila (RowLabelProvider en el parche de
+// @payloadcms/ui): getDataByPath(path) || getSiblingData(path), como el original, pero devuelve el
+// mismo objeto mientras no cambie ningún campo de la fila, para que la etiqueta no se vuelva a pintar
+// con cada tecla en otra fila.
+describe('rowLabelData', () => {
+  const original = (fields: Fields, path: string) =>
+    originalGetDataByPath(fields, path) || originalGetSiblingData(fields, path)
+  const memo = () => ({ current: null })
+
+  it('devuelve lo mismo que getDataByPath || getSiblingData del original', () => {
+    const fields = checklistForm(14)
+    for (const path of paths(14)) {
+      expect(rowLabelData(fields as never, path, memo()), path).toEqual(original(fields, path))
+    }
+  })
+
+  it('con un cambio fuera de la fila devuelve el mismo objeto', () => {
+    const before = checklistForm(14)
+    const row = memo()
+    const first = rowLabelData(before as never, 'steps.1', row)
+    const after = {
+      ...before,
+      'steps.10.stepId': { value: 'otro' },
+      'steps.0.items': { value: 0, rows: [] },
+    }
+    expect(rowLabelData(after as never, 'steps.1', row)).toBe(first)
+  })
+
+  it('con un cambio o una clave nueva dentro de la fila devuelve el dato nuevo', () => {
+    const before = checklistForm(14)
+    const row = memo()
+    rowLabelData(before as never, 'steps.1', row)
+    const changed = { ...before, 'steps.1.segments.0.text': { value: 'Nuevo' } }
+    expect(rowLabelData(changed as never, 'steps.1', row)).toEqual(original(changed, 'steps.1'))
+    const added: Fields = { ...changed, 'steps.1.extra': { value: 'más' } }
+    expect(rowLabelData(added as never, 'steps.1', row)).toEqual(original(added, 'steps.1'))
+    const removed: Fields = { ...added }
+    delete removed['steps.1.extra']
+    expect(rowLabelData(removed as never, 'steps.1', row)).toEqual(original(removed, 'steps.1'))
+  })
+
+  it('un campo sin fila (colapsable) sigue a sus hermanos', () => {
+    const before = checklistForm(3)
+    const row = memo()
+    expect(rowLabelData(before as never, 'group.inner', row)).toEqual(
+      original(before, 'group.inner'),
+    )
+    const after = { ...before, 'group.title': { value: 'Otro grupo' } }
+    expect(rowLabelData(after as never, 'group.inner', row)).toEqual(original(after, 'group.inner'))
   })
 })

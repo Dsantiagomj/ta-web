@@ -1,3 +1,29 @@
+diff --git a/dist/exports/shared.d.ts b/dist/exports/shared.d.ts
+index 046a93276d97ee03ec44f35cba2ac807b38a7927..c6198ca7553b126b87cb81a8c04052b98a4da950 100644
+--- a/dist/exports/shared.d.ts
++++ b/dist/exports/shared.d.ts
+@@ -38,6 +38,8 @@ export { getObjectDotNotation } from '../utilities/getObjectDotNotation.js';
+ export { getSafeRedirect } from '../utilities/getSafeRedirect.js';
+ export { getSelectMode } from '../utilities/getSelectMode.js';
+ export { getSiblingData } from '../utilities/getSiblingData.js';
++// ta-web: lo que lee la etiqueta de cada fila (utilities/rowLabelData.js).
++export { rowLabelData } from '../utilities/rowLabelData.js';
+ export { getUniqueListBy } from '../utilities/getUniqueListBy.js';
+ export { getAutosaveInterval, getVersionsMax, hasAutosaveEnabled, hasDraftsEnabled, hasDraftValidationEnabled, hasLocalizeStatusEnabled, hasScheduledPublishEnabled, } from '../utilities/getVersionsConfig.js';
+ export { isNextBuild } from '../utilities/isNextBuild.js';
+diff --git a/dist/exports/shared.js b/dist/exports/shared.js
+index b633f9827cdf43e7e09ddb18a070b4b535ca6d53..8d2115a89fba558b4207060927e16fb4ecfabfb2 100644
+--- a/dist/exports/shared.js
++++ b/dist/exports/shared.js
+@@ -36,6 +36,8 @@ export { getObjectDotNotation } from '../utilities/getObjectDotNotation.js';
+ export { getSafeRedirect } from '../utilities/getSafeRedirect.js';
+ export { getSelectMode } from '../utilities/getSelectMode.js';
+ export { getSiblingData } from '../utilities/getSiblingData.js';
++// ta-web: lo que lee la etiqueta de cada fila (utilities/rowLabelData.js).
++export { rowLabelData } from '../utilities/rowLabelData.js';
+ export { getUniqueListBy } from '../utilities/getUniqueListBy.js';
+ export { getAutosaveInterval, getVersionsMax, hasAutosaveEnabled, hasDraftsEnabled, hasDraftValidationEnabled, hasLocalizeStatusEnabled, hasScheduledPublishEnabled } from '../utilities/getVersionsConfig.js';
+ export { isNextBuild } from '../utilities/isNextBuild.js';
 diff --git a/dist/uploads/image-resizing/createImageSizes.js b/dist/uploads/image-resizing/createImageSizes.js
 index 9fa23ae83b25a515bbb55d563a40aefd25396ee8..efa6ca2f1bf88b528b0b18845e46ea5a7ba69a87 100644
 --- a/dist/uploads/image-resizing/createImageSizes.js
@@ -58,7 +84,7 @@ index 0000000000000000000000000000000000000000..49d18f939cf4c49383de9a753a12363c
 +    return index.get(path) ?? [];
 +};
 diff --git a/dist/utilities/getDataByPath.js b/dist/utilities/getDataByPath.js
-index 934266aac7fd84a636f9caaf6c04a18a93398f91..c2f61bf26211d129fd9d6087932ea6588e922124 100644
+index 934266aac7fd84a636f9caaf6c04a18a93398f91..a5922977556d5a9e87f6f3a9edd5e836654974e3 100644
 --- a/dist/utilities/getDataByPath.js
 +++ b/dist/utilities/getDataByPath.js
 @@ -1,10 +1,12 @@
@@ -99,3 +125,71 @@ index d5b3201fe859359e2beeff6261953009985c1401..fe7213ac58f4cb2b29a91177d005f9b1
              siblingFields[fieldKey.replace(parentFieldPath, '')] = fields[fieldKey]?.value;
          }
      });
+diff --git a/dist/utilities/rowLabelData.d.ts b/dist/utilities/rowLabelData.d.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..608339667be6704122bdecf75c0724dab1d7efbd
+--- /dev/null
++++ b/dist/utilities/rowLabelData.d.ts
+@@ -0,0 +1,6 @@
++import type { FormState } from '../admin/types.js';
++/** ta-web patch: getDataByPath(path) || getSiblingData(path), the same object while its fields are unchanged. */
++export declare const rowLabelData: (fields: FormState, path: string, memo: {
++    current: unknown;
++}) => any;
++//# sourceMappingURL=rowLabelData.d.ts.map
+diff --git a/dist/utilities/rowLabelData.js b/dist/utilities/rowLabelData.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..c3476cd1ea05d9fe313b7721506bfe171f7cb339
+--- /dev/null
++++ b/dist/utilities/rowLabelData.js
+@@ -0,0 +1,50 @@
++// ta-web: lo que lee la etiqueta de cada fila (RowLabelProvider en el parche de @payloadcms/ui).
++// El original se suscribía a todo el formulario y rearmaba el dato de cada fila con cada tecla,
++// así que una checklist de 200 pasos (~700 filas) repintaba todas las etiquetas al escribir.
++// Devuelve getDataByPath(path) || getSiblingData(path), como el original, y el mismo objeto
++// mientras los campos de los que sale sigan siendo los mismos objetos (el reducer del formulario
++// sustituye el objeto de un campo cuando cambia y deja igual el de los demás).
++import { formFieldKeys } from './formFieldKeys.js';
++import { getDataByPath } from './getDataByPath.js';
++import { getSiblingData } from './getSiblingData.js';
++/** Las claves de las que sale el dato: las de la ruta y, si no es una fila, las de sus hermanos. */ const sourceKeys = (fields, path)=>{
++    const dot = path.lastIndexOf('.');
++    if (dot === -1) {
++        return Object.keys(fields);
++    }
++    const keys = formFieldKeys(fields, path);
++    const lastSegmentIsRowIndex = !Number.isNaN(Number(path.slice(dot + 1)));
++    return lastSegmentIsRowIndex ? keys : [
++        ...keys,
++        ...formFieldKeys(fields, path.slice(0, dot))
++    ];
++};
++/**
++ * The data a row label reads, kept in `memo` (a ref): the same object while no field it comes
++ * from changed.
++ */ export const rowLabelData = (fields, path, memo)=>{
++    const previous = memo.current;
++    if (previous?.fields === fields && previous.path === path) {
++        return previous.data;
++    }
++    const keys = sourceKeys(fields, path);
++    const sources = keys.map((key)=>fields[key]);
++    if (previous && previous.path === path && previous.keys.length === keys.length && keys.every((key, i)=>previous.keys[i] === key && previous.sources[i] === sources[i])) {
++        memo.current = {
++            ...previous,
++            fields
++        };
++        return previous.data;
++    }
++    const data = getDataByPath(fields, path) || getSiblingData(fields, path);
++    memo.current = {
++        data,
++        fields,
++        keys,
++        path,
++        sources
++    };
++    return data;
++};
++
++//# sourceMappingURL=rowLabelData.js.map
