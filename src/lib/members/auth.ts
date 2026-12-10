@@ -7,7 +7,7 @@ import { getPayload } from 'payload'
 
 import config from '@payload-config'
 
-import { memberTables } from './schema'
+import { memberProfile, memberTables } from './schema'
 
 type Env = Record<string, string | undefined>
 type Drizzle = Awaited<ReturnType<typeof getPayload>>['db']['drizzle']
@@ -19,6 +19,9 @@ export const SESSION_EXPIRES_IN_SECONDS = 30 * 24 * 60 * 60
 const SESSION_UPDATE_AGE_SECONDS = 24 * 60 * 60
 /** Cuánto se fía de la cookie sin mirar la base: una sesión cerrada dura como mucho esto. */
 export const SESSION_COOKIE_CACHE_SECONDS = 5 * 60
+
+/** El nombre del perfil que recibe todo miembro al crearse. */
+export const DEFAULT_PROFILE_NAME = 'Principal'
 
 const MIN_SECRET_LENGTH = 32
 
@@ -63,6 +66,26 @@ export function memberAuthOptions(env: Env) {
   } satisfies BetterAuthOptions
 }
 
+/**
+ * Todo miembro nace con su perfil por defecto (PROG-2): el progreso cuelga de un perfil, así
+ * que ningún miembro puede quedarse sin uno. El índice único parcial de `member_profile` hace
+ * que repetir el hook no cree un segundo perfil.
+ */
+function memberDatabaseHooks(db: Drizzle) {
+  return {
+    user: {
+      create: {
+        after: async (user: { id: string }) => {
+          await db
+            .insert(memberProfile)
+            .values({ memberId: user.id, name: DEFAULT_PROFILE_NAME, isDefault: true })
+            .onConflictDoNothing()
+        },
+      },
+    },
+  } satisfies BetterAuthOptions['databaseHooks']
+}
+
 export function createMemberAuth<Plugins extends BetterAuthPlugin[] = []>(
   db: Drizzle,
   { env, plugins }: { env: Env; plugins?: Plugins },
@@ -70,6 +93,7 @@ export function createMemberAuth<Plugins extends BetterAuthPlugin[] = []>(
   return betterAuth({
     ...memberAuthOptions(env),
     database: drizzleAdapter(db, { provider: 'pg', schema: memberTables }),
+    databaseHooks: memberDatabaseHooks(db),
     plugins: plugins ?? ([] as unknown as Plugins),
   })
 }

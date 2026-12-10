@@ -13,6 +13,8 @@ import { startPayload } from './payload'
 const MEMBER_TABLES = [
   'member',
   'member_account',
+  'member_profile',
+  'member_progress',
   'member_rate_limit',
   'member_session',
   'member_verification',
@@ -86,6 +88,22 @@ describe('tablas de miembros', () => {
       'updated_at timestamp with time zone',
       'user_id text',
     ])
+    expect(byTable.member_profile).toEqual([
+      'breed_id? integer',
+      'created_at timestamp with time zone',
+      'id uuid',
+      'is_default boolean',
+      'member_id text',
+      'name text',
+    ])
+    expect(byTable.member_progress).toEqual([
+      'at bigint',
+      'key text',
+      'kind USER-DEFINED',
+      'profile_id uuid',
+      'removed boolean',
+      'value jsonb',
+    ])
     expect(byTable.member_rate_limit).toEqual([
       'count integer',
       'id text',
@@ -121,6 +139,16 @@ describe('tablas de miembros', () => {
     expect(has('member_session', 'user_id')).toBe(true)
     expect(has('member_account', 'user_id')).toBe(true)
     expect(has('member_verification', 'identifier')).toBe(true)
+    expect(has('member_profile', 'member_id')).toBe(true)
+    expect(
+      defs.some(
+        (def) =>
+          def.startsWith('CREATE UNIQUE INDEX') &&
+          def.includes('ON public.member_profile ') &&
+          def.includes('(member_id)') &&
+          def.includes('WHERE is_default'),
+      ),
+    ).toBe(true)
   })
 
   it('borrar un miembro borra sus sesiones y cuentas; el correo y el token no se repiten', async () => {

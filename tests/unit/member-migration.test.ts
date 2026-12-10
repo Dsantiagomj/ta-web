@@ -39,6 +39,7 @@ function migrationNamed(suffix: string) {
 describe.each([
   ['member_accounts', ['member', 'member_session', 'member_account', 'member_verification']],
   ['member_rate_limit', ['member_rate_limit']],
+  ['member_profiles', ['member_profile', 'member_progress']],
 ] as const)('migración %s', (suffix, created) => {
   it.each(['up', 'down'] as const)('%s solo toca tablas member*', async (step) => {
     const tables = tablesTouched(await statementsOf(step, migrationNamed(suffix).name))
