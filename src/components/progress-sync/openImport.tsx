@@ -1,7 +1,9 @@
 // Abre el diálogo de importar en la página (PROG-6) y lo lleva de elegir a subir y a terminar.
 // Lo pide `src/lib/progress-sync/start.ts` con import() solo cuando hay algo que ofrecer, así que
-// ni el diálogo ni su CSS viajan a nadie más.
-import { createRoot } from 'react-dom/client'
+// ni el diálogo ni su CSS viajan a nadie más. No monta una raíz propia: `react-dom/client` en un
+// trozo diferido parte en dos el trozo de React de todas las páginas (unos 400 B gzip más, y las
+// guías van al borde de los 150 KB), así que lo pinta quien lo pidió con `show`.
+import type { ReactNode } from 'react'
 
 import { posterPct } from '@/lib/checklists/poster-progress'
 import { readQueue, writeState, type SyncStorage } from '@/lib/progress-sync/queue'
@@ -16,7 +18,7 @@ import {
 } from '@/lib/progress-sync/import'
 import { createPageSync, localCapturedAt, type Sync } from '@/lib/progress-sync/sync'
 
-import { ImportDialog, type ImportPhase } from './ImportDialog'
+import { ImportDialog, ImportToast, type ImportPhase } from './ImportDialog'
 import { importStrings as s } from './import-strings'
 
 export interface OpenImportOptions {
@@ -25,22 +27,18 @@ export interface OpenImportOptions {
   findings: Findings
   /** El sincronizador en marcha cuando se resuelve: lo guarda quien arrancó todo. */
   onSync: (sync: Sync) => void
+  /** Pinta lo que se le pasa en la página (null lo quita): el diálogo y luego el aviso. */
+  show: (node: ReactNode) => void
 }
 
 const TOAST_MS = 4000
 
-export async function openImport({ storage, profile, findings, onSync }: OpenImportOptions) {
+export async function openImport({ storage, profile, findings, onSync, show }: OpenImportOptions) {
   const rows = groupRows(findings.progress, findings.entries, await loadModels(), posterPct, {
     all: s.all,
     other: s.other,
   })
-  const host = document.createElement('div')
-  document.body.append(host)
-  const root = createRoot(host)
-  const close = () => {
-    root.unmount()
-    host.remove()
-  }
+  const close = () => show(null)
 
   let sync: Sync | undefined
   const syncOf = () => {
@@ -51,7 +49,7 @@ export async function openImport({ storage, profile, findings, onSync }: OpenImp
   let total = 0
   let ticker: ReturnType<typeof setInterval> | undefined
   const render = (phase: ImportPhase, ratio = 0) =>
-    root.render(
+    show(
       <ImportDialog
         rows={rows}
         legacy={findings.legacy.length > 0}
@@ -99,11 +97,7 @@ export async function openImport({ storage, profile, findings, onSync }: OpenImp
     target.start()
     onSync(target)
     // El diálogo se va y queda el aviso unos segundos.
-    root.render(
-      <p className="imp__toast" role="status">
-        {s.declined}
-      </p>,
-    )
+    show(<ImportToast text={s.declined} />)
     setTimeout(close, TOAST_MS)
   }
 

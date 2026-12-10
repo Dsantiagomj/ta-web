@@ -5,6 +5,9 @@
 // La primera vez que un perfil entra en este navegador (`ta-web:progress-sync` no lo tiene), si
 // hay progreso o claves antiguas, no se envía ni se trae nada: se abre el diálogo de importar y
 // la sincronización arranca cuando el miembro elige (S7: nada se escribe antes de confirmar).
+// `show` pinta el diálogo en el árbol de React de quien llama (`AccountButton`).
+import type { ReactNode } from 'react'
+
 import { findLocal } from './import'
 import { clearQueue, readState, writeState, type SyncStorage } from './queue'
 import { createPageSync, localCapturedAt, type Sync } from './sync'
@@ -40,7 +43,10 @@ function launch(storage: SyncStorage): Sync {
 }
 
 /** Arranca la sincronización de esta pestaña. Una sola vez por carga de página. */
-export async function startProgressSync(me: unknown): Promise<Sync | undefined> {
+export async function startProgressSync(
+  me: unknown,
+  show: (node: ReactNode) => void,
+): Promise<Sync | undefined> {
   if (active || starting) return active
   starting = true
   try {
@@ -75,6 +81,7 @@ export async function startProgressSync(me: unknown): Promise<Sync | undefined> 
       onSync: (sync) => {
         active = sync
       },
+      show,
     })
     return undefined
   } finally {

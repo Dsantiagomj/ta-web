@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 import { Emblem } from '@/components/brand/Emblem'
 
@@ -54,6 +54,8 @@ function Avatar({ member, size }: { member: Member; size: 'sm' | 'lg' }) {
 export function AccountButton({ member }: { member: Member }) {
   const [open, setOpen] = useState(false)
   const [signOutFailed, setSignOutFailed] = useState(false)
+  // Lo que la sincronización pinta en la página: el diálogo de importar y su aviso (PROG-6).
+  const [overlay, setOverlay] = useState<ReactNode>(null)
   const box = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const menuId = useId()
@@ -62,7 +64,7 @@ export function AccountButton({ member }: { member: Member }) {
   // botón solo existe con sesión, así que al montarse pide el trozo de la sincronización y la
   // arranca. Sin sesión o con las cuentas apagadas ese código no se baja.
   useEffect(() => {
-    void import('@/lib/progress-sync/start').then((m) => m.startProgressSync(member))
+    void import('@/lib/progress-sync/start').then((m) => m.startProgressSync(member, setOverlay))
   }, [member])
 
   // Abierto, un clic fuera lo cierra y Escape lo cierra devolviendo el foco al botón.
@@ -159,6 +161,7 @@ export function AccountButton({ member }: { member: Member }) {
           )}
         </div>
       )}
+      {overlay}
     </div>
   )
 }

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
-import { act } from 'react'
+import { act, type ReactNode } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { openImport } from '@/components/progress-sync/openImport'
@@ -58,7 +59,10 @@ beforeEach(() => {
     }),
   )
 })
+let root: Root | undefined
 afterEach(() => {
+  act(() => root?.unmount())
+  root = undefined
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })
@@ -75,12 +79,18 @@ async function open() {
   window.localStorage.setItem('nebuloso:done', '{"1":true}')
   const findings = await findLocal(window.localStorage)
   const synced: Sync[] = []
+  // Hace de AccountButton: pinta en su árbol lo que openImport le pasa.
+  const host = document.createElement('div')
+  document.body.append(host)
+  root = createRoot(host)
+  const show = (node: ReactNode) => root!.render(node)
   await act(async () => {
     await openImport({
       storage: window.localStorage,
       profile: { id: 'perfil-1', name: 'Mariana' },
       findings,
       onSync: (sync) => synced.push(sync),
+      show,
     })
   })
   await settle()
@@ -130,6 +140,9 @@ describe('el diálogo de importar', () => {
     expect(JSON.parse(window.localStorage.getItem(PROGRESS_KEY)!).quests['1203']).toBeDefined()
     expect(readState(window.localStorage)).toMatchObject({ profile: 'perfil-1', declined: true })
     expect(synced).toHaveLength(1)
+    // El aviso se va solo a los pocos segundos.
+    await act(async () => void (await vi.advanceTimersByTimeAsync(4000)))
+    expect(document.querySelector('[role="status"]')).toBeNull()
     synced[0]!.stop()
   })
 

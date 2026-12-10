@@ -9,6 +9,7 @@ import { activeSync, resetProgressSync, startProgressSync } from '@/lib/progress
 // guardado se ofrece importar y no se envía ni se trae nada hasta que el miembro elige.
 
 const openImport = vi.hoisted(() => vi.fn())
+const show = vi.fn()
 vi.mock('@/components/progress-sync/openImport', () => ({ openImport }))
 
 const me = (profiles: unknown = [{ id: 'perfil-1', name: 'Principal', isDefault: true }]) => ({
@@ -42,11 +43,12 @@ afterEach(() => {
 describe('arranque de la sincronización', () => {
   it('primera vez con progreso guardado: abre el diálogo y no pide ni envía nada', async () => {
     withProgress()
-    expect(await startProgressSync(me())).toBeUndefined()
+    expect(await startProgressSync(me(), show)).toBeUndefined()
     expect(openImport).toHaveBeenCalledTimes(1)
     expect(openImport.mock.calls[0]![0]).toMatchObject({
       profile: { id: 'perfil-1', name: 'Principal' },
       findings: { found: true },
+      show,
     })
     expect(fetch).not.toHaveBeenCalled()
     // Mientras se decide, lo que se marque no entra en la cola.
@@ -61,13 +63,13 @@ describe('arranque de la sincronización', () => {
 
   it('primera vez con claves antiguas y nada más: también ofrece importar', async () => {
     window.localStorage.setItem('nebuloso:done', '{"1":true}')
-    await startProgressSync(me())
+    await startProgressSync(me(), show)
     expect(openImport).toHaveBeenCalledTimes(1)
     expect(fetch).not.toHaveBeenCalled()
   })
 
   it('primera vez sin nada guardado: apunta el perfil y sincroniza sin diálogo', async () => {
-    const sync = await startProgressSync(me())
+    const sync = await startProgressSync(me(), show)
     expect(sync).toBeDefined()
     expect(openImport).not.toHaveBeenCalled()
     expect(readState(window.localStorage).profile).toBe('perfil-1')
@@ -77,14 +79,14 @@ describe('arranque de la sincronización', () => {
   it('un perfil ya apuntado en este navegador sincroniza sin preguntar otra vez', async () => {
     withProgress()
     window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'perfil-1' }))
-    expect(await startProgressSync(me())).toBeDefined()
+    expect(await startProgressSync(me(), show)).toBeDefined()
     expect(openImport).not.toHaveBeenCalled()
   })
 
   it('otro perfil en el mismo navegador vuelve a ofrecer lo que haya', async () => {
     withProgress()
     window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'otro' }))
-    await startProgressSync(me())
+    await startProgressSync(me(), show)
     expect(openImport).toHaveBeenCalledTimes(1)
   })
 
@@ -95,7 +97,7 @@ describe('arranque de la sincronización', () => {
       QUEUE_KEY,
       JSON.stringify([{ kind: 'quest', key: '1203', at: 100, value: { o: 'done' } }]),
     )
-    await startProgressSync(me())
+    await startProgressSync(me(), show)
     expect(window.localStorage.getItem(QUEUE_KEY)).toBeNull()
     expect(fetch).not.toHaveBeenCalled()
     // Lo del navegador se queda: se ofrece en el diálogo, no se sube solo.
@@ -103,14 +105,14 @@ describe('arranque de la sincronización', () => {
   })
 
   it('arranca una sola vez por página, aunque se pida dos veces', async () => {
-    const [a, b] = await Promise.all([startProgressSync(me()), startProgressSync(me())])
+    const [a, b] = await Promise.all([startProgressSync(me(), show), startProgressSync(me(), show)])
     expect(a ?? b).toBeDefined()
     expect(activeSync()).toBeDefined()
   })
 
   it('sin perfiles en la respuesta (nada a lo que atar lo importado), sincroniza como siempre', async () => {
     withProgress()
-    expect(await startProgressSync(me([]))).toBeDefined()
+    expect(await startProgressSync(me([]), show)).toBeDefined()
     expect(openImport).not.toHaveBeenCalled()
   })
 })

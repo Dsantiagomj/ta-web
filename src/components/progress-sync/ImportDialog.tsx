@@ -67,6 +67,21 @@ function Action(props: {
   )
 }
 
+/** El aviso tras «No importar». Es un popover para ir en la capa superior, como el diálogo. */
+export function ImportToast({ text }: { text: string }) {
+  const toast = useRef<HTMLParagraphElement>(null)
+  // Sincroniza con la API de popover del navegador: lo abre en la capa superior al montar.
+  useEffect(() => {
+    const element = toast.current
+    if (element?.showPopover && !element.matches(':popover-open')) element.showPopover()
+  }, [])
+  return (
+    <p ref={toast} className="imp__toast" role="status" popover="manual">
+      {text}
+    </p>
+  )
+}
+
 /**
  * El diálogo de importar (DESIGN.md, First sign-in import dialog): elegir, subir y listo. Es un
  * <dialog> nativo que se abre modal; mientras sube no se puede cerrar con Escape.
