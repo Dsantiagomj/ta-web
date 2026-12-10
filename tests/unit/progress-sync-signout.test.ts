@@ -1,0 +1,127 @@
+// @vitest-environment happy-dom
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { PROGRESS_KEY } from '@/lib/checklists/progress/store'
+import { LOCK_KEY, QUEUE_KEY, STATE_KEY, enqueue, readQueue } from '@/lib/progress-sync/queue'
+import { beforeSignOut } from '@/lib/progress-sync/signout'
+import { createSync, type FlushResult, type Sync } from '@/lib/progress-sync/sync'
+
+// PROG-7. Cerrar sesión: primero se envía, después se borra el progreso del navegador y solo
+// entonces se sale. Un envío que falla no borra nada.
+
+const soul = { kind: 'soul', key: '62', at: 10 } as const
+
+function fakeSync(results: FlushResult[], events: string[], after?: () => void): Sync {
+  let i = 0
+  return {
+    flush: vi.fn(async () => {
+      events.push('flush')
+      after?.()
+      return results[Math.min(i++, results.length - 1)]!
+    }),
+    pull: vi.fn(),
+    start: vi.fn(),
+    stop: vi.fn(() => void events.push('stop')),
+    stopped: false,
+  } as unknown as Sync
+}
+
+function seeded() {
+  const storage = window.localStorage
+  storage.clear()
+  storage.setItem(PROGRESS_KEY, '{"v":1}')
+  storage.setItem(STATE_KEY, '{"v":1,"profile":"p"}')
+  storage.setItem(LOCK_KEY, '{}')
+  storage.setItem('ta-web:tema', 'oscuro')
+  return storage
+}
+const left = (storage: Storage) => Object.keys(storage).sort()
+
+describe('antes de cerrar sesión', () => {
+  let storage: Storage
+  beforeEach(() => {
+    storage = seeded()
+  })
+
+  it('envía, luego borra el progreso, la cola y el estado, y deja lo demás', async () => {
+    enqueue(storage, [soul])
+    const events: string[] = []
+    // El servidor lo recibió todo: la cola queda vacía tras enviar.
+    const sync = fakeSync(['ok'], events, () => storage.removeItem(QUEUE_KEY))
+    // Un almacén que apunta cada borrado, para ver que llega después del envío.
+    const recording = {
+      getItem: (key: string) => storage.getItem(key),
+      setItem: (key: string, value: string) => storage.setItem(key, value),
+      removeItem: (key: string) => {
+        events.push(`borra ${key}`)
+        storage.removeItem(key)
+      },
+    }
+    expect(await beforeSignOut({ storage: recording, sync })).toBe(true)
+    expect(sync.flush).toHaveBeenCalledWith({ wait: true })
+    expect(events.indexOf('flush')).toBe(0)
+    expect(events.indexOf('stop')).toBeLessThan(events.indexOf(`borra ${PROGRESS_KEY}`))
+    expect(left(storage)).toEqual(['ta-web:tema'])
+  })
+
+  it.each<FlushResult>(['retry', 'rate-limited', 'busy'])(
+    'si no se pudo enviar (%s) no borra nada y no deja salir',
+    async (result) => {
+      enqueue(storage, [soul])
+      const sync = fakeSync([result], [])
+      expect(await beforeSignOut({ storage, sync })).toBe(false)
+      expect(storage.getItem(PROGRESS_KEY)).toBe('{"v":1}')
+      expect(readQueue(storage)).toEqual([soul])
+      expect(sync.stop).not.toHaveBeenCalled()
+    },
+  )
+
+  it('con la sesión caducada (401) y marcas sin enviar, sale sin borrar nada', async () => {
+    enqueue(storage, [soul])
+    const sync = fakeSync(['stopped'], [])
+    expect(await beforeSignOut({ storage, sync })).toBe(true)
+    expect(storage.getItem(PROGRESS_KEY)).toBe('{"v":1}')
+    expect(readQueue(storage)).toEqual([soul])
+  })
+
+  it('con la sesión caducada pero la cola vacía, el servidor ya lo tiene todo: borra', async () => {
+    const sync = fakeSync(['stopped'], [])
+    expect(await beforeSignOut({ storage, sync })).toBe(true)
+    expect(storage.getItem(PROGRESS_KEY)).toBeNull()
+  })
+
+  it('lo que se marca mientras se envía también se envía antes de borrar', async () => {
+    const events: string[] = []
+    let calls = 0
+    const sync = fakeSync(['ok', 'ok'], events, () => {
+      calls += 1
+      // La primera vez se vacía y, mientras tanto, entra otra marca; la segunda se vacía de verdad.
+      if (calls === 1) enqueue(storage, [soul])
+      else storage.removeItem(QUEUE_KEY)
+    })
+    expect(await beforeSignOut({ storage, sync })).toBe(true)
+    expect(events.filter((e) => e === 'flush')).toHaveLength(2)
+    expect(storage.getItem(PROGRESS_KEY)).toBeNull()
+  })
+
+  it('con un sincronizador de verdad y sin red, la cola y el progreso se quedan', async () => {
+    const fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
+    const sync = createSync({ storage, fetch, locks: null })
+    enqueue(storage, [soul])
+    expect(await beforeSignOut({ storage, sync })).toBe(false)
+    expect(storage.getItem(PROGRESS_KEY)).toBe('{"v":1}')
+    expect(readQueue(storage)).toEqual([soul])
+    sync.stop()
+  })
+
+  it('con un sincronizador de verdad y el servidor conforme, borra todo lo del progreso', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ stored: 1, skipped: 0, now: 5 })))
+    const sync = createSync({ storage, fetch, locks: null })
+    enqueue(storage, [soul])
+    expect(await beforeSignOut({ storage, sync })).toBe(true)
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(left(storage)).toEqual(['ta-web:tema'])
+  })
+})

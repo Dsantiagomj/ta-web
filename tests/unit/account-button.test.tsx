@@ -9,6 +9,9 @@ import { AccountButton } from '@/components/site/AccountButton'
 // vigila que se pida, sin que corra de verdad.
 const startProgressSync = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync }))
+// PROG-7: lo que corre antes de salir (enviar y borrar el progreso del navegador).
+const beforeSignOut = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/progress-sync/signout', () => ({ beforeSignOut }))
 
 // AUTH-10, OPS-3. El botón de cuenta de la cabecera (DESIGN.md, Header account button): el
 // avatar con su menú. `AccountSlot` (account-slot.test.tsx) pide /api/me y solo baja este botón
@@ -46,6 +49,7 @@ beforeEach(() => {
   document.body.innerHTML = ''
   startProgressSync.mockClear()
   startProgressSync.mockReset()
+  beforeSignOut.mockReset().mockResolvedValue(true)
 })
 
 afterEach(async () => {
@@ -142,5 +146,44 @@ describe('AccountButton', () => {
       credentials: 'same-origin',
     })
     expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('«Cerrar sesión» primero envía y borra el progreso, luego sale y recarga, en ese orden', async () => {
+    const fetch = await mount(member())
+    const order: string[] = []
+    const reload = vi.fn(() => void order.push('recarga'))
+    vi.stubGlobal('location', { ...window.location, reload })
+    beforeSignOut.mockImplementation(async () => {
+      order.push('antes de salir')
+      return true
+    })
+    fetch.mockImplementation(async () => {
+      order.push('sale')
+      return new Response('{}')
+    })
+    await act(async () => trigger()!.click())
+    const signOut = [...menu()!.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Cerrar sesión',
+    )!
+    await act(async () => signOut.click())
+    expect(order).toEqual(['antes de salir', 'sale', 'recarga'])
+  })
+
+  it('si no se pudo enviar el progreso, no sale ni recarga y lo dice', async () => {
+    const fetch = await mount(member())
+    const reload = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload })
+    beforeSignOut.mockResolvedValue(false)
+    await act(async () => trigger()!.click())
+    fetch.mockClear()
+    const signOut = [...menu()!.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Cerrar sesión',
+    )!
+    await act(async () => signOut.click())
+    expect(fetch).not.toHaveBeenCalled()
+    expect(reload).not.toHaveBeenCalled()
+    expect(menu()!.querySelector('[role="status"]')?.textContent).toContain(
+      'No pudimos guardar tu progreso',
+    )
   })
 })

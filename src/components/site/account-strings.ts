@@ -19,6 +19,7 @@ export const accountStrings = {
     lapsed: { label: 'Volver a Premium', href: '/premium' },
   },
   signOut: 'Cerrar sesión',
+  signOutFailed: 'No pudimos guardar tu progreso. Revisa tu conexión e inténtalo otra vez.',
   /** La línea de aceptación del registro (DESIGN.md, Sign-up form); los trozos enlazados van aparte. */
   consent: {
     before: 'Tengo al menos 14 años y acepto ',

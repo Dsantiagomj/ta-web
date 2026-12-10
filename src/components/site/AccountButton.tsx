@@ -53,6 +53,7 @@ function Avatar({ member, size }: { member: Member; size: 'sm' | 'lg' }) {
 
 export function AccountButton({ member }: { member: Member }) {
   const [open, setOpen] = useState(false)
+  const [signOutFailed, setSignOutFailed] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const menuId = useId()
@@ -86,6 +87,13 @@ export function AccountButton({ member }: { member: Member }) {
   const upsell = member.plan === 'premium' ? null : s.upsell[member.plan]
 
   async function signOut() {
+    // Antes de salir se envía el progreso y se borra el de este navegador (PROG-7); si no se
+    // pudo enviar, no se sale y se dice. Sin ese código (no cargó), se sale como siempre.
+    const ready = await import('@/lib/progress-sync/signout').then(
+      (m) => m.beforeSignOut(),
+      () => true,
+    )
+    if (!ready) return setSignOutFailed(true)
     try {
       await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'same-origin' })
     } finally {
@@ -144,6 +152,11 @@ export function AccountButton({ member }: { member: Member }) {
           <button type="button" role="menuitem" className="acct-menu__row" onClick={signOut}>
             {s.signOut}
           </button>
+          {signOutFailed && (
+            <p role="status" className="acct-menu__mail">
+              {s.signOutFailed}
+            </p>
+          )}
         </div>
       )}
     </div>
