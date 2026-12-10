@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 import type { ImportRow } from '@/lib/progress-sync/import'
+import type { SignOutChoice } from '@/lib/progress-sync/signout'
 
 import './import-dialog.css'
 import { importStrings as s } from './import-strings'
@@ -191,6 +192,49 @@ export function ImportDialog(props: ImportDialogProps) {
           </div>
         </div>
       )}
+    </dialog>
+  )
+}
+
+/**
+ * La pregunta de «Cerrar sesión» cuando se dejó progreso fuera de la cuenta (DESIGN.md, First
+ * sign-in import dialog). Escape es «Cancelar»: nada cambia.
+ */
+export function SignOutDialog({ onChoose }: { onChoose: (choice: SignOutChoice) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+
+  // Sincroniza con el <dialog> nativo del navegador: se abre modal al montar y se cierra al salir.
+  useEffect(() => {
+    const element = dialog.current
+    if (element && !element.open) element.showModal()
+    return () => element?.close()
+  }, [])
+
+  return (
+    <dialog
+      ref={dialog}
+      className="imp"
+      aria-labelledby="imp-signout-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        onChoose('cancel')
+      }}
+    >
+      <div className="imp__step">
+        <h2 className="imp__title" id="imp-signout-title">
+          {s.signOutTitle}
+        </h2>
+        <p>{s.signOutText}</p>
+        <div className="imp__act">
+          <Action ghost onClick={() => onChoose('cancel')}>
+            {s.signOutCancel}
+          </Action>
+          <Action ghost onClick={() => onChoose('discard')}>
+            {s.signOutDiscard}
+          </Action>
+          <Action onClick={() => onChoose('import')}>{s.signOutImport}</Action>
+        </div>
+      </div>
     </dialog>
   )
 }

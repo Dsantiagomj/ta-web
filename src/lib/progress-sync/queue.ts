@@ -80,13 +80,21 @@ export interface SyncState {
   declined?: true
   /** El diálogo de importar está abierto y aún no se ha elegido: no se envía ni se borra nada. */
   pending?: true
+  /**
+   * Al elegir en el diálogo de importar se dejó algo fuera de la cuenta («No importar» o solo
+   * una parte). Cerrar sesión lo borraría del navegador, así que antes pregunta (signout.ts).
+   */
+  leftOut?: true
 }
 
 export function readState(storage: SyncStorage): SyncState {
   try {
     const raw: unknown = JSON.parse(storage.getItem(STATE_KEY) ?? 'null')
     if (typeof raw !== 'object' || raw === null) return { v: 1 }
-    const { profile, retryAt, capturedAt, declined, pending } = raw as Record<string, unknown>
+    const { profile, retryAt, capturedAt, declined, pending, leftOut } = raw as Record<
+      string,
+      unknown
+    >
     return {
       v: 1,
       ...(typeof profile === 'string' && { profile }),
@@ -94,6 +102,7 @@ export function readState(storage: SyncStorage): SyncState {
       ...(typeof capturedAt === 'number' && Number.isFinite(capturedAt) && { capturedAt }),
       ...(declined === true && { declined: true as const }),
       ...(pending === true && { pending: true as const }),
+      ...(leftOut === true && { leftOut: true as const }),
     }
   } catch {
     return { v: 1 }

@@ -80,7 +80,8 @@ export async function openImport({ storage, profile, findings, onSync, show }: O
   function confirm(ids: string[]) {
     const entries = selectedEntries(rows, ids)
     total = entries.length
-    beginImport(storage as Storage & SyncStorage, profile?.id, entries, syncOf())
+    const leftOut = rows.some((row) => !ids.includes(row.id))
+    beginImport(storage as Storage & SyncStorage, profile?.id, entries, syncOf(), leftOut)
     void upload()
   }
 
@@ -92,6 +93,8 @@ export async function openImport({ storage, profile, findings, onSync, show }: O
       ...(profile && { profile: profile.id }),
       ...(capturedAt && { capturedAt }),
       declined: true,
+      // Con algo que ofrecer, lo de este navegador queda fuera: cerrar sesión preguntará.
+      ...(rows.length > 0 && { leftOut: true as const }),
     })
     const target = syncOf()
     target.start()

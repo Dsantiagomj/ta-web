@@ -4,15 +4,29 @@
 // guardado en tu cuenta»). `AccountButton` lo llama con `import()` al pulsar «Cerrar sesión» y,
 // con su respuesta, hace la petición de salir y vuelve a cargar la página: enviar, borrar, salir,
 // recargar, en ese orden. Un envío que falla no borra nada.
-import { PROGRESS_KEY } from '@/lib/checklists/progress/store'
+import { PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
 
-import { LOCK_KEY, QUEUE_KEY, STATE_KEY, readQueue, readState, type SyncStorage } from './queue'
+import { toEntries } from './entries'
+import {
+  LOCK_KEY,
+  QUEUE_KEY,
+  STATE_KEY,
+  enqueue,
+  readQueue,
+  readState,
+  type SyncStorage,
+} from './queue'
 import { activeSync } from './start'
 import { captureUnsent, createPageSync, type Sync } from './sync'
+
+/** Lo que elige el miembro cuando queda progreso fuera de su cuenta. */
+export type SignOutChoice = 'import' | 'discard' | 'cancel'
 
 export interface SignOutDeps {
   storage?: SyncStorage
   sync?: Sync
+  /** Pregunta qué hacer con lo que se dejó fuera de la cuenta; sin ella no se borra nada. */
+  ask?: () => Promise<SignOutChoice>
 }
 
 /** Lo que se borra: el progreso, su cola, su estado y el préstamo de envío. */
@@ -25,7 +39,7 @@ const CLEARED = [PROGRESS_KEY, QUEUE_KEY, STATE_KEY, LOCK_KEY]
  * Si la sesión ya había caducado (401), no hay cómo enviar: se sale sin borrar nada, para no
  * perder lo que solo está aquí.
  */
-export async function beforeSignOut(deps: SignOutDeps = {}): Promise<boolean> {
+export async function beforeSignOut(deps: SignOutDeps = {}): Promise<boolean | 'cancelled'> {
   let storage = deps.storage
   if (!storage) {
     try {
@@ -38,6 +52,15 @@ export async function beforeSignOut(deps: SignOutDeps = {}): Promise<boolean> {
   // Con el diálogo de importar sin contestar, lo de este navegador no está en la cuenta: salir
   // no lo borra (se ofrecerá otra vez al entrar).
   if (readState(storage).pending) return true
+  // Se dejó progreso fuera al importar: borrarlo sin avisar rompería lo que dice el diálogo.
+  if (readState(storage).leftOut) {
+    if (!deps.ask) return true
+    const choice = await deps.ask()
+    if (choice === 'cancel') return 'cancelled'
+    // Sin tocar lo marcado de la cola: «importar» apunta todo lo del navegador; el servidor
+    // fusiona por la hora de cada entrada, así que reenviar lo que ya tiene no cambia nada.
+    if (choice === 'import') enqueue(storage, toEntries(readProgress(storage as Storage)))
+  }
   const sync = deps.sync ?? activeSync() ?? createPageSync(storage)
 
   // Lo marcado sin sincronizador (sin red al cargar, sesión caducada) también tiene que salir

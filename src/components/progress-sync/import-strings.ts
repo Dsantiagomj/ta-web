@@ -19,6 +19,13 @@ export const importStrings = {
     'No hemos borrado nada de este navegador. Revisa tu conexión e inténtalo otra vez; si cierras la página, se reintenta al abrir la siguiente.',
   session: 'Tu sesión ya no vale. Entra otra vez; tu progreso sigue en este navegador.',
   retry: 'Intentarlo otra vez',
-  declined: 'Empiezas desde cero. Lo de este navegador no se ha tocado.',
+  declined:
+    'Empiezas desde cero. Lo de este navegador sigue aquí; te preguntaremos antes de borrarlo al cerrar sesión.',
+  signOutTitle: 'Tienes progreso que no está en tu cuenta',
+  signOutText:
+    'Al cerrar sesión borramos el progreso de este navegador. Lo que no importaste se perdería.',
+  signOutImport: 'Importarlo y salir',
+  signOutDiscard: 'Salir y borrarlo',
+  signOutCancel: 'Cancelar',
   percent: (pct: number) => `${pct} %`,
 } as const

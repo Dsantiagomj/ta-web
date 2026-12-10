@@ -951,6 +951,12 @@ The second round follows the «Panel de escritura» prototype (decided 2026-12-0
 - **DofusDB quests**: a note first, «Tu corrección» with «DofusDB dice: …» under each corrected field, the game's data read-only, its ids and raw texts folded, and «Dónde se usa» in the sidebar: the checklists, quest guides and achievement pages that use the quest, five of each and «y N más».
 - **Default texts**: every field of «Textos de los índices» and «Ajustes del sitio» says «Por defecto: «…»» while empty and «Cambiado.» with «Volver al texto por defecto» when Torre wrote his own.
 
+### First sign-in import dialog
+
+A native `<dialog>` (`src/components/progress-sync/ImportDialog.tsx`, styles in `import-dialog.css`, copy in `import-strings.ts`) that `AccountButton` paints in its own tree. It opens the first time a profile signs in on a browser that already has progress: one ticked row per checklist with its percent, «No importar» and «Importar lo seleccionado», then an upload bar and a done or failed state. It draws its own bar and buttons instead of importing `src/components/ui/`, so the guide pages' script budget is untouched. Copy never states counts. «No importar» shows a short notice that promises only what is true: what stays in this browser is kept, and we ask before deleting it at sign-out.
+
+Whatever the member leaves out (declining, or confirming with a row unticked) is flagged `leftOut` in the sync state. While it is set, «Cerrar sesión» asks first in the same dialog style: «Tienes progreso que no está en tu cuenta», with «Cancelar», «Salir y borrarlo» and «Importarlo y salir» (Escape is «Cancelar»). Nothing is uploaded or deleted before the member answers; without `leftOut`, signing out does not ask.
+
 ### Account and Premium components
 
 Decided 2026-12-07 from the «cuentas» prototype (https://ta-prototipos.netlify.app/cuentas/, source `tmp/prototipos-site/cuentas/`, 42 screens captured at 1440 and 390 px in dark and light). Feature `cuentas-premium`; UX-3 builds `/entrar` and `/cuenta`, PREM-3 builds the lock and `/premium`. Every value below is an existing token; the prototype's own `cuentas.css` is a reference for layout, not a source of values.

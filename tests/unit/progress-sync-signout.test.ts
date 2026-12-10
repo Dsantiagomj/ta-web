@@ -149,4 +149,72 @@ describe('antes de cerrar sesión', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(left(storage)).toEqual(['ta-web:tema'])
   })
+
+  describe('con progreso que se dejó fuera de la cuenta (leftOut)', () => {
+    const local = { v: 1, quests: {}, souls: { '62': 1000 } }
+    beforeEach(() => {
+      storage.setItem(PROGRESS_KEY, JSON.stringify(local))
+      storage.setItem(
+        STATE_KEY,
+        JSON.stringify({ v: 1, profile: 'p', capturedAt: 1000, leftOut: true }),
+      )
+    })
+    const server = () =>
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ stored: 1, skipped: 0, now: 5 })))
+
+    it('pregunta antes de enviar o borrar nada', async () => {
+      const sync = fakeSync(['ok'], [])
+      const ask = vi.fn().mockResolvedValue('cancel')
+      await beforeSignOut({ storage, sync, ask })
+      expect(ask).toHaveBeenCalledTimes(1)
+      expect(sync.flush).not.toHaveBeenCalled()
+      expect(storage.getItem(PROGRESS_KEY)).not.toBeNull()
+    })
+
+    it('«Importarlo y salir» apunta lo de este navegador, lo envía y luego borra', async () => {
+      const fetch = server()
+      const sync = createSync({ storage, fetch, locks: null })
+      const ask = vi.fn().mockResolvedValue('import')
+      expect(await beforeSignOut({ storage, sync, ask })).toBe(true)
+      const body = JSON.parse(String(fetch.mock.calls[0]![1].body)) as { entries: unknown[] }
+      expect(body.entries).toEqual([{ kind: 'soul', key: '62', at: 1000 }])
+      expect(left(storage)).toEqual(['ta-web:tema'])
+    })
+
+    it('«Importarlo y salir» con el envío fallido no borra nada y no deja salir', async () => {
+      const fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
+      const sync = createSync({ storage, fetch, locks: null })
+      expect(await beforeSignOut({ storage, sync, ask: async () => 'import' })).toBe(false)
+      expect(storage.getItem(PROGRESS_KEY)).not.toBeNull()
+      expect(readQueue(storage)).toEqual([{ kind: 'soul', key: '62', at: 1000 }])
+      sync.stop()
+    })
+
+    it('«Salir y borrarlo» borra como siempre, sin enviar lo que se dejó fuera', async () => {
+      const fetch = server()
+      const sync = createSync({ storage, fetch, locks: null })
+      expect(await beforeSignOut({ storage, sync, ask: async () => 'discard' })).toBe(true)
+      expect(fetch).not.toHaveBeenCalled()
+      expect(left(storage)).toEqual(['ta-web:tema'])
+    })
+
+    it('«Cancelar» no cambia nada y no deja salir', async () => {
+      const fetch = server()
+      const sync = createSync({ storage, fetch, locks: null })
+      const before = left(storage).map((key) => [key, storage.getItem(key)])
+      expect(await beforeSignOut({ storage, sync, ask: async () => 'cancel' })).toBe('cancelled')
+      expect(fetch).not.toHaveBeenCalled()
+      expect(left(storage).map((key) => [key, storage.getItem(key)])).toEqual(before)
+      sync.stop()
+    })
+
+    it('sin leftOut no pregunta y todo sigue como antes', async () => {
+      storage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'p', capturedAt: 1000 }))
+      const ask = vi.fn()
+      const sync = createSync({ storage, fetch: server(), locks: null })
+      expect(await beforeSignOut({ storage, sync, ask })).toBe(true)
+      expect(ask).not.toHaveBeenCalled()
+      expect(left(storage)).toEqual(['ta-web:tema'])
+    })
+  })
 })

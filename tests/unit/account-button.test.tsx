@@ -186,4 +186,79 @@ describe('AccountButton', () => {
       'No pudimos guardar tu progreso',
     )
   })
+
+  describe('con progreso fuera de la cuenta', () => {
+    type Choice = 'import' | 'discard' | 'cancel'
+    // Hace de `beforeSignOut` con `leftOut`: pregunta con lo que le da el botón y devuelve su respuesta.
+    const asking = () =>
+      beforeSignOut.mockImplementation(async (deps: { ask: () => Promise<Choice> }) => {
+        const choice = await deps.ask()
+        return choice === 'cancel' ? 'cancelled' : true
+      })
+    const press = (label: string) =>
+      [...document.querySelectorAll('button')].find((b) => b.textContent === label)!
+
+    async function startSignOut() {
+      const fetch = await mount(member())
+      const reload = vi.fn()
+      vi.stubGlobal('location', { ...window.location, reload })
+      await act(async () => trigger()!.click())
+      fetch.mockClear()
+      await act(async () => press('Cerrar sesión').click())
+      // La pregunta se baja con import(): se espera a que aparezca.
+      await vi.waitFor(() => expect(document.querySelector('dialog')).not.toBeNull())
+      return { fetch, reload }
+    }
+
+    it('enseña la pregunta con sus tres acciones antes de salir', async () => {
+      asking()
+      const { fetch } = await startSignOut()
+      const dialog = document.querySelector('dialog')!
+      expect(dialog.textContent).toContain('Tienes progreso que no está en tu cuenta')
+      expect([...dialog.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
+        'Cancelar',
+        'Salir y borrarlo',
+        'Importarlo y salir',
+      ])
+      expect(fetch).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      ['Importarlo y salir', 'import'],
+      ['Salir y borrarlo', 'discard'],
+    ])('«%s» cierra la pregunta, sale y recarga', async (label, choice) => {
+      asking()
+      const { fetch, reload } = await startSignOut()
+      await act(async () => press(label).click())
+      expect(beforeSignOut).toHaveBeenCalledTimes(1)
+      expect(document.querySelector('dialog')).toBeNull()
+      expect(fetch).toHaveBeenCalledWith('/api/auth/sign-out', expect.anything())
+      expect(reload).toHaveBeenCalledTimes(1)
+      expect(choice).toBeTruthy()
+    })
+
+    it('«Cancelar» cierra la pregunta y no sale ni recarga ni dice que falló', async () => {
+      asking()
+      const { fetch, reload } = await startSignOut()
+      await act(async () => press('Cancelar').click())
+      expect(document.querySelector('dialog')).toBeNull()
+      expect(fetch).not.toHaveBeenCalled()
+      expect(reload).not.toHaveBeenCalled()
+      expect(menu()!.querySelector('[role="status"]')).toBeNull()
+    })
+
+    it('«Importarlo y salir» con el envío fallido no sale y lo dice', async () => {
+      beforeSignOut.mockImplementation(async (deps: { ask: () => Promise<Choice> }) => {
+        await deps.ask()
+        return false
+      })
+      const { fetch, reload } = await startSignOut()
+      await act(async () => press('Importarlo y salir').click())
+      expect(fetch).not.toHaveBeenCalled()
+      expect(reload).not.toHaveBeenCalled()
+      expect(menu()!.querySelector('[role="status"]')?.textContent).toContain(
+        'No pudimos guardar tu progreso',
+      )
+    })
+  })
 })

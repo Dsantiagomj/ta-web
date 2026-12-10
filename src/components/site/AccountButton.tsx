@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 import { Emblem } from '@/components/brand/Emblem'
+import type { SignOutChoice } from '@/lib/progress-sync/signout'
 
 import { accountStrings as s } from './account-strings'
 
@@ -88,13 +89,34 @@ export function AccountButton({ member }: { member: Member }) {
 
   const upsell = member.plan === 'premium' ? null : s.upsell[member.plan]
 
+  // Con progreso que se dejó fuera de la cuenta, pregunta antes de borrarlo: el diálogo se carga
+  // solo entonces y se pinta aquí. Si no carga, no se borra nada.
+  function ask() {
+    return import('@/components/progress-sync/ImportDialog').then(
+      (m) =>
+        new Promise<SignOutChoice>((resolve) =>
+          setOverlay(
+            <m.SignOutDialog
+              onChoose={(choice) => {
+                setOverlay(null)
+                resolve(choice)
+              }}
+            />,
+          ),
+        ),
+      () => 'cancel' as const,
+    )
+  }
+
   async function signOut() {
     // Antes de salir se envía el progreso y se borra el de este navegador (PROG-7); si no se
     // pudo enviar, no se sale y se dice. Sin ese código (no cargó), se sale como siempre.
+    setSignOutFailed(false)
     const ready = await import('@/lib/progress-sync/signout').then(
-      (m) => m.beforeSignOut(),
+      (m) => m.beforeSignOut({ ask }),
       () => true,
     )
+    if (ready === 'cancelled') return
     if (!ready) return setSignOutFailed(true)
     try {
       await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'same-origin' })

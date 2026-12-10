@@ -133,12 +133,16 @@ describe('el diálogo de importar', () => {
     await act(async () => button('No importar').click())
     await settle()
     expect(document.querySelector('[role="status"]')?.textContent).toBe(
-      'Empiezas desde cero. Lo de este navegador no se ha tocado.',
+      'Empiezas desde cero. Lo de este navegador sigue aquí; te preguntaremos antes de borrarlo al cerrar sesión.',
     )
     expect(progressCalls().filter((c) => c.method === 'POST')).toEqual([])
     expect(window.localStorage.getItem('nebuloso:done')).not.toBeNull()
     expect(JSON.parse(window.localStorage.getItem(PROGRESS_KEY)!).quests['1203']).toBeDefined()
-    expect(readState(window.localStorage)).toMatchObject({ profile: 'perfil-1', declined: true })
+    expect(readState(window.localStorage)).toMatchObject({
+      profile: 'perfil-1',
+      declined: true,
+      leftOut: true,
+    })
     expect(synced).toHaveLength(1)
     // El aviso se va solo a los pocos segundos.
     await act(async () => void (await vi.advanceTimersByTimeAsync(4000)))
@@ -190,6 +194,23 @@ describe('el diálogo de importar', () => {
     expect(window.localStorage.getItem(STATE_KEY)).toBeNull()
     await act(async () => button('No importar').click())
     expect(readState(window.localStorage).pending).toBeUndefined()
+    synced[0]!.stop()
+  })
+
+  it('confirmar solo una parte deja constancia de lo que se dejó fuera', async () => {
+    const synced = await open()
+    await act(async () => checks()[0]!.click())
+    await act(async () => button('Importar lo seleccionado').click())
+    await settle()
+    expect(readState(window.localStorage).leftOut).toBe(true)
+    synced[0]!.stop()
+  })
+
+  it('confirmar todo no deja nada fuera', async () => {
+    const synced = await open()
+    await act(async () => button('Importar lo seleccionado').click())
+    await settle()
+    expect(readState(window.localStorage).leftOut).toBeUndefined()
     synced[0]!.stop()
   })
 })

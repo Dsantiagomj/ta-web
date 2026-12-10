@@ -194,11 +194,18 @@ export function beginImport(
   profile: string | undefined,
   entries: SyncEntry[],
   sync: Sync,
+  leftOut = false,
 ): void {
   // El perfil se apunta al confirmar: lo elegido ya está en la cola y, aunque se cierre la
   // pestaña antes de subirse, la sincronización de la próxima página lo envía.
   const capturedAt = localCapturedAt(storage)
-  writeState(storage, { v: 1, ...(profile && { profile }), ...(capturedAt && { capturedAt }) })
+  // `leftOut`: se dejó algo sin elegir; no se sube, pero cerrar sesión lo preguntará antes de borrarlo.
+  writeState(storage, {
+    v: 1,
+    ...(profile && { profile }),
+    ...(capturedAt && { capturedAt }),
+    ...(leftOut && { leftOut: true as const }),
+  })
   enqueue(storage, entries)
   sync.start()
 }
