@@ -3,8 +3,9 @@ import { NavHamburger, NavWrapper } from '@payloadcms/next/client'
 import { Logout } from '@payloadcms/ui'
 import Link from 'next/link'
 import type { I18n } from '@payloadcms/translations'
-import type { Payload, SanitizedPermissions } from 'payload'
+import type { Payload, SanitizedPermissions, TypedUser } from 'payload'
 
+import { isAdminUser } from '@/collections/editorial-access'
 import { PanelIcon } from '@/components/admin/PanelBrand'
 import { navStrings } from '@/lib/admin/nav-strings'
 import { buildPanelNav, pickNavEntities, type ConfigEntity } from '@/lib/admin/panel-nav'
@@ -22,6 +23,7 @@ type NavProps = {
   i18n: I18n
   payload: Payload
   permissions: SanitizedPermissions
+  user?: TypedUser | null
   visibleEntities: { collections: string[]; globals: string[] }
 }
 
@@ -33,7 +35,7 @@ const labelText = (label: Label | undefined, i18n: I18n, fallback: string): stri
   return resolved ? getTranslation(resolved, i18n) : fallback
 }
 
-export function PanelNav({ i18n, payload, permissions, visibleEntities }: NavProps) {
+export function PanelNav({ i18n, payload, permissions, user, visibleEntities }: NavProps) {
   const { collections, globals, routes } = payload.config
 
   const entities: ConfigEntity[] = [
@@ -51,7 +53,12 @@ export function PanelNav({ i18n, payload, permissions, visibleEntities }: NavPro
     })),
   ]
 
-  const model = buildPanelNav(pickNavEntities(entities, { visible: visibleEntities, permissions }))
+  const model = buildPanelNav(
+    pickNavEntities(entities, { visible: visibleEntities, permissions }),
+    {
+      members: isAdminUser(user),
+    },
+  )
 
   return (
     <NavWrapper baseClass="nav">

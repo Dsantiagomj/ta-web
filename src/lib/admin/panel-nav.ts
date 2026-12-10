@@ -102,6 +102,9 @@ const SETTINGS: [NavEntity['kind'], string][] = [
  */
 export const NAV_GUIDE_PATH = '/guia'
 
+/** «Premium de la beta» (ENT-2) cuelga de /admin/miembros: la vista de payload.config.ts. */
+export const NAV_MEMBERS_PATH = '/miembros'
+
 const entityPath = (entity: NavEntity) =>
   `/${entity.kind === COLLECTION ? 'collections' : 'globals'}/${entity.slug}`
 
@@ -113,7 +116,10 @@ const labelOf = (entity: NavEntity) =>
  * Reparte las entidades visibles por tarea. Lo que no está en ninguna lista sale en «Otros»,
  * con el nombre de Payload y en el orden de la configuración: nada se pierde.
  */
-export function buildPanelNav(entities: NavEntity[]): PanelNavModel {
+export function buildPanelNav(
+  entities: NavEntity[],
+  { members = false }: { members?: boolean } = {},
+): PanelNavModel {
   const find = (kind: NavEntity['kind'], slug: string) =>
     entities.find((entity) => entity.kind === kind && entity.slug === slug)
   const used = new Set<NavEntity>()
@@ -164,7 +170,14 @@ export function buildPanelNav(entities: NavEntity[]): PanelNavModel {
     ...single(RESOURCES),
     ...fold('game-data', navStrings.gameData, 'db', links(GAME_DATA), navStrings.gameDataNote),
   ]
-  const settings = fold('settings', navStrings.settings, 'gear', links(SETTINGS))
+  // Solo para administradores: la vista y sus acciones lo vuelven a comprobar en el servidor.
+  const membersLink: NavLink[] = members
+    ? [{ type: 'link', id: 'members', label: navStrings.members, path: NAV_MEMBERS_PATH }]
+    : []
+  const settings = fold('settings', navStrings.settings, 'gear', [
+    ...links(SETTINGS),
+    ...membersLink,
+  ])
 
   const leftovers = entities.filter((entity) => !used.has(entity)).map((entity) => toLink(entity))
 

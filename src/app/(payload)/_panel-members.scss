@@ -1,0 +1,111 @@
+/*
+ * «Premium de la beta» (ENT-2, /admin/miembros): buscar a un miembro y darle o quitarle
+ * Premium a mano. Mismas fichas que «Dónde se usa» (_panel-game-data.scss).
+ */
+
+.ta-members {
+  form[role='search'],
+  &__card form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: flex-end;
+    margin: 0;
+  }
+
+  form[role='search'] {
+    margin-bottom: 20px;
+
+    .field-type {
+      flex: 1 1 260px;
+      margin: 0;
+    }
+  }
+
+  input[type='search'],
+  input[type='date'] {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: 8px;
+    background: var(--theme-input-bg, var(--theme-elevation-0));
+    color: var(--ta-ink);
+    font-family: var(--ta-font-ui);
+    font-size: 0.9375rem;
+  }
+
+  .btn {
+    margin: 0;
+  }
+
+  &__list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__card {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: 12px;
+    background: var(--theme-elevation-50);
+    font-family: var(--ta-font-ui);
+    font-size: 0.875rem;
+
+    h2,
+    h3,
+    p,
+    ul {
+      margin: 0;
+    }
+
+    h2 {
+      color: var(--ta-ink);
+      font-size: 1rem;
+      font-weight: 600;
+
+      small {
+        margin-left: 6px;
+        color: var(--ta-muted);
+        font-size: 0.8125rem;
+        font-weight: 400;
+      }
+    }
+
+    h3 {
+      color: var(--ta-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    ul {
+      display: grid;
+      gap: 6px;
+      padding: 0;
+      list-style: none;
+
+      li {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+    }
+
+    .field-type {
+      flex: 0 1 220px;
+      margin: 0;
+
+      p {
+        margin-top: 4px;
+        color: var(--ta-muted);
+        font-size: 0.8125rem;
+      }
+    }
+  }
+}

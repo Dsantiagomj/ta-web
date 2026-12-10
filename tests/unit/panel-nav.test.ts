@@ -107,6 +107,21 @@ describe('buildPanelNav', () => {
     expect(link(nav.footer, 'Guía del panel')?.path).toBe('/guia')
   })
 
+  it('a un administrador le añade «Premium de la beta» al final de «Ajustes»; al resto, no', () => {
+    const admin = buildPanelNav(ALL, { members: true })
+    const settings = fold(admin.footer, 'Ajustes')!
+    expect(settings.items.at(-1)).toEqual(
+      expect.objectContaining({ label: 'Premium de la beta', path: '/miembros' }),
+    )
+
+    expect(labels(fold(buildPanelNav(ALL).footer, 'Ajustes')!.items)).not.toContain(
+      'Premium de la beta',
+    )
+    // Un administrador sin ningún ajuste a la vista también llega a la vista.
+    const bare = buildPanelNav([], { members: true })
+    expect(labels(fold(bare.footer, 'Ajustes')!.items)).toEqual(['Premium de la beta'])
+  })
+
   it('no se pierde nada: lo que el menú no conoce sale en «Otros»', () => {
     const nav = buildPanelNav([
       ...ALL,

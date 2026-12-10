@@ -16,6 +16,8 @@ export const navStrings = {
   gameData: 'Datos de DofusDB',
   gameDataNote: 'Vienen del juego. Solo corriges un nombre o un nivel.',
   settings: 'Ajustes',
+  /** La vista para dar y quitar Premium a mano (ENT-2); solo la ven los administradores. */
+  members: 'Premium de la beta',
   guide: 'Guía del panel',
   /** El nombre con el que cada colección sale en el menú, si el de Payload es más largo. */
   labels: {
