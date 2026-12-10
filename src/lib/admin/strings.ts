@@ -439,6 +439,43 @@ export const panelStrings = {
       'su pie o el título de la guía.',
     creditsDescription: 'Quién hizo la imagen, si no es tuya ni del juego. Opcional.',
   },
+  /** «Premium de la beta» (ENT-2): dar y quitar Premium a mano. Solo para administradores. */
+  members: {
+    title: 'Premium de la beta',
+    intro:
+      'Da Premium, con fecha de fin, a quien prueba la web sin pagar. Busca a la persona por su ' +
+      'correo o su nombre.',
+    noAccess: 'Esta página es solo para administradores.',
+    searchLabel: 'Correo o nombre del miembro',
+    searchButton: 'Buscar',
+    searchHint: 'Escribe un poco más para buscar.',
+    empty: 'No hay ningún miembro con eso.',
+    premium: 'Premium',
+    free: 'Sin Premium',
+    noEntitlements: 'Todavía no tiene ningún Premium.',
+    entitlementsTitle: 'Su Premium',
+    sources: { manual: 'Manual', polar: 'Polar', paddle: 'Paddle', kofi: 'Ko-fi' },
+    statuses: {
+      active: 'Vigente',
+      canceled: 'Cancelado',
+      past_due: 'Pago pendiente',
+      revoked: 'Revocado',
+    },
+    until: (date: string) => `hasta el ${date}`,
+    noEnd: 'sin fecha de fin',
+    untilLabel: 'Premium hasta',
+    untilHelp: 'Hasta el final de ese día, hora de Colombia.',
+    grant: 'Dar Premium',
+    revoke: 'Quitar Premium',
+    notices: {
+      granted: 'Listo: ya tiene Premium.',
+      revoked: 'Listo: ya no tiene ese Premium.',
+      forbidden: 'Solo un administrador puede dar o quitar Premium.',
+      invalid: 'Elige un día que todavía no haya pasado.',
+      not_found: 'No encontré eso. Busca de nuevo.',
+      not_manual: 'Ese Premium viene de un pago: se cambia desde el proveedor, no aquí.',
+    },
+  },
   users: {
     name: 'Nombre',
     nameDescription: 'Cómo te llamamos en el panel.',

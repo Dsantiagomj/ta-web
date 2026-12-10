@@ -1,0 +1,117 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+// Las acciones de servidor de la vista (ENT-2). Cada una saca el usuario del panel de la
+// cookie de la petición y se lo pasa a `grants`, que vuelve a exigir ser administrador.
+// Aquí: sin usuario, o con un editor, no se llega a escribir; con un administrador, sí.
+
+const state = vi.hoisted(() => ({
+  user: null as unknown,
+  grantPremium: vi.fn(),
+  revokeEntitlement: vi.fn(),
+  redirected: '' as string,
+}))
+
+vi.mock('next/headers', () => ({ headers: async () => new Headers({ cookie: 'payload-token=x' }) }))
+vi.mock('next/navigation', () => ({
+  redirect: (to: string) => {
+    state.redirected = to
+    throw new Error('NEXT_REDIRECT')
+  },
+}))
+vi.mock('payload', () => ({
+  getPayload: async () => ({
+    auth: async () => ({ user: state.user }),
+    config: { routes: { admin: '/admin' } },
+    db: { drizzle: 'db' },
+  }),
+}))
+vi.mock('@payload-config', () => ({ default: {} }))
+vi.mock('@/lib/members/grants', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/members/grants')>()),
+  grantPremium: state.grantPremium,
+  revokeEntitlement: state.revokeEntitlement,
+}))
+
+const { grantPremiumAction, revokePremiumAction } =
+  await import('@/components/admin/members/actions')
+const { GrantError } = await import('@/lib/members/grants')
+
+function form(values: Record<string, string>) {
+  const data = new FormData()
+  for (const [key, value] of Object.entries(values)) data.set(key, value)
+  return data
+}
+
+async function run(action: (data: FormData) => Promise<void>, data: FormData) {
+  state.redirected = ''
+  await expect(action(data)).rejects.toThrow('NEXT_REDIRECT')
+  return state.redirected
+}
+
+beforeEach(() => {
+  state.user = { id: 1, role: 'admin' }
+  state.grantPremium.mockReset()
+  state.revokeEntitlement.mockReset()
+})
+
+describe('grantPremiumAction', () => {
+  it('concede hasta el final de ese día en Colombia y vuelve a la búsqueda', async () => {
+    const to = await run(
+      grantPremiumAction,
+      form({ memberId: 'm1', until: '2027-01-15', q: 'ana' }),
+    )
+    expect(state.grantPremium).toHaveBeenCalledWith(
+      'db',
+      { id: 1, role: 'admin' },
+      { memberId: 'm1', until: new Date('2027-01-16T04:59:59.999Z') },
+    )
+    expect(to).toBe('/admin/miembros?q=ana&notice=granted')
+  })
+
+  it('un editor o nadie no llega a conceder: lo dice el aviso, no un error', async () => {
+    state.grantPremium.mockRejectedValue(new GrantError('forbidden', 'no'))
+    state.user = { id: 2, role: 'editor' }
+    expect(await run(grantPremiumAction, form({ memberId: 'm1', until: '2027-01-15' }))).toBe(
+      '/admin/miembros?notice=forbidden',
+    )
+    state.user = null
+    expect(await run(grantPremiumAction, form({ memberId: 'm1', until: '2027-01-15' }))).toBe(
+      '/admin/miembros?notice=forbidden',
+    )
+  })
+
+  it('un día mal escrito se rechaza sin tocar la base', async () => {
+    for (const until of ['', 'mañana', '2027-02-31', '2027-1-5']) {
+      expect(await run(grantPremiumAction, form({ memberId: 'm1', until }))).toBe(
+        '/admin/miembros?notice=invalid',
+      )
+    }
+    expect(state.grantPremium).not.toHaveBeenCalled()
+  })
+
+  it('un error que no es de la concesión sigue subiendo', async () => {
+    state.grantPremium.mockRejectedValue(new Error('base caída'))
+    await expect(grantPremiumAction(form({ memberId: 'm1', until: '2027-01-15' }))).rejects.toThrow(
+      'base caída',
+    )
+  })
+})
+
+describe('revokePremiumAction', () => {
+  it('revoca con el usuario del panel y vuelve a la búsqueda', async () => {
+    const to = await run(revokePremiumAction, form({ entitlementId: 'e1', q: 'ana' }))
+    expect(state.revokeEntitlement).toHaveBeenCalledWith(
+      'db',
+      { id: 1, role: 'admin' },
+      { entitlementId: 'e1' },
+    )
+    expect(to).toBe('/admin/miembros?q=ana&notice=revoked')
+  })
+
+  it('el aviso del error de grants es el de su código', async () => {
+    state.revokeEntitlement.mockRejectedValue(new GrantError('not_manual', 'x'))
+    expect(await run(revokePremiumAction, form({ entitlementId: 'e1' }))).toBe(
+      '/admin/miembros?notice=not_manual',
+    )
+  })
+})

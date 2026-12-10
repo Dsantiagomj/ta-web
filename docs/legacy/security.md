@@ -55,6 +55,7 @@ Browser → Cloudflare (proxy, WAF, bot rules) → Railway CDN → the Next app 
 | `GET /api/me` | Reports `premium` for display only |
 | Route handlers and dynamic routes that serve Premium data or actions (`/compacto/*`, profile limits in `/api/progress`) | Always, on the server, through `getViewer()` |
 | Payment webhook | Writes entitlements; checks the signature, not a session |
+| Panel view `/admin/miembros` (ENT-2, manual grants) | Only a Payload user with role `admin`, checked on the server on every render and in each server action (`src/lib/members/grants.ts` refuses anyone else); an editor, a member session and an anonymous request are refused. Members are never exposed through Payload REST |
 
 `isPremium` is true for an active entitlement, a canceled one inside its paid period, or one whose renewal failed less than 3 days ago (ENT-1).
 

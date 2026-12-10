@@ -78,6 +78,12 @@ export default buildConfig({
         dashboard: { Component: '/components/admin/Dashboard#Dashboard' },
         // La «Guía del panel» (A-14), en /admin/guia, enlazada al final del menú (panel-nav).
         panelGuide: { Component: '/components/admin/PanelGuide#PanelGuide', path: '/guia' },
+        // «Premium de la beta» (ENT-2), en /admin/miembros: solo administradores, también en el
+        // servidor (src/components/admin/members/actions.ts, src/lib/members/grants.ts).
+        members: {
+          Component: '/components/admin/members/MembersView#MembersView',
+          path: '/miembros',
+        },
       },
       // El menú por tarea (S1), con el buscador del panel y la guía al final, en lugar del de Payload.
       Nav: '/components/admin/panel-nav/PanelNav#PanelNav',
