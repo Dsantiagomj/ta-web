@@ -10,6 +10,7 @@ import { readPosterModels } from '../lib/checklists/poster-models'
 import type { PosterProgressModel } from '../lib/checklists/poster-progress'
 import { POSTER_PROGRESS_PATH } from '../lib/checklists/poster-progress-url'
 import { readChecklists } from '../lib/checklists/queries'
+import { dataTag } from '../lib/site/doc-tag'
 import { CHECKLIST_DETAILS_CACHE_CONTROL } from './checklist-details'
 
 // GET /api/checklists/poster-progress: lo que pide el motor del porcentaje de cada cartel del
@@ -24,6 +25,13 @@ export function posterProgressResponse(models: PosterProgressModel[]): Response 
   return Response.json(models, { headers: { 'Cache-Control': CHECKLIST_DETAILS_CACHE_CONTROL } })
 }
 
+/**
+ * La lista de checklists, los pasos de todas (CHECKLIST_POSTER_TAG) y sus datos: lee la página
+ * de cada una, con lo que enseña de guías, logros y guías de Dofus (los niveles de sus misiones
+ * pesan en el porcentaje), y un unstable_cache anidado no pasa sus etiquetas al de fuera.
+ */
+export const POSTER_PROGRESS_TAGS = [CHECKLISTS_TAG, CHECKLIST_POSTER_TAG, dataTag('checklists')]
+
 const readModels = (req: PayloadRequest) =>
   unstable_cache(
     async () => {
@@ -33,7 +41,7 @@ const readModels = (req: PayloadRequest) =>
       )
     },
     ['checklist-poster-models'],
-    { tags: [CHECKLISTS_TAG, CHECKLIST_POSTER_TAG], revalidate: CHECKLISTS_REVALIDATE },
+    { tags: POSTER_PROGRESS_TAGS, revalidate: CHECKLISTS_REVALIDATE },
   )()
 
 export const checklistPosterProgressEndpoint: Endpoint = {

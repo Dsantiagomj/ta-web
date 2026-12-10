@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { posterProgressResponse } from '@/endpoints/checklist-poster-progress'
+import { POSTER_PROGRESS_TAGS, posterProgressResponse } from '@/endpoints/checklist-poster-progress'
 import type { PosterProgressModel } from '@/lib/checklists/poster-progress'
 import { POSTER_PROGRESS_URL } from '@/lib/checklists/poster-progress-url'
+import { dataTag } from '@/lib/site/doc-tag'
 
 // GET /api/checklists/poster-progress: lo que pide el motor del porcentaje de cada cartel del
 // índice. Solo lo pide quien tiene progreso guardado; va en caché del navegador, y lo comprime
@@ -27,5 +28,10 @@ describe('posterProgressResponse', () => {
 
   it('la isla lo pide en /api/checklists/poster-progress', () => {
     expect(POSTER_PROGRESS_URL).toBe('/api/checklists/poster-progress')
+  })
+
+  it('caduca con los datos de las checklists: los niveles de sus misiones salen de las guías', () => {
+    // Un cambio de requisitos de una guía caduca data:checklists, no la lista de checklists.
+    expect(POSTER_PROGRESS_TAGS).toContain(dataTag('checklists'))
   })
 })

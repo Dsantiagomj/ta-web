@@ -3,19 +3,19 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
-import { PAGES_REVALIDATE, PAGES_TAG } from '@/lib/pages/cache'
+import { PAGES_REVALIDATE } from '@/lib/pages/cache'
 import { readSitePage, type ReadSitePageOptions } from '@/lib/pages/queries'
-import { docTag } from '@/lib/site/doc-tag'
+import { dataTag, docTag } from '@/lib/site/doc-tag'
 
 export async function readPage(slug: string, options?: ReadSitePageOptions) {
   return readSitePage(await getPayload({ config }), slug, options)
 }
 
-// Lo publicado, en caché con la etiqueta de las páginas (src/lib/pages/cache.ts) y la de la
-// propia página, que caduca sola cuando cambia algo que solo enseña ella.
+// Lo publicado, en caché con la etiqueta de la propia página y la de los datos de todas
+// (src/lib/site/doc-tag.ts).
 const readPublished = (slug: string) =>
   unstable_cache(() => readPage(slug), ['site-page', slug], {
-    tags: [PAGES_TAG, docTag('pages', slug)],
+    tags: [docTag('pages', slug), dataTag('pages')],
     revalidate: PAGES_REVALIDATE,
   })()
 

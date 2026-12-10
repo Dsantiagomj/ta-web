@@ -1,8 +1,8 @@
 import { unstable_cache } from 'next/cache'
 import type { Endpoint, PayloadRequest } from 'payload'
 
-import { CHECKLISTS_REVALIDATE, CHECKLISTS_TAG } from '../lib/checklists/cache'
-import { docTag } from '../lib/site/doc-tag'
+import { CHECKLISTS_REVALIDATE } from '../lib/checklists/cache'
+import { dataTag, docTag } from '../lib/site/doc-tag'
 import { PREVIEW_PARAM } from '../lib/checklists/details-url'
 import type { ChecklistDetails } from '../lib/checklists/details'
 import { readChecklistDetails } from '../lib/checklists/queries'
@@ -52,7 +52,7 @@ export function wantsPreview(url: string | undefined): boolean {
 
 const readPublished = (req: PayloadRequest, slug: string) =>
   unstable_cache(() => readChecklistDetails(req.payload, slug), ['checklist-details', slug], {
-    tags: [CHECKLISTS_TAG, docTag('checklists', slug)],
+    tags: [docTag('checklists', slug), dataTag('checklists')],
     revalidate: CHECKLISTS_REVALIDATE,
   })()
 

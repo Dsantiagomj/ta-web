@@ -8,7 +8,7 @@ vi.mock('next/cache', async (importOriginal) => ({
 }))
 
 import { PAGES_TAG } from '@/lib/pages/cache'
-import { docTag, SITEMAP_TAG } from '@/lib/site/doc-tag'
+import { dataTag, docTag, SITEMAP_TAG } from '@/lib/site/doc-tag'
 import type { User } from '@/payload-types'
 
 import { createPanelUser, startPayload } from './payload'
@@ -16,7 +16,7 @@ import { createPanelUser, startPayload } from './payload'
 // Lo que caduca cada guardado del panel, con Payload y Postgres de verdad
 // (src/collections/public-change.ts): un borrador guarda solo versiones y la fila publicada
 // sigue igual, así que no caduca nada; un cambio publicado de campos propios caduca solo esa
-// página; lo demás, todas.
+// página; lo que leen otras páginas, esas y las listas que lo enseñan.
 
 let payload: Payload
 let editor: User
@@ -24,6 +24,10 @@ let editor: User
 const SLUG = 'prueba-caducar-pagina'
 
 const expired = () => revalidateTag.mock.calls.map(([tag]) => tag as string)
+const sorted = (tags: string[]) => [...tags].sort()
+// Lo que enseñan las demás páginas sueltas (sus migas y enlaces) y las listas (el pie, la
+// búsqueda): un título, publicarla o despublicarla.
+const SHARED = sorted([docTag('pages', SLUG), dataTag('pages'), SITEMAP_TAG, PAGES_TAG])
 
 async function cleanUp() {
   await payload.delete({
@@ -58,7 +62,7 @@ describe('caducar lo publicado de una página suelta', () => {
       overrideAccess: false,
     })
 
-  it('crearla publicada caduca todas: sale en el pie y la búsqueda', async () => {
+  it('crearla publicada caduca su lista: sale en el pie y la búsqueda', async () => {
     const created = await payload.create({
       collection: 'pages',
       data: { title: 'Página de prueba', slug: SLUG, state: 'published', _status: 'published' },
@@ -85,14 +89,14 @@ describe('caducar lo publicado de una página suelta', () => {
     expect(expired()).toEqual([docTag('pages', SLUG), SITEMAP_TAG])
   })
 
-  it('publicar un título nuevo caduca todas', async () => {
+  it('publicar un título nuevo caduca las páginas sueltas y su lista', async () => {
     await update({ title: 'Página de prueba nueva', _status: 'published' }, false)
-    expect(expired()).toEqual([PAGES_TAG])
+    expect(sorted(expired())).toEqual(SHARED)
   })
 
-  it('despublicarla caduca todas', async () => {
+  it('despublicarla caduca las páginas sueltas y su lista', async () => {
     await update({ _status: 'draft' }, false)
-    expect(expired()).toEqual([PAGES_TAG])
+    expect(sorted(expired())).toEqual(SHARED)
   })
 
   it('borrar una página sin publicar no caduca nada', async () => {

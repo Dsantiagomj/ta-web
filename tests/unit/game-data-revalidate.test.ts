@@ -17,6 +17,7 @@ import { ACHIEVEMENT_PAGES_TAG } from '@/lib/achievements/cache'
 import { CHECKLISTS_TAG } from '@/lib/checklists/cache'
 import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
 import { GUIDE_PAGES_TAG } from '@/lib/guides/cache'
+import { dataTag } from '@/lib/site/doc-tag'
 import type { GameDataRefresh } from '@/payload-types'
 
 // Lo leído de Postgres dura un día en caché (src/lib/site/data-cache.ts): todo lo que Torre
@@ -24,7 +25,17 @@ import type { GameDataRefresh } from '@/payload-types'
 
 afterEach(() => revalidateTag.mockReset())
 
-const TAGS = [GUIDE_PAGES_TAG, ACHIEVEMENT_PAGES_TAG, DOFUS_GUIDES_TAG, CHECKLISTS_TAG]
+// Las listas y los datos de cada página: los datos del juego salen dentro de las dos.
+const TAGS = [
+  GUIDE_PAGES_TAG,
+  dataTag('quest-guides'),
+  ACHIEVEMENT_PAGES_TAG,
+  dataTag('achievement-pages'),
+  DOFUS_GUIDES_TAG,
+  dataTag('dofus-guides'),
+  CHECKLISTS_TAG,
+  dataTag('checklists'),
+]
 const expired = () => revalidateTag.mock.calls.map(([tag]) => tag).sort()
 
 type Hook = (args: { doc: unknown; req: { user?: unknown } }) => unknown
