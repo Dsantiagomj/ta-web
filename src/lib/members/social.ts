@@ -6,6 +6,8 @@
 import type { BetterAuthOptions, GenericEndpointContext } from 'better-auth'
 import { getOAuthState } from 'better-auth/api'
 
+import { betaAllows } from './flags'
+
 type Env = Record<string, string | undefined>
 
 function pair(env: Env, idKey: string, secretKey: string) {
@@ -89,9 +91,13 @@ export async function allowAccountCreate(
  * un callback y no cambia.
  */
 export function allowUserCreate(
-  user: { emailVerified?: boolean | null },
+  user: { email?: string | null; emailVerified?: boolean | null },
   context: GenericEndpointContext | null,
+  env: Env = {},
 ): boolean {
+  // En la beta (OPS-3), un correo fuera de la lista no crea miembro por ninguna vía: ni el
+  // registro con correo y clave ni un callback de OAuth. Fuera de la beta, `betaAllows` pasa.
+  if (!betaAllows(env, user.email ?? '')) return false
   if (!context?.path.startsWith('/callback/')) return true
   return user.emailVerified === true
 }

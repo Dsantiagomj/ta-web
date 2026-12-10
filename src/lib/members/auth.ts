@@ -3,6 +3,7 @@
 // ISR nunca lee la sesión (AGENTS.md, Members and progress; docs/legacy/security.md).
 import { createHmac } from 'node:crypto'
 
+import { eq } from '@payloadcms/db-postgres/drizzle'
 import { captureException } from '@sentry/nextjs'
 import {
   betterAuth,
@@ -16,8 +17,10 @@ import { getPayload } from 'payload'
 
 import config from '@payload-config'
 
-import { sendMemberEmail } from './email'
-import { memberProfile, memberTables } from './schema'
+import { memberBeta, allowSessionCreate } from './beta'
+import { sendMemberEmail, type MemberEmail } from './email'
+import { betaAllows } from './flags'
+import { member, memberProfile, memberTables } from './schema'
 import {
   memberAccountLinking,
   memberSocialProviders,
@@ -92,6 +95,16 @@ function isChangeEmail(request: Request | undefined): boolean {
   return new URL(request.url).pathname.endsWith('/change-email')
 }
 
+/**
+ * Ningún correo sale a una dirección fuera de la lista de la beta (flags.ts). Better Auth ya
+ * respondió cuando esto corre (`backgroundTasks`), así que callar aquí no cambia ni la
+ * respuesta ni el tiempo: da igual que la cuenta exista o no.
+ */
+async function sendToAllowed(env: Env, message: MemberEmail): Promise<void> {
+  if (!betaAllows(env, message.to)) return
+  await sendMemberEmail(message)
+}
+
 /** Las opciones que no dependen de la base. */
 export function memberAuthOptions(env: Env) {
   return {
@@ -115,7 +128,7 @@ export function memberAuthOptions(env: Env) {
       // Restablecer la clave cierra todas las sesiones: quien la robó deja de entrar.
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
-        await sendMemberEmail({ to: user.email, kind: 'reset', url })
+        await sendToAllowed(env, { to: user.email, kind: 'reset', url })
       },
     },
     emailVerification: {
@@ -123,7 +136,7 @@ export function memberAuthOptions(env: Env) {
       // Quien acierta la clave de una cuenta sin verificar recibe un enlace nuevo.
       sendOnSignIn: true,
       sendVerificationEmail: async ({ user, url }, request) => {
-        await sendMemberEmail({
+        await sendToAllowed(env, {
           to: user.email,
           kind: isChangeEmail(request) ? 'change-email' : 'verification',
           url,
@@ -290,6 +303,8 @@ export function memberAuthPlugins(env: Env): BetterAuthPlugin[] {
     throw new Error('TURNSTILE_SECRET_KEY falta (Cloudflare Turnstile, widget del sitio)')
   }
   return [
+    // La beta primero: quien no está en la lista no gasta captcha ni límites de otro correo.
+    memberBeta(env),
     haveIBeenPwned(),
     // Sin secreto (solo fuera de producción) no hay Turnstile: el registro de desarrollo
     // no necesita una clave de Cloudflare.
@@ -311,21 +326,38 @@ export function memberAuthPlugins(env: Env): BetterAuthPlugin[] {
  * que ningún miembro puede quedarse sin uno. El índice único parcial de `member_profile` hace
  * que repetir el hook no cree un segundo perfil.
  */
-function memberDatabaseHooks(db: Drizzle) {
+function memberDatabaseHooks(db: Drizzle, env: Env) {
   return {
     user: {
       create: {
         // Un callback de OAuth con el correo sin verificar no crea al miembro (social.ts).
+        // Y, en la beta, un correo fuera de la lista tampoco crea miembro (OAuth incluido).
         before: async (
-          user: { emailVerified?: boolean | null },
+          user: { email?: string | null; emailVerified?: boolean | null },
           context: GenericEndpointContext | null,
-        ) => (allowUserCreate(user, context) ? undefined : false),
+        ) => (allowUserCreate(user, context, env) ? undefined : false),
         after: async (user: { id: string }) => {
           await db
             .insert(memberProfile)
             .values({ memberId: user.id, name: DEFAULT_PROFILE_NAME, isDefault: true })
             .onConflictDoNothing()
         },
+      },
+    },
+    // En la beta, nadie fuera de la lista abre sesión: ni un miembro de antes de la lista ni
+    // uno cuyo correo la lista dejó de tener (beta.ts).
+    session: {
+      create: {
+        before: async (session: { userId: string }) =>
+          (await allowSessionCreate(session, env, async (id) => {
+            const [found] = await db
+              .select({ email: member.email })
+              .from(member)
+              .where(eq(member.id, id))
+            return found?.email
+          }))
+            ? undefined
+            : false,
       },
     },
     // El enlace automático solo con Google y su correo verificado (social.ts).
@@ -347,7 +379,7 @@ export function createMemberAuth<Plugins extends BetterAuthPlugin[] = []>(
   return betterAuth({
     ...memberAuthOptions(env),
     database: drizzleAdapter(db, { provider: 'pg', schema: memberTables }),
-    databaseHooks: memberDatabaseHooks(db),
+    databaseHooks: memberDatabaseHooks(db, env),
     plugins: [...memberAuthPlugins(env), ...(plugins ?? [])] as unknown as Plugins,
   })
 }

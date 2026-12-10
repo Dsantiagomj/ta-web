@@ -99,8 +99,9 @@ describe('memberAuthPlugins', () => {
   const secret = 'a'.repeat(32)
   const ids = (env: Record<string, string>) => memberAuthPlugins(env).map((plugin) => plugin.id)
 
-  it('lleva la comprobación de claves filtradas, los límites por correo y Turnstile', () => {
+  it('lleva la beta, la comprobación de claves filtradas, los límites por correo y Turnstile', () => {
     expect(ids({ BETTER_AUTH_SECRET: secret, TURNSTILE_SECRET_KEY: 'x' })).toEqual([
+      'member-beta',
       'have-i-been-pwned',
       'captcha',
       'member-email-limit',
