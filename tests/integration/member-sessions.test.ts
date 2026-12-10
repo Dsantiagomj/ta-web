@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
 
 import { testUtils } from 'better-auth/plugins'
+import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import {
   MEMBER_SESSION_COOKIE,
@@ -11,6 +12,15 @@ import {
   createMemberAuth,
 } from '@/lib/members/auth'
 
+import {
+  authFor as appAuthFor,
+  cookieFrom,
+  fakeNetwork,
+  freshEmail,
+  recordEmails,
+  registerVerified,
+  signIn,
+} from './fixtures/member-auth-harness'
 import { startPayload } from './payload'
 
 // Las sesiones de miembros (AUTH-7): cookie `ta-session` solo para este host, HttpOnly,
@@ -151,5 +161,100 @@ describe('sesiones de miembros', () => {
 
     expect(response.status).toBe(403)
     expect(await (await call(auth, '/get-session', headers)).json()).not.toBeNull()
+  })
+})
+
+// AUTH-7 (seguimiento, movido a AUTH-3 porque tocan auth.ts): las cookies auxiliares de
+// Better Auth, la renovación de la sesión con el uso y de dónde sale la IP guardada.
+describe('sesiones de miembros: cookies auxiliares, renovación e IP', () => {
+  let mail: ReturnType<typeof recordEmails>
+  let network: ReturnType<typeof fakeNetwork>
+
+  beforeEach(() => {
+    mail = recordEmails()
+    network = fakeNetwork()
+  })
+
+  afterEach(() => {
+    mail.stop()
+    network.restore()
+  })
+
+  async function memberWithPassword() {
+    const auth = appAuthFor(payload)
+    const email = freshEmail()
+    await registerVerified(auth, mail, email)
+    return { auth, email }
+  }
+
+  async function storedSession(email: string) {
+    const result = await payload.db.drizzle.execute(sql`
+      SELECT s.token, s.ip_address, s.expires_at FROM member_session s
+      JOIN member m ON m.id = s.user_id WHERE m.email = ${email} ORDER BY s.created_at DESC LIMIT 1`)
+    return result.rows[0] as { token: string; ip_address: string | null; expires_at: Date }
+  }
+
+  it('al entrar, la caché de la sesión es ta-session-data y «no recordarme» es ta-dont-remember', async () => {
+    const { auth, email } = await memberWithPassword()
+
+    const normal = await signIn(auth, email)
+    const names = normal.headers.getSetCookie().map((line) => line.split('=')[0])
+    expect(names).toContain('ta-session-data')
+    expect(names.filter((name) => name?.includes('better-auth'))).toEqual([])
+
+    const request = new Request('http://localhost:3000/api/auth/sign-in/email', {
+      method: 'POST',
+      headers: { origin: 'http://localhost:3000', 'content-type': 'application/json' },
+      body: JSON.stringify({ email, password: 'una-clave-larga-y-limpia-7', rememberMe: false }),
+    })
+    const remembered = await auth.handler(request)
+    expect(cookieFrom(remembered, 'ta-dont-remember')).toBeDefined()
+    expect(
+      remembered.headers.getSetCookie().filter((line) => line.includes('better-auth')),
+    ).toEqual([])
+  })
+
+  it('una sesión con más de un día sin renovarse se alarga otros 30 al usarse; una reciente no', async () => {
+    const { auth, email } = await memberWithPassword()
+    const signedIn = await signIn(auth, email)
+    const cookie = cookieFrom(signedIn, MEMBER_SESSION_COOKIE)!
+    const day = 24 * 60 * 60 * 1000
+    const session = await storedSession(email)
+
+    // Recién creada: usarla no mueve la caducidad.
+    const fresh = new Date(session.expires_at).getTime()
+    await auth.handler(new Request(`${ORIGIN}/api/auth/get-session`, { headers: { cookie } }))
+    expect(new Date((await storedSession(email)).expires_at).getTime()).toBe(fresh)
+
+    // Con dos días de edad (le quedan 28), usarla la deja otra vez en 30.
+    const aged = new Date(Date.now() + 28 * day)
+    await payload.db.drizzle.execute(
+      sql`UPDATE member_session SET expires_at = ${aged.toISOString()} WHERE token = ${session.token}`,
+    )
+    const response = await auth.handler(
+      new Request(`${ORIGIN}/api/auth/get-session?disableCookieCache=true`, {
+        headers: { cookie },
+      }),
+    )
+    expect(response.status).toBe(200)
+    const renewed = new Date((await storedSession(email)).expires_at).getTime()
+    expect(renewed).toBeGreaterThan(aged.getTime() + day)
+    expect(Math.abs(renewed - (Date.now() + SESSION_EXPIRES_IN_SECONDS * 1000))).toBeLessThan(
+      60_000,
+    )
+  })
+
+  it('la IP guardada sale solo de cf-connecting-ip, nunca de x-forwarded-for', async () => {
+    const { auth, email } = await memberWithPassword()
+
+    await signIn(auth, email, undefined, { ip: '203.0.113.7' })
+    expect((await storedSession(email)).ip_address).toBe('203.0.113.7')
+
+    // Un cliente que escribe x-forwarded-for no elige la IP de su sesión.
+    await signIn(auth, email, undefined, {
+      ip: null,
+      headers: { 'x-forwarded-for': '198.51.100.9' },
+    })
+    expect((await storedSession(email)).ip_address).not.toBe('198.51.100.9')
   })
 })
