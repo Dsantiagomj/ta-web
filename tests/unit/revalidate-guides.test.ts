@@ -201,6 +201,8 @@ describe('guías de misión', () => {
     expect(req.payload.find).toHaveBeenCalledWith(
       expect.objectContaining({ collection: 'quests', where: { prerequisites: { in: [7, 8] } } }),
     )
+    // Fuera de la transacción del guardado: una consulta que falla dentro la abortaría.
+    for (const [args] of req.payload.find.mock.calls) expect(args).not.toHaveProperty('req')
   })
 
   it('cambiar solo su cuerpo o sus recompensas caduca solo su página y el sitemap', async () => {
