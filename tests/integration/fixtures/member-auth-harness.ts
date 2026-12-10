@@ -59,9 +59,28 @@ export function recordEmails() {
   }
 }
 
-/** `fetch` falso: Turnstile según el secreto, haveibeenpwned según la clave, nada más. */
+/** Lo que un proveedor OAuth diría de quien entra: `verified` es el correo verificado. */
+export type FakeOAuthProfile = {
+  id: string
+  email: string | null
+  verified: boolean
+  name?: string
+}
+
+function unsignedJwt(claims: Record<string, unknown>): string {
+  const part = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url')
+  return `${part({ alg: 'none', typ: 'JWT' })}.${part(claims)}.`
+}
+
+/**
+ * `fetch` falso: Turnstile según el secreto, haveibeenpwned según la clave, y los dos
+ * proveedores OAuth (AUTH-4 y AUTH-5): el intercambio del código y la ficha de usuario salen
+ * de `oauth.google` y `oauth.discord`, que cada prueba rellena antes de abrir el callback.
+ * Nada más sale: cualquier otra dirección lanza.
+ */
 export function fakeNetwork() {
   const requested: string[] = []
+  const oauth: { google?: FakeOAuthProfile; discord?: FakeOAuthProfile } = {}
   const breachedHashes = new Set(
     [BREACHED_PASSWORD].map((password) =>
       createHash('sha1').update(password).digest('hex').toUpperCase(),
@@ -84,9 +103,39 @@ export function fakeNetwork() {
         .map((hash) => `${hash.slice(5)}:42`)
       return new Response([`0000000000000000000000000000000000A:0`, ...lines].join('\r\n'))
     }
+    if (url === 'https://oauth2.googleapis.com/token' && oauth.google) {
+      const { id, email, verified, name = 'Miembro de Google' } = oauth.google
+      return Response.json({
+        access_token: 'google-access-token',
+        token_type: 'Bearer',
+        expires_in: 3600,
+        id_token: unsignedJwt({ sub: id, email, email_verified: verified, name }),
+      })
+    }
+    if (url === 'https://discord.com/api/oauth2/token' && oauth.discord) {
+      return Response.json({
+        access_token: 'discord-access-token',
+        token_type: 'Bearer',
+        expires_in: 3600,
+        scope: 'identify email',
+      })
+    }
+    // Better Auth escribe la ruta como `users/%40me`.
+    if (url.startsWith('https://discord.com/api/users/') && oauth.discord) {
+      const { id, email, verified, name = 'miembro-discord' } = oauth.discord
+      return Response.json({
+        id,
+        username: name,
+        global_name: name,
+        discriminator: '0',
+        avatar: null,
+        email,
+        verified,
+      })
+    }
     throw new Error(`Prueba sin red: no se permite ${url}`)
   })
-  return { requested, restore: () => spy.mockRestore() }
+  return { requested, oauth, restore: () => spy.mockRestore() }
 }
 
 export function postJson(
@@ -166,4 +215,47 @@ export async function registerVerified(
   if (created.status !== 200) throw new Error(`Registro con ${created.status}`)
   const [verification] = mail.to(email, 'verification')
   await follow(auth, verification!.url)
+}
+
+/**
+ * Entra con un proveedor OAuth de punta a punta, sin red: pide el enlace de autorización,
+ * comprueba a dónde manda, y abre el callback con el `state` y la cookie que el servidor
+ * acaba de poner, como lo haría el navegador. `cookie` es la sesión de quien enlaza desde
+ * su cuenta. Devuelve la respuesta del callback.
+ */
+export async function oauthCallback(
+  auth: HarnessAuth,
+  network: ReturnType<typeof fakeNetwork>,
+  provider: 'google' | 'discord',
+  profile: FakeOAuthProfile,
+  { cookie }: { cookie?: string } = {},
+) {
+  network.oauth[provider] = profile
+  const start = await postJson(
+    auth,
+    cookie ? '/link-social' : '/sign-in/social',
+    { provider, callbackURL: '/cuenta', errorCallbackURL: '/error' },
+    { captcha: null, headers: cookie ? { cookie } : {} },
+  )
+  if (start.status !== 200) return start
+  const { url } = (await start.json()) as { url: string }
+  const state = new URL(url).searchParams.get('state')
+  const cookies = [
+    ...(cookie ? [cookie] : []),
+    ...start.headers.getSetCookie().map((c) => c.split(';')[0]!),
+  ]
+  return settled(
+    auth.handler(
+      new Request(
+        `${ORIGIN}/api/auth/callback/${provider}?code=codigo&state=${encodeURIComponent(state!)}`,
+        { headers: { cookie: cookies.join('; '), 'cf-connecting-ip': freshIp() } },
+      ),
+    ),
+  )
+}
+
+/** La URL a la que el servidor mandó al navegador (`location`), o undefined. */
+export function redirectOf(response: Response): URL | undefined {
+  const location = response.headers.get('location')
+  return location ? new URL(location, ORIGIN) : undefined
 }

@@ -4,7 +4,12 @@
 import { createHmac } from 'node:crypto'
 
 import { captureException } from '@sentry/nextjs'
-import { betterAuth, type BetterAuthOptions, type BetterAuthPlugin } from 'better-auth'
+import {
+  betterAuth,
+  type BetterAuthOptions,
+  type BetterAuthPlugin,
+  type GenericEndpointContext,
+} from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { captcha, haveIBeenPwned } from 'better-auth/plugins'
 import { getPayload } from 'payload'
@@ -13,6 +18,7 @@ import config from '@payload-config'
 
 import { sendMemberEmail } from './email'
 import { memberProfile, memberTables } from './schema'
+import { memberAccountLinking, memberSocialProviders, allowAccountCreate } from './social'
 
 type Env = Record<string, string | undefined>
 type Drizzle = Awaited<ReturnType<typeof getPayload>>['db']['drizzle']
@@ -94,6 +100,7 @@ export function memberAuthOptions(env: Env) {
       // `updateEmailWithoutVerification` nunca cambia el correo sin verificar.
       changeEmail: { enabled: true },
     },
+    socialProviders: memberSocialProviders(env),
     emailAndPassword: {
       enabled: true,
       // Sin correo verificado no hay sesión, y registrarse tampoco abre una.
@@ -124,7 +131,7 @@ export function memberAuthOptions(env: Env) {
       updateAge: SESSION_UPDATE_AGE_SECONDS,
       cookieCache: { enabled: true, maxAge: SESSION_COOKIE_CACHE_SECONDS },
     },
-    account: { modelName: 'member_account' },
+    account: { modelName: 'member_account', accountLinking: memberAccountLinking },
     verification: { modelName: 'member_verification' },
     // En la base y encendidos en todos los entornos (Better Auth los apaga fuera de
     // producción). La clave de cada contador es IP + ruta; el límite por correo del reinicio
@@ -309,6 +316,15 @@ function memberDatabaseHooks(db: Drizzle) {
             .values({ memberId: user.id, name: DEFAULT_PROFILE_NAME, isDefault: true })
             .onConflictDoNothing()
         },
+      },
+    },
+    // El enlace automático solo con Google y su correo verificado (social.ts).
+    account: {
+      create: {
+        before: async (
+          account: { userId: string; providerId: string },
+          context: GenericEndpointContext | null,
+        ) => ((await allowAccountCreate(account, context)) ? undefined : false),
       },
     },
   } satisfies BetterAuthOptions['databaseHooks']

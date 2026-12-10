@@ -1,0 +1,78 @@
+// Entrar con Google y con Discord y enlazar cuentas (AUTH-4, AUTH-5, AUTH-6). Cada proveedor
+// se enciende solo con su id y su secreto; sin ellos la instancia arranca igual y solo queda
+// el correo y la clave. Las URL de retorno que hay que registrar en cada consola salen de
+// `BETTER_AUTH_URL`: `<origen>/api/auth/callback/google` y `<origen>/api/auth/callback/discord`
+// (AGENTS.md, Secrets and environment).
+import type { BetterAuthOptions, GenericEndpointContext } from 'better-auth'
+import { getOAuthState } from 'better-auth/api'
+
+type Env = Record<string, string | undefined>
+
+function pair(env: Env, idKey: string, secretKey: string) {
+  const clientId = env[idKey]?.trim()
+  const clientSecret = env[secretKey]?.trim()
+  // `requireEmailVerification` por proveedor: con el correo sin verificar no se abre sesión
+  // (better-auth, oauth2/link-account.mjs, tras crear o encontrar al miembro) y se le manda
+  // el enlace de verificación del correo y la clave, como al registrarse con ellos.
+  return clientId && clientSecret
+    ? { clientId, clientSecret, requireEmailVerification: true }
+    : undefined
+}
+
+/** Los proveedores sociales de las variables de entorno: solo los que tienen id y secreto. */
+export function memberSocialProviders(env: Env) {
+  const google = pair(env, 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET')
+  const discord = pair(env, 'DISCORD_CLIENT_ID', 'DISCORD_CLIENT_SECRET')
+  return {
+    ...(google ? { google } : {}),
+    ...(discord
+      ? {
+          // Los permisos por defecto de Better Auth ya son `identify email`
+          // (@better-auth/core, social-providers/discord.mjs); se fijan aquí para que
+          // una actualización no los ensanche sin que se note.
+          discord: { ...discord, disableDefaultScope: true, scope: ['identify', 'email'] },
+        }
+      : {}),
+  }
+}
+
+/**
+ * Enlace de cuentas. `trustedProviders` va vacío a propósito: un proveedor «de confianza»
+ * enlaza aunque su correo no esté verificado (better-auth, oauth2/link-account.mjs, la
+ * condición `!isTrustedProvider && !userInfo.emailVerified`), y aquí ni Google debe
+ * enlazar sin correo verificado. Quien decide el enlace automático es `validateMemberUserInfo`.
+ * Sin `allowDifferentEmails`, un enlace desde /cuenta exige el mismo correo que el miembro.
+ * `requireLocalEmailVerified` (por defecto activo) impide enlazar con un miembro cuyo correo
+ * nadie ha verificado.
+ */
+export const memberAccountLinking = {
+  enabled: true,
+  trustedProviders: [] as string[],
+} satisfies NonNullable<BetterAuthOptions['account']>['accountLinking']
+
+/**
+ * La regla del enlace automático, como gancho de `databaseHooks.account.create.before`: al
+ * iniciar sesión con un proveedor, si el correo ya es de un miembro que tiene otras cuentas,
+ * Better Auth lo enlaza solo cuando el proveedor dice que el correo está verificado. Aquí se
+ * añade lo que Better Auth no sabe decir: solo Google enlaza solo. Discord, o cualquier otro,
+ * no enlaza ni sin verificar (el ataque de AUTH-6) ni verificado, porque un segundo proveedor
+ * se añade desde /cuenta con la sesión abierta. Que el correo de Google esté verificado ya lo
+ * exige Better Auth, porque `trustedProviders` va vacío (ver `memberAccountLinking`).
+ *
+ * Se llama también al crear la primera cuenta de un miembro nuevo (no tiene otras: pasa) y al
+ * enlazar desde /cuenta (el estado de OAuth que el servidor firmó con la sesión abierta trae
+ * `link`: pasa). Se usa este gancho y no `user.validateUserInfo` porque ese hace fallar toda
+ * creación de usuario fuera de una petición (better-auth, db/internal-adapter.mjs,
+ * `createUser`), y las pruebas y los scripts crean miembros así.
+ */
+export async function allowAccountCreate(
+  account: { userId: string; providerId: string },
+  context: GenericEndpointContext | null,
+): Promise<boolean> {
+  if (!context?.path.startsWith('/callback/')) return true
+  if (account.providerId === 'google') return true
+  const state = await getOAuthState()
+  if (state?.link) return true
+  const accounts = await context.context.internalAdapter.findAccounts(account.userId)
+  return accounts.length === 0
+}
