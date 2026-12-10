@@ -1,6 +1,6 @@
 # Privacy policy: draft for Torre
 
-**Status: DRAFT. Do not publish until Torre approves it and, if possible, a quick legal check is done.** It is written from what the code does today (accounts branch `feat/auth-3-correo-clave`, AGENTS.md, `docs/legacy/security.md`, `src/lib/monitoring/`, `src/lib/analytics/`). It is not legal advice.
+**Status: approved by Torre on 2026-12-10.** Torre fills the placeholders below with his own data when he pastes the text into the page; they stay bracketed here because they are personal data that does not belong in the repository. A quick check by the gestor is still recommended (T0.2). It is written from what the code does today (accounts branch `feat/auth-3-correo-clave`, AGENTS.md, `docs/legacy/security.md`, `src/lib/monitoring/`, `src/lib/analytics/`). It is not legal advice.
 
 Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-de-privacidad`. Publish before beta testers give us their email. Everything below the horizontal rule is the page copy, in Spanish.
 
