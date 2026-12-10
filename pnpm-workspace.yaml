@@ -26,5 +26,8 @@ overrides:
 # Arreglos propios sobre dependencias. Al subir de versión, pnpm falla si el parche no aplica:
 # hay que rehacerlo (pnpm patch) o quitarlo si la versión nueva ya lo trae.
 patchedDependencies:
+  # getData una vez por estado del formulario: las checklists largas colgaban el panel (AGENTS.md, Payload rules).
+  '@payloadcms/ui@3.92.1': patches/@payloadcms__ui@3.92.1.patch
   # Sin AVIF para imágenes animadas: sharp apila los fotogramas en una tira (AGENTS.md, Media).
+  # getSiblingData y getDataByPath leen solo las claves bajo la ruta (AGENTS.md, Payload rules).
   payload@3.92.1: patches/payload@3.92.1.patch
