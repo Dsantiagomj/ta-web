@@ -102,6 +102,17 @@ describe('conceder Premium a mano', () => {
     expect(await rowsOf(m.member.id)).toHaveLength(0)
   })
 
+  it('no concede más de 10 años: un año como 9999 da invalid, no un error de la base', async () => {
+    const m = await newMember()
+    const far = new Date('9999-12-31T23:59:59Z')
+    await expect(
+      grantPremium(db(), admin, { memberId: m.member.id, until: far }),
+    ).rejects.toMatchObject({ name: 'GrantError', code: 'invalid' })
+    const tenYears = new Date(Date.now() + 10 * 365 * DAY)
+    await grantPremium(db(), admin, { memberId: m.member.id, until: tenYears })
+    expect(await rowsOf(m.member.id)).toHaveLength(1)
+  })
+
   it('un editor y una petición sin sesión de panel no conceden', async () => {
     const m = await newMember()
     const until = new Date(Date.now() + DAY)

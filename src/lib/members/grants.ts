@@ -103,6 +103,10 @@ export async function searchMembers(
   )
 }
 
+// Una concesión manual dura como mucho esto: un año como 9999 no llega a la base (Postgres no
+// guarda un timestamptz tan lejano y la acción respondería un 500).
+const MAX_GRANT_MS = 10 * 366 * 24 * 60 * 60 * 1000
+
 /** Da Premium a un miembro hasta `until` (concesión manual, plan beta). */
 export async function grantPremium(
   db: Drizzle,
@@ -110,8 +114,12 @@ export async function grantPremium(
   { memberId, until, now = new Date() }: { memberId: string; until: Date; now?: Date },
 ): Promise<void> {
   requireAdmin(actor)
-  if (Number.isNaN(until.getTime()) || until.getTime() <= now.getTime()) {
-    throw new GrantError('invalid', 'La fecha de fin tiene que ser futura.')
+  if (
+    Number.isNaN(until.getTime()) ||
+    until.getTime() <= now.getTime() ||
+    until.getTime() > now.getTime() + MAX_GRANT_MS
+  ) {
+    throw new GrantError('invalid', 'La fecha de fin tiene que ser futura y en menos de 10 años.')
   }
   const [found] = await db.select({ id: member.id }).from(member).where(eq(member.id, memberId))
   if (!found) throw new GrantError('not_found', 'Ese miembro no existe.')

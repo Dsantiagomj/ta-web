@@ -471,7 +471,7 @@ export const panelStrings = {
       granted: 'Listo: ya tiene Premium.',
       revoked: 'Listo: ya no tiene ese Premium.',
       forbidden: 'Solo un administrador puede dar o quitar Premium.',
-      invalid: 'Elige un día que todavía no haya pasado.',
+      invalid: 'Elige un día que todavía no haya pasado y que no pase de 10 años.',
       not_found: 'No encontré eso. Busca de nuevo.',
       not_manual: 'Ese Premium viene de un pago: se cambia desde el proveedor, no aquí.',
     },
