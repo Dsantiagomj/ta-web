@@ -2026,7 +2026,7 @@ mark.hit {
   align-items: center;
   height: 2.5rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--color-ink);
   font: 700 0.9375rem/1 var(--font-ui);
   text-decoration: none;
@@ -2131,7 +2131,7 @@ mark.hit {
 .acct-av[data-premium] {
   box-shadow:
     0 0 0 2px var(--color-bar),
-    0 0 0 4px var(--color-accent-2);
+    0 0 0 0.25rem var(--color-accent-2);
 }
 
 /* Etiqueta: Premium en accent-2; los demás planes, neutros. Siempre una palabra. */
@@ -2141,7 +2141,7 @@ mark.hit {
   height: 1.5rem;
   padding: 0 0.625rem;
   border: 1px solid var(--color-accent-2);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--color-accent-2);
   font: 600 var(--text-sm)/1 var(--font-ui);
 }

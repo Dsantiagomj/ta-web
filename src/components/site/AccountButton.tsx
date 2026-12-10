@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Emblem } from '@/components/brand/Emblem'
 
 import { accountStrings as s } from './account-strings'
+import { AccountSignIn } from './AccountSignIn'
 
 // El botón de cuenta de la cabecera (AUTH-10; DESIGN.md, Header account button). La página es
 // la misma para todos (ISR), así que el servidor siempre pinta «Entrar»; al cargar, la isla
@@ -101,12 +102,7 @@ export function AccountButton() {
   }, [open])
 
   if (!member) {
-    return (
-      // Sin prefetch: /entrar y /cuenta son dinámicas y no merece la pena pedirlas por si acaso.
-      <Link className="acct-in" href="/entrar" prefetch={false}>
-        {s.signIn}
-      </Link>
-    )
+    return <AccountSignIn />
   }
 
   const upsell = member.plan === 'premium' ? null : s.upsell[member.plan]

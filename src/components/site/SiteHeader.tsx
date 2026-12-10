@@ -9,7 +9,7 @@ import type { PageNavItem } from '@/lib/pages/page'
 import type { SiteSocials } from '@/lib/site-copy/defaults'
 import { DEFAULT_THEME, type Mode, type Theme } from '@/lib/theme/theme'
 
-import { AccountButton } from './AccountButton'
+import { AccountSlot } from './AccountSlot'
 import { HeaderIsland } from './HeaderIsland'
 import { KofiHeaderButton } from './Kofi'
 import { NEW_TAB } from './NewTab'
@@ -620,7 +620,7 @@ export function SiteHeader({
             </button>
             <ThemePicker initialTheme={initialTheme} initialMode={initialMode} />
             <ModeToggle initialMode={initialMode} />
-            {accounts && <AccountButton />}
+            {accounts && <AccountSlot />}
             <button
               type="button"
               className="ib burger"
