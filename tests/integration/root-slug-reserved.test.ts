@@ -56,5 +56,8 @@ describe('slugs reservados en las colecciones de la raíz', () => {
   it('una ruta reservada de antes se sigue rechazando', async () => {
     const error = await createdWith('quest-guides', 'sistema')
     expect(error).not.toBeNull()
+    expect(JSON.stringify((error as { data?: unknown }).data)).toContain(
+      guideStrings.admin.slugReserved('sistema'),
+    )
   })
 })

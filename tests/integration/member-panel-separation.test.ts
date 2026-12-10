@@ -18,6 +18,9 @@ const ORIGIN = 'http://localhost:3000'
 
 let payload: Payload
 let auth: ReturnType<typeof makeAuth>
+// Lo que crean las pruebas, para borrarlo al terminar: la base de integración es compartida.
+const createdMembers: string[] = []
+const createdPanelUsers: string[] = []
 
 function makeAuth() {
   return createMemberAuth(payload.db.drizzle, {
@@ -33,6 +36,7 @@ async function memberCookie(): Promise<Headers> {
   const member = await test.saveUser(
     test.createUser({ id, email: `miembro-${id}@torrentearcano.test`, name: 'Miembro' }),
   )
+  createdMembers.push(member.id)
   const { headers } = await test.login({ userId: member.id })
   return headers
 }
@@ -41,7 +45,11 @@ async function memberCookie(): Promise<Headers> {
 async function panelCookie(): Promise<Headers> {
   const email = `admin-${randomUUID()}@torrentearcano.test`
   const password = `clave-${randomUUID()}`
-  await payload.create({ collection: 'users', data: { email, password, role: 'admin' } })
+  const user = await payload.create({
+    collection: 'users',
+    data: { email, password, role: 'admin' },
+  })
+  createdPanelUsers.push(String(user.id))
   const { token } = await payload.login({ collection: 'users', data: { email, password } })
   expect(token).toBeTruthy()
   return new Headers({ cookie: `payload-token=${token}` })
@@ -63,6 +71,15 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
+  const { internalAdapter } = await auth.$context
+  for (const id of createdMembers) await internalAdapter.deleteUser(id)
+  if (createdPanelUsers.length > 0) {
+    await payload.delete({
+      collection: 'users',
+      where: { id: { in: createdPanelUsers } },
+      overrideAccess: true,
+    })
+  }
   await payload.destroy()
 })
 
