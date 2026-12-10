@@ -56,6 +56,7 @@ import * as migration_20261202_222113_achievement_page_paths from './20261202_22
 import * as migration_20261203_145814_checklist_segment_guide from './20261203_145814_checklist_segment_guide';
 import * as migration_20261207_205104_media_alt_optional from './20261207_205104_media_alt_optional';
 import * as migration_20261209_191407_home_notice from './20261209_191407_home_notice';
+import * as migration_20261210_133420_member_accounts from './20261210_133420_member_accounts';
 
 export const migrations = [
   {
@@ -346,6 +347,11 @@ export const migrations = [
   {
     up: migration_20261209_191407_home_notice.up,
     down: migration_20261209_191407_home_notice.down,
-    name: '20261209_191407_home_notice'
+    name: '20261209_191407_home_notice',
+  },
+  {
+    up: migration_20261210_133420_member_accounts.up,
+    down: migration_20261210_133420_member_accounts.down,
+    name: '20261210_133420_member_accounts'
   },
 ];

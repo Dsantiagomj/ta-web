@@ -43,6 +43,7 @@ import { panelStrings } from './lib/admin/strings'
 import { resolveDatabaseUrl, shouldPushSchema } from './lib/db/database-url'
 import { SITE_LOCALE } from './lib/site/locale'
 import { mediaStorage } from './lib/media/storage'
+import { withMemberTables } from './lib/members/schema'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -151,6 +152,9 @@ export default buildConfig({
   db: postgresAdapter({
     migrationDir: path.resolve(dirname, 'migrations'),
     push: shouldPushSchema(process.env),
+    // Las tablas de cuentas de miembros (src/lib/members/schema.ts) no son colecciones:
+    // entran aquí para que el push y las migraciones las conozcan.
+    afterSchemaInit: [withMemberTables],
     pool: {
       connectionString: resolveDatabaseUrl(process.env),
       // Conseguir una conexión nunca espera sin límite, aunque la base esté colgada
