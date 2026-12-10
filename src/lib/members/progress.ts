@@ -5,12 +5,15 @@ import { randomUUID } from 'node:crypto'
 
 import { and, asc, eq, gt, sql } from '@payloadcms/db-postgres/drizzle'
 
-import { clampFutureTimes } from '@/lib/checklists/progress/merge'
+import { clampFutureTimes, mergeProgress } from '@/lib/checklists/progress/merge'
 import { isQuestId } from '@/lib/checklists/progress/legacy'
 import {
+  emptyGone,
   emptyProgress,
+  ownEntry,
   ownedParts,
   PREREQUISITE_PART,
+  type Progress,
   type QuestEntry,
 } from '@/lib/checklists/progress/store'
 
@@ -133,11 +136,73 @@ export function parseEntries(input: unknown, now: number): ParsedEntries {
     : { ok: true, entries }
 }
 
+type Slot = Pick<ProgressEntry, 'kind' | 'key' | 'value' | 'at' | 'removed'>
+
 /**
- * Guarda las entradas en una transacción, una a una y en orden. Por clave gana lo más reciente,
- * con el desempate de `mergeProgress`: a igual hora gana lo marcado sobre el borrado y, entre
- * dos marcadas, la de texto mayor (`value::text`, el mismo orden para cualquier copia). Una
- * escritura vieja o idéntica no toca la fila. Devuelve cuántas cambiaron la fila y cuántas no.
+ * Una entrada como el progreso del cliente de una sola clave, para pasarla por `mergeProgress`.
+ * Los campos van siempre en el mismo orden (el de `QuestEntry` y el de los pasos): el desempate
+ * de `mergeProgress` compara `JSON.stringify`, y jsonb no guarda el orden de las claves.
+ */
+function asProgress({ kind, key, value, at, removed }: Slot): Progress {
+  const p = emptyProgress()
+  const put = <T>(map: Record<string, T>, entry: T) =>
+    Object.defineProperty(map, key, {
+      value: entry,
+      enumerable: true,
+    })
+  if (removed) {
+    const gone = emptyGone()
+    const map = {
+      quest: gone.quests,
+      step: gone.steps,
+      prereq: gone.prereqs,
+      owned: gone.owned,
+      soul: gone.souls,
+    }[kind]
+    put(map, at)
+    p.gone = gone
+  } else if (kind === 'quest') {
+    const { o, by } = value as QuestEntry
+    put(p.quests, { o, ...(by && { by: { c: by.c, ...(by.s !== undefined && { s: by.s }) } }), at })
+  } else if (kind === 'step') {
+    const { done, auto } = value as { done: boolean; auto?: true }
+    put(p.steps, { done, at, ...(auto === true && { auto: true as const }) })
+  } else {
+    put({ prereq: p.prereqs, owned: p.owned, soul: p.souls }[kind], at)
+  }
+  return p
+}
+
+/** La forma de lo que hay en la clave tras mezclar, para saber de qué lado salió. */
+const slotOf = (p: Progress, { kind, key }: Slot): string => {
+  const maps = {
+    quest: [p.quests, p.gone?.quests],
+    step: [p.steps, p.gone?.steps],
+    prereq: [p.prereqs, p.gone?.prereqs],
+    owned: [p.owned, p.gone?.owned],
+    soul: [p.souls, p.gone?.souls],
+  }[kind]
+  return JSON.stringify([
+    ownEntry(maps[0] as Record<string, unknown> | undefined, key) ?? null,
+    ownEntry(maps[1] as Record<string, unknown> | undefined, key) ?? null,
+  ])
+}
+
+/** Si `incoming` gana a `stored`: la regla es la de `mergeProgress`, la misma del navegador. */
+function incomingWins(stored: Slot, incoming: Slot): boolean {
+  const merged = slotOf(mergeProgress(asProgress(stored), asProgress(incoming)), incoming)
+  return (
+    merged === slotOf(asProgress(incoming), incoming) &&
+    merged !== slotOf(asProgress(stored), incoming)
+  )
+}
+
+/**
+ * Guarda las entradas en una transacción, una a una y en orden. Por clave gana lo que gana en
+ * `mergeProgress` (la hora más reciente; en un empate lo marcado sobre el borrado y, entre dos
+ * marcadas, el texto mayor): se inserta sin pisar nada y, si la clave ya estaba, se lee la fila
+ * bloqueada y se actualiza solo si la entrada nueva gana. Una escritura vieja o idéntica no toca
+ * la fila. Devuelve cuántas cambiaron la fila y cuántas no.
  */
 export async function writeEntries(
   db: Drizzle,
@@ -147,23 +212,27 @@ export async function writeEntries(
   let stored = 0
   await db.transaction(async (tx) => {
     for (const entry of entries) {
-      const changed = await tx
+      const inserted = await tx
         .insert(memberProgress)
         .values({ profileId, ...entry })
-        .onConflictDoUpdate({
-          target: [memberProgress.profileId, memberProgress.kind, memberProgress.key],
-          set: {
-            value: sql`excluded.value`,
-            at: sql`excluded.at`,
-            removed: sql`excluded.removed`,
-          },
-          setWhere: sql`excluded.at > ${memberProgress.at} or (excluded.at = ${memberProgress.at} and (
-            (${memberProgress.removed} and not excluded.removed)
-            or (not ${memberProgress.removed} and not excluded.removed
-              and excluded.value::text > ${memberProgress.value}::text)))`,
-        })
+        .onConflictDoNothing()
         .returning({ key: memberProgress.key })
-      stored += changed.length
+      if (inserted.length > 0) {
+        stored += 1
+        continue
+      }
+      const where = and(
+        eq(memberProgress.profileId, profileId),
+        eq(memberProgress.kind, entry.kind),
+        eq(memberProgress.key, entry.key),
+      )
+      const [current] = await tx.select().from(memberProgress).where(where).for('update')
+      if (current && !incomingWins(current, entry)) continue
+      await tx
+        .update(memberProgress)
+        .set({ value: entry.value, at: entry.at, removed: entry.removed })
+        .where(where)
+      stored += 1
     }
   })
   return { stored, skipped: entries.length - stored }

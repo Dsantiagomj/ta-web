@@ -6,6 +6,8 @@ import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { GET, POST } from '@/app/(frontend)/api/progress/route'
+import { mergeProgress } from '@/lib/checklists/progress/merge'
+import { emptyProgress, type Progress } from '@/lib/checklists/progress/store'
 import { createMemberAuth } from '@/lib/members/auth'
 import { ensureDefaultProfile } from '@/lib/members/profiles'
 import {
@@ -307,6 +309,39 @@ describe('POST /api/progress', () => {
       const body = await (await get(who.headers)).json()
       expect(body.entries[0].value).toEqual({ o: 2 })
     }
+  })
+
+  it('en un empate entre dos valores de paso gana lo que gana mergeProgress, en cualquier orden', async () => {
+    const plain: { done: boolean; auto?: true } = { done: false }
+    const auto: { done: boolean; auto?: true } = { done: true, auto: true }
+    const asProgress = (value: typeof plain): Progress => ({
+      ...emptyProgress(),
+      steps: { [STEP]: { ...value, at: 10 } },
+    })
+    const expected = mergeProgress(asProgress(plain), asProgress(auto)).steps[STEP]
+    const step = (value: object) => ({ kind: 'step', key: STEP, at: 10, value })
+
+    for (const order of [
+      [plain, auto],
+      [auto, plain],
+    ]) {
+      const { headers } = await newMember()
+      for (const value of order) await post(headers, { entries: [step(value)] })
+      const entry = (await (await get(headers)).json()).entries[0]
+      expect({ ...entry.value, at: entry.at }).toEqual(expected)
+    }
+  })
+
+  it('en un empate un borrado nunca pisa a lo marcado de un paso', async () => {
+    const { headers } = await newMember()
+    await post(headers, { entries: [{ kind: 'step', key: STEP, at: 10, value: { done: true } }] })
+
+    const response = await post(headers, {
+      entries: [{ kind: 'step', key: STEP, at: 10, removed: true }],
+    })
+
+    expect(await response.json()).toMatchObject({ stored: 0, skipped: 1 })
+    expect((await (await get(headers)).json()).entries[0]).toMatchObject({ removed: false })
   })
 
   it('repetir lo mismo no cambia nada', async () => {
