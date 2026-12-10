@@ -134,3 +134,76 @@
   box-shadow: var(--shadow-dialog);
   animation: imp-rise var(--duration-base) var(--ease-out);
 }
+
+/* La barra y los botones repiten ProgressBar y Button (primario y fantasma) con los mismos
+   tokens, sin importarlos: ver el comentario de ImportDialog.tsx. */
+.imp__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.imp__pct {
+  color: var(--color-accent-2);
+  font-family: var(--font-accent);
+  font-size: var(--text-figure);
+  font-variant-numeric: tabular-nums;
+}
+
+.imp__btn {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+  font: 700 var(--text-sm) / 1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.imp__btn[data-variant='ghost'] {
+  height: 2.25rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink-2);
+  font-weight: 600;
+}
+
+.imp__btn:disabled {
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+.imp__btn:active {
+  transition-duration: var(--duration-press);
+}
+
+@media (hover: hover) {
+  .imp__btn:hover {
+    background: var(--color-btn-hi);
+  }
+
+  .imp__btn[data-variant='ghost']:hover {
+    background: var(--color-raised);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .imp__btn:active {
+    transform: scale(0.97);
+  }
+
+  .imp__btn[data-variant='ghost']:active {
+    transform: scale(0.96);
+  }
+}

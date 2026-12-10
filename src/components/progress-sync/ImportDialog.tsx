@@ -1,9 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
-import { Button } from '@/components/ui/Button'
-import { ProgressBar } from '@/components/ui/ProgressBar'
 import type { ImportRow } from '@/lib/progress-sync/import'
 
 import './import-dialog.css'
@@ -23,6 +21,50 @@ export interface ImportDialogProps {
   onSkip: () => void
   onRetry: () => void
   onFinish: () => void
+}
+
+// El diálogo no importa `Button` ni `ProgressBar` de `src/components/ui/`: las guías también los
+// cargan, y un módulo que comparten la página y este trozo diferido deja de fundirse en el trozo
+// de entrada (Turbopack), lo que suma unos 250 B gzip a cada guía, al borde de los 150 KB. Pinta
+// la misma barra (las clases `progress` de ui.css) y botones con sus tokens en import-dialog.css.
+function Bar({ value, label }: { value: number; label: string }) {
+  const pct = Math.min(Math.max(Math.round(value), 0), 100)
+  return (
+    <div className="imp__bar">
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={pct}
+        className="progress"
+      >
+        <span className="progress__fill" style={{ '--ratio': pct / 100 } as CSSProperties} />
+      </div>
+      <span className="imp__pct" aria-hidden="true">
+        {pct}%
+      </span>
+    </div>
+  )
+}
+
+function Action(props: {
+  ghost?: boolean
+  disabled?: boolean
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      className="imp__btn hit-target"
+      data-variant={props.ghost ? 'ghost' : 'primary'}
+      disabled={props.disabled}
+      onClick={props.onClick}
+    >
+      {props.children}
+    </button>
+  )
 }
 
 /**
@@ -78,9 +120,7 @@ export function ImportDialog(props: ImportDialogProps) {
                 </span>
                 <span className="imp__name">
                   {row.label}
-                  {row.pct !== undefined && (
-                    <ProgressBar value={row.pct} max={100} label={row.label} />
-                  )}
+                  {row.pct !== undefined && <Bar value={row.pct} label={row.label} />}
                 </span>
               </div>
             ))}
@@ -89,12 +129,12 @@ export function ImportDialog(props: ImportDialogProps) {
           <p>{s.saveTo(props.profileName)}</p>
           <p>{s.promise}</p>
           <div className="imp__act">
-            <Button variant="ghost" onClick={props.onSkip}>
+            <Action ghost onClick={props.onSkip}>
               {s.skip}
-            </Button>
-            <Button disabled={chosen.length === 0} onClick={() => props.onConfirm(chosen)}>
+            </Action>
+            <Action disabled={chosen.length === 0} onClick={() => props.onConfirm(chosen)}>
               {s.confirm}
-            </Button>
+            </Action>
           </div>
         </div>
       )}
@@ -103,7 +143,7 @@ export function ImportDialog(props: ImportDialogProps) {
           <h2 className="imp__title" id="imp-title">
             {s.uploading}
           </h2>
-          <ProgressBar value={Math.round(props.ratio * 100)} max={100} label={s.uploadingLabel} />
+          <Bar value={props.ratio * 100} label={s.uploadingLabel} />
           <div className="imp__act" />
         </div>
       )}
@@ -118,7 +158,7 @@ export function ImportDialog(props: ImportDialogProps) {
             {s.done}
           </h2>
           <div className="imp__act">
-            <Button onClick={props.onFinish}>{s.next}</Button>
+            <Action onClick={props.onFinish}>{s.next}</Action>
           </div>
         </div>
       )}
@@ -129,10 +169,10 @@ export function ImportDialog(props: ImportDialogProps) {
           </h2>
           <p>{phase === 'session' ? s.session : s.failedText}</p>
           <div className="imp__act">
-            <Button variant="ghost" onClick={props.onFinish}>
+            <Action ghost onClick={props.onFinish}>
               {s.next}
-            </Button>
-            {phase === 'failed' && <Button onClick={props.onRetry}>{s.retry}</Button>}
+            </Action>
+            {phase === 'failed' && <Action onClick={props.onRetry}>{s.retry}</Action>}
           </div>
         </div>
       )}
