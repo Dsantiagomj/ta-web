@@ -5,9 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // Sentry.
 const getMemberAuth = vi.fn()
 const captureException = vi.fn()
+const captureMessage = vi.fn()
 
 vi.mock('@/lib/members/auth', () => ({ getMemberAuth: () => getMemberAuth() }))
-vi.mock('@sentry/nextjs', () => ({ captureException: (error: unknown) => captureException(error) }))
+vi.mock('@sentry/nextjs', () => ({
+  captureException: (error: unknown) => captureException(error),
+  captureMessage: (...args: unknown[]) => captureMessage(...args),
+}))
 
 const previous = process.env.MEMBERS_ENABLED
 
@@ -15,6 +19,7 @@ beforeEach(() => {
   process.env.MEMBERS_ENABLED = '1'
   getMemberAuth.mockReset()
   captureException.mockReset()
+  captureMessage.mockReset()
 })
 
 afterEach(() => {
@@ -81,6 +86,25 @@ describe('/api/auth y la IP del visitante', () => {
       '198.51.100.9',
     ])
     expect(seen.every((incoming) => !incoming.headers.has('x-ta-edge'))).toBe(true)
+  })
+
+  it('si llega cf-connecting-ip sin el secreto, avisa a Sentry una sola vez por proceso', async () => {
+    // Con la regla de Cloudflare ausente o con otro valor, todas las visitas comparten unas
+    // pocas IP de Cloudflare y sus límites: tiene que verse, sin llenar Sentry.
+    process.env.EDGE_SECRET = 's'.repeat(32)
+    getMemberAuth.mockResolvedValue({ handler: () => Promise.resolve(new Response('{}')) })
+    vi.resetModules()
+    const { GET } = await import('@/app/(frontend)/api/auth/[...all]/route')
+    const proxied = { 'cf-connecting-ip': '203.0.113.7', 'x-real-ip': '172.68.0.1' }
+
+    await GET(new Request(request(), { headers: { ...proxied, 'x-ta-edge': 's'.repeat(32) } }))
+    expect(captureMessage).not.toHaveBeenCalled()
+    await GET(new Request(request(), { headers: proxied }))
+    await GET(new Request(request(), { headers: { ...proxied, 'x-ta-edge': 'otro' } }))
+
+    expect(captureMessage).toHaveBeenCalledTimes(1)
+    expect(captureMessage).toHaveBeenCalledWith(expect.stringMatching(/x-ta-edge/), 'warning')
+    expect(JSON.stringify(captureMessage.mock.calls)).not.toContain('203.0.113.7')
   })
 
   it('en producción sin EDGE_SECRET responde 500 sin caché y avisa a Sentry', async () => {

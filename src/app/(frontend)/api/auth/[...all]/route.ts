@@ -1,7 +1,7 @@
 // Better Auth en /api/auth/*. La carpeta estática `auth` gana al catch-all de Payload
 // ((payload)/api/[...slug]), así que la API REST de Payload no cambia. Apagada sin
 // MEMBERS_ENABLED=1, y ninguna respuesta se guarda en una caché: llevan cookies de sesión.
-import { captureException } from '@sentry/nextjs'
+import { captureException, captureMessage } from '@sentry/nextjs'
 
 import { getMemberAuth } from '@/lib/members/auth'
 import { edgeSecretFrom, withTrustedClientIp } from '@/lib/members/client-ip'
@@ -11,6 +11,19 @@ export const dynamic = 'force-dynamic'
 
 const NO_STORE = 'private, no-store'
 
+// Si la regla de Cloudflare que añade x-ta-edge falta o lleva otro valor, todas las visitas
+// pasan a compartir unas pocas IP de Cloudflare y sus límites de uso. Un aviso por proceso:
+// basta para verlo y no llena Sentry. Sin la IP: el aviso es de configuración.
+let edgeWarned = false
+function warnUnprovenEdge(): void {
+  if (edgeWarned) return
+  edgeWarned = true
+  captureMessage(
+    'cf-connecting-ip llegó sin x-ta-edge válido: falta la regla de Cloudflare o alguien entra por el origen de Railway',
+    'warning',
+  )
+}
+
 async function handle(request: Request): Promise<Response> {
   if (!membersEnabled(process.env)) {
     return new Response(null, { status: 404, headers: { 'Cache-Control': NO_STORE } })
@@ -18,7 +31,7 @@ async function handle(request: Request): Promise<Response> {
   let response: Response
   try {
     // Antes que Better Auth: sin EDGE_SECRET en producción no hay IP fiable para los límites.
-    const trusted = withTrustedClientIp(request, edgeSecretFrom(process.env))
+    const trusted = withTrustedClientIp(request, edgeSecretFrom(process.env), warnUnprovenEdge)
     const auth = await getMemberAuth()
     response = await auth.handler(trusted)
   } catch (error) {

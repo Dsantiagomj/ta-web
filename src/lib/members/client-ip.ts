@@ -33,13 +33,20 @@ function sameSecret(given: string, expected: string): boolean {
 /**
  * Una copia de la petición en la que cf-connecting-ip es de fiar: el de Cloudflare si trae el
  * secreto, si no el X-Real-IP de Railway (o ninguno). El secreto nunca sigue hacia Better Auth.
+ * `onUnproven` se llama cuando hay secreto configurado y llega un cf-connecting-ip sin él: o
+ * alguien entra por el origen de Railway, o falta la regla de Cloudflare.
  */
-export function withTrustedClientIp(request: Request, edgeSecret: string | undefined): Request {
+export function withTrustedClientIp(
+  request: Request,
+  edgeSecret: string | undefined,
+  onUnproven?: () => void,
+): Request {
   const headers = new Headers(request.headers)
   const given = headers.get(EDGE_HEADER)
   headers.delete(EDGE_HEADER)
   const fromCloudflare = Boolean(edgeSecret && given && sameSecret(given, edgeSecret))
   if (!fromCloudflare) {
+    if (edgeSecret && headers.has(CLIENT_IP_HEADER)) onUnproven?.()
     const railwayIp = headers.get(RAILWAY_IP_HEADER)
     if (railwayIp) headers.set(CLIENT_IP_HEADER, railwayIp)
     else headers.delete(CLIENT_IP_HEADER)
