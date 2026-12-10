@@ -1,0 +1,531 @@
+import { randomUUID } from 'node:crypto'
+
+import { eq, inArray } from '@payloadcms/db-postgres/drizzle'
+import { testUtils } from 'better-auth/plugins'
+import type { Payload } from 'payload'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { GET, POST } from '@/app/(frontend)/api/progress/route'
+import { createMemberAuth } from '@/lib/members/auth'
+import { ensureDefaultProfile } from '@/lib/members/profiles'
+import {
+  handleProgressGet,
+  handleProgressPost,
+  type ProgressDeps,
+} from '@/lib/members/progress-http'
+import { MAX_BODY_BYTES, MAX_ENTRIES, RATE_LIMIT_MAX } from '@/lib/members/progress'
+import { member, memberProfile, memberProgress, memberRateLimit } from '@/lib/members/schema'
+
+import { startPayload } from './payload'
+
+// PROG-4. GET y POST /api/progress contra un Postgres de verdad. Sesiones reales (plugin de
+// pruebas de Better Auth); los manejadores reciben la base y la sesión que se prueban.
+const SECRET = 'secreto-de-pruebas-de-integracion-de-miembros-0123456789'
+const ORIGIN = 'http://localhost:3000'
+const NOW = 1_800_000_000_000
+const STEP = randomUUID()
+
+let payload: Payload
+let auth: ReturnType<typeof newAuth>
+const created: string[] = []
+
+function newAuth() {
+  return createMemberAuth(payload.db.drizzle, {
+    env: { BETTER_AUTH_SECRET: SECRET, BETTER_AUTH_URL: ORIGIN },
+    plugins: [testUtils()],
+  })
+}
+
+async function newMember() {
+  const { test } = await auth.$context
+  const id = randomUUID()
+  const saved = await test.saveUser(
+    test.createUser({ id, email: `progreso-${id}@torrentearcano.test`, name: 'Aventurera' }),
+  )
+  created.push(saved.id)
+  const headers = await test.getAuthHeaders({ userId: saved.id })
+  return { id: saved.id, headers }
+}
+
+const deps = (): ProgressDeps => ({
+  auth,
+  db: payload.db.drizzle,
+  now: () => NOW,
+  env: { BETTER_AUTH_SECRET: SECRET, BETTER_AUTH_URL: ORIGIN },
+})
+
+function get(headers: Headers, query = '') {
+  return handleProgressGet(new Request(`${ORIGIN}/api/progress${query}`, { headers }), deps())
+}
+
+type Body = string | Record<string, unknown>
+function post(
+  headers: Headers | undefined,
+  body: Body,
+  extra: Record<string, string | null> = {},
+  depsOverride: Partial<ProgressDeps> = {},
+) {
+  const h = new Headers(headers)
+  h.set('content-type', 'application/json')
+  h.set('origin', ORIGIN)
+  for (const [name, value] of Object.entries(extra)) {
+    if (value === null) h.delete(name)
+    else h.set(name, value)
+  }
+  return handleProgressPost(
+    new Request(`${ORIGIN}/api/progress`, {
+      method: 'POST',
+      headers: h,
+      body: typeof body === 'string' ? body : JSON.stringify(body),
+    }),
+    { ...deps(), ...depsOverride },
+  )
+}
+
+const soul = (key: string, at: number, removed = false) => ({
+  kind: 'soul',
+  key,
+  at,
+  ...(removed && { removed }),
+})
+
+const previousFlag = process.env.MEMBERS_ENABLED
+
+beforeAll(async () => {
+  payload = await startPayload()
+  auth = newAuth()
+})
+
+beforeEach(() => {
+  process.env.MEMBERS_ENABLED = '1'
+})
+
+afterEach(() => {
+  if (previousFlag === undefined) delete process.env.MEMBERS_ENABLED
+  else process.env.MEMBERS_ENABLED = previousFlag
+})
+
+afterAll(async () => {
+  if (created.length > 0) {
+    await payload.db.drizzle.delete(member).where(inArray(member.id, created))
+    for (const id of created) {
+      await payload.db.drizzle
+        .delete(memberRateLimit)
+        .where(eq(memberRateLimit.key, `progress:${id}`))
+    }
+  }
+})
+
+describe('ensureDefaultProfile', () => {
+  it('crea el perfil por defecto de un miembro que no lo tiene, y repetirlo no crea otro', async () => {
+    const { id } = await newMember()
+    await payload.db.drizzle.delete(memberProfile).where(eq(memberProfile.memberId, id))
+
+    const first = await ensureDefaultProfile(id, payload.db.drizzle)
+    const again = await ensureDefaultProfile(id, payload.db.drizzle)
+
+    expect(first).toMatchObject({ memberId: id, isDefault: true, name: 'Principal' })
+    expect(again.id).toBe(first.id)
+    const rows = await payload.db.drizzle
+      .select()
+      .from(memberProfile)
+      .where(eq(memberProfile.memberId, id))
+    expect(rows).toHaveLength(1)
+  })
+
+  it('con muchas llamadas a la vez deja un solo perfil', async () => {
+    const { id } = await newMember()
+    await payload.db.drizzle.delete(memberProfile).where(eq(memberProfile.memberId, id))
+
+    const profiles = await Promise.all(
+      Array.from({ length: 8 }, () => ensureDefaultProfile(id, payload.db.drizzle)),
+    )
+
+    expect(new Set(profiles.map((profile) => profile.id)).size).toBe(1)
+  })
+})
+
+describe('GET /api/progress', () => {
+  it('sin sesión responde 401', async () => {
+    const response = await get(new Headers())
+    expect(response.status).toBe(401)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+  })
+
+  it('devuelve lo del perfil por defecto, la hora del servidor y nada de otro miembro', async () => {
+    const { headers, id } = await newMember()
+    const other = await newMember()
+    expect((await post(headers, { entries: [soul('1', 10), soul('2', 20)] })).status).toBe(200)
+    expect((await post(other.headers, { entries: [soul('9', 30)] })).status).toBe(200)
+
+    const response = await get(headers)
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    const body = await response.json()
+    const profile = await ensureDefaultProfile(id, payload.db.drizzle)
+    expect(body.profile).toBe(profile.id)
+    expect(body.now).toBe(NOW)
+    expect(body.entries).toEqual([
+      { kind: 'soul', key: '1', value: true, at: 10, removed: false },
+      { kind: 'soul', key: '2', value: true, at: 20, removed: false },
+    ])
+  })
+
+  it('crea el perfil por defecto si el miembro no lo tiene', async () => {
+    const { headers, id } = await newMember()
+    await payload.db.drizzle.delete(memberProfile).where(eq(memberProfile.memberId, id))
+
+    const response = await get(headers)
+
+    expect(response.status).toBe(200)
+    const rows = await payload.db.drizzle
+      .select()
+      .from(memberProfile)
+      .where(eq(memberProfile.memberId, id))
+    expect(rows).toHaveLength(1)
+  })
+
+  it('filtra por since (solo lo posterior) y lo borrado también llega', async () => {
+    const { headers } = await newMember()
+    await post(headers, { entries: [soul('1', 10), soul('2', 20), soul('3', 30)] })
+    await post(headers, { entries: [soul('2', 40, true)] })
+
+    const body = await (await get(headers, '?since=20')).json()
+
+    expect(body.entries.map((e: { key: string }) => e.key)).toEqual(['3', '2'])
+    expect(body.entries[1]).toMatchObject({ key: '2', at: 40, removed: true })
+    const all = await (await get(headers, '?since=0')).json()
+    expect(all.entries).toHaveLength(3)
+  })
+
+  it.each(['-1', '1.5', 'abc', '', '99999999999999999999'])('since=%s es un 400', async (since) => {
+    const { headers } = await newMember()
+    expect((await get(headers, `?since=${since}`)).status).toBe(400)
+  })
+
+  it('un perfil de otro miembro o desconocido es un 404 igual', async () => {
+    const mine = await newMember()
+    const theirs = await newMember()
+    const theirProfile = await ensureDefaultProfile(theirs.id, payload.db.drizzle)
+
+    const foreign = await get(mine.headers, `?profile=${theirProfile.id}`)
+    const unknown = await get(mine.headers, `?profile=${randomUUID()}`)
+
+    expect(foreign.status).toBe(404)
+    expect(unknown.status).toBe(404)
+    expect(await foreign.text()).toBe(await unknown.text())
+    expect(foreign.headers.get('cache-control')).toBe('private, no-store')
+  })
+
+  it('un perfil mal escrito es un 400', async () => {
+    const { headers } = await newMember()
+    expect((await get(headers, '?profile=no-es-uuid')).status).toBe(400)
+  })
+
+  it('con el perfil propio nombrado lo lee', async () => {
+    const { headers, id } = await newMember()
+    await post(headers, { entries: [soul('7', 5)] })
+    const profile = await ensureDefaultProfile(id, payload.db.drizzle)
+
+    const body = await (await get(headers, `?profile=${profile.id}`)).json()
+
+    expect(body.entries).toHaveLength(1)
+  })
+})
+
+describe('POST /api/progress', () => {
+  it('sin sesión responde 401 y no escribe', async () => {
+    const response = await post(undefined, { entries: [soul('1', 1)] })
+    expect(response.status).toBe(401)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+  })
+
+  it('guarda una entrada de cada tipo con su forma', async () => {
+    const { headers, id } = await newMember()
+    const response = await post(headers, {
+      entries: [
+        { kind: 'quest', key: '100', at: 1, value: { o: 'done', by: { c: 3, s: STEP }, extra: 1 } },
+        { kind: 'step', key: STEP, at: 2, value: { done: true } },
+        { kind: 'prereq', key: '3:llave', at: 3 },
+        { kind: 'owned', key: '55', at: 4 },
+        soul('8', 5),
+      ],
+    })
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ stored: 5, skipped: 0, now: NOW })
+    const profile = await ensureDefaultProfile(id, payload.db.drizzle)
+    const rows = await payload.db.drizzle
+      .select()
+      .from(memberProgress)
+      .where(eq(memberProgress.profileId, profile.id))
+    expect(rows).toHaveLength(5)
+    expect(rows.find((row) => row.kind === 'quest')?.value).toEqual({
+      o: 'done',
+      by: { c: 3, s: STEP },
+    })
+  })
+
+  it('una escritura más vieja nunca pisa a una más nueva', async () => {
+    const { headers } = await newMember()
+    await post(headers, { entries: [soul('1', 100)] })
+
+    const older = await post(headers, { entries: [soul('1', 50, true)] })
+    const newer = await post(headers, { entries: [soul('1', 200, true)] })
+
+    expect(await older.json()).toMatchObject({ stored: 0, skipped: 1 })
+    expect(await newer.json()).toMatchObject({ stored: 1, skipped: 0 })
+    const body = await (await get(headers)).json()
+    expect(body.entries).toEqual([{ kind: 'soul', key: '1', value: {}, at: 200, removed: true }])
+  })
+
+  it('en un empate gana lo marcado sobre el borrado, en cualquier orden', async () => {
+    const a = await newMember()
+    const b = await newMember()
+    await post(a.headers, { entries: [soul('1', 10, true)] })
+    await post(a.headers, { entries: [soul('1', 10)] })
+    await post(b.headers, { entries: [soul('1', 10)] })
+    await post(b.headers, { entries: [soul('1', 10, true)] })
+
+    for (const who of [a, b]) {
+      const body = await (await get(who.headers)).json()
+      expect(body.entries[0]).toMatchObject({ key: '1', removed: false })
+    }
+  })
+
+  it('en un empate entre dos marcadas gana la de texto mayor, en cualquier orden', async () => {
+    const a = await newMember()
+    const b = await newMember()
+    const quest = (o: number | 'done') => ({ kind: 'quest', key: '5', at: 10, value: { o } })
+    await post(a.headers, { entries: [quest(1)] })
+    await post(a.headers, { entries: [quest(2)] })
+    await post(b.headers, { entries: [quest(2)] })
+    const same = await post(b.headers, { entries: [quest(1)] })
+
+    expect(await same.json()).toMatchObject({ stored: 0, skipped: 1 })
+    for (const who of [a, b]) {
+      const body = await (await get(who.headers)).json()
+      expect(body.entries[0].value).toEqual({ o: 2 })
+    }
+  })
+
+  it('repetir lo mismo no cambia nada', async () => {
+    const { headers } = await newMember()
+    await post(headers, { entries: [soul('1', 10)] })
+
+    const again = await post(headers, { entries: [soul('1', 10)] })
+
+    expect(await again.json()).toMatchObject({ stored: 0, skipped: 1 })
+  })
+
+  it('dos veces la misma clave en una petición deja la más reciente', async () => {
+    const { headers } = await newMember()
+
+    const response = await post(headers, { entries: [soul('1', 30), soul('1', 20, true)] })
+
+    expect(await response.json()).toMatchObject({ stored: 1, skipped: 1 })
+    expect((await (await get(headers)).json()).entries[0]).toMatchObject({ at: 30, removed: false })
+  })
+
+  it('trae a ahora una hora de más de cinco minutos en el futuro', async () => {
+    const { headers } = await newMember()
+    await post(headers, { entries: [soul('1', NOW + 10 * 60_000), soul('2', NOW + 4 * 60_000)] })
+
+    const body = await (await get(headers)).json()
+
+    expect(body.entries.map((e: { at: number }) => e.at).sort()).toEqual([NOW, NOW + 4 * 60_000])
+  })
+
+  it('con un perfil ajeno o desconocido responde 404 y no escribe', async () => {
+    const mine = await newMember()
+    const theirs = await newMember()
+    const theirProfile = await ensureDefaultProfile(theirs.id, payload.db.drizzle)
+
+    const foreign = await post(mine.headers, { profile: theirProfile.id, entries: [soul('1', 1)] })
+    const unknown = await post(mine.headers, { profile: randomUUID(), entries: [soul('1', 1)] })
+
+    expect(foreign.status).toBe(404)
+    expect(unknown.status).toBe(404)
+    expect((await (await get(theirs.headers)).json()).entries).toEqual([])
+  })
+
+  it('una entrada con clave inválida es un 400 que no guarda nada ni cuenta su contenido', async () => {
+    const { headers } = await newMember()
+
+    const response = await post(headers, {
+      entries: [soul('1', 1), { kind: 'quest', key: 'secreto-xyz', at: 1, value: { o: 'done' } }],
+    })
+
+    expect(response.status).toBe(400)
+    const text = await response.text()
+    expect(JSON.parse(text)).toEqual({ error: 'invalid_entries', indexes: [1] })
+    expect(text).not.toContain('secreto-xyz')
+    expect((await (await get(headers)).json()).entries).toEqual([])
+  })
+
+  it.each([
+    ['no es JSON', 'no json'],
+    ['no es un objeto', '[]'],
+    ['entries falta', '{}'],
+    ['profile no es un UUID', JSON.stringify({ profile: 'x', entries: [] })],
+  ])('un cuerpo que %s es un 400', async (_name, body) => {
+    const { headers } = await newMember()
+    expect((await post(headers, body)).status).toBe(400)
+  })
+
+  it('admite exactamente 500 entradas y rechaza 501 con 413', async () => {
+    const { headers } = await newMember()
+    const entries = (n: number) => Array.from({ length: n }, (_, i) => soul(String(i), 1))
+
+    const ok = await post(headers, { entries: entries(MAX_ENTRIES) })
+    const over = await post(headers, { entries: entries(MAX_ENTRIES + 1) })
+
+    expect(await ok.json()).toMatchObject({ stored: MAX_ENTRIES })
+    expect(over.status).toBe(413)
+  })
+
+  it('admite un cuerpo de exactamente 64 KB y rechaza uno más con 413', async () => {
+    const { headers } = await newMember()
+    const base = JSON.stringify({ entries: [soul('1', 1)] })
+    const exact = base + ' '.repeat(MAX_BODY_BYTES - Buffer.byteLength(base))
+    const over = exact + ' '
+
+    expect((await post(headers, exact)).status).toBe(200)
+    const tooBig = await post(headers, over)
+    expect(tooBig.status).toBe(413)
+    expect(tooBig.headers.get('cache-control')).toBe('private, no-store')
+  })
+
+  it('rechaza por content-length sin leer el cuerpo, y por el tamaño real si miente', async () => {
+    const { headers } = await newMember()
+    const declared = await post(
+      headers,
+      { entries: [] },
+      { 'content-length': String(MAX_BODY_BYTES + 1) },
+    )
+    expect(declared.status).toBe(413)
+
+    const lying = await post(
+      headers,
+      JSON.stringify({ entries: [], pad: 'x'.repeat(MAX_BODY_BYTES) }),
+      { 'content-length': '10' },
+    )
+    expect(lying.status).toBe(413)
+  })
+
+  it('pide application/json', async () => {
+    const { headers } = await newMember()
+    const response = await post(headers, { entries: [] }, { 'content-type': 'text/plain' })
+    expect(response.status).toBe(415)
+  })
+
+  it('sin Origin o con uno ajeno responde 403 y no escribe', async () => {
+    const { headers } = await newMember()
+
+    const missing = await post(headers, { entries: [soul('1', 1)] }, { origin: null })
+    const foreign = await post(
+      headers,
+      { entries: [soul('1', 1)] },
+      { origin: 'https://malo.example' },
+    )
+    const sameHostOtherPort = await post(
+      headers,
+      { entries: [soul('1', 1)] },
+      { origin: 'http://localhost:3001' },
+    )
+    const own = await post(headers, { entries: [soul('1', 1)] })
+
+    for (const response of [missing, foreign, sameHostOtherPort]) {
+      expect(response.status).toBe(403)
+      expect(response.headers.get('cache-control')).toBe('private, no-store')
+    }
+    expect(own.status).toBe(200)
+  })
+
+  it('sin BETTER_AUTH_URL ni NEXT_PUBLIC_SITE_URL compara con el origen de la petición', async () => {
+    const { headers } = await newMember()
+    const env = { BETTER_AUTH_SECRET: SECRET }
+
+    const own = await post(headers, { entries: [soul('1', 1)] }, {}, { env })
+    const foreign = await post(
+      headers,
+      { entries: [soul('1', 1)] },
+      { origin: 'https://x.example' },
+      { env },
+    )
+
+    expect(own.status).toBe(200)
+    expect(foreign.status).toBe(403)
+  })
+
+  it('con el límite agotado responde 429 con Retry-After, y la ventana siguiente vuelve a abrir', async () => {
+    const { headers, id } = await newMember()
+    await payload.db.drizzle.insert(memberRateLimit).values({
+      id: randomUUID(),
+      key: `progress:${id}`,
+      count: RATE_LIMIT_MAX,
+      lastRequest: NOW - 1000,
+    })
+
+    const blocked = await post(headers, { entries: [soul('1', 1)] })
+    expect(blocked.status).toBe(429)
+    expect(blocked.headers.get('cache-control')).toBe('private, no-store')
+    expect(Number(blocked.headers.get('retry-after'))).toBeGreaterThan(0)
+    expect((await get(headers)).status).toBe(429)
+
+    const later = { now: () => NOW + 61_000 }
+    const reopened = await post(headers, { entries: [soul('1', 1)] }, {}, later)
+    expect(reopened.status).toBe(200)
+  })
+
+  it('cuenta GET y POST en la misma ventana', async () => {
+    const { headers } = await newMember()
+    for (let n = 0; n < RATE_LIMIT_MAX; n += 1) expect((await get(headers)).status).toBe(200)
+    expect((await get(headers)).status).toBe(429)
+  })
+})
+
+describe('las rutas', () => {
+  it('sin MEMBERS_ENABLED responden 404 sin caché', async () => {
+    delete process.env.MEMBERS_ENABLED
+    const request = (method: string) =>
+      new Request(`${ORIGIN}/api/progress`, { method, headers: { origin: ORIGIN } })
+
+    for (const response of [await GET(request('GET')), await POST(request('POST'))]) {
+      expect(response.status).toBe(404)
+      expect(response.headers.get('cache-control')).toBe('private, no-store')
+    }
+  })
+
+  it('encendidas y sin sesión responden 401', async () => {
+    const response = await GET(new Request(`${ORIGIN}/api/progress`))
+    expect(response.status).toBe(401)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+  })
+})
+
+describe('un error de la base', () => {
+  it('es un 500 sin caché y llega a Sentry', async () => {
+    vi.resetModules()
+    const captureException = vi.fn()
+    vi.doMock('@sentry/nextjs', () => ({ captureException }))
+    const { handleProgressGet: fresh } = await import('@/lib/members/progress-http')
+    const { headers } = await newMember()
+    const broken = {
+      ...payload.db.drizzle,
+      select: () => {
+        throw new Error('base caída')
+      },
+    }
+
+    const response = await fresh(new Request(`${ORIGIN}/api/progress`, { headers }), {
+      ...deps(),
+      db: broken as never,
+    })
+
+    expect(response.status).toBe(500)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    expect(captureException).toHaveBeenCalledTimes(1)
+    vi.doUnmock('@sentry/nextjs')
+  })
+})

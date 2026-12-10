@@ -136,7 +136,11 @@ export const memberProgress = pgTable(
     at: bigint('at', { mode: 'number' }).notNull(),
     removed: boolean('removed').notNull().default(false),
   },
-  (table) => [primaryKey({ columns: [table.profileId, table.kind, table.key] })],
+  (table) => [
+    primaryKey({ columns: [table.profileId, table.kind, table.key] }),
+    // PROG-4: GET /api/progress?since= lee las entradas de un perfil con `at` mayor.
+    index('member_progress_profile_at_idx').on(table.profileId, table.at),
+  ],
 )
 
 export const memberEntitlementSource = pgEnum('member_entitlement_source', ENTITLEMENT_SOURCES)
