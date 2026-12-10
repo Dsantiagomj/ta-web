@@ -92,6 +92,17 @@ describe('isPremium', () => {
     expect(isPremium(rows.slice(0, 2), NOW)).toBe(false)
   })
 
+  it('acepta el fin como texto ISO (de JSON o SQL crudo) y uno ilegible no da acceso', () => {
+    const now = new Date('2026-12-10T12:00:00Z')
+    expect(isPremium([{ status: 'active', currentPeriodEnd: '2026-12-11T00:00:00Z' }], now)).toBe(
+      true,
+    )
+    expect(isPremium([{ status: 'canceled', currentPeriodEnd: '2026-12-09T00:00:00Z' }], now)).toBe(
+      false,
+    )
+    expect(isPremium([{ status: 'active', currentPeriodEnd: 'no es una fecha' }], now)).toBe(false)
+  })
+
   it('no toca las filas que recibe', () => {
     const rows = [row('active', at(DAY))]
     const copy = structuredClone(rows)

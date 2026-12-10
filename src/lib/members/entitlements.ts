@@ -22,18 +22,21 @@ export const PAST_DUE_GRACE_MS = 3 * 24 * 60 * 60 * 1000
 
 export type Entitlement = {
   status: EntitlementStatus
-  currentPeriodEnd: Date | null
+  // Drizzle entrega un Date, pero una fila leída con SQL crudo o JSON llega como texto ISO.
+  currentPeriodEnd: Date | string | null
 }
 
 function grantsAccess({ status, currentPeriodEnd }: Entitlement, now: number): boolean {
-  const end = currentPeriodEnd?.getTime()
+  if (currentPeriodEnd === null) return status === 'active'
+  const end = new Date(currentPeriodEnd).getTime()
+  // Una fecha de fin ilegible no da acceso: mejor cerrar que lanzar un error o conceder para siempre.
+  if (Number.isNaN(end)) return false
   switch (status) {
     case 'active':
-      return end === undefined || now < end
     case 'canceled':
-      return end !== undefined && now < end
+      return now < end
     case 'past_due':
-      return end !== undefined && now < end + PAST_DUE_GRACE_MS
+      return now < end + PAST_DUE_GRACE_MS
     case 'revoked':
       return false
   }
