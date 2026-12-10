@@ -1,6 +1,7 @@
 // Los pasos de una checklist en el panel, leídos del estado del formulario de Payload (un
 // campo por ruta, «steps.0.zone»): el esquema que los reordena (A-18). Sin React: lo usa
 // src/components/admin/StepOutline.tsx.
+import { perFormState } from './per-form-state'
 import { stepRowLabel } from './row-labels'
 
 type FormFields = Record<string, { value?: unknown } | undefined>
@@ -63,8 +64,11 @@ export function outlineRows(fields: FormFields): OutlineRow[] {
 /**
  * Lo que pinta el esquema, como texto: el componente se suscribe a esto y no a todo el
  * formulario, así que solo se vuelve a pintar si cambia un paso, no con cada tecla en otro campo.
+ * Se calcula una vez por estado del formulario.
  */
-export const outlineSignature = (fields: FormFields) => JSON.stringify(outlineRows(fields))
+export const outlineSignature = perFormState((fields: FormFields) =>
+  JSON.stringify(outlineRows(fields)),
+)
 
 /** El aviso de un paso movido, mientras el esquema siga como lo dejó ese movimiento. */
 export const liveStatus = (

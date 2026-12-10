@@ -1,6 +1,7 @@
 // Lo que enseña «Así se verá» de un paso, leído del estado del formulario de Payload (un campo
 // por ruta, «steps.2.segments.0.text»). Sin React: lo usa StepPreview.tsx. Solo lee lo que ya
 // está en el formulario; no pide nada a la red.
+import { perFormState } from '@/lib/admin/per-form-state'
 import { relationId } from '@/lib/admin/row-labels'
 import { checklistStrings } from '@/lib/checklists/strings'
 
@@ -43,8 +44,11 @@ type Raw = {
   quests: Map<number, Record<string, unknown>>
 }
 
-/** Los pasos del formulario en una pasada: lo que se pinta de uno y lo que lo cierra en otro. */
-function readSteps(fields: FormFields): Raw[] {
+/**
+ * Los pasos del formulario en una pasada: lo que se pinta de uno y lo que lo cierra en otro. Una
+ * vez por estado del formulario para todas las vistas previas; lo devuelto no se toca.
+ */
+const readSteps = perFormState((fields: FormFields): Raw[] => {
   const count = Number(fields.steps?.value ?? 0)
   if (!Number.isInteger(count) || count <= 0) return []
   const steps: Raw[] = Array.from({ length: count }, () => ({
@@ -71,7 +75,7 @@ function readSteps(fields: FormFields): Raw[] {
     }
   }
   return steps
-}
+})
 
 const inOrder = <T>(map: Map<number, T>) =>
   [...map.entries()].sort(([a], [b]) => a - b).map(([, value]) => value)
