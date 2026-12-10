@@ -83,7 +83,34 @@ const isBoundary = (file: string, src: string) => BOUNDARIES.includes(rel(file, 
 
 function isIsrRoute(file: string, source: string): boolean {
   if (!/^(page|route|layout)\.(ts|tsx)$/.test(path.basename(file))) return false
-  return !/export\s+const\s+dynamic\s*=\s*['"]force-dynamic['"]/.test(source)
+  // Al principio de una línea: un `// export const dynamic = …` comentado no la exime.
+  return !/^export\s+const\s+dynamic\s*=\s*['"]force-dynamic['"]/m.test(source)
+}
+
+/**
+ * Cadenas «root → … → módulo vigilado» del grafo de imports locales desde `root`. Los
+ * límites (BOUNDARIES) no se atraviesan, salvo el propio `root`.
+ */
+function chainsFrom(root: string, src: string): string[] {
+  const chains: string[] = []
+  const seen = new Set<string>([root])
+  const queue: string[][] = [[root]]
+  while (queue.length > 0) {
+    const chain = queue.shift()!
+    const file = chain[chain.length - 1]!
+    if (isForbidden(file, src)) {
+      chains.push(chain.map((f) => rel(f, src)).join(' -> '))
+      continue
+    }
+    if (file !== root && isBoundary(file, src)) continue
+    for (const spec of importsOf(readFileSync(file, 'utf8'))) {
+      const next = resolveLocal(spec, file, src)
+      if (!next || seen.has(next)) continue
+      seen.add(next)
+      queue.push([...chain, next])
+    }
+  }
+  return chains
 }
 
 /** Cadenas «ruta ISR → … → módulo vigilado» que encuentra bajo `src`. */
@@ -93,23 +120,7 @@ export function findIsrViolations(src: string): string[] {
   for (const root of listFiles(frontend)) {
     if (!/\.(ts|tsx)$/.test(root)) continue
     if (!isIsrRoute(root, readFileSync(root, 'utf8'))) continue
-    const seen = new Set<string>([root])
-    const queue: string[][] = [[root]]
-    while (queue.length > 0) {
-      const chain = queue.shift()!
-      const file = chain[chain.length - 1]!
-      if (isForbidden(file, src)) {
-        violations.push(chain.map((f) => rel(f, src)).join(' -> '))
-        continue
-      }
-      if (file !== root && isBoundary(file, src)) continue
-      for (const spec of importsOf(readFileSync(file, 'utf8'))) {
-        const next = resolveLocal(spec, file, src)
-        if (!next || seen.has(next)) continue
-        seen.add(next)
-        queue.push([...chain, next])
-      }
-    }
+    violations.push(...chainsFrom(root, src))
   }
   return violations
 }
@@ -163,6 +174,27 @@ describe('las páginas ISR no leen la sesión del miembro', () => {
       'lib/members/auth.ts': 'export {}\n',
     })
     expect(findIsrViolations(src)).toEqual([])
+  })
+
+  it('un force-dynamic comentado no exime a la ruta', () => {
+    const src = fixture({
+      'app/(frontend)/[slug]/page.tsx':
+        "// export const dynamic = 'force-dynamic'\nimport '@/lib/members/auth'\n",
+      'lib/members/auth.ts': 'export {}\n',
+    })
+    expect(findIsrViolations(src)).toEqual(['app/(frontend)/[slug]/page -> lib/members/auth'])
+  })
+
+  it('los límites no esconden nada: la configuración no llega a los módulos vigilados y schema solo toma entitlements, que no importa nada local', () => {
+    expect(chainsFrom(path.join(SRC, 'payload.config.ts'), SRC)).toEqual([])
+    expect(chainsFrom(path.join(SRC, 'lib/members/schema.ts'), SRC)).toEqual([
+      'lib/members/schema -> lib/members/entitlements',
+    ])
+    const entitlements = path.join(SRC, 'lib/members/entitlements.ts')
+    const local = importsOf(readFileSync(entitlements, 'utf8')).filter((spec) =>
+      resolveLocal(spec, entitlements, SRC),
+    )
+    expect(local).toEqual([])
   })
 
   it('la layout cuenta como ISR y la configuración de Payload es un límite', () => {
