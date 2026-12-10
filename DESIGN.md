@@ -1239,16 +1239,16 @@ Carried over from Dofus Tools reviews, plus what the duffus study ruled out.
 
 ## Open questions
 
-Open, pending Torre, from the accounts prototype (2026-12-07, Account and Premium components; each has a working default in the prototype):
+Answered on 2026-12-10: Torre approved the accounts prototype, so its defaults stand (Account and Premium components):
 
-1. **Preselected duration**: 12 months comes preselected and carries «Mejor precio». Torre may prefer no preselection or the 3-month plan.
-2. **Monthly equivalent**: «≈ X USD al mes» under the 3- and 12-month cards. Keep, drop, or show it for 1 month too.
-3. **Founder copy**: «Quien se suscribe durante el primer mes del lanzamiento conserva este precio mientras no cancele.» Torre owns the wording and the window.
-4. **Minimum age 14**: the sign-up line assumes 14 (Spain); LEGAL-2 confirms it.
-5. **Class symbol per profile**: optional on each character; PROG-2's `member_profile` schema has no class column yet.
-6. **Principal profile**: it cannot be deleted. Confirm, or allow deleting it when another exists.
-7. **Sessions list**: no per-session revoke, only «Cerrar sesión en todos». Confirm, or add one.
-8. **Sign-out clears local progress**: the PROG-7 default, for shared computers. Confirm.
+1. **Preselected duration**: 12 months comes preselected and carries «Mejor precio».
+2. **Monthly equivalent**: «≈ X USD al mes» under the 3- and 12-month cards only.
+3. **Founder copy**: «Quien se suscribe durante el primer mes del lanzamiento conserva este precio mientras no cancele.»
+4. **Minimum age 14**: the sign-up line says 14 (Spain). The terms (LEGAL-2) still confirm it legally.
+5. **Class symbol per profile**: optional on each character, so `member_profile` (PROG-2) carries an optional class.
+6. **Principal profile**: it cannot be deleted.
+7. **Sessions list**: no per-session revoke, only «Cerrar sesión en todos».
+8. **Sign-out clears local progress**: for shared computers (PROG-7).
 
 Answered earlier: the rush's road of Dofus was decided on 2026-11-15 (Dofus checklist, «Rush de todos los Dofus»).
 
