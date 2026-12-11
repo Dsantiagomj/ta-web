@@ -845,6 +845,7 @@
   background: var(--color-raised);
   color: var(--color-ink-2);
   font: 600 0.75rem / 1 var(--font-ui);
+  white-space: nowrap;
 }
 
 .mb-tag--ok {
@@ -982,12 +983,6 @@
   list-style: disc;
 }
 
-.mb-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.625rem;
-}
-
 .mb-sessions {
   display: grid;
   gap: 0.5rem;
@@ -1016,18 +1011,6 @@
 
 .mb-session__main > span {
   color: var(--color-ink-2);
-}
-
-.mb-tag {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.5rem;
-  padding: 0 0.625rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-raised);
-  color: var(--color-ink);
-  font: 600 0.75rem / 1 var(--font-ui);
-  white-space: nowrap;
 }
 
 .mb-dialog {
