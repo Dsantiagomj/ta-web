@@ -8,7 +8,7 @@ import type { getPayload } from 'payload'
 
 import { getMemberAuth } from './auth'
 import { isPremium } from './entitlements'
-import { memberEntitlement } from './schema'
+import { member, memberEntitlement } from './schema'
 
 export type Drizzle = Awaited<ReturnType<typeof getPayload>>['db']['drizzle']
 
@@ -66,13 +66,20 @@ export async function getViewer(headers: Headers, deps: ViewerDeps = {}): Promis
   if (!session) return { signedIn: false }
 
   const db = deps.db ?? (await memberDb())
-  const rows = await db
+  // El miembro y sus derechos en una consulta. Sin la fila del miembro (cuenta borrada, y la
+  // caché de la cookie de sesión aún lo da por dentro unos minutos) es anónimo.
+  const found = await db
     .select({
       status: memberEntitlement.status,
       currentPeriodEnd: memberEntitlement.currentPeriodEnd,
     })
-    .from(memberEntitlement)
-    .where(eq(memberEntitlement.memberId, session.user.id))
+    .from(member)
+    .leftJoin(memberEntitlement, eq(memberEntitlement.memberId, member.id))
+    .where(eq(member.id, session.user.id))
+  if (found.length === 0) return { signedIn: false }
+  const rows = found.flatMap((row) =>
+    row.status === null ? [] : [{ status: row.status, currentPeriodEnd: row.currentPeriodEnd }],
+  )
 
   const premium = isPremium(rows, deps.now ?? new Date())
   return {

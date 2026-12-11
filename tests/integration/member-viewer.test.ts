@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { createMemberAuth } from '@/lib/members/auth'
 import { memberEntitlement } from '@/lib/members/schema'
-import { getViewer } from '@/lib/members/viewer'
+import { getViewer, type ViewerDeps } from '@/lib/members/viewer'
 
 import { startPayload } from './payload'
 
@@ -66,6 +66,23 @@ describe('getViewer', () => {
     const auth = newAuth()
     const headers = new Headers({ cookie: 'ta-session=basura.firma' })
     expect(await getViewer(headers, { auth, db: payload.db.drizzle })).toEqual({
+      signedIn: false,
+    })
+  })
+
+  it('una sesión de un miembro que ya no existe es anónima (caché de cookie tras borrar la cuenta)', async () => {
+    const id = randomUUID()
+    // La caché de la cookie de sesión aún devuelve al miembro durante unos minutos después de
+    // borrar la cuenta: getViewer no debe darlo por dentro si su fila ya no está.
+    const auth = {
+      api: {
+        getSession: async () => ({
+          session: { id: randomUUID(), userId: id },
+          user: { id, name: 'Borrada', email: `borrada-${id}@torrentearcano.test`, image: null },
+        }),
+      },
+    } as unknown as ViewerDeps['auth']
+    expect(await getViewer(new Headers(), { auth, db: payload.db.drizzle })).toEqual({
       signedIn: false,
     })
   })
