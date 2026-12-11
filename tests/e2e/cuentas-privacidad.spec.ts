@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
 import { newClient, signIn } from './fixtures/cuentas-api'
@@ -17,6 +17,14 @@ test('sin sesión, /cuenta/privacidad lleva a /entrar con el destino de vuelta',
   await expect(page).toHaveURL(/\/entrar\?next=%2Fcuenta%2Fprivacidad$/)
 })
 
+const settled = (page: Page) =>
+  page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+      .every((a) => a.playState !== 'running'),
+  )
+
 test('la pestaña enseña la sesión actual y no tiene errores de accesibilidad, ni con el diálogo abierto', async ({
   context,
   page,
@@ -26,14 +34,23 @@ test('la pestaña enseña la sesión actual y no tiene errores de accesibilidad,
   await page.goto(privacidadUrl)
 
   const sessions = page.getByRole('list', { name: 'Sesiones abiertas' })
-  await expect(sessions.getByRole('listitem')).toHaveCount(1)
-  await expect(sessions.getByText('Esta sesión')).toBeVisible()
+  // El enlace de verificación ya abre una sesión y el fixture entra otra vez: puede haber más de
+  // una, pero solo una es esta.
+  await expect(sessions.getByRole('listitem').first()).toBeVisible()
+  await expect(sessions.getByText('Esta sesión')).toHaveCount(1)
   // Cada sesión se cierra con el botón de todos: no hay uno por sesión.
   await expect(sessions.getByRole('button')).toHaveCount(0)
+  // El panel entra con una animación: a medio camino axe mide colores mezclados.
+  await settled(page)
   expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([])
 
   const dialog = await openDeleteDialog(page)
-  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([])
+  await settled(page)
+  // Con el diálogo modal abierto, lo de detrás queda inerte bajo el fondo atenuado (que además
+  // se anima): se mira el diálogo, que es lo que se puede usar.
+  expect(
+    (await new AxeBuilder({ page }).include('.mb-dialog').withTags(WCAG).analyze()).violations,
+  ).toEqual([])
   // Escape cierra el diálogo y el foco vuelve al botón que lo abrió.
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
@@ -61,7 +78,8 @@ test('«Descargar mis datos» baja un JSON con los datos del miembro y ningún s
   }
   expect(data.member.email).toBe(email)
   expect(data.linkedProviders.map((provider) => provider.providerId)).toEqual(['credential'])
-  expect(data.sessions).toHaveLength(1)
+  // La del enlace de verificación y la del fixture.
+  expect(data.sessions.length).toBeGreaterThanOrEqual(1)
   expect(text).not.toMatch(/"(password|token|accessToken|refreshToken|idToken)"/)
   await expect(page.getByText('Archivo descargado.')).toBeVisible()
 })
