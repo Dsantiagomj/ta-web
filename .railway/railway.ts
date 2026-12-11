@@ -105,6 +105,21 @@ export default defineRailway((ctx) => {
       SENTRY_AUTH_TOKEN: preserve(),
       // Firma del webhook de Resend (/api/correo/webhook, OPS-4). Sin ella, la ruta responde 404.
       RESEND_WEBHOOK_SECRET: preserve(),
+      // Cuentas de miembro (cuentas-premium, OPS-1). Se fijan a mano en Railway; sin declararlas
+      // aquí, `railway config apply` las borraría. MEMBERS_ENABLED apaga o enciende las cuentas.
+      BETTER_AUTH_SECRET: preserve(),
+      BETTER_AUTH_URL: preserve(),
+      GOOGLE_CLIENT_ID: preserve(),
+      GOOGLE_CLIENT_SECRET: preserve(),
+      DISCORD_CLIENT_ID: preserve(),
+      DISCORD_CLIENT_SECRET: preserve(),
+      RESEND_API_KEY: preserve(),
+      MEMBER_EMAIL_FROM: preserve(),
+      TURNSTILE_SECRET_KEY: preserve(),
+      TURNSTILE_SITE_KEY: preserve(),
+      EDGE_SECRET: preserve(),
+      MEMBERS_ENABLED: preserve(),
+      MEMBERS_BETA_EMAILS: preserve(),
       ...(dev
         ? {
             // Público pero sin indexar: noindex y robots.txt que prohíbe rastrear.

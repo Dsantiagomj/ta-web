@@ -101,6 +101,20 @@ describe.each(['dev', 'production'])('servicio web en %s', (environment) => {
       'SENTRY_DSN',
       'SENTRY_AUTH_TOKEN',
       'RESEND_WEBHOOK_SECRET',
+      // Cuentas de miembro (cuentas-premium, OPS-1): sin declararlas, un apply las borraría.
+      'BETTER_AUTH_SECRET',
+      'BETTER_AUTH_URL',
+      'GOOGLE_CLIENT_ID',
+      'GOOGLE_CLIENT_SECRET',
+      'DISCORD_CLIENT_ID',
+      'DISCORD_CLIENT_SECRET',
+      'RESEND_API_KEY',
+      'MEMBER_EMAIL_FROM',
+      'TURNSTILE_SECRET_KEY',
+      'TURNSTILE_SITE_KEY',
+      'EDGE_SECRET',
+      'MEMBERS_ENABLED',
+      'MEMBERS_BETA_EMAILS',
     ]) {
       expect(web.variables[name], name).toEqual({ type: 'preserve' })
     }
