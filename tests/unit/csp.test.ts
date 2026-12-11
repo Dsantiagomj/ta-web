@@ -45,7 +45,7 @@ describe('contentSecurityPolicy en producción', () => {
         "default-src 'self'",
         "script-src 'self' 'unsafe-inline'",
         "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' https://media.torrentearcano.com https://api.dofusdb.fr data: blob:",
+        "img-src 'self' https://media.torrentearcano.com https://api.dofusdb.fr https://lh3.googleusercontent.com https://cdn.discordapp.com data: blob:",
         "font-src 'self'",
         "connect-src 'self' https://media.torrentearcano.com https://umami.torrentearcano.com",
         "frame-src 'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com",
@@ -90,7 +90,7 @@ describe('contentSecurityPolicy en producción', () => {
   // El buscador de objetos del panel enseña el icono de DofusDB de lo que aún no está en Media.
   it('las imágenes: propias, los medios, los iconos de DofusDB, data: y blob: (subidas del panel)', () => {
     expect(map.get('img-src')).toBe(
-      "'self' https://media.torrentearcano.com https://api.dofusdb.fr data: blob:",
+      "'self' https://media.torrentearcano.com https://api.dofusdb.fr https://lh3.googleusercontent.com https://cdn.discordapp.com data: blob:",
     )
   })
 
@@ -234,13 +234,19 @@ describe('contentSecurityPolicy según el entorno', () => {
     expect(directives(policy).get('report-uri')).toContain('sentry_release=a+b%3Bc')
   })
 
+  it('las imágenes: las fotos de perfil de Google y de Discord (entrar con ellos)', () => {
+    const img = (directives(contentSecurityPolicy(PRODUCTION)).get('img-src') ?? '').split(' ')
+    expect(img).toContain('https://lh3.googleusercontent.com')
+    expect(img).toContain('https://cdn.discordapp.com')
+  })
+
   it('las imágenes: el dominio de MEDIA_BASE_URL, solo el origen', () => {
     const withPath = contentSecurityPolicy({
       ...PRODUCTION,
       MEDIA_BASE_URL: 'https://cdn.example.com/media/',
     })
     expect(directives(withPath).get('img-src')).toBe(
-      "'self' https://cdn.example.com https://api.dofusdb.fr data: blob:",
+      "'self' https://cdn.example.com https://api.dofusdb.fr https://lh3.googleusercontent.com https://cdn.discordapp.com data: blob:",
     )
   })
 
@@ -268,7 +274,9 @@ describe('contentSecurityPolicy según el entorno', () => {
       expect(
         directives(contentSecurityPolicy({ ...PRODUCTION, MEDIA_BASE_URL })).get('img-src'),
         String(MEDIA_BASE_URL),
-      ).toBe("'self' https://api.dofusdb.fr data: blob:")
+      ).toBe(
+        "'self' https://api.dofusdb.fr https://lh3.googleusercontent.com https://cdn.discordapp.com data: blob:",
+      )
     }
   })
 

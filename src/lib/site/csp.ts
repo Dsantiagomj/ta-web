@@ -91,6 +91,8 @@ function sentryReportUri(env: Env): string | undefined {
 // (src/lib/dofusdb/game-images.ts).
 const DOFUSDB_IMAGES = 'https://api.dofusdb.fr'
 
+// Las fotos de perfil que Google y Discord devuelven al entrar con ellos (cuentas, UX-3).
+const AVATAR_ORIGINS = ['https://lh3.googleusercontent.com', 'https://cdn.discordapp.com']
 const TURNSTILE = 'https://challenges.cloudflare.com'
 
 /**
@@ -122,7 +124,10 @@ export function contentSecurityPolicy(env: Env, pathname = ''): string {
       ],
     ],
     ['style-src', [SELF, "'unsafe-inline'"]],
-    ['img-src', [SELF, ...(media ? [media] : []), DOFUSDB_IMAGES, 'data:', 'blob:']],
+    [
+      'img-src',
+      [SELF, ...(media ? [media] : []), DOFUSDB_IMAGES, ...AVATAR_ORIGINS, 'data:', 'blob:'],
+    ],
     ['font-src', [SELF]],
     [
       'connect-src',
