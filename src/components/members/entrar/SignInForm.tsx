@@ -1,0 +1,131 @@
+'use client'
+
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useRef, useState, type FormEvent } from 'react'
+
+import { authStrings } from '@/lib/members/client/auth-strings'
+
+import { postAuth, type Provider } from './entrar-api'
+import { entrarStrings as s } from './entrar-strings'
+import { Field, FormAlert, PasswordField, StatusNote, focusFirstInvalid } from './fields'
+import { ENTRAR, withNext } from './links'
+import { rememberEmail } from './pending-email'
+import { Providers } from './providers'
+import { currentPasswordError, emailError } from './validation'
+
+export type SignInNotice = 'protected' | 'verified' | 'link' | 'provider' | null
+
+interface SignInFormProps {
+  /** A dónde se vuelve tras entrar; ya pasó por `safeNextPath`. */
+  next: string
+  /** Si el visitante trajo un `?next=`: se conserva en los enlaces a las otras pantallas. */
+  hasNext: boolean
+  providers: readonly Provider[]
+  /** Lo que la URL cuenta: viene de una página protegida, acaba de verificar, un enlace roto. */
+  notice: SignInNotice
+  beta: boolean
+}
+
+type Errors = { email?: string; password?: string }
+
+export function SignInForm({ next, hasNext, providers, notice, beta }: SignInFormProps) {
+  const router = useRouter()
+  const form = useRef<HTMLFormElement>(null)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [errors, setErrors] = useState<Errors>({})
+  const [failure, setFailure] = useState<string>()
+  const [pending, setPending] = useState(false)
+  const carried = hasNext ? next : undefined
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    if (pending) return
+    const found = { email: emailError(email), password: currentPasswordError(password) }
+    setErrors(found)
+    setFailure(undefined)
+    if (found.email || found.password) {
+      focusFirstInvalid(form.current)
+      return
+    }
+    setPending(true)
+    const result = await postAuth('/sign-in/email', { email: email.trim(), password })
+    if (result.ok) {
+      // Recarga entera: la cabecera y las páginas leen la sesión nueva.
+      window.location.assign(next)
+      return
+    }
+    if (result.status === 403 && result.code === 'EMAIL_NOT_VERIFIED') {
+      // Better Auth ya mandó un enlace nuevo (`sendOnSignIn`): se sigue en «Revisa tu correo».
+      rememberEmail(email.trim())
+      router.push(withNext(ENTRAR.checkEmail, carried))
+      return
+    }
+    const beta401 = beta && result.code === 'INVALID_EMAIL_OR_PASSWORD'
+    setFailure(beta401 ? result.message + authStrings.betaSuffix : result.message)
+    setPending(false)
+  }
+
+  return (
+    <>
+      <header className="mb-head">
+        <p className="mb-eyebrow">{s.eyebrow}</p>
+        <h1 className="mb-title" tabIndex={-1}>
+          {s.signIn.title}
+        </h1>
+        <p className="mb-lead">{s.signIn.lead}</p>
+      </header>
+      {notice === 'protected' ? <StatusNote>{s.protectedNotice}</StatusNote> : null}
+      {notice === 'verified' ? <StatusNote>{s.verifiedNotice}</StatusNote> : null}
+      {notice === 'link' ? <FormAlert message={authStrings.invalidToken} /> : null}
+      {notice === 'provider' ? (
+        <FormAlert message={s.providerFailed + (beta ? authStrings.betaSuffix : '')} />
+      ) : null}
+      <Providers providers={providers} next={next} />
+      <form ref={form} className="mb-form" noValidate onSubmit={(event) => void submit(event)}>
+        {failure ? <FormAlert message={failure} /> : null}
+        <Field
+          id="entrar-email"
+          label={s.email}
+          name="email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          placeholder={s.emailPlaceholder}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          error={errors.email}
+        />
+        <PasswordField
+          id="entrar-password"
+          label={s.password}
+          name="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          error={errors.password}
+        />
+        <p className="mb-small">
+          <Link className="mb-link" href={withNext(ENTRAR.reset, carried)}>
+            {s.signIn.forgot}
+          </Link>
+        </p>
+        <button
+          type="submit"
+          className="mb-btn mb-btn--primary mb-btn--block"
+          disabled={pending}
+          aria-busy={pending}
+        >
+          {pending ? s.signIn.pending : s.signIn.submit}
+        </button>
+      </form>
+      <p className="mb-alt">
+        {s.signIn.noAccount}{' '}
+        <Link className="mb-link" href={withNext(ENTRAR.signUp, carried)}>
+          {s.signIn.createOne}
+        </Link>
+      </p>
+    </>
+  )
+}

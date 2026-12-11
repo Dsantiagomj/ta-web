@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest'
+
+import { entrarStrings as s } from '@/components/members/entrar/entrar-strings'
+import {
+  configuredProviders,
+  parseNext,
+  turnstileSiteKey,
+} from '@/components/members/entrar/entrar-server'
+import {
+  currentPasswordError,
+  emailError,
+  meetsLength,
+  newPasswordError,
+  repeatError,
+  splitLead,
+} from '@/components/members/entrar/validation'
+import { authStrings } from '@/lib/members/client/auth-strings'
+
+// UX-3: lo que las pantallas de /entrar comprueban antes de pedir nada al servidor, y lo que
+// el servidor decide por ellas (proveedores, clave de Turnstile, a dónde volver).
+describe('emailError', () => {
+  it('pide el correo, no acepta lo que no lo parece y deja pasar uno bueno con espacios', () => {
+    expect(emailError('')).toBe(s.errors.emailRequired)
+    expect(emailError('   ')).toBe(s.errors.emailRequired)
+    for (const bad of ['ana', 'ana@', 'ana@ejemplo', '@ejemplo.com', 'a na@ejemplo.com']) {
+      expect(emailError(bad), bad).toBe(authStrings.invalidEmail)
+    }
+    expect(emailError(' ana@ejemplo.com ')).toBeUndefined()
+    expect(emailError('ana+beta@sub.ejemplo.co')).toBeUndefined()
+  })
+})
+
+describe('contraseñas', () => {
+  it('al entrar solo se pide algo: una cuenta de antes puede tener una clave corta', () => {
+    expect(currentPasswordError('')).toBe(s.errors.passwordRequired)
+    expect(currentPasswordError('corta')).toBeUndefined()
+  })
+
+  it('la nueva pide 10 caracteres, como el servidor (minPasswordLength)', () => {
+    expect(newPasswordError('')).toBe(s.errors.passwordRequired)
+    expect(newPasswordError('a'.repeat(9))).toBe(s.errors.passwordShort)
+    expect(newPasswordError('a'.repeat(10))).toBeUndefined()
+    expect(meetsLength('a'.repeat(9))).toBe(false)
+    expect(meetsLength('a'.repeat(10))).toBe(true)
+  })
+
+  it('repetirla: pide la segunda y dice cuando no coincide', () => {
+    expect(repeatError('una-clave-larga', '')).toBe(s.errors.repeatRequired)
+    expect(repeatError('una-clave-larga', 'otra-clave-larga')).toBe(s.errors.repeatMismatch)
+    expect(repeatError('una-clave-larga', 'una-clave-larga')).toBeUndefined()
+  })
+})
+
+describe('splitLead', () => {
+  it('la primera frase va en negrita y el resto es lo que se puede probar', () => {
+    expect(splitLead(authStrings.invalidCredentials)).toEqual({
+      lead: 'No hemos podido entrar.',
+      rest: 'El correo o la contraseña no coinciden; revísalos e inténtalo otra vez.',
+    })
+    expect(splitLead('Una sola frase.')).toEqual({ lead: 'Una sola frase.', rest: '' })
+    expect(splitLead('Sin punto final')).toEqual({ lead: 'Sin punto final', rest: '' })
+  })
+})
+
+describe('mensajes de error de /api/auth', () => {
+  it('el rechazo de términos tiene su texto, sin cifras y sin tecnicismos', () => {
+    expect(authStrings.termsNotAccepted).toMatch(/términos y la política de privacidad/)
+    expect(authStrings.betaSuffix).toMatch(/beta cerrada/)
+  })
+})
+
+describe('decisiones del servidor', () => {
+  it('parseNext: solo una ruta del sitio; sin ella, /cuenta y sin `hasNext`', () => {
+    expect(parseNext('/cuenta/perfil')).toEqual({
+      next: '/cuenta/perfil',
+      hasNext: true,
+      raw: '/cuenta/perfil',
+    })
+    for (const bad of [
+      undefined,
+      '',
+      '//otro.example',
+      'https://otro.example',
+      '/entrar',
+      '/\\x',
+    ]) {
+      expect(parseNext(bad).next, String(bad)).toBe('/cuenta')
+      expect(parseNext(bad).hasNext, String(bad)).toBe(false)
+    }
+    expect(parseNext(['/premium', '/otra']).next).toBe('/premium')
+  })
+
+  it('solo hay botón de un proveedor con su id y su secreto', () => {
+    expect(configuredProviders({})).toEqual([])
+    expect(configuredProviders({ GOOGLE_CLIENT_ID: 'a' })).toEqual([])
+    expect(configuredProviders({ GOOGLE_CLIENT_ID: 'a', GOOGLE_CLIENT_SECRET: 'b' })).toEqual([
+      'google',
+    ])
+    expect(
+      configuredProviders({
+        DISCORD_CLIENT_ID: 'c',
+        DISCORD_CLIENT_SECRET: 'd',
+        GOOGLE_CLIENT_ID: 'a',
+        GOOGLE_CLIENT_SECRET: 'b',
+      }),
+    ).toEqual(['google', 'discord'])
+  })
+
+  it('la clave de Turnstile sale del entorno del proceso y vacía es ninguna', () => {
+    expect(turnstileSiteKey({})).toBeUndefined()
+    expect(turnstileSiteKey({ NEXT_PUBLIC_TURNSTILE_SITE_KEY: '  ' })).toBeUndefined()
+    expect(turnstileSiteKey({ NEXT_PUBLIC_TURNSTILE_SITE_KEY: ' 1x00AA ' })).toBe('1x00AA')
+  })
+})

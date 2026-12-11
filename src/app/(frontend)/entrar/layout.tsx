@@ -14,16 +14,11 @@ export const metadata: Metadata = {
 }
 
 /**
- * El marco de /entrar: la columna del formulario (27rem como máximo) y, desde 64rem, la
- * columna del arte a su lado. Las pantallas de entrar, registro, verificar y recuperar
- * pintan solo su columna.
+ * La guarda de /entrar: 404 con las cuentas apagadas, sin indexar y siempre dinámica. El
+ * marco de cada pantalla (la columna del formulario y, a veces, la del arte) lo pinta
+ * `AuthFrame`: no todas llevan arte.
  */
 export default function EntrarLayout({ children }: { children: ReactNode }) {
   if (!membersEnabled(process.env)) notFound()
-  return (
-    <main className="mb-auth">
-      <div className="mb-auth__col">{children}</div>
-      <div className="mb-auth__art" aria-hidden="true" />
-    </main>
-  )
+  return children
 }

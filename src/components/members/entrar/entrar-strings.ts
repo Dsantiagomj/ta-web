@@ -1,0 +1,120 @@
+// Los textos de las pantallas de /entrar (DESIGN.md, Account and Premium components). Los de
+// los errores de /api/auth/* viven en src/lib/members/client/auth-strings.ts. «Tú», frases
+// cortas, sin cifras de guías ni promesas de lo que aún no existe.
+export const entrarStrings = {
+  eyebrow: 'Tu cuenta',
+  email: 'Correo',
+  emailPlaceholder: 'tucorreo@ejemplo.com',
+  password: 'Contraseña',
+  repeatPassword: 'Repite la contraseña',
+  show: 'Mostrar',
+  hide: 'Ocultar',
+  orWithEmail: 'o con tu correo',
+  rule: 'Al menos 10 caracteres',
+  ruleMissing: ' (te faltan)',
+  checkingHuman: 'Comprobando que eres una persona…',
+  protectedNotice: 'Entra para ver tu cuenta.',
+  verifiedNotice: 'Tu correo está verificado. Ya puedes entrar.',
+  providerFailed:
+    'No hemos podido entrar con ese servicio. Inténtalo otra vez o usa tu correo y tu contraseña.',
+  betaNotice:
+    'Estamos en una beta cerrada: solo pueden crear cuenta y entrar las personas invitadas.',
+  google: 'Continuar con Google',
+  discord: 'Continuar con Discord',
+  providersLabel: 'Continuar con otro servicio',
+
+  signIn: {
+    title: 'Entrar',
+    lead: 'Guarda tu progreso y llévalo a cualquier navegador. Todo lo que ya usas sigue siendo gratis.',
+    submit: 'Entrar',
+    pending: 'Entrando…',
+    forgot: '¿Olvidaste tu contraseña?',
+    noAccount: '¿Aún no tienes cuenta?',
+    createOne: 'Crea una',
+    alertLead: 'No hemos podido entrar.',
+  },
+  signUp: {
+    title: 'Crear cuenta',
+    lead: 'Es gratis. Con ella guardas tu progreso fuera de este navegador.',
+    submit: 'Crear cuenta',
+    pending: 'Creando tu cuenta…',
+    haveAccount: '¿Ya tienes cuenta?',
+    enter: 'Entra',
+    // El nombre que se ve hasta que lo cambia en su perfil: nunca sale del correo.
+    defaultName: 'Miembro',
+  },
+  art: {
+    signIn: {
+      alt: 'Torre, que te da la bienvenida',
+      title: 'Tu progreso te sigue',
+      lines: [
+        'Marca una misión en el ordenador y sigue desde el móvil.',
+        'Si ya tienes progreso en este navegador, te dejamos traerlo.',
+        'Las guías y las checklists siguen abiertas para todos.',
+      ],
+    },
+    signUp: {
+      alt: 'Torre',
+      title: 'Gratis, sin cambiar nada',
+      lines: [
+        'Tu cuenta gratis guarda el progreso de un personaje.',
+        'Nunca te pedimos la contraseña de Dofus.',
+        'Puedes borrar tu cuenta cuando quieras.',
+      ],
+    },
+    label: 'Qué te da tener cuenta',
+  },
+
+  checkEmail: {
+    eyebrow: 'Un paso más',
+    title: 'Revisa tu correo',
+    sentTo: 'Te hemos enviado un enlace a ',
+    open: '. Ábrelo para activar tu cuenta.',
+    noAddress: 'Te hemos enviado un enlace para activar tu cuenta. Ábrelo desde tu correo.',
+    spam: 'Si no lo ves, mira en la carpeta de spam.',
+    betaWait:
+      'Si tu correo está en la lista de la beta, el mensaje llega en unos minutos. Si no, no recibirás nada.',
+    resend: 'Reenviar el correo',
+    resending: 'Reenviando…',
+    resent: 'Listo. Te hemos enviado otro correo.',
+    resendIn: (seconds: number) =>
+      `(en ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')})`,
+    another: 'Usar otro correo',
+  },
+
+  reset: {
+    title: 'Recuperar contraseña',
+    lead: 'Escribe tu correo y te enviamos un enlace para elegir otra contraseña.',
+    submit: 'Enviar el enlace',
+    pending: 'Enviando…',
+    back: 'Volver a entrar',
+    sentTitle: 'Revisa tu correo',
+    sentBefore: 'Si hay una cuenta con ',
+    sentAfter: ', te hemos enviado un enlace para elegir otra contraseña.',
+  },
+
+  newPassword: {
+    title: 'Nueva contraseña',
+    lead: 'Elige una contraseña que no uses en otro sitio. Al guardarla cerramos tus sesiones en los demás dispositivos.',
+    field: 'Contraseña nueva',
+    submit: 'Guardar contraseña',
+    pending: 'Guardando…',
+    doneTitle: 'Contraseña cambiada',
+    doneLead:
+      'Ya puedes entrar con la nueva. Hemos cerrado tus sesiones en los demás dispositivos, por seguridad.',
+    enter: 'Entrar',
+    expiredTitle: 'Este enlace ya no sirve',
+    expiredLead: 'Ha caducado o ya lo usaste. Pide uno nuevo y te lo enviamos otra vez.',
+    askAgain: 'Pedir un enlace nuevo',
+    backToSignIn: 'Volver a entrar',
+  },
+
+  errors: {
+    emailRequired: 'Escribe tu correo.',
+    passwordRequired: 'Escribe tu contraseña.',
+    passwordShort: 'Usa al menos 10 caracteres.',
+    repeatRequired: 'Repite la contraseña.',
+    repeatMismatch: 'Las contraseñas no coinciden. Escríbela igual en las dos casillas.',
+    termsRequired: 'Marca la casilla para crear tu cuenta.',
+  },
+} as const

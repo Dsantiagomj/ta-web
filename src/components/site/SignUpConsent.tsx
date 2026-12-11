@@ -1,3 +1,5 @@
+import type { ChangeEvent } from 'react'
+
 import { accountStrings as s } from './account-strings'
 import { NEW_TAB, NewTabNote } from './NewTab'
 
@@ -5,6 +7,11 @@ interface SignUpConsentProps {
   privacyHref: string
   /** Sin página de términos todavía (LEGAL-2), «los términos» va sin enlace. */
   termsHref: string | null
+  /** Con `onChange` la casilla la gobierna el formulario (React); sin él, el navegador. */
+  checked?: boolean
+  onChange?: (checked: boolean) => void
+  /** El error de la casilla, bajo la línea y enlazado con ella. */
+  error?: string
 }
 
 /**
@@ -12,28 +19,55 @@ interface SignUpConsentProps {
  * Sin estado propio: el formulario la envía como `acceptTerms` y el navegador no deja
  * enviarlo sin marcarla. Los enlaces abren en una pestaña nueva para no perder lo escrito.
  */
-export function SignUpConsent({ privacyHref, termsHref }: SignUpConsentProps) {
+export function SignUpConsent({
+  privacyHref,
+  termsHref,
+  checked,
+  onChange,
+  error,
+}: SignUpConsentProps) {
   const c = s.consent
+  const controlled = onChange
+    ? {
+        checked: checked ?? false,
+        onChange: (e: ChangeEvent<HTMLInputElement>) => onChange(e.target.checked),
+      }
+    : {}
   return (
-    <label className="signup-consent">
-      <input type="checkbox" name="acceptTerms" required />
-      <span>
-        {c.before}
-        {termsHref ? (
-          <a href={termsHref} {...NEW_TAB}>
-            {c.terms}
+    <>
+      <label className="signup-consent mb-check">
+        <input
+          type="checkbox"
+          name="acceptTerms"
+          id="acceptTerms"
+          required
+          {...controlled}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? 'acceptTerms-error' : undefined}
+        />
+        <span>
+          {c.before}
+          {termsHref ? (
+            <a href={termsHref} {...NEW_TAB}>
+              {c.terms}
+              <NewTabNote />
+            </a>
+          ) : (
+            c.terms
+          )}
+          {c.between}
+          <a href={privacyHref} {...NEW_TAB}>
+            {c.privacy}
             <NewTabNote />
           </a>
-        ) : (
-          c.terms
-        )}
-        {c.between}
-        <a href={privacyHref} {...NEW_TAB}>
-          {c.privacy}
-          <NewTabNote />
-        </a>
-        {c.after}
-      </span>
-    </label>
+          {c.after}
+        </span>
+      </label>
+      {error ? (
+        <p id="acceptTerms-error" className="mb-field__error" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </>
   )
 }
