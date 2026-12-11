@@ -1,12 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { redirect, getAccount } = vi.hoisted(() => ({
+const { redirect, notFound, getAccount } = vi.hoisted(() => ({
   redirect: vi.fn((to: string) => {
     throw new Error(`REDIRECT ${to}`)
   }),
+  notFound: vi.fn(() => {
+    throw new Error('NOT_FOUND')
+  }),
   getAccount: vi.fn(),
 }))
-vi.mock('next/navigation', () => ({ redirect }))
+vi.mock('next/navigation', () => ({ redirect, notFound }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 vi.mock('@/lib/members/account', () => ({ getAccount }))
 
@@ -17,6 +20,22 @@ const signedIn = { signedIn: true, name: 'Mariana', email: 'm@x.co' }
 beforeEach(() => {
   redirect.mockClear()
   getAccount.mockReset()
+  vi.unstubAllEnvs()
+  vi.stubEnv('MEMBERS_ENABLED', '1')
+})
+
+describe('con las cuentas apagadas', () => {
+  it('requireMember responde 404 sin leer la sesión', async () => {
+    vi.stubEnv('MEMBERS_ENABLED', '')
+    await expect(requireMember('/cuenta')).rejects.toThrow('NOT_FOUND')
+    expect(getAccount).not.toHaveBeenCalled()
+  })
+
+  it('redirectIfSignedIn responde 404 sin leer la sesión', async () => {
+    vi.stubEnv('MEMBERS_ENABLED', '')
+    await expect(redirectIfSignedIn('/cuenta')).rejects.toThrow('NOT_FOUND')
+    expect(getAccount).not.toHaveBeenCalled()
+  })
 })
 
 describe('requireMember', () => {

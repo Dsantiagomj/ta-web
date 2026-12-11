@@ -18,6 +18,8 @@ export function safeNextPath(value: string | null | undefined, fallback = DEFAUL
   } catch {
     return fallback
   }
+  // Controles escritos con %0A, %09…: quien decodifique el destino más tarde los vería crudos.
+  if (/[\u0000-\u001f\u007f]/.test(decoded)) return fallback
   // `//host` y `/\host` (también escritos con %2F o %5C) son del origen que se escriba después.
   if (decoded.startsWith('//') || /^\/[\\/]/.test(decoded) || decoded.includes('\\'))
     return fallback

@@ -22,6 +22,10 @@ describe('safeNextPath', () => {
     '/a\nb',
     '/a\tb',
     '/ //evil.example',
+    '/%0A/evil.example',
+    '/%09/evil.example',
+    '/%0d%0a/evil.example',
+    '/a%7Fb',
   ])('rechaza %j y vuelve al destino por defecto', (value) => {
     expect(safeNextPath(value as string | null | undefined)).toBe('/cuenta')
   })
