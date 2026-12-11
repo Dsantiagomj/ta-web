@@ -7,6 +7,7 @@ import {
   GOOD_PASSWORD,
   ORIGIN,
   authFor,
+  cookieFrom,
   fakeNetwork,
   follow,
   freshEmail,
@@ -238,6 +239,25 @@ describe('entrar con correo y clave', () => {
     expect(known).toEqual(unknown)
     expect(known).toEqual(wrongPassword)
     expect(await sessionCount(older)).toBe(0)
+  })
+
+  it('el enlace de verificación de un miembro fuera de la lista vuelve a /entrar con BETA_CLOSED, sin sesión', async () => {
+    const email = freshEmail()
+    await postJson(open(), '/sign-up/email', {
+      email,
+      password: GOOD_PASSWORD,
+      name: 'Miembro',
+      acceptTerms: true,
+      callbackURL: '/entrar?verificado=1',
+    })
+    const [verification] = mail.to(email, 'verification')
+    const response = await follow(beta(listed), verification!.url)
+    expect(response.status).toBe(302)
+    const to = redirectOf(response)!
+    expect(to.pathname).toBe('/entrar')
+    expect(to.searchParams.get('error')).toBe('BETA_CLOSED')
+    expect(cookieFrom(response, 'ta-session')).toBeUndefined()
+    expect(await sessionCount(email)).toBe(0)
   })
 
   it('el rechazo se parece al de un correo de la lista que no existe', async () => {

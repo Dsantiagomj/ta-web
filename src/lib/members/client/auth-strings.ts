@@ -14,6 +14,8 @@ export const authStrings = {
   termsNotAccepted:
     'Para crear tu cuenta marca que aceptas los términos y la política de privacidad.',
   betaSuffix: ' Estamos en una beta cerrada: solo entran las personas invitadas.',
+  betaClosed:
+    'Tu correo está verificado, pero ahora mismo solo entran las personas invitadas a la beta cerrada.',
   invalidToken: 'Este enlace ya no sirve. Pide uno nuevo y ábrelo antes de que caduque.',
   captchaFailed:
     'No hemos podido comprobar que eres una persona. Recarga la página e inténtalo otra vez.',

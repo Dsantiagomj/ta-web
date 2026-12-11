@@ -3,7 +3,7 @@
 // rechazo es el mismo exista o no una cuenta con ese correo: nada aquí delata a un miembro
 // (docs/legacy/security.md, «Beta allowlist» y «Account enumeration»).
 import type { BetterAuthPlugin } from 'better-auth'
-import { APIError, createAuthMiddleware } from 'better-auth/api'
+import { APIError, createAuthMiddleware, isAPIError } from 'better-auth/api'
 import { buildSyntheticUserOutput, parseUserOutput } from 'better-auth/db'
 
 import { betaAllows, membersMode } from './flags'
@@ -15,6 +15,9 @@ const WRONG_CREDENTIALS = {
   message: 'Invalid email or password',
   code: 'INVALID_EMAIL_OR_PASSWORD',
 }
+
+/** A dónde vuelve quien abre un enlace de verificación sin estar en la lista (pantalla de /entrar). */
+const BETA_CLOSED_URL = '/entrar?error=BETA_CLOSED'
 
 // Los errores que Better Auth da antes de mirar si el correo existe (BASE_ERROR_CODES).
 const INVALID_EMAIL = { code: 'INVALID_EMAIL', message: 'Invalid email' }
@@ -129,6 +132,18 @@ export function memberBeta(env: Env): BetterAuthPlugin {
         },
       ],
       after: [
+        {
+          // Un miembro anterior a la lista (o que la lista dejó fuera) abre su enlace de
+          // verificación: `autoSignInAfterVerification` pide una sesión y el gancho de la beta
+          // la rechaza, y Better Auth responde 500. Vuelve a /entrar con el motivo, sin sesión.
+          matcher: (context) => context.path === '/verify-email',
+          handler: createAuthMiddleware(async (ctx) => {
+            const returned = ctx.context.returned
+            if (!isAPIError(returned) || returned.body?.code !== 'FAILED_TO_CREATE_SESSION') return
+            if (membersMode(env) !== 'beta') return
+            return new Response(null, { status: 302, headers: { location: BETA_CLOSED_URL } })
+          }),
+        },
         {
           matcher: (context) => context.path === '/get-session',
           handler: createAuthMiddleware(async (ctx) => {
