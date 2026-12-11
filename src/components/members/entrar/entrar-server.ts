@@ -49,12 +49,11 @@ export function parseNext(value: SearchValue): { next: string; hasNext: boolean;
   return { next: safe || '/cuenta', hasNext: safe !== '', raw }
 }
 
-/** Lo que la URL cuenta al llegar: de dónde viene el visitante o qué pasó con un enlace. */
-export function noticeOf(
-  hasNext: boolean,
-  verified: string | undefined,
-  error: string | undefined,
-): SignInNotice {
+/**
+ * Lo que la URL cuenta al llegar: qué pasó con un enlace o con un proveedor. Venir de una
+ * página protegida (`?next=`) no pide aviso: el título «Entrar» ya lo dice.
+ */
+export function noticeOf(verified: string | undefined, error: string | undefined): SignInNotice {
   if (error) {
     if (error === 'BETA_CLOSED') return 'beta'
     // El correo del proveedor ya es de un miembro que entra de otra forma, y solo Google se
@@ -66,5 +65,5 @@ export function noticeOf(
     return error === 'INVALID_TOKEN' || error === 'TOKEN_EXPIRED' ? 'link' : 'provider'
   }
   if (verified) return 'verified'
-  return hasNext ? 'protected' : null
+  return null
 }

@@ -14,7 +14,7 @@ import { rememberEmail } from './pending-email'
 import { LastUsed, Providers } from './providers'
 import { currentPasswordError, emailError } from './validation'
 
-export type SignInNotice = 'protected' | 'verified' | 'link' | 'provider' | 'linked' | 'beta' | null
+export type SignInNotice = 'verified' | 'link' | 'provider' | 'linked' | 'beta' | null
 
 interface SignInFormProps {
   /** A dónde se vuelve tras entrar; ya pasó por `safeNextPath`. */
@@ -22,7 +22,7 @@ interface SignInFormProps {
   /** Si el visitante trajo un `?next=`: se conserva en los enlaces a las otras pantallas. */
   hasNext: boolean
   providers: readonly Provider[]
-  /** Lo que la URL cuenta: viene de una página protegida, acaba de verificar, un enlace roto. */
+  /** Lo que la URL cuenta: acaba de verificar, un enlace roto, un proveedor que falló. */
   notice: SignInNotice
   beta: boolean
   privacyHref: string
@@ -89,7 +89,6 @@ export function SignInForm({
         </h1>
         <p className="mb-lead">{s.signIn.lead}</p>
       </header>
-      {notice === 'protected' ? <StatusNote>{s.protectedNotice}</StatusNote> : null}
       {notice === 'verified' ? <StatusNote>{s.verifiedNotice}</StatusNote> : null}
       {notice === 'beta' ? <FormAlert message={authStrings.betaClosed} /> : null}
       {notice === 'link' ? <FormAlert message={authStrings.invalidToken} /> : null}
