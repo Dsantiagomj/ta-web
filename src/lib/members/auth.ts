@@ -136,6 +136,49 @@ function memberTerms(): BetterAuthPlugin {
   }
 }
 
+/** El rechazo de un nombre que no vale; `auth-strings.ts` traduce el código. */
+const INVALID_NAME = { code: 'INVALID_NAME', message: 'Invalid name' }
+const NAME_MAX_LENGTH = 40
+// Controles (U+0000-001F, U+007F-009F) y los de dirección de texto (U+202A-202E, U+2066-2069),
+// que pintan un nombre al revés o se salen de su sitio. Los demás de formato (\p{Cf}) valen
+// dentro de un nombre (el joiner de un emoji compuesto): solo se rechaza el nombre hecho de ellos.
+const NAME_FORBIDDEN = /[\p{Cc}\u202A-\u202E\u2066-\u2069]/u
+const NAME_INVISIBLE_ONLY = /^[\p{Cf}\s]*$/u
+
+/** Si un nombre sirve: con letras a la vista, hasta 40 caracteres y sin controles. */
+function validName(name: string): boolean {
+  const trimmed = name.trim()
+  if (NAME_INVISIBLE_ONLY.test(trimmed)) return false
+  if ([...trimmed].length > NAME_MAX_LENGTH) return false
+  return !NAME_FORBIDDEN.test(trimmed)
+}
+
+/**
+ * El nombre, en el servidor: el límite de 40 caracteres del formulario no frena a quien llama
+ * a la API. Vale en el registro y en `/update-user` (solo si el cuerpo trae `name`; otro tipo
+ * lo rechaza Better Auth). Va antes que la beta, para que un correo de fuera y uno de la lista
+ * reciban el mismo 400.
+ */
+function memberName(): BetterAuthPlugin {
+  return {
+    id: 'member-name',
+    hooks: {
+      before: [
+        {
+          matcher: (context) =>
+            context.path === '/sign-up/email' || context.path === '/update-user',
+          handler: createAuthMiddleware(async (ctx) => {
+            const { name } = (ctx.body ?? {}) as { name?: unknown }
+            if (typeof name === 'string' && !validName(name)) {
+              throw APIError.from('BAD_REQUEST', INVALID_NAME)
+            }
+          }),
+        },
+      ],
+    },
+  }
+}
+
 /** Las opciones que no dependen de la base. */
 export function memberAuthOptions(env: Env) {
   return {
@@ -339,6 +382,7 @@ export function memberAuthPlugins(env: Env): BetterAuthPlugin[] {
   }
   return [
     memberTerms(),
+    memberName(),
     // La beta primero, y solo en la entrada: el registro de un correo fuera de la lista lo
     // responde un `hooks.before`, después de Turnstile, para que pase por el mismo desafío que
     // uno de la lista.

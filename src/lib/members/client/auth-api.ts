@@ -16,6 +16,7 @@ const BY_CODE: Record<string, string> = {
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: authStrings.userExists,
   INVALID_EMAIL: authStrings.invalidEmail,
   INVALID_TOKEN: authStrings.invalidToken,
+  INVALID_NAME: authStrings.invalidName,
   // Complemento del captcha de Better Auth.
   VERIFICATION_FAILED: authStrings.captchaFailed,
   MISSING_RESPONSE: authStrings.captchaFailed,

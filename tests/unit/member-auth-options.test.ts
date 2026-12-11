@@ -113,6 +113,7 @@ describe('memberAuthPlugins', () => {
     // un correo de la lista y uno de fuera.
     expect(ids({ BETTER_AUTH_SECRET: secret, TURNSTILE_SECRET_KEY: 'x' })).toEqual([
       'member-terms',
+      'member-name',
       'member-beta',
       'have-i-been-pwned',
       'captcha',
