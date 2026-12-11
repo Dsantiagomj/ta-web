@@ -1,7 +1,7 @@
 // Los perfiles de un miembro (PROG-4). El progreso cuelga de un perfil; todo miembro nace con
 // el suyo por defecto (hook de auth.ts), y estas funciones cubren al que, por algún motivo, no
 // lo tiene. Solo las importan manejadores de ruta y rutas dinámicas.
-import { and, eq } from '@payloadcms/db-postgres/drizzle'
+import { and, count, eq, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { DEFAULT_PROFILE_NAME } from './auth'
 import { memberProfile } from './schema'
@@ -48,4 +48,76 @@ export async function profileOf(
     .from(memberProfile)
     .where(and(eq(memberProfile.id, profileId), eq(memberProfile.memberId, memberId)))
   return profile ?? null
+}
+
+/**
+ * Cuántos personajes puede tener un miembro (S15). Hoy es 1 para todos; PREM-1 lo subirá para
+ * Premium cuando se retome. Premium está en pausa: nada aquí lee derechos.
+ */
+export const PROFILE_LIMIT = 1
+
+export const PROFILE_NAME_MAX = 40
+
+/**
+ * El nombre limpio (sin espacios a los lados, de 1 a 40 caracteres, sin caracteres de control
+ * ni separadores de línea) o `null` si no vale. Cuenta caracteres Unicode, no unidades UTF-16.
+ */
+export function parseProfileName(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const name = value.trim()
+  const length = [...name].length
+  if (length < 1 || length > PROFILE_NAME_MAX) return null
+  if (/[\p{Cc}\p{Zl}\p{Zp}]/u.test(name)) return null
+  return name
+}
+
+/**
+ * Renombra el personaje. La propiedad va en el WHERE, no en una lectura previa: el de otro
+ * miembro no casa y devuelve `null`, igual que uno que no existe.
+ */
+export async function renameProfile(
+  memberId: string,
+  profileId: string,
+  { name }: { name: string },
+  db?: Drizzle,
+): Promise<Profile | null> {
+  const conn = db ?? (await memberDb())
+  const [profile] = await conn
+    .update(memberProfile)
+    .set({ name })
+    .where(and(eq(memberProfile.id, profileId), eq(memberProfile.memberId, memberId)))
+    .returning()
+  return profile ?? null
+}
+
+export type CreateProfileResult =
+  { ok: true; profile: Profile } | { ok: false; error: 'profile_limit' }
+
+/**
+ * Crea un personaje si el miembro no llegó al límite. Contar y crear van en una transacción
+ * que antes bloquea la fila del miembro (`FOR UPDATE`): dos creaciones a la vez se ponen en
+ * fila, y la segunda cuenta ya el personaje de la primera. Es más simple que una restricción
+ * (el límite cambiará con Premium, y un índice único no admite «N» por plan) y no necesita
+ * migración. El primero del miembro es el principal, como el que crea el alta.
+ */
+export async function createProfile(
+  memberId: string,
+  { name }: { name: string },
+  db?: Drizzle,
+): Promise<CreateProfileResult> {
+  const conn = db ?? (await memberDb())
+  return conn.transaction(async (tx) => {
+    const locked = await tx.execute(sql`select id from member where id = ${memberId} for update`)
+    if (locked.rows.length === 0) throw new Error('El miembro no existe')
+    const [owned] = await tx
+      .select({ total: count() })
+      .from(memberProfile)
+      .where(eq(memberProfile.memberId, memberId))
+    if ((owned?.total ?? 0) >= PROFILE_LIMIT) return { ok: false, error: 'profile_limit' } as const
+    const [profile] = await tx
+      .insert(memberProfile)
+      .values({ memberId, name, isDefault: (owned?.total ?? 0) === 0 })
+      .returning()
+    return { ok: true, profile: profile! } as const
+  })
 }

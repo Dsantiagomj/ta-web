@@ -30,3 +30,25 @@ describe('el segmento /api/auth es de Better Auth', () => {
     expect(payloadConfig.collections.map((collection) => collection.slug)).toContain('users')
   })
 })
+
+// /api/personajes (PROG-9) es de las cuentas de miembros por el mismo motivo: Payload serviría
+// ese segmento con `/api/[...slug]` si una colección se llamara «personajes».
+describe('el segmento /api/personajes es de las cuentas de miembros', () => {
+  it('ninguna colección, global ni endpoint de Payload se llama «personajes»', async () => {
+    const payloadConfig = await config
+    const names = [
+      ...payloadConfig.collections.map((collection) => collection.slug),
+      ...payloadConfig.globals.map((global) => global.slug),
+    ]
+    const paths = [
+      ...(payloadConfig.endpoints ?? []),
+      ...payloadConfig.collections.flatMap((collection) => collection.endpoints || []),
+      ...payloadConfig.globals.flatMap((global) => global.endpoints || []),
+    ].map((endpoint) => endpoint.path)
+
+    expect(names).not.toContain('personajes')
+    for (const path of paths) {
+      expect(path.split('/').filter(Boolean)[0], path).not.toBe('personajes')
+    }
+  })
+})

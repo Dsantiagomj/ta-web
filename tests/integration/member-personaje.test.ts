@@ -1,0 +1,286 @@
+import { randomUUID } from 'node:crypto'
+
+import { eq, inArray } from '@payloadcms/db-postgres/drizzle'
+import { testUtils } from 'better-auth/plugins'
+import type { Payload } from 'payload'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+
+import { getAccount } from '@/lib/members/account'
+import { createMemberAuth } from '@/lib/members/auth'
+import { PROFILE_LIMIT, createProfile, renameProfile } from '@/lib/members/profiles'
+import {
+  handleProfilePatch,
+  handleProfilePost,
+  type ProfilesDeps,
+} from '@/lib/members/profiles-http'
+import { member, memberProfile, memberRateLimit } from '@/lib/members/schema'
+
+import { startPayload } from './payload'
+
+// PROG-9 (S15). Un personaje por miembro: se renombra, y el servidor rechaza un segundo.
+// Sesiones reales (plugin de pruebas de Better Auth); los manejadores reciben la base.
+const SECRET = 'secreto-de-pruebas-de-integracion-de-miembros-0123456789'
+const ORIGIN = 'http://localhost:3000'
+const NOW = 1_800_000_000_000
+
+let payload: Payload
+let auth: ReturnType<typeof newAuth>
+const created: string[] = []
+
+function newAuth() {
+  return createMemberAuth(payload.db.drizzle, {
+    env: { BETTER_AUTH_SECRET: SECRET, BETTER_AUTH_URL: ORIGIN },
+    plugins: [testUtils()],
+  })
+}
+
+async function newMember() {
+  const { test } = await auth.$context
+  const id = randomUUID()
+  const saved = await test.saveUser(
+    test.createUser({ id, email: `personaje-${id}@torrentearcano.test`, name: 'Aventurera' }),
+  )
+  created.push(saved.id)
+  const headers = await test.getAuthHeaders({ userId: saved.id })
+  return { id: saved.id, headers }
+}
+
+const deps = (): ProfilesDeps => ({
+  auth,
+  db: payload.db.drizzle,
+  now: () => NOW,
+  env: { BETTER_AUTH_SECRET: SECRET, BETTER_AUTH_URL: ORIGIN },
+})
+
+type Body = string | Record<string, unknown>
+function request(
+  method: 'PATCH' | 'POST',
+  headers: Headers | undefined,
+  body: Body,
+  extra: Record<string, string | null> = {},
+) {
+  const h = new Headers(headers)
+  h.set('content-type', 'application/json')
+  h.set('origin', ORIGIN)
+  for (const [name, value] of Object.entries(extra)) {
+    if (value === null) h.delete(name)
+    else h.set(name, value)
+  }
+  return new Request(`${ORIGIN}/api/personajes`, {
+    method,
+    headers: h,
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  })
+}
+
+const patch = (
+  headers: Headers | undefined,
+  id: string,
+  body: Body,
+  extra: Record<string, string | null> = {},
+) => handleProfilePatch(request('PATCH', headers, body, extra), id, deps())
+const post = (headers: Headers | undefined, body: Body = { name: 'Otro' }) =>
+  handleProfilePost(request('POST', headers, body), deps())
+
+async function profilesOf(memberId: string) {
+  return payload.db.drizzle.select().from(memberProfile).where(eq(memberProfile.memberId, memberId))
+}
+
+const previousFlag = process.env.MEMBERS_ENABLED
+
+beforeAll(async () => {
+  payload = await startPayload()
+  auth = newAuth()
+})
+
+beforeEach(() => {
+  process.env.MEMBERS_ENABLED = '1'
+})
+
+afterEach(() => {
+  if (previousFlag === undefined) delete process.env.MEMBERS_ENABLED
+  else process.env.MEMBERS_ENABLED = previousFlag
+})
+
+afterAll(async () => {
+  if (created.length > 0) {
+    await payload.db.drizzle.delete(member).where(inArray(member.id, created))
+    for (const id of created) {
+      await payload.db.drizzle
+        .delete(memberRateLimit)
+        .where(eq(memberRateLimit.key, `progress:${id}`))
+    }
+  }
+})
+
+describe('PATCH /api/personajes/[id]', () => {
+  it('renombra el personaje propio y /api/me lo muestra', async () => {
+    const { id, headers } = await newMember()
+    const [profile] = await profilesOf(id)
+
+    const response = await patch(headers, profile!.id, { name: '  Ayla la Sram  ' })
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    expect(await response.json()).toEqual({
+      profile: { id: profile!.id, name: 'Ayla la Sram', isDefault: true, breedId: null },
+    })
+    const account = await getAccount(headers, { auth, db: payload.db.drizzle })
+    expect(account.signedIn && account.profiles.map((p) => p.name)).toEqual(['Ayla la Sram'])
+  })
+
+  it('el de otro miembro da 404 y no cambia', async () => {
+    const owner = await newMember()
+    const intruder = await newMember()
+    const [profile] = await profilesOf(owner.id)
+
+    const response = await patch(intruder.headers, profile!.id, { name: 'Robado' })
+
+    expect(response.status).toBe(404)
+    expect((await profilesOf(owner.id))[0]!.name).toBe(profile!.name)
+  })
+
+  it('un id desconocido o que no es un UUID da 404', async () => {
+    const { headers } = await newMember()
+    expect((await patch(headers, randomUUID(), { name: 'X' })).status).toBe(404)
+    expect((await patch(headers, 'no-es-uuid', { name: 'X' })).status).toBe(404)
+  })
+
+  it.each([
+    ['vacío', { name: '' }],
+    ['solo espacios', { name: '   ' }],
+    ['de 41 caracteres', { name: 'a'.repeat(41) }],
+    ['que no es texto', { name: 7 }],
+    ['con caracteres de control', { name: 'Ayla\u0000' }],
+    ['sin nombre', {}],
+    ['con un campo desconocido', { name: 'Ayla', breedId: 4 }],
+  ])('rechaza un nombre %s con 400 y no cambia nada', async (_label, body) => {
+    const { id, headers } = await newMember()
+    const [before] = await profilesOf(id)
+
+    const response = await patch(headers, before!.id, body)
+
+    expect(response.status).toBe(400)
+    expect((await profilesOf(id))[0]!.name).toBe(before!.name)
+  })
+
+  it('acepta 40 caracteres justos, también con acentos y emojis', async () => {
+    const { id, headers } = await newMember()
+    const [profile] = await profilesOf(id)
+    const name = `${'ñ'.repeat(39)}🙂`
+    expect((await patch(headers, profile!.id, { name })).status).toBe(200)
+    expect((await profilesOf(id))[0]!.name).toBe(name)
+  })
+
+  it('rechaza una petición sin Origin o con otro, con 403', async () => {
+    const { id, headers } = await newMember()
+    const [profile] = await profilesOf(id)
+    expect((await patch(headers, profile!.id, { name: 'X' }, { origin: null })).status).toBe(403)
+    expect(
+      (await patch(headers, profile!.id, { name: 'X' }, { origin: 'https://otro.example' })).status,
+    ).toBe(403)
+    expect((await profilesOf(id))[0]!.name).toBe(profile!.name)
+  })
+
+  it('sin sesión da 401, con cuentas apagadas 404, sin JSON 415, con JSON roto 400', async () => {
+    const { id, headers } = await newMember()
+    const [profile] = await profilesOf(id)
+
+    expect((await patch(undefined, profile!.id, { name: 'X' })).status).toBe(401)
+    expect(
+      (await patch(headers, profile!.id, { name: 'X' }, { 'content-type': 'text/plain' })).status,
+    ).toBe(415)
+    expect((await patch(headers, profile!.id, '{no es json')).status).toBe(400)
+
+    delete process.env.MEMBERS_ENABLED
+    expect((await patch(headers, profile!.id, { name: 'X' })).status).toBe(404)
+  })
+})
+
+describe('renameProfile', () => {
+  it('lleva la propiedad en el WHERE: con un miembro ajeno no toca la fila', async () => {
+    const owner = await newMember()
+    const other = await newMember()
+    const [profile] = await profilesOf(owner.id)
+
+    const result = await renameProfile(
+      other.id,
+      profile!.id,
+      { name: 'Robado' },
+      payload.db.drizzle,
+    )
+
+    expect(result).toBeNull()
+    expect((await profilesOf(owner.id))[0]!.name).toBe(profile!.name)
+  })
+})
+
+describe('POST /api/personajes', () => {
+  it('con un personaje ya creado se niega con 403 profile_limit y no crea otro', async () => {
+    const { id, headers } = await newMember()
+
+    const response = await post(headers)
+
+    expect(response.status).toBe(403)
+    expect(await response.json()).toEqual({ error: 'profile_limit' })
+    expect(await profilesOf(id)).toHaveLength(PROFILE_LIMIT)
+  })
+
+  it('un miembro sin personajes crea el suyo, que queda como el principal', async () => {
+    const { id, headers } = await newMember()
+    await payload.db.drizzle.delete(memberProfile).where(eq(memberProfile.memberId, id))
+
+    const response = await post(headers, { name: '  Ayla  ' })
+
+    expect(response.status).toBe(201)
+    const rows = await profilesOf(id)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ name: 'Ayla', isDefault: true })
+    expect(await response.json()).toEqual({
+      profile: { id: rows[0]!.id, name: 'Ayla', isDefault: true, breedId: null },
+    })
+  })
+
+  it('dos creaciones a la vez de un miembro sin personajes dejan exactamente uno', async () => {
+    const { id, headers } = await newMember()
+    await payload.db.drizzle.delete(memberProfile).where(eq(memberProfile.memberId, id))
+
+    const results = await Promise.all(
+      Array.from({ length: 6 }, (_, n) => post(headers, { name: `Ayla ${n}` })),
+    )
+
+    expect(results.map((r) => r.status).sort()).toEqual([201, 403, 403, 403, 403, 403])
+    expect(await profilesOf(id)).toHaveLength(1)
+  })
+
+  it('createProfile directo, a la vez, también respeta el límite', async () => {
+    const { id } = await newMember()
+    await payload.db.drizzle.delete(memberProfile).where(eq(memberProfile.memberId, id))
+
+    const results = await Promise.all(
+      Array.from({ length: 5 }, () => createProfile(id, { name: 'Ayla' }, payload.db.drizzle)),
+    )
+
+    expect(results.filter((r) => r.ok)).toHaveLength(1)
+    expect(results.filter((r) => !r.ok).every((r) => !r.ok && r.error === 'profile_limit')).toBe(
+      true,
+    )
+    expect(await profilesOf(id)).toHaveLength(1)
+  })
+
+  it('exige Origin, sesión y cuentas encendidas', async () => {
+    const { headers } = await newMember()
+    expect(
+      (await handleProfilePost(request('POST', headers, { name: 'X' }, { origin: null }), deps()))
+        .status,
+    ).toBe(403)
+    expect((await post(undefined)).status).toBe(401)
+    delete process.env.MEMBERS_ENABLED
+    expect((await post(headers)).status).toBe(404)
+  })
+
+  it('valida el nombre antes de mirar el límite', async () => {
+    const { headers } = await newMember()
+    expect((await post(headers, { name: '' })).status).toBe(400)
+  })
+})
