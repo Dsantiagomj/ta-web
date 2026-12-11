@@ -6,8 +6,9 @@
 import { captureException } from '@sentry/nextjs'
 
 import { memberAuthOptions } from './auth'
+import { isBreedId } from './breeds'
 import { membersEnabled } from './flags'
-import { createProfile, parseProfileName, renameProfile, type Profile } from './profiles'
+import { createProfile, parseProfileName, updateProfile, type Profile } from './profiles'
 import { RATE_LIMIT_WINDOW_MS, takeRateLimit } from './progress'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from './viewer'
 
@@ -22,7 +23,7 @@ export type ProfilesDeps = {
 }
 
 const NO_STORE = 'private, no-store'
-/** Un cuerpo válido es `{"name":"…"}`: 40 caracteres caben de sobra en 1 KiB. */
+/** Un cuerpo válido es `{"name":"…","breedId":4}`: 40 caracteres caben de sobra en 1 KiB. */
 const MAX_BODY_BYTES = 1024
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -64,12 +65,17 @@ async function readBody(request: Request): Promise<string | null> {
   return Buffer.concat(chunks).toString('utf8')
 }
 
-/** Lo común: Origin, sesión y límite, y luego el cuerpo `{ name }` ya validado. */
+type Changes = { name?: string; breedId?: number | null }
+
+/**
+ * Lo común: Origin, sesión y límite, y luego el cuerpo ya validado: `name` siempre; `breedId`
+ * (una clase conocida o `null`) solo si `allowBreed` (el PATCH). Un PATCH lleva al menos uno.
+ */
 async function prepare(
   request: Request,
   deps: ProfilesDeps,
-  checkId?: () => Response | null,
-): Promise<{ memberId: string; name: string; db: Drizzle } | Response> {
+  options: { checkId?: () => Response | null; allowBreed?: boolean } = {},
+): Promise<{ memberId: string; changes: Changes; db: Drizzle } | Response> {
   const env = deps.env ?? process.env
   if (!originIsOurs(request, env)) return reply(403)
   const now = (deps.now ?? Date.now)()
@@ -83,7 +89,7 @@ async function prepare(
       { 'Retry-After': String(RATE_LIMIT_WINDOW_MS / 1000) },
     )
   }
-  const badId = checkId?.()
+  const badId = options.checkId?.()
   if (badId) return badId
 
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
@@ -100,14 +106,27 @@ async function prepare(
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
     return reply(400, { error: 'invalid_body' })
   }
-  // Solo `name`: la clase (`breedId`) no se acepta todavía.
-  if (Object.keys(body).some((key) => key !== 'name')) return reply(400, { error: 'invalid_body' })
-  const name = parseProfileName((body as { name?: unknown }).name)
-  if (name === null) return reply(400, { error: 'invalid_name' })
-  return { memberId: viewer.memberId, name, db }
+  const allowed = options.allowBreed ? ['name', 'breedId'] : ['name']
+  if (Object.keys(body).some((key) => !allowed.includes(key))) {
+    return reply(400, { error: 'invalid_body' })
+  }
+  const fields = body as { name?: unknown; breedId?: unknown }
+  const changes: Changes = {}
+  if (fields.name !== undefined || !('breedId' in fields)) {
+    const name = parseProfileName(fields.name)
+    if (name === null) return reply(400, { error: 'invalid_name' })
+    changes.name = name
+  }
+  if ('breedId' in fields) {
+    if (fields.breedId !== null && !isBreedId(fields.breedId)) {
+      return reply(400, { error: 'invalid_breed' })
+    }
+    changes.breedId = fields.breedId
+  }
+  return { memberId: viewer.memberId, changes, db }
 }
 
-/** PATCH /api/personajes/[id]: renombra el personaje propio. */
+/** PATCH /api/personajes/[id]: cambia el nombre y/o la clase del personaje propio. */
 export async function handleProfilePatch(
   request: Request,
   id: string,
@@ -115,9 +134,12 @@ export async function handleProfilePatch(
 ): Promise<Response> {
   if (!membersEnabled(process.env)) return reply(404)
   try {
-    const ready = await prepare(request, deps, () => (UUID.test(id) ? null : reply(404)))
+    const ready = await prepare(request, deps, {
+      checkId: () => (UUID.test(id) ? null : reply(404)),
+      allowBreed: true,
+    })
     if (ready instanceof Response) return ready
-    const profile = await renameProfile(ready.memberId, id, { name: ready.name }, ready.db)
+    const profile = await updateProfile(ready.memberId, id, ready.changes, ready.db)
     if (!profile) return reply(404)
     return reply(200, { profile: view(profile) })
   } catch (error) {
@@ -135,7 +157,7 @@ export async function handleProfilePost(
   try {
     const ready = await prepare(request, deps)
     if (ready instanceof Response) return ready
-    const result = await createProfile(ready.memberId, { name: ready.name }, ready.db)
+    const result = await createProfile(ready.memberId, { name: ready.changes.name! }, ready.db)
     if (!result.ok) return reply(403, { error: result.error })
     return reply(201, { profile: view(result.profile) })
   } catch (error) {

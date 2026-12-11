@@ -76,23 +76,36 @@ export function parseProfileName(value: unknown): string | null {
 }
 
 /**
- * Renombra el personaje. La propiedad va en el WHERE, no en una lectura previa: el de otro
- * miembro no casa y devuelve `null`, igual que uno que no existe.
+ * Cambia el nombre y/o la clase (`breedId`, o `null` para quitarla) del personaje; lo que no
+ * viene no se toca. La propiedad va en el WHERE, no en una lectura previa: el de otro miembro
+ * no casa y devuelve `null`, igual que uno que no existe. El id de la clase ya llega validado
+ * (`isBreedId`).
  */
-export async function renameProfile(
+export async function updateProfile(
   memberId: string,
   profileId: string,
-  { name }: { name: string },
+  changes: { name?: string; breedId?: number | null },
   db?: Drizzle,
 ): Promise<Profile | null> {
   const conn = db ?? (await memberDb())
+  const set: { name?: string; breedId?: number | null } = {}
+  if (changes.name !== undefined) set.name = changes.name
+  if (changes.breedId !== undefined) set.breedId = changes.breedId
   const [profile] = await conn
     .update(memberProfile)
-    .set({ name })
+    .set(set)
     .where(and(eq(memberProfile.id, profileId), eq(memberProfile.memberId, memberId)))
     .returning()
   return profile ?? null
 }
+
+/** Renombra el personaje (ver `updateProfile`). */
+export const renameProfile = (
+  memberId: string,
+  profileId: string,
+  { name }: { name: string },
+  db?: Drizzle,
+): Promise<Profile | null> => updateProfile(memberId, profileId, { name }, db)
 
 export type CreateProfileResult =
   { ok: true; profile: Profile } | { ok: false; error: 'profile_limit' }

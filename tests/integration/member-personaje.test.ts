@@ -155,7 +155,11 @@ describe('PATCH /api/personajes/[id]', () => {
     ['sin nombre', {}],
     ['solo invisible', { name: '\u200b' }],
     ['con anulación bidireccional', { name: 'abc\u202edef' }],
-    ['con un campo desconocido', { name: 'Ayla', breedId: 4 }],
+    ['con un campo desconocido', { name: 'Ayla', clase: 4 }],
+    ['con una clase desconocida', { breedId: 19 }],
+    ['con una clase que no es entero', { breedId: '4' }],
+    ['con una clase decimal', { breedId: 4.5 }],
+    ['con nombre válido y clase desconocida', { name: 'Ayla', breedId: 999 }],
   ])('rechaza un nombre %s con 400 y no cambia nada', async (_label, body) => {
     const { id, headers } = await newMember()
     const [before] = await profilesOf(id)
@@ -196,6 +200,93 @@ describe('PATCH /api/personajes/[id]', () => {
 
     delete process.env.MEMBERS_ENABLED
     expect((await patch(headers, profile!.id, { name: 'X' })).status).toBe(404)
+  })
+})
+
+describe('PATCH /api/personajes/[id] con clase (breedId)', () => {
+  it('guarda una clase conocida y la devuelve, también en /api/me', async () => {
+    const { id, headers } = await newMember()
+    const [profile] = await profilesOf(id)
+
+    const response = await patch(headers, profile!.id, { breedId: 4 })
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({
+      profile: { id: profile!.id, name: profile!.name, isDefault: true, breedId: 4 },
+    })
+    expect((await profilesOf(id))[0]!.breedId).toBe(4)
+    const account = await getAccount(headers, { auth, db: payload.db.drizzle })
+    expect(account.signedIn && account.profiles.map((p) => p.breedId)).toEqual([4])
+  })
+
+  it('solo la clase deja el nombre como estaba', async () => {
+    const { id, headers } = await newMember()
+    const [profile] = await profilesOf(id)
+    await patch(headers, profile!.id, { name: 'Ayla' })
+
+    await patch(headers, profile!.id, { breedId: 20 })
+
+    expect((await profilesOf(id))[0]).toMatchObject({ name: 'Ayla', breedId: 20 })
+  })
+
+  it('solo el nombre deja la clase como estaba', async () => {
+    const { id, headers } = await newMember()
+    const [profile] = await profilesOf(id)
+    await patch(headers, profile!.id, { breedId: 8 })
+
+    await patch(headers, profile!.id, { name: 'Ayla' })
+
+    expect((await profilesOf(id))[0]).toMatchObject({ name: 'Ayla', breedId: 8 })
+  })
+
+  it('nombre y clase a la vez se guardan juntos', async () => {
+    const { id, headers } = await newMember()
+    const [profile] = await profilesOf(id)
+
+    const response = await patch(headers, profile!.id, { name: 'Ayla', breedId: 12 })
+
+    expect(response.status).toBe(200)
+    expect((await profilesOf(id))[0]).toMatchObject({ name: 'Ayla', breedId: 12 })
+  })
+
+  it('null quita la clase', async () => {
+    const { id, headers } = await newMember()
+    const [profile] = await profilesOf(id)
+    await patch(headers, profile!.id, { breedId: 3 })
+
+    const response = await patch(headers, profile!.id, { breedId: null })
+
+    expect(response.status).toBe(200)
+    expect((await response.json()).profile.breedId).toBeNull()
+    expect((await profilesOf(id))[0]!.breedId).toBeNull()
+  })
+
+  it('una clase desconocida da 400 invalid_breed y no cambia nada', async () => {
+    const { id, headers } = await newMember()
+    const [profile] = await profilesOf(id)
+    await patch(headers, profile!.id, { breedId: 3 })
+
+    const response = await patch(headers, profile!.id, { breedId: 999 })
+
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ error: 'invalid_breed' })
+    expect((await profilesOf(id))[0]!.breedId).toBe(3)
+  })
+
+  it('con el personaje de otro miembro da 404 y no toca la clase', async () => {
+    const owner = await newMember()
+    const intruder = await newMember()
+    const [profile] = await profilesOf(owner.id)
+
+    const response = await patch(intruder.headers, profile!.id, { breedId: 5 })
+
+    expect(response.status).toBe(404)
+    expect((await profilesOf(owner.id))[0]!.breedId).toBeNull()
+  })
+
+  it('POST no acepta la clase', async () => {
+    const { headers } = await newMember()
+    expect((await post(headers, { name: 'Ayla', breedId: 4 })).status).toBe(400)
   })
 })
 
