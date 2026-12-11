@@ -1,0 +1,111 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+
+import { newClient, signIn } from './fixtures/cuentas-api'
+import { openDeleteDialog, privacidadUrl, signedInMember } from './fixtures/cuentas-privacidad'
+
+// AUTH-11 (S1, S3): /cuenta/privacidad contra el servidor de producción de las pruebas de
+// cuentas: la lista de sesiones, la descarga de los datos y la eliminación de la cuenta, con
+// un miembro de verdad y un navegador.
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+
+test('sin sesión, /cuenta/privacidad lleva a /entrar con el destino de vuelta', async ({
+  page,
+}) => {
+  await page.goto(privacidadUrl)
+  await expect(page).toHaveURL(/\/entrar\?next=%2Fcuenta%2Fprivacidad$/)
+})
+
+test('la pestaña enseña la sesión actual y no tiene errores de accesibilidad, ni con el diálogo abierto', async ({
+  context,
+  page,
+  playwright,
+}) => {
+  await signedInMember(playwright, context)
+  await page.goto(privacidadUrl)
+
+  const sessions = page.getByRole('list', { name: 'Sesiones abiertas' })
+  await expect(sessions.getByRole('listitem')).toHaveCount(1)
+  await expect(sessions.getByText('Esta sesión')).toBeVisible()
+  // Cada sesión se cierra con el botón de todos: no hay uno por sesión.
+  await expect(sessions.getByRole('button')).toHaveCount(0)
+  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([])
+
+  const dialog = await openDeleteDialog(page)
+  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([])
+  // Escape cierra el diálogo y el foco vuelve al botón que lo abrió.
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Eliminar mi cuenta…' })).toBeFocused()
+})
+
+test('«Descargar mis datos» baja un JSON con los datos del miembro y ningún secreto', async ({
+  context,
+  page,
+  playwright,
+}) => {
+  const { email } = await signedInMember(playwright, context)
+  await page.goto(privacidadUrl)
+
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Descargar mis datos' }).click()
+  const file = await download
+  expect(file.suggestedFilename()).toMatch(/^torrente-arcano-mis-datos-\d{4}-\d{2}-\d{2}\.json$/)
+
+  const text = readFileSync(await file.path(), 'utf8')
+  const data = JSON.parse(text) as {
+    member: { email: string }
+    linkedProviders: { providerId: string }[]
+    sessions: unknown[]
+  }
+  expect(data.member.email).toBe(email)
+  expect(data.linkedProviders.map((provider) => provider.providerId)).toEqual(['credential'])
+  expect(data.sessions).toHaveLength(1)
+  expect(text).not.toMatch(/"(password|token|accessToken|refreshToken|idToken)"/)
+  await expect(page.getByText('Archivo descargado.')).toBeVisible()
+})
+
+test('eliminar la cuenta con la contraseña la borra, cierra la sesión y no deja volver a entrar', async ({
+  context,
+  page,
+  playwright,
+}) => {
+  const { email, password } = await signedInMember(playwright, context)
+  await page.goto(privacidadUrl)
+  const dialog = await openDeleteDialog(page)
+  const confirm = dialog.getByRole('button', { name: 'Eliminar para siempre' })
+
+  await expect(confirm).toBeDisabled()
+  await dialog.getByLabel(`Escribe ${email} para confirmar`).fill(email)
+  await dialog.getByLabel('Tu contraseña').fill('no-es-la-clave-123')
+  await confirm.click()
+  await expect(dialog.getByRole('alert')).toContainText('La contraseña no es correcta.')
+
+  await dialog.getByLabel('Tu contraseña').fill(password)
+  await confirm.click()
+  await expect(page).toHaveURL(/\/$/)
+
+  // Sin sesión: la cookie ya no vale y /api/me no reconoce a nadie.
+  const me = await page.request.get('/api/me')
+  expect(await me.json()).toEqual({ signedIn: false })
+  const retry = await newClient(playwright)
+  expect((await signIn(retry, email, password)).status()).toBe(401)
+  await retry.dispose()
+})
+
+test('«Cerrar sesión en todos» cierra la sesión y vuelve al inicio', async ({
+  context,
+  page,
+  playwright,
+}) => {
+  await signedInMember(playwright, context)
+  await page.goto(privacidadUrl)
+  await page.getByRole('button', { name: 'Cerrar sesión en todos' }).click()
+  const dialog = page.getByRole('dialog', { name: '¿Cerrar sesión en todos los dispositivos?' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Cerrar todas las sesiones' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  const me = await page.request.get('/api/me')
+  expect(await me.json()).toEqual({ signedIn: false })
+})

@@ -949,3 +949,162 @@
     animation: none;
   }
 }
+
+/* ── Privacidad: secciones, sesiones y diálogos (AUTH-11) ─────────── */
+
+.mb-section {
+  display: grid;
+  gap: 0.75rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.mb-section:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.mb-copy {
+  max-width: 40rem;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.mb-copy p {
+  margin: 0 0 0.5rem;
+}
+
+.mb-list {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.mb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.mb-sessions {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mb-session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.mb-session__main {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+.mb-session__main > span {
+  color: var(--color-ink-2);
+}
+
+.mb-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  padding: 0 0.625rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: 600 0.75rem / 1 var(--font-ui);
+  white-space: nowrap;
+}
+
+.mb-dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 3rem);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-well-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-dialog);
+  /* Cerrado: sale más rápido de lo que entró (DESIGN.md, Motion, Dialogs). */
+  opacity: 0;
+  transform: translateY(0.75rem) scale(0.98);
+  transition:
+    opacity var(--duration-base) var(--ease-in),
+    transform var(--duration-base) var(--ease-in),
+    overlay var(--duration-base) allow-discrete,
+    display var(--duration-base) allow-discrete;
+}
+
+.mb-dialog[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-out);
+}
+
+.mb-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-bg) 78%, transparent);
+  opacity: 0;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    overlay var(--duration-base) allow-discrete,
+    display var(--duration-base) allow-discrete;
+}
+
+.mb-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .mb-dialog[open] {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.98);
+  }
+
+  .mb-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.mb-dialog__in {
+  display: grid;
+  gap: 1rem;
+  max-height: calc(100dvh - 3rem);
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+.mb-dialog__title {
+  margin: 0;
+  font: 600 var(--text-xl) / 1.2 var(--font-display);
+}
+
+.mb-dialog__act {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.625rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mb-dialog,
+  .mb-dialog::backdrop {
+    transition-duration: 0.01ms;
+  }
+}

@@ -1,6 +1,6 @@
 // Los manejadores de GET /api/cuenta/exportar y POST /api/cuenta/borrar (AUTH-11). Orden de las
 // comprobaciones, de la más barata a la más cara: cuentas encendidas (404), Origin en el POST
-// (403), sesión (401), límite de peticiones (429), cuerpo (415, 400), correo escrito (400),
+// (403), sesión (401), límite de peticiones (429), cuerpo (415, 413, 400), correo escrito (400),
 // reautenticación (400, 403) y, al fin, el borrado. Ninguna respuesta se guarda en una caché.
 // Las pruebas reciben la sesión y la base.
 //

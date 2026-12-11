@@ -1,0 +1,47 @@
+import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+
+import { DeleteAccount } from '@/components/members/privacidad/DeleteAccount'
+import { describeDevice } from '@/components/members/privacidad/device'
+import { ExportCard } from '@/components/members/privacidad/ExportCard'
+import { SessionsCard, type SessionRow } from '@/components/members/privacidad/SessionsCard'
+import { privacidadStrings } from '@/components/members/privacidad/strings'
+import { hasPassword, openSessionsOf } from '@/lib/members/account-data'
+import { getMemberAuth } from '@/lib/members/auth'
+import { entrarHref } from '@/lib/members/client/next-path'
+import { requireMember } from '@/lib/members/require-member'
+import { memberDb } from '@/lib/members/viewer'
+
+export const dynamic = 'force-dynamic'
+
+// «Privacidad» (AUTH-11): sesiones abiertas, descarga de los datos y borrado de la cuenta. Las
+// sesiones se leen aquí, en el servidor, con solo las columnas que se enseñan: el token de una
+// sesión no llega nunca al navegador (`/api/auth/list-sessions` lo devolvería, y además exige una
+// sesión de menos de un día).
+const day = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeZone: 'UTC' })
+
+export default async function PrivacidadPage() {
+  const account = await requireMember('/cuenta/privacidad')
+  const session = await (await getMemberAuth()).api.getSession({ headers: await headers() })
+  if (!session) redirect(entrarHref('/cuenta/privacidad'))
+
+  const db = await memberDb()
+  const [open, password] = await Promise.all([
+    openSessionsOf(db, session.user.id),
+    hasPassword(db, session.user.id),
+  ])
+  const rows: SessionRow[] = open.map((row) => ({
+    id: row.id,
+    device: describeDevice(row.userAgent, privacidadStrings.sessions.unknownDevice),
+    lastActive: day.format(row.lastActive),
+    current: row.id === session.session.id,
+  }))
+
+  return (
+    <>
+      <SessionsCard sessions={rows} />
+      <ExportCard />
+      <DeleteAccount email={account.email} hasPassword={password} />
+    </>
+  )
+}
