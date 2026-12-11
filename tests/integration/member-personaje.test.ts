@@ -153,6 +153,8 @@ describe('PATCH /api/personajes/[id]', () => {
     ['que no es texto', { name: 7 }],
     ['con caracteres de control', { name: 'Ayla\u0000' }],
     ['sin nombre', {}],
+    ['solo invisible', { name: '\u200b' }],
+    ['con anulación bidireccional', { name: 'abc\u202edef' }],
     ['con un campo desconocido', { name: 'Ayla', breedId: 4 }],
   ])('rechaza un nombre %s con 400 y no cambia nada', async (_label, body) => {
     const { id, headers } = await newMember()

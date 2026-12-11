@@ -59,8 +59,8 @@ export const PROFILE_LIMIT = 1
 export const PROFILE_NAME_MAX = 40
 
 /**
- * El nombre limpio (sin espacios a los lados, de 1 a 40 caracteres, sin caracteres de control
- * ni separadores de línea) o `null` si no vale. Cuenta caracteres Unicode, no unidades UTF-16.
+ * El nombre limpio (sin espacios a los lados, de 1 a 40 caracteres, con algo visible, sin
+ * caracteres de control, separadores de línea ni controles bidireccionales) o `null` si no vale. Cuenta caracteres Unicode, no unidades UTF-16.
  */
 export function parseProfileName(value: unknown): string | null {
   if (typeof value !== 'string') return null
@@ -68,6 +68,10 @@ export function parseProfileName(value: unknown): string | null {
   const length = [...name].length
   if (length < 1 || length > PROFILE_NAME_MAX) return null
   if (/[\p{Cc}\p{Zl}\p{Zp}]/u.test(name)) return null
+  // Los controles bidireccionales reordenan el texto que los rodea (U+202A–202E, U+2066–2069).
+  if (/[\u202a-\u202e\u2066-\u2069]/u.test(name)) return null
+  // Debe quedar algo visible: sin caracteres de formato (ancho cero, uniones…) ni espacios.
+  if (name.replace(/[\p{Cf}\s]/gu, '') === '') return null
   return name
 }
 
