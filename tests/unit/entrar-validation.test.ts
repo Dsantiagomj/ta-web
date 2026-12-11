@@ -93,17 +93,18 @@ describe('decisiones del servidor', () => {
   })
 
   it('noticeOf: el aviso que la URL pide al llegar a /entrar', () => {
-    expect(noticeOf(false, undefined, undefined)).toBeNull()
-    expect(noticeOf(true, undefined, undefined)).toBe('protected')
-    expect(noticeOf(false, '1', undefined)).toBe('verified')
-    expect(noticeOf(false, undefined, 'BETA_CLOSED')).toBe('beta')
-    expect(noticeOf(false, undefined, 'INVALID_TOKEN')).toBe('link')
-    expect(noticeOf(false, undefined, 'TOKEN_EXPIRED')).toBe('link')
+    // Sin nada que contar no hay aviso, tampoco al venir de una página protegida: el título
+    // «Entrar» ya lo dice.
+    expect(noticeOf(undefined, undefined)).toBeNull()
+    expect(noticeOf('1', undefined)).toBe('verified')
+    expect(noticeOf(undefined, 'BETA_CLOSED')).toBe('beta')
+    expect(noticeOf(undefined, 'INVALID_TOKEN')).toBe('link')
+    expect(noticeOf(undefined, 'TOKEN_EXPIRED')).toBe('link')
     // El correo del proveedor ya es de un miembro con otra forma de entrar (social.ts,
     // allowAccountCreate): solo Google se enlaza solo.
-    expect(noticeOf(true, undefined, 'unable_to_link_account')).toBe('linked')
-    expect(noticeOf(false, undefined, 'account_not_linked')).toBe('provider')
-    expect(noticeOf(false, undefined, 'access_denied')).toBe('provider')
+    expect(noticeOf(undefined, 'unable_to_link_account')).toBe('linked')
+    expect(noticeOf(undefined, 'account_not_linked')).toBe('provider')
+    expect(noticeOf(undefined, 'access_denied')).toBe('provider')
   })
 
   it('lastMethodOf: el último método solo si es uno que la pantalla dibuja', () => {

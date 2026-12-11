@@ -13,7 +13,6 @@ export const entrarStrings = {
   rule: 'Al menos 10 caracteres',
   ruleMissing: ' (te faltan)',
   checkingHuman: 'Comprobando que eres una persona…',
-  protectedNotice: 'Entra para ver tu cuenta.',
   verifiedNotice: 'Tu correo está verificado. Ya puedes entrar.',
   providerFailed:
     'No hemos podido entrar con ese servicio. Inténtalo otra vez o usa tu correo y tu contraseña.',

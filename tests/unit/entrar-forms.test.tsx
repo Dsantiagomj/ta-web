@@ -145,10 +145,10 @@ describe('SignInForm', () => {
     expect(sessionStorage.getItem('ta-web:entrar-correo')).toBe('ana@ejemplo.com')
   })
 
-  it('los avisos de la URL: viene de una página protegida, acaba de verificar, enlace roto', async () => {
+  it('los avisos de la URL: acaba de verificar, enlace roto, beta, Discord con cuenta', async () => {
     answerWith()
-    await mount(<SignInForm {...props} notice="protected" />)
-    expect(q('[role=status]')!.textContent).toBe('Entra para ver tu cuenta.')
+    await mount(<SignInForm {...props} notice={null} />)
+    expect(q('[role=status]')).toBeNull()
     await mount(<SignInForm {...props} notice="verified" />)
     expect(q('[role=status]')!.textContent).toContain('verificado')
     await mount(<SignInForm {...props} notice="link" />)

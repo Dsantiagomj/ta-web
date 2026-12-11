@@ -36,7 +36,7 @@ export default async function EntrarPage({ searchParams }: Props) {
         next={next}
         hasNext={hasNext}
         providers={providers}
-        notice={noticeOf(hasNext, first(params.verificado), first(params.error))}
+        notice={noticeOf(first(params.verificado), first(params.error))}
         beta={isBeta(process.env)}
         privacyHref={privacyHref}
         termsHref={termsHref}

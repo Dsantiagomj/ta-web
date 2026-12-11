@@ -154,6 +154,9 @@ test.describe('entrar', () => {
     await client.dispose()
 
     const { page, close } = await newPage(browser)
+    // Venir de una página protegida no pinta ningún aviso: el título «Entrar» ya lo dice.
+    await page.goto('/entrar?next=/cuenta/privacidad')
+    await expect(page.getByRole('status')).toHaveCount(0)
     await signInThroughUi(page, email, GOOD_PASSWORD, '/entrar?next=/cuenta/privacidad')
     await expect(page.locator('.mb-alert')).toHaveCount(0)
     await expect.poll(() => new URL(page.url()).pathname).toBe('/cuenta/privacidad')
@@ -342,7 +345,7 @@ test.describe('recuperar la contraseña', () => {
 test.describe('accesibilidad', () => {
   const screens = [
     ['entrar', '/entrar'],
-    ['entrar con aviso de página protegida', '/entrar?next=/cuenta/privacidad'],
+    ['entrar desde una página protegida, sin aviso', '/entrar?next=/cuenta/privacidad'],
     ['crear cuenta', '/entrar/registro'],
     ['revisa tu correo', '/entrar/revisa-tu-correo'],
     ['recuperar contraseña', '/entrar/restablecer'],

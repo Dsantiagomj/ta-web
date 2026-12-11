@@ -118,7 +118,7 @@ export function FormAlert({ message }: { message: string }) {
   )
 }
 
-/** Un aviso sin título: «Entra para ver tu cuenta.» */
+/** Un aviso sin título: «Tu correo está verificado. Ya puedes entrar.» */
 export function StatusNote({ children }: { children: React.ReactNode }) {
   return (
     <p className="mb-note" role="status">
