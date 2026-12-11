@@ -2046,6 +2046,40 @@ mark.hit {
   transform: scale(0.97);
 }
 
+/* Bajo 48rem la píldora del visitante es un círculo de 40px con un icono de persona (DESIGN.md,
+   Header account button): con la palabra, la fila se salía 35px a 390px. CSS puro, porque
+   AccountSlot va en el trozo que cargan todas las páginas. El texto sigue en el enlace, fuera de
+   la vista, así que su nombre accesible sigue siendo «Entrar». */
+@media (max-width: 47.99rem) {
+  .acct-in {
+    position: relative;
+    justify-content: center;
+    width: 2.5rem;
+    padding: 0;
+    overflow: hidden;
+    text-indent: 200%;
+    white-space: nowrap;
+  }
+
+  .acct-in::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 1.25rem;
+    height: 1.25rem;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+}
+
+@media (max-width: 47.99rem) and (forced-colors: active) {
+  .acct-in::before {
+    background: LinkText;
+  }
+}
+
 .acct {
   position: relative;
   flex: none;
