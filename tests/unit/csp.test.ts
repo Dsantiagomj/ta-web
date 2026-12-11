@@ -47,7 +47,7 @@ describe('contentSecurityPolicy en producción', () => {
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' https://media.torrentearcano.com https://api.dofusdb.fr data: blob:",
         "font-src 'self'",
-        "connect-src 'self' https://umami.torrentearcano.com",
+        "connect-src 'self' https://media.torrentearcano.com https://umami.torrentearcano.com",
         "frame-src 'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com",
         "frame-ancestors 'self'",
         "form-action 'self' https://accounts.google.com https://discord.com",
@@ -127,9 +127,9 @@ describe('contentSecurityPolicy según el entorno', () => {
     }
   })
 
-  it('sin Umami, connect-src es solo lo propio', () => {
+  it('sin Umami, connect-src es lo propio y los medios', () => {
     const policy = contentSecurityPolicy({ ...PRODUCTION, UMAMI_HOST: '', UMAMI_WEBSITE_ID: '' })
-    expect(directives(policy).get('connect-src')).toBe("'self'")
+    expect(directives(policy).get('connect-src')).toBe("'self' https://media.torrentearcano.com")
   })
 
   it('con Umami a medias o inválido tampoco lo permite', () => {
@@ -162,7 +162,7 @@ describe('contentSecurityPolicy según el entorno', () => {
   it('en el entorno dev no hay Umami (nunca se activa) pero sí informe de Sentry', () => {
     const policy = contentSecurityPolicy({ ...PRODUCTION, RAILWAY_ENVIRONMENT_NAME: 'dev' })
     const map = directives(policy)
-    expect(map.get('connect-src')).toBe("'self'")
+    expect(map.get('connect-src')).toBe("'self' https://media.torrentearcano.com")
     expect(map.get('report-uri')).toBe(
       'https://o0.ingest.us.sentry.io/api/4510/security/?sentry_key=clave&sentry_environment=dev&sentry_release=abc1234',
     )
@@ -229,6 +229,25 @@ describe('contentSecurityPolicy según el entorno', () => {
     )
   })
 
+  it('el panel lee archivos de medios con fetch: connect-src lleva el dominio de MEDIA_BASE_URL, solo el origen', () => {
+    const withPath = contentSecurityPolicy({
+      ...PRODUCTION,
+      MEDIA_BASE_URL: 'https://cdn.example.com/media/',
+    })
+    expect(directives(withPath).get('connect-src')).toBe(
+      "'self' https://cdn.example.com https://umami.torrentearcano.com",
+    )
+  })
+
+  it('sin MEDIA_BASE_URL válido, connect-src no lleva dominio de medios', () => {
+    for (const MEDIA_BASE_URL of [undefined, '', 'no es una url', 'ftp://x.example']) {
+      expect(
+        directives(contentSecurityPolicy({ ...PRODUCTION, MEDIA_BASE_URL })).get('connect-src'),
+        String(MEDIA_BASE_URL),
+      ).toBe("'self' https://umami.torrentearcano.com")
+    }
+  })
+
   it('sin MEDIA_BASE_URL (local, CI) las imágenes son las de la propia web y DofusDB', () => {
     for (const MEDIA_BASE_URL of [undefined, '', '  ', 'no es una url', 'ftp://x.example']) {
       expect(
@@ -241,7 +260,9 @@ describe('contentSecurityPolicy según el entorno', () => {
   it('en desarrollo (next dev) añade lo que Next necesita: eval y el websocket de recarga', () => {
     const map = directives(contentSecurityPolicy({ ...PRODUCTION, NODE_ENV: 'development' }))
     expect(map.get('script-src')).toBe("'self' 'unsafe-inline' 'unsafe-eval'")
-    expect(map.get('connect-src')).toBe("'self' https://umami.torrentearcano.com ws: wss:")
+    expect(map.get('connect-src')).toBe(
+      "'self' https://media.torrentearcano.com https://umami.torrentearcano.com ws: wss:",
+    )
   })
 
   it('en producción y en las pruebas no hay eval ni websockets', () => {
