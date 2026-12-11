@@ -7,6 +7,7 @@ import { membersMode } from '@/lib/members/flags'
 import { memberSocialProviders } from '@/lib/members/social'
 
 import type { LastMethod, Provider } from './entrar-api'
+import type { SignInNotice } from './SignInForm'
 
 type Env = Record<string, string | undefined>
 export type SearchValue = string | string[] | undefined
@@ -46,4 +47,24 @@ export function parseNext(value: SearchValue): { next: string; hasNext: boolean;
   const raw = first(value)
   const safe = safeNextPath(raw, '')
   return { next: safe || '/cuenta', hasNext: safe !== '', raw }
+}
+
+/** Lo que la URL cuenta al llegar: de dónde viene el visitante o qué pasó con un enlace. */
+export function noticeOf(
+  hasNext: boolean,
+  verified: string | undefined,
+  error: string | undefined,
+): SignInNotice {
+  if (error) {
+    if (error === 'BETA_CLOSED') return 'beta'
+    // El correo del proveedor ya es de un miembro que entra de otra forma, y solo Google se
+    // enlaza solo (social.ts, allowAccountCreate): Discord se vincula desde el perfil. Better
+    // Auth solo llega a ese gancho con el correo verificado por el proveedor; sin verificar,
+    // el código es otro y el aviso sigue siendo el genérico.
+    if (error === 'unable_to_link_account') return 'linked'
+    // Los de verificación caducada o usada; cualquier otro es de un proveedor (Google, Discord).
+    return error === 'INVALID_TOKEN' || error === 'TOKEN_EXPIRED' ? 'link' : 'provider'
+  }
+  if (verified) return 'verified'
+  return hasNext ? 'protected' : null
 }

@@ -155,6 +155,10 @@ describe('SignInForm', () => {
     expect(q('.mb-alert')!.textContent).toBe(authStrings.invalidToken)
     await mount(<SignInForm {...props} notice="beta" />)
     expect(q('.mb-alert')!.textContent).toContain(authStrings.betaClosed)
+    await mount(<SignInForm {...props} notice="linked" />)
+    expect(q('.mb-alert')!.textContent).toBe(
+      'Ya tienes una cuenta con ese correo. Entra como lo haces siempre y vincula Discord desde tu perfil, en «Cuentas vinculadas».',
+    )
   })
 
   it('bajo Google y Discord: el aviso de aceptación con los dos enlaces; sin términos, sin enlace', async () => {
