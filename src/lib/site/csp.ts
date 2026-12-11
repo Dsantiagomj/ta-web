@@ -74,8 +74,10 @@ function sentryReportUri(env: Env): string | undefined {
  *   allí (src/lib/media/file-redirect.ts) y la redirección también cuenta como imagen.
  *   blob: son las vistas previas de las subidas del panel. api.dofusdb.fr: los iconos del
  *   buscador de objetos del panel que aún no están en Media.
- * - connect-src: lo propio (la API, el índice de búsqueda, el panel) y el Umami propio.
- *   El navegador no llama a nadie más: DofusDB y el worker de Twitch los llama el servidor.
+ * - connect-src: lo propio (la API, el índice de búsqueda, el panel), el dominio de los
+ *   archivos (el panel los lee con fetch al editar un documento con imágenes; Sentry TA-WEB-P)
+ *   y el Umami propio. El navegador no llama a nadie más: DofusDB y el worker de Twitch los
+ *   llama el servidor.
  * - frame-src: la fachada de vídeo (src/components/game/VideoFacade.tsx) incrusta
  *   youtube-nocookie.com al hacer clic; Turnstile (cuentas, AUTH-3); y lo propio, porque
  *   la vista previa en vivo del panel enmarca /vista-previa.
@@ -103,7 +105,12 @@ export function contentSecurityPolicy(env: Env): string {
     ['font-src', [SELF]],
     [
       'connect-src',
-      [SELF, ...(umamiOrigin ? [umamiOrigin] : []), ...(development ? ['ws:', 'wss:'] : [])],
+      [
+        SELF,
+        ...(media ? [media] : []),
+        ...(umamiOrigin ? [umamiOrigin] : []),
+        ...(development ? ['ws:', 'wss:'] : []),
+      ],
     ],
     ['frame-src', [SELF, 'https://www.youtube-nocookie.com', 'https://challenges.cloudflare.com']],
     ['frame-ancestors', [SELF]],
