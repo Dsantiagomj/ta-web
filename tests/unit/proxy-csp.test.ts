@@ -24,6 +24,21 @@ describe('proxy y la Content-Security-Policy', () => {
     }
   })
 
+  it('Turnstile solo entra en script-src de /entrar y de lo que cuelga de ella', async () => {
+    const turnstile = 'https://challenges.cloudflare.com'
+    const scriptSrc = async (path: string) =>
+      (await proxy(request(path))).headers
+        .get(CSP_HEADER)!
+        .split('; ')
+        .find((directive) => directive.startsWith('script-src'))!
+    for (const path of ['/entrar', '/entrar/registro']) {
+      expect(await scriptSrc(path), path).toContain(turnstile)
+    }
+    for (const path of ['/', '/entrar-x']) {
+      expect(await scriptSrc(path), path).not.toContain(turnstile)
+    }
+  })
+
   it('/_next/static, la API y los archivos no la llevan', async () => {
     for (const path of [
       '/_next/static/chunks/main.js',

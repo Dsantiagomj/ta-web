@@ -49,7 +49,7 @@ export async function proxy(request: NextRequest) {
   // y los archivos (carriesCsp).
   if (!response.headers.has('location') && response.status !== 403) {
     if (carriesCsp(request.nextUrl.pathname)) {
-      response.headers.set(CSP_HEADER, contentSecurityPolicy(process.env))
+      response.headers.set(CSP_HEADER, contentSecurityPolicy(process.env, request.nextUrl.pathname))
     }
   }
   return response
