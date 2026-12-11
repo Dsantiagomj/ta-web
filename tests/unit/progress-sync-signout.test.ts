@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PROGRESS_KEY } from '@/lib/checklists/progress/store'
 import { LOCK_KEY, QUEUE_KEY, STATE_KEY, enqueue, readQueue } from '@/lib/progress-sync/queue'
-import { beforeSignOut } from '@/lib/progress-sync/signout'
+import { beforeSignOut, clearLocalProgress } from '@/lib/progress-sync/signout'
 import { createSync, type FlushResult, type Sync } from '@/lib/progress-sync/sync'
 
 // PROG-7. Cerrar sesión: primero se envía, después se borra el progreso del navegador y solo
@@ -216,5 +216,24 @@ describe('antes de cerrar sesión', () => {
       expect(ask).not.toHaveBeenCalled()
       expect(left(storage)).toEqual(['ta-web:tema'])
     })
+  })
+})
+
+// AUTH-11. Borrar la cuenta: el progreso del navegador se borra sin enviarlo.
+describe('clearLocalProgress', () => {
+  it('borra el progreso, la cola, el estado y el préstamo, sin enviar nada, y deja lo demás', () => {
+    const storage = seeded()
+    const events: string[] = []
+    const sync = fakeSync(['ok'], events)
+    clearLocalProgress({ storage, sync })
+    expect(sync.flush).not.toHaveBeenCalled()
+    expect(events).toEqual(['stop'])
+    expect(left(storage)).toEqual(['ta-web:tema'])
+  })
+
+  it('sin almacenamiento ni sincronización activa no falla', () => {
+    seeded()
+    expect(() => clearLocalProgress()).not.toThrow()
+    expect(left(window.localStorage)).toEqual(['ta-web:tema'])
   })
 })

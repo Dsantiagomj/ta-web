@@ -1,0 +1,260 @@
+// Los datos de una cuenta de miembro (AUTH-11): lo que se exporta y cómo se borra todo. Solo
+// lo importan manejadores de ruta (account-http.ts), nunca una página ISR.
+//
+// La exportación es una lista de permitidos: cada consulta nombra las columnas que salen, y
+// ninguna otra. Nunca salen los tokens de acceso, de refresco ni de identidad de los proveedores,
+// ni el hash de la contraseña, ni el token de las sesiones: añadir una columna a una tabla no
+// la publica por accidente.
+import { and, asc, desc, eq, gt, inArray, or, sql } from '@payloadcms/db-postgres/drizzle'
+
+import {
+  member,
+  memberAccount,
+  memberEntitlement,
+  memberProfile,
+  memberProgress,
+  memberRateLimit,
+  memberSession,
+  memberVerification,
+} from './schema'
+import type { Drizzle } from './viewer'
+
+/** El proveedor de Better Auth para «correo y contraseña». */
+export const CREDENTIAL_PROVIDER = 'credential'
+
+/** La versión del formato del archivo: sube si un campo cambia de sentido o desaparece. */
+export const EXPORT_VERSION = 1
+
+type Iso = string
+
+export type AccountExport = {
+  version: typeof EXPORT_VERSION
+  exportedAt: Iso
+  member: {
+    name: string
+    email: string
+    emailVerified: boolean
+    image: string | null
+    createdAt: Iso
+  }
+  /** Cómo entra: `credential` (correo y contraseña) o un proveedor; sin tokens ni contraseña. */
+  linkedProviders: { providerId: string; accountId: string | null; linkedAt: Iso }[]
+  sessions: { createdAt: Iso; expiresAt: Iso; userAgent: string | null; ipAddress: string | null }[]
+  profiles: {
+    id: string
+    name: string
+    isDefault: boolean
+    breedId: number | null
+    createdAt: Iso
+    progress: { kind: string; key: string; value: unknown; at: number; removed: boolean }[]
+  }[]
+  entitlements: {
+    source: string
+    plan: string
+    status: string
+    currentPeriodEnd: Iso | null
+    providerRef: string | null
+    createdAt: Iso
+  }[]
+}
+
+const iso = (date: Date): Iso => date.toISOString()
+
+/** Todo lo que guardamos del miembro, o `null` si ya no existe. */
+export async function exportAccountData(
+  db: Drizzle,
+  memberId: string,
+  now: Date,
+): Promise<AccountExport | null> {
+  const [owner] = await db
+    .select({
+      name: member.name,
+      email: member.email,
+      emailVerified: member.emailVerified,
+      image: member.image,
+      createdAt: member.createdAt,
+    })
+    .from(member)
+    .where(eq(member.id, memberId))
+  if (!owner) return null
+
+  const [accounts, sessions, profiles, entitlements] = await Promise.all([
+    db
+      .select({
+        providerId: memberAccount.providerId,
+        accountId: memberAccount.accountId,
+        createdAt: memberAccount.createdAt,
+      })
+      .from(memberAccount)
+      .where(eq(memberAccount.userId, memberId))
+      .orderBy(asc(memberAccount.createdAt), asc(memberAccount.id)),
+    db
+      .select({
+        createdAt: memberSession.createdAt,
+        expiresAt: memberSession.expiresAt,
+        userAgent: memberSession.userAgent,
+        ipAddress: memberSession.ipAddress,
+      })
+      .from(memberSession)
+      .where(eq(memberSession.userId, memberId))
+      .orderBy(asc(memberSession.createdAt), asc(memberSession.id)),
+    db
+      .select({
+        id: memberProfile.id,
+        name: memberProfile.name,
+        isDefault: memberProfile.isDefault,
+        breedId: memberProfile.breedId,
+        createdAt: memberProfile.createdAt,
+      })
+      .from(memberProfile)
+      .where(eq(memberProfile.memberId, memberId))
+      .orderBy(asc(memberProfile.createdAt), asc(memberProfile.id)),
+    db
+      .select({
+        source: memberEntitlement.source,
+        plan: memberEntitlement.plan,
+        status: memberEntitlement.status,
+        currentPeriodEnd: memberEntitlement.currentPeriodEnd,
+        providerRef: memberEntitlement.providerRef,
+        createdAt: memberEntitlement.createdAt,
+      })
+      .from(memberEntitlement)
+      .where(eq(memberEntitlement.memberId, memberId))
+      .orderBy(asc(memberEntitlement.createdAt), asc(memberEntitlement.id)),
+  ])
+
+  const profileIds = profiles.map((profile) => profile.id)
+  const entries = profileIds.length
+    ? await db
+        .select({
+          profileId: memberProgress.profileId,
+          kind: memberProgress.kind,
+          key: memberProgress.key,
+          value: memberProgress.value,
+          at: memberProgress.at,
+          removed: memberProgress.removed,
+        })
+        .from(memberProgress)
+        .where(inArray(memberProgress.profileId, profileIds))
+        .orderBy(asc(memberProgress.kind), asc(memberProgress.key))
+    : []
+
+  return {
+    version: EXPORT_VERSION,
+    exportedAt: iso(now),
+    member: {
+      name: owner.name,
+      email: owner.email,
+      emailVerified: owner.emailVerified,
+      image: owner.image,
+      createdAt: iso(owner.createdAt),
+    },
+    linkedProviders: accounts.map((account) => ({
+      providerId: account.providerId,
+      // En «correo y contraseña» el id de cuenta es el del propio miembro: no dice nada nuevo.
+      accountId: account.providerId === CREDENTIAL_PROVIDER ? null : account.accountId,
+      linkedAt: iso(account.createdAt),
+    })),
+    sessions: sessions.map((session) => ({
+      createdAt: iso(session.createdAt),
+      expiresAt: iso(session.expiresAt),
+      userAgent: session.userAgent,
+      ipAddress: session.ipAddress,
+    })),
+    profiles: profiles.map((profile) => ({
+      id: profile.id,
+      name: profile.name,
+      isDefault: profile.isDefault,
+      breedId: profile.breedId,
+      createdAt: iso(profile.createdAt),
+      progress: entries
+        .filter((entry) => entry.profileId === profile.id)
+        .map(({ kind, key, value, at, removed }) => ({ kind, key, value, at, removed })),
+    })),
+    entitlements: entitlements.map((entitlement) => ({
+      source: entitlement.source,
+      plan: entitlement.plan,
+      status: entitlement.status,
+      currentPeriodEnd: entitlement.currentPeriodEnd ? iso(entitlement.currentPeriodEnd) : null,
+      providerRef: entitlement.providerRef,
+      createdAt: iso(entitlement.createdAt),
+    })),
+  }
+}
+
+/** El hash de la contraseña del miembro, o `null` si no tiene cuenta de correo y contraseña. */
+export async function passwordHashOf(db: Drizzle, memberId: string): Promise<string | null> {
+  const [account] = await db
+    .select({ password: memberAccount.password })
+    .from(memberAccount)
+    .where(
+      and(eq(memberAccount.userId, memberId), eq(memberAccount.providerId, CREDENTIAL_PROVIDER)),
+    )
+  return account?.password ?? null
+}
+
+/** Si el miembro entra con correo y contraseña (y por tanto se le pide la contraseña al borrar). */
+export async function hasPassword(db: Drizzle, memberId: string): Promise<boolean> {
+  return (await passwordHashOf(db, memberId)) !== null
+}
+
+/** Una sesión abierta, con solo lo que se enseña en /cuenta/privacidad: nunca su token. */
+export type OpenSession = {
+  id: string
+  userAgent: string | null
+  /** La última vez que Better Auth alargó la sesión (una vez al día de uso). */
+  lastActive: Date
+}
+
+/** Las sesiones vivas del miembro, la más reciente primero. */
+export async function openSessionsOf(db: Drizzle, memberId: string): Promise<OpenSession[]> {
+  const rows = await db
+    .select({
+      id: memberSession.id,
+      userAgent: memberSession.userAgent,
+      lastActive: memberSession.updatedAt,
+    })
+    .from(memberSession)
+    .where(and(eq(memberSession.userId, memberId), gt(memberSession.expiresAt, new Date())))
+    .orderBy(desc(memberSession.updatedAt), asc(memberSession.id))
+  return rows
+}
+
+/** Si el miembro existe todavía (una cookie en caché puede sobrevivir a la cuenta). */
+export async function memberExists(db: Drizzle, memberId: string): Promise<boolean> {
+  const [found] = await db.select({ id: member.id }).from(member).where(eq(member.id, memberId))
+  return found !== undefined
+}
+
+/**
+ * Borra al miembro y todo lo suyo en una transacción: sesiones, cuentas vinculadas, perfiles,
+ * progreso y derechos salen por `on delete cascade` del miembro; lo que no cuelga de él por
+ * clave foránea se borra aquí: las verificaciones (por correo y por id en el valor: reinicios
+ * de contraseña y estados de OAuth) y los contadores de límite que llevan su id o el HMAC de
+ * su correo. Repetirlo no falla: sin miembro no hay nada que borrar y devuelve `false`.
+ */
+export async function deleteAccountData(
+  db: Drizzle,
+  target: { memberId: string; email: string; rateKeys: string[] },
+): Promise<boolean> {
+  const email = target.email.trim().toLowerCase()
+  return db.transaction(async (tx) => {
+    await tx
+      .delete(memberVerification)
+      .where(
+        or(
+          sql`lower(${memberVerification.identifier}) = ${email}`,
+          sql`position(${target.memberId} in ${memberVerification.value}) > 0`,
+          sql`position(${email} in lower(${memberVerification.value})) > 0`,
+        ),
+      )
+    if (target.rateKeys.length > 0) {
+      await tx.delete(memberRateLimit).where(inArray(memberRateLimit.key, target.rateKeys))
+    }
+    const removed = await tx
+      .delete(member)
+      .where(eq(member.id, target.memberId))
+      .returning({ id: member.id })
+    return removed.length > 0
+  })
+}

@@ -79,6 +79,11 @@ export async function beforeSignOut(deps: SignOutDeps = {}): Promise<boolean | '
 function clear(storage: SyncStorage, sync: Sync): true {
   // Parada la sincronización, nada vuelve a apuntar en la cola lo que se borra.
   sync.stop()
+  removeCleared(storage)
+  return true
+}
+
+function removeCleared(storage: SyncStorage): void {
   for (const key of CLEARED) {
     try {
       storage.removeItem(key)
@@ -86,5 +91,23 @@ function clear(storage: SyncStorage, sync: Sync): true {
       // Sin acceso a localStorage no hay nada que borrar.
     }
   }
-  return true
+}
+
+/**
+ * Borra el progreso de este navegador sin enviar nada antes. Es para cuando la cuenta ya no
+ * existe (AUTH-11, borrar la cuenta): no hay a dónde enviarlo, y dejarlo enseñaría el progreso
+ * de la cuenta borrada a quien use el navegador después. Para la salida normal, `beforeSignOut`.
+ */
+export function clearLocalProgress(deps: { storage?: SyncStorage; sync?: Sync } = {}): void {
+  let storage = deps.storage
+  if (!storage) {
+    try {
+      storage = window.localStorage
+    } catch {
+      return
+    }
+  }
+  // Parada la sincronización activa, nada vuelve a apuntar en la cola lo que se borra.
+  ;(deps.sync ?? activeSync())?.stop()
+  removeCleared(storage)
 }
