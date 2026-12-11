@@ -44,8 +44,8 @@ describe('contentSecurityPolicy en producción', () => {
       [
         "default-src 'self'",
         "script-src 'self' 'unsafe-inline'",
-        "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' https://media.torrentearcano.com https://api.dofusdb.fr https://lh3.googleusercontent.com https://cdn.discordapp.com data: blob:",
+        "style-src 'self' 'unsafe-inline' https://www.gstatic.com",
+        "img-src 'self' https://media.torrentearcano.com https://api.dofusdb.fr https://lh3.googleusercontent.com https://cdn.discordapp.com https://translate.google.com https://www.gstatic.com data: blob:",
         "font-src 'self'",
         "connect-src 'self' https://media.torrentearcano.com https://umami.torrentearcano.com",
         "frame-src 'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com",
@@ -90,7 +90,7 @@ describe('contentSecurityPolicy en producción', () => {
   // El buscador de objetos del panel enseña el icono de DofusDB de lo que aún no está en Media.
   it('las imágenes: propias, los medios, los iconos de DofusDB, data: y blob: (subidas del panel)', () => {
     expect(map.get('img-src')).toBe(
-      "'self' https://media.torrentearcano.com https://api.dofusdb.fr https://lh3.googleusercontent.com https://cdn.discordapp.com data: blob:",
+      "'self' https://media.torrentearcano.com https://api.dofusdb.fr https://lh3.googleusercontent.com https://cdn.discordapp.com https://translate.google.com https://www.gstatic.com data: blob:",
     )
   })
 
@@ -240,13 +240,26 @@ describe('contentSecurityPolicy según el entorno', () => {
     expect(img).toContain('https://cdn.discordapp.com')
   })
 
+  // Sentry TA-WEB-T, W y X: el traductor de Chrome trae sus estilos y sus iconos a la página
+  // de quien la traduce (visitantes que no leen español).
+  it('el traductor de Google: sus imágenes y sus estilos, y nada más', () => {
+    const map = directives(contentSecurityPolicy(PRODUCTION))
+    const img = (map.get('img-src') ?? '').split(' ')
+    expect(img).toContain('https://translate.google.com')
+    expect(img).toContain('https://www.gstatic.com')
+    expect(map.get('style-src')).toBe("'self' 'unsafe-inline' https://www.gstatic.com")
+    for (const name of ['script-src', 'connect-src', 'frame-src', 'font-src']) {
+      expect(map.get(name), name).not.toMatch(/gstatic|translate\.google/)
+    }
+  })
+
   it('las imágenes: el dominio de MEDIA_BASE_URL, solo el origen', () => {
     const withPath = contentSecurityPolicy({
       ...PRODUCTION,
       MEDIA_BASE_URL: 'https://cdn.example.com/media/',
     })
     expect(directives(withPath).get('img-src')).toBe(
-      "'self' https://cdn.example.com https://api.dofusdb.fr https://lh3.googleusercontent.com https://cdn.discordapp.com data: blob:",
+      "'self' https://cdn.example.com https://api.dofusdb.fr https://lh3.googleusercontent.com https://cdn.discordapp.com https://translate.google.com https://www.gstatic.com data: blob:",
     )
   })
 
@@ -275,7 +288,7 @@ describe('contentSecurityPolicy según el entorno', () => {
         directives(contentSecurityPolicy({ ...PRODUCTION, MEDIA_BASE_URL })).get('img-src'),
         String(MEDIA_BASE_URL),
       ).toBe(
-        "'self' https://api.dofusdb.fr https://lh3.googleusercontent.com https://cdn.discordapp.com data: blob:",
+        "'self' https://api.dofusdb.fr https://lh3.googleusercontent.com https://cdn.discordapp.com https://translate.google.com https://www.gstatic.com data: blob:",
       )
     }
   })

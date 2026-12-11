@@ -86,6 +86,8 @@ function sentryReportUri(env: Env): string | undefined {
  * - form-action: el inicio de sesión con Google y Discord (AUTH-4 y AUTH-5). El cobro
  *   (PAY-2) añadirá el suyo cuando se elija el proveedor.
  * - style-src con 'unsafe-inline': Next, Payload y los componentes escriben `style="…"`.
+ * - El traductor de Chrome: sus imágenes (translate.google.com, www.gstatic.com) y sus
+ *   estilos (www.gstatic.com) en la página de quien la traduce.
  */
 // Los iconos de objetos que el buscador del panel enseña antes de guardarlos en Media
 // (src/lib/dofusdb/game-images.ts).
@@ -94,6 +96,13 @@ const DOFUSDB_IMAGES = 'https://api.dofusdb.fr'
 // Las fotos de perfil que Google y Discord devuelven al entrar con ellos (cuentas, UX-3).
 const AVATAR_ORIGINS = ['https://lh3.googleusercontent.com', 'https://cdn.discordapp.com']
 const TURNSTILE = 'https://challenges.cloudflare.com'
+
+// El traductor de Chrome (también en iOS) pinta sus iconos y sus estilos dentro de la página
+// que traduce, y avisa a translate.google.com con una imagen. Lo usan los visitantes que no
+// leen español (Sentry TA-WEB-T, W y X). Solo imágenes y estilos: sus scripts no pasan por
+// la política de la página.
+const TRANSLATE_IMAGES = ['https://translate.google.com', 'https://www.gstatic.com']
+const TRANSLATE_STYLES = 'https://www.gstatic.com'
 
 /**
  * Las pantallas de /entrar cargan el script de Turnstile (cuentas, UX-3); ninguna otra
@@ -123,10 +132,18 @@ export function contentSecurityPolicy(env: Env, pathname = ''): string {
         ...(development ? ["'unsafe-eval'"] : []),
       ],
     ],
-    ['style-src', [SELF, "'unsafe-inline'"]],
+    ['style-src', [SELF, "'unsafe-inline'", TRANSLATE_STYLES]],
     [
       'img-src',
-      [SELF, ...(media ? [media] : []), DOFUSDB_IMAGES, ...AVATAR_ORIGINS, 'data:', 'blob:'],
+      [
+        SELF,
+        ...(media ? [media] : []),
+        DOFUSDB_IMAGES,
+        ...AVATAR_ORIGINS,
+        ...TRANSLATE_IMAGES,
+        'data:',
+        'blob:',
+      ],
     ],
     ['font-src', [SELF]],
     [
