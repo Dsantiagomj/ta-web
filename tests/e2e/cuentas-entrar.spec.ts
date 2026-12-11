@@ -1,0 +1,350 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+import {
+  GOOD_PASSWORD,
+  ORIGIN,
+  freshEmail,
+  freshIp,
+  mailCount,
+  mailFor,
+  newClient,
+} from './fixtures/cuentas-api'
+import { fillField, registerVerified, stubTurnstile } from './fixtures/cuentas-entrar'
+
+// UX-3 (S1, S3, S4, S11, S14): las pantallas de /entrar en un servidor de producción con las
+// cuentas encendidas. El correo es el transporte falso (la carpeta de MEMBER_EMAIL_OUTBOX) y
+// Turnstile va con la clave y el secreto de pruebas de Cloudflare; el script del widget lo
+// sustituye `stubTurnstile`. Cada prueba usa su propia IP (X-Real-IP): los límites de uso de
+// /api/auth cuentan por IP y la base se reutiliza entre ejecuciones.
+
+test.use({ baseURL: ORIGIN })
+
+/** Un contexto de navegador con su propia IP para el servidor, y Turnstile de mentira. */
+async function newPage(
+  browser: import('@playwright/test').Browser,
+): Promise<{ page: Page; close: () => Promise<void> }> {
+  const context = await browser.newContext({
+    baseURL: ORIGIN,
+    extraHTTPHeaders: { 'x-real-ip': freshIp() },
+  })
+  const page = await context.newPage()
+  await stubTurnstile(page)
+  return { page, close: () => context.close() }
+}
+
+const heading = (page: Page) => page.getByRole('heading', { level: 1 })
+
+async function signInThroughUi(page: Page, email: string, password: string, from = '/entrar') {
+  await page.goto(from)
+  await fillField(page, 'Correo', email)
+  await fillField(page, 'Contraseña', password)
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+}
+
+async function signUpThroughUi(
+  page: Page,
+  email: string,
+  password = GOOD_PASSWORD,
+  from = '/entrar/registro',
+) {
+  await page.goto(from)
+  await fillField(page, 'Correo', email)
+  await fillField(page, 'Contraseña', password)
+  await page.getByRole('checkbox', { name: /Tengo al menos 14 años/ }).check()
+  await page.getByRole('button', { name: 'Crear cuenta' }).click()
+}
+
+test.describe('crear cuenta', () => {
+  test('registrarse en la pantalla, abrir el enlace del correo y quedar dentro, en la ruta que se pidió', async ({
+    browser,
+  }) => {
+    const { page, close } = await newPage(browser)
+    const email = freshEmail()
+    await signUpThroughUi(page, email, GOOD_PASSWORD, '/entrar/registro?next=/cuenta/privacidad')
+
+    await expect(page).toHaveURL(/\/entrar\/revisa-tu-correo\?next=%2Fcuenta%2Fprivacidad$/)
+    await expect(heading(page)).toHaveText('Revisa tu correo')
+    await expect(heading(page)).toBeFocused()
+    await expect(page.getByText(email)).toBeVisible()
+    // La dirección no viaja en la URL.
+    expect(page.url()).not.toContain(encodeURIComponent(email))
+
+    // Sin abrir el enlace no hay sesión.
+    expect(await (await page.request.get('/api/me')).json()).toEqual({ signedIn: false })
+
+    const { url } = await mailFor(email, 'verification')
+    expect(new URL(url).searchParams.get('callbackURL')).toBe(
+      '/entrar?verificado=1&next=%2Fcuenta%2Fprivacidad',
+    )
+    await page.goto(url)
+    // Verificado y con la sesión abierta: /entrar manda a `next`.
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/cuenta/privacidad')
+    expect(await (await page.request.get('/api/me')).json()).toMatchObject({
+      signedIn: true,
+      email,
+    })
+    await close()
+  })
+
+  test('sin marcar la casilla no sale nada: el error está en la casilla y el foco va a ella', async ({
+    browser,
+  }) => {
+    const { page, close } = await newPage(browser)
+    const email = freshEmail()
+    await page.goto('/entrar/registro')
+    await fillField(page, 'Correo', email)
+    await fillField(page, 'Contraseña', GOOD_PASSWORD)
+    await page.getByRole('button', { name: 'Crear cuenta' }).click()
+    const box = page.getByRole('checkbox', { name: /Tengo al menos 14 años/ })
+    await expect(box).toBeFocused()
+    await expect(box).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.locator('.mb-alert, .mb-field__error')).toHaveText(
+      'Marca la casilla para crear tu cuenta.',
+    )
+    await expect(page).toHaveURL(/\/entrar\/registro$/)
+    expect(mailCount(email)).toBe(0)
+    await close()
+  })
+
+  test('el servidor también lo exige: un registro sin acceptTerms responde 400 TERMS_NOT_ACCEPTED', async ({
+    playwright,
+  }) => {
+    const client = await newClient(playwright)
+    const email = freshEmail()
+    const refused = await client.post('/api/auth/sign-up/email', {
+      headers: { 'x-captcha-response': 'XXXX.DUMMY.TOKEN.XXXX' },
+      data: { email, password: GOOD_PASSWORD, name: 'Sin casilla' },
+    })
+    expect(refused.status()).toBe(400)
+    expect(await refused.json()).toMatchObject({ code: 'TERMS_NOT_ACCEPTED' })
+    // Better Auth manda el correo después de responder: se le da un segundo para llegar,
+    // como hace cuentas-correo.spec.ts, antes de afirmar que no salió.
+    await new Promise((resolve) => setTimeout(resolve, 1_000))
+    expect(mailCount(email)).toBe(0)
+    await client.dispose()
+  })
+
+  test('una contraseña corta dice qué hacer; la regla pasa a cumplida al escribir 10 caracteres', async ({
+    browser,
+  }) => {
+    const { page, close } = await newPage(browser)
+    await page.goto('/entrar/registro')
+    await fillField(page, 'Correo', freshEmail())
+    await fillField(page, 'Contraseña', 'corta')
+    await page.getByRole('checkbox', { name: /Tengo al menos 14 años/ }).check()
+    await page.getByRole('button', { name: 'Crear cuenta' }).click()
+    await expect(page.locator('.mb-alert, .mb-field__error')).toHaveText(
+      'Usa al menos 10 caracteres.',
+    )
+    await expect(page.getByLabel('Contraseña', { exact: true })).toBeFocused()
+    await fillField(page, 'Contraseña', 'una-clave-larga-1')
+    await expect(page.locator('.mb-rule--met')).toBeVisible()
+    await close()
+  })
+})
+
+test.describe('entrar', () => {
+  test('con la clave buena vuelve a la ruta pedida; un visitante con sesión no ve /entrar', async ({
+    browser,
+    playwright,
+  }) => {
+    const client = await newClient(playwright)
+    const email = await registerVerified(client)
+    await client.dispose()
+
+    const { page, close } = await newPage(browser)
+    await signInThroughUi(page, email, GOOD_PASSWORD, '/entrar?next=/cuenta/privacidad')
+    await expect(page.locator('.mb-alert')).toHaveCount(0)
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/cuenta/privacidad')
+    expect(await (await page.request.get('/api/me')).json()).toMatchObject({ signedIn: true })
+
+    await page.goto('/entrar')
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/cuenta')
+    await page.goto('/entrar/registro?next=/cuenta/privacidad')
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/cuenta/privacidad')
+    await close()
+  })
+
+  test('una clave mal escrita dice lo mismo que un correo que no existe, sin decir cuál falló', async ({
+    browser,
+    playwright,
+  }) => {
+    const client = await newClient(playwright)
+    const email = await registerVerified(client)
+    await client.dispose()
+
+    const { page, close } = await newPage(browser)
+    await signInThroughUi(page, email, 'otra-clave-que-no-es-la-9')
+    const alert = page.locator('.mb-alert, .mb-field__error')
+    await expect(alert).toContainText('No hemos podido entrar.')
+    const known = await alert.textContent()
+    await fillField(page, 'Correo', freshEmail())
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+    await expect(alert).toHaveText(known!)
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/entrar')
+    await close()
+  })
+
+  test('sin verificar el correo sigue en «Revisa tu correo» y llega otro enlace', async ({
+    browser,
+    playwright,
+  }) => {
+    const client = await newClient(playwright)
+    const email = freshEmail()
+    const created = await client.post('/api/auth/sign-up/email', {
+      headers: { 'x-captcha-response': 'XXXX.DUMMY.TOKEN.XXXX' },
+      data: { email, password: GOOD_PASSWORD, name: 'Sin verificar', acceptTerms: true },
+    })
+    expect(created.status()).toBe(200)
+    await mailFor(email, 'verification')
+    await client.dispose()
+
+    const { page, close } = await newPage(browser)
+    await signInThroughUi(page, email, GOOD_PASSWORD)
+    await expect(page).toHaveURL(/\/entrar\/revisa-tu-correo$/)
+    await expect(page.getByText(email)).toBeVisible()
+    // «Reenviar» espera 20 segundos entre un envío y el siguiente: empieza deshabilitado.
+    const resend = page.getByRole('button', { name: /Reenviar el correo/ })
+    await expect(resend).toBeDisabled()
+    await expect.poll(() => mailCount(email), { timeout: 15_000 }).toBeGreaterThanOrEqual(2)
+    await close()
+  })
+
+  test('Google y Discord solo se ofrecen si el servidor tiene sus claves (este no las tiene)', async ({
+    browser,
+  }) => {
+    const { page, close } = await newPage(browser)
+    await page.goto('/entrar')
+    await expect(page.getByRole('button', { name: /Continuar con/ })).toHaveCount(0)
+    await expect(page.getByText('o con tu correo')).toHaveCount(0)
+    await close()
+  })
+
+  test('/entrar no se indexa, no se guarda en caché y no conserva una ruta de otro sitio en sus enlaces', async ({
+    browser,
+  }) => {
+    const { page, close } = await newPage(browser)
+    const response = await page.goto('/entrar?next=//otro.example')
+    expect(response!.status()).toBe(200)
+    expect(response!.headers()['cache-control']).toMatch(/no-store|private/)
+    await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/)
+    const hrefs = await page
+      .locator('main a')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+    expect(hrefs).toContain('/entrar/registro')
+    expect(hrefs.join(' ')).not.toContain('otro.example')
+    await close()
+  })
+})
+
+test.describe('recuperar la contraseña', () => {
+  test('pedir el enlace, abrirlo, elegir otra clave y entrar con ella; el enlace no sirve dos veces', async ({
+    browser,
+    playwright,
+  }) => {
+    const client = await newClient(playwright)
+    const email = await registerVerified(client)
+    await client.dispose()
+
+    const { page, close } = await newPage(browser)
+    await page.goto('/entrar/restablecer')
+    await fillField(page, 'Correo', email)
+    await page.getByRole('button', { name: 'Enviar el enlace' }).click()
+    await expect(heading(page)).toHaveText('Revisa tu correo')
+    await expect(heading(page)).toBeFocused()
+    await expect(page.getByText(`Si hay una cuenta con ${email}`)).toBeVisible()
+
+    const { url } = await mailFor(email, 'reset')
+    await page.goto(url)
+    await expect(page).toHaveURL(/\/entrar\/nueva-clave\?token=/)
+    await expect(heading(page)).toHaveText('Nueva contraseña')
+
+    const fresh = 'una-clave-nueva-y-larga-8'
+    await fillField(page, 'Contraseña nueva', fresh)
+    await fillField(page, 'Repite la contraseña', 'no-es-la-misma-clave-1')
+    await page.getByRole('button', { name: 'Guardar contraseña' }).click()
+    await expect(page.locator('.mb-alert, .mb-field__error')).toContainText('no coinciden')
+    await fillField(page, 'Repite la contraseña', fresh)
+    await page.getByRole('button', { name: 'Guardar contraseña' }).click()
+    await expect(heading(page)).toHaveText('Contraseña cambiada')
+    await expect(heading(page)).toBeFocused()
+
+    await page.locator('main').getByRole('link', { name: 'Entrar' }).click()
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/entrar')
+    await signInThroughUi(page, email, fresh)
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/cuenta')
+
+    // El mismo enlace, otra vez: ya no sirve.
+    const { page: again, close: closeAgain } = await newPage(browser)
+    await again.goto(url)
+    await expect(heading(again)).toHaveText('Este enlace ya no sirve')
+    await expect(again.getByRole('link', { name: 'Pedir un enlace nuevo' })).toBeVisible()
+    await closeAgain()
+    await close()
+  })
+
+  test('la respuesta es la misma para una dirección que no existe y no sale ningún correo', async ({
+    browser,
+  }) => {
+    const { page, close } = await newPage(browser)
+    const unknown = freshEmail()
+    await page.goto('/entrar/restablecer')
+    await fillField(page, 'Correo', unknown)
+    await page.getByRole('button', { name: 'Enviar el enlace' }).click()
+    await expect(page.getByText(`Si hay una cuenta con ${unknown}`)).toBeVisible()
+    // Igual que arriba: el correo, si saliera, saldría después de responder.
+    await new Promise((resolve) => setTimeout(resolve, 1_000))
+    expect(mailCount(unknown)).toBe(0)
+    await close()
+  })
+
+  test('sin token o con ?error=INVALID_TOKEN la pantalla de la clave nueva dice que el enlace ya no sirve', async ({
+    page,
+  }) => {
+    for (const path of ['/entrar/nueva-clave', '/entrar/nueva-clave?error=INVALID_TOKEN&token=x']) {
+      await page.goto(path)
+      await expect(heading(page)).toHaveText('Este enlace ya no sirve')
+    }
+  })
+})
+
+test.describe('accesibilidad', () => {
+  const screens = [
+    ['entrar', '/entrar'],
+    ['entrar con aviso de página protegida', '/entrar?next=/cuenta/privacidad'],
+    ['crear cuenta', '/entrar/registro'],
+    ['revisa tu correo', '/entrar/revisa-tu-correo'],
+    ['recuperar contraseña', '/entrar/restablecer'],
+    ['contraseña nueva', '/entrar/nueva-clave?token=falso'],
+    ['enlace caducado', '/entrar/nueva-clave'],
+  ] as const
+
+  for (const [name, path] of screens) {
+    test(`${name} pasa axe (WCAG 2.2 AA)`, async ({ browser }) => {
+      const { page, close } = await newPage(browser)
+      // Axe mide el contraste con la opacidad del momento: sin movimiento, la de verdad.
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto(path)
+      await expect(heading(page)).toBeVisible()
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([])
+      await close()
+    })
+  }
+
+  test('con errores en los campos también pasa axe', async ({ browser }) => {
+    const { page, close } = await newPage(browser)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/entrar/registro')
+    await page.getByRole('button', { name: 'Crear cuenta' }).click()
+    await expect(page.locator('.mb-alert, .mb-field__error').first()).toBeVisible()
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze()
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([])
+    await close()
+  })
+})

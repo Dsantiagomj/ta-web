@@ -18,6 +18,15 @@ const accountsPort = Number(process.env.E2E_ACCOUNTS_PORT ?? port + 6)
 process.env.E2E_ACCOUNTS_URL = `http://localhost:${accountsPort}`
 process.env.E2E_OUTBOX_DIR = outboxDir(accountsPort)
 
+// El servidor de cuentas dibuja el widget de Turnstile con la clave pública de pruebas de
+// Cloudflare (siempre aprueba), la pareja del secreto de cuentas-server.ts. La clave sale del
+// entorno del proceso al servir (src/components/members/entrar/entrar-server.ts), no del build que comparten los servidores.
+const cuentasServer = cuentasWebServer({ port: accountsPort })
+cuentasServer.env = {
+  ...cuentasServer.env,
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+}
+
 // Smoke tests contra un entorno desplegado (pnpm test:smoke): con SMOKE_BASE_URL no se
 // arranca nada en local, ni build, ni migraciones, ni base. Solo se lee del entorno del
 // proceso, nunca de .env, para no apuntar las pruebas a un despliegue sin querer.
@@ -56,7 +65,8 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
     // Las cuentas de miembros, contra el servidor con MEMBERS_ENABLED=1 y el correo en una
-    // carpeta. Van por la API HTTP (`request`), sin navegador: aún no hay página de registro.
+    // carpeta. Unas van por la API HTTP (`request`) y las de las pantallas de /entrar
+    // (cuentas-entrar.spec.ts) con navegador.
     // En el smoke no hay servidor local: sus pruebas @smoke van contra la URL desplegada.
     {
       name: 'cuentas',
@@ -71,6 +81,6 @@ export default defineConfig({
     : [
         ...appWebServers({ port, env: { E2E_DESIGN_CATALOG: '1' } }),
         analyticsWebServer({ port: analyticsPort }),
-        cuentasWebServer({ port: accountsPort }),
+        cuentasServer,
       ],
 })

@@ -58,6 +58,8 @@ describe('CheckEmail', () => {
     answerWith(json({ status: true }))
     await mount(<CheckEmail {...props} />)
     expect(q('h1')!.textContent).toBe('Revisa tu correo')
+    // Llegar desde el formulario es un cambio de pantalla: el h1 recibe el foco.
+    expect(document.activeElement).toBe(q('h1'))
     expect(q('.mb-address')!.textContent).toBe('ana@ejemplo.com')
     expect(host.textContent).toContain('Si no lo ves, mira en la carpeta de spam.')
     const resend = q<HTMLButtonElement>('.mb-btn--secondary')!

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { authStrings } from '@/lib/members/client/auth-strings'
 
@@ -32,6 +32,7 @@ interface CheckEmailProps {
  */
 export function CheckEmail({ next, hasNext, siteKey, beta }: CheckEmailProps) {
   const captcha = useTurnstile(siteKey)
+  const title = useRef<HTMLHeadingElement>(null)
   // El servidor no conoce la dirección (está en `sessionStorage`): llega al hidratar.
   const email = useSyncExternalStore(noSubscription, recalledEmail, serverEmail)
   const [seconds, setSeconds] = useState(RESEND_WAIT_SECONDS)
@@ -39,6 +40,10 @@ export function CheckEmail({ next, hasNext, siteKey, beta }: CheckEmailProps) {
   const [sent, setSent] = useState(false)
   const [failure, setFailure] = useState<string>()
   const carried = hasNext ? next : undefined
+
+  // Sincroniza con el foco del navegador: llegar aquí desde el formulario es un cambio de
+  // pantalla, y el h1 la anuncia (DESIGN.md, Accessibility).
+  useEffect(() => title.current?.focus(), [])
 
   // Un reloj por cuenta atrás, no uno por segundo: sigue el ritmo aunque React agrupe pintados.
   const counting = seconds > 0
@@ -79,7 +84,7 @@ export function CheckEmail({ next, hasNext, siteKey, beta }: CheckEmailProps) {
     <>
       <header className="mb-head">
         <p className="mb-eyebrow">{s.checkEmail.eyebrow}</p>
-        <h1 className="mb-title" tabIndex={-1}>
+        <h1 ref={title} className="mb-title" tabIndex={-1}>
           {s.checkEmail.title}
         </h1>
         <p className="mb-lead">
