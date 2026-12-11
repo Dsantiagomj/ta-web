@@ -15,6 +15,7 @@ type Env = Record<string, string | undefined>
 
 const TOLERANCE_MS = 5 * 60 * 1000
 const NO_STORE = 'private, no-store'
+const MAX_BODY_BYTES = 256 * 1024
 /** Cuánto recuerda la base una entrega: los reintentos de Resend llegan en minutos u horas. */
 const DELIVERY_MEMORY_MS = 60 * 60 * 1000
 
@@ -155,6 +156,8 @@ export async function handleCorreoWebhook(
 ): Promise<Response> {
   const secret = env.RESEND_WEBHOOK_SECRET?.trim()
   if (!secret) return reply(404)
+  // Un evento de Resend pesa unos pocos KB: no se lee un cuerpo que anuncia más antes de firmar.
+  if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) return reply(413)
 
   const body = await request.text()
   const id = request.headers.get('svix-id') ?? ''

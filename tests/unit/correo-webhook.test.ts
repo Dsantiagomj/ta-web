@@ -146,6 +146,16 @@ describe('handleCorreoWebhook', () => {
     expect(d.alert).not.toHaveBeenCalled()
   })
 
+  it('413 sin leer el cuerpo cuando anuncia más de 256 KB', async () => {
+    const d = deps()
+    const response = await handleCorreoWebhook(
+      request(JSON.stringify(bounce), { 'content-length': String(256 * 1024 + 1) }),
+      d,
+    )
+    expect(response.status).toBe(413)
+    expect(d.alert).not.toHaveBeenCalled()
+  })
+
   it('401 con una firma mala', async () => {
     const d = deps()
     const response = await handleCorreoWebhook(
