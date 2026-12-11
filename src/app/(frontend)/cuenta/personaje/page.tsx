@@ -16,7 +16,14 @@ export default async function PersonajePage() {
       </p>
       <PersonajeCard
         initial={
-          profile ? { id: profile.id, name: profile.name, isDefault: profile.isDefault } : null
+          profile
+            ? {
+                id: profile.id,
+                name: profile.name,
+                isDefault: profile.isDefault,
+                breedId: profile.breedId,
+              }
+            : null
         }
       />
     </div>

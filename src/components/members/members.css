@@ -889,6 +889,7 @@
   display: grid;
   flex: none;
   place-items: center;
+  overflow: hidden;
   inline-size: 3.5rem;
   block-size: 3.5rem;
   border-radius: 50%;
@@ -897,10 +898,28 @@
   font: 700 1.5rem / 1 var(--font-ui);
 }
 
+.mb-pj__avatar img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Nombre o formulario y, al lado, el aviso de estado: el aviso va siempre montado (lo anuncian
+   los lectores de pantalla) pero vacío no ocupa sitio, así no queda una franja bajo el nombre. */
+.mb-pj__main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-inline-size: 0;
+}
+
 .mb-pj__view,
 .mb-pj__form {
   display: flex;
-  flex: 1;
+  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.75rem;
@@ -910,6 +929,7 @@
 
 .mb-pj__form {
   display: grid;
+  flex-basis: 100%;
   align-items: start;
 }
 
@@ -921,7 +941,7 @@
 }
 
 @media (min-width: 40rem) {
-  .mb-pj__view .mb-btn {
+  .mb-pj__view .mb-pj__actions {
     margin-inline-start: auto;
   }
 }
@@ -934,20 +954,137 @@
 
 .mb-pj__saved {
   margin: 0;
-  min-block-size: 1.25rem;
   color: var(--color-ink-2);
   font-size: var(--text-sm);
+}
+
+.mb-pj__saved:empty {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
 }
 
 .mb-pj__saved:not(:empty) {
   animation: mb-error-rise var(--duration-base) var(--ease-out) both;
 }
 
+/* El selector de avatar: se abre bajo la tarjeta y se cierra con el mismo movimiento (hidden +
+   display discreto, DESIGN.md Motion). Solo opacity y transform. */
+.mb-pj__picker {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 1.25rem;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--color-line);
+  transition:
+    opacity 150ms var(--ease-in),
+    transform 150ms var(--ease-in),
+    display 150ms allow-discrete;
+}
+
+.mb-pj__picker:not([hidden]) {
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out);
+}
+
+.mb-pj__picker[hidden] {
+  display: none;
+  opacity: 0;
+  transform: translateY(-0.5rem);
+  pointer-events: none;
+}
+
+@starting-style {
+  .mb-pj__picker:not([hidden]) {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+.mb-pj__breeds {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mb-pj__breeds .mb-field__hint {
+  margin: 0;
+}
+
+.mb-pj__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.mb-pj__breed {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  padding: 0.5rem 0.25rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.mb-pj__breed-input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.mb-pj__breed-art {
+  display: grid;
+  place-items: center;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-raised);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+.mb-pj__breed-art img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.mb-pj__breed-name {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1.2 var(--font-ui);
+  text-align: center;
+}
+
+.mb-pj__breed-input:checked ~ .mb-pj__breed-art {
+  box-shadow: inset 0 0 0 2px var(--color-btn);
+}
+
+.mb-pj__breed-input:checked ~ .mb-pj__breed-name {
+  color: var(--color-ink);
+}
+
+.mb-pj__breed-input:focus-visible ~ .mb-pj__breed-art {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mb-pj__view,
   .mb-pj__form,
-  .mb-pj__saved {
+  .mb-pj__saved,
+  .mb-pj__picker {
     animation: none;
+    transition: none;
   }
 }
 

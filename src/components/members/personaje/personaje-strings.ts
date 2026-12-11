@@ -10,6 +10,11 @@ export const personajeStrings = {
   saving: 'Guardando…',
   cancel: 'Cancelar',
   saved: 'Nombre guardado.',
+  changeAvatar: 'Cambiar avatar',
+  avatarLegend: 'Clase del personaje',
+  avatarHint: 'Escoge la cabeza de tu clase para tu avatar.',
+  avatarSaved: 'Avatar guardado.',
+  avatarAlt: 'Clase',
   createTitle: 'Ponle nombre a tu personaje',
   create: 'Crear personaje',
   errors: {
@@ -17,6 +22,8 @@ export const personajeStrings = {
     unauthorized: 'Tu sesión terminó. Entra otra vez para guardar.',
     rate_limited: 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.',
     profile_limit: 'Ya tienes un personaje.',
+    invalid_breed: 'Esa clase no existe. Recarga la página y escoge otra.',
+    avatar_generic: 'No pudimos guardar el avatar. Inténtalo otra vez.',
     generic: 'No pudimos guardar el nombre. Inténtalo otra vez.',
   },
 } as const

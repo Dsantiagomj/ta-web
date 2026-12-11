@@ -104,6 +104,68 @@ test.describe('/cuenta/personaje', () => {
     await page.getByRole('button', { name: 'Cambiar nombre' }).click()
     await expect(page.getByLabel('Nombre del personaje')).toBeVisible()
     expect((await scan()).violations).toEqual([])
+    await page.getByRole('button', { name: 'Cancelar' }).click()
+    await page.getByRole('button', { name: 'Cambiar avatar' }).click()
+    await expect(page.getByRole('radiogroup', { name: 'Clase del personaje' })).toBeVisible()
+    expect((await scan()).violations).toEqual([])
+    await context.close()
+  })
+
+  test('escoger una clase como avatar se queda tras recargar y lo ve /api/me', async ({
+    playwright,
+    browser,
+  }) => {
+    const { context, page, cookie } = await signedInBrowser(playwright, browser)
+    await page.goto('/cuenta/personaje')
+    await expect(page.getByRole('img', { name: /^Clase / })).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Cambiar avatar' }).click()
+    const group = page.getByRole('radiogroup', { name: 'Clase del personaje' })
+    await expect(group.getByRole('radio')).toHaveCount(19)
+    // El foco entra en el grupo y las flechas mueven la elección.
+    await expect(group.getByRole('radio').first()).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect(group.getByRole('radio', { name: 'Osamodas' })).toBeChecked()
+    await group.getByText('Sram', { exact: true }).click()
+    await expect(group.getByRole('radio', { name: 'Sram' })).toBeChecked()
+    await page.getByRole('button', { name: 'Guardar' }).click()
+
+    const avatar = page.getByRole('main').getByRole('img', { name: 'Clase Sram' })
+    await expect(avatar).toHaveAttribute('src', '/img/game/clases/sram.webp')
+    await expect(page.getByRole('status')).toHaveText('Avatar guardado.')
+    await expect(page.getByRole('button', { name: 'Cambiar avatar' })).toBeFocused()
+    await expect(group).toBeHidden()
+
+    await page.reload()
+    await expect(page.getByRole('main').getByRole('img', { name: 'Clase Sram' })).toBeVisible()
+    await page.getByRole('button', { name: 'Cambiar avatar' }).click()
+    await expect(group.getByRole('radio', { name: 'Sram' })).toBeChecked()
+
+    const client = await newClient(playwright, { cookie })
+    const me = await (await client.get('/api/me')).json()
+    expect(me.profiles.map((p: { breedId: number | null }) => p.breedId)).toEqual([4])
+    await client.dispose()
+    await context.close()
+  })
+
+  test('el avatar cabe en un teléfono sin desbordar y Cancelar no guarda', async ({
+    playwright,
+    browser,
+  }) => {
+    const { context, page } = await signedInBrowser(playwright, browser)
+    await page.setViewportSize({ width: 390, height: 800 })
+    await page.goto('/cuenta/personaje')
+    await page.getByRole('button', { name: 'Cambiar avatar' }).click()
+    const group = page.getByRole('radiogroup', { name: 'Clase del personaje' })
+    await group.getByText('Feca', { exact: true }).click()
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
+    await page.getByRole('button', { name: 'Cancelar' }).click()
+    await expect(group).toBeHidden()
+    await page.reload()
+    await expect(page.getByRole('img', { name: /^Clase / })).toHaveCount(0)
     await context.close()
   })
 })
