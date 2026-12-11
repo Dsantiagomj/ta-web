@@ -36,6 +36,10 @@ sources:
     resource: repo://src/lib/derive/checklist.ts
   - id: openwiki-source-a0d227ecd2178cbf6eddd683
     resource: repo://src/lib/derive/weights.ts
+  - id: openwiki-source-107a234aaa38af9fdd28bc40
+    resource: repo://src/lib/members/progress.ts
+  - id: openwiki-source-067188e869dda6002c8da289
+    resource: repo://src/lib/progress-sync/sync.ts
   - id: openwiki-source-6212fdd267ee82835596b325
     resource: repo://tests/e2e/checklist-progreso.spec.ts
   - id: openwiki-source-593566627930c1980a42dd12
@@ -46,14 +50,16 @@ sources:
     resource: repo://tests/unit/checklist-progress-todos.test.ts
   - id: openwiki-source-6fa90806f898567a1eb0ca24
     resource: repo://tests/unit/checklist-progress-tombstones.test.ts
+  - id: openwiki-source-c65fde11403eef28ddf39915
+    resource: repo://tests/unit/checklist-progress-write-listener.test.ts
   - id: openwiki-source-55947691b7d12812838f6571
     resource: repo://tests/unit/checklist-progress.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Checklist progress engine
@@ -84,13 +90,13 @@ Members do not exist yet, so checklist progress lives in the visitor's browser. 
 | `migrated` | old checklist id (`nebuloso`) | time |
 | `gone` (optional) | per kind (`quests`, `steps`, `prereqs`, `owned`, `souls`), the key that was unmarked | when it was unmarked |
 
-Every entry carries a time (`at`), so it can one day merge with server-side progress by latest timestamp. Quests and items are keyed by DofusDB id and steps by their stable stepId, never by position (see [Checklist data and import](checklist-data.md)).
+Every entry carries a time (`at`), so it merges with the progress a member keeps in their account by latest timestamp (see [Account progress sync](../members/progress-sync.md)). Quests and items are keyed by DofusDB id and steps by their stable stepId, never by position (see [Checklist data and import](checklist-data.md)).
 
 **Tombstones.** Unmarking leaves no gap: `forget` writes the key and the time into `gone`, so merging with an older copy where it was still marked does not mark it again. Every change function records them: unmarking a quest, a prerequisite, an item or a soul, a step unmarked with the quests it had finished, the quests an automatic step leaves when it reopens, and every key a reset erases. Only keys that were marked leave one: unmarking something that was never marked records nothing. A step unmarked by hand is already stored as `done: false`. Readers ignore `gone`: a key with a tombstone is simply unmarked. Progress saved before tombstones has no `gone` and reads the same, and `parseProgress` keeps only well-formed tombstones. Keys come from storage and may be named `__proto__` or `toString`, so `ownEntry` reads only own properties and `putEntry` writes them with `Object.defineProperty`.
 
-**Merging.** `mergeProgress` (`src/lib/checklists/progress/merge.ts`) combines two copies key by key: the most recent wins, whether a marked entry or a tombstone. On a tie a marked entry beats a tombstone (changes the engine makes on its own, such as `auto` steps, fall at the same time as their removal), and between two marked entries the one with the larger JSON text wins, so the order of the copies never changes the result. `migrated` keeps the latest time per old checklist. Nothing in the UI calls it yet; it is ready for progress kept in an account.
+**Merging.** `mergeProgress` (`src/lib/checklists/progress/merge.ts`) combines two copies key by key: the most recent wins, whether a marked entry or a tombstone. On a tie a marked entry beats a tombstone (changes the engine makes on its own, such as `auto` steps, fall at the same time as their removal), and between two marked entries the one with the larger JSON text wins, so the order of the copies never changes the result. `migrated` keeps the latest time per old checklist. The account sync merges what the server returns into the browser copy with it (`src/lib/progress-sync/sync.ts`), and the server decides each key with the same rule (`src/lib/members/progress.ts`), after `clampFutureTimes` brings any time more than five minutes ahead (`MAX_CLOCK_SKEW_MS`) back to the server's clock, so a fast browser clock cannot make a key win every later merge.
 
-`parseProgress` drops anything it does not understand and returns an empty store for unreadable JSON or another version. `readProgress` and `writeProgress` wrap every `localStorage` access in `try/catch`: in a private window, with a full quota or blocked storage, the checklist still works and only stops saving. `progress-ui` shows a toast the first time a write fails.
+`parseProgress` drops anything it does not understand and returns an empty store for unreadable JSON or another version. `readProgress` and `writeProgress` wrap every `localStorage` access in `try/catch`: in a private window, with a full quota or blocked storage, the checklist still works and only stops saving. `progress-ui` shows a toast the first time a write fails. Every save goes through `writeProgress`, which, after a successful write, calls each listener registered with `onProgressWrite` with the stored text before and after and the storage written to; a listener that throws is logged and never stops the others or the save. The account sync is the only listener: it works out what changed from that pair instead of patching `localStorage`.
 
 `ownedParts` splits an `owned` key at its last `#`, because a sub-group name may itself contain `#`.
 

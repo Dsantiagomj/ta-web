@@ -36,6 +36,8 @@ sources:
     resource: repo://src/collections/editorial-access.ts
   - id: openwiki-source-85b41a41ce498767de963f3a
     resource: repo://src/collections/Pages.ts
+  - id: openwiki-source-2de0435ed289d1d9851c5592
+    resource: repo://src/collections/public-change.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
   - id: openwiki-source-39afe86b52965c905da37bef
@@ -52,6 +54,8 @@ sources:
     resource: repo://src/lib/site-pages/editor.ts
   - id: openwiki-source-597002e2a7fd35c193289d17
     resource: repo://src/lib/site-pages/preview.ts
+  - id: openwiki-source-0fa0f0f5e78cf27e39bf0e1c
+    resource: repo://src/lib/site/doc-tag.ts
   - id: openwiki-source-fb8279296835a1a58ec3f427
     resource: repo://src/lib/site/legacy.ts
   - id: openwiki-source-d33df43572e5728236d37447
@@ -60,10 +64,10 @@ sources:
     resource: repo://tests/unit/section-pages-panel.test.ts
   - id: openwiki-source-3f13270d4d1458e3fe94d56d
     resource: repo://tests/unit/site-pages-preview.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Standalone pages
@@ -91,13 +95,13 @@ The form opens with the `DocContext` card («Qué es y dónde se ve»: «Página
 - `SearchPreview` draws the Google result: `searchResult` gives the address («torrentearcano.com › <slug>»), the SEO title or else the page title, and the SEO description or a note that the site will use the start of the text.
 - `WherePreview` draws the breadcrumb and the address. It fetches the parent page through the REST API and `breadcrumbPreview` puts it in the trail only when it is «Publicada», as the site does, warning otherwise; the address stays `/<slug>` either way. With `showMenu`, as on class and dungeon pages, it also says how the entry appears in the menu.
 
-Hooks: `trackSlugMove('pages')` and `applySlugMove('pages')` record a changed slug in `redirects`, so the old address answers with a 308 (see [Legacy redirects, sitemap and robots.txt](../operations/redirects-and-seo.md)); `revalidatePagesAfterChange` and `revalidatePagesAfterDelete` expire the `pages` cache tag.
+Hooks: `trackSlugMove('pages')` and `applySlugMove('pages')` record a changed slug in `redirects`, so the old address answers with a 308 (see [Legacy redirects, sitemap and robots.txt](../operations/redirects-and-seo.md)); `pagesRevalidation` (`src/collections/revalidate-guides.ts`, built on `publicRevalidation` in `src/collections/public-change.ts`) compares the published row before and after a save. A draft or a page never published expires nothing. A published change only to `body`, `seo`, `importSnapshot` or `contentUpdatedAt` expires that page's own tag (`docTag('pages', slug)`) and the sitemap. Publishing, unpublishing, deleting or changing another field expires the tags of the pages before and after, `dataTag('pages')` and the sitemap, and also the `pages` list tag when `_status`, `title`, `slug`, `state` or `legacyHref` changed, since the footer, the search and the other pages' breadcrumbs and links read those.
 
 ## How `/<slug>` serves a page
 
 `SlugContent` (`src/app/(frontend)/[slug]/slug-page.tsx`), which the public ISR page and the preview share, tries, in order, a quest guide, an achievement page, a Dofus guide, a standalone page and a checklist (see [Request pipeline](../architecture/request-pipeline.md)). For a page:
 
-1. `loadSitePage` (`src/app/(frontend)/[slug]/page-data.ts`) reads it once per request and never reads the request: it reads the published version through `unstable_cache` under the `pages` tag for a day (`PAGES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`, in `src/lib/pages/cache.ts`). The preview route reads the latest draft as the panel user, uncached (`readPage(slug, { preview: { user } })` in `vista-previa/[slug]/preview-data.ts`). `readSitePage` (`src/lib/pages/queries.ts`) always reads with `overrideAccess: false`, returns a page in any state, and populates only the title, slug, state and `legacyHref` of the parent and of the pages its text links to, which the breadcrumb and the links need (an internal link to a page «En preparación» goes to its `legacyHref`).
+1. `loadSitePage` (`src/app/(frontend)/[slug]/page-data.ts`) reads it once per request and never reads the request: it reads the published version through `unstable_cache`, keyed by slug, under that page's own tag (`docTag('pages', slug)`) and `dataTag('pages')` (`src/lib/site/doc-tag.ts`) for a day (`PAGES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`, in `src/lib/pages/cache.ts`). The `pages` tag now marks only the lists (the footer, the search, the slugs). The preview route reads the latest draft as the panel user, uncached (`readPage(slug, { preview: { user } })` in `vista-previa/[slug]/preview-data.ts`). `readSitePage` (`src/lib/pages/queries.ts`) always reads with `overrideAccess: false`, returns a page in any state, and populates only the title, slug, state and `legacyHref` of the parent and of the pages its text links to, which the breadcrumb and the links need (an internal link to a page «En preparación» goes to its `legacyHref`).
 2. `sitePageRoute` applies `legacyRoute` (`src/lib/site/legacy.ts`), the same rule as checklists: a published page, or any page in preview, renders; a page «En preparación» redirects to its `legacyHref`, unless that link is missing, invalid or points at this same site, which answers 404.
 3. `SitePageView` renders the quest guide's reading column: the breadcrumb, the title as the `h1` with the «Actualizado el» date under it (`UpdatedDate`), and the body through `GuideSections`, with `PageEnhancements` as the only client island and the live preview refresh in draft mode (the preview bar comes from the layout, above the header). No quest header, next quest card or progress. Before it renders, `SlugContent` passes the page through `withSiteLinks` and then `withTitleLinks`, so Torre's links to his own site go straight to the final page (or become text when they lead nowhere) and a paragraph that is exactly the title of another published page links to it (see [Published-title links and links audit](../frontend/title-links.md)).
 

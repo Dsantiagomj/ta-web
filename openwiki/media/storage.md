@@ -66,10 +66,10 @@ sources:
     resource: repo://tests/unit/media-storage.test.ts
   - id: openwiki-source-6a2de9393b334cd05466e8f0
     resource: repo://tests/unit/public-image-headers.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Media storage
@@ -126,7 +126,7 @@ The app does not optimize images when they are requested. `next.config.ts` sets 
 
 ### Animated images
 
-Payload reads a GIF, WebP or TIFF with all its frames. sharp's AVIF encoder (libheif) has no animation, so for a file with more than one frame it would write one tall strip with the frames stacked, and fails with «heifsave: image too large» once that strip passes 16384 px. A pnpm patch, `patches/payload@3.92.1.patch`, applied through `patchedDependencies` in `pnpm-workspace.yaml`, makes Payload's `createImageSizes` skip every AVIF size of an animated upload and leave it empty. The WebP sizes stay animated, with the height of one frame. A single-frame GIF gets its AVIF and WebP like any image. Since an animated file has no AVIF variant, `Picture` writes no AVIF `<source>` for it and the browser takes the animated WebP. When Payload is upgraded, pnpm fails if the patch no longer applies: it must be redone with `pnpm patch` or removed if the new version handles animated files.
+Payload reads a GIF, WebP or TIFF with all its frames. sharp's AVIF encoder (libheif) has no animation, so for a file with more than one frame it would write one tall strip with the frames stacked, and fails with «heifsave: image too large» once that strip passes 16384 px. A pnpm patch, `patches/payload@3.92.1.patch`, applied through `patchedDependencies` in `pnpm-workspace.yaml`, makes Payload's `createImageSizes` skip every AVIF size of an animated upload and leave it empty. The same patch also carries panel speed fixes unrelated to media (see [Payload configuration](../cms/payload-config.md#patches-to-payload)). The WebP sizes stay animated, with the height of one frame. A single-frame GIF gets its AVIF and WebP like any image. Since an animated file has no AVIF variant, `Picture` writes no AVIF `<source>` for it and the browser takes the animated WebP. When Payload is upgraded, pnpm fails if the patch no longer applies: it must be redone with `pnpm patch` or removed if the new version handles animated files.
 
 `mediaImageAsset(media)` (`src/lib/media/image-asset.ts`) turns a populated media document into the `ImageAsset` that `Picture` and `Figure` render: the widest WebP as the main file with its size, the uploaded file as `original` with its own size (the fullscreen viewer opens it), the widest AVIF, and `srcSet` and `avifSrcSet` lists when a format has more than one width. A record without variants falls back to the original; an unpopulated relation or a file without URL or size gives `null`. See [Design system components](../frontend/design-system-components.md).
 

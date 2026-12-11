@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4622613810c1f2951cba9251d540e7e16d73b2c78dddef150f092de39a46313a",
+  "pageVersion": "sha256:16f53c78b161e8879dc7c57cbd0fe90c53a5ffb78dcc841337a4bf60b3336e0c",
   "claims": [
     {
       "id": "claim_cb74801dca844af99590395d68fa512d",
@@ -131,7 +131,7 @@
       "statement": "The accepted dependency risks and the reasoning for each are recorded in docs/legacy/security.md.",
       "evidence": [
         {
-          "resource": "repo://docs/legacy/security.md#L96-L103",
+          "resource": "repo://docs/legacy/security.md#L100-L107",
           "version": "repo-lines-v1:sha256:d8f3fb8d1db0bde5a29272d99dd4dbbd271085bb450eeb04b26f85873e91e31d:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU3ZTU4NDYyNGY1ZTVmMDIzYjhkNTRlMjUzYWM4MTRkMTZmMGQ3ODAyZmIxZDIzZDMzMTM2MzBhN2YxZTc4NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU5MTU1MDEwYTEyMzMzOGYwYTEyZGJiZjA1YjFjY2RmNDY3M2Q3NmFmZDUxM2E3YzMyYjMyNzY4ZDZlNDc5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTYxNzg1YTEyNWI4ZGY4MjU5ZTQ3OGFiNzZkYzlhNjQ3NWZiOGNhMDAwMDVhOWUyMjkwZTdiNmZkNDAzMWMxZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQ5YWVmN2Y1ODQyNWVhMTlkYjBiNzAzZDUyYTIzYjAxYThjNjAzNWQ0MTI2MzZhMWY2YjE3OTcyYWQ3Zjc4NCJ9"
         }
       ]
@@ -141,12 +141,12 @@
       "statement": "happy-dom is pinned by an override for @lexical/headless and is also a direct dev dependency at the same version because the Squarespace import parses untrusted HTML with it.",
       "evidence": [
         {
-          "resource": "repo://docs/legacy/security.md#L85-L85",
+          "resource": "repo://docs/legacy/security.md#L89-L89",
           "version": "repo-lines-v1:sha256:681a2ab45df376853d35360d90c85e406f34334e52337ba22122c1d4482278cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgxYTJhYjQ1ZGYzNzY4NTNkMzUzNjBkOTBjODVlNDA2ZjM0MzM0ZTUyMzM3YmEyMjEyMmMxZDQ0ODIyNzhjZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgxYTJhYjQ1ZGYzNzY4NTNkMzUzNjBkOTBjODVlNDA2ZjM0MzM0ZTUyMzM3YmEyMjEyMmMxZDQ0ODIyNzhjZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTFjNGI0ZjhjYWRjZjM1MjM1MTY1MjExOWY4Mjk4ZmExZDBkNjRmOTQzOGUyMzFiOTJiYzA5MWFhMzkxMDkxNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTBiZWJmYWRjYmJhNDA3OTBjZGYxMDgyMzVjY2IxY2IzYmE0ZDVhOTdkOWI5YmIxZjg4YzRkYTQ5NDhlZjJmMyJ9"
         },
         {
-          "resource": "repo://package.json#L95-L95",
-          "version": "repo-lines-v1:sha256:4c17a6570345f951c08f92d69db996a76d60d6d5d36c8904f07f21c5ab55c8c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGMxN2E2NTcwMzQ1Zjk1MWMwOGY5MmQ2OWRiOTk2YTc2ZDYwZDZkNWQzNmM4OTA0ZjA3ZjIxYzVhYjU1YzhjNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGMxN2E2NTcwMzQ1Zjk1MWMwOGY5MmQ2OWRiOTk2YTc2ZDYwZDZkNWQzNmM4OTA0ZjA3ZjIxYzVhYjU1YzhjNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmE2ZWI3Y2FhN2ZlOWRhZTU1MDc4MjFhY2MwMzcyMzgzYmI1YTQ4MjdiZjYxMGEyZWQ5NDQzMDUxNzZjNzVhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmZkYjAxOGJlYmRhNjM3NTM3ZDYxOGFjNzhhMjA1OTBhYzlmY2E5N2NkNWIyOTRjYWI3YTliNGQwZTk1OTQwOCJ9"
+          "resource": "repo://package.json#L103-L103",
+          "version": "repo-lines-v1:sha256:f76c7d72bbb6a2cc73b1d8c43f3eb767482679b7ad350f6079ad2dc3935f68c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjc2YzdkNzJiYmI2YTJjYzczYjFkOGM0M2YzZWI3Njc0ODI2NzliN2FkMzUwZjYwNzlhZDJkYzM5MzVmNjhjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjc2YzdkNzJiYmI2YTJjYzczYjFkOGM0M2YzZWI3Njc0ODI2NzliN2FkMzUwZjYwNzlhZDJkYzM5MzVmNjhjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmU0MWQyNTJjNmRjNjBhNTExYjYzNzc0ODkyNWU0MzdkZWRkYmU4NDc3OWY5OWRmMTcwMzExYzA1NTRhZjY0MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTY1ZDFmZDI2OWQwMjVmNDIzYmQyNDIxZTk2M2Q4YTVhNWFhOTRjZjIxNzFhOWUwZGUyNWNkZTQ0YzQ4M2Y3NSJ9"
         },
         {
           "resource": "repo://pnpm-workspace.yaml#L18-L19",
@@ -169,7 +169,7 @@
       "statement": "The accepted dependency risks are deepmerge via Payload, glob 13 via the Sentry build plugins, basic-ftp via @lhci/cli (dev only, reachable only through a PAC file over ftp://) and minimatch 3 via ESLint plugins.",
       "evidence": [
         {
-          "resource": "repo://docs/legacy/security.md#L100-L103",
+          "resource": "repo://docs/legacy/security.md#L104-L107",
           "version": "repo-lines-v1:sha256:71660df9e08643de8998a1126c922a3ce529edfd5773060d0f5f81bd13b4f909:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWQzNTBmZGVhNTVjOWZmNDU2MDUyMmI2ZmU0Mzk4M2I0NTBjNzI0MmE1ZjU2NzRmZjAyNGM1YWEzM2Q3YTE0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU5MTU1MDEwYTEyMzMzOGYwYTEyZGJiZjA1YjFjY2RmNDY3M2Q3NmFmZDUxM2E3YzMyYjMyNzY4ZDZlNDc5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGQ0MGJlMGZiYmU4NDBiOGIwZDUwNGM3ZWZkNzRlNjI4MjI5YjFiYzVlMGZiYmExMWI5NzRjZjk4ZDg3Yzc1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQ5YWVmN2Y1ODQyNWVhMTlkYjBiNzAzZDUyYTIzYjAxYThjNjAzNWQ0MTI2MzZhMWY2YjE3OTcyYWQ3Zjc4NCJ9"
         }
       ]
@@ -304,17 +304,27 @@
     },
     {
       "id": "claim_a51348eba6dd44fc9cdbe5d9207fd233",
-      "statement": "docs/legacy/security.md also holds the member accounts threat model, with what is protected, the trust boundaries and the rule and task for each threat, ahead of its dependency security section.",
+      "statement": "docs/legacy/security.md also holds the member accounts threat model, with what is protected, the trust boundaries, the rule, task and covering code and tests for each threat, where Premium is checked and a review checklist, ahead of its dependency security section.",
       "evidence": [
         {
-          "resource": "repo://docs/legacy/security.md#L5-L70",
-          "version": "repo-lines-v1:sha256:6730751cd1541ac156e06bd66741764f1c35f6c9e7fb5fa82389d2b9659e0db9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMjRjNTAzOTE0Njg5ZGM5YWNhM2EyNzEyNTRiNjU1ZmZkNDhmMDMzODRmNjRhYmFkNWQzY2I4YmViZDFkM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxNGZiODUwNzI1NWM5YzkxNDUxM2FmNGU2NmVkOGQ4YjM2MjFiZjM1NGIwM2UzODYwMTdhNDhkMGQ3NWE2NjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMGQ5M2RhYjk2NDUwNzIyMzlhMGVmMDkyNzAyZGIxOWYyODg2ODg5N2Q4MzFiNmJlMjk4YTgwYjU2YmMwZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2YTBkNmVlOTg3ZTFhNmU5NWRmMTkwMGMxNjVhM2ViNGM0NGVkYTFiMzBmZDI5ZGY5YTFjYzZkYzg1NjBkY2IifQ"
+          "resource": "repo://docs/legacy/security.md#L5-L73",
+          "version": "repo-lines-v1:sha256:a1d49a5ec13560777310f410f8a1d4c73614d35fabf6b0babd4059add10ca3c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMjRjNTAzOTE0Njg5ZGM5YWNhM2EyNzEyNTRiNjU1ZmZkNDhmMDMzODRmNjRhYmFkNWQzY2I4YmViZDFkM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMGQ5M2RhYjk2NDUwNzIyMzlhMGVmMDkyNzAyZGIxOWYyODg2ODg5N2Q4MzFiNmJlMjk4YTgwYjU2YmMwZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyNWMzY2EyMjdlZGZmZGZjZjNkOTc3NjVjZTA0ODg0OGJlMWU0Y2M0NmViMzc5ZjhmNGQzYzJmNjM5NmY0ZWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d2336f8e956e4b289c2f67d6a86410c6",
+      "statement": "pnpm-workspace.yaml applies the repo's own patches to payload and @payloadcms/ui 3.92.1 through patchedDependencies, and pnpm fails when a new version no longer takes a patch.",
+      "evidence": [
+        {
+          "resource": "repo://pnpm-workspace.yaml#L26-L34",
+          "version": "repo-lines-v1:sha256:c1fa33348ecc6f6406614ae49b4cc7fb455f17ba2c5da95ba6f88e58ec5ab7d5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODIzMjEyNzZjMzE1MDM0ZWI5NTEyY2UwMTg4OWU3MjU3NzI4YzdlODNkNGUzMDE0Yzg5Y2Y0ODJiOTkzNjYxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjU4ZjhiZDVjNmFjNjdkY2VmNTEyOTFiMTM3ZWExYTQ5MjYwZTE1Nzk0MmMwOWNhNDY1ZDFmYjI5MDc0NjVlNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDIxMWUwNzlkMTNmMGZlZWIwMWUxZDQ4OGNmNDYxODVmMzhhYzU1ZTUwMGJmMGI3OWI5ODE4NTJiMzljZTAxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-08T11:00:21.553Z"
+    "at": "2026-12-11T11:00:37.527Z"
   }
 }

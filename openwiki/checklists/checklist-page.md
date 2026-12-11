@@ -80,10 +80,10 @@ sources:
     resource: repo://tests/unit/checklist-prerequisite-card.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Checklist page
@@ -104,7 +104,7 @@ A checklist (see [Checklist data and import](checklist-data.md)) renders at `/<s
 
 ## Loading and caching
 
-`loadChecklist` (`src/app/(frontend)/[slug]/checklist-data.ts`) is wrapped in React `cache` and never reads the request. It calls `readPublishedChecklist` (`src/lib/checklists/published.ts`), which wraps `readChecklist` in `unstable_cache` with the `checklists` tag and a one-day `revalidate` (`CHECKLISTS_REVALIDATE` in `src/lib/checklists/cache.ts`, the shared `DATA_CACHE_REVALIDATE`). The poster progress endpoint of the index reuses the same cached read. The published read includes checklists «En preparación», because the route decides what to do with them. The preview route reads the latest draft for the panel user without any cache (`readChecklistPage(slug, { preview: { user } })` in `vista-previa/[slug]/preview-data.ts`).
+`loadChecklist` (`src/app/(frontend)/[slug]/checklist-data.ts`) is wrapped in React `cache` and never reads the request. It calls `readPublishedChecklist` (`src/lib/checklists/published.ts`), which wraps `readChecklist` in `unstable_cache` with the checklist's own `docTag('checklists', slug)` and `dataTag('checklists')` (`src/lib/site/doc-tag.ts`) and a one-day `revalidate` (`CHECKLISTS_REVALIDATE` in `src/lib/checklists/cache.ts`, the shared `DATA_CACHE_REVALIDATE`). The poster progress endpoint of the index reuses the same cached read. The published read includes checklists «En preparación», because the route decides what to do with them. The preview route reads the latest draft for the panel user without any cache (`readChecklistPage(slug, { preview: { user } })` in `vista-previa/[slug]/preview-data.ts`).
 
 Before storing, `readPublishedChecklist` passes the result through `warnNearCacheLimit` (`src/lib/checklists/cache-size.ts`), which measures the entry the way Next does (`cacheEntrySize`) and, from three quarters of Next's 2 MB limit (`CACHE_ENTRY_WARN_AT`), logs a warning with the slug and size and sends it to Sentry as a `warning` message fingerprinted per checklist (without an initialized SDK, locally and in CI, nothing is sent). Next only logs when it refuses an oversized entry and then keeps serving the old one, so the warning arrives before that happens.
 
@@ -112,7 +112,7 @@ Before storing, `readPublishedChecklist` passes the result through `warnNearCach
 
 Both branches return through `compactChecklistData` (`src/lib/checklists/compact.ts`), which keeps the same shape but drops what the page never renders: every populated Media document is cut to its id, alt text, URL, size and the image sizes that have a file (what `mediaImageAsset` reads); an empty Torre correction is removed; `importSnapshot` is left out; the quests of a «Necesitarás» row are kept only by id; and the quests a step stops in keep only the kind and text of their objectives. The achievement icons of the prerequisites are cut like any other Media. Next does not store an `unstable_cache` entry over 2 MB and keeps serving the old one, and with whole Media documents repeated on every item, boss, banner and NPC the progression checklist reached 2.9 MB. `tests/unit/checklist-compact.test.ts` builds a 300-step checklist and fails when the compacted data passes 1.5 MB (three quarters of the limit) or when the page renders differently from the full data.
 
-The tag is expired by the hooks of `checklists`, `quest-guides`, `achievement-pages`, `dofus-guides` and `media` (`src/collections/revalidate-guides.ts`). Quests and subareas change only through `pnpm data:refresh`, outside the request that renders the page, so they show within the one-day `revalidate` (`CHECKLISTS_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`) or at the next deploy.
+A checklist's own save expires its `docTag` when only its own fields changed, and `data:checklists` for any other published change; a shared change of a quest guide, achievement page or Dofus guide expires `data:checklists` too, and changing or deleting a media file expires every checklist (see [Cache revalidation on publish](../architecture/cache-revalidation.md)). The `checklists` collection tag now marks only the shared lists (the index, the menu and search). Quests and subareas change only through `pnpm data:refresh`, outside the request that renders the page, so they show within the one-day `revalidate` (`CHECKLISTS_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`) or at the next deploy.
 
 Game records go through `shown` (`src/lib/checklists/relations.ts`): Torre's correction wins and a record he hid is left out; a hidden item drops out of «Necesitarás» (see [Torre corrections to DofusDB data](../data/torre-corrections.md)). A step figure shows Torre's uploaded image before the NPC's render, and its `name` before the NPC's name or the image's alt text.
 
@@ -194,7 +194,7 @@ A generic row's progress key is the DofusDB id of its first quest, negated (`que
 
 What the page does not put in its HTML (who gives each quest and where, each objective's text, coordinates and subarea) comes from `GET /api/checklists/:slug/details` (`src/endpoints/checklist-details.ts`), mounted on the `checklists` collection. `checklistDetails` (`src/lib/checklists/details.ts`) packs it as short tuples keyed by DofusDB quest id, because a checklist has many quests; the URL and tuple types live in the dependency-free `details-url.ts`, which the island imports.
 
-- A visitor reads the published checklist through `unstable_cache` with the `checklists` tag, and the response carries `Cache-Control: public, max-age=300, stale-while-revalidate=3600`.
+- A visitor reads the published checklist through `unstable_cache` with the checklist's `docTag` and `dataTag('checklists')`, and the response carries `Cache-Control: public, max-age=300, stale-while-revalidate=3600`.
 - A panel user who asks for the preview (`?vista-previa=1`, which the island adds when it runs under `/vista-previa/`, `checklistDetailsUrl(slug, preview)`) reads the latest draft, sent as `private, no-store`. Without a session the parameter does nothing, so a draft never goes out.
 - No checklist answers 404.
 - The endpoint returns plain JSON; Next compresses it like any response (see [Request pipeline](../architecture/request-pipeline.md)).

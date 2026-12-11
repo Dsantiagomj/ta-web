@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c6acd8a956c8c0901d7d188d69014ce054543b5bb2dae2b446f4d5d2fab59c56",
+  "claims": [
+    {
+      "id": "claim_0afb31c62a2144dbb3f099027e579f1d",
+      "statement": "Each page's cached read carries a per-document docTag (collection:slug) and a per-collection dataTag, while the collection tags such as guide-pages mark only the lists shown on every page, so expiring a list re-renders pages from their cached data without querying Postgres.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/data.ts#L62-L71",
+          "version": "repo-lines-v1:sha256:e9d42b85470548b0a7a43fe7342275ab92a12617ee72d3bddd558f1c9ed599ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjM2MxZDA5OGQ4YjQ3MmNlM2NkNTYzZTgzN2Y3ZmY0YmE2MGZlZDAwYTljNzJiM2M5NGE0ZmYzZmFiYTEyOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNDg5NTAyYmI2ODQyNTNlOGViZWYyZGIyMWIwMzE1MmQ4OGNmZDg4NWQxZDg3Y2MwYjAyMGI3ZjE1MGMyN2MifQ"
+        },
+        {
+          "resource": "repo://src/collections/revalidate-guides.ts#L41-L46",
+          "version": "repo-lines-v1:sha256:d784731f1e6733ecdb361c46accf76f6e5d5f212c07732a325b686ddaba2d42a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGNiMGUzNjg5NDgxODMwZDliYWEyZWEwOWE3OGM5YjBlMmMyNDA3NGNhNjE5MmU2NmRiZWNiZDliODkxNDc4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWVjOGEwZGExYTQ0ZDY0ZTliMDQ2NGRiYWJmZTk0MDU1NGFkYzc2NzBiNjQ5ZmRmNzY1MTZjMzE1NDQ3MWEyYSJ9"
+        },
+        {
+          "resource": "repo://src/lib/site/doc-tag.ts#L1-L27",
+          "version": "repo-lines-v1:sha256:4f826343034091faf89011737625c8c18a92d3fbca634b2e6e372edc7a208689:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyZTQ4ZTgxNjRlYzk0YmVkOWY0Y2M0ZjEzMjA2ZGFiMDY3YmRkMGYwMmY3NDQ3Y2JmZDc2N2MxY2Q2NzllMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMTMwN2E3Yzk1M2JlMzI5MzQ1NzhhMGE2ZThlZDQwM2M1ZmNlOGE2YzRiMTYxMDE4MjEzZTQ1ZmIwMmZlZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_be34818d3f8b42098c69d4abc763521f",
+      "statement": "publicChange returns none when neither the stored row before nor after the save is published or nothing changed, a shared change of _status when publishing or unpublishing, own when every changed field is listed in ownOnly, and shared otherwise, so an unlisted new field always counts as shared.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/public-change.ts#L53-L75",
+          "version": "repo-lines-v1:sha256:c9224d5a35cae6b1746d34978d3888bf709878513e4a1a0dd9094bda6f6cb804:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZjcwNzQ4ODcwY2NhZTY5NzYzNjRkZWU1YjNjZmZmNjk2OTg1YjExOThiY2VlMTNjNzkxMjI4NjdhYzU1MTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmMGJjMTdlMjM3ZjE0ZDU4YjVlNTM3OTIyZTQ1N2Q4OTNiZjFhMDdhNmY2YTJkYTM3MDgwNzdmMWFmZDUzODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1ZDVkYmQwYThlNTU3MDgwODU4ZThiZGM4YzY2OWI5ZjU0ZWJjMjRhZjEzMTFlZmFhMzIzZTJlZGU1YjQwZmYifQ"
+        },
+        {
+          "resource": "repo://tests/unit/public-change.test.ts#L45-L106",
+          "version": "repo-lines-v1:sha256:629977aa2539c56738d3d70b051a5e6cdfa50d144933517fee896260853e4623:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0OTJkMmY3N2YxMDY1NzdiNmI5MzQyODBkNGNmZTgwNTA1NzNjNWE2MjM1NWQxMzg1MGU3ZjRhMDY0ODUxZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiODBhMThjN2NmZTY1NDMzNzRjYTRkMjljM2M5N2JiZTgwY2ExNGMyMWZiNWJjNjQzOWUxYWViOGZlMzA1MzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fa67849c6d5d401284ba90fc793d0251",
+      "statement": "publicRevalidation's beforeChange reads the stored published row into req.context, afterChange rereads it and expires the own page or runs the shared lookup, and afterDelete runs the shared lookup only when the deleted document was published.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/public-change.ts#L108-L174",
+          "version": "repo-lines-v1:sha256:a29f2d98e086608b6f5b2fa04ec3c61fc0b22ef174cdc24b922ecced8a4f5f2a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwYzE2NjcyZTU1NmQ1MDdiOTgwM2E2ZTFiOGFjMmZkYjYwODk2ODRlMjRiODdkYmNmOGJkYjM0Mzc5MDdlZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiNjZmOTVkNTVlNmZjMWZlZmE3Njc5ZTNiNDE2YzU4NmIxZTIyYzJmMTQ5MGQxZTFmN2FiZGI1MmUzNDRiNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_794736f3efe14240a61226a219bbc946",
+      "statement": "changedPaths ignores updatedAt and createdAt and descends one level into groups named in ownOnly, and a derived function turns an own change shared when a value another page reads from it changes, such as the first body image of a quest guide.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/public-change.ts#L36-L50",
+          "version": "repo-lines-v1:sha256:48a78fa6ce06273e33d7fac6d802408cfd27a22ddf50093a0e5d2882fc640c7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3OWMxZTk0N2U1YTVkYzIwMmQ0MGZmZDE3NmFkOGI2OWM3M2JhMDQ2YTAwZGM3MTU5NTkwY2QzYTE2YjAxZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5ODk1MmE1ZjhjOWM2NmRjODk4M2NkNTA3YjIzYTViZGIzMGUzODc2NDA1NGM1MTZhOTY2NThlMjhmM2JhNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwYmI0MDRiMTEzMzE5NTg0YjYyMzk3YWYxNjg3ZDI0MmZmNTNmNThiNDhjMmY4ZDRhMDhkOGYyN2Q3NzI2MzQifQ"
+        },
+        {
+          "resource": "repo://src/collections/revalidate-guides.ts#L161-L165",
+          "version": "repo-lines-v1:sha256:7a2fd39534956879aa9532d7c245691463e2ac6d89aa5a00c3e789081b250486:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjQ5MjUzNzM0MDkwNjQzN2I2NzkxNDcwM2NlMWFiNDc3NzFhM2JmZTZjYWJlNGI2YzNmZDcxNDZiNzM2N2Q3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY0ZWQwYzdjMGJmNjkwYjVkZmMzZDFlMWYyMGQzYjkyMzIzMmEwODcyOTFjZmU3ZmU5YjUyMjBiYmQ4ZGUxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzE3MTI2OTM2MzI4Y2FmMzVmNDBiMDEwZTc5MDNjM2U2ZGI5ODkxMWJlNDEyNWY1YjE5MGViM2Y3MGVkZTU1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGI2OGUxNjYyYzljYzg0NWYxNjAxMWViNTcyMDU2YzE0ZDA0MTZmOWUxZTA4NDZhMTRiMDFiMWM1N2VlMjFhMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8893313c3b3d4bdd8c7839537e66f80d",
+      "statement": "When a dependents lookup throws, the save still succeeds: runShared logs the error and calls the collection's fallback, which expires everything the collection and its readers show.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/public-change.ts#L130-L139",
+          "version": "repo-lines-v1:sha256:63dd01ef68266d6b89460d7e8a7469234128a59d313dd98432cedf79785e5efa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3YzM0M2ZiZmM4OGEzODkzOTg5MTM5MDY3ZjYxMjVhOWI5ZGJkYTA2NmQ2YjE1MzNmODE4ZTRiODgwNGE2YTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NWZhMGYxMTE3YjVlYTQwNDM0MTQwZGRlMWEzNDBjNzIwZGRiZjMyNjIxMmUxOTE4MzhkNGIxNTZkMzE2YmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmM2Q4YzkwOWViZDVmYmQ4ZmRiNjA5MGU5YzI3Nzk1N2U5ZGJlMzI2OWViYjgwYjE1YWNlMjVjYjVkZThmZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzZmE2NDY5NjQ5MWRkMWYwMDg4NzA4OTE5OWY0YjYwMWM0MzM2NmE3ZjIwMjBhZWM4ODIyNTA1OGU5ZTQ2YWIifQ"
+        },
+        {
+          "resource": "repo://tests/unit/public-change.test.ts#L164-L175",
+          "version": "repo-lines-v1:sha256:af25a43cacc5b2e1cae392eae4b37584275bf8b79a94f3172a3b809320aaf161:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwYWFkZDdkZDEyNzAwMDk4NDA3NWEyODdiOWUzZjIyOTYzNjUzYzI0YjExNDQ0MmRkMjY4Mjg2OGMxYWI4ZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiMjkxNjRiYjExNjQ3OTIyYzI0NmFhOTlhMWEzMDMwNDRjM2JmOWE4ZjBjOWEzOTQwMDE4NWNlZGU4MWYyMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1YTE3NGY1ODA4NzEyMWZmMmVmZThkNDIwNzRlMDI0NmFmZjI2OWEzZWVjMzkxMjlkNTg2NTY0Njg2ODMwNDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d5832b4b0f7c4e9ab0b8d0404f98167b",
+      "statement": "pagesShowingGuide finds the guide of the previous quest in the same DofusDB achievement, the guides of quests that require the guide's quest, and the achievement pages whose quest rows hold the quest or a requiring quest or whose prerequisites link the guide.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/revalidate-dependents.ts#L80-L137",
+          "version": "repo-lines-v1:sha256:a77fffeff74bd1f2acb2ccc14b9a07254beafe0822121546f1803fef55b446a7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2ZjBjZDU2OTNkNzVmM2VhOGQ3YjJiZjIyZjVmNmM5MmE0NzliYTlkYjJkZTA2ODgyZTExNjQyNTEzYjM2MjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4OWIwNjhiZTdlOGM4OGI0ZWYxMWRiNDJkOTllMWJkNjg0YzMwMjhhMjBlODk5YjM4NjU3NDNjMWQyNzg1ZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkNmI1NzkwN2EyZTE1ODU4NjYzOTVmNDJkM2JhYmRjY2RhOWQwMzFkMjg4NzhiMTFmZmU0NWU4MjIyOTViYjcifQ"
+        },
+        {
+          "resource": "repo://tests/integration/cache-dependents.test.ts#L111-L135",
+          "version": "repo-lines-v1:sha256:5dbbecd87d06eb5ceef4935ef99bf8484890845e92270c7afde16d76720836f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNTM1N2MzMGRmMWJhNTEzYWMzZTE3ZjBkNDNlYzY0NjI1Njk0OGFmYjFjZmM4ZDM1YWEwNmJmNzdjZjI1NzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkYTMwMWUyNzA2YTIwNzY1OWZjZjdjOWMyMmJiOWVjMmJiYmU4ZTZkYTFjNmVlZTk0YzdiMjVjYzhmODRlYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3MTExY2FkMGY4NDVmM2Y4ZmY3NTdhZDVhMjU1NGIxZjlkYWU1MzcwYjg5ODUwYzA5MWUxY2Q3Y2I2NTNhNmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c5e79a1306c2406981e48aed32a9e603",
+      "statement": "The dependents lookups call payload.find without req, outside the save transaction, because a failing query inside the transaction would abort it in Postgres and lose the save.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/revalidate-dependents.ts#L19-L22",
+          "version": "repo-lines-v1:sha256:e204b56497de05ef204a9fe719d67a9a615ce024e1dd123d204f9291d661341d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTAxZWFkOTM2YTIyODFkNTNkY2MwNjRiN2UyYTJhYjBkNTNiOTJlZjNlZjdiMzRiNjY4NjczMDA3ODk1Yzg2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg0NTdhZjBmNDM3MGUxMDc0ODJlYjM3ZDgwYjA0ZDY4MDMyZjljN2NjMTMwOGUxZmZjZjBhZDA1YTZhYjAwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjY1MWM2ODJmMmM1ZGE2MDk5OGE5MDhmNmQwZmJlNGZiN2ZhZDNjODNiMGYxYTI5NGUwMTNiOWRiZjc1NmQwMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmFhZmIwNDFmZDQ5NTdmYmRlOTkyZDNkNTQ5ZmJmZDBlZDZkMDY1NTUyM2QwYzk0ODExMGI0OTExZmM2NmQ2MyJ9"
+        },
+        {
+          "resource": "repo://src/collections/revalidate-dependents.ts#L51-L66",
+          "version": "repo-lines-v1:sha256:8cf331937fa686ad2f504a08fc1e31dfea8cf781eef3717c097f170cc38801bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5ZGRmN2FmZDU1ODI1ZWEyZDY4MjUxMmZhY2IxOWU1ODYxMTcyMWI0ZjllZWU3NGE2OWE0NTllYzJkODUzOWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiMTI3YzY1M2MzZWFlNTU0Y2U4NmYwOWQyMWYzNjNiYzRiMzQ2MDJhNTgwOTVjYWI5MjE1NTdlYzdkMjJmOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0MzVlNDAxYWY0MDA0MzMwMjhhNzlkMDZmNWRkNTE1YjlmMjY0YWFhOTU0NThjOGQyMDI5NzVmOTVjMDM2MzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7d202f1f39744675a2a212371c101b62",
+      "statement": "An achievement page's shared change expires its metalogro's pages and its quests' guides, and a metalogro looks up its pages and their guides only when _status, name or slug changed.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/revalidate-dependents.ts#L139-L168",
+          "version": "repo-lines-v1:sha256:f598c5fee522ccd6a8d9850262268aef4ac85c634dc28f25488eb2cafb9082cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwZmE5YzEwNTRkODI1ODdhOTEyMTA5MGJkMmYwNTRlY2U2MzM1Nzc5ZThiNGMxZmVjZjFiOGRjMjJlOGQxYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjNWNmNTliMjNiMzBhZGZjZjU3MjAwMTBmN2Y3YWFlMzE0ODFkMWEzOTVhNmVmZDFjZWZlMjA4YmJiYzUxNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/collections/revalidate-guides.ts#L274-L289",
+          "version": "repo-lines-v1:sha256:8f13140ca4ffe97443c3b04ce5f5dad918d607845e26ecd01757ff9968060a43:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4ZjY0M2I4OGI3YzRkOTZlYjFkNTM3MDYzMDk1YzJkYmRjMWJmZjY4OGExNWYxNzQ1OTc3N2FiMDkzNmNiYjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMjYxMzRjOWFhMGMwOTg5ZGYxMTFhMTVjNGRmNDYwODQ5NDVlMGI1YTJmNjIyZWY5YjRhNzZjMjVmNTMxZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiNzY1ZTRlNDY4N2QzYTg4NjQ3OWM2ZjM1ZWZjMTY0ZWFjNTdiYzljZTg2OTcxMWE4Nzc1YmRhZjRkNjM1YjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5ZjQ5ZjFkMjNhZGIyYzc5MGQ1YWQ5ZTk1Njg1ODU5MGU3Y2M4ZjQ2MzgwYTgxYTE5OGE5YzcxOTMwZWVlZGYifQ"
+        },
+        {
+          "resource": "repo://tests/integration/cache-dependents.test.ts#L136-L169",
+          "version": "repo-lines-v1:sha256:d30634e77e02f7fad62eaeda64b61421251cb1b5ad17f646b2fb040f9d6f1c21:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNGQ5ZTM0ZjE3MTE1OGYxY2Y5MTgwZDRiNDE2YzMzYTE0NmI4ZTM2NjVjMjM5NDJjOTg0NDA1MTQ0ZTNkODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDE3OGNjMzZiMmMyZDRiNmY5ZmY1OWY0Nzk0M2UzNDJhMzY3ZmU5YzVlMGY3Y2ExMzc1ZjA1NzM2MzZkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e8029ef7a8704d7b89191df8c2724bfa",
+      "statement": "Dofus guides and checklists are not traced: a shared change of a guide or achievement page expires their whole dataTag, and their own shared changes expire every Dofus guide's and checklist's data plus the list tags only when a list field changed.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/revalidate-guides.ts#L186-L203",
+          "version": "repo-lines-v1:sha256:7da805c7c48bc18f871bf5d3fa4c42158bd54907c3349b64f7820a4afd9c87a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NjI4OGZhZjc3Y2VjZmQwZjZjMGE4YzhiYTEyNjVlYmVmMTU3OTA2ZjE2MzAxZjdmNGExNjEyMTRhYmVhNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2MTI2NGIyMWZiMzk5ZTUxMjM2YjU1MDMyMTAwOWU5YTVkNDBjMDRkYzM3NGFkZDM3MGE3MTNiZjRhODBhZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyMzE1OWEzNDJmNWJjODYyZDM2Y2QyZmMzNWU3ZjQ2ZGIxYTUxMmNlY2EzODExODhiODgzNGRiZDA4NWU4YmYifQ"
+        },
+        {
+          "resource": "repo://src/collections/revalidate-guides.ts#L308-L382",
+          "version": "repo-lines-v1:sha256:50fab2e3c05656464466b54849a0c09a6b73934067d1a8eb0afcc75331cb4702:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhY2IwN2NmMjE0OGNkMjk3NmQyYmQzMDRiODk4NWIyNzIzMmFjM2I3YmUwZTc4MjI3ZjFmMjgwODRiNjhiZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NTZjMDQ1ODAzZTg1OTQ3YTZmOTcwYTVmODZhODU0MDEzNjhiNWI0NTUxZmM4MTllNjY1YjdmYTQ0NWNjZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5MmUyODJhNzE4MmMyNmEwN2E0OTVlNjk5Y2ZiMGE2NGE5MTlkNDA1OTMxOGU0OTA0ZTIzZDEwZDQ0NmU5NjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmMWY5NWQxODE5NGZkODBlZWVjNWM2MjUxMTZjNDI5NzFhNzA5MDJlNzBkMzdhY2E3Mzk2ZDdlZWExZGI3YzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9253ea77115e4a97ae609ea62521788f",
+      "statement": "A standalone page saved as a draft expires nothing, an own-field change expires only its page and the sitemap, and a new title or unpublishing expires the standalone pages and their list.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/revalidate-guides.ts#L384-L397",
+          "version": "repo-lines-v1:sha256:97a2aa4ffb5f06ba740788d820cc94f729e3c007e58af2c229999952ccc29397:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkOWI0Mzk1MTk4Y2JjYzgxNmI3YzliNzk3YTQxNDg4ZDRjZWMzMjQwMTY0NDIzMmY1MWYyMGZhODk4MjU4MzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxZDRiYjZkNDY5YzE4YTAyMzBlZDdlOTFmZTg2NmE1NTgwMmZmNzdmMGM4ZWFiMjczNjcyODAyNTdmZDdkYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1Y2NlNDRmM2UwNmM4YzdkOWZlN2YzZmNjMzg5YzgyNWIyOWIwYmZjMDUxZWJlMzBiOGE2YzA2ZGZiNjk0NGMifQ"
+        },
+        {
+          "resource": "repo://tests/integration/public-revalidation.test.ts#L52-L106",
+          "version": "repo-lines-v1:sha256:1e6608995f05972324750c488e1723879b29fc908992dd699197a89d9028c738:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0YTA0MDQyNzYxNDc2ODFhN2RiMGUwY2MyNTRjYmJhYTIwNTNkNmVjMmM1ZjNkNTZhZWExMTczOWMyZTg0MjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkYTMwMWUyNzA2YTIwNzY1OWZjZjdjOWMyMmJiOWVjMmJiYmU4ZTZkYTFjNmVlZTk0YzdiMjVjYzhmODRlYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_964818d5ca20478591150cb4ab798ffd",
+      "statement": "Media keeps whole-tag expiry: changing or deleting a file expires every guide, achievement page, Dofus guide, checklist and standalone page, and creating one expires nothing.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/revalidate-guides.ts#L153-L159",
+          "version": "repo-lines-v1:sha256:8c5454b974025f99f0c44787e56eb792e2160f30d613004f8bc138878b48ccf8:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQwYzMyZTAwNWJjNjE5ZGJhMzhkY2UyZmZkOTUxYjhlNzI2ZGViZjE3ODA0MjgwMDhkMDQ2ZGYyYjA5ZjAzOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGIyOTEzNmZkNzg4MDI0ZTQ4YjE4ZWE5NDVhMzBiYjY0Y2MyZWYyOGJkZTkzNDc5MTFlNzJlOTc2ZGQyNWE5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzg1YTZmMGQyMTA5YmE5NDlmYjg3YmZkNzVjMTU5NzkyOTRlNjE3MTExY2YyZjJhODdiMDY5MmYwODNlZGU1OCJ9"
+        },
+        {
+          "resource": "repo://src/collections/revalidate-guides.ts#L207-L218",
+          "version": "repo-lines-v1:sha256:7837191ccaf5d8dcffa878ab7bb726a797f68ea7e28033c421e69ad83fca02c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1ZTg4MWJjMDlkYzg4NjMyZGFmYzRiZTdhNTE4ZTg1NjdhYTY2ZjVlNmQyZTM1YTg0Mjk2ZGExOWJlOWIzOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyMzE1OWEzNDJmNWJjODYyZDM2Y2QyZmMzNWU3ZjQ2ZGIxYTUxMmNlY2EzODExODhiODgzNGRiZDA4NWU4YmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiMDM1YzNiOTdjYzdjZTQ0MzczZjYzYTVkZGY4MmFlNTkyNzZkZThlM2IyODYzMGRhM2VmODk3ZWEzZjczNDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_105618818a424b79860c293504cfd678",
+      "statement": "expire calls revalidateTag with expire 0 and ignores only the static generation store missing invariant raised outside a Next request.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/revalidate-guides.ts#L24-L39",
+          "version": "repo-lines-v1:sha256:707d242b2330d6f9013fced31e47e3643673d0dfbeababb012b46174bc780930:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzZDQyM2IyNTE2MjFjYzcwNzhmNWQ4YTAxY2UzNzIwN2MyZmZkOTI4NjkzYzJmMjkzZTRmOTdmOGIyOGZkZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyNTlkNTNhZjljMDBjNTlkOWZkNGU1ZWFiNjVjYzI2ODU3ZDJkZjBiMjA0ZTFiNzU0OTI1NDk3N2Q5OTE5MzgifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-11T11:00:37.527Z"
+  }
+}

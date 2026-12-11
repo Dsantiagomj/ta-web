@@ -4,6 +4,8 @@ title: Checklist data and import
 description: The checklists collection (steps or souls kind, state and Squarespace link, index card, steps with a stable stepId arranged in panel tabs, text segments with stops, resolves and guide callouts, Necesitarás rows with alternatives, prerequisites with locked keys, quests that finish on their own), its validation, and how pnpm import:checklists brings over the Silvestre, Hielos, Nebuloso and Ocre without undoing panel edits.
 tags: [checklists, payload, collections, import, progress, validation]
 sources:
+  - id: openwiki-source-50a18d054b596a7ed0eeffb0
+    resource: repo://next.config.ts
   - id: openwiki-source-f477f36797157d09fb2dc365
     resource: repo://scripts/import/checklists/art.ts
   - id: openwiki-source-42c16943ea7c1bfccbea3dee
@@ -42,10 +44,12 @@ sources:
     resource: repo://src/migrations/20261203_145814_checklist_segment_guide.ts
   - id: openwiki-source-7a4e3f6c5cd439edff79c99b
     resource: repo://tests/integration/import-checklists.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+  - id: openwiki-source-7b3622645d9508310c14db47
+    resource: repo://tests/unit/next-config.test.ts
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Checklist data and import
@@ -85,7 +89,7 @@ The form is arranged for Torre (S4 of the panel writing work): `name` on top and
 
 Access follows the editorial rules: visitors read published documents, panel users read everything and create and update. Deleting uses `adminOrNotImported('importSnapshot')`: an admin deletes any checklist, an editor only one the import did not create (see [Admin panel](../cms/admin-panel.md)). The collection sets `disableDuplicate: true`, because a copy would carry the same step identifiers and two checklists would share progress.
 
-The collection mounts `GET /api/checklists/:slug/details` and `GET /api/checklists/poster-progress`, and expires the `checklists` and `dofus-guides` cache tags on every save and delete, drafts included (a Dofus guide links its checklist once it is published). When a published checklist changes its slug, `trackSlugMove` and `applySlugMove` add a redirect from the old address (see [Redirects, sitemap and robots](../operations/redirects-and-seo.md)). A hidden `contentUpdatedAt` date, set by `trackContentDate` when a panel user publishes a content change, gives the checklist's «Actualizado el» date (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
+The collection mounts `GET /api/checklists/:slug/details` and `GET /api/checklists/poster-progress`, and expires cached pages through `checklistsRevalidation`: a draft save expires nothing; a published change only to fields its own page shows (the steps, `completedBy`, prerequisites, kind, ambience, the souls fields, `importSnapshot`, `contentUpdatedAt`) expires that checklist's page, the sitemap and the index posters' progress; any other published change, publishing, unpublishing or deleting expires the data of every checklist and Dofus guide (a Dofus guide links its checklist), the posters' progress and the sitemap, plus the checklist lists when a field they read changed (see [Cache revalidation on publish](../architecture/cache-revalidation.md)). A checklist of some 200 steps is larger than Next's default 1 MB Server Action body, so `next.config.ts` raises `experimental.serverActions.bodySizeLimit` to 10 MB for the panel's saves (`/admin` sits behind Cloudflare Access). When a published checklist changes its slug, `trackSlugMove` and `applySlugMove` add a redirect from the old address (see [Redirects, sitemap and robots](../operations/redirects-and-seo.md)). A hidden `contentUpdatedAt` date, set by `trackContentDate` when a panel user publishes a content change, gives the checklist's «Actualizado el» date (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
 
 ### Steps
 

@@ -22,10 +22,10 @@ sources:
     resource: repo://tests/unit/sentry-options.test.ts
   - id: openwiki-source-76c8c671f368baddd4f36987
     resource: repo://tests/unit/sentry-scrub.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Error monitoring with Sentry
@@ -64,6 +64,7 @@ Sentry SDK 11 collects broadly by default. The options switch each category off 
 - It deletes the user, and from the request the cookies, every header (besides cookies and authorization they carry the IP in `x-forwarded-for` or `cf-connecting-ip`, and the referer) and the request environment.
 - It deletes the request body for the member account, progress and payment paths (`/api/auth`, `/api/progress`, `/api/billing`), compared on the normalized path: lowercased, decoded, without repeated slashes, and cut by hand for a bare path such as `//api/…` that `URL` would read as a host. Other bodies are kept, scrubbed.
 - It replaces every email-shaped string with «[correo]» in the request URL, query string and body, the message, the transaction, the log entry, exception values, breadcrumbs, extras, tags and contexts, including an `@` encoded as `%40` or `%2540`. The pattern has bounded quantifiers (64 characters for the local part, 63 per label, as in RFC 5321), because an unbounded one took quadratic time on a long URL without `@` and blocked the process while sending. Stack frames are left alone: file paths carry no member data, and pnpm paths such as `@sentry+core@11.8.0` contain `@`.
+- In the same text fields it replaces the one-time tokens of member account links with «[token]»: the path segment after `/reset-password/` and the value of a `token=` query parameter (the email verification link). These links are credentials, and their patterns are bounded like the email one.
 - Objects and lists are walked to a depth of 8; anything deeper is replaced with «[demasiado anidado]» instead of leaving unscrubbed.
 - If scrubbing throws (a getter that throws, an unexpected type), an error in `beforeSend` would make the SDK drop the whole report, so it sends a minimal event instead: id, timestamp, level, platform, environment, release, the message «[evento sin limpiar]» and only the type of each exception.
 

@@ -5,7 +5,7 @@ description: The four achievement collections (DofusDB achievements and categori
 tags: [achievements, payload, collections, dofusdb, autofill, slugs]
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 sources:
   - id: openwiki-source-b086b6b1802f507b0e5a4c8f
     resource: repo://scripts/dungeon-notes.ts
@@ -27,6 +27,8 @@ sources:
     resource: repo://src/collections/content-date.ts
   - id: openwiki-source-eec436a9dcb7734a62bf153f
     resource: repo://src/collections/editorial-access.ts
+  - id: openwiki-source-2de0435ed289d1d9851c5592
+    resource: repo://src/collections/public-change.ts
   - id: openwiki-source-a93f1ff2ed8916a30885274d
     resource: repo://src/collections/root-slug.ts
   - id: openwiki-source-c59753480751a9469ce8e192
@@ -83,7 +85,7 @@ sources:
     resource: repo://tests/unit/achievement-route-model.test.ts
   - id: openwiki-source-cbf5c4f18a579bd2ca1d824f
     resource: repo://tests/unit/dofusdb-map-achievement.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 ---
 
 # Achievement data model
@@ -197,6 +199,8 @@ Quest guides, achievement pages, metalogros, Dofus guides, checklists, standalon
 When the hook fills a slug, it takes the first free candidate: for an achievement page the slugified name, then `logro-<name>`, then the name with `-2`, `-3` and so on; for a metalogro `metalogro-<name>` and then numbered suffixes.
 
 When a published achievement page changes its slug, `trackSlugMove` (`beforeChange`) and `applySlugMove` (`afterChange`) from `src/collections/slug-redirects.ts` add a redirect from the old address to the new one (see [Redirects, sitemap and robots](../operations/redirects-and-seo.md)).
+
+Both collections expire cached pages through `achievementPagesRevalidation` and `achievementGroupsRevalidation` (`beforeChange`, `afterChange` and `afterDelete`): saving a draft expires nothing, a change only the page itself shows expires that page, and publishing, unpublishing, deleting or changing a field other pages read expires the pages that show it (see [Cache revalidation on publish](../architecture/cache-revalidation.md)).
 
 ## What the refresh writes
 

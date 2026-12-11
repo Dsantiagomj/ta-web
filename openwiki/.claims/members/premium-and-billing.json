@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:f1ee0fed88343ac5f1a7bdbb86ca89e3ee2663cdcadb5a814c6c32d9a67349f3",
+  "claims": [
+    {
+      "id": "claim_5e7e0562c46f41a8a82b6da8431f43d6",
+      "statement": "isPremium is a pure function that is true when any entitlement row grants access: active without an end date or before its end, canceled before its end, past_due until 3 days after its end, and revoked never; an unreadable end date grants nothing.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/entitlements.ts#L5-L48",
+          "version": "repo-lines-v1:sha256:bea5f2557002339652d923899b080e06cfdf6792c34a1052fe872f1d517399b3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3ZGE5NTlkMTc3MjFlZDgxOTIxMGVmODlhZjU5YWVlYTQyOTNhNjQzYWQzY2Q4OTY4NzExMDY2MzVjMjFkODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9cdfe228b9d246ac8b489aefa2ae4bfc",
+      "statement": "member_entitlement rows carry source, plan, status, current period end and provider_ref, cascade on member delete, and a partial unique index on source and provider_ref keeps one provider event from creating two rows.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/schema.ts#L149-L174",
+          "version": "repo-lines-v1:sha256:4399ec28e71afdb0098788d734a413f1dafbc5815819214ff3ede02d732ee20a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlM2E1YTViN2EzMmI3ZWI1OWViZDk2YzhlMDllY2IxMjhlZGFjOGQxZWMyZTEwZTNiYWMyZTdjY2Y0ZGQ1MTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmNzliNWQ2ZmI4MDIxNGE2OTdhN2ZhYmQzNDFjYTI4ZDMyODEyMjcyODIxZWQyYWFhYWFjMTk0OWVlM2RlYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ZTY5ZjA4M2FiZjBlY2I1ZDQxNzI5ZWFiNzYwMDAxZjhkNTZjODRlMzYzYjk3MGZiMjA5MDhlZjVkZTQzYmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_73b74fa93ed144e0869ad7d908b21bb9",
+      "statement": "getViewer reads the Better Auth session and the member's entitlement rows on every call and returns plan premium, lapsed when rows exist but none grants access, or free.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/viewer.ts#L24-L87",
+          "version": "repo-lines-v1:sha256:8100f34b424bdc9a7cc2a95cd9a5d3363c9966a384b6a3abed9b5bb25e7c23a2:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b4eed6ffb38344839605640e7f561789",
+      "statement": "The member-viewer-isr unit test fails if any non-force-dynamic page, route or layout under src/app/(frontend) imports lib/members/viewer, auth or entitlements, stopping its walk at payload.config and lib/members/schema.",
+      "evidence": [
+        {
+          "resource": "repo://tests/unit/member-viewer-isr.test.ts#L14-L27",
+          "version": "repo-lines-v1:sha256:458618bedd562b18e6962f59e9bf300e04639ab6736f4bde0beb33c110c028b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5YzdjYzUwZDYzMzQ1ZDU1Yjk5ZmY4ZThhYjJiMjkzYjA2ZjhhNzRhMjU3M2ExYjVlYzljZGIyNDFkYWQzN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmNDZiMTExZWRkZjMzZDY3YThjMDhkOTlhZWY1NmE5MjM0ZmE3YmNhYzJkOWRkMTE1YjA4ZGNiNzg5OWFjZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlY2QzNDA4ZTE3ZTY5MmJlZmI2OTYxNjA4N2ZjNDE2YjNiZDc5OTFhM2ViYjlhODEyYmUwN2I2ZTQ2YmJiMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwMDZmYTQ4NDE3N2QwZDdkM2RjZTUyZTVkZDkyNmQ5OGQ2ZmY3NGU5YzdiOWFjMjgzZWJmMTQ2NzcyMGRjODMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d58d5e5b22d47639d36079acd8483fb",
+      "statement": "The Premium de la beta view is a custom Payload admin view at /admin/miembros that redirects to login without a panel session and only searches members for administrators.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/admin/members/MembersView.tsx#L20-L41",
+          "version": "repo-lines-v1:sha256:21909a716bb0b6f233a6ef2141206ac29e66326ff22bf4a9939c0705309e1ebf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhYjE5YzAwMGJlN2VlMWExM2MwOTczMjIxNGZiNjBhOWUxOWZmMjgwNTY4NzZlNjU3OWNiOTQ4YWU3YjAwZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzNDE2MTI1MjY1MTkwN2FlOWUyZGI0ODY2MmM2MzA0MmI4NmEyZTY3YmE4ZDdkMDQxODMzM2Q2ZWNmNGM3ODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljNGZkODQwMGMwZDBhNThjYzJhY2Y3YjBjODM0YzhiNWM3MTFhOTkyNjdlY2I5YTAxMTMxOWQ1ZTdjOGI0NWUifQ"
+        },
+        {
+          "resource": "repo://src/payload.config.ts#L81-L86",
+          "version": "repo-lines-v1:sha256:563e332413c07b42ada530de9c0a4fb8b2a3550c85fbe569faa10dc2b187843b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgzZTRiMzhmNTMyNmI3YjE3NzczZDc1NzI1MzcwNGYyODM4NjU1ZDg4NTUzMjk1ZGEwNjg3MDA2NTY0N2NiMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWU2NzNhYmQ0NTdhOTdlZWExN2E2MDA2MmViMGZhZWE2YmRmMDk0ODY4Y2M2YjhmOGMwZWJkYTJmNjFlZDQyZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjY3MTdiYmY4YjgwNWQ2ZjQyYTBmMzM3MDY0MWZmMjViMzM2NDBkOGU3ZmQ2MzNmMDc0NjBmNzU1M2ViYWJkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzc1NzcxMmM1YjMxZDkwOTFjY2NhMDNhZTA5N2I3NGMzYWJkNTVhNWJmYmQxZWI2ZDE4ZGI0MzEzMmMxZmQ3YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2a1b1a16ec1d4715a140d6e14952fbda",
+      "statement": "searchMembers matches email or name with an escaped ILIKE, needs at least 2 characters, returns at most 20 members with their rows and per-row activity, and requires an administrator.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/grants.ts#L31-L104",
+          "version": "repo-lines-v1:sha256:75ffb5ac8cb5c422670071b3c44594203c231ee8bcb419563af8dffd523f07af:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2OGE0Mjc5MWE4ZjlkMzI3NDQ4ZWIxYjFmYTRmMzJmYmI1NmY5ZmM1NGVmYTIxYjZlMTJiYmFkNmJmMGFiMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4N2NiOWE4YmVlNTE3MDAwMTEzOWRhYWZmZjNlOWI4NmNjMDgwNmQ5YzE0YmMxNzlmNDNmNTAyOWZiZWY2ZTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_13adab840bdb415e807f6ca89a35a5bb",
+      "statement": "grantPremium inserts a manual beta row with status active and an end date that must be in the future and under 10 years away, refusing unknown members; revokeEntitlement only revokes manual rows and keeps their end date.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/grants.ts#L106-L161",
+          "version": "repo-lines-v1:sha256:41892c2c001b5500dbc9fdb4944b16a0c6323b66ac8c2203e00338d3ff6b9fed:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyM2EzOTU3ODlhMzZkMmYxYWMxNjhkY2Y4NWE1MTY3YmE3YzQyZjg4MzYxNzIzNGRmMThmNTI5ZGRjODI4OGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNzAyMTEyMjZkMGYzZGM4YzU5N2E2YTM0NzFlMDY2YTk3ODY1Nzk1ZjczYzg1M2E2NTZiMjE3YjIzMWVjMmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d6ebb2cd96614574a1b34f4ce2232b92",
+      "statement": "The grant form's calendar day becomes the last millisecond of that day in Colombia (UTC-5), and the server actions re-read the panel user from Payload's cookie on each call and redirect back with a notice.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/admin/members/actions.ts#L21-L69",
+          "version": "repo-lines-v1:sha256:6d2f11046264fd9da5b8d57b3aad4e585b28fd2ed2fb11af45f1fbab6e35d854:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwNDM0NTliNjBjODQ0OWEyNDVjYzkwNDNjOTQ2NWIzNDdkZjI4ZDkwZTlhMTU1OWMwZDc3NmUwMjU5N2ZjNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyMGQ3NDRjZWQzOTU3MjU4Y2U0OTQwNmNmY2ZkN2UzYjRiMTJiZjA4MWMwMjhkYmE5MWVkM2VjNTVjN2ViMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/grants.ts#L163-L175",
+          "version": "repo-lines-v1:sha256:a65a27ed1c0c4668de085c49c97c38f3b0bb1da43b7d38d5a9c67d7d22e73464:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0ODYwZmE5YmJmMzg0ZTkwZWY2OGRjODg3MWM4Nzg3YTRlODIzYzE4MDcyY2ZkYWM4NmU4M2Q1NGVlMzExN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d9d5ae7a94fc447b9b15574ae669aa43",
+      "statement": "getBilling returns off for an empty BILLING_PROVIDER, ready for polar or paddle with both secrets, misconfigured listing only the missing variable names, or invalid for any other value, without throwing.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/billing/index.ts#L20-L80",
+          "version": "repo-lines-v1:sha256:7949ec6a120fc1f4aecd08e1cfb8ff702dd6f40ad3d97809d07a501f56e19e68:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkNjUyYmFmM2U1MGJjMDUyNWQ2MDM4OTZiNTI3MDQxY2EwYTllNDQ3Mjk0ZjEzMTNhY2JkNWI3YTAxNjgwNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjYmExNTAyNWEzYTdhOThiNjA1MjQ3MTM2ZGRhOTJhODk5ZTA4MDA2N2FlMDUzYmU1NDdhNGZlNDM1MWJlMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fab4f949c1444602ac98f0f582f578ae",
+      "statement": "BillingAdapter offers createCheckout, portalUrl, cancel at period end, verifyWebhook that never throws, and parseEvent that returns ignored for unknown or broken bodies.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/billing/types.ts#L1-L83",
+          "version": "repo-lines-v1:sha256:a43d5fe6ca2ab22fa44872a293edebbb59222da4aae64c57d80a2697c7590abc:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhMTM1MmM1YTc5OTEzODY1Y2VhZDNjNDU0Y2E3OTBhOWZlMTRiNzVlMzE0NDhkNGUyNjg5MTc1NmRlNjc4MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_336c40053f14428f9c7fbfb6da88c006",
+      "statement": "Polar webhooks are verified from webhook-id, webhook-timestamp and webhook-signature, and Paddle webhooks from Paddle-Signature ts and one or more h1 values; both use HMAC-SHA256, constant-time comparison and a 5-minute timestamp tolerance.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/billing/http.ts#L36-L39",
+          "version": "repo-lines-v1:sha256:62d4dfae570ff5324570b41816a05f4dc3cc3686c17d5730c2d3ee23ea1290cf:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmY3MjBiNDdjMGUyOGE1NjNjMDM4OTMwMWUwOGYyMWUyNDZmYTE5Zjk0ZjZiNDBlMmQ3MzI3MTk0ZTZlZTE0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTUxOTEyYjM3YmFhYzQxYzllZDI2NGZiNjgzZWU5YjE1NTFjZGMzZTlmNmZmOWI5NDhmNjFhNTFjMzM2NWFkZCJ9"
+        },
+        {
+          "resource": "repo://src/lib/billing/paddle.ts#L1-L8",
+          "version": "repo-lines-v1:sha256:e229ab7bde492a76e2d0dff48c7fb3036c8df8b9788d211c1986d41e60c972c4:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUyMzE5YWJmYWJjZjhjNzkzMjk1ZTU5ZGU0ZDUyYmIzNzE2MjhiMTBhNTdhYjAxNDU2NDhhYmQyNmU2MTVkNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDMyZDExN2E1YTdhYWQ3MDk1MzU5YzY2NjU3ZTBhYjNjYjQ2ZjIxZTMxOTIxODg4YTk3Yjc2NTA1MTgxNzczYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWVjYjE4YjczMDA5MDc1NWU0YzQwNDA4MzhmOTY2NGY4NGExNjYwN2Y4ZTA1MDE5YTkzM2IyOGU2MWE5ZTgxYyJ9"
+        },
+        {
+          "resource": "repo://src/lib/billing/paddle.ts#L102-L125",
+          "version": "repo-lines-v1:sha256:a9a10d3873ced782a9ccd13275cb463646cf44b66dcbe37ed20678cc0031f354:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1Y2QyZjMxY2JlYTVhZWFiZWFlMDhmMTNmYjYwZDg4N2Y0ZjMwMjNiY2YyYmFjNmU0YjI2MmRmZGY5OWUxZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxZTA1MTQxZGIxMzk1MTEwNzM0YzljYjA1ODdlNmMwOTQxNmM5MzE4MzVkZDNmNDFmNjU4ZTk2MWE2MDY2NzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyMzI5YTY0NzJmNGYyNjYzNTAyZWFiMjVlYzM3NGUzYWYwNGNmYjQyMzIwNjJjOTU1YjhhYTlkMmZmMDhhZDYifQ"
+        },
+        {
+          "resource": "repo://src/lib/billing/polar.ts#L1-L21",
+          "version": "repo-lines-v1:sha256:e04a8c8c2ee0fcedd649d69b914cf65ee25c341d05916fc5244c7e9847a5e4b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyMjM0MTYwMzc2OWUyMDNmMTVhZDNmNjg3ODZiMGI3YjU0ZWVkMTUyZWI2NjM5YmIwYmZkYWFiMzNmMzE2OTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNDgwOTIyZTIyNjIxOGM4Y2EwOTc2ZWViZWYyYWE2MTE1MDY5NjZiZjhlNmM4YTYwNThlMzYzOWQ4Njc3YmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2MTdkZWFiMDIxOWIwOTNmYTM1OWMxMWE5NjhmYWJlMGViNTM1MmRjOTI5NDAwMGY3OGNlNjNkMzhjYTRlMzIifQ"
+        },
+        {
+          "resource": "repo://src/lib/billing/polar.ts#L99-L110",
+          "version": "repo-lines-v1:sha256:97c51f42bfab5056e0d3f58760c301274bd05d81addaf33cd3027669fa1121fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1Y2QyZjMxY2JlYTVhZWFiZWFlMDhmMTNmYjYwZDg4N2Y0ZjMwMjNiY2YyYmFjNmU0YjI2MmRmZGY5OWUxZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmNTZkYzJmNTM4ZmRhYTNjOGQ4NDgyZDBhZWNkMDVlNzdkOGM1ZmE4NTNiZDBhNTdhNDIxZWVkZjQ1ZGRkMDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxZTA1MTQxZGIxMzk1MTEwNzM0YzljYjA1ODdlNmMwOTQxNmM5MzE4MzVkZDNmNDFmNjU4ZTk2MWE2MDY2NzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhYTAyMTYyNzk3MzYxNzVkMjRhYjBjYTU0OGM5ZWQwMGQ2ZThlNGQ0NDVhOTU0ZjM3OGM3ZWI1OWQyYzA0OWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_01769f42850746b987ec6fd2bc46cef9",
+      "statement": "Polar maps scheduled cancellation to canceled, past due or unpaid to past_due, and subscription.revoked or a full refund to revoked; Paddle maps a scheduled cancel to canceled and paused or canceled to revoked; a granting status without a readable period end is ignored as malformed.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/billing/paddle.ts#L35-L49",
+          "version": "repo-lines-v1:sha256:09f4a22c7164f74d6149a1642c59f368c8358676980f92804e9fb5e9044dcc94:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NDRiMDBhOWEyN2IyYmY3NzFlMzAzZDc4Zjc1OTY1YTM2ZDg4ZjAwNTc0YzNiMTA0ZThkNDhmN2QxMWQ3MTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5Y2Q1ODg2MWRmMjIzNmYwYjU0MzY0YjI2MTkzNDE3NGNmMDAzODEzYmViZmM4OWJlNWU5MjZhMmRlMzZlMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3ZjczMmM3ODMyOTc5NGE4YjM4MTk5NDEyMTM2OWNkMDJiNjgzNGZmOTlhOWM2MGJiY2RlYmQ1OWU5ZDQ0ZmEifQ"
+        },
+        {
+          "resource": "repo://src/lib/billing/polar.ts#L142-L192",
+          "version": "repo-lines-v1:sha256:aeabf976a9e8f56938be60a49e438bec19fc5af623452252b5ec638a485d8e49:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMTNiYjgzOGVhYTUwOWM1OGQxZTUyOWMxYjRkNjU4ZmYyMmY2Mjk0MDM2NDkzZjQ2MTU5MzgxZmE5YWI2ZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxYWNiZTZlYjhiMGE3NTU1ZWFjYmIzNjk2NTI2YWZjMzQ0OTI3YWI2ZTAyNjAyNDY5ZDU1ZWU0YTNkODBkZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjMGMzN2E5NmNlNGJhYTU4OGJlOWNiMWQzNzQyYzk1NjAyN2ExNzA4MjY0MGUxNzUzYjgwZmFkYTBlYWEzOGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4YTFjYzY5YzY5YjY0MTZmMzE1NjFhZDM2YWI0OTZhMjU1NTIwODQ5MjI5Y2FiMWU1ODc4MGEyZjU4YTYwMWMifQ"
+        },
+        {
+          "resource": "repo://src/lib/billing/polar.ts#L39-L54",
+          "version": "repo-lines-v1:sha256:5ba048e427d98c55507cf33ef972df562e2cabd3ac21de668f360e1ec53022ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5YzJhNDBiNzNkYTViNGI5YjQyZmJjNTZiMWU4NGM4NDg4YTAzMmYyMzA3ZTNiNGVlMWY1MmE0NjM1M2JmZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhZDA4YjZjOGY0ODJlZTllYjIwOGVlODFjYmEzMjg4ZmQwYmY5MTQ3MDA3ZmQ5NTI2ODNmZjMzODc1NGE3ZjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8f6c462b7c8b4e2094af7dd01d35bc51",
+      "statement": "Billing API errors name only the provider and HTTP status, because response bodies can contain the member's email.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/billing/http.ts#L9-L34",
+          "version": "repo-lines-v1:sha256:8a2259ea38c77a1f8f4aa2378e60316b8b0f9c6be969efda394c6c5def85d91f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmMjI4MWFhNzBmZDIyNjE1NGVkODg1MzQxOTM5MDE0ZWQ3N2M3Zjc2ODk4ZDQyMTg4ZjRiNzk4ZjIwMDBhZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyYmY5NmY4ODQzZDhhZjg3YmIwZDQ5MTM0MDZiOWNjYTRjMjg5MDVmY2QxMTA3NzE5ZjgwMzYxYTFjODIyNWMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-11T11:00:37.527Z"
+  }
+}

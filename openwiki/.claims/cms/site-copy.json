@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:833077497801ca0e57ff9d28a2095da0228e40eb35eae81fddec7d160022f7db",
+  "pageVersion": "sha256:acc5272c414c2ac30735606b85238a4ce8d95a50bad472213c03e0fd7b8fa8aa",
   "claims": [
     {
       "id": "claim_2d93ccec07cb4611835a5c6ca78e0fdc",
-      "statement": "The site-settings global holds the site name, description, share image, footer copy and social links, sits in the Ajustes group, is readable by anyone and updatable by panel accounts, and expires the site-copy cache tag after a change.",
+      "statement": "The site-settings global holds the site name, description, share image, footer copy, social links and the home notice, sits in the Ajustes group, is readable by anyone and updatable by panel accounts, and expires the site-copy cache tag after a change.",
       "evidence": [
         {
-          "resource": "repo://src/globals/SiteSettings.ts#L38-L102",
-          "version": "repo-lines-v1:sha256:fd7aa5e99f7cba33d0c87b9276330c3737046929c35a53b4d965e4451fe4fc89:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MWE4ZWM0OWIzNGU1MTBlNmM4NjMwYjRkY2IwMDU5NzlkMzcyYjlhOTM3NTRlZGI4Yzk5M2Q1ZTY1ZTUwNWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/globals/SiteSettings.ts#L105-L167",
+          "version": "repo-lines-v1:sha256:e6eef6055c543e6fd18ac378ba3d401779092cc5c155f0fe6032a401cfe50eba:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5ODdiZjM1OGI0YmFmNGVkZmVhM2I3MGY2NWZkNGYwODFjOWZhZjBiOTRhOWM0N2UwNTA5NmQzYTRmMjMzYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NGQ4YzA3MzQyOTg5MzEwMTU3NmQ4OGQ5OTEyN2U4OWQ2ODkxZDNiMTdlODlkZjAyZWM5YWU3MDcwNWQ4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiMDJhYWZmNWVlYTcxNDZjMTgxMjU0M2Y3MGM3MmNhZGZhOGUxMzFmODFhYjkxYWVlMTJlZmFiOTM5ODk5NzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         },
         {
           "resource": "repo://src/globals/site-copy-fields.ts#L7-L11",
@@ -41,8 +41,8 @@
       "statement": "A social link is validated by validateLinkUrl: empty is accepted, otherwise it must be a complete http or https address, and the panel shows the message under the field through LinkUrlField.",
       "evidence": [
         {
-          "resource": "repo://src/globals/SiteSettings.ts#L14-L36",
-          "version": "repo-lines-v1:sha256:0f21568696be27760b60bff8555f0fef91d38a7808cadb63746ac60da22c075c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3Mjg0NDRlMDBjYjJiMGY2M2VmZGJkZmQ3MjEyODM5ZDdhMDQ2ZWE2ZGYwOWRhYzRmMzBhN2M0ZTc3NWQ0MzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4ZmRkNWQxMDBiNTQyMTc1YTk3NjE5YjQzN2M4N2U5ZDFmYThlYjg4MWU2Nzc4ZjgyYzAzYWNlYWQ2MWUwMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiMDJhYWZmNWVlYTcxNDZjMTgxMjU0M2Y3MGM3MmNhZGZhOGUxMzFmODFhYjkxYWVlMTJlZmFiOTM5ODk5NzMifQ"
+          "resource": "repo://src/globals/SiteSettings.ts#L79-L101",
+          "version": "repo-lines-v1:sha256:0f21568696be27760b60bff8555f0fef91d38a7808cadb63746ac60da22c075c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3Mjg0NDRlMDBjYjJiMGY2M2VmZGJkZmQ3MjEyODM5ZDdhMDQ2ZWE2ZGYwOWRhYzRmMzBhN2M0ZTc3NWQ0MzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkNmIzMTg3NGI4YWYyNjY5ZDllOGZkODhlZWUzZjk1YTcxZGUzMjEzMmUxNTgzNmJmYmUzNjlhOGYwYTk0N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiMDJhYWZmNWVlYTcxNDZjMTgxMjU0M2Y3MGM3MmNhZGZhOGUxMzFmODFhYjkxYWVlMTJlZmFiOTM5ODk5NzMifQ"
         },
         {
           "resource": "repo://src/lib/site-copy/link.ts#L1-L19",
@@ -69,8 +69,8 @@
       "statement": "resolveSiteSettings replaces a social link that is not a web address with its default and builds the share image from the original upload's url, width and height, or null without a file.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site-copy/resolve.ts#L49-L78",
-          "version": "repo-lines-v1:sha256:7bb52fa94188b6108a659590ef31fc96dfae7d5f49b32255ad0c3554b0b72fea:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NWRkZDZiMDJmNzU3NGM0YTRmNTZhZjMyZWJkZGFiMTI4ZTUyZTM3Nzk3NDRlMDg0OWQ2MTUxOTk5NGI0NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjZTIzMzgwZDEwNGJjYTIzYWE4YWVlNTA4NTM2M2RmMzY4OTA0NDRkNjllYTYwYWNmNWY4NDlkNzUyYTIzMzYifQ"
+          "resource": "repo://src/lib/site-copy/resolve.ts#L51-L84",
+          "version": "repo-lines-v1:sha256:7c0f5365ed1ff01e839038cc9d5e84f238870178f852e3d1efba55f9e2ae3509:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NWRkZDZiMDJmNzU3NGM0YTRmNTZhZjMyZWJkZGFiMTI4ZTUyZTM3Nzk3NDRlMDg0OWQ2MTUxOTk5NGI0NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjZTIzMzgwZDEwNGJjYTIzYWE4YWVlNTA4NTM2M2RmMzY4OTA0NDRkNjllYTYwYWNmNWY4NDlkNzUyYTIzMzYifQ"
         }
       ]
     },
@@ -129,7 +129,7 @@
       "statement": "The delete guard treats the site settings share image as a use of its media file.",
       "evidence": [
         {
-          "resource": "repo://src/collections/delete-guard.ts#L116-L124",
+          "resource": "repo://src/collections/delete-guard.ts#L123-L131",
           "version": "repo-lines-v1:sha256:b4c149fef63d52f87b04bfe0326b6686724a8d81f6eda5390ca08a00c2c41b3f:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQzYTE4YjViZTgwN2FiODFhZWE3MjNhODI2YWViMmU1NmI5NWM2OGNjY2FmOGMwMzZlNzk3YWQzNDA1ZGUzOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY0ZDhjMDczNDI5ODkzMTAxNTc2ZDg4ZDk5MTI3ZTg5ZDY4OTFkM2IxN2U4OWRmMDJlYzlhZTcwNzA1ZDhiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmY3YTI0NzdhOWZkODc5ZWZkNmM0OWNmZGQxODM1MzJiZTg5ZDUzNjM1MTQzMjE4ZTNjYjgxZTdkNWJhNmIzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDAzZTEwNGZkNWMyNzI0ZjU3ZTgwYTY2MjMxODNiZDkyZTJmMDVhNjk5ZmI2MjY3MDhmNmZjZDNkMzRmODc5YSJ9"
         }
       ]
@@ -269,10 +269,46 @@
           "version": "repo-lines-v1:sha256:fe42727797742f97a95622e6283b6994fa1afd4652ec4393edfdb12e06c038a3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwZTFjZTcyZTBiNGMyNmJlZmQ5ZDBjNzU1MTU0MDdlYzExYWM2NDk3MmIyMzYyNTNmYjViZDRlZTNlOTQ3NjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzNDI1ZmM5YTRlNTUxZTk5OTgyYTIxZjVkYTlkNjUxMzg4MDRjNzEwMzQ4ZjRhNDU5NzM2MGVhZTQ1YjMzNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0ZTA1OTMxODNhOWNlZjhjZGJjOTRmZDIzYmQ0OWM1ZTZkMzJjMmQzMmVkYzYzMDMzMGIyNWY1Njc3NmRlY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkODQ5NmZkZTc5NGQ3ZDllYmQ5MGEzOWFkYTYyYzYzODNjY2UyNjlmNWJmOTNkZGEyMTI5OTMzNmIyNDA1NGIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_5a33e69dea4d48a7ba600be2e2a85085",
+      "statement": "The Aviso tab of site-settings stores the home notice (active, localized text up to 140 characters, an optional link to a site path or full address with its label, and start and end dates), validated in the browser by NoticeUrlField and on save, with an end that must come after the start; the home_notice migration only adds columns.",
+      "evidence": [
+        {
+          "resource": "repo://src/globals/SiteSettings.ts#L16-L77",
+          "version": "repo-lines-v1:sha256:015275da84526914f6d60f8b60c83f6a68edd194dfc729245b6e857eb707911e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjNjBiZDg1ZWE5OTVjZGMxOTMwNWE2NTk5ZjQxMmFhNjc4YWUwZGZhYzYzYjExMzQwY2NiZGNlNjkyMzI3YzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiZWE1MTg4ODk1MzU3ZGFlNGJiOGYyOWE1YzExNThjNTgxZDIyYjBhNzIyODZiNThmMGQ0MzgxZGU1OGZkYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5NjYyMGUyMzYzYjExNTNhZDY4MmViZmQ3NWQ2NWY4NzQyNjQxNTBmNTU1ODFhZWUzOGRlODBlZmE5NDc2NTYifQ"
+        },
+        {
+          "resource": "repo://src/lib/site-copy/notice.ts#L93-L110",
+          "version": "repo-lines-v1:sha256:9664d666b6ee9c5f70394f5a1d7a11607244aa94a72a6aacb484caf4b48be2bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1OTFjZjgzN2RiNzkzYzgxNWJjMjU2NWQwOTFiNTIxNWQ3ZGQwMWFhMTkxZTgzNGE1NjI1ZTE1YTgzZGU1NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3ODViNjFkZGM0MDcxZjZiM2Y0MDMxNmQyZWJkMTliY2E5ZjkxYjliMzhkNmMzYjNlODhhM2I2MDI4MGI4NTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/migrations/20261209_191407_home_notice.ts#L3-L12",
+          "version": "repo-lines-v1:sha256:4baeda85204a124a63651a2d3c0256e9e7e04140c0f3873e29bf34f5d5d27d98:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwMjRjMDc5NmMwNDAwOTU3YWM3ZDk5NmY1NDViYzdjNjViZjk5MzJkNzUzYjRlN2NhZGJjOTE2YWRhNTkyNjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5ZjMzOGZiMGIxYzNkOGU1NzcwYTU2MjQxYTU3NDc0NTA2MTM2YjM4MDM4ZjdlZTRiMTJiNjU1OTYyZWRkZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2MjQxODQyYWNhZmMxODIyNzlkNTBhOWFhZjM5YzU2OTA2MzVlYjg5NzBjODkxOGZjYmRmYjlmOWRkMTU1ZDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_643fede20e6045ae9eb826ac88555d7f",
+      "statement": "visibleNotice shows the notice only while it is active, has text and the current time is between its start and its exclusive end, keeps the link only when it is a valid notice address, and gives it an id hashed from its text and link so a new notice shows again to visitors who closed the previous one.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L67-L67",
+          "version": "repo-lines-v1:sha256:871f8b9b9d86efc32c2c992639d8b598f2c4fc4f087f2d4b55a926d558d76adb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODcxZjhiOWI5ZDg2ZWZjMzJjMmM5OTI2MzlkOGI1OThmMmM0ZmM0ZjA4N2YyZDRiNTVhOTI2ZDU1OGQ3NmFkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODcxZjhiOWI5ZDg2ZWZjMzJjMmM5OTI2MzlkOGI1OThmMmM0ZmM0ZjA4N2YyZDRiNTVhOTI2ZDU1OGQ3NmFkYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDU1YWFhODFkY2Q4ZjY1NWI4NmQwZDIyYzFmZWYxMDQ5Y2JlZmViMjQ1MjE4NzkzMmUyYWFmMTcyMDU3OWZkYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWU4MTJmYmJjMGZmOWFjZjA1OThlMWZlYjE0NGI5MDJhMjRhZTBmMzNmYWRlYmZkYzU1ZWNiNzgzZDE1MTdlZSJ9"
+        },
+        {
+          "resource": "repo://src/lib/site-copy/notice.ts#L40-L91",
+          "version": "repo-lines-v1:sha256:d93e255c79f0b8dbf22514c62361737984daae845d9088c249e42c8602a45096:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYzJlM2MxYTk0ZmZmMGVlMjU2M2MyODE5Yjg2Y2ZmZDU5ODMzMGJhOTdmNjFmYzU1NWI4ZWEzMzcxZDI5NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkYmExOGQ2ZWIyOWIxNDM5YTZhNWFkZDZhOTRhZWNiNDUxOGFmYmI5Mjc0N2ExYWU2MWZhYjMwYmExMjkwMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5Mzg0NzZiOWU0ZmQwNzQxNjJlZTgxOGNjODk3YTM3YWQ4ZDA0NTIwZDczODI0MTZhMjU2M2RmODk2Y2Y1MDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0NzdiMzFlYWI3NTU0YmUyMjBhOTcyNDM5M2MyYzE4NWIzMGEwM2JmOThlODEyMzNkOGMzNDZjMzNkNDY3MDEifQ"
+        },
+        {
+          "resource": "repo://tests/unit/home-notice.test.ts",
+          "version": "repo-file-v1:sha256:577e9cad1d99ff9c7ec95c490278d547e787bb135a7fd876469859cd9b8e58cb"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-06T11:02:59.513Z"
+    "at": "2026-12-11T11:00:37.527Z"
   }
 }

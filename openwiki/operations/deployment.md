@@ -34,10 +34,10 @@ sources:
     resource: repo://tests/unit/start-script.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Deployment and releases
@@ -88,8 +88,8 @@ Only `production` declares the `game-data` service (`resources: [postgres, web, 
 | Source | None: the release workflow deploys it with the web |
 | Build | Railpack with `RAILPACK_NODE_VERSION=24.22.2`; the build command only echoes, because `payload run` transpiles the script and the Next build is not needed |
 | Start | `pnpm data:refresh --schedule` |
-| Cron | `0 6 * * 3`: Wednesdays at 06:00 UTC, after Ankama's usual Tuesday patch |
-| Restart policy | `NEVER`: a failed run is not retried; it stays in «Refrescos de datos» until next week or the panel's «Traer ahora» |
+| Cron | `0 5 * * 3`: Wednesdays at 05:00 UTC (midnight in Colombia), after Ankama's usual Tuesday patch and half an hour before the `db-backup` dump at 05:30 UTC |
+| Restart policy | `NEVER`: each DofusDB request already retries for about 2 minutes; a run that still fails is not restarted and stays in «Refrescos de datos» until next week or the panel's «Traer ahora» |
 | Replicas | 1, in the same region |
 | Variables | `DATABASE_URL` as a reference to the project's `Postgres`, references to the web's (`PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`, the `S3_*` set, `MEDIA_BASE_URL`, `SENTRY_DSN`), plus `GIT_COMMIT_SHA` as a reference to the web's so the task's Sentry errors carry the release commit; no secret has to be created by hand |
 

@@ -3,9 +3,6 @@ type: feature
 title: DofusDB item picker in the panel
 description: How «Buscar en DofusDB» under an item field lets Torre find any game item by its Spanish name and bring it into the items collection with its icon, through two panel-only endpoints that reuse the import's item writer.
 tags: [payload, admin, dofusdb, items, endpoints, panel]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
 sources:
   - id: openwiki-source-931b952fdbc6f599d8c88e75
     resource: repo://src/collections/AchievementPages.ts
@@ -44,6 +41,9 @@ sources:
   - id: openwiki-source-76d76c0ef907d68d5a7aaac2
     resource: repo://tests/unit/dofusdb-items-endpoint.test.ts
 generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # DofusDB item picker in the panel

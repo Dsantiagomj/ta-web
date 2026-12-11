@@ -38,6 +38,8 @@ sources:
     resource: repo://src/components/admin/DocContext.tsx
   - id: openwiki-source-3b7148382a5bade845ffc38f
     resource: repo://src/components/admin/list-cells/ListCells.tsx
+  - id: openwiki-source-14fe6c265924f898b78b553d
+    resource: repo://src/components/admin/members/MembersView.tsx
   - id: openwiki-source-31e54893ff7bbbb49a9ad595
     resource: repo://src/components/admin/OptionCards.tsx
   - id: openwiki-source-a6f7850bb05f459dc71c9f8e
@@ -66,16 +68,18 @@ sources:
     resource: repo://src/lib/admin/references.ts
   - id: openwiki-source-589bfa7373a4546b25115691
     resource: repo://src/lib/admin/strings.ts
+  - id: openwiki-source-b6a9a06fb0255bcec12f7a27
+    resource: repo://src/lib/members/grants.ts
   - id: openwiki-source-283eae30e65b21a6738bd616
     resource: repo://src/migrations/20261114_011851_users_roles.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-af04d6dd2bdf9fdf9c68bf97
     resource: repo://tests/integration/panel-roles.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Admin panel for editors
@@ -102,7 +106,9 @@ The Payload panel at `/admin` is where Torre, who came from Squarespace and is n
 | «Escribir» | quest guides, achievement pages, metalogros, Dofus guides and checklists, each with its icon, then the fold «Más páginas» (class pages, dungeon pages, standalone pages and the two index globals) |
 | «Recursos» | media, then the fold «Datos de DofusDB» (quests, achievements, items, monsters, dungeons, NPCs, subareas, achievement categories and «Refrescos de datos») |
 | «Otros» | anything in no list, with Payload's name and in config order, so nothing is lost |
-| (footer) | the fold «Ajustes» (the three site globals, redirects and panel accounts) and the panel guide at `/admin/guia` |
+| (footer) | the fold «Ajustes» (the three site globals, redirects and panel accounts, plus «Premium de la beta» at `/admin/miembros` for admins only) and the panel guide at `/admin/guia` |
+
+`PanelNav` passes `buildPanelNav` whether the signed-in account is an admin (`isAdminUser`); only then does «Ajustes» end with the «Premium de la beta» link (`NAV_MEMBERS_PATH`). That page is a custom Payload view (`admin.components.views.members` in `src/payload.config.ts`, `MembersView`) where an admin searches member accounts and grants or revokes beta Premium by hand; the view and its server actions check the admin role again on the server, and an editor who opens the address gets no database query. See [Premium entitlements and billing](../members/premium-and-billing.md).
 
 A fold opens on its own only when the open page is inside it (`isActivePath`). Labels come from `navStrings` (`src/lib/admin/nav-strings.ts`), falling back to Payload's. `PanelNavClient` renders the folds and the active entry.
 

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:311bd0dddcc51035068fced2ba71588b618591cfc21ecc838015d2ab91d27df1",
+  "pageVersion": "sha256:8716516644c1d68f3da774f8e2ccd2e13e938f9b56b6d85006ac5987c85310d1",
   "claims": [
     {
       "id": "claim_07a0fdb5e1c84279a898734e68b74496",
       "statement": "The checklists collection has drafts with up to 50 versions and live preview; visitors read only published documents, panel users create and update, and deletion uses adminOrNotImported('importSnapshot') so editors delete only checklists the import did not create.",
       "evidence": [
         {
-          "resource": "repo://src/collections/Checklists.ts#L629-L660",
-          "version": "repo-lines-v1:sha256:4ec38abe0ccf86aaf6f6aae890973e4a71e0cd32b8f081ae1328fdee5a15b794:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwZjU4OTQzMGRmMjBiMDUzMGJlOTYxMzllNGRhOTRmN2I3YWJlZTFmYWZkZjc1ODFkNTNmZDAyZTgzYzljNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlZDUzZDVlYzVjNjI2MmQxZjUyMjgzZmI2Yjc0ZmQyNzIwMjk4MWRlZjk0YTRkYTNjMmY5ZjBmZmMyZjRkMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyOGJiZWI3NTkzNTQ4NjI2NWFkNDczZmEzMWUwMDI0ZDY1NzZhYTFmMjM2ODkxYzllMGQ2ODNlZGNlZGRhYTQifQ"
+          "resource": "repo://src/collections/Checklists.ts#L626-L662",
+          "version": "repo-lines-v1:sha256:cb495a079c4b60e12c4d35f8ed1f4b0dbb125edebd57dc79e48b166b78c41834:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNWIzMzFmZmI2OGE2ZDk4ZTRiMWU2YmM2YzI5NDM4NmEyM2Y3NGNkMjEyNTQ1MzQ1YTBmMmE1ZWJlNzMxNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5OGI1MDg1OTI0N2JlMDdlN2U4OGRmYzRkNTQ2ZTAyODFiYTlkNGIzZTc4MjRkYTYwNTk2NzhlMjZmZWE2OGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyOGJiZWI3NTkzNTQ4NjI2NWFkNDczZmEzMWUwMDI0ZDY1NzZhYTFmMjM2ODkxYzllMGQ2ODNlZGNlZGRhYTQifQ"
         },
         {
           "resource": "repo://src/collections/editorial-access.ts#L26-L45",
@@ -103,12 +103,12 @@
       "statement": "A prerequisite row's key keeps its saved value through keepSavedValue, and rememberRowsWithoutId stops a row sent without an id from replacing a saved key.",
       "evidence": [
         {
-          "resource": "repo://src/collections/Checklists.ts#L652-L655",
-          "version": "repo-lines-v1:sha256:d38c81651eb80d7f40fb1d191ee52816e60a8b8556a120a3ddb8259f5a8af277:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDhmYjhmN2YxOTczNWFmMjg4M2Y4MmI5YmNjMTJmY2MzYjg1NTkzYTIyOWE2NjZmNTlhOTliNzI0ZjliMWMzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGYwNGFlOGE5NGQ2Yzk4ZmYwM2MyOWQzN2I4OTk4ZjYzZWMzZjQxNjM2MTQyMWE3MzRhZjA1ZTI4ZmQ2MjFmYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjAyNWMwMTJhYmFiOGQ1NTdhZjRlN2E5OTRmZWMxMDUzNzRhODcyN2IwOThhMTg1MjQxNmVlNGFiNDJkY2QwMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTkyN2ZjOTkzZjNjOTY5ZWI0MGFjYmFlOTUzMTMyNGE4NGU4ZDM3OWY5NDUyMjFlMDA4ZGViODE5MmNkMjExZCJ9"
+          "resource": "repo://src/collections/Checklists.ts#L650-L652",
+          "version": "repo-lines-v1:sha256:cb8faac66616a44fbe19b5f72d4d64ab998458f660a0be61705f73b2bc6c71fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDhmYjhmN2YxOTczNWFmMjg4M2Y4MmI5YmNjMTJmY2MzYjg1NTkzYTIyOWE2NjZmNTlhOTliNzI0ZjliMWMzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTE5NmRlYTE3OTUwNjMwYWY1ODY1NTRhZGU2YzYwZWIwYTlkNTg0ZmU3ZDBlZWJkYmM3NzAxZmU4NTkzNWU5ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjAyNWMwMTJhYmFiOGQ1NTdhZjRlN2E5OTRmZWMxMDUzNzRhODcyN2IwOThhMTg1MjQxNmVlNGFiNDJkY2QwMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTc5NmUzNWZkMjEzM2NiNWFiMTBiYzliN2RiNmRjNWI2OTA2MTIyMGQ0MjViZTQyNjZkMzZiNmNlYWM2MmM5NCJ9"
         },
         {
           "resource": "repo://src/collections/Checklists.ts#L903-L916",
-          "version": "repo-lines-v1:sha256:714a161c61e8c7edeae7bc82381529f25940590d2f9e9eaee555bbcf2986e99b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3N2UyNWVjMjVmNjRjMTRmZWQzN2E2OTg0ZDdkODQ3YjU2ZmM3MDE2OWEzN2I5MjZkZDNlNDBkYWUxYjBmZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkNzE0OTgzY2M3NjlkOTAwNDQ5ZjE5OWQ4NzU5NjBhMzk1NDVmMmUzOThhN2E4YWFhODhmMjc3NzJmMDg0YjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhN2RhOGVmYWZmODQ4OTE1MzA1MzA3ZjRmYTZiN2YzMDcwM2E2M2UxZTQzMjY4OTBiMDY0Zjc5NDBhZDIzZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmN2VhZDZlOWRjMTk5YzI3ZGU5OTFmMThmMjg5Y2JkYzc4N2VlOTQ2YmE2ODRlYjFlOWQ2ZTM3ZjkwN2Q1ZmYifQ"
+          "version": "repo-lines-v1:sha256:372f4f09be541deb065cd976fa11dc03849857d366bb2e874a6dfba20ffcd587:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ZTFhZTkyODU3OTc5MGM4OTliMThlOWU2MzhmNzFmNzI3ZDk2MmM2N2Q3MjFkYjA0Y2ZiN2ZmMDdhYjZjNzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNGNlZmUxOGM2MDRlY2ZjNjNlYzE5NjkxNTU2ZGVkZTNiYTFkY2NiNzhhYmNhYmQyMDI4MjM0YjI3MjE0MTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlMDAzNTNhMzJjNGY5ZGU0YWIwNzU0NzEyOGFhM2IzODc0MjcwMWFjMjJiMTY0YjA1NjQ5ODc0ZDU3NTFiYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyMGFkZjYyZjNmNWYxMzE0Zjc1ZGQyY2EyMGViZjc5NTAyYTY5NjY3ODkxMDA3MWQ3MDI2OTA2YjVjZjUzMjQifQ"
         },
         {
           "resource": "repo://src/collections/locked-once-saved.ts#L31-L60",
@@ -362,15 +362,15 @@
     },
     {
       "id": "claim_c2db63209bec4104888a1453976860ed",
-      "statement": "Saving or deleting a checklist expires both the checklists and dofus-guides cache tags, and a slug change adds a redirect from the old address.",
+      "statement": "A checklist save expires nothing for a draft, its own page, the sitemap and the poster progress for a change only to its own fields, and otherwise the data of every checklist and Dofus guide plus the list tags when a list field changed; a slug change adds a redirect from the old address.",
       "evidence": [
         {
-          "resource": "repo://src/collections/Checklists.ts#L652-L660",
-          "version": "repo-lines-v1:sha256:1f137b912fc90f464526fc669c51733655ab8f3f4776b8606eef972accaa710a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDhmYjhmN2YxOTczNWFmMjg4M2Y4MmI5YmNjMTJmY2MzYjg1NTkzYTIyOWE2NjZmNTlhOTliNzI0ZjliMWMzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjAyNWMwMTJhYmFiOGQ1NTdhZjRlN2E5OTRmZWMxMDUzNzRhODcyN2IwOThhMTg1MjQxNmVlNGFiNDJkY2QwMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDI4YmJlYjc1OTM1NDg2MjY1YWQ0NzNmYTMxZTAwMjRkNjU3NmFhMWYyMzY4OTFjOWUwZDY4M2VkY2VkZGFhNCJ9"
+          "resource": "repo://src/collections/Checklists.ts#L650-L662",
+          "version": "repo-lines-v1:sha256:2e27203ab5f4fa8a0a641eadd94cf7751fd055e78e8c73b47513b11ba9274fa9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZmI4ZjdmMTk3MzVhZjI4ODNmODJiOWJjYzEyZmNjM2I4NTU5M2EyMjlhNjY2ZjU5YTk5YjcyNGY5YjFjMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwMjVjMDEyYWJhYjhkNTU3YWY0ZTdhOTk0ZmVjMTA1Mzc0YTg3MjdiMDk4YTE4NTI0MTZlZTRhYjQyZGNkMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyOGJiZWI3NTkzNTQ4NjI2NWFkNDczZmEzMWUwMDI0ZDY1NzZhYTFmMjM2ODkxYzllMGQ2ODNlZGNlZGRhYTQifQ"
         },
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L145-L160",
-          "version": "repo-lines-v1:sha256:3103b82c50f75d297d5e40132892efa403f4324c386b29f0e984056937cc2e24:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyYzk4N2E4NzVhMmQ5NTI3NzEzZDMwMTg1NzlkMmU1NDE5OTk3MzgwZTljMzMwZTc4NDczMTQ1ODM1ODc1Y2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmNGZlYjMyZDgyMzg5MWQ5Zjc2N2NiZjRlYjJkMTU4NDE1MDA3ZTg4YjU2MjAxZmIyNWMyYmI0ZGJmODIyYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmNWM2MTU2MjIyOGMxNjQzMmYxZDdjZmVmOGU0OTU2ZmRiZThlZGQ5MTc1MWY1YTExYWZmODI5ODhlNjVhOWYifQ"
+          "resource": "repo://src/collections/revalidate-guides.ts#L339-L382",
+          "version": "repo-lines-v1:sha256:e293a49f56042ba76a4d5463fb10442b044030e05f816a85d8c163a6b3eecf75:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3MDIyYTkxZGExZTQ2N2RhNjQxMTRlNDU2Zjk5NTYxNWMxOWQwMjM0ZDk2NGM5ZWUyMzczMzczYjA1ZmY0MjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NTZjMDQ1ODAzZTg1OTQ3YTZmOTcwYTVmODZhODU0MDEzNjhiNWI0NTUxZmM4MTllNjY1YjdmYTQ0NWNjZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkNDAyZDEzNGRjZTFhODlhZjE1YTE1ODMyYjMzYTllNzJlODU0ODIxM2VkNWNmZmIzYmZhOTVhNWI2NGU0OWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmMWY5NWQxODE5NGZkODBlZWVjNWM2MjUxMTZjNDI5NzFhNzA5MDJlNzBkMzdhY2E3Mzk2ZDdlZWExZGI3YzQifQ"
         }
       ]
     },
@@ -379,12 +379,12 @@
       "statement": "Checklists carry a hidden contentUpdatedAt date that the trackContentDate beforeChange hook sets when a panel user publishes a content change.",
       "evidence": [
         {
-          "resource": "repo://src/collections/Checklists.ts#L1034-L1034",
+          "resource": "repo://src/collections/Checklists.ts#L1036-L1036",
           "version": "repo-lines-v1:sha256:f4197f1e80470d740a6b5d436964f2341f422c666d2931848b664ce920f0ee99:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjQxOTdmMWU4MDQ3MGQ3NDBhNmI1ZDQzNjk2NGYyMzQxZjQyMmM2NjZkMjkzMTg0OGI2NjRjZTkyMGYwZWU5OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjQxOTdmMWU4MDQ3MGQ3NDBhNmI1ZDQzNjk2NGYyMzQxZjQyMmM2NjZkMjkzMTg0OGI2NjRjZTkyMGYwZWU5OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjM5Nzg0YjMwOWJmOWE2Yzg2YjU2NzljY2NmMTAwMmVlM2I3N2ZhZTQzODQ1YTJiZDRlNTIyOTg2M2QyMGRkYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmQ4NjM2ZWQxZjY4YzhiYWRlZTI4YzAwZDYyYmIyN2IwZTM2ZTgyNDlkYzQ4MzdhZjY2ZjJhYjg1MThhNWU3ZCJ9"
         },
         {
-          "resource": "repo://src/collections/Checklists.ts#L657-L657",
-          "version": "repo-lines-v1:sha256:8b0a98459231b6775143550b6e9b2f5f6023d15ee5fee847697e25238f59e26e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGIwYTk4NDU5MjMxYjY3NzUxNDM1NTBiNmU5YjJmNWY2MDIzZDE1ZWU1ZmVlODQ3Njk3ZTI1MjM4ZjU5ZTI2ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGIwYTk4NDU5MjMxYjY3NzUxNDM1NTBiNmU5YjJmNWY2MDIzZDE1ZWU1ZmVlODQ3Njk3ZTI1MjM4ZjU5ZTI2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGQzZGYwOWM5ZGQwYmFmOWMzZjFkOTNiNjUzMDdkYzBiMzczN2EzNjBmN2JlYzhkNTMwNTM1MzNkMTU1YTNkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTQyYjQ1NjkzYWNjZjIzZDAyYjU5ZjNhODgzZjVkNjJlMTI5ZWU5NzY2MWJkNTY4YzgyOTljMTAyY2M4ZTBkZCJ9"
+          "resource": "repo://src/collections/Checklists.ts#L655-L659",
+          "version": "repo-lines-v1:sha256:ace97c392781d961ab1cf9e53ba5e981b6708ac60d53a4369bd610a8f318534a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODkyMTA4MTU5MmFiN2M1N2UwOGZjOWM4OGUwOTYxYjIyYzA3ZGRlNjI3YTZjNjA5MjFjY2U0YTc1ZTYwYzQ5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzYzZDUzNWNlMzgwNjNkNmI0YzUxZDhjMzg2YTdmOWIzZTU4MGExNGExMGMwN2IxOThkZmFmMTljOTNhM2JmZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGQzZGYwOWM5ZGQwYmFmOWMzZjFkOTNiNjUzMDdkYzBiMzczN2EzNjBmN2JlYzhkNTMwNTM1MzNkMTU1YTNkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGUwMjE2MzI4YjJkOTVjZTU0YzRjMmRhYTAwOTBlNzdjOTIxM2E4ODhhOWI4OTg4ZjExZGVhMDYzNDVhZjgyYSJ9"
         },
         {
           "resource": "repo://src/collections/content-date.ts#L43-L76",
@@ -411,8 +411,8 @@
       "statement": "A checklist's hidden importSnapshot field uses importMarkerAccess, so only an admin can change it and an editor cannot empty it to make imported content deletable; only panel accounts can read it.",
       "evidence": [
         {
-          "resource": "repo://src/collections/Checklists.ts#L1027-L1033",
-          "version": "repo-lines-v1:sha256:56cffd03bec32c864524b799e965425e1a4f66220acc27e85251535c7a8f9c1c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjJjNTRiZmE3ZmQxY2Y1ZTY4N2ExZGQzOGQzODNmZjU2M2M5MTljZDY3MjM4OTE2MzA5NGVkNTE2ZTdlMDFhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTdkYjUyZTY2NTJjNTYzMjc2ZWMwY2Y4NWMzZmM3YTk2MWM0Y2EwYTY1NmFkMDg2YTM3YjE1YjViNDk4MGYyYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDQwNWQ1NTQxZDAyMzhmNWU4NzdmMDYyZTM1ZmE4NDdjNmU0MmNhMzIxMjFlNjU4MWVkYjRjNGI2NjEwZDAwYiJ9"
+          "resource": "repo://src/collections/Checklists.ts#L1027-L1035",
+          "version": "repo-lines-v1:sha256:a58745857f473c6c1b3937455d53b0924ec99c9340a425fca16928fa606e0449:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjljYTg5MWJmZjdhYzFmN2NlYWFlNDBlZjA1MTA2NmJlOWVmZTQ3YjRlNDI4MWU4NmMzMTliZTJjNTVlYmNlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY5ODYzZjUxM2JmYmIxMWRkNmQyOTBjZWM0NTY4NjgxZDRjYjBlMDBhODUzMmVjYTE2ODIwYWZiMjM1ZDYwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzIzNjQxOGI4MjNmNjI4ZjI1ZDNkNTcwNzMzZmUzMmJhMmIzNDEyODAwMzczNTYzMDk0ZDc2ZTMxNTQxZjJlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWQxOTkzZDYyNWZkMGMyZDkzN2QyNWI2YjM2M2M3ODI2ZTE2ODA0NTU4MWQ3YzEwMjk3OWM2MTg4MDI2ODY3MiJ9"
         },
         {
           "resource": "repo://src/collections/editorial-access.ts#L50-L64",
@@ -483,10 +483,24 @@
           "version": "repo-lines-v1:sha256:3a271bff44fc7da5736e96b8cac1b55d245c48771b57f47a953e574a457684d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3OGVjZGEyNTEyOWNjMjhkNmM4YzZkODZiOGIyNjdmZDVlYTJiNmFmNTJhZjY0Y2I5MjcyZmZmNDhmNWZjNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmMDFiYTI3YTRjMThmMzQxNWIzY2JhZTY2NTFkYWI0MTIxZmFkMWJkZjIyNmQwYmMxYjNhZjIyZGM3ODU4OTIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_e8a6950a8f334ee9b0fefa910df672ed",
+      "statement": "next.config.ts raises the Server Action body size limit to 10 MB because the panel saves each document through a Server Action and a checklist of about 200 steps exceeds Next's default 1 MB.",
+      "evidence": [
+        {
+          "resource": "repo://next.config.ts#L42-L46",
+          "version": "repo-lines-v1:sha256:406005a0416486c84d95d2300132dde5b2da969b148871a24d269c5c1a1bec3f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVhODdiMWJjYzA0OGIyZDFmYjY1OTU3Mjg0Y2ZkMjc4MjgyMmFhNjY4ODRmN2JjMzBhY2JiZWEwNmU0NzQ0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDYyMTYzOTU2ZDcxMTQxNGJkNjgxMDBmNmQxY2Q0ZTU2NjY0NWNlZDU5MWNiZTZlNWVjZjYwMzg2ODIxMzMwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTZkNmI4MmVkZTFiZTRmYWExOTJhODMxMjMzNDU2NDEyNTU0ZjJmYjkzNzU3YWExYzY3YjA0MTZkMWEzMDg1NSJ9"
+        },
+        {
+          "resource": "repo://tests/unit/next-config.test.ts",
+          "version": "repo-file-v1:sha256:8cf7542a43a4317c5cab04dd5bf718f2eade496497a4c17385479ea523803d48"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-08T11:00:21.553Z"
+    "at": "2026-12-11T11:00:37.527Z"
   }
 }

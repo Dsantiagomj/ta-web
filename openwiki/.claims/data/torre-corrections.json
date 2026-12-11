@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:265479bc7f508ac4c90f3e50bcf68d79330092c1a68f4898d5b6bd9ed4096651",
+  "pageVersion": "sha256:b8a767a772fd62dda3f9e3d26358314e1e4c5584e20b3fb3f9d83e0e74d2323d",
   "claims": [
     {
       "id": "claim_eccffb3ebcc84bb8964b0e0776f7288e",
@@ -79,8 +79,8 @@
           "version": "repo-lines-v1:sha256:5042c94ef63c070771523f5b47ee4bf3a13b89afa2bb7e54ff4ae65333544e85:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMGZlMjRlYWM3OWE2ZmYxYzQ5ZmY0ZWVhMzIyMmUyMTI3ZTBlMjg1ZmZlNGJhODgxMWJlY2VmNzM1MzA1MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1YTU2MWVmNjcxN2FmMjA4ZjBmZmYwYTAxM2I2ODNmYTI5ZmM2ZGM2Zjg0MjU2NTViNWNhNjEwYTliNmNlYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0NDNjYTM5ZjBlNGZlNzg1MThkYjQ0OThmNzhjZDQyNzk5YTllYmZkYzA4NDAwYmZkNGQxMzg4M2NhMjExYTYifQ"
         },
         {
-          "resource": "repo://src/lib/guides/page.ts#L157-L239",
-          "version": "repo-lines-v1:sha256:98b3b9095e286ac55631c79345911883671b99e0674b9f1592d48868fee25aaa:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjODY1MTA2NDA5OGFjNDZlNmZmNjQ0ZDc1MDI4YWQyMzU0OTAxYWRhMmZjMGRhNzQ3Y2FhNTM1NjNiNjFkZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1N2NhZDFmZjA1NjgwMjczZDE1N2EzNjQxMTkwOWY4YWQzNWIzN2Y2MDI3YjVhMzcxMjg0NTJhZjY1Mzk2ZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwMGJhZDgxZjc1MGVmYjUyYmQxNDFlZGZhZTExY2QyYmE1MjExYzMzOTU3MTBmOGZhNGFlMGZkOGQwZjJlYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwMTc1NWU2MzNmNGIyZmI1OTg2MmFjOTcyNDE3YjBiOTIyOWUwODQ1ZjNlOTk3ZGFjMGEzYjYxNTY2ZGJhMTAifQ"
+          "resource": "repo://src/lib/guides/page.ts#L175-L250",
+          "version": "repo-lines-v1:sha256:8443104364c95c6aa999eff87196fde07d51adb92d387007bec44343954cf976:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExYjY1ODU1ODMwMzE0MzI5NGU5NGM2NjcyNzgwZjVhOGYyZThhZjJmODFmNWI3ZWYwZGI0NTg0ZDRmZDRiN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlNGI3YjRhZWQ0ZTZlNDQ2MTcwMjAyYTA1YzQwYTY2MTIzOTk1MWUyY2ExYmExMDk2NjRkZTc3NjM1NGJhM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1NjBmMzg0NTVkZDA4Zjc1MjAwNTRlNmQ1ZGM1YjBmNDZiYTZlM2E5N2E4NzdlMTYwZWFkNDVjMTM5OWZjNDAifQ"
         },
         {
           "resource": "repo://src/lib/search/read-index.ts#L40-L50",
@@ -103,26 +103,26 @@
       "statement": "The delete guard treats the correction image of NPCs, monsters, items, achievements and dungeons as a use of the media file.",
       "evidence": [
         {
-          "resource": "repo://src/collections/delete-guard.ts#L34-L40",
-          "version": "repo-lines-v1:sha256:da6bfb1501d0bc1df731b4d7fb2fa844e7e606511193dc175122b2b3b1698328:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGJjZmQ5MzM3NjliMDc3NTQ0OTU0YWQwNTI3ZWFhMGI3MWQ2YzkyMjI1OTc1MjlhYWM1OWQ5YjhjMDkxYWFlMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzAwYzk5MjY5NjMzNzczZGI3MjM4YTY5OThiMjA2Zjc3MDJkYTFmZmVhYTRhYTcyYmIxOGMyYjQxYjFkZWE4YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTI2ZDQzNDBiYTViMTJhNzcxNDEwN2FkMDU4YWJmOWUxYjAxNTNjZDkyNmYwNmUzZTYyNWI4YWEzYmRkYWFkMiJ9"
+          "resource": "repo://src/collections/delete-guard.ts#L79-L84",
+          "version": "repo-lines-v1:sha256:1336b8d7d80d4cb2c63592cf9691ff48c4da1d2d5f321b2054694213cad4dcee:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDc2MzBmNGUyNjU1MzRlNmY5NjViMjViZGVmYWI5M2JlYmM4MGFkNjQyYzRiNThmNjZlYzJmNDY5MjAwMzAyOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2RiY2FjZDZlZTk3OTE2ZmZiMTg0ZmZjZTI1NDgwMDAyZjE1MzNkYzAyYzU0M2QzOTIxMTczOGFmM2I2MTNjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODk2OTgwOTlmNDA0N2I5NWY0NWI3ZjgzM2U1NDQyY2ZhYmU1ODQ1ODg0YmQzZTNjYTNjZDNiNDIxMWJlZjczYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDZlNTU3YjM2YTY2ZTgwNzhhMjBjMmIyM2U5ZmM1MThmNzljZTk0MGUyMzA1ZmNhOGQ3MzQ1M2MwM2I3MjM1MCJ9"
         }
       ]
     },
     {
       "id": "claim_dd228ad5a37f4d5c91e374e9bb969444",
-      "statement": "withTorreCorrection appends revalidateGameDataAfterCorrection as an afterChange hook, which expires the guide pages, achievement pages, Dofus guides and checklists only when the save has a user, so a script such as the refresh expires nothing per record.",
+      "statement": "withTorreCorrection appends revalidateGameDataAfterCorrection as an afterChange hook, which expires the list and per-document data tags of quest guides, achievement pages, Dofus guides and checklists only when the save has a user, so a script such as the refresh expires nothing per record.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L70-L87",
-          "version": "repo-lines-v1:sha256:c400d0a17b987fee902349b39106a8e00bb8c14171335561bfbdece1bac54b00:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwYjljNmYzNGIwYTFiNjRlN2YwNjc2ZjEwYjBmYzZlMDQ4NTBkYzBhYzAwNTAxYjQ1Njk3ZmMxNDQzMjU2ODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiMDE0NzZiMjc5YjNlNjMyMjNjYjJlZDQyYzFlZWI5MDg1OWM0ZjQyMDM3N2JiNDJkMjMxOTY0ZDM5NzBlN2QifQ"
+          "resource": "repo://src/collections/revalidate-guides.ts#L92-L110",
+          "version": "repo-lines-v1:sha256:743d5a83b34d4f6e050b0cf3109cabead440790517a113f76a212ed7e42f2eaa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwYjljNmYzNGIwYTFiNjRlN2YwNjc2ZjEwYjBmYzZlMDQ4NTBkYzBhYzAwNTAxYjQ1Njk3ZmMxNDQzMjU2ODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyNTY3ZjkzNjA1YTA3NjZiZDA0NjU3YTE3Mzg5MGFlYWNjZWMxNzdlMmYwZjVkZjA2YmQxZGNmYWIyYTk0ZDMifQ"
         },
         {
           "resource": "repo://src/collections/torre-correction.ts#L120-L124",
           "version": "repo-lines-v1:sha256:c5d0f68f4983d1de0c8e6975990f0782205854d51ebecdc869bc4ceb1844d103:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2UyZTVkMzRlZTVmN2NlZDM0MjJiNmM5Nzc5MDRiMjcwY2M5YTdjYjIzNGZiYjE1ZGY3ZTU4N2I5NTY3OGJhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzdjZDlmNDM5NzJkZmNhOTM0YjAyY2JmMjcxNGYxZDE4NWFlMTdlZmFmYjljNmRkZjY2OTlkMmE5OTg1MWI0ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzhhZjI4MjIxNjRiYWI2ZjkyNmM2MWNjM2QwNGJmMGQzYWNlZWViNDRjMGEyYzc4MDI3Y2Q3NTE3Zjk0ZDIzOCJ9"
         },
         {
-          "resource": "repo://tests/unit/game-data-revalidate.test.ts#L27-L51",
-          "version": "repo-lines-v1:sha256:c81e2f582d8a76679ef3f9de5ac33d1f4bf29bd53635ca7aa242b47067bba03e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3YTRlN2ExYjg5ZjFmMjQ2ODRmN2IwM2E3ZTE0YWUyNzc5ZjYxMGQwNjQwOTVkMzFjNjdjYTEzZmQ2ZmYzZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNDBjZjE1YjgzNjAzZjgyNWQzNTExYWFiNDE1OGZhNmU4NGY2ZWVkYmIwNmE5MjAzNWNkYWE5NGY1OTNmZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3NmZmYjgyZmU5YTBiMWZlY2ZiNmQ2Y2NmYTRmYTY3OGE4ODliM2NlMTRmMjEwYmI0NTQzN2I0YmRkNTU4N2YifQ"
+          "resource": "repo://tests/unit/game-data-revalidate.test.ts#L25-L62",
+          "version": "repo-lines-v1:sha256:b9b81e86c94a8cd1923627c27ea190bba84a7df496bb17e135eb6af1e10aafbb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZTA2Mjc3MzVkNjEwZGNiNzc5YzY3MjQ0YTc3NjE3Yzg4Yjc0MWYyMzFkOWM2Yzg4MGZiNjBjMmIzY2NmYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3NmZmYjgyZmU5YTBiMWZlY2ZiNmQ2Y2NmYTRmYTY3OGE4ODliM2NlMTRmMjEwYmI0NTQzN2I0YmRkNTU4N2YifQ"
         }
       ]
     },
@@ -147,6 +147,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-04T11:07:04.191Z"
+    "at": "2026-12-11T11:00:37.527Z"
   }
 }

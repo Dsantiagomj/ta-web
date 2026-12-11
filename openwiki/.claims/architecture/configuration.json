@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e2fb0177ebccb943956b5c4108e01cc0ddfe6d9caf3e1e2e9d32209fa785ef60",
+  "pageVersion": "sha256:9cab60b094d18da9e5ec03d16ef8a209f46920e07f3eaa32313f5d055f9d8501",
   "claims": [
     {
       "id": "claim_42400d3df44b4e5298904441ab906a39",
@@ -81,7 +81,7 @@
           "version": "repo-lines-v1:sha256:ff9cada1a05785c5cdc0bde9fb055cb70023272589cb4ba22573210e3fc02f60:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDkzYzdlOGNmNWJiZjM2NTIzOWQ0ZjY0YmI4ZjBhY2IyYjhkMGQzMzIwNTIyMGMyODU2MjlkODhmYzE0NDA1OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzk5NTRiNjY1NWJiMzBjZmM0ODM5Y2I1YTk0MjY2ZWZiMTg1N2E0Y2UyYzQxOTNjMzI1ZmMyMDhmYjJkMmUyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWMyNDBiOTRkYWJjNjI4ZmNkZDJkMzYwZDhiMDUzYzUzYTUwNDY1MTU0MDY0ZjYxMWUwZjE0MThiMzE4MWJlZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDRjNDc2OTVjZmQ1ZjMzYThhZGE1OWI3OWYyNmNkMDg3ZTEwYzY5ZGQwMWY4M2IxOTIzMjQ0NDdhYWRhYjFmOCJ9"
         },
         {
-          "resource": "repo://.railway/railway.ts#L85-L121",
+          "resource": "repo://.railway/railway.ts#L87-L123",
           "version": "repo-lines-v1:sha256:1c680d8899c77d84028cfb9d37bcfaf2091ad1f041eeb38e568f0457425a571f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmZGZmMjA5OWRkMTY4OTJhZDc2MTg4ZmNkYTBkZjFkMzU1ODdhZmE3ZDc3NjE1ZDVhNDM3M2VjNmJmN2EwOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjZWY4NjRjZWIyODI0ZTkzNjE3MzZhZTA4MDg5YTQxMGEwZWUzMWNhYjRiMjBkY2UxNjNjODZjNGIwZjczZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjMjkwZjJmM2NlYjk2ZTAyZjhhNDQ5OTRkM2E5ODY2NzBkZjM5MzljNjQ1MzAxMzVmOTczNGJmM2FhYzIxYmYifQ"
         }
       ]
@@ -135,7 +135,7 @@
       "statement": "resolveVersion returns the trimmed APP_VERSION or, when it is missing or blank, the package.json version.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L87-L89",
+          "resource": "repo://.env.example#L162-L164",
           "version": "repo-lines-v1:sha256:e9d18be5bbab7d8196dd61c9c8ba3712c6f58aa352372f4e150f0c5d72825862:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWM3NTNmOWVlZTBmOWUxZmFiYzYxZThhNDAzNWM1OTY4ZmRmODYwOTkzYjhmN2QxNmY3ZmRiNzIxYjg2OGFhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTAwZjkzZWZhM2EwZWExZjcxODZiZWZhZWFkMmE1Y2UyZWE2MTRmYTdlMTI2ODE2ODJiZDIyMTA0NjAyMmQ2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjI1OTBmZjhlNjJlYjlmZDIyZmFjOTgwYTQxMGYwMGViZmZhMGZkNzc2OWJkMTE2MDY1ZTQ1Y2VkY2U4ZmYxZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjA4ZjY4MThhZDk4Yzg4N2FhZjJlNmE2ZDFjMWYyNGZlMDIwZWY2NThhOGYxZmUyMTg2YTk4ZTY5NGJmYTU5YiJ9"
         },
         {
@@ -173,7 +173,7 @@
       "statement": "Each concurrent DofusDB write holds one Postgres pool connection; the pool sets no explicit max, so pg's default of 10 applies and .env.example advises not exceeding 9.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L44-L47",
+          "resource": "repo://.env.example#L114-L117",
           "version": "repo-lines-v1:sha256:2e9f86291477ff70894197bdc03fc585d92a032b76b00c40a4835c30b67da2e8:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzM2MGU0ZDUwMmFjNTcyN2NhOWRhZjk3MTY0YmI2ZDVmMzdjOTM1ZWZlZWNlNDE5M2UzMjVjNzQ4ZDlkYTMzNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmFjMDZiZDJlNGUwYjI5NjA1YmQxYmE1MTBmYTVhOWM0M2U0ZmFiZjI1MzkwNTUyNzM3Y2JmYTMwODJhNGJkOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmQwNGUxZGU4YjU3Yzk0OTczN2RlNmRiNWIzMWQ1YmRiMDJkZTcyZDcwZGEyMjQxZjc4ZTdkOGIxYmMzMzZmMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTk4YWE4OWNlMGI1ODI2ZmI5NzgxODc2ZmM0ZjQ0NWU4MGVlNjI5NmRiZDQ2ZGI5NDUyMjYzMDgzMWI1YjZmNCJ9"
         },
         {
@@ -181,8 +181,8 @@
           "version": "repo-lines-v1:sha256:6d8e427f46288d08683abc06be5c79a30eec1f887e2b6a0ba024c31281dd1910:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzRjMjk5NTk4NGY2ZWU2MWQ3MTk0N2UyOTFmYTUzYjg3MTQzN2U5YWU3MTQyMmU1ZWE0OWRkMjBkYWMwZGE5OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODMxMDUzZTVjNjYyZTI0NTZmM2RkNjRmZjViODgyZDk1NzBlZWU0ZGQxN2I2YTY5MzYxMWU5OWFhNzk0MDM4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTk1NzlhNzk0ZDBjMTdhMDRiZjk1OTU4MDYzZjNkZGU5NTBjNmIyYTM3ZGQ5MWVhNmY3MmZlN2MzYTkyZWZhZCJ9"
         },
         {
-          "resource": "repo://src/payload.config.ts#L130-L150",
-          "version": "repo-lines-v1:sha256:eb876ac14416ddacd0cfee4f1a8b1751ca683750e1e2f3fd4a01e45394844537:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwZWY5NGMwNzZlZDU0YTE2YWQ5ODEyMGIxOTg3ZjlhZjhjZWQ1OWI0ZWI2NDA2OTA5ZjZjMzE4YjM4MTdlZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3OTY2YzEzYzIzZTQ2NmVmMTZmYzA0OGFkMzc3ZTk0YzFiY2E5MzMzMDE2ZDgxZmNiOTc3M2ExOWViZTIzZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjZGJjNzExZDRkZDIzZWJjZDliNTEwMjQ5NmM0ZDA5ZDM4MjY3N2ZlNjZmY2U0NmVhNzIwNDhkZWJhZDlmYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViYTk4ODMxZDFiNTA1OWU3MDVhNjJiMTk5ZWMzNDQwZGFkMzc0YTNmZTE1YjFhZTcxZDRjNDRlMmNkYmUzMmIifQ"
+          "resource": "repo://src/payload.config.ts#L164-L176",
+          "version": "repo-lines-v1:sha256:7020e343dd21ee3443a59172b18b7bcd8e248a8deb45f1573b70d402c658d8c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NmE3NmQ0MGE5NTRiNjgzNGQzOWE1YTgyMjFjYTY3MGJlOGM4NzZlODUyOWQzYmJhNmMxYzkzZDE1NzY2NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkMjEyOGM2MDVmMmU3N2JmYWVlZDZmNGY0ZWM2OGVkMGQxOWRlN2U3YzJlZWQzNWYyNzBlZTVkODlmM2QwOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4ZGNjOWViMTU3MjQ4NDhhZGJmZjQxYjgyYWE0YjYwYzQxYjZmZTZlNWE4MmU0Yzc3ODg4N2E5MmMxNTVjOGMifQ"
         }
       ]
     },
@@ -263,8 +263,8 @@
       "statement": "pnpm review:release reads RELEASE_REVIEW_MODEL (default fable), RELEASE_REVIEW_JOBS (3), RELEASE_REVIEW_TIMEOUT_MINUTES (20) and RELEASE_REVIEW_BATCH_CHARS (120000) from the process environment, and rejects a numeric value that is not a positive integer.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L115-L121",
-          "version": "repo-lines-v1:sha256:ae1a2c950bc2ec9901dd73bbaf41e58fe96d4523483ae2abfb43b6724a72ded6:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjkyZDAwY2M2NDJlMjgwNWFhODIxOTdhM2ViZmJiMGY1ZDJjNTRmNjc1MWRhZDYzNTg5OTNhMDg2M2IzYTYzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWNiYzIyNDU5NTExZDFiZjE1ZjU3OTc3MzkzOThiYWQ0YzU0NDZlNzY4ZGQ0YTFkNzJkYjNlOWU2M2U2MDNjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTlkMTFlMTU0MzdkNjFiZDIzMzI2ZTdjNmI3OTU5ODM5YjQwODgxNTIwNjE4MzI4NzMzYjAxMzdhNTlmOGViMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTY0M2FjYTQ1OWJmMWEyYjdlZTUxNmY2Y2YxMmZjYmVmZDZiYjA2NDZmYzgyOTQyNjZlOWQ2Njk1N2NiNWMwYyJ9"
+          "resource": "repo://.env.example#L192-L197",
+          "version": "repo-lines-v1:sha256:5fad0725681325bfed83d1aa84586e3f2d5a6612e5689a1103ba536772fed9f2:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZjMGQ1ZjFkYzJlYWZmODIyMGU1NjhjNTc4MTI3MmU5NzY4MjIzNGVjZjk3Y2Q3M2UyMWVjMTkzYjlmNTI5MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWNiYzIyNDU5NTExZDFiZjE1ZjU3OTc3MzkzOThiYWQ0YzU0NDZlNzY4ZGQ0YTFkNzJkYjNlOWU2M2U2MDNjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODlmNDNkMmNjZDIzYmZlMGZiZWQzNzU4NDJmZGFiNjg3Nzk2NjI0YzE0YzZiODI3ZTU0NjZlODJjOWZjZWI1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTY0M2FjYTQ1OWJmMWEyYjdlZTUxNmY2Y2YxMmZjYmVmZDZiYjA2NDZmYzgyOTQyNjZlOWQ2Njk1N2NiNWMwYyJ9"
         },
         {
           "resource": "repo://scripts/review-release.ts#L37-L45",
@@ -301,12 +301,12 @@
       "statement": "Against a deployment (SMOKE_BASE_URL) the layout review only signs in to the panel when LAYOUT_LINT_PANEL_LOGIN is exactly 1 and LAYOUT_LINT_PANEL_EMAIL and LAYOUT_LINT_PANEL_PASSWORD are set; locally it uses a seeded panel account, and LAYOUT_LINT_PATHS adds comma-separated routes.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L123-L130",
+          "resource": "repo://.env.example#L199-L206",
           "version": "repo-lines-v1:sha256:4aa1afdabae34c3eae89a1699ef9796626b20bc777e4682a8e9ea6aa82a25163:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjMzYzQyNDk4MWVjZjMxM2ZlZTQxMTMzMTdkYmYxMGNiMTA4OThmYzM2NjllOWZjMGJmODY3OTRiMjRlODEwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTQ2OWEyY2FlN2RmZjcxNWQ4NmY2Yzg0OWQ2Yjc4MTIzODk5YWY1NDEzMDQ5ZDg0MTA2ZGI0ZDVhNTA4MDIzMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmI4OTAyMmEyMWExYzA3ZDc0OTdiMzFkMjVkNWVkMjdlZGNhNTQ0ZGY2NTE2ZTExYzA3NWQ0MzY4MTNiOWJiMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
           "resource": "repo://tests/e2e/maquetacion.spec.ts#L124-L128",
-          "version": "repo-lines-v1:sha256:d73d4357f495f963f68dff1477759758ae1d0072eee3255dd67e916ef9fdf79c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVmYjZlNDA4Zjk4NTE2Y2FlOGY5MjAyYTY5YzZkZDBjYmJkZTIxNmIzZjAxNjA3OWJlMGUzZDlmMDMxNmZiMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDc2ZTZkYjUwMDJmMGIzNGQ0NmJlMjU1ZjYxOGU5NDMyYjUxYTAwMmJlOGZjZDliODRjMDljZjc1YTY2N2IwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjVhMDkwOTFhOTA3MWQ2MWM5MDI5YjJiZDA0NTNkYjM2ZjhmOWRiZjZkMWMxM2ZjOTg0N2IzMGRlMDhlN2E4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWFjNmQzMTcxMTFkYTY2YTI4OTY4MGJmNTViYWQxYzIyOTRkNjc0MmVmNzMwZDM2NWYyOTUyMDc0MmRjODU3YiJ9"
+          "version": "repo-lines-v1:sha256:93ee19e9d6aa4d1a8a3cf89fccc47e4ca35ef94bf6d26394c6fd275843a3273c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzdlMmU4ZTg2ZDA3NDk2MThhNDczMGJiMWRmMWMwZWE4OGM2YTQ1YzUzNzY5YTYzM2E0N2IwZGI3NmZhMjZkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVmYjZlNDA4Zjk4NTE2Y2FlOGY5MjAyYTY5YzZkZDBjYmJkZTIxNmIzZjAxNjA3OWJlMGUzZDlmMDMxNmZiMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzQzYjUzMDg0MDYyZjAxNzVkNWZmNjE1NTEwOWVhZTdmNzFmNWI2ZDdiNmU2YzJlN2UyNGNkZmE2MmI5NDc2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTk1MDYwYzM0MDJhNWY1Y2U4M2IzOGQ4NTBhNDM4MDllYWQ4ZDUwMTdiNDkyNTRhY2FmMWI2NjcwNjJlYmJkNCJ9"
         },
         {
           "resource": "repo://tests/e2e/maquetacion.spec.ts#L18-L35",
@@ -319,8 +319,8 @@
       "statement": "The game-data Railway service is declared only in production; its DATABASE_URL is a reference to the project's Postgres service and its Payload, storage, Sentry and site URL variables and GIT_COMMIT_SHA are references to the web service's variables, so it needs no secret of its own.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L124-L167",
-          "version": "repo-lines-v1:sha256:d5ed26bd8692ef075363270ea3a56e8ae5e898b949914ea6bae6659c7a2da056:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MDdiZDRiNGZlOTBkMWZhOTdhNDNlMDNlOWQ3YTAyZGY4MDI1OGY0OTMxNWU5Mzg5OWUxNjIxYmQ1MjlhOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmOGMxYzljZTMzNGQ4NTgxYTExYzgxODE0ZjY2NjliNzdhOTE3Yzg0MDg2OTUwMzc0NTY5OWM2ZTM5MzRkNTIifQ"
+          "resource": "repo://.railway/railway.ts#L126-L171",
+          "version": "repo-lines-v1:sha256:cc34b01013ea9d885a6c5d2bcacc6c6ee50e398d7f20bddcb241b905bb55d4e9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MDdiZDRiNGZlOTBkMWZhOTdhNDNlMDNlOWQ3YTAyZGY4MDI1OGY0OTMxNWU5Mzg5OWUxNjIxYmQ1MjlhOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmOGMxYzljZTMzNGQ4NTgxYTExYzgxODE0ZjY2NjliNzdhOTE3Yzg0MDg2OTUwMzc0NTY5OWM2ZTM5MzRkNTIifQ"
         }
       ]
     },
@@ -339,8 +339,8 @@
       "statement": "umamiConfig returns null on the dev environment, when UMAMI_WEBSITE_ID is not a UUID, or when UMAMI_HOST is not an http(s) URL without credentials; Railway declares both Umami variables only in production.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L116-L120",
-          "version": "repo-lines-v1:sha256:7a6f901c26522f673b05dffc37b9bfcdc35e2f1d9655213ca5c21838fa4c72c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBiNmYzN2EzM2Q5YzVmNzJjZThkOTFjNDllN2JhZDA1YWNmMjNjMDU5Yzk3NzM4MTFjYjE1NTFmMzQzYTViMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjRiMzIzNDg2M2VjNzUxYjAwNDFjMzQ4OGUxNTVmZDUxMTUzNWRiMGIzMjhlNjFkYjhkNmNhMDAzNGYzNWRjMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWU3MDk2Y2UxZTEyN2ZmMDkwNmE4N2Q4MjgwY2M1Nzg0ODVlMWRjOWEwNjViMWU1ZDQ0ZDk4N2Q2MjViZmUxNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzQ1MmI1Yjk3YzUzYzE5MGM3ZjhmYmFiMDhlNGE3MmU2MzM5N2Q2MWE3MDczNmI0NTJiM2MxZGJhMDRlYzVlMyJ9"
+          "resource": "repo://.railway/railway.ts#L118-L121",
+          "version": "repo-lines-v1:sha256:7abd4d31c4ff5cddb98ed9c2e589b0feda1a99513b4de9470c3eed989e89165f:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBiNmYzN2EzM2Q5YzVmNzJjZThkOTFjNDllN2JhZDA1YWNmMjNjMDU5Yzk3NzM4MTFjYjE1NTFmMzQzYTViMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWJiOTVkNjIyMjhlMzFkNDViMTc0YTQxYWM5ZDAzMWFlNDM3MzVkMzU5OWY2ZGRlZDkwNmZhNWJlZGZkOWJlMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWU3MDk2Y2UxZTEyN2ZmMDkwNmE4N2Q4MjgwY2M1Nzg0ODVlMWRjOWEwNjViMWU1ZDQ0ZDk4N2Q2MjViZmUxNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzI3MmFlODFiZGQ4MGU3NzNhNDg2Y2FlMTcwNjg0NzdiOGRjMTc1MDgzNjAyMThlZGQ3NmY3ODQ0ZjZjYWE4NiJ9"
         },
         {
           "resource": "repo://src/lib/analytics/umami.ts#L16-L28",
@@ -367,8 +367,8 @@
       "statement": "The Railway web service sets sleepApplication only in dev, so dev sleeps without traffic and wakes on the first visit.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L79-L84",
-          "version": "repo-lines-v1:sha256:f3934876d827dc3653b33e392e89011b3adf52f244dac65912bc05acc98c1bfc:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUzMTdmYTI5NTBlYTVlNThmOTBmNDQ0YjlkZGZmMjlkNjQ3Yzc0N2E0MGMzOTZhOGVmOGQ3YzNiMjlkNjU2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzBkMjg3OGZkN2NkZDUzOWU0OTEyYzcxZThlNzkxZDhkMzNjMGQxZGJjMGEzNzcwYjEzYjcyZDBkODZlNDUzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTNhZjk2OGY5ZGNlYmFmNmYwZjgzODc1Njk3YTA4OTRkZTI0YzdkMzAxZDQxOThiODE5ZGVhZDM2ZWNiMTgxZiJ9"
+          "resource": "repo://.railway/railway.ts#L82-L86",
+          "version": "repo-lines-v1:sha256:6cf100d63a9f2794f3579f30d40bda7f7e7c219788c10cebace15f06993b0530:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGZlYTQ4NWY3ZThmYWUxZjYzZDk0YWM4OWU1ZjRlMGNhYmQxNjIwNmFjYjVhOWM0NDZhN2IwNjQ0MmRjNzE1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjk4NDA2MmQxYmNlMTlhOGYxODJiZDExZDZkMDdiZDBiZWUyYzhkMDA4NmQ4Y2QwODdhZDU0MTJiYzhkZWFhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTNhZjk2OGY5ZGNlYmFmNmYwZjgzODc1Njk3YTA4OTRkZTI0YzdkMzAxZDQxOThiODE5ZGVhZDM2ZWNiMTgxZiJ9"
         }
       ]
     },
@@ -387,8 +387,8 @@
       "statement": "Railway sets MALLOC_ARENA_MAX=2 on the web service, and pnpm start sets it too, so glibc keeps at most two malloc arenas instead of holding freed memory in many.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L85-L92",
-          "version": "repo-lines-v1:sha256:55595ac1accda32d707e498fd38072d1842dbf88078dd7a5e96392ca35b4027d:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ZkZmYyMDk5ZGQxNjg5MmFkNzYxODhmY2RhMGRmMWQzNTU4N2FmYTdkNzc2MTVkNWE0MzczZWM2YmY3YTA5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWQwYWNiY2UzZTQwMDhlMmI0ZmU4YjM1NGY2ZWU3YzcwZTI2MjY2NWM4NWM0ODM3NDIxNDBlYmJlNjIyMzVlYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmNlZjg2NGNlYjI4MjRlOTM2MTczNmFlMDgwODlhNDEwYTBlZTMxY2FiNGIyMGRjZTE2M2M4NmM0YjBmNzNlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGU0NTEzYWE1NDEwMGRkNmE0ZDBjMjVlMjQ0ZmEwNDY3OTcxZDNmYzQ2NTk0MWUyYTFlZWFhYjgyZDExZmRjNiJ9"
+          "resource": "repo://.railway/railway.ts#L87-L92",
+          "version": "repo-lines-v1:sha256:0284db257ca7c6524e518c393b8e7939aeef6cf440dae0f82b2c61a7694b485c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ZkZmYyMDk5ZGQxNjg5MmFkNzYxODhmY2RhMGRmMWQzNTU4N2FmYTdkNzc2MTVkNWE0MzczZWM2YmY3YTA5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjRkZjEzYTA4ZGQ3MWYxNzJjOTVmNTM0Y2Q3YWJmMjAyNjZmNzdkYzllYzExZTMzZWExZjNhZmNkOTAyMmZlOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmNlZjg2NGNlYjI4MjRlOTM2MTczNmFlMDgwODlhNDEwYTBlZTMxY2FiNGIyMGRjZTE2M2M4NmM0YjBmNzNlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjZlZTFlMzg3YjAyNzkwMjI0MzM0NzgwMWIxYTE0YmZmNTBhMTI5MGU2YTlkZjJiMTg2NjJjMmFjM2JmMTg0MiJ9"
         },
         {
           "resource": "repo://package.json#L15-L15",
@@ -415,8 +415,8 @@
       "statement": "Production declares a db-backup cron service whose only variable is DATABASE_URL as a reference to the project's Postgres service.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L181-L197",
-          "version": "repo-lines-v1:sha256:8b7f15c7f8d09d3313a9167f9d80efd36b8869f1d856275354c5b33ebf6f2cea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxZmY5NjRlYmNjNjM0NDZmOTgzYzQ0ZGY4OTUxZTdmMGRjN2M2ZTFkMTQ1MzZjY2JjOThiOWYzODUwZTIzOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3MzgwYjRkNjVkMTM5NmM1ZDU1OTZmOWJjYTg2Y2FlZDNmZmNkZGY1OGU1YjM0Mzg0YmMzOGU4NjYzY2E3MzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2ODNkYmM0M2JiZjE1ZTI0YTM2MWQ0NTJmYjlkZjFjZjYzNmYxODAxNmM5MDc2NGQ2MGNmNWNiZjI3Mzk2NGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkYTg1ZDA1MDc3NTU3NjgyMmE1ZjIzYzg5YzM3NThjZjMyMDBiZDUxNGJiNjQ2NmExMjI1M2JjN2IxZDgxZDYifQ"
+          "resource": "repo://.railway/railway.ts#L184-L200",
+          "version": "repo-lines-v1:sha256:dc56ed436628217ee75448f3fb3d0753a14273db51ef9082769f5ba11ed95e5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2NjVkNTFkZGUwYzg0ZGJlZjVhMTg1NGQ0MzRmMTcxZWMwYjI0N2JiYmFiZDMwM2ZmZDFlMmQ2YTY2MWM2ZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyMTdjMjI2NDMyNWYwZTI5YzE4ZjUxMDkxYjA3OTZmNmFhMTBmY2ZmMzdiMjcxNDc0ZDFjMzA4N2FlYWE4MjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhYzRiNzM3OGU1YjVjOTE1MzRmOWY0ZjQ0NDI3M2VjNWY2YzUwY2M2YmE0NThjNWI3YThkN2RlOWI0YTUyMjQifQ"
         }
       ]
     },
@@ -463,7 +463,7 @@
       "statement": "The production smoke's Cloudflare Access service token is SMOKE_CF_ACCESS_CLIENT_ID and SMOKE_CF_ACCESS_CLIENT_SECRET; with only one of them set, accessHeaders throws.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L85-L88",
+          "resource": "repo://.env.example#L154-L157",
           "version": "repo-lines-v1:sha256:f3c9eb90523d5b1032acc4c32b1577a29af8a78173ba11235de8659da5ff3a6a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAyZjUxNWUyMTc5NjNlMzA5OWY1MDUxZGEzMGFlMGU0YTA2Yjg4ZWZhOGMwZmI3MWY5MzU1ZWNlNzAzZGQ4YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc1ZDAxYWFmNDU2MWQ1ZmYyNjI5N2JmNGEzYWY5OWNhNDBjNzIwNTRjMWFlYTU1NWUwNWEwYjRmODI3ZTlkNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDEyZWY4ZTU1YWVkNWRkY2E4NDg5MWViYTAwNzY1MTkzNzZhYjQyOTJkMzM5OGQyMzQ5ZTk3MmI3ODI4MGE0YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmUzNTk1M2M5MmNmOGEyMzNiZTRhY2ZjZTgwMmI1OWFhYzRiZGJmYzViOTA0Y2Q3MDU0NGVmNmQ4NjRkNmJiMyJ9"
         },
         {
@@ -471,10 +471,102 @@
           "version": "repo-lines-v1:sha256:75d55833a83e3e73145fa9fa161c75861a89db9db2eac7bc6f78ae59e5c59b48:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3YWIyNDZiMDlmZTdjZTgwOTQ1ZjZlMDE3MWJlMzk0NjNhOWJlMjc4NjA4YzYyYjQxM2UxMzE3ZjA3ODMwNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyY2NlZDQ4MDhiZjlmZjUwZDk0ZjBjYzQ3N2QyOWZjNzlmOTI2M2U2YTQxYjQ3OWZmMDVlZTU3NTI1ZWYwZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4MzMwNGU3OGJhMGYwZjY5ZTlhNTE1Yzg5OWM4M2Y1ZjRiZWU5YTlhNzM5ZWNhNTg2YjY5NTA5YTM1NmFmNmUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_fe3d783b88c0431db79e08b9c259f58f",
+      "statement": "membersMode is off unless MEMBERS_ENABLED is exactly 1, beta when MEMBERS_BETA_EMAILS has any text (even only commas), and on when the list is empty; betaAllows filters emails only in beta mode, case-insensitively.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/flags.ts#L1-L44",
+          "version": "repo-lines-v1:sha256:08c8609c65f943ca3dfddc5b9b6253be8744fd7eea375282d203ae924b6613f2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliYjI4ZTI2ZGYyN2ExOGQxZWZlZDg0OTU0N2QwNTQxOTZiYjE1MmZkZjczYzUwYTdkMmQ4ZmE5YWYxMWJmY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_809ecf42211b4b998c8f5c15dbe31344",
+      "statement": "Under NODE_ENV=production the member auth setup throws when BETTER_AUTH_SECRET is missing or shorter than 32 characters or TURNSTILE_SECRET_KEY is missing, and the auth base URL falls back from BETTER_AUTH_URL to NEXT_PUBLIC_SITE_URL.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/auth.ts#L298-L320",
+          "version": "repo-lines-v1:sha256:2b4d42dc7920536186e494ddd16b8a496c25ce468ee6212d902eb2a4540d254a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMThiZTNkZWVhMTI4ZDg1MTUzM2ViYzBiZjM4OGE0MmNiYzQzYWIxNWViMGNmODE1YjMzYjYwOWJmNmZlNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhYWU4YTBjYTc2Zjk4ZjdiN2RjNzk4NDk1MWQ2M2U1N2RiM2M2NDU1NzljYTUxYmFkNmE1MzlkNjE0ZWRiYmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwYWM1Y2Q1ZDlmZDc4ZDYzYjA0YTUyYTUzODUyMDc2NDM0YmFhMGRlYTE5M2E3MTNlMjZjMTMzZGY2M2Y5NjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2ODc2MjJlOGMxOTRiZmFhZDcyMzhhMzMzYTA5ZmY4MWViNWFkODIzYjIzNDRjNjQ1ZGM1YThjNDEwOWZlMGUifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/auth.ts#L80-L115",
+          "version": "repo-lines-v1:sha256:87beedbf87296467c477776d13cb465a0125d1f49c53849fa18c8918042d39a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjZGVmMGZmM2ZmNmE5ODUwMjkwZjBhYmU0NTlmZDFiYThiZmEzMWVmZGM1ZTAzYzJlNmZmNzM3ZjhlZDQ0MTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlYmZjZTg0ZDQzODQxN2Y1ZTljOTY0NmQwMmFlMWIyY2MxZTZmZWMwN2U1Mjg0MTA2MmQ4YzAxNzgwYzQ1NjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3ODE3OWY4NTY0NjY5ODUzZDRkZjRlYTUxMTA4OWJjYjQ3OTEzNTc3ZDQwNDU0MGUzMmQ0ZDZlNjc3ZjkwYTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_38f23941ddf54fb1b2ea03068c28cbd7",
+      "statement": "/api/auth trusts cf-connecting-ip only when the x-ta-edge header matches EDGE_SECRET (compared through SHA-256 digests in constant time), otherwise replaces it with Railway's X-Real-IP; EDGE_SECRET is required in production with at least 32 characters.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/client-ip.ts#L16-L55",
+          "version": "repo-lines-v1:sha256:be5485351f902cbcadd3abeeb87c3624e6583ab3e6c71bd8306c27864abfbeca:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMzJkNjlhMzhkYTBhYzZiYTc3NDZiNWNiNDk5YjI5ZTZhNDI4NTE3N2NjMmJiZGIwYjE4ZmU3N2ZkYzZlZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0NjU4N2JlMTdmNTIzZTk2ZjU4NTc3YzI4ZTg1ZTNlNDU0M2YzZmJmNWY3OWQyYjhhNTc1MTcyMWMzYjFhNzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_44096dee2687449f9980d56eb4ca8a45",
+      "statement": "sendMemberEmail delivers through a test transport, then a MEMBER_EMAIL_OUTBOX folder (refused under NODE_ENV=production unless E2E_OUTBOX_ALLOWED=1), then Resend when RESEND_API_KEY is set, and throws in production when none applies.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/email.ts#L34-L67",
+          "version": "repo-lines-v1:sha256:e718f882288290e91709b0e0630186dbee0ccf0e33678e235bae761258473da4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxYTQyNWRhODZlYWFhYTM0NWM1YWU3YTViM2ZiMmVkYjhmZDY1YjdhY2RmNmYzYzk2NTk5NWZiNzVhYTNhYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9517f3773fb3428eb15792c14c9e0d48",
+      "statement": "getBilling picks the Polar or Paddle adapter from BILLING_PROVIDER and reports the provider's missing secrets; an empty BILLING_PROVIDER leaves billing off.",
+      "evidence": [
+        {
+          "resource": "repo://.env.example#L73-L86",
+          "version": "repo-lines-v1:sha256:dc9961d39a54ece8408fb33cb2414eec18fb555720ed0fb3b97d18fae6a80659:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyM2Y2NGE1NjgwMzdkNDE4MjllY2MyNTY0MjkwYjAzNmQ0M2NhMWI2ZjQyNDEyM2QxODZiNGIxMmNjNTk3MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNTRmZDcxNDEyNGQ3NTc4YzY3ZjU3NWMxM2ZhMmU5ZGRlOTViZjM2OGY2YTk4NTZiZTI1YTIwYTVlMjJlZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4N2ZlMDY2ZWIyN2JmMDI4OWQxYmRkYWRmY2JlNjk0MWRkYjI2YTllMThhMDU4OTEyZDAzNzIyNWFjY2M3ODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyNWNjODAzZDg4ODQ2NjVkMjk1NGNmY2UyYjI3NzdjYmFhMzc0NjJlYzVhYjE0YWE2Nzg2MzY1ZmUxMGFmMzUifQ"
+        },
+        {
+          "resource": "repo://src/lib/billing/index.ts#L20-L80",
+          "version": "repo-lines-v1:sha256:7949ec6a120fc1f4aecd08e1cfb8ff702dd6f40ad3d97809d07a501f56e19e68:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkNjUyYmFmM2U1MGJjMDUyNWQ2MDM4OTZiNTI3MDQxY2EwYTllNDQ3Mjk0ZjEzMTNhY2JkNWI3YTAxNjgwNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjYmExNTAyNWEzYTdhOThiNjA1MjQ3MTM2ZGRhOTJhODk5ZTA4MDA2N2FlMDUzYmU1NDdhNGZlNDM1MWJlMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_acf209f0a89b4321b104d71eea4944be",
+      "statement": "Google and Discord sign-in each turn on only when both the client ID and secret of that provider are set.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/social.ts#L20-L30",
+          "version": "repo-lines-v1:sha256:209da45d73a215939457be9384543d22faecb46db48a03cf47113b158811cb33:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwNWE2OGMwZWZhY2U5Y2JjODQwYmZjNzY1OTEyOWIxYzI2NDkwZTQzMjE3YmIyOTY1MjkxNDFkMWI3NDBiNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3ZGQ3MTFhYzY0ZDJjYjc3MzdkM2JmNGExN2IyNzk3NmVhNDcxN2M0ZDU5YmIwZjIxMDA1YmM3M2FjNmMyYjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwMDgyODIzZDBjM2E1NjIwYWY2ZmI0Yzg4MzZhZmJhYWM5NzkzNTljYjYzMzgyYmU2MGQ0MGNmMTQ0MDQyZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNjdiYWE3M2I1YTEwOWI4NWZiZmZhMTgyYjIxYjE2ZjJhNzQyMmM4NWQyMGNiZmU0NTY3NDIwM2JhMzk5ZmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_56e8b8ed0f4a44858e17f84061ea8163",
+      "statement": "The member account secrets live on the Railway web service with one value per environment, set by hand per README's secrets table, and .railway/railway.ts does not declare them.",
+      "evidence": [
+        {
+          "resource": "repo://.railway/railway.ts#L87-L123",
+          "version": "repo-lines-v1:sha256:1c680d8899c77d84028cfb9d37bcfaf2091ad1f041eeb38e568f0457425a571f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmZGZmMjA5OWRkMTY4OTJhZDc2MTg4ZmNkYTBkZjFkMzU1ODdhZmE3ZDc3NjE1ZDVhNDM3M2VjNmJmN2EwOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjZWY4NjRjZWIyODI0ZTkzNjE3MzZhZTA4MDg5YTQxMGEwZWUzMWNhYjRiMjBkY2UxNjNjODZjNGIwZjczZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjMjkwZjJmM2NlYjk2ZTAyZjhhNDQ5OTRkM2E5ODY2NzBkZjM5MzljNjQ1MzAxMzVmOTczNGJmM2FhYzIxYmYifQ"
+        },
+        {
+          "resource": "repo://README.md#L87-L107",
+          "version": "repo-lines-v1:sha256:8f31f0218e95bc7fcb30af633e5570718a0a13c3a806004cd7f0896a27c35679:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjZTE3NDIwZmI3ODlmYmNiZGQ0ZWRiZmJhNDEwYTc5ZjRkNjcwYmNmYzJkMDY3YjhjN2MzOTgwMDM4NDIxMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkM2Q3NWYxNzdjNmNkMDJlZDEyYmViMThhOTllMmJkODUzYzcxYzI2M2ExNmJhYjA1YWZiNGNhNTgxNjBlYmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5NmYzYmMxODA2ZTgwOGEyYzgxMGI2MjZkMmEyZDBiMmU3NmZiZWVjYjFlNTU1ZDFkMzVmNmJhOTg2MmExMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwNjg5NGY4MjIyNjYyYzdkZmRjOGRjMDMwNWFhY2I1MGEwMzM2MWNkOGRmZjBmMmQ3ZWUyNGNjYzdjOTY2YTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ebe66d6fc17941e99c97be0ab70cda03",
+      "statement": "The game-data Railway cron task runs on Wednesdays at 05:00 UTC, midnight in Colombia, half an hour before the db-backup dump.",
+      "evidence": [
+        {
+          "resource": "repo://.railway/railway.ts#L145-L154",
+          "version": "repo-lines-v1:sha256:ee16a51559a0f81a0be6be90f16e040d384d4076d84bc6b296c84c70a65fd524:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YWY5ZDNhNWRkZWYyMDVlM2QxOWNhYWRhMWMzNjgzNzA2OTk0MDJjZjAzMmZiNjc5OTUxOGRhOTg2MGM5YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjYmIxMTJiMDgzZmUwOTQyNDk3ZjdhMWM5NWE4OWU2NWZiYzg1NzU5ZTg0NmU2ZjE3MDIxZGZjMjVkNTg5MjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczN2E1YmM4MjYzZGI5NzE2NGQ4MDhmM2E0MzUxZWE0MDdjNzRjYzgzMzcyY2U5MWMzNTY0MGMwMjBhZjQ0ZTcifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-08T11:00:21.553Z"
+    "at": "2026-12-11T11:00:37.527Z"
   }
 }

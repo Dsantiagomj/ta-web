@@ -1,0 +1,5 @@
+# Files
+
+- [Member accounts and sign-in](accounts-and-auth.md) - The member account system built on Better Auth, its off/beta/on modes, the /api/auth and /api/me routes, sessions and cookies, email and password with verification, Google and Discord sign-in with account linking, Turnstile, rate limits, the trusted client IP, member email through Resend or the E2E outbox, and the separation from panel users.
+- [Premium entitlements and billing](premium-and-billing.md) - How the site decides whether a member is Premium from member_entitlement rows, how administrators grant and revoke beta Premium from the panel, why getViewer never reaches ISR pages, and the provider-neutral billing adapter for Polar or Paddle that BILLING_PROVIDER selects.
+- [Account progress sync](progress-sync.md) - How checklist progress kept in the browser syncs with a member account, covering member profiles and the member_progress table, GET and POST /api/progress with server-side merging, the client queue and syncer that the header account button starts, the first-sign-in import dialog, and the flush-then-clear sign-out.

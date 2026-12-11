@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:508268b1c16254b287dfbdb3d48437f0cc2c5f2d1b4f71d6767d3ec1cec517f0",
+  "pageVersion": "sha256:ff9eb3ddbe791819818ed04cad58e237fce6ba7b33194cc353af8f83a48188f5",
   "claims": [
     {
       "id": "claim_764b0485963845c99d60b85472ceccba",
@@ -58,25 +58,29 @@
     },
     {
       "id": "claim_7489e6a618a64f2e9a00e235940d12f9",
-      "statement": "The E2E config uses port 3100 by default, Chromium only, and in CI one worker, one retry and forbidOnly.",
+      "statement": "The E2E config uses port 3100 by default, Desktop Chrome for its browser projects, and in CI one worker, one retry and forbidOnly.",
       "evidence": [
         {
-          "resource": "repo://playwright.config.ts#L7-L57",
-          "version": "repo-lines-v1:sha256:b65879c1b59ac8ad3e5efd072ef9cdabcebdf709054f26383c15f9837a9182c8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4ZmY5ODFiMzE2NjkyN2YwZjQ2MmVkNDk4Y2NlYWUxOTgzODY5OTM2MjBmZWMxNGJiNmY5YTU1NzBkMTE5Y2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4YTE5YWEyNDIwNmRjZTlmNGEzMzZmMjk1MjA5ZDljM2I0ZGY1ZWQ2M2Y0MTk2ODU4NDg5YzcyN2YwMWQ2N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://playwright.config.ts#L8-L66",
+          "version": "repo-lines-v1:sha256:17eb7cc00a55369b069bc9403f2942310e85a1270daadfdfb20274f83f802f2e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4ZmY5ODFiMzE2NjkyN2YwZjQ2MmVkNDk4Y2NlYWUxOTgzODY5OTM2MjBmZWMxNGJiNmY5YTU1NzBkMTE5Y2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NGQ4YzA3MzQyOTg5MzEwMTU3NmQ4OGQ5OTEyN2U4OWQ2ODkxZDNiMTdlODlkZjAyZWM5YWU3MDcwNWQ4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4YTE5YWEyNDIwNmRjZTlmNGEzMzZmMjk1MjA5ZDljM2I0ZGY1ZWQ2M2Y0MTk2ODU4NDg5YzcyN2YwMWQ2N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZWU3NWI1YjkyMDhiMGNhZDY3OTljNDVhZTdiMDY0NDhhN2MxNTFjMjVhMWNmMWZiZjA1ZDYwNGI0NTY5MWMifQ"
         }
       ]
     },
     {
       "id": "claim_d3ee528161ab4a8ca0701142aa382583",
-      "statement": "With SMOKE_BASE_URL set Playwright starts no local servers and tests that URL, reading the variable only from the process environment.",
+      "statement": "With SMOKE_BASE_URL set Playwright starts no local servers and every project tests that URL, reading the variable only from the process environment.",
       "evidence": [
         {
-          "resource": "repo://playwright.config.ts#L14-L18",
-          "version": "repo-lines-v1:sha256:09e20dc31e6c780bca4ca8c753ab505784328ed9244f214e43f53ea3de2ad526:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWU0OGYxYjEyMmRjODA5NDQyZTc2MzYzZWNmMzUyZTg0OGYzOTVkZWVlYWMyMjQxY2Q4ZjdjNmVhM2YzNjRmZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIyMTg5ZGE5YjllOTViNGRhNmFkYzRiNzJmYjczZjIzNzVkOWQyZTAyYTUzYzhlYzQ0NmZlNzUwYmViYjYxOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDU2OTk5MDk4MmViNjY0MjE0YzRhODAzZDc1OGM2MjI4YjE0M2U5NTU4ODk3ZDkzNTg5ZTIzOTE1NDRiYTY4YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjUxOWY5MzMwYzUyNWM5MDFjOWRhYmE1NjcwZTFiZTk5Njk0M2E5NGQ1OTk4OTJlNDhkNzM2MWQ3NjExY2Y2NiJ9"
+          "resource": "repo://playwright.config.ts#L21-L25",
+          "version": "repo-lines-v1:sha256:09e20dc31e6c780bca4ca8c753ab505784328ed9244f214e43f53ea3de2ad526:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWU0OGYxYjEyMmRjODA5NDQyZTc2MzYzZWNmMzUyZTg0OGYzOTVkZWVlYWMyMjQxY2Q4ZjdjNmVhM2YzNjRmZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIyMTg5ZGE5YjllOTViNGRhNmFkYzRiNzJmYjczZjIzNzVkOWQyZTAyYTUzYzhlYzQ0NmZlNzUwYmViYjYxOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTVjMjBlMzkzYTVmNDBhMzAwZjZlYjgzYWE4OTBlYTI0MjIwNjJkZmJlOGU0Njc5ZWZhMTlhOTI4NGE3NTY4ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjBjNWVjMWY0MTc0YmM3ZTVkZDhiZjRhOTk3NDA5OWQ4OGJlYTBjMTc0N2VhM2I2NmJjMjIwNmQ0MGM2NjI5YSJ9"
         },
         {
-          "resource": "repo://playwright.config.ts#L51-L56",
-          "version": "repo-lines-v1:sha256:c4a720763f545c8ddf020aa41f80558e19b665480dfd856913b523fdeb5f03bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjRjN2RjNzE1MGY0YWE0NjkxYWQ1YzY4ZWQ0YzM3NDVmYjU4ZjMyMDM2NDc1ZWQ2ZDMyOGUwYmQyMDFlNGUyZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODk0MTkxMTk3OTlhNTA0NWY5Zjk5OTFjZjFmOTEwYTQ4ZmNiY2U0NTgyZGUwMTc2YzgzMmE2NGFiYzdmZjM2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmQzODhmZDg5MTk5MmYzNjVkZTNlYTNiNmUxYWU4M2JkODM5ODU3MTZiMGYyYmE3NWY1MDRlYTVmY2Y5ZWY1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODU4MGI3NjUxOGRhZTk3OWZhZWJkMDIzNjdhMjkyOTJhNTBkOTc2MDkyMjUxYTM4YTZjZTMwODgwYmE0MjgyNSJ9"
+          "resource": "repo://playwright.config.ts#L58-L75",
+          "version": "repo-lines-v1:sha256:1661d3bedb4d05b10c2bd4aa6c4169e118dd743e44991175bc97bb8643b45f7e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2Yjc4MGVlM2M3N2Q5Y2I0YWM1NzgwOGZiMTk3MzYyOTg1MDI1YTNlNTZjYWRkMjk4YTA2NTM4ODY2NDNhMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5NDE5MTE5Nzk5YTUwNDVmOWY5OTkxY2YxZjkxMGE0OGZjYmNlNDU4MmRlMDE3NmM4MzJhNjRhYmM3ZmYzNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhZDM3MTA1ZGI4MjA5MjM4NzY2Yzg0Yzg3M2UzZGVlZTNmZThhMTU3YjNjYjcyMDg4YmM0Zjk1YjViZmVmYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/playwright-projects.test.ts#L45-L67",
+          "version": "repo-lines-v1:sha256:088bc382db4afb4165786a70d5debac37cb470136489ff15ca030cb4c96dd694:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3NzNlM2FhODk5MDYyNzkxOTFmY2EyMGMyZmY4N2YwMWJlYmM5Yjg3NTE2ODBiM2Q5MzZmMDk2OTc4N2RiZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -154,11 +158,11 @@
     },
     {
       "id": "claim_d2b7ba683ffe4aa785a4803034a2d335",
-      "statement": "The DofusDB client unit tests use an injected fake fetch, sleep, log and random, so they check paging, field selection, query lookups, ID chunking, pauses, retries and errors without reaching the network or waiting.",
+      "statement": "The DofusDB client unit tests use an injected fake fetch, sleep, log and random, so they check paging, field selection, query lookups, ID chunking, pauses, retries, no retry on a 500, a broken row left out of a page fetched row by row, and errors without reaching the network or waiting.",
       "evidence": [
         {
-          "resource": "repo://tests/unit/dofusdb-client.test.ts#L7-L266",
-          "version": "repo-lines-v1:sha256:378aed1fb71d6d20eb1551f6b8e3796215c7ec998ac99a5b8145c1d6e38945cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlN2IxYWIzZTE2ODhmNTA0YTc2YzAzZGVhZDY2Nzg0ZTE4NjU5MTBkMjMwNGZhNTVjMDExYWIxYzExOGEwNzBiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxYWU3NDQyZTIyZTM5Zjg0OWQ5YzQ0NTNkYzRmNmYyZTUwY2U2NDgyNjA2ZDNjN2Y4M2E0NGZmZjFkM2Y4NTU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://tests/unit/dofusdb-client.test.ts#L7-L391",
+          "version": "repo-lines-v1:sha256:44d1525b70078c503f345fbfb2c35a01d0195e14eaae3f80aad58671d46a1e7f:eyJzZWxlY3RlZExpbmVDb3VudCI6Mzg1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlN2IxYWIzZTE2ODhmNTA0YTc2YzAzZGVhZDY2Nzg0ZTE4NjU5MTBkMjMwNGZhNTVjMDExYWIxYzExOGEwNzBiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxYWU3NDQyZTIyZTM5Zjg0OWQ5YzQ0NTNkYzRmNmYyZTUwY2U2NDgyNjA2ZDNjN2Y4M2E0NGZmZjFkM2Y4NTU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -210,15 +214,15 @@
     },
     {
       "id": "claim_2456aef7c9a84786afc8ff95cbbb140c",
-      "statement": "Unit tests pin the quest-guides collection's fields, versions, hooks, validateGuideTitle, validateGuideSlug, validateSlug and access functions, and each guide body block's fields, validateVideoUrl and validateStepCoordinate.",
+      "statement": "Unit tests pin the quest-guides collection's fields, versions, hooks including dropEmptyStepsOnPublish as the last beforeValidate hook, validateGuideTitle, validateGuideSlug, validateSlug and access functions, and each guide body block's fields, validateVideoUrl and validateStepCoordinate.",
       "evidence": [
         {
           "resource": "repo://tests/unit/quest-guide-blocks.test.ts#L16-L214",
           "version": "repo-lines-v1:sha256:ff755a42b6a0116b210ff482e57912bb88c4619033ed3615f31400ab42ec6dfd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTk5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjZTIwODk0NmJhYTEyODZhZmFiZjM2NWUzMGJiNjRjNWRlZTBiNzAxZGI2YzA4YzM3ZTFiYzk1OTM4NDA5NDNhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMDNmYzA1ZTExNTYzMjk5ZDZjNjljZjllM2ViODk3OGJhNjliMWYxY2EyZTUzYWRjMjM1NjZlNDc1OGYyZjI4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://tests/unit/quest-guides-collection.test.ts#L33-L495",
-          "version": "repo-lines-v1:sha256:5a2aae9483964fa64b6e1a527d22efc04ebd4418b0cc52a956ff5b49f9b30e65:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkOTkyOWQ1YTY2NmQwNjY5MDI0NzY4YWIzZGFhMmRiNjA2ZjZiOTk2MmJmNjNmMWMxZDczMzkyY2E1MGQ0NjdlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZjU3YzNmMTM0OWI5MzBmNDNjNTBkMTJjOWZkZjNiNGQzYjljZTJhODc1ODMyYmJkYjNhYjA0MjAyMDllZWMwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://tests/unit/quest-guides-collection.test.ts#L33-L500",
+          "version": "repo-lines-v1:sha256:8e7370af57e67cd748e45232bb19817e9863213a4cd49e160a14b789458537f7:eyJzZWxlY3RlZExpbmVDb3VudCI6NDY4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NmI0NzdmZjhhZDViYjhhNGQyNDdlM2NiMDIxY2RjZTNkM2MxZmVjN2JmM2JmYjEzNTQwMDE0NzBmMmRkNGY1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0MjczOWJkODMyZTRmM2JlMDI2MzJkNTUzOTg4ZDA0ODgyNWE3Y2NjYTEyODNmNWM5YjExZTQzMzkzMjE0M2M4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -931,12 +935,12 @@
       "statement": "Playwright runs the panel spec files in their own panel project with one worker, because Payload locks a document an account has open and two files opening it with different accounts at once would collide.",
       "evidence": [
         {
-          "resource": "repo://playwright.config.ts#L1-L57",
-          "version": "repo-lines-v1:sha256:1d55838510ff6548931818ec6d4a771f5cd92e3dbdc9a02df3962febc71d89e5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiZDFhNTVjNWQyYzBhNDk2YTcxMTU1ZjhlOTUyYmNmNzYxZjA5ZmMyNjk0NDNhNTQwMDUyYzA3OGNhODNhN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://playwright.config.ts#L27-L66",
+          "version": "repo-lines-v1:sha256:ea994cade0343c3471686b3b50090c54d0ad05a75c47204f3e8d9a78db137df4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0YTUzMDA0MmExYWFlNmZiNGYyYTkwMTYwYTc1Njk0ZjA3MjNmNjdiMGFlN2IxYTlmNmUxMDU5MWFmZWE2OWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NGQ4YzA3MzQyOTg5MzEwMTU3NmQ4OGQ5OTEyN2U4OWQ2ODkxZDNiMTdlODlkZjAyZWM5YWU3MDcwNWQ4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzM2JkOGNlNzUxZTY3MjY3MzgzMjNmMWQ4ZDY4MDc0YWM5NmMxYzNiNWYzMjk2ZWE2MTUxNDgzZGRlYzZjZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZWU3NWI1YjkyMDhiMGNhZDY3OTljNDVhZTdiMDY0NDhhN2MxNTFjMjVhMWNmMWZiZjA1ZDYwNGI0NTY5MWMifQ"
         },
         {
           "resource": "repo://tests/unit/playwright-projects.test.ts",
-          "version": "repo-file-v1:sha256:8cc096f9e859edf048828f30db8d0e0e2f679c87593b0784d17bfa8554d75b0e"
+          "version": "repo-file-v1:sha256:0562b2f552fdeaadb286075e7293cd9dbcd79b213563fb49529c2ec165d58682"
         }
       ]
     },
@@ -1027,20 +1031,20 @@
       "statement": "Playwright starts a second server, analyticsWebServer, on the same database and a copy of the same build on E2E_ANALYTICS_PORT (default E2E_PORT + 2) with Umami pointed at a fake .invalid host, after the main app server.",
       "evidence": [
         {
-          "resource": "repo://playwright.config.ts#L51-L56",
-          "version": "repo-lines-v1:sha256:c4a720763f545c8ddf020aa41f80558e19b665480dfd856913b523fdeb5f03bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjRjN2RjNzE1MGY0YWE0NjkxYWQ1YzY4ZWQ0YzM3NDVmYjU4ZjMyMDM2NDc1ZWQ2ZDMyOGUwYmQyMDFlNGUyZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODk0MTkxMTk3OTlhNTA0NWY5Zjk5OTFjZjFmOTEwYTQ4ZmNiY2U0NTgyZGUwMTc2YzgzMmE2NGFiYzdmZjM2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmQzODhmZDg5MTk5MmYzNjVkZTNlYTNiNmUxYWU4M2JkODM5ODU3MTZiMGYyYmE3NWY1MDRlYTVmY2Y5ZWY1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODU4MGI3NjUxOGRhZTk3OWZhZWJkMDIzNjdhMjkyOTJhNTBkOTc2MDkyMjUxYTM4YTZjZTMwODgwYmE0MjgyNSJ9"
+          "resource": "repo://playwright.config.ts#L10-L13",
+          "version": "repo-lines-v1:sha256:5a3644b83dbb4e33452ce0231940d1d0c905980476448e9a0e69172bbfa22ed9:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTM2YjM5NjE5YzBlNzgwZjFjYmUwYWMyZmJjNmY0ZjFlMTkwYTYzYTIxOTQ3MjY5NTM4NWI4MmFlYjlmODg1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmJlN2FkZThiOWVjNDc1N2IyYTA4YTdlNGUyY2I2ZDJlODE4MWRkNGM1NzM1M2U4ZWEzOTA4ZjlmODNmMjIwMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTY1OTAyOGIzNDcwN2MzZGU0Yjc2NWM3NTBiMDY3YzQwNzRlNTVmOWY2ZDJmYzYzYzEzYTg3OWEzZWNjN2Q3NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWM4M2I4NjNmMWQ0ZDIxMzgzZGIxZmRjYzNjN2I5NTc3NWMzNWJjMjNmMmRmZDljOTQzNGJkYTE4MDBlMzQ4MyJ9"
         },
         {
-          "resource": "repo://playwright.config.ts#L9-L12",
-          "version": "repo-lines-v1:sha256:5a3644b83dbb4e33452ce0231940d1d0c905980476448e9a0e69172bbfa22ed9:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTM2YjM5NjE5YzBlNzgwZjFjYmUwYWMyZmJjNmY0ZjFlMTkwYTYzYTIxOTQ3MjY5NTM4NWI4MmFlYjlmODg1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmJlN2FkZThiOWVjNDc1N2IyYTA4YTdlNGUyY2I2ZDJlODE4MWRkNGM1NzM1M2U4ZWEzOTA4ZjlmODNmMjIwMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTY1OTAyOGIzNDcwN2MzZGU0Yjc2NWM3NTBiMDY3YzQwNzRlNTVmOWY2ZDJmYzYzYzEzYTg3OWEzZWNjN2Q3NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDhhZThjNWVkOGY4ZGVhZTk2NDIzYWJiOTBhYThlY2ZiMTIyYzY2M2JkODMzZTg5Yzc1Yzc1OTExZmE5NjU1NSJ9"
+          "resource": "repo://playwright.config.ts#L67-L75",
+          "version": "repo-lines-v1:sha256:308ae34f6e6f2a04a2c2fcaa5cff2d30bb531fda3417a9407c020f10c589e797:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzVmMjBiYTUxZWYzYjkzZWRlNDY3ZTY0YWQ0MDczNzgxZjViYWNhZDJkMzRhNGZhNTM0MmM0NWVmYzg2NTQ0OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODk0MTkxMTk3OTlhNTA0NWY5Zjk5OTFjZjFmOTEwYTQ4ZmNiY2U0NTgyZGUwMTc2YzgzMmE2NGFiYzdmZjM2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWFiZDQxNWRkMjZiZDNlYzBkYTcxMmUwMzUzMzRjZDkzZmZhYmU1Yzk0YTM5YTViZmEyYjZhZTI1YzJlODUyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODU4MGI3NjUxOGRhZTk3OWZhZWJkMDIzNjdhMjkyOTJhNTBkOTc2MDkyMjUxYTM4YTZjZTMwODgwYmE0MjgyNSJ9"
         },
         {
           "resource": "repo://tests/e2e/app-server.ts#L49-L80",
           "version": "repo-lines-v1:sha256:8032b8b69c0c389169654b9934968db9a8dc0656c5cf4605d16b5c015bafe05f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ZmRhNGM3NDZjODAxMWIzZmZkNTBjZWFlMTNmYzc4NjYwYjYyYTI2MGVlYTNjYmY4MWQ5MTM1M2FlMzMxZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjYjcwOTljNTc1MGE0ZTAwMjliNjY2YWMzMzQ1ZmU1OGM0YzViNTA0ZTk0ZjRkNjU4ZTIzMGQ1MDVmZDU3MTkifQ"
         },
         {
-          "resource": "repo://tests/unit/test-database-env.test.ts",
-          "version": "repo-file-v1:sha256:8d65e3e96d738395be17350a9b7f2378764c493d81b476f6f7ed7e6acabceb30"
+          "resource": "repo://tests/unit/test-database-env.test.ts#L165-L178",
+          "version": "repo-lines-v1:sha256:3fcf2933d2ac0ce5d5daf892770dc692ace603398839a04125900c60ee1511e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiNTg2ZDhkOTBhOTcxMzZlYWQ3ZGI4NGU3YjZjN2IwODU2NTM5YWE0ZDNiNTVhNTk5MjM2NmY5Y2FhMTQ4MDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -1280,11 +1284,11 @@
     },
     {
       "id": "claim_474af8348a22494dad45d2220cc4bfca",
-      "statement": "cache-paginas.spec.ts checks that public pages answer their second request from the cache with no cookies, that search and health are never stored, that no draft reaches a public address even with a panel session, that the sessionless preview and invented addresses are uncached 404s, and that draft checklist details need a session and ?vista-previa=1.",
+      "statement": "cache-paginas.spec.ts checks that public pages answer their second request from the cache with no cookies, also with a member session cookie, that search, health and /api/me are never stored, that no draft reaches a public address even with a panel session, that the sessionless preview and invented addresses are uncached 404s, that the member routes are uncached 404s while accounts are off, and that draft checklist details need a session and ?vista-previa=1.",
       "evidence": [
         {
           "resource": "repo://tests/e2e/cache-paginas.spec.ts",
-          "version": "repo-file-v1:sha256:494f40a2cf11e4cb15845d2334357030eab0ddec3e8af01bcdbe15cb939a16b3"
+          "version": "repo-file-v1:sha256:6699410b02c9dc65c7849592aaf2455837870d48ee4f39c79e3c07d49327c0d0"
         }
       ]
     },
@@ -1315,8 +1319,8 @@
           "version": "repo-lines-v1:sha256:e94c9a856780b7d1ce61853a1cae8b57988b2fae8febcc19805bd8918623035d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MDM3NzM4NmIzNjVjOTI0NzIyYzU0MzRhZDQ0ZTk1YzM0YmQ5MGEzZTk4ZjlkMzA5NjdiYmM2ODRkY2Y1ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://tests/unit/game-data-revalidate.test.ts#L1-L92",
-          "version": "repo-lines-v1:sha256:b22d1d69b03c85ebc8326d646b04d295d7c277281ccf8bfac4958dc219f645c6:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwY2E4MDQwMGFkYmJiYTY3NGFlMjQ2NTVmZTM5YmU4YWQ4Y2ZlZDA5YTg0OTM5NjRmM2NjNTMwOWJlZTQxYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/unit/game-data-revalidate.test.ts#L1-L103",
+          "version": "repo-lines-v1:sha256:2ed5984198d0d61eb1f804706198b2b7b7de04857b5d22bcb55eafa8bd2359ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MGNhODA0MDBhZGJiYmE2NzRhZTI0NjU1ZmUzOWJlOGFkOGNmZWQwOWE4NDkzOTY0ZjNjYzUzMDliZWU0MWMzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://tests/unit/media-file-redirect.test.ts#L1-L82",
@@ -1426,11 +1430,11 @@
     },
     {
       "id": "claim_37326337d8a84299bdaef97426bc18f2",
-      "statement": "The sentry-scrub unit test covers the scrubber that removes personal data from Sentry events before they are sent.",
+      "statement": "The sentry-scrub unit test covers the scrubber that removes personal data from Sentry events before they are sent, including the tokens of password reset and email verification links.",
       "evidence": [
         {
           "resource": "repo://tests/unit/sentry-scrub.test.ts",
-          "version": "repo-file-v1:sha256:21a14a7008608e5d4890ecdab8e7d9058f76d52f5ceda092261a20be48d5685c"
+          "version": "repo-file-v1:sha256:7fc2bcc02af5779ad5a5f7f4c7fca322a85f9180616ed3359f1aedd1bc98989c"
         }
       ]
     },
@@ -1554,17 +1558,187 @@
         },
         {
           "resource": "repo://tests/e2e/panel-csp.spec.ts",
-          "version": "repo-file-v1:sha256:6c7a93b2bc5b9725ccd9317d5e21edb0789c02ffdb08a8bacc952ec2cba7f2fc"
+          "version": "repo-file-v1:sha256:bb67059b6eae4c5ce180680638ce7fef04aef965d59d0777c3fbcbf6d00d34c6"
         },
         {
           "resource": "repo://tests/e2e/panel-objetos.spec.ts",
           "version": "repo-file-v1:sha256:387724a3d4fb1de407594cd6d2a109651f5c45984c768ca8e71439f9f1c9671d"
         }
       ]
+    },
+    {
+      "id": "claim_d7d4f0b930174f29be83691f38663d42",
+      "statement": "A third Playwright server, cuentasWebServer, runs a copy of the build on E2E_ACCOUNTS_PORT (default E2E_PORT + 6) as the only server with MEMBERS_ENABLED=1, with test-only secrets, Cloudflare's always-passing Turnstile test secret, no OAuth providers or Resend, and mail written to an outbox folder outside the repository.",
+      "evidence": [
+        {
+          "resource": "repo://playwright.config.ts#L14-L19",
+          "version": "repo-lines-v1:sha256:f96299332ffd06acffbcee9f5bdbb4cf6f42eb54c7cd3ae8b3acf08cbdf17b51:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTYyNTk4NWRmZjg5MzlmZTg1OGZmYTcwOWUzOWY2NjZkNWYyMTVkYjU5MmQ0NzViYmVkZmM0NTc2NWYwZDg2OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGQ0MTQxODE0YTcxMzQ4OTJjZGVlYjY5YjA3YjdlYThkYmM0NTNhYzkxZmMyNGFkZDQ1OTgyYzZkYmIyMGRlYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzcwZDNjOTk0ZGNmNmM2ZjNkZmViMjczMTkxYjJhZWE2NzBhOWYxMWJhMWM0NDE0YjA0MjMyZDE4ZjY4ZWI3ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDhhZThjNWVkOGY4ZGVhZTk2NDIzYWJiOTBhYThlY2ZiMTIyYzY2M2JkODMzZTg5Yzc1Yzc1OTExZmE5NjU1NSJ9"
+        },
+        {
+          "resource": "repo://tests/e2e/fixtures/cuentas-server.ts#L10-L67",
+          "version": "repo-lines-v1:sha256:aa5823c01bf2e4ee173548822b35c4faea56f1bda1942b7f390a5cec5162149f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyYjE3MmU1MWYzYWVhOWRjNTNjYzI5MzU0MzM5OGQ1YTBlOWEwMWMwOWY4ZWVlOGJlMGQ2OWZhNDFiNDg1MGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4ZWVjZjcyYmI5Zjc0NDBiODcyYTM4NDNiNGM3Y2NiZDI0Nzk0YjYyMzUwM2JjMTU0MzQzOGZjZjZhMGQ0NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8cf8397d52b64743bef5b03a2845a235",
+      "statement": "Spec files matching cuentas(-…)?.spec.ts run only in the cuentas project, against the members server through the HTTP API without a browser, and a unit test pins that no other project runs them.",
+      "evidence": [
+        {
+          "resource": "repo://playwright.config.ts#L27-L66",
+          "version": "repo-lines-v1:sha256:ea994cade0343c3471686b3b50090c54d0ad05a75c47204f3e8d9a78db137df4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0YTUzMDA0MmExYWFlNmZiNGYyYTkwMTYwYTc1Njk0ZjA3MjNmNjdiMGFlN2IxYTlmNmUxMDU5MWFmZWE2OWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NGQ4YzA3MzQyOTg5MzEwMTU3NmQ4OGQ5OTEyN2U4OWQ2ODkxZDNiMTdlODlkZjAyZWM5YWU3MDcwNWQ4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzM2JkOGNlNzUxZTY3MjY3MzgzMjNmMWQ4ZDY4MDc0YWM5NmMxYzNiNWYzMjk2ZWE2MTUxNDgzZGRlYzZjZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZWU3NWI1YjkyMDhiMGNhZDY3OTljNDVhZTdiMDY0NDhhN2MxNTFjMjVhMWNmMWZiZjA1ZDYwNGI0NTY5MWMifQ"
+        },
+        {
+          "resource": "repo://tests/unit/member-email-e2e-projects.test.ts#L1-L45",
+          "version": "repo-lines-v1:sha256:64ee6ccf1ba34628ed39f3a91b51825280578ddf1a786914898bdc8106581271:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhMjM0YjBhNzBkYmMwNmIyMTcxYTE2NzEyMTY2M2I1ZjRhZTU5NWZlM2M4ZWFkN2RhZmY4NGM4ZWJjNWI1NjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ba8ef2487fa34303b2f972d45ada072d",
+      "statement": "cuentas-correo.spec.ts drives sign-up with email verification, Turnstile refusal, sign-in errors that do not reveal unknown addresses, password reset closing every session, sign-out and the cross-origin refusal through the real /api/auth, /api/me and /api/progress endpoints, reading links from the outbox.",
+      "evidence": [
+        {
+          "resource": "repo://tests/e2e/cuentas-correo.spec.ts#L1-L223",
+          "version": "repo-lines-v1:sha256:6bae20bfe0c23ccdbbfd0a724d5cc46a02b432fb983f99aa7dce24b4bcb9c1c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmM2VmYTU1MGE0NWIwNjU1N2NlNjFkY2RmOWU2ZGZkOGVhMWYwNThhYjEwNmU4OTFjMDgxYTg3OTdmZjFhNDJmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_bc0ad7cad5ad462b9b9fc126b79b1724",
+      "statement": "smoke-cache-cuentas.spec.ts checks against the deployed URL that /api/me, /api/progress and /api/auth/get-session answer private, no-store twice with a member cookie and never as a Cloudflare HIT, and that the home page with that cookie sets no cookie and stays public.",
+      "evidence": [
+        {
+          "resource": "repo://tests/e2e/smoke-cache-cuentas.spec.ts#L1-L39",
+          "version": "repo-lines-v1:sha256:18dc315942f5c83f97bc86be762be2a33379bf9d896837bcc6e3407d8cffd032:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZWZhNTUwYTQ1YjA2NTU3Y2U2MWRjZGY5ZTZkZmQ4ZWExZjA1OGFiMTA2ZTg5MWMwODFhODc5N2ZmMWE0MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2ab5bdd15d76408faf3bbc62de1f53b6",
+      "statement": "Integration tests run Better Auth against Postgres through a shared member auth harness, covering the schema, email and password, OAuth with faked providers, sessions, rate limits, beta mode, profiles, the panel separation, the access matrix, manual Premium grants and synced checklist progress.",
+      "evidence": [
+        {
+          "resource": "repo://tests/integration/fixtures/member-auth-harness.ts",
+          "version": "repo-file-v1:sha256:6d1cbfb827f3a5c5fe29e2d3408f9baf546d5e7f56a772697059c13dc019cfad"
+        },
+        {
+          "resource": "repo://tests/integration/member-access-matrix.test.ts",
+          "version": "repo-file-v1:sha256:ccd2df04879de562fe25c74e7839347cd8f54c0c7c0b00fcad25c4be2e51b4b1"
+        },
+        {
+          "resource": "repo://tests/integration/member-email-password.test.ts",
+          "version": "repo-file-v1:sha256:a06a4424d939e842aab00752d2dc0171966b8272f728c20bb8e68d479f1c1b62"
+        },
+        {
+          "resource": "repo://tests/integration/member-grants.test.ts",
+          "version": "repo-file-v1:sha256:1a06bac572e4c22f8922233cadd28718687c5bc0c21840ed45c39c6371feabe1"
+        },
+        {
+          "resource": "repo://tests/integration/member-progress.test.ts",
+          "version": "repo-file-v1:sha256:d9547e71a74a4becb8be60159715a64dc35bab2a1dfa86f30df54e38656b3003"
+        },
+        {
+          "resource": "repo://tests/integration/member-social.test.ts",
+          "version": "repo-file-v1:sha256:f0f37c0bb0eaa1e0d4548f26bee310f2434a9d4a9933ca64f779e87fd71f6c3b"
+        }
+      ]
+    },
+    {
+      "id": "claim_d7aee5abd1674c728a24dd09598651c4",
+      "statement": "public-revalidation.test.ts checks with real Payload that a draft save expires nothing, a published change to a page's own fields expires only that page, and a shared field expires the pages and lists that show it, while cache-dependents.test.ts checks that the reverse lookups expire exactly the pages that show a change.",
+      "evidence": [
+        {
+          "resource": "repo://tests/integration/cache-dependents.test.ts#L15-L169",
+          "version": "repo-lines-v1:sha256:7a6cfcc28279214b6122d62ac15f2fad50c6fd719c13e4a3be4ba04e33385671:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ZTMxNDhlNjQ4NDdhMTA2Mjk0YTRhOTY5OThlMWQ0MWRlOWIyYzE3ZjBmZDc1NDA3N2I1NzhlOTVhNDQ2YTI1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMzE1ODgzMzVmNzMwN2I5OGM5M2IxNjUyODU0ZjNiMmE5YTE0Yzk5ODA1MDg4ZGFhZDhiNTU2MThmODg2MTNkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/integration/public-revalidation.test.ts#L16-L106",
+          "version": "repo-lines-v1:sha256:a96b39aa9f7c221f62bbb13a8bd80c78320bf30a86a262aba6c17b6fa05e9efd:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0ZmZhYzdlNzllOGRlNTdhZDg3MzQ3YmJiNzkyODI4YTY2YmExYTk0MTMyMjQ1NmQyZDc1OGEyMzE4MDMzN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzMTU4ODMzNWY3MzA3Yjk4YzkzYjE2NTI4NTRmM2IyYTlhMTRjOTk4MDUwODhkYWFkOGI1NTYxOGY4ODYxM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e434a2daf838400c85f4bc318088a612",
+      "statement": "quest-guide-step-template.test.ts checks that a new panel guide saves 15 empty steps as a draft, drops the unused ones on publish, keeps them on another draft save, and that a guide created without a body outside the panel saves without steps.",
+      "evidence": [
+        {
+          "resource": "repo://tests/integration/quest-guide-step-template.test.ts#L51-L147",
+          "version": "repo-lines-v1:sha256:636a1ce6ae4f6db09da59c366504bc5172b0b575510b2a3505a80f748bf56fc4:eyJzZWxlY3RlZExpbmVDb3VudCI6OTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZTMwNzc1NWU0ZWU3NTZkNzVmMDgyN2Q0MTFkZWM1N2Y4NzcwMWIyN2QyYTViMzUzYzY0MWM2ZmJjOTU4YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_66b96917a90c43f882d22bbb45d7ac70",
+      "statement": "panel-aviso.spec.ts checks that Torre's notice from the Aviso tab of Ajustes del sitio shows over his question on the home page and stays closed once closed, and panel-plantilla.spec.ts checks that a new quest guide publishes without its empty template steps.",
+      "evidence": [
+        {
+          "resource": "repo://tests/e2e/panel-aviso.spec.ts#L1-L64",
+          "version": "repo-lines-v1:sha256:eacfa3c46b4bbcdf7d2fd59f3a769dd5a927e83959f3d1829df94b12e7b33251:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZWZhNTUwYTQ1YjA2NTU3Y2U2MWRjZGY5ZTZkZmQ4ZWExZjA1OGFiMTA2ZTg5MWMwODFhODc5N2ZmMWE0MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/e2e/panel-plantilla.spec.ts#L1-L62",
+          "version": "repo-lines-v1:sha256:6f858b5cda34d937035850c3553ba518cfc5e6c28470aa98fe89d6b2021cb894:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZWZhNTUwYTQ1YjA2NTU3Y2U2MWRjZGY5ZTZkZmQ4ZWExZjA1OGFiMTA2ZTg5MWMwODFhODc5N2ZmMWE0MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_98c72f5367444f0696957ab10050244b",
+      "statement": "Unit tests cover the member flags, auth options and routes, client IP, mail transports, entitlements, grants, the Paddle and Polar billing adapters, progress sync and import, the header account entry, public-change and the patched Payload form helpers.",
+      "evidence": [
+        {
+          "resource": "repo://tests/unit/account-button.test.tsx",
+          "version": "repo-file-v1:sha256:20876782719ae51b24ae7b20ee9b34263e9bb45311a640575acc50493f651b5d"
+        },
+        {
+          "resource": "repo://tests/unit/billing-paddle.test.ts",
+          "version": "repo-file-v1:sha256:fc6737644e5c10f456d97adb0e610f6c771a8580ba9d43e04397ac6d469260cd"
+        },
+        {
+          "resource": "repo://tests/unit/billing-polar.test.ts",
+          "version": "repo-file-v1:sha256:9250e91de727bb58d83ac27a75615b2e942deac76ce742104b474d81fff28a74"
+        },
+        {
+          "resource": "repo://tests/unit/member-auth-options.test.ts",
+          "version": "repo-file-v1:sha256:1060cc15ca0f4d010fc85e64eab5538601f7c73b2f8db4ca7c75afd79f3f97e6"
+        },
+        {
+          "resource": "repo://tests/unit/member-client-ip.test.ts",
+          "version": "repo-file-v1:sha256:de1f88c9484ec6cfaa79ca5addc5c0e059832b1f215a87b35f42368e5d89c14b"
+        },
+        {
+          "resource": "repo://tests/unit/member-email-outbox.test.ts",
+          "version": "repo-file-v1:sha256:676e765b7707ff29a74e4adb7c73584f36c466fb0834a62d5d2b04ce078809fc"
+        },
+        {
+          "resource": "repo://tests/unit/member-entitlements.test.ts",
+          "version": "repo-file-v1:sha256:d876b169715f793525822f3725453a9a6c51367507ca8304648b9f7995c09277"
+        },
+        {
+          "resource": "repo://tests/unit/member-flags.test.ts",
+          "version": "repo-file-v1:sha256:4e854b64ff97fea61f05af18d398212ed03086daa71631a1160a83761add36b1"
+        },
+        {
+          "resource": "repo://tests/unit/payload-form-helpers-patch.test.ts",
+          "version": "repo-file-v1:sha256:73508e06b5e60ff1afdfa9e61ac13644cbca2f488e6e3eea3587c3b74e61692f"
+        },
+        {
+          "resource": "repo://tests/unit/progress-import.test.ts",
+          "version": "repo-file-v1:sha256:29bc9d9e748518dd2fa5bdb95032e9056ef48c6588110e62adbca45af6798b79"
+        },
+        {
+          "resource": "repo://tests/unit/progress-sync.test.ts",
+          "version": "repo-file-v1:sha256:89835fd762f12da1920d965b03e4953cb90afd11ddfbee6c05e8829a81b6d203"
+        },
+        {
+          "resource": "repo://tests/unit/public-change.test.ts",
+          "version": "repo-file-v1:sha256:00b65e0b89396692e8f2dd82ce747f8ae7e2807ca625c911e0be7f33743313ad"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-08T11:00:21.553Z"
+    "at": "2026-12-11T11:00:37.527Z"
   }
 }
