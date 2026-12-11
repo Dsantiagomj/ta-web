@@ -162,6 +162,20 @@ test.describe('/cuenta/personaje', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )
     expect(overflow).toBeLessThanOrEqual(0)
+    // Ningún nombre de clase se parte en dos líneas (antes: «Osamod/as», «Sacrógri/to»).
+    // Con la fuente ya cargada: con la de reserva, más estrecha, todos caben.
+    await page.evaluate(() => document.fonts.ready.then(() => undefined))
+    const lines = await page
+      .locator('.mb-pj__breed-name')
+      .evaluateAll((names) =>
+        names.map((el) =>
+          Math.round(
+            el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight),
+          ),
+        ),
+      )
+    expect(lines.length).toBeGreaterThan(0)
+    expect(lines.every((count) => count === 1)).toBe(true)
     await page.getByRole('button', { name: 'Cancelar' }).click()
     await expect(group).toBeHidden()
     await page.reload()

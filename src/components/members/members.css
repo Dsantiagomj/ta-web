@@ -1017,7 +1017,9 @@
 
 .mb-pj__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  /* Lo bastante ancha para el nombre de clase más largo (Sacrógrito, Forjalanza) en una línea:
+     a 390px salen tres columnas en vez de cuatro con los nombres partidos por la mitad. */
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
   gap: 0.5rem;
 }
 
@@ -1059,7 +1061,7 @@
 
 .mb-pj__breed-name {
   max-inline-size: 100%;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   color: var(--color-ink-2);
   font: 600 var(--text-sm) / 1.2 var(--font-ui);
   text-align: center;
