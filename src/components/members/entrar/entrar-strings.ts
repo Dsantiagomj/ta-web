@@ -22,6 +22,8 @@ export const entrarStrings = {
   google: 'Continuar con Google',
   discord: 'Continuar con Discord',
   providersLabel: 'Continuar con otro servicio',
+  // La etiqueta sobre el botón con el que se entró la última vez.
+  lastUsed: 'Último usado',
   // Entrar con Google o Discord también crea la cuenta: el aviso hace de aceptación.
   socialConsent: {
     before: 'Al continuar con Google o Discord aceptas ',

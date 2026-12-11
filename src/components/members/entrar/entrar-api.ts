@@ -11,6 +11,8 @@ const SCREEN_CODES: Record<string, string> = {
 }
 
 export type Provider = 'google' | 'discord'
+/** Con qué se entró la última vez: un proveedor o el correo y la clave. */
+export type LastMethod = Provider | 'email'
 
 /** POST con cuerpo JSON; `captcha` es el token de Turnstile, para las rutas que lo piden. */
 export async function postAuth<T = unknown>(

@@ -118,7 +118,17 @@ describe('memberAuthPlugins', () => {
       'have-i-been-pwned',
       'captcha',
       'member-email-limit',
+      'last-login-method',
     ])
+  })
+
+  it('el último método de entrada va en ta-last-method, legible por la página, durante un año', () => {
+    const plugin = memberAuthPlugins({ BETTER_AUTH_SECRET: secret }).find(
+      (p) => p.id === 'last-login-method',
+    )
+    expect(plugin?.options).toMatchObject({ cookieName: 'ta-last-method', maxAge: 31_536_000 })
+    // Sin columna nueva: el método vive solo en el navegador.
+    expect(plugin?.options).not.toHaveProperty('storeInDatabase', true)
   })
 
   it('Turnstile cubre el registro, la petición de reinicio y el reenvío de la verificación, y nada más', () => {

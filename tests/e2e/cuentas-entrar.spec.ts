@@ -166,6 +166,36 @@ test.describe('entrar', () => {
     await close()
   })
 
+  test('al volver, «Entrar» lleva «Último usado» montado en su borde de arriba', async ({
+    browser,
+    playwright,
+  }) => {
+    const client = await newClient(playwright)
+    const email = await registerVerified(client)
+    await client.dispose()
+
+    const { page, close } = await newPage(browser)
+    await page.goto('/entrar')
+    await expect(page.locator('.mb-last')).toHaveCount(0)
+    await signInThroughUi(page, email, GOOD_PASSWORD)
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/cuenta')
+
+    // Sin sesión, pero el mismo navegador: solo queda la cookie del último método.
+    await page.context().clearCookies({ name: /session|dont-remember/ })
+    await page.goto('/entrar')
+    const submit = page.getByRole('button', { name: 'Entrar Último usado', exact: true })
+    await expect(submit).toBeVisible()
+    await expect(page.locator('.mb-last')).toHaveCount(1)
+    const button = (await submit.boundingBox())!
+    const tag = (await page.locator('.mb-last').boundingBox())!
+    // Sobre el borde de arriba, a la derecha y dentro del ancho del botón.
+    expect(tag.y).toBeLessThan(button.y)
+    expect(tag.y + tag.height).toBeGreaterThan(button.y)
+    expect(tag.x + tag.width).toBeLessThanOrEqual(button.x + button.width)
+    expect(tag.x).toBeGreaterThan(button.x + button.width / 2)
+    await close()
+  })
+
   test('una clave mal escrita dice lo mismo que un correo que no existe, sin decir cuál falló', async ({
     browser,
     playwright,

@@ -6,7 +6,7 @@ import { safeNextPath } from '@/lib/members/client/next-path'
 import { membersMode } from '@/lib/members/flags'
 import { memberSocialProviders } from '@/lib/members/social'
 
-import type { Provider } from './entrar-api'
+import type { LastMethod, Provider } from './entrar-api'
 
 type Env = Record<string, string | undefined>
 export type SearchValue = string | string[] | undefined
@@ -20,6 +20,18 @@ export function configuredProviders(env: Env): Provider[] {
 /** La clave pública del widget de Turnstile, o undefined sin ella (desarrollo sin Turnstile). */
 export function turnstileSiteKey(env: Env): string | undefined {
   return env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || undefined
+}
+
+/**
+ * El valor de la cookie del último método (auth.ts, LAST_METHOD_COOKIE), si es uno que la
+ * pantalla dibuja: el correo siempre; Google o Discord solo si su botón está.
+ */
+export function lastMethodOf(
+  value: string | undefined,
+  providers: readonly Provider[],
+): LastMethod | null {
+  if (value === 'email') return 'email'
+  return providers.find((provider) => provider === value) ?? null
 }
 
 export function isBeta(env: Env): boolean {
