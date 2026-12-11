@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
+import { countResendSend } from './email-quota'
 import { resendTransport } from './email-resend'
 
 // El envío de correos de miembros. Better Auth llama a `sendMemberEmail` (src/lib/members/auth.ts
@@ -59,7 +60,10 @@ export async function sendMemberEmail(message: MemberEmail, env: Env = process.e
   const apiKey = env.RESEND_API_KEY
   if (apiKey) {
     const from = env.MEMBER_EMAIL_FROM || DEFAULT_MEMBER_EMAIL_FROM
-    return resendTransport({ apiKey, from })(message)
+    await resendTransport({ apiKey, from })(message)
+    // OPS-4: la cuota de Resend; solo los envíos reales cuentan y contar nunca falla el envío.
+    await countResendSend()
+    return
   }
   if (env.NODE_ENV === 'production') {
     throw new Error('No hay transporte de correo para los miembros configurado (AUTH-8)')

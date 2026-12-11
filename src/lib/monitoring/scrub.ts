@@ -23,7 +23,12 @@ const EMAIL_MARK = '[correo]'
 
 // Rutas cuyo cuerpo puede llevar contraseñas, correos o progreso de un miembro. Se comparan
 // sobre la ruta normalizada (minúsculas, sin barras repetidas, decodificada).
-const PRIVATE_BODY_PATHS = [/^\/api\/auth(\/|$)/, /^\/api\/progress/, /^\/api\/billing(\/|$)/]
+const PRIVATE_BODY_PATHS = [
+  /^\/api\/auth(\/|$)/,
+  /^\/api\/progress/,
+  /^\/api\/billing(\/|$)/,
+  /^\/api\/correo(\/|$)/,
+]
 
 function pathOf(url: string): string {
   // Una ruta suelta (también «//api/…», que URL leería como un host) se corta a mano.

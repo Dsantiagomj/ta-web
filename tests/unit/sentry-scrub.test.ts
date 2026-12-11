@@ -41,6 +41,8 @@ describe('scrubSentryEvent', () => {
     '/api/progress?profile=1',
     '/api/progress/batch',
     'https://torrentearcano.com/api/billing/webhook',
+    'https://torrentearcano.com/api/correo/webhook',
+    '/API/correo/webhook?x=1',
   ])('quita el cuerpo de las rutas de miembros y pagos: %s', (url) => {
     const scrubbed = scrubSentryEvent(
       event({ request: { url, data: { email: 'ana@example.com', password: 'secreto' } } }),
@@ -167,7 +169,7 @@ describe('scrubSentryEvent ante entradas raras', () => {
     },
   )
 
-  it.each(['/api/authors', '/api/billingx'])('mantiene el cuerpo de %s', (url) => {
+  it.each(['/api/authors', '/api/billingx', '/api/correos'])('mantiene el cuerpo de %s', (url) => {
     expect(scrubSentryEvent(event({ request: { url, data: { a: 1 } } })).request?.data).toEqual({
       a: 1,
     })

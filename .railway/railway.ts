@@ -103,6 +103,8 @@ export default defineRailway((ctx) => {
       SENTRY_DSN: preserve(),
       // Sube los source maps a Sentry durante el build (next.config.ts). Sin ella, no se suben.
       SENTRY_AUTH_TOKEN: preserve(),
+      // Firma del webhook de Resend (/api/correo/webhook, OPS-4). Sin ella, la ruta responde 404.
+      RESEND_WEBHOOK_SECRET: preserve(),
       ...(dev
         ? {
             // Público pero sin indexar: noindex y robots.txt que prohíbe rastrear.

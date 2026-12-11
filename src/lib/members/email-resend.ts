@@ -32,6 +32,8 @@ export function resendTransport({
           subject: email.subject,
           text: email.text,
           html: email.html,
+          // El webhook de rebotes (OPS-4) lee de aquí qué correo era, sin guardar nada del miembro.
+          tags: [{ name: 'kind', value: kind }],
         }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       })

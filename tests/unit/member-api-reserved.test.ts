@@ -52,3 +52,25 @@ describe('el segmento /api/personajes es de las cuentas de miembros', () => {
     }
   })
 })
+
+// OPS-4: /api/correo/webhook (el webhook de Resend) tiene su propia ruta de Next; ninguna
+// colección, global ni endpoint de Payload puede llamarse «correo» y quitarle el segmento.
+describe('el segmento /api/correo es del webhook de correo', () => {
+  it('ninguna colección, global ni endpoint de Payload se llama «correo»', async () => {
+    const payloadConfig = await config
+    const names = [
+      ...payloadConfig.collections.map((collection) => collection.slug),
+      ...payloadConfig.globals.map((global) => global.slug),
+    ]
+    const paths = [
+      ...(payloadConfig.endpoints ?? []),
+      ...payloadConfig.collections.flatMap((collection) => collection.endpoints || []),
+      ...payloadConfig.globals.flatMap((global) => global.endpoints || []),
+    ].map((endpoint) => endpoint.path)
+
+    expect(names).not.toContain('correo')
+    for (const path of paths) {
+      expect(path.split('/').filter(Boolean)[0], path).not.toBe('correo')
+    }
+  })
+})

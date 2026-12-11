@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+// El contador de la cuota (OPS-4) usa la base; estas pruebas no la tienen.
+vi.mock('@/lib/members/email-quota', () => ({ countResendSend: vi.fn(async () => {}) }))
+
 import { sendMemberEmail, setMemberEmailTransport } from '@/lib/members/email'
 import { resendTransport } from '@/lib/members/email-resend'
+import { countResendSend } from '@/lib/members/email-quota'
 import { renderMemberEmail } from '@/lib/members/email-templates'
 
 // AUTH-8: los correos de miembros salen por la API de Resend con `fetch` (sin SDK) y con
@@ -18,6 +22,7 @@ function body(call: [string, RequestInit]) {
 }
 
 afterEach(() => {
+  vi.mocked(countResendSend).mockClear()
   setMemberEmailTransport(undefined)
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -66,6 +71,7 @@ describe('resendTransport', () => {
       subject: email.subject,
       text: email.text,
       html: email.html,
+      tags: [{ name: 'kind', value: 'verification' }],
     })
   })
 
@@ -126,5 +132,23 @@ describe('sendMemberEmail con RESEND_API_KEY', () => {
     await sendMemberEmail(message, { NODE_ENV: 'production', RESEND_API_KEY: 're_prod' })
     expect(transport).toHaveBeenCalledOnce()
     expect(fetch).not.toHaveBeenCalled()
+    expect(countResendSend).not.toHaveBeenCalled()
+  })
+
+  it('cuenta para la cuota solo el envío real, y solo si Resend lo aceptó', async () => {
+    vi.mocked(countResendSend).mockClear()
+    vi.stubGlobal('fetch', okFetch())
+    await sendMemberEmail(message, { NODE_ENV: 'production', RESEND_API_KEY: 're_prod' })
+    expect(countResendSend).toHaveBeenCalledOnce()
+
+    vi.mocked(countResendSend).mockClear()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('no', { status: 500 })),
+    )
+    await sendMemberEmail(message, { NODE_ENV: 'production', RESEND_API_KEY: 're_prod' }).catch(
+      () => {},
+    )
+    expect(countResendSend).not.toHaveBeenCalled()
   })
 })
