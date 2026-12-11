@@ -6,12 +6,12 @@ import { useRef, useState, type FormEvent } from 'react'
 
 import { authStrings } from '@/lib/members/client/auth-strings'
 
-import { postAuth, type Provider } from './entrar-api'
+import { postAuth, type LastMethod, type Provider } from './entrar-api'
 import { entrarStrings as s } from './entrar-strings'
 import { Field, FormAlert, PasswordField, StatusNote, focusFirstInvalid } from './fields'
 import { ENTRAR, withNext } from './links'
 import { rememberEmail } from './pending-email'
-import { Providers } from './providers'
+import { LastUsed, Providers } from './providers'
 import { currentPasswordError, emailError } from './validation'
 
 export type SignInNotice = 'protected' | 'verified' | 'link' | 'provider' | 'beta' | null
@@ -27,6 +27,8 @@ interface SignInFormProps {
   beta: boolean
   privacyHref: string
   termsHref: string | null
+  /** Con qué se entró la última vez en este navegador (cookie ta-last-method), o nada. */
+  lastMethod?: LastMethod | null
 }
 
 type Errors = { email?: string; password?: string }
@@ -39,6 +41,7 @@ export function SignInForm({
   beta,
   privacyHref,
   termsHref,
+  lastMethod = null,
 }: SignInFormProps) {
   const router = useRouter()
   const form = useRef<HTMLFormElement>(null)
@@ -98,6 +101,7 @@ export function SignInForm({
         next={next}
         privacyHref={privacyHref}
         termsHref={termsHref}
+        lastMethod={lastMethod}
       />
       <form ref={form} className="mb-form" noValidate onSubmit={(event) => void submit(event)}>
         {failure ? <FormAlert message={failure} /> : null}
@@ -134,6 +138,7 @@ export function SignInForm({
           aria-busy={pending}
         >
           {pending ? s.signIn.pending : s.signIn.submit}
+          {lastMethod === 'email' && !pending ? <LastUsed /> : null}
         </button>
       </form>
       <p className="mb-alt">

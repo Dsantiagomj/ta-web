@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { NEW_TAB, NewTabNote } from '@/components/site/NewTab'
 
 import { entrarStrings as s } from './entrar-strings'
-import { startSocial, type Provider } from './entrar-api'
+import { startSocial, type LastMethod, type Provider } from './entrar-api'
 import { FormAlert } from './fields'
 
 // Las marcas: el trazo de la G de Google en el color de la tinta y el logo de Discord.
@@ -37,6 +37,15 @@ function DiscordMark() {
   )
 }
 
+/**
+ * «Último usado», en la esquina de arriba del botón con el que se entró la última vez. Va
+ * dentro del botón, así que el lector de pantalla lo lee con él: «Continuar con Google
+ * Último usado».
+ */
+export function LastUsed() {
+  return <span className="mb-last">{s.lastUsed}</span>
+}
+
 interface ProvidersProps {
   /** Los proveedores con su id y su secreto en el servidor (flags.ts los decide, no el cliente). */
   providers: readonly Provider[]
@@ -44,10 +53,18 @@ interface ProvidersProps {
   privacyHref: string
   /** Sin página de términos todavía (LEGAL-2), «los términos» va sin enlace. */
   termsHref: string | null
+  /** Con qué se entró la última vez en este navegador; solo lo pasa la pantalla de entrar. */
+  lastMethod?: LastMethod | null
 }
 
 /** «Continuar con Google» y «Continuar con Discord», solo los que el servidor tiene encendidos. */
-export function Providers({ providers, next, privacyHref, termsHref }: ProvidersProps) {
+export function Providers({
+  providers,
+  next,
+  privacyHref,
+  termsHref,
+  lastMethod = null,
+}: ProvidersProps) {
   const [pending, setPending] = useState<Provider | null>(null)
   const [error, setError] = useState<string>()
   const c = s.socialConsent
@@ -76,6 +93,7 @@ export function Providers({ providers, next, privacyHref, termsHref }: Providers
           >
             <GoogleMark />
             {s.google}
+            {lastMethod === 'google' ? <LastUsed /> : null}
           </button>
         ) : null}
         {providers.includes('discord') ? (
@@ -87,6 +105,7 @@ export function Providers({ providers, next, privacyHref, termsHref }: Providers
           >
             <DiscordMark />
             {s.discord}
+            {lastMethod === 'discord' ? <LastUsed /> : null}
           </button>
         ) : null}
       </div>

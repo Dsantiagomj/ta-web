@@ -184,6 +184,7 @@ No usamos cookies de publicidad ni de seguimiento. Estas son las que existen:
 | `ta-mode`, `ta-theme` | Cookie | Recordar tu modo claro u oscuro y tu tema, para que la página salga bien al cargar | 1 año |
 | `ta-session` (con prefijo `__Secure-` en https) | Cookie, solo si inicias sesión | Mantener tu sesión. No es accesible desde scripts (HttpOnly) | 30 días, que se renuevan con el uso |
 | `ta-session-data`, `ta-dont-remember` | Cookie, solo si inicias sesión | Apoyo de la sesión (copia breve para no consultar la base en cada página) | Hasta 5 minutos y la duración de la sesión |
+| `ta-last-method` | Cookie, solo si inicias sesión | Recordar si entraste con tu correo, con Google o con Discord, para señalar ese botón la próxima vez. No te identifica | 1 año |
 | `ta-web:progress` | Almacenamiento local | Tu progreso en las checklists | Hasta que lo borres |
 | `ta-web:notice-closed`, `ta-web:backup-at` | Almacenamiento local | Recordar el aviso que cerraste y cuándo hiciste una copia de tu progreso | Hasta que los borres |
 

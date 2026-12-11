@@ -13,7 +13,7 @@ import {
 } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
-import { captcha, haveIBeenPwned } from 'better-auth/plugins'
+import { captcha, haveIBeenPwned, lastLoginMethod } from 'better-auth/plugins'
 import { getPayload } from 'payload'
 
 import config from '@payload-config'
@@ -35,6 +35,12 @@ type Drizzle = Awaited<ReturnType<typeof getPayload>>['db']['drizzle']
 /** El nombre de la cookie de sesión; con https sale como `__Secure-ta-session`. */
 export const MEMBER_SESSION_COOKIE = 'ta-session'
 const MEMBER_COOKIE_PREFIX = 'ta-'
+/**
+ * Con qué se entró la última vez (`email`, `google` o `discord`), para la etiqueta «Último
+ * usado» de /entrar. La lee el servidor al dibujar la página; Better Auth la deja sin HttpOnly.
+ */
+export const LAST_METHOD_COOKIE = `${MEMBER_COOKIE_PREFIX}last-method`
+const LAST_METHOD_MAX_AGE_SECONDS = 365 * 24 * 60 * 60
 /** 30 días; cada día de uso la sesión se alarga otros 30. */
 export const SESSION_EXPIRES_IN_SECONDS = 30 * 24 * 60 * 60
 const SESSION_UPDATE_AGE_SECONDS = 24 * 60 * 60
@@ -400,6 +406,14 @@ export function memberAuthPlugins(env: Env): BetterAuthPlugin[] {
         ]
       : []),
     perEmailLimit(),
+    // Al final: solo mira si la respuesta abre una sesión. El enlace del correo
+    // (`/verify-email`) también la abre y cuenta como correo; lo demás lo resuelve Better Auth
+    // (`/sign-in/email`, `/callback/<proveedor>`). Sin columna en la base.
+    lastLoginMethod({
+      cookieName: LAST_METHOD_COOKIE,
+      maxAge: LAST_METHOD_MAX_AGE_SECONDS,
+      customResolveMethod: (ctx) => (ctx.path === '/verify-email' ? 'email' : null),
+    }),
   ]
 }
 

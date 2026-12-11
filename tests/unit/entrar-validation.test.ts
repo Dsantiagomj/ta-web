@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { entrarStrings as s } from '@/components/members/entrar/entrar-strings'
 import {
   configuredProviders,
+  lastMethodOf,
   parseNext,
   turnstileSiteKey,
 } from '@/components/members/entrar/entrar-server'
@@ -88,6 +89,18 @@ describe('decisiones del servidor', () => {
       expect(parseNext(bad).hasNext, String(bad)).toBe(false)
     }
     expect(parseNext(['/premium', '/otra']).next).toBe('/premium')
+  })
+
+  it('lastMethodOf: el último método solo si es uno que la pantalla dibuja', () => {
+    const both = ['google', 'discord'] as const
+    expect(lastMethodOf('google', both)).toBe('google')
+    expect(lastMethodOf('discord', both)).toBe('discord')
+    expect(lastMethodOf('email', [])).toBe('email')
+    // Un proveedor apagado en este entorno no tiene botón que marcar.
+    expect(lastMethodOf('google', ['discord'])).toBeNull()
+    for (const bad of [undefined, '', 'passkey', 'GOOGLE', 'google ', '<b>']) {
+      expect(lastMethodOf(bad, both), String(bad)).toBeNull()
+    }
   })
 
   it('solo hay botón de un proveedor con su id y su secreto', () => {

@@ -196,6 +196,20 @@ describe('SignInForm', () => {
     expect(assign).toHaveBeenCalledWith('https://accounts.google.com/o/oauth2')
   })
 
+  it('marca «Último usado» en el botón con el que se entró la última vez, y solo en ese', async () => {
+    answerWith()
+    const tagged = () =>
+      [...host.querySelectorAll('button')].filter((b) => b.querySelector('.mb-last'))
+    await mount(<SignInForm {...props} />)
+    expect(q('.mb-last')).toBeNull()
+
+    await mount(<SignInForm {...props} lastMethod="discord" />)
+    expect(tagged().map((b) => b.textContent)).toEqual(['Continuar con DiscordÚltimo usado'])
+
+    await mount(<SignInForm {...props} lastMethod="email" />)
+    expect(tagged().map((b) => b.textContent)).toEqual(['EntrarÚltimo usado'])
+  })
+
   it('los enlaces a registro y recuperar conservan `next` solo si el visitante lo trajo', async () => {
     answerWith()
     await mount(<SignInForm {...props} />)
