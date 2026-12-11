@@ -32,13 +32,14 @@ export function isBlockedCrawler(userAgent: string | null): boolean {
 }
 
 // robots.txt según el entorno: dev no se rastrea nunca; producción se indexa, salvo el
-// panel de Payload y los rastreadores bloqueados, y anuncia /sitemap.xml con el origen
+// panel de Payload, las pantallas de miembros (/entrar y /cuenta) y los rastreadores
+// bloqueados, y anuncia /sitemap.xml con el origen
 // público del sitio.
 export function robotsFor(env: Env): MetadataRoute.Robots {
   if (isDevEnvironment(env)) return { rules: { userAgent: '*', disallow: '/' } }
   return {
     rules: [
-      { userAgent: '*', allow: '/', disallow: '/admin' },
+      { userAgent: '*', allow: '/', disallow: ['/admin', '/entrar', '/cuenta'] },
       { userAgent: BLOCKED_CRAWLERS, disallow: '/' },
     ],
     sitemap: `${siteUrl(env)}/sitemap.xml`,
