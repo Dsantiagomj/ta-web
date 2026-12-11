@@ -95,12 +95,24 @@ describe('memberAuthOptions', () => {
   })
 })
 
+describe('verificación de correo', () => {
+  it('el enlace del correo abre la sesión; registrarse sigue sin abrirla', () => {
+    const options = memberAuthOptions({})
+    expect(options.emailVerification.autoSignInAfterVerification).toBe(true)
+    expect(options.emailAndPassword.autoSignIn).toBe(false)
+    expect(options.emailAndPassword.requireEmailVerification).toBe(true)
+  })
+})
+
 describe('memberAuthPlugins', () => {
   const secret = 'a'.repeat(32)
   const ids = (env: Record<string, string>) => memberAuthPlugins(env).map((plugin) => plugin.id)
 
-  it('lleva la beta, la comprobación de claves filtradas, los límites por correo y Turnstile', () => {
+  it('lleva los términos, la beta, la comprobación de claves filtradas, los límites por correo y Turnstile', () => {
+    // Los términos van antes que la beta: el 400 de un registro sin casilla es el mismo para
+    // un correo de la lista y uno de fuera.
     expect(ids({ BETTER_AUTH_SECRET: secret, TURNSTILE_SECRET_KEY: 'x' })).toEqual([
+      'member-terms',
       'member-beta',
       'have-i-been-pwned',
       'captcha',

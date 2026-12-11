@@ -12,6 +12,7 @@ import {
   type GenericEndpointContext,
 } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { captcha, haveIBeenPwned } from 'better-auth/plugins'
 import { getPayload } from 'payload'
 
@@ -105,6 +106,36 @@ async function sendToAllowed(env: Env, message: MemberEmail): Promise<void> {
   await sendMemberEmail(message)
 }
 
+/** El rechazo de un registro sin la casilla de términos; `auth-strings.ts` traduce el código. */
+const TERMS_NOT_ACCEPTED = {
+  code: 'TERMS_NOT_ACCEPTED',
+  message: 'Terms and privacy policy must be accepted',
+}
+
+/**
+ * La casilla «acepto los términos y la política de privacidad» del registro, en el servidor:
+ * el `required` del HTML no frena a quien llama a la API. Solo vale `acceptTerms === true`
+ * (un booleano de JSON, no el texto «on» de una casilla). Va antes que la beta, así que un
+ * correo fuera de la lista y uno de la lista reciben el mismo 400, y antes que cualquier
+ * cosa que cree algo.
+ */
+function memberTerms(): BetterAuthPlugin {
+  return {
+    id: 'member-terms',
+    hooks: {
+      before: [
+        {
+          matcher: (context) => context.path === '/sign-up/email',
+          handler: createAuthMiddleware(async (ctx) => {
+            const body = (ctx.body ?? {}) as Record<string, unknown>
+            if (body.acceptTerms !== true) throw APIError.from('BAD_REQUEST', TERMS_NOT_ACCEPTED)
+          }),
+        },
+      ],
+    },
+  }
+}
+
 /** Las opciones que no dependen de la base. */
 export function memberAuthOptions(env: Env) {
   return {
@@ -135,6 +166,10 @@ export function memberAuthOptions(env: Env) {
       sendOnSignUp: true,
       // Quien acierta la clave de una cuenta sin verificar recibe un enlace nuevo.
       sendOnSignIn: true,
+      // El enlace del correo abre la sesión de quien lo abre (DESIGN.md, «Revisa tu correo»:
+      // «A confirmed link lands on the site already signed in»). Registrarse sigue sin abrir
+      // ninguna (`autoSignIn: false`): la sesión nace con el correo ya demostrado.
+      autoSignInAfterVerification: true,
       sendVerificationEmail: async ({ user, url }, request) => {
         await sendToAllowed(env, {
           to: user.email,
@@ -303,6 +338,7 @@ export function memberAuthPlugins(env: Env): BetterAuthPlugin[] {
     throw new Error('TURNSTILE_SECRET_KEY falta (Cloudflare Turnstile, widget del sitio)')
   }
   return [
+    memberTerms(),
     // La beta primero, y solo en la entrada: el registro de un correo fuera de la lista lo
     // responde un `hooks.before`, después de Turnstile, para que pase por el mismo desafío que
     // uno de la lista.

@@ -153,7 +153,8 @@ describe('reinicio de clave', () => {
     const email = freshEmail()
     const first = await verifiedSession(email)
     const second = cookieFrom(await signIn(auth, email), MEMBER_SESSION_COOKIE)!
-    expect(await sessionCount(email)).toBe(2)
+    // La de abrir el enlace de verificación, la de entrar al verificar y la segunda.
+    expect(await sessionCount(email)).toBe(3)
 
     const asked = await postJson(auth, '/request-password-reset', {
       email,
@@ -275,7 +276,12 @@ describe('enumeración de cuentas', () => {
       ).toBe(200)
       expect(
         await answered(
-          send('/sign-up/email', { email: freshEmail(), password: GOOD_PASSWORD, name: 'M' }),
+          send('/sign-up/email', {
+            email: freshEmail(),
+            password: GOOD_PASSWORD,
+            name: 'M',
+            acceptTerms: true,
+          }),
         ),
       ).toBe(200)
     } finally {

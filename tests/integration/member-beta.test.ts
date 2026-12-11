@@ -224,6 +224,11 @@ describe('entrar con correo y clave', () => {
   it('un miembro de antes de la lista que no está en ella no abre sesión, y se ve igual que un desconocido', async () => {
     const older = freshEmail()
     await registerVerified(open(), mail, older)
+    // Abrir el enlace de verificación deja una sesión (autoSignInAfterVerification): se
+    // quita, para ver que la entrada con la lista encogida no abre otra.
+    await rows(
+      sql`DELETE FROM member_session USING member m WHERE user_id = m.id AND m.email = ${older}`,
+    )
     expect(await sessionCount(older)).toBe(0)
 
     const known = await look(await signIn(beta(listed), older))
@@ -247,7 +252,8 @@ describe('entrar con correo y clave', () => {
     await registerVerified(auth, mail, email)
     const response = await signIn(auth, email)
     expect(response.status).toBe(200)
-    expect(await sessionCount(email)).toBe(1)
+    // La de abrir el enlace de verificación y la de entrar.
+    expect(await sessionCount(email)).toBe(2)
   })
 
   it('con la lista encogida, la sesión que ya tenía deja de valer', async () => {

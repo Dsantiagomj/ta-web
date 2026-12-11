@@ -11,6 +11,9 @@ export const authStrings = {
     'Esa contraseña aparece en filtraciones de datos conocidas. Elige otra que no uses en ningún sitio más.',
   userExists: 'Ya existe una cuenta con ese correo. Prueba a entrar o a recuperar tu contraseña.',
   invalidEmail: 'Ese correo no parece válido. Revísalo e inténtalo otra vez.',
+  termsNotAccepted:
+    'Para crear tu cuenta marca que aceptas los términos y la política de privacidad.',
+  betaSuffix: ' Estamos en una beta cerrada: solo entran las personas invitadas.',
   invalidToken: 'Este enlace ya no sirve. Pide uno nuevo y ábrelo antes de que caduque.',
   captchaFailed:
     'No hemos podido comprobar que eres una persona. Recarga la página e inténtalo otra vez.',

@@ -172,13 +172,19 @@ async function settled(response: Promise<Response>): Promise<Response> {
   return result
 }
 
+/**
+ * Registra con la casilla de términos marcada, como el formulario. `acceptTerms` en `options`
+ * la cambia (`undefined` la quita del cuerpo) para probar el rechazo del servidor.
+ */
 export function signUp(
   auth: HarnessAuth,
   email: string,
   password = GOOD_PASSWORD,
-  options?: Parameters<typeof postJson>[3],
+  options?: Parameters<typeof postJson>[3] & { acceptTerms?: unknown },
 ) {
-  return postJson(auth, '/sign-up/email', { email, password, name: 'Miembro' }, options)
+  const { acceptTerms: given, ...rest } = options ?? {}
+  const acceptTerms = options && 'acceptTerms' in options ? given : true
+  return postJson(auth, '/sign-up/email', { email, password, name: 'Miembro', acceptTerms }, rest)
 }
 
 export function signIn(
