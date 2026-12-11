@@ -17,6 +17,9 @@ export const entrarStrings = {
   verifiedNotice: 'Tu correo está verificado. Ya puedes entrar.',
   providerFailed:
     'No hemos podido entrar con ese servicio. Inténtalo otra vez o usa tu correo y tu contraseña.',
+  // Discord con el correo de una cuenta que ya existe: no se une solo (social.ts).
+  linkedNotice:
+    'Ya tienes una cuenta con ese correo. Entra como lo haces siempre y vincula Discord desde tu perfil, en «Cuentas vinculadas».',
   betaNotice:
     'Estamos en una beta cerrada: solo pueden crear cuenta y entrar las personas invitadas.',
   google: 'Continuar con Google',

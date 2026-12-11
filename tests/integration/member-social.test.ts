@@ -245,6 +245,23 @@ describe('Discord (AUTH-5)', () => {
     expect(await providersOf(victim)).toEqual(['credential'])
   })
 
+  it('un Discord verificado con el correo de un miembro no se une solo: /entrar recibe unable_to_link_account', async () => {
+    const email = freshEmail()
+    await passwordMember(email)
+    const response = await oauthCallback(auth, network, 'discord', profile(email, true))
+    expect(cookieFrom(response, MEMBER_SESSION_COOKIE)).toBeUndefined()
+    // El código que noticeOf (entrar-server.ts) traduce a «vincula Discord desde tu perfil».
+    expect(redirectOf(response)?.searchParams.get('error')).toBe('unable_to_link_account')
+    expect(await providersOf(email)).toEqual(['credential'])
+  })
+
+  it('sin verificar, el código es otro: el aviso de /entrar no confirma que el correo tenga cuenta', async () => {
+    const email = freshEmail()
+    await passwordMember(email)
+    const response = await oauthCallback(auth, network, 'discord', profile(email, false))
+    expect(redirectOf(response)?.searchParams.get('error')).not.toBe('unable_to_link_account')
+  })
+
   it('el ataque: un Discord sin verificar con el correo de un miembro no entra a su cuenta', async () => {
     const victim = freshEmail()
     await passwordMember(victim)

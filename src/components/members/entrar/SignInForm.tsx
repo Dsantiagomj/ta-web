@@ -14,7 +14,7 @@ import { rememberEmail } from './pending-email'
 import { LastUsed, Providers } from './providers'
 import { currentPasswordError, emailError } from './validation'
 
-export type SignInNotice = 'protected' | 'verified' | 'link' | 'provider' | 'beta' | null
+export type SignInNotice = 'protected' | 'verified' | 'link' | 'provider' | 'linked' | 'beta' | null
 
 interface SignInFormProps {
   /** A dónde se vuelve tras entrar; ya pasó por `safeNextPath`. */
@@ -93,6 +93,7 @@ export function SignInForm({
       {notice === 'verified' ? <StatusNote>{s.verifiedNotice}</StatusNote> : null}
       {notice === 'beta' ? <FormAlert message={authStrings.betaClosed} /> : null}
       {notice === 'link' ? <FormAlert message={authStrings.invalidToken} /> : null}
+      {notice === 'linked' ? <FormAlert message={s.linkedNotice} /> : null}
       {notice === 'provider' ? (
         <FormAlert message={s.providerFailed + (beta ? authStrings.betaSuffix : '')} />
       ) : null}

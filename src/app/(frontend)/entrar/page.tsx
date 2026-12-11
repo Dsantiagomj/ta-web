@@ -2,12 +2,13 @@ import { cookies } from 'next/headers'
 
 import { loadPageNav } from '@/app/(frontend)/site-data'
 import { AuthFrame } from '@/components/members/entrar/AuthFrame'
-import { SignInForm, type SignInNotice } from '@/components/members/entrar/SignInForm'
+import { SignInForm } from '@/components/members/entrar/SignInForm'
 import {
   configuredProviders,
   first,
   isBeta,
   lastMethodOf,
+  noticeOf,
   parseNext,
   type SearchValue,
 } from '@/components/members/entrar/entrar-server'
@@ -19,21 +20,6 @@ export const dynamic = 'force-dynamic'
 
 type Props = {
   searchParams: Promise<{ next?: SearchValue; verificado?: SearchValue; error?: SearchValue }>
-}
-
-/** Lo que la URL cuenta al llegar: de dónde viene el visitante o qué pasó con un enlace. */
-function noticeOf(
-  hasNext: boolean,
-  verified: string | undefined,
-  error: string | undefined,
-): SignInNotice {
-  if (error) {
-    if (error === 'BETA_CLOSED') return 'beta'
-    // Los de verificación caducada o usada; cualquier otro es de un proveedor (Google, Discord).
-    return error === 'INVALID_TOKEN' || error === 'TOKEN_EXPIRED' ? 'link' : 'provider'
-  }
-  if (verified) return 'verified'
-  return hasNext ? 'protected' : null
 }
 
 export default async function EntrarPage({ searchParams }: Props) {
