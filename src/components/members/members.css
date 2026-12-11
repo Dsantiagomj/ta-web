@@ -470,11 +470,10 @@
 /* Revisa tu correo (34rem) y recuperar contraseña (30rem): la columna sola, sin arte. */
 .mb-auth--single {
   grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
 }
 
 .mb-auth--single .mb-auth__col {
-  margin: 0 auto;
+  margin: 0;
   max-width: 30rem;
 }
 
