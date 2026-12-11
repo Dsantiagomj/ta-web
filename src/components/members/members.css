@@ -871,3 +871,81 @@
     animation: none;
   }
 }
+
+/* ── Personaje (/cuenta/personaje) ────────────────────────────────── */
+
+.mb-pj {
+  border-radius: var(--radius-md);
+}
+
+.mb-pj__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.mb-pj__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border-radius: 50%;
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: 700 1.5rem / 1 var(--font-ui);
+}
+
+.mb-pj__view,
+.mb-pj__form {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-inline-size: 0;
+  animation: mb-rise var(--duration-enter) var(--ease-out) both;
+}
+
+.mb-pj__form {
+  display: grid;
+  align-items: start;
+}
+
+.mb-pj__name {
+  margin: 0;
+  min-inline-size: 0;
+  font: 700 1.375rem / 1.2 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 40rem) {
+  .mb-pj__view .mb-btn {
+    margin-inline-start: auto;
+  }
+}
+
+.mb-pj__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mb-pj__saved {
+  margin: 0;
+  min-block-size: 1.25rem;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.mb-pj__saved:not(:empty) {
+  animation: mb-error-rise var(--duration-base) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mb-pj__view,
+  .mb-pj__form,
+  .mb-pj__saved {
+    animation: none;
+  }
+}
