@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:724250e5c0b75571581049176ec9b3ab64e34b57ef75b337c916a83a3fc66598",
+  "pageVersion": "sha256:a3cf3340eaee77fc12dc80aa03b52b00cb7b2600b10366132048f14b2b331c0d",
   "claims": [
     {
       "id": "claim_ef4f404736644b89ae37b4f3e616fbb9",
@@ -196,19 +196,19 @@
     },
     {
       "id": "claim_607f8339d546442ab6879ee4839c6653",
-      "statement": "Only production declares the game-data service, which skips the Next build, runs pnpm data:refresh --schedule on the cron 0 6 * * 3 with a NEVER restart policy, takes the project's database and the web's variables by reference and has no GitHub source; dev returns the project with Postgres and the web alone because its read-only R2 token cannot create media.",
+      "statement": "Only production declares the game-data service, which skips the Next build, runs pnpm data:refresh --schedule on the cron 0 5 * * 3 (Wednesdays at 05:00 UTC, midnight in Colombia) with a NEVER restart policy, takes the project's database and the web's variables by reference and has no GitHub source; dev returns the project with Postgres and the web alone because its read-only R2 token cannot create media.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L124-L167",
-          "version": "repo-lines-v1:sha256:d5ed26bd8692ef075363270ea3a56e8ae5e898b949914ea6bae6659c7a2da056:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MDdiZDRiNGZlOTBkMWZhOTdhNDNlMDNlOWQ3YTAyZGY4MDI1OGY0OTMxNWU5Mzg5OWUxNjIxYmQ1MjlhOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmOGMxYzljZTMzNGQ4NTgxYTExYzgxODE0ZjY2NjliNzdhOTE3Yzg0MDg2OTUwMzc0NTY5OWM2ZTM5MzRkNTIifQ"
+          "resource": "repo://.railway/railway.ts#L126-L171",
+          "version": "repo-lines-v1:sha256:cc34b01013ea9d885a6c5d2bcacc6c6ee50e398d7f20bddcb241b905bb55d4e9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MDdiZDRiNGZlOTBkMWZhOTdhNDNlMDNlOWQ3YTAyZGY4MDI1OGY0OTMxNWU5Mzg5OWUxNjIxYmQ1MjlhOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmOGMxYzljZTMzNGQ4NTgxYTExYzgxODE0ZjY2NjliNzdhOTE3Yzg0MDg2OTUwMzc0NTY5OWM2ZTM5MzRkNTIifQ"
         },
         {
           "resource": "repo://tests/unit/railway-config.test.ts#L149-L157",
-          "version": "repo-lines-v1:sha256:7e44d32811013ce691646923b14520d3223c25533b4594558f10f61c9770f629:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYxNTZhYmQwMGUxMDg5MWNlM2I1YjQ1OTVhYWI2M2RkNzU5ZjBlODgzMTlmMWZiZDFlMTBkMTQ5Mjc0NzFlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIzNTI1ODljMzRkM2M2MDY4NTkzMWI2ZWNjNGQ1MDk5MWE3YzU2YzhmYmEyODk0MTE0NjU3NjkwMjcyY2FjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWIxZDYwZGY3ZmE5ZDE2NzEwZmJkYWEyZjVkNDlkMTU2ZmM0NDRiMzFmYjNiYzI4ZWY5OTIzNWI1NjI2MzllMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzRlNWY1MDcxYzAyNWY0YTk2Y2NmMDBmMzBhODgwNjlkYjMxNTc2M2JjMDFiYmJiMzQ3OThhZDY5NTZkYTc2NSJ9"
+          "version": "repo-lines-v1:sha256:9be3b73ec961bdffc580934809b5eba1546ef713ced3c3ea8282763f744099f7:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGJhNTQ0MjBkMDgzYjc5MDg3YWYzMjExZDlhMmZjZDYwMGNmODc2NmVhODFkYjFkNWE3Y2QxOGE0Yjc5NGMyZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzRkMjAxMjEzYjg2MTk3ZWZhOGQwN2I0MzFmMmUxNjhjMjkxNTg0M2E0MWM0ZmVhZWRlNDdlYjIzZTliMWZjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjNkMmI4OGEwY2IzZjYwZmZlZWI1MGI2NGM1ZjRhM2IzMzIyYWE0MzY3ZWQ5NmQ2ZDAzZGE4M2RhOGQ2OWNhMCJ9"
         },
         {
           "resource": "repo://tests/unit/railway-config.test.ts#L201-L290",
-          "version": "repo-lines-v1:sha256:5fb9f6c2a954c54873a68ee6879bad2dd223177d9a0682478bc87d78d2fa7dc0:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliYWFmNWQ3ZTllNmI5Y2UzNTAzOTNkMzRjMGY2NjgzMWFiOTFlZDAwYTNlMDcyY2Q3ZjFiNTExZGE3NTU4OWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4OTgyOTQ3OThkYTE4ZTE4MWNhNzcxYjhlZWVjYWM4Y2Q1MTU2ZTM0MDk3ZTA5MzY4OTgxODUxNzFhNjYxZjcifQ"
+          "version": "repo-lines-v1:sha256:761b56139264461c2888437b5358e0c82e512d15318b2f3ff12151a0b06c128f:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyZjA3ZDk0NzQ5OWQxNmVkODBiNDZlZGQ1ZGFiNjA5NTBiNDkwNWE2YTg0MTRmY2VhMDhmMzJkMzYxMDU4MjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyYzMxYTAwZjE2OTkyNTE1NzMzODZhNTM1N2RlNTIxM2U3ZDU3NmQwNWJkNzI4NGZiMWM5YTU2OWNlYTcyMGEifQ"
         }
       ]
     },
@@ -313,7 +313,7 @@
       "statement": "Only production declares the db-backup service: the postgres:17 image on a 30 5 * * * cron with a NEVER restart policy, the db-backups volume at /backups and DATABASE_URL by reference, whose start command removes leftover .part files and all but the 13 newest dumps before pg_dump -Fc writes a .part file that is renamed on success and removed by a trap on failure.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L171-L200",
+          "resource": "repo://.railway/railway.ts#L173-L202",
           "version": "repo-lines-v1:sha256:756e6df885d111611b0893e7daae38c7678855271e17c4715f98793420099bef:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhYWQ4MDc1MDc3MGZkOTc0ZmJhMWFjNDgxOTMxODk5NGI0NGRiNjg1NmNhMTQ4NTkyOTViYjVjMjBkNzUwYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MmM5ZjkzZDdmYjNhZjQyYzNmMWQyNmQyNzI1ZjEzZDhkZGM0MzllZGNiNGI2MGFkMjM2MTRkMGZjYTNkMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NTJiNWI5N2M1M2MxOTBjN2Y4ZmJhYjA4ZTRhNzJlNjMzOTdkNjFhNzA3MzZiNDUyYjNjMWRiYTA0ZWM1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUifQ"
         },
         {
@@ -399,7 +399,7 @@
       "statement": "The db-backups volume is declared with sizeMB 5000, the size Railway gave it, because without it every production railway config plan proposed changing it to null.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L179-L181",
+          "resource": "repo://.railway/railway.ts#L181-L183",
           "version": "repo-lines-v1:sha256:2217c2264325f0e29c18f51091b0796f6aa10fcff37b271474d1c3087aeaa820:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzc5ZDNmMDlkMGI0YjRhMjYyMzc2OTI4YmRhZDY5NDE2N2YzZWUxZmJkZTc2MjU3MTZhNmExMTMwNjI1NzdjZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODFmZjk2NGViY2M2MzQ0NmY5ODNjNDRkZjg5NTFlN2YwZGM3YzZlMWQxNDUzNmNjYmM5OGI5ZjM4NTBlMjM5YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjAwMzMwYjlhZmVjYWRhNTJjMmVjMjhmOWRlMWI5OWMyMmVkOTNkZTc1ODQyN2MzY2NjMmIwMDNhYjAxMGZlYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2Y3ZmI4ZjY4MmZhZDE2YmFlOTdjMGNkNzUzM2JkNjNjNzk4OTBhODRmMDU2ZTkyMjliZTBiODA4N2MyZDNlYyJ9"
         },
         {
@@ -421,6 +421,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-08T11:00:21.553Z"
+    "at": "2026-12-11T11:00:37.527Z"
   }
 }

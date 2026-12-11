@@ -1,25 +1,25 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d4bcc1b344eb70f8268ebf19d62402d7cf2100666f4b2e40713be46da48f8005",
+  "pageVersion": "sha256:5354211acc98096969db2aef2e53dd850bc944893fe1ee130f802d237addf222",
   "claims": [
     {
       "id": "claim_3b80b5a81b984d2bad6cd723aaa832bb",
       "statement": "Item relationship fields opt into the picker through itemPickerComponents, which mounts ItemPickButton after the input; quest guide needs and rewards, Dofus guide items, achievement page rewards and checklist need items use it.",
       "evidence": [
         {
-          "resource": "repo://src/collections/AchievementPages.ts#L273-L273",
+          "resource": "repo://src/collections/AchievementPages.ts#L274-L274",
           "version": "repo-lines-v1:sha256:3bba81d250b2fda6f86ebb668d71d678116135ea783f675fe9df85effb718007:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2JiYTgxZDI1MGIyZmRhNmY4NmViYjY2OGQ3MWQ2NzgxMTYxMzVlYTc4M2Y2NzVmZTlkZjg1ZWZmYjcxODAwNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2JiYTgxZDI1MGIyZmRhNmY4NmViYjY2OGQ3MWQ2NzgxMTYxMzVlYTc4M2Y2NzVmZTlkZjg1ZWZmYjcxODAwNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTliOGJkNDE0MzMyNDdlY2IyZjI2OWI3YTE1ZDE3YTRjNjIwZWM2NTQ2NGM0OGE0NzM2ZmE5OTJkNzc0YjRiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDg4NDc2NmI5NjMwYzcwYTNmMmU3ZTc5YWE2ZDI0ZjAxMmJkYWU5MjQ4YmMzYjc5OGJkM2E3NDU2MWVjNDc4MiJ9"
         },
         {
-          "resource": "repo://src/collections/Checklists.ts#L223-L223",
+          "resource": "repo://src/collections/Checklists.ts#L220-L220",
           "version": "repo-lines-v1:sha256:da62ff176a7da742e9e78ef8c32fb18977d1821a10cd6296d99fc7f11e6fe8c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGE2MmZmMTc2YTdkYTc0MmU5ZTc4ZWY4YzMyZmIxODk3N2QxODIxYTEwY2Q2Mjk2ZDk5ZmM3ZjExZTZmZThjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGE2MmZmMTc2YTdkYTc0MmU5ZTc4ZWY4YzMyZmIxODk3N2QxODIxYTEwY2Q2Mjk2ZDk5ZmM3ZjExZTZmZThjMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGYzZWU0MGZhN2QzOThhOGNmZDJmOTE4MWZmYWNmMzYyNjVjM2RhNWU5NTM1NmQ3YjA3NTllZGFkMGUzYTA0NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODg5OGViYWYzNmMwNTUyOGRiYjAxZGY0YTE2ODgwYTRhN2QwZWM2MTI2YzFkYjY2MjU2YzJlOTU4OWE1ODc3YiJ9"
         },
         {
-          "resource": "repo://src/collections/DofusGuides.ts#L79-L79",
+          "resource": "repo://src/collections/DofusGuides.ts#L76-L76",
           "version": "repo-lines-v1:sha256:04b4478e0e1eafee1b2cd6fe6744e79074372e392aa84e4c722d37da24634d4d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDRiNDQ3OGUwZTFlYWZlZTFiMmNkNmZlNjc0NGU3OTA3NDM3MmUzOTJhYTg0ZTRjNzIyZDM3ZGEyNDYzNGQ0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDRiNDQ3OGUwZTFlYWZlZTFiMmNkNmZlNjc0NGU3OTA3NDM3MmUzOTJhYTg0ZTRjNzIyZDM3ZGEyNDYzNGQ0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzc4YTgxMjkwYjc4NWJhNGJlMWYzZDU1NTAwNDRkZjE4NzBjYWMzOTJiYjAzYjkyZDU2Y2RhYmFkYzc1MDlmZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDE2MjNjZDVkODZjOThiZmY2ZDZiZjZmNTUwODAyOGI3NTI2MjI3NTJmNzQ3MzljYjk1Y2M5ZmE1ZWVhY2I4NiJ9"
         },
         {
-          "resource": "repo://src/collections/QuestGuides.ts#L164-L164",
+          "resource": "repo://src/collections/QuestGuides.ts#L162-L162",
           "version": "repo-lines-v1:sha256:f0e6703cb26d33729b919e15cd2a4647332a6d70db85b4c0ead154a9d043bba1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjBlNjcwM2NiMjZkMzM3MjliOTE5ZTE1Y2QyYTQ2NDczMzJhNmQ3MGRiODViNGMwZWFkMTU0YTlkMDQzYmJhMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjBlNjcwM2NiMjZkMzM3MjliOTE5ZTE1Y2QyYTQ2NDczMzJhNmQ3MGRiODViNGMwZWFkMTU0YTlkMDQzYmJhMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZThjYzcxYTNhNzNjN2FiMmY0ZmU5ZGEwOGE3ODlkOGFiYTI5ZjM4OWU1MzkwNWVlMzQ4NTk4MDVkZDIxNDNmOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2RhNjJjMDU2ZmUwN2M1YTU0MzE2MzlhY2ZmZmIxNWRmYWU5MThhYWJiNzU1MDEzMTk1YjVkNjNkYjY3MDU1NSJ9"
         },
         {
@@ -121,7 +121,7 @@
       "statement": "The search and import endpoints are registered in the Payload config next to the other site endpoints.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L122-L131",
+          "resource": "repo://src/payload.config.ts#L129-L138",
           "version": "repo-lines-v1:sha256:b30fbaa8712a2040a610b9ec6e9526e8051b6571e0c7beaf3133b0d7436810a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MWYzNjk5ZmU1MTU4ZTdiMmRmZGFjNDE4N2RlMWMyODViMTBlNDQxNTJjYjkwNGYxYTRkZTNlNjMwZGE3YzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NGQ4YzA3MzQyOTg5MzEwMTU3NmQ4OGQ5OTEyN2U4OWQ2ODkxZDNiMTdlODlkZjAyZWM5YWU3MDcwNWQ4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhZDRhZTk3N2E4ZjJjOWUxZDg5OTA2NjFkZDk4YWQ2OTE5N2Q4YmQxNzYyN2ExYjdmYTdkMjExOGI2MjI3NDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3NWQwZTY5MmJiNzc2NDkwYjNiZDk1OWIwNjg3MDg5N2RkZDM1ZjI0ZTE0OTVjZWVkOWI1NjA0MWIwMTQxY2IifQ"
         }
       ]
@@ -131,8 +131,8 @@
       "statement": "The CSP allows https://api.dofusdb.fr in img-src so the panel can show DofusDB icons of items not yet stored.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/csp.ts#L75-L90",
-          "version": "repo-lines-v1:sha256:795649216b3c41c4394d81f9963a0d3facb5b9cfbd9ab05c358f9fc16e953c87:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YzljNDM0NjBhYjdmNGMzOGQ0NTViZWYzNGVjN2E4ODVhM2FhMzcwNmY4YzY0ZmY0MGJiOGEwYzIxOGVmNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhYjQ4M2FhYTkxMTQ1NzY4YWZlNjI1NjkxYzA3ZmUwOTZiZDA2NTFiNWYyN2IzMWI5ZTkzYjM4MTNlYjc5NzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4OGRiOTFmMjkxMjcwNTU1OGUxNzlhN2JhZTQ4ZTA1NzI1YWQxYzE3ZWZhMzlmMzZiZWNiN2NmNDlkMTFjYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxZjEyMzJiMTczYjkyN2VmYzZlMzVhZTc3NzNjNTMzYTJkNTM3ZmFhNzgzMmNiMDRjNzIyMTFmYjEwNDNmMTUifQ"
+          "resource": "repo://src/lib/site/csp.ts#L75-L102",
+          "version": "repo-lines-v1:sha256:c4f48e56eb0bf5783b2d36e6922f88b336f9c6a8e57354a09da6d9b41bf16aae:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YzljNDM0NjBhYjdmNGMzOGQ0NTViZWYzNGVjN2E4ODVhM2FhMzcwNmY4YzY0ZmY0MGJiOGEwYzIxOGVmNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5ODYyMDU5ZGU1NjU4YzY4N2VjNDZkM2UwMTE4NTJhNDBiODQ3YzI2ZWRhZTQzN2E4ZDZkNzMzNDY1MjcwNGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4OGRiOTFmMjkxMjcwNTU1OGUxNzlhN2JhZTQ4ZTA1NzI1YWQxYzE3ZWZhMzlmMzZiZWNiN2NmNDlkMTFjYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmZDY4MzI3MDg1MDliZTA1ZmU3MDY5ZjhmZThiMzI4NzQ5ZmQwNGE3N2NjZWVhNzEzNGQyZjFkYmVmZWMzYzEifQ"
         }
       ]
     },
@@ -149,6 +149,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-08T11:00:21.553Z"
+    "at": "2026-12-11T11:00:37.527Z"
   }
 }

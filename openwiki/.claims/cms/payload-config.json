@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cf9564f09530145228d10a36cca46ab54ca7dc395875261e237eae8d0b08d6d6",
+  "pageVersion": "sha256:b2479d2530448ec931be8eba8f34b1faf1c13a5b39c6d01e940bbaff3089ae29",
   "claims": [
     {
       "id": "claim_35fde34cdf674edca408fee7ff5d2483",
-      "statement": "src/payload.config.ts configures the admin user collection, the default avatar instead of Gravatar, the import map base directory, the panel branding, dashboard, panel guide, custom menu and accessibility provider, twenty collections in menu order, the DofusGuidesIndex, ChecklistsIndex, SiteSettings, IndexTexts and Navigation globals, the Lexical editor, the health, ready, guide search index, DofusDB values, DofusDB item search and import, game data refresh and panel search endpoints, Spanish-only i18n with overridden strings and localization, PAYLOAD_SECRET, the generated types output file, sharp and the media storage plugin.",
+      "statement": "src/payload.config.ts configures the admin user collection, the default avatar instead of Gravatar, the import map base directory, the panel branding, dashboard, panel guide, members view, custom menu and accessibility provider, twenty collections in menu order, the DofusGuidesIndex, ChecklistsIndex, SiteSettings, IndexTexts and Navigation globals, the Lexical editor, the health, ready, guide search index, DofusDB values, DofusDB item search and import, game data refresh and panel search endpoints, Spanish-only i18n with overridden strings and localization, PAYLOAD_SECRET, the generated types output file, the Postgres adapter with the member account tables, sharp and the media storage plugin.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L50-L177",
-          "version": "repo-lines-v1:sha256:9a69ccb04bf0d81465e38956b263f87cc8118f36424206e6cdc02f0295cbf3c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ODI3ZWU0ZGNjM2NjNDZkOGQ1NDY4NTNiZjVkYTkxYmM4M2VhNzFjYjlhY2VlM2ZlODJkMTlkMTcyYzAzODU0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNWVhYmYzODkxMzIyZDBjMzE1NTQ5NGQ1YmYyNTk0MTE4ZDM1YmEwYmZhZTRkYWQyODM5NDA3MWQ5N2Q5N2FiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/payload.config.ts#L51-L187",
+          "version": "repo-lines-v1:sha256:a5811e18dfcb39a2151fc9c27c12292399149b337f263af2a71a7e9ad0e4a4c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ODI3ZWU0ZGNjM2NjNDZkOGQ1NDY4NTNiZjVkYTkxYmM4M2VhNzFjYjlhY2VlM2ZlODJkMTlkMTcyYzAzODU0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNWVhYmYzODkxMzIyZDBjMzE1NTQ5NGQ1YmYyNTk0MTE4ZDM1YmEwYmZhZTRkYWQyODM5NDA3MWQ5N2Q5N2FiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -27,8 +27,8 @@
       "statement": "The Postgres adapter uses src/migrations as its migration directory, pushes the schema only when shouldPushSchema returns true, and connects with the resolved database URL and a 5 second connection timeout.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L118-L124",
-          "version": "repo-lines-v1:sha256:8f65d30c41d17730377f0d7cafa9e8a71d0feab9c2a01b5a6813ebd6c0a06689:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQxZWNlZmEwODI1MDEzMTQ1ZjA2MGExOGQ1MWQ3ZDU5MTQ0ZjcwODg2ZDc0MGE4OTBmZmIzMjRmMWM3YzYyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmYxMTk2NTk3MTVjMjAwNWU4MDY3N2Q4NjFhMWY3NWZmOTkyMWRhOGZiN2E4NWNlZjFlNzAyY2Q2NTNhMjA5MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODQ4ZDY3NmM2MmM3MDU4NjA0YTViODUwMTg1NzJkOTk5ZWUxOTU3NjZjYTEzZTU1ZjQ5ZWZhYWI1Y2U4ZWYwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTBlZjAwMjY2M2E0M2Q3MzQ1NDAzZDYzMGVlNTEwYzQzNzRkM2QwZTk3YTE4YmE3ZTU5MjdjOWJiYTU1NGI4ZSJ9"
+          "resource": "repo://src/payload.config.ts#L158-L167",
+          "version": "repo-lines-v1:sha256:055b5947548a7fc3a906c2a76999623d82ebd2e6791242ea23d42ed74a0759f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0MWVjZWZhMDgyNTAxMzE0NWYwNjBhMThkNTFkN2Q1OTE0NGY3MDg4NmQ3NDBhODkwZmZiMzI0ZjFjN2M2MjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmMTE5NjU5NzE1YzIwMDVlODA2NzdkODYxYTFmNzVmZjk5MjFkYThmYjdhODVjZWYxZTcwMmNkNjUzYTIwOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0OGQ2NzZjNjJjNzA1ODYwNGE1Yjg1MDE4NTcyZDk5OWVlMTk1NzY2Y2ExM2U1NWY0OWVmYWFiNWNlOGVmMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwZWYwMDI2NjNhNDNkNzM0NTQwM2Q2MzBlZTUxMGM0Mzc0ZDNkMGU5N2ExOGJhN2U1OTI3YzliYmE1NTRiOGUifQ"
         }
       ]
     },
@@ -47,18 +47,18 @@
       "statement": "onInit registers an error listener on the Postgres pool that logs lost idle connections so they do not crash the process.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L160-L168",
-          "version": "repo-lines-v1:sha256:2002952d1c8f05fbda4d34af890e9a4b0d0dbc119c172a8e612a4cb28f77168f:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWUxMmZiZDYxYWQ4ODY3MTMwNzFlNzI3NmE2ZGE3Yzk3YWQxOTBkNmEzYmY3NWVjNTQ4MWMzMDE2ZTBmOTJmZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjEwNWE2NWFmNGM1ZTQxNGFmYzE4ODg5MjA2MWQxMzA0YzMzM2UyOTFjYWU0MjNiNDc5YTkxYTQwZjhkM2RhOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTMyMWU1MGMyYzY0YzgxYzc2ZTc2ZGE3ZTIzY2NhOTNhOTUwMDMyYzIzNjI0NGI4YjExYzE3MDBkMTI3OGRkYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODU4MGI3NjUxOGRhZTk3OWZhZWJkMDIzNjdhMjkyOTJhNTBkOTc2MDkyMjUxYTM4YTZjZTMwODgwYmE0MjgyNSJ9"
+          "resource": "repo://src/payload.config.ts#L180-L184",
+          "version": "repo-lines-v1:sha256:247c8cdb34a564aec8f46e5d878c5367dc8f522090e57099121556e3d55ba685:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDliOGE4NzIwOTQ0NzBlZGNjZGEzMGRmYzY1NWI5ODU0NzYwNTFmMTM0ZmMzNDQxNWM5YzNmYTE5YjJkMDA5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNThkY2M5ZWIxNTcyNDg0OGFkYmZmNDFiODJhYTRiNjBjNDFiNmZlNmU1YTgyZTRjNzc4ODg3YTkyYzE1NWM4YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTI1OGUwNzU3M2MyYzM4MGYxYzhhYWY2ZTkzZTViNmE4N2QzMzc5YTdhNjhmNjI2M2E0MTk0YzFlMDY1MmYzZiJ9"
         }
       ]
     },
     {
       "id": "claim_0788bbcfc16141f2be648685d5c9d452",
-      "statement": "The generated admin import map registers the project's QuestAutofill, SummaryNote, QuestContext, QuestPickButton, DofusDbNote and DofusDbFill components, the panel components from src/components/admin including the validated text fields, GameDataRefresh, ZoneBackgroundButton, TablePaste, PanelNav, the list cells, the achievement route editor, the writing kit and the ItemPickButton item picker, the per-collection previews of the checklist, Dofus guide, metalogro, page, site copy and quest forms, the Lexical rich text field, cell, diff and client feature components including BlocksFeatureClient, Payload's CollectionCards and the S3 client upload handler.",
+      "statement": "The generated admin import map registers the project's QuestAutofill, SummaryNote, QuestContext, QuestPickButton, DofusDbNote and DofusDbFill components, the panel components from src/components/admin including the validated text fields, GameDataRefresh, ZoneBackgroundButton, TablePaste, PanelNav, the list cells, the achievement route editor, the writing kit, the ItemPickButton item picker and the MembersView members view, the per-collection previews of the checklist, Dofus guide, metalogro, page, site copy and quest forms, the Lexical rich text field, cell, diff and client feature components including BlocksFeatureClient, Payload's CollectionCards and the S3 client upload handler.",
       "evidence": [
         {
-          "resource": "repo://src/app/(payload)/admin/importMap.js#L1-L162",
-          "version": "repo-lines-v1:sha256:6b175aa419196046e5d2e441a21a2ce08bf73937069f2117e66a936f38339b1f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjOGJhZThiZjUwODBkZTMzNDdkNWQ1ZTc0NDQzNzk5NmMzZTEzN2VmYzQ3OTZhNGZmMTUzYTY0OTA2ZWQwYjljIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/(payload)/admin/importMap.js#L1-L166",
+          "version": "repo-lines-v1:sha256:b0ac9dd3ce0053a95ba34e59fcdfa8a574444f1afe9ef9c86c86cbb9820cc35c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjOGJhZThiZjUwODBkZTMzNDdkNWQ1ZTc0NDQzNzk5NmMzZTEzN2VmYzQ3OTZhNGZmMTUzYTY0OTA2ZWQwYjljIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -77,8 +77,8 @@
       "statement": "next.config.ts wraps the config with withPayload using devBundleServerPackages false, sets a webpack extensionAlias mapping .js to TypeScript sources, and pins the Turbopack root.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L26-L44",
-          "version": "repo-lines-v1:sha256:9ddf3d9c86916fd18dc8cc4c8021b68d1c21e7b79c561c2f6088e867f5e90c02:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmY2Q2Mzg3NjllZTYyMTNkZjlhMzBhZGUyODIzNTc2ZTVjZjg0M2RlNmVlZWNmNWU5YWY5ZDQyMGZhZDIzOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlYWZlZDAzMmIxNzZjODlhOWVhOWIzNmYzYmY3ZjE4YzNkNWRmMzQwZTFiNDc3ZDIzOTBiNjY0Y2E3MTA4NzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3ZmM2ZWFmY2RlYzA5YzMxM2YxODljNmUwZDM4YWQ1NTBlMmM5ZjY1M2QwMjdmMmU5MDY3NmFlODM1MTFkNjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwNjZiZjUxN2IzMDI2YTRmODA5MzZlNGQ5ZGQ0ZTk4NjM0M2VlZTJmOTU1MTRkNjk3NDM5MjE0MDc3ZGVkYWEifQ"
+          "resource": "repo://next.config.ts#L30-L53",
+          "version": "repo-lines-v1:sha256:0d790b1b2671fd27619e77898e78632d0de8bc4fa403ce1843da9d63be040c18:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmY2Q2Mzg3NjllZTYyMTNkZjlhMzBhZGUyODIzNTc2ZTVjZjg0M2RlNmVlZWNmNWU5YWY5ZDQyMGZhZDIzOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlYWZlZDAzMmIxNzZjODlhOWVhOWIzNmYzYmY3ZjE4YzNkNWRmMzQwZTFiNDc3ZDIzOTBiNjY0Y2E3MTA4NzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyMzU5YzlhNmRkNDY3Nzg1OTI3NWQ2YTZjZDQwNGJiNDQ5MGY2ZjgyZWZkZTliMzRkYTEwZmE4YmVhM2JjZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwNjZiZjUxN2IzMDI2YTRmODA5MzZlNGQ5ZGQ0ZTk4NjM0M2VlZTJmOTU1MTRkNjk3NDM5MjE0MDc3ZGVkYWEifQ"
         }
       ]
     },
@@ -108,11 +108,11 @@
       "evidence": [
         {
           "resource": "repo://src/collections/QuestGuides.ts#L3-L11",
-          "version": "repo-lines-v1:sha256:aa9cff58ed056c6bd6853715fa41303e110df80affff40fb96e82eead9e31a84:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdhNzg0Nzg4ZTE0ODFkZmI0MzU3MGM5MjdhODk4MzgwMGU3MDU3MTFjNWZlMTQyYmI4MGFhMGI2ZWY0NDIzMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWMyMWZhYzEwMmU2NmYwZDdlYWJkY2NiMjI0Y2Y3ODI4NGMwODFhZDYyOTQ5NmZhMGY1M2IxYTZmYTc5Njk2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDI4ZGY2YzBmYTlhMTVjYTZlYTg2MzNlZGQ1MmNiYjk0YjgwZWVkOGZlYWU4NTRkZTZkMzUwODYyNWQzYWI5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzkyYzYwYzFmZTFiNmQ0ZDQ3M2I0Y2I5ZTk1ODQ1MDE4NjUwMWM3NzVkMDVhYTJkZDE0ODE1ODgxMzAyYTM4MSJ9"
+          "version": "repo-lines-v1:sha256:aa9cff58ed056c6bd6853715fa41303e110df80affff40fb96e82eead9e31a84:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdhNzg0Nzg4ZTE0ODFkZmI0MzU3MGM5MjdhODk4MzgwMGU3MDU3MTFjNWZlMTQyYmI4MGFhMGI2ZWY0NDIzMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWMyMWZhYzEwMmU2NmYwZDdlYWJkY2NiMjI0Y2Y3ODI4NGMwODFhZDYyOTQ5NmZhMGY1M2IxYTZmYTc5Njk2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDEwNmRjMjQ0MmQ1NWI0ZDBiZTBhMGEwY2RjMTI1OWZkYTJhNDdjODQzZTE1NzVkYzg2N2M5YmE0MzJlMTI2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmQ2NTJlYmU2NjZjZjM3MzE1MjhjYzZlZTc5YzU1ODFiMDE1OGZiYzBkMGI1MjZkYzlmOTVmYTJiOWE5Mjk3MyJ9"
         },
         {
-          "resource": "repo://src/collections/QuestGuides.ts#L448-L462",
-          "version": "repo-lines-v1:sha256:ee625b80d78fb7b84afcd9188a91be2068edd39a32ec3e3eb6b55d1821caaae6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZWY0ZDE1ODU3OTc0MDc4Y2YzYTBhNDY4M2M4N2Y1ZDMzZjc5YmMyYThjYWViZjk4NTg4NTM1NDJiMmJkNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwOTNkY2UwMmZhM2U1YzBiOGMxYzg2YWM2N2U4NzYzZTNhMjQ5YWFhZDAxZjlhOGVkZTJkNjcyNzE1MGJkNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlZDdhNDE4YTJhMTA4N2VhZWUxYWU2M2Y1MGEwM2FhODRkYTE0YTFiN2ExNTU4N2M0NDNkNTQ3MjRiYTUzZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwNDZkMWNlZThjODA1Y2IxZDA5NjUzNTU1YTA4Y2U5MjQ5ZTVjYzcyNjA3MTE0MDk3Y2RkZTQ1NTgyYjBhNjgifQ"
+          "resource": "repo://src/collections/QuestGuides.ts#L490-L498",
+          "version": "repo-lines-v1:sha256:00ea9211e390f3c8c1a67cd11886a5d78d27b887c8bb62a6a0292cab964c5037:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk1MDA4NWRhYTI1MjBhOWFkOGZkNWY5NTAyYThlY2NlMDUxOWNiYTIzYzZlMDQxMjAyZTRiNmVmODFkMGFmNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjBjNWNiODY3MTMwZjFkZjZkMzkxNGNiNWUyMzYyOGZlZjZkOTM5YzNmNTE2MTk4ZmJlZmQ5YjdmYzhhYWM5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjNmNGY4MjE0NzdiOTBlNDM1MzQxNjg4NGYxYTdiMDcyMjhiMTU5ZjhjNDU4NDhhNWIwOTk2YzFjMzI5NmIyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2YwNjE0YjI1MmY5YjNhMWNmZWJiMGYwM2NlNzc5NjJjMWQ2NTZhYjEzZTg3MWYxMDZiMmZkYzVkNGE1YmRjYyJ9"
         }
       ]
     },
@@ -121,16 +121,16 @@
       "statement": "The quest guide collection references its admin components by path string relative to src with an export suffix: QuestAutofill as the quest field description and SummaryNote, with a summaryField client prop, as the description of each summary field, reward figure and list and the needs items list.",
       "evidence": [
         {
-          "resource": "repo://src/collections/QuestGuides.ts#L256-L271",
-          "version": "repo-lines-v1:sha256:bcfb50dd89ff6a94a9bdb73fe6134a23edf440db45739a7f0dd0e1a66b2bef9e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1ODk1OTRhZTJhMWFhODRhOTA5NjY0NDQ2MjZmYWMwMmYyOGU1Mjc1OGNjNTU0MGM2ZDJhZmYzNGM4NTg2YjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZTYyYjdlMDJkZTRjMWIzYjRjZDdmYWU0YzU4ZDE0NTJlNjFjNzk2Y2MxM2VkMjk4NWE0YTlmNWY0MmNkYTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkYTYyYzA1NmZlMDdjNWE1NDMxNjM5YWNmZmZiMTVkZmFlOTE4YWFiYjc1NTAxMzE5NWI1ZDYzZGI2NzA1NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2YWI1ZTU4ZWI1NzAxNzY2YzEzNzIzOWI2ODRlOTEzMzIwN2Y1Y2U3OWNlYzFkNmU0ZGY2NjgxN2Q0MzU3MjYifQ"
+          "resource": "repo://src/collections/QuestGuides.ts#L102-L126",
+          "version": "repo-lines-v1:sha256:d0529c9235768b79366b08415d4913e049a45b063468123281eca6300ca2d7f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2Y2YwZjdjZjM3YzU1NTllZmM3ZmJiYzFkZWQ3MWM3NWE2Y2NlZTM2YTczODgzNzU2NzExMWI3MDQ4ZTFkMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhM2Y1MTBmNGRmYzI5OTI3Mjc5MGExNzhlZWU3M2Q0YmVmOWRhMjZmYjMyYWFlYmM4NzQ3YmU5NTgyZjM0ODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxOTkyZTkyOGZlMzZmZjE1ZGFhMDYwMDQyZTc5YTE0MWU4OWYwNGQ4OWZiNzMxMDczMGI3NjFjYmQwYmZkMDEifQ"
         },
         {
-          "resource": "repo://src/collections/QuestGuides.ts#L98-L124",
-          "version": "repo-lines-v1:sha256:58c1d97f0f0a9ee6e303f233b639f013ca0fc63c7ed55ec05c26fc45677eee74:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzMDA1YTY3OGY1ZWQ5NTg4NDkxNDVhMjcyZGEzYTE0MjM0MmI5MDJlNmUwOTYxYzcwYjhmMWRkYjYxYTg5MzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1ZGRlZTdhODlkZTkxOTk4YzZiOTQ3N2U1YTAwYzEzNzlhYjBjNGZmN2M2MWZjMWMzOWMwODU1ZjE2YmYwODIifQ"
+          "resource": "repo://src/collections/QuestGuides.ts#L436-L452",
+          "version": "repo-lines-v1:sha256:27ceeb418ec33562ab1e92bc03c5bda1d8c7c1046090facbe47d3073d6cf3314:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5Y2E4OTFiZmY3YWMxZjdjZWFhZTQwZWYwNTEwNjZiZTllZmU0N2I0ZTQyODFlODZjMzE5YmUyYzU1ZWJjZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0NGIxYmU3NWE1ZTk4OGY2OTA1NDIzMDlmNmQ1YmQ0ZTA1NDJjMDJiODhkMmEzODkyMmM1ZWNkMWZhZDRiZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjNzZiNzQyMTU3N2E5YThlZDFlMzZkZTM3NTg3NjI4MThkZTk3OWZlMzczNDgwOTRkN2FiY2M5OWVjNzNhNzcifQ"
         },
         {
-          "resource": "repo://src/payload.config.ts#L46-L50",
-          "version": "repo-lines-v1:sha256:571681340f1b7c82c301a1dbeb3cbd4cdb7168341f0725c5498be1120f106d61:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzZlMTYwNWExYzFjNTNiZGU0OTgzZDhkMDgwYTU0YmI4OWQxMTZlNTM1NWM1MWNmMzgzMTk2MmE4MzYxYzI1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODA3MzQ3YTdiNWQyY2EyZjM1MDQyZDY1MTcxMzJjZTkyNmIxOWZiYTBkZWExM2UxNmI1NTc1NjhiNjZjNDFkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmIwMGQ4MDc2YzBkYmIyOTU0NDY4ZWFhZDgyMTQ2NDAxYTA4MzYwZmVkYTM2MGM2OGUyMDU0MTgxNWQ1ODk1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzYyNWNiOTU3MDNiYzIwMTFjYjE0ODgyZjBiODMyMjY1NzFlZmQxZjU0Y2Y3ZGYwYTZhZjAzYzZmNzY3Njc0NSJ9"
+          "resource": "repo://src/payload.config.ts#L57-L59",
+          "version": "repo-lines-v1:sha256:c625cb95703bc2011cb14882f0b83226571efd1f54cf7df0a6af03c6f7676745:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzA1Y2E0OGY1MzU2MmZjM2M0Y2U1MjFlM2M5ZDEyNDhmZTY0YjQzYjc0OTg5OWQ3ZTQzNjIzMmFhM2U4NTI0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTllNThhMWE0MTI1OGE3ODI0NGJlZmE1MWE3MjY2ODRhMGNkNTgzYzhhZjU1MzhmODZhZWEyM2Y3OTNlZThlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDk2Mjg2MzRhNGYxNGU2MmE2OWQxODAwYzIzYjcyMDYxYTEyNmVmNWNiNjQ2YTUwZWIzODM5ZTJkODg5NGYxNSJ9"
         }
       ]
     },
@@ -157,8 +157,8 @@
       "statement": "The pool's onConnect hook attaches an error listener to every new Postgres client that only logs a lost checked-out connection; the transaction owner receives the failure and the transaction is not retried.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L125-L131",
-          "version": "repo-lines-v1:sha256:c7a31a5f6d090bc1a86058f2ca5c411615fd85f9e3c522550bf2afe29b8898c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ2YTdhYjlhOWNlMDZkNjY4NTBjNTk3Y2ZkOGIyNWRmZWRjNzdmYWNmZGUxYzA3ZjZlYmIyN2FkNmYwMTUxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjliMTk4MmU4ZGQ3NDgxMTgxNDZiMzlhMmQwMDYyZjQwODFlMzQ3NzliODY3NWMyMzRjNGZiMTI0ZGMzOTM5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU4MDhiY2ZjZTU0OGIxYTkwODgzOWQzNjdlYmNkZGRhNWM2NDEzZjRjMDJhZWU2MjJlY2RmNmUyMmJlZmQwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTMyMWU1MGMyYzY0YzgxYzc2ZTc2ZGE3ZTIzY2NhOTNhOTUwMDMyYzIzNjI0NGI4YjExYzE3MDBkMTI3OGRkYyJ9"
+          "resource": "repo://src/payload.config.ts#L168-L175",
+          "version": "repo-lines-v1:sha256:46c713f1c25885edcc8019021498aba8c91ac003e0b70fc36f2c51e50e03155f:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ2YTdhYjlhOWNlMDZkNjY4NTBjNTk3Y2ZkOGIyNWRmZWRjNzdmYWNmZGUxYzA3ZjZlYmIyN2FkNmYwMTUxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjk3OGUyNTAzYjhjZjM3YTA2ZjdkNmYwYTNhNmI2ZmUzNTY5MWZiY2FiNTBiODc3NWNhYjZmYWJjNzFjNTkyYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU4MDhiY2ZjZTU0OGIxYTkwODgzOWQzNjdlYmNkZGRhNWM2NDEzZjRjMDJhZWU2MjJlY2RmNmUyMmJlZmQwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjk5NTJjMThmZjAyNjg3OTUyNmJiMDVlYWViMDFjZTZjZDNkZmU2OGIxNjExZGZlMWVjZjc1NmQ5NzU4MWE5ZCJ9"
         }
       ]
     },
@@ -181,18 +181,18 @@
           "version": "repo-lines-v1:sha256:57ed1aa580efc80a2d75e03c39012176394cf3c4ceadaab67d1da510b8dfc7c8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyOTY2ZTQwMzgwYTUyZWY5MTA3YzZiYWFlZDJiMDM4ZWE3Y2VhYWU5ZTJjOTMzNGVkNjQwM2I0ODY1OWRlYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/payload.config.ts#L45-L60",
+          "resource": "repo://src/payload.config.ts#L60-L75",
           "version": "repo-lines-v1:sha256:2bb2585d63c109b0347b595cb7d4e21da4bebdb6cccf73bd0e4c362b5be40192:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmMTFhOGY0YTQzNDM5Y2IzOTczMGMwZWUzMzkxY2IxNjgyMDM4NjY1NmQ3ZWQ1YmExYjc3M2Y5NDNiODVjOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZWNjNTc5YzM5MzRmOGNmMmQ3ZTM3NTQxOTc1MTY0MjVmYzNiNDMzMTg3Yzg0Yzc4ZmYwZWVhMDY3NmMzMzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MjVjYjk1NzAzYmMyMDExY2IxNDg4MmYwYjgzMjI2NTcxZWZkMWY1NGNmN2RmMGE2YWYwM2M2Zjc2NzY3NDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlMTcwN2Q3YTJhZDE4NGM2YjhhYmRjZWIwMmNiY2E5YWVhNDM3OTc1MDk5MDIyOTdjOGIyOTM5YTlkZmQ5NjUifQ"
         }
       ]
     },
     {
       "id": "claim_11ec64e25d794c608d976238a863d1ed",
-      "statement": "The admin components config replaces the dashboard view with Dashboard, adds the PanelGuide view at /guia, replaces Payload's side menu with PanelNav, and mounts PanelA11y as a provider.",
+      "statement": "The admin components config replaces the dashboard view with Dashboard, adds the PanelGuide view at /guia and the admin-only MembersView at /miembros, replaces Payload's side menu with PanelNav, and mounts PanelA11y as a provider.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L70-L81",
-          "version": "repo-lines-v1:sha256:ea66a895c500d6ddbba8a53e2a3f9e67a3c992d540624d9430cec237e01d1315:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZWNjNTc5YzM5MzRmOGNmMmQ3ZTM3NTQxOTc1MTY0MjVmYzNiNDMzMTg3Yzg0Yzc4ZmYwZWVhMDY3NmMzMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmMGZhZjRhOWRlNGRiZmU1MDVjM2UwYWMxMGM1NDA2MGNjMGUzNWZkYjQ3ZDA4ZDE3YTZkYWRjZDEyOTQ0NjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmM2Y2YThjYTFkMzYwMGRhM2I0MWU0OTA2NTU2YzI5MWM0MWNmOGNlMzgzZWVjZTNhYjZmOWI5NmRjMDdhZTQifQ"
+          "resource": "repo://src/payload.config.ts#L76-L91",
+          "version": "repo-lines-v1:sha256:879f394eefa42af8bfd6bc90db43f7ef7f417d47251476c100defd898ab2770c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyN2EyZDcyZTdlZDkzNTVlMWE0Y2RjMjdlZTFjNTE1ODkxODIzNmQyYTM0OWNhMDMxMGEzNzE0NzEwNDExNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2ZTM3MTEyMDRlZTEyMDM1ZGJhNWZhYTI2MTQxODEzZTU3Yjg2YTQzNDg5NTQ0ZGQ5NDdmNDBlN2E3ODJlNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NGMxMmE4ODIxZTQ2NWZiMjkzMjQxM2I3MWQ4ZWQ1YmNjYjFmZDQ2YzM3YzBiMGUyNmRiYzg5YjQyNTMzMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5MTVjOGU5NmQ5NDRmNDdlYzVlNjBjYjU4NTY0NDhjZTM1ZWJmNjJhZjlkYjU2YTFkMjQ5MzVlMGYxY2E2NWEifQ"
         }
       ]
     },
@@ -211,12 +211,12 @@
       "statement": "pnpm-workspace.yaml applies patches/payload@3.92.1.patch to Payload through patchedDependencies, so Payload's createImageSizes skips AVIF sizes for animated GIF, WebP or TIFF uploads with more than one frame.",
       "evidence": [
         {
-          "resource": "repo://patches/payload%403.92.1.patch#L1-L18",
-          "version": "repo-lines-v1:sha256:f6f4027994dba9c5f173d99d4e60e02b3784d602732f08898c203cd536fa910c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiYmFlZWQ3MGU4YjRjNDUyODk2ZmQ5OGY4ODIxMGIzMDg3NWNkNzU0NThmZWRkMjYxZjY3MzM1NDVjNzVkNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjZjA3NDg2Y2FlNmI5NThlYWFlMTdiM2NmYzQyNmVlNGU0NzEyNDY2MTJiODA4YjNlYmFhYTQ3MDczNGVhOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://patches/payload%403.92.1.patch#L27-L44",
+          "version": "repo-lines-v1:sha256:f6f4027994dba9c5f173d99d4e60e02b3784d602732f08898c203cd536fa910c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiYmFlZWQ3MGU4YjRjNDUyODk2ZmQ5OGY4ODIxMGIzMDg3NWNkNzU0NThmZWRkMjYxZjY3MzM1NDVjNzVkNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjZjA3NDg2Y2FlNmI5NThlYWFlMTdiM2NmYzQyNmVlNGU0NzEyNDY2MTJiODA4YjNlYmFhYTQ3MDczNGVhOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5ZjA4MmZjMWY1MzQ3MjNkOTEzZjU3ZTFlMWRiYWM1ZGVlOWI3ZTVkNTBlZDI0NWZhOTIxMzljNDI2MDE4Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllM2E2NTMyYjdjY2NkYmQyZWIzZGU2ZWUzZTYwYzdkNzMyMjczMmIyMGVhYTk5MWIwZTNiMzRjODcwZDcyYTEifQ"
         },
         {
-          "resource": "repo://pnpm-workspace.yaml#L26-L30",
-          "version": "repo-lines-v1:sha256:61ab84ae394c65c236391cab1379764ed71e458b858753e4bf274355140d0e4c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODIzMjEyNzZjMzE1MDM0ZWI5NTEyY2UwMTg4OWU3MjU3NzI4YzdlODNkNGUzMDE0Yzg5Y2Y0ODJiOTkzNjYxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjU4ZjhiZDVjNmFjNjdkY2VmNTEyOTFiMTM3ZWExYTQ5MjYwZTE1Nzk0MmMwOWNhNDY1ZDFmYjI5MDc0NjVlNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDIxMWUwNzlkMTNmMGZlZWIwMWUxZDQ4OGNmNDYxODVmMzhhYzU1ZTUwMGJmMGI3OWI5ODE4NTJiMzljZTAxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "resource": "repo://pnpm-workspace.yaml#L26-L34",
+          "version": "repo-lines-v1:sha256:c1fa33348ecc6f6406614ae49b4cc7fb455f17ba2c5da95ba6f88e58ec5ab7d5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODIzMjEyNzZjMzE1MDM0ZWI5NTEyY2UwMTg4OWU3MjU3NzI4YzdlODNkNGUzMDE0Yzg5Y2Y0ODJiOTkzNjYxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjU4ZjhiZDVjNmFjNjdkY2VmNTEyOTFiMTM3ZWExYTQ5MjYwZTE1Nzk0MmMwOWNhNDY1ZDFmYjI5MDc0NjVlNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDIxMWUwNzlkMTNmMGZlZWIwMWUxZDQ4OGNmNDYxODVmMzhhYzU1ZTUwMGJmMGI3OWI5ODE4NTJiMzljZTAxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
     },
@@ -239,10 +239,60 @@
           "version": "repo-lines-v1:sha256:fe7d3f2f5c8e76f44a0bb0661ffcf47ed7f1bb4ca60335950c52d39e9bfe072a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5MjNhNjFiY2NkMDNlNWEzMTBmZmZiYjUyM2E3NTI2MzJlNzZjZjQwZDRhMGY5YWMzYWFlNmY2NGZlZDBmOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1ODQ4ZmIxNWE0ZTY0MzFmNTBiY2MxNGNmYjZlZjIxYWI5ZjUxMjM3NmFjODVlNWQ4OTY0M2RkZGJjZDVjNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyYzUyODE0NDY4MWEyMjRlOTEyOTFlYjU5YzVlMzcxY2M3YWZhYmYzMWYxYWY3MmFlNzg1NGYxOGFlYWIzZWUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_75e8f6becae54093820cd2f4ef273733",
+      "statement": "The Payload patch also indexes form keys once per form state for getSiblingData and getDataByPath and adds rowLabelData, and the @payloadcms/ui patch caches getData() per form state, makes each array row label read only its own row, and mounts a collapsed array row's fields only after it was opened once; both are registered in patchedDependencies and pinned by unit tests.",
+      "evidence": [
+        {
+          "resource": "repo://patches/%40payloadcms__ui%403.92.1.patch",
+          "version": "repo-file-v1:sha256:aa57d61531dc78db51b4912fed623c8bc79ddf47f9b33a81d35327ca463ea5f2"
+        },
+        {
+          "resource": "repo://patches/payload%403.92.1.patch#L45-L195",
+          "version": "repo-lines-v1:sha256:b2db75bd4c6cf4ee5fa643f82d449e53d598ceb81375947469a7ac75bd29937e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1ZmE0NGQ3YWQ1ZTJlOGZkYjAxOGYyMGVjYTlhOTQ2Zjc0NzAzMGViYmY0OTAzZTViZGI3ODRlZWQ0ZjM4YjBjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5ZGY2NTk4MjMyNjU5YjkxZmQwN2FmN2M4NTE4YzkyZDY0MzhiYjU2MDI4NTMwNDBiNWQxYWY4Njc5OTg4Y2ZjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNzI1MzA1NDllYjQxYzQ0YWUwOTlhYzJhMjE0NDA2NGI2YzFjOTdkZjE3YTc1NDZjODk2ODYyYzEyZTE0MjJmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://pnpm-workspace.yaml#L26-L34",
+          "version": "repo-lines-v1:sha256:c1fa33348ecc6f6406614ae49b4cc7fb455f17ba2c5da95ba6f88e58ec5ab7d5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODIzMjEyNzZjMzE1MDM0ZWI5NTEyY2UwMTg4OWU3MjU3NzI4YzdlODNkNGUzMDE0Yzg5Y2Y0ODJiOTkzNjYxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjU4ZjhiZDVjNmFjNjdkY2VmNTEyOTFiMTM3ZWExYTQ5MjYwZTE1Nzk0MmMwOWNhNDY1ZDFmYjI5MDc0NjVlNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDIxMWUwNzlkMTNmMGZlZWIwMWUxZDQ4OGNmNDYxODVmMzhhYzU1ZTUwMGJmMGI3OWI5ODE4NTJiMzljZTAxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://tests/unit/payload-form-helpers-patch.test.ts",
+          "version": "repo-file-v1:sha256:73508e06b5e60ff1afdfa9e61ac13644cbca2f488e6e3eea3587c3b74e61692f"
+        },
+        {
+          "resource": "repo://tests/unit/payload-ui-getdata-patch.test.ts",
+          "version": "repo-file-v1:sha256:48784d5ac388b10ea299a4c0e363e808bc5edcd17efe38edd784454a7e68e03a"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e68445c559d4d55a08bca9edc5d4c0a",
+      "statement": "The Postgres adapter's afterSchemaInit adds the member account tables from src/lib/members/schema.ts, which are not Payload collections, so the dev push and migrations know them.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/schema.ts",
+          "version": "repo-file-v1:sha256:e66baf7e55dfae4efd7946ad1e75aee43dc0fb9f640b6e5c1d819a6323436421"
+        },
+        {
+          "resource": "repo://src/payload.config.ts#L161-L163",
+          "version": "repo-lines-v1:sha256:fd2128c605f2e77bfaeed6f4f4ec68ed0d19de7e7c2eed35f270ee5d89f3d099:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODEwNTE4MGJjMGQ5MTI2ZTczYTI0YjAyYmExNzYzYTM4YjI3YzYxYThhMGYzMDE1YmVmYjdhM2M4YTYzZWZjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjFjZjZiNDRlMGY5ZTljMjk3NDAyNDM1NmI3OTMwYjVkNjEyMTg5YzRkZDEzZTMyMjQ4MTMwODlmMDY4Yzk5MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzk0YmM5MzcwYjFiNGMxZjI0ZTNmMzBlZjkyMjYxYTAyZTEwNDZlYjk2NmQ3NjhhMDEyMTgzZjc3ZTEyZjBkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWYxYzk5ZjhiNzBhNWRlNTkxZmMyZGUwYjhiZDcwM2ZjNmUyNWYyM2RlOTQ0NjlhZGE0ZDAwNjQ0ODQ3ZjIzZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f003e54faa694c03a4b01a4390a6dba2",
+      "statement": "next.config.ts raises the Server Action body limit to 10 MB because the panel saves each document with a Server Action and a long checklist exceeds Next's 1 MB default.",
+      "evidence": [
+        {
+          "resource": "repo://next.config.ts#L44-L48",
+          "version": "repo-lines-v1:sha256:bcb0299380a1588427aa6a208ada825718cba32c1dfb52a8bdec20dacb6bbbbc:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGMwZjE0NGI4Nzk3MGQ1NTMxMWU1MjNhY2EzN2NlZGQxMGUxNWM1ODg2ZmZiNzdhZmY2Y2YxMDgxNTg2NzA1YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjcwNmQ5Mjk0ZGY0NzMzMTM3OWJmNTdjZTU0ZWUyZjNlNjVjYzBlOWM4NmVlYTE3OWRjNWU5MWYyMTVlNzRhZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzEyOWU3MTU2NzZjNjQwMWNhYTA3MzA0MGNmOGExNDlkYzUzNDQyNTU3YjQwNGFhYjA0ZTA4OTBkZTE2MWE0MyJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-08T11:00:21.553Z"
+    "at": "2026-12-11T11:00:37.527Z"
   }
 }

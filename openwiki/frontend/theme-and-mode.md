@@ -34,10 +34,10 @@ sources:
     resource: repo://tests/unit/theme-picker.test.tsx
   - id: openwiki-source-ca22a46c7864184d49dc01b8
     resource: repo://tests/unit/theme.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-03T11:00:26.677Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Theme and mode
@@ -72,9 +72,10 @@ The proxy's 410 page is not rendered by Next, so it does read both cookies, with
 - It first sets `data-js` on `<html>`: JavaScript is running, so the guide's rewards bag starts closed from the first paint (without JavaScript its list shows open). See [Design system components](design-system-components.md#the-client-island-pageenhancements).
 - For the mode and the theme in turn, `pick` takes a valid cookie; without one it reads `localStorage` under the same key (`ta-mode`, `ta-theme`), takes a valid value and writes it back to the cookie. The script then sets `data-mode` (the value or `dark`) and, when it found one, `data-theme`. `localStorage` access sits in `try/catch`, so strict private browsing does not break the page.
 - The theme pattern lists only the free themes, now all five, so an unknown value is ignored and the server's theme (Amakna) stays.
+- Last, it reads the home notice the visitor closed from `localStorage` (`ta-web:notice-closed`, `NOTICE_CLOSED_KEY` from `src/lib/site-copy/notice-key.ts`) and, when the value is a plain lowercase id, sets `data-notice-closed` on `<html>`; the rule rendered with the notice then hides it before paint (see [Home page](home-page.md#torres-notice)). A throwing `localStorage` is ignored here too.
 - It does not touch `<meta name="theme-color">`: React compares the head's metas on hydration and, if the script changed one, would add a second. `ModeToggle` updates it on mount.
 
-Because the script may change `data-mode`, `data-theme` and add `data-js` before React hydrates, `<html>` carries `suppressHydrationWarning`.
+Because the script may change `data-mode`, `data-theme` and add `data-js` or `data-notice-closed` before React hydrates, `<html>` carries `suppressHydrationWarning`.
 
 ## Theme picker
 
@@ -111,7 +112,7 @@ Copy and asset paths live in `src/components/mode-toggle/strings.ts`; styles and
 ## Tests
 
 - `tests/unit/theme.test.ts`: mode fallback; Amakna for a visitor without a saved theme; the free themes Amakna, Arcano, Bonta, Brâkmar and Ocre in that order; a saved Ocre given to anyone like the other free themes; unknown themes ignored; both cookies kept a year for the whole site.
-- `tests/unit/mode-script.test.ts`: `data-js` set before first paint; for the mode, the cookie respected, `localStorage` recovered and written back to the cookie, dark default, unknown values ignored and a throwing `localStorage` tolerated; for the theme, a free theme's cookie respected, `localStorage` recovered and written back, Amakna left without either, an unknown theme never applied, and a throwing `localStorage` tolerated.
+- `tests/unit/mode-script.test.ts`: `data-js` set before first paint; for the mode, the cookie respected, `localStorage` recovered and written back to the cookie, dark default, unknown values ignored and a throwing `localStorage` tolerated; for the theme, a free theme's cookie respected, `localStorage` recovered and written back, Amakna left without either, an unknown theme never applied, and a throwing `localStorage` tolerated; for the closed home notice, its id marked, nothing marked without one or with an odd value, and a throwing `localStorage` tolerated.
 - `tests/unit/theme-picker.test.tsx`: a menu button named after the current theme; the five free themes in order with the current one checked; each swatch carrying its theme and the current mode; the emblem's hat; the menu closed at first; every theme named, Ocre included; server markup, not an island; the header island loading `picker-ui` only with `import()`.
 - `tests/unit/theme-color.test.ts`: `BAR_COLORS` equal to each theme and mode's `--t-bar`, and `themeViewport`.
 - `tests/unit/mode-toggle-strings.test.ts`: accessible name, egg per mode, `srcset` format, title text.

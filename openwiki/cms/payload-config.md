@@ -8,6 +8,8 @@ sources:
     resource: repo://.gga
   - id: openwiki-source-50a18d054b596a7ed0eeffb0
     resource: repo://next.config.ts
+  - id: openwiki-source-b1bc2291357c00cbd2100149
+    resource: repo://patches/%40payloadcms__ui%403.92.1.patch
   - id: openwiki-source-1f1fccc1624794a21587226f
     resource: repo://patches/payload%403.92.1.patch
   - id: openwiki-source-40275cb92c3610938f16ade3
@@ -36,16 +38,22 @@ sources:
     resource: repo://src/lib/db/database-url.ts
   - id: openwiki-source-47a80445306e82d0ef444872
     resource: repo://src/lib/media/storage.ts
+  - id: openwiki-source-0d30456024aefaadb609beee
+    resource: repo://src/lib/members/schema.ts
   - id: openwiki-source-dfda0f9810a7fbac89e48a40
     resource: repo://src/payload-types.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
+  - id: openwiki-source-db40b679c6b9755b69868403
+    resource: repo://tests/unit/payload-form-helpers-patch.test.ts
+  - id: openwiki-source-b2dea06d8f69ff5cef208cc9
+    resource: repo://tests/unit/payload-ui-getdata-patch.test.ts
   - id: openwiki-source-98d5ddb014a0fd4d678f6f2a
     resource: repo://tsconfig.json
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Payload CMS configuration
@@ -60,7 +68,7 @@ Payload 3 runs inside the Next.js process. There is one config, `src/payload.con
 | `admin.avatar` | `'default'` | No Gravatar: Payload would otherwise ask gravatar.com for each account's avatar by the hash of its email |
 | `admin.importMap.baseDir` | `src/` | Where `generate:importmap` resolves admin components |
 | `admin.dateFormat`, `admin.meta` | Spanish date format, title suffix and the site's icons | The panel carries Torrente Arcano's name and icons, not Payload's |
-| `admin.components` | `graphics.Logo`, `graphics.Icon` and `beforeLogin` from `PanelBrand`; `views.dashboard` (`Dashboard`) and `views.panelGuide` (`PanelGuide` at `/guia`); `Nav` (`PanelNav`, the menu by task with the panel search, which replaces Payload's side menu and links the panel guide in its footer); `providers` (`PanelA11y`) | The emblem and a login welcome instead of Payload's logo, the «Pendiente» dashboard instead of the collection grid, the panel guide linked after the menu, and accessible names for Payload's controls. See [Admin panel](admin-panel.md) and [Panel dashboard and editing aids](panel-editing-aids.md) |
+| `admin.components` | `graphics.Logo`, `graphics.Icon` and `beforeLogin` from `PanelBrand`; `views.dashboard` (`Dashboard`) and `views.panelGuide` (`PanelGuide` at `/guia`) and `views.members` (`MembersView` at `/miembros`, «Premium de la beta», admins only; see [Premium entitlements and billing](../members/premium-and-billing.md)); `Nav` (`PanelNav`, the menu by task with the panel search, which replaces Payload's side menu and links the panel guide in its footer); `providers` (`PanelA11y`) | The emblem and a login welcome instead of Payload's logo, the «Pendiente» dashboard instead of the collection grid, the panel guide linked after the menu, and accessible names for Payload's controls. See [Admin panel](admin-panel.md) and [Panel dashboard and editing aids](panel-editing-aids.md) |
 | `collections` | `withPanelDescriptions([QuestGuides, AchievementPages, AchievementGroups, DofusGuides, Checklists, Pages, ClassPages, DungeonPages, Media, Quests, Items, Monsters, Dungeons, Npcs, SubAreas, AchievementCategories, Achievements, GameDataRefreshes, Redirects, Users])` | One file per collection in `src/collections/`; `withPanelDescriptions` adds each collection's one-line description above its list. The order is the panel menu's: Torre's content first, then images, the DofusDB game data with its refresh log, the redirects and the panel accounts; each collection names its menu group in `admin.group`. See [Collections and access](collections.md) |
 | `globals` | `[DofusGuidesIndex, ChecklistsIndex, SiteSettings, IndexTexts, Navigation]` | One file per global in `src/globals/`: the intro of the `/guias-dofus` index, the «???» teaser poster of `/checklists`, «Ajustes del sitio» (footer, social links, share defaults) «Portada e índices» (home and index titles, leads and SEO) and «Navegación» (the menu sections and the featured Dofus). See [Dofus guides index and menu](../dofus-guides/dofus-guides-index.md), [Checklists index](../checklists/checklists-index.md) and [Site settings and index texts](site-copy.md) |
 | `editor` | `lexicalEditor()` with the panel's Spanish placeholder | Default rich text editor; the guide body blocks use it (see [Guide body blocks](blocks.md)). Achievement page prose uses `proseEditor`, the same editor plus a YouTube block |
@@ -71,7 +79,7 @@ Payload 3 runs inside the Next.js process. There is one config, `src/payload.con
 | `typescript.outputFile` | `src/payload-types.ts` | Generated types, committed |
 | `db` | `postgresAdapter` | See below |
 | `onInit` | Pool error listener | See below |
-| `sharp` | `sharp` | Reads image dimensions and generates the image sizes on upload. A pnpm patch (`patches/payload@3.92.1.patch`, listed under `patchedDependencies` in `pnpm-workspace.yaml`) makes Payload skip the AVIF sizes of an animated GIF, WebP or TIFF; see [Media storage](../media/storage.md) |
+| `sharp` | `sharp` | Reads image dimensions and generates the image sizes on upload. A pnpm patch (`patches/payload@3.92.1.patch`, listed under `patchedDependencies` in `pnpm-workspace.yaml`; see [Patches to Payload](#patches-to-payload)) makes Payload skip the AVIF sizes of an animated GIF, WebP or TIFF; see [Media storage](../media/storage.md) |
 | `plugins` | `[mediaStorage()]` | The S3/R2 storage adapter for `media` |
 
 ### Database adapter
@@ -79,12 +87,22 @@ Payload 3 runs inside the Next.js process. There is one config, `src/payload.con
 The Postgres adapter takes its migration directory (`src/migrations`), whether to push the schema, and pool options from two resolver functions:
 
 - `push: shouldPushSchema(process.env)` is true only when `NODE_ENV` is `development`, which means only under `next dev`. Payload would otherwise push by default whenever `NODE_ENV` is not `production`, including when it is unset.
+- `afterSchemaInit: [withMemberTables]` adds the member account tables (`src/lib/members/schema.ts`), which are not Payload collections, to the Drizzle schema so the dev push and the migrations know them (see [Member accounts and sign-in](../members/accounts-and-auth.md)).
 - `pool.connectionString: resolveDatabaseUrl(process.env)`, with `connectionTimeoutMillis: 5000` so acquiring a connection never waits forever on a stuck database.
 - `pool.onConnect` attaches an `error` listener to every new client. While Drizzle has a client checked out, `pg` removes the pool's own listener from it, so without this one a connection lost mid-transaction would crash the process. The listener only logs (`Conexión de Postgres prestada perdida`); the code that owns the transaction gets the failure, nothing retries the transaction, and `pg` discards the dead client when it is released.
 
 `onInit` attaches an `error` listener to the `pg` pool. An idle connection can drop (a database restart or a network cut); without the listener, an error on an idle client would crash the Node process. With it, the error is logged (`Conexión de Postgres perdida en el pool`) and the pool replaces the client.
 
 Details are in [Database and migrations](../data/database.md).
+
+### Patches to Payload
+
+Two pnpm patches, registered under `patchedDependencies` in `pnpm-workspace.yaml`, change Payload 3.92.1. `pnpm install` fails when a patch no longer applies after an upgrade; redo it with `pnpm patch <package>@<version>`, or drop it if Payload fixed the problem.
+
+- `patches/payload@3.92.1.patch` makes `createImageSizes` skip the AVIF sizes of an animated upload (see [Media storage](../media/storage.md)). It also makes `getSiblingData` and `getDataByPath` index the form keys once per form state (`formFieldKeys`) instead of scanning every key on each call, and adds `rowLabelData` to `payload/shared`, which returns the same object while none of a row's fields changed.
+- `patches/@payloadcms__ui@3.92.1.patch` caches the form's `getData()` per form state, makes each array row label (`RowLabelProvider`) read only its own row through `useFormFields` and `rowLabelData`, and makes `ArrayRow` mount a collapsed row's fields only after the row was opened once. The client bundle is minified, so each hunk there is one long line.
+
+Payload's form reducer returns a new state object on every change and never mutates the old one, so the state object works as the cache key. Together with the project's `perFormState` selectors (see [Panel editing aids](panel-editing-aids.md)), this took a 200-step checklist (about 18,000 form fields) from minutes to open a step to about a second. Client-side validation now runs only for rows that were opened; the server still validates everything on save. `tests/unit/payload-form-helpers-patch.test.ts` compares the patched helpers with a copy of the original code, and `tests/unit/payload-ui-getdata-patch.test.ts` fails if an upgrade drops the ui patch.
 
 ### Storage plugin
 
@@ -120,7 +138,7 @@ The quest guide components are client components (`'use client'`) that read the 
 
 ## Next.js integration
 
-`next.config.ts` wraps the Next config with `withPayload(nextConfig, { devBundleServerPackages: false })`, then with Sentry's `withSentryConfig`. It also sets a webpack `extensionAlias` so `.js` imports resolve to `.ts`/`.tsx` sources, and pins the Turbopack root to the repo directory. It also reads `distDir` from `NEXT_DIST_DIR` and adds the `Cache-Control` header of `/img/*` (see [Request pipeline](../architecture/request-pipeline.md#build-level-settings-that-affect-requests)).
+`next.config.ts` wraps the Next config with `withPayload(nextConfig, { devBundleServerPackages: false })`, then with Sentry's `withSentryConfig`. It also sets a webpack `extensionAlias` so `.js` imports resolve to `.ts`/`.tsx` sources, and pins the Turbopack root to the repo directory. `experimental.serverActions.bodySizeLimit` is `10mb`: the panel saves each document with a Server Action, and a long checklist goes past Next's 1 MB default. It also reads `distDir` from `NEXT_DIST_DIR` and adds the `Cache-Control` header of `/img/*` (see [Request pipeline](../architecture/request-pipeline.md#build-level-settings-that-affect-requests)).
 
 ## Extending the CMS
 

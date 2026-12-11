@@ -10,6 +10,8 @@ sources:
     resource: repo://src/collections/DofusGuides.ts
   - id: openwiki-source-eec436a9dcb7734a62bf153f
     resource: repo://src/collections/editorial-access.ts
+  - id: openwiki-source-2de0435ed289d1d9851c5592
+    resource: repo://src/collections/public-change.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
   - id: openwiki-source-a93f1ff2ed8916a30885274d
@@ -42,10 +44,10 @@ sources:
     resource: repo://tests/unit/dofus-guides-index-global.test.ts
   - id: openwiki-source-bf9fb1ff7357ca38b1ad1283
     resource: repo://tests/unit/revalidate-guides.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Dofus guide data model
@@ -144,17 +146,19 @@ Dofus guides share `/<slug>` with quest guides, achievement pages, metalogros, c
 
 ## Cache and revalidation
 
-Every reader of Dofus guide data caches it under the `dofus-guides` tag for a day (`DOFUS_GUIDES_TAG`, and `DOFUS_GUIDES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`, in `src/lib/dofus-guides/cache.ts`): the guide pages, the index and the header menu. The hooks in `src/collections/revalidate-guides.ts` expire it whenever something a Dofus guide shows changes:
+Dofus guide data is cached for a day (`DOFUS_GUIDES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`, in `src/lib/dofus-guides/cache.ts`) under two kinds of tag. The `dofus-guides` collection tag (`DOFUS_GUIDES_TAG`) marks the lists every page reads: the header menu, the index, the counts and search. Each guide page's own read carries `docTag('dofus-guides', slug)` and `dataTag('dofus-guides')` (`src/lib/site/doc-tag.ts`). The hooks in `src/collections/revalidate-guides.ts` expire only what a save changed for a visitor (see [Cache revalidation](../architecture/cache-revalidation.md)):
 
 | Saved or deleted | Tags expired |
 |---|---|
-| A Dofus guide | `dofus-guides`, `guide-pages` (every page's menu links the published Dofus) and `checklists` (a checklist takes its egg, color and breadcrumb from its Dofus guide) |
-| The index global | `dofus-guides` |
-| A quest guide or a Media file | `guide-pages`, `achievement-pages`, `dofus-guides` and `checklists` |
-| An achievement page or a metalogro | `achievement-pages`, `guide-pages`, `dofus-guides` and `checklists` |
-| A checklist | `checklists` and `dofus-guides` (a Dofus guide links its checklist once it is published) |
+| A Dofus guide, only its own fields (intro, body, outro, rewards, prerequisites, video, poster, Squarespace URL, import snapshot, content date) | Its own page's `docTag` and the sitemap |
+| A Dofus guide, any other published change | `dataTag('dofus-guides')`, `dataTag('checklists')` (a checklist takes its egg, color and breadcrumb from its Dofus guide) and the sitemap; also the `dofus-guides` and `checklists` list tags when a field the lists read changes (`DOFUS_LIST_FIELDS`: status, name, slug, state, order, level, tag, color, aliases, Dofus, egg, parts…) |
+| The index global | `revalidateDofusGuides`: the `dofus-guides` list tag and data tag |
+| A quest guide | `dataTag('dofus-guides')` among others, and the `dofus-guides` list tag when its title, slug, quest, level or status changes |
+| An achievement page | `dataTag('dofus-guides')` among others, and the list tag when a field the lists read changes |
+| A checklist | `dataTag('dofus-guides')` (a Dofus guide links its checklist once it is published) |
+| A changed or deleted Media file | Everything, because the file may be an icon or render on any page |
 
-The hooks run on drafts too, which is cheap and also covers unpublishing. Outside a Next request (the import, scripts, tests) `revalidateTag` throws a "static generation store missing" invariant, which `expire` ignores. Writes made outside the server, such as the import, show within a day or at the next deploy.
+A draft save, or a save of a guide that was never published, expires nothing (`src/collections/public-change.ts`); publishing, unpublishing and deleting always count as list changes. When a lookup inside a hook fails, the hook falls back to expiring everything the collection shows (`revalidateDofusGuides`, `revalidateGuidePages` and `revalidateChecklists` for a Dofus guide). Outside a Next request (the import, scripts, tests) `revalidateTag` throws a "static generation store missing" invariant, which `expire` ignores. Writes made outside the server, such as the import, show within a day or at the next deploy.
 
 ## Migrations
 

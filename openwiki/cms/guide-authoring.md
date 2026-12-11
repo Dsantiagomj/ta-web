@@ -46,6 +46,8 @@ sources:
     resource: repo://src/lib/guides/need-notes.ts
   - id: openwiki-source-cde7522eeadf7a5a854bc2c8
     resource: repo://src/lib/guides/preview.ts
+  - id: openwiki-source-88bed8a661be46e60881ae08
+    resource: repo://src/lib/guides/step-template.ts
   - id: openwiki-source-2f2b90aba3af4142e443ba84
     resource: repo://src/lib/guides/strings.ts
   - id: openwiki-source-89155127340f422ef94e950a
@@ -64,10 +66,10 @@ sources:
     resource: repo://tests/unit/guide-summary.test.ts
   - id: openwiki-source-1970468d3fcc651d5071b312
     resource: repo://tests/unit/quest-guides-collection.test.ts
-generated: { by: "claude-code", at: "2026-12-03T11:00:26.677Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Writing a quest guide
@@ -83,9 +85,9 @@ The collection schema itself (field types, validators, access) is in [Collection
 1. Create a guide under «Contenido» and pick the quest in "Misión de DofusDB". The description under the field reads "Elige primero la misión de DofusDB de la guía, solo una: al elegirla se rellenan el título, la dirección, el SEO y el resumen que estén vacíos. Lo que vacíes después se queda vacío; «Rellenar desde DofusDB» vuelve a copiar lo vacío cuando quieras. Cuando ya tiene una, solo un administrador puede cambiarla: otra misión mezclaría sus datos con los de esta." Once saved, the quest is locked for editors (`lockedOnceSet('quest')`, see [Admin panel](admin-panel.md)).
 2. The form fills the empty title, slug, SEO and summary fields right away, without saving, and marks the form as modified.
 3. Under each summary field, a note says where its value comes from (see [The notes under the summary](#the-notes-under-the-summary)). Torre edits whatever reads wrong; nothing typed is replaced later.
-4. Write the "Necesitarás" notes and, if a dungeon note shows the generic dungeon icon on the achievement page, pick its dungeon under «Mazmorras de las notas» (below). Then write the body: an introduction, the walkthrough as "Paso" blocks (each with optional X and Y and its own text, images, videos, callouts, fights and tables; a step has no title, so a heading goes in bold at the start of its text), "Combate" blocks for fights (monsters from DofusDB with their quantities, introduced by the text before them), "Tabla" blocks for tables (pasted from a spreadsheet with «Pegar desde una hoja de cálculo») and a closing. See [Guide body blocks](blocks.md).
+4. Write the "Necesitarás" notes and, if a dungeon note shows the generic dungeon icon on the achievement page, pick its dungeon under «Mazmorras de las notas» (below). Then write the body. A new guide's body already holds 15 empty «Paso» blocks, each with one text block and two image blocks (`questStepTemplate` in `src/lib/guides/step-template.ts`), so Torre pastes the text and screenshots he prepared in advance; on publish the slots he left empty and the steps they leave with nothing are removed (`dropEmptyStepsOnPublish`), while a draft save keeps them for later. The body holds an introduction, the walkthrough as "Paso" blocks (each with optional X and Y and its own text, images, videos, callouts, fights and tables; a step has no title, so a heading goes in bold at the start of its text), "Combate" blocks for fights (monsters from DofusDB with their quantities, introduced by the text before them), "Tabla" blocks for tables (pasted from a spreadsheet with «Pegar desde una hoja de cálculo») and a closing. See [Guide body blocks](blocks.md).
 5. Check the draft with the panel's live preview (desktop or the 390 px "Móvil" breakpoint) or the preview button. Both open `/vista-previa?slug=…` (`guidePreviewUrl` in `src/lib/guides/preview.ts`), which checks the panel session and redirects to `/vista-previa/<slug>` (`previewPagePath`): the same page as `/<slug>`, rendered on every request from the latest draft, with a bar under the header whose button leaves for the public page. The public `/<slug>` never shows a draft. See [Public quest guide page](../frontend/guide-page.md#draft-preview).
-6. Save a draft or publish. On a guide's first save the hook fills anything still empty; later saves fill only an empty title or slug, so a field Torre cleared on purpose stays cleared. Every save expires the cached guide pages, so a published change shows on the next visit. Publishing a content change also moves the guide's «Actualizado el» date (the hidden `contentUpdatedAt`); a save by a script or an import does not (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
+6. Save a draft or publish. On a guide's first save the hook fills anything still empty; later saves fill only an empty title or slug, so a field Torre cleared on purpose stays cleared. A save that changes the published guide expires its page and the pages that show it, so a published change shows on the next visit; a draft save expires nothing (see [Cache revalidation on publish](../architecture/cache-revalidation.md)). Publishing a content change also moves the guide's «Actualizado el» date (the hidden `contentUpdatedAt`); a save by a script or an import does not (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
 
 A guide links a single quest, and that quest feeds the fill and the notes. One quest per guide fits the existing content: of Torre's 1,272 Squarespace guides, 1,234 match exactly one DofusDB quest, 29 match none and 9 are ambiguous, and none matches more than one. The [Squarespace import](../data/squarespace-import.md#loading-into-payload) leaves a guide that names several quest IDs unlinked for Torre to choose.
 

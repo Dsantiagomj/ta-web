@@ -6,6 +6,8 @@ tags: [site-copy, globals, payload, metadata, cache, seed, navigation]
 sources:
   - id: openwiki-source-92731ee12f8edc4d50be198e
     resource: repo://scripts/seed-site-copy.ts
+  - id: openwiki-source-8b054a832ae70e24221792f3
+    resource: repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx
   - id: openwiki-source-e662deaf5fc4b6bc8b7128a5
     resource: repo://src/app/(frontend)/site-data.ts
   - id: openwiki-source-153285322f1fa0bfb7572570
@@ -32,6 +34,8 @@ sources:
     resource: repo://src/lib/site-copy/metadata.ts
   - id: openwiki-source-811b90631e6a253e11b290ca
     resource: repo://src/lib/site-copy/navigation.ts
+  - id: openwiki-source-8c168032ac363c3936a309f8
+    resource: repo://src/lib/site-copy/notice.ts
   - id: openwiki-source-30cca9aed1f14e366d9d50fa
     resource: repo://src/lib/site-copy/queries.ts
   - id: openwiki-source-d5fbbaf4ab99dbf225277e84
@@ -42,12 +46,16 @@ sources:
     resource: repo://src/lib/site-copy/strings.ts
   - id: openwiki-source-01f990e0303471b855257171
     resource: repo://src/lib/site/data-cache.ts
+  - id: openwiki-source-63e66eb6851e06d87751a13b
+    resource: repo://src/migrations/20261209_191407_home_notice.ts
   - id: openwiki-source-45d3a3fa020aa956d217eed4
     resource: repo://tests/e2e/panel-textos.spec.ts
   - id: openwiki-source-6d5181f8350df174de7a3fa0
     resource: repo://tests/integration/navigation.test.ts
   - id: openwiki-source-62728e600bb10c5c92b06a27
     resource: repo://tests/integration/site-copy.test.ts
+  - id: openwiki-source-c5fecf663ba0b41d5e883593
+    resource: repo://tests/unit/home-notice.test.ts
   - id: openwiki-source-03885279a3ff378ba0ce7104
     resource: repo://tests/unit/navigation.test.ts
   - id: openwiki-source-e143e77e4afab8ee1384b59a
@@ -56,10 +64,10 @@ sources:
     resource: repo://tests/unit/site-copy-seed.test.ts
   - id: openwiki-source-a725082c4dfc2b9a4d985fd5
     resource: repo://tests/unit/site-copy.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-06T11:02:59.513Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Site settings, index texts and navigation
@@ -78,11 +86,13 @@ All three sit in the panel's «Ajustes» group, which the panel menu shows as th
 
 Every text field comes from `copyField(name, label, default)`: a localized `text` or, for long copy, `textarea`, whose `defaultValue` is the built-in text from `src/lib/site-copy/defaults.ts`. A new document therefore opens with the text the site already shows, and Torre edits it in place. Under each field, `CopyDefaultDescription` (`src/components/page-admin/CopyDefaultDescription.tsx`) repeats the field's help and says which text the site shows: «Por defecto: «…»» when the field is empty, «Es el texto por defecto.» when it matches, or «Cambiado.» with a «Volver al texto por defecto» button that empties the field.
 
-«Ajustes del sitio» has three unnamed tabs:
+«Ajustes del sitio» has four unnamed tabs:
 
 - **General**: `name`, `description` and `ogImage`, an upload to Media used as the share image of the home page and the indexes; when it is empty they use the brand card `/og`.
 - **Pie**: the `footer` group with the bio, the live, Discord and Ko-fi titles and texts, and the disclaimer.
 - **Redes**: the `socials` group with one group per network (`twitch`, `kick`, `youtube`, `discord`, `kofi`), each with a `url` and, where the default has one, a `handle`. The `url` is validated by `validateLinkUrl` (`src/lib/site-copy/link.ts`): empty is fine, otherwise it must be a complete `http://` or `https://` address. The panel field is `LinkUrlField`, which shows that message under the field before saving (see [Panel dashboard and editing aids](panel-editing-aids.md)).
+
+- **Aviso**: the `notice` group, Torre's temporary notice on the home page. It is not built-in copy, so it does not use `copyField`, and empty means no notice: `active` (a checkbox, off by default), `text` (localized, at most 140 characters), an optional `url` with its localized `label` (at most 40 characters) and the `startsAt` and `endsAt` dates with their time. `validateNoticeUrl` (`src/lib/site-copy/notice.ts`) accepts an empty link, a site path such as `/la-fuente` (not `//other.site`) or a complete web address, and the panel field is `NoticeUrlField`, which shows the message under the field; `validateNoticeEnd` refuses an end at or before the start. The `20261209_191407_home_notice` migration only adds columns.
 
 «Portada e índices» has one named tab per page:
 
@@ -102,6 +112,8 @@ The delete guard counts `ogImage` as a use of its image, so an image set as the 
 - `withDefaults(defaults, stored)` walks the default tree and takes, field by field, the stored text when it is non-blank and the default otherwise. Only keys present in the defaults count, so the site never renders a field it does not know.
 - `resolveSiteSettings` also drops a social link that is not a web address (a `javascript:` URL, a fragment) back to its default, and turns `ogImage` into `{ url, width, height, alt }` from the original upload, which crawlers and social networks read better than the WebP variants, or `null` without a file.
 
+- `resolveSiteSettings` returns the notice as stored, cleaned by `resolveNotice` (trimmed texts, dates that parse or `null`). Whether it shows is decided at render time by `visibleNotice(notice, now)`: only when `active` is on, the text is not empty and `now` is between `startsAt` and `endsAt` (the end is exclusive). The link is kept only when it is still a valid notice address, with `defaultLinkLabel` when Torre left the label empty. The notice gets an `id`, an FNV-1a hash of its text and link, so a new text shows again to a visitor who closed the previous one; `noticeClosedStyle(id)` is the rule that hides it for whoever closed that `id`.
+
 So clearing a field in the panel brings back the built-in text rather than an empty heading.
 
 `src/app/(frontend)/site-data.ts` wraps both reads in `unstable_cache` under the `site-copy` tag with `SITE_COPY_REVALIDATE` (`src/lib/site-copy/cache.ts`), which is `DATA_CACHE_REVALIDATE`, one day, as `loadSiteSettings` and `loadIndexTexts`; `loadNavigation` does the same for «Navegación» (see below). Writes made outside the server, such as the seed script, show within a day or at the next deploy.
@@ -111,7 +123,7 @@ So clearing a field in the panel brings back the built-in text rather than an em
 - The frontend layout's `generateMetadata` returns `metadataBase` plus `siteMetadata(settings)`: title, description, Open Graph with the site name and `es_ES`, and a `summary_large_image` Twitter card. Their image is Torre's `ogImage` when he uploaded one and otherwise the brand card `/og` (`siteShareImage`, see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)); `indexMetadata` gives the three indexes the same image (`src/lib/site-copy/metadata.ts`). The layout passes `settings.socials` to the header and the whole settings object to the footer (see [Site shell and search](../frontend/site-shell-and-search.md)).
 - Every `/<slug>` page spreads `openGraphDefaults(settings)` into its Open Graph data, so guides, achievement pages, Dofus guides, standalone pages and checklists share the site name and locale. Their image is their own card (`/<slug>/og`), never the settings image.
 - The three indexes build their metadata with `indexMetadata(path, texts.<index>.seo, settings)`: title, description, canonical path and Open Graph. Their components take the index texts as a prop and fall back to `indexTextDefaults` when rendered without them (in tests and the component catalog). See [Metalogros index](../achievements/metalogros-index.md), [Dofus guides index](../dofus-guides/dofus-guides-index.md) and [Checklists index](../checklists/checklists-index.md).
-- The home page reads `texts.home` for its hero, areas, tour, checklists and author sections.
+- The home page reads `texts.home` for its hero, areas, tour, checklists and author sections, and passes `visibleNotice(settings.notice, now)` to the hero, which shows it as Torre's speech bubble above his question (see [Home page](../frontend/home-page.md)).
 
 ## «Navegación»: the menu sections and the featured Dofus
 

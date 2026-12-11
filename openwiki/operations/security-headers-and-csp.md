@@ -3,9 +3,6 @@ type: feature
 title: Security headers and Content-Security-Policy
 description: The security headers every response carries from next.config.ts, the Report-Only Content-Security-Policy the proxy builds per request from the runtime environment (no nonces or hashes), how configured origins are filtered before they enter it, which responses skip it, and the unit, E2E and smoke tests that check it.
 tags: [security, headers, csp, proxy, nextjs, sentry]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
 sources:
   - id: openwiki-source-c8e16e16c743abca9f070b43
     resource: repo://docs/legacy/security.md
@@ -35,7 +32,10 @@ sources:
     resource: repo://tests/unit/proxy-csp.test.ts
   - id: openwiki-source-a768e820e78cd4215f3d23bb
     resource: repo://tests/unit/security-headers.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Security headers and Content-Security-Policy
@@ -106,7 +106,7 @@ The policy covers `/admin` like any document. The panel's avatar is `avatar: 'de
 - `tests/unit/csp.test.ts`: the header name; the whole production policy; scripts without hashes, nonces or eval; images, fonts, frames and forms; no `upgrade-insecure-requests`; a DSN or variable with `;` or `,` adding no directive; Umami missing, partial, invalid, with a path or a port; the dev environment with a Sentry report but no Umami; no report without a DSN, without a deployed environment or with an unreadable DSN; a release-less report, a self-hosted Sentry prefix and an encoded release; `MEDIA_BASE_URL` origin only; development's eval and websockets; an empty environment giving a valid policy; no repeated or empty directive; and `carriesCsp` for documents, chunks, API, files and share images.
 - `tests/unit/proxy-csp.test.ts`: documents get the Report-Only header and no blocking one, `/_next/static`, the API and files do not, the environment is read per request, redirects and a crawler's 403 do not, the 410 page does, and `noindex` still applies in dev.
 - `tests/e2e/csp.spec.ts`: the header on the home page, a guide, search and the panel login; no report directive locally; chunks with only `nosniff`; API, files and redirects without it. Stored pages (home, quest guide, achievement, metalogro, Dofus guide, checklist) still return `x-nextjs-cache: HIT` on the second request with the policy, also with a member session cookie. Normal use leaves no `securitypolicyviolation` event (`watchViolations`): every page type, a checklist with a ticked quest, a reload and the search, the home search calling its own index, the video facade embedding YouTube, and with Umami on, a visit sent to the configured Umami.
-- `tests/e2e/panel-csp.spec.ts`, in the `panel` Playwright project because Payload locks the documents an account opens: the login page's header and no violations, the dashboard, a list and a document without violations, no request to Gravatar, and the live preview framing the site.
+- `tests/e2e/panel-csp.spec.ts`, in the `panel` Playwright project because Payload locks the documents an account opens: the login page's header and no violations, the dashboard, a list and a document without violations, no request to Gravatar, and the live preview framing the site with no violations once the preview frame has loaded (it waits for the frame's `load`, not network idle, because the panel keeps a connection open).
 - The `@smoke` suite (`tests/e2e/smoke.spec.ts`) checks the security headers and the absence of `X-Powered-By` on `/`, `/api/health` and `/img/marca/logo.png`, the policy only on the document, the public image's cache header kept, and `/_next/static` scripts with only `nosniff`; `tests/e2e/smoke-acceso.spec.ts` checks the panel's headers with the Access token (see [Test suites](../testing/test-suites.md)).
 
 ## Related pages

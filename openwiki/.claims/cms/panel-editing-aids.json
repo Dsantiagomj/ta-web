@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0119ad6ed3085befc22e426311571617c0c17e06e980698f8105322a6d167ca8",
+  "pageVersion": "sha256:a0fbe672b274ff4c30a1023af106e22db0481e44931d02f4194996b8f39f6016",
   "claims": [
     {
       "id": "claim_a4fe83c8b9444aa4a544cc932d96d44d",
       "statement": "The Payload config replaces the dashboard with the Dashboard component, adds the panel guide view at /guia linked from the footer of the custom panel menu, and wraps the panel in the PanelA11y provider.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L70-L81",
-          "version": "repo-lines-v1:sha256:ea66a895c500d6ddbba8a53e2a3f9e67a3c992d540624d9430cec237e01d1315:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZWNjNTc5YzM5MzRmOGNmMmQ3ZTM3NTQxOTc1MTY0MjVmYzNiNDMzMTg3Yzg0Yzc4ZmYwZWVhMDY3NmMzMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmMGZhZjRhOWRlNGRiZmU1MDVjM2UwYWMxMGM1NDA2MGNjMGUzNWZkYjQ3ZDA4ZDE3YTZkYWRjZDEyOTQ0NjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmM2Y2YThjYTFkMzYwMGRhM2I0MWU0OTA2NTU2YzI5MWM0MWNmOGNlMzgzZWVjZTNhYjZmOWI5NmRjMDdhZTQifQ"
+          "resource": "repo://src/payload.config.ts#L76-L91",
+          "version": "repo-lines-v1:sha256:879f394eefa42af8bfd6bc90db43f7ef7f417d47251476c100defd898ab2770c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyN2EyZDcyZTdlZDkzNTVlMWE0Y2RjMjdlZTFjNTE1ODkxODIzNmQyYTM0OWNhMDMxMGEzNzE0NzEwNDExNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2ZTM3MTEyMDRlZTEyMDM1ZGJhNWZhYTI2MTQxODEzZTU3Yjg2YTQzNDg5NTQ0ZGQ5NDdmNDBlN2E3ODJlNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NGMxMmE4ODIxZTQ2NWZiMjkzMjQxM2I3MWQ4ZWQ1YmNjYjFmZDQ2YzM3YzBiMGUyNmRiYzg5YjQyNTMzMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5MTVjOGU5NmQ5NDRmNDdlYzVlNjBjYjU4NTY0NDhjZTM1ZWJmNjJhZjlkYjU2YTFkMjQ5MzVlMGYxY2E2NWEifQ"
         }
       ]
     },
@@ -118,7 +118,7 @@
         },
         {
           "resource": "repo://src/lib/admin/step-outline.ts#L1-L10",
-          "version": "repo-lines-v1:sha256:3dfb0b26299e15cbb25e2114a4027df6ce24a528adcb294824db766ea2329fae:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMzUyZDM0MzMzMDgzYTk2ODhlYzlmNGFmYTAzMTE1MjM0ZGIwYmJmODI0NDJkNTFmM2Q1NTBjZWI4NDc2YmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkNjRiZjQ2NzY5ZDQzMjA0ZWQzODRmYzgwM2FiOWZhYjEzOThlNDE5MzI2NzIzZTdlYjg2NTVhNWJiMjhmNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwYjQ5Zjc3ZTUyMzczZDI2ODg4MGFlOWJhZDU1ZjVkYzQ5MWQ2ZmZhOWJlYzQ0ZDY3ZTY3YThhN2NiMjJjZWMifQ"
+          "version": "repo-lines-v1:sha256:0e74c245c810ffc453d5c03b5a64f5d1e06a1596ec4ee1b06f4c0516381aa8bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMzUyZDM0MzMzMDgzYTk2ODhlYzlmNGFmYTAzMTE1MjM0ZGIwYmJmODI0NDJkNTFmM2Q1NTBjZWI4NDc2YmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkNjRiZjQ2NzY5ZDQzMjA0ZWQzODRmYzgwM2FiOWZhYjEzOThlNDE5MzI2NzIzZTdlYjg2NTVhNWJiMjhmNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwYjQ5Zjc3ZTUyMzczZDI2ODg4MGFlOWJhZDU1ZjVkYzQ5MWQ2ZmZhOWJlYzQ0ZDY3ZTY3YThhN2NiMjJjZWMifQ"
         }
       ]
     },
@@ -135,8 +135,8 @@
           "version": "repo-lines-v1:sha256:099e469961e3eaba948921c8f7f4650bc767ed7a74dab2ec2e9047d2d8875a90:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5ZjM3Y2Q0ZTdmNzkzNTQ2MzAyZjMyNDYyZTE1ZmVmM2ZjMDc0YWYwOWNjNjk5NTQwZDJlYTY1NzEwNDc2MzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxYmI0ZDZiYWRmMDZmMTg0NWQ5MGEyZjU4MDZmZmUzODgwMDJmZWYyYWFmY2ZlZTdlYWZjOTk2ZmQ3ZGE0NGUifQ"
         },
         {
-          "resource": "repo://src/lib/admin/checklist-pickers.ts#L1-L80",
-          "version": "repo-lines-v1:sha256:3b4b020948f347b34521a0dedeff0f14fb355ec003ff1243ce0b755aa1ae2a45:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjOGJhNmNkZTgxMDM0NWM5MDRlYzA5ZTNhYTM5OGJkNWI5OWU2NDI5YTA4N2YzNDM3ZTQ1NWU1ZDc2ZWYxYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/admin/checklist-pickers.ts#L1-L83",
+          "version": "repo-lines-v1:sha256:c9bd187cad45390d48ccc6f2660d6faac7ac586628baf9af77d04296c310eefd:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjOGJhNmNkZTgxMDM0NWM5MDRlYzA5ZTNhYTM5OGJkNWI5OWU2NDI5YTA4N2YzNDM3ZTQ1NWU1ZDc2ZWYxYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -180,11 +180,11 @@
     },
     {
       "id": "claim_9574936b488a41dab2101355e3ccff68",
-      "statement": "validatedTextField builds a panel text field from Payload's TextInput that runs the server's validator on the current value and shows the message under the field once the user leaves it or after a save, used for colors, video links and social links.",
+      "statement": "validatedTextField builds a panel text field from Payload's TextInput that runs the server's validator on the current value and shows the message under the field once the user leaves it or after a save, used for colors, video links, social links and the home notice link.",
       "evidence": [
         {
-          "resource": "repo://src/components/admin/ValidatedTextField.tsx#L1-L79",
-          "version": "repo-lines-v1:sha256:960c10a91e9abef47f432714bb8447db799942ea85be52f39eb929f7b580798d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzMGZkNmM2ZWM2ZGVmYTFlMmUxYTYwMjVjNDhhNmVkNTNlNjczYjZhYmMxNWMyNjcxODFiOGIxZWExNDRmNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/admin/ValidatedTextField.tsx#L1-L83",
+          "version": "repo-lines-v1:sha256:2aafeb9be10aaa66cdc23fb0f61baa42e0e7340de9fd2e65cb1b71ea84b158ae:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNzU3Njk1ZWNlYzA0NzlmZDM0ZTZhMWQ3MTEwN2I4MzVkOTRmY2I0YjA5OWFjZTRhNDhjY2I5YWQwZmRmMmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -215,7 +215,7 @@
           "version": "repo-lines-v1:sha256:28814d31a6a2ac5a201bf6d4a24d21b4ac2089940a7e6e0bf3791af32db970ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NjBiZmVmODVhZWE0NTRmZjBmNjBlNWIzZDIwM2ZjYzZmZWM0YjI4OTNlNjhkNTZmNjU0YWNjNjdmMjBhN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlZmY1NzQxYjhkYTQ3ZDZmNmNmZDNjMWNmNTMwNjFiZDdlMmJlYjEwN2EyMjc2OTcyN2U5ZjU3MGQ4ZTA1OTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczNGIwMTA0MWI5MDAxNWIxNGU2OGFhYjllOGUwMjI1NzY5ZGVjYjRjOWIzMWQzMjk1OWY0YjdhMjQyZTJkYzMifQ"
         },
         {
-          "resource": "repo://src/lib/admin/strings.ts#L309-L320",
+          "resource": "repo://src/lib/admin/strings.ts#L351-L362",
           "version": "repo-lines-v1:sha256:7017519f4f413000fccf4fdf2c88167bcf7cfcd72ce580f903ff2cecf9923590:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiNmQ1ZGQ3ZTZmYzdkYmY4NTFjYTczYzBlNjg1NzNkYjkzNzY3ZDQ5ZTlhMjQ1NjZiNjllNzIwN2MzZGMzYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzhlMjUwM2I4Y2YzN2EwNmY3ZDZmMGEzYTZiNmZlMzU2OTFmYmNhYjUwYjg3NzVjYWI2ZmFiYzcxYzU5MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmMGZiODAyYWM2YmJlODExOTA3NzZkMjFmMTVhMDkxY2YyMjQzYTA1NDM1MDEwMzc3OTA1YjU2ZDNlNTkwMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNzVlNjVjOTVkZjVmZTk2NDM2MjBmYzYyM2IyMjA0YzU3OGJhOWRhMWRjYWI3MDUwZDk1ZTdjZDY5NDcwYTQifQ"
         }
       ]
@@ -407,10 +407,50 @@
           "version": "repo-lines-v1:sha256:7e7209bab6285f59ed792c9a3d0012c1713ef64a57bff0b5b713cf978d9eea43:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2U3MjA5YmFiNjI4NWY1OWVkNzkyYzlhM2QwMDEyYzE3MTNlZjY0YTU3YmZmMGI1YjcxM2NmOTc4ZDllZWE0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2U3MjA5YmFiNjI4NWY1OWVkNzkyYzlhM2QwMDEyYzE3MTNlZjY0YTU3YmZmMGI1YjcxM2NmOTc4ZDllZWE0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTIzZTcwMGE4Njc4MjIzNTQ0MzUwNDdiMzJkNWE0MDZjYzA3OTM2NmJjY2RhZDY2ZTJiZWYxZjk5ZjE3YzM5OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmVhMTNmZmUzNDM1Y2E0Yjg5NzhjMGViOGZkNjU1YzU3ODcyNmFmMGNhYmZmYjI4MmE2YzVlZjRlOTJlNDhhOSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_b523bea1157a4cc2aa95a6a249cc1428",
+      "statement": "The checklist step tools' form selectors (stepsSignature, outlineSignature and the step preview's readSteps) are wrapped in perFormState, which caches each result in a WeakMap keyed by Payload's form state object, so a 200-step checklist's fields are walked once per state instead of once per mounted component.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist-admin/step-preview.ts#L51-L51",
+          "version": "repo-lines-v1:sha256:530ed7f8ac0e2c6c918f6ad77be2620198b1ba99e8cedafa48c439f946830d5c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTMwZWQ3ZjhhYzBlMmM2YzkxOGY2YWQ3N2JlMjYyMDE5OGIxYmE5OWU4Y2VkYWZhNDhjNDM5Zjk0NjgzMGQ1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTMwZWQ3ZjhhYzBlMmM2YzkxOGY2YWQ3N2JlMjYyMDE5OGIxYmE5OWU4Y2VkYWZhNDhjNDM5Zjk0NjgzMGQ1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWVkOTIwNmRhMDVkYzhkMWUyZjVjZDFmYmJkZDhkMTE2Mjc4YjQzNThiNGQyYmI4MWJkNTc4MDUxZjFiYTZiZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGIxYmFiZjBhZDA0YzIwN2Q4MGJlZmQ3YjU1N2NlZmU0MjExMTliYjIwOTNmOGMyZDM1OTE0MTM1NzMyMTU3MiJ9"
+        },
+        {
+          "resource": "repo://src/lib/admin/checklist-pickers.ts#L38-L38",
+          "version": "repo-lines-v1:sha256:271116682306c3a8c8969599178a63f2464c03de07a31da21e3aabc0ff721671:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjcxMTE2NjgyMzA2YzNhOGM4OTY5NTk5MTc4YTYzZjI0NjRjMDNkZTA3YTMxZGEyMWUzYWFiYzBmZjcyMTY3MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjcxMTE2NjgyMzA2YzNhOGM4OTY5NTk5MTc4YTYzZjI0NjRjMDNkZTA3YTMxZGEyMWUzYWFiYzBmZjcyMTY3MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2NlNTg3MWMxMjc2OWRhYTAyNWVmNDI3ZDU2YjljMDliYjBiMjQzODczYzM3MTQzNGExNTE5MTZjZWNkODQ5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGJmODVlMmNmNjdiMzZjYjZkMjgyNWU3YjYzYTE0ZWFhNWM2MGY2YjNmNmQ4N2RmODI4N2U4M2IzYmIyMzdkZCJ9"
+        },
+        {
+          "resource": "repo://src/lib/admin/per-form-state.ts#L1-L18",
+          "version": "repo-lines-v1:sha256:2e39607224b8722a7afbc1c8faf534600f81478b1f8cfc9fd3b003bdafffec96:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MjIyYjQ3N2ZkNzBiNGY4ZmE1MWE3MDE3MTI0MDM5YjA3MDVlMWJlNGMyNTQ4MDY2ZmQ2MzUwMjkyNzgzMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/admin/step-outline.ts#L69-L69",
+          "version": "repo-lines-v1:sha256:b6bdb1016443d11e496062f15b3ec1f6631bbb53d665dbcd05dd34e9f0cdc518:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZiZGIxMDE2NDQzZDExZTQ5NjA2MmYxNWIzZWMxZjY2MzFiYmI1M2Q2NjVkYmNkMDVkZDM0ZTlmMGNkYzUxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZiZGIxMDE2NDQzZDExZTQ5NjA2MmYxNWIzZWMxZjY2MzFiYmI1M2Q2NjVkYmNkMDVkZDM0ZTlmMGNkYzUxOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTBjYTYxNjY1ZGE1M2NmMDYyNjg3Zjc0MGJmOTIwMDYyN2NiODAyMjhhMTIxMzgwYjk1NjA5Y2UzY2MzOWI2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjY0ZDc4NDdjMWVkZTg5ZTk2NjRlNjU5YzM1NmRhYTA1MDdkOTkxYmE0MzVkZTNlZDEyMTIxY2Q2MWRjZjAzNyJ9"
+        },
+        {
+          "resource": "repo://tests/unit/admin-form-state-selectors.test.ts",
+          "version": "repo-file-v1:sha256:a09f4dd1dc90b04a2796d093889401cf9c928339b29119d4dcab1f060a3c4f72"
+        }
+      ]
+    },
+    {
+      "id": "claim_c0f00c1d472545839780570ac87fc6d0",
+      "statement": "PanelA11y names an empty-labelled checkbox outside a table row after its form field's label, and a list row's checkbox after the row title or «Elegir esta fila».",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/admin/a11y-fixes.ts#L104-L123",
+          "version": "repo-lines-v1:sha256:e99c2ec0651fe3a760ecf8a414a6f4fc60921fdbd7e9fbf4c4f8a765636eab74:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NzVlOTRhOTA0YWM0OWIzMTU0ZDQ2NzJhNjZlODYyOWI4NmRhYzc0ZTNlMjkzN2JlNjkyN2FlM2RhMTFjNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhYTg3ZDcyY2FhYmY0NTdjMDZiNDUxNzY3NGVmZmM5ZmE4OTJlMDM0ZDdkMTFhZDBhMGZiZjQ5ZjE5ZDI0MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzNzgzZmI2YmE4MTJjNzRkNGNlMTU3NjNkZmE4ZDNhNjJjZDc4MzY2ODlkMWViNmU2MmYyODc4YWU0MmI1ZjEifQ"
+        },
+        {
+          "resource": "repo://tests/unit/admin-a11y-fixes.test.ts",
+          "version": "repo-file-v1:sha256:6d62b9dd210689556cda3ef122fb7d7a487f08aabc601e798ce16f76aad19d9d"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-04T11:07:04.191Z"
+    "at": "2026-12-11T11:00:37.527Z"
   }
 }

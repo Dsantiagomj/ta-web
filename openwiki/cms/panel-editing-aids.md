@@ -46,6 +46,8 @@ sources:
     resource: repo://src/components/admin/TablePaste.tsx
   - id: openwiki-source-adf44973ef388bebd9654b5b
     resource: repo://src/components/admin/ValidatedTextField.tsx
+  - id: openwiki-source-018b45f50f5d8eb3d86afff7
+    resource: repo://src/components/checklist-admin/step-preview.ts
   - id: openwiki-source-03c3a5f04c11ef281ccd09b3
     resource: repo://src/components/dofus-admin/DofusCardPreview.tsx
   - id: openwiki-source-d05afb9dde0cfad0f4a83a72
@@ -76,6 +78,8 @@ sources:
     resource: repo://src/lib/admin/live-preview.ts
   - id: openwiki-source-a70d61852b4fc9e65288e597
     resource: repo://src/lib/admin/panel-guide.ts
+  - id: openwiki-source-6b33d11fdc2becb5f6020cc2
+    resource: repo://src/lib/admin/per-form-state.ts
   - id: openwiki-source-213086ebe5f3f73403a7bc21
     resource: repo://src/lib/admin/publish-status.ts
   - id: openwiki-source-a4c5e7d3ddb81b5d954d0a18
@@ -94,14 +98,18 @@ sources:
     resource: repo://tests/e2e/panel-ola2.spec.ts
   - id: openwiki-source-993f89ea470e9a6cd87d8250
     resource: repo://tests/e2e/panel-refrescos.spec.ts
+  - id: openwiki-source-14a9103e71d3b75d45043a60
+    resource: repo://tests/unit/admin-a11y-fixes.test.ts
+  - id: openwiki-source-0163fd2129e243b29e46b99b
+    resource: repo://tests/unit/admin-form-state-selectors.test.ts
   - id: openwiki-source-13da69c9d02eeca5519249d5
     resource: repo://tests/unit/admin-step-outline.test.ts
   - id: openwiki-source-c37468b2cd395ca6f92ba8f6
     resource: repo://tests/unit/panel-writing-kit.test.tsx
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Panel dashboard and editing aids
@@ -205,6 +213,8 @@ The «Tabla» block carries a «Pegar desde una hoja de cálculo» box (`TablePa
 
 The pickers' logic (`ownStepIndex`, `refOptions`, `objectiveOptions`, `objectivePickerOptions`) is in `src/lib/admin/checklist-pickers.ts`.
 
+These tools read the form through `useFormFields` selectors, which run in every mounted component on every change. A 200-step checklist has about 18,000 form fields, so walking them in each selector froze the panel. `stepsSignature`, `outlineSignature` and the step preview's `readSteps` are wrapped in `perFormState` (`src/lib/admin/per-form-state.ts`), which keeps the result in a `WeakMap` keyed by the form state object: Payload's reducer returns a new object on every change and never mutates the old one, so the same object always gives the same result and each state is walked once.
+
 ## Messages under the field
 
 Payload does not validate in the browser on save, and when the form-state round trip ends before the click, a server rejection shows only the banner «El siguiente campo es inválido: …» with no message under the field. `validatedTextField(validate)` (`src/components/admin/ValidatedTextField.tsx`) builds a text field from Payload's own `TextInput` (label, help, before and after components, styles) that runs the same validator as the server on the current value and shows its message under the field once Torre leaves it or after a save. The server still decides. Its instances:
@@ -212,7 +222,8 @@ Payload does not validate in the browser on save, and when the form-state round 
 - `ColorTextField`, for hex colors;
 - `VideoUrlField`, the required YouTube link of the video blocks (see [Guide body blocks](blocks.md));
 - `OptionalVideoUrlField`, the optional video of a Dofus guide;
-- `LinkUrlField`, a social link in «Ajustes del sitio» (see [Site settings and index texts](site-copy.md)).
+- `LinkUrlField`, a social link in «Ajustes del sitio» (see [Site settings and index texts](site-copy.md));
+- `NoticeUrlField`, the optional link of the home notice in «Ajustes del sitio»: empty, a site path or a full address.
 
 ## Picking a quest
 
@@ -237,7 +248,7 @@ Above the «Refrescos de datos» list, `GameDataRefresh` (`src/components/admin/
 
 ## Accessibility (A-21)
 
-Payload renders some controls without an accessible name, and its config cannot reach them. `PanelA11y`, mounted as a panel provider, watches the DOM and runs `src/lib/admin/a11y-fixes.ts`, which names those controls when a name is missing. Every name it writes is marked (`data-ta-<attribute>`), so a name Payload set is never overwritten. Fixed names are set once; names that depend on content (a row's checkbox, the lock, «Versiones») are recomputed on each pass. Changes inside a text editor do not trigger a pass. If Payload changes that HTML, the panel's axe tests catch it.
+Payload renders some controls without an accessible name, and its config cannot reach them. `PanelA11y`, mounted as a panel provider, watches the DOM and runs `src/lib/admin/a11y-fixes.ts`, which names those controls when a name is missing. Every name it writes is marked (`data-ta-<attribute>`), so a name Payload set is never overwritten. Fixed names are set once; names that depend on content (a row's checkbox, the lock, «Versiones») are recomputed on each pass. Payload also renders a form field's checkbox with an empty `aria-label`, like a list row's; outside a table row it takes its field's label instead of «Elegir esta fila». Changes inside a text editor do not trigger a pass. If Payload changes that HTML, the panel's axe tests catch it.
 
 ## Tests
 

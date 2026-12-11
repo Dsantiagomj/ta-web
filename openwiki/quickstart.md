@@ -26,6 +26,10 @@ sources:
     resource: repo://scripts/zone-backgrounds.ts
   - id: openwiki-source-04ac5a05fe6bcbe380470ddf
     resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
+  - id: openwiki-source-bd21dc513958bc16410bb85c
+    resource: repo://src/app/(frontend)/api/auth/%5B...all%5D/route.ts
+  - id: openwiki-source-d4851a97f92cb581bf58f9e3
+    resource: repo://src/app/(frontend)/api/progress/route.ts
   - id: openwiki-source-803782f80e96170da42df0a4
     resource: repo://src/app/(frontend)/buscar/page.tsx
   - id: openwiki-source-8ef83526baab66750f3eb1a4
@@ -38,8 +42,14 @@ sources:
     resource: repo://src/collections/QuestGuides.ts
   - id: openwiki-source-b3e5a101dc3bb27b242618da
     resource: repo://src/endpoints/panel-search.ts
+  - id: openwiki-source-d1de97b311dc05e8b68ee137
+    resource: repo://src/globals/SiteSettings.ts
   - id: openwiki-source-2f2b90aba3af4142e443ba84
     resource: repo://src/lib/guides/strings.ts
+  - id: openwiki-source-e6036bd3951b645f5c24a4c3
+    resource: repo://src/lib/members/flags.ts
+  - id: openwiki-source-8c168032ac363c3936a309f8
+    resource: repo://src/lib/site-copy/notice.ts
   - id: openwiki-source-dca604e662a0d79c401fba6f
     resource: repo://src/lib/site/csp.ts
   - id: openwiki-source-e8f899e04122bc971bcfbf9a
@@ -48,15 +58,15 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Quickstart
 
-ta-web is the new torrentearcano.com: a Next.js 16 app with Payload CMS 3 inside it, Postgres, Cloudflare R2 and Railway. The skeleton, the site header and footer with search, the home page, quest guide pages, achievement pages, the metalogros index, the Dofus guides with their index, the checklists with their index, standalone pages, the editable site copy and menu navigation, the class and dungeon pages in the panel, Torre's corrections to DofusDB data, the legacy and changed-slug redirects, the sitemap, the five free themes with the header theme picker, the zone backgrounds of guides and achievement pages, the table block, the `/buscar` results page, share cards with JSON-LD, the «Actualizado el» date, Umami analytics and the delta import from Squarespace are built; member features are still planned. Start with the [Project overview](overview.md).
+ta-web is the new torrentearcano.com: a Next.js 16 app with Payload CMS 3 inside it, Postgres, Cloudflare R2 and Railway. The skeleton, the site header and footer with search, the home page, quest guide pages, achievement pages, the metalogros index, the Dofus guides with their index, the checklists with their index, standalone pages, the editable site copy and menu navigation, the class and dungeon pages in the panel, Torre's corrections to DofusDB data, the legacy and changed-slug redirects, the sitemap, the five free themes with the header theme picker, the zone backgrounds of guides and achievement pages, the table block, the `/buscar` results page, share cards with JSON-LD, the «Actualizado el» date, Umami analytics, Torre's home notice and the delta import from Squarespace are built. Member accounts, synced checklist progress and manual Premium grants exist behind `MEMBERS_ENABLED`, off in production for now; the member pages and payments are planned. Start with the [Project overview](overview.md).
 
 ## Run it
 
@@ -86,10 +96,11 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Add or change a collection, or its access rules | [Collections and access](cms/collections.md) |
 | Change how the panel looks and behaves for Torre: labels, the menu by task and its Ctrl K search (`/api/panel-search`), list columns, the panel look, admin and editor roles, refused deletes, fields that lock once saved | [Admin panel](cms/admin-panel.md) |
 | Change the «Pendiente» dashboard, the quest picker, a guide's «Buscar la misión» button and its achievement context card, the panel guide, the «En la web» status line, the preview sizes, form tabs, row labels, the checklist step outline and pickers, the color picker or the accessible names added to Payload's controls | [Panel dashboard and editing aids](cms/panel-editing-aids.md) |
-| Write a quest guide in the panel, or change what its DofusDB quest fills in (title, slug, SEO, summary, the "Necesitarás" list) and the notes under each field | [Writing a quest guide](cms/guide-authoring.md) |
+| Write a quest guide in the panel, or change what its DofusDB quest fills in (title, slug, SEO, summary, the "Necesitarás" list), the 15-step template a new guide starts with, and the notes under each field | [Writing a quest guide](cms/guide-authoring.md) |
 | Add or change a block in a guide body (rich text, image, YouTube video, callout, fight, table, step) | [Guide body blocks](cms/blocks.md) |
 | Let Torre bring any DofusDB item into an item field from the panel («Buscar en DofusDB»), or change the picker's search or its `/api/dofusdb-items` endpoints | [DofusDB item picker](cms/dofusdb-item-picker.md) |
-| Change how a published guide renders at `/<slug>`, its breadcrumb, header, steps or next quest card, the draft preview at `/vista-previa/<slug>` or cache revalidation | [Public quest guide page](frontend/guide-page.md) |
+| Change how a published guide renders at `/<slug>`, its breadcrumb, header, steps or next quest card, or the draft preview at `/vista-previa/<slug>` | [Public quest guide page](frontend/guide-page.md) |
+| Change which cached pages a panel save expires: the per-document and data cache tags, the none/own/shared change rule and the lookups of the pages that show a document | [Cache revalidation on publish](architecture/cache-revalidation.md) |
 | Change a quest guide's reward fields (XP, kamas, items, level tiers, other rewards), how the header picks between them and DofusDB, or run the reward maintenance scripts (`pnpm guides:rewards`, `guides:rewards-dofusdb`, `guides:reward-typos`, `guides:shown-items`) | [Quest guide rewards](data/guide-rewards.md) |
 | Add or change a standalone page (emotes, how-tos, legal pages), how `/<slug>` renders it or sends it to Squarespace, or import them (`pnpm import:pages`) | [Standalone pages](pages/standalone-pages.md) |
 | Change the class or dungeon pages in the panel (builds, «Sale en el menú»), the menu's class and dungeon lists, or import them (`pnpm import:section-pages`) | [Class and dungeon pages](pages/class-and-dungeon-pages.md) |
@@ -108,7 +119,10 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Change how checklist and souls progress is stored in the browser, or how the old app's progress is merged | [Checklist progress engine](checklists/progress.md) |
 | Change the site header, footer, menu links (the Dofus and the checklists come from their collections), the search dialog, the `/buscar` results page without JavaScript or the `/api/search/guides` index | [Site header, footer and search](frontend/site-shell-and-search.md) |
 | Change how the names of published pages Torre writes by hand become links, where his links to his own site lead, or run the production links audit (`pnpm links:audit`) | [Published-title links and links audit](frontend/title-links.md) |
-| Change the home page or its hero quest search | [Home page](frontend/home-page.md) |
+| Change the home page, its hero quest search or Torre's notice bubble («Aviso» in «Ajustes del sitio») | [Home page](frontend/home-page.md) |
+| Work on member accounts: Better Auth at `/api/auth`, `MEMBERS_ENABLED` and the closed beta, email and password, Google and Discord, Turnstile, member mail, `/api/me` and the header's account entry | [Member accounts and sign-in](members/accounts-and-auth.md) |
+| Grant Premium by hand at `/admin/miembros`, change how entitlements are checked, or work on the Polar and Paddle billing adapters | [Premium entitlements and billing](members/premium-and-billing.md) |
+| Change how a member's checklist progress syncs through `/api/progress`, the import of browser progress on sign-in, or what signing out asks | [Account progress sync](members/progress-sync.md) |
 | Change the schema, connect to the Railway Postgres, find or restore a database backup, reset local data | [Database and migrations](data/database.md) |
 | Load or refresh DofusDB quests, the monster and item catalogs, achievements and the NPCs, import game images, change how quest rewards (including per level tier), needs, zone and achievement are computed, change how DofusDB requests are retried, or work on the refresh runs (the «Refrescos de datos» list, «Traer ahora», the weekly cron) (`pnpm data:refresh`); print how dungeon notes match (`pnpm data:dungeon-notes`) | [DofusDB game data refresh](data/dofusdb-refresh.md) |
 | Let Torre override a DofusDB name, level or image, or hide a record, and apply that on every page | [Torre corrections to DofusDB data](data/torre-corrections.md) |

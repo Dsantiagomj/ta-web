@@ -60,6 +60,8 @@ sources:
     resource: repo://src/lib/seo/sitemap.ts
   - id: openwiki-source-a02ad5732395a77e7898a0c9
     resource: repo://src/lib/site/canonical-host.ts
+  - id: openwiki-source-0fa0f0f5e78cf27e39bf0e1c
+    resource: repo://src/lib/site/doc-tag.ts
   - id: openwiki-source-d7984cca81aea65b0b072b91
     resource: repo://src/lib/site/live-slugs.ts
   - id: openwiki-source-2e24cfbb628a19f71e2bf154
@@ -96,10 +98,10 @@ sources:
     resource: repo://tests/unit/slug-redirects.test.ts
   - id: openwiki-source-bdd83d0bfa58ad00bbe25676
     resource: repo://tests/unit/stub-redirects.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Legacy redirects, sitemap and robots.txt
@@ -148,7 +150,7 @@ The rules, also in AGENTS.md (Redirects):
 
 1. **Bare domain.** `canonicalHostRedirect` (`src/lib/site/canonical-host.ts`) answers a 301 to the same path and query on `www` when the request reached `torrentearcano.com` (read from `X-Forwarded-Host`, else `Host`) and the public origin is on `www`. The path is appended to the origin, never resolved against it, so `//other.com` or `/\other.com` cannot change the host; an origin without `www` (dev, tests) never redirects. `tests/unit/canonical-host-proxy.test.ts` covers it.
 2. **The legacy table** (below).
-3. **Unknown addresses.** Because `/[slug]` is ISR and Next would store a 404 for every invented address, `classifyPath` (`src/lib/redirects/known-slugs.ts`) sends what can be no page (`/zz.php`, `/a/b/c`, `/checklists/x`) straight to `/no-existe`, an uncached 404 with the site layout, and asks `/slug-conocido` about a possible `/<slug>` or `/<slug>/og`; only a definite `known: false` is rewritten, and any lookup failure lets the request through. The same lookup answers changed slugs: when `/slug-conocido` returns a `to` for `/<slug>` itself (not its `/og` card), the proxy answers a 308 to `/<to>` on the public origin with a single `Location` header. Before 2026-12-07 the ISR route sent that redirect, and its first render emitted the `Location` header twice. `tests/unit/proxy-unknown-slug.test.ts` covers it.
+3. **Unknown addresses.** Because `/[slug]` is ISR and Next would store a 404 for every invented address, `classifyPath` (`src/lib/redirects/known-slugs.ts`) lets the site's own first-level routes through with their sub-paths (`admin`, `api`, `buscar`, the member routes `entrar`, `cuenta`, `premium` and `compacto`, and the others in `OWN_ROUTES`, while a slug that only starts like one, such as `entrar-al-templo`, is still looked up), sends what can be no page (`/zz.php`, `/a/b/c`, `/checklists/x`) straight to `/no-existe`, an uncached 404 with the site layout, and asks `/slug-conocido` about a possible `/<slug>` or `/<slug>/og`; only a definite `known: false` is rewritten, and any lookup failure lets the request through. The same lookup answers changed slugs: when `/slug-conocido` returns a `to` for `/<slug>` itself (not its `/og` card), the proxy answers a 308 to `/<to>` on the public origin with a single `Location` header. Before 2026-12-07 the ISR route sent that redirect, and its first render emitted the `Location` header twice. `tests/unit/proxy-unknown-slug.test.ts` covers it.
 
 For the legacy table, `legacyResponse` looks the path up:
 
@@ -220,7 +222,7 @@ The delta import follows these `redirects` rows from each Squarespace slug to it
 
 Each page carries `lastModified` from its `updatedAt`. An index's date is the latest change among what it shows, its «En preparación» cards included because they appear on it (achievement pages count only when they belong to a metalogro; the Dofus index also counts its introduction global, `dofus-guides-index`). The home page's date is the latest of the guides and the three indexes. An index with nothing to show has no date.
 
-`readSitemapData` (`src/lib/seo/read-sitemap.ts`) reads as an anonymous visitor (`overrideAccess: false`, `draft: false`, `_status: published`), selecting only slugs, dates, states and the achievement page's group. The read is wrapped in `unstable_cache` tagged `guide-pages`, `achievement-pages`, `dofus-guides`, `checklists` and `pages` with the guide pages' `revalidate` (`GUIDE_PAGES_REVALIDATE`, one day), so a publish in the panel expires it and writes outside the panel show within a day. Drafts, the panel, the API, the `/sistema` catalog and the preview route are never listed.
+`readSitemapData` (`src/lib/seo/read-sitemap.ts`) reads as an anonymous visitor (`overrideAccess: false`, `draft: false`, `_status: published`), selecting only slugs, dates, states and the achievement page's group. The read is wrapped in `unstable_cache` tagged `guide-pages`, `achievement-pages`, `dofus-guides`, `checklists`, `pages` and `sitemap` with the guide pages' `revalidate` (`GUIDE_PAGES_REVALIDATE`, one day). The collection tags now expire only on list changes, so the panel's hooks also expire `SITEMAP_TAG` on every published change, even one that touches only the page's own fields, because each entry carries its page's date (see [Cache revalidation](../architecture/cache-revalidation.md)). Writes outside the panel show within a day. Drafts, the panel, the API, the `/sistema` catalog and the preview route are never listed.
 
 ## `robots.txt`
 

@@ -66,10 +66,10 @@ sources:
     resource: repo://tests/unit/revalidate-guides.test.ts
   - id: openwiki-source-8ee204bac961797c52d4814a
     resource: repo://tests/unit/shot-coordinates.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Public quest guide page
@@ -80,7 +80,7 @@ Quest guides are served at the site root, `/<slug>`, the same flat Spanish slugs
 GET /<slug>
   └─ page.tsx (server, ISR)       slugMetadata + SlugContent(publishedSource) → QuestGuideView
        └─ loadGuidePage(slug)      [slug]/data.ts, React cache: once per request
-            └─ readPublishedGuide(slug)   unstable_cache, tag guide-pages
+            └─ readPublishedGuide(slug)   unstable_cache, docTag + dataTag
 GET /vista-previa/<slug>          same SlugContent with previewSource (force-dynamic)
        └─ readGuide(slug, { preview: { user } })   no cache, needs a panel session
                  findGuideBySlug         depth 2, overrideAccess false
@@ -112,10 +112,10 @@ An unknown slug, an unpublished guide and a malformed slug all end in `notFound(
 
 ## Caching and revalidation
 
-The frontend layout never reads the request's cookies: it always renders the default theme and mode, and a `<head>` script applies the visitor's theme and mode before paint. So the guide route is ISR (`revalidate = 3600`): each page is generated once and stored, regenerated at most every hour or when a save expires its tags. Under it, what is cached is the guide data read from Postgres: `readPublishedGuide` is an `unstable_cache` entry tagged `guide-pages` (`GUIDE_PAGES_TAG`), with `revalidate` set to `GUIDE_PAGES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`: one day, like the rest of the data cache.
+The frontend layout never reads the request's cookies: it always renders the default theme and mode, and a `<head>` script applies the visitor's theme and mode before paint. So the guide route is ISR (`revalidate = 3600`): each page is generated once and stored, regenerated at most every hour or when a save expires its tags. Under it, what is cached is the guide data read from Postgres: `readPublishedGuide` is an `unstable_cache` entry keyed by slug and tagged with the guide's own `docTag('quest-guides', slug)` and the shared `dataTag('quest-guides')` (`src/lib/site/doc-tag.ts`), with `revalidate` set to `GUIDE_PAGES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE`: one day, like the rest of the data cache. The `guide-pages` collection tag (`GUIDE_PAGES_TAG`) now marks only the lists every page reads: the menu, counts, search and slugs.
 
-- **Saves from the panel.** `quest-guides` and `media` run their `afterChange` and `afterDelete` hooks, which call `revalidateTag('guide-pages', { expire: 0 })` and the same for `achievement-pages`, `dofus-guides`, `checklists` and `pages`, since achievement pages, Dofus guides and checklists link the published guides and a media file can be a screenshot on a standalone page. `achievement-pages` and `achievement-groups` expire all four too, because a guide shows its achievement page in its breadcrumb and "Misión 2 de 3". A saved or deleted Dofus guide expires `guide-pages` and `checklists` as well as its own tag: every page's menu lists the published Dofus, and a checklist takes its egg, color and breadcrumb from its Dofus guide. A saved or deleted checklist expires `checklists` and `dofus-guides`, since a Dofus guide links its published checklist. The next visit reads what is published. Drafts revalidate too: it is cheap and covers unpublishing. Media is included because guides render each image's alt text and size.
-- **Game data.** `revalidateGameData` expires `guide-pages`, `achievement-pages`, `dofus-guides` and `checklists`, the pages that show quest, item, monster, NPC, achievement and dungeon names, levels and images. A Torre correction saved in the panel calls it from its `afterChange` hook only when the request has a user, so the DofusDB refresh script, which writes thousands of records, expires nothing per record; «Traer ahora» calls it once when the run ends (see [DofusDB refresh](../data/dofusdb-refresh.md) and [Torre corrections](../data/torre-corrections.md)).
+- **Saves from the panel.** `questGuidesRevalidation` (`src/collections/revalidate-guides.ts`) expires only what a save changed for a visitor (see [Cache revalidation](../architecture/cache-revalidation.md)). A draft save, or a guide never published, expires nothing. A published change confined to fields only the guide's own page shows (body, SEO, background, rewards, start NPC and coordinates, zone, import snapshot, content date) expires that page's `docTag` and the sitemap; the body counts as shared when its first image, the art of the previous guide's next-quest card, changes. Any other published change expires this guide's page and the pages that show it (the guides and achievement pages found through its quest), the `dofus-guides` and `checklists` data tags and the sitemap, plus the `guide-pages`, `achievement-pages` and `dofus-guides` list tags when the title, slug, quest, level or status changes. A saved achievement page expires its own page, its quests' guides and the Dofus guide and checklist data. A changed or deleted media file still expires everything (`guide-pages`, `achievement-pages`, `dofus-guides`, `checklists` and `pages`, list and data tags), because it may be an icon, render or screenshot on any page; uploading a new file expires nothing. When a lookup inside a hook fails, the hook falls back to expiring everything the collection shows.
+- **Game data.** `revalidateGameData` expires the list and data tags of quest guides, achievement pages, Dofus guides and checklists, the pages that show quest, item, monster, NPC, achievement and dungeon names, levels and images. A Torre correction saved in the panel calls it from its `afterChange` hook only when the request has a user, so the DofusDB refresh script, which writes thousands of records, expires nothing per record; «Traer ahora» calls it once when the run ends (see [DofusDB refresh](../data/dofusdb-refresh.md) and [Torre corrections](../data/torre-corrections.md)).
 - **Writes outside the server.** The Squarespace import, `pnpm data:quests` and tests run outside a Next request, where `revalidateTag` throws a "static generation store missing" invariant. The hooks ignore that error and rethrow any other. Such writes show up after at most a day, when the cached read expires.
 - **Tests.** The E2E app server runs `scripts/clear-data-cache.ts` before `pnpm start`, so a cached guide from an earlier run never hides a freshly seeded database.
 

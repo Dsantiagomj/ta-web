@@ -30,33 +30,41 @@ sources:
     resource: repo://src/components/home/home.css
   - id: openwiki-source-05f312244249829da6d691e5
     resource: repo://src/components/home/LiveStrip.tsx
+  - id: openwiki-source-503c183269bad145b574695c
+    resource: repo://src/components/home/NoticeClose.tsx
   - id: openwiki-source-39afe86b52965c905da37bef
     resource: repo://src/components/site/nav.ts
   - id: openwiki-source-66bf87151b29d7c77f7b681f
     resource: repo://src/components/site/search.ts
   - id: openwiki-source-cb3dbcfdf661be407e9f170b
     resource: repo://src/lib/site-copy/defaults.ts
+  - id: openwiki-source-8c168032ac363c3936a309f8
+    resource: repo://src/lib/site-copy/notice.ts
   - id: openwiki-source-bf8e9f6d6570c9b0df47bfe1
     resource: repo://src/lib/site/counts.ts
   - id: openwiki-source-e917033cef40494d844249a6
     resource: repo://src/lib/site/live.ts
+  - id: openwiki-source-755be5e180b5a1d98afeee35
+    resource: repo://src/lib/theme/mode-script.ts
   - id: openwiki-source-1ad069df7a453770f4cdef35
     resource: repo://tests/e2e/inicio.spec.ts
   - id: openwiki-source-3e3179409ea49f06dbda4ea5
     resource: repo://tests/unit/home-hero.test.tsx
+  - id: openwiki-source-c5fecf663ba0b41d5e883593
+    resource: repo://tests/unit/home-notice.test.ts
   - id: openwiki-source-f5bb52b30eff93118a46d132
     resource: repo://tests/unit/home-sections.test.tsx
   - id: openwiki-source-a2796d58a6f59336ef40d234
     resource: repo://tests/unit/site-live.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Home page
 
-`src/app/(frontend)/[[...inicio]]/page.tsx` renders the home page (DESIGN.md, Layout: Home). It is a server component; its only client island is the hero's quest search. It is an optional catch-all route only so the build, which has no database, renders nothing (`noStaticIndex` in `src/app/(frontend)/index-route.ts`), and `onlyIndex` answers 404 for any longer address. The first visit generates the page and Next and Railway's CDN keep it (ISR, `revalidate = 3600`, an hour); regenerating it only reads the data cache, and what shortens its life is Torre's live state, read again every minute (see [Request pipeline](../architecture/request-pipeline.md)). Its styles are in `src/components/home/home.css`. Its `metadata` sets the canonical URL to `/`; the title and description come from the layout, which takes them from «Ajustes del sitio». The page reads the «Portada e índices» texts, «Ajustes del sitio» and «Navegación» on the server alongside its data and passes each section its texts (`home.*`) and Torre's links (`socials`): the hero, the areas, the tour, the checklists section and the author section show what Torre wrote in the panel, falling back to `indexTextDefaults.home` and `siteSettingsDefaults` when rendered without them, and the areas get the sections of «Navegación» (see [Site settings, index texts and navigation](../cms/site-copy.md)). This adds no JavaScript. It also renders the site's `WebSite` JSON-LD with a `SearchAction` that points search engines at `/buscar?q=` (`websiteJsonLd`, see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
+`src/app/(frontend)/[[...inicio]]/page.tsx` renders the home page (DESIGN.md, Layout: Home). It is a server component; its client islands are the hero's quest search and, when Torre has a notice up, the notice's close button. It is an optional catch-all route only so the build, which has no database, renders nothing (`noStaticIndex` in `src/app/(frontend)/index-route.ts`), and `onlyIndex` answers 404 for any longer address. The first visit generates the page and Next and Railway's CDN keep it (ISR, `revalidate = 3600`, an hour); regenerating it only reads the data cache, and what shortens its life is Torre's live state, read again every minute (see [Request pipeline](../architecture/request-pipeline.md)). Its styles are in `src/components/home/home.css`. Its `metadata` sets the canonical URL to `/`; the title and description come from the layout, which takes them from «Ajustes del sitio». The page reads the «Portada e índices» texts, «Ajustes del sitio» and «Navegación» on the server alongside its data and passes each section its texts (`home.*`) and Torre's links (`socials`): the hero, the areas, the tour, the checklists section and the author section show what Torre wrote in the panel, falling back to `indexTextDefaults.home` and `siteSettingsDefaults` when rendered without them, and the areas get the sections of «Navegación» (see [Site settings, index texts and navigation](../cms/site-copy.md)). This adds no JavaScript. It also renders the site's `WebSite` JSON-LD with a `SearchAction` that points search engines at `/buscar?q=` (`websiteJsonLd`, see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
 
 ## Sections
 
@@ -70,6 +78,14 @@ In order:
 | One guide per quest | `GuideTour` | Four points next to the real "Seis pies bajo tierra" guide in miniature, with the same numbers on each part. Where scroll-driven animations exist (`home.css`), the point crossing the middle of the screen frames its part, and so does hovering a point; with reduced motion, only the numbers |
 | Checklists | `ChecklistsSection` | The first three checklists of the menu (`featuredChecklists`, the same three as the header's Dofus panel), from their collection and in its order (`loadChecklistNav`), each with its egg and its sentence, without figures. Torre picks which ones show by ordering them; the rest stay in the menu, the search and `/checklists` (decided 2026-11-30: with every checklist the row got cramped). A published checklist links to its page; one in preparation links to its old Squarespace page with a visually hidden note, or, without that link, is a `div` with `aria-disabled` and «En preparación» for screen readers. No checklists, no section. The rows are even: the list passes the number of checklists it shows as `--n`, and where the browser supports `round()` each cell computes how many fit per row from the list's container width (`--max`, two to seven), the rows needed and the columns that spread them evenly, so six checklists go three and three instead of five and one; without `round()` it is a plain `auto-fit` grid |
 | The author | `Author` | Torre's portrait, his sentence, one invitation (Discord) and whether he is live. Without a live, a small note about his channels; live, a headline with the link. The home page footer therefore does not repeat him or his channels |
+
+## Torre's notice
+
+When «Ajustes del sitio» has an active notice (its «Aviso» tab, see [Site settings, index texts and navigation](../cms/site-copy.md)), the hero shows it as a speech bubble from Torre above his search question (prototype B, «Torre lo dice»), outside the search form. The page computes `visibleNotice(settings.notice, new Date())` (`src/lib/site-copy/notice.ts`) when it is generated: nothing when the notice is off, has no text, has not started or has ended; otherwise its text, its link (only a site path or a full web address, labelled «Ver más» when Torre gave no label) and an `id` hashed from the text and link, so a new text is a new notice that reappears for visitors who closed the old one.
+
+`NoticeBubble` in `src/components/home/Hero.tsx` renders an `aside` labelled for screen readers, the text, the link (`SiteOrWebLink`, which opens another site in a new tab; it covers the whole bubble, with the close button above it) and `NoticeClose`. The close button (`src/components/home/NoticeClose.tsx`) is a minimal client island that imports only the storage key (`src/lib/site-copy/notice-key.ts`), never `notice.ts` or the icons, to keep the home page inside its script budget. Clicking it stores the notice's `id` in `localStorage` under `ta-web:notice-closed`, plays a 260ms shrink unless reduced motion is on, and sets `data-notice-closed` on `<html>`. On later visits the `<head>` theme script (`src/lib/theme/mode-script.ts`) sets that attribute from storage before paint, and a `<style>` rendered with the bubble (`noticeClosedStyle(id)`) hides `.ask-news` for that id, so a closed notice never flashes. Because the stored page can outlive the notice's end, the button also hides the bubble on mount once «Hasta» has passed.
+
+The bubble (`.ask-news` in `home.css`) is tinted with the accent, has a tail toward Torre's head at the bottom left, lines up with his question on wide screens and spans the full width above Torre under 40rem. It enters 180ms after the page, scaling and rising, only without reduced motion.
 
 ## Data
 
@@ -111,7 +127,8 @@ Lighthouse CI measures `/`; see [Performance budgets](../testing/performance-bud
 
 ## Tests
 
-- `tests/unit/home-hero.test.tsx`: the hero (the name one word per line) and its search island markup, `HeroOptions` with one group (no titles) and several (titled groups, option ids continuing across them), and the live strip: Torre's decorative face, the «Ver directo» button with the Twitch icon, the stream title as written or no title line without one, and the Twitch channel from «Ajustes del sitio».
+- `tests/unit/home-hero.test.tsx`: the hero (the name one word per line) and its search island markup, `HeroOptions` with one group (no titles) and several (titled groups, option ids continuing across them), and the live strip: Torre's decorative face, the «Ver directo» button with the Twitch icon, the stream title as written or no title line without one, and the Twitch channel from «Ajustes del sitio»; Torre's notice: no bubble without one, the bubble above the question and outside the form with its text, link and close button, the rule that hides a closed notice, an external link opening in a new tab, and the close island carrying only React and the storage key.
+- `tests/unit/home-notice.test.ts`: when the notice shows (active, inside its dates, with text), the «Ver más» default and rejected links, a new text giving a new id, the hiding rule, and the panel's link and end-date validation.
 - `tests/unit/home-sections.test.tsx`: the other sections, including the Classes and Dungeons cards rendered without a link and with «Próximamente», the cards following a «Navegación» with a hidden section and an unticked «Próximamente», and the checklists in the collection's order, only the first three, keyed by slug, without figures, with the legacy note or no link when in preparation.
 - `tests/unit/site-live.test.ts`: the worker's answer (not live, live with or without a title, a non-boolean `live`), the read (non-2xx, broken JSON, a network error, a timeout, no URL with `off`), and the worker URL.
 - `tests/integration/site-counts.test.ts`: the counts as a visitor.

@@ -30,6 +30,8 @@ sources:
     resource: repo://src/lib/db/script-guard.ts
   - id: openwiki-source-a41c2d29d2458115330bad58
     resource: repo://src/lib/db/wait-for-database.ts
+  - id: openwiki-source-0d30456024aefaadb609beee
+    resource: repo://src/lib/members/schema.ts
   - id: openwiki-source-01f990e0303471b855257171
     resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-4b2f49d061cc7bd95a39ce1a
@@ -100,6 +102,18 @@ sources:
     resource: repo://src/migrations/20261203_145814_checklist_segment_guide.ts
   - id: openwiki-source-6cfbbfb585d01c423cdcb8ed
     resource: repo://src/migrations/20261207_205104_media_alt_optional.ts
+  - id: openwiki-source-63e66eb6851e06d87751a13b
+    resource: repo://src/migrations/20261209_191407_home_notice.ts
+  - id: openwiki-source-8021da0a8360553024f5e6b7
+    resource: repo://src/migrations/20261210_133420_member_accounts.ts
+  - id: openwiki-source-a1c0c9eb13ef184f3f8abf6e
+    resource: repo://src/migrations/20261210_135455_member_rate_limit.ts
+  - id: openwiki-source-c6f45d7f3d385c3f0700837f
+    resource: repo://src/migrations/20261210_135641_member_profiles.ts
+  - id: openwiki-source-479deee26ddf191724dc983c
+    resource: repo://src/migrations/20261210_135843_member_entitlements.ts
+  - id: openwiki-source-ab1eee5c660ea1e656d87060
+    resource: repo://src/migrations/20261210_153249_member_progress_index.ts
   - id: openwiki-source-c306fbe28866186a2df852b4
     resource: repo://src/migrations/index.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -122,10 +136,10 @@ sources:
     resource: repo://tests/unit/railway-config.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Database and migrations
@@ -194,7 +208,7 @@ This means E2E and CI exercise the same path as production: an empty database pl
 
 ## Migrations
 
-Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are fifty-seven today:
+Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are sixty-three today:
 
 - `20261103_030359_initial` creates the `users`, `users_sessions`, `media`, `media_variants`, `media_locales` and Payload system tables (`payload_kv`, `payload_locked_documents`, `payload_preferences`, `payload_migrations` and their relation tables).
 - `20261104_070541_quests` adds the [quests collection](../cms/collections.md): `quests` with a unique index on `dofus_id`, `quests_locales`, `quests_rels` (for `prerequisites`), `quests_start_positions` and `quests_start_positions_locales`, plus a `quests_id` column on `payload_locked_documents_rels`. Its `down` drops all of them. It does not drop the `payload_locked_documents_rels_quests_fk` constraint separately, because `DROP TABLE "quests" CASCADE` already removes it and a second drop would make the rollback fail.
@@ -251,6 +265,18 @@ Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`
   - `20261202_222113_achievement_page_paths`: `achievement_pages_paths` and its `_locales` table (each path's localized `name`) with version twins, for the «Vías» of an achievement page (see [Achievement data model](../achievements/achievement-data.md)); its `down` drops the four tables.
   - `20261203_145814_checklist_segment_guide`: a nullable `guide_id` on `checklists_steps_segments` and its version twin, a foreign key to `quest_guides` with `ON DELETE set null` and an index, for the quest guide a step segment links (see [Checklist data](../checklists/checklist-data.md)); its `down` drops the column, key and index.
   - `20261207_205104_media_alt_optional`: drops `NOT NULL` from `media_locales.alt`, so an image can be uploaded without alt text (a guide image then uses its caption or the guide title, see [Collections and access](../cms/collections.md)); its `down` sets it back, which fails while any row has no alt.
+  - `20261209_191407_home_notice`: the `notice_*` columns of «Ajustes del sitio» for the home notice (`notice_active`, `notice_url`, `notice_starts_at`, `notice_ends_at`, and `notice_text` and `notice_label` in `site_settings_locales`); it only adds columns (see [Site copy](../cms/site-copy.md)).
+  - `20261210_133420_member_accounts`, `20261210_135455_member_rate_limit`, `20261210_135641_member_profiles`, `20261210_135843_member_entitlements` and `20261210_153249_member_progress_index`: the member account tables described below.
+
+### Member account tables
+
+Member accounts are not Payload collections. Their tables are Drizzle definitions in `src/lib/members/schema.ts`, and `withMemberTables`, the Postgres adapter's `afterSchemaInit` hook in `src/payload.config.ts`, adds them and their enums to Payload's schema, so the dev push creates them and `pnpm migrate:create` writes their migrations like any other change:
+
+- `member`, `member_session`, `member_account` and `member_verification`: Better Auth's user, session, credential and verification tables (`member.email` and `member_session.token` unique; indexes on the user id and the verification identifier). See [Member accounts and sign-in](../members/accounts-and-auth.md).
+- `member_rate_limit`: Better Auth's rate limit counters in Postgres, one row per unique `key`, so the limits hold across processes.
+- `member_profile`: one row per character profile, deleted with its member; a partial unique index (`member_profile_one_default_idx`, `WHERE is_default`) allows at most one default profile per member. `breed_id` is the optional DofusDB class.
+- `member_progress`: one row per profile, `kind` (the `member_progress_kind` enum: `quest`, `step`, `prereq`, `owned`, `soul`) and `key`, which form the primary key, with a `jsonb` `value`, `at` (milliseconds of the last write) and a `removed` tombstone; the index on (`profile_id`, `at`) serves `GET /api/progress?since=`. See [Progress sync](../members/progress-sync.md).
+- `member_entitlement`: one row per Premium grant or subscription, with `source` and `status` enums, `plan`, `current_period_end` and `provider_ref`; a partial unique index on (`source`, `provider_ref`) where the reference is not null keeps one provider event from creating two rows. See [Premium entitlements and billing](../members/premium-and-billing.md).
 
 Every migration must roll back cleanly: if a `down` fails, a bad deploy has no way back. `tests/integration/migrations.test.ts` checks this. It runs the Payload CLI, `pnpm payload migrate:down` and then `pnpm payload migrate`, against the integration database with `DATABASE_CONNECTION=direct`. `migrate:down` reverts the last batch, which in the test database is every migration, newest first, and `migrate` applies them again, so the database ends as it started; the test asserts the output names the latest migration (the last entry in `src/migrations/index.ts`). Before rolling back it saves a checklist with a segment and an achievement row that use enum values added by later migrations (a «Nota» segment, an achievement «Hasta una misión»), because reverting the migration that added a value must not fail on rows that use it. It uses the CLI because Payload imports migration files with Node, not Vitest. It avoids `migrate:refresh`, which in Payload 3.92 rolls back oldest first and fails. When a command fails, the test rethrows with the CLI's stdout and stderr so the Postgres error is visible. Starting the CLI twice can pass the suite's 30 s default on a loaded machine, so this test has its own 180 s timeout.
 

@@ -22,6 +22,10 @@ sources:
     resource: repo://src/collections/DungeonPages.ts
   - id: openwiki-source-eec436a9dcb7734a62bf153f
     resource: repo://src/collections/editorial-access.ts
+  - id: openwiki-source-2de0435ed289d1d9851c5592
+    resource: repo://src/collections/public-change.ts
+  - id: openwiki-source-4f2e53306895c158accd92ec
+    resource: repo://src/collections/revalidate-guides.ts
   - id: openwiki-source-899ad2bd146eda3e8bb742c7
     resource: repo://src/collections/section-pages.ts
   - id: openwiki-source-b2c6274265baf86e81c153a5
@@ -42,10 +46,10 @@ sources:
     resource: repo://tests/unit/section-nav.test.ts
   - id: openwiki-source-ead0a954a62073d6b4b2a256
     resource: repo://tests/unit/section-pages-collections.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Class and dungeon pages
@@ -61,7 +65,7 @@ Torre's class pages (backlog S-10) and dungeon pages (S-11) live in two Payload 
 - **State.** The shared `state` field, single-valued. Its validator refuses «Publicada» with the message that the page does not exist here yet, so every document stays «En preparación». `legacyHref` («Enlace en Squarespace») shows only while the state is «En preparación», folded inside «Datos técnicos» (summary «enlace antiguo») at the end of the «Dónde va» tab.
 - **Menu.** «Sale en el menú» (`inMenu`, ticked by default) and «Nombre en el menú» (`menuName`, optional and localized) decide whether and how the entry appears in the menu list.
 - **Content.** The form opens with the `DocContext` card («Qué es y dónde se ve»: «Clase» or «Mazmorra», and that its page on this site comes later, so the menu leads to Squarespace for now). Then `pageEditorTabs` (`src/lib/site-pages/editor.ts`, shared with standalone pages) arranges the fields in unnamed tabs that change nothing stored: «Contenido» with the title and the body, which uses the quest guide blocks (rich text, image, video, callout, fight, table and step); «Dónde va» with «Sale en el menú», «Nombre en el menú» and the `WherePreview` of the address and of the menu entry; and «En Google» with the `seoGroup` (a title and a description of at most 160 characters, each saying what fills it when empty) and the `SearchPreview` of the result. A hidden `importSnapshot` records what the import last wrote, only an admin can change it and only panel accounts can read it (`importMarkerAccess`; since an external audit on 2026-12-07 the public API neither returns it nor filters by it), and it is cleared on duplicate.
-- **Hooks.** `beforeValidate` runs `rejectSharedSlug`, `beforeChange` and `afterChange` record and apply slug moves, and `afterChange` and `afterDelete` expire the `section-pages` cache tag (`revalidateSectionPagesAfterChange`, `revalidateSectionPagesAfterDelete` in `src/collections/revalidate-guides.ts`).
+- **Hooks.** `beforeValidate` runs `rejectSharedSlug`, `beforeChange` and `afterChange` record and apply slug moves, and `sectionPagesRevalidation(slug)` (`src/collections/revalidate-guides.ts`, built on `publicRevalidation` in `src/collections/public-change.ts`) adds a `beforeChange` that reads the published row, an `afterChange` that compares it with the new one, and an `afterDelete`. The `section-pages` cache tag expires only when what visitors see changes: a published document is saved with different content, published, unpublished or deleted. Saving a draft or autosaving expires nothing. A failed lookup falls back to expiring the tag and logs the error.
 
 There is no live preview, since there is no page to preview. The publish status line in the sidebar (`withPublishStatus`) says, for a published version «En preparación», whether the menu takes visitors to the Squarespace page or keeps its usual link (see [Panel dashboard and editing aids](../cms/panel-editing-aids.md)). The dashboard lists preparing class and dungeon pages like the other small collections.
 

@@ -32,10 +32,10 @@ sources:
     resource: repo://tests/unit/dofus-guide-page.test.ts
   - id: openwiki-source-e5664fd020f70db255ed74ad
     resource: repo://tests/unit/dofus-sheet.test.tsx
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Dofus guide page
@@ -52,7 +52,7 @@ A guide in state `preparing` has no page: the query filters it out for visitors,
 
 `loadDofusGuide` (`src/app/(frontend)/[slug]/dofus-data.ts`) is wrapped in React `cache`, so the page and its metadata share one read per request.
 
-- **Visitors** read through `unstable_cache` under the `dofus-guides` tag for a day (`DOFUS_GUIDES_REVALIDATE`, the shared `DATA_CACHE_REVALIDATE`); the loader never reads the request, so the ISR page is stored once and regenerated every hour or when the tag expires, reading the cache rather than Postgres (see [Request pipeline](../architecture/request-pipeline.md)).
+- **Visitors** read through `unstable_cache` under the guide's own `docTag('dofus-guides', slug)` and the shared `dataTag('dofus-guides')` for a day (`DOFUS_GUIDES_REVALIDATE`, the shared `DATA_CACHE_REVALIDATE`); the loader never reads the request, so the ISR page is stored once and regenerated every hour or when the tag expires, reading the cache rather than Postgres (see [Request pipeline](../architecture/request-pipeline.md)).
 - **Preview**: `/vista-previa/<slug>` reads the latest draft for the panel user without the cache, `preparing` guides included (`readDofus(slug, { preview: { user } })` and `hydrateDofus(stored, true)` in `vista-previa/[slug]/preview-data.ts`); without a session it answers 404.
 
 `unstable_cache` stores JSON, so the loader's maps (achievement pages, quest guides, guide by quest, quest givers, dungeon bosses and reward note items) travel as arrays of pairs and become `Map`s again; a cache entry saved before the bosses or the note items existed gives an empty map. The loader adds `SITE_URL` for the breadcrumb's JSON-LD.

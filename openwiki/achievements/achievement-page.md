@@ -24,6 +24,8 @@ sources:
     resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
   - id: openwiki-source-85e62579e26be062b8a8ac5b
     resource: repo://src/app/(frontend)/vista-previa/%5Bslug%5D/preview-data.ts
+  - id: openwiki-source-2de0435ed289d1d9851c5592
+    resource: repo://src/collections/public-change.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
   - id: openwiki-source-10b98fc83fb5e49b777c3566
@@ -60,6 +62,8 @@ sources:
     resource: repo://src/lib/guides/need-notes.ts
   - id: openwiki-source-01f990e0303471b855257171
     resource: repo://src/lib/site/data-cache.ts
+  - id: openwiki-source-0fa0f0f5e78cf27e39bf0e1c
+    resource: repo://src/lib/site/doc-tag.ts
   - id: openwiki-source-0ea598c55dee67445d1c39bb
     resource: repo://src/lib/zones/background.ts
   - id: openwiki-source-1f65cb688406ef2eb6ebe494
@@ -70,10 +74,10 @@ sources:
     resource: repo://tests/unit/achievement-page.test.ts
   - id: openwiki-source-11e7656b6f45e0df5e5226e7
     resource: repo://tests/unit/alignment-quest-numbers.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-11T11:00:37.527Z
 ---
 
 # Achievement page
@@ -101,7 +105,7 @@ An achievement page in state `preparing` has no public page: the query filters i
 
 The public `/<slug>` page is ISR: it is generated on the first visit and regenerated at most every hour (`revalidate = 3600`, the time Railway's CDN also keeps its HTML) or when a save expires its tags, and it never reads the request (see [Request pipeline](../architecture/request-pipeline.md)).
 
-`loadAchievementPage` (`src/app/(frontend)/[slug]/achievement-data.ts`) is wrapped in React `cache`, so the page and its metadata share one read per request. It reads only published pages, through `unstable_cache` with the `achievement-pages` tag and a one-day `revalidate` (`ACHIEVEMENT_PAGES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE` from `src/lib/site/data-cache.ts`, in `src/lib/achievements/cache.ts`). Regenerating the page every hour only rereads that cache, so Postgres gets no query while nobody publishes.
+`loadAchievementPage` (`src/app/(frontend)/[slug]/achievement-data.ts`) is wrapped in React `cache`, so the page and its metadata share one read per request. It reads only published pages, through `unstable_cache` with two tags, the page's own `docTag('achievement-pages', slug)` (`achievement-pages:<slug>`) and `dataTag('achievement-pages')` (`data:achievement-pages`), both from `src/lib/site/doc-tag.ts`, and a one-day `revalidate` (`ACHIEVEMENT_PAGES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE` from `src/lib/site/data-cache.ts`, in `src/lib/achievements/cache.ts`). The collection tag `achievement-pages` no longer marks this read: it marks only the lists every page shows (the menu, the counts, search and the indexes). Regenerating the page every hour only rereads that cache, so Postgres gets no query while nobody publishes.
 
 The preview has its own loader in `src/app/(frontend)/vista-previa/[slug]/preview-data.ts`: with a panel session it calls `readAchievement(slug, { preview: { user } })` without the cache, so it gets the latest draft, including pages in `preparing`, and `hydrateAchievement(stored, true)` marks it as a preview. Without a session there is nothing to show and the route answers 404.
 
@@ -119,10 +123,13 @@ The preview has its own loader in `src/app/(frontend)/vista-previa/[slug]/previe
 
 ### Revalidation
 
-`src/collections/revalidate-guides.ts` expires the tags from every side, because each page type shows the others:
+Saves expire only what changed for a visitor (see [Cache revalidation on publish](../architecture/cache-revalidation.md)). `achievementPagesRevalidation` in `src/collections/revalidate-guides.ts` compares the published row before and after the save:
 
-- Saves and deletes of `quest-guides` and `media` expire `guide-pages`, `achievement-pages`, `dofus-guides`, `checklists` and `pages`. A published guide makes its quest card a link on the achievement page, on the Dofus guide and on the checklist, and a media file is an icon or a render on all of them and a screenshot on standalone pages.
-- Saves and deletes of `achievement-pages` and `achievement-groups` expire the same four tags: a guide shows its achievement page in its breadcrumb and "Misión 2 de 3", a Dofus guide lists each achievement's quests, and a checklist links each achievement.
+- A draft, or a page never published, expires nothing.
+- A change only in fields this page alone shows (`intro`, `outro`, `paths`, `prerequisites`, `rewards`, `background`, `importSnapshot`, `contentUpdatedAt`) expires this page's tag and the sitemap.
+- Publishing, unpublishing, deleting or changing any other field expires this page, the achievement pages of the same metalogro and the guides of its quests (`pagesShowingAchievementPage`), plus the data of every Dofus guide and checklist. A change to a field the lists read (`_status`, `name`, `slug`, `state`, `group`, `order`, `quests`, `achievement`) also expires the `achievement-pages`, `guide-pages` and `dofus-guides` list tags.
+
+A quest guide's shared change expires the achievement pages that show it (its quest's page, the pages whose quests need it, and the pages that link it in their prerequisites), and a metalogro whose name or slug changes expires its achievement pages. Changing or deleting a media file still expires every guide, achievement page, Dofus guide, checklist and standalone page, because no lookup can tell where a file shows.
 
 Outside a Next request (scripts, the import, tests) `revalidateTag` throws a "static generation store missing" invariant; `expire` ignores that one error and rethrows any other. Writes made outside the server show within the one-day data cache, or at the next deploy, which starts with an empty cache. A «Corrección de Torre» saved in the panel and the panel's «Traer ahora» refresh expire the game-data pages, this one included, through `revalidateGameData` (see [Torre corrections](../data/torre-corrections.md)).
 

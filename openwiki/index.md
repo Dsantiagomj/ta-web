@@ -17,6 +17,7 @@ okf_version: "0.2"
 - [dofus-guides](dofus-guides/)
 - [frontend](frontend/)
 - [media](media/)
+- [members](members/)
 - [operations](operations/)
 - [pages](pages/)
 - [testing](testing/)

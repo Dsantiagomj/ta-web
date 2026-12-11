@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2200a5b09b4dd7b8bbd1de123e074a4de60ee66517195e1375ab6acc42544f52",
+  "pageVersion": "sha256:7b32218cfe83573d686e6a8a7fae522b7f3eb54ec82b1b95e4cb0f20229bfb32",
   "claims": [
     {
       "id": "claim_7db69699858542b3a3a0f8a305dd3b60",
@@ -147,8 +147,8 @@
           "version": "repo-lines-v1:sha256:d26036abcf093aff9be41bf7fab1c8e38865b853af80e71a7d80d7c183309fb7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0OTM4ZTMxMGJmNzlhOTgwMmMzNTM1ZWU2OTFmODY2NWQ3NTljZjYyZTJjMzhhZDgzYzU4MjJkNGQ2NDNjOGVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiYmM5OTgwMzgzNTkxMDlmMzBjNTgzY2ViYWVmZmZlYTA2ZTIxNmU1ZDcwM2IwNjhmZDZhYmYwYWY0NDAwNmMzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://tests/e2e/panel-csp.spec.ts#L20-L87",
-          "version": "repo-lines-v1:sha256:b5201a091461611064772baa80a922b28a95db849993346f77f7c19c8cde8437:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkYzk4YTc2NjZjMmM5YTAzYmFiYmI5NDJiNTM2Y2JmODVmMmVlNzgwMDA0NWY5MGU5ZTQ5OTU5Mjg5MDIyMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4ZjlkMDBlODdlMzc4MDJkOWU4MjNhYmM0NTE4MjY1ZDhmZjI2MDMyYTE2M2UxOGQ3MjNlMzI3MjI3N2E3NmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/e2e/panel-csp.spec.ts#L20-L91",
+          "version": "repo-lines-v1:sha256:8f941c952777dfa97e239bbda543bcbc61da6edd6be94a84576e8ab3f42908ab:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkYzk4YTc2NjZjMmM5YTAzYmFiYmI5NDJiNTM2Y2JmODVmMmVlNzgwMDA0NWY5MGU5ZTQ5OTU5Mjg5MDIyMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4ZjlkMDBlODdlMzc4MDJkOWU4MjNhYmM0NTE4MjY1ZDhmZjI2MDMyYTE2M2UxOGQ3MjNlMzI3MjI3N2E3NmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -157,7 +157,7 @@
       "statement": "The panel uses Payload's default avatar instead of Gravatar so editors' email hashes are not sent to a third party.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L51-L55",
+          "resource": "repo://src/payload.config.ts#L52-L56",
           "version": "repo-lines-v1:sha256:d19d1656c3989ceb91fd7cb3c82c2b69390faf68fb7c177a8bc08cf9ff7f0b75:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDc2YjhhMGU4ODJmOGUzN2M4MjA4NWZmMTU0OTgzNzI4MWE1MThiYTA4MzUxNWRmZTRhMDIyYjA1MmIwNDQyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDBhZTAwMmZlNTAyOTgzNmUyODhmMTRiZWE2ZDNhYmIyNmUxMjkzODhkNWI1ZThlODc5ODk2OThhMzcwZTJhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmU2MzBmNjVlMzUxNTk1ZWE3OTg1NWU3ZTFiOGM3NmY4ZmVhOGJkZWI5MGRlODQwY2ZlMTk5YjVkNTViMGYxZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzYyNWNiOTU3MDNiYzIwMTFjYjE0ODgyZjBiODMyMjY1NzFlZmQxZjU0Y2Y3ZGYwYTZhZjAzYzZmNzY3Njc0NSJ9"
         },
         {
@@ -193,6 +193,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-08T11:00:21.553Z"
+    "at": "2026-12-11T11:00:37.527Z"
   }
 }
