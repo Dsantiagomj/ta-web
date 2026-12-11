@@ -449,6 +449,48 @@ describe('POST /api/cuenta/borrar', () => {
     expect(await rowsOf(other)).toEqual(otherBefore)
   })
 
+  it('no borra la verificación de otro miembro cuyo correo contiene el nuestro', async () => {
+    const m = await seedMember('del-substr')
+    const tail = m.email.slice(1)
+    const neighbour = `x${m.email}`
+    const keep = randomUUID()
+    const own = randomUUID()
+    await db()
+      .insert(memberVerification)
+      .values([
+        {
+          id: keep,
+          identifier: `oauth-state-${randomUUID()}`,
+          value: JSON.stringify({ email: neighbour, link: { email: neighbour, userId: 'otro' } }),
+          expiresAt: new Date(Date.now() + 600_000),
+        },
+        {
+          id: own,
+          identifier: `oauth-state-${randomUUID()}`,
+          value: JSON.stringify({ link: { email: m.email.toUpperCase(), userId: m.id } }),
+          expiresAt: new Date(Date.now() + 600_000),
+        },
+      ])
+    expect(tail.length).toBeLessThan(neighbour.length)
+    expect((await deleteRequest(m.headers, { email: m.email })).status).toBe(200)
+    const left = await db()
+      .select({ id: memberVerification.id })
+      .from(memberVerification)
+      .where(inArray(memberVerification.id, [keep, own]))
+    expect(left.map((row) => row.id)).toEqual([keep])
+    await db().delete(memberVerification).where(eq(memberVerification.id, keep))
+  })
+
+  it('la respuesta caduca también la cookie ta-session-data', async () => {
+    const m = await seedMember('del-cookies')
+    const response = await deleteRequest(m.headers, { email: m.email })
+    const cleared = response.headers.getSetCookie().join('\n')
+    for (const name of ['ta-session', 'ta-session-data', 'ta-dont-remember']) {
+      expect(cleared).toMatch(new RegExp(`${name}=;[^\\n]*Max-Age=0`))
+      expect(cleared).toMatch(new RegExp(`__Secure-${name}=;[^\\n]*Max-Age=0`))
+    }
+  })
+
   it('sin contraseña y con la sesión de hace más de 10 minutos pide entrar otra vez', async () => {
     const m = await seedMember('del-stale')
     const base = Date.now()

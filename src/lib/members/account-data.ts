@@ -227,6 +227,37 @@ export async function memberExists(db: Drizzle, memberId: string): Promise<boole
 }
 
 /**
+ * Si una fila de `member_verification` es de este miembro: su identificador es su correo, su
+ * valor es su id (reinicio de contraseña), o su valor es un JSON (estado de OAuth) con un campo
+ * `email` igual a su correo o `userId` igual a su id, a cualquier profundidad. Siempre igualdad
+ * exacta, nunca «contiene».
+ */
+export function verificationBelongsTo(
+  row: { identifier: string; value: string },
+  memberId: string,
+  email: string,
+): boolean {
+  if (row.identifier.trim().toLowerCase() === email || row.value === memberId) return true
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(row.value)
+  } catch {
+    return false
+  }
+  const visit = (node: unknown): boolean => {
+    if (Array.isArray(node)) return node.some(visit)
+    if (typeof node !== 'object' || node === null) return false
+    return Object.entries(node).some(([key, value]) =>
+      typeof value === 'string'
+        ? (key === 'userId' && value === memberId) ||
+          (key === 'email' && value.trim().toLowerCase() === email)
+        : visit(value),
+    )
+  }
+  return visit(parsed)
+}
+
+/**
  * Borra al miembro y todo lo suyo en una transacción: sesiones, cuentas vinculadas, perfiles,
  * progreso y derechos salen por `on delete cascade` del miembro; lo que no cuelga de él por
  * clave foránea se borra aquí: las verificaciones (por correo y por id en el valor: reinicios
@@ -239,8 +270,16 @@ export async function deleteAccountData(
 ): Promise<boolean> {
   const email = target.email.trim().toLowerCase()
   return db.transaction(async (tx) => {
-    await tx
-      .delete(memberVerification)
+    // Se acota con una coincidencia de texto amplia y se decide fila a fila con una exacta: que
+    // el correo de otro miembro contenga el nuestro («johnn@x.test» contiene «n@x.test») no
+    // borra su fila.
+    const candidates = await tx
+      .select({
+        id: memberVerification.id,
+        identifier: memberVerification.identifier,
+        value: memberVerification.value,
+      })
+      .from(memberVerification)
       .where(
         or(
           sql`lower(${memberVerification.identifier}) = ${email}`,
@@ -248,6 +287,12 @@ export async function deleteAccountData(
           sql`position(${email} in lower(${memberVerification.value})) > 0`,
         ),
       )
+    const owned = candidates
+      .filter((row) => verificationBelongsTo(row, target.memberId, email))
+      .map((row) => row.id)
+    if (owned.length > 0) {
+      await tx.delete(memberVerification).where(inArray(memberVerification.id, owned))
+    }
     if (target.rateKeys.length > 0) {
       await tx.delete(memberRateLimit).where(inArray(memberRateLimit.key, target.rateKeys))
     }
