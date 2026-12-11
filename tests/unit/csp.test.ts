@@ -66,6 +66,21 @@ describe('contentSecurityPolicy en producción', () => {
     expect(policy).not.toMatch(/'sha(256|384|512)-|'nonce-|'strict-dynamic'|'unsafe-eval'/)
   })
 
+  // Turnstile (UX-3): el script solo lo cargan las pantallas de /entrar; el resto de páginas
+  // no abre ese origen en script-src (frame-src ya lo tiene para el desafío incrustado).
+  it('el script de Turnstile solo está en script-src de /entrar y sus pantallas', () => {
+    const turnstile = "'self' 'unsafe-inline' https://challenges.cloudflare.com"
+    for (const path of ['/entrar', '/entrar/registro', '/entrar/revisa-tu-correo']) {
+      const entrar = directives(contentSecurityPolicy(PRODUCTION, path))
+      expect(entrar.get('script-src'), path).toBe(turnstile)
+      expect(entrar.get('frame-src'), path).toContain('https://challenges.cloudflare.com')
+    }
+    for (const path of ['', '/', '/cuenta', '/entrarse', '/entrar-no', '/guias-dofus']) {
+      const other = directives(contentSecurityPolicy(PRODUCTION, path))
+      expect(other.get('script-src'), path).toBe("'self' 'unsafe-inline'")
+    }
+  })
+
   it('todo lo demás cae en lo propio, y no hay plugins', () => {
     expect(map.get('default-src')).toBe("'self'")
     expect(map.get('object-src')).toBe("'none'")

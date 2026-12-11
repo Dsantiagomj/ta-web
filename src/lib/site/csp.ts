@@ -78,6 +78,8 @@ function sentryReportUri(env: Env): string | undefined {
  *   archivos (el panel los lee con fetch al editar un documento con imágenes; Sentry TA-WEB-P)
  *   y el Umami propio. El navegador no llama a nadie más: DofusDB y el worker de Twitch los
  *   llama el servidor.
+ * - script-src de /entrar: el script de Turnstile (https://challenges.cloudflare.com), que solo
+ *   cargan las pantallas de registro, reenvío y recuperación (`loadsTurnstile`).
  * - frame-src: la fachada de vídeo (src/components/game/VideoFacade.tsx) incrusta
  *   youtube-nocookie.com al hacer clic; Turnstile (cuentas, AUTH-3); y lo propio, porque
  *   la vista previa en vivo del panel enmarca /vista-previa.
@@ -89,7 +91,18 @@ function sentryReportUri(env: Env): string | undefined {
 // (src/lib/dofusdb/game-images.ts).
 const DOFUSDB_IMAGES = 'https://api.dofusdb.fr'
 
-export function contentSecurityPolicy(env: Env): string {
+const TURNSTILE = 'https://challenges.cloudflare.com'
+
+/**
+ * Las pantallas de /entrar cargan el script de Turnstile (cuentas, UX-3); ninguna otra
+ * página lo hace, así que solo ellas lo tienen en `script-src`.
+ */
+export function loadsTurnstile(pathname: string): boolean {
+  return pathname === '/entrar' || pathname.startsWith('/entrar/')
+}
+
+/** `pathname` es el de la petición: solo cambia los orígenes de `script-src` de /entrar. */
+export function contentSecurityPolicy(env: Env, pathname = ''): string {
   const media = originOf(env.MEDIA_BASE_URL)
   const umami = umamiConfig(env)
   const umamiOrigin = umami ? originOf(umami.host) : undefined
@@ -99,7 +112,15 @@ export function contentSecurityPolicy(env: Env): string {
 
   const directives: [string, string[]][] = [
     ['default-src', [SELF]],
-    ['script-src', [SELF, "'unsafe-inline'", ...(development ? ["'unsafe-eval'"] : [])]],
+    [
+      'script-src',
+      [
+        SELF,
+        "'unsafe-inline'",
+        ...(loadsTurnstile(pathname) ? [TURNSTILE] : []),
+        ...(development ? ["'unsafe-eval'"] : []),
+      ],
+    ],
     ['style-src', [SELF, "'unsafe-inline'"]],
     ['img-src', [SELF, ...(media ? [media] : []), DOFUSDB_IMAGES, 'data:', 'blob:']],
     ['font-src', [SELF]],
@@ -112,7 +133,7 @@ export function contentSecurityPolicy(env: Env): string {
         ...(development ? ['ws:', 'wss:'] : []),
       ],
     ],
-    ['frame-src', [SELF, 'https://www.youtube-nocookie.com', 'https://challenges.cloudflare.com']],
+    ['frame-src', [SELF, 'https://www.youtube-nocookie.com', TURNSTILE]],
     ['frame-ancestors', [SELF]],
     ['form-action', [SELF, 'https://accounts.google.com', 'https://discord.com']],
     ['base-uri', [SELF]],
