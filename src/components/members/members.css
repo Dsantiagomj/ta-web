@@ -1,0 +1,466 @@
+/* Marco y formularios de las pantallas de miembros (DESIGN.md, Account and Premium
+   components). Clases con prefijo `mb-`; las usan las layouts de /entrar y /cuenta y las
+   pantallas que van dentro. Solo `transform` y `opacity` se animan. */
+
+@keyframes mb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes mb-error-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+/* ── Marco de /cuenta ─────────────────────────────────────────────── */
+
+.mb-frame {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.75rem var(--frame-pad) 4.5rem;
+}
+
+@media (min-width: 64rem) {
+  .mb-frame {
+    padding-top: 2.5rem;
+    padding-bottom: 5rem;
+  }
+}
+
+.mb-head {
+  display: grid;
+  gap: 0.5rem;
+  animation: mb-rise var(--duration-enter) var(--ease-out) both;
+}
+
+.mb-eyebrow {
+  margin: 0;
+  color: var(--color-accent);
+  font: 600 0.8125rem / 1.2 var(--font-ui);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.mb-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: clamp(2rem, 1.45rem + 2.2vw, 3rem);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.mb-title:focus {
+  outline: none;
+}
+
+.mb-lead {
+  max-width: 40rem;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.mb-h2 {
+  margin: 0;
+  font: 700 1.25rem / 1.3 var(--font-ui);
+}
+
+.mb-panel {
+  display: grid;
+  gap: 1.5rem;
+  animation: mb-rise var(--duration-enter) var(--ease-out) both;
+}
+
+/* ── Pestañas de /cuenta ──────────────────────────────────────────── */
+
+.mb-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mb-tabs__list {
+  position: relative;
+  display: inline-flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.mb-tabs__indicator {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: 0;
+  width: var(--mb-w);
+  border-radius: var(--radius-pill);
+  background: var(--color-raised);
+  transform: translateX(var(--mb-x));
+  transition:
+    transform var(--duration-slow) var(--ease-out),
+    width var(--duration-slow) var(--ease-out);
+  pointer-events: none;
+}
+
+.mb-tabs__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 1.125rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1 var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.mb-tabs__tab:hover,
+.mb-tabs__tab[aria-current='page'] {
+  color: var(--color-ink);
+}
+
+/* ── Marco de /entrar ─────────────────────────────────────────────── */
+
+.mb-auth {
+  display: grid;
+  align-items: center;
+  padding: 1.75rem var(--frame-pad) 4.5rem;
+}
+
+.mb-auth__col {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 27rem;
+  margin: 0 auto;
+  animation: mb-rise var(--duration-enter) var(--ease-out) both;
+}
+
+.mb-auth__art {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .mb-auth {
+    grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+    gap: 4rem;
+    min-height: calc(100dvh - 12rem);
+    padding-top: 2.5rem;
+    padding-bottom: 5rem;
+  }
+
+  .mb-auth__col {
+    margin: 0;
+  }
+
+  .mb-auth__art {
+    display: block;
+    align-self: stretch;
+    border-radius: var(--radius-lg);
+    background: var(--color-slot);
+  }
+}
+
+/* ── Tarjeta, avisos y divisor ────────────────────────────────────── */
+
+.mb-card {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.mb-card > h3 {
+  margin: 0;
+  font: 700 var(--text-base) / 1.3 var(--font-ui);
+}
+
+.mb-alert,
+.mb-note {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.mb-alert {
+  border: 1.5px solid var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 10%, var(--color-bg));
+}
+
+.mb-note {
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink-2);
+}
+
+.mb-note--warning {
+  border-color: color-mix(in srgb, var(--color-warning) 38%, var(--color-bg));
+  background: color-mix(in srgb, var(--color-warning) 6%, var(--color-bg));
+}
+
+.mb-alert strong,
+.mb-note strong {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.mb-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.25rem 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.mb-divider::before,
+.mb-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-line);
+}
+
+/* ── Formularios ──────────────────────────────────────────────────── */
+
+.mb-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.mb-field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.mb-label {
+  font: 600 var(--text-sm) / 1.3 var(--font-ui);
+}
+
+.mb-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1.5px solid var(--color-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: 500 var(--text-base) / 1 var(--font-body);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.mb-input::placeholder {
+  color: var(--color-muted);
+}
+
+.mb-input:hover {
+  border-color: var(--color-ink-2);
+}
+
+.mb-input:focus-visible {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-bg);
+}
+
+.mb-input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.mb-field__error {
+  margin: 0;
+  color: var(--color-danger);
+  font: 600 var(--text-sm) / 1.4 var(--font-body);
+  animation: mb-error-rise var(--duration-base) var(--ease-out) both;
+}
+
+.mb-field__hint {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+/* Campo de contraseña: el botón «Mostrar» vive dentro del borde, a la derecha. */
+.mb-pass {
+  position: relative;
+}
+
+.mb-pass .mb-input {
+  padding-right: 5rem;
+}
+
+.mb-pass__toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1 var(--font-ui);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.mb-pass__toggle:hover {
+  color: var(--color-ink);
+}
+
+/* ── Botones ──────────────────────────────────────────────────────── */
+
+.mb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  border: 0;
+  font: 700 var(--text-sm) / 1 var(--font-ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-standard);
+}
+
+.mb-btn:active {
+  transform: scale(0.97);
+}
+
+.mb-btn:disabled,
+.mb-btn[aria-disabled='true'] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.mb-btn--primary {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+}
+
+.mb-btn--primary:hover {
+  background: color-mix(in srgb, var(--color-btn) 88%, var(--color-ink));
+}
+
+.mb-btn--secondary {
+  min-height: 2.5rem;
+  padding: 0 1.125rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-raised);
+  color: var(--color-ink);
+}
+
+.mb-btn--secondary:hover {
+  background: color-mix(in srgb, var(--color-raised) 85%, var(--color-ink));
+}
+
+.mb-btn--ghost {
+  min-height: 2.25rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-ink-2);
+}
+
+.mb-btn--ghost:hover {
+  color: var(--color-ink);
+}
+
+/* Destructivo: secundario o ghost con la etiqueta en rojo, nunca un relleno rojo. */
+.mb-btn--danger {
+  color: var(--color-danger);
+}
+
+.mb-btn--block {
+  width: 100%;
+}
+
+.mb-btn:focus-visible,
+.mb-tabs__tab:focus-visible,
+.mb-pass__toggle:focus-visible,
+.mb-link:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.mb-providers {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.mb-btn--google {
+  min-height: 2.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  color: var(--color-ink);
+}
+
+.mb-btn--discord {
+  min-height: 2.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-discord);
+  color: var(--color-discord-ink);
+}
+
+.mb-link {
+  color: var(--color-accent);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
+/* ── Movimiento reducido y colores forzados ───────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .mb-head,
+  .mb-panel,
+  .mb-auth__col,
+  .mb-field__error {
+    animation: none;
+  }
+
+  .mb-tabs__indicator,
+  .mb-btn,
+  .mb-tabs__tab,
+  .mb-input {
+    transition-duration: 0.01ms;
+  }
+
+  .mb-btn:active {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .mb-tabs__indicator {
+    background: Highlight;
+  }
+
+  .mb-tabs__tab[aria-current='page'] {
+    color: HighlightText;
+  }
+}
