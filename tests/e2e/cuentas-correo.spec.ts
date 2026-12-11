@@ -94,7 +94,7 @@ test.describe('registro, verificación y entrada', () => {
     const client = await newClient(playwright)
     const email = freshEmail()
     const refused = await client.post('/api/auth/sign-up/email', {
-      data: { email, password: GOOD_PASSWORD, name: 'Sin desafío' },
+      data: { email, password: GOOD_PASSWORD, name: 'Sin desafío', acceptTerms: true },
     })
     expect(refused.status()).toBe(400)
     // El correo, si saliera, saldría después de responder: se le da tiempo antes de contar.

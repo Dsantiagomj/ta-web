@@ -44,7 +44,7 @@ const captcha = { 'x-captcha-response': CUENTAS_E2E.turnstileToken }
 export const signUp = (client: APIRequestContext, email: string, password = GOOD_PASSWORD) =>
   client.post('/api/auth/sign-up/email', {
     headers: captcha,
-    data: { email, password, name: 'Aventurera de pruebas' },
+    data: { email, password, name: 'Aventurera de pruebas', acceptTerms: true },
   })
 
 export const signIn = (client: APIRequestContext, email: string, password = GOOD_PASSWORD) =>
