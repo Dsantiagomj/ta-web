@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 
+import { NEW_TAB, NewTabNote } from '@/components/site/NewTab'
+
 import { entrarStrings as s } from './entrar-strings'
 import { startSocial, type Provider } from './entrar-api'
 import { FormAlert } from './fields'
@@ -39,12 +41,16 @@ interface ProvidersProps {
   /** Los proveedores con su id y su secreto en el servidor (flags.ts los decide, no el cliente). */
   providers: readonly Provider[]
   next: string
+  privacyHref: string
+  /** Sin página de términos todavía (LEGAL-2), «los términos» va sin enlace. */
+  termsHref: string | null
 }
 
 /** «Continuar con Google» y «Continuar con Discord», solo los que el servidor tiene encendidos. */
-export function Providers({ providers, next }: ProvidersProps) {
+export function Providers({ providers, next, privacyHref, termsHref }: ProvidersProps) {
   const [pending, setPending] = useState<Provider | null>(null)
   const [error, setError] = useState<string>()
+  const c = s.socialConsent
   if (providers.length === 0) return null
 
   async function go(provider: Provider) {
@@ -84,6 +90,23 @@ export function Providers({ providers, next }: ProvidersProps) {
           </button>
         ) : null}
       </div>
+      <p className="mb-small mb-social-consent">
+        {c.before}
+        {termsHref ? (
+          <a href={termsHref} {...NEW_TAB}>
+            {c.terms}
+            <NewTabNote />
+          </a>
+        ) : (
+          c.terms
+        )}
+        {c.between}
+        <a href={privacyHref} {...NEW_TAB}>
+          {c.privacy}
+          <NewTabNote />
+        </a>
+        {c.after}
+      </p>
       {error ? <FormAlert message={error} /> : null}
       <p className="mb-divider">{s.orWithEmail}</p>
     </>

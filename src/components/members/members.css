@@ -718,3 +718,8 @@
     border-color: HighlightText;
   }
 }
+
+.mb-social-consent {
+  margin: 0.5rem 0 0;
+  color: var(--color-ink-2);
+}

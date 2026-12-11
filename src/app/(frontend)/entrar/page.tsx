@@ -1,3 +1,4 @@
+import { loadPageNav } from '@/app/(frontend)/site-data'
 import { AuthFrame } from '@/components/members/entrar/AuthFrame'
 import { SignInForm, type SignInNotice } from '@/components/members/entrar/SignInForm'
 import {
@@ -7,6 +8,7 @@ import {
   parseNext,
   type SearchValue,
 } from '@/components/members/entrar/entrar-server'
+import { signUpLegalLinks } from '@/components/site/nav'
 import { redirectIfSignedIn } from '@/lib/members/require-member'
 
 export const dynamic = 'force-dynamic'
@@ -22,6 +24,7 @@ function noticeOf(
   error: string | undefined,
 ): SignInNotice {
   if (error) {
+    if (error === 'BETA_CLOSED') return 'beta'
     // Los de verificación caducada o usada; cualquier otro es de un proveedor (Google, Discord).
     return error === 'INVALID_TOKEN' || error === 'TOKEN_EXPIRED' ? 'link' : 'provider'
   }
@@ -33,6 +36,7 @@ export default async function EntrarPage({ searchParams }: Props) {
   const params = await searchParams
   const { next, hasNext, raw } = parseNext(params.next)
   await redirectIfSignedIn(raw)
+  const { privacyHref, termsHref } = signUpLegalLinks(await loadPageNav())
   return (
     <AuthFrame art="signIn">
       <SignInForm
@@ -41,6 +45,8 @@ export default async function EntrarPage({ searchParams }: Props) {
         providers={configuredProviders(process.env)}
         notice={noticeOf(hasNext, first(params.verificado), first(params.error))}
         beta={isBeta(process.env)}
+        privacyHref={privacyHref}
+        termsHref={termsHref}
       />
     </AuthFrame>
   )

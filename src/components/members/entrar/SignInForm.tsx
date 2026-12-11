@@ -14,7 +14,7 @@ import { rememberEmail } from './pending-email'
 import { Providers } from './providers'
 import { currentPasswordError, emailError } from './validation'
 
-export type SignInNotice = 'protected' | 'verified' | 'link' | 'provider' | null
+export type SignInNotice = 'protected' | 'verified' | 'link' | 'provider' | 'beta' | null
 
 interface SignInFormProps {
   /** A dónde se vuelve tras entrar; ya pasó por `safeNextPath`. */
@@ -25,11 +25,21 @@ interface SignInFormProps {
   /** Lo que la URL cuenta: viene de una página protegida, acaba de verificar, un enlace roto. */
   notice: SignInNotice
   beta: boolean
+  privacyHref: string
+  termsHref: string | null
 }
 
 type Errors = { email?: string; password?: string }
 
-export function SignInForm({ next, hasNext, providers, notice, beta }: SignInFormProps) {
+export function SignInForm({
+  next,
+  hasNext,
+  providers,
+  notice,
+  beta,
+  privacyHref,
+  termsHref,
+}: SignInFormProps) {
   const router = useRouter()
   const form = useRef<HTMLFormElement>(null)
   const [email, setEmail] = useState('')
@@ -78,11 +88,17 @@ export function SignInForm({ next, hasNext, providers, notice, beta }: SignInFor
       </header>
       {notice === 'protected' ? <StatusNote>{s.protectedNotice}</StatusNote> : null}
       {notice === 'verified' ? <StatusNote>{s.verifiedNotice}</StatusNote> : null}
+      {notice === 'beta' ? <FormAlert message={authStrings.betaClosed} /> : null}
       {notice === 'link' ? <FormAlert message={authStrings.invalidToken} /> : null}
       {notice === 'provider' ? (
         <FormAlert message={s.providerFailed + (beta ? authStrings.betaSuffix : '')} />
       ) : null}
-      <Providers providers={providers} next={next} />
+      <Providers
+        providers={providers}
+        next={next}
+        privacyHref={privacyHref}
+        termsHref={termsHref}
+      />
       <form ref={form} className="mb-form" noValidate onSubmit={(event) => void submit(event)}>
         {failure ? <FormAlert message={failure} /> : null}
         <Field

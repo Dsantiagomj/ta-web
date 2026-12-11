@@ -22,6 +22,14 @@ export const entrarStrings = {
   google: 'Continuar con Google',
   discord: 'Continuar con Discord',
   providersLabel: 'Continuar con otro servicio',
+  // Entrar con Google o Discord también crea la cuenta: el aviso hace de aceptación.
+  socialConsent: {
+    before: 'Al continuar con Google o Discord aceptas ',
+    terms: 'los términos',
+    between: ' y ',
+    privacy: 'la política de privacidad',
+    after: '.',
+  },
 
   signIn: {
     title: 'Entrar',

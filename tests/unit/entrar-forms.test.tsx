@@ -51,6 +51,8 @@ describe('SignInForm', () => {
     providers: ['google', 'discord'] as const,
     notice: null,
     beta: false,
+    privacyHref: '/privacidad',
+    termsHref: '/terminos' as string | null,
   }
 
   it('sin escribir nada: no pide nada al servidor, marca los campos y el foco va al primero', async () => {
@@ -151,6 +153,27 @@ describe('SignInForm', () => {
     expect(q('[role=status]')!.textContent).toContain('verificado')
     await mount(<SignInForm {...props} notice="link" />)
     expect(q('.mb-alert')!.textContent).toBe(authStrings.invalidToken)
+    await mount(<SignInForm {...props} notice="beta" />)
+    expect(q('.mb-alert')!.textContent).toContain(authStrings.betaClosed)
+  })
+
+  it('bajo Google y Discord: el aviso de aceptación con los dos enlaces; sin términos, sin enlace', async () => {
+    answerWith()
+    await mount(<SignInForm {...props} />)
+    const note = q('.mb-social-consent')!
+    expect(note.textContent).toContain('Al continuar con Google o Discord aceptas los términos')
+    expect(note.textContent).toContain('la política de privacidad')
+    expect([...note.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      '/terminos',
+      '/privacidad',
+    ])
+    await mount(<SignInForm {...props} termsHref={null} />)
+    expect(
+      [...q('.mb-social-consent')!.querySelectorAll('a')].map((a) => a.getAttribute('href')),
+    ).toEqual(['/privacidad'])
+    expect(q('.mb-social-consent')!.textContent).toContain('aceptas los términos y la política')
+    await mount(<SignInForm {...props} providers={[]} />)
+    expect(q('.mb-social-consent')).toBeNull()
   })
 
   it('solo dibuja los proveedores que el servidor tiene; Google va a la URL que da Better Auth', async () => {
@@ -213,6 +236,12 @@ describe('SignUpForm', () => {
       'Marca la casilla para crear tu cuenta.',
     )
     expect(document.activeElement).toBe(box)
+  })
+
+  it('el registro también avisa bajo Google y Discord', async () => {
+    answerWith()
+    await mount(<SignUpForm {...props} providers={['google', 'discord']} />)
+    expect(q('.mb-social-consent')!.textContent).toContain('Al continuar con Google o Discord')
   })
 
   it('una clave corta dice qué hacer y la regla muestra lo que falta hasta cumplirla', async () => {

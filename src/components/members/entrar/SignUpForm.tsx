@@ -102,7 +102,12 @@ export function SignUpForm({
         <p className="mb-lead">{s.signUp.lead}</p>
       </header>
       {beta ? <StatusNote>{s.betaNotice}</StatusNote> : null}
-      <Providers providers={providers} next={next} />
+      <Providers
+        providers={providers}
+        next={next}
+        privacyHref={privacyHref}
+        termsHref={termsHref}
+      />
       <form ref={form} className="mb-form" noValidate onSubmit={(event) => void submit(event)}>
         {failure ? <FormAlert message={failure} /> : null}
         <Field
