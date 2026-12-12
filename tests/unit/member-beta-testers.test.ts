@@ -34,6 +34,22 @@ describe('betaTestersFrom', () => {
     expect(await testers()).toEqual([])
   })
 
+  it('tras un cambio no guarda nada unos segundos: el panel guarda dentro de una transacción y una lectura antes de que se confirme vería la lista vieja', async () => {
+    vi.useFakeTimers()
+    let list = ['a@ejemplo.test']
+    const read = vi.fn(async () => list)
+    const testers = betaTestersFrom(read)
+    invalidateBetaTesters()
+    // Una lectura antes de confirmar: aún la lista vieja, pero no se queda guardada.
+    expect(await testers()).toEqual(['a@ejemplo.test'])
+    list = []
+    expect(await testers()).toEqual([])
+    vi.advanceTimersByTime(5_001)
+    await testers()
+    await testers()
+    expect(read).toHaveBeenCalledTimes(3)
+  })
+
   it('si la base falla no deja pasar a nadie de esta lista y lo intenta otra vez la próxima', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const read = vi

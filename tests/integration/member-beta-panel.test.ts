@@ -94,6 +94,22 @@ describe('la lista del panel abre la beta', () => {
   })
 })
 
+describe('si la base no responde', () => {
+  it('la lista del panel cuenta como vacía: un correo de ninguna lista no crea miembro', async () => {
+    const email = freshEmail()
+    const error = console.error
+    console.error = () => {}
+    await payload.db.drizzle.execute(sql`ALTER TABLE beta_testers RENAME TO beta_testers_off`)
+    try {
+      expect((await signUp(beta(), email)).status).toBe(200)
+      expect(await memberCount(email)).toBe(0)
+    } finally {
+      await payload.db.drizzle.execute(sql`ALTER TABLE beta_testers_off RENAME TO beta_testers`)
+      console.error = error
+    }
+  })
+})
+
 describe('la colección «Testers de la beta»', () => {
   it('guarda el correo sin espacios ni mayúsculas y no deja repetirlo', async () => {
     const email = freshEmail()
