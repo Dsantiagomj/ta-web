@@ -168,6 +168,8 @@ type ExportedData = {
   sessions: object[]
   profiles: { progress: object[] }[]
   entitlements: object[]
+  comments: object[]
+  commentReports: object[]
 }
 
 /** Bytes cualesquiera: la exportación los devuelve tal cual, sin mirar si son una imagen. */

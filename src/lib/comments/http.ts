@@ -173,11 +173,12 @@ export function handleCommentsPost(request: Request, deps: CommentsDeps = {}): P
     if (body === null) return reply(400, { error: 'invalid_body' })
     const { db, memberId, now } = who
     if (await isBlocked(db, memberId)) return reply(403, { error: 'blocked' })
-    if (!(await (deps.guidePublished ?? guidePublishedInPayload)(guideId))) {
-      return reply(404, { error: 'unknown_guide' })
-    }
+    // El límite antes de preguntar a Payload: ids inventados no dan consultas sin tope.
     if (!(await takeLimit(db, `comments:${memberId}`, COMMENT_LIMIT, now))) {
       return rateLimited(COMMENT_LIMIT.windowMs)
+    }
+    if (!(await (deps.guidePublished ?? guidePublishedInPayload)(guideId))) {
+      return reply(404, { error: 'unknown_guide' })
     }
     const [row, author] = await Promise.all([
       createComment(db, { memberId, guideId, body }, now),

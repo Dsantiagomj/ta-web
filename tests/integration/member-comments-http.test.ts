@@ -135,6 +135,21 @@ describe('GET /api/comentarios', () => {
     expect(bad.status).toBe(400)
     expect(await bad.json()).toEqual({ error: 'invalid_guide' })
   })
+  it('un cursor o una guía hostiles nunca dan 500 (verificación de CMT-2)', async () => {
+    const uuid = '00000000-0000-0000-0000-000000000000'
+    for (const query of [
+      `guide=${PUBLISHED}&before=999999999999999_${uuid}`,
+      `guide=${PUBLISHED}&before=0_${uuid}`,
+      `guide=${PUBLISHED}&before=1'%3B--_${uuid}`,
+      `guide=${PUBLISHED}&before=${'9'.repeat(400)}`,
+      `guide=99999999999`,
+      `guide=-1`,
+    ]) {
+      const response = await handleCommentsGet(request('GET', `/api/comentarios?${query}`), deps())
+      expect([query, [200, 400].includes(response.status)]).toEqual([query, true])
+      expect(response.headers.get('cache-control')).toBe('private, no-store')
+    }
+  })
 })
 
 describe('POST /api/comentarios', () => {

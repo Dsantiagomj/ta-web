@@ -77,12 +77,17 @@ export async function isBlocked(db: Drizzle, memberId: string): Promise<boolean>
   return rows.length > 0
 }
 
+/** 10000-01-01T00:00:00Z en ms. */
+const LAST_POSTGRES_MS = 253_402_300_800_000
+
 // El cursor es la fecha y el id del último comentario de la página: `<ms>_<uuid>`.
 const encodeCursor = (createdAt: Date, id: string) => `${createdAt.getTime()}_${id}`
 function decodeCursor(cursor: string | null | undefined): { at: Date; id: string } | null {
   const match = /^(\d{1,15})_([0-9a-f-]{36})$/i.exec(cursor ?? '')
   if (!match || !isCommentId(match[2])) return null
-  return { at: new Date(Number(match[1])), id: match[2] }
+  const at = Number(match[1])
+  // Postgres no guarda años de cinco cifras: un cursor más allá del año 9999 no vale.
+  return at < LAST_POSTGRES_MS ? { at: new Date(at), id: match[2] } : null
 }
 
 /** Una página de comentarios publicados de una guía, del más nuevo al más viejo (S20.6). */
