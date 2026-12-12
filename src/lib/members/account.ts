@@ -1,9 +1,11 @@
 // La cuenta de quien mira (AUTH-10): lo que /api/me devuelve a la cabecera. La sesión y el
-// Premium salen de `getViewer`, el único sitio que los lee; aquí solo se añaden los perfiles
-// del miembro de esa sesión, y nada de otro. Como `getViewer`, solo la importan manejadores de
+// Premium salen de `getViewer`, el único sitio que los lee; aquí solo se añaden los perfiles y
+// la imagen del miembro de esa sesión, y nada de otro. Como `getViewer`, solo la importan manejadores de
 // ruta dinámicos, nunca una página ISR (la guarda member-viewer-isr lo comprueba).
 import { asc, desc, eq } from '@payloadcms/db-postgres/drizzle'
 
+import { avatarUrl, avatarVersionOf } from './avatar'
+import { breedById, breedImage, isGender, type Gender } from './breeds'
 import { memberProfile } from './schema'
 import { getViewer, memberDb, type ViewerDeps, type ViewerPlan } from './viewer'
 
@@ -12,6 +14,8 @@ export type AccountProfile = {
   name: string
   isDefault: boolean
   breedId: number | null
+  gender: Gender | null
+  server: string | null
 }
 
 export type Account =
@@ -20,7 +24,10 @@ export type Account =
       signedIn: true
       name: string
       email: string
+      /** La imagen subida; si no hay, la cabeza del personaje; si no, la del proveedor. */
       avatar: string | null
+      /** Si `avatar` es una imagen que subió el miembro (y se puede quitar). */
+      avatarUploaded: boolean
       premium: boolean
       plan: ViewerPlan
       profiles: AccountProfile[]
@@ -32,22 +39,40 @@ export async function getAccount(headers: Headers, deps: ViewerDeps = {}): Promi
   if (!viewer.signedIn) return { signedIn: false }
 
   const db = deps.db ?? (await memberDb())
-  const profiles = await db
-    .select({
-      id: memberProfile.id,
-      name: memberProfile.name,
-      isDefault: memberProfile.isDefault,
-      breedId: memberProfile.breedId,
-    })
-    .from(memberProfile)
-    .where(eq(memberProfile.memberId, viewer.memberId))
-    .orderBy(desc(memberProfile.isDefault), asc(memberProfile.createdAt), asc(memberProfile.id))
+  const [rows, version] = await Promise.all([
+    db
+      .select({
+        id: memberProfile.id,
+        name: memberProfile.name,
+        isDefault: memberProfile.isDefault,
+        breedId: memberProfile.breedId,
+        gender: memberProfile.gender,
+        server: memberProfile.server,
+      })
+      .from(memberProfile)
+      .where(eq(memberProfile.memberId, viewer.memberId))
+      .orderBy(desc(memberProfile.isDefault), asc(memberProfile.createdAt), asc(memberProfile.id)),
+    avatarVersionOf(db, viewer.memberId),
+  ])
+  // La columna es texto libre en la base; aquí solo pasa un sexo conocido.
+  const profiles: AccountProfile[] = rows.map((row) => ({
+    ...row,
+    gender: isGender(row.gender) ? row.gender : null,
+  }))
+  const main = profiles[0]
+  const breed = breedById(main?.breedId)
+  const avatar = version
+    ? avatarUrl(version)
+    : breed
+      ? breedImage(breed, main?.gender)
+      : viewer.image
 
   return {
     signedIn: true,
     name: viewer.name,
     email: viewer.email,
-    avatar: viewer.image,
+    avatar,
+    avatarUploaded: version !== null,
     premium: viewer.premium,
     plan: viewer.plan,
     profiles,

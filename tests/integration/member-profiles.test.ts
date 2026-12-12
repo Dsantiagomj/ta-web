@@ -6,6 +6,7 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { DEFAULT_PROFILE_NAME, createMemberAuth } from '@/lib/members/auth'
+import { ensureDefaultProfile } from '@/lib/members/profiles'
 
 import { startPayload } from './payload'
 
@@ -72,35 +73,25 @@ afterAll(async () => {
 })
 
 describe('perfil por defecto', () => {
-  it('un miembro nuevo tiene exactamente un perfil, el principal', async () => {
+  it('el alta no crea perfil: el miembro crea su personaje después', async () => {
     const { member } = await newMember()
 
-    const profiles = await profilesOf(member.id)
-
-    expect(profiles).toEqual([
-      expect.objectContaining({
-        name: DEFAULT_PROFILE_NAME,
-        is_default: true,
-        breed_id: null,
-        dated: true,
-      }),
-    ])
-    expect(DEFAULT_PROFILE_NAME).toBe('Principal')
+    expect(await profilesOf(member.id)).toEqual([])
   })
 
-  it('cada miembro tiene el suyo', async () => {
-    const first = await newMember()
-    const second = await newMember(first.auth)
+  it('ensureDefaultProfile le da uno provisional, sin clase, a quien no tiene', async () => {
+    const { member } = await newMember()
 
-    const [one] = await profilesOf(first.member.id)
-    const [two] = await profilesOf(second.member.id)
+    const profile = await ensureDefaultProfile(member.id, payload.db.drizzle)
 
-    expect(one!.id).not.toBe(two!.id)
+    expect(profile).toMatchObject({ name: DEFAULT_PROFILE_NAME, isDefault: true, breedId: null })
+    expect(DEFAULT_PROFILE_NAME).toBe('Principal')
+    expect(await profilesOf(member.id)).toHaveLength(1)
   })
 
   it('borrar al miembro borra su perfil y su progreso', async () => {
     const { member, test } = await newMember()
-    const [profile] = await profilesOf(member.id)
+    const profile = await ensureDefaultProfile(member.id, payload.db.drizzle)
     await payload.db.drizzle.execute(sql`
       INSERT INTO member_progress (profile_id, kind, key, value, at)
       VALUES (${profile!.id}, 'quest', '1234', '{"done":true}'::jsonb, 1765000000000)`)

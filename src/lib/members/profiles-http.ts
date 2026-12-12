@@ -6,10 +6,17 @@
 import { captureException } from '@sentry/nextjs'
 
 import { memberAuthOptions } from './auth'
-import { isBreedId } from './breeds'
+import { isBreedId, isGender } from './breeds'
 import { membersEnabled } from './flags'
-import { createProfile, parseProfileName, updateProfile, type Profile } from './profiles'
+import {
+  createProfile,
+  parseProfileName,
+  updateProfile,
+  type Profile,
+  type ProfileChanges,
+} from './profiles'
 import { RATE_LIMIT_WINDOW_MS, takeRateLimit } from './progress'
+import { isServer } from './servers'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from './viewer'
 
 type Env = Record<string, string | undefined>
@@ -23,7 +30,10 @@ export type ProfilesDeps = {
 }
 
 const NO_STORE = 'private, no-store'
-/** Un cuerpo válido es `{"name":"…","breedId":4}`: 40 caracteres caben de sobra en 1 KiB. */
+/**
+ * Un cuerpo válido es `{"name":"…","breedId":4,"gender":"f","server":"Tal Kasha"}`: 40
+ * caracteres de nombre caben de sobra en 1 KiB.
+ */
 const MAX_BODY_BYTES = 1024
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -35,7 +45,14 @@ function reply(status: number, body?: unknown, extra: Record<string, string> = {
 }
 
 /** Lo que el cliente ve de un personaje. */
-const view = ({ id, name, isDefault, breedId }: Profile) => ({ id, name, isDefault, breedId })
+const view = ({ id, name, isDefault, breedId, gender, server }: Profile) => ({
+  id,
+  name,
+  isDefault,
+  breedId,
+  gender,
+  server,
+})
 
 /** Un POST o PATCH vale solo si su Origin es el del sitio: sin Origin o con otro, no (CSRF). */
 function originIsOurs(request: Request, env: Env): boolean {
@@ -65,17 +82,18 @@ async function readBody(request: Request): Promise<string | null> {
   return Buffer.concat(chunks).toString('utf8')
 }
 
-type Changes = { name?: string; breedId?: number | null }
+const FIELDS = ['name', 'breedId', 'gender', 'server'] as const
 
 /**
- * Lo común: Origin, sesión y límite, y luego el cuerpo ya validado: `name` siempre; `breedId`
- * (una clase conocida o `null`) solo si `allowBreed` (el PATCH). Un PATCH lleva al menos uno.
+ * Lo común: Origin, sesión y límite, y luego el cuerpo ya validado. `name` es obligatorio en el
+ * POST (`requireName`); `breedId` (una clase conocida), `gender` (`m` o `f`) y `server` (uno de
+ * la lista) son opcionales y aceptan `null` para quitarlos. Un PATCH lleva al menos un campo.
  */
 async function prepare(
   request: Request,
   deps: ProfilesDeps,
-  options: { checkId?: () => Response | null; allowBreed?: boolean } = {},
-): Promise<{ memberId: string; changes: Changes; db: Drizzle } | Response> {
+  options: { checkId?: () => Response | null; requireName?: boolean } = {},
+): Promise<{ memberId: string; changes: ProfileChanges; db: Drizzle } | Response> {
   const env = deps.env ?? process.env
   if (!originIsOurs(request, env)) return reply(403)
   const now = (deps.now ?? Date.now)()
@@ -106,13 +124,14 @@ async function prepare(
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
     return reply(400, { error: 'invalid_body' })
   }
-  const allowed = options.allowBreed ? ['name', 'breedId'] : ['name']
-  if (Object.keys(body).some((key) => !allowed.includes(key))) {
+  const keys = Object.keys(body)
+  if (keys.some((key) => !(FIELDS as readonly string[]).includes(key))) {
     return reply(400, { error: 'invalid_body' })
   }
-  const fields = body as { name?: unknown; breedId?: unknown }
-  const changes: Changes = {}
-  if (fields.name !== undefined || !('breedId' in fields)) {
+  const fields = body as { name?: unknown; breedId?: unknown; gender?: unknown; server?: unknown }
+  const changes: ProfileChanges = {}
+  // Un PATCH vacío se trata como un nombre que falta: así responde igual que antes.
+  if (options.requireName || 'name' in fields || keys.length === 0) {
     const name = parseProfileName(fields.name)
     if (name === null) return reply(400, { error: 'invalid_name' })
     changes.name = name
@@ -123,10 +142,22 @@ async function prepare(
     }
     changes.breedId = fields.breedId
   }
+  if ('gender' in fields) {
+    if (fields.gender !== null && !isGender(fields.gender)) {
+      return reply(400, { error: 'invalid_gender' })
+    }
+    changes.gender = fields.gender
+  }
+  if ('server' in fields) {
+    if (fields.server !== null && !isServer(fields.server)) {
+      return reply(400, { error: 'invalid_server' })
+    }
+    changes.server = fields.server
+  }
   return { memberId: viewer.memberId, changes, db }
 }
 
-/** PATCH /api/personajes/[id]: cambia el nombre y/o la clase del personaje propio. */
+/** PATCH /api/personajes/[id]: cambia nombre, clase, sexo y/o servidor del personaje propio. */
 export async function handleProfilePatch(
   request: Request,
   id: string,
@@ -136,7 +167,6 @@ export async function handleProfilePatch(
   try {
     const ready = await prepare(request, deps, {
       checkId: () => (UUID.test(id) ? null : reply(404)),
-      allowBreed: true,
     })
     if (ready instanceof Response) return ready
     const profile = await updateProfile(ready.memberId, id, ready.changes, ready.db)
@@ -148,16 +178,17 @@ export async function handleProfilePatch(
   }
 }
 
-/** POST /api/personajes: crea el personaje si el miembro no llegó al límite. */
+/** POST /api/personajes: crea el personaje (nombre y, si vienen, clase, sexo y servidor). */
 export async function handleProfilePost(
   request: Request,
   deps: ProfilesDeps = {},
 ): Promise<Response> {
   if (!membersEnabled(process.env)) return reply(404)
   try {
-    const ready = await prepare(request, deps)
+    const ready = await prepare(request, deps, { requireName: true })
     if (ready instanceof Response) return ready
-    const result = await createProfile(ready.memberId, { name: ready.changes.name! }, ready.db)
+    const { name, ...rest } = ready.changes
+    const result = await createProfile(ready.memberId, { ...rest, name: name! }, ready.db)
     if (!result.ok) return reply(403, { error: result.error })
     return reply(201, { profile: view(result.profile) })
   } catch (error) {

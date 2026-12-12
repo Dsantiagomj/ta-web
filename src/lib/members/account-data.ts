@@ -7,6 +7,7 @@
 // la publica por accidente.
 import { and, asc, desc, eq, gt, inArray, or, sql } from '@payloadcms/db-postgres/drizzle'
 
+import { avatarOf } from './avatar'
 import {
   member,
   memberAccount,
@@ -23,7 +24,7 @@ import type { Drizzle } from './viewer'
 export const CREDENTIAL_PROVIDER = 'credential'
 
 /** La versión del formato del archivo: sube si un campo cambia de sentido o desaparece. */
-export const EXPORT_VERSION = 1
+export const EXPORT_VERSION = 2
 
 type Iso = string
 
@@ -37,6 +38,8 @@ export type AccountExport = {
     image: string | null
     createdAt: Iso
   }
+  /** La imagen de cuenta que subió (WebP en base64), o `null` si usa la de su personaje. */
+  avatar: { contentType: 'image/webp'; base64: string; updatedAt: Iso } | null
   /** Cómo entra: `credential` (correo y contraseña) o un proveedor; sin tokens ni contraseña. */
   linkedProviders: { providerId: string; accountId: string | null; linkedAt: Iso }[]
   sessions: { createdAt: Iso; expiresAt: Iso; userAgent: string | null; ipAddress: string | null }[]
@@ -45,6 +48,8 @@ export type AccountExport = {
     name: string
     isDefault: boolean
     breedId: number | null
+    gender: string | null
+    server: string | null
     createdAt: Iso
     progress: { kind: string; key: string; value: unknown; at: number; removed: boolean }[]
   }[]
@@ -78,7 +83,7 @@ export async function exportAccountData(
     .where(eq(member.id, memberId))
   if (!owner) return null
 
-  const [accounts, sessions, profiles, entitlements] = await Promise.all([
+  const [accounts, sessions, profiles, entitlements, avatar] = await Promise.all([
     db
       .select({
         providerId: memberAccount.providerId,
@@ -104,6 +109,8 @@ export async function exportAccountData(
         name: memberProfile.name,
         isDefault: memberProfile.isDefault,
         breedId: memberProfile.breedId,
+        gender: memberProfile.gender,
+        server: memberProfile.server,
         createdAt: memberProfile.createdAt,
       })
       .from(memberProfile)
@@ -121,6 +128,7 @@ export async function exportAccountData(
       .from(memberEntitlement)
       .where(eq(memberEntitlement.memberId, memberId))
       .orderBy(asc(memberEntitlement.createdAt), asc(memberEntitlement.id)),
+    avatarOf(db, memberId),
   ])
 
   const profileIds = profiles.map((profile) => profile.id)
@@ -149,6 +157,13 @@ export async function exportAccountData(
       image: owner.image,
       createdAt: iso(owner.createdAt),
     },
+    avatar: avatar
+      ? {
+          contentType: 'image/webp',
+          base64: avatar.image.toString('base64'),
+          updatedAt: iso(avatar.updatedAt),
+        }
+      : null,
     linkedProviders: accounts.map((account) => ({
       providerId: account.providerId,
       // En «correo y contraseña» el id de cuenta es el del propio miembro: no dice nada nuevo.
@@ -166,6 +181,8 @@ export async function exportAccountData(
       name: profile.name,
       isDefault: profile.isDefault,
       breedId: profile.breedId,
+      gender: profile.gender,
+      server: profile.server,
       createdAt: iso(profile.createdAt),
       progress: entries
         .filter((entry) => entry.profileId === profile.id)

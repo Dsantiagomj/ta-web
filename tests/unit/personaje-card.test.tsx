@@ -185,18 +185,18 @@ describe('PersonajeCard: avatar de clase', () => {
   it('con clase muestra la cabeza con su nombre accesible', async () => {
     await render({ ...PROFILE, breedId: 4 })
     const img = $<HTMLImageElement>('.mb-pj__avatar img')!
-    expect(img.getAttribute('src')).toBe('/img/game/clases/sram.webp')
+    expect(img.getAttribute('src')).toBe('/img/game/cabezas/sram-hombre.webp')
     expect(img.getAttribute('alt')).toBe('Clase Sram')
   })
 
-  it('«Cambiar avatar» abre un grupo de 19 clases con la actual marcada', async () => {
+  it('«Cambiar avatar» abre un grupo de 20 clases con la actual marcada', async () => {
     await render({ ...PROFILE, breedId: 8 })
     expect(picker().hidden).toBe(true)
     await click(button('Cambiar avatar'))
 
     expect(picker().hidden).toBe(false)
     expect(host.querySelector('fieldset[role="radiogroup"], [role="radiogroup"]')).not.toBeNull()
-    expect(radios()).toHaveLength(19)
+    expect(radios()).toHaveLength(20)
     expect(radio('Yopuka').checked).toBe(true)
     expect(radios().filter((r) => r.checked)).toHaveLength(1)
     expect(document.activeElement).toBe(radio('Yopuka'))
