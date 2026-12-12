@@ -8,6 +8,8 @@ type Page = {
   storedTheme?: string | null
   storageThrows?: boolean
   noticeClosed?: string | null
+  /** Lo que dice el sistema (`prefers-color-scheme: light`); sin él, no hay matchMedia. */
+  prefersLight?: boolean
 }
 
 // Ejecuta el script inline con un document y un localStorage falsos. El servidor ya pintó
@@ -20,8 +22,21 @@ function run(page: Page) {
       setAttribute: (name: string, value: string) => {
         attributes[name] = value
       },
+      getAttribute: (name: string) => attributes[name] ?? null,
     },
   }
+  const query = {
+    matches: page.prefersLight ?? false,
+    listeners: [] as (() => void)[],
+    addEventListener: (_: string, listener: () => void) => query.listeners.push(listener),
+  }
+  const matchMedia =
+    page.prefersLight === undefined
+      ? undefined
+      : (media: string) => {
+          expect(media).toBe('(prefers-color-scheme: light)')
+          return query
+        }
   const localStorage = {
     getItem: (key: string) => {
       if (page.storageThrows) throw new Error('SecurityError')
@@ -40,9 +55,21 @@ function run(page: Page) {
       jar.value = jar.value ? `${jar.value}; ${pair}` : pair
     },
   })
-  new Function('document', 'localStorage', modeScript)(document, localStorage)
+  new Function('document', 'localStorage', 'matchMedia', modeScript)(
+    document,
+    localStorage,
+    matchMedia,
+  )
   return {
+    /** El sistema cambia de claro a oscuro o al revés. */
+    systemChanges(light: boolean) {
+      query.matches = light
+      for (const listener of query.listeners) listener()
+      return attributes['data-mode']
+    },
+    attributes,
     mode: attributes['data-mode'],
+    pref: attributes['data-mode-pref'],
     theme: attributes['data-theme'],
     cookie: document.cookie,
     js: attributes['data-js'],
@@ -71,6 +98,48 @@ describe('modeScript', () => {
 
   it('ignora valores desconocidos', () => {
     expect(run({ cookie: 'ta-mode=sepia', stored: 'rosa' }).mode).toBe('dark')
+  })
+
+  describe('«Sistema» (S7)', () => {
+    it('con la cookie system pinta el modo del sistema y lo marca en data-mode-pref', () => {
+      expect(run({ cookie: 'ta-mode=system', stored: null, prefersLight: true })).toMatchObject({
+        mode: 'light',
+        pref: 'system',
+      })
+      expect(run({ cookie: 'ta-mode=system', stored: null, prefersLight: false })).toMatchObject({
+        mode: 'dark',
+        pref: 'system',
+      })
+    })
+
+    it('sigue al sistema si cambia mientras la página está abierta', () => {
+      const page = run({ cookie: 'ta-mode=system', stored: null, prefersLight: false })
+      expect(page.systemChanges(true)).toBe('light')
+      expect(page.systemChanges(false)).toBe('dark')
+    })
+
+    it('deja de seguirlo si el visitante escoge un modo (data-mode-pref ya no es system)', () => {
+      const page = run({ cookie: 'ta-mode=system', stored: null, prefersLight: false })
+      delete page.attributes['data-mode-pref']
+      page.attributes['data-mode'] = 'dark'
+      expect(page.systemChanges(true)).toBe('dark')
+    })
+
+    it('recupera system de localStorage y vuelve a escribir la cookie', () => {
+      const page = run({ cookie: '', stored: 'system', prefersLight: true })
+      expect(page.mode).toBe('light')
+      expect(page.cookie).toContain('ta-mode=system')
+    })
+
+    it('sin matchMedia, system pinta oscuro', () => {
+      expect(run({ cookie: 'ta-mode=system', stored: null }).mode).toBe('dark')
+    })
+
+    it('un modo explícito no marca data-mode-pref', () => {
+      expect(run({ cookie: 'ta-mode=light', stored: null, prefersLight: false }).pref).toBe(
+        undefined,
+      )
+    })
   })
 
   it('no rompe la página si localStorage lanza (modo privado estricto)', () => {

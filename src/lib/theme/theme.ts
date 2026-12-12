@@ -1,7 +1,8 @@
 // Tema y modo (ver DESIGN.md, Themes). Son dos ajustes distintos:
 // - el tema (data-theme): los cinco son gratis y se guardan como el modo. resolveTheme
 //   sigue aceptando el derecho del miembro para un tema premium futuro;
-// - el modo (data-mode, oscuro o claro) es gratis y vive en una cookie.
+// - el modo (data-mode, oscuro o claro) es gratis y vive en una cookie. La cookie también
+//   puede decir «system» (S7): entonces data-mode es el del sistema y data-mode-pref="system".
 
 export const THEMES = ['arcano', 'amakna', 'bonta', 'brakmar', 'ocre'] as const
 export type Theme = (typeof THEMES)[number]
@@ -21,6 +22,9 @@ export const MODES = ['dark', 'light'] as const
 export type Mode = (typeof MODES)[number]
 
 export const DEFAULT_MODE: Mode = 'dark'
+/** Lo que el visitante escoge: un modo o «Sistema», que sigue al del sistema operativo. */
+export const MODE_PREFERENCES = ['dark', 'light', 'system'] as const
+export type ModePreference = (typeof MODE_PREFERENCES)[number]
 export const MODE_COOKIE = 'ta-mode'
 export const THEME_COOKIE = 'ta-theme'
 // Un año, para todo el sitio. Las dos cookies llevan los mismos atributos.
@@ -38,6 +42,12 @@ export function resolveMode(value: unknown): Mode {
   return MODES.includes(value as Mode) ? (value as Mode) : DEFAULT_MODE
 }
 
+export function resolveModePreference(value: unknown): ModePreference {
+  return MODE_PREFERENCES.includes(value as ModePreference)
+    ? (value as ModePreference)
+    : DEFAULT_MODE
+}
+
 /**
  * El tema que pinta el servidor. Los temas gratis salen tal cual; uno premium solo con
  * el derecho: un valor guardado, de una cookie o del cliente nunca basta por sí solo.
@@ -48,7 +58,7 @@ export function resolveTheme(saved: unknown, { premium }: { premium: boolean }):
   return DEFAULT_THEME
 }
 
-export function modeCookie(mode: Mode) {
+export function modeCookie(mode: ModePreference) {
   return `${MODE_COOKIE}=${mode}; ${MODE_COOKIE_ATTRIBUTES}`
 }
 
