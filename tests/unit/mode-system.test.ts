@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { applyModePreference, currentModePreference, systemMode } from '@/lib/theme/mode-client'
+import { applyModePreference, currentModePreference, systemMode } from '@/lib/theme/mode-system'
 
 // S7. El modo que escoge el visitante: claro, oscuro o «Sistema». Se guarda en la cookie y en
 // localStorage; data-mode siempre es claro u oscuro, y data-mode-pref marca «Sistema».

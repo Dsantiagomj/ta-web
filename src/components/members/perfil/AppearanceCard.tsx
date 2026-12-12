@@ -5,7 +5,7 @@ import { useEffect, useId, useState } from 'react'
 import { Emblem } from '@/components/brand/Emblem'
 import { StaticImg } from '@/components/site/StaticImg'
 import { themeNames, themeShortNames } from '@/components/theme-picker/strings'
-import { applyModePreference, currentModePreference } from '@/lib/theme/mode-client'
+import { applyModePreference, currentModePreference } from '@/lib/theme/mode-system'
 import {
   FREE_THEMES,
   type FreeTheme,

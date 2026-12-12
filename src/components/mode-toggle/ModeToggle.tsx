@@ -3,7 +3,7 @@
 import { type CSSProperties, useEffect, useRef, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 
-import { applyModePreference } from '@/lib/theme/mode-client'
+import { applyMode as applyModeToRoot } from '@/lib/theme/mode-client'
 import { type Mode, resolveMode } from '@/lib/theme/theme'
 
 import './mode-toggle.css'
@@ -32,7 +32,7 @@ function notify() {
 }
 
 function applyMode(mode: Mode) {
-  applyModePreference(mode)
+  applyModeToRoot(mode)
   flushSync(notify)
 }
 
