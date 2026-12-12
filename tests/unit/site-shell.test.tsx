@@ -781,7 +781,7 @@ describe('la cabecera: Apariencia y búsqueda centrada', () => {
     // El texto largo se ve, pero el nombre accesible sigue siendo «Buscar»: no choca con los
     // botones «Misiones» y «Dofus» del menú.
     expect(markup).toContain(
-      '<span>Buscar<span aria-hidden="true"> misiones, logros, Dofus…</span></span>',
+      '<span>Buscar<span class="spill__hint" aria-hidden="true"> misiones, logros, Dofus</span></span>',
     )
   })
 })
