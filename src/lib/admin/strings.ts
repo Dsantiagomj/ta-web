@@ -479,6 +479,56 @@ export const panelStrings = {
       not_manual: 'Ese Premium viene de un pago: se cambia desde el proveedor, no aquí.',
     },
   },
+  /** «Comentarios» (CMT-4, S20.2): la cola de moderación, en /admin/comentarios. */
+  comments: {
+    title: 'Comentarios',
+    intro:
+      'Lo que los lectores reportaron en las guías, lo que está oculto y todo lo demás. ' +
+      'Decide qué se queda.',
+    noAccess: 'Esta página es solo para quien modera comentarios.',
+    tabsLabel: 'Qué comentarios ver',
+    tabs: { reported: 'Reportados', hidden: 'Ocultos', all: 'Todos' },
+    empty: 'Nada pendiente. Buen trabajo.',
+    listLabel: 'Comentarios',
+    blocked: 'Bloqueado',
+    in: 'en',
+    older: 'Ver los anteriores',
+    newer: 'Ver los más nuevos',
+    reportOne: '1 reporte',
+    reports: (count: number) => `${count} reportes`,
+    reasons: {
+      spam: 'Spam o publicidad',
+      offensive: 'Insulta o acosa',
+      other: 'Otra cosa',
+    },
+    autoHidden: 'oculto solo',
+    hidden: 'Oculto',
+    hiddenByBlock: 'Oculto por bloqueo',
+    actions: {
+      hide: 'Ocultar',
+      show: 'Volver a mostrar',
+      keep: 'Está bien, dejarlo',
+      delete: 'Borrar',
+      block: (name: string) => `Bloquear a ${name}`,
+    },
+    confirmDelete: '¿Borrar este comentario? No se puede deshacer.',
+    cancel: 'Cancelar',
+    confirmBlock: (name: string) =>
+      `¿Bloquear a ${name}? No podrá comentar más y sus comentarios se ocultan.`,
+    done: {
+      hide: 'Oculto. Ya no lo ve nadie.',
+      show: 'Visible otra vez.',
+      keep: 'Reportes descartados.',
+      delete: 'Borrado.',
+      block: (name: string) => `${name} ya no puede comentar.`,
+    },
+    errors: {
+      forbidden: 'No tienes permiso para moderar comentarios.',
+      invalid: 'No entendí esa acción. Recarga la página.',
+      not_found: 'Ese comentario ya no existe. Recarga la página.',
+      unexpected: 'No se pudo. Prueba otra vez en un momento.',
+    },
+  },
   betaTesters: {
     singular: 'Tester de la beta',
     plural: 'Testers de la beta',
@@ -498,6 +548,10 @@ export const panelStrings = {
       'Un editor crea, edita y publica, y borra las guías que hizo a mano. Un administrador, ' +
       'además, borra lo importado y las imágenes, cambia el orden y los enlaces con DofusDB, ' +
       'y gestiona las cuentas.',
+    moderateComments: 'Moderar comentarios',
+    moderateCommentsDescription:
+      'Deja que esta cuenta modere los comentarios de las guías: ocultar, borrar y bloquear. ' +
+      'Nada más. Un administrador ya puede, sin marcarlo. Solo un administrador lo cambia.',
     lastAdmin: 'Tiene que quedar al menos un administrador: dale ese permiso a otra cuenta antes.',
   },
   /** Por qué un campo no se deja cambiar (docs/research/backlog.md, A-23). */

@@ -13,6 +13,11 @@ type PanelUserLike = { id?: number | string; role?: string | null } | null | und
 /** Si la cuenta es administradora. Sin papel (una sesión de antes de los papeles), no. */
 export const isAdminUser = (user: PanelUserLike): boolean => user?.role === 'admin'
 
+/** Quién puede moderar los comentarios de las guías: un administrador, o una cuenta con el permiso. */
+export const canModerateComments = (
+  user: (PanelUserLike & { moderateComments?: boolean | null }) | null | undefined,
+): boolean => isAdminUser(user) || user?.moderateComments === true
+
 /** Las cuentas del panel son las únicas sesiones de Payload: los miembros usan Better Auth. */
 export const isPanelUser: Access = ({ req: { user } }) => Boolean(user)
 

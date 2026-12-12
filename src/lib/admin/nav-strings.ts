@@ -18,6 +18,10 @@ export const navStrings = {
   settings: 'Ajustes',
   /** La vista para dar y quitar Premium a mano (ENT-2); solo la ven los administradores. */
   members: 'Premium de la beta',
+  /** La cola de moderación de los comentarios (CMT-4); solo la ve quien modera. */
+  comments: 'Comentarios',
+  /** Para el lector de pantalla: cuántos comentarios esperan. */
+  commentsPending: (count: number) => (count === 1 ? '1 pendiente' : `${count} pendientes`),
   guide: 'Guía del panel',
   /** El nombre con el que cada colección sale en el menú, si el de Payload es más largo. */
   labels: {

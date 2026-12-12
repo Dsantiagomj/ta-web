@@ -78,6 +78,12 @@ const PATHS: Record<NavIconName, ReactNode> = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  chat: (
+    <>
+      <path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" />
+      <path d="M8 9h8M8 12h5" />
+    </>
+  ),
   door: (
     <>
       <path d="M5 20V8a7 7 0 0 1 14 0v12" />

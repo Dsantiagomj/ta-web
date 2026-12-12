@@ -22,6 +22,7 @@ export type NavIconName =
   | 'search'
   | 'plus'
   | 'door'
+  | 'chat'
 
 /** Una colección o un global que la cuenta puede abrir. */
 export type NavEntity = { kind: 'collection' | 'global'; slug: string; label: string }
@@ -35,6 +36,8 @@ export type NavLink = {
   path: string
   /** Solo está activo en esa dirección, no en las que cuelgan de ella. */
   exact?: boolean
+  /** Cuántas cosas esperan en esa página (el número junto al nombre). Sin él, no sale. */
+  badge?: number
 }
 
 /** Un grupo plegado: se abre solo si la página abierta está dentro. */
@@ -103,6 +106,9 @@ const SETTINGS: [NavEntity['kind'], string][] = [
  */
 export const NAV_GUIDE_PATH = '/guia'
 
+/** La cola de «Comentarios» (CMT-4) cuelga de /admin/comentarios: la vista de payload.config.ts. */
+export const NAV_COMMENTS_PATH = '/comentarios'
+
 /** «Premium de la beta» (ENT-2) cuelga de /admin/miembros: la vista de payload.config.ts. */
 export const NAV_MEMBERS_PATH = '/miembros'
 
@@ -119,7 +125,7 @@ const labelOf = (entity: NavEntity) =>
  */
 export function buildPanelNav(
   entities: NavEntity[],
-  { members = false }: { members?: boolean } = {},
+  { members = false, comments }: { members?: boolean; comments?: { pending: number } } = {},
 ): PanelNavModel {
   const find = (kind: NavEntity['kind'], slug: string) =>
     entities.find((entity) => entity.kind === kind && entity.slug === slug)
@@ -163,8 +169,22 @@ export function buildPanelNav(
     exact: true,
   }
 
+  // Solo para quien modera: la vista y sus acciones lo vuelven a comprobar en el servidor.
+  const commentsLink: NavLink[] = comments
+    ? [
+        {
+          type: 'link',
+          id: 'comments',
+          label: navStrings.comments,
+          icon: 'chat',
+          path: NAV_COMMENTS_PATH,
+          ...(comments.pending > 0 ? { badge: comments.pending } : {}),
+        },
+      ]
+    : []
   const write = [
     ...single(WRITE),
+    ...commentsLink,
     ...fold('more-pages', navStrings.more, 'file', links(MORE_PAGES)),
   ]
   const resources = [

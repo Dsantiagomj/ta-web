@@ -2359,6 +2359,10 @@ export interface User {
    * Un editor crea, edita y publica, y borra las guías que hizo a mano. Un administrador, además, borra lo importado y las imágenes, cambia el orden y los enlaces con DofusDB, y gestiona las cuentas.
    */
   role?: ('admin' | 'editor') | null;
+  /**
+   * Deja que esta cuenta modere los comentarios de las guías: ocultar, borrar y bloquear. Nada más. Un administrador ya puede, sin marcarlo. Solo un administrador lo cambia.
+   */
+  moderateComments?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -3777,6 +3781,7 @@ export interface RedirectsSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
+  moderateComments?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

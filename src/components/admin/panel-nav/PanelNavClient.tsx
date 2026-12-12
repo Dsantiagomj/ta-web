@@ -13,6 +13,8 @@ import {
   type PanelNavModel,
 } from '@/lib/admin/panel-nav'
 
+import { navStrings } from '@/lib/admin/nav-strings'
+
 import { NavIcon } from './icons'
 
 // El menú del panel (S1): los grupos de PanelNavModel con sus pliegues. Los pliegues se
@@ -121,6 +123,14 @@ export function PanelNavClient({
       >
         {link.icon && <NavIcon name={link.icon} />}
         <span className="ta-nav__label">{link.label}</span>
+        {link.badge ? (
+          <>
+            <span className="ta-nav__badge" aria-hidden="true">
+              {link.badge}
+            </span>
+            <span className="ta-sr-only">{navStrings.commentsPending(link.badge)}</span>
+          </>
+        ) : null}
       </Link>
     )
   }
