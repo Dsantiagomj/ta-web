@@ -194,6 +194,62 @@ export const memberAvatar = pgTable('member_avatar', {
   updatedAt: moment('updated_at').notNull().defaultNow(),
 })
 
+// D-16 (S17, S20). Los comentarios de las guías de misión. `guide_id` es el id de la guía en
+// `quest_guides` (sin clave ajena: esa tabla es de Payload); un comentario de una guía borrada
+// no sale en ningún sitio. `status` es `published` u `hidden`; `hidden_by` dice quién lo ocultó
+// (`reports`, tres reportes; `moderator`, el panel; `block`, su autor está bloqueado).
+// `reports_cleared_at`: los reportes de antes ya los miró el panel («Está bien, dejarlo»).
+export const memberComment = pgTable(
+  'member_comment',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    memberId: text('member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    guideId: integer('guide_id').notNull(),
+    body: text('body').notNull(),
+    status: text('status').notNull().default('published'),
+    hiddenBy: text('hidden_by'),
+    createdAt: moment('created_at').notNull().defaultNow(),
+    editedAt: moment('edited_at'),
+    reportsClearedAt: moment('reports_cleared_at'),
+  },
+  (table) => [
+    // La guía lee sus comentarios publicados, del más nuevo al más viejo.
+    index('member_comment_guide_idx').on(table.guideId, table.status, table.createdAt),
+    index('member_comment_member_id_idx').on(table.memberId),
+  ],
+)
+
+// Un reporte por (comentario, miembro): el autor nunca sabe quién lo reportó.
+export const memberCommentReport = pgTable(
+  'member_comment_report',
+  {
+    commentId: uuid('comment_id')
+      .notNull()
+      .references(() => memberComment.id, { onDelete: 'cascade' }),
+    reporterId: text('reporter_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    reason: text('reason').notNull(),
+    createdAt: moment('created_at').notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.commentId, table.reporterId] }),
+    index('member_comment_report_reporter_idx').on(table.reporterId),
+  ],
+)
+
+// Los miembros que el panel bloqueó: no comentan más. `blocked_by` es el id de la cuenta del
+// panel (texto, sin clave ajena a `users`).
+export const memberCommentBlock = pgTable('member_comment_block', {
+  memberId: text('member_id')
+    .primaryKey()
+    .references(() => member.id, { onDelete: 'cascade' }),
+  blockedBy: text('blocked_by'),
+  createdAt: moment('created_at').notNull().defaultNow(),
+})
+
 /** Las tablas de miembros por nombre de tabla, como las guarda Payload en `schema.tables`. */
 export const memberTables = {
   member,
@@ -205,6 +261,9 @@ export const memberTables = {
   member_progress: memberProgress,
   member_entitlement: memberEntitlement,
   member_avatar: memberAvatar,
+  member_comment: memberComment,
+  member_comment_report: memberCommentReport,
+  member_comment_block: memberCommentBlock,
 }
 
 /** Los enums de Postgres de esas tablas, por nombre, como los guarda Payload en `schema.enums`. */

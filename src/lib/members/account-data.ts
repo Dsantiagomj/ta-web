@@ -7,6 +7,8 @@
 // la publica por accidente.
 import { and, asc, desc, eq, gt, inArray, or, sql } from '@payloadcms/db-postgres/drizzle'
 
+import { commentsForExport } from '@/lib/comments/store'
+
 import { avatarOf } from './avatar'
 import {
   member,
@@ -24,7 +26,7 @@ import type { Drizzle } from './viewer'
 export const CREDENTIAL_PROVIDER = 'credential'
 
 /** La versión del formato del archivo: sube si un campo cambia de sentido o desaparece. */
-export const EXPORT_VERSION = 2
+export const EXPORT_VERSION = 3
 
 type Iso = string
 
@@ -61,6 +63,17 @@ export type AccountExport = {
     providerRef: string | null
     createdAt: Iso
   }[]
+  /** Sus comentarios en las guías de misión (D-16), también los ocultos. */
+  comments: {
+    id: string
+    guideId: number
+    body: string
+    status: string
+    createdAt: Iso
+    editedAt: Iso | null
+  }[]
+  /** Los comentarios que reportó y por qué. */
+  commentReports: { commentId: string; reason: string; createdAt: Iso }[]
 }
 
 const iso = (date: Date): Iso => date.toISOString()
@@ -147,6 +160,7 @@ export async function exportAccountData(
         .orderBy(asc(memberProgress.kind), asc(memberProgress.key))
     : []
 
+  const commented = await commentsForExport(db, memberId)
   return {
     version: EXPORT_VERSION,
     exportedAt: iso(now),
@@ -195,6 +209,15 @@ export async function exportAccountData(
       currentPeriodEnd: entitlement.currentPeriodEnd ? iso(entitlement.currentPeriodEnd) : null,
       providerRef: entitlement.providerRef,
       createdAt: iso(entitlement.createdAt),
+    })),
+    comments: commented.comments.map((comment) => ({
+      ...comment,
+      createdAt: iso(comment.createdAt),
+      editedAt: comment.editedAt ? iso(comment.editedAt) : null,
+    })),
+    commentReports: commented.reports.map((report) => ({
+      ...report,
+      createdAt: iso(report.createdAt),
     })),
   }
 }

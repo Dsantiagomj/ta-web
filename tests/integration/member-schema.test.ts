@@ -14,6 +14,9 @@ const MEMBER_TABLES = [
   'member',
   'member_account',
   'member_avatar',
+  'member_comment',
+  'member_comment_block',
+  'member_comment_report',
   'member_entitlement',
   'member_profile',
   'member_progress',
@@ -116,6 +119,28 @@ describe('tablas de miembros', () => {
       'member_id text',
       'updated_at timestamp with time zone',
       'version text',
+    ])
+    expect(byTable.member_comment).toEqual([
+      'body text',
+      'created_at timestamp with time zone',
+      'edited_at? timestamp with time zone',
+      'guide_id integer',
+      'hidden_by? text',
+      'id uuid',
+      'member_id text',
+      'reports_cleared_at? timestamp with time zone',
+      'status text',
+    ])
+    expect(byTable.member_comment_report).toEqual([
+      'comment_id uuid',
+      'created_at timestamp with time zone',
+      'reason text',
+      'reporter_id text',
+    ])
+    expect(byTable.member_comment_block).toEqual([
+      'blocked_by? text',
+      'created_at timestamp with time zone',
+      'member_id text',
     ])
     expect(byTable.member_progress).toEqual([
       'at bigint',

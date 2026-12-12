@@ -242,7 +242,9 @@ describe('GET /api/cuenta/exportar', () => {
     expect(response.headers.get('cache-control')).toBe('private, no-store')
 
     const data = (await response.json()) as ExportedData
-    expect(data.version).toBe(2)
+    expect(data.version).toBe(3)
+    expect(data.comments).toEqual([])
+    expect(data.commentReports).toEqual([])
     expect(data.avatar).toEqual({
       contentType: 'image/webp',
       base64: AVATAR_BYTES.toString('base64'),
@@ -286,6 +288,8 @@ describe('GET /api/cuenta/exportar', () => {
     const data = JSON.parse(text) as ExportedData
     expect(Object.keys(data).sort()).toEqual([
       'avatar',
+      'commentReports',
+      'comments',
       'entitlements',
       'exportedAt',
       'linkedProviders',
