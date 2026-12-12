@@ -198,6 +198,7 @@ describe('PersonajeCard con personaje', () => {
     expect(alert.textContent).toContain('entre 1 y 40')
     expect(nameInput().getAttribute('aria-invalid')).toBe('true')
     expect(nameInput().getAttribute('aria-describedby')).toContain(alert.id)
+    expect(document.activeElement).toBe(nameInput())
     expect($<HTMLElement>('#mb-char-editor')?.hidden).toBe(false)
   })
 
