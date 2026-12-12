@@ -95,6 +95,8 @@ export const panelStrings = {
       'Las direcciones viejas que llevan a la nueva. Se crean solas cuando publicas una ' +
       'página con otra dirección.',
     users: 'Las cuentas que pueden entrar en este panel.',
+    'beta-testers':
+      'Los correos que pueden crear cuenta y entrar en la web mientras la beta está cerrada.',
   },
   /**
    * La «Guía del panel» (A-14, src/components/admin/PanelGuide.tsx), de tú y con palabras
@@ -476,6 +478,16 @@ export const panelStrings = {
       not_found: 'No encontré eso. Busca de nuevo.',
       not_manual: 'Ese Premium viene de un pago: se cambia desde el proveedor, no aquí.',
     },
+  },
+  betaTesters: {
+    singular: 'Tester de la beta',
+    plural: 'Testers de la beta',
+    email: 'Correo',
+    emailDescription:
+      'El correo con el que entrará en la web: el de su cuenta de Google o Discord, o el que ' +
+      'use para registrarse. Al guardar, puede entrar en menos de un minuto.',
+    note: 'Quién es',
+    noteDescription: 'Para reconocerlo en la lista. Solo lo ve el panel.',
   },
   users: {
     name: 'Nombre',

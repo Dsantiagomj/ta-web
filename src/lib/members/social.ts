@@ -94,10 +94,12 @@ export function allowUserCreate(
   user: { email?: string | null; emailVerified?: boolean | null },
   context: GenericEndpointContext | null,
   env: Env = {},
+  panel: readonly string[] = [],
 ): boolean {
-  // En la beta (OPS-3), un correo fuera de la lista no crea miembro por ninguna vía: ni el
-  // registro con correo y clave ni un callback de OAuth. Fuera de la beta, `betaAllows` pasa.
-  if (!betaAllows(env, user.email ?? '')) return false
+  // En la beta (OPS-3), un correo fuera de la lista (la del entorno y `panel`, la del panel) no
+  // crea miembro por ninguna vía: ni el registro con correo y clave ni un callback de OAuth.
+  // Fuera de la beta, `betaAllows` pasa.
+  if (!betaAllows(env, user.email ?? '', panel)) return false
   if (!context?.path.startsWith('/callback/')) return true
   return user.emailVerified === true
 }

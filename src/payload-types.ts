@@ -87,6 +87,7 @@ export interface Config {
     'game-data-refreshes': GameDataRefresh;
     redirects: Redirect;
     users: User;
+    'beta-testers': BetaTester;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -114,6 +115,7 @@ export interface Config {
     'game-data-refreshes': GameDataRefreshesSelect<false> | GameDataRefreshesSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'beta-testers': BetaTestersSelect<false> | BetaTestersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -2401,6 +2403,25 @@ export interface Redirect {
   createdAt: string;
 }
 /**
+ * Los correos que pueden crear cuenta y entrar en la web mientras la beta está cerrada.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "beta-testers".
+ */
+export interface BetaTester {
+  id: number;
+  /**
+   * El correo con el que entrará en la web: el de su cuenta de Google o Discord, o el que use para registrarse. Al guardar, puede entrar en menos de un minuto.
+   */
+  email: string;
+  /**
+   * Para reconocerlo en la lista. Solo lo ve el panel.
+   */
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -2503,6 +2524,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'beta-testers';
+        value: number | BetaTester;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -3769,6 +3794,16 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "beta-testers_select".
+ */
+export interface BetaTestersSelect<T extends boolean = true> {
+  email?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

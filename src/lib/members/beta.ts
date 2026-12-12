@@ -1,12 +1,13 @@
-// La beta cerrada del servidor (OPS-3). Con `MEMBERS_ENABLED=1` y `MEMBERS_BETA_EMAILS`, solo
-// los correos de la lista se registran, entran y reciben correo (flags.ts decide el modo). El
+// La beta cerrada del servidor (OPS-3). En modo beta (flags.ts), solo los correos de la lista
+// (`MEMBERS_BETA_EMAILS` más la del panel, beta-testers.ts) se registran, entran y reciben correo. El
 // rechazo es el mismo exista o no una cuenta con ese correo: nada aquí delata a un miembro
 // (docs/legacy/security.md, «Beta allowlist» y «Account enumeration»).
 import type { BetterAuthPlugin } from 'better-auth'
 import { APIError, createAuthMiddleware, isAPIError } from 'better-auth/api'
 import { buildSyntheticUserOutput, parseUserOutput } from 'better-auth/db'
 
-import { betaAllows, membersMode } from './flags'
+import { betaAllowsWith, NO_PANEL_TESTERS, type BetaTesters } from './beta-testers'
+import { membersMode } from './flags'
 
 type Env = Record<string, string | undefined>
 
@@ -52,10 +53,11 @@ export async function allowSessionCreate(
   session: { userId: string },
   env: Env,
   emailOfMember: (id: string) => Promise<string | undefined>,
+  testers: BetaTesters = NO_PANEL_TESTERS,
 ): Promise<boolean> {
   if (membersMode(env) !== 'beta') return true
   const email = await emailOfMember(session.userId)
-  return email !== undefined && betaAllows(env, email)
+  return email !== undefined && (await betaAllowsWith(env, email, testers))
 }
 
 /**
@@ -72,7 +74,7 @@ export async function allowSessionCreate(
  *   sesión» (`/get-session`, que es por donde `getViewer` la lee): /api/me y /api/progress
  *   lo ven como anónimo sin esperar a que caduque la cookie.
  */
-export function memberBeta(env: Env): BetterAuthPlugin {
+export function memberBeta(env: Env, testers: BetaTesters = NO_PANEL_TESTERS): BetterAuthPlugin {
   return {
     id: 'member-beta',
     onRequest: async (request, ctx) => {
@@ -80,7 +82,7 @@ export function memberBeta(env: Env): BetterAuthPlugin {
       const basePath = (ctx.options.basePath ?? '/api/auth').replace(/\/$/, '')
       const route = new URL(request.url).pathname.replace(/\/$/, '').slice(basePath.length)
       if (route !== '/sign-in/email') return
-      if (betaAllows(env, await emailOf(request))) return
+      if (await betaAllowsWith(env, await emailOf(request), testers)) return
       return { response: Response.json(WRONG_CREDENTIALS, { status: 401 }) }
     },
     hooks: {
@@ -90,7 +92,7 @@ export function memberBeta(env: Env): BetterAuthPlugin {
           handler: createAuthMiddleware(async (ctx) => {
             const body = (ctx.body ?? {}) as Record<string, unknown>
             const { name, email, password, image } = body
-            if (typeof email === 'string' && betaAllows(env, email)) return
+            if (typeof email === 'string' && (await betaAllowsWith(env, email, testers))) return
             if (membersMode(env) !== 'beta') return
             // Las comprobaciones que Better Auth hace antes de mirar si el correo existe: así
             // un cuerpo malo falla igual dentro y fuera de la lista.
@@ -149,7 +151,7 @@ export function memberBeta(env: Env): BetterAuthPlugin {
           handler: createAuthMiddleware(async (ctx) => {
             const returned = ctx.context.returned as { user?: { email?: unknown } } | null
             const email = returned?.user?.email
-            if (typeof email !== 'string' || betaAllows(env, email)) return
+            if (typeof email !== 'string' || (await betaAllowsWith(env, email, testers))) return
             return ctx.json(null)
           }),
         },

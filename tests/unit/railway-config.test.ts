@@ -114,6 +114,7 @@ describe.each(['dev', 'production'])('servicio web en %s', (environment) => {
       'TURNSTILE_SITE_KEY',
       'EDGE_SECRET',
       'MEMBERS_ENABLED',
+      'MEMBERS_BETA',
       'MEMBERS_BETA_EMAILS',
     ]) {
       expect(web.variables[name], name).toEqual({ type: 'preserve' })

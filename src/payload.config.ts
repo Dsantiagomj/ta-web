@@ -26,6 +26,7 @@ import { QuestGuides } from './collections/QuestGuides'
 import { Redirects } from './collections/Redirects'
 import { Quests } from './collections/Quests'
 import { Users } from './collections/Users'
+import { BetaTesters } from './collections/BetaTesters'
 import { dofusDbItemImportEndpoint, dofusDbItemSearchEndpoint } from './endpoints/dofusdb-items'
 import { dofusDbValuesEndpoint } from './endpoints/dofusdb-values'
 import { gameDataRefreshEndpoint } from './endpoints/game-data-refresh'
@@ -115,6 +116,7 @@ export default buildConfig({
     GameDataRefreshes,
     Redirects,
     Users,
+    BetaTesters,
   ]),
   globals: [DofusGuidesIndex, ChecklistsIndex, SiteSettings, IndexTexts, Navigation],
   editor: lexicalEditor({ admin: { placeholder: panelStrings.editorPlaceholder } }),

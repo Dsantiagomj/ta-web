@@ -19,8 +19,14 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 import { memberBeta, allowSessionCreate } from './beta'
+import {
+  betaAllowsWith,
+  betaTestersFromDb,
+  NO_PANEL_TESTERS,
+  type BetaTesters,
+} from './beta-testers'
 import { sendMemberEmail, type MemberEmail } from './email'
-import { betaAllows } from './flags'
+import { membersMode } from './flags'
 import { member, memberTables } from './schema'
 import {
   memberAccountLinking,
@@ -107,8 +113,8 @@ function isChangeEmail(request: Request | undefined): boolean {
  * respondió cuando esto corre (`backgroundTasks`), así que callar aquí no cambia ni la
  * respuesta ni el tiempo: da igual que la cuenta exista o no.
  */
-async function sendToAllowed(env: Env, message: MemberEmail): Promise<void> {
-  if (!betaAllows(env, message.to)) return
+async function sendToAllowed(env: Env, testers: BetaTesters, message: MemberEmail): Promise<void> {
+  if (!(await betaAllowsWith(env, message.to, testers))) return
   await sendMemberEmail(message)
 }
 
@@ -186,7 +192,11 @@ function memberName(): BetterAuthPlugin {
 }
 
 /** Las opciones que no dependen de la base. */
-export function memberAuthOptions(env: Env) {
+/**
+ * `testers` es la lista de la beta del panel (beta-testers.ts); sin ella, solo cuenta la del
+ * entorno. Las rutas que solo leen `baseURL` o `secret` no la necesitan.
+ */
+export function memberAuthOptions(env: Env, testers: BetaTesters = NO_PANEL_TESTERS) {
   return {
     secret: secretFrom(env),
     baseURL: env.BETTER_AUTH_URL?.trim() || env.NEXT_PUBLIC_SITE_URL?.trim() || undefined,
@@ -208,7 +218,7 @@ export function memberAuthOptions(env: Env) {
       // Restablecer la clave cierra todas las sesiones: quien la robó deja de entrar.
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
-        await sendToAllowed(env, { to: user.email, kind: 'reset', url })
+        await sendToAllowed(env, testers, { to: user.email, kind: 'reset', url })
       },
     },
     emailVerification: {
@@ -220,7 +230,7 @@ export function memberAuthOptions(env: Env) {
       // ninguna (`autoSignIn: false`): la sesión nace con el correo ya demostrado.
       autoSignInAfterVerification: true,
       sendVerificationEmail: async ({ user, url }, request) => {
-        await sendToAllowed(env, {
+        await sendToAllowed(env, testers, {
           to: user.email,
           kind: isChangeEmail(request) ? 'change-email' : 'verification',
           url,
@@ -381,7 +391,10 @@ async function consumeLimit(
  * el registro, la petición de reinicio y el reenvío de la verificación, y los límites por correo. Turnstile va
  * antes que el límite: quien no resuelve el desafío no gasta los intentos de otro correo.
  */
-export function memberAuthPlugins(env: Env): BetterAuthPlugin[] {
+export function memberAuthPlugins(
+  env: Env,
+  testers: BetaTesters = NO_PANEL_TESTERS,
+): BetterAuthPlugin[] {
   const turnstileSecret = env.TURNSTILE_SECRET_KEY?.trim() || undefined
   if (!turnstileSecret && env.NODE_ENV === 'production') {
     throw new Error('TURNSTILE_SECRET_KEY falta (Cloudflare Turnstile, widget del sitio)')
@@ -392,7 +405,7 @@ export function memberAuthPlugins(env: Env): BetterAuthPlugin[] {
     // La beta primero, y solo en la entrada: el registro de un correo fuera de la lista lo
     // responde un `hooks.before`, después de Turnstile, para que pase por el mismo desafío que
     // uno de la lista.
-    memberBeta(env),
+    memberBeta(env, testers),
     haveIBeenPwned(),
     // Sin secreto (solo fuera de producción) no hay Turnstile: el registro de desarrollo
     // no necesita una clave de Cloudflare.
@@ -421,7 +434,7 @@ export function memberAuthPlugins(env: Env): BetterAuthPlugin[] {
  * Los hooks de base de Better Auth. El alta no crea perfil: el miembro crea su personaje en
  * /cuenta/bienvenida (`ensureDefaultProfile` cubre al que guarda progreso antes).
  */
-function memberDatabaseHooks(db: Drizzle, env: Env) {
+function memberDatabaseHooks(db: Drizzle, env: Env, testers: BetaTesters) {
   return {
     user: {
       create: {
@@ -430,7 +443,10 @@ function memberDatabaseHooks(db: Drizzle, env: Env) {
         before: async (
           user: { email?: string | null; emailVerified?: boolean | null },
           context: GenericEndpointContext | null,
-        ) => (allowUserCreate(user, context, env) ? undefined : false),
+        ) => {
+          const panel = membersMode(env) === 'beta' ? await testers() : []
+          return allowUserCreate(user, context, env, panel) ? undefined : false
+        },
       },
     },
     // En la beta, nadie fuera de la lista abre sesión: ni un miembro de antes de la lista ni
@@ -438,13 +454,18 @@ function memberDatabaseHooks(db: Drizzle, env: Env) {
     session: {
       create: {
         before: async (session: { userId: string }) =>
-          (await allowSessionCreate(session, env, async (id) => {
-            const [found] = await db
-              .select({ email: member.email })
-              .from(member)
-              .where(eq(member.id, id))
-            return found?.email
-          }))
+          (await allowSessionCreate(
+            session,
+            env,
+            async (id) => {
+              const [found] = await db
+                .select({ email: member.email })
+                .from(member)
+                .where(eq(member.id, id))
+              return found?.email
+            },
+            testers,
+          ))
             ? undefined
             : false,
       },
@@ -463,13 +484,17 @@ function memberDatabaseHooks(db: Drizzle, env: Env) {
 
 export function createMemberAuth<Plugins extends BetterAuthPlugin[] = []>(
   db: Drizzle,
-  { env, plugins }: { env: Env; plugins?: Plugins },
+  {
+    env,
+    plugins,
+    testers = betaTestersFromDb(db),
+  }: { env: Env; plugins?: Plugins; testers?: BetaTesters },
 ) {
   return betterAuth({
-    ...memberAuthOptions(env),
+    ...memberAuthOptions(env, testers),
     database: drizzleAdapter(db, { provider: 'pg', schema: memberTables }),
-    databaseHooks: memberDatabaseHooks(db, env),
-    plugins: [...memberAuthPlugins(env), ...(plugins ?? [])] as unknown as Plugins,
+    databaseHooks: memberDatabaseHooks(db, env, testers),
+    plugins: [...memberAuthPlugins(env, testers), ...(plugins ?? [])] as unknown as Plugins,
   })
 }
 
