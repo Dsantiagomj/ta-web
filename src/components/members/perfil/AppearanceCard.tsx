@@ -1,20 +1,12 @@
 'use client'
 
-import { useEffect, useId, useState } from 'react'
+import { useId } from 'react'
 
 import { Emblem } from '@/components/brand/Emblem'
 import { StaticImg } from '@/components/site/StaticImg'
 import { themeNames, themeShortNames } from '@/components/theme-picker/strings'
-import { applyModePreference, currentModePreference } from '@/lib/theme/mode-system'
-import {
-  FREE_THEMES,
-  type FreeTheme,
-  type Mode,
-  type ModePreference,
-  isFreeTheme,
-  resolveMode,
-} from '@/lib/theme/theme'
-import { changeTheme } from '@/lib/theme/theme-client'
+import { useAppearance } from '@/components/theme-picker/use-appearance'
+import { FREE_THEMES, type FreeTheme, type Mode, type ModePreference } from '@/lib/theme/theme'
 
 import { appearanceStrings as s } from './appearance-strings'
 
@@ -41,29 +33,7 @@ export type AppearanceCardProps = {
  */
 export function AppearanceCard({ initialMode, initialTheme }: AppearanceCardProps) {
   const id = useId()
-  const [mode, setMode] = useState<ModePreference>(initialMode)
-  const [theme, setTheme] = useState<FreeTheme>(initialTheme)
-  // El modo que se ve ahora (con «Sistema», el del dispositivo), para pintar las muestras.
-  const [shown, setShown] = useState<Mode>(initialMode === 'system' ? 'dark' : initialMode)
-
-  // Sincroniza con el <html>, el estado externo: la cabecera también cambia el modo y el tema, y
-  // con «Sistema» el dispositivo cambia data-mode.
-  useEffect(() => {
-    const root = document.documentElement
-    const read = () => {
-      setMode(currentModePreference())
-      setShown(resolveMode(root.getAttribute('data-mode')))
-      const current = root.getAttribute('data-theme')
-      if (isFreeTheme(current)) setTheme(current)
-    }
-    read()
-    const observer = new MutationObserver(read)
-    observer.observe(root, {
-      attributes: true,
-      attributeFilter: ['data-mode', 'data-mode-pref', 'data-theme'],
-    })
-    return () => observer.disconnect()
-  }, [])
+  const { mode, theme, shown, pickMode, pickTheme } = useAppearance(initialMode, initialTheme)
 
   return (
     <section className="mb-card mb-acc-card" aria-labelledby={`${id}-h`}>
@@ -80,10 +50,7 @@ export function AppearanceCard({ initialMode, initialTheme }: AppearanceCardProp
                 name={`${id}-mode`}
                 value={option}
                 checked={mode === option}
-                onChange={() => {
-                  applyModePreference(option)
-                  setMode(option)
-                }}
+                onChange={() => pickMode(option)}
               />
               <span
                 className={
@@ -119,10 +86,7 @@ export function AppearanceCard({ initialMode, initialTheme }: AppearanceCardProp
                 value={option}
                 checked={theme === option}
                 aria-label={themeNames[option]}
-                onChange={() => {
-                  changeTheme(option)
-                  setTheme(option)
-                }}
+                onChange={() => pickTheme(option)}
               />
               <span className="tp-sw" data-theme={option} data-mode={shown} aria-hidden="true">
                 <Emblem size={20} />

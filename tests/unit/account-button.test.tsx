@@ -42,8 +42,20 @@ async function mount(account: ReturnType<typeof member>) {
   return fetch
 }
 
-const trigger = () => host.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')
-const menu = () => host.querySelector<HTMLElement>('[role="menu"]')
+const trigger = () => host.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')
+const menu = () => host.querySelector<HTMLElement>('.acct-menu')
+const links = () =>
+  [...menu()!.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')])
+
+// El personaje principal de la cuenta, tal como lo manda /api/me.
+const kiwi = {
+  id: 'p1',
+  name: 'Kiwi',
+  isDefault: true,
+  breedId: 9,
+  gender: 'm',
+  server: 'Draconiros',
+}
 
 beforeEach(() => {
   document.body.innerHTML = ''
@@ -72,34 +84,24 @@ describe('AccountButton', () => {
     expect(startProgressSync.mock.calls[0]![0]).toMatchObject({ signedIn: true, name: 'Mariana' })
   })
 
-  it('con sesión enseña el avatar con su nombre accesible, y «, Premium» si lo es', async () => {
+  it('con sesión enseña el avatar con su nombre accesible', async () => {
     await mount(member())
     expect(host.querySelector('a[href="/entrar"]')).toBeNull()
     expect(trigger()?.getAttribute('aria-label')).toBe('Tu cuenta: Mariana')
     expect(trigger()?.getAttribute('aria-expanded')).toBe('false')
-    await act(async () => root.unmount())
-    await mount(member({ premium: true, plan: 'premium' }))
-    expect(trigger()?.getAttribute('aria-label')).toBe('Tu cuenta: Mariana, Premium')
   })
 
-  it('el menú: identidad, plan y enlaces según el plan; Escape lo cierra y devuelve el foco', async () => {
-    await mount(member())
+  it('el menú: tu imagen, tu nombre y tu personaje con su servidor, sin correo ni plan', async () => {
+    await mount(member({ profiles: [kiwi] }))
     await act(async () => trigger()!.click())
     expect(trigger()?.getAttribute('aria-expanded')).toBe('true')
     const open = menu()!
-    expect(open.textContent).toContain('Mariana')
-    expect(open.textContent).toContain('mariana@ejemplo.test')
-    expect(open.textContent).toContain('Cuenta gratis')
-    const links = [...open.querySelectorAll('a')].map((a) => [
-      a.textContent,
-      a.getAttribute('href'),
-    ])
-    expect(links).toEqual([
-      ['Perfil', '/cuenta/perfil'],
-      ['Personajes', '/cuenta/personajes'],
-      ['Suscripción', '/cuenta/suscripcion'],
-      ['Hazte Premium', '/premium'],
-    ])
+    expect(open.querySelector('.acct-menu__name')?.textContent).toBe('Mariana')
+    expect(open.querySelector('.acct-menu__char')?.textContent).toBe('Kiwi · Draconiros')
+    expect(open.textContent).not.toContain('mariana@ejemplo.test')
+    expect(open.textContent).not.toContain('Cuenta gratis')
+    expect(open.textContent).not.toContain('Premium')
+    expect(links()).toEqual([['Mi cuenta', '/cuenta']])
 
     await act(async () => {
       open.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
@@ -108,17 +110,47 @@ describe('AccountButton', () => {
     expect(document.activeElement).toBe(trigger())
   })
 
-  it('Premium no ofrece hacerse Premium; un Premium terminado ofrece volver', async () => {
-    await mount(member({ premium: true, plan: 'premium' }))
+  it('sin personaje creado invita a crearlo y lleva a /cuenta/bienvenida', async () => {
+    await mount(member({ profiles: [{ ...kiwi, breedId: null }] }))
     await act(async () => trigger()!.click())
-    expect(menu()!.textContent).toContain('Premium')
-    expect(menu()!.querySelector('a[href="/premium"]')).toBeNull()
-    await act(async () => root.unmount())
+    expect(menu()!.querySelector('.acct-menu__char')?.textContent).toBe('Aún sin personaje')
+    expect(links()).toEqual([
+      ['Crea tu personajeTu progreso se guarda con él.', '/cuenta/bienvenida'],
+      ['Mi cuenta', '/cuenta'],
+    ])
+  })
 
-    await mount(member({ plan: 'lapsed' }))
+  it('Premium está en pausa: ni etiqueta ni oferta, sea cual sea el plan', async () => {
+    for (const plan of ['premium', 'lapsed', 'free'] as const) {
+      await mount(member({ premium: plan === 'premium', plan, profiles: [kiwi] }))
+      await act(async () => trigger()!.click())
+      expect(host.textContent).not.toMatch(/Premium|Cuenta gratis/)
+      expect(host.querySelector('a[href="/premium"]')).toBeNull()
+      await act(async () => root.unmount())
+    }
+  })
+
+  it('Apariencia: marca el modo y el tema de la página y los cambia al elegir otro', async () => {
+    document.documentElement.setAttribute('data-mode', 'dark')
+    document.documentElement.setAttribute('data-theme', 'amakna')
+    await mount(member({ profiles: [kiwi] }))
     await act(async () => trigger()!.click())
-    expect(menu()!.textContent).toContain('Premium terminado')
-    expect(menu()!.querySelector('a[href="/premium"]')?.textContent).toBe('Volver a Premium')
+    const radio = (name: string) =>
+      [...menu()!.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find(
+        (input) =>
+          input.getAttribute('aria-label') === name || input.labels?.[0]?.textContent === name,
+      )!
+    expect(radio('Oscuro').checked).toBe(true)
+    expect(radio('Amakna').checked).toBe(true)
+
+    await act(async () => radio('Claro').click())
+    expect(document.documentElement.getAttribute('data-mode')).toBe('light')
+    expect(document.cookie).toContain('ta-mode=light')
+    expect(radio('Claro').checked).toBe(true)
+
+    await act(async () => radio('Bonta').click())
+    expect(document.documentElement.getAttribute('data-theme')).toBe('bonta')
+    expect(radio('Bonta').checked).toBe(true)
   })
 
   it('un clic fuera cierra el menú', async () => {

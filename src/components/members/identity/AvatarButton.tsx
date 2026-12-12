@@ -4,13 +4,9 @@ import { useRouter } from 'next/navigation'
 import { useRef, useState, type ChangeEvent } from 'react'
 
 import { AVATAR_TYPES, announceAccountChange, uploadAvatar } from '@/lib/members/client/avatar-api'
+import { isCharacterHead } from '@/lib/site/character-head'
 
 import { identityStrings as s } from './identity-strings'
-
-/** Si la imagen de la cuenta es la cabeza del personaje (una imagen del juego de 64px). */
-export function isCharacterHead(avatar: string | null): boolean {
-  return avatar?.startsWith('/img/game/cabezas/') ?? false
-}
 
 /**
  * La imagen de la cuenta en su aro: la cabeza del personaje a su tamaño, una imagen subida o del

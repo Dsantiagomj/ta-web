@@ -52,7 +52,7 @@ async function mount(mode: 'beta' | 'on', answer: () => Promise<Response>) {
   return fetch
 }
 
-const trigger = () => host.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')
+const trigger = () => host.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')
 const signIn = () => host.querySelector('a[href="/entrar"]')
 
 beforeEach(() => {
@@ -125,8 +125,8 @@ describe('AccountSlot', () => {
   })
 
   it('con sesión, en la beta también sale el botón', async () => {
-    await mount('beta', () => json(member({ premium: true, plan: 'premium' })))
-    expect(trigger()?.getAttribute('aria-label')).toBe('Tu cuenta: Mariana, Premium')
+    await mount('beta', () => json(member()))
+    expect(trigger()?.getAttribute('aria-label')).toBe('Tu cuenta: Mariana')
   })
 
   it('una respuesta con sesión pero de forma rara no pinta el botón', async () => {

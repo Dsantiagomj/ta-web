@@ -4,51 +4,130 @@ import Link from 'next/link'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 import { Emblem } from '@/components/brand/Emblem'
+import { appearanceStrings } from '@/components/members/perfil/appearance-strings'
+import { themeNames, themeShortNames } from '@/components/theme-picker/strings'
+import { pageAppearance, useAppearance } from '@/components/theme-picker/use-appearance'
 import type { SignOutChoice } from '@/lib/progress-sync/signout'
+import { isCharacterHead } from '@/lib/site/character-head'
+import { FREE_THEMES, type ModePreference } from '@/lib/theme/theme'
 
 import { accountStrings as s } from './account-strings'
+import { StaticImg } from './StaticImg'
 
 // El botón de cuenta de la cabecera (AUTH-10; DESIGN.md, Header account button): el avatar con
 // su menú. Lo carga `AccountSlot` solo cuando /api/me dijo que hay sesión y le pasa la cuenta,
 // así que aquí no hay `fetch` de la cuenta ni «Entrar»: quien no ha entrado nunca descarga este
 // módulo. No importa nada de `src/lib/members`: solo conoce la forma de la respuesta.
+// El menú (decidido el 2026-12-12 con el prototipo menu-cuenta): quién juega (la imagen, el
+// nombre y el personaje con su servidor), Apariencia (con sesión, el engranaje de la cabecera se
+// esconde y vive aquí), «Mi cuenta» y «Cerrar sesión». Nada de Premium mientras está en pausa.
 
-type Plan = keyof typeof s.plans
+/** Un personaje de la cuenta, tal como lo manda /api/me. */
+type Character = { name: string; isDefault: boolean; breedId: number | null; server: string | null }
 
 export type Member = {
   signedIn: true
   name: string
-  email: string
   avatar: string | null
-  premium: boolean
-  plan: Plan
+  profiles?: unknown
 }
 
 /** Si la respuesta de /api/me es la de un miembro con la forma que el botón sabe pintar. */
 export function isMember(value: unknown): value is Member {
   if (typeof value !== 'object' || value === null) return false
   const data = value as Record<string, unknown>
-  return (
-    data.signedIn === true &&
-    typeof data.name === 'string' &&
-    typeof data.email === 'string' &&
-    typeof data.premium === 'boolean' &&
-    typeof data.plan === 'string' &&
-    data.plan in s.plans
+  return data.signedIn === true && typeof data.name === 'string'
+}
+
+/** El personaje principal ya creado (con clase); sin él, `null`. */
+function mainCharacter(member: Member): Character | null {
+  if (!Array.isArray(member.profiles)) return null
+  const characters = (member.profiles as Partial<Character>[]).filter(
+    (p): p is Character => typeof p?.name === 'string' && typeof p.breedId === 'number',
   )
+  return characters.find((p) => p.isDefault) ?? characters[0] ?? null
 }
 
 function Avatar({ member, size }: { member: Member; size: 'sm' | 'lg' }) {
+  const head = isCharacterHead(member.avatar)
   return (
-    <span className={`acct-av acct-av--${size}`} data-premium={member.premium || undefined}>
+    <span className={head ? `acct-av acct-av--${size} acct-av--head` : `acct-av acct-av--${size}`}>
       {member.avatar ? (
-        // Una imagen del proveedor (Google o Discord): ni next/image ni tamaños, es un avatar.
+        // La cabeza del personaje, la imagen subida o la del proveedor: ni next/image ni tamaños.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={member.avatar} alt="" referrerPolicy="no-referrer" />
       ) : (
         <Emblem variant="simple" size={size === 'lg' ? 32 : 22} />
       )}
     </span>
+  )
+}
+
+const MODE_OPTIONS = ['light', 'dark', 'system'] as const satisfies readonly ModePreference[]
+
+/** El dibujo de cada modo en el control segmentado. */
+const MODE_ICONS: Record<ModePreference, ReactNode> = {
+  light: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+    </>
+  ),
+  dark: <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />,
+  system: (
+    <>
+      <rect x="3" y="4" width="18" height="12.5" rx="2" />
+      <path d="M8.5 20.5h7M12 16.5v4" />
+    </>
+  ),
+}
+
+/** Apariencia dentro del menú: el modo («Sistema» incluido) y los cinco temas. */
+function MenuAppearance() {
+  const id = useId()
+  const [start] = useState(pageAppearance)
+  const { mode, theme, shown, pickMode, pickTheme } = useAppearance(start.mode, start.theme)
+  return (
+    <div className="acct-ap">
+      <p className="acct-ap__h">{s.appearance}</p>
+      <fieldset className="acct-seg">
+        <legend className="sr-only">{s.modeLegend}</legend>
+        {MODE_OPTIONS.map((option) => (
+          <label key={option} className="acct-seg__opt">
+            <input
+              type="radio"
+              name={`${id}-mode`}
+              checked={mode === option}
+              onChange={() => pickMode(option)}
+            />
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              {MODE_ICONS[option]}
+            </svg>
+            {appearanceStrings.modes[option]}
+          </label>
+        ))}
+      </fieldset>
+      <fieldset className="acct-themes">
+        <legend className="sr-only">{s.themeLegend}</legend>
+        {FREE_THEMES.map((option) => (
+          <label key={option} className="acct-theme">
+            <input
+              type="radio"
+              name={`${id}-theme`}
+              checked={theme === option}
+              aria-label={themeNames[option]}
+              onChange={() => pickTheme(option)}
+            />
+            <span className="tp-sw" data-theme={option} data-mode={shown} aria-hidden="true">
+              <Emblem size={20} />
+            </span>
+            <span className="acct-theme__name" aria-hidden="true">
+              {themeShortNames[option]}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+    </div>
   )
 }
 
@@ -87,7 +166,7 @@ export function AccountButton({ member }: { member: Member }) {
     }
   }, [open])
 
-  const upsell = member.plan === 'premium' ? null : s.upsell[member.plan]
+  const character = mainCharacter(member)
 
   // Con progreso que se dejó fuera de la cuenta, pregunta antes de borrarlo: el diálogo se carga
   // solo entonces y se pinta aquí. Si no carga, no se borra nada.
@@ -132,52 +211,60 @@ export function AccountButton({ member }: { member: Member }) {
         ref={button}
         type="button"
         className="acct-btn"
-        aria-label={s.label(member.name, member.premium)}
-        aria-haspopup="menu"
+        aria-label={s.label(member.name)}
+        aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((value) => !value)}
       >
         <Avatar member={member} size="sm" />
-        {member.premium && <span className="acct-tag acct-btn__tag">{s.plans.premium}</span>}
         <svg className="acct-btn__chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <path d="M4 6l4 4 4-4" />
         </svg>
       </button>
       {open && (
-        <div className="acct-menu" id={menuId} role="menu" aria-label={s.label(member.name, false)}>
+        <div className="acct-menu" id={menuId} role="dialog" aria-label={s.label(member.name)}>
           <div className="acct-menu__who">
             <Avatar member={member} size="lg" />
             <div>
               <p className="acct-menu__name">{member.name}</p>
-              <p className="acct-menu__mail">{member.email}</p>
-              <span className="acct-tag" data-plan={member.plan}>
-                {s.plans[member.plan]}
-              </span>
+              <p className="acct-menu__char">
+                {character ? s.character(character.name, character.server) : s.noCharacter}
+              </p>
             </div>
           </div>
-          {s.links.map((link) => (
-            <Link
-              key={link.href}
-              role="menuitem"
-              className="acct-menu__row"
-              href={link.href}
-              prefetch={false}
-            >
-              {link.label}
-            </Link>
-          ))}
-          {upsell && (
-            <Link role="menuitem" className="acct-menu__row" href={upsell.href} prefetch={false}>
-              {upsell.label}
+          {!character && (
+            <Link className="acct-first" href="/cuenta/bienvenida" prefetch={false}>
+              <StaticImg
+                className="acct-first__torre"
+                src="/img/inicio/torre-pregunta-172.webp"
+                width={56}
+                height={56}
+              />
+              <span className="acct-first__text">
+                <b>{s.createCharacter}</b>
+                <span>{s.createCharacterHint}</span>
+              </span>
             </Link>
           )}
+          <MenuAppearance />
           <hr className="acct-menu__rule" />
-          <button type="button" role="menuitem" className="acct-menu__row" onClick={signOut}>
+          <Link className="acct-menu__row" href="/cuenta" prefetch={false}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="8.5" r="4" />
+              <path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" />
+            </svg>
+            {s.myAccount}
+          </Link>
+          <button type="button" className="acct-menu__row" onClick={signOut}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M14 4.5h3.5A2.5 2.5 0 0 1 20 7v10a2.5 2.5 0 0 1-2.5 2.5H14" />
+              <path d="M10 8l-4 4 4 4M6 12h9.5" />
+            </svg>
             {s.signOut}
           </button>
           {signOutFailed && (
-            <p role="status" className="acct-menu__mail">
+            <p role="status" className="acct-menu__char">
               {s.signOutFailed}
             </p>
           )}
