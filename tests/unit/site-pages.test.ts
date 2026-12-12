@@ -181,6 +181,30 @@ describe('pageNavItems y los enlaces legales del pie', () => {
     ])
   })
 
+  it('el pie enlaza los términos tras el aviso legal cuando su página tiene enlace', () => {
+    const withTerms = [
+      ...items,
+      ...pageNavItems([{ title: 'Términos de uso', slug: 'terminos', state: 'published' }]),
+    ]
+    expect(legalLinks(withTerms).map((link) => link.name)).toEqual([
+      'Aviso legal',
+      'Términos de uso',
+      'Política de cookies',
+      'Política de privacidad',
+    ])
+    expect(legalLinks(withTerms)[1]).toEqual({ name: 'Términos de uso', href: '/terminos' })
+  })
+
+  it('sin página de términos con enlace, el pie no los enlaza (no hay página en Squarespace)', () => {
+    const unpublished = pageNavItems([
+      { title: 'Términos de uso', slug: 'terminos', state: 'preparing' },
+    ])
+    expect(legalLinks([...items, ...unpublished]).map((link) => link.name)).not.toContain(
+      'Términos de uso',
+    )
+    expect(legalLinks([]).map((link) => link.name)).not.toContain('Términos de uso')
+  })
+
   it('la búsqueda encuentra las páginas publicadas, no las de Squarespace', () => {
     const pages = searchIndex([], [], items).filter((entry) => entry.type === 'pagina')
     expect(pages).toEqual([

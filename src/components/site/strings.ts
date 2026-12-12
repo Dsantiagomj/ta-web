@@ -48,6 +48,7 @@ export const siteShellStrings = {
   legacyChecklist: ' (en preparación: se abre en la web anterior)',
   legal: {
     notice: 'Aviso legal',
+    terms: 'Términos de uso',
     cookies: 'Política de cookies',
     privacy: 'Política de privacidad',
   },
