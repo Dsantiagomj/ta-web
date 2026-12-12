@@ -3,14 +3,17 @@
 import { type CSSProperties, useEffect, useRef, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 
-import { MODE_COOKIE, type Mode, modeCookie, resolveMode } from '@/lib/theme/theme'
+import { applyModePreference } from '@/lib/theme/mode-client'
+import { type Mode, resolveMode } from '@/lib/theme/theme'
 
 import './mode-toggle.css'
 import { EGG_SIZE, eggSrcSet, modeEggs, modeSwitchTitle, modeToggleStrings } from './strings'
 
 // El modo vive en <html data-mode>. El servidor pinta siempre el de por defecto y el script
 // inline del <head> aplica el del visitante antes del primer pintado; este interruptor lo lee
-// de ahí al montarse (initialMode solo es lo que se pinta en el servidor).
+// de ahí al montarse (initialMode solo es lo que se pinta en el servidor). Si cambia por otro
+// lado (el sistema con «Sistema», o la sección Apariencia de /cuenta), el observador del
+// <html> lo pone al día. Pulsarlo escoge un modo explícito y deja «Sistema».
 const listeners = new Set<() => void>()
 
 function subscribe(listener: () => void) {
@@ -24,15 +27,13 @@ function currentMode(): Mode {
   return resolveMode(document.documentElement.getAttribute('data-mode'))
 }
 
+function notify() {
+  listeners.forEach((listener) => listener())
+}
+
 function applyMode(mode: Mode) {
-  document.documentElement.setAttribute('data-mode', mode)
-  document.cookie = modeCookie(mode)
-  try {
-    localStorage.setItem(MODE_COOKIE, mode)
-  } catch {
-    // Modo privado estricto: la cookie basta.
-  }
-  flushSync(() => listeners.forEach((listener) => listener()))
+  applyModePreference(mode)
+  flushSync(notify)
 }
 
 /**
@@ -83,9 +84,13 @@ export function ModeToggle({ initialMode }: { initialMode: Mode }) {
   const button = useRef<HTMLButtonElement>(null)
   const light = mode === 'light'
 
+  // Sincroniza con el <html> (data-theme y data-mode) y con la meta theme-color del <head>.
   useEffect(() => {
     syncThemeColor()
-    const observer = new MutationObserver(syncThemeColor)
+    const observer = new MutationObserver(() => {
+      syncThemeColor()
+      notify()
+    })
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme', 'data-mode'],

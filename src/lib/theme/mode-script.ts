@@ -20,6 +20,8 @@ const freeThemes = FREE_THEMES.join('|')
 // la pone al día ModeToggle al montarse.
 // También marca data-js: hay JavaScript, así que la bolsa de recompensas de la guía empieza
 // cerrada desde el primer pintado (sin él, su lista se ve abierta).
+// Con la cookie «system» (S7), data-mode es el del sistema (prefers-color-scheme) y lo sigue si
+// cambia con la página abierta, mientras data-mode-pref siga diciendo «system».
 // Y marca data-notice-closed con el aviso de la portada que el visitante cerró: la regla que
 // llega con el aviso (noticeClosedStyle) lo esconde antes de pintarlo.
 export const modeScript = `(function () {
@@ -37,7 +39,20 @@ export const modeScript = `(function () {
     } catch (e) {}
     return null;
   }
-  d.setAttribute('data-mode', pick('${MODE_COOKIE}', 'dark|light') || '${DEFAULT_MODE}');
+  var pref = pick('${MODE_COOKIE}', 'dark|light|system') || '${DEFAULT_MODE}';
+  if (pref === 'system') {
+    var query = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: light)') : null;
+    var follow = function () {
+      if (d.getAttribute('data-mode-pref') === 'system') {
+        d.setAttribute('data-mode', query && query.matches ? 'light' : 'dark');
+      }
+    };
+    d.setAttribute('data-mode-pref', 'system');
+    follow();
+    if (query && query.addEventListener) query.addEventListener('change', follow);
+  } else {
+    d.setAttribute('data-mode', pref);
+  }
   var theme = pick('${THEME_COOKIE}', '${freeThemes}');
   if (theme) d.setAttribute('data-theme', theme);
   try {
