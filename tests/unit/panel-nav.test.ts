@@ -40,6 +40,7 @@ const ALL: NavEntity[] = [
   collection('game-data-refreshes', 'Refrescos de datos'),
   collection('redirects', 'Redirecciones'),
   collection('users', 'Usuarios del panel'),
+  collection('beta-testers', 'Testers de la beta'),
   global('dofus-guides-index', 'Índice de guías de Dofus'),
   global('checklists-index', 'Índice de checklists'),
   global('site-settings', 'Ajustes del sitio'),
@@ -103,6 +104,7 @@ describe('buildPanelNav', () => {
       'Navegación',
       'Redirecciones',
       'Usuarios del panel',
+      'Testers de la beta',
     ])
     expect(link(nav.footer, 'Guía del panel')?.path).toBe('/guia')
   })
@@ -147,6 +149,7 @@ describe('buildPanelNav', () => {
       'Ajustes del sitio',
       'Portada e índices',
       'Navegación',
+      'Testers de la beta',
     ])
     expect(labels(fold(nav.main[2]!.nodes, 'Datos de DofusDB')!.items)).not.toContain('Misiones')
 
