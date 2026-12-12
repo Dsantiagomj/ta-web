@@ -53,7 +53,7 @@ export function ExportCard() {
           : null
 
   return (
-    <section className="mb-section" aria-labelledby="priv-datos">
+    <section className="mb-card mb-acc-card" aria-labelledby="priv-datos">
       <h2 className="mb-h2" id="priv-datos">
         {s.title}
       </h2>

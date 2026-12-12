@@ -1,0 +1,110 @@
+// @vitest-environment happy-dom
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { AppearanceCard } from '@/components/members/perfil/AppearanceCard'
+import type { FreeTheme, ModePreference } from '@/lib/theme/theme'
+
+// S7, Apariencia en Perfil: el modo con miniaturas (Claro, Oscuro, Sistema) y los temas con el
+// emblema. Escoger aplica en el <html> y guarda la cookie; lo que cambia la cabecera se refleja.
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+let root: Root
+let host: HTMLElement
+const html = document.documentElement
+
+async function render(initialMode: ModePreference = 'dark', initialTheme: FreeTheme = 'amakna') {
+  html.setAttribute('data-mode', initialMode === 'light' ? 'light' : 'dark')
+  if (initialMode === 'system') html.setAttribute('data-mode-pref', 'system')
+  html.setAttribute('data-theme', initialTheme)
+  host = document.createElement('div')
+  document.body.append(host)
+  root = createRoot(host)
+  await act(async () =>
+    root.render(<AppearanceCard initialMode={initialMode} initialTheme={initialTheme} />),
+  )
+}
+
+const radio = (label: string) =>
+  [...host.querySelectorAll<HTMLLabelElement>('label')]
+    .find((l) => l.textContent?.trim() === label || l.querySelector('input')?.ariaLabel === label)
+    ?.querySelector('input') as HTMLInputElement
+
+async function choose(label: string) {
+  await act(async () => radio(label).click())
+}
+
+beforeEach(() => {
+  html.removeAttribute('data-mode-pref')
+  document.cookie = 'ta-mode=; Max-Age=0; Path=/'
+  document.cookie = 'ta-theme=; Max-Age=0; Path=/'
+})
+
+afterEach(async () => {
+  await act(async () => root.unmount())
+  host.remove()
+})
+
+describe('modo', () => {
+  it('marca el guardado y tiene una miniatura por modo; Sistema lleva las dos', async () => {
+    await render('dark')
+    expect(radio('Oscuro').checked).toBe(true)
+    expect(radio('Claro').checked).toBe(false)
+    const shots = [...host.querySelectorAll('.mb-mode__shot')]
+    expect(shots.map((s) => s.querySelectorAll('img').length)).toEqual([1, 1, 2])
+    expect(shots[0]!.querySelector('img')!.getAttribute('src')).toBe(
+      '/img/cuenta/inicio-claro.webp',
+    )
+  })
+
+  it('Claro lo aplica en el <html> y lo guarda en la cookie', async () => {
+    await render('dark')
+    await choose('Claro')
+    expect(html.getAttribute('data-mode')).toBe('light')
+    expect(html.hasAttribute('data-mode-pref')).toBe(false)
+    expect(document.cookie).toContain('ta-mode=light')
+    expect(radio('Claro').checked).toBe(true)
+  })
+
+  it('Sistema marca data-mode-pref y guarda «system»', async () => {
+    await render('light')
+    await choose('Sistema')
+    expect(html.getAttribute('data-mode-pref')).toBe('system')
+    expect(document.cookie).toContain('ta-mode=system')
+    expect(radio('Sistema').checked).toBe(true)
+  })
+
+  it('si la cabecera cambia el modo, la tarjeta lo refleja', async () => {
+    await render('dark')
+    await act(async () => {
+      html.setAttribute('data-mode', 'light')
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(radio('Claro').checked).toBe(true)
+  })
+})
+
+describe('tema', () => {
+  it('una muestra por tema con el emblema, pintada en el modo que se ve', async () => {
+    await render('light', 'bonta')
+    const swatches = [...host.querySelectorAll<HTMLElement>('.mb-theme .tp-sw')]
+    expect(swatches.map((s) => s.dataset.theme)).toEqual([
+      'amakna',
+      'arcano',
+      'bonta',
+      'brakmar',
+      'ocre',
+    ])
+    expect(swatches.every((s) => s.dataset.mode === 'light' && s.querySelector('svg'))).toBe(true)
+    expect(radio('Bonta').checked).toBe(true)
+  })
+
+  it('escoger un tema lo aplica y lo guarda', async () => {
+    await render('dark', 'amakna')
+    await choose('Ocre')
+    expect(html.getAttribute('data-theme')).toBe('ocre')
+    expect(document.cookie).toContain('ta-theme=ocre')
+    expect(radio('Ocre').checked).toBe(true)
+  })
+})

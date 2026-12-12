@@ -1,12 +1,6 @@
 import { modeEggs } from '@/components/mode-toggle/strings'
-import {
-  type FreeTheme,
-  isFreeTheme,
-  resolveMode,
-  resolveTheme,
-  THEME_COOKIE,
-  themeCookie,
-} from '@/lib/theme/theme'
+import { isFreeTheme, resolveMode, resolveTheme } from '@/lib/theme/theme'
+import { changeTheme } from '@/lib/theme/theme-client'
 
 import { modeName, themePickerLabel } from './strings'
 
@@ -44,26 +38,6 @@ export function sync(wrap: HTMLElement) {
     item.tabIndex = checked ? 0 : -1
     item.querySelector('[data-theme]')?.setAttribute('data-mode', mode)
   }
-}
-
-function applyTheme(theme: FreeTheme) {
-  root.setAttribute('data-theme', theme)
-  document.cookie = themeCookie(theme)
-  try {
-    localStorage.setItem(THEME_COOKIE, theme)
-  } catch {
-    // Modo privado estricto: la cookie basta.
-  }
-}
-
-/** Cambia el tema con un fundido de los colores donde hay View Transitions; si no, sin más. */
-function changeTheme(next: FreeTheme) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.startViewTransition)
-    return applyTheme(next)
-  root.classList.add('vt-tema')
-  document
-    .startViewTransition(() => applyTheme(next))
-    .finished.finally(() => root.classList.remove('vt-tema'))
 }
 
 function isOpen(wrap: HTMLElement) {

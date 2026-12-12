@@ -162,3 +162,31 @@ test('un archivo que no es imagen se rechaza sin salir al servidor', async ({
   await expect(card.locator('img')).toHaveAttribute('src', HEAD)
   await context.close()
 })
+
+test('Apariencia: el modo y el tema se aplican, se guardan y Sistema sigue al dispositivo (S7)', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page } = await signedInMember(playwright, browser)
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/cuenta')
+  const html = page.locator('html')
+  const card = page.getByRole('region', { name: 'Apariencia' })
+
+  await card.getByText('Claro', { exact: true }).click()
+  await expect(html).toHaveAttribute('data-mode', 'light')
+  await card.getByText('Ocre', { exact: true }).click()
+  await expect(html).toHaveAttribute('data-theme', 'ocre')
+  await page.reload()
+  await expect(html).toHaveAttribute('data-mode', 'light')
+  await expect(html).toHaveAttribute('data-theme', 'ocre')
+  await expect(card.getByRole('radio', { name: 'Claro' })).toBeChecked()
+  await expect(card.getByRole('radio', { name: 'Ocre' })).toBeChecked()
+
+  await card.getByText('Sistema', { exact: true }).click()
+  await expect(html).toHaveAttribute('data-mode-pref', 'system')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(html).toHaveAttribute('data-mode', 'dark')
+  await expect(card.getByRole('radio', { name: 'Sistema' })).toBeChecked()
+  await context.close()
+})

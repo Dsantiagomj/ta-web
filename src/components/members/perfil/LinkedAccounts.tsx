@@ -4,6 +4,9 @@ import { useId, useState } from 'react'
 
 import { authPost } from '@/lib/members/client/auth-api'
 
+import { DiscordMark, GoogleMark } from '@/components/members/entrar/providers'
+import { LineIcon } from '@/components/members/row-icons'
+
 import { Feedback } from './Feedback'
 import { PROVIDERS, canUnlink, errorText, type AccountRow, type ProviderId } from './perfil-rules'
 import { perfilStrings as s } from './perfil-strings'
@@ -79,7 +82,7 @@ export function LinkedAccounts({
 
   const last = !canUnlink(accounts)
   return (
-    <section className="mb-sec" aria-labelledby={`${id}-h`}>
+    <section className="mb-card mb-acc-card" aria-labelledby={`${id}-h`}>
       <h2 className="mb-h2" id={`${id}-h`}>
         {s.linkedHeading}
       </h2>
@@ -92,6 +95,9 @@ export function LinkedAccounts({
           const working = busy === provider
           return (
             <li className="mb-line" key={provider}>
+              <LineIcon brand={provider === 'discord' ? 'discord' : undefined}>
+                {provider === 'discord' ? <DiscordMark /> : <GoogleMark />}
+              </LineIcon>
               <div className="mb-line__main">
                 <b>{label}</b>
                 <span>{linked ? s.linkedYes : s.linkedNo}</span>

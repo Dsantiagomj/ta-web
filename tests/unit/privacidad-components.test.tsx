@@ -63,8 +63,20 @@ afterEach(async () => {
 })
 
 const sessions: SessionRow[] = [
-  { id: 's1', device: 'Chrome en Windows', lastActive: '10 de diciembre de 2026', current: true },
-  { id: 's2', device: 'Safari en iPhone', lastActive: '3 de diciembre de 2026', current: false },
+  {
+    id: 's1',
+    device: 'Chrome en Windows',
+    kind: 'desktop',
+    lastActive: '10 de diciembre de 2026',
+    current: true,
+  },
+  {
+    id: 's2',
+    device: 'Safari en iPhone',
+    kind: 'phone',
+    lastActive: '3 de diciembre de 2026',
+    current: false,
+  },
 ]
 
 describe('SessionsCard', () => {

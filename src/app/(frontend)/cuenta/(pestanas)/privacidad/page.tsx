@@ -2,7 +2,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 import { DeleteAccount } from '@/components/members/privacidad/DeleteAccount'
-import { describeDevice } from '@/components/members/privacidad/device'
+import { describeDevice, deviceKind } from '@/components/members/privacidad/device'
 import { ExportCard } from '@/components/members/privacidad/ExportCard'
 import { SessionsCard, type SessionRow } from '@/components/members/privacidad/SessionsCard'
 import { privacidadStrings } from '@/components/members/privacidad/strings'
@@ -33,6 +33,7 @@ export default async function PrivacidadPage() {
   const rows: SessionRow[] = open.map((row) => ({
     id: row.id,
     device: describeDevice(row.userAgent, privacidadStrings.sessions.unknownDevice),
+    kind: deviceKind(row.userAgent),
     lastActive: day.format(row.lastActive),
     current: row.id === session.session.id,
   }))

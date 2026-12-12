@@ -4,12 +4,21 @@ import { useState } from 'react'
 
 import { authPost } from '@/lib/members/client/auth-api'
 
+import { DesktopIcon, LineIcon, PhoneIcon } from '@/components/members/row-icons'
+
 import { Dialog } from './Dialog'
 import { privacidadStrings } from './strings'
 
 const s = privacidadStrings.sessions
 
-export type SessionRow = { id: string; device: string; lastActive: string; current: boolean }
+export type SessionRow = {
+  id: string
+  device: string
+  /** El icono: teléfono (o tableta) u ordenador. */
+  kind: 'phone' | 'desktop'
+  lastActive: string
+  current: boolean
+}
 
 type Phase = 'idle' | 'pending' | 'failed' | 'not-sent'
 
@@ -46,7 +55,7 @@ export function SessionsCard({ sessions }: { sessions: SessionRow[] }) {
   }
 
   return (
-    <section className="mb-section" aria-labelledby="priv-sesiones">
+    <section className="mb-card mb-acc-card" aria-labelledby="priv-sesiones">
       <h2 className="mb-h2" id="priv-sesiones">
         {s.title}
       </h2>
@@ -55,6 +64,7 @@ export function SessionsCard({ sessions }: { sessions: SessionRow[] }) {
         <ul className="mb-sessions" aria-label={s.listLabel}>
           {sessions.map((session) => (
             <li className="mb-session" key={session.id}>
+              <LineIcon>{session.kind === 'phone' ? <PhoneIcon /> : <DesktopIcon />}</LineIcon>
               <span className="mb-session__main">
                 <strong>{session.device}</strong>
                 <span>{s.lastActive(session.lastActive)}</span>

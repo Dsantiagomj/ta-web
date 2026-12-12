@@ -79,7 +79,7 @@ export function DeleteAccount({ email, hasPassword }: { email: string; hasPasswo
   }
 
   return (
-    <section className="mb-section" aria-labelledby="priv-borrar">
+    <section className="mb-card mb-acc-card mb-acc-card--danger" aria-labelledby="priv-borrar">
       <h2 className="mb-h2" id="priv-borrar">
         {s.title}
       </h2>

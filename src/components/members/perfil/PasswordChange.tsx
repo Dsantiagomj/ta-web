@@ -4,6 +4,8 @@ import { useId, useState, type FormEvent } from 'react'
 
 import { authPost } from '@/lib/members/client/auth-api'
 
+import { LineIcon, LockIcon } from '@/components/members/row-icons'
+
 import { Feedback } from './Feedback'
 import { checkPasswords, errorText, type PasswordProblem } from './perfil-rules'
 import { perfilStrings as s } from './perfil-strings'
@@ -71,6 +73,9 @@ export function PasswordChange() {
   return (
     <div className="mb-line-block">
       <div className="mb-line">
+        <LineIcon>
+          <LockIcon />
+        </LineIcon>
         <div className="mb-line__main">
           <b>{s.passwordLabel}</b>
           <span>{s.passwordNote}</span>
