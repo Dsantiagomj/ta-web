@@ -15,7 +15,12 @@ vi.mock('@/lib/members/account', () => ({ getAccount }))
 
 import { redirectIfSignedIn, requireMember } from '@/lib/members/require-member'
 
-const signedIn = { signedIn: true, name: 'Mariana', email: 'm@x.co' }
+const signedIn = {
+  signedIn: true,
+  name: 'Mariana',
+  email: 'm@x.co',
+  profiles: [{ id: 'p1', name: 'Lin', isDefault: true, breedId: 4, gender: 'f', server: 'Dakal' }],
+}
 
 beforeEach(() => {
   redirect.mockClear()
@@ -64,6 +69,20 @@ describe('redirectIfSignedIn', () => {
     getAccount.mockResolvedValue(signedIn)
     await expect(redirectIfSignedIn('/cuenta/privacidad')).rejects.toThrow(
       'REDIRECT /cuenta/privacidad',
+    )
+  })
+
+  it('con sesión pero sin personaje pasa antes por /cuenta/bienvenida (S3)', async () => {
+    getAccount.mockResolvedValue({ ...signedIn, profiles: [] })
+    await expect(redirectIfSignedIn('/cuenta/privacidad')).rejects.toThrow(
+      'REDIRECT /cuenta/bienvenida?next=%2Fcuenta%2Fprivacidad',
+    )
+    getAccount.mockResolvedValue({
+      ...signedIn,
+      profiles: [{ ...signedIn.profiles[0], breedId: null }],
+    })
+    await expect(redirectIfSignedIn('//evil.example')).rejects.toThrow(
+      'REDIRECT /cuenta/bienvenida?next=%2Fcuenta',
     )
   })
 

@@ -5,6 +5,7 @@ import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 
 import { getAccount, type Account } from './account'
+import { hasCharacter, welcomeHref } from './client/character'
 import { entrarHref, safeNextPath } from './client/next-path'
 import { membersEnabled } from './flags'
 
@@ -20,9 +21,14 @@ export async function requireMember(nextPath: string): Promise<MemberAccount> {
   return account
 }
 
-/** Para /entrar: quien ya tiene sesión va a `next` (validado) o, sin él, a /cuenta. */
+/**
+ * Para /entrar: quien ya tiene sesión va a `next` (validado) o, sin él, a /cuenta. Si aún no
+ * creó su personaje (la cuenta recién verificada llega aquí), antes pasa por
+ * /cuenta/bienvenida, que luego sigue a `next` (S3).
+ */
 export async function redirectIfSignedIn(next?: string | null): Promise<void> {
   if (!membersEnabled(process.env)) notFound()
   const account = await getAccount(await headers())
-  if (account.signedIn) redirect(safeNextPath(next))
+  if (!account.signedIn) return
+  redirect(hasCharacter(account.profiles) ? safeNextPath(next) : welcomeHref(next))
 }

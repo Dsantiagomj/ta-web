@@ -3,18 +3,31 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { type Character } from '@/components/members/personaje/CharacterForm'
 import { PersonajeCard } from '@/components/members/personaje/PersonajeCard'
+import { WelcomeEditor } from '@/components/members/personaje/WelcomeEditor'
+import { SERVERS } from '@/lib/members/servers'
 
-// La tarjeta de /cuenta/personaje (PROG-9, S15): el nombre se cambia ahí mismo y el servidor
-// manda; los errores salen en español y no se pierde lo escrito.
+// El personaje (S1-S5): la tarjeta de /cuenta/personaje con un solo «Editar personaje», el
+// formulario con nombre, servidor, sexo y clase, y la primera vez con su vista previa. El
+// servidor manda; los errores salen en español y no se pierde lo escrito.
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-const PROFILE = {
+const CHARACTER: Character = {
   id: '3f0c2f0e-6e0a-4d8e-9d52-5b8d1a2c7e11',
-  name: 'Principal',
+  name: 'Lin',
   isDefault: true,
-  breedId: null as number | null,
+  breedId: 4,
+  gender: 'f',
+  server: 'Tal Kasha',
+}
+const PLACEHOLDER: Character = {
+  ...CHARACTER,
+  name: 'Principal',
+  breedId: null,
+  gender: null,
+  server: null,
 }
 
 let host: HTMLElement
@@ -22,32 +35,39 @@ let root: Root
 const fetchMock = vi.fn()
 
 const $ = <T extends Element>(selector: string) => host.querySelector<T>(selector)
-// El selector de avatar va oculto (`hidden`) mientras está cerrado: sus botones no cuentan.
+/** Un botón visible (el formulario cerrado va dentro de un `hidden`). */
 const button = (label: string) =>
   [...host.querySelectorAll('button')].find(
-    (b) => b.textContent === label && !b.closest('[hidden]'),
+    (b) => b.textContent === label && !b.closest('[hidden]') && !b.hidden,
   )
-
-async function render(initial: typeof PROFILE | null = PROFILE) {
-  await act(async () => root.render(<PersonajeCard initial={initial} />))
-}
+const visible = (selector: string) =>
+  [...host.querySelectorAll<HTMLElement>(selector)].filter((el) => !el.closest('[hidden]'))
+const nameInput = () => visible('input.mb-input')[0] as HTMLInputElement
+const serverSelect = () => visible('select')[0] as HTMLSelectElement
+const radio = (name: string) =>
+  visible('input[type="radio"]').find(
+    (r) =>
+      (r as HTMLInputElement).getAttribute('aria-label') === name ||
+      r.closest('label')?.textContent === name,
+  ) as HTMLInputElement
 
 async function click(el: Element | null | undefined) {
   await act(async () => (el as HTMLElement).click())
 }
 
-async function type(value: string) {
-  const input = $<HTMLInputElement>('input')!
+async function setValue(el: HTMLInputElement | HTMLSelectElement, value: string) {
   await act(async () => {
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
-    setter.call(input, value)
-    input.dispatchEvent(new Event('input', { bubbles: true }))
+    const proto = el instanceof HTMLSelectElement ? HTMLSelectElement : HTMLInputElement
+    Object.getOwnPropertyDescriptor(proto.prototype, 'value')!.set!.call(el, value)
+    el.dispatchEvent(
+      new Event(el instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }),
+    )
   })
 }
 
 async function submit() {
   await act(async () => {
-    $('form.mb-pj__form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    visible('form')[0]!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
   })
 }
 
@@ -60,200 +80,213 @@ function reply(status: number, body: unknown) {
   )
 }
 
+const sentBody = (call = 0) =>
+  JSON.parse(String((fetchMock.mock.calls[call] as [string, RequestInit])[1].body)) as unknown
+
 beforeEach(() => {
   host = document.createElement('div')
-  document.body.append(host)
+  document.body.appendChild(host)
   root = createRoot(host)
+  fetchMock.mockReset()
   vi.stubGlobal('fetch', fetchMock)
 })
 
-afterEach(async () => {
-  await act(async () => root.unmount())
+afterEach(() => {
+  act(() => root.unmount())
   host.remove()
-  fetchMock.mockReset()
   vi.unstubAllGlobals()
 })
 
-describe('PersonajeCard', () => {
-  it('muestra el nombre y un botón para cambiarlo, sin formulario', async () => {
+describe('PersonajeCard con personaje', () => {
+  const render = (initial: Character = CHARACTER) =>
+    act(async () => root.render(<PersonajeCard initial={initial} />))
+
+  it('muestra la cabeza del sexo, el nombre y el servidor, sin «clase · sexo» (S5)', async () => {
     await render()
-    expect($('h3')?.textContent).toBe('Principal')
-    expect(button('Cambiar nombre')).toBeTruthy()
-    expect($('form.mb-pj__form')).toBeNull()
+    const img = $<HTMLImageElement>('.mb-char__view .mb-face img')!
+    expect(img.getAttribute('src')).toBe('/img/game/cabezas/sram-mujer.webp')
+    expect(img.getAttribute('alt')).toBe('Sram')
+    expect($('.mb-char__name')?.textContent).toBe('Lin')
+    expect($('.mb-char__server')?.textContent).toBe('Tal Kasha')
+    expect($('.mb-char__view')?.textContent).not.toMatch(/Sram|Mujer|·/)
   })
 
-  it('no menciona Premium, precios ni bloqueos', async () => {
+  it('un solo botón «Editar personaje» abre el formulario completo con lo guardado (S4)', async () => {
     await render()
-    expect(host.textContent).not.toMatch(/premium|precio|bloquead/i)
+    expect(button('Cambiar nombre')).toBeUndefined()
+    expect(button('Cambiar avatar')).toBeUndefined()
+    expect($<HTMLElement>('#mb-char-editor')?.hidden).toBe(true)
+
+    await click(button('Editar personaje'))
+
+    expect($<HTMLElement>('#mb-char-editor')?.hidden).toBe(false)
+    expect(nameInput().value).toBe('Lin')
+    expect(document.activeElement).toBe(nameInput())
+    expect(serverSelect().value).toBe('Tal Kasha')
+    expect(radio('Mujer').checked).toBe(true)
+    expect(radio('Sram').checked).toBe(true)
+    expect(visible('.mb-breed')).toHaveLength(20)
+    expect(button('Editar personaje')).toBeUndefined()
   })
 
-  it('guarda el nombre con PATCH, recortado, y lo muestra con el aviso «Nombre guardado.»', async () => {
+  it('el selector de servidor trae los servidores de la lista', async () => {
     await render()
-    await click(button('Cambiar nombre'))
-    await type('  Ayla  ')
-    reply(200, { profile: { ...PROFILE, name: 'Ayla' } })
-    await submit()
+    await click(button('Editar personaje'))
+    const options = [...serverSelect().options].map((o) => o.value)
+    expect(options).toEqual(['', ...SERVERS])
+  })
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      `/api/personajes/${PROFILE.id}`,
-      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ name: 'Ayla' }) }),
+  it('cambiar el sexo cambia las cabezas de la rejilla de clases', async () => {
+    await render()
+    await click(button('Editar personaje'))
+    await click(radio('Hombre'))
+    const sram = visible('.mb-breed').find((b) => b.textContent === 'Sram')!
+    expect(sram.querySelector('img')?.getAttribute('src')).toBe(
+      '/img/game/cabezas/sram-hombre.webp',
     )
-    expect($('h3')?.textContent).toBe('Ayla')
-    expect($('[role="status"]')?.textContent).toBe('Nombre guardado.')
-    expect(document.activeElement).toBe(button('Cambiar nombre'))
   })
 
-  it('con un rechazo del servidor deja lo escrito y explica el motivo', async () => {
+  it('«Guardar» manda todo en un PATCH, cierra y avisa', async () => {
     await render()
-    await click(button('Cambiar nombre'))
-    await type('x'.repeat(10))
-    reply(400, { error: 'invalid_name' })
+    await click(button('Editar personaje'))
+    await setValue(nameInput(), '  Lin la Sram ')
+    await setValue(serverSelect(), 'Dakal')
+    await click(radio('Hombre'))
+    await click(radio('Belíade'))
+    reply(200, {
+      profile: { ...CHARACTER, name: 'Lin la Sram', server: 'Dakal', gender: 'm', breedId: 21 },
+    })
+
     await submit()
 
-    const input = $<HTMLInputElement>('input')!
-    expect(input.value).toBe('x'.repeat(10))
-    expect(input.getAttribute('aria-invalid')).toBe('true')
-    expect($('[role="alert"]')?.textContent).toMatch(/entre 1 y 40/)
-    expect(input.getAttribute('aria-describedby')).toContain($('[role="alert"]')!.id)
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe(`/api/personajes/${CHARACTER.id}`)
+    expect(init.method).toBe('PATCH')
+    expect(sentBody()).toEqual({ name: 'Lin la Sram', server: 'Dakal', gender: 'm', breedId: 21 })
+    expect($<HTMLElement>('#mb-char-editor')?.hidden).toBe(true)
+    expect($('.mb-char__name')?.textContent).toBe('Lin la Sram')
+    expect($('.mb-char__server')?.textContent).toBe('Dakal')
+    expect($('.mb-char__view .mb-face img')?.getAttribute('src')).toBe(
+      '/img/game/cabezas/beliade-hombre.webp',
+    )
+    expect($('[role="status"]')?.textContent).toBe('Personaje guardado.')
+    expect(document.activeElement).toBe(button('Editar personaje'))
   })
 
-  it('sin sesión (401) y sin red dan mensajes distintos', async () => {
+  it('«Cancelar» cierra sin mandar nada y descarta lo escrito', async () => {
     await render()
-    await click(button('Cambiar nombre'))
-    await type('Ayla')
-    reply(401, null)
-    await submit()
-    expect($('[role="alert"]')?.textContent).toMatch(/sesión terminó/)
-
-    fetchMock.mockRejectedValueOnce(new TypeError('red caída'))
-    await submit()
-    expect($('[role="alert"]')?.textContent).toMatch(/No pudimos guardar/)
-  })
-
-  it('Cancelar descarta el borrador y no llama al servidor', async () => {
-    await render()
-    await click(button('Cambiar nombre'))
-    await type('Otro')
+    await click(button('Editar personaje'))
+    await setValue(nameInput(), 'Otro')
     await click(button('Cancelar'))
+
     expect(fetchMock).not.toHaveBeenCalled()
-    expect($('h3')?.textContent).toBe('Principal')
+    expect($<HTMLElement>('#mb-char-editor')?.hidden).toBe(true)
+    expect(document.activeElement).toBe(button('Editar personaje'))
+    await click(button('Editar personaje'))
+    expect(nameInput().value).toBe('Lin')
   })
 
-  it('guardar el mismo nombre no llama al servidor', async () => {
+  it('un error del servidor sale en español, junto a su campo, y conserva lo escrito', async () => {
     await render()
-    await click(button('Cambiar nombre'))
-    await submit()
-    expect(fetchMock).not.toHaveBeenCalled()
-    expect($('form.mb-pj__form')).toBeNull()
-  })
+    await click(button('Editar personaje'))
+    await setValue(nameInput(), 'Lin')
+    reply(400, { error: 'invalid_name' })
 
-  it('sin personaje pide el nombre y lo crea con POST', async () => {
-    await render(null)
-    expect($('label')?.textContent).toBe('Ponle nombre a tu personaje')
-    expect(button('Cancelar')).toBeUndefined()
-    await type('Ayla')
-    reply(201, { profile: { ...PROFILE, name: 'Ayla' } })
     await submit()
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/api/personajes',
-      expect.objectContaining({ method: 'POST', body: JSON.stringify({ name: 'Ayla' }) }),
-    )
-    expect($('h3')?.textContent).toBe('Ayla')
+    const alert = $('[role="alert"]')!
+    expect(alert.textContent).toContain('entre 1 y 40')
+    expect(nameInput().getAttribute('aria-invalid')).toBe('true')
+    expect(nameInput().getAttribute('aria-describedby')).toContain(alert.id)
+    expect($<HTMLElement>('#mb-char-editor')?.hidden).toBe(false)
   })
 
-  it('el aviso de estado existe antes de guardar y no deja una franja bajo el nombre', async () => {
+  it('sin sesión (401) o con demasiados intentos (429) lo dice sin cerrar', async () => {
     await render()
-    const status = $('[role="status"]')!
-    expect(status.textContent).toBe('')
-    expect(status.closest('.mb-pj__main')).not.toBeNull()
+    await click(button('Editar personaje'))
+    reply(401, {})
+    await submit()
+    expect($('[role="alert"]')?.textContent).toContain('Tu sesión terminó')
+    reply(429, { error: 'rate_limited' })
+    await submit()
+    expect($('[role="alert"]')?.textContent).toContain('Demasiados intentos')
   })
 })
 
-describe('PersonajeCard: avatar de clase', () => {
-  const radios = () => [...host.querySelectorAll<HTMLInputElement>('input[type="radio"]')]
-  const picker = () => $<HTMLFormElement>('form.mb-pj__picker')!
-  const radio = (name: string) =>
-    radios().find((r) => r.closest('label')?.textContent?.trim() === name)!
-
-  it('sin clase muestra la inicial', async () => {
-    await render()
-    expect($('.mb-pj__avatar')?.textContent).toBe('P')
-    expect($('.mb-pj__avatar img')).toBeNull()
+describe('PersonajeCard sin personaje creado (S3)', () => {
+  it('con el provisional sin clase, el formulario sale abierto para crearlo (PATCH)', async () => {
+    await act(async () => root.render(<PersonajeCard initial={PLACEHOLDER} />))
+    expect($<HTMLElement>('#mb-char-editor')?.hidden).toBe(false)
+    expect(button('Crear personaje')).toBeDefined()
+    expect(button('Cancelar')).toBeUndefined()
+    expect(button('Editar personaje')).toBeUndefined()
   })
 
-  it('con clase muestra la cabeza con su nombre accesible', async () => {
-    await render({ ...PROFILE, breedId: 4 })
-    const img = $<HTMLImageElement>('.mb-pj__avatar img')!
-    expect(img.getAttribute('src')).toBe('/img/game/cabezas/sram-hombre.webp')
-    expect(img.getAttribute('alt')).toBe('Clase Sram')
-  })
+  it('sin ningún perfil crea con POST y, sin servidor o sin clase, avisa antes de mandar', async () => {
+    await act(async () => root.render(<PersonajeCard initial={null} />))
+    await setValue(nameInput(), 'Aria')
+    await submit()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect($('[role="alert"]')?.textContent).toBe('Escoge el servidor de tu personaje.')
+    expect(document.activeElement).toBe(serverSelect())
 
-  it('«Cambiar avatar» abre un grupo de 20 clases con la actual marcada', async () => {
-    await render({ ...PROFILE, breedId: 8 })
-    expect(picker().hidden).toBe(true)
-    await click(button('Cambiar avatar'))
+    await setValue(serverSelect(), 'Brial')
+    await submit()
+    expect($('[role="alert"]')?.textContent).toBe('Escoge la clase de tu personaje.')
 
-    expect(picker().hidden).toBe(false)
-    expect(host.querySelector('fieldset[role="radiogroup"], [role="radiogroup"]')).not.toBeNull()
-    expect(radios()).toHaveLength(20)
-    expect(radio('Yopuka').checked).toBe(true)
-    expect(radios().filter((r) => r.checked)).toHaveLength(1)
-    expect(document.activeElement).toBe(radio('Yopuka'))
-  })
-
-  it('guarda la clase con PATCH { breedId }, cambia el avatar y avisa', async () => {
-    await render()
-    await click(button('Cambiar avatar'))
-    await click(radio('Sram'))
-    reply(200, { profile: { ...PROFILE, breedId: 4 } })
-    await act(async () => {
-      picker().dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
-    })
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      `/api/personajes/${PROFILE.id}`,
-      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ breedId: 4 }) }),
-    )
-    expect($('.mb-pj__avatar img')?.getAttribute('alt')).toBe('Clase Sram')
-    expect($('[role="status"]')?.textContent).toBe('Avatar guardado.')
-    expect(picker().hidden).toBe(true)
-    expect(document.activeElement).toBe(button('Cambiar avatar'))
-  })
-
-  it('un rechazo deja el selector abierto con el motivo', async () => {
-    await render()
-    await click(button('Cambiar avatar'))
-    await click(radio('Sram'))
-    reply(400, { error: 'invalid_breed' })
-    await act(async () => {
-      picker().dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
-    })
-
-    expect(picker().hidden).toBe(false)
-    expect(picker().querySelector('[role="alert"]')?.textContent).toMatch(/clase/i)
-    expect($('.mb-pj__avatar img')).toBeNull()
-  })
-
-  it('Cancelar cierra, descarta la elección y no llama al servidor', async () => {
-    await render({ ...PROFILE, breedId: 4 })
-    await click(button('Cambiar avatar'))
     await click(radio('Feca'))
-    await click(button('Cancelar'))
+    reply(201, {
+      profile: { ...CHARACTER, name: 'Aria', server: 'Brial', gender: 'm', breedId: 1 },
+    })
+    await submit()
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('/api/personajes')
+    expect(init.method).toBe('POST')
+    expect(sentBody()).toEqual({ name: 'Aria', server: 'Brial', gender: 'm', breedId: 1 })
+    expect($('.mb-char__name')?.textContent).toBe('Aria')
+    expect(button('Editar personaje')).toBeDefined()
+  })
+})
 
-    expect(fetchMock).not.toHaveBeenCalled()
-    expect(picker().hidden).toBe(true)
-    await click(button('Cambiar avatar'))
-    expect(radio('Sram').checked).toBe(true)
+describe('WelcomeEditor (S3)', () => {
+  const assign = vi.fn()
+
+  beforeEach(() => {
+    assign.mockReset()
+    vi.stubGlobal('location', { ...window.location, assign })
   })
 
-  it('guardar sin cambiar la clase no llama al servidor', async () => {
-    await render({ ...PROFILE, breedId: 4 })
-    await click(button('Cambiar avatar'))
-    await act(async () => {
-      picker().dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
-    })
-    expect(fetchMock).not.toHaveBeenCalled()
-    expect(picker().hidden).toBe(true)
+  it('la vista previa sigue al formulario en vivo', async () => {
+    await act(async () => root.render(<WelcomeEditor initial={null} next="/guias" />))
+    expect($('.mb-editor__name')?.textContent).toBe('Tu personaje')
+    expect($('.mb-editor__preview .mb-face')?.hasAttribute('data-empty')).toBe(true)
+
+    await setValue(nameInput(), 'Aria')
+    await setValue(serverSelect(), 'Salar')
+    await click(radio('Mujer'))
+    await click(radio('Ocra'))
+
+    expect($('.mb-editor__name')?.textContent).toBe('Aria')
+    expect($('.mb-editor__server')?.textContent).toBe('Salar')
+    expect($('.mb-editor__preview .mb-face img')?.getAttribute('src')).toBe(
+      '/img/game/cabezas/ocra-mujer.webp',
+    )
+  })
+
+  it('«Más tarde» lleva a next; «Crear personaje» lo crea y sigue a next', async () => {
+    await act(async () => root.render(<WelcomeEditor initial={PLACEHOLDER} next="/guias" />))
+    const later = [...host.querySelectorAll('a')].find((a) => a.textContent === 'Más tarde')!
+    expect(later.getAttribute('href')).toBe('/guias')
+
+    await setValue(nameInput(), 'Aria')
+    await setValue(serverSelect(), 'Salar')
+    await click(radio('Ocra'))
+    reply(200, { profile: { ...PLACEHOLDER, name: 'Aria', server: 'Salar', breedId: 9 } })
+    await submit()
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe(`/api/personajes/${PLACEHOLDER.id}`)
+    expect(init.method).toBe('PATCH')
+    expect(window.location.assign).toHaveBeenCalledWith('/guias')
   })
 })

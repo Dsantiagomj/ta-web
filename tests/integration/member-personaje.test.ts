@@ -408,12 +408,41 @@ describe('renameProfile', () => {
 describe('POST /api/personajes', () => {
   it('con un personaje ya creado se niega con 403 profile_limit y no crea otro', async () => {
     const { id, headers } = await newMember()
+    await payload.db.drizzle
+      .update(memberProfile)
+      .set({ breedId: 9 })
+      .where(eq(memberProfile.memberId, id))
 
     const response = await post(headers)
 
     expect(response.status).toBe(403)
     expect(await response.json()).toEqual({ error: 'profile_limit' })
     expect(await profilesOf(id)).toHaveLength(PROFILE_LIMIT)
+  })
+
+  it('el provisional sin clase (de guardar progreso antes) pasa a ser el personaje creado', async () => {
+    const { id, headers } = await newMember()
+    const [placeholder] = await profilesOf(id)
+
+    const response = await post(headers, {
+      name: 'Aria',
+      server: 'Salar',
+      gender: 'f',
+      breedId: 21,
+    })
+
+    expect(response.status).toBe(201)
+    const rows = await profilesOf(id)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({
+      id: placeholder!.id,
+      name: 'Aria',
+      server: 'Salar',
+      gender: 'f',
+      breedId: 21,
+      isDefault: true,
+    })
+    expect((await post(headers, { name: 'Otra' })).status).toBe(403)
   })
 
   it('un miembro sin personajes crea el suyo, que queda como el principal', async () => {

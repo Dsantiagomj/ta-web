@@ -78,12 +78,17 @@ test.describe('crear cuenta', () => {
       '/entrar?verificado=1&next=%2Fcuenta%2Fprivacidad',
     )
     await page.goto(url)
-    // Verificado y con la sesión abierta: /entrar manda a `next`.
-    await expect.poll(() => new URL(page.url()).pathname).toBe('/cuenta/privacidad')
+    // Verificado y con la sesión abierta, pero sin personaje: primero lo crea (S3) y luego
+    // sigue a `next`.
+    await expect(page).toHaveURL(/\/cuenta\/bienvenida\?next=%2Fcuenta%2Fprivacidad$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Crea tu personaje' })).toBeVisible()
     expect(await (await page.request.get('/api/me')).json()).toMatchObject({
       signedIn: true,
       email,
+      profiles: [],
     })
+    await page.getByRole('link', { name: 'Más tarde' }).click()
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/cuenta/privacidad')
     await close()
   })
 
@@ -162,10 +167,11 @@ test.describe('entrar', () => {
     await expect.poll(() => new URL(page.url()).pathname).toBe('/cuenta/privacidad')
     expect(await (await page.request.get('/api/me')).json()).toMatchObject({ signedIn: true })
 
+    // Con sesión y sin personaje, /entrar pasa por /cuenta/bienvenida con el destino (S3).
     await page.goto('/entrar')
-    await expect.poll(() => new URL(page.url()).pathname).toBe('/cuenta')
+    await expect(page).toHaveURL(/\/cuenta\/bienvenida\?next=%2Fcuenta$/)
     await page.goto('/entrar/registro?next=/cuenta/privacidad')
-    await expect.poll(() => new URL(page.url()).pathname).toBe('/cuenta/privacidad')
+    await expect(page).toHaveURL(/\/cuenta\/bienvenida\?next=%2Fcuenta%2Fprivacidad$/)
     await close()
   })
 
