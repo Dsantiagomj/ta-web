@@ -10,6 +10,7 @@
 import { createHmac } from 'node:crypto'
 
 import { sql } from '@payloadcms/db-postgres/drizzle'
+import { commentRateKeys } from '@/lib/comments/rules'
 import { captureException, captureMessage } from '@sentry/nextjs'
 
 import { deleteAccountData, exportAccountData, memberExists, passwordHashOf } from './account-data'
@@ -179,6 +180,7 @@ function rateKeysOf(memberId: string, email: string, env: Env): string[] {
     `account-export:${memberId}`,
     `account-delete:${memberId}`,
     `avatar:${memberId}`,
+    ...commentRateKeys(memberId),
   ]
   const secret = memberAuthOptions(env).secret
   if (secret) {
