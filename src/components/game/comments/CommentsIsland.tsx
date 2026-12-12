@@ -360,17 +360,18 @@ function CommentItem({ entry, signedIn, now, leaving, onEdit, onDelete, onReport
 /** El diálogo de reportar: un `<dialog>` nativo, con el motivo en radios. */
 function ReportForm({
   comment,
+  titleId,
   close,
   onSent,
 }: {
   comment: PublicComment
+  titleId: string
   close: () => void
   onSent: (id: string) => void
 }) {
   const [reason, setReason] = useState<ReportReason | ''>('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
-  const titleId = useId()
 
   const send = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -506,6 +507,7 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
   const now = useNow()
   const list = useRef<HTMLOListElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
+  const reportTitle = useId()
   const statusTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const opened = useRef(0)
 
@@ -689,6 +691,7 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
       <dialog
         ref={dialog}
         className="cmt-report"
+        aria-labelledby={reportTitle}
         onClick={(event) => {
           if (event.target === event.currentTarget) dialog.current?.close()
         }}
@@ -701,6 +704,7 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
           <ReportForm
             key={request.key}
             comment={request.comment}
+            titleId={reportTitle}
             close={() => dialog.current?.close()}
             onSent={(id) => {
               update(id, { reported: true })
