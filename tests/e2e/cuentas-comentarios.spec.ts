@@ -22,13 +22,12 @@ async function open(page: Page, path = GUIDE) {
 
 /** Axe mide el color con la opacidad del momento: se espera a que acaben las animaciones. */
 async function scan(page: Page) {
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-        .map((a) => a.finished),
-    ),
+  // Sondea en vez de esperar a `finished`, que se rechaza si una animación se cancela.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+      .every((a) => a.playState !== 'running'),
   )
   return new AxeBuilder({ page })
     .include('#comentarios')
@@ -100,7 +99,8 @@ test.describe('comentarios en la guía', () => {
     await expect(edit).toBeFocused()
     const edited = unique('Llevad pan y agua')
     await edit.fill(edited)
-    await mine.getByRole('button', { name: 'Guardar' }).click()
+    // Al escribir, el texto de `mine` cambia y deja de encontrarlo: solo hay un «Guardar».
+    await section(page).getByRole('button', { name: 'Guardar' }).click()
     const again = entryOf(page, edited)
     await expect(again).toContainText('Editado')
     await expect(menuOf(again)).toBeFocused()

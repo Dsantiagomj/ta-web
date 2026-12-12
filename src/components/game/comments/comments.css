@@ -376,7 +376,8 @@
   visibility: visible;
   opacity: 1;
   transform: none;
-  transition-duration: var(--duration-base);
+  /* visibility cambia al instante al abrir: si no, focus() llega cuando aún está oculto. */
+  transition-duration: var(--duration-base), var(--duration-base), 0s;
   transition-timing-function: var(--ease-out);
 }
 
