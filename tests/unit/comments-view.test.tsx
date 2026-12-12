@@ -151,6 +151,15 @@ describe('CommentsView', () => {
     })
   })
 
+  it('una página enorme en la dirección no lleva un OFFSET infinito a la base', async () => {
+    await CommentsView(props({ searchParams: { page: 'Infinity' } }).view)
+    const { offset } = moderation.queueFor.mock.lastCall![3] as { offset: number }
+    expect(Number.isSafeInteger(offset)).toBe(true)
+    await CommentsView(props({ searchParams: { page: '1e400' } }).view)
+    const last = moderation.queueFor.mock.lastCall![3] as { offset: number }
+    expect(Number.isSafeInteger(last.offset)).toBe(true)
+  })
+
   it('sin comentarios dice que no hay nada pendiente', async () => {
     moderation.queueFor.mockResolvedValue([])
     const { view, find } = props()
