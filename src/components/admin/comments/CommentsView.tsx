@@ -17,6 +17,8 @@ const t = panelStrings.comments
 
 /** Comentarios por página de la cola. */
 const PAGE_SIZE = 50
+/** Tope de la página que llega en la dirección: un número enorme no llega a la base. */
+const MAX_PAGE = 10_000
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)
 
@@ -36,7 +38,7 @@ export async function CommentsView({ initPageResult, params, searchParams }: Adm
   const allowed = canModerateComments(req.user as { role?: string | null })
   const tabParam = first(searchParams?.tab)
   const tab = isModerationTab(tabParam) ? tabParam : 'reported'
-  const page = Math.max(1, Math.floor(Number(first(searchParams?.page))) || 1)
+  const page = Math.min(MAX_PAGE, Math.max(1, Math.floor(Number(first(searchParams?.page))) || 1))
 
   let items: QueueItem[] = []
   let hasMore = false
