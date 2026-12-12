@@ -118,9 +118,10 @@ describe('Google (AUTH-4)', () => {
     expect(cookieFrom(response, MEMBER_SESSION_COOKIE)).toBeDefined()
     expect(await memberByEmail(email)).toMatchObject({ email_verified: true })
     expect(await providersOf(email)).toEqual(['google'])
-    const [defaultProfile] = await rows<{ name: string }>(sql`
+    // El alta no crea personaje: el miembro lo crea en /cuenta/bienvenida.
+    const profiles = await rows<{ name: string }>(sql`
       SELECT p.name FROM member_profile p JOIN member m ON m.id = p.member_id WHERE m.email = ${email}`)
-    expect(defaultProfile?.name).toBe('Principal')
+    expect(profiles).toEqual([])
   })
 
   it('con un correo verificado de un miembro de correo y clave, enlaza con él en vez de crear otro', async () => {

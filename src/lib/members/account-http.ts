@@ -85,7 +85,7 @@ function withCookies(response: Response, cookies: string[]): Response {
 }
 
 /** Cuenta un uso en `member_rate_limit` (ventana fija); `false` si se pasó. */
-async function takeLimit(
+export async function takeLimit(
   db: Drizzle,
   key: string,
   limit: { max: number; windowMs: number },
@@ -174,7 +174,12 @@ async function readBody(request: Request): Promise<string | null> {
 
 /** Los contadores de límite de este miembro: los suyos y los que Better Auth guarda por correo. */
 function rateKeysOf(memberId: string, email: string, env: Env): string[] {
-  const keys = [`progress:${memberId}`, `account-export:${memberId}`, `account-delete:${memberId}`]
+  const keys = [
+    `progress:${memberId}`,
+    `account-export:${memberId}`,
+    `account-delete:${memberId}`,
+    `avatar:${memberId}`,
+  ]
   const secret = memberAuthOptions(env).secret
   if (secret) {
     const hmac = createHmac('sha256', secret).update(email.trim().toLowerCase()).digest('hex')

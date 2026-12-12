@@ -21,7 +21,7 @@ import config from '@payload-config'
 import { memberBeta, allowSessionCreate } from './beta'
 import { sendMemberEmail, type MemberEmail } from './email'
 import { betaAllows } from './flags'
-import { member, memberProfile, memberTables } from './schema'
+import { member, memberTables } from './schema'
 import {
   memberAccountLinking,
   memberSocialProviders,
@@ -47,7 +47,7 @@ const SESSION_UPDATE_AGE_SECONDS = 24 * 60 * 60
 /** Cuánto se fía de la cookie sin mirar la base: una sesión cerrada dura como mucho esto. */
 export const SESSION_COOKIE_CACHE_SECONDS = 5 * 60
 
-/** El nombre del perfil que recibe todo miembro al crearse. */
+/** El nombre del perfil provisional que se crea si el miembro guarda progreso sin personaje. */
 export const DEFAULT_PROFILE_NAME = 'Principal'
 
 const MIN_SECRET_LENGTH = 32
@@ -418,9 +418,8 @@ export function memberAuthPlugins(env: Env): BetterAuthPlugin[] {
 }
 
 /**
- * Todo miembro nace con su perfil por defecto (PROG-2): el progreso cuelga de un perfil, así
- * que ningún miembro puede quedarse sin uno. El índice único parcial de `member_profile` hace
- * que repetir el hook no cree un segundo perfil.
+ * Los hooks de base de Better Auth. El alta no crea perfil: el miembro crea su personaje en
+ * /cuenta/bienvenida (`ensureDefaultProfile` cubre al que guarda progreso antes).
  */
 function memberDatabaseHooks(db: Drizzle, env: Env) {
   return {
@@ -432,12 +431,6 @@ function memberDatabaseHooks(db: Drizzle, env: Env) {
           user: { email?: string | null; emailVerified?: boolean | null },
           context: GenericEndpointContext | null,
         ) => (allowUserCreate(user, context, env) ? undefined : false),
-        after: async (user: { id: string }) => {
-          await db
-            .insert(memberProfile)
-            .values({ memberId: user.id, name: DEFAULT_PROFILE_NAME, isDefault: true })
-            .onConflictDoNothing()
-        },
       },
     },
     // En la beta, nadie fuera de la lista abre sesión: ni un miembro de antes de la lista ni

@@ -6,7 +6,8 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { getAccount } from '@/lib/members/account'
-import { createMemberAuth, DEFAULT_PROFILE_NAME } from '@/lib/members/auth'
+import { createMemberAuth } from '@/lib/members/auth'
+import { saveAvatar } from '@/lib/members/avatar'
 import { member, memberEntitlement, memberProfile } from '@/lib/members/schema'
 
 import { startPayload } from './payload'
@@ -67,18 +68,64 @@ describe('getAccount', () => {
     expect(await getAccount(junk, deps)).toEqual({ signedIn: false })
   })
 
-  it('un miembro sin derechos: cuenta gratis, con el perfil principal que recibe al nacer', async () => {
+  it('un miembro sin derechos recién creado: cuenta gratis y sin personaje', async () => {
     const { auth, email, headers } = await memberWithSession('Gratuita')
     expect(await getAccount(headers, { auth, db: payload.db.drizzle })).toEqual({
       signedIn: true,
       name: 'Gratuita',
       email,
       avatar: null,
+      avatarUploaded: false,
       premium: false,
       plan: 'free',
-      profiles: [
-        { id: expect.any(String), name: DEFAULT_PROFILE_NAME, isDefault: true, breedId: null },
-      ],
+      profiles: [],
+    })
+  })
+
+  it('trae el sexo y el servidor del personaje', async () => {
+    const { auth, member: m, headers } = await memberWithSession()
+    await payload.db.drizzle.insert(memberProfile).values({
+      memberId: m.id,
+      name: 'Aria',
+      isDefault: true,
+      breedId: 4,
+      gender: 'f',
+      server: 'Tal Kasha',
+    })
+    const account = await getAccount(headers, { auth, db: payload.db.drizzle })
+    if (!account.signedIn) throw new Error('debería haber sesión')
+    expect(account.profiles).toEqual([
+      {
+        id: expect.any(String),
+        name: 'Aria',
+        isDefault: true,
+        breedId: 4,
+        gender: 'f',
+        server: 'Tal Kasha',
+      },
+    ])
+  })
+
+  it('la imagen: la subida; si no, la cabeza del personaje; si no, la del proveedor', async () => {
+    const { auth, member: m, headers } = await memberWithSession('Con foto', 'https://x.test/a.png')
+    const deps = { auth, db: payload.db.drizzle }
+    expect(await getAccount(headers, deps)).toMatchObject({
+      avatar: 'https://x.test/a.png',
+      avatarUploaded: false,
+    })
+
+    await payload.db.drizzle
+      .insert(memberProfile)
+      .values({ memberId: m.id, name: 'Aria', isDefault: true, breedId: 4, gender: 'f' })
+    expect(await getAccount(headers, deps)).toMatchObject({
+      avatar: '/img/game/cabezas/sram-mujer.webp',
+      avatarUploaded: false,
+    })
+
+    const version = await saveAvatar(payload.db.drizzle, m.id, Buffer.from('webp'))
+    expect(await getAccount(headers, deps)).toMatchObject({
+      avatar: `/api/cuenta/avatar?v=${version}`,
+      avatarUploaded: true,
     })
   })
 
@@ -117,8 +164,10 @@ describe('getAccount', () => {
     const { auth, member: m, headers } = await memberWithSession()
     const other = await memberWithSession('Otra')
     await grant(other.member.id, { currentPeriodEnd: new Date(Date.now() + 30 * DAY) })
-    // Cada miembro ya tiene su perfil principal; se añade uno más a cada uno.
+    // El alta no crea perfil: cada uno recibe su principal y uno más.
     await payload.db.drizzle.insert(memberProfile).values([
+      { memberId: m.id, name: 'Principal', isDefault: true },
+      { memberId: other.member.id, name: 'Principal', isDefault: true },
       { memberId: m.id, name: 'Segundo', isDefault: false, breedId: 7 },
       { memberId: other.member.id, name: 'Ajeno', isDefault: false },
     ])
@@ -130,7 +179,7 @@ describe('getAccount', () => {
     expect(
       account.profiles.map(({ name, isDefault, breedId }) => ({ name, isDefault, breedId })),
     ).toEqual([
-      { name: DEFAULT_PROFILE_NAME, isDefault: true, breedId: null },
+      { name: 'Principal', isDefault: true, breedId: null },
       { name: 'Segundo', isDefault: false, breedId: 7 },
     ])
     expect(account.profiles.every((profile) => typeof profile.id === 'string')).toBe(true)

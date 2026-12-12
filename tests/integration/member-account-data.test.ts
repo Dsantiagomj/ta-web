@@ -8,6 +8,7 @@ import { REAUTH_WINDOW_MS, handleDeletePost, handleExportGet } from '@/lib/membe
 import {
   member,
   memberAccount,
+  memberAvatar,
   memberEntitlement,
   memberProfile,
   memberProgress,
@@ -30,6 +31,9 @@ import {
   signIn,
   type HarnessAuth,
 } from './fixtures/member-auth-harness'
+import { saveAvatar } from '@/lib/members/avatar'
+import { ensureDefaultProfile } from '@/lib/members/profiles'
+
 import { startPayload } from './payload'
 
 // AUTH-11. La exportación y el borrado de la cuenta contra los manejadores de verdad y un
@@ -68,11 +72,10 @@ async function seedMember(tag: string): Promise<Seeded> {
   const saved = await test.saveUser(test.createUser({ id, email, name }))
   created.push(saved.id)
   const profileName = `Personaje ${tag}`
-  // El hook de Better Auth ya le dio su perfil por defecto: se renombra.
+  // El alta no crea perfil: se le da su personaje.
   const [profile] = await db()
-    .update(memberProfile)
-    .set({ name: profileName })
-    .where(eq(memberProfile.memberId, id))
+    .insert(memberProfile)
+    .values({ memberId: id, name: profileName, isDefault: true })
     .returning({ id: memberProfile.id })
   await db()
     .insert(memberProgress)
@@ -87,6 +90,7 @@ async function seedMember(tag: string): Promise<Seeded> {
   await db()
     .insert(memberEntitlement)
     .values({ memberId: id, source: 'manual', plan: 'beta', status: 'active' })
+  await saveAvatar(db(), id, AVATAR_BYTES)
   await db()
     .insert(memberAccount)
     .values({
@@ -138,6 +142,7 @@ async function rowsOf(m: Seeded) {
     entitlements: await count(
       db().select().from(memberEntitlement).where(eq(memberEntitlement.memberId, m.id)),
     ),
+    avatars: await count(db().select().from(memberAvatar).where(eq(memberAvatar.memberId, m.id))),
     verifications: await count(
       db()
         .select()
@@ -157,12 +162,16 @@ async function rowsOf(m: Seeded) {
 
 type ExportedData = {
   version: number
+  avatar: object | null
   member: object
   linkedProviders: object[]
   sessions: object[]
   profiles: { progress: object[] }[]
   entitlements: object[]
 }
+
+/** Bytes cualesquiera: la exportación los devuelve tal cual, sin mirar si son una imagen. */
+const AVATAR_BYTES = Buffer.from('imagen-de-cuenta-de-prueba')
 
 const EXPORT_URL = `${ORIGIN}/api/cuenta/exportar`
 const DELETE_URL = `${ORIGIN}/api/cuenta/borrar`
@@ -233,7 +242,12 @@ describe('GET /api/cuenta/exportar', () => {
     expect(response.headers.get('cache-control')).toBe('private, no-store')
 
     const data = (await response.json()) as ExportedData
-    expect(data.version).toBe(1)
+    expect(data.version).toBe(2)
+    expect(data.avatar).toEqual({
+      contentType: 'image/webp',
+      base64: AVATAR_BYTES.toString('base64'),
+      updatedAt: expect.any(String),
+    })
     expect(data.member).toMatchObject({ name: m.name, email: m.email, emailVerified: true })
     expect(data.linkedProviders).toEqual([
       { providerId: 'google', accountId: `google-${m.id}`, linkedAt: expect.any(String) },
@@ -271,6 +285,7 @@ describe('GET /api/cuenta/exportar', () => {
     }
     const data = JSON.parse(text) as ExportedData
     expect(Object.keys(data).sort()).toEqual([
+      'avatar',
       'entitlements',
       'exportedAt',
       'linkedProviders',
@@ -300,10 +315,12 @@ describe('GET /api/cuenta/exportar', () => {
     expect(Object.keys(data.profiles[0]!).sort()).toEqual([
       'breedId',
       'createdAt',
+      'gender',
       'id',
       'isDefault',
       'name',
       'progress',
+      'server',
     ])
     expect(Object.keys(data.entitlements[0]!).sort()).toEqual([
       'createdAt',
@@ -375,11 +392,8 @@ describe('POST /api/cuenta/borrar', () => {
         profileName: '',
         headers,
       }
-      const [profile] = await db()
-        .select({ id: memberProfile.id })
-        .from(memberProfile)
-        .where(eq(memberProfile.memberId, owner!.id))
-      m.profileId = profile!.id
+      // El alta no crea perfil; el miembro que guarda progreso recibe el provisional.
+      m.profileId = (await ensureDefaultProfile(owner!.id, db())).id
       const other = await seedMember('del-pass-other')
       const otherBefore = await rowsOf(other)
 
@@ -407,6 +421,7 @@ describe('POST /api/cuenta/borrar', () => {
         profiles: 0,
         progress: 0,
         entitlements: 0,
+        avatars: 0,
         verifications: 0,
         rateLimits: 0,
       })
@@ -431,6 +446,7 @@ describe('POST /api/cuenta/borrar', () => {
       profiles: 1,
       progress: 1,
       entitlements: 1,
+      avatars: 1,
     })
     expect(before.verifications).toBeGreaterThanOrEqual(2)
 
@@ -443,6 +459,7 @@ describe('POST /api/cuenta/borrar', () => {
       profiles: 0,
       progress: 0,
       entitlements: 0,
+      avatars: 0,
       verifications: 0,
       rateLimits: 0,
     })

@@ -7,7 +7,12 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 
 import { getAccount } from '@/lib/members/account'
 import { createMemberAuth } from '@/lib/members/auth'
-import { PROFILE_LIMIT, createProfile, renameProfile } from '@/lib/members/profiles'
+import {
+  PROFILE_LIMIT,
+  createProfile,
+  ensureDefaultProfile,
+  renameProfile,
+} from '@/lib/members/profiles'
 import {
   handleProfilePatch,
   handleProfilePost,
@@ -41,6 +46,8 @@ async function newMember() {
     test.createUser({ id, email: `personaje-${id}@torrentearcano.test`, name: 'Aventurera' }),
   )
   created.push(saved.id)
+  // El alta no crea perfil: estas pruebas parten de un miembro con su personaje.
+  await ensureDefaultProfile(saved.id, payload.db.drizzle)
   const headers = await test.getAuthHeaders({ userId: saved.id })
   return { id: saved.id, headers }
 }
@@ -123,7 +130,14 @@ describe('PATCH /api/personajes/[id]', () => {
     expect(response.status).toBe(200)
     expect(response.headers.get('cache-control')).toBe('private, no-store')
     expect(await response.json()).toEqual({
-      profile: { id: profile!.id, name: 'Ayla la Sram', isDefault: true, breedId: null },
+      profile: {
+        id: profile!.id,
+        name: 'Ayla la Sram',
+        isDefault: true,
+        breedId: null,
+        gender: null,
+        server: null,
+      },
     })
     const account = await getAccount(headers, { auth, db: payload.db.drizzle })
     expect(account.signedIn && account.profiles.map((p) => p.name)).toEqual(['Ayla la Sram'])
@@ -212,7 +226,14 @@ describe('PATCH /api/personajes/[id] con clase (breedId)', () => {
 
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({
-      profile: { id: profile!.id, name: profile!.name, isDefault: true, breedId: 4 },
+      profile: {
+        id: profile!.id,
+        name: profile!.name,
+        isDefault: true,
+        breedId: 4,
+        gender: null,
+        server: null,
+      },
     })
     expect((await profilesOf(id))[0]!.breedId).toBe(4)
     const account = await getAccount(headers, { auth, db: payload.db.drizzle })
@@ -283,11 +304,87 @@ describe('PATCH /api/personajes/[id] con clase (breedId)', () => {
     expect(response.status).toBe(404)
     expect((await profilesOf(owner.id))[0]!.breedId).toBeNull()
   })
+})
 
-  it('POST no acepta la clase', async () => {
-    const { headers } = await newMember()
-    expect((await post(headers, { name: 'Ayla', breedId: 4 })).status).toBe(400)
+describe('PATCH /api/personajes/[id] con sexo y servidor (S1, S2)', () => {
+  it('guarda sexo y servidor, los devuelve y /api/me los muestra', async () => {
+    const { id, headers } = await newMember()
+    const [profile] = await profilesOf(id)
+
+    const response = await patch(headers, profile!.id, {
+      name: 'Aria',
+      breedId: 21,
+      gender: 'f',
+      server: 'Hell Mina',
+    })
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({
+      profile: {
+        id: profile!.id,
+        name: 'Aria',
+        isDefault: true,
+        breedId: 21,
+        gender: 'f',
+        server: 'Hell Mina',
+      },
+    })
+    const account = await getAccount(headers, { auth, db: payload.db.drizzle })
+    expect(account.signedIn && account.profiles[0]).toMatchObject({
+      gender: 'f',
+      server: 'Hell Mina',
+    })
   })
+
+  it('solo el sexo o solo el servidor dejan lo demás como estaba', async () => {
+    const { id, headers } = await newMember()
+    const [profile] = await profilesOf(id)
+    await patch(headers, profile!.id, { name: 'Aria', breedId: 4, gender: 'm', server: 'Dakal' })
+
+    expect((await patch(headers, profile!.id, { gender: 'f' })).status).toBe(200)
+    expect((await patch(headers, profile!.id, { server: 'Brial' })).status).toBe(200)
+
+    expect((await profilesOf(id))[0]).toMatchObject({
+      name: 'Aria',
+      breedId: 4,
+      gender: 'f',
+      server: 'Brial',
+    })
+  })
+
+  it('null quita el sexo y el servidor', async () => {
+    const { id, headers } = await newMember()
+    const [profile] = await profilesOf(id)
+    await patch(headers, profile!.id, { gender: 'm', server: 'Dakal' })
+
+    expect((await patch(headers, profile!.id, { gender: null, server: null })).status).toBe(200)
+
+    expect((await profilesOf(id))[0]).toMatchObject({ gender: null, server: null })
+  })
+
+  for (const [label, body, error] of [
+    ['un sexo desconocido', { gender: 'x' }, 'invalid_gender'],
+    ['un sexo en mayúscula', { gender: 'F' }, 'invalid_gender'],
+    ['un servidor desconocido', { server: 'Otro' }, 'invalid_server'],
+    ['un servidor en minúsculas', { server: 'dakal' }, 'invalid_server'],
+    ['un servidor que no es texto', { server: 3 }, 'invalid_server'],
+  ] as const) {
+    it(`rechaza ${label} con 400 ${error} y no cambia nada`, async () => {
+      const { id, headers } = await newMember()
+      const [profile] = await profilesOf(id)
+      await patch(headers, profile!.id, { gender: 'm', server: 'Dakal' })
+
+      const response = await patch(headers, profile!.id, { name: 'Nuevo', ...body })
+
+      expect(response.status).toBe(400)
+      expect(await response.json()).toEqual({ error })
+      expect((await profilesOf(id))[0]).toMatchObject({
+        name: profile!.name,
+        gender: 'm',
+        server: 'Dakal',
+      })
+    })
+  }
 })
 
 describe('renameProfile', () => {
@@ -330,7 +427,14 @@ describe('POST /api/personajes', () => {
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ name: 'Ayla', isDefault: true })
     expect(await response.json()).toEqual({
-      profile: { id: rows[0]!.id, name: 'Ayla', isDefault: true, breedId: null },
+      profile: {
+        id: rows[0]!.id,
+        name: 'Ayla',
+        isDefault: true,
+        breedId: null,
+        gender: null,
+        server: null,
+      },
     })
   })
 
@@ -375,5 +479,41 @@ describe('POST /api/personajes', () => {
   it('valida el nombre antes de mirar el límite', async () => {
     const { headers } = await newMember()
     expect((await post(headers, { name: '' })).status).toBe(400)
+  })
+
+  it('crea el personaje completo: nombre, clase, sexo y servidor (S3)', async () => {
+    const { id, headers } = await newMember()
+    await payload.db.drizzle.delete(memberProfile).where(eq(memberProfile.memberId, id))
+
+    const response = await post(headers, {
+      name: 'Aria',
+      breedId: 4,
+      gender: 'f',
+      server: 'Tal Kasha',
+    })
+
+    expect(response.status).toBe(201)
+    const rows = await profilesOf(id)
+    expect(await response.json()).toEqual({
+      profile: {
+        id: rows[0]!.id,
+        name: 'Aria',
+        isDefault: true,
+        breedId: 4,
+        gender: 'f',
+        server: 'Tal Kasha',
+      },
+    })
+  })
+
+  it('POST sin nombre o con un servidor desconocido da 400 y no crea nada', async () => {
+    const { id, headers } = await newMember()
+    await payload.db.drizzle.delete(memberProfile).where(eq(memberProfile.memberId, id))
+
+    expect((await post(headers, { breedId: 4 })).status).toBe(400)
+    const bad = await post(headers, { name: 'Aria', server: 'Otro' })
+    expect(bad.status).toBe(400)
+    expect(await bad.json()).toEqual({ error: 'invalid_server' })
+    expect(await profilesOf(id)).toEqual([])
   })
 })

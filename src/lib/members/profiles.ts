@@ -1,10 +1,13 @@
-// Los perfiles de un miembro (PROG-4). El progreso cuelga de un perfil; todo miembro nace con
-// el suyo por defecto (hook de auth.ts), y estas funciones cubren al que, por algún motivo, no
-// lo tiene. Solo las importan manejadores de ruta y rutas dinámicas.
+// Los perfiles (personajes) de un miembro (PROG-4). El progreso cuelga de un perfil. El alta ya
+// no crea ninguno: el miembro crea su personaje en /cuenta/bienvenida, y si guarda progreso
+// antes, `ensureDefaultProfile` le crea uno provisional sin clase que luego completa. Solo las
+// importan manejadores de ruta y rutas dinámicas.
 import { and, count, eq, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { DEFAULT_PROFILE_NAME } from './auth'
+import type { Gender } from './breeds'
 import { memberProfile } from './schema'
+import type { Server } from './servers'
 import { memberDb, type Drizzle } from './viewer'
 
 export type Profile = typeof memberProfile.$inferSelect
@@ -75,22 +78,32 @@ export function parseProfileName(value: unknown): string | null {
   return name
 }
 
+/** Lo que se puede cambiar de un personaje; `null` quita la clase, el sexo o el servidor. */
+export type ProfileChanges = {
+  name?: string
+  breedId?: number | null
+  gender?: Gender | null
+  server?: Server | null
+}
+
 /**
- * Cambia el nombre y/o la clase (`breedId`, o `null` para quitarla) del personaje; lo que no
- * viene no se toca. La propiedad va en el WHERE, no en una lectura previa: el de otro miembro
- * no casa y devuelve `null`, igual que uno que no existe. El id de la clase ya llega validado
- * (`isBreedId`).
+ * Cambia el nombre, la clase, el sexo y/o el servidor del personaje; lo que no viene no se
+ * toca. La propiedad va en el WHERE, no en una lectura previa: el de otro miembro no casa y
+ * devuelve `null`, igual que uno que no existe. Los valores ya llegan validados (`isBreedId`,
+ * `isGender`, `isServer`).
  */
 export async function updateProfile(
   memberId: string,
   profileId: string,
-  changes: { name?: string; breedId?: number | null },
+  changes: ProfileChanges,
   db?: Drizzle,
 ): Promise<Profile | null> {
   const conn = db ?? (await memberDb())
-  const set: { name?: string; breedId?: number | null } = {}
+  const set: ProfileChanges = {}
   if (changes.name !== undefined) set.name = changes.name
   if (changes.breedId !== undefined) set.breedId = changes.breedId
+  if (changes.gender !== undefined) set.gender = changes.gender
+  if (changes.server !== undefined) set.server = changes.server
   const [profile] = await conn
     .update(memberProfile)
     .set(set)
@@ -111,15 +124,16 @@ export type CreateProfileResult =
   { ok: true; profile: Profile } | { ok: false; error: 'profile_limit' }
 
 /**
- * Crea un personaje si el miembro no llegó al límite. Contar y crear van en una transacción
+ * Crea un personaje (nombre y, si vienen, clase, sexo y servidor) si el miembro no llegó al
+ * límite. Contar y crear van en una transacción
  * que antes bloquea la fila del miembro (`FOR UPDATE`): dos creaciones a la vez se ponen en
  * fila, y la segunda cuenta ya el personaje de la primera. Es más simple que una restricción
  * (el límite cambiará con Premium, y un índice único no admite «N» por plan) y no necesita
- * migración. El primero del miembro es el principal, como el que crea el alta.
+ * migración. El primero del miembro es el principal.
  */
 export async function createProfile(
   memberId: string,
-  { name }: { name: string },
+  fields: ProfileChanges & { name: string },
   db?: Drizzle,
 ): Promise<CreateProfileResult> {
   const conn = db ?? (await memberDb())
@@ -133,7 +147,14 @@ export async function createProfile(
     if ((owned?.total ?? 0) >= PROFILE_LIMIT) return { ok: false, error: 'profile_limit' } as const
     const [profile] = await tx
       .insert(memberProfile)
-      .values({ memberId, name, isDefault: (owned?.total ?? 0) === 0 })
+      .values({
+        memberId,
+        name: fields.name,
+        breedId: fields.breedId ?? null,
+        gender: fields.gender ?? null,
+        server: fields.server ?? null,
+        isDefault: (owned?.total ?? 0) === 0,
+      })
       .returning()
     return { ok: true, profile: profile! } as const
   })

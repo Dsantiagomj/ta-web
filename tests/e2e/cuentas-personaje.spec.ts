@@ -131,7 +131,7 @@ test.describe('/cuenta/personaje', () => {
     await page.getByRole('button', { name: 'Guardar' }).click()
 
     const avatar = page.getByRole('main').getByRole('img', { name: 'Clase Sram' })
-    await expect(avatar).toHaveAttribute('src', '/img/game/clases/sram.webp')
+    await expect(avatar).toHaveAttribute('src', '/img/game/cabezas/sram-hombre.webp')
     await expect(page.getByRole('status')).toHaveText('Avatar guardado.')
     await expect(page.getByRole('button', { name: 'Cambiar avatar' })).toBeFocused()
     await expect(group).toBeHidden()
