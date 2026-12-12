@@ -119,6 +119,7 @@ export default defineRailway((ctx) => {
       TURNSTILE_SITE_KEY: preserve(),
       EDGE_SECRET: preserve(),
       MEMBERS_ENABLED: preserve(),
+      MEMBERS_BETA: preserve(),
       MEMBERS_BETA_EMAILS: preserve(),
       ...(dev
         ? {
