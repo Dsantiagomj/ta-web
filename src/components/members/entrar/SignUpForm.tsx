@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useRef, useState, type FormEvent } from 'react'
 
 import { SignUpConsent } from '@/components/site/SignUpConsent'
+import { track } from '@/lib/analytics/track'
 import { authStrings } from '@/lib/members/client/auth-strings'
 
 import { postAuth, verifiedCallback, type Provider } from './entrar-api'
@@ -64,6 +65,7 @@ export function SignUpForm({
       return
     }
     setPending(true)
+    track('signup_start', { method: 'email' })
     setChecking(true)
     const { token, failed } = await captcha.take()
     setChecking(false)
@@ -84,6 +86,8 @@ export function SignUpForm({
       token,
     )
     if (result.ok) {
+      // La cuenta ya existe, aunque falte verificar el correo.
+      track('signup_done', { method: 'email' })
       rememberEmail(email.trim())
       router.push(withNext(ENTRAR.checkEmail, carried))
       return
@@ -107,6 +111,7 @@ export function SignUpForm({
         next={next}
         privacyHref={privacyHref}
         termsHref={termsHref}
+        onStart={(provider) => track('signup_start', { method: provider })}
       />
       <form ref={form} className="mb-form" noValidate onSubmit={(event) => void submit(event)}>
         {failure ? <FormAlert message={failure} /> : null}

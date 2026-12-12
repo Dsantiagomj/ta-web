@@ -60,8 +60,8 @@ export async function startSocial(provider: Provider, next: string): Promise<str
   const result = await postAuth<{ url?: string }>('/sign-in/social', {
     provider,
     callbackURL: target,
-    // Una cuenta nueva pasa antes por la creación de su personaje (S3).
-    newUserCallbackURL: welcomeHref(target),
+    // Una cuenta nueva pasa antes por la creación de su personaje (S3), que cuenta el alta.
+    newUserCallbackURL: welcomeHref(target, provider),
     // Better Auth añade `?error=<código>`; la pantalla de entrar lo dice con sus palabras.
     errorCallbackURL: `/entrar?next=${encodeURIComponent(target)}`,
   })

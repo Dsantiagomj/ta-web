@@ -42,7 +42,10 @@ beforeEach(() => {
   push.mockClear()
 })
 
-afterEach(teardown)
+afterEach(async () => {
+  delete window.taTrack
+  await teardown()
+})
 
 describe('SignInForm', () => {
   const props = {
@@ -200,6 +203,18 @@ describe('SignInForm', () => {
     expect(assign).toHaveBeenCalledWith('https://accounts.google.com/o/oauth2')
   })
 
+  it('entrar con Google no cuenta como un registro empezado', async () => {
+    const taTrack = vi.fn()
+    window.taTrack = taTrack
+    answerWith(json({ url: 'https://accounts.google.com/o/oauth2', redirect: true }))
+    await mount(<SignInForm {...props} />)
+    const google = [...host.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Google'),
+    )
+    await click(google!)
+    expect(taTrack).not.toHaveBeenCalled()
+  })
+
   it('marca «Último usado» en el botón con el que se entró la última vez, y solo en ese', async () => {
     answerWith()
     const tagged = () =>
@@ -241,6 +256,47 @@ describe('SignUpForm', () => {
     await type(q<HTMLInputElement>('#registro-email'), email)
     await type(q<HTMLInputElement>('#registro-password'), password)
   }
+
+  it('cuenta el registro en Umami: signup_start al enviar y signup_done al crearse, sin el correo', async () => {
+    const taTrack = vi.fn()
+    window.taTrack = taTrack
+    answerWith(json({ token: null, user: {} }))
+    await mount(<SignUpForm {...props} />)
+    await fill()
+    await check(q<HTMLInputElement>('#acceptTerms'))
+    await submit(q<HTMLFormElement>('form'))
+    expect(taTrack.mock.calls).toEqual([
+      ['signup_start', { method: 'email' }],
+      ['signup_done', { method: 'email' }],
+    ])
+  })
+
+  it('un registro rechazado o sin rellenar no cuenta como hecho', async () => {
+    const taTrack = vi.fn()
+    window.taTrack = taTrack
+    answerWith()
+    await mount(<SignUpForm {...props} />)
+    await submit(q<HTMLFormElement>('form'))
+    expect(taTrack).not.toHaveBeenCalled()
+
+    answerWith(json({ code: 'USER_ALREADY_EXISTS' }, 422))
+    await fill()
+    await check(q<HTMLInputElement>('#acceptTerms'))
+    await submit(q<HTMLFormElement>('form'))
+    expect(taTrack.mock.calls).toEqual([['signup_start', { method: 'email' }]])
+  })
+
+  it('Google o Discord en la pantalla de registro cuentan signup_start con el proveedor', async () => {
+    const taTrack = vi.fn()
+    window.taTrack = taTrack
+    answerWith(json({ url: 'https://discord.com/oauth2/authorize', redirect: true }))
+    await mount(<SignUpForm {...props} providers={['google', 'discord']} />)
+    const discord = [...host.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Discord'),
+    )
+    await click(discord!)
+    expect(taTrack.mock.calls).toEqual([['signup_start', { method: 'discord' }]])
+  })
 
   it('sin marcar la casilla no se registra: el error cuelga de ella y el foco va a ella', async () => {
     answerWith()
