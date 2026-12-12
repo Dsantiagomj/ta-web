@@ -10,5 +10,5 @@ export const appearanceStrings = {
   >,
   modeHint: 'Sistema sigue a tu dispositivo: claro de día y oscuro de noche si así lo tienes.',
   themeLegend: 'Tema',
-  themeHint: 'El modo y el tema se guardan en este dispositivo, como en el engranaje de arriba.',
+  themeHint: 'El modo y el tema se guardan en este dispositivo, como en el menú de tu cuenta.',
 } as const

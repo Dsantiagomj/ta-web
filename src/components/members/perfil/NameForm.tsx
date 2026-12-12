@@ -3,11 +3,11 @@
 import { useRouter } from 'next/navigation'
 import { useId, useState, type FormEvent } from 'react'
 
-import { authPost } from '@/lib/members/client/auth-api'
-
-import { AvatarButton, isCharacterHead } from '@/components/members/identity/AvatarButton'
+import { AvatarButton } from '@/components/members/identity/AvatarButton'
 import { AvatarReset } from '@/components/members/identity/AvatarReset'
 import { identityStrings as idS } from '@/components/members/identity/identity-strings'
+import { authPost } from '@/lib/members/client/auth-api'
+import { isCharacterHead } from '@/lib/site/character-head'
 
 import { Feedback } from './Feedback'
 import { NAME_MAX, checkName, errorText } from './perfil-rules'
