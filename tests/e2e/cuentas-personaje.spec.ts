@@ -88,6 +88,22 @@ test.describe('/cuenta/personaje', () => {
     await context.close()
   })
 
+  test('un rechazo del servidor lleva el foco a su campo', async ({ playwright, browser }) => {
+    const { context, page } = await signedInBrowser(playwright, browser)
+    await page.route('**/api/personajes/*', (route) =>
+      route.request().method() === 'PATCH'
+        ? route.fulfill({ status: 400, json: { error: 'invalid_server' } })
+        : route.continue(),
+    )
+    await page.goto('/cuenta/personaje')
+    await page.getByRole('button', { name: 'Editar personaje' }).click()
+    await page.getByRole('button', { name: 'Guardar' }).click()
+
+    await expect(main(page).getByRole('alert')).toBeVisible()
+    await expect(page.getByLabel('Servidor')).toBeFocused()
+    await context.close()
+  })
+
   test('el servidor rechaza un segundo personaje con profile_limit', async ({
     playwright,
     browser,

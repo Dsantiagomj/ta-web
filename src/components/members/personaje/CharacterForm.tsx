@@ -1,6 +1,7 @@
 'use client'
 
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 
 import { BREEDS, breedById, breedImage, type Gender } from '@/lib/members/breeds'
 import { SERVERS } from '@/lib/members/servers'
@@ -209,12 +210,16 @@ export function CharacterForm({
     setPending(true)
     setFailure(null)
     const result = await saveCharacter(initial, draft)
-    setPending(false)
     if ('failure' in result) {
-      setFailure(result.failure)
+      // Los campos siguen deshabilitados hasta que React pinte: sin flushSync, focus() no hace nada.
+      flushSync(() => {
+        setPending(false)
+        setFailure(result.failure)
+      })
       focusField(FIELD_OF[result.failure])
       return
     }
+    setPending(false)
     onSaved(result.character)
   }
 
