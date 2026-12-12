@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 
 // El menú de la cuenta de la cabecera (DESIGN.md, Header account button), en un navegador
-// contra el servidor de producción con las cuentas encendidas: quién juega, Apariencia dentro
-// del menú (el engranaje se esconde con sesión), «Mi cuenta» y nada de Premium.
+// contra el servidor de producción con las cuentas encendidas: quién juega, «Mi cuenta» y
+// «Cerrar sesión», sin Apariencia (con sesión vive en Mi cuenta) y nada de Premium.
 const trigger = (page: import('@playwright/test').Page) =>
   page.getByRole('button', { name: /^Tu cuenta:/ })
 const menu = (page: import('@playwright/test').Page) =>
@@ -38,7 +38,7 @@ test('sin personaje, el menú invita a crearlo', async ({ playwright, browser })
   await context.close()
 })
 
-test('con sesión, Apariencia vive en el menú: el engranaje se esconde y el cambio se guarda', async ({
+test('con sesión, Apariencia vive en Mi cuenta: ni engranaje ni Apariencia en el menú', async ({
   playwright,
   browser,
 }) => {
@@ -48,14 +48,10 @@ test('con sesión, Apariencia vive en el menú: el engranaje se esconde y el cam
   await expect(page.getByRole('button', { name: /^Apariencia: / })).toBeHidden()
 
   await trigger(page).click()
-  await menu(page).getByText('Claro', { exact: true }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-mode', 'light')
-  await menu(page).getByLabel('Bonta').check({ force: true })
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'bonta')
-
-  await page.reload()
-  await expect(page.locator('html')).toHaveAttribute('data-mode', 'light')
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'bonta')
+  await expect(menu(page)).not.toContainText('Apariencia')
+  await expect(menu(page).getByRole('radio')).toHaveCount(0)
+  await menu(page).getByRole('link', { name: 'Mi cuenta' }).click()
+  await expect(page.getByRole('region', { name: 'Apariencia' })).toBeVisible()
   await context.close()
 })
 

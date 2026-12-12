@@ -4,12 +4,8 @@ import Link from 'next/link'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 import { Emblem } from '@/components/brand/Emblem'
-import { appearanceStrings } from '@/components/members/perfil/appearance-strings'
-import { themeNames, themeShortNames } from '@/components/theme-picker/strings'
-import { pageAppearance, useAppearance } from '@/components/theme-picker/use-appearance'
 import type { SignOutChoice } from '@/lib/progress-sync/signout'
 import { isCharacterHead } from '@/lib/site/character-head'
-import { FREE_THEMES, type ModePreference } from '@/lib/theme/theme'
 
 import { accountStrings as s } from './account-strings'
 import { StaticImg } from './StaticImg'
@@ -19,8 +15,9 @@ import { StaticImg } from './StaticImg'
 // así que aquí no hay `fetch` de la cuenta ni «Entrar»: quien no ha entrado nunca descarga este
 // módulo. No importa nada de `src/lib/members`: solo conoce la forma de la respuesta.
 // El menú (decidido el 2026-12-12 con el prototipo menu-cuenta): quién juega (la imagen, el
-// nombre y el personaje con su servidor), Apariencia (con sesión, el engranaje de la cabecera se
-// esconde y vive aquí), «Mi cuenta» y «Cerrar sesión». Nada de Premium mientras está en pausa.
+// nombre y el personaje con su servidor), «Mi cuenta» y «Cerrar sesión». Sin Apariencia: con sesión
+// el engranaje de la cabecera se esconde y el modo y el tema viven en Mi cuenta (Perfil). Nada de
+// Premium mientras está en pausa.
 
 /** Un personaje de la cuenta, tal como lo manda /api/me. */
 type Character = { name: string; isDefault: boolean; breedId: number | null; server: string | null }
@@ -60,74 +57,6 @@ function Avatar({ member, size }: { member: Member; size: 'sm' | 'lg' }) {
         <Emblem variant="simple" size={size === 'lg' ? 32 : 22} />
       )}
     </span>
-  )
-}
-
-const MODE_OPTIONS = ['light', 'dark', 'system'] as const satisfies readonly ModePreference[]
-
-/** El dibujo de cada modo en el control segmentado. */
-const MODE_ICONS: Record<ModePreference, ReactNode> = {
-  light: (
-    <>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
-    </>
-  ),
-  dark: <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />,
-  system: (
-    <>
-      <rect x="3" y="4" width="18" height="12.5" rx="2" />
-      <path d="M8.5 20.5h7M12 16.5v4" />
-    </>
-  ),
-}
-
-/** Apariencia dentro del menú: el modo («Sistema» incluido) y los cinco temas. */
-function MenuAppearance() {
-  const id = useId()
-  const [start] = useState(pageAppearance)
-  const { mode, theme, shown, pickMode, pickTheme } = useAppearance(start.mode, start.theme)
-  return (
-    <div className="acct-ap">
-      <p className="acct-ap__h">{s.appearance}</p>
-      <fieldset className="acct-seg">
-        <legend className="sr-only">{s.modeLegend}</legend>
-        {MODE_OPTIONS.map((option) => (
-          <label key={option} className="acct-seg__opt">
-            <input
-              type="radio"
-              name={`${id}-mode`}
-              checked={mode === option}
-              onChange={() => pickMode(option)}
-            />
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              {MODE_ICONS[option]}
-            </svg>
-            {appearanceStrings.modes[option]}
-          </label>
-        ))}
-      </fieldset>
-      <fieldset className="acct-themes">
-        <legend className="sr-only">{s.themeLegend}</legend>
-        {FREE_THEMES.map((option) => (
-          <label key={option} className="acct-theme">
-            <input
-              type="radio"
-              name={`${id}-theme`}
-              checked={theme === option}
-              aria-label={themeNames[option]}
-              onChange={() => pickTheme(option)}
-            />
-            <span className="tp-sw" data-theme={option} data-mode={shown} aria-hidden="true">
-              <Emblem size={20} />
-            </span>
-            <span className="acct-theme__name" aria-hidden="true">
-              {themeShortNames[option]}
-            </span>
-          </label>
-        ))}
-      </fieldset>
-    </div>
   )
 }
 
@@ -247,7 +176,6 @@ export function AccountButton({ member }: { member: Member }) {
               </span>
             </Link>
           )}
-          <MenuAppearance />
           <hr className="acct-menu__rule" />
           <Link className="acct-menu__row" href="/cuenta" prefetch={false}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
