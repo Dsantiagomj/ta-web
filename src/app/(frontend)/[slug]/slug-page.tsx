@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 
+import { CommentsSection } from '@/components/game/comments/CommentsSection'
 import { GuideSections } from '@/components/game/GuideBody'
 import { NextQuestCard } from '@/components/game/NextQuestCard'
 import { PageEnhancements } from '@/components/game/PageEnhancements'
@@ -211,6 +212,7 @@ function QuestGuideView({
           />
           {card && <NextQuestCard card={card} />}
         </article>
+        <CommentsSection guideId={guide.id} />
       </main>
       <PageEnhancements />
       {preview && <LivePreviewRefresh />}

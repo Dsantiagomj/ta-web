@@ -1,0 +1,65 @@
+// Textos de los comentarios de las guías de misión (DESIGN.md, Quest comments). Los usan la
+// sección de la guía (servidor) y la isla que se carga al acercarse a ella. Un segundo idioma
+// sería traducir este módulo.
+
+export const commentStrings = {
+  /** El idioma de las fechas y las edades. */
+  locale: 'es',
+  now: 'ahora',
+  remaining: (left: number) => (left === 1 ? '1 caracter' : `${left} caracteres`),
+  quote: (name: string, body: string) => `De ${name}: «${body}»`,
+  title: 'Comentarios',
+  subtitle: 'Trucos, dudas y cambios del parche. Lo que digas aquí lo ve todo el mundo.',
+  list: 'Comentarios',
+  loading: 'Cargando comentarios…',
+  empty: 'Todavía no hay comentarios. ¿Abres tú?',
+  more: 'Ver más comentarios',
+  loadingMore: 'Cargando…',
+  retry: 'Reintentar',
+  gate: { lead: 'Entra para comentar.', rest: ' Leer no necesita cuenta.', enter: 'Entrar' },
+  blocked: 'No puedes comentar en Torrente Arcano.',
+  composer: {
+    label: 'Tu comentario',
+    placeholder: '¿Algo que ayude a quien viene detrás?',
+    as: 'Comentas como ',
+    publish: 'Publicar',
+    publishing: 'Publicando…',
+  },
+  you: ' (tú)',
+  edited: ' · Editado',
+  menu: {
+    open: (name: string) => `Opciones del comentario de ${name}`,
+    edit: 'Editar',
+    delete: 'Borrar',
+    report: 'Reportar',
+    reported: 'Ya lo reportaste',
+  },
+  edit: { label: 'Editar comentario', cancel: 'Cancelar', save: 'Guardar', saving: 'Guardando…' },
+  confirmDelete: { text: '¿Borrar tu comentario? No se puede deshacer.', yes: 'Borrar' },
+  report: {
+    title: 'Reportar comentario',
+    reason: 'Motivo',
+    reasons: {
+      spam: 'Spam o publicidad',
+      offensive: 'Insulta o acosa a alguien',
+      other: 'Otra cosa',
+    },
+    hint: 'Torre lo verá en el panel. Quien lo escribió no sabe quién lo reportó.',
+    cancel: 'Cancelar',
+    send: 'Reportar',
+    sending: 'Enviando…',
+    thanks: 'Gracias. Torre lo verá en el panel.',
+  },
+  published: 'Comentario publicado.',
+  deleted: 'Comentario borrado.',
+  errors: {
+    rateLimited: 'Has publicado 5 comentarios en la última hora. Prueba más tarde.',
+    reportRateLimited: 'Has reportado muchos comentarios. Prueba más tarde.',
+    windowClosed: 'Ya pasaron los 15 minutos para editarlo.',
+    gone: 'Ese comentario ya no está.',
+    own: 'No puedes reportar tu propio comentario.',
+    send: 'No se pudo enviar. Prueba otra vez.',
+    load: 'No se pudieron cargar los comentarios.',
+    empty: 'Escribe algo antes de enviarlo.',
+  },
+} as const

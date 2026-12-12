@@ -1,0 +1,202 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+
+import { DEFAULT_CHARACTER, signedInBrowser } from './fixtures/cuentas-personaje'
+import { seedGuide } from './seed/guides'
+
+// Los comentarios de las guías de misión (CMT-3, S20.3 a S20.6): una isla que se carga al
+// acercarse a la sección, con la guía en ISR. Contra el servidor de producción con las cuentas
+// encendidas (el de `cuentas`), sobre la guía de la semilla.
+
+const GUIDE = `/${seedGuide.slug}`
+
+const section = (page: Page) => page.locator('#comentarios')
+
+/** Baja hasta la sección: la isla se carga al acercarse y trae los comentarios. */
+async function open(page: Page, path = GUIDE) {
+  await page.goto(path)
+  await section(page).scrollIntoViewIfNeeded()
+  await expect(section(page).getByRole('heading', { level: 2, name: 'Comentarios' })).toBeVisible()
+  await expect(section(page).getByText('Cargando comentarios…')).toHaveCount(0)
+}
+
+/** Axe mide el color con la opacidad del momento: se espera a que acaben las animaciones. */
+async function scan(page: Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished),
+    ),
+  )
+  return new AxeBuilder({ page })
+    .include('#comentarios')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+}
+
+const entryOf = (page: Page, text: string): Locator =>
+  section(page).getByRole('listitem').filter({ hasText: text })
+
+const menuOf = (item: Locator) => item.getByRole('button', { name: /Opciones del comentario/ })
+
+/** Un texto distinto en cada prueba: la guía y su base se reutilizan entre ejecuciones. */
+const unique = (label: string) => `${label} ${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+
+test.describe('comentarios en la guía', () => {
+  test('sin sesión se lee todo y se ofrece entrar, sin formulario', async ({ page }) => {
+    await open(page)
+    await expect(section(page).getByText('Trucos, dudas y cambios del parche.')).toBeVisible()
+    await expect(section(page).getByText('Entra para comentar.')).toBeVisible()
+    await expect(section(page).getByRole('link', { name: 'Entrar' })).toHaveAttribute(
+      'href',
+      `/entrar?next=${encodeURIComponent(`${GUIDE}#comentarios`)}`,
+    )
+    await expect(section(page).getByRole('textbox')).toHaveCount(0)
+    await expect(
+      section(page).getByRole('button', { name: /Opciones del comentario/ }),
+    ).toHaveCount(0)
+  })
+
+  test('un miembro publica, edita y borra su comentario', async ({ playwright, browser }) => {
+    const { context, page } = await signedInBrowser(playwright, browser)
+    await open(page)
+
+    const box = section(page).getByLabel('Tu comentario')
+    await expect(section(page).getByText('Comentas como')).toContainText(DEFAULT_CHARACTER.name)
+    await expect(box).toHaveAttribute('placeholder', '¿Algo que ayude a quien viene detrás?')
+    const publish = section(page).getByRole('button', { name: 'Publicar' })
+    await expect(publish).toBeDisabled()
+
+    // El contador solo aparece pasado el 80 %.
+    await box.fill('a'.repeat(800))
+    await expect(section(page).getByText('caracteres', { exact: true })).toHaveCount(0)
+    await box.fill('a'.repeat(900))
+    await expect(section(page).getByText('100 caracteres')).toBeVisible()
+
+    const text = unique('Llevad pan')
+    await box.fill(`${text}\ncon dos líneas <b>y html</b>`)
+    await publish.click()
+    const mine = entryOf(page, text)
+    await expect(mine).toBeVisible()
+    await expect(box).toHaveValue('')
+    await expect(mine).toContainText(`${DEFAULT_CHARACTER.name} (tú)`)
+    // Texto plano: el HTML se ve tal cual y no hay enlaces.
+    await expect(mine).toContainText('<b>y html</b>')
+    await expect(mine.locator('b, a')).toHaveCount(0)
+    await expect(mine.locator('time')).toHaveText('ahora')
+    await expect(mine.locator('time')).toHaveAttribute('title', /\d{4}/)
+    // Arriba del todo: lo más nuevo primero.
+    await expect(
+      section(page).getByRole('list', { name: 'Comentarios' }).locator('> li').first(),
+    ).toContainText(text)
+
+    // Editar.
+    await menuOf(mine).click()
+    await expect(page.getByRole('menuitem', { name: 'Editar' })).toBeFocused()
+    await page.getByRole('menuitem', { name: 'Editar' }).click()
+    const edit = mine.getByLabel('Editar comentario')
+    await expect(edit).toBeFocused()
+    const edited = unique('Llevad pan y agua')
+    await edit.fill(edited)
+    await mine.getByRole('button', { name: 'Guardar' }).click()
+    const again = entryOf(page, edited)
+    await expect(again).toContainText('Editado')
+    await expect(menuOf(again)).toBeFocused()
+    await menuOf(again).click()
+    await expect(page.getByRole('menuitem', { name: 'Editar' })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(menuOf(again)).toBeFocused()
+
+    // Persiste tras recargar.
+    await open(page)
+    await expect(entryOf(page, edited)).toContainText('Editado')
+
+    // Borrar, con confirmación.
+    const saved = entryOf(page, edited)
+    await menuOf(saved).click()
+    await page.getByRole('menuitem', { name: 'Borrar' }).click()
+    await expect(saved.getByText('¿Borrar tu comentario? No se puede deshacer.')).toBeVisible()
+    await expect(saved.getByRole('button', { name: 'Cancelar' })).toBeFocused()
+    await saved.getByRole('button', { name: 'Cancelar' }).click()
+    await expect(saved).toBeVisible()
+    await menuOf(saved).click()
+    await page.getByRole('menuitem', { name: 'Borrar' }).click()
+    await saved.getByRole('button', { name: 'Borrar', exact: true }).click()
+    await expect(entryOf(page, edited)).toHaveCount(0)
+    await expect(
+      section(page).getByRole('status').filter({ hasText: 'Comentario borrado.' }),
+    ).toBeVisible()
+    await context.close()
+  })
+
+  test('otro miembro reporta un comentario y queda «Ya lo reportaste»', async ({
+    playwright,
+    browser,
+  }) => {
+    const author = await signedInBrowser(playwright, browser, {
+      character: { ...DEFAULT_CHARACTER, name: 'Aldana' },
+    })
+    await open(author.page)
+    const text = unique('Esto es un anuncio')
+    await author.page.getByLabel('Tu comentario').fill(text)
+    await author.page.getByRole('button', { name: 'Publicar' }).click()
+    await expect(entryOf(author.page, text)).toBeVisible()
+    // El autor no puede reportarse: su menú no ofrece «Reportar».
+    await menuOf(entryOf(author.page, text)).click()
+    await expect(author.page.getByRole('menuitem', { name: 'Reportar' })).toHaveCount(0)
+    await author.context.close()
+
+    const reader = await signedInBrowser(playwright, browser, {
+      character: { ...DEFAULT_CHARACTER, name: 'Brumosa' },
+    })
+    await open(reader.page)
+    const item = entryOf(reader.page, text)
+    await menuOf(item).click()
+    await reader.page.getByRole('menuitem', { name: 'Reportar' }).click()
+
+    const dialog = reader.page.getByRole('dialog', { name: 'Reportar comentario' })
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toContainText(`De Aldana: «${text}»`)
+    await expect(dialog).toContainText(
+      'Torre lo verá en el panel. Quien lo escribió no sabe quién lo reportó.',
+    )
+    const send = dialog.getByRole('button', { name: 'Reportar' })
+    await expect(send).toBeDisabled()
+    for (const reason of ['Spam o publicidad', 'Insulta o acosa a alguien', 'Otra cosa']) {
+      await expect(dialog.getByRole('radio', { name: reason })).toBeVisible()
+    }
+    expect((await scan(reader.page)).violations).toEqual([])
+
+    await dialog.getByRole('radio', { name: 'Spam o publicidad' }).check()
+    await send.click()
+    await expect(dialog).toBeHidden()
+    await expect(
+      reader.page.getByRole('status').filter({ hasText: 'Gracias. Torre lo verá en el panel.' }),
+    ).toBeVisible()
+    await expect(menuOf(item)).toBeFocused()
+    await menuOf(item).click()
+    await expect(reader.page.getByRole('menuitem', { name: 'Ya lo reportaste' })).toBeDisabled()
+
+    await reader.context.close()
+  })
+
+  test('axe no ve fallos en la sección, sin sesión ni con ella y con el menú abierto', async ({
+    playwright,
+    browser,
+    page,
+  }) => {
+    await open(page)
+    expect((await scan(page)).violations).toEqual([])
+
+    const { context, page: member } = await signedInBrowser(playwright, browser)
+    await open(member)
+    await member.getByLabel('Tu comentario').fill(unique('Un truco'))
+    await member.getByRole('button', { name: 'Publicar' }).click()
+    await expect(entryOf(member, 'Un truco')).toBeVisible()
+    await menuOf(entryOf(member, 'Un truco')).click()
+    expect((await scan(member)).violations).toEqual([])
+    await context.close()
+  })
+})

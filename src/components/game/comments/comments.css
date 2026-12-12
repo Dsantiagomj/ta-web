@@ -1,0 +1,541 @@
+/* La isla de comentarios de las guías de misión (DESIGN.md, Quest comments). Llega con la
+   isla (CommentsIsland.tsx), no con la guía: la hoja de la guía (game.css) solo lleva el cascarón. Los
+   colores, los radios y los tiempos son los tokens de theme.css. */
+
+.cmt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- botones ---------- */
+
+.cmt-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-chip);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.cmt-btn:hover {
+  background: var(--color-chip-hi);
+}
+
+.cmt-btn:active {
+  transform: scale(0.97);
+}
+
+.cmt-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cmt-btn[data-tone='primary'] {
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+}
+
+.cmt-btn[data-tone='primary']:hover:not(:disabled) {
+  background: var(--color-btn-hi);
+}
+
+.cmt-btn[data-tone='ghost'] {
+  background: transparent;
+  color: var(--color-ink-2);
+}
+
+.cmt-btn[data-tone='ghost']:hover:not(:disabled) {
+  background: var(--color-raised);
+}
+
+.cmt-btn[data-tone='danger'] {
+  background: transparent;
+  color: var(--color-danger);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-danger) 60%, transparent);
+}
+
+.cmt-btn[data-tone='danger']:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+}
+
+/* ---------- la cabeza de la clase ---------- */
+
+.cmt-head {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border: 2px solid var(--color-line);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, var(--color-raised), var(--color-well) 70%);
+}
+
+.cmt-head img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cmt-head__initial {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+/* ---------- puerta, avisos y estados ---------- */
+
+.cmt-gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 1.25rem 0 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  animation: cmt-enter var(--duration-enter) var(--ease-out) both;
+}
+
+.cmt-gate p {
+  margin: 0;
+  color: var(--color-ink-2);
+}
+
+.cmt-gate strong {
+  color: var(--color-ink);
+}
+
+.cmt-note {
+  margin: 1.25rem 0 0;
+  color: var(--color-muted);
+}
+
+.cmt__error {
+  margin: 0.5rem 0 0;
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* ---------- compositor ---------- */
+
+.cmt-compose {
+  display: flex;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+  animation: cmt-enter var(--duration-enter) var(--ease-out) both;
+}
+
+.cmt-compose__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.cmt-input {
+  display: block;
+  width: 100%;
+  min-height: 5.5rem;
+  padding: 0.75rem 0.875rem;
+  resize: vertical;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-well);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.cmt-input::placeholder {
+  color: var(--color-muted);
+}
+
+.cmt-input:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+.cmt-compose__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.cmt-compose__as {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.cmt-compose__as strong {
+  color: var(--color-ink-2);
+  font-weight: 600;
+}
+
+.cmt-count {
+  margin-left: auto;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.cmt-count[data-near] {
+  color: var(--color-warning);
+}
+
+/* ---------- la lista ---------- */
+
+.cmt-list {
+  display: grid;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cmt-list:focus {
+  outline: none;
+}
+
+/* Cada comentario entra con un fundido y sube 8px (40 ms entre hermanos, hasta seis), y se
+   va plegando su fila y desvaneciéndose. Plegar la fila anima la altura: es la única animación
+   de layout de la página y responde a un gesto del lector (DESIGN.md, Motion). */
+.cmt {
+  display: grid;
+  grid-template-rows: 1fr;
+  border-top: 1px solid var(--color-line);
+  animation: cmt-enter var(--duration-enter) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+  transition:
+    grid-template-rows var(--duration-slow) var(--ease-in),
+    opacity var(--duration-slow) var(--ease-in),
+    transform var(--duration-slow) var(--ease-in);
+}
+
+.cmt:first-child {
+  border-top: 0;
+}
+
+.cmt[data-leaving] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateX(-0.75rem);
+  pointer-events: none;
+}
+
+.cmt__in {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+  min-height: 0;
+  padding: 1rem 0;
+  overflow: hidden;
+}
+
+.cmt__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.5rem;
+  margin: 0;
+}
+
+.cmt__name {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cmt__meta {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+/* Texto plano: React lo pinta como texto, sin enlaces ni HTML (S20.5). */
+.cmt__body {
+  margin: 0.25rem 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.cmt__edit,
+.cmt__confirm {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  animation: cmt-enter var(--duration-base) var(--ease-out) both;
+}
+
+.cmt__confirm p {
+  margin: 0;
+}
+
+.cmt__edit .cmt-input {
+  min-height: 4.5rem;
+}
+
+.cmt__acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.cmt-more {
+  display: flex;
+  margin: 0.5rem auto 0;
+}
+
+/* ---------- el menú «…» ---------- */
+
+.cmt-menu {
+  position: relative;
+}
+
+.cmt-menu__btn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.25rem -0.25rem 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.cmt-menu__btn:hover,
+.cmt-menu__btn[aria-expanded='true'] {
+  background: var(--color-raised);
+  color: var(--color-ink);
+}
+
+.cmt-menu__btn svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Cerrado sigue ahí, con visibility: hidden: se ve salir y no recibe foco ni lectura. */
+.cmt-menu__list {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  z-index: 5;
+  min-width: 11rem;
+  margin: 0;
+  padding: 0.375rem;
+  list-style: none;
+  border: 1px solid var(--color-well-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-float);
+  transform-origin: top right;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-0.375rem) scale(0.97);
+  transition:
+    opacity 150ms var(--ease-in),
+    transform 150ms var(--ease-in),
+    visibility 150ms;
+}
+
+.cmt-menu[data-open] .cmt-menu__list {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out);
+}
+
+.cmt-menu__list button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cmt-menu__list button:hover:not(:disabled) {
+  background: var(--color-raised);
+}
+
+.cmt-menu__list button:disabled {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+.cmt-menu__list button[data-danger] {
+  color: var(--color-danger);
+}
+
+/* ---------- reportar ---------- */
+
+.cmt-report {
+  width: min(100% - 2rem, 26rem);
+  padding: 1.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-dialog);
+  opacity: 0;
+  transform: translateY(0.75rem) scale(0.98);
+  transition:
+    opacity var(--duration-base) var(--ease-in),
+    transform var(--duration-base) var(--ease-in),
+    overlay var(--duration-base) allow-discrete,
+    display var(--duration-base) allow-discrete;
+}
+
+.cmt-report[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-out);
+}
+
+@starting-style {
+  .cmt-report[open] {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.98);
+  }
+}
+
+.cmt-report::backdrop {
+  background: rgb(0 0 0 / 0.55);
+  opacity: 0;
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    overlay var(--duration-fast) allow-discrete,
+    display var(--duration-fast) allow-discrete;
+}
+
+.cmt-report[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .cmt-report[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.cmt-report__title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cmt-report__who {
+  margin: 0.25rem 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.cmt-report__why {
+  display: grid;
+  gap: 0.25rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.cmt-report__why label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.cmt-report__why label:hover {
+  background: var(--color-raised);
+}
+
+.cmt-report__why input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--color-accent);
+}
+
+.cmt-report__hint {
+  margin: 0.75rem 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.cmt-report .cmt__acts {
+  margin-top: 1rem;
+}
+
+@keyframes cmt-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmt,
+  .cmt-gate,
+  .cmt-compose,
+  .cmt__edit,
+  .cmt__confirm {
+    animation: none;
+  }
+
+  .cmt,
+  .cmt-menu__list,
+  .cmt-report,
+  .cmt-report::backdrop {
+    transition-duration: 0.01ms;
+  }
+}
