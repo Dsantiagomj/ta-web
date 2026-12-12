@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AccountSlot } from '@/components/site/AccountSlot'
+import { ACCOUNT_CHANGED_EVENT } from '@/lib/site/account-events'
 
 // OPS-3. El hueco del botón de cuenta en la cabecera. Es el único que pide /api/me (una vez,
 // con `fetch` sin cliente de Better Auth) y solo si hay sesión baja el trozo de AccountButton,
@@ -104,6 +105,23 @@ describe('AccountSlot', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(signIn()).toBeNull()
     expect(trigger()?.getAttribute('aria-label')).toBe('Tu cuenta: Mariana')
+  })
+
+  it('cuando /cuenta avisa que la cuenta cambió, vuelve a pedir /api/me y pinta la imagen nueva', async () => {
+    let avatar: string | null = null
+    const fetch = await mount('on', () => json(member({ avatar })))
+    expect(host.querySelector('img')).toBeNull()
+
+    avatar = '/api/cuenta/avatar?v=nueva'
+    await act(async () => {
+      window.dispatchEvent(new Event(ACCOUNT_CHANGED_EVENT))
+      // El botón también sincroniza el progreso con `fetch`: solo cuentan las de /api/me.
+      const meCalls = () =>
+        fetch.mock.calls.filter((call) => (call as unknown[])[0] === '/api/me').length
+      await vi.waitFor(() => expect(meCalls()).toBe(2))
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    })
+    expect(host.querySelector('img')?.getAttribute('src')).toBe('/api/cuenta/avatar?v=nueva')
   })
 
   it('con sesión, en la beta también sale el botón', async () => {

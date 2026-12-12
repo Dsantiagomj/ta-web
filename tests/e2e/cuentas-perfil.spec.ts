@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 
 import { freshEmail, mailCount, mailFor } from './fixtures/cuentas-api'
 import { signedInMember } from './fixtures/cuentas-perfil'
+import { signedInBrowser } from './fixtures/cuentas-personaje'
 
 // UX-3, Perfil (S1, S3, S4): la pestaña /cuenta de un miembro, en un navegador contra el
 // servidor de producción con las cuentas encendidas. El miembro y su sesión salen de la API
@@ -78,7 +79,7 @@ test('el cambio de correo avisa de que está pendiente y manda el enlace a la di
   // Nada va a la dirección de ahora, que sigue siendo la de la cuenta.
   expect(mailCount(email)).toBe(1)
   await page.reload()
-  await expect(page.getByText(email, { exact: true })).toBeVisible()
+  await expect(page.locator('.mb-perfil').getByText(email, { exact: true })).toBeVisible()
   await context.close()
 })
 
@@ -93,6 +94,14 @@ test('la pestaña Perfil pasa axe (WCAG 2.2 AA) con y sin formularios abiertos',
   await page.getByRole('button', { name: 'Cambiar contraseña' }).click()
   await page.getByRole('button', { name: 'Guardar contraseña' }).click()
   await expect(page.getByText('Escribe tu contraseña actual.')).toBeVisible()
+  // El error y el formulario entran con opacidad: axe mediría el color a medio camino.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      // Sin los bucles infinitos del ambiente (DESIGN.md, Ambience), que nunca acaban.
+      .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+      .every((animation) => animation.playState !== 'running'),
+  )
 
   const results = await new AxeBuilder({ page })
     .include('main')
@@ -101,5 +110,55 @@ test('la pestaña Perfil pasa axe (WCAG 2.2 AA) con y sin formularios abiertos',
   expect(
     results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target) })),
   ).toEqual([])
+  await context.close()
+})
+
+// Un PNG de 1×1 de verdad: el servidor lo decodifica con sharp antes de guardarlo.
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64',
+)
+const HEAD = '/img/game/cabezas/sram-mujer.webp'
+
+test('la imagen de la cuenta: la cabeza del personaje, subir una propia y volver (S6)', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page } = await signedInBrowser(playwright, browser)
+  await page.goto('/cuenta')
+  const card = page.getByRole('complementary', { name: 'Tu tarjeta' })
+  const header = page.getByRole('button', { name: /^Tu cuenta:/ })
+  await expect(card.locator('img')).toHaveAttribute('src', HEAD)
+  await expect(card).toContainText(/En la Torre desde \p{L}+ de \d{4}/u)
+  await expect(header.locator('img')).toHaveAttribute('src', HEAD)
+
+  await card
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'yo.png', mimeType: 'image/png', buffer: PNG })
+  await expect(card.getByRole('status')).toHaveText('Imagen guardada.')
+  await expect(card.locator('img')).toHaveAttribute('src', /^\/api\/cuenta\/avatar\?v=/)
+  await expect(header.locator('img')).toHaveAttribute('src', /^\/api\/cuenta\/avatar\?v=/)
+  const served = await page.request.get((await card.locator('img').getAttribute('src'))!)
+  expect(served.headers()['content-type']).toBe('image/webp')
+
+  await page.reload()
+  await page.getByRole('button', { name: 'Volver a mi personaje' }).click()
+  await expect(card.locator('img')).toHaveAttribute('src', HEAD)
+  await expect(header.locator('img')).toHaveAttribute('src', HEAD)
+  await context.close()
+})
+
+test('un archivo que no es imagen se rechaza sin salir al servidor', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page } = await signedInBrowser(playwright, browser)
+  await page.goto('/cuenta')
+  const card = page.getByRole('complementary', { name: 'Tu tarjeta' })
+  await card
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'notas.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') })
+  await expect(card.getByRole('status')).toHaveText('Ese archivo no es una imagen PNG, JPG o WebP.')
+  await expect(card.locator('img')).toHaveAttribute('src', HEAD)
   await context.close()
 })

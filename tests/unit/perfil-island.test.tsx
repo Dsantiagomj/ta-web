@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { PerfilIsland, type PerfilProps } from '@/components/members/perfil/PerfilIsland'
 import { perfilStrings as s } from '@/components/members/perfil/perfil-strings'
+import { identityStrings as idS } from '@/components/members/identity/identity-strings'
+import { ACCOUNT_CHANGED_EVENT } from '@/lib/members/client/avatar-api'
 
 const refresh = vi.hoisted(() => vi.fn())
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
@@ -35,7 +37,7 @@ async function mount(
       calls.push({
         path,
         method: init?.method ?? 'GET',
-        body: init?.body ? JSON.parse(String(init.body)) : undefined,
+        body: typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body,
       })
       const reply = routes[path] ?? { status: 404, body: {} }
       return Promise.resolve(Response.json(reply.body ?? {}, { status: reply.status ?? 200 }))
@@ -50,6 +52,8 @@ async function mount(
         name="Mariana"
         email="mariana@ejemplo.test"
         avatar={null}
+        avatarUploaded={false}
+        hasCharacter
         providers={['google', 'discord']}
         linkError={null}
         {...props}
@@ -82,6 +86,98 @@ const click = (el: Element) => act(async () => (el as HTMLElement).click())
 const submit = (form: HTMLFormElement | null) =>
   act(async () => form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })))
 
+describe('imagen (S6)', () => {
+  const HEAD = '/img/game/cabezas/sram-mujer.webp'
+  const fileInput = () => host.querySelector<HTMLInputElement>('input[type="file"]')!
+  async function pick(file: File) {
+    Object.defineProperty(fileInput(), 'files', { value: [file], configurable: true })
+    await act(async () => {
+      fileInput().dispatchEvent(new Event('change', { bubbles: true }))
+    })
+  }
+  const status = () =>
+    [...host.querySelectorAll('.mb-avatar-pick__msg')].map((p) => p.textContent).join(' ')
+
+  it('con la cabeza del personaje lo explica, el botón abre el selector y no hay «Volver»', async () => {
+    await mount({ '/list-accounts': { body: accounts('google') } }, { avatar: HEAD })
+    expect(host.textContent).toContain(idS.noteHead)
+    expect(host.querySelector('.mb-pic--head img')?.getAttribute('src')).toBe(HEAD)
+    expect(button(idS.resetToCharacter)).toBeUndefined()
+    expect(fileInput().accept).toBe('image/png,image/jpeg,image/webp')
+    const opened = vi.fn()
+    fileInput().addEventListener('click', opened)
+    await act(async () =>
+      host.querySelector<HTMLButtonElement>('[aria-label="Cambiar tu imagen"]')!.click(),
+    )
+    expect(opened).toHaveBeenCalled()
+  })
+
+  it('una imagen válida se sube tal cual, refresca y avisa a la cabecera', async () => {
+    await mount(
+      { '/list-accounts': { body: accounts('google') }, '/api/cuenta/avatar': { body: {} } },
+      { avatar: HEAD },
+    )
+    const announced = vi.fn()
+    window.addEventListener(ACCOUNT_CHANGED_EVENT, announced)
+    const file = new File([new Uint8Array(10)], 'yo.png', { type: 'image/png' })
+    await pick(file)
+
+    const upload = calls.find((c) => c.path === '/api/cuenta/avatar')!
+    expect(upload.method).toBe('POST')
+    expect(upload.body).toBe(file)
+    expect(status()).toContain(idS.saved)
+    expect(refresh).toHaveBeenCalled()
+    expect(announced).toHaveBeenCalled()
+    window.removeEventListener(ACCOUNT_CHANGED_EVENT, announced)
+  })
+
+  it('un archivo de más de 2 MB o de otro tipo no sale al servidor y dice por qué', async () => {
+    await mount({ '/list-accounts': { body: accounts('google') } }, { avatar: HEAD })
+    await pick(new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'grande.png', { type: 'image/png' }))
+    expect(status()).toContain(idS.errors.too_large)
+    await pick(new File(['x'], 'yo.gif', { type: 'image/gif' }))
+    expect(status()).toContain(idS.errors.unsupported_type)
+    expect(calls.some((c) => c.path === '/api/cuenta/avatar')).toBe(false)
+    expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it('si el servidor no puede leer la imagen lo dice y no refresca', async () => {
+    await mount(
+      {
+        '/list-accounts': { body: accounts('google') },
+        '/api/cuenta/avatar': { status: 400, body: { error: 'invalid_image' } },
+      },
+      { avatar: HEAD },
+    )
+    await pick(new File(['no es png'], 'yo.png', { type: 'image/png' }))
+    expect(status()).toContain(idS.errors.invalid_image)
+    expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it('con una imagen subida, «Volver a mi personaje» la quita con DELETE', async () => {
+    await mount(
+      {
+        '/list-accounts': { body: accounts('google') },
+        '/api/cuenta/avatar': { status: 204 },
+      },
+      { avatar: '/api/cuenta/avatar?v=abc', avatarUploaded: true },
+    )
+    expect(host.textContent).toContain(idS.noteUploaded)
+    await act(async () => button(idS.resetToCharacter).click())
+    expect(calls.find((c) => c.path === '/api/cuenta/avatar')?.method).toBe('DELETE')
+    expect(refresh).toHaveBeenCalled()
+  })
+
+  it('sin personaje, el botón para quitarla dice «Quitar la imagen»', async () => {
+    await mount(
+      { '/list-accounts': { body: accounts('google') } },
+      { avatar: '/api/cuenta/avatar?v=abc', avatarUploaded: true, hasCharacter: false },
+    )
+    expect(button(idS.remove)).toBeDefined()
+    expect(button(idS.resetToCharacter)).toBeUndefined()
+  })
+})
+
 describe('nombre', () => {
   it('guarda el nombre recortado con update-user y avisa', async () => {
     await mount({ '/list-accounts': { body: accounts('credential') }, '/update-user': {} })
@@ -91,7 +187,9 @@ describe('nombre', () => {
       method: 'POST',
       body: { name: 'Mari' },
     })
-    expect(host.querySelector('[role="status"]')?.textContent).toContain(s.nameSaved)
+    expect(field(s.nameLabel).form!.querySelector('[role="status"]')?.textContent).toContain(
+      s.nameSaved,
+    )
     expect(refresh).toHaveBeenCalled()
   })
 

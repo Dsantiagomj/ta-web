@@ -2,6 +2,8 @@
 
 import { type ComponentType, useEffect, useState } from 'react'
 
+import { ACCOUNT_CHANGED_EVENT } from '@/lib/site/account-events'
+
 import { accountStrings as s } from './account-strings'
 import type { Member } from './AccountButton'
 
@@ -19,22 +21,27 @@ type Shown = { Button: ComponentType<{ member: Member }>; member: Member }
 export function AccountSlot({ mode }: { mode: 'beta' | 'on' }) {
   const [shown, setShown] = useState<Shown | null>(null)
 
-  // Sincroniza con el servidor, fuera de React: pide /api/me una vez al montar y, solo con
-  // sesión, el trozo del botón.
+  // Sincroniza con el servidor, fuera de React: pide /api/me al montar y, solo con sesión, el
+  // trozo del botón. /cuenta avisa con ACCOUNT_CHANGED_EVENT cuando cambia la imagen, y entonces
+  // se vuelve a pedir.
   useEffect(() => {
     let alive = true
-    fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' })
-      .then((response) => (response.ok ? response.json() : null))
-      .then(async (data: { signedIn?: unknown } | null) => {
-        if (!alive || data?.signedIn !== true) return
-        const loaded = await import('./AccountButton')
-        if (alive && loaded.isMember(data)) {
-          setShown({ Button: loaded.AccountButton, member: data })
-        }
-      })
-      .catch(() => {})
+    const load = () =>
+      fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' })
+        .then((response) => (response.ok ? response.json() : null))
+        .then(async (data: { signedIn?: unknown } | null) => {
+          if (!alive || data?.signedIn !== true) return
+          const loaded = await import('./AccountButton')
+          if (alive && loaded.isMember(data)) {
+            setShown({ Button: loaded.AccountButton, member: data })
+          }
+        })
+        .catch(() => {})
+    void load()
+    window.addEventListener(ACCOUNT_CHANGED_EVENT, load)
     return () => {
       alive = false
+      window.removeEventListener(ACCOUNT_CHANGED_EVENT, load)
     }
   }, [])
 
