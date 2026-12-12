@@ -1,7 +1,8 @@
 // La lista de la beta que se edita en el panel (colección «Testers de la beta»,
 // src/collections/BetaTesters.ts). El servidor la consulta en cada entrada, registro, sesión y
 // correo (beta.ts, social.ts, auth.ts), así que la guarda 30 segundos en memoria; guardar o
-// borrar en el panel la invalida en este proceso. Si la base falla, la lista se lee vacía:
+// borrar en el panel la invalida en este proceso (con varias instancias, las demás tardan hasta
+// esos 30 segundos). Si la base falla, la lista se lee vacía:
 // solo pasan los de `MEMBERS_BETA_EMAILS` (falla cerrada), y la siguiente consulta lo reintenta.
 import { sql } from '@payloadcms/db-postgres'
 
@@ -13,14 +14,23 @@ type Env = Record<string, string | undefined>
 export type BetaTesters = () => Promise<readonly string[]>
 
 const TTL_MS = 30_000
+/**
+ * Tras un cambio, nada se guarda durante este rato: la colección avisa dentro de la transacción
+ * de Payload, antes de confirmarla, y una lectura en ese hueco vería la lista vieja.
+ */
+const SETTLE_MS = 5_000
 
 // Compartido entre las instancias de Better Auth del proceso (y entre recargas en desarrollo):
 // lo sube la colección al guardar o borrar, y cada caché lo compara con el suyo.
-const shared = globalThis as unknown as { __taBetaTestersEpoch?: number }
+const shared = globalThis as unknown as {
+  __taBetaTestersEpoch?: number
+  __taBetaTestersChangedAt?: number
+}
 
-/** Lo llama la colección tras cada cambio: la siguiente consulta va a la base. */
+/** Lo llama la colección tras cada cambio: las consultas de los próximos segundos van a la base. */
 export function invalidateBetaTesters(): void {
   shared.__taBetaTestersEpoch = (shared.__taBetaTestersEpoch ?? 0) + 1
+  shared.__taBetaTestersChangedAt = Date.now()
 }
 
 export function betaTestersFrom(read: () => Promise<readonly string[]>): BetaTesters {
@@ -30,7 +40,8 @@ export function betaTestersFrom(read: () => Promise<readonly string[]>): BetaTes
     if (cached && cached.epoch === epoch && Date.now() - cached.at < TTL_MS) return cached.emails
     try {
       const emails = [...new Set((await read()).map(normalize).filter(Boolean))]
-      cached = { emails, at: Date.now(), epoch }
+      const settled = Date.now() - (shared.__taBetaTestersChangedAt ?? -Infinity) >= SETTLE_MS
+      cached = settled ? { emails, at: Date.now(), epoch } : undefined
       return emails
     } catch (error) {
       // Sin el correo de nadie: solo el fallo.
