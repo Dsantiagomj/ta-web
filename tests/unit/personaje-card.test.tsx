@@ -249,6 +249,31 @@ describe('PersonajeCard sin personaje creado (S3)', () => {
   })
 })
 
+describe('WelcomeEditor y el alta (ANA-1)', () => {
+  it('llegando de un alta con Discord cuenta signup_done una vez y quita `alta` de la URL', async () => {
+    const taTrack = vi.fn()
+    window.taTrack = taTrack
+    window.history.replaceState(null, '', '/cuenta/bienvenida?next=%2Fguias&alta=discord')
+    await act(async () =>
+      root.render(<WelcomeEditor initial={null} next="/guias" signup="discord" />),
+    )
+    await act(async () =>
+      root.render(<WelcomeEditor initial={null} next="/guias" signup="discord" />),
+    )
+    expect(taTrack.mock.calls).toEqual([['signup_done', { method: 'discord' }]])
+    expect(window.location.search).toBe('?next=%2Fguias')
+    delete window.taTrack
+  })
+
+  it('sin alta no cuenta nada', async () => {
+    const taTrack = vi.fn()
+    window.taTrack = taTrack
+    await act(async () => root.render(<WelcomeEditor initial={null} next="/guias" />))
+    expect(taTrack).not.toHaveBeenCalled()
+    delete window.taTrack
+  })
+})
+
 describe('WelcomeEditor (S3)', () => {
   const assign = vi.fn()
 

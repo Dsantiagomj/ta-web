@@ -55,6 +55,8 @@ interface ProvidersProps {
   termsHref: string | null
   /** Con qué se entró la última vez en este navegador; solo lo pasa la pantalla de entrar. */
   lastMethod?: LastMethod | null
+  /** Al pulsar un proveedor, antes de irse: el registro lo cuenta en Umami. */
+  onStart?: (provider: Provider) => void
 }
 
 /** «Continuar con Google» y «Continuar con Discord», solo los que el servidor tiene encendidos. */
@@ -64,6 +66,7 @@ export function Providers({
   privacyHref,
   termsHref,
   lastMethod = null,
+  onStart,
 }: ProvidersProps) {
   const [pending, setPending] = useState<Provider | null>(null)
   const [error, setError] = useState<string>()
@@ -73,6 +76,7 @@ export function Providers({
   async function go(provider: Provider) {
     setPending(provider)
     setError(undefined)
+    onStart?.(provider)
     const failure = await startSocial(provider, next)
     // Con éxito la página se va; si no, el botón vuelve y el error se dice.
     if (failure) {

@@ -86,7 +86,7 @@ describe('startSocial', () => {
     expect(JSON.parse(String(init.body))).toEqual({
       provider: 'google',
       callbackURL: '/premium',
-      newUserCallbackURL: '/cuenta/bienvenida?next=%2Fpremium',
+      newUserCallbackURL: '/cuenta/bienvenida?next=%2Fpremium&alta=google',
       errorCallbackURL: '/entrar?next=%2Fpremium',
     })
     expect(assign).toHaveBeenCalledWith('https://accounts.google.com/auth')

@@ -88,7 +88,10 @@ function browser(
     pushState: (_state: unknown, _unused: string, url?: string | URL | null) => go(url),
     replaceState: (_state: unknown, _unused: string, url?: string | URL | null) => go(url),
   }
-  const window = {
+  const window: {
+    addEventListener: (type: string, listener: () => void) => void
+    taTrack?: (name: string, data?: Record<string, unknown>) => void
+  } = {
     addEventListener: (type: string, listener: () => void) => {
       ;(listeners[type] ??= []).push(listener)
     },
@@ -131,6 +134,7 @@ function browser(
   const flush = () => timers.splice(0).forEach((callback) => callback())
   return {
     sent,
+    window,
     document,
     history,
     flush,
@@ -255,6 +259,38 @@ describe('umamiScript', () => {
     const script = umamiScript({ host: 'https://a.com/<x>', websiteId: WEBSITE })
     expect(script).not.toContain('<')
     expect(script).toContain('\\u003cx>')
+  })
+
+  it('window.taTrack manda un evento propio con su nombre y sus datos, en la ruta actual y sin cookies', () => {
+    const page = browser(config, 'https://torrentearcano.com/entrar/registro?next=%2F')
+    page.window.taTrack!('signup_done', { method: 'email' })
+
+    expect(page.sent).toHaveLength(1)
+    const [event] = page.sent
+    expect(event!.url).toBe(`${HOST}/api/send`)
+    expect(event!.init).toMatchObject({ method: 'POST', keepalive: true, credentials: 'omit' })
+    expect(event!.body).toEqual({
+      type: 'event',
+      payload: {
+        website: WEBSITE,
+        hostname: 'torrentearcano.com',
+        language: 'es-ES',
+        screen: '412x915',
+        title: 'Seis pies bajo tierra',
+        url: '/entrar/registro',
+        name: 'signup_done',
+        data: { method: 'email' },
+      },
+    })
+  })
+
+  it('un evento propio no cuenta como visita: la de la carga sigue saliendo una vez', () => {
+    const page = browser(config)
+    page.window.taTrack!('import_offered')
+    page.fire('load')
+    page.flush()
+
+    expect(page.sent.map((sent) => sent.body.payload.name)).toEqual(['import_offered', undefined])
   })
 
   it('pesa menos de 1 KB sin comprimir', () => {

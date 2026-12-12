@@ -1,6 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+
+import { track } from '@/lib/analytics/track'
+import type { SignupMethod } from '@/lib/members/client/character'
 
 import { CharacterForm, CharacterHead, draftOf, type Character } from './CharacterForm'
 import { personajeStrings as s } from './personaje-strings'
@@ -8,10 +11,31 @@ import { personajeStrings as s } from './personaje-strings'
 /**
  * La primera vez (S3): la vista previa del personaje, que cambia en vivo con el formulario, y
  * el formulario con «Crear personaje» y «Más tarde». Las dos acciones siguen a `next` con una
- * navegación completa, para que la cabecera pinte ya la cabeza del personaje.
+ * navegación completa, para que la cabecera pinte ya la cabeza del personaje. Con `signup`, la
+ * cuenta se acaba de crear con Google o Discord: se cuenta en Umami una vez y `alta` sale de la
+ * URL, para que recargar no la cuente otra vez (ANA-1).
  */
-export function WelcomeEditor({ initial, next }: { initial: Character | null; next: string }) {
+export function WelcomeEditor({
+  initial,
+  next,
+  signup = null,
+}: {
+  initial: Character | null
+  next: string
+  signup?: SignupMethod | null
+}) {
   const [draft, setDraft] = useState(() => draftOf(initial))
+  const counted = useRef(false)
+
+  // Sincroniza con Umami y con la barra de direcciones del navegador, una sola vez.
+  useEffect(() => {
+    if (!signup || counted.current) return
+    counted.current = true
+    track('signup_done', { method: signup })
+    const url = new URL(window.location.href)
+    url.searchParams.delete('alta')
+    window.history.replaceState(window.history.state, '', url.pathname + url.search)
+  }, [signup])
   const name = draft.name.trim()
 
   return (

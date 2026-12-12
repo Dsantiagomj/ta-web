@@ -7,7 +7,20 @@ export function hasCharacter(profiles: readonly { breedId: number | null }[]): b
   return profiles.some((profile) => profile.breedId !== null)
 }
 
-/** /cuenta/bienvenida con el destino al que seguir después (validado). */
-export function welcomeHref(next: string | null | undefined): string {
-  return `/cuenta/bienvenida?next=${encodeURIComponent(safeNextPath(next))}`
+/** Con qué se dio de alta una cuenta que llega de Google o Discord (ANA-1). */
+export type SignupMethod = 'google' | 'discord'
+
+/**
+ * /cuenta/bienvenida con el destino al que seguir después (validado). Con `alta`, la cuenta se
+ * acaba de crear con ese proveedor y la bienvenida lo cuenta en Umami.
+ */
+export function welcomeHref(next: string | null | undefined, alta?: SignupMethod): string {
+  const href = `/cuenta/bienvenida?next=${encodeURIComponent(safeNextPath(next))}`
+  return alta ? `${href}&alta=${alta}` : href
+}
+
+/** El `?alta=` de la URL, solo si es un proveedor conocido; cualquier otra cosa es nada. */
+export function signupMethod(raw: string | string[] | null | undefined): SignupMethod | null {
+  const value = Array.isArray(raw) ? raw[0] : raw
+  return value === 'google' || value === 'discord' ? value : null
 }

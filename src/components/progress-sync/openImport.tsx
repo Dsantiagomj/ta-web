@@ -5,6 +5,7 @@
 // guías van al borde de los 150 KB), así que lo pinta quien lo pidió con `show`.
 import type { ReactNode } from 'react'
 
+import { track } from '@/lib/analytics/track'
 import { posterPct } from '@/lib/checklists/poster-progress'
 import { readQueue, writeState, type SyncStorage } from '@/lib/progress-sync/queue'
 import {
@@ -47,6 +48,7 @@ export async function openImport({ storage, profile, findings, onSync, show }: O
   }
 
   let total = 0
+  let chosen = 0
   let ticker: ReturnType<typeof setInterval> | undefined
   const render = (phase: ImportPhase, ratio = 0) =>
     show(
@@ -73,6 +75,7 @@ export async function openImport({ storage, profile, findings, onSync, show }: O
     )
     const result: ImportResult = await finishImport(storage as Storage & SyncStorage, target)
     clearInterval(ticker)
+    if (result === 'ok') track('import_done', { rows: chosen })
     render(result === 'ok' ? 'done' : result === 'session' ? 'session' : 'failed', 1)
     onSync(target)
   }
@@ -80,6 +83,7 @@ export async function openImport({ storage, profile, findings, onSync, show }: O
   function confirm(ids: string[]) {
     const entries = selectedEntries(rows, ids)
     total = entries.length
+    chosen = ids.length
     const leftOut = rows.some((row) => !ids.includes(row.id))
     beginImport(storage as Storage & SyncStorage, profile?.id, entries, syncOf(), leftOut)
     void upload()
@@ -104,5 +108,6 @@ export async function openImport({ storage, profile, findings, onSync, show }: O
     setTimeout(close, TOAST_MS)
   }
 
+  track('import_offered', { rows: rows.length })
   render('choose')
 }

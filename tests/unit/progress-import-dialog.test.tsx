@@ -128,6 +128,34 @@ describe('el diálogo de importar', () => {
     expect(button('Importar lo seleccionado').disabled).toBe(true)
   })
 
+  it('cuenta en Umami que se ofreció y, al confirmar y subir, que se importó', async () => {
+    const taTrack = vi.fn()
+    window.taTrack = taTrack
+    const synced = await open()
+    const rows = checks().length
+    expect(rows).toBeGreaterThan(0)
+    expect(taTrack.mock.calls).toEqual([['import_offered', { rows }]])
+    await act(async () => button('Importar lo seleccionado').click())
+    await settle()
+    expect(taTrack.mock.calls).toEqual([
+      ['import_offered', { rows }],
+      ['import_done', { rows }],
+    ])
+    synced[0]!.stop()
+    delete window.taTrack
+  })
+
+  it('«No importar» no cuenta como importado', async () => {
+    const taTrack = vi.fn()
+    window.taTrack = taTrack
+    const synced = await open()
+    await act(async () => button('No importar').click())
+    await settle()
+    expect(taTrack.mock.calls.map(([name]) => name)).toEqual(['import_offered'])
+    synced[0]!.stop()
+    delete window.taTrack
+  })
+
   it('«No importar» no sube nada, no toca lo del navegador y lo dice', async () => {
     const synced = await open()
     await act(async () => button('No importar').click())

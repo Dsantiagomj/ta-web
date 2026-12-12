@@ -34,10 +34,11 @@ export function umamiConfig(env: Env): UmamiConfig | null {
  * del App Router (pushState, replaceState y la vuelta atrás), una vez por ruta. Manda solo
  * la ruta, sin consulta ni ancla, y sin cookies (credentials: 'omit'). Espera 300 ms tras
  * cada cambio para leer el título de la página nueva, como el script de Umami. Un fallo de
- * red se ignora.
+ * red se ignora. También deja `window.taTrack(nombre, datos)` para los eventos propios
+ * (ANA-1); se llama siempre a través de `track` (src/lib/analytics/track.ts).
  */
 export function umamiScript(config: UmamiConfig): string {
   // JSON sin «<»: un valor nunca puede cerrar la etiqueta <script>.
   const data = JSON.stringify({ h: config.host, w: config.websiteId }).replace(/</g, '\\u003c')
-  return `(function(c){var d=document,l=location,h=history,r=d.referrer,last,ready;function check(){var u=l.pathname,from;if(!ready||u===last)return;if(last)r=l.origin+last;from=r;last=u;setTimeout(function(){fetch(c.h+'/api/send',{method:'POST',keepalive:true,credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'event',payload:{website:c.w,hostname:l.hostname,language:navigator.language,referrer:from,screen:screen.width+'x'+screen.height,title:d.title,url:u}})}).catch(function(){})},300)}['pushState','replaceState'].forEach(function(k){var f=h[k];h[k]=function(){var x=f.apply(this,arguments);check();return x}});addEventListener('popstate',check);addEventListener('load',function(){ready=1;check()})})(${data});`
+  return `(function(c){var d=document,l=location,h=history,r=d.referrer,last,ready;function send(p){p.website=c.w;p.hostname=l.hostname;p.language=navigator.language;p.screen=screen.width+'x'+screen.height;p.title=d.title;fetch(c.h+'/api/send',{method:'POST',keepalive:true,credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'event',payload:p})}).catch(function(){})}function check(){var u=l.pathname,from;if(!ready||u===last)return;if(last)r=l.origin+last;from=r;last=u;setTimeout(function(){send({referrer:from,url:u})},300)}window.taTrack=function(n,x){send({url:l.pathname,name:n,data:x})};['pushState','replaceState'].forEach(function(k){var f=h[k];h[k]=function(){var x=f.apply(this,arguments);check();return x}});addEventListener('popstate',check);addEventListener('load',function(){ready=1;check()})})(${data});`
 }
