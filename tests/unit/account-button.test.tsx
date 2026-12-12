@@ -130,27 +130,13 @@ describe('AccountButton', () => {
     }
   })
 
-  it('Apariencia: marca el modo y el tema de la página y los cambia al elegir otro', async () => {
-    document.documentElement.setAttribute('data-mode', 'dark')
-    document.documentElement.setAttribute('data-theme', 'amakna')
+  it('sin Apariencia: con sesión vive en Mi cuenta, y el menú solo deja Mi cuenta y Cerrar sesión', async () => {
     await mount(member({ profiles: [kiwi] }))
     await act(async () => trigger()!.click())
-    const radio = (name: string) =>
-      [...menu()!.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find(
-        (input) =>
-          input.getAttribute('aria-label') === name || input.labels?.[0]?.textContent === name,
-      )!
-    expect(radio('Oscuro').checked).toBe(true)
-    expect(radio('Amakna').checked).toBe(true)
-
-    await act(async () => radio('Claro').click())
-    expect(document.documentElement.getAttribute('data-mode')).toBe('light')
-    expect(document.cookie).toContain('ta-mode=light')
-    expect(radio('Claro').checked).toBe(true)
-
-    await act(async () => radio('Bonta').click())
-    expect(document.documentElement.getAttribute('data-theme')).toBe('bonta')
-    expect(radio('Bonta').checked).toBe(true)
+    expect(menu()!.textContent).not.toContain('Apariencia')
+    expect(menu()!.querySelector('input[type="radio"]')).toBeNull()
+    const rows = [...menu()!.querySelectorAll('.acct-menu__row')].map((row) => row.textContent)
+    expect(rows).toEqual(['Mi cuenta', 'Cerrar sesión'])
   })
 
   it('un clic fuera cierra el menú', async () => {
