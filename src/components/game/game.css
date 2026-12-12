@@ -1925,3 +1925,32 @@ ul.needs__notes {
     display: none;
   }
 }
+
+/* El cascarón de los comentarios de una guía de misión (DESIGN.md, Quest comments): lo único
+   que viaja con la guía. Lo demás está en comments.css, que llega con la isla. */
+
+.cmts {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.cmts__title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cmts__sub {
+  margin: 0.25rem 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+/* Sitio para la puerta o el compositor y el primer comentario: sin él, la isla empujaría lo
+   que hay debajo al llegar. */
+.cmts__mount {
+  min-height: 12rem;
+}
