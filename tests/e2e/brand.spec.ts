@@ -72,7 +72,7 @@ test.describe('marca', () => {
   test('en un móvil el emblema mide 30px', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
-    const emblem = page.getByRole('banner').locator('svg[data-variant="full"]')
+    const emblem = page.getByRole('banner').locator('.lockup svg[data-variant="full"]')
     expect(await emblem.boundingBox()).toMatchObject({ width: 30, height: 30 })
   })
 

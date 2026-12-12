@@ -64,7 +64,7 @@ export const siteShellStrings = {
    * Lo que sigue a «Buscar» en la píldora de la cabecera: se ve, pero no entra en su nombre
    * accesible (aria-hidden), que sigue siendo «Buscar Ctrl K».
    */
-  searchPillHint: ' misiones, logros, Dofus…',
+  searchPillHint: ' misiones, logros, Dofus',
   searchShortcut: 'Ctrl K',
   searchLabel: 'Buscar (Ctrl K)',
   /** Lo que lee un lector de pantalla tras un enlace que se abre en otra pestaña. */

@@ -584,7 +584,9 @@ export function SiteHeader({
               <SearchIcon />
               <span>
                 {s.search}
-                <span aria-hidden="true">{s.searchPillHint}</span>
+                <span className="spill__hint" aria-hidden="true">
+                  {s.searchPillHint}
+                </span>
               </span>
               <kbd>{s.searchShortcut}</kbd>
             </button>

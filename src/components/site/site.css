@@ -94,7 +94,8 @@ html {
 /* Desde 768px entra la píldora. --hdr-side es lo que mide el lado más ancho, medido en el
    navegador con las cuentas encendidas: de 768 a 1199px, las acciones (11,3rem: «Apariencia»,
    «Entrar» y el menú; el logo mide 7,6rem); desde 1200px, el logo y el menú (23,8rem; las
-   acciones, 8,2rem). Cada valor lleva unos 0,5rem de holgura para el texto más ancho de Linux.
+   acciones, 8,2rem). Cada valor lleva un poco de holgura; desde 1200px, la justa para que a
+   1440px la pista quepa entera en la píldora.
    Con él, la píldora mide lo que cabe sin pisarlo, entre 20 y 30rem (100cqw es el ancho útil
    de la barra). */
 @media (min-width: 48rem) {
@@ -115,7 +116,7 @@ html {
 
 @media (min-width: 75rem) {
   .site-hdr__in {
-    --hdr-side: 24.5rem;
+    --hdr-side: 24rem;
   }
 }
 
@@ -195,8 +196,20 @@ html {
   flex: 1;
   overflow: hidden;
   text-align: left;
-  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* La píldora mide lo que cabe centrado, así que su texto nunca se corta: si la pista no cabe
+   entera junto a «Ctrl K», se va y queda «Buscar». La consulta mide la caja sin el relleno:
+   la pista entera pide 21,2rem de caja (15,5rem de texto junto a la lupa y «Ctrl K»). */
+.spill {
+  container-type: inline-size;
+}
+
+@container (width < 21.5rem) {
+  .spill__hint {
+    display: none;
+  }
 }
 
 .site-hdr .spill kbd {
