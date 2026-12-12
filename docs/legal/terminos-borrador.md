@@ -1,10 +1,10 @@
 # Terms of use (accounts): draft for Torre and Daniel
 
-**Status: published on 2026-12-12.** Checked against the code on 2026-12-12. Not legal advice. A quick check by the gestor is recommended (T0.2), and a lawyer's review if the business grows.
+**Status: published on 2026-12-12. The quest-comments clauses (section 5, task CMT-5) are not published yet: publish them together with the privacy policy when comments go live.** Checked against the code on 2026-12-12. Not legal advice. A quick check by the gestor is recommended (T0.2), and a lawyer's review if the business grows.
 
 Task LEGAL-2 of `cuentas-premium`. Target: the Payload page with slug `terminos`, which the sign-up acceptance line (LEGAL-3) links to. It points to the privacy policy page, slug `politica-de-privacidad` (LEGAL-1). Everything below the horizontal rule is the page copy, in Spanish. Publish it together with the privacy policy and the cookie policy (`politica-de-cookies-borrador.md`) before accounts open to testers (beta gate). Once a published page has the slug `terminos`, the sign-in and sign-up screens link «los términos» to it on their own (`signUpLegalLinks` in `src/components/site/nav.ts`); until then that text has no link. The footer lists only the legal notice, cookies and privacy; adding the terms there is a small code change.
 
-Premium and payments are on hold since 2026-12-11, so this version covers the site and member accounts only. The subscription draft (Premium, renewal, withdrawal, refunds) is kept in `terminos-suscripcion-borrador.md` and comes back when the hold lifts. Quest comments (Wave E) will need user-content clauses (task CMT-5).
+Premium and payments are on hold since 2026-12-11, so this version covers the site and member accounts only. The subscription draft (Premium, renewal, withdrawal, refunds) is kept in `terminos-suscripcion-borrador.md` and comes back when the hold lifts. Quest comments (Wave E) add section 5 and touch sections 2, 6 and 9 (task CMT-5). Sections from 5 on shift by one; nothing links to section numbers.
 
 ## Note for Torre
 
@@ -43,7 +43,7 @@ Estas condiciones regulan el uso de torrentearcano.com y de las cuentas de miemb
 Torrente Arcano es un sitio de guías de Dofus en español, hecho por Torre y por quienes lo ayudan.
 
 - **Gratis, sin cuenta:** las guías, las checklists y el resto del contenido público.
-- **Con cuenta (gratis):** guardar tu progreso en la nube, sincronizarlo entre dispositivos y ponerle nombre a tu personaje.
+- **Con cuenta (gratis):** guardar tu progreso en la nube, sincronizarlo entre dispositivos, ponerle nombre a tu personaje y comentar en las guías.
 
 **Sitio no oficial.** Torrente Arcano no está afiliado a Ankama ni lo respalda. Dofus es una marca de Ankama. Los nombres, las imágenes y los datos del juego pertenecen a sus dueños y se usan para explicar el juego.
 
@@ -63,51 +63,65 @@ Puedes usar el sitio para tu propio uso personal. No puedes:
 - crear cuentas falsas o en masa, ni eludir los límites de uso;
 - usar el sitio para algo ilegal ni para molestar a otras personas.
 
-## 5. Contenido y propiedad intelectual
+## 5. Comentarios
+
+Puedes comentar en las guías con tu cuenta. Los comentarios son públicos y se muestran con el nombre de tu personaje principal (ver la [política de privacidad](/politica-de-privacidad)).
+
+- **Eres responsable de lo que escribes.** Escribe sobre la guía y el juego, con respeto.
+- **No se permite:** insultar, acosar o amenazar; el contenido sexual, violento o que discrimine; el spam y la publicidad; los enlaces a trampas, bots o venta de cuentas u objetos; los datos personales de otras personas; hacerse pasar por otra persona; y cualquier contenido ilegal o que infrinja derechos de otros.
+- **Límites.** Un comentario tiene un máximo de 1000 caracteres de texto. Puedes publicar hasta 5 por hora. Puedes editar un comentario durante 15 minutos después de publicarlo y borrarlo cuando quieras.
+- **Reportes.** Si un comentario incumple estas normas, usa «Reportar». Si crees que es ilegal, también puedes escribirnos a torrentearcano@gmail.com.
+- **Moderación.** Los comentarios se publican al momento y se revisan después. Cuando un comentario recibe tres reportes se oculta hasta que un moderador lo revisa. Los moderadores pueden ocultar o borrar comentarios que incumplan estas normas y bloquear la cuenta que los escribe para que no pueda volver a comentar.
+- **Si no estás de acuerdo** con que ocultemos o borremos un comentario tuyo, o con un bloqueo, escríbenos y lo revisaremos.
+
+## 6. Contenido y propiedad intelectual
 
 - Las guías, textos, ilustraciones propias, estructura y diseño del sitio son de Torre y de sus autores. Puedes consultarlas y enlazarlas. No puedes copiarlas ni redistribuirlas sin permiso por escrito, salvo citas breves con enlace al sitio.
 - Lo que tú guardas en tu cuenta (tu progreso y el nombre de tu personaje) es tuyo. Nos das permiso para guardarlo y mostrártelo, solo para dar el servicio.
+- Tus comentarios también son tuyos. Al publicarlos nos das permiso, gratis y sin exclusiva, para guardarlos y mostrarlos en el sitio mientras no los borres.
 - Los elementos de Dofus pertenecen a Ankama, como dice el apartado 2.
 
-## 6. Disponibilidad del servicio
+## 7. Disponibilidad del servicio
 
 Hacemos lo posible por tener el sitio siempre disponible, pero no garantizamos que funcione sin interrupciones ni errores. Puede haber paradas por mantenimiento, fallos de proveedores o causas ajenas a nosotros. Las guías se basan en el juego, que cambia: pueden quedar desactualizadas, y no garantizamos que sean exactas en todo momento.
 
-## 7. Cambios en el servicio
+## 8. Cambios en el servicio
 
 Podemos añadir, cambiar o quitar funciones. Si un cambio afecta a lo que guardas en tu cuenta, te avisaremos antes.
 
-## 8. Terminar tu cuenta
+## 9. Terminar tu cuenta
 
 **Por ti.** Puedes cerrar tu cuenta cuando quieras, desde la sección Privacidad de tu cuenta o escribiéndonos. Tus datos se tratan según la [política de privacidad](/politica-de-privacidad): los borramos en los plazos que ahí se indican.
 
 **Por nosotros.** Podemos suspender o cerrar una cuenta si:
 
-- incumples estas condiciones (apartados 3 y 4);
+- incumples estas condiciones (apartados 3, 4 y 5);
 - hay un uso que daña el sitio, a otras personas o a nuestros proveedores;
 - vemos señales de fraude;
 - hay una obligación legal que nos obliga a hacerlo.
 
+Si el problema son solo tus comentarios, podemos bloquearte para comentar sin cerrar la cuenta.
+
 Antes de cerrar, te avisaremos por correo y te daremos la oportunidad de responder, salvo que haya un riesgo para el sitio o para otras personas.
 
-## 9. Tus datos
+## 10. Tus datos
 
 Cómo tratamos tus datos está en la [política de privacidad](/politica-de-privacidad). Allí puedes ver qué guardamos, con quién lo compartimos, cuánto tiempo y cómo ejercer tus derechos.
 
-## 10. Responsabilidad
+## 11. Responsabilidad
 
 El sitio se ofrece como es: guías de ayuda para un juego, sin garantía de resultados dentro de él. En lo que permite la ley, no respondemos de daños indirectos ni de pérdidas de ganancias o de datos.
 
 Esto **no limita** los derechos que la ley te da como consumidor, ni nuestra responsabilidad por dolo, por negligencia grave o por lo que la ley no permita limitar.
 
-## 11. Cambios en estos términos
+## 12. Cambios en estos términos
 
 Si cambiamos algo importante, te lo avisaremos en el sitio o por correo, con **15 días** de antelación cuando sea posible, antes de que el cambio se aplique. Si no estás de acuerdo, puedes cerrar tu cuenta antes de esa fecha. Si sigues usando el sitio después, entendemos que aceptas el cambio. La fecha de arriba indica la última revisión.
 
-## 12. Ley aplicable y jurisdicción
+## 13. Ley aplicable y jurisdicción
 
 Estas condiciones se rigen por la ley española. Si eres consumidor, puedes acudir a los juzgados y tribunales de tu domicilio, y mantienes los derechos que te dé la ley de tu país de residencia. Antes de ir a juicio, escríbenos a torrentearcano@gmail.com: casi siempre se resuelve hablando.
 
-## 13. Contacto
+## 14. Contacto
 
 Para dudas o reclamaciones: torrentearcano@gmail.com.

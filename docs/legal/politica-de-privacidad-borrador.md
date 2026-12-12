@@ -1,6 +1,6 @@
 # Privacy policy: draft for Torre
 
-**Status: published on 2026-12-12.** Torre approved the first version on 2026-12-10. On 2026-12-12 it was cut down to the site and member accounts, because Premium and payments are on hold since 2026-12-11, and checked again against the code. A quick check by the gestor is still recommended (T0.2). It is written from what the code does today (AGENTS.md, `docs/legacy/security.md`, `src/lib/members/`, `src/lib/monitoring/`, `src/lib/analytics/`). It is not legal advice.
+**Status: published on 2026-12-12. The quest-comments clauses (task CMT-5) are not published yet: publish them together with the terms when comments go live.** Torre approved the first version on 2026-12-10. On 2026-12-12 it was cut down to the site and member accounts, because Premium and payments are on hold since 2026-12-11, and checked again against the code. A quick check by the gestor is still recommended (T0.2). It is written from what the code does today (AGENTS.md, `docs/legacy/security.md`, `src/lib/members/`, `src/lib/monitoring/`, `src/lib/analytics/`). It is not legal advice.
 
 Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-de-privacidad`. Publish it together with the terms (`terminos-borrador.md`, slug `terminos`) before beta testers give us their email, and before publishing the Google OAuth consent screen. Everything below the horizontal rule is the page copy, in Spanish.
 
@@ -20,6 +20,16 @@ Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-
 | Minors | «Not aimed at minors» | Minimum age 14 to create an account |
 | Admin panel | Same | Same |
 | Sentry | «No visitor data» | Kept, and now says what is dropped |
+
+### Quest comments (CMT-5)
+
+Added for Wave E (quest comments, D-16). Grounded in `src/lib/comments/` and the `member_comment*` tables:
+
+- **Data:** the comment text, its guide, dates and status (published or hidden); the reports a member files (comment, reason, date); the block a moderator puts on an account.
+- **Public:** comments are public. They show the name of the member's main character and its class image, or the account name when there is no character. That account name can come from Google or Discord, so the text says so.
+- **Moderation:** after publication. Three reports hide a comment until a moderator reviews it. Moderators are panel users with the «Moderar comentarios» permission, plus admins.
+- **Retention:** deletes are real deletes. A comment goes when its author or a moderator deletes it, or when the account is deleted. Reports go with the comment or with the reporter's account. A block lasts while the account exists; there is no unblock in the panel yet.
+- **Export:** the account export includes comments and the reports the member filed.
 
 ### Published values
 
@@ -94,10 +104,19 @@ Guardamos en nuestra base de datos:
 | Contadores de límite de uso (IP y ruta, o una huella cifrada de tu correo) | Frenar el abuso del registro y de los correos |
 | Personajes: nombre y, si los eliges, clase, sexo y servidor | Organizar tu progreso |
 | Progreso: misiones, pasos, objetos y almas, con la fecha de cada cambio | Sincronizar tus checklists entre dispositivos |
+| Comentarios: el texto, la guía en la que lo escribes, la fecha de publicación y de edición, y si está publicado u oculto | Publicarlos en la guía |
+| Reportes que haces de un comentario: cuál, el motivo y la fecha | Moderar los comentarios |
+| Bloqueo para comentar, si un moderador lo decide | Impedir que vuelvas a comentar |
+
+### Si comentas en una guía
+
+Los comentarios son **públicos**: cualquiera puede leerlos, también sin cuenta. Junto a cada comentario mostramos el nombre de tu personaje principal y la imagen de su clase. Si no tienes personaje, mostramos el nombre de tu cuenta, que puede venir de Google o Discord si entraste con ellos. No mostramos nunca tu correo.
+
+Los moderadores ven los comentarios, el nombre con el que se publican y los reportes que reciben, sin saber quién hizo cada reporte. Tres reportes ocultan un comentario hasta que un moderador lo revisa. No escribas en un comentario datos personales tuyos ni de otras personas.
 
 ### Panel de administración
 
-Quienes editan el contenido tienen un usuario con nombre, correo y clave cifrada. Es un acceso aparte del de los miembros.
+Quienes editan el contenido tienen un usuario con nombre, correo y clave cifrada. Es un acceso aparte del de los miembros. Los moderadores de comentarios son usuarios del panel con ese permiso.
 
 ### Errores técnicos
 
@@ -109,6 +128,8 @@ Usamos Sentry para saber cuándo falla algo en el servidor. Configuramos Sentry 
 |---|---|
 | Crear y mantener tu cuenta, sincronizar tu progreso, enviarte correos de verificación y de recuperación | Ejecución del servicio que pides (art. 6.1.b) |
 | Seguridad: límites de uso, protección contra bots, registro de sesiones, detección de errores | Interés legítimo en proteger el sitio y las cuentas (art. 6.1.f) |
+| Publicar tus comentarios en la guía | Ejecución del servicio que pides (art. 6.1.b) |
+| Moderar los comentarios: revisar reportes, ocultar o borrar comentarios y bloquear cuentas | Interés legítimo en mantener un sitio respetuoso y libre de abusos (art. 6.1.f) |
 | Estadísticas de visitas y de uso sin cookies | Interés legítimo en saber qué páginas sirven (art. 6.1.f) |
 | Cargar el reproductor de YouTube | Tu consentimiento al pulsar reproducir (art. 6.1.a) |
 | Entrar con Google o Discord | Tu consentimiento al elegir ese método (art. 6.1.a) |
@@ -139,6 +160,9 @@ Nuestros servidores en Railway están en Estados Unidos, y varios proveedores (C
 | Dato | Plazo |
 |---|---|
 | Datos de la cuenta, personajes, imagen y progreso | Mientras tengas la cuenta. Si la borras, se borran en ese momento |
+| Comentarios | Hasta que los borres tú o un moderador, o borres tu cuenta |
+| Reportes que haces | Hasta que se borra el comentario reportado o tu cuenta |
+| Bloqueo para comentar | Mientras exista tu cuenta |
 | Sesiones | Hasta que cierras sesión o caducan (30 días desde tu último uso) |
 | Códigos de verificación y recuperación | Hasta que caducan o se usan |
 | Contadores de límite de uso | Se reinician al terminar su ventana de tiempo, que dura de minutos a horas |
