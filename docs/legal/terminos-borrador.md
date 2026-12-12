@@ -1,20 +1,18 @@
 # Terms of use (accounts): draft for Torre and Daniel
 
-**Status: ready to publish.** Checked against the code on 2026-12-12. Not legal advice. A quick check by the gestor is recommended (T0.2), and a lawyer's review if the business grows. Torre fills the bracketed placeholders with his own data when he pastes the text into the page; they stay bracketed here because they are personal data that does not belong in the repository.
+**Status: published on 2026-12-12.** Checked against the code on 2026-12-12. Not legal advice. A quick check by the gestor is recommended (T0.2), and a lawyer's review if the business grows.
 
-Task LEGAL-2 of `cuentas-premium`. Target: the Payload page with slug `terminos`, which the sign-up acceptance line (LEGAL-3) links to. It points to the privacy policy page, slug `politica-de-privacidad` (LEGAL-1). Everything below the horizontal rule is the page copy, in Spanish. Publish it together with the privacy policy and the cookie policy changes (`politica-de-cookies-cambios.md`) before accounts open to testers (beta gate). Once a published page has the slug `terminos`, the sign-in and sign-up screens link «los términos» to it on their own (`signUpLegalLinks` in `src/components/site/nav.ts`); until then that text has no link. The footer lists only the legal notice, cookies and privacy; adding the terms there is a small code change.
+Task LEGAL-2 of `cuentas-premium`. Target: the Payload page with slug `terminos`, which the sign-up acceptance line (LEGAL-3) links to. It points to the privacy policy page, slug `politica-de-privacidad` (LEGAL-1). Everything below the horizontal rule is the page copy, in Spanish. Publish it together with the privacy policy and the cookie policy (`politica-de-cookies-borrador.md`) before accounts open to testers (beta gate). Once a published page has the slug `terminos`, the sign-in and sign-up screens link «los términos» to it on their own (`signUpLegalLinks` in `src/components/site/nav.ts`); until then that text has no link. The footer lists only the legal notice, cookies and privacy; adding the terms there is a small code change.
 
 Premium and payments are on hold since 2026-12-11, so this version covers the site and member accounts only. The subscription draft (Premium, renewal, withdrawal, refunds) is kept in `terminos-suscripcion-borrador.md` and comes back when the hold lifts. Quest comments (Wave E) will need user-content clauses (task CMT-5).
 
 ## Note for Torre
 
-### Placeholders to fill
+### Published values
 
-- [ ] `[NOMBRE O RAZÓN SOCIAL DE TORRE]` and `[NIF/NIE]` (same values as the privacy policy)
-- [ ] `[DIRECCIÓN POSTAL]`
-- [ ] `[CORREO DE CONTACTO]`
-- [ ] `[FECHA DE PUBLICACIÓN]`
-- [ ] The notice period for changes to the terms: `[15 días]`
+Published on 2026-12-12 by Daniel's session, with the contact address torrentearcano@gmail.com and Torre's full name as controller (taken from his panel account; it stays as `[NOMBRE DE TORRE]` here because the repository is public). No NIF or postal address is published, as on the earlier legal pages.
+
+The notice period for changes to the terms is 15 days.
 
 ### Open decisions (none blocks publishing)
 
@@ -30,15 +28,14 @@ Premium and payments are on hold since 2026-12-11, so this version covers the si
 
 # Términos de uso
 
-**Última actualización: [FECHA DE PUBLICACIÓN]**
+**Última actualización: 12 de diciembre de 2026**
 
 Estas condiciones regulan el uso de torrentearcano.com y de las cuentas de miembro. Están escritas para que se entiendan sin conocimientos legales. Al crear una cuenta, también si entras con Google o Discord, aceptas estas condiciones. Si solo lees las guías, no necesitas aceptar nada.
 
 ## 1. Quién está detrás del sitio
 
-- **Titular:** [NOMBRE O RAZÓN SOCIAL DE TORRE], con NIF/NIE [NIF/NIE].
-- **Dirección:** [DIRECCIÓN POSTAL].
-- **Contacto:** [CORREO DE CONTACTO].
+- **Titular:** [NOMBRE DE TORRE] (Torrente Arcano).
+- **Contacto:** torrentearcano@gmail.com.
 - **Sitio:** torrentearcano.com.
 
 ## 2. Qué es Torrente Arcano
@@ -105,12 +102,12 @@ Esto **no limita** los derechos que la ley te da como consumidor, ni nuestra res
 
 ## 11. Cambios en estos términos
 
-Si cambiamos algo importante, te lo avisaremos en el sitio o por correo, con **[15 días]** de antelación cuando sea posible, antes de que el cambio se aplique. Si no estás de acuerdo, puedes cerrar tu cuenta antes de esa fecha. Si sigues usando el sitio después, entendemos que aceptas el cambio. La fecha de arriba indica la última revisión.
+Si cambiamos algo importante, te lo avisaremos en el sitio o por correo, con **15 días** de antelación cuando sea posible, antes de que el cambio se aplique. Si no estás de acuerdo, puedes cerrar tu cuenta antes de esa fecha. Si sigues usando el sitio después, entendemos que aceptas el cambio. La fecha de arriba indica la última revisión.
 
 ## 12. Ley aplicable y jurisdicción
 
-Estas condiciones se rigen por la ley española. Si eres consumidor, puedes acudir a los juzgados y tribunales de tu domicilio, y mantienes los derechos que te dé la ley de tu país de residencia. Antes de ir a juicio, escríbenos a [CORREO DE CONTACTO]: casi siempre se resuelve hablando.
+Estas condiciones se rigen por la ley española. Si eres consumidor, puedes acudir a los juzgados y tribunales de tu domicilio, y mantienes los derechos que te dé la ley de tu país de residencia. Antes de ir a juicio, escríbenos a torrentearcano@gmail.com: casi siempre se resuelve hablando.
 
 ## 13. Contacto
 
-Para dudas o reclamaciones: [CORREO DE CONTACTO].
+Para dudas o reclamaciones: torrentearcano@gmail.com.
