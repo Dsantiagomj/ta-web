@@ -367,9 +367,9 @@
   opacity: 0;
   transform: translateY(-0.375rem) scale(0.97);
   transition:
-    opacity 150ms var(--ease-in),
-    transform 150ms var(--ease-in),
-    visibility 150ms;
+    opacity var(--duration-fast) var(--ease-in),
+    transform var(--duration-fast) var(--ease-in),
+    visibility var(--duration-fast);
 }
 
 .cmt-menu[data-open] .cmt-menu__list {
