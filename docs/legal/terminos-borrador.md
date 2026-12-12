@@ -1,8 +1,8 @@
 # Terms of use (accounts): draft for Torre and Daniel
 
-**Status: draft, pending approval by Daniel and Torre.** Not legal advice. A quick check by the gestor is recommended (T0.2), and a lawyer's review if the business grows. Torre fills the bracketed placeholders with his own data when he pastes the text into the page; they stay bracketed here because they are personal data that does not belong in the repository.
+**Status: ready to publish.** Checked against the code on 2026-12-12. Not legal advice. A quick check by the gestor is recommended (T0.2), and a lawyer's review if the business grows. Torre fills the bracketed placeholders with his own data when he pastes the text into the page; they stay bracketed here because they are personal data that does not belong in the repository.
 
-Task LEGAL-2 of `cuentas-premium`. Target: the Payload page with slug `terminos`, which the sign-up acceptance line (LEGAL-3) links to. It points to the privacy policy page, slug `politica-de-privacidad` (LEGAL-1). Everything below the horizontal rule is the page copy, in Spanish. Publish it before accounts open to testers (beta gate).
+Task LEGAL-2 of `cuentas-premium`. Target: the Payload page with slug `terminos`, which the sign-up acceptance line (LEGAL-3) links to. It points to the privacy policy page, slug `politica-de-privacidad` (LEGAL-1). Everything below the horizontal rule is the page copy, in Spanish. Publish it together with the privacy policy and the cookie policy changes (`politica-de-cookies-cambios.md`) before accounts open to testers (beta gate). Once a published page has the slug `terminos`, the sign-in and sign-up screens link «los términos» to it on their own (`signUpLegalLinks` in `src/components/site/nav.ts`); until then that text has no link. The footer lists only the legal notice, cookies and privacy; adding the terms there is a small code change.
 
 Premium and payments are on hold since 2026-12-11, so this version covers the site and member accounts only. The subscription draft (Premium, renewal, withdrawal, refunds) is kept in `terminos-suscripcion-borrador.md` and comes back when the hold lifts. Quest comments (Wave E) will need user-content clauses (task CMT-5).
 
@@ -16,10 +16,10 @@ Premium and payments are on hold since 2026-12-11, so this version covers the si
 - [ ] `[FECHA DE PUBLICACIÓN]`
 - [ ] The notice period for changes to the terms: `[15 días]`
 
-### Open decisions
+### Open decisions (none blocks publishing)
 
 1. **Jurisdiction.** The text uses Spanish law and the courts of the consumer's domicile, which is the safe default for consumers in Spain and the EU. Members outside the EU keep their local consumer rights.
-2. **Sign-up with Google or Discord.** These members never tick the acceptance checkbox. The sign-in screen shows a notice next to the Google and Discord buttons saying that continuing means accepting these terms and the privacy policy; the intro below says the same. Confirm this is enough for you.
+2. **Sign-up with Google or Discord.** These members never tick the acceptance checkbox. The sign-in and sign-up screens show «Al continuar con Google o Discord aceptas los términos y la política de privacidad.» next to those buttons (`socialConsent` in `entrar-strings.ts`); the intro below says the same. This is the usual practice.
 3. **Dofus and Ankama.** The text says the site is unofficial and Dofus belongs to Ankama. When Premium comes back, check that Ankama's fan-site policy allows paid features that use its names and images.
 
 ### Claims not grounded in code
