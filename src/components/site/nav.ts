@@ -241,20 +241,28 @@ const LEGAL_PAGES = [
   { name: t.legal.privacy, slug: 'politica-de-privacidad' },
 ] as const
 
+/** El slug de la página de términos en la colección pages (LEGAL-2). */
+export const TERMS_SLUG = 'terminos'
+
+/** El enlace a una página de la colección, solo si tiene uno (Publicada o con legacyHref). */
+const pageHref = (pages: PageNavItem[], slug: string) =>
+  pages.find((page) => page.slug === slug)?.href ?? null
+
 /**
  * Los enlaces legales del pie: a su página de la colección pages si está Publicada, a su
  * página de Squarespace si está En preparación, y sin página aquí, a la de Squarespace con
- * el mismo slug, como hasta ahora (loadPageNav).
+ * el mismo slug, como hasta ahora (loadPageNav). Los términos, tras el aviso legal, solo
+ * cuando su página tiene enlace: nunca existieron en Squarespace.
  */
 export function legalLinks(pages: PageNavItem[] = []): NavLink[] {
-  return LEGAL_PAGES.map(({ name, slug }) => ({
+  const links: NavLink[] = LEGAL_PAGES.map(({ name, slug }) => ({
     name,
-    href: pages.find((page) => page.slug === slug)?.href ?? legacyHref(slug),
+    href: pageHref(pages, slug) ?? legacyHref(slug),
   }))
+  const terms = pageHref(pages, TERMS_SLUG)
+  if (terms) links.splice(1, 0, { name: t.legal.terms, href: terms })
+  return links
 }
-
-/** El slug de la página de términos en la colección pages, cuando exista (LEGAL-2). */
-export const TERMS_SLUG = 'terminos'
 
 /**
  * Los dos enlaces de la línea de aceptación del registro: la privacidad como en el pie
@@ -264,10 +272,9 @@ export function signUpLegalLinks(pages: PageNavItem[] = []): {
   privacyHref: string
   termsHref: string | null
 } {
-  const privacy = LEGAL_PAGES.findIndex((page) => page.slug === 'politica-de-privacidad')
   return {
-    privacyHref: legalLinks(pages)[privacy].href,
-    termsHref: pages.find((page) => page.slug === TERMS_SLUG)?.href ?? null,
+    privacyHref: pageHref(pages, 'politica-de-privacidad') ?? legacyHref('politica-de-privacidad'),
+    termsHref: pageHref(pages, TERMS_SLUG),
   }
 }
 
