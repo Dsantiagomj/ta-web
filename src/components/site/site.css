@@ -93,9 +93,10 @@ html {
 
 /* Desde 768px entra la píldora. --hdr-side es lo que mide el lado más ancho, medido en el
    navegador con las cuentas encendidas: de 768 a 1199px, las acciones (11,3rem: «Apariencia»,
-   «Entrar» y el menú; el logo mide 7,6rem); desde 1200px, el logo y el menú (23,8rem; las
-   acciones, 8,2rem). Cada valor lleva un poco de holgura; desde 1200px, la justa para que a
-   1440px la pista quepa entera en la píldora.
+   «Entrar» y el menú; el logo mide 7,6rem); desde 1200px, el logo y el menú (23,1rem en macOS,
+   unos 23,7rem en el Chromium de Linux de CI, que pinta el texto más ancho; las acciones,
+   8,2rem). Cada valor lleva un poco de holgura; desde 1200px, la justa para que a 1440px la
+   pista quepa entera en la píldora.
    Con él, la píldora mide lo que cabe sin pisarlo, entre 20 y 30rem (100cqw es el ancho útil
    de la barra). */
 @media (min-width: 48rem) {
@@ -390,7 +391,7 @@ body:has(.ask__field > .cbx:not([hidden])) .kofi-dock {
 @media (min-width: 75rem) {
   .site-nav {
     display: block;
-    margin-left: 1rem;
+    margin-left: 0.5rem;
   }
 }
 
@@ -412,7 +413,7 @@ body:has(.ask__field > .cbx:not([hidden])) .kofi-dock {
   align-items: center;
   gap: 0.375rem;
   height: 2.5rem;
-  padding: 0.375rem 0.625rem 0.375rem 0.5rem;
+  padding: 0.375rem 0.5rem;
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
