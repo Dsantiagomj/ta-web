@@ -1,6 +1,6 @@
 # Privacy policy: draft for Torre
 
-**Status: ready to publish.** Torre approved the first version on 2026-12-10. On 2026-12-12 it was cut down to the site and member accounts, because Premium and payments are on hold since 2026-12-11, and checked again against the code. Torre fills the placeholders below with his own data when he pastes the text into the page; they stay bracketed here because they are personal data that does not belong in the repository. A quick check by the gestor is still recommended (T0.2). It is written from what the code does today (AGENTS.md, `docs/legacy/security.md`, `src/lib/members/`, `src/lib/monitoring/`, `src/lib/analytics/`). It is not legal advice.
+**Status: published on 2026-12-12.** Torre approved the first version on 2026-12-10. On 2026-12-12 it was cut down to the site and member accounts, because Premium and payments are on hold since 2026-12-11, and checked again against the code. A quick check by the gestor is still recommended (T0.2). It is written from what the code does today (AGENTS.md, `docs/legacy/security.md`, `src/lib/members/`, `src/lib/monitoring/`, `src/lib/analytics/`). It is not legal advice.
 
 Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-de-privacidad`. Publish it together with the terms (`terminos-borrador.md`, slug `terminos`) before beta testers give us their email, and before publishing the Google OAuth consent screen. Everything below the horizontal rule is the page copy, in Spanish.
 
@@ -21,12 +21,9 @@ Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-
 | Admin panel | Same | Same |
 | Sentry | «No visitor data» | Kept, and now says what is dropped |
 
-### Placeholders to fill
+### Published values
 
-- [ ] `[NOMBRE O RAZÓN SOCIAL DE TORRE]` and `[NIF/NIE]` (same values as the terms)
-- [ ] `[DIRECCIÓN POSTAL]`
-- [ ] `[CORREO DE CONTACTO]`
-- [ ] `[FECHA DE PUBLICACIÓN]`
+Published on 2026-12-12 by Daniel's session, with the contact address torrentearcano@gmail.com and Torre's full name as controller (taken from his panel account; it stays as `[NOMBRE DE TORRE]` here because the repository is public). No NIF or postal address is published, as on the earlier legal pages.
 
 ### Decided in this version
 
@@ -60,15 +57,14 @@ Restore from the 2026-12-10 version in git history: the «Estado de Premium» da
 
 # Política de privacidad
 
-**Última actualización: [FECHA DE PUBLICACIÓN]**
+**Última actualización: 12 de diciembre de 2026**
 
 Esta política explica qué datos trata Torrente Arcano cuando visitas torrentearcano.com, y cuando creas una cuenta. Está escrita para que se entienda sin conocimientos legales.
 
 ## 1. Quién es el responsable
 
-- **Responsable:** [NOMBRE O RAZÓN SOCIAL DE TORRE], con NIF/NIE [NIF/NIE].
-- **Dirección:** [DIRECCIÓN POSTAL].
-- **Contacto:** [CORREO DE CONTACTO].
+- **Responsable:** [NOMBRE DE TORRE] (Torrente Arcano).
+- **Contacto:** torrentearcano@gmail.com.
 - **Sitio:** torrentearcano.com.
 
 ## 2. Qué datos tratamos
@@ -136,7 +132,7 @@ Umami y la base de datos son nuestros, aunque corren en servidores de Railway. G
 
 ## 5. Transferencias internacionales
 
-Nuestros servidores en Railway están en Estados Unidos, y varios proveedores (Cloudflare, Resend, Sentry, Google y Discord) tratan datos fuera del Espacio Económico Europeo. Esas transferencias se amparan en las garantías que prevé el RGPD, como las cláusulas contractuales tipo de la Comisión Europea o la decisión de adecuación del Marco de Privacidad de Datos UE-EE. UU. cuando el proveedor está adherido. Puedes pedirnos más información en [CORREO DE CONTACTO].
+Nuestros servidores en Railway están en Estados Unidos, y varios proveedores (Cloudflare, Resend, Sentry, Google y Discord) tratan datos fuera del Espacio Económico Europeo. Esas transferencias se amparan en las garantías que prevé el RGPD, como las cláusulas contractuales tipo de la Comisión Europea o la decisión de adecuación del Marco de Privacidad de Datos UE-EE. UU. cuando el proveedor está adherido. Puedes pedirnos más información en torrentearcano@gmail.com.
 
 ## 6. Cuánto tiempo los conservamos
 
@@ -164,7 +160,7 @@ Puedes pedirnos, siempre que se den las condiciones legales:
 - **Portabilidad**: recibir tus datos en un formato que se pueda leer y reutilizar.
 - **Retirar el consentimiento** cuando lo hayas dado, sin que afecte a lo tratado antes.
 
-**Cómo ejercerlos.** Escribe a [CORREO DE CONTACTO] desde el correo de tu cuenta, para que podamos comprobar que eres tú. Respondemos en un máximo de un mes. También puedes hacerlo tú mismo desde la sección Privacidad de tu cuenta: descargar todos tus datos en un archivo o borrar la cuenta.
+**Cómo ejercerlos.** Escribe a torrentearcano@gmail.com desde el correo de tu cuenta, para que podamos comprobar que eres tú. Respondemos en un máximo de un mes. También puedes hacerlo tú mismo desde la sección Privacidad de tu cuenta: descargar todos tus datos en un archivo o borrar la cuenta.
 
 **Reclamación.** Si crees que no tratamos bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es). Te agradeceremos que nos escribas antes, para intentar resolverlo.
 
@@ -184,7 +180,7 @@ No usamos cookies de publicidad ni de seguimiento. Estas son las que existen:
 | `ta-web:progress-queue`, `ta-web:progress-sync` | Almacenamiento local, solo si inicias sesión | Guardar los cambios de progreso que aún no llegaron al servidor, para no perderlos sin conexión | Hasta que se envían o los borres |
 | `ta-web:entrar-correo` | Almacenamiento de la pestaña | Recordar a qué correo enviamos el enlace de verificación, para mostrarlo en la pantalla de espera | Hasta que cierras la pestaña |
 
-Las cookies de sesión son estrictamente necesarias para el servicio que pides, así que no necesitan tu consentimiento. Las de preferencias también son necesarias para que el sitio se muestre como elegiste. Cloudflare Turnstile puede usar sus propios mecanismos técnicos al mostrar el desafío del registro. Si no tienes cuenta, el sitio no crea ninguna cookie de sesión. Tienes el detalle de cada una en la política de cookies.
+Las cookies de sesión son estrictamente necesarias para el servicio que pides, así que no necesitan tu consentimiento. Las de preferencias también son necesarias para que el sitio se muestre como elegiste. Cloudflare Turnstile puede usar sus propios mecanismos técnicos al mostrar el desafío del registro. Si no tienes cuenta, el sitio no crea ninguna cookie de sesión. Tienes el detalle de cada una en la [política de cookies](/politica-de-cookies).
 
 ## 9. Menores
 
