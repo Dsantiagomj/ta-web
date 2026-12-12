@@ -1,0 +1,106 @@
+// La moderación de los comentarios desde el panel (CMT-4, S20.2 y S20.7). Cada función vuelve a
+// comprobar que quien llama puede moderar: el botón escondido en la vista no protege nada, y una
+// acción de servidor es un POST que cualquiera puede lanzar a mano. Los miembros no son
+// usuarios de Payload: su sesión no abre nada aquí.
+import { eq } from '@payloadcms/db-postgres/drizzle'
+
+import { canModerateComments } from '@/collections/editorial-access'
+import {
+  blockMember,
+  isCommentId,
+  listModeration,
+  moderateComment,
+  pendingModeration,
+  type ModerationAction,
+  type ModerationItem,
+  type ModerationTab,
+} from '@/lib/comments/store'
+import { member } from '@/lib/members/schema'
+import type { Drizzle } from '@/lib/members/viewer'
+
+/** Quien pide la operación: el usuario del panel que Payload saca de la cookie, o nadie. */
+export type Moderator =
+  | { id?: number | string; role?: string | null; moderateComments?: boolean | null }
+  | null
+  | undefined
+
+export type ModerationErrorCode = 'forbidden' | 'invalid' | 'not_found'
+
+export class ModerationError extends Error {
+  constructor(
+    readonly code: ModerationErrorCode,
+    message: string,
+  ) {
+    super(message)
+    this.name = 'ModerationError'
+  }
+}
+
+export const MODERATION_ACTIONS = [
+  'hide',
+  'show',
+  'keep',
+  'delete',
+] as const satisfies readonly ModerationAction[]
+export const MODERATION_TABS = [
+  'reported',
+  'hidden',
+  'all',
+] as const satisfies readonly ModerationTab[]
+
+export const isModerationAction = (value: unknown): value is ModerationAction =>
+  MODERATION_ACTIONS.includes(value as ModerationAction)
+export const isModerationTab = (value: unknown): value is ModerationTab =>
+  MODERATION_TABS.includes(value as ModerationTab)
+
+function requireModerator(actor: Moderator): void {
+  if (!canModerateComments(actor)) {
+    throw new ModerationError('forbidden', 'Solo quien modera comentarios puede.')
+  }
+}
+
+/** La cola de una pestaña. */
+export async function queueFor(
+  db: Drizzle,
+  actor: Moderator,
+  tab: ModerationTab,
+  options: { limit?: number; offset?: number } = {},
+): Promise<ModerationItem[]> {
+  requireModerator(actor)
+  return listModeration(db, tab, options)
+}
+
+/** El número del menú: 0 para quien no modera, sin consultar la base. */
+export async function pendingFor(db: Drizzle, actor: Moderator): Promise<number> {
+  return canModerateComments(actor) ? pendingModeration(db) : 0
+}
+
+/** Ocultar, volver a mostrar, «Está bien, dejarlo» o borrar un comentario. */
+export async function moderateAs(
+  db: Drizzle,
+  actor: Moderator,
+  input: { commentId: string; action: ModerationAction },
+  now: number = Date.now(),
+): Promise<void> {
+  requireModerator(actor)
+  if (!isModerationAction(input.action)) throw new ModerationError('invalid', 'Acción desconocida.')
+  if (!isCommentId(input.commentId)) throw new ModerationError('not_found', 'No existe.')
+  const found = await moderateComment(db, input.commentId, input.action, now)
+  if (!found) throw new ModerationError('not_found', 'No existe.')
+}
+
+/** Bloquea a un miembro: no comenta más y sus comentarios se ocultan. */
+export async function blockAs(
+  db: Drizzle,
+  actor: Moderator,
+  input: { memberId: string },
+): Promise<void> {
+  requireModerator(actor)
+  const [found] = await db
+    .select({ id: member.id })
+    .from(member)
+    .where(eq(member.id, input.memberId))
+    .limit(1)
+  if (!found) throw new ModerationError('not_found', 'No existe.')
+  await blockMember(db, found.id, String(actor?.id ?? ''))
+}

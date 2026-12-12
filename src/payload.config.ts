@@ -85,6 +85,13 @@ export default buildConfig({
           Component: '/components/admin/members/MembersView#MembersView',
           path: '/miembros',
         },
+        // «Comentarios» (CMT-4), en /admin/comentarios: la cola de moderación. Para un
+        // administrador o una cuenta con «Moderar comentarios», también en el servidor
+        // (src/components/admin/comments/actions.ts, moderation.ts).
+        comments: {
+          Component: '/components/admin/comments/CommentsView#CommentsView',
+          path: '/comentarios',
+        },
       },
       // El menú por tarea (S1), con el buscador del panel y la guía al final, en lugar del de Payload.
       Nav: '/components/admin/panel-nav/PanelNav#PanelNav',

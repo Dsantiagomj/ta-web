@@ -124,6 +124,33 @@ describe('buildPanelNav', () => {
     expect(labels(fold(bare.footer, 'Ajustes')!.items)).toEqual(['Premium de la beta'])
   })
 
+  it('a quien modera le añade «Comentarios» con el número de pendientes; al resto, no', () => {
+    const write = buildPanelNav(ALL, { comments: { pending: 3 } }).main[1]!.nodes
+    expect(labels(write)).toEqual([
+      'Guías de misiones',
+      'Logros',
+      'Metalogros',
+      'Guías de Dofus',
+      'Checklists',
+      'Comentarios',
+      'Más páginas',
+    ])
+    expect(link(write, 'Comentarios')).toMatchObject({
+      path: '/comentarios',
+      icon: 'chat',
+      badge: 3,
+    })
+    // Sin pendientes no hay número.
+    const none = buildPanelNav(ALL, { comments: { pending: 0 } }).main[1]!.nodes
+    expect(link(none, 'Comentarios')).not.toHaveProperty('badge')
+
+    expect(labels(buildPanelNav(ALL).main[1]!.nodes)).not.toContain('Comentarios')
+    // Quien modera llega a la vista aunque no vea ninguna colección.
+    expect(labels(buildPanelNav([], { comments: { pending: 0 } }).main[1]!.nodes)).toEqual([
+      'Comentarios',
+    ])
+  })
+
   it('no se pierde nada: lo que el menú no conoce sale en «Otros»', () => {
     const nav = buildPanelNav([
       ...ALL,

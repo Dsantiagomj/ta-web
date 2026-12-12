@@ -5,7 +5,8 @@ import Link from 'next/link'
 import type { I18n } from '@payloadcms/translations'
 import type { Payload, SanitizedPermissions, TypedUser } from 'payload'
 
-import { isAdminUser } from '@/collections/editorial-access'
+import { canModerateComments, isAdminUser } from '@/collections/editorial-access'
+import { pendingFor } from '@/components/admin/comments/moderation'
 import { PanelIcon } from '@/components/admin/PanelBrand'
 import { navStrings } from '@/lib/admin/nav-strings'
 import { buildPanelNav, pickNavEntities, type ConfigEntity } from '@/lib/admin/panel-nav'
@@ -35,7 +36,7 @@ const labelText = (label: Label | undefined, i18n: I18n, fallback: string): stri
   return resolved ? getTranslation(resolved, i18n) : fallback
 }
 
-export function PanelNav({ i18n, payload, permissions, user, visibleEntities }: NavProps) {
+export async function PanelNav({ i18n, payload, permissions, user, visibleEntities }: NavProps) {
   const { collections, globals, routes } = payload.config
 
   const entities: ConfigEntity[] = [
@@ -53,10 +54,17 @@ export function PanelNav({ i18n, payload, permissions, user, visibleEntities }: 
     })),
   ]
 
+  // El número de pendientes solo se consulta a quien puede moderar. Si la base falla, el menú
+  // sale igual, sin número.
+  const pending = canModerateComments(user)
+    ? await pendingFor(payload.db.drizzle, user).catch(() => 0)
+    : null
+
   const model = buildPanelNav(
     pickNavEntities(entities, { visible: visibleEntities, permissions }),
     {
       members: isAdminUser(user),
+      ...(pending === null ? {} : { comments: { pending } }),
     },
   )
 

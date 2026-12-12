@@ -113,5 +113,14 @@ export const Users: CollectionConfig = {
       saveToJWT: true,
       admin: { position: 'sidebar', description: s.roleDescription },
     },
+    {
+      name: 'moderateComments',
+      label: s.moderateComments,
+      type: 'checkbox',
+      defaultValue: false,
+      // Solo un administrador da este permiso: un editor lo ve, pero no se lo cambia.
+      access: { create: isAdminField, update: isAdminField },
+      admin: { position: 'sidebar', description: s.moderateCommentsDescription },
+    },
   ],
 }

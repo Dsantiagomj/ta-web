@@ -1,0 +1,245 @@
+/*
+ * «Comentarios» (CMT-4, /admin/comentarios): la cola de moderación de las guías, y el número
+ * del menú. Mismas fichas que «Premium de la beta» (_panel-members.scss). Cada fila sale con
+ * una animación de altura y opacidad; con «reducir movimiento» no hay animación.
+ */
+
+.ta-nav__badge {
+  flex: none;
+  min-width: 20px;
+  margin-inline-start: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--tn-accent, var(--ta-accent));
+  color: var(--theme-bg);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.ta-comments {
+  --tc-dur: 260ms;
+  --tc-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  &__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+
+    a {
+      padding: 6px 14px;
+      border: 1px solid var(--theme-elevation-150);
+      border-radius: 999px;
+      color: var(--ta-muted);
+      font-family: var(--ta-font-ui);
+      font-size: 0.875rem;
+      text-decoration: none;
+      transition:
+        background-color var(--tc-dur) var(--tc-ease),
+        color var(--tc-dur) var(--tc-ease);
+
+      &:hover {
+        background: var(--theme-elevation-100);
+        color: var(--ta-ink);
+      }
+
+      &[aria-current='page'] {
+        border-color: var(--ta-accent);
+        background: var(--theme-elevation-100);
+        color: var(--ta-ink);
+        font-weight: 600;
+      }
+    }
+  }
+
+  &__status {
+    min-height: 1.5em;
+    margin: 0 0 8px;
+    color: var(--ta-muted);
+    font-family: var(--ta-font-ui);
+    font-size: 0.875rem;
+
+    &.is-error {
+      color: var(--theme-error-500);
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__empty {
+    margin: 16px 0;
+    color: var(--ta-muted);
+    font-family: var(--ta-font-ui);
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Cada fila lleva su separación dentro, para que se cierre con ella al irse. */
+  &__item {
+    display: grid;
+    grid-template-rows: 1fr;
+    margin-bottom: 12px;
+    opacity: 1;
+    transition:
+      grid-template-rows var(--tc-dur) var(--tc-ease),
+      margin-bottom var(--tc-dur) var(--tc-ease),
+      opacity var(--tc-dur) var(--tc-ease);
+
+    &[data-leaving='true'] {
+      grid-template-rows: 0fr;
+      margin-bottom: 0;
+      opacity: 0;
+    }
+  }
+
+  &__card {
+    display: grid;
+    gap: 10px;
+    min-height: 0;
+    padding: 14px 16px;
+    overflow: hidden;
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: 12px;
+    background: var(--theme-elevation-50);
+    font-family: var(--ta-font-ui);
+    font-size: 0.875rem;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__item[data-leaving='true'] &__card {
+    padding-block: 0;
+    border-width: 0;
+  }
+
+  &__top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: center;
+  }
+
+  &__who {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    color: var(--ta-ink);
+    font-weight: 600;
+
+    img {
+      border-radius: 50%;
+      background: var(--theme-elevation-100);
+    }
+  }
+
+  &__blocked,
+  &__flags {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--theme-elevation-100);
+    color: var(--ta-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  &__flags {
+    color: var(--theme-error-500);
+  }
+
+  &__where {
+    color: var(--ta-muted);
+  }
+
+  &__body {
+    color: var(--ta-ink);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  &__acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .btn {
+      margin: 0;
+    }
+  }
+
+  &__danger {
+    color: var(--theme-error-500);
+  }
+
+  &__pages {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+    font-family: var(--ta-font-ui);
+    font-size: 0.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ta-comments,
+  .ta-comments__tabs a,
+  .ta-comments__item {
+    --tc-dur: 0ms;
+    transition: none;
+  }
+}
+
+/* La confirmación de borrar y bloquear: un <dialog> nativo que entra con un fundido. */
+.ta-comments__dialog {
+  max-width: min(26rem, calc(100vw - 2rem));
+  padding: 1.25rem;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 0.75rem;
+  background: var(--theme-elevation-0);
+  color: var(--theme-text);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+
+  &:not([open]) {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  @starting-style {
+    &[open] {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.ta-comments__dialog-text {
+  margin: 0;
+}
+
+.ta-comments__dialog-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}

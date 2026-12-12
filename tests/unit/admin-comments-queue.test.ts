@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  actionsFor,
+  applyAction,
+  flagText,
+  withoutLeft,
+  type QueueItem,
+} from '@/lib/admin/comments-queue'
+import { panelStrings } from '@/lib/admin/strings'
+
+const item = (patch: Partial<QueueItem> = {}): QueueItem => ({
+  id: 'c1',
+  memberId: 'm1',
+  authorName: 'Kerrigal',
+  authorHead: null,
+  guideId: 7,
+  guideTitle: 'Seis pies bajo tierra',
+  body: 'Hola',
+  when: 'hace 2 horas',
+  status: 'published',
+  hiddenBy: null,
+  reports: 0,
+  reasons: {},
+  authorBlocked: false,
+  ...patch,
+})
+
+describe('flagText', () => {
+  it('cuenta los reportes y dice los motivos', () => {
+    expect(flagText(item({ reports: 1, reasons: { spam: 1 } }))).toBe(
+      '1 reporte · Spam o publicidad',
+    )
+    expect(flagText(item({ reports: 3, reasons: { offensive: 2, other: 1 } }))).toBe(
+      '3 reportes · Insulta o acosa, Otra cosa',
+    )
+  })
+
+  it('un comentario oculto solo por los reportes lo dice', () => {
+    expect(
+      flagText(item({ status: 'hidden', hiddenBy: 'reports', reports: 3, reasons: { spam: 3 } })),
+    ).toBe('3 reportes · Spam o publicidad · oculto solo')
+  })
+
+  it('un oculto sin reportes dice quién', () => {
+    expect(flagText(item({ status: 'hidden', hiddenBy: 'moderator' }))).toBe('Oculto')
+    expect(flagText(item({ status: 'hidden', hiddenBy: 'block' }))).toBe('Oculto por bloqueo')
+  })
+
+  it('un comentario publicado sin reportes no lleva nada', () => {
+    expect(flagText(item())).toBe('')
+  })
+})
+
+describe('actionsFor', () => {
+  it('publicado y reportado: ocultar, dejarlo, borrar, bloquear', () => {
+    expect(actionsFor(item({ reports: 1 }))).toEqual(['hide', 'keep', 'delete', 'block'])
+  })
+  it('oculto: volver a mostrar, borrar, bloquear', () => {
+    expect(actionsFor(item({ status: 'hidden', hiddenBy: 'moderator' }))).toEqual([
+      'show',
+      'delete',
+      'block',
+    ])
+  })
+  it('publicado sin reportes: ocultar, borrar, bloquear', () => {
+    expect(actionsFor(item())).toEqual(['hide', 'delete', 'block'])
+  })
+  it('sin «Bloquear» si ya está bloqueado', () => {
+    expect(actionsFor(item({ authorBlocked: true }))).toEqual(['hide', 'delete'])
+  })
+})
+
+describe('applyAction', () => {
+  const reported = item({ reports: 2, reasons: { spam: 2 } })
+  const other = item({ id: 'c2', memberId: 'm2' })
+
+  it('borrar quita el comentario de la cola', () => {
+    const { items, left } = applyAction([reported, other], 'reported', 'c1', 'delete')
+    expect(left).toEqual(['c1'])
+    // Sigue en la lista hasta que termina la animación.
+    expect(items).toEqual([reported, other])
+    expect(withoutLeft(items, left)).toEqual([other])
+  })
+
+  it('en «Reportados», lo que se oculta, se deja o se muestra sale', () => {
+    for (const action of ['hide', 'keep'] as const) {
+      expect(applyAction([reported, other], 'reported', 'c1', action).left).toEqual(['c1'])
+    }
+    const hiddenByReports = item({ status: 'hidden', hiddenBy: 'reports', reports: 3 })
+    expect(applyAction([hiddenByReports], 'reported', 'c1', 'show').left).toEqual(['c1'])
+  })
+
+  it('en «Todos», se queda y cambia', () => {
+    const { items, left } = applyAction([reported], 'all', 'c1', 'hide')
+    expect(left).toEqual([])
+    expect(items[0]).toMatchObject({ status: 'hidden', hiddenBy: 'moderator', reports: 0 })
+    expect(applyAction(items, 'all', 'c1', 'show').items[0]).toMatchObject({
+      status: 'published',
+      hiddenBy: null,
+    })
+  })
+
+  it('en «Ocultos», mostrar lo saca y ocultar lo deja', () => {
+    const hidden = item({ status: 'hidden', hiddenBy: 'moderator' })
+    expect(applyAction([hidden], 'hidden', 'c1', 'show').left).toEqual(['c1'])
+    expect(applyAction([item()], 'hidden', 'c1', 'hide').left).toEqual([])
+  })
+
+  it('bloquear oculta todos los comentarios de esa persona y los marca', () => {
+    const mine = item({ id: 'c3' })
+    const { items } = applyAction([item(), mine, other], 'all', 'c1', 'block')
+    expect(items.map((i) => [i.status, i.hiddenBy, i.authorBlocked])).toEqual([
+      ['hidden', 'block', true],
+      ['hidden', 'block', true],
+      ['published', null, false],
+    ])
+  })
+
+  it('bloquear en «Ocultos» deja los que se ocultaron', () => {
+    const { items, left } = applyAction([item()], 'hidden', 'c1', 'block')
+    expect(left).toEqual([])
+    expect(items[0]).toMatchObject({ status: 'hidden', hiddenBy: 'block' })
+  })
+})
+
+describe('textos de la cola', () => {
+  it('lleva los de la vista', () => {
+    expect(panelStrings.comments.tabs).toEqual({
+      reported: 'Reportados',
+      hidden: 'Ocultos',
+      all: 'Todos',
+    })
+    expect(panelStrings.comments.empty).toBe('Nada pendiente. Buen trabajo.')
+  })
+})
