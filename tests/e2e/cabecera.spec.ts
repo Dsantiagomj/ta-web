@@ -43,19 +43,13 @@ test.describe('cabecera', () => {
       await expect(nav.getByRole('button', { name, exact: true })).toBeVisible()
     }
     await expect(nav.getByRole('button', { name: 'Checklists' })).toHaveCount(0)
-    // Clases y Mazmorras aún no tienen páginas: se ven, con «Próximamente», sin botón ni enlace.
+    // Clases y Mazmorras aún no tienen páginas («Próximamente»): no salen en la cabecera, solo
+    // hacen ruido. El pie sí las enseña.
     for (const name of ['Clases', 'Mazmorras']) {
-      await expect(nav.getByRole('button', { name: new RegExp(name) })).toHaveCount(0)
-      await expect(nav.getByRole('link', { name: new RegExp(name) })).toHaveCount(0)
-      const soon = nav.locator('.np--soon', { hasText: name })
-      await expect(soon).toBeVisible()
-      await expect(soon).toHaveAttribute('aria-disabled', 'true')
-      await expect(soon).toContainText('Próximamente')
-      // Un clic no abre nada ni lo marca como desplegado.
-      await soon.click()
-      await expect(soon).not.toHaveAttribute('aria-expanded')
-      await expect(page.locator('.panel:not([hidden])')).toHaveCount(0)
+      await expect(nav.getByText(name)).toHaveCount(0)
+      await expect(page.locator('.np--soon')).toHaveCount(0)
     }
+    await expect(nav.getByText('Próximamente')).toHaveCount(0)
 
     const dofus = nav.getByRole('button', { name: 'Dofus', exact: true })
     await dofus.click()
@@ -301,17 +295,25 @@ test.describe('cabecera', () => {
     expect(slugs).not.toContain(draftGuide.slug)
   })
 
-  test('el botón de búsqueda mide 44px de alto y es ancho', async ({ page }) => {
+  test('la píldora de búsqueda mide 44px de alto y entre 20 y 30rem, con «Ctrl K» desde 1200px', async ({
+    page,
+  }) => {
     await open(page)
-    const pill = (await page.locator('.spill').boundingBox())!
-    expect(pill.height).toBeGreaterThanOrEqual(44)
-    // De 1440 a 1663px, sin «Ctrl K» y con 11rem como mínimo: la cabecera deja holgura para
-    // el texto más ancho de Linux. Desde 1664px, con el atajo y 12,5rem como mínimo.
-    expect(pill.width).toBeGreaterThanOrEqual(11 * 17.6 - 0.5)
-    await expect(page.locator('.spill kbd')).toBeHidden()
-    await page.setViewportSize({ width: 1664, height: 900 })
-    expect((await page.locator('.spill').boundingBox())!.width).toBeGreaterThanOrEqual(219.5)
+    const rem = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize),
+    )
+    const pill = page.locator('.spill')
+    const box = (await pill.boundingBox())!
+    expect(box.height).toBeGreaterThanOrEqual(44)
+    expect(box.width).toBeGreaterThanOrEqual(20 * rem - 0.5)
+    expect(box.width).toBeLessThanOrEqual(30 * rem + 0.5)
+    await expect(pill).toContainText('Buscar misiones, logros, Dofus…')
     await expect(page.locator('.spill kbd')).toBeVisible()
+    // En la tableta (de 768 a 1199px) la píldora sigue, sin el atajo.
+    await page.setViewportSize({ width: 900, height: 900 })
+    await expect(pill).toBeVisible()
+    await expect(page.locator('.spill kbd')).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Buscar (Ctrl K)' })).toBeHidden()
   })
 
   test('la búsqueda abierta desde el panel de Misiones devuelve el foco a su botón', async ({
@@ -445,6 +447,14 @@ test.describe('cabecera', () => {
       expect(await axe(page, 'body > footer')).toEqual([])
     })
 
+    test(`«Apariencia» abierto pasa axe en Amakna ${mode}`, async ({ page, context, baseURL }) => {
+      await context.addCookies([{ name: 'ta-mode', value: mode, url: baseURL! }])
+      await open(page)
+      await page.getByRole('button', { name: /^Apariencia: / }).click()
+      await expect(page.getByRole('dialog', { name: 'Apariencia' })).toBeVisible()
+      expect(await axe(page, 'body > header')).toEqual([])
+    })
+
     test(`la búsqueda va rellena del chip y el interruptor de modo, en la superficie, en Amakna ${mode}`, async ({
       page,
       context,
@@ -538,19 +548,18 @@ test.describe('cabecera a 1200px, donde aparece el menú', () => {
   })
 })
 
-test.describe('cabecera a 1440px, donde aparece el botón ancho de búsqueda', () => {
+test.describe('cabecera a 1440px, con la búsqueda en el centro', () => {
   test.use({ viewport: { width: 1440, height: 800 } })
 
-  test('el menú y la búsqueda caben sin tocarse', async ({ page }) => {
+  test('la búsqueda queda centrada (±2px) y no toca al menú ni a los botones', async ({ page }) => {
     await open(page)
     const nav = (await page.getByRole('navigation', { name: 'Principal' }).boundingBox())!
     const pill = (await page.locator('.spill').boundingBox())!
-    const theme = (await page.getByRole('button', { name: /^Tema: / }).boundingBox())!
-    const mode = (await page.locator('.mode-switch').boundingBox())!
+    const gear = (await page.getByRole('button', { name: /^Apariencia: / }).boundingBox())!
+    expect(Math.abs(pill.x + pill.width / 2 - 1440 / 2)).toBeLessThanOrEqual(2)
     expect(nav.x + nav.width).toBeLessThan(pill.x)
-    expect(pill.x + pill.width).toBeLessThanOrEqual(theme.x)
-    expect(theme.x + theme.width).toBeLessThanOrEqual(mode.x)
-    expect(mode.x + mode.width).toBeLessThanOrEqual(1440)
+    expect(pill.x + pill.width).toBeLessThanOrEqual(gear.x)
+    expect(gear.x + gear.width).toBeLessThanOrEqual(1440)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
   })
 })
@@ -570,38 +579,45 @@ for (const width of [1120, 1200, 1280, 1440, 1600]) {
   })
 }
 
-// Holgura antes del margen derecho: el texto sale unos 9px más ancho en Linux (CI) que en
-// macOS, así que la fila de la cabecera deja sitio de sobra a cada ancho. Cuenta el hueco
-// entre el menú y los botones de la derecha, más lo que la píldora de búsqueda aún puede
-// ceder hasta su ancho mínimo. En macOS mide al menos 24px; aquí se pide la mitad larga.
+// Ningún grupo de la cabecera pisa a otro a ningún ancho, ni el texto más ancho de Linux (CI,
+// unos 9px más que en macOS) los junta: entre el logo y el menú, la búsqueda y los botones queda
+// al menos el hueco de la rejilla. Si ni 20rem caben centrados, la búsqueda se corre lo justo.
 for (const width of [
-  1200, 1240, 1279, 1280, 1360, 1439, 1440, 1460, 1500, 1536, 1583, 1584, 1600, 1663, 1664, 1728,
+  768, 900, 1024, 1199, 1200, 1240, 1280, 1366, 1440, 1500, 1600, 1728, 1920, 2400,
 ]) {
-  test(`a ${width}px la cabecera deja holgura antes del margen derecho`, async ({ page }) => {
+  test(`a ${width}px la cabecera no se pisa y la búsqueda se corre lo justo`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await open(page)
-    const slack = await page.evaluate(() => {
+    const m = await page.evaluate(() => {
       const visible = (el: Element) => el.getBoundingClientRect().width > 0
+      const right = (el: Element) => el.getBoundingClientRect().right
+      const left = (el: Element) => el.getBoundingClientRect().left
       const nav = document.querySelector('.site-nav')!
-      const left = visible(nav)
-        ? nav.getBoundingClientRect().right
-        : document.querySelector('.site-hdr .lockup')!.getBoundingClientRect().right
+      const end = visible(nav) ? nav : document.querySelector('.site-hdr .lockup')!
       const act = [...document.querySelector('.site-hdr__act')!.children].filter(visible)
-      const gap = parseFloat(getComputedStyle(document.querySelector('.site-hdr__in')!).columnGap)
       const pill = document.querySelector('.site-hdr .spill')!
-      const give = visible(pill)
-        ? pill.getBoundingClientRect().width - parseFloat(getComputedStyle(pill).minWidth)
-        : 0
-      return act[0]!.getBoundingClientRect().left - left - gap + give
+      return {
+        leftEnd: right(end),
+        pillLeft: left(pill),
+        pillRight: right(pill),
+        actLeft: left(act[0]!),
+        actRight: Math.max(...act.map(right)),
+        center: (left(pill) + right(pill)) / 2,
+      }
     })
-    expect(slack).toBeGreaterThanOrEqual(15)
+    expect(m.leftEnd).toBeLessThanOrEqual(m.pillLeft - 8)
+    expect(m.pillRight).toBeLessThanOrEqual(m.actLeft - 8)
+    expect(m.actRight).toBeLessThanOrEqual(frame(width).right + 0.5)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+    // Con sitio de sobra (desde 1440px) está en el centro exacto de la barra.
+    if (width >= 1440) expect(Math.abs(m.center - width / 2)).toBeLessThanOrEqual(2)
   })
 }
 
 test.describe('los controles de la cabecera', () => {
   for (const theme of FREE_THEMES) {
     for (const mode of MODES) {
-      test(`el selector de tema y el interruptor de modo se ven sobre la barra (3:1) en ${theme} ${mode}`, async ({
+      test(`el engranaje y el interruptor de modo se ven sobre la barra (3:1) en ${theme} ${mode}`, async ({
         page,
         context,
         baseURL,
@@ -614,12 +630,13 @@ test.describe('los controles de la cabecera', () => {
         const bar = await page
           .locator('.site-hdr')
           .evaluate((el) => getComputedStyle(el, '::before').backgroundColor)
-        for (const selector of ['.tp-btn', '.mode-switch [data-part="track"]']) {
-          const border = await page
-            .locator(selector)
-            .evaluate((el) => getComputedStyle(el).borderTopColor)
-          expect(computedContrast(border, bar), selector).toBeGreaterThanOrEqual(3)
-        }
+        // El engranaje no lleva borde: su trazo (el color del icono) pide 3:1 sobre la barra.
+        const gear = await page.locator('.tp-btn').evaluate((el) => getComputedStyle(el).color)
+        expect(computedContrast(gear, bar), '.tp-btn').toBeGreaterThanOrEqual(3)
+        const border = await page
+          .locator('.mode-switch [data-part="track"]')
+          .evaluate((el) => getComputedStyle(el).borderTopColor)
+        expect(computedContrast(border, bar), 'interruptor').toBeGreaterThanOrEqual(3)
         // El glifo del logo es un corte: del color de la barra que tiene debajo.
         const glyph = await page
           .locator('.site-hdr .lockup [data-part="glyph"]')
@@ -647,7 +664,7 @@ test.describe('los controles de la cabecera', () => {
 
   test('el menú de temas va en Lexend', async ({ page }) => {
     await open(page)
-    await page.getByRole('button', { name: /^Tema: / }).click()
+    await page.getByRole('button', { name: /^Apariencia: / }).click()
     for (const selector of ['.tp-pop__h', '.tp-opt']) {
       const family = await page
         .locator(selector)
@@ -657,10 +674,10 @@ test.describe('los controles de la cabecera', () => {
     }
   })
 
-  test('en el móvil, el selector de tema abierto se distingue del cerrado', async ({ page }) => {
+  test('en el móvil, «Apariencia» abierto se distingue del cerrado', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await open(page)
-    const button = page.getByRole('button', { name: /^Tema: / })
+    const button = page.getByRole('button', { name: /^Apariencia: / })
     const look = () =>
       button.evaluate((el) => {
         const s = getComputedStyle(el)
@@ -697,7 +714,7 @@ test.describe('cabecera en el móvil', () => {
     }) => {
       await page.setViewportSize({ width, height: 800 })
       await open(page)
-      const header = await page.locator('.site-hdr__in > .lockup').boundingBox()
+      const header = await page.locator('.site-hdr .lockup').boundingBox()
       const bar = await page
         .locator('.site-hdr')
         .evaluate((el) => getComputedStyle(el, '::before').backgroundColor)
@@ -742,13 +759,9 @@ test.describe('cabecera en el móvil', () => {
     await expect(sheet.getByRole('link', { name: /Almas del Ocre/ })).toBeVisible()
     await expect(sheet.getByRole('link', { name: 'Dofus Ocre' })).toBeVisible()
     await expect(sheet.getByRole('link', { name: 'Ver todas las guías de Dofus' })).toBeVisible()
-    // Clases y Mazmorras: fichas apagadas que no se despliegan.
-    for (const name of ['Clases', 'Mazmorras']) {
-      const tile = sheet.locator('.stile__b--soon', { hasText: name })
-      await expect(tile).toHaveAttribute('aria-disabled', 'true')
-      await tile.click()
-      await expect(tile).not.toHaveAttribute('aria-expanded')
-    }
+    // Clases y Mazmorras («Próximamente») tampoco salen en el menú del móvil.
+    await expect(sheet.locator('.stile__b--soon')).toHaveCount(0)
+    for (const name of ['Clases', 'Mazmorras']) await expect(sheet.getByText(name)).toHaveCount(0)
     expect(await axe(page, '#site-sheet')).toEqual([])
 
     await page.keyboard.press('Escape')
@@ -799,10 +812,15 @@ test.describe('cabecera a 320px con el dedo', () => {
   test('los botones miden 44px y la barra no desborda', async ({ page }) => {
     await open(page)
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
-    for (const name of ['Buscar (Ctrl K)', 'Menú']) {
-      const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!
-      expect(box.width, name).toBeGreaterThanOrEqual(44)
-      expect(box.height, name).toBeGreaterThanOrEqual(44)
+    for (const name of ['Buscar (Ctrl K)', /^Apariencia: /, 'Menú']) {
+      const box = (await page.getByRole('button', { name }).boundingBox())!
+      expect(box.width, String(name)).toBeGreaterThanOrEqual(44)
+      expect(box.height, String(name)).toBeGreaterThanOrEqual(44)
+    }
+    // El Entrar de las cuentas (si están encendidas) tampoco pasa del borde.
+    for (const control of await page.locator('.site-hdr__act > *').all()) {
+      const box = await control.boundingBox()
+      if (box) expect(box.x + box.width).toBeLessThanOrEqual(320)
     }
     const bar = (await page.locator('.site-hdr__in').boundingBox())!
     const burger = (await page.getByRole('button', { name: 'Menú' }).boundingBox())!

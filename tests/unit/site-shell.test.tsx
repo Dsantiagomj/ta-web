@@ -72,18 +72,24 @@ const READY = DOFUS.filter((d) => d.href)
 
 describe('los datos del menú', () => {
   it('las cifras de clases y mazmorras siguen a sus listas; sin ellas, las de hoy', () => {
-    const custom = html(
-      <SiteHeader
-        counts={{ ...counts, classes: 18, dungeons: 9 }}
-        dofus={DOFUS}
-        checklists={CHECKLISTS}
-        initialMode="dark"
-      />,
-    )
+    // Con «Próximamente» no salen en la cabecera: se abren para ver sus cifras.
+    const open = SECTIONS.map(({ soon: _soon, ...sec }) => sec)
+    const withCounts = (extra: { classes?: number; dungeons?: number }) =>
+      html(
+        <SiteHeader
+          counts={{ ...counts, ...extra }}
+          dofus={DOFUS}
+          checklists={CHECKLISTS}
+          initialMode="dark"
+          sections={open}
+        />,
+      )
+    const custom = withCounts({ classes: 18, dungeons: 9 })
     expect(custom).toContain('Las <b>18</b> clases')
     expect(custom).toContain('Las <b>9</b> mazmorras')
-    expect(header()).toContain(`Las <b>${CLASSES.length}</b> clases`)
-    expect(header()).toContain(`Las <b>${DUNGEONS.length}</b> mazmorras`)
+    const sheet = withCounts({})
+    expect(sheet).toContain(`Las <b>${CLASSES.length}</b> clases`)
+    expect(sheet).toContain(`Las <b>${DUNGEONS.length}</b> mazmorras`)
   })
 
   it('lista las 19 clases y las 8 mazmorras; los Dofus y las checklists llegan de sus colecciones', () => {
@@ -222,25 +228,21 @@ describe('SiteHeader', () => {
     expect(markup).not.toContain('Entrar')
   })
 
-  it('tiene dos desplegables, Misiones y Dofus; Clases y Mazmorras salen como próximamente', () => {
+  it('tiene dos desplegables, Misiones y Dofus; Clases y Mazmorras no salen en la cabecera', () => {
     const markup = header()
     const buttons = [...markup.matchAll(/aria-controls="(menu-[a-z]+)"/g)].map((m) => m[1])
     expect(buttons).toEqual(['menu-misiones', 'menu-dofus'])
     for (const id of buttons) expect(markup).toMatch(new RegExp(`id="${id}"[^>]*hidden`))
     const nav = markup.slice(markup.indexOf('aria-label="Principal"'), markup.indexOf('</nav>'))
-    for (const name of ['Clases', 'Mazmorras']) {
-      expect(nav).toMatch(
-        new RegExp(
-          `<span class="np np--soon" aria-disabled="true">.*?${name} <span class="soon">Próximamente</span></span>`,
-        ),
-      )
-    }
+    for (const name of ['Clases', 'Mazmorras']) expect(nav).not.toContain(name)
+    expect(nav).not.toContain('np--soon')
+    expect(nav).not.toContain('Próximamente')
   })
 
   it('cada elemento del menú dice su sección, para pintar la de la página en su color', () => {
     const nav = header().slice(0, header().indexOf('</nav>'))
     const items = [...nav.matchAll(/<li class="site-nav__item" data-section="([a-z]+)"/g)]
-    expect(items.map((m) => m[1])).toEqual(['misiones', 'dofus', 'clases', 'mazmorras'])
+    expect(items.map((m) => m[1])).toEqual(['misiones', 'dofus'])
   })
 
   it('una página marca su sección en su <main> con pageSection', () => {
@@ -452,14 +454,12 @@ describe('SiteHeader', () => {
     expect(markup).toContain('Dofus y checklists')
   })
 
-  it('en el móvil, Clases y Mazmorras son fichas apagadas sin panel', () => {
+  it('en el móvil, Clases y Mazmorras («Próximamente») tampoco salen', () => {
     const markup = header()
     const sheet = markup.slice(markup.indexOf('id="site-sheet"'))
-    expect(sheet.match(/<div class="stile__b stile__b--soon" aria-disabled="true">/g)).toHaveLength(
-      2,
-    )
-    expect(sheet).toContain('Clases <span class="soon">Próximamente</span>')
-    expect(sheet).toContain('Mazmorras <span class="soon">Próximamente</span>')
+    expect(sheet).not.toContain('stile__b--soon')
+    for (const name of ['Clases', 'Mazmorras']) expect(sheet).not.toContain(name)
+    expect(sheet).not.toContain('Próximamente')
     expect(sheet).toContain(`>Ver todas las guías de Dofus<svg`)
     expect(sheet).toContain('Las guías de Dofus y los checklists para conseguirlos.')
     expect(sheet).not.toMatch(/\b(19|21|30) (guías|Dofus)/)
@@ -730,29 +730,17 @@ describe('la navegación de Torre (global Navegación)', () => {
   })
 })
 
-// El Ko-fi de Torre, además de en el pie: un botón junto a la búsqueda de la cabecera y otro
-// flotante abajo a la derecha de todo el sitio (DESIGN.md, Layout: Ko-fi).
-describe('el Ko-fi de la cabecera', () => {
-  const kofi = (markup: string) => /<a class="hkofi"[^>]*>.*?<\/a>/.exec(markup)?.[0] ?? ''
-
-  it('enlaza el Ko-fi de siempre en otra pestaña, con nombre y el aviso para el lector', () => {
-    const link = kofi(header())
-    expect(link).toContain(`href="${KOFI_URL}"`)
-    expect(link).toContain('target="_blank"')
-    expect(link).toContain('rel="noopener"')
-    expect(link).toContain('aria-label="Apoya a Torre en Ko-fi (se abre en otra pestaña)"')
-    expect(link).toContain('<span class="hkofi__t">Ko-fi</span>')
+// El Ko-fi de Torre ya no va en la cabecera (DESIGN.md, Layout: Ko-fi): quedan el flotante y
+// el del pie, y el enlace entre las redes del menú del móvil.
+describe('el Ko-fi y la cabecera', () => {
+  it('la barra no lleva el botón del Ko-fi', () => {
+    const bar = header().slice(0, header().indexOf('id="site-sheet"'))
+    expect(bar).not.toContain('hkofi')
+    expect(bar).not.toContain('ko-fi.com')
+    expect(bar).not.toContain('Apoya a Torre en Ko-fi')
   })
 
-  it('va junto a la búsqueda, antes del selector de tema', () => {
-    const markup = header()
-    const at = (needle: string) => markup.indexOf(needle)
-    expect(at('class="hkofi"')).toBeGreaterThan(at('class="site-hdr__act"'))
-    expect(at('class="hkofi"')).toBeLessThan(at('class="spill"'))
-    expect(at('class="hkofi"')).toBeLessThan(at('class="tp"'))
-  })
-
-  it('sigue el enlace de «Ajustes del sitio»', () => {
+  it('el menú del móvil sigue enlazando el Ko-fi de «Ajustes del sitio»', () => {
     const settings = resolveSiteSettings({ socials: { kofi: { url: 'https://ko-fi.com/otro' } } })
     const markup = html(
       <SiteHeader
@@ -763,7 +751,38 @@ describe('el Ko-fi de la cabecera', () => {
         socials={settings.socials}
       />,
     )
-    expect(kofi(markup)).toContain('href="https://ko-fi.com/otro"')
+    const sheet = markup.slice(markup.indexOf('id="site-sheet"'))
+    expect(sheet).toContain('href="https://ko-fi.com/otro"')
+  })
+})
+
+// Apariencia: el tema y el modo viven en un solo desplegable, con un engranaje por botón.
+describe('la cabecera: Apariencia y búsqueda centrada', () => {
+  it('el botón es un engranaje con el nombre del tema y del modo, sin borde propio', () => {
+    const markup = header()
+    expect(markup).toContain('aria-label="Apariencia: Amakna, modo oscuro"')
+    expect(markup).toMatch(/<button[^>]*class="ib tp-btn"/)
+    expect(markup).not.toContain('tp-chev')
+  })
+
+  it('el interruptor de modo va dentro del desplegable, no suelto en la barra', () => {
+    const markup = header()
+    const pop = markup.slice(markup.indexOf('class="tp-pop"'))
+    expect(pop.indexOf('class="mode-switch"')).toBeGreaterThan(-1)
+    expect(markup.indexOf('class="mode-switch"')).toBeGreaterThan(markup.indexOf('class="tp-pop"'))
+    expect(markup.match(/class="mode-switch"/g)).toHaveLength(1)
+  })
+
+  it('la píldora de búsqueda va en el centro de la barra, entre el menú y las acciones', () => {
+    const markup = header()
+    const at = (needle: string) => markup.indexOf(needle)
+    expect(at('class="site-nav"')).toBeLessThan(at('class="spill"'))
+    expect(at('class="spill"')).toBeLessThan(at('class="site-hdr__act"'))
+    // El texto largo se ve, pero el nombre accesible sigue siendo «Buscar»: no choca con los
+    // botones «Misiones» y «Dofus» del menú.
+    expect(markup).toContain(
+      '<span>Buscar<span aria-hidden="true"> misiones, logros, Dofus…</span></span>',
+    )
   })
 })
 

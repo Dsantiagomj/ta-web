@@ -60,13 +60,13 @@ export const siteShellStrings = {
   menu: 'Menú',
   closeMenu: 'Cerrar el menú',
   search: 'Buscar',
+  /**
+   * Lo que sigue a «Buscar» en la píldora de la cabecera: se ve, pero no entra en su nombre
+   * accesible (aria-hidden), que sigue siendo «Buscar Ctrl K».
+   */
+  searchPillHint: ' misiones, logros, Dofus…',
   searchShortcut: 'Ctrl K',
   searchLabel: 'Buscar (Ctrl K)',
-  /** El Ko-fi de la cabecera: la taza y «Ko-fi»; el nombre completo, para el lector de pantalla. */
-  kofi: {
-    label: 'Ko-fi',
-    name: 'Apoya a Torre en Ko-fi',
-  },
   /** Lo que lee un lector de pantalla tras un enlace que se abre en otra pestaña. */
   newTab: ' (se abre en otra pestaña)',
   panels: {

@@ -38,7 +38,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar'
 import { StatTile } from '@/components/ui/StatTile'
 import { TagPill } from '@/components/ui/TagPill'
 import { Ambience } from '@/components/site/Ambience'
-import { KofiFab, KofiHeaderButton } from '@/components/site/Kofi'
+import { KofiFab } from '@/components/site/Kofi'
 import { KOFI_URL } from '@/components/site/nav'
 import { MenuPanelPreview } from '@/components/site/SiteHeader'
 import { SiteFooter } from '@/components/site/SiteFooter'
@@ -153,11 +153,6 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
           </Group>
 
           <Group name="kofi" note={s.notes.kofi}>
-            {/* Sobre la barra de la cabecera, como en el sitio. */}
-            <div className="kofi-demo">
-              <KofiHeaderButton url={KOFI_URL} />
-              <KofiHeaderButton url={KOFI_URL} iconOnly />
-            </div>
             <KofiFab url={KOFI_URL} label={d.kofi} />
           </Group>
 

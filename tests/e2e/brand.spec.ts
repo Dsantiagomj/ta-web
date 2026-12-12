@@ -61,6 +61,9 @@ test.describe('marca', () => {
     const fill = () => hat.evaluate((node) => getComputedStyle(node).fill)
     expect(await fill()).toBe(await token(page, '--color-accent'))
 
+    // El interruptor está dentro de «Apariencia»: se abre primero.
+    await expect(page.locator('[data-site-header][data-ready]')).toHaveCount(1)
+    await page.getByRole('button', { name: /^Apariencia: / }).click()
     await page.getByRole('switch', { name: 'Modo claro' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-mode', 'light')
     expect(await fill()).toBe(await token(page, '--color-accent'))

@@ -52,7 +52,7 @@ export const catalogStrings = {
     brand:
       'El emblema a 16, 30, 36 y 64 px; a 16 px, la versión simplificada. Después, el logo Sello de la cabecera y del pie: pasa el ratón y el sombrero se inclina. Toma los colores del tema y el modo de la sección.',
     site: 'El panel de Dofus y checklists del menú, abierto y quieto, y el pie del sitio.',
-    kofi: 'El botón de la cabecera sobre su barra, con su texto y con la taza sola (de 1280 a 1583px), y el flotante, que en el sitio va abajo a la derecha y se va al llegar al pie. En el móvil, el flotante es solo la taza.',
+    kofi: 'El botón flotante, que en el sitio va abajo a la derecha y se va al llegar al pie. En el móvil es solo la taza. La cabecera ya no lleva Ko-fi.',
     ambience:
       'Las partículas que suben hacia la cabecera en lo alto de cada página, aquí en su caja, con el aspecto del tema y el modo de la sección. Con movimiento reducido no sale ninguna.',
     torre: 'El consejo de una guía: Torre hablando, con su avatar y un bocadillo.',
@@ -65,7 +65,7 @@ export const catalogStrings = {
     cards:
       'Un panel; las fichas del índice de metalogros (con su PNJ y la capa de brillo que en el índice sigue al ratón; solo con el icono de su logro; apagada), los logros de su panel en filas (uno En preparación) y sus «Otras guías» plegadas, que se abren al pulsar; y el logro anterior y el siguiente de una página de logro, el siguiente En preparación.',
     theme:
-      'El botón de la cabecera con el sombrero en el acento del tema; su menú lista los cinco temas gratis. Aquí no se abre: lo abre la isla de la cabecera.',
+      'El engranaje «Apariencia» de la cabecera: sin borde ni flecha. Su desplegable lleva el interruptor de modo y los cinco temas gratis como muestras. Aquí no se abre: lo abre la isla de la cabecera.',
     eggs: 'El huevo de la cabecera de una checklist sin empezar, a medias y terminada (data-ck-state): apagado y flotando hasta el 100 %, encendido con su brillo al terminar.',
     zone: 'El paisaje de la zona de una guía o un logro bajo el velo plano del fondo, con texto en tinta, en muted y en un tono encima.',
     cities:

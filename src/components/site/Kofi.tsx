@@ -1,25 +1,5 @@
 import { SocialIcon } from './icons'
 import { NEW_TAB, NewTabNote } from './NewTab'
-import { siteShellStrings as s } from './strings'
-
-/**
- * El Ko-fi de la cabecera (DESIGN.md, Layout: Ko-fi): la taza y «Ko-fi» junto a la búsqueda,
- * con el nombre completo para el lector de pantalla. El CSS decide a cada ancho si lleva su
- * texto, solo la taza o no sale; `iconOnly` fija la taza sola, para el catálogo /sistema.
- */
-export function KofiHeaderButton({ url, iconOnly = false }: { url: string; iconOnly?: boolean }) {
-  return (
-    <a
-      className={iconOnly ? 'hkofi hkofi--icon' : 'hkofi'}
-      href={url}
-      {...NEW_TAB}
-      aria-label={`${s.kofi.name}${s.newTab}`}
-    >
-      <SocialIcon name="kofi" />
-      <span className="hkofi__t">{s.kofi.label}</span>
-    </a>
-  )
-}
 
 /** El botón del Ko-fi flotante: la taza y el título del pie de Torre (solo la taza en el móvil). */
 export function KofiFab({ url, label }: { url: string; label: string }) {

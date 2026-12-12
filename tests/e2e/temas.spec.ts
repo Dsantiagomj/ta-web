@@ -3,19 +3,23 @@ import { expect, test, type Page } from '@playwright/test'
 import { seedGuide } from './seed/guides.ts'
 
 // Los temas (DESIGN.md, Themes): Amakna por defecto; Amakna, Torrente Arcano, Bonta, Brâkmar y
-// Ocre gratis, elegidos en el selector de la cabecera y guardados como el modo (cookie y
-// localStorage).
+// Ocre gratis, elegidos en «Apariencia» (el engranaje de la cabecera, que también lleva el
+// interruptor de modo) y guardados como el modo (cookie y localStorage).
 
 const url = `/${seedGuide.slug}`
 const NAMES = ['Amakna', 'Torrente Arcano', 'Bonta', 'Brâkmar', 'Ocre']
+// Bajo cada muestra el Arcano se ve corto; su nombre accesible es el completo.
+const VISIBLE = ['Amakna', 'Arcano', 'Bonta', 'Brâkmar', 'Ocre']
 
 async function open(page: Page) {
   await page.goto(url)
   await expect(page.locator('[data-site-header][data-ready]')).toHaveCount(1)
 }
 
-const picker = (page: Page) => page.getByRole('button', { name: /^Tema: / })
+const picker = (page: Page) => page.getByRole('button', { name: /^Apariencia: / })
+const popover = (page: Page) => page.getByRole('dialog', { name: 'Apariencia' })
 const menu = (page: Page) => page.getByRole('menu', { name: 'Tema' })
+const modeSwitch = (page: Page) => popover(page).getByRole('switch', { name: 'Modo claro' })
 
 // Las páginas se generan una vez y la CDN las guarda: el servidor no lee las cookies y pinta
 // siempre Amakna oscuro. El script del <head> aplica la elección del visitante antes del primer
@@ -52,7 +56,9 @@ test.describe('tema desde la cookie', () => {
       await page.goto(url)
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
       // El servidor pintó Amakna en el botón; la isla de la cabecera lo pone al día.
-      await expect(picker(page)).toHaveAccessibleName(`Tema: ${NAMES[theme === 'bonta' ? 2 : 4]}`)
+      await expect(picker(page)).toHaveAccessibleName(
+        `Apariencia: ${NAMES[theme === 'bonta' ? 2 : 4]}, modo oscuro`,
+      )
     })
   }
 
@@ -64,10 +70,10 @@ test.describe('tema desde la cookie', () => {
     await context.addCookies([{ name: 'ta-mode', value: 'light', url: baseURL! }])
     await open(page)
     await expect(page.locator('html')).toHaveAttribute('data-mode', 'light')
-    await expect(page.getByRole('switch', { name: 'Modo claro' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    )
+    // El interruptor vive dentro del desplegable cerrado: se ve al abrir «Apariencia».
+    await expect(page.locator('.tp-pop .mode-switch')).toHaveAttribute('aria-checked', 'true')
+    // Y el nombre del engranaje dice el modo, aunque el servidor pintó el oscuro.
+    await expect(picker(page)).toHaveAccessibleName('Apariencia: Amakna, modo claro')
   })
 })
 
@@ -83,7 +89,7 @@ test.describe('tema antes del primer pintado', () => {
     await page.goto(url)
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'brakmar')
     // El servidor pintó Amakna en el botón; la isla de la cabecera lo pone al día.
-    await expect(picker(page)).toHaveAccessibleName('Tema: Brâkmar')
+    await expect(picker(page)).toHaveAccessibleName('Apariencia: Brâkmar, modo oscuro')
     const cookies = await context.cookies()
     expect(cookies.find((cookie) => cookie.name === 'ta-theme')?.value).toBe('brakmar')
   })
@@ -92,30 +98,96 @@ test.describe('tema antes del primer pintado', () => {
 test.describe('selector de tema', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('es un botón de menú con el tema actual y va antes del interruptor de modo', async ({
+  test('es un engranaje sin borde ni flecha, con el tema y el modo en su nombre', async ({
     page,
   }) => {
     await open(page)
     const button = picker(page)
-    await expect(button).toHaveAccessibleName('Tema: Amakna')
-    await expect(button).toHaveAttribute('aria-haspopup', 'menu')
+    await expect(button).toHaveAccessibleName('Apariencia: Amakna, modo oscuro')
+    await expect(button).toHaveAttribute('aria-haspopup', 'dialog')
     await expect(button).toHaveAttribute('aria-expanded', 'false')
     const controls = await button.getAttribute('aria-controls')
     expect(controls).toBeTruthy()
-    await expect(page.locator(`[id="${controls}"]`)).toHaveRole('menu')
-
-    const hat = (await button.boundingBox())!
-    const mode = (await page.locator('.mode-switch').boundingBox())!
-    expect(hat.x + hat.width).toBeLessThanOrEqual(mode.x)
-    // El sombrero lleva el acento del tema.
-    const fill = await button
-      .locator('path')
-      .first()
-      .evaluate((el) => getComputedStyle(el).fill)
-    const accent = await page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue('--t-accent').trim(),
+    await expect(page.locator(`[id="${controls}"]`)).toHaveRole('dialog')
+    await expect(page.locator('.tp-chev')).toHaveCount(0)
+    // Como los demás botones de icono: 2,75rem (44px; con la raíz al 110 %, 48,4px), sin borde.
+    const rem = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize),
     )
-    expect(fill).toBe(hexToRgb(accent))
+    const box = (await button.boundingBox())!
+    expect(box.width).toBeCloseTo(2.75 * rem, 0)
+    expect(box.height).toBeCloseTo(2.75 * rem, 0)
+    expect(await button.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('0px')
+    // El interruptor de modo ya no va suelto en la barra: está dentro del desplegable.
+    await expect(page.locator('.site-hdr__act > .mode-switch')).toHaveCount(0)
+    await expect(page.locator('.tp-pop .mode-switch')).toHaveCount(1)
+    await expect(popover(page)).toBeHidden()
+  })
+
+  test('el engranaje gira 45° al pasar el ratón y 90° mientras está abierto', async ({ page }) => {
+    await open(page)
+    const turn = () =>
+      picker(page)
+        .locator('.tp-gear')
+        .evaluate((el) => {
+          const { transform } = getComputedStyle(el)
+          if (transform === 'none') return 0
+          const [a, b] = transform
+            .replace(/^matrix\(|\)$/g, '')
+            .split(', ')
+            .map(Number)
+          return Math.round((Math.atan2(b, a) * 180) / Math.PI)
+        })
+    expect(await turn()).toBe(0)
+    await picker(page).hover()
+    await expect.poll(turn).toBe(45)
+    await picker(page).click()
+    await expect(popover(page)).toBeVisible()
+    await page.mouse.move(700, 600)
+    await expect.poll(turn).toBe(90)
+  })
+
+  test('con movimiento reducido, el engranaje no gira', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await open(page)
+    await picker(page).click()
+    await expect(popover(page)).toBeVisible()
+    const transform = await picker(page)
+      .locator('.tp-gear')
+      .evaluate((el) => getComputedStyle(el).transform)
+    expect(transform).toBe('none')
+  })
+
+  test('el desplegable lleva «Modo» con su nombre y el interruptor, y «Tema» con las muestras', async ({
+    page,
+  }) => {
+    await open(page)
+    await picker(page).click()
+    await expect(popover(page)).toBeVisible()
+    await expect(popover(page).locator('.tp-mode__t')).toHaveText('ModoOscuro · Dofus Ébano')
+    await expect(modeSwitch(page)).toBeVisible()
+    await expect(menu(page)).toBeVisible()
+    const rem = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize),
+    )
+    // Al entrar crece del 97 %: se mide cuando ha llegado.
+    await expect
+      .poll(async () => (await popover(page).boundingBox())!.width)
+      .toBeCloseTo(22 * rem, 0)
+  })
+
+  test('el interruptor cambia el modo sin cerrar el desplegable y su nombre se pone al día', async ({
+    page,
+  }) => {
+    await open(page)
+    await picker(page).click()
+    await expect(popover(page)).toBeVisible()
+    await modeSwitch(page).click()
+    await expect(page.locator('html')).toHaveAttribute('data-mode', 'light')
+    await expect(popover(page)).toBeVisible()
+    await expect(popover(page).locator('.tp-mode__t')).toHaveText('ModoClaro · Dofus Marfil')
+    await expect(picker(page)).toHaveAccessibleName('Apariencia: Amakna, modo claro')
+    await expect(modeSwitch(page)).toHaveAttribute('aria-checked', 'true')
   })
 
   test('el menú ofrece los cinco temas gratis, con el actual marcado', async ({ page }) => {
@@ -123,9 +195,12 @@ test.describe('selector de tema', () => {
     await picker(page).click()
     // La lógica del menú llega con import() al primer clic.
     await expect(menu(page)).toBeVisible()
+    await expect(popover(page)).toBeVisible()
     await expect(picker(page)).toHaveAttribute('aria-expanded', 'true')
     const items = menu(page).getByRole('menuitemradio')
-    await expect(items).toHaveText(NAMES)
+    await expect(items).toHaveText(VISIBLE)
+    await expect(items).toHaveCount(5)
+    await expect(menu(page).getByRole('menuitemradio', { name: 'Torrente Arcano' })).toBeVisible()
     await expect(menu(page).getByRole('menuitemradio', { name: 'Amakna' })).toHaveAttribute(
       'aria-checked',
       'true',
@@ -155,7 +230,7 @@ test.describe('selector de tema', () => {
     expect(seen.size).toBe(5)
   })
 
-  test('las flechas mueven el foco, Enter aplica el tema y se guarda', async ({
+  test('las flechas (también izquierda y derecha) mueven el foco, Enter aplica el tema y se guarda', async ({
     page,
     context,
   }) => {
@@ -164,11 +239,11 @@ test.describe('selector de tema', () => {
     // La lógica del menú llega con import() al primer clic.
     await expect(menu(page)).toBeVisible()
     await expect(menu(page).getByRole('menuitemradio', { name: 'Amakna' })).toBeFocused()
-    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowRight')
     const arcano = menu(page).getByRole('menuitemradio', { name: 'Torrente Arcano' })
     await expect(arcano).toBeFocused()
-    await page.keyboard.press('ArrowUp')
-    await page.keyboard.press('ArrowUp')
+    await page.keyboard.press('ArrowLeft')
+    await page.keyboard.press('ArrowLeft')
     await expect(menu(page).getByRole('menuitemradio', { name: 'Ocre' })).toBeFocused()
     await page.keyboard.press('Home')
     await page.keyboard.press('ArrowDown')
@@ -177,14 +252,14 @@ test.describe('selector de tema', () => {
     const html = page.locator('html')
     await expect(html).toHaveAttribute('data-theme', 'arcano')
     await expect(arcano).toHaveAttribute('aria-checked', 'true')
-    await expect(picker(page)).toHaveAccessibleName('Tema: Torrente Arcano')
+    await expect(picker(page)).toHaveAccessibleName('Apariencia: Torrente Arcano, modo oscuro')
     const cookies = await context.cookies()
     expect(cookies.find((cookie) => cookie.name === 'ta-theme')?.value).toBe('arcano')
     expect(await page.evaluate(() => localStorage.getItem('ta-theme'))).toBe('arcano')
 
     await page.reload()
     await expect(html).toHaveAttribute('data-theme', 'arcano')
-    await expect(picker(page)).toHaveAccessibleName('Tema: Torrente Arcano')
+    await expect(picker(page)).toHaveAccessibleName('Apariencia: Torrente Arcano, modo oscuro')
   })
 
   test('un clic aplica el tema y cambia los colores de la página', async ({ page }) => {
@@ -219,6 +294,38 @@ test.describe('selector de tema', () => {
     await expect(picker(page)).toBeFocused()
   })
 
+  test('Tab y Mayús+Tab pasan del interruptor a las muestras sin cerrar; salir del todo cierra', async ({
+    page,
+  }) => {
+    await open(page)
+    await picker(page).click()
+    await expect(popover(page)).toBeVisible()
+    const amakna = menu(page).getByRole('menuitemradio', { name: 'Amakna' })
+    await expect(amakna).toBeFocused()
+    // Solo la muestra marcada entra con Tab.
+    await page.keyboard.press('Shift+Tab')
+    await expect(modeSwitch(page)).toBeFocused()
+    await expect(popover(page)).toBeVisible()
+    await page.keyboard.press('Tab')
+    await expect(amakna).toBeFocused()
+    await expect(popover(page)).toBeVisible()
+    // Más allá de la última (el foco sale del desplegable): se cierra.
+    await page.keyboard.press('Tab')
+    await expect(popover(page)).toBeHidden()
+    await expect(picker(page)).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('Escape con el foco en el interruptor también cierra y devuelve el foco', async ({
+    page,
+  }) => {
+    await open(page)
+    await picker(page).click()
+    await modeSwitch(page).focus()
+    await page.keyboard.press('Escape')
+    await expect(popover(page)).toBeHidden()
+    await expect(picker(page)).toBeFocused()
+  })
+
   test('un clic fuera cierra y devuelve el foco al botón', async ({ page }) => {
     await open(page)
     await picker(page).click()
@@ -229,12 +336,36 @@ test.describe('selector de tema', () => {
     await expect(picker(page)).toBeFocused()
   })
 
+  test('la muestra marcada lleva un aro y enseña la barra y el fondo del tema', async ({
+    page,
+  }) => {
+    await open(page)
+    await picker(page).click()
+    await expect(menu(page)).toBeVisible()
+    const ring = (name: string) =>
+      menu(page)
+        .getByRole('menuitemradio', { name })
+        .locator('.tp-sw')
+        .evaluate((el) => getComputedStyle(el).boxShadow)
+    expect(await ring('Amakna')).not.toBe('none')
+    expect(await ring('Bonta')).toBe('none')
+    // El trozo del fondo de la página, abajo: no es el color de la barra.
+    const colors = await menu(page)
+      .getByRole('menuitemradio', { name: 'Bonta' })
+      .locator('.tp-sw')
+      .evaluate((el) => ({
+        bar: getComputedStyle(el).backgroundColor,
+        bg: getComputedStyle(el, '::after').backgroundColor,
+      }))
+    expect(colors.bg).not.toBe(colors.bar)
+  })
+
   test('las muestras siguen el modo', async ({ page }) => {
     await open(page)
-    await page.getByRole('switch', { name: 'Modo claro' }).click()
-    await expect(page.locator('html')).toHaveAttribute('data-mode', 'light')
     await picker(page).click()
-    // La lógica del menú llega con import() al primer clic.
+    await expect(popover(page)).toBeVisible()
+    await modeSwitch(page).click()
+    await expect(page.locator('html')).toHaveAttribute('data-mode', 'light')
     await expect(menu(page)).toBeVisible()
     for (const swatch of await menu(page).locator('[data-theme]').all()) {
       await expect(swatch).toHaveAttribute('data-mode', 'light')
@@ -245,17 +376,26 @@ test.describe('selector de tema', () => {
 test.describe('selector de tema en un móvil', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test('el menú es un panel fijo bajo la cabecera, dentro de la pantalla', async ({ page }) => {
+  test('el desplegable es un panel fijo bajo la cabecera, dentro de la pantalla', async ({
+    page,
+  }) => {
     await open(page)
     await picker(page).click()
     // La lógica del menú llega con import() al primer clic.
-    await expect(menu(page)).toBeVisible()
+    await expect(popover(page)).toBeVisible()
     const header = (await page.locator('[data-site-header]').boundingBox())!
-    const box = (await menu(page).boundingBox())!
+    const box = (await popover(page).boundingBox())!
     expect(box.y).toBeGreaterThanOrEqual(header.y + header.height)
     expect(box.x).toBeGreaterThanOrEqual(0)
     expect(box.x + box.width).toBeLessThanOrEqual(390)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+    // Las cinco muestras caben en una fila y el interruptor, a su lado del nombre.
+    const tiles = await menu(page).getByRole('menuitemradio').all()
+    const rows = new Set(
+      await Promise.all(tiles.map(async (tile) => (await tile.boundingBox())!.y)),
+    )
+    expect(rows.size).toBe(1)
+    await expect(modeSwitch(page)).toBeVisible()
   })
 })
 
@@ -309,7 +449,8 @@ test.describe('color de la barra del navegador', () => {
     const meta = page.locator('meta[name="theme-color"]')
     // El CSS compilado puede acortar el negro a #000: los dos son el mismo color.
     await expect(meta).toHaveAttribute('content', /^#000(000)?$/)
-    await page.locator('.mode-switch').click()
+    await picker(page).click()
+    await modeSwitch(page).click()
     await expect(page.locator('html')).toHaveAttribute('data-mode', 'light')
     await expect(meta).toHaveAttribute('content', '#fffdf8')
   })

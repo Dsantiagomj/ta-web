@@ -264,9 +264,11 @@ test.describe('portada', () => {
   })
 
   // El buscador de la cabecera se ve siempre, también con el campo del hero a la vista: la
-  // píldora desde 1440px y el botón con la lupa por debajo.
+  // píldora desde 768px y el botón con la lupa por debajo.
   for (const { width, button } of [
-    { width: 1280, button: '.sbtn' },
+    { width: 1280, button: '.spill' },
+    { width: 900, button: '.spill' },
+    { width: 600, button: '.sbtn' },
     { width: 1440, button: '.spill' },
     { width: 2000, button: '.spill' },
   ]) {
@@ -297,7 +299,12 @@ test.describe('portada', () => {
     })
     for (const mode of ['dark', 'light']) {
       await open(page)
-      if (mode === 'light') await page.getByRole('switch', { name: 'Modo claro' }).click()
+      if (mode === 'light') {
+        // El interruptor está dentro de «Apariencia»: se abre, se cambia el modo y se cierra.
+        await page.getByRole('button', { name: /^Apariencia: / }).click()
+        await page.getByRole('switch', { name: 'Modo claro' }).click()
+        await page.keyboard.press('Escape')
+      }
       expect(await axe(page)).toEqual([])
       await field(page).fill('s')
       expect(await axe(page)).toEqual([])

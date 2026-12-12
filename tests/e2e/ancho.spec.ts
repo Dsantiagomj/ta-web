@@ -64,7 +64,7 @@ for (const width of [1440, 1728, 1920, 2560]) {
 
         // El logo, donde empieza el contenido; el último botón de la cabecera, donde acaba.
         const { left, right } = frame(width)
-        const logo = (await page.locator('.site-hdr__in > .lockup').boundingBox())!
+        const logo = (await page.locator('.site-hdr .lockup').first().boundingBox())!
         expect(logo.x).toBeCloseTo(left, 0)
         const last = await page
           .locator('.site-hdr__act')

@@ -208,9 +208,14 @@ export function HeaderIsland({ index }: { index: SearchEntry[] }) {
     const restoreSheet = restore('sheet')
     const restoreSearch = restore('search')
 
-    // El script del <head> pudo cambiar el tema desde localStorage: el selector se pone al día.
+    // El script del <head> pudo cambiar el tema o el modo desde localStorage: el nombre del
+    // engranaje se pone al día.
     const picker = document.querySelector<HTMLElement>('[data-theme-picker]')
-    if (picker && picker.dataset.current !== document.documentElement.dataset.theme)
+    const html = document.documentElement.dataset
+    if (
+      picker &&
+      (picker.dataset.current !== html.theme || picker.dataset.currentMode !== html.mode)
+    )
       void themePicker().then((ui) => ui.sync(picker))
     // Las pruebas esperan a esta marca antes de usar el teclado.
     header?.setAttribute('data-ready', '')

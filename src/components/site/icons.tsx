@@ -34,6 +34,16 @@ export const SearchIcon = ({ className }: IconProps) => (
   </Svg>
 )
 
+/** El engranaje de «Apariencia»: trazo como los demás iconos, de 20px de lado. */
+export const GearIcon = ({ className }: IconProps) => (
+  <Svg viewBox="0 0 20 20" className={className}>
+    <g {...stroke} strokeWidth="1.6">
+      <path d="M16.17 8.75 L18.23 8.92 L18.23 11.08 L16.17 11.25 L15.25 13.48 L16.58 15.06 L15.06 16.58 L13.48 15.25 L11.25 16.17 L11.08 18.23 L8.92 18.23 L8.75 16.17 L6.52 15.25 L4.94 16.58 L3.42 15.06 L4.75 13.48 L3.83 11.25 L1.77 11.08 L1.77 8.92 L3.83 8.75 L4.75 6.52 L3.42 4.94 L4.94 3.42 L6.52 4.75 L8.75 3.83 L8.92 1.77 L11.08 1.77 L11.25 3.83 L13.48 4.75 L15.06 3.42 L16.58 4.94 L15.25 6.52 Z" />
+      <circle cx="10" cy="10" r="2.7" />
+    </g>
+  </Svg>
+)
+
 export const MenuIcon = ({ className }: IconProps) => (
   <Svg viewBox="0 0 18 18" className={className}>
     <path {...stroke} strokeWidth="1.8" d="M3 5h12M3 9h12M3 13h12" />

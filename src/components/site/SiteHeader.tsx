@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 
 import { Lockup } from '@/components/brand/Lockup'
-import { ModeToggle } from '@/components/mode-toggle/ModeToggle'
 import { ThemePicker } from '@/components/theme-picker/ThemePicker'
 import { Amount } from '@/components/ui/Amount'
 import { iconSize } from '@/components/ui/icon-size'
@@ -12,7 +11,6 @@ import { DEFAULT_THEME, type Mode, type Theme } from '@/lib/theme/theme'
 
 import { AccountSlot } from './AccountSlot'
 import { HeaderIsland } from './HeaderIsland'
-import { KofiHeaderButton } from './Kofi'
 import { NEW_TAB } from './NewTab'
 import { ArrowIcon, ChevronIcon, CloseIcon, MenuIcon, SearchIcon, SocialIcon } from './icons'
 import {
@@ -31,7 +29,6 @@ import {
   section,
   socialLinks,
 } from './nav'
-import { Soon } from './Soon'
 import { StaticImg } from './StaticImg'
 import { siteShellStrings as s } from './strings'
 import './site.css'
@@ -288,8 +285,13 @@ function DofusPanel({
   )
 }
 
-/** Las secciones del menú de arriba y del móvil: Checklists va dentro del panel de Dofus. */
-const menuSections = (sections: Section[]) => sections.filter((sec) => sec.key !== 'checklists')
+/**
+ * Las secciones del menú de arriba y del móvil: Checklists va dentro del panel de Dofus y las
+ * «Próximamente» no salen (solo hacen ruido mientras no tienen página); el pie y la portada
+ * sí las enseñan, y una que Torre deje de marcar vuelve aquí sola.
+ */
+const menuSections = (sections: Section[]) =>
+  sections.filter((sec) => sec.key !== 'checklists' && !sec.soon)
 
 /**
  * Las checklists del panel de Dofus y del móvil: las primeras del menú (featuredChecklists),
@@ -301,11 +303,8 @@ const menuChecklists = (sections: Section[], checklists: ChecklistNavItem[]) =>
     ? featuredChecklists(checklists)
     : []
 
-/**
- * Las secciones que abren un panel. Las demás, si no están «Próximamente», son un enlace a su
- * página (Clases y Mazmorras, mientras no tengan panel).
- */
-const hasPanel = (sec: Section) => !sec.soon && (sec.key === 'misiones' || sec.key === 'dofus')
+/** Las secciones que abren un panel. Las demás son un enlace a su página (Clases y Mazmorras). */
+const hasPanel = (sec: Section) => sec.key === 'misiones' || sec.key === 'dofus'
 
 type PanelProps = {
   sec: Section
@@ -366,21 +365,6 @@ function SheetSection({
   const dofus = sec.key === 'dofus'
   const id = `sheet-${sec.key}`
   const blurb = sectionBlurb(sec, counts)
-  if (sec.soon) {
-    return (
-      <li className="stile" style={accent(sec)}>
-        <div className="stile__b stile__b--soon" aria-disabled="true">
-          <Well image={sec.icon} size={36} className="site-well--lg" />
-          <span className="stile__x">
-            <span className="stile__t">
-              {sec.title} <Soon />
-            </span>
-            {blurb && <span className="stile__d">{blurb}</span>}
-          </span>
-        </div>
-      </li>
-    )
-  }
   if (!hasPanel(sec)) {
     return (
       <li className="stile" style={accent(sec)}>
@@ -488,9 +472,10 @@ function Sheet({
 /**
  * La cabecera de todo el sitio (DESIGN.md, Layout: Header): el logo Sello, un desplegable
  * por sección con su ficha y su arte (Dofus y checklists comparten panel), en el orden y con
- * los nombres de «Navegación», el Ko-fi de Torre, la búsqueda con Ctrl K, el selector de tema,
- * el interruptor de modo y, por debajo de 1200px, el menú del móvil. Todo se pinta en el
- * servidor; la isla abre y cierra los paneles, el menú y la búsqueda.
+ * los nombres de «Navegación» (sin las «Próximamente»), la búsqueda con Ctrl K en el centro,
+ * «Apariencia» (tema y modo en un desplegable) y, por debajo de 1200px, el menú del móvil. El
+ * Ko-fi ya no va aquí: quedan el flotante y el del pie. Todo se pinta en el servidor; la isla
+ * abre y cierra los paneles, el menú y la búsqueda.
  */
 export function SiteHeader({
   counts,
@@ -514,7 +499,7 @@ export function SiteHeader({
   initialMode: Mode
   /** El tema con el que se pinta en el servidor (el de por defecto); sin él, el mismo. */
   initialTheme?: Theme
-  /** Las redes de «Ajustes del sitio», para el Ko-fi y el menú del móvil; sin ellas, las de siempre. */
+  /** Las redes de «Ajustes del sitio», para el menú del móvil; sin ellas, las de siempre. */
   socials?: SiteSocials
   /** Las secciones de «Navegación», en su orden y sin las ocultas (resolveNavigation). */
   sections?: Section[]
@@ -522,7 +507,7 @@ export function SiteHeader({
   featured?: GameImage[]
   /**
    * El modo de las cuentas de miembros (`membersMode`). `off`: no sale nada ni se pide /api/me.
-   * `on`: el botón de cuenta entre el modo y el menú, con «Entrar» para quien no ha entrado.
+   * `on`: el botón de cuenta entre «Apariencia» y el menú, con «Entrar» para quien no ha entrado.
    * `beta`: solo quien ya tiene sesión ve el botón; nadie más ve ninguna entrada.
    */
   accounts?: MembersMode
@@ -534,94 +519,81 @@ export function SiteHeader({
       </a>
       <header className="site-hdr" data-site-header>
         <div className="site-hdr__in">
-          <Lockup />
-          <nav className="site-nav" aria-label={s.nav}>
-            <ul role="list">
-              {menuSections(sections).map((sec) =>
-                sec.soon ? (
-                  <li
-                    key={sec.key}
-                    className="site-nav__item"
-                    data-section={sec.key}
-                    style={accent(sec)}
-                  >
-                    <span className="np np--soon" aria-disabled="true">
-                      <StaticImg
-                        className="np__i"
-                        src={sec.icon.src}
-                        width={22}
-                        height={22}
-                        alt=""
-                      />
-                      {sec.label} <Soon />
-                    </span>
-                  </li>
-                ) : !hasPanel(sec) ? (
-                  <li
-                    key={sec.key}
-                    className="site-nav__item"
-                    data-section={sec.key}
-                    style={accent(sec)}
-                  >
-                    <a className="np" href={sec.href}>
-                      <StaticImg
-                        className="np__i"
-                        src={sec.icon.src}
-                        width={22}
-                        height={22}
-                        alt=""
-                      />
-                      {sec.label}
-                    </a>
-                  </li>
-                ) : (
-                  <li
-                    key={sec.key}
-                    className="site-nav__item"
-                    data-section={sec.key}
-                    style={accent(sec)}
-                  >
-                    <button
-                      type="button"
-                      className="np"
-                      aria-expanded="false"
-                      aria-controls={`menu-${sec.key}`}
+          <div className="site-hdr__l">
+            <Lockup />
+            <nav className="site-nav" aria-label={s.nav}>
+              <ul role="list">
+                {menuSections(sections).map((sec) =>
+                  !hasPanel(sec) ? (
+                    <li
+                      key={sec.key}
+                      className="site-nav__item"
+                      data-section={sec.key}
+                      style={accent(sec)}
                     >
-                      <StaticImg
-                        className="np__i"
-                        src={sec.icon.src}
-                        width={22}
-                        height={22}
-                        alt=""
+                      <a className="np" href={sec.href}>
+                        <StaticImg
+                          className="np__i"
+                          src={sec.icon.src}
+                          width={22}
+                          height={22}
+                          alt=""
+                        />
+                        {sec.label}
+                      </a>
+                    </li>
+                  ) : (
+                    <li
+                      key={sec.key}
+                      className="site-nav__item"
+                      data-section={sec.key}
+                      style={accent(sec)}
+                    >
+                      <button
+                        type="button"
+                        className="np"
+                        aria-expanded="false"
+                        aria-controls={`menu-${sec.key}`}
+                      >
+                        <StaticImg
+                          className="np__i"
+                          src={sec.icon.src}
+                          width={22}
+                          height={22}
+                          alt=""
+                        />
+                        {sec.label}
+                        <ChevronIcon className="np__c" />
+                      </button>
+                      <Panel
+                        sec={sec}
+                        counts={counts}
+                        dofus={dofus}
+                        checklists={menuChecklists(sections, checklists)}
+                        featured={featured}
                       />
-                      {sec.label}
-                      <ChevronIcon className="np__c" />
-                    </button>
-                    <Panel
-                      sec={sec}
-                      counts={counts}
-                      dofus={dofus}
-                      checklists={menuChecklists(sections, checklists)}
-                      featured={featured}
-                    />
-                  </li>
-                ),
-              )}
-            </ul>
-          </nav>
-          <div className="site-hdr__act">
-            {/* Junto a la búsqueda; en el móvil no sale, porque lo cubre el flotante. */}
-            <KofiHeaderButton url={socials?.kofi.url ?? KOFI_URL} />
+                    </li>
+                  ),
+                )}
+              </ul>
+            </nav>
+          </div>
+          {/* La búsqueda, en el centro exacto de la barra (site.css, .site-hdr__in). */}
+          <div className="site-hdr__c">
             <button type="button" className="spill" data-open-search>
               <SearchIcon />
-              <span>{s.search}</span>
+              <span>
+                {s.search}
+                <span aria-hidden="true">{s.searchPillHint}</span>
+              </span>
               <kbd>{s.searchShortcut}</kbd>
             </button>
+          </div>
+          <div className="site-hdr__act">
             <button type="button" className="ib sbtn" aria-label={s.searchLabel} data-open-search>
               <SearchIcon />
             </button>
             <ThemePicker initialTheme={initialTheme} initialMode={initialMode} />
-            <ModeToggle initialMode={initialMode} />
             {accounts !== 'off' && <AccountSlot mode={accounts} />}
             <button
               type="button"
