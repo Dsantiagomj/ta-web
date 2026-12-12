@@ -1,6 +1,7 @@
 'use client'
 
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type ComponentType, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { IconButton } from '@/components/ui/IconButton'
 import { uiStrings } from '@/components/ui/strings'
@@ -38,6 +39,32 @@ export function PageEnhancements() {
   const viewer = useRef<HTMLDialogElement>(null)
   // El enlace que abrió el visor: recupera el foco al cerrarlo.
   const opener = useRef<HTMLElement | null>(null)
+  // Los comentarios (DESIGN.md, Quest comments): su módulo llega con import() al acercarse.
+  const [comments, setComments] = useState<{
+    mount: Element
+    Island: ComponentType<{ guideId: number }>
+  } | null>(null)
+
+  // Sincroniza con el DOM: un IntersectionObserver carga la isla de comentarios al acercarse.
+  useEffect(() => {
+    const mount = document.querySelector<HTMLElement>('[data-comments]')
+    if (!mount) return
+    const load = () =>
+      void import('./comments/CommentsIsland').then((m) =>
+        setComments({ mount, Island: m.CommentsIsland }),
+      )
+    if (!('IntersectionObserver' in window)) return load()
+    const watcher = new IntersectionObserver(
+      (seen) => {
+        if (!seen.some((e) => e.isIntersecting)) return
+        watcher.disconnect()
+        load()
+      },
+      { rootMargin: '800px 0px' },
+    )
+    watcher.observe(mount)
+    return () => watcher.disconnect()
+  }, [])
 
   // Sincroniza el visor con el <dialog> nativo: showModal() al elegir una imagen.
   useEffect(() => {
@@ -222,6 +249,11 @@ export function PageEnhancements() {
 
   return (
     <>
+      {comments &&
+        createPortal(
+          <comments.Island guideId={Number(comments.mount.getAttribute('data-comments'))} />,
+          comments.mount,
+        )}
       <p role="status" className="toast" data-visible={message ? '' : undefined}>
         {message}
       </p>
