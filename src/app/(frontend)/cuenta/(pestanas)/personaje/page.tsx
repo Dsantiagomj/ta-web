@@ -4,7 +4,10 @@ import { requireMember } from '@/lib/members/require-member'
 
 export const dynamic = 'force-dynamic'
 
-/** Personaje (PROG-9, S15): un personaje por miembro, que se nombra y se renombra aquí. */
+/**
+ * Personaje (PROG-9, S1-S5): un personaje por miembro, con nombre, servidor, sexo y clase, que
+ * se crea o se edita aquí con un solo formulario.
+ */
 export default async function PersonajePage() {
   const account = await requireMember('/cuenta/personaje')
   const [profile] = account.profiles
@@ -14,18 +17,7 @@ export default async function PersonajePage() {
       <p className="mb-lead">
         {s.lead} {s.later}
       </p>
-      <PersonajeCard
-        initial={
-          profile
-            ? {
-                id: profile.id,
-                name: profile.name,
-                isDefault: profile.isDefault,
-                breedId: profile.breedId,
-              }
-            : null
-        }
-      />
+      <PersonajeCard initial={profile ?? null} />
     </div>
   )
 }

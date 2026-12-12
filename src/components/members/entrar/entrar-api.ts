@@ -4,6 +4,7 @@
 // pantallas, y reutiliza su traducción de errores.
 import { messageFor, type AuthResult } from '@/lib/members/client/auth-api'
 import { safeNextPath } from '@/lib/members/client/next-path'
+import { welcomeHref } from '@/lib/members/client/character'
 import { authStrings } from '@/lib/members/client/auth-strings'
 
 const SCREEN_CODES: Record<string, string> = {
@@ -59,6 +60,8 @@ export async function startSocial(provider: Provider, next: string): Promise<str
   const result = await postAuth<{ url?: string }>('/sign-in/social', {
     provider,
     callbackURL: target,
+    // Una cuenta nueva pasa antes por la creación de su personaje (S3).
+    newUserCallbackURL: welcomeHref(target),
     // Better Auth añade `?error=<código>`; la pantalla de entrar lo dice con sus palabras.
     errorCallbackURL: `/entrar?next=${encodeURIComponent(target)}`,
   })

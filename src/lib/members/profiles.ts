@@ -2,7 +2,7 @@
 // no crea ninguno: el miembro crea su personaje en /cuenta/bienvenida, y si guarda progreso
 // antes, `ensureDefaultProfile` le crea uno provisional sin clase que luego completa. Solo las
 // importan manejadores de ruta y rutas dinámicas.
-import { and, count, eq, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, count, eq, isNull, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { DEFAULT_PROFILE_NAME } from './auth'
 import type { Gender } from './breeds'
@@ -130,6 +130,12 @@ export type CreateProfileResult =
  * fila, y la segunda cuenta ya el personaje de la primera. Es más simple que una restricción
  * (el límite cambiará con Premium, y un índice único no admite «N» por plan) y no necesita
  * migración. El primero del miembro es el principal.
+ *
+ * El provisional sin clase que `ensureDefaultProfile` deja al guardar progreso antes de crear el
+ * personaje no cuenta como creado: si llega una clase (lo que hace creado a un personaje) y ese
+ * provisional existe, se rellena con estos campos (mismo id, así el progreso guardado queda con
+ * el personaje) en vez de negarse por el límite. Sin clase no se reclama: dos altas sin clase a
+ * la vez no se pisan una a otra.
  */
 export async function createProfile(
   memberId: string,
@@ -140,6 +146,31 @@ export async function createProfile(
   return conn.transaction(async (tx) => {
     const locked = await tx.execute(sql`select id from member where id = ${memberId} for update`)
     if (locked.rows.length === 0) throw new Error('El miembro no existe')
+    if (fields.breedId != null) {
+      const [placeholder] = await tx
+        .select({ id: memberProfile.id })
+        .from(memberProfile)
+        .where(
+          and(
+            eq(memberProfile.memberId, memberId),
+            eq(memberProfile.isDefault, true),
+            isNull(memberProfile.breedId),
+          ),
+        )
+      if (placeholder) {
+        const [claimed] = await tx
+          .update(memberProfile)
+          .set({
+            name: fields.name,
+            breedId: fields.breedId,
+            gender: fields.gender ?? null,
+            server: fields.server ?? null,
+          })
+          .where(eq(memberProfile.id, placeholder.id))
+          .returning()
+        return { ok: true, profile: claimed! } as const
+      }
+    }
     const [owned] = await tx
       .select({ total: count() })
       .from(memberProfile)
