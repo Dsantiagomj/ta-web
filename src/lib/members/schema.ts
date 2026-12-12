@@ -7,6 +7,7 @@ import { sql } from '@payloadcms/db-postgres/drizzle'
 import {
   bigint,
   boolean,
+  customType,
   index,
   integer,
   jsonb,
@@ -22,6 +23,9 @@ import {
 import { ENTITLEMENT_SOURCES, ENTITLEMENT_STATUSES } from './entitlements'
 
 const moment = (name: string) => timestamp(name, { withTimezone: true, precision: 3 })
+
+/** Bytes crudos (`bytea`): la imagen de la cuenta, ya reducida a un WebP pequeño. */
+const bytes = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' })
 
 export const member = pgTable('member', {
   id: text('id').primaryKey(),
@@ -98,9 +102,11 @@ export const memberRateLimit = pgTable('member_rate_limit', {
 export const MEMBER_PROGRESS_KINDS = ['quest', 'step', 'prereq', 'owned', 'soul'] as const
 export const memberProgressKind = pgEnum('member_progress_kind', MEMBER_PROGRESS_KINDS)
 
-// PROG-2. El progreso es por perfil: todo miembro tiene uno por defecto (lo crea el hook de
-// auth.ts) y D-14 solo sube el límite de perfiles. `breed_id` es la clase opcional del
-// personaje: el id de raza de DofusDB.
+// PROG-2. El progreso es por perfil: el miembro crea su personaje al entrar por primera vez
+// (/cuenta/bienvenida) y, si guarda progreso antes, `ensureDefaultProfile` le crea uno vacío.
+// D-14 solo sube el límite de perfiles. `breed_id` es la clase (el id de raza de DofusDB),
+// `gender` el sexo (`m` o `f`) y `server` el slug del servidor (servers.ts); sin clase, el
+// personaje aún no está creado.
 export const memberProfile = pgTable(
   'member_profile',
   {
@@ -111,6 +117,8 @@ export const memberProfile = pgTable(
     name: text('name').notNull(),
     isDefault: boolean('is_default').notNull().default(false),
     breedId: integer('breed_id'),
+    gender: text('gender'),
+    server: text('server'),
     createdAt: moment('created_at').notNull().defaultNow(),
   },
   (table) => [
@@ -173,6 +181,19 @@ export const memberEntitlement = pgTable(
   ],
 )
 
+// La imagen que el miembro sube para su cuenta (S6): un WebP de 256px como mucho, sin
+// metadatos. Vive en su propia tabla para que la sesión de Better Auth no cargue los bytes, y
+// se borra con el miembro. `version` cambia con cada subida: va en la URL para que la caché
+// del navegador pueda guardarla para siempre.
+export const memberAvatar = pgTable('member_avatar', {
+  memberId: text('member_id')
+    .primaryKey()
+    .references(() => member.id, { onDelete: 'cascade' }),
+  image: bytes('image').notNull(),
+  version: text('version').notNull(),
+  updatedAt: moment('updated_at').notNull().defaultNow(),
+})
+
 /** Las tablas de miembros por nombre de tabla, como las guarda Payload en `schema.tables`. */
 export const memberTables = {
   member,
@@ -183,6 +204,7 @@ export const memberTables = {
   member_profile: memberProfile,
   member_progress: memberProgress,
   member_entitlement: memberEntitlement,
+  member_avatar: memberAvatar,
 }
 
 /** Los enums de Postgres de esas tablas, por nombre, como los guarda Payload en `schema.enums`. */

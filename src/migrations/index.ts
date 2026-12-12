@@ -61,6 +61,7 @@ import * as migration_20261210_135455_member_rate_limit from './20261210_135455_
 import * as migration_20261210_135641_member_profiles from './20261210_135641_member_profiles';
 import * as migration_20261210_135843_member_entitlements from './20261210_135843_member_entitlements';
 import * as migration_20261210_153249_member_progress_index from './20261210_153249_member_progress_index';
+import * as migration_20261212_022256_member_character_avatar from './20261212_022256_member_character_avatar';
 
 export const migrations = [
   {
@@ -376,6 +377,11 @@ export const migrations = [
   {
     up: migration_20261210_153249_member_progress_index.up,
     down: migration_20261210_153249_member_progress_index.down,
-    name: '20261210_153249_member_progress_index'
+    name: '20261210_153249_member_progress_index',
+  },
+  {
+    up: migration_20261212_022256_member_character_avatar.up,
+    down: migration_20261212_022256_member_character_avatar.down,
+    name: '20261212_022256_member_character_avatar'
   },
 ];
