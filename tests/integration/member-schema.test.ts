@@ -13,6 +13,7 @@ import { startPayload } from './payload'
 const MEMBER_TABLES = [
   'member',
   'member_account',
+  'member_avatar',
   'member_entitlement',
   'member_profile',
   'member_progress',
@@ -103,10 +104,18 @@ describe('tablas de miembros', () => {
     expect(byTable.member_profile).toEqual([
       'breed_id? integer',
       'created_at timestamp with time zone',
+      'gender? text',
       'id uuid',
       'is_default boolean',
       'member_id text',
       'name text',
+      'server? text',
+    ])
+    expect(byTable.member_avatar).toEqual([
+      'image bytea',
+      'member_id text',
+      'updated_at timestamp with time zone',
+      'version text',
     ])
     expect(byTable.member_progress).toEqual([
       'at bigint',
