@@ -28,3 +28,8 @@ export function describeDevice(userAgent: string | null | undefined, unknown: st
   if (system) return `Navegador en ${system}`
   return unknown
 }
+
+/** Qué icono lleva la sesión: móvil para teléfonos y tabletas; si no (o sin saberlo), ordenador. */
+export function deviceKind(userAgent: string | null | undefined): 'phone' | 'desktop' {
+  return userAgent && /iPhone|iPad|Android|Mobile/.test(userAgent) ? 'phone' : 'desktop'
+}

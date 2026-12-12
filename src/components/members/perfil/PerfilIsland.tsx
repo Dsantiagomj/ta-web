@@ -1,8 +1,10 @@
 'use client'
 
-import { useCallback, useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useState, type ReactNode } from 'react'
 
 import { authGet } from '@/lib/members/client/auth-api'
+
+import { LineIcon, LockIcon } from '@/components/members/row-icons'
 
 import { EmailChange } from './EmailChange'
 import { LinkedAccounts } from './LinkedAccounts'
@@ -18,6 +20,8 @@ export type PerfilProps = {
   /** Si la imagen es una que subió el miembro. */
   avatarUploaded: boolean
   hasCharacter: boolean
+  /** Apariencia (S7), que va debajo de «Tú». */
+  appearance?: ReactNode
   /** Los proveedores configurados en el servidor. */
   providers: readonly ProviderId[]
   /** El mensaje de `?error=` si el proveedor devolvió al miembro sin vincular. */
@@ -35,6 +39,7 @@ export function PerfilIsland({
   avatar,
   avatarUploaded,
   hasCharacter,
+  appearance,
   providers,
   linkError,
   navigate,
@@ -68,8 +73,9 @@ export function PerfilIsland({
         avatarUploaded={avatarUploaded}
         hasCharacter={hasCharacter}
       />
+      {appearance}
 
-      <section className="mb-sec" aria-labelledby={`${id}-access`}>
+      <section className="mb-card mb-acc-card" aria-labelledby={`${id}-access`}>
         <h2 className="mb-h2" id={`${id}-access`}>
           {s.accessHeading}
         </h2>
@@ -97,6 +103,9 @@ export function PerfilIsland({
               <PasswordChange />
             ) : (
               <div className="mb-line">
+                <LineIcon>
+                  <LockIcon />
+                </LineIcon>
                 <div className="mb-line__main">
                   <b>{s.passwordLabel}</b>
                   <span>

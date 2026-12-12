@@ -9,7 +9,7 @@ import { startSocial, type LastMethod, type Provider } from './entrar-api'
 import { FormAlert } from './fields'
 
 // Las marcas: el trazo de la G de Google en el color de la tinta y el logo de Discord.
-function GoogleMark() {
+export function GoogleMark() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
       <g
@@ -26,7 +26,7 @@ function GoogleMark() {
   )
 }
 
-function DiscordMark() {
+export function DiscordMark() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
       <path

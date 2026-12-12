@@ -4,6 +4,8 @@ import { useId, useState, type FormEvent } from 'react'
 
 import { authPost } from '@/lib/members/client/auth-api'
 
+import { LineIcon, MailIcon } from '@/components/members/row-icons'
+
 import { Feedback } from './Feedback'
 import { checkNewEmail, errorText } from './perfil-rules'
 import { perfilStrings as s } from './perfil-strings'
@@ -48,6 +50,9 @@ export function EmailChange({ email }: { email: string }) {
   return (
     <div className="mb-line-block">
       <div className="mb-line">
+        <LineIcon>
+          <MailIcon />
+        </LineIcon>
         <div className="mb-line__main">
           <b>{s.emailLabel}</b>
           <span>{email}</span>
