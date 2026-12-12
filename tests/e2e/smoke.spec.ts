@@ -1,6 +1,16 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 import { expectSecurityHeaders } from './security-headers'
+
+// El interruptor de modo vive en «Apariencia» (el engranaje de la cabecera): se abre antes.
+async function openAppearance(page: Page) {
+  await expect(page.locator('[data-site-header][data-ready]')).toHaveCount(1)
+  await page.getByRole('button', { name: /^Apariencia: / }).click()
+  const popover = page.getByRole('dialog', { name: 'Apariencia' })
+  await expect(popover).toBeVisible()
+  // Entra con una transición (escala y opacidad): se mide cuando ha llegado.
+  await popover.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+}
 
 test.describe('portada', () => {
   test('pinta el título en Amakna oscuro por defecto @smoke', async ({ page }) => {
@@ -15,6 +25,7 @@ test.describe('portada', () => {
 
   test('el interruptor cambia a modo claro y el modo sobrevive a la recarga', async ({ page }) => {
     await page.goto('/')
+    await openAppearance(page)
     const html = page.locator('html')
     const toggle = page.getByRole('switch', { name: 'Modo claro' })
     const background = () =>
@@ -32,6 +43,7 @@ test.describe('portada', () => {
     await page.reload()
 
     await expect(html).toHaveAttribute('data-mode', 'light')
+    await openAppearance(page)
     await expect(page.getByRole('switch', { name: 'Modo claro' })).toHaveAttribute(
       'aria-checked',
       'true',
@@ -42,6 +54,7 @@ test.describe('portada', () => {
     page,
   }) => {
     await page.goto('/')
+    await openAppearance(page)
     const toggle = page.getByRole('switch', { name: 'Modo claro' })
     const eggs = toggle.locator('img')
 
@@ -74,6 +87,7 @@ test.describe('portada', () => {
 
   test('el medallón tiene un estado hover con el ratón', async ({ page }) => {
     await page.goto('/')
+    await openAppearance(page)
     const toggle = page.getByRole('switch', { name: 'Modo claro' })
     const track = toggle.locator('[data-part="track"]')
     const border = () => track.evaluate((el) => getComputedStyle(el).borderColor)

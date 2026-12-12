@@ -1,25 +1,30 @@
-import { EMBLEM_ART } from '@/components/brand/emblem-art'
+import { Emblem } from '@/components/brand/Emblem'
+import { ModeToggle } from '@/components/mode-toggle/ModeToggle'
+import { modeEggs } from '@/components/mode-toggle/strings'
+import { GearIcon } from '@/components/site/icons'
 import { FREE_THEMES, type Mode, type Theme } from '@/lib/theme/theme'
 
-import { themeNames, themePickerLabel, themePickerStrings as s } from './strings'
+import {
+  modeName,
+  themeNames,
+  themePickerLabel,
+  themePickerStrings as s,
+  themeShortNames,
+} from './strings'
 
-// El selector de tema de la cabecera (DESIGN.md, Theme picker). Se pinta en el servidor con
-// el tema y el modo por defecto, y HeaderIsland lo pone al día con los de <html> al montarse
-// (picker-ui.ts, sync) si el visitante eligió otros; lo que hace (abrir el menú, mover el foco, aplicar el
-// tema) está en picker-ui.ts, que HeaderIsland carga con import() al primer uso, para no
-// sumar JavaScript a la carga de las páginas de guía (AGENTS.md, Next rules). Los estilos van
-// en theme-picker.css, que importa site.css.
+// «Apariencia», el desplegable de la cabecera (DESIGN.md, Theme picker): un engranaje que abre
+// el modo (el interruptor de huevos de siempre) y los temas como muestras. Se pinta en el
+// servidor con el tema y el modo por defecto, y HeaderIsland lo pone al día con los de <html>
+// al montarse (picker-ui.ts, sync) si el visitante eligió otros; lo que hace (abrir, mover el
+// foco, aplicar el tema) está en picker-ui.ts, que HeaderIsland carga con import() al primer
+// uso, para no sumar JavaScript a la carga de las páginas de guía (AGENTS.md, Next rules).
+// El interruptor de modo es una isla propia (ModeToggle) y sigue montada con el desplegable
+// cerrado: su animación y la entrada en diagonal de la página no cambian. Los estilos van en
+// theme-picker.css, que importa site.css.
 
 export const THEME_MENU_ID = 'tema-menu'
+const POP_ID = 'apariencia'
 const THEME_TITLE_ID = 'tema-titulo'
-
-function Hat({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 3 64 39" aria-hidden="true" focusable="false">
-      <path d={EMBLEM_ART.hat} />
-    </svg>
-  )
-}
 
 export function ThemePicker({
   initialTheme,
@@ -31,35 +36,47 @@ export function ThemePicker({
   /** Para pintar varios en una página (el catálogo /sistema) sin repetir ids. */
   idPrefix?: string
 }) {
+  const popId = `${idPrefix}${POP_ID}`
   const menuId = `${idPrefix}${THEME_MENU_ID}`
   const titleId = `${idPrefix}${THEME_TITLE_ID}`
   return (
-    <div className="tp" data-theme-picker data-current={initialTheme}>
+    <div
+      className="tp"
+      data-theme-picker
+      data-current={initialTheme}
+      data-current-mode={initialMode}
+    >
       <button
         type="button"
-        className="tp-btn"
-        aria-label={themePickerLabel(initialTheme)}
-        aria-haspopup="menu"
+        className="ib tp-btn"
+        aria-label={themePickerLabel(initialTheme, initialMode)}
+        aria-haspopup="dialog"
         aria-expanded="false"
-        aria-controls={menuId}
+        aria-controls={popId}
       >
-        <Hat className="tp-hat" />
-        <svg className="tp-chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-          <path d="M3 4.5l3 3 3-3" />
-        </svg>
+        <GearIcon className="tp-gear" />
       </button>
-      <div className="tp-pop" hidden>
+      <div className="tp-pop" id={popId} role="dialog" aria-label={s.title} hidden>
+        <div className="tp-mode">
+          <div className="tp-mode__t">
+            <b>{s.mode}</b>
+            <span data-mode-name="">{modeName(initialMode, modeEggs[initialMode].name)}</span>
+          </div>
+          <ModeToggle initialMode={initialMode} />
+        </div>
+        <div className="tp-sep" />
         <p className="tp-pop__h" id={titleId}>
           {s.menu}
         </p>
-        <div id={menuId} role="menu" aria-labelledby={titleId}>
+        <div id={menuId} className="tp-themes" role="menu" aria-labelledby={titleId}>
           {FREE_THEMES.map((option) => (
             <button
               key={option}
               type="button"
               role="menuitemradio"
               aria-checked={option === initialTheme}
-              tabIndex={-1}
+              aria-label={themeNames[option]}
+              tabIndex={option === initialTheme ? 0 : -1}
               className="tp-opt"
               data-set-theme={option}
             >
@@ -69,12 +86,11 @@ export function ThemePicker({
                 data-mode={initialMode}
                 aria-hidden="true"
               >
-                <Hat />
+                <Emblem size={20} />
               </span>
-              <span className="tp-name">{themeNames[option]}</span>
-              <svg className="tp-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                <path d="M3 8.5l3 3 7-7" />
-              </svg>
+              <span className="tp-name" aria-hidden="true">
+                {themeShortNames[option]}
+              </span>
             </button>
           ))}
         </div>

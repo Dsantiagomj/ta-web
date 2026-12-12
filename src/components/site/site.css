@@ -59,20 +59,64 @@ html {
 }
 
 /* En el marco de las páginas (--frame-pad, theme.css; DESIGN.md, Layout): el logo empieza
-   donde empieza el contenido y los botones acaban donde acaba. La barra, de borde a borde. */
+   donde empieza el contenido y los botones acaban donde acaban. La barra, de borde a borde.
+   Tres columnas: el logo y el menú, la búsqueda y las acciones. Los lados valen lo mismo
+   (1fr, sin bajar de lo que miden), así que la búsqueda queda en el centro exacto de la barra;
+   si a un ancho ni 20rem caben centrados, el lado más ancho manda y se corre lo justo, sin
+   pisar nada. */
 .site-hdr__in {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
   gap: 0.5rem;
   height: 100%;
   padding-inline: var(--frame-pad);
 }
 
+.site-hdr__l {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.site-hdr__c {
+  display: none;
+}
+
 .site-hdr__act {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.375rem;
-  margin-left: auto;
+  min-width: 0;
+}
+
+/* Desde 768px entra la píldora. --hdr-side es lo que mide el lado más ancho, medido en el
+   navegador con las cuentas encendidas: de 768 a 1199px, las acciones (11,3rem: «Apariencia»,
+   «Entrar» y el menú; el logo mide 7,6rem); desde 1200px, el logo y el menú (23,8rem; las
+   acciones, 8,2rem). Cada valor lleva unos 0,5rem de holgura para el texto más ancho de Linux.
+   Con él, la píldora mide lo que cabe sin pisarlo, entre 20 y 30rem (100cqw es el ancho útil
+   de la barra). */
+@media (min-width: 48rem) {
+  .site-hdr__in {
+    --hdr-gap: 1rem;
+    --hdr-side: 12rem;
+    container-type: inline-size;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+    gap: var(--hdr-gap);
+  }
+
+  .site-hdr__c {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 75rem) {
+  .site-hdr__in {
+    --hdr-side: 24.5rem;
+  }
 }
 
 /* A 320px (o con mucho zoom) la barra se aprieta para no desbordar. */
@@ -82,7 +126,7 @@ html {
   }
 
   .site-hdr__act {
-    gap: 0 !important;
+    gap: 0;
   }
 }
 
@@ -123,14 +167,14 @@ html {
   height: 1.25rem;
 }
 
-/* La píldora de búsqueda: 44px de alto y 240px de ancho, con Ctrl K al final. */
+/* La píldora de búsqueda, en el centro de la barra: 44px de alto y entre 20 y 30rem de ancho
+   (lo que cabe sin pisar el lado más ancho, --hdr-side), con Ctrl K al final. */
 .spill {
   display: none;
-  /* 240px, pero cede lo justo para que los botones no pasen del margen derecho a 1440px. */
-  flex: 0 1 15rem;
   align-items: center;
   gap: 0.625rem;
-  min-width: 12.5rem;
+  width: clamp(20rem, 100cqw - 2 * (var(--hdr-side, 0rem) + var(--hdr-gap, 1rem)), 30rem);
+  min-width: 0;
   height: 2.75rem;
   padding: 0 0.625rem 0 1rem;
   border: 1px solid transparent;
@@ -142,16 +186,21 @@ html {
 }
 
 .spill svg {
+  flex: none;
   width: 1.125rem;
   height: 1.125rem;
 }
 
 .spill > span {
   flex: 1;
+  overflow: hidden;
   text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .site-hdr .spill kbd {
+  flex: none;
   height: 1.5rem;
   padding: 0 0.4375rem;
   font-size: 0.8125rem;
@@ -183,8 +232,9 @@ html {
   }
 }
 
-/* La píldora ancha, desde 1440px: por debajo no cabe junto al menú y el selector de tema. */
-@media (min-width: 90rem) {
+/* La píldora desde 768px; por debajo, el botón de icono. De 768 a 1199px no enseña «Ctrl K»:
+   el sitio lo quita para que quepa el texto. */
+@media (min-width: 48rem) {
   .spill {
     display: inline-flex;
   }
@@ -194,11 +244,16 @@ html {
   }
 }
 
-/* ---------- el Ko-fi de Torre: en la cabecera y flotante (DESIGN.md, Layout: Ko-fi) ---------- */
-/* Píldoras en el oro del Ko-fi con la taza y el texto en su tinta oscura, como la tarjeta del
-   pie. El borde (kofi-line) las separa con 3:1 de la barra y de la página: en oscuro es el
-   mismo oro; en claro, un oro hondo. */
-.hkofi,
+@media (min-width: 48rem) and (max-width: 74.99rem) {
+  .site-hdr .spill kbd {
+    display: none;
+  }
+}
+
+/* ---------- el Ko-fi de Torre, flotante (DESIGN.md, Layout: Ko-fi) ---------- */
+/* Una píldora en el oro del Ko-fi con la taza y el texto en su tinta oscura, como la tarjeta del
+   pie. El borde (kofi-line) la separa con 3:1 de la página: en oscuro es el mismo oro; en claro,
+   un oro hondo. */
 .kofi-fab {
   align-items: center;
   justify-content: center;
@@ -217,20 +272,17 @@ html {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .hkofi:hover,
   .kofi-fab:hover {
     background: var(--color-kofi-hi);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hkofi:active,
   .kofi-fab:active {
     transform: scale(0.97);
   }
 }
 
-.hkofi > svg,
 .kofi-fab > svg {
   flex: none;
   width: 1.25rem;
@@ -238,74 +290,9 @@ html {
 }
 
 @media (forced-colors: active) {
-  .hkofi,
   .kofi-fab {
     border-color: LinkText;
   }
-}
-
-/* En la cabecera, junto a la búsqueda. En el móvil no sale: lo cubre el flotante. Con la
-   hamburguesa (768 a 1199px) cabe con su texto; de 1200 a 1279px el menú completo no le deja
-   sitio; de 1280 a 1583px cabe la taza sola, y desde 1584px otra vez con su texto. Era 1536px
-   hasta que el margen lateral creció con la ventana (el 5 %): de 1536 a 1583px los botones
-   pasaban del margen derecho. */
-.hkofi {
-  display: none;
-  flex: none;
-  padding: 0 1rem 0 0.8125rem;
-}
-
-@media (min-width: 48rem) {
-  .hkofi {
-    display: inline-flex;
-  }
-}
-
-@media (min-width: 75rem) and (max-width: 79.99rem) {
-  .hkofi {
-    display: none;
-  }
-}
-
-@media (min-width: 80rem) and (max-width: 98.99rem) {
-  .hkofi {
-    width: 2.75rem;
-    padding: 0;
-  }
-
-  .hkofi__t {
-    display: none;
-  }
-}
-
-/* El catálogo /sistema enseña los dos estados a cualquier ancho, sobre la barra. */
-.kofi-demo {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.625rem 0.75rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-  background: var(--color-bar);
-}
-
-.kofi-demo .hkofi {
-  display: inline-flex;
-  width: auto;
-  padding: 0 1rem 0 0.8125rem;
-}
-
-.kofi-demo .hkofi__t {
-  display: inline;
-}
-
-.kofi-demo .hkofi--icon {
-  width: 2.75rem;
-  padding: 0;
-}
-
-.kofi-demo .hkofi--icon .hkofi__t {
-  display: none;
 }
 
 /* El flotante, abajo a la derecha de todas las páginas. Su caja (kofi-dock) va justo antes del
@@ -374,8 +361,8 @@ body:has(.ask__field > .cbx:not([hidden])) .kofi-dock {
 }
 
 /* En una checklist, desde 1024px, la ventana del diario mide lo que la pantalla y su pie
-   («Completar paso», el paso siguiente) quedaría debajo del botón: ahí no sale. Queda el de la
-   cabecera. */
+   («Completar paso», el paso siguiente) quedaría debajo del botón: ahí no sale. Queda solo el
+   del pie. */
 @media (min-width: 64rem) {
   html[data-js] body:has(.ck-diary) .kofi-dock {
     display: none;
@@ -488,40 +475,6 @@ body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np
 
 .np[aria-expanded='true'] .np__c {
   transform: rotate(180deg);
-}
-
-/* El menú apretado hasta 1583px: el Ko-fi de la cabecera necesita su sitio junto a la búsqueda. */
-@media (min-width: 75rem) and (max-width: 98.99rem) {
-  .np {
-    gap: 0.25rem;
-    padding: 0.375rem;
-    font-size: 0.9375rem;
-  }
-
-  .site-nav {
-    margin-left: 0.5rem;
-  }
-}
-
-/* Holgura para el texto más ancho de Linux (unos 9px más que en macOS): de 1200 a 1279px, con
-   el menú completo y sin el Ko-fi, cada entrada lleva 0,25rem a los lados; de 1440 a 1663px la
-   píldora de búsqueda no enseña «Ctrl K» y puede ceder hasta 11rem (con el atajo, a 1600px en
-   Linux solo quedaban 10px). Así quedan al menos 24px libres antes del margen derecho a
-   cualquier ancho (tests/e2e/cabecera.spec.ts). */
-@media (min-width: 75rem) and (max-width: 79.99rem) {
-  .np {
-    padding-inline: 0.25rem;
-  }
-}
-
-@media (min-width: 90rem) and (max-width: 103.99rem) {
-  .spill {
-    min-width: 11rem;
-  }
-
-  .site-hdr .spill kbd {
-    display: none;
-  }
 }
 
 /* El panel: la ficha de la sección a la izquierda y su arte a la derecha. Sale del

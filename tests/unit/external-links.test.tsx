@@ -101,8 +101,8 @@ describe('los enlaces a otras webs se abren en otra pestaña', () => {
         ]}
         initialMode="dark"
       />,
-      // Twitch, Kick, YouTube y Discord de la hoja, su Ko-fi y el de la cabecera.
-      6,
+      // Twitch, Kick, YouTube y Discord de la hoja y su Ko-fi (la cabecera ya no lleva el suyo).
+      5,
     )
   })
 

@@ -1,15 +1,18 @@
+import { modeEggs } from '@/components/mode-toggle/strings'
 import {
   type FreeTheme,
   isFreeTheme,
+  resolveMode,
   resolveTheme,
   THEME_COOKIE,
   themeCookie,
 } from '@/lib/theme/theme'
 
-import { themePickerLabel } from './strings'
+import { modeName, themePickerLabel } from './strings'
 
-// Lo que hace el selector de tema de la cabecera (ThemePicker.tsx). HeaderIsland lo carga
-// con import() la primera vez que se usa el botón, así que no pesa en la carga de la página.
+// Lo que hace «Apariencia», el desplegable de la cabecera (ThemePicker.tsx). HeaderIsland lo
+// carga con import() la primera vez que se usa el botón, así que no pesa en la carga de la
+// página. El interruptor de modo de dentro es otra isla (ModeToggle) y se cuida solo.
 
 type Focus = 'checked' | 'last'
 
@@ -21,18 +24,24 @@ function parts(wrap: HTMLElement) {
     button: wrap.querySelector<HTMLButtonElement>('.tp-btn')!,
     pop: wrap.querySelector<HTMLElement>('.tp-pop')!,
     items: [...wrap.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')],
+    modeName: wrap.querySelector<HTMLElement>('[data-mode-name]'),
   }
 }
 
-/** Pone el botón, la marca y las muestras al día con el tema y el modo de <html>. */
+/** Pone el botón, el nombre del modo y las muestras al día con el tema y el modo de <html>. */
 export function sync(wrap: HTMLElement) {
   const theme = resolveTheme(root.getAttribute('data-theme'), { premium: true })
-  const mode = root.getAttribute('data-mode') ?? 'dark'
-  const { button, items } = parts(wrap)
+  const mode = resolveMode(root.getAttribute('data-mode'))
+  const { button, items, modeName: modeLabel } = parts(wrap)
   wrap.setAttribute('data-current', theme)
-  button.setAttribute('aria-label', themePickerLabel(theme))
+  wrap.setAttribute('data-current-mode', mode)
+  button.setAttribute('aria-label', themePickerLabel(theme, mode))
+  if (modeLabel) modeLabel.textContent = modeName(mode, modeEggs[mode].name)
   for (const item of items) {
-    item.setAttribute('aria-checked', String(item.dataset.setTheme === theme))
+    const checked = item.dataset.setTheme === theme
+    item.setAttribute('aria-checked', String(checked))
+    // Solo la muestra marcada entra con Tab (foco itinerante); las demás, con las flechas.
+    item.tabIndex = checked ? 0 : -1
     item.querySelector('[data-theme]')?.setAttribute('data-mode', mode)
   }
 }
@@ -97,11 +106,14 @@ function install(wrap: HTMLElement) {
     if (isFreeTheme(theme)) changeTheme(theme)
   })
 
+  // Las muestras van en una fila: izquierda y derecha las recorren, igual que arriba y abajo.
   pop.addEventListener('keydown', (event) => {
-    if (event.key === 'Tab') return close(wrap, false)
     const at = items.indexOf(document.activeElement as HTMLButtonElement)
+    if (at === -1) return
     const next = {
+      ArrowRight: (at + 1) % items.length,
       ArrowDown: (at + 1) % items.length,
+      ArrowLeft: (at - 1 + items.length) % items.length,
       ArrowUp: (at - 1 + items.length) % items.length,
       Home: 0,
       End: items.length - 1,
@@ -109,6 +121,14 @@ function install(wrap: HTMLElement) {
     if (next === undefined) return
     event.preventDefault()
     items[next].focus()
+  })
+
+  // Cuando el foco sale del desplegable (Tab, Mayús+Tab o un clic en otro control), se cierra;
+  // entre el interruptor de modo y las muestras no, porque siguen dentro. Sin destino (la
+  // ventana pierde el foco) se queda abierto.
+  wrap.addEventListener('focusout', (event) => {
+    const to = event.relatedTarget
+    if (isOpen(wrap) && to instanceof Node && !wrap.contains(to)) close(wrap, false)
   })
 
   // Escape y un clic fuera cierran y devuelven el foco al botón, salvo que el clic lo haya

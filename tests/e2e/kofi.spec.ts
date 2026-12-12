@@ -7,12 +7,11 @@ import { frame } from './frame.ts'
 import { seedChecklists } from './seed/checklists.ts'
 import { seedGuide } from './seed/guides.ts'
 
-// El Ko-fi de Torre (DESIGN.md, Layout: Ko-fi): un botón junto a la búsqueda de la cabecera y
-// otro flotante abajo a la derecha de todo el sitio, que se va al llegar al pie, donde está el
-// grande. Los dos abren su Ko-fi en otra pestaña.
+// El Ko-fi de Torre (DESIGN.md, Layout: Ko-fi): ya no va en la cabecera; queda uno flotante
+// abajo a la derecha de todo el sitio, que se va al llegar al pie, donde está el grande. Los dos
+// abren su Ko-fi en otra pestaña.
 
 const KOFI = 'https://ko-fi.com/torrentearcano'
-const HEADER_NAME = 'Apoya a Torre en Ko-fi (se abre en otra pestaña)'
 const FAB_NAME = 'Apoya en Ko-fi (se abre en otra pestaña)'
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 const url = `/${seedGuide.slug}`
@@ -22,110 +21,25 @@ async function open(page: Page, path = url) {
   await expect(page.locator('[data-site-header][data-ready]')).toHaveCount(1)
 }
 
-// Qué enseña la cabecera a cada ancho: con su texto, solo la taza o nada. En el móvil lo cubre
-// el flotante; de 1200 a 1279px el menú completo no le deja sitio, y de 1280 a 1583px solo
-// cabe la taza junto a la búsqueda.
-const HEADER_STATES = [
-  [390, 'none'],
-  [767, 'none'],
-  [768, 'text'],
-  [1024, 'text'],
-  [1199, 'text'],
-  [1200, 'none'],
-  [1279, 'none'],
-  [1280, 'icon'],
-  [1366, 'icon'],
-  [1440, 'icon'],
-  [1535, 'icon'],
-  [1536, 'icon'],
-  [1583, 'icon'],
-  [1584, 'text'],
-  [1600, 'text'],
-  [1728, 'text'],
-  [2560, 'text'],
-] as const
-
-test.describe('el Ko-fi de la cabecera', () => {
-  for (const [width, state] of HEADER_STATES) {
-    test(`a ${width}px sale ${state === 'none' ? 'escondido' : state === 'icon' ? 'solo con la taza' : 'con su texto'} y nada se sale ni se pisa`, async ({
-      page,
-    }) => {
+test.describe('la cabecera sin Ko-fi', () => {
+  for (const width of [390, 768, 1024, 1200, 1280, 1440, 1584, 1728]) {
+    test(`a ${width}px no hay botón de Ko-fi en la barra y nada desborda`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
       await open(page)
-      const kofi = page.locator('.site-hdr .hkofi')
-      if (state === 'none') {
-        await expect(kofi).toBeHidden()
-      } else {
-        const link = page.getByRole('banner').getByRole('link', { name: HEADER_NAME })
-        await expect(link).toBeVisible()
-        await expect(link).toHaveAttribute('href', KOFI)
-        await expect(link).toHaveAttribute('target', '_blank')
-        await expect(link).toHaveAttribute('rel', 'noopener')
-        const label = kofi.locator('.hkofi__t')
-        if (state === 'text') await expect(label).toBeVisible()
-        else await expect(label).toBeHidden()
-        const box = (await kofi.boundingBox())!
-        expect(box.height).toBeGreaterThanOrEqual(40)
-        expect(box.width).toBeGreaterThanOrEqual(40)
-      }
-
-      // Lo de la derecha acaba en el margen y no pisa el menú ni se pisa entre sí.
-      const boxes = await page.evaluate(() => {
-        const visible = (el: Element) => el.getBoundingClientRect().width > 0
-        const nav = document.querySelector('.site-nav')!
-        const act = [...document.querySelector('.site-hdr__act')!.children].filter(visible)
-        return {
-          nav: visible(nav) ? nav.getBoundingClientRect().right : null,
-          lockup: document.querySelector('.site-hdr .lockup')!.getBoundingClientRect().right,
-          act: act.map((el) => {
-            const r = el.getBoundingClientRect()
-            return { left: r.left, right: r.right, name: el.className }
-          }),
-          overflow: document.documentElement.scrollWidth - innerWidth,
-        }
-      })
-      expect(boxes.overflow).toBe(0)
-      const first = boxes.act[0]
-      expect(boxes.nav ?? boxes.lockup).toBeLessThan(first.left)
-      for (let i = 1; i < boxes.act.length; i++) {
-        expect(boxes.act[i - 1].right, boxes.act[i].name).toBeLessThanOrEqual(boxes.act[i].left)
-      }
-      if (width >= 768) {
-        expect(boxes.act.at(-1)!.right).toBeLessThanOrEqual(frame(width).right + 0.5)
-      }
+      await expect(page.locator('.site-hdr .hkofi')).toHaveCount(0)
+      await expect(page.getByRole('banner').getByRole('link', { name: /Ko-fi/ })).toHaveCount(0)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
     })
   }
 
-  for (const theme of FREE_THEMES) {
-    for (const mode of MODES) {
-      test(`en ${theme} ${mode}, oro con tinta oscura (4,5:1) y borde que se ve sobre la barra (3:1)`, async ({
-        page,
-        context,
-        baseURL,
-      }) => {
-        await context.addCookies([
-          { name: 'ta-theme', value: theme, url: baseURL! },
-          { name: 'ta-mode', value: mode, url: baseURL! },
-        ])
-        await page.setViewportSize({ width: 1728, height: 800 })
-        await open(page)
-        const colors = await page.locator('.hkofi').evaluate((node) => {
-          const style = getComputedStyle(node)
-          const bar = getComputedStyle(document.querySelector('.site-hdr')!, '::before')
-          return {
-            fill: style.backgroundColor,
-            ink: style.color,
-            line: style.borderTopColor,
-            lineWidth: parseFloat(style.borderTopWidth),
-            bar: bar.backgroundColor,
-          }
-        })
-        expect(computedContrast(colors.ink, colors.fill)).toBeGreaterThanOrEqual(4.5)
-        expect(colors.lineWidth).toBeGreaterThanOrEqual(1)
-        expect(computedContrast(colors.line, colors.bar)).toBeGreaterThanOrEqual(3)
-      })
-    }
-  }
+  test('el menú del móvil sigue enlazando el Ko-fi entre las redes', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await open(page)
+    await page.getByRole('button', { name: 'Menú' }).click()
+    const link = page.locator('#site-sheet').getByRole('link', { name: /Ko-fi/ })
+    await expect(link).toHaveAttribute('href', KOFI)
+    await expect(link).toHaveAttribute('target', '_blank')
+  })
 })
 
 test.describe('el Ko-fi flotante', () => {
@@ -232,7 +146,10 @@ test.describe('el Ko-fi flotante', () => {
     await page.goto(`/${seedChecklists.nebuloso.slug}`)
     await expect(page.locator('.ck-diary')).toBeVisible()
     await expect(page.locator('.kofi-fab')).toBeHidden()
-    await expect(page.locator('.site-hdr .hkofi')).toBeVisible()
+    // Ahí solo queda el del pie.
+    await expect(
+      page.locator('.site-ft').getByRole('link', { name: /Ko-fi/ }).first(),
+    ).toBeAttached()
     await page.setViewportSize({ width: 390, height: 844 })
     await expect(page.locator('.kofi-fab')).toBeVisible()
   })

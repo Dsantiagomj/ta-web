@@ -13,15 +13,29 @@ import type { Mode, Theme } from '@/lib/theme/theme'
 const markup = (theme: Theme, mode: Mode = 'dark') =>
   renderToStaticMarkup(<ThemePicker initialTheme={theme} initialMode={mode} />)
 
-describe('ThemePicker', () => {
-  it('es un botón de menú con el nombre del tema actual', () => {
+describe('ThemePicker (Apariencia)', () => {
+  it('es un botón de engranaje con el nombre del tema y del modo actuales', () => {
     const html = markup('arcano')
-    expect(html).toContain('aria-label="Tema: Torrente Arcano"')
-    expect(html).toContain('aria-haspopup="menu"')
+    expect(html).toContain('aria-label="Apariencia: Torrente Arcano, modo oscuro"')
+    expect(markup('bonta', 'light')).toContain('aria-label="Apariencia: Bonta, modo claro"')
+    expect(html).toContain('aria-haspopup="dialog"')
     expect(html).toContain('aria-expanded="false"')
+    // Un botón de icono como los demás: sin flecha ni sombrero.
+    expect(html).toMatch(/class="ib tp-btn"/)
+    expect(html).toContain('class="tp-gear"')
+    expect(html).not.toContain('tp-chev')
     const controls = /aria-controls="([^"]+)"/.exec(html)?.[1]
     expect(controls).toBeTruthy()
-    expect(html).toContain(`id="${controls}" role="menu"`)
+    expect(html).toContain(`id="${controls}"`)
+  })
+
+  it('el desplegable lleva la fila «Modo» con el interruptor de siempre y el nombre del modo', () => {
+    const html = markup('amakna')
+    expect(html).toContain('>Modo</b>')
+    expect(html).toContain('data-mode-name="">Oscuro · Dofus Ébano</span>')
+    expect(markup('amakna', 'light')).toContain('data-mode-name="">Claro · Dofus Marfil</span>')
+    expect(html.match(/class="mode-switch"/g)).toHaveLength(1)
+    expect(html.indexOf('class="mode-switch"')).toBeGreaterThan(html.indexOf('class="tp-pop"'))
   })
 
   it('ofrece los cinco temas gratis en orden, con el actual marcado', () => {
@@ -34,9 +48,19 @@ describe('ThemePicker', () => {
       'false',
       'false',
     ])
-    const names = [...html.matchAll(/<span class="tp-name">([^<]+)<\/span>/g)].map(([, n]) => n)
-    expect(names).toEqual(['Amakna', 'Torrente Arcano', 'Bonta', 'Brâkmar', 'Ocre'])
+    // Solo el marcado entra con Tab; el resto, con las flechas.
+    const tabs = [...html.matchAll(/role="menuitemradio"[^>]*tabindex="(-?\d)"/g)].map((m) => m[1])
+    expect(tabs).toEqual(['-1', '-1', '0', '-1', '-1'])
+    const names = [
+      ...html.matchAll(/<span class="tp-name" aria-hidden="true">([^<]+)<\/span>/g),
+    ].map(([, n]) => n)
+    expect(names).toEqual(['Amakna', 'Arcano', 'Bonta', 'Brâkmar', 'Ocre'])
     expect(html).toContain('data-theme="ocre"')
+  })
+
+  it('«Arcano» se ve corto pero su nombre accesible es el completo', () => {
+    const html = markup('amakna')
+    expect(html).toMatch(/aria-label="Torrente Arcano"[^>]*data-set-theme="arcano"/)
   })
 
   it('cada muestra lleva su tema y el modo actual, para que sus tokens se resuelvan', () => {
@@ -46,11 +70,11 @@ describe('ThemePicker', () => {
     }
   })
 
-  it('dibuja el sombrero del emblema', () => {
-    expect(markup('amakna').split(EMBLEM_ART.hat).length - 1).toBe(6)
+  it('dibuja el sombrero del emblema en cada muestra', () => {
+    expect(markup('amakna').split(EMBLEM_ART.hat).length - 1).toBe(5)
   })
 
-  it('el menú empieza cerrado', () => {
+  it('el desplegable empieza cerrado', () => {
     expect(markup('amakna')).toMatch(/class="tp-pop"[^>]*hidden=""/)
   })
 })
@@ -64,7 +88,8 @@ describe('strings del selector', () => {
       brakmar: 'Brâkmar',
       ocre: 'Ocre',
     })
-    expect(themePickerLabel('brakmar')).toBe('Tema: Brâkmar')
+    expect(themePickerLabel('brakmar', 'dark')).toBe('Apariencia: Brâkmar, modo oscuro')
+    expect(themePickerLabel('ocre', 'light')).toBe('Apariencia: Ocre, modo claro')
   })
 })
 
