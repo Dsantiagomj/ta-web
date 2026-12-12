@@ -9,12 +9,10 @@ import sharp from 'sharp'
 import { memberAvatar } from './schema'
 import type { Drizzle } from './viewer'
 
-/** Lo más que se acepta subir: 2 MB. */
-export const AVATAR_MAX_BYTES = 2 * 1024 * 1024
+// El tamaño y los tipos viven en el módulo del navegador, que avisa antes de subir.
+export { AVATAR_MAX_BYTES, AVATAR_TYPES } from './client/avatar-api'
 /** El lado de la imagen guardada, en píxeles. */
 export const AVATAR_SIZE = 256
-/** Los tipos que se aceptan, por cabecera y por contenido. */
-export const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const
 const FORMATS = new Set(['png', 'jpeg', 'webp'])
 /** Un límite de píxeles de entrada: una imagen pequeña en bytes y enorme al abrirla no pasa. */
 const MAX_INPUT_PIXELS = 40_000_000

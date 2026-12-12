@@ -6,7 +6,7 @@ import { asc, desc, eq } from '@payloadcms/db-postgres/drizzle'
 
 import { avatarUrl, avatarVersionOf } from './avatar'
 import { breedById, breedImage, isGender, type Gender } from './breeds'
-import { memberProfile } from './schema'
+import { member, memberProfile } from './schema'
 import { getViewer, memberDb, type ViewerDeps, type ViewerPlan } from './viewer'
 
 export type AccountProfile = {
@@ -28,6 +28,8 @@ export type Account =
       avatar: string | null
       /** Si `avatar` es una imagen que subió el miembro (y se puede quitar). */
       avatarUploaded: boolean
+      /** Cuándo se creó la cuenta (ISO 8601), para «En la Torre desde…». */
+      memberSince: string
       premium: boolean
       plan: ViewerPlan
       profiles: AccountProfile[]
@@ -39,7 +41,7 @@ export async function getAccount(headers: Headers, deps: ViewerDeps = {}): Promi
   if (!viewer.signedIn) return { signedIn: false }
 
   const db = deps.db ?? (await memberDb())
-  const [rows, version] = await Promise.all([
+  const [rows, version, [since]] = await Promise.all([
     db
       .select({
         id: memberProfile.id,
@@ -53,6 +55,7 @@ export async function getAccount(headers: Headers, deps: ViewerDeps = {}): Promi
       .where(eq(memberProfile.memberId, viewer.memberId))
       .orderBy(desc(memberProfile.isDefault), asc(memberProfile.createdAt), asc(memberProfile.id)),
     avatarVersionOf(db, viewer.memberId),
+    db.select({ createdAt: member.createdAt }).from(member).where(eq(member.id, viewer.memberId)),
   ])
   // La columna es texto libre en la base; aquí solo pasa un sexo conocido.
   const profiles: AccountProfile[] = rows.map((row) => ({
@@ -73,6 +76,8 @@ export async function getAccount(headers: Headers, deps: ViewerDeps = {}): Promi
     email: viewer.email,
     avatar,
     avatarUploaded: version !== null,
+    // `getViewer` ya comprobó que la fila existe; el reloj de ahora solo cubre un borrado entre medias.
+    memberSince: (since?.createdAt ?? new Date()).toISOString(),
     premium: viewer.premium,
     plan: viewer.plan,
     profiles,

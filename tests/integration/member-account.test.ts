@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import { inArray } from '@payloadcms/db-postgres/drizzle'
+import { eq, inArray } from '@payloadcms/db-postgres/drizzle'
 import { testUtils } from 'better-auth/plugins'
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -69,13 +69,18 @@ describe('getAccount', () => {
   })
 
   it('un miembro sin derechos recién creado: cuenta gratis y sin personaje', async () => {
-    const { auth, email, headers } = await memberWithSession('Gratuita')
+    const { auth, email, headers, member: saved } = await memberWithSession('Gratuita')
+    const [row] = await payload.db.drizzle
+      .select({ createdAt: member.createdAt })
+      .from(member)
+      .where(eq(member.id, saved.id))
     expect(await getAccount(headers, { auth, db: payload.db.drizzle })).toEqual({
       signedIn: true,
       name: 'Gratuita',
       email,
       avatar: null,
       avatarUploaded: false,
+      memberSince: row!.createdAt.toISOString(),
       premium: false,
       plan: 'free',
       profiles: [],

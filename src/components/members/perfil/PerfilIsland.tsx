@@ -15,6 +15,9 @@ export type PerfilProps = {
   name: string
   email: string
   avatar: string | null
+  /** Si la imagen es una que subió el miembro. */
+  avatarUploaded: boolean
+  hasCharacter: boolean
   /** Los proveedores configurados en el servidor. */
   providers: readonly ProviderId[]
   /** El mensaje de `?error=` si el proveedor devolvió al miembro sin vincular. */
@@ -26,7 +29,16 @@ type Loaded =
   { state: 'loading' } | { state: 'failed' } | { state: 'ready'; accounts: AccountRow[] }
 
 /** La pestaña Perfil: nombre, acceso (correo y contraseña) y cuentas vinculadas. */
-export function PerfilIsland({ name, email, avatar, providers, linkError, navigate }: PerfilProps) {
+export function PerfilIsland({
+  name,
+  email,
+  avatar,
+  avatarUploaded,
+  hasCharacter,
+  providers,
+  linkError,
+  navigate,
+}: PerfilProps) {
   const id = useId()
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' })
 
@@ -50,7 +62,12 @@ export function PerfilIsland({ name, email, avatar, providers, linkError, naviga
 
   return (
     <div className="mb-perfil">
-      <NameForm name={name} avatar={avatar} />
+      <NameForm
+        name={name}
+        avatar={avatar}
+        avatarUploaded={avatarUploaded}
+        hasCharacter={hasCharacter}
+      />
 
       <section className="mb-sec" aria-labelledby={`${id}-access`}>
         <h2 className="mb-h2" id={`${id}-access`}>

@@ -3,6 +3,7 @@
 // lo vigila. El destino de vuelta pasa siempre por `safeNextPath`.
 import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
+import { cache } from 'react'
 
 import { getAccount, type Account } from './account'
 import { hasCharacter, welcomeHref } from './client/character'
@@ -11,12 +12,18 @@ import { membersEnabled } from './flags'
 
 export type MemberAccount = Extract<Account, { signedIn: true }>
 
+/**
+ * La cuenta de esta petición, leída una sola vez aunque la pidan la layout de las pestañas y la
+ * página (`cache` de React dura lo que dura la petición).
+ */
+export const currentAccount = cache(async (): Promise<Account> => getAccount(await headers()))
+
 /** La cuenta de quien mira, o redirige a /entrar con `?next=` (la ruta a la que volver). */
 export async function requireMember(nextPath: string): Promise<MemberAccount> {
   // El layout ya responde 404, pero Next pinta layout y página a la vez: la página no debe
   // leer la sesión (ni levantar Payload) con las cuentas apagadas.
   if (!membersEnabled(process.env)) notFound()
-  const account = await getAccount(await headers())
+  const account = await currentAccount()
   if (!account.signedIn) redirect(entrarHref(nextPath))
   return account
 }

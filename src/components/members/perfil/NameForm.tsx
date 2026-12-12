@@ -5,12 +5,24 @@ import { useId, useState, type FormEvent } from 'react'
 
 import { authPost } from '@/lib/members/client/auth-api'
 
+import { AvatarButton, isCharacterHead } from '@/components/members/identity/AvatarButton'
+import { AvatarReset } from '@/components/members/identity/AvatarReset'
+import { identityStrings as idS } from '@/components/members/identity/identity-strings'
+
 import { Feedback } from './Feedback'
 import { NAME_MAX, checkName, errorText } from './perfil-rules'
 import { perfilStrings as s } from './perfil-strings'
 
-/** «Tú»: el avatar y el nombre visible (`POST /api/auth/update-user`). */
-export function NameForm({ name, avatar }: { name: string; avatar: string | null }) {
+export type NameFormProps = {
+  name: string
+  avatar: string | null
+  /** Si la imagen es una que subió el miembro (y se puede quitar). */
+  avatarUploaded: boolean
+  hasCharacter: boolean
+}
+
+/** «Tú»: la imagen de la cuenta (S6) y el nombre visible (`POST /api/auth/update-user`). */
+export function NameForm({ name, avatar, avatarUploaded, hasCharacter }: NameFormProps) {
   const router = useRouter()
   const id = useId()
   const [value, setValue] = useState(name)
@@ -45,20 +57,25 @@ export function NameForm({ name, avatar }: { name: string; avatar: string | null
   const errorId = `${id}-error`
   const hintId = `${id}-hint`
   return (
-    <section className="mb-sec" aria-labelledby={`${id}-h`}>
+    <section className="mb-card mb-acc-card" aria-labelledby={`${id}-h`}>
       <h2 className="mb-h2" id={`${id}-h`}>
         {s.nameHeading}
       </h2>
+      <div className="mb-me">
+        <AvatarButton avatar={avatar} name={name} />
+        <div className="mb-me__text">
+          <strong>{idS.imageHeading}</strong>
+          <span>
+            {avatarUploaded
+              ? idS.noteUploaded
+              : isCharacterHead(avatar)
+                ? idS.noteHead
+                : idS.noteOther}
+          </span>
+          {avatarUploaded && <AvatarReset hasCharacter={hasCharacter} />}
+        </div>
+      </div>
       <div className="mb-who">
-        <span className="mb-avatar" aria-hidden="true">
-          {avatar ? (
-            // Una imagen del proveedor (Google o Discord): ni next/image ni tamaños, es un avatar.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatar} alt="" referrerPolicy="no-referrer" />
-          ) : (
-            [...name][0]?.toUpperCase()
-          )}
-        </span>
         <form className="mb-form mb-who__form" onSubmit={submit} noValidate>
           <div className="mb-field">
             <label className="mb-label" htmlFor={id}>

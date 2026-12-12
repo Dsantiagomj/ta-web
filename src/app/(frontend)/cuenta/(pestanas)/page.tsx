@@ -1,5 +1,6 @@
 import { PerfilIsland } from '@/components/members/perfil/PerfilIsland'
 import { PROVIDERS, linkReturnError } from '@/components/members/perfil/perfil-rules'
+import { hasCharacter } from '@/lib/members/client/character'
 import { memberSocialProviders } from '@/lib/members/social'
 import { requireMember } from '@/lib/members/require-member'
 
@@ -20,6 +21,8 @@ export default async function CuentaPage({
       name={account.name}
       email={account.email}
       avatar={account.avatar}
+      avatarUploaded={account.avatarUploaded}
+      hasCharacter={hasCharacter(account.profiles)}
       providers={PROVIDERS.map((p) => p.id).filter((id) => configured.includes(id))}
       linkError={linkReturnError(Array.isArray(error) ? error[0] : error)}
     />
