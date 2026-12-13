@@ -4,6 +4,7 @@ import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 
 import { BREEDS, breedById, breedImage, type Gender } from '@/lib/members/breeds'
+import { announceAccountChange } from '@/lib/members/client/avatar-api'
 import { SERVERS } from '@/lib/members/servers'
 
 import { StaticImg } from '@/components/site/StaticImg'
@@ -220,6 +221,8 @@ export function CharacterForm({
       return
     }
     setPending(false)
+    // El menú de la cabecera enseña el personaje (o «Crea tu personaje»): que lo vuelva a pedir.
+    announceAccountChange()
     onSaved(result.character)
   }
 

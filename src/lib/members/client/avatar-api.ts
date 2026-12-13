@@ -51,7 +51,7 @@ export function removeAvatar(): Promise<AvatarFailure | null> {
   return send({ method: 'DELETE' })
 }
 
-/** Avisa a la cabecera para que vuelva a pedir /api/me y pinte la imagen nueva. */
+/** Avisa a la cabecera para que vuelva a pedir /api/me y pinte la imagen o el personaje nuevos. */
 export function announceAccountChange(): void {
   window.dispatchEvent(new Event(ACCOUNT_CHANGED_EVENT))
 }
