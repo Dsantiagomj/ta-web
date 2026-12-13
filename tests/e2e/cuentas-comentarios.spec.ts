@@ -29,6 +29,9 @@ async function scan(page: Page) {
       .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
       .every((a) => a.playState !== 'running'),
   )
+  // El botón fijo de Ko-fi tapa lo que pase por debajo según el scroll: su auditoría es
+  // kofi.spec.ts, aquí taparía el «…» de otro comentario según cuántos haya.
+  await page.addStyleTag({ content: '.kofi-fab { display: none !important; }' })
   return new AxeBuilder({ page })
     .include('#comentarios')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
@@ -192,10 +195,11 @@ test.describe('comentarios en la guía', () => {
 
     const { context, page: member } = await signedInBrowser(playwright, browser)
     await open(member)
-    await member.getByLabel('Tu comentario').fill(unique('Un truco'))
+    const tip = unique('Un truco')
+    await member.getByLabel('Tu comentario').fill(tip)
     await member.getByRole('button', { name: 'Publicar' }).click()
-    await expect(entryOf(member, 'Un truco')).toBeVisible()
-    await menuOf(entryOf(member, 'Un truco')).click()
+    await expect(entryOf(member, tip)).toBeVisible()
+    await menuOf(entryOf(member, tip)).click()
     expect((await scan(member)).violations).toEqual([])
     await context.close()
   })
