@@ -132,7 +132,12 @@ export function ImportDialog(props: ImportDialogProps) {
                   }
                 />
                 <span className="imp__art" aria-hidden="true">
-                  {row.label.charAt(0)}
+                  {row.egg ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- el huevo ya en WebP, como en el menú
+                    <img src={row.egg} width={36} height={36} alt="" decoding="async" />
+                  ) : (
+                    row.label.charAt(0)
+                  )}
                 </span>
                 <span className="imp__name">
                   {row.label}

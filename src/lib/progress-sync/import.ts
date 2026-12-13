@@ -101,6 +101,8 @@ export interface ImportRow {
   label: string
   /** El porcentaje de la checklist; sin él (no llegó su motor), la fila no enseña barra. */
   pct?: number
+  /** El huevo del Dofus de la checklist; sin él, el diálogo enseña la inicial. */
+  egg?: string
   entries: SyncEntry[]
 }
 
@@ -158,7 +160,13 @@ export function groupRows(
     // Una checklist con solo borrados (nada marcado) no se ofrece.
     if (pct <= 0 && own.every((entry) => entry.removed === true)) continue
     for (const entry of own) claimed.add(slotKey(entry))
-    rows.push({ id: model.slug, label: slugLabel(model.slug), pct, entries: own })
+    rows.push({
+      id: model.slug,
+      label: slugLabel(model.slug),
+      pct,
+      ...(model.egg && { egg: model.egg }),
+      entries: own,
+    })
   }
   const rest = entries.filter((entry) => !claimed.has(slotKey(entry)))
   if (rest.length > 0) rows.push({ id: 'otras', label: labels.other, entries: rest })

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { POSTER_PROGRESS_TAGS, posterProgressResponse } from '@/endpoints/checklist-poster-progress'
-import type { PosterProgressModel } from '@/lib/checklists/poster-progress'
+import type { ChecklistEntry } from '@/lib/checklists/list'
+import { withEggs, type PosterProgressModel } from '@/lib/checklists/poster-progress'
 import { POSTER_PROGRESS_URL } from '@/lib/checklists/poster-progress-url'
 import { dataTag } from '@/lib/site/doc-tag'
 
@@ -33,5 +34,44 @@ describe('posterProgressResponse', () => {
   it('caduca con los datos de las checklists: los niveles de sus misiones salen de las guías', () => {
     // Un cambio de requisitos de una guía caduca data:checklists, no la lista de checklists.
     expect(POSTER_PROGRESS_TAGS).toContain(dataTag('checklists'))
+  })
+})
+
+describe('withEggs', () => {
+  const egg = (src: string) => ({ src, width: 128, height: 128 })
+  const entry = (slug: string, extra: Partial<ChecklistEntry> = {}): ChecklistEntry => ({
+    name: slug,
+    slug,
+    state: 'published',
+    ...extra,
+  })
+  const steps = (slug: string): PosterProgressModel => ({
+    kind: 'steps',
+    slug,
+    id: 1,
+    steps: [],
+    weights: [],
+    objectives: {},
+    prereqs: {},
+    anyOf: [],
+    completedBy: [],
+  })
+
+  it('cada modelo lleva el huevo de su checklist; la del rush, el primero de su corona', () => {
+    const out = withEggs(
+      [steps('nebuloso'), steps('rush'), steps('sin-huevo'), ...models],
+      [
+        entry('nebuloso', { egg: egg('/n.webp') }),
+        entry('rush', { crown: [{ egg: egg('/a.webp') }, { egg: egg('/b.webp') }] }),
+        entry('sin-huevo'),
+      ],
+    )
+    expect(out.map((model) => [model.slug, model.egg])).toEqual([
+      ['nebuloso', '/n.webp'],
+      ['rush', '/a.webp'],
+      ['sin-huevo', undefined],
+      ['lista-ocre', undefined],
+    ])
+    expect('egg' in out[2]!).toBe(false)
   })
 })

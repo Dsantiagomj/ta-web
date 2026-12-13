@@ -6,15 +6,17 @@ import {
   CHECKLISTS_REVALIDATE,
   CHECKLISTS_TAG,
 } from '../lib/checklists/cache'
+import { checklistEntries } from '../lib/checklists/list'
 import { readPosterModels } from '../lib/checklists/poster-models'
-import type { PosterProgressModel } from '../lib/checklists/poster-progress'
+import { withEggs, type PosterProgressModel } from '../lib/checklists/poster-progress'
 import { POSTER_PROGRESS_PATH } from '../lib/checklists/poster-progress-url'
 import { readChecklists } from '../lib/checklists/queries'
 import { dataTag } from '../lib/site/doc-tag'
 import { CHECKLIST_DETAILS_CACHE_CONTROL } from './checklist-details'
 
 // GET /api/checklists/poster-progress: lo que pide el motor del porcentaje de cada cartel del
-// índice /checklists, de cada checklist Publicada (src/lib/checklists/poster-models.ts). La
+// índice /checklists, de cada checklist Publicada (src/lib/checklists/poster-models.ts), con el
+// huevo de su Dofus para el diálogo de importar del primer inicio de sesión. La
 // isla del índice lo pide solo cuando el navegador tiene progreso guardado, así que no viaja a
 // quien no ha marcado nada. Va en la colección checklists, así que Payload lo sirve bajo su
 // ruta. Se lee como un visitante, en caché con la etiqueta de las checklists, y el navegador lo
@@ -35,10 +37,12 @@ export const POSTER_PROGRESS_TAGS = [CHECKLISTS_TAG, CHECKLIST_POSTER_TAG, dataT
 const readModels = (req: PayloadRequest) =>
   unstable_cache(
     async () => {
-      const docs = await readChecklists(req.payload)
-      return readPosterModels(
-        docs.filter((doc) => doc.state === 'published').map((doc) => doc.slug),
+      const published = (await readChecklists(req.payload)).filter(
+        (doc) => doc.state === 'published',
       )
+      const models = await readPosterModels(published.map((doc) => doc.slug))
+      // El huevo de cada una va para el diálogo de importar, que no tiene los carteles.
+      return withEggs(models, checklistEntries(published))
     },
     ['checklist-poster-models'],
     { tags: POSTER_PROGRESS_TAGS, revalidate: CHECKLISTS_REVALIDATE },
