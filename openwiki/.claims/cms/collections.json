@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9ed62d92790e3b6e82e1472134218a577963b83a5676cb3a97c8d352ca5869bd",
+  "pageVersion": "sha256:f568effd2d430c56e9a27b2fc8fe53869f864eced655a2c5425654ff20975c15",
   "claims": [
     {
       "id": "claim_8f222a8a3ed24bea93d7a2b89fa079b5",
-      "statement": "The Payload config registers twenty collections in menu order: QuestGuides, AchievementPages, AchievementGroups, DofusGuides, Checklists, Pages, ClassPages, DungeonPages, Media, Quests, Items, Monsters, Dungeons, Npcs, SubAreas, AchievementCategories, Achievements, GameDataRefreshes, Redirects and Users, plus the DofusGuidesIndex, ChecklistsIndex, SiteSettings, IndexTexts and Navigation globals.",
+      "statement": "The Payload config registers twenty-one collections in menu order: QuestGuides, AchievementPages, AchievementGroups, DofusGuides, Checklists, Pages, ClassPages, DungeonPages, Media, Quests, Items, Monsters, Dungeons, Npcs, SubAreas, AchievementCategories, Achievements, GameDataRefreshes, Redirects, Users and BetaTesters, plus the DofusGuidesIndex, ChecklistsIndex, SiteSettings, IndexTexts and Navigation globals.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L97-L119",
-          "version": "repo-lines-v1:sha256:20463ed62334f3e5bac4f9c2fd2839016559858855c4b4506fb567b2fe30e6ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZWE4NmY5YmE1NzkxYWNmNDFiZTFiOTllNDAzNDA0ZjFiYTAyZTRjZmZkMjA4NDJkMThlZWQwNDMwYmQ0ODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkYzYxMTNiYTQ3ZjYxMjQ5MmI0ZGIyOTU5MjZjNTcxMmM4MmE0MGNmYTQ0NTRkNGVkNWE4NjFjOGExMTZlMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0NDA4YjUwODYzOGQwZjIzNDYwYTk1M2E1NDBjOTVjMGI2NjdiZjllZWYwMTcyMTJhMGJkZjBhMDEwZjY3NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhMWJiNjBhN2VhNDdjN2ExMzFlZDhmYWJlZTM4YjhhMTcxNWFkZDVhOTkwZTBkNWI3OGI1MmJiMzMwNWYzNTYifQ"
+          "resource": "repo://src/payload.config.ts#L102-L128",
+          "version": "repo-lines-v1:sha256:a3cbd8dfe5c824780da6b2c1c89605a061e3831c063f49208fd3586d3dfa6538:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YzlmMjhkYmRjYjk3NGNhZWZlZjljNjU2OWEwOWUwOTNlODgxOWIyNWZlMGJiOWZjNTdkMTA3YTczYzRmYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkYzYxMTNiYTQ3ZjYxMjQ5MmI0ZGIyOTU5MjZjNTcxMmM4MmE0MGNmYTQ0NTRkNGVkNWE4NjFjOGExMTZlMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxNTg3MTYzNjNiZDkyNzMyYWY3OTRlMmJkYWJjMjJjMzc0OGYwMGIyYWIyNmRmNTFkN2EwNDgxMzMxNDBmNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhMWJiNjBhN2VhNDdjN2ExMzFlZDhmYWJlZTM4YjhhMTcxNWFkZDVhOTkwZTBkNWI3OGI1MmJiMzMwNWYzNTYifQ"
         }
       ]
     },
@@ -17,8 +17,8 @@
       "statement": "The users collection holds admin panel accounts with auth enabled, email as the admin title, a name and an admin or editor role, and locks an account for ten minutes after five failed logins; site members are meant to use Better Auth instead.",
       "evidence": [
         {
-          "resource": "repo://src/collections/Users.ts#L71-L117",
-          "version": "repo-lines-v1:sha256:d9998a2483b7c446777a75b66c55dfe907edd58503a73d0902f53a7314a25ab3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MGY3Y2M4ODY1NGIxOWI5NDVjOTU0NzdkODdkNTAxZDAwMWM3NjMyMGQzNzExMmQ0ZTA4ZDY1YzJkYzE4YTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlZjYxNmI1Y2IxZDk5NWEwNzY2NmI2NjI5YmE5OGQwMDI5ZThjZTRlMzFlNmIzNWNkM2EzYWM3MTRjMzNiODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/collections/Users.ts#L71-L126",
+          "version": "repo-lines-v1:sha256:135b7496b18345e99d5b8bf7faa40bf39930c9298dfa63de707937806f47fe8f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MGY3Y2M4ODY1NGIxOWI5NDVjOTU0NzdkODdkNTAxZDAwMWM3NjMyMGQzNzExMmQ0ZTA4ZDY1YzJkYzE4YTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlZjYxNmI1Y2IxZDk5NWEwNzY2NmI2NjI5YmE5OGQwMDI5ZThjZTRlMzFlNmIzNWNkM2EzYWM3MTRjMzNiODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/integration/users-lockout.test.ts#L32-L50",
@@ -111,8 +111,8 @@
       "statement": "Spanish is the only configured locale and translatable fields are marked localized so a second language becomes a translation rather than a rewrite.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L149-L153",
-          "version": "repo-lines-v1:sha256:39c506a247b5d2863666aa329852b402d1f64fcb4fe5502cfff11f5081ffe689:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzBlZjk0YzA3NmVkNTRhMTZhZDk4MTIwYjE5ODdmOWFmOGNlZDU5YjRlYjY0MDY5MDlmNmMzMThiMzgxN2VmNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmNkYmM3MTFkNGRkMjNlYmNkOWI1MTAyNDk2YzRkMDlkMzgyNjc3ZmU2NmZjZTQ2ZWE3MjA0OGRlYmFkOWZiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzE1YWRlNjc2NDRiMTllZmQ2MzMxNmQ1ZDc3MmRlM2UxMTRhMWQ3ZDA0ZDI2M2VjMTA2MmI0ZDZjYjVkNmM0OSJ9"
+          "resource": "repo://src/payload.config.ts#L156-L162",
+          "version": "repo-lines-v1:sha256:1a14ad3bcdd79b2a5cf6c1283d4fd8ce7b28c0e9848c699fd2a7c037e026692c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTIxMDQ2MTQxMTM0MjVlOWRjYTViODUwMTE3YzNjOWFiMjQ1OTdiMDYyZWNkMDJlZTc5MmRiOTI0YjIwNTFiZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjhmZThjMTBkODdhNmYxYWIzNGM4YjcxMGI2N2VjZjM2YWZlZWVkNDMwMjA0MTg2NDZmMjRlZDI1YTljYjRlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzE1YWRlNjc2NDRiMTllZmQ2MzMxNmQ1ZDc3MmRlM2UxMTRhMWQ3ZDA0ZDI2M2VjMTA2MmI0ZDZjYjVkNmM0OSJ9"
         }
       ]
     },
@@ -989,8 +989,8 @@
           "version": "repo-lines-v1:sha256:8bea19c0bcfe0a8ce32eca438e3e362198aeb487006a0e9424f202d9daef8d65:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5Y2E4OTFiZmY3YWMxZjdjZWFhZTQwZWYwNTEwNjZiZTllZmU0N2I0ZTQyODFlODZjMzE5YmUyYzU1ZWJjZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjE4NjkzZWQyOWQ2ZjUxMDVlMzZlMTAzOGE5NzQwNDcyODEyODZkYmI5ZDVmZDAwMGJiZTQwNTlhZjBlMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkNjZjZGE0ZTYyNWM4NGRkZThjNDFlZTdlZWRlNTUzZWEyZDIwZTg2YmVmZDg4ZmYzNTE2NTUzYWE3MzliNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljNzdiMzAzYzgxMTg3MzkxZjA2YjllZTBkYjQxZjZlMjc4MjMxY2QwYjNhYjJhZmUxODY4MzM5NWYxZWNhYjEifQ"
         },
         {
-          "resource": "repo://src/collections/editorial-access.ts#L47-L64",
-          "version": "repo-lines-v1:sha256:b629c4a0488e535e3a49817d83d054c48c8327065c5dc206a9e9cc477448bb7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0Zjk5ZjM3MzljYTdhM2I4ODYyMmJhNzk1OTE0OTVjMTg1YjEwYTMzNGVjOGVhMjkzZWQ0N2FiYzk4N2ZjMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMzVjNjVkYmM5YjcyZjczZDIwODU1NTQ3YzA1MDc0NjE5MGQ5NDM4ZjBjZTk2NjI2ZDRmZWU5ZWFmZTlkZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3OTY1MzM3OThjZTZkNjZhMTY4ZjVjYzk1Yzc1YTFmNDA1OTQ3YmQyNGNkZWIzZDA1NzM0ZWUxN2FiNGI0NTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkOGVmYTRkOGIyZGYzNGUxN2E1ODNhMTVhNmNjNTQzNWIzNmMwNDA5N2FkMWMzOGNmMmJkOGMyYTUwNzc3ZjQifQ"
+          "resource": "repo://src/collections/editorial-access.ts#L55-L69",
+          "version": "repo-lines-v1:sha256:5951e8b3451f853865f124b17536afa88f00ae1d933f562d191ba77e25955b9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMzVjNjVkYmM5YjcyZjczZDIwODU1NTQ3YzA1MDc0NjE5MGQ5NDM4ZjBjZTk2NjI2ZDRmZWU5ZWFmZTlkZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzYjFmODAwOGZkM2ZmNjcxMWI0ZjU5MWNjN2JkYjViNTU5Y2FhYWE2MmM4MjEyNmFhYTI4YTdiOWYzOTk3ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkOGVmYTRkOGIyZGYzNGUxN2E1ODNhMTVhNmNjNTQzNWIzNmMwNDA5N2FkMWMzOGNmMmJkOGMyYTUwNzc3ZjQifQ"
         }
       ]
     },
@@ -1075,10 +1075,30 @@
           "version": "repo-lines-v1:sha256:39cc06b7fa6e14906444c383763d6545f55145fa9eecb0ed7033620b40044a43:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5YWY3YjA4MTg2YmZjMWRjMzNkMjEwNzRmYWFmMWMwZGVjNjUxNDBlZDgyZmU1ZDhmMTEyMDY1OWYwNDU3MTEwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ZGRhNzIxMjJhYjViNjgwZDI2N2RkMTU5ZTcwOTViOTJmOTM4ODNiZDc5M2RjOTUwMTBjMzdjMDYxMTc4MjIzIn0"
         }
       ]
+    },
+    {
+      "id": "claim_3ee061b56a594724923e2914aceb8106",
+      "statement": "The beta-testers collection stores a required, unique, indexed email normalized by a beforeValidate hook (trimmed and lowercased) and an optional note, is readable and writable only by panel accounts, and invalidates the cached beta list after every change or delete.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/BetaTesters.ts#L10-L54",
+          "version": "repo-lines-v1:sha256:5fe022d199b8cac307bc05d87ac5f8d3ebc362b0c1c5dcd30aecdd14d73f100c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NjdhNTllMDRmNWZhYmJhNzhhOWE1YjEwYTgyYmVhMTU2NDJjZmZjMTFlODMyOTkwODg4ZDNjZTU3MGZkNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExOTBlZmVmZDMyYTE1MzMzODk1ZjMwNTMzYzlmOTcwMGYwZmYxMDA1ODM1YjRiZTk1Y2M4YTk2MTMzNGE2N2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a7cf2fb735248938d5bcc949183fe92",
+      "statement": "The users collection has a moderateComments checkbox, false by default, that only an admin can set on create or update.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/Users.ts#L116-L124",
+          "version": "repo-lines-v1:sha256:dc637645936f506763ae2cb97d9d541b1360e43976db883a6fd7cf13ed3514c7:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjljYTg5MWJmZjdhYzFmN2NlYWFlNDBlZjA1MTA2NmJlOWVmZTQ3YjRlNDI4MWU4NmMzMTliZTJjNTVlYmNlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDc4N2M3NGNiZTA0NzZjYWMxZmJhNGNmNDQ2MDE5ZWJiNTFhN2RhZThlMTZmZDRlODc3YmZiNjVkODAzNjY0MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzE2NGI2MWZlNWQ2N2EzZGM3MjhiMzdiNGIwZWM3ODBlZDEwMGRiZThkMGQ5ZTk2NzVmZjM1NjM5ZDU4ZmU5YSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-11T11:00:37.527Z"
+    "at": "2026-12-13T11:00:31.406Z"
   }
 }

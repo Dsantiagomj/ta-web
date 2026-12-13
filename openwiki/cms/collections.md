@@ -1,7 +1,7 @@
 ---
 type: component
 title: Collections and access
-description: The twenty Payload collections and five globals that exist today - Users for panel accounts, Media for uploads, the DofusDB game data collections, and Quest guides, Achievement pages, Metalogros, Dofus guides, Checklists, standalone pages and class and dungeon pages for Torre's editorial content with drafts - with their fields, validation, localization, access rules and the tests that pin them down.
+description: The twenty-one Payload collections and five globals that exist today - Users for panel accounts, Beta testers for the closed-beta list, Media for uploads, the DofusDB game data collections, and Quest guides, Achievement pages, Metalogros, Dofus guides, Checklists, standalone pages and class and dungeon pages for Torre's editorial content with drafts - with their fields, validation, localization, access rules and the tests that pin them down.
 tags: [payload, collections, access-control, media, users, quest-guides, game-data]
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
@@ -12,6 +12,8 @@ sources:
     resource: repo://scripts/import/load-quest-guides.ts
   - id: openwiki-source-13a4a70459b559cdd8e4d8fd
     resource: repo://scripts/refresh-game-data.ts
+  - id: openwiki-source-af1b36147b93bb86b523cca5
+    resource: repo://src/collections/BetaTesters.ts
   - id: openwiki-source-c74463529d89880b13383ea1
     resource: repo://src/collections/Checklists.ts
   - id: openwiki-source-97b983a867f232780d665912
@@ -124,34 +126,38 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-6678095e74d244708e64ddd4
     resource: repo://tests/unit/quests-collection.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-13T11:00:31.406Z
 ---
 
 # Collections and access
 
-Payload collections live one per file in `src/collections/` and are registered in `src/payload.config.ts`, whose `collections` order is also the panel menu order. Twenty exist today:
+Payload collections live one per file in `src/collections/` and are registered in `src/payload.config.ts`, whose `collections` order is also the panel menu order. Twenty-one exist today:
 
 | Menu group | Collections |
 |---|---|
 | «Contenido» (editorial, with drafts) | `quest-guides`, `achievement-pages`, `achievement-groups` (metalogros), `dofus-guides`, `checklists`, `pages`, `class-pages` («Clases»), `dungeon-pages` («Mazmorras») |
 | «Imágenes» | `media` |
 | «Datos del juego» | `quests`, `items`, `monsters`, `dungeons`, `npcs`, `subareas`, `achievement-categories`, `achievements`, `game-data-refreshes` |
-| «Ajustes» | `redirects`, `users` |
+| «Ajustes» | `redirects`, `users`, `beta-testers` («Testers de la beta») |
 
 The config also registers five globals: `dofus-guides-index`, the intro of the `/guias-dofus` index, `checklists-index`, the «???» teaser poster of `/checklists` (see [Checklists index](../checklists/checklists-index.md)), and `site-settings` («Ajustes del sitio»), `index-texts` («Portada e índices») and `navigation` («Navegación»), the site-wide copy and the menu sections (see [Site settings and index texts](site-copy.md)). Each collection's list shows a one-line description from `withPanelDescriptions` (see [Panel dashboard and editing aids](panel-editing-aids.md)). The eight game data collections are copies of DofusDB that only the refresh writes; six of them (quests, items, monsters, dungeons, NPCs and achievements) let a panel account edit a «Corrección de Torre» group on top, and subareas and achievement categories are fully read-only. The four achievement collections are described in [Achievement data model](../achievements/achievement-data.md), the Dofus guides in [Dofus guide data model](../dofus-guides/dofus-guide-data.md) and the checklists in [Checklist data and import](../checklists/checklist-data.md). Roles, delete protection and locked fields, which cut across the editorial collections, are in [Admin panel](admin-panel.md). Standalone pages are in [Standalone pages](../pages/standalone-pages.md), and the class and dungeon pages in [Class and dungeon pages](../pages/class-and-dungeon-pages.md).
 
 ## Users: panel accounts
 
-`src/collections/Users.ts` defines `users`, the accounts that sign in to `/admin` (Torre and editors). It enables auth with `maxLoginAttempts: 5` and `lockTime` of ten minutes and uses `email` as the admin title. Besides the columns Payload's auth adds (email, hash, salt, reset tokens, login attempts, lock, plus a `users_sessions` table), it has a `name` and a `role` (`admin` or `editor`, default `editor`, saved to the JWT). The roles, the first-account rule and the last-admin guard are in [Admin panel](admin-panel.md).
+`src/collections/Users.ts` defines `users`, the accounts that sign in to `/admin` (Torre and editors). It enables auth with `maxLoginAttempts: 5` and `lockTime` of ten minutes and uses `email` as the admin title. Besides the columns Payload's auth adds (email, hash, salt, reset tokens, login attempts, lock, plus a `users_sessions` table), it has a `name`, a `role` (`admin` or `editor`, default `editor`, saved to the JWT) and `moderateComments` («Moderar comentarios», a checkbox off by default that only an admin can set; see [Quest guide comments and moderation](../members/quest-comments.md)). The roles, the first-account rule and the last-admin guard are in [Admin panel](admin-panel.md).
 
 Site members are a different population. They will use Better Auth, not this collection; that is still planned.
 
 Access is explicit: an admin reads and updates every account and is the only one who creates, deletes or unlocks accounts; an editor reads and updates only their own account and cannot change their role. Anonymous callers get nothing. `tests/integration/users-access.test.ts` checks the anonymous side through the local API with `overrideAccess: false` and no `user`, which is how an anonymous request is evaluated: it cannot list, read, create, update or delete panel users. On an empty database, `/admin` asks for the first user, who becomes an admin.
 
 The dev panel is public (dev has no basic auth), so an account locks for ten minutes after five failed logins. Those are Payload's defaults, pinned in the collection so they cannot change unnoticed. `tests/integration/users-lockout.test.ts` checks that five wrong passwords lock the account even for the right password, and that four do not.
+
+## Beta testers: the closed-beta list
+
+`beta-testers` (`src/collections/BetaTesters.ts`) is the list of emails allowed into the member accounts' closed beta, kept in the panel so Torre can add a tester without a deploy. Each row has a required, unique, indexed `email`, which a `beforeValidate` hook trims and lowercases the way the server compares it, and an optional `note`. Only panel accounts read or write it; members never see it. Its `afterChange` and `afterDelete` hooks call `invalidateBetaTesters`, so the next sign-in check in this process reads the table again. The server reads the table directly (`SELECT email FROM beta_testers`) and adds `MEMBERS_BETA_EMAILS`; see [Member accounts and sign-in](../members/accounts-and-auth.md#modes).
 
 ## Media: images and files
 

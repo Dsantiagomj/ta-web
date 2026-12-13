@@ -114,6 +114,14 @@ sources:
     resource: repo://src/migrations/20261210_135843_member_entitlements.ts
   - id: openwiki-source-ab1eee5c660ea1e656d87060
     resource: repo://src/migrations/20261210_153249_member_progress_index.ts
+  - id: openwiki-source-7a4723a12cddd2d684473459
+    resource: repo://src/migrations/20261212_022256_member_character_avatar.ts
+  - id: openwiki-source-3c82303399d60d506adf5f09
+    resource: repo://src/migrations/20261212_182954_beta_testers.ts
+  - id: openwiki-source-cacb35146945277bbc2ce758
+    resource: repo://src/migrations/20261212_223031_comments.ts
+  - id: openwiki-source-d5c9a635866fb8121dc9eb97
+    resource: repo://src/migrations/20261212_223931_comment_moderators.ts
   - id: openwiki-source-c306fbe28866186a2df852b4
     resource: repo://src/migrations/index.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -136,10 +144,10 @@ sources:
     resource: repo://tests/unit/railway-config.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-13T11:00:31.406Z
 ---
 
 # Database and migrations
@@ -208,7 +216,7 @@ This means E2E and CI exercise the same path as production: an empty database pl
 
 ## Migrations
 
-Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are sixty-three today:
+Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are sixty-seven today:
 
 - `20261103_030359_initial` creates the `users`, `users_sessions`, `media`, `media_variants`, `media_locales` and Payload system tables (`payload_kv`, `payload_locked_documents`, `payload_preferences`, `payload_migrations` and their relation tables).
 - `20261104_070541_quests` adds the [quests collection](../cms/collections.md): `quests` with a unique index on `dofus_id`, `quests_locales`, `quests_rels` (for `prerequisites`), `quests_start_positions` and `quests_start_positions_locales`, plus a `quests_id` column on `payload_locked_documents_rels`. Its `down` drops all of them. It does not drop the `payload_locked_documents_rels_quests_fk` constraint separately, because `DROP TABLE "quests" CASCADE` already removes it and a second drop would make the rollback fail.
@@ -267,6 +275,10 @@ Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`
   - `20261207_205104_media_alt_optional`: drops `NOT NULL` from `media_locales.alt`, so an image can be uploaded without alt text (a guide image then uses its caption or the guide title, see [Collections and access](../cms/collections.md)); its `down` sets it back, which fails while any row has no alt.
   - `20261209_191407_home_notice`: the `notice_*` columns of «Ajustes del sitio» for the home notice (`notice_active`, `notice_url`, `notice_starts_at`, `notice_ends_at`, and `notice_text` and `notice_label` in `site_settings_locales`); it only adds columns (see [Site copy](../cms/site-copy.md)).
   - `20261210_133420_member_accounts`, `20261210_135455_member_rate_limit`, `20261210_135641_member_profiles`, `20261210_135843_member_entitlements` and `20261210_153249_member_progress_index`: the member account tables described below.
+  - `20261212_022256_member_character_avatar`: the `member_avatar` table and the `gender` and `server` columns of `member_profile`.
+  - `20261212_182954_beta_testers`: the `beta_testers` collection table (unique `email`, optional `note`) and its `payload_locked_documents_rels` column; `up` seeds the list with the panel accounts' emails, trimmed and lowercased, so no address is written in the repository (see [Collections and access](../cms/collections.md)).
+  - `20261212_223031_comments`: the `member_comment`, `member_comment_report` and `member_comment_block` tables described below.
+  - `20261212_223931_comment_moderators`: the `moderate_comments` checkbox on `users`, `false` by default.
 
 ### Member account tables
 
@@ -274,9 +286,11 @@ Member accounts are not Payload collections. Their tables are Drizzle definition
 
 - `member`, `member_session`, `member_account` and `member_verification`: Better Auth's user, session, credential and verification tables (`member.email` and `member_session.token` unique; indexes on the user id and the verification identifier). See [Member accounts and sign-in](../members/accounts-and-auth.md).
 - `member_rate_limit`: Better Auth's rate limit counters in Postgres, one row per unique `key`, so the limits hold across processes.
-- `member_profile`: one row per character profile, deleted with its member; a partial unique index (`member_profile_one_default_idx`, `WHERE is_default`) allows at most one default profile per member. `breed_id` is the optional DofusDB class.
+- `member_profile`: one row per character profile, deleted with its member; a partial unique index (`member_profile_one_default_idx`, `WHERE is_default`) allows at most one default profile per member. `breed_id` is the DofusDB class, `gender` `m` or `f` and `server` the server slug; a profile without a class is a character not created yet.
 - `member_progress`: one row per profile, `kind` (the `member_progress_kind` enum: `quest`, `step`, `prereq`, `owned`, `soul`) and `key`, which form the primary key, with a `jsonb` `value`, `at` (milliseconds of the last write) and a `removed` tombstone; the index on (`profile_id`, `at`) serves `GET /api/progress?since=`. See [Progress sync](../members/progress-sync.md).
 - `member_entitlement`: one row per Premium grant or subscription, with `source` and `status` enums, `plan`, `current_period_end` and `provider_ref`; a partial unique index on (`source`, `provider_ref`) where the reference is not null keeps one provider event from creating two rows. See [Premium entitlements and billing](../members/premium-and-billing.md).
+- `member_avatar`: the uploaded account picture, one row per member (deleted with it), holding the WebP bytes and a `version` that changes on each upload and goes in the image URL. It lives apart from `member` so Better Auth's session never loads the bytes. See [Member screens](../members/member-screens.md).
+- `member_comment`: one row per quest guide comment, deleted with its author, with `guide_id` (the `quest_guides` id, without a foreign key because that table belongs to Payload), `body`, `status` (`published` or `hidden`), `hidden_by` (`reports`, `moderator` or `block`), `edited_at` and `reports_cleared_at`; the index on (`guide_id`, `status`, `created_at`) serves a guide's newest published comments. `member_comment_report` holds one report per comment and reporter (composite primary key), and `member_comment_block` the members the panel blocked, with the panel account id in `blocked_by`. See [Quest comments](../members/quest-comments.md).
 
 Every migration must roll back cleanly: if a `down` fails, a bad deploy has no way back. `tests/integration/migrations.test.ts` checks this. It runs the Payload CLI, `pnpm payload migrate:down` and then `pnpm payload migrate`, against the integration database with `DATABASE_CONNECTION=direct`. `migrate:down` reverts the last batch, which in the test database is every migration, newest first, and `migrate` applies them again, so the database ends as it started; the test asserts the output names the latest migration (the last entry in `src/migrations/index.ts`). Before rolling back it saves a checklist with a segment and an achievement row that use enum values added by later migrations (a «Nota» segment, an achievement «Hasta una misión»), because reverting the migration that added a value must not fail on rows that use it. It uses the CLI because Payload imports migration files with Node, not Vitest. It avoids `migrate:refresh`, which in Payload 3.92 rolls back oldest first and fails. When a command fails, the test rethrows with the CLI's stdout and stderr so the Postgres error is visible. Starting the CLI twice can pass the suite's 30 s default on a loaded machine, so this test has its own 180 s timeout.
 

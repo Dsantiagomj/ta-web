@@ -20,6 +20,10 @@ sources:
     resource: repo://src/app/(frontend)/api/me/route.ts
   - id: openwiki-source-d4851a97f92cb581bf58f9e3
     resource: repo://src/app/(frontend)/api/progress/route.ts
+  - id: openwiki-source-3efcbf955d649eb4bf23be6c
+    resource: repo://src/app/(frontend)/cuenta/layout.tsx
+  - id: openwiki-source-7c05cd80ad284e5e75c31e44
+    resource: repo://src/app/(frontend)/entrar/layout.tsx
   - id: openwiki-source-f6463aeeb13df0785c5218a1
     resource: repo://src/app/(frontend)/error.tsx
   - id: openwiki-source-57f8bec0258d7f32b9cf331b
@@ -94,10 +98,10 @@ sources:
     resource: repo://tests/unit/blocked-crawlers-proxy.test.ts
   - id: openwiki-source-486ad82a8c55c43af9a04fc7
     resource: repo://tests/unit/next-compression.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-13T11:00:31.406Z
 ---
 
 # Request pipeline
@@ -111,7 +115,7 @@ request
        │                       changed slug → 308 to its new address;
        │                       unknown address → rewrite to /no-existe (uncached 404);
        │                       dev only: adds X-Robots-Tag noindex;
-       │                       documents: adds the Report-Only CSP
+       │                       documents: adds the blocking CSP
        ├─ src/app/robots.ts               /robots.txt, computed per request
        ├─ src/app/sitemap.ts              /sitemap.xml, computed per request, cached data
        ├─ src/app/(frontend)/…            public site (server components, ISR)
@@ -130,6 +134,10 @@ request
        │    ├─ api/auth/[...all]          Better Auth for member accounts (dynamic, no-store)
        │    ├─ api/me                     who is signed in, for the header (dynamic, no-store)
        │    ├─ api/progress               the member's saved progress (dynamic, no-store)
+       │    ├─ api/personajes, api/cuenta/*  character, account image, export, deletion
+       │    ├─ api/comentarios            quest guide comments (dynamic, no-store)
+       │    ├─ api/correo/webhook         Resend bounces and complaints
+       │    ├─ entrar, cuenta             member screens (dynamic, noindex, 404 when off)
        │    └─ vista-previa               /vista-previa?slug= entry, /vista-previa/<slug> draft page
        └─ src/app/(payload)/…             Payload, generated files
             ├─ admin/[[...segments]]      /admin panel
@@ -158,7 +166,7 @@ It tries five answers in order and passes the request on when none applies:
 
 On top of whichever response it returns, when `isDevEnvironment(process.env)` is true it adds `X-Robots-Tag: noindex, nofollow`, redirects and 410s included. Dev is public, with no basic auth. Details are in [Dev environment gate](../operations/dev-gate.md).
 
-Last, a response that is neither a redirect nor the crawler 403 gets the `Content-Security-Policy-Report-Only` header when `carriesCsp` says its path is a document (pages, the panel and the preview, but not `/api`, `/_next`, share images or files). The policy is built per request by `contentSecurityPolicy(process.env)` because it carries `UMAMI_HOST` and the Sentry report endpoint, read at run time; setting a header in the proxy does not make ISR pages dynamic. The other security headers come from `next.config.ts`. See [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md).
+Last, a response that is neither a redirect nor the crawler 403 gets the blocking `Content-Security-Policy` header when `carriesCsp` says its path is a document (pages, the panel and the preview, but not `/api`, `/_next`, share images or files). The policy is built per request by `contentSecurityPolicy(process.env, pathname)` because it carries `UMAMI_HOST` and the Sentry report endpoint, read at run time, and because only the `/entrar` screens get Turnstile in `script-src`; setting a header in the proxy does not make ISR pages dynamic. The other security headers come from `next.config.ts`. See [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md).
 
 It never asks for credentials and never queries the database itself.
 
@@ -189,10 +197,11 @@ The group holds:
 - `/og` and `/[slug]/og`, the route handlers that draw the share cards (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md));
 - the preview: `/vista-previa?slug=…` (`vista-previa/route.ts`) answers 400 for a bad slug and 401 without a Payload session, finds the document for the panel user and redirects to `/vista-previa/<slug>`. That page is `force-dynamic` and renders the same `SlugContent` with `previewSource` (`vista-previa/[slug]/preview-data.ts`), which reads the latest draft for the session's user without the cache, plus the server-rendered `PreviewBar` under the header with a button back to `/<slug>`. Without a session it answers 404. A draft therefore never reaches a page the CDN stores. See [Guide authoring](../cms/guide-authoring.md);
 - the `/sistema` component catalog outside production;
-- the member API routes under `src/app/(frontend)/api/`: `/api/auth/*` (Better Auth), `/api/me` and `/api/progress`. Their static `api` folder wins over Payload's catch-all `(payload)/api/[...slug]`, so Payload's REST API does not change. All three are `force-dynamic`, answer 404 unless `MEMBERS_ENABLED=1`, and send `Cache-Control: private, no-store` on every response, a 500 included, because they carry session cookies or member data. Pages never read the session: the header asks `/api/me` with `fetch` after load (see [Member accounts and sign-in](../members/accounts-and-auth.md) and [Account progress sync](../members/progress-sync.md));
+- the member API routes under `src/app/(frontend)/api/`: `/api/auth/*` (Better Auth), `/api/me`, `/api/progress`, `/api/personajes`, `/api/cuenta/avatar`, `/api/cuenta/exportar`, `/api/cuenta/borrar` and `/api/comentarios`. Their static `api` folder wins over Payload's catch-all `(payload)/api/[...slug]`, so Payload's REST API does not change. The core three (`/api/auth/*`, `/api/me`, `/api/progress`) are `force-dynamic`, answer 404 unless `MEMBERS_ENABLED=1`, and send `Cache-Control: private, no-store` on every response, a 500 included, because they carry session cookies or member data; the newer routes follow the same rules. `/api/correo/webhook` is Resend's webhook and answers 404 without its secret. Public pages never read the session: the header asks `/api/me` with `fetch` after load (see [Member accounts and sign-in](../members/accounts-and-auth.md), [Member screens and account APIs](../members/member-screens.md), [Quest guide comments and moderation](../members/quest-comments.md) and [Account progress sync](../members/progress-sync.md));
+- the member screens `/entrar/*` and `/cuenta/*`: `force-dynamic`, `noindex`, 404 while accounts are off, and the only pages that read the session (see [Member screens and account APIs](../members/member-screens.md));
 - `error.tsx`, a client error boundary that renders `ErrorView` (`src/app/(frontend)/ErrorView.tsx`) inside the header and footer: the page title, a sentence, a «retry» button that calls `reset` and a full-load link to the home page, styled like the 404. It has no state or effects, because Next loads it on every page. There is no `global-error.tsx`: it pushed the guide pages past their 150 KB JavaScript budget (see [Performance budgets](../testing/performance-budgets.md)).
 
-Top-level routes win over `/[slug]`, so their segments (`admin`, `api`, `sistema`, `vista-previa`, `metalogros`, `guias-dofus`, `checklists`, `buscar`, `og`, `slug-conocido`, `no-existe`) are listed in `RESERVED_SLUGS` in `src/lib/guides/slug.ts`, together with `entrar`, `cuenta`, `premium` and `compacto`, kept for the member account pages before those pages exist so no document takes their address. The panel rejects them as slugs and the page returns 404 before querying. A new top-level route adds its segment there.
+Top-level routes win over `/[slug]`, so their segments (`admin`, `api`, `sistema`, `vista-previa`, `metalogros`, `guias-dofus`, `checklists`, `buscar`, `og`, `slug-conocido`, `no-existe`) are listed in `RESERVED_SLUGS` in `src/lib/guides/slug.ts`, together with `entrar`, `cuenta`, `premium` and `compacto`, the member pages (the first two exist; the others are kept so no document takes their address). The panel rejects them as slugs and the page returns 404 before querying. A new top-level route adds its segment there.
 
 AGENTS.md defines the conventions: server components by default, data fetched on the server through Payload's local API, and client islands only where interaction requires them.
 
@@ -200,7 +209,7 @@ AGENTS.md defines the conventions: server components by default, data fetched on
 
 ## 3. robots.txt and sitemap.xml
 
-`src/app/robots.ts` is marked `force-dynamic` so it is computed per request: the environment is only known when the container starts, not at build time. It returns `robotsFor(process.env)`, which disallows everything in dev and, elsewhere, allows everything except `/admin` to every crawler, disallows the whole site to the crawlers in `BLOCKED_CRAWLERS`, and points to `<public origin>/sitemap.xml`.
+`src/app/robots.ts` is marked `force-dynamic` so it is computed per request: the environment is only known when the container starts, not at build time. It returns `robotsFor(process.env)`, which disallows everything in dev and, elsewhere, allows everything except `/admin`, `/entrar` and `/cuenta` to every crawler, disallows the whole site to the crawlers in `BLOCKED_CRAWLERS`, and points to `<public origin>/sitemap.xml`.
 
 `src/app/sitemap.ts` is `force-dynamic` too, because the build has no database. Its data read (`readSitemapData`) goes through `unstable_cache` with the `guide-pages`, `achievement-pages`, `dofus-guides`, `checklists`, `pages` and `sitemap` tags. Every published change expires `sitemap`, even one that touches only its own page, because the sitemap carries each page's date; what changes outside the panel shows within the one-day data cache. See [Redirects, sitemap and robots](../operations/redirects-and-seo.md).
 

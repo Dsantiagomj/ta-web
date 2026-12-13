@@ -1,7 +1,7 @@
 ---
 type: feature
 title: Security headers and Content-Security-Policy
-description: The security headers every response carries from next.config.ts, the Report-Only Content-Security-Policy the proxy builds per request from the runtime environment (no nonces or hashes), how configured origins are filtered before they enter it, which responses skip it, and the unit, E2E and smoke tests that check it.
+description: The security headers every response carries from next.config.ts, the blocking Content-Security-Policy the proxy builds per request from the runtime environment (no nonces or hashes), how configured origins are filtered before they enter it, which responses skip it, and the unit, E2E and smoke tests that check it.
 tags: [security, headers, csp, proxy, nextjs, sentry]
 sources:
   - id: openwiki-source-c8e16e16c743abca9f070b43
@@ -32,15 +32,15 @@ sources:
     resource: repo://tests/unit/proxy-csp.test.ts
   - id: openwiki-source-a768e820e78cd4215f3d23bb
     resource: repo://tests/unit/security-headers.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-13T11:00:31.406Z
 ---
 
 # Security headers and Content-Security-Policy
 
-An external audit on 2026-12-07 found the site's responses without security headers and with `X-Powered-By: Next.js, Payload`. Since then every response carries a fixed set of security headers, and every document also carries a Content-Security-Policy in Report-Only mode (task SEC-2 in `docs/legacy/security.md`). The two live in different places on purpose: the fixed headers are known at build time, while the policy depends on variables read when the app runs.
+An external audit on 2026-12-07 found the site's responses without security headers and with `X-Powered-By: Next.js, Payload`. Since then every response carries a fixed set of security headers, and every document also carries a Content-Security-Policy, Report-Only at first (task SEC-2 in `docs/legacy/security.md`) and blocking since 2026-12-13 (SEC-2b). The two live in different places on purpose: the fixed headers are known at build time, while the policy depends on variables read when the app runs.
 
 ## Fixed headers: `next.config.ts`
 
@@ -61,20 +61,20 @@ An external audit on 2026-12-07 found the site's responses without security head
 
 ## The Content-Security-Policy
 
-`src/proxy.ts` sets `Content-Security-Policy-Report-Only` (`CSP_HEADER`) with `contentSecurityPolicy(process.env)` from `src/lib/site/csp.ts`. It cannot go in `next.config.ts`, because Next evaluates `headers()` once at build time, and the policy carries `UMAMI_HOST` and `SENTRY_DSN`, which change with a restart, not a build. The proxy runs before the cache of stored (ISR) pages, so adding a header does not make those pages dynamic.
+`src/proxy.ts` sets `Content-Security-Policy` (`CSP_HEADER`) with `contentSecurityPolicy(process.env, pathname)` from `src/lib/site/csp.ts`. It cannot go in `next.config.ts`, because Next evaluates `headers()` once at build time, and the policy carries `UMAMI_HOST` and `SENTRY_DSN`, which change with a restart, not a build. The proxy runs before the cache of stored (ISR) pages, so adding a header does not make those pages dynamic.
 
-**Report-Only.** The browser reports what the policy would block and blocks nothing. The threat model plans to enforce it after a clean week (SEC-2b).
+**Blocking.** The browser does not load what the policy does not allow and reports it to `report-uri`. The policy ran as `Content-Security-Policy-Report-Only` (SEC-2) until the reports only showed browser extensions, then switched to the blocking header (SEC-2b); no response carries the Report-Only header any more. The request path matters for one directive only: `script-src` on `/entrar` and its sub-paths.
 
 **No nonces or hashes.** Scripts are `'self' 'unsafe-inline'`, by the owner's decision. Next emits different inline scripts on every page and build (`self.__next_f.push(...)`, Turbopack's bootstrap), so no hash covers them, and with a hash present the browser ignores `'unsafe-inline'`. Nonces would force every request to render and break the stored pages.
 
 | Directive | Sources | Why |
 |---|---|---|
 | `default-src` | `'self'` | Everything else falls back to the site itself |
-| `script-src` | `'self' 'unsafe-inline'`, plus `'unsafe-eval'` only under `NODE_ENV=development` | `next dev` reloads with `eval` |
-| `style-src` | `'self' 'unsafe-inline'` | Next, Payload and components write `style="…"` |
-| `img-src` | `'self'`, the `MEDIA_BASE_URL` origin, `https://api.dofusdb.fr`, `data:`, `blob:` | Media files (the `/api/media/file/<name>` 301 lands there and counts as an image), the panel's item picker icons not yet in Media (see [DofusDB item picker](../cms/dofusdb-item-picker.md)), upload previews in the panel |
+| `script-src` | `'self' 'unsafe-inline'`, plus `https://challenges.cloudflare.com` on `/entrar` and its sub-paths (`loadsTurnstile`), plus `'unsafe-eval'` only under `NODE_ENV=development` | Only the sign-up, resend and recovery screens load the Turnstile script (see [Member screens](../members/member-screens.md)); `next dev` reloads with `eval` |
+| `style-src` | `'self' 'unsafe-inline'`, `https://www.gstatic.com` | Next, Payload and components write `style="…"`; Chrome's page translator injects its styles |
+| `img-src` | `'self'`, the `MEDIA_BASE_URL` origin, `https://api.dofusdb.fr`, `https://lh3.googleusercontent.com`, `https://cdn.discordapp.com`, `https://translate.google.com`, `https://www.gstatic.com`, `data:`, `blob:` | Media files (the `/api/media/file/<name>` 301 lands there and counts as an image), the panel's item picker icons not yet in Media (see [DofusDB item picker](../cms/dofusdb-item-picker.md)), the profile pictures Google and Discord return at sign-in, the icons of Chrome's translator (visitors who do not read Spanish), upload previews in the panel |
 | `font-src` | `'self'` | `next/font/local` |
-| `connect-src` | `'self'`, the Umami origin, plus `ws:` and `wss:` in development | The API, the search index and the panel are the site's own; DofusDB and the Twitch worker are called by the server, not the browser |
+| `connect-src` | `'self'`, the `MEDIA_BASE_URL` origin, the Umami origin, plus `ws:` and `wss:` in development | The API, the search index and the panel are the site's own; the panel fetches media files when it edits a document with images; DofusDB and the Twitch worker are called by the server, not the browser |
 | `frame-src` | `'self'`, `https://www.youtube-nocookie.com`, `https://challenges.cloudflare.com` | The panel's live preview frames `/vista-previa`, the video facade embeds YouTube on click, Turnstile for member accounts |
 | `frame-ancestors` | `'self'` | Same as `X-Frame-Options` |
 | `form-action` | `'self'`, `https://accounts.google.com`, `https://discord.com` | Google and Discord sign-in; the payment provider will add its own |
@@ -82,7 +82,7 @@ An external audit on 2026-12-07 found the site's responses without security head
 | `object-src` | `'none'` | No plugins |
 | `report-uri` | Sentry's security endpoint, when Sentry runs | Below |
 
-There is no `upgrade-insecure-requests`: in Report-Only the browser ignores it.
+There is no `upgrade-insecure-requests`: HSTS already forces HTTPS and every origin the policy opens is HTTPS.
 
 ### Origins from the environment
 
@@ -103,11 +103,11 @@ The policy covers `/admin` like any document. The panel's avatar is `avatar: 'de
 ## Tests
 
 - `tests/unit/security-headers.test.ts`: `nosniff` on every path and the document headers everywhere but `/_next/static`, HSTS for a year without subdomains or preload, `SAMEORIGIN`, the referrer and permissions policies.
-- `tests/unit/csp.test.ts`: the header name; the whole production policy; scripts without hashes, nonces or eval; images, fonts, frames and forms; no `upgrade-insecure-requests`; a DSN or variable with `;` or `,` adding no directive; Umami missing, partial, invalid, with a path or a port; the dev environment with a Sentry report but no Umami; no report without a DSN, without a deployed environment or with an unreadable DSN; a release-less report, a self-hosted Sentry prefix and an encoded release; `MEDIA_BASE_URL` origin only; development's eval and websockets; an empty environment giving a valid policy; no repeated or empty directive; and `carriesCsp` for documents, chunks, API, files and share images.
-- `tests/unit/proxy-csp.test.ts`: documents get the Report-Only header and no blocking one, `/_next/static`, the API and files do not, the environment is read per request, redirects and a crawler's 403 do not, the 410 page does, and `noindex` still applies in dev.
-- `tests/e2e/csp.spec.ts`: the header on the home page, a guide, search and the panel login; no report directive locally; chunks with only `nosniff`; API, files and redirects without it. Stored pages (home, quest guide, achievement, metalogro, Dofus guide, checklist) still return `x-nextjs-cache: HIT` on the second request with the policy, also with a member session cookie. Normal use leaves no `securitypolicyviolation` event (`watchViolations`): every page type, a checklist with a ticked quest, a reload and the search, the home search calling its own index, the video facade embedding YouTube, and with Umami on, a visit sent to the configured Umami.
+- `tests/unit/csp.test.ts`: the blocking header name; the whole production policy; scripts without hashes, nonces or eval; Turnstile only on `/entrar` and its screens; the Google and Discord avatar origins; the translator's images and styles and nothing more; images, fonts, frames and forms; no `upgrade-insecure-requests`; a DSN or variable with `;` or `,` adding no directive; Umami missing, partial, invalid, with a path or a port; the dev environment with a Sentry report but no Umami; no report without a DSN, without a deployed environment or with an unreadable DSN; a release-less report, a self-hosted Sentry prefix and an encoded release; `MEDIA_BASE_URL` origin only, in `img-src` and `connect-src`; development's eval and websockets; an empty environment giving a valid policy; no repeated or empty directive; and `carriesCsp` for documents, chunks, API, files and share images.
+- `tests/unit/proxy-csp.test.ts`: documents get the blocking header and no Report-Only one, Turnstile enters `script-src` only on `/entrar` and below, `/_next/static`, the API and files do not, the environment is read per request, redirects and a crawler's 403 do not, the 410 page does, and `noindex` still applies in dev.
+- `tests/e2e/csp.spec.ts`: the blocking header, and no Report-Only one, on the home page, a guide, search and the panel login; no report directive locally; chunks with only `nosniff`; API, files and redirects without it. Stored pages (home, quest guide, achievement, metalogro, Dofus guide, checklist) still return `x-nextjs-cache: HIT` on the second request with the policy, also with a member session cookie. Normal use leaves no `securitypolicyviolation` event (`watchViolations`): every page type, a checklist with a ticked quest, a reload and the search, the home search calling its own index, the video facade embedding YouTube, and with Umami on, a visit sent to the configured Umami.
 - `tests/e2e/panel-csp.spec.ts`, in the `panel` Playwright project because Payload locks the documents an account opens: the login page's header and no violations, the dashboard, a list and a document without violations, no request to Gravatar, and the live preview framing the site with no violations once the preview frame has loaded (it waits for the frame's `load`, not network idle, because the panel keeps a connection open).
-- The `@smoke` suite (`tests/e2e/smoke.spec.ts`) checks the security headers and the absence of `X-Powered-By` on `/`, `/api/health` and `/img/marca/logo.png`, the policy only on the document, the public image's cache header kept, and `/_next/static` scripts with only `nosniff`; `tests/e2e/smoke-acceso.spec.ts` checks the panel's headers with the Access token (see [Test suites](../testing/test-suites.md)).
+- The `@smoke` suite (`tests/e2e/smoke.spec.ts`) checks the security headers and the absence of `X-Powered-By` on `/`, `/api/health` and `/img/marca/logo.png`, the blocking policy only on the document and no Report-Only header anywhere, the public image's cache header kept, and `/_next/static` scripts with only `nosniff`; `tests/e2e/smoke-acceso.spec.ts` checks the panel's headers, the blocking policy included, with the Access token (see [Test suites](../testing/test-suites.md)).
 
 ## Related pages
 

@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:ddca8757cb9fd9b18371ff5f15e4c2c0ce231f4a7c92a054c55c584af4424edb",
+  "claims": [
+    {
+      "id": "claim_50e2c1999e734d728b33b5abdd0a4b79",
+      "statement": "The /entrar and /cuenta layouts are force-dynamic, never indexed, and answer 404 unless member accounts are enabled.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/cuenta/layout.tsx#L9-L23",
+          "version": "repo-lines-v1:sha256:fc4fbdab172ca3adc7c603026668f7a6745fc968ccb295b7b149d8a012b889bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZTUxYjRiNzdhNGZhNTY2Zjg4YmJhNzI5MjFjYjZhYTVlZjU1NDQ5N2I0OTFhMzVmOGMyNDNiYTgwYmZkZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyYWU5M2I0MGU3ZDBlOTcwOTQ4MjljNzdiZGZlNTEzNjQzMzUxYmI5ODIxOWM2MzI5MWJhYmQyMGYyOGNhZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/entrar/layout.tsx#L9-L24",
+          "version": "repo-lines-v1:sha256:d723e930a86ade83bf2e12e5112fbe22f431e948094684931bf08b8f058c877a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmNWI3MjY1N2M0MjY2NmNiZmE4MWFjZmJiMDJhZWZkZmIzMDIyZDQ5NWRiYTM0YTJjY2E3MTk4MzFmNGZhMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyYWU5M2I0MGU3ZDBlOTcwOTQ4MjljNzdiZGZlNTEzNjQzMzUxYmI5ODIxOWM2MzI5MWJhYmQyMGYyOGNhZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_03375e52a67c4b52ab54246994cb693a",
+      "statement": "requireMember returns the signed-in account or redirects to /entrar with the page's own path as next, and redirectIfSignedIn sends a signed-in visitor of /entrar to next or /cuenta, or first to /cuenta/bienvenida when no character exists.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/require-member.ts#L15-L41",
+          "version": "repo-lines-v1:sha256:dd1c4f0007881daec90292dfd63d0caa2c0aa7a47a74d3020893e4fe275f7703:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwMDliNDQwMjhhNTQwZjBjNTI0ZDVjYTczNWNjYjU5MjA5OGMwODVkNWEwYTQ2NzQ2NWVkOTk1YzBmOGZjZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a81480eb0124474297de15856dcb8450",
+      "statement": "safeNextPath accepts only a relative path on the site, rejecting other origins, //host and /\\host forms (also percent-encoded), backslashes, controls and paths back to /entrar, and falls back to /cuenta.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/client/next-path.ts#L1-L35",
+          "version": "repo-lines-v1:sha256:4ffbc07ac61e27e58cfd2ceba15f14398bc9c6184330d7531dd0d627a77e747f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1NjI1NWM5YTVlMTFlNDgzNzkwNDVmODY2ZTUzMjkxMGQ4MGRiNTY5YjVhZjUwNWJiNTI5N2Q4NThhYTkxZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ef7f863e5c294337abbc802e93f57fbb",
+      "statement": "The /entrar pages decide on the server which providers are configured, the Turnstile site key from the runtime env, the beta flag, the validated next and the URL notice, and /entrar marks the last-used method from the ta-last-method cookie.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/entrar/page.tsx#L25-L47",
+          "version": "repo-lines-v1:sha256:bbc877f8dac4a3e4540ed07e5411a48d2510b0c4f9966dca46cb5e7a019f2647:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhZTZjMWQ4MTg0NWEyZmYyN2YzZmZmMTQzNzhiNmFjNjE1MmEwZTBjZDdmOTc1MDY5NDE1MmI4OWQyZmExZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZGZhZDQ0ZDExZDhjMjg0M2FiMDViMGZiNzA0ODkxNGNjMmIxZWZmNzcxMzVjNWFjOThkZjY1NTQxNmMxMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/members/entrar/entrar-server.ts#L1-L69",
+          "version": "repo-lines-v1:sha256:70b1454a23413dcb49b5fa0f75c99dfb964d6f810a193a69ba89f92fa0758c5d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwZmJlYTU5NGFjN2U2ZmRkNzU0OGNhZWYzM2QxNzczOTMzNjY0MGI4N2RiMWUxOTAxZTcwNmNhOWE2ODk0ZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2018922c9cef4c8c8cec1fc533435bab",
+      "statement": "Revisa tu correo reads the address from sessionStorage, not the URL, and its resend asks for Turnstile and waits 20 seconds between sends.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/members/entrar/CheckEmail.tsx#L26-L33",
+          "version": "repo-lines-v1:sha256:ddd83f1c7e2e82717130faf283d89ae7f01949f176082ede3d664de8c8393148:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQzZjYwODU2MzkxNmVhZWZmMTU1ZDViNDc2ZjkyYjAwMjFkNWVlMTQwMTI4YzFlNWNhOWJkYzhiYTNmMjU5YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWMzNzk3ZTE3YzQ2ODNmNzVjYTg2MDc0YTFmYTczYTViZWNiMWM0YzAyNWM0NGMyZTRhNzI0NjNmNjA5MDcxOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTQyNGU4MzIzNTUzNjk1N2EwMDUzMjEyMGRiNjJlMTJhOTRiODU1ODExYTYyNWJlMzU0OWM3MWU2OWE4YzQ5ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f80384e31a554dc1bbbb40dfc10d540b",
+      "statement": "/cuenta/bienvenida redirects a member who already has a character to next, otherwise shows the character form whose actions continue to next with a full navigation, counting a Google or Discord sign-up once in Umami.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/cuenta/bienvenida/page.tsx#L14-L44",
+          "version": "repo-lines-v1:sha256:1e050b07ac77bea4db41c230780e00b5a971b6d6aacc32dfa8b79b84c44c6fcc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiNGRkYjU5OWI0YzNkZDUwOWVhYTUyMWVhMGQ4ZmE5OTZiNWQ1ZTFlNWNmMjkxYzI3MzdjYmZkZDZjZThkNzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/members/personaje/WelcomeEditor.tsx#L11-L17",
+          "version": "repo-lines-v1:sha256:f8d3755e1764fb432e21d69497ca5fe6a0939d662fc377c96858d198ac09fd20:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcyYTQyOTM4MmIyZTE0NzE4ZTBlMzdiMDU3MGE4YTE3MDI5OTFmY2Q4NDk4Y2Q4NDA2MGE4YmY0ZjA1MDE3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTQwMmU3NTZjYjViMGZjODViZTk2ZTdkMzI3M2Y0NmNkZmVmZDFmYzE1NTYxOWMyYTM3Yzg0OTU0MGQwNDM1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmUzNDkzNDM4MDFkMzhmZTRiYzVmMTE2YTEzNDFjYmM1OWM1OTU3MmY3ZWMyYTZmYmYwNzJmYjE1OWZiN2NhYiJ9"
+        },
+        {
+          "resource": "repo://src/lib/members/client/character.ts#L6-L20",
+          "version": "repo-lines-v1:sha256:c06d8b17c3a2c1b9d09c7a7419d4f04c691c40a6e96c07eae95a2f59c144cf46:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmMTgzNzhlMThmNDVkNTEzMTZmNzUxZDBiOWIwYjQ1ZTJhNzYwZWE5Y2RiMDNiZTY0ZTQxNWJkYjkwY2NlNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxMGNjOTUzMjZlNTY4NDZjNGQwZTRjZjEwYTIyY2M2ZWJjNzNmYWRhNWFlYTRlMjMxMGM5YTIxNWIxNGI5NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2MTI3YmVlZmRkMzFlN2ZkMjI2YjE5MDgzM2FkOWJkYWRmYWU1OWI5NzgwMTkyMDc0MWY3MjJiNWMwYjhjMjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_43fd1f59f1524cfe94daa68884c2a51d",
+      "statement": "The /cuenta tabs layout shows the identity card and real link tabs marked with aria-current, and the template remounts the panel on each tab change.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/cuenta/(pestanas)/layout.tsx#L12-L37",
+          "version": "repo-lines-v1:sha256:6e0f1d890bec67194dc34f66893f68a52d620f3b68aebcad214d967b56e9054a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNzg5NTQwN2FlM2U5MGY1OGM4MWM5YTRiZWFlNzQ4N2RkZDc0OTU2NWIxMWFhN2MxNDczMTExMjE4YjQ3MDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4ZjhhNDQwN2QzNjc1NGFjNjMyMmJmNDNjOTU1ZmZlMWU1YWQ4NzZlYWZlNTgxNTA1NTcwMmJjMDhiNDc2ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/cuenta/(pestanas)/template.tsx#L1-L7",
+          "version": "repo-lines-v1:sha256:3c0ac129308529d620557f3fcb35fb4943e04f9ac985931e2b0da84b985bd967:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdjZTYyNGZjNTY3NGVkZWU3ZWJiNzg5YWUwZmVlYjQ1NzQzMjAwNGU5YjI5NGI3NjQzOWMyYjM0NTdjOWY1OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/components/members/AccountTabs.tsx#L15-L62",
+          "version": "repo-lines-v1:sha256:38b37cd1be025d6a2de45a64433dd2b09543c0e168ac069a11b4e2ffe295e258:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiODg4NWI3ODE4MmZkODc4NTIwZjRiOWUwZDQ1NWE1MTYyNzJkZmVhZmY5MWJiMDliOTgxZGE0MjJjMDM0MjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_97e1ad92c0f34a5fb993debf95041390",
+      "statement": "The Privacidad tab reads open sessions on the server with only the displayed columns, so session tokens never reach the browser, and sign-out everywhere calls /api/auth/revoke-sessions.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/cuenta/(pestanas)/privacidad/page.tsx#L17-L48",
+          "version": "repo-lines-v1:sha256:40bc7c6e583335a81f6e0f6de6a3012b976a3fef6c012455854b7c1f43645209:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlNzk4NGJiNmQwMjMyN2E3ODgyYTc2NmM2Yzg2NmZhYzczYjk3ZjQxMDVkODAwYjdiZTFjMWYxMjNkZjIyYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4ZjhhNDQwN2QzNjc1NGFjNjMyMmJmNDNjOTU1ZmZlMWU1YWQ4NzZlYWZlNTgxNTA1NTcwMmJjMDhiNDc2ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/members/privacidad/SessionsCard.tsx#L25-L45",
+          "version": "repo-lines-v1:sha256:9341a73e3a2a72746f2a40a4d02ef7248940674e1aec19c709144395e20583ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMzExZTk4NWMxMTQzODkwODIyYzc2YTBlYjVhZTUzYjVjMzdmZWFjMGEyN2YwOGU1ZjBhOWFhYTM0NzE5MGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3YTk2MDMyM2IyODk5Nzc1MTk2OWUyYjYwZWNhNThjMjlhMTY4YWM0ZTAwZjMyNjcyODJjN2VkYjMyNzFmMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0ZmUzMWU5ZDBjNzVkZWNlN2U1OTQ5Mjk4NzNhZjdjMDE1NThlYzU1ZmNhZmM5NmMxOTAwZDBkNDc4M2Y5MDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6ab48eda7aa44a2b85804b829c6be17e",
+      "statement": "A member may have one character (PROFILE_LIMIT 1) with a name of at most 40 characters; POST /api/personajes creates it or answers 403 profile_limit, PATCH /api/personajes/[id] updates only the member's own, and the class and server must be on the breeds and servers lists.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/breeds.ts#L1-L47",
+          "version": "repo-lines-v1:sha256:fff33883c733f4269f3bbcfc0166b736b0759c8b6a35d5ffe7112c3483004648:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNzg4ZjU3ODJiMTU0ZjAwNWU0NzNlMjFjNTdhMzUwZGJhNjRmMWE5ZTFmYjYzYTllZjZlMDdlYmZhNjc1ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3OGJmYzAxMjI5YmY5MTY0YzUxMWZlYjA0MTk5YjUyMmQ2ZjkwNTA0NDE2N2M3YjIzMGFjYTk4NDk3YWJlMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/profiles-http.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:ef255afdcb73a831ee56390cf9804b59cf9ee1f437603da53a5a5049b289fdc3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzMTJhYTQ3OTYxYzcyMGVmZjQ5MGE0YWI5ZTE1ODJmNDY5MjIzOTNlOWM1OTE3ZDJiZmFkOGE5ZDRkMDc0NjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MTUyZDI5YmY4NzAyZDc2MzllM2YwNWZkZjE1ZDU5NmRhOWExZjIxMDk5YTNlOWY0ZWVlZGE2MTQ2OTRlMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkZGMyYzNhM2Q0MDQxNmVlOWRiZTg3NTgwMThiNTA3N2VlZjI2ZTEwODk5ZDgyNmMwYWJiMzAyOGFhMWIzYzkifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/profiles-http.ts#L130-L198",
+          "version": "repo-lines-v1:sha256:db03078b3bcaa30b27463ba693987d2ed02e7de70f534850c7c56627ce0245b4:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmYjhhY2RhNGFiY2RiM2Q4YWI1OWI4ODMwM2M5MDZhNWZmN2JmOWM2MjAzYjAwY2M2YmY0MWNiZmQ3OWIzOTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/profiles.ts#L60-L72",
+          "version": "repo-lines-v1:sha256:2b590c4300a1a5d558b32c74f70b0d88fd5526ceb6105f84bfb0547b3cbea483:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0NjYyYmUyYTMyNTIyYjVkOTY0YmI3Y2ExNzc4NmQ5NTczOGZiY2NmYjExOTcyYzM4M2NjZWRlYmE3NGExN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExMGY4NGU4MjJkNGI3MjViNjY5Y2UyODRkODJmMGRhZGY3YzY5MzEwYzgxMGM4YWRjZmFmNTNjMWUwMGNiYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzODM3NDFjZTEwMTdhZDM1MTU3ZGI5YTNkYTc4NWQ2NGJhZTUwNjgyMjc4N2ZmZjRiZTkwZTBhNzE3YThiMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxNzViODkyNDIzMzRiNTM5MjA0YTEwN2MwM2FmM2NiOTJlZWY5M2ZlNDYyMDVlZDgwYjYzZTViODE1YTIwMTQifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/servers.ts#L1-L27",
+          "version": "repo-lines-v1:sha256:a5c732efd3c0f1466ad8794563139664be83bcf230f1c25b4666843ffd9524bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzOGEwMTRmMTRlYjY0NmUwNzM3ZGQ4N2RhNDUxMWU0OTc2M2ZmZTJiZjM2YjdkZDNlYzlkMWZhYzhkOTA1OTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0OWQ2ZmQ5NDQ2MzEzNTBiNTk2MjgzNmFmODA4NzNhMjEzNzQwNWIzYTFmNWRkMTRiZWUxMDk1ZDNjM2I5NmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9ef7a2b800f54a85a881eeaa3c5ab79e",
+      "statement": "/api/cuenta/avatar stores one uploaded picture per member in Postgres, accepting PNG, JPEG or WebP up to 2 MB, re-encoded by sharp to a 256px WebP without metadata; GET serves it only to its owner, immutable when the URL carries the current version, and POST and DELETE check Origin, session and 10 changes per 10 minutes.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/avatar-http.ts#L1-L155",
+          "version": "repo-lines-v1:sha256:e24d2707fa2fc24e1b2dc71b767cb90bd25b54f74edab6937ad4e529f3406699:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4Nzc2MTQyMWQ2MTNiZTZhNzU0OTdmMmViYzc1NWVmNjI4ZWVkZWQwMGEyODM1NzY0Njc4ZDA5MTVkYmI2NWFjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://src/lib/members/avatar.ts#L1-L39",
+          "version": "repo-lines-v1:sha256:202bbee08ef829fd2dfdf4bc881d529e9abf40e302974706303a9617136c0aee:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZTY0Y2I3MzUwMDc0ZTc1OTZiMGRjNjNlYzlmNWI3NTZhMWFmYzIyMWJjNDNkMDkwMGViYzViZmJmYmQwNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyMGFmYTZiN2E5YjU2OWJiZTQzNjcxMWE0M2FjYTc5NjZhODBkNjM1MzBiNjU5MzE3ZGUzNGIxZTc3ZDcyNWYifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/client/avatar-api.ts#L9-L12",
+          "version": "repo-lines-v1:sha256:fd9872ac065a7f33da954e60c3edad0e958dc98f68fa6c81cbc9b0a31ddd3927:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTM3ZmIyMmI2MjJmOWI5ZjE1ZjAyOGFkNmNlOTdmZDVlMjRlOTBmMjlhNTI0YmQyZTgxZjYyOWMxZTQyN2Q5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjYxMzIyMmM3ZDM4M2VhZGExYWIzMDUzYzBlYjdmZDZhOGYxMWIyYzZkNzk4MTZiYTkzNzVlMTcyZmUxMDk2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTA5NjJjYzJkZTViMDNkM2U0NWJlOGZiMzRiNmQxOTczYjcwNzEyYjQ1YjdjMDU2NWE4NzdmMGNkNTVmODYwMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGNkN2E1Y2U5YzJkNGMzODQxYWU2ODczZGU4NGJkMWYxMTgxM2M3NDQ0NjFiNjU2ZWJmMzkxNzNmNzMxZGU0NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8159da54f5e0465ba260f2c6d0185d27",
+      "statement": "The data export is an allowlist JSON download (format version 3) with the member, picture, linked providers without tokens, sessions, characters with progress, entitlements, comments and reports, never provider tokens, password hashes or session tokens.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/account-data.ts#L1-L80",
+          "version": "repo-lines-v1:sha256:f9cf73e8454f274fb59b8a74e58d6c1f853c855a46eb489ac91cf56643c934e6:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjI2MDk5YTBkYzhkZTM4YjUxYmVkZTFkMDI5NDNiNGM1YjdjNTQ1YTAwNjkwNzY2NjIyNzc3N2UyMDUyYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyZjk5NjcyNzE1ZDkyNTU3NGRhMTUwYjY5YTliM2FkODYzNjM3NTgxODQyYTMyYTNmNzgwZTcxMjFhZWVhZjMifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/account-http.ts#L135-L166",
+          "version": "repo-lines-v1:sha256:c6e20da70a7a00d3952e225d0c734d400c5ba16ae01b1c826073c254c17faaea:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYTBiYzI3MDZmNDRlNTEwMDVhZTk2NGMwYjhlMzM1ODMxNjQ0NDljMmJiMDUxNzI5YjExMDFkOWExYzlmZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1MGUwYjhjMjM4NDY1NGI1ZGM0MGYwZTE2ODkwM2I4NTZjYTAyYTAwMjEzMmUzNjIyYWQ2MDVkNzQ0YjdhYmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_51819c93dfbf4e9db46425143d71c4cd",
+      "statement": "Account deletion requires a same-site Origin, a session read without the cookie cache, the typed email, and the password or, without one, a session opened within 10 minutes; it deletes the member and its data in one transaction with verification rows and rate-limit counters, expires the session cookies and logs only account_deleted to Sentry.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/account-data.ts#L300-L345",
+          "version": "repo-lines-v1:sha256:16d747561dc42a045be4a181feb6b5054125b16c1148a0239f3e7402e3cb0a24:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3ZjIxOTU4N2UyNzZiYWM4M2U0Mzc5MDExYmU5MjMwM2U1MTc4N2NjNDIzYjVjNjZhN2I0NWEzOWY2ZTEyNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/account-http.ts#L1-L9",
+          "version": "repo-lines-v1:sha256:d6d541839bcb22ea85c9831568ee0f98552563fbee59b5b6cff421a79173e73c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVlYmU1YmEyOGIzN2RiY2JlYjE5M2JmOTk0NDQ4MWFmNGM1ZTE3Y2M0ZDAxNGRiNDVhMTlmYjY1Y2RjZjAzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODk0ZTk3YzBhNmQxMjliZGMzYjkzODNlODczYjlhMDk0MDRhODg1YjViYTJhYzc1ZmQyYmU0OTkwODc3ZjZlZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWFlZTQzZDA3OTI5YTliNzc3ZmJhODRjZTVkYjQ0Y2Q4Nzc4YjUyYzE0OWM3MzUyNzc2NGI1ZTE3ODgzYmMxNiJ9"
+        },
+        {
+          "resource": "repo://src/lib/members/account-http.ts#L193-L262",
+          "version": "repo-lines-v1:sha256:6f048246978a359fca6a9a20976e4d639ab1efd23ab361f21c8118c6f2936f4d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhOWU1NWE0OWQ0MDNjYTYwNzE3OGY3NTNkNWRjZmNhY2Q3ZWZlNjQwZGNjMTQwMjFkYzVmZmUzNWYxNGMyNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmNTYzZDg4YWJkNGFkYjAyNTJlYzFhMmFlYzQ4YzkwNWU5OTliNmRjODM3NWE5ZDY1OWJjMDgxNmUzYmM5M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-13T11:00:31.406Z"
+  }
+}

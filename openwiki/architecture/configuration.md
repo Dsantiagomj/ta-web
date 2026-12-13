@@ -60,6 +60,8 @@ sources:
     resource: repo://src/lib/members/auth.ts
   - id: openwiki-source-cff37b4ebb9dae3adf3c091e
     resource: repo://src/lib/members/client-ip.ts
+  - id: openwiki-source-6802397cf50b41492fd68023
+    resource: repo://src/lib/members/email-webhook.ts
   - id: openwiki-source-6d4ab1d58a468edfa40898e0
     resource: repo://src/lib/members/email.ts
   - id: openwiki-source-e6036bd3951b645f5c24a4c3
@@ -92,10 +94,10 @@ sources:
     resource: repo://tests/unit/dofusdb-write-concurrency.test.ts
   - id: openwiki-source-6d7290acd85912e8a5ebb6cc
     resource: repo://tests/unit/railway-config.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-13T11:00:31.406Z
 ---
 
 # Environment configuration
@@ -113,12 +115,13 @@ Each group of variables has one small resolver function that takes an `env` reco
 | `DATABASE_CONNECTION` | `resolveDatabaseUrl` | The `pnpm migrate` script sets it to `direct` (`pnpm migrate:deploy`, Railway's pre-deploy, first waits for the database and then runs it); never set by hand |
 | `PAYLOAD_SECRET` | `src/payload.config.ts`; `lookupToken` (`src/lib/redirects/known-slugs.ts`) derives from it the header with which the proxy calls `/slug-conocido` | `.env`, Railway, CI (a dummy value) |
 | `NEXT_PUBLIC_SITE_URL` | `siteUrl` and `SITE_URL` in `src/lib/site/origin.ts`: `metadataBase` in `src/app/(frontend)/layout.tsx`, canonical URLs, the JSON-LD, the `robots.txt` sitemap line, `/sitemap.xml` and the `Location` of legacy redirects. Trailing slashes are dropped. Required in production; development and tests fall back to `http://localhost:3000` | `.env`, Railway; the E2E and Lighthouse servers set it to their own `localhost` port |
-| `MEMBERS_ENABLED`, `MEMBERS_BETA_EMAILS` | `membersMode` (`src/lib/members/flags.ts`): without `MEMBERS_ENABLED=1` accounts are `off` and `/api/auth/*`, `/api/me` and `/api/progress` answer 404; with it, a non-blank `MEMBERS_BETA_EMAILS` (comma-separated, case-insensitive) is a closed `beta`, and an empty list opens accounts to everyone. See [Member accounts and sign-in](../members/accounts-and-auth.md) | Railway `web`, per environment (both unset today, so accounts are off) |
+| `MEMBERS_ENABLED`, `MEMBERS_BETA`, `MEMBERS_BETA_EMAILS` | `membersMode` (`src/lib/members/flags.ts`): without `MEMBERS_ENABLED=1` accounts are `off` and the member routes answer 404; with it, `MEMBERS_BETA=1` or a non-blank `MEMBERS_BETA_EMAILS` (comma-separated, case-insensitive) is a closed `beta`, otherwise accounts are open to everyone. In beta the allowed emails are this list plus the panel's «Testers de la beta» collection. See [Member accounts and sign-in](../members/accounts-and-auth.md) | Railway `web`, per environment |
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | `src/lib/members/auth.ts`: the secret signs the session cookies (32 characters or more, required in production); the URL is the public origin and falls back to `NEXT_PUBLIC_SITE_URL` | Railway `web`, one secret per environment; a new secret signs everyone out |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | `memberSocialProviders` (`src/lib/members/social.ts`): each provider turns on only with both values of its pair | Not set yet in either environment |
-| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | The Turnstile captcha on sign-up, password reset and verification resend (`src/lib/members/auth.ts`); the secret is required in production, and outside it no secret means no Turnstile | Railway `web`, one widget per hostname |
+| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | The Turnstile captcha on sign-up, password reset and verification resend: the server checks with the secret (`src/lib/members/auth.ts`), required in production, and outside it no secret means no Turnstile; the `/entrar` screens draw the widget with the public site key | Railway `web`, one widget per hostname |
 | `EDGE_SECRET` | `edgeSecretFrom` and `withTrustedClientIp` (`src/lib/members/client-ip.ts`): `/api/auth` trusts `cf-connecting-ip` only when the `x-ta-edge` header carries this value, otherwise it uses Railway's `X-Real-IP`; required in production | Railway `web` and the Cloudflare Transform Rule that adds `x-ta-edge`, changed in the same step |
 | `RESEND_API_KEY`, `MEMBER_EMAIL_FROM` | `src/lib/members/email.ts` and `email-resend.ts`: member emails go through Resend; without the key, sending fails in production and nothing is sent locally. The sender defaults to `Torrente Arcano <cuentas@torrentearcano.com>` | Railway `web`, a sending-only key per environment |
+| `RESEND_WEBHOOK_SECRET` | `handleCorreoWebhook` (`src/lib/members/email-webhook.ts`): the `whsec_` signing key of the Resend webhook for bounces and complaints; without it `POST /api/correo/webhook` answers 404 | Railway `web` |
 | `MEMBER_EMAIL_OUTBOX`, `E2E_OUTBOX_ALLOWED` | `src/lib/members/email.ts`: with a folder, each member email is written there as JSON instead of being sent; under `NODE_ENV=production` it throws unless `E2E_OUTBOX_ALLOWED=1` | Only the Playwright account servers; never a deployment |
 | `BILLING_PROVIDER`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_SERVER`, `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `PADDLE_ENVIRONMENT` | `getBilling` (`src/lib/billing/index.ts`): `polar` or `paddle` picks the adapter and names the missing secrets; empty turns billing off. See [Premium entitlements and billing](../members/premium-and-billing.md) | Not set yet: the closed beta grants Premium by hand |
 | `APP_ENV` | `isDevEnvironment` (the `noindex` header, `robots.txt`, the `/sistema` catalog), `sentryServerOptions` | Railway `dev` sets `dev`; empty locally and in production |
@@ -191,7 +194,7 @@ Each group of variables has one small resolver function that takes an `env` reco
 
 ## Railway variable declarations
 
-`.railway/railway.ts` declares every Railway variable for the `web` service. Secrets use `preserve()`, which keeps the value already stored in Railway and never creates one, so secrets are entered in the Railway dashboard. `DATABASE_URL` is not a secret to enter: it is a reference to the `Postgres` service of the same project, reached over the private network, and with no pooler in front migrations use it too. A variable missing from this file is deleted by `railway config apply`, so any new Railway variable must be declared here first. The member account, email, Turnstile and edge variables are set on the `web` service by hand (`README.md`, «Secrets per environment») and are not declared in this file yet. The file sets `APP_ENV=dev` only for `dev`, and `GIT_COMMIT_SHA`, `APP_VERSION`, `UMAMI_HOST` and `UMAMI_WEBSITE_ID` only for `production`. Both environments set `RAILPACK_NODE_VERSION` and `MALLOC_ARENA_MAX=2`: glibc creates up to eight malloc arenas per core and does not return what is left loose in each, and the Next process took 970 MB with a 160-310 MB heap. The web service starts Next with `node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start`, the same options as `pnpm start` without pnpm kept alive as a parent process (see [Deployment](../operations/deployment.md)).
+`.railway/railway.ts` declares every Railway variable for the `web` service. Secrets use `preserve()`, which keeps the value already stored in Railway and never creates one, so secrets are entered in the Railway dashboard. `DATABASE_URL` is not a secret to enter: it is a reference to the `Postgres` service of the same project, reached over the private network, and with no pooler in front migrations use it too. A variable missing from this file is deleted by `railway config apply`, so any new Railway variable must be declared here first. The member account, email, Turnstile, edge and webhook variables are also declared with `preserve()`: their values are set on the `web` service by hand (`README.md`, «Secrets per environment»), and the declaration only keeps `railway config apply` from deleting them. The file sets `APP_ENV=dev` only for `dev`, and `GIT_COMMIT_SHA`, `APP_VERSION`, `UMAMI_HOST` and `UMAMI_WEBSITE_ID` only for `production`. Both environments set `RAILPACK_NODE_VERSION` and `MALLOC_ARENA_MAX=2`: glibc creates up to eight malloc arenas per core and does not return what is left loose in each, and the Next process took 970 MB with a 160-310 MB heap. The web service starts Next with `node --no-deprecation --max-semi-space-size=16 node_modules/next/dist/bin/next start`, the same options as `pnpm start` without pnpm kept alive as a parent process (see [Deployment](../operations/deployment.md)).
 
 The `web` service sets `sleepApplication` only in `dev`: dev sleeps after a few minutes without traffic and the first visit wakes it, which is also why dev has no uptime monitor. Dev's `Postgres` sleeps with it: `database()` only takes the region as a deploy option, so the file spreads the database resource and adds `sleepApplication: dev` to its `deploy`. When dev `web` sleeps it closes its connections, and the next private-network connection wakes the database. Production's database never sleeps.
 

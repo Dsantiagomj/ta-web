@@ -3,9 +3,6 @@ type: feature
 title: Premium entitlements and billing
 description: How the site decides whether a member is Premium from member_entitlement rows, how administrators grant and revoke beta Premium from the panel, why getViewer never reaches ISR pages, and the provider-neutral billing adapter for Polar or Paddle that BILLING_PROVIDER selects.
 tags: [members, premium, entitlements, billing, polar, paddle, admin]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
 sources:
   - id: openwiki-source-003d0ad6953797a2a52dad58
     resource: repo://src/components/admin/members/actions.ts
@@ -33,7 +30,10 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-0f56d070a52aeec9d627f3ad
     resource: repo://tests/unit/member-viewer-isr.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-13T11:00:31.406Z
 ---
 
 # Premium entitlements and billing
@@ -55,7 +55,7 @@ Each row is one grant or one subscription: `source` (`manual`, `polar`, `paddle`
 
 ## Who is looking
 
-`getViewer(headers)` is the one place that reads the Better Auth session and, for a signed-in member, their entitlement rows. It returns `{ signedIn: false }` or the member's id, name, email, image, `premium` and `plan`: `premium`, `lapsed` (has rows but none grants access now) or `free` (no rows). Rows are read on every call, so revoking a right cuts access immediately, without waiting for the session cookie to expire. `/api/me` builds on it (see [Member accounts and sign-in](accounts-and-auth.md#routes)).
+`getViewer(headers)` is the one place that reads the Better Auth session and, for a signed-in member, their entitlement rows. It returns `{ signedIn: false }` or the member's id, name, email, image, `premium` and `plan`: `premium`, `lapsed` (has rows but none grants access now) or `free` (no rows). It reads the member row and the entitlement rows in one left-joined query on every call, so revoking a right cuts access immediately, without waiting for the session cookie to expire; a session whose member row no longer exists (a deleted account still inside the 5-minute cookie cache) reads as signed out. `/api/me` builds on it (see [Member accounts and sign-in](accounts-and-auth.md#routes)).
 
 ### The ISR guard
 

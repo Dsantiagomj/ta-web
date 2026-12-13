@@ -12,6 +12,8 @@ sources:
     resource: repo://src/collections/AchievementGroups.ts
   - id: openwiki-source-931b952fdbc6f599d8c88e75
     resource: repo://src/collections/AchievementPages.ts
+  - id: openwiki-source-af1b36147b93bb86b523cca5
+    resource: repo://src/collections/BetaTesters.ts
   - id: openwiki-source-c74463529d89880b13383ea1
     resource: repo://src/collections/Checklists.ts
   - id: openwiki-source-153285322f1fa0bfb7572570
@@ -76,10 +78,10 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-af04d6dd2bdf9fdf9c68bf97
     resource: repo://tests/integration/panel-roles.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-13T11:00:31.406Z
 ---
 
 # Admin panel for editors
@@ -89,7 +91,7 @@ The Payload panel at `/admin` is where Torre, who came from Squarespace and is n
 ## How the panel speaks
 
 - **Plain Spanish, with tú and no jargon.** Labels, descriptions and messages live in `src/lib/admin/strings.ts` (`panelStrings`) and collection strings files. The slug field is «Dirección en la web» (`SLUG_LABEL` in `src/collections/slug-field.ts`); Torre's `state` field is «Visible en la web». `panelStrings.translations` overrides some of Payload's own Spanish words, so the header's «Estado» only means Payload's publish status («Borrador, sin publicar», «Publicado en la web», «Con cambios sin publicar»).
-- **Collection groups.** Each collection still names its Payload group through `panelStrings.groups`, in the order of the `collections` array in `src/payload.config.ts` (the dashboard and the tests rely on it), though the side menu now arranges entries by task (see [The menu by task](#the-menu-by-task)): «Contenido» (quest guides, achievement pages, metalogros, Dofus guides, checklists, standalone pages, class pages («Clases»), dungeon pages («Mazmorras»), and the «Índice de guías de Dofus» and «Índice de checklists» globals), «Imágenes» (media), «Datos del juego» (quests, items, monsters, dungeons, NPCs, subareas, achievement categories, achievements and «Refrescos de datos») and «Ajustes» (redirects, panel accounts, and the «Ajustes del sitio», «Portada e índices» and «Navegación» globals). The game data group lost its «(solo lectura)» suffix when quests, items, monsters, dungeons, NPCs and achievements gained the editable «Corrección de Torre» group (see [Torre corrections to DofusDB data](../data/torre-corrections.md)); their DofusDB fields stay read-only. Subareas are the other exception: an admin edits only their zone background («Fondo de la zona» and «Mapa del fondo»), and `scopeSubAreaWrite` puts every other field back to its saved value on a panel update (see [Zone background](../frontend/zone-background.md)).
+- **Collection groups.** Each collection still names its Payload group through `panelStrings.groups`, in the order of the `collections` array in `src/payload.config.ts` (the dashboard and the tests rely on it), though the side menu now arranges entries by task (see [The menu by task](#the-menu-by-task)): «Contenido» (quest guides, achievement pages, metalogros, Dofus guides, checklists, standalone pages, class pages («Clases»), dungeon pages («Mazmorras»), and the «Índice de guías de Dofus» and «Índice de checklists» globals), «Imágenes» (media), «Datos del juego» (quests, items, monsters, dungeons, NPCs, subareas, achievement categories, achievements and «Refrescos de datos») and «Ajustes» (redirects, panel accounts, the «Testers de la beta» list, and the «Ajustes del sitio», «Portada e índices» and «Navegación» globals). The game data group lost its «(solo lectura)» suffix when quests, items, monsters, dungeons, NPCs and achievements gained the editable «Corrección de Torre» group (see [Torre corrections to DofusDB data](../data/torre-corrections.md)); their DofusDB fields stay read-only. Subareas are the other exception: an admin edits only their zone background («Fondo de la zona» and «Mapa del fondo»), and `scopeSubAreaWrite` puts every other field back to its saved value on a panel update (see [Zone background](../frontend/zone-background.md)).
 - **Hidden until it means something.** Every collection sets `hideAPIURL: true`. With one locale, `src/app/(payload)/custom.scss` hides the locale switch (`.localizer` and the header's `.localizer-button`, which pushed a guide form 76px past a phone screen) and the «— Español» suffix of localized fields; `tests/unit/admin-panel-config.test.ts` fails if a second locale is added without removing that rule. The header breadcrumb (`.app-header__step-nav-wrapper`) shrinks and clips on a phone instead of pushing the account button off screen.
 - **Branding.** `PanelBrand.tsx` replaces Payload's logo and icon with the Torrente Arcano emblem and adds a welcome above the login form; the panel uses the site's icons and a title suffix.
 - **No Gravatar.** `admin.avatar` is `'default'`, so the panel never asks gravatar.com for an avatar built from each account's email hash; an editor's email is personal data that stays out of a third party.
@@ -103,12 +105,16 @@ The Payload panel at `/admin` is where Torre, who came from Squarespace and is n
 | Section | Entries |
 |---|---|
 | (top) | «Pendiente», the dashboard, active only on `/admin` itself |
-| «Escribir» | quest guides, achievement pages, metalogros, Dofus guides and checklists, each with its icon, then the fold «Más páginas» (class pages, dungeon pages, standalone pages and the two index globals) |
+| «Escribir» | quest guides, achievement pages, metalogros, Dofus guides and checklists, each with its icon, then «Comentarios» for accounts that moderate comments (with the number waiting for review), then the fold «Más páginas» (class pages, dungeon pages, standalone pages and the two index globals) |
 | «Recursos» | media, then the fold «Datos de DofusDB» (quests, achievements, items, monsters, dungeons, NPCs, subareas, achievement categories and «Refrescos de datos») |
 | «Otros» | anything in no list, with Payload's name and in config order, so nothing is lost |
-| (footer) | the fold «Ajustes» (the three site globals, redirects and panel accounts, plus «Premium de la beta» at `/admin/miembros` for admins only) and the panel guide at `/admin/guia` |
+| (footer) | the fold «Ajustes» (the three site globals, redirects, panel accounts and «Testers de la beta», plus «Premium de la beta» at `/admin/miembros` for admins only) and the panel guide at `/admin/guia` |
 
 `PanelNav` passes `buildPanelNav` whether the signed-in account is an admin (`isAdminUser`); only then does «Ajustes» end with the «Premium de la beta» link (`NAV_MEMBERS_PATH`). That page is a custom Payload view (`admin.components.views.members` in `src/payload.config.ts`, `MembersView`) where an admin searches member accounts and grants or revokes beta Premium by hand; the view and its server actions check the admin role again on the server, and an editor who opens the address gets no database query. See [Premium entitlements and billing](../members/premium-and-billing.md).
+
+For an account that can moderate comments (`canModerateComments`: an admin, or an account with «Moderar comentarios»), `PanelNav` also counts the comments waiting for review (`pendingFor`; a database failure leaves the menu without a number) and `buildPanelNav` adds «Comentarios» (`NAV_COMMENTS_PATH`, `/admin/comentarios`) right after checklists, with that count as a badge. The page is the `comments` custom view (`CommentsView`), the moderation queue; its server actions check the permission again on every call. See [Quest guide comments and moderation](../members/quest-comments.md).
+
+«Testers de la beta» (`src/collections/BetaTesters.ts`) is the closed-beta email list Torre edits: every panel account can read and change it, and each change invalidates the server's cached copy. See [Member accounts and sign-in](../members/accounts-and-auth.md#modes).
 
 A fold opens on its own only when the open page is inside it (`isActivePath`). Labels come from `navStrings` (`src/lib/admin/nav-strings.ts`), falling back to Payload's. `PanelNavClient` renders the folds and the active entry.
 
@@ -149,7 +155,7 @@ The dashboard, the panel guide, `PublishStatus`, the step fields, `ColorField` a
 
 ## Roles
 
-Panel accounts (`src/collections/Users.ts`) have a `role`, `admin` or `editor` (`PANEL_ROLES` in `src/collections/editorial-access.ts`). Members of the site will use Better Auth, not this collection.
+Panel accounts (`src/collections/Users.ts`) have a `role`, `admin` or `editor` (`PANEL_ROLES` in `src/collections/editorial-access.ts`), and a `moderateComments` checkbox («Moderar comentarios», off by default) that only an admin can set; an admin moderates comments without it. Members of the site use Better Auth, not this collection.
 
 | Action | Editor | Admin |
 |---|---|---|
@@ -160,6 +166,8 @@ Panel accounts (`src/collections/Users.ts`) have a `role`, `admin` or `editor` (
 | Change a locked field once saved | No | Yes |
 | Read and edit accounts | Only their own, without changing their role | All |
 | Create, delete and unlock accounts | No | Yes |
+| Give the «Moderar comentarios» permission | No | Yes |
+| Moderate comments | Only with «Moderar comentarios» | Yes |
 
 `adminOrNotImported(marker)` builds the delete rule for collections that imports also fill: an admin deletes anything; an editor gets a `where` that matches only documents whose marker is empty (a blank `originalUrl` counts as empty). A duplicate drops the marker (`clearOnDuplicate`, a `beforeDuplicate` field hook), so the copy belongs to the editor who made it. An account without a role, such as a session from before roles, is not an admin (`isAdminUser`).
 
@@ -202,3 +210,4 @@ Some fields break data when edited (A-23). Each says why in its help text (`pane
 - `tests/unit/delete-guard.test.ts`, `admin-references.test.ts`, `admin-locked-row.test.ts`, `admin-row-labels.test.ts`, `admin-slug-problem.test.ts`, `admin-components.test.tsx` and `admin-panel-config.test.ts`: the pure pieces and the config.
 - `tests/unit/panel-nav.test.ts`, `tests/unit/panel-search.test.ts`, `tests/integration/panel-search.test.ts`, `tests/unit/list-columns.test.ts` and `tests/unit/list-cells.test.tsx`: the menu model, the search (including odd queries) and the list columns.
 - `tests/e2e/panel.spec.ts`, `tests/e2e/panel-papeles.spec.ts` and `tests/e2e/panel-navegacion.spec.ts`: the panel in a browser, including the roles and the menu with its search.
+- `tests/integration/comment-moderators.test.ts`, `tests/unit/admin-comments-queue.test.ts`, `tests/unit/comments-view.test.tsx` and `tests/e2e/panel-comentarios.spec.ts`: who moderates, the queue and the «Comentarios» view.

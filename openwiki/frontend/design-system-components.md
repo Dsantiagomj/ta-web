@@ -120,10 +120,10 @@ sources:
     resource: repo://tests/unit/updated-date.test.tsx
   - id: openwiki-source-b58f839a189d87a7e1f37d39
     resource: repo://vitest.config.mts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-13T11:00:31.406Z
 ---
 
 # Design system components
@@ -216,9 +216,11 @@ On mount it turns every `[data-copy]` element into a button (`role="button"`, `t
 
 - **Rewards bag.** The bag's button is a disclosure: its state lives in its `aria-expanded`, and `game.css` shows the list from it when `data-js` is set. A click on the button toggles it; a click outside an open bag, focus leaving it, or Esc closes it. Esc also returns focus to the button when focus was inside. When it opens, the list starts at the bag's left edge and shifts left by whatever would overflow the window with a 16px margin (`--bag-shift`), so it never causes horizontal scroll; a window resize or rotation repositions any open bag.
 
+- **Comments.** When the page has a `[data-comments]` mount (the quest comments section under a guide), it loads `CommentsIsland` with `import()` only when the section comes within 800px of the viewport (an `IntersectionObserver`, or at once without one), and renders it into the mount through a portal. In the closed beta the section arrives `hidden`; the island first imports `beta-reveal`, which asks `/api/me` and reveals the section only for a signed-in member, and only then starts watching. The comments code never weighs on a page load that does not reach it (see [Quest comments](../members/quest-comments.md)).
+
 - **Achievement sheet.** On the achievement page, from 64rem the side sheet's `details[data-sheet]` folds are set open and a click on their summary does nothing, so the open column also reads as open; below 64rem they fold and unfold normally. A width change past 64rem re-applies it (see [Achievement page](../achievements/achievement-page.md)).
 
-With any modifier key held (Ctrl, Cmd, Shift, Alt), video and figure links behave as normal links. AGENTS.md allows exactly this one island on guide pages, inside the 150 KB JavaScript budget (see [Performance budgets](../testing/performance-budgets.md)).
+With any modifier key held (Ctrl, Cmd, Shift, Alt), video and figure links behave as normal links. AGENTS.md allows exactly this one island on guide pages (the comments island is its lazy chunk, not a second island), inside the 150 KB JavaScript budget (see [Performance budgets](../testing/performance-budgets.md)).
 
 ## Helpers in `src/lib/guides/`
 
