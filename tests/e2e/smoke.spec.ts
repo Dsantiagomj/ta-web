@@ -180,9 +180,10 @@ test('las respuestas llevan las cabeceras de seguridad y no dicen qué hay detr�
   for (const path of ['/', '/api/health', '/img/marca/logo.png']) {
     const headers = (await request.get(path)).headers()
     expectSecurityHeaders(headers, path)
-    // La política en Report-Only (SEC-2) solo en los documentos; la del panel se mira con el
+    // La política que bloquea (SEC-2b) solo en los documentos; la del panel se mira con el
     // token en smoke-acceso.spec.ts.
-    const policy = headers['content-security-policy-report-only']
+    const policy = headers['content-security-policy']
+    expect(headers['content-security-policy-report-only'], path).toBeUndefined()
     if (path === '/') {
       expect(policy, path).toContain("script-src 'self' 'unsafe-inline';")
     } else {
@@ -206,6 +207,6 @@ test('los scripts de /_next/static solo llevan nosniff @smoke', async ({ request
   expect(headers['x-frame-options']).toBeUndefined()
   expect(headers['referrer-policy']).toBeUndefined()
   expect(headers['permissions-policy']).toBeUndefined()
-  expect(headers['content-security-policy-report-only']).toBeUndefined()
+  expect(headers['content-security-policy']).toBeUndefined()
   expect(headers['x-powered-by']).toBeUndefined()
 })

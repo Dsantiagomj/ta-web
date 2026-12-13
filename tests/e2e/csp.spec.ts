@@ -8,12 +8,12 @@ import { seedChecklists } from './seed/checklists'
 import { seedDofus } from './seed/dofus-guides'
 import { seedGuide } from './seed/guides'
 
-// SEC-2: la Content-Security-Policy en Report-Only. El navegador sigue lanzando
-// `securitypolicyviolation` aunque no bloquee nada, así que cada página se visita escuchando
+// SEC-2 y SEC-2b: la Content-Security-Policy que bloquea. El navegador lanza
+// `securitypolicyviolation` por cada cosa que no carga, así que cada página se visita escuchando
 // esos eventos: la política es buena si el uso normal del sitio no deja ninguno. Las del panel
 // están en panel-csp.spec.ts (el panel va en su propio proyecto: Payload bloquea los documentos).
 
-const CSP = 'content-security-policy-report-only'
+const CSP = 'content-security-policy'
 const analyticsUrl = process.env.E2E_ANALYTICS_URL
 
 /** Abre la página y espera a que termine de cargar lo suyo (imágenes, islas, índice de búsqueda). */
@@ -27,7 +27,7 @@ test.describe('la cabecera', () => {
   const documents = ['/', `/${seedGuide.slug}`, '/buscar?q=es', '/admin/login']
 
   for (const path of documents) {
-    test(`${path}: lleva la política Report-Only y ninguna que bloquee`, async ({ request }) => {
+    test(`${path}: lleva la política que bloquea y ya no la Report-Only`, async ({ request }) => {
       const headers = (await request.get(path)).headers()
       const policy = headers[CSP]
       expect(policy, path).toBeDefined()
@@ -37,8 +37,8 @@ test.describe('la cabecera', () => {
       expect(policy).not.toMatch(/'sha\d+-|'nonce-|'unsafe-eval'/)
       expect(policy).toContain("frame-ancestors 'self'")
       expect(policy).toContain("object-src 'none'")
-      // La que bloquea llegará en SEC-2b, tras una semana limpia.
-      expect(headers['content-security-policy']).toBeUndefined()
+      // Una sola política: la Report-Only de SEC-2 ya no viaja al lado.
+      expect(headers['content-security-policy-report-only']).toBeUndefined()
     })
   }
 

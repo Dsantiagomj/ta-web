@@ -3,8 +3,11 @@ import { sentryServerOptions } from '../monitoring/sentry'
 
 type Env = Record<string, string | undefined>
 
-/** Report-Only: el navegador avisa de lo que bloquearía y no bloquea nada (SEC-2). */
-export const CSP_HEADER = 'Content-Security-Policy-Report-Only'
+/**
+ * La política bloquea (SEC-2b): el navegador no carga lo que no abre y lo avisa a report-uri.
+ * Antes fue Report-Only (SEC-2) hasta que los informes solo traían extensiones del navegador.
+ */
+export const CSP_HEADER = 'Content-Security-Policy'
 
 const SELF = "'self'"
 

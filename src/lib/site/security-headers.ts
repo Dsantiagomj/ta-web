@@ -5,7 +5,7 @@
  *   obligarían HTTPS en subdominios que no controla esta app y son difíciles de deshacer.
  * - `X-Frame-Options: SAMEORIGIN`: la vista previa del panel enmarca la web desde el mismo
  *   dominio; nadie más puede enmarcarla.
- * - La Content-Security-Policy, en modo Report-Only, no está aquí: lleva UMAMI_HOST y SENTRY_DSN,
+ * - La Content-Security-Policy, que bloquea (SEC-2b), no está aquí: lleva UMAMI_HOST y SENTRY_DSN,
  *   que se leen al ejecutar y no al compilar, así que la pone src/proxy.ts en cada documento
  *   (src/lib/site/csp.ts). next.config evalúa headers() una vez, al compilar.
  *

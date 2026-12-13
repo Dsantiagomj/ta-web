@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CSP_HEADER } from '@/lib/site/csp'
 import { proxy } from '@/proxy'
 
-// SEC-2: la Content-Security-Policy en Report-Only la pone el proxy, que corre en cada
+// SEC-2 y SEC-2b: la Content-Security-Policy que bloquea la pone el proxy, que corre en cada
 // petición y lee UMAMI_HOST y SENTRY_DSN del entorno de ejecución (next.config evalúa headers()
 // al compilar y no los vería). Poner una cabecera aquí no vuelve dinámica ninguna página: el
 // proxy corre antes de la caché de las páginas guardadas (ISR), y tests/e2e/csp.spec.ts lo prueba.
@@ -16,11 +16,11 @@ describe('proxy y la Content-Security-Policy', () => {
     vi.unstubAllEnvs()
   })
 
-  it('los documentos llevan la cabecera Report-Only y ninguna que bloquee', async () => {
+  it('los documentos llevan la cabecera que bloquea y ya no la Report-Only', async () => {
     for (const path of ['/', '/seis-pies-bajo-tierra', '/admin']) {
       const response = await proxy(request(path))
-      expect(response.headers.get(CSP_HEADER), path).toContain("default-src 'self'")
-      expect(response.headers.get('content-security-policy'), path).toBeNull()
+      expect(response.headers.get('content-security-policy'), path).toContain("default-src 'self'")
+      expect(response.headers.get('content-security-policy-report-only'), path).toBeNull()
     }
   })
 
