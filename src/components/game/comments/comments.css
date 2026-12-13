@@ -253,13 +253,25 @@
   pointer-events: none;
 }
 
+/* La animación de entrada deja cada fila como contexto de apilamiento: la del menú abierto
+   sube por encima de las de abajo, que si no taparían la lista. */
+.cmt:has(.cmt-menu[data-open]) {
+  position: relative;
+  z-index: 1;
+}
+
 .cmt__in {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0 0.75rem;
   min-height: 0;
   padding: 1rem 0;
-  overflow: hidden;
+}
+
+/* Solo se recorta al plegarse: abierto, el menú sale de la fila. clip y no hidden, para que
+   focus() no desplace el contenido dentro de la fila. */
+.cmt[data-leaving] .cmt__in {
+  overflow: clip;
 }
 
 .cmt__head {
