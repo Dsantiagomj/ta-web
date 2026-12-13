@@ -21,6 +21,10 @@ describe('readTextLimited', () => {
     expect(await readTextLimited(post('ñ'.repeat(5) + 'a'), 10)).toBeNull()
   })
 
+  it('quita el BOM inicial, como request.text()', async () => {
+    expect(await readTextLimited(post('\uFEFF{"a":1}'), 100)).toBe('{"a":1}')
+  })
+
   it('un Content-Length mayor que el tope se rechaza sin leer', async () => {
     expect(await readTextLimited(post('corto', { 'content-length': '999' }), 10)).toBeNull()
   })

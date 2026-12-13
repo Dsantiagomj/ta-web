@@ -20,5 +20,6 @@ export async function readTextLimited(request: Request, maxBytes: number): Promi
     }
     chunks.push(value)
   }
-  return Buffer.concat(chunks).toString('utf8')
+  // TextDecoder quita el BOM inicial, igual que request.text().
+  return new TextDecoder().decode(Buffer.concat(chunks))
 }
