@@ -49,21 +49,37 @@ export function PageEnhancements() {
   useEffect(() => {
     const mount = document.querySelector<HTMLElement>('[data-comments]')
     if (!mount) return
+    let alive = true
+    let watcher: IntersectionObserver | undefined
     const load = () =>
-      void import('./comments/CommentsIsland').then((m) =>
-        setComments({ mount, Island: m.CommentsIsland }),
+      void import('./comments/CommentsIsland').then((m) => {
+        if (alive) setComments({ mount, Island: m.CommentsIsland })
+      })
+    const watch = () => {
+      if (!('IntersectionObserver' in window)) return load()
+      watcher = new IntersectionObserver(
+        (seen) => {
+          if (!seen.some((e) => e.isIntersecting)) return
+          watcher?.disconnect()
+          load()
+        },
+        { rootMargin: '800px 0px' },
       )
-    if (!('IntersectionObserver' in window)) return load()
-    const watcher = new IntersectionObserver(
-      (seen) => {
-        if (!seen.some((e) => e.isIntersecting)) return
-        watcher.disconnect()
-        load()
-      },
-      { rootMargin: '800px 0px' },
-    )
-    watcher.observe(mount)
-    return () => watcher.disconnect()
+      watcher.observe(mount)
+    }
+    // En la beta la sección llega oculta: solo se abre (y se vigila) si hay sesión.
+    const section = mount.closest('section')
+    if (section?.hidden) {
+      void import('./comments/beta-reveal')
+        .then(({ revealForMember }) => revealForMember(section))
+        .then((open) => {
+          if (open && alive) watch()
+        })
+    } else watch()
+    return () => {
+      alive = false
+      watcher?.disconnect()
+    }
   }, [])
 
   // Sincroniza el visor con el <dialog> nativo: showModal() al elegir una imagen.
