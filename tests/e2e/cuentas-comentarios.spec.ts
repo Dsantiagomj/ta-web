@@ -43,6 +43,14 @@ const entryOf = (page: Page, text: string): Locator =>
 
 const menuOf = (item: Locator) => item.getByRole('button', { name: /Opciones del comentario/ })
 
+/** Si el centro del elemento recibe el clic: falso cuando algo lo recorta o lo tapa. */
+const hitsItself = (target: Locator) =>
+  target.evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+    return hit !== null && (hit === el || el.contains(hit))
+  })
+
 /** Un texto distinto en cada prueba: la guía y su base se reutilizan entre ejecuciones. */
 const unique = (label: string) => `${label} ${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
 
@@ -97,6 +105,10 @@ test.describe('comentarios en la guía', () => {
     // Editar.
     await menuOf(mine).click()
     await expect(page.getByRole('menuitem', { name: 'Editar' })).toBeFocused()
+    // El menú se ve entero: ni su comentario lo recorta ni el de abajo lo tapa.
+    for (const name of ['Editar', 'Borrar']) {
+      await expect.poll(() => hitsItself(page.getByRole('menuitem', { name }))).toBe(true)
+    }
     await page.getByRole('menuitem', { name: 'Editar' }).click()
     const edit = mine.getByLabel('Editar comentario')
     await expect(edit).toBeFocused()
