@@ -130,13 +130,34 @@ describe('AccountButton', () => {
     }
   })
 
-  it('sin Apariencia: con sesión vive en Mi cuenta, y el menú solo deja Mi cuenta y Cerrar sesión', async () => {
+  it('del aspecto solo el modo: los temas siguen en Mi cuenta, y las filas son Mi cuenta y Cerrar sesión', async () => {
     await mount(member({ profiles: [kiwi] }))
     await act(async () => trigger()!.click())
     expect(menu()!.textContent).not.toContain('Apariencia')
     expect(menu()!.querySelector('input[type="radio"]')).toBeNull()
+    expect(menu()!.querySelectorAll('[role="switch"]')).toHaveLength(1)
     const rows = [...menu()!.querySelectorAll('.acct-menu__row')].map((row) => row.textContent)
     expect(rows).toEqual(['Mi cuenta', 'Cerrar sesión'])
+  })
+
+  it('el interruptor de huevos cambia el modo de la página y el nombre lo sigue', async () => {
+    document.documentElement.setAttribute('data-mode', 'dark')
+    await mount(member({ profiles: [kiwi] }))
+    await act(async () => trigger()!.click())
+    const name = () => menu()!.querySelector('.acct-mode .tp-mode__t span')?.textContent
+    const toggle = () => menu()!.querySelector<HTMLButtonElement>('[role="switch"]')!
+    expect(menu()!.querySelector('.acct-mode b')?.textContent).toBe('Modo')
+    expect(name()).toBe('Oscuro · Dofus Ébano')
+    expect(toggle().getAttribute('aria-checked')).toBe('false')
+
+    await act(async () => toggle().click())
+    expect(document.documentElement.getAttribute('data-mode')).toBe('light')
+    expect(name()).toBe('Claro · Dofus Marfil')
+    expect(toggle().getAttribute('aria-checked')).toBe('true')
+
+    await act(async () => toggle().click())
+    expect(document.documentElement.getAttribute('data-mode')).toBe('dark')
+    expect(name()).toBe('Oscuro · Dofus Ébano')
   })
 
   it('un clic fuera cierra el menú', async () => {
