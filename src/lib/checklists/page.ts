@@ -667,8 +667,18 @@ export function checklistView(data: ChecklistData): ChecklistView {
         return [{ name: monster.name, ...(picture && { image: picture }) }]
       }),
       note: (step.note as RichTextState | null | undefined) ?? null,
+      // Sus misiones también: con el nombre que les dio Torre y con el del juego.
       search: fold(
-        [n, ...(currentSection ? [currentSection.title] : []), step.zone ?? '', text].join(' '),
+        [
+          n,
+          ...(currentSection ? [currentSection.title] : []),
+          step.zone ?? '',
+          text,
+          ...(step.quests ?? []).flatMap((row) => [
+            row.label ?? '',
+            populated(row.quest)?.name ?? '',
+          ]),
+        ].join(' '),
       ),
     }
   })
