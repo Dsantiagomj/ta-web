@@ -2266,6 +2266,11 @@ mark.hit {
   cursor: pointer;
 }
 
+/* «Modo»: la fila del interruptor de huevos, con el texto a la altura de los de las filas. */
+.acct-mode {
+  padding: 0.25rem 0.375rem 0.25rem 0.75rem;
+}
+
 .acct-menu__row svg {
   width: 1.25rem;
   height: 1.25rem;

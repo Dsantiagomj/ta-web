@@ -4,8 +4,12 @@ import Link from 'next/link'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 import { Emblem } from '@/components/brand/Emblem'
+import { ModeToggle } from '@/components/mode-toggle/ModeToggle'
+import { modeEggs } from '@/components/mode-toggle/strings'
+import { modeName, themePickerStrings } from '@/components/theme-picker/strings'
 import type { SignOutChoice } from '@/lib/progress-sync/signout'
 import { isCharacterHead } from '@/lib/site/character-head'
+import { type Mode, resolveMode } from '@/lib/theme/theme'
 
 import { accountStrings as s } from './account-strings'
 import { StaticImg } from './StaticImg'
@@ -15,9 +19,9 @@ import { StaticImg } from './StaticImg'
 // así que aquí no hay `fetch` de la cuenta ni «Entrar»: quien no ha entrado nunca descarga este
 // módulo. No importa nada de `src/lib/members`: solo conoce la forma de la respuesta.
 // El menú (decidido el 2026-12-12 con el prototipo menu-cuenta): quién juega (la imagen, el
-// nombre y el personaje con su servidor), «Mi cuenta» y «Cerrar sesión». Sin Apariencia: con sesión
-// el engranaje de la cabecera se esconde y el modo y el tema viven en Mi cuenta (Perfil). Nada de
-// Premium mientras está en pausa.
+// nombre y el personaje con su servidor), el modo, «Mi cuenta» y «Cerrar sesión». Con sesión el
+// engranaje de la cabecera se esconde: el modo vuelve aquí (2026-12-13) con el interruptor de
+// huevos de siempre, y el tema vive en Mi cuenta (Perfil). Nada de Premium mientras está en pausa.
 
 /** Un personaje de la cuenta, tal como lo manda /api/me. */
 type Character = { name: string; isDefault: boolean; breedId: number | null; server: string | null }
@@ -43,6 +47,30 @@ function mainCharacter(member: Member): Character | null {
     (p): p is Character => typeof p?.name === 'string' && typeof p.breedId === 'number',
   )
   return characters.find((p) => p.isDefault) ?? characters[0] ?? null
+}
+
+const modeNow = (): Mode => resolveMode(document.documentElement.getAttribute('data-mode'))
+
+/** «Modo», el modo de ahora con su huevo y el interruptor de la cabecera. */
+function ModeRow() {
+  const [mode, setMode] = useState(modeNow)
+
+  // Sincroniza con el <html>: el interruptor cambia data-mode y el nombre lo sigue.
+  useEffect(() => {
+    const observer = new MutationObserver(() => setMode(modeNow()))
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] })
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <div className="tp-mode acct-mode">
+      <div className="tp-mode__t">
+        <b>{themePickerStrings.mode}</b>
+        <span>{modeName(mode, modeEggs[mode].name)}</span>
+      </div>
+      <ModeToggle initialMode={mode} />
+    </div>
+  )
 }
 
 function Avatar({ member, size }: { member: Member; size: 'sm' | 'lg' }) {
@@ -177,6 +205,7 @@ export function AccountButton({ member }: { member: Member }) {
             </Link>
           )}
           <hr className="acct-menu__rule" />
+          <ModeRow />
           <Link className="acct-menu__row" href="/cuenta" prefetch={false}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <circle cx="12" cy="8.5" r="4" />
