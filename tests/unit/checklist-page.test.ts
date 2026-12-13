@@ -512,6 +512,25 @@ describe('checklistView: el texto de cada paso', () => {
     expect(view.steps[2].search).toContain('nivel 50 · sufokia')
   })
 
+  it('el buscador encuentra el paso de una misión por su nombre, sin tildes', () => {
+    const steps = [
+      step('a'),
+      step('b', {
+        quests: [
+          { quest: quest(1, 'Toda posesión desposee'), kind: 'mandatory' },
+          { quest: quest(2, 'Nombre del juego'), kind: 'optional', label: 'Como la llama Torre' },
+        ],
+      }),
+    ]
+    const view = checklistView(data(steps))
+
+    expect(view.steps[0].search).not.toContain('toda posesion desposee')
+    expect(view.steps[1].search).toContain('toda posesion desposee')
+    // Una fila con otro nombre se encuentra por los dos.
+    expect(view.steps[1].search).toContain('como la llama torre')
+    expect(view.steps[1].search).toContain('nombre del juego')
+  })
+
   it('nombra cada paso por el logro que cita o, si no cita ninguno, por su primera frase', () => {
     const steps = [
       step('a', {
