@@ -6,7 +6,6 @@ import { flushSync } from 'react-dom'
 import { applyMode as applyModeToRoot } from '@/lib/theme/mode-client'
 import { type Mode, resolveMode } from '@/lib/theme/theme'
 
-import './mode-toggle.css'
 import { EGG_SIZE, eggSrcSet, modeEggs, modeSwitchTitle, modeToggleStrings } from './strings'
 
 // El modo vive en <html data-mode>. El servidor pinta siempre el de por defecto y el script
