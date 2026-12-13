@@ -7,6 +7,8 @@ export const COMMENT_MAX_CHARS = 1000
 export const EDIT_WINDOW_MS = 15 * 60_000
 /** S20.5: «como mucho 5 comentarios por hora por persona». */
 export const COMMENT_LIMIT = { max: 5, windowMs: 60 * 60_000 }
+/** Ediciones y borrados por miembro y minuto, en su propio cubo (no el del progreso). */
+export const EDIT_LIMIT = { max: 30, windowMs: 60_000 }
 /** Reportes por miembro y hora: de sobra para quien reporta de buena fe. */
 export const REPORT_LIMIT = { max: 20, windowMs: 60 * 60_000 }
 /** S20.1: con 3 reportes un comentario se oculta solo hasta que lo mire el panel. */
