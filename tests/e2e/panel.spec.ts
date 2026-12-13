@@ -85,6 +85,8 @@ test.describe('el panel para Torre', () => {
       'Metalogros',
       'Guías de Dofus',
       'Checklists',
+      // Lleva el contador de reportados cuando hay alguno.
+      /^Comentarios/,
       'Clases',
       'Mazmorras',
       'Páginas sueltas',
