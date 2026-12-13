@@ -7,6 +7,7 @@ import { type Character } from '@/components/members/personaje/CharacterForm'
 import { PersonajeCard } from '@/components/members/personaje/PersonajeCard'
 import { WelcomeEditor } from '@/components/members/personaje/WelcomeEditor'
 import { SERVERS } from '@/lib/members/servers'
+import { ACCOUNT_CHANGED_EVENT } from '@/lib/site/account-events'
 
 // El personaje (S1-S5): la tarjeta de /cuenta/personaje con un solo «Editar personaje», el
 // formulario con nombre, servidor, sexo y clase, y la primera vez con su vista previa. El
@@ -83,7 +84,15 @@ function reply(status: number, body: unknown) {
 const sentBody = (call = 0) =>
   JSON.parse(String((fetchMock.mock.calls[call] as [string, RequestInit])[1].body)) as unknown
 
+/** Cuántas veces se avisó a la cabecera de que la cuenta cambió (AccountSlot vuelve a pedir /api/me). */
+let announced = 0
+const onAnnounce = () => {
+  announced += 1
+}
+
 beforeEach(() => {
+  announced = 0
+  window.addEventListener(ACCOUNT_CHANGED_EVENT, onAnnounce)
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
@@ -92,6 +101,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  window.removeEventListener(ACCOUNT_CHANGED_EVENT, onAnnounce)
   act(() => root.unmount())
   host.remove()
   vi.unstubAllGlobals()
@@ -171,6 +181,7 @@ describe('PersonajeCard con personaje', () => {
     )
     expect($('[role="status"]')?.textContent).toBe('Personaje guardado.')
     expect(document.activeElement).toBe(button('Editar personaje'))
+    expect(announced).toBe(1)
   })
 
   it('«Cancelar» cierra sin mandar nada y descarta lo escrito', async () => {
@@ -200,6 +211,8 @@ describe('PersonajeCard con personaje', () => {
     expect(nameInput().getAttribute('aria-describedby')).toContain(alert.id)
     expect(document.activeElement).toBe(nameInput())
     expect($<HTMLElement>('#mb-char-editor')?.hidden).toBe(false)
+    // Nada cambió en la cuenta: la cabecera no vuelve a pedir /api/me.
+    expect(announced).toBe(0)
   })
 
   it('sin sesión (401) o con demasiados intentos (429) lo dice sin cerrar', async () => {
@@ -246,6 +259,8 @@ describe('PersonajeCard sin personaje creado (S3)', () => {
     expect(sentBody()).toEqual({ name: 'Aria', server: 'Brial', gender: 'm', breedId: 1 })
     expect($('.mb-char__name')?.textContent).toBe('Aria')
     expect(button('Editar personaje')).toBeDefined()
+    // La cabecera deja de ofrecer «Crea tu personaje» sin recargar la página.
+    expect(announced).toBe(1)
   })
 })
 

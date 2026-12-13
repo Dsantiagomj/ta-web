@@ -22,8 +22,8 @@ export function AccountSlot({ mode }: { mode: 'beta' | 'on' }) {
   const [shown, setShown] = useState<Shown | null>(null)
 
   // Sincroniza con el servidor, fuera de React: pide /api/me al montar y, solo con sesión, el
-  // trozo del botón. /cuenta avisa con ACCOUNT_CHANGED_EVENT cuando cambia la imagen, y entonces
-  // se vuelve a pedir.
+  // trozo del botón. /cuenta avisa con ACCOUNT_CHANGED_EVENT cuando cambia la imagen o el
+  // personaje, y entonces se vuelve a pedir.
   useEffect(() => {
     let alive = true
     const load = () =>

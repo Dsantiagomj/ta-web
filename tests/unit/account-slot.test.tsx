@@ -102,7 +102,8 @@ describe('AccountSlot', () => {
   it('con sesión baja el botón con la cuenta, sin pedir /api/me otra vez', async () => {
     const fetch = await mount('on', () => json(member()))
     expect(loaded.count).toBe(1)
-    expect(fetch).toHaveBeenCalledTimes(1)
+    // El botón también sincroniza el progreso con `fetch`: solo cuentan las de /api/me.
+    expect(fetch.mock.calls.filter((call) => (call as unknown[])[0] === '/api/me')).toHaveLength(1)
     expect(signIn()).toBeNull()
     expect(trigger()?.getAttribute('aria-label')).toBe('Tu cuenta: Mariana')
   })
