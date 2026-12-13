@@ -161,6 +161,15 @@ test.describe('comentarios en la guía', () => {
 
     const dialog = reader.page.getByRole('dialog', { name: 'Reportar comentario' })
     await expect(dialog).toBeVisible()
+    // Centrado en la ventana: el preflight de Tailwind le quita el margin: auto al <dialog>.
+    await expect
+      .poll(async () => {
+        const box = await dialog.boundingBox()
+        const view = reader.page.viewportSize()
+        if (!box || !view) return Number.POSITIVE_INFINITY
+        return Math.abs(box.x + box.width / 2 - view.width / 2)
+      })
+      .toBeLessThan(2)
     await expect(dialog).toContainText(`De Aldana: «${text}»`)
     await expect(dialog).toContainText(
       'Torre lo verá en el panel. Quien lo escribió no sabe quién lo reportó.',
