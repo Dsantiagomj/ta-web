@@ -8,6 +8,7 @@ import { captureException } from '@sentry/nextjs'
 
 import { memberAuthOptions } from '@/lib/members/auth'
 import { membersEnabled, membersMode } from '@/lib/members/flags'
+import { readTextLimited } from '@/lib/http/body'
 import { takeLimit } from '@/lib/members/account-http'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
 
@@ -72,11 +73,8 @@ async function readJson(
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
     return reply(415)
   }
-  const declared = request.headers.get('content-length')
-  if (declared !== null && Number(declared) > MAX_BODY_BYTES)
-    return reply(413, { error: 'too_large' })
-  const text = await request.text()
-  if (Buffer.byteLength(text) > MAX_BODY_BYTES) return reply(413, { error: 'too_large' })
+  const text = await readTextLimited(request, MAX_BODY_BYTES)
+  if (text === null) return reply(413, { error: 'too_large' })
   let body: unknown
   try {
     body = JSON.parse(text)

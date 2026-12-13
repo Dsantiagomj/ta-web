@@ -2,6 +2,7 @@ import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 
 import { sql } from '@payloadcms/db-postgres/drizzle'
 
+import { readTextLimited } from '@/lib/http/body'
 import { alertSentry, type OperationalAlert } from '@/lib/monitoring/alert'
 
 import { memberRateLimit } from './schema'
@@ -156,10 +157,10 @@ export async function handleCorreoWebhook(
 ): Promise<Response> {
   const secret = env.RESEND_WEBHOOK_SECRET?.trim()
   if (!secret) return reply(404)
-  // Un evento de Resend pesa unos pocos KB: no se lee un cuerpo que anuncia más antes de firmar.
-  if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) return reply(413)
-
-  const body = await request.text()
+  // Un evento de Resend pesa unos pocos KB: antes de firmar no se lee más de 256 KB, anuncie
+  // lo que anuncie el Content-Length (o aunque no venga).
+  const body = await readTextLimited(request, MAX_BODY_BYTES)
+  if (body === null) return reply(413)
   const id = request.headers.get('svix-id') ?? ''
   const timestamp = request.headers.get('svix-timestamp') ?? ''
   const signature = request.headers.get('svix-signature') ?? ''

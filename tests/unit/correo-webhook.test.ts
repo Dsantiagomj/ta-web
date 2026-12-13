@@ -156,6 +156,33 @@ describe('handleCorreoWebhook', () => {
     expect(d.alert).not.toHaveBeenCalled()
   })
 
+  it('413 sin Content-Length o con uno raro: cuenta los bytes al leer y deja de leer', async () => {
+    const chunk = new Uint8Array(64 * 1024).fill(32)
+    for (const headers of [{}, { 'content-length': 'abc' }]) {
+      let pulled = 0
+      const body = new ReadableStream<Uint8Array>({
+        pull(controller) {
+          pulled++
+          controller.enqueue(chunk)
+          if (pulled === 64) controller.close()
+        },
+      })
+      const d = deps()
+      const response = await handleCorreoWebhook(
+        new Request('https://torrentearcano.com/api/correo/webhook', {
+          method: 'POST',
+          headers,
+          body,
+          duplex: 'half',
+        } as RequestInit),
+        d,
+      )
+      expect(response.status).toBe(413)
+      expect(pulled).toBeLessThan(64)
+      expect(d.alert).not.toHaveBeenCalled()
+    }
+  })
+
   it('401 con una firma mala', async () => {
     const d = deps()
     const response = await handleCorreoWebhook(
