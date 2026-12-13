@@ -129,6 +129,15 @@ describe('GET /api/comentarios', () => {
     })
   })
 
+  it('en la beta solo lee quien tiene sesión: sin ella, 404 como si no existiera', async () => {
+    const beta = { ...ENV, MEMBERS_BETA: '1' }
+    expect((await list(nextGuide, undefined, beta)).status).toBe(404)
+    const me = await newMember()
+    const response = await list(nextGuide++, me.headers, beta)
+    expect(response.status).toBe(200)
+    expect((await response.json()).viewer.signedIn).toBe(true)
+  })
+
   it('404 con las cuentas apagadas; 400 sin una guía válida', async () => {
     expect((await list(1, undefined, { ...ENV, MEMBERS_ENABLED: '' })).status).toBe(404)
     const bad = await list('abc')

@@ -7,7 +7,7 @@
 import { captureException } from '@sentry/nextjs'
 
 import { memberAuthOptions } from '@/lib/members/auth'
-import { membersEnabled } from '@/lib/members/flags'
+import { membersEnabled, membersMode } from '@/lib/members/flags'
 import { takeLimit } from '@/lib/members/account-http'
 import { RATE_LIMIT_WINDOW_MS, takeRateLimit } from '@/lib/members/progress'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
@@ -135,6 +135,7 @@ async function guarded(work: () => Promise<Response>): Promise<Response> {
 /**
  * GET /api/comentarios?guide=<id>&before=<cursor>: una página de comentarios publicados y qué
  * puede hacer quien mira (S20.3: todo el mundo lee; con cuenta, escribe si no está bloqueado).
+ * En la beta cerrada solo leen los que tienen sesión.
  */
 export function handleCommentsGet(request: Request, deps: CommentsDeps = {}): Promise<Response> {
   return guarded(async () => {
@@ -145,6 +146,8 @@ export function handleCommentsGet(request: Request, deps: CommentsDeps = {}): Pr
     if (guideId === null) return reply(400, { error: 'invalid_guide' })
     const db = deps.db ?? (await memberDb())
     const viewer = await getViewer(request.headers, { auth: deps.auth, db })
+    // La beta es cerrada (AGENTS.md, Members): sin sesión no hay comentarios que leer.
+    if (!viewer.signedIn && membersMode(env) === 'beta') return reply(404)
     const now = (deps.now ?? Date.now)()
     const page = await listGuideComments(db, guideId, {
       viewerId: viewer.signedIn ? viewer.memberId : undefined,

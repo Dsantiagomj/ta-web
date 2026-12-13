@@ -24,6 +24,25 @@ describe('CommentsSection', () => {
     expect(markup).toMatch(/data-comments="42"[^>]*><\/div>/)
   })
 
+  it('en la beta la sección va oculta y sin entrada: solo la abre la isla a un tester con sesión', () => {
+    vi.stubEnv('MEMBERS_ENABLED', '1')
+    vi.stubEnv('MEMBERS_BETA', '1')
+    const markup = renderToStaticMarkup(<CommentsSection guideId={42} />)
+    expect(markup).toMatch(/<section[^>]*id="comentarios"[^>]*hidden/)
+    expect(markup).toContain('data-comments="42"')
+    expect(markup).not.toContain('Entrar')
+    expect(markup).not.toContain('/entrar')
+  })
+
+  it('abierta a todos la sección no va oculta', () => {
+    vi.stubEnv('MEMBERS_ENABLED', '1')
+    vi.stubEnv('MEMBERS_BETA', '')
+    vi.stubEnv('MEMBERS_BETA_EMAILS', '')
+    expect(renderToStaticMarkup(<CommentsSection guideId={42} />)).not.toMatch(
+      /<section[^>]*hidden/,
+    )
+  })
+
   it('la sección se nombra con su título', () => {
     vi.stubEnv('MEMBERS_ENABLED', '1')
     const markup = renderToStaticMarkup(<CommentsSection guideId={7} />)
@@ -41,5 +60,35 @@ describe('CommentsIsland', () => {
     expect(markup).toContain('aria-busy="true"')
     expect(markup).not.toContain('<textarea')
     expect(markup).not.toContain('Entrar')
+  })
+})
+
+describe('revealForMember (beta)', () => {
+  const section = () => ({ hidden: true })
+  const me =
+    (body: unknown, ok = true) =>
+    async () =>
+      ({ ok, json: async () => body }) as Response
+
+  it('con sesión abre la sección y dice que hay que cargar la isla', async () => {
+    const { revealForMember } = await import('@/components/game/comments/beta-reveal')
+    const target = section()
+    expect(await revealForMember(target, me({ signedIn: true }))).toBe(true)
+    expect(target.hidden).toBe(false)
+  })
+
+  it('sin sesión, con un error o sin red la sección sigue oculta', async () => {
+    const { revealForMember } = await import('@/components/game/comments/beta-reveal')
+    for (const fetcher of [
+      me({ signedIn: false }),
+      me(null, false),
+      async () => {
+        throw new Error('offline')
+      },
+    ]) {
+      const target = section()
+      expect(await revealForMember(target, fetcher)).toBe(false)
+      expect(target.hidden).toBe(true)
+    }
   })
 })
