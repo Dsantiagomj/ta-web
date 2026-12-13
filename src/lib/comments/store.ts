@@ -204,6 +204,9 @@ export async function deleteOwnComment(
 // Los reportes que cuentan: los de después de que el panel los descartara.
 const activeReport = sql`${memberCommentReport.createdAt} > coalesce(${memberComment.reportsClearedAt}, 'epoch'::timestamptz)`
 
+// Su autor está bloqueado: ni comenta ni se vuelve a mostrar nada suyo.
+const authorBlocked = sql`exists (select 1 from ${memberCommentBlock} where ${memberCommentBlock.memberId} = ${memberComment.memberId})`
+
 /**
  * Un miembro reporta un comentario publicado de otro (S20.1). Con el tercer reporte que
  * cuenta, el comentario se oculta solo (`hidden_by = reports`) hasta que el panel lo mire.
@@ -292,7 +295,7 @@ export async function listModeration(
       hiddenBy: memberComment.hiddenBy,
       createdAt: memberComment.createdAt,
       editedAt: memberComment.editedAt,
-      blocked: sql<boolean>`exists (select 1 from ${memberCommentBlock} where ${memberCommentBlock.memberId} = ${memberComment.memberId})`,
+      blocked: sql<boolean>`${authorBlocked}`,
       ...authorColumns,
     })
     .from(memberComment)
@@ -346,18 +349,22 @@ export async function pendingModeration(db: Drizzle): Promise<number> {
 
 export type ModerationAction = 'hide' | 'show' | 'keep' | 'delete'
 
+/** Cómo acabó una acción del panel: hecha, el comentario ya no existe, o su autor está bloqueado. */
+export type ModerationOutcome = 'done' | 'missing' | 'blocked'
+
 /**
  * Lo que hace el panel con un comentario: ocultarlo, volver a mostrarlo, «Está bien, dejarlo»
  * (descarta los reportes) o borrarlo. Las tres primeras dan por mirados los reportes que había.
- * `false` si el comentario ya no existe.
+ * Mientras su autor está bloqueado no se vuelve a mostrar nada suyo: la condición va en el
+ * mismo UPDATE, así que un bloqueo que llega a la vez no se salta.
  */
 export async function moderateComment(
   db: Drizzle,
   commentId: string,
   action: ModerationAction,
   now: number,
-): Promise<boolean> {
-  if (!isCommentId(commentId)) return false
+): Promise<ModerationOutcome> {
+  if (!isCommentId(commentId)) return 'missing'
   const where = eq(memberComment.id, commentId)
   const cleared = new Date(now)
   const changed =
@@ -372,9 +379,16 @@ export async function moderateComment(
                 ? { status: 'published', hiddenBy: null, reportsClearedAt: cleared }
                 : { reportsClearedAt: cleared },
           )
-          .where(where)
+          .where(action === 'show' ? and(where, sql`not ${authorBlocked}`) : where)
           .returning({ id: memberComment.id })
-  return changed.length > 0
+  if (changed.length > 0) return 'done'
+  if (action !== 'show') return 'missing'
+  const [still] = await db
+    .select({ id: memberComment.id })
+    .from(memberComment)
+    .where(where)
+    .limit(1)
+  return still ? 'blocked' : 'missing'
 }
 
 /**
@@ -388,6 +402,20 @@ export async function blockMember(db: Drizzle, memberId: string, by: string): Pr
       .update(memberComment)
       .set({ status: 'hidden', hiddenBy: 'block' })
       .where(and(eq(memberComment.memberId, memberId), eq(memberComment.status, 'published')))
+  })
+}
+
+/**
+ * Desbloquea a un miembro: puede volver a comentar y vuelven a verse los comentarios que ocultó
+ * el bloqueo. Los que ocultaron los reportes o el panel siguen ocultos. Repetirlo no cambia nada.
+ */
+export async function unblockMember(db: Drizzle, memberId: string): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx.delete(memberCommentBlock).where(eq(memberCommentBlock.memberId, memberId))
+    await tx
+      .update(memberComment)
+      .set({ status: 'published', hiddenBy: null })
+      .where(and(eq(memberComment.memberId, memberId), eq(memberComment.hiddenBy, 'block')))
   })
 }
 

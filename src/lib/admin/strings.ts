@@ -510,22 +510,28 @@ export const panelStrings = {
       keep: 'Está bien, dejarlo',
       delete: 'Borrar',
       block: (name: string) => `Bloquear a ${name}`,
+      unblock: (name: string) => `Desbloquear a ${name}`,
     },
     confirmDelete: '¿Borrar este comentario? No se puede deshacer.',
     cancel: 'Cancelar',
     confirmBlock: (name: string) =>
       `¿Bloquear a ${name}? No podrá comentar más y sus comentarios se ocultan.`,
+    confirmUnblock: (name: string) =>
+      `¿Desbloquear a ${name}? Podrá comentar otra vez y vuelven a verse los comentarios que ` +
+      'ocultó el bloqueo.',
     done: {
       hide: 'Oculto. Ya no lo ve nadie.',
       show: 'Visible otra vez.',
       keep: 'Reportes descartados.',
       delete: 'Borrado.',
       block: (name: string) => `${name} ya no puede comentar.`,
+      unblock: (name: string) => `${name} puede volver a comentar.`,
     },
     errors: {
       forbidden: 'No tienes permiso para moderar comentarios.',
       invalid: 'No entendí esa acción. Recarga la página.',
       not_found: 'Ese comentario ya no existe. Recarga la página.',
+      blocked: 'Quien lo escribió está bloqueado. Desbloquéalo primero.',
       unexpected: 'No se pudo. Prueba otra vez en un momento.',
     },
   },

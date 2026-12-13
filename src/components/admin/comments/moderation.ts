@@ -11,6 +11,7 @@ import {
   listModeration,
   moderateComment,
   pendingModeration,
+  unblockMember,
   type ModerationAction,
   type ModerationItem,
   type ModerationTab,
@@ -24,7 +25,7 @@ export type Moderator =
   | null
   | undefined
 
-export type ModerationErrorCode = 'forbidden' | 'invalid' | 'not_found'
+export type ModerationErrorCode = 'forbidden' | 'invalid' | 'not_found' | 'blocked'
 
 export class ModerationError extends Error {
   constructor(
@@ -85,8 +86,22 @@ export async function moderateAs(
   requireModerator(actor)
   if (!isModerationAction(input.action)) throw new ModerationError('invalid', 'Acción desconocida.')
   if (!isCommentId(input.commentId)) throw new ModerationError('not_found', 'No existe.')
-  const found = await moderateComment(db, input.commentId, input.action, now)
+  const outcome = await moderateComment(db, input.commentId, input.action, now)
+  if (outcome === 'missing') throw new ModerationError('not_found', 'No existe.')
+  if (outcome === 'blocked') {
+    throw new ModerationError('blocked', 'Su autor está bloqueado: desbloquéalo primero.')
+  }
+}
+
+/** El miembro que se bloquea o desbloquea; `not_found` si no existe. */
+async function existingMember(db: Drizzle, memberId: string): Promise<string> {
+  const [found] = await db
+    .select({ id: member.id })
+    .from(member)
+    .where(eq(member.id, memberId))
+    .limit(1)
   if (!found) throw new ModerationError('not_found', 'No existe.')
+  return found.id
 }
 
 /** Bloquea a un miembro: no comenta más y sus comentarios se ocultan. */
@@ -96,11 +111,15 @@ export async function blockAs(
   input: { memberId: string },
 ): Promise<void> {
   requireModerator(actor)
-  const [found] = await db
-    .select({ id: member.id })
-    .from(member)
-    .where(eq(member.id, input.memberId))
-    .limit(1)
-  if (!found) throw new ModerationError('not_found', 'No existe.')
-  await blockMember(db, found.id, String(actor?.id ?? ''))
+  await blockMember(db, await existingMember(db, input.memberId), String(actor?.id ?? ''))
+}
+
+/** Desbloquea a un miembro: vuelve a comentar y se ve lo que ocultó el bloqueo. */
+export async function unblockAs(
+  db: Drizzle,
+  actor: Moderator,
+  input: { memberId: string },
+): Promise<void> {
+  requireModerator(actor)
+  await unblockMember(db, await existingMember(db, input.memberId))
 }

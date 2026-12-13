@@ -66,8 +66,16 @@ describe('actionsFor', () => {
   it('publicado sin reportes: ocultar, borrar, bloquear', () => {
     expect(actionsFor(item())).toEqual(['hide', 'delete', 'block'])
   })
-  it('sin «Bloquear» si ya está bloqueado', () => {
-    expect(actionsFor(item({ authorBlocked: true }))).toEqual(['hide', 'delete'])
+  it('bloqueado: «Desbloquear» en vez de «Bloquear»', () => {
+    expect(actionsFor(item({ authorBlocked: true }))).toEqual(['hide', 'delete', 'unblock'])
+  })
+  it('oculto con el autor bloqueado: sin «Volver a mostrar», que el servidor niega', () => {
+    for (const hiddenBy of ['block', 'reports', 'moderator'] as const) {
+      expect(actionsFor(item({ status: 'hidden', hiddenBy, authorBlocked: true }))).toEqual([
+        'delete',
+        'unblock',
+      ])
+    }
   })
 })
 
@@ -117,6 +125,19 @@ describe('applyAction', () => {
     ])
   })
 
+  it('desbloquear vuelve a mostrar solo lo que ocultó el bloqueo', () => {
+    const byBlock = item({ status: 'hidden', hiddenBy: 'block', authorBlocked: true })
+    const byReports = item({ id: 'c3', status: 'hidden', hiddenBy: 'reports', authorBlocked: true })
+    const { items } = applyAction([byBlock, byReports, other], 'all', 'c1', 'unblock')
+    expect(items.map((i) => [i.status, i.hiddenBy, i.authorBlocked])).toEqual([
+      ['published', null, false],
+      ['hidden', 'reports', false],
+      ['published', null, false],
+    ])
+    // En «Ocultos» sale el que vuelve a verse; el otro se queda.
+    expect(applyAction([byBlock, byReports], 'hidden', 'c1', 'unblock').left).toEqual(['c1'])
+  })
+
   it('bloquear en «Ocultos» deja los que se ocultaron', () => {
     const { items, left } = applyAction([item()], 'hidden', 'c1', 'block')
     expect(left).toEqual([])
@@ -132,5 +153,10 @@ describe('textos de la cola', () => {
       all: 'Todos',
     })
     expect(panelStrings.comments.empty).toBe('Nada pendiente. Buen trabajo.')
+    expect(panelStrings.comments.actions.unblock('Kerrigal')).toBe('Desbloquear a Kerrigal')
+    expect(panelStrings.comments.done.unblock('Kerrigal')).toBe('Kerrigal puede volver a comentar.')
+    expect(panelStrings.comments.errors.blocked).toBe(
+      'Quien lo escribió está bloqueado. Desbloquéalo primero.',
+    )
   })
 })
