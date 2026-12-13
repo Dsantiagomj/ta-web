@@ -117,8 +117,10 @@ export function CommentsQueue({
     setMessage(
       action === 'block' || action === 'unblock' ? t.done[action](item.authorName) : t.done[action],
     )
+    // La lista cambia sobre la actual, no sobre la de cuando se pulsó: otra acción pudo acabar
+    // antes y su cambio no se deshace. `left` sale de esa misma foto: solo dice qué filas salen.
     const next = applyAction(items, tab, item.id, action)
-    setItems(next.items)
+    setItems((current) => applyAction(current, tab, item.id, action).items)
     if (next.left.length === 0) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) return settle(next.left, item.id)
