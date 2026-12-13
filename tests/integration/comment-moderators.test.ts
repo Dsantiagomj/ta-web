@@ -13,7 +13,13 @@ import {
   pendingFor,
   queueFor,
 } from '@/components/admin/comments/moderation'
-import { createComment, isBlocked, listModeration, reportComment } from '@/lib/comments/store'
+import {
+  createComment,
+  isBlocked,
+  listModeration,
+  lockMemberComments,
+  reportComment,
+} from '@/lib/comments/store'
 import type { User } from '@/payload-types'
 
 import { createPanelUser, startPayload } from './payload'
@@ -187,6 +193,27 @@ describe('las acciones del panel vuelven a comprobar el permiso', () => {
     })
     const item = (await listModeration(db(), 'all', { limit: 500 })).find((i) => i.id === id)
     expect(item).toMatchObject({ status: 'hidden', hiddenBy: 'block' })
+  })
+
+  it('un «Volver a mostrar» que llega mientras otro bloquea espera y se niega', async () => {
+    const { id, memberId } = await newComment()
+    await moderateAs(db(), admin, { commentId: id, action: 'hide' })
+    let showing: Promise<string> | undefined
+    // Un bloqueo a medias: tiene el turno del miembro y su fila aún sin confirmar.
+    await db().transaction(async (tx) => {
+      await lockMemberComments(tx, memberId)
+      await tx.execute(
+        sql`INSERT INTO member_comment_block (member_id, blocked_by) VALUES (${memberId}, 'prueba')`,
+      )
+      showing = moderateAs(db(), moderator, { commentId: id, action: 'show' }).then(
+        () => 'shown',
+        (error: ModerationError) => error.code,
+      )
+      await new Promise((resolve) => setTimeout(resolve, 300))
+    })
+    expect(await showing).toBe('blocked')
+    const item = (await listModeration(db(), 'all', { limit: 500 })).find((i) => i.id === id)
+    expect(item).toMatchObject({ status: 'hidden', authorBlocked: true })
   })
 
   it('desbloquear vuelve a mostrar lo que ocultó el bloqueo y nada más', async () => {
