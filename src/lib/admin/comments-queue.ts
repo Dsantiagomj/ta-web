@@ -28,7 +28,7 @@ export type QueueItem = {
   authorBlocked: boolean
 }
 
-export type QueueAction = ModerationAction | 'block'
+export type QueueAction = ModerationAction | 'block' | 'unblock'
 
 const REASON_ORDER = ['spam', 'offensive', 'other'] as const
 
@@ -46,16 +46,20 @@ export function flagText(item: QueueItem): string {
   return item.hiddenBy === 'block' ? t.hiddenByBlock : t.hidden
 }
 
-/** Los botones de una fila, en orden. «Bloquear» no sale si ya está bloqueado. */
+/**
+ * Los botones de una fila, en orden. Con el autor bloqueado, «Desbloquear» ocupa el sitio de
+ * «Bloquear» y no hay «Volver a mostrar»: el servidor no enseña nada suyo mientras dure.
+ */
 export function actionsFor(item: QueueItem): QueueAction[] {
   const actions: QueueAction[] = []
-  if (item.status === 'hidden') actions.push('show')
-  else {
+  if (item.status === 'hidden') {
+    if (!item.authorBlocked) actions.push('show')
+  } else {
     actions.push('hide')
     if (item.reports > 0) actions.push('keep')
   }
   actions.push('delete')
-  if (!item.authorBlocked) actions.push('block')
+  actions.push(item.authorBlocked ? 'unblock' : 'block')
   return actions
 }
 
@@ -80,6 +84,12 @@ const afterAction = (item: QueueItem, action: QueueAction): QueueItem => {
         authorBlocked: true,
         ...(item.status === 'published' ? { status: 'hidden', hiddenBy: 'block' } : {}),
       } as QueueItem
+    case 'unblock':
+      return {
+        ...item,
+        authorBlocked: false,
+        ...(item.hiddenBy === 'block' ? { status: 'published', hiddenBy: null } : {}),
+      } as QueueItem
     default:
       return item
   }
@@ -88,8 +98,8 @@ const afterAction = (item: QueueItem, action: QueueAction): QueueItem => {
 /**
  * Cómo queda la lista de una pestaña tras una acción que ya hizo el servidor. Lo que deja de
  * pertenecer a la pestaña va en `left`: sigue en `items` para que la lista lo anime al irse, y
- * luego se quita con `withoutLeft`. Lo demás cambia en su sitio. Bloquear toca todos los
- * comentarios de esa persona.
+ * luego se quita con `withoutLeft`. Lo demás cambia en su sitio. Bloquear y desbloquear tocan
+ * todos los comentarios de esa persona.
  */
 export function applyAction(
   items: QueueItem[],
@@ -101,7 +111,7 @@ export function applyAction(
   if (!target) return { items, left: [] }
   if (action === 'delete') return { items, left: [id] }
   const touched = (item: QueueItem) =>
-    action === 'block' ? item.memberId === target.memberId : item.id === id
+    action === 'block' || action === 'unblock' ? item.memberId === target.memberId : item.id === id
   const next = items.map((item) => (touched(item) ? afterAction(item, action) : item))
   const left = next.filter((item) => touched(item) && !inTab(tab, item)).map((item) => item.id)
   return { items: next, left }

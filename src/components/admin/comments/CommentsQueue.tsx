@@ -14,7 +14,7 @@ import {
 import type { ModerationTab } from '@/lib/comments/store'
 import { panelStrings } from '@/lib/admin/strings'
 
-import { blockMemberAction, moderateCommentAction } from './actions'
+import { blockMemberAction, moderateCommentAction, unblockMemberAction } from './actions'
 
 const t = panelStrings.comments
 
@@ -27,7 +27,17 @@ const BUTTON: Record<QueueAction, string> = {
   keep: 'btn--style-secondary',
   delete: 'btn--style-secondary ta-comments__danger',
   block: 'btn--style-secondary',
+  unblock: 'btn--style-secondary',
 }
+
+// Lo que pide confirmación antes de llamar al servidor, y su texto.
+const CONFIRMS = new Set<QueueAction>(['delete', 'block', 'unblock'])
+const confirmText = (action: QueueAction, item: QueueItem) =>
+  action === 'block'
+    ? t.confirmBlock(item.authorName)
+    : action === 'unblock'
+      ? t.confirmUnblock(item.authorName)
+      : t.confirmDelete
 
 /**
  * La lista de la cola. Cada botón llama a una acción de servidor; si sale bien, la fila sale
@@ -49,7 +59,7 @@ export function CommentsQueue({
   const [message, setMessage] = useState('')
   const [failed, setFailed] = useState(false)
   const statusRef = useRef<HTMLParagraphElement>(null)
-  // Borrar y bloquear piden confirmación en un <dialog> (DESIGN.md, Dialog: nunca confirm()).
+  // Borrar, bloquear y desbloquear piden confirmación en un <dialog> (DESIGN.md, Dialog: nunca confirm()).
   const [confirming, setConfirming] = useState<{ item: QueueItem; action: QueueAction } | null>(
     null,
   )
@@ -76,7 +86,7 @@ export function CommentsQueue({
   }
 
   function ask(item: QueueItem, action: QueueAction, button: HTMLElement) {
-    if (action !== 'delete' && action !== 'block') return void run(item, action)
+    if (!CONFIRMS.has(action)) return void run(item, action)
     opener.current = button
     setConfirming({ item, action })
   }
@@ -94,7 +104,9 @@ export function CommentsQueue({
     const result =
       action === 'block'
         ? await blockMemberAction({ memberId: item.memberId })
-        : await moderateCommentAction({ commentId: item.id, action })
+        : action === 'unblock'
+          ? await unblockMemberAction({ memberId: item.memberId })
+          : await moderateCommentAction({ commentId: item.id, action })
     setBusy(null)
     if (!result.ok) {
       setFailed(true)
@@ -102,7 +114,9 @@ export function CommentsQueue({
       return
     }
     setFailed(false)
-    setMessage(action === 'block' ? t.done.block(item.authorName) : t.done[action])
+    setMessage(
+      action === 'block' || action === 'unblock' ? t.done[action](item.authorName) : t.done[action],
+    )
     const next = applyAction(items, tab, item.id, action)
     setItems(next.items)
     if (next.left.length === 0) return
@@ -114,7 +128,9 @@ export function CommentsQueue({
 
   const live = items.filter((item) => !leaving.has(item.id))
   const label = (action: QueueAction, item: QueueItem) =>
-    action === 'block' ? t.actions.block(item.authorName) : t.actions[action]
+    action === 'block' || action === 'unblock'
+      ? t.actions[action](item.authorName)
+      : t.actions[action]
 
   return (
     <>
@@ -194,9 +210,7 @@ export function CommentsQueue({
         }}
       >
         <p id="ta-comments-confirm" className="ta-comments__dialog-text">
-          {confirming?.action === 'block'
-            ? t.confirmBlock(confirming.item.authorName)
-            : t.confirmDelete}
+          {confirming ? confirmText(confirming.action, confirming.item) : ''}
         </p>
         <div className="ta-comments__dialog-acts">
           <button
@@ -208,7 +222,9 @@ export function CommentsQueue({
           </button>
           <button
             type="button"
-            className="btn btn--size-small btn--style-primary ta-comments__danger"
+            className={`btn btn--size-small btn--style-primary${
+              confirming?.action === 'unblock' ? '' : ' ta-comments__danger'
+            }`}
             onClick={() => closeDialog(true)}
           >
             {confirming ? label(confirming.action, confirming.item) : ''}

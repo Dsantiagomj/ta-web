@@ -33,7 +33,7 @@ vi.mock('payload', () => ({
 vi.mock('@payload-config', () => ({ default: {} }))
 vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn() }))
 
-const { blockMemberAction, moderateCommentAction } =
+const { blockMemberAction, moderateCommentAction, unblockMemberAction } =
   await import('@/components/admin/comments/actions')
 
 const COMMENT = '0b9d3c55-8d1f-4a8e-9b2e-3c1f0e7a9d11'
@@ -50,6 +50,7 @@ describe('acciones de moderar comentarios', () => {
       error: 'forbidden',
     })
     expect(await blockMemberAction({ memberId: 'm1' })).toEqual({ ok: false, error: 'forbidden' })
+    expect(await unblockMemberAction({ memberId: 'm1' })).toEqual({ ok: false, error: 'forbidden' })
     expect(state.db.touched).toBe(0)
   })
 
@@ -60,12 +61,19 @@ describe('acciones de moderar comentarios', () => {
       error: 'forbidden',
     })
     expect(await blockMemberAction({ memberId: 'm1' })).toEqual({ ok: false, error: 'forbidden' })
+    expect(await unblockMemberAction({ memberId: 'm1' })).toEqual({ ok: false, error: 'forbidden' })
     expect(state.db.touched).toBe(0)
   })
 
   it('un administrador pasa la guarda y llega a la base', async () => {
     state.user = { id: 1, role: 'admin' }
     expect(await moderateCommentAction({ commentId: COMMENT, action: 'hide' })).toEqual({
+      ok: false,
+      error: 'unexpected',
+    })
+    expect(state.db.touched).toBeGreaterThan(0)
+    state.db.touched = 0
+    expect(await unblockMemberAction({ memberId: 'm1' })).toEqual({
       ok: false,
       error: 'unexpected',
     })

@@ -9,6 +9,7 @@ import {
   ModerationError,
   blockAs,
   moderateAs,
+  unblockAs,
   pendingFor,
   queueFor,
 } from '@/components/admin/comments/moderation'
@@ -121,6 +122,9 @@ describe('las acciones del panel vuelven a comprobar el permiso', () => {
     await expect(blockAs(db(), editor, { memberId })).rejects.toMatchObject({
       code: 'forbidden',
     })
+    await expect(unblockAs(db(), editor, { memberId })).rejects.toMatchObject({
+      code: 'forbidden',
+    })
     await expect(moderateAs(db(), null, { commentId: id, action: 'delete' })).rejects.toThrow(
       ModerationError,
     )
@@ -171,6 +175,45 @@ describe('las acciones del panel vuelven a comprobar el permiso', () => {
     )
     expect(rows[0]).toMatchObject({ blocked_by: String(moderator.id) })
     await expect(blockAs(db(), admin, { memberId: randomUUID() })).rejects.toMatchObject({
+      code: 'not_found',
+    })
+  })
+
+  it('con el autor bloqueado, «Volver a mostrar» se niega y el comentario sigue oculto', async () => {
+    const { id, memberId } = await newComment()
+    await blockAs(db(), admin, { memberId })
+    await expect(moderateAs(db(), admin, { commentId: id, action: 'show' })).rejects.toMatchObject({
+      code: 'blocked',
+    })
+    const item = (await listModeration(db(), 'all', { limit: 500 })).find((i) => i.id === id)
+    expect(item).toMatchObject({ status: 'hidden', hiddenBy: 'block' })
+  })
+
+  it('desbloquear vuelve a mostrar lo que ocultó el bloqueo y nada más', async () => {
+    const { id: kept, memberId } = await newComment()
+    const { id: hidden } = await createComment(
+      db(),
+      { memberId, guideId: nextGuide++, body: 'Otro' },
+      1_000,
+    )
+    await moderateAs(db(), moderator, { commentId: hidden, action: 'hide' })
+    await blockAs(db(), moderator, { memberId })
+    await unblockAs(db(), moderator, { memberId })
+
+    expect(await isBlocked(db(), memberId)).toBe(false)
+    const all = await listModeration(db(), 'all', { limit: 500 })
+    expect(all.find((i) => i.id === kept)).toMatchObject({
+      status: 'published',
+      hiddenBy: null,
+      authorBlocked: false,
+    })
+    expect(all.find((i) => i.id === hidden)).toMatchObject({
+      status: 'hidden',
+      hiddenBy: 'moderator',
+    })
+    // Repetirlo no cambia nada; alguien que no existe avisa.
+    await unblockAs(db(), admin, { memberId })
+    await expect(unblockAs(db(), admin, { memberId: randomUUID() })).rejects.toMatchObject({
       code: 'not_found',
     })
   })

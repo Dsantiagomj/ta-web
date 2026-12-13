@@ -223,7 +223,7 @@ describe('panel (S20.7)', () => {
     await reportComment(db(), { commentId: c.id, reporterId: r1, reason: 'other' }, 1)
     await reportComment(db(), { commentId: c.id, reporterId: r2, reason: 'other' }, 1)
 
-    expect(await moderateComment(db(), c.id, 'keep', 5_000)).toBe(true)
+    expect(await moderateComment(db(), c.id, 'keep', 5_000)).toBe('done')
 
     expect((await listModeration(db(), 'reported')).some((i) => i.id === c.id)).toBe(false)
     await reportComment(db(), { commentId: c.id, reporterId: r3, reason: 'spam' }, 6_000)
@@ -242,9 +242,9 @@ describe('panel (S20.7)', () => {
     })
     await moderateComment(db(), c.id, 'show', 2)
     expect((await listGuideComments(db(), g, { now: 3 })).comments).toHaveLength(1)
-    expect(await moderateComment(db(), c.id, 'delete', 4)).toBe(true)
+    expect(await moderateComment(db(), c.id, 'delete', 4)).toBe('done')
     expect((await listModeration(db(), 'all')).some((i) => i.id === c.id)).toBe(false)
-    expect(await moderateComment(db(), c.id, 'hide', 5)).toBe(false)
+    expect(await moderateComment(db(), c.id, 'hide', 5)).toBe('missing')
   })
 
   it('bloquear oculta todo lo del miembro y le impide comentar', async () => {

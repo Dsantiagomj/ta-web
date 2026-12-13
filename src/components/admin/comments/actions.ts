@@ -9,7 +9,13 @@ import { captureException } from '@sentry/nextjs'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 
-import { ModerationError, blockAs, moderateAs, type ModerationErrorCode } from './moderation'
+import {
+  ModerationError,
+  blockAs,
+  moderateAs,
+  unblockAs,
+  type ModerationErrorCode,
+} from './moderation'
 
 export type ModerationResult =
   { ok: true } | { ok: false; error: ModerationErrorCode | 'unexpected' }
@@ -45,4 +51,9 @@ export async function moderateCommentAction(input: {
 /** Bloquear a quien escribió un comentario. */
 export async function blockMemberAction(input: { memberId: string }): Promise<ModerationResult> {
   return run(({ db, user }) => blockAs(db, user, { memberId: String(input?.memberId) }))
+}
+
+/** Desbloquear a quien escribió un comentario. */
+export async function unblockMemberAction(input: { memberId: string }): Promise<ModerationResult> {
+  return run(({ db, user }) => unblockAs(db, user, { memberId: String(input?.memberId) }))
 }
