@@ -3,6 +3,7 @@
 // de cada checklist para calcularlo: de una de pasos, sus pasos con sus misiones, los pesos,
 // los objetivos, los prerrequisitos entre sus misiones, las filas genéricas y lo que el juego
 // termina solo; de una de almas, sus almas. Código puro: lo prueba tests/unit.
+import type { ChecklistEntry } from './list'
 import type { ChecklistIslandData } from './page'
 import { checklistModel, progressPct } from './progress/engine'
 import { soulsPct } from './progress/souls'
@@ -14,6 +15,8 @@ type IslandQuestKind = ChecklistIslandData['steps'][number][2][number][1]
 export interface StepsPosterModel {
   kind: 'steps'
   slug: string
+  /** El huevo de su Dofus, para el diálogo de importar; sin él, la inicial. */
+  egg?: string
   /** El ID de la checklist. */
   id: number
   /** [stepId, [[ID de DofusDB de la misión, tipo]]]. */
@@ -28,6 +31,7 @@ export interface StepsPosterModel {
 export interface SoulsPosterModel {
   kind: 'souls'
   slug: string
+  egg?: string
   souls: number[]
 }
 
@@ -49,6 +53,26 @@ export function stepsPosterModel(island: ChecklistIslandData): StepsPosterModel 
     anyOf: island.anyOf,
     completedBy: island.completedBy,
   }
+}
+
+/**
+ * Los modelos con el huevo de su checklist, el que enseña el menú: el de su Dofus o, en la del
+ * rush, el primero de su corona. Sin huevo, el modelo queda igual.
+ */
+export function withEggs(
+  models: readonly PosterProgressModel[],
+  entries: readonly ChecklistEntry[],
+): PosterProgressModel[] {
+  const eggs = new Map(
+    entries.flatMap((entry) => {
+      const egg = entry.egg?.src ?? entry.crown?.[0]?.egg.src
+      return egg ? [[entry.slug, egg] as const] : []
+    }),
+  )
+  return models.map((model) => {
+    const egg = eggs.get(model.slug)
+    return egg ? { ...model, egg } : model
+  })
 }
 
 /** Lo que el índice manda de una checklist de almas: sus almas. */

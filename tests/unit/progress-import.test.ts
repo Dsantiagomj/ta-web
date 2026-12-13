@@ -127,6 +127,7 @@ describe('las filas del diálogo', () => {
     {
       kind: 'steps',
       slug: 'nebuloso',
+      egg: '/media/nebuloso-128.webp',
       id: 1,
       steps: [[STEP, [[1203, 'mandatory']]]],
       weights: [[1, [1]]],
@@ -151,6 +152,16 @@ describe('las filas del diálogo', () => {
       ['ocre', 'Ocre', 50, 1],
       ['nebuloso', 'Nebuloso', 100, 2],
       ['otras', 'Otras', undefined, 1],
+    ])
+  })
+
+  it('cada fila lleva el huevo de su Dofus si la checklist tiene uno', async () => {
+    const all = await entries()
+    const rows = groupRows(tickets(), all, models, () => 50, { all: 'Todo', other: 'Otras' })
+    expect(rows.map((r) => [r.id, r.egg])).toEqual([
+      ['ocre', undefined],
+      ['nebuloso', '/media/nebuloso-128.webp'],
+      ['otras', undefined],
     ])
   })
 
