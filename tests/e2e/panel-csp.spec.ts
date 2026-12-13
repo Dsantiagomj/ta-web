@@ -5,11 +5,11 @@ import { docId, logInPanel, releaseLocks } from './panel-helpers'
 import { seedAchievement } from './seed/achievements'
 import { E2E_PANEL_USER_2, seedGuide } from './seed/guides'
 
-// SEC-2: el panel de Payload y su vista previa en vivo, con la política en Report-Only. Va en el
+// SEC-2b: el panel de Payload y su vista previa en vivo, con la política que bloquea. Va en el
 // proyecto `panel` (un archivo cada vez): Payload bloquea los documentos que una cuenta abre.
 // Lo que carga la página pública está en csp.spec.ts.
 
-const CSP = 'content-security-policy-report-only'
+const CSP = 'content-security-policy'
 
 async function settle(page: Page, path: string) {
   const response = await page.goto(path, { waitUntil: 'load' })
@@ -17,7 +17,7 @@ async function settle(page: Page, path: string) {
   return response!
 }
 
-test.describe('el panel con la política Report-Only', () => {
+test.describe('el panel con la política que bloquea', () => {
   test.describe.configure({ mode: 'serial' })
   let userId: number
 

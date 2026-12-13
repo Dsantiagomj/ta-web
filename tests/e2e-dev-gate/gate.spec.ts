@@ -79,13 +79,13 @@ test('robots.txt prohíbe rastrear todo', async ({ request }) => {
 })
 
 // SEC-2: en dev la analítica nunca se enciende (aunque las UMAMI_* estén puestas), así que la
-// política no abre su origen; la cabecera sigue siendo Report-Only y los documentos la llevan.
-test('la política Report-Only no abre Umami en dev, aunque esté configurado', async ({ page }) => {
+// política no abre su origen; los documentos llevan la que bloquea (SEC-2b).
+test('la política no abre Umami en dev, aunque esté configurado', async ({ page }) => {
   const response = await page.goto('/')
 
-  const policy = response?.headers()['content-security-policy-report-only']
+  const policy = response?.headers()['content-security-policy']
   expect(policy).toContain("default-src 'self'")
   expect(policy).toContain("connect-src 'self';")
   expect(policy).not.toContain('umami')
-  expect(response?.headers()['content-security-policy']).toBeUndefined()
+  expect(response?.headers()['content-security-policy-report-only']).toBeUndefined()
 })

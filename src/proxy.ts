@@ -32,7 +32,7 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 //   se guarda: /[slug] es ISR y Next guardaría una entrada en disco por cada dirección inventada
 //   (src/lib/redirects/known-slugs.ts, classifyPath).
 // - En el entorno dev, que es público pero no se indexa: noindex en cada respuesta.
-// - La Content-Security-Policy en Report-Only (src/lib/site/csp.ts) en los documentos: aquí y
+// - La Content-Security-Policy que bloquea (src/lib/site/csp.ts) en los documentos: aquí y
 //   no en next.config porque lleva UMAMI_HOST y SENTRY_DSN, que se leen al ejecutar, no al
 //   compilar. El proxy corre antes de la caché de las páginas guardadas (ISR): poner una
 //   cabecera no las vuelve dinámicas (tests/e2e/csp.spec.ts).

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { CSP_HEADER, carriesCsp, contentSecurityPolicy } from '@/lib/site/csp'
 
-// La Content-Security-Policy en modo Report-Only (SEC-2). Una sola función pura construye la
+// La Content-Security-Policy, que bloquea (SEC-2b). Una sola función pura construye la
 // política desde el entorno de ejecución: se lee en cada petición (src/proxy.ts), no al compilar.
 
 // DSN de ejemplo con el formato real; no apunta a ningún proyecto.
@@ -30,8 +30,8 @@ function directives(policy: string): Map<string, string> {
 }
 
 describe('la cabecera', () => {
-  it('es Report-Only: el navegador avisa de lo que bloquearía y no bloquea nada', () => {
-    expect(CSP_HEADER).toBe('Content-Security-Policy-Report-Only')
+  it('bloquea: el navegador no carga lo que la política no abre, y lo avisa', () => {
+    expect(CSP_HEADER).toBe('Content-Security-Policy')
   })
 })
 
@@ -109,7 +109,7 @@ describe('contentSecurityPolicy en producción', () => {
     expect(map.get('form-action')).toBe("'self' https://accounts.google.com https://discord.com")
   })
 
-  it('no lleva upgrade-insecure-requests, que en Report-Only el navegador ignora', () => {
+  it('no lleva upgrade-insecure-requests: HSTS ya fuerza https y cada origen abierto lo es', () => {
     expect(policy).not.toContain('upgrade-insecure-requests')
   })
 })
