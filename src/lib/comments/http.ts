@@ -9,11 +9,11 @@ import { captureException } from '@sentry/nextjs'
 import { memberAuthOptions } from '@/lib/members/auth'
 import { membersEnabled, membersMode } from '@/lib/members/flags'
 import { takeLimit } from '@/lib/members/account-http'
-import { RATE_LIMIT_WINDOW_MS, takeRateLimit } from '@/lib/members/progress'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
 
 import {
   COMMENT_LIMIT,
+  EDIT_LIMIT,
   REPORT_LIMIT,
   isReportReason,
   parseCommentBody,
@@ -211,8 +211,8 @@ export function handleCommentPatch(
     const who = await signedIn(request, deps)
     if (who instanceof Response) return who
     if (!isCommentId(id)) return reply(404)
-    if (!(await takeRateLimit(who.db, who.memberId, who.now))) {
-      return rateLimited(RATE_LIMIT_WINDOW_MS)
+    if (!(await takeLimit(who.db, `comment-edits:${who.memberId}`, EDIT_LIMIT, who.now))) {
+      return rateLimited(EDIT_LIMIT.windowMs)
     }
     const fields = await readJson(request, ['body'])
     if (fields instanceof Response) return fields
@@ -239,8 +239,8 @@ export function handleCommentDelete(
     const who = await signedIn(request, deps)
     if (who instanceof Response) return who
     if (!isCommentId(id)) return reply(404)
-    if (!(await takeRateLimit(who.db, who.memberId, who.now))) {
-      return rateLimited(RATE_LIMIT_WINDOW_MS)
+    if (!(await takeLimit(who.db, `comment-edits:${who.memberId}`, EDIT_LIMIT, who.now))) {
+      return rateLimited(EDIT_LIMIT.windowMs)
     }
     const removed = await deleteOwnComment(who.db, { commentId: id, memberId: who.memberId })
     return reply(removed ? 204 : 404)

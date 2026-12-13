@@ -13,9 +13,10 @@ import {
   handleCommentsPost,
   type CommentsDeps,
 } from '@/lib/comments/http'
-import { EDIT_WINDOW_MS } from '@/lib/comments/rules'
+import { EDIT_LIMIT, EDIT_WINDOW_MS } from '@/lib/comments/rules'
 import { blockMember } from '@/lib/comments/store'
 import { createMemberAuth } from '@/lib/members/auth'
+import { RATE_LIMIT_MAX, takeRateLimit } from '@/lib/members/progress'
 
 import { startPayload } from './payload'
 
@@ -258,6 +259,19 @@ describe('PATCH y DELETE /api/comentarios/[id] (S20.4)', () => {
     const late = await patch(me.headers, id, { body: 'Tarde' })
     expect(late.status).toBe(409)
     expect(await late.json()).toEqual({ error: 'edit_window_closed' })
+  })
+
+  it('editar y borrar tienen su propio límite: el progreso agotado no los frena', async () => {
+    const me = await newMember()
+    const id = await publish(me.headers, nextGuide++)
+    for (let i = 0; i <= RATE_LIMIT_MAX; i++) await takeRateLimit(payload.db.drizzle, me.id, clock)
+
+    expect((await patch(me.headers, id, { body: 'Aún puedo' })).status).toBe(200)
+    for (let i = 1; i < EDIT_LIMIT.max; i++) await patch(me.headers, id, { body: `Cambio ${i}` })
+    const limited = await patch(me.headers, id, { body: 'Demasiados' })
+    expect(limited.status).toBe(429)
+    expect(limited.headers.get('retry-after')).toBeTruthy()
+    expect((await remove(me.headers, id)).status).toBe(429)
   })
 
   it('el autor borra cuando quiera; otro miembro o un id raro, 404', async () => {
