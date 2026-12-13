@@ -355,8 +355,7 @@ export type ModerationOutcome = 'done' | 'missing' | 'blocked'
 /**
  * Lo que hace el panel con un comentario: ocultarlo, volver a mostrarlo, «Está bien, dejarlo»
  * (descarta los reportes) o borrarlo. Las tres primeras dan por mirados los reportes que había.
- * Mientras su autor está bloqueado no se vuelve a mostrar nada suyo: la condición va en el
- * mismo UPDATE, así que un bloqueo que llega a la vez no se salta.
+ * Mientras su autor está bloqueado no se vuelve a mostrar nada suyo (`showComment`).
  */
 export async function moderateComment(
   db: Drizzle,
@@ -367,6 +366,7 @@ export async function moderateComment(
   if (!isCommentId(commentId)) return 'missing'
   const where = eq(memberComment.id, commentId)
   const cleared = new Date(now)
+  if (action === 'show') return showComment(db, commentId, cleared)
   const changed =
     action === 'delete'
       ? await db.delete(memberComment).where(where).returning({ id: memberComment.id })
@@ -375,20 +375,52 @@ export async function moderateComment(
           .set(
             action === 'hide'
               ? { status: 'hidden', hiddenBy: 'moderator', reportsClearedAt: cleared }
-              : action === 'show'
-                ? { status: 'published', hiddenBy: null, reportsClearedAt: cleared }
-                : { reportsClearedAt: cleared },
+              : { reportsClearedAt: cleared },
           )
-          .where(action === 'show' ? and(where, sql`not ${authorBlocked}`) : where)
+          .where(where)
           .returning({ id: memberComment.id })
-  if (changed.length > 0) return 'done'
-  if (action !== 'show') return 'missing'
-  const [still] = await db
-    .select({ id: memberComment.id })
-    .from(memberComment)
-    .where(where)
-    .limit(1)
-  return still ? 'blocked' : 'missing'
+  return changed.length > 0 ? 'done' : 'missing'
+}
+
+type Tx = Parameters<Parameters<Drizzle['transaction']>[0]>[0]
+
+/**
+ * Bloquear, desbloquear y volver a mostrar se turnan por miembro: sin esto, un «Volver a
+ * mostrar» que llega mientras otro bloquea no ve el bloqueo aún sin confirmar y publica el
+ * comentario de alguien bloqueado. El cerrojo se suelta al acabar la transacción.
+ */
+export const lockMemberComments = (tx: Tx, memberId: string) =>
+  tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`member-comments:${memberId}`}))`)
+
+/** Volver a mostrar: nunca el de alguien bloqueado. */
+async function showComment(
+  db: Drizzle,
+  commentId: string,
+  cleared: Date,
+): Promise<ModerationOutcome> {
+  const where = eq(memberComment.id, commentId)
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ memberId: memberComment.memberId })
+      .from(memberComment)
+      .where(where)
+      .limit(1)
+    if (!row) return 'missing'
+    await lockMemberComments(tx, row.memberId)
+    const changed = await tx
+      .update(memberComment)
+      .set({ status: 'published', hiddenBy: null, reportsClearedAt: cleared })
+      .where(and(where, sql`not ${authorBlocked}`))
+      .returning({ id: memberComment.id })
+    if (changed.length > 0) return 'done'
+    // Ni publicado ni borrado entre medias: lo frena el bloqueo.
+    const [still] = await tx
+      .select({ id: memberComment.id })
+      .from(memberComment)
+      .where(where)
+      .limit(1)
+    return still ? 'blocked' : 'missing'
+  })
 }
 
 /**
@@ -397,6 +429,7 @@ export async function moderateComment(
  */
 export async function blockMember(db: Drizzle, memberId: string, by: string): Promise<void> {
   await db.transaction(async (tx) => {
+    await lockMemberComments(tx, memberId)
     await tx.insert(memberCommentBlock).values({ memberId, blockedBy: by }).onConflictDoNothing()
     await tx
       .update(memberComment)
@@ -411,6 +444,7 @@ export async function blockMember(db: Drizzle, memberId: string, by: string): Pr
  */
 export async function unblockMember(db: Drizzle, memberId: string): Promise<void> {
   await db.transaction(async (tx) => {
+    await lockMemberComments(tx, memberId)
     await tx.delete(memberCommentBlock).where(eq(memberCommentBlock.memberId, memberId))
     await tx
       .update(memberComment)
