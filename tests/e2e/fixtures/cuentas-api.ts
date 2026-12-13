@@ -69,6 +69,18 @@ export function sessionCookieOf(response: APIResponse): string | undefined {
 export type Mail = { to: string; kind: MailKind; url: string }
 
 /**
+ * Un correo de la carpeta, o `undefined` si otro worker aún lo está escribiendo (el servidor
+ * no lo escribe de forma atómica): la espera de `mailFor` lo vuelve a leer.
+ */
+function readMail(path: string): Mail | undefined {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as Mail
+  } catch {
+    return undefined
+  }
+}
+
+/**
  * El correo `kind` para `to` en la carpeta del servidor. Better Auth lo envía después de
  * responder, así que se espera a que aparezca.
  */
@@ -80,8 +92,8 @@ export async function mailFor(to: string, kind: MailKind): Promise<Mail> {
       () => {
         found = readdirSync(dir)
           .sort()
-          .map((file) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as Mail)
-          .find((mail) => mail.to === to && mail.kind === kind)
+          .map((file) => readMail(join(dir, file)))
+          .find((mail) => mail?.to === to && mail.kind === kind)
         return found !== undefined
       },
       { message: `correo ${kind} para ${to}`, timeout: 15_000 },
