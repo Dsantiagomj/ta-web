@@ -111,7 +111,7 @@ describe.each(['dev', 'production'])('servicio web en %s', (environment) => {
       'RESEND_API_KEY',
       'MEMBER_EMAIL_FROM',
       'TURNSTILE_SECRET_KEY',
-      'TURNSTILE_SITE_KEY',
+      'NEXT_PUBLIC_TURNSTILE_SITE_KEY',
       'EDGE_SECRET',
       'MEMBERS_ENABLED',
       'MEMBERS_BETA',

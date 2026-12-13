@@ -116,7 +116,7 @@ export default defineRailway((ctx) => {
       RESEND_API_KEY: preserve(),
       MEMBER_EMAIL_FROM: preserve(),
       TURNSTILE_SECRET_KEY: preserve(),
-      TURNSTILE_SITE_KEY: preserve(),
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: preserve(),
       EDGE_SECRET: preserve(),
       MEMBERS_ENABLED: preserve(),
       MEMBERS_BETA: preserve(),
