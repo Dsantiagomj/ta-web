@@ -12,6 +12,12 @@ sources:
     resource: repo://next.config.ts
   - id: openwiki-source-2dcb4ef15a24888e2bf6e8b3
     resource: repo://src/instrumentation.ts
+  - id: openwiki-source-3ecceaa51d1174812c5f55b1
+    resource: repo://src/lib/members/email-quota.ts
+  - id: openwiki-source-6802397cf50b41492fd68023
+    resource: repo://src/lib/members/email-webhook.ts
+  - id: openwiki-source-61c3e0ae205e4cdb6fdcc2de
+    resource: repo://src/lib/monitoring/alert.ts
   - id: openwiki-source-77a4e91cbc7fe712a219148e
     resource: repo://src/lib/monitoring/scrub.ts
   - id: openwiki-source-c31449ae998e78dd836b84bc
@@ -22,10 +28,10 @@ sources:
     resource: repo://tests/unit/sentry-options.test.ts
   - id: openwiki-source-76c8c671f368baddd4f36987
     resource: repo://tests/unit/sentry-scrub.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-13T11:00:31.406Z
 ---
 
 # Error monitoring with Sentry
@@ -62,7 +68,7 @@ Sentry SDK 11 collects broadly by default. The options switch each category off 
 `dataCollection` keeps the SDK from collecting those categories, but an email can still slip in through an error message, a breadcrumb or an extra, and an integration or a future SDK version can add fields. `sentryServerOptions` therefore sets `beforeSend: scrubSentryEvent` (`src/lib/monitoring/scrub.ts`), the last filter before an event leaves the process (the «personal data in third parties» threat in `docs/legacy/security.md`):
 
 - It deletes the user, and from the request the cookies, every header (besides cookies and authorization they carry the IP in `x-forwarded-for` or `cf-connecting-ip`, and the referer) and the request environment.
-- It deletes the request body for the member account, progress and payment paths (`/api/auth`, `/api/progress`, `/api/billing`), compared on the normalized path: lowercased, decoded, without repeated slashes, and cut by hand for a bare path such as `//api/…` that `URL` would read as a host. Other bodies are kept, scrubbed.
+- It deletes the request body for the member account, progress, payment and email webhook paths (`/api/auth`, `/api/progress`, `/api/billing`, `/api/correo`), compared on the normalized path: lowercased, decoded, without repeated slashes, and cut by hand for a bare path such as `//api/…` that `URL` would read as a host. Other bodies are kept, scrubbed.
 - It replaces every email-shaped string with «[correo]» in the request URL, query string and body, the message, the transaction, the log entry, exception values, breadcrumbs, extras, tags and contexts, including an `@` encoded as `%40` or `%2540`. The pattern has bounded quantifiers (64 characters for the local part, 63 per label, as in RFC 5321), because an unbounded one took quadratic time on a long URL without `@` and blocked the process while sending. Stack frames are left alone: file paths carry no member data, and pnpm paths such as `@sentry+core@11.8.0` contain `@`.
 - In the same text fields it replaces the one-time tokens of member account links with «[token]»: the path segment after `/reset-password/` and the value of a `token=` query parameter (the email verification link). These links are credentials, and their patterns are bounded like the email one.
 - Objects and lists are walked to a depth of 8; anything deeper is replaced with «[demasiado anidado]» instead of leaving unscrubbed.
@@ -71,6 +77,13 @@ Sentry SDK 11 collects broadly by default. The options switch each category off 
 `SentryServerOptions` is typed from `Parameters<typeof Sentry.init>[0]`, so if the SDK renames or removes an option the type check fails. That is how the move from `sendDefaultPii` in version 11 surfaced.
 
 No `tracesSampleRate` is set. Any value, even `0`, makes the SDK install tracing instrumentation on every request; leaving it out keeps the overhead and transaction quota at zero.
+
+## Operational alerts
+
+Some Sentry issues are not code errors. `alertSentry` (`src/lib/monitoring/alert.ts`) sends a `captureMessage` with a level (`warning` or `error`), short tags without personal data that can be searched in Sentry, a fingerprint that groups identical alerts into one issue, and optional numeric or string extras. Without an initialized SDK (local, CI) it does nothing. It never carries an email address or a link. Two members features use it (see [Member accounts and sign-in](../members/accounts-and-auth.md#member-email)):
+
+- The Resend quota counter warns at 70 percent and errors at 100 percent of the free plan's daily or monthly sends.
+- The Resend webhook turns a bounce or spam complaint into an alert with the event type, bounce type, recipient domain and email kind.
 
 ## Build-time configuration
 
@@ -85,7 +98,7 @@ No `tracesSampleRate` is set. Any value, even `0`, makes the SDK install tracing
 
 ## Tests
 
-`tests/unit/sentry-options.test.ts` covers: no DSN means off, even in production; local and CI produce no options; dev and production detection; trimmed DSN and every data-collection flag off; no traces sample rate; release equal to the deployed commit; no release without a commit. `tests/unit/sentry-scrub.test.ts` covers the scrubber: user, cookies and session or authorization headers removed; private bodies dropped and other bodies kept without emails; emails replaced in the message, exceptions, breadcrumbs, extras, tags and URL, also when encoded as `%40`; stack paths untouched; an event without personal data unchanged; IP headers and the request environment removed; no hang on long strings without `@`; malformed events and a throwing scrub falling back to the minimal event; nesting past the limit replaced by the mark; and `sentryServerOptions` passing every event through `scrubSentryEvent`.
+`tests/unit/sentry-options.test.ts` covers: no DSN means off, even in production; local and CI produce no options; dev and production detection; trimmed DSN and every data-collection flag off; no traces sample rate; release equal to the deployed commit; no release without a commit. `tests/unit/sentry-scrub.test.ts` covers the scrubber: user, cookies and session or authorization headers removed; private bodies dropped (the `/api/correo` webhook included) and other bodies kept without emails, also for look-alike paths such as `/api/correos`; reset and verification tokens replaced; emails replaced in the message, exceptions, breadcrumbs, extras, tags and URL, also when encoded as `%40`; stack paths untouched; an event without personal data unchanged; IP headers and the request environment removed; no hang on long strings without `@`; malformed events and a throwing scrub falling back to the minimal event; nesting past the limit replaced by the mark; and `sentryServerOptions` passing every event through `scrubSentryEvent`.
 
 ## Related pages
 

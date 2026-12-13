@@ -1,0 +1,149 @@
+---
+type: feature
+title: Member screens and account APIs
+description: The /entrar sign-in screens, the /cuenta tabs (Perfil, Personaje, Privacidad) and /cuenta/bienvenida, their guards and return paths, and the account APIs for the uploaded picture, characters, data export and account deletion.
+tags: [members, auth, account, privacy, ui]
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-13T11:00:31.406Z
+sources:
+  - id: openwiki-source-32882daed4626a54a797b411
+    resource: repo://src/app/(frontend)/cuenta/(pestanas)/layout.tsx
+  - id: openwiki-source-39605bea5327164f6d86bdfa
+    resource: repo://src/app/(frontend)/cuenta/(pestanas)/privacidad/page.tsx
+  - id: openwiki-source-1fd5680a215cd76f4905d1fa
+    resource: repo://src/app/(frontend)/cuenta/(pestanas)/template.tsx
+  - id: openwiki-source-ab78a8f1ef2c8914bab53a27
+    resource: repo://src/app/(frontend)/cuenta/bienvenida/page.tsx
+  - id: openwiki-source-3efcbf955d649eb4bf23be6c
+    resource: repo://src/app/(frontend)/cuenta/layout.tsx
+  - id: openwiki-source-7c05cd80ad284e5e75c31e44
+    resource: repo://src/app/(frontend)/entrar/layout.tsx
+  - id: openwiki-source-b001e9a5e7c3624fe7a5f94c
+    resource: repo://src/app/(frontend)/entrar/page.tsx
+  - id: openwiki-source-8232b70bde2f6229c11b0357
+    resource: repo://src/components/members/AccountTabs.tsx
+  - id: openwiki-source-85ff581809f92be8c53b990d
+    resource: repo://src/components/members/entrar/CheckEmail.tsx
+  - id: openwiki-source-481d464f7eef8aafdc744a0f
+    resource: repo://src/components/members/entrar/entrar-server.ts
+  - id: openwiki-source-0e1e78f128fdb44de6f7c855
+    resource: repo://src/components/members/personaje/WelcomeEditor.tsx
+  - id: openwiki-source-484571243775bb9eedd961a5
+    resource: repo://src/components/members/privacidad/SessionsCard.tsx
+  - id: openwiki-source-56ac242ff1755ba25d783405
+    resource: repo://src/lib/members/account-data.ts
+  - id: openwiki-source-1abf1f2f04ad3e2a11749775
+    resource: repo://src/lib/members/account-http.ts
+  - id: openwiki-source-1366aadb8de47c094dea8878
+    resource: repo://src/lib/members/avatar-http.ts
+  - id: openwiki-source-8a13f55aa1c447862a4b930b
+    resource: repo://src/lib/members/avatar.ts
+  - id: openwiki-source-75ae842d337d0088ca67efce
+    resource: repo://src/lib/members/breeds.ts
+  - id: openwiki-source-ee71c06b9afd9b3c6983e0fc
+    resource: repo://src/lib/members/client/avatar-api.ts
+  - id: openwiki-source-6bdd611d52be476d90bd5ec5
+    resource: repo://src/lib/members/client/character.ts
+  - id: openwiki-source-d6300d166fe2a467ce428ba0
+    resource: repo://src/lib/members/client/next-path.ts
+  - id: openwiki-source-e6f652ba5040906bd0746faa
+    resource: repo://src/lib/members/profiles-http.ts
+  - id: openwiki-source-f2e464bcebd581e2e8c68943
+    resource: repo://src/lib/members/profiles.ts
+  - id: openwiki-source-4f646369a41cc1c63e7d885b
+    resource: repo://src/lib/members/require-member.ts
+  - id: openwiki-source-c3f60a6b629325f1b9a3fbce
+    resource: repo://src/lib/members/servers.ts
+generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+---
+
+# Member screens and account APIs
+
+The member account system (see [Member accounts and sign-in](accounts-and-auth.md)) has two groups of screens: `/entrar` to get in and `/cuenta` to manage the account. Both are dynamic, never indexed, and answer 404 while accounts are off. They read the session on the server; no ISR page does (the `member-viewer-isr` test walks the import graph to enforce it). Their styles live in `src/components/members/members.css`.
+
+```
+/entrar ─────────── sign in ───────────┐
+/entrar/registro ── sign up ─► /entrar/revisa-tu-correo ─► (verification link signs in)
+/entrar/restablecer ─► email ─► /entrar/nueva-clave        │
+                                                           ▼
+                              no character? ─► /cuenta/bienvenida ─► next
+                                                           │
+/cuenta (Perfil) · /cuenta/personaje · /cuenta/privacidad ◄┘
+```
+
+## Guards and return paths
+
+Both layouts (`src/app/(frontend)/entrar/layout.tsx`, `src/app/(frontend)/cuenta/layout.tsx`) are `force-dynamic`, set `robots: { index: false, follow: false }` and call `notFound()` unless `membersEnabled`. Next renders layouts and pages at once, so the guards in `src/lib/members/require-member.ts` repeat the 404 check before touching the session:
+
+- `requireMember(nextPath)` returns the signed-in account or redirects to `/entrar?next=<nextPath>`. Every `/cuenta` page calls it with its own path, so the member returns there after signing in.
+- `currentAccount` wraps `getAccount` in React's `cache`, so the tabs layout and the page read the account once per request.
+- `redirectIfSignedIn(next)` runs on the `/entrar` screens: a signed-in member goes to `next` (or `/cuenta`), or first to `/cuenta/bienvenida` when no character exists yet.
+
+`safeNextPath` (`src/lib/members/client/next-path.ts`) accepts only a relative path on this site: no other origin, no `//host` or `/\host` (also when percent-encoded), no backslashes, controls or spaces, and nothing pointing back to `/entrar`, which would loop. Anything else falls back to `/cuenta`, so `/entrar` cannot act as an open redirect.
+
+## /entrar screens
+
+Each page decides on the server what its client form needs and passes it as values (`entrar-server.ts`): which providers have both an id and a secret (a button that cannot work is never drawn), the Turnstile site key read from the process env at request time (not baked in at build), whether the site is in beta, the validated `next`, and a notice from the URL (`?verificado`, `?error`). `AuthFrame` draws the form column and, on some screens, an art column.
+
+- **Entrar** (`/entrar`): email and password plus Google and Discord buttons. The server reads the `ta-last-method` cookie and marks the method used last time with «Último usado», inside the button so screen readers read it with the label. A successful sign-in does a full navigation to `next`; an unverified account goes to «Revisa tu correo». In beta, the wrong-credentials message and the provider failure gain a beta hint, and `?error=BETA_CLOSED` shows the beta-closed alert.
+- **Registro** (`/entrar/registro`): name, email, password, the `SignUpConsent` checkbox and a Turnstile challenge; in beta a note says the beta is closed. On success it remembers the email in `sessionStorage` and goes to «Revisa tu correo».
+- **Revisa tu correo** (`/entrar/revisa-tu-correo`): reads the address from `sessionStorage` (never the URL) and offers a resend that asks for Turnstile and waits 20 seconds between sends; the server also limits per email and per IP.
+- **Restablecer** (`/entrar/restablecer`) asks for the reset link and then shows «Revisa tu correo» in place; **Nueva clave** (`/entrar/nueva-clave`) holds the new password form, «Contraseña cambiada» and «Este enlace ya no sirve».
+
+The Turnstile widget (`turnstile.tsx`) loads Cloudflare's script only when one of these forms mounts and only with a site key. Without a key (development) it sends no token, which the server accepts when it has no secret.
+
+## /cuenta/bienvenida
+
+The first stop after a new account signs in. `requireMember` guards it with its own `next`; a member who already has a character (a profile with a class) is redirected to `next` at once. Otherwise it shows Torre, a live character preview and the character form with «Crear personaje» and «Más tarde»; both continue to `next` with a full navigation so the header shows the new class head. When `?alta=` says the account was just created with Google or Discord, the sign-up is counted once in Umami and `alta` is removed from the URL so a reload does not count it again. This page has no tabs.
+
+## /cuenta tabs
+
+`src/app/(frontend)/cuenta/(pestanas)/layout.tsx` frames the three tabs: the identity card on the left (Astrub banner, the account picture as an upload button, name, email and «En la Torre desde…» from `memberSince`) and on the right the title, `AccountTabs` and the open tab. The tabs are real links with `aria-current="page"`, not a tablist, and one absolute indicator slides between them. A `template.tsx` remounts the panel on each tab change so it enters with the `rise` animation.
+
+- **Perfil** (`/cuenta`): «Tú» (the account picture and the display name through `/api/auth/update-user`), the email row (`/api/auth/change-email`, the link goes to the new address), the password row (`/api/auth/change-password`, only when the account has a password), linked Google and Discord accounts with link and unlink, and the Apariencia card (see [Theme and mode](../frontend/theme-and-mode.md#account-apariencia-card)). The page reads the theme and mode cookies for that card.
+- **Personaje** (`/cuenta/personaje`): one character per member, with name, server, sex and class. The card shows the class head, name and server and one «Editar personaje» that opens the full form below; without a real character (none, or the provisional one without class) the form starts open.
+- **Privacidad** (`/cuenta/privacidad`): open sessions, data download and account deletion. The page reads the sessions on the server with only the columns it shows (device from the user agent, last activity, which one is current), so a session token never reaches the browser. «Cerrar sesión en todos» calls `/api/auth/revoke-sessions` after a confirmation; there is no per-session sign-out.
+
+## Characters
+
+A character is a `member_profile` row. `PROFILE_LIMIT` is 1 today and names are at most 40 characters. The class (`breedId`) must be one of the DofusDB classes in `src/lib/members/breeds.ts`, which also maps each class and sex (`m` or `f`) to a 64px head in `public/img/game/cabezas`. The server must be one of the Dofus 3 servers players can create characters on today (`src/lib/members/servers.ts`); profiles keep a server that later leaves the list.
+
+- `POST /api/personajes` creates the member's character, or answers 403 `profile_limit`.
+- `PATCH /api/personajes/[id]` updates the member's own character (404 for an unknown id or someone else's).
+
+Both go through `profiles-http.ts` with the same check order as progress sync, cheapest first: accounts on (404), same-site `Origin` (403), session (401), rate limit (429), id (404), content type and a 1 KiB body (415, 413), body fields (400 `invalid_name`, `invalid_breed`, `invalid_gender`, `invalid_server`), then the database. Responses are `private, no-store`.
+
+## Account picture
+
+`/api/cuenta/avatar` (`avatar-http.ts`) stores one uploaded picture per member in Postgres (`member_avatar`), not R2: it is small, deleted in cascade with the account and works the same in development and tests.
+
+- `POST` takes the raw image bytes (PNG, JPEG or WebP, up to 2 MB, streamed and cut off past the limit). `sharp` checks the real format regardless of the header, caps input at 40 million pixels, applies the camera orientation, crops to a 256px square and writes WebP at quality 82 without metadata; animated images keep the first frame. It answers with the new versioned URL.
+- `GET` serves the picture only to its owner. With the current version in `?v=` it is `private, max-age=31536000, immutable`; without it, `no-store`.
+- `DELETE` removes it, and the account falls back to the character's class head.
+
+POST and DELETE check the `Origin` (403), the session (401) and a limit of 10 changes per 10 minutes (429). The identity card's button uploads straight after choosing a file, refreshes the page and dispatches `ACCOUNT_CHANGED_EVENT` so the header fetches the account again.
+
+## Data export and deletion
+
+`src/lib/members/account-http.ts` handles both. Both read the session without the cookie cache, so a session closed minutes ago is not trusted, and check that the member row still exists.
+
+**`GET /api/cuenta/exportar`** returns a JSON download named `torrente-arcano-mis-datos-<date>.json` (5 per minute). The export (`account-data.ts`, format version 3) is an allowlist: each query names the columns that leave, so a new column is never published by accident. It holds the member's name, email and dates, the uploaded picture as base64, linked providers without tokens, sessions with user agent and IP, characters with their progress, entitlements, the member's quest comments (hidden ones included) and the reports they filed. Provider tokens, the password hash and session tokens never leave.
+
+**`POST /api/cuenta/borrar`** checks, cheapest first: accounts on (404), same-site `Origin` (403), a fresh session (401, also expiring the session cookies), 5 attempts per 10 minutes (429), a JSON body of at most 4 KB (415, 413, 400), the typed email matching the account (400 `email_mismatch`), then reauthentication. An account with a password must send it and Better Auth's verifier must accept it (400 `password_required`, 403 `wrong_password`); an account with only Google or Discord needs a session opened within the last 10 minutes (403 `reauth_required`), and the dialog offers to sign in again.
+
+`deleteAccountData` then deletes in one transaction: the member row (sessions, linked accounts, characters, progress, entitlements, the picture and comments go by `on delete cascade`), the verification rows that belong to the member (by email, by id, or OAuth state whose JSON names the email or id, by exact match), and the member's rate-limit counters (progress, export, delete, picture, comments and the per-email HMAC keys). Repeating it is harmless. The response expires the session cookies, and Sentry receives only an `account_deleted` message with no id or email. The browser then clears its local progress without sending it and returns home. Subscription billing is out of scope while Premium is on hold.
+
+## Tests
+
+- Unit: `member-require`, `member-next-path`, `member-layouts`, `member-character`, `appearance-card`.
+- Integration, against Postgres: `member-perfil`, `member-personaje`, `member-profiles`, `member-avatar`, `member-account-data`, `member-account`, `member-entrar-links`, `member-access-matrix`.
+- E2E (`cuentas` project): `cuentas-entrar`, `cuentas-perfil`, `cuentas-personaje`, `cuentas-privacidad`, `cuentas-menu`, `cuentas-cabecera`.
+
+## Related pages
+
+- [Member accounts and sign-in](accounts-and-auth.md)
+- [Quest comments](quest-comments.md)
+- [Progress sync](progress-sync.md)
+- [Theme and mode](../frontend/theme-and-mode.md)
+- [Site header, footer and search](../frontend/site-shell-and-search.md)

@@ -34,10 +34,10 @@ sources:
     resource: repo://tests/unit/start-script.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-13T11:00:31.406Z
 ---
 
 # Deployment and releases
@@ -71,6 +71,7 @@ The service is described as code with `railway/iac`. Railway does not read this 
 | Database | `DATABASE_URL` is a reference to the project's `Postgres` service (`ref(postgres, 'DATABASE_URL')`), reached over the private network. There is no pooler in front, so there is no `DATABASE_URL_DIRECT`: `pnpm migrate` uses the same URL as the app |
 | Source | `dev`: GitHub `main` with `checkSuites: false`. `production`: none |
 | CDN | Production only: `cdn: { enabled: true, defaultTtlSeconds: 86400 }`. Railway's CDN keeps production pages and static files, so what it serves from its copy never reaches the service nor bills egress; a response without its own `Cache-Control` is kept a day. It must be declared, because `railway config apply` turns the CDN off when the file omits it. Dev has none |
+| Variables | Both environments declare with `preserve()`: `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`, the `S3_*` media variables and `MEDIA_BASE_URL`, `SENTRY_DSN` and `SENTRY_AUTH_TOKEN`, `RESEND_WEBHOOK_SECRET` (the bounce webhook answers 404 without it), and the member account variables: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, the Google and Discord client ids and secrets, `RESEND_API_KEY`, `MEMBER_EMAIL_FROM`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `EDGE_SECRET`, `MEMBERS_ENABLED`, `MEMBERS_BETA` and `MEMBERS_BETA_EMAILS` (see [Member accounts and sign-in](../members/accounts-and-auth.md)). Dev adds `APP_ENV=dev`; production adds `GIT_COMMIT_SHA`, `APP_VERSION`, `UMAMI_HOST` and `UMAMI_WEBSITE_ID` |
 | Sleep | `sleepApplication` only in `dev`: dev sleeps after a few minutes without traffic and the first visit wakes it, so it spends no memory unused. Nothing may poll it every few minutes or it never sleeps, which is why dev has no Better Stack monitor. Production never sleeps, so no visit waits for a cold start. Dev's `Postgres` sleeps with it (below) |
 
 The function throws for any environment other than `dev` or `production` rather than guessing. Secrets use `preserve()`, which keeps the value stored in Railway and never writes one; `config apply` deletes undeclared variables, so declare a new variable here before creating it. See [Environment configuration](../architecture/configuration.md).

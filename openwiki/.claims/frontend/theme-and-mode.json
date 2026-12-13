@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f2de3313ad9f58c23132f824b5a78295195d0ac0656baec44a9cc11a7a6d390a",
+  "pageVersion": "sha256:6f3094791eabebd27e190d1ed746136abffca1887649902ae90381eb90b98c8f",
   "claims": [
     {
       "id": "claim_92ab8b9517774c839722914f676295d4",
       "statement": "There are five themes, all free (Amakna, Arcano, Bonta, Brâkmar and Ocre) with Amakna the default, and two modes with dark as default; the theme and the mode are stored in the ta-theme and ta-mode cookies for one year site-wide.",
       "evidence": [
         {
-          "resource": "repo://src/lib/theme/theme.ts#L1-L27",
-          "version": "repo-lines-v1:sha256:444bf2f257c563d3cffb8a772e7e80c5c325c61f50fb109ad5e942ab8613ae24:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjMDY4MDE1ZDIyOGRjMjlmMGU0NjdmNzcwMGM2N2JjMzgzOWI4MWExMmE3MzQ3YWY3MTgxNjczOTAzNmRlN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlMWRhMDRmMDE4Yjc2MWU0NDA0ZWNlYzc2NTIxMmQ4YjU2ODY5OTMxMmU0ZDJhZDdkMjUyY2E2NmM4Mjk2YTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiMmRiMDFjNzA1MDYxYzkwNWEyMzk1NDU4ZWZhZGY3NTEyZjI1MWFhZTQ0OTVlNTY2M2E5YTZkNWRjMjJiM2UifQ"
+          "resource": "repo://src/lib/theme/theme.ts#L61-L67",
+          "version": "repo-lines-v1:sha256:f00de6e6da3084d8190da70d481812fdb98950aedf55d139ca9c9cc0a1f5ce14:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdmZmY2MGViOGJjMTI1ZjNjNzI5OThiMmQwNmFhNDMzMTI4YjhjMjNiOTU1YTE5Zjk4ZWFmY2U5MTQzMDQ5OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWMwMzM0NzI3MGQzNzMxNTgwNzllNTYxZWJjNGFiMmI1MzZlY2ViZmM3ZGM0MWVlOTQ2MzJjNGUyYWNhNmExMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://src/lib/theme/theme.ts#L51-L57",
-          "version": "repo-lines-v1:sha256:94ccc006522d2000b58d25d80deaefd97c4a9764ebe00ded5a55ed0ea8af9477:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjcxNzZkMDExMzkwNWM2ZTQyMjk0M2M2ZGQ2MTk5NGNhYWEwYzdmZWJjZjU5ZGMxMDczNGM1NTNlMWRmMzc1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWMwMzM0NzI3MGQzNzMxNTgwNzllNTYxZWJjNGFiMmI1MzZlY2ViZmM3ZGM0MWVlOTQ2MzJjNGUyYWNhNmExMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "resource": "repo://src/lib/theme/theme.ts#L7-L31",
+          "version": "repo-lines-v1:sha256:120b614e74843634e2a750c218ca6f1fa7a19e5342ff5737db13e99fb6821305:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2MjNhMzRiMjg4OWFkZjFhOWY0ODljOWQwMjNkMTM4MGUyNDdjNmUyMDAwNWM5OTQwYTgzOTlmMzMwYTRkN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlMWRhMDRmMDE4Yjc2MWU0NDA0ZWNlYzc2NTIxMmQ4YjU2ODY5OTMxMmU0ZDJhZDdkMjUyY2E2NmM4Mjk2YTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxY2UyNWUxZTQyYzM0MzYyZGM3YjFmNWY3NmZiOTA1YzE2NDdmZGI2NzI5ODEzMTA0YmI5ZTUwZDk5NjQ3MjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiMmRiMDFjNzA1MDYxYzkwNWEyMzk1NDU4ZWZhZGY3NTEyZjI1MWFhZTQ0OTVlNTY2M2E5YTZkNWRjMjJiM2UifQ"
         }
       ]
     },
@@ -21,12 +21,12 @@
       "statement": "resolveTheme returns a free saved theme as is, a premium theme only when the caller has the premium entitlement, and Amakna otherwise or for unknown values.",
       "evidence": [
         {
-          "resource": "repo://src/lib/theme/theme.ts#L40-L49",
-          "version": "repo-lines-v1:sha256:ed88a2893e717011cc3ca75e14ff14bb7909e423835211f7a5f35c51c4ffcfdb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1YjNjMDI0NGZhNTkwNDIwZDJmZjNlNzIxNDUyNjY4YWVhNTc5OGI3NmRjMjk3ZTg2ZmQyYmZhZWFhYzNkY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3NmYwNTNlOGUyZTBjZWFmYWViOGVhZmViMjQyMGU5OWI1YmY4MmQxZjY0ZjMxZGQyNmYxMWMwYTc5MzU4NmMifQ"
+          "resource": "repo://src/lib/theme/theme.ts#L51-L59",
+          "version": "repo-lines-v1:sha256:506aaae57bade16e427ed3739338b5dfeebb5693beb46036747fb5c0b2cd4d67:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDgwYTE2NWFiMTI3N2I4ZWFhOGZjODQ1M2IxNTFlMjVkN2U1MTcwYmNlYmFiNTkzNmMzYjk2MzY2ZWVkMmI4YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDQzNWFiMDhkMmVmMzE1OTQxOWYxMWE0YTg1NzQxYzMxOWZkZmYyOWYyOWY1NzFjZjZhYjFmYWU4NzdjODBlNSJ9"
         },
         {
-          "resource": "repo://tests/unit/theme.test.ts#L32-L57",
-          "version": "repo-lines-v1:sha256:1fca972e726e3de4d70eb79d5b89c7444e99e7c9079aaadd965bbf68c5030d48:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkZjBhMmFiZTViNzBmMWE5ZWRlYjZiMTEwN2M2YjMxMmRhMDc3ZmQ5OWNjMzQ4NzBkYWU0YTM5Mjg3YmFhNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhODE5ODVjZmNhMDEwMDA2ZTgyYzgyNjVkYmIwNTk4YmM4YmZjNGQ1MjdiMDAwMmUxOWM0NjAxODk3YzU4YzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkYWViNjlhYTAwNDY3YmM2MWMyZTJjZDllMWViMGE1YjljZjNjYjllY2U0Yjg4YTk0NGI1YmMzZTYyMThjNmMifQ"
+          "resource": "repo://tests/unit/theme.test.ts#L31-L56",
+          "version": "repo-lines-v1:sha256:e6eb556620f7edd313b2058c39898b78980e76e6a0f49ebcf241012dee3265c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjNDY3NzQ0MzQzZTYyMDZiYzcyNGRmYjYxZjVkYzUzNTdmM2EzMjM4NDIyNzhjNWEwMTVhNzk5ZmU3OWVjNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwYTI3ZmU4NzcxMjYxNDkxODNhMzhlMDI0ZGI0Yjg3YTRkOWI3M2NhNjkzZjU3MTE1MDc1MmVhNGIyMTU5NDMifQ"
         }
       ]
     },
@@ -35,8 +35,8 @@
       "statement": "resolveMode accepts only dark or light and falls back to dark.",
       "evidence": [
         {
-          "resource": "repo://src/lib/theme/theme.ts#L36-L38",
-          "version": "repo-lines-v1:sha256:15b3c0244fa590420d2ff3e721452668aea5798b76dc297e86fd2bfaeaac3dcc:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAyNGUxMWUyNGVkODhhY2ZjYmUwMGQyMGQ5ZjEwYTc1NzBkZGFkOTY5ZDg1N2E1MDYyNDg4ZjkxYmE5ZWNkMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjY4OWE3M2EzMzE4MjM3MGYwYjA1NmUzZjEzMDM1MWJmNjJhYzBlNWFhMDk4ZmU4NGU1MDUyZGE4NTUwMTAxMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODBjMjFhYTMyZDkxN2UwM2QyOWZlNWM4YmYzYWExZThjNTFlZWVmMTczZjI1Y2JkMzIxNTcwNWYyODRhMjY5MCJ9"
+          "resource": "repo://src/lib/theme/theme.ts#L41-L43",
+          "version": "repo-lines-v1:sha256:15b3c0244fa590420d2ff3e721452668aea5798b76dc297e86fd2bfaeaac3dcc:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjAyNGUxMWUyNGVkODhhY2ZjYmUwMGQyMGQ5ZjEwYTc1NzBkZGFkOTY5ZDg1N2E1MDYyNDg4ZjkxYmE5ZWNkMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjY4OWE3M2EzMzE4MjM3MGYwYjA1NmUzZjEzMDM1MWJmNjJhYzBlNWFhMDk4ZmU4NGU1MDUyZGE4NTUwMTAxMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDdkN2E3ZGM5MGViNjlkNWNmZTg3YTRlMDNmMTc5MGFlZmM1ZGI1NzA3ZmNjOTQ0MzQxYWFjNGYyZjMwOTkzZSJ9"
         }
       ]
     },
@@ -59,12 +59,12 @@
       "statement": "The inline head script takes a valid mode or free-theme cookie, otherwise recovers a valid value from localStorage and writes it back to the cookie, falls back to dark for the mode and leaves the server's theme otherwise, tolerates localStorage exceptions and never applies an unknown theme.",
       "evidence": [
         {
-          "resource": "repo://src/lib/theme/mode-script.ts#L1-L47",
-          "version": "repo-lines-v1:sha256:bee9c0d31b04e6afb12a5d49d49b2a97d549dda6e3abd9d2e3714bb61e80c55f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MjAwOTY0YTk3ODYzNTUyMmIyYWIwOTBjNjUwNjVkOGVmOGU4NWM0NzMwYmIyZWIwNDYwZDM0YzY3N2RkYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlODUwNjUyY2U4NTZlYzVjNTYyMjk2ZGYwOTYwZTExYzhjNGQ4YjU3MzBmODVjMzg5M2EwYjg2OWNiOGJmMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/theme/mode-script.ts#L27-L62",
+          "version": "repo-lines-v1:sha256:93c04835a07544dbb6e727642ba1e3cbcdf4a5eecc48c7eb52db9d51318afbf3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNzllNzczNDc4MGZhNWUwMzhhYTYyYWMwMTY5NGJmZjY3NDI2ZjEzMGZiZjk5NzExN2Q4NTc2YjMwZTZhY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlODUwNjUyY2U4NTZlYzVjNTYyMjk2ZGYwOTYwZTExYzhjNGQ4YjU3MzBmODVjMzg5M2EwYjg2OWNiOGJmMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2NTg4ZjIyNTJlMzg2YzBjY2Q2M2I5MjcwNWU5OGNhNTA1MjIyYzBkYTlhNmM5MjI3MzE3M2U5MWM5NGJkMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://tests/unit/mode-script.test.ts#L53-L124",
-          "version": "repo-lines-v1:sha256:4ecb7c802ac5a31ea1f5fda812065d1260e73db2c5c958f87739f13fc3b964a6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NzJjZTllMjUzZWIwNTg0YjcxMmRiMTQzMzliNjVlNDc1N2JjZWFmZDRkZmJjNjE4ZWRhNzkyYTFhYmNiMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhNTFmMmY2Yjk0MWUxNTY1NDU4ZGQxZjUxNzQ4OTNhYzU2NzE5YWFhYjRhZWFkOTU5NjE3MjZiOGRkZDk2ZWIifQ"
+          "resource": "repo://tests/unit/mode-script.test.ts#L80-L192",
+          "version": "repo-lines-v1:sha256:4c79292382494379961879433db90f4e2ff2390747e6db9f71e47686cc3af805:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NzcyY2U5ZTI1M2ViMDU4NGI3MTJkYjE0MzM5YjY1ZTQ3NTdiY2VhZmQ0ZGZiYzYxOGVkYTc5MmExYWJjYjI3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMjM1MjU4OWMzNGQzYzYwNjg1OTMxYjZlY2M0ZDUwOTkxYTdjNTZjOGZiYTI4OTQxMTQ2NTc2OTAyNzJjYWMzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjU4MGU5NjRmODNhNDczZjQzZDQ0Mzg0NjI5NDlkNjhiNTYwMGZkYTc4N2YxNjM3NDVkMDBkZTg5Y2JmMzZhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxMTM5MmQ5ZWRiYTY3OWY3ZDdjOWU2YjZjZjhkNDRhMmM1ZjhjNGYxMzJmNGU5OWEwYjJmMDBiYzRiMTNiZjcyIn0"
         }
       ]
     },
@@ -73,12 +73,16 @@
       "statement": "ModeToggle reads the mode from the html data-mode attribute via useSyncExternalStore and applyMode writes the attribute, the cookie and localStorage inside try/catch.",
       "evidence": [
         {
-          "resource": "repo://src/components/mode-toggle/ModeToggle.tsx#L11-L40",
-          "version": "repo-lines-v1:sha256:9cd673c614cc6009347f980cdbc00f65be58566989a4e8692321398536a2b362:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyNjFiNjI1YTA5NzUwOWM1ZjczMWU4NTQ4MGQ1YzE2ZmUxNDJlMWVkZWQzMTA2Y2I5ODFhYzE1MDAyOGNhMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyMjIzNmY2ZjQyOWU4OTg5NGRkMjAyNDU2YzE3OTI5MjIzNWU0N2ViNGI2MGJkM2EwNzgxODNkYjg4YWVhYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5NWY3NTYyODdkZDhiMDk1MzVhNGEyY2MyZTU0NjkxMDg1MTllN2RmM2Q3Y2RlZWE4YjkxYzU5Njc0NGVlZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiNWE3N2EwMzQ3ZDZhNWVkNWNkYmNmNzFmNmFhNjcxMjc1YTJkOWU3ZDAwNTY0YmQ5Njk5YjUxNjc0YjU2NmEifQ"
+          "resource": "repo://src/components/mode-toggle/ModeToggle.tsx#L12-L37",
+          "version": "repo-lines-v1:sha256:4a7566ac2c9f832524e73c33e276cf18867022b20707c27725dd2fab85a7e74f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyNjFiNjI1YTA5NzUwOWM1ZjczMWU4NTQ4MGQ1YzE2ZmUxNDJlMWVkZWQzMTA2Y2I5ODFhYzE1MDAyOGNhMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5NWY3NTYyODdkZDhiMDk1MzVhNGEyY2MyZTU0NjkxMDg1MTllN2RmM2Q3Y2RlZWE4YjkxYzU5Njc0NGVlZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0MmQzM2M5ODY2MGY0MDY4ZmJiM2M3MGNmZDIzM2M0NmIwYjE2ZTc3OTU3MjFkZTg2ZmM4MjhmNDUxY2Q2MTcifQ"
         },
         {
-          "resource": "repo://src/components/mode-toggle/ModeToggle.tsx#L78-L82",
-          "version": "repo-lines-v1:sha256:0764c1ddea715323bab4aaf3f384b24710ba2fd915fed81f0d1cc39c625daff7:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzIzZTk0MmUyOTAxOGNmODMzYzMzZDk2OGY4ZDJiYTAyOTgwMGQxYjQ3ZDg2YzBlNjM4YjFmYTEwMWVkYWZmYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVhODkyODkyNjRiMTcwNjVkY2RiZGQ3MTJiZjk0YWEzOGNjYjM1NzI5YjAwYTk1MzcyMTJkYWUzYjZmN2M1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmZhYTIxOGJiYmQxMGFlODMzZGY5YzFjZjhjZDE0MWI2Yjc2ODY0NDIwYzI1MzZjNTJmNGZlMDYxMDNjYjQ5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjlkMWYwZWY5MzdiODY2NDdlOTc3ZDdhNDQ4ZjM4YTRjMzAzZmVkNTc1OWE0NzJhY2RjNjMyMGZjYWQ3NTkyOSJ9"
+          "resource": "repo://src/components/mode-toggle/ModeToggle.tsx#L82-L83",
+          "version": "repo-lines-v1:sha256:24bbaa060c96a9d8c452e81917b98d98583cc2920c519a908c69247ac7899d51:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2UwM2VkZjZhOTEzNGIwMTk1YzhlODhmMDEzOTc5NGE2MTk4MmU2YzUzYjU2MzdkMWFjOTAxMzlhNTc5NWJlMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVhODkyODkyNjRiMTcwNjVkY2RiZGQ3MTJiZjk0YWEzOGNjYjM1NzI5YjAwYTk1MzcyMTJkYWUzYjZmN2M1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDg2MmY0YzA1MzNjM2RlMzM0OTM1MzhhZGRhOGUyZWJkZThiNTU3ZDhjNGJiYWVlZmJhNDc4MDY5YWVkNmU1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjlkMWYwZWY5MzdiODY2NDdlOTc3ZDdhNDQ4ZjM4YTRjMzAzZmVkNTc1OWE0NzJhY2RjNjMyMGZjYWQ3NTkyOSJ9"
+        },
+        {
+          "resource": "repo://src/lib/theme/mode-client.ts#L6-L22",
+          "version": "repo-lines-v1:sha256:b28abda19c6a9de905c06054fdbe6932ba3defce9580b34673b46cc2c787f322:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkY2Y0MDAwMTNiZjExYzRkOGUzNTcyM2ZmN2MzZWViOGZhMzQ1NDA5NTc3ODExYzI2NDMxNzA5MDQ4M2IyNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhM2JjNmZlYmEyYWU4ZDk4YjE3NzFjNzllYzIwODEwZTFjMjJiMzExY2I4ODY1NjQ2NGUxZWFhN2I0NjQyZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -87,8 +91,8 @@
       "statement": "Mode changes use a View Transition with a direction class on html unless reduced motion is requested or the API is unavailable.",
       "evidence": [
         {
-          "resource": "repo://src/components/mode-toggle/ModeToggle.tsx#L59-L76",
-          "version": "repo-lines-v1:sha256:e82be663f7b937ff0c84fd4c2ca5d3865b0a624a62e61e07e1c5f35eb5db803f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZTQ5OTljZWMzYjc0OGRiZDUyMDIxMzhkNzU5YWQ4YjhlZTYyYTBkOTEwYzcwYmZjYmEzMzUwYjJjZmY5YmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyM2U5NDJlMjkwMThjZjgzM2MzM2Q5NjhmOGQyYmEwMjk4MDBkMWI0N2Q4NmMwZTYzOGIxZmExMDFlZGFmZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5MWZkOGI1ZTc1NjVjYjA1ZmE4YWYwMjkyZmRiODE2YTRkNGMyMzQzODFiYWUyMTJmMDg2YmQwMjk1NzUzYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyODVmMDdhODhhYzE1M2Y0NzVmMmY1YTkwNjE4YmI1YTc0Yjc5MDhiN2JiZmU2NDJhYmFkY2RhODczNzhlM2UifQ"
+          "resource": "repo://src/components/mode-toggle/ModeToggle.tsx#L61-L70",
+          "version": "repo-lines-v1:sha256:0709ef8ba37197ed72487f906ac8ee8f4a098465866f9d6c30acb1d529ac4df4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMjFkYjQxOGE2YWQ5OTFmODAwMDY0NmIwNDBjNTJhYWZiNTFlYmMyNmRlNmY5OTk0NzYyNTFlMjVhMDQwNWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzOTc1MDY0ZTY2YmI5NWM2MTI5MDk5M2IyM2I5MDk4ZWNlNTQ0YWUyY2MwMzQ0OTBiNjc5ODI5NDMyYjViY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4OWNlOGNkOGFkMWU2NTE4MTBiZmYyMjhiNzA5YjRiYTdlZTA2MDZmYzQ3OTdhOTllNWM1ODU1YzI4YjM4NzcifQ"
         }
       ]
     },
@@ -97,8 +101,8 @@
       "statement": "The toggle is a switch with aria-checked true in light mode, a fixed accessible label, and picture elements serving pre-generated AVIF and WebP egg variants at 1x and 2x.",
       "evidence": [
         {
-          "resource": "repo://src/components/mode-toggle/ModeToggle.tsx#L105-L149",
-          "version": "repo-lines-v1:sha256:00144b4b7a5c92e2d6543cb8d8563e9be9c4f890ea6018d7f0820ad9311703d2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjZjFjZGM5YmExNmJlOTMyMzQ1NGExMDZhZTU1OWE0MDhmNThmNmZmNzZiYzhmY2Q1ODUzZjIwM2M5MGRlMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/mode-toggle/ModeToggle.tsx#L114-L155",
+          "version": "repo-lines-v1:sha256:7dea4a377e20f64f7a20c41c532db5ba21261de0757e506f11ef2d280460452b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MjE2ZThlOWMwYTFhNjhkMDZjMmZiYWE1ZmQyMTM5NDgyYjhlZmQwYTE5MzE1YjkxNWU2Y2NlODQ5ZDg5ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3NWIzMDQ0YWVkMGNiYzI2MzNiYzZlMDE5ZGQwOGM5MTM5ODk3ZWJjM2QxMWRiM2NiYTliMWRkNTlkNzhjZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         },
         {
           "resource": "repo://src/components/mode-toggle/strings.ts#L1-L27",
@@ -121,26 +125,30 @@
       "statement": "The inline head script sets data-js on html before first paint so the guide's rewards bag starts closed when JavaScript runs.",
       "evidence": [
         {
-          "resource": "repo://src/lib/theme/mode-script.ts#L21-L27",
-          "version": "repo-lines-v1:sha256:5ac587b4f746ec462ada1f3e5e7d3401bf8e2ef1045318326ca8fe53cfe7f835:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDYxMDhhYTYxZTQxMmFmODEyNzQ1NDVjNDFkMTBjNzc1MzkyOGNiODAyNmE5YTdkZDE4YjUxMmQwNWQ2OGFlYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNThmMThmM2ZlNzg5YjU1Zjk3ODdjYTdiZTY1N2ZiNzkxMmI1YjJhMzBiZjI3ZjRlNzQ3ZGU4ZTkzOTM5ZTM5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDYyNTQzNzcwNDc5MzMzZDc1ODk4MGNiMjkxMzQ2NzgyM2M2NDY0MWU0ZTkyZTA1ZmVmNGU0MzdkODFlNWFkYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmZkZWVkOGIzN2E5NTdlNmNlMmI2ZTgxYmNlMDY4OWRiYTE1OTUwNTMyZWMxMzNiYzcwYTIxYjhlZDg3ODNiMSJ9"
+          "resource": "repo://src/lib/theme/mode-script.ts#L21-L29",
+          "version": "repo-lines-v1:sha256:701aef88b234a14f9c564d55b9b1cbf64727ba83ae8e4a98afe9e4d35a25af29:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDYxMDhhYTYxZTQxMmFmODEyNzQ1NDVjNDFkMTBjNzc1MzkyOGNiODAyNmE5YTdkZDE4YjUxMmQwNWQ2OGFlYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNThmMThmM2ZlNzg5YjU1Zjk3ODdjYTdiZTY1N2ZiNzkxMmI1YjJhMzBiZjI3ZjRlNzQ3ZGU4ZTkzOTM5ZTM5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDYyNTQzNzcwNDc5MzMzZDc1ODk4MGNiMjkxMzQ2NzgyM2M2NDY0MWU0ZTkyZTA1ZmVmNGU0MzdkODFlNWFkYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmZkZWVkOGIzN2E5NTdlNmNlMmI2ZTgxYmNlMDY4OWRiYTE1OTUwNTMyZWMxMzNiYzcwYTIxYjhlZDg3ODNiMSJ9"
         },
         {
-          "resource": "repo://tests/unit/mode-script.test.ts#L54-L57",
+          "resource": "repo://tests/unit/mode-script.test.ts#L81-L84",
           "version": "repo-lines-v1:sha256:72249835f7d6bdb3625ba65988cfac352f604ad2d8e8a20e093430053e339c70:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjk2NjM1NzczMTllMWE5MzFhOGNkYTdiZTc3MjliNjk3MTc4MTc3MzhmN2M5MDkzODg2MDBjMDQxOWQ3ZGM2OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWVjNjQxMTA5ZGQwZDVhMmY2YTRlMjEzMGMxNWMwMGFmMGZmNmRiMWY0YjljZTViMzEwYWYzZGNlMzFlMmE4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDc3ODgxZTk3M2M2MDNmOTM5ODk0OTJhM2IxY2I4NzhiMjJhNjVmOGE5YTk1N2VlYTE1MThiMGQ4N2Y4YTRjYSJ9"
         }
       ]
     },
     {
       "id": "claim_f31e5bffec964834b4d57eed1bcf1ba9",
-      "statement": "The site header renders ModeToggle, so the mode switch is on every public page.",
+      "statement": "The site header renders the «Apariencia» ThemePicker, which contains the ModeToggle island, so the mode switch is on every public page.",
       "evidence": [
         {
           "resource": "repo://src/components/site/SiteHeader.tsx#L4-L4",
-          "version": "repo-lines-v1:sha256:deaf93b186a6933bd13a39856153ea7f2fd4b402c228a79894f363a36bdb6fe9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVhZjkzYjE4NmE2OTMzYmQxM2EzOTg1NjE1M2VhN2YyZmQ0YjQwMmMyMjhhNzk4OTRmMzYzYTM2YmRiNmZlOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVhZjkzYjE4NmE2OTMzYmQxM2EzOTg1NjE1M2VhN2YyZmQ0YjQwMmMyMjhhNzk4OTRmMzYzYTM2YmRiNmZlOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU2MGQyMDAzNDlkMjJjYTkxYzlkYTdlOTQyMWZhNWMxOGU4NTQzOTNiMDc1Y2FlYjUyMmUzZGNiOWUzOWY5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGJhNjUyZDJhMDUwODk3MTcwMWM0OTUzNTI0MmRjNzAyYjZmYTljYjFhY2JkOTEyYWJjMDZiMDg0OGFhYWIwMyJ9"
+          "version": "repo-lines-v1:sha256:1050dd2a651f4a133b257a884c0d9f53723a9b288fcf160d69138023d20cefbc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTA1MGRkMmE2NTFmNGExMzNiMjU3YTg4NGMwZDlmNTM3MjNhOWIyODhmY2YxNjBkNjkxMzgwMjNkMjBjZWZiYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTA1MGRkMmE2NTFmNGExMzNiMjU3YTg4NGMwZDlmNTM3MjNhOWIyODhmY2YxNjBkNjkxMzgwMjNkMjBjZWZiYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU2MGQyMDAzNDlkMjJjYTkxYzlkYTdlOTQyMWZhNWMxOGU4NTQzOTNiMDc1Y2FlYjUyMmUzZGNiOWUzOWY5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGMzZmM4OGVhZjEyM2E5ZDM3ZDUxNjllMjljZDhlOGNkMWNjYTNiZDc1NDNiNDljYTk0NzBjMTljZjM3NDRkNiJ9"
         },
         {
-          "resource": "repo://src/components/site/SiteHeader.tsx#L624-L624",
-          "version": "repo-lines-v1:sha256:4d0bd529898ea8c2b2c2f2e65330d771cf0524c108a7cd9e207872e62d69445f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQwYmQ1Mjk4OThlYThjMmIyYzJmMmU2NTMzMGQ3NzFjZjA1MjRjMTA4YTdjZDllMjA3ODcyZTYyZDY5NDQ1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQwYmQ1Mjk4OThlYThjMmIyYzJmMmU2NTMzMGQ3NzFjZjA1MjRjMTA4YTdjZDllMjA3ODcyZTYyZDY5NDQ1ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWEzZDU3OGM1ZTFhYzlkZWFiZDliYjY1MmE0ZGNkMmY0YzM0N2JlNzkwMzc0YzM5NDhkMmRiMjhiZWFiZGY0YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGMyZjVmZDEzN2E3NDFhNzAzOGZmZjkyNDEyNWFjZjE2Y2RkYmU4Yzg1OTI2YmI5YmJmZDlkZWIyMDU2NzYwNyJ9"
+          "resource": "repo://src/components/site/SiteHeader.tsx#L598-L598",
+          "version": "repo-lines-v1:sha256:ee841a6faa22e1c221b7762312514e42847aa7649242d4a836dfb59926d153a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWU4NDFhNmZhYTIyZTFjMjIxYjc3NjIzMTI1MTRlNDI4NDdhYTc2NDkyNDJkNGE4MzZkZmI1OTkyNmQxNTNhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWU4NDFhNmZhYTIyZTFjMjIxYjc3NjIzMTI1MTRlNDI4NDdhYTc2NDkyNDJkNGE4MzZkZmI1OTkyNmQxNTNhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTkzNmI0NGFmZWE4MTMyODc3NzYwNGNkYzcyMjk5OTU1NjIzNGE1NTc5NGM1Y2Y2ZDc4OTFjZGQ0NTlmZDg1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGMyZjVmZDEzN2E3NDFhNzAzOGZmZjkyNDEyNWFjZjE2Y2RkYmU4Yzg1OTI2YmI5YmJmZDlkZWIyMDU2NzYwNyJ9"
+        },
+        {
+          "resource": "repo://src/components/theme-picker/ThemePicker.tsx#L60-L66",
+          "version": "repo-lines-v1:sha256:6b311846f2c9805b0fce2c4ba7b54a1987e26d737d7dd6ad92615c2d473ebfce:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjY5NmRjNTEwOTU3NjQ0YjQ2ZDQ5OTliNjY2OGQxNDM5OTdiMDhmMTZkNDM1MGM1M2E1OTg5NmIzZTljMDYyMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWYyMTVmZDAzY2ZjMmJlZWJmODA0YTE3YWM1ZTk0Nzk1MWY3Y2QyZGMwNTYwNTIyNDk5YzYwNmZkYmNkNzE4NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGI4ZWQwMjMzY2I0Njk0Y2Y5MzdiMDRlZGM2ZTIyYTZkNjhkOTZhMjU2YzgzYjhkMTk0YTY5ZGQ2NTNkNjEwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjFkZDMxNWYwYjEzMzg2ODQ4ODk2ZjA2MDcyYmU0ZGYyOTYxOWViYmY2ZWI4MmVlMTM5MjIxNjhjMzUzMjNjMSJ9"
         }
       ]
     },
@@ -160,25 +168,29 @@
     },
     {
       "id": "claim_36a48db2ba6249c4b5197e371cdcfa50",
-      "statement": "ThemePicker is server markup: a menu button named after the current theme and a hidden menu with one menuitemradio per free theme, all five including Ocre, each swatch carrying its theme and the current mode.",
+      "statement": "ThemePicker («Apariencia») is server markup: a gear button named after the current theme and mode and a hidden dialog with a «Modo» row holding the ModeToggle switch and a menu with one menuitemradio per free theme, all five including Ocre, each swatch carrying its theme and the current mode.",
       "evidence": [
         {
-          "resource": "repo://src/components/theme-picker/ThemePicker.tsx#L23-L80",
-          "version": "repo-lines-v1:sha256:6480217aa3f2f2c82729e84d4002fe4abf0ee0f7289f1e2a248a7d0e977f60ef:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmMjE1ZmQwM2NmYzJiZWViZjgwNGExN2FjNWU5NDc5NTFmN2NkMmRjMDU2MDUyMjQ5OWM2MDZmZGJjZDcxODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5MjZhYTkxZmY3ODZmNTVlZTA2ODUwYzczY2I4N2Q3Y2Q4NmU4Zjg3MWE2OTQzZjBiNmRmMWIyY2Y1OWQ4MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3ZThmMTlkODJlYWY1YWU2MDE4ZmU4OTE5MmJlM2Y1ZmNhNzU3OTkzYTk2NzUyN2RmMzE4Y2M0YzlkMjUxZDUifQ"
+          "resource": "repo://src/components/theme-picker/ThemePicker.tsx#L15-L100",
+          "version": "repo-lines-v1:sha256:40483168396f22e51e407733133dd587ec31fb66d8a60085f9dc0589aab1c875:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0OGUyMGY1MTA2OTViZjVlOWE2ODE1OGRmODc2NmIzYWZjY2UxMjA0MDdhMTBlNGNhNzhiYmQwZjIzZDFmMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4ODVjY2NlMWJhNDQ3ZTJjZjk1MWM0MDU0NTQ2YmY0ZDhmNmRkMTU3YWMxNmFmYmI5NjJkOTY1NjVmZTNlYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://tests/unit/theme-picker.test.tsx#L17-L84",
-          "version": "repo-lines-v1:sha256:5f8048912d4067235d598cb5b0458e1e9e75d0d228ae99e5945b5aff1ae611d4:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0OWYwY2ZlMDY5OGY4YWQ1OWE3OTk2NDc5Y2I2YjA0Yjg0ODg2NzU1NzNmZTdkYzI3YjYxYmE5OTUyYTU1ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxYTBlNmUyNGEzMjdlZTQ3OGVhN2ZlMmQzZDhhZDMzNjhhN2Y3Zjg4MjM5ODA0YzIzMDJmZDllN2NkYWFmNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/unit/theme-picker.test.tsx#L16-L80",
+          "version": "repo-lines-v1:sha256:140a49b8ab56cf7ee5d58fe573eb09406daf7e20f992c945d903c7edef5d8ddd:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlZmMzMGI1YjViNWZjMzUzYTg1ODY5NjlhYTVmNTg0OTM2NzA2ZjRmODA0OTFlODVlZjZmYmEzNGYxYjYyY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZjY0ZDQ4MDI1NmRiNjhkMTYzNWUyNzQxYmRiM2FjYmM1MTM0MTIwYTA3NmEyODgzNWMxNDE3ZTA0MzM3ZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNzYzOWRjZjE4ZDFmY2VkZWZkOTAxOTBmMmE3Yjc5NDE1ZTIzMjdhYTliN2Y3MDRmYmViYmE3MDE5NDE1NjgifQ"
         }
       ]
     },
     {
       "id": "claim_a07139c231bc45dbbacab00b0b4d9572",
-      "statement": "picker-ui opens the menu on the checked theme, moves focus with the arrows, Home and End, closes on Tab, Escape or an outside click, and applies a theme by setting data-theme, the ta-theme cookie and localStorage, inside a view transition unless reduced motion is set.",
+      "statement": "picker-ui opens the popup on the checked theme, moves focus among the swatches with the four arrows, Home and End, closes when focus leaves the popup, on Escape or on an outside click, and applies a clicked theme through changeTheme, which sets data-theme, the ta-theme cookie and localStorage inside a view transition unless reduced motion is set.",
       "evidence": [
         {
-          "resource": "repo://src/components/theme-picker/picker-ui.ts#L27-L130",
-          "version": "repo-lines-v1:sha256:41626747a10d0c6d629ad3591c7eb3db6414716a5b8eca4bd7927af1dfe690d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NjQ1OTVhMDZiYjIwNGMyMzVmNDNiNDYzMmExODI3ZDIxMDMzMjE1NzFlZWQ2NTEyMzI5YTNmOTFkYjFlNjU4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjU4MGU5NjRmODNhNDczZjQzZDQ0Mzg0NjI5NDlkNjhiNTYwMGZkYTc4N2YxNjM3NDVkMDBkZTg5Y2JmMzZhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/components/theme-picker/picker-ui.ts#L55-L124",
+          "version": "repo-lines-v1:sha256:8daae828068da043a94a1e4e87cc693136f49c2e69c4c518de07fe1379cf9130:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1OTM0MDEzOTEyYmRmZTI4Yzk1Y2FhYjhjYWI4NzUwZmFjODMxNDU1MjhjYzA1MGZkYTFkNTRmNDljOGFmNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1ODllM2MyNGY4NGEyMDI2ZTQ4NTQ2ZDE5NGNhYjA1MjgxN2FhYzFhODkzYTM3OWM2YWQyZjVhNTRiMGQ5YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/theme/theme-client.ts#L1-L24",
+          "version": "repo-lines-v1:sha256:37a03423eb36ff54064325d96dfd2a002191048e8a41ed7f65c5f13a1146f892:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwODQ0NWRiMmI4MDczMDQ5ZmFiNTgzNDE5YTNmMzY2NTk3ZjE4NGViNjM0ZWY2NTFlMzNkMDQxNTJjNTcxZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -191,12 +203,12 @@
           "version": "repo-lines-v1:sha256:cb11be0a8c80d0a921303e688aa13bd3365831f0bc99e5b758d19cd345113a17:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY2ZTliZjIwMzM3NzgyOGFiOTAxNWJlZDlmZjcwYzMzZjcxZGMwMTc0ZGRmNWY5ODMzMmRhNDQ0MTM4YzE1NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWMxZTdmNDVkNmY1YTNmN2NiOGE3ZTk0YmU1YWY5MGY0YjNlMDRiNjNhODlkYTFmNTUyYWRjN2VjNzFhZWMxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjcxNDYxNzAyMWEzY2JlZjBhMmFmNTk0MDg4NDg2YjI0Zjk4MWIwM2Q3ODlhYjc4ODdlZmVlNzkzZmZiNzY3NCJ9"
         },
         {
-          "resource": "repo://src/components/mode-toggle/ModeToggle.tsx#L36-L48",
-          "version": "repo-lines-v1:sha256:0a2a9ddf59038f2609d09ec97fe22e9a2199c58ff551ebd8f4134c795bccc130:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiM2NhNzliZTUzN2I3ZGZhZTFhYTY4Y2Y0ZDM2ZDQ2NGFlNDBjZWY0NGY0OTRkOTU0NmM0YmM1ZDU2Y2E5YjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDc4YzU3M2RjMzg0M2Q2MjM0YTFiNzU0MTUyNDk1OThlZjdlYmY1Mjg5Mjk1NmY0M2ZkNzM5ODcyMGQwNGEifQ"
+          "resource": "repo://src/components/mode-toggle/ModeToggle.tsx#L39-L49",
+          "version": "repo-lines-v1:sha256:e615e8e4858eaf2f1ca31f38f60fb4ac6176991a350f96a80ffe4f41979baabb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhMzJjMjE2YmRkMWM5N2E1ZTNhZDE3MTEyYzUzYmM5YzdhZjlmNzBjNzJkYmE1NGYwY2JkOTRjYzFlMGYwMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDc4YzU3M2RjMzg0M2Q2MjM0YTFiNzU0MTUyNDk1OThlZjdlYmY1Mjg5Mjk1NmY0M2ZkNzM5ODcyMGQwNGEifQ"
         },
         {
-          "resource": "repo://src/components/mode-toggle/ModeToggle.tsx#L84-L92",
-          "version": "repo-lines-v1:sha256:6141ec42747ac4c8609a967dd172a5dfb305936667aae297297be566c91500db:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQ5MDk3NGJlZjE1N2NkZWE3Yzk0Zjk0Yzk1OTJiMDQ2MzE3ZTA2Y2I1ODNkZDQ2ZTJjMzU5N2U5NGViN2MwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQ3NWU5NGE5MDRhYzQ5YjMxNTRkNDY3MmE2NmU4NjI5Yjg2ZGFjNzRlM2UyOTM3YmU2OTI3YWUzZGExMWM1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzc2NTMyZWE3ODU4ZDc1Yjg4MWJiYTgwMjA3NDA5MjczMzA5ZTAzNDc2ZTY5MjQ5ZGIwMDQ4MzYxZTJkNDg5ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzFhMmZhYmNkYzIzNzExOGMwYmQ2ZmUxYjUzYjIzMTJhZTU2Y2JjNTBjZmZkYzY0MTcyZWFmODZlMGI4NzVlYiJ9"
+          "resource": "repo://src/components/mode-toggle/ModeToggle.tsx#L87-L99",
+          "version": "repo-lines-v1:sha256:cffd5c22f1fe36ceb17b56f8c2c0325adba82e1b5013d1d683fe89388c5b64bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmNzgxNzJkODg4OWQ2NTkwOTYwYzQ1ZWFjM2JkMjJlNTBiOWM2YWYyZjBlMWNjMjQwN2ZkMWQxYmMwNDJlMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ODllYTg2MGZhYjg1YWYzODNmNDE4MzQzMjQ0ZjE3ODMwZTI2ZjBmOTY1NzVlNzEwYjdjMTliNjgzN2QwNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5ZDFmMGVmOTM3Yjg2NjQ3ZTk3N2Q3YTQ0OGYzOGE0YzMwM2ZlZDU3NTlhNDcyYWNkYzYzMjBmY2FkNzU5MjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MDZjMzRlNDA4YWM5NzkxNDY5MzZmYTgyNzI3MjA3NGFmOWVhNTQ4ZmM2ODhiMTEwYmMxZjNiMzhhZGVlOWMifQ"
         },
         {
           "resource": "repo://src/lib/theme/theme-color.ts#L1-L24",
@@ -219,18 +231,104 @@
       "statement": "The head script also reads the home notice the visitor closed from localStorage under ta-web:notice-closed and, for a plain lowercase id, sets data-notice-closed on html before first paint, ignoring a throwing localStorage.",
       "evidence": [
         {
-          "resource": "repo://src/lib/theme/mode-script.ts#L23-L46",
-          "version": "repo-lines-v1:sha256:5200e3858e86b942135b2c7ca7c451623f00166a02fc19f9476572bd91c249e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyM2Q2MzgzYWI2MzBkZTQxZjc4ZTI0YjdmOTliNTE4NTU5OWM3MjA1OTQwY2I1ZDQ5NzVlYjJiNTM3MmI4OWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyOWYyZGNkODg0Y2I0ZGY3M2UzNzk3NjkxMzgwZWViZDg5YWE0NGVjZDY0MTE3YzdjMDQ1YjFiZDIwMDA3Y2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjYTcyYTU4NTYxMmM4NDhjMGIzMGExNjhlMjRlZWM2MGM1Y2RjYTE5NWMwYjQ0MDYxMmVkMmMyNGZlOWJmNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlODUwNjUyY2U4NTZlYzVjNTYyMjk2ZGYwOTYwZTExYzhjNGQ4YjU3MzBmODVjMzg5M2EwYjg2OWNiOGJmMWYifQ"
+          "resource": "repo://src/lib/theme/mode-script.ts#L25-L26",
+          "version": "repo-lines-v1:sha256:37453116510339ee171f0b5dc41cc70ce10662f381cbd32d57f57435ba55bc3e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzIzZDYzODNhYjYzMGRlNDFmNzhlMjRiN2Y5OWI1MTg1NTk5YzcyMDU5NDBjYjVkNDk3NWViMmI1MzcyYjg5ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjAzODgzZTkwOTJjYmQ2M2I3ODk4NzNjZDg5NTBkNWE5ODg2ZGY5NTU1ODYzOTQzNmRjNzExNmI2ZWU1ODAwOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDhlMTJmOWE3MmUzYjVmZDM2MDgzMGIyOWNiNDQzODE2MTA3ODQ5ZDhkZTIxMzcwNzRjMTMxMGZkNWJkODk5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDdkYWYxZWM2ZDdhNTY0NTAyNTcwMmQ4NzkzZGFiMjFhNDhhMjczZTkwYjdkMmM0NDAxYmRjZmU3YjZiYTJlMCJ9"
         },
         {
-          "resource": "repo://tests/unit/mode-script.test.ts#L125-L139",
+          "resource": "repo://src/lib/theme/mode-script.ts#L58-L61",
+          "version": "repo-lines-v1:sha256:682371c0f44aef0fcfc475981ac5a185bc14b53019f9aec960bf4b488b6c13d4:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDY1OTVmNGVlNWZmNjNkNTA5NTA0MTlkYzM0NDE0NTEzODUxZGM5NzM2ZmQxN2E0ZjdiZmE5MzBiMjYxYjZmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjI5ZjJkY2Q4ODRjYjRkZjczZTM3OTc2OTEzODBlZWJkODlhYTQ0ZWNkNjQxMTdjN2MwNDViMWJkMjAwMDdjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzk5OTQ3NzhjODVjYmVlNmRkMGRlMDlhZGI0NGFkMWQ3Y2FkOTcyM2M0ZTRmYTA2ODg1YmRjZmJjN2UxMTVjMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWU4NTA2NTJjZTg1NmVjNWM1NjIyOTZkZjA5NjBlMTFjOGM0ZDhiNTczMGY4NWMzODkzYTBiODY5Y2I4YmYxZiJ9"
+        },
+        {
+          "resource": "repo://tests/unit/mode-script.test.ts#L194-L208",
           "version": "repo-lines-v1:sha256:b8c2b4f9f880eef22b843919acafef5887b5126b71c93d0231a81cfeeb9e7389:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzMjQ2Njk0ZWJjODE0ZTZhYmI4ZjlmMDQzOWQ3NGI3ZjVkMmFlOTJmYjY4ZGEzYmYwZjRjMzViY2RiMmQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMGVjOWI3YWQ3YTFhZDk3MjVmNDM0YmM3ZjFlYmM3NmIwMjU3MWVjMjgyOTU2MmUxYzdjNjc1ZDhjYmM0MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b02683181e07456a86292a4d722eae00",
+      "statement": "The saved mode preference may be dark, light or system; with system the head script sets data-mode-pref=\"system\", paints the device's prefers-color-scheme (dark without matchMedia) and follows its changes while data-mode-pref still says system.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/theme/mode-script.ts#L42-L55",
+          "version": "repo-lines-v1:sha256:d99a8451b5498a92e009d375302292a6d90df74584c86316caaeea7f5ed00b0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiYjVmODFlMjgyN2JkOTA2YWI3ZDMzNWQyMDNkZjM2Nzk4ZjdiNWUwMWY0YjQzOWI2M2RiYjcyM2YzMzQ1NTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0MzQ2OWQ5NzI4Y2E3MWI5NjhjOTcyMzRmYWI2Yjk4NzA0MjA2OWY4MGUxYWExMzZkODg3N2ZmYmUyZDk5NWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhZjRhYTMyYTVmNTk5NjdhZGNhNTQ3MjkxNGVhOGQzYzA2OWY0MTc2NTc1N2QyMzM0ZTkzNTJiNjliZDNmNTgifQ"
+        },
+        {
+          "resource": "repo://src/lib/theme/theme.ts#L25-L27",
+          "version": "repo-lines-v1:sha256:24752362cc75005ee289c13ad0ea911ab463094b81d124b6890815767e2c516b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTYyMjdiNzk0ZGQ3ZGVmMGI1NmI0ZjZjZjIzNmMwOGNhMDcxYzJhMmYyNmYxZThhNTJlMmY1NTAwOGMzNjVkNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQwOGRkZjA0OWE2M2EyYTY0MGYzYjRjZWYxZjQ5NmQwZGJkZmQ4YWZhNDI1OTY3MTY2ZDY4OGExY2M4Y2M4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTFmOTI3OTc4MTgxNTUwMmRjOWM4MGM5ZDMwOWU4ZmQxYWZlNmY2YWNiNDgyNDFkY2E5N2RhMjU5ZjU1ZjcxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTY0ODE5NGM5Nzk5OTZjZTA2ZDZhM2NkY2VlOWM0MGM3ZmJiNjE4ZDc2Nzg4NTA1MDg1ZTEyZjQzZDhhZDUzMiJ9"
+        },
+        {
+          "resource": "repo://src/lib/theme/theme.ts#L45-L49",
+          "version": "repo-lines-v1:sha256:c5c3ecf2f63bb5d126b8d8a0bafe7cd7c887313457e72924ec9e96d2d0e1d788:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTVjNjgwNjM2OWE0M2Q4Mzg1YzM4N2Q5ZTE2ZmVlMjE0M2I4Zjk1MjEwMGM3ZmIyYmE2ZDc5YThmYWI3MDYzOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzMwZTVjNzUyMzQ1OTJkMzJlMzg1ZGJjMmIxMjY0N2VmYjFmMTExN2FiNTU2ZTBmZGFhODY2YzE0N2U2ZDM5YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODBjMjFhYTMyZDkxN2UwM2QyOWZlNWM4YmYzYWExZThjNTFlZWVmMTczZjI1Y2JkMzIxNTcwNWYyODRhMjY5MCJ9"
+        },
+        {
+          "resource": "repo://tests/unit/mode-script.test.ts#L103-L143",
+          "version": "repo-lines-v1:sha256:b43af0e54a740700185774419be98178fed797c5c07356a428856e41808cdd33:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1OGM4YTFiNzkwNjVkNTQyMzc4MTg0OWJmMGY2NDY4MjQxYTFiM2E4ODUxMDNlYjllNWIxOTY2ZTVhNDYwZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3N2NmOWIzYzc2N2EyMWFiZjNjNmJkMGE1MzZjN2VlMzU0NTFlMDUxMzg0MjI0NDY2YTQ2MjczNWUyMjI2OTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3NmRiN2Q2NGM0YzQ5OTFiNTAyMmMzZjk0YTlhYTNhMmQwNzc2ZDg5MzAwN2ZiZGZkZDE3ZDAyNGFmODFlMTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f32dc513748d4a7693a29cd8cc9d1048",
+      "statement": "mode-client.ts is the minimal mode code used by the header switch: applyMode removes data-mode-pref, sets data-mode and saves the mode in the cookie and localStorage, so choosing an explicit mode leaves System.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/theme/mode-client.ts#L1-L22",
+          "version": "repo-lines-v1:sha256:157da5f76061b6ba48d727c9518733815897ea142cd74a32b374964ffc58f238:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmZmNjNjI5MjQ5Y2E1ZGUxODcwMjc0ZjIyZGM2OTA3MWRiZjJlNmEwMjc2NTI4MWEyZWJlZTc1NjJlMmY5YzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_89c7145aa9674de787b3f715deac7392",
+      "statement": "mode-system.ts adds the System preference for the account's Apariencia card: applyModePreference delegates explicit modes to applyMode and, for system, sets data-mode-pref, paints the device's mode, hooks one matchMedia change listener and saves system.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/theme-picker/use-appearance.ts#L1-L14",
+          "version": "repo-lines-v1:sha256:5012822d2165f1e8047cacf16ca866018a93d83d8993cf39c6c52b0873bf1eeb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5MGIwMGVhNmQ4ZjQwY2ZmMDMzYmEzZWYzOTIyMmUwZTQ1OWM3ZTY2Y2Y2OTYxZjI5MWYxZTZkYWYzNjljZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlMGViYjQ4OWFkMDU5MjQwMGU4ZWRjNGY2MDk2ZmE2OTUzNzQyNTEyZGY1YTRlYTBlNzNjZTFjZWE0NDNhNzAifQ"
+        },
+        {
+          "resource": "repo://src/lib/theme/mode-system.ts#L1-L43",
+          "version": "repo-lines-v1:sha256:0b360e5ec6b1ba141dd768df0e819540a8dba0e2bd1adc337622c98b89472f34:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViMDM5MDI3OTY5OTdiOTE0YzMwMmM2MGU2YThlYWQ4NzNjYjhlMzIxOTdiNzQ5ZDY2N2I5N2E4MzkxMmQ0MjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/mode-system.test.ts#L31-L70",
+          "version": "repo-lines-v1:sha256:5207344ab7e28d7d5ef4b09bd5fbdfe5183c06c197eb7567883544d094d51ccb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczM2FjMGFhMmQwMjE2ZTcwNzRiNjA5NzI0NWVhNDQwNDVmNThkOTA5NTk2YTJmYThjNjIxNzA0ZmU5MDViMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzZjc5ZDcwNTliYzQyZDMzMzJiZjM2YThkNjc3YTQ1MWExZTI3M2MwMTA2NmFmZGYyZmVkYWMxMmQ4M2E1ZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmM2JkZDY4MzI5ODc0MmQ1ZTVmZmJhZDNmNWExMjUwM2E4MzA4ZDhlZDk0OTI0ZjcwOWZiOGQxZWVjNTk1MGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0925708cc77d472fb75e7ed7375b559c",
+      "statement": "Signed-in members do not see the header's «Apariencia» control: CSS hides it when the header actions contain the account button.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/site/site.css#L2130-L2133",
+          "version": "repo-lines-v1:sha256:5cf7f41d6eac822c45e2756fd6571e77ab03c527025e1702c30cf6c8e20105f5:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTRhOTE3NTNlYjVhNWY4NjhkZGNiOWFjMzc1NDI0MWQ2MTAwYTc2NjQ5NzYzNjIzNGVmMzBiZWMxMTI0OTg2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWEzNzA4YzhhMGMwY2RkNDNjNDcxY2FjZWNjYmVhZGE4ZDEyMTExMzAyYWM1MWVjOTRhYWM3YjUyZDJjMGJiMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTc2OTAwMzA3MzkxNmZkOWZiN2M0NzcwZGQ0N2Y3NjAzMzE3Y2NkOTdlMjlhN2IyZTFmYTBiOTIyNjJmOTQ1MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9f9028a221b4ea5b65b5e4194d11f61",
+      "statement": "The account's AppearanceCard offers Claro, Oscuro and Sistema plus the five themes, starting from the saved cookies, and useAppearance applies choices with applyModePreference or changeTheme while observing data-mode, data-mode-pref and data-theme so changes made elsewhere show in the card.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/cuenta/(pestanas)/page.tsx#L29-L37",
+          "version": "repo-lines-v1:sha256:7ff1b802be23ba44756bfef91e434a2acc7a640dd29839784d12afce0b2ad8c9:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzExZWYyYmNmYTEwMWE5OWMxNDE1NWExMWM3ZTliMmVlMDI3OTFhNjI3NjEyZjk3NDQ5YThlODY0OWM4YWE0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYyNjc5MzVmYzYzMzQ2NWQ4NDhiNDBhNGVkNjk2N2U3YjdhMzIzZjgxY2Q1M2MxMTBhZTIxMDI5Njg3YWExMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjkxNzg0MjU2MmQ0ZTNjN2ZjZmFhMDk3YWI4N2Q5M2NiZDFhNTI1ODU2OGQ4ODMyNDQ2ZWM2NTI4M2RjYTllNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDUxYWI0NzFlNzgxNjNmODRjYzM4OTU3MTc0MDA2ZDZjNzM5MTg4ZWUxY2RkODM4NGUzMDU1MWJkNTkzZWNmZiJ9"
+        },
+        {
+          "resource": "repo://src/components/members/perfil/AppearanceCard.tsx#L18-L60",
+          "version": "repo-lines-v1:sha256:95a85c3e40bd48ef273a216b0625c8139cbea1b38d33cfd933efc1fcbcd8b456:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhMGUzNDk0MjMyOGRkNzRiOTJlNjIzMjRlMWMwMWQ0NTU2YWM3MDIwZmI2MDAxNDI4MDljMTBhNWUxODU0MTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxZjNjMGI0OTEyZjUyOWExOWJkNzEyMTk2YmY5YTM4MWJlYzlmYjlkNGJhN2Y1MjNkZWNkOGI5YmUwNWE4ZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1NDJiN2NjNzA3NWFkMDRhMmU2NmZhNGI5M2M1OGMwMTMwMThkYWUxYzg1ZjIzNTNkZWIxNWFkYTI5MzdkZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1OTVhNzMxZDg3ZDMyZjdmMTAxY2JiMTQ3OGMzMTE3OGY5NmVkM2VhYjEwNjU2MDhhNDExNGUzNDA2ZjkwYTEifQ"
+        },
+        {
+          "resource": "repo://src/components/theme-picker/use-appearance.ts#L29-L67",
+          "version": "repo-lines-v1:sha256:f87f1aa05b0da58ca901259758b6575f636897528b28eb15893219afdc97be21:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3Njc5MGIzNTI2NmZhNDc5NWMyYTgwMDZiOGZmMjgzYTY3M2YzNzE0MThmZWFjZWRhN2QzZWMzMjNhNTVlYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/appearance-card.test.tsx#L49-L110",
+          "version": "repo-lines-v1:sha256:199867e33d7f092b73c61b1bfa0b046695fb67215bdaff327a68380a70c2fa53:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjNjNjZGZiMTIzODhiNjQ3ZjkzYTA5NDczNWE4MzI0YjczMmY5MmI4MjIxY2RlMjlmM2EzYTFiNjNjOTgxM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkZDc0MjcwZDBhYzY5NDE3MTY1YWUyNWJhMzc2ODY0ZTUyZjUyMWNiM2ZmMmM5Y2U1NWE3NTMwZWIyODc3YjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-11T11:00:37.527Z"
+    "at": "2026-12-13T11:00:31.406Z"
   }
 }

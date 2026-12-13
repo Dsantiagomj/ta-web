@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f1ee0fed88343ac5f1a7bdbb86ca89e3ee2663cdcadb5a814c6c32d9a67349f3",
+  "pageVersion": "sha256:06ce1bc839fd8b2db1422963791041e1cdfc624e62a5ae753e58a54789fc2202",
   "claims": [
     {
       "id": "claim_5e7e0562c46f41a8a82b6da8431f43d6",
@@ -27,8 +27,8 @@
       "statement": "getViewer reads the Better Auth session and the member's entitlement rows on every call and returns plan premium, lapsed when rows exist but none grants access, or free.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/viewer.ts#L24-L87",
-          "version": "repo-lines-v1:sha256:8100f34b424bdc9a7cc2a95cd9a5d3363c9966a384b6a3abed9b5bb25e7c23a2:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/members/viewer.ts#L24-L94",
+          "version": "repo-lines-v1:sha256:a470e7fb277edf85ef504ea6794fbb7de9d76fa3d1523728bea7288af3ba6dac:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -163,10 +163,20 @@
           "version": "repo-lines-v1:sha256:8a2259ea38c77a1f8f4aa2378e60316b8b0f9c6be969efda394c6c5def85d91f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmMjI4MWFhNzBmZDIyNjE1NGVkODg1MzQxOTM5MDE0ZWQ3N2M3Zjc2ODk4ZDQyMTg4ZjRiNzk4ZjIwMDBhZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyYmY5NmY4ODQzZDhhZjg3YmIwZDQ5MTM0MDZiOWNjYTRjMjg5MDVmY2QxMTA3NzE5ZjgwMzYxYTFjODIyNWMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_0a7e3f85290b4e2398c403574ac35120",
+      "statement": "getViewer reads the member row left-joined with its entitlements and treats a session whose member row no longer exists as signed out.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/viewer.ts#L68-L79",
+          "version": "repo-lines-v1:sha256:b79b0ff52f425cffc05a49e5d96af96fcfec22240b7595954d5074da0357db66:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxN2JlNTI0NjQxMjlmN2FjYmRjMGJhNzE1MWIxYThjYTI3YmI4ZjA0NWNhY2MxYjhhNWY2ZjI4M2NiMDkwYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmMzZhMjNkOWIwZjE3MDVhMmI3MGJhMDIxZTQzZDcyZDFjYzU1ZGM2MmFiZTNlYzY0NjFiZjUxNzc0NTI1NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1ZjkyYzIwY2FlZmY5OGUzNWUzMTgyMjFkNzM5M2QyZTM5ZWY4ZDdmZGRhMjQyZThhNGRkNjFiNGQwYjZlYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyMzc2ZWQ0YmQ4MmZlNGEwYWJjYjNlMmMwMzM1OTQ3ZGY3YzFkYzRkMWRlNDQyZmFkODM5Y2FjNDA0Zjk3YWIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-11T11:00:37.527Z"
+    "at": "2026-12-13T11:00:31.406Z"
   }
 }

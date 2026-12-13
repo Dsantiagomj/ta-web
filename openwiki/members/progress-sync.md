@@ -3,9 +3,6 @@ type: feature
 title: Account progress sync
 description: How checklist progress kept in the browser syncs with a member account, covering member profiles and the member_progress table, GET and POST /api/progress with server-side merging, the client queue and syncer that the header account button starts, the first-sign-in import dialog, and the flush-then-clear sign-out.
 tags: [members, progress, sync, checklists, localstorage, api]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
 sources:
   - id: openwiki-source-d4851a97f92cb581bf58f9e3
     resource: repo://src/app/(frontend)/api/progress/route.ts
@@ -15,6 +12,8 @@ sources:
     resource: repo://src/components/site/AccountButton.tsx
   - id: openwiki-source-2ea517e9d3f56474fd174fe0
     resource: repo://src/lib/checklists/progress/merge.ts
+  - id: openwiki-source-061aa56473c897f733632192
+    resource: repo://src/lib/members/auth.ts
   - id: openwiki-source-f2e464bcebd581e2e8c68943
     resource: repo://src/lib/members/profiles.ts
   - id: openwiki-source-be7025e282742e7c1dcc0033
@@ -37,7 +36,10 @@ sources:
     resource: repo://src/lib/progress-sync/sync.ts
   - id: openwiki-source-544536f9856409f78f6fe047
     resource: repo://src/lib/progress-sync/transport.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-13T11:00:31.406Z
 ---
 
 # Account progress sync
@@ -56,7 +58,7 @@ page start / tab visible ──► GET /api/progress?since= ◄── member_pro
 
 ## Server storage
 
-Progress hangs off a **profile**, not directly off the member. Every member is created with a default profile named `Principal` (see [Member accounts and sign-in](accounts-and-auth.md#instance-and-storage)), and a partial unique index allows at most one default per member. `ensureDefaultProfile` recreates it if missing and is safe under concurrent requests: the index lets one insert through and the loser reads the winner's row. `profileOf` returns a named profile only if it belongs to the member, answering the same `null` for a foreign or unknown id.
+Progress hangs off a **profile**, not directly off the member. The default profile is the member's character, created at `/cuenta/bienvenida` (see [Member screens](member-screens.md#characters)); signing up creates none. A partial unique index allows at most one default per member. When progress arrives before the member has created a character, `ensureDefaultProfile` creates a provisional default named `Principal` without class, which the character form later completes. This is safe under concurrent requests: the index lets one insert through and the loser reads the winner's row. `profileOf` returns a named profile only if it belongs to the member, answering the same `null` for a foreign or unknown id.
 
 `member_progress` has one row per `(profile, kind, key)`. `kind` is `quest`, `step`, `prereq`, `owned` or `soul`; `at` is the last write time in milliseconds and `removed` is a deletion tombstone, because the client never deletes a key outright. An index on `(profile_id, at)` serves `since` reads. Rows cascade with their profile.
 
@@ -112,6 +114,8 @@ The first time a profile signs in on a browser (the state does not name it), `st
 2. With `leftOut`, it asks whether to import the rest, discard it, or cancel the sign-out.
 3. It captures unsent marks and flushes, up to three rounds, until the queue is empty.
 4. Only with an empty queue does it stop the syncer and remove the progress, queue, state and lock keys. If the send fails for network, server or rate-limit reasons, it returns `false` and the button stays signed in. If the session had already expired (401), it signs out without clearing, so progress that exists only here is not lost.
+
+`clearLocalProgress` is the other exit: after the account is deleted it stops the syncer and removes the same keys without sending anything, because there is no account left to send to and the next person on the browser must not see the deleted account's progress (see [Member screens](member-screens.md#data-export-and-deletion)).
 
 ## Tests
 

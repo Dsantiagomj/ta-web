@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d57f6a93a80b1ff9b722d300a3c5562f4885966b77ccb7994384981f19770c5a",
+  "pageVersion": "sha256:dc84780b8e434d219b4661c322529e6038474307db113d2ff7c5c1a3e4ba7c16",
   "claims": [
     {
       "id": "claim_e023be0462824761a0a28dfb987f95df",
       "statement": "Progress is stored per member profile in member_progress, one row per profile, kind and key with a millisecond at and a removed tombstone, indexed by profile and at; each member has at most one default profile.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/schema.ts#L98-L144",
-          "version": "repo-lines-v1:sha256:2154ca6c7c8eb80d3c5f72f2d6be00fd5d39c8b021dab1ea8066b467d5bb4266:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MmUyYzM2YWIyNzc3ZWQxZTlkNTJjMmY5YTMyMDU3ODM3MTQ5YmU0YzgzN2MwN2RjMTI0MWZmY2QzZjZjZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjMzkwNzgzNmU2YmQ2Zjk2NmFkOTE2ZjA1MzVlY2VlODMzNDJiMGUyZjY4NDM5ZTZkZDdhMjA3NWJmMDMyZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0MmQ5MjIzMzU3Y2U5ODllYTI5MDAwY2Y3NjQ2YjI5OGIyMjA3NjQ2NzNjMWVjZTY4YTY2ZmY0NDYzMWI2OTEifQ"
+          "resource": "repo://src/lib/members/schema.ts#L107-L153",
+          "version": "repo-lines-v1:sha256:c291d7a738a6b2f76d4284996a50277180e5253e92bb14806a7f31da7500503f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxODAzZWNjMzkyOTRiNTc5YTc5MTIwN2UzN2U4NDIxNjZlNGQ1NTgyZDYwZGI1Nzg5ZGI4Yzg5YWQzMTU5NTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmY2RkZjJkYWU5ZTViMzQxZjRmN2YxYWIyY2U4OTAwNTQ5ZTgwZGM0NGVmMzQyODVmZmFmNTJkY2FjZDI4NGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmNzliNWQ2ZmI4MDIxNGE2OTdhN2ZhYmQzNDFjYTI4ZDMyODEyMjcyODIxZWQyYWFhYWFjMTk0OWVlM2RlYmUifQ"
         }
       ]
     },
@@ -93,8 +93,8 @@
       "statement": "AccountButton loads the progress syncer only with a session, and startProgressSync starts it once per page load.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/AccountButton.tsx#L64-L69",
-          "version": "repo-lines-v1:sha256:78a5510b21021b0f3d158e166e860818147e06d120a0b0b05e3118870811057a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzk2M2Y2ZGM1M2YzMGU3NTlmZDlkNWFhZTU5ZGRlNWZmNDNjNjdlNzdhY2Q5NGYxM2NjM2JiNGFkODQ3NTQ0MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjgzODZkMzY5Yjg1ZmExZDZlMzc1MDdiNWRiOWI1N2M5ODI0NGM3NmUyNmVkNTkzNDFhM2IxZmU2OWI2Y2QzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDZkZGIwNTNiMTJkOGQ4MTBkYTZmNzc1MWE1MjUxZGRjZjNjYzk4OGVjZTUzZjc4NTE1MzI4ZmVmZWE3ZWE3YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmM3NWJiNzUyNTI1MzcyNmI4NDA2M2E3MjI1NjFkM2QyMDNkNGRkZjgwODg4NTYwYmMxZDM3NjM2MTMwMWRlMSJ9"
+          "resource": "repo://src/components/site/AccountButton.tsx#L75-L77",
+          "version": "repo-lines-v1:sha256:7b3b48d924206f2eb1b9699ccf5058976907f842cba58f1ce0bfa12ea444ea6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTk2NmZiZmE4ODk5OGRhNzQ2NTZjNTAxOTQ5NTZjMjVmMDg0OTQ1NzY2MGMwMDlmZTYzZDFlOWZhOWRjOTMxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjgzODZkMzY5Yjg1ZmExZDZlMzc1MDdiNWRiOWI1N2M5ODI0NGM3NmUyNmVkNTkzNDFhM2IxZmU2OWI2Y2QzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmYzNDc4NDI0NGE4MTk3Mjc3ZTM2NjE4YTg2M2UyMjZjOTJjYzY5YWUyMzgxOGI5ZDFmOWQyMTRkZTE2YTkyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmM3NWJiNzUyNTI1MzcyNmI4NDA2M2E3MjI1NjFkM2QyMDNkNGRkZjgwODg4NTYwYmMxZDM3NjM2MTMwMWRlMSJ9"
         },
         {
           "resource": "repo://src/lib/progress-sync/start.ts#L1-L8",
@@ -187,8 +187,8 @@
       "statement": "Skipping the import binds the profile as declined without uploading local progress, and leaving rows out marks leftOut so sign-out asks before clearing.",
       "evidence": [
         {
-          "resource": "repo://src/components/progress-sync/openImport.tsx#L80-L103",
-          "version": "repo-lines-v1:sha256:335ba5e49b240f3eb8085961af2c097af6d3ff5d96fe136f21805b4186ffcbd4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiNTc5NGYwZTliNjQ1ZTY5MjJmNWMzMDc1NTYzODhlNTAxZWEzYjdlNDMzYjg3NzM5NTMyY2MxMzQ2NmYyMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMGE4NDI4ZjZiNTkwZTc4ZTdkYWYzNTlkNGM5ZDc1ODcyZTI5MzM5ZTllMmY0MGIzY2ZhODA4ZTU2MTMyOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1ODNkZmE4YzVhMjNiM2U3Y2NjMjk3MmUyNDFkOTRiZGIxYWY3NWE1Y2ZmM2ZkNWQ5ODdkZjc4ZDM1YWIyMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmZDM3MTFhMzg1OTU1NDg5NThhNjY4ZmNlYTJiYWExOTRlNDk2MGM1YjRjOGY0NzJiNWU3MmQwN2M2MTViNmYifQ"
+          "resource": "repo://src/components/progress-sync/openImport.tsx#L80-L108",
+          "version": "repo-lines-v1:sha256:4934dc93189e8af11e70b566f45e53878a6b44f526a08140df54d006b480a80e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZTkwYTc1MDk3ZGVkMTYxNTIxZDNjMzAzMzI3YWE0YTM3OTIzN2IzMzYxYmNlYzMxN2EwOWVhYWI5MTRlOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjMTRkYzY3ZjljZDZkNmEzNjcxODVlYWU5MGVkODlkMTNiOGYyMjMzNzc0NjliNTMzMmQ1NmQ4MDU1YTQ2NGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkOTU4ZWUxNmIxZWU0N2YzZWFkNzg5YTBkNzVmYWFjZjViYjgzMjg4NThmMjc2OWQwY2NjZTUzYmI0NzZhODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxNTFiODQwZTkyNDI3OGQyZmM5YmZiNTRlYmY4ZjhiODY1YTM2ZjU5ZDNmNzA5NmFmYTBjOTYxZjY5ZThiMzMifQ"
         }
       ]
     },
@@ -197,14 +197,38 @@
       "statement": "beforeSignOut keeps local progress when the import is pending, asks when progress was left out, flushes until the queue is empty, and only then clears progress, queue, state and lock; a failed send keeps the member signed in and an expired session signs out without clearing.",
       "evidence": [
         {
-          "resource": "repo://src/lib/progress-sync/signout.ts#L22-L90",
-          "version": "repo-lines-v1:sha256:421f2a066f73b5e152230759f0fbf9ea3d077f265db6eb73130006846f60cf91:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjYjkwMjI4ZDJmMmIwMzE2ZDI0MDU1Mzc3Nzc1YTVmNDUxNTRlNTJlMzQxZDRiM2U4ZTA5ZDgwM2I5ODE0MTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzMzM5MTJkMjNjZDIxYjlkOTRlZWYxMjMwZmRjY2Y1NGY4NjZiMTEyZjEyNDdlNGY0NGJjNzlkOThjM2VmMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/progress-sync/signout.ts#L22-L94",
+          "version": "repo-lines-v1:sha256:238b7be9b00a3c1fd6839674a011f95bcee8e53b71c0e07eb85290d0e3af7625:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjYjkwMjI4ZDJmMmIwMzE2ZDI0MDU1Mzc3Nzc1YTVmNDUxNTRlNTJlMzQxZDRiM2U4ZTA5ZDgwM2I5ODE0MTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzMzM5MTJkMjNjZDIxYjlkOTRlZWYxMjMwZmRjY2Y1NGY4NjZiMTEyZjEyNDdlNGY0NGJjNzlkOThjM2VmMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0NjMzZTk1NjUwYWI4YjE5MDFmMzBkZTNkNzk0OTk3MmNjNzdkMjMwMGMwNDJhZGUxYjAyY2QwZTIyZmIwOTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9f3cba71aaa7465ab32a3b2bf7493c0e",
+      "statement": "Signing up creates no profile; ensureDefaultProfile creates a provisional default profile without class only when progress is saved before the member creates a character.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/auth.ts#L433-L436",
+          "version": "repo-lines-v1:sha256:9bd6185c6553cb5f9dfc564c9076e259408f2f8cfe16bd4ea763ee919cff5b61:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcyYTQyOTM4MmIyZTE0NzE4ZTBlMzdiMDU3MGE4YTE3MDI5OTFmY2Q4NDk4Y2Q4NDA2MGE4YmY0ZjA1MDE3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjM4ZDMyOTQxYzliYTQ1YzNlYmNmZjBjOTI2ZDFmZDAxYWJiOWJkNDgwY2FiNzdjZmZjZmE0ZDUwZTYyNDMyOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjNjYTgxZGU4NjM5NWU1ZmIyMjBiYWExNDc1OTcxY2E1OTlkOWMzNzUyZjhlNDdmMzQ4MTNlNTcwZWYzMjQwOCJ9"
+        },
+        {
+          "resource": "repo://src/lib/members/profiles.ts#L1-L23",
+          "version": "repo-lines-v1:sha256:89e8fe414799d57daf46c090eaf226662d28682c7eacf70647bdd1b227601014:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhZTVhYjQzM2I0MjA1NDYyMGFjMDIyYTY3OTgyNjQ4OTRmNjJjNWY1YTJmNDRjOGQ4NDcyMTVkNmM1MjAyOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxODMxZmVlNGJkZTdiYzUzMmJmYzM3MTc5N2FlODk1ZTYxMWEzZjAyYTY5NzRkMTQ2NTdkODBlOGJhMmM5YjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkOTQxNDM5MWNjMzhhN2Y5YmEzODc3ZmFlMTQ5ODY1OWRmMjgxOTQ4ZWFiMzRiYmY1NTIzODBjNzkxMGQzYmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0c184f0fe32a4d14b52207bb6b7a1051",
+      "statement": "clearLocalProgress stops the syncer and removes local progress without sending it, for use after the account has been deleted.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/progress-sync/signout.ts#L95-L113",
+          "version": "repo-lines-v1:sha256:9fd5bdd1be36822b9a8763573fcb9f1b11fb2fe96b92240ba7a9890e78f07b59:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMGY3MjkzZDE1NmE2ZDEyNTI4ZGIxMjkzMzc5ZTUyYTVmODM2NzA0NDI5N2IyMjgyYjk3ZmYyYzg2MDQzOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-11T11:00:37.527Z"
+    "at": "2026-12-13T11:00:31.406Z"
   }
 }

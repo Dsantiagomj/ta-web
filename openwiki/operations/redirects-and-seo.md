@@ -98,10 +98,10 @@ sources:
     resource: repo://tests/unit/slug-redirects.test.ts
   - id: openwiki-source-bdd83d0bfa58ad00bbe25676
     resource: repo://tests/unit/stub-redirects.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-13T11:00:31.406Z
 ---
 
 # Legacy redirects, sitemap and robots.txt
@@ -226,7 +226,7 @@ Each page carries `lastModified` from its `updatedAt`. An index's date is the la
 
 ## `robots.txt`
 
-`robotsFor(env)` (`src/lib/dev-gate/robots.ts`, served by `src/app/robots.ts`) disallows everything in dev. Elsewhere it allows everything except `/admin`, adds a second rule that disallows everything for the crawlers in `BLOCKED_CRAWLERS` (AhrefsBot, Amazonbot, GPTBot, SemrushBot, Bytespider, DotBot and PetalBot: third-party SEO tools and model-training scrapers that bring no visits and cost server time; search engines are not on the list), and points at `<public origin>/sitemap.xml`. In production `siteUrl` throws without `NEXT_PUBLIC_SITE_URL` instead of announcing localhost.
+`robotsFor(env)` (`src/lib/dev-gate/robots.ts`, served by `src/app/robots.ts`) disallows everything in dev. Elsewhere it allows everything except the Payload panel (`/admin`) and the member screens (`/entrar` and `/cuenta`, see [Member screens](../members/member-screens.md)), adds a second rule that disallows everything for the crawlers in `BLOCKED_CRAWLERS` (AhrefsBot, Amazonbot, GPTBot, SemrushBot, Bytespider, DotBot and PetalBot: third-party SEO tools and model-training scrapers that bring no visits and cost server time; search engines are not on the list), and points at `<public origin>/sitemap.xml`. In production `siteUrl` throws without `NEXT_PUBLIC_SITE_URL` instead of announcing localhost.
 
 `robots.txt` only stops crawlers that read it, so the proxy also turns the others away. Its first check, before any redirect, is `isBlockedCrawler`: a user agent matching any `BLOCKED_CRAWLERS` name, ignoring case, gets an empty 403 with `Cache-Control: private, no-store` on every path, the API and static files included, except `/robots.txt`, which stays readable because it is where they are told not to come in. A request without a user agent passes, since Railway's CDN revalidates pages that way, and so do search engines and browsers. In dev the `noindex` header is added on top as usual (see [Dev environment: public, never indexed](dev-gate.md)).
 
@@ -242,7 +242,7 @@ The home page also sets its canonical URL to `/`, without the query string.
 - `tests/integration/lost-letter-slugs.test.ts`: the report without changes, hand-picked slugs not listed, a conflict with another page, a published page republished with a redirect from its old slug, a row to the old slug repointed, a never-published draft left alone, a pending draft changed, a metalogro changed without a row, `--only`, and a rerun changing nothing.
 - `tests/unit/slug-redirects.test.ts` and `tests/integration/slug-redirects.test.ts`: following chains and loops, row validation, when a save moves an address, and the hooks writing, updating and releasing rows on real publishes.
 - `tests/unit/sitemap.test.ts`: the entries (home, indexes, published pages), drafts and «En preparación» left out, no panel or API, per-page and per-index dates, no table sources, no duplicates.
-- `tests/unit/robots.test.ts`: `robotsFor` in and out of dev, the blocked crawlers' rule, the sitemap pointer and the production failure without `NEXT_PUBLIC_SITE_URL`.
+- `tests/unit/robots.test.ts`: `robotsFor` in and out of dev, the disallowed panel and member screens, the blocked crawlers' rule, the sitemap pointer and the production failure without `NEXT_PUBLIC_SITE_URL`.
 - `tests/unit/blocked-crawlers-proxy.test.ts`: `isBlockedCrawler` (case-insensitive match, search engines, browsers and requests without a user agent let through) and the proxy's uncached 403, also on the API and files, with `robots.txt` still served and nothing changed for anyone else.
 - `tests/e2e/redirecciones.spec.ts`: a hub's 301, a metalogro landing on its panel, a published stub's 301 since the cutover, a stub Torre filled as a guide waiting for its guide, the 410 page, a stub with no page (410) and one whose page is in preparation (404), `/sitemap.xml` without drafts, the panel or the API, `robots.txt` pointing at the sitemap, the home page's canonical URL, and a changed slug answering a 308 to its new address, which opens its page.
 

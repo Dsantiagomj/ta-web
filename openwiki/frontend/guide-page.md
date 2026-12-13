@@ -24,6 +24,8 @@ sources:
     resource: repo://src/app/(frontend)/vista-previa/route.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
+  - id: openwiki-source-a64a6f33d44864940b91cc8b
+    resource: repo://src/components/game/comments/CommentsSection.tsx
   - id: openwiki-source-7ba3e6f5057719fdf70c6941
     resource: repo://src/components/game/game.css
   - id: openwiki-source-14a42937e4b81401fbe9cbee
@@ -66,10 +68,10 @@ sources:
     resource: repo://tests/unit/revalidate-guides.test.ts
   - id: openwiki-source-8ee204bac961797c52d4814a
     resource: repo://tests/unit/shot-coordinates.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-13T11:00:31.406Z
 ---
 
 # Public quest guide page
@@ -91,7 +93,8 @@ GET /vista-previa/<slug>          same SlugContent with previewSource (force-dyn
                  findGuideAchievement    its achievement page: breadcrumb, "Misión 2 de 3"
        ├─ guideBreadcrumb / questHeaderProps / guideContent / guideStart /
        │  nextQuestCard / guideSeo                       src/lib/guides/, src/lib/achievements/ (pure)
-       └─ Breadcrumb, QuestHeader, GuideBody, GuideSteps, NextQuestCard, PageEnhancements
+       └─ Breadcrumb, QuestHeader, GuideBody, GuideSteps, NextQuestCard,
+          CommentsSection, PageEnhancements
 ```
 
 ## Loading the guide
@@ -167,6 +170,10 @@ The "Pasos" side list and its current-step tracking were removed with the v5 sin
 
 `nextQuestCard(quest, guide)` builds the card at the end of the guide from `findNextQuest`, only when the next quest has a published guide. It carries the guide's title and link, the quest's minimum level, the first start position with an NPC name and its coordinates, and the first image of the next guide's body in reading order as art (an image block or an image inside a text or callout, inside steps too). What is missing is left out.
 
+### Comments
+
+After the article, inside `<main>`, `QuestGuideView` renders `CommentsSection` (`src/components/game/comments/`) with the guide's Payload id. The page stays ISR: the section holds only the «Comentarios» heading, a sentence and an empty mount (`data-comments="<guide id>"`) whose minimum height keeps the page from moving when the comments arrive. `PageEnhancements` loads the comments island with `import()` when the reader gets near, and the island asks `/api/comentarios` for them. With member accounts off the section is not rendered at all (the API would answer 404); in the closed beta it is rendered `hidden`, and only a signed-in member's browser reveals it (see [Quest comments](../members/quest-comments.md) and [Design system components](design-system-components.md#the-client-island-pageenhancements)).
+
 ### Metadata
 
 `slugMetadata` (`slug-page.tsx`) uses `guideSeo`: the guide's `seo.metaTitle` and `seo.metaDescription`, or, when empty, the same templates the autofill uses (title, level and XP). It sets the canonical URL to `/<slug>` and Open Graph (`article`, site name, `es_ES`) with the guide's own share card, `/<slug>/og`, drawn with its title over its zone background, and a `summary_large_image` Twitter card. A preview adds `robots: noindex, nofollow`. The page also renders an Article JSON-LD with the card, the guide's creation date and its content date (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
@@ -198,6 +205,7 @@ There is no draft mode and no exit route: leaving the preview is just opening th
 - [Guide body blocks](../cms/blocks.md)
 - [Collections and access](../cms/collections.md)
 - [Design system components](design-system-components.md)
+- [Quest comments](../members/quest-comments.md)
 - [Achievement page](../achievements/achievement-page.md)
 - [DofusDB game data refresh](../data/dofusdb-refresh.md)
 - [Request pipeline](../architecture/request-pipeline.md)
