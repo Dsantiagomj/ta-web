@@ -12,12 +12,13 @@ export default async function PersonajePage() {
   const account = await requireMember('/cuenta/personaje')
   const [profile] = account.profiles
   return (
-    <div className="mb-panel">
+    // template.tsx ya envuelve cada pestaña en su .mb-panel (y su animación de entrada).
+    <>
       <h2 className="mb-h2">{s.title}</h2>
       <p className="mb-lead">
         {s.lead} {s.later}
       </p>
       <PersonajeCard initial={profile ?? null} />
-    </div>
+    </>
   )
 }
