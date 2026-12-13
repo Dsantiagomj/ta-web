@@ -62,7 +62,7 @@
     font-size: 0.875rem;
 
     &.is-error {
-      color: var(--theme-error-500);
+      color: var(--theme-error-750);
     }
 
     &:focus {
@@ -147,13 +147,10 @@
     padding: 1px 8px;
     border-radius: 999px;
     background: var(--theme-elevation-100);
-    color: var(--ta-muted);
+    // 750 y no 500: el rojo medio no llega a 4.5:1 sobre el gris (la escala se invierte en oscuro).
+    color: var(--theme-error-750);
     font-size: 0.75rem;
     font-weight: 500;
-  }
-
-  &__flags {
-    color: var(--theme-error-500);
   }
 
   &__where {
@@ -177,7 +174,7 @@
   }
 
   &__danger {
-    color: var(--theme-error-500);
+    color: var(--theme-error-750);
   }
 
   &__pages {
