@@ -112,10 +112,12 @@ function CommentMenu({
       []),
   ]
 
-  // Sincroniza con el DOM: lleva el foco al menú abierto y lo cierra al pulsar fuera.
+  // Sincroniza con el DOM: lleva el foco al menú abierto, lo deja entero a la vista (cerca del
+  // borde de abajo, el foco solo traía la primera opción) y lo cierra al pulsar fuera.
   useEffect(() => {
     if (!open) return
-    items()[0]?.focus()
+    items()[0]?.focus({ preventScroll: true })
+    root.current?.querySelector('[role="menu"]')?.scrollIntoView({ block: 'nearest' })
     const away = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) setOpen(false)
     }

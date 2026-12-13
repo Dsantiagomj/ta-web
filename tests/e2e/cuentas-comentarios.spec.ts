@@ -146,6 +146,53 @@ test.describe('comentarios en la guía', () => {
     await context.close()
   })
 
+  test('el menú abierto queda por encima del botón flotante de Ko-fi', async ({
+    playwright,
+    browser,
+  }) => {
+    // Revisión del CI de la 1.15: con el menú cerca del borde de abajo, el Ko-fi flotante
+    // tapaba «Editar» y «Borrar» y no se podían pulsar.
+    const { context, page } = await signedInBrowser(playwright, browser)
+    await open(page)
+    const text = unique('Encima del Ko-fi')
+    await section(page).getByLabel('Tu comentario').fill(text)
+    await section(page).getByRole('button', { name: 'Publicar' }).click()
+    const mine = entryOf(page, text)
+    await expect(mine).toBeVisible()
+    const kofi = page.locator('.kofi-fab')
+    await expect(kofi).toBeVisible()
+
+    // Con el menú abierto, la página se mueve hasta dejar «Editar» sobre el flotante.
+    await menuOf(mine).click()
+    const edit = page.getByRole('menuitem', { name: 'Editar' })
+    await expect(edit).toBeFocused()
+    // El foco mueve la página con scroll suave: se espera a que pare antes de medir.
+    await expect
+      .poll(async () => {
+        const before = await page.evaluate(() => scrollY)
+        await page.waitForTimeout(100)
+        return before === (await page.evaluate(() => scrollY))
+      })
+      .toBe(true)
+    const fab = (await kofi.boundingBox())!
+    const start = (await edit.boundingBox())!
+    await page.evaluate(
+      (dy) => window.scrollBy({ top: dy, behavior: 'instant' }),
+      start.y + start.height / 2 - (fab.y + fab.height / 2),
+    )
+    await expect(edit).toBeFocused()
+    const item = (await edit.boundingBox())!
+    const under = (await kofi.boundingBox())!
+    const overlaps =
+      item.y < under.y + under.height &&
+      item.y + item.height > under.y &&
+      item.x < under.x + under.width &&
+      item.x + item.width > under.x
+    expect(overlaps, 'la prueba necesita el menú sobre el Ko-fi').toBe(true)
+    await expect.poll(() => hitsItself(edit)).toBe(true)
+    await context.close()
+  })
+
   test('otro miembro reporta un comentario y queda «Ya lo reportaste»', async ({
     playwright,
     browser,

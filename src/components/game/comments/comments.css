@@ -254,10 +254,12 @@
 }
 
 /* La animación de entrada deja cada fila como contexto de apilamiento: la del menú abierto
-   sube por encima de las de abajo, que si no taparían la lista. */
+   sube por encima de las de abajo, que si no taparían la lista, y del Ko-fi flotante
+   (--z-float), que tapaba «Editar» y «Borrar» cerca del borde de abajo. Queda bajo la
+   cabecera (--z-header). */
 .cmt:has(.cmt-menu[data-open]) {
   position: relative;
-  z-index: 1;
+  z-index: calc(var(--z-float) + 1);
 }
 
 .cmt__in {
@@ -360,9 +362,11 @@
   height: 1.125rem;
 }
 
-/* Cerrado sigue ahí, con visibility: hidden: se ve salir y no recibe foco ni lectura. */
+/* Cerrado sigue ahí, con visibility: hidden: se ve salir y no recibe foco ni lectura. Al
+   abrirse se trae entero a la vista, con aire hasta el borde (scroll-margin). */
 .cmt-menu__list {
   position: absolute;
+  scroll-margin-block: 1rem;
   top: calc(100% + 0.25rem);
   right: 0;
   z-index: 5;
