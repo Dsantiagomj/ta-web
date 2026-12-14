@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   ADSENSE_PUBLISHER,
@@ -36,13 +36,18 @@ describe('adsEnabled', () => {
 })
 
 describe('servesAds', () => {
-  it.each(['/', '/seis-pies-bajo-tierra', '/guias-dofus', '/entrar', '/cuenta', '/administrar'])(
+  it.each(['/', '/seis-pies-bajo-tierra', '/guias-dofus', '/entrarte', '/administrar'])(
     '%s sí',
     (path) => expect(servesAds(path)).toBe(true),
   )
 
   it.each(['/admin', '/admin/', '/admin/collections/guide-pages'])('%s (el panel) no', (path) =>
     expect(servesAds(path)).toBe(false),
+  )
+
+  it.each(['/entrar', '/entrar/recuperar', '/cuenta', '/cuenta/privacidad', '/Cuenta'])(
+    '%s no: las pantallas de la cuenta, con contraseñas y la sesión, no llevan scripts de terceros',
+    (path) => expect(servesAds(path)).toBe(false),
   )
 
   it.each(['/%61dmin', '/Admin/x', '//admin', '/admin%2Fx', '/%2561dmin', '/%E0%A4%A'])(
@@ -59,17 +64,25 @@ describe('ads.txt', () => {
   })
 })
 
-type Script = { src: string; async: boolean; crossOrigin?: string }
+type Script = {
+  src: string
+  async: boolean
+  crossOrigin?: string
+  onload?: () => void
+}
 type Anchor = { top: number; bottom: number; height: number }
 
-// Ejecuta el script inline en un navegador falso: fetch, el evento load, el <head>, el
-// MutationObserver y requestAnimationFrame son nuestros.
+// Ejecuta el script inline en un navegador falso: fetch, la dirección, el evento load, el
+// <head>, el MutationObserver y requestAnimationFrame son nuestros; los temporizadores, los
+// falsos de Vitest.
 function browser({
   members = true,
   me = { signedIn: false } as unknown,
   meFails = false,
+  meHangs = false,
   framed = false,
   complete = false,
+  path = '/seis-pies-bajo-tierra',
 } = {}) {
   const requests: string[] = []
   const scripts: Script[] = []
@@ -81,6 +94,8 @@ function browser({
 
   const window: Record<string, unknown> = {
     innerHeight: 800,
+    location: { pathname: path },
+    setTimeout: (callback: () => void, ms: number) => setTimeout(callback, ms),
     addEventListener: (type: string, listener: () => void) => {
       ;(listeners[type] ??= []).push(listener)
     },
@@ -104,16 +119,19 @@ function browser({
   }
   const fetch = (url: string) => {
     requests.push(url)
+    if (meHangs) return new Promise<Response>(() => {})
     if (meFails) return Promise.reject(new TypeError('Failed to fetch'))
     return Promise.resolve(new Response(JSON.stringify(me), { status: 200 }))
   }
 
   new Function('window', 'document', 'fetch', adsScript({ members }))(window, document, fetch)
 
-  const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
+  const settle = () => vi.advanceTimersByTimeAsync(0)
+  const sources = () => scripts.map((script) => script.src)
   return {
     requests,
     scripts,
+    sources,
     window,
     anchors,
     properties,
@@ -122,6 +140,13 @@ function browser({
       await settle()
     },
     settle,
+    wait: (ms: number) => vi.advanceTimersByTimeAsync(ms),
+    // AdSense termina de cargar: su CMP pone la API TCF (o no, fuera de Europa).
+    async adsenseLoaded({ tcf = true } = {}) {
+      if (tcf) window.__tcfapi = () => {}
+      scripts.find((script) => script.src === ADSENSE_SCRIPT)?.onload?.()
+      await settle()
+    },
     // Una mutación de la página y el fotograma siguiente.
     mutate() {
       mutate?.()
@@ -130,35 +155,86 @@ function browser({
   }
 }
 
-const BOTH = [
-  { async: true, src: ADSENSE_SCRIPT, crossOrigin: 'anonymous' },
-  { async: true, src: FLOWER_ADS_SCRIPT },
-]
+beforeEach(() => {
+  vi.useFakeTimers()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 describe('adsScript', () => {
-  it('a un visitante sin sesión le carga AdSense (con crossorigin) y luego flower-ads', async () => {
+  it('a un visitante sin sesión le carga AdSense (con crossorigin) y, cuando carga, flower-ads', async () => {
     const page = browser()
     await page.load()
     expect(page.requests).toEqual(['/api/me'])
-    expect(page.scripts).toEqual(BOTH)
+    expect(page.scripts).toEqual([
+      expect.objectContaining({ async: true, src: ADSENSE_SCRIPT, crossOrigin: 'anonymous' }),
+    ])
+    await page.adsenseLoaded()
+    expect(page.scripts[1]).toEqual({ async: true, src: FLOWER_ADS_SCRIPT })
+    expect(page.scripts).toHaveLength(2)
+  })
+
+  it('flower-ads espera a la API de consentimiento (TCF) de AdSense', async () => {
+    const page = browser()
+    await page.load()
+    await page.adsenseLoaded({ tcf: false })
+    await page.wait(1000)
+    expect(page.sources()).toEqual([ADSENSE_SCRIPT])
+    page.window.__tcfapi = () => {}
+    await page.wait(100)
+    expect(page.sources()).toEqual([ADSENSE_SCRIPT, FLOWER_ADS_SCRIPT])
+  })
+
+  it('sin API TCF (fuera de Europa) flower-ads carga a los 3 s', async () => {
+    const page = browser()
+    await page.load()
+    await page.adsenseLoaded({ tcf: false })
+    await page.wait(2900)
+    expect(page.sources()).toEqual([ADSENSE_SCRIPT])
+    await page.wait(200)
+    expect(page.sources()).toEqual([ADSENSE_SCRIPT, FLOWER_ADS_SCRIPT])
+  })
+
+  it('si AdSense no carga (bloqueado), tampoco flower-ads: nunca sin el banner de consentimiento', async () => {
+    const page = browser()
+    await page.load()
+    await page.wait(10_000)
+    expect(page.sources()).toEqual([ADSENSE_SCRIPT])
   })
 
   it('a un miembro sin premium también', async () => {
     const page = browser({ me: { signedIn: true, name: 'Torre', premium: false } })
     await page.load()
-    expect(page.scripts).toEqual(BOTH)
+    await page.adsenseLoaded()
+    expect(page.sources()).toEqual([ADSENSE_SCRIPT, FLOWER_ADS_SCRIPT])
   })
 
   it('a un miembro premium no le carga ninguno', async () => {
     const page = browser({ me: { signedIn: true, name: 'Torre', premium: true } })
     await page.load()
+    await page.wait(10_000)
     expect(page.scripts).toEqual([])
   })
 
   it('si /api/me falla, anuncios: no se sabe que sea premium', async () => {
     const page = browser({ meFails: true })
     await page.load()
-    expect(page.scripts).toEqual(BOTH)
+    expect(page.sources()).toEqual([ADSENSE_SCRIPT])
+  })
+
+  it('si /api/me no responde, anuncios a los 3 s; el botón de cuenta sigue esperando su respuesta', async () => {
+    const page = browser({ meHangs: true })
+    await page.load()
+    await page.wait(2900)
+    expect(page.scripts).toEqual([])
+    await page.wait(200)
+    expect(page.sources()).toEqual([ADSENSE_SCRIPT])
+    let answered = false
+    void (page.window[SHARED_ME_KEY] as Promise<unknown>).then(() => (answered = true))
+    await page.settle()
+    expect(answered).toBe(false)
   })
 
   it('espera al evento load', async () => {
@@ -166,13 +242,13 @@ describe('adsScript', () => {
     await page.settle()
     expect(page.scripts).toEqual([])
     await page.load()
-    expect(page.scripts).toHaveLength(2)
+    expect(page.sources()).toEqual([ADSENSE_SCRIPT])
   })
 
   it('si la página ya cargó, no espera', async () => {
     const page = browser({ complete: true })
     await page.settle()
-    expect(page.scripts).toEqual(BOTH)
+    expect(page.sources()).toEqual([ADSENSE_SCRIPT])
   })
 
   it('con las cuentas apagadas no pide /api/me y carga los anuncios', async () => {
@@ -180,7 +256,7 @@ describe('adsScript', () => {
     await page.load()
     expect(page.requests).toEqual([])
     expect(page.window[SHARED_ME_KEY]).toBeUndefined()
-    expect(page.scripts).toEqual(BOTH)
+    expect(page.sources()).toEqual([ADSENSE_SCRIPT])
   })
 
   it('deja la petición a /api/me para el botón de cuenta, ya leída', async () => {
@@ -200,6 +276,17 @@ describe('adsScript', () => {
     // El botón de cuenta del marco sigue teniendo su petición.
     expect(page.requests).toEqual(['/api/me'])
   })
+
+  it.each(['/entrar', '/entrar/recuperar', '/cuenta', '/Cuenta/privacidad', '/admin/login'])(
+    'en %s no carga anuncios, pero el botón de cuenta tiene su petición',
+    async (path) => {
+      const page = browser({ path })
+      await page.load()
+      await page.wait(10_000)
+      expect(page.scripts).toEqual([])
+      expect(page.requests).toEqual(['/api/me'])
+    },
+  )
 
   it('con un anuncio fijo abajo, --ads-bottom es su alto; al cerrarlo, 0', async () => {
     const page = browser()

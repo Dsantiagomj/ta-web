@@ -22,11 +22,24 @@ export function adsEnabled(env: Env): boolean {
 }
 
 /**
- * Si un documento de esta ruta puede llevar anuncios. El panel de Payload nunca: su CSP sigue
- * cerrada a terceros. Falla cerrado: la ruta del proxy llega sin decodificar, así que se
- * decodifica una vez, en minúsculas y sin barras repetidas, antes de compararla; una ruta que no
- * se decodifica, o que sigue llevando «%» (codificada dos veces), no lleva anuncios. Ninguna
- * página pública tiene «%» en su dirección.
+ * Las rutas que nunca llevan anuncios ni la CSP abierta: el panel de Payload, y las pantallas de
+ * la cuenta (entrar, registrarse, recuperar la contraseña, Mi cuenta), donde se escriben
+ * contraseñas y la sesión del miembro está en juego. Un script de terceros ahí podría leer lo
+ * que se escribe o llamar a /api/me y /api/progress con la sesión.
+ */
+export const NO_ADS_PATHS = ['/admin', '/entrar', '/cuenta'] as const
+
+/** Cuánto espera el script a /api/me antes de dar al visitante por no premium. */
+export const ME_TIMEOUT_MS = 3000
+
+/** Cuánto espera flower-ads a la API de consentimiento (TCF) de AdSense antes de cargar. */
+export const TCF_WAIT_MS = 3000
+
+/**
+ * Si un documento de esta ruta puede llevar anuncios (NO_ADS_PATHS no). Falla cerrado: la ruta
+ * del proxy llega sin decodificar, así que se decodifica una vez, en minúsculas y sin barras
+ * repetidas, antes de compararla; una ruta que no se decodifica, o que sigue llevando «%»
+ * (codificada dos veces), no lleva anuncios. Ninguna página pública tiene «%» en su dirección.
  */
 export function servesAds(pathname: string): boolean {
   let path: string
@@ -37,7 +50,7 @@ export function servesAds(pathname: string): boolean {
   }
   if (path.includes('%')) return false
   path = path.toLowerCase().replace(/\/{2,}/g, '/')
-  return path !== '/admin' && !path.startsWith('/admin/')
+  return !NO_ADS_PATHS.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))
 }
 
 /**
@@ -47,11 +60,17 @@ export function servesAds(pathname: string): boolean {
  * al botón de cuenta de la cabecera (`window.__taMe`, que lee AccountSlot): la página sigue
  * haciendo una sola llamada. Con las cuentas apagadas no hay /api/me: anuncios para todos.
  *
+ * - Si /api/me falla o tarda más de ME_TIMEOUT_MS, anuncios: no se sabe que sea premium. El
+ *   botón de cuenta sigue esperando su respuesta.
  * - Espera al evento `load`: los anuncios no compiten con el primer pintado, la imagen del LCP
  *   ni la hidratación (los anuncios automáticos insertan nodos en la página).
- * - AdSense va primero: su banner de consentimiento (Privacidad y mensajes, una CMP certificada
- *   por Google) expone la API IAB TCF que lee Seedtag.
- * - Dentro de un marco no: la vista previa en vivo del panel enmarca la web.
+ * - flower-ads (Seedtag) carga cuando AdSense ya cargó y su banner de consentimiento
+ *   (Privacidad y mensajes, una CMP certificada por Google) expone la API IAB TCF
+ *   (`__tcfapi`), o a los TCF_WAIT_MS si no aparece (fuera de Europa no hay mensaje). Si AdSense
+ *   no carga, flower-ads tampoco: nunca sin el banner.
+ * - Ni en un marco (la vista previa en vivo del panel enmarca la web) ni en NO_ADS_PATHS. Una
+ *   navegación dentro de la web no recarga el documento: quien llega a /cuenta desde una guía
+ *   sigue con los scripts que ya cargó esa página.
  * - Escribe `--ads-bottom` en <html> con el alto del anuncio fijo pegado al borde de abajo de
  *   la pantalla, para que el Ko-fi flotante suba por encima (site.css).
  */
@@ -61,6 +80,9 @@ export function adsScript({ members }: { members: boolean }): string {
     g: ADSENSE_SCRIPT,
     f: FLOWER_ADS_SCRIPT,
     k: SHARED_ME_KEY,
+    x: NO_ADS_PATHS,
+    t: ME_TIMEOUT_MS,
+    w: TCF_WAIT_MS,
   }).replace(/</g, '\\u003c')
-  return `(function(c){var w=window,d=document,h=d.documentElement,me=null;if(c.m){me=fetch('/api/me',{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});w[c.k]=me}if(w.top!==w)return;function add(s,x){var e=d.createElement('script');e.async=true;e.src=s;if(x)e.crossOrigin='anonymous';d.head.appendChild(e)}function watch(){var t=0,last='';function measure(){t=0;var b=0,v=w.innerHeight,l=d.querySelectorAll('ins.adsbygoogle[data-anchor-status]');for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.height>0&&r.top>v/2&&r.bottom>=v-1)b=Math.max(b,Math.ceil(v-r.top))}var p=b+'px';if(p!==last){last=p;h.style.setProperty('--ads-bottom',p)}}function queue(){if(!t)t=w.requestAnimationFrame(measure)}new w.MutationObserver(queue).observe(h,{subtree:true,childList:true,attributes:true,attributeFilter:['style','data-anchor-status']});w.addEventListener('resize',queue)}var loaded=new Promise(function(r){if(d.readyState==='complete')r();else w.addEventListener('load',function(){r()})});Promise.all([me,loaded]).then(function(v){if(v[0]&&v[0].premium===true)return;add(c.g,1);add(c.f,0);watch()})})(${config});`
+  return `(function(c){var w=window,d=document,h=d.documentElement,me=null;if(c.m){me=fetch('/api/me',{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});w[c.k]=me}if(w.top!==w)return;var p=w.location.pathname.toLowerCase();for(var i=0;i<c.x.length;i++){if(p===c.x[i]||p.indexOf(c.x[i]+'/')===0)return}function add(s,x,done){var e=d.createElement('script');e.async=true;e.src=s;if(x)e.crossOrigin='anonymous';if(done)e.onload=done;d.head.appendChild(e)}function flower(){var waited=0;(function check(){if(typeof w.__tcfapi==='function'||waited>=c.w)add(c.f,0);else{waited+=100;w.setTimeout(check,100)}})()}function watch(){var t=0,last='';function measure(){t=0;var b=0,v=w.innerHeight,l=d.querySelectorAll('ins.adsbygoogle[data-anchor-status]');for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.height>0&&r.top>v/2&&r.bottom>=v-1)b=Math.max(b,Math.ceil(v-r.top))}var q=b+'px';if(q!==last){last=q;h.style.setProperty('--ads-bottom',q)}}function queue(){if(!t)t=w.requestAnimationFrame(measure)}new w.MutationObserver(queue).observe(h,{subtree:true,childList:true,attributes:true,attributeFilter:['style','data-anchor-status']});w.addEventListener('resize',queue)}var answer=me&&Promise.race([me,new Promise(function(r){w.setTimeout(function(){r(null)},c.t)})]);var loaded=new Promise(function(r){if(d.readyState==='complete')r();else w.addEventListener('load',function(){r()})});Promise.all([answer,loaded]).then(function(v){if(v[0]&&v[0].premium===true)return;add(c.g,1,flower);watch()})})(${config});`
 }

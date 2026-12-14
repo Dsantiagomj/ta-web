@@ -92,13 +92,15 @@ function sentryReportUri(env: Env): string | undefined {
  * - style-src con 'unsafe-inline': Next, Payload y los componentes escriben `style="…"`.
  * - El traductor de Chrome: sus imágenes (translate.google.com, www.gstatic.com) y sus
  *   estilos (www.gstatic.com) en la página de quien la traduce.
- * - Los anuncios (src/lib/ads/ads.ts), con ADS_ENABLED=1 y fuera del panel (`servesAds`):
- *   `https:` en script-src, img-src, connect-src y frame-src. AdSense no admite una lista de
+ * - Los anuncios (src/lib/ads/ads.ts), con ADS_ENABLED=1 y fuera del panel y de las pantallas
+ *   de la cuenta (`servesAds`): `https:` en script-src, style-src, img-src, font-src,
+ *   connect-src y frame-src (el banner de consentimiento y los anuncios traen sus estilos y
+ *   fuentes). AdSense no admite una lista de
  *   orígenes, porque los dominios de sus anuncios cambian sin aviso
  *   (support.google.com/adsense/answer/16283098), y flower-ads carga Seedtag, que trae a sus
  *   propios compradores. Solo esquemas https: nada de http:, y el resto de directivas
- *   (object-src, base-uri, form-action, frame-ancestors) siguen igual. El panel nunca los
- *   tiene: su política sigue cerrada a terceros.
+ *   (object-src, base-uri, form-action, frame-ancestors) siguen igual. El panel, /entrar y
+ *   /cuenta nunca los tienen: su política sigue cerrada a terceros.
  */
 // Los iconos de objetos que el buscador del panel enseña antes de guardarlos en Media
 // (src/lib/dofusdb/game-images.ts).
@@ -148,7 +150,7 @@ export function contentSecurityPolicy(env: Env, pathname = ''): string {
         ...ads,
       ],
     ],
-    ['style-src', [SELF, "'unsafe-inline'", TRANSLATE_STYLES]],
+    ['style-src', [SELF, "'unsafe-inline'", TRANSLATE_STYLES, ...ads]],
     [
       'img-src',
       [
@@ -162,7 +164,7 @@ export function contentSecurityPolicy(env: Env, pathname = ''): string {
         ...ads,
       ],
     ],
-    ['font-src', [SELF]],
+    ['font-src', [SELF, ...ads]],
     [
       'connect-src',
       [
