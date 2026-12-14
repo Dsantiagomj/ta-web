@@ -5,6 +5,7 @@ import { AuthFrame } from '@/components/members/entrar/AuthFrame'
 import { SignUpForm } from '@/components/members/entrar/SignUpForm'
 import {
   configuredProviders,
+  emailSignUpOpenNow,
   isBeta,
   parseNext,
   turnstileSiteKey,
@@ -25,7 +26,10 @@ export default async function RegistroPage({
 }) {
   const { next, hasNext, raw } = parseNext((await searchParams).next)
   await redirectIfSignedIn(raw)
-  const { privacyHref, termsHref } = signUpLegalLinks(await loadPageNav())
+  const [{ privacyHref, termsHref }, open] = await Promise.all([
+    loadPageNav().then(signUpLegalLinks),
+    emailSignUpOpenNow(process.env),
+  ])
   return (
     <AuthFrame art="signUp">
       <SignUpForm
@@ -36,6 +40,7 @@ export default async function RegistroPage({
         beta={isBeta(process.env)}
         privacyHref={privacyHref}
         termsHref={termsHref}
+        emailClosed={!open}
       />
     </AuthFrame>
   )

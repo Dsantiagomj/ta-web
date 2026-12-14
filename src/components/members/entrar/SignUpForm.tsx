@@ -25,6 +25,8 @@ interface SignUpFormProps {
   beta: boolean
   privacyHref: string
   termsHref: string | null
+  /** El tope diario de registros con correo ya se alcanzó (sign-up-cap.ts): sin formulario. */
+  emailClosed?: boolean
 }
 
 type Errors = { email?: string; password?: string; terms?: string }
@@ -37,6 +39,7 @@ export function SignUpForm({
   beta,
   privacyHref,
   termsHref,
+  emailClosed = false,
 }: SignUpFormProps) {
   const router = useRouter()
   const form = useRef<HTMLFormElement>(null)
@@ -106,61 +109,65 @@ export function SignUpForm({
         <p className="mb-lead">{s.signUp.lead}</p>
       </header>
       {beta ? <StatusNote>{s.betaNotice}</StatusNote> : null}
+      {emailClosed ? <ClosedNote providers={providers} /> : null}
       <Providers
         providers={providers}
         next={next}
         privacyHref={privacyHref}
         termsHref={termsHref}
         onStart={(provider) => track('signup_start', { method: provider })}
+        divider={!emailClosed}
       />
-      <form ref={form} className="mb-form" noValidate onSubmit={(event) => void submit(event)}>
-        {failure ? <FormAlert message={failure} /> : null}
-        <Field
-          id="registro-email"
-          label={s.email}
-          name="email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          placeholder={s.emailPlaceholder}
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          error={errors.email}
-        />
-        <PasswordField
-          id="registro-password"
-          label={s.password}
-          name="password"
-          autoComplete="new-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          error={errors.password}
-          rule
-        />
-        <div className="mb-field">
-          <SignUpConsent
-            privacyHref={privacyHref}
-            termsHref={termsHref}
-            checked={accepted}
-            onChange={setAccepted}
-            error={errors.terms}
+      {emailClosed ? null : (
+        <form ref={form} className="mb-form" noValidate onSubmit={(event) => void submit(event)}>
+          {failure ? <FormAlert message={failure} /> : null}
+          <Field
+            id="registro-email"
+            label={s.email}
+            name="email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            placeholder={s.emailPlaceholder}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            error={errors.email}
           />
-        </div>
-        {captcha.widget}
-        {checking ? (
-          <p className="mb-field__hint" role="status">
-            {s.checkingHuman}
-          </p>
-        ) : null}
-        <button
-          type="submit"
-          className="mb-btn mb-btn--primary mb-btn--block"
-          disabled={pending}
-          aria-busy={pending}
-        >
-          {pending ? s.signUp.pending : s.signUp.submit}
-        </button>
-      </form>
+          <PasswordField
+            id="registro-password"
+            label={s.password}
+            name="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            error={errors.password}
+            rule
+          />
+          <div className="mb-field">
+            <SignUpConsent
+              privacyHref={privacyHref}
+              termsHref={termsHref}
+              checked={accepted}
+              onChange={setAccepted}
+              error={errors.terms}
+            />
+          </div>
+          {captcha.widget}
+          {checking ? (
+            <p className="mb-field__hint" role="status">
+              {s.checkingHuman}
+            </p>
+          ) : null}
+          <button
+            type="submit"
+            className="mb-btn mb-btn--primary mb-btn--block"
+            disabled={pending}
+            aria-busy={pending}
+          >
+            {pending ? s.signUp.pending : s.signUp.submit}
+          </button>
+        </form>
+      )}
       <p className="mb-alt">
         {s.signUp.haveAccount}{' '}
         <Link className="mb-link" href={withNext(ENTRAR.signIn, carried)}>
@@ -168,5 +175,18 @@ export function SignUpForm({
         </Link>
       </p>
     </>
+  )
+}
+
+const PROVIDER_NAMES: Record<Provider, string> = { google: 'Google', discord: 'Discord' }
+
+/** El aviso del registro cerrado por hoy: recomienda los proveedores que hay, o volver mañana. */
+function ClosedNote({ providers }: { providers: readonly Provider[] }) {
+  const c = s.signUp.closed
+  const names = providers.map((provider) => PROVIDER_NAMES[provider]).join(' o ')
+  return (
+    <StatusNote>
+      <strong>{c.lead}</strong> {names ? c.recommend(names) : c.tomorrow}
+    </StatusNote>
   )
 }

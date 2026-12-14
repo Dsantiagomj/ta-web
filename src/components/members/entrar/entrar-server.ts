@@ -4,6 +4,7 @@
 // al compilar): la clave de cada entorno es la de su proceso, no la del build.
 import { safeNextPath } from '@/lib/members/client/next-path'
 import { membersMode } from '@/lib/members/flags'
+import { emailSignUpOpen } from '@/lib/members/sign-up-cap'
 import { memberSocialProviders } from '@/lib/members/social'
 
 import type { LastMethod, Provider } from './entrar-api'
@@ -33,6 +34,23 @@ export function lastMethodOf(
 ): LastMethod | null {
   if (value === 'email') return 'email'
   return providers.find((provider) => provider === value) ?? null
+}
+
+/**
+ * Si /entrar/registro pinta el formulario de correo (sign-up-cap.ts). Si la base falla, sale
+ * abierto: el servidor vuelve a mirar al registrarse y responde `SIGN_UP_CLOSED` si toca.
+ */
+export async function emailSignUpOpenNow(env: Env): Promise<boolean> {
+  try {
+    // Perezoso: las demás funciones de este módulo no cargan Payload ni Better Auth.
+    const { memberDb } = await import('@/lib/members/viewer')
+    return await emailSignUpOpen(await memberDb(), env)
+  } catch (error) {
+    console.error(
+      `No se pudo leer el tope de registros (${error instanceof Error ? error.name : 'Error'})`,
+    )
+    return true
+  }
 }
 
 export function isBeta(env: Env): boolean {
