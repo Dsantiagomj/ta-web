@@ -332,7 +332,9 @@ html {
 
 .kofi-fab {
   display: inline-flex;
-  margin-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  /* --ads-bottom: el alto del anuncio fijo abajo de la pantalla, si lo hay (src/lib/ads/ads.ts);
+     el botón sube por encima en vez de quedar tapado. */
+  margin-bottom: calc(1rem + env(safe-area-inset-bottom, 0px) + var(--ads-bottom, 0px));
   padding: 0 1.125rem 0 0.9375rem;
   box-shadow: var(--shadow-float);
   pointer-events: auto;

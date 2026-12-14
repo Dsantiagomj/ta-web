@@ -33,5 +33,8 @@ export function lhciEnv(env: Env, siteUrl = 'http://localhost:3000'): Record<str
     // Sin analítica: Lighthouse no cuenta como visita aunque el shell tenga las UMAMI_*.
     UMAMI_HOST: '',
     UMAMI_WEBSITE_ID: '',
+    // Sin anuncios (src/lib/ads/ads.ts): el presupuesto es el del JavaScript propio; los
+    // anuncios van aparte, encima de él.
+    ADS_ENABLED: '',
   }
 }

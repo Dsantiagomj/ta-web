@@ -1,3 +1,4 @@
+import { adsEnabled, servesAds } from '../ads/ads'
 import { umamiConfig } from '../analytics/umami'
 import { sentryServerOptions } from '../monitoring/sentry'
 
@@ -91,6 +92,13 @@ function sentryReportUri(env: Env): string | undefined {
  * - style-src con 'unsafe-inline': Next, Payload y los componentes escriben `style="…"`.
  * - El traductor de Chrome: sus imágenes (translate.google.com, www.gstatic.com) y sus
  *   estilos (www.gstatic.com) en la página de quien la traduce.
+ * - Los anuncios (src/lib/ads/ads.ts), con ADS_ENABLED=1 y fuera del panel (`servesAds`):
+ *   `https:` en script-src, img-src, connect-src y frame-src. AdSense no admite una lista de
+ *   orígenes, porque los dominios de sus anuncios cambian sin aviso
+ *   (support.google.com/adsense/answer/16283098), y flower-ads carga Seedtag, que trae a sus
+ *   propios compradores. Solo esquemas https: nada de http:, y el resto de directivas
+ *   (object-src, base-uri, form-action, frame-ancestors) siguen igual. El panel nunca los
+ *   tiene: su política sigue cerrada a terceros.
  */
 // Los iconos de objetos que el buscador del panel enseña antes de guardarlos en Media
 // (src/lib/dofusdb/game-images.ts).
@@ -99,6 +107,9 @@ const DOFUSDB_IMAGES = 'https://api.dofusdb.fr'
 // Las fotos de perfil que Google y Discord devuelven al entrar con ellos (cuentas, UX-3).
 const AVATAR_ORIGINS = ['https://lh3.googleusercontent.com', 'https://cdn.discordapp.com']
 const TURNSTILE = 'https://challenges.cloudflare.com'
+
+// Los anuncios abren todo origen https (ver contentSecurityPolicy).
+const ADS = 'https:'
 
 // El traductor de Chrome (también en iOS) pinta sus iconos y sus estilos dentro de la página
 // que traduce, y avisa a translate.google.com con una imagen. Lo usan los visitantes que no
@@ -123,6 +134,7 @@ export function contentSecurityPolicy(env: Env, pathname = ''): string {
   // next dev recarga con eval y un websocket; nada de esto llega a producción ni a los tests.
   const development = env.NODE_ENV === 'development'
   const reportUri = sentryReportUri(env)
+  const ads = adsEnabled(env) && servesAds(pathname) ? [ADS] : []
 
   const directives: [string, string[]][] = [
     ['default-src', [SELF]],
@@ -133,6 +145,7 @@ export function contentSecurityPolicy(env: Env, pathname = ''): string {
         "'unsafe-inline'",
         ...(loadsTurnstile(pathname) ? [TURNSTILE] : []),
         ...(development ? ["'unsafe-eval'"] : []),
+        ...ads,
       ],
     ],
     ['style-src', [SELF, "'unsafe-inline'", TRANSLATE_STYLES]],
@@ -146,6 +159,7 @@ export function contentSecurityPolicy(env: Env, pathname = ''): string {
         ...TRANSLATE_IMAGES,
         'data:',
         'blob:',
+        ...ads,
       ],
     ],
     ['font-src', [SELF]],
@@ -156,9 +170,10 @@ export function contentSecurityPolicy(env: Env, pathname = ''): string {
         ...(media ? [media] : []),
         ...(umamiOrigin ? [umamiOrigin] : []),
         ...(development ? ['ws:', 'wss:'] : []),
+        ...ads,
       ],
     ],
-    ['frame-src', [SELF, 'https://www.youtube-nocookie.com', TURNSTILE]],
+    ['frame-src', [SELF, 'https://www.youtube-nocookie.com', TURNSTILE, ...ads]],
     ['frame-ancestors', [SELF]],
     ['form-action', [SELF, 'https://accounts.google.com', 'https://discord.com']],
     ['base-uri', [SELF]],

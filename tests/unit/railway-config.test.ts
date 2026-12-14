@@ -173,11 +173,12 @@ describe('dev', () => {
     expect(addresses).toEqual(['database.Postgres', 'service.web'])
   })
 
-  it('no declara Umami: en dev la analítica está apagada', async () => {
+  it('no declara Umami ni los anuncios: en dev están apagados', async () => {
     const web = await webService('dev')
 
     expect(web.variables.UMAMI_HOST).toBeUndefined()
     expect(web.variables.UMAMI_WEBSITE_ID).toBeUndefined()
+    expect(web.variables.ADS_ENABLED).toBeUndefined()
   })
 })
 
@@ -203,11 +204,12 @@ describe('production', () => {
     expect(web.variables.APP_VERSION).toEqual({ type: 'preserve' })
   })
 
-  it('conserva la URL y el ID de Umami, que se crean a mano en Railway', async () => {
+  it('conserva la URL y el ID de Umami y el interruptor de los anuncios, que se fijan a mano en Railway', async () => {
     const web = await webService('production')
 
     expect(web.variables.UMAMI_HOST).toEqual({ type: 'preserve' })
     expect(web.variables.UMAMI_WEBSITE_ID).toEqual({ type: 'preserve' })
+    expect(web.variables.ADS_ENABLED).toEqual({ type: 'preserve' })
   })
 })
 

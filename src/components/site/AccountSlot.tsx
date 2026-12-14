@@ -3,6 +3,7 @@
 import { type ComponentType, useEffect, useState } from 'react'
 
 import { ACCOUNT_CHANGED_EVENT } from '@/lib/site/account-events'
+import { takeSharedMe } from '@/lib/site/shared-me'
 
 import { accountStrings as s } from './account-strings'
 import type { Member } from './AccountButton'
@@ -23,13 +24,19 @@ export function AccountSlot({ mode }: { mode: 'beta' | 'on' }) {
 
   // Sincroniza con el servidor, fuera de React: pide /api/me al montar y, solo con sesión, el
   // trozo del botón. /cuenta avisa con ACCOUNT_CHANGED_EVENT cuando cambia la imagen o el
-  // personaje, y entonces se vuelve a pedir.
+  // personaje, y entonces se vuelve a pedir. Con anuncios, la primera vez usa la petición que ya
+  // empezó su script en el <head> (src/lib/site/shared-me.ts).
   useEffect(() => {
     let alive = true
     const load = () =>
-      fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' })
-        .then((response) => (response.ok ? response.json() : null))
-        .then(async (data: { signedIn?: unknown } | null) => {
+      (
+        (takeSharedMe() as Promise<{ signedIn?: unknown } | null> | null) ??
+        fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' }).then(
+          (response): Promise<{ signedIn?: unknown } | null> =>
+            response.ok ? response.json() : Promise.resolve(null),
+        )
+      )
+        .then(async (data) => {
           if (!alive || data?.signedIn !== true) return
           const loaded = await import('./AccountButton')
           if (alive && loaded.isMember(data)) {

@@ -43,6 +43,9 @@ function appEnv(databaseUrl: string, port: number): Record<string, string> {
     // Sin analítica: las pruebas nunca cuentan visitas, aunque el shell tenga las UMAMI_*.
     UMAMI_HOST: '',
     UMAMI_WEBSITE_ID: '',
+    // Sin anuncios (src/lib/ads/ads.ts): las pruebas no salen a la red, y los presupuestos de
+    // Lighthouse miden solo el JavaScript propio.
+    ADS_ENABLED: '',
   }
 }
 
