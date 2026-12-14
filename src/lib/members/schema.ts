@@ -250,6 +250,27 @@ export const memberCommentBlock = pgTable('member_comment_block', {
   createdAt: moment('created_at').notNull().defaultNow(),
 })
 
+// Los navegadores desde los que un miembro se registró o entró (devices.ts): un HMAC del id de
+// la cookie `ta-device` y otro de la IP, nunca los valores. `signed_up` marca el navegador del
+// registro; el límite de cuentas por dispositivo cuenta esas filas.
+export const memberDevice = pgTable(
+  'member_device',
+  {
+    memberId: text('member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    deviceHash: text('device_hash').notNull(),
+    ipHash: text('ip_hash'),
+    signedUp: boolean('signed_up').notNull().default(false),
+    createdAt: moment('created_at').notNull().defaultNow(),
+    lastSeenAt: moment('last_seen_at').notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.memberId, table.deviceHash] }),
+    index('member_device_device_idx').on(table.deviceHash, table.createdAt),
+  ],
+)
+
 /** Las tablas de miembros por nombre de tabla, como las guarda Payload en `schema.tables`. */
 export const memberTables = {
   member,
@@ -264,6 +285,7 @@ export const memberTables = {
   member_comment: memberComment,
   member_comment_report: memberCommentReport,
   member_comment_block: memberCommentBlock,
+  member_device: memberDevice,
 }
 
 /** Los enums de Postgres de esas tablas, por nombre, como los guarda Payload en `schema.enums`. */

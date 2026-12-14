@@ -13,6 +13,7 @@ import { avatarOf } from './avatar'
 import {
   member,
   memberAccount,
+  memberDevice,
   memberEntitlement,
   memberProfile,
   memberProgress,
@@ -74,6 +75,11 @@ export type AccountExport = {
   }[]
   /** Los comentarios que reportó y por qué. */
   commentReports: { commentId: string; reason: string; createdAt: Iso }[]
+  /**
+   * Los navegadores desde los que se registró o entró (devices.ts): cuándo, sin los HMAC del
+   * dispositivo ni de la IP, que solo sirven comparados con otros.
+   */
+  devices: { signedUp: boolean; firstSeenAt: Iso; lastSeenAt: Iso }[]
 }
 
 const iso = (date: Date): Iso => date.toISOString()
@@ -161,6 +167,15 @@ export async function exportAccountData(
     : []
 
   const commented = await commentsForExport(db, memberId)
+  const devices = await db
+    .select({
+      signedUp: memberDevice.signedUp,
+      createdAt: memberDevice.createdAt,
+      lastSeenAt: memberDevice.lastSeenAt,
+    })
+    .from(memberDevice)
+    .where(eq(memberDevice.memberId, memberId))
+    .orderBy(asc(memberDevice.createdAt))
   return {
     version: EXPORT_VERSION,
     exportedAt: iso(now),
@@ -218,6 +233,11 @@ export async function exportAccountData(
     commentReports: commented.reports.map((report) => ({
       ...report,
       createdAt: iso(report.createdAt),
+    })),
+    devices: devices.map((device) => ({
+      signedUp: device.signedUp,
+      firstSeenAt: iso(device.createdAt),
+      lastSeenAt: iso(device.lastSeenAt),
     })),
   }
 }

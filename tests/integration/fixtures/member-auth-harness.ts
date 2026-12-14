@@ -237,22 +237,21 @@ export async function oauthCallback(
   network: ReturnType<typeof fakeNetwork>,
   provider: 'google' | 'discord',
   profile: FakeOAuthProfile,
-  { cookie }: { cookie?: string } = {},
+  { cookie, device }: { cookie?: string; device?: string } = {},
 ) {
   network.oauth[provider] = profile
+  // `device` es el id de la cookie `ta-device` del navegador (devices.ts).
+  const sent = [...(cookie ? [cookie] : []), ...(device ? [`ta-device=${device}`] : [])]
   const start = await postJson(
     auth,
     cookie ? '/link-social' : '/sign-in/social',
     { provider, callbackURL: '/cuenta', errorCallbackURL: '/error' },
-    { captcha: null, headers: cookie ? { cookie } : {} },
+    { captcha: null, headers: sent.length > 0 ? { cookie: sent.join('; ') } : {} },
   )
   if (start.status !== 200) return start
   const { url } = (await start.json()) as { url: string }
   const state = new URL(url).searchParams.get('state')
-  const cookies = [
-    ...(cookie ? [cookie] : []),
-    ...start.headers.getSetCookie().map((c) => c.split(';')[0]!),
-  ]
+  const cookies = [...sent, ...start.headers.getSetCookie().map((c) => c.split(';')[0]!)]
   return settled(
     auth.handler(
       new Request(

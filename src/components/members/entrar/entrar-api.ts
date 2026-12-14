@@ -10,6 +10,7 @@ import { authStrings } from '@/lib/members/client/auth-strings'
 const SCREEN_CODES: Record<string, string> = {
   TERMS_NOT_ACCEPTED: authStrings.termsNotAccepted,
   SIGN_UP_CLOSED: authStrings.signUpClosed,
+  DEVICE_SIGN_UP_LIMIT: authStrings.deviceLimit,
 }
 
 export type Provider = 'google' | 'discord'

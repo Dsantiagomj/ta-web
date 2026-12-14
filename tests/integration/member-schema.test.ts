@@ -17,6 +17,7 @@ const MEMBER_TABLES = [
   'member_comment',
   'member_comment_block',
   'member_comment_report',
+  'member_device',
   'member_entitlement',
   'member_profile',
   'member_progress',
@@ -142,6 +143,14 @@ describe('tablas de miembros', () => {
       'created_at timestamp with time zone',
       'member_id text',
     ])
+    expect(byTable.member_device).toEqual([
+      'created_at timestamp with time zone',
+      'device_hash text',
+      'ip_hash? text',
+      'last_seen_at timestamp with time zone',
+      'member_id text',
+      'signed_up boolean',
+    ])
     expect(byTable.member_progress).toEqual([
       'at bigint',
       'key text',
@@ -187,6 +196,7 @@ describe('tablas de miembros', () => {
     expect(has('member_verification', 'identifier')).toBe(true)
     expect(has('member_profile', 'member_id')).toBe(true)
     expect(has('member_entitlement', 'member_id')).toBe(true)
+    expect(has('member_device', 'device_hash, created_at')).toBe(true)
     expect(
       defs.some(
         (def) =>
