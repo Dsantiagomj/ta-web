@@ -985,7 +985,8 @@ html:not([data-js]) .ck-foot {
 .ck-q__row {
   position: relative;
   display: grid;
-  grid-template-columns: 1.875rem minmax(0, 1fr) 6.5rem 3.5rem;
+  /* La última, la de la casilla: la guardan también las de «Solo tomarla», que no la llevan. */
+  grid-template-columns: 1.875rem minmax(0, 1fr) 6.5rem 3.5rem 1.75rem;
   align-items: center;
   column-gap: 0.75rem;
   min-height: 3.25rem;
@@ -2002,10 +2003,6 @@ html[data-js] .ck-row {
 .ck-q__side .coord {
   position: relative;
   z-index: 1;
-}
-
-html[data-js] .ck-q__row:has(.ck-q__hit) {
-  grid-template-columns: 1.875rem minmax(0, 1fr) 6.5rem 3.5rem 1.75rem;
 }
 
 @media (min-width: 36rem) {
