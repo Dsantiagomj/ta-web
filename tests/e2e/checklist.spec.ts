@@ -637,3 +637,19 @@ test('a 390px un número de paso de tres cifras no toca el nombre del paso', asy
   // El número cabe en su columna: entre él y el nombre queda al menos el hueco de la rejilla.
   expect(gap).toBeGreaterThanOrEqual(8)
 })
+
+test('el nivel de una misión cae en la misma columna tenga casilla o no', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(url)
+  const quest = step(page, 1).locator('.ck-q').first()
+  await expect(quest.locator('.ck-q__hit')).toBeEnabled()
+  // Una de «Solo tomarla» se pinta sin casilla: la misma fila sin el botón, al lado.
+  const edges = await quest.evaluate((row) => {
+    const take = row.cloneNode(true) as HTMLElement
+    take.querySelector('.ck-q__hit')?.remove()
+    row.after(take)
+    const right = (el: Element) => el.querySelector('.ck-q__lv')!.getBoundingClientRect().right
+    return [right(row), right(take)]
+  })
+  expect(edges[1]).toBeCloseTo(edges[0], 0)
+})
