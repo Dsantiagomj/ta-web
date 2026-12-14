@@ -1776,7 +1776,8 @@ ul.needs__notes {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 1.5rem;
+  /* Por encima del anuncio fijo de abajo, si lo hay (--ads-bottom, src/lib/ads/ads.ts). */
+  bottom: calc(1.5rem + var(--ads-bottom, 0px));
   z-index: var(--z-toast);
   padding: 0.625rem 1.125rem;
   border-radius: var(--radius-pill);

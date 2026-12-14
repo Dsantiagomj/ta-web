@@ -2428,7 +2428,8 @@ html[data-js] .ck-slot:not([data-owned], [data-used]) .ck-slot__w img {
 
 .ck-toast {
   position: fixed;
-  bottom: 1.5rem;
+  /* Por encima del anuncio fijo de abajo, si lo hay (--ads-bottom, src/lib/ads/ads.ts). */
+  bottom: calc(1.5rem + var(--ads-bottom, 0px));
   left: 50%;
   z-index: var(--z-toast);
   /* Su ancho, no la mitad de la pantalla que le deja left: 50% (en un móvil partía el texto) */
