@@ -150,7 +150,9 @@ test.describe('el Ko-fi flotante', () => {
     await expect(
       page.locator('.site-ft').getByRole('link', { name: /Ko-fi/ }).first(),
     ).toBeAttached()
-    await page.setViewportSize({ width: 390, height: 844 })
+    // Una pantalla baja: con el pie a la vista o casi, el flotante se aparca y se desvanece
+    // (scroll-state), así que la prueba no puede depender de lo que mide la checklist de prueba.
+    await page.setViewportSize({ width: 390, height: 640 })
     await expect(page.locator('.kofi-fab')).toBeVisible()
   })
 
