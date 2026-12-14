@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AccountSlot } from '@/components/site/AccountSlot'
 import { ACCOUNT_CHANGED_EVENT } from '@/lib/site/account-events'
+import { SHARED_ME_KEY } from '@/lib/site/shared-me'
 
 // OPS-3. El hueco del botón de cuenta en la cabecera. Es el único que pide /api/me (una vez,
 // con `fetch` sin cliente de Better Auth) y solo si hay sesión baja el trozo de AccountButton,
@@ -128,6 +129,33 @@ describe('AccountSlot', () => {
   it('con sesión, en la beta también sale el botón', async () => {
     await mount('beta', () => json(member()))
     expect(trigger()?.getAttribute('aria-label')).toBe('Tu cuenta: Mariana')
+  })
+
+  it('con anuncios usa la petición a /api/me que ya hizo el <head>, una sola vez', async () => {
+    const shared = window as unknown as Record<string, unknown>
+    shared[SHARED_ME_KEY] = Promise.resolve(member())
+    const fetch = vi.fn(() => json(member({ avatar: '/api/cuenta/avatar?v=nueva' })))
+    vi.stubGlobal('fetch', fetch)
+    host = document.createElement('div')
+    document.body.append(host)
+    root = createRoot(host)
+    await act(async () => root.render(<AccountSlot mode="on" />))
+    await act(async () => {
+      await vi.waitFor(() => expect(trigger()).not.toBeNull())
+    })
+    const meCalls = () =>
+      fetch.mock.calls.filter((call) => (call as unknown[])[0] === '/api/me').length
+    expect(meCalls()).toBe(0)
+    expect(shared[SHARED_ME_KEY]).toBeUndefined()
+    expect(trigger()?.getAttribute('aria-label')).toBe('Tu cuenta: Mariana')
+
+    // Un cambio de cuenta ya no reutiliza la del <head>: pide la cuenta nueva.
+    await act(async () => {
+      window.dispatchEvent(new Event(ACCOUNT_CHANGED_EVENT))
+      await vi.waitFor(() => expect(meCalls()).toBe(1))
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    })
+    expect(host.querySelector('img')?.getAttribute('src')).toBe('/api/cuenta/avatar?v=nueva')
   })
 
   it('una respuesta con sesión pero de forma rara no pinta el botón', async () => {

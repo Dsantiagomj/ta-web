@@ -43,7 +43,7 @@ describe('la hoja de impresión', () => {
     expect(printBlock).toMatch(/color-scheme:\s*light/)
   })
 
-  it('esconde la cabecera, el pie, las partículas, el selector de tema, el fondo de zona y el Ko-fi flotante', () => {
+  it('esconde la cabecera, el pie, las partículas, el selector de tema, el fondo de zona, el Ko-fi flotante y los anuncios', () => {
     for (const selector of [
       '.site-hdr',
       '.site-ft',
@@ -52,6 +52,7 @@ describe('la hoja de impresión', () => {
       '.zone-bg',
       '.skip-link',
       '.kofi-dock',
+      'ins.adsbygoogle',
     ]) {
       expect(printBlock, selector).toContain(selector)
     }

@@ -371,3 +371,52 @@ describe('carriesCsp: qué respuestas la llevan', () => {
     expect(carriesCsp('/guia.v2/paso')).toBe(true)
   })
 })
+
+describe('contentSecurityPolicy con anuncios (ADS_ENABLED=1)', () => {
+  const ADS = { ...PRODUCTION, ADS_ENABLED: '1' }
+  const closed = directives(contentSecurityPolicy(PRODUCTION, '/seis-pies-bajo-tierra'))
+
+  it('en la web pública abre https: en scripts, imágenes, conexiones y marcos, y nada más', () => {
+    const open = directives(contentSecurityPolicy(ADS, '/seis-pies-bajo-tierra'))
+    for (const name of ['script-src', 'img-src', 'connect-src', 'frame-src']) {
+      expect(open.get(name)).toBe(`${closed.get(name)} https:`)
+    }
+    for (const name of ['default-src', 'style-src', 'font-src', 'frame-ancestors', 'form-action']) {
+      expect(open.get(name)).toBe(closed.get(name))
+    }
+    expect(open.get('object-src')).toBe("'none'")
+    expect(open.get('base-uri')).toBe("'self'")
+    expect(open.get('report-uri')).toBe(closed.get('report-uri'))
+  })
+
+  it('nunca abre http:', () => {
+    expect(contentSecurityPolicy(ADS, '/')).not.toMatch(/\bhttp:/)
+  })
+
+  it('en /entrar se suma a Turnstile', () => {
+    expect(directives(contentSecurityPolicy(ADS, '/entrar')).get('script-src')).toBe(
+      "'self' 'unsafe-inline' https://challenges.cloudflare.com https:",
+    )
+  })
+
+  it.each(['/admin', '/admin/collections/guide-pages'])(
+    'el panel (%s) sigue cerrado a terceros',
+    (path) => {
+      expect(contentSecurityPolicy(ADS, path)).toBe(contentSecurityPolicy(PRODUCTION, path))
+    },
+  )
+
+  it('en el entorno dev no se abre aunque ADS_ENABLED=1', () => {
+    const dev = { ...ADS, RAILWAY_ENVIRONMENT_NAME: 'dev' }
+    expect(contentSecurityPolicy(dev, '/')).not.toContain('https:;')
+    expect(directives(contentSecurityPolicy(dev, '/')).get('script-src')).toBe(
+      "'self' 'unsafe-inline'",
+    )
+  })
+
+  it('sin ADS_ENABLED la política es la de siempre', () => {
+    expect(contentSecurityPolicy({ ...PRODUCTION, ADS_ENABLED: '' }, '/')).toBe(
+      contentSecurityPolicy(PRODUCTION, '/'),
+    )
+  })
+})

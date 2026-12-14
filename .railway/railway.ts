@@ -137,6 +137,9 @@ export default defineRailway((ctx) => {
             // de la web en Umami. Sin las dos, no se cuenta nada. En dev nunca se enciende.
             UMAMI_HOST: preserve(),
             UMAMI_WEBSITE_ID: preserve(),
+            // Los anuncios (src/lib/ads/ads.ts): 1 los enciende. Se fija a mano en Railway cuando
+            // el mensaje de consentimiento de AdSense está publicado. En dev nunca se encienden.
+            ADS_ENABLED: preserve(),
           }),
     },
   })

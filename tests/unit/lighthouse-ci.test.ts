@@ -187,6 +187,10 @@ describe('lhciEnv', () => {
     expect(env.UMAMI_HOST).toBe('')
     expect(env.UMAMI_WEBSITE_ID).toBe('')
   })
+
+  it('arranca sin anuncios aunque el shell tenga ADS_ENABLED=1: el presupuesto es del JS propio', () => {
+    expect(lhciEnv({ ADS_ENABLED: '1' }).ADS_ENABLED).toBe('')
+  })
 })
 
 describe('lighthouserc.cjs: el puerto (LHCI_PORT)', () => {

@@ -7,6 +7,7 @@ import { SiteFooter } from '@/components/site/SiteFooter'
 import { classLinks, dungeonLinks, legalLinks, TOP_ANCHOR } from '@/components/site/nav'
 import { SiteHeader } from '@/components/site/SiteHeader'
 import { membersMode } from '@/lib/members/flags'
+import { adsEnabled, adsScript } from '@/lib/ads/ads'
 import { umamiConfig, umamiScript } from '@/lib/analytics/umami'
 import { modeScript } from '@/lib/theme/mode-script'
 import { themeViewport } from '@/lib/theme/theme-color'
@@ -54,6 +55,10 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   // UMAMI_WEBSITE_ID, o en el entorno dev, no se pinta nada.
   const analytics = umamiConfig(process.env)
   const dungeons = dungeonLinks(sectionNav.dungeons)
+  // Los anuncios (ADS_ENABLED), también del entorno: el script decide en el navegador, tras
+  // preguntar a /api/me, si el visitante es premium y no los ve (src/lib/ads/ads.ts).
+  const accounts = membersMode(process.env)
+  const ads = adsEnabled(process.env)
 
   // data-scroll-behavior: el desplazamiento suave (globals.css) es para las anclas de la
   // página; Next lo apaga al cambiar de ruta, que salta arriba sin animación.
@@ -69,6 +74,11 @@ export default async function FrontendLayout({ children }: { children: ReactNode
       <head>
         <script dangerouslySetInnerHTML={{ __html: modeScript }} />
         {analytics && <script dangerouslySetInnerHTML={{ __html: umamiScript(analytics) }} />}
+        {ads && (
+          <script
+            dangerouslySetInnerHTML={{ __html: adsScript({ members: accounts !== 'off' }) }}
+          />
+        )}
       </head>
       <body id={TOP_ANCHOR}>
         <SiteHeader
@@ -81,7 +91,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           socials={settings.socials}
           sections={nav.sections}
           featured={nav.featured}
-          accounts={membersMode(process.env)}
+          accounts={accounts}
         />
         {children}
         {/* El Ko-fi flotante va justo antes del pie: pegado abajo, se queda encima de él al
