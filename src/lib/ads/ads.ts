@@ -23,10 +23,21 @@ export function adsEnabled(env: Env): boolean {
 
 /**
  * Si un documento de esta ruta puede llevar anuncios. El panel de Payload nunca: su CSP sigue
- * cerrada a terceros.
+ * cerrada a terceros. Falla cerrado: la ruta del proxy llega sin decodificar, así que se
+ * decodifica una vez, en minúsculas y sin barras repetidas, antes de compararla; una ruta que no
+ * se decodifica, o que sigue llevando «%» (codificada dos veces), no lleva anuncios. Ninguna
+ * página pública tiene «%» en su dirección.
  */
 export function servesAds(pathname: string): boolean {
-  return pathname !== '/admin' && !pathname.startsWith('/admin/')
+  let path: string
+  try {
+    path = decodeURIComponent(pathname)
+  } catch {
+    return false
+  }
+  if (path.includes('%')) return false
+  path = path.toLowerCase().replace(/\/{2,}/g, '/')
+  return path !== '/admin' && !path.startsWith('/admin/')
 }
 
 /**
