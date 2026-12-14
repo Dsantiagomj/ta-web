@@ -76,6 +76,8 @@ export function noticeOf(verified: string | undefined, error: string | undefined
     if (error === 'BETA_CLOSED') return 'beta'
     // Google o Discord desde un navegador que ya registró demasiadas cuentas (devices.ts).
     if (error === 'DEVICE_SIGN_UP_LIMIT') return 'device'
+    // Una cuenta bloqueada desde el panel (blocks.ts): Google, Discord o el enlace del correo.
+    if (error === 'MEMBER_BLOCKED') return 'blocked'
     // El correo del proveedor ya es de un miembro que entra de otra forma, y solo Google se
     // enlaza solo (social.ts, allowAccountCreate): Discord se vincula desde el perfil. Better
     // Auth solo llega a ese gancho con el correo verificado por el proveedor; sin verificar,

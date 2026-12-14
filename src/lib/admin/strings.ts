@@ -479,6 +479,30 @@ export const panelStrings = {
       not_manual: 'Ese Premium viene de un pago: se cambia desde el proveedor, no aquí.',
     },
   },
+  /** «Cuentas por dispositivo»: los navegadores con varias cuentas, en /admin/dispositivos. */
+  devices: {
+    title: 'Cuentas por dispositivo',
+    intro:
+      'Los navegadores desde los que se registraron o entraron varias cuentas, primero los que ' +
+      'tienen más. Una familia que comparte ordenador también sale aquí: mira las fechas antes ' +
+      'de bloquear. Borrar las cookies se salta este registro, así que no es una prueba.',
+    noAccess: 'Esta página es solo para administradores.',
+    empty: 'Ningún navegador tiene más de una cuenta.',
+    device: (label: string) => `Navegador ${label}`,
+    lastSeen: (date: string) => `Visto por última vez el ${date}`,
+    memberSince: (date: string) => `cuenta del ${date}`,
+    signedUpHere: 'se registró aquí',
+    onlySignedIn: 'solo entró aquí',
+    blocked: 'Bloqueada',
+    block: 'Bloquear cuenta',
+    unblock: 'Desbloquear',
+    notices: {
+      blocked: 'Listo: la cuenta está bloqueada y sus sesiones se cerraron.',
+      unblocked: 'Listo: la cuenta puede volver a entrar.',
+      forbidden: 'Solo un administrador puede bloquear cuentas.',
+      not_found: 'Esa cuenta ya no existe.',
+    },
+  },
   /** «Comentarios» (CMT-4, S20.2): la cola de moderación, en /admin/comentarios. */
   comments: {
     title: 'Comentarios',

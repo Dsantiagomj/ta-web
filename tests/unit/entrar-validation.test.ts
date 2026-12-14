@@ -99,6 +99,7 @@ describe('decisiones del servidor', () => {
     expect(noticeOf('1', undefined)).toBe('verified')
     expect(noticeOf(undefined, 'BETA_CLOSED')).toBe('beta')
     expect(noticeOf(undefined, 'DEVICE_SIGN_UP_LIMIT')).toBe('device')
+    expect(noticeOf(undefined, 'MEMBER_BLOCKED')).toBe('blocked')
     expect(noticeOf(undefined, 'INVALID_TOKEN')).toBe('link')
     expect(noticeOf(undefined, 'TOKEN_EXPIRED')).toBe('link')
     // El correo del proveedor ya es de un miembro con otra forma de entrar (social.ts,

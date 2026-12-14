@@ -18,6 +18,7 @@ export const navStrings = {
   settings: 'Ajustes',
   /** La vista para dar y quitar Premium a mano (ENT-2); solo la ven los administradores. */
   members: 'Premium de la beta',
+  devices: 'Cuentas por dispositivo',
   /** La cola de moderación de los comentarios (CMT-4); solo la ve quien modera. */
   comments: 'Comentarios',
   /** Para el lector de pantalla: cuántos comentarios esperan. */
