@@ -1,2 +1,0 @@
-# Vendedores autorizados de los anuncios de Torrente Arcano (src/lib/ads/ads.ts).
-google.com, pub-3849139476871193, DIRECT, f08c47fec0942fa0
