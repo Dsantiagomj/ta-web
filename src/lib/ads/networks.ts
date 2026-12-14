@@ -71,16 +71,28 @@ export type ParsedScript = { src: string; crossOrigin: boolean }
 /** Por qué no vale lo escrito en el campo del script. */
 export type ScriptProblem = 'empty' | 'tag' | 'url' | 'https' | 'credentials' | 'crossorigin'
 
-const ATTRIBUTE = (name: string) =>
-  new RegExp(`\\s${name}(?:\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+)))?`, 'i')
-
 /** Una sola etiqueta <script …></script> sin código dentro: lo que dan las redes. */
 const SCRIPT_TAG = /^<script(\s[^>]*)?>\s*<\/script>$/i
 
-function attribute(attrs: string, name: string): string | null | undefined {
-  const match = ATTRIBUTE(name).exec(attrs)
-  if (!match) return undefined
-  return match[1] ?? match[2] ?? match[3] ?? null
+/** Un atributo tras otro: nombre y, si lo lleva, su valor (entre comillas o sin ellas). */
+const ATTRIBUTE = /\s*([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/gy
+
+/**
+ * Los atributos de la etiqueta, leídos uno a uno: un «src=» dentro del valor de otro atributo
+ * no cuenta. `null` es un atributo sin valor; si alguno se repite, gana el primero, como en el
+ * navegador. Lo que no se puede leer entero no vale.
+ */
+function attributes(text: string): Map<string, string | null> | null {
+  const found = new Map<string, string | null>()
+  ATTRIBUTE.lastIndex = 0
+  while (ATTRIBUTE.lastIndex < text.length) {
+    if (!text.slice(ATTRIBUTE.lastIndex).trim()) break
+    const match = ATTRIBUTE.exec(text)
+    if (!match) return null
+    const name = match[1]!.toLowerCase()
+    if (!found.has(name)) found.set(name, match[2] ?? match[3] ?? match[4] ?? null)
+  }
+  return found
 }
 
 /**
@@ -96,15 +108,13 @@ export function parseAdScript(input: string): ParsedScript | { problem: ScriptPr
   let crossOrigin = false
   if (text.startsWith('<')) {
     const tag = SCRIPT_TAG.exec(text)
-    const attrs = tag?.[1] ?? ''
-    const value = tag ? attribute(attrs, 'src') : undefined
-    if (!value) return { problem: 'tag' }
-    const cors = attribute(attrs, 'crossorigin')
-    if (cors !== undefined && cors !== null && !['', 'anonymous'].includes(cors.toLowerCase())) {
-      return { problem: 'crossorigin' }
-    }
+    const attrs = tag ? attributes(tag[1] ?? '') : null
+    const value = attrs?.get('src')
+    if (!attrs || !value) return { problem: 'tag' }
+    const cors = attrs.get('crossorigin')
+    if (cors && cors.toLowerCase() !== 'anonymous') return { problem: 'crossorigin' }
     src = value.replace(/&amp;/g, '&').trim()
-    crossOrigin = cors !== undefined
+    crossOrigin = attrs.has('crossorigin')
   }
   let url: URL
   try {
