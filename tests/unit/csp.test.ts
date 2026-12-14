@@ -376,12 +376,19 @@ describe('contentSecurityPolicy con anuncios (ADS_ENABLED=1)', () => {
   const ADS = { ...PRODUCTION, ADS_ENABLED: '1' }
   const closed = directives(contentSecurityPolicy(PRODUCTION, '/seis-pies-bajo-tierra'))
 
-  it('en la web pública abre https: en scripts, imágenes, conexiones y marcos, y nada más', () => {
+  it('en la web pública abre https: en scripts, estilos, imágenes, fuentes, conexiones y marcos, y nada más', () => {
     const open = directives(contentSecurityPolicy(ADS, '/seis-pies-bajo-tierra'))
-    for (const name of ['script-src', 'img-src', 'connect-src', 'frame-src']) {
+    for (const name of [
+      'script-src',
+      'style-src',
+      'img-src',
+      'font-src',
+      'connect-src',
+      'frame-src',
+    ]) {
       expect(open.get(name)).toBe(`${closed.get(name)} https:`)
     }
-    for (const name of ['default-src', 'style-src', 'font-src', 'frame-ancestors', 'form-action']) {
+    for (const name of ['default-src', 'frame-ancestors', 'form-action']) {
       expect(open.get(name)).toBe(closed.get(name))
     }
     expect(open.get('object-src')).toBe("'none'")
@@ -393,11 +400,12 @@ describe('contentSecurityPolicy con anuncios (ADS_ENABLED=1)', () => {
     expect(contentSecurityPolicy(ADS, '/')).not.toMatch(/\bhttp:/)
   })
 
-  it('en /entrar se suma a Turnstile', () => {
-    expect(directives(contentSecurityPolicy(ADS, '/entrar')).get('script-src')).toBe(
-      "'self' 'unsafe-inline' https://challenges.cloudflare.com https:",
-    )
-  })
+  it.each(['/entrar', '/entrar/recuperar', '/cuenta', '/cuenta/privacidad'])(
+    'las pantallas de la cuenta (%s) siguen cerradas: contraseñas y sesión sin terceros',
+    (path) => {
+      expect(contentSecurityPolicy(ADS, path)).toBe(contentSecurityPolicy(PRODUCTION, path))
+    },
+  )
 
   it.each(['/admin', '/admin/collections/guide-pages'])(
     'el panel (%s) sigue cerrado a terceros',
