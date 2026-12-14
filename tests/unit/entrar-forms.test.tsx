@@ -23,6 +23,7 @@ import {
   urlOf,
 } from './helpers/entrar-dom'
 import { authStrings } from '@/lib/members/client/auth-strings'
+import { entrarStrings } from '@/components/members/entrar/entrar-strings'
 
 // UX-3: el registro y la entrada con `fetch` y el router sustituidos y un Turnstile que
 // responde al instante. Cada prueba mira lo que ve y oye quien usa la pantalla: textos, foco,
@@ -256,6 +257,42 @@ describe('SignUpForm', () => {
     await type(q<HTMLInputElement>('#registro-email'), email)
     await type(q<HTMLInputElement>('#registro-password'), password)
   }
+
+  it('con el registro por correo cerrado no hay formulario y el aviso recomienda los proveedores', async () => {
+    await mount(<SignUpForm {...props} providers={['google', 'discord']} emailClosed />)
+    expect(host.querySelector('#registro-email')).toBeNull()
+    expect(host.querySelector('form')).toBeNull()
+    const note = q<HTMLElement>('.mb-note')!
+    expect(note.textContent).toBe(
+      `${entrarStrings.signUp.closed.lead} ${entrarStrings.signUp.closed.recommend('Google o Discord')}`,
+    )
+    expect(host.querySelector('.mb-divider')).toBeNull()
+    expect(host.textContent).toContain(entrarStrings.google)
+  })
+
+  it('cerrado y con un solo proveedor, el aviso nombra solo ese', async () => {
+    await mount(<SignUpForm {...props} providers={['discord']} emailClosed />)
+    expect(q<HTMLElement>('.mb-note')?.textContent).toContain(
+      entrarStrings.signUp.closed.recommend('Discord'),
+    )
+  })
+
+  it('cerrado y sin proveedores, el aviso pide volver mañana', async () => {
+    await mount(<SignUpForm {...props} emailClosed />)
+    expect(q<HTMLElement>('.mb-note')?.textContent).toBe(
+      `${entrarStrings.signUp.closed.lead} ${entrarStrings.signUp.closed.tomorrow}`,
+    )
+  })
+
+  it('si el tope se alcanza durante la visita, el error del servidor se dice', async () => {
+    answerWith(json({ code: 'SIGN_UP_CLOSED' }, 403))
+    await mount(<SignUpForm {...props} />)
+    await fill()
+    await check(q<HTMLInputElement>('#acceptTerms'))
+    await submit(q<HTMLFormElement>('form'))
+    expect(host.textContent).toContain(authStrings.signUpClosed)
+    expect(push).not.toHaveBeenCalled()
+  })
 
   it('cuenta el registro en Umami: signup_start al enviar y signup_done al crearse, sin el correo', async () => {
     const taTrack = vi.fn()

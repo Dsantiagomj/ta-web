@@ -57,6 +57,8 @@ interface ProvidersProps {
   lastMethod?: LastMethod | null
   /** Al pulsar un proveedor, antes de irse: el registro lo cuenta en Umami. */
   onStart?: (provider: Provider) => void
+  /** «o con tu correo» debajo; el registro cerrado por hoy no lo pinta: no hay formulario. */
+  divider?: boolean
 }
 
 /** «Continuar con Google» y «Continuar con Discord», solo los que el servidor tiene encendidos. */
@@ -67,6 +69,7 @@ export function Providers({
   termsHref,
   lastMethod = null,
   onStart,
+  divider = true,
 }: ProvidersProps) {
   const [pending, setPending] = useState<Provider | null>(null)
   const [error, setError] = useState<string>()
@@ -131,7 +134,7 @@ export function Providers({
         {c.after}
       </p>
       {error ? <FormAlert message={error} /> : null}
-      <p className="mb-divider">{s.orWithEmail}</p>
+      {divider ? <p className="mb-divider">{s.orWithEmail}</p> : null}
     </>
   )
 }

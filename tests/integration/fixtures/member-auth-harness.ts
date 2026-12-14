@@ -25,6 +25,9 @@ export function authFor(payload: Payload, env: Record<string, string> = {}) {
       BETTER_AUTH_SECRET: SECRET,
       BETTER_AUTH_URL: ORIGIN,
       TURNSTILE_SECRET_KEY: TURNSTILE_PASS,
+      // Todas las pruebas comparten base y día: el tope diario de registros (sign-up-cap.ts) lo
+      // fijan solo las suyas.
+      MEMBERS_EMAIL_SIGNUPS_PER_DAY: '1000000',
       ...env,
     },
     plugins: [testUtils()],

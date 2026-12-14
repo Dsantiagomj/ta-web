@@ -54,6 +54,13 @@ export const entrarStrings = {
     enter: 'Entra',
     // El nombre que se ve hasta que lo cambia en su perfil: nunca sale del correo.
     defaultName: 'Miembro',
+    // El tope diario de registros con correo (sign-up-cap.ts). Sin cifras.
+    closed: {
+      lead: 'Por hoy ya no podemos crear más cuentas con correo y contraseña.',
+      recommend: (providers: string) =>
+        `Te recomendamos crear la tuya con ${providers}. Con correo podrás volver a hacerlo mañana.`,
+      tomorrow: 'Vuelve a intentarlo mañana.',
+    },
   },
   art: {
     signIn: {

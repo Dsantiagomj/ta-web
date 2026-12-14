@@ -28,6 +28,7 @@ import {
 import { sendMemberEmail, type MemberEmail } from './email'
 import { membersMode } from './flags'
 import { member, memberTables } from './schema'
+import { emailSignUpOpen, memberSignUpCap } from './sign-up-cap'
 import {
   memberAccountLinking,
   memberSocialProviders,
@@ -394,6 +395,9 @@ async function consumeLimit(
 export function memberAuthPlugins(
   env: Env,
   testers: BetaTesters = NO_PANEL_TESTERS,
+  // Si hoy queda sitio para un registro con correo (sign-up-cap.ts). `createMemberAuth` pasa el
+  // de la base; sin él (pruebas de las opciones) el registro está abierto.
+  signUpOpen: () => Promise<boolean> = async () => true,
 ): BetterAuthPlugin[] {
   const turnstileSecret = env.TURNSTILE_SECRET_KEY?.trim() || undefined
   if (!turnstileSecret && env.NODE_ENV === 'production') {
@@ -402,6 +406,7 @@ export function memberAuthPlugins(
   return [
     memberTerms(),
     memberName(),
+    memberSignUpCap(signUpOpen),
     // La beta primero, y solo en la entrada: el registro de un correo fuera de la lista lo
     // responde un `hooks.before`, después de Turnstile, para que pase por el mismo desafío que
     // uno de la lista.
@@ -494,7 +499,10 @@ export function createMemberAuth<Plugins extends BetterAuthPlugin[] = []>(
     ...memberAuthOptions(env, testers),
     database: drizzleAdapter(db, { provider: 'pg', schema: memberTables }),
     databaseHooks: memberDatabaseHooks(db, env, testers),
-    plugins: [...memberAuthPlugins(env, testers), ...(plugins ?? [])] as unknown as Plugins,
+    plugins: [
+      ...memberAuthPlugins(env, testers, () => emailSignUpOpen(db, env)),
+      ...(plugins ?? []),
+    ] as unknown as Plugins,
   })
 }
 

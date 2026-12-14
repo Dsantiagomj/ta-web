@@ -35,6 +35,7 @@ describe('postAuth', () => {
 
   it.each([
     ['TERMS_NOT_ACCEPTED', 400, authStrings.termsNotAccepted],
+    ['SIGN_UP_CLOSED', 403, authStrings.signUpClosed],
     ['INVALID_EMAIL_OR_PASSWORD', 401, authStrings.invalidCredentials],
     ['EMAIL_NOT_VERIFIED', 403, authStrings.emailNotVerified],
     ['PASSWORD_COMPROMISED', 400, authStrings.passwordPwned],

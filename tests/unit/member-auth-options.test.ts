@@ -114,6 +114,7 @@ describe('memberAuthPlugins', () => {
     expect(ids({ BETTER_AUTH_SECRET: secret, TURNSTILE_SECRET_KEY: 'x' })).toEqual([
       'member-terms',
       'member-name',
+      'member-sign-up-cap',
       'member-beta',
       'have-i-been-pwned',
       'captcha',
