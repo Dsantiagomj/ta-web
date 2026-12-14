@@ -47,6 +47,11 @@ describe('servesAds', () => {
     (path) => expect(servesAds(path)).toBe(false),
   )
 
+  it.each(['/vista-previa', '/vista-previa/el-cazador-cazado'])(
+    '%s no: un borrador sin publicar, abierto con la sesión del panel',
+    (path) => expect(servesAds(path)).toBe(false),
+  )
+
   it.each(['/%61dmin', '/Admin/x', '//admin', '/admin%2Fx', '/%2561dmin', '/%E0%A4%A'])(
     '%s no: el panel escrito de otra forma, o una ruta que no se decodifica',
     (path) => expect(servesAds(path)).toBe(false),
@@ -60,6 +65,23 @@ type Script = {
   onload?: () => void
 }
 type Anchor = { top: number; bottom: number; height: number }
+type TcData = { eventStatus?: string; gdprApplies?: boolean; listenerId?: number }
+
+// La API IAB TCF de la CMP de AdSense: `addEventListener` llama enseguida con `first` (lo que la
+// CMP ya sabe) y luego con cada `emit`. Con `ok: false`, la CMP falla.
+function cmp(first: TcData | null = { eventStatus: 'tcloaded', gdprApplies: true }, ok = true) {
+  const callbacks: ((tc: TcData, success: boolean) => void)[] = []
+  return {
+    api(command: string, version: number, callback: (tc: TcData, success: boolean) => void) {
+      if (command !== 'addEventListener' || version !== 2) return
+      callbacks.push(callback)
+      if (first) callback({ ...first, listenerId: 1 }, ok)
+    },
+    emit(tc: TcData) {
+      callbacks.forEach((callback) => callback({ ...tc, listenerId: 1 }, ok))
+    },
+  }
+}
 
 // Ejecuta el script inline en un navegador falso: fetch, la dirección, el evento load, el
 // <head>, el MutationObserver y requestAnimationFrame son nuestros; los temporizadores, los
@@ -136,9 +158,9 @@ function browser({
     },
     settle,
     wait: (ms: number) => vi.advanceTimersByTimeAsync(ms),
-    // AdSense termina de cargar: su CMP pone la API TCF (o no, fuera de Europa).
+    // AdSense termina de cargar: su CMP pone la API TCF, con el consentimiento ya resuelto.
     async adsenseLoaded({ tcf = true } = {}) {
-      if (tcf) window.__tcfapi = () => {}
+      if (tcf) window.__tcfapi = cmp().api
       scripts.find((script) => script.src === ADSENSE_SCRIPT)?.onload?.()
       await settle()
     },
@@ -182,19 +204,58 @@ describe('adsScript', () => {
     await page.adsenseLoaded({ tcf: false })
     await page.wait(1000)
     expect(page.sources()).toEqual([ADSENSE_SCRIPT])
-    page.window.__tcfapi = () => {}
+    page.window.__tcfapi = cmp().api
     await page.wait(100)
     expect(page.sources()).toEqual([ADSENSE_SCRIPT, FLOWER_ADS_SCRIPT])
   })
 
-  it('sin API TCF (fuera de Europa) flower-ads carga a los 3 s', async () => {
+  it('sin API TCF, flower-ads no carga nunca: no se sabe si el banner tenía que salir', async () => {
     const page = browser()
     await page.load()
     await page.adsenseLoaded({ tcf: false })
-    await page.wait(2900)
+    await page.wait(60_000)
     expect(page.sources()).toEqual([ADSENSE_SCRIPT])
-    await page.wait(200)
+  })
+
+  it('con el banner a la vista, flower-ads espera a que el visitante responda', async () => {
+    const page = browser()
+    const banner = cmp({ eventStatus: 'cmpuishown', gdprApplies: true })
+    await page.load()
+    page.window.__tcfapi = banner.api
+    await page.adsenseLoaded({ tcf: false })
+    await page.wait(60_000)
+    expect(page.sources()).toEqual([ADSENSE_SCRIPT])
+    banner.emit({ eventStatus: 'useractioncomplete', gdprApplies: true })
+    await page.settle()
     expect(page.sources()).toEqual([ADSENSE_SCRIPT, FLOWER_ADS_SCRIPT])
+  })
+
+  it('donde el RGPD no aplica (gdprApplies: false), flower-ads carga sin respuesta del visitante', async () => {
+    const page = browser()
+    await page.load()
+    page.window.__tcfapi = cmp({ gdprApplies: false }).api
+    await page.adsenseLoaded({ tcf: false })
+    expect(page.sources()).toEqual([ADSENSE_SCRIPT, FLOWER_ADS_SCRIPT])
+  })
+
+  it('flower-ads carga una sola vez aunque la CMP avise varias veces', async () => {
+    const page = browser()
+    const banner = cmp()
+    await page.load()
+    page.window.__tcfapi = banner.api
+    await page.adsenseLoaded({ tcf: false })
+    banner.emit({ eventStatus: 'useractioncomplete', gdprApplies: true })
+    await page.settle()
+    expect(page.sources()).toEqual([ADSENSE_SCRIPT, FLOWER_ADS_SCRIPT])
+  })
+
+  it('si la CMP falla (success: false), flower-ads no carga', async () => {
+    const page = browser()
+    await page.load()
+    page.window.__tcfapi = cmp(undefined, false).api
+    await page.adsenseLoaded({ tcf: false })
+    await page.wait(60_000)
+    expect(page.sources()).toEqual([ADSENSE_SCRIPT])
   })
 
   it('si AdSense no carga (bloqueado), tampoco flower-ads: nunca sin el banner de consentimiento', async () => {
@@ -342,7 +403,7 @@ describe('adsScript', () => {
         networks: [network(A), network(LATER, { waitsForConsent: true }), network(B)],
       })
       await page.load()
-      page.window.__tcfapi = () => {}
+      page.window.__tcfapi = cmp().api
       await page.loaded(A)
       await page.wait(5000)
       expect(page.sources()).toEqual([A, B])
@@ -353,7 +414,7 @@ describe('adsScript', () => {
     it('sin ninguna que no espere, las que esperan no cargan: no hay banner', async () => {
       const page = browser({ networks: [network(LATER, { waitsForConsent: true })] })
       await page.load()
-      page.window.__tcfapi = () => {}
+      page.window.__tcfapi = cmp().api
       await page.wait(10_000)
       expect(page.scripts).toEqual([])
     })

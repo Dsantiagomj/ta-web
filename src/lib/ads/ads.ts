@@ -16,18 +16,27 @@ export function adsEnabled(env: Env): boolean {
 }
 
 /**
- * Las rutas que nunca llevan anuncios ni la CSP abierta: el panel de Payload, y las pantallas de
- * la cuenta (entrar, registrarse, recuperar la contraseña, Mi cuenta), donde se escriben
- * contraseñas y la sesión del miembro está en juego. Un script de terceros ahí podría leer lo
- * que se escribe o llamar a /api/me y /api/progress con la sesión.
+ * Las rutas que nunca llevan anuncios ni la CSP abierta: el panel de Payload, la vista previa de
+ * un borrador (con la sesión del panel), y las pantallas de la cuenta (entrar, registrarse,
+ * recuperar la contraseña, Mi cuenta), donde se escriben contraseñas: un script de terceros ahí
+ * podría leerlas al teclearse.
+ *
+ * No protege la sesión: los scripts de las redes corren en nuestro origen en todas las páginas
+ * públicas, y desde cualquiera pueden llamar con las cookies del visitante a /api/me,
+ * /api/progress, la exportación de la cuenta o los POST que solo miran el Origin, y con un
+ * administrador navegando la web, a la API REST del panel. Es inherente a cargar anuncios en la
+ * propia página; se aceptó así (AGENTS.md, Ads).
  */
-export const NO_ADS_PATHS = ['/admin', '/entrar', '/cuenta'] as const
+export const NO_ADS_PATHS = ['/admin', '/vista-previa', '/entrar', '/cuenta'] as const
 
 /** Cuánto espera el script a /api/me antes de dar al visitante por no premium. */
 export const ME_TIMEOUT_MS = 3000
 
-/** Cuánto esperan las redes que esperan al consentimiento a la API TCF antes de cargar. */
-export const TCF_WAIT_MS = 3000
+/**
+ * Cuánto esperan las redes que esperan al consentimiento a que aparezca la API TCF de la CMP de
+ * AdSense. Si no aparece, no cargan nunca: sin ella no se sabe si el banner tenía que salir.
+ */
+export const TCF_WAIT_MS = 10_000
 
 /**
  * Si un documento de esta ruta puede llevar anuncios (NO_ADS_PATHS no). Falla cerrado: la ruta
@@ -60,9 +69,12 @@ export function servesAds(pathname: string): boolean {
  *   ni la hidratación (los anuncios automáticos insertan nodos en la página).
  * - Primero las redes que no esperan al consentimiento (AdSense, cuyo banner de Privacidad y
  *   mensajes es una CMP certificada por Google). Las que esperan (flower-ads, Seedtag) cargan
- *   cuando todas esas ya cargaron y la API IAB TCF (`__tcfapi`) existe, o a los TCF_WAIT_MS si
- *   no aparece (fuera de Europa no hay mensaje). Si una de las primeras no carga, o no hay
- *   ninguna activa, las que esperan no cargan: nunca sin el banner.
+ *   cuando todas esas ya cargaron, la API IAB TCF (`__tcfapi`) apareció antes de TCF_WAIT_MS y
+ *   su `addEventListener` dice que el RGPD no aplica (`gdprApplies: false`) o que el
+ *   consentimiento está resuelto (`tcloaded`, o `useractioncomplete` cuando el visitante responde
+ *   al banner). Cada red lee luego su propio consentimiento en esa API. Sin API, con la CMP
+ *   fallando, si una de las primeras no carga, o si no hay ninguna activa, las que esperan no
+ *   cargan: nunca sin el banner.
  * - Ni en un marco (la vista previa en vivo del panel enmarca la web) ni en NO_ADS_PATHS,
  *   comparadas como servesAds (decodificada una vez, en minúsculas, sin barras repetidas, nada
  *   con «%»). Los enlaces a /cuenta del menú de cuenta son <a> normales: una navegación dentro de
@@ -90,5 +102,5 @@ export function adsScript({
     t: ME_TIMEOUT_MS,
     w: TCF_WAIT_MS,
   }).replace(/</g, '\\u003c')
-  return `(function(c){var w=window,d=document,h=d.documentElement,me=null;if(c.m){me=fetch('/api/me',{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});w[c.k]=me}if(w.top!==w)return;var p;try{p=decodeURIComponent(w.location.pathname)}catch(e){return}if(p.indexOf('%')>=0)return;p=p.toLowerCase().replace(/\\/{2,}/g,'/');for(var i=0;i<c.x.length;i++){if(p===c.x[i]||p.indexOf(c.x[i]+'/')===0)return}var first=[],later=[];for(i=0;i<c.n.length;i++)(c.n[i].c?later:first).push(c.n[i]);function add(n,done){var e=d.createElement('script');e.async=true;e.src=n.s;if(n.x)e.crossOrigin='anonymous';if(done)e.onload=done;d.head.appendChild(e)}function consented(){var waited=0;(function check(){if(typeof w.__tcfapi==='function'||waited>=c.w){for(var j=0;j<later.length;j++)add(later[j])}else{waited+=100;w.setTimeout(check,100)}})()}function watch(){var t=0,last='';function measure(){t=0;var b=0,v=w.innerHeight,l=d.querySelectorAll('ins.adsbygoogle[data-anchor-status]');for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.height>0&&r.top>v/2&&r.bottom>=v-1)b=Math.max(b,Math.ceil(v-r.top))}var q=b+'px';if(q!==last){last=q;h.style.setProperty('--ads-bottom',q)}}function queue(){if(!t)t=w.requestAnimationFrame(measure)}new w.MutationObserver(queue).observe(h,{subtree:true,childList:true,attributes:true,attributeFilter:['style','data-anchor-status']});w.addEventListener('resize',queue)}var answer=me&&Promise.race([me,new Promise(function(r){w.setTimeout(function(){r(null)},c.t)})]);var loaded=new Promise(function(r){if(d.readyState==='complete')r();else w.addEventListener('load',function(){r()})});Promise.all([answer,loaded]).then(function(v){if(v[0]&&v[0].premium===true)return;var pending=first.length;function one(){pending--;if(!pending&&later.length)consented()}for(var j=0;j<first.length;j++)add(first[j],one);watch()})})(${config});`
+  return `(function(c){var w=window,d=document,h=d.documentElement,me=null;if(c.m){me=fetch('/api/me',{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});w[c.k]=me}if(w.top!==w)return;var p;try{p=decodeURIComponent(w.location.pathname)}catch(e){return}if(p.indexOf('%')>=0)return;p=p.toLowerCase().replace(/\\/{2,}/g,'/');for(var i=0;i<c.x.length;i++){if(p===c.x[i]||p.indexOf(c.x[i]+'/')===0)return}var first=[],later=[];for(i=0;i<c.n.length;i++)(c.n[i].c?later:first).push(c.n[i]);function add(n,done){var e=d.createElement('script');e.async=true;e.src=n.s;if(n.x)e.crossOrigin='anonymous';if(done)e.onload=done;d.head.appendChild(e)}function consented(){var waited=0,done=0;(function check(){if(typeof w.__tcfapi==='function'){try{w.__tcfapi('addEventListener',2,function(tc,ok){if(done||!ok||!tc)return;if(tc.gdprApplies===false||tc.eventStatus==='tcloaded'||tc.eventStatus==='useractioncomplete'){done=1;for(var j=0;j<later.length;j++)add(later[j])}})}catch(e){}}else if(waited<c.w){waited+=100;w.setTimeout(check,100)}})()}function watch(){var t=0,last='';function measure(){t=0;var b=0,v=w.innerHeight,l=d.querySelectorAll('ins.adsbygoogle[data-anchor-status]');for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.height>0&&r.top>v/2&&r.bottom>=v-1)b=Math.max(b,Math.ceil(v-r.top))}var q=b+'px';if(q!==last){last=q;h.style.setProperty('--ads-bottom',q)}}function queue(){if(!t)t=w.requestAnimationFrame(measure)}new w.MutationObserver(queue).observe(h,{subtree:true,childList:true,attributes:true,attributeFilter:['style','data-anchor-status']});w.addEventListener('resize',queue)}var answer=me&&Promise.race([me,new Promise(function(r){w.setTimeout(function(){r(null)},c.t)})]);var loaded=new Promise(function(r){if(d.readyState==='complete')r();else w.addEventListener('load',function(){r()})});Promise.all([answer,loaded]).then(function(v){if(v[0]&&v[0].premium===true)return;var pending=first.length;function one(){pending--;if(!pending&&later.length)consented()}for(var j=0;j<first.length;j++)add(first[j],one);watch()})})(${config});`
 }
