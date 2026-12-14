@@ -4,6 +4,7 @@ import { FieldError, TextInput, useField, useFormSubmitted, withCondition } from
 import type { TextFieldClientComponent, TextFieldClientProps } from 'payload'
 import { useCallback, useState } from 'react'
 
+import { validateAdDashboard, validateAdScript } from '@/lib/ads/validate'
 import { validateColor } from '@/lib/dofus-guides/color'
 import { validateOptionalVideoUrl, validateVideoUrl } from '@/lib/guides/video'
 import { validateLinkUrl } from '@/lib/site-copy/link'
@@ -81,3 +82,9 @@ export const LinkUrlField = validatedTextField(validateLinkUrl)
 
 /** El enlace del aviso de la portada: vacío, una ruta de la web o una dirección completa. */
 export const NoticeUrlField = validatedTextField(validateNoticeUrl)
+
+/** El script de una red de «Publicidad»: una dirección https o su etiqueta <script src>. */
+export const AdScriptField = validatedTextField(validateAdScript)
+
+/** El panel de una red de «Publicidad»: vacío, o una dirección https. */
+export const AdDashboardField = validatedTextField(validateAdDashboard)

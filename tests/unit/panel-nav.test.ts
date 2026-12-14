@@ -46,6 +46,7 @@ const ALL: NavEntity[] = [
   global('site-settings', 'Ajustes del sitio'),
   global('index-texts', 'Portada e índices'),
   global('navigation', 'Navegación'),
+  global('ads', 'Publicidad'),
 ]
 
 const labels = (nodes: NavNode[]) => nodes.map((node) => node.label)
@@ -102,6 +103,7 @@ describe('buildPanelNav', () => {
       'Ajustes del sitio',
       'Portada e índices',
       'Navegación',
+      'Publicidad',
       'Redirecciones',
       'Usuarios del panel',
       'Testers de la beta',
@@ -172,7 +174,9 @@ describe('buildPanelNav', () => {
   })
 
   it('solo enseña lo que la cuenta puede leer: sin entidades, ni grupos ni pliegues vacíos', () => {
-    const editor = ALL.filter((entity) => !['users', 'redirects', 'quests'].includes(entity.slug))
+    const editor = ALL.filter(
+      (entity) => !['users', 'redirects', 'quests', 'ads'].includes(entity.slug),
+    )
     const nav = buildPanelNav(editor)
 
     expect(nav.main.map((section) => section.label)).toEqual([undefined, 'Escribir', 'Recursos'])

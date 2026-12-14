@@ -2,6 +2,7 @@ import { revalidateTag } from 'next/cache'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'payload'
 
 import { ACHIEVEMENT_PAGES_TAG } from '../lib/achievements/cache'
+import { ADS_TAG } from '../lib/ads/cache'
 import { CHECKLIST_POSTER_TAG, CHECKLISTS_TAG } from '../lib/checklists/cache'
 import { DOFUS_GUIDES_TAG } from '../lib/dofus-guides/cache'
 import { GUIDE_PAGES_TAG } from '../lib/guides/cache'
@@ -87,6 +88,11 @@ export function revalidateRedirects(): void {
 /** Los textos del sitio en caché: Ajustes del sitio, Portada e índices (src/lib/site-copy/cache.ts). */
 export function revalidateSiteCopy(): void {
   expire(SITE_COPY_TAG)
+}
+
+/** «Publicidad»: las redes del script de los anuncios y /ads.txt (src/lib/ads/cache.ts). */
+export function revalidateAds(): void {
+  expire(ADS_TAG)
 }
 
 /**

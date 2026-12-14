@@ -1,16 +1,13 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { adsEnabled, adsScript, servesAds } from '@/lib/ads/ads'
 import {
-  ADSENSE_PUBLISHER,
   ADSENSE_SCRIPT,
+  type AdNetwork,
   FLOWER_ADS_SCRIPT,
-  adsEnabled,
-  adsScript,
-  servesAds,
-} from '@/lib/ads/ads'
+  liveNetworks,
+  resolveAds,
+} from '@/lib/ads/networks'
 import { SHARED_ME_KEY } from '@/lib/site/shared-me'
 
 describe('adsEnabled', () => {
@@ -56,14 +53,6 @@ describe('servesAds', () => {
   )
 })
 
-describe('ads.txt', () => {
-  it('declara la cuenta de AdSense de los scripts como vendedor directo', () => {
-    const file = readFileSync(join(process.cwd(), 'public/ads.txt'), 'utf8')
-    expect(file).toContain(`google.com, ${ADSENSE_PUBLISHER}, DIRECT, f08c47fec0942fa0`)
-    expect(ADSENSE_SCRIPT).toContain(`client=ca-${ADSENSE_PUBLISHER}`)
-  })
-})
-
 type Script = {
   src: string
   async: boolean
@@ -83,6 +72,8 @@ function browser({
   framed = false,
   complete = false,
   path = '/seis-pies-bajo-tierra',
+  // Las redes de siempre: lo que da el panel antes de guardarse.
+  networks = liveNetworks(resolveAds(undefined)) as AdNetwork[],
 } = {}) {
   const requests: string[] = []
   const scripts: Script[] = []
@@ -124,7 +115,11 @@ function browser({
     return Promise.resolve(new Response(JSON.stringify(me), { status: 200 }))
   }
 
-  new Function('window', 'document', 'fetch', adsScript({ members }))(window, document, fetch)
+  new Function('window', 'document', 'fetch', adsScript({ members, networks }))(
+    window,
+    document,
+    fetch,
+  )
 
   const settle = () => vi.advanceTimersByTimeAsync(0)
   const sources = () => scripts.map((script) => script.src)
@@ -145,6 +140,11 @@ function browser({
     async adsenseLoaded({ tcf = true } = {}) {
       if (tcf) window.__tcfapi = () => {}
       scripts.find((script) => script.src === ADSENSE_SCRIPT)?.onload?.()
+      await settle()
+    },
+    // Termina de cargar el script de esa dirección.
+    async loaded(src: string) {
+      scripts.find((script) => script.src === src)?.onload?.()
       await settle()
     },
     // Una mutación de la página y el fotograma siguiente.
@@ -312,5 +312,55 @@ describe('adsScript', () => {
     page.anchors.push({ top: 0, bottom: 90, height: 90 })
     page.mutate()
     expect(page.properties.get('--ads-bottom')).toBe('0px')
+  })
+
+  describe('con las redes del panel', () => {
+    const network = (src: string, extra: Partial<AdNetwork> = {}): AdNetwork => ({
+      name: src,
+      src,
+      crossOrigin: false,
+      waitsForConsent: false,
+      adsTxt: '',
+      ...extra,
+    })
+    const A = 'https://a.example/a.js'
+    const B = 'https://b.example/b.js'
+    const LATER = 'https://later.example/later.js'
+
+    it('carga las que no esperan, en su orden y con crossorigin solo si lo llevan', async () => {
+      const page = browser({ networks: [network(A, { crossOrigin: true }), network(B)] })
+      await page.load()
+      expect(page.scripts).toEqual([
+        expect.objectContaining({ src: A, crossOrigin: 'anonymous' }),
+        expect.objectContaining({ src: B }),
+      ])
+      expect(page.scripts[1]).not.toHaveProperty('crossOrigin')
+    })
+
+    it('las que esperan al consentimiento cargan cuando todas las demás cargaron', async () => {
+      const page = browser({
+        networks: [network(A), network(LATER, { waitsForConsent: true }), network(B)],
+      })
+      await page.load()
+      page.window.__tcfapi = () => {}
+      await page.loaded(A)
+      await page.wait(5000)
+      expect(page.sources()).toEqual([A, B])
+      await page.loaded(B)
+      expect(page.sources()).toEqual([A, B, LATER])
+    })
+
+    it('sin ninguna que no espere, las que esperan no cargan: no hay banner', async () => {
+      const page = browser({ networks: [network(LATER, { waitsForConsent: true })] })
+      await page.load()
+      page.window.__tcfapi = () => {}
+      await page.wait(10_000)
+      expect(page.scripts).toEqual([])
+    })
+
+    it('una dirección con «</script>» no cierra el script del <head>', () => {
+      const html = adsScript({ members: true, networks: [network('https://x.example/</script>')] })
+      expect(html).not.toContain('</script>')
+    })
   })
 })

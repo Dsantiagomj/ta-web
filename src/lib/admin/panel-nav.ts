@@ -95,6 +95,7 @@ const SETTINGS: [NavEntity['kind'], string][] = [
   ['global', 'site-settings'],
   ['global', 'index-texts'],
   ['global', 'navigation'],
+  ['global', 'ads'],
   ['collection', 'redirects'],
   ['collection', 'users'],
   ['collection', 'beta-testers'],
