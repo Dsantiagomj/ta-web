@@ -24,6 +24,9 @@
 
   body {
     min-height: 100dvh;
+    /* El hueco del anuncio fijo de abajo, si lo hay (--ads-bottom, src/lib/ads/ads.ts): sin él,
+       al final de la página tapa las últimas líneas del pie. */
+    padding-bottom: var(--ads-bottom, 0px);
     font-family: var(--font-body);
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
