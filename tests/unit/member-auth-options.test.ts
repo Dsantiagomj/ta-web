@@ -115,6 +115,7 @@ describe('memberAuthPlugins', () => {
       'member-terms',
       'member-name',
       'member-beta',
+      'member-blocks',
       'have-i-been-pwned',
       'captcha',
       'member-email-limit',

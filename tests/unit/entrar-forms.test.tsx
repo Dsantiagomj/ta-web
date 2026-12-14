@@ -161,6 +161,8 @@ describe('SignInForm', () => {
     expect(q('.mb-alert')!.textContent).toContain(authStrings.betaClosed)
     await mount(<SignInForm {...props} notice="device" />)
     expect(q('.mb-alert')!.textContent).toBe(authStrings.deviceLimit)
+    await mount(<SignInForm {...props} notice="blocked" />)
+    expect(q('.mb-alert')!.textContent).toBe(authStrings.memberBlocked)
     await mount(<SignInForm {...props} notice="linked" />)
     expect(q('.mb-alert')!.textContent).toBe(
       'Ya tienes una cuenta con ese correo. Entra como lo haces siempre y vincula Discord desde tu perfil, en «Cuentas vinculadas».',

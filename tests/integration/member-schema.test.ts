@@ -14,6 +14,7 @@ const MEMBER_TABLES = [
   'member',
   'member_account',
   'member_avatar',
+  'member_block',
   'member_comment',
   'member_comment_block',
   'member_comment_report',
@@ -139,6 +140,11 @@ describe('tablas de miembros', () => {
       'reporter_id text',
     ])
     expect(byTable.member_comment_block).toEqual([
+      'blocked_by? text',
+      'created_at timestamp with time zone',
+      'member_id text',
+    ])
+    expect(byTable.member_block).toEqual([
       'blocked_by? text',
       'created_at timestamp with time zone',
       'member_id text',

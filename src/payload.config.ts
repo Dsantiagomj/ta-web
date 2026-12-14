@@ -85,6 +85,12 @@ export default buildConfig({
           Component: '/components/admin/members/MembersView#MembersView',
           path: '/miembros',
         },
+        // «Cuentas por dispositivo», en /admin/dispositivos: solo administradores, también en el
+        // servidor (src/components/admin/devices/actions.ts, src/lib/members/device-report.ts).
+        devices: {
+          Component: '/components/admin/devices/DevicesView#DevicesView',
+          path: '/dispositivos',
+        },
         // «Comentarios» (CMT-4), en /admin/comentarios: la cola de moderación. Para un
         // administrador o una cuenta con «Moderar comentarios», también en el servidor
         // (src/components/admin/comments/actions.ts, moderation.ts).

@@ -112,6 +112,9 @@ export const NAV_COMMENTS_PATH = '/comentarios'
 /** «Premium de la beta» (ENT-2) cuelga de /admin/miembros: la vista de payload.config.ts. */
 export const NAV_MEMBERS_PATH = '/miembros'
 
+/** «Cuentas por dispositivo» cuelga de /admin/dispositivos: la vista de payload.config.ts. */
+export const NAV_DEVICES_PATH = '/dispositivos'
+
 const entityPath = (entity: NavEntity) =>
   `/${entity.kind === COLLECTION ? 'collections' : 'globals'}/${entity.slug}`
 
@@ -193,7 +196,10 @@ export function buildPanelNav(
   ]
   // Solo para administradores: la vista y sus acciones lo vuelven a comprobar en el servidor.
   const membersLink: NavLink[] = members
-    ? [{ type: 'link', id: 'members', label: navStrings.members, path: NAV_MEMBERS_PATH }]
+    ? [
+        { type: 'link', id: 'members', label: navStrings.members, path: NAV_MEMBERS_PATH },
+        { type: 'link', id: 'devices', label: navStrings.devices, path: NAV_DEVICES_PATH },
+      ]
     : []
   const settings = fold('settings', navStrings.settings, 'gear', [
     ...links(SETTINGS),

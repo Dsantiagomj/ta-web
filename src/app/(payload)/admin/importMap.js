@@ -77,6 +77,7 @@ import { PanelA11y as PanelA11y_b451dea695f7ccd0c256c68b1f185174 } from '../../.
 import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
 import { PanelGuide as PanelGuide_f0976761ad3e97a531fe95c863d5f963 } from '../../../components/admin/PanelGuide'
 import { MembersView as MembersView_452ad70947beddb2114137d7816e2e2b } from '../../../components/admin/members/MembersView'
+import { DevicesView as DevicesView_8ca5c81c1ee94171fdcb1650c26e38e3 } from '../../../components/admin/devices/DevicesView'
 import { CommentsView as CommentsView_9019c58842dbeea2d37b8447bcb06bb1 } from '../../../components/admin/comments/CommentsView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
@@ -162,6 +163,7 @@ export const importMap = {
   "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,
   "/components/admin/PanelGuide#PanelGuide": PanelGuide_f0976761ad3e97a531fe95c863d5f963,
   "/components/admin/members/MembersView#MembersView": MembersView_452ad70947beddb2114137d7816e2e2b,
+  "/components/admin/devices/DevicesView#DevicesView": DevicesView_8ca5c81c1ee94171fdcb1650c26e38e3,
   "/components/admin/comments/CommentsView#CommentsView": CommentsView_9019c58842dbeea2d37b8447bcb06bb1,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24

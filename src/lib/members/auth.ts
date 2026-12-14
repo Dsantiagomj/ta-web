@@ -25,6 +25,7 @@ import {
   NO_PANEL_TESTERS,
   type BetaTesters,
 } from './beta-testers'
+import { isBlocked, MEMBER_BLOCKED, memberBlocks } from './blocks'
 import { memberDevices } from './devices'
 import { sendMemberEmail, type MemberEmail } from './email'
 import { membersMode } from './flags'
@@ -412,6 +413,7 @@ export function memberAuthPlugins(
     // responde un `hooks.before`, después de Turnstile, para que pase por el mismo desafío que
     // uno de la lista.
     memberBeta(env, testers),
+    memberBlocks(),
     haveIBeenPwned(),
     // Sin secreto (solo fuera de producción) no hay Turnstile: el registro de desarrollo
     // no necesita una clave de Cloudflare.
@@ -470,8 +472,11 @@ function memberDatabaseHooks(
     // uno cuyo correo la lista dejó de tener (beta.ts).
     session: {
       create: {
-        before: async (session: { userId: string }) =>
-          (await allowSessionCreate(
+        before: async (session: { userId: string }) => {
+          // Una cuenta bloqueada desde el panel no abre sesión: el código llega a la pantalla
+          // (con correo) o a `?error=` (Google, Discord, el enlace del correo).
+          if (await isBlocked(db, session.userId)) throw APIError.from('FORBIDDEN', MEMBER_BLOCKED)
+          return (await allowSessionCreate(
             session,
             env,
             async (id) => {
@@ -484,7 +489,8 @@ function memberDatabaseHooks(
             testers,
           ))
             ? undefined
-            : false,
+            : false
+        },
         after: async (session: { userId: string }, context: GenericEndpointContext | null) => {
           await devices.afterSessionCreate(session, context)
         },

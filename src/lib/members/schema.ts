@@ -271,6 +271,16 @@ export const memberDevice = pgTable(
   ],
 )
 
+// Las cuentas que el panel bloqueó desde /admin/dispositivos (device-report.ts): no abren
+// sesión. `blocked_by` es el id del usuario del panel (texto, sin clave ajena a `users`).
+export const memberBlock = pgTable('member_block', {
+  memberId: text('member_id')
+    .primaryKey()
+    .references(() => member.id, { onDelete: 'cascade' }),
+  blockedBy: text('blocked_by'),
+  createdAt: moment('created_at').notNull().defaultNow(),
+})
+
 /** Las tablas de miembros por nombre de tabla, como las guarda Payload en `schema.tables`. */
 export const memberTables = {
   member,
@@ -286,6 +296,7 @@ export const memberTables = {
   member_comment_report: memberCommentReport,
   member_comment_block: memberCommentBlock,
   member_device: memberDevice,
+  member_block: memberBlock,
 }
 
 /** Los enums de Postgres de esas tablas, por nombre, como los guarda Payload en `schema.enums`. */
