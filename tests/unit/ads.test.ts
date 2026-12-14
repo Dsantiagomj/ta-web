@@ -277,16 +277,23 @@ describe('adsScript', () => {
     expect(page.requests).toEqual(['/api/me'])
   })
 
-  it.each(['/entrar', '/entrar/recuperar', '/cuenta', '/Cuenta/privacidad', '/admin/login'])(
-    'en %s no carga anuncios, pero el botón de cuenta tiene su petición',
-    async (path) => {
-      const page = browser({ path })
-      await page.load()
-      await page.wait(10_000)
-      expect(page.scripts).toEqual([])
-      expect(page.requests).toEqual(['/api/me'])
-    },
-  )
+  it.each([
+    '/entrar',
+    '/entrar/recuperar',
+    '/cuenta',
+    '/Cuenta/privacidad',
+    '/admin/login',
+    '/%63uenta',
+    '//cuenta',
+    '/%2563uenta',
+    '/%E0%A4%A',
+  ])('en %s no carga anuncios, pero el botón de cuenta tiene su petición', async (path) => {
+    const page = browser({ path })
+    await page.load()
+    await page.wait(10_000)
+    expect(page.scripts).toEqual([])
+    expect(page.requests).toEqual(['/api/me'])
+  })
 
   it('con un anuncio fijo abajo, --ads-bottom es su alto; al cerrarlo, 0', async () => {
     const page = browser()

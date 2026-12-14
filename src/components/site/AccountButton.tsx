@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 import { Emblem } from '@/components/brand/Emblem'
@@ -190,7 +189,10 @@ export function AccountButton({ member }: { member: Member }) {
             </div>
           </div>
           {!character && (
-            <Link className="acct-first" href="/cuenta/bienvenida" prefetch={false}>
+            // Un <a> normal, como «Mi cuenta»: /cuenta no lleva anuncios (src/lib/ads/ads.ts), y
+            // con `next/link` los scripts de anuncios de esta página seguirían allí.
+            // eslint-disable-next-line @next/next/no-html-link-for-pages
+            <a className="acct-first" href="/cuenta/bienvenida">
               <StaticImg
                 className="acct-first__torre"
                 src="/img/inicio/torre-pregunta-172.webp"
@@ -201,17 +203,19 @@ export function AccountButton({ member }: { member: Member }) {
                 <b>{s.createCharacter}</b>
                 <span>{s.createCharacterHint}</span>
               </span>
-            </Link>
+            </a>
           )}
           <hr className="acct-menu__rule" />
           <ModeRow />
-          <Link className="acct-menu__row" href="/cuenta" prefetch={false}>
+          {/* Navegación completa a propósito: ver «Crea tu personaje». */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a className="acct-menu__row" href="/cuenta">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <circle cx="12" cy="8.5" r="4" />
               <path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" />
             </svg>
             {s.myAccount}
-          </Link>
+          </a>
           <button type="button" className="acct-menu__row" onClick={signOut}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d="M14 4.5h3.5A2.5 2.5 0 0 1 20 7v10a2.5 2.5 0 0 1-2.5 2.5H14" />

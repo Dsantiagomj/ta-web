@@ -12,6 +12,23 @@ vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync }))
 // PROG-7: lo que corre antes de salir (enviar y borrar el progreso del navegador).
 const beforeSignOut = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/progress-sync/signout', () => ({ beforeSignOut }))
+// `next/link` como en el navegador: cancela el clic y navega dentro de la app (push), sin
+// recargar el documento. Así se ve qué enlaces del menú navegan con el documento entero.
+const push = vi.hoisted(() => vi.fn())
+vi.mock('next/link', () => ({
+  default: ({ href, children, prefetch: _prefetch, ...props }: Record<string, unknown>) => (
+    <a
+      {...props}
+      href={href as string}
+      onClick={(event) => {
+        event.preventDefault()
+        push(href)
+      }}
+    >
+      {children as React.ReactNode}
+    </a>
+  ),
+}))
 
 // AUTH-10, OPS-3. El botón de cuenta de la cabecera (DESIGN.md, Header account button): el
 // avatar con su menú. `AccountSlot` (account-slot.test.tsx) pide /api/me y solo baja este botón
@@ -118,6 +135,26 @@ describe('AccountButton', () => {
       ['Crea tu personajeTu progreso se guarda con él.', '/cuenta/bienvenida'],
       ['Mi cuenta', '/cuenta'],
     ])
+  })
+
+  it('los enlaces a /cuenta navegan con el documento entero: los scripts de anuncios de la página de antes no siguen allí', async () => {
+    await mount(member({ profiles: [{ ...kiwi, breedId: null }] }))
+    await act(async () => trigger()!.click())
+    const prevented: boolean[] = []
+    // Después de React (que escucha en la raíz): ¿alguien canceló la navegación del navegador?
+    const spy = (event: Event) => {
+      prevented.push(event.defaultPrevented)
+      event.preventDefault()
+    }
+    window.addEventListener('click', spy)
+    for (const link of menu()!.querySelectorAll('a')) {
+      await act(async () => {
+        link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }))
+      })
+    }
+    window.removeEventListener('click', spy)
+    expect(prevented).toEqual([false, false])
+    expect(push).not.toHaveBeenCalled()
   })
 
   it('Premium está en pausa: ni etiqueta ni oferta, sea cual sea el plan', async () => {
