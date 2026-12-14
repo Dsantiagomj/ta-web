@@ -109,3 +109,53 @@
     }
   }
 }
+
+/*
+ * «Cuentas por dispositivo» (/admin/dispositivos): the same cards, one row per account with
+ * who it is on the left and the block action on the right, a line between accounts. Nested in
+ * the card so it outranks the card's own list rules.
+ */
+.ta-members__card {
+  ul.ta-devices__members {
+    gap: 0;
+
+    > li {
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 10px 0;
+      border-top: 1px solid var(--theme-elevation-150);
+
+      &:first-child {
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      &:last-child {
+        padding-bottom: 0;
+      }
+    }
+  }
+
+  .ta-devices__name {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    color: var(--ta-ink);
+  }
+
+  .ta-devices__blocked {
+    padding: 1px 8px;
+    border: 1px solid var(--theme-error-400, var(--theme-elevation-400));
+    border-radius: 999px;
+    color: var(--theme-error-500, var(--ta-ink));
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .ta-devices__meta {
+    margin-top: 2px;
+    color: var(--ta-muted);
+    font-size: 0.8125rem;
+  }
+}

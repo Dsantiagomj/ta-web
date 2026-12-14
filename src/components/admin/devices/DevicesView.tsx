@@ -84,18 +84,19 @@ function DeviceCard({ device }: { device: SharedDevice }) {
       <h2>
         {t.device(device.label)} <small>{t.lastSeen(formatDay(device.lastSeenAt))}</small>
       </h2>
-      <ul>
+      <ul className="ta-devices__members">
         {device.members.map((found) => (
           <li key={found.id}>
-            <strong>{found.name}</strong> {found.email} ·{' '}
-            {t.memberSince(formatDay(found.memberSince))} ·{' '}
-            {found.signedUpHere ? t.signedUpHere : t.onlySignedIn}
-            {found.blocked && (
-              <>
-                {' '}
-                · <strong>{t.blocked}</strong>
-              </>
-            )}
+            <div>
+              <p className="ta-devices__name">
+                <strong>{found.name}</strong>
+                {found.blocked && <span className="ta-devices__blocked">{t.blocked}</span>}
+              </p>
+              <p className="ta-devices__meta">
+                {found.email} · {t.memberSince(formatDay(found.memberSince))} ·{' '}
+                {found.signedUpHere ? t.signedUpHere : t.onlySignedIn}
+              </p>
+            </div>
             <form action={found.blocked ? unblockMemberAction : blockMemberAction}>
               <input type="hidden" name="memberId" value={found.id} />
               <button type="submit" className="btn btn--style-secondary btn--size-small">
