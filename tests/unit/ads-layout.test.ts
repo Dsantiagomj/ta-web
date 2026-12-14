@@ -23,6 +23,8 @@ describe('lo fijo abajo de la página sube por encima del anuncio fijo', () => {
     ['src/components/site/site.css', '.kofi-fab', 'margin-bottom'],
     ['src/components/game/game.css', '.toast', 'bottom'],
     ['src/components/checklist/checklist.css', '.ck-toast', 'bottom'],
+    // El final de la página: sin este hueco, el anuncio tapa las últimas líneas del pie.
+    ['src/styles/globals.css', 'body', 'padding-bottom'],
   ])('%s %s', (file, selector, property) => {
     const values = declarations(file, selector, property)
     expect(values, `${selector} { ${property} } en ${file}`).not.toEqual([])
