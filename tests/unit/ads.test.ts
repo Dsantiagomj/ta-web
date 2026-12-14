@@ -44,6 +44,11 @@ describe('servesAds', () => {
   it.each(['/admin', '/admin/', '/admin/collections/guide-pages'])('%s (el panel) no', (path) =>
     expect(servesAds(path)).toBe(false),
   )
+
+  it.each(['/%61dmin', '/Admin/x', '//admin', '/admin%2Fx', '/%2561dmin', '/%E0%A4%A'])(
+    '%s no: el panel escrito de otra forma, o una ruta que no se decodifica',
+    (path) => expect(servesAds(path)).toBe(false),
+  )
 })
 
 describe('ads.txt', () => {

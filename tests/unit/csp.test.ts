@@ -406,6 +406,19 @@ describe('contentSecurityPolicy con anuncios (ADS_ENABLED=1)', () => {
     },
   )
 
+  it.each([
+    '/%61dmin',
+    '/%61dmin/collections/x',
+    '/Admin',
+    '//admin',
+    '/admin%2Fx',
+    '/ADMIN/',
+    '/%2561dmin',
+    '/%E0%A4%A',
+  ])('una ruta del panel escrita de otra forma (%s) tampoco se abre', (path) => {
+    expect(contentSecurityPolicy(ADS, path)).toBe(contentSecurityPolicy(PRODUCTION, path))
+  })
+
   it('en el entorno dev no se abre aunque ADS_ENABLED=1', () => {
     const dev = { ...ADS, RAILWAY_ENVIRONMENT_NAME: 'dev' }
     expect(contentSecurityPolicy(dev, '/')).not.toContain('https:;')
