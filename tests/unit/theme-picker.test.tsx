@@ -32,8 +32,8 @@ describe('ThemePicker (Apariencia)', () => {
   it('el desplegable lleva la fila «Modo» con el interruptor de siempre y el nombre del modo', () => {
     const html = markup('amakna')
     expect(html).toContain('>Modo</b>')
-    expect(html).toContain('data-mode-name="">Oscuro · Dofus Ébano</span>')
-    expect(markup('amakna', 'light')).toContain('data-mode-name="">Claro · Dofus Marfil</span>')
+    expect(html).toContain('data-mode-name="">Oscuro</span>')
+    expect(markup('amakna', 'light')).toContain('data-mode-name="">Claro</span>')
     expect(html.match(/class="mode-switch"/g)).toHaveLength(1)
     expect(html.indexOf('class="mode-switch"')).toBeGreaterThan(html.indexOf('class="tp-pop"'))
   })

@@ -1,6 +1,5 @@
 import { Emblem } from '@/components/brand/Emblem'
 import { ModeToggle } from '@/components/mode-toggle/ModeToggle'
-import { modeEggs } from '@/components/mode-toggle/strings'
 import { GearIcon } from '@/components/site/icons'
 import { FREE_THEMES, type Mode, type Theme } from '@/lib/theme/theme'
 
@@ -60,7 +59,7 @@ export function ThemePicker({
         <div className="tp-mode">
           <div className="tp-mode__t">
             <b>{s.mode}</b>
-            <span data-mode-name="">{modeName(initialMode, modeEggs[initialMode].name)}</span>
+            <span data-mode-name="">{modeName(initialMode)}</span>
           </div>
           <ModeToggle initialMode={initialMode} />
         </div>

@@ -5,7 +5,6 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 import { Emblem } from '@/components/brand/Emblem'
 import { ModeToggle } from '@/components/mode-toggle/ModeToggle'
-import { modeEggs } from '@/components/mode-toggle/strings'
 import { modeName, themePickerStrings } from '@/components/theme-picker/strings'
 import type { SignOutChoice } from '@/lib/progress-sync/signout'
 import { isCharacterHead } from '@/lib/site/character-head'
@@ -66,7 +65,7 @@ function ModeRow() {
     <div className="tp-mode acct-mode">
       <div className="tp-mode__t">
         <b>{themePickerStrings.mode}</b>
-        <span>{modeName(mode, modeEggs[mode].name)}</span>
+        <span>{modeName(mode)}</span>
       </div>
       <ModeToggle initialMode={mode} />
     </div>
