@@ -9,6 +9,7 @@ import {
   member,
   memberAccount,
   memberAvatar,
+  memberDevice,
   memberEntitlement,
   memberProfile,
   memberProgress,
@@ -170,6 +171,7 @@ type ExportedData = {
   entitlements: object[]
   comments: object[]
   commentReports: object[]
+  devices: object[]
 }
 
 /** Bytes cualesquiera: la exportación los devuelve tal cual, sin mirar si son una imagen. */
@@ -247,6 +249,7 @@ describe('GET /api/cuenta/exportar', () => {
     expect(data.version).toBe(3)
     expect(data.comments).toEqual([])
     expect(data.commentReports).toEqual([])
+    expect(data.devices).toEqual([])
     expect(data.avatar).toEqual({
       contentType: 'image/webp',
       base64: AVATAR_BYTES.toString('base64'),
@@ -271,6 +274,22 @@ describe('GET /api/cuenta/exportar', () => {
     ])
   })
 
+  it('saca los navegadores desde los que entró, sin los HMAC del dispositivo ni de la IP', async () => {
+    const m = await seedMember('exp-devices')
+    await db().insert(memberDevice).values({
+      memberId: m.id,
+      deviceHash: 'hmac-del-dispositivo-que-no-debe-salir',
+      ipHash: 'hmac-de-la-ip-que-no-debe-salir',
+      signedUp: true,
+    })
+    const text = await (await exportRequest(m.headers)).text()
+    expect(text).not.toContain('hmac-del-dispositivo-que-no-debe-salir')
+    expect(text).not.toContain('hmac-de-la-ip-que-no-debe-salir')
+    expect((JSON.parse(text) as ExportedData).devices).toEqual([
+      { signedUp: true, firstSeenAt: expect.any(String), lastSeenAt: expect.any(String) },
+    ])
+  })
+
   it('solo saca los campos permitidos: ningún secreto, token ni hash', async () => {
     const m = await seedMember('exp-secrets')
     const [row] = await db().select().from(memberSession).where(eq(memberSession.userId, m.id))
@@ -292,6 +311,7 @@ describe('GET /api/cuenta/exportar', () => {
       'avatar',
       'commentReports',
       'comments',
+      'devices',
       'entitlements',
       'exportedAt',
       'linkedProviders',

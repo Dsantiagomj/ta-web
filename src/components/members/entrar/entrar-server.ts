@@ -74,6 +74,8 @@ export function parseNext(value: SearchValue): { next: string; hasNext: boolean;
 export function noticeOf(verified: string | undefined, error: string | undefined): SignInNotice {
   if (error) {
     if (error === 'BETA_CLOSED') return 'beta'
+    // Google o Discord desde un navegador que ya registró demasiadas cuentas (devices.ts).
+    if (error === 'DEVICE_SIGN_UP_LIMIT') return 'device'
     // El correo del proveedor ya es de un miembro que entra de otra forma, y solo Google se
     // enlaza solo (social.ts, allowAccountCreate): Discord se vincula desde el perfil. Better
     // Auth solo llega a ese gancho con el correo verificado por el proveedor; sin verificar,

@@ -114,12 +114,29 @@ describe('memberAuthPlugins', () => {
     expect(ids({ BETTER_AUTH_SECRET: secret, TURNSTILE_SECRET_KEY: 'x' })).toEqual([
       'member-terms',
       'member-name',
-      'member-sign-up-cap',
       'member-beta',
       'have-i-been-pwned',
       'captcha',
       'member-email-limit',
       'last-login-method',
+    ])
+  })
+
+  it('los frenos del registro que leen la base van después del nombre y antes que la beta', () => {
+    const guard = (id: string) => ({ id })
+    expect(
+      memberAuthPlugins({ BETTER_AUTH_SECRET: secret }, undefined, [
+        guard('member-sign-up-cap'),
+        guard('member-devices'),
+      ])
+        .map((plugin) => plugin.id)
+        .slice(0, 5),
+    ).toEqual([
+      'member-terms',
+      'member-name',
+      'member-sign-up-cap',
+      'member-devices',
+      'member-beta',
     ])
   })
 

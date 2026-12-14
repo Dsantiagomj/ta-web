@@ -25,6 +25,7 @@ import {
   NO_PANEL_TESTERS,
   type BetaTesters,
 } from './beta-testers'
+import { memberDevices } from './devices'
 import { sendMemberEmail, type MemberEmail } from './email'
 import { membersMode } from './flags'
 import { member, memberTables } from './schema'
@@ -395,9 +396,9 @@ async function consumeLimit(
 export function memberAuthPlugins(
   env: Env,
   testers: BetaTesters = NO_PANEL_TESTERS,
-  // Si hoy queda sitio para un registro con correo (sign-up-cap.ts). `createMemberAuth` pasa el
-  // de la base; sin él (pruebas de las opciones) el registro está abierto.
-  signUpOpen: () => Promise<boolean> = async () => true,
+  // Los frenos del registro que leen la base: el tope diario (sign-up-cap.ts) y el límite por
+  // dispositivo (devices.ts). `createMemberAuth` los pasa; van antes que la beta.
+  guards: BetterAuthPlugin[] = [],
 ): BetterAuthPlugin[] {
   const turnstileSecret = env.TURNSTILE_SECRET_KEY?.trim() || undefined
   if (!turnstileSecret && env.NODE_ENV === 'production') {
@@ -406,7 +407,7 @@ export function memberAuthPlugins(
   return [
     memberTerms(),
     memberName(),
-    memberSignUpCap(signUpOpen),
+    ...guards,
     // La beta primero, y solo en la entrada: el registro de un correo fuera de la lista lo
     // responde un `hooks.before`, después de Turnstile, para que pase por el mismo desafío que
     // uno de la lista.
@@ -439,18 +440,29 @@ export function memberAuthPlugins(
  * Los hooks de base de Better Auth. El alta no crea perfil: el miembro crea su personaje en
  * /cuenta/bienvenida (`ensureDefaultProfile` cubre al que guarda progreso antes).
  */
-function memberDatabaseHooks(db: Drizzle, env: Env, testers: BetaTesters) {
+function memberDatabaseHooks(
+  db: Drizzle,
+  env: Env,
+  testers: BetaTesters,
+  devices: ReturnType<typeof memberDevices>,
+) {
   return {
     user: {
       create: {
         // Un callback de OAuth con el correo sin verificar no crea al miembro (social.ts).
         // Y, en la beta, un correo fuera de la lista tampoco crea miembro (OAuth incluido).
+        // Ni Google o Discord desde un navegador que ya registró demasiadas cuentas (devices.ts;
+        // el registro con correo lo frena antes el plugin).
         before: async (
           user: { email?: string | null; emailVerified?: boolean | null },
           context: GenericEndpointContext | null,
         ) => {
           const panel = membersMode(env) === 'beta' ? await testers() : []
-          return allowUserCreate(user, context, env, panel) ? undefined : false
+          if (!allowUserCreate(user, context, env, panel)) return false
+          await devices.checkUserCreate(context)
+        },
+        after: async (user: { id: string }, context: GenericEndpointContext | null) => {
+          await devices.afterUserCreate(user, context)
         },
       },
     },
@@ -473,6 +485,9 @@ function memberDatabaseHooks(db: Drizzle, env: Env, testers: BetaTesters) {
           ))
             ? undefined
             : false,
+        after: async (session: { userId: string }, context: GenericEndpointContext | null) => {
+          await devices.afterSessionCreate(session, context)
+        },
       },
     },
     // El enlace automático solo con Google y su correo verificado (social.ts).
@@ -495,14 +510,13 @@ export function createMemberAuth<Plugins extends BetterAuthPlugin[] = []>(
     testers = betaTestersFromDb(db),
   }: { env: Env; plugins?: Plugins; testers?: BetaTesters },
 ) {
+  const devices = memberDevices(db, env)
+  const guards = [memberSignUpCap(() => emailSignUpOpen(db, env)), devices.plugin]
   return betterAuth({
     ...memberAuthOptions(env, testers),
     database: drizzleAdapter(db, { provider: 'pg', schema: memberTables }),
-    databaseHooks: memberDatabaseHooks(db, env, testers),
-    plugins: [
-      ...memberAuthPlugins(env, testers, () => emailSignUpOpen(db, env)),
-      ...(plugins ?? []),
-    ] as unknown as Plugins,
+    databaseHooks: memberDatabaseHooks(db, env, testers, devices),
+    plugins: [...memberAuthPlugins(env, testers, guards), ...(plugins ?? [])] as unknown as Plugins,
   })
 }
 

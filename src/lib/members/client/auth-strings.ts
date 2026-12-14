@@ -13,6 +13,8 @@ export const authStrings = {
   invalidEmail: 'Ese correo no parece válido. Revísalo e inténtalo otra vez.',
   signUpClosed:
     'Por hoy ya no podemos crear más cuentas con correo y contraseña. Puedes crear la tuya con Google o Discord, o volver a intentarlo mañana.',
+  deviceLimit:
+    'Desde este navegador ya se han creado varias cuentas hace poco, así que no podemos crear otra. Entra con una de las que ya tienes.',
   termsNotAccepted:
     'Para crear tu cuenta marca que aceptas los términos y la política de privacidad.',
   betaSuffix: ' Estamos en una beta cerrada: solo entran las personas invitadas.',

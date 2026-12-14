@@ -1,0 +1,243 @@
+import { createHmac, randomBytes } from 'node:crypto'
+
+import { sql } from '@payloadcms/db-postgres'
+import type { Payload } from 'payload'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+
+import { DEVICE_COOKIE } from '@/lib/members/devices'
+
+import {
+  SECRET,
+  authFor,
+  cookieFrom,
+  fakeNetwork,
+  freshEmail,
+  freshIp,
+  oauthCallback,
+  postJson,
+  recordEmails,
+  redirectOf,
+  registerVerified,
+  signIn,
+  signUp,
+} from './fixtures/member-auth-harness'
+import { startPayload } from './payload'
+
+// Los dispositivos de cada miembro: la cookie `ta-device` (un id al azar, HttpOnly) marca el
+// navegador, y cada registro y cada sesión dejan en `member_device` un HMAC de ese id y de la
+// IP. Un navegador que ya registró tres cuentas en 30 días no registra una cuarta, ni con
+// correo ni con Google o Discord. Entrar en una cuenta que ya existe nunca se corta.
+let payload: Payload
+let mail: ReturnType<typeof recordEmails>
+let network: ReturnType<typeof fakeNetwork>
+let auth: ReturnType<typeof authFor>
+
+const PROVIDERS = { GOOGLE_CLIENT_ID: 'google-id', GOOGLE_CLIENT_SECRET: 'google-secret' }
+
+beforeAll(async () => {
+  payload = await startPayload()
+  auth = authFor(payload, PROVIDERS)
+})
+
+afterAll(async () => {
+  await payload.destroy()
+})
+
+beforeEach(() => {
+  mail = recordEmails()
+  network = fakeNetwork()
+})
+
+afterEach(() => {
+  mail.stop()
+  network.restore()
+})
+
+type DeviceRow = { device_hash: string; ip_hash: string | null; signed_up: boolean }
+
+async function devicesOf(email: string): Promise<DeviceRow[]> {
+  const result = await payload.db.drizzle.execute(sql`
+    SELECT d.device_hash, d.ip_hash, d.signed_up FROM member_device d
+    JOIN member m ON m.id = d.member_id WHERE m.email = ${email}
+    ORDER BY d.created_at`)
+  return result.rows as DeviceRow[]
+}
+
+async function memberCount(email: string): Promise<number> {
+  const result = await payload.db.drizzle.execute(
+    sql`SELECT count(*)::int AS n FROM member WHERE email = ${email}`,
+  )
+  return (result.rows[0] as { n: number }).n
+}
+
+const hashOf = (value: string) =>
+  createHmac('sha256', SECRET).update(`device:${value}`).digest('base64url')
+const freshDevice = () => randomBytes(32).toString('base64url')
+const withDevice = (id: string) => ({ headers: { cookie: `${DEVICE_COOKIE}=${id}` } })
+
+/** Tres registros desde el mismo navegador: el límite por defecto. */
+async function fillDevice(id: string) {
+  for (let i = 0; i < 3; i++) {
+    expect((await signUp(auth, freshEmail(), undefined, withDevice(id))).status).toBe(200)
+  }
+}
+
+describe('la cookie del dispositivo', () => {
+  it('un registro sin cookie recibe una nueva, HttpOnly, y su fila apunta a ella', async () => {
+    const email = freshEmail()
+    const response = await signUp(auth, email)
+    expect(response.status).toBe(200)
+    const line = response.headers
+      .getSetCookie()
+      .find((cookie) => cookie.startsWith(`${DEVICE_COOKIE}=`))
+    expect(line).toMatch(/HttpOnly/i)
+    expect(line).toMatch(/SameSite=Lax/i)
+    expect(line).toMatch(/Max-Age=34560000/)
+    const id = cookieFrom(response, DEVICE_COOKIE)!.split('=')[1]!
+    expect(id).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    expect(await devicesOf(email)).toEqual([
+      { device_hash: hashOf(id), ip_hash: expect.any(String), signed_up: true },
+    ])
+  })
+
+  it('empezar un OAuth sin cookie la recibe, para que el callback la traiga', async () => {
+    const start = await postJson(
+      auth,
+      '/sign-in/social',
+      { provider: 'google', callbackURL: '/cuenta' },
+      { captcha: null },
+    )
+    expect(start.status).toBe(200)
+    expect(cookieFrom(start, DEVICE_COOKIE)?.split('=')[1]).toMatch(/^[A-Za-z0-9_-]{43}$/)
+  })
+
+  it('con una cookie válida la conserva y la usa', async () => {
+    const id = freshDevice()
+    const email = freshEmail()
+    const response = await signUp(auth, email, undefined, withDevice(id))
+    expect(response.status).toBe(200)
+    expect(cookieFrom(response, DEVICE_COOKIE)).toBeUndefined()
+    expect((await devicesOf(email)).map((row) => row.device_hash)).toEqual([hashOf(id)])
+  })
+
+  it('una cookie que no es un id se trata como ausente y se cambia', async () => {
+    const email = freshEmail()
+    const response = await signUp(auth, email, undefined, withDevice('no-vale'))
+    const id = cookieFrom(response, DEVICE_COOKIE)?.split('=')[1]
+    expect(id).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    expect((await devicesOf(email)).map((row) => row.device_hash)).toEqual([hashOf(id!)])
+  })
+
+  it('la IP se guarda como HMAC, nunca en claro', async () => {
+    const email = freshEmail()
+    const ip = freshIp()
+    expect((await signUp(auth, email, undefined, { ip })).status).toBe(200)
+    const [row] = await devicesOf(email)
+    expect(row?.ip_hash).toBe(createHmac('sha256', SECRET).update(`ip:${ip}`).digest('base64url'))
+  })
+
+  it('cada inicio de sesión desde otro navegador suma una fila sin marcarla como registro', async () => {
+    const email = freshEmail()
+    await registerVerified(auth, mail, email)
+    const other = freshDevice()
+    expect((await signIn(auth, email, undefined, withDevice(other))).status).toBe(200)
+    expect((await signIn(auth, email, undefined, withDevice(other))).status).toBe(200)
+    const rows = await devicesOf(email)
+    expect(rows.filter((row) => row.device_hash === hashOf(other))).toEqual([
+      { device_hash: hashOf(other), ip_hash: expect.any(String), signed_up: false },
+    ])
+    expect(rows.filter((row) => row.signed_up)).toHaveLength(1)
+  })
+
+  it('borrar al miembro borra sus dispositivos', async () => {
+    const email = freshEmail()
+    await signUp(auth, email)
+    await payload.db.drizzle.execute(sql`DELETE FROM member WHERE email = ${email}`)
+    const left = await payload.db.drizzle.execute(sql`
+      SELECT count(*)::int AS n FROM member_device d
+      WHERE NOT EXISTS (SELECT 1 FROM member m WHERE m.id = d.member_id)`)
+    expect((left.rows[0] as { n: number }).n).toBe(0)
+  })
+})
+
+describe('el límite de cuentas por dispositivo', () => {
+  it('tres registros pasan; el cuarto desde el mismo navegador es 403 y no crea nada', async () => {
+    const id = freshDevice()
+    for (let i = 0; i < 3; i++) {
+      expect((await signUp(auth, freshEmail(), undefined, withDevice(id))).status).toBe(200)
+    }
+    const fourth = freshEmail()
+    const response = await signUp(auth, fourth, undefined, withDevice(id))
+    expect(response.status).toBe(403)
+    expect(await response.json()).toMatchObject({ code: 'DEVICE_SIGN_UP_LIMIT' })
+    expect(await memberCount(fourth)).toBe(0)
+    expect(mail.to(fourth)).toHaveLength(0)
+    // Otro navegador sí registra.
+    expect((await signUp(auth, fourth, undefined, withDevice(freshDevice()))).status).toBe(200)
+  })
+
+  it('los registros de hace más de 30 días ya no cuentan', async () => {
+    const id = freshDevice()
+    await fillDevice(id)
+    await payload.db.drizzle.execute(sql`
+      UPDATE member_device SET created_at = now() - interval '31 days'
+      WHERE device_hash = ${hashOf(id)}`)
+    expect((await signUp(auth, freshEmail(), undefined, withDevice(id))).status).toBe(200)
+  })
+
+  it('entrar en una cuenta existente desde un navegador lleno sigue funcionando', async () => {
+    const email = freshEmail()
+    await registerVerified(auth, mail, email)
+    const id = freshDevice()
+    await fillDevice(id)
+    expect((await signIn(auth, email, undefined, withDevice(id))).status).toBe(200)
+  })
+
+  it('en la beta, el límite responde igual a un correo de la lista y a uno de fuera', async () => {
+    const listed = freshEmail()
+    const beta = authFor(payload, { MEMBERS_ENABLED: '1', MEMBERS_BETA_EMAILS: listed })
+    const id = freshDevice()
+    await fillDevice(id)
+    const [inList, outOfList] = await Promise.all([
+      signUp(beta, listed, undefined, withDevice(id)),
+      signUp(beta, freshEmail(), undefined, withDevice(id)),
+    ])
+    expect(inList.status).toBe(403)
+    expect(outOfList.status).toBe(403)
+    expect(await outOfList.json()).toEqual(await inList.json())
+  })
+
+  it('Google no crea una cuenta nueva desde un navegador lleno y vuelve con el motivo', async () => {
+    const id = freshDevice()
+    await fillDevice(id)
+    const email = freshEmail()
+    const response = await oauthCallback(
+      auth,
+      network,
+      'google',
+      { id: `g-${email}`, email, verified: true },
+      { device: id },
+    )
+    // La URL de error del botón (`errorCallbackURL`; /entrar en la app, /error aquí).
+    const location = redirectOf(response)
+    expect(location?.pathname).toBe('/error')
+    expect(location?.searchParams.get('error')).toBe('DEVICE_SIGN_UP_LIMIT')
+    expect(await memberCount(email)).toBe(0)
+  })
+
+  it('Google registra desde un navegador libre y deja su fila de registro', async () => {
+    const id = freshDevice()
+    const email = freshEmail()
+    const response = await oauthCallback(
+      auth,
+      network,
+      'google',
+      { id: `g-${email}`, email, verified: true },
+      { device: id },
+    )
+    expect(redirectOf(response)?.pathname).toBe('/cuenta')
+    expect(await devicesOf(email)).toEqual([
+      { device_hash: hashOf(id), ip_hash: expect.any(String), signed_up: true },
+    ])
+  })
+})
