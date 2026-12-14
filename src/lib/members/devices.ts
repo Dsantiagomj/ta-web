@@ -161,8 +161,22 @@ export function memberDevices(db: Drizzle, env: Env) {
   /**
    * El límite del registro con correo, después de los términos y el nombre y antes que la beta:
    * un correo de la lista y uno de fuera reciben el mismo 403. Y la cookie: la recibe quien
-   * empieza un OAuth (el callback ya la trae) y quien estrenó un id en esta petición.
+   * empieza un OAuth (el callback ya la trae), todo registro con correo y quien estrenó un id en
+   * esta petición. El registro con correo la recibe siempre, se cree o no la cuenta: si solo la
+   * recibiera el alta real, su ausencia diría que el correo ya existe o no está en la beta. Por
+   * eso va en el `before`: la respuesta inventada de la beta corta la petición antes de los
+   * `after`, pero conserva las cabeceras que ya pusieron los `before` anteriores.
    */
+  const giveCookie = (ctx: GenericEndpointContext, id: string) =>
+    ctx.setCookie(DEVICE_COOKIE, id, {
+      httpOnly: true,
+      sameSite: 'lax',
+      // Igual que la cookie de sesión: Secure con un origen https.
+      secure: ctx.context.authCookies.sessionToken.attributes.secure ?? false,
+      path: '/',
+      maxAge: DEVICE_MAX_AGE_SECONDS,
+    })
+
   const plugin: BetterAuthPlugin = {
     id: 'member-devices',
     hooks: {
@@ -171,7 +185,12 @@ export function memberDevices(db: Drizzle, env: Env) {
           matcher: (context) => context.path === '/sign-up/email',
           handler: createAuthMiddleware(async (ctx) => {
             const id = deviceIdFrom(header(ctx, 'cookie'))
-            if (id && (await full(ctx.context.secret, id))) {
+            if (!id) {
+              const fresh = deviceIdFor(ctx)
+              if (fresh) giveCookie(ctx, fresh)
+              return
+            }
+            if (await full(ctx.context.secret, id)) {
               throw APIError.from('FORBIDDEN', DEVICE_SIGN_UP_LIMIT)
             }
           }),
@@ -181,18 +200,13 @@ export function memberDevices(db: Drizzle, env: Env) {
         {
           matcher: () => true,
           handler: createAuthMiddleware(async (ctx) => {
+            // El registro con correo ya la recibió en el `before`.
+            if (ctx.path === '/sign-up/email') return
             const key = keyOf(ctx)
             if (ctx.path === '/sign-in/social') deviceIdFor(ctx)
             const fresh = key ? assigned.get(key) : undefined
             if (!fresh || deviceIdFrom(header(ctx, 'cookie'))) return
-            ctx.setCookie(DEVICE_COOKIE, fresh, {
-              httpOnly: true,
-              sameSite: 'lax',
-              // Igual que la cookie de sesión: Secure con un origen https.
-              secure: ctx.context.authCookies.sessionToken.attributes.secure ?? false,
-              path: '/',
-              maxAge: DEVICE_MAX_AGE_SECONDS,
-            })
+            giveCookie(ctx, fresh)
           }),
         },
       ],
