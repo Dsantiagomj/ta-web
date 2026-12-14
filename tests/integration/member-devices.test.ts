@@ -82,6 +82,35 @@ async function fillDevice(id: string) {
   }
 }
 
+/** Las cabeceras de la cookie del dispositivo, sin su valor, que cambia en cada respuesta. */
+const deviceCookieShape = (response: Response) =>
+  response.headers
+    .getSetCookie()
+    .filter((cookie) => cookie.startsWith(`${DEVICE_COOKIE}=`))
+    .map((cookie) => cookie.replace(/^[^;]*/, `${DEVICE_COOKIE}=…`))
+
+describe('la cookie no delata si un correo ya tiene cuenta', () => {
+  it('un correo nuevo, uno que ya existe y uno fuera de la beta reciben la misma cookie', async () => {
+    const existing = freshEmail()
+    expect((await signUp(auth, existing)).status).toBe(200)
+    const listed = freshEmail()
+    const inBeta = authFor(payload, {
+      MEMBERS_ENABLED: '1',
+      MEMBERS_BETA_EMAILS: listed,
+      ...PROVIDERS,
+    })
+
+    const fresh = await signUp(auth, freshEmail())
+    const again = await signUp(auth, existing)
+    const outsideBeta = await signUp(inBeta, freshEmail())
+    for (const response of [fresh, again, outsideBeta]) expect(response.status).toBe(200)
+
+    expect(deviceCookieShape(fresh)).toHaveLength(1)
+    expect(deviceCookieShape(again)).toEqual(deviceCookieShape(fresh))
+    expect(deviceCookieShape(outsideBeta)).toEqual(deviceCookieShape(fresh))
+  })
+})
+
 describe('la cookie del dispositivo', () => {
   it('un registro sin cookie recibe una nueva, HttpOnly, y su fila apunta a ella', async () => {
     const email = freshEmail()
