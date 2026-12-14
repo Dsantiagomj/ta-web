@@ -1,4 +1,3 @@
-import { modeEggs } from '@/components/mode-toggle/strings'
 import { isFreeTheme, resolveMode, resolveTheme } from '@/lib/theme/theme'
 import { changeTheme } from '@/lib/theme/theme-client'
 
@@ -30,7 +29,7 @@ export function sync(wrap: HTMLElement) {
   wrap.setAttribute('data-current', theme)
   wrap.setAttribute('data-current-mode', mode)
   button.setAttribute('aria-label', themePickerLabel(theme, mode))
-  if (modeLabel) modeLabel.textContent = modeName(mode, modeEggs[mode].name)
+  if (modeLabel) modeLabel.textContent = modeName(mode)
   for (const item of items) {
     const checked = item.dataset.setTheme === theme
     item.setAttribute('aria-checked', String(checked))

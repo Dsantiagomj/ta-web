@@ -31,8 +31,8 @@ export function themePickerLabel(theme: Theme, mode: Mode) {
   return `${themePickerStrings.title}: ${themeNames[theme]}, modo ${modeWords[mode]}`
 }
 
-/** «Oscuro · Dofus Ébano»: el modo y el huevo que lo representa, bajo «Modo». */
-export function modeName(mode: Mode, egg: string) {
+/** «Oscuro» o «Claro», bajo «Modo» (decidido 2026-12-14: sin el nombre del huevo). */
+export function modeName(mode: Mode) {
   const word = modeWords[mode]
-  return `${word[0].toUpperCase()}${word.slice(1)} · ${egg}`
+  return `${word[0].toUpperCase()}${word.slice(1)}`
 }

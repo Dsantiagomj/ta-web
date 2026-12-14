@@ -147,17 +147,17 @@ describe('AccountButton', () => {
     const name = () => menu()!.querySelector('.acct-mode .tp-mode__t span')?.textContent
     const toggle = () => menu()!.querySelector<HTMLButtonElement>('[role="switch"]')!
     expect(menu()!.querySelector('.acct-mode b')?.textContent).toBe('Modo')
-    expect(name()).toBe('Oscuro · Dofus Ébano')
+    expect(name()).toBe('Oscuro')
     expect(toggle().getAttribute('aria-checked')).toBe('false')
 
     await act(async () => toggle().click())
     expect(document.documentElement.getAttribute('data-mode')).toBe('light')
-    expect(name()).toBe('Claro · Dofus Marfil')
+    expect(name()).toBe('Claro')
     expect(toggle().getAttribute('aria-checked')).toBe('true')
 
     await act(async () => toggle().click())
     expect(document.documentElement.getAttribute('data-mode')).toBe('dark')
-    expect(name()).toBe('Oscuro · Dofus Ébano')
+    expect(name()).toBe('Oscuro')
   })
 
   it('un clic fuera cierra el menú', async () => {

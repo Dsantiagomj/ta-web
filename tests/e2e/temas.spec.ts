@@ -164,7 +164,7 @@ test.describe('selector de tema', () => {
     await open(page)
     await picker(page).click()
     await expect(popover(page)).toBeVisible()
-    await expect(popover(page).locator('.tp-mode__t')).toHaveText('ModoOscuro · Dofus Ébano')
+    await expect(popover(page).locator('.tp-mode__t')).toHaveText('ModoOscuro')
     await expect(modeSwitch(page)).toBeVisible()
     await expect(menu(page)).toBeVisible()
     const rem = await page.evaluate(() =>
@@ -185,7 +185,7 @@ test.describe('selector de tema', () => {
     await modeSwitch(page).click()
     await expect(page.locator('html')).toHaveAttribute('data-mode', 'light')
     await expect(popover(page)).toBeVisible()
-    await expect(popover(page).locator('.tp-mode__t')).toHaveText('ModoClaro · Dofus Marfil')
+    await expect(popover(page).locator('.tp-mode__t')).toHaveText('ModoClaro')
     await expect(picker(page)).toHaveAccessibleName('Apariencia: Amakna, modo claro')
     await expect(modeSwitch(page)).toHaveAttribute('aria-checked', 'true')
   })
