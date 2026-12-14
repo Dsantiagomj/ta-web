@@ -41,6 +41,17 @@ describe('parseAdScript', () => {
     ).toEqual({ src: 'https://a.example/x.js?a=1&b=2', crossOrigin: true })
   })
 
+  it('un «src=» dentro del valor de otro atributo no cuenta: vale el src de verdad', () => {
+    expect(
+      parseAdScript(
+        '<script data-x=" src=https://evil.example/e.js" src="https://good.example/g.js"></script>',
+      ),
+    ).toEqual({ src: 'https://good.example/g.js', crossOrigin: false })
+    expect(
+      parseAdScript(`<script title='crossorigin' src="https://good.example/g.js"></script>`),
+    ).toEqual({ src: 'https://good.example/g.js', crossOrigin: false })
+  })
+
   it('data-src no es src', () => {
     expect(parseAdScript('<script data-src="https://a.example/x.js"></script>')).toEqual({
       problem: 'tag',
