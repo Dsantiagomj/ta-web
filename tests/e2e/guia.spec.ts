@@ -210,6 +210,35 @@ test.describe('página de guía', () => {
     )
   })
 
+  test('Necesitarás: las notas se leen de arriba abajo y su texto empieza a la misma altura', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(url)
+    const notes = page
+      .locator('header.qhead')
+      .getByRole('region', { name: 'Necesitarás' })
+      .locator('.needs__notes > li')
+    expect(await notes.count()).toBeGreaterThanOrEqual(3)
+    // En dos columnas, la segunda nota va debajo de la primera, no a su lado (decidido
+    // 2026-12-14: en la rejilla se leían en zigzag).
+    const [first, second] = [
+      (await notes.nth(0).boundingBox())!,
+      (await notes.nth(1).boundingBox())!,
+    ]
+    expect(Math.abs(second.x - first.x)).toBeLessThan(1)
+    expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 1)
+    // Con hueco (combate, mazmorra) o sin él, el texto de cada nota empieza igual de lejos
+    // del borde de su columna.
+    const offsets = await notes.evaluateAll((rows) =>
+      rows.map((row) => {
+        const text = row.querySelector(':scope > span:not(.well)')!
+        return Math.round(text.getBoundingClientRect().left - row.getBoundingClientRect().left)
+      }),
+    )
+    expect(new Set(offsets).size).toBe(1)
+  })
+
   test('en el móvil, el PNJ mira a la izquierda junto al título y «Empieza con» va debajo', async ({
     page,
   }) => {
