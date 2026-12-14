@@ -8,6 +8,8 @@ import { classLinks, dungeonLinks, legalLinks, TOP_ANCHOR } from '@/components/s
 import { SiteHeader } from '@/components/site/SiteHeader'
 import { membersMode } from '@/lib/members/flags'
 import { adsEnabled, adsScript } from '@/lib/ads/ads'
+import { loadAdsSettings } from '@/lib/ads/load'
+import { liveNetworks } from '@/lib/ads/networks'
 import { umamiConfig, umamiScript } from '@/lib/analytics/umami'
 import { modeScript } from '@/lib/theme/mode-script'
 import { themeViewport } from '@/lib/theme/theme-color'
@@ -55,10 +57,11 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   // UMAMI_WEBSITE_ID, o en el entorno dev, no se pinta nada.
   const analytics = umamiConfig(process.env)
   const dungeons = dungeonLinks(sectionNav.dungeons)
-  // Los anuncios (ADS_ENABLED), también del entorno: el script decide en el navegador, tras
-  // preguntar a /api/me, si el visitante es premium y no los ve (src/lib/ads/ads.ts).
+  // Los anuncios: ADS_ENABLED (del entorno) los permite y «Publicidad» (el panel) dice qué
+  // redes cargan. El script decide en el navegador, tras preguntar a /api/me, si el visitante es
+  // premium y no los ve (src/lib/ads/ads.ts).
   const accounts = membersMode(process.env)
-  const ads = adsEnabled(process.env)
+  const adNetworks = adsEnabled(process.env) ? liveNetworks(await loadAdsSettings()) : []
 
   // data-scroll-behavior: el desplazamiento suave (globals.css) es para las anclas de la
   // página; Next lo apaga al cambiar de ruta, que salta arriba sin animación.
@@ -74,9 +77,11 @@ export default async function FrontendLayout({ children }: { children: ReactNode
       <head>
         <script dangerouslySetInnerHTML={{ __html: modeScript }} />
         {analytics && <script dangerouslySetInnerHTML={{ __html: umamiScript(analytics) }} />}
-        {ads && (
+        {adNetworks.length > 0 && (
           <script
-            dangerouslySetInnerHTML={{ __html: adsScript({ members: accounts !== 'off' }) }}
+            dangerouslySetInnerHTML={{
+              __html: adsScript({ members: accounts !== 'off', networks: adNetworks }),
+            }}
           />
         )}
       </head>

@@ -113,7 +113,7 @@ describe('A-03: el orden del menú', () => {
     ])
   })
 
-  it('en Ajustes, tras las redirecciones, las cuentas y los testers de la beta, los textos del sitio y la navegación', () => {
+  it('en Ajustes, tras las redirecciones, las cuentas y los testers de la beta, los textos del sitio, la navegación y la publicidad', () => {
     expect(navGroups()[3]?.slugs).toEqual([
       'redirects',
       'users',
@@ -121,6 +121,7 @@ describe('A-03: el orden del menú', () => {
       'site-settings',
       'index-texts',
       'navigation',
+      'ads',
     ])
   })
 

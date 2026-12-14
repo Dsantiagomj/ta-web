@@ -131,6 +131,7 @@ export interface Config {
     'site-settings': SiteSetting;
     'index-texts': IndexText;
     navigation: Navigation;
+    ads: Ad;
   };
   globalsSelect: {
     'dofus-guides-index': DofusGuidesIndexSelect<false> | DofusGuidesIndexSelect<true>;
@@ -138,6 +139,7 @@ export interface Config {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'index-texts': IndexTextsSelect<false> | IndexTextsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
+    ads: AdsSelect<false> | AdsSelect<true>;
   };
   locale: 'es';
   widgets: {
@@ -4157,6 +4159,51 @@ export interface Navigation {
   createdAt?: string | null;
 }
 /**
+ * Las redes de anuncios de la web. Los miembros premium no ven ninguna, y nunca salen en el panel, al entrar ni en Mi cuenta. Lo que guardes se ve en la siguiente visita.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ads".
+ */
+export interface Ad {
+  id: number;
+  /**
+   * Apágalo para quitar todos los anuncios de la web a la vez, sin borrar las redes.
+   */
+  enabled?: boolean | null;
+  /**
+   * Cargan en este orden. Para añadir una, pega el código que te da la red. Ojo: el script de una red se ejecuta en todas las páginas de la web; pon solo redes de confianza.
+   */
+  networks?:
+    | {
+        name: string;
+        /**
+         * Desmárcala para dejar de cargarla sin perder lo que tiene escrito.
+         */
+        active?: boolean | null;
+        /**
+         * La dirección del script (https://…) o la etiqueta <script src="…"></script> entera que te da la red: al guardar se queda solo la dirección.
+         */
+        script: string;
+        /**
+         * Márcalo si la etiqueta de la red lo lleva. Se marca solo al pegar la etiqueta.
+         */
+        crossOrigin?: boolean | null;
+        /**
+         * Carga después de las redes que no esperan (AdSense, que pone el banner de cookies). Márcalo en toda red que no sea AdSense: así nunca carga antes de que el visitante pueda decidir. Si no hay ninguna red activa sin marcar, estas no cargan.
+         */
+        waitsForConsent?: boolean | null;
+        /**
+         * Las que te da la red, una por renglón. Salen en torrentearcano.com/ads.txt mientras la red esté activa.
+         */
+        adsTxt?: string | null;
+        dashboard?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "dofus-guides-index_select".
  */
@@ -4381,6 +4428,28 @@ export interface NavigationSelect<T extends boolean = true> {
         id?: T;
       };
   featuredDofus?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ads_select".
+ */
+export interface AdsSelect<T extends boolean = true> {
+  enabled?: T;
+  networks?:
+    | T
+    | {
+        name?: T;
+        active?: T;
+        script?: T;
+        crossOrigin?: T;
+        waitsForConsent?: T;
+        adsTxt?: T;
+        dashboard?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
