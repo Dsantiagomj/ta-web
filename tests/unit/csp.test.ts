@@ -407,6 +407,13 @@ describe('contentSecurityPolicy con anuncios (ADS_ENABLED=1)', () => {
     },
   )
 
+  it.each(['/vista-previa', '/vista-previa/el-cazador-cazado'])(
+    'la vista previa (%s), un borrador con la sesión del panel, sigue cerrada a terceros',
+    (path) => {
+      expect(contentSecurityPolicy(ADS, path)).toBe(contentSecurityPolicy(PRODUCTION, path))
+    },
+  )
+
   it.each(['/admin', '/admin/collections/guide-pages'])(
     'el panel (%s) sigue cerrado a terceros',
     (path) => {
