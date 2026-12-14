@@ -113,7 +113,7 @@ const OWN_ROUTES = new Set([
 const INDEXES = new Set(['checklists', 'metalogros', 'guias-dofus'])
 // Los archivos del sitio que genera Next, fuera de public/.
 const GENERATED_FILE =
-  /^\/(robots\.txt|sitemap\.xml|(?:icon\d*|apple-icon)-[a-z0-9]+\.(?:png|svg|ico))$/
+  /^\/(robots\.txt|ads\.txt|sitemap\.xml|(?:icon\d*|apple-icon)-[a-z0-9]+\.(?:png|svg|ico))$/
 
 /**
  * Qué hace el proxy con una dirección para que ninguna que no sea una página deje una entrada

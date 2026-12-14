@@ -43,6 +43,7 @@ describe('classifyPath', () => {
       '/admin/collections/pages',
       '/_next/static/chunks/a.js',
       '/robots.txt',
+      '/ads.txt',
       '/sitemap.xml',
       '/icon1-4usi79.png',
       '/apple-icon-4usi79.png',
@@ -156,7 +157,7 @@ describe('proxy y las direcciones desconocidas', () => {
 
   it('las rutas propias no preguntan nada ni se mandan a ningún sitio', async () => {
     const fetcher = answer(false)
-    for (const path of ['/', '/buscar?q=a', '/api/health', '/admin', '/checklists']) {
+    for (const path of ['/', '/buscar?q=a', '/api/health', '/admin', '/checklists', '/ads.txt']) {
       expect(rewriteOf(await proxy(request(path))), path).toBeNull()
     }
     expect(fetcher).not.toHaveBeenCalled()
