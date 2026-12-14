@@ -335,6 +335,11 @@ export const checklistPageStrings = {
   legendResolve: 'Lo que se resuelve',
   closedIn: (n: number) => `se cierra en el ${n}`,
   closes: (n: number) => `cierra el ${n}`,
+  /** En la fila de la lista, todos en una línea: «cierra el 46», «cierra 72, 73, 85 y 86». */
+  closesAll: (steps: number[]) =>
+    steps.length === 1
+      ? `cierra el ${steps[0]}`
+      : `cierra ${steps.slice(0, -1).join(', ')} y ${steps.at(-1)}`,
   updates: (n: number) => `avanza el ${n}`,
   resumedIn: (n: number) => `se retoma en el ${n}`,
   note: 'Nota de la checklist.',

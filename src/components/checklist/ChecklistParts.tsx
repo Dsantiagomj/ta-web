@@ -256,16 +256,29 @@ export function ChecklistTabs({ view }: { view: ChecklistView }) {
   )
 }
 
-function Tags({ step }: { step: StepView }) {
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
+/**
+ * Lo que cierra el paso y dónde se cierra, en una línea de texto bajo su zona: «Se cierra en
+ * el 94 · cierra el 82». Sin píldoras: cuatro pesaban más que el nombre del paso.
+ */
+function ClosesLine({ step }: { step: StepView }) {
+  const parts = [
+    step.closedBy && { kind: 'stop', text: s.closedIn(step.closedBy) },
+    step.closes.length > 0 && { kind: 'done', text: s.closesAll(step.closes) },
+  ].filter((part): part is { kind: string; text: string } => Boolean(part))
+  if (!parts.length) return null
   return (
-    <>
-      {step.closedBy && <span className="ck-tag ck-tag--stop">{s.closedIn(step.closedBy)}</span>}
-      {step.closes.map((n) => (
-        <span key={n} className="ck-tag ck-tag--done">
-          {s.closes(n)}
-        </span>
+    <span className="ck-row__rel">
+      {parts.map((part, index) => (
+        <Fragment key={part.kind}>
+          {index > 0 && ' · '}
+          <span className={`ck-row__${part.kind}`}>
+            {index === 0 ? capitalized(part.text) : part.text}
+          </span>
+        </Fragment>
       ))}
-    </>
+    </span>
   )
 }
 
@@ -286,13 +299,9 @@ function StepRow({ step }: { step: StepView }) {
         <span className="ck-row__x">
           <span className="ck-row__t">{step.label}</span>
           {step.zone && <span className="ck-row__z">{step.zone}</span>}
+          <ClosesLine step={step} />
         </span>
       </a>
-      {(step.closedBy || step.closes.length > 0) && (
-        <span className="ck-row__tags">
-          <Tags step={step} />
-        </span>
-      )}
     </li>
   )
 }
@@ -503,13 +512,14 @@ function QuestRow({ quest, n }: { quest: QuestRowView; n: number }) {
             <span className="ck-q__t">{quest.name}</span>
           )}
           <span className="ck-q__m" data-ck-npc />
-          {(kind || quest.note || quest.anyOf) && (
+          {(kind || quest.anyOf) && (
             <span className="ck-q__m">
-              {[kind, quest.anyOf && s.questAnyOf(quest.anyOf), quest.note]
-                .filter(Boolean)
-                .join(' · ')}
+              {[kind, quest.anyOf && s.questAnyOf(quest.anyOf)].filter(Boolean).join(' · ')}
             </span>
           )}
+          {/* La nota de Torre en su línea: pegada al tipo, una larga ocupaba varias líneas sin
+              distinguirse de él. */}
+          {quest.note && <span className="ck-q__m ck-q__note">{quest.note}</span>}
           <span className="ck-q__m ck-q__lock" data-ck-lock hidden />
         </span>
         <span className="ck-q__side">

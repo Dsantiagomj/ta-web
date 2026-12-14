@@ -438,11 +438,22 @@ html:not([data-js]) .ck-panel + .ck-panel {
   overflow-wrap: break-word;
 }
 
-.ck-row__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  padding: 0 0.625rem 0.375rem 2.875rem;
+/* Lo que cierra el paso, en una línea de texto bajo su zona (decidido 2026-12-14: las
+   píldoras «cierra el N» pesaban más que el nombre del paso). */
+.ck-row__rel {
+  margin-top: 0.125rem;
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.ck-row__stop {
+  color: var(--color-danger);
+}
+
+.ck-row__done {
+  color: var(--color-success);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -974,7 +985,7 @@ html:not([data-js]) .ck-foot {
 .ck-q__row {
   position: relative;
   display: grid;
-  grid-template-columns: 1.875rem minmax(0, 1fr) auto;
+  grid-template-columns: 1.875rem minmax(0, 1fr) 6.5rem 3.5rem;
   align-items: center;
   column-gap: 0.75rem;
   min-height: 3.25rem;
@@ -1039,13 +1050,26 @@ a.ck-q__t:focus-visible {
   display: none;
 }
 
+/* La nota de Torre de la misión, en su línea y apartada de su tipo. */
+.ck-q__note {
+  margin-top: 0.25rem;
+  padding-left: 0.625rem;
+  border-left: 2px solid var(--color-line);
+  font-style: italic;
+}
+
+/* El inicio y el nivel en columnas fijas (.ck-q__row): caen en el mismo sitio en todas las
+   misiones, tengan casilla o no. Con `auto`, cada fila los ponía a su medida. */
 .ck-q__side {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
+  display: contents;
+}
+
+.ck-q__side [data-ck-start] {
+  justify-self: end;
 }
 
 .ck-q__lv {
+  justify-self: end;
   color: var(--color-ink-2);
   font-size: var(--text-xs);
   font-weight: 600;
@@ -1060,7 +1084,10 @@ a.ck-q__t:focus-visible {
   }
 
   .ck-q__side {
+    display: flex;
     grid-column: 2;
+    align-items: center;
+    gap: 0.625rem;
   }
 }
 
@@ -1113,12 +1140,15 @@ a.ck-q__t:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+/* La línea ocupa la columna del icono de los objetivos (.ck-o): su texto empieza donde el
+   suyo. */
 .ck-line {
-  display: flex;
+  display: grid;
+  grid-template-columns: 2.125rem minmax(0, 1fr);
   align-items: center;
-  gap: 0.625rem;
+  column-gap: 0.75rem;
   margin: 0.375rem 0;
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem;
   border-radius: 0.625rem;
   font-size: var(--text-sm);
   font-weight: 600;
@@ -1127,8 +1157,8 @@ a.ck-q__t:focus-visible {
 
 .ck-line::before {
   content: '';
-  flex: none;
-  width: 1.125rem;
+  justify-self: center;
+  width: 1rem;
   height: 2px;
   border-radius: 2px;
   background: currentColor;
@@ -1151,7 +1181,28 @@ a.ck-q__t:focus-visible {
     padding-inline: 0.25rem;
   }
 
+  /* Las coordenadas del objetivo bajo su texto: a su lado lo partían en cuatro líneas. */
   .ck-o {
+    grid-template-columns: 2.125rem minmax(0, 1fr);
+    row-gap: 0.25rem;
+    column-gap: 0.625rem;
+    padding-inline: 0.25rem;
+  }
+
+  .ck-o__ic {
+    align-self: start;
+  }
+
+  .ck-o [data-ck-coord] {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .ck-o [data-ck-coord]:empty {
+    display: none;
+  }
+
+  .ck-line {
     column-gap: 0.625rem;
     padding-inline: 0.25rem;
   }
@@ -1910,11 +1961,6 @@ html[data-js] .ck-row {
   padding-left: 0.625rem;
 }
 
-html[data-js] .ck-row__tags {
-  grid-column: 2;
-  padding-left: 2.875rem;
-}
-
 .ck .checkbox {
   position: relative;
 }
@@ -1959,7 +2005,13 @@ html[data-js] .ck-row__tags {
 }
 
 html[data-js] .ck-q__row:has(.ck-q__hit) {
-  grid-template-columns: 1.875rem minmax(0, 1fr) auto 1.75rem;
+  grid-template-columns: 1.875rem minmax(0, 1fr) 6.5rem 3.5rem 1.75rem;
+}
+
+@media (min-width: 36rem) {
+  .ck-q__hit {
+    grid-column: 5;
+  }
 }
 
 .ck-q__hit:focus-visible {

@@ -180,6 +180,60 @@ describe('StepDetail: lo que trae el Silvestre', () => {
   })
 })
 
+describe('lo que cierra un paso en la lista', () => {
+  /** El texto de la línea de lo que cierra, sin etiquetas, o null si no la hay. */
+  const relLine = (view: StepView) => {
+    const html = renderToStaticMarkup(<StepList steps={[view]} />)
+    const line = html.match(/<span class="ck-row__rel">(.*?)<\/span><\/span><\/a>/)
+    return line ? line[1].replace(/<[^>]+>/g, '') : null
+  }
+
+  it('va en una línea de texto bajo el nombre, sin píldoras', () => {
+    const view = { ...step(route(0)), closes: [72, 73, 85, 86] }
+    const html = renderToStaticMarkup(<StepList steps={[view]} />)
+    expect(relLine(view)).toBe('Cierra 72, 73, 85 y 86')
+    expect(html).not.toContain('ck-tag')
+    expect(html).toContain('<span class="ck-row__done">')
+  })
+
+  it('un solo paso cerrado dice «el»', () => {
+    expect(relLine({ ...step(route(0)), closes: [46] })).toBe('Cierra el 46')
+  })
+
+  it('dónde se cierra va primero y en su color, en la misma línea', () => {
+    const view = { ...step(route(0)), closedBy: 94, closes: [82] }
+    expect(relLine(view)).toBe('Se cierra en el 94 · cierra el 82')
+    expect(renderToStaticMarkup(<StepList steps={[view]} />)).toContain(
+      '<span class="ck-row__stop">Se cierra en el 94</span>',
+    )
+  })
+
+  it('un paso que no cierra nada ni se cierra después no lleva la línea', () => {
+    expect(relLine(step(route(0)))).toBeNull()
+  })
+})
+
+describe('la nota de una misión', () => {
+  it('va en su propia línea, aparte de su tipo', () => {
+    const quest: QuestRowView = {
+      dofusId: 2,
+      name: 'Toma de conciencia',
+      kind: 'take',
+      note: 'La guía no la retoma.',
+    }
+    const html = renderToStaticMarkup(<StepDetail step={step(quest)} last={1} />)
+    expect(html).toContain('<span class="ck-q__m">Solo tomarla</span>')
+    expect(html).toContain('<span class="ck-q__m ck-q__note">La guía no la retoma.</span>')
+  })
+
+  it('sin tipo ni alternativas, solo la nota', () => {
+    const quest: QuestRowView = { dofusId: 3, name: 'Birk', kind: 'mandatory', note: 'Hasta aquí.' }
+    const html = renderToStaticMarkup(<StepDetail step={step(quest)} last={1} />)
+    expect(html).toContain('<span class="ck-q__m ck-q__note">Hasta aquí.</span>')
+    expect(html).not.toContain('<span class="ck-q__m"> · ')
+  })
+})
+
 describe('la zona del paso', () => {
   const withZone = { ...step(route(0)), zone: 'Anutropía' }
 
