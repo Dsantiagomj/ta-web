@@ -7,7 +7,8 @@ import { isPlaceholderHref } from '@/lib/site/site-links'
 /** Solo enlaces web, de correo o del propio sitio; cualquier otro protocolo se descarta. */
 export function safeHref(url: unknown): string | null {
   if (typeof url !== 'string' || !url.trim()) return null
-  const href = url.trim()
+  // El navegador quita tabuladores y saltos de línea de un href: «/\t/host» acaba en «//host».
+  const href = url.replace(/[\t\n\r]/g, '').trim()
   // «//host» y «/\host» son de otro dominio: el navegador lee «\» como «/» en http(s).
   if (href.startsWith('/') || href.startsWith('#')) return /^\/[/\\]/.test(href) ? null : href
   try {
