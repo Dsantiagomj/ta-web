@@ -180,6 +180,12 @@ describe('dev', () => {
     expect(web.variables.UMAMI_WEBSITE_ID).toBeUndefined()
     expect(web.variables.ADS_ENABLED).toBeUndefined()
   })
+
+  it('no declara el token del vaciado de la CDN: dev no tiene CDN', async () => {
+    const web = await webService('dev')
+
+    expect(web.variables.CDN_PURGE_TOKEN).toBeUndefined()
+  })
 })
 
 describe('production', () => {
@@ -210,6 +216,12 @@ describe('production', () => {
     expect(web.variables.UMAMI_HOST).toEqual({ type: 'preserve' })
     expect(web.variables.UMAMI_WEBSITE_ID).toEqual({ type: 'preserve' })
     expect(web.variables.ADS_ENABLED).toEqual({ type: 'preserve' })
+  })
+
+  it('conserva el token con el que guardar en el panel vacía el HTML de la CDN', async () => {
+    const web = await webService('production')
+
+    expect(web.variables.CDN_PURGE_TOKEN).toEqual({ type: 'preserve' })
   })
 })
 
