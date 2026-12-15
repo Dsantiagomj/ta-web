@@ -10,7 +10,7 @@ import { Feedback } from './Feedback'
 import { checkNewEmail, errorText } from './perfil-rules'
 import { perfilStrings as s } from './perfil-strings'
 
-/** La fila «Correo» y su cambio (`POST /api/auth/change-email`, el enlace va al correo nuevo). */
+/** La fila «Correo» y su cambio (`POST /api/auth/change-email`: el primer enlace va al correo de ahora y el del correo nuevo, al abrirlo). */
 export function EmailChange({ email }: { email: string }) {
   const id = useId()
   const [open, setOpen] = useState(false)
@@ -71,7 +71,7 @@ export function EmailChange({ email }: { email: string }) {
         </div>
       </div>
       <Feedback kind={serverError ? 'error' : sentTo ? 'ok' : null}>
-        {serverError ?? (sentTo ? s.emailPending(sentTo) : null)}
+        {serverError ?? (sentTo ? s.emailPending(email, sentTo) : null)}
       </Feedback>
       {open && (
         <form id={`${id}-form`} className="mb-form mb-reveal" onSubmit={submit} noValidate>

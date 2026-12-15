@@ -11,13 +11,19 @@ import { resendTransport } from './email-resend'
 // si hay `RESEND_API_KEY`, a Resend (AUTH-8), que pone las plantillas en español. Aquí viaja solo el destinatario, el tipo y el enlace.
 type Env = Record<string, string | undefined>
 
-export type MemberEmailKind = 'verification' | 'reset' | 'change-email'
+/**
+ * `change-email-confirm` va al correo ACTUAL de una cuenta con el correo verificado que pidió
+ * cambiarlo; `change-email` al correo nuevo, cuando el de ahora ya lo confirmó.
+ */
+export type MemberEmailKind = 'verification' | 'reset' | 'change-email' | 'change-email-confirm'
 
 export interface MemberEmail {
   to: string
   kind: MemberEmailKind
   /** El enlace de un solo uso que el miembro abre desde el correo. */
   url: string
+  /** Solo en `change-email-confirm`: la dirección a la que se quiere mudar la cuenta. */
+  newEmail?: string
 }
 
 export type MemberEmailTransport = (message: MemberEmail) => Promise<void>

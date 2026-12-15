@@ -16,12 +16,12 @@ export const perfilStrings = {
   emailChange: 'Cambiar correo',
   emailNewLabel: 'Correo nuevo',
   emailHint:
-    'Te enviamos un enlace de confirmación a la dirección nueva. Hasta que lo abras, tu correo sigue siendo el de ahora.',
+    'Te enviamos un enlace a tu correo de ahora; al abrirlo, mandamos otro a la dirección nueva. Hasta confirmar los dos, tu correo sigue siendo el de ahora.',
   emailSend: 'Enviar enlace',
   emailSending: 'Enviando…',
   emailSame: 'Ese ya es tu correo. Escribe otro.',
-  emailPending: (email: string) =>
-    `Te hemos enviado un enlace a ${email}. Tu correo no cambia hasta que lo abras.`,
+  emailPending: (current: string, next: string) =>
+    `Te hemos enviado un enlace a tu correo de ahora, ${current}. Ábrelo para confirmar el cambio; después te escribiremos a ${next} para que lo confirmes también. Tu correo no cambia hasta entonces.`,
 
   passwordLabel: 'Contraseña',
   passwordNote: 'Al cambiarla cerramos tus sesiones en los demás dispositivos.',

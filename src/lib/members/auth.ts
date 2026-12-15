@@ -105,10 +105,20 @@ function secretFrom(env: Env): string | undefined {
   return secret
 }
 
-/** Better Auth manda un enlace de cambio de correo por el mismo callback que el de registro. */
-function isChangeEmail(request: Request | undefined): boolean {
-  if (!request) return false
-  return new URL(request.url).pathname.endsWith('/change-email')
+/**
+ * Si el enlace de verificación que Better Auth manda es el del correo NUEVO de un cambio de
+ * correo. Sale por dos caminos: directo desde `/change-email` (cuenta sin el correo verificado)
+ * y desde `/verify-email`, cuando el correo de ahora ya abrió su aviso
+ * (`sendChangeEmailConfirmation`); solo el token, que firma Better Auth, dice cuál es.
+ */
+function isChangeEmail(request: Request | undefined, token: string): boolean {
+  if (request && new URL(request.url).pathname.endsWith('/change-email')) return true
+  try {
+    const payload = JSON.parse(Buffer.from(token.split('.')[1] ?? '', 'base64url').toString())
+    return payload?.requestType === 'change-email-verification'
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -206,10 +216,31 @@ export function memberAuthOptions(env: Env, testers: BetaTesters = NO_PANEL_TEST
     basePath: '/api/auth',
     user: {
       modelName: 'member',
-      // Sin `sendChangeEmailConfirmation` (aviso al correo viejo) Better Auth manda el enlace
-      // al correo nuevo, y el cambio no se aplica hasta abrirlo. Sin
+      // Con el correo verificado, el cambio pide dos enlaces: el primero va al correo de AHORA
+      // (`sendChangeEmailConfirmation`) y, solo al abrirlo, sale el del correo nuevo. Sin esto,
+      // quien tuviera la sesión (un script en nuestro origen, un equipo prestado) movería la
+      // cuenta a un correo suyo y la tomaría con un reinicio de contraseña. Una cuenta sin el
+      // correo verificado no puede entrar, así que su enlace va directo al nuevo. Sin
       // `updateEmailWithoutVerification` nunca cambia el correo sin verificar.
-      changeEmail: { enabled: true },
+      changeEmail: {
+        enabled: true,
+        sendChangeEmailConfirmation: async ({
+          user,
+          newEmail,
+          url,
+        }: {
+          user: { email: string }
+          newEmail: string
+          url: string
+        }) => {
+          await sendToAllowed(env, testers, {
+            to: user.email,
+            kind: 'change-email-confirm',
+            url,
+            newEmail,
+          })
+        },
+      },
     },
     socialProviders: memberSocialProviders(env),
     emailAndPassword: {
@@ -232,10 +263,10 @@ export function memberAuthOptions(env: Env, testers: BetaTesters = NO_PANEL_TEST
       // «A confirmed link lands on the site already signed in»). Registrarse sigue sin abrir
       // ninguna (`autoSignIn: false`): la sesión nace con el correo ya demostrado.
       autoSignInAfterVerification: true,
-      sendVerificationEmail: async ({ user, url }, request) => {
+      sendVerificationEmail: async ({ user, url, token }, request) => {
         await sendToAllowed(env, testers, {
           to: user.email,
-          kind: isChangeEmail(request) ? 'change-email' : 'verification',
+          kind: isChangeEmail(request, token) ? 'change-email' : 'verification',
           url,
         })
       },
@@ -260,6 +291,8 @@ export function memberAuthOptions(env: Env, testers: BetaTesters = NO_PANEL_TEST
         '/sign-up/email': SIGN_UP_LIMIT,
         '/request-password-reset': EMAIL_IP_LIMIT,
         '/send-verification-email': EMAIL_IP_LIMIT,
+        // Cada petición manda un correo (al buzón de ahora, o al nuevo si no está verificado).
+        '/change-email': EMAIL_IP_LIMIT,
       },
     },
     advanced: {
