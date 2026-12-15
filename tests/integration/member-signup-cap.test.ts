@@ -10,6 +10,7 @@ import {
   cookieFrom,
   fakeNetwork,
   freshEmail,
+  freshIp,
   oauthCallback,
   recordEmails,
   redirectOf,
@@ -114,5 +115,71 @@ describe('tope diario de registros con correo y contraseña', () => {
     expect(redirectOf(response)?.pathname).toBe('/cuenta')
     expect(cookieFrom(response, MEMBER_SESSION_COOKIE)).toBeDefined()
     expect(await memberCount(email)).toBe(1)
+  })
+})
+
+// S4: el tope por IP, aparte del global. Una IP que rota dentro del límite de Better Auth (3 por
+// 10 minutos) no puede vaciar el tope de 50 del día. Cuenta los registros que crean cuenta.
+describe('tope diario de registros con correo por IP (S4)', () => {
+  const perIp = (limit: number) =>
+    authFor(payload, { MEMBERS_EMAIL_SIGNUPS_PER_IP_PER_DAY: String(limit), ...PROVIDERS })
+
+  it('una IP con el tope lleno recibe SIGN_UP_CLOSED sin crear nada, y otra IP sigue entrando', async () => {
+    const auth = perIp(2)
+    const ip = freshIp()
+    for (let i = 0; i < 2; i++) {
+      expect((await signUp(auth, freshEmail(), undefined, { ip })).status).toBe(200)
+    }
+
+    const email = freshEmail()
+    const closed = await signUp(auth, email, undefined, { ip })
+    expect(closed.status).toBe(403)
+    expect(await closed.json()).toMatchObject({ code: 'SIGN_UP_CLOSED' })
+    expect(await memberCount(email)).toBe(0)
+    expect(mail.to(email)).toHaveLength(0)
+
+    const other = freshEmail()
+    expect((await signUp(auth, other, undefined, { ip: freshIp() })).status).toBe(200)
+    expect(await memberCount(other)).toBe(1)
+  })
+
+  it('lo que no crea una cuenta no gasta el tope de la IP', async () => {
+    const auth = perIp(1)
+    const ip = freshIp()
+    // Sin los términos el servidor rechaza antes de crear nada.
+    expect((await signUp(auth, freshEmail(), undefined, { ip, acceptTerms: false })).status).toBe(
+      400,
+    )
+    expect((await signUp(auth, freshEmail(), undefined, { ip })).status).toBe(200)
+    expect((await signUp(auth, freshEmail(), undefined, { ip })).status).toBe(403)
+  })
+
+  it('Google no cuenta contra ninguna IP', async () => {
+    const counters = async () => {
+      const result = await payload.db.drizzle.execute(
+        sql`SELECT coalesce(sum(count), 0)::int AS n FROM member_rate_limit WHERE key LIKE 'signup-ip:%'`,
+      )
+      return (result.rows[0] as { n: number }).n
+    }
+    const before = await counters()
+    const email = freshEmail()
+    const response = await oauthCallback(perIp(1), network, 'google', {
+      id: `g-${email}`,
+      email,
+      verified: true,
+    })
+    expect(redirectOf(response)?.pathname).toBe('/cuenta')
+    expect(await counters()).toBe(before)
+  })
+
+  it('el tope global sigue mandando aunque la IP tenga cupo', async () => {
+    const today = await emailSignUpsToday(payload.db.drizzle)
+    const auth = authFor(payload, {
+      MEMBERS_EMAIL_SIGNUPS_PER_DAY: String(today),
+      MEMBERS_EMAIL_SIGNUPS_PER_IP_PER_DAY: '5',
+    })
+    const closed = await signUp(auth, freshEmail())
+    expect(closed.status).toBe(403)
+    expect(await closed.json()).toMatchObject({ code: 'SIGN_UP_CLOSED' })
   })
 })
