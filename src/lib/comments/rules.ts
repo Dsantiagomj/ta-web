@@ -13,6 +13,12 @@ export const EDIT_LIMIT = { max: 30, windowMs: 60_000 }
 export const REPORT_LIMIT = { max: 20, windowMs: 60 * 60_000 }
 /** S20.1: con 3 reportes un comentario se oculta solo hasta que lo mire el panel. */
 export const AUTO_HIDE_REPORTS = 3
+/**
+ * Solo cuentan para ese auto-ocultado los reportes de cuentas con al menos 3 días de vida al
+ * reportar: tres cuentas recién creadas no esconden el comentario de nadie. Los demás reportes
+ * se guardan y el panel los ve igual.
+ */
+export const MIN_REPORTER_AGE_MS = 3 * 24 * 60 * 60_000
 /** Comentarios por página de la guía. */
 export const COMMENTS_PAGE_SIZE = 20
 
