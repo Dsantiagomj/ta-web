@@ -1,18 +1,18 @@
 # Cookie policy: page copy
 
-**Status: published on 2026-12-12.** The published page before this change (last updated 18 Nov 2026) listed no member cookies. This version adds the member session cookies, the browser storage used by progress sync and sign-in, Turnstile, and Google and Discord sign-in. Checked against the code on 2026-12-12 (`src/lib/members/auth.ts`, `src/lib/progress-sync/`, `src/components/members/entrar/pending-email.ts`, `src/lib/site-copy/notice-key.ts`). Not legal advice.
+**Status: published on 2026-12-12. Advertising cookies added and published on 2026-12-14, when ads went live.** The published page before this change (last updated 18 Nov 2026) listed no member cookies. This version adds the member session cookies, the browser storage used by progress sync and sign-in, Turnstile, and Google and Discord sign-in. Checked against the code on 2026-12-12 (`src/lib/members/auth.ts`, `src/lib/progress-sync/`, `src/components/members/entrar/pending-email.ts`, `src/lib/site-copy/notice-key.ts`). Not legal advice.
 
 Target: the Payload page with slug `politica-de-cookies`. The controller's name stays as a placeholder here because the repository is public; the published page carries it. Everything below the horizontal rule is the page copy, in Spanish.
 
-No consent banner is needed: every item is strictly necessary for a service the person asks for (signing in, syncing progress) or remembers a choice of the person.
+The site's own items need no consent: each is strictly necessary for a service the person asks for (signing in, syncing progress) or remembers a choice of the person. Advertising cookies do need it in the EEA, the UK and Switzerland. The consent banner there is Google's certified message (AdSense, Privacy & messaging), which Torre publishes in AdSense. The site adds no banner of its own, and with Auto ads Google shows the revocation link by itself (support.google.com/admanager/answer/10114217).
 
 ---
 
 # Política de cookies
 
-**Última actualización: 12 de diciembre de 2026**
+**Última actualización: 14 de diciembre de 2026**
 
-En torrentearcano.com usamos únicamente las cookies y el almacenamiento del navegador necesarios para que el sitio funcione, para mantener la sesión de quien tiene cuenta y para recordar tus preferencias. El sitio no muestra publicidad ni usa cookies de analítica o de seguimiento, por eso no muestra un banner de cookies.
+En torrentearcano.com usamos cookies y almacenamiento del navegador para que el sitio funcione, para mantener la sesión de quien tiene cuenta y para recordar tus preferencias. El sitio se mantiene con publicidad: las redes de anuncios usan sus propias cookies, que en el Espacio Económico Europeo, el Reino Unido y Suiza solo se usan si lo aceptas en el mensaje de consentimiento de Google.
 
 - **Responsable:** [NOMBRE DE TORRE] (Torrente Arcano).
 - **Contacto:** torrentearcano@gmail.com.
@@ -26,7 +26,8 @@ En este sitio sirven para:
 
 - recordar tus preferencias de visualización;
 - guardar en tu navegador el progreso de las checklists;
-- mantener la sesión de quienes tienen cuenta y de quienes editan el sitio.
+- mantener la sesión de quienes tienen cuenta y de quienes editan el sitio;
+- mostrar anuncios, medirlos y, si lo aceptas, personalizarlos (cookies de las redes de publicidad).
 
 ## 2. Qué cookies usamos
 
@@ -61,9 +62,21 @@ Si usaste las checklists anteriores en este mismo navegador, la página lee el p
 
 Borrar el almacenamiento del sitio elimina el progreso de las checklists que no esté en una cuenta. Para conservarlo, puedes descargar antes una copia de seguridad desde la propia checklist.
 
+### Cookies de publicidad
+
+Son de terceros: las ponen las redes de publicidad, no el sitio. Si tienes Premium no cargamos ninguna red de publicidad, y tampoco las cargamos en las páginas de entrar y de tu cuenta.
+
+| Red | Cookies | Para qué | Duración |
+|---|---|---|---|
+| Google AdSense | __gads, __gpi, __eoi, y las del dominio doubleclick.net | Mostrar anuncios, medirlos, limitar cuántas veces ves el mismo y, si lo aceptas, personalizarlos | Hasta 13 meses |
+| Mensaje de consentimiento de Google | FCCDCF y FCNEC | FCCDCF guarda lo que respondiste, para no volver a preguntártelo; FCNEC mide cómo funciona el mensaje | 13 meses y 1 año |
+| Seedtag (a través de flower-ads) | Las que indica su política | Mostrar y medir anuncios | Según su política |
+
+En el Espacio Económico Europeo, el Reino Unido y Suiza, el mensaje de Google te pregunta antes de usar estas cookies, y Seedtag no se carga hasta que respondes. Fuera de esas regiones, las redes aplican sus propias reglas.
+
 ### Contenido de terceros
 
-Al cargar las páginas, el sitio no instala cookies de terceros.
+Al cargar las páginas, el sitio carga los scripts de las redes de publicidad descritos arriba. Ningún otro tercero instala cookies hasta que tú lo pides.
 
 Los vídeos de YouTube se muestran con una imagen propia del sitio. Solo cuando pulsas para reproducir un vídeo se carga el reproductor de YouTube, desde el dominio youtube-nocookie.com (modo de privacidad mejorada). A partir de ese momento, Google puede usar cookies o tecnologías parecidas conforme a su propia política.
 
@@ -75,7 +88,12 @@ Para saber qué páginas se visitan y cuántos registros se completan, el sitio 
 
 ## 3. Cómo gestionar las cookies
 
-Como el sitio solo usa cookies técnicas y de preferencias, no muestra un banner de consentimiento. Puedes borrar las cookies y el almacenamiento del navegador cuando quieras desde tu navegador:
+Las cookies propias del sitio son técnicas y de preferencias, y no necesitan consentimiento. Para las de publicidad:
+
+- Si visitas desde el Espacio Económico Europeo, el Reino Unido o Suiza, el mensaje de Google te deja aceptarlas, rechazarlas o elegir para qué. Puedes cambiar tu elección cuando quieras desde el enlace de configuración de privacidad que Google muestra en la página.
+- Puedes desactivar los anuncios personalizados de Google en su [configuración de anuncios](https://adssettings.google.com).
+
+También puedes borrar las cookies y el almacenamiento del navegador cuando quieras desde tu navegador:
 
 - [Google Chrome](https://support.google.com/chrome/answer/95647)
 - [Mozilla Firefox](https://support.mozilla.org/es/kb/Borrar%20cookies)
@@ -86,11 +104,13 @@ Si borras las cookies, tu sesión se cierra y tendrás que volver a entrar.
 
 ## 4. Transferencias internacionales de datos
 
-Si reproduces un vídeo de YouTube, entras con Google o con Discord, o completas el desafío de Turnstile, esos servicios pueden tratar datos en servidores situados fuera del Espacio Económico Europeo, incluido Estados Unidos. Esas transferencias se hacen conforme a los mecanismos que reconoce el Reglamento General de Protección de Datos (RGPD), como las cláusulas contractuales tipo, las decisiones de adecuación u otras garantías aplicables.
+Las redes de publicidad, YouTube (si reproduces un vídeo), Google o Discord (si entras con ellos) y Turnstile (si completas su desafío) pueden tratar datos en servidores situados fuera del Espacio Económico Europeo, incluido Estados Unidos. Esas transferencias se hacen conforme a los mecanismos que reconoce el Reglamento General de Protección de Datos (RGPD), como las cláusulas contractuales tipo, las decisiones de adecuación u otras garantías aplicables.
 
 ## 5. Terceros que reciben datos
 
-- **Google LLC.** Reproductor de YouTube (solo al pulsar para reproducir un vídeo) e inicio de sesión con Google (solo si lo eliges). [Política de privacidad](https://policies.google.com/privacy) y [política de cookies](https://policies.google.com/technologies/cookies).
+- **Google LLC.** Publicidad (AdSense) y su mensaje de consentimiento, reproductor de YouTube (solo al pulsar para reproducir un vídeo) e inicio de sesión con Google (solo si lo eliges). [Política de privacidad](https://policies.google.com/privacy), [política de cookies](https://policies.google.com/technologies/cookies) y [cómo usa Google los datos de los sitios que usan sus servicios](https://policies.google.com/technologies/partner-sites).
+- **flower-ads.** Gestiona la publicidad de Seedtag en el sitio. [Política de privacidad](https://flower-ads.com/privacy-policy/).
+- **Seedtag.** Publicidad. [Política de privacidad](https://www.seedtag.com/privacy).
 - **Discord Inc.** Inicio de sesión con Discord (solo si lo eliges). [Política de privacidad](https://discord.com/privacy).
 - **Cloudflare, Inc.** Turnstile, en el registro y en el cambio de clave. [Política de privacidad](https://www.cloudflare.com/privacypolicy/).
 
