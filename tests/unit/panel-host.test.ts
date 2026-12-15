@@ -38,7 +38,7 @@ describe('panelOrigin', () => {
   })
 })
 
-const base = { panelOrigin: PANEL, siteOrigin: SITE, isStaticFile: () => false }
+const base = { panelOrigin: PANEL, siteOrigin: SITE, isStaticFile: () => false, viaEdge: true }
 const route = (host: string, pathname: string, search = '') =>
   routeByHost({ ...base, host, pathname, search })
 
@@ -56,6 +56,32 @@ describe('routeByHost', () => {
   })
 
   describe('en el host del sitio', () => {
+    it('el secreto de Cloudflare no cambia nada en el host del sitio', () => {
+      expect(
+        routeByHost({
+          ...base,
+          viaEdge: false,
+          host: 'www.torrentearcano.com',
+          pathname: '/guia',
+          search: '',
+        }),
+      ).toEqual({ surface: 'site' })
+    })
+
+    it('reconoce /admin y /api/users con mayúsculas, barra final, «//» o escapes', () => {
+      for (const path of ['/ADMIN', '/admin/', '//admin', '/%61dmin']) {
+        expect(route('www.torrentearcano.com', path).response?.kind, path).toBe('redirect')
+      }
+      for (const path of [
+        '/api/Users/login',
+        '/api/users/me',
+        '//api/users/login',
+        '/api/%75sers/me',
+      ]) {
+        expect(route('www.torrentearcano.com', path).response, path).toEqual({ kind: 'notFound' })
+      }
+    })
+
     it('manda /admin y /vista-previa al panel con un 308, con su ruta y su query', () => {
       expect(route('www.torrentearcano.com', '/admin', '?a=1')).toEqual({
         surface: 'site',
@@ -120,6 +146,31 @@ describe('routeByHost', () => {
 
   describe('en el host del panel', () => {
     const host = 'panel.torrentearcano.com'
+
+    it('sin el secreto de Cloudflare (x-ta-edge) no sirve nada: es una petición directa a Railway', () => {
+      // Railway enruta por la cabecera Host: con «Host: panel…» en *.up.railway.app, la
+      // petición se salta Cloudflare Access.
+      for (const path of ['/admin', '/api/users/login', '/vista-previa/x', '/robots.txt', '/']) {
+        expect(
+          routeByHost({ ...base, viaEdge: false, host, pathname: path, search: '' }),
+          path,
+        ).toEqual({
+          surface: 'panel',
+          response: { kind: 'notFound' },
+        })
+      }
+    })
+
+    it('un camino con «\\» o «//» nunca lleva a otro host', () => {
+      expect(route(host, '/\\evil.example').response).toEqual({
+        kind: 'redirect',
+        to: `${SITE}/evil.example`,
+      })
+      expect(route(host, '//evil.example').response).toEqual({
+        kind: 'redirect',
+        to: `${SITE}/evil.example`,
+      })
+    })
 
     it('sirve /admin, /api, /vista-previa y /_next', () => {
       for (const path of [

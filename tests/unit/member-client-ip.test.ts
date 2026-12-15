@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { EDGE_HEADER, edgeSecretFrom, withTrustedClientIp } from '@/lib/members/client-ip'
+import {
+  EDGE_HEADER,
+  cameThroughEdge,
+  edgeSecretFrom,
+  withTrustedClientIp,
+} from '@/lib/members/client-ip'
 
 // La IP del visitante para los límites de uso de /api/auth (docs/legacy/security.md, «Spoofed
 // client IP»). cf-connecting-ip solo vale si la petición pasó por Cloudflare, que lo demuestra
@@ -80,5 +85,19 @@ describe('edgeSecretFrom', () => {
   it('fuera de producción puede faltar', () => {
     expect(edgeSecretFrom({ NODE_ENV: 'development' })).toBeUndefined()
     expect(edgeSecretFrom({ NODE_ENV: 'test', EDGE_SECRET: '  ' })).toBeUndefined()
+  })
+})
+
+describe('cameThroughEdge', () => {
+  const secret = 'e'.repeat(64)
+
+  it('sin secreto configurado no hay nada que probar', () => {
+    expect(cameThroughEdge(new Headers(), undefined)).toBe(true)
+  })
+
+  it('con secreto, solo la petición que lo trae en x-ta-edge pasó por Cloudflare', () => {
+    expect(cameThroughEdge(new Headers({ [EDGE_HEADER]: secret }), secret)).toBe(true)
+    expect(cameThroughEdge(new Headers({ [EDGE_HEADER]: 'otro' }), secret)).toBe(false)
+    expect(cameThroughEdge(new Headers(), secret)).toBe(false)
   })
 })
