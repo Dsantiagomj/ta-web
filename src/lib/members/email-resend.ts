@@ -19,8 +19,8 @@ export function resendTransport({
   from,
   fetch = globalThis.fetch,
 }: ResendOptions): MemberEmailTransport {
-  return async ({ to, kind, url }) => {
-    const email = renderMemberEmail(kind, url)
+  return async ({ to, kind, url, newEmail }) => {
+    const email = renderMemberEmail(kind, url, { newEmail })
     let response: Response
     try {
       response = await fetch(RESEND_EMAILS_URL, {

@@ -17,7 +17,21 @@ interface Copy {
   outro: string
 }
 
+/**
+ * El correo al buzón de ahora cuando alguien con sesión pide cambiar el correo de la cuenta:
+ * sin abrir este enlace no sale nada al correo nuevo. Dice a cuál se quiere mudar, para que su
+ * dueño vea si no es lo que pidió.
+ */
+const CONFIRM_CHANGE: Copy = {
+  subject: 'Confirma el cambio de correo en Torrente Arcano',
+  intro: 'Alguien pidió cambiar el correo de tu cuenta. Si fuiste tú, confirma el cambio.',
+  action: 'Confirmar el cambio de correo',
+  outro:
+    'Si no lo pediste tú, ignora este mensaje: tu cuenta sigue con este correo. Si crees que alguien más entró a tu cuenta, cambia tu contraseña.',
+}
+
 const COPY: Record<MemberEmailKind, Copy> = {
+  'change-email-confirm': CONFIRM_CHANGE,
   verification: {
     subject: 'Confirma tu correo en Torrente Arcano',
     intro: 'Gracias por crear tu cuenta. Para empezar a usarla, confirma que este correo es tuyo.',
@@ -52,10 +66,17 @@ function escapeHtml(value: string): string {
 }
 
 /** El asunto, el texto y el HTML de un correo de miembro, con su enlace de un solo uso. */
-export function renderMemberEmail(kind: MemberEmailKind, url: string): RenderedEmail {
+export function renderMemberEmail(
+  kind: MemberEmailKind,
+  url: string,
+  { newEmail }: { newEmail?: string } = {},
+): RenderedEmail {
   const copy = COPY[kind]
+  // Solo el aviso del cambio de correo nombra la dirección nueva.
+  const target = kind === 'change-email-confirm' && newEmail ? `Correo nuevo: ${newEmail}` : null
   const text = [
     copy.intro,
+    ...(target ? ['', target] : []),
     '',
     `${copy.action}: ${url}`,
     '',
@@ -71,7 +92,7 @@ export function renderMemberEmail(kind: MemberEmailKind, url: string): RenderedE
 <body style="margin:0;padding:24px;background:#f4f1ea;font-family:Georgia,'Times New Roman',serif;color:#2b2620;">
 <div style="max-width:520px;margin:0 auto;background:#fffdf8;border:1px solid #e2dccf;border-radius:8px;padding:28px;">
 <p style="margin:0 0 20px;font-size:16px;line-height:1.5;">${escapeHtml(copy.intro)}</p>
-<p style="margin:0 0 20px;"><a href="${href}" style="display:inline-block;padding:12px 20px;background:#2b2620;color:#fffdf8;border-radius:6px;text-decoration:none;font-family:Arial,sans-serif;font-size:15px;">${escapeHtml(copy.action)}</a></p>
+${target ? `<p style="margin:0 0 20px;font-size:16px;line-height:1.5;">${escapeHtml(target)}</p>\n` : ''}<p style="margin:0 0 20px;"><a href="${href}" style="display:inline-block;padding:12px 20px;background:#2b2620;color:#fffdf8;border-radius:6px;text-decoration:none;font-family:Arial,sans-serif;font-size:15px;">${escapeHtml(copy.action)}</a></p>
 <p style="margin:0 0 20px;font-size:13px;line-height:1.5;color:#6b6257;">Si el botón no funciona, copia este enlace en tu navegador:<br><a href="${href}" style="color:#6b6257;word-break:break-all;">${href}</a></p>
 <p style="margin:0 0 20px;font-size:14px;line-height:1.5;">${escapeHtml(copy.outro)}</p>
 <p style="margin:0;font-size:12px;color:#8a8175;">${escapeHtml(SIGNATURE)}<br>${escapeHtml(NO_REPLY)}</p>

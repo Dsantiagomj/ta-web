@@ -60,7 +60,7 @@ test('con la contraseña actual equivocada, el cambio muestra el error en su cam
   await context.close()
 })
 
-test('el cambio de correo avisa de que está pendiente y manda el enlace a la dirección nueva', async ({
+test('el cambio de correo pide primero el correo de ahora y después confirma el nuevo', async ({
   playwright,
   browser,
 }) => {
@@ -72,14 +72,22 @@ test('el cambio de correo avisa de que está pendiente y manda el enlace a la di
   await page.getByRole('button', { name: 'Enviar enlace' }).click()
 
   await expect(
-    page.getByRole('status').filter({ hasText: `Te hemos enviado un enlace a ${newEmail}` }),
+    page
+      .getByRole('status')
+      .filter({ hasText: `Te hemos enviado un enlace a tu correo de ahora, ${email}` }),
   ).toBeVisible()
-  const mail = await mailFor(newEmail, 'change-email')
-  expect(mail.to).toBe(newEmail)
-  // Nada va a la dirección de ahora, que sigue siendo la de la cuenta.
-  expect(mailCount(email)).toBe(1)
+  // El primer enlace va al correo de ahora; a la dirección nueva no sale nada todavía.
+  const confirm = await mailFor(email, 'change-email-confirm')
+  expect(mailCount(newEmail)).toBe(0)
   await page.reload()
   await expect(page.locator('.mb-perfil').getByText(email, { exact: true })).toBeVisible()
+
+  // Al abrirlo sale el del correo nuevo, y solo ese cambia la cuenta.
+  await page.goto(confirm.url)
+  const verify = await mailFor(newEmail, 'change-email')
+  await page.goto(verify.url)
+  await page.goto('/cuenta')
+  await expect(page.locator('.mb-perfil').getByText(newEmail, { exact: true })).toBeVisible()
   await context.close()
 })
 

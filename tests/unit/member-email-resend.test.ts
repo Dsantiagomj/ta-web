@@ -33,12 +33,20 @@ describe('renderMemberEmail', () => {
     ['verification', /confirma tu correo/i],
     ['reset', /nueva contraseña/i],
     ['change-email', /confirma tu nuevo correo/i],
+    ['change-email-confirm', /confirma el cambio de correo/i],
   ] as const)('%s lleva asunto en español y el enlace en el texto y el HTML', (kind, subject) => {
     const email = renderMemberEmail(kind, url)
     expect(email.subject).toMatch(subject)
     expect(email.text).toContain(url)
     expect(email.html).toContain(url.replaceAll('&', '&amp;'))
     expect(email.text).toMatch(/Torrente Arcano/)
+  })
+
+  it('el aviso del cambio de correo dice a qué dirección se quiere mudar la cuenta', () => {
+    const email = renderMemberEmail('change-email-confirm', url, { newEmail: 'nueva@ejemplo.test' })
+    expect(email.text).toContain('nueva@ejemplo.test')
+    expect(email.html).toContain('nueva@ejemplo.test')
+    expect(email.text).toMatch(/si no lo pediste tú/i)
   })
 
   it('escapa el enlace en el HTML para que no rompa el atributo', () => {
@@ -73,6 +81,19 @@ describe('resendTransport', () => {
       html: email.html,
       tags: [{ name: 'kind', value: 'verification' }],
     })
+  })
+
+  it('el aviso del cambio de correo lleva la dirección nueva y su etiqueta', async () => {
+    const fetch = okFetch()
+    await resendTransport({ apiKey: 're_prueba', from: 'a@b.test', fetch })({
+      to: 'miembro@torrentearcano.test',
+      kind: 'change-email-confirm',
+      url,
+      newEmail: 'nueva@ejemplo.test',
+    })
+    const sent = body(fetch.mock.calls[0]!)
+    expect(sent.text).toContain('nueva@ejemplo.test')
+    expect(sent.tags).toEqual([{ name: 'kind', value: 'change-email-confirm' }])
   })
 
   it('una respuesta de error lanza con el estado, sin el correo ni el enlace', async () => {

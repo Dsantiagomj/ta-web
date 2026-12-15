@@ -222,7 +222,7 @@ describe('cuentas vinculadas', () => {
 })
 
 describe('correo', () => {
-  it('change-email manda el enlace al correo nuevo y el actual no cambia', async () => {
+  it('change-email avisa primero al correo actual, que no cambia, y no escribe al nuevo', async () => {
     const { email, cookie } = await member()
     const newEmail = freshEmail()
     const asked = await postJson(
@@ -232,7 +232,8 @@ describe('correo', () => {
       { captcha: null, headers: { cookie } },
     )
     expect(asked.status).toBe(200)
-    expect(mail.to(newEmail, 'change-email')).toHaveLength(1)
+    expect(mail.to(email, 'change-email-confirm')).toHaveLength(1)
+    expect(mail.to(newEmail)).toHaveLength(0)
     const result = await payload.db.drizzle.execute(
       sql`SELECT email FROM member WHERE email IN (${email}, ${newEmail})`,
     )

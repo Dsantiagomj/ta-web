@@ -52,12 +52,18 @@ describe('memberAuthOptions', () => {
     expect(options.socialProviders ?? {}).toEqual({})
   })
 
-  it('cambiar de correo se confirma en el correo nuevo, sin saltarse la verificación', () => {
+  it('cambiar de correo pide primero el buzón de ahora y solo después el nuevo (S2)', () => {
     const { user } = memberAuthOptions({ BETTER_AUTH_SECRET: secret })
     expect(user.changeEmail.enabled).toBe(true)
-    // Con un aviso al correo viejo, Better Auth mandaría el enlace allí y no al nuevo.
-    expect(user.changeEmail).not.toHaveProperty('sendChangeEmailConfirmation')
+    // Con este aviso, Better Auth manda el primer enlace al correo ACTUAL y el del correo nuevo
+    // solo sale al abrirlo: quien solo tiene la sesión no puede mover la cuenta a otro correo.
+    expect(user.changeEmail.sendChangeEmailConfirmation).toBeTypeOf('function')
     expect(user.changeEmail).not.toHaveProperty('updateEmailWithoutVerification')
+  })
+
+  it('pedir un cambio de correo cuenta contra el límite por IP de los correos', () => {
+    const { rateLimit } = memberAuthOptions({ BETTER_AUTH_SECRET: secret })
+    expect(rateLimit.customRules['/change-email']).toEqual({ window: 60 * 60, max: 10 })
   })
 
   it('los límites de uso van a la tabla member_rate_limit, encendidos en todos los entornos', () => {

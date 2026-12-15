@@ -24,7 +24,7 @@ import {
 import { startPayload } from './payload'
 
 // AUTH-3: correo y clave con verificación, claves filtradas, reinicio que cierra todas las
-// sesiones, cambio de correo confirmado en el correo nuevo, y que registrarse o pedir un
+// sesiones, cambio de correo confirmado en el correo de ahora y en el nuevo, y que registrarse o pedir un
 // reinicio no delate qué correos existen. Todo contra el handler de Better Auth con las
 // mismas opciones que la app; el correo y la red están sustituidos (ver el arnés).
 let payload: Payload
@@ -193,7 +193,14 @@ describe('reinicio de clave', () => {
 })
 
 describe('cambio de correo', () => {
-  it('el enlace va al correo nuevo, el correo no cambia hasta usarlo y el viejo sigue sin recibir nada', async () => {
+  const sessionOf = async (cookie: string) =>
+    (
+      await (
+        await follow(auth, `${ORIGIN}/api/auth/get-session?disableCookieCache=true`, { cookie })
+      ).json()
+    ).user
+
+  it('el primer enlace va al correo de ahora: el nuevo no recibe nada ni la cuenta se mueve (S2)', async () => {
     const email = freshEmail()
     const newEmail = freshEmail()
     const cookie = await verifiedSession(email)
@@ -209,19 +216,78 @@ describe('cambio de correo', () => {
 
     const sent = mail.messages.slice(before)
     expect(sent).toHaveLength(1)
+    expect(sent[0]).toMatchObject({ to: email, kind: 'change-email-confirm', newEmail })
+    expect(mail.to(newEmail)).toEqual([])
+    expect((await sessionOf(cookie)).email).toBe(email)
+  })
+
+  it('al abrir el enlace del buzón de ahora sale el del correo nuevo, y solo ese lo cambia (S2)', async () => {
+    const email = freshEmail()
+    const newEmail = freshEmail()
+    const cookie = await verifiedSession(email)
+    await postJson(auth, '/change-email', { newEmail }, { captcha: null, headers: { cookie } })
+    const [confirm] = mail.to(email, 'change-email-confirm')
+
+    expect((await follow(auth, confirm!.url)).status).toBe(302)
+    await settleMemberBackgroundTasks()
+    // El correo todavía es el de antes: falta demostrar que el nuevo buzón es de quien lo pide.
+    expect((await sessionOf(cookie)).email).toBe(email)
+    // Y el del buzón nuevo lleva el texto del cambio, no el del registro.
+    const [verify] = mail.to(newEmail)
+    expect(verify).toMatchObject({ to: newEmail, kind: 'change-email' })
+
+    expect((await follow(auth, verify!.url)).status).toBe(302)
+    expect(await sessionOf(cookie)).toMatchObject({ email: newEmail, emailVerified: true })
+  })
+
+  it('con el correo sin verificar el enlace sigue yendo directo al correo nuevo', async () => {
+    const email = freshEmail()
+    const newEmail = freshEmail()
+    const cookie = await verifiedSession(email)
+    await payload.db.drizzle.execute(
+      sql`UPDATE member SET email_verified = false WHERE email = ${email}`,
+    )
+    const before = mail.messages.length
+
+    const asked = await postJson(
+      auth,
+      '/change-email',
+      { newEmail },
+      { captcha: null, headers: { cookie } },
+    )
+    expect(asked.status).toBe(200)
+
+    const sent = mail.messages.slice(before)
+    expect(sent).toHaveLength(1)
     expect(sent[0]).toMatchObject({ to: newEmail, kind: 'change-email' })
     expect(mail.to(email).slice(before)).toEqual([])
+  })
 
-    const unchanged = await follow(auth, `${ORIGIN}/api/auth/get-session?disableCookieCache=true`, {
-      cookie,
-    })
-    expect((await unchanged.json()).user.email).toBe(email)
+  it('pedir el correo de otro miembro no manda nada y responde igual que con uno libre', async () => {
+    const email = freshEmail()
+    const taken = freshEmail()
+    await verifiedSession(taken)
+    const cookie = await verifiedSession(email)
+    const before = mail.messages.length
 
-    expect((await follow(auth, sent[0]!.url)).status).toBe(302)
-    const changed = await follow(auth, `${ORIGIN}/api/auth/get-session?disableCookieCache=true`, {
-      cookie,
-    })
-    expect((await changed.json()).user).toMatchObject({ email: newEmail, emailVerified: true })
+    const free = await postJson(
+      auth,
+      '/change-email',
+      { newEmail: freshEmail() },
+      { captcha: null, headers: { cookie } },
+    )
+    const sentForFree = mail.messages.length - before
+    const clash = await postJson(
+      auth,
+      '/change-email',
+      { newEmail: taken },
+      { captcha: null, headers: { cookie } },
+    )
+    expect(clash.status).toBe(free.status)
+    expect(await clash.json()).toEqual(await free.json())
+    // El de uno libre mandó el aviso al buzón de ahora; el de uno ocupado, nada.
+    expect(sentForFree).toBe(1)
+    expect(mail.messages.length - before).toBe(1)
   })
 })
 

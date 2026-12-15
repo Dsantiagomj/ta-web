@@ -13,7 +13,7 @@ export const ORIGIN = process.env.E2E_ACCOUNTS_URL!
 export const SESSION_COOKIE = 'ta-session'
 export const GOOD_PASSWORD = 'una-clave-larga-y-limpia-7q'
 
-export type MailKind = 'verification' | 'reset' | 'change-email'
+export type MailKind = 'verification' | 'reset' | 'change-email' | 'change-email-confirm'
 
 /** Una IP al azar de 10.0.0.0/8, como la pondría Railway en X-Real-IP. */
 export const freshIp = (): string => `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}`

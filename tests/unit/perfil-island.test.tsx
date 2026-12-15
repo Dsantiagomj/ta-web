@@ -224,8 +224,11 @@ describe('correo', () => {
       newEmail: 'nueva@ejemplo.test',
       callbackURL: '/cuenta',
     })
-    expect(host.textContent).toContain(s.emailPending('nueva@ejemplo.test'))
-    expect(host.textContent).toContain('mariana@ejemplo.test')
+    // El primer enlace va al correo de ahora: el mensaje manda a mirar ese buzón.
+    expect(host.textContent).toContain(s.emailPending('mariana@ejemplo.test', 'nueva@ejemplo.test'))
+    expect(s.emailPending('mariana@ejemplo.test', 'nueva@ejemplo.test')).toMatch(
+      /mariana@ejemplo\.test/,
+    )
   })
 
   it('el mismo correo no sale al servidor', async () => {
