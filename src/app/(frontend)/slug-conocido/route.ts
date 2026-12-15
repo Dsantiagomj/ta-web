@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server'
 
+import { sameSecret } from '@/lib/http/same-secret'
 import { answerLookup, lookupToken } from '@/lib/redirects/known-slugs'
 
 import { loadSlugLookup } from '../site-data'
@@ -9,7 +10,7 @@ import { loadSlugLookup } from '../site-data'
 // etiqueta de las páginas, y no se guarda en ningún sitio.
 export async function GET(request: NextRequest) {
   // Solo el proxy de la aplicación, que lleva la contraseña (lookupToken), recibe respuesta.
-  if (request.headers.get('x-slug-lookup') !== lookupToken(process.env)) {
+  if (!sameSecret(request.headers.get('x-slug-lookup'), lookupToken(process.env))) {
     return new Response(null, { status: 404 })
   }
   const slug = request.nextUrl.searchParams.get('slug') ?? ''

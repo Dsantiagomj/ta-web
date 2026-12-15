@@ -104,6 +104,9 @@ export const Media: CollectionConfig = {
   upload: {
     // Sin R2, en el disco: ./media, o la carpeta de su base en las pruebas (MEDIA_STATIC_DIR).
     staticDir: mediaStaticDir(),
+    // Solo imágenes rasterizadas (todo lo subido hasta 2026-12-14 es png, jpeg, webp o gif): un
+    // SVG o un HTML ejecutaría código al abrirlo desde el dominio de los archivos.
+    mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'],
     imageSizes: mediaImageSizes,
     adminThumbnail: imageSizeName('webp', IMAGE_WIDTHS[0]),
     // Sin esta cabecera, cada visita vuelve a pedir cada imagen a la web, que la lee de R2:
