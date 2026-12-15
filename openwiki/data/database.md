@@ -30,6 +30,8 @@ sources:
     resource: repo://src/lib/db/script-guard.ts
   - id: openwiki-source-a41c2d29d2458115330bad58
     resource: repo://src/lib/db/wait-for-database.ts
+  - id: openwiki-source-457fabaadd14c1a96558af3a
+    resource: repo://src/lib/members/devices.ts
   - id: openwiki-source-0d30456024aefaadb609beee
     resource: repo://src/lib/members/schema.ts
   - id: openwiki-source-01f990e0303471b855257171
@@ -122,6 +124,12 @@ sources:
     resource: repo://src/migrations/20261212_223031_comments.ts
   - id: openwiki-source-d5c9a635866fb8121dc9eb97
     resource: repo://src/migrations/20261212_223931_comment_moderators.ts
+  - id: openwiki-source-22de5ccf41157f5c5fd42248
+    resource: repo://src/migrations/20261214_141459_member_devices.ts
+  - id: openwiki-source-90624dd855efb167950f7ae4
+    resource: repo://src/migrations/20261214_142657_member_block.ts
+  - id: openwiki-source-830f6be7111932986acd6335
+    resource: repo://src/migrations/20261214_210529_ads.ts
   - id: openwiki-source-c306fbe28866186a2df852b4
     resource: repo://src/migrations/index.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -144,10 +152,10 @@ sources:
     resource: repo://tests/unit/railway-config.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Database and migrations
@@ -216,7 +224,7 @@ This means E2E and CI exercise the same path as production: an empty database pl
 
 ## Migrations
 
-Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are sixty-seven today:
+Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are seventy today:
 
 - `20261103_030359_initial` creates the `users`, `users_sessions`, `media`, `media_variants`, `media_locales` and Payload system tables (`payload_kv`, `payload_locked_documents`, `payload_preferences`, `payload_migrations` and their relation tables).
 - `20261104_070541_quests` adds the [quests collection](../cms/collections.md): `quests` with a unique index on `dofus_id`, `quests_locales`, `quests_rels` (for `prerequisites`), `quests_start_positions` and `quests_start_positions_locales`, plus a `quests_id` column on `payload_locked_documents_rels`. Its `down` drops all of them. It does not drop the `payload_locked_documents_rels_quests_fk` constraint separately, because `DROP TABLE "quests" CASCADE` already removes it and a second drop would make the rollback fail.
@@ -279,6 +287,8 @@ Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`
   - `20261212_182954_beta_testers`: the `beta_testers` collection table (unique `email`, optional `note`) and its `payload_locked_documents_rels` column; `up` seeds the list with the panel accounts' emails, trimmed and lowercased, so no address is written in the repository (see [Collections and access](../cms/collections.md)).
   - `20261212_223031_comments`: the `member_comment`, `member_comment_report` and `member_comment_block` tables described below.
   - `20261212_223931_comment_moderators`: the `moderate_comments` checkbox on `users`, `false` by default.
+  - `20261214_141459_member_devices` and `20261214_142657_member_block`: the `member_device` and `member_block` tables described below; each `down` drops its table.
+  - `20261214_210529_ads`: the `ads` global table (`enabled`, `true` by default) and `ads_networks`, one row per network (name, `active`, `script`, `cross_origin`, `waits_for_consent`, `ads_txt` and `dashboard`), for the «Publicidad» global (see [Advertising](../operations/advertising.md)).
 
 ### Member account tables
 
@@ -291,6 +301,8 @@ Member accounts are not Payload collections. Their tables are Drizzle definition
 - `member_entitlement`: one row per Premium grant or subscription, with `source` and `status` enums, `plan`, `current_period_end` and `provider_ref`; a partial unique index on (`source`, `provider_ref`) where the reference is not null keeps one provider event from creating two rows. See [Premium entitlements and billing](../members/premium-and-billing.md).
 - `member_avatar`: the uploaded account picture, one row per member (deleted with it), holding the WebP bytes and a `version` that changes on each upload and goes in the image URL. It lives apart from `member` so Better Auth's session never loads the bytes. See [Member screens](../members/member-screens.md).
 - `member_comment`: one row per quest guide comment, deleted with its author, with `guide_id` (the `quest_guides` id, without a foreign key because that table belongs to Payload), `body`, `status` (`published` or `hidden`), `hidden_by` (`reports`, `moderator` or `block`), `edited_at` and `reports_cleared_at`; the index on (`guide_id`, `status`, `created_at`) serves a guide's newest published comments. `member_comment_report` holds one report per comment and reporter (composite primary key), and `member_comment_block` the members the panel blocked, with the panel account id in `blocked_by`. See [Quest comments](../members/quest-comments.md).
+- `member_device`: one row per member and browser (`device_hash`, the HMAC of the `ta-device` cookie), with the HMAC of the IP it was seen from, whether the account was created from that browser (`signed_up`) and the first and last time; deleted with the member, indexed by device and date so the sign-up limit counts a browser's recent accounts (see [Sign-up limits and blocks](../members/sign-up-limits-and-blocks.md)).
+- `member_block`: one row per blocked member (`member_id` as primary key, `blocked_by` and the date), deleted with the member; a blocked member cannot start a session.
 
 Every migration must roll back cleanly: if a `down` fails, a bad deploy has no way back. `tests/integration/migrations.test.ts` checks this. It runs the Payload CLI, `pnpm payload migrate:down` and then `pnpm payload migrate`, against the integration database with `DATABASE_CONNECTION=direct`. `migrate:down` reverts the last batch, which in the test database is every migration, newest first, and `migrate` applies them again, so the database ends as it started; the test asserts the output names the latest migration (the last entry in `src/migrations/index.ts`). Before rolling back it saves a checklist with a segment and an achievement row that use enum values added by later migrations (a «Nota» segment, an achievement «Hasta una misión»), because reverting the migration that added a value must not fail on rows that use it. It uses the CLI because Payload imports migration files with Node, not Vitest. It avoids `migrate:refresh`, which in Payload 3.92 rolls back oldest first and fails. When a command fails, the test rethrows with the CLI's stdout and stderr so the Postgres error is visible. Starting the CLI twice can pass the suite's 30 s default on a loaded machine, so this test has its own 180 s timeout.
 
@@ -310,7 +322,7 @@ In deployed environments, Railway runs `pnpm migrate:deploy` as the pre-deploy c
 ## Connection resilience
 
 - The pool's `connectionTimeoutMillis` is 5000, so acquiring a connection gives up instead of hanging.
-- Pages read Postgres through `unstable_cache`, and every data cache lasts `DATA_CACHE_REVALIDATE` (`src/lib/site/data-cache.ts`), one day. A page regenerating every hour reads that cache, not the database, so while nobody publishes the database gets no queries. Panel saves expire the cache tags; writes from outside the server (imports, the DofusDB refresh run as a script, `pnpm seed:site-copy`) show within a day or at the next deploy, which starts with an empty cache. See [Request pipeline](../architecture/request-pipeline.md).
+- Pages read Postgres through `unstable_cache`, and every data cache lasts `DATA_CACHE_REVALIDATE` (`src/lib/site/data-cache.ts`), one day. A page regenerating once a day reads that cache, not the database, so while nobody publishes the database gets no queries. Panel saves expire the cache tags; writes from outside the server (imports, the DofusDB refresh run as a script, `pnpm seed:site-copy`) show within a day or at the next deploy, which starts with an empty cache. See [Request pipeline](../architecture/request-pipeline.md).
 - An `error` listener on the pool, attached in Payload's `onInit`, logs idle-connection failures (a database restart or a network cut) so they do not crash the process.
 - `pg` takes the pool's listener off a client while it is checked out, so `pool.onConnect` gives every client its own `error` listener. A connection lost in the middle of a transaction is logged (`Conexión de Postgres prestada perdida`) instead of crashing the process. The code that owns the transaction gets the error and releases the client, `pg` drops a client that can no longer run queries, and nothing retries the transaction. `tests/integration/import-disconnect.test.ts` proves this against a real backend kill; see [Squarespace import](squarespace-import.md).
 - The health check uses its own short-lived transaction with a local `statement_timeout` and discards connections that fail or time out. See [Health check endpoint](../operations/health-check.md).

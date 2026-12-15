@@ -34,6 +34,8 @@ sources:
     resource: repo://src/components/site/SiteHeader.tsx
   - id: openwiki-source-6bf04cbb0aa0ee8a237c4b83
     resource: repo://src/components/ui/tilt.ts
+  - id: openwiki-source-1e1f10541d2f60e6ad8364a8
+    resource: repo://src/endpoints/checklist-poster-progress.ts
   - id: openwiki-source-0dfc60e4771d54c856d97933
     resource: repo://src/globals/ChecklistsIndex.ts
   - id: openwiki-source-765af2a447d91c2278b95582
@@ -52,10 +54,12 @@ sources:
     resource: repo://src/lib/dofus-guides/egg.ts
   - id: openwiki-source-3bd66ce842612aa5530166a6
     resource: repo://tests/e2e/checklists-index.spec.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+  - id: openwiki-source-bf0358ac0653930e90e96da5
+    resource: repo://tests/unit/checklist-poster-progress-endpoint.test.ts
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Checklists index
@@ -80,7 +84,7 @@ verified:
 
 ## The page
 
-`src/app/(frontend)/checklists/[[...ruta]]/page.tsx` is an optional catch-all route only so the build, which has no database, renders nothing (`noStaticIndex` in `src/app/(frontend)/index-route.ts`): the first visit generates the page and Next keeps it (ISR, `revalidate = 3600`: at most every hour, the time Railway's CDN also keeps it), a save regenerates it sooner through the cache tags, and `onlyIndex` answers 404 for a longer address such as `/checklists/x` (see [Request pipeline](../architecture/request-pipeline.md)). It loads the entries, the teaser and the «Portada e índices» texts in parallel and renders `ChecklistsIndex` (`src/components/checklists/ChecklistsIndex.tsx`, styled in `checklists-index.css`): an eyebrow, a title, a lead and a list of posters. The eyebrow, title, lead, empty message and SEO title and description come from that global, and `generateMetadata` (`indexMetadata`) adds the site name and share image from «Ajustes del sitio» (see [Site settings and index texts](../cms/site-copy.md)); without the global the component uses `indexTextDefaults.checklists`. With no checklist it shows a message instead of an empty row. Nothing in the copy counts checklists.
+`src/app/(frontend)/checklists/[[...ruta]]/page.tsx` is an optional catch-all route only so the build, which has no database, renders nothing (`noStaticIndex` in `src/app/(frontend)/index-route.ts`): the first visit generates the page and Next keeps it (ISR, `revalidate = 86400`: at most once a day), a save regenerates it sooner through the cache tags and schedules a purge of the CDN's HTML (see [Cache revalidation](../architecture/cache-revalidation.md)), and `onlyIndex` answers 404 for a longer address such as `/checklists/x` (see [Request pipeline](../architecture/request-pipeline.md)). It loads the entries, the teaser and the «Portada e índices» texts in parallel and renders `ChecklistsIndex` (`src/components/checklists/ChecklistsIndex.tsx`, styled in `checklists-index.css`): an eyebrow, a title, a lead and a list of posters. The eyebrow, title, lead, empty message and SEO title and description come from that global, and `generateMetadata` (`indexMetadata`) adds the site name and share image from «Ajustes del sitio» (see [Site settings and index texts](../cms/site-copy.md)); without the global the component uses `indexTextDefaults.checklists`. With no checklist it shows a message instead of an empty row. Nothing in the copy counts checklists.
 
 The page uses the full frame width, left aligned: `.ck-index` pads its sides with `--frame-pad`, and the poster row bleeds to the gutter (`--gutter`) and starts at the left instead of centering. The eyebrow is `--color-accent` in Lexend (`--font-ui`) and the title Rowdies (`--font-title`) in capitals, like other page titles (see [Styles and layout shell](../frontend/styles-and-shell.md)). The `<main>` carries `pageSection('dofus')`, so the header marks the Dofus section as current.
 
@@ -110,7 +114,9 @@ The last poster is the teaser from the `checklists-index` global (`src/globals/C
 - a steps checklist (`stepsPosterModel`): its steps with their quests and kinds, the weights, objective counts, prerequisites between its quests, generic rows and the quests that finish on their own, cut down from what its page's island receives;
 - a souls checklist (`soulsPosterModel`): its souls.
 
-`readPosterModels` (`src/lib/checklists/poster-models.ts`) builds them from `readPublishedChecklist`, the same cached read as the checklist page, so it repeats no work. The endpoint itself caches under the `checklists` tag, gzips the JSON when the browser accepts it, and lets the browser keep it for five minutes. `posterPct` (`src/lib/checklists/poster-progress.ts`) computes the percentage with `checklistModel` and `progressPct` for steps and `soulsPct` for souls (see [Checklist progress engine](progress.md)).
+Each model also carries the `egg` the menu shows for that checklist (its Dofus guide's egg, or the first crown egg for the rush), added by `withEggs` from the same `checklistEntries`, because the first-sign-in import dialog lists checklists without the posters (see [Progress sync](../members/progress-sync.md)). A checklist without an egg keeps the model as is.
+
+`readPosterModels` (`src/lib/checklists/poster-models.ts`) builds them from `readPublishedChecklist`, the same cached read as the checklist page, so it repeats no work. The endpoint itself caches under the `checklists` tag, sends the JSON plain for Next to compress, and lets the browser keep it for five minutes. `posterPct` (`src/lib/checklists/poster-progress.ts`) computes the percentage with `checklistModel` and `progressPct` for steps and `soulsPct` for souls (see [Checklist progress engine](progress.md)).
 
 ## Card art import
 

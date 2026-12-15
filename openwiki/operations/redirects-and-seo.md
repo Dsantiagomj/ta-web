@@ -98,10 +98,10 @@ sources:
     resource: repo://tests/unit/slug-redirects.test.ts
   - id: openwiki-source-bdd83d0bfa58ad00bbe25676
     resource: repo://tests/unit/stub-redirects.test.ts
-generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Legacy redirects, sitemap and robots.txt
@@ -146,11 +146,11 @@ The rules, also in AGENTS.md (Redirects):
 
 ## How the proxy answers
 
-`src/proxy.ts` runs on every request (no `matcher`). After the blocked crawlers' 403 and the media file redirect, it tries these answers in order (see [Request pipeline](../architecture/request-pipeline.md)):
+`src/proxy.ts` runs on every request (no `matcher`). After the blocked crawlers' 403, the panel-host answers when `PANEL_URL` is set (see [Panel host](panel-host.md)) and the media file redirect, it tries these answers in order (see [Request pipeline](../architecture/request-pipeline.md)):
 
-1. **Bare domain.** `canonicalHostRedirect` (`src/lib/site/canonical-host.ts`) answers a 301 to the same path and query on `www` when the request reached `torrentearcano.com` (read from `X-Forwarded-Host`, else `Host`) and the public origin is on `www`. The path is appended to the origin, never resolved against it, so `//other.com` or `/\other.com` cannot change the host; an origin without `www` (dev, tests) never redirects. `tests/unit/canonical-host-proxy.test.ts` covers it.
+1. **Bare domain.** `canonicalHostRedirect` (`src/lib/site/canonical-host.ts`) answers a 301 to the same path and query on `www` when the request reached `torrentearcano.com` (read by `requestHost` from the first `X-Forwarded-Host` value, else `Host`; the panel-host routing reads the host the same way) and the public origin is on `www`. The path is appended to the origin, never resolved against it, so `//other.com` or `/\other.com` cannot change the host; an origin without `www` (dev, tests) never redirects. `tests/unit/canonical-host-proxy.test.ts` covers it.
 2. **The legacy table** (below).
-3. **Unknown addresses.** Because `/[slug]` is ISR and Next would store a 404 for every invented address, `classifyPath` (`src/lib/redirects/known-slugs.ts`) lets the site's own first-level routes through with their sub-paths (`admin`, `api`, `buscar`, the member routes `entrar`, `cuenta`, `premium` and `compacto`, and the others in `OWN_ROUTES`, while a slug that only starts like one, such as `entrar-al-templo`, is still looked up), sends what can be no page (`/zz.php`, `/a/b/c`, `/checklists/x`) straight to `/no-existe`, an uncached 404 with the site layout, and asks `/slug-conocido` about a possible `/<slug>` or `/<slug>/og`; only a definite `known: false` is rewritten, and any lookup failure lets the request through. The same lookup answers changed slugs: when `/slug-conocido` returns a `to` for `/<slug>` itself (not its `/og` card), the proxy answers a 308 to `/<to>` on the public origin with a single `Location` header. Before 2026-12-07 the ISR route sent that redirect, and its first render emitted the `Location` header twice. `tests/unit/proxy-unknown-slug.test.ts` covers it.
+3. **Unknown addresses.** Because `/[slug]` is ISR and Next would store a 404 for every invented address, `classifyPath` (`src/lib/redirects/known-slugs.ts`) lets the home page and generated files (`robots.txt`, `ads.txt`, `sitemap.xml` and the generated icons) through, lets the site's own first-level routes through with their sub-paths (`admin`, `api`, `buscar`, the member routes `entrar`, `cuenta`, `premium` and `compacto`, and the others in `OWN_ROUTES`, while a slug that only starts like one, such as `entrar-al-templo`, is still looked up), sends what can be no page (`/zz.php`, `/a/b/c`, `/checklists/x`) straight to `/no-existe`, an uncached 404 with the site layout, and asks `/slug-conocido` about a possible `/<slug>` or `/<slug>/og`; only a definite `known: false` is rewritten, and any lookup failure lets the request through. The same lookup answers changed slugs: when `/slug-conocido` returns a `to` for `/<slug>` itself (not its `/og` card), the proxy answers a 308 to `/<to>` on the public origin with a single `Location` header. Before 2026-12-07 the ISR route sent that redirect, and its first render emitted the `Location` header twice. `tests/unit/proxy-unknown-slug.test.ts` covers it.
 
 For the legacy table, `legacyResponse` looks the path up:
 

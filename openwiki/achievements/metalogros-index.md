@@ -38,10 +38,10 @@ sources:
     resource: repo://tests/unit/metalogros-index.test.ts
   - id: openwiki-source-a1ead0c1e033aef609146559
     resource: repo://tests/unit/metalogros-search.test.ts
-generated: { by: "claude-code", at: "2026-12-06T11:02:59.513Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-06T11:02:59.513Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Metalogros index
@@ -50,7 +50,7 @@ verified:
 
 ## Route and cache
 
-`src/app/(frontend)/metalogros/[[...ruta]]/page.tsx` is an optional catch-all route only so the build, which has no database, renders nothing: `generateStaticParams` returns no params (`noStaticIndex` in `src/app/(frontend)/index-route.ts`), the first visit generates the page and Next keeps it (ISR, `revalidate = 3600`: regenerated at most every hour, the time Railway's CDN also keeps it), and `onlyIndex` answers 404 for any longer address such as `/metalogros/x` (see [Request pipeline](../architecture/request-pipeline.md)). The page builds its metadata with `indexMetadata` (canonical `/metalogros`, Open Graph type `website`): the title and description come from the «Portada e índices» global and the site name and share image from «Ajustes del sitio» (see [Site settings and index texts](../cms/site-copy.md)). It renders `MetalogrosIndex` in the achievements section color, passing the index's title and lead from the same global; without them the component falls back to `indexTextDefaults.metalogros`.
+`src/app/(frontend)/metalogros/[[...ruta]]/page.tsx` is an optional catch-all route only so the build, which has no database, renders nothing: `generateStaticParams` returns no params (`noStaticIndex` in `src/app/(frontend)/index-route.ts`), the first visit generates the page and Next keeps it (ISR, `revalidate = 86400`: regenerated at most once a day, the time Railway's CDN also keeps it, or when a save expires its tags and purges the CDN's HTML; see [Cache revalidation](../architecture/cache-revalidation.md)), and `onlyIndex` answers 404 for any longer address such as `/metalogros/x` (see [Request pipeline](../architecture/request-pipeline.md)). The page builds its metadata with `indexMetadata` (canonical `/metalogros`, Open Graph type `website`): the title and description come from the «Portada e índices» global and the site name and share image from «Ajustes del sitio» (see [Site settings and index texts](../cms/site-copy.md)). It renders `MetalogrosIndex` in the achievements section color, passing the index's title and lead from the same global; without them the component falls back to `indexTextDefaults.metalogros`.
 
 The whole computed view is cached: `unstable_cache` wraps `metalogrosIndexView(await readMetalogrosIndex(payload))` under the `achievement-pages` tag with the same one-day `revalidate` as achievement pages (`ACHIEVEMENT_PAGES_REVALIDATE`, the shared data cache lifetime in `src/lib/site/data-cache.ts`). The hooks that expire that tag (achievement pages, metalogros, quest guides and media) therefore also refresh the index; see [Achievement page](achievement-page.md#revalidation).
 

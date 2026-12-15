@@ -36,6 +36,8 @@ sources:
     resource: repo://src/app/(frontend)/layout.tsx
   - id: openwiki-source-e6259e232b376ac021274244
     resource: repo://src/endpoints/health.ts
+  - id: openwiki-source-f9cb4541526ba053bc7295a8
+    resource: repo://src/lib/ads/ads.ts
   - id: openwiki-source-805634794c8e4fbf34a2f5bc
     resource: repo://src/lib/analytics/umami.ts
   - id: openwiki-source-23204164139c82e1f4dd2623
@@ -60,12 +62,16 @@ sources:
     resource: repo://src/lib/members/auth.ts
   - id: openwiki-source-cff37b4ebb9dae3adf3c091e
     resource: repo://src/lib/members/client-ip.ts
+  - id: openwiki-source-457fabaadd14c1a96558af3a
+    resource: repo://src/lib/members/devices.ts
   - id: openwiki-source-6802397cf50b41492fd68023
     resource: repo://src/lib/members/email-webhook.ts
   - id: openwiki-source-6d4ab1d58a468edfa40898e0
     resource: repo://src/lib/members/email.ts
   - id: openwiki-source-e6036bd3951b645f5c24a4c3
     resource: repo://src/lib/members/flags.ts
+  - id: openwiki-source-c9f06609350d992abb6b4550
+    resource: repo://src/lib/members/sign-up-cap.ts
   - id: openwiki-source-eb5616af87a3f76ccfc3760e
     resource: repo://src/lib/members/social.ts
   - id: openwiki-source-c31449ae998e78dd836b84bc
@@ -78,6 +84,8 @@ sources:
     resource: repo://src/lib/site/live.ts
   - id: openwiki-source-2e24cfbb628a19f71e2bf154
     resource: repo://src/lib/site/origin.ts
+  - id: openwiki-source-3adf5daf916797fac221f9d0
+    resource: repo://src/lib/site/panel-host.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
@@ -94,10 +102,10 @@ sources:
     resource: repo://tests/unit/dofusdb-write-concurrency.test.ts
   - id: openwiki-source-6d7290acd85912e8a5ebb6cc
     resource: repo://tests/unit/railway-config.test.ts
-generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Environment configuration
@@ -115,11 +123,13 @@ Each group of variables has one small resolver function that takes an `env` reco
 | `DATABASE_CONNECTION` | `resolveDatabaseUrl` | The `pnpm migrate` script sets it to `direct` (`pnpm migrate:deploy`, Railway's pre-deploy, first waits for the database and then runs it); never set by hand |
 | `PAYLOAD_SECRET` | `src/payload.config.ts`; `lookupToken` (`src/lib/redirects/known-slugs.ts`) derives from it the header with which the proxy calls `/slug-conocido` | `.env`, Railway, CI (a dummy value) |
 | `NEXT_PUBLIC_SITE_URL` | `siteUrl` and `SITE_URL` in `src/lib/site/origin.ts`: `metadataBase` in `src/app/(frontend)/layout.tsx`, canonical URLs, the JSON-LD, the `robots.txt` sitemap line, `/sitemap.xml` and the `Location` of legacy redirects. Trailing slashes are dropped. Required in production; development and tests fall back to `http://localhost:3000` | `.env`, Railway; the E2E and Lighthouse servers set it to their own `localhost` port |
+| `PANEL_URL` | `panelOrigin`, `panelAuth` and `routeByHost` (`src/lib/site/panel-host.ts`): the Payload panel's own origin, without a trailing slash. With it, the proxy sends `/admin` and `/vista-previa` from the site host to the panel host and Payload's `serverURL`, `csrf` and session cookies point at it; empty or equal to the site origin, the panel stays on the site's origin. A value that is not an http(s) URL throws. See [Panel host](../operations/panel-host.md) | Railway `web` (`https://panel.torrentearcano.com` in production, empty in dev); empty locally and in tests |
 | `MEMBERS_ENABLED`, `MEMBERS_BETA`, `MEMBERS_BETA_EMAILS` | `membersMode` (`src/lib/members/flags.ts`): without `MEMBERS_ENABLED=1` accounts are `off` and the member routes answer 404; with it, `MEMBERS_BETA=1` or a non-blank `MEMBERS_BETA_EMAILS` (comma-separated, case-insensitive) is a closed `beta`, otherwise accounts are open to everyone. In beta the allowed emails are this list plus the panel's «Testers de la beta» collection. See [Member accounts and sign-in](../members/accounts-and-auth.md) | Railway `web`, per environment |
+| `MEMBERS_EMAIL_SIGNUPS_PER_DAY`, `MEMBERS_EMAIL_SIGNUPS_PER_IP_PER_DAY`, `MEMBERS_SIGNUPS_PER_DEVICE` | `emailSignUpsPerDay` and `emailSignUpsPerIpPerDay` (`src/lib/members/sign-up-cap.ts`) and `signUpsPerDevice` (`src/lib/members/devices.ts`): email and password accounts per UTC day (default 50, `0` closes email sign-up), the same per IP or IPv6 /64 per UTC day (default 10) and accounts one browser registers in 30 days with any method (default 3). An invalid value falls back to the default. See [Sign-up limits and account blocks](../members/sign-up-limits-and-blocks.md) | Unset in Railway: the defaults apply |
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | `src/lib/members/auth.ts`: the secret signs the session cookies (32 characters or more, required in production); the URL is the public origin and falls back to `NEXT_PUBLIC_SITE_URL` | Railway `web`, one secret per environment; a new secret signs everyone out |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | `memberSocialProviders` (`src/lib/members/social.ts`): each provider turns on only with both values of its pair | Not set yet in either environment |
 | `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | The Turnstile captcha on sign-up, password reset and verification resend: the server checks with the secret (`src/lib/members/auth.ts`), required in production, and outside it no secret means no Turnstile; the `/entrar` screens draw the widget with the public site key | Railway `web`, one widget per hostname |
-| `EDGE_SECRET` | `edgeSecretFrom` and `withTrustedClientIp` (`src/lib/members/client-ip.ts`): `/api/auth` trusts `cf-connecting-ip` only when the `x-ta-edge` header carries this value, otherwise it uses Railway's `X-Real-IP`; required in production | Railway `web` and the Cloudflare Transform Rule that adds `x-ta-edge`, changed in the same step |
+| `EDGE_SECRET` | `edgeSecretFrom`, `cameThroughEdge` and `withTrustedClientIp` (`src/lib/members/client-ip.ts`): `/api/auth` trusts `cf-connecting-ip` only when the `x-ta-edge` header carries this value, otherwise it uses Railway's `X-Real-IP`; with `PANEL_URL` the panel host answers only requests that carry it; required in production | Railway `web` and the Cloudflare Transform Rule that adds `x-ta-edge`, changed in the same step |
 | `RESEND_API_KEY`, `MEMBER_EMAIL_FROM` | `src/lib/members/email.ts` and `email-resend.ts`: member emails go through Resend; without the key, sending fails in production and nothing is sent locally. The sender defaults to `Torrente Arcano <cuentas@torrentearcano.com>` | Railway `web`, a sending-only key per environment |
 | `RESEND_WEBHOOK_SECRET` | `handleCorreoWebhook` (`src/lib/members/email-webhook.ts`): the `whsec_` signing key of the Resend webhook for bounces and complaints; without it `POST /api/correo/webhook` answers 404 | Railway `web` |
 | `MEMBER_EMAIL_OUTBOX`, `E2E_OUTBOX_ALLOWED` | `src/lib/members/email.ts`: with a folder, each member email is written there as JSON instead of being sent; under `NODE_ENV=production` it throws unless `E2E_OUTBOX_ALLOWED=1` | Only the Playwright account servers; never a deployment |
@@ -130,6 +140,8 @@ Each group of variables has one small resolver function that takes an `env` reco
 | `MEDIA_STATIC_DIR` | `src/lib/media/static-dir.ts`: another folder instead of `./media` when there is no R2 | Not needed by hand: the E2E and Lighthouse servers set it to `media/test/<database>`, one folder per test database |
 | `TWITCH_LIVE_URL` | `liveUrl` (`src/lib/site/live.ts`): the Cloudflare Worker that says whether Torre is live on Twitch, for the home page. Empty means Torre's worker (`TWITCH_LIVE_URL` constant); `off` never asks and the home page is never live | Empty in deployments; the E2E and Lighthouse servers set `off` |
 | `UMAMI_HOST`, `UMAMI_WEBSITE_ID` | `umamiConfig` (`src/lib/analytics/umami.ts`): Umami's URL and the website's UUID; the host's origin joins the CSP `connect-src`. Both valid or no tracker renders; never on the dev environment; read when a page is generated (public pages are ISR), so a change needs a restart and reaches a stored page when it regenerates | Railway production only (preserved secrets); the test servers blank them, except the E2E analytics server. See [Analytics with Umami](../operations/analytics.md) |
+| `ADS_ENABLED` | `adsEnabled` (`src/lib/ads/ads.ts`): `1` loads the ad networks of the «Publicidad» global on the public site, except for premium members, and opens `https:` in the CSP of the pages that may carry ads; never on the dev environment. Read on each request. See [Advertising](../operations/advertising.md) | Railway production only, set by hand once AdSense's consent message is published; the test and Lighthouse servers blank it |
+| `CDN_PURGE_TOKEN` | `cdnPurgeConfig` (`src/lib/site/cdn-purge.ts`): a Railway project token of the production environment with which every panel save purges the CDN's HTML, together with the `RAILWAY_SERVICE_ID` and `RAILWAY_ENVIRONMENT_ID` Railway injects; without it nothing is purged and published changes show within a day. See [Cache revalidation](cache-revalidation.md) | Railway production only (dev has no CDN) |
 | `NEXT_DIST_DIR` | `next.config.ts` `distDir`; `.next` when empty | Only `analyticsWebServer` (`tests/e2e/app-server.ts`), which runs on a copy of the build in `.next-analytics`: stored ISR pages carry the environment they were generated with, so two servers with different environments cannot share one build folder |
 | `SENTRY_DSN` | `sentryServerOptions` (`src/lib/monitoring/sentry.ts`); `sentryReportUri` in `src/lib/site/csp.ts` derives from it the CSP `report-uri`, under the same conditions | Railway |
 | `SENTRY_AUTH_TOKEN` | `next.config.ts`, at build time | Railway (declared, not yet populated) |
@@ -143,6 +155,7 @@ Each group of variables has one small resolver function that takes an `env` reco
 | `LHCI_PORT` | `scripts/lhci.ts`: the port of the app Lighthouse measures; 3110 when empty, so two worktrees can measure at once | The process environment only |
 | `SMOKE_BASE_URL` | `playwright.config.ts` | The shell or the smoke workflow; never `.env` |
 | `SMOKE_CF_ACCESS_CLIENT_ID`, `SMOKE_CF_ACCESS_CLIENT_SECRET` | `tests/e2e/cloudflare-access.ts`: the Cloudflare Access service token with which the production smoke enters `/admin`. Both or neither; with only one the smoke fails | The shell, or the smoke workflow from repository secrets |
+| `SMOKE_PANEL_URL` | The panel smoke (`tests/e2e/smoke-panel.spec.ts`): the panel's own origin (production's `PANEL_URL`); empty, the smoke looks for `/admin` under `SMOKE_BASE_URL`. The Access service token is only sent to this origin | The shell, or the smoke workflow |
 | `RAILWAY_TOKEN`, `PROD_URL`, `DEV_URL` | GitHub workflows only | GitHub environment secrets and repository variables |
 | `GGA_CLAUDE_MODEL` | `scripts/hooks/gga-review.sh`: exported as `ANTHROPIC_MODEL` for the per-commit gga review; empty means `claude-sonnet-5-5` | The shell; local tooling only, the app never reads it |
 | `LHCI_SHARD` | `lighthouserc.cjs`: `part/total` (CI passes `1/4` to `4/4`) measures one contiguous part of the page list; unset measures every page; a malformed value or more parts than pages throws | CI's four budget jobs; unset locally |
@@ -205,8 +218,8 @@ Only `production` declares the `game-data` service; for `dev` the file returns t
 Tests never trust a `DATABASE_URL` that might come from `.env`:
 
 - The Playwright configs load only the four `E2E_*` keys from `.env` (`loadE2eEnvFromFile` in `tests/e2e/app-server.ts`), and the smoke variables only from the process environment.
-- `pnpm test:lhci` loads the same keys through `loadE2eEnvFromFile`, then overrides the app's environment with `lhciEnv` (`scripts/lhci-env.ts`): its own database for both URLs, a dummy `PAYLOAD_SECRET` when none is set, `NEXT_PUBLIC_SITE_URL` set to the local server, `APP_ENV` blank so it measures the public site rather than the dev gate, every `S3_*` variable and `MEDIA_BASE_URL` blank with `MEDIA_STATIC_DIR` set to its database's folder, `TWITCH_LIVE_URL=off` and both `UMAMI_*` blank. See [Performance budgets](../testing/performance-budgets.md).
-- E2E servers and the integration setup set `DATABASE_URL_DIRECT` to the same value as `DATABASE_URL`, because `pnpm migrate` prefers the direct URL and a value inherited from the shell would migrate a real database. The E2E app server (`appEnv`) also blanks every `S3_*` variable and `MEDIA_BASE_URL` and points `MEDIA_STATIC_DIR` at its database's own folder, so the seeded image goes to local disk; it sets `TWITCH_LIVE_URL=off` and blanks both `UMAMI_*`, so the tests never reach the network or count a visit. Only `analyticsWebServer`, the second server, turns Umami on against `https://umami.e2e.invalid`, on its own copy of the build (`NEXT_DIST_DIR=.next-analytics`, made by `scripts/copy-build.ts`).
+- `pnpm test:lhci` loads the same keys through `loadE2eEnvFromFile`, then overrides the app's environment with `lhciEnv` (`scripts/lhci-env.ts`): its own database for both URLs, a dummy `PAYLOAD_SECRET` when none is set, `NEXT_PUBLIC_SITE_URL` set to the local server, `APP_ENV` blank so it measures the public site rather than the dev gate, every `S3_*` variable and `MEDIA_BASE_URL` blank with `MEDIA_STATIC_DIR` set to its database's folder, `TWITCH_LIVE_URL=off`, both `UMAMI_*` blank and `ADS_ENABLED` blank, so the budget measures only the site's own JavaScript. See [Performance budgets](../testing/performance-budgets.md).
+- E2E servers and the integration setup set `DATABASE_URL_DIRECT` to the same value as `DATABASE_URL`, because `pnpm migrate` prefers the direct URL and a value inherited from the shell would migrate a real database. The E2E app server (`appEnv`) also blanks every `S3_*` variable and `MEDIA_BASE_URL` and points `MEDIA_STATIC_DIR` at its database's own folder, so the seeded image goes to local disk; it sets `TWITCH_LIVE_URL=off` and blanks both `UMAMI_*` and `ADS_ENABLED`, so the tests never reach the network, count a visit or load ads. Only `analyticsWebServer`, the second server, turns Umami on against `https://umami.e2e.invalid`, on its own copy of the build (`NEXT_DIST_DIR=.next-analytics`, made by `scripts/copy-build.ts`).
 - `integrationEnv` blanks every `S3_*` variable and `MEDIA_BASE_URL`, so integration uploads go to local disk.
 
 See [Test suites](../testing/test-suites.md).

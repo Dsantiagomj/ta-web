@@ -1,7 +1,7 @@
 ---
 type: component
 title: Collections and access
-description: The twenty-one Payload collections and five globals that exist today - Users for panel accounts, Beta testers for the closed-beta list, Media for uploads, the DofusDB game data collections, and Quest guides, Achievement pages, Metalogros, Dofus guides, Checklists, standalone pages and class and dungeon pages for Torre's editorial content with drafts - with their fields, validation, localization, access rules and the tests that pin them down.
+description: The twenty-one Payload collections and six globals that exist today - Users for panel accounts, Beta testers for the closed-beta list, Media for uploads, the DofusDB game data collections, and Quest guides, Achievement pages, Metalogros, Dofus guides, Checklists, standalone pages and class and dungeon pages for Torre's editorial content with drafts - with their fields, validation, localization, access rules and the tests that pin them down.
 tags: [payload, collections, access-control, media, users, quest-guides, game-data]
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
@@ -62,6 +62,8 @@ sources:
     resource: repo://src/collections/Users.ts
   - id: openwiki-source-49969ab7321802b7685c534f
     resource: repo://src/collections/zone-background-field.ts
+  - id: openwiki-source-d7081acbf69d07325e52281b
+    resource: repo://src/globals/Ads.ts
   - id: openwiki-source-0dfc60e4771d54c856d97933
     resource: repo://src/globals/ChecklistsIndex.ts
   - id: openwiki-source-b450986b88b66a930e94b109
@@ -90,6 +92,8 @@ sources:
     resource: repo://src/lib/media/storage.ts
   - id: openwiki-source-2d2abaa0e342ff94984403f3
     resource: repo://src/lib/site-pages/editor.ts
+  - id: openwiki-source-3adf5daf916797fac221f9d0
+    resource: repo://src/lib/site/panel-host.ts
   - id: openwiki-source-4b2f49d061cc7bd95a39ce1a
     resource: repo://src/migrations/20261103_030359_initial.ts
   - id: openwiki-source-a4ca0c9844f6e5f5c7edac75
@@ -126,10 +130,10 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-6678095e74d244708e64ddd4
     resource: repo://tests/unit/quests-collection.test.ts
-generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Collections and access
@@ -143,7 +147,7 @@ Payload collections live one per file in `src/collections/` and are registered i
 | «Datos del juego» | `quests`, `items`, `monsters`, `dungeons`, `npcs`, `subareas`, `achievement-categories`, `achievements`, `game-data-refreshes` |
 | «Ajustes» | `redirects`, `users`, `beta-testers` («Testers de la beta») |
 
-The config also registers five globals: `dofus-guides-index`, the intro of the `/guias-dofus` index, `checklists-index`, the «???» teaser poster of `/checklists` (see [Checklists index](../checklists/checklists-index.md)), and `site-settings` («Ajustes del sitio»), `index-texts` («Portada e índices») and `navigation` («Navegación»), the site-wide copy and the menu sections (see [Site settings and index texts](site-copy.md)). Each collection's list shows a one-line description from `withPanelDescriptions` (see [Panel dashboard and editing aids](panel-editing-aids.md)). The eight game data collections are copies of DofusDB that only the refresh writes; six of them (quests, items, monsters, dungeons, NPCs and achievements) let a panel account edit a «Corrección de Torre» group on top, and subareas and achievement categories are fully read-only. The four achievement collections are described in [Achievement data model](../achievements/achievement-data.md), the Dofus guides in [Dofus guide data model](../dofus-guides/dofus-guide-data.md) and the checklists in [Checklist data and import](../checklists/checklist-data.md). Roles, delete protection and locked fields, which cut across the editorial collections, are in [Admin panel](admin-panel.md). Standalone pages are in [Standalone pages](../pages/standalone-pages.md), and the class and dungeon pages in [Class and dungeon pages](../pages/class-and-dungeon-pages.md).
+The config also registers six globals: `dofus-guides-index`, the intro of the `/guias-dofus` index, `checklists-index`, the «???» teaser poster of `/checklists` (see [Checklists index](../checklists/checklists-index.md)), and `site-settings` («Ajustes del sitio»), `index-texts` («Portada e índices») and `navigation` («Navegación»), the site-wide copy and the menu sections (see [Site settings and index texts](site-copy.md)), and `ads` («Publicidad»), the ad switch and networks, which only admins can read or update because a network script runs on every page (see [Advertising](../operations/advertising.md)). Each collection's list shows a one-line description from `withPanelDescriptions` (see [Panel dashboard and editing aids](panel-editing-aids.md)). The eight game data collections are copies of DofusDB that only the refresh writes; six of them (quests, items, monsters, dungeons, NPCs and achievements) let a panel account edit a «Corrección de Torre» group on top, and subareas and achievement categories are fully read-only. The four achievement collections are described in [Achievement data model](../achievements/achievement-data.md), the Dofus guides in [Dofus guide data model](../dofus-guides/dofus-guide-data.md) and the checklists in [Checklist data and import](../checklists/checklist-data.md). Roles, delete protection and locked fields, which cut across the editorial collections, are in [Admin panel](admin-panel.md). Standalone pages are in [Standalone pages](../pages/standalone-pages.md), and the class and dungeon pages in [Class and dungeon pages](../pages/class-and-dungeon-pages.md).
 
 ## Users: panel accounts
 
@@ -170,7 +174,7 @@ The dev panel is public (dev has no basic auth), so an account locks for ten min
 | `gameAsset` | text | Unique, indexed, read-only in the panel and shown only when set. Set only on art imported from DofusDB (NPC renders, achievement icons, item icons, monster images, dungeon bosses) or from the old checklist; the refresh and the imports look files up by it so they never upload one twice |
 | `originalUrl` | text | «Dirección en Squarespace», only on migrated images, read-only and hidden when empty (`originalUrlAdmin`); validated by `validateOptionalUrl`. The import looks images up by it so each one is stored once. Only panel accounts read it (`access.read: isPanelUserField`), so the public API neither returns it nor filters by it |
 
-Upload settings are `staticDir: 'media'`, `imageSizes: mediaImageSizes` and the narrowest WebP size as the admin thumbnail. `modifyResponseHeaders` sets `Cache-Control` to `MEDIA_CACHE_CONTROL` (`public, max-age=86400, stale-while-revalidate=604800`), so the browser and Railway's CDN keep each file a day. Payload records the original's width and height and generates the AVIF and WebP sizes on upload (panel or import), never on request. See [Media storage](../media/storage.md).
+Upload settings are `staticDir: mediaStaticDir()` (`media`, or the folder `MEDIA_STATIC_DIR` names, which the E2E and Lighthouse servers set per database), `mimeTypes` limited to raster images (PNG, JPEG, WebP, GIF and AVIF, so an SVG or HTML file that would run code from the files' domain is refused), `imageSizes: mediaImageSizes` and the narrowest WebP size as the admin thumbnail. `modifyResponseHeaders` sets `Cache-Control` to `MEDIA_CACHE_CONTROL` (`public, max-age=86400, stale-while-revalidate=604800`), so the browser and Railway's CDN keep each file a day. Payload records the original's width and height and generates the AVIF and WebP sizes on upload (panel or import), never on request. See [Media storage](../media/storage.md).
 
 After a change or delete, the collection's hooks expire the cached guide pages, achievement pages, Dofus guides, checklists and standalone pages, because all of them render each image's alt text and dimensions and nobody tracks where a file shows; a new upload shows nowhere yet, so creating one expires nothing. See [Cache revalidation on publish](../architecture/cache-revalidation.md).
 
@@ -332,7 +336,7 @@ Guides share `/<slug>` with achievement pages, metalogros, Dofus guides, checkli
 
 ### Preview and revalidation
 
-The admin config spreads `pagePreview` (`src/lib/admin/live-preview.ts`), shared by the editorial collections that have their own page (quest guides, achievement pages, Dofus guides, checklists and standalone pages): `livePreview` with three breakpoints (390 × 844 «Móvil», 1024 × 768 «Tableta» and 1440 × 900 «Escritorio») and `preview`, both through `guidePreviewUrl`, which points at `/vista-previa?slug=…` so editors see the public page with the current draft. `questGuidesRevalidation` (`publicRevalidation` in `src/collections/revalidate-guides.ts`) runs in `beforeChange`, `afterChange` and `afterDelete` and expires only what a visitor would see differently: nothing for a draft save, the guide's own page and the sitemap when only fields its own page shows changed, and for anything else (publishing, unpublishing, a new title) also the pages that show the guide (the previous guide's «Siguiente misión», the guides of quests that require it, the achievement pages that list its quest or link it) plus the data of every Dofus guide and checklist. See [Cache revalidation on publish](../architecture/cache-revalidation.md) and [Public quest guide page](../frontend/guide-page.md).
+The admin config spreads `pagePreview` (`src/lib/admin/live-preview.ts`), shared by the editorial collections that have their own page (quest guides, achievement pages, Dofus guides, checklists and standalone pages): `livePreview` with three breakpoints (390 × 844 «Móvil», 1024 × 768 «Tableta» and 1440 × 900 «Escritorio») and `preview`, both through `guidePreviewUrl`, which points at `/vista-previa?slug=…` so editors see the public page with the current draft. The origin comes from `panelPreviewOrigin` (`src/lib/site/panel-host.ts`): the panel's own origin when `PANEL_URL` is set, because `/vista-previa` needs the panel session (see [Panel host](../operations/panel-host.md)), otherwise `previewOrigin` as before. `questGuidesRevalidation` (`publicRevalidation` in `src/collections/revalidate-guides.ts`) runs in `beforeChange`, `afterChange` and `afterDelete` and expires only what a visitor would see differently: nothing for a draft save, the guide's own page and the sitemap when only fields its own page shows changed, and for anything else (publishing, unpublishing, a new title) also the pages that show the guide (the previous guide's «Siguiente misión», the guides of quests that require it, the achievement pages that list its quest or link it) plus the data of every Dofus guide and checklist. See [Cache revalidation on publish](../architecture/cache-revalidation.md) and [Public quest guide page](../frontend/guide-page.md).
 
 ### Access
 

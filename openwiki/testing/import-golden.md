@@ -3,9 +3,6 @@ type: testing
 title: Import golden tests
 description: How pnpm test:import pins the Squarespace import converters on thirty saved pages, how the pages are trimmed and compared as stable JSON, and how pnpm import:golden-refresh downloads them again before a delta import so a person reviews the diff and accepts it with -u.
 tags: [testing, import, squarespace, golden, vitest]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-11-20T11:20:16.585Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -36,6 +33,9 @@ sources:
   - id: openwiki-source-6084df42bc550c2967b0e6f1
     resource: repo://vitest.import.config.mts
 generated: { by: "claude-code", at: "2026-11-20T11:20:16.585Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Import golden tests

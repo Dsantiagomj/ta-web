@@ -32,10 +32,10 @@ sources:
     resource: repo://tests/unit/proxy-csp.test.ts
   - id: openwiki-source-a768e820e78cd4215f3d23bb
     resource: repo://tests/unit/security-headers.test.ts
-generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Security headers and Content-Security-Policy
@@ -84,6 +84,8 @@ An external audit on 2026-12-07 found the site's responses without security head
 
 There is no `upgrade-insecure-requests`: HSTS already forces HTTPS and every origin the policy opens is HTTPS.
 
+**Ads.** With `ADS_ENABLED=1`, on a path `servesAds` accepts, `script-src`, `style-src`, `img-src`, `font-src`, `connect-src` and `frame-src` each add the `https:` scheme. AdSense cannot work with an origin allowlist because its ad domains change without notice, and flower-ads loads Seedtag, which brings its own buyers. `http:` is never added, and `default-src`, `frame-ancestors`, `form-action`, `base-uri`, `object-src` and `report-uri` stay the same. `/admin`, `/vista-previa`, `/entrar` and `/cuenta` keep the closed policy, so passwords, drafts and the panel session never share a document with third-party scripts (see [Advertising](advertising.md)). With `PANEL_URL` set the panel also lives on its own host, so ad scripts on the site cannot reach its session at all (see [Panel host](panel-host.md)).
+
 ### Origins from the environment
 
 No list of origins lives outside `csp.ts`, and each origin comes from something the site really uses. `originOf` keeps only the origin of a configured URL (never its path) and only when it matches `SAFE_ORIGIN`, `^https?://[A-Za-z0-9.-]+(:\d+)?$`. `URL` accepts `;` and `,` in a host, and a `;` would close the directive, so a mistyped variable could otherwise add one of its own (`;sandbox`). A value that is not http(s) or fails the pattern is left out. Umami's origin enters only when `umamiConfig` returns a complete configuration (see [Analytics](analytics.md)), and a port stays in the origin.
@@ -98,16 +100,16 @@ No list of origins lives outside `csp.ts`, and each origin comes from something 
 
 ## The panel
 
-The policy covers `/admin` like any document. The panel's avatar is `avatar: 'default'` in `src/payload.config.ts`: with Gravatar, Payload would request each account's avatar from gravatar.com with a hash of its email, personal data of the editors sent to a third party. In production Cloudflare Access sits in front of `/admin` (SEC-1), so the production smoke checks the panel with a service token (see [Deployment and releases](deployment.md#reusable-smoke-workflow)).
+The policy covers `/admin` like any document. The panel's avatar is `avatar: 'default'` in `src/payload.config.ts`: with Gravatar, Payload would request each account's avatar from gravatar.com with a hash of its email, personal data of the editors sent to a third party. In production Cloudflare Access sits in front of the panel's own host (SEC-1), so the production smoke checks the panel there with a service token (see [Deployment and releases](deployment.md#reusable-smoke-workflow)).
 
 ## Tests
 
 - `tests/unit/security-headers.test.ts`: `nosniff` on every path and the document headers everywhere but `/_next/static`, HSTS for a year without subdomains or preload, `SAMEORIGIN`, the referrer and permissions policies.
-- `tests/unit/csp.test.ts`: the blocking header name; the whole production policy; scripts without hashes, nonces or eval; Turnstile only on `/entrar` and its screens; the Google and Discord avatar origins; the translator's images and styles and nothing more; images, fonts, frames and forms; no `upgrade-insecure-requests`; a DSN or variable with `;` or `,` adding no directive; Umami missing, partial, invalid, with a path or a port; the dev environment with a Sentry report but no Umami; no report without a DSN, without a deployed environment or with an unreadable DSN; a release-less report, a self-hosted Sentry prefix and an encoded release; `MEDIA_BASE_URL` origin only, in `img-src` and `connect-src`; development's eval and websockets; an empty environment giving a valid policy; no repeated or empty directive; and `carriesCsp` for documents, chunks, API, files and share images.
+- `tests/unit/csp.test.ts`: the blocking header name; the whole production policy; scripts without hashes, nonces or eval; Turnstile only on `/entrar` and its screens; the Google and Discord avatar origins; the translator's images and styles and nothing more; images, fonts, frames and forms; no `upgrade-insecure-requests`; a DSN or variable with `;` or `,` adding no directive; Umami missing, partial, invalid, with a path or a port; the dev environment with a Sentry report but no Umami; no report without a DSN, without a deployed environment or with an unreadable DSN; a release-less report, a self-hosted Sentry prefix and an encoded release; `MEDIA_BASE_URL` origin only, in `img-src` and `connect-src`; development's eval and websockets; an empty environment giving a valid policy; no repeated or empty directive; with `ADS_ENABLED=1`, `https:` added to exactly the six directives on public pages, never `http:`, and the account screens and the preview unchanged; and `carriesCsp` for documents, chunks, API, files and share images.
 - `tests/unit/proxy-csp.test.ts`: documents get the blocking header and no Report-Only one, Turnstile enters `script-src` only on `/entrar` and below, `/_next/static`, the API and files do not, the environment is read per request, redirects and a crawler's 403 do not, the 410 page does, and `noindex` still applies in dev.
 - `tests/e2e/csp.spec.ts`: the blocking header, and no Report-Only one, on the home page, a guide, search and the panel login; no report directive locally; chunks with only `nosniff`; API, files and redirects without it. Stored pages (home, quest guide, achievement, metalogro, Dofus guide, checklist) still return `x-nextjs-cache: HIT` on the second request with the policy, also with a member session cookie. Normal use leaves no `securitypolicyviolation` event (`watchViolations`): every page type, a checklist with a ticked quest, a reload and the search, the home search calling its own index, the video facade embedding YouTube, and with Umami on, a visit sent to the configured Umami.
 - `tests/e2e/panel-csp.spec.ts`, in the `panel` Playwright project because Payload locks the documents an account opens: the login page's header and no violations, the dashboard, a list and a document without violations, no request to Gravatar, and the live preview framing the site with no violations once the preview frame has loaded (it waits for the frame's `load`, not network idle, because the panel keeps a connection open).
-- The `@smoke` suite (`tests/e2e/smoke.spec.ts`) checks the security headers and the absence of `X-Powered-By` on `/`, `/api/health` and `/img/marca/logo.png`, the blocking policy only on the document and no Report-Only header anywhere, the public image's cache header kept, and `/_next/static` scripts with only `nosniff`; `tests/e2e/smoke-acceso.spec.ts` checks the panel's headers, the blocking policy included, with the Access token (see [Test suites](../testing/test-suites.md)).
+- The `@smoke` suite (`tests/e2e/smoke.spec.ts`) checks the security headers and the absence of `X-Powered-By` on `/`, `/api/health` and `/img/marca/logo.png`, the blocking policy only on the document (its `script-src` is `'self' 'unsafe-inline'`, plus `https:` when ads are on) and no Report-Only header anywhere, the public image's cache header kept, and `/_next/static` scripts with only `nosniff`; `tests/e2e/smoke-acceso.spec.ts` checks the panel's headers, the blocking policy included, with the Access token, on `SMOKE_PANEL_URL` when the panel has its own host (see [Test suites](../testing/test-suites.md)).
 
 ## Related pages
 

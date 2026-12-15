@@ -64,6 +64,8 @@ sources:
     resource: repo://src/components/quest-guide-admin/QuestContext.tsx
   - id: openwiki-source-6ebe092711119dc730739ca5
     resource: repo://src/components/quest-guide-admin/QuestPickButton.tsx
+  - id: openwiki-source-d7081acbf69d07325e52281b
+    resource: repo://src/globals/Ads.ts
   - id: openwiki-source-67b6d2da80f2712a983f21b4
     resource: repo://src/globals/site-copy-fields.ts
   - id: openwiki-source-a7371ddcaee8097eeffe6662
@@ -106,10 +108,10 @@ sources:
     resource: repo://tests/unit/admin-step-outline.test.ts
   - id: openwiki-source-c37468b2cd395ca6f92ba8f6
     resource: repo://tests/unit/panel-writing-kit.test.tsx
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Panel dashboard and editing aids
@@ -153,7 +155,7 @@ Unsaved form changes add «Lo que acabas de cambiar aún no está guardado».
 
 ## Live preview sizes (A-20)
 
-`pagePreview` (`src/lib/admin/live-preview.ts`) is shared by the collections that have a page at `/<slug>` (quest guides, achievement pages, Dofus guides and checklists). It opens `/vista-previa?slug=…`, which leads to `/vista-previa/<slug>` with the latest draft (see [Guide authoring](guide-authoring.md)), live and in a separate tab, with three sizes (`livePreviewBreakpoints`): «Móvil» 390 × 844, «Tableta» 1024 × 768 and «Escritorio» 1440 × 900, the widths of the `DESIGN.md` screenshots.
+`pagePreview` (`src/lib/admin/live-preview.ts`) is shared by the collections that have a page at `/<slug>` (quest guides, achievement pages, Dofus guides and checklists). It opens `/vista-previa?slug=…`, which leads to `/vista-previa/<slug>` with the latest draft (see [Guide authoring](guide-authoring.md)), live and in a separate tab, on the panel's origin when `PANEL_URL` is set (`panelPreviewOrigin`, because the preview needs the panel session; see [Panel host](../operations/panel-host.md)), with three sizes (`livePreviewBreakpoints`): «Móvil» 390 × 844, «Tableta» 1024 × 768 and «Escritorio» 1440 × 900, the widths of the `DESIGN.md` screenshots.
 
 ## The writing kit
 
@@ -223,7 +225,9 @@ Payload does not validate in the browser on save, and when the form-state round 
 - `VideoUrlField`, the required YouTube link of the video blocks (see [Guide body blocks](blocks.md));
 - `OptionalVideoUrlField`, the optional video of a Dofus guide;
 - `LinkUrlField`, a social link in «Ajustes del sitio» (see [Site settings and index texts](site-copy.md));
-- `NoticeUrlField`, the optional link of the home notice in «Ajustes del sitio»: empty, a site path or a full address.
+- `NoticeUrlField`, the optional link of the home notice in «Ajustes del sitio»: empty, a site path or a full address;
+- `AdScriptField`, a network's script in the «Publicidad» global: an https address or its `<script src>` tag (`validateAdScript`);
+- `AdDashboardField`, a network's optional dashboard link in «Publicidad»: empty or an https address (`validateAdDashboard`, see [Advertising](../operations/advertising.md)).
 
 ## Picking a quest
 

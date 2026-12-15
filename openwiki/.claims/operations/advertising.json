@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e0c0d2a04df55410e0911d6bf982e0d13346f48f7c2a8261e538ac4443b29a04",
+  "claims": [
+    {
+      "id": "claim_1aedcda54a494729a6a49b80fbec5b97",
+      "statement": "Ads are allowed only when ADS_ENABLED is exactly 1, read on every request, and never in the dev environment.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/ads/ads.ts#L8-L16",
+          "version": "repo-lines-v1:sha256:5c1704287782da181c1c8de9651f63fd220676fa0c38f4d88a61295cff67f86c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGYyZDliNTZjMTVkNTkxYzljYTQ1YmM2MDY2OGI1NjFiYWNkODNiNjFiMzRlOWRhMWQ5YmViM2JkN2ZhMGRiYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzc0ODBjY2Y3NTAwOWIzYmUyNzk5MTNkNGMwNGU1NTYyZTU2MmY1OTcwNmZjNjUwNmExODc2ZGZlNDU2Y2U1NyJ9"
+        },
+        {
+          "resource": "repo://tests/unit/ads.test.ts#L13-L34",
+          "version": "repo-lines-v1:sha256:3ef67295432a209af45f84a6e1f667f1a7af7abd98ed2aaf371c65306508ae64:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZmMxYWM4ZWE4ZTgwYTYxZGU5MjkzMDM4MjQxMTNjN2VhZmNlY2FlNmM5NGU0YWU4ODc3N2ZjYjg5ZmNmZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmNDI2NTNkZDhlMGU0MWUwMGQwMmFkZGY5MzE4OGM5ZjRmZTg0OTQxMjNlMjI0Mzg1Y2VhNGUwM2U2YjlkMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkYjYwOWJhYTJmMGY1Y2E1ZWQ3NDhhZTUwYjhiMTViMDI1M2U5OTFiZDc2OGE0YzliMjU3ZmNlZWU5MDJjMDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_80fecade5bdd424ca933ee3844de6118",
+      "statement": "The «Publicidad» global (slug ads) is readable and editable only by administrators and stores a general switch plus an ordered array of networks with name, active, script, crossOrigin, waitsForConsent, ads.txt lines and dashboard URL.",
+      "evidence": [
+        {
+          "resource": "repo://src/globals/Ads.ts#L28-L121",
+          "version": "repo-lines-v1:sha256:f4251aa9c0439c3da747cdb47aae7a9e1f1357dcd08b9e5c715ce64e6c92d355:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyNjMwMTg5NDc4MmQyZjRmNDYxMWU4OTEwNTkwYWFiNjQyODg1ZTQwZmY3OGE2ZGJjZGE1ZWNkMGU5NTJkZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhMWJiNDZkYzlmMzJkNjQxMGJhMGE0MjNjNTYxYTc3MDExZDRlODNlMzZiZmIyYTYwMTQ5NmU3NWNjOThjMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/integration/ads.test.ts#L35-L48",
+          "version": "repo-lines-v1:sha256:3d6354387b2b52dbc400dbf94758250417d020c9f2f69beb7ff27407bc7e0905:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1YTcyYjllODhhZjA2YzQzOWUxMjhiZDZkYjg0ZDJiOGQwNzQxZjczZTM2MDZjZGJmOWVhMWMxMzkyM2MyNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0ZDBmODg3MmJkZDhjZGVlMTM1YzczYmFmMmNlMWI0MzZlODNiOTYxNDkwZjA0OTIxYzg2OTQ5MzI5ZGI4ODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxYjA2YjRmYWIyMzg3YmY3MzY0NDA1OTJhOGJmMjUzZmNmOWZiOTM0MTBhZTkzZTYzYTdkOWRiNGViMmFjYWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e0f3f0be5d974d6b8cf39c38d53ef328",
+      "statement": "A pasted script tag is reduced to its src and crossorigin flag; parseAdScript accepts only an https URL without credentials or a single empty script tag whose crossorigin is absent, valueless or anonymous.",
+      "evidence": [
+        {
+          "resource": "repo://src/globals/Ads.ts#L16-L26",
+          "version": "repo-lines-v1:sha256:fdd413c6ae7883dbf0636fb6012ee9466fac99d49d9b6f656e05aba12e286f42:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0MjIxZTgwNTBjZWEwMTI1NDc2OWM5NGRjMDUxNjBjZmJhNzBjMzBiNWUwM2Q3MWNmMTc3OWZiYzkyZTJmODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhZTRiODk5M2E1YzhkZWMzNmUxYjVlMDE2YWU0ZmNkZmMwY2QwZDlhOWU5NjcyZDVhZmY5MDQ0NTlmNzBiNjMifQ"
+        },
+        {
+          "resource": "repo://src/lib/ads/networks.ts#L74-L128",
+          "version": "repo-lines-v1:sha256:d6f5e45f7a6aaacc3c0124ba8f2a15c43d102e4158ac9d69640b66bf202d2cb3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4M2Y5NmM1YmI2Nzc1ZGI4NDI4N2I5MWNiN2MyZjRjMDA2OTU2YjQ5MWFjNmViMWZmMzNmNDRhNDBhYzRjZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwNTdhYzQyZjBlZTMwMGEzZWY4MDQ1MmJlNTc2OGRlNDVmMGIwMjlhNGQ1ZjY1ZTg5ODAwNzc2NTE1NzE4ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2YWY5ZjQ5YmE4YWI3NDc0N2U4ZDliNWU5ODgwMGNmZDg1NjQ2YjVjYWYxZDEzNGRkZTNmZmJmMzc1NTU0MmIifQ"
+        },
+        {
+          "resource": "repo://src/lib/ads/validate.ts#L1-L22",
+          "version": "repo-lines-v1:sha256:46034e95a2920786f66e886b30b5bbdd9b3ab4374ba1edf5f01198e56e65ec77:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkNzg2MjQ2ZTczYWQzMjU5ZjE5MTBlNTY0OWYyOWIzMmMyOWNiN2VlMWRkZGE3YjExNDkyOGFmOGFlMjUyYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/ad-networks.test.ts#L14-L82",
+          "version": "repo-lines-v1:sha256:3fb4f12395b3e1a320ea7c813ef60d659e3a2902413886d3b9a87c9587321e40:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2Yjc2NzM3ZDc3MGI4YjE1ZTY5NmEwNTgyMmU3MWIzM2Q1ZThhMTk3YmVjMWFmNjIxMzE0MjU4MTZkYTI4N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMmFhZTQ4MWE4NmEwMDYyMmQyYWZlYThjNzFiZjkyNTEzNDllNmYzOTJhZTAxMTM2MWEwOWZlZTk3Nzg0ZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlYjQzMWE2OTdmZTE3OGEyNzc1ZjMxMzMwYTFmZDlhNTQ2OTRhM2UwOGZjNmMxZDRjMDczYjJhN2Y0YzgwYWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fa9e1f59f597419cbf634482bbb46e79",
+      "statement": "resolveAds falls back to the default AdSense and flower-ads networks when the global was never saved, loads none when it was saved without networks, keeps only active rows with a valid script, and liveNetworks returns none when the panel switch is off.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/ads/networks.ts#L137-L165",
+          "version": "repo-lines-v1:sha256:6ce40a437ad6d7c158b531e544ae61cd61ebb1fc9fa7dc23e8d5c335ae38dae9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxOTkzYTY2YWU3ZTg3N2U3ZGRhODExM2RiMTZmZDllNzFhMzM3NDVkYTM3NjQyNDVjMjQ5OGMwNTAyZDMwODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkYjE0MGI3ZTgxNjk4Mzg5YmJiZjk2MDI3YmYzM2I0ODdlZTNmM2EwN2UxYWZiOTY5MDI2NmM3NmFiNGUzZDEifQ"
+        },
+        {
+          "resource": "repo://src/lib/ads/networks.ts#L31-L51",
+          "version": "repo-lines-v1:sha256:c44c7f37c4dd8b0f1c37360b0e92f7c4e660972976c009ef5eb237359af6aef7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlZWVjMDVjYTNjNjNlNjNhMWY4ZjYyNjQzZGRiOWZhNjhlMjE0ODVmOTlhNDg3NGNhZmIxMjU0NmMyY2NmZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkMmVjMzQ1Zjc3OWIyNmYwNDVkM2U2YWQ2ZGE0YmQwOGExYTVhZjczMjYyNTNlNTc1M2ZjYjBiOWVhMzZkYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1NGIwOTI3MWQ4NjcwYTRlMDg3ZjFkMjY4ZjNlMWRhYmMxMDQ4ZmZmZjY5YjIyZDcxM2FjM2UwNDhlNzZiMTAifQ"
+        },
+        {
+          "resource": "repo://tests/integration/ads.test.ts#L26-L34",
+          "version": "repo-lines-v1:sha256:9e80d72f2b9d17a226cba95df05c6d2c2eb955bfa4c50814e05b7c42f7f96b62:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGU5MjJhMDhlMjRhZDY1ZDc5ZWEyNTRlNDUzMTU5OWY4MzcxOTczOWMwOTFjNDI2YzM4ODg5MTc0N2MyMjc5MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzY2NTI0YTM2MWJlNWFlYTBjMWNiY2JmNzU3NGQzZDg1MWNhMTk2OTdmZDQzMTYzNzJjN2NjMjNlYjM0NjhiYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjVhOWJkOTMyMTg3MGMzNGRhZjU5NGE3MmU4OTljNTQ0YTQyMzI4ZTg0MzZhZmJiNTdjYWVjNmY4YjdhZDAwNiJ9"
+        },
+        {
+          "resource": "repo://tests/integration/ads.test.ts#L86-L97",
+          "version": "repo-lines-v1:sha256:9fc4bf3ca384e6cf522a97033e2277bef1c8d6c8fc4225d5b6fa63b6d5737687:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmMmI3YzI1YzljZmJhMmY4NTRlMmM2MDdmZDdiOGE4ODEwMzRkN2IzOGQxNGUxOTRjODhmMDQzZTNmZTNjZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyZjFhYzFkNzE1NzNlMDA0YWVjZTczOTdiMTA5NGUwMWExMjgxYzdjNzI3NzliMzE4MjU3MDBhNjljOGMzYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_053e8c0932714ff5b403420652aa244b",
+      "statement": "loadAdsSettings reads the global through unstable_cache under the ads tag with a one-day revalidate, and the global's afterChange hook expires that tag and schedules the CDN purge.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/revalidate-guides.ts#L26-L42",
+          "version": "repo-lines-v1:sha256:759aa10c28ada9afd3558f55617fe098d7417b53b765cabe86798cb47ca213c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzZDQyM2IyNTE2MjFjYzcwNzhmNWQ4YTAxY2UzNzIwN2MyZmZkOTI4NjkzYzJmMjkzZTRmOTdmOGIyOGZkZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyNTlkNTNhZjljMDBjNTlkOWZkNGU1ZWFiNjVjYzI2ODU3ZDJkZjBiMjA0ZTFiNzU0OTI1NDk3N2Q5OTE5MzgifQ"
+        },
+        {
+          "resource": "repo://src/collections/revalidate-guides.ts#L96-L98",
+          "version": "repo-lines-v1:sha256:12d34455f76c4734ab761fc19b654035bda6ee1f614bd9d2a4f98ad7c3ea2568:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWMyNTRhZmIwNmRmZDY3NjY0ODFhMGY3NjY4ZTIzY2Q0NDk1NTc4MWYyZGUwODY3NjE2NDBhZGZkOTNhZWE4OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMThmOTc5ZWNlYWJmYjgyYjVjY2VlZGQ4NzU4YmI1YWNkMThkOGM4ZTIwNjMxNDA2ZjY1MDg0N2UzMjhmMDVjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGRhYjlhZjdjMTVkNTJmYTc1YjkyYzc2Mjc2YzM1ZTMwZDcyMDZmMzc0MDdiNDg2ZDhkZDIyYWY2ZDY3ZmJhOSJ9"
+        },
+        {
+          "resource": "repo://src/globals/Ads.ts#L10-L14",
+          "version": "repo-lines-v1:sha256:8dfeea3121bd8e45a3803d0d7e8a8ad2dbfd8b855c46c3b472bf2e6fa7c65a02:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjFkMTY5YjVhYzEzNjY5MTExMTY2YTAwOTE2Yjg3NDM4NWViYTlhNTA1YzQxM2IzMmZkMzYwNGY4MDcwY2Y5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzFmOTc3OThjNGQ4YTE0MmRmNjVmM2UzMjQ2YTE3ZTkwMjY0MmFkODc4MjhlNmNjNWE4YzA0NGNkN2RhY2YxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGFlMTJjMWViYjgxYmEwMDI5OTc5YmI4MGI1ZWJkOGZhNWUyYjYxMGRmM2Y5MDliZWI4YTllNjliZGNhMjRmZiJ9"
+        },
+        {
+          "resource": "repo://src/lib/ads/cache.ts#L1-L9",
+          "version": "repo-lines-v1:sha256:b3d85009e196a4b5f2351d7b02955e95862d89450b47dee6922b3fac77a2f71b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjc0NDRlMWZhNTVmZDZiYmU1OGY1MmZkNTgyZWJjNTdiN2E2Yjc3ZDRhYmUwYjgxY2JhN2RlMTc4MTZhM2NhZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWQ3NjdmOWMxYTg1NTFlODVlOTA4M2U1MjM2NGVjNGQ1NWI3NzZjODc0M2UwNWRhZDkwYmUxNGZhZGYyZGYwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/ads/load.ts#L1-L26",
+          "version": "repo-lines-v1:sha256:b430f0175d529828ae57a3f959002dee89ad6c3320253a109053fd237762a415:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYjAyMDJiMDFlMjY4NzYzMzhmNjI5NjFkY2UyYTk3ZGMzNzI2MTNmM2Q3ZDdjMzk1M2JhMmUzYmExMTQ1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_69410ba4d7ea41879195ac26788c1dcb",
+      "statement": "The layout renders the inline ads script in head only when adsEnabled and at least one live network exist, asking /api/me only when accounts are not off.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/layout.tsx#L60-L87",
+          "version": "repo-lines-v1:sha256:254aa9ae6255022165154ff48924abea2fdc739c7ffee081ddb548a229845376:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MTE5OTU5Njg0ODk2MmFhZTExNmFkZTJhOWFjZTlhNDAyYThiMGQ0OWY3NjhiYzA4MjZlNjhiYjczMTllZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2OTAzNTFjY2FhNjhkYWUzZDEyMTgyNDYxMTc2ZTkwMGY2YTZiMDNlZGZkMzllMDRjOTkzMDY5YjU3Y2VkNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5MjJlYzNjZjU4ZDQyMDQ0Nzk4MTI0YzAzZWE4OWQ5YzI5NTIyY2VmMzMxZDE4YzA5YmJmYTkxNjdmZDY2NGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyM2MzNjA2ZmE1MDQ3MGZiYzA0ZDdhZDg1ZDcxMGJmNDAwNjc2ZGUwNTk3ZTA4MjJkMDJiMGFmMDZmYTk4YzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e0af786b5fdd410d8d65aad8caed4410",
+      "statement": "The ads script skips frames and the /admin, /vista-previa, /entrar and /cuenta paths after decoding once, lowercasing and collapsing slashes, failing closed on undecodable or percent-containing paths.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/ads/ads.ts#L18-L57",
+          "version": "repo-lines-v1:sha256:0e9f748dd8562ba1e47271311406b3a900f875bef525709e441ceac59e132dfa:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMWQxNzVmNDM4YjNmM2JhYzYwNDg5MzVjOThjMjk3ZWFlNDhlYTUzYjg5NmZkNTliNGYyNmFmNmZmNzgwZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmOTY3ZDU4OWZhN2Q4MWI3Y2RiNDY4N2IwMjI5NGY3MTM1MTU3ZTMxNzRhOGNkZDE0MDY3MDQ0MTdhM2MwMDYifQ"
+        },
+        {
+          "resource": "repo://src/lib/ads/ads.ts#L86-L106",
+          "version": "repo-lines-v1:sha256:a9c559f8696aa42cbf8668c5703ae2557783d73d969fdf45f85cf13ac49885fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MjBmNGM1YTU4NDY1OTgwOTcwNjg3MzU5MTZlMTFhMWY0ODcyMWE5NDQxNTc2NjhiMDNlZDE4ZGMyZWNiZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwYzJjZGY0NmFhZDU3Y2FiNmZhY2JjOWMxYzVhMGFhMWYzMDljZWExNjY3NzUyYmU5YjIyNTA2MTVjODkwNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/ads.test.ts#L35-L60",
+          "version": "repo-lines-v1:sha256:f8f2d3071973babfd19c00edc9f504bb2d40e69f680c23115c2dc40870bb1276:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwYTA2Y2I5Mjc4Y2RhMjY3NjI0NTBlNmQ2MTdlYTYyYjc5YjEzMmQyMGQ0ZThlZTk5NDYwNGU3ZDA2YzMwODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3MjkzMDA2OTI2YTI5ODllMjVmZWFhY2E0MGI3MTRhYTk4NWI2NWViOWY4YTMzNTdkMzczMDM0ZDEzZDJjZTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a386ee0339c342489db87894a3c842e5",
+      "statement": "The ads script waits for the load event and the /api/me answer with a 3-second timeout, loads nothing for premium members, and treats a failed or slow answer as not premium; it shares the /api/me promise with the account button through window.__taMe.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/ads/ads.ts#L32-L33",
+          "version": "repo-lines-v1:sha256:ec237944f976acd9eaecf9ebd9343ed48817fc003697ff470e6332a6a5736692:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTFiZTUwMGZmMWQyN2JkMjExODhhOTkyMDMwNjY2OGMwMmZlYjVkYzBlZDM0NWQ2MDRhOTlmOTU0NjFhNDM1ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGNjOWU1NjgxY2JkMzdhMGMwYTA3YTcwMzU4Yzg2ZTJlZTNjZTQ1MTZmMDdhZTI5MGQxYjlmZmVkYjIyZmNhYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzYzYThjNDU2Mzc4NzMyZDYzNTQ3YzI3ZmQwZWQ0OGJmYWY4N2M4OTIyYmZhNjc5M2JhNjAzNWU3NDNkMmYzMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjBmMTYzZjZlMTA5MDlmM2NkMTJhNjVhNGJkMThlMDc3MjdhYzU3MGQwMWUzMGNlOWZlNGQzODA3NThlMDE3YSJ9"
+        },
+        {
+          "resource": "repo://src/lib/ads/ads.ts#L59-L106",
+          "version": "repo-lines-v1:sha256:50381457c9d6d2048d5126379f7dd7e551e9a53e8ff58223b2b1da25342dcda2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlYTBmZDgzMzYzMDk0OTcyMjU4YTE2M2FhNjYyM2MwNTNiMzc2OWQwMmUxNjRhNzgyMzk4ZmE0MTAzYjZjMzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/ads.test.ts#L268-L332",
+          "version": "repo-lines-v1:sha256:3c318ec4950623b0632dc5360bd225c0ae57dbd293e4056a2db0c2745a9ee6b9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1MzJiNmI3OTgxZWRlM2NmNTZiOWYyMGYzYTMzMDI0MTVmZGJiYzAzNGIyYWEwZmJhYTZjZmU4ODI0NzcxM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5YmIyYjkyM2QxMzhlNjA0MjdmMWUwMzYxMzY1NzhlYzQ2ZTcxMTNiNzVkMmRkMTg4YTkzYzVjZTYwNzAxMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwZjE4Yzk2OTFjMzI5MWMxMWQzYjVkMjZiMjg0ZTJiYmZhMGU5ODFjNGQ1ODVlMzgxNzMwNDNjNGI1NWNjNjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fa4a0836fcb54d0597414a9422a4350c",
+      "statement": "Consent-gated networks load only after all other networks loaded and the TCF API appeared within 10 seconds reporting gdprApplies false, tcloaded or useractioncomplete; without the API, a failing CMP, a blocked first network or no first network they never load.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/ads/ads.ts#L35-L39",
+          "version": "repo-lines-v1:sha256:0171c299c1412a83b383013a65fe724a46c63e3599613ea9d6e2e12ffed589d8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdjOTdkNjU3NzQzZWQ3MTZlMjIxMGQyNzc3MTQ4N2Q2MjVlNjI3NDkyN2IwNjcyNThiZDcwNzZiNDI0NDM4YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDMwMDRjNmJkNmVjODIyNDJlYjMwMjRkODhiMTA5MjYzNDZhYjVmNWFlMDJkOWUwZGVlMjZkNGRjNGEzOWVkMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzIwYWIyYjlmYjk4NzYyZTliYzc1MTdlOGQ3ZTc2OGVhNDBkNDkzN2U2YWYyNjAzZmQ4ZjY5YmJhYjAzODE4OSJ9"
+        },
+        {
+          "resource": "repo://src/lib/ads/ads.ts#L70-L77",
+          "version": "repo-lines-v1:sha256:db3049d46836b7986915744355c747a71d395b3ed7bd212d6628406ce104ab19:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDM3ZmZlZmE5MGI3NjYyNjg0NDc3Y2UyNzI0NDhmNzk4YmU5MDk4MzAyYjdmZmZkODhkY2EzOGFmYTA4Yzc0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk2ZWY2MTE4N2ZkNzA4ZTRlOTVlM2Q3NWIxMmU3NDdiZjFkNTAxZTQ2NzNkOWU0Yzk4ZjZmMzExMTYzYzE3MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODQ1ZDRiZGZkNDcwNWE3OWNjZWIwMzRmNDJjZTQ5OThjMDgyYmI0MTJjMjhiZWJlOTg1YzU3NWU4ZjU3ZTNmZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjNlMTUyZDBjYTRlNTFhMjFiN2EzNjU1ZTE1MjE5Mjg2ODQ2NGQ2ZmYzNTM5Yjk5NTA3YzA0Njg3Y2I2MWRlZiJ9"
+        },
+        {
+          "resource": "repo://tests/unit/ads.test.ts#L188-L267",
+          "version": "repo-lines-v1:sha256:dd1a4e6b0f7b082074d755ff2b58575ff093bdcc1a6546dfd5eebcde28c324c0:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3MzdjYjMxMDg0YmQzM2E3NGVjN2NlMWY5NzE1OTAzMjEyMWUxYmQyMDZhYTY1ZTcxYzRkODIwZjZkYWU3YjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMjk2ZDUyOGM0NzcyYTVmN2QwZTQwY2Y4MDk1OGNlMTY0YzY0MTIwNjc3ZTM1ZjdlNTdlNmQ3MmFhZTZkYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0M2ZlZDY3YmE3NzMzMmM1MzY3Y2QzYTkyNzM5OGM5MjM5ZjkyNWY4NjY0ZWUyMmEyNmUxOGNkNGQ2ZDQzZjUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/ads.test.ts#L378-L421",
+          "version": "repo-lines-v1:sha256:0da4ba6817ab82619d03b925b935e6b64172e8cadb01ab1a1dcdb0ec0f14d91b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkZjAzMzc2ZTdiYzhmNWJhYTNjMTY0NmNjNzdhNjBlYTExNjNjYTAyY2U1YjU2N2IxN2QyMjRjODJjM2UzNjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1MjU2YjExZDNhN2VhNmEyMTBhMGEyZTg0MDA5NzQ2YWQ0ZmNlOThlODk5NTU4ODMyYmE0MDIzMmU1ZDk0ZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1NGRhMjE1ZWJiODQzNzU5M2ZkMDY2YTIxZjFiOTQxZWZmMWNkOTk5YzAzNDI4YWY2MTY3YjYyZTkyOGExZDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_73cba4a7f3c34a6390fd164d587a7839",
+      "statement": "The ads script writes the height of a bottom-anchored AdSense ad to --ads-bottom on html, which the body padding, the Ko-fi button and the toasts add to their bottom offset.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/site/site.css#L333-L338",
+          "version": "repo-lines-v1:sha256:eae6dd3681a51f4b9e7250c099885ab8da33c7eeb9b360bea9a73856536f3051:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmI3MjBhOWI5YWI2MmQyYjcwYWEzMGQ2YjI1NTU0NTlmMGM3YmJlY2RlZTIxZjBkOWI3YzljNTE5ZjVjMTI3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTc3MWEyMjJlYTYzYjk3ODMzNjYwMTMzY2EwZDc1NTUxN2EyY2Y3NzczZmVmOWQxZDgxMGZlY2U2NWQyYzE2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjBjYzE2MmUyZDNlYzYwYTFmNDJlNTQ2NWRiYTUyNTRjYmM0OTJjNGQwNTI3NjExNzgxMmRiZTMyZmNmYmIyZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTFjM2M4ODFkYTNjZjZiMjNkZGU2ODM2MjY0YWY0NzkxNTlmMTU3ZThhZjY5MzU0MWQ2OGJkMGZjYjg0ZjA5YSJ9"
+        },
+        {
+          "resource": "repo://src/lib/ads/ads.ts#L83-L85",
+          "version": "repo-lines-v1:sha256:e0c2cdf46aad57cab6facbc9c1c5a0aa1f309cea1667752be9b2250615c8904c:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDY1OTVkZjhlOGQ4OTg4ZTc1N2RhNzRkMDgzMWVhMmVjNTZlMDAxZTIxYmY1ZmIyN2IzMTZkYTVjZjcyY2VjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcyYTQyOTM4MmIyZTE0NzE4ZTBlMzdiMDU3MGE4YTE3MDI5OTFmY2Q4NDk4Y2Q4NDA2MGE4YmY0ZjA1MDE3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2U5MDRhMjMzNjBmZGEzNmFiYWMzNzhiOWMzZWYxNWE0NDFjNGU0MjZhNmRlYmFkNzAxNWZmYjE2Njk5YzU5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzIyMjg4MjQ4NWEwNzUwMjk3NGFjODhmYzEyNDEzODIxZmViYWI3OTczNjAzOWM4MjY3NGY1M2IyOWVjYTcyMiJ9"
+        },
+        {
+          "resource": "repo://src/styles/globals.css#L25-L30",
+          "version": "repo-lines-v1:sha256:ed00df6aefb229bbbd84682b577fdf48361a47ab9400772ffd11bdfc4c23b385:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDNhOTAyNDE1YzRhNmUwZmM0OTgyNjVlNGIwYzhlMDc1NGE5YTU2ODQ4ZjNhMzllOGE1ZTRjZTFjMzRmZDFkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzNhNGEwNzI2Y2RhZjhmODg3ZGIxYTgzMmJmZmQ4NzMxZjkwY2MzYTk3MTNkOTYyNDExN2ZjZjk4NTgwY2JlMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTdkODYzMmU1NGU5Mjk4YWJiOTU4NzI3ZTJkNTE0MDhhYmFmMTM2NjAzNTM3OTEwMTQwYWJmNjViMzBhYjYxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQxNWVkZmIzZmQxZWE5YTFkMGVmZjhmZTAyNTlmNGJjZGExMDZmODkwODNiZjkxYmUxYjAyNTdmN2JhZGUyOSJ9"
+        },
+        {
+          "resource": "repo://tests/unit/ads.test.ts#L359-L377",
+          "version": "repo-lines-v1:sha256:4bfade1e56c607f62f047a2c550c72d5a8d75398656844208a0a2a53814d4aa3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4YTlmNTM2OTNmZmNkYjBkNGFkYjg2YzZjZDU3OTdmMDE2MDc0MWZkNzNhYzFkYjZjYjgyNzNiYjcyMmYxMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyNGM0ZmVkYmUxNzIyYTlhMDVjMDE2NzZhNGFhMzQ2OTIzMjliYTM5ZjBkMzIyZWU0NTM1OGJlZjU4Y2IxZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkNGM5NGY5NWNmY2IxOTIwYmVkYzg2NmYzYTRiNmQxYTJiNGY5OWM0Mzg0ZTQ4NDYwN2QxNmE2NjBiMTg5YjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb22b94c6d8a4c7391b3fb576f3328da",
+      "statement": "/ads.txt is force-dynamic and returns the deduplicated non-empty ads.txt lines of the active networks as text/plain with public max-age=300, even when the panel switch is off.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/ads.txt/route.ts#L1-L16",
+          "version": "repo-lines-v1:sha256:739df8cdff7b49b0ee8a9c8bc53a6ad629ca9b75bf9bbc260cdb4ca62ebba08f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ZTM3MzAyYzE5ZTRlNDZlZjNhZWNiOTVkMDZlNDNhYzA1OTViNzZlNzMxZjY0Mzg2Mzc1N2NkZDA0NmExZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/ads/networks.ts#L167-L182",
+          "version": "repo-lines-v1:sha256:651a8c74534884eee5a1c2be9b7ac2e3831ed083f5fcd26ffc8447fdfd9d9bf2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0NGM3Nzg3NzY1NTZjY2JhNDg5NWM1ZjdiOWQyNjdmODg4ZWQ0MjlhNWVjZTkwYTliMDlmZmZjNjM1Njg2ZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f466ad72370e42d5bedb0c9897c4aa53",
+      "statement": "The CSP adds the https: scheme to script, style, img, font, connect and frame sources only when ads are enabled and the path serves ads, never http:, and the panel and account screens keep their closed policy.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/csp.ts#L136-L180",
+          "version": "repo-lines-v1:sha256:ba6648e507517a4015577c0617a50ccbb1388a850f568f70649093cca72571f4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4NGE3MGZlZGViYWY5ZmI0OTYwMGNmMWU5ODZlNWZhOWJhNDM5MjljYTc3M2Y4MWQ1MjYxOWM2NWM4MmU3YjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmMjdlYjBlMmQ2NTZiMTAyNmUxNDY4YmI5ZTMyZDMzNjI5MjAzOGY5ZGRlY2E2OGFjZTE0MjdkYmYzMDkyZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxZjEyMzJiMTczYjkyN2VmYzZlMzVhZTc3NzNjNTMzYTJkNTM3ZmFhNzgzMmNiMDRjNzIyMTFmYjEwNDNmMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwMmYzZTFhYmY0Zjk1M2YxNTAxYzgzNTc3NTczODg4ZGZjMTQxYjdjMDdiMGE3NTcxMDdlZDg4N2Q4MWY2OGUifQ"
+        },
+        {
+          "resource": "repo://src/lib/site/csp.ts#L95-L105",
+          "version": "repo-lines-v1:sha256:507f03fb4b91152fb611c06933dbf8636baabcb2f53ac494f39376d6777b79d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkNTc3OTA0NGYzOTVmMGU3Y2E3NWI1MTc2YjMzYTI1MmRkNjU2ZWE5OTJhMzQ3ZjY3YjhhZjllYzc3ZDk5Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzNGY3MmI5ZWUwMGNmOWMyOTdjZjRmODc2NjJlM2E2ZGY4ZTE3NDk2NzU5NDY1YjY4NmM4ZTFlYTZlZmQ4MzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxMGM2NWIyOWM2YmRlNmJiYWI0M2FhODExZTMwNTlmMGE2ODRkZWI2ZjY2ZGI4ODMyN2QzZjM2NDEyZGZjMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1NWU3ODZmYjEzZDZmOTg2MjAyNTcxMWQyNDMyNDExOWI1ZGNlNzRkOWNmMmRiNWI4MzA5OGRmNWJkYTgyZGMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-15T11:00:29.735Z"
+  }
+}

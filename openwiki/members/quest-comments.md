@@ -3,9 +3,6 @@ type: feature
 title: Quest guide comments and moderation
 description: Member comments at the end of quest guides, the /api/comentarios API with its rules, limits and check order, automatic hiding after three reports, the lazily loaded island and its closed-beta reveal, and the panel's moderation queue with member blocking.
 tags: [members, comments, moderation, api, payload-admin]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
 sources:
   - id: openwiki-source-eec436a9dcb7734a62bf153f
     resource: repo://src/collections/editorial-access.ts
@@ -33,12 +30,15 @@ sources:
     resource: repo://src/lib/members/schema.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
-generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Quest guide comments and moderation
 
-Signed-in members can comment at the end of a quest guide. Comments publish at once; readers report abuse, three reports hide a comment until the panel looks at it, and panel moderators hide, restore, delete or block. Comments belong to member accounts (see [Member accounts and sign-in](accounts-and-auth.md)) and live in member tables, so the guide page itself stays ISR and never reads them.
+Signed-in members can comment at the end of a quest guide. Comments publish at once; readers report abuse, three reports from accounts at least 3 days old hide a comment until the panel looks at it, and panel moderators hide, restore, delete or block. Comments belong to member accounts (see [Member accounts and sign-in](accounts-and-auth.md)) and live in member tables, so the guide page itself stays ISR and never reads them.
 
 ```
 guide page (ISR) ── CommentsSection: title + empty mount ──┐
@@ -81,7 +81,7 @@ A comment is signed with the author's default character (its name and class head
 - **`POST /api/comentarios`** `{ guideId, body }` publishes. After validation it refuses blocked members (403 `blocked`), takes the hourly limit before asking Payload anything (so invented ids cannot cause unbounded queries), checks that the guide exists and is published (404 `unknown_guide`) and answers 201 with the comment.
 - **`PATCH /api/comentarios/[id]`** `{ body }` edits the author's own published comment inside the window (409 `edit_window_closed` after it).
 - **`DELETE /api/comentarios/[id]`** deletes the author's own comment (204, or 404).
-- **`POST /api/comentarios/[id]/reporte`** `{ reason }` reports someone else's published comment (403 `own_comment` for one's own). Repeating a report counts once and answers the same 204. The report runs in a transaction that locks the comment row, so two simultaneous reports cannot skip the threshold; when the active reports reach 3, the comment becomes `hidden` with `hidden_by = reports`.
+- **`POST /api/comentarios/[id]/reporte`** `{ reason }` reports someone else's published comment (403 `own_comment` for one's own). Repeating a report counts once and answers the same 204. The report runs in a transaction that locks the comment row, so two simultaneous reports cannot skip the threshold; when 3 active reports come from accounts that were at least 3 days old when they reported (`MIN_REPORTER_AGE_MS`), the comment becomes `hidden` with `hidden_by = reports`. Reports from newer accounts are still stored and shown to the panel, but they do not count toward the threshold, so three fresh accounts cannot hide anyone's comment.
 
 ## The guide island
 

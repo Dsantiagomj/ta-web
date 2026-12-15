@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:973a1a2711d5ab1665947601f3e39f476ed9199746c030a52ba062bee5e10c58",
+  "pageVersion": "sha256:3ed4e2a51ea23c91920922a7ea2dc55c7951305fd6855ea591c6498728aab3ba",
   "claims": [
     {
       "id": "claim_966f57c6a0e448e090e2394b90358acc",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/guias-dofus/%5B%5B...ruta%5D%5D/page.tsx#L1-L50",
-          "version": "repo-lines-v1:sha256:dad1a45bffe6167522f8f9cb72d2193305397d82f2babb151f36040f6b01350a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYjAyMDJiMDFlMjY4NzYzMzhmNjI5NjFkY2UyYTk3ZGMzNzI2MTNmM2Q3ZDdjMzk1M2JhMmUzYmExMTQ1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:fd90d3e2c627e910346b606968b4b7ee820cc4ece0c73acf50b584000f07d898:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYjAyMDJiMDFlMjY4NzYzMzhmNjI5NjFkY2UyYTk3ZGMzNzI2MTNmM2Q3ZDdjMzk1M2JhMmUzYmExMTQ1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/dofus-guides/cache.ts#L8-L13",
@@ -234,11 +234,11 @@
     },
     {
       "id": "claim_e4612d1b62714abab9af229688931e9a",
-      "statement": "The Dofus guides index is an optional catch-all route with no static params, generated on first visit and kept with a 3600-second revalidate, and onlyIndex answers 404 for a longer address.",
+      "statement": "The Dofus guides index is an optional catch-all route with no static params, generated on first visit and kept with a 86400-second (daily) revalidate, and onlyIndex answers 404 for a longer address.",
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/guias-dofus/%5B%5B...ruta%5D%5D/page.tsx#L17-L21",
-          "version": "repo-lines-v1:sha256:cdd2d0241c4fe8311fb99418f605c58fcd3227a88780f21a12fc69d1921a7c9c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ1YzZiMDEyZDlhMjA2NzJkNDkwMGRmYmRjMjAzZDcxN2IwOGFkNTljZjliNGY3ZjNmODc2MDkwYmQwODRkZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUyZGYzYjE2Mzc3ZWMxOTYxZjE2ZmFlZmYzMmI3YmRmMzQwY2VmOWQ1ODQ5MjQxMjEzZDc0ZjQ1ZmRjZjAxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGFjYTc0ZjBiZmZmN2VmOThiMWUxODExNDg3YTY1ODRlZDEwNjkzNTM4OWEwZTc3ODBkNzBlZTU3NTRmZjhhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzY5MGI0NTU0YjUzMzYzOWEzYTk0OTc4YTM3ZjQ5ZTcxODY5ZTNiZjBjNDVjZjRmOTY1ZjQ1MmIzY2QyNWE5MSJ9"
+          "version": "repo-lines-v1:sha256:38387513b73f52af5b2cf45f721fd7803631932d4d733f2ac1dcda9993eec422:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDkyYzMyZjBiYWIwZTQ5NDU5ZDE1M2RkODQ2Yzk3NjQ2NDM0OGJkYjI3NDcyMmY5ZDA2YjA4Y2I1ODYzZGMzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUyZGYzYjE2Mzc3ZWMxOTYxZjE2ZmFlZmYzMmI3YmRmMzQwY2VmOWQ1ODQ5MjQxMjEzZDc0ZjQ1ZmRjZjAxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGFjYTc0ZjBiZmZmN2VmOThiMWUxODExNDg3YTY1ODRlZDEwNjkzNTM4OWEwZTc3ODBkNzBlZTU3NTRmZjhhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzY5MGI0NTU0YjUzMzYzOWEzYTk0OTc4YTM3ZjQ5ZTcxODY5ZTNiZjBjNDVjZjRmOTY1ZjQ1MmIzY2QyNWE5MSJ9"
         },
         {
           "resource": "repo://src/app/(frontend)/index-route.ts#L1-L21",
@@ -249,6 +249,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-04T11:07:04.191Z"
+    "at": "2026-12-15T11:00:29.735Z"
   }
 }

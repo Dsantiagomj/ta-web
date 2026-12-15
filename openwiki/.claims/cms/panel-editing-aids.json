@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:57b941d924be258b1ec1026b481f033f4deff2c124a8a43d00969f78e677feb9",
+  "pageVersion": "sha256:4d4732fac62a048bf6f238273ae84946a23f170020a4847f1e404fca36f70569",
   "claims": [
     {
       "id": "claim_a4fe83c8b9444aa4a544cc932d96d44d",
       "statement": "The Payload config replaces the dashboard with the Dashboard component, adds the panel guide view at /guia linked from the footer of the custom panel menu, and wraps the panel in the PanelA11y provider.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L77-L100",
-          "version": "repo-lines-v1:sha256:9675b03f948403eb5facd897c8aa375204229498b50c49f232c0b31c96d2193a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyN2EyZDcyZTdlZDkzNTVlMWE0Y2RjMjdlZTFjNTE1ODkxODIzNmQyYTM0OWNhMDMxMGEzNzE0NzEwNDExNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NGMxMmE4ODIxZTQ2NWZiMjkzMjQxM2I3MWQ4ZWQ1YmNjYjFmZDQ2YzM3YzBiMGUyNmRiYzg5YjQyNTMzMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmM2Y2YThjYTFkMzYwMGRhM2I0MWU0OTA2NTU2YzI5MWM0MWNmOGNlMzgzZWVjZTNhYjZmOWI5NmRjMDdhZTQifQ"
+          "resource": "repo://src/payload.config.ts#L82-L111",
+          "version": "repo-lines-v1:sha256:8dd2038619a38e49805113351e410caaa4bade7c0e1118d29c906485173588f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyN2EyZDcyZTdlZDkzNTVlMWE0Y2RjMjdlZTFjNTE1ODkxODIzNmQyYTM0OWNhMDMxMGEzNzE0NzEwNDExNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NGMxMmE4ODIxZTQ2NWZiMjkzMjQxM2I3MWQ4ZWQ1YmNjYjFmZDQ2YzM3YzBiMGUyNmRiYzg5YjQyNTMzMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmM2Y2YThjYTFkMzYwMGRhM2I0MWU0OTA2NTU2YzI5MWM0MWNmOGNlMzgzZWVjZTNhYjZmOWI5NmRjMDdhZTQifQ"
         }
       ]
     },
@@ -59,8 +59,8 @@
       "statement": "withPublishStatus inserts the publishStatus UI field as the first sidebar field, and publishStatus derives a hidden, loading, preparing, pending or live tone from the published version, with drafts saved after it marking pending.",
       "evidence": [
         {
-          "resource": "repo://src/lib/admin/live-preview.ts#L33-L55",
-          "version": "repo-lines-v1:sha256:b09265cb543829ffcacb753a4cd6ba1b3921ded32431372ae8d2b29b4adff1b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3NDhiY2Q4Mjg3YjZjZGI4MzliZmIxNjEzNzg5ZGNiNTM4NzA4YzUwODU3MmI3Yjc5ZWIzOTJhYzJmYjA2NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/admin/live-preview.ts#L37-L59",
+          "version": "repo-lines-v1:sha256:b09265cb543829ffcacb753a4cd6ba1b3921ded32431372ae8d2b29b4adff1b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0M2ZhMDI4OTU5YWI0MGViNmVjMjExNGMyM2FkOTU5YmQxMDQ2OTIwZTNmZjJjMjYzZjIyNzdjNDFkNzI0YTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/admin/publish-status.ts#L1-L77",
@@ -80,11 +80,11 @@
     },
     {
       "id": "claim_06133c3c1bd2419886c3a36479dc5f08",
-      "statement": "pagePreview opens /vista-previa with the latest draft and offers 390x844, 1024x768 and 1440x900 live preview sizes.",
+      "statement": "pagePreview opens /vista-previa with the latest draft, on the panel origin when PANEL_URL is set, and offers 390x844, 1024x768 and 1440x900 live preview sizes.",
       "evidence": [
         {
-          "resource": "repo://src/lib/admin/live-preview.ts#L11-L31",
-          "version": "repo-lines-v1:sha256:0b6287df0234925cdcf84a94fa59aeba917648decc0bfb12ba0282a1070ae7f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2OWMzMGIxMzEyYTkwODFhZmI3MGY0ZTNiZWY1MDJmMmNmNmYzYmFhMTU0MjI1MzM3YjczMmFlYjdiNmRmMWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0NDAwOWU0ZTFmMjE2ODUwOGMxNjg5NThiMGY3ODUyODBjYjIxMDE3NzcyNzg3ZGM4MzYxNmZmODBjNzEwYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyMTRhMzYwMTg3ZjQ0Zjg5YThhZGI5Yzc1OWQxNjRmNzY1OTljMmJlYmIyNWViMDc3ZDlmOTA2ZjgyNDkwZTcifQ"
+          "resource": "repo://src/lib/admin/live-preview.ts#L12-L35",
+          "version": "repo-lines-v1:sha256:ecba04f772d119cca3b5403832504e1458e3d3831ce26419a7e4b2f3a3fc9bbd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2OWMzMGIxMzEyYTkwODFhZmI3MGY0ZTNiZWY1MDJmMmNmNmYzYmFhMTU0MjI1MzM3YjczMmFlYjdiNmRmMWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0NDAwOWU0ZTFmMjE2ODUwOGMxNjg5NThiMGY3ODUyODBjYjIxMDE3NzcyNzg3ZGM4MzYxNmZmODBjNzEwYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyMTRhMzYwMTg3ZjQ0Zjg5YThhZGI5Yzc1OWQxNjRmNzY1OTljMmJlYmIyNWViMDc3ZDlmOTA2ZjgyNDkwZTcifQ"
         }
       ]
     },
@@ -180,11 +180,11 @@
     },
     {
       "id": "claim_9574936b488a41dab2101355e3ccff68",
-      "statement": "validatedTextField builds a panel text field from Payload's TextInput that runs the server's validator on the current value and shows the message under the field once the user leaves it or after a save, used for colors, video links, social links and the home notice link.",
+      "statement": "validatedTextField builds a panel text field from Payload's TextInput that runs the server's validator on the current value and shows the message under the field once the user leaves it or after a save, used for colors, video links, social links, the home notice link and the ad network script and dashboard fields.",
       "evidence": [
         {
-          "resource": "repo://src/components/admin/ValidatedTextField.tsx#L1-L83",
-          "version": "repo-lines-v1:sha256:2aafeb9be10aaa66cdc23fb0f61baa42e0e7340de9fd2e65cb1b71ea84b158ae:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNzU3Njk1ZWNlYzA0NzlmZDM0ZTZhMWQ3MTEwN2I4MzVkOTRmY2I0YjA5OWFjZTRhNDhjY2I5YWQwZmRmMmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/admin/ValidatedTextField.tsx#L1-L90",
+          "version": "repo-lines-v1:sha256:1cb7372e1ad4aa15f5ddfab1d07483346274fc63d0333e5bc00580e492f9bcb5:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMTVhZDQ3MWM5ZDA1OTE0ZmE5MTMxOGExODYyYzJkMjVhNDY5NDQyZDhhZDQzMTQ4OWUwNTM3ZmYzNjdiYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -447,10 +447,24 @@
           "version": "repo-file-v1:sha256:6d62b9dd210689556cda3ef122fb7d7a487f08aabc601e798ce16f76aad19d9d"
         }
       ]
+    },
+    {
+      "id": "claim_95c755f9de044af499e82bc36b0cd5bb",
+      "statement": "The «Publicidad» global's network script and dashboard fields use AdScriptField and AdDashboardField, validated text fields built on validateAdScript and validateAdDashboard.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/admin/ValidatedTextField.tsx#L84-L90",
+          "version": "repo-lines-v1:sha256:175b3ecc700711ccd1645ff4357204146e6d8d312e69c4269f2a07392e495f11:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDI3NTc2OTVlY2VjMDQ3OWZkMzRlNmExZDcxMTA3YjgzNWQ5NGZjYjRiMDk5YWNlNGE0OGNjYjlhZDBmZGYyYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWMxNWFkNDcxYzlkMDU5MTRmYTkxMzE4YTE4NjJjMmQyNWE0Njk0NDJkOGFkNDMxNDg5ZTA1MzdmZjM2N2JiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQ4MjViMmI0ZTE4NmE2MWZmNTFkMGM5MjU4NmJiNjNhMDhiZGQ4ZWQ4YmZlZWZkNjZmMTdlODc0ZGEwMmMzNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/globals/Ads.ts#L80-L115",
+          "version": "repo-lines-v1:sha256:8612c5a993a5cfac6af01c7af256b23c5353294972b59e92dee2d3c6ad104e53:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ODRlYTE1Y2E0M2YzZmU2ZmVmMTI4YzEyOTFmNjA1OTY4NjY4NTczNWNiMDBkMDI0ZThmMWRiYWZmZTU1MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwOTNkY2UwMmZhM2U1YzBiOGMxYzg2YWM2N2U4NzYzZTNhMjQ5YWFhZDAxZjlhOGVkZTJkNjcyNzE1MGJkNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1N2FiMzk5YjY1MjU1NzcxZjQ1M2UxMDMzNzdjOWM4NGJlNDM1ODExNDY5YzE0NTRiNWU2YmZlZjNmYjg0MTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3MDk0MmIwMjdjNmIwZjRlMzE0ZmZiNDc0NGMwYjMyZjA0ZTM4ZDVmNmYyY2YwZDhhOTIzNDIzZTgwZTc0NWEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-13T11:00:31.406Z"
+    "at": "2026-12-15T11:00:29.735Z"
   }
 }

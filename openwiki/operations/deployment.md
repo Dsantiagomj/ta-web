@@ -24,6 +24,8 @@ sources:
     resource: repo://src/lib/db/wait-for-database.ts
   - id: openwiki-source-a691469d98d0246cdda073e4
     resource: repo://tests/e2e/cloudflare-access.ts
+  - id: openwiki-source-8c939ecc0a193e86436aea76
+    resource: repo://tests/e2e/smoke-panel.spec.ts
   - id: openwiki-source-a493eb920ff6a7f8859a6c69
     resource: repo://tests/e2e/smoke.spec.ts
   - id: openwiki-source-6d7290acd85912e8a5ebb6cc
@@ -34,10 +36,10 @@ sources:
     resource: repo://tests/unit/start-script.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Deployment and releases
@@ -71,7 +73,7 @@ The service is described as code with `railway/iac`. Railway does not read this 
 | Database | `DATABASE_URL` is a reference to the project's `Postgres` service (`ref(postgres, 'DATABASE_URL')`), reached over the private network. There is no pooler in front, so there is no `DATABASE_URL_DIRECT`: `pnpm migrate` uses the same URL as the app |
 | Source | `dev`: GitHub `main` with `checkSuites: false`. `production`: none |
 | CDN | Production only: `cdn: { enabled: true, defaultTtlSeconds: 86400 }`. Railway's CDN keeps production pages and static files, so what it serves from its copy never reaches the service nor bills egress; a response without its own `Cache-Control` is kept a day. It must be declared, because `railway config apply` turns the CDN off when the file omits it. Dev has none |
-| Variables | Both environments declare with `preserve()`: `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`, the `S3_*` media variables and `MEDIA_BASE_URL`, `SENTRY_DSN` and `SENTRY_AUTH_TOKEN`, `RESEND_WEBHOOK_SECRET` (the bounce webhook answers 404 without it), and the member account variables: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, the Google and Discord client ids and secrets, `RESEND_API_KEY`, `MEMBER_EMAIL_FROM`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `EDGE_SECRET`, `MEMBERS_ENABLED`, `MEMBERS_BETA` and `MEMBERS_BETA_EMAILS` (see [Member accounts and sign-in](../members/accounts-and-auth.md)). Dev adds `APP_ENV=dev`; production adds `GIT_COMMIT_SHA`, `APP_VERSION`, `UMAMI_HOST` and `UMAMI_WEBSITE_ID` |
+| Variables | Both environments declare with `preserve()`: `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`, `PANEL_URL` (the panel's own origin, empty in dev; see [Panel host](panel-host.md)), the `S3_*` media variables and `MEDIA_BASE_URL`, `SENTRY_DSN` and `SENTRY_AUTH_TOKEN`, `RESEND_WEBHOOK_SECRET` (the bounce webhook answers 404 without it), and the member account variables: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, the Google and Discord client ids and secrets, `RESEND_API_KEY`, `MEMBER_EMAIL_FROM`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `EDGE_SECRET`, `MEMBERS_ENABLED`, `MEMBERS_BETA` and `MEMBERS_BETA_EMAILS` (see [Member accounts and sign-in](../members/accounts-and-auth.md)). Dev adds `APP_ENV=dev`; production adds `GIT_COMMIT_SHA`, `APP_VERSION`, `UMAMI_HOST`, `UMAMI_WEBSITE_ID`, `ADS_ENABLED` (set by hand once the AdSense consent message is published; see [Advertising](advertising.md)) and `CDN_PURGE_TOKEN` (the project token that lets panel saves empty the CDN's HTML; see [Cache and revalidation](../architecture/cache-revalidation.md)) |
 | Sleep | `sleepApplication` only in `dev`: dev sleeps after a few minutes without traffic and the first visit wakes it, so it spends no memory unused. Nothing may poll it every few minutes or it never sleeps, which is why dev has no Better Stack monitor. Production never sleeps, so no visit waits for a cold start. Dev's `Postgres` sleeps with it (below) |
 
 The function throws for any environment other than `dev` or `production` rather than guessing. Secrets use `preserve()`, which keeps the value stored in Railway and never writes one; `config apply` deletes undeclared variables, so declare a new variable here before creating it. See [Environment configuration](../architecture/configuration.md).
@@ -146,7 +148,7 @@ Railway reports each deploy as a GitHub deployment, and `.github/workflows/deplo
 **Job `deploy`** (GitHub environment `production`):
 
 1. Repeats the owner check.
-2. Requires the `RAILWAY_TOKEN` secret and an `https://` `PROD_URL` variable.
+2. Requires the `RAILWAY_TOKEN` secret and `https://` `PROD_URL` and `PANEL_URL` variables in the `production` GitHub environment, and outputs the panel URL without a trailing slash for the smoke job.
 3. Checks out the tag and installs a pinned Railway CLI.
 4. Sets `GIT_COMMIT_SHA` and `APP_VERSION` (the tag's version, without the `v`) on the production service with `--skip-deploys`. `railway up` uploads files without git metadata, so Railway would not inject `RAILWAY_GIT_COMMIT_SHA`, and `package.json` is not bumped per release, so `/api/health` takes the version from `APP_VERSION`.
 5. Runs `railway up` without `--detach`, so the job waits for pre-deploy migrations and the health check and fails if they fail.
@@ -155,11 +157,11 @@ Railway reports each deploy as a GitHub deployment, and `.github/workflows/deplo
 
 Before setting the variables (step 4) the job also checks that the `game-data` service exists in production with `railway service list`, so a missing service stops the release before it touches the web rather than halfway through. The job's time limit is 40 minutes. `tests/unit/release-workflow.test.ts` checks that the workflow targets both services in `production`, deploys `game-data` from the same tag only after production serves the commit, checks the service first, and stays behind the `production` environment and the owner check.
 
-**Job `smoke`** calls the reusable smoke workflow against `PROD_URL`, passing the repository secrets `SMOKE_CF_ACCESS_CLIENT_ID` and `SMOKE_CF_ACCESS_CLIENT_SECRET` (a Cloudflare Access service token, because Access guards `/admin` in production). They are repository secrets, not `production` environment secrets, because a job that calls a reusable workflow cannot declare an environment.
+**Job `smoke`** calls the reusable smoke workflow against `PROD_URL` with `panel_url` set to the panel's host, passing the repository secrets `SMOKE_CF_ACCESS_CLIENT_ID` and `SMOKE_CF_ACCESS_CLIENT_SECRET` (a Cloudflare Access service token, because Access guards `/admin` in production). They are repository secrets, not `production` environment secrets, because a job that calls a reusable workflow cannot declare an environment.
 
 ## Reusable smoke workflow
 
-`.github/workflows/smoke.yml` runs on `workflow_call` (with `base_url`) or by hand. It installs dependencies and Chromium (cached by Playwright version) through `scripts/ci/playwright-chromium.sh`, the same script CI runs through its `.github/actions/chromium` composite action (see [CI and quality gates](../workflows/ci-and-quality-gates.md)): it skips apt when Chromium already starts with the runner's libraries, and retries each step with a time limit. It then runs `pnpm test:smoke` with `SMOKE_BASE_URL` set, which makes Playwright test the remote URL without building or starting anything locally. The workflow takes two optional secrets, `cf_access_client_id` and `cf_access_client_secret`, and passes them to the run as `SMOKE_CF_ACCESS_CLIENT_ID` and `SMOKE_CF_ACCESS_CLIENT_SECRET`. `tests/e2e/cloudflare-access.ts` adds them as `CF-Access-Client-Id` and `CF-Access-Client-Secret` only to requests to the tested site's own origin; with neither set nothing is sent (dev and local have no Access in front), and with only one the smoke fails naming the missing variable. The `@smoke` tests only read: the home page, `/api/health`, `/api/ready` (which must report the database as `ok`), the security headers of the site, the API and a public image, and, in `tests/e2e/smoke-acceso.spec.ts` with the token and the Playwright trace off so a retry's trace cannot keep the headers, `/admin` and the panel's security headers. See [Test suites](../testing/test-suites.md) and [Security headers and CSP](security-headers-and-csp.md).
+`.github/workflows/smoke.yml` runs on `workflow_call` (with `base_url` and an optional `panel_url`) or by hand. It installs dependencies and Chromium (cached by Playwright version) through `scripts/ci/playwright-chromium.sh`, the same script CI runs through its `.github/actions/chromium` composite action (see [CI and quality gates](../workflows/ci-and-quality-gates.md)): it skips apt when Chromium already starts with the runner's libraries, and retries each step with a time limit. It then runs `pnpm test:smoke` with `SMOKE_BASE_URL` and `SMOKE_PANEL_URL` set, which makes Playwright test the remote URL without building or starting anything locally. The workflow takes two optional secrets, `cf_access_client_id` and `cf_access_client_secret`, and passes them to the run as `SMOKE_CF_ACCESS_CLIENT_ID` and `SMOKE_CF_ACCESS_CLIENT_SECRET`. `tests/e2e/cloudflare-access.ts` adds them as `CF-Access-Client-Id` and `CF-Access-Client-Secret` only to requests to the tested site's own origin; with neither set nothing is sent (dev and local have no Access in front), and with only one the smoke fails naming the missing variable. The `@smoke` tests only read: the home page, `/api/health`, `/api/ready` (which must report the database as `ok`), the security headers of the site, the API and a public image, and, in `tests/e2e/smoke-acceso.spec.ts` with the token and the Playwright trace off so a retry's trace cannot keep the headers, `/admin` and the panel's security headers, on the panel's host when `SMOKE_PANEL_URL` is set. With it, `tests/e2e/smoke-panel.spec.ts` also checks that the site's host sends `/admin` and `/vista-previa` to the panel host (308 from the app or 301 from Cloudflare) and answers 404 without a cookie for Payload's login, me and GraphQL routes; dev and local runs skip it. See [Test suites](../testing/test-suites.md) and [Security headers and CSP](security-headers-and-csp.md).
 
 ## Related pages
 

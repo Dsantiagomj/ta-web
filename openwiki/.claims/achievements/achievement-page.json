@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:df54cc3295a9838587b1fa79e97f6df4a0a1ac5c5306130cfecc9af62f8c7fcb",
+  "pageVersion": "sha256:95f0892c680795d74abd957460d05cba2aa544879d251e2686b6806bd78067e5",
   "claims": [
     {
       "id": "claim_93262fb2f5024ce793cdd746a57b16e6",
       "statement": "SlugContent, shared by the public /<slug> route and the preview, tries a quest guide, an achievement page (rendered by AchievementView), a Dofus guide, a standalone page and a checklist in that order; if none exists the public route calls redirectOrNotFound, which answers a 308 to a changed slug's new address or 404, and the preview answers 404.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/page.tsx#L25-L33",
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/page.tsx#L24-L32",
           "version": "repo-lines-v1:sha256:413aa6fc338931480c45946a089b33640b1a76ad75a6c4d055899b998d5e2ee6:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTdmMzcyZTM1MDQxN2NiNDNiM2NkZDliZjc4MjQ0MDIyMjJkM2NlNDE4OTczZTFiYmEyZjk2NGE4MDMzZmM1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjE3ODUzOGUzOWVkYjhiZWRiNDQ4OTE1ODE2YTBhOGIwNDg2OTkzYmE3YzMzMWI2NWY4NjcyMWIzZDNmMDBhZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2YxMzE1MGQyMWM2YzY2NTRiNzk1YWQ2MjBmZjdmZGJkNDVhNDU5NWMyMjg3MzJhZjRiNzdjZjAwNTU2NDYwYSJ9"
         },
         {
@@ -16,7 +16,7 @@
         },
         {
           "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L96-L170",
-          "version": "repo-lines-v1:sha256:1780c178d77ff17fc3d426bc9f96c2190dab4dbcdcc3986b9110fd3519db4e3a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MDE1YTM0NGZmZTNlYTVjZDVlOGFiMmU1ZTcxMzNkZjMxMWIxYWE5MThlZjYzZDMyOGEwYzdlY2Q3MGM5N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkNDljNzM1ZjM3OGQ3YTY5NjRmNTAwNjkxZDFhZGQ0MDNlYTI5MzI0MmU5MzE2ODUzNjk2YTEyZTk3YTZhMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3ODNjMGVhNTllZTVjM2QxMzc2MjM0YzczMjYyMDE1NjM2MTg1OTkyNTI4MDg5MTI3ZmM3ZjFkYTk2YzczMWEifQ"
+          "version": "repo-lines-v1:sha256:868be5931606f4853a85a539b13b86b5c81b03ea7ca1f35884513e317336621b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0ZjM1ZjFmZWMyNTg3OTlkMzQ2NThkNmI1MjU1OGFmYTQxMjEwYmMyYmU0NDc0MDZiMDk1N2I0YjYyZjM2OGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmNjQxZDhmOWQ0YjE5OGYwNjNhOTFiMjE4NzBjOWMzNjBlYjE0MzU0YTMwMjhhYWI2MzA5ODk5MzM2ZThjYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
         }
       ]
     },
@@ -56,7 +56,7 @@
         },
         {
           "resource": "repo://src/lib/site/data-cache.ts#L1-L10",
-          "version": "repo-lines-v1:sha256:65615fed0aacd2f54215fb13f467fe8d3d8fbc469446e1494061ac3c6060bd44:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMDY3YmE3YTVjNTRhZGRjMzVhMjI3YjYxMDA1MzAyZjU2MmRlNjQwMjQ2ZDhiYmEyNmQ0OTEzM2VhZGM3YTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2N2VjMzFmOWNkNzE5ODIyMmVkZDcyNDZiYWMyNDg0YjM5NTNjM2Q2N2Y3YzA5ZGI5ODE3YzdkYzA1NGQ0NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:ea9f73a881b37505d1f285f9866bd8e5e50a3351b7911421bb462a74a634c6ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMDY3YmE3YTVjNTRhZGRjMzVhMjI3YjYxMDA1MzAyZjU2MmRlNjQwMjQ2ZDhiYmEyNmQ0OTEzM2VhZGM3YTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2N2VjMzFmOWNkNzE5ODIyMmVkZDcyNDZiYWMyNDg0YjM5NTNjM2Q2N2Y3YzA5ZGI5ODE3YzdkYzA1NGQ0NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/site/doc-tag.ts#L1-L21",
@@ -93,7 +93,7 @@
           "version": "repo-lines-v1:sha256:fe8ca4a294d44d17bece1dc4fc8ebd3dcdcfa1886d4c9d1c3a233d41ae25e6a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZjcwNzQ4ODcwY2NhZTY5NzYzNjRkZWU1YjNjZmZmNjk2OTg1YjExOThiY2VlMTNjNzkxMjI4NjdhYzU1MTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5NDJiMGI4MDZhYjA3NzUwY2Q5OTg5NGZkMjFiNjEyMjAxZjYyMjg5OTIzMDI1ZjdiZGNlOWRlYmYxZjhiOGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1ZDVkYmQwYThlNTU3MDgwODU4ZThiZGM4YzY2OWI5ZjU0ZWJjMjRhZjEzMTFlZmFhMzIzZTJlZGU1YjQwZmYifQ"
         },
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L229-L271",
+          "resource": "repo://src/collections/revalidate-guides.ts#L237-L279",
           "version": "repo-lines-v1:sha256:525f9ca166fb17dd976a94bc2e098a9b9ca89169d653413d3cd0ab367273e8a1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5OGViNGJiYTI3ZTkyZTFhMjRjYjJlMDYyYzI4NjdkNjRlOWY2NGY1ZTM0NjAyNzVkNzJiOTQ2MzkwY2Q3ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2NWNhYTAwMzMxNGRlNDc1NTNkODI5ZGM2ZmJiZTc2MTU2OTQxNzkyZDIyMTJiNTJmZmQ2NmMxNGEwZmM2YTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyNmM3ZmQwMTlhZTAxMGIxYjIzYjNiNjdkZDdmYjEyZjRhNTVlYWFhYTllMDY1YjI0OGNlYWMxNjcyN2I1NDgifQ"
         }
       ]
@@ -103,8 +103,8 @@
       "statement": "Cache expiry ignores only Next's 'static generation store missing' invariant raised outside a request and rethrows any other error.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L24-L39",
-          "version": "repo-lines-v1:sha256:707d242b2330d6f9013fced31e47e3643673d0dfbeababb012b46174bc780930:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzZDQyM2IyNTE2MjFjYzcwNzhmNWQ4YTAxY2UzNzIwN2MyZmZkOTI4NjkzYzJmMjkzZTRmOTdmOGIyOGZkZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyNTlkNTNhZjljMDBjNTlkOWZkNGU1ZWFiNjVjYzI2ODU3ZDJkZjBiMjA0ZTFiNzU0OTI1NDk3N2Q5OTE5MzgifQ"
+          "resource": "repo://src/collections/revalidate-guides.ts#L26-L42",
+          "version": "repo-lines-v1:sha256:759aa10c28ada9afd3558f55617fe098d7417b53b765cabe86798cb47ca213c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzZDQyM2IyNTE2MjFjYzcwNzhmNWQ4YTAxY2UzNzIwN2MyZmZkOTI4NjkzYzJmMjkzZTRmOTdmOGIyOGZkZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyNTlkNTNhZjljMDBjNTlkOWZkNGU1ZWFiNjVjYzI2ODU3ZDJkZjBiMjA0ZTFiNzU0OTI1NDk3N2Q5OTE5MzgifQ"
         }
       ]
     },
@@ -519,8 +519,8 @@
       "statement": "A Torre correction saved by a panel user and the panel's game data refresh expire the guide, achievement, Dofus guide and checklist tags through revalidateGameData.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L92-L110",
-          "version": "repo-lines-v1:sha256:743d5a83b34d4f6e050b0cf3109cabead440790517a113f76a212ed7e42f2eaa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwYjljNmYzNGIwYTFiNjRlN2YwNjc2ZjEwYjBmYzZlMDQ4NTBkYzBhYzAwNTAxYjQ1Njk3ZmMxNDQzMjU2ODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyNTY3ZjkzNjA1YTA3NjZiZDA0NjU3YTE3Mzg5MGFlYWNjZWMxNzdlMmYwZjVkZjA2YmQxZGNmYWIyYTk0ZDMifQ"
+          "resource": "repo://src/collections/revalidate-guides.ts#L100-L118",
+          "version": "repo-lines-v1:sha256:743d5a83b34d4f6e050b0cf3109cabead440790517a113f76a212ed7e42f2eaa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzZjUyODFkNTBmMjAwZmIyMDhhOWQ5Nzc2ZGNiZWM3ZWU5OTZiYTFiOWRmMzU5ZjcwMGZmZWM1MmI1MWNiYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyNTY3ZjkzNjA1YTA3NjZiZDA0NjU3YTE3Mzg5MGFlYWNjZWMxNzdlMmYwZjVkZjA2YmQxZGNmYWIyYTk0ZDMifQ"
         },
         {
           "resource": "repo://src/endpoints/game-data-refresh.ts#L40-L47",
@@ -623,11 +623,11 @@
       "statement": "Changing or deleting a media file expires the lists and data of every quest guide, achievement page, Dofus guide, checklist and standalone page, while uploading a new file expires nothing.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L153-L159",
+          "resource": "repo://src/collections/revalidate-guides.ts#L161-L167",
           "version": "repo-lines-v1:sha256:8c5454b974025f99f0c44787e56eb792e2160f30d613004f8bc138878b48ccf8:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQwYzMyZTAwNWJjNjE5ZGJhMzhkY2UyZmZkOTUxYjhlNzI2ZGViZjE3ODA0MjgwMDhkMDQ2ZGYyYjA5ZjAzOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGIyOTEzNmZkNzg4MDI0ZTQ4YjE4ZWE5NDVhMzBiYjY0Y2MyZWYyOGJkZTkzNDc5MTFlNzJlOTc2ZGQyNWE5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzg1YTZmMGQyMTA5YmE5NDlmYjg3YmZkNzVjMTU5NzkyOTRlNjE3MTExY2YyZjJhODdiMDY5MmYwODNlZGU1OCJ9"
         },
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L207-L218",
+          "resource": "repo://src/collections/revalidate-guides.ts#L215-L226",
           "version": "repo-lines-v1:sha256:7837191ccaf5d8dcffa878ab7bb726a797f68ea7e28033c421e69ad83fca02c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1ZTg4MWJjMDlkYzg4NjMyZGFmYzRiZTdhNTE4ZTg1NjdhYTY2ZjVlNmQyZTM1YTg0Mjk2ZGExOWJlOWIzOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyMzE1OWEzNDJmNWJjODYyZDM2Y2QyZmMzNWU3ZjQ2ZGIxYTUxMmNlY2EzODExODhiODgzNGRiZDA4NWU4YmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiMDM1YzNiOTdjYzdjZTQ0MzczZjYzYTVkZGY4MmFlNTkyNzZkZThlM2IyODYzMGRhM2VmODk3ZWEzZjczNDYifQ"
         }
       ]
@@ -635,6 +635,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-11T11:00:37.527Z"
+    "at": "2026-12-15T11:00:29.735Z"
   }
 }

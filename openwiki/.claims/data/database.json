@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:29798d248a59e6c4d2a6b125674f070c55b7f49c0e07ca08d2fa5c6ced343e96",
+  "pageVersion": "sha256:78cfb4c8b5a4b4dae678981f19c6e70d6ed5527b47c689709fed49f5bbe9def5",
   "claims": [
     {
       "id": "claim_c4d0210fcc834f69a874cfcee7b4d598",
@@ -80,11 +80,11 @@
     },
     {
       "id": "claim_08141421a97143cc8073d709e4bf1805",
-      "statement": "There are sixty-seven migrations today, from 20261103_030359_initial to 20261212_223931_comment_moderators, including those for quest stages, checklists, subareas, dungeons, panel roles, standalone pages, Torre's corrections, structured guide rewards, slug redirects, the game data refresh log, the site copy globals, the navigation global, the class and dungeon pages, the zone backgrounds, the content date, the table block, the achievement objectives, the checklist step sections, the achievement page paths, the checklist segment guide link, the optional media alt, the home notice, the member account tables, the member avatar, the beta testers, the comments and the comment moderators, registered in src/migrations/index.ts.",
+      "statement": "There are seventy migrations today, from 20261103_030359_initial to 20261214_210529_ads, including those for quest stages, checklists, subareas, dungeons, panel roles, standalone pages, Torre's corrections, structured guide rewards, slug redirects, the game data refresh log, the site copy globals, the navigation global, the class and dungeon pages, the zone backgrounds, the content date, the table block, the achievement objectives, the checklist step sections, the achievement page paths, the checklist segment guide link, the optional media alt, the home notice, the member account tables, the member avatar, the beta testers, the comments, the comment moderators, the member devices, the member blocks and the ads global, registered in src/migrations/index.ts.",
       "evidence": [
         {
-          "resource": "repo://src/migrations/index.ts#L1-L405",
-          "version": "repo-lines-v1:sha256:0d1313eac4b19d812d66eb1cf683264127bdee496b2a2bfe2f4e26595a87c62a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/migrations/index.ts#L1-L423",
+          "version": "repo-lines-v1:sha256:83fcacb441bb8bb7e256652b6ae489c2979e883d01286191467ad2a55512e5e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -121,7 +121,7 @@
       "statement": "The Postgres pool uses a 5 second connection timeout and logs pool errors instead of crashing.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L167-L193",
+          "resource": "repo://src/payload.config.ts#L179-L205",
           "version": "repo-lines-v1:sha256:1ffd836bc89c386d5eb6baca6acb71d80983b15c3217cdb9315a972407a6d28f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0MWVjZWZhMDgyNTAxMzE0NWYwNjBhMThkNTFkN2Q1OTE0NGY3MDg4NmQ3NDBhODkwZmZiMzI0ZjFjN2M2MjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0OGQ2NzZjNjJjNzA1ODYwNGE1Yjg1MDE4NTcyZDk5OWVlMTk1NzY2Y2ExM2U1NWY0OWVmYWFiNWNlOGVmMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyNThlMDc1NzNjMmMzODBmMWM4YWFmNmU5M2U1YjZhODdkMzM3OWE3YTY4ZjYyNjNhNDE5NGMxZTA2NTJmM2YifQ"
         }
       ]
@@ -151,8 +151,8 @@
       "statement": "tests/integration/migrations.test.ts runs pnpm payload migrate:down, which reverts the last batch (every migration in the test database, newest first), and then pnpm payload migrate against the integration database with DATABASE_CONNECTION=direct, asserting the output names the latest migration in src/migrations/index.ts.",
       "evidence": [
         {
-          "resource": "repo://src/migrations/index.ts#L1-L405",
-          "version": "repo-lines-v1:sha256:0d1313eac4b19d812d66eb1cf683264127bdee496b2a2bfe2f4e26595a87c62a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/migrations/index.ts#L1-L423",
+          "version": "repo-lines-v1:sha256:83fcacb441bb8bb7e256652b6ae489c2979e883d01286191467ad2a55512e5e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://tests/integration/migrations.test.ts#L9-L74",
@@ -391,7 +391,7 @@
       "statement": "A Postgres client lost while checked out for a transaction is logged by the per-client error listener installed in pool.onConnect instead of crashing the process; the transaction owner receives the error and the transaction is not retried.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L177-L184",
+          "resource": "repo://src/payload.config.ts#L189-L196",
           "version": "repo-lines-v1:sha256:46c713f1c25885edcc8019021498aba8c91ac003e0b70fc36f2c51e50e03155f:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ2YTdhYjlhOWNlMDZkNjY4NTBjNTk3Y2ZkOGIyNWRmZWRjNzdmYWNmZGUxYzA3ZjZlYmIyN2FkNmYwMTUxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjk3OGUyNTAzYjhjZjM3YTA2ZjdkNmYwYTNhNmI2ZmUzNTY5MWZiY2FiNTBiODc3NWNhYjZmYWJjNzFjNTkyYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU4MDhiY2ZjZTU0OGIxYTkwODgzOWQzNjdlYmNkZGRhNWM2NDEzZjRjMDJhZWU2MjJlY2RmNmUyMmJlZmQwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjk5NTJjMThmZjAyNjg3OTUyNmJiMDVlYWViMDFjZTZjZDNkZmU2OGIxNjExZGZlMWVjZjc1NmQ5NzU4MWE5ZCJ9"
         },
         {
@@ -646,11 +646,11 @@
     },
     {
       "id": "claim_18c776a86610494dbdc7f4aa8e34a891",
-      "statement": "Every data cache lasts DATA_CACHE_REVALIDATE, one day, so hourly page regeneration reads the cache instead of Postgres and the database gets no queries while nobody publishes; writes from outside the server show within a day or at the next deploy.",
+      "statement": "Every data cache lasts DATA_CACHE_REVALIDATE, one day, so the daily page regeneration reads the cache instead of Postgres and the database gets no queries while nobody publishes; writes from outside the server show within a day or at the next deploy.",
       "evidence": [
         {
           "resource": "repo://src/lib/site/data-cache.ts#L1-L10",
-          "version": "repo-lines-v1:sha256:65615fed0aacd2f54215fb13f467fe8d3d8fbc469446e1494061ac3c6060bd44:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMDY3YmE3YTVjNTRhZGRjMzVhMjI3YjYxMDA1MzAyZjU2MmRlNjQwMjQ2ZDhiYmEyNmQ0OTEzM2VhZGM3YTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2N2VjMzFmOWNkNzE5ODIyMmVkZDcyNDZiYWMyNDg0YjM5NTNjM2Q2N2Y3YzA5ZGI5ODE3YzdkYzA1NGQ0NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:ea9f73a881b37505d1f285f9866bd8e5e50a3351b7911421bb462a74a634c6ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMDY3YmE3YTVjNTRhZGRjMzVhMjI3YjYxMDA1MzAyZjU2MmRlNjQwMjQ2ZDhiYmEyNmQ0OTEzM2VhZGM3YTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2N2VjMzFmOWNkNzE5ODIyMmVkZDcyNDZiYWMyNDg0YjM5NTNjM2Q2N2Y3YzA5ZGI5ODE3YzdkYzA1NGQ0NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -659,8 +659,8 @@
       "statement": "Deployed environments use a Postgres 17 service in the same Railway project (image postgres-ssl:17), and the web, the weekly game-data task and the backup task take DATABASE_URL as a reference to it, with no separate direct URL for migrations.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L155-L158",
-          "version": "repo-lines-v1:sha256:47cdf6120d2f934403ca6ddd5823a20f8fe06d7fa9deaedc40c24ff8c07cc335:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ZkZmYyMDk5ZGQxNjg5MmFkNzYxODhmY2RhMGRmMWQzNTU4N2FmYTdkNzc2MTVkNWE0MzczZWM2YmY3YTA5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIyMDZkNzVkZWMwZWI2NzJiZTJmNDBjNzMzOWM3ZmRiOGFlY2MwZTJhNTZhYjg3ODgzZmU1MWJiMGZjNGM4MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTkyZjZiNTkwOTQ1N2UyOTc3Y2RmOGUxYmE5ZTUxYjQwZWEyM2Q5MzQzZTFlNjUyMWU2OGE0NWJhYmJlZjIwYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzZlZjc3OWUzYTVhOTVjYWJhODViNTZmYTIxODliNDQ4MTQyZjFlNzIxMGI5NGYyYzE2ZGFmMjk2MTI2ZTEwOCJ9"
+          "resource": "repo://.railway/railway.ts#L164-L167",
+          "version": "repo-lines-v1:sha256:c56795259d9b439063ab4ed8f51d39d2358480ed707c9e3b1031f5a391742f04:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWFjZjEwYTViM2M1MjIxODMyZDU5Nzg3MmUyNjQzMGM4MGI0YTFkZjUwYTVhMWVhZjRiYWEzNjVlNzYxNWY5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYThkNmIzNDc4YTQyMTFjNzIzMGZlMjViOTMxZWMwNzMzODI4M2U0NDdkZWUzZjc2MDIyZWMwODUzOGU3MGEwNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDk3OTA4YjJmZDE2ZTVkZDUyMjRiMmQyMzc4ODM1MDMwY2I1MjRlODA3MmRjNzhjOTJjZGFmNjZhMWNlMTc4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTA5NmE5OGI2NjMxMWQ2NzNhOTRlNTAwYTcyNWNmYTE3NzU0OTdhOTRmNWUwYjVmMjBhNjY0ZGIyMzUxNzNiOSJ9"
         },
         {
           "resource": "repo://.railway/railway.ts#L37-L50",
@@ -668,7 +668,7 @@
         },
         {
           "resource": "repo://.railway/railway.ts#L92-L95",
-          "version": "repo-lines-v1:sha256:36d2df027a357d6438b91eab17e486c8b33c4830234906154ac25ddeb3a90131:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjRkZjEzYTA4ZGQ3MWYxNzJjOTVmNTM0Y2Q3YWJmMjAyNjZmNzdkYzllYzExZTMzZWExZjNhZmNkOTAyMmZlOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzhlODNhM2FmZGFlMjEzNmM2NGY4MzAzZWE4YzQ4YmY4MGExZTdiNTFhM2JkOGIwZTFlZDYxNjNmNTI2OGQzNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjU4NzVhMTlkNjU4ZjYzYmIzYTkzMjFlNWNjYWEyZmQ4NTFlZWNlNmY0MjQ0MTU4MDAyZTczYmEzZDVkN2ViYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZThjOGQ2MjMxNmRmZjdjZTNmZTc5YmRkZDYzNmQ5OWZhYTllNGY3OTJlMmI5ZjZkOWJlYmRkNWM0NmJhN2IzNiJ9"
+          "version": "repo-lines-v1:sha256:36d2df027a357d6438b91eab17e486c8b33c4830234906154ac25ddeb3a90131:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjRkZjEzYTA4ZGQ3MWYxNzJjOTVmNTM0Y2Q3YWJmMjAyNjZmNzdkYzllYzExZTMzZWExZjNhZmNkOTAyMmZlOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzhlODNhM2FmZGFlMjEzNmM2NGY4MzAzZWE4YzQ4YmY4MGExZTdiNTFhM2JkOGIwZTFlZDYxNjNmNTI2OGQzNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjU4NzVhMTlkNjU4ZjYzYmIzYTkzMjFlNWNjYWEyZmQ4NTFlZWNlNmY0MjQ0MTU4MDAyZTczYmEzZDVkN2ViYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDJhYmYwZTZiNDIzYjk5MjNhOTUyYzQ3NzZlODQxNmJhZWFhOWU2MGQ5ZTY0ZmViM2IzYTI1ZjNmOWZjYjJiNSJ9"
         },
         {
           "resource": "repo://src/lib/db/database-url.ts#L7-L17",
@@ -681,12 +681,12 @@
       "statement": "In production a db-backup cron service on the postgres:17 image runs daily at 05:30 UTC, first removing leftover .part files and all but the 13 newest dumps, then writing pg_dump -Fc of the database to a .part file in its db-backups volume and renaming it on success.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L178-L201",
-          "version": "repo-lines-v1:sha256:ad984cb58b9cb912048073de74fb9e7cb1ebe6de02a4ea298393e22bca673a42:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjMjkxYmNlZTAwNWFjZTg2ZjZkYzhlYzc1NzhkMzdkOTIzODJkZmIxOGEwZTY0YzYzZGU3Y2EwMjIyNjI1MWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0MmQ4NmM4OTY4ZWU5YWExMDNiNTNmNTRhMzY5YzNiZTg3MWZiMTZiYjllNWVmZTkwN2U1NTNkZDFhMGU5ZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlNjdkYmZkZDBkY2RlN2Q0NTUyMTM4NjExMWUyNmU0ZTgzMjA3YmMwOWU5NDA0YjQwZGFmMDE5YjFkZGY0ZTUifQ"
+          "resource": "repo://.railway/railway.ts#L187-L210",
+          "version": "repo-lines-v1:sha256:aa4108a4bd9967e88e7e29465a93b5975f3675a47e6d183beb297ebfe1c4c33f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YTc1YjhmNDBhODA2ZWZhMjAxNWJiMzBjZmFjY2JlNzU1YWJiYzQwZjY0NTRhN2FhYTBkNzVmYjMyY2YzNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxZmY5NjRlYmNjNjM0NDZmOTgzYzQ0ZGY4OTUxZTdmMGRjN2M2ZTFkMTQ1MzZjY2JjOThiOWYzODUwZTIzOWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5MDYzODhlNzZhOTI4MGQ5ZDlhMzFlNjQyZWEyNWI1ZDBlNzgyMWE3ZmJjOTg2YzNmYTcwNjEzYmRiYzBhZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmN2ZiOGY2ODJmYWQxNmJhZTk3YzBjZDc1MzNiZDYzYzc5ODkwYTg0ZjA1NmU5MjI5YmUwYjgwODdjMmQzZWMifQ"
         },
         {
-          "resource": "repo://tests/unit/railway-config.test.ts#L338-L403",
-          "version": "repo-lines-v1:sha256:86c7a9ebd31513794f693f686899a42152ed7ebb40bce5441b094dfb48aabbf4:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0YjViZmVkOTNkMzhhMzJkNGJmYTBlZmNmM2JiNDMxMGY5YTQxM2ZiYjViYTJkZjdmYjkwMzkwMzQ0MDc5NjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NjJlODQyYWNmYTQzOWQ5NjU5MGE4Yjk2MmQxNDU4YjMyNDU2MzljMTgzOGQ2YWJmM2FkZTQ4M2UxYTllOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4ZTI2Y2QwNjdlNWZmNzQ0NDg3MzI0MWNkNTc5MTQ4OGRlZmQyYjU5NzkwZjViODhiZTRiYTlhN2NhOGVmMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiZjQwY2M4NTFkNTIzZDkyOGJhYmY0NDM1MmRkMTFkZjcxMDQ2YWMwMjFhYjFlZTRkN2ZlOGQwYTFhOWFmMzkifQ"
+          "resource": "repo://tests/unit/railway-config.test.ts#L354-L419",
+          "version": "repo-lines-v1:sha256:be1f89b595edbf3922db86781fdd64fd1ef21f8687b4a4a98af9706dea160c7c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4YzRjMzExZmFmMTE2NmYyMDNiODNjYzNjYTRlNzNlMGU0ZjhkZTMxYWI4OTJiODcxMTdiMGFkODMyOGIyNjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzOWZlMTUzY2JhOTJkNTIwZjVkMWUyNWJjOWUxNWJmYzdhNDYxNzlmMWU4ZDVkYzE1MmEwM2MwOWQ5ZDgzNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiZDVmMWYxMDczN2MzN2U0Mzg3NjU1ZjkyMTg5NWYyNGQ2NGI1NGEyODcyYTk3ZDBiZjZjYTQxZmVmZjUwNGYifQ"
         }
       ]
     },
@@ -699,8 +699,8 @@
           "version": "repo-lines-v1:sha256:1ed02dee130ab43e0682e896186098897385710f6c7af3688bc52aec9f9b13d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzZlODJhNmViMGRhYjVkYjRmN2EzNWZhMzYzNWE4NTMyNDJiNzY2MjkxZTAxMWFmYWNiODc0ODc4MjI5OTU0MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRmNzMxYzdjY2FhMzY4ZDg4NDM4ZmRjZGQ1OGVmMjlmMzQ5MjliMzJkNDg1NzkzYWEyNGFlMTA3YTU1MzkzOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDI4NmYyY2JmNTk3ZmQxNDEyNDNiZWI0ZGY2NTBkYzc4MWFmMTdlZjJhZDA1NjQwMWQ0NGNiNTFmMTE3ODY1MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGE0OWIyYWJhYWRhZTg5ZGI4NDIyYTE1YTJkNDhhNDNlMzk2Yjk2MmRhY2ExZGZhZTMzMWI2YWI5ZDM3MWYwMyJ9"
         },
         {
-          "resource": "repo://tests/unit/railway-config.test.ts#L311-L320",
-          "version": "repo-lines-v1:sha256:bd4f47a8d7a8ce748f9377f0db6dd4c5c2a2146f68056c0d640db2c803355f29:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5ZDBjNjhjMWE0NGZmMzNjNGMzYmYzZjE4Zjc5NmYwYmJmMzFiYTY2YTBlZGNhNmY1YTc3YzVjNjllNzY5MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMGVjOWI3YWQ3YTFhZDk3MjVmNDM0YmM3ZjFlYmM3NmIwMjU3MWVjMjgyOTU2MmUxYzdjNjc1ZDhjYmM0MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0MjEwMGZmOWY0ZDRjYmUzNDkyNzM1YTY2MDAwNTZkNTU5Y2ExNjk5NzAzY2ZjNWQwZDhlNGE3ZGE4M2JjMDAifQ"
+          "resource": "repo://tests/unit/railway-config.test.ts#L327-L336",
+          "version": "repo-lines-v1:sha256:039e710cce97d7028a9d48683c9059e7dca4ce2ba16b4500a9bc48224ab4a230:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NTJlZTRjZjkyZGQwNzVhYWU1NmE4NGI0YjYzNjk4MGZkYzA2OTUzYTdiZjcxOTZkOTliYzYzYzcxODVmYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZmVhY2ZkMjc2Yzg4ZWVkMGNiMWE1MmQ3ZmVjZjcxZDg5YzFiZmUxNjA2ZDlhOTNhMWFhZDlmZTk0ODhjODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4OTgyOTQ3OThkYTE4ZTE4MWNhNzcxYjhlZWVjYWM4Y2Q1MTU2ZTM0MDk3ZTA5MzY4OTgxODUxNzFhNjYxZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4ODZkMmM0ZDNkNGEyZDA4MTU4NGQ2MzhhODk1OWI0YmIyMDdhMWI3MDJjNGM2NDZhYWUwNjM2ZjQ4OWUwYTMifQ"
         }
       ]
     },
@@ -745,7 +745,7 @@
           "version": "repo-lines-v1:sha256:de6bbf2fe3857d0712cd31bcc11859a07968ba77036916247ea7c906a96e7bd9:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiM2FlNDFmNTY3N2RhZjhmOTQ0MGEzMDU5NWVjNzUzYjE5MmU0M2VlOWY5NGYwYzA2MTUyY2U2NjA4ZDkxNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0ODBkNjQzMDljMzMyZDQxZWY2ZWVmNjU5MmYxZjcyNGUxMmQ2ZDRkZWMxNTNiNmIxNjA2Y2I4YjYxZDVlM2QifQ"
         },
         {
-          "resource": "repo://src/payload.config.ts#L170-L172",
+          "resource": "repo://src/payload.config.ts#L182-L184",
           "version": "repo-lines-v1:sha256:fd2128c605f2e77bfaeed6f4f4ec68ed0d19de7e7c2eed35f270ee5d89f3d099:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODEwNTE4MGJjMGQ5MTI2ZTczYTI0YjAyYmExNzYzYTM4YjI3YzYxYThhMGYzMDE1YmVmYjdhM2M4YTYzZWZjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjFjZjZiNDRlMGY5ZTljMjk3NDAyNDM1NmI3OTMwYjVkNjEyMTg5YzRkZDEzZTMyMjQ4MTMwODlmMDY4Yzk5MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzk0YmM5MzcwYjFiNGMxZjI0ZTNmMzBlZjkyMjYxYTAyZTEwNDZlYjk2NmQ3NjhhMDEyMTgzZjc3ZTEyZjBkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWYxYzk5ZjhiNzBhNWRlNTkxZmMyZGUwYjhiZDcwM2ZjNmUyNWYyM2RlOTQ0NjlhZGE0ZDAwNjQ0ODQ3ZjIzZiJ9"
         }
       ]
@@ -817,14 +817,50 @@
       "statement": "member_comment stores a quest guide comment with guide_id but no foreign key to the Payload quest_guides table, a published or hidden status and who hid it (reports, moderator or block), indexed by guide, status and creation date; member_comment_report allows one report per comment and reporter, and member_comment_block lists members the panel blocked.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/schema.ts#L198-L252",
-          "version": "repo-lines-v1:sha256:05f9495ea0d7b23aedcdf543d3980ba29ee0a4dcfa1c485e2d7013599106199e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmMzQ0NjVlNjJmNDZhZDA5NjRiNzgwZTRiNDViMzA0ZDlmYzY3MmE4MWI5ZDlmYmE0YTlmMWJmMDc2ODExOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4OWNiOGI1N2M5OTI5N2Y0Mzc2M2NiY2ExNDljN2FiNDEzODljMWNmMGI3OWM1YTk5ZGQxYThkNTMxOGNmNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkMWQxZDk3NzVmMWViYzhmYjE1YjMxNjg2OTQ0MTk5OTE4MzlkNDdkMjNkNzViODA4MTUzNTkxYzliZGM3MjkifQ"
+          "resource": "repo://src/lib/members/schema.ts#L198-L254",
+          "version": "repo-lines-v1:sha256:7efc26faf13e85fdfb8e3d3d15c004caa2f9d87adf93bdcbfb37570415abf14b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmMzQ0NjVlNjJmNDZhZDA5NjRiNzgwZTRiNDViMzA0ZDlmYzY3MmE4MWI5ZDlmYmE0YTlmMWJmMDc2ODExOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmZTQ1OWRlZGQ1ODI2MTIwYTRiMTE2Nzg2ZDk3NGZjZGFiNzNkZmE5ZWI0NWY2NzQxZGZlOTcwMDY1MjJkNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4OWNiOGI1N2M5OTI5N2Y0Mzc2M2NiY2ExNDljN2FiNDEzODljMWNmMGI3OWM1YTk5ZGQxYThkNTMxOGNmNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmN2IyN2ViMjNiZjgxYjU5NjkyZDA3ZGIwODMyOTA4Nzc4YTA2ODAyN2JjYmRkY2VlYWNiYThhOWRkOGE3OGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6497898baf7b4429844f77e30cdfedba",
+      "statement": "Three migrations from 2026-12-14 add member_device (one row per member and hashed browser, with the hashed IP, a signed_up flag and first and last seen dates, cascading with the member and indexed by device and date), member_block (one row per blocked member) and the ads global with its ads_networks rows.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/schema.ts#L256-L282",
+          "version": "repo-lines-v1:sha256:4def2d0faac77ede382c5c38d72b6a5576f5bfdcbe5658206b06ea87086f5c57:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MzBkMjJmZGJmMDIzOWQxNGFjNWExYTUxNjhjOGQ1NzExODZjYjBlMzAwOGU0ZTUwNTNiMWI5ODVjNmMzMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2MGI2ZWVhNzIxZDkxNzIzMTgzYjFiMDZiOGRlY2M0ZGE2NGU3OTQxZWMwYzIwYmM0Nzg0MDdjMmY1YmNjM2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ZTY5ZjA4M2FiZjBlY2I1ZDQxNzI5ZWFiNzYwMDAxZjhkNTZjODRlMzYzYjk3MGZiMjA5MDhlZjVkZTQzYmMifQ"
+        },
+        {
+          "resource": "repo://src/migrations/20261214_141459_member_devices.ts",
+          "version": "repo-file-v1:sha256:d8b296dea9c8dc0d60ba6852be26d97bd0900110a694afd52f24832cba89aab2"
+        },
+        {
+          "resource": "repo://src/migrations/20261214_142657_member_block.ts",
+          "version": "repo-file-v1:sha256:99db7ef9147a02a9414dbb37453e0a3008e63473f6b5bedae177d830ad7c753b"
+        },
+        {
+          "resource": "repo://src/migrations/20261214_210529_ads.ts",
+          "version": "repo-file-v1:sha256:5730bc30eb9f76ccd11149f3dd042fcd7428b7217c4ee8d36992d5f5d4b2ff70"
+        }
+      ]
+    },
+    {
+      "id": "claim_9d4c8d0593c8459da439ba66133bc6c7",
+      "statement": "member_device stores only HMACs of the ta-device cookie id and of the IP, keyed with Better Auth's secret, never the raw values.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/devices.ts#L1-L6",
+          "version": "repo-lines-v1:sha256:b5c71e2edf1e1095fb93de1615227555db94db9680bf79e1a5483d1ff6f54817:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQyZTAxZTU4ZTBlZGU5OTAzOGJlNjc5ZDZmNmIxNTBmYWE4Y2FhOWY3YzdhNWNlMTA1MWZhYjQzYmVmOTRlOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjkwY2YzNWNmMzc5MTA4YmVkODgwNzIxMjlmNDVmNThjYjU0MTMxMjgyZGU4YTBiYTM0ZjBkZTIzMDRiNzk2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDZjNzJkZTJmZTU3NzI2NDAwNDg5YzAwZGQ1YWEzYjkzOWRhNGQzMzBmY2NhMzk0ZjEyOTEzZTMyZGI4OTA3OSJ9"
+        },
+        {
+          "resource": "repo://src/lib/members/schema.ts#L256-L274",
+          "version": "repo-lines-v1:sha256:4557a258f836f3fd8dd050621fa72d90f572eaa171faa2f4c0c936c29a804434:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MzBkMjJmZGJmMDIzOWQxNGFjNWExYTUxNjhjOGQ1NzExODZjYjBlMzAwOGU0ZTUwNTNiMWI5ODVjNmMzMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlYjAwZWI0MmRmNjBlYThmOGY0NWFhYWQ2YWE3Y2JhYTYzNzlmZjgyNjVhMjZlNDU4YjhlMTg0NTU3ZTM2ZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2MGI2ZWVhNzIxZDkxNzIzMTgzYjFiMDZiOGRlY2M0ZGE2NGU3OTQxZWMwYzIwYmM0Nzg0MDdjMmY1YmNjM2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwMDQ3ZDVjOWJmYjU4YmFiMDk2OWM5OTRlYjVjMDY3ODA3ZWQyOTU3Y2Q1ZjYyNjFlZWMzYzJhZTg2YTU1YjUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-13T11:00:31.406Z"
+    "at": "2026-12-15T11:00:29.735Z"
   }
 }

@@ -24,6 +24,8 @@ sources:
     resource: repo://src/components/site/SiteHeader.tsx
   - id: openwiki-source-940dac82d13ef3427d7d3428
     resource: repo://src/components/theme-picker/picker-ui.ts
+  - id: openwiki-source-9abc13279e8949234f852e95
+    resource: repo://src/components/theme-picker/strings.ts
   - id: openwiki-source-abe877511930df88e446352d
     resource: repo://src/components/theme-picker/ThemePicker.tsx
   - id: openwiki-source-7bbd7fdf5fb5b6cce5ab17b3
@@ -52,10 +54,10 @@ sources:
     resource: repo://tests/unit/theme-picker.test.tsx
   - id: openwiki-source-ca22a46c7864184d49dc01b8
     resource: repo://tests/unit/theme.test.ts
-generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Theme and mode
@@ -114,10 +116,10 @@ The browser-side mode code is split by cost, because the header ships on every p
 
 `ThemePicker` (`src/components/theme-picker/ThemePicker.tsx`) is the header's «Apariencia» control. It is server markup, not an island: a borderless gear button (`.tp-btn`, `aria-haspopup="dialog"`, its accessible name says the current theme and mode) and a hidden popup (`role="dialog"`, id `apariencia`) with two parts:
 
-- a «Modo» row with the current mode's name and the `ModeToggle` switch, which is its own island and stays mounted while the popup is closed, so its animation and the page's diagonal reveal do not change;
+- a «Modo» row with the current mode's name, «Oscuro» or «Claro» (`modeName`; since 2026-12-14 without the egg's name), and the `ModeToggle` switch, which is its own island and stays mounted while the popup is closed, so its animation and the page's diagonal reveal do not change;
 - a «Tema» title and a `role="menu"` row with one `menuitemradio` per free theme, the current one checked and the only one in the Tab order. Each option shows a swatch, the emblem's hat drawn inside a `data-theme`/`data-mode` element so its tokens resolve to that theme in the current mode, and a short name; the accessible name is the full one. All five free themes appear, Ocre last.
 
-`idPrefix` lets the `/sistema` catalog render several without repeating ids. The header renders «Apariencia» for everyone, but signed-in members do not see it: the account menu sits there instead (see [Site header, footer and search](site-shell-and-search.md)).
+`idPrefix` lets the `/sistema` catalog render several without repeating ids. The header renders «Apariencia» for everyone, but signed-in members do not see it: the account menu sits there instead, with its own «Modo» row that reuses `modeName` and `ModeToggle`, while the theme moves to the Perfil tab (see [Site header, footer and search](site-shell-and-search.md)).
 
 The behavior lives in `picker-ui.ts`, which `HeaderIsland` loads with `import()` the first time the gear is clicked or receives Down or Up, so it adds nothing to the initial JavaScript of guide pages:
 
@@ -150,7 +152,7 @@ Styles live in `theme-picker.css`, imported by `site.css`.
 - Click animations (arc, hatch, sparks, pop) are restarted by removing and re-adding classes, and are skipped under reduced motion.
 - The medallion is flat: `--color-surface` with a control border (`--color-muted` at 70 percent over `--color-line`, 3:1 on the header bar), so it is light in light mode and dark in dark mode, with no glow around the eggs or the sparks, which take the theme accents. Its sizes are in rem, and each spark's end offset passes to the CSS in rem as `--dx` and `--dy`, so the switch grows with the root font.
 
-Copy and asset paths live in `src/components/mode-toggle/strings.ts`; styles and keyframes in `mode-toggle.css`.
+Copy and asset paths live in `src/components/mode-toggle/strings.ts`; styles and keyframes in `mode-toggle.css`, which `site.css` imports so the stylesheet every page loads carries it (imported from `ModeToggle`, the lazily loaded account menu would have split it into one more stylesheet).
 
 ## Tests
 

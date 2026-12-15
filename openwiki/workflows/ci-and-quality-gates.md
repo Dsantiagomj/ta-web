@@ -32,16 +32,18 @@ sources:
     resource: repo://scripts/hooks/commit-msg.sh
   - id: openwiki-source-de5a7370ff2798c2513d3fab
     resource: repo://scripts/hooks/gga-review.sh
+  - id: openwiki-source-9c14f95dbdd9ad40456ae276
+    resource: repo://tests/unit/actions-pinned.test.ts
   - id: openwiki-source-df675f234c6de2c1dfaaa1b1
     resource: repo://tests/unit/ci-scope.test.ts
   - id: openwiki-source-d3495e3108db609ea7dcace0
     resource: repo://tests/unit/commit-msg.test.ts
   - id: openwiki-source-ced3a64571b8d5ee005bfe33
     resource: repo://tests/unit/gga-review-hook.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # CI and quality gates
@@ -79,6 +81,8 @@ This hook is the only AI review: CI ran a second copy until 2026-11-13, which fa
 `.github/workflows/ci.yml` runs on every pull request and every push to `main`. A new push to a PR cancels the previous run; runs on `main` are never cancelled. Workflow-level permissions are `contents: read`, and `PAYLOAD_SECRET` is a fixed dummy value.
 
 Each job uses the composite action `.github/actions/setup`: pnpm, Node from `.nvmrc` with `check-latest: true` (the runner image's Node 24 may predate the `engines` floor of 24.22.1) and the pnpm store cache, then `pnpm install --frozen-lockfile`.
+
+Every third-party action in the workflows and composite actions is pinned to a full commit SHA with its version in a comment (`uses: actions/checkout@<sha> # v7.0.1`), because a tag can be moved to other code and `release.yml` holds `RAILWAY_TOKEN`. `tests/unit/actions-pinned.test.ts` fails on any tag or branch reference; `docs/legacy/security.md` (GitHub Actions) describes how to resolve a new tag to its commit when updating an action.
 
 | Job | Name | What it runs |
 |---|---|---|
@@ -123,7 +127,7 @@ The `audit` job reads `pnpm-lock.yaml` only; it does not install anything.
 - `pnpm audit --prod --audit-level high` only adds a warning annotation, so a fresh high advisory does not freeze the repo while it is assessed.
 - Dev-only advisories do not count; they never reach the server.
 
-Transitive security fixes are applied as `overrides` in `pnpm-workspace.yaml` (pnpm 11 ignores the `pnpm` field of `package.json`). Current overrides: `dompurify` (via the admin's Monaco editor), `happy-dom` (via `@lexical/headless`; it is also a direct dev dependency at the same version, because the [Squarespace import](../data/squarespace-import.md) parses untrusted HTML with it), `esbuild` scoped to `@esbuild-kit/core-utils`, and `minimatch@10` scoped to the 10.x line, because ESLint plugins still call minimatch 3 as a function and 11.x no longer allows that. A critical advisory accepted without a fix is listed under `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`; the reasoning for each accepted risk is recorded in `docs/legacy/security.md`, which since 2026-12-07 also holds the member accounts threat model (what is protected, trust boundaries, the rule and task for each threat, where Premium is checked and a review checklist) ahead of its dependency section; since the accounts landed each threat row names the code and the test that cover it, and it adds rows for the unfinished feature's public exposure, a spoofed client IP and the E2E mail outbox. Its accepted list today: `deepmerge` (low, via Payload, no patched version), `glob` 13 (moderate, via the Sentry build plugins), `basic-ftp` (high, dev only, via `@lhci/cli`; only reachable when fetching a PAC file over `ftp://`, which Lighthouse CI against `localhost` never does) and `minimatch` 3 (moderate, dev only, via ESLint plugins). `patchedDependencies` in `pnpm-workspace.yaml` holds the repo's own patches to `payload` and `@payloadcms/ui` 3.92.1; pnpm fails the install when a new version no longer takes a patch.
+Transitive security fixes are applied as `overrides` in `pnpm-workspace.yaml` (pnpm 11 ignores the `pnpm` field of `package.json`). Current overrides: `dompurify` (via the admin's Monaco editor), `happy-dom` (via `@lexical/headless`; it is also a direct dev dependency at the same version, because the [Squarespace import](../data/squarespace-import.md) parses untrusted HTML with it), `esbuild` scoped to `@esbuild-kit/core-utils`, and `minimatch@10` scoped to the 10.x line, because ESLint plugins still call minimatch 3 as a function and 11.x no longer allows that. A critical advisory accepted without a fix is listed under `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`; the reasoning for each accepted risk is recorded in `docs/legacy/security.md`, which since 2026-12-07 also holds the member accounts threat model (what is protected, trust boundaries, the rule and task for each threat, where Premium is checked and a review checklist) ahead of its dependency section; since the accounts landed each threat row names the code and the test that cover it, and it adds rows for the unfinished feature's public exposure, a spoofed client IP, the E2E mail outbox and extra accounts and quota burn (the daily and per-IP sign-up caps, the per-browser limit and account blocks; see [Sign-up limits and account blocks](../members/sign-up-limits-and-blocks.md)). Its accepted list today: `deepmerge` (low, via Payload, no patched version), `glob` 13 (moderate, via the Sentry build plugins), `basic-ftp` (high, dev only, via `@lhci/cli`; only reachable when fetching a PAC file over `ftp://`, which Lighthouse CI against `localhost` never does) and `minimatch` 3 (moderate, dev only, via ESLint plugins). `patchedDependencies` in `pnpm-workspace.yaml` holds the repo's own patches to `payload` and `@payloadcms/ui` 3.92.1; pnpm fails the install when a new version no longer takes a patch.
 
 
 ## Related pages

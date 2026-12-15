@@ -80,10 +80,10 @@ sources:
     resource: repo://tests/unit/checklist-prerequisite-card.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Checklist page
@@ -144,6 +144,8 @@ Every checklist whose steps give Dofus gets a `road`: the steps whose `dofus` fi
 
 A step with a `section` title opens a section of the «Diario» list («Nivel 1 a 20 · Incarnam»), which lasts until the next step with a title (see [Checklist data](checklist-data.md)). `sectionOf` trims the title and intro and ignores a section without a title; `stepSections` groups the steps in order, and steps before the first section (or all of them, in a checklist without sections) go in one group without a title. `StepRows` renders each titled group as a `<section class="ck-tramo">` with an `<h3>`, its optional intro and its own `<ol>` labelled by the heading; an untitled group is the usual `ck-rows` list. Step numbers run through the whole checklist, not per section.
 
+In the list, each step row (`StepRow`) shows the step's label and zone and, under them on one line of text (`ClosesLine`), where it closes and what it closes: «Se cierra en el 94 · cierra el 82», or «cierra 72, 73, 85 y 86» for several steps (`closesAll`). These used to be one pill each, and four pills outweighed the step's name.
+
 Only typography separates sections, with no bars or chips. A step's search text includes the title of the section it falls in, so searching a section's title finds its steps; a section whose steps the filter or the search all hide is hidden with its title (`.ck-tramo:not(:has(.ck-row:not([hidden])))`).
 
 ### A step
@@ -153,7 +155,7 @@ Each step (`StepDetail`) shows:
 - a banner header with the step number, its zone, the figure and the step icon, and its label (the achievement it quotes, in straight quotes as in the ported checklists or in «» as in the progression checklist, or else its first sentence);
 - Torre's text as segments, with the red «detente aquí», the green «aquí se resuelve» and the callouts. Every name quoted in any segment («…» or "…") that is a quest or an achievement, by its game name or Torre's corrected one, is a mention (`src/lib/checklists/mentions.ts`): `readMentions` finds the quests and achievements with that name, skipping what Torre hid, and for each kind the slug of its published guide or achievement page, or none when there is no page or several with that name have different ones. `mentionParts` cuts the text, and `Mention` (`ChecklistParts.tsx`) renders the quest or achievement icon glued to the opening quote, the name linked when it has a page, and the type for screen readers unless the text already says it right before («Logro «…»», «la misión «…»»). A quoted name the read did not resolve to a page (no quest or achievement with that name, or one without a published guide) falls back to the published page with that exact title (`titlePage`, through the page's `titles`, never the checklist itself; see [Published-title links](../frontend/title-links.md)); when that page is neither a quest guide nor an achievement page (a Dofus guide, another checklist) the mention is kind `page` and renders only the linked name, without an icon. A segment that links a quest guide (`guide`, for a Torre quest that is not in DofusDB) skips the mention search: `guideParts` in the same file turns its text into one quest mention linking the guide, without the leading «Misión:» and the final period. `readChecklist` reads those guides' slugs separately (`readSegmentGuides`) as a visitor, also in the preview, and `withSegmentGuides` replaces each segment's link with the slug only when a visitor can see the guide, so an unpublished guide leaves the text unlinked. The achievements a step lists still link their quoted names;
 - tags that link related steps: «se cierra en el N» (the step that closes this one), «cierra el N», «avanza el N» and «se retoma en el N»;
-- its quests, each linked to its published guide, which opens in a new tab so the checklist stays on its step. A generic row shows its label and how many quests satisfy it (`anyOf`);
+- its quests, each linked to its published guide, which opens in a new tab so the checklist stays on its step. A generic row shows its label and how many quests satisfy it (`anyOf`). Each quest row is a grid with fixed columns (mark, name, level, the guide link and the checkbox); a quest without a checkbox («Solo tomarla») keeps the checkbox column, so levels and links line up down the list. Torre's note for a quest goes on its own line under the kind (`ck-q__note`) instead of being appended to it;
 - for every quest a step stops in, the route (`Route`): the quest's objectives as text, with Torre's line placed before the objective where it stops. `routeLines` follows the old checklist: without a green segment each stop is where to stop (red); with one, the red is where the quest resumes and the line is the green text (or `resumeLine`), except when another step closes this one and the green leaves no stop of its own. A stop after a green segment and a `later` stop stay red. Child quests of the same step that start inside the quest show at the objective where they start;
 - the note, the «Necesitarás» rows grouped by category and sub-group (with their alternatives, «Pandaburg o Pandapils»), and the bosses.
 

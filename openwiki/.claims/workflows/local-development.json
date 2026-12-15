@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9d3b33c4ad83f744c793fd718bec2416b0e95fb8d3967b220590c770e7fa6302",
+  "pageVersion": "sha256:7bf172189a5cec9893b025007a6f466ee393fd48aaf3ee68d9990f4a7c74660f",
   "claims": [
     {
       "id": "claim_b918f6d1cc124cf385437a508e649e6b",
@@ -57,12 +57,12 @@
       "statement": ".env.example documents that an empty DATABASE_URL uses the embedded database, PAYLOAD_SECRET is mandatory, NEXT_PUBLIC_SITE_URL is required in production, and media goes to ./media without the four S3 variables.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L100-L105",
+          "resource": "repo://.env.example#L116-L121",
           "version": "repo-lines-v1:sha256:31387781904b03c2a6877c38bb44b63c89b181fad95a0a8ca0f14843a1ebb885:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjc2MjEyOWE0ZGMzYWVkNGZjYmUxZWU4MDhkNTE0NWUyOWU3ZDBjNWMzMGU2NDg0NzAyZGQwZDI1OTBmYmZiZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY5NzY1OTBhMGUwMjNmZWQ2Y2VlNmVmZTYzYTEzYTE4MTc0MjdmOGU2ODk2Yjc0NWE5ZTNlMzllM2ZiMWJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzc0OWQ4NGZmZWQ1NDg5YzdlZjNjZDhkZDQ1NWUxZmIwMDA3MjlkOTUxZGU1MTIxYmVjY2ZhMWU1ZTBiMjQwYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzVkMTQyMmVjZWQyOWYwMTFlNDA5YWI0NDdlYmFhODQ4NDRlNTRiYzg3N2JkNjhmOGYzZjkyMTNjOThkMzUwMiJ9"
         },
         {
           "resource": "repo://.env.example#L4-L17",
-          "version": "repo-lines-v1:sha256:e06b03aea6c885ce1f4f17f67e9159d2555fdf46aeab18539b8d66cbf4ce7d36:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkNjAwYWNmZTE3ZGE3MDFjNzAyNGIyOTBkMmUyOGY1YjQ4ZWZmNzZhODdmODdlMTFkNWFmOGEzM2Y1ZTAzNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiZWVkMzdlN2QzMDgxZmI4NDM5MzdmNjc2ZGEwZWM4MzU3YTg1ZmYyZjEwZjIwOGNlNmRkYjNjMmE4N2RmODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwZGUwMDU4YzI4YTAxNDY2N2JlNTI2OTA0NzEwMzJlNWYyOTk0ZWYxNWJlYjQxY2ViNzg5OTg3OWFjYTRhYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmMzMzMDdmNDFmM2FkZjk5MGUwMzAwYThhYzA5ZWI0M2YzYjU2ZmI4OGE1NTc2ZDY1YTIyY2VhNzNmYTBlOTYifQ"
+          "version": "repo-lines-v1:sha256:e06b03aea6c885ce1f4f17f67e9159d2555fdf46aeab18539b8d66cbf4ce7d36:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkNjAwYWNmZTE3ZGE3MDFjNzAyNGIyOTBkMmUyOGY1YjQ4ZWZmNzZhODdmODdlMTFkNWFmOGEzM2Y1ZTAzNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiZWVkMzdlN2QzMDgxZmI4NDM5MzdmNjc2ZGEwZWM4MzU3YTg1ZmYyZjEwZjIwOGNlNmRkYjNjMmE4N2RmODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwZGUwMDU4YzI4YTAxNDY2N2JlNTI2OTA0NzEwMzJlNWYyOTk0ZWYxNWJlYjQxY2ViNzg5OTg3OWFjYTRhYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkZmRhODIyNTMzMjQ1OWQyNDc1ZjQxN2I0OWQyYWU2YjIyZDRiZmQ5MzU5OThjZjU3ODM4MDhiMzUwYzgwN2UifQ"
         }
       ]
     },
@@ -119,8 +119,8 @@
       "statement": "A full pnpm data:refresh run brings about 2,000 quests, the whole monster catalog of about 5,000 and the whole item catalog of about 21,500 items.",
       "evidence": [
         {
-          "resource": "repo://README.md#L101-L101",
-          "version": "repo-lines-v1:sha256:52c0aecf7d7632f0799c05c6fb7e0055bbb3d9524231a62e3275aabc13554148:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTJjMGFlY2Y3ZDc2MzJmMDc5OWMwNWM2ZmI3ZTAwNTViYmIzZDk1MjQyMzFhNjJlMzI3NWFhYmMxMzU1NDE0OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTJjMGFlY2Y3ZDc2MzJmMDc5OWMwNWM2ZmI3ZTAwNTViYmIzZDk1MjQyMzFhNjJlMzI3NWFhYmMxMzU1NDE0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTU1MzVjNDIzZDUyNGU4NDdjMDMxOTU1YzRmODIxZDk2N2UyZWU5YjMwMWNkYjE3MzE3ODdkYTdiYjNlY2FmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTA5MDI0ZjZmZTQyZjY1YTQ1ZTUyOTQzOWEzZGU5MjAwYTE4YzgzNmE2MTc1NDY5OTc3ZjFlMDUzOTMwMGFhYiJ9"
+          "resource": "repo://README.md#L102-L102",
+          "version": "repo-lines-v1:sha256:1179c5ea01c7e5f4193edbb13f395e4ca89bde471826860b2c863d54a8ee547f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTE3OWM1ZWEwMWM3ZTVmNDE5M2VkYmIxM2YzOTVlNGNhODliZGU0NzE4MjY4NjBiMmM4NjNkNTRhOGVlNTQ3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTE3OWM1ZWEwMWM3ZTVmNDE5M2VkYmIxM2YzOTVlNGNhODliZGU0NzE4MjY4NjBiMmM4NjNkNTRhOGVlNTQ3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGUxZmM3N2ZmYTkwNWZkYTc4ZGIxMDVhMmYyYTMxZmNlMmM1ODI1ODA0Y2FiMTg1NzY3MmNkMDY4NTUwZGRiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTcyMzdlZTRkNTUzYTdjNmY0NzgyOTRhMWE4NzdhZGQ2Mjc4NTk3MzVjNjBlOTU3NDZhOGE5N2M1ZjdkMWRhOCJ9"
         }
       ]
     },
@@ -189,7 +189,7 @@
           "version": "repo-lines-v1:sha256:01cee89c1c1b2c5187b8cc911555d7b46d7967744403f553e2f6f3a48166be67:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFjZWU4OWMxYzFiMmM1MTg3YjhjYzkxMTU1NWQ3YjQ2ZDc5Njc3NDQ0MDNmNTUzZTJmNmYzYTQ4MTY2YmU2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFjZWU4OWMxYzFiMmM1MTg3YjhjYzkxMTU1NWQ3YjQ2ZDc5Njc3NDQ0MDNmNTUzZTJmNmYzYTQ4MTY2YmU2NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWY4ODc0MDI2YjBhOGJiNDgxYWU2NDk3ZjhkZDY3NzBlY2QxYzQ2YWZmMTUxMGNjNTcxZDRmNTA0MTI4OWU5YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGUwYWE4ZmRlNzM2OTJlYzkzMGI3ZmI4YTVlYzg4YjE2NzY2M2U2ZjJiYmQ5MjJiOTg4MDNhNWMwN2I5ZmNhZCJ9"
         },
         {
-          "resource": "repo://AGENTS.md#L294-L295",
+          "resource": "repo://AGENTS.md#L337-L338",
           "version": "repo-lines-v1:sha256:0688727ad8d564089f76076610e56e14cb35faffbcd0e1a98e12db8b890b6069:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdjYzc2M2NkZDEzMzEwYzVjMmQ5MGNmMzQzOWI1YzBlNmQyMGMzMDAzNWVlZDc1ZjExZDBiYjc3Yjg1YjI0YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDMxOTg5MDExY2EzZDU2NDc0ZjdlZTQ0N2FjMjI5ZDAzOWQxMGI5MTc2MTk1Njg5YTMyNWUwNzEwNDhiNzY2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzVmYjU4NjE0ZTkzOWY3YzYwYTlhMGYxNzA5OGJiZGUxNzM0NjQxMGQxN2U4YjcwZWU5N2I3NzY4NzRiMTFiNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGY0NDlmODExMzUzY2YxYjk0Mjk4MzJlOTIyZDlhNGZkYTA4ODg0N2VhNDhjNzhkN2EyYmM4NzMzZWY5MWQzNyJ9"
         }
       ]
@@ -223,12 +223,12 @@
       "statement": "With APP_ENV=dev every response carries X-Robots-Tag noindex, nofollow and robots.txt disallows crawling.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L95-L98",
+          "resource": "repo://.env.example#L111-L114",
           "version": "repo-lines-v1:sha256:10b576fe42bc3538b0649cd13cb9ef1b39c28420e64054c0a97e6ecf0e7fd97e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFlZWY4OTMzZjczNGU3YTU0OTlmOTU5NmY3Njg1MTAyMWRjYmI2OTI2YjZmNWE2ZDkyYWM1MDk3M2I1YmI1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ZkOGRhYjk5MDY5YjJjZDFiN2U4MTQ0ZDc1M2E1NmVkY2RhNTU0Nzk3YmU1MDJkMDc4ODQ4MzQ5MTNlNTQ4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTVmMGNhYjBmYjBmMjI2OTZhOGVhZTYwZDVhYTkxY2I5NmU1NDhhZGNiODNkOGQ5Nzg4ZDdlZDYxYWMyZTM5YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmJkMWM0N2U4OGJlNmExMjFkNWQ2MjY2MmJlYzJjNGNjNWZmNDZlM2ZhNzk4MzhmODI0ZDhkYjk3NmQyYmM2YyJ9"
         },
         {
-          "resource": "repo://src/proxy.ts#L39-L47",
-          "version": "repo-lines-v1:sha256:a341dd2ec6512efca91a6bd782ec9a841f2875da28252c94a04acd5fa83c9172:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQzNjhkNjFkMmZhNWM5NWI4MDFiN2EwZmNlYTJjMWU2ODUxYTIwNmMyZjY5ZWVkYTk3YWU5MTNjZDEwY2JmNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzg1NWNhNzY4YzBiN2I4YjdhZjgxMTNkMzVhNjgxZmQ4OTU4N2M4YjkzZmU1MmZkYjVhZTlhYTE4ZDkzMjhkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGNhMTQ3NTJjODg3ZjE2NWVmNmUwYjdkODY4OTFlZDBkOTYwYzYyOTYyOTQ0YWY4Y2RiNzcwNjRlNjUwMWEwYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzk2ZDIwN2ZkODVlZGNhZjJkZmFjZGEwYjVjOTVjYzI2YjA0MWJiNjdmMmNlNjgwODAwNTY5YmNjZTg5MzFkOSJ9"
+          "resource": "repo://src/proxy.ts#L54-L66",
+          "version": "repo-lines-v1:sha256:4ebd145f73bc042003b4cbf8632dea529ff595ee4d89ccf539bbe3101d2bd75c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MzY4ZDYxZDJmYTVjOTViODAxYjdhMGZjZWEyYzFlNjg1MWEyMDZjMmY2OWVlZGE5N2FlOTEzY2QxMGNiZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjYTE0NzUyYzg4N2YxNjVlZjZlMGI3ZDg2ODkxZWQwZDk2MGM2Mjk2Mjk0NGFmOGNkYjc3MDY0ZTY1MDFhMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0ZGU1Mzg3Yzk5ZDZiZmQwYjMzZDg3N2ZlNGY0MmVlZjI4NGVkZDE4MzZkYjAzNzg1ZTRkOWUwZGY2YWQxNjYifQ"
         }
       ]
     },
@@ -299,8 +299,8 @@
       "statement": "pnpm data:dungeon-notes prints only the dungeon report, without DofusDB downloads or writes, and can run against dev through railway run.",
       "evidence": [
         {
-          "resource": "repo://README.md#L102-L102",
-          "version": "repo-lines-v1:sha256:2247b08e885be7e79a55605dcb875235550d0e2722211f9956772e01c0cb4ab6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjI0N2IwOGU4ODViZTdlNzlhNTU2MDVkY2I4NzUyMzU1NTBkMGUyNzIyMjExZjk5NTY3NzJlMDFjMGNiNGFiNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjI0N2IwOGU4ODViZTdlNzlhNTU2MDVkY2I4NzUyMzU1NTBkMGUyNzIyMjExZjk5NTY3NzJlMDFjMGNiNGFiNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWQxZjllNmM3NGM0M2Y3ODkzM2E1ZDkwM2ZjN2NlZDVkZjI0YTQyMWZjMmZkZWQ4ZTQxZWM3MDZhYjE1NTE5YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzExODMxNjY3MGU4NTIzZjBhY2IzZDkyZjdkMDQ4ZDkxMDM4ZDhkNzZkZGFkNjkyMGZkZWI5OTQzMzJkODIzMyJ9"
+          "resource": "repo://README.md#L103-L103",
+          "version": "repo-lines-v1:sha256:08c4175f80d5afec1f983179b9497ac98cbcd0804b92a28e23b5fe8ee9c637cb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDhjNDE3NWY4MGQ1YWZlYzFmOTgzMTc5Yjk0OTdhYzk4Y2JjZDA4MDRiOTJhMjhlMjNiNWZlOGVlOWM2MzdjYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDhjNDE3NWY4MGQ1YWZlYzFmOTgzMTc5Yjk0OTdhYzk4Y2JjZDA4MDRiOTJhMjhlMjNiNWZlOGVlOWM2MzdjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTY5ZjJjMmZjMWUxMWQ5Y2I0OWZiMTgyMTJkNTM0ODgyNDBmNTU2YzdlMDExNzc3YWE4ODU0OWNlZTQwYjhlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWY5MGQxN2ZkYWE0MDQzZTI1NGY0YzE5M2IzYzkwNTVlMjRjMGFmM2QxMDYwNzg2N2E1MGZiZTYyZjc4NWZiNSJ9"
         },
         {
           "resource": "repo://package.json#L31-L31",
@@ -411,7 +411,7 @@
       "statement": "MEDIA_STATIC_DIR picks another upload folder than ./media without R2, and the E2E and Lighthouse CI servers use media/test/<database>, one folder per test database.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L112-L114",
+          "resource": "repo://.env.example#L128-L130",
           "version": "repo-lines-v1:sha256:9a4420c7b6acc9336340f08fc5a47a76ade1faddff3fc3a407241d8bb7d566f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWEyNjdmNGQxOGJiMjQ1NGI3MzdmZTc1MTkxZjk2N2JjNjRmMTBmMDk3ZjgyYTIzZmE2MDAzZWY1ZmRjOTBjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTI5NDQ5MDcyOWNlNjgyMGEyN2U3YTkyYjdkMjdiZTZlZmI1NTcwMzM0OGE4YmJiNDUyMjBiYTZmYzg4OTU5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDc4NDhhNTljNjU1MjlmZTJlMjg3Y2U4ODljNTRhMzk0YzlkYjdmYjNjNzk0ZjRiNGExNGRmYzIxMjc0Y2RkYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTUwMjRlYjgzZjlhYTljOWVjYjJlOTZkYjhhMTc5MTM0NGVlZTA0ZmNjM2U0NzhjNzEwMzI2OGM2NGNmMGY1MCJ9"
         }
       ]
@@ -421,8 +421,8 @@
       "statement": ".env.example documents TWITCH_LIVE_URL, where off never asks the live worker, and UMAMI_HOST with UMAMI_WEBSITE_ID, which turn analytics on only together and never in the dev environment.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L116-L133",
-          "version": "repo-lines-v1:sha256:e6c49418018eb31ef786b469c4a3acf45f488ab870b99ecd151c2b60dcdc8b96:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmM2FlZTBiMzI4NTRhOGJlYzE2NGM5NGE3NGI1MDM0ZmFmZGQxYjJiMGU2YWUxNmU3OGM3Y2QyZjVhNDQ5YTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwNjQ2YzkxODM5M2E3MmFlMTA5OTllNTQ4NjhmYjZkY2FiOTFmNDMyOGQxNWFhOTIxYjIyODczM2VjYWNmN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwMzVhNTIwMmIxYTViZGIwZjY2ODIyZDgxYmIwZWUyNDliMjA0ZjVkMTJhMTQ5OTkzYTFkOWI5ZjAzZGM5MzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmMzYzNTczYTRmZmM2OTVkOGMwYzRhNjllYzBhZDk0Mzg2MTllZWFjNmM2ZjVjZmYzMWRlNGY3MDlkOTAyNmEifQ"
+          "resource": "repo://.env.example#L132-L149",
+          "version": "repo-lines-v1:sha256:e6c49418018eb31ef786b469c4a3acf45f488ab870b99ecd151c2b60dcdc8b96:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmM2FlZTBiMzI4NTRhOGJlYzE2NGM5NGE3NGI1MDM0ZmFmZGQxYjJiMGU2YWUxNmU3OGM3Y2QyZjVhNDQ5YTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwNjQ2YzkxODM5M2E3MmFlMTA5OTllNTQ4NjhmYjZkY2FiOTFmNDMyOGQxNWFhOTIxYjIyODczM2VjYWNmN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwMzVhNTIwMmIxYTViZGIwZjY2ODIyZDgxYmIwZWUyNDliMjA0ZjVkMTJhMTQ5OTkzYTFkOWI5ZjAzZGM5MzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1OGMzYjMxYzZkMDAxYzkxYmExODg0ZmFhYThlMWY3MThlYTQwZTc5NmI0MWMxMWJjYTgyMzY5ZjA4YTI4N2EifQ"
         }
       ]
     },
@@ -431,7 +431,7 @@
       "statement": "LHCI_PORT, read only from the process environment, changes the port pnpm test:lhci measures from the default 3110.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L154-L155",
+          "resource": "repo://.env.example#L182-L183",
           "version": "repo-lines-v1:sha256:f9047bcc9f910b2ef6edecee3cacf12a69f23f6d5b4b65a60ced5d060a45a11a:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTI3ZDA5NWFkYzdhMjM2NGYxZGUwYzliMjk1NjU0NWU3Nzk0YjRkYmI3NTc5NWFmMGI3MDgzM2U5MTA5YTk4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDM2MGNlMzhhNWY0MDY2YTJjM2U2MmNjYjYyMDQ0MTMyMmUwNzIyYzIxZWVjYjc0ZGE4NDVjOGE5ZTUxM2M2NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWY2OTUzOTliYzk2NjI0NDI5YTdlNDY3MGM2NTAwMmRkZDU2YTEwZWQ5OGYyZDVjNmRhMzFkYWQ5NDRkYTM4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2Y3NjU0NGFlYjk0YjUxY2M5ZDIxYWJlYTEyY2ZjMjk5ZWMzN2ExOGU4OTY0YmM4YjY1Njg3YTUzMzlkZjIxMyJ9"
         },
         {
@@ -493,8 +493,8 @@
       "statement": ".env.example lists E2E_ANALYTICS_PORT, the port of the second pnpm test:e2e server with Umami on, defaulting to E2E_PORT + 2.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L135-L146",
-          "version": "repo-lines-v1:sha256:0808fda5989b32b122745236b11049d4edb4fc6b31497fd2dd535e616f02c018:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzOTg1OWYxNzE4MjI4NTZiNGRlN2IxMDUzOGM1ZTE4MWE5MjFiN2YxODAyYjcyODRjOTBiN2U0Mzk5Zjg1NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzZDkyOTQ2YmU4ZjE4YTAyNzk4YzE5MjI4YzBhYmZmMjYyNjk5ZDM5YTU3YjU1Y2U3OGUzNjgzNzBiNTk5OTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2Y2RlNTAyMDIwODg4ZGNmZTdjNzFlYzJiMDAyZWM2MDU2ZTVjZTZmZGU1NjM3NDM3YWQ5NGE2YWE4NTllZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyMDkzZWNmMjI2YWZmY2JmNTY2ZDM3MWMxZGQ5MzdiZjFlNmI5ZWJhZThlMzNjYWNlYzliMGEyMTc2YmY4NjkifQ"
+          "resource": "repo://.env.example#L163-L174",
+          "version": "repo-lines-v1:sha256:0808fda5989b32b122745236b11049d4edb4fc6b31497fd2dd535e616f02c018:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzOTg1OWYxNzE4MjI4NTZiNGRlN2IxMDUzOGM1ZTE4MWE5MjFiN2YxODAyYjcyODRjOTBiN2U0Mzk5Zjg1NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzZDkyOTQ2YmU4ZjE4YTAyNzk4YzE5MjI4YzBhYmZmMjYyNjk5ZDM5YTU3YjU1Y2U3OGUzNjgzNzBiNTk5OTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmNGViMmRjM2EwYjBmNWY5ZmU4NjMxNTk2NWY2YzI1NDc3ZTQwMzhkYzRiOTJjZmU4ODM4MjE0MDVmOTVhNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyMDkzZWNmMjI2YWZmY2JmNTY2ZDM3MWMxZGQ5MzdiZjFlNmI5ZWJhZThlMzNjYWNlYzliMGEyMTc2YmY4NjkifQ"
         }
       ]
     },
@@ -592,11 +592,11 @@
     },
     {
       "id": "claim_aaaf97e568d546358e40bcb08da855bc",
-      "statement": ".env.example documents SMOKE_CF_ACCESS_CLIENT_ID and SMOKE_CF_ACCESS_CLIENT_SECRET, the Cloudflare Access service token for the production /admin smoke, read from the process environment and set together or not at all.",
+      "statement": ".env.example documents SMOKE_CF_ACCESS_CLIENT_ID and SMOKE_CF_ACCESS_CLIENT_SECRET, the Cloudflare Access service token for the production /admin smoke, read from the process environment and set together or not at all, and SMOKE_PANEL_URL, the panel's own origin, the only one the token is sent to when set.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L157-L164",
-          "version": "repo-lines-v1:sha256:184bb69339aef529a69f4c83afc9fef8c56e4ccdf70046c52b963d16b0ce6267:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYzNzIxMDUxYjc2MTQ5MWViZmVlNWE5ZmFjMjc2ZjlhNGJlN2E1YmJjZTk3NjhjMjAzM2I5MGIxMGMzYzZkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc1ZDAxYWFmNDU2MWQ1ZmYyNjI5N2JmNGEzYWY5OWNhNDBjNzIwNTRjMWFlYTU1NWUwNWEwYjRmODI3ZTlkNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjAxMmNlZTZlNzRhNGQ2NmVhYTFhMTU4YmI4MzVkMWUzMDQxNTM0Y2NiNTI4Y2MzNmFlOGZmNWQ2YzYyZmY2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmUzNTk1M2M5MmNmOGEyMzNiZTRhY2ZjZTgwMmI1OWFhYzRiZGJmYzViOTA0Y2Q3MDU0NGVmNmQ4NjRkNmJiMyJ9"
+          "resource": "repo://.env.example#L185-L195",
+          "version": "repo-lines-v1:sha256:b9aac788e680140f52d122615481b246e13b941909fae60328b7f9061617993c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MzcyMTA1MWI3NjE0OTFlYmZlZTVhOWZhYzI3NmY5YTRiZTdhNWJiY2U5NzY4YzIwMzNiOTBiMTBjM2M2ZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3NWQwMWFhZjQ1NjFkNWZmMjYyOTdiZjRhM2FmOTljYTQwYzcyMDU0YzFhZWE1NTVlMDVhMGI0ZjgyN2U5ZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwMTJjZWU2ZTc0YTRkNjZlYWExYTE1OGJiODM1ZDFlMzA0MTUzNGNjYjUyOGNjMzZhZThmZjVkNmM2MmZmNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlMzU5NTNjOTJjZjhhMjMzYmU0YWNmY2U4MDJiNTlhYWM0YmRiZmM1YjkwNGNkNzA1NDRlZjZkODY0ZDZiYjMifQ"
         }
       ]
     },
@@ -605,11 +605,11 @@
       "statement": "The origins of MEDIA_BASE_URL and UMAMI_HOST enter the Content-Security-Policy's img-src and connect-src.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L108-L111",
+          "resource": "repo://.env.example#L124-L127",
           "version": "repo-lines-v1:sha256:8a9504964e0d138b3a5726b755c29622685c5dc054c1cf7b6d622a40c20b7a9c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmFmMWRiYjFiNDRkNDIxOWQxMGJlYTUwMDYyODI1MjYwOWNmMjhjMGNmNGM5YTYxZmEyZWVlZmIxOTM5Mzk1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGFmMzIzYWNlZGVlMTY3MDg3ZWM0NGZkMTc1ZDYwMWM0NDZmZTQ4MjA4Y2EzZTg5NDI1OWE2NmE3NWMzOTNjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWRkY2M3NGNiM2NkNWFlODVmYjVlYjg2ZWE4NjUwMTY2ODcwNDI1ODc5OTJkMjI2NTkxMzQ4NGM3MGY5OWE4MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWE0NDIwYzdiNmFjYzkzMzYzNDBmMDhmYzVhNDdhNzZhZGUxZmFkZGZmM2ZjM2E0MDcyNDFkOGJiN2Q1NjZmMSJ9"
         },
         {
-          "resource": "repo://.env.example#L129-L131",
+          "resource": "repo://.env.example#L145-L147",
           "version": "repo-lines-v1:sha256:b9acc614f8e61b668099b46cd86adc581d3f895796562163371b69ebb1624757:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTFiOTlkNTNhZWEyOGJkNGM0NzFmNzdjOTM0YzFkNDMyMDRlYWE4ZjlmODA4ZTU5N2Y5NmRhMjVkMGUwZTI3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjIxMDA5OTQ3NGFiZDUxMTczMmNkMzU1OGViNzg3ZTAyZmE3MmNhZTc5NDg2N2NmZWNjZGEwYjgwNmNmYTYyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2QzMTRiN2YyY2RiYjAzNDkyNGY2Yjc3YTllMWZkNzY2NWUyMzIxZGNlMzkxM2I3Y2RlZWQ3NzZkYThlNjhiMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODZjZGU1MDIwMjA4ODhkY2ZlN2M3MWVjMmIwMDJlYzYwNTZlNWNlNmZkZTU2Mzc0MzdhZDk0YTZhYTg1OWVmYSJ9"
         }
       ]
@@ -619,8 +619,8 @@
       "statement": ".env.example documents the member account variables: MEMBERS_ENABLED turns /api/auth, /api/me and /api/progress on only when it is 1, MEMBERS_BETA_EMAILS limits accounts to a list, MEMBERS_BETA turns the closed beta on with the panel's testers, NEXT_PUBLIC_TURNSTILE_SITE_KEY is the widget's public key, and BETTER_AUTH_SECRET, TURNSTILE_SECRET_KEY and EDGE_SECRET are required in production.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L19-L58",
-          "version": "repo-lines-v1:sha256:f0e9919d0522e26f92b4d2d4c05beccf06dfdac0a8413a25cccff8cef9528618:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNGZlNGJiM2IzZGE4ZGI4ZTIwYTg0OGJmNGMxMTA1ZTBkMDUxYjVhNmQ0NzI2ZGUxMTI4NzQzNzJlYjVmYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZGZmYTg0NzUwOTAyNzIwZTk5ODQ2ZTBkYWFmZmEzMTVkNDU4YjUzNzMxZDdlMDFlZTcxMzZiMGZlNWMyMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyZmY1YjczOTg4MDQxNmRiZWZjNzE1ZTRiNGI2ZTk3YTUwMWNiZWU2M2RlYjQ2YTI3Njc4NmY4NjA0MmNjZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjYjNlMjVlNTM5NjM2N2Y4NzQ2NGEzZjc0OWVhNDRjNTg4N2RhY2E4NWYyZmQ5ZjIzZTNmNGYzODQ3OWFjYmMifQ"
+          "resource": "repo://.env.example#L25-L74",
+          "version": "repo-lines-v1:sha256:795d08951a3c783d0af69aa4b6bbdacb9658ef8f698f1bf303865b87b07f882d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNGZlNGJiM2IzZGE4ZGI4ZTIwYTg0OGJmNGMxMTA1ZTBkMDUxYjVhNmQ0NzI2ZGUxMTI4NzQzNzJlYjVmYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZGZmYTg0NzUwOTAyNzIwZTk5ODQ2ZTBkYWFmZmEzMTVkNDU4YjUzNzMxZDdlMDFlZTcxMzZiMGZlNWMyMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNDE5NjQxMmQ4NTM5ZDQwZDE0NmJlZjY5MDE1YzM2OTJjYmEyYjU3YzZlMjg0MGU5ZDNkMjk4YjYyYWE3YzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjYjNlMjVlNTM5NjM2N2Y4NzQ2NGEzZjc0OWVhNDRjNTg4N2RhY2E4NWYyZmQ5ZjIzZTNmNGYzODQ3OWFjYmMifQ"
         }
       ]
     },
@@ -629,7 +629,7 @@
       "statement": ".env.example documents RESEND_API_KEY and MEMBER_EMAIL_FROM for member mail, RESEND_WEBHOOK_SECRET for the bounce webhook, the E2E-only MEMBER_EMAIL_OUTBOX and E2E_OUTBOX_ALLOWED, and BILLING_PROVIDER with the Polar and Paddle secrets, billing staying off while BILLING_PROVIDER is empty.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L60-L93",
+          "resource": "repo://.env.example#L76-L109",
           "version": "repo-lines-v1:sha256:6697603ac2500c312bdc1a8be50b3cb861bf7bca95dc9d977085dfaa073d522c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5OTVjZTEwZGRkMDg1YmIxOTYxODQxY2ExNmM4MWNmNDI3NTdjZGFmMjAxZGNmMzQ4MTNmZWE3MWI1MDhmZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNTRmZDcxNDEyNGQ3NTc4YzY3ZjU3NWMxM2ZhMmU5ZGRlOTViZjM2OGY2YTk4NTZiZTI1YTIwYTVlMjJlZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhODZhNGRkNTEzZmUyMmJmNWRlZDI2MTQ4NDIxYTI3NmE5MjgzMzA0NmRhMGQzZmU3M2MwZGI2YjM3NTQwMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyNWNjODAzZDg4ODQ2NjVkMjk1NGNmY2UyYjI3NzdjYmFhMzc0NjJlYzVhYjE0YWE2Nzg2MzY1ZmUxMGFmMzUifQ"
         }
       ]
@@ -639,7 +639,7 @@
       "statement": "Google and Discord sign-in each turn on only when both of their client variables are set.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L34-L39",
+          "resource": "repo://.env.example#L47-L52",
           "version": "repo-lines-v1:sha256:243000e584c94c7024f708b6e94dda1374c69af4bc6e2ced065fed858d790542:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzk1ZGY0YjJjMjFlYjhjNDNmNjE3Mzk5NjIyYTVjNWExMzI0YjM2MDY0MmVjNTU2NGMyYzJhMzA1MDAyZDdiOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODE5YTA4NDE3MGQ4ODVlNDA2ZjQwMjI3NjFjOTZkMzc5Njc1MTQxMWRkZmE4NDE0MmYyM2UyODNjN2ZhNDBmZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTg3OWQ0ZTk5MWI5ZmFhZWE2NWFjMWNiYWMwZmY0ODBjYjUwZjNkYWVhYjU3ZmEwZjIyODE2NTU4ZWQyZjUxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjRiNTVhMTY5N2QyNjdkMzYwMzhiZTliNGNiNjQ5YjQ2ODc1NGRhMDE2MDJmN2ZlOGQ0Njc1OTY4Y2E3YWVkZiJ9"
         },
         {
@@ -647,10 +647,38 @@
           "version": "repo-lines-v1:sha256:69fb2bc4f1d2178b3700a58fdbaac67b848b8e74c40b293b4447fbcd37e5c058:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MDFhZDBjNmJmZTE3MzljNzc3M2U4ZTUyNDZjMmM2MmYwZDIyZmQ4ZGRiMGE4OWUyNTc0YTBiZGE5OTg2NDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3ZGQ3MTFhYzY0ZDJjYjc3MzdkM2JmNGExN2IyNzk3NmVhNDcxN2M0ZDU5YmIwZjIxMDA1YmM3M2FjNmMyYjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNjdiYWE3M2I1YTEwOWI4NWZiZmZhMTgyYjIxYjE2ZjJhNzQyMmM4NWQyMGNiZmU0NTY3NDIwM2JhMzk5ZmIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_2c9ae7eae67a46a68652a04506253839",
+      "statement": ".env.example documents MEMBERS_EMAIL_SIGNUPS_PER_DAY (default 50, 0 closes email sign-up), MEMBERS_EMAIL_SIGNUPS_PER_IP_PER_DAY (default 10) and MEMBERS_SIGNUPS_PER_DEVICE (default 3 per browser in 30 days).",
+      "evidence": [
+        {
+          "resource": "repo://.env.example#L36-L42",
+          "version": "repo-lines-v1:sha256:180fcb8a619f3cbb3543f6423e5b84cfce8be2a781583dfbac9ee0841d560e63:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTE3YzdkYzVlZTZjZDk4YTFmYWMwNzUzZmM5MDc3ZTAwNDM2N2I3YWI5MGRlNjRjMzM1YTM1ZTU4YjY3Yzk1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWJkZWUzOTM5NDZlZjZkNTE0NzViZmNkZWUwOTJmMWEyYTFjNmQ0N2QzZDdkNzk3ZDAxMmM2MjYyNmRhYjQ4YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDBhNzBlNzdjZjA0OTYwNjllZDFjNzBkYzhiN2U0ZGFjYzg2YTVmMTI0MWNjZjBlZjc3MjYwMmYzZGY2YWRlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTQ5NTJmYjhlNDRhNjI1ZDkxOWUyZGRlYWZjOTc2NjBjMmQyODUyZmMzMmEyZTAxNmQ0MTliY2Q5NjYyMjllZSJ9"
+        },
+        {
+          "resource": "repo://.env.example#L67-L69",
+          "version": "repo-lines-v1:sha256:f6a0769564ed8c6332da0526d7eb3926bde7ad79c8360dea3fd4b17f6b0f6090:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmMyY2MwOWYyMmM0NjI5ZTg1Y2JmMjgxY2I5MmUwZTlkODc1MTBiNjk0MmFmZThlYzgwZmYzMjYyMjRhOWZlYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM5ODEzZWRiZjgxYmY3YmY1NmU3YzMxZjllZjVmNzY5N2Q1MjAzN2I2N2YxY2U5NTlkNmM3NzYxMzZhNjI3NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2E4MWNiYjk4ZGViOTgyYjY5M2Y1ZGU0NjMyYmVkMmQ5MjNjOTEyODgzZjc5ZTJhZGU2ZGE0MmRmM2E2ZDBlMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDViNDdlYjZiOWY2OWFkYWFiMWNmOGI5YmI5MmJjNWMzM2VhMGZkMDVlMjkxMzgzZjU2M2QzOTM2NWUyMzQ3MiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d8629b923d964d51978cb7fc3fbf0086",
+      "statement": ".env.example documents PANEL_URL, the panel's own origin that moves /admin and the panel's access API off the public host when set, ADS_ENABLED, which loads the ads only when it is 1 and never in dev, and CDN_PURGE_TOKEN, the production Railway token a panel save uses to empty the CDN's HTML.",
+      "evidence": [
+        {
+          "resource": "repo://.env.example#L151-L161",
+          "version": "repo-lines-v1:sha256:13c8044436f5052cbc1dce9fb3379820563c414ebfd617a4315baf0b67ffd8d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzYjAzOTkxOGUzMGQ2MjVhNmUxYWIxYTEzYjk4ZGMwMTY4YjllMTgxMTEyNTY0YjdjMzk3OTdkYTE3YzM3ZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkOWM5NzdkNWQ0ODA2OTI3NTAzMjljOTc4NGNmODFlZTZhOWRhYzFlZTMzYjQ3NzA0ZTM5MjBjNDlkNTRjZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2Y2RlNTAyMDIwODg4ZGNmZTdjNzFlYzJiMDAyZWM2MDU2ZTVjZTZmZGU1NjM3NDM3YWQ5NGE2YWE4NTllZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmMzYzNTczYTRmZmM2OTVkOGMwYzRhNjllYzBhZDk0Mzg2MTllZWFjNmM2ZjVjZmYzMWRlNGY3MDlkOTAyNmEifQ"
+        },
+        {
+          "resource": "repo://.env.example#L19-L23",
+          "version": "repo-lines-v1:sha256:ebaa8e9525b94d859a11a3f5edc88681d30381f29fb2687c9929b057067ef082:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Y0Yzc5ZmYwM2U5NjE0ZTc4MjU4M2FmODQwYTkxMjg2MjhjODNjZTk5ZmYyYTk1YjNhYzg1ZjIzNWVkYWFjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM2YzdhODRmNzM1YWU0NWMyNWJjZGU5Y2E4Mjk3ZTczMzJkYzhmNzBhNDFhNDBmMTE3NGIxMWE3YmVmMzcxNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODJmZjViNzM5ODgwNDE2ZGJlZmM3MTVlNGI0YjZlOTdhNTAxY2JlZTYzZGViNDZhMjc2Nzg2Zjg2MDQyY2NlYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmYzMzMwN2Y0MWYzYWRmOTkwZTAzMDBhOGFjMDllYjQzZjNiNTZmYjg4YTU1NzZkNjVhMjJjZWE3M2ZhMGU5NiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-13T11:00:31.406Z"
+    "at": "2026-12-15T11:00:29.735Z"
   }
 }
