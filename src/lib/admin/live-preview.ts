@@ -1,6 +1,7 @@
 import type { CollectionAdminOptions, Field, UIField } from 'payload'
 
-import { guidePreviewUrl, previewOrigin } from '../guides/preview'
+import { guidePreviewUrl } from '../guides/preview'
+import { panelPreviewOrigin } from '../site/panel-host'
 import { panelStrings } from './strings'
 
 // Lo que comparten las colecciones de Torre en el panel: la vista previa de su página y la
@@ -20,14 +21,17 @@ export const livePreviewBreakpoints = [
 
 /**
  * La vista previa de una colección con página en /<slug>: el panel abre /vista-previa con el
- * último borrador (src/lib/guides/preview.ts), en vivo y en una pestaña aparte.
+ * último borrador (src/lib/guides/preview.ts), en vivo y en una pestaña aparte. Con PANEL_URL,
+ * en el origen del panel: /vista-previa pide su sesión (src/lib/site/panel-host.ts).
  */
 export const pagePreview = {
   livePreview: {
-    url: ({ data, req }) => guidePreviewUrl(data?.slug, previewOrigin(process.env, req.origin)),
+    url: ({ data, req }) =>
+      guidePreviewUrl(data?.slug, panelPreviewOrigin(process.env, req.origin)),
     breakpoints: livePreviewBreakpoints,
   },
-  preview: (doc, { req }) => guidePreviewUrl(doc?.slug, previewOrigin(process.env, req.origin)),
+  preview: (doc, { req }) =>
+    guidePreviewUrl(doc?.slug, panelPreviewOrigin(process.env, req.origin)),
 } satisfies Pick<CollectionAdminOptions, 'livePreview' | 'preview'>
 
 /**
