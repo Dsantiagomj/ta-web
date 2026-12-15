@@ -94,6 +94,7 @@ Railway holds every secret on the `web` service, one value per environment; noth
 | `S3_*`, `MEDIA_BASE_URL` | set (read-only on `ta-media-prod`) | set | Cloudflare R2 |
 | `SENTRY_DSN`, `SENTRY_AUTH_TOKEN` | set | set | Sentry project `ta-web` |
 | `UMAMI_HOST`, `UMAMI_WEBSITE_ID` | unset | set | Umami on Railway |
+| `CDN_PURGE_TOKEN` | unset | set | Railway, project settings, Tokens: a project token of the production environment (dev has no CDN) |
 | `EDGE_SECRET` | set | set | `openssl rand -hex 32`; the same value goes in the Cloudflare Transform Rule that adds `x-ta-edge` |
 | `BETTER_AUTH_SECRET` | set | set | `openssl rand -hex 32` |
 | `BETTER_AUTH_URL` | unset | unset | falls back to `NEXT_PUBLIC_SITE_URL` |

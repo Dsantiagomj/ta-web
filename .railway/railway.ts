@@ -140,6 +140,9 @@ export default defineRailway((ctx) => {
             // Los anuncios (src/lib/ads/ads.ts): 1 los enciende. Se fija a mano en Railway cuando
             // el mensaje de consentimiento de AdSense está publicado. En dev nunca se encienden.
             ADS_ENABLED: preserve(),
+            // Token del proyecto de Railway (entorno production) con el que guardar en el panel
+            // vacía el HTML de la CDN (src/lib/site/cdn-purge.ts). dev no tiene CDN.
+            CDN_PURGE_TOKEN: preserve(),
           }),
     },
   })

@@ -636,7 +636,7 @@ export const panelStrings = {
     help:
       'Los datos del juego se ponen al día solos una vez por semana. Si Ankama sacó algo ' +
       'nuevo y no quieres esperar, tráelos ahora: tarda unos minutos y tu «Corrección de ' +
-      'Torre» y tus guías no se tocan. Lo nuevo sale en la web en una hora como mucho.',
+      'Torre» y tus guías no se tocan. Lo nuevo sale en la web un minuto después de acabar.',
     button: 'Traer ahora',
     starting: 'Empezando…',
     started: 'Empezó. Tarda unos minutos: recarga la página para ver cómo va.',
