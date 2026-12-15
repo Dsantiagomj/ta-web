@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import { eq, inArray } from '@payloadcms/db-postgres/drizzle'
+import { count, eq, inArray, sql } from '@payloadcms/db-postgres/drizzle'
 import { testUtils } from 'better-auth/plugins'
 import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -15,7 +15,12 @@ import {
   handleProgressPost,
   type ProgressDeps,
 } from '@/lib/members/progress-http'
-import { MAX_BODY_BYTES, MAX_ENTRIES, RATE_LIMIT_MAX } from '@/lib/members/progress'
+import {
+  MAX_BODY_BYTES,
+  MAX_ENTRIES,
+  MAX_ROWS_PER_PROFILE,
+  RATE_LIMIT_MAX,
+} from '@/lib/members/progress'
 import { member, memberProfile, memberProgress, memberRateLimit } from '@/lib/members/schema'
 
 import { startPayload } from './payload'
@@ -562,5 +567,90 @@ describe('un error de la base', () => {
     expect(response.headers.get('cache-control')).toBe('private, no-store')
     expect(captureException).toHaveBeenCalledTimes(1)
     vi.doUnmock('@sentry/nextjs')
+  })
+})
+
+// S3: un perfil no pasa de `MAX_ROWS_PER_PROFILE` filas (las marcas de borrado cuentan: son filas).
+// Sin tope, una cuenta verificada metía unas 60 000 filas por minuto (500 por petición, 120
+// peticiones por minuto). Las filas de relleno se insertan por SQL; el límite es el real.
+describe('tope de filas por perfil (S3)', () => {
+  async function filledProfile(rows: number) {
+    const { headers, id } = await newMember()
+    const profile = await ensureDefaultProfile(id, payload.db.drizzle)
+    await payload.db.drizzle.execute(sql`
+      INSERT INTO member_progress (profile_id, kind, key, value, at, removed)
+      SELECT ${profile.id}::uuid, 'soul', g::text, 'true'::jsonb, 1, false
+      FROM generate_series(1, ${rows}) g`)
+    return { headers, profileId: profile.id }
+  }
+  const rowsOf = async (profileId: string) =>
+    (
+      await payload.db.drizzle
+        .select({ n: count() })
+        .from(memberProgress)
+        .where(eq(memberProgress.profileId, profileId))
+    )[0]!.n
+  const souls = (from: number, n: number, at = 5) =>
+    Array.from({ length: n }, (_, i) => soul(String(from + i), at))
+
+  it('hasta el tope se guarda igual, y la fila que lo pasa da 413 profile_full sin guardar nada nuevo', async () => {
+    const { headers, profileId } = await filledProfile(MAX_ROWS_PER_PROFILE - 2)
+    const base = MAX_ROWS_PER_PROFILE * 2
+
+    // Llegar justo al tope es válido.
+    const fills = await post(headers, { entries: souls(base, 2) })
+    expect(fills.status).toBe(200)
+    expect(await fills.json()).toMatchObject({ stored: 2, skipped: 0 })
+    expect(await rowsOf(profileId)).toBe(MAX_ROWS_PER_PROFILE)
+
+    const over = await post(headers, { entries: souls(base + 10, 1) })
+    expect(over.status).toBe(413)
+    expect(over.headers.get('cache-control')).toBe('private, no-store')
+    expect(await over.json()).toMatchObject({ error: 'profile_full', limit: MAX_ROWS_PER_PROFILE })
+    expect(await rowsOf(profileId)).toBe(MAX_ROWS_PER_PROFILE)
+  })
+
+  it('un envío que pasaría el tope no guarda ninguna fila nueva, ni siquiera las que caben', async () => {
+    const { headers, profileId } = await filledProfile(MAX_ROWS_PER_PROFILE - 2)
+
+    const response = await post(headers, { entries: souls(MAX_ROWS_PER_PROFILE * 2, 3) })
+
+    expect(response.status).toBe(413)
+    expect(await rowsOf(profileId)).toBe(MAX_ROWS_PER_PROFILE - 2)
+  })
+
+  it('con el perfil lleno, actualizar y borrar claves que ya existen sigue funcionando', async () => {
+    const { headers, profileId } = await filledProfile(MAX_ROWS_PER_PROFILE)
+
+    // La 1 se desmarca (más reciente) y la 2 se repite; la 99999999 es nueva y no entra.
+    const response = await post(headers, {
+      entries: [soul('1', 50, true), soul('2', 60), soul('99999999', 70)],
+    })
+
+    expect(response.status).toBe(413)
+    expect(await response.json()).toMatchObject({ error: 'profile_full', stored: 2, skipped: 1 })
+    const [one] = await payload.db.drizzle
+      .select()
+      .from(memberProgress)
+      .where(sql`${memberProgress.profileId} = ${profileId} and ${memberProgress.key} = '1'`)
+    expect(one).toMatchObject({ removed: true, at: 50 })
+    expect(await rowsOf(profileId)).toBe(MAX_ROWS_PER_PROFILE)
+
+    // Un envío solo de claves que ya están responde 200 aunque el perfil esté lleno.
+    const known = await post(headers, { entries: [soul('3', 80), soul('4', 80, true)] })
+    expect(known.status).toBe(200)
+    expect(await known.json()).toMatchObject({ stored: 2, skipped: 0 })
+  })
+
+  it('el tope es de cada perfil: el lleno de un miembro no frena a otro', async () => {
+    const full = await filledProfile(MAX_ROWS_PER_PROFILE)
+    const other = await newMember()
+
+    expect((await post(full.headers, { entries: souls(MAX_ROWS_PER_PROFILE * 2, 1) })).status).toBe(
+      413,
+    )
+    expect(
+      (await post(other.headers, { entries: souls(MAX_ROWS_PER_PROFILE * 2, 1) })).status,
+    ).toBe(200)
   })
 })

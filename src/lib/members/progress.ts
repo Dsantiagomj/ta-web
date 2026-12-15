@@ -3,7 +3,7 @@
 // importan manejadores de ruta y rutas dinámicas (AGENTS.md, Members and progress).
 import { randomUUID } from 'node:crypto'
 
-import { and, asc, eq, gt, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, asc, count, eq, gt, inArray, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { clampFutureTimes, mergeProgress } from '@/lib/checklists/progress/merge'
 import { isQuestId } from '@/lib/checklists/progress/legacy'
@@ -17,7 +17,12 @@ import {
   type QuestEntry,
 } from '@/lib/checklists/progress/store'
 
-import { memberProgress, memberRateLimit, type MEMBER_PROGRESS_KINDS } from './schema'
+import {
+  memberProfile,
+  memberProgress,
+  memberRateLimit,
+  type MEMBER_PROGRESS_KINDS,
+} from './schema'
 import type { Drizzle } from './viewer'
 
 export type ProgressKind = (typeof MEMBER_PROGRESS_KINDS)[number]
@@ -25,6 +30,15 @@ export type ProgressKind = (typeof MEMBER_PROGRESS_KINDS)[number]
 /** Cuántas entradas y cuántos bytes admite una petición `POST /api/progress`. */
 export const MAX_ENTRIES = 500
 export const MAX_BODY_BYTES = 64 * 1024
+/**
+ * Cuántas filas puede tener un perfil, marcas de borrado incluidas (una fila por tipo y clave).
+ * Sin tope, una cuenta verificada metía unas 60 000 filas por minuto (500 por petición, 120
+ * peticiones por minuto) y las claves `prereq` y `owned` casi no se validan. Lo que cabe de
+ * verdad: las misiones de DofusDB (menos de 4 000), los pasos de las checklists (decenas por
+ * checklist, centenares con todas), lo conseguido (unos pocos objetos por paso) y las almas
+ * (menos de 1 500); aun contando todo marcado a la vez, no llega a 20 000.
+ */
+export const MAX_ROWS_PER_PROFILE = 20_000
 
 /** El límite de peticiones por miembro: una ventana fija, GET y POST juntos. */
 export const RATE_LIMIT_MAX = 120
@@ -203,15 +217,53 @@ function incomingWins(stored: Slot, incoming: Slot): boolean {
  * marcadas, el texto mayor): se inserta sin pisar nada y, si la clave ya estaba, se lee la fila
  * bloqueada y se actualiza solo si la entrada nueva gana. Una escritura vieja o idéntica no toca
  * la fila. Devuelve cuántas cambiaron la fila y cuántas no.
+ *
+ * El tope de filas del perfil (`MAX_ROWS_PER_PROFILE`): una sola cuenta de filas por escritura,
+ * con el perfil bloqueado para que dos peticiones a la vez no la pasen. Si las claves nuevas del
+ * envío harían pasar el tope no entra ninguna (`full: true`); lo que ya existe se actualiza o
+ * se borra igual, para que un perfil lleno no quede congelado.
  */
 export async function writeEntries(
   db: Drizzle,
   profileId: string,
   entries: ProgressEntry[],
-): Promise<{ stored: number; skipped: number }> {
+): Promise<{ stored: number; skipped: number; full: boolean }> {
   let stored = 0
+  let full = false
+  let written = entries
   await db.transaction(async (tx) => {
-    for (const entry of entries) {
+    // Las escrituras de un perfil van de una en una: la cuenta de abajo vale hasta el final.
+    await tx
+      .select({ id: memberProfile.id })
+      .from(memberProfile)
+      .where(eq(memberProfile.id, profileId))
+      .for('no key update')
+    const [rows] = await tx
+      .select({ total: count() })
+      .from(memberProgress)
+      .where(eq(memberProgress.profileId, profileId))
+    if ((rows?.total ?? 0) + entries.length > MAX_ROWS_PER_PROFILE) {
+      const known = await tx
+        .select({ kind: memberProgress.kind, key: memberProgress.key })
+        .from(memberProgress)
+        .where(
+          and(
+            eq(memberProgress.profileId, profileId),
+            inArray(
+              memberProgress.key,
+              entries.map((entry) => entry.key),
+            ),
+          ),
+        )
+      const slot = (entry: { kind: string; key: string }) => `${entry.kind}\0${entry.key}`
+      const have = new Set(known.map(slot))
+      const fresh = new Set(entries.filter((entry) => !have.has(slot(entry))).map(slot))
+      if ((rows?.total ?? 0) + fresh.size > MAX_ROWS_PER_PROFILE) {
+        full = true
+        written = entries.filter((entry) => have.has(slot(entry)))
+      }
+    }
+    for (const entry of written) {
       const inserted = await tx
         .insert(memberProgress)
         .values({ profileId, ...entry })
@@ -235,7 +287,7 @@ export async function writeEntries(
       stored += 1
     }
   })
-  return { stored, skipped: entries.length - stored }
+  return { stored, skipped: entries.length - stored, full }
 }
 
 export type StoredEntry = {

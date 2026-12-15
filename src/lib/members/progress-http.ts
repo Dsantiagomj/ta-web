@@ -1,7 +1,7 @@
 // Los manejadores de GET y POST /api/progress (PROG-4). Orden de las comprobaciones, de la más
 // barata a la más cara: cuentas encendidas (404), Origin en el POST (403), sesión (401), límite
-// de peticiones (429), tipo y tamaño del cuerpo (415, 413), cuerpo (400) y perfil del miembro
-// (404). Ninguna respuesta se guarda en una caché. Las pruebas reciben la sesión y la base.
+// de peticiones (429), tipo y tamaño del cuerpo (415, 413), cuerpo (400), perfil del miembro
+// (404) y, al guardar, el tope de filas del perfil (413 `profile_full`). Ninguna respuesta se guarda en una caché. Las pruebas reciben la sesión y la base.
 import { captureException } from '@sentry/nextjs'
 
 import { memberAuthOptions } from './auth'
@@ -9,6 +9,7 @@ import { membersEnabled } from './flags'
 import { profileOf } from './profiles'
 import {
   MAX_BODY_BYTES,
+  MAX_ROWS_PER_PROFILE,
   parseEntries,
   readEntries,
   takeRateLimit,
@@ -161,7 +162,11 @@ export async function handleProgressPost(
     const profile = await profileOf(who.memberId, requested, db)
     if (!profile) return reply(404)
 
-    const result = await writeEntries(db, profile.id, parsed.entries)
+    const { full, ...result } = await writeEntries(db, profile.id, parsed.entries)
+    // El perfil llegó a su tope de filas: lo que ya existía se guardó (`stored`) y nada nuevo
+    // entró. El cliente deja de enviar en vez de reintentar (progress-sync/transport.ts).
+    if (full)
+      return reply(413, { error: 'profile_full', ...result, limit: MAX_ROWS_PER_PROFILE, now })
     return reply(200, { ...result, now })
   } catch (error) {
     captureException(error)

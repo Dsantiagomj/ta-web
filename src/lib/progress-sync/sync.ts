@@ -185,6 +185,7 @@ export function createSync(deps: SyncDeps): Sync {
         return 'ok'
       case 'unauthorized':
       case 'stop':
+      case 'profile-full':
         halt()
         return 'stopped'
       case 'rate-limited': {
