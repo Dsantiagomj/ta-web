@@ -92,6 +92,8 @@ describe.each(['dev', 'production'])('servicio web en %s', (environment) => {
     for (const name of [
       'PAYLOAD_SECRET',
       'NEXT_PUBLIC_SITE_URL',
+      // El host del panel (src/lib/site/panel-host.ts): sin declararla, un apply la borraría.
+      'PANEL_URL',
       'S3_ENDPOINT',
       'S3_BUCKET',
       'S3_ACCESS_KEY_ID',

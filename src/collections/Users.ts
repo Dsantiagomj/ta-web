@@ -7,6 +7,7 @@ import {
 } from 'payload'
 
 import { panelStrings } from '../lib/admin/strings'
+import { panelAuth } from '../lib/site/panel-host'
 import { PANEL_ROLES, adminOrSelf, isAdmin, isAdminField, isAdminUser } from './editorial-access'
 
 const s = panelStrings.users
@@ -88,8 +89,9 @@ export const Users: CollectionConfig = {
   },
   // El panel de dev es público: tras 5 intentos fallidos, la cuenta queda bloqueada 10
   // minutos. Son los valores por defecto de Payload, fijados aquí para que no cambien
-  // sin que nadie lo note.
-  auth: { maxLoginAttempts: 5, lockTime: 10 * 60 * 1000 },
+  // sin que nadie lo note. La cookie de sesión es de un solo host (sin `domain`), Secure si el
+  // panel va en https y Lax: Cloudflare Access devuelve al panel con una navegación entre sitios.
+  auth: { maxLoginAttempts: 5, lockTime: 10 * 60 * 1000, cookies: panelAuth(process.env).cookies },
   hooks: {
     beforeOperation: [keepAnAdmin],
     beforeChange: [firstAccountIsAdmin],

@@ -44,11 +44,15 @@ import { withPanelDescriptions } from './lib/admin/panel-guide'
 import { panelStrings } from './lib/admin/strings'
 import { resolveDatabaseUrl, shouldPushSchema } from './lib/db/database-url'
 import { SITE_LOCALE } from './lib/site/locale'
+import { panelAuth } from './lib/site/panel-host'
 import { mediaStorage } from './lib/media/storage'
 import { withMemberTables } from './lib/members/schema'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+// Con PANEL_URL, el panel tiene su propio origen (src/lib/site/panel-host.ts): los enlaces de
+// los correos del panel salen de serverURL y la sesión solo vale si la petición viene de él.
+const { serverURL, csrf } = panelAuth(process.env)
 
 export default buildConfig({
   admin: {
@@ -167,6 +171,7 @@ export default buildConfig({
     defaultLocale: SITE_LOCALE,
     fallback: true,
   },
+  ...(serverURL ? { serverURL, csrf } : {}),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

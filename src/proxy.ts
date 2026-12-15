@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { NextResponse, type NextRequest } from 'next/server'
@@ -9,14 +9,27 @@ import { mediaFileRedirect } from '@/lib/media/file-redirect'
 import { gonePage } from '@/lib/redirects/gone-page'
 import { classifyPath, lookupToken } from '@/lib/redirects/known-slugs'
 import { lookupLegacyUrl } from '@/lib/redirects/table'
-import { canonicalHostRedirect } from '@/lib/site/canonical-host'
+import { canonicalHostRedirect, requestHost } from '@/lib/site/canonical-host'
 import { CSP_HEADER, carriesCsp, contentSecurityPolicy } from '@/lib/site/csp'
 import { siteUrl } from '@/lib/site/origin'
+import {
+  PANEL_COOKIE,
+  panelOrigin,
+  panelRobotsTxt,
+  routeByHost,
+  stripPanelCookie,
+  type HostRouting,
+} from '@/lib/site/panel-host'
 import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme/theme'
 
 // Proxy de Next (antes middleware), en el runtime de Node: lee el entorno en cada
 // petición, no al compilar. Sin matcher, para cubrir también los estáticos, la API y el
-// panel. Ocho cosas:
+// panel. Nueve cosas:
+// - Con PANEL_URL, el panel vive en su propio host (src/lib/site/panel-host.ts): en el del
+//   sitio, /admin y /vista-previa van al panel (308), las rutas de acceso de Payload
+//   (/api/users/…) responden 404 y la cookie payload-token no llega a la app, y se caduca; en
+//   el del panel, solo se sirve el panel, su API y los estáticos, todo con noindex. Es lo
+//   primero: ni los anuncios del sitio pueden usar una sesión del panel.
 // - Los rastreadores de BLOCKED_CRAWLERS (src/lib/dev-gate/robots.ts) reciben 403 en todo
 //   salvo robots.txt: robots.txt solo frena a los que lo respetan.
 // - Con MEDIA_BASE_URL, /api/media/file/<nombre> responde 301 al archivo en el dominio de R2
@@ -37,14 +50,22 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 //   compilar. El proxy corre antes de la caché de las páginas guardadas (ISR): poner una
 //   cabecera no las vuelve dinámicas (tests/e2e/csp.spec.ts).
 export async function proxy(request: NextRequest) {
+  const routing = hostRouting(request)
   const response =
     blockedCrawlerResponse(request) ??
+    hostResponse(routing) ??
     mediaFileResponse(request) ??
     canonicalHostResponse(request) ??
     legacyResponse(request) ??
-    (await unknownSlugResponse(request)) ??
-    NextResponse.next()
-  if (isDevEnvironment(process.env)) response.headers.set('X-Robots-Tag', NOINDEX_HEADER)
+    (await unknownSlugResponse(request, routing)) ??
+    NextResponse.next(forwarded(request, routing))
+  if (isDevEnvironment(process.env) || routing.surface === 'panel') {
+    response.headers.set('X-Robots-Tag', NOINDEX_HEADER)
+  }
+  // Una sesión del panel que llega al host del sitio es una cookie vieja: se caduca.
+  if (routing.surface === 'site' && request.cookies.has(PANEL_COOKIE)) {
+    response.cookies.set(PANEL_COOKIE, '', { path: '/', maxAge: 0 })
+  }
   // Solo los documentos: ni redirecciones ni el 403 de un rastreador, ni /_next/static, la API
   // y los archivos (carriesCsp).
   if (!response.headers.has('location') && response.status !== 403) {
@@ -53,6 +74,49 @@ export async function proxy(request: NextRequest) {
     }
   }
   return response
+}
+
+/** Con PANEL_URL, qué host es y qué hace falta con la petición (src/lib/site/panel-host.ts). */
+function hostRouting(request: NextRequest): HostRouting {
+  if (!process.env.PANEL_URL?.trim()) return { surface: 'off' }
+  const site = siteUrl(process.env, request.nextUrl.origin)
+  return routeByHost({
+    panelOrigin: panelOrigin(process.env, site),
+    siteOrigin: site,
+    host: requestHost(request.headers),
+    pathname: request.nextUrl.pathname,
+    search: request.nextUrl.search,
+    isStaticFile: isPublicFile,
+  })
+}
+
+function hostResponse(routing: HostRouting): NextResponse | null {
+  const { response } = routing
+  if (!response) return null
+  if (response.kind === 'redirect') return NextResponse.redirect(response.to, 308)
+  if (response.kind === 'robots') {
+    return new NextResponse(panelRobotsTxt(), {
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    })
+  }
+  return new NextResponse(null, { status: 404, headers: { 'Cache-Control': 'private, no-store' } })
+}
+
+/**
+ * Las cabeceras con las que la petición sigue hasta la app: en el host del sitio, sin la
+ * cookie de sesión del panel. Sin nada que cambiar, undefined: la petición sigue tal cual.
+ */
+function forwarded(
+  request: NextRequest,
+  routing: HostRouting,
+): { request: { headers: Headers } } | undefined {
+  if (routing.surface !== 'site') return undefined
+  const cookie = stripPanelCookie(request.headers.get('cookie'))
+  if (cookie === null) return undefined
+  const headers = new Headers(request.headers)
+  if (cookie) headers.set('cookie', cookie)
+  else headers.delete('cookie')
+  return { request: { headers } }
 }
 
 function blockedCrawlerResponse(request: NextRequest): NextResponse | null {
@@ -83,10 +147,13 @@ function canonicalHostResponse(request: NextRequest): NextResponse | null {
  * en la dirección, y a dónde va si Torre la cambió. Si no hay respuesta, sigue a la página, que sabe qué hacer: un fallo aquí
  * nunca tumba una página.
  */
-async function unknownSlugResponse(request: NextRequest): Promise<NextResponse | null> {
+async function unknownSlugResponse(
+  request: NextRequest,
+  routing: HostRouting,
+): Promise<NextResponse | null> {
   const found = classifyPath(request.nextUrl.pathname, publicFileExists)
   if (found.kind === 'pass') return null
-  if (found.kind === 'missing') return notFoundRewrite(request)
+  if (found.kind === 'missing') return notFoundRewrite(request, routing)
   const { slug } = found
   // Al propio servidor, no al host público (que pasaría por la CDN).
   const port = process.env.PORT || request.nextUrl.port || '3000'
@@ -108,22 +175,37 @@ async function unknownSlugResponse(request: NextRequest): Promise<NextResponse |
   } catch {
     return null
   }
-  return notFoundRewrite(request)
+  return notFoundRewrite(request, routing)
 }
 
-const notFoundRewrite = (request: NextRequest) =>
-  NextResponse.rewrite(new URL('/no-existe', request.nextUrl))
+const notFoundRewrite = (request: NextRequest, routing: HostRouting) =>
+  NextResponse.rewrite(new URL('/no-existe', request.nextUrl), forwarded(request, routing))
 
 /** Si la dirección es un archivo de public/ (Next los sirve antes que las páginas). */
 function publicFileExists(pathname: string): boolean {
+  const file = publicFilePath(pathname)
+  return file !== null && existsSync(file)
+}
+
+/** Lo mismo, pero solo un archivo: ni la raíz ni una carpeta de public/. */
+function isPublicFile(pathname: string): boolean {
+  const file = publicFilePath(pathname)
+  try {
+    return file !== null && statSync(file).isFile()
+  } catch {
+    return false
+  }
+}
+
+function publicFilePath(pathname: string): string | null {
   let path: string
   try {
     path = decodeURIComponent(pathname)
   } catch {
-    return false
+    return null
   }
-  if (path.includes('..') || path.includes('\0')) return false
-  return existsSync(join(process.cwd(), 'public', path))
+  if (path.includes('..') || path.includes('\0')) return null
+  return join(process.cwd(), 'public', path)
 }
 
 function legacyResponse(request: NextRequest): NextResponse | null {

@@ -94,6 +94,9 @@ export default defineRailway((ctx) => {
       DATABASE_URL: ref(postgres, 'DATABASE_URL'),
       PAYLOAD_SECRET: preserve(),
       NEXT_PUBLIC_SITE_URL: preserve(),
+      // El origen del panel (https://panel.torrentearcano.com en producción; vacía en dev): con
+      // ella, /admin y la API de cuentas del panel salen del host público (src/lib/site/panel-host.ts).
+      PANEL_URL: preserve(),
       S3_ENDPOINT: preserve(),
       S3_BUCKET: preserve(),
       S3_ACCESS_KEY_ID: preserve(),
