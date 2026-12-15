@@ -32,12 +32,12 @@ jobs:
       # En un PR, HEAD es el merge del PR sobre su base y HEAD^1 esa base: con dos commits
       # de historia, git diff HEAD^1 HEAD son justo los archivos del PR. --no-renames: un
       # archivo movido sale con su origen y su destino, no solo con el destino.
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
       # El Node de .nvmrc, no el de la imagen: ci-scope.ts necesita import.meta.main y que
       # Node ejecute TypeScript.
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           check-latest: true
@@ -65,7 +65,7 @@ jobs:
     name: Instalación
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
 
   lint:
@@ -74,7 +74,7 @@ jobs:
     if: contains(fromJSON(needs.changes.outputs.jobs), 'lint')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm lint
       - run: pnpm format:check
@@ -85,7 +85,7 @@ jobs:
     if: contains(fromJSON(needs.changes.outputs.jobs), 'typecheck')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm typecheck
       - name: Los tipos de Payload versionados están al día
@@ -99,7 +99,7 @@ jobs:
     if: contains(fromJSON(needs.changes.outputs.jobs), 'unit')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm test
 
@@ -110,7 +110,7 @@ jobs:
     if: contains(fromJSON(needs.changes.outputs.jobs), 'import')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm test:import
 
@@ -120,11 +120,11 @@ jobs:
     if: contains(fromJSON(needs.changes.outputs.jobs), 'build')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       # El único job que guarda la caché de .next. E2E y Lighthouse compilan con otro entorno
       # y solo la restauran: así no compiten por guardar la misma clave a la vez.
-      - uses: actions/cache@v6.1.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .next/cache
           key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**') }}
@@ -161,7 +161,7 @@ jobs:
       # arranca con getPayload contra ella. Sin push de esquema.
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/ta_web
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm test:integration --shard=${{ matrix.part }}/3
 
@@ -195,11 +195,11 @@ jobs:
       # arranca `pnpm start`, como en producción. Sin push de esquema.
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/ta_web
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       # Solo restaura la caché de .next que guarda el job Build (de una ejecución anterior:
       # Build corre a la vez).
-      - uses: actions/cache/restore@v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .next/cache
           key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**') }}
@@ -218,7 +218,7 @@ jobs:
 
       - name: Informe de Playwright
         if: failure()
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report-${{ matrix.part }}
           path: playwright-report/
@@ -258,11 +258,11 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/ta_web
       LHCI_SHARD: ${{ matrix.part }}/4
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       # Solo restaura la caché de .next que guarda el job Build (de una ejecución anterior:
       # Build corre a la vez).
-      - uses: actions/cache/restore@v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .next/cache
           key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**') }}
@@ -274,7 +274,7 @@ jobs:
 
       - name: Informes de Lighthouse
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lighthouse-${{ matrix.part }}
           # Los informes HTML y JSON de cada ejecución y el resultado de las aserciones.
@@ -292,9 +292,9 @@ jobs:
     name: Auditoría
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: pnpm/action-setup@v6.1.0
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           check-latest: true
