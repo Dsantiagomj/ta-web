@@ -50,7 +50,13 @@ async function newMember() {
   const { test } = await auth.$context
   const id = randomUUID()
   const saved = await test.saveUser(
-    test.createUser({ id, email: `cmt-${id}@torrentearcano.test`, name: 'Aventurera' }),
+    // Con 30 días de cuenta al reloj de la prueba: sus reportes cuentan para el auto-ocultado.
+    test.createUser({
+      id,
+      email: `cmt-${id}@torrentearcano.test`,
+      name: 'Aventurera',
+      createdAt: new Date(NOW - 30 * 24 * 60 * 60_000),
+    }),
   )
   created.push(saved.id)
   return { id: saved.id, headers: await test.getAuthHeaders({ userId: saved.id }) }

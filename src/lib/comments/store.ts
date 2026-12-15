@@ -12,7 +12,13 @@ import {
 } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
 
-import { AUTO_HIDE_REPORTS, COMMENTS_PAGE_SIZE, canEdit, type ReportReason } from './rules'
+import {
+  AUTO_HIDE_REPORTS,
+  COMMENTS_PAGE_SIZE,
+  MIN_REPORTER_AGE_MS,
+  canEdit,
+  type ReportReason,
+} from './rules'
 
 export type CommentAuthor = { name: string; head: string | null }
 
@@ -207,9 +213,14 @@ const activeReport = sql`${memberCommentReport.createdAt} > coalesce(${memberCom
 // Su autor está bloqueado: ni comenta ni se vuelve a mostrar nada suyo.
 const authorBlocked = sql`exists (select 1 from ${memberCommentBlock} where ${memberCommentBlock.memberId} = ${memberComment.memberId})`
 
+// Para el auto-ocultado, el reporte de una cuenta con al menos `MIN_REPORTER_AGE_MS` de vida
+// al reportar: tres cuentas nuevas no esconden el comentario de nadie.
+const reporterOldEnough = sql`${member.createdAt} <= ${memberCommentReport.createdAt} - ${MIN_REPORTER_AGE_MS} * interval '1 millisecond'`
+
 /**
  * Un miembro reporta un comentario publicado de otro (S20.1). Con el tercer reporte que
- * cuenta, el comentario se oculta solo (`hidden_by = reports`) hasta que el panel lo mire.
+ * cuenta, el comentario se oculta solo (`hidden_by = reports`) hasta que el panel lo mire. Un
+ * reporte de una cuenta de menos de 3 días se guarda y el panel lo ve, pero no suma a ese tercero.
  */
 export async function reportComment(
   db: Drizzle,
@@ -236,7 +247,10 @@ export async function reportComment(
       .select({ n: sql<number>`count(*)::int` })
       .from(memberCommentReport)
       .innerJoin(memberComment, eq(memberComment.id, memberCommentReport.commentId))
-      .where(and(eq(memberCommentReport.commentId, input.commentId), activeReport))
+      .innerJoin(member, eq(member.id, memberCommentReport.reporterId))
+      .where(
+        and(eq(memberCommentReport.commentId, input.commentId), activeReport, reporterOldEnough),
+      )
     if ((count?.n ?? 0) >= AUTO_HIDE_REPORTS) {
       await tx
         .update(memberComment)

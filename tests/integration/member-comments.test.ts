@@ -5,7 +5,7 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { exportAccountData } from '@/lib/members/account-data'
-import { EDIT_WINDOW_MS } from '@/lib/comments/rules'
+import { EDIT_WINDOW_MS, MIN_REPORTER_AGE_MS } from '@/lib/comments/rules'
 import {
   blockMember,
   commentAuthor,
@@ -42,6 +42,13 @@ async function newMember(profile?: { name: string; breedId: number; gender: 'm' 
       INSERT INTO member_profile (member_id, name, is_default, breed_id, gender)
       VALUES (${id}, ${profile.name}, true, ${profile.breedId}, ${profile.gender})`)
   }
+  return id
+}
+
+// Una cuenta de hace décadas (antes que los relojes de prueba, que parten de 1970): sus reportes cuentan para el auto-ocultado (MIN_REPORTER_AGE).
+async function agedMember() {
+  const id = await newMember()
+  await db().execute(sql`UPDATE member SET created_at = '1960-01-01' WHERE id = ${id}`)
   return id
 }
 
@@ -173,7 +180,7 @@ describe('reportes (S20.1)', () => {
   it('un reporte por persona; el propio no se reporta; con 3 se oculta solo', async () => {
     const g = guide()
     const author = await newMember()
-    const [r1, r2, r3] = [await newMember(), await newMember(), await newMember()]
+    const [r1, r2, r3] = [await agedMember(), await agedMember(), await agedMember()]
     const c = await createComment(db(), { memberId: author, guideId: g, body: 'Malo' }, 0)
 
     expect(
@@ -200,6 +207,52 @@ describe('reportes (S20.1)', () => {
     })
   })
 
+  it('los reportes de cuentas nuevas se guardan y los ve el panel, pero no ocultan (S5)', async () => {
+    const g = guide()
+    const author = await newMember()
+    const c = await createComment(db(), { memberId: author, guideId: g, body: 'Bien' }, 0)
+    const now = Date.now()
+    // Cuentas de ahora mismo y una de hace 2 días y 23 horas: todas por debajo de los 3 días.
+    const fresh = [await newMember(), await newMember()]
+    const almost = await newMember()
+    await db().execute(
+      sql`UPDATE member SET created_at = ${new Date(now - MIN_REPORTER_AGE_MS + 3_600_000).toISOString()} WHERE id = ${almost}`,
+    )
+    for (const reporterId of [...fresh, almost]) {
+      expect(await reportComment(db(), { commentId: c.id, reporterId, reason: 'spam' }, now)).toBe(
+        'ok',
+      )
+    }
+
+    expect((await listGuideComments(db(), g, { now })).comments).toHaveLength(1)
+    const [item] = (await listModeration(db(), 'reported')).filter((i) => i.id === c.id)
+    expect(item).toMatchObject({ status: 'published', hiddenBy: null, reports: 3 })
+  })
+
+  it('una cuenta de justo 3 días sí cuenta, y con dos que cuentan y una nueva no se oculta (S5)', async () => {
+    const g = guide()
+    const author = await newMember()
+    const c = await createComment(db(), { memberId: author, guideId: g, body: 'Dudoso' }, 0)
+    const now = Date.now()
+    const exact = await newMember()
+    await db().execute(
+      sql`UPDATE member SET created_at = ${new Date(now - MIN_REPORTER_AGE_MS).toISOString()} WHERE id = ${exact}`,
+    )
+    const reporters = [exact, await agedMember(), await newMember()]
+    for (const reporterId of reporters) {
+      await reportComment(db(), { commentId: c.id, reporterId, reason: 'other' }, now)
+    }
+    // Cuentan 2 (la de justo 3 días y la vieja): falta una.
+    expect((await listGuideComments(db(), g, { now })).comments).toHaveLength(1)
+
+    await reportComment(
+      db(),
+      { commentId: c.id, reporterId: await agedMember(), reason: 'spam' },
+      now,
+    )
+    expect((await listGuideComments(db(), g, { now })).comments).toHaveLength(0)
+  })
+
   it('reportar uno que no existe o está oculto da not_found', async () => {
     const a = await newMember()
     const r = await newMember()
@@ -218,7 +271,7 @@ describe('reportes (S20.1)', () => {
 describe('panel (S20.7)', () => {
   it('«Está bien, dejarlo» descarta los reportes: sale de Reportados y vuelven a contar desde cero', async () => {
     const author = await newMember()
-    const [r1, r2, r3] = [await newMember(), await newMember(), await newMember()]
+    const [r1, r2, r3] = [await agedMember(), await agedMember(), await agedMember()]
     const c = await createComment(db(), { memberId: author, guideId: guide(), body: 'Dudoso' }, 0)
     await reportComment(db(), { commentId: c.id, reporterId: r1, reason: 'other' }, 1)
     await reportComment(db(), { commentId: c.id, reporterId: r2, reason: 'other' }, 1)
