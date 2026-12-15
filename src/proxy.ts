@@ -6,6 +6,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { NOINDEX_HEADER, isDevEnvironment } from '@/lib/dev-gate/dev-gate'
 import { isBlockedCrawler } from '@/lib/dev-gate/robots'
 import { mediaFileRedirect } from '@/lib/media/file-redirect'
+import { cameThroughEdge, edgeSecretFrom } from '@/lib/members/client-ip'
 import { gonePage } from '@/lib/redirects/gone-page'
 import { classifyPath, lookupToken } from '@/lib/redirects/known-slugs'
 import { lookupLegacyUrl } from '@/lib/redirects/table'
@@ -28,7 +29,8 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 // - Con PANEL_URL, el panel vive en su propio host (src/lib/site/panel-host.ts): en el del
 //   sitio, /admin y /vista-previa van al panel (308), las rutas de acceso de Payload
 //   (/api/users/…) responden 404 y la cookie payload-token no llega a la app, y se caduca; en
-//   el del panel, solo se sirve el panel, su API y los estáticos, todo con noindex. Es lo
+//   el del panel, solo se sirve el panel, su API y los estáticos, todo con noindex, y solo a
+//   lo que pasó por Cloudflare (x-ta-edge): el origen de Railway no se salta Access. Es lo
 //   primero: ni los anuncios del sitio pueden usar una sesión del panel.
 // - Los rastreadores de BLOCKED_CRAWLERS (src/lib/dev-gate/robots.ts) reciben 403 en todo
 //   salvo robots.txt: robots.txt solo frena a los que lo respetan.
@@ -87,6 +89,7 @@ function hostRouting(request: NextRequest): HostRouting {
     pathname: request.nextUrl.pathname,
     search: request.nextUrl.search,
     isStaticFile: isPublicFile,
+    viaEdge: cameThroughEdge(request.headers, edgeSecretFrom(process.env)),
   })
 }
 

@@ -109,7 +109,7 @@ const at = (origin: string, pathname: string, search: string) =>
 
 /**
  * A qué host llegó la petición y qué hace falta con ella (con PANEL_URL puesta):
- * - host del panel: sirve /admin, /api, /vista-previa, /_next y los archivos estáticos;
+ * - host del panel, solo si pasó por Cloudflare (si no, 404): sirve /admin, /api, /vista-previa, /_next y los archivos estáticos;
  *   robots.txt lo responde él; lo demás va al mismo camino del sitio (308);
  * - cualquier otro host (el del sitio, el de Railway, localhost): es el sitio. /admin y
  *   /vista-previa van al panel (308) y las rutas de acceso de las cuentas del panel
@@ -122,12 +122,16 @@ export function routeByHost(input: {
   pathname: string
   search: string
   isStaticFile: (pathname: string) => boolean
+  /** Si pasó por Cloudflare (cameThroughEdge); el host del panel no responde a nada más. */
+  viaEdge: boolean
 }): HostRouting {
-  const { panelOrigin: panel, siteOrigin, host, pathname, search, isStaticFile } = input
+  const { panelOrigin: panel, siteOrigin, host, pathname, search, isStaticFile, viaEdge } = input
   if (!panel) return { surface: 'off' }
   const path = comparable(pathname)
 
   if (host === new URL(panel).host.toLowerCase()) {
+    // Railway enruta por Host: «Host: panel…» en su origen se salta Cloudflare Access.
+    if (!viaEdge) return { surface: 'panel', response: { kind: 'notFound' } }
     if (path === '/robots.txt') return { surface: 'panel', response: { kind: 'robots' } }
     const served =
       underPath(path, '/admin') ||

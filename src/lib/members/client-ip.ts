@@ -31,6 +31,18 @@ function sameSecret(given: string, expected: string): boolean {
 }
 
 /**
+ * Si la petición pasó por Cloudflare: trae el secreto en x-ta-edge. Sin secreto configurado
+ * (dev, pruebas) no hay nada que probar. El host del panel la exige (src/lib/site/panel-host.ts):
+ * Railway enruta por la cabecera Host, así que sin ella su origen serviría el panel sin
+ * Cloudflare Access.
+ */
+export function cameThroughEdge(headers: Headers, edgeSecret: string | undefined): boolean {
+  if (!edgeSecret) return true
+  const given = headers.get(EDGE_HEADER)
+  return Boolean(given && sameSecret(given, edgeSecret))
+}
+
+/**
  * Una copia de la petición en la que cf-connecting-ip es de fiar: el de Cloudflare si trae el
  * secreto, si no el X-Real-IP de Railway (o ninguno). El secreto nunca sigue hacia Better Auth.
  * `onUnproven` se llama cuando hay secreto configurado y llega un cf-connecting-ip sin él: o
@@ -42,9 +54,8 @@ export function withTrustedClientIp(
   onUnproven?: () => void,
 ): Request {
   const headers = new Headers(request.headers)
-  const given = headers.get(EDGE_HEADER)
+  const fromCloudflare = Boolean(edgeSecret) && cameThroughEdge(headers, edgeSecret)
   headers.delete(EDGE_HEADER)
-  const fromCloudflare = Boolean(edgeSecret && given && sameSecret(given, edgeSecret))
   if (!fromCloudflare) {
     if (edgeSecret && headers.has(CLIENT_IP_HEADER)) onUnproven?.()
     const railwayIp = headers.get(RAILWAY_IP_HEADER)
