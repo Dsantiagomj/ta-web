@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   CDN_PURGE_DELAY_MS,
+  CDN_PURGE_MAX_WAIT_MS,
+  CDN_PURGE_RETRY_MS,
   cdnPurgeConfig,
   createCdnPurger,
   type CdnPurgeConfig,
@@ -72,6 +74,31 @@ describe('createCdnPurger', () => {
     purger.schedule()
     await fireTimer()
     expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('cada guardado espera su medio minuto entero, aunque se sume a un vaciado programado', async () => {
+    const { fetch, purger } = setup()
+    purger.schedule()
+    await vi.advanceTimersByTimeAsync(CDN_PURGE_DELAY_MS - 1000)
+    purger.schedule()
+    await vi.advanceTimersByTimeAsync(CDN_PURGE_DELAY_MS - 1)
+    expect(fetch).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('guardar sin parar no aplaza el vaciado más del máximo, y el último guardado tiene el suyo', async () => {
+    const { fetch, purger } = setup()
+    const step = CDN_PURGE_DELAY_MS / 3
+    for (let elapsed = 0; elapsed < CDN_PURGE_MAX_WAIT_MS; elapsed += step) {
+      purger.schedule()
+      await vi.advanceTimersByTimeAsync(step)
+    }
+    expect(fetch).toHaveBeenCalledTimes(1)
+    await fireTimer()
+    expect(fetch).toHaveBeenCalledTimes(2)
+    await vi.advanceTimersByTimeAsync(CDN_PURGE_MAX_WAIT_MS)
+    expect(fetch).toHaveBeenCalledTimes(2)
   })
 
   it('un guardado después de un vaciado programa otro', async () => {
@@ -153,6 +180,33 @@ describe('createCdnPurger', () => {
     } finally {
       process.off('unhandledRejection', unhandled)
     }
+  })
+
+  it('un vaciado que falla se reintenta una sola vez', async () => {
+    const { fetch, report, purger } = setup(
+      CONFIG,
+      () => new Response('bad gateway', { status: 502 }),
+    )
+    purger.schedule()
+    await fireTimer()
+    expect(fetch).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(CDN_PURGE_RETRY_MS)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    await vi.advanceTimersByTimeAsync(CDN_PURGE_RETRY_MS * 10)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(report).toHaveBeenCalledTimes(2)
+  })
+
+  it('si el reintento sale bien, no hay más avisos', async () => {
+    let calls = 0
+    const { fetch, report, purger } = setup(CONFIG, () =>
+      ++calls === 1 ? new Response('bad gateway', { status: 502 }) : ok(),
+    )
+    purger.schedule()
+    await fireTimer()
+    await vi.advanceTimersByTimeAsync(CDN_PURGE_RETRY_MS)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(report).toHaveBeenCalledTimes(1)
   })
 
   it('no avisa de un vaciado que Railway aceptó', async () => {

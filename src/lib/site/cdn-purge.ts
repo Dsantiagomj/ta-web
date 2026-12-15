@@ -7,19 +7,29 @@ import * as Sentry from '@sentry/nextjs'
 // el panel: caducar una etiqueta de Next renueva el servidor, pero la copia de la CDN seguiría
 // sirviendo la versión vieja. Railway no vacía una sola página, solo todo el HTML del servicio
 // (los scripts, estilos e imágenes se quedan), así que los guardados seguidos comparten un solo
-// vaciado: el primero lo programa para dentro de CDN_PURGE_DELAY_MS y los demás van en él.
+// vaciado: cada guardado lo aplaza hasta CDN_PURGE_DELAY_MS después de él, y guardar sin parar
+// no lo aplaza más de CDN_PURGE_MAX_WAIT_MS (si entonces el último guardado no ha esperado lo
+// suyo, tiene otro vaciado detrás).
 //
-// La espera también deja que Next aplique la etiqueta caducada, que lo hace al acabar la
-// petición del guardado o su after(): si la CDN pidiera la página antes, guardaría la vieja.
-// Cada nodo de la CDN se entera del vaciado en unos 10 segundos.
+// La espera deja que Next aplique la etiqueta caducada, que lo hace al acabar la petición del
+// guardado o su after(): si la CDN pidiera la página antes, guardaría la vieja un día. Cada
+// nodo de la CDN se entera del vaciado en unos 10 segundos.
 //
 // Solo hay CDN en producción. Sin CDN_PURGE_TOKEN (un token del proyecto de Railway del entorno
 // production) o sin los ids que Railway pone en cada servicio, no se llama a nada: en local, en
-// dev, en CI y en los scripts. Un vaciado que falla va a Sentry y no se reintenta: lo publicado
-// sale igual en un día como mucho, o con el siguiente guardado.
+// dev, en CI y en los scripts. Un vaciado que falla va a Sentry y se reintenta una vez
+// CDN_PURGE_RETRY_MS después; si vuelve a fallar, lo publicado sale con el siguiente guardado, al
+// desplegar o en un día como mucho. Por eso el token tiene que estar en Railway antes de
+// desplegar este código.
 
-/** Medio minuto: lo que tarda en salir lo publicado, más los ~10 s de la CDN. */
+/** Medio minuto tras el último guardado: lo que tarda en salir lo publicado, más los ~10 s de la CDN. */
 export const CDN_PURGE_DELAY_MS = 30_000
+
+/** Guardar sin parar no aplaza el vaciado más de cinco minutos. */
+export const CDN_PURGE_MAX_WAIT_MS = 5 * 60_000
+
+/** Un vaciado que falla se reintenta una vez, un minuto después. */
+export const CDN_PURGE_RETRY_MS = 60_000
 
 export const RAILWAY_GRAPHQL_URL = 'https://backboard.railway.com/graphql/v2'
 
@@ -67,7 +77,9 @@ export function createCdnPurger({
   fetch = globalThis.fetch,
   report: reportFailure = reportToSentry,
 }: PurgerOptions) {
-  let scheduled = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let firstAt = 0
+  let lastAt = 0
 
   // Avisar nunca falla hacia fuera: el vaciado corre suelto (sin await) y un error aquí sería
   // una promesa rechazada sin atender.
@@ -79,7 +91,8 @@ export function createCdnPurger({
     }
   }
 
-  async function purge(target: CdnPurgeConfig): Promise<void> {
+  /** Pide el vaciado y dice si Railway lo confirmó; lo que falla lo avisa. */
+  async function purge(target: CdnPurgeConfig): Promise<boolean> {
     try {
       const response = await fetch(RAILWAY_GRAPHQL_URL, {
         method: 'POST',
@@ -98,33 +111,55 @@ export function createCdnPurger({
       })
       if (!response.ok) {
         report(`CDN purge failed: Railway answered HTTP ${response.status}`)
-        return
+        return false
       }
       const body = (await response.json()) as {
         data?: { purgeServiceCache?: boolean } | null
         errors?: { message?: string }[]
       }
-      if (body.data?.purgeServiceCache !== true) {
-        const messages = (body.errors ?? []).map((error) => error.message).join('; ')
-        report(`CDN purge failed: ${messages || 'Railway did not confirm it'}`)
-      }
+      if (body.data?.purgeServiceCache === true) return true
+      const messages = (body.errors ?? []).map((error) => error.message).join('; ')
+      report(`CDN purge failed: ${messages || 'Railway did not confirm it'}`)
     } catch (error) {
       report(`CDN purge failed: ${errorText(error)}`)
+    }
+    return false
+  }
+
+  /** Un intento y, si falla, un reintento; ninguno lanza. */
+  async function purgeWithRetry(target: CdnPurgeConfig): Promise<void> {
+    if (await purge(target)) return
+    const retry = setTimeout(() => void purge(target), CDN_PURGE_RETRY_MS)
+    retry.unref?.()
+  }
+
+  function arm(target: CdnPurgeConfig, waitMs: number): void {
+    if (timer !== undefined) clearTimeout(timer)
+    timer = setTimeout(() => fire(target), Math.max(0, waitMs))
+    // Un vaciado pendiente no mantiene vivo el proceso (las pruebas, un apagado).
+    timer.unref?.()
+  }
+
+  function fire(target: CdnPurgeConfig): void {
+    // Antes de pedirlo: un guardado mientras la petición va de camino programa otro.
+    timer = undefined
+    void purgeWithRetry(target)
+    // Si lo disparó el máximo, el último guardado no ha esperado lo suyo: otro vaciado detrás.
+    const now = Date.now()
+    if (lastAt + delayMs > now) {
+      firstAt = now
+      arm(target, lastAt + delayMs - now)
     }
   }
 
   return {
-    /** Programa un vaciado del HTML, o se suma al que ya está programado. */
+    /** Programa un vaciado del HTML, o aplaza el que ya está programado. */
     schedule(): void {
-      if (!config || scheduled) return
-      scheduled = true
-      const timer = setTimeout(() => {
-        // Antes de pedirlo: un guardado mientras la petición va de camino programa otro.
-        scheduled = false
-        void purge(config)
-      }, delayMs)
-      // Un vaciado pendiente no mantiene vivo el proceso (las pruebas, un apagado).
-      timer.unref?.()
+      if (!config) return
+      const now = Date.now()
+      if (timer === undefined) firstAt = now
+      lastAt = now
+      arm(config, Math.min(lastAt + delayMs, firstAt + CDN_PURGE_MAX_WAIT_MS) - now)
     },
   }
 }
