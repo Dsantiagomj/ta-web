@@ -185,7 +185,9 @@ test('las respuestas llevan las cabeceras de seguridad y no dicen qué hay detr�
     const policy = headers['content-security-policy']
     expect(headers['content-security-policy-report-only'], path).toBeUndefined()
     if (path === '/') {
-      expect(policy, path).toContain("script-src 'self' 'unsafe-inline';")
+      // Con ADS_ENABLED=1 la portada también permite `https:` para las redes de anuncios
+      // (src/lib/site/csp.ts); nada más puede sumarse a script-src.
+      expect(policy, path).toMatch(/script-src 'self' 'unsafe-inline'( https:)?;/)
     } else {
       expect(policy, path).toBeUndefined()
     }
