@@ -313,6 +313,33 @@ describe('sin red y errores del servidor', () => {
     )
   })
 
+  it('un 413 profile_full para la sincronización: ni parte el envío ni reintenta, y la cola se queda (S3)', async () => {
+    const api = server((call) =>
+      call.method === 'POST'
+        ? new Response(
+            JSON.stringify({ error: 'profile_full', stored: 0, skipped: 3, limit: 20000 }),
+            { status: 413 },
+          )
+        : json({ profile: 'p', now: 5, entries: [] }),
+    )
+    const s = make(api.fetch)
+    await started(s)
+    for (const [i, key] of ['1', '2', '3'].entries()) tick(key, 100 + i)
+    expect(await s.flush()).toBe('stopped')
+    expect(s.stopped).toBe(true)
+
+    // Un solo POST con las tres: no se partió, y nada se suelta de la cola ni del navegador.
+    const posts = api.calls.filter((call) => call.method === 'POST')
+    expect(posts.map((call) => call.body!.entries.length)).toEqual([3])
+    expect(readQueue(window.localStorage).map((e) => e.key)).toEqual(['1', '2', '3'])
+    expect(Object.keys(readProgress(window.localStorage).quests)).toEqual(['1', '2', '3'])
+
+    // Parada: otra marca ya no manda nada.
+    tick('4', 200)
+    await vi.advanceTimersByTimeAsync(FLUSH_DELAY_MS * 3)
+    expect(api.calls.filter((call) => call.method === 'POST')).toHaveLength(1)
+  })
+
   it('un 400 que no señala entradas no suelta la cola: para y la deja', async () => {
     const api = server((call) =>
       call.method === 'POST'

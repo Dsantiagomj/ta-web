@@ -21,6 +21,12 @@ export type PushResult =
   | { status: 'rejected'; indexes: number[] }
   /** El envío pesa demasiado (413): se parte en dos. */
   | { status: 'too-large' }
+  /**
+   * El perfil llegó a su tope de filas (413 `profile_full`): el servidor guardó lo que ya
+   * existía y nada nuevo. Partir el envío o reintentar da lo mismo, y soltarlo perdería lo que
+   * solo está aquí: se deja de sincronizar con la cola y el progreso del navegador intactos.
+   */
+  | { status: 'profile-full' }
   /** Algo que no se arregla reintentando (403 de Origin, 404 de cuentas apagadas o de perfil). */
   | { status: 'stop' }
 
@@ -59,7 +65,11 @@ export async function pushEntries(
   if (response.status === 401) return { status: 'unauthorized' }
   if (response.status === 429)
     return { status: 'rate-limited', retryAfterMs: retryAfterMs(response) }
-  if (response.status === 413) return { status: 'too-large' }
+  if (response.status === 413) {
+    return (await errorCode(response)) === 'profile_full'
+      ? { status: 'profile-full' }
+      : { status: 'too-large' }
+  }
   if (response.status === 400) {
     // Solo un 400 que dice qué entradas fallan deja soltar algo; cualquier otro (cuerpo, perfil,
     // un intermediario) para la sincronización con la cola intacta.
@@ -72,7 +82,13 @@ export async function pushEntries(
 
 export type PullResult =
   | { status: 'ok'; now: number; entries: SyncEntry[] }
-  | Exclude<PushResult, { status: 'ok' } | { status: 'rejected' } | { status: 'too-large' }>
+  | Exclude<
+      PushResult,
+      | { status: 'ok' }
+      | { status: 'rejected' }
+      | { status: 'too-large' }
+      | { status: 'profile-full' }
+    >
 
 /** Lo del servidor: todo, o solo lo posterior a `since` (ms). */
 export async function pullEntries(fetcher: FetchLike, since?: number): Promise<PullResult> {
@@ -100,6 +116,15 @@ export async function pullEntries(fetcher: FetchLike, since?: number): Promise<P
     return { status: 'rate-limited', retryAfterMs: retryAfterMs(response) }
   if (response.status >= 500 || response.status === 408) return { status: 'retry' }
   return { status: 'stop' }
+}
+
+/** El `error` de una respuesta con cuerpo JSON, si lo trae. */
+async function errorCode(response: Response): Promise<unknown> {
+  try {
+    return ((await response.json()) as { error?: unknown }).error
+  } catch {
+    return undefined
+  }
 }
 
 /** Las posiciones que un 400 `invalid_entries` señala, si son válidas para este envío. */
