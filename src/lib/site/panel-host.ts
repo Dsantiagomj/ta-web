@@ -113,7 +113,7 @@ const at = (origin: string, pathname: string, search: string) =>
  *   robots.txt lo responde él; lo demás va al mismo camino del sitio (308);
  * - cualquier otro host (el del sitio, el de Railway, localhost): es el sitio. /admin y
  *   /vista-previa van al panel (308) y las rutas de acceso de las cuentas del panel
- *   (/api/users/…) no existen (404): nadie saca una sesión del panel en el host público.
+ *   (/api/users/… y GraphQL) no existen (404): nadie saca una sesión del panel en el host público.
  */
 export function routeByHost(input: {
   panelOrigin: string | null
@@ -150,6 +150,10 @@ export function routeByHost(input: {
   if (underPath(path, '/admin') || underPath(path, '/vista-previa')) {
     return { surface: 'site', response: { kind: 'redirect', to: at(panel, pathname, search) } }
   }
-  if (underPath(path, '/api/users')) return { surface: 'site', response: { kind: 'notFound' } }
+  // Las rutas de acceso de Payload: REST (/api/users/…) y GraphQL, que tiene su propio login.
+  const panelOnly = ['/api/users', '/api/graphql', '/api/graphql-playground']
+  if (panelOnly.some((prefix) => underPath(path, prefix))) {
+    return { surface: 'site', response: { kind: 'notFound' } }
+  }
   return { surface: 'site' }
 }
