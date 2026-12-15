@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1c9f83a31ec08d21e24faecef7ed086634fc9e38ef88d59f1547d6049d8064f6",
+  "pageVersion": "sha256:0bed3f6c28d9d5c5a130788b7ef00d60bc764bbc2c5821b0cae24019524ec85c",
   "claims": [
     {
       "id": "claim_155971982b0a417ab27486a80dc80597",
@@ -89,14 +89,14 @@
       "statement": "CI runs pnpm test:import in its own Importación job.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L100-L120",
-          "version": "repo-lines-v1:sha256:d7ea0801aafa6ce68a0d02cb1ac46ebc16dbca467fc9c903fd6e774313b8b9fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzMzczMzRhZWMwZGNiMjRlNDBlM2MyMGRjMDlkNTlhZjY3NDNkMDI3ZGJmZjUwYzFhY2EwODk3NDcxMTc2NzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyM2U4N2RiNGU2OTQzZjg0MzdhYmZmOTEwYzgzZDQ2ZDAzYTEzNzg4MTNlMTM2MWNmOTc0YWNmNGQ3MWZmY2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0MWZhZDFhYzQwYzBkMWNkOTZkZTNmZDM4ZWNiZDljMDliNDZiYTE5OWQxYTJmNjU2MjE5MmU5MGRmNTM2NjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1MmU3MjEwMDJmYWVlZGU5MDAyNDg1MTcyZDA3M2JiZWQ2ZWFiNmQ1YTRkZjYxMWNjM2Q2MzA1YmExNzkyM2EifQ"
+          "resource": "repo://.github/workflows/ci.yml#L107-L116",
+          "version": "repo-lines-v1:sha256:2327fe2ca473118ec286e9f9d658827c8768e684bd215cf6a4f7479e01da60a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzODY2NTc5MGQ4OWVmZGM0MzU4YzRmNmJlNzExMTIzZDdhMmY1ZTBjNGVlM2I3NWFmYjUyOTUxMDE5YTE2NTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExMjdhMWE0Y2I0MWIwNWE5YWJiNzczOGQ3MjNkYWY0MWMzM2MxOWNiNzA1ZTNmMmQ0NmM4MTFlMTA3Nzk5ZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkZjlhYjliYTEyM2M0YWNhOGI4ZTA2NjE3NjQ3MTBhNTFiNjA3Nzk5Mjc4NzVmYzNkOWIyYzgwNmZkYTZkYTEifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-20T11:20:16.585Z"
+    "at": "2026-12-15T11:00:29.735Z"
   }
 }

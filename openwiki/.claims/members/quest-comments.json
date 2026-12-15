@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1ba3f25df60701e7ab822249b1061cf5a25ff3addbccbfbd1ac766dc953ca6e0",
+  "pageVersion": "sha256:0579f335aa5a28e5ea63c32ecbdb23dab12976d4023101729c8c3526fb2a5891",
   "claims": [
     {
       "id": "claim_57d2a6129fa244028453d3baeef7c700",
@@ -17,18 +17,18 @@
       "statement": "A comment is signed with the author's default character name and class head, or the account name without a character.",
       "evidence": [
         {
-          "resource": "repo://src/lib/comments/store.ts#L37-L59",
+          "resource": "repo://src/lib/comments/store.ts#L43-L65",
           "version": "repo-lines-v1:sha256:3fe492314f979b0544fd8d780cf43b696fbffa5463822f0ad121d8a17aeb5780:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkNTk3YWFhMGIxYzZiYjU0NGJhZmRjY2Q1MDA4NmNmZDgxNWQzODAwNDgxMjhhODUxZDkzMGQ3OTZjYmE5MjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4YmEyNzZjNWQzYTJlNTI5ZTczMGM3NTdmNmE1ZTUwY2JhZTM5OTUzOTJmMTZhMDQ3NTI5ZTg3MTAzMmMzZDEifQ"
         }
       ]
     },
     {
       "id": "claim_2a48f93f64044728b46e938bd3d5e92b",
-      "statement": "Comment bodies are 1 to 1,000 code points of plain text with controls and text-direction characters removed; authors edit for 15 minutes, and limits are 5 comments per hour, 30 edits or deletions per minute and 20 reports per hour; 3 reports auto-hide a comment.",
+      "statement": "Comment bodies are 1 to 1,000 code points of plain text with controls and text-direction characters removed; authors edit for 15 minutes, and limits are 5 comments per hour, 30 edits or deletions per minute and 20 reports per hour; 3 reports from accounts at least 3 days old auto-hide a comment.",
       "evidence": [
         {
-          "resource": "repo://src/lib/comments/rules.ts#L1-L69",
-          "version": "repo-lines-v1:sha256:3cb5788e119f4a240994edb17652efb5ce438f5af6cb1802d51eedbc97400b3c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0ZGE4MmI1NmY5YWQ3MGZlMjI2NWRhNjdjMmJjNzQ5Mjg4MjcwMWVmMzEwOGJjNGFiZDc3MDlmMWY4NWQ2ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhMzM5YjEyOGU0NDAwZmU1NDc1OGE3OTY2M2I0NDA4NDczY2Y2ODIxYWJmZjc1M2QyZTNmZTc1YzBlNjNhYmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/comments/rules.ts#L1-L75",
+          "version": "repo-lines-v1:sha256:a2d45d22d1668e873538f739b622a58d95fae4879bc00260c1cf68feefeccd06:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0ZGE4MmI1NmY5YWQ3MGZlMjI2NWRhNjdjMmJjNzQ5Mjg4MjcwMWVmMzEwOGJjNGFiZDc3MDlmMWY4NWQ2ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhMzM5YjEyOGU0NDAwZmU1NDc1OGE3OTY2M2I0NDA4NDczY2Y2ODIxYWJmZjc1M2QyZTNmZTc1YzBlNjNhYmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -64,15 +64,15 @@
     },
     {
       "id": "claim_ca8f3de4bef54a7fa488e45bb5d10433",
-      "statement": "Reporting someone else's published comment counts once per member, locks the comment row in a transaction, and hides the comment with hidden_by reports when active reports reach 3; reporting one's own answers 403 own_comment.",
+      "statement": "Reporting someone else's published comment counts once per member, locks the comment row in a transaction, and hides the comment with hidden_by reports when 3 active reports come from accounts at least 3 days old at report time; younger accounts' reports are kept but not counted, and reporting one's own answers 403 own_comment.",
       "evidence": [
         {
           "resource": "repo://src/lib/comments/http.ts#L248-L276",
           "version": "repo-lines-v1:sha256:3851be6e8581e2073f9805483ff7f871a7b7649e2a3d203c89af22235f97e9f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/lib/comments/store.ts#L210-L248",
-          "version": "repo-lines-v1:sha256:512464283a655a37b841b4fd207d706d63c2165fbde12a979435ac83666b4d3d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhYmY0MmQ5MmY1OTFlZDBhZjRmMjk3ZDAwOGUyOTJjYmMwOTllNTA1ZWRmZTJhNDEzMThlYTc0NWQxM2Y4MDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzMmQ5MmE0MTBmYWEwZjIwZmE3OWZkMzA1MDYzYmRiZTk5MWJmZjY5OGY4ZmJiMjc1ZjRmMDE2N2VhY2U5OWQifQ"
+          "resource": "repo://src/lib/comments/store.ts#L220-L262",
+          "version": "repo-lines-v1:sha256:4c8563c6918196e98b5026e9c02698a52a0dc9ad5f7e91b88a96e115d2e6b75e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExMzE3YjA3NmU4MDYzYmEzOGZlMTE5MzdjMDUyZTNhNTIyMDJkODc3MGFiZDNkMjE0YWRmMTY5ZTZjMGQwNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzMmQ5MmE0MTBmYWEwZjIwZmE3OWZkMzA1MDYzYmRiZTk5MWJmZjY5OGY4ZmJiMjc1ZjRmMDE2N2VhY2U5OWQifQ"
         }
       ]
     },
@@ -99,7 +99,7 @@
       "statement": "The /admin/comentarios moderation view is shown only to administrators and panel users with the moderateComments checkbox, which only administrators can set, and the database is not queried for anyone else.",
       "evidence": [
         {
-          "resource": "repo://src/collections/Users.ts#L116-L124",
+          "resource": "repo://src/collections/Users.ts#L118-L126",
           "version": "repo-lines-v1:sha256:dc637645936f506763ae2cb97d9d541b1360e43976db883a6fd7cf13ed3514c7:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjljYTg5MWJmZjdhYzFmN2NlYWFlNDBlZjA1MTA2NmJlOWVmZTQ3YjRlNDI4MWU4NmMzMTliZTJjNTVlYmNlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwY2RiOTcyYTdiZmI3ZWQyNDZmOWZmNjcyMzg1ZTU1ZjQ5NjhmYzExMDQzZGM1YjY4NGQ1MWRmYTMxZGJjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDc4N2M3NGNiZTA0NzZjYWMxZmJhNGNmNDQ2MDE5ZWJiNTFhN2RhZThlMTZmZDRlODc3YmZiNjVkODAzNjY0MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzE2NGI2MWZlNWQ2N2EzZGM3MjhiMzdiNGIwZWM3ODBlZDEwMGRiZThkMGQ5ZTk2NzVmZjM1NjM5ZDU4ZmU5YSJ9"
         },
         {
@@ -111,8 +111,8 @@
           "version": "repo-lines-v1:sha256:c2d7cc3fd18bd3957cdb3d025952c31559a7809d374514908ee7c546d1e5260c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdmY2MzMTc1NWE3NDRlYjA2ZGU5ZTRkYzYyOTc1ZjgyNWViNWMyNjY2ZjBlN2QwYTZkNGI0M2RlNTk4MTNkZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTM0MTYxMjUyNjUxOTA3YWU5ZTJkYjQ4NjYyYzYzMDQyYjg2YTJlNjdiYThkN2QwNDE4MzMzZDZlY2Y0Yzc4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDAzNzUzMmUzYzgxYWRmYjAyYmM3MzBmYTExM2NiMTMxMDVkZWM0MzBmZmRkN2M4MmE2YjM0NGJkMzE0YTVlNCJ9"
         },
         {
-          "resource": "repo://src/payload.config.ts#L88-L94",
-          "version": "repo-lines-v1:sha256:ec8d3b42878375d77375b2067001258a76d1d1e413bb0088183c579e3498bb26:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzcwZDc2ODc1ZThmZGUyODU0M2JkZDA5NTU5ZTVmZmZkZmY3MWU3Y2I1NTg0YzQ0MGY3NjZhZWU1YzcxYzQ3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWU2NzNhYmQ0NTdhOTdlZWExN2E2MDA2MmViMGZhZWE2YmRmMDk0ODY4Y2M2YjhmOGMwZWJkYTJmNjFlZDQyZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDAxNzM0OTZhNmQ5N2NlMzc0NWFkNmVjN2Y0YjYwYTQ2YzE1ZTY4Zjg3OTVjYjM2M2Q3MWJiYmMwZjVmZDI3MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzc1NzcxMmM1YjMxZDkwOTFjY2NhMDNhZTA5N2I3NGMzYWJkNTVhNWJmYmQxZWI2ZDE4ZGI0MzEzMmMxZmQ3YyJ9"
+          "resource": "repo://src/payload.config.ts#L99-L105",
+          "version": "repo-lines-v1:sha256:ec8d3b42878375d77375b2067001258a76d1d1e413bb0088183c579e3498bb26:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzcwZDc2ODc1ZThmZGUyODU0M2JkZDA5NTU5ZTVmZmZkZmY3MWU3Y2I1NTg0YzQ0MGY3NjZhZWU1YzcxYzQ3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWU2NzNhYmQ0NTdhOTdlZWExN2E2MDA2MmViMGZhZWE2YmRmMDk0ODY4Y2M2YjhmOGMwZWJkYTJmNjFlZDQyZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzMwOWM4ZDBjZmU3ZGNmMzBmYjU0MjFhMGYxZjg4NGEwYzY0MjNkOTY3MTM2ZWNlYTQyYmE4MTkzODM5YjE2NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzc1NzcxMmM1YjMxZDkwOTFjY2NhMDNhZTA5N2I3NGMzYWJkNTVhNWJmYmQxZWI2ZDE4ZGI0MzEzMmMxZmQ3YyJ9"
         }
       ]
     },
@@ -135,7 +135,7 @@
       "statement": "Panel moderation can hide, show again, keep (clearing reports) or delete a comment; blocking hides the member's published comments with hidden_by block and unblocking restores only those, and block, unblock and show-again take a per-member lock so a blocked member's comment is never shown again.",
       "evidence": [
         {
-          "resource": "repo://src/lib/comments/store.ts#L350-L455",
+          "resource": "repo://src/lib/comments/store.ts#L364-L469",
           "version": "repo-lines-v1:sha256:e0116ea810382fd4f49d645511b759cb78e2d4102fc1c1b474a10671061f6553:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNWUxYTcxYzJiY2VhMTI2YTEyYjBkNGZlNTNlMDg3NWMxMTYyYTBlYjIyYjgxMTE4YWJkZDY0NDRhYzkxMWM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNmY5MzgyMTU1MDA4NTY2YzU5YTg2YTJlOGM2OTc5MGI0ZWM0Mzk3YWZkY2UyMDhhZDE1NTk4NDU5MjcyZTA4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3ZTFjM2VmODEyNTMyNjVkN2M3NjBlZGI1NjhiNjZkNjJiZDAxNWMxNTJlN2NmNzE0ZjI2ZjY1NjVhMzNhNThkIn0"
         }
       ]
@@ -143,6 +143,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-13T11:00:31.406Z"
+    "at": "2026-12-15T11:00:29.735Z"
   }
 }

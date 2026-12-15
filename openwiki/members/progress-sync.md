@@ -36,10 +36,10 @@ sources:
     resource: repo://src/lib/progress-sync/sync.ts
   - id: openwiki-source-544536f9856409f78f6fe047
     resource: repo://src/lib/progress-sync/transport.ts
-generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Account progress sync
@@ -75,11 +75,14 @@ Progress hangs off a **profile**, not directly off the member. The default profi
 | POST content type is JSON / body at most 64 KB | 415 / 413 |
 | Body and entries valid | 400 (`invalid_entries` lists the failing indexes) / 413 `too_many_entries` |
 | Profile belongs to the member | 404 |
+| POST: new keys fit under the profile row cap | 413 `profile_full` |
 
 The rate limit reuses Better Auth's `member_rate_limit` table with the key `progress:<member>`, counted in one upsert statement so concurrent requests cannot race.
 
 - **GET** `?since=<ms>&profile=<uuid>` returns `{ profile, now, entries }`: every entry of the profile, or only those with `at` greater than `since`, tombstones included, ordered by `at`.
 - **POST** `{ profile?, entries }` accepts up to 500 entries, all valid or none. Each key is checked against the format its kind uses in the browser; values are reduced to the fields the client reads; times more than five minutes in the future are clamped to now, so a fast clock cannot win every later merge. `writeEntries` then stores them in one transaction: it inserts without overwriting and, when the key exists, locks the row and updates it only if the incoming entry wins under `mergeProgress` (newest `at`; on a tie, marked beats removed, then the larger text). Old or identical writes leave the row alone. The response reports `stored`, `skipped` and `now`.
+
+  A profile holds at most `MAX_ROWS_PER_PROFILE` (20 000) rows, tombstones included. `writeEntries` locks the profile row so concurrent writes count in turn; when the batch's new keys would pass the cap, none of them is inserted while existing keys still update or get removed, so a full profile is never frozen. The handler then answers 413 `profile_full` with `stored`, `skipped`, `limit` and `now`.
 
 ## The client syncer
 
@@ -92,7 +95,7 @@ Nothing here loads for visitors. `AccountButton` exists only with a session (see
 - **Failures**:
   - A network error, 5xx or 408 keeps the queue and retries with exponential backoff up to 60 seconds, and again when the browser comes back online.
   - A 429 waits for `Retry-After`.
-  - A 400 that lists bad indexes drops only those entries; a 413 splits the chunk in half, dropping a single entry that can never fit.
+  - A 400 that lists bad indexes drops only those entries; a 413 splits the chunk in half, dropping a single entry that can never fit, except a 413 `profile_full`, which stops the syncer with the queue and local progress intact because splitting or retrying cannot help.
   - A 401 or any other status stops the syncer with the queue intact.
 - **Pull**: it fetches everything at start and changes since the last pull (minus five minutes, to tolerate clock skew) when the tab becomes visible or the network returns. It merges with `mergeProgress` and writes back only if something changed, then dispatches a synthetic `storage` event so islands in the same tab repaint.
 
@@ -101,7 +104,7 @@ Nothing here loads for visitors. `AccountButton` exists only with a session (see
 The first time a profile signs in on a browser (the state does not name it), `startProgressSync` sends and fetches nothing until the member decides. A queue bound to another profile is cleared, never uploaded to this account.
 
 - If the browser holds no marks and no unmigrated legacy keys, the profile is bound and sync starts.
-- Otherwise the state is set to `pending` and the import dialog opens. It groups local entries into one row per checklist with its percentage, using the poster progress models, plus an «other» row. Without those models (offline) it shows a single row with everything.
+- Otherwise the state is set to `pending` and the import dialog opens. It groups local entries into one row per checklist with its percentage, using the poster progress models (with the checklist's Dofus egg as its picture, or its initial without one), plus an «other» row. Without those models (offline) it shows a single row with everything.
   - **Confirm** binds the profile, queues the chosen rows and starts sync. The dialog shows upload progress and deletes legacy keys only after the server confirms everything; a failure or expired session leaves them in place and offers a retry.
   - **Skip** binds the profile with `declined` and uploads nothing from the browser; later marks do sync.
   - Leaving any row unchosen sets `leftOut`.

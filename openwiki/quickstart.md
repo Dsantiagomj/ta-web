@@ -46,28 +46,38 @@ sources:
     resource: repo://src/app/(frontend)/metalogros/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-7a2723ea85824e431ff5eb54
     resource: repo://src/collections/QuestGuides.ts
+  - id: openwiki-source-47d09a9f7525a846c6ab8325
+    resource: repo://src/components/admin/devices/DevicesView.tsx
   - id: openwiki-source-b3e5a101dc3bb27b242618da
     resource: repo://src/endpoints/panel-search.ts
+  - id: openwiki-source-d7081acbf69d07325e52281b
+    resource: repo://src/globals/Ads.ts
   - id: openwiki-source-d1de97b311dc05e8b68ee137
     resource: repo://src/globals/SiteSettings.ts
+  - id: openwiki-source-f9cb4541526ba053bc7295a8
+    resource: repo://src/lib/ads/ads.ts
   - id: openwiki-source-2f2b90aba3af4142e443ba84
     resource: repo://src/lib/guides/strings.ts
+  - id: openwiki-source-418ceab72fa3e80425caa58a
+    resource: repo://src/lib/members/device-report.ts
   - id: openwiki-source-e6036bd3951b645f5c24a4c3
     resource: repo://src/lib/members/flags.ts
   - id: openwiki-source-8c168032ac363c3936a309f8
     resource: repo://src/lib/site-copy/notice.ts
   - id: openwiki-source-dca604e662a0d79c401fba6f
     resource: repo://src/lib/site/csp.ts
+  - id: openwiki-source-3adf5daf916797fac221f9d0
+    resource: repo://src/lib/site/panel-host.ts
   - id: openwiki-source-e8f899e04122bc971bcfbf9a
     resource: repo://src/lib/site/title-links.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
-generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Quickstart
@@ -106,7 +116,7 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Add or change a block in a guide body (rich text, image, YouTube video, callout, fight, table, step) | [Guide body blocks](cms/blocks.md) |
 | Let Torre bring any DofusDB item into an item field from the panel («Buscar en DofusDB»), or change the picker's search or its `/api/dofusdb-items` endpoints | [DofusDB item picker](cms/dofusdb-item-picker.md) |
 | Change how a published guide renders at `/<slug>`, its breadcrumb, header, steps or next quest card, or the draft preview at `/vista-previa/<slug>` | [Public quest guide page](frontend/guide-page.md) |
-| Change which cached pages a panel save expires: the per-document and data cache tags, the none/own/shared change rule and the lookups of the pages that show a document | [Cache revalidation on publish](architecture/cache-revalidation.md) |
+| Change which cached pages a panel save expires: the per-document and data cache tags, the none/own/shared change rule, the lookups of the pages that show a document, or the CDN purge that makes a publish show in under a minute | [Cache revalidation on publish](architecture/cache-revalidation.md) |
 | Change a quest guide's reward fields (XP, kamas, items, level tiers, other rewards), how the header picks between them and DofusDB, or run the reward maintenance scripts (`pnpm guides:rewards`, `guides:rewards-dofusdb`, `guides:reward-typos`, `guides:shown-items`) | [Quest guide rewards](data/guide-rewards.md) |
 | Add or change a standalone page (emotes, how-tos, legal pages), how `/<slug>` renders it or sends it to Squarespace, or import them (`pnpm import:pages`) | [Standalone pages](pages/standalone-pages.md) |
 | Change the class or dungeon pages in the panel (builds, «Sale en el menú»), the menu's class and dungeon lists, or import them (`pnpm import:section-pages`) | [Class and dungeon pages](pages/class-and-dungeon-pages.md) |
@@ -131,6 +141,7 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Change how a member's checklist progress syncs through `/api/progress`, the import of browser progress on sign-in, or what signing out asks | [Account progress sync](members/progress-sync.md) |
 | Work on the `/entrar` sign-in, sign-up and recovery screens, the `/cuenta` welcome step and tabs, the character, avatar uploads, the data export or account deletion | [Member screens](members/member-screens.md) |
 | Change quest guide comments: posting, editing, reports and auto-hiding, the comments island, or the moderation queue at `/admin/comentarios` | [Quest guide comments](members/quest-comments.md) |
+| Change the daily and per-IP email sign-up caps, the per-browser sign-up limit (`ta-device`), the browsers shared by several accounts at `/admin/dispositivos` or blocking a member | [Sign-up limits and account blocks](members/sign-up-limits-and-blocks.md) |
 | Change the schema, connect to the Railway Postgres, find or restore a database backup, reset local data | [Database and migrations](data/database.md) |
 | Load or refresh DofusDB quests, the monster and item catalogs, achievements and the NPCs, import game images, change how quest rewards (including per level tier), needs, zone and achievement are computed, change how DofusDB requests are retried, or work on the refresh runs (the «Refrescos de datos» list, «Traer ahora», the weekly cron) (`pnpm data:refresh`); print how dungeon notes match (`pnpm data:dungeon-notes`) | [DofusDB game data refresh](data/dofusdb-refresh.md) |
 | Let Torre override a DofusDB name, level or image, or hide a record, and apply that on every page | [Torre corrections to DofusDB data](data/torre-corrections.md) |
@@ -156,6 +167,8 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | List every link still pointing at Squarespace or what this site will answer on every old URL before the domain cutover (`pnpm links:legacy`, `pnpm urls:map`) | [Legacy link reports and URL map](operations/legacy-links.md) |
 | Change a page's share image, the Article and WebSite JSON-LD, or the «Actualizado el» date (`contentUpdatedAt`) | [Share cards, JSON-LD and update dates](operations/share-cards-and-structured-data.md) |
 | Turn on or change page-view analytics (Umami) | [Analytics with Umami](operations/analytics.md) |
+| Turn ads on or off (`ADS_ENABLED`, the panel's «Publicidad» global), add an ad network, or change `/ads.txt` or which pages and members see ads | [Advertising](operations/advertising.md) |
+| Serve the panel on its own host (`PANEL_URL`, `panel.torrentearcano.com`), change what each host answers, or the panel session cookie | [Panel host](operations/panel-host.md) |
 | Understand why dev is public but never indexed | [Dev environment](operations/dev-gate.md) |
 | Find a server error | [Error monitoring with Sentry](operations/error-monitoring.md) |
 | Change the security headers or the Content-Security-Policy, or allow a new origin a page loads from | [Security headers and Content-Security-Policy](operations/security-headers-and-csp.md) |

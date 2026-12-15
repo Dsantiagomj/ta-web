@@ -54,10 +54,10 @@ sources:
     resource: repo://tests/unit/lighthouse-ci.test.ts
   - id: openwiki-source-bcfda738f2b44be0563b6b07
     resource: repo://tests/unit/site-search.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Performance budgets (Lighthouse CI)
@@ -96,7 +96,7 @@ The best run absorbs the noise of measuring on localhost. A regression that make
 `scripts/lhci.ts` runs the app the same way the E2E suite does, on the production path, and then hands the URLs to `lhci autorun`:
 
 1. Loads `E2E_PORT`, `E2E_DEV_GATE_PORT`, `E2E_ANALYTICS_PORT` and `E2E_SKIP_BUILD` from `.env` with the E2E loader (`loadE2eEnvFromFile`); nothing else from `.env`.
-2. Builds the app environment with `lhciEnv` (`scripts/lhci-env.ts`): `NEXT_PUBLIC_SITE_URL` is the measured app's origin, because `next start` requires a public origin in production; both `DATABASE_URL` and `DATABASE_URL_DIRECT` point at the configured `DATABASE_URL` or, without one, at the `ta_web_lhci` database of the embedded Postgres; `PAYLOAD_SECRET` gets a dummy value when unset; `APP_ENV` is blank so it measures the production site, without the dev `noindex` header; every `S3_*` variable and `MEDIA_BASE_URL` are blank and `MEDIA_STATIC_DIR` is `media/test/<database>`, so uploads go to that database's own folder even if the shell has R2 credentials; `TWITCH_LIVE_URL` is `off`, so the measured home page never reaches the network or changes when Torre streams; and both `UMAMI_*` are blank, so Lighthouse never counts as a visit. Pointing the direct URL at the same database matters because `pnpm migrate` prefers it, and one inherited from the shell would migrate a real database.
+2. Builds the app environment with `lhciEnv` (`scripts/lhci-env.ts`): `NEXT_PUBLIC_SITE_URL` is the measured app's origin, because `next start` requires a public origin in production; both `DATABASE_URL` and `DATABASE_URL_DIRECT` point at the configured `DATABASE_URL` or, without one, at the `ta_web_lhci` database of the embedded Postgres; `PAYLOAD_SECRET` gets a dummy value when unset; `APP_ENV` is blank so it measures the production site, without the dev `noindex` header; every `S3_*` variable and `MEDIA_BASE_URL` are blank and `MEDIA_STATIC_DIR` is `media/test/<database>`, so uploads go to that database's own folder even if the shell has R2 credentials; `TWITCH_LIVE_URL` is `off`, so the measured home page never reaches the network or changes when Torre streams; both `UMAMI_*` are blank, so Lighthouse never counts as a visit; and `ADS_ENABLED` is blank even when the shell sets it, because the script budget measures the site's own JavaScript and ads come on top of it (see [Advertising](../operations/advertising.md)). Pointing the direct URL at the same database matters because `pnpm migrate` prefers it, and one inherited from the shell would migrate a real database.
 3. Fails early if the browser is missing (`CHROME_PATH`, or Playwright's Chromium from `chromium.executablePath()`) with a hint to run `pnpm exec playwright install chromium`, or if the app's port (3110 or `LHCI_PORT`) is already taken, since Lighthouse would then measure another app.
 4. Without `DATABASE_URL`, starts the embedded Postgres if it is not running (`ensureDevDatabase`) and drops and recreates `ta_web_lhci`. See [Database and migrations](../data/database.md).
 5. Runs `pnpm build` unless `E2E_SKIP_BUILD=1`, then `pnpm migrate`, then `pnpm seed:e2e` (the pages it measures, on the freshly migrated database), and empties Next's data cache so no guide cached by an earlier run is measured.

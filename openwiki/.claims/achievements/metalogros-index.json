@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f82810d7035b6cfdbda7d6e77a032074439c17b32a727b01d9b282425385532d",
+  "pageVersion": "sha256:e42c21880244ce81541142021f4e437385bb5dade093817892e4ab1901e4dec4",
   "claims": [
     {
       "id": "claim_d126db27b5074cfcafc8c6c0f8ae0195",
@@ -280,15 +280,15 @@
     },
     {
       "id": "claim_301ee80acad443f7baea4138b8d47681",
-      "statement": "The metalogros index is an optional catch-all route with no static params: the build renders none, the first visit generates and keeps it with a 3600-second revalidate, and any longer address answers 404 through onlyIndex.",
+      "statement": "The metalogros index is an optional catch-all route with no static params: the build renders none, the first visit generates and keeps it with an 86400-second (one-day) revalidate, and any longer address answers 404 through onlyIndex.",
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/index-route.ts#L1-L21",
           "version": "repo-lines-v1:sha256:3f82999074f3c8edab27e9b62a8b94fb2e27792ffc5e487261ca95cd750fd16f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDdhMTRiZTkxODNhMTMwYTI4NmQxOWYzOTc4ODhkMDliZjNjOTE4MGI0ZWZlYTIzNTE0NTg2YTZkMjAxZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/app/(frontend)/metalogros/%5B%5B...ruta%5D%5D/page.tsx#L16-L20",
-          "version": "repo-lines-v1:sha256:cdd2d0241c4fe8311fb99418f605c58fcd3227a88780f21a12fc69d1921a7c9c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ1YzZiMDEyZDlhMjA2NzJkNDkwMGRmYmRjMjAzZDcxN2IwOGFkNTljZjliNGY3ZjNmODc2MDkwYmQwODRkZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUyZGYzYjE2Mzc3ZWMxOTYxZjE2ZmFlZmYzMmI3YmRmMzQwY2VmOWQ1ODQ5MjQxMjEzZDc0ZjQ1ZmRjZjAxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGFjYTc0ZjBiZmZmN2VmOThiMWUxODExNDg3YTY1ODRlZDEwNjkzNTM4OWEwZTc3ODBkNzBlZTU3NTRmZjhhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzY5MGI0NTU0YjUzMzYzOWEzYTk0OTc4YTM3ZjQ5ZTcxODY5ZTNiZjBjNDVjZjRmOTY1ZjQ1MmIzY2QyNWE5MSJ9"
+          "resource": "repo://src/app/(frontend)/metalogros/%5B%5B...ruta%5D%5D/page.tsx#L15-L20",
+          "version": "repo-lines-v1:sha256:e202c73b01d9b9b01f4ea8034635d6dd8e186b95a9b056dcec7ca8d802628aa4:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUyZGYzYjE2Mzc3ZWMxOTYxZjE2ZmFlZmYzMmI3YmRmMzQwY2VmOWQ1ODQ5MjQxMjEzZDc0ZjQ1ZmRjZjAxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGQ5ZmJkYzA5YzE0ZTNlNmM5YWVlM2I2NmQ0Y2Q2ODdiMjQ4NTdlYWNhMTdjNGJkODUxOTU5Yjc5NmM0ZTYzOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzY5MGI0NTU0YjUzMzYzOWEzYTk0OTc4YTM3ZjQ5ZTcxODY5ZTNiZjBjNDVjZjRmOTY1ZjQ1MmIzY2QyNWE5MSJ9"
         }
       ]
     },
@@ -351,6 +351,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-06T11:02:59.513Z"
+    "at": "2026-12-15T11:00:29.735Z"
   }
 }

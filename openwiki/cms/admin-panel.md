@@ -36,6 +36,8 @@ sources:
     resource: repo://src/collections/SubAreas.ts
   - id: openwiki-source-c46dfd6e94656494b7d9df7b
     resource: repo://src/collections/Users.ts
+  - id: openwiki-source-47d09a9f7525a846c6ab8325
+    resource: repo://src/components/admin/devices/DevicesView.tsx
   - id: openwiki-source-9c29df45aa57f79a56b28bed
     resource: repo://src/components/admin/DocContext.tsx
   - id: openwiki-source-3b7148382a5bade845ffc38f
@@ -72,16 +74,18 @@ sources:
     resource: repo://src/lib/admin/strings.ts
   - id: openwiki-source-b6a9a06fb0255bcec12f7a27
     resource: repo://src/lib/members/grants.ts
+  - id: openwiki-source-3adf5daf916797fac221f9d0
+    resource: repo://src/lib/site/panel-host.ts
   - id: openwiki-source-283eae30e65b21a6738bd616
     resource: repo://src/migrations/20261114_011851_users_roles.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-af04d6dd2bdf9fdf9c68bf97
     resource: repo://tests/integration/panel-roles.test.ts
-generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Admin panel for editors
@@ -91,7 +95,7 @@ The Payload panel at `/admin` is where Torre, who came from Squarespace and is n
 ## How the panel speaks
 
 - **Plain Spanish, with tú and no jargon.** Labels, descriptions and messages live in `src/lib/admin/strings.ts` (`panelStrings`) and collection strings files. The slug field is «Dirección en la web» (`SLUG_LABEL` in `src/collections/slug-field.ts`); Torre's `state` field is «Visible en la web». `panelStrings.translations` overrides some of Payload's own Spanish words, so the header's «Estado» only means Payload's publish status («Borrador, sin publicar», «Publicado en la web», «Con cambios sin publicar»).
-- **Collection groups.** Each collection still names its Payload group through `panelStrings.groups`, in the order of the `collections` array in `src/payload.config.ts` (the dashboard and the tests rely on it), though the side menu now arranges entries by task (see [The menu by task](#the-menu-by-task)): «Contenido» (quest guides, achievement pages, metalogros, Dofus guides, checklists, standalone pages, class pages («Clases»), dungeon pages («Mazmorras»), and the «Índice de guías de Dofus» and «Índice de checklists» globals), «Imágenes» (media), «Datos del juego» (quests, items, monsters, dungeons, NPCs, subareas, achievement categories, achievements and «Refrescos de datos») and «Ajustes» (redirects, panel accounts, the «Testers de la beta» list, and the «Ajustes del sitio», «Portada e índices» and «Navegación» globals). The game data group lost its «(solo lectura)» suffix when quests, items, monsters, dungeons, NPCs and achievements gained the editable «Corrección de Torre» group (see [Torre corrections to DofusDB data](../data/torre-corrections.md)); their DofusDB fields stay read-only. Subareas are the other exception: an admin edits only their zone background («Fondo de la zona» and «Mapa del fondo»), and `scopeSubAreaWrite` puts every other field back to its saved value on a panel update (see [Zone background](../frontend/zone-background.md)).
+- **Collection groups.** Each collection still names its Payload group through `panelStrings.groups`, in the order of the `collections` array in `src/payload.config.ts` (the dashboard and the tests rely on it), though the side menu now arranges entries by task (see [The menu by task](#the-menu-by-task)): «Contenido» (quest guides, achievement pages, metalogros, Dofus guides, checklists, standalone pages, class pages («Clases»), dungeon pages («Mazmorras»), and the «Índice de guías de Dofus» and «Índice de checklists» globals), «Imágenes» (media), «Datos del juego» (quests, items, monsters, dungeons, NPCs, subareas, achievement categories, achievements and «Refrescos de datos») and «Ajustes» (redirects, panel accounts, the «Testers de la beta» list, and the «Ajustes del sitio», «Portada e índices», «Navegación» and «Publicidad» globals). The game data group lost its «(solo lectura)» suffix when quests, items, monsters, dungeons, NPCs and achievements gained the editable «Corrección de Torre» group (see [Torre corrections to DofusDB data](../data/torre-corrections.md)); their DofusDB fields stay read-only. Subareas are the other exception: an admin edits only their zone background («Fondo de la zona» and «Mapa del fondo»), and `scopeSubAreaWrite` puts every other field back to its saved value on a panel update (see [Zone background](../frontend/zone-background.md)).
 - **Hidden until it means something.** Every collection sets `hideAPIURL: true`. With one locale, `src/app/(payload)/custom.scss` hides the locale switch (`.localizer` and the header's `.localizer-button`, which pushed a guide form 76px past a phone screen) and the «— Español» suffix of localized fields; `tests/unit/admin-panel-config.test.ts` fails if a second locale is added without removing that rule. The header breadcrumb (`.app-header__step-nav-wrapper`) shrinks and clips on a phone instead of pushing the account button off screen.
 - **Branding.** `PanelBrand.tsx` replaces Payload's logo and icon with the Torrente Arcano emblem and adds a welcome above the login form; the panel uses the site's icons and a title suffix.
 - **No Gravatar.** `admin.avatar` is `'default'`, so the panel never asks gravatar.com for an avatar built from each account's email hash; an editor's email is personal data that stays out of a third party.
@@ -108,9 +112,9 @@ The Payload panel at `/admin` is where Torre, who came from Squarespace and is n
 | «Escribir» | quest guides, achievement pages, metalogros, Dofus guides and checklists, each with its icon, then «Comentarios» for accounts that moderate comments (with the number waiting for review), then the fold «Más páginas» (class pages, dungeon pages, standalone pages and the two index globals) |
 | «Recursos» | media, then the fold «Datos de DofusDB» (quests, achievements, items, monsters, dungeons, NPCs, subareas, achievement categories and «Refrescos de datos») |
 | «Otros» | anything in no list, with Payload's name and in config order, so nothing is lost |
-| (footer) | the fold «Ajustes» (the three site globals, redirects, panel accounts and «Testers de la beta», plus «Premium de la beta» at `/admin/miembros` for admins only) and the panel guide at `/admin/guia` |
+| (footer) | the fold «Ajustes» (the three site globals, «Publicidad», redirects, panel accounts and «Testers de la beta», plus «Premium de la beta» at `/admin/miembros` and «Cuentas por dispositivo» at `/admin/dispositivos` for admins only) and the panel guide at `/admin/guia` |
 
-`PanelNav` passes `buildPanelNav` whether the signed-in account is an admin (`isAdminUser`); only then does «Ajustes» end with the «Premium de la beta» link (`NAV_MEMBERS_PATH`). That page is a custom Payload view (`admin.components.views.members` in `src/payload.config.ts`, `MembersView`) where an admin searches member accounts and grants or revokes beta Premium by hand; the view and its server actions check the admin role again on the server, and an editor who opens the address gets no database query. See [Premium entitlements and billing](../members/premium-and-billing.md).
+`PanelNav` passes `buildPanelNav` whether the signed-in account is an admin (`isAdminUser`); only then does «Ajustes» end with the «Premium de la beta» (`NAV_MEMBERS_PATH`) and «Cuentas por dispositivo» (`NAV_DEVICES_PATH`) links. That page is a custom Payload view (`admin.components.views.members` in `src/payload.config.ts`, `MembersView`) where an admin searches member accounts and grants or revokes beta Premium by hand; the view and its server actions check the admin role again on the server, and an editor who opens the address gets no database query. See [Premium entitlements and billing](../members/premium-and-billing.md). «Cuentas por dispositivo» (`admin.components.views.devices`, `DevicesView`) works the same way: it lists the browsers that created two or more member accounts and lets an admin block or unblock an account with server actions (see [Sign-up limits and blocks](../members/sign-up-limits-and-blocks.md)). The «Publicidad» global is described in [Advertising](../operations/advertising.md).
 
 For an account that can moderate comments (`canModerateComments`: an admin, or an account with «Moderar comentarios»), `PanelNav` also counts the comments waiting for review (`pendingFor`; a database failure leaves the menu without a number) and `buildPanelNav` adds «Comentarios» (`NAV_COMMENTS_PATH`, `/admin/comentarios`) right after checklists, with that count as a badge. The page is the `comments` custom view (`CommentsView`), the moderation queue; its server actions check the permission again on every call. See [Quest guide comments and moderation](../members/quest-comments.md).
 
@@ -173,7 +177,7 @@ Panel accounts (`src/collections/Users.ts`) have a `role`, `admin` or `editor` (
 
 The markers themselves are guarded by `importMarkerAccess` (`{ read: isPanelUserField, update: isAdminField }`): only an admin can change `originalUrl` or `importSnapshot`, and only a panel account can read them, so the public API neither returns them to a visitor nor filters by them (the server still reads them without an account for the import and the hooks). An editor who emptied one through the API could otherwise delete what the import created, or make the next import treat the document as if it had no snapshot. Payload keeps the saved value when an editor sends another. The import writes without an account, and a copy still loses the marker through `clearOnDuplicate`. Quest guides, Dofus guides, checklists, achievement pages, standalone pages, class and dungeon pages and the checklists-index global all use it.
 
-**Account rules.** A new account defaults to `editor`. `firstAccountIsAdmin`, a `beforeChange` hook, makes the first account (created in `/admin` on an empty database) an admin, or nobody could manage the others. `keepAnAdmin`, a `beforeOperation` hook, refuses any delete or role change, single or bulk, that would leave no admin. It runs once per operation because Payload runs a bulk operation's per-document hooks in parallel, where a per-document check could let every admin go. The role is saved to the JWT. The login locks an account for 10 minutes after 5 failed attempts, pinned explicitly because dev is public. Migration `20261114_011851_users_roles` made every account that existed then an admin.
+**Account rules.** A new account defaults to `editor`. `firstAccountIsAdmin`, a `beforeChange` hook, makes the first account (created in `/admin` on an empty database) an admin, or nobody could manage the others. `keepAnAdmin`, a `beforeOperation` hook, refuses any delete or role change, single or bulk, that would leave no admin. It runs once per operation because Payload runs a bulk operation's per-document hooks in parallel, where a per-document check could let every admin go. The role is saved to the JWT. The login locks an account for 10 minutes after 5 failed attempts, pinned explicitly because dev is public. The session cookie settings come from `panelAuth` (`src/lib/site/panel-host.ts`): a host-only cookie, Secure when the panel (or, without one, the site) runs on https, and SameSite Lax because Cloudflare Access sends the browser back to the panel with a cross-site navigation. When `PANEL_URL` is set, `payload.config.ts` also takes `serverURL` and `csrf` from it, so the panel's emails link to that host and a session only counts for requests from it (see [Panel host](../operations/panel-host.md)). Migration `20261114_011851_users_roles` made every account that existed then an admin.
 
 ## Nothing a guide points at can be deleted
 

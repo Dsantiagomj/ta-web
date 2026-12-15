@@ -66,10 +66,10 @@ sources:
     resource: repo://tests/unit/theme-css.test.ts
   - id: openwiki-source-a6bbe9fe2145f44825758407
     resource: repo://tests/unit/view-transition.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Styles, tokens and site shell
@@ -130,7 +130,7 @@ These choices serve the LCP and CLS budgets in [Performance budgets](../testing/
 
 - `font-size: 110%` on `html` from 64rem (see [Units and root size](#units-and-root-size)).
 - `color-scheme: dark` on `html`, switched to `light` under `html[data-mode='light']`, with background and text from the tokens.
-- Body font, size and line height from the tokens, no mid-word breaking or automatic hyphenation, and `font-synthesis: none`.
+- Body font, size and line height from the tokens, no mid-word breaking or automatic hyphenation, and `font-synthesis: none`. The body's bottom padding is `--ads-bottom`, the height of a fixed ad at the bottom of the screen when there is one, so the ad never covers the last lines of the footer (see [Advertising](../operations/advertising.md)).
 - A visible `:focus-visible` outline in the ink color.
 - Links in the accent color.
 - Links, buttons, `summary` and `[role='button']` change color, background, border and underline color over `--duration-fast` (160 ms) with `--ease-standard`. The rule is wrapped in `:where()`, so a component that declares its own transition replaces it.
@@ -141,7 +141,7 @@ These choices serve the LCP and CLS budgets in [Performance budgets](../testing/
 
 ### Print
 
-Under `@media print` (DESIGN.md, Print) `globals.css` prints any page light on white paper whatever the screen theme and mode: it sets Amakna light's tokens on `html[data-theme][data-mode]` and every nested `[data-theme]` or `[data-mode]`, with the background, surfaces and bar in white (`tests/unit/print-css.test.ts`), and hides what only serves the screen: the header (with the theme picker), the footer, the floating Ko-fi, the ambience particles, the zone background, the skip link and the preview notice. Shadows are removed; figures, callouts, Torre's tips and the next-quest card do not split across pages, and headings do not end a page. `tests/e2e/impresion.spec.ts` checks it in a browser.
+Under `@media print` (DESIGN.md, Print) `globals.css` prints any page light on white paper whatever the screen theme and mode: it sets Amakna light's tokens on `html[data-theme][data-mode]` and every nested `[data-theme]` or `[data-mode]`, with the background, surfaces and bar in white (`tests/unit/print-css.test.ts`), and hides what only serves the screen: the header (with the theme picker), the footer, the floating Ko-fi, the ambience particles, the zone background, the skip link, the preview notice and any ad (`ins.adsbygoogle`). Shadows are removed; figures, callouts, Torre's tips and the next-quest card do not split across pages, and headings do not end a page. `tests/e2e/impresion.spec.ts` checks it in a browser.
 
 ### Forced colors
 
@@ -173,7 +173,7 @@ Components animate their own entries and exits with CSS: menu panels and the sea
 - builds its metadata in `generateMetadata`: `metadataBase` from `NEXT_PUBLIC_SITE_URL`, and the title, description and Open Graph share image from «Ajustes del sitio» (`siteMetadata`, see [Site settings and index texts](../cms/site-copy.md));
 - builds its viewport in `generateViewport`: the `themeColor` of the header bar in the default theme and mode, which the mode script updates to the visitor's, so a phone browser's bar matches the header (see [Theme and mode](theme-and-mode.md)); the layout reads no cookies, so ISR pages can be stored once for everyone;
 - renders `<html lang="es">` with `data-theme` and `data-mode` set to the defaults (Amakna, dark), `data-scroll-behavior`, the font variables and `suppressHydrationWarning` (the inline script sets the visitor's `data-theme` and `data-mode` and `data-js` before hydration);
-- injects the mode script into `<head>`;
+- injects the mode script into `<head>`, then the Umami script when analytics are configured and the ads loader when ads are enabled and «Publicidad» has live networks;
 - loads in parallel the header counts (`loadSiteCounts()`), the Dofus of the menu (`loadDofusNav()`), the checklists (`loadChecklistNav()`), the standalone pages (`loadPageNav()`), the site settings (`loadSiteSettings()`), «Navegación» (`loadNavigation()`) and the class and dungeon pages (`loadSectionNav()`), and renders `SiteHeader` (the Sello lockup, the section menus, the Ko-fi button, the search, the theme picker and the mode switch), the page, the floating Ko-fi (`KofiFloat`), `SiteFooter` and the site's `Ambience`, with the `arriba` anchor on `<body>`. See [Site header, footer and search](site-shell-and-search.md).
 
 ### Ambience

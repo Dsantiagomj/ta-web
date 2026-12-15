@@ -74,10 +74,10 @@ sources:
     resource: repo://tests/unit/achievement-page.test.ts
   - id: openwiki-source-11e7656b6f45e0df5e5226e7
     resource: repo://tests/unit/alignment-quest-numbers.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Achievement page
@@ -103,9 +103,9 @@ An achievement page in state `preparing` has no public page: the query filters i
 
 ## Loading and caching
 
-The public `/<slug>` page is ISR: it is generated on the first visit and regenerated at most every hour (`revalidate = 3600`, the time Railway's CDN also keeps its HTML) or when a save expires its tags, and it never reads the request (see [Request pipeline](../architecture/request-pipeline.md)).
+The public `/<slug>` page is ISR: it is generated on the first visit and regenerated at most once a day (`revalidate = 86400`, the time Railway's CDN also keeps its HTML) or when a save expires its tags, which also schedules a purge of the CDN's HTML (see [Cache revalidation](../architecture/cache-revalidation.md)); it never reads the request (see [Request pipeline](../architecture/request-pipeline.md)).
 
-`loadAchievementPage` (`src/app/(frontend)/[slug]/achievement-data.ts`) is wrapped in React `cache`, so the page and its metadata share one read per request. It reads only published pages, through `unstable_cache` with two tags, the page's own `docTag('achievement-pages', slug)` (`achievement-pages:<slug>`) and `dataTag('achievement-pages')` (`data:achievement-pages`), both from `src/lib/site/doc-tag.ts`, and a one-day `revalidate` (`ACHIEVEMENT_PAGES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE` from `src/lib/site/data-cache.ts`, in `src/lib/achievements/cache.ts`). The collection tag `achievement-pages` no longer marks this read: it marks only the lists every page shows (the menu, the counts, search and the indexes). Regenerating the page every hour only rereads that cache, so Postgres gets no query while nobody publishes.
+`loadAchievementPage` (`src/app/(frontend)/[slug]/achievement-data.ts`) is wrapped in React `cache`, so the page and its metadata share one read per request. It reads only published pages, through `unstable_cache` with two tags, the page's own `docTag('achievement-pages', slug)` (`achievement-pages:<slug>`) and `dataTag('achievement-pages')` (`data:achievement-pages`), both from `src/lib/site/doc-tag.ts`, and a one-day `revalidate` (`ACHIEVEMENT_PAGES_REVALIDATE`, which is `DATA_CACHE_REVALIDATE` from `src/lib/site/data-cache.ts`, in `src/lib/achievements/cache.ts`). The collection tag `achievement-pages` no longer marks this read: it marks only the lists every page shows (the menu, the counts, search and the indexes). Regenerating the page only rereads that cache, so Postgres gets no query while nobody publishes.
 
 The preview has its own loader in `src/app/(frontend)/vista-previa/[slug]/preview-data.ts`: with a panel session it calls `readAchievement(slug, { preview: { user } })` without the cache, so it gets the latest draft, including pages in `preparing`, and `hydrateAchievement(stored, true)` marks it as a preview. Without a session there is nothing to show and the route answers 404.
 

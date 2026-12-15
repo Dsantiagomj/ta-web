@@ -1,34 +1,44 @@
 ---
 type: architecture
 title: Cache revalidation on publish
-description: How a save in the Payload panel expires only the cached pages whose visitor-facing content changed, through per-document cache tags, a none/own/shared change classification and reverse lookups of the pages that show a document.
+description: How a save in the Payload panel expires only the cached pages whose visitor-facing content changed, through per-document cache tags, a none/own/shared change classification and reverse lookups of the pages that show a document, and how every expiry schedules one debounced purge of Railway's CDN HTML.
 tags: [caching, revalidation, payload, nextjs, isr]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
 sources:
+  - id: openwiki-source-d60a6f0f1e9b6eab797ff859
+    resource: repo://.railway/railway.ts
   - id: openwiki-source-5070cf9485858a3914a90ea6
     resource: repo://src/app/(frontend)/%5Bslug%5D/data.ts
+  - id: openwiki-source-cb49e3c4d1015b8673e71275
+    resource: repo://src/app/(frontend)/%5Bslug%5D/page.tsx
   - id: openwiki-source-2de0435ed289d1d9851c5592
     resource: repo://src/collections/public-change.ts
   - id: openwiki-source-0420116e7819c3a8a94dd140
     resource: repo://src/collections/revalidate-dependents.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
+  - id: openwiki-source-d7081acbf69d07325e52281b
+    resource: repo://src/globals/Ads.ts
+  - id: openwiki-source-0f1fe37abb9a05d37158df2b
+    resource: repo://src/lib/site/cdn-purge.ts
   - id: openwiki-source-0fa0f0f5e78cf27e39bf0e1c
     resource: repo://src/lib/site/doc-tag.ts
   - id: openwiki-source-94af8b2504fe0807df781931
     resource: repo://tests/integration/cache-dependents.test.ts
   - id: openwiki-source-2fcf072a4347fe9108d516d5
     resource: repo://tests/integration/public-revalidation.test.ts
+  - id: openwiki-source-720b54650de6598139ed9efc
+    resource: repo://tests/unit/cdn-purge.test.ts
   - id: openwiki-source-b1b1ea133706af1135d07339
     resource: repo://tests/unit/public-change.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Cache revalidation on publish
 
-Public pages are stored once and served from cache (ISR plus `unstable_cache`, see [Request pipeline](request-pipeline.md)). A save in the panel must make the next visit show what was published, without re-rendering the whole site and without hitting Postgres for pages that did not change. The hooks in `src/collections/public-change.ts`, `src/collections/revalidate-dependents.ts` and `src/collections/revalidate-guides.ts` do that by working out what a visitor would see differently and expiring only those cache entries.
+Public pages are stored once and served from cache (ISR plus `unstable_cache`, see [Request pipeline](request-pipeline.md)). The pages export `revalidate = 86400`, so Next and Railway's CDN keep each page's HTML for up to a day. A save in the panel must make the next visit show what was published, without re-rendering the whole site and without hitting Postgres for pages that did not change. The hooks in `src/collections/public-change.ts`, `src/collections/revalidate-dependents.ts` and `src/collections/revalidate-guides.ts` do that by working out what a visitor would see differently and expiring only those cache entries.
 
 ## Two kinds of cache tag
 
@@ -78,12 +88,26 @@ The lookups run with `payload.find` without passing `req`, so they run outside t
 | `pages` | its page and the sitemap | the old and new slugs' pages, every standalone page's data, the sitemap; the page lists when a list field changed |
 | `class-pages`, `dungeon-pages` | (no own fields) | the section pages menu tag |
 
-Collections without this classification keep whole-tag expiry: changing or deleting a `media` file expires every guide, achievement page, Dofus guide, checklist and standalone page (a new upload shows nowhere yet, so it expires nothing); a Torre correction saved in the panel and the «Traer ahora» refresh expire all game-data pages through `revalidateGameData`; redirects and site copy expire their own tags.
+Collections without this classification keep whole-tag expiry: changing or deleting a `media` file expires every guide, achievement page, Dofus guide, checklist and standalone page (a new upload shows nowhere yet, so it expires nothing); a Torre correction saved in the panel and the «Traer ahora» refresh expire all game-data pages through `revalidateGameData`; redirects and site copy expire their own tags, and the «Publicidad» global expires `ADS_TAG` (`ads`) through `revalidateAds` (see [Advertising](../operations/advertising.md)).
 
 Every expiry goes through `expire(tag)`, which calls `revalidateTag(tag, { expire: 0 })` and ignores only Next's «static generation store missing» invariant, raised when a script, the import or a test writes outside a Next request. Writes made outside the server cannot expire anything and show within the one-day data cache or at the next deploy.
+
+## Purging Railway's CDN
+
+Expiring a Next tag refreshes the server, but Railway's CDN in front of production keeps its own copy of each page's HTML for the same day and knows nothing about panel saves. So after `revalidateTag` succeeds, `expire` calls `scheduleCdnPurge()` (`src/lib/site/cdn-purge.ts`); an expiry ignored outside a request schedules nothing.
+
+Railway cannot purge one page, only all the HTML of a service (scripts, styles and images stay cached), so consecutive saves share one purge:
+
+- Each save pushes the purge to `CDN_PURGE_DELAY_MS` (30 seconds) after it, and saving without pause never pushes it past `CDN_PURGE_MAX_WAIT_MS` (five minutes) after the first save of the burst. When the maximum fires before the last save has waited its 30 seconds, another purge is scheduled behind it. A save while the purge request is on its way gets its own purge.
+- The wait lets Next apply the expired tag, which it does at the end of the save's request or its `after()`: if the CDN asked for the page earlier it would store the old version for a day. Each CDN node learns of a purge in about ten seconds, so published changes show in under a minute.
+- The purge is a `purgeServiceCache` GraphQL mutation to `https://backboard.railway.com/graphql/v2` with `scope: 'HTML'`, the service's `RAILWAY_SERVICE_ID` and `RAILWAY_ENVIRONMENT_ID`, and the `Project-Access-Token` header carrying `CDN_PURGE_TOKEN`, with a ten-second timeout.
+- Without `CDN_PURGE_TOKEN` or either Railway id (locally, in dev, in CI and in scripts) nothing is called. Only production has a CDN; the token is a production project token, declared with `preserve()` in `.railway/railway.ts`, and must be in Railway before the code that uses it deploys.
+- A failed purge (HTTP error, a GraphQL error, no confirmation, a network failure) is reported to Sentry with the fingerprint `cdn-purge-failed` and the tag `area: cdn-purge`, without the token, and retried once `CDN_PURGE_RETRY_MS` (one minute) later. Reporting never throws, so the unawaited purge leaves no unhandled rejection. If the retry fails too, the change shows at the next save, the next deploy or within a day.
+- The timers are `unref`'d, so a pending purge never keeps a process alive.
 
 ## Tests
 
 - `tests/unit/public-change.test.ts` covers `changedPaths`, the three kinds of `publicChange` (including a derived value and an unlisted field counting as shared) and the hooks: a draft expires nothing, an own change expires one slug, a failed lookup still saves and falls back.
 - `tests/integration/public-revalidation.test.ts` runs the standalone page hooks against Payload: creating published, saving drafts, publishing own fields, a new title, unpublishing and deleting an unpublished page.
+- `tests/unit/cdn-purge.test.ts` covers the purger with fake timers: nothing without the token or ids, one HTML purge with the project token after the wait, consecutive saves sharing one purge while each still waits its 30 seconds, the five-minute maximum with a purge behind it, a save during the request getting its own purge, Sentry reports for refusals, HTTP and network errors without the token, a single retry, and the config reader.
 - `tests/integration/cache-dependents.test.ts` checks the reverse lookups: a guide title change reaches the previous guide, the requiring guide and the achievement pages; an achievement page name reaches its metalogro and its quests' guides; a metalogro name reaches its pages and guides.

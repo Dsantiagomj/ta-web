@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3b0114729dcef9f9c716f84c557bec86d0332f499783fcebe1e3b9148655d05f",
+  "pageVersion": "sha256:99aba60ae3db5a2f2105ef46283a898a6b3d9edb9f987dad7a24b459d8ad8b6f",
   "claims": [
     {
       "id": "claim_be169c6219cf4e229c071dc13c472c68",
@@ -64,11 +64,11 @@
     },
     {
       "id": "claim_b311691d699f469894050cea8ce42140",
-      "statement": "globals.css imports Tailwind, theme.css and fonts-fallback.css, sets color-scheme per mode, font-synthesis none, a focus-visible outline, accent links, color transitions on interactive elements, smooth anchor scrolling only without reduced motion, near-zero animation durations under prefers-reduced-motion including for ::backdrop, and the Amount styles.",
+      "statement": "globals.css imports Tailwind, theme.css and fonts-fallback.css, sets color-scheme per mode, font-synthesis none, the body's bottom padding to --ads-bottom, a focus-visible outline, accent links, color transitions on interactive elements, smooth anchor scrolling only without reduced motion, near-zero animation durations under prefers-reduced-motion including for ::backdrop, and the Amount styles.",
       "evidence": [
         {
-          "resource": "repo://src/styles/globals.css#L1-L112",
-          "version": "repo-lines-v1:sha256:a8cb1537a4c9087f68eceb241bd5fc71c475c817d60b24f1d5944daca57c3c4d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxMWI4ZTY5ZTg5YTMxZTg3ZTI1ZWM0M2M5MmZmY2RkZDBjYjc5NGRiNzU3ZDYxNjdhZTMxZWUwNThmOWVhNDI1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyMDU3ZDgxMzQyZTlmZDNlMDQ0OTE1ZDQyNzBhZWQ4ZDA5ZGRkYjdmZDBkZmE0NDhhODgwNmY3ZjkxMjgwNTEyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzZTNjNTJiNmQ0OGQyYzFkOTRjNmE4MzgxMmQ1NGYwYTA3ZTlhNjc2YjhiZTgxOGQwZjUyNzU4OWRlZDFlZTJiIn0"
+          "resource": "repo://src/styles/globals.css#L1-L115",
+          "version": "repo-lines-v1:sha256:f22592db08769914fd6dda790ed20fc7297a87aad4cda083c0e7f158a4b4a865:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxMWI4ZTY5ZTg5YTMxZTg3ZTI1ZWM0M2M5MmZmY2RkZDBjYjc5NGRiNzU3ZDYxNjdhZTMxZWUwNThmOWVhNDI1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyMDU3ZDgxMzQyZTlmZDNlMDQ0OTE1ZDQyNzBhZWQ4ZDA5ZGRkYjdmZDBkZmE0NDhhODgwNmY3ZjkxMjgwNTEyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzZTNjNTJiNmQ0OGQyYzFkOTRjNmE4MzgxMmQ1NGYwYTA3ZTlhNjc2YjhiZTgxOGQwZjUyNzU4OWRlZDFlZTJiIn0"
         }
       ]
     },
@@ -84,11 +84,11 @@
     },
     {
       "id": "claim_3762655a230e484884541f478225a199",
-      "statement": "The frontend layout renders html with lang es, the default theme and mode, data-scroll-behavior, font variables and suppressHydrationWarning, injects the mode script, and renders SiteHeader with the cached counts and menus, the page, SiteFooter and the site ambience.",
+      "statement": "The frontend layout renders html with lang es, the default theme and mode, data-scroll-behavior, font variables and suppressHydrationWarning, injects the mode script and, when configured, the analytics and ads scripts, and renders SiteHeader with the cached counts and menus, the page, SiteFooter and the site ambience.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/layout.tsx#L41-L100",
-          "version": "repo-lines-v1:sha256:841f4a89d7578a03cfefbd6f0afa20cb265fe7d73def107c25e7abc1f5e0928d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0YWZiNGRhMmYyMjEzMDdkMDhiMzMyMGI5MTk4YzcwYjAzNTc3MWZjMzUyZjdhZDQxYzFlNThhNjYwNTAxZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5NDU1NDc1ZDZhMGMxYTdiZjI5NTMzOWIzZjgxMGZmNGI5NDdhNzQxYjUyZjQ5N2VlYWNkZGRlZTQxYzY1NTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/layout.tsx#L44-L115",
+          "version": "repo-lines-v1:sha256:0930e535cb758f15abd25e77d15561f342b5bceabe94f561ba0ed7310b474ee6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0YWZiNGRhMmYyMjEzMDdkMDhiMzMyMGI5MTk4YzcwYjAzNTc3MWZjMzUyZjdhZDQxYzFlNThhNjYwNTAxZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5NDU1NDc1ZDZhMGMxYTdiZjI5NTMzOWIzZjgxMGZmNGI5NDdhNzQxYjUyZjQ5N2VlYWNkZGRlZTQxYzY1NTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -177,7 +177,7 @@
       "statement": "Without reduced motion, globals.css opts into cross-document view transitions of type pagina: the header and footer are named only during them and stay still, the old page fades out on top in 160 ms and the new page rises 8 px underneath with normal blending.",
       "evidence": [
         {
-          "resource": "repo://src/styles/globals.css#L112-L170",
+          "resource": "repo://src/styles/globals.css#L115-L173",
           "version": "repo-lines-v1:sha256:e2949b22338d2f653ddf45724df3f000dd9bde9c3f688ec07434013b878ff454:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwNTdkODEzNDJlOWZkM2UwNDQ5MTVkNDI3MGFlZDhkMDlkZGRiN2ZkMGRmYTQ0OGE4ODA2ZjdmOTEyODA1MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmZDIzMzU1ZWE2MDVkNGVhNGE5ZTkwZTk0MGYwOWM4MmM2MzMwNGIwYWExY2QyNmVkMTJkNGUwMGMzYTFhMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjOWU5OWQzMjkyOTM4NDAwMzhhY2E1NTQxNTU0YjJlNDBlYTYwNTQ2YzUwZjhmMzgyNmNhMTZlZDVmZjhhYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlY2I2ZWFjMjdmN2Y5OTk4ZTQzZGRkOTU1MDA2NjFiNDMyZWI1NTZlYzFlZGY1YjQzMzgwOGRkMGNkNzY3NWQifQ"
         },
         {
@@ -257,8 +257,8 @@
       "statement": "The breadcrumb takes its styles from game.css instead of a stylesheet of its own.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/game.css#L1587-L1647",
-          "version": "repo-lines-v1:sha256:7bab1de6011cfeea417111e50f88e907c7d4d93e1e2a1728f52b6366fb413109:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYmM3YTJhZDdiZGZlYjk5MDJjZGYwZDNmNzM4NDBjYmFhZGI0ODRiYjNkOGZlZTFhYTViZmU1NWFlZTc3ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxYjdlOTlhMDlmNzY1N2MwYjI5NjUyZWM3NjMyMjFkY2Q4M2I2NTU2NGI5N2Q2NGE4NWY2MjQ4OTFiYTY0ZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjMzI1ZDY4NjBlZjdmMTZkYzJiNjY5ZmZmMTA3OTk1NmY2ZTIzMGRjODEyM2I0ZWU2NzZjOTg3ZWE0MTgwMzMifQ"
+          "resource": "repo://src/components/game/game.css#L1611-L1671",
+          "version": "repo-lines-v1:sha256:5cb3f814339ecd80639b3008289b501285afa50c5ab6e5798382d031f4ba09e5:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjNmI4NTEwYzk5YjhjZjA4MDUwMzQyYmE0MGE5MDVkN2M1YmRkMzYzZmQyYzIwZDk4YzQ5N2MxZGM3MjQ1OTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0YzBlNDU4YmU0MjlhNTFjZTI0NDM1OWM5ODg1MTRiYWU5ODkyYzJkZTUyYmJiYTdlYTAwNzYxNTZmZTdmNTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwNTI1Y2ZiYzQxNjcyOWE4NGQ0YWQ2YWI2MjRlNDczZmFmM2ZlMmM3MDJhNWVlOTExNzFiYzBiMzdhNDlhYzIifQ"
         },
         {
           "resource": "repo://src/components/site/Breadcrumb.tsx#L1-L10",
@@ -338,15 +338,15 @@
     },
     {
       "id": "claim_94a9fcf590ce4b6391e300e6a9608dbb",
-      "statement": "Under @media print globals.css forces Amakna light tokens with white background, surfaces and bar, hides the header, footer, floating Ko-fi, ambience, zone background, skip link and preview notice, removes shadows and avoids page breaks inside figures, callouts, Torre's tips and the next-quest card.",
+      "statement": "Under @media print globals.css forces Amakna light tokens with white background, surfaces and bar, hides the header, footer, floating Ko-fi, ambience, zone background, skip link, preview notice and ads, removes shadows and avoids page breaks inside figures, callouts, Torre's tips and the next-quest card.",
       "evidence": [
         {
-          "resource": "repo://src/styles/globals.css#L172-L292",
-          "version": "repo-lines-v1:sha256:63c7a81a9d1956f5425715ab6abac4d0be9677f459313da2bb66eac0393c2329:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNjE3ZTRlMTc2NDY5ZGZlZjYyNjNlMjk4ZjYwNGM4YWFiZTc4ZjZhMmE4MDY4MTc4NjMzNTE2MjU1ODgzZjU5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmNjRjYTJhYTk4YjYxNTk3Yjg4NWNmMTdiNTQyZGI2Njc0M2I2MTc2YWE5MjUyMWQ4ZWFmYzY5MWE4ZjZmYjliIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/styles/globals.css#L175-L296",
+          "version": "repo-lines-v1:sha256:5834586fcea7903a128f5a424d101ddb7e72db5f0f49fccd677a6c0407ceb8a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNjE3ZTRlMTc2NDY5ZGZlZjYyNjNlMjk4ZjYwNGM4YWFiZTc4ZjZhMmE4MDY4MTc4NjMzNTE2MjU1ODgzZjU5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmNjRjYTJhYTk4YjYxNTk3Yjg4NWNmMTdiNTQyZGI2Njc0M2I2MTc2YWE5MjUyMWQ4ZWFmYzY5MWE4ZjZmYjliIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://tests/unit/print-css.test.ts#L31-L72",
-          "version": "repo-lines-v1:sha256:fb2fb0dc7bb20da6721704b56eb9a10e2c54fda3a29f0c3dc89446cd36c498e0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5MDExYmQ1Y2NkZjY3MDU2YmIyNjI3MGRmZGY2NTIyNmVlNWFmOWQzMGFiYTdlYjkxNmE2MDVhNjUyYjU3MmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlMmNlM2ZkYzMyNTAzNjNhYmFlNzQwMGZlMTUzZWM4NTNiMmIwYTVhZTFlMDEyOTc2MTJiMGI3Y2JiNDMyN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/unit/print-css.test.ts#L31-L73",
+          "version": "repo-lines-v1:sha256:5b3b2bf743852d723b2fe9928d87a2f55feb350fdca5203d6042705836719954:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5MDExYmQ1Y2NkZjY3MDU2YmIyNjI3MGRmZGY2NTIyNmVlNWFmOWQzMGFiYTdlYjkxNmE2MDVhNjUyYjU3MmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlMmNlM2ZkYzMyNTAzNjNhYmFlNzQwMGZlMTUzZWM4NTNiMmIwYTVhZTFlMDEyOTc2MTJiMGI3Y2JiNDMyN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -355,8 +355,8 @@
       "statement": "In forced colors mode ui.css, checklist.css and dofus-index.css paint checked checkboxes, progress fills, the open checklist step, the souls ring and the chosen Dofus filter with system colors so their state stays visible.",
       "evidence": [
         {
-          "resource": "repo://src/components/checklist/checklist.css#L3324-L3339",
-          "version": "repo-lines-v1:sha256:1fa7926fa9b1fcad80bbb843ed2ecb1132fa41d11120a5cc5f2cdda6a102e4a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwN2VmZWE2YTAzZWJmNDI4YWE2ZjNlNzc2ZGRjZDk4NGU3NjFjNWI3NmYzMmE3YmI2YWJkM2E2MTZlODc1NzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2YWQxOTUxMTMyMDA2OTE1NDg1MTdhMzM4NTBkNTMxMDgzNmI4M2Q5YWEzZDMyMTliNjdlMzFkM2ZhODVlZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/checklist/checklist.css#L3374-L3389",
+          "version": "repo-lines-v1:sha256:a200b1b93e1a8b0bafd0062b666103c446c4606426f63d869217ee1b2f2a4d42:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3MzdkZjg3NTY0MzE3YzZiMzk5M2YwYzU4MDVjNTYyZDZkNjE2YjZlMTFmZWFiMDdkNTM3MTc1YWEzM2Y1NTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiMWI3YjEwMzQ2ZWQyMzBmZGYwNWUzOTcyMDA0YTk1N2ZhZDJiMzZjMmRjNmVmNjY0ZTRlOTNmOTg5NzZmMjYifQ"
         },
         {
           "resource": "repo://src/components/dofus/dofus-index.css#L512-L521",
@@ -405,8 +405,8 @@
       "statement": "site.css imports ui.css, so the UI component styles arrive with the stylesheet every page loads.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/site.css#L1-L12",
-          "version": "repo-lines-v1:sha256:3594c3e44db25843ce16bb65c6245d5aa01cbc6855675d9c7020306e6e41c5a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxMTQ0MWUyODc5MWY4N2UxYjE4MmY2NGM2MDYyMGUzODZhYzNkMDk1ODBmNGY2MGIxOTM1ZDUzNmQ2NTRkNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3MzI3NzVlZWU3NzAwMThkYjdkNzlkMDM1YTAxNjMwMTVhMDE2ZGUxN2ViYmY4ODg0OTAyZWM2ZDFkOWZjZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhMDkxOGIzZWZlZTVmNmUzYzQ1M2JjODU3ZDc1MmRiNjQwZTgzYjQyZDEwZTVkODBmYTdjYjUzZTBhOWEyYTgifQ"
+          "resource": "repo://src/components/site/site.css#L1-L16",
+          "version": "repo-lines-v1:sha256:babb92490947666e24dbd3e07f80e85ad0f2e7511297725cc973eddfeaba1987:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxMTQ0MWUyODc5MWY4N2UxYjE4MmY2NGM2MDYyMGUzODZhYzNkMDk1ODBmNGY2MGIxOTM1ZDUzNmQ2NTRkNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3MzI3NzVlZWU3NzAwMThkYjdkNzlkMDM1YTAxNjMwMTVhMDE2ZGUxN2ViYmY4ODg0OTAyZWM2ZDFkOWZjZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhMDkxOGIzZWZlZTVmNmUzYzQ1M2JjODU3ZDc1MmRiNjQwZTgzYjQyZDEwZTVkODBmYTdjYjUzZTBhOWEyYTgifQ"
         }
       ]
     },
@@ -433,7 +433,7 @@
       "statement": "The city tokens --color-city-bonta and --color-city-brakmar point at per-mode --t-city-* values that are the same in every theme (#8fb8ff and #ff7a63 dark, #1f4fa8 and #b02a1e light), the print styles use the light ones, and theme-css.test.ts checks each reaches 4.5:1 on bg, surface and raised of every theme.",
       "evidence": [
         {
-          "resource": "repo://src/styles/globals.css#L205-L209",
+          "resource": "repo://src/styles/globals.css#L208-L212",
           "version": "repo-lines-v1:sha256:f038b1337c23c767f7c9ada8f7d71e66f17495309701cf354ff807617a7e0a4b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODI2MTAzMTJhOGU0Y2VlY2Q3OTdiNTBiYWRjYTNiZmI1YmY1MWYyNGU1YWYzMjRiM2U0NDE3OTg0OGI4MGRjZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE3YzM0NWYxMmQxNWJlZGU3MGE4NzJkN2ZmNTMzZWJmM2I1OGY5ZTM5NGI1MzNhYjg1NjIyNDEyYmYzNGVkOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTkxMDM4YmE1NWY4YWQxNzI1ZWE0ODliMTQ1MmZlNDcxZmY2NmI3ZWU0ZmYxN2FkODg3NzZjOWIxNjkzZDZmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmRmMWJiNTIyZGQ5Njg3OTI4MjYzNjM4YjExMWZiOGFjYzYxZGU1MTUwYjQ3MTYyNTQ3NGI1NzZiNjRmMWY3ZCJ9"
         },
         {
@@ -453,6 +453,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-11T11:00:37.527Z"
+    "at": "2026-12-15T11:00:29.735Z"
   }
 }

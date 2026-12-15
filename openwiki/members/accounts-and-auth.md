@@ -32,6 +32,8 @@ sources:
     resource: repo://src/lib/members/beta-testers.ts
   - id: openwiki-source-6822dc68f82fcf67d514a423
     resource: repo://src/lib/members/beta.ts
+  - id: openwiki-source-b5f27e3b24f020fe430aa8be
+    resource: repo://src/lib/members/blocks.ts
   - id: openwiki-source-cff37b4ebb9dae3adf3c091e
     resource: repo://src/lib/members/client-ip.ts
   - id: openwiki-source-3ecceaa51d1174812c5f55b1
@@ -50,10 +52,14 @@ sources:
     resource: repo://src/lib/members/profiles.ts
   - id: openwiki-source-0d30456024aefaadb609beee
     resource: repo://src/lib/members/schema.ts
+  - id: openwiki-source-c9f06609350d992abb6b4550
+    resource: repo://src/lib/members/sign-up-cap.ts
   - id: openwiki-source-eb5616af87a3f76ccfc3760e
     resource: repo://src/lib/members/social.ts
   - id: openwiki-source-b79f869191b3d0278e65cae1
     resource: repo://src/lib/members/viewer.ts
+  - id: openwiki-source-fbd8ff1570f03e1616acff2e
+    resource: repo://src/lib/site/shared-me.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-a6fc980e1dee623f31cc5e1a
@@ -64,10 +70,12 @@ sources:
     resource: repo://tests/integration/member-sessions.test.ts
   - id: openwiki-source-71cf8dcde9e313198306fb33
     resource: repo://tests/unit/member-api-reserved.test.ts
-generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+  - id: openwiki-source-48d812c498c4fd635b24b4dd
+    resource: repo://tests/unit/member-email-resend.test.ts
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Member accounts and sign-in
@@ -76,9 +84,11 @@ Visitors of the public site can hold a **member account**. It is a separate syst
 
 ```
 browser ── /api/auth/* ──► route.ts ── withTrustedClientIp ──► Better Auth (auth.ts)
-   │                         404 when off                      │  plugins: terms, name, beta, HIBP, Turnstile,
+   │                         404 when off                      │  plugins: terms, name, sign-up caps, device
+   │                                                           │           limit, beta, blocks, HIBP, Turnstile,
    │                                                           │           per-email limit, last-used method
-   │                                                           │  database hooks: beta, OAuth rules
+   │                                                           │  database hooks: beta, OAuth rules, device
+   │                                                           │           limit, blocks, per-IP count
    │                                                           ▼
    │                                                Payload's Drizzle pool ─► member, member_session, ...
    └── /api/me ──► getAccount ──► getViewer (session + entitlements) ──► header AccountSlot
@@ -141,12 +151,16 @@ Signing up creates no profile: the member creates a character at `/cuenta/bienve
 
 ## Sign-up checks
 
-Two plugins run before the beta, so a listed and an unlisted email get the same 400:
+Two plugins run first, before the sign-up limits and the beta, so a listed and an unlisted email get the same 400:
 
 - `member-terms`: sign-up requires `acceptTerms` to be the JSON boolean `true` (not a checkbox's `"on"`), otherwise 400 `TERMS_NOT_ACCEPTED`. The form's `required` does not stop a direct API call.
 - `member-name`: on sign-up and on `/update-user` with a `name`, the trimmed name must have visible characters, be at most 40 characters, and contain no control characters (U+0000–001F, U+007F–009F) or text-direction overrides (U+202A–202E, U+2066–2069); otherwise 400 `INVALID_NAME`. Other format characters, such as an emoji joiner, are allowed inside a name.
 
 `auth-strings.ts` translates both codes for the forms.
+
+Then come the sign-up limits that read the database, which `createMemberAuth` builds and passes to `memberAuthPlugins` as `guards`, still before the beta so every email gets the same 403: the daily cap on email sign-ups (`memberSignUpCap`, `SIGN_UP_CLOSED`), the per-IP daily cap (`memberSignUpIpCap`) and the accounts-per-browser limit (`memberDevices`). Their database hooks count what was created: a new `credential` account spends its IP's daily count, and a new member or session records the browser's `ta-device` cookie. The same `user.create` hook stops a Google or Discord sign-up from a browser that already registered too many accounts. See [Sign-up limits and blocks](sign-up-limits-and-blocks.md).
+
+After the beta, `memberBlocks` handles accounts blocked from the panel's «Cuentas por dispositivo» view: the `session.create` hook throws `FORBIDDEN` with `MEMBER_BLOCKED` for a member with a `member_block` row, so a blocked account opens no session by any route, and the plugin turns that error on `/verify-email` (where auto sign-in asks for a session) into a 302 to `/entrar?error=MEMBER_BLOCKED`.
 
 ## Email and password
 
@@ -154,7 +168,7 @@ Two plugins run before the beta, so a listed and an unlisted email get the same 
 - Opening the verification link signs the member in (`autoSignInAfterVerification`), so a confirmed link lands on the site already signed in; the session only exists once the email is proven.
 - The minimum password length is 10. The Have I Been Pwned plugin rejects leaked passwords (only 5 characters of the hash leave the server).
 - A password reset revokes every session.
-- Changing the email sends the link to the new address, and the change applies only once it is opened.
+- Changing the email of a verified account takes two links: the first goes to the **current** address (`sendChangeEmailConfirmation`, kind `change-email-confirm`, naming the new address so its owner sees what was asked), and only once it is opened does Better Auth send the link to the new address (kind `change-email`). Without this, whoever held the session (a script on our origin, a borrowed computer) could move the account to their own address and take it with a password reset. An unverified account cannot sign in, so its link goes straight to the new address. `isChangeEmail` tells the two verification links apart by the request path (`/change-email`) or by the `requestType` inside the token Better Auth signs. The change never applies without verification (no `updateEmailWithoutVerification`).
 
 ## Google and Discord
 
@@ -168,17 +182,17 @@ Account linking is on with an empty `trustedProviders` list, so no provider link
 ## Abuse protection
 
 - **Turnstile** guards sign-up, password reset requests and verification resends. `TURNSTILE_SECRET_KEY` is required in production; outside it, Turnstile is skipped.
-- **Rate limits** are stored in `member_rate_limit` and on in every environment, keyed by IP and route: sign-in 5 per minute, sign-up 3 per 10 minutes, reset and resend 10 per hour per IP.
+- **Rate limits** are stored in `member_rate_limit` and on in every environment, keyed by IP and route: sign-in 5 per minute, sign-up 3 per 10 minutes, reset, resend and email change 10 per hour per IP (each `/change-email` request sends an email).
 - **Per-email limits**: the `member-email-limit` plugin caps reset requests and verification resends at 3 per hour per email, whether or not the account exists. It stores an HMAC of the email, not the email, and answers 429 with `X-Retry-After`. Turnstile runs before it, so failing the challenge does not spend another email's attempts.
 - Better Auth defers email sending until after the response (`backgroundTasks`), so timing does not reveal whether an account exists. Background failures go to Sentry.
 
 ### Trusted client IP
 
-Better Auth reads the client IP from `cf-connecting-ip`. The Railway origin is public, so a request sent straight to it could carry any value. Cloudflare adds a shared secret in `x-ta-edge` through a Transform Rule; `withTrustedClientIp` compares it in constant time and strips it. Without a valid secret, `cf-connecting-ip` is replaced by Railway's `X-Real-IP` (or removed). `EDGE_SECRET` must be at least 32 characters in production. When a `cf-connecting-ip` arrives without the secret, the route sends one Sentry warning per process: either the Cloudflare rule is missing or someone is hitting the origin directly.
+Better Auth reads the client IP from `cf-connecting-ip`. The Railway origin is public, so a request sent straight to it could carry any value. Cloudflare adds a shared secret in `x-ta-edge` through a Transform Rule; `withTrustedClientIp` compares it in constant time and strips it. Without a valid secret, `cf-connecting-ip` is replaced by Railway's `X-Real-IP` (or removed). The secret check itself is `cameThroughEdge`, which passes everything when no secret is configured (dev, tests); the panel host reuses it to refuse requests that did not pass through Cloudflare (see [Panel host](../operations/panel-host.md)). `EDGE_SECRET` must be at least 32 characters in production. When a `cf-connecting-ip` arrives without the secret, the route sends one Sentry warning per process: either the Cloudflare rule is missing or someone is hitting the origin directly.
 
 ## Member email
 
-`sendMemberEmail` delivers verification, reset and change-email messages, carrying only the recipient, the kind and the one-time link:
+`sendMemberEmail` delivers verification, reset, change-email and change-email confirmation messages, carrying only the recipient, the kind, the one-time link and, for a change-email confirmation, the new address:
 
 1. A transport set with `setMemberEmailTransport` (integration tests).
 2. `MEMBER_EMAIL_OUTBOX=<dir>`: each message is written as a JSON file, ordered by a nanosecond prefix. The E2E accounts server uses this. In production it throws unless `E2E_OUTBOX_ALLOWED=1`, which only the Playwright config sets.
@@ -197,9 +211,9 @@ Better Auth reads the client IP from `cf-connecting-ip`. The Railway origin is p
 
 ## Header account button
 
-When the mode is not `off`, the header renders `AccountSlot` (see [Site header, footer and search](../frontend/site-shell-and-search.md#account-slot)). It fetches `/api/me` with `no-store` and loads `AccountButton` in its own chunk only when a session exists, so visitors who never signed in never download it. It fetches again when `/cuenta` dispatches `ACCOUNT_CHANGED_EVENT` (a new picture, for instance). In `on` mode the server renders a plain «Entrar» link to `/entrar`; in `beta` it renders nothing. The slot avoids `next/link`, `next/dynamic` and the Better Auth client to keep the shared chunk inside the 150 KB budget.
+When the mode is not `off`, the header renders `AccountSlot` (see [Site header, footer and search](../frontend/site-shell-and-search.md#account-slot)). It fetches `/api/me` with `no-store` (or, the first time, reuses the request the ads script in the `<head>` already started, through `takeSharedMe`) and loads `AccountButton` in its own chunk only when a session exists, so visitors who never signed in never download it. It fetches again when `/cuenta` dispatches `ACCOUNT_CHANGED_EVENT` (a new picture or character, for instance). In `on` mode the server renders a plain «Entrar» link to `/entrar`; in `beta` it renders nothing. The slot avoids `next/link`, `next/dynamic` and the Better Auth client to keep the shared chunk inside the 150 KB budget.
 
-`AccountButton` shows the avatar and a menu with the member's picture, name and main character, «Mi cuenta» and «Cerrar sesión». On mount it starts progress sync. Signing out first hands over to progress sync, which sends this browser's progress and clears it (the member may cancel from its dialog); if sending fails, the button stays signed in and says so. Then it POSTs `/api/auth/sign-out` and reloads the page.
+`AccountButton` shows the avatar and a menu with the member's picture, name and main character, the «Modo» switch, «Mi cuenta» and «Cerrar sesión». On mount it starts progress sync. Signing out first hands over to progress sync, which sends this browser's progress and clears it (the member may cancel from its dialog); if sending fails, the button stays signed in and says so. Then it POSTs `/api/auth/sign-out` and reloads the page.
 
 `SignUpConsent` is the terms and privacy checkbox of the sign-up form: it submits `acceptTerms`, is `required`, and opens its links in a new tab so typed data is not lost. Without a terms page, «los términos» is plain text.
 

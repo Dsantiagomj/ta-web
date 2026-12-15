@@ -36,10 +36,10 @@ sources:
     resource: repo://tests/unit/analytics-track.test.ts
   - id: openwiki-source-dd62398385d25039a9f7793a
     resource: repo://tests/unit/umami.test.ts
-generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
+    at: 2026-12-15T11:00:29.735Z
 ---
 
 # Analytics with Umami
@@ -89,7 +89,7 @@ Owner setup, once: in Umami, Settings, Websites, «Add website» with the produc
 
 ## How the tests keep it off
 
-- **Main E2E suite and Lighthouse.** The app servers always start with both variables blank (`appEnv` in `tests/e2e/app-server.ts`, `lhciEnv` in `scripts/lhci-env.ts`), so no test counts a visit even when the shell has them.
+- **Main E2E suite and Lighthouse.** The app servers always start with both variables blank (`appEnv` in `tests/e2e/app-server.ts`, `lhciEnv` in `scripts/lhci-env.ts`), so no test counts a visit even when the shell has them. They also blank `ADS_ENABLED`, so tests never reach ad networks and the Lighthouse budgets measure only the site's own JavaScript (see [Advertising](advertising.md)).
 - **Analytics server.** `pnpm test:e2e` starts a second server on the same database and a copy of the same build (`analyticsWebServer`): `scripts/copy-build.ts` copies `.next` to `.next-analytics` without `cache` and `server/route-cache`, and the server starts with `NEXT_DIST_DIR=.next-analytics`, because stored ISR pages carry the environment they were generated with and pages from the main server would come without Umami. It runs on `E2E_ANALYTICS_PORT` (default `E2E_PORT` + 2), with Umami pointed at `https://umami.e2e.invalid`. `tests/e2e/analitica.spec.ts` intercepts every request to it and to any `/api/send` (`tests/e2e/analytics-capture.ts`), so nothing leaves the machine. It checks that the main server renders no script and sends nothing, that each loaded page sends one visit with its path and title and no cookies, and that App Router route changes count once per path. The analytics server only starts locally, not against `SMOKE_BASE_URL`.
 - **Dev gate suite.** `playwright.dev-gate.config.ts` sets both variables on a `APP_ENV=dev` server, and `tests/e2e-dev-gate/analitica.spec.ts` checks that dev renders no script and sends no visit.
 - **Unit tests.** `tests/unit/umami.test.ts` covers `umamiConfig` (both variables, a host under a path, invalid IDs and hosts, the dev environment) and runs the script against a fake window: the visit on load and not before, path only, each route change with the new title and previous page, no repeat for the same path, `popstate`, a navigation before load, a network error, the escaped JSON, `taTrack` sending a custom event without counting a view, and the size under 1 KB. `tests/unit/analytics-track.test.ts` covers `track`: nothing without `taTrack`, values with `@` dropped, and errors swallowed.
