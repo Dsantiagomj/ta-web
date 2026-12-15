@@ -100,9 +100,13 @@ function ipBucket(ip: string): string {
   const mapped = /^(?:0{0,4}:){2}ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(bare)
   if (mapped) return mapped[1]!
   if (!bare.includes(':')) return bare
-  const [head = '', tail] = bare.split('::')
+  const parts = bare.split('::')
+  const [head = '', tail] = parts
   const start = head ? head.split(':') : []
   const end = tail ? tail.split(':') : []
+  // Una dirección malformada (dos «::», más de 8 grupos) cuenta como su propio texto: el
+  // registro nunca falla por la forma de la IP.
+  if (parts.length > 2 || start.length + end.length > 8) return bare
   const groups =
     tail === undefined
       ? start

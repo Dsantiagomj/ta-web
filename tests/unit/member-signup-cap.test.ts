@@ -58,6 +58,15 @@ describe('emailSignUpsPerIpPerDay (S4)', () => {
 })
 
 describe('ipSignUpKey (S4)', () => {
+  it('una IPv6 malformada no rompe el registro: cuenta como su propio texto', () => {
+    const secret = 's'.repeat(32)
+    const at = Date.UTC(2026, 11, 14, 12)
+    for (const ip of ['1::2::3', '1:2:3:4:5:6:7:8:9::1', '::1:2:3:4:5:6:7:8:9']) {
+      expect(() => ipSignUpKey(secret, ip, at), ip).not.toThrow()
+    }
+    expect(ipSignUpKey(secret, '1::2::3', at).key).not.toBe(ipSignUpKey(secret, '1::2::4', at).key)
+  })
+
   const secret = 'secreto-de-prueba-secreto-de-prueba'
   const noon = Date.UTC(2026, 11, 14, 12)
 
