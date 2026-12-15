@@ -68,6 +68,13 @@ describe('routeByHost', () => {
       ).toEqual({ surface: 'site' })
     })
 
+    it('tampoco sirve GraphQL: su mutación de login abriría otra puerta al panel', () => {
+      for (const path of ['/api/graphql', '/api/GraphQL', '/api/graphql-playground']) {
+        expect(route('www.torrentearcano.com', path).response, path).toEqual({ kind: 'notFound' })
+      }
+      expect(route('panel.torrentearcano.com', '/api/graphql')).toEqual({ surface: 'panel' })
+    })
+
     it('reconoce /admin y /api/users con mayúsculas, barra final, «//» o escapes', () => {
       for (const path of ['/ADMIN', '/admin/', '//admin', '/%61dmin']) {
         expect(route('www.torrentearcano.com', path).response?.kind, path).toBe('redirect')
