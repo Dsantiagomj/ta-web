@@ -24,6 +24,12 @@ describe('colección media', () => {
     expect(Media.upload).toMatchObject({ imageSizes: mediaImageSizes })
   })
 
+  it('solo acepta imágenes rasterizadas: nada de SVG, HTML ni otros archivos activos', () => {
+    expect(Media.upload).toMatchObject({
+      mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'],
+    })
+  })
+
   it('ya no guarda una lista de variantes a mano: las variantes son los sizes de Payload', () => {
     const names = Media.fields.map((candidate) => ('name' in candidate ? candidate.name : null))
     expect(names).not.toContain('variants')

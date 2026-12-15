@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { linkHref } from '@/lib/guides/rich-links'
+import { linkHref, safeHref } from '@/lib/guides/rich-links'
 
 // Un enlace interno del editor puede apuntar a cualquier colección (lexicalEditor por
 // defecto): las que viven en /<slug> llevan a su página; el resto queda como texto.
@@ -40,5 +40,22 @@ describe('linkHref, enlace interno', () => {
     expect(linkHref(internal('media', { filename: 'a.png' }))).toBeNull()
     expect(linkHref(internal('achievement-pages', 7))).toBeNull()
     expect(linkHref(internal('achievement-pages', null))).toBeNull()
+  })
+})
+
+describe('safeHref', () => {
+  it('deja pasar rutas del sitio, anclas, web y correo', () => {
+    expect(safeHref('/guia')).toBe('/guia')
+    expect(safeHref('#paso-2')).toBe('#paso-2')
+    expect(safeHref('https://dofusdb.fr')).toBe('https://dofusdb.fr')
+    expect(safeHref('mailto:torre@example.com')).toBe('mailto:torre@example.com')
+  })
+
+  it('descarta otros protocolos y las rutas que el navegador lee como otro dominio', () => {
+    expect(safeHref('javascript:alert(1)')).toBeNull()
+    expect(safeHref('//evil.example')).toBeNull()
+    // El navegador trata «\» como «/» en http(s): «/\evil.example» lleva a evil.example.
+    expect(safeHref('/\\evil.example')).toBeNull()
+    expect(safeHref('\\\\evil.example')).toBeNull()
   })
 })

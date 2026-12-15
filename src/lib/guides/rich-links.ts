@@ -8,7 +8,8 @@ import { isPlaceholderHref } from '@/lib/site/site-links'
 export function safeHref(url: unknown): string | null {
   if (typeof url !== 'string' || !url.trim()) return null
   const href = url.trim()
-  if (href.startsWith('/') || href.startsWith('#')) return href.startsWith('//') ? null : href
+  // «//host» y «/\host» son de otro dominio: el navegador lee «\» como «/» en http(s).
+  if (href.startsWith('/') || href.startsWith('#')) return /^\/[/\\]/.test(href) ? null : href
   try {
     return ['http:', 'https:', 'mailto:'].includes(new URL(href).protocol) ? href : null
   } catch {
