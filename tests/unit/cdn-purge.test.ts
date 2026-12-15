@@ -117,6 +117,44 @@ describe('createCdnPurger', () => {
     expect(String(network.report.mock.calls[0]?.[0])).toContain('socket hang up')
   })
 
+  it('nunca pone el token en un aviso', async () => {
+    const failures: (() => Promise<Response> | Response)[] = [
+      () => new Response('nope', { status: 401 }),
+      () => Response.json({ data: null, errors: [{ message: 'Not Authorized' }] }),
+      () => Promise.reject(new Error('socket hang up')),
+    ]
+    for (const failure of failures) {
+      const { report, purger } = setup(CONFIG, failure)
+      purger.schedule()
+      await fireTimer()
+      expect(report).toHaveBeenCalled()
+      for (const [message] of report.mock.calls) expect(String(message)).not.toContain(CONFIG.token)
+    }
+  })
+
+  it('si avisar también falla, no deja una promesa rechazada sin atender', async () => {
+    vi.useRealTimers()
+    const unhandled = vi.fn()
+    process.on('unhandledRejection', unhandled)
+    try {
+      const fetch = vi.fn(async () => new Response('bad gateway', { status: 502 }))
+      const purger = createCdnPurger({
+        config: CONFIG,
+        delayMs: 0,
+        fetch,
+        report: () => {
+          throw new Error('Sentry is down')
+        },
+      })
+      purger.schedule()
+      await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
+      for (let turn = 0; turn < 3; turn++) await new Promise((resolve) => setImmediate(resolve))
+      expect(unhandled).not.toHaveBeenCalled()
+    } finally {
+      process.off('unhandledRejection', unhandled)
+    }
+  })
+
   it('no avisa de un vaciado que Railway aceptó', async () => {
     const { report, purger } = setup()
     purger.schedule()

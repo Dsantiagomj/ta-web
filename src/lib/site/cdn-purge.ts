@@ -45,6 +45,7 @@ export function cdnPurgeConfig(env: Record<string, string | undefined>): CdnPurg
 
 interface PurgerOptions {
   config: CdnPurgeConfig | null
+  delayMs?: number
   fetch?: typeof globalThis.fetch
   report?: (message: string) => void
 }
@@ -62,10 +63,21 @@ const errorText = (error: unknown) => (error instanceof Error ? error.message : 
 
 export function createCdnPurger({
   config,
+  delayMs = CDN_PURGE_DELAY_MS,
   fetch = globalThis.fetch,
-  report = reportToSentry,
+  report: reportFailure = reportToSentry,
 }: PurgerOptions) {
   let scheduled = false
+
+  // Avisar nunca falla hacia fuera: el vaciado corre suelto (sin await) y un error aquí sería
+  // una promesa rechazada sin atender.
+  const report = (message: string) => {
+    try {
+      reportFailure(message)
+    } catch {
+      // Sin Sentry ni consola no queda dónde avisar.
+    }
+  }
 
   async function purge(target: CdnPurgeConfig): Promise<void> {
     try {
@@ -110,7 +122,7 @@ export function createCdnPurger({
         // Antes de pedirlo: un guardado mientras la petición va de camino programa otro.
         scheduled = false
         void purge(config)
-      }, CDN_PURGE_DELAY_MS)
+      }, delayMs)
       // Un vaciado pendiente no mantiene vivo el proceso (las pruebas, un apagado).
       timer.unref?.()
     },
