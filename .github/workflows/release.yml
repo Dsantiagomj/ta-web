@@ -130,6 +130,7 @@ jobs:
       contents: read
     outputs:
       prod_url: ${{ steps.config.outputs.prod_url }}
+      panel_url: ${{ steps.config.outputs.panel_url }}
     steps:
       - name: Solo el dueño del repo despliega a producción
         # actor es quien lanzó la ejecución original y triggering_actor quien la lanzó o
@@ -144,11 +145,12 @@ jobs:
             exit 1
           fi
 
-      - name: Comprobar RAILWAY_TOKEN y PROD_URL
+      - name: Comprobar RAILWAY_TOKEN, PROD_URL y PANEL_URL
         id: config
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           PROD_URL: ${{ vars.PROD_URL }}
+          PANEL_URL: ${{ vars.PANEL_URL }}
         run: |
           missing=0
           if [ -z "$RAILWAY_TOKEN" ]; then
@@ -163,8 +165,18 @@ jobs:
               missing=1
               ;;
           esac
+          # El panel tiene su propio host (PANEL_URL de la web): el smoke mira /admin ahí.
+          panel="${PANEL_URL%/}"
+          case "$panel" in
+            https://*) ;;
+            *)
+              echo "::error title=Despliegue::Falta la variable PANEL_URL (https://…) en el entorno production de GitHub."
+              missing=1
+              ;;
+          esac
           [ "$missing" = 0 ] || exit 1
           echo "prod_url=$url" >> "$GITHUB_OUTPUT"
+          echo "panel_url=$panel" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -250,6 +262,7 @@ jobs:
     uses: ./.github/workflows/smoke.yml
     with:
       base_url: ${{ needs.deploy.outputs.prod_url }}
+      panel_url: ${{ needs.deploy.outputs.panel_url }}
     # Secretos del repositorio, no del entorno production: un job que llama a otro workflow
     # no puede declarar environment. Cloudflare Access pide este token en /admin (SEC-1).
     secrets:

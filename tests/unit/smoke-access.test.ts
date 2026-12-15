@@ -64,7 +64,7 @@ type Smoke = {
   jobs: { smoke: { steps: Step[] } }
 }
 type Release = {
-  jobs: { smoke: { uses: string; secrets?: Record<string, string> } }
+  jobs: { smoke: { uses: string; with?: Record<string, string>; secrets?: Record<string, string> } }
 }
 
 function workflow<T>(name: string): T {
@@ -117,8 +117,15 @@ describe('los workflows pasan el service token al smoke', () => {
     })
     const step = smoke.jobs.smoke.steps.find((s) => s.run === 'pnpm test:smoke')
     expect(step?.env).toMatchObject({
+      SMOKE_PANEL_URL: expect.stringContaining('inputs.panel_url'),
       SMOKE_CF_ACCESS_CLIENT_ID: expect.stringContaining('secrets.cf_access_client_id'),
       SMOKE_CF_ACCESS_CLIENT_SECRET: expect.stringContaining('secrets.cf_access_client_secret'),
+    })
+  })
+
+  it('release.yml pasa al smoke de producción la URL del panel, que tiene su propio host', () => {
+    expect(release.jobs.smoke.with).toMatchObject({
+      panel_url: '${{ needs.deploy.outputs.panel_url }}',
     })
   })
 
@@ -137,7 +144,7 @@ describe('el smoke con el token no guarda trazas', () => {
     .filter((name) => name.endsWith('.spec.ts'))
     .map((name) => ({ name, source: readFileSync(path.join(dir, name), 'utf8') }))
   const users = specs.filter(({ source }) =>
-    /sendAccessToken\(page, baseURL\)|accessHeaders\(\)/.test(source),
+    /sendAccessToken\(page, \w+\)|accessHeaders\(\)/.test(source),
   )
 
   it('solo smoke-acceso.spec.ts usa el token, y apaga la traza arriba del todo', () => {
@@ -149,7 +156,7 @@ describe('el smoke con el token no guarda trazas', () => {
   // medias dentro del manejador rompe la ejecución («route.fetch: Test ended»).
   it('quien llama a sendAccessToken quita sus rutas antes de terminar', () => {
     for (const { name, source } of users.filter(({ source }) =>
-      /sendAccessToken\(page, baseURL\)/.test(source),
+      /sendAccessToken\(page, \w+\)/.test(source),
     )) {
       expect(source, name).toContain("page.unrouteAll({ behavior: 'ignoreErrors' })")
     }

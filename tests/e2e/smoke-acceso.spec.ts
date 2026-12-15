@@ -11,9 +11,14 @@ import { expectSecurityHeaders } from './security-headers'
 // sube el informe si falla. La traza solo se puede cambiar por archivo, no por bloque.
 test.use({ trace: 'off' })
 
+// Con PANEL_URL, el panel vive en su propio host y Access lo protege entero: SMOKE_PANEL_URL
+// (sin barra final) lo señala. Vacía, el panel está en el mismo host que el sitio.
+const panelBase = (baseURL: string | undefined) => process.env.SMOKE_PANEL_URL?.trim() || baseURL
+
 test('el panel de Payload responde en /admin @smoke', async ({ page, baseURL }) => {
-  await sendAccessToken(page, baseURL)
-  const response = await page.goto('/admin')
+  const panelURL = panelBase(baseURL)
+  await sendAccessToken(page, panelURL)
+  const response = await page.goto(`${panelURL}/admin`)
 
   expect(response?.status()).toBeLessThan(400)
   // Sin usuarios, Payload pide crear el primero; con ellos, iniciar sesión.
@@ -24,10 +29,10 @@ test('el panel de Payload responde en /admin @smoke', async ({ page, baseURL }) 
 })
 
 // Sin redirecciones: el token solo va a /admin/login, que responde sin saltar.
-test('el panel lleva las cabeceras de seguridad @smoke', async ({ request }) => {
+test('el panel lleva las cabeceras de seguridad @smoke', async ({ request, baseURL }) => {
   // Un fallo de red traería las cabeceras en su «Call log»: el error sale sin el secreto.
   const response = await withoutAccessSecret(() =>
-    request.get('/admin/login', { headers: accessHeaders(), maxRedirects: 0 }),
+    request.get(`${panelBase(baseURL)}/admin/login`, { headers: accessHeaders(), maxRedirects: 0 }),
   )
 
   expect(response.status()).toBe(200)
