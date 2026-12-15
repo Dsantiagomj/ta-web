@@ -58,4 +58,18 @@ describe('safeHref', () => {
     expect(safeHref('/\\evil.example')).toBeNull()
     expect(safeHref('\\\\evil.example')).toBeNull()
   })
+
+  it.each([
+    '/\t/evil.example',
+    '/\n/evil.example',
+    '/\r\\evil.example',
+    '/\t\\evil.example',
+    '\t/\t/evil.example',
+  ])('descarta %j: el navegador quita tabuladores y saltos de línea y queda «//host»', (href) => {
+    expect(safeHref(href)).toBeNull()
+  })
+
+  it('devuelve el enlace sin tabuladores ni saltos de línea', () => {
+    expect(safeHref('/gu\nia')).toBe('/guia')
+  })
 })
