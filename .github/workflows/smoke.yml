@@ -1,7 +1,7 @@
 name: Smoke
 
 # Smoke tests (@smoke) contra una URL desplegada: portada, /admin, /api/health y
-# /api/ready. Solo leen, así que valen para dev y prod. Lo llaman deploy-dev-smoke.yml
+# /api/ready (el panel, en su propio host si lo tiene). Solo leen, así que valen para dev y prod. Lo llaman deploy-dev-smoke.yml
 # tras cada despliegue de dev y release.yml tras desplegar en producción.
 
 on:
@@ -10,6 +10,11 @@ on:
       base_url:
         description: URL del entorno, sin barra final (https://dev.torrentearcano.com)
         required: true
+        type: string
+      panel_url:
+        description: URL del panel si tiene host propio, sin barra final (https://panel.torrentearcano.com). Vacía, el panel se mira en base_url
+        required: false
+        default: ''
         type: string
     # Service token de Cloudflare Access para entrar en /admin (SEC-1). Solo producción lo
     # tiene delante; sin estos secretos el smoke no manda ninguna cabecera.
@@ -25,6 +30,11 @@ on:
       base_url:
         description: URL del entorno, sin barra final (https://dev.torrentearcano.com)
         required: true
+        type: string
+      panel_url:
+        description: URL del panel si tiene host propio, sin barra final. Vacía, el panel se mira en base_url
+        required: false
+        default: ''
         type: string
 
 permissions:
@@ -68,6 +78,7 @@ jobs:
       - run: pnpm test:smoke
         env:
           SMOKE_BASE_URL: ${{ inputs.base_url }}
+          SMOKE_PANEL_URL: ${{ inputs.panel_url }}
           SMOKE_CF_ACCESS_CLIENT_ID: ${{ secrets.cf_access_client_id }}
           SMOKE_CF_ACCESS_CLIENT_SECRET: ${{ secrets.cf_access_client_secret }}
 
