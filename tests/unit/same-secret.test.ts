@@ -12,5 +12,6 @@ describe('sameSecret', () => {
     expect(sameSecret('a1b2', 'a1b2c3')).toBe(false)
     expect(sameSecret('', 'a1b2c3')).toBe(false)
     expect(sameSecret(null, 'a1b2c3')).toBe(false)
+    expect(sameSecret(undefined, 'a1b2c3')).toBe(false)
   })
 })
