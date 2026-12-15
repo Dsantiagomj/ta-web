@@ -67,10 +67,11 @@ describe('páginas públicas estáticas', () => {
     expect(layout).not.toMatch(/THEME_COOKIE|MODE_COOKIE|cookies\(/)
   })
 
-  // Una hora: la CDN de Railway guarda cada página ese tiempo, y lo que Torre publica tarda
-  // como mucho eso en verse. Con diez minutos, casi cada visita a una página poco vista
-  // llegaba a Railway (medido el 2026-12-03: 239 direcciones distintas en 400 peticiones).
-  it('las páginas con contenido se regeneran cada hora como mucho', () => {
+  // Un día: la CDN de Railway guarda cada página ese tiempo, y lo que Torre publica sale antes
+  // porque guardar vacía el HTML de la CDN (src/lib/site/cdn-purge.ts). Con diez minutos, casi
+  // cada visita a una página poco vista llegaba a Railway (medido el 2026-12-03: 239
+  // direcciones distintas en 400 peticiones).
+  it('las páginas con contenido se regeneran cada día como mucho', () => {
     for (const page of [
       '[[...inicio]]/page.tsx',
       '[slug]/page.tsx',
@@ -78,7 +79,7 @@ describe('páginas públicas estáticas', () => {
       'guias-dofus/[[...ruta]]/page.tsx',
       'metalogros/[[...ruta]]/page.tsx',
     ]) {
-      expect(read(`${FRONTEND}/${page}`), page).toMatch(/export const revalidate = 3600\b/)
+      expect(read(`${FRONTEND}/${page}`), page).toMatch(/export const revalidate = 86400\b/)
     }
   })
 

@@ -10,6 +10,7 @@ import { PAGES_TAG } from '../lib/pages/cache'
 import { REDIRECTS_TAG } from '../lib/redirects/cache'
 import { SECTION_PAGES_TAG } from '../lib/section-pages/cache'
 import { SITE_COPY_TAG } from '../lib/site-copy/cache'
+import { scheduleCdnPurge } from '../lib/site/cdn-purge'
 import { dataTag, docTag, type PageCollection, SITEMAP_TAG } from '../lib/site/doc-tag'
 
 import { type BodyBlockDoc, firstBodyImage } from '../lib/guides/page'
@@ -24,9 +25,9 @@ import {
 
 /**
  * Caduca una etiqueta de la caché de páginas: la siguiente visita lee lo publicado, sin
- * servir la versión vieja. Fuera de una petición de Next (la importación, los scripts con
- * payload run, las pruebas) no hay caché que tocar y Next lanza un invariante: se ignora;
- * cualquier otro error sale.
+ * servir la versión vieja, y la CDN vacía su HTML para pedirla (src/lib/site/cdn-purge.ts).
+ * Fuera de una petición de Next (la importación, los scripts con payload run, las pruebas) no
+ * hay caché que tocar y Next lanza un invariante: se ignora; cualquier otro error sale.
  */
 function expire(tag: string): void {
   try {
@@ -37,6 +38,7 @@ function expire(tag: string): void {
     }
     throw error
   }
+  scheduleCdnPurge()
 }
 
 // Dos clases de etiqueta (src/lib/site/doc-tag.ts): las de las colecciones (GUIDE_PAGES_TAG…)

@@ -5,6 +5,8 @@ vi.mock('next/cache', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/cache')>()),
   revalidateTag,
 }))
+const scheduleCdnPurge = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/site/cdn-purge', () => ({ scheduleCdnPurge }))
 
 import { AchievementGroups } from '@/collections/AchievementGroups'
 import { AchievementPages } from '@/collections/AchievementPages'
@@ -29,7 +31,25 @@ import { GUIDE_PAGES_TAG } from '@/lib/guides/cache'
 import { PAGES_TAG } from '@/lib/pages/cache'
 import { dataTag, docTag, SITEMAP_TAG } from '@/lib/site/doc-tag'
 
-afterEach(() => revalidateTag.mockReset())
+afterEach(() => {
+  revalidateTag.mockReset()
+  scheduleCdnPurge.mockReset()
+})
+
+describe('el vaciado de la CDN', () => {
+  it('caducar una etiqueta programa un vaciado del HTML de la CDN', () => {
+    revalidateGuidePages()
+    expect(scheduleCdnPurge).toHaveBeenCalled()
+  })
+
+  it('fuera de una petición de Next (la importación, los scripts) no programa nada', () => {
+    revalidateTag.mockImplementation(() => {
+      throw new Error('Invariant: static generation store missing in revalidateTag')
+    })
+    revalidateGuidePages()
+    expect(scheduleCdnPurge).not.toHaveBeenCalled()
+  })
+})
 
 describe('revalidateGuidePages', () => {
   it('marca caducadas las guías en caché: la siguiente visita ya lee lo publicado', () => {
