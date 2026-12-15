@@ -1,6 +1,6 @@
 # Privacy policy: draft for Torre
 
-**Status: published on 2026-12-12. The quest-comments clauses (task CMT-5) are not published yet: publish them together with the terms when comments go live.** Torre approved the first version on 2026-12-10. On 2026-12-12 it was cut down to the site and member accounts, because Premium and payments are on hold since 2026-12-11, and checked again against the code. A quick check by the gestor is still recommended (T0.2). It is written from what the code does today (AGENTS.md, `docs/legacy/security.md`, `src/lib/members/`, `src/lib/monitoring/`, `src/lib/analytics/`). It is not legal advice.
+**Status: published on 2026-12-12. Advertising clauses added and published on 2026-12-14, the day ads went live (ADS_ENABLED). The quest-comments clauses (task CMT-5) were published on 2026-12-13.** Torre approved the first version on 2026-12-10. On 2026-12-12 it was cut down to the site and member accounts, because Premium and payments are on hold since 2026-12-11, and checked again against the code. A quick check by the gestor is still recommended (T0.2). It is written from what the code does today (AGENTS.md, `docs/legacy/security.md`, `src/lib/members/`, `src/lib/monitoring/`, `src/lib/analytics/`). It is not legal advice.
 
 Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-de-privacidad`. Publish it together with the terms (`terminos-borrador.md`, slug `terminos`) before beta testers give us their email, and before publishing the Google OAuth consent screen. Everything below the horizontal rule is the page copy, in Spanish.
 
@@ -20,6 +20,17 @@ Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-
 | Minors | «Not aimed at minors» | Minimum age 14 to create an account |
 | Admin panel | Same | Same |
 | Sentry | «No visitor data» | Kept, and now says what is dropped |
+
+### Advertising (2026-12-14)
+
+Added when ads went live. Grounded in `src/lib/ads/` and AGENTS.md (Ads):
+
+- **Networks:** Google AdSense (Auto ads, and Google's certified consent message from Privacy & messaging) and flower-ads, whose tag only loads Seedtag. Torre manages them in the «Publicidad» panel; if he adds a network there, add it here.
+- **Consent:** visitors from the EEA, the UK and Switzerland get Google's message. Networks marked «waits for consent» (Seedtag) load only after it answers. With Auto ads, Google shows the revocation link by itself.
+- **No ads:** Premium members, `/entrar`, `/cuenta`, the panel and draft previews.
+- **We send nothing:** the networks get what any third-party script on the page gets (IP, browser, the page). We never pass them an email or an account id.
+- **Retention:** Google's ad cookies last up to 13 months; Seedtag's follow its own policy.
+- **Notice:** section 12 promises to announce important changes before they apply. Ads went live the same day as this text, so announce it on the home notice.
 
 ### Quest comments (CMT-5)
 
@@ -67,7 +78,7 @@ Restore from the 2026-12-10 version in git history: the «Estado de Premium» da
 
 # Política de privacidad
 
-**Última actualización: 12 de diciembre de 2026**
+**Última actualización: 14 de diciembre de 2026**
 
 Esta política explica qué datos trata Torrente Arcano cuando visitas torrentearcano.com, y cuando creas una cuenta. Está escrita para que se entienda sin conocimientos legales.
 
@@ -86,6 +97,7 @@ Las guías, las checklists y el resto de páginas se pueden usar sin cuenta.
 - **Datos técnicos de la conexión.** Tu IP, el navegador, el sistema y el idioma llegan a nuestros proveedores de alojamiento y de red al servirte la página. Los usamos para que el sitio funcione y para frenar abusos.
 - **Estadísticas.** Usamos Umami, instalado por nosotros en nuestros propios servidores. Registra la página que ves (sin parámetros ni fragmentos), la página de origen, el idioma, el tamaño de pantalla y el título. También cuenta, sin saber quién eres, cuándo se empieza y se termina un registro (y si fue con correo, Google o Discord) y cuándo se ofrece y se hace una importación del progreso guardado en el navegador (con el número de grupos). No usa cookies, no te identifica entre visitas y no recibe nunca tu correo ni ningún identificador de cuenta.
 - **Almacenamiento en tu navegador.** Guardamos tus preferencias y tu progreso en tu dispositivo (ver el apartado 8). Esos datos no salen de tu navegador mientras no tengas cuenta.
+- **Publicidad.** El sitio se mantiene con anuncios de Google AdSense y de Seedtag (a través de flower-ads). Sus scripts se cargan desde sus servidores, así que reciben tu IP, tu navegador y la página que ves, y pueden usar cookies o tecnologías parecidas para mostrar anuncios, medirlos y, si lo aceptas, personalizarlos. Nosotros no les damos tu correo ni ningún dato de tu cuenta. Si visitas desde el Espacio Económico Europeo, el Reino Unido o Suiza, el mensaje de consentimiento de Google te pregunta antes, y Seedtag no se carga hasta que respondes. No mostramos anuncios a quienes tienen Premium, ni en las páginas de entrar y de tu cuenta.
 - **Vídeos de YouTube.** El reproductor no se carga hasta que pulsas reproducir, y se sirve desde `youtube-nocookie.com`. Desde ese momento, Google recibe los datos que reciba cualquier visita a YouTube.
 - **Enlaces a Twitch, Kick, YouTube, Discord y Ko-fi.** Son enlaces. Al abrirlos, mandas tus datos a esos servicios, que tienen sus propias políticas.
 
@@ -131,10 +143,11 @@ Usamos Sentry para saber cuándo falla algo en el servidor. Configuramos Sentry 
 | Publicar tus comentarios en la guía | Ejecución del servicio que pides (art. 6.1.b) |
 | Moderar los comentarios: revisar reportes, ocultar o borrar comentarios y bloquear cuentas | Interés legítimo en mantener un sitio respetuoso y libre de abusos (art. 6.1.f) |
 | Estadísticas de visitas y de uso sin cookies | Interés legítimo en saber qué páginas sirven (art. 6.1.f) |
+| Mostrar y medir anuncios, y personalizarlos | Tu consentimiento, que te pide el mensaje de Google en el EEE, el Reino Unido y Suiza (art. 6.1.a) |
 | Cargar el reproductor de YouTube | Tu consentimiento al pulsar reproducir (art. 6.1.a) |
 | Entrar con Google o Discord | Tu consentimiento al elegir ese método (art. 6.1.a) |
 
-No tomamos decisiones automatizadas que te afecten legalmente. No vendemos tus datos ni los usamos para publicidad.
+No tomamos decisiones automatizadas que te afecten legalmente. No vendemos tus datos ni damos los de tu cuenta a las redes de publicidad.
 
 ## 4. Quién recibe tus datos
 
@@ -146,14 +159,15 @@ Trabajamos con estos proveedores, que tratan datos por nuestra cuenta o por la s
 | Cloudflare | Red, protección contra bots, alojamiento de imágenes y Turnstile (desafío anti-robots en el registro y en la recuperación de clave) | Tu IP y los datos técnicos de la conexión; el resultado del desafío |
 | Resend | Envío de correos de verificación, recuperación y cambio de correo | Tu correo y el enlace del mensaje |
 | Sentry | Registro de errores del servidor | Datos técnicos del error, sin usuario ni IP |
-| Google | Inicio de sesión con Google; YouTube si pulsas reproducir | Para el inicio de sesión, tu nombre, correo, foto y si el correo está verificado. YouTube, lo propio de una visita |
+| Google | Inicio de sesión con Google; YouTube si pulsas reproducir; publicidad (AdSense) y su mensaje de consentimiento | Para el inicio de sesión, tu nombre, correo, foto y si el correo está verificado. YouTube y AdSense, lo propio de una visita: IP, navegador, la página y sus cookies |
+| flower-ads y Seedtag | Publicidad | Lo propio de una visita: IP, navegador, la página y sus cookies |
 | Discord | Inicio de sesión con Discord | Tu identificador, nombre, correo y foto |
 
-Umami y la base de datos son nuestros, aunque corren en servidores de Railway. Google y Discord tienen sus propias políticas.
+Umami y la base de datos son nuestros, aunque corren en servidores de Railway. Google, Discord, flower-ads y Seedtag tienen sus propias políticas. Puedes ver [cómo usa Google los datos de los sitios que usan sus servicios](https://policies.google.com/technologies/partner-sites) y desactivar los anuncios personalizados de Google en su [configuración de anuncios](https://adssettings.google.com).
 
 ## 5. Transferencias internacionales
 
-Nuestros servidores en Railway están en Estados Unidos, y varios proveedores (Cloudflare, Resend, Sentry, Google y Discord) tratan datos fuera del Espacio Económico Europeo. Esas transferencias se amparan en las garantías que prevé el RGPD, como las cláusulas contractuales tipo de la Comisión Europea o la decisión de adecuación del Marco de Privacidad de Datos UE-EE. UU. cuando el proveedor está adherido. Puedes pedirnos más información en torrentearcano@gmail.com.
+Nuestros servidores en Railway están en Estados Unidos, y varios proveedores (Cloudflare, Resend, Sentry, Google, Discord y las redes de publicidad) tratan datos fuera del Espacio Económico Europeo. Esas transferencias se amparan en las garantías que prevé el RGPD, como las cláusulas contractuales tipo de la Comisión Europea o la decisión de adecuación del Marco de Privacidad de Datos UE-EE. UU. cuando el proveedor está adherido. Puedes pedirnos más información en torrentearcano@gmail.com.
 
 ## 6. Cuánto tiempo los conservamos
 
@@ -167,6 +181,7 @@ Nuestros servidores en Railway están en Estados Unidos, y varios proveedores (C
 | Códigos de verificación y recuperación | Hasta que caducan o se usan |
 | Contadores de límite de uso | Se reinician al terminar su ventana de tiempo, que dura de minutos a horas |
 | Copias de seguridad | Las 14 últimas copias diarias. Un dato borrado sale de las copias en un máximo de 14 días |
+| Cookies de publicidad | Según cada red. Las de Google duran hasta 13 meses |
 | Estadísticas de Umami | Sin plazo fijo. Son recuentos que no identifican a nadie |
 | Registros del servidor y de la red | Según los plazos de Railway y Cloudflare |
 | Panel de administración | Mientras la persona edite el contenido |
@@ -190,7 +205,7 @@ Puedes pedirnos, siempre que se den las condiciones legales:
 
 ## 8. Cookies y almacenamiento del navegador
 
-No usamos cookies de publicidad ni de seguimiento. Estas son las que existen:
+Estas son las cookies y los datos que guarda el propio sitio. Las redes de publicidad ponen además las suyas; están en la [política de cookies](/politica-de-cookies).
 
 | Nombre | Dónde | Para qué | Duración |
 |---|---|---|---|
@@ -204,7 +219,7 @@ No usamos cookies de publicidad ni de seguimiento. Estas son las que existen:
 | `ta-web:progress-queue`, `ta-web:progress-sync` | Almacenamiento local, solo si inicias sesión | Guardar los cambios de progreso que aún no llegaron al servidor, para no perderlos sin conexión | Hasta que se envían o los borres |
 | `ta-web:entrar-correo` | Almacenamiento de la pestaña | Recordar a qué correo enviamos el enlace de verificación, para mostrarlo en la pantalla de espera | Hasta que cierras la pestaña |
 
-Las cookies de sesión son estrictamente necesarias para el servicio que pides, así que no necesitan tu consentimiento. Las de preferencias también son necesarias para que el sitio se muestre como elegiste. Cloudflare Turnstile puede usar sus propios mecanismos técnicos al mostrar el desafío del registro. Si no tienes cuenta, el sitio no crea ninguna cookie de sesión. Tienes el detalle de cada una en la [política de cookies](/politica-de-cookies).
+Las cookies de sesión son estrictamente necesarias para el servicio que pides, así que no necesitan tu consentimiento. Las de preferencias también son necesarias para que el sitio se muestre como elegiste. Las cookies de publicidad sí necesitan tu consentimiento en el EEE, el Reino Unido y Suiza: te lo pide el mensaje de Google, y puedes cambiar tu elección cuando quieras desde el enlace de configuración de privacidad que Google muestra en la página. Cloudflare Turnstile puede usar sus propios mecanismos técnicos al mostrar el desafío del registro. Si no tienes cuenta, el sitio no crea ninguna cookie de sesión. Tienes el detalle de cada una en la [política de cookies](/politica-de-cookies).
 
 ## 9. Menores
 
@@ -216,7 +231,7 @@ Guardamos las claves como huella cifrada, comprobamos que no aparezcan en filtra
 
 ## 11. Enlaces externos
 
-El sitio enlaza a servicios de terceros, como Twitch, Kick, YouTube, Discord y Ko-fi. Al salir de nuestro sitio, rige la política de cada uno.
+El sitio enlaza a servicios de terceros, como Twitch, Kick, YouTube, Discord y Ko-fi, y los anuncios llevan a las páginas de cada anunciante. Al salir de nuestro sitio, rige la política de cada uno.
 
 ## 12. Cambios en esta política
 
