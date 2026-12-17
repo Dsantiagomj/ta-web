@@ -17,6 +17,8 @@ import {
   migrateSouls,
   resetSouls,
   setSoul,
+  setSoulCount,
+  soulCount,
   soulsDone,
   soulsPct,
 } from '@/lib/checklists/progress/souls'
@@ -51,6 +53,7 @@ import {
   safeStorage,
 } from './progress-shared'
 import { startCharacterUi } from './character-ui'
+import { counterMode, createCounters, isPremium, isSignedIn } from './souls-counter'
 import { progressStrings as s } from './progress-strings'
 
 const BYS: readonly SoulsBy[] = ['stage', 'region']
@@ -141,6 +144,7 @@ export function startSouls(data: SoulsIslandData): () => void {
   // «Progreso de [personaje]» con varios personajes (PREM-1).
   const who = startCharacterUi({ onUnhandled: () => toast(s.character.signIn) })
   const rows = $$<HTMLLIElement>('.sl-soul')
+  const counters = createCounters(rows, () => reduce.matches)
   const own = (id: number | string) => progress.souls[String(id)] !== undefined
   /** La etapa o región que se ve en cada vista, la del último render(). */
   const shown: Record<SoulsBy, string | null> = { stage: null, region: null }
@@ -204,6 +208,15 @@ export function startSouls(data: SoulsIslandData): () => void {
       row.hidden = !visible(row)
       if (!row.hidden) row.removeAttribute('data-leave')
     }
+    counters.paint(
+      counterMode({
+        premium: isPremium(),
+        signedIn: isSignedIn(),
+        locked: who.locked() !== undefined,
+        progress,
+      }),
+      progress,
+    )
     if (win) {
       win.dataset.slShown = by
       win.dataset.slFilter = type
@@ -475,6 +488,13 @@ export function startSouls(data: SoulsIslandData): () => void {
     }
   }
 
+  /** «−» y «+» del contador (Premium): uno más o uno menos; con una, «−» la desmarca. */
+  function step(id: number, by: 1 | -1) {
+    const next = soulCount(progress, id) + by
+    if (next < 1) return mark(id, false)
+    save(setSoulCount(progress, id, next, Date.now()))
+  }
+
   // Cada atributo mueve varias animaciones de distinta duración (la casilla y el destello, el
   // número y las chispas): se quita cuando no queda ninguna en marcha, también si se corta.
   const FAMILIES = [
@@ -569,6 +589,13 @@ export function startSouls(data: SoulsIslandData): () => void {
       refilter('fade')
       return writeHash()
     }
+    const stepButton = target.closest<HTMLElement>('[data-sl-step]')
+    if (stepButton) {
+      const id = Number(stepButton.closest<HTMLElement>('.sl-soul')?.dataset.soul)
+      const by = stepButton.dataset.slStep === '-1' ? -1 : 1
+      if (stepButton.getAttribute('aria-disabled') === 'true') return
+      return step(id, by)
+    }
     const copyButton = target.closest<HTMLElement>('[data-sl-copy]')
     if (copyButton) return void copy(copyButton)
     if (target.closest('[data-ck-more]')) return setMenu(menu?.hidden ?? false)
@@ -622,7 +649,8 @@ export function startSouls(data: SoulsIslandData): () => void {
   // Lo que guarda otra pestaña (otra checklist) llega sin recargar.
   function onStorage(event: StorageEvent) {
     if (event.key === CHARACTER_KEY || event.key === null) who.refresh()
-    if (event.key !== PROGRESS_KEY && event.key !== null) return
+    // Otro personaje cambia quién puede contar y qué se ve: se repinta aunque el progreso llegue después.
+    if (event.key !== PROGRESS_KEY && event.key !== CHARACTER_KEY && event.key !== null) return
     progress = readProgress(safeStorage)
     render()
   }
@@ -650,6 +678,12 @@ export function startSouls(data: SoulsIslandData): () => void {
   document.addEventListener('animationend', onAnimationDone)
   document.addEventListener('animationcancel', onAnimationDone)
   resetDialog?.addEventListener('close', onResetClose)
+  // data-premium llega con /api/me, a veces después de arrancar: el contador sigue al derecho.
+  const premiumWatch = new MutationObserver(() => render())
+  premiumWatch.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-premium'],
+  })
   render()
   // Un enlace con lo elegido: su dirección pasa también al router de Next (onHashChange).
   if (hashed) writeHash()
@@ -680,6 +714,7 @@ export function startSouls(data: SoulsIslandData): () => void {
 
   return () => {
     clearToast()
+    premiumWatch.disconnect()
     who.destroy()
     for (const timer of timers) clearTimeout(timer)
     document.removeEventListener('click', onClick)

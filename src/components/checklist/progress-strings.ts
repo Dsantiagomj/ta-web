@@ -115,4 +115,16 @@ export const progressStrings = {
     /** La sesión caducó: nadie atiende el cambio. */
     signIn: 'Entra otra vez para cambiar de personaje.',
   },
+  /** El contador de almas del Ocre (PREM-6; DESIGN.md, Souls checklist, Counter). */
+  counter: {
+    group: (name: string) => `Piedras de ${name}`,
+    less: (name: string) => `Una piedra menos de ${name}`,
+    more: (name: string) => `Una piedra más de ${name}`,
+    /** Lo que se lee del «×3» de quien dejó de ser Premium. */
+    stones: (n: number) => `${n} piedras`,
+    times: (n: number) => `×${n}`,
+    /** La línea de la cuenta gratis, antes de «Ver Premium». */
+    lock: 'Lleva la cuenta de cuántas almas tienes de cada una.',
+    seePremium: 'Ver Premium',
+  },
 }
