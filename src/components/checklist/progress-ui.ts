@@ -27,6 +27,7 @@ import {
   writeProgress,
   type Progress,
 } from '@/lib/checklists/progress/store'
+import { CHARACTER_KEY, activeReadOnly } from '@/lib/checklists/progress/character'
 import { pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import { undoTo } from '@/lib/checklists/progress/undo'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
@@ -40,6 +41,7 @@ import {
   progressDialog,
   safeStorage,
 } from './progress-shared'
+import { startCharacterUi } from './character-ui'
 import { progressStrings as s } from './progress-strings'
 import { startRoad } from './road-ui'
 
@@ -82,6 +84,8 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   const nameOf = (id: number) =>
     document.querySelector<HTMLElement>(`.ck-q[data-q="${id}"]`)?.dataset.qName ?? String(id)
   const { show: toast, hide: hideToast, clear: clearToast } = createToast()
+  // «Progreso de [personaje]» con varios personajes (PREM-1).
+  const who = startCharacterUi({ onUnhandled: () => toast(s.character.signIn) })
   /** El progreso al que vuelve el «Deshacer» del aviso; null sin aviso que deshaga. */
   let undoFrom: Progress | null = null
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -94,7 +98,8 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
    */
   function settled(read: Progress) {
     const next = markFinishedSteps(read, m, Date.now())
-    if (next !== read) writeProgress(safeStorage, next)
+    // Un personaje de solo ver no guarda nada: lo deducido se pinta pero no se escribe.
+    if (next !== read && !activeReadOnly(safeStorage)) writeProgress(safeStorage, next)
     return next
   }
 
@@ -106,8 +111,23 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     }
   }
 
+  /** Con un personaje de solo ver, lo marcado no se guarda: se repinta como estaba y se dice. */
+  function refuse(): boolean {
+    const locked = who.locked()
+    if (!locked) return false
+    const writable = who.writable()
+    toast(
+      s.character.blocked(locked.name),
+      writable
+        ? { label: s.character.switchTo(writable.name), run: () => void who.pick(writable.id) }
+        : undefined,
+    )
+    render()
+    return true
+  }
+
   function save(next: Progress) {
-    if (next === progress) return
+    if (next === progress || refuse()) return
     progress = next
     dropUndo()
     if (!writeProgress(safeStorage, progress) && !warned) {
@@ -544,6 +564,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
 
   // Lo que guarda otra pestaña (otra checklist) llega sin recargar.
   function onStorage(event: StorageEvent) {
+    if (event.key === CHARACTER_KEY || event.key === null) who.refresh()
     if (event.key !== PROGRESS_KEY && event.key !== null) return
     reload()
   }
@@ -584,7 +605,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       return
     }
     const own = data.legacy?.prefix?.replace(/:$/, '') ?? null
-    if (!pendingLegacy(keys, own, progress.migrated)) return
+    if (!pendingLegacy(keys, own, progress.migrated) || who.locked()) return
     import('@/lib/checklists/progress/legacy')
       .then(({ migrateLegacy }) => {
         const current = readProgress(safeStorage)
@@ -605,6 +626,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     reload,
     destroy() {
       clearToast()
+      who.destroy()
       road?.destroy()
       document.removeEventListener('click', onClick)
       clearTimeout(itemTimer)

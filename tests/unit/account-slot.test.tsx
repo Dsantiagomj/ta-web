@@ -102,6 +102,8 @@ describe('AccountSlot', () => {
 
   it('con sesión baja el botón con la cuenta, sin pedir /api/me otra vez', async () => {
     const fetch = await mount('on', () => json(member()))
+    // Con toda la suite en marcha la importación del botón puede tardar más que la espera fija.
+    await act(async () => vi.waitFor(() => expect(trigger()).not.toBeNull()))
     expect(loaded.count).toBe(1)
     // El botón también sincroniza el progreso con `fetch`: solo cuentan las de /api/me.
     expect(fetch.mock.calls.filter((call) => (call as unknown[])[0] === '/api/me')).toHaveLength(1)

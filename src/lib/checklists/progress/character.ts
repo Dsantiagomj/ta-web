@@ -76,3 +76,7 @@ export function writeCharacters(storage: Storage, value: Characters | null): voi
 export function activeCharacter(value: Characters | null): Character | undefined {
   return value ? value.list.find((c) => c.id === value.active) : undefined
 }
+
+/** Si el personaje activo de este navegador es de solo ver (sin Premium, S23). */
+export const activeReadOnly = (storage: Pick<Storage, 'getItem'>): boolean =>
+  activeCharacter(readCharacters(storage))?.readOnly === true

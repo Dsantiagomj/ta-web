@@ -100,4 +100,19 @@ export const progressStrings = {
   resetDone: 'Progreso reiniciado.',
   notSaved: 'Este navegador no deja guardar el progreso: se perderá al cerrar la página.',
   closedPending: (n: number) => `El paso ${n} sigue pendiente: le faltan misiones.`,
+  /** El personaje cuyo progreso se ve (PREM-1; DESIGN.md, Character switcher). */
+  character: {
+    label: 'Progreso de',
+    pick: 'Cambiar de personaje',
+    manage: 'Tus personajes',
+    /** El candado junto al personaje activo sin Premium: su nombre accesible y su tooltip. */
+    locked: (name: string) => `Sin Premium puedes ver el progreso de ${name}, pero no marcar nada.`,
+    /** El candado de un personaje de la lista. */
+    lockedRow: 'Sin Premium puedes ver este personaje, pero no editarlo ni guardar su progreso.',
+    /** Al tocar una casilla con un personaje de solo ver. */
+    blocked: (name: string) => `Sin Premium no puedes marcar con ${name}.`,
+    switchTo: (name: string) => `Cambiar a ${name}`,
+    /** La sesión caducó: nadie atiende el cambio. */
+    signIn: 'Entra otra vez para cambiar de personaje.',
+  },
 }

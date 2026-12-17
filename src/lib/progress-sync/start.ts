@@ -69,7 +69,17 @@ export async function startProgressSync(
   me: unknown,
   show: (node: ReactNode) => void,
 ): Promise<Sync | undefined> {
-  if (active || starting) return active
+  if (active || starting) {
+    // La cuenta cambió (otro personaje creado en /cuenta): la lista de las islas se pone al día.
+    if (active) {
+      try {
+        noteCharacters(window.localStorage, me, readState(window.localStorage).profile)
+      } catch {
+        // Sin localStorage no hay sincronizador en marcha; no se llega aquí.
+      }
+    }
+    return active
+  }
   starting = true
   try {
     let storage: Storage
