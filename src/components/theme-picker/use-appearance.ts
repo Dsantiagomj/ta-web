@@ -4,12 +4,11 @@ import { useEffect, useState } from 'react'
 
 import { applyModePreference, currentModePreference } from '@/lib/theme/mode-system'
 import {
-  DEFAULT_THEME,
   type Mode,
   type ModePreference,
   type Theme,
-  isTheme,
   resolveMode,
+  resolveTheme,
 } from '@/lib/theme/theme'
 import { changeTheme } from '@/lib/theme/theme-client'
 
@@ -22,7 +21,7 @@ export function pageAppearance(): { mode: ModePreference; theme: Theme } {
   const theme = document.documentElement.getAttribute('data-theme')
   return {
     mode: currentModePreference(),
-    theme: isTheme(theme) ? theme : DEFAULT_THEME,
+    theme: resolveTheme(theme, { premium: true }),
   }
 }
 
@@ -40,7 +39,8 @@ export function useAppearance(initialMode: ModePreference, initialTheme: Theme) 
       setMode(currentModePreference())
       setShown(resolveMode(root.getAttribute('data-mode')))
       const current = root.getAttribute('data-theme')
-      if (isTheme(current)) setTheme(current)
+      // Lo que pinta <html> ya pasó por el derecho: aquí solo se lee.
+      setTheme(resolveTheme(current, { premium: true }))
     }
     read()
     const observer = new MutationObserver(read)

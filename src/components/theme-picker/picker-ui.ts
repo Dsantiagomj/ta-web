@@ -1,10 +1,5 @@
-import {
-  isFreeTheme,
-  isPremiumTheme,
-  resolveMode,
-  resolveTheme,
-  type Theme,
-} from '@/lib/theme/theme'
+import { isPremiumTheme } from '@/lib/theme/premium-themes'
+import { isFreeTheme, resolveMode, resolveTheme, type Theme } from '@/lib/theme/theme'
 import { changeTheme } from '@/lib/theme/theme-client'
 
 import { modeName, themePickerLabel } from './strings'

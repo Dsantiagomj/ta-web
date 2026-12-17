@@ -8,14 +8,8 @@ import { LockIcon } from '@/components/members/row-icons'
 import { StaticImg } from '@/components/site/StaticImg'
 import { themeNames, themePickerStrings, themeShortNames } from '@/components/theme-picker/strings'
 import { useAppearance } from '@/components/theme-picker/use-appearance'
-import {
-  FREE_THEMES,
-  PREMIUM_THEMES,
-  isPremiumTheme,
-  type Mode,
-  type ModePreference,
-  type Theme,
-} from '@/lib/theme/theme'
+import { PREMIUM_THEMES, isPremiumTheme } from '@/lib/theme/premium-themes'
+import { FREE_THEMES, type Mode, type ModePreference, type Theme } from '@/lib/theme/theme'
 
 import { appearanceStrings as s } from './appearance-strings'
 
