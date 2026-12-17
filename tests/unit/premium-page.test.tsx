@@ -1,0 +1,82 @@
+// @vitest-environment happy-dom
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { PremiumPage } from '@/components/premium/PremiumPage'
+
+// /premium (ISR): el mismo HTML para todos. «Muy pronto», la tabla Gratis y Premium con cada
+// fila del prototipo y ninguna palabra sobre cómo se concedió Premium.
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+let host: HTMLDivElement
+let root: Root
+
+beforeEach(() => {
+  host = document.createElement('div')
+  document.body.append(host)
+  root = createRoot(host)
+  act(() => root.render(<PremiumPage discordUrl="https://discord.gg/x" freeDevices={2} />))
+})
+
+afterEach(() => {
+  act(() => root.unmount())
+  host.remove()
+})
+
+const ROWS = [
+  'Personajes',
+  'Dispositivos a la vez',
+  'Anuncios',
+  'Modo compacto',
+  'Misiones hechas en toda la web',
+  'Seguir donde ibas',
+  'Mi equipo',
+  'Planificador de Dofus',
+  'Lista de compras',
+  'Notas en los pasos',
+  'Avisos de guías',
+  'Guías sin conexión',
+]
+
+describe('PremiumPage', () => {
+  it('el título es Premium y la tarjeta dice «Muy pronto» con el Discord', () => {
+    expect(host.querySelector('h1')?.textContent).toBe('Premium')
+    expect(host.textContent).toContain('Muy pronto')
+    expect(host.textContent).toContain('Próximamente')
+    const link = [...host.querySelectorAll('a')].find((a) => a.textContent === 'Unirme al Discord')
+    expect(link?.getAttribute('href')).toBe('https://discord.gg/x')
+    expect(host.textContent).not.toContain('Ya eres Premium')
+  })
+
+  it('la tabla lista las doce filas del prototipo', () => {
+    const headers = [...host.querySelectorAll('[role="rowheader"] strong')].map(
+      (el) => el.textContent,
+    )
+    expect(headers).toEqual(ROWS)
+  })
+
+  it('las filas de Premium llevan una marca «Incluido», nunca «En camino»', () => {
+    expect(host.querySelectorAll('[aria-label="Incluido"]')).toHaveLength(9)
+    expect(host.textContent).not.toContain('En camino')
+  })
+
+  it('el número de dispositivos sale de la configuración', () => {
+    const cells = [...host.querySelectorAll('[role="row"]')][2]?.querySelectorAll('[role="cell"]')
+    expect(cells?.[0]?.textContent).toBe('2')
+    expect(host.textContent).toContain('tu sesión abierta en 2 dispositivos')
+  })
+
+  it('no revela cómo se concedió Premium ni habla de cobros', () => {
+    expect(host.textContent).not.toMatch(/Beta|Concedido|Sin coste|fundador|pagos|precio/i)
+  })
+
+  it('el módulo de la ruta no importa sesión, visor ni derechos', () => {
+    const dir = path.resolve(__dirname, '../../src/app/(frontend)/premium/[[...ruta]]')
+    const source = readFileSync(path.join(dir, 'page.tsx'), 'utf8')
+    expect(source).not.toMatch(/members\/(viewer|auth|entitlements|require-member)/)
+  })
+})

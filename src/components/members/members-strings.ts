@@ -6,7 +6,8 @@ export const membersStrings = {
   tabsLabel: 'Secciones de tu cuenta',
   tabs: [
     { href: '/cuenta', label: 'Perfil' },
-    { href: '/cuenta/personaje', label: 'Personaje' },
+    { href: '/cuenta/personaje', label: 'Personajes' },
+    { href: '/cuenta/suscripcion', label: 'Suscripción' },
     { href: '/cuenta/privacidad', label: 'Privacidad' },
   ],
 } as const

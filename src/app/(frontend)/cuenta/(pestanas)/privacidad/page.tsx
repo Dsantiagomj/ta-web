@@ -10,6 +10,7 @@ import { hasPassword, openSessionsOf } from '@/lib/members/account-data'
 import { getMemberAuth } from '@/lib/members/auth'
 import { entrarHref } from '@/lib/members/client/next-path'
 import { requireMember } from '@/lib/members/require-member'
+import { freeSessionLimit } from '@/lib/members/session-limit-config'
 import { memberDb } from '@/lib/members/viewer'
 
 export const dynamic = 'force-dynamic'
@@ -40,7 +41,7 @@ export default async function PrivacidadPage() {
 
   return (
     <>
-      <SessionsCard sessions={rows} />
+      <SessionsCard sessions={rows} plan={account.plan} limit={freeSessionLimit(process.env)} />
       <ExportCard />
       <DeleteAccount email={account.email} hasPassword={password} />
     </>

@@ -35,5 +35,8 @@ const readData = unstable_cache(
 )
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  return sitemapEntries(await readData(), SITE_URL)
+  // /premium es una página pública sin documento en el panel: no sale de la lectura.
+  const entries = sitemapEntries(await readData(), SITE_URL)
+  const premium = `${SITE_URL.replace(/\/+$/, '')}/premium`
+  return entries.some((entry) => entry.url === premium) ? entries : [...entries, { url: premium }]
 }

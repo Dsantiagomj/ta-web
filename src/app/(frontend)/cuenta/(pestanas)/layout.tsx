@@ -25,6 +25,7 @@ export default async function CuentaPestanasLayout({ children }: { children: Rea
           email={account.email}
           avatar={account.avatar}
           memberSince={account.memberSince}
+          plan={account.plan}
         />
       )}
       <div className="mb-account__main">

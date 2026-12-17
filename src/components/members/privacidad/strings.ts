@@ -4,6 +4,14 @@ export const privacidadStrings = {
     title: 'Sesiones abiertas',
     intro:
       'Estos son los dispositivos donde tu cuenta tiene la sesión abierta. Si no reconoces alguno, ciérralas todas y cambia tu contraseña.',
+    // El límite de dispositivos de cada plan (prototipo premium-bloqueos). `devices` viene de la
+    // configuración (`freeSessionLimit`), nunca escrito aquí.
+    leadFree: (devices: number) =>
+      `Con la cuenta gratis puedes tener la sesión abierta en ${devices} ${
+        devices === 1 ? 'dispositivo' : 'dispositivos'
+      } a la vez. Si entras en otro, cerramos la del más antiguo.`,
+    leadPremium: 'Con Premium puedes tener la sesión abierta en todos tus dispositivos.',
+    lock: 'Sin límite de dispositivos con Premium.',
     listLabel: 'Sesiones abiertas',
     current: 'Esta sesión',
     lastActive: (date: string) => `Última actividad: ${date}`,

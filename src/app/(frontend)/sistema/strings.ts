@@ -22,6 +22,7 @@ export const catalogStrings = {
     kofi: 'Ko-fi',
     buttons: 'Botones',
     chips: 'Chips y etiquetas',
+    premium: 'Candado y plan de Premium',
     callouts: 'Avisos',
     figures: 'Fichas y progreso',
     theme: 'Selector de tema',
@@ -52,6 +53,8 @@ export const catalogStrings = {
     brand:
       'El emblema a 16, 30, 36 y 64 px; a 16 px, la versión simplificada. Después, el logo Sello de la cabecera y del pie: pasa el ratón y el sombrero se inclina. Toma los colores del tema y el modo de la sección.',
     site: 'El panel de Dofus y checklists del menú, abierto y quieto, y el pie del sitio.',
+    premium:
+      'El candado de Premium en línea (la frase con su enlace «Ver Premium») y en su hueco discontinuo, y la etiqueta del plan: Premium en su color; gratis y terminado, neutros. Nunca solo color: siempre una palabra.',
     kofi: 'El botón flotante, que en el sitio va abajo a la derecha y se va al llegar al pie. En el móvil es solo la taza. La cabecera ya no lleva Ko-fi.',
     ambience:
       'Las partículas que suben hacia la cabecera en lo alto de cada página, aquí en su caja, con el aspecto del tema y el modo de la sección. Con movimiento reducido no sale ninguna.',
@@ -89,6 +92,10 @@ export const catalogStrings = {
       'Cada bloque que Torre añade en el panel, como se ve en la web, en un marco de 3:2: de aquí salen las miniaturas del selector de bloques (pnpm panel:block-thumbs, en Arcano oscuro). Debajo, el nombre del bloque en el código.',
   },
   demo: {
+    premiumLock: {
+      inline: 'Sin límite de dispositivos con Premium.',
+      slot: 'Tener más de un personaje es de Premium. Cada uno lleva su propio progreso.',
+    },
     brand: 'Torrente Arcano',
     /** El título de la tarjeta de Ko-fi del pie, que también lleva el flotante. */
     kofi: 'Apoya en Ko-fi',
