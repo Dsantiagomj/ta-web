@@ -126,6 +126,16 @@ describe('los temas de Premium', () => {
     expect(host.querySelectorAll('.mb-theme--locked')).toHaveLength(3)
   })
 
+  it('sin Premium, un tema de Premium en el <html> (pista falsa) no marca su radio bloqueada', async () => {
+    await render('dark', 'amakna')
+    await act(async () => {
+      html.setAttribute('data-theme', 'ocre')
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(radio('Ocre').checked).toBe(false)
+    expect(radio('Amakna').checked).toBe(true)
+  })
+
   it('con Premium se escogen como los demás y no hay candado', async () => {
     await render('dark', 'amakna', true)
     expect(radio('Ocre').disabled).toBe(false)

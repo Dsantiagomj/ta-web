@@ -6,7 +6,8 @@ import { seedGuide } from './seed/guides.ts'
 // Brâkmar y Ocre de Premium (ENT-4). Se eligen en «Apariencia» (el engranaje de la cabecera, que
 // también lleva el interruptor de modo) y se guardan como el modo (cookie y localStorage). Un
 // tema de Premium solo se pinta con la pista `ta-premium=1`, que deja /api/me: este servidor
-// tiene las cuentas apagadas, así que las pruebas la ponen a mano.
+// tiene las cuentas apagadas, así que las pruebas la ponen a mano. Nadie la borra: sin cuentas
+// la cabecera no monta AccountSlot (SiteHeader), que es quien llama a applyThemeEntitlement.
 
 const url = `/${seedGuide.slug}`
 // Bajo cada muestra el Arcano se ve corto; su nombre accesible es el completo.

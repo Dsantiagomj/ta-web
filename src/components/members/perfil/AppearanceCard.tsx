@@ -43,7 +43,11 @@ export type AppearanceCardProps = {
  */
 export function AppearanceCard({ initialMode, initialTheme, premium }: AppearanceCardProps) {
   const id = useId()
-  const { mode, theme, shown, pickMode, pickTheme } = useAppearance(initialMode, initialTheme)
+  const { mode, theme, shown, pickMode, pickTheme } = useAppearance(
+    initialMode,
+    initialTheme,
+    premium,
+  )
 
   return (
     <section className="mb-card mb-acc-card" aria-labelledby={`${id}-h`}>
