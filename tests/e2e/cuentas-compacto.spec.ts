@@ -119,6 +119,61 @@ test('con Premium: la guía compacta, sin fondo ni render, con las capturas pleg
   await context.close()
 })
 
+// «Encima del juego» (PREM-5, DESIGN.md, Game overlay): solo en /compacto con Premium.
+const OVERLAY = 'Abrir la guía en una ventana pequeña encima del juego'
+
+test('«Encima del juego» no está en la guía completa ni en el candado', async ({ page }) => {
+  await page.goto(`${ORIGIN}/${seedGuide.slug}`)
+  await expect(page.getByRole('navigation', { name: 'Vista de la guía' })).toBeVisible()
+  await expect(page.getByRole('button', { name: OVERLAY })).toHaveCount(0)
+  await page.goto(`${ORIGIN}${COMPACT}`)
+  await expect(lock(page)).toBeVisible()
+  await expect(page.getByRole('button', { name: OVERLAY })).toHaveCount(0)
+})
+
+test('con Premium: «Encima del juego» abre la guía en una ventana, un paso a la vez', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  await page.goto(COMPACT)
+  const steps = page.locator('.qstep')
+  const total = await steps.count()
+  expect(total).toBeGreaterThan(2)
+
+  // Chromium tiene Document Picture-in-Picture: la ventana llega como otra página.
+  const [overlay] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: OVERLAY }).click(),
+  ])
+  await expect(overlay.getByText(`Paso 1 de ${total}`)).toBeVisible()
+  await expect(overlay.getByRole('button', { name: 'Anterior' })).toBeDisabled()
+  await expect(steps.nth(0)).toHaveAttribute('aria-current', 'step')
+
+  // Lo que dice el paso 1 de la página es lo que dice la ventana.
+  const first = (await steps.nth(0).locator('.qstep__body > p').first().innerText()).trim()
+  await expect(overlay.locator('.ov__text')).toContainText(first.slice(0, 40))
+
+  await overlay.getByRole('button', { name: 'Siguiente' }).click()
+  await expect(overlay.getByText(`Paso 2 de ${total}`)).toBeVisible()
+  await expect(steps.nth(1)).toHaveAttribute('aria-current', 'step')
+  await expect(steps.nth(0)).not.toHaveAttribute('aria-current', 'step')
+  await overlay.keyboard.press('ArrowRight')
+  await expect(overlay.getByText(`Paso 3 de ${total}`)).toBeVisible()
+  await expect(overlay.locator('html')).toHaveClass(/ov-doc/)
+
+  // Cerrarla quita la marca; volver a abrirla sigue en su paso.
+  await overlay.close()
+  await expect(page.locator('.qstep[aria-current="step"]')).toHaveCount(0)
+  const [again] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: OVERLAY }).click(),
+  ])
+  await expect(again.getByText(`Paso 3 de ${total}`)).toBeVisible()
+  await context.close()
+})
+
 test('una dirección que no es una guía de misión es 404', async ({ page }) => {
   const response = await page.goto(`${ORIGIN}/compacto/${seedGuide.achievement.slug}`)
   expect(response!.status()).toBe(404)

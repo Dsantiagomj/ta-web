@@ -224,6 +224,7 @@ export function QuestGuideView({
   page,
   compact = false,
   beforeSteps,
+  viewTools,
 }: {
   page: QuestGuidePage
   compact?: boolean
@@ -232,6 +233,11 @@ export function QuestGuideView({
    * de /compacto para que la isla no entre en el JavaScript de la guía ISR.
    */
   beforeSteps?: ReactNode
+  /**
+   * Lo que va junto al selector de vista: en compacto, «Encima del juego» (GuideOverlay). Llega
+   * de /compacto por la misma razón que beforeSteps.
+   */
+  viewTools?: ReactNode
 }) {
   const { guide, next, preview, achievement } = page
   const crumbs = guideBreadcrumb(achievement, guide, SITE_URL)
@@ -240,9 +246,18 @@ export function QuestGuideView({
   const card =
     nextCard && compact ? { ...nextCard, href: compactNextHref(nextCard.href) } : nextCard
   const content = guideContent(guide)
-  const views = membersEnabled(process.env) ? (
+  const viewSwitch = membersEnabled(process.env) ? (
     <GuideViewSwitch slug={guide.slug} current={compact ? 'compact' : 'full'} />
   ) : undefined
+  const views =
+    viewSwitch && viewTools ? (
+      <div className="qviews">
+        {viewSwitch}
+        {viewTools}
+      </div>
+    ) : (
+      viewSwitch
+    )
 
   return (
     <div className="[--color-section:var(--color-sec-misiones)]">
