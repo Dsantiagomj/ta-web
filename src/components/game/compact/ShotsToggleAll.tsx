@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react'
 
-import { gameStrings } from '../strings'
+import { compactStrings } from './strings'
 
-const s = gameStrings.shots
+const s = compactStrings.shots
 
 /**
  * «Abrir todas las capturas» del modo compacto: abre o pliega a la vez los <details> de las

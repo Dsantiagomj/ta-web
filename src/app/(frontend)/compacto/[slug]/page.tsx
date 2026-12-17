@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 
 import { CompactLock } from '@/components/game/compact/CompactLock'
 import { ShotsToggleAll } from '@/components/game/compact/ShotsToggleAll'
-import { gameStrings } from '@/components/game/strings'
+import { compactStrings } from '@/components/game/compact/strings'
 import { seesCompact } from '@/lib/guides/compact'
 import { membersEnabled } from '@/lib/members/flags'
 import { getViewer } from '@/lib/members/viewer'
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = membersEnabled(process.env) ? await publishedSource.guide(slug) : null
   if (!page) return {}
   return {
-    title: gameStrings.compactLock.metaTitle(page.guide.title),
+    title: compactStrings.lock.metaTitle(page.guide.title),
     alternates: { canonical: `/${slug}` },
     robots: { index: false, follow: false },
   }
