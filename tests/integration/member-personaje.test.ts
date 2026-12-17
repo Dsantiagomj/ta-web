@@ -12,6 +12,7 @@ import {
   createProfile,
   ensureDefaultProfile,
   renameProfile,
+  writableProfileId,
 } from '@/lib/members/profiles'
 import {
   handleProfilePatch,
@@ -670,5 +671,42 @@ describe('personajes con Premium', () => {
     const other = await newMember()
 
     expect((await patch(other.headers, owner.others[0]!, { name: 'X' })).status).toBe(404)
+  })
+})
+
+describe('writableProfileId', () => {
+  it('con Premium es null: todos se escriben', async () => {
+    const { id } = await premiumWith(2)
+
+    expect(await writableProfileId(id, true, payload.db.drizzle)).toBeNull()
+  })
+
+  it('sin Premium es el más antiguo, aunque otro sea el principal', async () => {
+    const { id, first, others } = await premiumWith(2)
+    await payload.db.drizzle
+      .update(memberProfile)
+      .set({ isDefault: false })
+      .where(eq(memberProfile.id, first))
+    await payload.db.drizzle
+      .update(memberProfile)
+      .set({ isDefault: true })
+      .where(eq(memberProfile.id, others[1]!))
+
+    expect(await writableProfileId(id, false, payload.db.drizzle)).toBe(first)
+  })
+
+  it('en un empate de created_at gana el principal', async () => {
+    const { id, first, others } = await premiumWith(1)
+    const tie = new Date(NOW)
+    await payload.db.drizzle
+      .update(memberProfile)
+      .set({ createdAt: tie, isDefault: false })
+      .where(eq(memberProfile.id, first))
+    await payload.db.drizzle
+      .update(memberProfile)
+      .set({ createdAt: tie, isDefault: true })
+      .where(eq(memberProfile.id, others[0]!))
+
+    expect(await writableProfileId(id, false, payload.db.drizzle)).toBe(others[0])
   })
 })

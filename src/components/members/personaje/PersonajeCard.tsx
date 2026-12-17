@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { hasCharacter } from '@/lib/members/client/character'
 
+import { LockIcon } from '../row-icons'
 import { CharacterForm, CharacterHead, type Character } from './CharacterForm'
 import { personajeStrings as s } from './personaje-strings'
 
@@ -14,7 +15,17 @@ export type PersonajeProfile = Character
  * «Editar personaje» que abre debajo el formulario completo. Sin personaje creado (ninguno, o
  * el provisional sin clase) el formulario sale abierto para crearlo.
  */
-export function PersonajeCard({ initial }: { initial: PersonajeProfile | null }) {
+export function PersonajeCard({
+  initial,
+  locked = false,
+  editorId = 'mb-char-editor',
+}: {
+  initial: PersonajeProfile | null
+  /** Sin Premium y no es el personaje editable (S23): se ve, pero no se edita. */
+  locked?: boolean
+  /** Único en la página: la lista pinta una tarjeta por personaje. */
+  editorId?: string
+}) {
   const created = initial !== null && hasCharacter([initial])
   const [character, setCharacter] = useState(initial)
   const [editing, setEditing] = useState(!created)
@@ -53,7 +64,7 @@ export function PersonajeCard({ initial }: { initial: PersonajeProfile | null })
   }
 
   return (
-    <section className="mb-card mb-char" aria-label={s.title}>
+    <section className="mb-card mb-char" aria-label={character?.name ?? s.createTitle}>
       {isCreated && character ? (
         <div className="mb-char__view">
           <CharacterHead breedId={character.breedId} gender={character.gender} />
@@ -61,17 +72,28 @@ export function PersonajeCard({ initial }: { initial: PersonajeProfile | null })
             <h3 className="mb-char__name">{character.name}</h3>
             {character.server && <p className="mb-char__server">{character.server}</p>}
           </div>
-          <button
-            ref={editRef}
-            type="button"
-            className="mb-btn mb-btn--secondary mb-char__edit"
-            onClick={open}
-            aria-expanded={editing}
-            aria-controls="mb-char-editor"
-            hidden={editing}
-          >
-            {s.edit}
-          </button>
+          {locked ? (
+            <span className="mb-ro">
+              <button type="button" className="mb-ro__btn" aria-label={s.readOnly}>
+                <LockIcon />
+              </button>
+              <span className="mb-ro__tip" aria-hidden="true">
+                {s.readOnly}
+              </span>
+            </span>
+          ) : (
+            <button
+              ref={editRef}
+              type="button"
+              className="mb-btn mb-btn--secondary mb-char__edit"
+              onClick={open}
+              aria-expanded={editing}
+              aria-controls={editorId}
+              hidden={editing}
+            >
+              {s.edit}
+            </button>
+          )}
         </div>
       ) : (
         <div className="mb-char__intro">
@@ -83,7 +105,7 @@ export function PersonajeCard({ initial }: { initial: PersonajeProfile | null })
       <p className="mb-char__saved" role="status">
         {editing ? '' : notice}
       </p>
-      <div ref={panelRef} id="mb-char-editor" className="mb-char__editor" hidden={!editing}>
+      <div ref={panelRef} id={editorId} className="mb-char__editor" hidden={!editing}>
         {/* Montado también cerrado: así sale con su movimiento en vez de desaparecer. */}
         <CharacterForm
           key={round}
