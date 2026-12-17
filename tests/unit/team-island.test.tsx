@@ -347,6 +347,33 @@ describe('las listas de misiones', () => {
     await vi.waitFor(() => expect(gets).toHaveLength(2))
   })
 
+  it('una lectura que empezó antes de marcar no deshace la marca en pantalla', async () => {
+    await start()
+    await painted()
+    // La lectura del servidor se queda esperando y contesta con lo de antes de marcar.
+    let release!: () => void
+    const held = new Promise<void>((resolve) => (release = resolve))
+    const real = fetch as unknown as (url: string, init?: RequestInit) => Promise<Response>
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (init?.method !== 'POST') await held
+        return real(url, init)
+      }),
+    )
+    setCharacters('kiwi', [LIN, KIWI, GRUMO])
+    await vi.waitFor(() => expect(chips()[0]!.textContent).toBe('Kiwi (tú)0/3'))
+
+    stackOf(1).click()
+    popButtons()[1]!.click()
+    await vi.waitFor(() => expect(posts).toHaveLength(1))
+    expect(posts[0]).toMatchObject({ profile: 'grumo' })
+    release()
+    await vi.waitFor(() => expect(gets).toHaveLength(2))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(stackOf(1).textContent).toContain('1 de 2')
+  })
+
   it('cuando cambia el progreso del activo (su propio control), cambian sus cuentas', async () => {
     await start()
     await painted()
