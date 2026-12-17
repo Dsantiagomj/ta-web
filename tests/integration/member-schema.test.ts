@@ -25,6 +25,7 @@ const MEMBER_TABLES = [
   'member_progress',
   'member_rate_limit',
   'member_session',
+  'member_step_note',
   'member_verification',
 ]
 
@@ -177,6 +178,13 @@ describe('tablas de miembros', () => {
       'id text',
       'key text',
       'last_request bigint',
+    ])
+    expect(byTable.member_step_note).toEqual([
+      'guide_id integer',
+      'profile_id uuid',
+      'step text',
+      'text text',
+      'updated_at timestamp with time zone',
     ])
     expect(byTable.member_verification).toEqual([
       'created_at timestamp with time zone',
