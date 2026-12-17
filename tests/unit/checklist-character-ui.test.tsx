@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { SoulsList, SoulsStrip, SoulsTools } from '@/components/checklist/SoulsParts'
 import { startSouls } from '@/components/checklist/souls-ui'
-import { CHARACTER_KEY, type Character } from '@/lib/checklists/progress/character'
+import { CHARACTER_KEY, type Character, writeCharacters } from '@/lib/checklists/progress/character'
 import { PROGRESS_KEY } from '@/lib/checklists/progress/store'
 import { soulsView, type SoulsData } from '@/lib/checklists/souls'
 import { PICK_CHARACTER_EVENT } from '@/lib/site/account-events'
@@ -127,6 +127,21 @@ describe('«Progreso de» en la cabecera', () => {
     characters('kiwi', [lin, kiwi])
     window.dispatchEvent(new StorageEvent('storage', { key: CHARACTER_KEY }))
     expect($('.ck-chip')!.textContent).toBe('KKiwi')
+  })
+
+  it('la lista que llega con la cuenta (en esta misma pestaña) pinta la cabecera sin recargar', () => {
+    stop = startSouls(view.island)
+    expect($('.ck-who')).toBeNull()
+    writeCharacters(localStorage, { v: 1, active: 'lin', list: [lin, kiwi] })
+    expect($('.ck-chip')!.textContent).toBe('Lin')
+    // Premium terminado: la misma lista con Kiwi activo y de solo ver.
+    writeCharacters(localStorage, {
+      v: 1,
+      active: 'kiwi',
+      list: [lin, { ...kiwi, readOnly: true }],
+    })
+    expect($('[data-ck-lock]')!.hidden).toBe(false)
+    expect(document.documentElement.hasAttribute('data-ck-ro')).toBe(true)
   })
 
   it('si nadie atiende el cambio (la sesión caducó), lo dice', () => {
