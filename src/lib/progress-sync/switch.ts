@@ -80,7 +80,12 @@ export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promis
   }
 
   const local = readProgress(storage)
-  writeProgress(storage, { ...fromEntries(pulled.entries), migrated: local.migrated })
+  // Sin espacio en el navegador el progreso sigue siendo el de antes: atar el nuevo personaje
+  // a él mandaría esas marcas a su nombre.
+  if (!writeProgress(storage, { ...fromEntries(pulled.entries), migrated: local.migrated })) {
+    relaunchSync(storage)
+    return 'failed'
+  }
   const capturedAt = localCapturedAt(storage)
   writeState(storage, { v: 1, profile: id, ...(capturedAt && { capturedAt }) })
   clearQueue(storage)

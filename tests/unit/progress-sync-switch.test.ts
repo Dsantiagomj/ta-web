@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
 import {
@@ -140,6 +140,54 @@ describe('cambiar de personaje', () => {
     expect(await switchCharacter('kiwi')).toBe('failed')
     expect(readState(window.localStorage).profile).toBe('lin')
     expect(Object.keys(readProgress(window.localStorage).quests).sort()).toEqual(['1', '2'])
+    expect(activeSync()?.stopped).toBe(false)
+  })
+
+  it('si el navegador no deja guardar lo de Kiwi (sin espacio), se queda en Lin con lo suyo', async () => {
+    await linWithUnsent()
+    const storage = window.localStorage
+    const setItem = storage.setItem.bind(storage)
+    // Lo pendiente de Lin sale; al escribir el progreso de Kiwi el navegador dice que no cabe.
+    let full = false
+    const spy = vi.spyOn(storage, 'setItem').mockImplementation((key: string, value: string) => {
+      if (full && key === PROGRESS_KEY) throw new DOMException('lleno', 'QuotaExceededError')
+      setItem(key, value)
+    })
+    onTestFinished(() => spy.mockRestore())
+    const fetch = vi.mocked(
+      globalThis.fetch as (url: string, init?: RequestInit) => Promise<Response>,
+    )
+    const answer = fetch.getMockImplementation()!
+    fetch.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url.includes('profile=kiwi')) full = true
+      return answer(url, init)
+    })
+
+    expect(await switchCharacter('kiwi', { storage })).toBe('failed')
+    expect(readState(storage).profile).toBe('lin')
+    expect(readCharacters(storage)?.active).toBe('lin')
+    expect(Object.keys(readProgress(storage).quests).sort()).toEqual(['1', '2'])
+    expect(activeSync()?.stopped).toBe(false)
+  })
+
+  it('una marca hecha mientras se trae a Kiwi no se pierde: se queda en Lin', async () => {
+    await linWithUnsent()
+    const fetch = vi.mocked(
+      globalThis.fetch as (url: string, init?: RequestInit) => Promise<Response>,
+    )
+    const answer = fetch.getMockImplementation()!
+    fetch.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url.includes('profile=kiwi')) {
+        const now = readProgress(window.localStorage)
+        now.quests['3'] = { o: 'done', at: 400 }
+        writeProgress(window.localStorage, now)
+      }
+      return answer(url, init)
+    })
+
+    expect(await switchCharacter('kiwi')).toBe('unsaved')
+    expect(readState(window.localStorage).profile).toBe('lin')
+    expect(Object.keys(readProgress(window.localStorage).quests).sort()).toEqual(['1', '2', '3'])
     expect(activeSync()?.stopped).toBe(false)
   })
 
