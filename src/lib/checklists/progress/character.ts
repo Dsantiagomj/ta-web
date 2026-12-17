@@ -64,11 +64,19 @@ export function readCharacters(storage: Pick<Storage, 'getItem'>): Characters | 
 
 /** Apunta los personajes; `null` los quita (una cuenta sin personajes). */
 export function writeCharacters(storage: Storage, value: Characters | null): void {
+  const next = value ? JSON.stringify(value) : null
   try {
-    if (value) storage.setItem(CHARACTER_KEY, JSON.stringify(value))
+    if (storage.getItem(CHARACTER_KEY) === next) return
+    if (next) storage.setItem(CHARACTER_KEY, next)
     else storage.removeItem(CHARACTER_KEY)
   } catch {
     // Sin localStorage las islas no ven el selector; el progreso sigue como siempre.
+    return
+  }
+  // El navegador solo avisa con `storage` a las demás pestañas: las islas de esta (la cabecera
+  // de la checklist, el menú de la cuenta) se enteran con el mismo evento.
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new StorageEvent('storage', { key: CHARACTER_KEY }))
   }
 }
 

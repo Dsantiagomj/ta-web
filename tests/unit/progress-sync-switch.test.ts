@@ -105,7 +105,10 @@ describe('cambiar de personaje', () => {
     expect(readState(window.localStorage)).toMatchObject({ profile: 'kiwi' })
     expect(readQueue(window.localStorage)).toEqual([])
     expect(readCharacters(window.localStorage)?.active).toBe('kiwi')
-    expect(heard.mock.calls.some(([e]) => (e as StorageEvent).key === PROGRESS_KEY)).toBe(true)
+    const keys = heard.mock.calls.map(([e]) => (e as StorageEvent).key)
+    // La checklist repinta las marcas y su cabecera («Progreso de Kiwi») en esta pestaña.
+    expect(keys).toContain(PROGRESS_KEY)
+    expect(keys).toContain(CHARACTER_KEY)
     window.removeEventListener('storage', heard)
 
     // Desde ahora, lo que se marca es de Kiwi.
