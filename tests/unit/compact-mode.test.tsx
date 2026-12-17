@@ -167,8 +167,9 @@ describe('GuideSteps con las capturas plegadas', () => {
   })
 
   it('plegada, ninguna captura se pide con prioridad', () => {
+    // Control: suelta, la primera captura sí se pide con prioridad.
+    expect(html(<GuideSteps steps={steps} />)).toMatch(/fetchpriority="high"/i)
     const markup = html(<GuideSteps steps={steps} foldShots />)
-    expect(markup).not.toContain('fetchPriority="high"')
     expect(markup).not.toMatch(/fetchpriority="high"/i)
   })
 
