@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PROGRESS_KEY, emptyProgress } from '@/lib/checklists/progress/store'
 import { QUEUE_KEY, STATE_KEY, readState } from '@/lib/progress-sync/queue'
+import { readCharacters } from '@/lib/checklists/progress/character'
 import { activeSync, resetProgressSync, startProgressSync } from '@/lib/progress-sync/start'
 
 // PROG-5 y PROG-6. El arranque: la primera vez que un perfil entra en este navegador con algo
@@ -114,5 +115,49 @@ describe('arranque de la sincronización', () => {
     withProgress()
     expect(await startProgressSync(me([]), show)).toBeDefined()
     expect(openImport).not.toHaveBeenCalled()
+  })
+})
+
+describe('el personaje elegido (PREM-1)', () => {
+  const three = [
+    {
+      id: 'lin',
+      name: 'Lin',
+      isDefault: true,
+      server: 'Tal Kasha',
+      head: '/l.webp',
+      readOnly: false,
+    },
+    { id: 'kiwi', name: 'Kiwi', isDefault: false, server: null, head: null, readOnly: true },
+  ]
+
+  it('otro personaje de la misma cuenta ya atado sincroniza sin ofrecer importar', async () => {
+    withProgress()
+    window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'kiwi' }))
+    expect(await startProgressSync(me(three), show)).toBeDefined()
+    expect(openImport).not.toHaveBeenCalled()
+    expect(readState(window.localStorage).profile).toBe('kiwi')
+    // Trae lo de Kiwi, no lo del principal.
+    await vi.waitFor(() =>
+      expect(fetch.mock.calls.map(([url]) => url)).toContain('/api/progress?profile=kiwi'),
+    )
+  })
+
+  it('deja a las islas la lista de personajes y cuál está activo', async () => {
+    window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'kiwi' }))
+    await startProgressSync(me(three), show)
+    expect(readCharacters(window.localStorage)).toEqual({
+      v: 1,
+      active: 'kiwi',
+      list: [
+        { id: 'lin', name: 'Lin', server: 'Tal Kasha', head: '/l.webp', readOnly: false },
+        { id: 'kiwi', name: 'Kiwi', server: null, head: null, readOnly: true },
+      ],
+    })
+  })
+
+  it('sin nada atado todavía, el activo es el principal', async () => {
+    await startProgressSync(me(three), show)
+    expect(readCharacters(window.localStorage)?.active).toBe('lin')
   })
 })

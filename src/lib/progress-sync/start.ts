@@ -8,6 +8,8 @@
 // `show` pinta el diálogo en el árbol de React de quien llama (`AccountButton`).
 import type { ReactNode } from 'react'
 
+import { charactersOf, writeCharacters } from '@/lib/checklists/progress/character'
+
 import { findLocal } from './import'
 import { clearQueue, readState, writeState, type SyncStorage } from './queue'
 import { createPageSync, localCapturedAt, type Sync } from './sync'
@@ -42,6 +44,26 @@ function launch(storage: SyncStorage): Sync {
   return active
 }
 
+/**
+ * Para el sincronizador de la página y, con `storage`, arranca otro: cambiar de personaje
+ * (switch.ts) lo para mientras cambia el progreso del navegador y lo vuelve a arrancar después.
+ */
+export function relaunchSync(storage?: SyncStorage): Sync | undefined {
+  active?.stop()
+  active = undefined
+  return storage ? launch(storage) : undefined
+}
+
+/**
+ * Apunta para las islas los personajes de /api/me y cuál tiene este navegador (PREM-1). Sin
+ * personajes quita lo que hubiera: las islas no pintan selector.
+ */
+function noteCharacters(storage: SyncStorage, me: unknown, activeId: string | undefined): void {
+  const list = charactersOf((me as { profiles?: unknown } | null)?.profiles)
+  const active = list.find((c) => c.id === activeId) ?? list[0]
+  writeCharacters(storage, active ? { v: 1, active: active.id, list } : null)
+}
+
 /** Arranca la sincronización de esta pestaña. Una sola vez por carga de página. */
 export async function startProgressSync(
   me: unknown,
@@ -59,7 +81,13 @@ export async function startProgressSync(
     }
     const profile = defaultProfile(me)
     const bound = readState(storage).profile
-    if (!profile || bound === profile.id) return launch(storage)
+    // Otro personaje de la misma cuenta ya atado aquí (se eligió en el selector) sigue siéndolo.
+    const ids = charactersOf((me as { profiles?: unknown } | null)?.profiles).map((c) => c.id)
+    if (!profile || bound === profile.id || (bound && ids.includes(bound))) {
+      noteCharacters(storage, me, bound)
+      return launch(storage)
+    }
+    noteCharacters(storage, me, profile.id)
     // La cola que quedó es de otro perfil (su sesión caducó o no pudo salir): nunca se sube a
     // esta cuenta. Lo de ese perfil sigue en el navegador y el diálogo lo ofrece.
     if (bound) clearQueue(storage)
