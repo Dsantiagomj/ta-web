@@ -208,4 +208,23 @@ describe('límite de dispositivos de las cuentas gratis (SESS-1)', () => {
       expect(left).toBeLessThanOrEqual(limit)
     }
   })
+
+  it('dos recortes a la vez sobre sesiones de la misma hora nunca dejan al miembro sin ninguna', async () => {
+    const auth = authWith()
+    const now = new Date()
+    const at = new Date(now.getTime() - 1000)
+    const later = new Date(now.getTime() + 24 * 60 * 60 * 1000)
+    // La carrera depende de que los dos borrados se solapen: se repite para que se dé.
+    for (let round = 0; round < 40; round += 1) {
+      const member = await newMember(auth)
+      const [a, b] = [`a-${randomUUID()}`, `b-${randomUUID()}`]
+      for (const id of [a, b]) await seedSession(member.id, id, at, later)
+
+      const trim = (currentId: string) =>
+        trimFreeSessions(payload.db.drizzle, { memberId: member.id, currentId, limit: 1, now })
+      await Promise.all([trim(a), trim(b)])
+
+      expect(await liveIds(member.id)).toHaveLength(1)
+    }
+  })
 })
