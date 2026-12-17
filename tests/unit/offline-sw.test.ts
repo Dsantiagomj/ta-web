@@ -103,6 +103,23 @@ describe('public/sw.js', () => {
     expect(await response?.text()).toBe('de la red')
   })
 
+  it('con red, la navegación sale a la red antes de mirar las copias', async () => {
+    const order: string[] = []
+    const sw = worker(async () => {
+      order.push('red')
+      return html('de la red')
+    })
+    const open = sw.pages().match.bind(sw.pages())
+    sw.pages().match = async (key) => {
+      order.push('copia')
+      return open(key)
+    }
+
+    await sw.dispatch({ url: `${ORIGIN}/un-hierro-particular`, mode: 'navigate' })
+
+    expect(order[0]).toBe('red')
+  })
+
   it('sin red, una guía guardada sale de la copia, con o sin barra final y consulta', async () => {
     const sw = worker(offline)
     sw.pages().entries.set(`${ORIGIN}/un-hierro-particular`, html('la copia'))

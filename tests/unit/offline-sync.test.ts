@@ -167,6 +167,32 @@ describe('syncDevice', () => {
   })
 })
 
+describe('syncDevice con el dispositivo apagado a mitad', () => {
+  it('si otra pestaña apaga o sale de la cuenta mientras baja, para y vuelve a borrar', async () => {
+    for (const midway of ['off', 'forgotten'] as const) {
+      const { deps, saved } = setup()
+      deps.save = vi.fn(async (path: string) => {
+        saved.push(path)
+        if (path === '/a') {
+          if (midway === 'off') deps.storage.setItem(OFFLINE_KEY, '{"on":false,"guides":{}}')
+          else deps.storage.removeItem(OFFLINE_KEY)
+        }
+        return []
+      })
+
+      await syncDevice('premium', [guide(1, 'a'), guide(2, 'b')], deps)
+
+      expect(saved, midway).toEqual([SHELL_PATH, '/a'])
+      expect(deps.clear, midway).toHaveBeenCalled()
+      expect(deps.unregister, midway).toHaveBeenCalled()
+      expect(deps.prune, midway).not.toHaveBeenCalled()
+      expect(deps.storage.getItem(OFFLINE_KEY), midway).toBe(
+        midway === 'off' ? '{"on":false,"guides":{}}' : null,
+      )
+    }
+  })
+})
+
 describe('switchDevice', () => {
   it('apagar borra las copias y el worker y recuerda que está apagado', async () => {
     const { deps } = setup({

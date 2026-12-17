@@ -4,6 +4,7 @@
 // toca nada. Las dependencias del navegador llegan en `deps` (ver start.ts).
 import {
   forgetDevice,
+  hasOfflineState,
   readDevice,
   writeDevice,
   type OfflineDevice,
@@ -41,6 +42,16 @@ export async function forgetOffline(deps: SyncDeps): Promise<void> {
 
 const stale = (at: number, deps: SyncDeps) => deps.now() - at > REFRESH_MS
 
+/**
+ * Si el dispositivo sigue queriendo copias: otra pestaña pudo apagar el interruptor o salir de
+ * la cuenta mientras esta bajaba una. Entonces se para y se vuelve a borrar lo que bajó.
+ */
+async function stillWanted(deps: SyncDeps): Promise<boolean> {
+  if (hasOfflineState(deps.storage) && readDevice(deps.storage).on) return true
+  await Promise.all([deps.clear(), deps.unregister()])
+  return false
+}
+
 export async function syncDevice(
   plan: OfflinePlan,
   guides: SavedGuideRef[],
@@ -55,9 +66,13 @@ export async function syncDevice(
   if (!device.on || !deps.online()) return device
 
   await deps.register()
+  // Desde aquí el dispositivo consta como encendido: si otra pestaña lo borra, stillWanted lo ve.
+  writeDevice(deps.storage, device)
   if (!device.shell || stale(device.shell.at, deps)) {
     try {
-      device.shell = { at: deps.now(), assets: await deps.save(SHELL_PATH) }
+      const assets = await deps.save(SHELL_PATH)
+      if (!(await stillWanted(deps))) return readDevice(deps.storage)
+      device.shell = { at: deps.now(), assets }
       writeDevice(deps.storage, device)
     } catch {
       // Sin la página de respaldo, las guías guardadas siguen abriendo.
@@ -71,6 +86,7 @@ export async function syncDevice(
     progress(device, guide.id)
     try {
       const assets = await deps.save(`/${guide.slug}`)
+      if (!(await stillWanted(deps))) return readDevice(deps.storage)
       device.guides[id] = { slug: guide.slug, title: guide.title, at: deps.now(), assets }
       writeDevice(deps.storage, device)
     } catch {

@@ -30,7 +30,7 @@ function forgetOfflineCopies() {
   } catch {
     return
   }
-  void import('@/lib/offline/start').then((m) => m.forgetThisDevice())
+  void import('@/lib/offline/start').then((m) => m.forgetThisDevice()).catch(() => {})
 }
 
 type Shown = { Button: ComponentType<{ member: Member }>; member: Member }
