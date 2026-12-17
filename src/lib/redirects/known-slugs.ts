@@ -105,12 +105,14 @@ const OWN_ROUTES = new Set([
   'cuenta',
   'premium',
   'compacto',
+  // Las guías guardadas (PREM-14).
+  'guardadas',
   'og',
   'slug-conocido',
   'no-existe',
 ])
-// Los índices, que no tienen subdirecciones.
-const INDEXES = new Set(['checklists', 'metalogros', 'guias-dofus'])
+// Los índices y /sin-conexion (PREM-14), páginas ISR sin subdirecciones.
+const INDEXES = new Set(['checklists', 'metalogros', 'guias-dofus', 'sin-conexion'])
 // Los archivos del sitio que genera Next, fuera de public/.
 const GENERATED_FILE =
   /^\/(robots\.txt|ads\.txt|sitemap\.xml|(?:icon\d*|apple-icon)-[a-z0-9]+\.(?:png|svg|ico))$/

@@ -63,6 +63,8 @@ describe('classifyPath', () => {
       '/premium',
       '/compacto',
       '/entrar/',
+      '/guardadas',
+      '/sin-conexion',
     ]) {
       expect(classifyPath(path, exists), path).toEqual({ kind: 'pass' })
     }
@@ -105,6 +107,7 @@ describe('classifyPath', () => {
       '/checklists/zz1',
       '/metalogros/x',
       '/guias-dofus/y/z',
+      '/sin-conexion/x',
       '/seis-pies/ogx',
       '/seis-pies/og/x',
       '/slug-conocido/x',

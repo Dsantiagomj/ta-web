@@ -18,20 +18,11 @@ import type { Member } from './AccountButton'
 // - Beta (`beta`): no se pinta nada. Visitantes y buscadores no ven ninguna entrada; quien ya
 //   tiene sesión ve su botón en cuanto llega la respuesta.
 /**
- * Sin sesión (la respuesta lo dice, no un fallo de red) no quedan copias sin conexión de la
- * cuenta en el dispositivo (PREM-14). Solo baja ese código si hay algo que borrar. La clave es
- * `OFFLINE_KEY` de src/lib/offline/device.ts, copiada para no sumar ese módulo a todas las
- * páginas (account-slot.test.tsx comprueba que coinciden).
+ * La clave de las copias sin conexión (PREM-14), `OFFLINE_KEY` de src/lib/offline/device.ts,
+ * copiada para no sumar ese módulo a todas las páginas (account-slot.test.tsx comprueba que
+ * coinciden).
  */
 export const OFFLINE_KEY_COPY = 'ta-web:offline'
-function forgetOfflineCopies() {
-  try {
-    if (localStorage.getItem(OFFLINE_KEY_COPY) === null) return
-  } catch {
-    return
-  }
-  void import('@/lib/offline/start').then((m) => m.forgetThisDevice()).catch(() => {})
-}
 
 type Shown = { Button: ComponentType<{ member: Member }>; member: Member }
 type Me = { signedIn?: unknown; premium?: unknown }
@@ -58,9 +49,15 @@ export function AccountSlot({ mode }: { mode: 'beta' | 'on' }) {
           if (data) {
             void import('../theme-picker/picker-ui').then((ui) => ui.applyPremium(data))
           }
-          if (data?.signedIn === false) forgetOfflineCopies()
-          if (!alive || data?.signedIn !== true) return
+          let leftovers = false
+          // Sin sesión (la respuesta lo dice, no un fallo de red) no quedan copias sin conexión
+          // en el dispositivo: si las hay, el trozo del botón las borra.
+          try {
+            leftovers = data?.signedIn === false && !!localStorage.getItem(OFFLINE_KEY_COPY)
+          } catch {}
+          if (!alive || (data?.signedIn !== true && !leftovers)) return
           const loaded = await import('./AccountButton')
+          if (leftovers) return loaded.forgetOfflineCopies()
           if (alive && loaded.isMember(data)) {
             setShown({ Button: loaded.AccountButton, member: data })
           }

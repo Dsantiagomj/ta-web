@@ -104,6 +104,7 @@ export function QuestHeader({
   title,
   data,
   updated,
+  save,
   headingLevel = 1,
   views,
   compact = false,
@@ -113,6 +114,11 @@ export function QuestHeader({
   data: QuestHeaderData
   /** La fecha en que Torre cambió la guía: «Actualizado el …» bajo el subtítulo. */
   updated?: string | null
+  /**
+   * La guía que se puede guardar (PREM-14): un hueco vacío junto a la fecha donde el botón de la
+   * cuenta pinta «Guardar». La página es igual para todos; quien no tiene cuenta no ve nada.
+   */
+  save?: { id: number }
   headingLevel?: 1 | 2
   /** El selector «Guía completa / Modo compacto» (GuideViewSwitch), bajo «Empieza con». */
   views?: ReactNode
@@ -131,7 +137,14 @@ export function QuestHeader({
     >
       <Heading className="qhead__title">{title}</Heading>
       <QuestSubtitle meta={meta} />
-      {!compact && <UpdatedDate value={updated} />}
+      {compact ? null : save ? (
+        <div className="qhead__updrow">
+          <UpdatedDate value={updated} />
+          <span className="qhead__save" data-save-guide={save.id} />
+        </div>
+      ) : (
+        <UpdatedDate value={updated} />
+      )}
       {giver && <Start giver={giver} />}
       {giver && right && <Giver giver={{ ...giver, right }} />}
       {!compact && questId != null && <QuestDoneControl id={questId} />}

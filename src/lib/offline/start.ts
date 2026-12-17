@@ -41,6 +41,8 @@ export type OfflineSnapshot = {
   device: OfflineDevice
   /** La guía que se está bajando ahora. */
   downloading: number | null
+  /** Si hay una sincronización en marcha (o pedida): el botón espera a ella antes de decir «Lista». */
+  syncing: boolean
 }
 
 async function unregisterWorker(): Promise<void> {
@@ -117,18 +119,20 @@ async function run(): Promise<void> {
   }
   running = true
   lastRun = Date.now()
+  const deps = browserDeps()
+  const current = (): Omit<OfflineSnapshot, 'syncing'> => ({
+    plan,
+    saved: snapshot?.saved ?? null,
+    device: readDevice(deps.storage),
+    downloading: null,
+  })
+  // Antes del primer await: quien pidió la sincronización ya ve que está en marcha.
+  publish({ ...current(), syncing: plan === 'premium' })
   try {
-    const deps = browserDeps()
     if (plan !== 'premium') {
       // Sin Premium no se pide la lista: solo se borra lo que hubiera.
       const leftovers = hasOfflineState(deps.storage) || !!navigator.serviceWorker?.controller
       if (leftovers) await forgetOffline(deps)
-      publish({
-        plan,
-        saved: snapshot?.saved ?? null,
-        device: readDevice(deps.storage),
-        downloading: null,
-      })
       return
     }
     const response = await fetch('/api/guardadas', {
@@ -139,18 +143,18 @@ async function run(): Promise<void> {
     const body = (await response.json()) as { plan?: unknown; guides?: SavedGuide[] }
     plan = planOf(body.plan)
     const saved = Array.isArray(body.guides) ? body.guides : []
-    publish({ plan, saved, device: readDevice(deps.storage), downloading: null })
+    publish({ ...current(), saved, syncing: true })
     if (!offlineSupported()) return
     await exclusive(async () => {
       await syncDevice(plan, saved, deps, (device, downloading) =>
-        publish({ plan, saved, device: structuredClone(device), downloading }),
+        publish({ plan, saved, device: structuredClone(device), downloading, syncing: true }),
       )
     })
-    publish({ plan, saved, device: readDevice(deps.storage), downloading: null })
   } catch {
     // Sin red o sin espacio: la próxima vez.
   } finally {
     running = false
+    publish({ ...current(), syncing: again })
     if (again) {
       again = false
       void run()
@@ -177,7 +181,7 @@ export function startOffline(member: { plan?: unknown }): void {
 export async function switchOffline(on: boolean): Promise<void> {
   const deps = browserDeps()
   const device = await switchDevice(on, deps)
-  publish({ plan, saved: snapshot?.saved ?? null, device, downloading: null })
+  publish({ plan, saved: snapshot?.saved ?? null, device, downloading: null, syncing: on })
   if (on) void run()
 }
 
