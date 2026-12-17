@@ -1,0 +1,250 @@
+// «Progreso de [personaje]» en la cabecera de una checklist o de las almas (PREM-1; DESIGN.md,
+// Character switcher). Lo carga progress-ui.ts o souls-ui.ts, que ya van con import(). Lee los
+// personajes de `ta-web:character`, que solo existe con sesión, y solo se pinta con dos o más:
+// sin cuenta, o con un personaje, la cabecera queda como la sirvió el servidor (ISR).
+//
+// No cambia de personaje: lo pide con PICK_CHARACTER_EVENT al menú de la cuenta, que es quien
+// sincroniza; cuando termina, `ta-web:character` cambia y llega aquí como `storage`.
+import {
+  activeCharacter,
+  readCharacters,
+  type Character,
+  type Characters,
+} from '@/lib/checklists/progress/character'
+import { PICK_CHARACTER_EVENT } from '@/lib/site/account-events'
+
+import { safeStorage } from './progress-shared'
+import { progressStrings } from './progress-strings'
+
+const s = progressStrings.character
+
+const LOCK =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>'
+const CHEVRON =
+  '<svg class="ck-chip__c" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg>'
+const TICK =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+const USER =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>'
+
+export interface CharacterUi {
+  /** El personaje activo si sin Premium no guarda progreso; si se puede marcar, `undefined`. */
+  locked(): Character | undefined
+  /** El personaje en el que sí se puede marcar, para «Cambiar a …». */
+  writable(): Character | undefined
+  /** Pide cambiar a ese personaje. `false` si nadie lo atendió (la sesión caducó). */
+  pick(id: string): boolean
+  /** Vuelve a leer los personajes y repinta. `true` si cambió el activo. */
+  refresh(): boolean
+  destroy(): void
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, html = '') {
+  const node = document.createElement(tag)
+  node.className = className
+  if (html) node.innerHTML = html
+  return node
+}
+
+/** La cara de un personaje: su cabeza o, sin clase, su inicial. */
+function face(character: Character, className: string): HTMLElement {
+  const span = el('span', className)
+  if (character.head) {
+    const img = document.createElement('img')
+    img.src = character.head
+    img.alt = ''
+    img.width = 64
+    img.height = 64
+    img.decoding = 'async'
+    span.append(img)
+  } else {
+    span.textContent = character.name.slice(0, 1).toUpperCase()
+  }
+  return span
+}
+
+export function startCharacterUi({ onUnhandled }: { onUnhandled: () => void }): CharacterUi {
+  let characters: Characters | null = readCharacters(safeStorage)
+  const host = document.querySelector<HTMLElement>('.ck-head > div')
+  let root: HTMLElement | null = null
+  let chip: HTMLButtonElement | null = null
+  let pop: HTMLElement | null = null
+
+  const many = () => (characters?.list.length ?? 0) > 1
+
+  function setOpen(open: boolean, focus = false) {
+    if (!chip || !pop) return
+    pop.hidden = !open
+    chip.setAttribute('aria-expanded', String(open))
+    if (open) pop.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()
+    else if (focus) chip.focus()
+  }
+
+  function options(list: HTMLElement) {
+    if (!characters) return
+    list.replaceChildren(
+      ...characters.list.map((character) => {
+        const on = character.id === characters?.active
+        const option = el('button', 'ck-opt')
+        option.type = 'button'
+        option.setAttribute('role', 'radio')
+        option.setAttribute('aria-checked', String(on))
+        option.tabIndex = on ? 0 : -1
+        option.dataset.character = character.id
+        const text = el('span', 'ck-opt__x')
+        const name = document.createElement('b')
+        name.textContent = character.name
+        text.append(name)
+        if (character.server) {
+          const server = document.createElement('small')
+          server.textContent = character.server
+          text.append(server)
+        }
+        option.append(face(character, 'ck-opt__face'), text)
+        if (character.readOnly) {
+          const lock = el('span', 'ck-opt__lock', LOCK)
+          const tip = el('span', 'ck-tip ck-tip--left')
+          tip.setAttribute('role', 'tooltip')
+          tip.id = `ck-opt-tip-${character.id}`
+          tip.textContent = s.lockedRow
+          lock.append(tip)
+          option.setAttribute('aria-describedby', tip.id)
+          option.append(lock)
+        }
+        option.append(el('span', 'ck-opt__tick', TICK))
+        return option
+      }),
+    )
+  }
+
+  function build(): HTMLElement {
+    const box = el('div', 'ck-who')
+    const label = el('span', 'ck-who__l')
+    label.id = 'ck-who-l'
+    label.textContent = s.label
+    const pick = el('div', 'ck-who__pick')
+    chip = el('button', 'ck-chip')
+    chip.type = 'button'
+    chip.setAttribute('aria-haspopup', 'dialog')
+    chip.setAttribute('aria-expanded', 'false')
+    chip.setAttribute('aria-controls', 'ck-who-pop')
+    chip.setAttribute('aria-describedby', 'ck-who-l')
+    const lock = el('span', 'ck-lock')
+    lock.dataset.ckLock = ''
+    pop = el('div', 'ck-who__pop')
+    pop.id = 'ck-who-pop'
+    pop.setAttribute('role', 'dialog')
+    pop.setAttribute('aria-labelledby', 'ck-who-h')
+    pop.hidden = true
+    const title = el('p', 'ck-who__h')
+    title.id = 'ck-who-h'
+    title.textContent = s.pick
+    const list = el('div', 'ck-who__list')
+    list.setAttribute('role', 'radiogroup')
+    list.setAttribute('aria-labelledby', 'ck-who-h')
+    const manage = el('a', 'ck-who__more', USER)
+    manage.setAttribute('href', '/cuenta/personaje')
+    manage.append(s.manage)
+    pop.append(title, list, el('hr', 'ck-who__rule'), manage)
+    pick.append(chip, lock, pop)
+    box.append(label, pick)
+    return box
+  }
+
+  function paint() {
+    if (!host) return
+    const active = activeCharacter(characters)
+    if (!many() || !active) {
+      root?.remove()
+      root = chip = pop = null
+      document.documentElement.removeAttribute('data-ck-ro')
+      return
+    }
+    if (!root) {
+      root = build()
+      host.append(root)
+    }
+    chip!.replaceChildren(face(active, 'ck-chip__face'), active.name)
+    chip!.insertAdjacentHTML('beforeend', CHEVRON)
+    const lock = root.querySelector<HTMLElement>('[data-ck-lock]')!
+    lock.replaceChildren()
+    lock.hidden = !active.readOnly
+    if (active.readOnly) {
+      const button = el('button', 'ck-lock__b', LOCK)
+      button.type = 'button'
+      button.setAttribute('aria-label', s.locked(active.name))
+      const tip = el('span', 'ck-tip')
+      tip.setAttribute('aria-hidden', 'true')
+      tip.textContent = s.locked(active.name)
+      lock.append(button, tip)
+    }
+    options(pop!.querySelector<HTMLElement>('.ck-who__list')!)
+    // Las casillas se apagan (checklist.css) pero siguen atendiendo: tocarlas dice por qué.
+    document.documentElement.toggleAttribute('data-ck-ro', active.readOnly)
+  }
+
+  function pick(id: string): boolean {
+    const event = new CustomEvent(PICK_CHARACTER_EVENT, { detail: { id }, cancelable: true })
+    const handled = !window.dispatchEvent(event)
+    if (!handled) onUnhandled()
+    return handled
+  }
+
+  function onClick(event: MouseEvent) {
+    const target = event.target instanceof Element ? event.target : null
+    if (!target || !root) return
+    if (chip?.contains(target)) return setOpen(pop?.hidden === true)
+    const option = target.closest<HTMLElement>('.ck-opt')
+    if (option && pop?.contains(option)) {
+      setOpen(false, true)
+      if (option.getAttribute('aria-checked') !== 'true') pick(option.dataset.character ?? '')
+      return
+    }
+    if (pop && !pop.hidden && !root.contains(target)) setOpen(false)
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (!pop || pop.hidden) return
+    if (event.key === 'Escape') {
+      event.stopPropagation()
+      return setOpen(false, true)
+    }
+    const option = (event.target as Element | null)?.closest?.<HTMLElement>('.ck-opt')
+    if (!option || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+    event.preventDefault()
+    const all = [...pop.querySelectorAll<HTMLElement>('.ck-opt')]
+    const at = all.indexOf(option)
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? all.length - 1
+          : (at + (event.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length
+    all[next]?.focus()
+  }
+
+  document.addEventListener('click', onClick)
+  document.addEventListener('keydown', onKeyDown)
+  paint()
+
+  return {
+    locked: () => {
+      const active = activeCharacter(characters)
+      return active?.readOnly ? active : undefined
+    },
+    writable: () => characters?.list.find((c) => !c.readOnly),
+    pick,
+    refresh() {
+      const before = characters?.active
+      characters = readCharacters(safeStorage)
+      paint()
+      return characters?.active !== before
+    },
+    destroy() {
+      document.removeEventListener('click', onClick)
+      document.removeEventListener('keydown', onKeyDown)
+      root?.remove()
+      document.documentElement.removeAttribute('data-ck-ro')
+    },
+  }
+}

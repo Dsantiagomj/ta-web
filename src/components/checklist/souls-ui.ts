@@ -11,6 +11,7 @@
 // ocultan y se escriben textos y atributos. Lo elegido también se guarda en `.sl-win`, en
 // atributos que React no pinta, así que al volver a arrancar (la vista previa del panel refresca
 // la página) se lee de ahí y todo sigue igual.
+import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
 import { pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import {
   migrateSouls,
@@ -49,6 +50,7 @@ import {
   progressDialog,
   safeStorage,
 } from './progress-shared'
+import { startCharacterUi } from './character-ui'
 import { progressStrings as s } from './progress-strings'
 
 const BYS: readonly SoulsBy[] = ['stage', 'region']
@@ -136,13 +138,30 @@ export function startSouls(data: SoulsIslandData): () => void {
     timers.add(timer)
   }
   const { show: toast, clear: clearToast } = createToast()
+  // «Progreso de [personaje]» con varios personajes (PREM-1).
+  const who = startCharacterUi({ onUnhandled: () => toast(s.character.signIn) })
   const rows = $$<HTMLLIElement>('.sl-soul')
   const own = (id: number | string) => progress.souls[String(id)] !== undefined
   /** La etapa o región que se ve en cada vista, la del último render(). */
   const shown: Record<SoulsBy, string | null> = { stage: null, region: null }
 
+  /** Con un personaje de solo ver, lo marcado no se guarda: se repinta como estaba y se dice. */
+  function refuse(): boolean {
+    const locked = who.locked()
+    if (!locked) return false
+    const writable = who.writable()
+    toast(
+      s.character.blocked(locked.name),
+      writable
+        ? { label: s.character.switchTo(writable.name), run: () => void who.pick(writable.id) }
+        : undefined,
+    )
+    render()
+    return true
+  }
+
   function save(next: Progress) {
-    if (next === progress) return
+    if (next === progress || refuse()) return
     progress = next
     if (!writeProgress(safeStorage, progress) && !warned) {
       warned = true
@@ -602,6 +621,7 @@ export function startSouls(data: SoulsIslandData): () => void {
 
   // Lo que guarda otra pestaña (otra checklist) llega sin recargar.
   function onStorage(event: StorageEvent) {
+    if (event.key === CHARACTER_KEY || event.key === null) who.refresh()
     if (event.key !== PROGRESS_KEY && event.key !== null) return
     progress = readProgress(safeStorage)
     render()
@@ -646,7 +666,7 @@ export function startSouls(data: SoulsIslandData): () => void {
       return
     }
     const own = data.legacy?.prefix?.replace(/:$/, '') ?? null
-    if (!pendingLegacy(keys, own, progress.migrated)) return
+    if (!pendingLegacy(keys, own, progress.migrated) || who.locked()) return
     const next = migrateSouls(readProgress(safeStorage), {
       keys,
       read: (key) => safeStorage.getItem(key),
@@ -660,6 +680,7 @@ export function startSouls(data: SoulsIslandData): () => void {
 
   return () => {
     clearToast()
+    who.destroy()
     for (const timer of timers) clearTimeout(timer)
     document.removeEventListener('click', onClick)
     document.removeEventListener('change', onChange)

@@ -19,6 +19,16 @@ export const accountStrings = {
     freeLabel: 'Cuenta gratis. Ver Premium',
   },
   signOutFailed: 'No pudimos guardar tu progreso. Revisa tu conexión e inténtalo otra vez.',
+  /** «Personaje activo» del menú y lo que dice al cambiar (PREM-1; DESIGN.md, Character switcher). */
+  characters: {
+    title: 'Personaje activo',
+    locked: 'Sin Premium puedes ver este personaje, pero no editarlo ni guardar su progreso.',
+    switched: (name: string) => `Ahora ves el progreso de ${name}.`,
+    unsaved:
+      'No pudimos guardar el progreso de este personaje. Revisa tu conexión e inténtalo otra vez.',
+    failed: 'No pudimos cambiar de personaje. Inténtalo otra vez.',
+    busy: 'Termina de importar tu progreso antes de cambiar de personaje.',
+  },
   /** La línea de aceptación del registro (DESIGN.md, Sign-up form); los trozos enlazados van aparte. */
   consent: {
     before: 'Tengo al menos 14 años y acepto ',

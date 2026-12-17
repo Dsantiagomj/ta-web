@@ -1,11 +1,19 @@
 'use client'
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from 'react'
 
 import { Emblem } from '@/components/brand/Emblem'
 import { ModeToggle } from '@/components/mode-toggle/ModeToggle'
 import { modeName, themePickerStrings } from '@/components/theme-picker/strings'
+import {
+  CHARACTER_KEY,
+  activeCharacter,
+  readCharacters,
+  type Characters,
+} from '@/lib/checklists/progress/character'
 import type { SignOutChoice } from '@/lib/progress-sync/signout'
+import type { SwitchOutcome } from '@/lib/progress-sync/switch'
+import { PICK_CHARACTER_EVENT } from '@/lib/site/account-events'
 import { isCharacterHead } from '@/lib/site/character-head'
 import { type Mode, resolveMode } from '@/lib/theme/theme'
 
@@ -21,6 +29,9 @@ import { StaticImg } from './StaticImg'
 // engranaje de la cabecera se esconde: el modo vuelve aquí (2026-12-13) con el interruptor de
 // huevos de siempre, y el tema vive en Mi cuenta (Perfil). Con Premium (2026-12-17, prototipo
 // premium-bloqueos) el avatar de la cabecera lleva un aro y el menú una fila con el plan.
+// Con varios personajes (PREM-1, prototipo selector-personaje), «Personaje activo» elige de quién
+// es el progreso de este navegador, y este botón hace el cambio también cuando lo pide una
+// checklist (PICK_CHARACTER_EVENT). Sin imagen subida, el avatar es la cabeza del activo.
 
 /** Un personaje de la cuenta, tal como lo manda /api/me. */
 type Character = { name: string; isDefault: boolean; breedId: number | null; server: string | null }
@@ -31,6 +42,8 @@ export type Member = {
   avatar: string | null
   /** El plan, tal como lo manda /api/me; sin él o con otro valor, gratis. */
   plan?: unknown
+  /** Si `avatar` es una imagen subida: entonces no se cambia por la cabeza del personaje. */
+  avatarUploaded?: unknown
   profiles?: unknown
 }
 
@@ -51,6 +64,118 @@ function mainCharacter(member: Member): Character | null {
     (p): p is Character => typeof p?.name === 'string' && typeof p.breedId === 'number',
   )
   return characters.find((p) => p.isDefault) ?? characters[0] ?? null
+}
+
+/** Cuánto se ve el aviso del cambio de personaje. */
+const NOTICE_MS = 4000
+
+/** localStorage, o un almacén vacío si el navegador no lo deja leer. */
+function safeLocalStorage(): Pick<Storage, 'getItem'> {
+  try {
+    return window.localStorage
+  } catch {
+    return { getItem: () => null }
+  }
+}
+
+const LOCK_PATH = (
+  <>
+    <rect x="5" y="10.5" width="14" height="9.5" rx="2.5" />
+    <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
+  </>
+)
+
+/**
+ * «Personaje activo»: un grupo de radios, el activo con su marca. Un personaje de solo ver lleva
+ * el candado con su aviso al pasar o enfocar, y se puede elegir igual (para verlo).
+ */
+function CharacterList({
+  characters,
+  busy,
+  onPick,
+}: {
+  characters: Characters
+  busy: boolean
+  onPick: (id: string) => void
+}) {
+  const titleId = useId()
+  const list = useRef<HTMLDivElement>(null)
+
+  function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+    const all = [...(list.current?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])]
+    const at = all.indexOf(document.activeElement as HTMLElement)
+    if (at < 0) return
+    event.preventDefault()
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? all.length - 1
+          : (at + (event.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length
+    all[next]?.focus()
+  }
+
+  return (
+    <div className="acct-chars">
+      <p className="acct-chars__h" id={titleId}>
+        {s.characters.title}
+      </p>
+      <div
+        ref={list}
+        className="acct-chars__list"
+        role="radiogroup"
+        aria-labelledby={titleId}
+        aria-busy={busy}
+        onKeyDown={onKeyDown}
+      >
+        {characters.list.map((c) => {
+          const on = c.id === characters.active
+          const tip = `${titleId}-${c.id}`
+          return (
+            <button
+              key={c.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-describedby={c.readOnly ? tip : undefined}
+              tabIndex={on ? 0 : -1}
+              className="acct-char"
+              onClick={() => onPick(c.id)}
+            >
+              <span className="acct-char__face">
+                {c.head ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={c.head} alt="" width={64} height={64} />
+                ) : (
+                  c.name.slice(0, 1).toUpperCase()
+                )}
+              </span>
+              <span className="acct-char__x">
+                <b>{c.name}</b>
+                {c.server && <small>{c.server}</small>}
+              </span>
+              {c.readOnly && (
+                <span className="acct-char__lock">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    {LOCK_PATH}
+                  </svg>
+                  <span className="acct-char__tip" role="tooltip" id={tip}>
+                    {s.characters.locked}
+                  </span>
+                </span>
+              )}
+              <span className="acct-char__tick" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" />
+                </svg>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
 }
 
 const modeNow = (): Mode => resolveMode(document.documentElement.getAttribute('data-mode'))
@@ -77,17 +202,17 @@ function ModeRow() {
   )
 }
 
-function Avatar({ member, size, ring }: { member: Member; size: 'sm' | 'lg'; ring?: boolean }) {
-  const head = isCharacterHead(member.avatar)
+function Avatar({ src, size, ring }: { src: string | null; size: 'sm' | 'lg'; ring?: boolean }) {
+  const head = isCharacterHead(src)
   const classes = ['acct-av', `acct-av--${size}`]
   if (head) classes.push('acct-av--head')
   if (ring) classes.push('acct-av--ring')
   return (
     <span className={classes.join(' ')}>
-      {member.avatar ? (
+      {src ? (
         // La cabeza del personaje, la imagen subida o la del proveedor: ni next/image ni tamaños.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={member.avatar} alt="" referrerPolicy="no-referrer" />
+        <img src={src} alt="" referrerPolicy="no-referrer" />
       ) : (
         <Emblem variant="simple" size={size === 'lg' ? 32 : 22} />
       )}
@@ -100,6 +225,9 @@ export function AccountButton({ member }: { member: Member }) {
   const [signOutFailed, setSignOutFailed] = useState(false)
   // Lo que la sincronización pinta en la página: el diálogo de importar y su aviso (PROG-6).
   const [overlay, setOverlay] = useState<ReactNode>(null)
+  const [characters, setCharacters] = useState<Characters | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [switching, setSwitching] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const menuId = useId()
@@ -108,8 +236,28 @@ export function AccountButton({ member }: { member: Member }) {
   // botón solo existe con sesión, así que al montarse pide el trozo de la sincronización y la
   // arranca. Sin sesión o con las cuentas apagadas ese código no se baja.
   useEffect(() => {
-    void import('@/lib/progress-sync/start').then((m) => m.startProgressSync(member, setOverlay))
+    void import('@/lib/progress-sync/start')
+      .then((m) => m.startProgressSync(member, setOverlay))
+      .then(() => setCharacters(readCharacters(safeLocalStorage())))
   }, [member])
+
+  // Otra pestaña cambió de personaje, o lo hizo esta (switch.ts avisa con `storage`).
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === CHARACTER_KEY || event.key === null) {
+        setCharacters(readCharacters(safeLocalStorage()))
+      }
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
+  // El aviso del cambio de personaje se va solo.
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(null), NOTICE_MS)
+    return () => clearTimeout(timer)
+  }, [notice])
 
   // Abierto, un clic fuera lo cierra y Escape lo cierra devolviendo el foco al botón.
   useEffect(() => {
@@ -131,6 +279,39 @@ export function AccountButton({ member }: { member: Member }) {
   }, [open])
 
   const character = mainCharacter(member)
+  const active = activeCharacter(characters)
+  const many = (characters?.list.length ?? 0) > 1
+  // Sin imagen subida, la cara del personaje activo; si no tiene clase, la de siempre.
+  const avatar = member.avatarUploaded !== true && active?.head ? active.head : member.avatar
+
+  async function pick(id: string) {
+    setOpen(false)
+    if (switching || id === active?.id) return
+    setSwitching(true)
+    const outcome: SwitchOutcome = await import('@/lib/progress-sync/switch').then(
+      (m) => m.switchCharacter(id),
+      () => 'failed' as const,
+    )
+    setSwitching(false)
+    const next = readCharacters(safeLocalStorage())
+    setCharacters(next)
+    const name = activeCharacter(next)?.name ?? ''
+    if (outcome === 'ok') setNotice(s.characters.switched(name))
+    else if (outcome !== 'same') setNotice(s.characters[outcome])
+  }
+
+  // Una checklist pide cambiar de personaje: lo atiende este botón, que es quien sincroniza.
+  const onPickEvent = useEffectEvent((id: string) => void pick(id))
+  useEffect(() => {
+    const onPick = (event: Event) => {
+      const id = (event as CustomEvent<{ id?: unknown }>).detail?.id
+      if (typeof id !== 'string') return
+      event.preventDefault()
+      onPickEvent(id)
+    }
+    window.addEventListener(PICK_CHARACTER_EVENT, onPick)
+    return () => window.removeEventListener(PICK_CHARACTER_EVENT, onPick)
+  }, [])
 
   // Con progreso que se dejó fuera de la cuenta, pregunta antes de borrarlo: el diálogo se carga
   // solo entonces y se pinta aquí. Si no carga, no se borra nada.
@@ -181,7 +362,7 @@ export function AccountButton({ member }: { member: Member }) {
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((value) => !value)}
       >
-        <Avatar member={member} size="sm" ring={isPremium(member)} />
+        <Avatar src={avatar} size="sm" ring={isPremium(member)} />
         <svg className="acct-btn__chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <path d="M4 6l4 4 4-4" />
         </svg>
@@ -189,11 +370,15 @@ export function AccountButton({ member }: { member: Member }) {
       {open && (
         <div className="acct-menu" id={menuId} role="dialog" aria-label={s.label(member.name)}>
           <div className="acct-menu__who">
-            <Avatar member={member} size="lg" />
+            <Avatar src={avatar} size="lg" />
             <div>
               <p className="acct-menu__name">{member.name}</p>
               <p className="acct-menu__char">
-                {character ? s.character(character.name, character.server) : s.noCharacter}
+                {active
+                  ? s.character(active.name, active.server)
+                  : character
+                    ? s.character(character.name, character.server)
+                    : s.noCharacter}
               </p>
             </div>
           </div>
@@ -213,6 +398,16 @@ export function AccountButton({ member }: { member: Member }) {
                 <span>{s.createCharacterHint}</span>
               </span>
             </a>
+          )}
+          {many && characters && (
+            <>
+              <hr className="acct-menu__rule" />
+              <CharacterList
+                characters={characters}
+                busy={switching}
+                onPick={(id) => void pick(id)}
+              />
+            </>
           )}
           <hr className="acct-menu__rule" />
           {/* Navegación completa, como «Mi cuenta»: /cuenta no lleva anuncios. */}
@@ -258,6 +453,11 @@ export function AccountButton({ member }: { member: Member }) {
         </div>
       )}
       {overlay}
+      {notice && (
+        <p className="acct-toast" role="status">
+          {notice}
+        </p>
+      )}
     </div>
   )
 }
