@@ -180,6 +180,7 @@ function rateKeysOf(memberId: string, email: string, env: Env): string[] {
     `account-export:${memberId}`,
     `account-delete:${memberId}`,
     `avatar:${memberId}`,
+    `saved-guides:${memberId}`,
     ...commentRateKeys(memberId),
   ]
   const secret = memberAuthOptions(env).secret

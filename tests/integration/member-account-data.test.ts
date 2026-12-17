@@ -172,6 +172,7 @@ type ExportedData = {
   comments: object[]
   commentReports: object[]
   devices: object[]
+  savedGuides: object[]
 }
 
 /** Bytes cualesquiera: la exportación los devuelve tal cual, sin mirar si son una imagen. */
@@ -250,6 +251,7 @@ describe('GET /api/cuenta/exportar', () => {
     expect(data.comments).toEqual([])
     expect(data.commentReports).toEqual([])
     expect(data.devices).toEqual([])
+    expect(data.savedGuides).toEqual([])
     expect(data.avatar).toEqual({
       contentType: 'image/webp',
       base64: AVATAR_BYTES.toString('base64'),
@@ -317,6 +319,7 @@ describe('GET /api/cuenta/exportar', () => {
       'linkedProviders',
       'member',
       'profiles',
+      'savedGuides',
       'sessions',
       'version',
     ])

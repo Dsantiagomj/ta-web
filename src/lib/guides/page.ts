@@ -213,6 +213,11 @@ export function guideLevel(guide: Pick<GuideDoc, 'quest' | 'summary'>): number |
   return positive(guide.summary?.level) ?? positive(linkedQuest(guide)?.levelMin)
 }
 
+/** La zona del subtítulo: la que escribió Torre gana a la de DofusDB. */
+export function guideZone(guide: Pick<GuideDoc, 'quest' | 'summary'>): string | undefined {
+  return guide.summary?.zone?.trim() || linkedQuest(guide)?.zone?.trim() || undefined
+}
+
 /** El ID de DofusDB del PNJ que da la misión: el de su primera posición de inicio. */
 export function questGiverId(guide: GuideDoc): number | null {
   const positions = linkedQuest(guide)?.startPositions ?? []
@@ -502,8 +507,7 @@ export function questHeaderProps(
   const summary = guide.summary ?? {}
 
   const meta: QuestHeaderData['meta'] = {}
-  // La zona que escribió Torre gana a la de DofusDB.
-  const zone = summary.zone?.trim() || quest?.zone?.trim()
+  const zone = guideZone(guide)
   if (zone) meta.zone = zone
   const level = guideLevel(guide)
   if (level) meta.level = level
