@@ -21,6 +21,9 @@ const SaveGuidePortal = vi.hoisted(() =>
   vi.fn(({ plan }: { slot: HTMLElement; plan: unknown }) => <i data-save-portal={String(plan)} />),
 )
 vi.mock('@/components/offline/SaveGuide', () => ({ SaveGuidePortal }))
+// PREM-8: la isla que apunta lo último que tocó el personaje solo baja con Premium.
+const startResume = vi.hoisted(() => vi.fn())
+vi.mock('@/components/game/resume-island', () => ({ startResume }))
 // `next/link` como en el navegador: cancela el clic y navega dentro de la app (push), sin
 // recargar el documento. Así se ve qué enlaces del menú navegan con el documento entero.
 const push = vi.hoisted(() => vi.fn())
@@ -395,6 +398,84 @@ describe('AccountButton', () => {
     expect(host.querySelector('.acct-dot')).toBeNull()
     expect(menu()!.querySelector('.acct-menu__dot')).toBeNull()
     expect(trigger()?.getAttribute('aria-label')).toBe('Tu cuenta: Mariana')
+  })
+
+  describe('«Seguir donde ibas» (PREM-8)', () => {
+    const lin = { id: 'p1', name: 'Kiwi', server: 'Draconiros', head: null, readOnly: false }
+    const last = (n: number, ago: number) => ({
+      kind: 'checklist',
+      path: '/checklist-nebuloso',
+      title: 'Checklist del Dofus Nebuloso',
+      n,
+      total: 26,
+      step: 'Misión: Hablar con el dios Anutrof',
+      at: Date.now() - ago,
+    })
+
+    beforeEach(() => {
+      startResume.mockClear()
+      localStorage.setItem('ta-web:character', JSON.stringify({ v: 1, active: 'p1', list: [lin] }))
+      localStorage.setItem(
+        'ta-web:resume',
+        JSON.stringify({ v: 1, by: { p1: last(12, 2 * 3_600_000), p2: last(3, 60_000) } }),
+      )
+    })
+
+    afterEach(() => {
+      localStorage.clear()
+    })
+
+    it('Premium: la tarjeta con lo último del personaje activo, que lo abre en ese paso', async () => {
+      await mount(member({ plan: 'premium', premium: true, profiles: [kiwi] }))
+      await vi.waitFor(() => expect(startResume).toHaveBeenCalledTimes(1))
+      await act(async () => trigger()!.click())
+      const card = menu()!.querySelector<HTMLAnchorElement>('.acct-menu__who + a.acct-resume')!
+      expect(card.getAttribute('href')).toBe('/checklist-nebuloso#paso-12')
+      expect(card.getAttribute('aria-label')).toBe(
+        'Seguir donde ibas: Checklist del Dofus Nebuloso, paso 12 de 26, hace 2 horas',
+      )
+      expect([...card.children].map((child) => child.textContent)).toEqual([
+        'Seguir donde ibas',
+        'Checklist del Dofus Nebuloso',
+        'Paso 12: Misión: Hablar con el dios Anutrof',
+        '',
+        'Paso 12 de 26Hace 2 horas',
+      ])
+    })
+
+    it('Premium sin nada tocado con ese personaje: sin tarjeta', async () => {
+      localStorage.removeItem('ta-web:resume')
+      await mount(member({ plan: 'premium', premium: true, profiles: [kiwi] }))
+      await act(async () => trigger()!.click())
+      expect(menu()!.querySelector('.acct-resume')).toBeNull()
+    })
+
+    it('gratis o con el Premium terminado: ni tarjeta ni isla', async () => {
+      for (const plan of ['free', 'lapsed'] as const) {
+        await mount(member({ plan, profiles: [kiwi] }))
+        await act(async () => trigger()!.click())
+        expect(menu()!.querySelector('.acct-resume')).toBeNull()
+        await act(async () => root.unmount())
+      }
+      expect(startResume).not.toHaveBeenCalled()
+    })
+
+    it('«Cerrar sesión» borra lo apuntado de este navegador', async () => {
+      const fetch = await mount(member({ plan: 'premium', premium: true, profiles: [kiwi] }))
+      vi.stubGlobal('location', { ...window.location, reload: vi.fn() })
+      beforeSignOut.mockResolvedValue(true)
+      fetch.mockImplementation(async () => {
+        expect(localStorage.getItem('ta-web:resume')).toBeNull()
+        return new Response('{}')
+      })
+      await act(async () => trigger()!.click())
+      const signOut = [...menu()!.querySelectorAll('button')].find(
+        (button) => button.textContent === 'Cerrar sesión',
+      )!
+      await act(async () => signOut.click())
+      expect(fetch).toHaveBeenCalled()
+      expect(localStorage.getItem('ta-web:resume')).toBeNull()
+    })
   })
 
   it('si no se pudo enviar el progreso, no sale ni recarga y lo dice', async () => {
