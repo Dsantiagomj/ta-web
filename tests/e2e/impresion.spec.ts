@@ -11,7 +11,7 @@ test('una guía en un tema oscuro se imprime en claro, sin cabecera ni pie', asy
   baseURL,
 }) => {
   await context.addCookies([
-    { name: 'ta-theme', value: 'brakmar', url: baseURL! },
+    { name: 'ta-theme', value: 'arcano', url: baseURL! },
     { name: 'ta-mode', value: 'dark', url: baseURL! },
   ])
   await page.goto(`/${seedGuide.slug}`)

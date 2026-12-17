@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { AppearanceCard } from '@/components/members/perfil/AppearanceCard'
-import type { FreeTheme, ModePreference } from '@/lib/theme/theme'
+import type { ModePreference, Theme } from '@/lib/theme/theme'
 
 // S7, Apariencia en Perfil: el modo con miniaturas (Claro, Oscuro, Sistema) y los temas con el
 // emblema. Escoger aplica en el <html> y guarda la cookie; lo que cambia la cabecera se refleja.
@@ -14,7 +14,11 @@ let root: Root
 let host: HTMLElement
 const html = document.documentElement
 
-async function render(initialMode: ModePreference = 'dark', initialTheme: FreeTheme = 'amakna') {
+async function render(
+  initialMode: ModePreference = 'dark',
+  initialTheme: Theme = 'amakna',
+  premium = false,
+) {
   html.setAttribute('data-mode', initialMode === 'light' ? 'light' : 'dark')
   if (initialMode === 'system') html.setAttribute('data-mode-pref', 'system')
   html.setAttribute('data-theme', initialTheme)
@@ -22,7 +26,9 @@ async function render(initialMode: ModePreference = 'dark', initialTheme: FreeTh
   document.body.append(host)
   root = createRoot(host)
   await act(async () =>
-    root.render(<AppearanceCard initialMode={initialMode} initialTheme={initialTheme} />),
+    root.render(
+      <AppearanceCard initialMode={initialMode} initialTheme={initialTheme} premium={premium} />,
+    ),
   )
 }
 
@@ -87,7 +93,7 @@ describe('modo', () => {
 
 describe('tema', () => {
   it('una muestra por tema con el emblema, pintada en el modo que se ve', async () => {
-    await render('light', 'bonta')
+    await render('light', 'bonta', true)
     const swatches = [...host.querySelectorAll<HTMLElement>('.mb-theme .tp-sw')]
     expect(swatches.map((s) => s.dataset.theme)).toEqual([
       'amakna',
@@ -102,6 +108,28 @@ describe('tema', () => {
 
   it('escoger un tema lo aplica y lo guarda', async () => {
     await render('dark', 'amakna')
+    await choose('Arcano')
+    expect(html.getAttribute('data-theme')).toBe('arcano')
+    expect(document.cookie).toContain('ta-theme=arcano')
+    expect(radio('Arcano').checked).toBe(true)
+  })
+})
+
+describe('los temas de Premium', () => {
+  it('sin Premium salen desactivados y el candado lleva a /premium', async () => {
+    await render('dark', 'amakna')
+    expect(['Amakna', 'Arcano'].map((t) => radio(t).disabled)).toEqual([false, false])
+    expect(['Bonta', 'Brâkmar', 'Ocre'].map((t) => radio(t).disabled)).toEqual([true, true, true])
+    const lock = host.querySelector('.mb-lock')!
+    expect(lock.textContent).toContain('Estos temas son de Premium.')
+    expect(lock.querySelector('a')!.getAttribute('href')).toBe('/premium')
+    expect(host.querySelectorAll('.mb-theme--locked')).toHaveLength(3)
+  })
+
+  it('con Premium se escogen como los demás y no hay candado', async () => {
+    await render('dark', 'amakna', true)
+    expect(radio('Ocre').disabled).toBe(false)
+    expect(host.querySelector('.mb-lock')).toBeNull()
     await choose('Ocre')
     expect(html.getAttribute('data-theme')).toBe('ocre')
     expect(document.cookie).toContain('ta-theme=ocre')

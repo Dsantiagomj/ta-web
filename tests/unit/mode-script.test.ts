@@ -159,25 +159,19 @@ describe('modeScript', () => {
 
   describe('el tema', () => {
     it('respeta la cookie de un tema gratis', () => {
-      expect(run({ cookie: 'ta-theme=bonta', stored: null, storedTheme: 'arcano' }).theme).toBe(
-        'bonta',
+      expect(run({ cookie: 'ta-theme=arcano', stored: null, storedTheme: 'amakna' }).theme).toBe(
+        'arcano',
       )
     })
 
     it('recupera el tema de localStorage si no hay cookie y la vuelve a escribir', () => {
-      const result = run({ cookie: 'ta-mode=dark', stored: null, storedTheme: 'brakmar' })
-      expect(result.theme).toBe('brakmar')
-      expect(result.cookie).toContain('ta-theme=brakmar')
+      const result = run({ cookie: 'ta-mode=dark', stored: null, storedTheme: 'arcano' })
+      expect(result.theme).toBe('arcano')
+      expect(result.cookie).toContain('ta-theme=arcano')
     })
 
     it('deja Amakna sin cookie ni localStorage', () => {
       expect(run({ cookie: '', stored: null }).theme).toBe('amakna')
-    })
-
-    it('recupera el Ocre de localStorage como cualquier tema gratis', () => {
-      const result = run({ cookie: 'ta-mode=dark', stored: null, storedTheme: 'ocre' })
-      expect(result.theme).toBe('ocre')
-      expect(result.cookie).toContain('ta-theme=ocre')
     })
 
     it('nunca pone un tema desconocido: se queda el del servidor', () => {
@@ -186,8 +180,46 @@ describe('modeScript', () => {
     })
 
     it('no rompe la página si localStorage lanza', () => {
-      const result = run({ cookie: '', stored: null, storedTheme: 'bonta', storageThrows: true })
+      const result = run({ cookie: '', stored: null, storedTheme: 'arcano', storageThrows: true })
       expect(result.theme).toBe('amakna')
+    })
+  })
+
+  describe('un tema de Premium', () => {
+    it('sin la pista de Premium no se pinta, pero la elección se guarda', () => {
+      for (const theme of ['bonta', 'brakmar', 'ocre']) {
+        const result = run({ cookie: `ta-theme=${theme}`, stored: null })
+        expect(result.theme).toBe('amakna')
+        expect(result.cookie).toContain(`ta-theme=${theme}`)
+        expect(result.attributes['data-premium']).toBeUndefined()
+      }
+    })
+
+    it('con la pista de Premium se pinta antes del primer pintado y marca data-premium', () => {
+      const result = run({ cookie: 'ta-premium=1; ta-theme=ocre', stored: null })
+      expect(result.theme).toBe('ocre')
+      expect(result.attributes['data-premium']).toBe('')
+    })
+
+    it('la pista sola no cambia un tema gratis ni el de por defecto', () => {
+      expect(run({ cookie: 'ta-theme=arcano; ta-premium=1', stored: null }).theme).toBe('arcano')
+      const none = run({ cookie: 'ta-premium=1', stored: null })
+      expect(none.theme).toBe('amakna')
+      expect(none.attributes['data-premium']).toBe('')
+    })
+
+    it('desde localStorage, sin pista, guarda la elección en la cookie y deja Amakna', () => {
+      const result = run({ cookie: 'ta-mode=dark', stored: null, storedTheme: 'brakmar' })
+      expect(result.theme).toBe('amakna')
+      expect(result.cookie).toContain('ta-theme=brakmar')
+    })
+
+    it('solo vale la pista exacta «1»', () => {
+      for (const hint of ['ta-premium=0', 'ta-premium=', 'ta-premium=11', 'xta-premium=1']) {
+        const result = run({ cookie: `${hint}; ta-theme=bonta`, stored: null })
+        expect(result.theme, hint).toBe('amakna')
+        expect(result.attributes['data-premium'], hint).toBeUndefined()
+      }
     })
   })
 

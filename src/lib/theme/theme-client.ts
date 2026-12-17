@@ -1,8 +1,9 @@
 // El tema en el navegador: lo usan «Apariencia» de la cabecera (picker-ui.ts) y la sección
 // Apariencia de /cuenta (S7). Lo aplica en el <html> y lo guarda en la cookie y en localStorage.
-import { type FreeTheme, THEME_COOKIE, themeCookie } from './theme'
+// Quien lo llama ya comprobó que se puede poner (un tema de Premium, solo con el derecho).
+import { type Theme, THEME_COOKIE, themeCookie } from './theme'
 
-function applyTheme(theme: FreeTheme) {
+function applyTheme(theme: Theme) {
   document.documentElement.setAttribute('data-theme', theme)
   document.cookie = themeCookie(theme)
   try {
@@ -13,7 +14,7 @@ function applyTheme(theme: FreeTheme) {
 }
 
 /** Cambia el tema con un fundido de los colores donde hay View Transitions; si no, sin más. */
-export function changeTheme(next: FreeTheme): void {
+export function changeTheme(next: Theme): void {
   const root = document.documentElement
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.startViewTransition)
     return applyTheme(next)

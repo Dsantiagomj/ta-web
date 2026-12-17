@@ -352,6 +352,45 @@
     0 0 0 0.25rem var(--color-accent);
 }
 
+/* Un tema de Premium sin Premium (ENT-4): la muestra se ve, más apagada, con el candado en el
+   color de Premium arriba a la derecha; no se puede escoger. */
+.mb-theme--locked {
+  cursor: default;
+}
+
+.mb-theme--locked .tp-sw {
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .mb-theme--locked:hover {
+    background: none;
+  }
+}
+
+.mb-theme__lock {
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-end: 0.75rem;
+  display: grid;
+  place-items: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-line);
+  color: var(--color-accent-2);
+}
+
+.mb-theme__lock svg {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+}
+
+.mb-theme-lock {
+  margin-block-start: 0.75rem;
+}
+
 .mb-acc-card .mb-fieldset .mb-field__hint {
   margin-block-start: 0.5rem;
 }

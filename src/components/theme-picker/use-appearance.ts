@@ -5,10 +5,10 @@ import { useEffect, useState } from 'react'
 import { applyModePreference, currentModePreference } from '@/lib/theme/mode-system'
 import {
   DEFAULT_THEME,
-  type FreeTheme,
   type Mode,
   type ModePreference,
-  isFreeTheme,
+  type Theme,
+  isTheme,
   resolveMode,
 } from '@/lib/theme/theme'
 import { changeTheme } from '@/lib/theme/theme-client'
@@ -18,17 +18,17 @@ import { changeTheme } from '@/lib/theme/theme-client'
 // (las mismas cookies) y sigue al <html> si otro sitio los cambia.
 
 /** Lo que pinta la página ahora mismo: el punto de partida del menú de la cuenta. */
-export function pageAppearance(): { mode: ModePreference; theme: FreeTheme } {
+export function pageAppearance(): { mode: ModePreference; theme: Theme } {
   const theme = document.documentElement.getAttribute('data-theme')
   return {
     mode: currentModePreference(),
-    theme: isFreeTheme(theme) ? theme : (DEFAULT_THEME as FreeTheme),
+    theme: isTheme(theme) ? theme : DEFAULT_THEME,
   }
 }
 
-export function useAppearance(initialMode: ModePreference, initialTheme: FreeTheme) {
+export function useAppearance(initialMode: ModePreference, initialTheme: Theme) {
   const [mode, setMode] = useState<ModePreference>(initialMode)
-  const [theme, setTheme] = useState<FreeTheme>(initialTheme)
+  const [theme, setTheme] = useState<Theme>(initialTheme)
   // El modo que se ve (con «Sistema», el del dispositivo), para pintar las muestras de tema.
   const [shown, setShown] = useState<Mode>(initialMode === 'system' ? 'dark' : initialMode)
 
@@ -40,7 +40,7 @@ export function useAppearance(initialMode: ModePreference, initialTheme: FreeThe
       setMode(currentModePreference())
       setShown(resolveMode(root.getAttribute('data-mode')))
       const current = root.getAttribute('data-theme')
-      if (isFreeTheme(current)) setTheme(current)
+      if (isTheme(current)) setTheme(current)
     }
     read()
     const observer = new MutationObserver(read)
@@ -59,7 +59,7 @@ export function useAppearance(initialMode: ModePreference, initialTheme: FreeThe
       applyModePreference(option)
       setMode(option)
     },
-    pickTheme(option: FreeTheme) {
+    pickTheme(option: Theme) {
       changeTheme(option)
       setTheme(option)
     },

@@ -1,4 +1,10 @@
-import { isFreeTheme, resolveMode, resolveTheme } from '@/lib/theme/theme'
+import {
+  isFreeTheme,
+  isPremiumTheme,
+  resolveMode,
+  resolveTheme,
+  type Theme,
+} from '@/lib/theme/theme'
 import { changeTheme } from '@/lib/theme/theme-client'
 
 import { modeName, themePickerLabel } from './strings'
@@ -21,6 +27,11 @@ function parts(wrap: HTMLElement) {
   }
 }
 
+/** Un tema que se puede poner: los gratis siempre; los de Premium, con data-premium en <html>. */
+function choosable(theme: string | undefined): theme is Theme {
+  return isFreeTheme(theme) || (isPremiumTheme(theme) && root.hasAttribute('data-premium'))
+}
+
 /** Pone el botón, el nombre del modo y las muestras al día con el tema y el modo de <html>. */
 export function sync(wrap: HTMLElement) {
   const theme = resolveTheme(root.getAttribute('data-theme'), { premium: true })
@@ -36,6 +47,9 @@ export function sync(wrap: HTMLElement) {
     // Solo la muestra marcada entra con Tab (foco itinerante); las demás, con las flechas.
     item.tabIndex = checked ? 0 : -1
     item.querySelector('[data-theme]')?.setAttribute('data-mode', mode)
+    if (isPremiumTheme(item.dataset.setTheme)) {
+      item.setAttribute('aria-disabled', String(!choosable(item.dataset.setTheme)))
+    }
   }
 }
 
@@ -76,7 +90,7 @@ function install(wrap: HTMLElement) {
   pop.addEventListener('click', (event) => {
     const theme = (event.target as HTMLElement).closest<HTMLElement>('[data-set-theme]')?.dataset
       .setTheme
-    if (isFreeTheme(theme)) changeTheme(theme)
+    if (choosable(theme)) changeTheme(theme)
   })
 
   // Las muestras van en una fila: izquierda y derecha las recorren, igual que arriba y abajo.
@@ -115,9 +129,10 @@ function install(wrap: HTMLElement) {
     close(wrap, !active || active === document.body)
   })
 
-  // El tema o el modo pueden cambiar con el menú abierto (el interruptor de modo).
+  // El tema o el modo pueden cambiar con el menú abierto (el interruptor de modo), y el derecho
+  // a los temas de Premium cuando responde /api/me (data-premium).
   new MutationObserver(() => sync(wrap)).observe(root, {
     attributes: true,
-    attributeFilter: ['data-theme', 'data-mode'],
+    attributeFilter: ['data-theme', 'data-mode', 'data-premium'],
   })
 }

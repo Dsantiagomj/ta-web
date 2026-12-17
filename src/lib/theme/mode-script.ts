@@ -3,18 +3,24 @@ import {
   FREE_THEMES,
   MODE_COOKIE,
   MODE_COOKIE_ATTRIBUTES,
+  PREMIUM_HINT_COOKIE,
   THEME_COOKIE,
+  THEMES,
 } from './theme'
 import { NOTICE_CLOSED_KEY } from '../site-copy/notice-key'
 
-// Solo los temas gratis: uno premium nunca saldría de una cookie ni de localStorage.
+const allThemes = THEMES.join('|')
 const freeThemes = FREE_THEMES.join('|')
 
 // Script inline del <head>: fija data-mode y data-theme antes del primer pintado. El
 // servidor no lee las cookies (las páginas se generan una vez y la CDN las guarda), así que
 // pinta siempre Amakna oscuro y este script es quien aplica la elección del visitante: la
 // cookie o, si falta, el valor de localStorage, que vuelve a escribir como cookie. Un tema
-// desconocido no se toca: se queda el de por defecto (Amakna).
+// desconocido no se toca: se queda el de por defecto (Amakna). Un tema de Premium (Bonta, Brâkmar,
+// Ocre) se guarda igual, pero solo se pinta con la pista de Premium (la cookie ta-premium=1, que
+// escribe theme-entitlement.ts cuando /api/me dice premium); la pista también marca data-premium
+// para el selector. No es una comprobación: /api/me la hace en cada página y quita el tema y la
+// pista si el miembro ya no es Premium (AGENTS.md, Theme and mode).
 // No toca <meta name="theme-color">: React compara el contenido de las metas del <head> al
 // hidratar y, si el script lo ha cambiado, pinta otra y deja las dos. La barra del navegador
 // la pone al día ModeToggle al montarse.
@@ -53,8 +59,10 @@ export const modeScript = `(function () {
   } else {
     d.setAttribute('data-mode', pref);
   }
-  var theme = pick('${THEME_COOKIE}', '${freeThemes}');
-  if (theme) d.setAttribute('data-theme', theme);
+  var premium = /(?:^|; )${PREMIUM_HINT_COOKIE}=1(?:;|$)/.test(document.cookie);
+  if (premium) d.setAttribute('data-premium', '');
+  var theme = pick('${THEME_COOKIE}', '${allThemes}');
+  if (theme && (premium || new RegExp('^(${freeThemes})$').test(theme))) d.setAttribute('data-theme', theme);
   try {
     var closed = localStorage.getItem('${NOTICE_CLOSED_KEY}');
     if (closed && /^[a-z0-9]+$/.test(closed)) d.setAttribute('data-notice-closed', closed);

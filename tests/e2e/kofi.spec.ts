@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-import { FREE_THEMES, MODES } from '../../src/lib/theme/theme.ts'
+import { MODES, THEMES } from '../../src/lib/theme/theme.ts'
 import { computedContrast } from './colors.ts'
 import { frame } from './frame.ts'
 import { seedChecklists } from './seed/checklists.ts'
@@ -182,7 +182,7 @@ test.describe('el Ko-fi flotante', () => {
     })
   }
 
-  for (const theme of FREE_THEMES) {
+  for (const theme of THEMES) {
     for (const mode of MODES) {
       test(`en ${theme} ${mode}, su texto se lee (4,5:1) y su borde se ve sobre la página (3:1)`, async ({
         page,
@@ -191,6 +191,8 @@ test.describe('el Ko-fi flotante', () => {
       }) => {
         await context.addCookies([
           { name: 'ta-theme', value: theme, url: baseURL! },
+          // Los de Premium se pintan con la pista (theme-entitlement.ts).
+          { name: 'ta-premium', value: '1', url: baseURL! },
           { name: 'ta-mode', value: mode, url: baseURL! },
         ])
         await open(page)

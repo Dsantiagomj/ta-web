@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-import { freshEmail, mailCount, mailFor } from './fixtures/cuentas-api'
+import { ORIGIN, freshEmail, mailCount, mailFor } from './fixtures/cuentas-api'
 import { signedInMember } from './fixtures/cuentas-perfil'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 
@@ -171,6 +171,27 @@ test('un archivo que no es imagen se rechaza sin salir al servidor', async ({
   await context.close()
 })
 
+test('Apariencia: un miembro gratis con la pista de Premium falsa vuelve a Amakna y la pierde (ENT-4)', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page } = await signedInMember(playwright, browser)
+  await context.addCookies([
+    { name: 'ta-theme', value: 'ocre', url: ORIGIN },
+    { name: 'ta-premium', value: '1', url: ORIGIN },
+  ])
+  await page.goto('/')
+  const html = page.locator('html')
+  // /api/me dice que no es Premium: la cabecera quita la pista y el tema de Premium.
+  await expect(html).toHaveAttribute('data-theme', 'amakna')
+  await expect(html).not.toHaveAttribute('data-premium', '')
+  const cookies = await context.cookies()
+  expect(cookies.find((cookie) => cookie.name === 'ta-premium')).toBeUndefined()
+  // La elección se queda guardada, por si vuelve a ser Premium.
+  expect(cookies.find((cookie) => cookie.name === 'ta-theme')?.value).toBe('ocre')
+  await context.close()
+})
+
 test('Apariencia: el modo y el tema se aplican, se guardan y Sistema sigue al dispositivo (S7)', async ({
   playwright,
   browser,
@@ -183,13 +204,16 @@ test('Apariencia: el modo y el tema se aplican, se guardan y Sistema sigue al di
 
   await card.getByText('Claro', { exact: true }).click()
   await expect(html).toHaveAttribute('data-mode', 'light')
-  await card.getByText('Ocre', { exact: true }).click()
-  await expect(html).toHaveAttribute('data-theme', 'ocre')
+  await card.getByText('Arcano', { exact: true }).click()
+  await expect(html).toHaveAttribute('data-theme', 'arcano')
   await page.reload()
   await expect(html).toHaveAttribute('data-mode', 'light')
-  await expect(html).toHaveAttribute('data-theme', 'ocre')
+  await expect(html).toHaveAttribute('data-theme', 'arcano')
   await expect(card.getByRole('radio', { name: 'Claro' })).toBeChecked()
-  await expect(card.getByRole('radio', { name: 'Ocre' })).toBeChecked()
+  await expect(card.getByRole('radio', { name: 'Torrente Arcano' })).toBeChecked()
+  // Sin Premium, sus temas se ven con el candado y no se pueden escoger (ENT-4).
+  await expect(card.getByRole('radio', { name: 'Ocre' })).toBeDisabled()
+  await expect(card.getByText('Estos temas son de Premium.')).toBeVisible()
 
   await card.getByText('Sistema', { exact: true }).click()
   await expect(html).toHaveAttribute('data-mode-pref', 'system')

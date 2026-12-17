@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 import { contrastRatio } from '../../src/lib/checklists/poster-ink.ts'
-import { FREE_THEMES, MODES } from '../../src/lib/theme/theme.ts'
+import { MODES, THEMES } from '../../src/lib/theme/theme.ts'
 import { computedContrast } from './colors.ts'
 import { visualLines } from './meta-lines.ts'
 import { seedAchievement as logro } from './seed/achievements.ts'
@@ -134,7 +134,7 @@ test.describe('índice de las guías de Dofus', () => {
   // El relleno del elegido no llega a 3:1 sobre la pista en todos los temas (el lima de Amakna
   // claro da 1,67): lleva un filete en la tinta de los botones, y uno de los dos, el filete o el
   // relleno, pasa 3:1 sobre la pista (WCAG 1.4.11).
-  for (const theme of FREE_THEMES) {
+  for (const theme of THEMES) {
     for (const mode of MODES) {
       test(`el filtro elegido se distingue de la pista (3:1) en ${theme} ${mode}`, async ({
         page,
@@ -143,6 +143,8 @@ test.describe('índice de las guías de Dofus', () => {
       }) => {
         await context.addCookies([
           { name: 'ta-theme', value: theme, url: baseURL! },
+          // Los de Premium se pintan con la pista (theme-entitlement.ts).
+          { name: 'ta-premium', value: '1', url: baseURL! },
           { name: 'ta-mode', value: mode, url: baseURL! },
         ])
         await page.goto('/guias-dofus')
