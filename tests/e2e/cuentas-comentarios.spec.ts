@@ -159,6 +159,15 @@ test.describe('comentarios en la guía', () => {
     await section(page).getByRole('button', { name: 'Publicar' }).click()
     const mine = entryOf(page, text)
     await expect(mine).toBeVisible()
+    // El flotante se desvanece cuando el pie llega a la pantalla (site.css, scroll-state). Bajo
+    // los comentarios queda más o menos página según cuántos haya en la base, así que un hueco
+    // antes del flotante lo mantiene pegado abajo mientras se mide.
+    await page.evaluate(() => {
+      const room = document.createElement('div')
+      room.style.height = '150vh'
+      document.querySelector('.kofi-dock')!.before(room)
+    })
+    await mine.scrollIntoViewIfNeeded()
     const kofi = page.locator('.kofi-fab')
     await expect(kofi).toBeVisible()
 
