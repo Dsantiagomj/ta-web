@@ -79,11 +79,25 @@
 }
 
 .mb-ro__btn:hover + .mb-ro__tip,
-.mb-ro__btn:focus-visible + .mb-ro__tip {
+.mb-ro__btn:focus + .mb-ro__tip {
   opacity: 1;
   transform: translate(0, -50%);
   transition-duration: var(--duration-base);
   transition-timing-function: var(--ease-out);
+}
+
+/* En el móvil la frase sale encima del candado, para no tapar el nombre del personaje. */
+@media (max-width: 40rem) {
+  .mb-ro__tip {
+    inset-block: auto calc(100% + 0.5rem);
+    inset-inline-end: 0;
+    transform: translateY(0.25rem);
+  }
+
+  .mb-ro__btn:hover + .mb-ro__tip,
+  .mb-ro__btn:focus + .mb-ro__tip {
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
