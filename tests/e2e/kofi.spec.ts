@@ -191,7 +191,7 @@ test.describe('el Ko-fi flotante', () => {
       }) => {
         await context.addCookies([
           { name: 'ta-theme', value: theme, url: baseURL! },
-          // Los de Premium se pintan con la pista (theme-entitlement.ts).
+          // Los de Premium se pintan con la pista (applyPremium, picker-ui.ts).
           { name: 'ta-premium', value: '1', url: baseURL! },
           { name: 'ta-mode', value: mode, url: baseURL! },
         ])

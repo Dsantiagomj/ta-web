@@ -26,7 +26,7 @@ import {
 // Los temas van en dos menús: «Tema» (Amakna y Arcano, gratis) y «Premium» (Bonta, Brâkmar y
 // Ocre). El HTML es el mismo para todos, así que los de Premium llegan bloqueados (aria-disabled,
 // un candado y la frase «Estos temas son de Premium.»); picker-ui.ts los desbloquea cuando <html>
-// lleva data-premium (theme-entitlement.ts).
+// lleva data-premium (applyPremium, en picker-ui.ts).
 
 export const THEME_MENU_ID = 'tema-menu'
 const POP_ID = 'apariencia'
