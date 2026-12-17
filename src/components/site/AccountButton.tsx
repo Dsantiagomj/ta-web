@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from 'react'
 
 import { Emblem } from '@/components/brand/Emblem'
@@ -239,6 +240,7 @@ export function AccountButton({ member }: { member: Member }) {
   const box = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const menuId = useId()
+  const pathname = usePathname()
 
   // Sincroniza el progreso del navegador con la cuenta (PROG-5), un sistema fuera de React: el
   // botón solo existe con sesión, así que al montarse pide el trozo de la sincronización y la
@@ -254,6 +256,7 @@ export function AccountButton({ member }: { member: Member }) {
 
   // Las notas en los pasos (PREM-12): la guía ISR deja un hueco `[data-notes]` y este botón,
   // que solo existe con sesión, trae la isla. Así una visita sin cuenta no baja nada de notas.
+  // El botón vive en el layout y sigue montado al navegar: el hueco se busca en cada página.
   useEffect(() => {
     const mount = document.querySelector<HTMLElement>('[data-notes]')
     if (!mount) return
@@ -264,7 +267,7 @@ export function AccountButton({ member }: { member: Member }) {
     return () => {
       alive = false
     }
-  }, [])
+  }, [pathname])
 
   // Otra pestaña cambió de personaje, o lo hizo esta (switch.ts avisa con `storage`).
   useEffect(() => {
@@ -478,8 +481,9 @@ export function AccountButton({ member }: { member: Member }) {
         </div>
       )}
       {overlay}
-      {notes && synced && (
+      {notes && synced && notes.mount.isConnected && (
         <notes.Island
+          key={pathname}
           guideId={Number(notes.mount.dataset.notes)}
           mount={notes.mount}
           character={activeCharacter(characters)}

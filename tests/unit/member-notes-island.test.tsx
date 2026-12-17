@@ -13,6 +13,9 @@ import { CHARACTER_KEY, type Character } from '@/lib/checklists/progress/charact
 // tests/integration/member-notes.test.ts.
 const startProgressSync = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync }))
+// La ruta del App Router: el menú de la cuenta sigue montado al navegar entre páginas.
+const route = vi.hoisted(() => ({ pathname: '/tranquilidad' }))
+vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }))
 vi.mock('next/link', () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...rest}>
@@ -114,6 +117,7 @@ beforeEach(() => {
   document.body.innerHTML = ''
   localStorage.clear()
   startProgressSync.mockReset()
+  route.pathname = '/tranquilidad'
   putStatus = 200
   replies = {
     'kiwi-id': { notes: {}, canWrite: true },
@@ -253,6 +257,27 @@ describe('notas en los pasos (PREM-12)', () => {
     expect(String(notesCalls().at(-1)![0])).toBe('/api/notas?guide=42&profile=lin-id')
     expect(step(2).querySelector('.nt__txt')!.textContent).toBe('Llevar pociones.')
     expect(step(2).querySelector('.nt__h')!.textContent).toBe('Tu nota · Lin')
+  })
+
+  it('al navegar sin recargar a otra guía, las notas son las de la nueva', async () => {
+    // Se entra por una página sin guía (la portada) y se navega a una guía con un enlace.
+    guidePage({ notes: false })
+    route.pathname = '/'
+    active('kiwi-id')
+    await mount()
+    expect(notesCalls()).toHaveLength(0)
+    document.querySelector('main')!.outerHTML = ''
+    const next = document.createElement('div')
+    next.innerHTML = `<main><div class="qnotes" data-notes="77" hidden></div>
+      <ol><li id="paso-1" class="qstep" data-step="${STEP_1}"><div class="qstep__body">Uno</div></li></ol></main>`
+    document.body.prepend(next.firstElementChild!)
+    route.pathname = '/otra-guia'
+    await act(async () => root.render(<AccountButton member={member} />))
+    await vi.waitFor(() => expect(notesCalls().length).toBeGreaterThan(0), { timeout: 5000 })
+    await settle()
+    expect(String(notesCalls().at(-1)![0])).toBe('/api/notas?guide=77&profile=kiwi-id')
+    expect(button(step(1), 'Añadir nota')).toBeDefined()
+    expect(slot().hidden).toBe(false)
   })
 
   it('una página sin el hueco de notas no pide notas', async () => {
