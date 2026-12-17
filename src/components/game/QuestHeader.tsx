@@ -1,6 +1,8 @@
 import { srcSetValue } from '@/components/ui/srcset'
 import { MetaParts } from '@/components/ui/MetaParts'
 import { UpdatedDate } from '@/components/ui/UpdatedDate'
+import type { ReactNode } from 'react'
+
 import type { ImageAsset } from '@/components/ui/types'
 import type { QuestHeaderData } from '@/lib/guides/page'
 
@@ -77,7 +79,7 @@ function Start({ giver }: { giver: GiverData }) {
  * El subtítulo: «Misión de Astrub - Nivel 20 - Misión 2 de 3». El logro va en las migas. En
  * el móvil se parte entre sus partes, nunca con el guion al empezar la línea (MetaParts).
  */
-function Subtitle({ meta }: { meta: QuestHeaderData['meta'] }) {
+export function QuestSubtitle({ meta }: { meta: QuestHeaderData['meta'] }) {
   const parts: string[] = []
   if (meta.zone) parts.push(s.zone(meta.zone))
   if (meta.level) parts.push(s.level(meta.level))
@@ -94,31 +96,41 @@ function Subtitle({ meta }: { meta: QuestHeaderData['meta'] }) {
  * La cabecera de la guía (DESIGN.md, Quest header): el render del PNJ que da la misión
  * junto al título, el subtítulo, «Empieza con» el PNJ y sus coordenadas, y las tres partes con los iconos del juego en sus huecos. Lo que
  * falta no se pinta: sin render no hay columna del PNJ (su nombre va igual en «Empieza con»),
- * sin datos no hay columna.
+ * sin datos no hay columna. Compacta (el modo compacto, DESIGN.md, Compact mode), sin el render
+ * ni la fecha.
  */
 export function QuestHeader({
   title,
   data,
   updated,
   headingLevel = 1,
+  views,
+  compact = false,
 }: {
   title: string
   data: QuestHeaderData
   /** La fecha en que Torre cambió la guía: «Actualizado el …» bajo el subtítulo. */
   updated?: string | null
   headingLevel?: 1 | 2
+  /** El selector «Guía completa / Modo compacto» (GuideViewSwitch), bajo «Empieza con». */
+  views?: ReactNode
+  compact?: boolean
 }) {
   const Heading = `h${headingLevel}` as const
   const { meta, giver, prerequisites, needs, rewards } = data
-  const right = giver?.right
+  const right = compact ? undefined : giver?.right
 
   return (
-    <header className="qhead" data-giver={right ? '' : undefined}>
+    <header
+      className={compact ? 'qhead qhead--compact' : 'qhead'}
+      data-giver={right ? '' : undefined}
+    >
       <Heading className="qhead__title">{title}</Heading>
-      <Subtitle meta={meta} />
-      <UpdatedDate value={updated} />
+      <QuestSubtitle meta={meta} />
+      {!compact && <UpdatedDate value={updated} />}
       {giver && <Start giver={giver} />}
       {giver && right && <Giver giver={{ ...giver, right }} />}
+      {views}
       <QuestFacts facts={{ prerequisites, needs, rewards }} headingLevel={headingLevel} />
     </header>
   )

@@ -64,22 +64,22 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   /* «Empieza con» va también sin render del PNJ: solo texto, sin columna. */
-  grid-template-areas: 'title' 'meta' 'updated' 'start' 'facts';
+  grid-template-areas: 'title' 'meta' 'updated' 'start' 'views' 'facts';
   padding-bottom: 2rem;
   border-bottom: 1px solid var(--zone-rule, var(--color-line));
 }
 
 .qhead[data-giver] {
   grid-template-columns: minmax(0, 1fr) 3.5rem;
-  grid-template-rows: auto auto auto auto 1fr;
-  grid-template-areas: 'title npc' 'meta npc' 'updated npc' 'start start' 'facts facts';
+  grid-template-rows: auto auto auto auto auto 1fr;
+  grid-template-areas: 'title npc' 'meta npc' 'updated npc' 'start start' 'views views' 'facts facts';
   column-gap: 0.75rem;
 }
 
 @media (min-width: 36rem) {
   .qhead[data-giver] {
     grid-template-columns: 6.5rem minmax(0, 1fr);
-    grid-template-areas: 'npc title' 'npc meta' 'npc updated' 'npc start' 'npc facts';
+    grid-template-areas: 'npc title' 'npc meta' 'npc updated' 'npc start' 'npc views' 'npc facts';
     column-gap: 2.5rem;
   }
 }
@@ -1978,4 +1978,375 @@ ul.needs__notes {
    que hay debajo al llegar. */
 .cmts__mount {
   min-height: 12rem;
+}
+
+/* ---------- selector de vista: «Guía completa / Modo compacto» (DESIGN.md, Compact mode) ---------- */
+.vsw {
+  grid-area: views;
+  justify-self: start;
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-top: 0.875rem;
+  padding: 0.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font: 600 var(--text-sm) / 1.2 var(--font-ui);
+}
+
+.vsw a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+@media (max-width: 35.99rem) {
+  .vsw a {
+    padding-inline: 0.75rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vsw a:not([aria-current]):hover {
+    background: var(--color-chip);
+    color: var(--color-ink);
+  }
+}
+
+.vsw a[aria-current='page'] {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.vsw a:focus-visible {
+  outline: 0.1875rem solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.vsw__tag {
+  padding: 0.125rem 0.4375rem;
+  border: 1px solid var(--color-accent-2);
+  border-radius: var(--radius-pill);
+  color: var(--color-accent-2);
+  font: 700 0.6875rem / 1.2 var(--font-ui);
+}
+
+.vsw a[aria-current='page'] .vsw__tag {
+  border-color: currentColor;
+  color: inherit;
+}
+
+/* ---------- modo compacto: /compacto/<slug> (DESIGN.md, Compact mode) ----------
+   Sin el fondo de la zona (la página no lo pinta), el render del PNJ ni la fecha: la cabecera
+   en unas líneas, «Necesitarás» apretado y los pasos numerados y seguidos. */
+.qhead--compact {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'title views' 'meta views' 'start start' 'facts facts';
+  column-gap: 1.5rem;
+  padding-bottom: 1rem;
+}
+
+@media (max-width: 47.99rem) {
+  .qhead--compact {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'title' 'meta' 'start' 'views' 'facts';
+  }
+}
+
+.qhead--compact .vsw {
+  align-self: start;
+  margin-top: 0;
+}
+
+@media (max-width: 47.99rem) {
+  .qhead--compact .vsw {
+    margin-top: 0.75rem;
+  }
+}
+
+.qhead--compact .qhead__title {
+  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem);
+}
+
+.qhead--compact :is(.qhead__meta, .qhead__start) {
+  margin-top: 0.25rem;
+}
+
+/* Sin render, las coordenadas del PNJ van en «Empieza con» también en el móvil. */
+.qhead--compact .giver__pin {
+  display: inline;
+}
+
+.qhead--compact .qhead__facts {
+  gap: 0.75rem;
+  margin-top: 0.875rem;
+}
+
+.qhead--compact .qhead__facts :is(h2, h3) {
+  margin-bottom: 0.25rem;
+  font-size: 0.9375rem;
+}
+
+.qhead--compact .facts {
+  gap: 0.625rem 1.25rem;
+}
+
+.qhead--compact .facts .row {
+  gap: 0.5rem;
+  min-height: 2rem;
+}
+
+.qhead--compact .well {
+  width: 2rem;
+  height: 2rem;
+}
+
+.qhead--compact .well img {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.qhead--compact .qhead__facts ul {
+  gap: 0.125rem;
+}
+
+.qhead--compact ul.needs__items,
+.qhead--compact .facts ul.needs__items {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+  align-items: start;
+  gap: 0.125rem 1rem;
+  font-size: 0.9375rem;
+}
+
+.qhead--compact .needs__items > .row {
+  padding-inline-end: 0.75rem;
+}
+
+.qhead--compact .needs__items + .needs__notes {
+  margin-top: 0.375rem;
+}
+
+.qhead--compact ul.needs__notes {
+  font-size: var(--text-sm);
+}
+
+/* Los pasos: numerados (el <ol> ya los cuenta al lector de pantalla) y con menos aire. */
+.quest--compact .qsteps > ol {
+  margin-top: 0;
+  counter-reset: paso;
+}
+
+.quest--compact .qstep {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  padding-block: 0.875rem;
+  counter-increment: paso;
+}
+
+.quest--compact .qstep:first-child {
+  padding-top: 0.5rem;
+}
+
+.quest--compact .qstep::before {
+  content: counter(paso);
+  color: var(--color-accent-2);
+  font: 400 1.25rem / 1.4 var(--font-accent);
+}
+
+.quest--compact .qstep__body.prose-guide > * + * {
+  margin-top: 0.5rem;
+}
+
+.quest--compact .qstep__body.prose-guide :is(p, ul, ol) {
+  max-width: 80ch;
+}
+
+/* Las capturas de un paso, plegadas en un <details>: se abre y se cierra deslizando su altura
+   donde el navegador sabe (::details-content e interpolate-size); en los demás, de golpe. */
+.shots {
+  interpolate-size: allow-keywords;
+}
+
+.shots-all {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0.75rem 0 0;
+}
+
+.shots__btn,
+.shots-all button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.875rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1.2 var(--font-ui);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.shots__btn {
+  width: fit-content;
+  list-style: none;
+}
+
+.shots__btn::-webkit-details-marker {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shots__btn:hover,
+  .shots-all button:hover {
+    border-color: var(--color-muted);
+    color: var(--color-ink);
+  }
+}
+
+.shots__btn:focus-visible,
+.shots-all button:focus-visible {
+  outline: 0.1875rem solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.shots__chev {
+  width: 1rem;
+  height: 1rem;
+  transition: rotate var(--duration-base) var(--ease-standard);
+}
+
+.shots[open] .shots__chev {
+  rotate: 180deg;
+}
+
+.shots__close,
+.shots[open] .shots__open {
+  display: none;
+}
+
+.shots[open] .shots__close {
+  display: inline;
+}
+
+.shots__n {
+  min-width: 1.25rem;
+  padding: 0 0.3125rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-chip);
+  color: var(--color-ink);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.shots::details-content {
+  block-size: 0;
+  overflow: clip;
+  overflow-clip-margin: 0.75rem;
+  transition:
+    block-size var(--duration-slow) var(--ease-out),
+    content-visibility var(--duration-slow) allow-discrete;
+}
+
+.shots[open]::details-content {
+  block-size: auto;
+}
+
+.shots > .figs {
+  padding-top: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vsw a,
+  .shots__btn,
+  .shots-all button,
+  .shots__chev,
+  .shots::details-content {
+    transition: none;
+  }
+}
+
+/* ---------- el candado de /compacto (DESIGN.md, Premium lock, Page) ---------- */
+.qhead--locked {
+  border-bottom: 0;
+  grid-template-areas: 'title views' 'meta views';
+}
+
+@media (max-width: 47.99rem) {
+  .qhead--locked {
+    grid-template-areas: 'title' 'meta' 'views';
+  }
+}
+
+.cmp-lock {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  max-width: 40rem;
+  margin-top: 0.5rem;
+  padding: 1.75rem 1.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.cmp-lock__icon {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-accent-2);
+}
+
+.cmp-lock__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.cmp-lock h2 {
+  margin: 0;
+  color: var(--color-ink);
+  font: 700 1.375rem / 1.25 var(--font-ui);
+}
+
+.cmp-lock p {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--color-ink-2);
+}
+
+.cmp-lock__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 0.5rem;
+}
+
+.cmp-lock .cmp-lock__in {
+  font-size: var(--text-sm);
+}
+
+.cmp-lock__in a {
+  color: var(--color-accent-2);
+  font-weight: 700;
+}
+
+/* Puntero grueso: 44px para el selector de vista y los botones de las capturas. */
+@media (pointer: coarse) {
+  .vsw a,
+  .shots__btn,
+  .shots-all button {
+    min-height: 2.75rem;
+  }
 }

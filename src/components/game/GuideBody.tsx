@@ -14,6 +14,7 @@ import { FightBlock } from './FightBlock'
 import { GuideRichText } from './GuideRichText'
 import { GuideTable } from './GuideTable'
 import { QuestSteps } from './QuestSteps'
+import { gameStrings } from './strings'
 import { TorreTips } from './TorreTips'
 import { VideoFacade } from './VideoFacade'
 
@@ -97,7 +98,9 @@ function guideBlock(block: GuideBlock, minHeading: 2 | 3, sizes?: string): React
  * nivel más alto de los títulos del texto: 3 dentro de un paso, bajo el h2 «Pasos»; 4
  * dentro de un aviso, bajo su h3. Con figures, las capturas seguidas van juntas en una
  * rejilla (.figs) que llena la fila desde 40rem (DESIGN.md, Steps); una sola, también. Las
- * coordenadas que el texto de encima da una por captura van sobre la suya, en su celda.
+ * coordenadas que el texto de encima da una por captura van sobre la suya, en su celda. Con
+ * figures `folded` (el modo compacto), cada rejilla va plegada en un <details> cerrado con
+ * «Ver capturas» y cuántas son, y ninguna captura se pide con prioridad: cerrada no se ve.
  */
 export function GuideBlocks({
   blocks,
@@ -106,9 +109,10 @@ export function GuideBlocks({
 }: {
   blocks: GuideBlock[]
   minHeading?: 2 | 3
-  figures?: boolean
+  figures?: boolean | 'folded'
 }) {
   if (!figures) return blocks.map((block) => guideBlock(block, minHeading))
+  const folded = figures === 'folded'
   const out: ReactNode[] = []
   let run: Extract<GuideBlock, { kind: 'image' }>[] = []
   const flush = () => {
@@ -116,9 +120,10 @@ export function GuideBlocks({
     // Lo que mide cada una depende de cuántas van juntas (game.css, .figs).
     const sizes =
       run.length === 1 ? IMAGE_SIZES.single : run.length === 2 ? IMAGE_SIZES.pair : IMAGE_SIZES.half
-    out.push(
+    const shots = folded ? run.map((image) => ({ ...image, priority: false })) : run
+    const grid = (
       <div key={`figs-${run[0]!.key}`} className="figs">
-        {run.map((image) =>
+        {shots.map((image) =>
           image.coordinates ? (
             <div key={image.key} className="figs__cell">
               <p className="figs__coord">
@@ -130,7 +135,31 @@ export function GuideBlocks({
             guideBlock(image, minHeading, sizes)
           ),
         )}
-      </div>,
+      </div>
+    )
+    out.push(
+      folded ? (
+        <details key={`shots-${run[0]!.key}`} className="shots" data-shots="">
+          <summary className="shots__btn">
+            <svg viewBox="0 0 16 16" aria-hidden="true" className="shots__chev">
+              <path
+                d="M4 6l4 4 4-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span className="shots__open">{gameStrings.shots.open}</span>
+            <span className="shots__close">{gameStrings.shots.close}</span>
+            <span className="shots__n">{run.length}</span>
+          </summary>
+          {grid}
+        </details>
+      ) : (
+        grid
+      ),
     )
     run = []
   }
@@ -169,11 +198,14 @@ export function GuideSteps({
   steps,
   start,
   headingLevel,
+  foldShots = false,
 }: {
   steps: GuideStep[]
   start?: GuideStart
   /** 3 si los pasos van dentro de otra sección con su h2 (el paso a paso de una guía de Dofus). */
   headingLevel?: 2 | 3
+  /** El modo compacto: las capturas de cada paso, plegadas (GuideBlocks, `folded`). */
+  foldShots?: boolean
 }) {
   return (
     <QuestSteps
@@ -182,7 +214,9 @@ export function GuideSteps({
         id: stepAnchor(index),
         pin: stepPin(step),
         startNpc: index === 0 ? startSentenceNpc(step, start) : undefined,
-        content: <GuideBlocks blocks={step.blocks} minHeading={3} figures />,
+        content: (
+          <GuideBlocks blocks={step.blocks} minHeading={3} figures={foldShots ? 'folded' : true} />
+        ),
       }))}
     />
   )
@@ -198,12 +232,15 @@ export function GuideSections({
   headingLevel,
   introClassName,
   outroClassName,
+  foldShots,
 }: {
   content: GuideContent
   start?: GuideStart
   headingLevel?: 2 | 3
   introClassName?: string
   outroClassName?: string
+  /** El modo compacto: las capturas de los pasos, plegadas. */
+  foldShots?: boolean
 }) {
   const { intro, steps, outro } = content
   // Con clase, cada parte va en su caja (la entrada y el cierre de una guía de misión).
@@ -218,7 +255,9 @@ export function GuideSections({
   return (
     <>
       {part(intro, introClassName)}
-      {steps.length > 0 && <GuideSteps steps={steps} start={start} headingLevel={headingLevel} />}
+      {steps.length > 0 && (
+        <GuideSteps steps={steps} start={start} headingLevel={headingLevel} foldShots={foldShots} />
+      )}
       {part(outro, outroClassName)}
     </>
   )

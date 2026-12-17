@@ -980,3 +980,13 @@ test.describe('vista previa de borradores', () => {
     await expect(page.getByRole('complementary', { name: 'Vista previa' })).toHaveCount(0)
   })
 })
+
+// El modo compacto es de Premium y necesita las cuentas (PREM-2): con ellas apagadas, la guía
+// no enseña el selector y /compacto no existe (tests/e2e/cuentas-compacto.spec.ts, encendidas).
+test('con las cuentas apagadas, ni selector de vista ni /compacto', async ({ page }) => {
+  await page.goto(`/${seedGuide.slug}`)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(seedGuide.title)
+  await expect(page.getByRole('navigation', { name: 'Vista de la guía' })).toHaveCount(0)
+  const response = await page.goto(`/compacto/${seedGuide.slug}`)
+  expect(response!.status()).toBe(404)
+})

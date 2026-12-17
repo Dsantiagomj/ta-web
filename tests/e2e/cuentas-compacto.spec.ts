@@ -1,0 +1,125 @@
+import { expect, test, type Page } from '@playwright/test'
+
+import { ORIGIN } from './fixtures/cuentas-api'
+import { signedInBrowser } from './fixtures/cuentas-personaje'
+import { grantPremium } from './fixtures/cuentas-premium'
+import { seedGuide } from './seed/guides'
+
+// El modo compacto (PREM-2, DESIGN.md, Compact mode) contra el servidor con las cuentas
+// encendidas. /compacto/<slug> decide en el servidor: con Premium, la guía compacta; sin él, el
+// candado, y la guía no viaja ni en el HTML ni en el RSC (cuentas-premium S2).
+const COMPACT = `/compacto/${seedGuide.slug}`
+
+// Lo que solo está en la guía: el texto de dos pasos, el consejo de Torre, la entrada, el
+// cierre y una captura (su texto alternativo).
+const STEP_3 = 'Una vez terminado el combate, vuelve a hablar con cualquiera de las anutrof'
+const GUIDE_ONLY = [
+  STEP_3,
+  'Sal de la mina por cualquiera de sus dos salidas',
+  seedGuide.tips,
+  seedGuide.outro,
+  seedGuide.intro,
+  seedGuide.image.alt,
+]
+
+const lock = (page: Page) => page.getByRole('region', { name: 'El modo compacto es de Premium' })
+
+test('la guía completa enseña el selector y lleva al modo compacto', async ({ page }) => {
+  await page.goto(`${ORIGIN}/${seedGuide.slug}`)
+  const views = page.getByRole('navigation', { name: 'Vista de la guía' })
+  await expect(views.getByRole('link', { name: 'Guía completa' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await expect(views.getByRole('link', { name: /^Modo compacto/ })).toHaveAttribute('href', COMPACT)
+})
+
+test('sin cuenta: el candado, sin la guía, por petición y sin indexar', async ({ page }) => {
+  const response = await page.goto(`${ORIGIN}${COMPACT}`)
+  expect(response!.status()).toBe(200)
+  expect(response!.headers()['cache-control']).toMatch(/private/)
+  expect(response!.headers()['cache-control']).toMatch(/no-store/)
+  // El HTML lleva también el RSC de la página: nada de la guía en ninguno de los dos.
+  const body = await response!.text()
+  for (const text of GUIDE_ONLY) expect(body).not.toContain(text)
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(seedGuide.title)
+  await expect(lock(page)).toBeVisible()
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    new RegExp(`/${seedGuide.slug}$`),
+  )
+  await expect(lock(page).getByRole('link', { name: 'Ver Premium' })).toHaveAttribute(
+    'href',
+    '/premium',
+  )
+  await expect(lock(page).getByRole('link', { name: 'Ver la guía completa' })).toHaveAttribute(
+    'href',
+    `/${seedGuide.slug}`,
+  )
+  await expect(lock(page).getByRole('link', { name: 'Entra con tu cuenta' })).toHaveAttribute(
+    'href',
+    `/entrar?next=${encodeURIComponent(COMPACT)}`,
+  )
+})
+
+test('con cuenta gratis: el mismo candado, sin «Entra con tu cuenta»', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page } = await signedInBrowser(playwright, browser)
+  const response = await page.goto(COMPACT)
+  const body = await response!.text()
+  for (const text of GUIDE_ONLY) expect(body).not.toContain(text)
+  await expect(lock(page)).toBeVisible()
+  await expect(lock(page).getByRole('link', { name: 'Entra con tu cuenta' })).toHaveCount(0)
+  await context.close()
+})
+
+test('con Premium: la guía compacta, sin fondo ni render, con las capturas plegadas', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  const response = await page.goto(COMPACT)
+  // El control de las pruebas del candado: con Premium, todo eso sí está.
+  const body = await response!.text()
+  for (const text of GUIDE_ONLY) expect(body).toContain(text)
+
+  await expect(lock(page)).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(seedGuide.title)
+  await expect(page.getByText(STEP_3)).toBeVisible()
+  const views = page.getByRole('navigation', { name: 'Vista de la guía' })
+  await expect(views.getByRole('link', { name: /^Modo compacto/ })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  // Sin el paisaje de la zona, el render del PNJ ni la fecha.
+  await expect(page.locator('.zone-bg')).toHaveCount(0)
+  await expect(page.locator('.qhead .giver')).toHaveCount(0)
+  await expect(page.getByText(seedGuide.updated)).toHaveCount(0)
+
+  // Cada grupo de capturas, cerrado; «Ver capturas» abre el suyo.
+  const folds = page.locator('details[data-shots]')
+  const count = await folds.count()
+  expect(count).toBeGreaterThan(1)
+  for (let i = 0; i < count; i++) await expect(folds.nth(i)).not.toHaveAttribute('open')
+  await expect(folds.first().locator('img').first()).toBeHidden()
+  await folds.first().getByText('Ver capturas').click()
+  await expect(folds.first()).toHaveAttribute('open', '')
+  await expect(folds.first().locator('img').first()).toBeVisible()
+
+  // «Abrir todas» las abre todas y pasa a «Plegar todas».
+  await page.getByRole('button', { name: 'Abrir todas las capturas' }).click()
+  for (let i = 0; i < count; i++) await expect(folds.nth(i)).toHaveAttribute('open', '')
+  await page.getByRole('button', { name: 'Plegar todas las capturas' }).click()
+  for (let i = 0; i < count; i++) await expect(folds.nth(i)).not.toHaveAttribute('open')
+  await context.close()
+})
+
+test('una dirección que no es una guía de misión es 404', async ({ page }) => {
+  const response = await page.goto(`${ORIGIN}/compacto/${seedGuide.achievement.slug}`)
+  expect(response!.status()).toBe(404)
+})
