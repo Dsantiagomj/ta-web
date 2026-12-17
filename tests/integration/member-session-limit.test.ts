@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { createMemberAuth } from '@/lib/members/auth'
 import { memberEntitlement, memberSession } from '@/lib/members/schema'
+import { trimFreeSessions } from '@/lib/members/session-limit'
 
 import { startPayload } from './payload'
 
@@ -68,6 +69,26 @@ async function grant(memberId: string, end: Date | null) {
   })
 }
 
+/** Una sesión escrita a mano, para fijar su hora de creación y su caducidad. */
+async function seedSession(userId: string, id: string, createdAt: Date, expiresAt: Date) {
+  await payload.db.drizzle.insert(memberSession).values({
+    id,
+    userId,
+    token: `token-${randomUUID()}`,
+    createdAt,
+    updatedAt: createdAt,
+    expiresAt,
+  })
+}
+
+async function liveIds(userId: string): Promise<string[]> {
+  const rows = await payload.db.drizzle
+    .select({ id: memberSession.id })
+    .from(memberSession)
+    .where(eq(memberSession.userId, userId))
+  return rows.map((row) => row.id).sort()
+}
+
 beforeAll(async () => {
   payload = await startPayload()
 })
@@ -125,5 +146,66 @@ describe('límite de dispositivos de las cuentas gratis (SESS-1)', () => {
 
     expect(await liveTokens(first.id)).toEqual([mine!.token])
     expect(await liveTokens(second.id)).toEqual([theirs!.token])
+  })
+
+  it('a igual hora de creación se queda la sesión que se acaba de abrir', async () => {
+    const auth = authWith()
+    const member = await newMember(auth)
+    const now = new Date()
+    const at = new Date(now.getTime() - 1000)
+    const later = new Date(now.getTime() + 24 * 60 * 60 * 1000)
+    const [a, b, c] = [`a-${randomUUID()}`, `b-${randomUUID()}`, `c-${randomUUID()}`]
+    for (const id of [a, b, c]) await seedSession(member.id, id, at, later)
+
+    const closed = await trimFreeSessions(payload.db.drizzle, {
+      memberId: member.id,
+      currentId: a,
+      limit: 2,
+      now,
+    })
+
+    expect(closed).toBe(1)
+    expect(await liveIds(member.id)).toEqual([a, c].sort())
+  })
+
+  it('una sesión caducada no cuenta y se borra, aunque sea la más nueva', async () => {
+    const auth = authWith()
+    const member = await newMember(auth)
+    const now = new Date()
+    const later = new Date(now.getTime() + 24 * 60 * 60 * 1000)
+    const [old, current, expired] = [`o-${randomUUID()}`, `c-${randomUUID()}`, `e-${randomUUID()}`]
+    await seedSession(member.id, old, new Date(now.getTime() - 3000), later)
+    await seedSession(member.id, current, new Date(now.getTime() - 2000), later)
+    await seedSession(
+      member.id,
+      expired,
+      new Date(now.getTime() - 1000),
+      new Date(now.getTime() - 1),
+    )
+
+    await trimFreeSessions(payload.db.drizzle, {
+      memberId: member.id,
+      currentId: current,
+      limit: 2,
+      now,
+    })
+
+    expect(await liveIds(member.id)).toEqual([old, current].sort())
+  })
+
+  it('entradas a la vez nunca dejan más sesiones que el límite ni dejan al miembro sin ninguna', async () => {
+    for (const [extra, limit] of [
+      [{ MEMBERS_FREE_SESSIONS: '1' }, 1],
+      [{}, 2],
+    ] as const) {
+      const auth = authWith(extra)
+      const member = await newMember(auth)
+      const { test } = await auth.$context
+      await Promise.all(Array.from({ length: 6 }, () => test.login({ userId: member.id })))
+
+      const left = (await liveTokens(member.id)).length
+      expect(left).toBeGreaterThanOrEqual(1)
+      expect(left).toBeLessThanOrEqual(limit)
+    }
   })
 })
