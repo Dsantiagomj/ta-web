@@ -677,7 +677,7 @@ describe('progreso de los personajes con Premium vencido', () => {
   const lapse = (memberId: string) =>
     payload.db.drizzle
       .update(memberEntitlement)
-      .set({ currentPeriodEnd: new Date(Date.now() - 1000) })
+      .set({ currentPeriodEnd: new Date(NOW - 1000) })
       .where(eq(memberEntitlement.memberId, memberId))
 
   it('con Premium activo guarda en el segundo', async () => {
