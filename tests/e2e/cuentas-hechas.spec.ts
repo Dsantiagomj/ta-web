@@ -8,7 +8,7 @@ import { seedGuide } from './seed/guides'
 
 // Misiones hechas en toda la web (QUEST-1..3, S16): con Premium, «Marcar como hecha» en la guía
 // de una misión es la misma marca que la de las checklists, y al revés; el logro, la guía de
-// Dofus y el índice de Dofus la cuentan. Sin Premium, el mismo marcado enseña el candado. La
+// Dofus y el índice de Dofus la cuentan. Sin Premium, el mismo marcado enseña un solo mensaje. La
 // semilla: «Seis pies bajo tierra» (DofusDB 1976) es el paso 1 del Nebuloso, una misión del
 // logro «La ocasión hace al ladrón» y una fila del Dofus Ocre.
 
@@ -16,7 +16,8 @@ const GUIDE = `/${seedGuide.slug}`
 const ACHIEVEMENT = `/${seedGuide.achievement.slug}`
 const CHECKLIST = `/${seedChecklists.nebuloso.slug}`
 const QUEST_ID = '1976'
-const LOCK_GUIDE = 'Márcala aquí y sale hecha en tus checklists, logros y guías de Dofus.'
+const LOCK_GUIDE =
+  'Con Premium la marcas como hecha aquí y sale hecha en tus checklists, logros y guías de Dofus. También guardarla sin conexión y las notas.'
 const LOCK_LIST = 'Con Premium, aquí ves cuáles ya hicieron tú y tus otros personajes.'
 
 const markButton = (page: Page) =>
@@ -39,12 +40,19 @@ test('con Premium, marcar en la guía sale hecha en la checklist, el logro y los
 
   await page.goto(GUIDE)
   await expect(page.getByText(LOCK_GUIDE)).toBeHidden()
+  // «Marcar como hecha» vive en la tarjeta del final, no en la cabecera.
+  await expect(page.locator('header.qhead').getByRole('button', { name: /Marcar/ })).toHaveCount(0)
+  await expect(page.locator('#fin').getByRole('button', { name: /Marcar/ })).toBeVisible()
+  await expect(page.locator('.qhead__done')).toBeHidden()
   await markButton(page).click()
   await expect(unmarkButton(page)).toHaveAttribute('aria-pressed', 'true')
-  await expect(unmarkButton(page)).toHaveText('Hecha')
+  await expect(unmarkButton(page)).toContainText('Hecha')
   await expect(
-    page.getByText('También sale hecha en tus checklists, logros y guías de Dofus.'),
+    page.getByText('Sale hecha también en tus checklists, logros y guías de Dofus.'),
   ).toBeVisible()
+  // La marca «✓ Hecha» bajo el título lleva a la tarjeta del final.
+  await expect(page.locator('.qhead__done')).toBeVisible()
+  await expect(page.locator('.qhead__done')).toHaveAttribute('href', '#fin')
   await expect(page.getByRole('status').filter({ hasText: '«Seis pies' })).toContainText('hecha')
   // La misma entrada que escriben las checklists, sin paso: hecha en todas.
   expect((await stored(page)).quests[QUEST_ID]).toMatchObject({ o: 'done' })
@@ -98,13 +106,12 @@ test('con cuenta gratis, el candado: en la guía al pulsar, y una vez sobre las 
   const { context, page } = await signedInBrowser(playwright, browser)
   await page.goto(GUIDE)
   await expect(page.locator('.qd__btn--on')).toBeHidden()
-  await expect(page.getByText(LOCK_GUIDE)).toBeHidden()
-  await page.locator('.qd-lock summary').click()
+  // Un solo mensaje en la tarjeta del final, sin pulsar nada, y ningún candado más.
   await expect(page.getByText(LOCK_GUIDE)).toBeVisible()
-  await expect(page.locator('.qd-lock').getByRole('link', { name: 'Ver Premium' })).toHaveAttribute(
-    'href',
-    '/premium',
-  )
+  await expect(
+    page.locator('.qfin__lock').getByRole('link', { name: 'Ver Premium' }),
+  ).toHaveAttribute('href', '/premium')
+  await expect(page.locator('.qd-lock')).toHaveCount(0)
 
   await page.goto(ACHIEVEMENT)
   await expect(page.getByText(LOCK_LIST)).toBeVisible()
@@ -118,7 +125,7 @@ test('sin sesión, el mismo candado y nada de la isla de Premium', async ({ page
     if (request.resourceType() === 'script') scripts.push(request.url())
   })
   await page.goto(GUIDE)
-  await expect(page.locator('.qd-lock summary')).toBeVisible()
+  await expect(page.getByText(LOCK_GUIDE)).toBeVisible()
   await expect(page.locator('.qd__btn--on')).toBeHidden()
   await page.goto(ACHIEVEMENT)
   await expect(page.getByText(LOCK_LIST)).toBeVisible()
@@ -132,4 +139,55 @@ test('sin sesión, el mismo candado y nada de la isla de Premium', async ({ page
     ),
   )
   expect(bodies.some((body) => body.includes('qd-toast__act'))).toBe(false)
+})
+
+// La barra fija del móvil (propuesta D): solo Premium y solo en pantallas estrechas.
+const dock = (page: Page) => page.locator('.qdock')
+
+test('con Premium en el móvil: la barra marca, se esconde en el final y con la misión hecha; en el ordenador no sale', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto(GUIDE)
+  await expect(dock(page)).toBeVisible()
+  await expect(dock(page).getByRole('link', { name: 'Ir al final' })).toHaveAttribute(
+    'href',
+    '#fin',
+  )
+
+  // Al llegar a la tarjeta del final, la barra se va.
+  await page.locator('#fin').scrollIntoViewIfNeeded()
+  await expect(dock(page)).toBeHidden()
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(dock(page)).toBeVisible()
+
+  // Marcar desde la barra: la misión sale hecha y la barra se esconde.
+  await dock(page).getByRole('button', { name: 'Marcar la misión como hecha' }).click()
+  expect((await stored(page)).quests[QUEST_ID]).toMatchObject({ o: 'done' })
+  await expect(dock(page)).toBeHidden()
+  await expect(page.locator('.qhead__done')).toBeVisible()
+
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(dock(page)).toBeHidden()
+  await context.close()
+})
+
+test('con cuenta gratis y sin sesión no hay barra en el móvil', async ({
+  playwright,
+  browser,
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto(GUIDE)
+  await expect(page.locator('#fin .qfin__lock')).toBeVisible()
+  await expect(dock(page)).toBeHidden()
+  const { context, page: free } = await signedInBrowser(playwright, browser)
+  await free.setViewportSize({ width: 390, height: 800 })
+  await free.goto(GUIDE)
+  await expect(free.locator('#fin .qfin__lock')).toBeVisible()
+  await expect(dock(free)).toBeHidden()
+  await context.close()
 })

@@ -4,7 +4,9 @@
 // Fuera de React, como el resto del progreso: busca en la página lo que el servidor marcó y lo
 // pinta con el progreso del navegador, el mismo que usan las checklists.
 //
-// - La guía de una misión: `.qd[data-qdone]`, el botón «Marcar como hecha».
+// - La guía de una misión: `.qd[data-qdone]`, el botón «Marcar como hecha» del final de la guía
+//   con el personaje activo, la marca «✓ Hecha · personaje» junto al título (`.qhead__done`) y la
+//   barra fija del móvil (`.qdock`), que se esconde al llegar al final (`#fin`) o con la misión hecha.
 // - Sus prerrequisitos: `li.row[data-q]` en `.qhead__facts`, la marca de los ya hechos.
 // - Un logro y una guía de Dofus: `li.lq__item[data-q]`, un círculo por fila, y «3 de 10
 //   misiones hechas» sobre cada lista.
@@ -14,6 +16,7 @@
 // El progreso que escribe otra cosa (una checklist, la sincronización, el cambio de personaje)
 // llega por onProgressWrite, y el de otra pestaña por el evento `storage`.
 
+import { activeCharacter, CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
 import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
 import {
   onProgressWrite,
@@ -27,6 +30,7 @@ import {
 
 import { readState } from '@/lib/progress-sync/queue'
 
+import { dockHidden, endReached } from './quest-dock'
 import { questDoneStrings as s } from './quest-done-strings'
 
 const CHECK = '<svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg>'
@@ -41,6 +45,10 @@ const ids = (value: string, separator = ' ') =>
     .map(Number)
     .filter((id) => Number.isInteger(id))
 
+/** El título de la guía de `from`: la isla ya no vive dentro de su cabecera, sino en su `main`. */
+const questTitle = (from: Element) =>
+  (from.closest('main') ?? document).querySelector('.qhead__title')?.textContent ?? ''
+
 let started = false
 
 /** Arranca la isla una vez por pestaña; sin localStorage, nada que marcar. */
@@ -54,6 +62,9 @@ export function startQuestDone(): void {
   }
   started = true
   let progress: Progress = readProgress(storage)
+  let who = activeCharacter(readCharacters(storage))
+  // El final de la guía llegó a la pantalla: lo avisa el IntersectionObserver de más abajo.
+  let atEnd = false
   const done = (list: number[]) => list.some((id) => isQuestDone(progress, id))
 
   // ---------- el aviso de abajo, con «Deshacer» ----------
@@ -136,11 +147,22 @@ export function startQuestDone(): void {
       box.dataset.qd = ''
       const id = Number(box.dataset.qdone)
       const button = box.querySelector<HTMLButtonElement>('.qd__btn--on')
-      const name = box.closest('.qhead')?.querySelector('.qhead__title')?.textContent ?? ''
+      const name = questTitle(box)
       if (!button || !Number.isInteger(id)) continue
       button.disabled = false
       button.addEventListener('click', () => toggle([id], name))
     }
+    for (const dock of document.querySelectorAll<HTMLElement>(
+      '.qdock[data-qdock]:not([data-qd])',
+    )) {
+      dock.dataset.qd = ''
+      const id = Number(dock.dataset.qdock)
+      const button = dock.querySelector<HTMLButtonElement>('.qdock__done')
+      if (!button || !Number.isInteger(id)) continue
+      button.disabled = false
+      button.addEventListener('click', () => toggle([id], questTitle(dock)))
+    }
+    watchEnd()
     for (const row of document.querySelectorAll<HTMLElement>('.qhead__facts li.row[data-q]')) {
       if (row.querySelector('.qd-mini')) continue
       const mark = document.createElement('span')
@@ -182,12 +204,27 @@ export function startQuestDone(): void {
     for (const box of document.querySelectorAll<HTMLElement>('.qd[data-qd]')) {
       const on = done([Number(box.dataset.qdone)])
       const button = box.querySelector<HTMLButtonElement>('.qd__btn--on')
-      const name = box.closest('.qhead')?.querySelector('.qhead__title')?.textContent ?? ''
+      const name = questTitle(box)
       if (!button) continue
       button.setAttribute('aria-pressed', String(on))
       button.setAttribute('aria-label', on ? s.unmarkLabel(name) : s.markLabel(name))
       button.querySelector('.qd__t')!.textContent = on ? s.done : s.mark
-      box.querySelector<HTMLElement>('.qd__note')!.hidden = !on
+      paintWho(box.querySelector<HTMLElement>('.qd__who'))
+    }
+    // «✓ Hecha · Lin» junto al título, con la misión hecha, y la barra del móvil.
+    const questDone = [...document.querySelectorAll<HTMLElement>('.qd[data-qdone]')].some((box) =>
+      done([Number(box.dataset.qdone)]),
+    )
+    for (const tag of document.querySelectorAll<HTMLElement>('.qhead__done')) {
+      tag.hidden = !questDone
+      tag.querySelector('.qhead__done-t')!.textContent = s.tag(who?.name ?? null)
+    }
+    for (const dock of document.querySelectorAll<HTMLElement>('.qdock[data-qd]')) {
+      const button = dock.querySelector<HTMLButtonElement>('.qdock__done')
+      button?.setAttribute('aria-pressed', String(questDone))
+      button?.setAttribute('aria-label', s.dockLabel)
+      paintWho(dock.querySelector<HTMLElement>('.qdock__who'))
+      dock.toggleAttribute('data-off', dockHidden({ endReached: atEnd, done: questDone }))
     }
     for (const row of document.querySelectorAll<HTMLElement>('.qhead__facts li.row[data-q]')) {
       const mark = row.querySelector<HTMLElement>('.qd-mini')
@@ -221,6 +258,41 @@ export function startQuestDone(): void {
     }
   }
 
+  /** La cabeza y el nombre del personaje activo; sin él (sin sincronizar), nada. */
+  const paintWho = (el: HTMLElement | null) => {
+    if (!el) return
+    el.hidden = !who
+    if (!who) return
+    el.replaceChildren()
+    if (who.head) {
+      const img = document.createElement('img')
+      img.src = who.head
+      img.alt = ''
+      img.width = 28
+      img.height = 28
+      el.append(img)
+    }
+    const name = document.createElement('span')
+    name.textContent = who.name
+    el.append(name)
+  }
+
+  // El final de la guía (`#fin`): la barra del móvil se esconde mientras se ve o ya se pasó.
+  let watched: Element | null = null
+  const watchEnd = () => {
+    const end = document.getElementById('fin')
+    if (!end || end === watched || typeof IntersectionObserver === 'undefined') return
+    watched = end
+    new IntersectionObserver(([entry]) => {
+      if (!entry) return
+      atEnd = endReached({
+        isIntersecting: entry.isIntersecting,
+        top: entry.boundingClientRect.top,
+      })
+      paint()
+    }).observe(end)
+  }
+
   const refresh = () => {
     enhance()
     paint()
@@ -243,11 +315,12 @@ export function startQuestDone(): void {
 
   const reread = () => {
     progress = readProgress(storage)
+    who = activeCharacter(readCharacters(storage))
     paint()
   }
   onProgressWrite(reread)
   window.addEventListener('storage', (event) => {
-    if (event.key === PROGRESS_KEY || event.key === null) reread()
+    if (event.key === PROGRESS_KEY || event.key === CHARACTER_KEY || event.key === null) reread()
   })
 }
 

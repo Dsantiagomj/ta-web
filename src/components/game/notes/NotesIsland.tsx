@@ -4,10 +4,11 @@
 // lee: solo deja `data-step` en cada paso y un hueco `[data-notes]` oculto bajo la cabecera.
 // Esta isla la monta el menú de la cuenta (`AccountButton`), que solo existe con sesión, así que
 // quien no ha entrado nunca baja este módulo. Pide las notas del personaje activo y pinta un
-// hueco al final de cada paso y otro para la guía. Sin Premium, una línea con candado; con el
-// Premium terminado, las notas se leen con un candado y no se cambian.
+// hueco al final de cada paso (con el lápiz junto a su texto) y otro para la guía: bajo la
+// cabecera si ya tiene nota, y si no, «Dejar una nota para la próxima vez» en la tarjeta del final
+// (`[data-notes-add]`). Sin Premium no hay nada aquí: el único mensaje es el del final de la guía.
+// Con el Premium terminado, las notas se leen con un candado y no se cambian.
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
-import Link from 'next/link'
 import { createPortal } from 'react-dom'
 
 import {
@@ -110,7 +111,11 @@ export function NotesIsland({
 
   const guideText = reply?.notes[GUIDE_NOTE_KEY]
   const slot = reply ? guideSlot(reply) : null
-  const guideShown = slot === 'locked' || (slot === 'note' && (reply?.canWrite || !!guideText))
+  // Sin nota, el botón va en la tarjeta del final (si la página la tiene); con nota, bajo la cabecera.
+  const endSlot = document.querySelector<HTMLElement>('[data-notes-add]')
+  const guideNote = slot === 'note' && (reply?.canWrite || !!guideText)
+  const guideShown = guideNote && (!!guideText || !endSlot)
+  const endShown = guideNote && !guideText && !!endSlot
 
   // El hueco de la guía llega oculto: se abre solo cuando tiene algo que enseñar.
   useEffect(() => {
@@ -119,6 +124,14 @@ export function NotesIsland({
       mount.toggleAttribute('hidden', true)
     }
   }, [mount, guideShown])
+
+  // El hueco del final de la tarjeta llega oculto: se abre solo con el botón dentro.
+  useEffect(() => {
+    endSlot?.toggleAttribute('hidden', !endShown)
+    return () => {
+      endSlot?.toggleAttribute('hidden', true)
+    }
+  }, [endSlot, endShown])
 
   if (!reply) return null
 
@@ -159,20 +172,8 @@ export function NotesIsland({
 
   return (
     <>
-      {guideShown &&
-        createPortal(
-          slot === 'locked' ? (
-            <p className="nt-lock">
-              <LockIcon />
-              <span>
-                {s.locked} <Link href="/premium">{s.seePremium}</Link>
-              </span>
-            </p>
-          ) : (
-            <div className="nt">{noteFor(GUIDE_NOTE_KEY)}</div>
-          ),
-          mount,
-        )}
+      {guideShown && createPortal(<div className="nt">{noteFor(GUIDE_NOTE_KEY)}</div>, mount)}
+      {endShown && createPortal(noteFor(GUIDE_NOTE_KEY), endSlot)}
       {slots.map((step) => createPortal(noteFor(step.key), step.el, step.key))}
     </>
   )
@@ -304,58 +305,94 @@ function NoteSlot({
   }
 
   if (text) {
+    const readOnly = !canWrite && (
+      <span className="nt__ro">
+        <button type="button" className="hit-target" aria-label={s.readOnlyLabel}>
+          <LockIcon />
+        </button>
+        <span className="nt__tip" aria-hidden="true">
+          {s.readOnly}
+        </span>
+      </span>
+    )
+    const acts = canWrite && (
+      <div className="nt__acts">
+        <button
+          type="button"
+          className="hit-target"
+          ref={back}
+          onClick={() => {
+            setDraft(text)
+            setEditing(true)
+          }}
+        >
+          {s.edit}
+        </button>
+        <button
+          type="button"
+          className="nt__del hit-target"
+          disabled={busy}
+          onClick={() => {
+            refocus.current = true
+            void commit('')
+          }}
+        >
+          {s.remove}
+        </button>
+      </div>
+    )
+    const failure = error && (
+      <p className="nt__err" role="alert">
+        {error}
+      </p>
+    )
+    // La nota de un paso, una línea fina bajo su texto (propuesta D); la de la guía, la tarjeta.
+    if (!isGuide) {
+      return (
+        <div className="nt__line">
+          <p className="nt__h">{heading}</p>
+          <span className="nt__ln-i" aria-hidden="true">
+            <PenIcon />
+          </span>
+          <p className="nt__txt">{text}</p>
+          {readOnly}
+          {acts}
+          {failure}
+        </div>
+      )
+    }
     return (
       <div className="nt__card">
         <p className="nt__h">
           {heading}
-          {!canWrite && (
-            <span className="nt__ro">
-              <button type="button" className="hit-target" aria-label={s.readOnlyLabel}>
-                <LockIcon />
-              </button>
-              <span className="nt__tip" aria-hidden="true">
-                {s.readOnly}
-              </span>
-            </span>
-          )}
+          {readOnly}
         </p>
         <p className="nt__txt">{text}</p>
-        {canWrite && (
-          <div className="nt__acts">
-            <button
-              type="button"
-              className="hit-target"
-              ref={back}
-              onClick={() => {
-                setDraft(text)
-                setEditing(true)
-              }}
-            >
-              {s.edit}
-            </button>
-            <button
-              type="button"
-              className="nt__del hit-target"
-              disabled={busy}
-              onClick={() => {
-                refocus.current = true
-                void commit('')
-              }}
-            >
-              {s.remove}
-            </button>
-          </div>
-        )}
-        {error && (
-          <p className="nt__err" role="alert">
-            {error}
-          </p>
-        )}
+        {acts}
+        {failure}
       </div>
     )
   }
 
   if (!canWrite) return null
+  // El paso: un lápiz tranquilo junto a su texto (nada de píldora). La guía: «Dejar una nota…».
+  if (!isGuide) {
+    return (
+      <button
+        type="button"
+        className="nt__pen hit-target"
+        ref={back}
+        aria-label={s.add}
+        title={s.add}
+        onClick={() => {
+          setDraft('')
+          setEditing(true)
+        }}
+      >
+        <PenIcon />
+      </button>
+    )
+  }
   return (
     <button
       type="button"
@@ -367,7 +404,7 @@ function NoteSlot({
       }}
     >
       <PenIcon />
-      {isGuide ? s.addGuide : s.add}
+      {s.addGuide}
     </button>
   )
 }
