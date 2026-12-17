@@ -4,6 +4,8 @@ import {
   migrateSouls,
   resetSouls,
   setSoul,
+  setSoulCount,
+  soulCount,
   soulsDone,
   soulsPct,
 } from '@/lib/checklists/progress/souls'
@@ -101,5 +103,93 @@ describe('migrateSouls: «cosecha:done» de silvestre-checklist', () => {
     const empty = emptyProgress()
     expect(run({}, empty)).toBe(empty)
     expect(run(keys('{"1":true}')).souls).toEqual({})
+  })
+})
+
+describe('el contador de almas (soulCounts)', () => {
+  const owned = (id: number, n: number, at = NOW) =>
+    setSoulCount(setSoul(emptyProgress(), id, true, at), id, n, at)
+
+  it('marcar sigue como antes: sin contador, cuenta como una', () => {
+    const p = setSoul(emptyProgress(), 928, true, NOW)
+    expect(p.souls).toEqual({ 928: NOW })
+    expect(p.soulCounts).toBeUndefined()
+    expect(soulCount(p, 928)).toBe(1)
+    expect(soulCount(p, 147)).toBe(0)
+  })
+
+  it('con 2 o más guarda el contador y la hora de la alma; con 1 solo queda marcada', () => {
+    const p = setSoulCount(emptyProgress(), 928, 3, NOW)
+    expect(p.souls).toEqual({ 928: NOW })
+    expect(p.soulCounts).toEqual({ 928: 3 })
+    expect(soulCount(p, 928)).toBe(3)
+    const one = setSoulCount(p, 928, 1, NOW + 1)
+    expect(one.souls).toEqual({ 928: NOW + 1 })
+    expect(one.soulCounts).toBeUndefined()
+    expect(soulCount(one, 928)).toBe(1)
+  })
+
+  it('el contador se corta en 999 y los decimales no entran', () => {
+    expect(soulCount(setSoulCount(emptyProgress(), 928, 5000, NOW), 928)).toBe(999)
+    expect(soulCount(setSoulCount(emptyProgress(), 928, 4.7, NOW), 928)).toBe(4)
+  })
+
+  it('0 o menos es desmarcar: borra el contador y apunta la marca de borrado', () => {
+    const p = setSoulCount(owned(928, 4), 928, 0, NOW + 5)
+    expect(p.souls).toEqual({})
+    expect(p.soulCounts).toBeUndefined()
+    expect(p.gone?.souls).toEqual({ 928: NOW + 5 })
+    expect(soulCount(p, 928)).toBe(0)
+    expect(setSoulCount(owned(928, 4), 928, -2, NOW + 5).gone?.souls).toEqual({ 928: NOW + 5 })
+  })
+
+  it('desmarcar con setSoul borra el contador; marcar de nuevo deja una', () => {
+    const off = setSoul(owned(928, 4), 928, false, NOW + 1)
+    expect(off.soulCounts).toBeUndefined()
+    expect(soulCount(setSoul(off, 928, true, NOW + 2), 928)).toBe(1)
+  })
+
+  it('cada cambio del contador renueva la hora para que gane al mezclar', () => {
+    const p = setSoulCount(owned(928, 2), 928, 3, NOW + 9)
+    expect(p.souls[928]).toBe(NOW + 9)
+  })
+
+  it('reiniciar quita también los contadores de esas almas y deja los de otras', () => {
+    let p = owned(928, 3)
+    p = setSoulCount(p, 9999, 5, NOW)
+    const next = resetSouls(p, data, NOW + 1)
+    expect(next.soulCounts).toEqual({ 9999: 5 })
+    expect(next.souls).toEqual({ 9999: NOW })
+    expect(resetSouls(owned(928, 3), data, NOW + 1).soulCounts).toBeUndefined()
+  })
+
+  it('se lee solo un contador entero de 2 a 999 de un alma marcada; lo antiguo se lee igual', () => {
+    const parsed = parseProgress(
+      JSON.stringify({
+        v: 1,
+        souls: { 1: NOW, 2: NOW, 3: NOW, 4: NOW, 5: NOW },
+        soulCounts: { 1: 2, 2: 999, 3: 1, 4: 1000, 5: 2.5, 6: 3, 7: 'x' },
+      }),
+    )
+    expect(parsed.soulCounts).toEqual({ 1: 2, 2: 999 })
+    const old = parseProgress(JSON.stringify({ v: 1, souls: { 928: NOW } }))
+    expect(old).toEqual(
+      parseProgress(JSON.stringify({ v: 1, souls: { 928: NOW }, soulCounts: {} })),
+    )
+    expect(old.soulCounts).toBeUndefined()
+  })
+
+  it('una copia de seguridad lleva los contadores; con un contador que no vale se rechaza', () => {
+    const p = owned(928, 3)
+    expect(parseBackup(JSON.stringify(backupFile(p, new Date(NOW))))?.soulCounts).toEqual({
+      928: 3,
+    })
+    const bad = { ...p, soulCounts: { 928: 3, 147: 4 } }
+    expect(parseBackup(JSON.stringify(backupFile(bad, new Date(NOW))))).toBeNull()
+    const text = JSON.stringify(backupFile(p, new Date(NOW))).replace(
+      '"soulCounts":{"928":3}',
+      '"soulCounts":[]',
+    )
+    expect(parseBackup(text)).toBeNull()
   })
 })

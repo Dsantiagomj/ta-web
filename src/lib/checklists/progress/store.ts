@@ -23,6 +23,13 @@ export const PREREQUISITE_PART = 'pre'
 
 export const PROGRESS_KEY = 'ta-web:progress'
 
+/** El contador más alto de una alma. */
+export const SOUL_COUNT_MAX = 999
+
+/** Si es un contador que se guarda: entero de 2 a `SOUL_COUNT_MAX` (con 1 no hay entrada). */
+export const isSoulCount = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 2 && value <= SOUL_COUNT_MAX
+
 export interface QuestEntry {
   /** El objetivo por el que va o «done» si está terminada. */
   o: number | 'done'
@@ -43,6 +50,12 @@ export interface Progress {
   owned: Record<string, number>
   /** Las almas que se tienen (el Ocre), por el ID de DofusDB de su monstruo. */
   souls: Record<string, number>
+  /**
+   * Cuántas se tienen de cada alma (el contador de Premium): solo las que son 2 o más, enteras y
+   * hasta `SOUL_COUNT_MAX`, y solo de almas que están en `souls`. Sin entrada, una alma marcada
+   * es una y una sin marcar es cero. Lo guardado antes no lo lleva y se lee igual.
+   */
+  soulCounts?: Record<string, number>
   /** Las checklists antiguas ya migradas, por su id («nebuloso»). */
   migrated: Record<string, number>
   /**
@@ -137,13 +150,18 @@ export function parseProgress(text: string | null): Progress {
   }
   if (!isObject(raw) || raw.v !== 1) return emptyProgress()
   const gone = parseGone(raw.gone)
+  const souls = entries(raw.souls, isTime)
+  const soulCounts = Object.fromEntries(
+    Object.entries(entries(raw.soulCounts, isSoulCount)).filter(([id]) => Object.hasOwn(souls, id)),
+  )
   return {
     v: 1,
     quests: entries(raw.quests, isQuest),
     steps: entries(raw.steps, isStep),
     prereqs: entries(raw.prereqs, isTime),
     owned: entries(raw.owned, isTime),
-    souls: entries(raw.souls, isTime),
+    souls,
+    ...(Object.keys(soulCounts).length > 0 && { soulCounts }),
     migrated: entries(raw.migrated, isTime),
     ...(gone && { gone }),
   }
@@ -189,7 +207,11 @@ export function parseBackup(text: string): Progress | null {
     // Las almas llegaron después: una copia de antes no las lleva y vale igual.
     (progress.souls === undefined ||
       (isObject(progress.souls) &&
-        Object.keys(progress.souls).length === Object.keys(parsed.souls).length))
+        Object.keys(progress.souls).length === Object.keys(parsed.souls).length)) &&
+    // Los contadores, igual: sin ellos vale; con alguno que no se entiende, la copia no vale.
+    (progress.soulCounts === undefined ||
+      (isObject(progress.soulCounts) &&
+        Object.keys(progress.soulCounts).length === Object.keys(parsed.soulCounts ?? {}).length))
   return intact ? parsed : null
 }
 

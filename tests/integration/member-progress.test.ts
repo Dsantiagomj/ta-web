@@ -708,3 +708,71 @@ describe('progreso de los personajes con Premium vencido', () => {
     expect((await post(headers, { entries: [soul('2', 2)] })).status).toBe(200)
   })
 })
+
+describe('el contador de almas en POST /api/progress', () => {
+  const counted = (key: string, at: number, value: unknown) => ({ kind: 'soul', key, at, value })
+  const premiumMember = async () => {
+    const who = await newMember()
+    await ensureDefaultProfile(who.id, payload.db.drizzle)
+    await payload.db.drizzle
+      .insert(memberEntitlement)
+      .values({ memberId: who.id, source: 'manual', plan: 'beta', status: 'active' })
+    return who
+  }
+  const soulsOf = async (headers: Headers) => {
+    const body = (await (await get(headers)).json()) as {
+      entries: { kind: string; key: string; value: unknown; removed: boolean }[]
+    }
+    return body.entries.filter((e) => e.kind === 'soul')
+  }
+
+  it('con Premium guarda {n} y el GET lo devuelve; true sigue valiendo', async () => {
+    const { headers } = await premiumMember()
+    const res = await post(headers, {
+      entries: [counted('1', 10, { n: 3 }), soul('2', 10), counted('3', 10, true)],
+    })
+    expect(res.status).toBe(200)
+    expect(await soulsOf(headers)).toEqual([
+      { kind: 'soul', key: '1', value: { n: 3 }, at: 10, removed: false },
+      { kind: 'soul', key: '2', value: true, at: 10, removed: false },
+      { kind: 'soul', key: '3', value: true, at: 10, removed: false },
+    ])
+  })
+
+  it('sin Premium un {n} válido se guarda como true, sin error', async () => {
+    const { headers } = await newMember()
+    const res = await post(headers, { entries: [counted('1', 10, { n: 9 })] })
+    expect(res.status).toBe(200)
+    expect(await soulsOf(headers)).toEqual([
+      { kind: 'soul', key: '1', value: true, at: 10, removed: false },
+    ])
+  })
+
+  it.each([{ n: 'x' }, { n: 1 }, { n: 1000 }, { n: 2, otra: 1 }, [2]])(
+    'un valor mal formado (%j) da 400 invalid_entries y no guarda nada',
+    async (value) => {
+      for (const who of [await newMember(), await premiumMember()]) {
+        const res = await post(who.headers, { entries: [soul('7', 1), counted('1', 10, value)] })
+        expect(res.status).toBe(400)
+        expect(await res.json()).toEqual({ error: 'invalid_entries', indexes: [1] })
+        expect(await soulsOf(who.headers)).toEqual([])
+      }
+    },
+  )
+
+  it('gana la hora más reciente con su contador, y en un empate el contador mayor', async () => {
+    const { headers } = await premiumMember()
+    await post(headers, { entries: [counted('1', 100, { n: 3 })] })
+    await post(headers, { entries: [counted('1', 50, { n: 9 })] })
+    expect((await soulsOf(headers))[0]!.value).toEqual({ n: 3 })
+    await post(headers, { entries: [soul('1', 200)] })
+    expect((await soulsOf(headers))[0]!.value).toBe(true)
+    await post(headers, { entries: [counted('1', 200, { n: 4 })] })
+    await post(headers, { entries: [counted('1', 200, { n: 2 })] })
+    expect((await soulsOf(headers))[0]!.value).toEqual({ n: 4 })
+    await post(headers, { entries: [soul('1', 300, true)] })
+    expect(await soulsOf(headers)).toEqual([
+      { kind: 'soul', key: '1', value: {}, at: 300, removed: true },
+    ])
+  })
+})

@@ -142,3 +142,49 @@ describe('clampFutureTimes', () => {
     expect(clampFutureTimes(progress, now)).toEqual({ ...emptyProgress(), owned: { '200': now } })
   })
 })
+
+describe('mezclar el contador de almas', () => {
+  const withSoul = (at: number, n?: number): Progress => ({
+    ...emptyProgress(),
+    souls: { 1: at },
+    ...(n && { soulCounts: { 1: n } }),
+  })
+
+  it('el contador viaja con la copia que gana la alma, sea la que sea', () => {
+    expect(mergeProgress(withSoul(100, 3), withSoul(200, 5)).soulCounts).toEqual({ 1: 5 })
+    expect(mergeProgress(withSoul(200, 5), withSoul(100, 3)).soulCounts).toEqual({ 1: 5 })
+    // La más nueva no tiene contador (una): el de la antigua no sobrevive.
+    expect(mergeProgress(withSoul(100, 3), withSoul(200)).soulCounts).toBeUndefined()
+    expect(mergeProgress(withSoul(200), withSoul(100, 3)).soulCounts).toBeUndefined()
+  })
+
+  it('si gana el borrado no queda contador; si gana la alma marcada, el suyo', () => {
+    const gone = { ...emptyProgress(), gone: { ...emptyProgress().gone!, souls: { 1: 300 } } }
+    const tomb = {
+      ...gone,
+      gone: { quests: {}, steps: {}, prereqs: {}, owned: {}, souls: { 1: 300 } },
+    }
+    expect(mergeProgress(withSoul(200, 4), tomb).soulCounts).toBeUndefined()
+    expect(mergeProgress(withSoul(400, 4), tomb).soulCounts).toEqual({ 1: 4 })
+  })
+
+  it('en un empate de hora gana el contador mayor, en cualquier orden', () => {
+    expect(mergeProgress(withSoul(100, 3), withSoul(100, 5)).soulCounts).toEqual({ 1: 5 })
+    expect(mergeProgress(withSoul(100, 5), withSoul(100, 3)).soulCounts).toEqual({ 1: 5 })
+    expect(mergeProgress(withSoul(100), withSoul(100, 3)).soulCounts).toEqual({ 1: 3 })
+  })
+
+  it('sin contadores el resultado es el de siempre, sin la clave', () => {
+    const merged = mergeProgress(withSoul(100), withSoul(200))
+    expect(merged.souls).toEqual({ 1: 200 })
+    expect('soulCounts' in merged).toBe(false)
+  })
+
+  it('clampFutureTimes conserva los contadores', () => {
+    const now = 1_000_000
+    const clamped = clampFutureTimes(withSoul(now + 10 * MAX_CLOCK_SKEW_MS, 3), now)
+    expect(clamped.souls).toEqual({ 1: now })
+    expect(clamped.soulCounts).toEqual({ 1: 3 })
+    expect('soulCounts' in clampFutureTimes(withSoul(5), now)).toBe(false)
+  })
+})

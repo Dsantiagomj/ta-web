@@ -89,6 +89,16 @@ async function seedMember(tag: string): Promise<Seeded> {
       removed: false,
     })
   await db()
+    .insert(memberProgress)
+    .values({
+      profileId: profile!.id,
+      kind: 'soul',
+      key: '62',
+      value: { n: 4 },
+      at: 1_700_000_000_001,
+      removed: false,
+    })
+  await db()
     .insert(memberEntitlement)
     .values({ memberId: id, source: 'manual', plan: 'beta', status: 'active' })
   await saveAvatar(db(), id, AVATAR_BYTES)
@@ -268,6 +278,8 @@ describe('GET /api/cuenta/exportar', () => {
     })
     expect(data.profiles[0].progress).toEqual([
       { kind: 'quest', key: '1203', value: { o: 'done' }, at: 1_700_000_000_000, removed: false },
+      // El contador de almas sale tal como está guardado.
+      { kind: 'soul', key: '62', value: { n: 4 }, at: 1_700_000_000_001, removed: false },
     ])
     expect(data.entitlements).toEqual([
       expect.objectContaining({ source: 'manual', plan: 'beta', status: 'active' }),
@@ -471,7 +483,7 @@ describe('POST /api/cuenta/borrar', () => {
       member: 1,
       accounts: 1,
       profiles: 1,
-      progress: 1,
+      progress: 2,
       entitlements: 1,
       avatars: 1,
     })

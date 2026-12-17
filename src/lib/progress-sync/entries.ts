@@ -4,6 +4,7 @@
 // decide el servidor. No importa nada de `src/lib/members` (esa carpeta es solo de servidor).
 import {
   GONE_KINDS,
+  isSoulCount,
   emptyGone,
   emptyProgress,
   ownEntry,
@@ -15,7 +16,7 @@ import {
 
 export type EntryKind = 'quest' | 'step' | 'prereq' | 'owned' | 'soul'
 
-/** Una entrada de /api/progress. `value` solo va en misiones y pasos marcados. */
+/** Una entrada de /api/progress. `value` va en misiones y pasos marcados y en las almas con contador (`{ n }`, de 2 en adelante). */
 export interface SyncEntry {
   kind: EntryKind
   key: string
@@ -78,6 +79,8 @@ export function toEntries(progress: Progress): SyncEntry[] {
       } else if (kind === 'step') {
         const { done, auto } = entry as { done: boolean; auto?: true }
         out.push({ kind, key, at, value: auto ? { done, auto } : { done } })
+      } else if (kind === 'soul' && ownEntry(progress.soulCounts, key) !== undefined) {
+        out.push({ kind, key, at, value: { n: ownEntry(progress.soulCounts, key) } })
       } else {
         out.push({ kind, key, at })
       }
@@ -112,6 +115,8 @@ export function fromEntries(entries: unknown[]): Progress {
       putEntry(p.steps, key, { done, at, ...(auto === true && { auto: true as const }) })
     } else {
       putEntry(p[map] as Record<string, number>, key, at)
+      const n = kind === 'soul' && isObject(value) ? value.n : undefined
+      if (isSoulCount(n)) putEntry((p.soulCounts ??= {}), key, n)
     }
   }
   return p

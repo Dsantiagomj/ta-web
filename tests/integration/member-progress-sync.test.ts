@@ -8,7 +8,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { PROGRESS_KEY, parseProgress, writeProgress } from '@/lib/checklists/progress/store'
 import { createMemberAuth } from '@/lib/members/auth'
 import { handleProgressGet, handleProgressPost } from '@/lib/members/progress-http'
-import { member, memberRateLimit } from '@/lib/members/schema'
+import { member, memberEntitlement, memberRateLimit } from '@/lib/members/schema'
 import { beginImport, findLocal, finishImport } from '@/lib/progress-sync/import'
 import { readQueue, type SyncStorage } from '@/lib/progress-sync/queue'
 import { createSync } from '@/lib/progress-sync/sync'
@@ -159,6 +159,35 @@ describe('sincronización contra /api/progress', () => {
     expect(sync.stopped).toBe(true)
     expect(readQueue(store)).toHaveLength(1)
     sync.stop()
+  })
+
+  it('el contador de almas va de un navegador a otro con Premium y sube como marcada sin él', async () => {
+    const { id, headers } = await newMember()
+    const at = Date.now() - 1000
+    const [a, b] = [browser(), browser()]
+    const progress = parseProgress(null)
+    progress.souls['62'] = at
+    progress.soulCounts = { '62': 5 }
+    writeProgress(a, progress)
+    const syncA = createSync({ storage: a, fetch: fetcher(headers), locks: null })
+    syncA.start()
+    expect(await syncA.flush()).toBe('ok')
+    const syncB = createSync({ storage: b, fetch: fetcher(headers), locks: null })
+    expect(await syncB.pull()).toBe('ok')
+    // Sin Premium el servidor lo guardó marcada: el otro navegador la ve una vez.
+    expect(parseProgress(b.getItem(PROGRESS_KEY)).souls['62']).toBe(at)
+    expect(parseProgress(b.getItem(PROGRESS_KEY)).soulCounts).toBeUndefined()
+
+    await payload.db.drizzle
+      .insert(memberEntitlement)
+      .values({ memberId: id, source: 'manual', plan: 'beta', status: 'active' })
+    progress.souls['62'] = at + 10
+    writeProgress(a, progress)
+    expect(await syncA.flush()).toBe('ok')
+    expect(await syncB.pull()).toBe('ok')
+    expect(parseProgress(b.getItem(PROGRESS_KEY)).soulCounts).toEqual({ '62': 5 })
+    syncA.stop()
+    syncB.stop()
   })
 
   it('la importación sube lo elegido, el servidor lo confirma y otro navegador lo trae', async () => {
