@@ -9,8 +9,10 @@ import { memberAuthOptions } from './auth'
 import { isBreedId, isGender } from './breeds'
 import { membersEnabled } from './flags'
 import {
+  canWriteProfile,
   createProfile,
   parseProfileName,
+  profileOf,
   updateProfile,
   type Profile,
   type ProfileChanges,
@@ -93,12 +95,15 @@ async function prepare(
   request: Request,
   deps: ProfilesDeps,
   options: { checkId?: () => Response | null; requireName?: boolean } = {},
-): Promise<{ memberId: string; changes: ProfileChanges; db: Drizzle } | Response> {
+): Promise<
+  | { memberId: string; premium: boolean; now: number; changes: ProfileChanges; db: Drizzle }
+  | Response
+> {
   const env = deps.env ?? process.env
   if (!originIsOurs(request, env)) return reply(403)
   const now = (deps.now ?? Date.now)()
   const db = deps.db ?? (await memberDb())
-  const viewer = await getViewer(request.headers, { auth: deps.auth, db })
+  const viewer = await getViewer(request.headers, { auth: deps.auth, db, now: new Date(now) })
   if (!viewer.signedIn) return reply(401)
   if (!(await takeRateLimit(db, viewer.memberId, now))) {
     return reply(
@@ -154,7 +159,7 @@ async function prepare(
     }
     changes.server = fields.server
   }
-  return { memberId: viewer.memberId, changes, db }
+  return { memberId: viewer.memberId, premium: viewer.premium, now, changes, db }
 }
 
 /** PATCH /api/personajes/[id]: cambia nombre, clase, sexo y/o servidor del personaje propio. */
@@ -169,6 +174,13 @@ export async function handleProfilePatch(
       checkId: () => (UUID.test(id) ? null : reply(404)),
     })
     if (ready instanceof Response) return ready
+    if (!ready.premium) {
+      // Sin Premium, uno ajeno sigue siendo 404 y uno propio que no es el primero, solo lectura.
+      if (!(await profileOf(ready.memberId, id, ready.db))) return reply(404)
+      if (!(await canWriteProfile(ready.memberId, id, false, ready.db))) {
+        return reply(403, { error: 'profile_read_only' })
+      }
+    }
     const profile = await updateProfile(ready.memberId, id, ready.changes, ready.db)
     if (!profile) return reply(404)
     return reply(200, { profile: view(profile) })
@@ -188,7 +200,12 @@ export async function handleProfilePost(
     const ready = await prepare(request, deps, { requireName: true })
     if (ready instanceof Response) return ready
     const { name, ...rest } = ready.changes
-    const result = await createProfile(ready.memberId, { ...rest, name: name! }, ready.db)
+    const result = await createProfile(
+      ready.memberId,
+      { ...rest, name: name! },
+      ready.db,
+      new Date(ready.now),
+    )
     if (!result.ok) return reply(403, { error: result.error })
     return reply(201, { profile: view(result.profile) })
   } catch (error) {

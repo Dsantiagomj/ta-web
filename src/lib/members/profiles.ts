@@ -2,11 +2,12 @@
 // no crea ninguno: el miembro crea su personaje en /cuenta/bienvenida, y si guarda progreso
 // antes, `ensureDefaultProfile` le crea uno provisional sin clase que luego completa. Solo las
 // importan manejadores de ruta y rutas dinámicas.
-import { and, count, eq, isNull, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, asc, count, desc, eq, isNull, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { DEFAULT_PROFILE_NAME } from './auth'
 import type { Gender } from './breeds'
-import { memberProfile } from './schema'
+import { isPremium } from './entitlements'
+import { memberEntitlement, memberProfile } from './schema'
 import type { Server } from './servers'
 import { memberDb, type Drizzle } from './viewer'
 
@@ -54,10 +55,44 @@ export async function profileOf(
 }
 
 /**
- * Cuántos personajes puede tener un miembro (S15). Hoy es 1 para todos; PREM-1 lo subirá para
- * Premium cuando se retome. Premium está en pausa: nada aquí lee derechos.
+ * Cuántos personajes puede crear un miembro sin Premium (S15). Premium no tiene tope (S23).
  */
 export const PROFILE_LIMIT = 1
+
+/** Si el miembro tiene Premium en `now`, leído de sus derechos con la conexión dada. */
+async function premiumAt(conn: Drizzle, memberId: string, now: Date): Promise<boolean> {
+  const rights = await conn
+    .select({
+      status: memberEntitlement.status,
+      currentPeriodEnd: memberEntitlement.currentPeriodEnd,
+    })
+    .from(memberEntitlement)
+    .where(eq(memberEntitlement.memberId, memberId))
+  return isPremium(rights, now)
+}
+
+/**
+ * Si el miembro puede escribir en ese personaje suyo (S23). Con Premium, en todos. Sin Premium
+ * (nunca lo tuvo o se le venció), solo en el primero que creó, el más antiguo: los demás quedan
+ * de solo lectura hasta que renueve. No comprueba la propiedad; quien llama ya lo hizo.
+ */
+export async function canWriteProfile(
+  memberId: string,
+  profileId: string,
+  premium: boolean,
+  db?: Drizzle,
+): Promise<boolean> {
+  if (premium) return true
+  const conn = db ?? (await memberDb())
+  const [first] = await conn
+    .select({ id: memberProfile.id })
+    .from(memberProfile)
+    .where(eq(memberProfile.memberId, memberId))
+    // `created_at` guarda milisegundos: en un empate gana el principal, que es el primero creado.
+    .orderBy(asc(memberProfile.createdAt), desc(memberProfile.isDefault), asc(memberProfile.id))
+    .limit(1)
+  return first?.id === profileId
+}
 
 export const PROFILE_NAME_MAX = 40
 
@@ -125,11 +160,11 @@ export type CreateProfileResult =
 
 /**
  * Crea un personaje (nombre y, si vienen, clase, sexo y servidor) si el miembro no llegó al
- * límite. Contar y crear van en una transacción
- * que antes bloquea la fila del miembro (`FOR UPDATE`): dos creaciones a la vez se ponen en
- * fila, y la segunda cuenta ya el personaje de la primera. Es más simple que una restricción
- * (el límite cambiará con Premium, y un índice único no admite «N» por plan) y no necesita
- * migración. El primero del miembro es el principal.
+ * límite. Con Premium en `now` no hay límite (S23). Leer los derechos, contar y crear van en una
+ * transacción que antes bloquea la fila del miembro (`FOR UPDATE`): dos creaciones a la vez se
+ * ponen en fila, y la segunda cuenta ya el personaje de la primera. Es más simple que una
+ * restricción (un índice único no admite «N» por plan) y no necesita migración. El primero del
+ * miembro es el principal.
  *
  * El provisional sin clase que `ensureDefaultProfile` deja al guardar progreso antes de crear el
  * personaje no cuenta como creado: si llega una clase (lo que hace creado a un personaje) y ese
@@ -141,6 +176,7 @@ export async function createProfile(
   memberId: string,
   fields: ProfileChanges & { name: string },
   db?: Drizzle,
+  now: Date = new Date(),
 ): Promise<CreateProfileResult> {
   const conn = db ?? (await memberDb())
   return conn.transaction(async (tx) => {
@@ -175,7 +211,9 @@ export async function createProfile(
       .select({ total: count() })
       .from(memberProfile)
       .where(eq(memberProfile.memberId, memberId))
-    if ((owned?.total ?? 0) >= PROFILE_LIMIT) return { ok: false, error: 'profile_limit' } as const
+    if ((owned?.total ?? 0) >= PROFILE_LIMIT && !(await premiumAt(tx, memberId, now))) {
+      return { ok: false, error: 'profile_limit' } as const
+    }
     const [profile] = await tx
       .insert(memberProfile)
       .values({

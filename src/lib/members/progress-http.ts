@@ -6,7 +6,7 @@ import { captureException } from '@sentry/nextjs'
 
 import { memberAuthOptions } from './auth'
 import { membersEnabled } from './flags'
-import { profileOf } from './profiles'
+import { canWriteProfile, profileOf } from './profiles'
 import {
   MAX_BODY_BYTES,
   MAX_ROWS_PER_PROFILE,
@@ -79,8 +79,8 @@ async function memberOf(
   deps: ProgressDeps,
   db: Drizzle,
   now: number,
-): Promise<{ memberId: string } | Response> {
-  const viewer = await getViewer(request.headers, { auth: deps.auth, db })
+): Promise<{ memberId: string; premium: boolean } | Response> {
+  const viewer = await getViewer(request.headers, { auth: deps.auth, db, now: new Date(now) })
   if (!viewer.signedIn) return reply(401)
   if (!(await takeRateLimit(db, viewer.memberId, now))) {
     return reply(
@@ -89,7 +89,7 @@ async function memberOf(
       { 'Retry-After': String(RATE_LIMIT_WINDOW_MS / 1000) },
     )
   }
-  return { memberId: viewer.memberId }
+  return { memberId: viewer.memberId, premium: viewer.premium }
 }
 
 export async function handleProgressGet(
@@ -161,6 +161,10 @@ export async function handleProgressPost(
     }
     const profile = await profileOf(who.memberId, requested, db)
     if (!profile) return reply(404)
+    // Sin Premium solo el primer personaje guarda; los demás se leen pero no se escriben (S23).
+    if (!(await canWriteProfile(who.memberId, profile.id, who.premium, db))) {
+      return reply(403, { error: 'profile_read_only' })
+    }
 
     const { full, ...result } = await writeEntries(db, profile.id, parsed.entries)
     // El perfil llegó a su tope de filas: lo que ya existía se guardó (`stored`) y nada nuevo
