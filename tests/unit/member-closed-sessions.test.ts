@@ -25,6 +25,14 @@ describe('sessionTokenFromCookies', () => {
     expect(sessionTokenFromCookies('ta-session-data=abc.def; ta-last-method=email')).toBeNull()
     expect(sessionTokenFromCookies('ta-session=')).toBeNull()
     expect(sessionTokenFromCookies('ta-session=.firma')).toBeNull()
+    expect(sessionTokenFromCookies('ta-session')).toBeNull()
+    // Otra cookie que solo termina igual no cuenta.
+    expect(sessionTokenFromCookies('xta-session=abc.firma')).toBeNull()
+  })
+
+  it('una cookie __Secure- vacía no tapa la de sin prefijo; sin firma también vale', () => {
+    expect(sessionTokenFromCookies('__Secure-ta-session=; ta-session=zz.q')).toBe('zz')
+    expect(sessionTokenFromCookies('ta-session=abc')).toBe('abc')
   })
 })
 

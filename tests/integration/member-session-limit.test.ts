@@ -243,17 +243,24 @@ describe('el motivo de una sesión cerrada por el límite (LOCK-4)', () => {
   it('la sesión que cierra el límite queda con su motivo; las abiertas no tienen ninguno', async () => {
     const auth = authWith()
     const member = await newMember(auth)
-    const [pc, phone, tablet] = await signInTimes(auth, member.id, 3)
+    const logins = await signInTimes(auth, member.id, 3)
+    // Cuál cierra depende de la hora de creación (dos entradas en el mismo milisegundo se
+    // desempatan por id): se mira cuál ya no está y se espera su motivo, y solo el suyo.
+    const live = await liveTokens(member.id)
+    const closed = logins.filter((login) => !live.includes(login.token))
+    expect(closed).toHaveLength(1)
 
-    expect(await reasonOf(pc!.token)).toBe(CLOSED_BY_DEVICE_LIMIT)
-    expect(await reasonOf(phone!.token)).toBeNull()
-    expect(await reasonOf(tablet!.token)).toBeNull()
+    for (const login of logins) {
+      expect(await reasonOf(login.token)).toBe(
+        live.includes(login.token) ? null : CLOSED_BY_DEVICE_LIMIT,
+      )
+    }
     const stored = await payload.db.drizzle
       .select({ tokenHash: memberClosedSession.tokenHash })
       .from(memberClosedSession)
       .where(eq(memberClosedSession.memberId, member.id))
-    expect(stored).toEqual([{ tokenHash: hashSessionToken(pc!.token) }])
-    expect(stored[0]!.tokenHash).not.toContain(pc!.token)
+    expect(stored).toEqual([{ tokenHash: hashSessionToken(closed[0]!.token) }])
+    expect(stored[0]!.tokenHash).not.toContain(closed[0]!.token)
   })
 
   it('una sesión caducada que el recorte borra no se apunta como cerrada por el límite', async () => {
