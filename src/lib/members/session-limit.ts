@@ -21,9 +21,11 @@ export function freeSessionLimit(env: Env): number {
 
 /**
  * Deja a un miembro sin Premium con sus `limit` sesiones vivas más nuevas y borra las demás
- * (las caducadas también). Devuelve cuántas borró. El orden es fijo (la más nueva primero; a
- * igual hora, la que se acaba de abrir), así que dos entradas a la vez llegan al mismo
- * resultado. La caché de la cookie deja vivir la sesión cerrada 5 minutos como mucho.
+ * (las caducadas también). Devuelve cuántas borró. Va la más nueva primero; a igual hora, la
+ * que se acaba de abrir. Los recortes de un mismo miembro se turnan (un cerrojo por miembro
+ * dentro de la transacción): sin él, dos entradas a la misma hora borrarían cada una la sesión
+ * de la otra y el miembro se quedaría sin ninguna. La caché de la cookie deja vivir la sesión
+ * cerrada 5 minutos como mucho.
  */
 export async function trimFreeSessions(
   db: Drizzle,
@@ -43,19 +45,22 @@ export async function trimFreeSessions(
     .where(eq(memberEntitlement.memberId, memberId))
   if (isPremium(rights, now)) return 0
 
-  const newest = db
-    .select({ id: memberSession.id })
-    .from(memberSession)
-    .where(and(eq(memberSession.userId, memberId), gt(memberSession.expiresAt, now)))
-    .orderBy(
-      desc(memberSession.createdAt),
-      desc(sql`${memberSession.id} = ${currentId}`),
-      desc(memberSession.id),
-    )
-    .limit(limit)
-  const closed = await db
-    .delete(memberSession)
-    .where(and(eq(memberSession.userId, memberId), notInArray(memberSession.id, newest)))
-    .returning({ id: memberSession.id })
-  return closed.length
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`member-sessions:${memberId}`}))`)
+    const newest = tx
+      .select({ id: memberSession.id })
+      .from(memberSession)
+      .where(and(eq(memberSession.userId, memberId), gt(memberSession.expiresAt, now)))
+      .orderBy(
+        desc(memberSession.createdAt),
+        desc(sql`${memberSession.id} = ${currentId}`),
+        desc(memberSession.id),
+      )
+      .limit(limit)
+    const closed = await tx
+      .delete(memberSession)
+      .where(and(eq(memberSession.userId, memberId), notInArray(memberSession.id, newest)))
+      .returning({ id: memberSession.id })
+    return closed.length
+  })
 }

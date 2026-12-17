@@ -53,6 +53,7 @@ describe('límite de dispositivos cuando la base falla (SESS-1)', () => {
     expect(login.token).toBeTruthy()
     expect(captureException).toHaveBeenCalledWith(
       expect.objectContaining({ message: 'la base no responde' }),
+      { tags: { operation: 'session-limit-trim' } },
     )
   })
 })

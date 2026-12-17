@@ -541,7 +541,9 @@ function memberDatabaseHooks(
               now: new Date(),
             })
           } catch (error) {
-            captureException(error)
+            // Con la base caída, las cuentas gratis quedan sin límite: la etiqueta deja agrupar
+            // y avisar de ese estado en Sentry.
+            captureException(error, { tags: { operation: 'session-limit-trim' } })
           }
         },
       },
