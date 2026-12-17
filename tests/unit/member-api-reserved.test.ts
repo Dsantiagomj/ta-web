@@ -74,3 +74,25 @@ describe('el segmento /api/correo es del webhook de correo', () => {
     }
   })
 })
+
+// PREM-14: /api/guardadas (la lista de guías guardadas) es de las cuentas de miembros; ninguna
+// colección, global ni endpoint de Payload puede llamarse «guardadas» y quitarle el segmento.
+describe('el segmento /api/guardadas es de las cuentas de miembros', () => {
+  it('ninguna colección, global ni endpoint de Payload se llama «guardadas»', async () => {
+    const payloadConfig = await config
+    const names = [
+      ...payloadConfig.collections.map((collection) => collection.slug),
+      ...payloadConfig.globals.map((global) => global.slug),
+    ]
+    const paths = [
+      ...(payloadConfig.endpoints ?? []),
+      ...payloadConfig.collections.flatMap((collection) => collection.endpoints || []),
+      ...payloadConfig.globals.flatMap((global) => global.endpoints || []),
+    ].map((endpoint) => endpoint.path)
+
+    expect(names).not.toContain('guardadas')
+    for (const path of paths) {
+      expect(path.split('/').filter(Boolean)[0], path).not.toBe('guardadas')
+    }
+  })
+})

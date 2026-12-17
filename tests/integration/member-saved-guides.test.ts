@@ -1,0 +1,370 @@
+import { randomUUID } from 'node:crypto'
+
+import { sql } from '@payloadcms/db-postgres'
+import { testUtils } from 'better-auth/plugins'
+import type { Payload } from 'payload'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+import { exportAccountData } from '@/lib/members/account-data'
+import { createMemberAuth } from '@/lib/members/auth'
+import {
+  handleSavedGuideDelete,
+  handleSavedGuidePut,
+  handleSavedGuidesGet,
+  type SavedGuidesDeps,
+} from '@/lib/saved-guides/http'
+import { SAVED_GUIDES_MAX } from '@/lib/saved-guides/store'
+
+import { startPayload } from './payload'
+
+// PREM-14 (S25). La lista de guías guardadas vive en la cuenta: guardar es de Premium, quitar
+// no; un miembro solo ve y toca la suya. Sesiones reales (plugin de pruebas de Better Auth) y la
+// base migrada; las guías de Payload se fingen con `guides`.
+const SECRET = 'secreto-de-pruebas-de-integracion-de-miembros-0123456789'
+const ORIGIN = 'http://localhost:3000'
+const ENV = { BETTER_AUTH_SECRET: SECRET, BETTER_AUTH_URL: ORIGIN, MEMBERS_ENABLED: '1' }
+const NOW = 1_800_000_000_000
+
+let payload: Payload
+let auth: ReturnType<typeof newAuth>
+
+function newAuth() {
+  return createMemberAuth(payload.db.drizzle, { env: ENV, plugins: [testUtils()] })
+}
+let clock = NOW
+const created: string[] = []
+
+// Las guías publicadas que «existen» en esta prueba.
+const PUBLISHED = new Map([
+  [
+    101,
+    { slug: 'un-hierro-particular', title: 'Un hierro particular', zone: 'Brakmar', level: 172 },
+  ],
+  [102, { slug: 'tranquilidad', title: 'Tranquilidad', zone: 'Bonta', level: 188 }],
+  [
+    103,
+    { slug: 'viaje-al-fin-de-externam', title: 'Viaje al fin de Externam', zone: null, level: 200 },
+  ],
+])
+
+const deps = (env: Record<string, string> = ENV): SavedGuidesDeps => ({
+  auth,
+  db: payload.db.drizzle,
+  now: () => clock,
+  env,
+  guides: async (ids) =>
+    ids.flatMap((id) => {
+      const guide = PUBLISHED.get(id)
+      return guide ? [{ id, ...guide }] : []
+    }),
+})
+
+async function newMember(premium: 'premium' | 'free' | 'lapsed' = 'premium') {
+  const { test } = await auth.$context
+  const id = randomUUID()
+  const saved = await test.saveUser(
+    test.createUser({ id, email: `sg-${id}@torrentearcano.test`, name: 'Aventurera' }),
+  )
+  created.push(saved.id)
+  if (premium !== 'free') {
+    const end = premium === 'premium' ? new Date(NOW + 86_400_000) : new Date(NOW - 86_400_000)
+    await payload.db.drizzle.execute(sql`
+      INSERT INTO member_entitlement (member_id, source, plan, status, current_period_end)
+      VALUES (${saved.id}, 'manual', 'beta', 'active', ${end.toISOString()})`)
+  }
+  return { id: saved.id, headers: await test.getAuthHeaders({ userId: saved.id }) }
+}
+
+function request(method: string, path: string, headers?: Headers, origin: string | null = ORIGIN) {
+  const h = new Headers(headers)
+  if (origin) h.set('origin', origin)
+  return new Request(`${ORIGIN}${path}`, { method, headers: h })
+}
+
+const put = (who: { headers: Headers }, id: string | number, origin?: string | null) =>
+  handleSavedGuidePut(
+    request('PUT', `/api/guardadas/${id}`, who.headers, origin),
+    String(id),
+    deps(),
+  )
+const del = (who: { headers: Headers }, id: string | number, origin?: string | null) =>
+  handleSavedGuideDelete(
+    request('DELETE', `/api/guardadas/${id}`, who.headers, origin),
+    String(id),
+    deps(),
+  )
+const list = async (who: { headers: Headers }) => {
+  const response = await handleSavedGuidesGet(
+    request('GET', '/api/guardadas', who.headers, null),
+    deps(),
+  )
+  return { response, body: (await response.json()) as Record<string, unknown> }
+}
+
+beforeAll(async () => {
+  payload = await startPayload()
+  auth = newAuth()
+})
+
+afterAll(async () => {
+  for (const id of created)
+    await payload.db.drizzle.execute(sql`DELETE FROM member WHERE id = ${id}`)
+  await payload.destroy()
+})
+
+describe('GET /api/guardadas', () => {
+  it('sin sesión es 401 y nunca se guarda en caché', async () => {
+    const response = await handleSavedGuidesGet(request('GET', '/api/guardadas'), deps())
+
+    expect(response.status).toBe(401)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+  })
+
+  it('con las cuentas apagadas es 404', async () => {
+    const response = await handleSavedGuidesGet(request('GET', '/api/guardadas'), deps({}))
+
+    expect(response.status).toBe(404)
+  })
+
+  it('lista las guardadas, la más reciente primero, con su título, zona y nivel', async () => {
+    const me = await newMember()
+    clock = NOW
+    expect((await put(me, 101)).status).toBe(201)
+    clock = NOW + 1_000
+    expect((await put(me, 103)).status).toBe(201)
+
+    const { response, body } = await list(me)
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    expect(body).toEqual({
+      plan: 'premium',
+      guides: [
+        {
+          id: 103,
+          slug: 'viaje-al-fin-de-externam',
+          title: 'Viaje al fin de Externam',
+          zone: null,
+          level: 200,
+          savedAt: new Date(NOW + 1_000).toISOString(),
+        },
+        {
+          id: 101,
+          slug: 'un-hierro-particular',
+          title: 'Un hierro particular',
+          zone: 'Brakmar',
+          level: 172,
+          savedAt: new Date(NOW).toISOString(),
+        },
+      ],
+    })
+  })
+
+  it('una guía que ya no está publicada no sale, pero sigue en la cuenta', async () => {
+    const me = await newMember()
+    await put(me, 102)
+    PUBLISHED.delete(102)
+    try {
+      const { body } = await list(me)
+      expect(body.guides).toEqual([])
+    } finally {
+      PUBLISHED.set(102, { slug: 'tranquilidad', title: 'Tranquilidad', zone: 'Bonta', level: 188 })
+    }
+    expect(((await list(me)).body.guides as unknown[]).length).toBe(1)
+  })
+
+  it('un miembro nunca ve la lista de otro', async () => {
+    const a = await newMember()
+    const b = await newMember()
+    await put(a, 101)
+
+    expect((await list(b)).body.guides).toEqual([])
+  })
+
+  it('con el Premium terminado la lista sigue y dice el plan', async () => {
+    const me = await newMember()
+    await put(me, 101)
+    await payload.db.drizzle.execute(sql`
+      UPDATE member_entitlement SET current_period_end = ${new Date(NOW - 1).toISOString()}
+      WHERE member_id = ${me.id}`)
+
+    const { body } = await list(me)
+
+    expect(body.plan).toBe('lapsed')
+    expect((body.guides as { id: number }[]).map((guide) => guide.id)).toEqual([101])
+  })
+})
+
+describe('las guías de Payload', () => {
+  it('sin `guides` lee las publicadas de Payload, con la zona y el nivel de Torre', async () => {
+    const tag = randomUUID().slice(0, 8)
+    const published = await payload.create({
+      collection: 'quest-guides',
+      data: {
+        title: 'Guía guardable',
+        slug: `guardable-${tag}`,
+        summary: { zone: 'Frigost', level: 150 },
+        _status: 'published',
+      },
+      overrideAccess: true,
+    })
+    const draft = await payload.create({
+      collection: 'quest-guides',
+      data: { title: 'Borrador', slug: `borrador-${tag}`, _status: 'draft' },
+      overrideAccess: true,
+    })
+    const real = { ...deps(), guides: undefined }
+    const me = await newMember()
+    try {
+      const saved = await handleSavedGuidePut(
+        request('PUT', `/api/guardadas/${published.id}`, me.headers),
+        String(published.id),
+        real,
+      )
+      const unpublished = await handleSavedGuidePut(
+        request('PUT', `/api/guardadas/${draft.id}`, me.headers),
+        String(draft.id),
+        real,
+      )
+      const listed = await handleSavedGuidesGet(request('GET', '/api/guardadas', me.headers), real)
+
+      expect(saved.status).toBe(201)
+      expect(unpublished.status).toBe(404)
+      expect(((await listed.json()) as { guides: unknown[] }).guides).toEqual([
+        {
+          id: published.id,
+          slug: `guardable-${tag}`,
+          title: 'Guía guardable',
+          zone: 'Frigost',
+          level: 150,
+          savedAt: expect.any(String),
+        },
+      ])
+    } finally {
+      for (const id of [published.id, draft.id]) {
+        await payload.delete({ collection: 'quest-guides', id, overrideAccess: true })
+      }
+    }
+  })
+})
+
+describe('PUT /api/guardadas/[id]', () => {
+  it('sin Premium es 403 premium_required y no guarda nada', async () => {
+    for (const plan of ['free', 'lapsed'] as const) {
+      const me = await newMember(plan)
+      const response = await put(me, 101)
+
+      expect(response.status).toBe(403)
+      expect(await response.json()).toEqual({ error: 'premium_required' })
+      expect((await list(me)).body.guides).toEqual([])
+    }
+  })
+
+  it('sin Origin o con otro es 403, aunque haya sesión', async () => {
+    const me = await newMember()
+
+    expect((await put(me, 101, null)).status).toBe(403)
+    expect((await put(me, 101, 'https://evil.test')).status).toBe(403)
+    expect((await list(me)).body.guides).toEqual([])
+  })
+
+  it('sin sesión es 401', async () => {
+    const response = await handleSavedGuidePut(request('PUT', '/api/guardadas/101'), '101', deps())
+
+    expect(response.status).toBe(401)
+  })
+
+  it('una guía sin publicar es 404 unknown_guide; un id que no es número, 404', async () => {
+    const me = await newMember()
+
+    const unknown = await put(me, 999)
+    expect(unknown.status).toBe(404)
+    expect(await unknown.json()).toEqual({ error: 'unknown_guide' })
+    expect((await put(me, 'abc')).status).toBe(404)
+    expect((await put(me, '1e3')).status).toBe(404)
+  })
+
+  it('guardar dos veces la misma guía no la repite y responde 200', async () => {
+    const me = await newMember()
+
+    expect((await put(me, 101)).status).toBe(201)
+    expect((await put(me, 101)).status).toBe(200)
+    expect(((await list(me)).body.guides as unknown[]).length).toBe(1)
+  })
+
+  it(`no pasa de ${SAVED_GUIDES_MAX} guías: la siguiente es 409 saved_limit`, async () => {
+    const me = await newMember()
+    // Se llenan por SQL: por HTTP saltaría el límite de peticiones.
+    await payload.db.drizzle.execute(sql`
+      INSERT INTO member_saved_guide (member_id, guide_id)
+      SELECT ${me.id}, g FROM generate_series(1000, ${1000 + SAVED_GUIDES_MAX - 1}) g`)
+
+    const response = await put(me, 101)
+
+    expect(response.status).toBe(409)
+    expect(await response.json()).toEqual({ error: 'saved_limit' })
+  })
+
+  it('pasado el límite de peticiones es 429 con Retry-After', async () => {
+    const me = await newMember()
+    let last: Response | undefined
+    for (let i = 0; i < 61; i += 1) last = await put(me, 101)
+
+    expect(last?.status).toBe(429)
+    expect(last?.headers.get('retry-after')).toBeTruthy()
+  })
+})
+
+describe('DELETE /api/guardadas/[id]', () => {
+  it('quita la guía de la lista, con o sin Premium, y repetirlo no falla', async () => {
+    const me = await newMember()
+    await put(me, 101)
+    await payload.db.drizzle.execute(sql`DELETE FROM member_entitlement WHERE member_id = ${me.id}`)
+
+    expect((await del(me, 101)).status).toBe(204)
+    expect((await del(me, 101)).status).toBe(204)
+    expect((await list(me)).body.guides).toEqual([])
+  })
+
+  it('nunca quita la de otro miembro', async () => {
+    const a = await newMember()
+    const b = await newMember()
+    await put(a, 101)
+
+    expect((await del(b, 101)).status).toBe(204)
+    expect(((await list(a)).body.guides as unknown[]).length).toBe(1)
+  })
+
+  it('sin Origin es 403', async () => {
+    const me = await newMember()
+    await put(me, 101)
+
+    expect((await del(me, 101, null)).status).toBe(403)
+    expect(((await list(me)).body.guides as unknown[]).length).toBe(1)
+  })
+})
+
+describe('la cuenta', () => {
+  it('la exportación lleva las guías guardadas', async () => {
+    const me = await newMember()
+    clock = NOW
+    await put(me, 101)
+
+    const data = await exportAccountData(payload.db.drizzle, me.id, new Date(NOW))
+
+    expect(data?.version).toBe(3)
+    expect(data?.savedGuides).toEqual([{ guideId: 101, savedAt: new Date(NOW).toISOString() }])
+  })
+
+  it('borrar al miembro borra su lista', async () => {
+    const me = await newMember()
+    await put(me, 101)
+
+    await payload.db.drizzle.execute(sql`DELETE FROM member WHERE id = ${me.id}`)
+    const rows = await payload.db.drizzle.execute(
+      sql`SELECT count(*)::int AS n FROM member_saved_guide WHERE member_id = ${me.id}`,
+    )
+
+    expect(rows.rows[0]).toEqual({ n: 0 })
+  })
+})

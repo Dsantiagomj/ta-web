@@ -8,6 +8,7 @@
 import { and, asc, desc, eq, gt, inArray, or, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { commentsForExport } from '@/lib/comments/store'
+import { savedGuidesOf } from '@/lib/saved-guides/store'
 
 import { avatarOf } from './avatar'
 import {
@@ -83,6 +84,8 @@ export type AccountExport = {
    * dispositivo ni de la IP, que solo sirven comparados con otros.
    */
   devices: { signedUp: boolean; firstSeenAt: Iso; lastSeenAt: Iso }[]
+  /** Las guías que guardó para leerlas sin conexión (PREM-14), la más reciente primero. */
+  savedGuides: { guideId: number; savedAt: Iso }[]
 }
 
 const iso = (date: Date): Iso => date.toISOString()
@@ -182,7 +185,10 @@ export async function exportAccountData(
         .orderBy(asc(memberStepNote.guideId), asc(memberStepNote.step))
     : []
 
-  const commented = await commentsForExport(db, memberId)
+  const [commented, saved] = await Promise.all([
+    commentsForExport(db, memberId),
+    savedGuidesOf(db, memberId),
+  ])
   const devices = await db
     .select({
       signedUp: memberDevice.signedUp,
@@ -263,6 +269,7 @@ export async function exportAccountData(
       firstSeenAt: iso(device.createdAt),
       lastSeenAt: iso(device.lastSeenAt),
     })),
+    savedGuides: saved.map((row) => ({ guideId: row.guideId, savedAt: iso(row.savedAt) })),
   }
 }
 
