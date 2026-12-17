@@ -4,8 +4,11 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AccountButton } from '@/components/site/AccountButton'
-import { CHARACTER_KEY, type Character } from '@/lib/checklists/progress/character'
-import { PICK_CHARACTER_EVENT } from '@/lib/site/account-events'
+import {
+  CHARACTER_KEY,
+  type Character,
+  PICK_CHARACTER_EVENT,
+} from '@/lib/checklists/progress/character'
 
 // PREM-1, S7, S23. «Personaje activo» en el menú de la cuenta: con dos o más personajes se elige
 // de quién es el progreso que leen y marcan las checklists. El cambio lo hace switch.ts (su

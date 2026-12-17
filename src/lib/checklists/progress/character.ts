@@ -88,3 +88,10 @@ export function activeCharacter(value: Characters | null): Character | undefined
 /** Si el personaje activo de este navegador es de solo ver (sin Premium, S23). */
 export const activeReadOnly = (storage: Pick<Storage, 'getItem'>): boolean =>
   activeCharacter(readCharacters(storage))?.readOnly === true
+
+/**
+ * El evento con el que una isla del progreso pide cambiar de personaje (PREM-1): `detail.id`.
+ * Lo atiende el menú de la cuenta (`AccountButton`), que es quien sincroniza, con
+ * `preventDefault()`; si nadie lo atiende (la sesión caducó), `dispatchEvent` devuelve `true`.
+ */
+export const PICK_CHARACTER_EVENT = 'ta:personaje'

@@ -10,8 +10,8 @@ import {
   readCharacters,
   type Character,
   type Characters,
+  PICK_CHARACTER_EVENT,
 } from '@/lib/checklists/progress/character'
-import { PICK_CHARACTER_EVENT } from '@/lib/site/account-events'
 
 import { safeStorage } from './progress-shared'
 import { progressStrings } from './progress-strings'
@@ -85,13 +85,13 @@ export function startCharacterUi({ onUnhandled }: { onUnhandled: () => void }): 
     list.replaceChildren(
       ...characters.list.map((character) => {
         const on = character.id === characters?.active
-        const option = el('button', 'ck-opt')
+        const option = el('button', 'ck-who-opt')
         option.type = 'button'
         option.setAttribute('role', 'radio')
         option.setAttribute('aria-checked', String(on))
         option.tabIndex = on ? 0 : -1
         option.dataset.character = character.id
-        const text = el('span', 'ck-opt__x')
+        const text = el('span', 'ck-who-opt__x')
         const name = document.createElement('b')
         name.textContent = character.name
         text.append(name)
@@ -100,18 +100,18 @@ export function startCharacterUi({ onUnhandled }: { onUnhandled: () => void }): 
           server.textContent = character.server
           text.append(server)
         }
-        option.append(face(character, 'ck-opt__face'), text)
+        option.append(face(character, 'ck-who-opt__face'), text)
         if (character.readOnly) {
-          const lock = el('span', 'ck-opt__lock', LOCK)
-          const tip = el('span', 'ck-tip ck-tip--left')
+          const lock = el('span', 'ck-who-opt__lock', LOCK)
+          const tip = el('span', 'ck-who-tip ck-who-tip--left')
           tip.setAttribute('role', 'tooltip')
-          tip.id = `ck-opt-tip-${character.id}`
+          tip.id = `ck-who-opt-tip-${character.id}`
           tip.textContent = s.lockedRow
           lock.append(tip)
           option.setAttribute('aria-describedby', tip.id)
           option.append(lock)
         }
-        option.append(el('span', 'ck-opt__tick', TICK))
+        option.append(el('span', 'ck-who-opt__tick', TICK))
         return option
       }),
     )
@@ -129,8 +129,8 @@ export function startCharacterUi({ onUnhandled }: { onUnhandled: () => void }): 
     chip.setAttribute('aria-expanded', 'false')
     chip.setAttribute('aria-controls', 'ck-who-pop')
     chip.setAttribute('aria-describedby', 'ck-who-l')
-    const lock = el('span', 'ck-lock')
-    lock.dataset.ckLock = ''
+    const lock = el('span', 'ck-who-lock')
+    lock.dataset.ckWhoLock = ''
     pop = el('div', 'ck-who__pop')
     pop.id = 'ck-who-pop'
     pop.setAttribute('role', 'dialog')
@@ -166,14 +166,14 @@ export function startCharacterUi({ onUnhandled }: { onUnhandled: () => void }): 
     }
     chip!.replaceChildren(face(active, 'ck-chip__face'), active.name)
     chip!.insertAdjacentHTML('beforeend', CHEVRON)
-    const lock = root.querySelector<HTMLElement>('[data-ck-lock]')!
+    const lock = root.querySelector<HTMLElement>('[data-ck-who-lock]')!
     lock.replaceChildren()
     lock.hidden = !active.readOnly
     if (active.readOnly) {
-      const button = el('button', 'ck-lock__b', LOCK)
+      const button = el('button', 'ck-who-lock__b', LOCK)
       button.type = 'button'
       button.setAttribute('aria-label', s.locked(active.name))
-      const tip = el('span', 'ck-tip')
+      const tip = el('span', 'ck-who-tip')
       tip.setAttribute('aria-hidden', 'true')
       tip.textContent = s.locked(active.name)
       lock.append(button, tip)
@@ -194,7 +194,7 @@ export function startCharacterUi({ onUnhandled }: { onUnhandled: () => void }): 
     const target = event.target instanceof Element ? event.target : null
     if (!target || !root) return
     if (chip?.contains(target)) return setOpen(pop?.hidden === true)
-    const option = target.closest<HTMLElement>('.ck-opt')
+    const option = target.closest<HTMLElement>('.ck-who-opt')
     if (option && pop?.contains(option)) {
       setOpen(false, true)
       if (option.getAttribute('aria-checked') !== 'true') pick(option.dataset.character ?? '')
@@ -209,10 +209,10 @@ export function startCharacterUi({ onUnhandled }: { onUnhandled: () => void }): 
       event.stopPropagation()
       return setOpen(false, true)
     }
-    const option = (event.target as Element | null)?.closest?.<HTMLElement>('.ck-opt')
+    const option = (event.target as Element | null)?.closest?.<HTMLElement>('.ck-who-opt')
     if (!option || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
     event.preventDefault()
-    const all = [...pop.querySelectorAll<HTMLElement>('.ck-opt')]
+    const all = [...pop.querySelectorAll<HTMLElement>('.ck-who-opt')]
     const at = all.indexOf(option)
     const next =
       event.key === 'Home'
