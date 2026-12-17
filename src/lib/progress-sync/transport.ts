@@ -27,6 +27,12 @@ export type PushResult =
    * solo está aquí: se deja de sincronizar con la cola y el progreso del navegador intactos.
    */
   | { status: 'profile-full' }
+  /**
+   * El personaje no guarda progreso sin Premium (403 `profile_read_only`, S23): nada de este
+   * envío se guardará mientras siga así. Las islas no dejan marcar en él; esto solo llega desde
+   * una pestaña que no se enteró del cambio.
+   */
+  | { status: 'read-only' }
   /** Algo que no se arregla reintentando (403 de Origin, 404 de cuentas apagadas o de perfil). */
   | { status: 'stop' }
 
@@ -36,10 +42,23 @@ export function retryAfterMs(response: Response): number {
   return (Number.isFinite(seconds) && seconds > 0 ? seconds : 60) * 1000
 }
 
+/** La dirección de /api/progress con el personaje (si lo hay) y `since` (si lo hay). */
+function progressUrl(profile: string | undefined, since?: number): string {
+  const query = new URLSearchParams()
+  if (profile) query.set('profile', profile)
+  if (since !== undefined) query.set('since', String(Math.max(0, Math.floor(since))))
+  const text = query.toString()
+  return text ? `${PROGRESS_URL}?${text}` : PROGRESS_URL
+}
+
+/**
+ * Sin `profile`, el servidor usa el personaje principal (lo crea si hace falta); con él, ese
+ * personaje del miembro (PREM-1).
+ */
 export async function pushEntries(
   entries: SyncEntry[],
   fetcher: FetchLike,
-  options: { keepalive?: boolean } = {},
+  options: { keepalive?: boolean; profile?: string } = {},
 ): Promise<PushResult> {
   let response: Response
   try {
@@ -47,7 +66,7 @@ export async function pushEntries(
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ entries }),
+      body: JSON.stringify(options.profile ? { profile: options.profile, entries } : { entries }),
       cache: 'no-store',
       ...(options.keepalive && { keepalive: true }),
     })
@@ -65,6 +84,9 @@ export async function pushEntries(
   if (response.status === 401) return { status: 'unauthorized' }
   if (response.status === 429)
     return { status: 'rate-limited', retryAfterMs: retryAfterMs(response) }
+  if (response.status === 403 && (await errorCode(response)) === 'profile_read_only') {
+    return { status: 'read-only' }
+  }
   if (response.status === 413) {
     return (await errorCode(response)) === 'profile_full'
       ? { status: 'profile-full' }
@@ -88,14 +110,18 @@ export type PullResult =
       | { status: 'rejected' }
       | { status: 'too-large' }
       | { status: 'profile-full' }
+      | { status: 'read-only' }
     >
 
-/** Lo del servidor: todo, o solo lo posterior a `since` (ms). */
-export async function pullEntries(fetcher: FetchLike, since?: number): Promise<PullResult> {
+/** Lo del servidor de ese personaje (sin él, el principal): todo, o solo lo posterior a `since` (ms). */
+export async function pullEntries(
+  fetcher: FetchLike,
+  since?: number,
+  profile?: string,
+): Promise<PullResult> {
   let response: Response
   try {
-    const query = since === undefined ? '' : `?since=${Math.max(0, Math.floor(since))}`
-    response = await fetcher(`${PROGRESS_URL}${query}`, {
+    response = await fetcher(progressUrl(profile, since), {
       credentials: 'same-origin',
       cache: 'no-store',
     })

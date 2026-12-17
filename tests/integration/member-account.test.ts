@@ -107,7 +107,56 @@ describe('getAccount', () => {
         breedId: 4,
         gender: 'f',
         server: 'Tal Kasha',
+        head: '/img/game/cabezas/sram-mujer.webp',
+        readOnly: false,
       },
+    ])
+  })
+
+  it('cada personaje trae su cabeza y si se puede escribir (PREM-1, S23)', async () => {
+    const { auth, member: m, headers } = await memberWithSession()
+    const deps = { auth, db: payload.db.drizzle }
+    const base = Date.now() - 10 * DAY
+    await payload.db.drizzle.insert(memberProfile).values([
+      {
+        memberId: m.id,
+        name: 'Lin',
+        isDefault: true,
+        breedId: 9,
+        gender: 'f',
+        createdAt: new Date(base),
+      },
+      {
+        memberId: m.id,
+        name: 'Kiwi',
+        isDefault: false,
+        breedId: 4,
+        gender: 'm',
+        createdAt: new Date(base + DAY),
+      },
+      { memberId: m.id, name: 'Sin clase', isDefault: false, createdAt: new Date(base + 2 * DAY) },
+    ])
+    const view = async () => {
+      const account = await getAccount(headers, deps)
+      if (!account.signedIn) throw new Error('debería haber sesión')
+      return account.profiles.map(({ name, head, readOnly }) => ({ name, head, readOnly }))
+    }
+
+    // Premium: todos se escriben.
+    await grant(m.id, { currentPeriodEnd: new Date(Date.now() + 30 * DAY) })
+    expect(await view()).toEqual([
+      { name: 'Lin', head: '/img/game/cabezas/ocra-mujer.webp', readOnly: false },
+      { name: 'Kiwi', head: '/img/game/cabezas/sram-hombre.webp', readOnly: false },
+      { name: 'Sin clase', head: null, readOnly: false },
+    ])
+
+    // Premium terminado: solo el primero que creó se escribe; los demás, solo se ven.
+    await payload.db.drizzle.delete(memberEntitlement).where(eq(memberEntitlement.memberId, m.id))
+    await grant(m.id, { currentPeriodEnd: new Date(Date.now() - DAY) })
+    expect((await view()).map(({ name, readOnly }) => ({ name, readOnly }))).toEqual([
+      { name: 'Lin', readOnly: false },
+      { name: 'Kiwi', readOnly: true },
+      { name: 'Sin clase', readOnly: true },
     ])
   })
 

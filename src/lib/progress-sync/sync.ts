@@ -177,7 +177,11 @@ export function createSync(deps: SyncDeps): Sync {
 
   /** Envía un trozo; si el servidor rechaza alguna entrada, parte el trozo hasta soltar la que falla. */
   async function send(chunk: SyncEntry[], keepalive: boolean): Promise<FlushResult> {
-    const result = await pushEntries(chunk, deps.fetch, { keepalive })
+    // El personaje atado en el momento de enviar: cambiar de personaje vacía antes la cola.
+    const result = await pushEntries(chunk, deps.fetch, {
+      keepalive,
+      profile: readState(storage).profile,
+    })
     switch (result.status) {
       case 'ok':
         dequeue(storage, chunk)
@@ -198,6 +202,11 @@ export function createSync(deps: SyncDeps): Sync {
         failures += 1
         schedule(Math.min(MAX_BACKOFF_MS, FLUSH_DELAY_MS * 2 ** failures))
         return 'retry'
+      case 'read-only':
+        // Ese personaje no guardará nada sin Premium: reintentar no sirve y atascaría la cola.
+        dequeue(storage, chunk)
+        failures = 0
+        return 'ok'
       case 'rejected': {
         // Lo que el servidor señaló nunca se admitirá: se suelta y lo demás se envía otra vez.
         const bad = new Set(result.indexes)
@@ -248,7 +257,7 @@ export function createSync(deps: SyncDeps): Sync {
     if (stopped) return 'stopped'
     const wait = (readState(storage).retryAt ?? 0) - now()
     if (wait > 0) return 'rate-limited'
-    const result = await pullEntries(deps.fetch, since)
+    const result = await pullEntries(deps.fetch, since, readState(storage).profile)
     if (result.status === 'unauthorized' || result.status === 'stop') {
       halt()
       return 'stopped'

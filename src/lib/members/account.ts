@@ -6,6 +6,7 @@ import { asc, desc, eq } from '@payloadcms/db-postgres/drizzle'
 
 import { avatarUrl, avatarVersionOf } from './avatar'
 import { breedById, breedImage, isGender, type Gender } from './breeds'
+import { writableProfileId } from './profiles'
 import { member, memberProfile } from './schema'
 import { getViewer, memberDb, type ViewerDeps, type ViewerPlan } from './viewer'
 
@@ -16,6 +17,13 @@ export type AccountProfile = {
   breedId: number | null
   gender: Gender | null
   server: string | null
+  /** La cabeza de su clase y sexo; sin clase, `null`. */
+  head: string | null
+  /**
+   * Sin Premium (nunca lo tuvo o se le venció), solo el primero que se creó se escribe: los
+   * demás se ven pero no guardan progreso (S23; `canWriteProfile` lo hace cumplir).
+   */
+  readOnly: boolean
 }
 
 export type Account =
@@ -41,7 +49,7 @@ export async function getAccount(headers: Headers, deps: ViewerDeps = {}): Promi
   if (!viewer.signedIn) return { signedIn: false }
 
   const db = deps.db ?? (await memberDb())
-  const [rows, version, [since]] = await Promise.all([
+  const [rows, version, [since], writable] = await Promise.all([
     db
       .select({
         id: memberProfile.id,
@@ -56,12 +64,19 @@ export async function getAccount(headers: Headers, deps: ViewerDeps = {}): Promi
       .orderBy(desc(memberProfile.isDefault), asc(memberProfile.createdAt), asc(memberProfile.id)),
     avatarVersionOf(db, viewer.memberId),
     db.select({ createdAt: member.createdAt }).from(member).where(eq(member.id, viewer.memberId)),
+    writableProfileId(viewer.memberId, viewer.premium, db),
   ])
-  // La columna es texto libre en la base; aquí solo pasa un sexo conocido.
-  const profiles: AccountProfile[] = rows.map((row) => ({
-    ...row,
-    gender: isGender(row.gender) ? row.gender : null,
-  }))
+  const profiles: AccountProfile[] = rows.map((row) => {
+    // La columna es texto libre en la base; aquí solo pasa un sexo conocido.
+    const gender = isGender(row.gender) ? row.gender : null
+    const breed = breedById(row.breedId)
+    return {
+      ...row,
+      gender,
+      head: breed ? breedImage(breed, gender) : null,
+      readOnly: writable !== null && row.id !== writable,
+    }
+  })
   const main = profiles[0]
   const breed = breedById(main?.breedId)
   const avatar = version

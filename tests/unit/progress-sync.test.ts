@@ -516,3 +516,42 @@ describe('un solo envío entre pestañas', () => {
     expect(window.localStorage.getItem('ta-web:progress-sync-lock')).toBeNull()
   })
 })
+
+describe('el personaje atado (PREM-1)', () => {
+  it('envía y trae con el personaje que este navegador tiene atado', async () => {
+    window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'kiwi' }))
+    const api = okServer()
+    await started(make(api.fetch))
+    expect(api.calls[0]!.url).toBe('/api/progress?profile=kiwi')
+    tick('1203', 100)
+    await advance(FLUSH_DELAY_MS)
+    const post = api.calls.find((call) => call.method === 'POST')!
+    expect(post.body).toMatchObject({ profile: 'kiwi', entries: [{ kind: 'quest', key: '1203' }] })
+    await sync!.pull(4_000)
+    expect(api.calls.at(-1)!.url).toBe('/api/progress?profile=kiwi&since=4000')
+  })
+
+  it('sin personaje atado, ni lo nombra (el servidor usa el principal)', async () => {
+    const api = okServer()
+    await started(make(api.fetch))
+    tick('1203', 100)
+    await advance(FLUSH_DELAY_MS)
+    expect(api.calls[0]!.url).toBe('/api/progress')
+    expect(api.calls.find((call) => call.method === 'POST')!.body).not.toHaveProperty('profile')
+  })
+
+  it('un 403 profile_read_only suelta lo enviado y sigue: ese personaje no guarda nada sin Premium', async () => {
+    window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'kiwi' }))
+    const api = server((call) =>
+      call.method === 'POST'
+        ? json({ error: 'profile_read_only' }, { status: 403 })
+        : json({ profile: 'kiwi', now: 5_000_000, entries: [] }),
+    )
+    const s = make(api.fetch)
+    await started(s)
+    tick('1203', 100)
+    expect(await s.flush()).toBe('ok')
+    expect(readQueue(window.localStorage)).toEqual([])
+    expect(s.stopped).toBe(false)
+  })
+})
