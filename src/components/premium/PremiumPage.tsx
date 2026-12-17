@@ -84,11 +84,6 @@ const rows = (devices: number): Row[] => [
   },
   { name: 'Anuncios', free: 'Sí', premium: 'Ninguno' },
   {
-    name: 'Modo compacto',
-    hint: 'Las guías más densas: todo el paso a la vista, sin relleno.',
-    free: '—',
-  },
-  {
     name: 'Misiones hechas en toda la web',
     hint: 'Marca una misión en su guía y sale hecha en las checklists, los logros y las guías de Dofus.',
     free: '—',

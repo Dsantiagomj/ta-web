@@ -220,11 +220,12 @@ export async function SlugContent({
  * cabecera (el PNJ que da la misión, el título, el subtítulo y Prerrequisitos, Necesitarás
  * y Recompensas, con los objetos en la bolsa), la entrada, los pasos separados por una
  * línea y el cierre. Lo que la guía no guarda no se pinta. Una sola isla de cliente; la de
- * la vista previa solo en draft mode. Con las cuentas encendidas, el selector «Guía completa
- * / Modo compacto» bajo el título.
+ * la vista previa solo en draft mode. La guía no ofrece el modo compacto: en ella, «Encima del
+ * juego» (PREM-5) llega con la cuenta, en un hueco de la cabecera.
  *
- * `compact` es /compacto/<slug> (DESIGN.md, Compact mode), solo para quien tiene Premium: sin
- * el fondo de la zona, el render ni la fecha, con los pasos numerados y las capturas plegadas.
+ * `compact` es /compacto/<slug> (DESIGN.md, Compact mode), que sigue en el código pero ya no se
+ * enlaza desde la web: sin el fondo de la zona, el render ni la fecha, con los pasos numerados y
+ * las capturas plegadas.
  */
 export function QuestGuideView({
   page,
@@ -252,9 +253,12 @@ export function QuestGuideView({
   const card =
     nextCard && compact ? { ...nextCard, href: compactNextHref(nextCard.href) } : nextCard
   const content = guideContent(guide)
-  const viewSwitch = membersEnabled(process.env) ? (
-    <GuideViewSwitch slug={guide.slug} current={compact ? 'compact' : 'full'} />
-  ) : undefined
+  // El modo compacto ya no se ofrece en la guía completa: solo su propia página enseña el
+  // selector (para volver a la completa), con «Encima del juego» al lado.
+  const viewSwitch =
+    compact && membersEnabled(process.env) ? (
+      <GuideViewSwitch slug={guide.slug} current="compact" />
+    ) : undefined
   const views =
     viewSwitch && viewTools ? (
       <div className="qviews">
@@ -283,6 +287,7 @@ export function QuestGuideView({
             compact={compact}
             questId={questDofusId(guide)}
             save={{ id: guide.id }}
+            overlay={compact ? undefined : { slug: guide.slug }}
           />
           {/* Las notas de quien tiene sesión (PREM-12): oculto; lo abre la isla del menú de la cuenta. */}
           <div className="qnotes" data-notes={guide.id} hidden />

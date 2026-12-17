@@ -250,6 +250,9 @@ export function AccountButton({ member }: { member: Member }) {
   // «Guardar» en la cabecera de la guía (PREM-14): su trozo baja solo si la página tiene el hueco.
   // Se busca otra vez en cada ruta (`pathname`): con `next/link` la cabecera no se vuelve a montar.
   const [save, setSave] = useState<{ path: string; node: ReactNode } | null>(null)
+  // «Encima del juego» en la guía (PREM-5): solo con Premium, y su trozo baja solo si la página
+  // tiene el hueco. Como `save`, se busca en cada ruta.
+  const [guideOverlay, setGuideOverlay] = useState<{ path: string; node: ReactNode } | null>(null)
   // Avisos de guías (PREM-13): Torre cambió una guía guardada después de la última visita.
   const [updated, setUpdated] = useState(false)
   // «Seguir donde ibas» (PREM-8): lo último del personaje activo, leído al abrir el menú.
@@ -346,6 +349,24 @@ export function AccountButton({ member }: { member: Member }) {
       alive = false
     }
   }, [pathname, member.plan])
+
+  // «Encima del juego»: el hueco de la cabecera de la guía y, con Premium, el botón. El título
+  // sale del h1 de la página.
+  useEffect(() => {
+    if (!isPremium(member)) return
+    const slot = document.querySelector<HTMLElement>('[data-overlay-guide]')
+    if (!slot) return
+    let alive = true
+    void import('@/components/game/overlay/OverlayPortal').then((m) => {
+      if (alive) {
+        const title = document.querySelector('h1')?.textContent ?? ''
+        setGuideOverlay({ path: pathname, node: <m.OverlayPortal slot={slot} title={title} /> })
+      }
+    })
+    return () => {
+      alive = false
+    }
+  }, [pathname, member])
 
   // Abierto, un clic fuera lo cierra y Escape lo cierra devolviendo el foco al botón.
   useEffect(() => {
@@ -592,6 +613,7 @@ export function AccountButton({ member }: { member: Member }) {
         </p>
       )}
       {save?.path === pathname && save.node}
+      {guideOverlay?.path === pathname && guideOverlay.node}
     </div>
   )
 }

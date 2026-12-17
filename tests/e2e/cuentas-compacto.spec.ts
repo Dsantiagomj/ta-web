@@ -24,14 +24,13 @@ const GUIDE_ONLY = [
 
 const lock = (page: Page) => page.getByRole('region', { name: 'El modo compacto es de Premium' })
 
-test('la guía completa enseña el selector y lleva al modo compacto', async ({ page }) => {
+// La guía completa ya no ofrece el modo compacto (guia-propuesta-d, S2): la página sigue
+// existiendo y se prueba aquí, pero nada de la web lleva a ella.
+test('la guía completa no enseña el selector ni enlaza al modo compacto', async ({ page }) => {
   await page.goto(`${ORIGIN}/${seedGuide.slug}`)
-  const views = page.getByRole('navigation', { name: 'Vista de la guía' })
-  await expect(views.getByRole('link', { name: 'Guía completa' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  )
-  await expect(views.getByRole('link', { name: /^Modo compacto/ })).toHaveAttribute('href', COMPACT)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(seedGuide.title)
+  await expect(page.getByRole('navigation', { name: 'Vista de la guía' })).toHaveCount(0)
+  await expect(page.locator('a[href^="/compacto"]')).toHaveCount(0)
 })
 
 test('sin cuenta: el candado, sin la guía, por petición y sin indexar', async ({ page }) => {
@@ -119,25 +118,28 @@ test('con Premium: la guía compacta, sin fondo ni render, con las capturas pleg
   await context.close()
 })
 
-// «Encima del juego» (PREM-5, DESIGN.md, Game overlay): solo en /compacto con Premium.
+// «Encima del juego» (PREM-5, DESIGN.md, Game overlay): con Premium, en la guía completa (y en
+// /compacto, que sigue en el código).
 const OVERLAY = 'Abrir la guía en una ventana pequeña encima del juego'
 
-test('«Encima del juego» no está en la guía completa ni en el candado', async ({ page }) => {
+test('«Encima del juego» no está en la guía completa sin Premium ni en el candado', async ({
+  page,
+}) => {
   await page.goto(`${ORIGIN}/${seedGuide.slug}`)
-  await expect(page.getByRole('navigation', { name: 'Vista de la guía' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(seedGuide.title)
   await expect(page.getByRole('button', { name: OVERLAY })).toHaveCount(0)
   await page.goto(`${ORIGIN}${COMPACT}`)
   await expect(lock(page)).toBeVisible()
   await expect(page.getByRole('button', { name: OVERLAY })).toHaveCount(0)
 })
 
-test('con Premium: «Encima del juego» abre la guía en una ventana, un paso a la vez', async ({
+test('con Premium: «Encima del juego» abre la guía completa en una ventana, un paso a la vez', async ({
   playwright,
   browser,
 }) => {
   const { context, page, email } = await signedInBrowser(playwright, browser)
   await grantPremium(email)
-  await page.goto(COMPACT)
+  await page.goto(`/${seedGuide.slug}`)
   const steps = page.locator('.qstep')
   const total = await steps.count()
   expect(total).toBeGreaterThan(2)
@@ -171,6 +173,19 @@ test('con Premium: «Encima del juego» abre la guía en una ventana, un paso a 
     page.getByRole('button', { name: OVERLAY }).click(),
   ])
   await expect(again.getByText(`Paso 3 de ${total}`)).toBeVisible()
+  await context.close()
+})
+
+test('con cuenta gratis: la guía completa no trae «Encima del juego»', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page } = await signedInBrowser(playwright, browser)
+  await page.goto(`/${seedGuide.slug}`)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(seedGuide.title)
+  // Con la cuenta ya conocida: el botón de Guardar es lo que llega a la cabecera.
+  await expect(page.getByRole('button', { name: /Guardar/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: OVERLAY })).toHaveCount(0)
   await context.close()
 })
 
