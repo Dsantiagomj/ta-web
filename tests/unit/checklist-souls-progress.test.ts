@@ -16,6 +16,7 @@ import {
   parseBackup,
   parseProgress,
 } from '@/lib/checklists/progress/store'
+import { mergeProgress } from '@/lib/checklists/progress/merge'
 import type { SoulsIslandData } from '@/lib/checklists/souls'
 
 // El progreso del Ocre: las almas que se tienen, en `souls` de ta-web:progress, por el ID de
@@ -191,5 +192,26 @@ describe('el contador de almas (soulCounts)', () => {
       '"soulCounts":[]',
     )
     expect(parseBackup(text)).toBeNull()
+  })
+
+  it('una cuenta vieja no revive un alma desmarcada después', () => {
+    const counted = setSoulCount(emptyProgress(), 5, 4, 100)
+    const unticked = setSoul(counted, 5, false, 200)
+    const merged = mergeProgress(counted, unticked)
+    expect(merged.souls['5']).toBeUndefined()
+    expect(merged.soulCounts).toBeUndefined()
+    expect(soulCount(mergeProgress(counted, setSoul(unticked, 5, true, 300)), 5)).toBe(1)
+  })
+
+  it('una copia antigua con almas borradas y sin soulCounts se lee igual', () => {
+    const old = {
+      ...emptyProgress(),
+      souls: { '5': 10 },
+      gone: { ...emptyGone(), souls: { '6': 12 } },
+    }
+    const back = parseBackup(JSON.stringify(backupFile(old as never, new Date(NOW))))
+    expect(back?.souls).toEqual({ '5': 10 })
+    expect(back?.gone?.souls).toEqual({ '6': 12 })
+    expect(back?.soulCounts).toBeUndefined()
   })
 })
