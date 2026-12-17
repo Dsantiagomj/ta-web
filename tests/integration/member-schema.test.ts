@@ -24,6 +24,7 @@ const MEMBER_TABLES = [
   'member_profile',
   'member_progress',
   'member_rate_limit',
+  'member_saved_guide',
   'member_session',
   'member_step_note',
   'member_verification',
@@ -156,6 +157,11 @@ describe('tablas de miembros', () => {
       'member_id text',
       'reason text',
       'token_hash text',
+    ])
+    expect(byTable.member_saved_guide).toEqual([
+      'guide_id integer',
+      'member_id text',
+      'saved_at timestamp with time zone',
     ])
     expect(byTable.member_device).toEqual([
       'created_at timestamp with time zone',
