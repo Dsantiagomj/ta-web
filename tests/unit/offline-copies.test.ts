@@ -30,7 +30,16 @@ class FakeCache {
   }
 }
 
-function setup(files: Record<string, () => Response>) {
+/** Como en el navegador, una respuesta opaca sigue opaca al clonarla. */
+const opaque = (body: string): Response => {
+  const response = new Response(body)
+  Object.defineProperty(response, 'type', { value: 'opaque' })
+  Object.defineProperty(response, 'clone', { value: () => opaque(body) })
+  return response
+}
+
+/** `cors: false` es Media sin la regla CORS de R2: el navegador rechaza el modo `cors`. */
+function setup(files: Record<string, () => Response>, { cors = true } = {}) {
   const stores = new Map<string, FakeCache>()
   const caches = {
     open: async (name: string) => {
@@ -42,7 +51,8 @@ function setup(files: Record<string, () => Response>) {
   const fetch = vi.fn(async (url: string, init?: RequestInit) => {
     const make = files[url]
     if (!make) throw new TypeError('Failed to fetch')
-    if (url.startsWith(MEDIA) && init?.mode !== 'no-cors') throw new TypeError('CORS')
+    if (url.startsWith(MEDIA) && init?.mode === 'no-cors') return opaque('img')
+    if (url.startsWith(MEDIA) && !cors) throw new TypeError('CORS')
     return make()
   })
   const deps: CopyDeps = { fetch, caches, origin: ORIGIN }
@@ -97,16 +107,72 @@ describe('saveCopy', () => {
     expect(await page?.text()).not.toContain('off-strip')
   })
 
-  it('pide todo sin cookies; las imágenes de otro origen sin CORS', async () => {
-    const { deps, fetch } = setup(SITE)
+  it('pide todo sin cookies; las imágenes de Media con CORS', async () => {
+    const { deps, fetch, store } = setup(SITE)
 
     await saveCopy('/un-hierro-particular', deps)
 
     for (const [, init] of fetch.mock.calls) expect(init?.credentials).toBe('omit')
     expect(fetch).toHaveBeenCalledWith(`${MEDIA}/paso-1-800x600.webp`, {
+      mode: 'cors',
+      credentials: 'omit',
+    })
+    const image = await store(ASSETS_CACHE).match(`${MEDIA}/paso-1-800x600.webp`)
+    expect(image?.type).not.toBe('opaque')
+  })
+
+  it('si Media rechaza CORS, guarda la imagen opaca, como antes de la regla', async () => {
+    const { deps, fetch, store } = setup(SITE, { cors: false })
+
+    const kept = await saveCopy('/un-hierro-particular', deps)
+
+    expect(fetch).toHaveBeenCalledWith(`${MEDIA}/paso-1-800x600.webp`, {
       mode: 'no-cors',
       credentials: 'omit',
     })
+    expect(kept).toContain(`${MEDIA}/paso-1-800x600.webp`)
+    const image = await store(ASSETS_CACHE).match(`${MEDIA}/paso-1-800x600.webp`)
+    expect(image?.type).toBe('opaque')
+  })
+
+  it('una imagen de Media que responde con error no se guarda', async () => {
+    const { deps, fetch, store } = setup({
+      ...SITE,
+      [`${MEDIA}/paso-1-800x600.webp`]: () => new Response('no', { status: 404 }),
+    })
+
+    const kept = await saveCopy('/un-hierro-particular', deps)
+
+    expect(kept).not.toContain(`${MEDIA}/paso-1-800x600.webp`)
+    expect(store(ASSETS_CACHE).entries.has(`${MEDIA}/paso-1-800x600.webp`)).toBe(false)
+    const modes = fetch.mock.calls.filter(([url]) => url.startsWith(MEDIA)).map(([, i]) => i?.mode)
+    expect(modes).toEqual(['cors'])
+  })
+
+  it('una imagen opaca de antes de la regla se cambia por la de CORS', async () => {
+    const { deps, store, caches } = setup(SITE)
+    await (await caches.open(ASSETS_CACHE)).put(`${MEDIA}/paso-1-800x600.webp`, opaque('vieja'))
+
+    const kept = await saveCopy('/un-hierro-particular', deps)
+
+    expect(kept).toContain(`${MEDIA}/paso-1-800x600.webp`)
+    const image = await store(ASSETS_CACHE).match(`${MEDIA}/paso-1-800x600.webp`)
+    expect(image?.type).not.toBe('opaque')
+    expect(await image?.text()).toBe('img')
+  })
+
+  it('si CORS sigue fallando, la imagen opaca guardada se queda sin bajarla otra vez', async () => {
+    const { deps, fetch, store, caches } = setup(SITE, { cors: false })
+    await (await caches.open(ASSETS_CACHE)).put(`${MEDIA}/paso-1-800x600.webp`, opaque('vieja'))
+
+    const kept = await saveCopy('/un-hierro-particular', deps)
+
+    expect(kept).toContain(`${MEDIA}/paso-1-800x600.webp`)
+    const modes = fetch.mock.calls.filter(([url]) => url.startsWith(MEDIA)).map(([, i]) => i?.mode)
+    expect(modes).toEqual(['cors'])
+    expect(await (await store(ASSETS_CACHE).match(`${MEDIA}/paso-1-800x600.webp`))?.text()).toBe(
+      'vieja',
+    )
   })
 
   it('no vuelve a bajar un archivo que ya está guardado', async () => {

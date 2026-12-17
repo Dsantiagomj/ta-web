@@ -37,15 +37,27 @@ async function eachLimited<T>(items: T[], run: (item: T) => Promise<void>): Prom
   await Promise.all(Array.from({ length: Math.min(PARALLEL, items.length) }, worker))
 }
 
-/** Un archivo del sitio, o una imagen de otro origen (sin CORS si Media no lo permite). */
-async function download(asset: Asset, deps: CopyDeps): Promise<Response | null> {
+/**
+ * Un archivo del sitio, o una imagen de otro origen. Media (R2) responde con CORS al sitio desde
+ * 2026-12-17: así se sabe si la imagen falló y Chrome cuenta su tamaño real (a una respuesta
+ * opaca le suma varios MB en la cuota). Si CORS falla (otro dominio, una caché vieja de la CDN),
+ * con `opaque` se guarda opaca, como antes: el worker solo la sirve sin red, en un <img>, y en el
+ * peor caso la imagen sale rota, como sin la copia.
+ */
+async function download(
+  asset: Asset,
+  deps: CopyDeps,
+  { opaque = true } = {},
+): Promise<Response | null> {
+  const init: RequestInit = { credentials: 'omit' }
   try {
-    if (new URL(asset.url).origin === deps.origin) {
-      const response = await deps.fetch(asset.url, { credentials: 'omit' })
-      return response.ok ? response : null
-    }
-    // Sin CORS en Media la respuesta es opaca: no se puede saber si fue un error. El worker solo
-    // la sirve sin red, en un <img>; en el peor caso la imagen sale rota, como sin la copia.
+    if (new URL(asset.url).origin !== deps.origin) init.mode = 'cors'
+    const response = await deps.fetch(asset.url, init)
+    return response.ok ? response : null
+  } catch {
+    if (init.mode !== 'cors' || !opaque) return null
+  }
+  try {
     return await deps.fetch(asset.url, { mode: 'no-cors', credentials: 'omit' })
   } catch {
     return null
@@ -73,16 +85,19 @@ export async function saveCopy(
 
   const keep = async (asset: Asset): Promise<Asset[]> => {
     let stored = await assets.match(asset.url)
-    if (!stored) {
-      const fresh = await download(asset, deps)
-      if (!fresh) return []
-      try {
-        await assets.put(asset.url, fresh.clone())
-      } catch {
-        // Sin espacio (QuotaExceededError): la copia sigue sin este archivo.
-        return []
+    // Una imagen opaca (guardada sin CORS) se cambia por la de CORS cuando Media la da; si no,
+    // se queda la que hay, sin bajarla otra vez.
+    if (!stored || stored.type === 'opaque') {
+      const fresh = await download(asset, deps, { opaque: !stored })
+      if (fresh) {
+        try {
+          await assets.put(asset.url, fresh.clone())
+          stored = fresh
+        } catch {
+          // Sin espacio (QuotaExceededError): la copia sigue sin este archivo, o con el de antes.
+        }
       }
-      stored = fresh
+      if (!stored) return []
     }
     kept.add(asset.url)
     // Las fuentes y fondos de una hoja también hacen falta sin red.
