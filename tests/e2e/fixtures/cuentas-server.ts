@@ -48,6 +48,10 @@ export function cuentasWebServer({ port }: { port: number }): WebServer {
       UMAMI_HOST: '',
       UMAMI_WEBSITE_ID: '',
       MEMBERS_ENABLED: '1',
+      // Todas las pruebas de cuentas se registran contra este servidor el mismo día: con el tope
+      // por defecto (50, src/lib/members/sign-up-cap.ts) las últimas recibían un 403. Ninguna
+      // prueba E2E mide el tope; lo cubren las de integración.
+      MEMBERS_EMAIL_SIGNUPS_PER_DAY: '1000',
       BETTER_AUTH_SECRET: CUENTAS_E2E.betterAuthSecret,
       BETTER_AUTH_URL: `http://localhost:${port}`,
       EDGE_SECRET: CUENTAS_E2E.edgeSecret,
