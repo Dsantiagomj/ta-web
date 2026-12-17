@@ -2126,6 +2126,14 @@ mark.hit {
   object-fit: cover;
 }
 
+/* Premium: un aro de 2px en el color Premium con 2px de hueco del color de la barra (DESIGN.md,
+   Header account button). Cabe en el relleno de 4px del botón. */
+.acct-av--ring {
+  box-shadow:
+    0 0 0 2px var(--color-bar),
+    0 0 0 0.25rem var(--color-accent-2);
+}
+
 /* La cabeza del personaje es una imagen del juego de 64px: a su tamaño, sin recortarla. */
 .acct-av--head img {
   width: min(100%, 4rem);
@@ -2285,6 +2293,18 @@ mark.hit {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* La fila del plan: «Ver Premium» a la derecha; con Premium, la estrella en su color. */
+.acct-menu__more {
+  margin-left: auto;
+  color: var(--color-accent-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.acct-menu__row--prem svg {
+  stroke: var(--color-accent-2);
 }
 
 @media (hover: hover) and (pointer: fine) {
