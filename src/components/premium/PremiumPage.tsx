@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- arte decorativo con tamaño fijo, sin el optimizador
    de Next (como la columna de arte de /entrar) */
 import astrub from '@/components/members/entrar/art/astrub-1200.webp'
+import { NEW_TAB, NewTabNote } from '@/components/site/NewTab'
 
 import './premium-page.css'
 
@@ -127,6 +128,26 @@ const rows = (devices: number): Row[] => [
     hint: 'Las guías que guardes se leen sin internet, en el celular o en una segunda pantalla.',
     free: '—',
   },
+  {
+    name: 'Guía encima del juego',
+    hint: 'Los pasos, lo que necesitas y las coordenadas en una ventana que flota sobre Dofus.',
+    free: '—',
+  },
+  {
+    name: 'Archimonstruos',
+    hint: 'Qué archimonstruos tiene cada personaje en sus piedras de alma, ordenados por zona.',
+    free: '—',
+  },
+  {
+    name: 'Checklists en grupo',
+    hint: 'Una checklist compartida con tu grupo, con el progreso de cada uno.',
+    free: '—',
+  },
+  {
+    name: 'Temas Premium',
+    hint: 'Más colores para la web, además de los temas gratis.',
+    free: '—',
+  },
 ]
 
 function Tick({ label }: { label?: string }) {
@@ -174,8 +195,9 @@ export function PremiumPage({
           </div>
           <p>{s.soon.text}</p>
           <div className="pr__actions">
-            <a className="pr__btn" href={discordUrl} rel="noopener">
+            <a className="pr__btn" href={discordUrl} {...NEW_TAB}>
               {s.soon.cta}
+              <NewTabNote />
             </a>
           </div>
         </section>

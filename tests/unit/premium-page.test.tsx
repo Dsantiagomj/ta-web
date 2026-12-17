@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { PremiumPage } from '@/components/premium/PremiumPage'
 
 // /premium (ISR): el mismo HTML para todos. «Muy pronto», la tabla Gratis y Premium con cada
-// fila del prototipo y ninguna palabra sobre cómo se concedió Premium.
+// función Premium del backlog y ninguna palabra sobre cómo se concedió Premium.
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -40,6 +40,10 @@ const ROWS = [
   'Notas en los pasos',
   'Avisos de guías',
   'Guías sin conexión',
+  'Guía encima del juego',
+  'Archimonstruos',
+  'Checklists en grupo',
+  'Temas Premium',
 ]
 
 describe('PremiumPage', () => {
@@ -47,12 +51,18 @@ describe('PremiumPage', () => {
     expect(host.querySelector('h1')?.textContent).toBe('Premium')
     expect(host.textContent).toContain('Muy pronto')
     expect(host.textContent).toContain('Próximamente')
-    const link = [...host.querySelectorAll('a')].find((a) => a.textContent === 'Unirme al Discord')
+    const link = [...host.querySelectorAll('a')].find((a) =>
+      a.textContent?.startsWith('Unirme al Discord'),
+    )
     expect(link?.getAttribute('href')).toBe('https://discord.gg/x')
+    // Discord es otra web: otra pestaña, sin acceso a esta y avisado al lector de pantalla.
+    expect(link?.getAttribute('target')).toBe('_blank')
+    expect(link?.getAttribute('rel')).toBe('noopener')
+    expect(link?.querySelector('.sr-only')).not.toBeNull()
     expect(host.textContent).not.toContain('Ya eres Premium')
   })
 
-  it('la tabla lista las doce filas del prototipo', () => {
+  it('la tabla lista cada función Premium del backlog', () => {
     const headers = [...host.querySelectorAll('[role="rowheader"] strong')].map(
       (el) => el.textContent,
     )
@@ -60,7 +70,7 @@ describe('PremiumPage', () => {
   })
 
   it('las filas de Premium llevan una marca «Incluido», nunca «En camino»', () => {
-    expect(host.querySelectorAll('[aria-label="Incluido"]')).toHaveLength(9)
+    expect(host.querySelectorAll('[aria-label="Incluido"]')).toHaveLength(13)
     expect(host.textContent).not.toContain('En camino')
   })
 
