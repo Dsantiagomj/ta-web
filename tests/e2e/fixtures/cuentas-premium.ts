@@ -21,3 +21,20 @@ export async function grantPremium(email: string): Promise<void> {
     await client.end()
   }
 }
+
+/** Le quita el Premium (la concesión revocada): queda como un Premium terminado. */
+export async function lapsePremium(email: string): Promise<void> {
+  const client = new pg.Client({
+    connectionString: process.env.DATABASE_URL?.trim() || E2E_DATABASE_URL,
+  })
+  await client.connect()
+  try {
+    await client.query(
+      `update member_entitlement set status = 'revoked', updated_at = now()
+       where member_id = (select id from member where email = $1)`,
+      [email],
+    )
+  } finally {
+    await client.end()
+  }
+}

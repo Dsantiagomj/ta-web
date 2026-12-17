@@ -3758,12 +3758,21 @@ html[data-js] [data-road-hero]:not([data-road-ready]) :is(.ck-egg--road, .ck-hea
 /* ---------- «Progreso de [personaje]» (PREM-1; DESIGN.md, Character switcher) ---------- */
 
 .ck-who {
+  /* La animación de entrada le da su propio contexto de apilado: sin z-index, la barra de
+     progreso y las pestañas de la ventana (z-index 1 y 2) tapan la lista y el aviso. Abierta,
+     sube a la capa de los menús. */
+  position: relative;
+  z-index: var(--z-raised);
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
   margin-top: 0.625rem;
   animation: ck-who-in var(--duration-enter) var(--ease-out) both;
+}
+
+.ck-who:has([aria-expanded='true'], .ck-who-lock:hover, .ck-who-lock:focus-within) {
+  z-index: var(--z-menu);
 }
 
 @keyframes ck-who-in {
