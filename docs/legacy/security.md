@@ -90,6 +90,7 @@ How we track advisories in our dependencies, and which ones we accept for now.
 | `happy-dom` (via `@lexical/headless`) | 20.14.6 | 21.0.4 | Override, and a direct dev dependency at the same version: the import (`scripts/import/`) parses untrusted Squarespace HTML with it, with scripts and resource loading off |
 | `esbuild` (via `drizzle-kit` > `@esbuild-kit/core-utils`) | 0.18.20 | 0.25.12 | Override scoped to `@esbuild-kit/core-utils`. drizzle-kit 0.31.7 declares the old loader but its bundles never load it |
 | `minimatch` 10.x (via `typescript-eslint` and `@sentry/bundler-plugins` > `glob`) | 10.2.6 | 11.0.13 | Override scoped to `minimatch@10` (11.0.1 until 2026-12-14, when 11.0.7 and 11.0.8 closed a high and a moderate advisory) |
+| `vite` (via `@sentry/nextjs` > `@sentry/cloudflare`, and `vitest`) | 8.3.5 | 8.3.8 | Override. Closes the critical [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) (network-exposed dev server, below 8.3.7), found on 2026-12-17. The site never runs Vite's dev server; the override keeps the audit job green. Drop it when `@sentry/nextjs` and `vitest` resolve 8.3.7 or later on their own |
 | Node | `>=24.0.0` | `>=24.22.1` | `engines.node`; 24.22.1 is a security release |
 
 Overrides live under `overrides:` in `pnpm-workspace.yaml`. pnpm 11 ignores the `pnpm` field of `package.json` and prints a warning saying so.
