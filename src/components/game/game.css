@@ -172,8 +172,10 @@
   margin-top: 0;
 }
 
-.qhead__save:empty {
-  display: none;
+/* El hueco no ocupa caja: el botón y, debajo, la nota del aviso (PREM-13) son piezas de la
+   fila. Vacío, no pinta nada. */
+.qhead__save {
+  display: contents;
 }
 
 .sv {
@@ -348,6 +350,49 @@
   font-weight: 700;
 }
 
+/* Avisos de guías (PREM-13; DESIGN.md, Saved guides): Torre cambió la guía después de la última
+   visita. Ocupa su propia línea bajo la fecha y «Guardar». */
+.sv-upd {
+  display: flex;
+  flex-basis: 100%;
+  gap: 0.75rem;
+  align-items: flex-start;
+  max-width: 44rem;
+  margin: 0.125rem 0 0.25rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-accent-2) 45%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-accent-2) 8%, var(--color-surface));
+  color: var(--color-ink-2);
+  font: 400 var(--text-sm) / 1.45 var(--font-ui);
+  animation: sv-rise var(--duration-enter) var(--ease-out);
+}
+
+.sv-upd p {
+  margin: 0;
+}
+
+.sv-upd b {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.sv-upd .sv-upd__what {
+  margin-top: 0.25rem;
+}
+
+.sv-upd > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  margin-top: 0.0625rem;
+  fill: none;
+  stroke: var(--color-accent-2);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 @keyframes sv-rise {
   from {
     opacity: 0;
@@ -376,7 +421,8 @@
   .sv-btn > svg,
   .sv-ring,
   .sv-state,
-  .sv-pop {
+  .sv-pop,
+  .sv-upd {
     animation: none;
     transition-duration: 0.01ms;
   }

@@ -14,7 +14,8 @@ import {
   PICK_CHARACTER_EVENT,
 } from '@/lib/checklists/progress/character'
 import type { NotesIsland } from '@/components/game/notes/NotesIsland'
-import { hasOfflineState } from '@/lib/offline/device'
+import { OFFLINE_CHANGED_EVENT, hasOfflineState } from '@/lib/offline/device'
+import type { OfflineSnapshot } from '@/lib/offline/start'
 import { offlineStrings } from '@/lib/offline/strings'
 import type { SignOutChoice } from '@/lib/progress-sync/signout'
 import type { SwitchOutcome } from '@/lib/progress-sync/switch'
@@ -247,6 +248,8 @@ export function AccountButton({ member }: { member: Member }) {
   // «Guardar» en la cabecera de la guía (PREM-14): su trozo baja solo si la página tiene el hueco.
   // Se busca otra vez en cada ruta (`pathname`): con `next/link` la cabecera no se vuelve a montar.
   const [save, setSave] = useState<{ path: string; node: ReactNode } | null>(null)
+  // Avisos de guías (PREM-13): Torre cambió una guía guardada después de la última visita.
+  const [updated, setUpdated] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const menuId = useId()
@@ -290,6 +293,17 @@ export function AccountButton({ member }: { member: Member }) {
       void import('@/components/game/quest-done-island').then((m) => m.startQuestDone())
     }
   }, [member])
+
+  // La lista de guías guardadas la publica src/lib/offline/start.ts con un evento; sin lista
+  // nueva (aún sin llegar o sin red) el punto se queda como estaba.
+  useEffect(() => {
+    const onChange = (event: Event) => {
+      const saved = (event as CustomEvent<OfflineSnapshot | undefined>).detail?.saved
+      if (saved) setUpdated(saved.some((guide) => guide.updated))
+    }
+    window.addEventListener(OFFLINE_CHANGED_EVENT, onChange)
+    return () => window.removeEventListener(OFFLINE_CHANGED_EVENT, onChange)
+  }, [])
 
   // Otra pestaña cambió de personaje, o lo hizo esta (switch.ts avisa con `storage`).
   useEffect(() => {
@@ -424,13 +438,16 @@ export function AccountButton({ member }: { member: Member }) {
         ref={button}
         type="button"
         className="acct-btn"
-        aria-label={s.label(member.name)}
+        aria-label={
+          updated ? `${s.label(member.name)}. ${offlineStrings.updatedLabel}` : s.label(member.name)
+        }
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((value) => !value)}
       >
         <Avatar src={avatar} size="sm" ring={isPremium(member)} />
+        {updated && <span className="acct-dot" />}
         <svg className="acct-btn__chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <path d="M4 6l4 4 4-4" />
         </svg>
@@ -504,6 +521,13 @@ export function AccountButton({ member }: { member: Member }) {
               <path d="M7 3.5h10a1 1 0 0 1 1 1v16l-6-4-6 4v-16a1 1 0 0 1 1-1z" />
             </svg>
             {offlineStrings.menuRow}
+            {updated && (
+              <span
+                className="acct-menu__dot"
+                role="img"
+                aria-label={offlineStrings.updatedLabel}
+              />
+            )}
           </a>
           {/* Navegación completa a propósito: ver «Crea tu personaje». */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

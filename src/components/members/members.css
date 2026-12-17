@@ -2065,6 +2065,27 @@
   color: var(--color-success);
 }
 
+/* «Actualizada» (PREM-13): Torre cambió la guía después de la última visita. */
+.sv-page .mb-tag.sv-tag--upd {
+  gap: 0.375rem;
+  border-color: color-mix(in srgb, var(--color-accent-2) 55%, transparent);
+  color: var(--color-ink);
+}
+
+.sv-page .sv-dot {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-accent-2);
+}
+
+@media (forced-colors: active) {
+  .sv-page .sv-dot {
+    background: Highlight;
+  }
+}
+
 /* «Descargando»: el aro del botón Guardar, girando. */
 .sv-page .sv-ring {
   animation: sv-spin 1s linear infinite;

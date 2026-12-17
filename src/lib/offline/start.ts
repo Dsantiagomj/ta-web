@@ -31,6 +31,11 @@ export type SavedGuide = SavedGuideRef & {
   zone: string | null
   level: number | null
   savedAt: string
+  /** Avisos (PREM-13): cuándo Torre cambió el contenido, y si fue después de la última visita. */
+  updatedAt?: string | null
+  updated?: boolean
+  /** La nota «Qué cambió», solo con `updated`. */
+  changeNote?: string | null
 }
 
 /** Lo que reciben quienes escuchan OFFLINE_CHANGED_EVENT. */
