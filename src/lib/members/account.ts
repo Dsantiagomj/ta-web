@@ -28,7 +28,7 @@ export type Account =
       avatar: string | null
       /** Si `avatar` es una imagen que subió el miembro (y se puede quitar). */
       avatarUploaded: boolean
-      /** Cuándo se creó la cuenta (ISO 8601), para «En la Torre desde…». */
+      /** Cuándo se creó la cuenta (ISO 8601), para «Miembro desde…». */
       memberSince: string
       premium: boolean
       plan: ViewerPlan
