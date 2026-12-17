@@ -22,9 +22,13 @@ process.env.E2E_OUTBOX_DIR = outboxDir(accountsPort)
 // Cloudflare (siempre aprueba), la pareja del secreto de cuentas-server.ts. La clave sale del
 // entorno del proceso al servir (src/components/members/entrar/entrar-server.ts), no del build que comparten los servidores.
 const cuentasServer = cuentasWebServer({ port: accountsPort })
+// El tope diario de altas con correo (sign-up-cap.ts, 50 por defecto) cuenta todas las de la base
+// de pruebas: un fragmento con muchas pruebas de cuentas lo pasaba y el alta siguiente daba 403.
+// Ninguna prueba E2E mira ese tope; su comportamiento lo prueba member-signup-cap.test.ts.
 cuentasServer.env = {
   ...cuentasServer.env,
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+  MEMBERS_EMAIL_SIGNUPS_PER_DAY: '100000',
 }
 
 // Smoke tests contra un entorno desplegado (pnpm test:smoke): con SMOKE_BASE_URL no se
