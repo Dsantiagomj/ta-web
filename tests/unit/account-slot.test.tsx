@@ -4,7 +4,8 @@ import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { AccountSlot } from '@/components/site/AccountSlot'
+import { AccountSlot, OFFLINE_KEY_COPY } from '@/components/site/AccountSlot'
+import { OFFLINE_KEY } from '@/lib/offline/device'
 import { ACCOUNT_CHANGED_EVENT } from '@/lib/site/account-events'
 import { SHARED_ME_KEY } from '@/lib/site/shared-me'
 
@@ -33,6 +34,10 @@ vi.mock('@/components/site/AccountButton', async (importOriginal) => {
   loaded.count += 1
   return importOriginal()
 })
+
+// PREM-14: sin sesión, las copias sin conexión que quedaran en el dispositivo se borran.
+const forgetThisDevice = vi.hoisted(() => vi.fn(async () => {}))
+vi.mock('@/lib/offline/start', () => ({ forgetThisDevice }))
 
 let root: Root
 let host: HTMLElement
@@ -70,6 +75,31 @@ describe('AccountSlot', () => {
   it('el HTML del servidor: «Entrar» encendido para todos, nada en la beta', () => {
     expect(renderToStaticMarkup(<AccountSlot mode="on" />)).toContain('href="/entrar"')
     expect(renderToStaticMarkup(<AccountSlot mode="beta" />)).toBe('')
+  })
+
+  it('la clave de las copias sin conexión es la de src/lib/offline', () => {
+    expect(OFFLINE_KEY_COPY).toBe(OFFLINE_KEY)
+  })
+
+  it('sin sesión borra las copias sin conexión que quedaran; con un fallo de red, no', async () => {
+    forgetThisDevice.mockClear()
+    localStorage.setItem('ta-web:offline', '{"on":true,"guides":{}}')
+    try {
+      await mount('on', () => Promise.reject(new TypeError('Failed to fetch')))
+      await act(async () => root.unmount())
+      await mount('on', () => json({}, 500))
+      await act(async () => root.unmount())
+      expect(forgetThisDevice).not.toHaveBeenCalled()
+
+      await mount('on', () => json({ signedIn: false }))
+      await vi.waitFor(() => expect(forgetThisDevice).toHaveBeenCalledTimes(1))
+    } finally {
+      localStorage.removeItem('ta-web:offline')
+    }
+    forgetThisDevice.mockClear()
+    await act(async () => root.unmount())
+    await mount('on', () => json({ signedIn: false }))
+    expect(forgetThisDevice).not.toHaveBeenCalled()
   })
 
   it('pide /api/me una vez, sin caché y con sus cookies', async () => {

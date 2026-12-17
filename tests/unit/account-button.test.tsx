@@ -12,6 +12,10 @@ vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync }))
 // PROG-7: lo que corre antes de salir (enviar y borrar el progreso del navegador).
 const beforeSignOut = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/progress-sync/signout', () => ({ beforeSignOut }))
+// PREM-14: las guías sin conexión arrancan con Premium y se borran del dispositivo al salir.
+const startOffline = vi.hoisted(() => vi.fn())
+const forgetThisDevice = vi.hoisted(() => vi.fn(async () => {}))
+vi.mock('@/lib/offline/start', () => ({ startOffline, forgetThisDevice }))
 // `next/link` como en el navegador: cancela el clic y navega dentro de la app (push), sin
 // recargar el documento. Así se ve qué enlaces del menú navegan con el documento entero.
 const push = vi.hoisted(() => vi.fn())
@@ -277,6 +281,45 @@ describe('AccountButton', () => {
     )!
     await act(async () => signOut.click())
     expect(order).toEqual(['antes de salir', 'sale', 'recarga'])
+  })
+
+  it('«Cerrar sesión» borra las guías sin conexión del dispositivo antes de salir', async () => {
+    const fetch = await mount(member({ plan: 'premium' }))
+    const order: string[] = []
+    vi.stubGlobal('location', { ...window.location, reload: vi.fn() })
+    beforeSignOut.mockResolvedValue(true)
+    forgetThisDevice.mockImplementation(async () => void order.push('borra las copias'))
+    fetch.mockImplementation(async () => {
+      order.push('sale')
+      return new Response('{}')
+    })
+    await act(async () => trigger()!.click())
+    const signOut = [...menu()!.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Cerrar sesión',
+    )!
+    await act(async () => signOut.click())
+    expect(order).toEqual(['borra las copias', 'sale'])
+  })
+
+  it('arranca las guías sin conexión con Premium o con copias que borrar; gratis sin nada, no', async () => {
+    startOffline.mockClear()
+    await mount(member({ plan: 'premium' }))
+    await vi.waitFor(() => expect(startOffline).toHaveBeenCalledTimes(1))
+    await act(async () => root.unmount())
+    startOffline.mockClear()
+
+    await mount(member({ plan: 'free' }))
+    await act(async () => {})
+    expect(startOffline).not.toHaveBeenCalled()
+    await act(async () => root.unmount())
+
+    localStorage.setItem('ta-web:offline', '{"on":true,"guides":{}}')
+    try {
+      await mount(member({ plan: 'lapsed' }))
+      await vi.waitFor(() => expect(startOffline).toHaveBeenCalledTimes(1))
+    } finally {
+      localStorage.removeItem('ta-web:offline')
+    }
   })
 
   it('si no se pudo enviar el progreso, no sale ni recarga y lo dice', async () => {

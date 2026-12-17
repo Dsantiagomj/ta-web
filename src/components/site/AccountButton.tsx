@@ -14,6 +14,7 @@ import {
   PICK_CHARACTER_EVENT,
 } from '@/lib/checklists/progress/character'
 import type { NotesIsland } from '@/components/game/notes/NotesIsland'
+import { hasOfflineState } from '@/lib/offline/device'
 import type { SignOutChoice } from '@/lib/progress-sync/signout'
 import type { SwitchOutcome } from '@/lib/progress-sync/switch'
 import { isCharacterHead } from '@/lib/site/character-head'
@@ -252,6 +253,10 @@ export function AccountButton({ member }: { member: Member }) {
         setCharacters(readCharacters(safeLocalStorage()))
         setSynced(true)
       })
+    // Las guías sin conexión (PREM-14): con Premium baja las copias; sin él, borra las que queden.
+    if (member.plan === 'premium' || hasOfflineState()) {
+      void import('@/lib/offline/start').then((m) => m.startOffline(member))
+    }
   }, [member])
 
   // Las notas en los pasos (PREM-12): la guía ISR deja un hueco `[data-notes]` y este botón,
@@ -378,6 +383,11 @@ export function AccountButton({ member }: { member: Member }) {
     )
     if (ready === 'cancelled') return
     if (!ready) return setSignOutFailed(true)
+    // Las copias sin conexión son de la cuenta: no se quedan en el dispositivo (PREM-14).
+    await import('@/lib/offline/start').then(
+      (m) => m.forgetThisDevice(),
+      () => {},
+    )
     try {
       await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'same-origin' })
     } finally {
