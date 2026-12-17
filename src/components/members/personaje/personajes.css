@@ -1,0 +1,93 @@
+/* Personajes de /cuenta/personaje (S23, S24): la lista, el candado de los de solo lectura y el
+   botón de crear otro. Lo demás sale de members.css (.mb-*). */
+.mb-chars {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mb-chars__item--locked {
+  opacity: 0.85;
+}
+
+.mb-chars__add {
+  display: flex;
+  margin-block-start: 1rem;
+}
+
+.mb-chars__rest {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 1rem;
+}
+
+/* Personaje de solo lectura: solo el candado; la frase sale al pasar el ratón o al enfocarlo. */
+.mb-ro {
+  position: relative;
+  flex: none;
+}
+
+.mb-ro__btn {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--color-muted);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink-2);
+  cursor: help;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.mb-ro__btn .mb-stroke {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.mb-ro__btn:hover,
+.mb-ro__btn:focus-visible {
+  border-color: var(--color-ink-2);
+  color: var(--color-ink);
+}
+
+.mb-ro__tip {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: calc(100% + 0.625rem);
+  inline-size: max-content;
+  max-inline-size: 16rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: 500 var(--text-sm) / 1.4 var(--font-ui);
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  transform: translate(0.25rem, -50%);
+  pointer-events: none;
+  transition:
+    opacity var(--duration-fast) var(--ease-in),
+    transform var(--duration-fast) var(--ease-in);
+  z-index: 2;
+}
+
+.mb-ro__btn:hover + .mb-ro__tip,
+.mb-ro__btn:focus-visible + .mb-ro__tip {
+  opacity: 1;
+  transform: translate(0, -50%);
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mb-ro__tip {
+    transition-duration: 0.01ms;
+  }
+}

@@ -72,6 +72,28 @@ async function premiumAt(conn: Drizzle, memberId: string, now: Date): Promise<bo
 }
 
 /**
+ * El único personaje en el que el miembro puede escribir sin Premium (S23): el más antiguo, y
+ * en un empate de milisegundos el principal. Con Premium no hay uno solo: devuelve `null`
+ * (todos se pueden escribir). `null` también si el miembro no tiene personajes.
+ */
+export async function writableProfileId(
+  memberId: string,
+  premium: boolean,
+  db?: Drizzle,
+): Promise<string | null> {
+  if (premium) return null
+  const conn = db ?? (await memberDb())
+  const [first] = await conn
+    .select({ id: memberProfile.id })
+    .from(memberProfile)
+    .where(eq(memberProfile.memberId, memberId))
+    // `created_at` guarda milisegundos: en un empate gana el principal, que es el primero creado.
+    .orderBy(asc(memberProfile.createdAt), desc(memberProfile.isDefault), asc(memberProfile.id))
+    .limit(1)
+  return first?.id ?? null
+}
+
+/**
  * Si el miembro puede escribir en ese personaje suyo (S23). Con Premium, en todos. Sin Premium
  * (nunca lo tuvo o se le venció), solo en el primero que creó, el más antiguo: los demás quedan
  * de solo lectura hasta que renueve. No comprueba la propiedad; quien llama ya lo hizo.
@@ -83,15 +105,7 @@ export async function canWriteProfile(
   db?: Drizzle,
 ): Promise<boolean> {
   if (premium) return true
-  const conn = db ?? (await memberDb())
-  const [first] = await conn
-    .select({ id: memberProfile.id })
-    .from(memberProfile)
-    .where(eq(memberProfile.memberId, memberId))
-    // `created_at` guarda milisegundos: en un empate gana el principal, que es el primero creado.
-    .orderBy(asc(memberProfile.createdAt), desc(memberProfile.isDefault), asc(memberProfile.id))
-    .limit(1)
-  return first?.id === profileId
+  return (await writableProfileId(memberId, premium, db)) === profileId
 }
 
 export const PROFILE_NAME_MAX = 40

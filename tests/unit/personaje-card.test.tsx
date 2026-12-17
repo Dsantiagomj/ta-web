@@ -331,3 +331,26 @@ describe('WelcomeEditor (S3)', () => {
     expect(window.location.assign).toHaveBeenCalledWith('/guias')
   })
 })
+
+describe('PersonajeCard sin Premium (S23)', () => {
+  it('un personaje bloqueado no tiene «Editar personaje», sino el candado con la frase', async () => {
+    await act(async () => root.render(<PersonajeCard initial={CHARACTER} locked />))
+
+    expect(button('Editar personaje')).toBeUndefined()
+    expect($('.mb-ro__btn')?.getAttribute('aria-label')).toBe(
+      'Sin Premium puedes ver este personaje, pero no editarlo ni guardar su progreso.',
+    )
+  })
+
+  it('profile_read_only se muestra con la frase de Premium', async () => {
+    await act(async () => root.render(<PersonajeCard initial={CHARACTER} />))
+    await click(button('Editar personaje'))
+    reply(403, { error: 'profile_read_only' })
+
+    await submit()
+
+    expect($('[role="alert"]')?.textContent).toBe(
+      'Sin Premium puedes ver este personaje, pero no editarlo ni guardar su progreso.',
+    )
+  })
+})

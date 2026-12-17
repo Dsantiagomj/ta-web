@@ -1,8 +1,15 @@
 // Textos del personaje: /cuenta/personaje y la primera vez (/cuenta/bienvenida).
 export const personajeStrings = {
-  title: 'Tu personaje',
-  lead: 'Es el que guarda tu progreso en las checklists.',
-  later: 'Más personajes llegarán más adelante.',
+  title: 'Tus personajes',
+  leadFree: 'Tu progreso se guarda con tu personaje.',
+  leadMany: 'Cada personaje guarda su progreso por separado.',
+  slotLock: 'Tener más de un personaje es de Premium. Cada uno lleva su propio progreso.',
+  add: 'Crear otro personaje',
+  addedNotice: 'Personaje creado.',
+  lapsedTitle: 'Tu Premium terminó',
+  lapsedNote: (name: string) =>
+    `Tus personajes extra se pueden ver, pero no editar. ${name}, el primero que creaste, sigue como siempre. Si vuelves a Premium, recuperas el control de todos.`,
+  readOnly: 'Sin Premium puedes ver este personaje, pero no editarlo ni guardar su progreso.',
   edit: 'Editar personaje',
   nameLabel: 'Nombre del personaje',
   namePlaceholder: 'Como se llama en el juego',
@@ -37,6 +44,8 @@ export const personajeStrings = {
     unauthorized: 'Tu sesión terminó. Entra otra vez para guardar.',
     rate_limited: 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.',
     profile_limit: 'Ya tienes un personaje.',
+    profile_read_only:
+      'Sin Premium puedes ver este personaje, pero no editarlo ni guardar su progreso.',
     generic: 'No pudimos guardar tu personaje. Inténtalo otra vez.',
   },
 } as const
