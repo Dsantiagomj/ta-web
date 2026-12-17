@@ -519,3 +519,38 @@ html:active-view-transition-type(guias-dofus)::view-transition-new(*.dcard):only
     color: HighlightText;
   }
 }
+
+/* ---------- misiones hechas (QUEST-2) ---------- */
+
+/* Con Premium, cuánto llevas de cada Dofus: una barra y el porcentaje (DESIGN.md, Quest done
+   control). Lo añade la isla de Premium; a los demás no les llega. */
+.dcard__done {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.625rem;
+  color: var(--color-ink-2);
+  font: 600 var(--text-xs) / 1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.dcard__done-bar {
+  position: relative;
+  height: 0.3125rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-well);
+}
+
+.dcard__done-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-success);
+  transform: scaleX(var(--ratio, 0));
+  transform-origin: left;
+  transition: transform var(--duration-slow) var(--ease-out);
+}

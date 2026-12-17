@@ -3,6 +3,7 @@ import { type CSSProperties, type Key, type ReactNode, useId } from 'react'
 import { ChevronIcon } from '@/components/game/icons'
 import { IconWell } from '@/components/game/IconWell'
 import { CopyName } from '@/components/game/Item'
+import { questIdsAttr, QuestListLock } from '@/components/game/QuestDone'
 import { gameStrings } from '@/components/game/strings'
 import {
   hasRewards,
@@ -312,6 +313,8 @@ export interface NumberedQuest {
   npc?: ReactNode
   /** El tono del rombo (1 a 8); sin él, el de su lugar en la lista. */
   hue?: number
+  /** Sus misiones de DofusDB (QUEST-2): la isla de Premium la marca como hecha. */
+  questIds?: number[]
   /** El título (lq__t) y lo que va debajo. */
   children: ReactNode
 }
@@ -355,6 +358,7 @@ export function NumberedQuests({
           data-last={index === quests.length - 1 ? '' : undefined}
           data-col-end={columns && index === rows - 1 ? '' : undefined}
           data-col-start={columns && index === rows ? '' : undefined}
+          data-q={questIdsAttr(quest.questIds)}
         >
           {/* El <ol> ya dice el número a los lectores de pantalla. */}
           <span className="lq__n" aria-hidden="true">
@@ -376,6 +380,7 @@ function numberedQuest(quest: QuestCard, Heading: 'h3' | 'h4'): NumberedQuest {
     key: quest.position,
     number: quest.position,
     link: Boolean(quest.href),
+    ...(quest.questIds && { questIds: quest.questIds }),
     npc: quest.giver && <Picture image={quest.giver} alt="" sizes="48px" />,
     children: (
       <>
@@ -423,6 +428,7 @@ export function AchievementQuests({
       <h2 className="lq__h" id={id}>
         {s.questsHeading}
       </h2>
+      <QuestListLock />
       {quests.length > 0 && (
         <NumberedQuests
           columns={quests.length >= 4 && paths.length === 0}

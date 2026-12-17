@@ -1,0 +1,28 @@
+// Los textos de «Misiones hechas en toda la web» (QUEST-1..3, DESIGN.md, Quest done control).
+// Los usan el marcado del servidor y la isla de Premium (quest-done-island.ts): un archivo solo
+// de textos, para que la isla no arrastre nada más.
+
+export const questDoneStrings = {
+  mark: 'Marcar como hecha',
+  done: 'Hecha',
+  markLabel: (name: string) => `Marcar «${name}» como hecha`,
+  unmarkLabel: (name: string) => `Desmarcar «${name}»`,
+  /** Bajo el botón, con la misión hecha. */
+  everywhere: 'También sale hecha en tus checklists, logros y guías de Dofus.',
+  /** El candado de quien no tiene Premium (sin sesión, cuenta gratis o Premium terminado). */
+  lockGuide: 'Márcala aquí y sale hecha en tus checklists, logros y guías de Dofus.',
+  lockList: 'Lleva la cuenta de las misiones que ya hiciste.',
+  toastDone: (name: string) => `«${name}» hecha`,
+  toastUndone: (name: string) => `«${name}» sin hacer`,
+  undo: 'Deshacer',
+  unsaved: 'No se pudo guardar: el navegador no deja guardar el progreso.',
+  /** La marca de un prerrequisito ya hecho. */
+  rowDone: 'Hecha',
+  /** «3 de 10 misiones hechas» sobre una lista. */
+  summary: (n: number, total: number) => [String(n), ` de ${total} misiones hechas`] as const,
+  percent: (n: number) => `${n} %`,
+  /** La tarjeta de un Dofus con todas sus misiones hechas. */
+  complete: 'Completo',
+  cardLabel: (n: number) =>
+    n === 100 ? 'Todas sus misiones hechas' : `${n} % de sus misiones hechas`,
+}

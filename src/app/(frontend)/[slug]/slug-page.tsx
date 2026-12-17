@@ -11,7 +11,13 @@ import { ZoneBackground } from '@/components/game/ZoneBackground'
 import { GuideViewSwitch } from '@/components/game/GuideViewSwitch'
 import { compactNextHref } from '@/lib/guides/compact'
 import { membersEnabled } from '@/lib/members/flags'
-import { guideContent, guideStart, nextQuestCard, questHeaderProps } from '@/lib/guides/page'
+import {
+  guideContent,
+  guideStart,
+  nextQuestCard,
+  questHeaderProps,
+  questDofusId,
+} from '@/lib/guides/page'
 
 import { Breadcrumb } from '@/components/site/Breadcrumb'
 import { JsonLd } from '@/components/site/JsonLd'
@@ -275,6 +281,7 @@ export function QuestGuideView({
             updated={contentDate(guide).modified}
             views={views}
             compact={compact}
+            questId={questDofusId(guide)}
           />
           {/* Las notas de quien tiene sesión (PREM-12): oculto; lo abre la isla del menú de la cuenta. */}
           <div className="qnotes" data-notes={guide.id} hidden />

@@ -8,6 +8,7 @@ import type { QuestHeaderData } from '@/lib/guides/page'
 
 import { CoordinatesChip } from './Coordinates'
 import './game.css'
+import { QuestDoneControl } from './QuestDone'
 import { QuestFacts } from './QuestFacts'
 import { gameStrings } from './strings'
 
@@ -106,6 +107,7 @@ export function QuestHeader({
   headingLevel = 1,
   views,
   compact = false,
+  questId,
 }: {
   title: string
   data: QuestHeaderData
@@ -115,6 +117,8 @@ export function QuestHeader({
   /** El selector «Guía completa / Modo compacto» (GuideViewSwitch), bajo «Empieza con». */
   views?: ReactNode
   compact?: boolean
+  /** La misión de DofusDB: con ella, «Marcar como hecha» bajo «Empieza con» (QUEST-1). */
+  questId?: number | null
 }) {
   const Heading = `h${headingLevel}` as const
   const { meta, giver, prerequisites, needs, rewards } = data
@@ -130,6 +134,7 @@ export function QuestHeader({
       {!compact && <UpdatedDate value={updated} />}
       {giver && <Start giver={giver} />}
       {giver && right && <Giver giver={{ ...giver, right }} />}
+      {!compact && questId != null && <QuestDoneControl id={questId} />}
       {views}
       <QuestFacts facts={{ prerequisites, needs, rewards }} headingLevel={headingLevel} />
     </header>

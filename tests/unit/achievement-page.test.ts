@@ -717,6 +717,25 @@ describe('achievementPageView', () => {
     ])
   })
 
+  it('cada fila lleva sus misiones de DofusDB para marcarla como hecha; una de alternativas, todas', () => {
+    const view = achievementPageView(
+      data({
+        quests: [
+          { name: 'Uno', quests: [{ ...quest(7, 'Yopuka', 20), dofusId: 70 }] },
+          {
+            name: 'Misión de clase',
+            quests: [
+              { ...quest(8, 'Ocra', 18), dofusId: 80 },
+              { ...quest(9, 'Sram', 18), dofusId: 90 },
+            ],
+          },
+          { name: 'Sin ID', quests: [quest(10, 'Feca', 18)] },
+        ],
+      }),
+    )
+    expect(view.quests.map((card) => card.questIds)).toEqual([[70], [80, 90], undefined])
+  })
+
   it('una fila con alternativas lleva su nombre, sin enlace y con el nivel más bajo', () => {
     const clase = achievementPageView(
       data({

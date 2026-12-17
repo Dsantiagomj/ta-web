@@ -12,6 +12,7 @@ import {
   type NoteItemDoc,
   questCards,
   questRows,
+  rowQuestIds,
   type BreadcrumbData,
   type PageDoc,
   type QuestCard,
@@ -388,6 +389,48 @@ export function countParts(
   return { achievements, quests }
 }
 
+/**
+ * Las filas de misiones de un Dofus como las cuenta el progreso (QUEST-2, el porcentaje de su
+ * tarjeta en el índice): cada fila, sus misiones de DofusDB (varias en una de alternativas,
+ * hecha con cualquiera). Recorre las partes como countParts; una fila sin misión que el
+ * progreso sepa marcar no cuenta.
+ */
+export function partQuestRows(
+  parts: readonly PartDoc[],
+  pageRows: (achievementId: number) => number[][] | null,
+  guideQuest: (guideId: number) => number | null,
+): number[][] {
+  const rows: number[][] = []
+  const push = (ids: (number | null)[]) => {
+    const row = [...new Set(ids.filter((id): id is number => id !== null))]
+    if (row.length > 0) rows.push(row)
+  }
+  const ofGuide = (guide: Relation<{ id: number }> | undefined) => {
+    const id = relationId(guide ?? null)
+    return id === null ? null : guideQuest(id)
+  }
+  const addAchievement = (ref: AchievementRefDoc) => {
+    const id = relationId(ref.achievement)
+    const page = id === null ? null : pageRows(id)
+    if (page === null) return
+    if (!hasOwnQuests(ref)) return page.forEach(push)
+    for (const row of ref.ownQuests ?? []) push((row.guides ?? []).map(ofGuide))
+  }
+  for (const part of parts) {
+    if (part.blockType === 'dofusAchievement') addAchievement(part)
+    else if (part.blockType === 'dofusMetalogro') {
+      for (const row of part.achievements ?? []) addAchievement(row)
+    } else if (part.blockType === 'dofusQuests') {
+      for (const row of part.quests ?? []) push([ofGuide(row.guide)])
+    } else if (part.blockType === 'dofusQuest') push([ofGuide(part.guide)])
+  }
+  return rows
+}
+
+/** Las filas en el atributo `data-q` de su tarjeta: «12 34,35» (filas por espacios). */
+export const questRowsAttr = (rows: readonly number[][]) =>
+  rows.length > 0 ? rows.map((row) => row.join(',')).join(' ') : undefined
+
 /** El texto de una nota de Torre, con sus párrafos seguidos. */
 function plainText(node: unknown): string {
   if (!node || typeof node !== 'object') return ''
@@ -703,8 +746,15 @@ function guideCard(
     position,
     title,
     ...(guide && { href: `/${guide.slug}`, ...questFacts(data, guide.quest) }),
+    ...(guide && questIdsOf([guide.quest])),
     ...(extra.note && { note: extra.note }),
   }
+}
+
+/** `questIds` de una fila, si alguna de sus misiones lo tiene (QUEST-2). */
+function questIdsOf(quests: (QuestDoc | null | undefined)[]): { questIds?: number[] } {
+  const questIds = rowQuestIds(quests)
+  return questIds.length > 0 ? { questIds } : {}
 }
 
 /** Los separadores con los que Torre junta varias misiones en una fila: « - », « o », « / ». */
@@ -727,7 +777,13 @@ function torreRowCard(data: DofusGuideData, row: QuestRowDoc, position: number):
   const level = levels.length ? Math.min(...levels) : undefined
   const pieces = title.split(ALTERNATIVES)
   const texts = pieces.filter((_, index) => index % 2 === 0)
-  const card = { position, title, ...(level && { level }), ...note }
+  const card = {
+    position,
+    title,
+    ...(level && { level }),
+    ...note,
+    ...questIdsOf(guides.map((guide) => guide.quest)),
+  }
   if (texts.length !== guides.length) return { ...card, href: `/${guides[0]!.slug}` }
   const links = pieces.map((text, index) =>
     index % 2 === 0 ? { text, href: `/${guides[index / 2]!.slug}` } : { text },

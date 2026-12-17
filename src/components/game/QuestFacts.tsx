@@ -117,7 +117,7 @@ export function LinkedText({
 /** Las filas de Prerrequisitos: el libro de misión y el enlace a su guía, si está publicada. */
 export function PrerequisiteRows({ lines }: { lines: QuestFactsData['prerequisites'] }) {
   return lines.map((line) => (
-    <li key={line.label} className="row">
+    <li key={line.label} className="row" data-q={line.questId}>
       {line.quest && <IconWell icon="quest" />}
       {line.href ? (
         <a href={line.href}>{line.label}</a>

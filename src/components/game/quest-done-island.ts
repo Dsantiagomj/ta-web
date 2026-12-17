@@ -1,0 +1,246 @@
+// La isla de «Misiones hechas en toda la web» (QUEST-1..3, DESIGN.md, Quest done control). Solo
+// se baja con sesión Premium: la pide AccountButton, que no existe sin sesión, así que a los
+// demás no les cuesta ni un byte (el presupuesto de JavaScript de las guías está al límite).
+// Fuera de React, como el resto del progreso: busca en la página lo que el servidor marcó y lo
+// pinta con el progreso del navegador, el mismo que usan las checklists.
+//
+// - La guía de una misión: `.qd[data-qdone]`, el botón «Marcar como hecha».
+// - Sus prerrequisitos: `li.row[data-q]` en `.qhead__facts`, la marca de los ya hechos.
+// - Un logro y una guía de Dofus: `li.lq__item[data-q]`, un círculo por fila, y «3 de 10
+//   misiones hechas» sobre cada lista.
+// - El índice de Dofus: `.dcard-cell[data-q]`, la barra de cuánto llevas.
+//
+// Con la navegación del cliente cambian las páginas: un MutationObserver pinta lo que llega.
+// El progreso que escribe otra cosa (una checklist, la sincronización, el cambio de personaje)
+// llega por onProgressWrite, y el de otra pestaña por el evento `storage`.
+
+import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
+import {
+  onProgressWrite,
+  PROGRESS_KEY,
+  readProgress,
+  writeProgress,
+  type Progress,
+} from '@/lib/checklists/progress/store'
+
+import { questDoneStrings as s } from './quest-done-strings'
+
+const CHECK = '<svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg>'
+const TOAST_MS = 5000
+/** Lo que el servidor marca para la isla. */
+const MARKED = '[data-qdone], [data-q]'
+
+/** Las misiones de un `data-q`: «12 34» (una fila) o «12 34,35» (filas de una tarjeta). */
+const ids = (value: string, separator = ' ') =>
+  value
+    .split(separator)
+    .map(Number)
+    .filter((id) => Number.isInteger(id))
+
+let started = false
+
+/** Arranca la isla una vez por pestaña; sin localStorage, nada que marcar. */
+export function startQuestDone(): void {
+  if (started) return
+  let storage: Storage
+  try {
+    storage = window.localStorage
+  } catch {
+    return
+  }
+  started = true
+  let progress: Progress = readProgress(storage)
+  const done = (list: number[]) => list.some((id) => isQuestDone(progress, id))
+
+  // ---------- el aviso de abajo, con «Deshacer» ----------
+  const toast = document.createElement('p')
+  toast.className = 'toast qd-toast'
+  toast.setAttribute('role', 'status')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const say = (text: string, undo?: () => void) => {
+    if (!toast.isConnected) document.body.append(toast)
+    toast.textContent = text
+    if (undo) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'qd-toast__act'
+      button.textContent = s.undo
+      button.addEventListener('click', () => {
+        toast.removeAttribute('data-visible')
+        undo()
+      })
+      toast.append(' ', button)
+    }
+    toast.setAttribute('data-visible', '')
+    clearTimeout(timer)
+    timer = setTimeout(() => toast.removeAttribute('data-visible'), TOAST_MS)
+  }
+
+  /** Guarda el progreso nuevo; false si el navegador no deja (y lo dice). */
+  const save = (next: Progress) => {
+    if (next === progress) return true
+    if (!writeProgress(storage, next)) {
+      say(s.unsaved)
+      return false
+    }
+    progress = next
+    paint()
+    return true
+  }
+
+  /**
+   * Marca o desmarca una fila. Una fila de alternativas está hecha con cualquiera: marcarla
+   * marca la primera; desmarcarla, todas las que estén hechas.
+   */
+  const toggle = (list: number[], name: string) => {
+    const was = list.filter((id) => isQuestDone(progress, id))
+    const on = was.length === 0
+    const change = on ? list.slice(0, 1) : was
+    const apply = (value: boolean) => {
+      const now = Date.now()
+      return save(change.reduce((p, id) => markQuest(p, id, value, now), progress))
+    }
+    if (apply(on)) say(on ? s.toastDone(name) : s.toastUndone(name), () => apply(!on))
+  }
+
+  // ---------- lo que el servidor dejó en la página ----------
+  const enhance = () => {
+    for (const box of document.querySelectorAll<HTMLElement>('.qd[data-qdone]:not([data-qd])')) {
+      box.dataset.qd = ''
+      const id = Number(box.dataset.qdone)
+      const button = box.querySelector<HTMLButtonElement>('.qd__btn--on')
+      const name = box.closest('.qhead')?.querySelector('.qhead__title')?.textContent ?? ''
+      if (!button || !Number.isInteger(id)) continue
+      button.disabled = false
+      button.addEventListener('click', () => toggle([id], name))
+    }
+    for (const row of document.querySelectorAll<HTMLElement>('.qhead__facts li.row[data-q]')) {
+      if (row.querySelector('.qd-mini')) continue
+      const mark = document.createElement('span')
+      mark.className = 'qd-mini'
+      mark.setAttribute('role', 'img')
+      mark.setAttribute('aria-label', s.rowDone)
+      mark.innerHTML = CHECK
+      row.append(mark)
+    }
+    for (const list of document.querySelectorAll<HTMLElement>('.lq__list:not([data-qd])')) {
+      const rows = list.querySelectorAll<HTMLElement>(':scope > li[data-q]')
+      if (rows.length === 0) continue
+      list.dataset.qd = ''
+      const sum = document.createElement('p')
+      sum.className = 'lq-sum'
+      list.before(sum)
+      for (const row of rows) {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.className = 'lq-done'
+        button.innerHTML = `<span class="qd__ck" aria-hidden="true">${CHECK}</span>`
+        const name = row.querySelector('.lq__t')?.textContent ?? ''
+        button.addEventListener('click', () => toggle(ids(row.dataset.q!), name))
+        row.append(button)
+      }
+    }
+    for (const cell of document.querySelectorAll<HTMLElement>('.dcard-cell[data-q]')) {
+      const card = cell.querySelector('.dcard')
+      if (!card || card.querySelector('.dcard__done')) continue
+      const bar = document.createElement('span')
+      bar.className = 'dcard__done'
+      bar.innerHTML = '<span class="dcard__done-bar"></span><span class="dcard__done-p"></span>'
+      card.append(bar)
+    }
+  }
+
+  // ---------- el estado, cada vez que cambia el progreso ----------
+  const paint = () => {
+    for (const box of document.querySelectorAll<HTMLElement>('.qd[data-qd]')) {
+      const on = done([Number(box.dataset.qdone)])
+      const button = box.querySelector<HTMLButtonElement>('.qd__btn--on')
+      const name = box.closest('.qhead')?.querySelector('.qhead__title')?.textContent ?? ''
+      if (!button) continue
+      button.setAttribute('aria-pressed', String(on))
+      button.setAttribute('aria-label', on ? s.unmarkLabel(name) : s.markLabel(name))
+      button.querySelector('.qd__t')!.textContent = on ? s.done : s.mark
+      box.querySelector<HTMLElement>('.qd__note')!.hidden = !on
+    }
+    for (const row of document.querySelectorAll<HTMLElement>('.qhead__facts li.row[data-q]')) {
+      const mark = row.querySelector<HTMLElement>('.qd-mini')
+      if (mark) mark.hidden = !done(ids(row.dataset.q!))
+    }
+    for (const list of document.querySelectorAll<HTMLElement>('.lq__list[data-qd]')) {
+      const rows = [...list.querySelectorAll<HTMLElement>(':scope > li[data-q]')]
+      let count = 0
+      for (const row of rows) {
+        const on = done(ids(row.dataset.q!))
+        if (on) count += 1
+        row.toggleAttribute('data-done', on)
+        const button = row.querySelector('.lq-done')
+        const name = row.querySelector('.lq__t')?.textContent ?? ''
+        button?.setAttribute('aria-pressed', String(on))
+        button?.setAttribute('aria-label', on ? s.unmarkLabel(name) : s.markLabel(name))
+      }
+      const sum = list.previousElementSibling
+      if (sum?.classList.contains('lq-sum')) fillSummary(sum as HTMLElement, count, rows.length)
+    }
+    for (const cell of document.querySelectorAll<HTMLElement>('.dcard-cell[data-q]')) {
+      const rows = cell.dataset.q!.split(' ')
+      const count = rows.filter((row) => done(ids(row, ','))).length
+      const pct = Math.round((count / rows.length) * 100)
+      const bar = cell.querySelector<HTMLElement>('.dcard__done')
+      if (!bar) continue
+      bar.style.setProperty('--ratio', String(count / rows.length))
+      bar.setAttribute('aria-label', s.cardLabel(pct))
+      bar.setAttribute('role', 'img')
+      bar.querySelector('.dcard__done-p')!.textContent = pct === 100 ? s.complete : s.percent(pct)
+    }
+  }
+
+  const refresh = () => {
+    enhance()
+    paint()
+  }
+  refresh()
+
+  // Lo que llega con la navegación del cliente, una vez por fotograma. Solo lo que trae algo
+  // que marcar: lo que pinta la isla no lleva estos atributos, así que no se llama a sí misma.
+  let queued = false
+  const marked = (node: Node) =>
+    node instanceof Element && (node.matches(MARKED) || node.querySelector(MARKED) !== null)
+  new MutationObserver((records) => {
+    if (queued || !records.some((record) => [...record.addedNodes].some(marked))) return
+    queued = true
+    requestAnimationFrame(() => {
+      queued = false
+      refresh()
+    })
+  }).observe(document.body, { childList: true, subtree: true })
+
+  const reread = () => {
+    progress = readProgress(storage)
+    paint()
+  }
+  onProgressWrite(reread)
+  window.addEventListener('storage', (event) => {
+    if (event.key === PROGRESS_KEY || event.key === null) reread()
+  })
+}
+
+/** «3 de 10 misiones hechas», su barra y su porcentaje. */
+function fillSummary(sum: HTMLElement, count: number, total: number) {
+  const pct = total ? Math.round((count / total) * 100) : 0
+  const [n, rest] = s.summary(count, total)
+  sum.replaceChildren()
+  const text = document.createElement('span')
+  text.className = 'lq-sum__t'
+  const strong = document.createElement('b')
+  strong.textContent = n
+  text.append(strong, rest)
+  const bar = document.createElement('span')
+  bar.className = 'lq-sum__bar'
+  bar.style.setProperty('--ratio', String(total ? count / total : 0))
+  bar.setAttribute('aria-hidden', 'true')
+  const value = document.createElement('span')
+  value.className = 'lq-sum__p'
+  value.textContent = s.percent(pct)
+  value.setAttribute('aria-hidden', 'true')
+  sum.append(text, bar, value)
+}
