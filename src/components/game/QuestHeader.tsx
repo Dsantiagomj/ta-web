@@ -105,6 +105,7 @@ export function QuestHeader({
   data,
   updated,
   save,
+  overlay,
   headingLevel = 1,
   views,
   compact = false,
@@ -119,8 +120,13 @@ export function QuestHeader({
    * cuenta pinta «Guardar». La página es igual para todos; quien no tiene cuenta no ve nada.
    */
   save?: { id: number }
+  /**
+   * «Encima del juego» (PREM-5): otro hueco vacío en esa fila, para la guía completa. Lo llena el
+   * botón de la cuenta solo con Premium y en el ordenador; nadie más baja nada.
+   */
+  overlay?: { slug: string }
   headingLevel?: 1 | 2
-  /** El selector «Guía completa / Modo compacto» (GuideViewSwitch), bajo «Empieza con». */
+  /** Lo que va bajo «Empieza con»: en /compacto, el selector de vista (GuideViewSwitch) y «Encima del juego». */
   views?: ReactNode
   compact?: boolean
   /** La misión de DofusDB: con ella, «Marcar como hecha» bajo «Empieza con» (QUEST-1). */
@@ -141,6 +147,7 @@ export function QuestHeader({
         <div className="qhead__updrow">
           <UpdatedDate value={updated} />
           <span className="qhead__save" data-save-guide={save.id} />
+          {overlay && <span className="qhead__save" data-overlay-guide={overlay.slug} />}
         </div>
       ) : (
         <UpdatedDate value={updated} />
