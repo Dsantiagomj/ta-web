@@ -212,6 +212,7 @@ export function GuideSteps({
       headingLevel={headingLevel}
       steps={steps.map((step, index) => ({
         id: stepAnchor(index),
+        stepKey: step.key,
         pin: stepPin(step),
         startNpc: index === 0 ? startSentenceNpc(step, start) : undefined,
         content: (

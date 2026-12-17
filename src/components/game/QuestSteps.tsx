@@ -11,6 +11,11 @@ const s = gameStrings.steps
 export interface QuestStep {
   /** El ancla del paso (stepAnchor). */
   id: string
+  /**
+   * La clave estable del paso (el id de su bloque en Payload): va en `data-step` para lo que
+   * se guarda por paso, como las notas (PREM-12). Nunca la posición, que cambia al editar.
+   */
+  stepKey?: string
   /** Las coordenadas del paso que su texto no nombra: van como chip al principio. */
   pin?: Coordinates
   /** Con la chincheta, el PNJ de la frase de inicio de un paso 1 sin texto (startSentenceNpc). */
@@ -39,7 +44,7 @@ export function QuestSteps({
       </Heading>
       <ol role="list">
         {steps.map((step) => (
-          <li key={step.id} id={step.id} className="qstep">
+          <li key={step.id} id={step.id} className="qstep" data-step={step.stepKey}>
             <div className="qstep__body prose-guide">
               {step.pin && (
                 <p>

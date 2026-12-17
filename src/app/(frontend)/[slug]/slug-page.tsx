@@ -276,6 +276,8 @@ export function QuestGuideView({
             views={views}
             compact={compact}
           />
+          {/* Las notas de quien tiene sesión (PREM-12): oculto; lo abre la isla del menú de la cuenta. */}
+          <div className="qnotes" data-notes={guide.id} hidden />
           {beforeSteps}
           <GuideSections
             content={content}
