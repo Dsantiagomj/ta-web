@@ -383,11 +383,9 @@ export function AccountButton({ member }: { member: Member }) {
     )
     if (ready === 'cancelled') return
     if (!ready) return setSignOutFailed(true)
-    // Las copias sin conexión son de la cuenta: no se quedan en el dispositivo (PREM-14).
-    await import('@/lib/offline/start').then(
-      (m) => m.forgetThisDevice(),
-      () => {},
-    )
+    // Las copias sin conexión son de la cuenta: no se quedan en el dispositivo (PREM-14). Si
+    // borrarlas falla (el almacenamiento bloqueado), se sale igual.
+    await import('@/lib/offline/start').then((m) => m.forgetThisDevice()).catch(() => {})
     try {
       await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'same-origin' })
     } finally {
