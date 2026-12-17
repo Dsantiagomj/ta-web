@@ -10,6 +10,14 @@ export const accountStrings = {
   createCharacterHint: 'Tu progreso se guarda con él.',
   myAccount: 'Mi cuenta',
   signOut: 'Cerrar sesión',
+  /** La fila del plan en el menú (DESIGN.md, Header account button). */
+  plan: {
+    free: 'Cuenta gratis',
+    premium: 'Cuenta Premium',
+    offer: 'Ver Premium',
+    /** El nombre accesible de la fila gratis, para que no se lea «Cuenta gratisVer Premium». */
+    freeLabel: 'Cuenta gratis. Ver Premium',
+  },
   signOutFailed: 'No pudimos guardar tu progreso. Revisa tu conexión e inténtalo otra vez.',
   /** La línea de aceptación del registro (DESIGN.md, Sign-up form); los trozos enlazados van aparte. */
   consent: {

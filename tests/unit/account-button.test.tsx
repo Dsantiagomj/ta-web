@@ -108,7 +108,7 @@ describe('AccountButton', () => {
     expect(trigger()?.getAttribute('aria-expanded')).toBe('false')
   })
 
-  it('el menú: tu imagen, tu nombre y tu personaje con su servidor, sin correo ni plan', async () => {
+  it('el menú: tu imagen, tu nombre y tu personaje con su servidor, sin correo, con la fila del plan', async () => {
     await mount(member({ profiles: [kiwi] }))
     await act(async () => trigger()!.click())
     expect(trigger()?.getAttribute('aria-expanded')).toBe('true')
@@ -116,9 +116,10 @@ describe('AccountButton', () => {
     expect(open.querySelector('.acct-menu__name')?.textContent).toBe('Mariana')
     expect(open.querySelector('.acct-menu__char')?.textContent).toBe('Kiwi · Draconiros')
     expect(open.textContent).not.toContain('mariana@ejemplo.test')
-    expect(open.textContent).not.toContain('Cuenta gratis')
-    expect(open.textContent).not.toContain('Premium')
-    expect(links()).toEqual([['Mi cuenta', '/cuenta']])
+    expect(links()).toEqual([
+      ['Cuenta gratisVer Premium', '/cuenta/suscripcion'],
+      ['Mi cuenta', '/cuenta'],
+    ])
 
     await act(async () => {
       open.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
@@ -133,6 +134,7 @@ describe('AccountButton', () => {
     expect(menu()!.querySelector('.acct-menu__char')?.textContent).toBe('Aún sin personaje')
     expect(links()).toEqual([
       ['Crea tu personajeTu progreso se guarda con él.', '/cuenta/bienvenida'],
+      ['Cuenta gratisVer Premium', '/cuenta/suscripcion'],
       ['Mi cuenta', '/cuenta'],
     ])
   })
@@ -153,28 +155,60 @@ describe('AccountButton', () => {
       })
     }
     window.removeEventListener('click', spy)
-    expect(prevented).toEqual([false, false])
+    expect(prevented).toEqual([false, false, false])
     expect(push).not.toHaveBeenCalled()
   })
 
-  it('Premium está en pausa: ni etiqueta ni oferta, sea cual sea el plan', async () => {
-    for (const plan of ['premium', 'lapsed', 'free'] as const) {
-      await mount(member({ premium: plan === 'premium', plan, profiles: [kiwi] }))
+  it.each(['free', 'lapsed'] as const)(
+    'con el plan %s, la fila «Cuenta gratis» ofrece Ver Premium y lleva a /cuenta/suscripcion con el documento entero',
+    async (plan) => {
+      await mount(member({ plan, premium: false, profiles: [kiwi] }))
       await act(async () => trigger()!.click())
-      expect(host.textContent).not.toMatch(/Premium|Cuenta gratis/)
+      const row = menu()!.querySelector<HTMLAnchorElement>('a.acct-menu__row--plan')!
+      expect(row.getAttribute('href')).toBe('/cuenta/suscripcion')
+      expect(row.querySelector('svg')).not.toBeNull()
+      expect(row.firstElementChild?.tagName).toBe('svg')
+      expect(row.textContent).toBe('Cuenta gratisVer Premium')
+      expect(row.querySelector('.acct-menu__more')?.textContent).toBe('Ver Premium')
+      expect(row.classList.contains('acct-menu__row--prem')).toBe(false)
       expect(host.querySelector('a[href="/premium"]')).toBeNull()
+    },
+  )
+
+  it('con Premium, la fila dice «Cuenta Premium», sin «Ver Premium», y el avatar lleva el aro', async () => {
+    await mount(member({ plan: 'premium', premium: true, profiles: [kiwi] }))
+    expect(trigger()!.querySelector('.acct-av--ring')).not.toBeNull()
+    await act(async () => trigger()!.click())
+    const row = menu()!.querySelector<HTMLAnchorElement>('a.acct-menu__row--plan')!
+    expect(row.getAttribute('href')).toBe('/cuenta/suscripcion')
+    expect(row.textContent).toBe('Cuenta Premium')
+    expect(row.classList.contains('acct-menu__row--prem')).toBe(true)
+    expect(menu()!.textContent).not.toContain('Ver Premium')
+    expect(menu()!.textContent).not.toContain('Cuenta gratis')
+    // El aro es de la cabecera: el avatar grande del menú no lo lleva.
+    expect(menu()!.querySelector('.acct-av--ring')).toBeNull()
+  })
+
+  it('sin plan o con uno desconocido cuenta como gratis, y sin Premium el avatar no lleva aro', async () => {
+    for (const plan of [undefined, 'vip']) {
+      await mount(member({ plan, premium: false, profiles: [kiwi] }))
+      expect(trigger()!.querySelector('.acct-av--ring')).toBeNull()
+      await act(async () => trigger()!.click())
+      expect(menu()!.querySelector('a.acct-menu__row--plan')?.textContent).toBe(
+        'Cuenta gratisVer Premium',
+      )
       await act(async () => root.unmount())
     }
   })
 
-  it('del aspecto solo el modo: los temas siguen en Mi cuenta, y las filas son Mi cuenta y Cerrar sesión', async () => {
+  it('del aspecto solo el modo: los temas siguen en Mi cuenta, y las filas son el plan, Mi cuenta y Cerrar sesión', async () => {
     await mount(member({ profiles: [kiwi] }))
     await act(async () => trigger()!.click())
     expect(menu()!.textContent).not.toContain('Apariencia')
     expect(menu()!.querySelector('input[type="radio"]')).toBeNull()
     expect(menu()!.querySelectorAll('[role="switch"]')).toHaveLength(1)
     const rows = [...menu()!.querySelectorAll('.acct-menu__row')].map((row) => row.textContent)
-    expect(rows).toEqual(['Mi cuenta', 'Cerrar sesión'])
+    expect(rows).toEqual(['Cuenta gratisVer Premium', 'Mi cuenta', 'Cerrar sesión'])
   })
 
   it('el interruptor de huevos cambia el modo de la página y el nombre lo sigue', async () => {

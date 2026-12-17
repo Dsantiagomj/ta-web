@@ -19,7 +19,8 @@ import { StaticImg } from './StaticImg'
 // El menú (decidido el 2026-12-12 con el prototipo menu-cuenta): quién juega (la imagen, el
 // nombre y el personaje con su servidor), el modo, «Mi cuenta» y «Cerrar sesión». Con sesión el
 // engranaje de la cabecera se esconde: el modo vuelve aquí (2026-12-13) con el interruptor de
-// huevos de siempre, y el tema vive en Mi cuenta (Perfil). Nada de Premium mientras está en pausa.
+// huevos de siempre, y el tema vive en Mi cuenta (Perfil). Con Premium (2026-12-17, prototipo
+// premium-bloqueos) el avatar de la cabecera lleva un aro y el menú una fila con el plan.
 
 /** Un personaje de la cuenta, tal como lo manda /api/me. */
 type Character = { name: string; isDefault: boolean; breedId: number | null; server: string | null }
@@ -28,8 +29,13 @@ export type Member = {
   signedIn: true
   name: string
   avatar: string | null
+  /** El plan, tal como lo manda /api/me; sin él o con otro valor, gratis. */
+  plan?: unknown
   profiles?: unknown
 }
+
+/** Si la cuenta es Premium. Copia mínima de la regla de `src/lib/members` (presupuesto de JS). */
+const isPremium = (member: Member) => member.plan === 'premium'
 
 /** Si la respuesta de /api/me es la de un miembro con la forma que el botón sabe pintar. */
 export function isMember(value: unknown): value is Member {
@@ -71,10 +77,13 @@ function ModeRow() {
   )
 }
 
-function Avatar({ member, size }: { member: Member; size: 'sm' | 'lg' }) {
+function Avatar({ member, size, ring }: { member: Member; size: 'sm' | 'lg'; ring?: boolean }) {
   const head = isCharacterHead(member.avatar)
+  const classes = ['acct-av', `acct-av--${size}`]
+  if (head) classes.push('acct-av--head')
+  if (ring) classes.push('acct-av--ring')
   return (
-    <span className={head ? `acct-av acct-av--${size} acct-av--head` : `acct-av acct-av--${size}`}>
+    <span className={classes.join(' ')}>
       {member.avatar ? (
         // La cabeza del personaje, la imagen subida o la del proveedor: ni next/image ni tamaños.
         // eslint-disable-next-line @next/next/no-img-element
@@ -172,7 +181,7 @@ export function AccountButton({ member }: { member: Member }) {
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((value) => !value)}
       >
-        <Avatar member={member} size="sm" />
+        <Avatar member={member} size="sm" ring={isPremium(member)} />
         <svg className="acct-btn__chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <path d="M4 6l4 4 4-4" />
         </svg>
@@ -206,6 +215,24 @@ export function AccountButton({ member }: { member: Member }) {
             </a>
           )}
           <hr className="acct-menu__rule" />
+          {/* Navegación completa, como «Mi cuenta»: /cuenta no lleva anuncios. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a
+            className={
+              isPremium(member)
+                ? 'acct-menu__row acct-menu__row--plan acct-menu__row--prem'
+                : 'acct-menu__row acct-menu__row--plan'
+            }
+            href="/cuenta/suscripcion"
+            // Sin esto el lector de pantalla junta las dos frases: «Cuenta gratisVer Premium».
+            aria-label={isPremium(member) ? undefined : s.plan.freeLabel}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9L12 3.5z" />
+            </svg>
+            {isPremium(member) ? s.plan.premium : s.plan.free}
+            {!isPremium(member) && <span className="acct-menu__more">{s.plan.offer}</span>}
+          </a>
           <ModeRow />
           {/* Navegación completa a propósito: ver «Crea tu personaje». */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
