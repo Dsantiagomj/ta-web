@@ -15,6 +15,7 @@ import {
 } from '@/lib/checklists/progress/character'
 import type { NotesIsland } from '@/components/game/notes/NotesIsland'
 import { hasOfflineState } from '@/lib/offline/device'
+import { offlineStrings } from '@/lib/offline/strings'
 import type { SignOutChoice } from '@/lib/progress-sync/signout'
 import type { SwitchOutcome } from '@/lib/progress-sync/switch'
 import { isCharacterHead } from '@/lib/site/character-head'
@@ -224,11 +225,8 @@ function Avatar({ src, size, ring }: { src: string | null; size: 'sm' | 'lg'; ri
   )
 }
 
-/**
- * Borra las copias sin conexión de este dispositivo (PREM-14). AccountSlot lo pide sin sesión si
- * quedaron copias: así reutiliza este trozo en lugar de sumar otro import() a todas las páginas.
- */
-export function forgetOfflineCopies(): Promise<void> {
+/** Borra las copias sin conexión de este dispositivo al cerrar sesión (PREM-14). */
+function forgetOfflineCopies(): Promise<void> {
   return import('@/lib/offline/start').then((m) => m.forgetThisDevice()).catch(() => {})
 }
 
@@ -505,7 +503,7 @@ export function AccountButton({ member }: { member: Member }) {
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d="M7 3.5h10a1 1 0 0 1 1 1v16l-6-4-6 4v-16a1 1 0 0 1 1-1z" />
             </svg>
-            {s.savedGuides}
+            {offlineStrings.menuRow}
           </a>
           {/* Navegación completa a propósito: ver «Crea tu personaje». */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

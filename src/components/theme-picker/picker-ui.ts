@@ -14,7 +14,8 @@ import { modeName, themePickerLabel } from './strings'
 // Lo que hace «Apariencia», el desplegable de la cabecera (ThemePicker.tsx). HeaderIsland lo
 // carga con import() la primera vez que se usa el botón, así que no pesa en la carga de la
 // página. El interruptor de modo de dentro es otra isla (ModeToggle) y se cuida solo. También
-// lleva el derecho a los temas de Premium (applyPremium), que llama AccountSlot.
+// lleva el derecho a los temas de Premium (applyPremium), que llama AccountSlot con la respuesta de
+// /api/me; sin sesión, de paso borra las copias sin conexión que quedaran (PREM-14).
 
 type Focus = 'checked' | 'last'
 
@@ -28,6 +29,26 @@ function parts(wrap: HTMLElement) {
     items: [...wrap.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')],
     modeName: wrap.querySelector<HTMLElement>('[data-mode-name]'),
   }
+}
+
+/**
+ * La clave de las copias sin conexión (PREM-14), `OFFLINE_KEY` de src/lib/offline/device.ts,
+ * copiada para que este módulo no cargue el resto (account-slot.test.tsx comprueba que coinciden).
+ */
+export const OFFLINE_KEY_COPY = 'ta-web:offline'
+
+/**
+ * Sin sesión (la respuesta de /api/me lo dice, no un fallo de red) no quedan copias sin conexión
+ * en el dispositivo: si las hay, se borran. Va aquí y no en AccountSlot porque este módulo ya se
+ * baja después de /api/me, y AccountSlot pesa en el presupuesto de JS de todas las páginas.
+ */
+function forgetLeftoverCopies() {
+  try {
+    if (!localStorage.getItem(OFFLINE_KEY_COPY)) return
+  } catch {
+    return
+  }
+  void import('@/lib/offline/start').then((m) => m.forgetThisDevice()).catch(() => {})
 }
 
 /** Un tema que se puede poner: los gratis siempre; los de Premium, con data-premium en <html>. */
@@ -152,6 +173,7 @@ function install(wrap: HTMLElement) {
  */
 export function applyPremium(me: { signedIn?: unknown; premium?: unknown }): void {
   if (typeof me.signedIn !== 'boolean') return
+  if (!me.signedIn) forgetLeftoverCopies()
   const premium = me.premium === true
   document.cookie = premium
     ? `${PREMIUM_HINT_COOKIE}=1; ${MODE_COOKIE_ATTRIBUTES}`

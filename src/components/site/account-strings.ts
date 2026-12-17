@@ -8,8 +8,6 @@ export const accountStrings = {
   noCharacter: 'Aún sin personaje',
   createCharacter: 'Crea tu personaje',
   createCharacterHint: 'Tu progreso se guarda con él.',
-  /** La fila de las guías guardadas (PREM-14). */
-  savedGuides: 'Guías guardadas',
   myAccount: 'Mi cuenta',
   signOut: 'Cerrar sesión',
   /** La fila del plan en el menú (DESIGN.md, Header account button). */

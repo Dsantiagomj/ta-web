@@ -55,6 +55,4 @@ export const offlineUiStrings = {
       'No tienes guías guardadas en este dispositivo. Cuando vuelvas a tener internet, pulsa «Guardar» en las guías que quieras llevar contigo.',
     retry: 'Volver a intentarlo',
   },
-  /** La fila del menú de la cuenta. */
-  menuRow: 'Guías guardadas',
 } as const
