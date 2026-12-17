@@ -219,6 +219,8 @@ export function startTeam(): () => void {
    * se marca con su primera misión y se desmarca con todas las que estén hechas.
    */
   const change = async (targets: Target[], quest: string): Promise<void> => {
+    // Una lectura que salió antes de este cambio traería lo de antes y lo desharía en pantalla.
+    ticket += 1
     for (const t of targets) setDone(t.c, t.ids, t.on)
     render()
     const now = Date.now()

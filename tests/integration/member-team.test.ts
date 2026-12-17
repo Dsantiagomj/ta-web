@@ -123,6 +123,24 @@ describe('GET /api/equipo', () => {
     expect(response.headers.get('cache-control')).toBe('private, no-store')
   })
 
+  it('las guardas van antes que los parámetros: sin Premium con q malo es 403, sin sesión 401', async () => {
+    const free = await newMember(false)
+    expect((await get(free.headers, '?q=abc')).status).toBe(403)
+    expect((await get(new Headers(), '?q=abc')).status).toBe(401)
+  })
+
+  it('q repetido se cuenta una vez, 200 ids pasan y un q enorme no llega a la base', async () => {
+    const { id, headers } = await newMember(true)
+    const profile = await ensureDefaultProfile(id, payload.db.drizzle)
+    await quest(profile.id, '1', { o: 'done' })
+    expect(await (await get(headers, '?q=1,1')).json()).toEqual({
+      profiles: [{ id: profile.id, done: ['1'] }],
+    })
+    const ids = (n: number) => Array.from({ length: n }, (_, i) => i + 1).join(',')
+    expect((await get(headers, `?q=${ids(200)}`)).status).toBe(200)
+    expect((await get(headers, `?q=${'1'.repeat(100_000)}`)).status).toBe(400)
+  })
+
   it('devuelve cada personaje con sus misiones hechas: no las borradas ni las a medias', async () => {
     const { id, headers } = await newMember(true)
     const first = await ensureDefaultProfile(id, payload.db.drizzle)
