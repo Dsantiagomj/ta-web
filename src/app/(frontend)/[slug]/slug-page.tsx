@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
+import type { ReactNode } from 'react'
 
 import { CommentsSection } from '@/components/game/comments/CommentsSection'
 import { GuideSections } from '@/components/game/GuideBody'
@@ -7,6 +8,9 @@ import { NextQuestCard } from '@/components/game/NextQuestCard'
 import { PageEnhancements } from '@/components/game/PageEnhancements'
 import { QuestHeader } from '@/components/game/QuestHeader'
 import { ZoneBackground } from '@/components/game/ZoneBackground'
+import { GuideViewSwitch } from '@/components/game/GuideViewSwitch'
+import { compactNextHref } from '@/lib/guides/compact'
+import { membersEnabled } from '@/lib/members/flags'
 import { guideContent, guideStart, nextQuestCard, questHeaderProps } from '@/lib/guides/page'
 
 import { Breadcrumb } from '@/components/site/Breadcrumb'
@@ -21,7 +25,6 @@ import { shareCardImage } from '@/lib/seo/share-card'
 import { SITE_URL } from '@/lib/site/origin'
 import { withTitleLinks } from '@/lib/site/rich-title-links'
 import { withSiteLinks } from '@/lib/site/site-links'
-import type { TitleLinks } from '@/lib/site/title-links'
 import { openGraphDefaults } from '@/lib/site-copy/metadata'
 
 import { loadLiveSlug, loadSiteSettings, loadTitleLinks } from '../site-data'
@@ -29,7 +32,6 @@ import { loadLiveSlug, loadSiteSettings, loadTitleLinks } from '../site-data'
 import { AchievementView } from './AchievementView'
 import { ChecklistView } from './ChecklistView'
 import { SoulsView } from './SoulsView'
-import type { loadGuidePage } from './data'
 import { DofusGuideView } from './DofusGuideView'
 import { LivePreviewRefresh } from './LivePreviewRefresh'
 import { slugSeo } from './seo-data'
@@ -94,6 +96,51 @@ async function ArticleData({ slug, source }: { slug: string; source: SlugSource 
  * con ese slug, lo que diga `missing`: en la página pública, un 308 a su dirección nueva si
  * Torre la cambió, o 404 (redirectOrNotFound); en la vista previa, 404.
  */
+/** Los enlaces de Torre a su propia web, relativos donde este sitio sirve la ruta. */
+async function linked<T>(data: T): Promise<T> {
+  return withSiteLinks(data, await loadLiveSlug())
+}
+
+/**
+ * Además, el nombre de una página publicada que es entero un texto de Torre la enlaza
+ * (src/lib/site/rich-title-links.ts), y las vistas reciben los títulos para sus filas y citas.
+ */
+async function titled<T extends object>(slug: string, data: T) {
+  const titles = await loadTitleLinks()
+  return { ...withTitleLinks(await linked(data), titles, { except: `/${slug}` }), titles }
+}
+
+/** La guía de misión de `slug` como la pinta la página, o null si no hay guía publicada. */
+export async function loadQuestGuide(slug: string, source: SlugSource) {
+  const page = await source.guide(slug)
+  return page ? titled(slug, page) : null
+}
+
+export type QuestGuidePage = NonNullable<Awaited<ReturnType<typeof loadQuestGuide>>>
+
+/** Los datos de la cabecera de la guía (DESIGN.md, Quest header), como los pinta la página. */
+function questGuideHeader(page: QuestGuidePage) {
+  const { guide, links, giver, achievement, titles } = page
+  // Una entrada de la caché guardada antes de los jefes no los trae: el icono de mazmorra.
+  const bosses = new Map(page.dungeonBosses ?? [])
+  // Igual con los objetos de las notas: sin ellos, las notas salen como texto.
+  const noteItems = new Map(page.noteItems ?? [])
+  const place = achievement && { position: achievement.position, total: achievement.total }
+  return questHeaderProps(guide, links, giver, place, bosses, noteItems, titles)
+}
+
+/** Si algún paso de la guía lleva capturas: sin ellas, el modo compacto no pliega nada. */
+export function questGuideHasShots(page: QuestGuidePage): boolean {
+  return guideContent(page.guide).steps.some((step) =>
+    step.blocks.some((block) => block.kind === 'image'),
+  )
+}
+
+/** Solo el subtítulo de la guía: lo que el candado de /compacto enseña de ella. */
+export function questGuideMeta(page: QuestGuidePage) {
+  return questGuideHeader(page).meta
+}
+
 export async function SlugContent({
   slug,
   source,
@@ -105,21 +152,13 @@ export async function SlugContent({
 }) {
   // Los enlaces de Torre a su propia web pasan a relativos donde este sitio sirve la ruta
   // (src/lib/site/site-links.ts); el resto lleva a su página de Squarespace.
-  const linked = async <T,>(data: T): Promise<T> => withSiteLinks(data, await loadLiveSlug())
-  // Además, el nombre de una página publicada que es entero un texto de Torre la enlaza
-  // (src/lib/site/rich-title-links.ts), y las vistas reciben los títulos para sus filas y citas.
-  const titled = async <T extends object>(data: T) => {
-    const titles = await loadTitleLinks()
-    return { ...withTitleLinks(await linked(data), titles, { except: `/${slug}` }), titles }
-  }
   const article = <ArticleData slug={slug} source={source} />
-  const page = await source.guide(slug)
-  if (page) {
-    const guidePage = await titled(page)
+  const guidePage = await loadQuestGuide(slug, source)
+  if (guidePage) {
     return (
       <>
         {article}
-        <QuestGuideView page={guidePage} titles={guidePage.titles} />
+        <QuestGuideView page={guidePage} />
       </>
     )
   }
@@ -129,7 +168,7 @@ export async function SlugContent({
     return (
       <>
         {article}
-        <AchievementView data={await titled(achievement)} preview={achievement.preview} />
+        <AchievementView data={await titled(slug, achievement)} preview={achievement.preview} />
       </>
     )
   }
@@ -154,7 +193,7 @@ export async function SlugContent({
     return (
       <>
         {article}
-        <SitePageView page={await titled(site.page)} preview={site.preview} />
+        <SitePageView page={await titled(slug, site.page)} preview={site.preview} />
       </>
     )
   }
@@ -165,9 +204,9 @@ export async function SlugContent({
   if (route.kind === 'legacy') redirect(route.href)
   if (route.kind === 'none') notFound()
   if (checklist.checklist.kind === 'souls') {
-    return <SoulsView data={await titled(checklist)} preview={checklist.preview} />
+    return <SoulsView data={await titled(slug, checklist)} preview={checklist.preview} />
   }
-  return <ChecklistView data={await titled(checklist)} preview={checklist.preview} />
+  return <ChecklistView data={await titled(slug, checklist)} preview={checklist.preview} />
 }
 
 /**
@@ -175,40 +214,60 @@ export async function SlugContent({
  * cabecera (el PNJ que da la misión, el título, el subtítulo y Prerrequisitos, Necesitarás
  * y Recompensas, con los objetos en la bolsa), la entrada, los pasos separados por una
  * línea y el cierre. Lo que la guía no guarda no se pinta. Una sola isla de cliente; la de
- * la vista previa solo en draft mode.
+ * la vista previa solo en draft mode. Con las cuentas encendidas, el selector «Guía completa
+ * / Modo compacto» bajo el título.
+ *
+ * `compact` es /compacto/<slug> (DESIGN.md, Compact mode), solo para quien tiene Premium: sin
+ * el fondo de la zona, el render ni la fecha, con los pasos numerados y las capturas plegadas.
  */
-function QuestGuideView({
+export function QuestGuideView({
   page,
-  titles,
+  compact = false,
+  beforeSteps,
 }: {
-  page: NonNullable<Awaited<ReturnType<typeof loadGuidePage>>>
-  titles: TitleLinks
+  page: QuestGuidePage
+  compact?: boolean
+  /**
+   * Lo que va entre la cabecera y los pasos: en compacto, «Abrir todas las capturas». Llega
+   * de /compacto para que la isla no entre en el JavaScript de la guía ISR.
+   */
+  beforeSteps?: ReactNode
 }) {
-  const { guide, links, giver, next, preview, achievement } = page
-  // Una entrada de la caché guardada antes de los jefes no los trae: el icono de mazmorra.
-  const bosses = new Map(page.dungeonBosses ?? [])
-  // Igual con los objetos de las notas: sin ellos, las notas salen como texto.
-  const noteItems = new Map(page.noteItems ?? [])
+  const { guide, next, preview, achievement } = page
   const crumbs = guideBreadcrumb(achievement, guide, SITE_URL)
-  const place = achievement && { position: achievement.position, total: achievement.total }
-  const card = next && nextQuestCard(next.quest, next.guide)
+  const nextCard = next && nextQuestCard(next.quest, next.guide)
+  // En compacto, la siguiente misión sigue en compacto.
+  const card =
+    nextCard && compact ? { ...nextCard, href: compactNextHref(nextCard.href) } : nextCard
+  const content = guideContent(guide)
+  const views = membersEnabled(process.env) ? (
+    <GuideViewSwitch slug={guide.slug} current={compact ? 'compact' : 'full'} />
+  ) : undefined
 
   return (
     <div className="[--color-section:var(--color-sec-misiones)]">
-      {page.zoneBackground && <ZoneBackground image={page.zoneBackground} />}
-      <main id="contenido" className="quest" {...pageSection('misiones')}>
+      {!compact && page.zoneBackground && <ZoneBackground image={page.zoneBackground} />}
+      <main
+        id="contenido"
+        className={compact ? 'quest quest--compact' : 'quest'}
+        {...pageSection('misiones')}
+      >
         <article>
           {crumbs && <Breadcrumb {...crumbs} />}
           <QuestHeader
             title={guide.title}
-            data={questHeaderProps(guide, links, giver, place, bosses, noteItems, titles)}
+            data={questGuideHeader(page)}
             updated={contentDate(guide).modified}
+            views={views}
+            compact={compact}
           />
+          {beforeSteps}
           <GuideSections
-            content={guideContent(guide)}
+            content={content}
             start={guideStart(guide)}
             introClassName="quest__intro"
             outroClassName="quest__outro"
+            foldShots={compact}
           />
           {card && <NextQuestCard card={card} />}
         </article>
