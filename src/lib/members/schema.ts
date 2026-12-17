@@ -316,6 +316,24 @@ export const memberStepNote = pgTable(
   (table) => [primaryKey({ columns: [table.profileId, table.guideId, table.step] })],
 )
 
+// Las guías que un miembro guardó para leerlas sin conexión (PREM-14): una fila por (miembro,
+// guía). La lista vive en la cuenta; cada dispositivo descarga su propia copia. `guide_id` es el
+// id de la guía de Payload, sin clave ajena: una guía despublicada sigue en la lista.
+export const memberSavedGuide = pgTable(
+  'member_saved_guide',
+  {
+    memberId: text('member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    guideId: integer('guide_id').notNull(),
+    savedAt: moment('saved_at').notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.memberId, table.guideId] }),
+    index('member_saved_guide_member_idx').on(table.memberId, table.savedAt),
+  ],
+)
+
 /** Las tablas de miembros por nombre de tabla, como las guarda Payload en `schema.tables`. */
 export const memberTables = {
   member,
@@ -334,6 +352,7 @@ export const memberTables = {
   member_block: memberBlock,
   member_closed_session: memberClosedSession,
   member_step_note: memberStepNote,
+  member_saved_guide: memberSavedGuide,
 }
 
 /** Los enums de Postgres de esas tablas, por nombre, como los guarda Payload en `schema.enums`. */
