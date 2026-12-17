@@ -10,7 +10,9 @@ import { createMemberAuth } from '@/lib/members/auth'
 import {
   handleSavedGuideDelete,
   handleSavedGuidePut,
+  handleSavedGuideSeen,
   handleSavedGuidesGet,
+  type SavedGuideInfo,
   type SavedGuidesDeps,
 } from '@/lib/saved-guides/http'
 import { SAVED_GUIDES_MAX } from '@/lib/saved-guides/store'
@@ -34,16 +36,39 @@ function newAuth() {
 let clock = NOW
 const created: string[] = []
 
+const TRANQUILIDAD = {
+  slug: 'tranquilidad',
+  title: 'Tranquilidad',
+  zone: 'Bonta',
+  level: 188,
+  contentUpdatedAt: null,
+  changeNote: null,
+}
+
 // Las guías publicadas que «existen» en esta prueba.
-const PUBLISHED = new Map([
+const PUBLISHED = new Map<number, Omit<SavedGuideInfo, 'id'>>([
   [
     101,
-    { slug: 'un-hierro-particular', title: 'Un hierro particular', zone: 'Brakmar', level: 172 },
+    {
+      slug: 'un-hierro-particular',
+      title: 'Un hierro particular',
+      zone: 'Brakmar',
+      level: 172,
+      contentUpdatedAt: null,
+      changeNote: null,
+    },
   ],
-  [102, { slug: 'tranquilidad', title: 'Tranquilidad', zone: 'Bonta', level: 188 }],
+  [102, TRANQUILIDAD],
   [
     103,
-    { slug: 'viaje-al-fin-de-externam', title: 'Viaje al fin de Externam', zone: null, level: 200 },
+    {
+      slug: 'viaje-al-fin-de-externam',
+      title: 'Viaje al fin de Externam',
+      zone: null,
+      level: 200,
+      contentUpdatedAt: null,
+      changeNote: null,
+    },
   ],
 ])
 
@@ -90,6 +115,12 @@ const put = (who: { headers: Headers }, id: string | number, origin?: string | n
 const del = (who: { headers: Headers }, id: string | number, origin?: string | null) =>
   handleSavedGuideDelete(
     request('DELETE', `/api/guardadas/${id}`, who.headers, origin),
+    String(id),
+    deps(),
+  )
+const seen = (who: { headers: Headers }, id: string | number, origin?: string | null) =>
+  handleSavedGuideSeen(
+    request('POST', `/api/guardadas/${id}/visto`, who.headers, origin),
     String(id),
     deps(),
   )
@@ -147,6 +178,9 @@ describe('GET /api/guardadas', () => {
           zone: null,
           level: 200,
           savedAt: new Date(NOW + 1_000).toISOString(),
+          updatedAt: null,
+          updated: false,
+          changeNote: null,
         },
         {
           id: 101,
@@ -155,6 +189,9 @@ describe('GET /api/guardadas', () => {
           zone: 'Brakmar',
           level: 172,
           savedAt: new Date(NOW).toISOString(),
+          updatedAt: null,
+          updated: false,
+          changeNote: null,
         },
       ],
     })
@@ -168,7 +205,7 @@ describe('GET /api/guardadas', () => {
       const { body } = await list(me)
       expect(body.guides).toEqual([])
     } finally {
-      PUBLISHED.set(102, { slug: 'tranquilidad', title: 'Tranquilidad', zone: 'Bonta', level: 188 })
+      PUBLISHED.set(102, TRANQUILIDAD)
     }
     expect(((await list(me)).body.guides as unknown[]).length).toBe(1)
   })
@@ -238,6 +275,9 @@ describe('las guías de Payload', () => {
           zone: 'Frigost',
           level: 150,
           savedAt: expect.any(String),
+          updatedAt: null,
+          updated: false,
+          changeNote: null,
         },
       ])
     } finally {
@@ -315,6 +355,113 @@ describe('PUT /api/guardadas/[id]', () => {
   })
 })
 
+describe('avisos de guías cambiadas (PREM-13)', () => {
+  const CHANGED = new Date(NOW + 5_000).toISOString()
+  type Shown = { id: number; updated: boolean; updatedAt: string | null; changeNote: string | null }
+  const shown = async (who: { headers: Headers }, id: number) =>
+    ((await list(who)).body.guides as Shown[]).find((guide) => guide.id === id)
+
+  async function withChange(run: () => Promise<void>) {
+    const before = PUBLISHED.get(101)!
+    PUBLISHED.set(101, { ...before, contentUpdatedAt: CHANGED, changeNote: 'Paso 3 corregido' })
+    try {
+      await run()
+    } finally {
+      PUBLISHED.set(101, before)
+    }
+  }
+
+  it('Premium: un cambio posterior a la última vez avisa con la nota; abrirla lo apaga', async () => {
+    const me = await newMember()
+    clock = NOW
+    await put(me, 101)
+    await withChange(async () => {
+      expect(await shown(me, 101)).toMatchObject({
+        updated: true,
+        updatedAt: CHANGED,
+        changeNote: 'Paso 3 corregido',
+      })
+
+      clock = NOW + 10_000
+      expect((await seen(me, 101)).status).toBe(204)
+
+      expect(await shown(me, 101)).toMatchObject({
+        updated: false,
+        updatedAt: CHANGED,
+        changeNote: null,
+      })
+    })
+  })
+
+  it('un cambio anterior a guardarla no avisa', async () => {
+    const me = await newMember()
+    clock = NOW + 20_000
+    await put(me, 101)
+    await withChange(async () => {
+      expect((await shown(me, 101))?.updated).toBe(false)
+    })
+  })
+
+  it('sin Premium (gratis o terminado) la lista sigue pero no avisa ni da la nota', async () => {
+    const me = await newMember()
+    clock = NOW
+    await put(me, 101)
+    await payload.db.drizzle.execute(sql`
+      UPDATE member_entitlement SET current_period_end = ${new Date(NOW - 1).toISOString()}
+      WHERE member_id = ${me.id}`)
+    const free = await newMember('free')
+    await payload.db.drizzle.execute(sql`
+      INSERT INTO member_saved_guide (member_id, guide_id, saved_at, seen_at)
+      VALUES (${free.id}, 101, ${new Date(NOW).toISOString()}, ${new Date(NOW).toISOString()})`)
+    await withChange(async () => {
+      for (const who of [me, free]) {
+        expect(await shown(who, 101)).toMatchObject({ updated: false, changeNote: null })
+      }
+    })
+  })
+
+  it('POST visto: 401 sin sesión, 403 con otro Origin, 404 con un id que no es número', async () => {
+    const me = await newMember()
+
+    const anonymous = await handleSavedGuideSeen(
+      request('POST', '/api/guardadas/101/visto'),
+      '101',
+      deps(),
+    )
+    expect(anonymous.status).toBe(401)
+    expect((await seen(me, 101, 'https://evil.test')).status).toBe(403)
+    expect((await seen(me, 101, null)).status).toBe(403)
+    const bad = await seen(me, 'abc')
+    expect(bad.status).toBe(404)
+    expect(await bad.json()).toEqual({ error: 'unknown_guide' })
+    expect(
+      (await handleSavedGuideSeen(request('POST', '/x', me.headers), '101', deps({}))).status,
+    ).toBe(404)
+  })
+
+  it('POST visto de una guía no guardada es 204 y no crea nada', async () => {
+    const me = await newMember()
+
+    expect((await seen(me, 101)).status).toBe(204)
+    expect((await list(me)).body.guides).toEqual([])
+  })
+
+  it('POST visto solo toca la fila del propio miembro', async () => {
+    const a = await newMember()
+    const b = await newMember()
+    clock = NOW
+    await put(a, 101)
+    await put(b, 101)
+    clock = NOW + 10_000
+    await seen(b, 101)
+
+    await withChange(async () => {
+      expect((await shown(a, 101))?.updated).toBe(true)
+      expect((await shown(b, 101))?.updated).toBe(false)
+    })
+  })
+})
+
 describe('DELETE /api/guardadas/[id]', () => {
   it('quita la guía de la lista, con o sin Premium, y repetirlo no falla', async () => {
     const me = await newMember()
@@ -353,7 +500,9 @@ describe('la cuenta', () => {
     const data = await exportAccountData(payload.db.drizzle, me.id, new Date(NOW))
 
     expect(data?.version).toBe(3)
-    expect(data?.savedGuides).toEqual([{ guideId: 101, savedAt: new Date(NOW).toISOString() }])
+    expect(data?.savedGuides).toEqual([
+      { guideId: 101, savedAt: new Date(NOW).toISOString(), seenAt: new Date(NOW).toISOString() },
+    ])
   })
 
   it('borrar al miembro borra su lista', async () => {

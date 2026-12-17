@@ -162,6 +162,7 @@ describe('tablas de miembros', () => {
       'guide_id integer',
       'member_id text',
       'saved_at timestamp with time zone',
+      'seen_at timestamp with time zone',
     ])
     expect(byTable.member_device).toEqual([
       'created_at timestamp with time zone',

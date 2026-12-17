@@ -47,6 +47,13 @@ export const guideStrings = {
     tabs: { content: 'Contenido', summary: 'Resumen', seo: 'SEO' },
     /** El botón junto a «Misión de DofusDB» que abre el selector de misiones (S4). */
     pickQuest: 'Buscar la misión',
+    /** «Qué cambió»: la nota que ven los miembros que guardaron la guía (PREM-13). */
+    changeNote: {
+      label: 'Qué cambió',
+      description:
+        'Se la enseñamos a quien guardó la guía, junto al aviso de que cambió. Se borra sola en ' +
+        'la siguiente actualización del contenido que no la toque.',
+    },
     /** La tarjeta de arriba de la guía: dónde va su misión en su logro (S5). */
     context: {
       label: 'Dónde va esta misión',

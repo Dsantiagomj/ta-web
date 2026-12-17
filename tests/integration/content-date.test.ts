@@ -40,6 +40,55 @@ afterAll(async () => {
   await payload.destroy()
 })
 
+describe('la nota «Qué cambió» de una guía de misión', () => {
+  const stored = (id: number) =>
+    payload.findByID({ collection: 'quest-guides', id, draft: false, depth: 0 })
+  const edit = (id: number, data: Record<string, unknown>) =>
+    payload.update({
+      collection: 'quest-guides',
+      id,
+      data: { ...data, _status: 'published' },
+      user: torre,
+      overrideAccess: false,
+    })
+
+  it('escribirla sola no mueve la fecha; el siguiente cambio sin tocarla la borra', async () => {
+    const guide = await payload.create({
+      collection: 'quest-guides',
+      data: {
+        title: 'Guía con nota',
+        slug: `${PREFIX}nota`,
+        _status: 'published',
+        contentUpdatedAt: '2026-11-01T00:00:00.000Z',
+      },
+    })
+
+    await edit(guide.id, { changeNote: 'Paso 3 corregido' })
+    const noted = await stored(guide.id)
+    expect(noted.contentUpdatedAt).toBe('2026-11-01T00:00:00.000Z')
+    expect(noted.changeNote).toBe('Paso 3 corregido')
+
+    await edit(guide.id, { title: 'Guía con nota corregida' })
+    const cleared = await stored(guide.id)
+    expect(new Date(cleared.contentUpdatedAt!).getTime()).toBeGreaterThan(
+      new Date('2026-11-01').getTime(),
+    )
+    expect(cleared.changeNote ?? null).toBeNull()
+  })
+
+  it('un cambio con una nota nueva en el mismo guardado la conserva', async () => {
+    const guide = await payload.create({
+      collection: 'quest-guides',
+      data: { title: 'Guía', slug: `${PREFIX}nota-nueva`, _status: 'published' },
+    })
+    await edit(guide.id, { changeNote: 'Vieja' })
+
+    await edit(guide.id, { title: 'Guía cambiada', changeNote: 'Nueva' })
+
+    expect((await stored(guide.id)).changeNote).toBe('Nueva')
+  })
+})
+
 describe('contentUpdatedAt de una guía de misión', () => {
   it('Torre publica una guía nueva: lleva la fecha de ahora', async () => {
     const before = Date.now()

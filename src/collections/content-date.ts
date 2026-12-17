@@ -1,6 +1,6 @@
 import type { CollectionBeforeChangeHook, DateField, PayloadRequest, TypedLocale } from 'payload'
 
-import { contentDateOnSave } from '../lib/content-date/rule'
+import { changeNoteOnSave, contentDateOnSave } from '../lib/content-date/rule'
 import { clearOnDuplicate } from './editorial-access'
 
 /** Las colecciones con «Actualizado el» (backlog D-03): las que tienen página en /<slug>. */
@@ -62,14 +62,23 @@ export function trackContentDate(collection: ContentDateCollection): CollectionB
           req,
         })) as Record<string, unknown> | null)
       : null
+    const now = new Date()
+    const next = { ...originalDoc, ...data }
     const decision = contentDateOnSave({
       status,
       byPerson: Boolean(req.user),
       stored: stored ?? null,
-      next: { ...originalDoc, ...data },
-      now: new Date(),
+      next,
+      now,
     })
     if (!decision.change) return data
+    // Solo las guías de misiones llevan «Qué cambió»; en las demás nada cambia.
+    if ('changeNote' in next) {
+      const moved = decision.value === now.toISOString()
+      if (changeNoteOnSave({ stored: stored ?? null, next, contentMoved: moved }).clear) {
+        return { ...data, contentUpdatedAt: decision.value, changeNote: null }
+      }
+    }
     return { ...data, contentUpdatedAt: decision.value }
   }
   contentDateHooks.add(hook)

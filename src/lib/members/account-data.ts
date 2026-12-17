@@ -84,8 +84,11 @@ export type AccountExport = {
    * dispositivo ni de la IP, que solo sirven comparados con otros.
    */
   devices: { signedUp: boolean; firstSeenAt: Iso; lastSeenAt: Iso }[]
-  /** Las guías que guardó para leerlas sin conexión (PREM-14), la más reciente primero. */
-  savedGuides: { guideId: number; savedAt: Iso }[]
+  /**
+   * Las guías que guardó para leerlas sin conexión (PREM-14), la más reciente primero, con la
+   * última vez que abrió cada una (PREM-13).
+   */
+  savedGuides: { guideId: number; savedAt: Iso; seenAt: Iso }[]
 }
 
 const iso = (date: Date): Iso => date.toISOString()
@@ -269,7 +272,11 @@ export async function exportAccountData(
       firstSeenAt: iso(device.createdAt),
       lastSeenAt: iso(device.lastSeenAt),
     })),
-    savedGuides: saved.map((row) => ({ guideId: row.guideId, savedAt: iso(row.savedAt) })),
+    savedGuides: saved.map((row) => ({
+      guideId: row.guideId,
+      savedAt: iso(row.savedAt),
+      seenAt: iso(row.seenAt),
+    })),
   }
 }
 

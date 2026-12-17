@@ -327,6 +327,9 @@ export const memberSavedGuide = pgTable(
       .references(() => member.id, { onDelete: 'cascade' }),
     guideId: integer('guide_id').notNull(),
     savedAt: moment('saved_at').notNull().defaultNow(),
+    // Cuándo abrió la guía por última vez: el aviso compara esta fecha con el `contentUpdatedAt`
+    // de la guía (PREM-13).
+    seenAt: moment('seen_at').notNull().defaultNow(),
   },
   (table) => [
     primaryKey({ columns: [table.memberId, table.guideId] }),

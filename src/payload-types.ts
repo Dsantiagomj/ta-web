@@ -270,6 +270,10 @@ export interface QuestGuide {
    */
   originalUrl?: string | null;
   /**
+   * Se la enseñamos a quien guardó la guía, junto al aviso de que cambió. Se borra sola en la siguiente actualización del contenido que no la toque.
+   */
+  changeNote?: string | null;
+  /**
    * Opcional. Sale detrás de toda la página en lugar del fondo de su zona. Vacío, la página usa el de la zona de su misión, si lo tiene.
    */
   background?: (number | null) | Media;
@@ -2660,6 +2664,7 @@ export interface QuestGuidesSelect<T extends boolean = true> {
         metaDescription?: T;
       };
   originalUrl?: T;
+  changeNote?: T;
   background?: T;
   importSnapshot?: T;
   contentUpdatedAt?: T;

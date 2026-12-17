@@ -1,8 +1,11 @@
 // Los manejadores de /api/guardadas (PREM-14, S25): GET lista las guías guardadas del miembro,
 // PUT /api/guardadas/[id] guarda una y DELETE la quita. Guardar es de Premium; listar y quitar,
-// no: con el Premium terminado la lista sigue en la cuenta. Orden de las comprobaciones, de la
-// más barata a la más cara: cuentas encendidas (404), Origin en PUT y DELETE (403), sesión
-// (401), límite de peticiones (429), id (404), Premium (403), guía publicada (404), tope (409).
+// no: con el Premium terminado la lista sigue en la cuenta. Avisos (PREM-13): cada guía lleva
+// `updatedAt` y `updated` (Premium y contenido cambiado después de la última vez que la abrió);
+// con `updated` sale también `changeNote`. POST /api/guardadas/[id]/visto apaga el aviso.
+// Orden de las comprobaciones, de la más barata a la más cara: cuentas encendidas (404), Origin
+// en PUT, DELETE y POST (403), sesión (401), límite de peticiones (429), id (404), Premium (403),
+// guía publicada (404), tope (409).
 // Nada de esto se guarda en una caché: lleva `private, no-store`.
 import { captureException } from '@sentry/nextjs'
 
@@ -12,7 +15,7 @@ import { memberAuthOptions } from '@/lib/members/auth'
 import { membersEnabled } from '@/lib/members/flags'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
 
-import { removeGuide, saveGuide, savedGuidesOf } from './store'
+import { markSeen, removeGuide, saveGuide, savedGuidesOf } from './store'
 
 type Env = Record<string, string | undefined>
 
@@ -23,6 +26,10 @@ export type SavedGuideInfo = {
   title: string
   zone: string | null
   level: number | null
+  /** Cuándo Torre cambió el contenido por última vez; null si nunca (o un script). */
+  contentUpdatedAt: string | null
+  /** La nota «Qué cambió» de esa actualización, si Torre la escribió. */
+  changeNote: string | null
 }
 
 export type SavedGuidesDeps = {
@@ -71,7 +78,14 @@ async function publishedGuides(ids: number[]): Promise<SavedGuideInfo[]> {
   const found = await payload.find({
     collection: 'quest-guides',
     where: { and: [{ id: { in: ids } }, { _status: { equals: 'published' } }] },
-    select: { slug: true, title: true, summary: true, quest: true },
+    select: {
+      slug: true,
+      title: true,
+      summary: true,
+      quest: true,
+      contentUpdatedAt: true,
+      changeNote: true,
+    },
     populate: { quests: { levelMin: true, zone: true, correction: true } },
     draft: false,
     depth: 1,
@@ -86,6 +100,8 @@ async function publishedGuides(ids: number[]): Promise<SavedGuideInfo[]> {
       title: doc.title,
       zone: guideZone(guide) ?? null,
       level: guideLevel(guide) ?? null,
+      contentUpdatedAt: doc.contentUpdatedAt ?? null,
+      changeNote: doc.changeNote || null,
     }
   })
 }
@@ -124,7 +140,19 @@ export async function handleSavedGuidesGet(
     const byId = new Map(info.map((guide) => [guide.id, guide]))
     const guides = rows.flatMap((row) => {
       const guide = byId.get(row.guideId)
-      return guide ? [{ ...guide, savedAt: row.savedAt.toISOString() }] : []
+      if (!guide) return []
+      const changedAt = guide.contentUpdatedAt ? new Date(guide.contentUpdatedAt) : null
+      const updated = viewer.premium && changedAt !== null && changedAt > row.seenAt
+      const { contentUpdatedAt, changeNote, ...shown } = guide
+      return [
+        {
+          ...shown,
+          savedAt: row.savedAt.toISOString(),
+          updatedAt: contentUpdatedAt,
+          updated,
+          changeNote: updated ? changeNote : null,
+        },
+      ]
     })
     return reply(200, { plan: viewer.plan, guides })
   } catch (error) {
@@ -170,6 +198,26 @@ export async function handleSavedGuideDelete(
     const guideId = guideIdOf(rawId)
     if (guideId === null) return reply(404, { error: 'unknown_guide' })
     await removeGuide(ready.db, ready.viewer.memberId, guideId)
+    return reply(204)
+  } catch (error) {
+    captureException(error)
+    return reply(500)
+  }
+}
+
+/** POST /api/guardadas/[id]/visto: el miembro abrió la guía; sin la fila, no hace nada. */
+export async function handleSavedGuideSeen(
+  request: Request,
+  rawId: string,
+  deps: SavedGuidesDeps = {},
+): Promise<Response> {
+  if (!membersEnabled(deps.env ?? process.env)) return reply(404)
+  try {
+    const ready = await prepare(request, deps)
+    if (ready instanceof Response) return ready
+    const guideId = guideIdOf(rawId)
+    if (guideId === null) return reply(404, { error: 'unknown_guide' })
+    await markSeen(ready.db, ready.viewer.memberId, guideId, new Date(ready.now))
     return reply(204)
   } catch (error) {
     captureException(error)
