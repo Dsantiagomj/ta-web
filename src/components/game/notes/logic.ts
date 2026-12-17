@@ -29,10 +29,9 @@ export function parseNotesReply(value: unknown): NotesReply | null {
   return { notes: clean, canWrite: canWrite === true }
 }
 
-/** Qué se pinta en el hueco de la guía: la nota, la línea con candado de la cuenta gratis o nada. */
+/** Qué se pinta para la guía: la nota (o el botón para dejarla) o, en la cuenta gratis, nada: su mensaje está en el final de la guía. */
 export function guideSlot(reply: NotesReply): 'note' | 'locked' {
-  // Sin Premium y sin notas: la línea con candado. Con notas (Premium terminado), las notas se
-  // leen con su candado y la línea sobra.
+  // Sin Premium y sin notas: nada. Con notas (Premium terminado), las notas se leen con su candado.
   if (!reply.canWrite && Object.keys(reply.notes).length === 0) return 'locked'
   return 'note'
 }

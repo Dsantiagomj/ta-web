@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { NumberedQuests } from '@/components/achievement/AchievementParts'
-import { QuestDoneControl, QuestListLock } from '@/components/game/QuestDone'
+import { QuestEnd, QuestListLock } from '@/components/game/QuestDone'
 import { questDoneStrings } from '@/components/game/quest-done-strings'
 import { writeCharacters, type Character } from '@/lib/checklists/progress/character'
 
@@ -401,11 +401,14 @@ describe('las listas de misiones', () => {
 describe('la guía de una misión', () => {
   beforeEach(() => {
     setCharacters('lin', [LIN, KIWI, GRUMO])
+    // Propuesta D: «Hecha» vive en la tarjeta del final, fuera de la cabecera.
     document.body.innerHTML = renderToStaticMarkup(
-      <header className="qhead">
-        <h1 className="qhead__title">Seis pies</h1>
-        <QuestDoneControl id={5} />
-      </header>,
+      <>
+        <header className="qhead">
+          <h1 className="qhead__title">Seis pies</h1>
+        </header>
+        <QuestEnd id={5} />
+      </>,
     )
     server = { lin: [], kiwi: ['5'], grumo: [] }
   })

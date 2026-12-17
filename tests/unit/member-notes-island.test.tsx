@@ -55,6 +55,7 @@ function guidePage({ notes = true } = {}) {
         <li id="paso-2" class="qstep" data-step="${STEP_2}"><div class="qstep__body">Dos</div></li>
         <li id="paso-3" class="qstep" data-step="3"><div class="qstep__body">Sin clave</div></li>
       </ol>
+      ${notes ? '<section id="fin"><div class="qfin__note" data-notes-add hidden></div></section>' : ''}
     </main>`
 }
 
@@ -97,8 +98,12 @@ const notesCalls = () =>
   fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/notas'))
 const slot = () => document.querySelector<HTMLElement>('[data-notes]')!
 const step = (n: number) => document.getElementById(`paso-${n}`)!
+const endSlot = () => document.querySelector<HTMLElement>('[data-notes-add]')!
+// El lápiz de un paso no lleva texto: su nombre es su aria-label.
 const button = (scope: ParentNode, name: string) =>
-  [...scope.querySelectorAll('button')].find((b) => b.textContent?.trim() === name)
+  [...scope.querySelectorAll('button')].find(
+    (b) => b.textContent?.trim() === name || b.getAttribute('aria-label') === name,
+  )
 
 function type(field: HTMLTextAreaElement, value: string) {
   const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!
@@ -130,16 +135,21 @@ afterEach(async () => {
 })
 
 describe('notas en los pasos (PREM-12)', () => {
-  it('Premium: pide las notas del personaje activo y deja «Añadir nota» en cada paso con clave', async () => {
+  it('Premium: pide las notas del personaje activo, un lápiz en cada paso con clave y «Dejar una nota» en el final', async () => {
     guidePage()
     active('kiwi-id')
     await mount()
     expect(notesCalls()).toHaveLength(1)
     expect(String(notesCalls()[0]![0])).toBe('/api/notas?guide=42&profile=kiwi-id')
-    expect(slot().hidden).toBe(false)
-    expect(button(slot(), 'Añadir una nota a la guía')).toBeDefined()
-    expect(button(step(1), 'Añadir nota')).toBeDefined()
+    // Sin nota de la guía, el botón vive en la tarjeta del final y el hueco de arriba sigue oculto.
+    expect(slot().hidden).toBe(true)
+    expect(endSlot().hidden).toBe(false)
+    expect(button(endSlot(), 'Dejar una nota para la próxima vez')).toBeDefined()
+    expect(button(step(1), 'Añadir nota')!.className).toContain('nt__pen')
     expect(button(step(2), 'Añadir nota')).toBeDefined()
+    // Nada de la píldora de rayas del paso.
+    expect(step(1).querySelector('.nt__add')).toBeNull()
+    expect(step(2).querySelector('.nt__add')).toBeNull()
     // Un paso sin la clave de su bloque (una posición) no guarda nada.
     expect(step(3).querySelector('.nt')).toBeNull()
   })
@@ -214,19 +224,38 @@ describe('notas en los pasos (PREM-12)', () => {
     expect(step(1).querySelector('textarea')!.value).toBe('Algo')
   })
 
-  it('cuenta gratis: una sola línea con candado bajo la cabecera y los pasos sin cambios', async () => {
+  it('cuenta gratis: ninguna línea con candado y nada en los pasos ni en el final', async () => {
     replies['kiwi-id'] = { notes: {}, canWrite: false }
     guidePage()
     active('kiwi-id')
     await mount()
-    const lock = slot().querySelector('.nt-lock')!
-    expect(lock.textContent).toBe(
-      'Con Premium te dejas notas en cada paso, solo para ti. Ver Premium',
-    )
-    expect(lock.querySelector('a')!.getAttribute('href')).toBe('/premium')
-    expect(slot().hidden).toBe(false)
+    expect(document.querySelector('.nt-lock')).toBeNull()
+    expect(slot().hidden).toBe(true)
+    expect(endSlot().hidden).toBe(true)
     expect(step(1).querySelector('.nt')!.childElementCount).toBe(0)
     expect(step(2).querySelector('.nt')!.childElementCount).toBe(0)
+  })
+
+  it('con una nota de la guía, se lee bajo la cabecera y el final no ofrece otra', async () => {
+    replies['kiwi-id'] = { notes: { guia: 'Hacerla con Lin.' }, canWrite: true }
+    guidePage()
+    active('kiwi-id')
+    await mount()
+    expect(slot().hidden).toBe(false)
+    expect(slot().querySelector('.nt__txt')!.textContent).toBe('Hacerla con Lin.')
+    expect(endSlot().hidden).toBe(true)
+  })
+
+  it('la nota de un paso es una línea fina bajo su texto, no una tarjeta', async () => {
+    guidePage()
+    active('lin-id')
+    await mount()
+    const line = step(2).querySelector('.nt__line')!
+    expect(line.querySelector('.nt__txt')!.textContent).toBe('Llevar pociones.')
+    expect(step(2).querySelector('.nt__card')).toBeNull()
+    expect(button(step(2), 'Editar')).toBeDefined()
+    // Con nota, el lápiz sobra: se edita desde la línea.
+    expect(step(2).querySelector('.nt__pen')).toBeNull()
   })
 
   it('Premium terminado: las notas se leen con un candado y no se cambian', async () => {
@@ -240,8 +269,9 @@ describe('notas en los pasos (PREM-12)', () => {
     )
     expect(button(step(2), 'Editar')).toBeUndefined()
     expect(button(step(1), 'Añadir nota')).toBeUndefined()
-    // Sin nota de la guía ni línea con candado, el hueco de arriba sigue oculto.
+    // Sin nota de la guía, el hueco de arriba y el del final siguen ocultos.
     expect(slot().hidden).toBe(true)
+    expect(endSlot().hidden).toBe(true)
   })
 
   it('al cambiar de personaje pinta las notas del nuevo', async () => {

@@ -4,6 +4,8 @@
 // candado, sin una línea de JavaScript. La isla de Premium (quest-done-island.ts) solo se baja
 // con sesión Premium y es la que da vida al botón y pone las marcas en las filas.
 
+import type { ReactNode } from 'react'
+
 import { PREMIUM_HREF, premiumStrings } from '@/components/members/premium/PremiumLock'
 import { LockIcon } from '@/components/members/row-icons'
 
@@ -35,9 +37,10 @@ export function DoneCheck() {
 }
 
 /**
- * El botón «Marcar como hecha» de la cabecera de una guía de misión. Llega desactivado: lo
- * activa la isla cuando sabe si la misión está hecha. Sin Premium, en su lugar, el mismo botón
- * con candado que al pulsarlo dice qué da Premium (un <details>: sin JavaScript).
+ * El botón «Marcar como hecha» del final de la guía (propuesta D, DESIGN.md, Quest done
+ * control), con el personaje activo al lado y, debajo, por qué sale hecha en todas partes. Llega
+ * desactivado: lo activa la isla cuando sabe si la misión está hecha y con qué personaje. Solo lo
+ * ve quien tiene Premium (`html[data-premium]`, CSS); el resto ve el mensaje de `QuestEnd`.
  */
 export function QuestDoneControl({ id }: { id: number }) {
   return (
@@ -45,20 +48,72 @@ export function QuestDoneControl({ id }: { id: number }) {
       <button type="button" className="qd__btn qd__btn--on" aria-pressed="false" disabled>
         <DoneCheck />
         <span className="qd__t">{s.mark}</span>
+        <span className="qd__who" hidden />
       </button>
-      <p className="qd__note" hidden>
-        {s.everywhere}
-      </p>
-      <details className="qd-lock">
-        <summary className="qd__btn">
-          <span className="qd-lock__i">
-            <LockIcon />
-          </span>
-          {s.mark}
-        </summary>
-        <LockLine>{s.lockGuide}</LockLine>
-      </details>
+      <p className="qd__note">{s.everywhere}</p>
     </div>
+  )
+}
+
+/**
+ * El final de la guía (propuesta D, DESIGN.md, Quest guide: End card): «¿Terminaste la misión?»,
+ * el botón con el personaje activo, el hueco de «Dejar una nota para la próxima vez» (lo llena la
+ * isla de las notas) y la siguiente misión, todo en una tarjeta. Es la misma para todo el mundo
+ * (ISR): quien no tiene Premium ve, en lugar del botón, un solo mensaje con «Ver Premium». Es la
+ * pieza donde cabrá «Tus otros personajes».
+ */
+export function QuestEnd({ id, next }: { id: number; next?: ReactNode }) {
+  return (
+    <section id="fin" className="qfin" aria-labelledby="qfin-t">
+      <h2 id="qfin-t" className="qfin__q">
+        {s.endTitle}
+      </h2>
+      <div className="qfin__prem">
+        <QuestDoneControl id={id} />
+        <div className="qfin__note" data-notes-add hidden />
+      </div>
+      <div className="qfin__lock">
+        <span className="qd-lock__i">
+          <LockIcon />
+        </span>
+        <p>{s.endLock}</p>
+        <a className="qfin__btn" href={PREMIUM_HREF}>
+          {premiumStrings.seePremium}
+        </a>
+      </div>
+      {next}
+    </section>
+  )
+}
+
+/**
+ * La barra fija del móvil (< 48rem), solo Premium: «Marcar hecha» con el personaje y «Ir al
+ * final». La isla la esconde mientras se ve el final de la guía y cuando la misión ya está hecha.
+ */
+export function QuestDock({ id }: { id: number }) {
+  return (
+    <div className="qdock" data-qdock={id} data-off="">
+      <button type="button" className="qdock__done" aria-pressed="false" disabled>
+        <DoneCheck />
+        <span className="qdock__t">{s.dockMark}</span>
+      </button>
+      <span className="qdock__who" hidden />
+      <a className="qdock__fin" href="#fin">
+        {s.dockToEnd}
+      </a>
+    </div>
+  )
+}
+
+/** «✓ Hecha · Lin» junto al título, con la misión hecha: lleva al final. Lo muestra la isla. */
+export function QuestDoneTag() {
+  return (
+    <a className="qhead__done" href="#fin" hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M3.5 8.5l3 3 6-7" />
+      </svg>
+      <span className="qhead__done-t">{s.done}</span>
+    </a>
   )
 }
 

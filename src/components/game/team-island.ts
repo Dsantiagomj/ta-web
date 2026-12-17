@@ -3,8 +3,8 @@
 // sesión Premium (el presupuesto de JavaScript de las guías está al límite) y es DOM sin React.
 // Con un solo personaje no pinta nada.
 //
-// - La guía de una misión: bajo «Hecha» (`.qd[data-qdone]`), una fila con un botón por
-//   personaje.
+// - La guía de una misión: bajo «Hecha», en la tarjeta del final (`.qd[data-qdone]`), una fila
+//   con un botón por personaje.
 // - Logros y guías de Dofus: sobre cada lista (`.lq__list`) un resumen por personaje y un
 //   filtro, y al final de cada fila (`li.lq__item[data-q]`) las caras de los demás, que abren un
 //   menú (una hoja desde abajo en el móvil) para marcar por personaje o para todos.
@@ -395,7 +395,10 @@ export function startTeam(): () => void {
   const paintGuide = (box: HTMLElement) => {
     const id = Number(box.dataset.qdone)
     if (!Number.isInteger(id)) return
-    const quest = box.closest('.qhead')?.querySelector('.qhead__title')?.textContent ?? ''
+    // El botón vive en la tarjeta del final (propuesta D), fuera de la cabecera: el título es
+    // el de la página.
+    const quest =
+      (box.closest('.qhead') ?? document).querySelector('.qhead__title')?.textContent ?? ''
     let row = box.querySelector<HTMLElement>(':scope > .tm-row')
     if (!row) {
       row = make('div', 'tm-row')

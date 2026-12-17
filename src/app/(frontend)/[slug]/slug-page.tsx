@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { CommentsSection } from '@/components/game/comments/CommentsSection'
 import { GuideSections } from '@/components/game/GuideBody'
 import { NextQuestCard } from '@/components/game/NextQuestCard'
+import { QuestDock, QuestEnd } from '@/components/game/QuestDone'
 import { PageEnhancements } from '@/components/game/PageEnhancements'
 import { QuestHeader } from '@/components/game/QuestHeader'
 import { ZoneBackground } from '@/components/game/ZoneBackground'
@@ -253,6 +254,9 @@ export function QuestGuideView({
   const card =
     nextCard && compact ? { ...nextCard, href: compactNextHref(nextCard.href) } : nextCard
   const content = guideContent(guide)
+  // El final con «Marcar como hecha» y la barra del móvil: solo en la guía completa y con misión.
+  const questId = questDofusId(guide)
+  const endId = compact ? null : questId
   // El modo compacto ya no se ofrece en la guía completa: solo su propia página enseña el
   // selector (para volver a la completa), con «Encima del juego» al lado.
   const viewSwitch =
@@ -285,7 +289,7 @@ export function QuestGuideView({
             updated={contentDate(guide).modified}
             views={views}
             compact={compact}
-            questId={questDofusId(guide)}
+            questId={questId}
             save={{ id: guide.id }}
             overlay={compact ? undefined : { slug: guide.slug }}
           />
@@ -299,10 +303,17 @@ export function QuestGuideView({
             outroClassName="quest__outro"
             foldShots={compact}
           />
-          {card && <NextQuestCard card={card} />}
+          {/* El final (propuesta D): «Hecha», la nota y la siguiente misión, en una tarjeta. Sin
+              misión de DofusDB no hay nada que marcar: queda la siguiente misión sola. */}
+          {endId != null ? (
+            <QuestEnd id={endId} next={card && <NextQuestCard card={card} />} />
+          ) : (
+            card && <NextQuestCard card={card} />
+          )}
         </article>
         <CommentsSection guideId={guide.id} />
       </main>
+      {endId != null && <QuestDock id={endId} />}
       <PageEnhancements />
       {preview && <LivePreviewRefresh />}
     </div>

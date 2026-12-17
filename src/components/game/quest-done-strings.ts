@@ -7,10 +7,18 @@ export const questDoneStrings = {
   done: 'Hecha',
   markLabel: (name: string) => `Marcar «${name}» como hecha`,
   unmarkLabel: (name: string) => `Desmarcar «${name}»`,
-  /** Bajo el botón, con la misión hecha. */
-  everywhere: 'También sale hecha en tus checklists, logros y guías de Dofus.',
-  /** El candado de quien no tiene Premium (sin sesión, cuenta gratis o Premium terminado). */
-  lockGuide: 'Márcala aquí y sale hecha en tus checklists, logros y guías de Dofus.',
+  /** Bajo el botón del final de la guía, hecha o no. */
+  everywhere: 'Sale hecha también en tus checklists, logros y guías de Dofus.',
+  /** El final de la guía (propuesta D): la pregunta y, sin Premium, un solo mensaje. */
+  endTitle: '¿Terminaste la misión?',
+  endLock:
+    'Con Premium la marcas como hecha aquí y sale hecha en tus checklists, logros y guías de Dofus. También guardarla sin conexión y las notas.',
+  /** Junto al título, con la misión hecha: «Hecha · Lin» (sin personaje, solo «Hecha»). */
+  tag: (who: string | null) => (who ? `Hecha · ${who}` : 'Hecha'),
+  /** La barra fija del móvil, solo Premium. */
+  dockMark: 'Marcar hecha',
+  dockToEnd: 'Ir al final',
+  dockLabel: 'Marcar la misión como hecha',
   lockList: 'Con Premium, aquí ves cuáles ya hicieron tú y tus otros personajes.',
   toastDone: (name: string) => `«${name}» hecha`,
   toastUndone: (name: string) => `«${name}» sin hacer`,

@@ -19,20 +19,43 @@ test('sin cuenta: los pasos llevan su clave y no hay notas', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Añadir nota' })).toHaveCount(0)
 })
 
-test('con cuenta gratis: una línea con candado bajo la cabecera', async ({
+test('con cuenta gratis: ninguna línea de notas; el único mensaje es el del final de la guía', async ({
   playwright,
   browser,
 }) => {
   const { context, page } = await signedInBrowser(playwright, browser)
   await page.goto(GUIDE)
-  await expect(notesSlot(page)).toContainText(
-    'Con Premium te dejas notas en cada paso, solo para ti.',
+  await expect(page.locator('#fin .qfin__lock')).toContainText(
+    'También guardarla sin conexión y las notas.',
   )
-  await expect(notesSlot(page).getByRole('link', { name: 'Ver Premium' })).toHaveAttribute(
-    'href',
-    '/premium',
-  )
+  await expect(notesSlot(page)).toBeHidden()
+  await expect(page.getByText('Con Premium te dejas notas en cada paso')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Añadir nota' })).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: 'Dejar una nota para la próxima vez' }),
+  ).toHaveCount(0)
+  await context.close()
+})
+
+test('con Premium: «Dejar una nota para la próxima vez» en el final y la nota de la guía se lee arriba', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  await page.goto(GUIDE)
+  const end = page.locator('#fin')
+  await end.getByRole('button', { name: 'Dejar una nota para la próxima vez' }).click()
+  await end.getByRole('textbox').fill('Hacerla con Kiwi.')
+  await end.getByRole('button', { name: 'Guardar' }).click()
+  await expect(notesSlot(page)).toContainText('Hacerla con Kiwi.')
+  await expect(end.getByRole('button', { name: 'Dejar una nota para la próxima vez' })).toHaveCount(
+    0,
+  )
+  await notesSlot(page).getByRole('button', { name: 'Borrar' }).click()
+  await expect(
+    end.getByRole('button', { name: 'Dejar una nota para la próxima vez' }),
+  ).toBeVisible()
   await context.close()
 })
 

@@ -3,7 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { NumberedQuests } from '@/components/achievement/AchievementParts'
-import { QuestDoneControl } from '@/components/game/QuestDone'
+import { QuestDock, QuestDoneControl, QuestDoneTag, QuestEnd } from '@/components/game/QuestDone'
+import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
 import { PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
 
 // La isla de Premium de «Misiones hechas en toda la web» (QUEST-1..3) sobre el marcado real del
@@ -11,17 +12,21 @@ import { PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
 
 const page = () => {
   const guide = renderToStaticMarkup(
-    <header className="qhead">
-      <h1 className="qhead__title">Seis pies</h1>
-      <QuestDoneControl id={5} />
-      <div className="qhead__facts">
-        <ul>
-          <li className="row" data-q="4">
-            <span>Previa</span>
-          </li>
-        </ul>
-      </div>
-    </header>,
+    <main>
+      <header className="qhead">
+        <h1 className="qhead__title">Seis pies</h1>
+        <QuestDoneTag />
+        <div className="qhead__facts">
+          <ul>
+            <li className="row" data-q="4">
+              <span>Previa</span>
+            </li>
+          </ul>
+        </div>
+      </header>
+      <QuestEnd id={5} />
+      <QuestDock id={5} />
+    </main>,
   )
   const list = renderToStaticMarkup(
     <NumberedQuests
@@ -73,7 +78,9 @@ describe('la guía de una misión', () => {
     expect(button.getAttribute('aria-pressed')).toBe('true')
     expect(button.textContent).toBe('Hecha')
     expect(button.getAttribute('aria-label')).toBe('Desmarcar «Seis pies»')
-    expect(document.querySelector<HTMLElement>('.qd__note')!.hidden).toBe(false)
+    // «✓ Hecha» junto al título, con el nombre del personaje si lo hay.
+    expect(document.querySelector<HTMLElement>('.qhead__done')!.hidden).toBe(false)
+    expect(document.querySelector('.qhead__done-t')!.textContent).toBe('Hecha')
     expect(toast()?.textContent).toContain('«Seis pies» hecha')
 
     toast()!.querySelector('button')!.click()
@@ -111,6 +118,65 @@ describe('la guía de una misión', () => {
     expect(toast()?.textContent).toBe(
       'No se pudo guardar: el navegador no deja guardar el progreso.',
     )
+  })
+})
+
+describe('el personaje y la barra del móvil', () => {
+  const dock = () => document.querySelector<HTMLElement>('.qdock')!
+
+  it('el botón del final y la marca de arriba dicen con qué personaje se marca', async () => {
+    localStorage.setItem(
+      CHARACTER_KEY,
+      JSON.stringify({
+        v: 1,
+        active: 'lin',
+        list: [{ id: 'lin', name: 'Lin', server: null, head: '/img/lin.webp', readOnly: false }],
+      }),
+    )
+    await start()
+    const who = document.querySelector<HTMLElement>('.qd__who')!
+    expect(who.hidden).toBe(false)
+    expect(who.textContent).toBe('Lin')
+    expect(who.querySelector('img')!.getAttribute('src')).toBe('/img/lin.webp')
+    guideButton().click()
+    expect(document.querySelector('.qhead__done-t')!.textContent).toBe('Hecha · Lin')
+  })
+
+  it('sin personaje sincronizado no hay chip', async () => {
+    await start()
+    expect(document.querySelector<HTMLElement>('.qd__who')!.hidden).toBe(true)
+  })
+
+  it('la barra marca la misión, y se esconde al estar hecha', async () => {
+    await start()
+    const button = dock().querySelector<HTMLButtonElement>('.qdock__done')!
+    expect(button.disabled).toBe(false)
+    button.click()
+    expect(readProgress(localStorage).quests[5]).toMatchObject({ o: 'done' })
+    expect(dock().hasAttribute('data-off')).toBe(true)
+  })
+
+  it('con la misión sin hacer, la barra se muestra hasta llegar al final', async () => {
+    const observers: Array<(entries: Partial<IntersectionObserverEntry>[]) => void> = []
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: (entries: Partial<IntersectionObserverEntry>[]) => void) {
+          observers.push(callback)
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    onTestFinished(() => {
+      vi.unstubAllGlobals()
+    })
+    await start()
+    expect(dock().hasAttribute('data-off')).toBe(false)
+    observers[0]!([{ isIntersecting: true, boundingClientRect: { top: 200 } as DOMRect }])
+    expect(dock().hasAttribute('data-off')).toBe(true)
+    observers[0]!([{ isIntersecting: false, boundingClientRect: { top: 1200 } as DOMRect }])
+    expect(dock().hasAttribute('data-off')).toBe(false)
   })
 })
 
@@ -161,10 +227,12 @@ describe('la navegación del cliente', () => {
     await start()
     const next = document.createElement('div')
     next.innerHTML = renderToStaticMarkup(
-      <header className="qhead">
-        <h1 className="qhead__title">Otra</h1>
+      <main>
+        <header className="qhead">
+          <h1 className="qhead__title">Otra</h1>
+        </header>
         <QuestDoneControl id={9} />
-      </header>,
+      </main>,
     )
     document.body.append(next)
     await new Promise((resolve) => requestAnimationFrame(resolve))
