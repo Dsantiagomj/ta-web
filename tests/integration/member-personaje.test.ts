@@ -18,7 +18,7 @@ import {
   handleProfilePost,
   type ProfilesDeps,
 } from '@/lib/members/profiles-http'
-import { member, memberProfile, memberRateLimit } from '@/lib/members/schema'
+import { member, memberEntitlement, memberProfile, memberRateLimit } from '@/lib/members/schema'
 
 import { startPayload } from './payload'
 
@@ -544,5 +544,131 @@ describe('POST /api/personajes', () => {
     expect(bad.status).toBe(400)
     expect(await bad.json()).toEqual({ error: 'invalid_server' })
     expect(await profilesOf(id)).toEqual([])
+  })
+})
+
+// PREM-1a (S23). Premium no tiene tope de personajes. Al vencer, el primero que creó sigue
+// funcionando y los demás quedan de solo lectura.
+async function grant(
+  memberId: string,
+  values: Partial<typeof memberEntitlement.$inferInsert> = {},
+) {
+  await payload.db.drizzle.insert(memberEntitlement).values({
+    memberId,
+    source: 'manual',
+    plan: 'beta',
+    status: 'active',
+    ...values,
+  })
+}
+
+/** Un miembro Premium con su primer personaje y `extra` más, en orden de creación. */
+async function premiumWith(extra: number) {
+  const who = await newMember()
+  await grant(who.id)
+  const [first] = await profilesOf(who.id)
+  const others: string[] = []
+  for (let n = 0; n < extra; n++) {
+    const response = await post(who.headers, { name: `Extra ${n}` })
+    expect(response.status).toBe(201)
+    others.push(((await response.json()) as { profile: { id: string } }).profile.id)
+  }
+  return { ...who, first: first!.id, others }
+}
+
+const lapse = (memberId: string) =>
+  payload.db.drizzle
+    .update(memberEntitlement)
+    .set({ currentPeriodEnd: new Date(NOW - 1000) })
+    .where(eq(memberEntitlement.memberId, memberId))
+
+describe('personajes con Premium', () => {
+  it('Premium crea tantos personajes como quiera', async () => {
+    const { id } = await premiumWith(12)
+
+    expect(await profilesOf(id)).toHaveLength(13)
+  })
+
+  it('createProfile directo, a la vez, con Premium los crea todos', async () => {
+    const { id } = await newMember()
+    await grant(id)
+
+    const results = await Promise.all(
+      Array.from({ length: 5 }, (_, n) =>
+        createProfile(id, { name: `Ayla ${n}` }, payload.db.drizzle, new Date(NOW)),
+      ),
+    )
+
+    expect(results.every((r) => r.ok)).toBe(true)
+    expect(await profilesOf(id)).toHaveLength(6)
+    expect((await profilesOf(id)).filter((p) => p.isDefault)).toHaveLength(1)
+  })
+
+  it('Premium edita cualquiera de sus personajes', async () => {
+    const { headers, others } = await premiumWith(2)
+
+    const response = await patch(headers, others[1]!, { name: 'Segunda' })
+
+    expect(response.status).toBe(200)
+  })
+
+  it('con Premium vencido no crea otro: 403 profile_limit', async () => {
+    const { id, headers } = await premiumWith(2)
+    await lapse(id)
+
+    const response = await post(headers, { name: 'Otra más' })
+
+    expect(response.status).toBe(403)
+    expect(await response.json()).toEqual({ error: 'profile_limit' })
+    expect(await profilesOf(id)).toHaveLength(3)
+  })
+
+  it('con Premium vencido el primero sigue editable y los demás dan 403 profile_read_only sin cambiar', async () => {
+    const { id, headers, first, others } = await premiumWith(2)
+    await lapse(id)
+
+    const kept = await patch(headers, first, { name: 'Principal' })
+    const locked = await patch(headers, others[0]!, { name: 'Bloqueada' })
+
+    expect(kept.status).toBe(200)
+    expect(locked.status).toBe(403)
+    expect(await locked.json()).toEqual({ error: 'profile_read_only' })
+    const rows = await profilesOf(id)
+    expect(rows.find((p) => p.id === first)!.name).toBe('Principal')
+    expect(rows.find((p) => p.id === others[0])!.name).toBe('Extra 0')
+  })
+
+  it('el primero es el más antiguo aunque otro sea el principal', async () => {
+    const { id, headers, first, others } = await premiumWith(1)
+    await payload.db.drizzle
+      .update(memberProfile)
+      .set({ isDefault: false })
+      .where(eq(memberProfile.id, first))
+    await payload.db.drizzle
+      .update(memberProfile)
+      .set({ isDefault: true })
+      .where(eq(memberProfile.id, others[0]!))
+    await lapse(id)
+
+    expect((await patch(headers, first, { name: 'Sigue' })).status).toBe(200)
+    expect((await patch(headers, others[0]!, { name: 'No' })).status).toBe(403)
+  })
+
+  it('al renovar Premium los demás vuelven a ser editables', async () => {
+    const { id, headers, others } = await premiumWith(1)
+    await lapse(id)
+    expect((await patch(headers, others[0]!, { name: 'No' })).status).toBe(403)
+
+    await grant(id)
+
+    expect((await patch(headers, others[0]!, { name: 'Ya sí' })).status).toBe(200)
+  })
+
+  it('un personaje ajeno sigue dando 404, no 403', async () => {
+    const owner = await premiumWith(1)
+    await lapse(owner.id)
+    const other = await newMember()
+
+    expect((await patch(other.headers, owner.others[0]!, { name: 'X' })).status).toBe(404)
   })
 })

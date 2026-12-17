@@ -9,7 +9,7 @@ import { GET, POST } from '@/app/(frontend)/api/progress/route'
 import { mergeProgress } from '@/lib/checklists/progress/merge'
 import { emptyProgress, type Progress } from '@/lib/checklists/progress/store'
 import { createMemberAuth } from '@/lib/members/auth'
-import { ensureDefaultProfile } from '@/lib/members/profiles'
+import { createProfile, ensureDefaultProfile } from '@/lib/members/profiles'
 import {
   handleProgressGet,
   handleProgressPost,
@@ -21,7 +21,13 @@ import {
   MAX_ROWS_PER_PROFILE,
   RATE_LIMIT_MAX,
 } from '@/lib/members/progress'
-import { member, memberProfile, memberProgress, memberRateLimit } from '@/lib/members/schema'
+import {
+  member,
+  memberEntitlement,
+  memberProfile,
+  memberProgress,
+  memberRateLimit,
+} from '@/lib/members/schema'
 
 import { startPayload } from './payload'
 
@@ -652,5 +658,53 @@ describe('tope de filas por perfil (S3)', () => {
     expect(
       (await post(other.headers, { entries: souls(MAX_ROWS_PER_PROFILE * 2, 1) })).status,
     ).toBe(200)
+  })
+})
+
+// PREM-1a (S23). Con Premium vencido solo el primer personaje guarda progreso; los demás se
+// leen pero no se escriben.
+describe('progreso de los personajes con Premium vencido', () => {
+  async function lapsedWithTwo() {
+    const who = await newMember()
+    const first = await ensureDefaultProfile(who.id, payload.db.drizzle)
+    await payload.db.drizzle
+      .insert(memberEntitlement)
+      .values({ memberId: who.id, source: 'manual', plan: 'beta', status: 'active' })
+    const second = await createProfile(who.id, { name: 'Segunda' }, payload.db.drizzle)
+    if (!second.ok) throw new Error('No creó el segundo personaje')
+    return { ...who, first: first.id, second: second.profile.id }
+  }
+  const lapse = (memberId: string) =>
+    payload.db.drizzle
+      .update(memberEntitlement)
+      .set({ currentPeriodEnd: new Date(Date.now() - 1000) })
+      .where(eq(memberEntitlement.memberId, memberId))
+
+  it('con Premium activo guarda en el segundo', async () => {
+    const { headers, second } = await lapsedWithTwo()
+
+    expect((await post(headers, { profile: second, entries: [soul('1', 1)] })).status).toBe(200)
+  })
+
+  it('vencido, el segundo da 403 profile_read_only sin guardar, y se sigue leyendo', async () => {
+    const { id, headers, second } = await lapsedWithTwo()
+    await post(headers, { profile: second, entries: [soul('1', 1)] })
+    await lapse(id)
+
+    const response = await post(headers, { profile: second, entries: [soul('2', 2)] })
+
+    expect(response.status).toBe(403)
+    expect(await response.json()).toEqual({ error: 'profile_read_only' })
+    const read = await get(headers, `?profile=${second}`)
+    expect(read.status).toBe(200)
+    expect((await read.json()).entries.map((e: { key: string }) => e.key)).toEqual(['1'])
+  })
+
+  it('vencido, el primero sigue guardando, también sin nombrarlo', async () => {
+    const { id, headers, first } = await lapsedWithTwo()
+    await lapse(id)
+
+    expect((await post(headers, { profile: first, entries: [soul('1', 1)] })).status).toBe(200)
+    expect((await post(headers, { entries: [soul('2', 2)] })).status).toBe(200)
   })
 })
