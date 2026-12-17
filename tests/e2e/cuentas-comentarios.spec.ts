@@ -162,6 +162,7 @@ test.describe('comentarios en la guía', () => {
     // El flotante se desvanece cuando el pie llega a la pantalla (site.css, scroll-state). Bajo
     // los comentarios queda más o menos página según cuántos haya en la base, así que un hueco
     // antes del flotante lo mantiene pegado abajo mientras se mide.
+    await expect(page.locator('.kofi-dock')).toHaveCount(1)
     await page.evaluate(() => {
       const room = document.createElement('div')
       room.style.height = '150vh'
