@@ -223,6 +223,10 @@ export async function createProfile(
         gender: fields.gender ?? null,
         server: fields.server ?? null,
         isDefault: (owned?.total ?? 0) === 0,
+        // La hora real del insert, ya con el bloqueo, no la del inicio de la transacción
+        // (`now()`): así el más antiguo es siempre el primero que pasó, el principal, y
+        // `canWriteProfile` no elige otro cuando varias creaciones van a la vez.
+        createdAt: sql`clock_timestamp()`,
       })
       .returning()
     return { ok: true, profile: profile! } as const
