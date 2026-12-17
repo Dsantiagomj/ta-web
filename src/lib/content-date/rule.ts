@@ -13,6 +13,8 @@ const NOT_CONTENT = new Set([
   'importSnapshot',
   'slug',
   'seo',
+  // La nota «Qué cambió» avisa de un cambio; escribirla sola no es cambiar la guía.
+  'changeNote',
 ])
 
 type Doc = Record<string, unknown>
@@ -99,4 +101,23 @@ export function contentDateOnSave({
     return { change: true, value: now.toISOString() }
   }
   return { change: true, value: kept }
+}
+
+/**
+ * La nota «Qué cambió» de una guía al guardar. Si esta publicación movió la fecha del contenido y
+ * la nota llega igual que la guardada, Torre no la tocó: era de una actualización anterior y se
+ * borra. Si el contenido no cambió, o Torre la escribió, se queda.
+ */
+export function changeNoteOnSave({
+  stored,
+  next,
+  contentMoved,
+}: {
+  stored: Doc | null
+  next: Doc
+  contentMoved: boolean
+}): { clear: boolean } {
+  const old = stored?.changeNote
+  if (!contentMoved || isEmpty(old)) return { clear: false }
+  return { clear: old === next.changeNote }
 }

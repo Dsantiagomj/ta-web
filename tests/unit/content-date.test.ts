@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { CONTENT_DATE_COLLECTIONS, isContentDateHook } from '@/collections/content-date'
 
 import { contentDate, formatContentDate } from '@/lib/content-date/format'
-import { contentDateOnSave, editorialFingerprint } from '@/lib/content-date/rule'
+import { changeNoteOnSave, contentDateOnSave, editorialFingerprint } from '@/lib/content-date/rule'
 
 // «Actualizado el» (backlog D-03, AGENTS.md, Content date): la fecha en que Torre cambió el
 // contenido, no la última escritura de un script en la fila.
@@ -192,6 +192,50 @@ describe('contentDateOnSave', () => {
     expect(
       contentDateOnSave({ status: 'published', byPerson: true, stored: null, next: stored, now }),
     ).toEqual({ change: true, value: '2026-11-18T12:00:00.000Z' })
+  })
+})
+
+describe('la nota «Qué cambió»', () => {
+  const stored = { title: 'Guía', changeNote: 'Se corrigió el paso 3', _status: 'published' }
+  const now = new Date('2026-11-18T12:00:00.000Z')
+  const save = (next: Record<string, unknown>) =>
+    contentDateOnSave({ status: 'published', byPerson: true, stored, next, now })
+
+  it('no cuenta como contenido: escribir solo la nota no mueve la fecha', () => {
+    expect(editorialFingerprint({ ...stored, changeNote: 'Otra nota' })).toBe(
+      editorialFingerprint(stored),
+    )
+    expect(save({ ...stored, changeNote: 'Otra nota' })).toEqual({ change: true, value: null })
+  })
+
+  it('el contenido cambió y la nota no se tocó: era de una actualización anterior, se borra', () => {
+    expect(
+      changeNoteOnSave({ stored, next: { ...stored, title: 'Nuevo' }, contentMoved: true }),
+    ).toEqual({
+      clear: true,
+    })
+  })
+
+  it('el contenido cambió y la nota también: se queda', () => {
+    expect(
+      changeNoteOnSave({
+        stored,
+        next: { ...stored, title: 'Nuevo', changeNote: 'Paso 4 nuevo' },
+        contentMoved: true,
+      }),
+    ).toEqual({ clear: false })
+  })
+
+  it('el contenido no cambió: la nota se queda', () => {
+    expect(changeNoteOnSave({ stored, next: stored, contentMoved: false })).toEqual({
+      clear: false,
+    })
+  })
+
+  it('una guía sin nota guardada no tiene nada que borrar', () => {
+    expect(
+      changeNoteOnSave({ stored: { title: 'Guía' }, next: { title: 'Nuevo' }, contentMoved: true }),
+    ).toEqual({ clear: false })
   })
 })
 

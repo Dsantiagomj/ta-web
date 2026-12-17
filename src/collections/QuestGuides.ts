@@ -544,6 +544,18 @@ export const QuestGuides: CollectionConfig = {
       hooks: { beforeDuplicate: [clearOnDuplicate] },
       admin: { ...originalUrlAdmin, position: 'sidebar' },
     },
+    {
+      name: 'changeNote',
+      label: guideStrings.admin.changeNote.label,
+      type: 'textarea',
+      localized: true,
+      maxLength: 200,
+      hooks: { beforeDuplicate: [clearOnDuplicate] },
+      admin: {
+        position: 'sidebar',
+        description: guideStrings.admin.changeNote.description,
+      },
+    },
     pageBackgroundField,
     {
       // Lo último que escribió `pnpm import:guides`, campo a campo: al repetirla, un campo que
