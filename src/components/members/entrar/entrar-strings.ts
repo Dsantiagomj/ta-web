@@ -19,6 +19,16 @@ export const entrarStrings = {
   // Discord con el correo de una cuenta que ya existe: no se une solo (social.ts).
   linkedNotice:
     'Ya tienes una cuenta con ese correo. Entra como lo haces siempre y vincula Discord desde tu perfil, en «Cuentas vinculadas».',
+  // LOCK-4: en el navegador cuya sesión cerró el límite de la cuenta gratis (prototipo
+  // premium-bloqueos). `devices` viene de la configuración (`freeSessionLimit`).
+  closedNotice: {
+    title: 'Cerramos tu sesión en este dispositivo',
+    body: (devices: number) =>
+      `Entraste desde otro, y la cuenta gratis tiene la sesión abierta en ${
+        devices === 1 ? 'uno solo' : devices
+      } a la vez. Lo que marcaste aquí sin guardar sigue en este navegador: entra otra vez para subirlo.`,
+    lock: 'Con Premium, en todos tus dispositivos.',
+  },
   betaNotice:
     'Estamos en una beta cerrada: solo pueden crear cuenta y entrar las personas invitadas.',
   google: 'Continuar con Google',

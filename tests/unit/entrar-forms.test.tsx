@@ -169,6 +169,25 @@ describe('SignInForm', () => {
     )
   })
 
+  it('el aviso de una sesión cerrada por el límite: el número de la configuración y el candado a /premium', async () => {
+    answerWith()
+    await mount(<SignInForm {...props} notice="closed" freeDevices={2} />)
+    const note = q('[role=status]')!
+    expect(note.querySelector('strong')!.textContent).toBe('Cerramos tu sesión en este dispositivo')
+    expect(note.textContent).toContain(
+      'Entraste desde otro, y la cuenta gratis tiene la sesión abierta en 2 a la vez. Lo que marcaste aquí sin guardar sigue en este navegador: entra otra vez para subirlo.',
+    )
+    const lock = note.querySelector('.mb-lock')!
+    expect(lock.textContent).toBe('Con Premium, en todos tus dispositivos. Ver Premium')
+    expect(lock.querySelector('a')!.getAttribute('href')).toBe('/premium')
+    expect(q('.mb-alert')).toBeNull()
+
+    await mount(<SignInForm {...props} notice="closed" freeDevices={1} />)
+    expect(q('[role=status]')!.textContent).toContain(
+      'la cuenta gratis tiene la sesión abierta en uno solo a la vez.',
+    )
+  })
+
   it('bajo Google y Discord: el aviso de aceptación con los dos enlaces; sin términos, sin enlace', async () => {
     answerWith()
     await mount(<SignInForm {...props} />)

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useRef, useState, type FormEvent } from 'react'
 
+import { PremiumLock } from '@/components/members/premium/PremiumLock'
 import { authStrings } from '@/lib/members/client/auth-strings'
 
 import { postAuth, type LastMethod, type Provider } from './entrar-api'
@@ -15,7 +16,7 @@ import { LastUsed, Providers } from './providers'
 import { currentPasswordError, emailError } from './validation'
 
 export type SignInNotice =
-  'verified' | 'link' | 'provider' | 'linked' | 'beta' | 'device' | 'blocked' | null
+  'verified' | 'link' | 'provider' | 'linked' | 'beta' | 'device' | 'blocked' | 'closed' | null
 
 interface SignInFormProps {
   /** A dónde se vuelve tras entrar; ya pasó por `safeNextPath`. */
@@ -30,6 +31,8 @@ interface SignInFormProps {
   termsHref: string | null
   /** Con qué se entró la última vez en este navegador (cookie ta-last-method), o nada. */
   lastMethod?: LastMethod | null
+  /** Los dispositivos de la cuenta gratis (`freeSessionLimit`), para el aviso `closed`. */
+  freeDevices?: number
 }
 
 type Errors = { email?: string; password?: string }
@@ -43,6 +46,7 @@ export function SignInForm({
   privacyHref,
   termsHref,
   lastMethod = null,
+  freeDevices = 2,
 }: SignInFormProps) {
   const router = useRouter()
   const form = useRef<HTMLFormElement>(null)
@@ -91,6 +95,13 @@ export function SignInForm({
         <p className="mb-lead">{s.signIn.lead}</p>
       </header>
       {notice === 'verified' ? <StatusNote>{s.verifiedNotice}</StatusNote> : null}
+      {notice === 'closed' ? (
+        <div className="mb-note" role="status">
+          <strong>{s.closedNotice.title}</strong>
+          <p>{s.closedNotice.body(freeDevices)}</p>
+          <PremiumLock>{s.closedNotice.lock}</PremiumLock>
+        </div>
+      ) : null}
       {notice === 'beta' ? <FormAlert message={authStrings.betaClosed} /> : null}
       {notice === 'device' ? <FormAlert message={authStrings.deviceLimit} /> : null}
       {notice === 'blocked' ? <FormAlert message={authStrings.memberBlocked} /> : null}
