@@ -137,7 +137,7 @@ test('la imagen de la cuenta: la cabeza del personaje, subir una propia y volver
   const card = page.getByRole('complementary', { name: 'Tu tarjeta' })
   const header = page.getByRole('button', { name: /^Tu cuenta:/ })
   await expect(card.locator('img')).toHaveAttribute('src', HEAD)
-  await expect(card).toContainText(/En la Torre desde \p{L}+ de \d{4}/u)
+  await expect(card).toContainText(/Miembro desde \p{L}+ de \d{4}/u)
   await expect(header.locator('img')).toHaveAttribute('src', HEAD)
 
   await card

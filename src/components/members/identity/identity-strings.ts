@@ -20,7 +20,7 @@ export const identityStrings = {
   saving: 'Guardando la imagen…',
   saved: 'Imagen guardada.',
   removed: 'Imagen quitada.',
-  since: (iso: string) => `En la Torre desde ${sinceFormat.format(new Date(iso))}`,
+  since: (iso: string) => `Miembro desde ${sinceFormat.format(new Date(iso))}`,
   errors: {
     unsupported_type: 'Ese archivo no es una imagen PNG, JPG o WebP.',
     too_large: 'La imagen pesa más de 2 MB. Prueba con una más pequeña.',
