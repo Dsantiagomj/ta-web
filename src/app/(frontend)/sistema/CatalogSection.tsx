@@ -37,6 +37,7 @@ import { Picture } from '@/components/ui/Picture'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import { StatTile } from '@/components/ui/StatTile'
 import { TagPill } from '@/components/ui/TagPill'
+import { PlanTag, PremiumLock } from '@/components/members/premium/PremiumLock'
 import { Ambience } from '@/components/site/Ambience'
 import { KofiFab } from '@/components/site/Kofi'
 import { KOFI_URL } from '@/components/site/nav'
@@ -83,6 +84,7 @@ import {
 } from './catalog-data'
 import { BlockThumbs } from './BlockThumbs'
 import { catalogStrings as s } from './strings'
+import '@/components/members/members.css'
 
 type GroupKey = keyof typeof s.groups
 
@@ -183,6 +185,16 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
             <Chip icon={<Picture image={items.pico.icon} alt="" />}>{items.pico.name}</Chip>
             <TagPill>{d.zone}</TagPill>
             <TagPill href="#astrub">{d.zone}</TagPill>
+          </Group>
+
+          <Group name="premium" note={s.notes.premium} wide>
+            <div className="grid w-full gap-4 md:grid-cols-2">
+              <PremiumLock>{d.premiumLock.inline}</PremiumLock>
+              <PremiumLock variant="slot">{d.premiumLock.slot}</PremiumLock>
+            </div>
+            <PlanTag plan="free" />
+            <PlanTag plan="premium" />
+            <PlanTag plan="lapsed" />
           </Group>
 
           <Group name="callouts" wide>

@@ -81,7 +81,7 @@ const sessions: SessionRow[] = [
 
 describe('SessionsCard', () => {
   it('lista cada sesión con su dispositivo y marca solo la actual, sin botón por sesión', async () => {
-    await mount(<SessionsCard sessions={sessions} />)
+    await mount(<SessionsCard sessions={sessions} plan="premium" limit={2} />)
     const rows = [...host.querySelectorAll('.mb-session')]
     expect(rows).toHaveLength(2)
     expect(rows[0]!.textContent).toContain('Chrome en Windows')
@@ -92,7 +92,7 @@ describe('SessionsCard', () => {
 
   it('«Cerrar sesión en todos» pide confirmación y no hace nada antes', async () => {
     const fetchMock = stubFetch(200, { status: true })
-    await mount(<SessionsCard sessions={sessions} />)
+    await mount(<SessionsCard sessions={sessions} plan="premium" limit={2} />)
     await click(byText('Cerrar sesión en todos'))
     expect(host.querySelector('dialog')?.hasAttribute('open')).toBe(true)
     expect(fetchMock).not.toHaveBeenCalled()
@@ -101,7 +101,7 @@ describe('SessionsCard', () => {
 
   it('al confirmar envía el progreso, revoca las sesiones y vuelve al inicio', async () => {
     const fetchMock = stubFetch(200, { status: true })
-    await mount(<SessionsCard sessions={sessions} />)
+    await mount(<SessionsCard sessions={sessions} plan="premium" limit={2} />)
     await click(byText('Cerrar sesión en todos'))
     await click(byText('Cerrar todas las sesiones'))
     expect(beforeSignOut).toHaveBeenCalledTimes(1)
@@ -115,7 +115,7 @@ describe('SessionsCard', () => {
   it('si no se pudo enviar el progreso, no revoca nada y lo dice', async () => {
     beforeSignOut.mockResolvedValue(false)
     const fetchMock = stubFetch(200, { status: true })
-    await mount(<SessionsCard sessions={sessions} />)
+    await mount(<SessionsCard sessions={sessions} plan="premium" limit={2} />)
     await click(byText('Cerrar sesión en todos'))
     await click(byText('Cerrar todas las sesiones'))
     expect(fetchMock).not.toHaveBeenCalled()
@@ -127,7 +127,7 @@ describe('SessionsCard', () => {
 
   it('si el servidor falla, no sale y lo dice', async () => {
     stubFetch(500, { code: 'INTERNAL_SERVER_ERROR' })
-    await mount(<SessionsCard sessions={sessions} />)
+    await mount(<SessionsCard sessions={sessions} plan="premium" limit={2} />)
     await click(byText('Cerrar sesión en todos'))
     await click(byText('Cerrar todas las sesiones'))
     expect(replace).not.toHaveBeenCalled()
@@ -138,7 +138,7 @@ describe('SessionsCard', () => {
 
   it('el diálogo está rotulado y Cancelar lo cierra sin tocar la cuenta', async () => {
     const fetchMock = stubFetch(200, {})
-    await mount(<SessionsCard sessions={sessions} />)
+    await mount(<SessionsCard sessions={sessions} plan="premium" limit={2} />)
     await click(byText('Cerrar sesión en todos'))
     const dialog = host.querySelector('dialog')!
     const title = host.querySelector(`#${dialog.getAttribute('aria-labelledby')}`)

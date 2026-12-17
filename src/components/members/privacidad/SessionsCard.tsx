@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { authPost } from '@/lib/members/client/auth-api'
 
+import { PremiumLock, type MemberPlan } from '@/components/members/premium/PremiumLock'
 import { DesktopIcon, LineIcon, PhoneIcon } from '@/components/members/row-icons'
 
 import { Dialog } from './Dialog'
@@ -25,9 +26,19 @@ type Phase = 'idle' | 'pending' | 'failed' | 'not-sent'
 /**
  * Las sesiones abiertas y «Cerrar sesión en todos». La lista llega hecha del servidor: solo
  * lleva el dispositivo y la fecha, nunca el token de una sesión. No hay cierre sesión a sesión
- * (DESIGN.md): un solo botón, con su confirmación.
+ * (DESIGN.md): un solo botón, con su confirmación. Sin Premium, el candado en línea dice que el
+ * límite de dispositivos es de la cuenta gratis.
  */
-export function SessionsCard({ sessions }: { sessions: SessionRow[] }) {
+export function SessionsCard({
+  sessions,
+  plan,
+  limit,
+}: {
+  sessions: SessionRow[]
+  plan: MemberPlan
+  /** Cuántos dispositivos tiene la cuenta gratis (`freeSessionLimit`). */
+  limit: number
+}) {
   const [open, setOpen] = useState(false)
   const [phase, setPhase] = useState<Phase>('idle')
 
@@ -60,6 +71,7 @@ export function SessionsCard({ sessions }: { sessions: SessionRow[] }) {
         {s.title}
       </h2>
       <p className="mb-copy">{s.intro}</p>
+      <p className="mb-copy">{plan === 'premium' ? s.leadPremium : s.leadFree(limit)}</p>
       {sessions.length > 0 ? (
         <ul className="mb-sessions" aria-label={s.listLabel}>
           {sessions.map((session) => (
@@ -76,6 +88,7 @@ export function SessionsCard({ sessions }: { sessions: SessionRow[] }) {
       ) : (
         <p className="mb-copy">{s.empty}</p>
       )}
+      {plan !== 'premium' && <PremiumLock>{s.lock}</PremiumLock>}
       <div className="mb-actions">
         <button type="button" className="mb-btn mb-btn--secondary" onClick={() => setOpen(true)}>
           {s.signOutAll}
