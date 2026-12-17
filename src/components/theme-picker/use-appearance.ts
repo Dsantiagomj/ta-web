@@ -25,7 +25,12 @@ export function pageAppearance(): { mode: ModePreference; theme: Theme } {
   }
 }
 
-export function useAppearance(initialMode: ModePreference, initialTheme: Theme) {
+export function useAppearance(
+  initialMode: ModePreference,
+  initialTheme: Theme,
+  /** Sin Premium, un tema de Premium en el <html> (una pista vieja o falsa) se lee como Amakna. */
+  premium: boolean,
+) {
   const [mode, setMode] = useState<ModePreference>(initialMode)
   const [theme, setTheme] = useState<Theme>(initialTheme)
   // El modo que se ve (con «Sistema», el del dispositivo), para pintar las muestras de tema.
@@ -39,8 +44,7 @@ export function useAppearance(initialMode: ModePreference, initialTheme: Theme) 
       setMode(currentModePreference())
       setShown(resolveMode(root.getAttribute('data-mode')))
       const current = root.getAttribute('data-theme')
-      // Lo que pinta <html> ya pasó por el derecho: aquí solo se lee.
-      setTheme(resolveTheme(current, { premium: true }))
+      setTheme(resolveTheme(current, { premium }))
     }
     read()
     const observer = new MutationObserver(read)
@@ -49,7 +53,7 @@ export function useAppearance(initialMode: ModePreference, initialTheme: Theme) 
       attributeFilter: ['data-mode', 'data-mode-pref', 'data-theme'],
     })
     return () => observer.disconnect()
-  }, [])
+  }, [premium])
 
   return {
     mode,
