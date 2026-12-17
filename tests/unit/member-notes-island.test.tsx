@@ -1,0 +1,289 @@
+// @vitest-environment happy-dom
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { noteLength, parseNotesReply } from '@/components/game/notes/logic'
+import { AccountButton } from '@/components/site/AccountButton'
+import { CHARACTER_KEY, type Character } from '@/lib/checklists/progress/character'
+
+// PREM-12, S1-S5, S7. Las notas en los pasos: la guía ISR deja `data-step` en cada paso y un
+// hueco `[data-notes]` oculto; el menú de la cuenta (solo con sesión) trae la isla, que pide las
+// notas del personaje activo a /api/notas y las pinta. El servidor tiene su prueba en
+// tests/integration/member-notes.test.ts.
+const startProgressSync = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync }))
+vi.mock('next/link', () => ({
+  default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}))
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+const STEP_1 = 'aaaaaaaaaaaaaaaaaaaaaaa1'
+const STEP_2 = 'aaaaaaaaaaaaaaaaaaaaaaa2'
+const kiwi: Character = { id: 'kiwi-id', name: 'Kiwi', server: null, head: null, readOnly: false }
+const lin: Character = { id: 'lin-id', name: 'Lin', server: null, head: null, readOnly: false }
+
+const member = {
+  signedIn: true as const,
+  name: 'Mariana',
+  avatar: null,
+  plan: 'premium' as const,
+  profiles: [],
+}
+
+type Reply = { notes: Record<string, string>; canWrite: boolean }
+let replies: Record<string, Reply>
+let putStatus: number
+let fetchMock: ReturnType<typeof vi.fn>
+let root: Root
+let host: HTMLElement
+
+/** La guía como la sirve el servidor: el hueco oculto bajo la cabecera y los pasos. */
+function guidePage({ notes = true } = {}) {
+  document.body.innerHTML = `
+    <main>
+      ${notes ? '<div class="qnotes" data-notes="42" hidden></div>' : ''}
+      <ol>
+        <li id="paso-1" class="qstep" data-step="${STEP_1}"><div class="qstep__body">Uno</div></li>
+        <li id="paso-2" class="qstep" data-step="${STEP_2}"><div class="qstep__body">Dos</div></li>
+        <li id="paso-3" class="qstep" data-step="3"><div class="qstep__body">Sin clave</div></li>
+      </ol>
+    </main>`
+}
+
+const active = (id: string) =>
+  localStorage.setItem(CHARACTER_KEY, JSON.stringify({ v: 1, active: id, list: [kiwi, lin] }))
+
+async function mount() {
+  fetchMock = vi.fn((url: string, init?: RequestInit) => {
+    if (init?.method === 'PUT') {
+      const body = JSON.parse(String(init.body)) as { step: string; text: string }
+      if (putStatus !== 200) return Promise.resolve(new Response('{}', { status: putStatus }))
+      return Promise.resolve(
+        new Response(JSON.stringify({ step: body.step, text: body.text.trim() })),
+      )
+    }
+    if (url.startsWith('/api/notas')) {
+      const profile = new URL(url, 'https://x.test').searchParams.get('profile') ?? ''
+      return Promise.resolve(new Response(JSON.stringify({ guide: 42, ...replies[profile] })))
+    }
+    return Promise.resolve(new Response('{}'))
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  host = document.createElement('div')
+  document.body.append(host)
+  root = createRoot(host)
+  await act(async () => root.render(<AccountButton member={member} />))
+  // La primera vez el import() de la isla tarda más que unas vueltas del bucle.
+  if (document.querySelector('[data-notes]')) {
+    await vi.waitFor(() => expect(notesCalls().length).toBeGreaterThan(0), { timeout: 5000 })
+  }
+  await settle()
+}
+
+/** Deja correr el import() de la isla y las respuestas de fetch. */
+async function settle() {
+  for (let i = 0; i < 5; i++) await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+}
+
+const notesCalls = () =>
+  fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/notas'))
+const slot = () => document.querySelector<HTMLElement>('[data-notes]')!
+const step = (n: number) => document.getElementById(`paso-${n}`)!
+const button = (scope: ParentNode, name: string) =>
+  [...scope.querySelectorAll('button')].find((b) => b.textContent?.trim() === name)
+
+function type(field: HTMLTextAreaElement, value: string) {
+  const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!
+  setter.call(field, value)
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
+async function write(scope: HTMLElement, open: string, text: string) {
+  await act(async () => button(scope, open)!.click())
+  const field = scope.querySelector('textarea')!
+  await act(async () => type(field, text))
+  return field
+}
+
+beforeEach(() => {
+  document.body.innerHTML = ''
+  localStorage.clear()
+  startProgressSync.mockReset()
+  putStatus = 200
+  replies = {
+    'kiwi-id': { notes: {}, canWrite: true },
+    'lin-id': { notes: { [STEP_2]: 'Llevar pociones.' }, canWrite: true },
+  }
+})
+afterEach(async () => {
+  await act(async () => root?.unmount())
+  vi.unstubAllGlobals()
+})
+
+describe('notas en los pasos (PREM-12)', () => {
+  it('Premium: pide las notas del personaje activo y deja «Añadir nota» en cada paso con clave', async () => {
+    guidePage()
+    active('kiwi-id')
+    await mount()
+    expect(notesCalls()).toHaveLength(1)
+    expect(String(notesCalls()[0]![0])).toBe('/api/notas?guide=42&profile=kiwi-id')
+    expect(slot().hidden).toBe(false)
+    expect(button(slot(), 'Añadir una nota a la guía')).toBeDefined()
+    expect(button(step(1), 'Añadir nota')).toBeDefined()
+    expect(button(step(2), 'Añadir nota')).toBeDefined()
+    // Un paso sin la clave de su bloque (una posición) no guarda nada.
+    expect(step(3).querySelector('.nt')).toBeNull()
+  })
+
+  it('«Guardar» manda la nota del paso por su clave y la enseña con «Editar» y «Borrar»', async () => {
+    guidePage()
+    active('kiwi-id')
+    await mount()
+    await write(step(1), 'Añadir nota', '  Emmy está en la segunda planta.  ')
+    expect(step(1).querySelector('.nt__h')!.textContent).toBe('Tu nota · Kiwi')
+    await act(async () => button(step(1), 'Guardar')!.click())
+    const put = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')!
+    expect(put[0]).toBe('/api/notas')
+    expect(JSON.parse(String(put[1].body))).toEqual({
+      guide: 42,
+      step: STEP_1,
+      text: '  Emmy está en la segunda planta.  ',
+      profile: 'kiwi-id',
+    })
+    expect(step(1).querySelector('.nt__txt')!.textContent).toBe('Emmy está en la segunda planta.')
+    expect(button(step(1), 'Editar')).toBeDefined()
+    expect(document.activeElement).toBe(button(step(1), 'Editar'))
+  })
+
+  it('«Borrar» manda el texto vacío y vuelve «Añadir nota»', async () => {
+    replies['kiwi-id'] = { notes: { [STEP_1]: 'Vieja.' }, canWrite: true }
+    guidePage()
+    active('kiwi-id')
+    await mount()
+    await act(async () => button(step(1), 'Borrar')!.click())
+    const put = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')!
+    expect(JSON.parse(String(put[1].body))).toMatchObject({ step: STEP_1, text: '' })
+    expect(step(1).querySelector('.nt__txt')).toBeNull()
+    expect(document.activeElement).toBe(button(step(1), 'Añadir nota'))
+  })
+
+  it('«Cancelar» y Escape cierran sin guardar', async () => {
+    guidePage()
+    active('kiwi-id')
+    await mount()
+    await write(step(1), 'Añadir nota', 'Algo')
+    await act(async () => button(step(1), 'Cancelar')!.click())
+    expect(step(1).querySelector('textarea')).toBeNull()
+    const field = await write(step(2), 'Añadir nota', 'Otra')
+    await act(async () =>
+      field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+    )
+    expect(step(2).querySelector('textarea')).toBeNull()
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(false)
+  })
+
+  it('más de 500 caracteres no se guardan: el contador lo marca y «Guardar» se apaga', async () => {
+    guidePage()
+    active('kiwi-id')
+    await mount()
+    await write(step(1), 'Añadir nota', 'a'.repeat(501))
+    expect(step(1).querySelector('.nt__count')!.textContent).toBe('501 / 500')
+    expect(step(1).querySelector('.nt__count')!.hasAttribute('data-over')).toBe(true)
+    expect(button(step(1), 'Guardar')!.disabled).toBe(true)
+  })
+
+  it('si no se guarda, lo dice y deja el texto para reintentar', async () => {
+    putStatus = 500
+    guidePage()
+    active('kiwi-id')
+    await mount()
+    await write(step(1), 'Añadir nota', 'Algo')
+    await act(async () => button(step(1), 'Guardar')!.click())
+    expect(step(1).querySelector('[role="alert"]')!.textContent).toBe(
+      'No se pudo guardar la nota. Inténtalo de nuevo.',
+    )
+    expect(step(1).querySelector('textarea')!.value).toBe('Algo')
+  })
+
+  it('cuenta gratis: una sola línea con candado bajo la cabecera y los pasos sin cambios', async () => {
+    replies['kiwi-id'] = { notes: {}, canWrite: false }
+    guidePage()
+    active('kiwi-id')
+    await mount()
+    const lock = slot().querySelector('.nt-lock')!
+    expect(lock.textContent).toBe(
+      'Con Premium te dejas notas en cada paso, solo para ti. Ver Premium',
+    )
+    expect(lock.querySelector('a')!.getAttribute('href')).toBe('/premium')
+    expect(slot().hidden).toBe(false)
+    expect(step(1).querySelector('.nt')!.childElementCount).toBe(0)
+    expect(step(2).querySelector('.nt')!.childElementCount).toBe(0)
+  })
+
+  it('Premium terminado: las notas se leen con un candado y no se cambian', async () => {
+    replies['kiwi-id'] = { notes: { [STEP_2]: 'Llevar pociones.' }, canWrite: false }
+    guidePage()
+    active('kiwi-id')
+    await mount()
+    expect(step(2).querySelector('.nt__txt')!.textContent).toBe('Llevar pociones.')
+    expect(step(2).querySelector('.nt__ro button')!.getAttribute('aria-label')).toBe(
+      'Bloqueado: sin Premium puedes leer tus notas, pero no cambiarlas.',
+    )
+    expect(button(step(2), 'Editar')).toBeUndefined()
+    expect(button(step(1), 'Añadir nota')).toBeUndefined()
+    // Sin nota de la guía ni línea con candado, el hueco de arriba sigue oculto.
+    expect(slot().hidden).toBe(true)
+  })
+
+  it('al cambiar de personaje pinta las notas del nuevo', async () => {
+    guidePage()
+    active('kiwi-id')
+    await mount()
+    expect(step(2).querySelector('.nt__txt')).toBeNull()
+    await act(async () => {
+      active('lin-id')
+      window.dispatchEvent(new StorageEvent('storage', { key: CHARACTER_KEY }))
+    })
+    await settle()
+    expect(String(notesCalls().at(-1)![0])).toBe('/api/notas?guide=42&profile=lin-id')
+    expect(step(2).querySelector('.nt__txt')!.textContent).toBe('Llevar pociones.')
+    expect(step(2).querySelector('.nt__h')!.textContent).toBe('Tu nota · Lin')
+  })
+
+  it('una página sin el hueco de notas no pide notas', async () => {
+    guidePage({ notes: false })
+    active('kiwi-id')
+    await mount()
+    expect(notesCalls()).toHaveLength(0)
+    expect(step(1).querySelector('.nt')).toBeNull()
+  })
+
+  it('al cerrar sesión (el botón se va) quita los huecos de los pasos y oculta el de la guía', async () => {
+    guidePage()
+    active('kiwi-id')
+    await mount()
+    await act(async () => root.unmount())
+    expect(step(1).querySelector('.nt')).toBeNull()
+    expect(slot().hidden).toBe(true)
+  })
+})
+
+describe('reglas de la isla de notas', () => {
+  it('cuenta caracteres como el servidor: un emoji es uno', () => {
+    expect(noteLength('🐉 ok')).toBe(4)
+  })
+
+  it('descarta respuestas sin forma y textos que no son cadena', () => {
+    expect(parseNotesReply(null)).toBeNull()
+    expect(parseNotesReply({ canWrite: true })).toBeNull()
+    expect(parseNotesReply({ notes: { a: 'x', b: 3 }, canWrite: 'yes' })).toEqual({
+      notes: { a: 'x' },
+      canWrite: false,
+    })
+  })
+})

@@ -12,6 +12,7 @@ import {
   type Characters,
   PICK_CHARACTER_EVENT,
 } from '@/lib/checklists/progress/character'
+import type { NotesIsland } from '@/components/game/notes/NotesIsland'
 import type { SignOutChoice } from '@/lib/progress-sync/signout'
 import type { SwitchOutcome } from '@/lib/progress-sync/switch'
 import { isCharacterHead } from '@/lib/site/character-head'
@@ -227,6 +228,12 @@ export function AccountButton({ member }: { member: Member }) {
   // Lo que la sincronización pinta en la página: el diálogo de importar y su aviso (PROG-6).
   const [overlay, setOverlay] = useState<ReactNode>(null)
   const [characters, setCharacters] = useState<Characters | null>(null)
+  // Ya se sabe qué personaje está activo: antes, las notas pedirían las de otro.
+  const [synced, setSynced] = useState(false)
+  // Las notas de la guía abierta (PREM-12): su módulo solo baja si la página tiene el hueco.
+  const [notes, setNotes] = useState<{ Island: typeof NotesIsland; mount: HTMLElement } | null>(
+    null,
+  )
   const [notice, setNotice] = useState<string | null>(null)
   const [switching, setSwitching] = useState(false)
   const box = useRef<HTMLDivElement>(null)
@@ -239,8 +246,25 @@ export function AccountButton({ member }: { member: Member }) {
   useEffect(() => {
     void import('@/lib/progress-sync/start')
       .then((m) => m.startProgressSync(member, setOverlay))
-      .then(() => setCharacters(readCharacters(safeLocalStorage())))
+      .then(() => {
+        setCharacters(readCharacters(safeLocalStorage()))
+        setSynced(true)
+      })
   }, [member])
+
+  // Las notas en los pasos (PREM-12): la guía ISR deja un hueco `[data-notes]` y este botón,
+  // que solo existe con sesión, trae la isla. Así una visita sin cuenta no baja nada de notas.
+  useEffect(() => {
+    const mount = document.querySelector<HTMLElement>('[data-notes]')
+    if (!mount) return
+    let alive = true
+    void import('@/components/game/notes/NotesIsland').then((m) => {
+      if (alive) setNotes({ Island: m.NotesIsland, mount })
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
 
   // Otra pestaña cambió de personaje, o lo hizo esta (switch.ts avisa con `storage`).
   useEffect(() => {
@@ -454,6 +478,13 @@ export function AccountButton({ member }: { member: Member }) {
         </div>
       )}
       {overlay}
+      {notes && synced && (
+        <notes.Island
+          guideId={Number(notes.mount.dataset.notes)}
+          mount={notes.mount}
+          character={activeCharacter(characters)}
+        />
+      )}
       {notice && (
         <p className="acct-toast" role="status">
           {notice}

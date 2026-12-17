@@ -248,12 +248,18 @@ describe('GuideSteps', () => {
 
   it('pinta cada paso con su ancla y sus bloques, sin números, títulos ni casillas', () => {
     const markup = html(<GuideSteps steps={steps} />)
-    expect(markup).toContain('<li id="paso-1" class="qstep">')
-    expect(markup).toContain('<li id="paso-2" class="qstep">')
+    expect(markup).toContain('<li id="paso-1" class="qstep" data-step="p1">')
+    expect(markup).toContain('<li id="paso-2" class="qstep" data-step="p2">')
     expect(markup).not.toContain('qstep__n')
     // El título del bloque Paso no se pinta.
     expect(markup).not.toContain('Habla con Hupe Esse</h3>')
     expect(markup).not.toContain('type="checkbox"')
+  })
+
+  it('cada paso lleva en data-step la clave de su bloque, no su posición (notas, PREM-12)', () => {
+    const markup = html(<GuideSteps steps={[steps[1]!, steps[0]!]} />)
+    expect(markup).toContain('<li id="paso-1" class="qstep" data-step="p2">')
+    expect(markup).toContain('<li id="paso-2" class="qstep" data-step="p1">')
   })
 
   it('las coordenadas del paso van como chip solo si su texto no las nombra', () => {
