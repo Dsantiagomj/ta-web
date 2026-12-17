@@ -297,6 +297,9 @@ export function AccountButton({ member }: { member: Member }) {
       void import('@/components/game/quest-done-island').then((m) => m.startQuestDone())
       // PREM-8: apunta lo último que toca el personaje, para «Seguir donde ibas».
       void import('@/components/game/resume-island').then((m) => m.startResume())
+      // «Mi equipo» (PREM-9): lo que hicieron tus otros personajes. Su trozo decide si hay 2 o
+      // más personajes; con uno no pinta nada.
+      void import('@/components/game/team-island').then((m) => m.startTeam())
     }
   }, [member])
 

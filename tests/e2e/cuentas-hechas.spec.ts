@@ -17,7 +17,7 @@ const ACHIEVEMENT = `/${seedGuide.achievement.slug}`
 const CHECKLIST = `/${seedChecklists.nebuloso.slug}`
 const QUEST_ID = '1976'
 const LOCK_GUIDE = 'Márcala aquí y sale hecha en tus checklists, logros y guías de Dofus.'
-const LOCK_LIST = 'Lleva la cuenta de las misiones que ya hiciste.'
+const LOCK_LIST = 'Con Premium, aquí ves cuáles ya hicieron tú y tus otros personajes.'
 
 const markButton = (page: Page) =>
   page.getByRole('button', { name: `Marcar «${seedGuide.title}» como hecha` })

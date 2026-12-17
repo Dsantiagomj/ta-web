@@ -339,7 +339,9 @@ describe('AchievementQuests', () => {
     expect(markup).toContain('<a href="/esto-hace-aguas">Esto hace aguas</a>')
     // El candado de «Misiones hechas» va una vez sobre la lista (QUEST-2); sin misiones de
     // DofusDB, las filas no llevan data-q.
-    expect(markup.match(/Lleva la cuenta de las misiones que ya hiciste\./g)).toHaveLength(1)
+    expect(
+      markup.match(/Con Premium, aquí ves cuáles ya hicieron tú y tus otros personajes\./g),
+    ).toHaveLength(1)
     expect(markup).toContain('<a href="/premium">Ver Premium</a>')
     expect(markup).not.toContain('data-q=')
     expect(markup).toContain('El cazador cazado')

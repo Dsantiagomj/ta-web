@@ -9,6 +9,8 @@ import { AccountButton } from '@/components/site/AccountButton'
 // sesión no hay botón de la cuenta, así que a los visitantes no les llega.
 const startQuestDone = vi.hoisted(() => vi.fn())
 vi.mock('@/components/game/quest-done-island', () => ({ startQuestDone }))
+// «Mi equipo» tiene su propia prueba (account-button-equipo.test.tsx).
+vi.mock('@/components/game/team-island', () => ({ startTeam: vi.fn() }))
 vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync: vi.fn() }))
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 

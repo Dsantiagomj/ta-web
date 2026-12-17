@@ -1,0 +1,457 @@
+/* DESIGN.md, Team (PREM-9). Lo pinta team-island.ts, que importa esta hoja: llega con la isla,
+   solo con sesión Premium y 2 o más personajes, y no suma ninguna hoja a las guías. */
+
+.tm-face {
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-well);
+  object-fit: cover;
+}
+
+.tm-face--initial {
+  display: grid;
+  place-items: center;
+  color: var(--color-ink-2);
+  font: 700 var(--text-xs) / 1 var(--font-ui);
+}
+
+/* ---------- la guía de una misión: una fila bajo «Hecha» ---------- */
+
+.tm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.625rem;
+}
+
+.tm-row__lbl {
+  color: var(--color-muted);
+  font: 600 var(--text-sm) / 1.2 var(--font-ui);
+}
+
+.tm-row__pjs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.tm-pj {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1 var(--font-ui);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.tm-pj .tm-face {
+  width: 2rem;
+  height: 2rem;
+  filter: grayscale(1);
+  opacity: 0.55;
+  transition:
+    filter var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+.tm-pj__ck {
+  display: none;
+}
+
+.tm-pj__ck svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tm-pj[aria-pressed='true'] {
+  border-style: solid;
+  border-color: color-mix(in oklab, var(--color-success) 55%, transparent);
+  background: color-mix(in oklab, var(--color-success) 12%, var(--color-surface));
+  color: var(--color-ink);
+}
+
+.tm-pj[aria-pressed='true'] .tm-face {
+  filter: none;
+  opacity: 1;
+}
+
+.tm-pj[aria-pressed='true'] .tm-pj__ck {
+  display: grid;
+  color: var(--color-success);
+}
+
+.tm-all,
+.tm-pop__all {
+  position: relative;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-accent);
+  font: 700 var(--text-sm) / 1 var(--font-ui);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.tm-all[hidden] {
+  display: none;
+}
+
+/* ---------- logros y guías de Dofus: el resumen ---------- */
+
+.tm-sum {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.875rem;
+}
+
+.tm-sum__pjs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tm-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  overflow: hidden;
+  padding: 0.25rem 0.625rem 0.25rem 0.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink-2);
+  font: 600 var(--text-xs) / 1 var(--font-ui);
+}
+
+/* El filete de abajo es cuánto lleva ese personaje. */
+.tm-chip::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 0.1875rem;
+  background: var(--color-success);
+  transform: scaleX(var(--ratio, 0));
+  transform-origin: left;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.tm-chip .tm-face {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.tm-chip i {
+  color: var(--color-muted);
+  font-style: normal;
+  font-weight: 500;
+}
+
+.tm-chip b {
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-chip.is-full {
+  border-color: color-mix(in oklab, var(--color-success) 55%, transparent);
+}
+
+/* Con muchos personajes, en el móvil solo las caras y el número. */
+@media (max-width: 35.99rem) {
+  .tm-sum__pjs[data-many] .tm-chip__n {
+    display: none;
+  }
+}
+
+.tm-filter {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-self: start;
+  gap: 0.25rem;
+  padding: 0.1875rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-well);
+}
+
+.tm-filter__b {
+  position: relative;
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1 var(--font-ui);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.tm-filter__b[aria-pressed='true'] {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 1px 0.25rem rgb(0 0 0 / 0.18);
+}
+
+.tm-empty {
+  margin: 0.75rem 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.tm-empty[hidden] {
+  display: none;
+}
+
+/* ---------- las caras al final de cada fila ---------- */
+
+.lq__item[hidden] {
+  display: none;
+}
+
+/* Encima del enlace que cubre la fila, como el círculo de «hecha». */
+.tm-stack {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-left: -0.375rem;
+  padding: 0 0.5rem 0 0.375rem;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.tm-stack:hover,
+.tm-stack[aria-expanded='true'] {
+  background: var(--color-well);
+}
+
+.tm-stack__h {
+  display: grid;
+  width: 1.625rem;
+  height: 1.625rem;
+  margin-left: -0.5rem;
+  border: 2px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--color-well);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.tm-stack__h:first-child {
+  margin-left: 0;
+}
+
+.tm-stack__h .tm-face {
+  width: 100%;
+  height: 100%;
+  filter: grayscale(1);
+  opacity: 0.45;
+  transition:
+    filter var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+.tm-stack__h.is-done {
+  border-color: var(--color-success);
+}
+
+.tm-stack__h.is-done .tm-face {
+  filter: none;
+  opacity: 1;
+}
+
+.tm-stack__n {
+  margin-left: 0.5rem;
+  color: var(--color-ink-2);
+  font: 600 var(--text-xs) / 1 var(--font-ui);
+}
+
+.tm-stack[data-state='all'] .tm-stack__n {
+  color: var(--color-success);
+}
+
+.tm-stack__more {
+  margin-left: 0.25rem;
+  color: var(--color-muted);
+  font: 700 var(--text-xs) / 1 var(--font-ui);
+}
+
+/* ---------- el menú de una fila: junto a las caras, o una hoja desde abajo en el móvil ---------- */
+
+.tm-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu);
+}
+
+.tm-pop {
+  position: fixed;
+  z-index: calc(var(--z-menu) + 1);
+  display: grid;
+  gap: 0.375rem;
+  width: min(18rem, calc(100vw - 1.5rem));
+  padding: 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-float);
+}
+
+.tm-pop__t {
+  margin: 0 0 0.25rem;
+  padding: 0 0.25rem;
+  color: var(--color-ink);
+  font: 700 var(--text-sm) / 1.3 var(--font-ui);
+}
+
+.tm-pop__list {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.tm-pop__pj {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.25rem;
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font: 600 var(--text-sm) / 1 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.tm-pop__pj .tm-face {
+  width: 2rem;
+  height: 2rem;
+}
+
+.tm-pop__all {
+  justify-self: start;
+  margin-top: 0.25rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tm-pj:hover {
+    border-color: var(--color-ink-2);
+  }
+
+  .tm-pop__pj:hover {
+    background: var(--color-well);
+  }
+
+  .tm-all:hover,
+  .tm-pop__all:hover {
+    background: color-mix(in oklab, var(--color-accent) 12%, transparent);
+  }
+}
+
+:is(.tm-stack, .tm-pj, .tm-pop button, .tm-filter__b, .tm-all):focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@media (max-width: 39.99rem) {
+  .tm-scrim {
+    background: rgb(0 0 0 / 0.45);
+  }
+
+  .tm-pop {
+    inset: auto 0 0;
+    width: auto;
+    padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+}
+
+/* Entran y salen animados; con movimiento reducido, de golpe (la isla quita el menú sin esperar). */
+@media (prefers-reduced-motion: no-preference) {
+  .tm-pop {
+    animation: tm-pop var(--duration-base) var(--ease-out) both;
+  }
+
+  .tm-pop[data-closing] {
+    animation: tm-pop-out var(--duration-base) var(--ease-in) both;
+  }
+
+  .tm-scrim {
+    animation: tm-fade var(--duration-base) var(--ease-out) both;
+  }
+
+  .tm-scrim[data-closing] {
+    animation: tm-fade-out var(--duration-base) var(--ease-in) both;
+  }
+
+  @media (max-width: 39.99rem) {
+    .tm-pop {
+      animation-name: tm-sheet;
+    }
+
+    .tm-pop[data-closing] {
+      animation-name: tm-sheet-out;
+    }
+  }
+}
+
+.tm-scrim[data-closing],
+.tm-pop[data-closing] {
+  pointer-events: none;
+}
+
+@keyframes tm-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem) scale(0.97);
+  }
+}
+
+@keyframes tm-pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(-0.25rem) scale(0.97);
+  }
+}
+
+@keyframes tm-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes tm-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes tm-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tm-fade-out {
+  to {
+    opacity: 0;
+  }
+}
