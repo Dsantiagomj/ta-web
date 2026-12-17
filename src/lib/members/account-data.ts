@@ -19,6 +19,7 @@ import {
   memberProgress,
   memberRateLimit,
   memberSession,
+  memberStepNote,
   memberVerification,
 } from './schema'
 import type { Drizzle } from './viewer'
@@ -55,6 +56,8 @@ export type AccountExport = {
     server: string | null
     createdAt: Iso
     progress: { kind: string; key: string; value: unknown; at: number; removed: boolean }[]
+    /** Sus notas de los pasos (PREM-12): `step` es `guia` o el id del bloque del paso en Payload. */
+    notes: { guideId: number; step: string; text: string; updatedAt: Iso }[]
   }[]
   entitlements: {
     source: string
@@ -165,6 +168,19 @@ export async function exportAccountData(
         .where(inArray(memberProgress.profileId, profileIds))
         .orderBy(asc(memberProgress.kind), asc(memberProgress.key))
     : []
+  const notes = profileIds.length
+    ? await db
+        .select({
+          profileId: memberStepNote.profileId,
+          guideId: memberStepNote.guideId,
+          step: memberStepNote.step,
+          text: memberStepNote.text,
+          updatedAt: memberStepNote.updatedAt,
+        })
+        .from(memberStepNote)
+        .where(inArray(memberStepNote.profileId, profileIds))
+        .orderBy(asc(memberStepNote.guideId), asc(memberStepNote.step))
+    : []
 
   const commented = await commentsForExport(db, memberId)
   const devices = await db
@@ -216,6 +232,14 @@ export async function exportAccountData(
       progress: entries
         .filter((entry) => entry.profileId === profile.id)
         .map(({ kind, key, value, at, removed }) => ({ kind, key, value, at, removed })),
+      notes: notes
+        .filter((note) => note.profileId === profile.id)
+        .map((note) => ({
+          guideId: note.guideId,
+          step: note.step,
+          text: note.text,
+          updatedAt: iso(note.updatedAt),
+        })),
     })),
     entitlements: entitlements.map((entitlement) => ({
       source: entitlement.source,

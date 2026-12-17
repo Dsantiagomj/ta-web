@@ -298,6 +298,24 @@ export const memberClosedSession = pgTable(
   (table) => [index('member_closed_session_member_idx').on(table.memberId, table.closedAt)],
 )
 
+// PREM-12. Una nota personal por (personaje, guía de misión, paso). `step` es la clave `guia`
+// (la nota de toda la guía) o el id del bloque de Payload del paso (24 hexadecimales), nunca su
+// posición: reordenar la guía no mueve las notas. `guide_id` es el id de la guía de quest-guides
+// (sin clave ajena: es de Payload, como en `member_comment`). Borrar el personaje borra sus notas.
+export const memberStepNote = pgTable(
+  'member_step_note',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => memberProfile.id, { onDelete: 'cascade' }),
+    guideId: integer('guide_id').notNull(),
+    step: text('step').notNull(),
+    text: text('text').notNull(),
+    updatedAt: moment('updated_at').notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.profileId, table.guideId, table.step] })],
+)
+
 /** Las tablas de miembros por nombre de tabla, como las guarda Payload en `schema.tables`. */
 export const memberTables = {
   member,
@@ -315,6 +333,7 @@ export const memberTables = {
   member_device: memberDevice,
   member_block: memberBlock,
   member_closed_session: memberClosedSession,
+  member_step_note: memberStepNote,
 }
 
 /** Los enums de Postgres de esas tablas, por nombre, como los guarda Payload en `schema.enums`. */

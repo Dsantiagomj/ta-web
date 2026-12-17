@@ -90,7 +90,8 @@ async function readJson(
   return body as Record<string, unknown>
 }
 
-async function guidePublishedInPayload(guideId: number): Promise<boolean> {
+/** Si la guía existe y está publicada en Payload (también la usa /api/notas). */
+export async function guidePublishedInPayload(guideId: number): Promise<boolean> {
   const [{ getPayload }, { default: config }] = await Promise.all([
     import('payload'),
     import('@payload-config'),

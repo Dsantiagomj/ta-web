@@ -69,6 +69,7 @@ import * as migration_20261214_141459_member_devices from './20261214_141459_mem
 import * as migration_20261214_142657_member_block from './20261214_142657_member_block';
 import * as migration_20261214_210529_ads from './20261214_210529_ads';
 import * as migration_20261217_165424_member_closed_session from './20261217_165424_member_closed_session';
+import * as migration_20261217_191152_member_step_note from './20261217_191152_member_step_note';
 
 export const migrations = [
   {
@@ -424,6 +425,11 @@ export const migrations = [
   {
     up: migration_20261217_165424_member_closed_session.up,
     down: migration_20261217_165424_member_closed_session.down,
-    name: '20261217_165424_member_closed_session'
+    name: '20261217_165424_member_closed_session',
+  },
+  {
+    up: migration_20261217_191152_member_step_note.up,
+    down: migration_20261217_191152_member_step_note.down,
+    name: '20261217_191152_member_step_note'
   },
 ];
