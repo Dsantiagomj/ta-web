@@ -6,14 +6,13 @@ import {
   FREE_THEMES,
   MODE_COOKIE,
   modeCookie,
-  PREMIUM_HINT_COOKIE,
-  PREMIUM_THEMES,
   resolveMode,
   resolveTheme,
   THEME_COOKIE,
   themeCookie,
   THEMES,
 } from '@/lib/theme/theme'
+import { PREMIUM_HINT_COOKIE, PREMIUM_THEMES } from '@/lib/theme/premium-themes'
 
 describe('resolveMode', () => {
   it('acepta dark y light', () => {

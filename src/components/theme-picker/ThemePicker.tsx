@@ -3,7 +3,8 @@ import { PREMIUM_HREF, premiumStrings } from '@/components/members/premium/Premi
 import { LockIcon } from '@/components/members/row-icons'
 import { ModeToggle } from '@/components/mode-toggle/ModeToggle'
 import { GearIcon } from '@/components/site/icons'
-import { FREE_THEMES, PREMIUM_THEMES, type Mode, type Theme } from '@/lib/theme/theme'
+import { PREMIUM_THEMES } from '@/lib/theme/premium-themes'
+import { FREE_THEMES, type Mode, type Theme } from '@/lib/theme/theme'
 
 import {
   modeName,

@@ -4,7 +4,8 @@
 // llama AccountSlot con cada respuesta de /api/me y deja el tema que corresponde al derecho
 // (resolveTheme), la pista y data-premium (lo que lee el selector). La elección del visitante
 // (la cookie ta-theme) no se toca: si vuelve a ser Premium, su tema vuelve.
-import { MODE_COOKIE_ATTRIBUTES, PREMIUM_HINT_COOKIE, THEME_COOKIE, resolveTheme } from './theme'
+import { PREMIUM_HINT_COOKIE } from './premium-themes'
+import { MODE_COOKIE_ATTRIBUTES, THEME_COOKIE, resolveTheme } from './theme'
 
 export function applyThemeEntitlement(premium: boolean): void {
   const root = document.documentElement

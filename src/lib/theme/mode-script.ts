@@ -3,10 +3,10 @@ import {
   FREE_THEMES,
   MODE_COOKIE,
   MODE_COOKIE_ATTRIBUTES,
-  PREMIUM_HINT_COOKIE,
   THEME_COOKIE,
   THEMES,
 } from './theme'
+import { PREMIUM_HINT_COOKIE } from './premium-themes'
 import { NOTICE_CLOSED_KEY } from '../site-copy/notice-key'
 
 const allThemes = THEMES.join('|')
