@@ -111,3 +111,58 @@ describe('parseEntries', () => {
     })
   })
 })
+
+describe('parseEntries y el contador de almas', () => {
+  const soul = (value?: unknown) => ({
+    kind: 'soul',
+    key: '9',
+    at: NOW - 1,
+    ...(value !== undefined && { value }),
+  })
+  const valueOf = (entry: unknown, premium: boolean) => {
+    const result = parseEntries([entry], NOW, premium)
+    return result.ok ? result.entries[0]!.value : result
+  }
+
+  it('sigue aceptando una alma sin valor o con true, con o sin Premium', () => {
+    for (const premium of [true, false]) {
+      expect(valueOf(soul(), premium)).toBe(true)
+      expect(valueOf(soul(true), premium)).toBe(true)
+    }
+  })
+
+  it('con Premium guarda {n} de 2 a 999', () => {
+    expect(valueOf(soul({ n: 2 }), true)).toEqual({ n: 2 })
+    expect(valueOf(soul({ n: 999 }), true)).toEqual({ n: 999 })
+  })
+
+  it('sin Premium un {n} válido se guarda como true, sin error', () => {
+    expect(valueOf(soul({ n: 5 }), false)).toBe(true)
+    expect(valueOf(soul({ n: 5 }), false)).toBe(true)
+  })
+
+  it.each([
+    ['n de texto', { n: 'x' }],
+    ['n = 1', { n: 1 }],
+    ['n = 1000', { n: 1000 }],
+    ['n con decimales', { n: 2.5 }],
+    ['n = 0', { n: 0 }],
+    ['claves de más', { n: 2, extra: 1 }],
+    ['sin n', {}],
+    ['una lista', [2]],
+    ['false', false],
+  ])('rechaza un valor de alma con %s, con y sin Premium', (_name, value) => {
+    for (const premium of [true, false]) {
+      expect(rejectedIndexesFor(soul(value), premium)).toMatchObject({ indexes: [0] })
+    }
+  })
+
+  it('el contador no se admite en otros tipos', () => {
+    expect(rejectedIndexes([{ kind: 'owned', key: '1', at: 1, value: { n: 3 } }])).toBeTruthy()
+  })
+})
+
+function rejectedIndexesFor(entry: unknown, premium: boolean) {
+  const result = parseEntries([entry], NOW, premium)
+  return result.ok ? undefined : result
+}

@@ -153,7 +153,7 @@ export async function handleProgressPost(
       return reply(400, { error: 'invalid_profile' })
     }
 
-    const parsed = parseEntries(raw, now)
+    const parsed = parseEntries(raw, now, who.premium)
     if (!parsed.ok) {
       return parsed.error === 'too_many_entries'
         ? reply(413, { error: 'too_many_entries' })

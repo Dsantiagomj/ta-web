@@ -53,6 +53,21 @@ function mergeKind<T>(
   return { live, gone }
 }
 
+/**
+ * Los contadores de las almas que quedan marcadas: viajan con la copia cuya hora ganó (sin
+ * contador, una). Si las dos copias ganan a la vez (misma hora), el mayor, para que el orden de
+ * las copias no cambie el resultado. Una alma con borrado ganando no tiene contador.
+ */
+function mergeSoulCounts(a: Progress, b: Progress, live: Record<string, number>) {
+  const counts: Record<string, number> = {}
+  for (const [id, at] of Object.entries(live)) {
+    const wins = [a, b].filter((p) => own(p.souls, id) === at)
+    const n = Math.max(...wins.map((p) => own(p.soulCounts, id) ?? 1))
+    if (n >= 2) put(counts, id, n)
+  }
+  return counts
+}
+
 const time = (entry: { at: number }) => entry.at
 const self = (entry: number) => entry
 
@@ -63,6 +78,7 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
   const prereqs = mergeKind<number>('prereqs', a, b, self)
   const owned = mergeKind<number>('owned', a, b, self)
   const souls = mergeKind<number>('souls', a, b, self)
+  const soulCounts = mergeSoulCounts(a, b, souls.live)
   const gone = {
     quests: quests.gone,
     steps: steps.gone,
@@ -82,6 +98,7 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     prereqs: prereqs.live,
     owned: owned.live,
     souls: souls.live,
+    ...(Object.keys(soulCounts).length > 0 && { soulCounts }),
     migrated,
     ...(GONE_KINDS.some((kind) => Object.keys(gone[kind]).length > 0) && { gone }),
   }
@@ -118,6 +135,7 @@ export function clampFutureTimes(progress: Progress, now: number): Progress {
     prereqs: times(progress.prereqs),
     owned: times(progress.owned),
     souls: times(progress.souls),
+    ...(progress.soulCounts && { soulCounts: { ...progress.soulCounts } }),
     migrated: times(progress.migrated),
     ...(gone && {
       gone: {

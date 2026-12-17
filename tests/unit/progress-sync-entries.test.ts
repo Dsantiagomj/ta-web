@@ -156,3 +156,34 @@ describe('cola de escrituras', () => {
     expect(readQueue(storage)).toEqual([{ kind: 'soul', key: '1', at: 1 }])
   })
 })
+
+describe('el contador de almas en las entradas', () => {
+  it('una alma con 2 o más lleva value {n}; con una, sin value como siempre', () => {
+    const p = { ...emptyProgress(), souls: { '1': 10, '2': 20 }, soulCounts: { '2': 7 } }
+    expect(toEntries(p)).toEqual([
+      { kind: 'soul', key: '1', at: 10 },
+      { kind: 'soul', key: '2', at: 20, value: { n: 7 } },
+    ])
+  })
+
+  it('fromEntries reconstruye el contador; un valor que no vale cuenta como una', () => {
+    const back = fromEntries([
+      { kind: 'soul', key: '1', at: 10, value: { n: 4 } },
+      { kind: 'soul', key: '2', at: 10, value: { n: 1 } },
+      { kind: 'soul', key: '3', at: 10, value: { n: 1000 } },
+      { kind: 'soul', key: '4', at: 10, value: 'x' },
+      { kind: 'soul', key: '5', at: 10 },
+    ])
+    expect(back.souls).toEqual({ 1: 10, 2: 10, 3: 10, 4: 10, 5: 10 })
+    expect(back.soulCounts).toEqual({ 1: 4 })
+  })
+
+  it('ida y vuelta, y un cambio solo del contador sale como cambiado', () => {
+    const before = { ...emptyProgress(), souls: { '1': 10 }, soulCounts: { '1': 2 } }
+    expect(fromEntries(toEntries(before))).toEqual(before)
+    const after = { ...before, souls: { '1': 11 }, soulCounts: { '1': 3 } }
+    expect(changedEntries(before, after)).toEqual([
+      { kind: 'soul', key: '1', at: 11, value: { n: 3 } },
+    ])
+  })
+})

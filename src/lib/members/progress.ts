@@ -13,6 +13,7 @@ import {
   ownEntry,
   ownedParts,
   PREREQUISITE_PART,
+  isSoulCount,
   type Progress,
   type QuestEntry,
 } from '@/lib/checklists/progress/store'
@@ -89,8 +90,12 @@ function keyIsValid(kind: ProgressKind, key: string): boolean {
   }
 }
 
-/** El valor de una entrada marcada, con solo los campos que lee el cliente; `undefined` si no vale. */
-function liveValue(kind: ProgressKind, value: unknown): unknown {
+/**
+ * El valor de una entrada marcada, con solo los campos que lee el cliente; `undefined` si no vale.
+ * El contador de un alma (`{ n }`) solo se guarda con Premium: sin él se guarda marcada, sin
+ * error, para que un dispositivo con el Premium vencido no rompa la sincronización.
+ */
+function liveValue(kind: ProgressKind, value: unknown, premium: boolean): unknown {
   if (kind === 'quest') {
     if (!isObject(value)) return undefined
     const { o, by } = value as Partial<QuestEntry>
@@ -106,7 +111,12 @@ function liveValue(kind: ProgressKind, value: unknown): unknown {
     if (!isObject(value) || typeof value.done !== 'boolean') return undefined
     return value.auto === true ? { done: value.done, auto: true } : { done: value.done }
   }
-  // prereq, owned y soul no llevan datos: están o no están.
+  if (kind === 'soul' && isObject(value)) {
+    const keys = Object.keys(value)
+    if (keys.length !== 1 || keys[0] !== 'n' || !isSoulCount(value.n)) return undefined
+    return premium ? { n: value.n } : true
+  }
+  // prereq y owned no llevan datos, y el alma solo su contador: están o no están.
   return value === undefined || value === true ? true : undefined
 }
 
@@ -118,7 +128,7 @@ function clampAt(at: number, now: number): number {
   return clampFutureTimes(probe, now).souls.t!
 }
 
-function parseEntry(raw: unknown, now: number): ProgressEntry | undefined {
+function parseEntry(raw: unknown, now: number, premium: boolean): ProgressEntry | undefined {
   if (!isObject(raw)) return undefined
   const { kind, key, at, value, removed } = raw
   if (typeof kind !== 'string' || !KINDS.includes(kind)) return undefined
@@ -129,19 +139,22 @@ function parseEntry(raw: unknown, now: number): ProgressEntry | undefined {
     if (value !== undefined) return undefined
     return { kind: kind as ProgressKind, key, value: {}, at: clampAt(at, now), removed: true }
   }
-  const stored = liveValue(kind as ProgressKind, value)
+  const stored = liveValue(kind as ProgressKind, value, premium)
   if (stored === undefined) return undefined
   return { kind: kind as ProgressKind, key, value: stored, at: clampAt(at, now), removed: false }
 }
 
-/** Las entradas de una petición: todas válidas o ninguna (se dicen las posiciones que fallan). */
-export function parseEntries(input: unknown, now: number): ParsedEntries {
+/**
+ * Las entradas de una petición: todas válidas o ninguna (se dicen las posiciones que fallan).
+ * `premium`: si quien escribe tiene Premium ahora; sin él los contadores de almas se descartan.
+ */
+export function parseEntries(input: unknown, now: number, premium = false): ParsedEntries {
   if (!Array.isArray(input)) return { ok: false, error: 'invalid_entries', indexes: [] }
   if (input.length > MAX_ENTRIES) return { ok: false, error: 'too_many_entries' }
   const entries: ProgressEntry[] = []
   const indexes: number[] = []
   input.forEach((raw, index) => {
-    const entry = parseEntry(raw, now)
+    const entry = parseEntry(raw, now, premium)
     if (entry) entries.push(entry)
     else indexes.push(index)
   })
@@ -183,6 +196,9 @@ function asProgress({ kind, key, value, at, removed }: Slot): Progress {
     put(p.steps, { done, at, ...(auto === true && { auto: true as const }) })
   } else {
     put({ prereq: p.prereqs, owned: p.owned, soul: p.souls }[kind], at)
+    const n = kind === 'soul' && isObject(value) ? value.n : undefined
+    if (isSoulCount(n))
+      p.soulCounts = Object.defineProperty({}, key, { value: n, enumerable: true })
   }
   return p
 }
@@ -199,6 +215,8 @@ const slotOf = (p: Progress, { kind, key }: Slot): string => {
   return JSON.stringify([
     ownEntry(maps[0] as Record<string, unknown> | undefined, key) ?? null,
     ownEntry(maps[1] as Record<string, unknown> | undefined, key) ?? null,
+    // El contador de un alma viaja con ella: dos entradas de la misma hora se distinguen por él.
+    ...(kind === 'soul' ? [ownEntry(p.soulCounts, key) ?? null] : []),
   ])
 }
 
