@@ -1864,3 +1864,64 @@
     transition-duration: 0.01ms;
   }
 }
+
+/* ---------- Premium: etiquetas y candado (DESIGN.md, Tags y Premium lock) ---------- */
+.mb-tag--premium,
+.mb-tag--line {
+  gap: 0.3rem;
+  border: 1px solid currentColor;
+  background: transparent;
+  font-size: var(--text-sm);
+}
+
+.mb-tag--premium {
+  color: var(--color-accent-2);
+}
+
+.mb-tag--line {
+  border-color: var(--color-muted);
+  color: var(--color-ink-2);
+}
+
+.mb-lock__text {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.mb-lock__icon {
+  display: inline-flex;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-accent-2);
+}
+
+.mb-lock__icon .mb-stroke {
+  width: 100%;
+  height: 100%;
+}
+
+.mb-lock__text a {
+  color: var(--color-accent-2);
+  font-weight: 700;
+}
+
+.mb-lock--slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border: 1.5px dashed var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+.mb-lock--slot .mb-lock__text {
+  flex: 1 1 18rem;
+}
