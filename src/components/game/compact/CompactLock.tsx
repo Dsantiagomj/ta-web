@@ -6,9 +6,9 @@ import { entrarHref } from '@/lib/members/client/next-path'
 
 import { GuideViewSwitch } from '../GuideViewSwitch'
 import { QuestSubtitle } from '../QuestHeader'
-import { gameStrings } from '../strings'
+import { compactStrings } from './strings'
 
-const s = gameStrings.compactLock
+const s = compactStrings.lock
 
 /**
  * /compacto/<slug> para quien no tiene Premium (gratis, Premium terminado o sin cuenta): el

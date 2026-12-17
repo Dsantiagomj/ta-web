@@ -14,7 +14,7 @@ import { FightBlock } from './FightBlock'
 import { GuideRichText } from './GuideRichText'
 import { GuideTable } from './GuideTable'
 import { QuestSteps } from './QuestSteps'
-import { gameStrings } from './strings'
+import { compactStrings } from './compact/strings'
 import { TorreTips } from './TorreTips'
 import { VideoFacade } from './VideoFacade'
 
@@ -151,8 +151,8 @@ export function GuideBlocks({
                 strokeLinejoin="round"
               />
             </svg>
-            <span className="shots__open">{gameStrings.shots.open}</span>
-            <span className="shots__close">{gameStrings.shots.close}</span>
+            <span className="shots__open">{compactStrings.shots.open}</span>
+            <span className="shots__close">{compactStrings.shots.close}</span>
             <span className="shots__n">{run.length}</span>
           </summary>
           {grid}

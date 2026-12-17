@@ -1,8 +1,8 @@
 import { compactHref } from '@/lib/guides/compact'
 
-import { gameStrings } from './strings'
+import { compactStrings } from './compact/strings'
 
-const s = gameStrings.views
+const s = compactStrings.views
 
 /**
  * «Guía completa / Modo compacto» bajo el título de una guía de misión (DESIGN.md, Compact
