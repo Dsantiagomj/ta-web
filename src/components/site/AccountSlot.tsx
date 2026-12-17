@@ -28,7 +28,7 @@ export function AccountSlot({ mode }: { mode: 'beta' | 'on' }) {
   // personaje, y entonces se vuelve a pedir. Con anuncios, la primera vez usa la petición que ya
   // empezó su script en el <head> (src/lib/site/shared-me.ts). Cada respuesta deja también el
   // tema que corresponde al derecho (los temas de Premium); si falla, no se sabe y no se toca.
-  // Va con import(): la guía no carga ese código hasta que hay respuesta (presupuesto de JS).
+  // Va con import() del desplegable, que ya lo carga HeaderIsland: la guía no paga otra carga.
   useEffect(() => {
     let alive = true
     const load = () =>
@@ -39,11 +39,8 @@ export function AccountSlot({ mode }: { mode: 'beta' | 'on' }) {
         )
       )
         .then(async (data) => {
-          if (typeof data?.signedIn === 'boolean') {
-            const premium = data.premium === true
-            void import('@/lib/theme/theme-entitlement').then((theme) =>
-              theme.applyThemeEntitlement(premium),
-            )
+          if (data) {
+            void import('../theme-picker/picker-ui').then((ui) => ui.applyPremium(data))
           }
           if (!alive || data?.signedIn !== true) return
           const loaded = await import('./AccountButton')

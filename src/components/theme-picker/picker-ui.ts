@@ -1,12 +1,20 @@
-import { isPremiumTheme } from '@/lib/theme/premium-themes'
-import { isFreeTheme, resolveMode, resolveTheme, type Theme } from '@/lib/theme/theme'
+import { PREMIUM_HINT_COOKIE, isPremiumTheme } from '@/lib/theme/premium-themes'
+import {
+  MODE_COOKIE_ATTRIBUTES,
+  THEME_COOKIE,
+  isFreeTheme,
+  resolveMode,
+  resolveTheme,
+  type Theme,
+} from '@/lib/theme/theme'
 import { changeTheme } from '@/lib/theme/theme-client'
 
 import { modeName, themePickerLabel } from './strings'
 
 // Lo que hace «Apariencia», el desplegable de la cabecera (ThemePicker.tsx). HeaderIsland lo
 // carga con import() la primera vez que se usa el botón, así que no pesa en la carga de la
-// página. El interruptor de modo de dentro es otra isla (ModeToggle) y se cuida solo.
+// página. El interruptor de modo de dentro es otra isla (ModeToggle) y se cuida solo. También
+// lleva el derecho a los temas de Premium (applyPremium), que llama AccountSlot.
 
 type Focus = 'checked' | 'last'
 
@@ -130,4 +138,30 @@ function install(wrap: HTMLElement) {
     attributes: true,
     attributeFilter: ['data-theme', 'data-mode', 'data-premium'],
   })
+}
+
+/**
+ * El derecho a los temas de Premium (ENT-4). Las páginas se guardan una vez para todos (ISR) y
+ * el servidor no lee cookies, así que el script del <head> solo tiene la pista de Premium para
+ * pintar un tema de Premium antes del primer pintado. Esto es la comprobación: AccountSlot lo
+ * llama con cada respuesta de /api/me y deja el tema que corresponde al derecho (resolveTheme),
+ * la pista y data-premium (lo que lee el selector). Sin `signedIn` la respuesta no dice nada y
+ * no se toca. La elección del visitante (la cookie ta-theme) tampoco: si vuelve a ser Premium,
+ * su tema vuelve. Vive aquí y no en un módulo propio para que AccountSlot reuse la carga de este
+ * trozo: otro import() pesaba en el JS de la guía.
+ */
+export function applyPremium(me: { signedIn?: unknown; premium?: unknown }): void {
+  if (typeof me.signedIn !== 'boolean') return
+  const premium = me.premium === true
+  document.cookie = premium
+    ? `${PREMIUM_HINT_COOKIE}=1; ${MODE_COOKIE_ATTRIBUTES}`
+    : `${PREMIUM_HINT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`
+  root.toggleAttribute('data-premium', premium)
+  const saved = new RegExp(`(?:^|; )${THEME_COOKIE}=([^;]*)`).exec(document.cookie)?.[1]
+  const theme = resolveTheme(saved, { premium })
+  if (root.getAttribute('data-theme') === theme) return
+  root.setAttribute('data-theme', theme)
+  // El nombre del engranaje dice el tema: se pone al día aunque el desplegable no se haya abierto.
+  const picker = document.querySelector<HTMLElement>('[data-theme-picker]')
+  if (picker) sync(picker)
 }

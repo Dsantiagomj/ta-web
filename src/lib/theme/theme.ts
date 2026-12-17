@@ -2,7 +2,7 @@
 // - el tema (data-theme): Amakna y Arcano son gratis; Bonta, Brâkmar y Ocre son de Premium
 //   (decidido 2026-12-17). Se guarda como el modo, pero un tema de Premium solo se pinta con el
 //   derecho del miembro (resolveTheme): ver premium-themes.ts, mode-script.ts y
-//   theme-entitlement.ts;
+//   picker-ui.ts (applyPremium);
 // - el modo (data-mode, oscuro o claro) es gratis y vive en una cookie. La cookie también
 //   puede decir «system» (S7): entonces data-mode es el del sistema y data-mode-pref="system".
 

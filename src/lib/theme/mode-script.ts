@@ -18,7 +18,7 @@ const freeThemes = FREE_THEMES.join('|')
 // cookie o, si falta, el valor de localStorage, que vuelve a escribir como cookie. Un tema
 // desconocido no se toca: se queda el de por defecto (Amakna). Un tema de Premium (Bonta, Brâkmar,
 // Ocre) se guarda igual, pero solo se pinta con la pista de Premium (la cookie ta-premium=1, que
-// escribe theme-entitlement.ts cuando /api/me dice premium); la pista también marca data-premium
+// escribe applyPremium, en picker-ui.ts, cuando /api/me dice premium); la pista también marca data-premium
 // para el selector. No es una comprobación: /api/me la hace en cada página y quita el tema y la
 // pista si el miembro ya no es Premium (AGENTS.md, Theme and mode).
 // No toca <meta name="theme-color">: React compara el contenido de las metas del <head> al
