@@ -166,7 +166,8 @@
 }
 
 .mb-id__name {
-  flex: 1;
+  /* Sin hueco para el nombre, la etiqueta del plan baja a su propia línea. */
+  flex: 1 1 8rem;
   min-inline-size: 0;
   font: 700 1.25rem / 1.2 var(--font-title);
   overflow-wrap: anywhere;
