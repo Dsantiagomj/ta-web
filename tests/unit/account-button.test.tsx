@@ -364,6 +364,39 @@ describe('AccountButton', () => {
     }
   })
 
+  it('un punto en el avatar y en «Guías guardadas» cuando Torre actualizó una guardada (PREM-13)', async () => {
+    const changed = (saved: { id: number; updated?: boolean }[] | null) =>
+      act(async () => {
+        window.dispatchEvent(
+          new CustomEvent('ta-web:offline-changed', { detail: { plan: 'premium', saved } }),
+        )
+      })
+    await mount(member({ plan: 'premium' }))
+    expect(host.querySelector('.acct-dot')).toBeNull()
+
+    await changed([{ id: 1 }, { id: 2, updated: true }])
+    expect(host.querySelector('.acct-btn .acct-dot')).not.toBeNull()
+    expect(trigger()?.getAttribute('aria-label')).toBe(
+      'Tu cuenta: Mariana. Torre actualizó guías que guardaste',
+    )
+    await act(async () => trigger()!.click())
+    const row = [...menu()!.querySelectorAll('.acct-menu__row')].find(
+      (r) => r.getAttribute('href') === '/guardadas',
+    )!
+    expect(row.textContent).toBe('Guías guardadas')
+    expect(row.querySelector('.acct-menu__dot')?.getAttribute('aria-label')).toBe(
+      'Torre actualizó guías que guardaste',
+    )
+
+    // Mientras no llega una lista nueva, el punto sigue; ya vista, se va.
+    await changed(null)
+    expect(host.querySelector('.acct-btn .acct-dot')).not.toBeNull()
+    await changed([{ id: 1 }, { id: 2, updated: false }])
+    expect(host.querySelector('.acct-dot')).toBeNull()
+    expect(menu()!.querySelector('.acct-menu__dot')).toBeNull()
+    expect(trigger()?.getAttribute('aria-label')).toBe('Tu cuenta: Mariana')
+  })
+
   it('si no se pudo enviar el progreso, no sale ni recarga y lo dice', async () => {
     const fetch = await mount(member())
     const reload = vi.fn()

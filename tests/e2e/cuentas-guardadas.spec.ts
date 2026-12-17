@@ -9,25 +9,30 @@ import { seedGuide } from './seed/guides'
 // PREM-14 (DESIGN.md, Saved guides): un miembro Premium guarda una guía, la lee sin red con la
 // franja «Sin conexión», ve /sin-conexion en una página que no guardó, y al salir no queda
 // nada en el dispositivo. El caché nunca guarda respuestas de la cuenta (/api, /cuenta).
+// PREM-13: si Torre cambió una guía guardada después de la última visita, la cuenta avisa.
 
 const guidePath = `/${seedGuide.slug}`
 
-/** Premium por una concesión manual, escrita en la base de las pruebas. */
-async function grantPremium(email: string): Promise<void> {
+/** Una consulta en la base de las pruebas. */
+async function query(sql: string, values: unknown[]): Promise<void> {
   const client = new Client({
     connectionString: process.env.DATABASE_URL?.trim() || E2E_DATABASE_URL,
   })
   await client.connect()
   try {
-    await client.query(
-      `insert into member_entitlement (member_id, source, plan, status)
-       select id, 'manual', 'premium', 'active' from member where email = $1`,
-      [email],
-    )
+    await client.query(sql, values)
   } finally {
     await client.end()
   }
 }
+
+/** Premium por una concesión manual, escrita en la base de las pruebas. */
+const grantPremium = (email: string) =>
+  query(
+    `insert into member_entitlement (member_id, source, plan, status)
+     select id, 'manual', 'premium', 'active' from member where email = $1`,
+    [email],
+  )
 
 /** Las direcciones guardadas en el Cache Storage de la página. */
 const cachedUrls = (page: Page) =>
@@ -95,6 +100,50 @@ test('Premium: guarda la guía, la lee sin red y al salir no queda nada', async 
   await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible()
   await expect.poll(() => cachedUrls(page)).toEqual([])
   await expect.poll(() => page.evaluate(() => localStorage.getItem('ta-web:offline'))).toBeNull()
+  await context.close()
+})
+
+test('Premium: una guía guardada que Torre cambió avisa hasta que se abre', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  await page.goto(guidePath)
+  await saveButton(page).click()
+  await expect(saveButton(page)).toHaveAttribute('aria-pressed', 'true')
+  // La última visita, antes del último cambio de Torre (seedGuide.contentUpdatedAt).
+  await query(
+    `update member_saved_guide set seen_at = '2026-11-01T00:00:00Z'
+     where member_id = (select id from member where email = $1)`,
+    [email],
+  )
+
+  await page.goto('/guardadas')
+  const avatar = page.getByRole('button', { name: /^Tu cuenta:/ })
+  await expect(avatar).toHaveAccessibleName(/Torre actualizó guías que guardaste$/)
+  await expect(page.locator('.acct-btn .acct-dot')).toBeVisible()
+  await expect(page.locator('.mb-line').first()).toContainText('Actualizada')
+  await avatar.click()
+  await expect(
+    page.getByRole('link', { name: 'Guías guardadas' }).getByRole('img', {
+      name: 'Torre actualizó guías que guardaste',
+    }),
+  ).toBeVisible()
+
+  // Abrirla: la nota con la fecha del cambio, y el aviso se apaga.
+  await page.goto(guidePath)
+  const note = page.getByRole('note').filter({ hasText: 'Torre actualizó esta guía' })
+  await expect(note).toContainText(
+    'Torre actualizó esta guía el 15 de noviembre de 2026, después de tu última visita.',
+  )
+  await expect(page.locator('.acct-dot')).toHaveCount(0)
+  await expect(note).toBeVisible()
+
+  await page.goto('/guardadas')
+  await expect(page.locator('.mb-line', { hasText: seedGuide.title })).toBeVisible()
+  await expect(page.locator('.sv-tag--upd')).toHaveCount(0)
+  await expect(page.locator('.acct-dot')).toHaveCount(0)
   await context.close()
 })
 

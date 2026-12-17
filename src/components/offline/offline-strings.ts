@@ -1,5 +1,6 @@
 // Los textos de las guías guardadas y sin conexión (PREM-14; DESIGN.md, Saved guides),
-// aprobados con el prototipo guias-sin-conexion (2026-12-17).
+// aprobados con el prototipo guias-sin-conexion (2026-12-17). `alert`: los avisos de guías
+// (PREM-13), del prototipo avisos-guias, variante B.
 export const offlineUiStrings = {
   save: {
     save: 'Guardar',
@@ -8,6 +9,12 @@ export const offlineUiStrings = {
     ready: 'Lista sin conexión en este dispositivo',
     lock: 'Guardar guías para leerlas sin conexión es de Premium.',
     lockLabel: 'Guardar es de Premium',
+  },
+  alert: {
+    lead: 'Torre actualizó esta guía el',
+    tail: ', después de tu última visita.',
+    what: 'Qué cambió:',
+    tag: 'Actualizada',
   },
   toast: {
     saved: 'Guardada. Ya puedes leerla sin conexión en este dispositivo.',

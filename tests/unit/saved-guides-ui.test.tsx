@@ -29,10 +29,12 @@ const saveToAccount = vi.hoisted(() =>
 )
 const removeFromAccount = vi.hoisted(() => vi.fn(async () => true))
 const requestOfflineSync = vi.hoisted(() => vi.fn())
+const markSeenInAccount = vi.hoisted(() => vi.fn(async () => true))
 vi.mock('@/lib/offline/saved-api', () => ({
   saveToAccount,
   removeFromAccount,
   requestOfflineSync,
+  markSeenInAccount,
 }))
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -92,6 +94,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   saveToAccount.mockResolvedValue('saved')
   removeFromAccount.mockResolvedValue(true)
+  markSeenInAccount.mockResolvedValue(true)
 })
 
 afterEach(() => {
@@ -208,6 +211,56 @@ describe('Guardar en la cabecera de la guía', () => {
     expect(toast()).toBe(s.toast.savedOnline)
   })
 
+  it('una guía guardada que Torre actualizó: la nota con la fecha y «Qué cambió», y cuenta como vista', async () => {
+    const target = slot(7)
+    await render(<SaveGuidePortal slot={target} plan="premium" />)
+    const updated = {
+      ...guide(7, 'Esta'),
+      updatedAt: '2026-12-17T15:00:00.000Z',
+      updated: true,
+      changeNote: 'Nueva ruta para el paso 4.',
+    }
+    await publish(snapshot({ saved: [updated] }))
+    const note = target.querySelector<HTMLElement>('.sv-upd')!
+    expect(note.getAttribute('role')).toBe('note')
+    expect(note.textContent).toContain(`${s.alert.lead} 17 de diciembre de 2026${s.alert.tail}`)
+    expect(note.querySelector('time')?.getAttribute('datetime')).toBe('2026-12-17')
+    expect(note.querySelector('.sv-upd__what')?.textContent).toBe(
+      `${s.alert.what} Nueva ruta para el paso 4.`,
+    )
+    expect(markSeenInAccount).toHaveBeenCalledWith(7)
+    expect(requestOfflineSync).toHaveBeenCalledTimes(1)
+
+    // La lista nueva ya no la trae como actualizada: la nota sigue toda la visita.
+    await publish(snapshot({ saved: [{ ...updated, updated: false, changeNote: null }] }))
+    expect(target.querySelector('.sv-upd')).not.toBeNull()
+    expect(markSeenInAccount).toHaveBeenCalledTimes(1)
+  })
+
+  it('sin «Qué cambió», solo la fecha; si marcarla falla, no se pide sincronizar', async () => {
+    markSeenInAccount.mockResolvedValue(false)
+    const target = slot(7)
+    state.snapshot = snapshot({
+      saved: [{ ...guide(7, 'Esta'), updatedAt: '2026-12-17T15:00:00.000Z', updated: true }],
+    })
+    await render(<SaveGuidePortal slot={target} plan="premium" />)
+    expect(target.querySelector('.sv-upd')).not.toBeNull()
+    expect(target.querySelector('.sv-upd__what')).toBeNull()
+    expect(markSeenInAccount).toHaveBeenCalledWith(7)
+    expect(requestOfflineSync).not.toHaveBeenCalled()
+  })
+
+  it('sin actualización desde la última visita no hay nota ni se marca nada', async () => {
+    const target = slot(7)
+    state.snapshot = snapshot({
+      saved: [{ ...guide(7, 'Esta'), updatedAt: '2026-12-01T15:00:00.000Z', updated: false }],
+    })
+    await render(<SaveGuidePortal slot={target} plan="premium" />)
+    expect(target.querySelector('.sv-btn')).not.toBeNull()
+    expect(target.querySelector('.sv-upd')).toBeNull()
+    expect(markSeenInAccount).not.toHaveBeenCalled()
+  })
+
   it('un hueco sin un id válido no pinta nada', async () => {
     const target = document.createElement('span')
     target.dataset.saveGuide = 'abc'
@@ -250,6 +303,28 @@ describe('la isla de /guardadas', () => {
     expect(rows.map((row) => row.querySelector('.mb-tag')?.textContent)).toEqual([
       s.page.offline,
       s.page.downloading,
+    ])
+  })
+
+  it('las que Torre actualizó suben primero con «Actualizada»', async () => {
+    state.snapshot = snapshot({
+      saved: [
+        guide(1, 'Tranquilidad'),
+        { ...guide(2, 'Un hierro particular'), updated: true },
+        guide(3, 'Otra'),
+      ],
+    })
+    await render(<SavedGuidesIsland />)
+    const rows = [...document.querySelectorAll('.mb-line')]
+    expect(rows.map((row) => row.querySelector('a')?.textContent)).toEqual([
+      'Un hierro particular',
+      'Tranquilidad',
+      'Otra',
+    ])
+    expect(rows.map((row) => row.querySelector('.sv-tag--upd')?.textContent ?? null)).toEqual([
+      s.alert.tag,
+      null,
+      null,
     ])
   })
 

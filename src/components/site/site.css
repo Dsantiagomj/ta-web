@@ -2059,9 +2059,58 @@ mark.hit {
 }
 
 .acct-btn {
+  position: relative;
   gap: 0.5rem;
   padding: 0.25rem;
   background: transparent;
+}
+
+/* Avisos de guías (PREM-13; DESIGN.md, Saved guides): Torre cambió una guía guardada después de
+   la última visita. Un punto sobre el avatar y otro al final de la fila «Guías guardadas». */
+.acct-dot,
+.acct-menu__dot {
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-accent-2);
+}
+
+.acct-dot {
+  position: absolute;
+  top: 0.125rem;
+  left: 1.875rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  box-shadow: 0 0 0 2px var(--color-bar);
+  animation: acct-dot-pop var(--duration-base) var(--ease-out);
+}
+
+.acct-menu__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: auto;
+}
+
+@keyframes acct-dot-pop {
+  0% {
+    transform: scale(0.6);
+  }
+
+  60% {
+    transform: scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acct-dot {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .acct-dot,
+  .acct-menu__dot {
+    background: Highlight;
+  }
 }
 
 .acct-btn[aria-expanded='true'] {

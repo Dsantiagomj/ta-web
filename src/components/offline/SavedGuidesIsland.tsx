@@ -12,7 +12,8 @@ import { useToast } from './use-toast'
 
 // La parte viva de /guardadas con Premium (PREM-14; DESIGN.md, Saved guides): el interruptor de
 // este dispositivo y la lista de la cuenta con el estado de cada copia. No pide nada por su
-// cuenta: lee lo que publica src/lib/offline/start.ts, que arranca el botón de la cuenta.
+// cuenta: lee lo que publica src/lib/offline/start.ts, que arranca el botón de la cuenta. Las
+// guías que Torre cambió después de la última visita suben primero con «Actualizada» (PREM-13).
 
 const s = offlineUiStrings.page
 
@@ -77,7 +78,11 @@ export function SavedGuidesIsland() {
     if (ok) requestOfflineSync()
   }
 
-  const guides = snapshot?.saved?.filter((guide) => !gone.has(guide.id)) ?? null
+  const kept = snapshot?.saved?.filter((guide) => !gone.has(guide.id)) ?? null
+  const guides = kept && [
+    ...kept.filter((guide) => guide.updated),
+    ...kept.filter((guide) => !guide.updated),
+  ]
 
   return (
     <>
@@ -126,6 +131,12 @@ export function SavedGuidesIsland() {
                   )}
                 </span>
                 <span className="mb-line__side">
+                  {guide.updated && (
+                    <span className="mb-tag mb-tag--line sv-tag--upd">
+                      <span className="sv-dot" aria-hidden="true" />
+                      {offlineUiStrings.alert.tag}
+                    </span>
+                  )}
                   <CopyTag state={copyState(guide.id, snapshot!, supported)} />
                   <button
                     type="button"
