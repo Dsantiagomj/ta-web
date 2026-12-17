@@ -3,6 +3,7 @@
 // límite. Lo llama el gancho `session.create.after` de auth.ts.
 import { and, desc, eq, gt, notInArray, sql } from '@payloadcms/db-postgres/drizzle'
 
+import { recordClosedSessions } from './closed-sessions'
 import { isPremium } from './entitlements'
 import { memberEntitlement, memberSession } from './schema'
 import type { Drizzle } from './viewer'
@@ -15,7 +16,8 @@ export { DEFAULT_FREE_SESSIONS, freeSessionLimit } from './session-limit-config'
  * que se acaba de abrir. Los recortes de un mismo miembro se turnan (un cerrojo por miembro
  * dentro de la transacción): sin él, dos entradas a la misma hora borrarían cada una la sesión
  * de la otra y el miembro se quedaría sin ninguna. La caché de la cookie deja vivir la sesión
- * cerrada 5 minutos como mucho.
+ * cerrada 5 minutos como mucho. Las que seguían vivas quedan apuntadas como cerradas por el
+ * límite (closed-sessions.ts), para que /entrar lo cuente en ese navegador; las caducadas no.
  */
 export async function trimFreeSessions(
   db: Drizzle,
@@ -50,7 +52,12 @@ export async function trimFreeSessions(
     const closed = await tx
       .delete(memberSession)
       .where(and(eq(memberSession.userId, memberId), notInArray(memberSession.id, newest)))
-      .returning({ id: memberSession.id })
+      .returning({ token: memberSession.token, expiresAt: memberSession.expiresAt })
+    await recordClosedSessions(tx, {
+      memberId,
+      tokens: closed.filter((row) => row.expiresAt > now).map((row) => row.token),
+      now,
+    })
     return closed.length
   })
 }

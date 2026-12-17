@@ -281,6 +281,23 @@ export const memberBlock = pgTable('member_block', {
   createdAt: moment('created_at').notNull().defaultNow(),
 })
 
+// LOCK-4 (S21). Las sesiones que cerró el límite de dispositivos de la cuenta gratis
+// (session-limit.ts), para que /entrar avise en el navegador que se quedó fuera. Guarda un
+// SHA-256 del token, nunca el token. Cada recorte olvida los cierres de ese miembro con más de lo
+// que dura una sesión (la cookie ya caducó) y borrar al miembro borra los suyos.
+export const memberClosedSession = pgTable(
+  'member_closed_session',
+  {
+    tokenHash: text('token_hash').primaryKey(),
+    memberId: text('member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    reason: text('reason').notNull(),
+    closedAt: moment('closed_at').notNull().defaultNow(),
+  },
+  (table) => [index('member_closed_session_member_idx').on(table.memberId, table.closedAt)],
+)
+
 /** Las tablas de miembros por nombre de tabla, como las guarda Payload en `schema.tables`. */
 export const memberTables = {
   member,
@@ -297,6 +314,7 @@ export const memberTables = {
   member_comment_block: memberCommentBlock,
   member_device: memberDevice,
   member_block: memberBlock,
+  member_closed_session: memberClosedSession,
 }
 
 /** Los enums de Postgres de esas tablas, por nombre, como los guarda Payload en `schema.enums`. */

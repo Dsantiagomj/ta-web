@@ -2,6 +2,7 @@
 // proveedores hay, la clave pública de Turnstile y a dónde se vuelve. Solo lo importan páginas
 // `force-dynamic`. Lee `env` entero (nunca `process.env.NEXT_PUBLIC_…` suelto, que Next fija
 // al compilar): la clave de cada entorno es la de su proceso, no la del build.
+import { CLOSED_BY_DEVICE_LIMIT, sessionTokenFromCookies } from '@/lib/members/closed-sessions'
 import { safeNextPath } from '@/lib/members/client/next-path'
 import { membersMode } from '@/lib/members/flags'
 import { emailSignUpOpen } from '@/lib/members/sign-up-cap'
@@ -50,6 +51,37 @@ export async function emailSignUpOpenNow(env: Env): Promise<boolean> {
       `No se pudo leer el tope de registros (${error instanceof Error ? error.name : 'Error'})`,
     )
     return true
+  }
+}
+
+/**
+ * LOCK-4 (S21): si la cookie de sesión que este navegador aún guarda es de una sesión que cerró
+ * el límite de dispositivos (closed-sessions.ts). Solo se llama sin sesión válida. Sin cookie no
+ * se pregunta a la base; si la base falla, /entrar sale sin aviso.
+ */
+export async function closedByDeviceLimit(
+  cookieHeader: string | null,
+  deps: { reasonOf?: (token: string) => Promise<string | null> } = {},
+): Promise<boolean> {
+  const token = sessionTokenFromCookies(cookieHeader)
+  if (!token) return false
+  try {
+    const reasonOf =
+      deps.reasonOf ??
+      (async (value: string) => {
+        // Perezoso, como emailSignUpOpenNow: lo demás de este módulo no carga Payload.
+        const [{ memberDb }, { closedSessionReason }] = await Promise.all([
+          import('@/lib/members/viewer'),
+          import('@/lib/members/closed-sessions'),
+        ])
+        return closedSessionReason(await memberDb(), value)
+      })
+    return (await reasonOf(token)) === CLOSED_BY_DEVICE_LIMIT
+  } catch (error) {
+    console.error(
+      `No se pudo leer por qué se cerró la sesión (${error instanceof Error ? error.name : 'Error'})`,
+    )
+    return false
   }
 }
 

@@ -15,6 +15,7 @@ const MEMBER_TABLES = [
   'member_account',
   'member_avatar',
   'member_block',
+  'member_closed_session',
   'member_comment',
   'member_comment_block',
   'member_comment_report',
@@ -149,6 +150,12 @@ describe('tablas de miembros', () => {
       'created_at timestamp with time zone',
       'member_id text',
     ])
+    expect(byTable.member_closed_session).toEqual([
+      'closed_at timestamp with time zone',
+      'member_id text',
+      'reason text',
+      'token_hash text',
+    ])
     expect(byTable.member_device).toEqual([
       'created_at timestamp with time zone',
       'device_hash text',
@@ -203,6 +210,7 @@ describe('tablas de miembros', () => {
     expect(has('member_profile', 'member_id')).toBe(true)
     expect(has('member_entitlement', 'member_id')).toBe(true)
     expect(has('member_device', 'device_hash, created_at')).toBe(true)
+    expect(has('member_closed_session', 'member_id, closed_at')).toBe(true)
     expect(
       defs.some(
         (def) =>

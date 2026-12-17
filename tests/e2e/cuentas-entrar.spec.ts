@@ -9,6 +9,7 @@ import {
   mailCount,
   mailFor,
   newClient,
+  signIn,
 } from './fixtures/cuentas-api'
 import { fillField, registerVerified, stubTurnstile } from './fixtures/cuentas-entrar'
 
@@ -172,6 +173,54 @@ test.describe('entrar', () => {
     await expect(page).toHaveURL(/\/cuenta\/bienvenida\?next=%2Fcuenta$/)
     await page.goto('/entrar/registro?next=/cuenta/privacidad')
     await expect(page).toHaveURL(/\/cuenta\/bienvenida\?next=%2Fcuenta%2Fprivacidad$/)
+    await close()
+  })
+
+  test('el navegador al que el límite de dispositivos cerró la sesión lo lee en /entrar, con el candado de Premium', async ({
+    browser,
+    playwright,
+  }) => {
+    const client = await newClient(playwright)
+    const email = await registerVerified(client)
+    await client.dispose()
+
+    const { page, close } = await newPage(browser)
+    await signInThroughUi(page, email, GOOD_PASSWORD)
+    await expect.poll(() => new URL(page.url()).pathname).not.toBe('/entrar')
+    // Dos entradas más, como otros dos dispositivos: la cuenta gratis conserva las 2 más nuevas.
+    for (let i = 0; i < 2; i += 1) {
+      const other = await newClient(playwright)
+      expect((await signIn(other, email)).ok()).toBe(true)
+      await other.dispose()
+    }
+    // La caché de la cookie deja vivir la sesión cerrada 5 minutos; sin ella, ya no vale.
+    await page.context().clearCookies({ name: /session-data$/ })
+
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/entrar')
+    const note = page.getByRole('status')
+    await expect(note).toContainText('Cerramos tu sesión en este dispositivo')
+    await expect(note).toContainText(
+      'Entraste desde otro, y la cuenta gratis tiene la sesión abierta en 2 a la vez.',
+    )
+    await expect(note.getByRole('link', { name: 'Ver Premium' })).toHaveAttribute(
+      'href',
+      '/premium',
+    )
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze()
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([])
+
+    // Al volver a entrar, el aviso no sale más: la cookie ya es de una sesión abierta. El botón
+    // lleva «Último usado» (este navegador ya entró con el correo).
+    await fillField(page, 'Correo', email)
+    await fillField(page, 'Contraseña', GOOD_PASSWORD)
+    await page.getByRole('button', { name: 'Entrar Último usado', exact: true }).click()
+    await expect.poll(() => new URL(page.url()).pathname).not.toBe('/entrar')
+    await page.context().clearCookies({ name: /session-data$/ })
+    await page.goto('/entrar')
+    await expect(page).not.toHaveURL(/\/entrar$/)
     await close()
   })
 

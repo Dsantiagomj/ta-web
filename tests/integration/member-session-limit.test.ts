@@ -6,7 +6,13 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { createMemberAuth } from '@/lib/members/auth'
-import { memberEntitlement, memberSession } from '@/lib/members/schema'
+import {
+  CLOSED_BY_DEVICE_LIMIT,
+  CLOSED_SESSION_KEEP_MS,
+  closedSessionReason,
+  hashSessionToken,
+} from '@/lib/members/closed-sessions'
+import { memberClosedSession, memberEntitlement, memberSession } from '@/lib/members/schema'
 import { trimFreeSessions } from '@/lib/members/session-limit'
 
 import { startPayload } from './payload'
@@ -226,5 +232,104 @@ describe('límite de dispositivos de las cuentas gratis (SESS-1)', () => {
 
       expect(await liveIds(member.id)).toHaveLength(1)
     }
+  })
+})
+
+// LOCK-4 (S21): el servidor recuerda qué sesiones cerró el límite, para que /entrar avise en el
+// navegador que se quedó fuera. Guarda un hash del token, nunca el token.
+describe('el motivo de una sesión cerrada por el límite (LOCK-4)', () => {
+  const reasonOf = (token: string) => closedSessionReason(payload.db.drizzle, token)
+
+  it('la sesión que cierra el límite queda con su motivo; las abiertas no tienen ninguno', async () => {
+    const auth = authWith()
+    const member = await newMember(auth)
+    const [pc, phone, tablet] = await signInTimes(auth, member.id, 3)
+
+    expect(await reasonOf(pc!.token)).toBe(CLOSED_BY_DEVICE_LIMIT)
+    expect(await reasonOf(phone!.token)).toBeNull()
+    expect(await reasonOf(tablet!.token)).toBeNull()
+    const stored = await payload.db.drizzle
+      .select({ tokenHash: memberClosedSession.tokenHash })
+      .from(memberClosedSession)
+      .where(eq(memberClosedSession.memberId, member.id))
+    expect(stored).toEqual([{ tokenHash: hashSessionToken(pc!.token) }])
+    expect(stored[0]!.tokenHash).not.toContain(pc!.token)
+  })
+
+  it('una sesión caducada que el recorte borra no se apunta como cerrada por el límite', async () => {
+    const auth = authWith()
+    const member = await newMember(auth)
+    const now = new Date()
+    const later = new Date(now.getTime() + 24 * 60 * 60 * 1000)
+    const [current, expired] = [`c-${randomUUID()}`, `e-${randomUUID()}`]
+    await seedSession(member.id, current, new Date(now.getTime() - 2000), later)
+    await seedSession(
+      member.id,
+      expired,
+      new Date(now.getTime() - 1000),
+      new Date(now.getTime() - 1),
+    )
+    const [expiredRow] = await payload.db.drizzle
+      .select({ token: memberSession.token })
+      .from(memberSession)
+      .where(eq(memberSession.id, expired))
+
+    await trimFreeSessions(payload.db.drizzle, {
+      memberId: member.id,
+      currentId: current,
+      limit: 2,
+      now,
+    })
+
+    expect(await liveIds(member.id)).toEqual([current])
+    expect(await reasonOf(expiredRow!.token)).toBeNull()
+  })
+
+  it('un Premium no pierde sesiones y no se apunta ninguna', async () => {
+    const auth = authWith({ MEMBERS_FREE_SESSIONS: '1' })
+    const member = await newMember(auth)
+    await grant(member.id, null)
+    const logins = await signInTimes(auth, member.id, 3)
+
+    for (const login of logins) expect(await reasonOf(login.token)).toBeNull()
+  })
+
+  it('el recorte olvida los cierres más viejos que una sesión, solo los de ese miembro', async () => {
+    const auth = authWith({ MEMBERS_FREE_SESSIONS: '1' })
+    const member = await newMember(auth)
+    const other = await newMember(auth)
+    const old = new Date(Date.now() - CLOSED_SESSION_KEEP_MS - 60_000)
+    // Tokens nuevos en cada ejecución: la base de las pruebas se reutiliza.
+    const [mine, theirs] = [`viejo-mio-${randomUUID()}`, `viejo-otro-${randomUUID()}`]
+    await payload.db.drizzle.insert(memberClosedSession).values([
+      {
+        tokenHash: hashSessionToken(mine),
+        memberId: member.id,
+        reason: CLOSED_BY_DEVICE_LIMIT,
+        closedAt: old,
+      },
+      {
+        tokenHash: hashSessionToken(theirs),
+        memberId: other.id,
+        reason: CLOSED_BY_DEVICE_LIMIT,
+        closedAt: old,
+      },
+    ])
+
+    await signInTimes(auth, member.id, 2)
+
+    expect(await reasonOf(mine)).toBeNull()
+    expect(await reasonOf(theirs)).toBe(CLOSED_BY_DEVICE_LIMIT)
+  })
+
+  it('borrar al miembro borra sus cierres', async () => {
+    const auth = authWith({ MEMBERS_FREE_SESSIONS: '1' })
+    const member = await newMember(auth)
+    const [pc] = await signInTimes(auth, member.id, 2)
+    const { test } = await auth.$context
+
+    await test.deleteUser(member.id)
+
+    expect(await reasonOf(pc!.token)).toBeNull()
   })
 })
