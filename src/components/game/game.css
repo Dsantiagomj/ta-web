@@ -27,6 +27,41 @@
   }
 }
 
+/* La franja «Sin conexión» de una copia guardada (PREM-14; DESIGN.md, Offline strip). Solo
+   existe en la copia que sirve el service worker sin red: src/lib/offline la pone como primer
+   hijo del <body>, encima de la cabecera del sitio. */
+.off-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: var(--measure);
+  margin: 0.75rem var(--frame-pad) 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.off-strip svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.0625rem;
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.off-strip b {
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+}
+
 /* Los enlaces de la cabecera, de la ficha del logro o del Dofus y de la prosa van
    subrayados: el color solo no basta, sobre todo con un título enlazado dentro de una frase. */
 :is(.qhead, .lsheet, .prose-guide, .guide-body, .torre__body)
