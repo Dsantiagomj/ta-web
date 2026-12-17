@@ -19,11 +19,13 @@ import type { OfflineSnapshot } from '@/lib/offline/start'
 import { offlineStrings } from '@/lib/offline/strings'
 import type { SignOutChoice } from '@/lib/progress-sync/signout'
 import type { SwitchOutcome } from '@/lib/progress-sync/switch'
+import { RESUME_KEY, readResume, type ResumeEntry } from '@/lib/resume/record'
 import { isCharacterHead } from '@/lib/site/character-head'
 import { type Mode, resolveMode } from '@/lib/theme/theme'
 
 import { accountStrings as s } from './account-strings'
 import { characterStrings as cs } from './character-strings'
+import { ResumeCard } from './ResumeCard'
 import { StaticImg } from './StaticImg'
 
 // El botón de cuenta de la cabecera (AUTH-10; DESIGN.md, Header account button): el avatar con
@@ -250,6 +252,8 @@ export function AccountButton({ member }: { member: Member }) {
   const [save, setSave] = useState<{ path: string; node: ReactNode } | null>(null)
   // Avisos de guías (PREM-13): Torre cambió una guía guardada después de la última visita.
   const [updated, setUpdated] = useState(false)
+  // «Seguir donde ibas» (PREM-8): lo último del personaje activo, leído al abrir el menú.
+  const [resume, setResume] = useState<{ entry: ResumeEntry; now: number } | null>(null)
   const box = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const menuId = useId()
@@ -291,6 +295,8 @@ export function AccountButton({ member }: { member: Member }) {
   useEffect(() => {
     if (isPremium(member)) {
       void import('@/components/game/quest-done-island').then((m) => m.startQuestDone())
+      // PREM-8: apunta lo último que toca el personaje, para «Seguir donde ibas».
+      void import('@/components/game/resume-island').then((m) => m.startResume())
     }
   }, [member])
 
@@ -363,6 +369,15 @@ export function AccountButton({ member }: { member: Member }) {
   // Sin imagen subida, la cara del personaje activo; si no tiene clase, la de siempre.
   const avatar = member.avatarUploaded !== true && active?.head ? active.head : member.avatar
 
+  /** Al abrir el menú se lee lo último del personaje activo, que escribe la isla de PREM-8. */
+  function toggleMenu() {
+    if (!open && isPremium(member)) {
+      const entry = readResume(safeLocalStorage(), active?.id ?? null)
+      setResume(entry ? { entry, now: Date.now() } : null)
+    }
+    setOpen(!open)
+  }
+
   async function pick(id: string) {
     setOpen(false)
     if (switching || id === active?.id) return
@@ -421,6 +436,12 @@ export function AccountButton({ member }: { member: Member }) {
     )
     if (ready === 'cancelled') return
     if (!ready) return setSignOutFailed(true)
+    // Lo último que tocó cada personaje (PREM-8) es de la cuenta, como el progreso.
+    try {
+      window.localStorage.removeItem(RESUME_KEY)
+    } catch {
+      // Sin acceso al almacenamiento no hay nada que borrar.
+    }
     // Las copias sin conexión son de la cuenta: no se quedan en el dispositivo (PREM-14). Si
     // borrarlas falla (el almacenamiento bloqueado), se sale igual.
     await forgetOfflineCopies()
@@ -444,7 +465,7 @@ export function AccountButton({ member }: { member: Member }) {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        onClick={() => setOpen((value) => !value)}
+        onClick={toggleMenu}
       >
         <Avatar src={avatar} size="sm" ring={isPremium(member)} />
         {updated && <span className="acct-dot" />}
@@ -467,6 +488,7 @@ export function AccountButton({ member }: { member: Member }) {
               </p>
             </div>
           </div>
+          {resume && isPremium(member) && <ResumeCard entry={resume.entry} now={resume.now} />}
           {!character && (
             // Un <a> normal, como «Mi cuenta»: /cuenta no lleva anuncios (src/lib/ads/ads.ts), y
             // con `next/link` los scripts de anuncios de esta página seguirían allí.
