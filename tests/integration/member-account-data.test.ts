@@ -345,6 +345,7 @@ describe('GET /api/cuenta/exportar', () => {
       'id',
       'isDefault',
       'name',
+      'notes',
       'progress',
       'server',
     ])
