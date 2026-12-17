@@ -51,6 +51,7 @@ export function DofusCards({ cards }: { cards: DofusCard[] }) {
           className="dcard-cell"
           data-search={card.search}
           data-tag={card.tag ?? ''}
+          data-q={card.questRows}
         >
           <Card card={card} priority={index < ABOVE_THE_FOLD} />
         </li>

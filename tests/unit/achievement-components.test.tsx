@@ -333,8 +333,15 @@ describe('AchievementQuests', () => {
       /<h3 class="lq__t">.*Esto hace aguas.*<\/h3><p class="lq__k">Nivel 15<\/p>/,
     )
     expect(markup).not.toContain('Misión 1 -')
-    expect(markup.match(/<a /g)).toHaveLength(1)
+    // En la lista solo enlaza la fila con guía; el otro enlace es «Ver Premium» del candado.
+    const list = markup.slice(markup.indexOf('<ol'))
+    expect(list.match(/<a /g)).toHaveLength(1)
     expect(markup).toContain('<a href="/esto-hace-aguas">Esto hace aguas</a>')
+    // El candado de «Misiones hechas» va una vez sobre la lista (QUEST-2); sin misiones de
+    // DofusDB, las filas no llevan data-q.
+    expect(markup.match(/Lleva la cuenta de las misiones que ya hiciste\./g)).toHaveLength(1)
+    expect(markup).toContain('<a href="/premium">Ver Premium</a>')
+    expect(markup).not.toContain('data-q=')
     expect(markup).toContain('El cazador cazado')
     // Sin progreso: ni casillas ni «Te toca».
     expect(markup).not.toMatch(/checkbox|Te toca/)

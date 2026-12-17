@@ -12,6 +12,7 @@ import {
   guideSeo,
   prerequisiteQuestIds,
   questGiverId,
+  questDofusId,
   questHeaderProps,
   type GuideDoc,
   type NextGuideDoc,
@@ -204,6 +205,34 @@ describe('questHeaderProps', () => {
       label: 'Esto hace aguas',
       quest: true,
     })
+  })
+
+  it('la misión previa de DofusDB lleva su ID, para marcarla si ya está hecha (QUEST-1)', () => {
+    const withDofusId: GuideDoc = {
+      ...guide,
+      quest: {
+        ...(guide.quest as object),
+        prerequisites: [{ id: 7, dofusId: 1975, name: 'Esto hace aguas' }],
+      },
+    } as GuideDoc
+    const linked = [{ questId: 7, slug: 'esto-hace-aguas' }]
+    expect(questHeaderProps(withDofusId, linked).prerequisites[1]).toEqual({
+      label: 'Esto hace aguas',
+      href: '/esto-hace-aguas',
+      quest: true,
+      questId: 1975,
+    })
+    expect(questHeaderProps(withDofusId, []).prerequisites[1]).toEqual({
+      label: 'Esto hace aguas',
+      quest: true,
+      questId: 1975,
+    })
+  })
+
+  it('questDofusId: la misión de la guía por su ID de DofusDB, no el de Payload', () => {
+    expect(questDofusId({ quest: { id: 50, dofusId: 1976, name: 'x' } } as GuideDoc)).toBe(1976)
+    expect(questDofusId({ quest: { id: 50, name: 'x' } } as GuideDoc)).toBeNull()
+    expect(questDofusId({ quest: 50 } as GuideDoc)).toBeNull()
   })
 
   describe('enlaces por título', () => {

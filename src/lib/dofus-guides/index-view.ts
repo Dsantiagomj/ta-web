@@ -7,7 +7,7 @@ import { mediaImageAsset } from '@/lib/media/image-asset'
 import type { Media } from '@/payload-types'
 
 import { eggLine } from './egg-line'
-import { dofusMeta, type DofusListDoc } from './page'
+import { dofusMeta, questRowsAttr, type DofusListDoc } from './page'
 import { dofusGuideStrings } from './strings'
 
 import { foldText, type DofusFilter, type DofusTag } from './index-search'
@@ -29,6 +29,8 @@ export interface DofusCard {
   meta: string[]
   /** El nombre y los otros nombres, sin tildes ni mayúsculas, para la búsqueda. */
   search: string
+  /** Sus filas de misiones para el porcentaje de Premium (QUEST-2, questRowsAttr). */
+  questRows?: string
 }
 
 export interface DofusIndexView {
@@ -37,12 +39,16 @@ export interface DofusIndexView {
   filters: DofusFilter[]
 }
 
-export function dofusIndexView(docs: DofusListDoc[]): DofusIndexView {
+export function dofusIndexView(
+  docs: DofusListDoc[],
+  questRows: ReadonlyMap<number, number[][]> = new Map(),
+): DofusIndexView {
   const cards = docs.map((doc): DofusCard => {
     const disabled = doc.state !== 'published'
     const egg = mediaImageAsset(doc.egg && typeof doc.egg === 'object' ? (doc.egg as Media) : null)
     const tag = doc.tag ?? undefined
     const line = eggLine(doc.color)
+    const rows = disabled ? undefined : questRowsAttr(questRows.get(doc.id) ?? [])
     const meta = disabled
       ? dofusMeta({ achievements: 0, quests: 0, level: doc.level })
       : dofusMeta(doc)
@@ -57,6 +63,7 @@ export function dofusIndexView(docs: DofusListDoc[]): DofusIndexView {
       ...(tag && { tag, tagLabel: dofusGuideStrings.tags[tag] }),
       meta,
       search: foldText([doc.name, doc.aliases ?? ''].join(' ')),
+      ...(rows && { questRows: rows }),
     }
   })
   const tags = (['primordial', 'event'] as const).filter((tag) =>

@@ -9,6 +9,7 @@ import { dofusEgg } from './egg'
 import {
   countParts,
   dofusRewardNames,
+  partQuestRows,
   dungeonNoteLabels,
   type AchievementDoc,
   type AchievementRefDoc,
@@ -55,6 +56,80 @@ function partIds(parts: readonly PartDoc[]) {
     } else if (part.blockType === 'dofusQuest') add(guides, part.guide)
   }
   return { achievements: [...achievements], guides: [...guides] }
+}
+
+/**
+ * Las filas de misiones de cada Dofus publicado, por su ID, con sus misiones de DofusDB
+ * (partQuestRows): el porcentaje de su tarjeta en el índice (QUEST-2). Aparte de
+ * readDofusList, que el menú lee en cada página: solo el índice lo pide. Como un visitante.
+ */
+export async function readDofusQuestRows(payload: Payload): Promise<Map<number, number[][]>> {
+  // Sin select: con él, Payload devuelve vacías las relaciones hasMany de dentro de un array
+  // (las misiones de una fila del logro, las guías de una fila de Torre). Con depth 0 son IDs.
+  const visitor = { depth: 0, pagination: false, draft: false, overrideAccess: false } as const
+  const { docs } = await payload.find({
+    collection: 'dofus-guides',
+    where: { state: { equals: 'published' } },
+    ...visitor,
+  })
+  const linked = docs.map((doc) => partIds((doc.parts ?? []) as PartDoc[]))
+  const pageIds = [...new Set(linked.flatMap((part) => part.achievements))]
+  const guideIds = [...new Set(linked.flatMap((part) => part.guides))]
+  const [pages, guides] = await Promise.all([
+    pageIds.length
+      ? payload.find({
+          collection: 'achievement-pages',
+          where: { id: { in: pageIds } },
+          ...visitor,
+        })
+      : { docs: [] },
+    guideIds.length
+      ? payload.find({
+          collection: 'quest-guides',
+          where: { id: { in: guideIds } },
+          select: { quest: true },
+          ...visitor,
+        })
+      : { docs: [] },
+  ])
+  const pageQuests = new Map(
+    pages.docs.map((page) => [
+      page.id,
+      (page.quests ?? []).map((row) => (row.quests ?? []).flatMap((q) => relationId(q) ?? [])),
+    ]),
+  )
+  const guideQuest = new Map(
+    guides.docs.flatMap((guide) => {
+      const quest = relationId(guide.quest)
+      return quest === null ? [] : [[guide.id, quest] as const]
+    }),
+  )
+  const questIds = [...new Set([...[...pageQuests.values()].flat(2), ...guideQuest.values()])]
+  const dofusIdOf = new Map(
+    questIds.length
+      ? (
+          await payload.find({
+            collection: 'quests',
+            where: { id: { in: questIds } },
+            select: { dofusId: true },
+            depth: 0,
+            pagination: false,
+          })
+        ).docs.map((quest) => [quest.id, quest.dofusId])
+      : [],
+  )
+  const dofusId = (id: number | null | undefined) =>
+    id == null ? null : (dofusIdOf.get(id) ?? null)
+  return new Map(
+    docs.map((doc) => [
+      doc.id,
+      partQuestRows(
+        (doc.parts ?? []) as PartDoc[],
+        (id) => pageQuests.get(id)?.map((row) => row.flatMap((q) => dofusId(q) ?? [])) ?? null,
+        (id) => dofusId(guideQuest.get(id)),
+      ),
+    ]),
+  )
 }
 
 /**
@@ -192,7 +267,13 @@ export async function readDofusGuide(
             // misiones. populate limita lo que trae de cada logro y cada misión.
             populate: {
               achievements: { icon: true, correction: true },
-              quests: { name: true, levelMin: true, startPositions: true, correction: true },
+              quests: {
+                name: true,
+                levelMin: true,
+                startPositions: true,
+                correction: true,
+                dofusId: true,
+              },
             },
             depth: 2,
             pagination: false,
@@ -205,7 +286,13 @@ export async function readDofusGuide(
             where: { id: { in: ids.guides } },
             select: { slug: true, title: true, quest: true },
             populate: {
-              quests: { name: true, levelMin: true, startPositions: true, correction: true },
+              quests: {
+                name: true,
+                levelMin: true,
+                startPositions: true,
+                correction: true,
+                dofusId: true,
+              },
             },
             depth: 1,
             pagination: false,

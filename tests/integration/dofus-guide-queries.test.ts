@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { readDofusGuide, readDofusList } from '@/lib/dofus-guides/queries'
+import { readDofusGuide, readDofusList, readDofusQuestRows } from '@/lib/dofus-guides/queries'
 import { linkHref } from '@/lib/guides/rich-links'
 import type { User } from '@/payload-types'
 
@@ -247,6 +247,22 @@ describe('readDofusGuide', () => {
   })
 })
 
+describe('misiones hechas (QUEST-2)', () => {
+  it('las misiones de la guía llevan su ID de DofusDB, la clave del progreso', async () => {
+    const data = await readDofusGuide(payload, 'prueba-dq-abisal')
+    expect(data!.questGuides.get(ids.loose)?.quest?.dofusId).toBe(929103)
+  })
+
+  it('readDofusQuestRows: las filas de cada Dofus publicado con sus misiones de DofusDB', async () => {
+    const rows = await readDofusQuestRows(payload)
+    const list = await readDofusList(payload)
+    const id = (slug: string) => list.find((doc) => doc.slug === slug)!.id
+    // Las del logro publicado y la guía suelta publicada; ni el logro oculto ni el borrador.
+    expect(rows.get(id('prueba-dq-abisal'))).toEqual([[929101], [929102], [929103]])
+    expect(rows.has(id('prueba-dq-jyfus'))).toBe(false)
+  })
+})
+
 describe('readDofusList', () => {
   it('lista los Dofus en el orden de Torre con sus logros y misiones', async () => {
     const list = (await readDofusList(payload)).filter((doc) => doc.slug.startsWith('prueba-dq'))
@@ -294,6 +310,11 @@ describe('las misiones que Torre escribe para un logro', () => {
     const list = await readDofusList(payload)
     const torre = list.find((doc) => doc.slug === 'prueba-dq-torre')
     expect([torre?.achievements, torre?.quests]).toEqual([1, 2])
+  })
+
+  it('readDofusQuestRows toma sus filas, con la misión de la guía; la que no tiene guía no cuenta', async () => {
+    const torre = (await readDofusList(payload)).find((doc) => doc.slug === 'prueba-dq-torre')!
+    expect((await readDofusQuestRows(payload)).get(torre.id)).toEqual([[929103]])
   })
 })
 

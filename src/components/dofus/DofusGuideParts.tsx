@@ -5,6 +5,7 @@ import { GuideSections } from '@/components/game/GuideBody'
 import { GuideRichText } from '@/components/game/GuideRichText'
 import { IconWell } from '@/components/game/IconWell'
 import { CopyName } from '@/components/game/Item'
+import { QuestListLock } from '@/components/game/QuestDone'
 import { PrerequisiteRows, RewardItemRow } from '@/components/game/QuestFacts'
 import { VideoFacade } from '@/components/game/VideoFacade'
 import { SiteOrWebLink } from '@/components/site/NewTab'
@@ -254,6 +255,7 @@ function QuestList({ quests, alone = false }: { quests: DofusQuestCard[]; alone?
           key: index,
           ...(!isLink && !alone && { number: quest.position }),
           link: Boolean(quest.href),
+          ...(!isLink && quest.questIds && { questIds: quest.questIds }),
           npc: quest.giver ? (
             <Picture image={quest.giver} alt="" sizes="48px" />
           ) : (
@@ -352,6 +354,7 @@ export function DofusParts({ view }: { view: DofusGuideView }) {
       <h2 className="lq__h" id="dg-logros">
         {onlyQuests ? s.questHeading : s.partsHeading(view.achievementCount)}
       </h2>
+      <QuestListLock />
       {view.parts.map((part, index) => (
         <DofusPart key={index} part={part} />
       ))}

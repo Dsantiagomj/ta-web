@@ -269,6 +269,14 @@ export function AccountButton({ member }: { member: Member }) {
     }
   }, [pathname])
 
+  // Premium: las misiones se marcan como hechas en toda la web (QUEST-1..3). La isla solo se
+  // baja aquí, con sesión Premium: a los demás no les cuesta nada.
+  useEffect(() => {
+    if (isPremium(member)) {
+      void import('@/components/game/quest-done-island').then((m) => m.startQuestDone())
+    }
+  }, [member])
+
   // Otra pestaña cambió de personaje, o lo hizo esta (switch.ts avisa con `storage`).
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {

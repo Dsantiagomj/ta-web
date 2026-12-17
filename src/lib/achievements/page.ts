@@ -40,6 +40,8 @@ type Corrected = { correction?: Correction | null }
 
 export interface QuestDoc extends Corrected {
   id: number
+  /** La clave de la misión en el progreso (QUEST-2): la de DofusDB, no la de Payload. */
+  dofusId?: number | null
   name?: string | null
   levelMin?: number | null
   startPositions?: { npcId?: number | null }[] | null
@@ -157,6 +159,11 @@ export interface QuestCard {
   /** Su guía publicada; sin ella, sin enlace. */
   href?: string
   giver?: ImageAsset
+  /**
+   * Las misiones de DofusDB de la fila, para marcarla como hecha (QUEST-2): varias en una fila
+   * de alternativas, que está hecha con cualquiera de ellas.
+   */
+  questIds?: number[]
 }
 
 /** Una vía del logro: su nombre, «6 misiones - Niveles 40 a 80», sus misiones y su total. */
@@ -579,6 +586,7 @@ export function questCards(
     const guide = rowGuide(row.quests, guideByQuest)
     const npcId = only?.startPositions?.find((position) => position.npcId != null)?.npcId
     const giver = npcId != null ? icon(shown(givers.get(npcId))?.renderRight) : undefined
+    const questIds = rowQuestIds(row.quests)
     return {
       position: first + index,
       ...(level && { level }),
@@ -586,9 +594,15 @@ export function questCards(
       title: row.name.trim() || only?.name || row.name,
       ...(guide && { href: `/${guide.slug}` }),
       ...(giver && { giver }),
+      ...(questIds.length > 0 && { questIds }),
     }
   })
 }
+
+/** Las misiones de DofusDB de unas misiones, sin repetir: las que el progreso sabe marcar. */
+export const rowQuestIds = (quests: readonly (Pick<QuestDoc, 'dofusId'> | null | undefined)[]) => [
+  ...new Set(quests.flatMap((quest) => (quest?.dofusId != null ? [quest.dofusId] : []))),
+]
 
 /**
  * Las mismas tarjetas, y la que no tiene enlace lo toma de la guía de misión publicada que se

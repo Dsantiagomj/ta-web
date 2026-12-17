@@ -42,6 +42,8 @@ type Relation<T> = number | T | null | undefined
 
 interface GuideQuest {
   id: number
+  /** La clave de la misión en el progreso (QUEST-1): la de DofusDB, no la de Payload. */
+  dofusId?: number | null
   name?: string | null
   levelMin?: number | null
   correction?: Correction | null
@@ -53,7 +55,7 @@ interface GuideQuest {
     position?: number | null
     total?: number | null
   } | null
-  prerequisites?: Relation<{ id: number; name?: string | null }>[] | null
+  prerequisites?: Relation<{ id: number; dofusId?: number | null; name?: string | null }>[] | null
   startPositions?: { npcId?: number | null }[] | null
   rewards?: (LinkedRewards & { experienceMin?: number | null }) | null
 }
@@ -173,6 +175,11 @@ export type GuideBlock =
     }
   /** Una tabla de Torre (DESIGN.md, Table block). */
   | ({ kind: 'table'; key: string } & TableView)
+
+/** La misión de la guía como la guarda el progreso (su ID de DofusDB), o null sin misión. */
+export function questDofusId(guide: Pick<GuideDoc, 'quest'>): number | null {
+  return linkedQuest(guide)?.dofusId ?? null
+}
 
 /** La misión enlazada, con lo que Torre corrigió de ella (nombre y nivel). */
 function linkedQuest(guide: Pick<GuideDoc, 'quest'>): GuideQuest | null {
@@ -443,7 +450,14 @@ export interface QuestHeaderData {
    * la cabecera lleva solo la línea «Empieza con».
    */
   giver?: { name: string; right?: ImageAsset; left?: ImageAsset; coordinates?: Coordinates }
-  prerequisites: { label: string; href?: string; segments?: TitleSegment[]; quest: boolean }[]
+  prerequisites: {
+    label: string
+    href?: string
+    segments?: TitleSegment[]
+    quest: boolean
+    /** La misión de DofusDB de la fila, para marcarla si ya está hecha (QUEST-1). */
+    questId?: number
+  }[]
   needs: { items: NeedItemRow[]; notes: NeedRow[] }
   rewards: {
     /** La XP del nivel óptimo (min) a la del tope (max), si son distintas. */
@@ -523,15 +537,22 @@ export function questHeaderProps(
   const slugByQuest = new Map(linked.map((link) => [link.questId, link.slug]))
   const previous = (quest?.prerequisites ?? []).flatMap((prerequisite) =>
     prerequisite && typeof prerequisite === 'object' && prerequisite.name
-      ? [{ name: comparable(prerequisite.name), slug: slugByQuest.get(prerequisite.id) }]
+      ? [
+          {
+            name: comparable(prerequisite.name),
+            slug: slugByQuest.get(prerequisite.id),
+            ...(prerequisite.dofusId != null && { questId: prerequisite.dofusId }),
+          },
+        ]
       : [],
   )
   const prerequisites = lines(summary.prerequisites).map((line) => {
     const match = previous.find((candidate) => candidate.name === comparable(line))
     const label = rowText(line)
-    if (match?.slug) return { label, href: `/${match.slug}`, quest: true }
+    const questId = match?.questId !== undefined ? { questId: match.questId } : {}
+    if (match?.slug) return { label, href: `/${match.slug}`, quest: true, ...questId }
     // DofusDB la conoce y no tiene guía publicada: es esa misión, no otra página con su nombre.
-    if (match) return { label, quest: true }
+    if (match) return { label, quest: true, ...questId }
     // Sin la misión previa de DofusDB: el título de una página publicada, entero o dentro de la línea.
     return { label, ...(prerequisiteLink(titles, label, own) ?? { quest: false }) }
   })

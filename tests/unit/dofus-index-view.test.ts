@@ -67,6 +67,24 @@ describe('dofusIndexView', () => {
   })
 })
 
+describe('dofusIndexView: las misiones de cada tarjeta (QUEST-2)', () => {
+  it('lleva sus filas de misiones para el porcentaje de Premium; En preparación, ninguna', () => {
+    const rows = new Map([
+      [2, [[10], [11, 12]]],
+      [3, [[20]]],
+    ])
+    const view = dofusIndexView(
+      [
+        doc({ id: 2 }),
+        doc({ id: 3, slug: 'jyfus', state: 'preparing' }),
+        doc({ id: 4, slug: 'x' }),
+      ],
+      rows,
+    )
+    expect(view.cards.map((card) => card.questRows)).toEqual(['10 11,12', undefined, undefined])
+  })
+})
+
 describe('matchesDofus', () => {
   const card = { search: 'dofus zanahowia zanahoria', tag: undefined }
 
