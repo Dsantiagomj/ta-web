@@ -334,6 +334,7 @@ describe('el motivo de una sesión cerrada por el límite (LOCK-4)', () => {
     const member = await newMember(auth)
     const [pc] = await signInTimes(auth, member.id, 2)
     const { test } = await auth.$context
+    expect(await reasonOf(pc!.token)).toBe(CLOSED_BY_DEVICE_LIMIT)
 
     await test.deleteUser(member.id)
 

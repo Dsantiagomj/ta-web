@@ -2,6 +2,7 @@
 // más, se cierran los más viejos: gana el último, nunca se rechaza la entrada. Premium no tiene
 // límite. Lo llama el gancho `session.create.after` de auth.ts.
 import { and, desc, eq, gt, notInArray, sql } from '@payloadcms/db-postgres/drizzle'
+import { captureException } from '@sentry/nextjs'
 
 import { recordClosedSessions } from './closed-sessions'
 import { isPremium } from './entitlements'
@@ -53,11 +54,19 @@ export async function trimFreeSessions(
       .delete(memberSession)
       .where(and(eq(memberSession.userId, memberId), notInArray(memberSession.id, newest)))
       .returning({ token: memberSession.token, expiresAt: memberSession.expiresAt })
-    await recordClosedSessions(tx, {
-      memberId,
-      tokens: closed.filter((row) => row.expiresAt > now).map((row) => row.token),
-      now,
-    })
+    // El motivo solo sirve para el aviso de /entrar: va en un savepoint, y si falla se pierde el
+    // aviso, nunca el límite (el borrado de arriba se confirma igual).
+    try {
+      await tx.transaction((savepoint) =>
+        recordClosedSessions(savepoint, {
+          memberId,
+          tokens: closed.filter((row) => row.expiresAt > now).map((row) => row.token),
+          now,
+        }),
+      )
+    } catch (error) {
+      captureException(error, { tags: { operation: 'closed-session-record' } })
+    }
     return closed.length
   })
 }
