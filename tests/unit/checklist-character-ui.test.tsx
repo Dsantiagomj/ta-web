@@ -4,10 +4,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { SoulsList, SoulsStrip, SoulsTools } from '@/components/checklist/SoulsParts'
 import { startSouls } from '@/components/checklist/souls-ui'
-import { CHARACTER_KEY, type Character, writeCharacters } from '@/lib/checklists/progress/character'
+import {
+  CHARACTER_KEY,
+  type Character,
+  writeCharacters,
+  PICK_CHARACTER_EVENT,
+} from '@/lib/checklists/progress/character'
 import { PROGRESS_KEY } from '@/lib/checklists/progress/store'
 import { soulsView, type SoulsData } from '@/lib/checklists/souls'
-import { PICK_CHARACTER_EVENT } from '@/lib/site/account-events'
 import type { Checklist } from '@/payload-types'
 
 // PREM-1. «Progreso de [personaje]» en la cabecera de una checklist (aquí, la del Ocre): solo
@@ -104,11 +108,11 @@ describe('«Progreso de» en la cabecera', () => {
     const chip = $<HTMLButtonElement>('.ck-chip')!
     expect(chip.textContent).toBe('Lin')
     expect(chip.querySelector('img')!.getAttribute('src')).toBe('/l.webp')
-    expect($('[data-ck-lock]')!.hidden).toBe(true)
+    expect($('[data-ck-who-lock]')!.hidden).toBe(true)
 
     chip.click()
     expect(chip.getAttribute('aria-expanded')).toBe('true')
-    const options = [...document.querySelectorAll<HTMLElement>('.ck-opt')]
+    const options = [...document.querySelectorAll<HTMLElement>('.ck-who-opt')]
     expect(options.map((o) => [o.textContent, o.getAttribute('aria-checked')])).toEqual([
       ['LinTal Kasha', 'true'],
       // Sin clase, su inicial.
@@ -140,7 +144,7 @@ describe('«Progreso de» en la cabecera', () => {
       active: 'kiwi',
       list: [lin, { ...kiwi, readOnly: true }],
     })
-    expect($('[data-ck-lock]')!.hidden).toBe(false)
+    expect($('[data-ck-who-lock]')!.hidden).toBe(false)
     expect(document.documentElement.hasAttribute('data-ck-ro')).toBe(true)
   })
 
@@ -148,7 +152,7 @@ describe('«Progreso de» en la cabecera', () => {
     characters('lin', [lin, kiwi])
     stop = startSouls(view.island)
     $<HTMLButtonElement>('.ck-chip')!.click()
-    document.querySelectorAll<HTMLElement>('.ck-opt')[1]!.click()
+    document.querySelectorAll<HTMLElement>('.ck-who-opt')[1]!.click()
     expect(toast().hidden).toBe(false)
     expect(toast().textContent).toBe('Entra otra vez para cambiar de personaje.')
   })
@@ -159,11 +163,11 @@ describe('un personaje de solo ver (Premium terminado)', () => {
 
   it('lleva el candado con su aviso y apaga las casillas', () => {
     stop = startSouls(view.island)
-    const lock = $('[data-ck-lock]')!
+    const lock = $('[data-ck-who-lock]')!
     expect(lock.hidden).toBe(false)
     const label = 'Sin Premium puedes ver el progreso de Kiwi, pero no marcar nada.'
     expect(lock.querySelector('button')!.getAttribute('aria-label')).toBe(label)
-    expect(lock.querySelector('.ck-tip')!.textContent).toBe(label)
+    expect(lock.querySelector('.ck-who-tip')!.textContent).toBe(label)
     expect(document.documentElement.hasAttribute('data-ck-ro')).toBe(true)
   })
 

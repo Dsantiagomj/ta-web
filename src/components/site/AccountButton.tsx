@@ -10,14 +10,15 @@ import {
   activeCharacter,
   readCharacters,
   type Characters,
+  PICK_CHARACTER_EVENT,
 } from '@/lib/checklists/progress/character'
 import type { SignOutChoice } from '@/lib/progress-sync/signout'
 import type { SwitchOutcome } from '@/lib/progress-sync/switch'
-import { PICK_CHARACTER_EVENT } from '@/lib/site/account-events'
 import { isCharacterHead } from '@/lib/site/character-head'
 import { type Mode, resolveMode } from '@/lib/theme/theme'
 
 import { accountStrings as s } from './account-strings'
+import { characterStrings as cs } from './character-strings'
 import { StaticImg } from './StaticImg'
 
 // El botón de cuenta de la cabecera (AUTH-10; DESIGN.md, Header account button): el avatar con
@@ -119,7 +120,7 @@ function CharacterList({
   return (
     <div className="acct-chars">
       <p className="acct-chars__h" id={titleId}>
-        {s.characters.title}
+        {cs.title}
       </p>
       <div
         ref={list}
@@ -161,7 +162,7 @@ function CharacterList({
                     {LOCK_PATH}
                   </svg>
                   <span className="acct-char__tip" role="tooltip" id={tip}>
-                    {s.characters.locked}
+                    {cs.locked}
                   </span>
                 </span>
               )}
@@ -296,8 +297,8 @@ export function AccountButton({ member }: { member: Member }) {
     const next = readCharacters(safeLocalStorage())
     setCharacters(next)
     const name = activeCharacter(next)?.name ?? ''
-    if (outcome === 'ok') setNotice(s.characters.switched(name))
-    else if (outcome !== 'same') setNotice(s.characters[outcome])
+    if (outcome === 'ok') setNotice(cs.switched(name))
+    else if (outcome !== 'same') setNotice(cs[outcome])
   }
 
   // Una checklist pide cambiar de personaje: lo atiende este botón, que es quien sincroniza.
