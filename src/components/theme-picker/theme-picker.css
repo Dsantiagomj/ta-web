@@ -165,6 +165,11 @@
   cursor: default;
 }
 
+/* Bloqueada (sin Premium): la muestra se ve, más apagada, como en /cuenta. */
+html:not([data-premium]) .tp-opt[aria-disabled='true'] .tp-sw {
+  opacity: 0.6;
+}
+
 .tp-opt__lock {
   position: absolute;
   top: 0.125rem;
@@ -184,6 +189,17 @@
 .tp-lock__icon svg {
   width: 100%;
   height: 100%;
+}
+
+/* El candado es un icono de trazo (LockIcon); members.css, que lo pinta en /cuenta, no carga en
+   las guías, así que el trazo va aquí. */
+.tp-opt__lock .mb-stroke,
+.tp-lock__icon .mb-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .tp-opt__lock svg {
