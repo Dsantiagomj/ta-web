@@ -22,6 +22,9 @@ overrides:
   # Solo la rama 10 (typescript-eslint). La rama 3 la usan plugins de ESLint que llaman
   # a minimatch como función, y la 11 ya no lo permite.
   minimatch@10: 11.0.13
+  # @sentry/nextjs > @sentry/cloudflare y vitest piden ^8; 8.3.8 cierra el aviso crítico del
+  # servidor de desarrollo expuesto en la red (GHSA-p4f5-76q4-ffq7, <8.3.7).
+  vite: 8.3.8
 
 # Arreglos propios sobre dependencias. Al subir de versión, pnpm falla si el parche no aplica:
 # hay que rehacerlo (pnpm patch) o quitarlo si la versión nueva ya lo trae.
