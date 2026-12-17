@@ -11,7 +11,7 @@ export const questDoneStrings = {
   everywhere: 'También sale hecha en tus checklists, logros y guías de Dofus.',
   /** El candado de quien no tiene Premium (sin sesión, cuenta gratis o Premium terminado). */
   lockGuide: 'Márcala aquí y sale hecha en tus checklists, logros y guías de Dofus.',
-  lockList: 'Lleva la cuenta de las misiones que ya hiciste.',
+  lockList: 'Con Premium, aquí ves cuáles ya hicieron tú y tus otros personajes.',
   toastDone: (name: string) => `«${name}» hecha`,
   toastUndone: (name: string) => `«${name}» sin hacer`,
   undo: 'Deshacer',
