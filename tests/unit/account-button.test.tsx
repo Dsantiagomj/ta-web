@@ -301,6 +301,20 @@ describe('AccountButton', () => {
     expect(order).toEqual(['borra las copias', 'sale'])
   })
 
+  it('si borrar las guías sin conexión falla, sale y recarga igual', async () => {
+    await mount(member({ plan: 'premium' }))
+    const reload = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload })
+    beforeSignOut.mockResolvedValue(true)
+    forgetThisDevice.mockRejectedValueOnce(new DOMException('blocked', 'SecurityError'))
+    await act(async () => trigger()!.click())
+    const signOut = [...menu()!.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Cerrar sesión',
+    )!
+    await act(async () => signOut.click())
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
   it('arranca las guías sin conexión con Premium o con copias que borrar; gratis sin nada, no', async () => {
     startOffline.mockClear()
     await mount(member({ plan: 'premium' }))

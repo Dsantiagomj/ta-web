@@ -183,5 +183,9 @@ export async function switchOffline(on: boolean): Promise<void> {
 
 /** Al salir de la cuenta (o si la página ve que ya no hay sesión): no queda nada en el dispositivo. */
 export async function forgetThisDevice(): Promise<void> {
-  await forgetOffline(browserDeps())
+  try {
+    await forgetOffline(browserDeps())
+  } catch {
+    // Con el almacenamiento bloqueado no hay nada que borrar, o no se puede: nunca lanza.
+  }
 }
