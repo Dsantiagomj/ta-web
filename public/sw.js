@@ -45,9 +45,11 @@ function pageKey(origin, pathname) {
 }
 
 async function navigate(request, url) {
+  // La red primero: mirar las copias no retrasa una navegación con conexión.
+  const network = fetch(request)
+  network.catch(() => {})
   const pages = await caches.open(PAGES)
   const saved = await pages.match(pageKey(url.origin, url.pathname))
-  const network = fetch(request)
   if (!saved) {
     try {
       return await network
@@ -58,7 +60,6 @@ async function navigate(request, url) {
     }
   }
   // Con copia, una red que no contesta (mala señal) no deja la página en blanco.
-  network.catch(() => {})
   const late = new Promise((resolve) => setTimeout(() => resolve(null), SLOW_MS))
   try {
     const response = await Promise.race([network, late])

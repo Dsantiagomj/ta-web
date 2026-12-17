@@ -76,7 +76,12 @@ export async function saveCopy(
     if (!stored) {
       const fresh = await download(asset, deps)
       if (!fresh) return []
-      await assets.put(asset.url, fresh.clone())
+      try {
+        await assets.put(asset.url, fresh.clone())
+      } catch {
+        // Sin espacio (QuotaExceededError): la copia sigue sin este archivo.
+        return []
+      }
       stored = fresh
     }
     kept.add(asset.url)

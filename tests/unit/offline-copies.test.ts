@@ -127,6 +127,19 @@ describe('saveCopy', () => {
     expect(await store(PAGES_CACHE).match(`${ORIGIN}/un-hierro-particular`)).toBeDefined()
   })
 
+  it('sin espacio para un archivo (QuotaExceededError) la copia se guarda igual', async () => {
+    const { deps, store, caches } = setup(SITE)
+    const assets = await caches.open(ASSETS_CACHE)
+    assets.put = async (key: string) => {
+      if (key.startsWith(MEDIA)) throw new DOMException('full', 'QuotaExceededError')
+    }
+
+    const kept = await saveCopy('/un-hierro-particular', deps)
+
+    expect(await store(PAGES_CACHE).match(`${ORIGIN}/un-hierro-particular`)).toBeDefined()
+    expect(kept).not.toContain(`${MEDIA}/paso-1-800x600.webp`)
+  })
+
   it('si la página no llega (o no es HTML), falla y no guarda nada', async () => {
     const missing = setup({})
     await expect(saveCopy('/un-hierro-particular', missing.deps)).rejects.toThrow()
