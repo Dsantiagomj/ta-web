@@ -7,6 +7,10 @@ export const themePickerStrings = {
   title: 'Apariencia',
   mode: 'Modo',
   menu: 'Tema',
+  /** El menú de los temas de Premium, debajo de los gratis. */
+  premium: 'Premium',
+  /** La frase del candado de los temas de Premium, antes de «Ver Premium». */
+  premiumLock: 'Estos temas son de Premium.',
 }
 
 // El nombre de cada tema, en el nombre del botón y de la muestra para el lector de pantalla.

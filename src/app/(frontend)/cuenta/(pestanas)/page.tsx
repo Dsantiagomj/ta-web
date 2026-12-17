@@ -6,13 +6,7 @@ import { PROVIDERS, linkReturnError } from '@/components/members/perfil/perfil-r
 import { hasCharacter } from '@/lib/members/client/character'
 import { memberSocialProviders } from '@/lib/members/social'
 import { requireMember } from '@/lib/members/require-member'
-import {
-  DEFAULT_THEME,
-  MODE_COOKIE,
-  THEME_COOKIE,
-  isFreeTheme,
-  resolveModePreference,
-} from '@/lib/theme/theme'
+import { MODE_COOKIE, THEME_COOKIE, resolveModePreference, resolveTheme } from '@/lib/theme/theme'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,13 +20,14 @@ export default async function CuentaPage({
   const account = await requireMember('/cuenta')
   const { error } = await searchParams
   const configured = Object.keys(memberSocialProviders(process.env))
-  // El modo y el tema guardados en este dispositivo: los mismos que pinta el script del <head>.
+  // El modo y el tema guardados en este dispositivo: los que pinta la página. Un tema de Premium
+  // solo vale con Premium (ENT-4); sin él, la tarjeta parte de Amakna y lo muestra con candado.
   const jar = await cookies()
-  const savedTheme = jar.get(THEME_COOKIE)?.value
   const appearance = (
     <AppearanceCard
       initialMode={resolveModePreference(jar.get(MODE_COOKIE)?.value)}
-      initialTheme={isFreeTheme(savedTheme) ? savedTheme : DEFAULT_THEME}
+      initialTheme={resolveTheme(jar.get(THEME_COOKIE)?.value, { premium: account.premium })}
+      premium={account.premium}
     />
   )
   return (

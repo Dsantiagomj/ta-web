@@ -2,14 +2,16 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { seedGuide } from './seed/guides.ts'
 
-// Los temas (DESIGN.md, Themes): Amakna por defecto; Amakna, Torrente Arcano, Bonta, Brâkmar y
-// Ocre gratis, elegidos en «Apariencia» (el engranaje de la cabecera, que también lleva el
-// interruptor de modo) y guardados como el modo (cookie y localStorage).
+// Los temas (DESIGN.md, Themes): Amakna por defecto; Amakna y Torrente Arcano gratis, Bonta,
+// Brâkmar y Ocre de Premium (ENT-4). Se eligen en «Apariencia» (el engranaje de la cabecera, que
+// también lleva el interruptor de modo) y se guardan como el modo (cookie y localStorage). Un
+// tema de Premium solo se pinta con la pista `ta-premium=1`, que deja /api/me: este servidor
+// tiene las cuentas apagadas, así que las pruebas la ponen a mano.
 
 const url = `/${seedGuide.slug}`
-const NAMES = ['Amakna', 'Torrente Arcano', 'Bonta', 'Brâkmar', 'Ocre']
 // Bajo cada muestra el Arcano se ve corto; su nombre accesible es el completo.
-const VISIBLE = ['Amakna', 'Arcano', 'Bonta', 'Brâkmar', 'Ocre']
+const FREE_VISIBLE = ['Amakna', 'Arcano']
+const PREMIUM_VISIBLE = ['Bonta', 'Brâkmar', 'Ocre']
 
 async function open(page: Page) {
   await page.goto(url)
@@ -19,6 +21,13 @@ async function open(page: Page) {
 const picker = (page: Page) => page.getByRole('button', { name: /^Apariencia: / })
 const popover = (page: Page) => page.getByRole('dialog', { name: 'Apariencia' })
 const menu = (page: Page) => page.getByRole('menu', { name: 'Tema' })
+const premiumMenu = (page: Page) => page.getByRole('menu', { name: 'Premium' })
+const swatchesOf = (page: Page) => popover(page).locator('[role="menuitemradio"] [data-theme]')
+const premiumHint = (baseURL: string | undefined) => ({
+  name: 'ta-premium',
+  value: '1',
+  url: baseURL!,
+})
 const modeSwitch = (page: Page) => popover(page).getByRole('switch', { name: 'Modo claro' })
 
 // Las páginas se generan una vez y la CDN las guarda: el servidor no lee las cookies y pinta
@@ -46,21 +55,46 @@ test.describe('tema sin JavaScript', () => {
 })
 
 test.describe('tema desde la cookie', () => {
-  for (const theme of ['bonta', 'ocre'] as const) {
-    test(`la cookie con ${theme} lo pinta antes del primer pintado y el selector lo dice`, async ({
-      page,
-      context,
-      baseURL,
-    }) => {
-      await context.addCookies([{ name: 'ta-theme', value: theme, url: baseURL! }])
-      await page.goto(url)
-      await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
-      // El servidor pintó Amakna en el botón; la isla de la cabecera lo pone al día.
-      await expect(picker(page)).toHaveAccessibleName(
-        `Apariencia: ${NAMES[theme === 'bonta' ? 2 : 4]}, modo oscuro`,
-      )
-    })
-  }
+  test('la cookie con arcano lo pinta antes del primer pintado y el selector lo dice', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([{ name: 'ta-theme', value: 'arcano', url: baseURL! }])
+    await page.goto(url)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'arcano')
+    // El servidor pintó Amakna en el botón; la isla de la cabecera lo pone al día.
+    await expect(picker(page)).toHaveAccessibleName('Apariencia: Torrente Arcano, modo oscuro')
+  })
+
+  test('un tema de Premium sin la pista pinta Amakna y la cookie lo guarda', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([{ name: 'ta-theme', value: 'ocre', url: baseURL! }])
+    await open(page)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'amakna')
+    await expect(page.locator('html')).not.toHaveAttribute('data-premium', '')
+    await expect(picker(page)).toHaveAccessibleName('Apariencia: Amakna, modo oscuro')
+    const cookies = await context.cookies()
+    expect(cookies.find((cookie) => cookie.name === 'ta-theme')?.value).toBe('ocre')
+  })
+
+  test('con la pista de Premium, la cookie con bonta lo pinta y el selector lo dice', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: 'ta-theme', value: 'bonta', url: baseURL! },
+      premiumHint(baseURL),
+    ])
+    await page.goto(url)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'bonta')
+    await expect(page.locator('html')).toHaveAttribute('data-premium', '')
+    await expect(picker(page)).toHaveAccessibleName('Apariencia: Bonta, modo oscuro')
+  })
 
   test('la cookie del modo claro lo pinta y el interruptor la sigue', async ({
     page,
@@ -81,17 +115,17 @@ test.describe('tema antes del primer pintado', () => {
   test('sin cookie, el de localStorage, y reescribe la cookie', async ({ page, context }) => {
     await page.addInitScript(() => {
       try {
-        localStorage.setItem('ta-theme', 'brakmar')
+        localStorage.setItem('ta-theme', 'arcano')
       } catch (error) {
         throw new Error(`Sin localStorage en la prueba: ${String(error)}`)
       }
     })
     await page.goto(url)
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'brakmar')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'arcano')
     // El servidor pintó Amakna en el botón; la isla de la cabecera lo pone al día.
-    await expect(picker(page)).toHaveAccessibleName('Apariencia: Brâkmar, modo oscuro')
+    await expect(picker(page)).toHaveAccessibleName('Apariencia: Torrente Arcano, modo oscuro')
     const cookies = await context.cookies()
-    expect(cookies.find((cookie) => cookie.name === 'ta-theme')?.value).toBe('brakmar')
+    expect(cookies.find((cookie) => cookie.name === 'ta-theme')?.value).toBe('arcano')
   })
 })
 
@@ -190,7 +224,9 @@ test.describe('selector de tema', () => {
     await expect(modeSwitch(page)).toHaveAttribute('aria-checked', 'true')
   })
 
-  test('el menú ofrece los cinco temas gratis, con el actual marcado', async ({ page }) => {
+  test('«Tema» ofrece los gratis, con el actual marcado, y «Premium» los suyos con candado', async ({
+    page,
+  }) => {
     await open(page)
     await picker(page).click()
     // La lógica del menú llega con import() al primer clic.
@@ -198,8 +234,18 @@ test.describe('selector de tema', () => {
     await expect(popover(page)).toBeVisible()
     await expect(picker(page)).toHaveAttribute('aria-expanded', 'true')
     const items = menu(page).getByRole('menuitemradio')
-    await expect(items).toHaveText(VISIBLE)
-    await expect(items).toHaveCount(5)
+    await expect(items).toHaveText(FREE_VISIBLE)
+    const premium = premiumMenu(page).getByRole('menuitemradio')
+    await expect(premium).toHaveText(PREMIUM_VISIBLE)
+    for (const item of await premium.all()) {
+      await expect(item).toHaveAttribute('aria-disabled', 'true')
+      await expect(item).toHaveAccessibleDescription(/Estos temas son de Premium\./)
+    }
+    await expect(popover(page).locator('.tp-opt__lock')).toHaveCount(3)
+    await expect(popover(page).getByRole('link', { name: 'Ver Premium' })).toHaveAttribute(
+      'href',
+      '/premium',
+    )
     await expect(menu(page).getByRole('menuitemradio', { name: 'Torrente Arcano' })).toBeVisible()
     await expect(menu(page).getByRole('menuitemradio', { name: 'Amakna' })).toHaveAttribute(
       'aria-checked',
@@ -215,7 +261,7 @@ test.describe('selector de tema', () => {
     await picker(page).click()
     // La lógica del menú llega con import() al primer clic.
     await expect(menu(page)).toBeVisible()
-    const swatches = menu(page).locator('[data-theme]')
+    const swatches = swatchesOf(page)
     await expect(swatches).toHaveCount(5)
     const seen = new Set<string>()
     for (const swatch of await swatches.all()) {
@@ -244,7 +290,8 @@ test.describe('selector de tema', () => {
     await expect(arcano).toBeFocused()
     await page.keyboard.press('ArrowLeft')
     await page.keyboard.press('ArrowLeft')
-    await expect(menu(page).getByRole('menuitemradio', { name: 'Ocre' })).toBeFocused()
+    // Recorren los dos menús: antes de Amakna, la última de Premium.
+    await expect(premiumMenu(page).getByRole('menuitemradio', { name: 'Ocre' })).toBeFocused()
     await page.keyboard.press('Home')
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('Enter')
@@ -270,9 +317,43 @@ test.describe('selector de tema', () => {
     await picker(page).click()
     // La lógica del menú llega con import() al primer clic.
     await expect(menu(page)).toBeVisible()
-    await menu(page).getByRole('menuitemradio', { name: 'Bonta' }).click()
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'bonta')
+    await menu(page).getByRole('menuitemradio', { name: 'Torrente Arcano' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'arcano')
     await expect.poll(background).not.toBe(before)
+  })
+
+  test('sin Premium, un clic en un tema de Premium no lo pone ni lo guarda', async ({
+    page,
+    context,
+  }) => {
+    await open(page)
+    await picker(page).click()
+    await expect(premiumMenu(page)).toBeVisible()
+    // Playwright no hace clic en un elemento aria-disabled; el navegador sí lo entrega.
+    await premiumMenu(page).getByRole('menuitemradio', { name: 'Bonta' }).click({ force: true })
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'amakna')
+    const cookies = await context.cookies()
+    expect(cookies.find((cookie) => cookie.name === 'ta-theme')).toBeUndefined()
+  })
+
+  test('con la pista de Premium, sus temas se escogen y no hay candado', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([premiumHint(baseURL)])
+    await open(page)
+    await picker(page).click()
+    await expect(premiumMenu(page)).toBeVisible()
+    await expect(popover(page).locator('.tp-lock')).toBeHidden()
+    await expect(popover(page).locator('.tp-opt__lock').first()).toBeHidden()
+    const bonta = premiumMenu(page).getByRole('menuitemradio', { name: 'Bonta' })
+    await expect(bonta).toHaveAttribute('aria-disabled', 'false')
+    await bonta.click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'bonta')
+    await expect(bonta).toHaveAttribute('aria-checked', 'true')
+    const cookies = await context.cookies()
+    expect(cookies.find((cookie) => cookie.name === 'ta-theme')?.value).toBe('bonta')
   })
 
   test('la flecha abajo en el botón abre el menú en el tema actual', async ({ page }) => {
@@ -309,7 +390,11 @@ test.describe('selector de tema', () => {
     await page.keyboard.press('Tab')
     await expect(amakna).toBeFocused()
     await expect(popover(page)).toBeVisible()
-    // Más allá de la última (el foco sale del desplegable): se cierra.
+    // Después, «Ver Premium» del candado, también dentro.
+    await page.keyboard.press('Tab')
+    await expect(popover(page).getByRole('link', { name: 'Ver Premium' })).toBeFocused()
+    await expect(popover(page)).toBeVisible()
+    // Más allá del último (el foco sale del desplegable): se cierra.
     await page.keyboard.press('Tab')
     await expect(popover(page)).toBeHidden()
     await expect(picker(page)).toHaveAttribute('aria-expanded', 'false')
@@ -343,14 +428,14 @@ test.describe('selector de tema', () => {
     await picker(page).click()
     await expect(menu(page)).toBeVisible()
     const ring = (name: string) =>
-      menu(page)
+      popover(page)
         .getByRole('menuitemradio', { name })
         .locator('.tp-sw')
         .evaluate((el) => getComputedStyle(el).boxShadow)
     expect(await ring('Amakna')).not.toBe('none')
     expect(await ring('Bonta')).toBe('none')
     // El trozo del fondo de la página, abajo: no es el color de la barra.
-    const colors = await menu(page)
+    const colors = await premiumMenu(page)
       .getByRole('menuitemradio', { name: 'Bonta' })
       .locator('.tp-sw')
       .evaluate((el) => ({
@@ -367,7 +452,7 @@ test.describe('selector de tema', () => {
     await modeSwitch(page).click()
     await expect(page.locator('html')).toHaveAttribute('data-mode', 'light')
     await expect(menu(page)).toBeVisible()
-    for (const swatch of await menu(page).locator('[data-theme]').all()) {
+    for (const swatch of await swatchesOf(page).all()) {
       await expect(swatch).toHaveAttribute('data-mode', 'light')
     }
   })
@@ -389,12 +474,17 @@ test.describe('selector de tema en un móvil', () => {
     expect(box.x).toBeGreaterThanOrEqual(0)
     expect(box.x + box.width).toBeLessThanOrEqual(390)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
-    // Las cinco muestras caben en una fila y el interruptor, a su lado del nombre.
-    const tiles = await menu(page).getByRole('menuitemradio').all()
-    const rows = new Set(
-      await Promise.all(tiles.map(async (tile) => (await tile.boundingBox())!.y)),
-    )
-    expect(rows.size).toBe(1)
+    // Las muestras de cada menú caben en una fila y el interruptor, a su lado del nombre.
+    for (const tiles of [menu(page), premiumMenu(page)]) {
+      const rows = new Set(
+        await Promise.all(
+          (await tiles.getByRole('menuitemradio').all()).map(
+            async (tile) => (await tile.boundingBox())!.y,
+          ),
+        ),
+      )
+      expect(rows.size).toBe(1)
+    }
     await expect(modeSwitch(page)).toBeVisible()
   })
 })
@@ -426,7 +516,7 @@ test.describe('color de la barra del navegador', () => {
     await context.close()
   })
 
-  test('con las cookies de Bonta claro, la página la pone al día', async ({
+  test('con las cookies de Bonta claro (y Premium), la página la pone al día', async ({
     page,
     context,
     baseURL,
@@ -434,6 +524,7 @@ test.describe('color de la barra del navegador', () => {
     await context.addCookies([
       { name: 'ta-theme', value: 'bonta', url: baseURL! },
       { name: 'ta-mode', value: 'light', url: baseURL! },
+      premiumHint(baseURL),
     ])
     await open(page)
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(

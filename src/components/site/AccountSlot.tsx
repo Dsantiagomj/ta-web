@@ -18,6 +18,7 @@ import type { Member } from './AccountButton'
 // - Beta (`beta`): no se pinta nada. Visitantes y buscadores no ven ninguna entrada; quien ya
 //   tiene sesión ve su botón en cuanto llega la respuesta.
 type Shown = { Button: ComponentType<{ member: Member }>; member: Member }
+type Me = { signedIn?: unknown; premium?: unknown }
 
 export function AccountSlot({ mode }: { mode: 'beta' | 'on' }) {
   const [shown, setShown] = useState<Shown | null>(null)
@@ -25,18 +26,25 @@ export function AccountSlot({ mode }: { mode: 'beta' | 'on' }) {
   // Sincroniza con el servidor, fuera de React: pide /api/me al montar y, solo con sesión, el
   // trozo del botón. /cuenta avisa con ACCOUNT_CHANGED_EVENT cuando cambia la imagen o el
   // personaje, y entonces se vuelve a pedir. Con anuncios, la primera vez usa la petición que ya
-  // empezó su script en el <head> (src/lib/site/shared-me.ts).
+  // empezó su script en el <head> (src/lib/site/shared-me.ts). Cada respuesta deja también el
+  // tema que corresponde al derecho (los temas de Premium); si falla, no se sabe y no se toca.
+  // Va con import(): la guía no carga ese código hasta que hay respuesta (presupuesto de JS).
   useEffect(() => {
     let alive = true
     const load = () =>
       (
-        (takeSharedMe() as Promise<{ signedIn?: unknown } | null> | null) ??
+        (takeSharedMe() as Promise<Me | null> | null) ??
         fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' }).then(
-          (response): Promise<{ signedIn?: unknown } | null> =>
-            response.ok ? response.json() : Promise.resolve(null),
+          (response): Promise<Me | null> => (response.ok ? response.json() : Promise.resolve(null)),
         )
       )
         .then(async (data) => {
+          if (typeof data?.signedIn === 'boolean') {
+            const premium = data.premium === true
+            void import('@/lib/theme/theme-entitlement').then((theme) =>
+              theme.applyThemeEntitlement(premium),
+            )
+          }
           if (!alive || data?.signedIn !== true) return
           const loaded = await import('./AccountButton')
           if (alive && loaded.isMember(data)) {

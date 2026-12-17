@@ -221,7 +221,7 @@ function legacyResponse(request: NextRequest): NextResponse | null {
     return NextResponse.redirect(new URL(rule.to, origin), rule.status)
   }
   const mode = resolveMode(request.cookies.get(MODE_COOKIE)?.value)
-  // El tema del visitante si es uno gratis; si no, Amakna.
+  // El tema del visitante si es uno gratis; si no, Amakna: el 410 no sabe si es Premium.
   const saved = request.cookies.get(THEME_COOKIE)?.value
   const theme = isFreeTheme(saved) ? saved : 'amakna'
   return new NextResponse(gonePage(mode, theme), {

@@ -145,7 +145,7 @@ const rows = (devices: number): Row[] => [
   },
   {
     name: 'Temas Premium',
-    hint: 'Más colores para la web, además de los temas gratis.',
+    hint: 'Bonta, Brâkmar y Ocre para la web, además de Amakna y Arcano.',
     free: '—',
   },
 ]

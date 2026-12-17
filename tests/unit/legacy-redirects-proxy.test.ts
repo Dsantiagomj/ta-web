@@ -136,16 +136,18 @@ describe('los colores del 410', () => {
   it('sigue el modo y el tema del visitante', async () => {
     const response = await proxy(
       new NextRequest('http://localhost:3000/cart', {
-        headers: { cookie: 'ta-mode=light; ta-theme=bonta' },
+        headers: { cookie: 'ta-mode=light; ta-theme=arcano' },
       }),
     )
-    return response.text().then((html) => expect(html).toBe(gonePage('light', 'bonta')))
+    return response.text().then((html) => expect(html).toBe(gonePage('light', 'arcano')))
   })
 
-  it('el Ocre, gratis, pinta el Ocre como el resto del sitio', async () => {
+  it('un tema de Premium pinta Amakna: el 410 no sabe si quien mira es Premium', async () => {
     const response = await proxy(
-      new NextRequest('http://localhost:3000/cart', { headers: { cookie: 'ta-theme=ocre' } }),
+      new NextRequest('http://localhost:3000/cart', {
+        headers: { cookie: 'ta-theme=ocre; ta-premium=1' },
+      }),
     )
-    return response.text().then((html) => expect(html).toBe(gonePage('dark', 'ocre')))
+    return response.text().then((html) => expect(html).toBe(gonePage('dark', 'amakna')))
   })
 })

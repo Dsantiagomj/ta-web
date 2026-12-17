@@ -3,10 +3,19 @@
 import { useId } from 'react'
 
 import { Emblem } from '@/components/brand/Emblem'
+import { PremiumLock } from '@/components/members/premium/PremiumLock'
+import { LockIcon } from '@/components/members/row-icons'
 import { StaticImg } from '@/components/site/StaticImg'
-import { themeNames, themeShortNames } from '@/components/theme-picker/strings'
+import { themeNames, themePickerStrings, themeShortNames } from '@/components/theme-picker/strings'
 import { useAppearance } from '@/components/theme-picker/use-appearance'
-import { FREE_THEMES, type FreeTheme, type Mode, type ModePreference } from '@/lib/theme/theme'
+import {
+  FREE_THEMES,
+  PREMIUM_THEMES,
+  isPremiumTheme,
+  type Mode,
+  type ModePreference,
+  type Theme,
+} from '@/lib/theme/theme'
 
 import { appearanceStrings as s } from './appearance-strings'
 
@@ -17,21 +26,28 @@ const SHOTS: Record<Mode, string> = {
 
 const MODE_OPTIONS = ['light', 'dark', 'system'] as const satisfies readonly ModePreference[]
 
+// En el orden del selector de la cabecera: los gratis y después los de Premium.
+const THEME_OPTIONS = [...FREE_THEMES, ...PREMIUM_THEMES] as const satisfies readonly Theme[]
+
 function Shot({ mode }: { mode: Mode }) {
   return <StaticImg src={SHOTS[mode]} width={560} height={350} loading="lazy" />
 }
 
 export type AppearanceCardProps = {
   initialMode: ModePreference
-  initialTheme: FreeTheme
+  /** El tema que pinta la página: sin Premium, nunca uno de Premium (`resolveTheme`). */
+  initialTheme: Theme
+  /** Con Premium se escogen Bonta, Brâkmar y Ocre; sin él salen con el candado (ENT-4). */
+  premium: boolean
 }
 
 /**
  * Apariencia (S7): el modo con una miniatura del inicio en claro, en oscuro y partida en dos
  * para «Sistema», y los temas con el emblema de Torrente Arcano, como en «Apariencia» de la
- * cabecera. Se guardan en este dispositivo (cookies), igual que allí.
+ * cabecera. Se guardan en este dispositivo (cookies), igual que allí. Los temas de Premium se
+ * ven siempre, para saber cómo son; sin Premium no se pueden escoger y el candado lo dice.
  */
-export function AppearanceCard({ initialMode, initialTheme }: AppearanceCardProps) {
+export function AppearanceCard({ initialMode, initialTheme, premium }: AppearanceCardProps) {
   const id = useId()
   const { mode, theme, shown, pickMode, pickTheme } = useAppearance(initialMode, initialTheme)
 
@@ -78,25 +94,40 @@ export function AppearanceCard({ initialMode, initialTheme }: AppearanceCardProp
       <fieldset className="mb-fieldset" aria-describedby={`${id}-theme-hint`}>
         <legend className="mb-label">{s.themeLegend}</legend>
         <div className="mb-themes">
-          {FREE_THEMES.map((option) => (
-            <label key={option} className="mb-theme">
-              <input
-                type="radio"
-                name={`${id}-theme`}
-                value={option}
-                checked={theme === option}
-                aria-label={themeNames[option]}
-                onChange={() => pickTheme(option)}
-              />
-              <span className="tp-sw" data-theme={option} data-mode={shown} aria-hidden="true">
-                <Emblem size={20} />
-              </span>
-              <span className="mb-theme__name" aria-hidden="true">
-                {themeShortNames[option]}
-              </span>
-            </label>
-          ))}
+          {THEME_OPTIONS.map((option) => {
+            const locked = !premium && isPremiumTheme(option)
+            return (
+              <label key={option} className={locked ? 'mb-theme mb-theme--locked' : 'mb-theme'}>
+                <input
+                  type="radio"
+                  name={`${id}-theme`}
+                  value={option}
+                  checked={theme === option}
+                  disabled={locked}
+                  aria-label={themeNames[option]}
+                  aria-describedby={locked ? `${id}-theme-lock` : undefined}
+                  onChange={() => pickTheme(option)}
+                />
+                <span className="tp-sw" data-theme={option} data-mode={shown} aria-hidden="true">
+                  <Emblem size={20} />
+                </span>
+                {locked && (
+                  <span className="mb-theme__lock" aria-hidden="true">
+                    <LockIcon />
+                  </span>
+                )}
+                <span className="mb-theme__name" aria-hidden="true">
+                  {themeShortNames[option]}
+                </span>
+              </label>
+            )
+          })}
         </div>
+        {!premium && (
+          <div className="mb-theme-lock" id={`${id}-theme-lock`}>
+            <PremiumLock>{themePickerStrings.premiumLock}</PremiumLock>
+          </div>
+        )}
         <p className="mb-field__hint" id={`${id}-theme-hint`}>
           {s.themeHint}
         </p>

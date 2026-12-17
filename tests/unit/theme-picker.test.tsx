@@ -38,7 +38,7 @@ describe('ThemePicker (Apariencia)', () => {
     expect(html.indexOf('class="mode-switch"')).toBeGreaterThan(html.indexOf('class="tp-pop"'))
   })
 
-  it('ofrece los cinco temas gratis en orden, con el actual marcado', () => {
+  it('ofrece los temas en orden, con el actual marcado: los gratis y debajo los de Premium', () => {
     const html = markup('bonta')
     const items = [...html.matchAll(/role="menuitemradio"[^>]*aria-checked="(true|false)"/g)]
     expect(items.map(([, checked]) => checked)).toEqual([
@@ -56,6 +56,41 @@ describe('ThemePicker (Apariencia)', () => {
     ].map(([, n]) => n)
     expect(names).toEqual(['Amakna', 'Arcano', 'Bonta', 'Brâkmar', 'Ocre'])
     expect(html).toContain('data-theme="ocre"')
+  })
+
+  it('dos menús: «Tema» con Amakna y Arcano, «Premium» con Bonta, Brâkmar y Ocre', () => {
+    const html = markup('amakna')
+    const menus = [...html.matchAll(/role="menu" aria-labelledby="([^"]+)"/g)].map((m) => m[1])
+    expect(menus).toHaveLength(2)
+    const label = (id: string) => new RegExp(`id="${id}"[^>]*>([^<]+)<`).exec(html)?.[1]
+    expect(menus.map(label)).toEqual(['Tema', 'Premium'])
+    const [free, premium] = html.split(`aria-labelledby="${menus[1]}"`)
+    expect([...free.matchAll(/data-set-theme="(\w+)"/g)].map((m) => m[1])).toEqual([
+      'amakna',
+      'arcano',
+    ])
+    expect([...premium.matchAll(/data-set-theme="(\w+)"/g)].map((m) => m[1])).toEqual([
+      'bonta',
+      'brakmar',
+      'ocre',
+    ])
+  })
+
+  it('los de Premium llegan bloqueados, con el candado y una frase, nunca el color solo', () => {
+    const html = markup('amakna')
+    for (const theme of ['bonta', 'brakmar', 'ocre']) {
+      expect(html).toMatch(new RegExp(`aria-disabled="true"[^>]*data-set-theme="${theme}"`))
+    }
+    for (const theme of ['amakna', 'arcano']) {
+      expect(html).not.toMatch(new RegExp(`aria-disabled="true"[^>]*data-set-theme="${theme}"`))
+    }
+    expect(html).toMatch(
+      /class="tp-lock"[^>]*>.*Estos temas son de Premium\..*href="\/premium"[^>]*>Ver Premium</,
+    )
+    // La frase describe cada muestra bloqueada.
+    const lockId = /class="tp-lock" id="([^"]+)"/.exec(html)?.[1]
+    expect(lockId).toBeTruthy()
+    expect(html.match(new RegExp(`aria-describedby="${lockId}"`, 'g'))).toHaveLength(3)
   })
 
   it('«Arcano» se ve corto pero su nombre accesible es el completo', () => {

@@ -163,4 +163,70 @@ describe('AccountSlot', () => {
     expect(trigger()).toBeNull()
     expect(signIn()).not.toBeNull()
   })
+
+  describe('los temas de Premium (Bonta, Brâkmar y Ocre)', () => {
+    const html = document.documentElement
+    const cookie = (name: string) =>
+      new RegExp(`(?:^|; )${name}=([^;]*)`).exec(document.cookie)?.[1]
+    const clearCookies = () => {
+      for (const name of ['ta-theme', 'ta-premium']) document.cookie = `${name}=; Path=/; Max-Age=0`
+    }
+
+    beforeEach(() => {
+      clearCookies()
+      html.setAttribute('data-theme', 'amakna')
+      html.removeAttribute('data-premium')
+    })
+    afterEach(() => {
+      clearCookies()
+      html.setAttribute('data-theme', 'amakna')
+      html.removeAttribute('data-premium')
+    })
+
+    it('un miembro Premium ve el tema que eligió, y queda la pista para el <head>', async () => {
+      document.cookie = 'ta-theme=bonta; Path=/'
+      await mount('on', () => json(member({ premium: true, plan: 'premium' })))
+      expect(html.getAttribute('data-theme')).toBe('bonta')
+      expect(html.hasAttribute('data-premium')).toBe(true)
+      expect(cookie('ta-premium')).toBe('1')
+    })
+
+    it('sin Premium se quita el tema de Premium y la pista, pero la elección se guarda', async () => {
+      // Lo que dejó el script del <head> con una pista vieja (o escrita a mano).
+      document.cookie = 'ta-theme=ocre; Path=/'
+      document.cookie = 'ta-premium=1; Path=/'
+      html.setAttribute('data-theme', 'ocre')
+      html.setAttribute('data-premium', '')
+      await mount('on', () => json(member({ premium: false, plan: 'lapsed' })))
+      expect(html.getAttribute('data-theme')).toBe('amakna')
+      expect(html.hasAttribute('data-premium')).toBe(false)
+      expect(cookie('ta-premium')).toBeUndefined()
+      expect(cookie('ta-theme')).toBe('ocre')
+    })
+
+    it('sin sesión tampoco hay tema de Premium', async () => {
+      document.cookie = 'ta-theme=brakmar; Path=/'
+      document.cookie = 'ta-premium=1; Path=/'
+      html.setAttribute('data-theme', 'brakmar')
+      await mount('on', () => json({ signedIn: false }))
+      expect(html.getAttribute('data-theme')).toBe('amakna')
+      expect(cookie('ta-premium')).toBeUndefined()
+    })
+
+    it('un tema gratis no cambia, se tenga Premium o no', async () => {
+      document.cookie = 'ta-theme=arcano; Path=/'
+      html.setAttribute('data-theme', 'arcano')
+      await mount('on', () => json(member()))
+      expect(html.getAttribute('data-theme')).toBe('arcano')
+    })
+
+    it('si /api/me falla no se sabe nada: no toca el tema ni la pista', async () => {
+      document.cookie = 'ta-theme=bonta; Path=/'
+      document.cookie = 'ta-premium=1; Path=/'
+      html.setAttribute('data-theme', 'bonta')
+      await mount('on', () => json({}, 500))
+      expect(html.getAttribute('data-theme')).toBe('bonta')
+      expect(cookie('ta-premium')).toBe('1')
+    })
+  })
 })

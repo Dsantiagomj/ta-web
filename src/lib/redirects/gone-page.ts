@@ -44,48 +44,6 @@ export const GONE_COLORS: Record<`${FreeTheme}-${Mode}`, GoneColors> = {
     btn: '#0a6a85',
     btnInk: '#ffffff',
   },
-  'bonta-dark': {
-    bg: '#0e1320',
-    ink: '#eef3fc',
-    ink2: '#c4cde0',
-    btn: '#8fb8ff',
-    btnInk: '#0a1730',
-  },
-  'bonta-light': {
-    bg: '#f2f5fb',
-    ink: '#111a2c',
-    ink2: '#33415c',
-    btn: '#1f4fa8',
-    btnInk: '#ffffff',
-  },
-  'brakmar-dark': {
-    bg: '#150d0c',
-    ink: '#f8eeec',
-    ink2: '#dac5c1',
-    btn: '#ff6a52',
-    btnInk: '#2a0703',
-  },
-  'brakmar-light': {
-    bg: '#f8f1ee',
-    ink: '#22120f',
-    ink2: '#4b2c27',
-    btn: '#b3261c',
-    btnInk: '#ffffff',
-  },
-  'ocre-dark': {
-    bg: '#14100a',
-    ink: '#f7efe0',
-    ink2: '#d9c9a8',
-    btn: '#ffb534',
-    btnInk: '#2a1a00',
-  },
-  'ocre-light': {
-    bg: '#f8f1e2',
-    ink: '#23190a',
-    ink2: '#4a3a1f',
-    btn: '#8a5300',
-    btnInk: '#ffffff',
-  },
 }
 
 /**

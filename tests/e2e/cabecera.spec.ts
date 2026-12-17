@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-import { FREE_THEMES, MODES } from '../../src/lib/theme/theme.ts'
+import { MODES, THEMES } from '../../src/lib/theme/theme.ts'
 import { computedContrast } from './colors.ts'
 import { seedAchievement } from './seed/achievements.ts'
 import { seedChecklists } from './seed/checklists.ts'
@@ -625,7 +625,7 @@ for (const width of [
 }
 
 test.describe('los controles de la cabecera', () => {
-  for (const theme of FREE_THEMES) {
+  for (const theme of THEMES) {
     for (const mode of MODES) {
       test(`el engranaje y el interruptor de modo se ven sobre la barra (3:1) en ${theme} ${mode}`, async ({
         page,
@@ -634,6 +634,8 @@ test.describe('los controles de la cabecera', () => {
       }) => {
         await context.addCookies([
           { name: 'ta-theme', value: theme, url: baseURL! },
+          // Los de Premium se pintan con la pista (theme-entitlement.ts).
+          { name: 'ta-premium', value: '1', url: baseURL! },
           { name: 'ta-mode', value: mode, url: baseURL! },
         ])
         await page.goto(url)
