@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import { eq } from '@payloadcms/db-postgres/drizzle'
+import { eq, sql } from '@payloadcms/db-postgres/drizzle'
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -20,8 +20,10 @@ vi.mock('@sentry/nextjs', async (original) => ({
 
 vi.mock('@/lib/members/closed-sessions', async (original) => ({
   ...(await original<typeof import('@/lib/members/closed-sessions')>()),
-  recordClosedSessions: vi.fn(async () => {
-    throw new Error('no se pudo apuntar el cierre')
+  // Un error de Postgres de verdad: deja abortada la transacción en la que corre, que es lo que
+  // el savepoint tiene que contener para que el borrado del recorte se confirme.
+  recordClosedSessions: vi.fn(async (db: { execute: (query: unknown) => Promise<unknown> }) => {
+    await db.execute(sql`select 1 / 0`)
   }),
 }))
 
@@ -74,7 +76,10 @@ describe('apuntar el cierre falla (LOCK-4)', () => {
       .where(eq(memberSession.userId, id))
     expect(left).toEqual([{ id: current }])
     expect(captureException).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'no se pudo apuntar el cierre' }),
+      // Drizzle envuelve el error de Postgres: la división por cero va en `cause`.
+      expect.objectContaining({
+        cause: expect.objectContaining({ message: expect.stringContaining('division by zero') }),
+      }),
       { tags: { operation: 'closed-session-record' } },
     )
   })
