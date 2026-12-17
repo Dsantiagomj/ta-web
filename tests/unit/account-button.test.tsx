@@ -16,6 +16,11 @@ vi.mock('@/lib/progress-sync/signout', () => ({ beforeSignOut }))
 const startOffline = vi.hoisted(() => vi.fn())
 const forgetThisDevice = vi.hoisted(() => vi.fn(async () => {}))
 vi.mock('@/lib/offline/start', () => ({ startOffline, forgetThisDevice }))
+// «Guardar» en la cabecera de la guía: su trozo baja solo si la página tiene el hueco.
+const SaveGuidePortal = vi.hoisted(() =>
+  vi.fn(({ plan }: { slot: HTMLElement; plan: unknown }) => <i data-save-portal={String(plan)} />),
+)
+vi.mock('@/components/offline/SaveGuide', () => ({ SaveGuidePortal }))
 // `next/link` como en el navegador: cancela el clic y navega dentro de la app (push), sin
 // recargar el documento. Así se ve qué enlaces del menú navegan con el documento entero.
 const push = vi.hoisted(() => vi.fn())
@@ -97,6 +102,22 @@ describe('AccountButton', () => {
     expect(host.querySelector('a[href="/entrar"]')).toBeNull()
   })
 
+  it('en una guía (con el hueco de «Guardar») pinta el botón con el plan; fuera de ella no lo baja', async () => {
+    await mount(member())
+    await act(async () => {})
+    expect(SaveGuidePortal).not.toHaveBeenCalled()
+    await act(async () => root.unmount())
+
+    const slot = document.createElement('span')
+    slot.dataset.saveGuide = '7'
+    document.body.append(slot)
+    await mount(member({ plan: 'premium' }))
+    await act(async () => {})
+    expect(SaveGuidePortal).toHaveBeenCalled()
+    expect(SaveGuidePortal.mock.lastCall![0]).toMatchObject({ slot, plan: 'premium' })
+    expect(host.querySelector('[data-save-portal="premium"]')).not.toBeNull()
+  })
+
   it('al montarse arranca la sincronización del progreso con la cuenta que recibe', async () => {
     const account = member({ profiles: [{ id: 'p1', isDefault: true }] })
     await mount(account)
@@ -122,6 +143,7 @@ describe('AccountButton', () => {
     expect(open.textContent).not.toContain('mariana@ejemplo.test')
     expect(links()).toEqual([
       ['Cuenta gratisVer Premium', '/cuenta/suscripcion'],
+      ['Guías guardadas', '/guardadas'],
       ['Mi cuenta', '/cuenta'],
     ])
 
@@ -139,6 +161,7 @@ describe('AccountButton', () => {
     expect(links()).toEqual([
       ['Crea tu personajeTu progreso se guarda con él.', '/cuenta/bienvenida'],
       ['Cuenta gratisVer Premium', '/cuenta/suscripcion'],
+      ['Guías guardadas', '/guardadas'],
       ['Mi cuenta', '/cuenta'],
     ])
   })
@@ -159,7 +182,7 @@ describe('AccountButton', () => {
       })
     }
     window.removeEventListener('click', spy)
-    expect(prevented).toEqual([false, false, false])
+    expect(prevented).toEqual([false, false, false, false])
     expect(push).not.toHaveBeenCalled()
   })
 
@@ -205,14 +228,19 @@ describe('AccountButton', () => {
     }
   })
 
-  it('del aspecto solo el modo: los temas siguen en Mi cuenta, y las filas son el plan, Mi cuenta y Cerrar sesión', async () => {
+  it('del aspecto solo el modo: los temas siguen en Mi cuenta, y las filas son el plan, las guías guardadas, Mi cuenta y Cerrar sesión', async () => {
     await mount(member({ profiles: [kiwi] }))
     await act(async () => trigger()!.click())
     expect(menu()!.textContent).not.toContain('Apariencia')
     expect(menu()!.querySelector('input[type="radio"]')).toBeNull()
     expect(menu()!.querySelectorAll('[role="switch"]')).toHaveLength(1)
     const rows = [...menu()!.querySelectorAll('.acct-menu__row')].map((row) => row.textContent)
-    expect(rows).toEqual(['Cuenta gratisVer Premium', 'Mi cuenta', 'Cerrar sesión'])
+    expect(rows).toEqual([
+      'Cuenta gratisVer Premium',
+      'Guías guardadas',
+      'Mi cuenta',
+      'Cerrar sesión',
+    ])
   })
 
   it('el interruptor de huevos cambia el modo de la página y el nombre lo sigue', async () => {

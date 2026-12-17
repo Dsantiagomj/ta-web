@@ -224,6 +224,14 @@ function Avatar({ src, size, ring }: { src: string | null; size: 'sm' | 'lg'; ri
   )
 }
 
+/**
+ * Borra las copias sin conexión de este dispositivo (PREM-14). AccountSlot lo pide sin sesión si
+ * quedaron copias: así reutiliza este trozo en lugar de sumar otro import() a todas las páginas.
+ */
+export function forgetOfflineCopies(): Promise<void> {
+  return import('@/lib/offline/start').then((m) => m.forgetThisDevice()).catch(() => {})
+}
+
 export function AccountButton({ member }: { member: Member }) {
   const [open, setOpen] = useState(false)
   const [signOutFailed, setSignOutFailed] = useState(false)
@@ -238,6 +246,9 @@ export function AccountButton({ member }: { member: Member }) {
   )
   const [notice, setNotice] = useState<string | null>(null)
   const [switching, setSwitching] = useState(false)
+  // «Guardar» en la cabecera de la guía (PREM-14): su trozo baja solo si la página tiene el hueco.
+  // Se busca otra vez en cada ruta (`pathname`): con `next/link` la cabecera no se vuelve a montar.
+  const [save, setSave] = useState<{ path: string; node: ReactNode } | null>(null)
   const box = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const menuId = useId()
@@ -299,6 +310,21 @@ export function AccountButton({ member }: { member: Member }) {
     const timer = setTimeout(() => setNotice(null), NOTICE_MS)
     return () => clearTimeout(timer)
   }, [notice])
+
+  // Sincroniza con el DOM de la página: busca el hueco «Guardar» que pinta QuestHeader y baja su trozo.
+  useEffect(() => {
+    const slot = document.querySelector<HTMLElement>('[data-save-guide]')
+    if (!slot) return
+    let alive = true
+    void import('@/components/offline/SaveGuide').then((m) => {
+      if (alive) {
+        setSave({ path: pathname, node: <m.SaveGuidePortal slot={slot} plan={member.plan} /> })
+      }
+    })
+    return () => {
+      alive = false
+    }
+  }, [pathname, member.plan])
 
   // Abierto, un clic fuera lo cierra y Escape lo cierra devolviendo el foco al botón.
   useEffect(() => {
@@ -385,7 +411,7 @@ export function AccountButton({ member }: { member: Member }) {
     if (!ready) return setSignOutFailed(true)
     // Las copias sin conexión son de la cuenta: no se quedan en el dispositivo (PREM-14). Si
     // borrarlas falla (el almacenamiento bloqueado), se sale igual.
-    await import('@/lib/offline/start').then((m) => m.forgetThisDevice()).catch(() => {})
+    await forgetOfflineCopies()
     try {
       await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'same-origin' })
     } finally {
@@ -473,6 +499,14 @@ export function AccountButton({ member }: { member: Member }) {
             {!isPremium(member) && <span className="acct-menu__more">{s.plan.offer}</span>}
           </a>
           <ModeRow />
+          {/* Navegación completa, como «Mi cuenta». */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a className="acct-menu__row" href="/guardadas">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M7 3.5h10a1 1 0 0 1 1 1v16l-6-4-6 4v-16a1 1 0 0 1 1-1z" />
+            </svg>
+            {s.savedGuides}
+          </a>
           {/* Navegación completa a propósito: ver «Crea tu personaje». */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a className="acct-menu__row" href="/cuenta">
@@ -510,6 +544,7 @@ export function AccountButton({ member }: { member: Member }) {
           {notice}
         </p>
       )}
+      {save?.path === pathname && save.node}
     </div>
   )
 }

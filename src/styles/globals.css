@@ -167,6 +167,39 @@ html:active-view-transition-type(pagina)::view-transition-new(root) {
   }
 }
 
+/* El aviso corto abajo al centro («Copiado», «Guardada»…): lo usan las guías y las guías
+   guardadas, en cualquier página. */
+.toast {
+  position: fixed;
+  left: 50%;
+  /* Por encima del anuncio fijo de abajo, si lo hay (--ads-bottom, src/lib/ads/ads.ts). */
+  bottom: calc(1.5rem + var(--ads-bottom, 0px));
+  z-index: var(--z-toast);
+  padding: 0.625rem 1.125rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-raised);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-float);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  opacity: 0;
+  transform: translate(-50%, 0.5rem);
+  pointer-events: none;
+  transition:
+    opacity var(--duration-base) var(--ease-in),
+    transform var(--duration-base) var(--ease-in);
+}
+
+.toast:empty {
+  padding: 0;
+}
+
+.toast[data-visible] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition-timing-function: var(--ease-out);
+}
+
 /* Al imprimir (DESIGN.md, Print): la guía en claro sobre papel blanco, sea cual sea el tema o
    el modo de la pantalla. Los tokens claros de Amakna, el tema por defecto, con el fondo y las
    superficies en blanco (tests/unit/print-css.test.ts), y fuera lo que solo sirve en pantalla:

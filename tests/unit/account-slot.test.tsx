@@ -37,7 +37,7 @@ vi.mock('@/components/site/AccountButton', async (importOriginal) => {
 
 // PREM-14: sin sesión, las copias sin conexión que quedaran en el dispositivo se borran.
 const forgetThisDevice = vi.hoisted(() => vi.fn(async () => {}))
-vi.mock('@/lib/offline/start', () => ({ forgetThisDevice }))
+vi.mock('@/lib/offline/start', () => ({ forgetThisDevice, startOffline: vi.fn() }))
 
 let root: Root
 let host: HTMLElement
@@ -81,27 +81,6 @@ describe('AccountSlot', () => {
     expect(OFFLINE_KEY_COPY).toBe(OFFLINE_KEY)
   })
 
-  it('sin sesión borra las copias sin conexión que quedaran; con un fallo de red, no', async () => {
-    forgetThisDevice.mockClear()
-    localStorage.setItem('ta-web:offline', '{"on":true,"guides":{}}')
-    try {
-      await mount('on', () => Promise.reject(new TypeError('Failed to fetch')))
-      await act(async () => root.unmount())
-      await mount('on', () => json({}, 500))
-      await act(async () => root.unmount())
-      expect(forgetThisDevice).not.toHaveBeenCalled()
-
-      await mount('on', () => json({ signedIn: false }))
-      await vi.waitFor(() => expect(forgetThisDevice).toHaveBeenCalledTimes(1))
-    } finally {
-      localStorage.removeItem('ta-web:offline')
-    }
-    forgetThisDevice.mockClear()
-    await act(async () => root.unmount())
-    await mount('on', () => json({ signedIn: false }))
-    expect(forgetThisDevice).not.toHaveBeenCalled()
-  })
-
   it('pide /api/me una vez, sin caché y con sus cookies', async () => {
     const fetch = await mount('on', () => json({ signedIn: false }))
     expect(fetch).toHaveBeenCalledTimes(1)
@@ -133,7 +112,7 @@ describe('AccountSlot', () => {
   it('con sesión baja el botón con la cuenta, sin pedir /api/me otra vez', async () => {
     const fetch = await mount('on', () => json(member()))
     // Con toda la suite en marcha la importación del botón puede tardar más que la espera fija.
-    await act(async () => vi.waitFor(() => expect(trigger()).not.toBeNull()))
+    await act(async () => vi.waitFor(() => expect(trigger()).not.toBeNull(), { timeout: 5000 }))
     expect(loaded.count).toBe(1)
     // El botón también sincroniza el progreso con `fetch`: solo cuentan las de /api/me.
     expect(fetch.mock.calls.filter((call) => (call as unknown[])[0] === '/api/me')).toHaveLength(1)
@@ -260,5 +239,30 @@ describe('AccountSlot', () => {
       expect(html.getAttribute('data-theme')).toBe('bonta')
       expect(cookie('ta-premium')).toBe('1')
     })
+  })
+
+  // Al final: baja el trozo del botón, y las pruebas de arriba cuentan su primera importación.
+  it('sin sesión borra las copias sin conexión que quedaran; con un fallo de red, no', async () => {
+    forgetThisDevice.mockClear()
+    localStorage.setItem('ta-web:offline', '{"on":true,"guides":{}}')
+    try {
+      await mount('on', () => Promise.reject(new TypeError('Failed to fetch')))
+      await act(async () => root.unmount())
+      await mount('on', () => json({}, 500))
+      await act(async () => root.unmount())
+      expect(forgetThisDevice).not.toHaveBeenCalled()
+
+      await mount('on', () => json({ signedIn: false }))
+      await vi.waitFor(() => expect(forgetThisDevice).toHaveBeenCalledTimes(1))
+      // El trozo del botón sirve para borrarlas; el botón no se pinta.
+      expect(trigger()).toBeNull()
+      expect(signIn()).not.toBeNull()
+    } finally {
+      localStorage.removeItem('ta-web:offline')
+    }
+    forgetThisDevice.mockClear()
+    await act(async () => root.unmount())
+    await mount('on', () => json({ signedIn: false }))
+    expect(forgetThisDevice).not.toHaveBeenCalled()
   })
 })

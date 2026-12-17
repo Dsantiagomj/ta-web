@@ -1,0 +1,119 @@
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { Client } from 'pg'
+
+import { E2E_DATABASE_URL } from '../../src/lib/db/dev-database.ts'
+
+import { signedInBrowser } from './fixtures/cuentas-personaje'
+import { seedGuide } from './seed/guides'
+
+// PREM-14 (DESIGN.md, Saved guides): un miembro Premium guarda una guía, la lee sin red con la
+// franja «Sin conexión», ve /sin-conexion en una página que no guardó, y al salir no queda
+// nada en el dispositivo. El caché nunca guarda respuestas de la cuenta (/api, /cuenta).
+
+const guidePath = `/${seedGuide.slug}`
+
+/** Premium por una concesión manual, escrita en la base de las pruebas. */
+async function grantPremium(email: string): Promise<void> {
+  const client = new Client({
+    connectionString: process.env.DATABASE_URL?.trim() || E2E_DATABASE_URL,
+  })
+  await client.connect()
+  try {
+    await client.query(
+      `insert into member_entitlement (member_id, source, plan, status)
+       select id, 'manual', 'premium', 'active' from member where email = $1`,
+      [email],
+    )
+  } finally {
+    await client.end()
+  }
+}
+
+/** Las direcciones guardadas en el Cache Storage de la página. */
+const cachedUrls = (page: Page) =>
+  page.evaluate(async () => {
+    const urls: string[] = []
+    for (const name of await caches.keys()) {
+      const cache = await caches.open(name)
+      urls.push(...(await cache.keys()).map((request) => new URL(request.url).pathname))
+    }
+    return urls
+  })
+
+const saveButton = (page: Page) => page.locator('.qhead .sv-btn')
+
+/**
+ * Sin red de verdad: `setOffline` no corta las peticiones del service worker en Chromium, así
+ * que además se abortan todas en el contexto (que sí ve las del worker).
+ */
+async function offline(context: BrowserContext, on: boolean): Promise<void> {
+  await context.setOffline(on)
+  if (on) await context.route('**/*', (route) => route.abort('internetdisconnected'))
+  else await context.unrouteAll()
+}
+
+test('Premium: guarda la guía, la lee sin red y al salir no queda nada', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+
+  await page.goto(guidePath)
+  await expect(saveButton(page)).toHaveText('Guardar')
+  await saveButton(page).click()
+  await expect(page.getByText('Lista sin conexión en este dispositivo')).toBeVisible({
+    timeout: 30_000,
+  })
+  await expect(saveButton(page)).toHaveAttribute('aria-pressed', 'true')
+
+  const urls = await cachedUrls(page)
+  expect(urls).toContain(guidePath)
+  expect(urls).toContain('/sin-conexion')
+  expect(urls.filter((url) => /^\/(api|cuenta|entrar|admin)(\/|$)/.test(url))).toEqual([])
+
+  // Sin red: la copia guardada, con la franja arriba.
+  await offline(context, true)
+  await page.goto(guidePath)
+  await expect(page.locator('.off-strip')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(seedGuide.title)
+
+  // Una página que no guardó: /sin-conexion con la guía que sí tiene.
+  await page.goto('/checklists')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Esta página no está guardada')
+  await expect(page.getByRole('link', { name: seedGuide.title })).toHaveAttribute('href', guidePath)
+
+  // Con red otra vez, la lista de la cuenta la marca como copia en este dispositivo.
+  await offline(context, false)
+  await page.goto('/guardadas')
+  const row = page.locator('.mb-line', { hasText: seedGuide.title })
+  await expect(row).toContainText('Sin conexión')
+
+  // Salir borra las copias y el service worker.
+  await page.getByRole('button', { name: /^Tu cuenta:/ }).click()
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click()
+  await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible()
+  await expect.poll(() => cachedUrls(page)).toEqual([])
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ta-web:offline'))).toBeNull()
+  await context.close()
+})
+
+test('gratis: «Guardar» abre el candado y /guardadas enseña el candado', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page } = await signedInBrowser(playwright, browser)
+  await page.goto(guidePath)
+  await saveButton(page).click()
+  await expect(page.getByRole('dialog', { name: 'Guardar es de Premium' })).toContainText(
+    'Guardar guías para leerlas sin conexión es de Premium.',
+  )
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog', { name: 'Guardar es de Premium' })).toBeHidden()
+
+  await page.goto('/guardadas')
+  await expect(page.getByRole('link', { name: 'Ver Premium' })).toBeVisible()
+  await expect(page.getByRole('switch')).toHaveCount(0)
+  expect(await cachedUrls(page)).toEqual([])
+  await context.close()
+})
