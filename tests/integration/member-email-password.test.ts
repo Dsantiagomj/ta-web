@@ -153,8 +153,9 @@ describe('reinicio de clave', () => {
     const email = freshEmail()
     const first = await verifiedSession(email)
     const second = cookieFrom(await signIn(auth, email), MEMBER_SESSION_COOKIE)!
-    // La de abrir el enlace de verificación, la de entrar al verificar y la segunda.
-    expect(await sessionCount(email)).toBe(3)
+    // Se abrieron tres (la del enlace de verificación, la de entrar al verificar y la segunda),
+    // pero una cuenta gratis conserva solo las dos más nuevas (SESS-1, session-limit.ts).
+    expect(await sessionCount(email)).toBe(2)
 
     const asked = await postJson(auth, '/request-password-reset', {
       email,

@@ -30,6 +30,7 @@ import { memberDevices } from './devices'
 import { sendMemberEmail, type MemberEmail } from './email'
 import { membersMode } from './flags'
 import { member, memberTables } from './schema'
+import { freeSessionLimit, trimFreeSessions } from './session-limit'
 import { emailSignUpOpen, memberSignUpCap, memberSignUpIpCap } from './sign-up-cap'
 import {
   memberAccountLinking,
@@ -525,8 +526,23 @@ function memberDatabaseHooks(
             ? undefined
             : false
         },
-        after: async (session: { userId: string }, context: GenericEndpointContext | null) => {
+        after: async (
+          session: { id: string; userId: string },
+          context: GenericEndpointContext | null,
+        ) => {
           await devices.afterSessionCreate(session, context)
+          // Una cuenta gratis conserva sus sesiones más nuevas (session-limit.ts). Si la base
+          // falla, la entrada sigue: el límite se aplica en la siguiente.
+          try {
+            await trimFreeSessions(db, {
+              memberId: session.userId,
+              currentId: session.id,
+              limit: freeSessionLimit(env),
+              now: new Date(),
+            })
+          } catch (error) {
+            captureException(error)
+          }
         },
       },
     },
