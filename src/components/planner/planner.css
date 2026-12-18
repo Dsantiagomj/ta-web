@@ -1,0 +1,432 @@
+/* Planificador de Dofus (PREM-10; DESIGN.md, Dofus planner). Solo tokens del sitio. Reutiliza
+   las tarjetas del índice de Dofus (dofus-index.css), las filas de las listas de misiones y el
+   círculo de «hecha» (achievement.css, game.css), el aviso (globals.css) y el candado de
+   Premium (members.css). */
+
+.plan .dg-hero {
+  max-width: 46rem;
+}
+.plan-pick,
+.plan-route {
+  margin-top: 2.5rem;
+}
+.plan-route {
+  max-width: 54rem;
+}
+.plan-sec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.plan-who {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+.plan-who b {
+  color: var(--color-ink);
+}
+.plan-hint {
+  margin-top: 0.25rem;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+/* Lo que solo leen los lectores de pantalla: el « · » entre «Parada 1» y la zona. */
+.plan-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Las imágenes que dibuja la isla no cambian la caja de su contenedor. */
+.plan-pic {
+  display: contents;
+}
+
+/* ---------- elegir Dofus: las tarjetas reales, como interruptor ---------- */
+.plan-grid {
+  margin-top: 1rem;
+}
+@media (min-width: 40rem) {
+  .plan-grid {
+    grid-template-columns: repeat(3, minmax(0, 12.5rem));
+  }
+}
+button.dcard {
+  width: 100%;
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    scale var(--duration-press) var(--ease-out);
+}
+button.dcard:focus-visible {
+  outline: 0.1875rem solid var(--color-ink);
+  outline-offset: 0.25rem;
+}
+button.dcard:active {
+  scale: 0.98;
+}
+button.dcard[aria-pressed='false'] {
+  border-style: dashed;
+  border-color: var(--color-line);
+}
+button.dcard[aria-pressed='false'] .dcard__art {
+  opacity: 0.55;
+}
+.plan-card__note {
+  margin-top: 0.25rem;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+.plan-card__ck {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--color-slot-line);
+  border-radius: 50%;
+  background: var(--color-slot);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+.plan-card__ck svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: var(--color-bg);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+[aria-pressed='true'] > .plan-card__ck {
+  border-color: var(--color-success);
+  background: var(--color-success);
+}
+[aria-pressed='true'] > .plan-card__ck svg {
+  opacity: 1;
+  transform: none;
+}
+.plan-grid[inert] .dcard {
+  cursor: default;
+}
+
+/* ---------- la ruta ---------- */
+.plan-sum {
+  margin-top: 0.5rem;
+  max-width: 40rem;
+  color: var(--color-ink-2);
+}
+.plan-sum b {
+  color: var(--color-ink);
+}
+.plan-empty {
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius-card);
+  color: var(--color-ink-2);
+}
+.plan-stops {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+.plan-stop {
+  padding: 1rem 1rem 0.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.plan-stop__h {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.75rem;
+  align-items: baseline;
+}
+.plan-stop__n {
+  color: var(--color-accent);
+  font: 700 var(--text-xs) / 1.4 var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.plan-stop__t {
+  color: var(--color-ink);
+  font: 400 1.375rem / 1.2 var(--font-display);
+}
+h3.plan-stop__t > .plan-stop__n {
+  margin-right: 0.75rem;
+}
+.plan-stop__c {
+  margin-left: auto;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+/* Una fila de misión: la de los logros, con el círculo de «hecha» al final. Al marcarla se va
+   hacia un lado antes de recalcular la ruta. */
+.plan-row[data-leaving] {
+  opacity: 0;
+  transform: translateX(0.75rem);
+  transition:
+    opacity var(--duration-slow) var(--ease-out) 100ms,
+    transform var(--duration-slow) var(--ease-out) 100ms;
+}
+.plan-row .coord {
+  display: inline-flex;
+  gap: 0.125rem;
+  align-items: center;
+  color: var(--color-accent);
+  font-weight: 600;
+}
+.plan-row .coord svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.plan-row__m {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  align-items: center;
+  margin-top: 0.25rem;
+}
+.plan-for {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+.plan-for img {
+  width: 1.375rem;
+  height: 1.375rem;
+  object-fit: contain;
+}
+.plan-tag {
+  padding: 0.0625rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-chip);
+  color: var(--color-ink);
+  font: 700 var(--text-xs) / 1.5 var(--font-ui);
+}
+.plan .lq-done:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* Ya hechas */
+.plan-did {
+  margin-top: 1.5rem;
+  color: var(--color-ink-2);
+}
+.plan-did summary {
+  width: fit-content;
+  color: var(--color-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.plan-did ul {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.plan-did li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.plan-did a {
+  color: var(--color-ink);
+}
+.plan-undo {
+  border: 0;
+  background: none;
+  color: var(--color-ink-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.plan-undo:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* ---------- sin Premium: el candado y la ruta de mentira ---------- */
+.plan-route .mb-lock {
+  margin-top: 1rem;
+  max-width: 40rem;
+}
+.plan-ghost {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.plan-ghost li {
+  height: 4.75rem;
+  border-radius: var(--radius-card);
+  background: var(--color-well);
+  opacity: 0.6;
+}
+.plan-ghost li:nth-child(2) {
+  opacity: 0.4;
+}
+.plan-ghost li:nth-child(3) {
+  opacity: 0.2;
+}
+
+/* ---------- mazmorras ---------- */
+.plan-duns-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.plan-dun {
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-2);
+  font: 600 var(--text-xs) / 1.5 var(--font-ui);
+}
+.plan-dun--on {
+  border-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+/* La parada de mazmorras juntas: tres pasos. */
+.plan-stop--dun {
+  border-color: var(--color-accent);
+}
+.plan-step {
+  display: flex;
+  gap: 0.625rem;
+  align-items: baseline;
+  margin-top: 1rem;
+  max-width: 40rem;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.plan-step__n {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font: 700 var(--text-xs) / 1 var(--font-ui);
+}
+.plan-step:last-child {
+  margin-bottom: 0.75rem;
+}
+.plan-runs {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.plan-run {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.5rem 0.25rem 0.5rem 0.5rem;
+  border-radius: 0.875rem;
+  background: var(--color-well);
+}
+.plan-run__boss img {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+}
+.plan-run__t {
+  color: var(--color-ink);
+  font: 600 1.0625rem / 1.2 var(--font-display);
+}
+.plan-run__k {
+  margin-top: 0.125rem;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+/* ---------- móvil ---------- */
+@media (max-width: 39.99rem) {
+  .plan-stops {
+    gap: 1.75rem;
+  }
+  .plan-stop {
+    padding: 0.75rem 0 0;
+    border: 0;
+    border-top: 1px solid var(--color-line);
+    border-radius: 0;
+    background: none;
+  }
+  .plan-stop--dun {
+    border-top-color: var(--color-accent);
+  }
+  .plan .lq__item {
+    column-gap: 0.625rem;
+  }
+}
+
+/* ---------- movimiento ---------- */
+/* Elegir o quitar un Dofus o marcar una misión recalcula la ruta dentro de una transición de
+   vista de tipo «planificador» (smoothUpdate): las paradas que quedan se deslizan a su sitio y
+   las que entran o salen se funden. */
+html:active-view-transition-type(planificador) .plan-stop {
+  view-transition-name: match-element;
+  view-transition-class: plan-stop;
+}
+html:active-view-transition-type(planificador)::view-transition-group(*.plan-stop) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-out);
+}
+html:active-view-transition-type(planificador)::view-transition-old(*.plan-stop):only-child {
+  animation: plan-stop-out 150ms var(--ease-in) both;
+}
+html:active-view-transition-type(planificador)::view-transition-new(*.plan-stop):only-child {
+  animation: plan-stop-in var(--duration-base) var(--ease-out) 60ms both;
+}
+@keyframes plan-stop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes plan-stop-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-row[data-leaving],
+  button.dcard,
+  .plan-card__ck,
+  .plan-card__ck svg {
+    transition: none;
+  }
+}

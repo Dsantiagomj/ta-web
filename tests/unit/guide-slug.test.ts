@@ -45,7 +45,15 @@ describe('validateSlug con las rutas del sitio', () => {
 // Las rutas de las cuentas de miembros (AUTH-9): sus páginas llegan después, pero ningún
 // documento puede quedarse ya con su dirección.
 describe('rutas reservadas para las cuentas de miembros', () => {
-  const MEMBER_ROUTES = ['entrar', 'cuenta', 'premium', 'compacto', 'guardadas', 'sin-conexion']
+  const MEMBER_ROUTES = [
+    'entrar',
+    'cuenta',
+    'premium',
+    'compacto',
+    'guardadas',
+    'sin-conexion',
+    'planificador',
+  ]
 
   it('ninguna guía, página ni otro documento de la raíz puede tomarlas', () => {
     for (const slug of MEMBER_ROUTES) {

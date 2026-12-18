@@ -65,6 +65,7 @@ describe('classifyPath', () => {
       '/entrar/',
       '/guardadas',
       '/sin-conexion',
+      '/planificador',
     ]) {
       expect(classifyPath(path, exists), path).toEqual({ kind: 'pass' })
     }

@@ -1,0 +1,22 @@
+'use client'
+
+import { useEffect, useRef } from 'react'
+
+import type { PlannerData } from '@/lib/planner/types'
+
+import { startPlanner } from './planner-island'
+
+/**
+ * Arranca la isla del Planificador con los datos que el servidor le da a un miembro con Premium
+ * y deja el hueco donde dibuja la ruta. Solo existe en la página de Premium: a los demás no les
+ * llega ni el componente ni los datos.
+ */
+export function PlannerBoot({ data }: { data: PlannerData }) {
+  const out = useRef<HTMLDivElement>(null)
+  // Sincroniza con el DOM fuera de React: la isla pinta la ruta y escucha el progreso.
+  useEffect(() => {
+    const root = out.current?.closest<HTMLElement>('[data-plan-root]')
+    return root ? startPlanner(root, data) : undefined
+  }, [data])
+  return <div ref={out} data-plan-out="" />
+}
