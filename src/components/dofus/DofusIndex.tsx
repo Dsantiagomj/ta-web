@@ -22,7 +22,7 @@ const ABOVE_THE_FOLD = 4
  * Lo de dentro de una tarjeta. Una publicada lleva además el brillo que sigue al ratón cuando la
  * isla la inclina (data-tilt, src/components/ui/tilt.ts); una «En preparación» no se mueve.
  */
-function CardInner({ card, priority }: { card: DofusCard; priority: boolean }) {
+export function CardInner({ card, priority }: { card: DofusCard; priority: boolean }) {
   return (
     <>
       <span className="dcard__art" aria-hidden="true">
@@ -60,9 +60,9 @@ export function DofusCards({ cards }: { cards: DofusCard[] }) {
   )
 }
 
-function Card({ card, priority }: { card: DofusCard; priority: boolean }) {
-  // El halo va en el color de Torre; el borde, en el de cada modo que llega a 3:1 (egg-line.ts).
-  const style = (
+/** El halo va en el color de Torre; el borde, en el de cada modo que llega a 3:1 (egg-line.ts). */
+export function cardStyle(card: DofusCard) {
+  return (
     card.color
       ? {
           '--egg': card.color,
@@ -73,6 +73,10 @@ function Card({ card, priority }: { card: DofusCard; priority: boolean }) {
         }
       : undefined
   ) as CSSProperties | undefined
+}
+
+function Card({ card, priority }: { card: DofusCard; priority: boolean }) {
+  const style = cardStyle(card)
   return card.href ? (
     <a className="dcard" href={card.href} style={style} data-tilt="">
       <CardInner card={card} priority={priority} />

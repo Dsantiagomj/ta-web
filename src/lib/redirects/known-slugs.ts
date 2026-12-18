@@ -107,6 +107,8 @@ const OWN_ROUTES = new Set([
   'compacto',
   // Las guías guardadas (PREM-14).
   'guardadas',
+  // El planificador de Dofus (PREM-10).
+  'planificador',
   'og',
   'slug-conocido',
   'no-existe',

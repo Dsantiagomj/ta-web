@@ -26,6 +26,8 @@ export const RESERVED_SLUGS: readonly string[] = [
   // Las guías guardadas de la cuenta y la página que sale sin red (PREM-14).
   'guardadas',
   'sin-conexion',
+  // El planificador de Dofus (PREM-10).
+  'planificador',
   // La tarjeta de la marca al compartir (src/app/(frontend)/og/route.ts).
   'og',
   // Las dos rutas con las que el proxy resuelve una dirección desconocida (src/proxy.ts).
