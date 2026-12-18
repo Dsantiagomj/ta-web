@@ -213,3 +213,16 @@ describe('cambiar de personaje', () => {
     expect(calls).toEqual([])
   })
 })
+
+it('conserva lo que no se importó sin enviarlo ni cambiar de personaje', async () => {
+  await linWithUnsent()
+  const storage = window.localStorage
+  const state = { ...readState(storage), leftOut: true }
+  storage.setItem(STATE_KEY, JSON.stringify(state))
+  const before = readProgress(storage)
+  expect(await switchCharacter('kiwi')).toBe('leftOut')
+  expect(readProgress(storage)).toEqual(before)
+  expect(readState(storage)).toEqual(state)
+  expect(readCharacters(storage)?.active).toBe('lin')
+  expect(calls).toEqual([])
+})

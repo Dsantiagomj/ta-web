@@ -5,6 +5,8 @@ export const characterStrings = {
   title: 'Personaje activo',
   locked: 'Sin Premium puedes ver este personaje, pero no editarlo ni guardar su progreso.',
   switched: (name: string) => `Ahora ves el progreso de ${name}.`,
+  leftOut:
+    'Hay progreso sin importar en este navegador. Cierra sesión para decidir si quieres importarlo o descartarlo antes de cambiar de personaje.',
   unsaved:
     'No pudimos guardar el progreso de este personaje. Revisa tu conexión e inténtalo otra vez.',
   failed: 'No pudimos cambiar de personaje. Inténtalo otra vez.',

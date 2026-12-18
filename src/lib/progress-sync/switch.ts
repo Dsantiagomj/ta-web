@@ -24,6 +24,7 @@ export type SwitchOutcome =
   | 'same'
   /** Lo pendiente del personaje que se deja no salió (sin red, servidor caído): nada cambió. */
   | 'unsaved'
+  | 'leftOut'
   /** No se pudo traer el nuevo, o no es de esta cuenta: nada cambió. */
   | 'failed'
   /** El diálogo de importar está abierto o no hay sincronización: ahora no se puede. */
@@ -64,6 +65,8 @@ export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promis
   const characters = readCharacters(storage)
   if (!characters?.list.some((c) => c.id === id)) return 'failed'
   if ((state.profile ?? characters.active) === id) return 'same'
+  // Solo al cerrar sesión se decide qué hacer con las marcas que no se importaron.
+  if (state.leftOut) return 'leftOut'
 
   // Desde aquí lo que se marque en esta pestaña ya no entra en la cola por su cuenta:
   // `sendPending` recoge lo marcado y lo envía al personaje que se deja.

@@ -555,3 +555,28 @@ describe('el personaje atado (PREM-1)', () => {
     expect(s.stopped).toBe(false)
   })
 })
+
+it.each(['stop', 'profile'])('ignora una descarga anterior al cambio: %s', async (reason) => {
+  const storage = window.localStorage
+  storage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'lin' }))
+  let finish!: (response: Response) => void
+  const pending = new Promise<Response>((resolve) => {
+    finish = resolve
+  })
+  const s = make(server(() => pending).fetch)
+  const pull = s.pull()
+  if (reason === 'stop') s.stop()
+  else storage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'kiwi' }))
+  tick('77', 100)
+  const before = readProgress(storage)
+  finish(
+    json({
+      profile: 'lin',
+      now: 9000,
+      entries: [{ kind: 'quest', key: '1', at: 300, value: { o: 'done' } }],
+    }),
+  )
+  expect(await pull).toBe('stopped')
+  expect(readProgress(storage)).toEqual(before)
+  expect(readQueue(storage)).toEqual([])
+})

@@ -17,11 +17,15 @@
 import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
 import {
   onProgressWrite,
+  ownEntry,
+  putEntry,
   PROGRESS_KEY,
   readProgress,
   writeProgress,
   type Progress,
 } from '@/lib/checklists/progress/store'
+
+import { readState } from '@/lib/progress-sync/queue'
 
 import { questDoneStrings as s } from './quest-done-strings'
 
@@ -96,11 +100,34 @@ export function startQuestDone(): void {
     const was = list.filter((id) => isQuestDone(progress, id))
     const on = was.length === 0
     const change = on ? list.slice(0, 1) : was
-    const apply = (value: boolean) => {
-      const now = Date.now()
-      return save(change.reduce((p, id) => markQuest(p, id, value, now), progress))
-    }
-    if (apply(on)) say(on ? s.toastDone(name) : s.toastUndone(name), () => apply(!on))
+    const profile = readState(storage).profile
+    const before = progress
+    const at = Date.now()
+    const marked = change.reduce((p, id) => markQuest(p, id, on, at), before)
+    if (!save(marked)) return
+    say(on ? s.toastDone(name) : s.toastUndone(name), () => {
+      if (readState(storage).profile !== profile) return
+      // Conserva los demás cambios y no pisa una edición posterior de esta misión.
+      const current = readProgress(storage)
+      const now = Math.max(Date.now(), at + 1)
+      const next = { ...current, quests: { ...current.quests }, steps: { ...current.steps } }
+      for (const id of change) {
+        if (
+          on ? current.quests[id]?.at !== at : current.quests[id] || current.gone?.quests[id] !== at
+        )
+          return
+        const original = before.quests[id]
+        if (!original) return save(markQuest(current, id, false, now))
+        next.quests[id] = { ...original, at: now }
+        const step = original.by?.s
+        if (!step || before.steps[step] === marked.steps[step]) continue
+        const old = ownEntry(before.steps, step)
+        if (old && ownEntry(current.steps, step)?.at === at) {
+          putEntry(next.steps, step, { ...old, at: now })
+        }
+      }
+      save(next)
+    })
   }
 
   // ---------- lo que el servidor dejó en la página ----------
