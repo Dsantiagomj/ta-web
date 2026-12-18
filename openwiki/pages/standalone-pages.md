@@ -67,7 +67,7 @@ sources:
 generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Standalone pages

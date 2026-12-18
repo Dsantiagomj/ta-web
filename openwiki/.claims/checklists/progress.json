@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:eb586e5706bee28134cbdb7af2a5f0856d8ddb47905d09b82cba5623243ad941",
+  "pageVersion": "sha256:a0b987c961604451b81009bc42f8fd0b0a137be1209963797c30f0a04fba4598",
   "claims": [
     {
       "id": "claim_37b13ecf9b5544928a36841765b9fae7",
-      "statement": "All checklists share one browser progress store under ta-web:progress, with quests and items keyed by DofusDB id, steps by stepId, prerequisites by checklist id and row key, souls by monster id, each entry carrying a timestamp, and an optional gone map of tombstones per kind.",
+      "statement": "All checklists share one browser progress store under ta-web:progress, with quests and items keyed by DofusDB id, steps by stepId, prerequisites by checklist id and row key, souls by monster id, each entry carrying a timestamp, an optional soulCounts map of counters from 2 to 999 for marked souls, and an optional gone map of tombstones per kind.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/progress/store.ts#L24-L78",
-          "version": "repo-lines-v1:sha256:577dc74bacf75761feef50b82fac07cd6ced12680729b279d2a4ea188d4fa247:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYzQ4ODgyODFlNDdhYWU3ZTIyMmIxN2Q1ZjYxYmZjZDUyZmVlYWE3ZDdmYjM0OGE1NGNjYjk2NTQ3YTc3N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5ZWIxYTUxMjZhNDFjMDE1YWY5NzNlYjIwZGZiOTliMzE1NTE3NmNkMDMxNmZiYjI1MTI3MDg2OWRkOTc1MWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2YjcwNmViOGNlODQ0MjBlZjk3MjhhNzYwZDFkMTA3ODlmNjc3ZmFlZDMwZGUxMjE2ODBhOTgxNzVhYmMwNTkifQ"
+          "resource": "repo://src/lib/checklists/progress/store.ts#L24-L92",
+          "version": "repo-lines-v1:sha256:8c47cdd9bf6a3bf896b76d313dcee882f3d460e01af48522d25a48102937986c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYzQ4ODgyODFlNDdhYWU3ZTIyMmIxN2Q1ZjYxYmZjZDUyZmVlYWE3ZDdmYjM0OGE1NGNjYjk2NTQ3YTc3N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5ZWIxYTUxMjZhNDFjMDE1YWY5NzNlYjIwZGZiOTliMzE1NTE3NmNkMDMxNmZiYjI1MTI3MDg2OWRkOTc1MWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4YmQxMGNjZDNhYjU1YmVlNGQwYjc3NmQwNzQ2NjdmM2U4ZTEyY2RiM2Y5MDhmZjI5ZmUzMjI1NWU3MmE4NjcifQ"
         }
       ]
     },
@@ -17,12 +17,12 @@
       "statement": "parseProgress discards entries it does not understand and returns an empty store for invalid JSON or another version, and every localStorage read and write is wrapped in try/catch.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/progress/store.ts#L131-L151",
-          "version": "repo-lines-v1:sha256:0e65ba1748a169ef9d70baef0a602ea745ee64f7c0cb07bc4d8fbc10d068a8c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MzIxZTAxMzJmNmI0NGNhM2NiZjAwMjRmN2U0NTNkNmVkNDM0Yzg0NjY4YWZiZjgwZmQ1Y2IzNTFlNTZkYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmOGRiOTQ0NTIxYjA0ZDNkYjAwYTRkNWM5YTQwNmVjMzI3MzQzODA4NTA3MzBlYmZjYTlmMDMyNDdlMGE2NDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwODJlNjE3Njg4ZWZkNjNhZDc1ZGY2MjVjNjgyY2NkOTQ5N2EzZWNmMjBkY2Q0YzZkMDQ0NTE4ZjEzNGIxZWUifQ"
+          "resource": "repo://src/lib/checklists/progress/store.ts#L144-L168",
+          "version": "repo-lines-v1:sha256:b99ccdfa7f906f45d9890ae22c4c81fd3fa1fdafd62285e0b74323415b96b87f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MzIxZTAxMzJmNmI0NGNhM2NiZjAwMjRmN2U0NTNkNmVkNDM0Yzg0NjY4YWZiZjgwZmQ1Y2IzNTFlNTZkYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmOGRiOTQ0NTIxYjA0ZDNkYjAwYTRkNWM5YTQwNmVjMzI3MzQzODA4NTA3MzBlYmZjYTlmMDMyNDdlMGE2NDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwOWIzZGM4ZjBkZTBlMThkNDY3ZDI2OGZmMjE5N2QwZjJlNzM4YTViYmFjMGRiOGNhNjA2ZTdhYzJmNzFlNTMifQ"
         },
         {
-          "resource": "repo://src/lib/checklists/progress/store.ts#L196-L246",
-          "version": "repo-lines-v1:sha256:d900775ac38df35438655c374da9b03d1da9cc578fc56673f7ef0056386aa6f4:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllZDk1YTc1ZDE0ZWU2ZDRlNmFkMTQ2YjIzMWVjNmY2Y2RkYTI2ZTg4MTQ3Zjk2NjcyOWU3YjY5MmJmNjM4M2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZDcxOWE2MGZmOWMyZDI4YTIyN2Q1OGQ3NjM1ZDA2YWIxNjIxODFiNjllNjViZjllNzQwZjU0ODFhNzY0N2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/checklists/progress/store.ts#L218-L265",
+          "version": "repo-lines-v1:sha256:bb599371552143552e62da3fc46b9cca19ff67b4854ca01c376188280c2e0a55:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllZDk1YTc1ZDE0ZWU2ZDRlNmFkMTQ2YjIzMWVjNmY2Y2RkYTI2ZTg4MTQ3Zjk2NjcyOWU3YjY5MmJmNjM4M2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZDcxOWE2MGZmOWMyZDI4YTIyN2Q1OGQ3NjM1ZDA2YWIxNjIxODFiNjllNjViZjllNzQwZjU0ODFhNzY0N2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjYjJmYjY1MGFjYzQwZTFiMzJhMTRkMTMwZDZiOWRkYzVhNjRlYjRmYzY1NWYyOWQyM2MzMTgyNTUxMDg1YzEifQ"
         }
       ]
     },
@@ -31,8 +31,8 @@
       "statement": "parseBackup restores only an intact backup of the ta-web checklist-progress kind and version, never a partial one.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/progress/store.ts#L169-L194",
-          "version": "repo-lines-v1:sha256:8c6433f0d58619b93d8617d3af6bdd392d7b3b53aac052bad3d33fd5f3884b81:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5MGU2M2NmM2UxODVkNGY1M2E4NzZlYjUzNzAwNGY4MTI4OTlkN2NiNjgwOTMxOWZlZWQyMjg2YjZjYTRlM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3NDcyZGRjNDE4MmEyM2E3MmEwZDc4M2I4NDY2NTYzNjJmODQ2NzZkODBhM2MyZjRhZTUyMDJhZjBiY2I2NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiMzc5ZDY5ZGRlNjVjN2Y3ZDcwZjJjMTQ1MWE1ZDU2YWFlOWIyNTM4MzU3MmZiOTc3NjY2NzU2ODI3NjEwNmQifQ"
+          "resource": "repo://src/lib/checklists/progress/store.ts#L170-L216",
+          "version": "repo-lines-v1:sha256:bbdc57238b60b31ebab76d1e020efb1e282a9f2b34e7a005117a3b50fbe41010:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzMTkyZTRjMzg0ZGQ1NTczNzY3OWFjODA5NWVmY2ExYzVkOGNjYmIxNTVlYjcyZWRiNmZkYWM5N2Y3NTNkZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiMzc5ZDY5ZGRlNjVjN2Y3ZDcwZjJjMTQ1MWE1ZDU2YWFlOWIyNTM4MzU3MmZiOTc3NjY2NzU2ODI3NjEwNmQifQ"
         }
       ]
     },
@@ -95,8 +95,8 @@
       "statement": "The progress UI checks for unmigrated silvestre-checklist keys, including those of the other old checklists silvestre, hielos, global, nebuloso and todos, and loads the migration with import() only when some exist.",
       "evidence": [
         {
-          "resource": "repo://src/components/checklist/progress-ui.ts#L539-L594",
-          "version": "repo-lines-v1:sha256:e1d597811c7d070f49eaf8d26d024ae41d9fdfc732c1dd36c08172ddd818af04:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjYWI0NDY2NjVlODliMDc2OTUxYmRmMTA1Yjk4ZmIyYjNjZTA0MmM1NjU0YjVmYTExNjkwYjk0NGI3YTBiN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YjE5ODJlOGRkNzQ4MTE4MTQ2YjM5YTJkMDA2MmY0MDgxZTM0Nzc5Yjg2NzVjMjM0YzRmYjEyNGRjMzkzOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzNTNiNjdiYjdlY2RkYTZkZmI0NGQ5YzMzMzA1MDBmZTVlMDE3MDQ0MGYzMDcxMDhkY2NiMjQ0ZWEwZDc1NGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0YjZlNDc0ZWRiYmQzZTk0MzU3M2M0ZDVhMWU2NmZlOWExZjU2ZWI1N2U2MTU5MWM1MjdhYzQ4NTQwNmZkYjMifQ"
+          "resource": "repo://src/components/checklist/progress-ui.ts#L600-L625",
+          "version": "repo-lines-v1:sha256:2484c187eb6317f206a715e2722879b81bf41b4ff191072299fa20a040a26342:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MTllNmQ5NDcxZjMyM2M2NjhmZjY2NzdlZWY5ZTExYmYzNDFlNzVhN2Q1MDYzMDA5ZTQ4MjgxMjBmOWJhNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmOTZhODlhODdkOGQzYmFjZWI0ZTBiYThiZWIzMmEzZGQ3ZGZiMTYxZWE3Yzk4NjkzZWYyYjkxZTAzYzk3ZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiNWUzZTE2NGEzOWYzYzhmYjZkOGE4MzE2NzFhZTExMzQ3ODQxYmI0MzI2YzVmZTJlZWMzNzAzMTY3YWFiNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5ZTZiMGQ0MWY4YjE3MmZiZDRjNmQ5NWVmM2MyMTQzNjNiOTk3NTgwYjAxNDg3YjI0ZDc1ZmFhNzg3NTdmYjUifQ"
         },
         {
           "resource": "repo://src/lib/checklists/progress/legacy-keys.ts#L7-L14",
@@ -123,12 +123,12 @@
       "statement": "Progress saved in another tab appears without reload through the storage event, and a failed write shows a one-time toast.",
       "evidence": [
         {
-          "resource": "repo://src/components/checklist/progress-ui.ts#L107-L116",
-          "version": "repo-lines-v1:sha256:e55a5e44498296edbc78e6ce1bb2fd11db3618ab9cc9ddde228cf6a8e136e92a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2ODBjNjQwMGNkMDYzZTI3MjY4NDA3YWY3NTNmY2E1OTVmZDA2NDViOWY4ZTNmN2Y1MDZlZjQ4MGZmYjgyZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxYzUwOGJhMjEyZTFiMzhlYzRhZTA5MTM0NmIwNzA1MjhjZDFjYzcyZTUyNTQ1ZTViMjllYTg1OWU2NDgwMzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4YTU5NGVkMDA3OTYzOTgxMDIyNDAzYzNmZTg2OThmZjI5N2JiYzJiODVjOWNlNDA1ZDQ0YjZmNDFlZmJmZmQifQ"
+          "resource": "repo://src/components/checklist/progress-ui.ts#L129-L140",
+          "version": "repo-lines-v1:sha256:0485ed1bf63f7b959b5903a756eec563cae3ca988ad8c730541b1114361e5f4c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMDZmZGNkYTE2OTQwMzFiYjEzN2U5ZDJmYzVmZDY2ZTg4Y2IzMDY2OWJlZDJiMjc3MTU2OGU3ZGUwOGIwNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzNWZlZTk1M2YzN2ZmM2M1NTkwNGQ0ZThmMmRhYWMyMjJkMDZkZDE3NjlmZTZiZTU0OWRlOGQxNGY0MTFiYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwZGJmMTMxNzA3NTI1MGM4NGVjNmIwNzE5NTdlZDJkY2QwYTBjZjA4MzI2ZWMxMTAxZGQwOTFiNDk2MDk1N2UifQ"
         },
         {
-          "resource": "repo://src/components/checklist/progress-ui.ts#L530-L556",
-          "version": "repo-lines-v1:sha256:b5d2d664dc8d99d1725d26f801041b8246fe51f5a87b4e8e591601a912030418:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5YTkyZWJkOGJhMGJlNWQzNWVhYmI4NmE0NTVkMjI3ZjA3YTE4NzFkMWY2ZTUwM2YwMjY5ZTgxODA0YWRjNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjOGU2NDg1NTEyZTlkZDhjY2EzYzk1YjI4YTk4ODBiZTI0ZGJjNjZiNDQ1OTRjMzZmMWJjYTIxZGE1ZmI3ZDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2NzY2YjRkMDkwMDYyYmE3MmQ0YzMyNTNkNTY3ZjhmMzUzNWMyZGNkOTY0YjcwMTJmMTM5ODFhZGVkNGVkNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2ZTVjYzc2ZGU1Yjc4NjRjYmVkYTgxZjEwODdkODJiZDhmYjE2NDIyOTI0NjE5NjNmYjUyNGY3ZWU5ZWNhN2MifQ"
+          "resource": "repo://src/components/checklist/progress-ui.ts#L564-L575",
+          "version": "repo-lines-v1:sha256:9e27be6c5e5c5a314d051964e2ba7b0b9e4e30cf3014721519bb247c1444d528:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYjRjZTI0YmI3YWNjN2VmYWIwOTgzNTMzMDY3YmIzZjE2Mjc4ZTZjNzJkMjQ0ODUyNzE1MGZiM2E2MTExNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmNGJiN2Y3MmQ5NmRlNWY4YzU5OWQ3YTU4OTdlYTJjNGRjOTg4NWMwZmMxODFjNDE4MzQ0NGY0MDg2NjYyN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5ODM1ZGJkOTM1ODY5MjliMDQxMTI2Y2NiOGY3ZTI4NDlmOTAwNTJkZjM2OTk5ODEzNGIzMmJmMjFjMTU4NjYifQ"
         }
       ]
     },
@@ -147,8 +147,8 @@
       "statement": "A backup made before souls existed, without a souls map, is still accepted as intact.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/progress/store.ts#L184-L194",
-          "version": "repo-lines-v1:sha256:e93bc4b4e6bd846fb7fce01c70e02ad2e32ca1b6e9890532923241a5acb2c96e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiNTk4MzgzMzJhNTU0Y2Q5MmViOTg3MTk1MWMyNGEyYjQ3MGNmNjc2MGZmNjFiNzJmYzgxM2M1OTI2NDRkY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0YmJhNzRlMWUxZjY3OTNmODU4YzljOTM1NGEwMGI0ZTMxOTQxZTc5NTk1MDllZjYyODRiNzM0NjdkODM1NDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiMzc5ZDY5ZGRlNjVjN2Y3ZDcwZjJjMTQ1MWE1ZDU2YWFlOWIyNTM4MzU3MmZiOTc3NjY2NzU2ODI3NjEwNmQifQ"
+          "resource": "repo://src/lib/checklists/progress/store.ts#L200-L216",
+          "version": "repo-lines-v1:sha256:20f44e9b83a3992d20c23e97d250084c782b7ffd6ee8e13a59034e2088d99749:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyODdmOGIxZWUyM2JmN2UyZmE1NTQyOTljOGQzMWEzNzI0NjcwZTU2ODA4MWQ3NWZkMDQwYTQ3OTE1NTA5NTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4ZjEyMmNiODc3NTM4ZDc1MWVmM2ZjNWE2ZmIzZjYwYTc0YmZlYzA2MGI3Y2Y3MTMzNzA0YjVjOTU0MTEwZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiMzc5ZDY5ZGRlNjVjN2Y3ZDcwZjJjMTQ1MWE1ZDU2YWFlOWIyNTM4MzU3MmZiOTc3NjY2NzU2ODI3NjEwNmQifQ"
         }
       ]
     },
@@ -187,8 +187,8 @@
       "statement": "Souls progress stores owned souls by monster id shared across souls checklists; soulsPct returns 100 only with all souls and 0 with none, resetSouls removes only this checklist's souls leaving a tombstone for each, and migrateSouls adds once what cosecha:done held without touching the old key.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/progress/souls.ts#L1-L80",
-          "version": "repo-lines-v1:sha256:883ea98588b387a22b2d1604084f422d697aa6576facdeadae2a8cbc64884f8a:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1YWYwZTU0ZTgyMDA2NzBiNGRjYTEzNDBlOGU5MmRhZjI1ZTliMDQwMzdhZTg5ZjdlY2JmZWYzZmNiNzBkYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/checklists/progress/souls.ts#L1-L110",
+          "version": "repo-lines-v1:sha256:3f39f497ca6586e76442e73fb6badca7c7d3dc4e2b6ab5d03034bb114c0d8edd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjNWFmMGU1NGU4MjAwNjcwYjRkY2ExMzQwZThlOTJkYWYyNWU5YjA0MDM3YWU4OWY3ZWNiZmVmM2ZjYjcwZGI0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -326,19 +326,19 @@
     },
     {
       "id": "claim_e85bcf29bc0348f6985b8081958a5a6b",
-      "statement": "The progress UI applies markFinishedSteps whenever it reads progress, on load, after a storage event and when restoring a backup, and writes the store back when it changed.",
+      "statement": "The progress UI applies markFinishedSteps whenever it reads progress, on load, after a storage event and when restoring a backup, and writes the store back when it changed unless the active character is read-only.",
       "evidence": [
         {
           "resource": "repo://src/components/checklist/progress-ui.ts#L320-L330",
-          "version": "repo-lines-v1:sha256:8ad5b3144406ef3fac403cf7bbf87d2ca931d054589036331a09640c03149ffa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNmI5YzQzZmI0MWNjNzI1NjVkZDA3NThiMjdiZGQ0OTNlMjc2MDU1OGE1ZjAwMDdkNWE2ZWVhZGYxMTNhODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmMzIxNjQwMGIzMWZjZTAxYzVmZjEzMzYzN2JmZDc2MjJiNmIyY2MwOWE5MDhjOThhOTRiNWMzYjU2MWExYTkifQ"
+          "version": "repo-lines-v1:sha256:1bd7d988d0965bfe95d4f3546652f204849ab15e99645d2b0460229c232fff76:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyZTgxYTk2YzFmN2IzZDFkYjVjZjhkMTI0MzlmNmIxOTYyYjJjNDEzNWVmNTRhMDhjYmVmYjc5NTg0MGFhNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjMDkzMTQxMjA5YmIzNzNlM2JhMGM4OWI1YWM0YjkzODQzNDdlN2NkZTg4YTM4M2FjYjFmMzU2ZTZhMTFjN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhNTBkZDZmZmJmZGFiZDBkMDIxODYwZDEyNGM2NDY3MWNmMjFhODdlM2ZkYWIxMzk0NjE2YTRlMjRiNzkyMTkifQ"
         },
         {
-          "resource": "repo://src/components/checklist/progress-ui.ts#L530-L556",
-          "version": "repo-lines-v1:sha256:b5d2d664dc8d99d1725d26f801041b8246fe51f5a87b4e8e591601a912030418:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5YTkyZWJkOGJhMGJlNWQzNWVhYmI4NmE0NTVkMjI3ZjA3YTE4NzFkMWY2ZTUwM2YwMjY5ZTgxODA0YWRjNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjOGU2NDg1NTEyZTlkZDhjY2EzYzk1YjI4YTk4ODBiZTI0ZGJjNjZiNDQ1OTRjMzZmMWJjYTIxZGE1ZmI3ZDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2NzY2YjRkMDkwMDYyYmE3MmQ0YzMyNTNkNTY3ZjhmMzUzNWMyZGNkOTY0YjcwMTJmMTM5ODFhZGVkNGVkNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2ZTVjYzc2ZGU1Yjc4NjRjYmVkYTgxZjEwODdkODJiZDhmYjE2NDIyOTI0NjE5NjNmYjUyNGY3ZWU5ZWNhN2MifQ"
+          "resource": "repo://src/components/checklist/progress-ui.ts#L564-L575",
+          "version": "repo-lines-v1:sha256:9e27be6c5e5c5a314d051964e2ba7b0b9e4e30cf3014721519bb247c1444d528:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYjRjZTI0YmI3YWNjN2VmYWIwOTgzNTMzMDY3YmIzZjE2Mjc4ZTZjNzJkMjQ0ODUyNzE1MGZiM2E2MTExNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmNGJiN2Y3MmQ5NmRlNWY4YzU5OWQ3YTU4OTdlYTJjNGRjOTg4NWMwZmMxODFjNDE4MzQ0NGY0MDg2NjYyN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5ODM1ZGJkOTM1ODY5MjliMDQxMTI2Y2NiOGY3ZTI4NDlmOTAwNTJkZjM2OTk5ODEzNGIzMmJmMjFjMTU4NjYifQ"
         },
         {
-          "resource": "repo://src/components/checklist/progress-ui.ts#L88-L99",
-          "version": "repo-lines-v1:sha256:c71b933ad1e04ad947877c93f4d2c90984a0399ee43071b6a99f99c4fe3744dd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxNjE5ZDMzMTBhMmJkZjk4MjBhM2M2OWNlNTg4YjIwYWRkZmRiMGQ3NzM4NWEyNzRmMTRiNmRjMjJjMTAxZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyYzU1NDE2N2Q5M2MxYzdjNzA5ZmU1ZTQzZTFlZDljNGIzYTgzMDFlZDQ5MDU2YjcwNDg4MzE1MGI4YWQ5MGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2MmIyZjliMzNiM2E3OGZlMzFkOTU4ZWRjNTQxYzk4MjJjZTljNjdjM2VmZjYzNjBiN2Q2NTNlZDdmMTZmNzMifQ"
+          "resource": "repo://src/components/checklist/progress-ui.ts#L76-L104",
+          "version": "repo-lines-v1:sha256:4664e65fe12d27864ad6a2352a6ffb1d75b23a6fe0c4606dd5236257a7097ee5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0OTQ2MTJjMDQ3M2QzMDE5ZTA1NDEyZjI3YTg3OWRiYzdhMWMwYjcyNTY1YjY4ZWQyMDdmYjU4ODZkZWRiYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjOTUxZGRiNjcwYzNhZWIxYzIxZjE1ODhjYzNiMjA1NjRlYjhkNDcyNzIwMmUzZDM5NDUwMGQ5Nzc1N2RjMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0NjhlNDIyZTFkMDYwNzdjN2E2MGJmODUxODgyM2I1OTk4MDNkZjNiMjI3ZDcyY2Y2NDY2YmRkYzU3MjBmZGMifQ"
         }
       ]
     },
@@ -447,16 +447,16 @@
       "statement": "mergeProgress keeps, per key, whichever of a live entry or a tombstone is newest, prefers a live entry over a tombstone on a tie and the larger JSON between two live entries, so the order of the two copies never changes the result; the account sync and the server both use it.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/progress/merge.ts#L1-L88",
-          "version": "repo-lines-v1:sha256:dc7eed1cddd7bb2a746341a10e5e9fe51f380e382eed00eca6ea84a4c45df402:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwYmFlMmFmOTZhMTdhNDA4MjcxN2IxN2U0ZTM1YjQ1YjVmNzU5ZTMwNmRkODVmYjdjNTgwOTNmZjE3ZmRiZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0ZmU4YmJlN2QzODQ5YTc4ZDdlNTFmYTI4NjRjZDRhZGFiYzA4YTRiMWY1MTliZTZhODljZjM4NWNjODMzZDgifQ"
+          "resource": "repo://src/lib/checklists/progress/merge.ts#L1-L106",
+          "version": "repo-lines-v1:sha256:d146c1ba81a0987a25ab1ded76651d8e1999358a49b69022ee04632653dcdc14:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MGJhZTJhZjk2YTE3YTQwODI3MTdiMTdlNGUzNWI0NWI1Zjc1OWUzMDZkZDg1ZmI3YzU4MDkzZmYxN2ZkYmU0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMzNmZTFlNzMwNjliMDdhOTQzMTc5M2I1OWY2ZDYwNDA4MTY5M2NiNzcxMDE0YzQ5ODYxODAxOTUwMGFiMzYyIn0"
         },
         {
-          "resource": "repo://src/lib/members/progress.ts#L185-L200",
-          "version": "repo-lines-v1:sha256:0812a1fcbefe580812ab5eed607eb58e277cd6ff53e825281577e87decf1013d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjYTQ5ZDVjZWNiMWVmMmMyNDIzMWU1ZmI5ZDJlMWRiYmRmNmZjMjVhZTBkZjNmNjUwZmUyNmI4NWE0ZTRkNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2NTM1ZjNlOTFlY2M1NTY5YTAxY2ZhMzQyNmRhOGQwMGUwNTU4Y2JjOTQ5N2UzNzUzYjMzYmRiMmFiMDcxZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0YmQyNDQ1MGU4ZTFmMzcxMGE2MzkwNjE3MjQ5ZDAxNDE1NjA2NWQzN2E2M2EyNTFhNGRiODRjY2ZmM2UzMmYifQ"
+          "resource": "repo://src/lib/members/progress.ts#L223-L240",
+          "version": "repo-lines-v1:sha256:3dd9360c5515c1eb77b33f2b2ef99fc10d9f5e84b24f97879a5aa01ca0116262:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmNjFjYWMwMTc1ZWY3NzAyZTIzOWI4MjdmZjU0NzZlY2NmNTE5ZDZlYmJjMTBhYjJlOGE0NTZiNjliYTMzNWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NzJiNTc3MTI5ZDMxNTEzNDI3NTFkMjg1M2Q1ZDU0YzkwNzZhMmZjMmQ0YmU2ZDVhZTNkODU4NTEwOTUzMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyYTllMWZjZjA0Yzk3MGNmODlkMjRmYzhhMTQxODRlY2FlZTFjMDI1NTJkY2YzN2I4ODRkYjlkYTdiZTU0MmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyMmNkMzI0ZWY3NzEzNzhlZWJjOTc3NTRhYmM4OWY5MjI2ZDY4ZWU1NzczNDAxNTZmNTYyNmYxODE4ZGQ0YjQifQ"
         },
         {
           "resource": "repo://src/lib/progress-sync/sync.ts#L255-L270",
-          "version": "repo-lines-v1:sha256:a95869ca9a4c910a04d6868142499fb661d5d82de4d75a15019aa3ce093c026c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwZWU1YjU3ZTFiNmM5OGZjYzU0NmJlNGQ0OTc2MTQ0OTI4YmViMWNhMDJlOTYyNjMxNWUyNGMxODIxZTQ0MWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiNTJiZmEwZDYyOTllMTRhMWM0NzVhMTdmZWIzYWFlOTJjNjBkY2RhODdjN2ViYWRmNTBjMTg1M2E0NzE5NWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxODNhNjIzM2RlN2I3NjZiMjRiMWUxZTJkMTU1NWQwNTAzMDI5N2JkOTE0ZjE0OGZkNGI5MGRkZWVlZTExYzYifQ"
+          "version": "repo-lines-v1:sha256:1a4acbfc70f93750c5e1c1a99abd7da69a48a2d073273cd1f7cf4111ff722893:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3ZTcyMWRhMTgyMTA0NjY1ZWMzYzM4Nzg1NjY1OWNkMGExYTJkNDRhZjJiNGQzYmEyNjA2NWM5ZWNiZWJhZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyMTZkZWZmNWFiMzc2YzQzYTAxZDE2ZjBjNTFjMzY2NmUxZWNjOGExYzlkODNiZDcwZWMzZmFiYmM1MDJjNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4MjlmNzU2NjgzNjljYzQ2Mjg2MWRjMmI2ZDQyMGRiNGY3NjcxYjliZDRjZjViMDU3NjcxNjc5Mjk3NzcwNTUifQ"
         }
       ]
     },
@@ -475,8 +475,8 @@
       "statement": "clampFutureTimes brings every entry and tombstone time more than five minutes ahead of the server clock back to now, so the server can apply it before merging and a fast browser clock cannot make a key win every later merge.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/progress/merge.ts#L90-L132",
-          "version": "repo-lines-v1:sha256:82245cd8d08eb5aac695aba72fdb318e1b52dd3ab1911d8cb7db24d8b39b3b80:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyMzk0MzZlYjlhZDc0NTQ1MGQ2NDM3YjRmYWRmNmY0ZmQ5ZjZkMWE1MWU2YTAzMTJkNzE1NTBlZmI5MDljMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/checklists/progress/merge.ts#L107-L150",
+          "version": "repo-lines-v1:sha256:d54cb62841bc3a5cb8464166596465c40526c8758be63bcae13908b065d27922:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyMzk0MzZlYjlhZDc0NTQ1MGQ2NDM3YjRmYWRmNmY0ZmQ5ZjZkMWE1MWU2YTAzMTJkNzE1NTBlZmI5MDljMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -493,10 +493,80 @@
           "version": "repo-file-v1:sha256:85890bf5a6946a81c77c0e83d854f69f585d3f7d25d11ed36257e37163bd6703"
         }
       ]
+    },
+    {
+      "id": "claim_bd195404a7ef4f39af8b77ac3a295a9b",
+      "statement": "setSoulCount unmarks a soul for a count of 0 or less, marks it without a counter for 1 and stores a counter capped at 999 for 2 or more, renewing the soul's time; unmarking or resetting a soul drops its counter.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/checklists/progress/souls.ts#L11-L79",
+          "version": "repo-lines-v1:sha256:fd3d899c2b331c95ab55c65599c9b2cc7db326576c0741b6ef2a89a29d345e47:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1Y2U2MzMyNmZlODQxNjJjZGFiZWM3MzQ1NzVjNzk3MjhiYzE0OTA4ZGJlNWQ1YjViYWE1YjE4MjhiYzNlYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0YTE2OWJlNTdiNWJkNjZkZDUzZjMzNzkxMjQyM2Y5OWY2ZDViYzFiZGJmOTE4YmRlZTcyOWEwNzNiOTFjZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2OTk4MTRjOGZiMzg4NTUzMjdkYzk0MTJlNzZkNjlmY2VlYzE2MDc4YzJiZjJjNmI0Yjk3MDNhNmE5MjZkNzkifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/progress/store.ts#L26-L31",
+          "version": "repo-lines-v1:sha256:9638f9403a6c1666011525cf9bc0f8eea92cdcdd50130d69aa1a99bc78df674b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjA3OTE5MmMwODgwMmU5NjFkZjNmMjU1YTUxMmQ4NmJlMDIxZWVkOTAwNmVjNDMwMmEyYmFmYjNjZDMxYzc0MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWRmNGRlODE3Y2Q2NmY1ZWMzNWIxODliMjk1OGFmOTcyNDI4ODVhMTQ4MTg4MDhjYTgxY2ViYmExNGZlOTE5NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjczN2U5YTMxZDUxZWNlZjk1NGVmYTkxOGNkNzRlMjVhNzE4YTAzMTlhOTU2NzI0YzE3YWU1NTVjY2YwMThhYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmJkYTc1NGI4MGQ5MWJjMjY5MjU2NWEzODJhYjJmMDhiZTQ0YzIxOTU0ODI1NTY1ZjAxMDE4Yzc0NzMwZTdiZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_306f6fd0a60c4ab28bdae45700c6323e",
+      "statement": "When merging, a soul's counter travels with the copy whose time won the soul's key, the larger counter wins when both copies won at the same time, and the server keeps a soul counter only for a Premium writer, saving the soul as plainly marked otherwise.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/checklists/progress/merge.ts#L56-L102",
+          "version": "repo-lines-v1:sha256:ca356cf4d95f7f3d9d2cae0854215c76de64feec3dbfdd8e80fcaa3a26f4ae64:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5YzBlMWY3ZDNiZTE5MDg5MmJlYjc0OWFkODZmY2VjZjYxNzNjOWRhNzM1YTFiNDliYWVmNGYzODU1MDM3MmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMDJjODEzZTU5YTdmODdhYjE0ODEyN2EyZmU2M2E3Y2M4ZDQ4Y2Y0ZmZiMDk3ZDIxOTE2NTNiMzk5ZTUwMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiZGQ5YzhkNTk3MjYwZjc1ODMyNjgwZTUzNzFjN2E4MjgyNjA1OTZhNWM2YTMzM2Q1MjMwNzUyODk5YTM4ODkifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/progress.ts#L93-L121",
+          "version": "repo-lines-v1:sha256:33aeae49211606bd1743622c878cab8f7008fda2d19df204d3ef03d238aa46be:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1ODQyNTE3ZDAwY2RhODljOTNlZTk3MmQ3NTEwOGRkOWU1ZmE4OGI5ZTQ1MjAyNTVmMzJiOGU4M2E4Y2I5ZTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c3252fa09d24a49b65118cb2abd453a",
+      "statement": "markQuest marks a quest done outside a checklist by writing a quests entry with o done and no by, does not unmark a quest left at a stop, and on unmark deletes the entry, leaves a tombstone and unmarks the checklist step that recorded it.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/checklists/progress/quest-done.ts#L1-L35",
+          "version": "repo-lines-v1:sha256:e480137eeab05c0faf76a337b7481998680db55f62820b3351f490ef15138bdd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0MWEwMjU2ZTUzNzJlOTU5ZmU4YjQwYmRkZTU4MjYwYzRkZTQyMjE0YTMzMGNjMjcwM2JkOTE0YzI2YmQzNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ced7b87a1d8d4ec093bf807ac5f65e59",
+      "statement": "quest-done-island paints done marks on the quest guide button, guide prerequisites, achievement and Dofus guide quest rows and Dofus index cards from ta-web:progress, repainting through a MutationObserver, onProgressWrite and the storage event, and offers a five-second undo toast.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/quest-done-island.ts#L1-L80",
+          "version": "repo-lines-v1:sha256:8d8e0e7ceed39d5e850d99247c29c3d6b6638172227487583681b53a898f9b57:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjNWEwZmEzNmVjN2Y4OGU1OWJiMjAyOTU2M2VlZmJmMmMzNzRmNjEwNzMxMDczNDVlZjk2NTdiMWI0NTYyMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyNWViNDcxN2Q5YTdhNDllOTU1ODE4NDNhYTlhYTJmMGFmOTcyYzAxZTliNDIzZTU0ZWNlYmE0YzM4YzJjZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzMjcxNmIwNDkyOWM4NGExNTkyY2JjMWJhMjIxNjY0ZTJjN2U3NWIyYTczMzEyOTU3N2JjMWM1MWY5NGFhOWMifQ"
+        },
+        {
+          "resource": "repo://src/components/game/quest-done-island.ts#L200-L215",
+          "version": "repo-lines-v1:sha256:986073efdd2f567afb2add158a335858e13d11dbeb011ff715f65f110b5f2c0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2Y2EwNDgyMzA4ZTVkMDQ3NjMxNmMwOWViN2RhZjI3OTNiNjk4MjRhNzE0YTI5YzRkYzlkMmFjZTBkNGVlNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzNTUwNmJhMDljZjY4YmQ4ZjNjODY2ZDk3OTBlNjhmNmJkODk4YWQ3NzQwYTY2ZTcxNDNjYWE1NzRlZjBiNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3ZjUzYWJhZjcwMTg0M2EzYzMxNmI3NzYzMTk3N2I0ZDIzNzQ3OGVlZjQ5ODliYTEwOGQ1ZjNjMWQ3ODdmMDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a9b9b83310a242fcabb92e788322d5ff",
+      "statement": "When the active character is read-only, the steps progress UI refuses a change, repaints the page as it was, shows a toast offering to switch to the writable character, and skips the old-key migration.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/progress-ui.ts#L600-L610",
+          "version": "repo-lines-v1:sha256:5c0f1bfdb12eed655363e6ab0b3d20fd7d22677d89d84683b9f480c8311334e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MTllNmQ5NDcxZjMyM2M2NjhmZjY2NzdlZWY5ZTExYmYzNDFlNzVhN2Q1MDYzMDA5ZTQ4MjgxMjBmOWJhNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3NDQxNjJhNWNjNDA0NWJmNDBiNmVhNzhlMTFkN2ZjNzUwM2I4NzhlMGUzYzJhZjgwMjgxOTBkOWMwMTIyMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiNWUzZTE2NGEzOWYzYzhmYjZkOGE4MzE2NzFhZTExMzQ3ODQxYmI0MzI2YzVmZTJlZWMzNzAzMTY3YWFiNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwMWQ3Yjk1Y2JiZmVkNzIyYWMzOWVmOTU3Y2M5MjAyMTk2MWIzNmViZjlhZDcxYjQ1Y2RjZjQ4MDgwYTcwZDEifQ"
+        },
+        {
+          "resource": "repo://src/components/checklist/progress-ui.ts#L96-L135",
+          "version": "repo-lines-v1:sha256:a2357ff92fdcf4aff3b317b66666e4e9e6f908717ba50f8bad62acdd066b1fba:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhZjBkNzQ2NmYwMmUwNDM3NDY1ZGU1NGFiNTFkYTdjY2EyNjEzZmE1YzUyNTNlMTk0NDI3NzMyNGZhZjMzMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmMjJjZWE5OWEwZjM0YTMyNTk2NzVmYTc4MDlhNjdkMjgwNTMwZTAzMmViZjZiNTg1YWFmOTMyM2UyMGM3ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1Nzk5MTI5ZjJhNWM4ZDRmZjE4NGE2ZmZjNWIxM2RjMmMyZTU3ZjA0Y2Y4Yzk3NjY3MDQwZGQ5ZTQwY2ViOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5YjEzYjQ3NThkM2E4NGMyOTFhNWE1NzhjZTk5NzY0NWE4YjgwNTBkNGI2NDgwMDA4ZDdiODFlOGJkMGQ3MGUifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/progress/character.ts#L84-L97",
+          "version": "repo-lines-v1:sha256:6eda911527c3670868659202c41a336d60b4870362be60c7dc3dbf4177da86cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMTUxNTNlNmI3MTA2MGQ1MGRhNzBhYTE0NTljNGNhOWM3NjMxMTVhOGU1YWQwOTFiZDEzYmQ4MzZmZTAxNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkMDE5ZTI5YzRjOWNhY2UwOGZmMGVhOWMwOGM3MGQyZmZkZjA0MzlkODE2ODJiOTFhMWFiMzY5YTBlMGFmZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3Mjg2ZWVjNTM2Yzk5OTk1YjEyM2U5OGM0YmJiYmJmYmNkNmEwZjY0ODdlYjZhMDZiOTFmMDlhODg1MWY4ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-11T11:00:37.527Z"
+    "at": "2026-12-18T11:00:27.605Z"
   }
 }

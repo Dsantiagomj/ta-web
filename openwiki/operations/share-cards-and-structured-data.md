@@ -40,10 +40,10 @@ sources:
     resource: repo://tests/unit/share-card-image.test.ts
   - id: openwiki-source-83e585f1b55d4116590df9be
     resource: repo://tests/unit/share-card.test.ts
-generated: { by: "claude-code", at: "2026-12-04T11:07:04.191Z" }
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-04T11:07:04.191Z
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Share cards, JSON-LD and update dates
@@ -75,9 +75,10 @@ Every `/<slug>` page uses its own card for Open Graph and a `summary_large_image
 `updatedAt` moves on every write, scripts and imports included, so it cannot say when Torre changed what a page shows. Quest guides, achievement pages, Dofus guides, checklists and standalone pages carry a hidden `contentUpdatedAt` date (`contentDateField` in `src/collections/content-date.ts`) that only a person moves:
 
 - `trackContentDate`, a `beforeChange` hook on each of the five collections, runs only on a save with `_status: published`; a draft changes nothing the site shows.
-- It compares the published row before the save with the document after it, through `editorialFingerprint` (`src/lib/content-date/rule.ts`), which ignores the dates, the status, `importSnapshot`, the slug and the SEO, treats an empty value like a missing one, and counts a populated relation as its ID.
+- It compares the published row before the save with the document after it, through `editorialFingerprint` (`src/lib/content-date/rule.ts`), which ignores the dates, the status, `importSnapshot`, the slug, the SEO and a quest guide's «Qué cambió» note (`changeNote`), treats an empty value like a missing one, and counts a populated relation as its ID.
 - A save by a panel user (`req.user`) sets the date to now when the content changed or the document is published for the first time, and keeps the published date otherwise. A save with no user (a script, an import, the seed) never moves it, except when it writes the date on purpose while creating a document (the E2E seed).
 - A duplicate starts without the date and takes its own when published.
+- Quest guides also carry `changeNote`, Torre's short note on what changed, shown to Premium members who saved the guide (see [Saved guides and offline copies](../members/saved-guides-and-offline.md#update-alerts)). Writing the note alone does not move the date. When a publication moves the date and the note arrives unchanged, `changeNoteOnSave` clears it, because it described an earlier update.
 
 `contentDate` (`src/lib/content-date/format.ts`) turns a document into its two dates: published is the creation date and modified the content date, or the creation date when there is none (a page a script published that nobody changed since); a content date earlier than the creation date (a seed that writes it) moves the publication back, so the JSON-LD never says a page changed before it was published. `formatContentDate` writes «18 de noviembre de 2026» and the `YYYY-MM-DD` day for `<time datetime>`, in Torre's time zone (Madrid), the panel's. `UpdatedDate` renders «Actualizado el …» under the header of each page; see [Design system components](../frontend/design-system-components.md).
 
@@ -88,6 +89,6 @@ The `20261118_173121_content_updated_at` migration gave existing published docum
 - `tests/unit/share-card.test.ts`: the card version (stable, and changing with the title, the art or the content date), the `og:image` path, size, alt and type, the kinds' names, the settings image winning over the brand card, title sizes, and the colors against `theme.css`.
 - `tests/unit/share-card-image.test.ts`: a quest guide card with its landscape as JPEG under the veil, a Dofus guide card with its egg as PNG, the plain card without the file, a very long title and the brand card.
 - `tests/unit/json-ld.test.ts`: the Article's type, language, absolute URLs, author and publisher, dates (and none invented), the 110-character headline, Google's recommended fields, the home page's WebSite with its `SearchAction`, and the escaped JSON.
-- `tests/unit/content-date.test.ts`: the Spanish date in Madrid time, `contentDate`, `editorialFingerprint` and `contentDateOnSave` (drafts, scripts, the seed writing the date, Torre publishing a change, publishing without one, the first publication).
-- `tests/integration/content-date.test.ts`: the hook against a database (a new guide published by Torre, a script that publishes a change, a script that creates a published guide, Torre publishing a content change, and publishing without one or with only a new slug).
+- `tests/unit/content-date.test.ts`: the Spanish date in Madrid time, `contentDate`, `editorialFingerprint` and `contentDateOnSave` (drafts, scripts, the seed writing the date, Torre publishing a change, publishing without one, the first publication), and `changeNoteOnSave`.
+- `tests/integration/content-date.test.ts`: the hook against a database (a new guide published by Torre, a script that publishes a change, a script that creates a published guide, Torre publishing a content change, and publishing without one or with only a new slug), and the «Qué cambió» note kept with its update and cleared by a later one.
 - `tests/unit/updated-date.test.tsx`: the «Actualizado el» line and where each header puts it.

@@ -36,14 +36,24 @@ sources:
     resource: repo://src/app/(frontend)/buscar/page.tsx
   - id: openwiki-source-8ef83526baab66750f3eb1a4
     resource: repo://src/app/(frontend)/checklists/%5B%5B...ruta%5D%5D/page.tsx
+  - id: openwiki-source-fc629d38e6f401fc62548b21
+    resource: repo://src/app/(frontend)/compacto/%5Bslug%5D/page.tsx
   - id: openwiki-source-3efcbf955d649eb4bf23be6c
     resource: repo://src/app/(frontend)/cuenta/layout.tsx
   - id: openwiki-source-b001e9a5e7c3624fe7a5f94c
     resource: repo://src/app/(frontend)/entrar/page.tsx
+  - id: openwiki-source-6522b339d59b67e30f8ff8c0
+    resource: repo://src/app/(frontend)/guardadas/page.tsx
   - id: openwiki-source-954c0f54667cd990822aed35
     resource: repo://src/app/(frontend)/guias-dofus/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-be63b47a28a2e8db31b2a5e2
     resource: repo://src/app/(frontend)/metalogros/%5B%5B...ruta%5D%5D/page.tsx
+  - id: openwiki-source-0b11f7aeb08259454875cab7
+    resource: repo://src/app/(frontend)/planificador/page.tsx
+  - id: openwiki-source-8d77221a74d4c947e2508af0
+    resource: repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx
+  - id: openwiki-source-c8b5f64889dc78057a8be334
+    resource: repo://src/app/(frontend)/sin-conexion/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-7a2723ea85824e431ff5eb54
     resource: repo://src/collections/QuestGuides.ts
   - id: openwiki-source-47d09a9f7525a846c6ab8325
@@ -70,19 +80,23 @@ sources:
     resource: repo://src/lib/site/panel-host.ts
   - id: openwiki-source-e8f899e04122bc971bcfbf9a
     resource: repo://src/lib/site/title-links.ts
+  - id: openwiki-source-b494b075edb5673a1273c652
+    resource: repo://src/lib/theme/premium-themes.ts
+  - id: openwiki-source-aa3c4bb3373afa113c60c023
+    resource: repo://src/lib/theme/theme.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Quickstart
 
-ta-web is the new torrentearcano.com: a Next.js 16 app with Payload CMS 3 inside it, Postgres, Cloudflare R2 and Railway. The skeleton, the site header and footer with search, the home page, quest guide pages, achievement pages, the metalogros index, the Dofus guides with their index, the checklists with their index, standalone pages, the editable site copy and menu navigation, the class and dungeon pages in the panel, Torre's corrections to DofusDB data, the legacy and changed-slug redirects, the sitemap, the five free themes with the header theme picker, the zone backgrounds of guides and achievement pages, the table block, the `/buscar` results page, share cards with JSON-LD, the «Actualizado el» date, Umami analytics, Torre's home notice and the delta import from Squarespace are built. Member accounts with their sign-in screens at `/entrar` and account pages at `/cuenta`, synced checklist progress, quest guide comments and manual Premium grants exist behind `MEMBERS_ENABLED`, and `MEMBERS_BETA` can limit them to a closed beta; payments are planned. Every document carries a blocking Content-Security-Policy. Start with the [Project overview](overview.md).
+ta-web is the new torrentearcano.com: a Next.js 16 app with Payload CMS 3 inside it, Postgres, Cloudflare R2 and Railway. The skeleton, the site header and footer with search, the home page, quest guide pages, achievement pages, the metalogros index, the Dofus guides with their index, the checklists with their index, standalone pages, the editable site copy and menu navigation, the class and dungeon pages in the panel, Torre's corrections to DofusDB data, the legacy and changed-slug redirects, the sitemap, two free themes and three Premium ones with the header theme picker, the zone backgrounds of guides and achievement pages, the table block, the `/buscar` results page, share cards with JSON-LD, the «Actualizado el» date, Umami analytics, Torre's home notice and the delta import from Squarespace are built. Member accounts with their sign-in screens at `/entrar` and account pages at `/cuenta`, synced checklist progress, quest guide comments and manual Premium grants exist behind `MEMBERS_ENABLED`, and `MEMBERS_BETA` can limit them to a closed beta. Premium adds more characters, compact mode and the in-game overlay, saved guides read offline, step notes, «Mi equipo», the Dofus planner and the Premium themes, and the `/premium` page explains the plan; payments are planned. Every document carries a blocking Content-Security-Policy. Start with the [Project overview](overview.md).
 
 ## Run it
 
@@ -137,10 +151,16 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Change how the names of published pages Torre writes by hand become links, where his links to his own site lead, or run the production links audit (`pnpm links:audit`) | [Published-title links and links audit](frontend/title-links.md) |
 | Change the home page, its hero quest search or Torre's notice bubble («Aviso» in «Ajustes del sitio») | [Home page](frontend/home-page.md) |
 | Work on member accounts: Better Auth at `/api/auth`, `MEMBERS_ENABLED` and the closed beta, email and password, Google and Discord, Turnstile, member mail, `/api/me` and the header's account entry | [Member accounts and sign-in](members/accounts-and-auth.md) |
-| Grant Premium by hand at `/admin/miembros`, change how entitlements are checked, or work on the Polar and Paddle billing adapters | [Premium entitlements and billing](members/premium-and-billing.md) |
-| Change how a member's checklist progress syncs through `/api/progress`, the import of browser progress on sign-in, or what signing out asks | [Account progress sync](members/progress-sync.md) |
+| Grant Premium by hand at `/admin/miembros`, change how entitlements are checked, the `/premium` page, the Premium lock and plan tags, the «Suscripción» card, the device limit on free accounts (`MEMBERS_FREE_SESSIONS`), or work on the Polar and Paddle billing adapters | [Premium entitlements and billing](members/premium-and-billing.md) |
+| Change how a member's checklist progress syncs through `/api/progress`, the import of browser progress on sign-in, switching the active character's progress, or what signing out asks | [Account progress sync](members/progress-sync.md) |
 | Work on the `/entrar` sign-in, sign-up and recovery screens, the `/cuenta` welcome step and tabs, the character, avatar uploads, the data export or account deletion | [Member screens](members/member-screens.md) |
 | Change quest guide comments: posting, editing, reports and auto-hiding, the comments island, or the moderation queue at `/admin/comentarios` | [Quest guide comments](members/quest-comments.md) |
+| Change the member's characters, the free one-character rule and the read-only lock, `/cuenta/personaje`, `/api/personajes` or the active character picker | [Characters and the active character](members/characters.md) |
+| Change the Premium compact guide at `/compacto/<slug>`, the view switch under a guide title or «Encima del juego» | [Compact mode and the in-game overlay](frontend/compact-mode-and-overlay.md) |
+| Change saved guides (`/api/guardadas`, «Guardar», `/guardadas`), the offline copies `public/sw.js` serves, `/sin-conexion` or the alert when Torre changes a saved guide | [Saved guides and offline copies](members/saved-guides-and-offline.md) |
+| Change the personal notes on guide steps (`/api/notas`, the notes island) | [Step notes](members/step-notes.md) |
+| Change «Mi equipo»: the other characters' done quests on guide, achievement and Dofus pages (`/api/equipo`) | [Mi equipo (team progress)](members/team-progress.md) |
+| Change the Dofus planner at `/planificador`, its data (`/api/planificador`), the route builder or its entry points | [Dofus planner](members/dofus-planner.md) |
 | Change the daily and per-IP email sign-up caps, the per-browser sign-up limit (`ta-device`), the browsers shared by several accounts at `/admin/dispositivos` or blocking a member | [Sign-up limits and account blocks](members/sign-up-limits-and-blocks.md) |
 | Change the schema, connect to the Railway Postgres, find or restore a database backup, reset local data | [Database and migrations](data/database.md) |
 | Load or refresh DofusDB quests, the monster and item catalogs, achievements and the NPCs, import game images, change how quest rewards (including per level tier), needs, zone and achievement are computed, change how DofusDB requests are retried, or work on the refresh runs (the «Refrescos de datos» list, «Traer ahora», the weekly cron) (`pnpm data:refresh`); print how dungeon notes match (`pnpm data:dungeon-notes`) | [DofusDB game data refresh](data/dofusdb-refresh.md) |
@@ -152,7 +172,7 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Download a new inventory of Torre's Squarespace site and bring what he changed there into ta-web without undoing his panel edits (`pnpm import:inventory`, `pnpm import:delta`) | [Inventory and delta import](data/delta-import.md) |
 | Check that a converter change or a Squarespace markup change does not alter imported content (`pnpm test:import`, `pnpm import:golden-refresh`) | [Import golden tests](testing/import-golden.md) |
 | Upload files, configure R2, serve images and their browser and CDN caching, backfill image sizes (`pnpm media:sizes`) | [Media storage](media/storage.md) |
-| Work on the five free themes (Amakna by default, the header theme picker), dark/light mode, the pre-paint script or the browser bar color | [Theme and mode](frontend/theme-and-mode.md) |
+| Work on the themes (Amakna and Arcano free, Bonta, Brâkmar and Ocre for Premium, Amakna by default, the header theme picker), dark/light mode, the pre-paint script or the browser bar color | [Theme and mode](frontend/theme-and-mode.md) |
 | Change the zone landscape behind quest guides and achievement pages, a subarea's «Fondo de la zona», the «Traer fondo de DofusDB» button or `pnpm zones:backgrounds` | [Zone background](frontend/zone-background.md) |
 | Use design tokens and the item hues, rem units and the root size, the full-width page frame and its margins, fonts, the three-stylesheet limit, the page shell, the emblem or the favicon, print and forced colors, or change page transitions and motion | [Styles, tokens and site shell](frontend/styles-and-shell.md) |
 | Use or change a button, callout, figure, amount or a quest guide component (quest header, rewards bag, icon wells, fight block, steps, next quest card, Torre's tips, video), or the island that copies coordinates and item names, opens images fullscreen and opens the rewards bag | [Design system components](frontend/design-system-components.md) |

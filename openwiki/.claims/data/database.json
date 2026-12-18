@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:78cfb4c8b5a4b4dae678981f19c6e70d6ed5527b47c689709fed49f5bbe9def5",
+  "pageVersion": "sha256:f3b7a58ce0b3b91b05c393bbdd7cf26425c8e2a77cec5e442286cff6c0921f81",
   "claims": [
     {
       "id": "claim_c4d0210fcc834f69a874cfcee7b4d598",
@@ -80,11 +80,11 @@
     },
     {
       "id": "claim_08141421a97143cc8073d709e4bf1805",
-      "statement": "There are seventy migrations today, from 20261103_030359_initial to 20261214_210529_ads, including those for quest stages, checklists, subareas, dungeons, panel roles, standalone pages, Torre's corrections, structured guide rewards, slug redirects, the game data refresh log, the site copy globals, the navigation global, the class and dungeon pages, the zone backgrounds, the content date, the table block, the achievement objectives, the checklist step sections, the achievement page paths, the checklist segment guide link, the optional media alt, the home notice, the member account tables, the member avatar, the beta testers, the comments, the comment moderators, the member devices, the member blocks and the ads global, registered in src/migrations/index.ts.",
+      "statement": "There are seventy-four migrations today, from 20261103_030359_initial to 20261217_221948_guide_alerts, including those for quest stages, checklists, subareas, dungeons, panel roles, standalone pages, Torre's corrections, structured guide rewards, slug redirects, the game data refresh log, the site copy globals, the navigation global, the class and dungeon pages, the zone backgrounds, the content date, the table block, the achievement objectives, the checklist step sections, the achievement page paths, the checklist segment guide link, the optional media alt, the home notice, the member account tables, the member avatar, the beta testers, the comments, the comment moderators, the member devices, the member blocks, the ads global, the closed sessions, the step notes, the saved guides and the guide alerts, registered in src/migrations/index.ts.",
       "evidence": [
         {
-          "resource": "repo://src/migrations/index.ts#L1-L423",
-          "version": "repo-lines-v1:sha256:83fcacb441bb8bb7e256652b6ae489c2979e883d01286191467ad2a55512e5e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/migrations/index.ts#L1-L447",
+          "version": "repo-lines-v1:sha256:3417c0b65385c6eb1dc72beb5a39e091f74c64a52e95e88851005ae36be6306d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -151,8 +151,8 @@
       "statement": "tests/integration/migrations.test.ts runs pnpm payload migrate:down, which reverts the last batch (every migration in the test database, newest first), and then pnpm payload migrate against the integration database with DATABASE_CONNECTION=direct, asserting the output names the latest migration in src/migrations/index.ts.",
       "evidence": [
         {
-          "resource": "repo://src/migrations/index.ts#L1-L423",
-          "version": "repo-lines-v1:sha256:83fcacb441bb8bb7e256652b6ae489c2979e883d01286191467ad2a55512e5e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/migrations/index.ts#L1-L447",
+          "version": "repo-lines-v1:sha256:3417c0b65385c6eb1dc72beb5a39e091f74c64a52e95e88851005ae36be6306d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://tests/integration/migrations.test.ts#L9-L74",
@@ -857,10 +857,36 @@
           "version": "repo-lines-v1:sha256:4557a258f836f3fd8dd050621fa72d90f572eaa171faa2f4c0c936c29a804434:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MzBkMjJmZGJmMDIzOWQxNGFjNWExYTUxNjhjOGQ1NzExODZjYjBlMzAwOGU0ZTUwNTNiMWI5ODVjNmMzMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlYjAwZWI0MmRmNjBlYThmOGY0NWFhYWQ2YWE3Y2JhYTYzNzlmZjgyNjVhMjZlNDU4YjhlMTg0NTU3ZTM2ZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2MGI2ZWVhNzIxZDkxNzIzMTgzYjFiMDZiOGRlY2M0ZGE2NGU3OTQxZWMwYzIwYmM0Nzg0MDdjMmY1YmNjM2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwMDQ3ZDVjOWJmYjU4YmFiMDk2OWM5OTRlYjVjMDY3ODA3ZWQyOTU3Y2Q1ZjYyNjFlZWMzYzJhZTg2YTU1YjUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_7d22eefefea54072bd15f4128933fdf2",
+      "statement": "Three migrations from 2026-12-17 create member_closed_session (keyed by the SHA-256 of a closed session token, cascading with the member), member_step_note (keyed by profile, guide and step, cascading with the profile) and member_saved_guide (keyed by member and guide), and a fourth, guide_alerts, adds the localized change_note column to quest guides and their versions and seen_at to member_saved_guide; each down drops what its up added.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/schema.ts#L284-L338",
+          "version": "repo-lines-v1:sha256:4f075c578d41d9365f85cf02a59462819bf397fce29ce4755f8c1a4f5c643ef6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmOGViZWQyN2ZjZDI2YzY4M2MzNTIxMjQ0OWQyN2I1YzI2MzcyZWVhOGY2ODNkM2Q2OWI2OWQ2OGEyMTMyZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlNDdhODQ1NDNiZDU4Yzg2OGNmZGYzNDU1ZjQ0NjMxZGVjNjE1Mjc3NDM0NzlhZjcwN2Y5NGY2ZjE1YmZkMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ZTY5ZjA4M2FiZjBlY2I1ZDQxNzI5ZWFiNzYwMDAxZjhkNTZjODRlMzYzYjk3MGZiMjA5MDhlZjVkZTQzYmMifQ"
+        },
+        {
+          "resource": "repo://src/migrations/20261217_165424_member_closed_session.ts",
+          "version": "repo-file-v1:sha256:1ae3d72decda52cdcf4f7402edac3228504884aedc68e5d1c558afb9104fb397"
+        },
+        {
+          "resource": "repo://src/migrations/20261217_191152_member_step_note.ts",
+          "version": "repo-file-v1:sha256:f73937b7711ec44e4b491859a80ab6283e3155bb73d2a58fd4fe06ebe2538fca"
+        },
+        {
+          "resource": "repo://src/migrations/20261217_213840_saved_guides.ts",
+          "version": "repo-file-v1:sha256:deb63d61c592ae150aa3fce236229a97a6bf67349174cf550f1a8a2660d55aee"
+        },
+        {
+          "resource": "repo://src/migrations/20261217_221948_guide_alerts.ts",
+          "version": "repo-file-v1:sha256:f7309342e57ae50357b11c86e68a0577e9a112556788c123a46f296f81326f7b"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-15T11:00:29.735Z"
+    "at": "2026-12-18T11:00:27.605Z"
   }
 }

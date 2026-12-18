@@ -38,6 +38,12 @@ sources:
     resource: repo://src/components/game/game.css
   - id: openwiki-source-2c139f34b50dd107e988159d
     resource: repo://src/components/game/PageEnhancements.tsx
+  - id: openwiki-source-10b141fabd87c71d7f0b8fd3
+    resource: repo://src/components/game/quest-done-island.ts
+  - id: openwiki-source-a19416c9f54c24ae8460b19b
+    resource: repo://src/components/game/QuestDone.tsx
+  - id: openwiki-source-0ebfb54fe4d367f0fc663c82
+    resource: repo://src/components/site/AccountButton.tsx
   - id: openwiki-source-2a67994ef743619f0decb35a
     resource: repo://src/components/site/Breadcrumb.tsx
   - id: openwiki-source-34975589d0e682c3e93c6920
@@ -74,10 +80,10 @@ sources:
     resource: repo://tests/unit/achievement-page.test.ts
   - id: openwiki-source-11e7656b6f45e0df5e5226e7
     resource: repo://tests/unit/alignment-quest-numbers.test.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Achievement page
@@ -88,11 +94,11 @@ An achievement page (`achievement-pages`, see [Achievement data model](achieveme
 
 `src/app/(frontend)/[slug]/page.tsx` renders `SlugContent` (`slug-page.tsx`) with the published source (`publishedSource` in `slug-source.ts`); `/vista-previa/<slug>` renders the same `SlugContent` with the draft source (see [Request pipeline](../architecture/request-pipeline.md)). `SlugContent` tries, in order:
 
-1. `loadGuidePage(slug)`: if a guide exists, render the guide (see [Guide page](../frontend/guide-page.md)).
-2. Otherwise `loadAchievementPage(slug)`: if found, render `AchievementView`.
-3. Otherwise `loadDofusGuide(slug)`: if found, render the Dofus guide (see [Dofus guide page](../dofus-guides/dofus-guide-page.md)).
-4. Otherwise `loadSitePage(slug)`: if found, render the standalone page or redirect to its legacy page (see [Standalone pages](../pages/standalone-pages.md)).
-5. Otherwise `loadChecklist(slug)`: if found, render the checklist (`SoulsView` for a souls checklist, `ChecklistView` otherwise) or redirect to its legacy page (see [Checklist page](../checklists/checklist-page.md) and [Souls checklist](../checklists/souls-checklist.md)).
+1. `loadQuestGuide(slug, source)` (the source's `guide`): if a guide exists, render `QuestGuideView` (see [Guide page](../frontend/guide-page.md)).
+2. Otherwise `source.achievement(slug)`: if found, render `AchievementView`.
+3. Otherwise `source.dofus(slug)`: if found, render the Dofus guide (see [Dofus guide page](../dofus-guides/dofus-guide-page.md)).
+4. Otherwise `source.sitePage(slug)`: if found, render the standalone page or redirect to its legacy page (see [Standalone pages](../pages/standalone-pages.md)).
+5. Otherwise `source.checklist(slug)`: if found, render the checklist (`SoulsView` for a souls checklist, `ChecklistView` otherwise) or redirect to its legacy page (see [Checklist page](../checklists/checklist-page.md) and [Souls checklist](../checklists/souls-checklist.md)).
 6. None of them: the caller's `missing`. On the public route that is `redirectOrNotFound(slug)` (`redirect-data.ts`), which answers a 308 to the page's new address when Torre changed its slug, and otherwise `notFound()` (see [Redirects, sitemap and robots](../operations/redirects-and-seo.md)); the preview always answers 404.
 
 Before rendering, the route passes the loaded data through `withSiteLinks` (`src/lib/site/site-links.ts`), so Torre's links to his own site become relative where this site serves the path (see [Legacy redirects, sitemap and robots.txt](../operations/redirects-and-seo.md)), and then through `withTitleLinks` (`src/lib/site/rich-title-links.ts`) with the published titles from `loadTitleLinks`, so a text of Torre's that names a published page links it; the view model also receives those `titles` for its prerequisites, notes, rewards and cards (see [Published-title links](../frontend/title-links.md)). Each found page also renders `ArticleData`, the page's Article JSON-LD.
@@ -142,7 +148,7 @@ Outside a Next request (scripts, the import, tests) `revalidateTag` throws a "st
   - Prerequisites: the rows Torre wrote in the page's «Prerrequisitos», each linked to its guide when a visitor can see it; a row with a chosen but unpublished guide has no link, and a row with no guide links the published page its text names (`prerequisiteLink`). With no rows, the quests required by the page's quests that are not part of the achievement, deduplicated, each linked to its published guide when there is one.
   - Rewards: experience, kamas and items from the page's `rewards`; an item row links the published page named like the item (`linkRewardItems`).
 - **Necesitarás en total** (`achievementNeeds`, below).
-- **Quest cards**: one per quest row, built by the exported `questCards`, with its number, level, title and the NPC render of its giver. The title is the name Torre gave the row, or the quest's name when he left it empty. The card links to a published guide when the row has one quest with a guide, or when every alternative of the row leads to the same guide (Torre writes one guide for all and links it to one of them); alternatives that lead to different guides get no link (`rowGuide`). A card still without a link takes one from the published quest guide whose title matches its own (`linkCardTitles`), never from an achievement or Dofus guide of the same name and never the page itself; the Dofus guide page reuses it.
+- **Quest cards**: one per quest row, built by the exported `questCards`, with its number, level, title and the NPC render of its giver. The title is the name Torre gave the row, or the quest's name when he left it empty. The card links to a published guide when the row has one quest with a guide, or when every alternative of the row leads to the same guide (Torre writes one guide for all and links it to one of them); alternatives that lead to different guides get no link (`rowGuide`). A card still without a link takes one from the published quest guide whose title matches its own (`linkCardTitles`), never from an achievement or Dofus guide of the same name and never the page itself; the Dofus guide page reuses it. Each card also carries `questIds`, the row's DofusDB quest IDs without repeats (`rowQuestIds`, from each quest's `dofusId`), so a row of alternatives counts as done with any of them.
 - **Paths** («Vías»): when the page names two or more paths and a row splits (see [Achievement data model](achievement-data.md)), `splitPaths` divides the rows. `quests` then holds only the common rows, and `paths` holds one entry per path with its name, «N misiones - Niveles X a Y», its cards (numbered after the common ones) and its own «Necesitarás en total» (the common rows plus its own). The [Dofus guide page](../dofus-guides/dofus-guide-page.md) reuses `questRows`, `questCards` and `cardLevels` for the quests of each achievement it lists.
 - **Metalogro list**: the metalogro's pages in order (`group.items`). The current one is marked; one that is not `published` is disabled, without a link. The page does not render this list; it only feeds previous and next.
 - **Previous and next**: the neighbours of the current page in that list. A neighbour that is not published shows dimmed with "En preparación" and no link.
@@ -226,6 +232,10 @@ Inside «Necesitarás en total», each non-empty group has its title. Items and 
 The intro and outro render through `GuideRichText`, so a «Vídeo» block in Torre's prose shows as the video facade that loads YouTube only on click.
 
 The page's only client island is the guide's `PageEnhancements`, here for the rewards bag, copying names and the sheet's open state; `LivePreviewRefresh` renders only in preview.
+
+### Quest done marks
+
+The quest list takes part in «Misiones hechas en toda la web» (see [Checklist progress](../checklists/progress.md)). `NumberedQuests` writes each row's `questIds` into a `data-q` attribute (space-separated, through `questIdsAttr` in `src/components/game/QuestDone.tsx`), and `AchievementQuests` renders one `QuestListLock` under its heading: a line that says what Premium gives with «Ver Premium». The markup is the same for everyone, because the page is ISR; CSS on `html[data-premium]` decides whether the lock shows. The marks themselves come from the Premium quest-done island, which the header account button loads only for a Premium session and which reads the `data-q` rows, not from the page's own islands.
 
 ## Breadcrumb
 

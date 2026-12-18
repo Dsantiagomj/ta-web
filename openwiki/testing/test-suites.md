@@ -72,16 +72,24 @@ sources:
     resource: repo://tests/e2e/cuentas-csp.spec.ts
   - id: openwiki-source-a715c7135b4fa6af4833af4e
     resource: repo://tests/e2e/cuentas-entrar.spec.ts
+  - id: openwiki-source-c50a57513f59b2880d73a4d2
+    resource: repo://tests/e2e/cuentas-guardadas.spec.ts
   - id: openwiki-source-64ba0d3d13170eb61d9608c9
     resource: repo://tests/e2e/cuentas-menu.spec.ts
+  - id: openwiki-source-31a594321a08e80f5c5f2f51
+    resource: repo://tests/e2e/cuentas-notas.spec.ts
   - id: openwiki-source-9a9c3c1b4c705e84bda3d7e7
     resource: repo://tests/e2e/cuentas-perfil.spec.ts
   - id: openwiki-source-2d6b8e32d3bb4d56bf5093cc
     resource: repo://tests/e2e/cuentas-personaje.spec.ts
+  - id: openwiki-source-17425ab399fd9cea386720ae
+    resource: repo://tests/e2e/cuentas-planificador.spec.ts
   - id: openwiki-source-626b7f33ddb20ce798a54c04
     resource: repo://tests/e2e/cuentas-privacidad.spec.ts
   - id: openwiki-source-cc8de129cc22529dbe506ad9
     resource: repo://tests/e2e/enlaces-externos.spec.ts
+  - id: openwiki-source-1e3a164e16d65dcf047233d9
+    resource: repo://tests/e2e/fixtures/cuentas-premium.ts
   - id: openwiki-source-292e3a6b24d79c0e1e6ab5b5
     resource: repo://tests/e2e/fixtures/cuentas-server.ts
   - id: openwiki-source-4416cc7317c4d82e3e3b5a9d
@@ -104,12 +112,8 @@ sources:
     resource: repo://tests/e2e/layout-lint.ts
   - id: openwiki-source-e93314dd57b554043afd97ed
     resource: repo://tests/e2e/logro-sin-misiones.spec.ts
-  - id: openwiki-source-1f65cb688406ef2eb6ebe494
-    resource: repo://tests/e2e/logro.spec.ts
   - id: openwiki-source-9484de14d1905b6558564507
     resource: repo://tests/e2e/maquetacion.spec.ts
-  - id: openwiki-source-cf2cbbdb1dcdabf3a2d7fb52
-    resource: repo://tests/e2e/metalogros.spec.ts
   - id: openwiki-source-0d3ca97f277fd81c10735a75
     resource: repo://tests/e2e/movimiento.spec.ts
   - id: openwiki-source-8678a106da2f0cdc8cdcbe91
@@ -188,8 +192,6 @@ sources:
     resource: repo://tests/integration/alignment-numbers.test.ts
   - id: openwiki-source-fe280752cf4e8fded95852d9
     resource: repo://tests/integration/backfill-fights.test.ts
-  - id: openwiki-source-cb75e69c02d7702f518710b0
-    resource: repo://tests/integration/backfill-summary-text.test.ts
   - id: openwiki-source-94af8b2504fe0807df781931
     resource: repo://tests/integration/cache-dependents.test.ts
   - id: openwiki-source-add53939213eca5f97813265
@@ -222,20 +224,12 @@ sources:
     resource: repo://tests/integration/guide-search-index.test.ts
   - id: openwiki-source-8f0065e4504cfadc651f72a5
     resource: repo://tests/integration/guide-single-quest-migration.test.ts
-  - id: openwiki-source-320ff860c1a7de47e4c8c77d
-    resource: repo://tests/integration/import-alignment-achievements.test.ts
   - id: openwiki-source-3154ea827a6b722a7e3fcda0
     resource: repo://tests/integration/import-delta-moved.test.ts
-  - id: openwiki-source-ad71a64f6dd2ca8539db322b
-    resource: repo://tests/integration/import-delta.test.ts
   - id: openwiki-source-6d63967683e8fb611f26b906
     resource: repo://tests/integration/import-disconnect.test.ts
   - id: openwiki-source-5cd8fc4d5a65c01359ed92e2
     resource: repo://tests/integration/import-quest-guides.test.ts
-  - id: openwiki-source-93b4381cfff66e6b28748328
-    resource: repo://tests/integration/legacy-links.test.ts
-  - id: openwiki-source-ac4e7288ab3ba74b8c2eb11c
-    resource: repo://tests/integration/live-slugs.test.ts
   - id: openwiki-source-5499b0246aea502e21e3ff29
     resource: repo://tests/integration/lost-letter-slugs.test.ts
   - id: openwiki-source-9b2d64af2f2fa6f4c44f8880
@@ -254,8 +248,12 @@ sources:
     resource: repo://tests/integration/member-grants.test.ts
   - id: openwiki-source-d138168f43730fbac7d504df
     resource: repo://tests/integration/member-progress.test.ts
+  - id: openwiki-source-02e332a67ede84efa25b8499
+    resource: repo://tests/integration/member-session-limit.test.ts
   - id: openwiki-source-89966f8ccf6159b14feb371e
     resource: repo://tests/integration/member-social.test.ts
+  - id: openwiki-source-14abdc4c8ac51f6b027b5572
+    resource: repo://tests/integration/member-team.test.ts
   - id: openwiki-source-a6cdaab0cfeb9dcfe8511d62
     resource: repo://tests/integration/migrations.test.ts
   - id: openwiki-source-6021ce640693dcec468af31c
@@ -268,6 +266,8 @@ sources:
     resource: repo://tests/integration/panel-search.test.ts
   - id: openwiki-source-dbcd0524c9464e05f7f54ade
     resource: repo://tests/integration/payload.ts
+  - id: openwiki-source-978e127c73376b1f1968f44a
+    resource: repo://tests/integration/planner-queries.test.ts
   - id: openwiki-source-2fcf072a4347fe9108d516d5
     resource: repo://tests/integration/public-revalidation.test.ts
   - id: openwiki-source-eed230c95a687b982688e308
@@ -286,8 +286,6 @@ sources:
     resource: repo://tests/integration/remove-step-title-migration.test.ts
   - id: openwiki-source-f4f637fe7c0ff45ea1a88a59
     resource: repo://tests/integration/site-counts.test.ts
-  - id: openwiki-source-4244ac2d5001271bd2048f96
-    resource: repo://tests/integration/table-block.test.ts
   - id: openwiki-source-cb15629b981f292fdc846429
     resource: repo://tests/integration/users-lockout.test.ts
   - id: openwiki-source-5bc1bf3e63433094c2d46303
@@ -308,16 +306,10 @@ sources:
     resource: repo://tests/unit/blocked-crawlers-proxy.test.ts
   - id: openwiki-source-32d243fc1b3c75f6d8fa3f97
     resource: repo://tests/unit/checklist-compact.test.ts
-  - id: openwiki-source-047e09f9b2ecbf06e4bdfa8e
-    resource: repo://tests/unit/checklist-components.test.tsx
-  - id: openwiki-source-3334082eaeaee281cc62905a
-    resource: repo://tests/unit/checklist-page.test.ts
   - id: openwiki-source-5725e0d36321b0c5eee90e65
     resource: repo://tests/unit/checklist-prerequisite-card.test.ts
   - id: openwiki-source-6fa90806f898567a1eb0ca24
     resource: repo://tests/unit/checklist-progress-tombstones.test.ts
-  - id: openwiki-source-61555a7ba595ee970c5606d9
-    resource: repo://tests/unit/checklist-road-ui.test.tsx
   - id: openwiki-source-12674467bec497be52f26749
     resource: repo://tests/unit/comment-rules.test.ts
   - id: openwiki-source-3fc2c02c456e1e51768c4446
@@ -396,8 +388,6 @@ sources:
     resource: repo://tests/unit/member-auth-options.test.ts
   - id: openwiki-source-564c1ec95394687b2677d25c
     resource: repo://tests/unit/member-client-ip.test.ts
-  - id: openwiki-source-9fda18df2f68b7adfd8498a6
-    resource: repo://tests/unit/member-email-e2e-projects.test.ts
   - id: openwiki-source-dbbb20c371c29b232fe012ab
     resource: repo://tests/unit/member-email-outbox.test.ts
   - id: openwiki-source-351aee394ed501509f4a7624
@@ -410,14 +400,14 @@ sources:
     resource: repo://tests/unit/metalogros-anchor.test.ts
   - id: openwiki-source-ba586d7ff18fe69fca7e3c65
     resource: repo://tests/unit/need-notes.test.ts
+  - id: openwiki-source-67452f235b82747d7c619026
+    resource: repo://tests/unit/offline-sw.test.ts
   - id: openwiki-source-c37468b2cd395ca6f92ba8f6
     resource: repo://tests/unit/panel-writing-kit.test.tsx
   - id: openwiki-source-db40b679c6b9755b69868403
     resource: repo://tests/unit/payload-form-helpers-patch.test.ts
   - id: openwiki-source-4099f4e6326fbad2b7a0aa08
     resource: repo://tests/unit/perfil-island.test.tsx
-  - id: openwiki-source-263f520aa9ac0f48f3743130
-    resource: repo://tests/unit/playwright-projects.test.ts
   - id: openwiki-source-6dc0247a93b3c932be6710b1
     resource: repo://tests/unit/progress-import.test.ts
   - id: openwiki-source-fbf6b6396261c9123e914a15
@@ -450,6 +440,8 @@ sources:
     resource: repo://tests/unit/start-script.test.ts
   - id: openwiki-source-56eed4e45701ea6820d33662
     resource: repo://tests/unit/test-database-env.test.ts
+  - id: openwiki-source-ca22a46c7864184d49dc01b8
+    resource: repo://tests/unit/theme.test.ts
   - id: openwiki-source-d06948302d69517a1c352582
     resource: repo://tests/unit/title-links.test.ts
   - id: openwiki-source-ec6f86966a8f8c08cdb73603
@@ -462,10 +454,10 @@ sources:
     resource: repo://vitest.import.config.mts
   - id: openwiki-source-57da85ca1bb457973a5594ff
     resource: repo://vitest.integration.config.mts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Test suites
@@ -503,7 +495,7 @@ The repo works test-first (AGENTS.md: strict TDD). There are seven suites. All o
 - achievement additions: `achievement-dungeons` (dungeon bosses in «Necesitarás en total»), `import-achievement-prose` and `import-achievement-pages`, and `import-media-by-url`. See [Achievement prose import](../data/achievement-prose-import.md);
 - motion: `view-transition` (`smoothUpdate` with a type, without view transitions, with reduced motion and with a callback-only browser; see [Styles, tokens and site shell](../frontend/styles-and-shell.md#motion)), `tilt` (the shared tilt of posters and Dofus cards) and `ambience` (the particle layer);
 - newer features: `pages-collection`, `site-pages` and `import-pages-convert` (standalone pages); `site-copy`, `site-copy-globals`, `site-copy-seed` and `index-texts` (the site copy globals); `slug-redirects`; `torre-correction`, `game-data-refresh-endpoint`, `refresh-game-data-summary` and `refresh-row-failures` (corrections and refresh runs); `guide-reward-text`, `guide-backfill-rewards`, `guide-prefer-dofusdb`, `guide-reward-typos` and `shown-items-backfill` (guide rewards); `checklist-road`, `checklist-road-ui`, `checklist-progress-todos`, `import-checklist-todos` and `checklist-souls-nav` (the rush checklist and souls navigation; the Dofus road also on a single-Dofus checklist, in the strip only); `dofus-egg`, `dofus-index-island` (the `/guias-dofus` island's import graph) and `import-dofus-site-links`; `admin-block-thumbnails`; and `playwright-projects` (panel specs run in their own one-worker project).
-- color design and themes: `theme` and `mode-script` (the free themes, Amakna by default, both cookies), `theme-picker` (`.test.tsx`), `theme-color` (the browser bar color per theme and mode), `theme-css` (hue and token contrast), `callout-fill` (each callout keeps its hue and its ink passes 4.5:1), `achievement-sheet-rule` (the sheet's rule at 3:1 in every theme and mode), `admin-colors` (the panel's Arcano colors match `theme.css`), `dofus-egg-line` (the Dofus card borders at 3:1), `meta-parts` (`.test.tsx`), `print-css` (the print stylesheet), `error-pages` (`.test.tsx`) and `checklist-progress-state` (`data-ck-state`). See [Theme and mode](../frontend/theme-and-mode.md) and [Styles, tokens and site shell](../frontend/styles-and-shell.md);
+- color design and themes: `theme` and `mode-script` (Amakna and Arcano free, Bonta, Brâkmar and Ocre falling back to Amakna without the entitlement, Amakna by default, both cookies and the separate Premium hint cookie), `theme-picker` (`.test.tsx`), `theme-color` (the browser bar color per theme and mode), `theme-css` (hue and token contrast), `callout-fill` (each callout keeps its hue and its ink passes 4.5:1), `achievement-sheet-rule` (the sheet's rule at 3:1 in every theme and mode), `admin-colors` (the panel's Arcano colors match `theme.css`), `dofus-egg-line` (the Dofus card borders at 3:1), `meta-parts` (`.test.tsx`), `print-css` (the print stylesheet), `error-pages` (`.test.tsx`) and `checklist-progress-state` (`data-ck-state`). See [Theme and mode](../frontend/theme-and-mode.md) and [Styles, tokens and site shell](../frontend/styles-and-shell.md);
 - zone background: `zone-background` (subarea, map pick, watermark crop), `zone-background-layer` (`.test.tsx`), `zone-background-fields` and `zone-veil` (text and rule contrast over the veil). See [Zone background](../frontend/zone-background.md);
 - tooling: `commit-msg` (runs the git hook script), `gga-review-hook` (the gga hook pins the review model), `review-release` (the `pnpm review:release` planning: file selection, batches, prompt, verdict and report; see [Release review](../workflows/release-review.md)), `lighthouse-ci` (the `lighthouserc.cjs` assertions, `LHCI_PORT` and `lhciEnv`; see [Performance budgets](performance-budgets.md)), `release-workflow` (what `release.yml` deploys) and `next-compression` (Next gzips route handlers).
 - delta import and golden pages: `import-inventory`, `import-delta-rule`, `import-delta-match` and `import-delta-metalogros` (see [Inventory and delta import](../data/delta-import.md#tests)); `import-golden-trim-source`, `import-golden-stable-json`, `import-golden-line-diff` and `import-golden-refresh` (see [Import golden tests](import-golden.md#unit-tests-of-the-tooling)); `import-summary-text` and `import-alignment-achievements`;
@@ -518,6 +510,7 @@ The repo works test-first (AGENTS.md: strict TDD). There are seven suites. All o
 - members, billing and caches (2026-12-10): `member-flags`, `member-auth-options`, `member-auth-route`, `member-auth-cache`, `member-me-route`, `member-api-reserved`, `member-client-ip`, `member-social`, `member-migration`, `member-viewer-isr` and `sign-up-consent` (`.test.tsx`) (the accounts behind `MEMBERS_ENABLED`; see [Member accounts and sign-in](../members/accounts-and-auth.md)); `member-email`, `member-email-outbox`, `member-email-resend` and `member-email-e2e-projects` (the mail transports, and that each `cuentas-*.spec.ts` runs only in its own Playwright project); `member-entitlements`, `member-grants-actions`, `member-grants-config`, `member-grants-view` (`.test.tsx`), `billing-config`, `billing-paddle` and `billing-polar` (see [Premium entitlements and billing](../members/premium-and-billing.md)); `member-progress-entries`, `progress-sync`, `progress-sync-entries`, `progress-sync-start`, `progress-sync-signout`, `progress-import`, `progress-import-dialog` (`.test.tsx`), `checklist-progress-merge` and `checklist-progress-write-listener` (see [Account progress sync](../members/progress-sync.md)); `account-button` and `account-slot` (`.test.tsx`: the header's account entry); `public-change` (what a save changes for a visitor and which cache tags it expires; see [Cache revalidation on publish](../architecture/cache-revalidation.md)); `home-notice` (Torre's notice on the home page); and `payload-form-helpers-patch`, `payload-ui-getdata-patch` and `admin-form-state-selectors` (the patched Payload form helpers return exactly what the originals did, and the checklist form's selectors walk the form once per state).
 - member screens, comments and email (2026-12-11 to 2026-12-13): `member-require`, `member-next-path`, `member-layouts`, `member-auth-api`, `entrar-api`, `entrar-validation`, `entrar-forms` and `entrar-recovery` (`.test.tsx`, with `tests/unit/helpers/entrar-dom.tsx`) (the guards, the safe `next` path and the `/entrar` screens; see [Member screens](../members/member-screens.md)); `perfil-rules`, `perfil-island`, `profile-name`, `member-character`, `breeds`, `personaje-card`, `privacidad-components` and `privacidad-device` (the `/cuenta` tabs, the character and the sessions list); `member-beta-testers` (the panel's beta list); `comment-rules`, `comments-island-logic`, `comments-section`, `comment-actions`, `admin-comments-queue`, `comments-view` and `comments-queue-overlap` (`.test.tsx` where they render) (comments and their moderation queue; see [Quest guide comments](../members/quest-comments.md)); `correo-quota`, `correo-webhook` and `http-body` (the Resend quota alerts, the signed bounce webhook and the size-limited body reader); `analytics-track` (`track()` dropping values with `@`; see [Analytics](../operations/analytics.md)); and `mode-system` and `appearance-card` (`.test.tsx`) (the system mode preference and the «Apariencia» card; see [Theme and mode](../frontend/theme-and-mode.md)).
 - ads, panel host, sign-up limits and CDN purge (2026-12-14 and 2026-12-15): `ads`, `ad-networks`, `ads-global`, `ads-layout`, `ads-txt-route` and `ads-migration` (the ads loader script, the networks list and its script parsing, the «Publicidad» global, the layout tag and `/ads.txt`; see [Advertising](../operations/advertising.md)); `panel-host`, `panel-host-proxy` and `panel-host-users` (the panel on its own host; see [Panel host](../operations/panel-host.md)); `member-signup-cap` and `admin-devices-view` (`.test.tsx`; see [Sign-up limits and account blocks](../members/sign-up-limits-and-blocks.md)); `cdn-purge` (emptying the CDN after a save); `same-secret` (`sameSecret` refuses another value of any length or an empty one); and `actions-pinned` (every third-party action a file under `.github/` uses is pinned to a full commit SHA, not a movable tag).
+- Premium features (2026-12-16 to 2026-12-18): `premium-lock`, `premium-page` and `plan-card` (`.test.tsx`: the lock that sends to `/premium`, the plan page and the «Suscripción» card), `account-tabs-premium`, `sessions-card-plan` (`.test.tsx`), `session-limit-config`, `member-session-limit` and `member-closed-sessions` (the device limit on free accounts and the closed-session note; see [Premium entitlements and billing](../members/premium-and-billing.md)); `personajes-list`, `account-button-characters`, `checklist-character-ui` and `progress-sync-switch` (the character list and switching characters; see [Characters](../members/characters.md)); `checklist-souls-counter` (`.test.tsx`: the Premium soul counter); `quest-done`, `quest-done-island`, `account-button-hechas`, `resume-record` and `resume-island` (marking a quest as done from its guide, and «Seguir donde ibas»); `compact-mode` and `guide-overlay` (`.test.tsx`; see [Compact mode and the in-game overlay](../frontend/compact-mode-and-overlay.md)); `offline-assets`, `offline-copies`, `offline-sw`, `offline-sync`, `saved-guides-page` and `saved-guides-ui` (saved guides and the copies `public/sw.js` serves without a connection; see [Saved guides and offline reading](../members/saved-guides-and-offline.md)); `member-notes` and `member-notes-island` (see [Step notes](../members/step-notes.md)); `member-team-query`, `team-island` and `account-button-equipo` (see [Team progress](../members/team-progress.md)); and `planner-client-logic`, `planner-entry-points`, `planner-island`, `planner-route` and `dofus-quest-rows` (see [Dofus planner](../members/dofus-planner.md)).
 
 ## Integration
 
@@ -556,6 +549,7 @@ Real Payload (`getPayload`) against a real Postgres with the committed migration
 - Members (2026-12-10): `member-schema`, `member-auth-route`, `member-email-password`, `member-oauth-session`, `member-social`, `member-sessions`, `member-rate-limits`, `member-beta`, `member-account`, `member-profiles`, `member-viewer`, `member-panel-separation` and `member-access-matrix` run Better Auth against Postgres through `tests/integration/fixtures/member-auth-harness.ts`, with the OAuth providers faked at their boundary; `member-grants` covers manual Premium grants, and `member-progress` and `member-progress-sync` the synced checklist progress. See [Member accounts and sign-in](../members/accounts-and-auth.md), [Premium entitlements and billing](../members/premium-and-billing.md) and [Account progress sync](../members/progress-sync.md).
 - Member screens and comments (2026-12-11 to 2026-12-13): `member-signup-terms`, `member-name-rules`, `member-last-method`, `member-entrar-links` and `member-beta-panel` (accepted terms and the member name at sign-up, the last sign-in method cookie, the verification link opening the session and returning to the requested path, and the panel's beta list opening and closing the beta), `member-perfil`, `member-personaje`, `member-avatar` and `member-account-data` (the profile, the character, avatar uploads and the account export and deletion), `member-comments`, `member-comments-http` and `comment-moderators` (comment rules against Postgres, the `/api/comentarios` routes and who may moderate), and `correo-alertas` (the signed Resend webhook alerting Sentry on a bounce without the address, once per delivery). See [Member screens](../members/member-screens.md) and [Quest guide comments](../members/quest-comments.md).
 - Ads and sign-up limits (2026-12-14): `ads.test.ts` (the «Publicidad» global: administrator-only access, the default networks when it was never saved, none when it was saved empty), `member-devices.test.ts` (the device cookie and the per-device sign-up limit), `member-signup-cap.test.ts` (the daily and per-IP email sign-up caps) and `member-device-report.test.ts` (browsers shared by several accounts, blocking and unblocking). See [Advertising](../operations/advertising.md) and [Sign-up limits and account blocks](../members/sign-up-limits-and-blocks.md).
+- Premium features (2026-12-16 to 2026-12-18): `member-session-limit.test.ts` (a free account keeps two devices by default, `MEMBERS_FREE_SESSIONS` changes it, Premium keeps all, a lapsed Premium gets the free limit), with `member-session-limit-failure` and `member-closed-session-failure` (sign-in goes on and the error reaches Sentry when trimming or recording a closed session fails); `member-saved-guides.test.ts` (`/api/guardadas`), `member-notes.test.ts` (`/api/notas`: the gates, then Premium writing and reading), `member-team.test.ts` (`/api/equipo`: 401, 403 `premium_required`, the 200-id cap, never another member's progress, 429 with `Retry-After`) and `planner-queries.test.ts` (`buildPlannerData` and `GET /api/planificador`, including that the planner data fits Next's 2 MB cache).
 - Cache and editing (2026-12-10): `public-revalidation.test.ts` checks which tags a panel save expires (nothing for a draft, the page alone for its own fields, the pages and lists that show a shared field), `cache-dependents.test.ts` checks that the reverse lookups in `src/collections/revalidate-dependents.ts` expire exactly the pages that show a change, `root-slug-reserved.test.ts` refuses guides and pages named like the member routes, and `quest-guide-step-template.test.ts` checks that a new panel guide saves its 15 empty steps as a draft and drops the unused ones on publish.
 
 ## Import golden pages
@@ -573,7 +567,7 @@ Real Payload (`getPayload`) against a real Postgres with the committed migration
 5. `scripts/clear-data-cache.ts` empties Next's data cache and the stored ISR pages, so nothing cached by an earlier run hides the fresh database.
 6. `pnpm start --port 3100` (`E2E_PORT`), a port of its own so a running `pnpm dev` on 3000 is never reused by mistake.
 7. `analyticsWebServer`: a second `pnpm start` on the same database and a copy of the same build (`scripts/copy-build.ts` copies `.next` to `.next-analytics` without its caches and stored pages, and the server runs with `NEXT_DIST_DIR=.next-analytics`, because stored ISR pages keep the environment they were generated with), on `E2E_ANALYTICS_PORT` (default `E2E_PORT` + 2), with Umami pointed at a fake host, for `analitica.spec.ts`. It starts after the main server, which builds, migrates and seeds. See [Analytics with Umami](../operations/analytics.md#how-the-tests-keep-it-off).
-8. `cuentasWebServer` (`tests/e2e/fixtures/cuentas-server.ts`): a third `pnpm start` on the same database and its own copy of the build (`.next-analytics/cuentas`) on `E2E_ACCOUNTS_PORT` (default `E2E_PORT` + 6), the only server with `MEMBERS_ENABLED=1`, because the rest of the suite expects `/api/me` to be a 404. `playwright.config.ts` adds Cloudflare's always-passing Turnstile test site key, which the `/entrar` screens read from the process environment when they render, not from the shared build. It uses test-only secrets, Cloudflare's always-passing Turnstile test secret, no OAuth providers or Resend, and the fake mail transport: every message is written to `MEMBER_EMAIL_OUTBOX`, a folder outside the repository named after the port (`E2E_OUTBOX_DIR`), which a production build allows only with `E2E_OUTBOX_ALLOWED=1`.
+8. `cuentasWebServer` (`tests/e2e/fixtures/cuentas-server.ts`): a third `pnpm start` on the same database and its own copy of the build (`.next-analytics/cuentas`) on `E2E_ACCOUNTS_PORT` (default `E2E_PORT` + 6), the only server with `MEMBERS_ENABLED=1`, because the rest of the suite expects `/api/me` to be a 404. `playwright.config.ts` adds Cloudflare's always-passing Turnstile test site key, which the `/entrar` screens read from the process environment when they render, not from the shared build. Both it and the fixture raise `MEMBERS_EMAIL_SIGNUPS_PER_DAY`, because every account spec signs up against the same database on the same day and the default daily cap of 50 refused the later ones with a 403; no E2E spec measures that cap, the integration tests do. It uses test-only secrets, Cloudflare's always-passing Turnstile test secret, no OAuth providers or Resend, and the fake mail transport: every message is written to `MEMBER_EMAIL_OUTBOX`, a folder outside the repository named after the port (`E2E_OUTBOX_DIR`), which a production build allows only with `E2E_OUTBOX_ALLOWED=1`.
 
 `appWebServers` in `tests/e2e/app-server.ts` builds that server list and passes `DATABASE_URL_DIRECT` equal to `DATABASE_URL`, because `pnpm migrate` prefers the direct URL, sets `NEXT_PUBLIC_SITE_URL` to the local origin, which `next start` requires, blanks every `S3_*` variable and `MEDIA_BASE_URL` so the seeded image goes to local disk, in the database's own folder (`MEDIA_STATIC_DIR`, `media/test/<database>`), sets `TWITCH_LIVE_URL` to `off` so no test reaches the network, blanks both Umami variables so no test counts a visit, and blanks `ADS_ENABLED` so no test loads ads and the budgets measure only the site's own JavaScript. A suite's own `env` wins over these. `playwright.config.ts` adds `E2E_DESIGN_CATALOG=1` to the app's environment, which opens the `/sistema` catalog on this production build; no deployed environment sets it. In CI: one worker, one retry, traces on first retry, GitHub and HTML reporters, and `forbidOnly`.
 
@@ -597,7 +591,7 @@ Specs:
 - `inicio.spec.ts`: the home page and its hero search, including achievements in their own group and the Clases and Mazmorras cards without a link. See [Home page](../frontend/home-page.md#tests).
 - `brand.spec.ts`: the favicon SVG, PNG fallback and iOS icon links, the emblem left of the name in the header with the theme colors, 30px on phones, and axe on the header in Arcano dark and light.
 - `fonts.spec.ts`: the home page and the guide preload only the Montserrat and Rowdies files, every Montserrat weight comes from its file in one family, the guide title is Rowdies 700 with Lexend part headings, and card titles, buttons and eyebrows are Lexend.
-- `temas.spec.ts`: the theme (the server rendering Amakna dark even with other cookies, each free theme's cookie, Ocre included, applied before first paint, the `localStorage` theme applied and its cookie rewritten), the header theme picker (menu, keyboard, click, Escape and outside click, swatches following the mode, the menu inside the viewport) and the browser bar color. See [Theme and mode](../frontend/theme-and-mode.md#tests).
+- `temas.spec.ts`: the theme (the server rendering Amakna dark even with other cookies, the Arcano cookie applied before first paint, a Premium theme cookie painting Amakna without the `ta-premium` hint and its own theme with it, the `localStorage` theme applied and its cookie rewritten), the header theme picker (menu, keyboard, click, Escape and outside click, swatches following the mode, the free themes and the locked «Premium» group, the menu inside the viewport) and the browser bar color. See [Theme and mode](../frontend/theme-and-mode.md#tests).
 - `fondo-zona.spec.ts`: the zone background behind a seeded guide and achievement page, its veil, the rules and darkened hues over it, and pages without a zone. See [Zone background](../frontend/zone-background.md#tests).
 - `kofi.spec.ts`: the Ko-fi header button at each width and the floating one. See [Site header, footer and search](../frontend/site-shell-and-search.md#tests).
 - `ancho.spec.ts`: the full-width frame: the header, content and footer sharing their edges, the side margin at each width, the content capped at 110rem and centered at 2560px with backgrounds reaching the edges, the floating Ko-fi ending where the content ends, no page overflowing, more Dofus cards per row on wide screens, checklist posters starting at the left, columns reaching the right gutter (on achievement pages and Dofus guides the quests reach the sheet), running text not growing with the column, the quest guide's video stopping at 81rem and the Dofus guide's video filling its column up to 81rem.
@@ -611,7 +605,8 @@ Specs:
 - `cache-paginas.spec.ts`: the ISR pages. Each public page type answers its second request from the cache with a CDN-cacheable header and no cookies; `/buscar` and `/api/health` are never stored; with a panel session the public address still never shows a draft; the preview without a session is a 404 that is not stored; a draft checklist's details come only with a session and `?vista-previa=1`, privately, while a published one's stay public; invented addresses are each an uncached 404, neither on disk nor in the CDN; `/slug-conocido` answers nobody without its token; changed slugs, unpublished pages and legacy URLs still answer as before; a member session cookie still gets the cached guide with no `private`, `Vary: Cookie` or `Set-Cookie`; and with the accounts off `/api/me` and the other member routes are uncached 404s (`private, no-store`) and the page shows no sign-in entry. `location.ts` reads a redirect's `Location` header, which a first ISR response repeats.
 - `csp.spec.ts` and `panel-csp.spec.ts`: the blocking Content-Security-Policy, and no Report-Only header, on the site and in the panel, stored pages still cached with it, and normal use leaving no violation events (`panel-csp.spec.ts` waits for the live preview frame's `load`, because the panel keeps a connection open and the network never goes idle); `panel-objetos.spec.ts`: the DofusDB item picker in the real panel; `cloudflare-access.spec.ts`: with two local servers standing in for the site and another origin, the Access token reaches the site and is not carried across a redirect to another origin. See [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md#tests) and [DofusDB item picker](../cms/dofusdb-item-picker.md#tests).
 - `cuentas-correo.spec.ts` (project `cuentas`): through the real `/api/auth/*`, `/api/me` and `/api/progress` of a production build, signing up sends the verification link and no session exists until it is opened; an unsolved Turnstile challenge refuses sign-up and sends no mail; a wrong password and an unknown address get the same error; a password reset sets a new password, closes every session and retires the old one, and a reset for an unknown address answers the same and sends nothing; signing out retires the cookie; and a cross-origin request that changes something is refused. `tests/e2e/fixtures/cuentas-api.ts` holds the shared calls and reads the links from the outbox.
-- The other `cuentas-*.spec.ts` files (project `cuentas`, in a browser): `cuentas-entrar` (the `/entrar` sign-in, sign-up and recovery screens, with axe), `cuentas-perfil`, `cuentas-personaje` and `cuentas-privacidad` (the `/cuenta` profile, the character created at `/cuenta/bienvenida` and edited at `/cuenta/personaje`, and the sessions, data download and account deletion at `/cuenta/privacidad`), `cuentas-cabecera` and `cuentas-menu` (the header's «Entrar» for visitors when accounts are open, and the account menu without «Apariencia» or Premium), `cuentas-comentarios` (the comments island loading near its section on the ISR guide) and `cuentas-csp` (the account screens and comments with no `securitypolicyviolation`, Turnstile included). Their fixtures live in `tests/e2e/fixtures/cuentas-*.ts`. `panel-comentarios.spec.ts` checks that an administrator sees the moderation queue at `/admin/comentarios` with its tabs and no axe errors, and that an editor without «Moderar comentarios» neither sees it in the menu nor uses it by typing the address.
+- The other `cuentas-*.spec.ts` files (project `cuentas`, in a browser): `cuentas-entrar` (the `/entrar` sign-in, sign-up and recovery screens, with axe), `cuentas-perfil`, `cuentas-personaje` and `cuentas-privacidad` (the `/cuenta` profile, the character created at `/cuenta/bienvenida` and edited at `/cuenta/personaje`, and the sessions, data download and account deletion at `/cuenta/privacidad`), `cuentas-cabecera` and `cuentas-menu` (the header's «Entrar» for visitors when accounts are open, and the account menu with the «Cuenta gratis» plan row linking to `/cuenta/suscripcion`, without «Apariencia»), `cuentas-comentarios` (the comments island loading near its section on the ISR guide) and `cuentas-csp` (the account screens and comments with no `securitypolicyviolation`, Turnstile included). `cuentas-entrar` also checks the note a browser reads at `/entrar` after the device limit closed its session, and `cuentas-perfil` that a free member with a forged Premium hint goes back to Amakna and loses the hint. Their fixtures live in `tests/e2e/fixtures/cuentas-*.ts`.
+- Premium specs (project `cuentas`): `grantPremium` and `lapsePremium` in `tests/e2e/fixtures/cuentas-premium.ts` write or revoke a manual grant in the test database, and `premiumWithTeam` in `cuentas-equipo.ts` adds a second character. `cuentas-almas` (the soul counter), `cuentas-compacto` (compact mode and «Encima del juego»), `cuentas-selector` (switching character from a checklist), `cuentas-hechas` (a quest marked in its guide shows as done in the checklist, the achievement and the Dofus pages), `cuentas-seguir` («Seguir donde ibas»), `cuentas-guardadas` (saving a guide, reading it offline and the change notice), `cuentas-notas` (step notes), `cuentas-equipo` (marking a quest for the other character) and `cuentas-planificador` (the planner route) each check the Premium behavior and the lock a free account or a visitor sees instead. `panel-comentarios.spec.ts` checks that an administrator sees the moderation queue at `/admin/comentarios` with its tabs and no axe errors, and that an editor without «Moderar comentarios» neither sees it in the menu nor uses it by typing the address.
 - `panel-aviso.spec.ts`: Torre's notice written in the «Aviso» tab of «Ajustes del sitio» shows as a bubble over his question on the home page and, once closed, stays closed. `panel-plantilla.spec.ts`: a new quest guide starts with 15 steps of a text and two screenshots, and publishing drops the empty ones without complaining about unchosen screenshots.
 - `smoke-cache-cuentas.spec.ts` (`@smoke`): against the deployed URL, `/api/me`, `/api/progress` and `/api/auth/get-session` answer `private, no-store` twice with a member cookie and never as a Cloudflare HIT, and the home page with that cookie sets no cookie and stays public.
 - `checklist-tramos.spec.ts`: the sections of a checklist's step list (titles and steps numbered across the checklist, a section hidden when the filter or search leaves it empty, a checklist without sections), and the step title clear of the sheet's close button on a phone. See [Checklist page](../checklists/checklist-page.md#tests).

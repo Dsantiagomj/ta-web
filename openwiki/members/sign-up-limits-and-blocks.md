@@ -3,9 +3,6 @@ type: feature
 title: Sign-up limits and account blocks
 description: The abuse brakes on member accounts, covering the ta-device cookie and its per-device sign-up limit, the daily email sign-up cap and its per-IP variant, panel blocks that refuse new sessions, and the /admin/dispositivos report of browsers shared by several accounts.
 tags: [members, auth, abuse, rate-limit, payload-admin]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
 sources:
   - id: openwiki-source-c9cfd5ff3f768e38c4258c89
     resource: repo://src/components/admin/devices/actions.ts
@@ -33,7 +30,10 @@ sources:
     resource: repo://tests/integration/member-devices.test.ts
   - id: openwiki-source-6cb28dd5781d6e27a5753507
     resource: repo://tests/integration/member-signup-cap.test.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Sign-up limits and account blocks
@@ -48,6 +48,8 @@ Member accounts (see [Member accounts and sign-in](accounts-and-auth.md)) have f
 | Account block | `src/lib/members/blocks.ts`, `device-report.ts` | Any new session for a blocked member | An administrator in `/admin/dispositivos` |
 
 All three sign-up guards are Better Auth plugins that `createMemberAuth` passes to `memberAuthPlugins` as `guards`. They run after the terms and name checks and before the closed beta, so an email on the beta list and one outside it get the same 403 and the response never reveals the list. The variables are documented in `.env.example`; see [Configuration](../architecture/configuration.md).
+
+These brakes limit how many accounts are created. A different limit applies to sessions: a free account keeps a limited number of devices signed in, and the `session.create.after` hook signs out the oldest when a new one opens (see [Premium entitlements and billing](premium-and-billing.md#device-limit-on-free-accounts)).
 
 None of these is a hard contract. Clearing cookies or a private window skips the device limit, and two simultaneous sign-ups right at the daily cap can both pass. They are cheap brakes for quota and duplicate characters, and the panel sees the rest.
 

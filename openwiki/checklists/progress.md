@@ -14,8 +14,12 @@ sources:
     resource: repo://src/components/checklist/road-ui.ts
   - id: openwiki-source-d6f80588b0c529412fb9c0ec
     resource: repo://src/components/checklist/souls-ui.ts
+  - id: openwiki-source-10b141fabd87c71d7f0b8fd3
+    resource: repo://src/components/game/quest-done-island.ts
   - id: openwiki-source-0cb986b9dee2806b719ee720
     resource: repo://src/lib/checklists/page.ts
+  - id: openwiki-source-20660e079137b61865db51df
+    resource: repo://src/lib/checklists/progress/character.ts
   - id: openwiki-source-f4964b346e811eaee257007f
     resource: repo://src/lib/checklists/progress/engine.ts
   - id: openwiki-source-0955f7688eb9b939b9be90b1
@@ -24,6 +28,8 @@ sources:
     resource: repo://src/lib/checklists/progress/legacy.ts
   - id: openwiki-source-2ea517e9d3f56474fd174fe0
     resource: repo://src/lib/checklists/progress/merge.ts
+  - id: openwiki-source-70dcef89ed4b5180a125f60b
+    resource: repo://src/lib/checklists/progress/quest-done.ts
   - id: openwiki-source-88f171d1c78a86ee4646e5fd
     resource: repo://src/lib/checklists/progress/souls.ts
   - id: openwiki-source-645c55a4d5ffbcae4ffdacda
@@ -56,15 +62,15 @@ sources:
     resource: repo://tests/unit/checklist-progress.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Checklist progress engine
 
-Members do not exist yet, so checklist progress lives in the visitor's browser. Every checklist shares one store, so finishing a quest in one checklist shows it done in every other. The code splits into three parts:
+Checklist progress lives in the visitor's browser, and a member's account keeps a copy per character that syncs with it (see [Account progress sync](../members/progress-sync.md)). Every checklist shares one store, so finishing a quest in one checklist shows it done in every other; quest guides, achievement pages and Dofus guides read and write the same quest entries (see [Quest done outside a checklist](#quest-done-outside-a-checklist)). The code splits into three parts:
 
 | Part | Where | Runs |
 |---|---|---|
@@ -78,7 +84,7 @@ Members do not exist yet, so checklist progress lives in the visitor's browser. 
 
 ## The store
 
-`PROGRESS_KEY` is `ta-web:progress`. Its value is versioned JSON (`v: 1`) with six maps and an optional seventh:
+`PROGRESS_KEY` is `ta-web:progress`. It holds the progress of one character at a time: with a session, the active character's (switching characters replaces it, see [Characters and the active character](../members/characters.md)). Its value is versioned JSON (`v: 1`) with six maps and two optional ones:
 
 | Map | Key | Value |
 |---|---|---|
@@ -87,6 +93,7 @@ Members do not exist yet, so checklist progress lives in the visitor's browser. 
 | `prereqs` | `<checklist id>:<row key>` | time |
 | `owned` | the row's key: the DofusDB item id, or `x:<text>` for a row that is not an item, with its alternatives joined by `\|` and `@<sub-group>` when it has one (`7045\|7047`); `#<stepId>` appended when it counts only for one step, `#pre` for a prerequisite item | time |
 | `souls` | DofusDB monster id of a soul the visitor has (souls checklists) | time |
+| `soulCounts` (optional) | DofusDB monster id of a soul in `souls` | how many the visitor has, an integer from 2 to 999 (`SOUL_COUNT_MAX`); a marked soul without an entry counts as one |
 | `migrated` | old checklist id (`nebuloso`) | time |
 | `gone` (optional) | per kind (`quests`, `steps`, `prereqs`, `owned`, `souls`), the key that was unmarked | when it was unmarked |
 
@@ -94,15 +101,17 @@ Every entry carries a time (`at`), so it merges with the progress a member keeps
 
 **Tombstones.** Unmarking leaves no gap: `forget` writes the key and the time into `gone`, so merging with an older copy where it was still marked does not mark it again. Every change function records them: unmarking a quest, a prerequisite, an item or a soul, a step unmarked with the quests it had finished, the quests an automatic step leaves when it reopens, and every key a reset erases. Only keys that were marked leave one: unmarking something that was never marked records nothing. A step unmarked by hand is already stored as `done: false`. Readers ignore `gone`: a key with a tombstone is simply unmarked. Progress saved before tombstones has no `gone` and reads the same, and `parseProgress` keeps only well-formed tombstones. Keys come from storage and may be named `__proto__` or `toString`, so `ownEntry` reads only own properties and `putEntry` writes them with `Object.defineProperty`.
 
-**Merging.** `mergeProgress` (`src/lib/checklists/progress/merge.ts`) combines two copies key by key: the most recent wins, whether a marked entry or a tombstone. On a tie a marked entry beats a tombstone (changes the engine makes on its own, such as `auto` steps, fall at the same time as their removal), and between two marked entries the one with the larger JSON text wins, so the order of the copies never changes the result. `migrated` keeps the latest time per old checklist. The account sync merges what the server returns into the browser copy with it (`src/lib/progress-sync/sync.ts`), and the server decides each key with the same rule (`src/lib/members/progress.ts`), after `clampFutureTimes` brings any time more than five minutes ahead (`MAX_CLOCK_SKEW_MS`) back to the server's clock, so a fast browser clock cannot make a key win every later merge.
+**Merging.** `mergeProgress` (`src/lib/checklists/progress/merge.ts`) combines two copies key by key: the most recent wins, whether a marked entry or a tombstone. On a tie a marked entry beats a tombstone (changes the engine makes on its own, such as `auto` steps, fall at the same time as their removal), and between two marked entries the one with the larger JSON text wins, so the order of the copies never changes the result. `migrated` keeps the latest time per old checklist. A soul's counter travels with the copy whose time won its key; when both copies win at the same time the larger counter stays, and a soul whose tombstone won has none (`mergeSoulCounts`). The server stores a counter only for a Premium writer: without Premium a counted soul is saved as plainly marked, without an error, so a device whose Premium expired keeps syncing. The account sync merges what the server returns into the browser copy with it (`src/lib/progress-sync/sync.ts`), and the server decides each key with the same rule (`src/lib/members/progress.ts`), after `clampFutureTimes` brings any time more than five minutes ahead (`MAX_CLOCK_SKEW_MS`) back to the server's clock, so a fast browser clock cannot make a key win every later merge.
 
 `parseProgress` drops anything it does not understand and returns an empty store for unreadable JSON or another version. `readProgress` and `writeProgress` wrap every `localStorage` access in `try/catch`: in a private window, with a full quota or blocked storage, the checklist still works and only stops saving. `progress-ui` shows a toast the first time a write fails. Every save goes through `writeProgress`, which, after a successful write, calls each listener registered with `onProgressWrite` with the stored text before and after and the storage written to; a listener that throws is logged and never stops the others or the save. The account sync is the only listener: it works out what changed from that pair instead of patching `localStorage`.
 
 `ownedParts` splits an `owned` key at its last `#`, because a sub-group name may itself contain `#`.
 
-**Backups.** `backupFile` wraps the progress in a file tagged with the app, kind and version; `parseBackup` restores only an intact backup of that exact shape, because a partial one would erase what is there. A backup made before souls existed has no `souls` map and is still accepted. The UI remembers when the last backup was made (`ta-web:backup-at`) and shows its age.
+**Backups.** `backupFile` wraps the progress in a file tagged with the app, kind and version; `parseBackup` restores only an intact backup of that exact shape, because a partial one would erase what is there. A backup made before souls existed has no `souls` map and is still accepted, and one without `soulCounts` too; a backup whose `soulCounts` holds an entry `parseProgress` drops is refused. The UI remembers when the last backup was made (`ta-web:backup-at`) and shows its age.
 
-**Other tabs.** `progress-ui` listens to the `storage` event, so what another tab saves (another checklist) appears without a reload.
+**Other tabs.** `progress-ui` listens to the `storage` event, so what another tab saves (another checklist) appears without a reload; a change to `ta-web:character` refreshes the character picker.
+
+**Read-only characters.** Without Premium only the first character keeps progress (see [Characters and the active character](../members/characters.md)). When the active character is read-only (`activeReadOnly`, from `src/lib/checklists/progress/character.ts`), `save` refuses the change, repaints the page as it was and shows a toast that offers to switch to the writable character; `settled` still paints the steps `markFinishedSteps` deduces but does not write them, and the old-key migration does not run.
 
 **The Dofus road.** On a checklist with a Dofus road (any checklist whose steps give Dofus), every render also repaints the road through `startRoad` (`road-ui.ts`, see [Checklist page](checklist-page.md#the-dofus-road)): the strip on every such checklist, the header only on the rush, the one checklist that carries the road there. Only a render caused by the visitor's own tick animates it; the first paint and a change from another tab do not.
 
@@ -139,6 +148,12 @@ Two more ways make a quest finished without being stored:
 
 **On the page.** `startProgress` (`src/components/checklist/progress-ui.ts`) paints the engine's state on every render. In «Prerrequisitos» it fills each group heading's count with the ticked rows of that group («3/11») and sets the tab badge to the pending ones. In «Objetos», `renderItems` marks each row owned or used, moves it to «Tus próximos pasos», «Más adelante» or «Ya utilizados», and hides the rows outside the chosen category or without every word of the search field («Buscar objeto»), folded without accents or case and matched against the row's `data-search`. The search waits 140 ms after the last keystroke, like the Diario's, then says how many items it found in a hidden status line for screen readers and shows «Ningún objeto tiene «…».» when none is left. Every render then repaints the Dofus road when the page has one.
 
+## Quest done outside a checklist
+
+A quest can be marked done from its quest guide, its achievement page or a Dofus guide (QUEST-1). `markQuest` (`src/lib/checklists/progress/quest-done.ts`) writes the same `quests` entry the checklists write, with `o: 'done'` and no `by`, because there is no step to point at; every checklist reads such an entry as done in it. `isQuestDone` is true only for `o: 'done'`: a quest left at a stop is not done, and `markQuest` does not unmark it. Unmarking deletes the entry, leaves a tombstone so the sync removes it on other devices too, and unmarks the checklist step that recorded it, as unmarking it in that checklist would. Nothing changes when the quest is already in the asked state, and the function returns the same object.
+
+The page side is `src/components/game/quest-done-island.ts`, a Premium-only island that the header account button imports for a Premium session, so other visitors download none of it. It works outside React on what the ISR server marked: the «Marcar como hecha» button in a quest guide's header (`.qd[data-qdone]`), the guide's prerequisites (`li.row[data-q]`), one circle per row on achievement and Dofus guide quest lists (`li.lq__item[data-q]`, with «N de M misiones hechas» over each list), and the progress bar of each card in the Dofus index (`.dcard-cell[data-q]`, rows separated by spaces and alternatives by commas). A row of alternatives is done with any of its quests. A `MutationObserver` paints what client navigation brings, `onProgressWrite` repaints after other writers (a checklist, the sync, a character switch) and the `storage` event after another tab. Marking shows a toast with «Deshacer» for five seconds. The markup and the lock for visitors without Premium are described in [Design system components](../frontend/design-system-components.md) and [Achievement page](../achievements/achievement-page.md#quest-done-marks).
+
 ## Souls progress
 
 A souls checklist (the Ocre) keeps the souls the visitor has in `souls`, by monster id, shared with any other souls checklist (`src/lib/checklists/progress/souls.ts`):
@@ -146,6 +161,8 @@ A souls checklist (the Ocre) keeps the souls the visitor has in `souls`, by mons
 - `setSoul` adds or removes one soul;
 - `soulsPct` is the share of this checklist's souls the visitor has, with one decimal, 100 only with all of them and 0 only with none;
 - `resetSouls` removes only this checklist's souls, leaving a tombstone for each;
+- `soulCount` reads how many of a soul the visitor has (0 unmarked, 1 marked without a counter, else its counter), and `setSoulCount` sets it: 0 or less unmarks the soul, 1 marks it without a counter, 2 or more marks it with the counter capped at 999. Every change renews the soul's time in `souls`, the time that decides a merge and carries the counter; the Premium counter on the Ocre cards uses them (see [Souls checklist](souls-checklist.md));
+- unmarking a soul or `resetSouls` also drops its counter, and `soulCounts` is removed when it empties;
 - `migrateSouls` brings once what the old Ocre stored in `cosecha:done`, by union, records `cosecha` in `migrated`, and never touches the old key. It keeps souls of monsters the checklist does not have yet; `soulsDone` counts only the checklist's own.
 
 ## Derived data
@@ -176,7 +193,9 @@ Old generic rows (`clase`, `alt:…`) map to the key of this checklist's row, th
 ## Tests
 
 - `tests/unit/checklist-progress.test.ts` and `tests/unit/checklist-progress-silvestre.test.ts`: the engine, including the Silvestre's stops, generic rows and quests that finish on their own.
-- `tests/unit/checklist-souls-progress.test.ts`: souls progress and its migration.
+- `tests/unit/checklist-souls-progress.test.ts`: souls progress, soul counters and the migration.
+- `tests/unit/quest-done.test.ts` and `tests/unit/quest-done-island.test.tsx`: marking a quest done outside a checklist and the island's marks; `tests/e2e/cuentas-hechas.spec.ts` covers it in a real browser.
+- `tests/unit/checklist-progress-merge.test.ts`: merging, soul counters included.
 - `tests/unit/checklist-progress-tombstones.test.ts`: tombstones on every kind of unmark and reset, the merge (latest wins, ties, order independence, keys like `__proto__`), and `undoTo` reopening a step and everything that shared its time.
 - `tests/unit/checklist-progress-parity.test.ts`: the same percentage as the old calculation on the real Nebuloso.
 - `tests/unit/checklist-progress-todos.test.ts`: quests finished in the Silvestre, the Hielos and the Nebuloso show done in the rush, which repeats them, including what was stored under the old `nebuloso` id.

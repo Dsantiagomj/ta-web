@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0d6e759a6a9a8f10e5a476a99a0a25aa7e6503971f1491e3b7da934e9a75fc8f",
+  "pageVersion": "sha256:1e9c15064245c73ac2510f659b27a8eeba3c0a94ea85e978a56d090ebc8fa93b",
   "claims": [
     {
       "id": "claim_2337c4767f624841a8302780adbb1ac7",
@@ -139,8 +139,8 @@
       "statement": "Published quest guides, achievement pages, Dofus guides, standalone pages and checklists render at /<slug> from the frontend route group, the metalogros index at /metalogros, the Dofus guides index at /guias-dofus and the checklists index at /checklists.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L92-L169",
-          "version": "repo-lines-v1:sha256:bf5389faadaa833c4ddefcf7e147a189ad64c18ffa79739749cd464c46793425:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2NmJlZjY1YTJhN2ExODlmOTFhNjQ4MGIwN2Y5ZWM3NWE4MTE0OGMxZmVmMGM1Y2E3NTkzMjhiODA4MDg1MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0ZjM1ZjFmZWMyNTg3OTlkMzQ2NThkNmI1MjU1OGFmYTQxMjEwYmMyYmU0NDc0MDZiMDk1N2I0YjYyZjM2OGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L150-L228",
+          "version": "repo-lines-v1:sha256:d368fb97a30b124eb95da517f98037ae29a74219ff63e1690715301fdc90971a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MDE1YTM0NGZmZTNlYTVjZDVlOGFiMmU1ZTcxMzNkZjMxMWIxYWE5MThlZjYzZDMyOGEwYzdlY2Q3MGM5N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzNGFlYTNhOTMxNTEzM2M2ZTAxMzhhM2U1ZDg3ODcwM2RkOWVjYTA5MDE4N2FkOGE0MWQ3ODFlNTQwNTNjYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1OGJkMDA2NThiYjEwMjVmOTNlZDM0ZDY2ZWJkMTFhYmMyOTAzMDc3NTg5MTBlMjIyMTI5MWM3MjA2ZGE0ZWEifQ"
         },
         {
           "resource": "repo://src/app/(frontend)/checklists/%5B%5B...ruta%5D%5D/page.tsx#L28-L41",
@@ -148,7 +148,7 @@
         },
         {
           "resource": "repo://src/app/(frontend)/guias-dofus/%5B%5B...ruta%5D%5D/page.tsx#L1-L50",
-          "version": "repo-lines-v1:sha256:fd90d3e2c627e910346b606968b4b7ee820cc4ece0c73acf50b584000f07d898:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYjAyMDJiMDFlMjY4NzYzMzhmNjI5NjFkY2UyYTk3ZGMzNzI2MTNmM2Q3ZDdjMzk1M2JhMmUzYmExMTQ1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:18c290fab06293bec404cb33dc94c6bcb6d0fc1bd7fc4afc9e7ac63f29e08f9c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYjAyMDJiMDFlMjY4NzYzMzhmNjI5NjFkY2UyYTk3ZGMzNzI2MTNmM2Q3ZDdjMzk1M2JhMmUzYmExMTQ1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhNTZkOTMzNTQxZWE1NTZmZjU3ODM5NDc0MDk0MWQ4MDY4ZmQ1MmI5ZmMxZjc4M2M3MmY2MTI4YmIxMDcxNjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiNGU2NzI1MDgzNzkwZmFiYmQ1YjM3MmQ0MDZhOWUxM2RlZGRiYTUwNjJhY2Q1Y2ZjNDhlZTRjMTRiNTg1NzIifQ"
         },
         {
           "resource": "repo://src/app/(frontend)/metalogros/%5B%5B...ruta%5D%5D/page.tsx#L1-L49",
@@ -427,8 +427,8 @@
           "version": "repo-lines-v1:sha256:b7de9e7837efeb7da57efc37d940f01eab1bf1408103d241f4035d7fb9ecf3e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/app/(frontend)/entrar/page.tsx#L1-L47",
-          "version": "repo-lines-v1:sha256:451ba53efca1819cd791473fd49bbab209ffc956552e13bb2948a94b4df4cdc7:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyN2RkNmM4NWI4YTg3NDBiM2YzNTZjOWFkNWI4NTdjOGZlYTYzMDhlMzBmNjBhNDQzNGY4NzViOTVjMGUyNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/entrar/page.tsx#L1-L55",
+          "version": "repo-lines-v1:sha256:8898240584ea20b8392dc9799558af839c1df692fd94ba77485cad67048c79e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlM2FkZWRmYTI2MGE4MjVkMmU1MzcxNGIwYzU0NGRjNGM5ZmMwYjAwYzAyMzZjZTRjMzlmNDk1ODFmYjkxMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/payload.config.ts#L99-L105",
@@ -477,10 +477,60 @@
           "version": "repo-lines-v1:sha256:0dc53956b20b4e31c6773ff48c880b165797df301165a43be619ebef653230b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MmNlMzkzNGMyZmZlZjlhYTIxNzI0YWFlYmYzM2QwZWIxMWJmMjZlMmNjMTIxZjYxNmIyOWYyZGFiMjFkMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3M2ZiYTk5ZDI1Nzc1Y2I4YWU4ZjRhZTAwYmQxYTcyNTY5Mzk2ZmFkNWJmYjE3NzM1NmVkNDJjZTMxNzRjZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_f76de2d5e45d439cb53c29ced584c34d",
+      "statement": "Amakna and Arcano are the free themes, and Bonta, Brâkmar and Ocre are Premium themes.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/theme/premium-themes.ts#L7-L8",
+          "version": "repo-lines-v1:sha256:1a5cbe0f40618bd48325c7d7b1babd33c12f3143dc777bdd9c6b5dcc3c5df1e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYxZDBhODQyNzhlMTZhYWRiNTgzZDdhZWM2YTVmMTEzYjA2NjYwYjBlMjhiMDY5ZDg5MGViNjBjNDdjZWJjZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWE5MjZkNDFlMWRmN2U4OTgyNDE2NmYxYzc1NmNlZGNmYjBmODU4YjRiYjljZmQwMzU3NTMyZWM5ZDY5NjFjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWViYWY0NDJiYTVhYzgzNzM3Nzk2NWIxOGY2MDc4ZTIzNDYyMjg3YzVjYTU3ZjA0MzcyMjRmODg3MmY3ZGU2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmM4OTA5NjMyZTk4MmMwYzFiMDNmZDVkYjE0YjdhNWE1MzRkYjlkZGM2MWE3NjUwZmE0YWM0ODQwOGZkMmU1MyJ9"
+        },
+        {
+          "resource": "repo://src/lib/theme/theme.ts#L14-L14",
+          "version": "repo-lines-v1:sha256:05b9902649ad728c64d098c5459bb36f012e4097304fccb06ace9e40de13bd6e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDViOTkwMjY0OWFkNzI4YzY0ZDA5OGM1NDU5YmIzNmYwMTJlNDA5NzMwNGZjY2IwNmFjZTllNDBkZTEzYmQ2ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDViOTkwMjY0OWFkNzI4YzY0ZDA5OGM1NDU5YmIzNmYwMTJlNDA5NzMwNGZjY2IwNmFjZTllNDBkZTEzYmQ2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDI1ZGRmMjMxMDVmZThmZDA0MTA1NGFlZWUxZGY5YWZlOTNlZjY2ZWU2YTJlODgwY2EzN2VjMDQ1OWQ5ZWEyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmYzMWViNzU0NWRhNzVhN2M2NWQ3MzBjZTVkMGEyZTc5ZTEzM2U0OTExNDY5NWI3YzEyODdkMDNiMTQ3NjQ1NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5f5e6955844941eea341a1be9a15fc2e",
+      "statement": "The frontend route group has the Premium routes /compacto/<slug>, /guardadas and /planificador, the /premium plan page and the /sin-conexion offline fallback.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/compacto/%5Bslug%5D/page.tsx",
+          "version": "repo-file-v1:sha256:3dd0ee0a20cd6b3cc4f68878b71f6f9c58be02ab9d6f5cffa53d43977b4df412"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/guardadas/page.tsx",
+          "version": "repo-file-v1:sha256:823e9dbc0a696ec0a0910f88a070f3d49ea3574c11474b23ac36a1feb72959ad"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/planificador/page.tsx",
+          "version": "repo-file-v1:sha256:f190f44fcd6637304ccf2bffac3305e0a79d5acc9ede7a3a25466abb382c45f6"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx",
+          "version": "repo-file-v1:sha256:03730fa58432a7ac5002409ef91c743024bc7d789491950419a593197b0d320d"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/sin-conexion/%5B%5B...ruta%5D%5D/page.tsx",
+          "version": "repo-file-v1:sha256:a80a6a382b5266b7c6f0c5dae3e13217740e28ab65d7998766565d95c57dc8b4"
+        }
+      ]
+    },
+    {
+      "id": "claim_9e97faf25fbe43daaa0a45982e77fada",
+      "statement": "/entrar tells a browser whose session the device limit closed why it was signed out, unless the URL already carries another notice.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/entrar/page.tsx#L35-L47",
+          "version": "repo-lines-v1:sha256:19b3f7070115ffcabb37edbe04f8a1a636767d6afc8f99f1ca80b0b4e03d5a2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiYzIyMzdmOGY2ZDAwMGJkZTNjYTYzYjgxMGZkZjdkNDkyM2E1MGM4NzY3N2ZhNGViMzI1YzIwNjI2MWY1NjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwZTVlYzAzNmIyMTE0MDYyNjI1NzI2MmI0ZWFiZDI0MDg2YjhkZjNjMzA2MTM1NjUyYjk3NDY4YzgxY2UxMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4NzViY2ZmZmEwNjM3YjQ4OWI1Y2IxZDYzZTViNjQyZjkxZjExMTNmMmU2NDlhMjRkODhmZTM0N2U3Y2UxNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0ODNiYzBiMjg3Y2NiNGUxYjNjZTA1YmNiMjQwZDM3OGRkNDdmMDBkYzYzZmEwMjY0YmY3YTRmMTQyNmNjMTkifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-15T11:00:29.735Z"
+    "at": "2026-12-18T11:00:27.605Z"
   }
 }

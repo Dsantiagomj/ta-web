@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e2447b385b8060323440bb6fca826a09cc475564c9ceb88ffc47836629787b6e",
+  "claims": [
+    {
+      "id": "claim_b87b4ebd2889476a94142d23c55927f8",
+      "statement": "/compacto/<slug> is force-dynamic, answers 404 while accounts are off, is noindex with a canonical pointing at /<slug>, loads the published quest guide and the viewer in parallel, and shows the compact guide only when seesCompact finds a signed-in member with Premium.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/compacto/%5Bslug%5D/page.tsx#L21-L68",
+          "version": "repo-lines-v1:sha256:2cffcfb6bd768c4c690751f5de8460398cf47c231914eb698a04c6c3f73ce90a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmNmRkZTIyNjA4ZDljZDZjNWEzY2ZjODdiOGM1MGRjNWMyNmRjNGQwZWZjYjNhNGNjYTJiOTUyNDBmNTJjYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlNTNkYjQ3Y2RhY2JkMmZmMDk5NTJiMTE3ZWVkOGQyODMwNWNkMzIxY2ZmOTdkOTBlMDQzZDYzY2ExY2U5YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/compacto/layout.tsx#L1-L17",
+          "version": "repo-lines-v1:sha256:5a46cc5f764b6e0b59f138eb8542c9cee2b6b90daafe29e62a655f611c1da131:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/guides/compact.ts#L22-L28",
+          "version": "repo-lines-v1:sha256:6646535abb5f898e8a3671d814e9b0de42c6a99cd1ff4890d1fa597746c00b24:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTFmNDE2Njc1ZGYyZmI5NDVjMjQ1YTE0YTc4ZjRjMjQzNWVlNmRlNDM5MmI3NjBlZThlZmRkNWZjMWNjMjQ2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTcyNmYwNzY0YTZmNzVlODQ3MzMzYzhjODg2MWMxYjFjMDdmM2YxMTVkM2FlYTEyZDE4MmExMDUyMzIxZjlmMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_aef9ebdb19014399a83dea5f82dc6d8d",
+      "statement": "CompactLock receives only the guide's slug, title and subtitle, so the steps and screenshots never reach a visitor without Premium; it shows the view switch, links to Premium and the full guide, and for a visitor without an account a sign-in link that returns to the compact guide.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/compact/CompactLock.tsx#L13-L62",
+          "version": "repo-lines-v1:sha256:698ba53a82b0335c22b391fe9ecee02df597de39b72d38fb9711790042f53cbd:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmNjdjMDgxODA5NTk3MTllOGRiYzI1ZWJiMjc2MWUwNzQzZTM4MGQ0ZWQ1MjQ5MjQzNGQxMTg2ODBlZmNjYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/compact-mode.test.tsx#L194-L219",
+          "version": "repo-lines-v1:sha256:cd54d9a68f4f730d8771eb1fe61de73f8f74e48089e655f4a265dff0a300010b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyZmVmYTM2NTVmYjYwOWFjOWRlZjNiZmI2ZmQyOGZmNzdiYzExMDdhMDE2ZDg2NTEyM2YwMDRiZjc4YzZiNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4MjZjNjZkNWQwMGFkZWFmMjQ2ZjVmOTBmNTZjYTQ3YzczMDNkNTdkMjA1NTI0MWE3MDg2MTU4ZjYxNDU3ZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_170cb1f86575477988e1a5f967eb1c34",
+      "statement": "GuideViewSwitch is two plain links, «Guía completa» and «Modo compacto» with a Premium tag, marking the current view with aria-current, and QuestGuideView renders it only when accounts are enabled.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L255-L266",
+          "version": "repo-lines-v1:sha256:6105be1bc2e80ec79fcbf8cf52934d0b5e5b5c646b516ae0e2c9ebbe04cc1d62:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmNzUyYjMwZDRiOTRlNmIyMjAyYTk1NDUyMmU3MTEyNDkwN2Y3YWM0MjE0ZjkyNTAyYWFkN2IzZTI5YzZiMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViMWM1Y2UzYzA1OGJkOTk1NmRhN2ZkOGRiYWZjZTk4ZGQyZWI3MjQxODgzMzY2NDZlNGI5YWRiNDg0MTk0N2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0NGJlOGY2ODMyYmMzZGZjZGViM2MwYzEzOGEwNjBiZTE0ZjE3YzFkMzQyZjUwNDA3NmI3YTA0ZGFjNTg0YzUifQ"
+        },
+        {
+          "resource": "repo://src/components/game/GuideViewSwitch.tsx#L1-L23",
+          "version": "repo-lines-v1:sha256:44c46b8b29e69efc9a9778316c3f2fa2930516ede95afbea8500c5cf25cc561e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmZjMzYjc4M2UyNDAyZGEwMTdlMThkNTVlOTg2NGVmZmYwZjI2NTA5NGFjMDQ5OTc5YzcxN2MzMWEzMWY0YzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b1628e7aa0674628b1fd5ca078c6396f",
+      "statement": "In compact mode QuestGuideView drops the zone background, folds each step's screenshots into a closed details element and keeps the next quest card in compact mode through compactNextHref, which rewrites only /<slug> guide links.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L226-L300",
+          "version": "repo-lines-v1:sha256:dfe97c6ef54a4430a02fc18fdb380beff65af053a2b9a961dea991f2edfd0966:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4NzRmMDk4YjMwNDg5ZjE3MDllNDc5MjZlNDk0NDIyZjMxZmU1MWI1N2M1OGYzOTFkOWIzZTFlMTgzOTAyZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwYzYxYTVkM2UxMDNiNmY2ZTE4M2Y2MmJhNzdhZDdiOTgxY2Y2ZTIyY2U2NTBhMWFjMjk0ZTNjYTM2YjEyZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzZTY5ZjAzNTRjMDUxMWMyNzJmMmIxZDg3NWFlMTc1OGY5N2Q2NWZiNzU0MDZmMTY2ZDg3YzM5OTk5OWU1YjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxZmE1Mzc3OGI1ZmYyNzFhNjRlYmI3NWViOWQ1ZjkzMTUxMDZlMDM1OWZmMTdjY2NjMGM0YWQwZTk4NTZhM2QifQ"
+        },
+        {
+          "resource": "repo://src/components/game/GuideBody.tsx#L136-L146",
+          "version": "repo-lines-v1:sha256:2eb44ff08ab42f5d18604e2c6116d4076c7ef181dd5facb99e2e9829a34f57fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjNDhhZGY0ODRlNjcyZDIwYTdhMjM5NzIyNjk5OTg0NjdmZTI5ZGIyZmRlYzc0MzJiNTc1ZDFjNzZiNzJmZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNjJmNDIzMDIzNGYyMjI4OGZjYmIwYjUzZmQ2Y2Q5NGJlZmIxN2JiNDRlMmI1NjUxYTVmNWU2N2NkN2ExNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzNjFkODZmYjA3NGQ0MDAyN2M2MWE5OWZmOThiMDRmOTFmYzJlYmUyMTRlYmY4MTI5ZjJiMTA2MTRkMTFjZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiNzg2NTc2OWQ0MWIxYjdiODU2ZGUzZjdhNTY0OGU3YzZkYWZjMjEwMTg0OThmYmMxNWE3YmVjYjMwYTBhMTEifQ"
+        },
+        {
+          "resource": "repo://src/lib/guides/compact.ts#L13-L20",
+          "version": "repo-lines-v1:sha256:7cddaed3e445fd0f67c7240e6c932bf0643b5456cf3c0e9d6896eaa154b4e258:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDU3NGI4ZmZmNGQ4YzlhYTNhZDI2OTE2OTBkNzU5NGY0MGY1MTdhYzAyMWE5YzZmMWI2NmQ0OWFiMjM2M2M2YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDY4YmQ4MWM2Y2Y5OWYxNDY3OTk0NWJlNWI2OWUyOGRhYmY2Y2UwOTU2NjFjZDM3YWU0NDQ2ODkzNjM1ZjZiOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_68d459d10ae04ed485df7633218ffd08",
+      "statement": "ShotsToggleAll and GuideOverlay reach QuestGuideView as beforeSteps and viewTools props from the compact route, so their JavaScript stays out of the ISR guide, and ShotsToggleAll renders only when the guide has step screenshots.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L236-L247",
+          "version": "repo-lines-v1:sha256:a05c2041e629d145d26a8d93db724eaaf3007d42bb30a3874d59ea91ee7f4148:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNDAxYWFhNzY3ZWViMjE4NTdkNzEwNzk2Zjc5ZjYyZjNlNzU4ODY0MjE5OTJjNjczODQxMDczMGRiY2Q5YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiMTdhYzRjZDU0YjMwNmMxZDc3NjFmZjRiODM4NTE3ZGYwNWU2YmJiZWQzM2RjM2RhNzI2YTk0ZWJkOWE5YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmYzA1MGVlODRkNWU0YWIyYWIwOWU5YjViM2QyM2U3M2I0NWQ0ZGNmMDEzMWMxZDk5YjRhMzU4YTllZDVhYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxN2QxNTlmYWJlNGI0YWYwNTU5MzcxZmE0YjE0MTI1MTE0MzUxYzM2NDAxMzdmYmEyMGNjMzM0ZjNjYzE5ZWYifQ"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/compacto/%5Bslug%5D/page.tsx#L60-L67",
+          "version": "repo-lines-v1:sha256:b58d0ad6bd216fa7a5ee5b4cc0099ce4e1f44063b19fccbe9466e15b297438f2:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTcyMTZlOGU5YzBhMWE2OGQwNmMyZmJhYTVmZDIxMzk0ODJiOGVmZDBhMTkzMTViOTE1ZTZjY2U4NDlkODlkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYyNjc5MzVmYzYzMzQ2NWQ4NDhiNDBhNGVkNjk2N2U3YjdhMzIzZjgxY2Q1M2MxMTBhZTIxMDI5Njg3YWExMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDllZmEwMjBkMzhkNWMwMGE3NjMwODM5MThjYzI2Mjg4NTA4OWU3ZTE2NzlmZDgyYjA1NmRiYjg2ZDI2YjhjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
+        },
+        {
+          "resource": "repo://src/components/game/compact/ShotsToggleAll.tsx#L9-L44",
+          "version": "repo-lines-v1:sha256:5fc429ce650abe50c2dca202f94ffa1ad5280e3e21ab87f070af13299b55ad1a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5NWI0MTM3NTE4MzIwOTdhMTRjYzNiZDVjNzBlMDEwN2IzZGNlYTM2MTZjYmNiMWVjMzAxYWEzYzZkMjAyMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d0390e6b9e5146daa3f00a375bbe48dd",
+      "statement": "openOverlayWindow opens a 320 by 440 Document Picture-in-Picture window when the browser offers it and falls back to a popup named ta-encima, emptied first, returning null when the browser blocks it.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/overlay/open-window.ts#L1-L41",
+          "version": "repo-lines-v1:sha256:944b58d616c3f38b69a64cf54ac17926797a46bb36c56251f9e7abe750b5a381:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMTQwZDA5NzY5NWMyM2Y2YTcwZjJhNTY5NThjNzE1OTIxYzZjMjI3NTc3ODRiZWFhNzI0OWJhNDQzYjA5YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMGVmZDY0ZDA5MWE1YWYyYzllMzU5YmMyNzNiODU3ZWMwYTgyMTFjN2M0MDFiOGJmMmJkMTg1NGI2OTY5YTIifQ"
+        },
+        {
+          "resource": "repo://tests/unit/guide-overlay.test.tsx#L169-L245",
+          "version": "repo-lines-v1:sha256:fe3da4c4fb72f4dc024f12cd060f0ce4765e201d123fb749dc0fe49b1e192f33:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxYzNjZmQyZjljNzA0NzZlMTNmNDVmZTc0NjM0Y2RhZDdiNzVjYjY5ZTM2Yjk3Y2IyYmRhYTFkMDllOTU1MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmYjU2Y2U5OGRlM2YyODk2OTE2MTI2ZGEyN2U2MjA3MTlkZDdlZjQ3ZTI3YWI1MmU0YmY1ODJkMzc2N2U4ZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ea50966602f442b7b9a911a467efb162",
+      "statement": "The overlay reads the steps and Necesitarás rows from the painted compact page rather than from props, moving screenshots apart, keeping their coordinates in the text and making image and link URLs absolute for the separate document.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/overlay/read-guide.ts#L1-L69",
+          "version": "repo-lines-v1:sha256:c92acb4405383cfab1b5e063ec439635382e1635ad4dbb75f06cc2aa316f6a15:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZWJkOTUxODJiOTI5M2IwN2MzZTk0NWU1ZjY1MGZhNzQ1MDY1MDc5NmMxNWQzMDJlMjU4N2U0ZjAzNjFjNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzMGViYTYzYmRhOGY5NGI3YmI3OWEzZGNiNTgwMjg3YTUyZGFlY2IwZTYwYjA0YzEzNWU5MGFkZTYwMmE1ZjUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/guide-overlay.test.tsx#L72-L99",
+          "version": "repo-lines-v1:sha256:0f4a66312c6df7c7fdeaea054fc9f53a2a8d39251a62c9473f81787e7daea4c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMjI3ZWE1YTAwZjgxNjI5MWEzMTZiMzA0NWNiNDA4OTI4YzI1YTVhY2JiNGZkYjM5NGEwM2RkOTViM2RmNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5YzA5NGJhNTg4ZDIxYWYyM2VjYzQzZmQ1ZjYxYWE4YWY0MzVhNzc1M2NhYzVjN2RhMGY0ZmYzNTI3M2YyMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlOWZjMTcwZTBhMjdlNjRkZTg5MjA5ZjdmMGQ5NjUwYzBkY2VkMTIxZGVjZWY0NzUwOWNhYzA3ZWY4MjBkYjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f1cc369c8c5944c3872f3ab38d2e748e",
+      "statement": "The overlay's step is saved per guide in localStorage under ta-encima:<slug>, clamped to the guide's step count and falling back to the first step when storage fails; while the window is open the page marks that step with aria-current step and an «En la ventana» label.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/overlay/GuideOverlay.tsx#L37-L99",
+          "version": "repo-lines-v1:sha256:d440bc703b0c10e6d5eae0bcf243140cb88e70b11ed3df53399a95122fbd6797:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1NWViMWQxYjNmZWUxNjI4YmFlYzBjNDgwNmExMTI4ODBkMDM4YjgwMWE5NGI3MGE3NWE4Mjc3ZmM0YzFiOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZmJlZmY3ZDVhMjYzMDA4MmNiZDRiMTgxMzU0ZjgwMGI5ZmIwODI4MDE3ZTg4OTU4M2FlZGU4MzE2NTEwOWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMzMxMDA5NzA4MjhlNDZiNzIxZTkxMTU0YTJlOWViZjBiZTQ2ZjFjNDY1ODliZGI2OThhZjZjODA2NTdkODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhZThjOTQwZDIyZGUzZjZkMmFhZmRlZWE4YWY0NjlhZDM4NTBjZWNhYThiMTdkZmI5ZTExNzZkZTlmNDMzMzkifQ"
+        },
+        {
+          "resource": "repo://src/components/game/overlay/read-guide.ts#L71-L99",
+          "version": "repo-lines-v1:sha256:dad01cf729cc0a064f2e6eb0e66690799c06d8de3629e4411f3b30fc5dffcd4d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlOTE0OGRhZjhlZmZlZTdhMGRkNWJkYjk5NGYxYjc0NzgwYzFlNzZkYjAzNWYyZmQzNjIzNTg4MDg4NjIzNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwOTNmNzUxNjBmZTZmZjRmMDQzN2FmOTZjMDY1NTU1MGU2YjgxYzEwOTM4ZmRkMDY3MTViZjM5YWIwODhmYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2f5674cee7114b5396a007f8861e76a4",
+      "statement": "GuideOverlay copies the page's stylesheets, theme and mode into the window and follows theme and mode changes with a MutationObserver, clears its state when the window closes (pagehide, or a 500 ms poll for a popup), and closes the window when the page unmounts.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/overlay/GuideOverlay.tsx#L61-L86",
+          "version": "repo-lines-v1:sha256:78ae1c7eb15bb5c228fe5a030c3e81a5224e5643b392f29633a6afaec2ab463e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyYjlhOTFkYjE4MjBlMzBmNjkzN2ExZDMyZDhiY2M5ZWFmZmFmZTFlYzZjZDQ4YmU1YjYyYjRiMjM3NzI3MjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5Y2MyNGM3NzEzMGNhMDllMTNmMGU3YjdlNjI0MjI3MmNmZmYzZDY4ODFlNzFlMTBlNWFiOThiZGIwOTI5NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2ZTY5NzU3OWRlMTA3Mjk1YzdiMjg3YTVjZTBiYTBlZTA4Zjc5MjA2Y2EyNGU5ZWFhNWNkZjNlYzlhZGEzNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiODQyNTBmMzc5MmIyNTU5NTEzMTJmYTVjZmNhMGNjZDg5OTA3N2M2OGY5YWEwOTA1MTIzYjdkMTRjZGU2NzkifQ"
+        },
+        {
+          "resource": "repo://src/components/game/overlay/open-window.ts#L43-L77",
+          "version": "repo-lines-v1:sha256:56715f228bdd7a8feb57a50000414b318368679b3ac192d308a10b7dd56637a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4NTUwMDc3OGFlMDZkYTIwZWZmY2I4YWNlNmJiM2Y0YWM2MGE1MjYxYWFhYzE5Njc5OWExODBkYWE5ZDRhY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5NjhhMDNmNzBkN2M2YmU3YTcyM2ZjZjQxYjJjZjg0YTdmYjMzNTMxNGRjOGYzZjI1ODc1YTEyZWI2MDI0NjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8daa29d3d86a495ab7127e0d46ec4ef4",
+      "statement": "The «Encima del juego» button and its blocked message are hidden below 48rem and on coarse pointers, and a popup window warns that it does not stay on top of the game.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/overlay/overlay.css#L55-L60",
+          "version": "repo-lines-v1:sha256:ddc263cefee120e62c145ecc29bf8dfd64fd8ccba2102ed2593678d6ea6040c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjk1MTgyM2U2NWZkNWVjZmJjOTZjZDQxMTEyMWY5YWM2Mjc5OThkNzdkMjBmNjlhYmJlM2E1NTlmYjQ4ZWU2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzcyZWVjZmYyNzMyOWNhMmVhODE4OTBjMTFmODljNTVkMTAwNzYwYjg1N2M0MzZkNmE5NzVkNDllOWUwNDlkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzQ0OGZjMWMwOGU1ZDNmMjI1OTE1NDZlZjkxNDM2ZGRlMjU1Yjk3MzU0ZGI3YTQ5ZDdlN2E2Njg1MTUxNGViOSJ9"
+        },
+        {
+          "resource": "repo://src/components/game/overlay/strings.ts#L1-L27",
+          "version": "repo-lines-v1:sha256:b28f07aefe37852793f56afc4df36dcd00f8a73f96a501b1852f7f819a9efedb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhMmEzNDU3ZTIxYWVmZDk2MzY2Y2ZjODdkMDE0NDQxZjAyY2U1NGM0MTM2MmZmNzQyODQ4NDE3ZjBiNjQ2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2398982e19b3448e80a4f4f7ac06e1ac",
+      "statement": "The compact-mode E2E spec checks the switch on the full guide, the lock without an account and with a free account, the compact guide for Premium, the overlay's absence from the full guide and the lock, opening the overlay one step at a time, and 404 for an address that is not a quest guide.",
+      "evidence": [
+        {
+          "resource": "repo://tests/e2e/cuentas-compacto.spec.ts#L27-L180",
+          "version": "repo-lines-v1:sha256:3255c2b1fc396bfebffedf7200451bcb960ec2314bf5e3e8c837f7da321651a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5Y2IzNWU0MDBiOWYxZDNjZDdmZjRmMGY1YTc5ODc3YjZkZjBiMzY0ZDY2OTJjYzA1NjA0NmM3MGIzZDZkMTFjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkOWEzYTU5ZDhjMGEyYzU0NzQ4NjliYmM2OGM5YjUwODM5ODZmMDYzODYxMzA0ZWI2YzUwZThiYzBkNjIxY2Y0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-18T11:00:27.605Z"
+  }
+}

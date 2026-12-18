@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5ebb30bde1b5a5731c54e63a17431bafe18d01611fd80dd68f75bb81897dfa72",
+  "claims": [
+    {
+      "id": "claim_5e18b24c9a80457ebf65084cbe2aacae",
+      "statement": "member_saved_guide has one row per member and guide with saved_at and seen_at, a composite primary key, an index on member and saved_at, and cascade delete with the member.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/schema.ts#L322-L338",
+          "version": "repo-lines-v1:sha256:a4d7205e392b783df1e6de4f1acee3ceb9e2836d113556ec9f1e2256af11c115:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmZTI3NGU5M2ZhYzM5NzE5NjY4N2U4MmUyOTRmMjY5NDYxNjMxMjZlZTI3ZGNiMWUyN2NmMzkzYWI0NjZkMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2NjlhZDdhMDIyZjQxZmZiNTU1NzFjOGUzYjFiNGI0ZGYzZGQwZjQyYWYyZDdiNjljMDVmYTM5MGJmNDk1YzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ZTY5ZjA4M2FiZjBlY2I1ZDQxNzI5ZWFiNzYwMDAxZjhkNTZjODRlMzYzYjk3MGZiMjA5MDhlZjVkZTQzYmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d1d72d85c96146d5a346780bf107f031",
+      "statement": "The saved-guides store lists a member's guides newest first, saves a guide once without changing its date on repeat, refuses past 200 guides, and treats remove and mark-seen on a missing row as no-ops.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/saved-guides/store.ts#L1-L69",
+          "version": "repo-lines-v1:sha256:0a2129e74d95d8ec1d84ae91ed8c34365084bb7790a8fb191aad106e70cfaeda:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0NDcyZDU3NGEzMTc3Y2Q1ZjE4NDI0YTJlNDU1M2M4NmE0NjkyYTYxNDVmNmNlNjI1Y2MwYWI5NGVmYWE5YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0a2f49f5e12b4251b217408691f5b004",
+      "statement": "The /api/guardadas handlers answer private, no-store and check accounts on, Origin for writes, session, a 60-per-minute limit, a numeric id, Premium for saving only, a published guide and the cap, answering 201 on first save, 200 on repeat, 409 saved_limit at the cap and 204 for delete and seen.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/api/guardadas/route.ts#L1-L7",
+          "version": "repo-lines-v1:sha256:438a838983cef22fcc150062ec9f6c1816f5353b57b57810aff5dac3721fa132:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODQwM2YwN2VlZWM5YWZiMTNlZDRkM2IzZjYxNDY4ZGMzZTBmZTE2OGZmMTZlZmY5MjZhMmE1ODFhNzhiYzczNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWNmZjg3ZjFjMjE0ODRiZWMwZWI5MGUxODQ2YWFmMTFkYjE2NDZlNWZmYzUzNDA0OTFkNmJjN2RiOTNhOWNjNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/saved-guides/http.ts#L1-L226",
+          "version": "repo-lines-v1:sha256:1ae550ac168afb62572e664971275b6e6b67cea0bb22f1a1ab03e0a4048fafd9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYTYwNjI1N2UwMzY0YTQ5ZjljOTViMzMyMDAxZGY0Zjk2MmJlNGMwOGJjNDAwZDg5ZjRhN2Y1MTA3MDRmMmU4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_4af339e6d50c4317a09ec1601d4b31de",
+      "statement": "GET /api/guardadas returns only guides still published in Payload and flags a guide updated only for a Premium viewer when its contentUpdatedAt is later than seen_at, sending changeNote only with that flag.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/saved-guides/http.ts#L70-L162",
+          "version": "repo-lines-v1:sha256:41573fa67d19287982eb2645ab5a6664e245d188977cb2a17fcaa9207e6564fd:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NTAzMjk3ODI1NmZhNjc2OWJjNmZlNTkzNTYxYjBiZGNmNjc0ZGY5YTJiYjQ4Mzc0ZWYwZjg2NmRlMzg0MTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExMGZhY2EzNTcwMmVjM2MxMDk2ZGMzOTUxMjNiYzNkYjdmMzA2MmI3MjYyZmRhMTc2MDdhYTAyNDUxOWQ4ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0MTc0YjFmNTU0MDUxZDA2YzJhZWVkOTk3MGI5Mzg1MzgwYzhkZDYzYTVkMjJmMmYwNzQ2ZjFmZDg2MmQ5MzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_92f31c52a55c4633ba2b883351f87fa0",
+      "statement": "Quest guides have a localized changeNote field of up to 200 characters; it is not content for the content date, and it is cleared when a publication moves the content date while the note arrives unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/QuestGuides.ts#L547-L558",
+          "version": "repo-lines-v1:sha256:6f56dec3b2db462d0b86881e43555aad9f2b7eb84b81067859cf5ae7effd5244:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5Y2E4OTFiZmY3YWMxZjdjZWFhZTQwZWYwNTEwNjZiZTllZmU0N2I0ZTQyODFlODZjMzE5YmUyYzU1ZWJjZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzYTBjNWI0ZmM5ZWZiOGRiNjE5ZDJlNjU4MmE1OThkNzQ3ZDU3ZTMyMTU5YmM2MzUzMzk4YTBlMTg1Mzg5ZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlNDA5MzdlMTQyODE1ZjA5NDU3ZTZmMzdkMDkzZGJjZmE1ZWZkYjE5ZWQxMjlmNjFiNjUxZDc5ZWIzYzZlYzQifQ"
+        },
+        {
+          "resource": "repo://src/collections/content-date.ts#L76-L79",
+          "version": "repo-lines-v1:sha256:5c3ac18aa23166c1530bb46621a7e7bddf600b46ae0d598cc451fdcbb2c32f99:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDE5NGU2YzVlMzlhMzk3YzBkMGVlZGZjMjJkMWVlNmJhY2ZiZDVhN2NiYjU1NjNmZWM4NjhjZjYxM2FjODg0ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWZlNzkwNDhkOTYxMzczOTM0MDdlYWQwZDA3OGMyOWY0MjM4YmU2YTM4ZmUxMTljOWVhNWZkNGZjMzY5MTkwMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODY2YWYyMzA4Nzg1MGU3ZDEwODdiY2UxZmFhOWY2ZmU2MzIzMDRjZmJhMTBmYmU5NDkzM2NkMGQ1MWU5YTQzOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTU4NjRmMGU1M2MzNjcyMDI2NTEzMWUzNzI2NzRiOTc1ZTFhMThjMGRkZWRlYTQ1MGZlNzZmMGMzY2MyNGMyMSJ9"
+        },
+        {
+          "resource": "repo://src/lib/content-date/rule.ts#L1-L17",
+          "version": "repo-lines-v1:sha256:6da455839ea8fca1d7c0ac4bbc59fa4b1376f46992c53775cdb4a630a4bc3676:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxNTgxNGZhY2JiODAxYzc5MjQwODU3ZjYxNThiOTZmMzliZDExMTk0MzBjZmNkNWVjZjRhOGU0MDlhZWJmMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhZDI2YTliOGUxMDY0ZmVmYzdjZDI3NDkxMDI2MWUzN2Q5NjU1NTgyZDEwMjRmODRiOWFlOTc2NzgwZGU0ZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyYmUwNzk4MGIxYTYyOGJkMzUxYjAyYTY4OTFiZTY5MGFjMzk3NjBjZmNjZDc3MGM1NDg1MTEwNjJlZDNlZDEifQ"
+        },
+        {
+          "resource": "repo://src/lib/content-date/rule.ts#L105-L123",
+          "version": "repo-lines-v1:sha256:5c8ea1d59e0a82ac9213e454ad5d35d974b276688b6ae4b067f0091fe31a764a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyZGVkMjUyYTlkZmZlOGQ3N2QyMzU2MGE0MDI1YWFkMWNlZTRiYWMzMTk2YTE5MTZlMTBhOWFiYmQ5MzkyMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_17a4c6f0625749e9a262b1f8721ca426",
+      "statement": "AccountButton starts the offline module for Premium members or devices with offline state, shows a dot on its button and the Guías guardadas row when a saved guide is updated, renders the Save button into the quest header slot with a portal, and forgets offline copies on sign-out.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/QuestHeader.tsx#L143-L143",
+          "version": "repo-lines-v1:sha256:6131994d98cbd1b28944d21783373857eda6a4c23229364fb09dcf76846aee3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjEzMTk5NGQ5OGNiZDFiMjg5NDRkMjE3ODMzNzM4NTdlZGE2YTRjMjMyMjkzNjRmYjA5ZGNmNzY4NDZhZWUzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjEzMTk5NGQ5OGNiZDFiMjg5NDRkMjE3ODMzNzM4NTdlZGE2YTRjMjMyMjkzNjRmYjA5ZGNmNzY4NDZhZWUzYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzQwNDZjMDJmMmUxYzFlOGYzM2IyMjI2MDA5NzQ0NjgxMzQ1NTliYmIwNDFkM2E2NzllNTEwOTRmNTQ4OTM0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2M4MTcwZmIzZTI4ODcwZWU4M2ZlZTZiMTVhMjRiMDlhNDNmYWZjZmM2MzZlMzg4ZTZmNzVlNDVkOGU5NjNiYSJ9"
+        },
+        {
+          "resource": "repo://src/components/site/AccountButton.tsx#L232-L234",
+          "version": "repo-lines-v1:sha256:ef5a9807a168ae27e8a42678ccfa114827b80d953c2e4c2c1167163940afa860:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTk1MmUwZmM5ZmFhNWYzN2IwODZhODY0NWQ5ZmM5YjU5MzYyMzBmYjcyYWNiNTdmMDdjOWM3MjY0YmEwMTFiZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmQ0OTk4NTE2MmNmNTg2ODFiMDEzNmQ5ZGRkZWQ2NDVhMjliMTZkNGQ1NzBmYzYwNTQwZjMxNDljYzQ3MDcxYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWY4YWFlODA1ODBmNjBiYjliMTVmYTJkOWY5ZWFmNGNmNDY2OTdkNTI3ZjRmMmNmYmNjNDcyMWI0ODc0MzQ3NCJ9"
+        },
+        {
+          "resource": "repo://src/components/site/AccountButton.tsx#L270-L276",
+          "version": "repo-lines-v1:sha256:53a5e2c7f92f1f846ca7fa1c9533871889541fafecbbd4ca1d9e74dd7aa7ec34:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDZkNTA1MjUxYWUzZDM4M2QwZTEzMDI5NWU4YWMyN2I0OTYyMWIzZTE1Y2UzY2FkYmExZDQ4YTg2MDM0MjQxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjgzODZkMzY5Yjg1ZmExZDZlMzc1MDdiNWRiOWI1N2M5ODI0NGM3NmUyNmVkNTkzNDFhM2IxZmU2OWI2Y2QzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDRlZDViZjA2NDVjOGNkMDY0Y2NhZTMwY2ZiNDU5YjAzYmM2YjM3MWZhNGRiZDAzNjk1ZTkxNjY0MTZiODI2NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWEzZmMxOWU1Nzg0OTU2OTJjNTNjZmM4NjMxYmYzNmY3YThlZTg1YTQ1YzE1MTFiMjE5MGFlMWExNTMzZjAxZCJ9"
+        },
+        {
+          "resource": "repo://src/components/site/AccountButton.tsx#L306-L315",
+          "version": "repo-lines-v1:sha256:f0af818428382862af3b485db0b5c1d228d506dfec020f551da4ba5ab3c93755:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxMzlmOThhN2E3MGExMWEyOGFlNjJiMjlhMDgyODEwZDFiYWIwYThiNjg4YTViMmZkMmM4NjE0M2JhYjYxZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ODllYTg2MGZhYjg1YWYzODNmNDE4MzQzMjQ0ZjE3ODMwZTI2ZjBmOTY1NzVlNzEwYjdjMTliNjgzN2QwNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5NjA3ZTU5ZjBjYTBkMGRkZThmMzc0OGExOGFkODRjMzMwNTM3ZWYyZDQ1ODA2NDViOGVjMDc2MmU0NWVlNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4ZTU4ZDU1Y2Y4NzNjOGFiNDczZDA0Y2Q0MGZmZjk0N2I2ZDYwYmI3YjMwYzc1Yjg1NTY1MjY1MWZhMDdlMzcifQ"
+        },
+        {
+          "resource": "repo://src/components/site/AccountButton.tsx#L335-L348",
+          "version": "repo-lines-v1:sha256:f0b080d59af30f2e1fb9868dda233a01819b1112a7ee3f570ef052ec303b8967:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlZmVmYzE0YmE1M2NmY2I1MzNjMmNiNmIzOWVkMjgzMDYxMzc2ZmNjOWE0MjNmYjhjYjk2Y2JiMTQ3NTkzYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNDZiOGM5MDlmODgyOGYxYWYxNWVjZGZiNWEwZTViZTFkMDU1MjI0YzAyZDYyZmE5Y2M3ZjA2ZGRkZWRkN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1Mjg3MjcwMmQ2YmZmNjBjYWNhYzE4ZTM2MzlhMGMzNTNkMGFlNjNkYzE2NGJjYjBmNTY0ZGIwNWZkZTZmMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjNzViYjc1MjUyNTM3MjZiODQwNjNhNzIyNTYxZDNkMjAzZDRkZGY4MDg4ODU2MGJjMWQzNzYzNjEzMDFkZTEifQ"
+        },
+        {
+          "resource": "repo://src/components/site/AccountButton.tsx#L432-L457",
+          "version": "repo-lines-v1:sha256:2e2e76717ca3152c2909ad43bdcf03dcc0caeb6442e2e5c94af260e78c3d3cdd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOGY5YzJhNzYyNjQwMjJmM2QxMjg1NTNlMzI0ZGNmNzI4ZWRmY2UyOWNjYzA1ZTUyY2MyNTQ0ZTRmM2E2ZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiZjM5YTg3MjM2NzBlYjBhMWFmYmExMzZhMTkwYTM3MjczNzZjMmJmZDAxMWYwZmVhMjEzNTc1NWI0ZjhkNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxMGNjMGI5OGVhYTM4ZWQyYzhjMTUwYzEyNTU3Mzk0Mjg0ZjZiMjhlNTk2MjQ2N2EyZjdhYmQ4Y2E1Zjg0ZDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_06b6f0ea8571439dbd01313d4d21b9d3",
+      "statement": "The Save button toggles the saved state through the account for Premium, shows the download state and the update note, marks the guide seen and requests a new sync, and for free or lapsed members opens a Premium lock popover instead.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/offline/SaveGuide.tsx#L21-L86",
+          "version": "repo-lines-v1:sha256:c164a80ade36715e51513840e84d824137beaccd1b60a6560d437ffddf4dffd0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5MDI4ZjQzNDU1ZmM5ZGQ0MGQ3MDAyN2NhNmY3NzQ2OTFmMTZlMmQ5MDYzYmRjNTg5ZjA3Yzg0YjE2NjZjMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NjVkN2JkZjYzNDZkMTRlN2IzMDhiZTNlZTljMTBiNDZhZjhhZjM1ZDE5MDViOGY5YjhjOGFmNDBlM2RjMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmZGNlYTQ2NWY1ZDA1NTVjNGU5MTY5NjVhMmI2NDhiZGRhMzJmYzZlZTljZWM5MmExNTdlNjU2MTg1NGQ5MTMifQ"
+        },
+        {
+          "resource": "repo://src/components/offline/SaveGuide.tsx#L96-L211",
+          "version": "repo-lines-v1:sha256:ba953f127dbf8618971f156dcd55bd575435826437356450d67e4d1de11296b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MDc5MDg4ZWY2ZTZlZWE5M2RiYjM1YzZiODY2ZmU5NGNhNzlhYjhiYzVkZDIxNWZhODU1NjI1MTg3OGJhNWI0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNDBjNWQzZGMzYTc3MzA3OTNjODkyNzk0OGI1NTk2NjQyMDdmNzliYTg3NzczYzIxNTAwNDQzMTk2MmZkNDg4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_4cd49aa600e649668f5562f995c5c6c4",
+      "statement": "/guardadas is force-dynamic, not indexed and member-only; Premium gets the island with the device switch and the account list (updated guides first), free and lapsed get the Premium lock, lapsed with a warning.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/guardadas/page.tsx#L1-L47",
+          "version": "repo-lines-v1:sha256:823e9dbc0a696ec0a0910f88a070f3d49ea3574c11474b23ac36a1feb72959ad:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/offline/SavedGuidesIsland.tsx#L12-L161",
+          "version": "repo-lines-v1:sha256:4594266d327beda525a85a213159aad0edf541bdf8bb28531dbf98d61a86fa31:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1MGM2OTk4OTE0MjhhYmY4M2Q3ZGQ2MzFlMzgzMzI5YmRkZjUwZDQ0ZDhiY2U5ODUxZDBmNTljOTNjYzVhYThhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_0e9335b9cfa54929a13e5fbdbb81495d",
+      "statement": "The offline module syncs on start, when the network returns, on visibility after 30 minutes and on the offline-sync event, lets one tab sync at a time through a Web Lock, and publishes snapshots on the offline-changed event; without Premium it only deletes leftovers.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/offline/device.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:bc06ee9dae8b134fa7236f50831b88c002669d7e145a408b37ffd40999f8bcc4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MWZmYzQyYTgyMzQzNmMxNDE2YmMwYTQ4ZmI1YTAxYmFmZGQ3Yjk5ODQ3OGI2OTFiZTdiMTRlMDc5Njg4MDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmZWZlMjI5MDM1OGJjZTA5NmE4NDg2MWE5Y2QzZjU1YTE5ZmZiNjNlNGZiNWJlN2RhMmEyOTYxYzMyYjFmZjcifQ"
+        },
+        {
+          "resource": "repo://src/lib/offline/start.ts#L1-L200",
+          "version": "repo-lines-v1:sha256:e7ee757d208c0d7ac1bdb239df4b9ae4711a5058aab261a8711ee95e8dc981f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2NzkzNWQ2NWU4YzlhYTFmYzEzNTJlYTc3OWUxMGYzMzBkMDc3NjQ3MzBmNTFiNGIxNmI0NzdlNWI2YzU5YTY5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_a4502c819cce4c2bbc85b24bc2491da8",
+      "statement": "syncDevice deletes caches, worker and state without Premium, does nothing while the switch is off or offline, registers /sw.js, refreshes the fallback and each saved guide copy that is missing, renamed or older than 6 hours, prunes unused copies, and clears what it wrote if another tab turned offline off meanwhile.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/offline/sync.ts#L1-L116",
+          "version": "repo-lines-v1:sha256:aa1900148d87020e7da5e820cf368a65058528265510ef73c020b831aa1ef9a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMzAwZWQ0NDdkZjNhODQ4NGEwMDljNDZlZTA0YmJiNzFmNTk1Mzk1Zjg5MTcyOTdiZGY2MGJjYzcyMDNkMTIzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_aa83fd2f4ea44fed9d7776a075b2fc5e",
+      "statement": "saveCopy fetches the public page without cookies, stores nothing unless it gets HTML, keeps the page's own scripts, styles, fonts and images plus other-origin images only, skips files that fail or exceed the quota, adds the offline strip to guide copies, and writes to the caches the service worker reads.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/offline/assets.ts#L1-L10",
+          "version": "repo-lines-v1:sha256:966b09e431f0ba3cf8b172780356c4e9376a51d1ed1f4327b80ed56be86dad1b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MDFhMDc0YmI2YzM2NzFlZDlhZDBmOTBjZjEyMzdjNGE5YzE0MDNlYWEzZTEwMzE3MjYwZGNkNTRjM2M4YjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkYTg1ZmJlZGE0ZmRhZTY5Y2NhZDBjMDhiNGRlNjA3YTk2NWQ5NjJlZjhkMzlkNjg3ZDFiZjcyZDFhOWJiZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3YjQxMWM1NTZmN2NmMWMyMjFlNjE4Njg4N2FkMzQxYzEwMGQyOWI0MzI0OTc5MjI0MWJkNDE5NDk1ZWRmM2QifQ"
+        },
+        {
+          "resource": "repo://src/lib/offline/assets.ts#L105-L116",
+          "version": "repo-lines-v1:sha256:a02acd8074c7983f08b27400ba983eece9b0e0b30a2c9cdea30b090ad48a2896:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZWZjMmQxODA0MWU1NThiYTYwM2M1NDhmYjRiMjFlYzQ2ZTAxZDhkYTQ0MGFjY2JiODFkMGIwNzhjNWFiMjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkMzA0NTE0ZTI0Yzc5Nzc1MzEwMWI0NDhhODgxMTVhYWM3OWIwNzY2NGY0YzhkNTE4ODI2NTk2NTYyODBjY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/offline/copies.ts#L1-L143",
+          "version": "repo-lines-v1:sha256:9ab971d0990b29fff34bc35f996f803b0cf744c2339c227fd02b3ca39a18fc42:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlNjM0ZDQxYjE4ZjBmNjY4Zjg0ZmE1Zjg2YjdmMGUxMTcxYWRlNGE3ZTY5YTU5ZmRhMzIxOWU2YzlmY2Y0NzI3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_64ec029107a240b990045704b88bfcad",
+      "statement": "public/sw.js never writes caches and skips non-GET requests and /api, /cuenta, /entrar and /admin; navigations go network-first and fall back to the saved copy on failure, a 5xx or 6 seconds without answer, or to /sin-conexion without a copy; assets fall back to the cached file or any cached size of the same Media image.",
+      "evidence": [
+        {
+          "resource": "repo://public/sw.js#L1-L92",
+          "version": "repo-lines-v1:sha256:731a353b42c642955cf35451358595d16a921247a33ffc670ba00ec2073b6fd7:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZTYwNDJjNDMwZDgyNDI5YTBlNjQxNDZmNDRiNGM3ZTQ4YTNjYTZiODc2YjBkZTk1YzkzZGZkY2NlYjhjMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_26b82ebaaaa249b59b39a7cd464d5427",
+      "statement": "/sin-conexion is ISR with a daily revalidate, not indexed, and lists this device's guide copies from localStorage, sorted by title.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/sin-conexion/%5B%5B...ruta%5D%5D/page.tsx#L1-L36",
+          "version": "repo-lines-v1:sha256:a80a6a382b5266b7c6f0c5dae3e13217740e28ab65d7998766565d95c57dc8b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/offline/OfflineFallback.tsx#L1-L30",
+          "version": "repo-lines-v1:sha256:b00cba9679e2d5fc6ea2cb13b631465a23601a08433ac4627fbb574a96eec692:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyYzVkMjNmNWVkYzlmNWUwMjllYTc0Y2VlMDMyN2Y0ZmQxYjkwODQ1MGEwMzYxNmVhY2Q1Y2VkMTIwZDY0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiZDA4MTEzMjI3MGJiZTUxMDA0Y2VlMjYwM2Q0NTliYzYyOGRmMTJiZjlmZmIxZmE4OWU2OTI3MzEyOWU1MjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_76ed1f1b5d31407d8b5c0172d62279fc",
+      "statement": "The member data export includes saved guides with their saved and seen dates.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/account-data.ts#L193-L193",
+          "version": "repo-lines-v1:sha256:4b87860d450253cd474f4a8452f4e33f3fbfd5e7f1da0380652257c01a182741:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGI4Nzg2MGQ0NTAyNTNjZDQ3NGY0YTg0NTJmNGUzM2YzZmJmZDVlN2YxZGEwMzgwNjUyMjU3YzAxYTE4Mjc0MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGI4Nzg2MGQ0NTAyNTNjZDQ3NGY0YTg0NTJmNGUzM2YzZmJmZDVlN2YxZGEwMzgwNjUyMjU3YzAxYTE4Mjc0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGEwMzNlMDJkNDM3N2YxNWZkMWUxNGFlNWMxMDRjMzRlNWI2NmUyY2Q1ZGZhNDQ0ZGE1MjJhMzM3MGFkN2U0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmFkMzM2MzI2MDFiNjAzOTIxM2M1ZWVjNGI3NjcxNTFlMmRkZGNiMDgzYjVlODczMDMwNzVmNmI4MjMxYjBkOCJ9"
+        },
+        {
+          "resource": "repo://src/lib/members/account-data.ts#L275-L280",
+          "version": "repo-lines-v1:sha256:7e7a983e3953efc94e64e9099512847878d6b1318effa4b381411a8ea402bcce:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzk1NjAzNGM3ODM1OTMwMGQ4YWRhMjQ4MGRkNjg1NjdmM2ZmZmIxMDBmM2JmMmE0NTgyNWI0NWRhMTA4YmYzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWFmNTY3M2U1Yjg5Y2RlYjdmY2NhYzZiZmMxYjY2ODNhY2M4NjYwOGNkODNmYjdkMzkwYjU5YmRjNjU0MDAyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDk3ZjE2OWY5OWQ1NDBhNWQ1OTY5ZGI2Mzg1NzI4OTY2YmFmNDJjYmFmMDVjYTE4MjAxMTc1MjA5YTNjODRjYSJ9"
+        },
+        {
+          "resource": "repo://src/lib/members/account-data.ts#L91-L91",
+          "version": "repo-lines-v1:sha256:259f2aa8e0d55786242db716cb53e222b29905aed661024376ac8bfae4fbabc0:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjU5ZjJhYThlMGQ1NTc4NjI0MmRiNzE2Y2I1M2UyMjJiMjk5MDVhZWQ2NjEwMjQzNzZhYzhiZmFlNGZiYWJjMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjU5ZjJhYThlMGQ1NTc4NjI0MmRiNzE2Y2I1M2UyMjJiMjk5MDVhZWQ2NjEwMjQzNzZhYzhiZmFlNGZiYWJjMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTQ2ODUxNzRkYmU1Mzc5ZGEyNzgwZDMxNTNlMWNjMzZmNGM4ZjYyYTg0ZDJjYzMzMGNmZmVlNDI1Y2U2ZjQ3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTRiMTMyM2U5MjA2ZmIyODdiYzRmNDA1NzRkNWU0NzQyZDdmMjNlYTcyYzlkMWMxOTI1NmMwNWM0MTFlNjFhMyJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-18T11:00:27.605Z"
+  }
+}

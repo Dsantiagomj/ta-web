@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:99aba60ae3db5a2f2105ef46283a898a6b3d9edb9f987dad7a24b459d8ad8b6f",
+  "pageVersion": "sha256:ebeb86794e51ab111055cb27d9ea31a694053a638bc0275ad6c2dcf073ca5ef2",
   "claims": [
     {
       "id": "claim_be169c6219cf4e229c071dc13c472c68",
@@ -177,8 +177,8 @@
       "statement": "Without reduced motion, globals.css opts into cross-document view transitions of type pagina: the header and footer are named only during them and stay still, the old page fades out on top in 160 ms and the new page rises 8 px underneath with normal blending.",
       "evidence": [
         {
-          "resource": "repo://src/styles/globals.css#L115-L173",
-          "version": "repo-lines-v1:sha256:e2949b22338d2f653ddf45724df3f000dd9bde9c3f688ec07434013b878ff454:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwNTdkODEzNDJlOWZkM2UwNDQ5MTVkNDI3MGFlZDhkMDlkZGRiN2ZkMGRmYTQ0OGE4ODA2ZjdmOTEyODA1MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmZDIzMzU1ZWE2MDVkNGVhNGE5ZTkwZTk0MGYwOWM4MmM2MzMwNGIwYWExY2QyNmVkMTJkNGUwMGMzYTFhMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjOWU5OWQzMjkyOTM4NDAwMzhhY2E1NTQxNTU0YjJlNDBlYTYwNTQ2YzUwZjhmMzgyNmNhMTZlZDVmZjhhYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlY2I2ZWFjMjdmN2Y5OTk4ZTQzZGRkOTU1MDA2NjFiNDMyZWI1NTZlYzFlZGY1YjQzMzgwOGRkMGNkNzY3NWQifQ"
+          "resource": "repo://src/styles/globals.css#L115-L169",
+          "version": "repo-lines-v1:sha256:862baa681546522ac82b65ffe029a0cfec42ac2b4a15449dfeec0652aa37a714:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwNTdkODEzNDJlOWZkM2UwNDQ5MTVkNDI3MGFlZDhkMDlkZGRiN2ZkMGRmYTQ0OGE4ODA2ZjdmOTEyODA1MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjOWU5OWQzMjkyOTM4NDAwMzhhY2E1NTQxNTU0YjJlNDBlYTYwNTQ2YzUwZjhmMzgyNmNhMTZlZDVmZjhhYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmOTViMWVjNzg3YTQyYTAxMDY3ZTFmMmJhNzE1NDhiOGVkOTVmN2Q4NTE3MzE5Nzk0OGVmNjg2ZGE0YjU5OWEifQ"
         },
         {
           "resource": "repo://tests/e2e/movimiento.spec.ts#L95-L200",
@@ -341,7 +341,7 @@
       "statement": "Under @media print globals.css forces Amakna light tokens with white background, surfaces and bar, hides the header, footer, floating Ko-fi, ambience, zone background, skip link, preview notice and ads, removes shadows and avoids page breaks inside figures, callouts, Torre's tips and the next-quest card.",
       "evidence": [
         {
-          "resource": "repo://src/styles/globals.css#L175-L296",
+          "resource": "repo://src/styles/globals.css#L208-L329",
           "version": "repo-lines-v1:sha256:5834586fcea7903a128f5a424d101ddb7e72db5f0f49fccd677a6c0407ceb8a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNjE3ZTRlMTc2NDY5ZGZlZjYyNjNlMjk4ZjYwNGM4YWFiZTc4ZjZhMmE4MDY4MTc4NjMzNTE2MjU1ODgzZjU5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmNjRjYTJhYTk4YjYxNTk3Yjg4NWNmMTdiNTQyZGI2Njc0M2I2MTc2YWE5MjUyMWQ4ZWFmYzY5MWE4ZjZmYjliIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
@@ -433,7 +433,7 @@
       "statement": "The city tokens --color-city-bonta and --color-city-brakmar point at per-mode --t-city-* values that are the same in every theme (#8fb8ff and #ff7a63 dark, #1f4fa8 and #b02a1e light), the print styles use the light ones, and theme-css.test.ts checks each reaches 4.5:1 on bg, surface and raised of every theme.",
       "evidence": [
         {
-          "resource": "repo://src/styles/globals.css#L208-L212",
+          "resource": "repo://src/styles/globals.css#L241-L245",
           "version": "repo-lines-v1:sha256:f038b1337c23c767f7c9ada8f7d71e66f17495309701cf354ff807617a7e0a4b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODI2MTAzMTJhOGU0Y2VlY2Q3OTdiNTBiYWRjYTNiZmI1YmY1MWYyNGU1YWYzMjRiM2U0NDE3OTg0OGI4MGRjZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE3YzM0NWYxMmQxNWJlZGU3MGE4NzJkN2ZmNTMzZWJmM2I1OGY5ZTM5NGI1MzNhYjg1NjIyNDEyYmYzNGVkOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTkxMDM4YmE1NWY4YWQxNzI1ZWE0ODliMTQ1MmZlNDcxZmY2NmI3ZWU0ZmYxN2FkODg3NzZjOWIxNjkzZDZmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmRmMWJiNTIyZGQ5Njg3OTI4MjYzNjM4YjExMWZiOGFjYzYxZGU1MTUwYjQ3MTYyNTQ3NGI1NzZiNjRmMWY3ZCJ9"
         },
         {
@@ -449,10 +449,20 @@
           "version": "repo-lines-v1:sha256:5b6ccbe92168b79fdfee8bc39efa880b3dd6a5bd73a9784adf6a3b3197bd746c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkYTJhYjQ3ODRlNzM4Mzk2NjY4N2RlNGQxZGE2YjY4MGZjNGVmNzk2YTU2MjE4ZTc4YTRiNTc2OWRmOTkyNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlODMyZmVkMTIyYzYwYWVlODI2MjYyODcxZTQyODg5ZDA4YjNhNTE0ODRjM2U3OWE2YTNiNDdhZWM2YTBmMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0ZDUyNjE0NGU1NmQ5ZjFjYTZlMmY2NmIyODE4ZWJmYTUzNmQ3NGM5ZmJkMDUzYWE5NTMxN2I0MzBiZDZmNjgifQ"
         }
       ]
+    },
+    {
+      "id": "claim_48508b1e8c0f439a8b8f350a7ccd21ee",
+      "statement": "globals.css holds the .toast notice used by quest guides and saved guides on any page: fixed at the bottom centre above a fixed bottom ad through --ads-bottom, on --z-toast, hidden until [data-visible] fades and lifts it in.",
+      "evidence": [
+        {
+          "resource": "repo://src/styles/globals.css#L170-L202",
+          "version": "repo-lines-v1:sha256:bd9c77b7d491c47cd33a84c65cbf56ebce7f190d61425f8c1a0f5d3be2bc47ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkMmYwMTg4NDVjMDM5NzViNmEzNWQ1MjQ5MGU2ZDJhNWViMzgwYjdmNTc3MTI0YmIyNWRlMjAwOWFmODZhMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4ZmM2NjM2YjU1NmMyY2E2YzcyYjkxOWMwOWVmYTg0NzRkOTRjOTAzMGRkYjk2YmE1NGMxYzkxOTU3OTQyMzIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-15T11:00:29.735Z"
+    "at": "2026-12-18T11:00:27.605Z"
   }
 }
