@@ -257,7 +257,10 @@ export function createSync(deps: SyncDeps): Sync {
     if (stopped) return 'stopped'
     const wait = (readState(storage).retryAt ?? 0) - now()
     if (wait > 0) return 'rate-limited'
-    const result = await pullEntries(deps.fetch, since, readState(storage).profile)
+    const profile = readState(storage).profile
+    const result = await pullEntries(deps.fetch, since, profile)
+    // Otra pestaña puede cambiar de personaje sin detener este sincronizador.
+    if (stopped || readState(storage).profile !== profile) return 'stopped'
     if (result.status === 'unauthorized' || result.status === 'stop') {
       halt()
       return 'stopped'

@@ -174,3 +174,28 @@ describe('la navegación del cliente', () => {
     expect(other.getAttribute('aria-label')).toBe('Marcar «Otra» como hecha')
   })
 })
+
+it('deshacer recupera el objetivo y el origen de la misión a medias', async () => {
+  const { writeProgress } = await start()
+  const p = readProgress(localStorage)
+  p.quests[5] = { o: 42, by: { c: 1, s: 'a' }, at: 12 }
+  writeProgress(localStorage, p)
+  guideButton().click()
+  toast()!.querySelector('button')!.click()
+  const result = readProgress(localStorage)
+  expect(result.quests[5]).toMatchObject({ o: 42, by: { c: 1, s: 'a' } })
+  expect(result.quests[5].at).toBeGreaterThan(12)
+})
+
+it('deshacer no toca la misma misión de otro personaje', async () => {
+  const { STATE_KEY } = await import('@/lib/progress-sync/queue')
+  localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'lin' }))
+  await start()
+  guideButton().click()
+  const undo = toast()!.querySelector('button')!
+  const before = readProgress(localStorage)
+  localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'kiwi' }))
+  window.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
+  undo.click()
+  expect(readProgress(localStorage)).toEqual(before)
+})
