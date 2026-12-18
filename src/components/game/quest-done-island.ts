@@ -283,7 +283,9 @@ export function startQuestDone(): void {
     const end = document.getElementById('fin')
     if (!end || end === watched || typeof IntersectionObserver === 'undefined') return
     watched = end
-    new IntersectionObserver(([entry]) => {
+    // Un lote puede traer varias entradas de la tarjeta (un salto rápido): vale la última.
+    new IntersectionObserver((entries) => {
+      const entry = entries.at(-1)
       if (!entry) return
       atEnd = endReached({
         isIntersecting: entry.isIntersecting,
