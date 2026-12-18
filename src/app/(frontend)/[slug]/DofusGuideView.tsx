@@ -37,7 +37,11 @@ export function DofusGuideView({ data, preview }: { data: DofusGuideData; previe
       >
         <article className="logro__main">
           <Breadcrumb {...view.breadcrumb} />
-          <DofusHeader view={view} updated={contentDate(data.guide).modified} />
+          <DofusHeader
+            view={view}
+            slug={data.guide.slug}
+            updated={contentDate(data.guide).modified}
+          />
           <DofusSheet view={view} />
           <div className="logro__body">
             {view.checklist && <DofusChecklist checklist={view.checklist} egg={view.egg} />}

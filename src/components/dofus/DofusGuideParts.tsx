@@ -25,6 +25,7 @@ import { dofusPageStrings as s } from '@/lib/dofus-guides/strings'
 import { formatAmount } from '@/lib/guides/display'
 import type { GuideContent } from '@/lib/guides/page'
 import { youtubeWatchUrl } from '@/lib/guides/video'
+import { PLANNER_HREF, plannerStrings } from '@/lib/planner/client/strings'
 
 import '../achievement/achievement.css'
 
@@ -43,10 +44,13 @@ function PreparingTag() {
 export function DofusHeader({
   view,
   updated,
+  slug,
 }: {
   view: DofusGuideView
   /** La fecha en que Torre cambió la guía: «Actualizado el …» bajo el subtítulo. */
   updated?: string | null
+  /** El slug de la guía: con él, el enlace «Planificar este Dofus» (PREM-10). */
+  slug?: string
 }) {
   return (
     <header className="qhead lhead lhead--logro dg-head" style={eggStyle(view.color)}>
@@ -60,7 +64,17 @@ export function DofusHeader({
           {view.tag && <span className="dg-tagpill">{view.tag}</span>}
         </p>
       )}
-      <UpdatedDate value={updated} />
+      {slug ? (
+        // La fecha y el enlace al planificador en la misma fila (la de «Guardar» en las guías).
+        <div className="qhead__updrow">
+          <UpdatedDate value={updated} />
+          <a className="sv-btn dg-plan" href={`${PLANNER_HREF}?dofus=${encodeURIComponent(slug)}`}>
+            {plannerStrings.planThis}
+          </a>
+        </div>
+      ) : (
+        <UpdatedDate value={updated} />
+      )}
     </header>
   )
 }

@@ -90,6 +90,7 @@ export const siteShellStrings = {
     dofusFeaturedText: 'Lo que pide cada huevo y el logro que lo da.',
     dofusAll: 'Todos los Dofus',
     dofusSeeAll: 'Ver todas las guías de Dofus',
+    dofusPlanner: 'Planificador',
     checklists: 'Checklists',
     // Sin cifras: Torre suma checklists con el tiempo.
     checklistsSeeAll: 'Ver todas las checklists',
