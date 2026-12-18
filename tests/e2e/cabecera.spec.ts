@@ -95,13 +95,22 @@ test.describe('cabecera', () => {
     await expect(page.locator('#menu-misiones')).toBeHidden()
   })
 
-  test('los «Ver todas…» del panel de Dofus son botones rellenos', async ({ page }) => {
+  test('el índice de Dofus es un enlace de texto separado del botón del Planificador', async ({
+    page,
+  }) => {
     await open(page)
     await page.locator('.np[aria-controls="menu-dofus"]').click()
-    // Las dos «Ver todas…» y el Planificador (PREM-10).
-    const links = page.locator('#menu-dofus .all-link')
-    await expect(links).toHaveCount(3)
-    for (const link of await links.all()) await expectFilledButton(link)
+    const panel = page.locator('#menu-dofus')
+    const guides = panel.getByRole('link', { name: 'Ver todas las guías de Dofus' })
+    const planner = panel.getByRole('link', { name: 'Planificador' })
+    await expect(guides).toHaveCSS('text-decoration-line', 'underline')
+    await expect(guides).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(planner).toHaveAttribute('href', '/planificador')
+    await expectFilledButton(planner)
+    await expectFilledButton(panel.getByRole('link', { name: 'Ver todas las checklists' }))
+    const a = (await guides.boundingBox())!
+    const b = (await planner.boundingBox())!
+    expect(Math.max(b.x - a.x - a.width, b.y - a.y - a.height)).toBeGreaterThanOrEqual(8)
   })
 
   test('el «Ver todo» del panel de Misiones es el mismo botón relleno', async ({ page }) => {

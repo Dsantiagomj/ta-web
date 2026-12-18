@@ -233,6 +233,17 @@ function SectionTile({ sec, counts }: { sec: Section; counts: SiteCounts }) {
   )
 }
 
+function DofusActions({ href }: { href: string }) {
+  return (
+    <div className="dofus-actions">
+      <a className="dofus-actions__guides" href={href}>
+        {p.dofusSeeAll}
+      </a>
+      <AllLink href={PLANNER_HREF}>{p.dofusPlanner}</AllLink>
+    </div>
+  )
+}
+
 /**
  * Dofus y checklists en un solo panel: la guía de los Dofus, las checklists y el enlace a su
  * índice a la izquierda; todos los huevos y el enlace a todas las guías a la derecha.
@@ -280,8 +291,7 @@ function DofusPanel({
       <div className="panel__body">
         <p className="panel__h">{p.dofusAll}</p>
         <EggGrid dofus={list} />
-        <AllLink href={dofus.href}>{p.dofusSeeAll}</AllLink>
-        <AllLink href={PLANNER_HREF}>{p.dofusPlanner}</AllLink>
+        <DofusActions href={dofus.href} />
       </div>
     </>
   )
@@ -400,8 +410,7 @@ function SheetSection({
               </>
             )}
             <EggGrid dofus={list} />
-            <AllLink href={sec.href}>{p.dofusSeeAll}</AllLink>
-            <AllLink href={PLANNER_HREF}>{p.dofusPlanner}</AllLink>
+            <DofusActions href={sec.href} />
           </>
         ) : (
           <MisionesBody />

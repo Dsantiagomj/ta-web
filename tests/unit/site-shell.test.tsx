@@ -278,7 +278,9 @@ describe('SiteHeader', () => {
     const markup = header()
     const panel = markup.slice(markup.indexOf('id="menu-dofus"'), markup.indexOf('</nav>'))
     expect(panel).toMatch(
-      new RegExp(`<a class="all-link" href="/guias-dofus">Ver todas las guías de Dofus<svg`),
+      new RegExp(
+        `<a class="dofus-actions__guides" href="/guias-dofus">Ver todas las guías de Dofus</a>`,
+      ),
     )
   })
 
@@ -460,7 +462,9 @@ describe('SiteHeader', () => {
     expect(sheet).not.toContain('stile__b--soon')
     for (const name of ['Clases', 'Mazmorras']) expect(sheet).not.toContain(name)
     expect(sheet).not.toContain('Próximamente')
-    expect(sheet).toContain(`>Ver todas las guías de Dofus<svg`)
+    expect(sheet).toContain(
+      '<a class="dofus-actions__guides" href="/guias-dofus">Ver todas las guías de Dofus</a>',
+    )
     expect(sheet).toContain('Las guías de Dofus y los checklists para conseguirlos.')
     expect(sheet).not.toMatch(/\b(19|21|30) (guías|Dofus)/)
   })
