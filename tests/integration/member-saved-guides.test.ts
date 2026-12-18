@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { sql } from '@payloadcms/db-postgres'
 import { testUtils } from 'better-auth/plugins'
 import type { Payload } from 'payload'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { exportAccountData } from '@/lib/members/account-data'
 import { createMemberAuth } from '@/lib/members/auth'
@@ -516,4 +516,33 @@ describe('la cuenta', () => {
 
     expect(rows.rows[0]).toEqual({ n: 0 })
   })
+})
+
+it('dos guardados simultáneos no ocupan el último hueco dos veces', async () => {
+  const me = await newMember()
+  const db = payload.db.drizzle
+  await db.execute(sql`
+    INSERT INTO member_saved_guide (member_id, guide_id)
+    SELECT ${me.id}, g FROM generate_series(1000, ${1000 + SAVED_GUIDES_MAX - 2}) g`)
+  // Deja leer el recuento pero retiene la primera inserción hasta que ambas
+  // solicitudes esperan un bloqueo en esta base de pruebas.
+  let requests!: Promise<Response[]>
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`LOCK TABLE member_saved_guide IN SHARE MODE`)
+    requests = Promise.all([put(me, 101), put(me, 102)])
+    await vi.waitFor(
+      async () => {
+        const waiting = await tx.execute(sql`SELECT count(*)::int AS n FROM pg_locks
+        WHERE NOT granted AND database = (SELECT oid FROM pg_database WHERE datname = current_database())`)
+        expect(waiting.rows[0]).toEqual({ n: 2 })
+      },
+      { timeout: 3000 },
+    )
+  })
+  const responses = await requests
+  expect(responses.map((r) => r.status).sort()).toEqual([201, 409])
+  const rows = await db.execute(
+    sql`SELECT count(*)::int AS n FROM member_saved_guide WHERE member_id = ${me.id}`,
+  )
+  expect(rows.rows[0]).toEqual({ n: SAVED_GUIDES_MAX })
 })

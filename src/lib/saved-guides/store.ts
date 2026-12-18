@@ -1,6 +1,6 @@
 // La lista de guías guardadas de un miembro (PREM-14, S25). Solo la base: quién puede guardar lo
 // decide http.ts.
-import { and, count, desc, eq } from '@payloadcms/db-postgres/drizzle'
+import { and, count, desc, eq, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { memberSavedGuide } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
@@ -32,20 +32,26 @@ export async function saveGuide(
   guideId: number,
   now: Date,
 ): Promise<SaveOutcome> {
-  const mine = eq(memberSavedGuide.memberId, memberId)
-  const [existing] = await db
-    .select({ guideId: memberSavedGuide.guideId })
-    .from(memberSavedGuide)
-    .where(and(mine, eq(memberSavedGuide.guideId, guideId)))
-  if (existing) return 'exists'
-  const [{ total }] = await db.select({ total: count() }).from(memberSavedGuide).where(mine)
-  if (total >= SAVED_GUIDES_MAX) return 'limit'
-  const inserted = await db
-    .insert(memberSavedGuide)
-    .values({ memberId, guideId, savedAt: now, seenAt: now })
-    .onConflictDoNothing()
-    .returning({ guideId: memberSavedGuide.guideId })
-  return inserted.length > 0 ? 'created' : 'exists'
+  return db.transaction(async (tx) => {
+    // El recuento y la inserción comparten turno incluso si son dos guías distintas.
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtext(${`member-saved-guides:${memberId}`}))`,
+    )
+    const mine = eq(memberSavedGuide.memberId, memberId)
+    const [existing] = await tx
+      .select({ guideId: memberSavedGuide.guideId })
+      .from(memberSavedGuide)
+      .where(and(mine, eq(memberSavedGuide.guideId, guideId)))
+    if (existing) return 'exists'
+    const [{ total }] = await tx.select({ total: count() }).from(memberSavedGuide).where(mine)
+    if (total >= SAVED_GUIDES_MAX) return 'limit'
+    const inserted = await tx
+      .insert(memberSavedGuide)
+      .values({ memberId, guideId, savedAt: now, seenAt: now })
+      .onConflictDoNothing()
+      .returning({ guideId: memberSavedGuide.guideId })
+    return inserted.length > 0 ? 'created' : 'exists'
+  })
 }
 
 /** Quita la guía de la lista del miembro; sin la fila, no hace nada. */

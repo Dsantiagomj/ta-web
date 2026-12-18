@@ -112,6 +112,9 @@ test('Premium: una guía guardada que Torre cambió avisa hasta que se abre', as
   await page.goto(guidePath)
   await saveButton(page).click()
   await expect(saveButton(page)).toHaveAttribute('aria-pressed', 'true')
+  // Salir antes de simular el cambio: la guía abierta marca como vista la actualización
+  // si la sincronización que dispara «Guardar» la encuentra.
+  await page.goto('about:blank')
   // La última visita, antes del último cambio de Torre (seedGuide.contentUpdatedAt).
   await query(
     `update member_saved_guide set seen_at = '2026-11-01T00:00:00Z'
