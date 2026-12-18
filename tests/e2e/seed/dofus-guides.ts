@@ -8,7 +8,7 @@ import path from 'node:path'
 import type { Payload } from 'payload'
 
 import { seedAchievement } from './achievements'
-import { seedGuide } from './guides'
+import { seedGuide, sharedDungeonGuide } from './guides'
 
 /** Un texto enriquecido de uno o más párrafos, como lo guarda el editor del panel. */
 const paragraph = (...texts: string[]) => ({
@@ -42,7 +42,7 @@ export const seedDofus = {
     slug: 'dofus-ocre',
     name: 'Dofus Ocre',
     egg: 'public/img/game/dofus/dofus-ocre.webp',
-    meta: '1 logro - 4 misiones - Nivel 160',
+    meta: '1 logro - 5 misiones - Nivel 160',
     tag: 'Primordial',
     prerequisite: 'Nivel mínimo 40.',
     intro: 'Para obtener tu Dofus Ocre, necesitarás cumplir con el logro El fin de la eternidad.',
@@ -111,10 +111,11 @@ export async function seedDofusGuides(payload: Payload): Promise<void> {
   const achievement = await findOne(payload, 'achievement-pages', 'slug', seedAchievement.slug)
   const loose = await findOne(payload, 'quest-guides', 'slug', seedGuide.slug)
   const previous = await findOne(payload, 'quest-guides', 'slug', seedGuide.prerequisite.slug)
+  const echoes = await findOne(payload, 'quest-guides', 'slug', sharedDungeonGuide.slug)
   const needItems = await Promise.all(
     seedDofus.ocre.needsItems.map(({ name }) => findOne(payload, 'items', 'name', name)),
   )
-  if (!achievement || !loose || !previous || needItems.some((item) => !item)) {
+  if (!achievement || !loose || !previous || !echoes || needItems.some((item) => !item)) {
     throw new Error('Faltan el logro, la guía o el objeto de prueba: siembra antes las guías')
   }
 
@@ -227,7 +228,7 @@ export async function seedDofusGuides(payload: Payload): Promise<void> {
         {
           blockType: 'dofusQuests' as const,
           title: ocre.looseTitle,
-          quests: [{ guide: loose.id, note: ocre.looseNote }, ocre.looseLink],
+          quests: [{ guide: loose.id, note: ocre.looseNote }, { guide: echoes.id }, ocre.looseLink],
         },
       ],
       checklist: ocre.checklist,

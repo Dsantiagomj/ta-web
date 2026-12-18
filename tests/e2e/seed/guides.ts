@@ -223,6 +223,18 @@ export const draftGuide = {
 // (la previa de Seis pies bajo tierra es del mismo logro y no cuenta).
 export const outsidePrerequisite = { dofusId: 1940, title: 'Un encargo en Astrub' }
 
+// Una misión suelta del Ocre que pide la misma mazmorra que Seis pies bajo tierra (la de
+// Kumijo) sin depender de ella: el planificador (PREM-10) las junta y la mazmorra se hace una
+// vez. Sin lugar de inicio: «Sin lugar fijo».
+export const sharedDungeonGuide = {
+  dofusId: 1978,
+  title: 'Ecos en la Casa de los Espíritus',
+  slug: 'ecos-en-la-casa-de-los-espiritus',
+  level: 30,
+  needsNote: '1 x Mazmorra Kumijo',
+  body: 'Avanza hasta que te pida entrar en la mazmorra de Kumijo.',
+}
+
 // ---------- Lexical ----------
 
 type LexicalNode = Record<string, unknown>
@@ -459,6 +471,12 @@ export async function seedGuides(payload: Payload): Promise<void> {
     levelMin: 25,
     achievement: { dofusId: 1671, position: 3, total: 3 },
     prerequisites: [errand.id],
+  })
+
+  const echoes = await quest(payload, {
+    dofusId: sharedDungeonGuide.dofusId,
+    name: sharedDungeonGuide.title,
+    levelMin: sharedDungeonGuide.level,
   })
 
   const { npcId, right, left } = seedGuide.giver
@@ -715,6 +733,25 @@ export async function seedGuides(payload: Payload): Promise<void> {
         body: [{ blockType: 'richText', content: richText(paragraph(text(draftGuide.body))) }],
       },
       draft: true,
+    })
+  }
+
+  if (!(await guideExists(payload, sharedDungeonGuide.slug))) {
+    await payload.create({
+      collection: 'quest-guides',
+      data: {
+        title: sharedDungeonGuide.title,
+        slug: sharedDungeonGuide.slug,
+        quest: echoes.id,
+        _status: 'published',
+        summary: { needs: { notes: sharedDungeonGuide.needsNote } },
+        body: [
+          {
+            blockType: 'richText',
+            content: richText(paragraph(text(sharedDungeonGuide.body))),
+          },
+        ],
+      },
     })
   }
 }
