@@ -847,6 +847,11 @@
     height: 3.5rem;
   }
 }
+/* «Planificar este Dofus» (PREM-10): el botón de «Guardar», como enlace. */
+.dg-plan {
+  text-decoration: none;
+}
+
 .dg-tagpill {
   display: inline-flex;
   align-items: center;

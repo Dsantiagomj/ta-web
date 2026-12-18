@@ -98,8 +98,9 @@ test.describe('cabecera', () => {
   test('los «Ver todas…» del panel de Dofus son botones rellenos', async ({ page }) => {
     await open(page)
     await page.locator('.np[aria-controls="menu-dofus"]').click()
+    // Las dos «Ver todas…» y el Planificador (PREM-10).
     const links = page.locator('#menu-dofus .all-link')
-    await expect(links).toHaveCount(2)
+    await expect(links).toHaveCount(3)
     for (const link of await links.all()) await expectFilledButton(link)
   })
 

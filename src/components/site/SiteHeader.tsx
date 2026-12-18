@@ -6,6 +6,7 @@ import { Amount } from '@/components/ui/Amount'
 import { iconSize } from '@/components/ui/icon-size'
 import type { MembersMode } from '@/lib/members/flags'
 import type { PageNavItem } from '@/lib/pages/page'
+import { PLANNER_HREF } from '@/lib/planner/client/strings'
 import type { SiteSocials } from '@/lib/site-copy/defaults'
 import { DEFAULT_THEME, type Mode, type Theme } from '@/lib/theme/theme'
 
@@ -280,6 +281,7 @@ function DofusPanel({
         <p className="panel__h">{p.dofusAll}</p>
         <EggGrid dofus={list} />
         <AllLink href={dofus.href}>{p.dofusSeeAll}</AllLink>
+        <AllLink href={PLANNER_HREF}>{p.dofusPlanner}</AllLink>
       </div>
     </>
   )
@@ -399,6 +401,7 @@ function SheetSection({
             )}
             <EggGrid dofus={list} />
             <AllLink href={sec.href}>{p.dofusSeeAll}</AllLink>
+            <AllLink href={PLANNER_HREF}>{p.dofusPlanner}</AllLink>
           </>
         ) : (
           <MisionesBody />
