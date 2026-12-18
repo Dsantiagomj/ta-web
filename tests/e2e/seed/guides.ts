@@ -225,11 +225,12 @@ export const outsidePrerequisite = { dofusId: 1940, title: 'Un encargo en Astrub
 
 // Una misión suelta del Ocre que pide la misma mazmorra que Seis pies bajo tierra (la de
 // Kumijo) sin depender de ella: el planificador (PREM-10) las junta y la mazmorra se hace una
-// vez. Sin lugar de inicio: «Sin lugar fijo».
+// vez. Sin lugar de inicio: «Sin lugar fijo». El título no lleva «es» ni lo que buscan otras
+// pruebas, para no cambiar sus resultados de búsqueda.
 export const sharedDungeonGuide = {
   dofusId: 1978,
-  title: 'Ecos en la Casa de los Espíritus',
-  slug: 'ecos-en-la-casa-de-los-espiritus',
+  title: 'Ecos bajo Kumijo',
+  slug: 'ecos-bajo-kumijo',
   level: 30,
   needsNote: '1 x Mazmorra Kumijo',
   body: 'Avanza hasta que te pida entrar en la mazmorra de Kumijo.',
