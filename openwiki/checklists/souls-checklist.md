@@ -6,6 +6,8 @@ tags: [checklists, souls, ocre, dofusdb, monsters, progress]
 sources:
   - id: openwiki-source-a5251f065f03f989aa14ef87
     resource: repo://src/app/(frontend)/%5Bslug%5D/SoulsView.tsx
+  - id: openwiki-source-592fdca49326612b18dabf53
+    resource: repo://src/components/checklist/souls-counter.ts
   - id: openwiki-source-d6f80588b0c529412fb9c0ec
     resource: repo://src/components/checklist/souls-ui.ts
   - id: openwiki-source-37f1e9e7d970a1cb4f17ee41
@@ -20,10 +22,10 @@ sources:
     resource: repo://src/lib/checklists/souls.ts
   - id: openwiki-source-1addf1a05f8d53fe7dea95d6
     resource: repo://src/lib/dofusdb/map-items-monsters.ts
-generated: { by: "claude-code", at: "2026-11-18T11:06:38.803Z" }
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-11-18T11:06:38.803Z
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Souls checklist (Ocre)
@@ -92,7 +94,18 @@ Each soul card (`Soul`), modelled on Torre's tool, has the large image, the name
 - the search, «hide owned», backup and reset;
 - an animation when a soul is ticked and a celebration when a stage, or the whole list, is complete, none of it under reduced motion.
 
-React owns every node; the UI never moves one. On first run it brings over the old Ocre's `cosecha:done` once (`migrateSouls`).
+React owns every node; the UI never moves one. On first run it brings over the old Ocre's `cosecha:done` once (`migrateSouls`). With a member session it also starts the character picker in the header, as the steps checklists do (see [Checklist page](checklist-page.md#whose-progress)).
+
+### The soul counter
+
+Premium members can count how many of each soul they have (PREM-6). `souls-counter.ts`, part of the lazily loaded `souls-ui` chunk, paints on the same ISR HTML every visitor gets, and `counterMode` picks what each owned card shows:
+
+- `edit`: «−», the number and «+», when `<html>` has `data-premium` and the active character is not read-only. «+» stops at 999 (`SOUL_COUNT_MAX`, with `aria-disabled`), and going below one returns the card to its plain tick;
+- `show`: the counted numbers (2 or more) without buttons, for a visitor without Premium who has counters stored, for example after Premium ended;
+- `lock`: one line with a lock and what Premium gives, for a signed-in free account with nothing counted;
+- `none`: nothing new, for a visitor without an account.
+
+The counter only paints; `souls-ui` saves the number through `setSoulCount` in the same `ta-web:progress` store (see [Checklist progress engine](progress.md#souls-progress)). `data-premium` arrives from `/api/me`, sometimes after the island starts, so a `MutationObserver` on `<html>` repaints when it changes.
 
 The search (`soulQuery` and `soulMatches` in `src/lib/checklists/souls-search.ts`) matches the name, dungeon, zone, region or level:
 
@@ -108,6 +121,8 @@ The search (`soulQuery` and `soulMatches` in `src/lib/checklists/souls-search.ts
 - `tests/unit/checklist-souls-search.test.ts`: the search.
 - `tests/unit/checklist-souls-ui.test.tsx`: the parts and the island.
 - `tests/unit/checklist-souls-nav.test.ts`: tallies by type, shown groups, neighbours and the hash.
-- `tests/unit/checklist-souls-progress.test.ts`: souls progress and its migration.
+- `tests/unit/checklist-souls-progress.test.ts`: souls progress, counters and the migration.
+- `tests/unit/checklist-souls-counter.test.tsx`: `counterMode` and the painted counter.
 - `tests/unit/dofusdb-monsters-souls.test.ts`: the monster and dungeon fields the page needs.
 - `tests/e2e/checklist-ocre.spec.ts`: the preparing entry still redirecting to Squarespace, souls by stage with level and place, ticking and saving, region view, type, search (including ranges) and hiding, the stage panel on desktop and phone, equal card sizes, animations and reduced motion, the `cosecha:done` migration, reset, and axe in both modes.
+- `tests/e2e/cuentas-almas.spec.ts`: with Premium, counting up and down, the count surviving a reload and one returning to the tick; with a free account, the lock line and the plain tick.

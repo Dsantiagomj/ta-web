@@ -52,6 +52,10 @@ sources:
     resource: repo://src/lib/members/profiles.ts
   - id: openwiki-source-0d30456024aefaadb609beee
     resource: repo://src/lib/members/schema.ts
+  - id: openwiki-source-74f660aa202d66dce680d99a
+    resource: repo://src/lib/members/session-limit-config.ts
+  - id: openwiki-source-f2bc8416179f915f92701fb0
+    resource: repo://src/lib/members/session-limit.ts
   - id: openwiki-source-c9f06609350d992abb6b4550
     resource: repo://src/lib/members/sign-up-cap.ts
   - id: openwiki-source-eb5616af87a3f76ccfc3760e
@@ -72,10 +76,10 @@ sources:
     resource: repo://tests/unit/member-api-reserved.test.ts
   - id: openwiki-source-48d812c498c4fd635b24b4dd
     resource: repo://tests/unit/member-email-resend.test.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Member accounts and sign-in
@@ -128,7 +132,7 @@ The beta is enforced in several places so that nothing reveals whether an accoun
 
 `src/app/(frontend)/api/auth/[...all]/route.ts` mounts Better Auth at `/api/auth/*` for GET and POST. The static `auth` folder wins over Payload's `/api/[...slug]` catch-all; a unit test checks that no Payload collection, global or endpoint is named `auth`. Every response, including the 404 when off and the 500 on an unexpected error, carries `Cache-Control: private, no-store`, because responses carry session cookies. Errors go to Sentry.
 
-`/api/me` returns the viewer's account for the header and the account pages: `{ signedIn: false }`, or the member's name, email, avatar, whether that avatar is an uploaded picture, the account's creation date (`memberSince`), the Premium flag, the plan (`free`, `premium` or `lapsed`) and the characters (profiles with class, sex and server, default first). The avatar is the uploaded picture, else the main character's class head, else the provider's image. It reads the session through `getViewer`, which also reads entitlements on every call, so a revoked right cuts access at once; a session whose member row was deleted reads as signed out. It is `force-dynamic`, 404 when off and `private, no-store`.
+`/api/me` returns the viewer's account for the header and the account pages: `{ signedIn: false }`, or the member's name, email, avatar, whether that avatar is an uploaded picture, the account's creation date (`memberSince`), the Premium flag, the plan (`free`, `premium` or `lapsed`) and the characters (profiles with class, sex, server, their class head and whether they are read-only, default first). Without Premium only the oldest character takes progress, so the others come back with `readOnly: true` (`writableProfileId`, see [Characters](characters.md)). The avatar is the uploaded picture, else the main character's class head, else the provider's image. It reads the session through `getViewer`, which also reads entitlements on every call, so a revoked right cuts access at once; a session whose member row was deleted reads as signed out. It is `force-dynamic`, 404 when off and `private, no-store`.
 
 ISR pages never read the session: the same HTML is cached for everyone. Only dynamic route handlers and pages import `getViewer` or `getAccount`, and the `member-viewer-isr` unit test walks the import graph of each route to enforce it.
 
@@ -138,13 +142,14 @@ The member pages live under `/entrar` (sign in, sign up, password reset, new pas
 
 `getMemberAuth` builds one Better Auth instance per process, lazily on the first request, on Payload's Drizzle instance (one Postgres pool). A failed start is retried on the next request. The `member`, `member_session`, `member_account`, `member_verification`, `member_rate_limit`, profile, avatar, comment, progress and entitlement tables live in `src/lib/members/schema.ts`; Payload receives them through `afterSchemaInit`, so dev push and `pnpm migrate:create` know them (see [Database](../data/database.md)).
 
-Signing up creates no profile: the member creates a character at `/cuenta/bienvenida`, and `ensureDefaultProfile` creates a provisional one named `Principal` only when progress is saved before that.
+Signing up creates no profile: the member creates a character at `/cuenta/bienvenida`, and `ensureDefaultProfile` creates a provisional one named `Principal` only when progress is saved before that. A free account can create one character and a Premium one has no limit; see [Characters](characters.md).
 
 ## Sessions and cookies
 
 - The session cookie is `ta-session` (`__Secure-ta-session` over https); Better Auth's helper cookies use the same `ta-` prefix. No `domain` is set, so the cookie belongs to this host only. HttpOnly and SameSite=Lax are Better Auth defaults.
 - A session lasts 30 days and each day of use extends it another 30.
 - The cookie cache trusts the cookie for 5 minutes without reading the database, so a closed session lasts at most that long.
+- A free account keeps a limited number of open sessions (devices). The `session.create.after` hook calls `trimFreeSessions` (`src/lib/members/session-limit.ts`, SESS-1) after recording the device: without Premium it keeps the member's `freeSessionLimit` newest live sessions (`MEMBERS_FREE_SESSIONS`, an integer from 1, default 2), the one just opened winning a tie, and deletes the rest, expired ones included, so the newest sign-in always wins and is never refused. Trims of one member take turns under a per-member advisory lock inside the transaction, so two sign-ins at once never delete each other's session. Sessions that were still live are recorded in `member_closed_session` so `/entrar` can tell that browser why it was signed out (see [Premium and billing](premium-and-billing.md)); that record runs in a savepoint and a failure there loses only the notice. If the trim fails the sign-in still succeeds and Sentry gets the error tagged `session-limit-trim`.
 - Origin and CSRF checks stay on in every environment, including tests, where Better Auth would switch them off.
 - `BETTER_AUTH_SECRET` must be at least 32 characters in production or the instance throws. `BETTER_AUTH_URL` (or `NEXT_PUBLIC_SITE_URL`) is the base URL.
 - The `lastLoginMethod` plugin writes `ta-last-method` (`email`, `google` or `discord`, one year, not HttpOnly, no database column) whenever a response opens a session; opening a verification link counts as `email`. `/entrar` reads it on the server to mark the «Último usado» method.
@@ -213,7 +218,7 @@ Better Auth reads the client IP from `cf-connecting-ip`. The Railway origin is p
 
 When the mode is not `off`, the header renders `AccountSlot` (see [Site header, footer and search](../frontend/site-shell-and-search.md#account-slot)). It fetches `/api/me` with `no-store` (or, the first time, reuses the request the ads script in the `<head>` already started, through `takeSharedMe`) and loads `AccountButton` in its own chunk only when a session exists, so visitors who never signed in never download it. It fetches again when `/cuenta` dispatches `ACCOUNT_CHANGED_EVENT` (a new picture or character, for instance). In `on` mode the server renders a plain «Entrar» link to `/entrar`; in `beta` it renders nothing. The slot avoids `next/link`, `next/dynamic` and the Better Auth client to keep the shared chunk inside the 150 KB budget.
 
-`AccountButton` shows the avatar and a menu with the member's picture, name and main character, the «Modo» switch, «Mi cuenta» and «Cerrar sesión». On mount it starts progress sync. Signing out first hands over to progress sync, which sends this browser's progress and clears it (the member may cancel from its dialog); if sending fails, the button stays signed in and says so. Then it POSTs `/api/auth/sign-out` and reloads the page.
+`AccountButton` shows the avatar and a menu with the member's picture, name and active character, the Premium «Seguir donde ibas» card, the «Personaje activo» picker with two or more characters, the plan row, the «Modo» switch, «Guías guardadas», «Mi cuenta» and «Cerrar sesión» (details in [Site header, footer and search](../frontend/site-shell-and-search.md#account-slot)). On mount it starts progress sync and, for Premium, the offline guides. Signing out first hands over to progress sync, which sends this browser's progress and clears it (the member may cancel from its dialog); if sending fails, the button stays signed in and says so. Then it removes the resume record and this device's offline copies, POSTs `/api/auth/sign-out` and reloads the page.
 
 `SignUpConsent` is the terms and privacy checkbox of the sign-up form: it submits `acceptTerms`, is `required`, and opens its links in a new tab so typed data is not lost. Without a terms page, «los términos» is plain text.
 

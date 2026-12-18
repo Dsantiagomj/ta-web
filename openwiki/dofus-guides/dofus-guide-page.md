@@ -18,12 +18,20 @@ sources:
     resource: repo://src/components/achievement/achievement.css
   - id: openwiki-source-4d5101e22a43d90e5f3610c9
     resource: repo://src/components/dofus/DofusGuideParts.tsx
+  - id: openwiki-source-7ba3e6f5057719fdf70c6941
+    resource: repo://src/components/game/game.css
+  - id: openwiki-source-a19416c9f54c24ae8460b19b
+    resource: repo://src/components/game/QuestDone.tsx
+  - id: openwiki-source-0ebfb54fe4d367f0fc663c82
+    resource: repo://src/components/site/AccountButton.tsx
   - id: openwiki-source-98fb658ab637ba5e751fb194
     resource: repo://src/lib/dofus-guides/cache.ts
   - id: openwiki-source-af2465572edd8138ad48c4b8
     resource: repo://src/lib/dofus-guides/page.ts
   - id: openwiki-source-103e36851b256d561f7bbe2b
     resource: repo://src/lib/dofus-guides/queries.ts
+  - id: openwiki-source-645e7dfea3e69b6f6527bcce
+    resource: repo://src/lib/planner/client/strings.ts
   - id: openwiki-source-0541138ab33ba7b069dd2d9c
     resource: repo://tests/e2e/guias-dofus.spec.ts
   - id: openwiki-source-aa30c412faf864bf6cc7181a
@@ -32,10 +40,10 @@ sources:
     resource: repo://tests/unit/dofus-guide-page.test.ts
   - id: openwiki-source-e5664fd020f70db255ed74ad
     resource: repo://tests/unit/dofus-sheet.test.tsx
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Dofus guide page
@@ -61,7 +69,7 @@ A guide in state `preparing` has no page: the query filters it out for visitors,
 
 1. Return null for a reserved or malformed slug (`isGuideSlug`), before any query.
 2. Find the guide by slug at depth 2, populating only the Dofus item's name and image and the Necesitarás items. A visitor gets `draft: false` and `state: published` only; a preview reads drafts as the panel user.
-3. Collect the IDs of the achievement pages and quest guides its parts link, including the guides of Torre's own quest rows, and load them **as a visitor**, even in preview: an unpublished achievement page or quest guide does not appear. Achievement pages come with their quests (name, minimum level, start positions) and the achievement icon; quest guides with their slug, title and quest.
+3. Collect the IDs of the achievement pages and quest guides its parts link, including the guides of Torre's own quest rows, and load them **as a visitor**, even in preview: an unpublished achievement page or quest guide does not appear. Achievement pages come with their quests (name, minimum level, start positions, DofusDB ID) and the achievement icon; quest guides with their slug, title and quest (with the same quest fields).
 4. Find the published quest guide of every quest of those achievements, keyed by quest.
 5. Load the NPCs that start those quests, and the quests of loose quest guides, for their right-facing render.
 6. Read the list of all Dofus with `readDofusList`, for previous and next.
@@ -99,19 +107,23 @@ A guide in state `preparing` has no page: the query filters it out for visitors,
 
 The parts are in `src/components/dofus/DofusGuideParts.tsx`. They reuse the achievement page's styles (`achievement.css`, classes `logro`, `lhead`, `lsheet`, `lneeds`, `lq`, `lnav`), two of its exported components (`SheetFold` and `NumberedQuests` from `AchievementParts.tsx`) and the guide components. What only the Dofus guide needs sits in the `dg-` rules of the same stylesheet, because the `/<slug>` route serves several page types and every extra stylesheet blocks the first paint.
 
-- `DofusHeader`: the achievement header (`lhead--logro`) with the egg in its slot on a glow in the Dofus color (`Picture` with `priority`, the LCP image), the title, the meta line with the tag pill and the «Actualizado el» date (`UpdatedDate`, from `contentDate(guide).modified`). Nothing else goes in it.
+- `DofusHeader`: the achievement header (`lhead--logro`) with the egg in its slot on a glow in the Dofus color (`Picture` with `priority`, the LCP image), the title, the meta line with the tag pill and, on one row, the «Actualizado el» date (`UpdatedDate`, from `contentDate(guide).modified`) and the «Planificar este Dofus» button, a plain link to `/planificador?dofus=<slug>` (see [Dofus planner](../members/dofus-planner.md)). Nothing else goes in it.
 - `DofusSheet`: the achievement sheet with Torre's parts. Prerrequisitos and Necesitarás are `SheetFold`s, closed in the HTML, open from 64rem through the CSS and the guides' island; Recompensas comes last, always visible. An empty part is not drawn.
   - Prerrequisitos: a `quest` line renders through the guide's `PrerequisiteRows` with the quest icon and its link; a `text` line is his rich text without a slot, in `--color-ink-2`.
   - Necesitarás: the guide's note, then one `DofusNeedGroup` per group (also drawn alone by the `/sistema` catalog for the panel thumbnails), its name as an `h3` and, per part, Torre's subtitle over one row per line. In each part the item rows go first (icon well, "N ×" in bold and the name as a `CopyName`, which copies it to search in the game, with Torre's remark after it) and the notes after them, each in Torre's order. A note row shows its quantity in bold and his text, its first paragraph on the same line; its slot is the dungeon boss (`kind="dungeon"`), the dungeon icon or the combat icon, and notes of other groups have no slot. On a tablet the folded sheet splits a list of seven rows or more into two columns, as on the achievement page.
   - Recompensas: the reward items first, as loose `RewardItemRow`s (icon well, «N ×» in bold, the name linked when its page is published, not copyable) without the bag list, since the sheet scrolls inside and would clip it; then the rest of his rich text, one line per point without indent.
 - `DofusChecklist`: the checklist card with the egg.
-- `DofusParts`: under «El logro», «Los logros, en orden» or «La misión», each part is a `DofusPart` (also drawn alone by `/sistema`). The metalogro and the achievement are headings; the quests are the achievement page's numbered list (`NumberedQuests`) in a single column, however many there are. Each row has its number in a diamond, the quest giver's render or the generic quest icon, Torre's title (each piece linking its own guide when the row links several, so the row does not open as a whole), «Nivel N», his note and «Sin guía todavía» when there is no guide. A single quest and a link row have an empty diamond, and a link row shows no level.
+- `DofusParts`: under «El logro», «Los logros, en orden» or «La misión», each part is a `DofusPart` (also drawn alone by `/sistema`). The metalogro and the achievement are headings; the quests are the achievement page's numbered list (`NumberedQuests`) in a single column, however many there are. Each row has its number in a diamond, the quest giver's render or the generic quest icon, Torre's title (each piece linking its own guide when the row links several, so the row does not open as a whole), «Nivel N», his note and «Sin guía todavía» when there is no guide. A single quest and a link row have an empty diamond, and a link row shows no level. A quest row also carries the DofusDB IDs of its quests (`questIds`, from `rowQuestIds`; a row of Torre's that links several guides carries all of them), rendered as `data-q` so a Premium member can mark it done, and the list starts with `QuestListLock`, the hint shown to visitors without Premium (see [Quest done marks](#quest-done-marks)).
 - `DofusBody`: the «Paso a paso» section, rendered with the quest guide's `GuideSections` at heading level 3; nothing when the body is empty.
 - `DofusVideo`: the guides' `VideoFacade`, which loads YouTube only on click.
 - `DofusNav`: previous and next as cards, like the next-quest card of a guide.
 - Hues: the section titles of the body (`.dg-sec > h2`) cycle through `--color-hue-2`, `--color-hue-5` and `--color-hue-8`; the quest rows take the eight hues in order through the achievement page's `.lq__item` rules (see [Achievement page](../achievements/achievement-page.md#hues)). The video stays at `--width-video` however wide the column is.
 
-The only client island is the guides' `PageEnhancements` (copy buttons, the video, the screenshots and the sheet kept open from 64rem); `LivePreviewRefresh` renders only in preview.
+The only client island in the HTML is the guides' `PageEnhancements` (copy buttons, the video, the screenshots and the sheet kept open from 64rem); `LivePreviewRefresh` renders only in preview.
+
+### Quest done marks
+
+The page stays the same ISR HTML for everyone. For a Premium member, the account menu loads the quest-done island, which finds every row with `data-q` and adds a toggle that marks those quests done in the member's progress; a row of alternatives counts as done with any of its quests. The same marks show on the achievement pages and quest guides that list the quest, and the Dofus index card shows the share of rows done. The rules live in [Checklist progress](../checklists/progress.md#quest-done-outside-a-checklist).
 
 ## Tests
 

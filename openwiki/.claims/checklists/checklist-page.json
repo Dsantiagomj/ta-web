@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a09286bbfb094e63bb51e28636a586f548a62c714be658099464c0d1083cf23c",
+  "pageVersion": "sha256:ea2ce89c851da3d1d9ed86c44f83860101e050eb9eff206be30763599de33228",
   "claims": [
     {
       "id": "claim_51ea30f1c59a4b8293b62f471e89f88a",
       "statement": "After quest guides, achievement pages, Dofus guides and standalone pages, /<slug> loads a checklist; checklistRoute renders it in preview or when published, redirects a preparing checklist to its legacyHref on another origin, and returns 404 when there is no usable link or the link points to the same site.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L160-L169",
-          "version": "repo-lines-v1:sha256:1e7e8706ffb547036d362c24c1475d657b8a0fa759b992b714146cacefc144a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3M2FiYTYyYjJlNGUzNmZlN2ZhMjZmMjViYzkwZTIxNzUwNTQzNzgzNDdlMjA2OGNmZmQ1MTI0YjMwYzY0M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0ZjM1ZjFmZWMyNTg3OTlkMzQ2NThkNmI1MjU1OGFmYTQxMjEwYmMyYmU0NDc0MDZiMDk1N2I0YjYyZjM2OGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkMGJkYjQ0MWM5ZDBkODA5NzU1NmNjZDA2MjJhZmQ2OGJjMDc2M2U3MmQ2YTE5OWQ4MjJmNTEwMzQ5YzRmMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L206-L215",
+          "version": "repo-lines-v1:sha256:2d8226d76ed628d0add02322636708038d3743fb292ab2ec8e13e1c3baa898b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3M2FiYTYyYjJlNGUzNmZlN2ZhMjZmMjViYzkwZTIxNzUwNTQzNzgzNDdlMjA2OGNmZmQ1MTI0YjMwYzY0M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczYzFlOThhOTNiZjNhMjM4M2MxM2Q3MWI2MjlkZDhlMWE0NzU4ZTBkMTEzZmEyMDRlYTllZjdhMzQ4OWUwNDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkMGJkYjQ0MWM5ZDBkODA5NzU1NmNjZDA2MjJhZmQ2OGJjMDc2M2U3MmQ2YTE5OWQ4MjJmNTEwMzQ5YzRmMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
         },
         {
           "resource": "repo://src/lib/checklists/page.ts#L918-L924",
@@ -155,8 +155,8 @@
       "statement": "A published or previewed checklist of kind souls renders SoulsView and any other checklist renders ChecklistView.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L166-L169",
-          "version": "repo-lines-v1:sha256:af7ed9542e5793a67da74692366a2a0b1cf6fe84d88d82f8e488c5d82f9336d1:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTAyMWE1MDRiNTk1ODg5OTJiMjEzYWYyYmEwOTU3ZjFjYjFmOTRlYWNhNTQ4YjJlNTljODMzZDFkMTAzMjEwNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTRmMzVmMWZlYzI1ODc5OWQzNDY1OGQ2YjUyNTU4YWZhNDEyMTBiYzJiZTQ0NzQwNmIwOTU3YjRiNjJmMzY4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjFlMGUxZTZjNDJjMWI4Y2MxOTkwZmNmNjIwY2MwZmJjZmI3OGM5ZjExZGU2NDEwYmRkZDgwZjA2ZDYyZWZkMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc5MjllOTFlMGY5OWMzZTgyNWRlNjliNDM1ZmI2NDg0ZDFiMGExZGYyZjQ2NTYxYWJmMWEyOWYwNDE4OGI4OCJ9"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L212-L215",
+          "version": "repo-lines-v1:sha256:06b7d86c4ce1b52dca41f1f5a988922537141dd82a6d7345a90d84c8e97221d5:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTAyMWE1MDRiNTk1ODg5OTJiMjEzYWYyYmEwOTU3ZjFjYjFmOTRlYWNhNTQ4YjJlNTljODMzZDFkMTAzMjEwNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzNjMWU5OGE5M2JmM2EyMzgzYzEzZDcxYjYyOWRkOGUxYTQ3NThlMGQxMTNmYTIwNGVhOWVmN2EzNDg5ZTA0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjFlMGUxZTZjNDJjMWI4Y2MxOTkwZmNmNjIwY2MwZmJjZmI3OGM5ZjExZGU2NDEwYmRkZDgwZjA2ZDYyZWZkMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc5MjllOTFlMGY5OWMzZTgyNWRlNjliNDM1ZmI2NDg0ZDFiMGExZGYyZjQ2NTYxYWJmMWEyOWYwNDE4OGI4OCJ9"
         }
       ]
     },
@@ -635,10 +635,24 @@
           "version": "repo-lines-v1:sha256:5607dbbc6bb3c5661507d3728a16b8561887d98730ee6cb479ee19e884ac5190:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViZDJhMDI4OTRhMjAzZTViNWUwYTI5NTE0MjM2YjRjNjY5MTJmNzA4Mjk1MDFjODcxMmYyMjE3NGQ0ZDkxMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiNDYyMzE4MWUxZjZiYWI3MmQ4NGE4YWRjNGY3YmQ3MzUwODQxNTBmZjgwMWI4NzY4ZTg0ZjhiN2EzYzViNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkMmU1MmU3NjBjODk2YzI1OWVkN2E5NTg5NjA0YzNlZTUwNzM5ZGRhY2QwZWFkZWVjMzQxYmU3Y2M4MWUyZTEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_bd826403c61e48baa8ba7dad7b4f7ca4",
+      "statement": "The checklist progress UI starts character-ui, which paints a character picker in the checklist header only when ta-web:character lists two or more characters, asks the account menu to switch through PICK_CHARACTER_EVENT, and makes progress-ui refuse a tick with a toast offering the writable character when the active one is read-only.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/character-ui.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:6567d656477cbc06a0e5da2bf5fcbe72e091b544fd0f969e66019799592bcc35:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MTRkODJlYTkxM2FjNTY4OTE5ZjNhMDZmYWIxOGU0ZTcwZjlkMGVkMjQxMzIyYzdjYWMzMWNjMTk1ODdkOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5NjgwZDZhNjY1YzBiODI4N2NhODg2YmUxZTJmYjUyMDk2YTNlYjVkMmVmYzE3OThlZjAzYTQ0NzliZGMxMTQifQ"
+        },
+        {
+          "resource": "repo://src/components/checklist/progress-ui.ts#L86-L125",
+          "version": "repo-lines-v1:sha256:0baeed533a771557d123126820a22b67cfb5b8eb794744720eb2a5bbdf1345cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjODNkNjk3ZjFjOTJkMTQxOTUxYjQ0MmQ1MGI5Y2ZiN2UyNDExODZjMTYyZWQzYmZkZGNkZDY5MWM2NmQ0ZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYjRjZTI0YmI3YWNjN2VmYWIwOTgzNTMzMDY3YmIzZjE2Mjc4ZTZjNzJkMjQ0ODUyNzE1MGZiM2E2MTExNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhZTRjOGQzMDk2YzE1Yjc0YjU0MjhjOTgxNWU0ZGUzNDg5MWFlNDlhMzMxMDM1ODczNTgyYzcyMDY4N2FjNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzNWZlZTk1M2YzN2ZmM2M1NTkwNGQ0ZThmMmRhYWMyMjJkMDZkZDE3NjlmZTZiZTU0OWRlOGQxNGY0MTFiYzIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-15T11:00:29.735Z"
+    "at": "2026-12-18T11:00:27.605Z"
   }
 }

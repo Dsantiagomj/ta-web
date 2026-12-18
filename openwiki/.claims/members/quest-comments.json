@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0579f335aa5a28e5ea63c32ecbdb23dab12976d4023101729c8c3526fb2a5891",
+  "pageVersion": "sha256:cbe09d9d443a948220c8cd75631d590684e5787487a855796dde508496df3ce5",
   "claims": [
     {
       "id": "claim_57d2a6129fa244028453d3baeef7c700",
@@ -37,8 +37,8 @@
       "statement": "Comment writes check accounts on (404), same-site Origin (403), session (401), JSON type and an 8 KiB body (415, 413) and the body (400) before database work, and every response is private, no-store.",
       "evidence": [
         {
-          "resource": "repo://src/lib/comments/http.ts#L1-L122",
-          "version": "repo-lines-v1:sha256:53ac9113bbd63400e445e17be5511af9d372fbeeb074d24372620be659a79987:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzZTg1M2U1M2ZkZDRlNmIwMTg0OTI2YzEwNGJlNTE2ZjY1ZmRmNTE0NDZhNTM0NjNkMGY3NmNiOGEzMDkwMTY4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwNDhhNTUxMTBhZjFlZjVlYjZlMTU0N2M4MjJmOThhNzMyMjU5MzRhNGU4NjljNWM2NjcyYzBjNjFiMDVkODNhIn0"
+          "resource": "repo://src/lib/comments/http.ts#L1-L123",
+          "version": "repo-lines-v1:sha256:5cd289cb364040bcc61b499675a06f1a2d576a6bf6b857123885122e2742cbd5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzZTg1M2U1M2ZkZDRlNmIwMTg0OTI2YzEwNGJlNTE2ZjY1ZmRmNTE0NDZhNTM0NjNkMGY3NmNiOGEzMDkwMTY4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwNDhhNTUxMTBhZjFlZjVlYjZlMTU0N2M4MjJmOThhNzMyMjU5MzRhNGU4NjljNWM2NjcyYzBjNjFiMDVkODNhIn0"
         }
       ]
     },
@@ -139,10 +139,24 @@
           "version": "repo-lines-v1:sha256:e0116ea810382fd4f49d645511b759cb78e2d4102fc1c1b474a10671061f6553:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNWUxYTcxYzJiY2VhMTI2YTEyYjBkNGZlNTNlMDg3NWMxMTYyYTBlYjIyYjgxMTE4YWJkZDY0NDRhYzkxMWM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNmY5MzgyMTU1MDA4NTY2YzU5YTg2YTJlOGM2OTc5MGI0ZWM0Mzk3YWZkY2UyMDhhZDE1NTk4NDU5MjcyZTA4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3ZTFjM2VmODEyNTMyNjVkN2M3NjBlZGI1NjhiNjZkNjJiZDAxNWMxNTJlN2NmNzE0ZjI2ZjY1NjVhMzNhNThkIn0"
         }
       ]
+    },
+    {
+      "id": "claim_64d6ed2b32544e4fb86f141ea1d6bca9",
+      "statement": "guidePublishedInPayload, which checks that a quest guide exists and is published, is exported from the comments HTTP module and reused by the step-notes API.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/comments/http.ts#L93-L109",
+          "version": "repo-lines-v1:sha256:4869e04f9c191d4003be142aa34893289d38bd88ea03f0431415c73c8ddba16d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzN2UyOGQ5YWIxNzY5ODZiMWQ2ZDAxYjE4ZTQzMTViYmRhYjYxODkwNjEzNjEwMGY1NWMzMGEzYmY4ODMwZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkODA0MmQ5Y2RmOTcxY2JmYjk1YjgxZGJjZDA5MmIwODc4MTZjNTU0YWY0ZjViNmMwODNkMTk5NzY3ZDY2YjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3ZjE0NDUwNGE0NzdlMzEyMjE1YjA1NzMyZDdkNzVkMGJhYTZjMmY0YzkxOWZhOWQ4ZDgyMTUyZmQzMWZlNzkifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/notes-http.ts",
+          "version": "repo-file-v1:sha256:08f91b52da630085cf9b182be08ec67e9ccde146427c856df3fefff8a726262b"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-15T11:00:29.735Z"
+    "at": "2026-12-18T11:00:27.605Z"
   }
 }

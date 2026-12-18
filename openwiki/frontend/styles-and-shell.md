@@ -66,10 +66,10 @@ sources:
     resource: repo://tests/unit/theme-css.test.ts
   - id: openwiki-source-a6bbe9fe2145f44825758407
     resource: repo://tests/unit/view-transition.test.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Styles, tokens and site shell
@@ -138,6 +138,8 @@ These choices serve the LCP and CLS budgets in [Performance budgets](../testing/
 - Under `prefers-reduced-motion: reduce`, animation and transition durations collapse to near zero and scrolling is instant for every element, its `::before` and `::after`, and `::backdrop`, so the fullscreen viewer's backdrop fade is covered too.
 - Search fields' cancel button (`::-webkit-search-cancel-button`, the × Chrome and Safari draw) as a mask in `--color-muted`, `--color-ink` on hover, instead of the browser's blue.
 - `.amount` and `.amount__th` for `Amount` figures: never wrapped, with the narrow thousands space a fifth of an em wide in its own box, because the site's fonts lack U+202F. They live here and not in `ui.css` because the header uses `Amount` on every page.
+
+Outside the base layer it also holds `.toast`, the short notice at the bottom centre («Copiado», «Guardada»), because quest guides and the saved guides use it on any page: fixed, centred, above a fixed bottom ad through `--ads-bottom`, on `--z-toast`, hidden until `[data-visible]` fades and lifts it in over `--duration-base`, and without padding while empty.
 
 ### Print
 

@@ -3,9 +3,6 @@ type: feature
 title: Published-title links and links audit
 description: How the public pages turn the names of published pages that Torre writes by hand into links (whole text nodes, titles inside a sentence and plain-text rows), how his links to his own site go straight to the final page or render as text when they lead nowhere, and the read-only pnpm links:audit crawler that reports what is still unlinked or broken in production.
 tags: [links, frontend, rich-text, redirects, seo, scripts]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-08T11:00:21.553Z
 sources:
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
@@ -38,6 +35,9 @@ sources:
   - id: openwiki-source-d06948302d69517a1c352582
     resource: repo://tests/unit/title-links.test.ts
 generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Published-title links and links audit

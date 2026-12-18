@@ -20,6 +20,8 @@ sources:
     resource: repo://src/app/(frontend)/api/me/route.ts
   - id: openwiki-source-d4851a97f92cb581bf58f9e3
     resource: repo://src/app/(frontend)/api/progress/route.ts
+  - id: openwiki-source-d06f792e9c840e97e2654fa2
+    resource: repo://src/app/(frontend)/compacto/layout.tsx
   - id: openwiki-source-3efcbf955d649eb4bf23be6c
     resource: repo://src/app/(frontend)/cuenta/layout.tsx
   - id: openwiki-source-7c05cd80ad284e5e75c31e44
@@ -28,14 +30,22 @@ sources:
     resource: repo://src/app/(frontend)/error.tsx
   - id: openwiki-source-57f8bec0258d7f32b9cf331b
     resource: repo://src/app/(frontend)/ErrorView.tsx
+  - id: openwiki-source-6522b339d59b67e30f8ff8c0
+    resource: repo://src/app/(frontend)/guardadas/page.tsx
   - id: openwiki-source-93873b18f46661549e12a3c0
     resource: repo://src/app/(frontend)/index-route.ts
   - id: openwiki-source-7a2845694b67f1018000b585
     resource: repo://src/app/(frontend)/layout.tsx
   - id: openwiki-source-0c3a96ff44c53e57263a3bdf
     resource: repo://src/app/(frontend)/no-existe/page.tsx
+  - id: openwiki-source-0b11f7aeb08259454875cab7
+    resource: repo://src/app/(frontend)/planificador/page.tsx
+  - id: openwiki-source-8d77221a74d4c947e2508af0
+    resource: repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-55e66e24d582261478c4f2e5
     resource: repo://src/app/(frontend)/PreviewBar.tsx
+  - id: openwiki-source-c8b5f64889dc78057a8be334
+    resource: repo://src/app/(frontend)/sin-conexion/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-e662deaf5fc4b6bc8b7128a5
     resource: repo://src/app/(frontend)/site-data.ts
   - id: openwiki-source-9693c3b4699e943c55c0d6f4
@@ -98,10 +108,10 @@ sources:
     resource: repo://tests/unit/blocked-crawlers-proxy.test.ts
   - id: openwiki-source-486ad82a8c55c43af9a04fc7
     resource: repo://tests/unit/next-compression.test.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Request pipeline
@@ -165,8 +175,8 @@ It first works out which host the request reached (`hostRouting`), then tries si
 2. **Panel host.** Only with `PANEL_URL` set (production): `routeByHost` (`src/lib/site/panel-host.ts`) answers on the panel host only what came through Cloudflare, serves there only the panel, its API, the preview, `/_next` and static files, and sends everything else to the site (308); on the site host it sends `/admin` and `/vista-previa` to the panel (308) and answers 404 to Payload's auth routes (`/api/users/…` and GraphQL). See [Panel host](../operations/panel-host.md).
 3. **Media files.** With `MEDIA_BASE_URL` set, a `GET` or `HEAD` for `/api/media/file/<name>` gets a 301 to the same file on the R2 domain (`mediaFileRedirect` in `src/lib/media/file-redirect.ts`), so neither Payload nor the database sees it. Writes and deletes through the Payload API pass untouched (see [Media storage](../media/storage.md)).
 4. **Canonical host.** `canonicalHostRedirect` (`src/lib/site/canonical-host.ts`) answers a 301 to the same path and query on `www` when the request reached the bare domain (`torrentearcano.com`) and the public origin (`NEXT_PUBLIC_SITE_URL`) is on `www`. Behind Railway's proxy the public host arrives in `X-Forwarded-Host`, otherwise in `Host` (`requestHost`, which the panel host routing uses too). The path is appended to the origin, never resolved against it, so `//other.com` cannot change the host. An origin without `www` (dev, tests) never redirects.
-5. **Legacy URLs.** `lookupLegacyUrl` (`src/lib/redirects/table.ts`) looks the path up in a `Map` built once from `src/lib/redirects/legacy-urls.json`. A hit answers before Next renders anything: a 301 (or 307 for a section still being rewritten) to the new page on the public origin (`siteUrl`, falling back to the request's origin), without the old query string, or a 410 with a short Spanish HTML page (`gonePage`) in the visitor's mode and theme: the `ta-theme` cookie when it names a free theme (`isFreeTheme`), otherwise Amakna. See [Redirects, sitemap and robots](../operations/redirects-and-seo.md).
-6. **Unknown addresses.** `/[slug]` is ISR, so Next would store an entry on disk for every invented address it renders, a 404 included. `classifyPath` (`src/lib/redirects/known-slugs.ts`) sorts the path: `pass` for the home page, the indexes, the own routes (`/api`, `/admin`, `/_next`, the preview, `/sistema`, `/buscar`, `/og`, and the member account routes `/entrar`, `/cuenta`, `/premium` and `/compacto` with any subpath), `robots.txt`, the sitemap, the generated icons, an existing file in `public/` and any path ending in a slash; `lookup` for `/<slug>` and `/<slug>/og` with a valid, unreserved slug; `missing` for everything else (`/zz.php`, `/a/b/c`, `/checklists/x`). A `missing` path is rewritten to `/no-existe`. For `lookup` the proxy asks its own server, `http://127.0.0.1:<PORT>/slug-conocido?slug=…` with a two-second timeout and the `x-slug-lookup` header from `lookupToken` (a hash of `PAYLOAD_SECRET`), and rewrites to `/no-existe` only when the answer is `known: false`. When the answer carries `to` (a slug Torre changed, followed to the end of its chain) and the request is `/<slug>` itself, the proxy answers a 308 to `/<to>` on the public origin: the `/[slug]` route is ISR, and its first visit used to send the `Location` header twice when the page itself redirected. Any error or timeout passes the request on, so a failed lookup never takes a page down.
+5. **Legacy URLs.** `lookupLegacyUrl` (`src/lib/redirects/table.ts`) looks the path up in a `Map` built once from `src/lib/redirects/legacy-urls.json`. A hit answers before Next renders anything: a 301 (or 307 for a section still being rewritten) to the new page on the public origin (`siteUrl`, falling back to the request's origin), without the old query string, or a 410 with a short Spanish HTML page (`gonePage`) in the visitor's mode and theme: the `ta-theme` cookie when it names a free theme (`isFreeTheme`), otherwise Amakna, because the 410 does not know whether the visitor has Premium. See [Redirects, sitemap and robots](../operations/redirects-and-seo.md).
+6. **Unknown addresses.** `/[slug]` is ISR, so Next would store an entry on disk for every invented address it renders, a 404 included. `classifyPath` (`src/lib/redirects/known-slugs.ts`) sorts the path: `pass` for the home page, the indexes, the own routes (`/api`, `/admin`, `/_next`, the preview, `/sistema`, `/buscar`, `/og`, the member account routes `/entrar`, `/cuenta`, `/premium` and `/compacto`, the saved guides `/guardadas` and the Dofus planner `/planificador`, each with any subpath; `/sin-conexion` counts as an index, without subpaths), `robots.txt`, the sitemap, the generated icons, an existing file in `public/` and any path ending in a slash; `lookup` for `/<slug>` and `/<slug>/og` with a valid, unreserved slug; `missing` for everything else (`/zz.php`, `/a/b/c`, `/checklists/x`). A `missing` path is rewritten to `/no-existe`. For `lookup` the proxy asks its own server, `http://127.0.0.1:<PORT>/slug-conocido?slug=…` with a two-second timeout and the `x-slug-lookup` header from `lookupToken` (a hash of `PAYLOAD_SECRET`), and rewrites to `/no-existe` only when the answer is `known: false`. When the answer carries `to` (a slug Torre changed, followed to the end of its chain) and the request is `/<slug>` itself, the proxy answers a 308 to `/<to>` on the public origin: the `/[slug]` route is ISR, and its first visit used to send the `Location` header twice when the page itself redirected. Any error or timeout passes the request on, so a failed lookup never takes a page down.
 
 On top of whichever response it returns, when `isDevEnvironment(process.env)` is true or the request reached the panel host it adds `X-Robots-Tag: noindex, nofollow`, redirects and 410s included. On the site host a request carrying the panel's `payload-token` cookie reaches the app without it (`forwarded`, also on the `/no-existe` rewrite) and the response expires it. Dev is public, with no basic auth. Details are in [Dev environment gate](../operations/dev-gate.md).
 
@@ -197,15 +207,17 @@ The group holds:
 - the [metalogros index](../achievements/metalogros-index.md) at `/metalogros`;
 - the [Dofus guides index](../dofus-guides/dofus-guides-index.md) at `/guias-dofus`;
 - the [checklists index](../checklists/checklists-index.md) at `/checklists`;
+- `/premium`, the public Premium page: ISR like the indexes (an optional catch-all with no static params), regenerated daily or when the site settings change, and never reads the session (see [Premium entitlements and billing](../members/premium-and-billing.md));
+- `/sin-conexion`, the page the service worker serves offline when the requested page has no saved copy: ISR, `noindex`, with no member data (see [Saved guides and offline copies](../members/saved-guides-and-offline.md));
 - `/buscar`, the search results page that works without JavaScript (see [Site header, footer and search](../frontend/site-shell-and-search.md));
 - `/og` and `/[slug]/og`, the route handlers that draw the share cards (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md));
 - the preview: `/vista-previa?slug=…` (`vista-previa/route.ts`) answers 400 for a bad slug and 401 without a Payload session, finds the document for the panel user and redirects to `/vista-previa/<slug>`. That page is `force-dynamic` and renders the same `SlugContent` with `previewSource` (`vista-previa/[slug]/preview-data.ts`), which reads the latest draft for the session's user without the cache, plus the server-rendered `PreviewBar` under the header with a button back to `/<slug>`. Without a session it answers 404. A draft therefore never reaches a page the CDN stores. See [Guide authoring](../cms/guide-authoring.md);
 - the `/sistema` component catalog outside production;
-- the member API routes under `src/app/(frontend)/api/`: `/api/auth/*` (Better Auth), `/api/me`, `/api/progress`, `/api/personajes`, `/api/cuenta/avatar`, `/api/cuenta/exportar`, `/api/cuenta/borrar` and `/api/comentarios`. Their static `api` folder wins over Payload's catch-all `(payload)/api/[...slug]`, so Payload's REST API does not change. The core three (`/api/auth/*`, `/api/me`, `/api/progress`) are `force-dynamic`, answer 404 unless `MEMBERS_ENABLED=1`, and send `Cache-Control: private, no-store` on every response, a 500 included, because they carry session cookies or member data; the newer routes follow the same rules. `/api/correo/webhook` is Resend's webhook and answers 404 without its secret. Public pages never read the session: the header asks `/api/me` with `fetch` after load (see [Member accounts and sign-in](../members/accounts-and-auth.md), [Member screens and account APIs](../members/member-screens.md), [Quest guide comments and moderation](../members/quest-comments.md) and [Account progress sync](../members/progress-sync.md));
-- the member screens `/entrar/*` and `/cuenta/*`: `force-dynamic`, `noindex`, 404 while accounts are off, and the only pages that read the session (see [Member screens and account APIs](../members/member-screens.md));
+- the member API routes under `src/app/(frontend)/api/`: `/api/auth/*` (Better Auth), `/api/me`, `/api/progress`, `/api/personajes`, `/api/cuenta/avatar`, `/api/cuenta/exportar`, `/api/cuenta/borrar`, `/api/comentarios`, and the Premium routes `/api/notas`, `/api/guardadas` (with `/api/guardadas/<id>` and `/api/guardadas/<id>/visto`), `/api/equipo` and `/api/planificador`. Their static `api` folder wins over Payload's catch-all `(payload)/api/[...slug]`, so Payload's REST API does not change. The core three (`/api/auth/*`, `/api/me`, `/api/progress`) are `force-dynamic`, answer 404 unless `MEMBERS_ENABLED=1`, and send `Cache-Control: private, no-store` on every response, a 500 included, because they carry session cookies or member data; the newer routes follow the same rules. `/api/correo/webhook` is Resend's webhook and answers 404 without its secret. Public pages never read the session: the header asks `/api/me` with `fetch` after load (see [Member accounts and sign-in](../members/accounts-and-auth.md), [Member screens and account APIs](../members/member-screens.md), [Quest guide comments and moderation](../members/quest-comments.md) and [Account progress sync](../members/progress-sync.md));
+- the member screens `/entrar/*` and `/cuenta/*`, and the Premium pages `/compacto/<slug>`, `/guardadas` and `/planificador`: `force-dynamic`, `noindex`, 404 while accounts are off, and the only pages that read the session (see [Member screens and account APIs](../members/member-screens.md), [Compact mode and the in-game overlay](../frontend/compact-mode-and-overlay.md), [Saved guides and offline copies](../members/saved-guides-and-offline.md) and [Dofus planner](../members/dofus-planner.md));
 - `error.tsx`, a client error boundary that renders `ErrorView` (`src/app/(frontend)/ErrorView.tsx`) inside the header and footer: the page title, a sentence, a «retry» button that calls `reset` and a full-load link to the home page, styled like the 404. It has no state or effects, because Next loads it on every page. There is no `global-error.tsx`: it pushed the guide pages past their 150 KB JavaScript budget (see [Performance budgets](../testing/performance-budgets.md)).
 
-Top-level routes win over `/[slug]`, so their segments (`admin`, `api`, `sistema`, `vista-previa`, `metalogros`, `guias-dofus`, `checklists`, `buscar`, `og`, `slug-conocido`, `no-existe`) are listed in `RESERVED_SLUGS` in `src/lib/guides/slug.ts`, together with `entrar`, `cuenta`, `premium` and `compacto`, the member pages (the first two exist; the others are kept so no document takes their address). The panel rejects them as slugs and the page returns 404 before querying. A new top-level route adds its segment there.
+Top-level routes win over `/[slug]`, so their segments (`admin`, `api`, `sistema`, `vista-previa`, `metalogros`, `guias-dofus`, `checklists`, `buscar`, `og`, `slug-conocido`, `no-existe`) are listed in `RESERVED_SLUGS` in `src/lib/guides/slug.ts`, together with the member pages `entrar`, `cuenta`, `premium` and `compacto`, the saved guides `guardadas` and the offline page `sin-conexion`, and the Dofus planner `planificador`. The panel rejects them as slugs and the page returns 404 before querying. A new top-level route adds its segment there.
 
 AGENTS.md defines the conventions: server components by default, data fetched on the server through Payload's local API, and client islands only where interaction requires them.
 

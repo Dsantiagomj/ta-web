@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9a16fca125daecf65c08dec33d8c3061681455c992005d2a0c94a0f14e1183f8",
+  "pageVersion": "sha256:4b529b322b63ce4361a1e4e1481cd21bf01a07d645c333713b9d7ed7f693eabb",
   "claims": [
     {
       "id": "claim_cb74801dca844af99590395d68fa512d",
@@ -101,8 +101,8 @@
       "statement": "Transitive security fixes are applied as pnpm overrides in pnpm-workspace.yaml, including a minimatch override scoped to the 10.x line.",
       "evidence": [
         {
-          "resource": "repo://pnpm-workspace.yaml#L13-L24",
-          "version": "repo-lines-v1:sha256:8b72a6b8146156ada5949bb3af023f22dcc9496347a717a5328ad68faf51684a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3OTNkNGFhMDk4YTAxNWY0NmU1ODQ4YWMzNjgzOTdjMTBiZWRlZTkzNzViNGMwMmExYjFmZjRlNmMwNDc5ZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1OGY4YmQ1YzZhYzY3ZGNlZjUxMjkxYjEzN2VhMWE0OTI2MGUxNTc5NDJjMDljYTQ2NWQxZmIyOTA3NDY1ZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkZjM0ZDE4YTdiZTQ4Yjk4Nzk3N2I3NmEwNDk0Y2MyMTc1ODQ4ZmUxMWM4NjNkNjFhMWYxMWZkMTJlYTU5NDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://pnpm-workspace.yaml#L13-L27",
+          "version": "repo-lines-v1:sha256:e6d31283d8f3cdcef9fd79630790896519e32dd340ed9fd22b29a6e017d9f908:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3OTNkNGFhMDk4YTAxNWY0NmU1ODQ4YWMzNjgzOTdjMTBiZWRlZTkzNzViNGMwMmExYjFmZjRlNmMwNDc5ZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4M2Y3ODZiN2IzYTE5YmZlN2Q3M2IwZDNjMmNlOWRiYjEyYzUwZTc1YjQwNzhjNjUwNTljZjllM2ZhZGI1MGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkZjM0ZDE4YTdiZTQ4Yjk4Nzk3N2I3NmEwNDk0Y2MyMTc1ODQ4ZmUxMWM4NjNkNjFhMWYxMWZkMTJlYTU5NDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkNzhiZGQ5MGVjZTkyMTZjNDYzODlmN2NmZDZlYjFjNTU2NGM5YjY5NTM2NTNmYTc1N2Y1YzVkNGMxZGQ3ODkifQ"
         }
       ]
     },
@@ -131,7 +131,7 @@
       "statement": "The accepted dependency risks and the reasoning for each are recorded in docs/legacy/security.md.",
       "evidence": [
         {
-          "resource": "repo://docs/legacy/security.md#L101-L108",
+          "resource": "repo://docs/legacy/security.md#L102-L109",
           "version": "repo-lines-v1:sha256:421b833abf31198654efb5e10178727f1c4ef7bbbd55f90f5c41d060906ee58e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU3ZTU4NDYyNGY1ZTVmMDIzYjhkNTRlMjUzYWM4MTRkMTZmMGQ3ODAyZmIxZDIzZDMzMTM2MzBhN2YxZTc4NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU5MTU1MDEwYTEyMzMzOGYwYTEyZGJiZjA1YjFjY2RmNDY3M2Q3NmFmZDUxM2E3YzMyYjMyNzY4ZDZlNDc5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTYxNzg1YTEyNWI4ZGY4MjU5ZTQ3OGFiNzZkYzlhNjQ3NWZiOGNhMDAwMDVhOWUyMjkwZTdiNmZkNDAzMWMxZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmFjN2Q1MDI2OTU4OTA5ZTRiMGFkODVmMWU5MGIzMDcxZWMxYjkyZDVkMjU2YmJmYmY0Y2ZiMjkzMTg2NmUwYyJ9"
         }
       ]
@@ -169,7 +169,7 @@
       "statement": "The accepted dependency risks are deepmerge via Payload, glob 13 via the Sentry build plugins, basic-ftp via @lhci/cli (dev only, reachable only through a PAC file over ftp://) and minimatch 3 via ESLint plugins.",
       "evidence": [
         {
-          "resource": "repo://docs/legacy/security.md#L105-L108",
+          "resource": "repo://docs/legacy/security.md#L106-L109",
           "version": "repo-lines-v1:sha256:cef626e55ca904bcb5ed944a0500ac2de038d0255b7ded69818e621e77310d6c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWQzNTBmZGVhNTVjOWZmNDU2MDUyMmI2ZmU0Mzk4M2I0NTBjNzI0MmE1ZjU2NzRmZjAyNGM1YWEzM2Q3YTE0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU5MTU1MDEwYTEyMzMzOGYwYTEyZGJiZjA1YjFjY2RmNDY3M2Q3NmFmZDUxM2E3YzMyYjMyNzY4ZDZlNDc5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGQ0MGJlMGZiYmU4NDBiOGIwZDUwNGM3ZWZkNzRlNjI4MjI5YjFiYzVlMGZiYmExMWI5NzRjZjk4ZDg3Yzc1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmFjN2Q1MDI2OTU4OTA5ZTRiMGFkODVmMWU5MGIzMDcxZWMxYjkyZDVkMjU2YmJmYmY0Y2ZiMjkzMTg2NmUwYyJ9"
         }
       ]
@@ -308,7 +308,7 @@
       "evidence": [
         {
           "resource": "repo://docs/legacy/security.md#L5-L74",
-          "version": "repo-lines-v1:sha256:aa02d61d9a139c97b556b3cc5d69dba9b9ef091524020a2cdb7faec6521cb080:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMjRjNTAzOTE0Njg5ZGM5YWNhM2EyNzEyNTRiNjU1ZmZkNDhmMDMzODRmNjRhYmFkNWQzY2I4YmViZDFkM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMGQ5M2RhYjk2NDUwNzIyMzlhMGVmMDkyNzAyZGIxOWYyODg2ODg5N2Q4MzFiNmJlMjk4YTgwYjU2YmMwZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyNWMzY2EyMjdlZGZmZGZjZjNkOTc3NjVjZTA0ODg0OGJlMWU0Y2M0NmViMzc5ZjhmNGQzYzJmNjM5NmY0ZWEifQ"
+          "version": "repo-lines-v1:sha256:0ddb0490f6dcfb9a0d70215acadb83fdad55d1cae1beee33aa736cbaa26d6970:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMjRjNTAzOTE0Njg5ZGM5YWNhM2EyNzEyNTRiNjU1ZmZkNDhmMDMzODRmNjRhYmFkNWQzY2I4YmViZDFkM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMGQ5M2RhYjk2NDUwNzIyMzlhMGVmMDkyNzAyZGIxOWYyODg2ODg5N2Q4MzFiNmJlMjk4YTgwYjU2YmMwZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyNWMzY2EyMjdlZGZmZGZjZjNkOTc3NjVjZTA0ODg0OGJlMWU0Y2M0NmViMzc5ZjhmNGQzYzJmNjM5NmY0ZWEifQ"
         }
       ]
     },
@@ -317,8 +317,8 @@
       "statement": "pnpm-workspace.yaml applies the repo's own patches to payload and @payloadcms/ui 3.92.1 through patchedDependencies, and pnpm fails when a new version no longer takes a patch.",
       "evidence": [
         {
-          "resource": "repo://pnpm-workspace.yaml#L26-L34",
-          "version": "repo-lines-v1:sha256:c1fa33348ecc6f6406614ae49b4cc7fb455f17ba2c5da95ba6f88e58ec5ab7d5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODIzMjEyNzZjMzE1MDM0ZWI5NTEyY2UwMTg4OWU3MjU3NzI4YzdlODNkNGUzMDE0Yzg5Y2Y0ODJiOTkzNjYxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjU4ZjhiZDVjNmFjNjdkY2VmNTEyOTFiMTM3ZWExYTQ5MjYwZTE1Nzk0MmMwOWNhNDY1ZDFmYjI5MDc0NjVlNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDIxMWUwNzlkMTNmMGZlZWIwMWUxZDQ4OGNmNDYxODVmMzhhYzU1ZTUwMGJmMGI3OWI5ODE4NTJiMzljZTAxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "resource": "repo://pnpm-workspace.yaml#L29-L37",
+          "version": "repo-lines-v1:sha256:c1fa33348ecc6f6406614ae49b4cc7fb455f17ba2c5da95ba6f88e58ec5ab7d5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODIzMjEyNzZjMzE1MDM0ZWI5NTEyY2UwMTg4OWU3MjU3NzI4YzdlODNkNGUzMDE0Yzg5Y2Y0ODJiOTkzNjYxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjU4ZjhiZDVjNmFjNjdkY2VmNTEyOTFiMTM3ZWExYTQ5MjYwZTE1Nzk0MmMwOWNhNDY1ZDFmYjI5MDc0NjVlNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1NDRmNTZiOWE4Mjg3MTZmNjQ4NmM1ODlkNDdjNDJiOTdmOTZiYThlMzlmYzU5NzJjNWQ1NmE5MTc2OWQzNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
     },
@@ -331,7 +331,7 @@
           "version": "repo-lines-v1:sha256:963b65322fa10c72cd4eff254730d25808a1c4034480fe596a7df5b278f0a467:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NDMzODNkOTRjODdiN2UzYTczOGJiNDViOWQxZjY4NDEyMjhiZjE3YWE2ZTRmZDA0YzI1NjQzMDljZDkxZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkYTFlYmRkNWI4ZmE1OGI5NjMwY2EyNWM1MTVkOWRhY2VmZTEzNTc3OGM4NzFlYmIyY2UyNGFmMzRkMTBiMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://docs/legacy/security.md#L110-L113",
+          "resource": "repo://docs/legacy/security.md#L111-L114",
           "version": "repo-lines-v1:sha256:fd7bc0e57dc3292797b1d89418af15499cec599cb5a5877b6b93b5f353d6d3c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmFkNTc0NTBmMGUyMWNmYWNhOTRjYWFkNWNmODk3MWY2YmMwZDk2NDcwNDViZWI3OGQyN2ExNzhjM2M0Mjk4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmE3MmI4YzgyODI5NzEzNDJlMGQyMWM2NGI2ZGEwMjAxZGQ4N2I0OTJhNmQ5ZGQ0ZDJkYzVhZTU3YjI3ODQyNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGUwY2IxZWI0YTkzYjgyNGUzN2ZmMDBjMDk0YzFmNGJmMDYxYTdmNjgzYzI0ZTk0NmNmM2QyNmRlMjQ4MzE0YyJ9"
         },
         {
@@ -349,10 +349,38 @@
           "version": "repo-lines-v1:sha256:c42f9da38254c147b241d8319f1f488cf9d641453e7015e6d54b2a8c7bbc4b14:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQyZjlkYTM4MjU0YzE0N2IyNDFkODMxOWYxZjQ4OGNmOWQ2NDE0NTNlNzAxNWU2ZDU0YjJhOGM3YmJjNGIxNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQyZjlkYTM4MjU0YzE0N2IyNDFkODMxOWYxZjQ4OGNmOWQ2NDE0NTNlNzAxNWU2ZDU0YjJhOGM3YmJjNGIxNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjAxNGIzYzIzZmJkYmM4ZDAyZGMzOGE4OGY4MjM2NWYyNTBmYzNjMWFiNTEyMWNiYjdjOWVkZWViYzI0YzhhMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTVmZGRkM2U5ODQ0NjQ0ZWQ0YzcxZTRkOGFhYzM5N2U5OTY0MzZkZmU1ZDhmOTMwYzY3YWJiMDdlNjY4N2MwZCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_47626f244ce14028a76dc1366275975a",
+      "statement": "pnpm-workspace.yaml overrides vite to 8.3.8 for @sentry/nextjs and vitest to close a critical advisory about Vite's network-exposed dev server, which the site never runs.",
+      "evidence": [
+        {
+          "resource": "repo://docs/legacy/security.md#L93-L93",
+          "version": "repo-lines-v1:sha256:2d74fa649986311936d04fab861288553375091314fe86b611f3f5004cdfc9f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQ3NGZhNjQ5OTg2MzExOTM2ZDA0ZmFiODYxMjg4NTUzMzc1MDkxMzE0ZmU4NmI2MTFmM2Y1MDA0Y2RmYzlmMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQ3NGZhNjQ5OTg2MzExOTM2ZDA0ZmFiODYxMjg4NTUzMzc1MDkxMzE0ZmU4NmI2MTFmM2Y1MDA0Y2RmYzlmMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDFlMTkzZmI3OGY0ZTZjYjRkOTU5NWVjZWFiZGY0MzgxMWZhYjVhNTRkNjU4MmJiZTg2OTQ5M2JjMzVlODlmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTYxNmFmYjgwM2EzZDViY2I0ZGVmY2M0ZjJlYWU5ZjA5ZDE1YWVkYTQ2NjA4NmVmNjZhMzAyNmQ3YWI3N2I3YiJ9"
+        },
+        {
+          "resource": "repo://pnpm-workspace.yaml#L25-L27",
+          "version": "repo-lines-v1:sha256:b55da3f0c510be13e2e1ade4fdeb9ef5f6585b59c12a34cff743ad129fc620c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWJlOTExMTI0YjkwMWU5MGEzODU1N2Q4NjFlYzM3Yzc4MTRkNTMzZTBjZDU3YTkwNGM5NmQ3NmI5Mjc2NjVkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgzZjc4NmI3YjNhMTliZmU3ZDczYjBkM2MyY2U5ZGJiMTJjNTBlNzViNDA3OGM2NTA1OWNmOWUzZmFkYjUwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGY2ZjYxYThjNTAzYjQwOWY2NDY4YTQzZjkwNzRlMmY0OWZkZTI4OGM0MzA5OWMxNWIzNTg2Zjk1NzYwMDA2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWQ3OGJkZDkwZWNlOTIxNmM0NjM4OWY3Y2ZkNmViMWM1NTY0YzliNjk1MzY1M2ZhNzU3ZjVjNWQ0YzFkZDc4OSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_bd886d57d3284aafb9260f0c367f536e",
+      "statement": "The threat model's session theft row names the device limit on free accounts and its progress API row the 403 profile_read_only for characters a member without Premium cannot write.",
+      "evidence": [
+        {
+          "resource": "repo://docs/legacy/security.md#L36-L36",
+          "version": "repo-lines-v1:sha256:26ed16f511ac830dd37d9e825b30f0f7405274d8bfc50ad06227a817ddc8c318:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZlZDE2ZjUxMWFjODMwZGQzN2Q5ZTgyNWIzMGYwZjc0MDUyNzRkOGJmYzUwYWQwNjIyN2E4MTdkZGM4YzMxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZlZDE2ZjUxMWFjODMwZGQzN2Q5ZTgyNWIzMGYwZjc0MDUyNzRkOGJmYzUwYWQwNjIyN2E4MTdkZGM4YzMxOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWIwMGVlNzUzYTAwNTEyYjNhMTVkZGJkNmVmOTYyNjI1MDI5ZWU1MTU0ODZkOGExMmFmMGFjYjg4MjM1MWM4NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZThjYjQ2ZDU4N2MyNzcwNGVlMWY0OWYwYTA1NWU5Zjg5NzFhNzNkZDdiNzQyMjI1OTg3ZmUwODEzNDFkODg3NSJ9"
+        },
+        {
+          "resource": "repo://docs/legacy/security.md#L45-L45",
+          "version": "repo-lines-v1:sha256:d04284bde4abe8190102e42a474f3e968c1693504d9294d2f8eb19d87ce998a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDA0Mjg0YmRlNGFiZTgxOTAxMDJlNDJhNDc0ZjNlOTY4YzE2OTM1MDRkOTI5NGQyZjhlYjE5ZDg3Y2U5OThhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDA0Mjg0YmRlNGFiZTgxOTAxMDJlNDJhNDc0ZjNlOTY4YzE2OTM1MDRkOTI5NGQyZjhlYjE5ZDg3Y2U5OThhMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWI2OTUxNDU0YWFhMjgyNzUyN2FlNzZjNzNiMDQ4NmM1NGZhMjdjZjA2NGNhOTVjMWYyYzIyYTIzYWM1ZWVlOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTg2ZDAzMWY0ODMzZjJkZDI4ZDdkM2Q2OGFjM2U0Mjc5NzUzNDkyODg0N2Q4OGU3MzJlY2IzMzFhMThkMWJmZCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-15T11:00:29.735Z"
+    "at": "2026-12-18T11:00:27.605Z"
   }
 }

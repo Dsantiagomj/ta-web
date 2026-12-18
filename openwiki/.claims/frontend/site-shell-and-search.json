@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cd2e8a40e2688082d4f1196e47d829230ba8ff0986a8a1347cbab8cc899c1eef",
+  "pageVersion": "sha256:c0a82a6bcfe9567438d4790aaf031ede8f0a9f60ef32bce17bfd2b8408ba9fec",
   "claims": [
     {
       "id": "claim_0af932fbfb274b178987c452ca10c5c5",
@@ -179,8 +179,8 @@
       "statement": "The header E2E spec covers dropdowns, the Dofus panel listing only the first three checklists, keyboard navigation, Ctrl K search, the index requested on open, loading and error states, focus return, the flat opaque bar from the top, the current section's color, axe in both modes, the phone menu, overflow down to 320px and Volver arriba.",
       "evidence": [
         {
-          "resource": "repo://tests/e2e/cabecera.spec.ts#L36-L1058",
-          "version": "repo-lines-v1:sha256:9526a225b6727c81b46340eda1626c4ba2c9c57028c016ee8e270a88311649f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyMywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ5YjEwM2YzNGVjNDExMmUyZDM1MWI3YmE5Nzg2Y2NmOTM2ODljNWJkYjA5YjY2M2IzYzEyNTVkYzYwMzI4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODU4MGI3NjUxOGRhZTk3OWZhZWJkMDIzNjdhMjkyOTJhNTBkOTc2MDkyMjUxYTM4YTZjZTMwODgwYmE0MjgyNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGRjMTdkOTllM2QyODVhNjkxNzU0N2Y1NTEzMDAzOTNjY2FlYjVjNjM1ZjY1OTI0MjBlOGU3ZTNhYTVmMzQ3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "resource": "repo://tests/e2e/cabecera.spec.ts#L36-L1060",
+          "version": "repo-lines-v1:sha256:0d597088204c437feb04967e5d0ffcba98904be407c5c8cffc155969bdd1a38b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyNSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ5YjEwM2YzNGVjNDExMmUyZDM1MWI3YmE5Nzg2Y2NmOTM2ODljNWJkYjA5YjY2M2IzYzEyNTVkYzYwMzI4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIzNTI1ODljMzRkM2M2MDY4NTkzMWI2ZWNjNGQ1MDk5MWE3YzU2YzhmYmEyODk0MTE0NjU3NjkwMjcyY2FjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGRjMTdkOTllM2QyODVhNjkxNzU0N2Y1NTEzMDAzOTNjY2FlYjVjNjM1ZjY1OTI0MjBlOGU3ZTNhYTVmMzQ3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODU4MGI3NjUxOGRhZTk3OWZhZWJkMDIzNjdhMjkyOTJhNTBkOTc2MDkyMjUxYTM4YTZjZTMwODgwYmE0MjgyNSJ9"
         }
       ]
     },
@@ -358,23 +358,27 @@
     },
     {
       "id": "claim_9f0e1f566ac4471d9aec5fb579cff5c9",
-      "statement": "The Dofus panel ends with Ver todas las guías de Dofus, linking to the app's /guias-dofus index, and the phone sheet repeats it.",
+      "statement": "The Dofus panel ends with Ver todas las guías de Dofus, linking to the app's /guias-dofus index, and Planificador, linking to the /planificador Dofus planner, and the phone sheet repeats both.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/SiteHeader.tsx#L239-L286",
-          "version": "repo-lines-v1:sha256:6b4a00e214ca6d821b75093f9c565ab8fb4113fdd8b6a98b5143aba7b67dc45b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NTM2OGY3Nzg3M2Y4YzhhYWEyNjA2MzY0YTlmNWQxNTI4N2I3MmUzYWUzOTk3YTBhMWM0ZTlhYzlhYzRhNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjNzgwMWM1MTVlYzE5MzllZTJlYzE5OTU1YjZmNjQ2Mzk5YmQzMWRlOTYyYjM4MTk0M2ZiYTRkYmZhYTJjNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNjJjOTY4YzE2YjMzYWM2MmExMTdmYWRlNDUyZjNjZDhkNWUyOTc3ZDkzMjdjODdhMjgzZmQyNmIwM2YwYTIifQ"
+          "resource": "repo://src/components/site/SiteHeader.tsx#L240-L288",
+          "version": "repo-lines-v1:sha256:3d27982af2a5b053ce68b420624c6cc6490cb8fb57e73affc990929e5c31bf5e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NTM2OGY3Nzg3M2Y4YzhhYWEyNjA2MzY0YTlmNWQxNTI4N2I3MmUzYWUzOTk3YTBhMWM0ZTlhYzlhYzRhNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjNzgwMWM1MTVlYzE5MzllZTJlYzE5OTU1YjZmNjQ2Mzk5YmQzMWRlOTYyYjM4MTk0M2ZiYTRkYmZhYTJjNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNjJjOTY4YzE2YjMzYWM2MmExMTdmYWRlNDUyZjNjZDhkNWUyOTc3ZDkzMjdjODdhMjgzZmQyNmIwM2YwYTIifQ"
         },
         {
-          "resource": "repo://src/components/site/SiteHeader.tsx#L358-L409",
-          "version": "repo-lines-v1:sha256:6bda5a5cc9e0468189aeeaa23218f6a0489e4d764ed288cb6a091893b3d2c401:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhMWE4ZTUwMTg5MTUzNTVhZjBjMTY2OThlODhlYmI4MjM2Zjg2Njc0NTE5OTZhZTM0ZTk2ZWFlM2E2MjY2YjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlZTYwOGFhYmZjMTRlODc1OWVjNzYxZmZlMTBiYWJjYzEwZjQwYzU2Mzg1MmVkMDQ1NTBlNDM0MjUwOTJhMGYifQ"
+          "resource": "repo://src/components/site/SiteHeader.tsx#L360-L412",
+          "version": "repo-lines-v1:sha256:88f0a8e15727021d9af3d294f5008c043a39b2e200cd44eed41e17622997d085:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhMWE4ZTUwMTg5MTUzNTVhZjBjMTY2OThlODhlYmI4MjM2Zjg2Njc0NTE5OTZhZTM0ZTk2ZWFlM2E2MjY2YjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlZTYwOGFhYmZjMTRlODc1OWVjNzYxZmZlMTBiYWJjYzEwZjQwYzU2Mzg1MmVkMDQ1NTBlNDM0MjUwOTJhMGYifQ"
         },
         {
           "resource": "repo://src/components/site/nav.ts#L138-L145",
           "version": "repo-lines-v1:sha256:6a81896bf257ec6a6d8d36c2d7e9c7c64f47df40d4e818eb67c1481c75c41862:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIwNTQ4NmI3OGMxMDY2MzIxYmU4YTFmY2U0MWJiMTcxMmQ1ODIxMzg5YjNhMWYzZjk0YzU0MDZhYWU4ZjhiYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU0ZWI2NTdjZDU3MjkxOGFjMDlmMTc4M2NmOWM0NTgyNGNhYTgxOTYwNTcyYWZhM2UwZDhkZWZiZDYyZGEyOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDFkNzMzYWM2YjllNjMzNDRlNzlkNTliNjQ2N2EzMzAzZTEwNzU1MjEyZGY2ZGJjNjNhNjQ4ZWRlZjVkNThjYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjIwNjMyZjIwYmFkZmMxYjM0NmI1MmMyY2IwYzIzNzFmZmUxNTRmMGFjZTIxZDZlYmM5ZmZkNjVjYjRkZDZmZSJ9"
         },
         {
-          "resource": "repo://tests/unit/site-shell.test.tsx#L210-L217",
-          "version": "repo-lines-v1:sha256:bde9a50e6275e0beec39e800075caa26f252782da597fb9816839cd7cc8b5acf:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzczNTNkZGZlMTJmOGMwMTI4NjdmMjdmYzU1NzZkM2I1MjBkZjA4OGRlNmQzOTNjZWEyNGYxNzBmZDUxODY1MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODU4MGI3NjUxOGRhZTk3OWZhZWJkMDIzNjdhMjkyOTJhNTBkOTc2MDkyMjUxYTM4YTZjZTMwODgwYmE0MjgyNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTA3Zjc1MDc2MDY3NTI0ZGZjYTI3OTdlMzBkMmRhMTM3NjcxYTlhMGE1YmE5M2FiMTIzMDU3YjAxNmZjNDc4NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODgyMmE4MGM1MTY2YWNmNjU3NmVhYmYwMmFiMDExOTBhMDFhM2U1YjY0MjkxYzUyOGYwOTYzNWM3OTA1MGRhNyJ9"
+          "resource": "repo://src/lib/planner/client/strings.ts#L1-L6",
+          "version": "repo-lines-v1:sha256:54a5dd89232c9cb615d4ffc6eef0bc3ba3ea3822c1c08d1c78b41181f6c5133c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTk3Y2ZhMzUyN2YwMzc1MDhhNjQzMGRiYWY3M2YxMGJhZTdhNjM2Y2MyMWRiYmQwMWE1NDk0NWJmYzcxNGY5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjcwMGE3MzVjN2MyMTY4ODNlZDVhYWYxNzkyZmRkNDY5MzU1YThhMTBlODA5MjNjMzVmY2IyODg1YmUxYTgwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWU1M2QzNjhmMDQ0ZmUxOWIyZTZmOWE4M2FjYWRhMTliYjU5ZDY4MGQyMzA0M2M2NWNjMTQzNDIwOTE2MTVlNCJ9"
+        },
+        {
+          "resource": "repo://tests/e2e/cabecera.spec.ts#L98-L105",
+          "version": "repo-lines-v1:sha256:71be87568ddb9c09b44ca11a22554ddf005ce2fde56cc27a9de6e003bd4e2d21:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDkxOGVjODA5OTVhZGQxZGU1OTk3NjZkN2YxODczMDA0ZDkyNWVlM2RjOWUwZTNiMDY4ZDdhYjdkMzhhZTU3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIzNTI1ODljMzRkM2M2MDY4NTkzMWI2ZWNjNGQ1MDk5MWE3YzU2YzhmYmEyODk0MTE0NjU3NjkwMjcyY2FjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjBmOTZmYzJkM2ViOGQ3YTA3MjY0NGM5YWUzNmMwZGI5NGFlMmIzYmNlYzViODllYzMxMmRmNGI1Njk4NjA0ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmU5NDM2NTJmMWFkNzE5ZWVmMzExYTdkY2ZiZDVkNTEzMzI1MmE2NDMzZWMxODIwMzU3ODhiY2ZjNjZlMjk2MCJ9"
         }
       ]
     },
@@ -434,11 +438,11 @@
       "evidence": [
         {
           "resource": "repo://src/components/site/SiteHeader.tsx#L107-L153",
-          "version": "repo-lines-v1:sha256:85c581ba44fa6400e775a6afc326b91799e2337fb3da406d4ac614888b54ad77:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyNmEyZGJkOGI5Yjk2YjZjZjNhN2UxOTE5NzYzOGZkZTExN2ZkNDAxNjk0N2UyNmU1ZjQzMjA5MjdiNzliYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmM1ODE3NTE0MDk4OGQwY2VlZWY4NjUyZjhkOWJiMWIzYzQzNzQzYmI4Yzk1OGRkZDAyYThkNDBmMzgyZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlNGE4ZDRiYmExZGM4MTBlMTY2MzZmNzNjMGU4NWJiMzBiNGRkMTA0MWViYzk5ZmUwYzMxYWRjNDBhN2Y3YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2M2JjNGE3OTI5ZTY1YWFjYzJmODlhMDAwZWU3NmU1NTczYzhiMGI2Zjg3ZTc2ZjdhZGM5MDJiYTdiMDE4MTQifQ"
+          "version": "repo-lines-v1:sha256:fd8fcd2b9deb503e926ebce0f9a9efb16e539892ee74130befb3280fe4086f98:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmM1ODE3NTE0MDk4OGQwY2VlZWY4NjUyZjhkOWJiMWIzYzQzNzQzYmI4Yzk1OGRkZDAyYThkNDBmMzgyZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5M2VjMzEzNzJjZTU5MGU1NmZlZWRjYzVlZGNkNTYyMmE4OWEzNzg3YWUwZDgwYzZlYWZlMzRiYmI3YjIzM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExOTZjOGIwMTFhM2RlZmU1ZjM2ODJjN2JmYzJlYTYwYzA1OGI5YzBlMDc0ZjU4M2I0NjFiZjczMjdlODJjOTkifQ"
         },
         {
-          "resource": "repo://src/components/site/SiteHeader.tsx#L239-L305",
-          "version": "repo-lines-v1:sha256:18021e59caf466e1e592998903a29d5974c967d5c61871073f824ab0eb6c5ea3:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NTM2OGY3Nzg3M2Y4YzhhYWEyNjA2MzY0YTlmNWQxNTI4N2I3MmUzYWUzOTk3YTBhMWM0ZTlhYzlhYzRhNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjNzgwMWM1MTVlYzE5MzllZTJlYzE5OTU1YjZmNjQ2Mzk5YmQzMWRlOTYyYjM4MTk0M2ZiYTRkYmZhYTJjNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3NDQ2NjdiMjE3ZTVkZjdhN2UwMzJjN2ZlNWYzYzU3MTU0YWMxYmI5ODBhNTkxOTMyODY5MTE3MjExYjVkZmUifQ"
+          "resource": "repo://src/components/site/SiteHeader.tsx#L240-L307",
+          "version": "repo-lines-v1:sha256:0caf75995e1354ffd62c067bc782ce635b9b1fabedb0880d960ed83fb9936cac:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NTM2OGY3Nzg3M2Y4YzhhYWEyNjA2MzY0YTlmNWQxNTI4N2I3MmUzYWUzOTk3YTBhMWM0ZTlhYzlhYzRhNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjNzgwMWM1MTVlYzE5MzllZTJlYzE5OTU1YjZmNjQ2Mzk5YmQzMWRlOTYyYjM4MTk0M2ZiYTRkYmZhYTJjNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3NDQ2NjdiMjE3ZTVkZjdhN2UwMzJjN2ZlNWYzYzU3MTU0YWMxYmI5ODBhNTkxOTMyODY5MTE3MjExYjVkZmUifQ"
         },
         {
           "resource": "repo://src/components/site/nav.ts#L96-L104",
@@ -490,15 +494,15 @@
       "evidence": [
         {
           "resource": "repo://src/components/site/SiteHeader.tsx#L210-L238",
-          "version": "repo-lines-v1:sha256:f4a1de1f13b3f13c40f86d2510115497ea2cf3eef400b7a291e1d90bc86bc11d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZGY1NjA2OGIxMDExNDFkNTA0MDZkM2FiOTBkODkwMmE1MGRkOWMwMTljNmM1OWVlMDQ2ZTUxMjU0ZmE0ZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0MGI4ZDI0MDA2NzRiZDlmNzFjYmMzYTA2ODRiMDczYjY5NzVlMGZlYzYwYTM4ZGY2ZDQ5MWEzNzRkZTk0M2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNGU0ZmQ0ZjNjMjRkOTU4YjZiZDk3MGIwMjgzNzVkYTU1NDFkYTI4MjNkMzk0ZjgyZmQzZDNkY2NiNGJiMGQifQ"
+          "version": "repo-lines-v1:sha256:fda1a00b0ee0d63e219e8c3ececb1054d100829b828457f2536ee505ba0dbdf9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmNjdhZDNjN2RhZWMzNTQyZTI4OGMzYWZkNzNiMjc1MWY1ZDFjYTkzYTUzM2JkNTU4Zjg2ZmY4NzgwOGMwZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmZjJkODlkMGFhOTcyNjU4NjQ0YzIyYmM5ZWMxZWQ3YzEzZjUyM2M2Y2ExYjdiZjFiMTAxMDAyMTI1NzAzNDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2YTdhMDAwM2I2YmQ1OWJkYjAzNDcyNzlkMTliZGVmNDcxNjQxZDNkYjk2NGZkMzkzM2RiODQxNTY4Y2NhYTMifQ"
         },
         {
           "resource": "repo://src/components/site/SiteHeader.tsx#L288-L308",
-          "version": "repo-lines-v1:sha256:5d2aa6b159842a7688eff5187fdbb41076727bfa5e37de173c7eed4a271c1338:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5YWRlOTFmNTg5Mjc5ZDk3YzZkY2ZhZmU2YzAyY2Y5Yjg0MzVmZjU1ZTA1Y2YzY2FiYzM2NmNkZTUwY2ViMzAifQ"
+          "version": "repo-lines-v1:sha256:684571333ea6a8248abe0ff7e38cb057f95c2b3ad8389324e7d83c380fff879a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliMTdkZDRhZWRkNDY1YTU4YTZlMDM3ZGMzMzdjY2ZhNGMwMzIyNzU3NTlkY2ZlYTY2YWFiMzg5ZmFlOTJlMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkYmI1M2E2MmViMjYzZWViNWE1NGRkMmY2OGRkMWJhNTVkNDY0YTY2YTYxNWYzYmIzNTE0ZDRiYmRkYThkMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkMDYxNTk1MDUwMDNmZDM5Y2E1ODY0ZTcyOWVkN2NmNjBhMWFlOWEzZjkxYmVmNjI2NGI1ZjM5YWNjZGEyYmUifQ"
         },
         {
-          "resource": "repo://src/components/site/SiteHeader.tsx#L358-L470",
-          "version": "repo-lines-v1:sha256:2737928c30067be653fe4708e580e680aa10ffc1280a5b03c35f4061f980a681:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyYTFhOGU1MDE4OTE1MzU1YWYwYzE2Njk4ZTg4ZWJiODIzNmY4NjY3NDUxOTk2YWUzNGU5NmVhZTNhNjI2NmIwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNDBjNWQzZGMzYTc3MzA3OTNjODkyNzk0OGI1NTk2NjQyMDdmNzliYTg3NzczYzIxNTAwNDQzMTk2MmZkNDg4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5YzQ5Y2Q2MDJlMmU2ZGE5MWI4NGZjYThkMzQ1NTRhMDMzNzg1Nzk1MzM4ZTE2MzAzYzllY2U3MjllOTU1MmEwIn0"
+          "resource": "repo://src/components/site/SiteHeader.tsx#L360-L473",
+          "version": "repo-lines-v1:sha256:979df50127e739b09be996e282e26334768d375b7a0e3c7c0d8204e54379ca2a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyYTFhOGU1MDE4OTE1MzU1YWYwYzE2Njk4ZTg4ZWJiODIzNmY4NjY3NDUxOTk2YWUzNGU5NmVhZTNhNjI2NmIwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzNDBjNWQzZGMzYTc3MzA3OTNjODkyNzk0OGI1NTk2NjQyMDdmNzliYTg3NzczYzIxNTAwNDQzMTk2MmZkNDg4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5YzQ5Y2Q2MDJlMmU2ZGE5MWI4NGZjYThkMzQ1NTRhMDMzNzg1Nzk1MzM4ZTE2MzAzYzllY2U3MjllOTU1MmEwIn0"
         },
         {
           "resource": "repo://tests/unit/site-shell.test.tsx#L586-L690",
@@ -675,12 +679,12 @@
           "version": "repo-lines-v1:sha256:8b27cc8b6733e1af29bd241bdcd4423cad1839150cdac733e2b27c781fdceb1f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGIyN2NjOGI2NzMzZTFhZjI5YmQyNDFiZGNkNDQyM2NhZDE4MzkxNTBjZGFjNzMzZTJiMjdjNzgxZmRjZWIxZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGIyN2NjOGI2NzMzZTFhZjI5YmQyNDFiZGNkNDQyM2NhZDE4MzkxNTBjZGFjNzMzZTJiMjdjNzgxZmRjZWIxZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2NlZWQyYzc3MTZjY2MxNzQxMWQyMTI5NTJmMmM1ZGFiYjY4MmE4MTQ3OGI3M2QzNWY0NWY5NTE2M2Y4MGUzYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGZjMmI3NzRlNzRiODQ1ZWIxNGViZjc3MjUyOTVkNTYwMTA0MTY0ZGU0YWIzZTAzMmYwOWI5Y2Y1YzlmYmNhNSJ9"
         },
         {
-          "resource": "repo://src/components/site/AccountSlot.tsx#L1-L65",
-          "version": "repo-lines-v1:sha256:4f1edd745d875a54b529959d64e8f9f5fcd82df5f9968b04424dea8bb2f12b83:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/site/AccountSlot.tsx#L1-L70",
+          "version": "repo-lines-v1:sha256:a66320d6bf82f647261889c38126e746393fa88d9fe6a9d0847f8e63da8701b3:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/components/site/SiteHeader.tsx#L594-L611",
-          "version": "repo-lines-v1:sha256:ddc38099cdfd0fd4267cbe35562404d9f1e62cdc806e60fdead64a839aebb34a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMzEwMGQ4MzcwYWUwZTE0OWIyNzk3ZmQ0N2QwYmUwNTBjZDRiZDBjM2E1OGNlYWUwYTdmODJmM2MzZmUwYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmMjE1ZmQwM2NmYzJiZWViZjgwNGExN2FjNWU5NDc5NTFmN2NkMmRjMDU2MDUyMjQ5OWM2MDZmZGJjZDcxODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2NDhiMzkzOGU1MWRlODczMzY5MjE0ZjZkMWEyZWUyODM0OTlkZmJjMDkxYjM4ZGJjNjNhODhhZjhjMGQyNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2MTA5Njg0MjU3NDBhMzZmMWRjOTFiNjZkZmFjODA0ZGEyYzVlMGQ5ODg4NTIwOGVhNTNmNjAzMTQ2ZjdjMjkifQ"
+          "version": "repo-lines-v1:sha256:2790a27c4a7cb2c4839aad856b4995c5da203e824c83b536118e60e5fa93bcd3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjNDg3YmQxZGZkZTA1NWIxYmU5OGM0MzFjOGNjNDM3Y2MwYTA3NGIwODNiODE0NmNmYmZlYjgyMzU2NTc3MDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNjU5YTEyN2FmMDFjZDI0NDVhOWFlMzIwZmJmYWFiMjU1ZWUwZTBkNzAxNTU1ZDQ2MzJlYzdiNmE0MzQ0OTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyOGMwM2ZlOWVlYzA1OTZmODY2OTNhODgwNDRkOWMzOGFmNjhlMDU5MGRiZDc1YWE0ZGM4YzM4NGMxNDU0YjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlN2FlZmMzNzU3OGU1MTFhMWRmNjE2ODIxMzliMmUwNzNiZWU0NTc4Yjk5MTA0YWE1MTgwMWRmOWRiZTE5YTYifQ"
         },
         {
           "resource": "repo://src/lib/members/flags.ts#L15-L23",
@@ -698,15 +702,19 @@
     },
     {
       "id": "claim_f1f12921f1214af489f73f3c32c61cf4",
-      "statement": "AccountButton draws the member's avatar with a menu holding the picture, the name and the main character with its server (or a «Crea tu personaje» link to /cuenta/bienvenida), a «Modo» row with the egg mode switch, «Mi cuenta» and «Cerrar sesión», without the theme or Premium; it starts the progress sync on mount, and signing out first sends and clears the browser's progress, staying signed in with a message when that fails, then posts to /api/auth/sign-out and reloads.",
+      "statement": "AccountButton draws the member's avatar, ringed for Premium, with a menu holding the picture, the name and the active or main character with its server (or a «Crea tu personaje» link to /cuenta/bienvenida), the «Seguir donde ibas» card for Premium, the «Personaje activo» picker with two or more characters, a plan row linking to /cuenta/suscripcion, the «Modo» row, «Guías guardadas», «Mi cuenta» and «Cerrar sesión»; it starts the progress sync on mount, and signing out first sends and clears the browser's progress, staying signed in with a message when that fails, then removes the resume record and this device's offline copies, posts to /api/auth/sign-out and reloads.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/AccountButton.tsx#L15-L236",
-          "version": "repo-lines-v1:sha256:0ccbfe26e99d39370545818f1525aa0fda1ac170ff909499e274a3b7b9d63beb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhN2FkNTkxZDU4ZjNjMDI4MWE3ZWI4YjY1MjIyMzc5MGFkODNlM2RkZWEzY2M2YWEzNzY5ODU4ZWE1NjMzMWNmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1NmVlYzBkMTY0OGViOWQzN2Y2OThhZjVkZDBlYjIyNjY0ZDA4M2UxNzA2NGEyOTE5ODlmZDc4MTczNWVhMjliIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/components/site/AccountButton.tsx#L236-L276",
+          "version": "repo-lines-v1:sha256:5ab073d90e96e018899e11407a5f5d2ee9bec83b7a21b8430c4f4def951120b8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OWM1OTQ4ZmQxZmM5ODZhODE4ZTEyNjY4ZDI5OGM4NjBkNGJlNzg2YjNkODA3Njc3MmI5MjdmYjRjMDRlMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4Mzg2ZDM2OWI4NWZhMWQ2ZTM3NTA3YjVkYjliNTdjOTgyNDRjNzZlMjZlZDU5MzQxYTNiMWZlNjliNmNkMzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkZDdmNThkYWUxZDhhMWVkMGYzMGE1ODg3MWYwZWJkNTg2ZjI0OTU5YjJlNmE1YzdlNDczNzhiMmQyZGQwOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhM2ZjMTllNTc4NDk1NjkyYzUzY2ZjODYzMWJmMzZmN2E4ZWU4NWE0NWMxNTExYjIxOTBhZTFhMTUzM2YwMWQifQ"
         },
         {
-          "resource": "repo://src/components/site/account-strings.ts#L1-L22",
-          "version": "repo-lines-v1:sha256:8bae20407f4942c2838847967ed41aa9ac8a281c05ca75ca5905a9e672879892:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjODM5MjQ2ODY1OWIyNTllZjRkNjYzNzBiZWJjMGJjNTQwMmEwMGJmNmMyZDU3ZTEzYzM2NWRmNWM5MDVlNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NWVkOTUyNDE5OWNmY2RjMjIyM2Y4NTczN2Q2NmNhYmEyNGM2OWU4Y2U3OWEwMTY1NWE2ZjVkYmQ1ZDllNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/site/AccountButton.tsx#L432-L578",
+          "version": "repo-lines-v1:sha256:329f7995b539350c4bc486fe2477731b765a6917dd557a9de9cec300008f66ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyZDhmOWMyYTc2MjY0MDIyZjNkMTI4NTUzZTMyNGRjZjcyOGVkZmNlMjljY2MwNWU1MmNjMjU0NGU0ZjNhNmQ4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhZjIxNWZkMDNjZmMyYmVlYmY4MDRhMTdhYzVlOTQ3OTUxZjdjZDJkYzA1NjA1MjI0OTljNjA2ZmRiY2Q3MTg1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4YmYzOWE4NzIzNjcwZWIwYTFhZmJhMTM2YTE5MGEzNzI3Mzc2YzJiZmQwMTFmMGZlYTIxMzU3NTViNGY4ZDYyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0ZWE3YjVlZmMxNjUxOTE4ZTcyNmQ4ZGNkMzY1ZmE4Y2NiNGUzMzg0M2JjYTg3MTZmOGYxMjM5NGY0NGJkNTZkIn0"
+        },
+        {
+          "resource": "repo://src/components/site/account-strings.ts#L1-L21",
+          "version": "repo-lines-v1:sha256:5bf05c9a32c0461b2a46b0b08da1dc0550648c8db6087466440a13a5c24f8e2e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjODM5MjQ2ODY1OWIyNTllZjRkNjYzNzBiZWJjMGJjNTQwMmEwMGJmNmMyZDU3ZTEzYzM2NWRmNWM5MDVlNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjZTRlM2UzODI2OWRkMGYzZDAxNTU2YjIwODY0MTdjNTZjOGU4MzYzMDgzZmM4YTZjZDJjNDAyYmU0MzBhZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1OTVhOWY4MThmYmUxMDdmMzViNWE0OTk0OGU3MjY1NWQzMDU1OTE0ZTIwNjEwNzA5ODQxZTlhOTIzNWE4YTIifQ"
         }
       ]
     },
@@ -751,11 +759,11 @@
       "statement": "With a member signed in the header hides the «Apariencia» gear: the mode switch is in the account menu and the theme lives in the Perfil tab of /cuenta.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/AccountButton.tsx#L19-L22",
-          "version": "repo-lines-v1:sha256:654c4f2b877dfe699e30d1405ebbb204804137ac05f87449ac3ed1f8096c0b5e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDliY2UzMmZmNjMzZjY2YzZmZDVjNGU0ZmFhZjg4YjU3NDI0YzlkMTU3Yzg0N2E5NDQwYjA3MGIxODk2MGZhZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODYwMjM0NWVlY2E1YWNiMWUxZTRhYTNlZDYzOWJhYzhmMTc0NDExMzU0OWY4YzFjNGI3MDUwYTAwOGY5ZDQ2NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDBhMzIyODQwMjAwOWFiZDMzYjg1YmY1MGVkODI3MTZlYmRmMTFlYTE2ZjZhNDIwM2E3Njg5ZjdjNGRiYzk1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTM4MjVjOTJhZmZmMTIyMTM4YWIyMTMwNWViMTkyOGQxMDhkZjgxZDUwNDJiZjZkYjhiMDE3MzYzZjQ2ZGUxMSJ9"
+          "resource": "repo://src/components/site/AccountButton.tsx#L35-L39",
+          "version": "repo-lines-v1:sha256:cbb64d2352ef85d26131cc68efafaa907749703faf3e6cfe90bc278b410c5a4f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDliY2UzMmZmNjMzZjY2YzZmZDVjNGU0ZmFhZjg4YjU3NDI0YzlkMTU3Yzg0N2E5NDQwYjA3MGIxODk2MGZhZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGYzNjlhYTk3NmRjNzUyNTVlYTQyOTE5MTlmZTgzYmY1YzJlMWEyNjhhYmY1ZTE3Y2U0ZTA0MjVhYzc2NzEwOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDBhMzIyODQwMjAwOWFiZDMzYjg1YmY1MGVkODI3MTZlYmRmMTFlYTE2ZjZhNDIwM2E3Njg5ZjdjNGRiYzk1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmE2MzA4MmNiMzM3ODk1ZDdiZjQ3ZDljYjk3YjJjZGRlM2Y1ZTBlZjRlOGY3Y2Q4YmY1MTI3MTNmODU2NzMwYSJ9"
         },
         {
-          "resource": "repo://src/components/site/site.css#L2136-L2139",
+          "resource": "repo://src/components/site/site.css#L2193-L2196",
           "version": "repo-lines-v1:sha256:5cf7f41d6eac822c45e2756fd6571e77ab03c527025e1702c30cf6c8e20105f5:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTRhOTE3NTNlYjVhNWY4NjhkZGNiOWFjMzc1NDI0MWQ2MTAwYTc2NjQ5NzYzNjIzNGVmMzBiZWMxMTI0OTg2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWEzNzA4YzhhMGMwY2RkNDNjNDcxY2FjZWNjYmVhZGE4ZDEyMTExMzAyYWM1MWVjOTRhYWM3YjUyZDJjMGJiMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTc2OTAwMzA3MzkxNmZkOWZiN2M0NzcwZGQ0N2Y3NjAzMzE3Y2NkOTdlMjlhN2IyZTFmYTBiOTIyNjJmOTQ1MyJ9"
         }
       ]
@@ -785,14 +793,74 @@
       "statement": "The account menu's «Mi cuenta» and «Crea tu personaje» are plain anchors that do a full navigation, because /cuenta carries no ads and a client-side navigation would keep the current page's ad scripts.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/AccountButton.tsx#L191-L218",
-          "version": "repo-lines-v1:sha256:551d4e989ca3505f63904eaa240d0b16dfc355411f5741f6f2a59c1b9d1b09b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkNGJiNmFhM2Y3ZmQzZGYwYTIzMzNmN2JmYzE2YjFkOTMxNjc3YmM0ZmExOWYyNzgwMjM4YmNiMzQ2ODNhYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNTUyOWI3OTUzOTRmODFjZmE4MDliNDMzMTA2MDZhOGRiODM2MjU2NzA3NDY3MDAzZmRjZGU4YWU0NzQwMTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkZjAzN2JhOTg0ZmRjYmFhYzUzYTEzM2I0NTE1ZTE2Mjk2ZDdlZWNiM2JmZGQ4NTY3MTVhZmZhNmZiYzllOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3OTcxZTNiZjVkOTc4OWU5NmZhYzk0NzI5OTVhYWZiMmQ3ZDZmMjIwZjYwYWU1Yjk5YWQ4MjllNjI5NGZjNWQifQ"
+          "resource": "repo://src/components/site/AccountButton.tsx#L495-L565",
+          "version": "repo-lines-v1:sha256:7a1791f4b4a41d813ca4125f4fe990957278774f6b30654962d8138bd722d277:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkNGJiNmFhM2Y3ZmQzZGYwYTIzMzNmN2JmYzE2YjFkOTMxNjc3YmM0ZmExOWYyNzgwMjM4YmNiMzQ2ODNhYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNTUyOWI3OTUzOTRmODFjZmE4MDliNDMzMTA2MDZhOGRiODM2MjU2NzA3NDY3MDAzZmRjZGU4YWU0NzQwMTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzMGJhNDM0ZjQ2ZDI5ZGVjNDJhODhlMTA4NWJjMTA1MjI4ODQ0NDE0YTYyODA4ZjNkZWRiOGM3NjdmZTIxYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3OTcxZTNiZjVkOTc4OWU5NmZhYzk0NzI5OTVhYWZiMmQ3ZDZmMjIwZjYwYWU1Yjk5YWQ4MjllNjI5NGZjNWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_38cf5887dafe450ea67ca0430f252e96",
+      "statement": "Every /api/me answer AccountSlot receives, signed in or not, is handed to the theme picker's applyPremium, loaded with import(), so the page keeps only the themes the plan allows; a failed request changes nothing.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/site/AccountSlot.tsx#L26-L51",
+          "version": "repo-lines-v1:sha256:929d0ebe0574b085ce0cdd0cc25f0ef9a32ce12d8aecba598b05b0bb0b473db0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjNDdjNDUwZjQwYzJlNzIxNTFmZmQ0ZWQwYjU5MzM4ODA0ZWE0Y2ViODNjOGI3ZThmZmU3N2FkZWUxMjAwMzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhMDM3NmFmMmU3M2FlNzFhODBmZmYyMWM2NmRmZDRmMmYzNzcyODU4YzM3ZTg2N2Q1OTk0NDQwNGM2ZDAwMGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhOWExNDkzZTNkNGY3OGQyOTExNWUxOWY3ZjFlNWI2YmZiZTRiYzZjNmM0ODQ5Zjg4Y2M1ZDM3MjNkYWJjNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxN2JjMGI2NWFkNWNiNDIwZWEzNmM5ZWEzNGVlYTE1OTY4ZDczOTY4NzliZWE3NzExNzRkYTFhZTc1Y2FkOTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f5c5f0252d3c4298a9301ee4e8195ed0",
+      "statement": "For a Premium member, opening the account menu reads the active character's last page from the ta-web:resume record, and the «Seguir donde ibas» card links to that page at #paso-N with its progress bar and how long ago.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/site/AccountButton.tsx#L375-L382",
+          "version": "repo-lines-v1:sha256:dc3e61c91560f70672e071adc28ca8f361645ba210e0a002e32a52cda2ea35f0:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Y4M2I3OGRjYWFmYjdmMDc2YzM0NmVhODQ1YzJlNzZhMmIyYzQ3N2JlMmI3NDZiMWZmMjU5ZDRlNzU2MzY5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWQ5MWFjMGFjYmE2OGIwYTA1MmZmYzkwNGRlODUwYmZhNmVmOTk2NWQwODA4ZmJlMjdjOTNiODhkZGY1NWRjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGI2NDFkMDkyNTU5Y2JhYzk2YTRiZmRlZmYzYzZmMGYwY2FjYmMyZDIzM2I1ZjQ2NWUzZjk5ZmM2MmRhZjk1YiJ9"
+        },
+        {
+          "resource": "repo://src/components/site/ResumeCard.tsx#L11-L31",
+          "version": "repo-lines-v1:sha256:7f56316e74622327ebe62bbd2ceae52f003c6e99654f485b062ff5fcea0c2f8a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZjY2ODZmM2JmY2U1MzY4MzIxNjcxMzZkZWNmMTg3YTZkOGQ1MzhhOGY4YzdmOTE0N2M3NWYwN2E0MDBkNzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5ODRkMWJlMWZiMzJhZGNiODA3OTU5OGExMTQ3Y2ExYzkxYWU0YjQyMjg1YmNlMTc1OTllZWVkNDcwODRjNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/resume/record.ts#L1-L21",
+          "version": "repo-lines-v1:sha256:0d239c89fa209beed5d5d0e0a49e623c5319d0e8fb9270d64dac8c971ad87592:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhYTcyMjY5YTI2NmUzODQxZGE0ODc1NTg5ZGYwMGFmYzQ5ODFiZjdkMmEzOTgyNmE3NmI5YjNkY2MwZTJhMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjZjQ1YzNiYzI3YzE1OTY5NDgwODI0ZmJmMDAwOTM2N2QzNmJkMzQ2NTc2OWRhNmUxMDIyMTk5YWI2Y2I2NmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_23aceb6d9a4e4670b9162731ff2dce3d",
+      "statement": "With two or more characters the account menu shows «Personaje activo», a radio group navigable with the arrow keys, Home and End, that switches the browser's character through switchCharacter and shows a notice; the button also handles PICK_CHARACTER_EVENT from a checklist because it owns the sync.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/site/AccountButton.tsx#L384-L411",
+          "version": "repo-lines-v1:sha256:eb104b6dcb39cb4284c5dad327b61ddd21966df5e276f95ca82e2718f5db5b50:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjYTc5MTBjNjEwNDE1YmQwMTQxZGY2YTk5NzJjMzc5NWZjZTI2MTFmYTY3MmI2MzJjMWI5NWVkOWMxYzMwYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ODllYTg2MGZhYjg1YWYzODNmNDE4MzQzMjQ0ZjE3ODMwZTI2ZjBmOTY1NzVlNzEwYjdjMTliNjgzN2QwNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhOTZlZTFjY2JmYjVlNzNlYjhkMTg0MWZkOTIwYjA3OWQ0ZDQzOGUyZGI4M2JhMGMzMDRhOTIyODJiM2YwNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwYTQ0ZTEwZDRiMmMyOWY0NWI3ZjRmMTlhNjBhOWY2NDQzYTcxMzU2Y2YyMTEwNjcyMzQ5OWI5MGI5NDQ4NDgifQ"
+        },
+        {
+          "resource": "repo://src/components/site/AccountButton.tsx#L96-L187",
+          "version": "repo-lines-v1:sha256:2e889a6350235075a20cd384bf63e8be0584d1c7bc559f1919285d63fb77ebf8:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzNzIxZTY3ZGE5OGQ3NTkzMjk3OTJmYWMwMWM2MjIzYTNmMmRhYzQwNDk4OTNkN2I3NGIxODRkMmJkM2U5MDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MzYwMjIxYWIyZmFhNmNkYTcwZTViMTFjOTNmOTAzYjcwYjRiODAwNzI3OWRmNTg1OTM5MTlkZGM4MGE2MTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8f76c693b9fc4db39e166e8e1014c178",
+      "statement": "The account button and the «Guías guardadas» row show a dot when the saved-guide list published with OFFLINE_CHANGED_EVENT has a guide Torre updated since the last visit.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/site/AccountButton.tsx#L306-L315",
+          "version": "repo-lines-v1:sha256:f0af818428382862af3b485db0b5c1d228d506dfec020f551da4ba5ab3c93755:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxMzlmOThhN2E3MGExMWEyOGFlNjJiMjlhMDgyODEwZDFiYWIwYThiNjg4YTViMmZkMmM4NjE0M2JhYjYxZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ODllYTg2MGZhYjg1YWYzODNmNDE4MzQzMjQ0ZjE3ODMwZTI2ZjBmOTY1NzVlNzEwYjdjMTliNjgzN2QwNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5NjA3ZTU5ZjBjYTBkMGRkZThmMzc0OGExOGFkODRjMzMwNTM3ZWYyZDQ1ODA2NDViOGVjMDc2MmU0NWVlNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4ZTU4ZDU1Y2Y4NzNjOGFiNDczZDA0Y2Q0MGZmZjk0N2I2ZDYwYmI3YjMwYzc1Yjg1NTY1MjY1MWZhMDdlMzcifQ"
+        },
+        {
+          "resource": "repo://src/components/site/AccountButton.tsx#L459-L478",
+          "version": "repo-lines-v1:sha256:b913f4c46e0759ab08581f585c39edd710f3802bbe7fef38b1d56047ad971801:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MjE2ZThlOWMwYTFhNjhkMDZjMmZiYWE1ZmQyMTM5NDgyYjhlZmQwYTE5MzE1YjkxNWU2Y2NlODQ5ZDg5ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxNjRlYzE0ODM4OWQyZDUyNmJiNDVlNTc4N2UwOTM5MTI2NWYxMjMxY2EyNWNiOWJkMzQ0N2QyNDczODY0NjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkNmQxZjBiNGFjNTk2M2FkMzYxZjIwNjQwZjc0Nzg2NzFmMTQyODQwMThmMjg3N2I5MmQ3YmIzY2U0MjQ1OWYifQ"
+        },
+        {
+          "resource": "repo://src/components/site/AccountButton.tsx#L541-L556",
+          "version": "repo-lines-v1:sha256:86364c07618df9dc96f2f9c6df02b6bc7152778849c63a1adf828de55bd08a72:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjMGY3MzYzYTE1NDgyYzZjMjg4YWYxMjgyM2FhZWYzOWI3ZGQ4NDhmYTZmM2EzOTQ3OTliZmNiMDhjNWYyNmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNTUyOWI3OTUzOTRmODFjZmE4MDliNDMzMTA2MDZhOGRiODM2MjU2NzA3NDY3MDAzZmRjZGU4YWU0NzQwMTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmYTlmMWRiZWU0ZDJlZjA3ZDU4MzM0YWM0YmVhYzVmMDZjZGIxODliM2MzMWMzZGQ5YjU4ZGNjNmM0ZmQ1MGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlNjA2ZjBiMjRkODU2MWM3OWJjNjc2M2ZlM2YzYjJlZDZhMDllNmM2ZWE3MzIzMzQ2ODJhYTc0NTBiMzFhNTYifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-15T11:00:29.735Z"
+    "at": "2026-12-18T11:00:27.605Z"
   }
 }

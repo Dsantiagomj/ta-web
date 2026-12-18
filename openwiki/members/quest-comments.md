@@ -26,14 +26,16 @@ sources:
     resource: repo://src/lib/comments/rules.ts
   - id: openwiki-source-c3290456d3cb09cb7509ab79
     resource: repo://src/lib/comments/store.ts
+  - id: openwiki-source-af84dd2a298d52e3b6418571
+    resource: repo://src/lib/members/notes-http.ts
   - id: openwiki-source-0d30456024aefaadb609beee
     resource: repo://src/lib/members/schema.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Quest guide comments and moderation
@@ -78,7 +80,7 @@ A comment is signed with the author's default character (its name and class head
 `src/lib/comments/http.ts` handles `/api/comentarios`. Every response is `private, no-store`, and writes check, cheapest first: accounts on (404), same-site `Origin` (403), session (401), JSON content type and an 8 KiB body (415, 413), the body with no unknown keys (400), then the database work.
 
 - **`GET /api/comentarios?guide=<id>&before=<cursor>`** is public when accounts are open: a page of published comments plus what the viewer may do. A signed-in viewer gets `canWrite` (false when blocked) and their author signature; each comment says whether it is the viewer's own, still editable, or already reported by them. In the closed beta it answers 404 without a session.
-- **`POST /api/comentarios`** `{ guideId, body }` publishes. After validation it refuses blocked members (403 `blocked`), takes the hourly limit before asking Payload anything (so invented ids cannot cause unbounded queries), checks that the guide exists and is published (404 `unknown_guide`) and answers 201 with the comment.
+- **`POST /api/comentarios`** `{ guideId, body }` publishes. After validation it refuses blocked members (403 `blocked`), takes the hourly limit before asking Payload anything (so invented ids cannot cause unbounded queries), checks that the guide exists and is published (404 `unknown_guide`; `guidePublishedInPayload` is shared with the step-notes API, see [Step notes](step-notes.md)) and answers 201 with the comment.
 - **`PATCH /api/comentarios/[id]`** `{ body }` edits the author's own published comment inside the window (409 `edit_window_closed` after it).
 - **`DELETE /api/comentarios/[id]`** deletes the author's own comment (204, or 404).
 - **`POST /api/comentarios/[id]/reporte`** `{ reason }` reports someone else's published comment (403 `own_comment` for one's own). Repeating a report counts once and answers the same 204. The report runs in a transaction that locks the comment row, so two simultaneous reports cannot skip the threshold; when 3 active reports come from accounts that were at least 3 days old when they reported (`MIN_REPORTER_AGE_MS`), the comment becomes `hidden` with `hidden_by = reports`. Reports from newer accounts are still stored and shown to the panel, but they do not count toward the threshold, so three fresh accounts cannot hide anyone's comment.

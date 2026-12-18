@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a6eca2301a2a25bf7d875a8c0cfef0f2a6fe347ec8d5852fc0eec7854f5362b7",
+  "pageVersion": "sha256:a03d52dbe9a62dd4014f55950b2e9de35db4d939a6eb9354590dfef0940b68bd",
   "claims": [
     {
       "id": "claim_685bcfe3a19741d7a516302d001cb6fe",
@@ -171,8 +171,8 @@
       "statement": "The Dofus guide styles live in achievement.css and the /guias-dofus index imports only dofus-index.css, keeping the number of render-blocking stylesheets low on /<slug> and the index.",
       "evidence": [
         {
-          "resource": "repo://src/components/dofus/DofusGuideParts.tsx#L1-L28",
-          "version": "repo-lines-v1:sha256:fb1dc1bbc4260e6022a765ee360b894738fb1baa8db8d728031fb8c5ed9688ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MDk4ZmVhMzRmNDY0NjgzMDU1YTU1OTU3Y2RhY2Q0NTliMGQwZTdmYjllMDQ4NDYyMmI5OTQxNDdkYmFlYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiODg0NWIxOTRkMWI0MWMxMGM3YzMyOTI5NzA4NGQ0OWYzZTMxNzZmYWEwNzRkZjc2YzcxMzYwNGYyNGY0NjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4MDQ0NzA4NDU4ZGI2YWFjNjU2MWVmYmJjYWMxMjBmZjVlNThkZDk2YTFiNzkxY2I3NmMyN2VlZGY1NTU1YzYifQ"
+          "resource": "repo://src/components/dofus/DofusGuideParts.tsx#L1-L30",
+          "version": "repo-lines-v1:sha256:5e39cb5c30cd2e20548d3a4b8c023c3fbba6702e1bc0cec24cd8e1ab3fb63acf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4MDk4ZmVhMzRmNDY0NjgzMDU1YTU1OTU3Y2RhY2Q0NTliMGQwZTdmYjllMDQ4NDYyMmI5OTQxNDdkYmFlYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiODg0NWIxOTRkMWI0MWMxMGM3YzMyOTI5NzA4NGQ0OWYzZTMxNzZmYWEwNzRkZjc2YzcxMzYwNGYyNGY0NjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4MDQ0NzA4NDU4ZGI2YWFjNjU2MWVmYmJjYWMxMjBmZjVlNThkZDk2YTFiNzkxY2I3NmMyN2VlZGY1NTU1YzYifQ"
         },
         {
           "resource": "repo://src/components/dofus/DofusIndex.tsx#L1-L13",
@@ -309,6 +309,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-15T11:00:29.735Z"
+    "at": "2026-12-18T11:00:27.605Z"
   }
 }

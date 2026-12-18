@@ -1,13 +1,15 @@
 ---
 type: feature
 title: Member screens and account APIs
-description: The /entrar sign-in screens, the /cuenta tabs (Perfil, Personaje, Privacidad) and /cuenta/bienvenida, their guards and return paths, and the account APIs for the uploaded picture, characters, data export and account deletion.
+description: The /entrar sign-in screens, the /cuenta tabs (Perfil, Personajes, Suscripción, Privacidad) and /cuenta/bienvenida, their guards and return paths, and the account APIs for the uploaded picture, characters, data export and account deletion.
 tags: [members, auth, account, privacy, ui]
 sources:
   - id: openwiki-source-32882daed4626a54a797b411
     resource: repo://src/app/(frontend)/cuenta/(pestanas)/layout.tsx
   - id: openwiki-source-39605bea5327164f6d86bdfa
     resource: repo://src/app/(frontend)/cuenta/(pestanas)/privacidad/page.tsx
+  - id: openwiki-source-f6f8150bc9f7d5fc013cfd0d
+    resource: repo://src/app/(frontend)/cuenta/(pestanas)/suscripcion/page.tsx
   - id: openwiki-source-1fd5680a215cd76f4905d1fa
     resource: repo://src/app/(frontend)/cuenta/(pestanas)/template.tsx
   - id: openwiki-source-ab78a8f1ef2c8914bab53a27
@@ -28,8 +30,14 @@ sources:
     resource: repo://src/components/members/entrar/entrar-api.ts
   - id: openwiki-source-481d464f7eef8aafdc744a0f
     resource: repo://src/components/members/entrar/entrar-server.ts
+  - id: openwiki-source-6c1602b875c4421fc4031660
+    resource: repo://src/components/members/entrar/entrar-strings.ts
   - id: openwiki-source-e9e26ee2897fda0162e25a27
     resource: repo://src/components/members/entrar/SignUpForm.tsx
+  - id: openwiki-source-0c90a02c0725ab4e83f8a40f
+    resource: repo://src/components/members/identity/IdentityCard.tsx
+  - id: openwiki-source-e4cbf188bd5a29816446d985
+    resource: repo://src/components/members/members-strings.ts
   - id: openwiki-source-0051d90488197768bf6209de
     resource: repo://src/components/members/perfil/EmailChange.tsx
   - id: openwiki-source-10b9deca4934ab210fe65bbf
@@ -64,10 +72,10 @@ sources:
     resource: repo://src/lib/members/require-member.ts
   - id: openwiki-source-c3f60a6b629325f1b9a3fbce
     resource: repo://src/lib/members/servers.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Member screens and account APIs
@@ -81,7 +89,7 @@ The member account system (see [Member accounts and sign-in](accounts-and-auth.m
                                                            ▼
                               no character? ─► /cuenta/bienvenida ─► next
                                                            │
-/cuenta (Perfil) · /cuenta/personaje · /cuenta/privacidad ◄┘
+/cuenta (Perfil) · /cuenta/personaje · /cuenta/suscripcion · /cuenta/privacidad ◄┘
 ```
 
 ## Guards and return paths
@@ -98,7 +106,7 @@ Both layouts (`src/app/(frontend)/entrar/layout.tsx`, `src/app/(frontend)/cuenta
 
 Each page decides on the server what its client form needs and passes it as values (`entrar-server.ts`): which providers have both an id and a secret (a button that cannot work is never drawn), the Turnstile site key read from the process env at request time (not baked in at build), whether the site is in beta, the validated `next`, and a notice from the URL (`?verificado`, `?error`). `AuthFrame` draws the form column and, on some screens, an art column.
 
-- **Entrar** (`/entrar`): email and password plus Google and Discord buttons. The server reads the `ta-last-method` cookie and marks the method used last time with «Último usado», inside the button so screen readers read it with the label. A successful sign-in does a full navigation to `next`; an unverified account goes to «Revisa tu correo». In beta, the wrong-credentials message and the provider failure gain a beta hint, and `?error=BETA_CLOSED` shows the beta-closed alert. `?error=DEVICE_SIGN_UP_LIMIT` (a Google or Discord sign-up from a browser that already registered too many accounts) and `?error=MEMBER_BLOCKED` (an account blocked from the panel) show their own alerts, and the form maps the same codes, plus `SIGN_UP_CLOSED`, from an API error (see [Sign-up limits and blocks](sign-up-limits-and-blocks.md)).
+- **Entrar** (`/entrar`): email and password plus Google and Discord buttons. The server reads the `ta-last-method` cookie and marks the method used last time with «Último usado», inside the button so screen readers read it with the label. A successful sign-in does a full navigation to `next`; an unverified account goes to «Revisa tu correo». In beta, the wrong-credentials message and the provider failure gain a beta hint, and `?error=BETA_CLOSED` shows the beta-closed alert. `?error=DEVICE_SIGN_UP_LIMIT` (a Google or Discord sign-up from a browser that already registered too many accounts) and `?error=MEMBER_BLOCKED` (an account blocked from the panel) show their own alerts, and the form maps the same codes, plus `SIGN_UP_CLOSED`, from an API error (see [Sign-up limits and blocks](sign-up-limits-and-blocks.md)). When the URL carries no notice, the page asks `closedByDeviceLimit` (in `entrar-server.ts`) whether the session cookie this browser still holds belongs to a session the free account's device limit closed (LOCK-4; see [Member accounts and sign-in](accounts-and-auth.md#sessions-and-cookies)). Without a cookie it asks nothing, and a database failure just shows no notice. If so, the form shows «Cerramos tu sesión en este dispositivo», saying how many devices a free account keeps (`freeSessionLimit`) and that unsent marks stay in the browser until the member signs in again, with a `PremiumLock` line «Con Premium, en todos tus dispositivos.».
 - **Registro** (`/entrar/registro`): name, email, password, the `SignUpConsent` checkbox and a Turnstile challenge; in beta a note says the beta is closed. The page also asks `emailSignUpOpenNow` whether the daily cap on email sign-ups still has room (if the database read fails it answers open, and the server checks again on submit). When the cap is reached the form is not drawn: a note says no more email accounts can be created today, recommends the configured Google or Discord buttons (or to come back tomorrow without them), and the «o con tu correo» divider under the buttons disappears; no figure is shown. On success it remembers the email in `sessionStorage` and goes to «Revisa tu correo».
 - **Revisa tu correo** (`/entrar/revisa-tu-correo`): reads the address from `sessionStorage` (never the URL) and offers a resend that asks for Turnstile and waits 20 seconds between sends; the server also limits per email and per IP.
 - **Restablecer** (`/entrar/restablecer`) asks for the reset link and then shows «Revisa tu correo» in place; **Nueva clave** (`/entrar/nueva-clave`) holds the new password form, «Contraseña cambiada» and «Este enlace ya no sirve».
@@ -111,18 +119,19 @@ The first stop after a new account signs in. `requireMember` guards it with its 
 
 ## /cuenta tabs
 
-`src/app/(frontend)/cuenta/(pestanas)/layout.tsx` frames the three tabs: the identity card on the left (Astrub banner, the account picture as an upload button, name, email and «En la Torre desde…» from `memberSince`) and on the right the title, `AccountTabs` and the open tab. The tabs are real links with `aria-current="page"`, not a tablist, and one absolute indicator slides between them. A `template.tsx` remounts the panel on each tab change so it enters with the `rise` animation.
+`src/app/(frontend)/cuenta/(pestanas)/layout.tsx` frames the four tabs, Perfil, Personajes, Suscripción and Privacidad: the identity card on the left (Astrub banner, the account picture as an upload button, name, the plan as a `PlanTag`, email and «Miembro desde…» from `memberSince`) and on the right the title, `AccountTabs` and the open tab. The tabs are real links with `aria-current="page"`, not a tablist, and one absolute indicator slides between them. A `template.tsx` remounts the panel on each tab change so it enters with the `rise` animation.
 
-- **Perfil** (`/cuenta`): «Tú» (the account picture and the display name through `/api/auth/update-user`), the email row (`/api/auth/change-email`: the first link goes to the current address and, once opened, a second one to the new address; the pending message names both), the password row (`/api/auth/change-password`, only when the account has a password), linked Google and Discord accounts with link and unlink, and the Apariencia card (see [Theme and mode](../frontend/theme-and-mode.md#account-apariencia-card)). The page reads the theme and mode cookies for that card.
-- **Personaje** (`/cuenta/personaje`): one character per member, with name, server, sex and class. The card shows the class head, name and server and one «Editar personaje» that opens the full form below; without a real character (none, or the provisional one without class) the form starts open. Saving dispatches `ACCOUNT_CHANGED_EVENT` (`announceAccountChange`) so the header's account menu fetches `/api/me` again and shows the new character or drops «Crea tu personaje».
-- **Privacidad** (`/cuenta/privacidad`): open sessions, data download and account deletion. The page reads the sessions on the server with only the columns it shows (device from the user agent, last activity, which one is current), so a session token never reaches the browser. «Cerrar sesión en todos» calls `/api/auth/revoke-sessions` after a confirmation; there is no per-session sign-out.
+- **Perfil** (`/cuenta`): «Tú» (the account picture and the display name through `/api/auth/update-user`), the email row (`/api/auth/change-email`: the first link goes to the current address and, once opened, a second one to the new address; the pending message names both), the password row (`/api/auth/change-password`, only when the account has a password), linked Google and Discord accounts with link and unlink, and the Apariencia card (see [Theme and mode](../frontend/theme-and-mode.md#account-apariencia-card)). The page reads the theme and mode cookies for that card, resolving the theme with the account's Premium entitlement.
+- **Personajes** (`/cuenta/personaje`): one card per character, with name, server, sex and class. The card shows the class head, name and server and one «Editar personaje» that opens the full form below; without a real character (none, or the provisional one without class) the form starts open. A free member can edit only the writable character and sees a Premium slot for more; a Premium member can create more. Saving dispatches `ACCOUNT_CHANGED_EVENT` (`announceAccountChange`) so the header's account menu fetches `/api/me` again and shows the new character or drops «Crea tu personaje». See [Characters and the active character](characters.md).
+- **Suscripción** (`/cuenta/suscripcion`): `PlanCard` with the account's plan (free, Premium or lapsed) and what it includes, among it the devices at once, read from `freeSessionLimit` for the free plan (see [Premium and billing](premium-and-billing.md)).
+- **Privacidad** (`/cuenta/privacidad`): open sessions, data download and account deletion. The page reads the sessions on the server with only the columns it shows (device from the user agent, last activity, which one is current), so a session token never reaches the browser. «Cerrar sesión en todos» calls `/api/auth/revoke-sessions` after a confirmation; there is no per-session sign-out. The card also states the device limit: a free account sees how many devices it may keep signed in (`freeSessionLimit`; signing in on another closes the oldest) and a `PremiumLock` line, a Premium account that it has no limit.
 
 ## Characters
 
-A character is a `member_profile` row. `PROFILE_LIMIT` is 1 today and names are at most 40 characters. The class (`breedId`) must be one of the DofusDB classes in `src/lib/members/breeds.ts`, which also maps each class and sex (`m` or `f`) to a 64px head in `public/img/game/cabezas`. The server must be one of the Dofus 3 servers players can create characters on today (`src/lib/members/servers.ts`); profiles keep a server that later leaves the list.
+A character is a `member_profile` row. A free member may have one (`PROFILE_LIMIT`), a Premium member any number, and names are at most 40 characters; the rules and the read-only lock are in [Characters and the active character](characters.md). The class (`breedId`) must be one of the DofusDB classes in `src/lib/members/breeds.ts`, which also maps each class and sex (`m` or `f`) to a 64px head in `public/img/game/cabezas`. The server must be one of the Dofus 3 servers players can create characters on today (`src/lib/members/servers.ts`); profiles keep a server that later leaves the list.
 
-- `POST /api/personajes` creates the member's character, or answers 403 `profile_limit`.
-- `PATCH /api/personajes/[id]` updates the member's own character (404 for an unknown id or someone else's).
+- `POST /api/personajes` creates a character, or answers 403 `profile_limit` when a free member already has one.
+- `PATCH /api/personajes/[id]` updates the member's own character (404 for an unknown id or someone else's, 403 `profile_read_only` for a free member's non-writable one).
 
 Both go through `profiles-http.ts` with the same check order as progress sync, cheapest first: accounts on (404), same-site `Origin` (403), session (401), rate limit (429), id (404), content type and a 1 KiB body (415, 413), body fields (400 `invalid_name`, `invalid_breed`, `invalid_gender`, `invalid_server`), then the database. Responses are `private, no-store`.
 
@@ -140,7 +149,7 @@ POST and DELETE check the `Origin` (403), the session (401) and a limit of 10 ch
 
 `src/lib/members/account-http.ts` handles both. Both read the session without the cookie cache, so a session closed minutes ago is not trusted, and check that the member row still exists.
 
-**`GET /api/cuenta/exportar`** returns a JSON download named `torrente-arcano-mis-datos-<date>.json` (5 per minute). The export (`account-data.ts`, format version 3) is an allowlist: each query names the columns that leave, so a new column is never published by accident. It holds the member's name, email and dates, the uploaded picture as base64, linked providers without tokens, sessions with user agent and IP, characters with their progress, the browsers the member signed up or signed in from (`devices`: whether it signed up there, first and last seen, never the device or IP HMACs), entitlements, the member's quest comments (hidden ones included) and the reports they filed. Provider tokens, the password hash and session tokens never leave.
+**`GET /api/cuenta/exportar`** returns a JSON download named `torrente-arcano-mis-datos-<date>.json` (5 per minute). The export (`account-data.ts`, format version 3) is an allowlist: each query names the columns that leave, so a new column is never published by accident. It holds the member's name, email and dates, the uploaded picture as base64, linked providers without tokens, sessions with user agent and IP, characters with their progress and their step notes (guide, step and text), the guides saved for offline reading with when each was saved and last opened, the browsers the member signed up or signed in from (`devices`: whether it signed up there, first and last seen, never the device or IP HMACs), entitlements, the member's quest comments (hidden ones included) and the reports they filed. Provider tokens, the password hash and session tokens never leave.
 
 **`POST /api/cuenta/borrar`** checks, cheapest first: accounts on (404), same-site `Origin` (403), a fresh session (401, also expiring the session cookies), 5 attempts per 10 minutes (429), a JSON body of at most 4 KB (415, 413, 400), the typed email matching the account (400 `email_mismatch`), then reauthentication. An account with a password must send it and Better Auth's verifier must accept it (400 `password_required`, 403 `wrong_password`); an account with only Google or Discord needs a session opened within the last 10 minutes (403 `reauth_required`), and the dialog offers to sign in again.
 

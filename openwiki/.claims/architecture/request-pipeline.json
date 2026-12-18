@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5fb2ae990e0257fb3cb5056027b9791b48f15e44c1ce242edbd3c9c159f14b23",
+  "pageVersion": "sha256:5e9f534c8a055f9c09ef4193f10d0b9a9205413054055f21f3f973a0f670fbf6",
   "claims": [
     {
       "id": "claim_2f6535236bd34c0a96b8ef8fea40832d",
@@ -107,8 +107,8 @@
           "version": "repo-lines-v1:sha256:06b23c4750402a67e608513aaeef7e625642acc05f723d5df04b5c89da87bf57:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1ODIwOTUwM2ZkOGZkZDUwMzgxMTFkMjhhMjdlMTZhOGUxNjJjYmRhNWU1MzkwZmNkNTNmZjI1NmIyNmI2N2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L96-L170",
-          "version": "repo-lines-v1:sha256:868be5931606f4853a85a539b13b86b5c81b03ea7ca1f35884513e317336621b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0ZjM1ZjFmZWMyNTg3OTlkMzQ2NThkNmI1MjU1OGFmYTQxMjEwYmMyYmU0NDc0MDZiMDk1N2I0YjYyZjM2OGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmNjQxZDhmOWQ0YjE5OGYwNjNhOTFiMjE4NzBjOWMzNjBlYjE0MzU0YTMwMjhhYWI2MzA5ODk5MzM2ZThjYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L150-L216",
+          "version": "repo-lines-v1:sha256:8bc6f4ab4fe9ce1e9167aa994caa2c3c9ae442b31cc3d5acbf2ab667a3fb03a6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MDE1YTM0NGZmZTNlYTVjZDVlOGFiMmU1ZTcxMzNkZjMxMWIxYWE5MThlZjYzZDMyOGEwYzdlY2Q3MGM5N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzNGFlYTNhOTMxNTEzM2M2ZTAxMzhhM2U1ZDg3ODcwM2RkOWVjYTA5MDE4N2FkOGE0MWQ3ODFlNTQwNTNjYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3ODNjMGVhNTllZTVjM2QxMzc2MjM0YzczMjYyMDE1NjM2MTg1OTkyNTI4MDg5MTI3ZmM3ZjFkYTk2YzczMWEifQ"
         }
       ]
     },
@@ -142,11 +142,11 @@
     },
     {
       "id": "claim_51ff898581a34611a3a3858e3d6c8975",
-      "statement": "Top-level route segments admin, api, sistema, vista-previa, metalogros, guias-dofus, checklists, buscar, the member account pages entrar, cuenta, premium and compacto, og, slug-conocido and no-existe are reserved so no root slug can shadow them.",
+      "statement": "Top-level route segments admin, api, sistema, vista-previa, metalogros, guias-dofus, checklists, buscar, the member pages entrar, cuenta, premium and compacto, guardadas, sin-conexion, planificador, og, slug-conocido and no-existe are reserved so no root slug can shadow them.",
       "evidence": [
         {
-          "resource": "repo://src/lib/guides/slug.ts#L6-L31",
-          "version": "repo-lines-v1:sha256:78b28413239f48a6aecbbc9b7ea69bfb8bedf8e03b7dc128ead8a5c0f023ef64:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmZjllNWQyMzEwYmJkMTU0Njk2NWFhOWM2YWMzMzMzNzNkMDAxZDg4ZGNmMjA5YzA3ZjAzM2E0MzljYzVlYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxMDYzODMxZWRkNTVmNmFlZGVlNzQ5OGJjMTQwNzQyOGRmYjBjMThmZDJhZmUwMWFiYTBlYTk4NDI1ZjNjZmMifQ"
+          "resource": "repo://src/lib/guides/slug.ts#L6-L36",
+          "version": "repo-lines-v1:sha256:bee40d341ed5cebeb30806dea3dbd60cfc762f4ab8d8db54bc5f2a421bdf5745:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmZjllNWQyMzEwYmJkMTU0Njk2NWFhOWM2YWMzMzMzNzNkMDAxZDg4ZGNmMjA5YzA3ZjAzM2E0MzljYzVlYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxMDYzODMxZWRkNTVmNmFlZGVlNzQ5OGJjMTQwNzQyOGRmYjBjMThmZDJhZmUwMWFiYTBlYTk4NDI1ZjNjZmMifQ"
         }
       ]
     },
@@ -156,7 +156,7 @@
       "evidence": [
         {
           "resource": "repo://src/proxy.ts#L214-L231",
-          "version": "repo-lines-v1:sha256:a35bf03c61860ac78a17c8b5a0b76a37d18144a7c4a881094f4d823a479d959c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjMTM3YzkyNDk0MTg5MGYzZDA5NjY4ODNlNGY0YTVhYmMyYTg5YTUzYjJiNDcyYzY0MjE0MWE4Y2ZjZTkyMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhNjZhNjE2Yjg4OGQ0NWEzNzdkNDNkNDM0MDNkNTBmZTRiYzMwZjQ2ZDIzNWNiYmI3ODAxZGEzYmM0OWVkOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:77e4dfaff1927260647da9bbd63eb9b10d262fb8a2a16b60c0cbcce7cf0e105f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjMTM3YzkyNDk0MTg5MGYzZDA5NjY4ODNlNGY0YTVhYmMyYTg5YTUzYjJiNDcyYzY0MjE0MWE4Y2ZjZTkyMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhNjZhNjE2Yjg4OGQ0NWEzNzdkNDNkNDM0MDNkNTBmZTRiYzMwZjQ2ZDIzNWNiYmI3ODAxZGEzYmM0OWVkOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -320,11 +320,11 @@
     },
     {
       "id": "claim_03f6526d00654c229dcb6e54aeecfdec",
-      "statement": "classifyPath passes the home page, own routes (including the member account routes with any subpath), indexes, generated files, existing public files and trailing-slash paths, asks about /<slug> and /<slug>/og with a valid unreserved slug, and marks everything else missing; the proxy rewrites missing paths, and slugs /slug-conocido says are unknown, to /no-existe, and passes the request on when the lookup fails or times out after two seconds.",
+      "statement": "classifyPath passes the home page, own routes (including the member account routes, /guardadas and /planificador with any subpath), indexes (including /sin-conexion), generated files, existing public files and trailing-slash paths, asks about /<slug> and /<slug>/og with a valid unreserved slug, and marks everything else missing; the proxy rewrites missing paths, and slugs /slug-conocido says are unknown, to /no-existe, and passes the request on when the lookup fails or times out after two seconds.",
       "evidence": [
         {
-          "resource": "repo://src/lib/redirects/known-slugs.ts#L95-L150",
-          "version": "repo-lines-v1:sha256:b6169c487ad85bee798b5b5fc5009226284e545d58e3b32a0adc1cdbd800c787:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MjA0MTE3ZmY1MDZjMTQyYjVlMWVmNmZiNzBkMzU0ODMyY2M0ZGQ3NDI2NzQ0NGU4Yzg1NWQ0ZDBjZjdlNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2YTZmOTBiN2ViMjk3Yzc1MzE1ZDk1ZDFiODQ2MjU2ODJlNmYyMmI2MTc3ZDExNGU4NzZmYzA1MGQwNjg1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/redirects/known-slugs.ts#L95-L154",
+          "version": "repo-lines-v1:sha256:90e8acf9283546628b90853742a1328f7d03b1b6da92aca3cdd9b8bfb0113cbf:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MjA0MTE3ZmY1MDZjMTQyYjVlMWVmNmZiNzBkMzU0ODMyY2M0ZGQ3NDI2NzQ0NGU4Yzg1NWQ0ZDBjZjdlNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2YTZmOTBiN2ViMjk3Yzc1MzE1ZDk1ZDFiODQ2MjU2ODJlNmYyMmI2MTc3ZDExNGU4NzZmYzA1MGQwNjg1ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/proxy.ts#L148-L185",
@@ -583,10 +583,36 @@
           "version": "repo-lines-v1:sha256:360348456273feaf8653f836370b1755c0b47401ef80131323ad6de7e2657079:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2IxZDVhZWRkNzMwNmQ0MzkxNzViNTY3YThmYzRmOTNmY2M5NjU1NGFlMGY5NWQ2YTE5ZWQ0NDQ4MjJlZTJkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdiOGMxMDg1Zjk1YTFhZmFiZTVkMTUyYWQ1OGRiOWRjMjYzMzZjMTIxOGUyYjg0MGFlN2FkODI2YTBkNTc0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTU1ZmRjZGU0YTllMzI4Y2YyMzE4NmQ5MDkwZmFmYjlkZWNjZDRjM2QyNGUzOGUxNDk4ODA2NTYxMDhiNjdmZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmQzMTJiNzYzYmU4ZTJkZmU2YmJjODk4YzM5Y2JhYzgwYWIxOWMwMjQxMWNhMzFlYjAxNTY5NzcyZGRiOGJjOSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_f1c7df823ee248cb995830feaa8bd8df",
+      "statement": "/premium and /sin-conexion are ISR optional catch-all pages with a one-day revalidate and no static params that never read the session, while /compacto/<slug>, /guardadas and /planificador are force-dynamic, noindex pages that read the session and answer 404 while member accounts are off.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/compacto/layout.tsx#L8-L15",
+          "version": "repo-lines-v1:sha256:5df04b9e0faf85e3f67797cef95b4e488a6a72b950de612175543f1a14941d98:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODJmZjBhMGVkYmMyYzIyY2RmMjFkY2RlNjgzYTM5ODU0NzQ3ODFiNWFlODljYjkxMjIwNzg2NDliMTdlNzYxYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDZmNWY3NTQwODUwMDU5Zjc2NjNlY2RmYTViMjU4YzZkNzQ4OTNmMjRmOWViMDY3M2RjMDU4MjM3ZGUwOTVjYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTJhZTkzYjQwZTdkMGU5NzA5NDgyOWM3N2JkZmU1MTM2NDMzNTFiYjk4MjE5YzYzMjkxYmFiZDIwZjI4Y2FmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTE5MTZhN2Y0MTY2MzU1Y2E2YzdlOTdlMmJhYzVlNTU0Mzg0ZjRhOTcyMjJlZDRiYjkyMjUyOGYyMjUyN2IxMCJ9"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/guardadas/page.tsx#L9-L18",
+          "version": "repo-lines-v1:sha256:f9cdeda65af8b5bcf5d335526cd9567987ff3bfc75b273375f4bf160cf167db0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjYzJlZjI3OGY2NGVlNzEyMjBjZjQ2MWM1MzkxN2I3ZDBiNDdiNzEyMTU3Mzk3MmE0NDRiNjgxNTgzNGZjZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNTNhZjE1ZTk2ZDM0M2M5NjQ0NTUzYjUxOTVmNzg5NDc0OWQ4NTYwNzkyZWRhZjBlNjdhNTVjZjRmODU1YjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5NDYyY2FjM2IyOGJjOTU0MDIzOTE2ZGFmMzdkNzIwNTE0N2Y3YjFhY2ZhZjQ1N2U4NTNmYTEyZWY2NTQ5MTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4MzljNDFhMGUzNTA3OGVlMTlhYmFiMDE1MzIyNTEyNjBmODM0YjQ2Mjg2ZTI3NzFjM2M2Mzg3ZWEwYjE2NGIifQ"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/planificador/page.tsx#L26-L35",
+          "version": "repo-lines-v1:sha256:154fa7da66592ff4611d456c4fb2b96b11a7d6af0abaccbc5099c0caac785df1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZDZjYWM3MzI0Y2ZiYjFhNjY1Nzg5OWQ5OThjYTcwNjRlN2YzZjhjMGRlYmJkMmUzY2Q3NDY1ZDRkMDcwN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNTNhZjE1ZTk2ZDM0M2M5NjQ0NTUzYjUxOTVmNzg5NDc0OWQ4NTYwNzkyZWRhZjBlNjdhNTVjZjRmODU1YjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmYTYwMDcwZGE5YzY5NWY4Mzg2MmFmZmM3MTYwNDE0M2E1YmEzMDY4Nzk1ZmJhNGUzZTVlOTU4YTMzM2I5MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5NjliZDJiYjYwNWIyNzY4YzgzZjgxNGJjYjgwMzRjZTUxNTVmZmE2ZDhkZjFiNzRlOGM5MzZjOTU3MjRlMzgifQ"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx#L9-L15",
+          "version": "repo-lines-v1:sha256:eca89fc8f8ab82943cdb7a71af7249cd0ea402c0f2ca6b7d889b654fdc138eb9:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzhmNDU4MDkzZDYzOTBjNTFkNTExYThjZWM4NmNiN2MyOGYxNjI4NTc3ZTE3MjZhNTdkOTUzYjcwZWUwMWM2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUyZGYzYjE2Mzc3ZWMxOTYxZjE2ZmFlZmYzMmI3YmRmMzQwY2VmOWQ1ODQ5MjQxMjEzZDc0ZjQ1ZmRjZjAxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDVlYjMzYTc2M2ZlYWY1ZjY5OGVlNDM4ZmVkYzI1YmJmNTdlNDA2YTY1OTZlYmU3NGMyNmZjOWQzNTYwMTRmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGNkM2U1YjdmMGRjYmQyMWFlZDU4NjUwOWVjZDEzOWYwOWQ0MDM0Y2Q4MTQxMGE1OGViZWJiZTI4NDg2NTY4MSJ9"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/sin-conexion/%5B%5B...ruta%5D%5D/page.tsx#L9-L21",
+          "version": "repo-lines-v1:sha256:1235f10773c9b466e2c94c9a3e0c9a7dd54dc215ecfcab44ab2b3381cdc52f2a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlMDNhZjBiODE0NDgzYmQ2ZjQwMzM1YjdjNmE2YjQyYzgzN2FkMDgzNWMwODM2NDIyODQzMzM2NmYyOGViYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNTNhZjE1ZTk2ZDM0M2M5NjQ0NTUzYjUxOTVmNzg5NDc0OWQ4NTYwNzkyZWRhZjBlNjdhNTVjZjRmODU1YjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmMmU0MmRjYjliZDliYzZjOTU3ZjJkZjkxMDFiMTljMjQwMzg0NzhkMzJkZTA2ZmEyZDc0NTY2ZDkwMmE3YTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyOGIyNWYyNjA4OTY5OTk2MmQ4NTk1ZGZlZjQxNTZhNDNjODMyZjQ5YmY2MzA1NDY4YTE2Zjg3ZTM1M2M4NTgifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-15T11:00:29.735Z"
+    "at": "2026-12-18T11:00:27.605Z"
   }
 }

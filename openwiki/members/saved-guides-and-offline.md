@@ -1,0 +1,135 @@
+---
+type: concept
+title: Saved guides and offline copies
+description: Premium saved guides stored in member_saved_guide and served by /api/guardadas, the «Guardar» button in the quest header, the /guardadas page, offline copies written by the page into Cache Storage and read by public/sw.js, the /sin-conexion fallback, and the update alert when Torre changes a saved guide.
+tags: [members, premium, offline, service-worker, saved-guides]
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-18T11:00:27.605Z
+sources:
+  - id: openwiki-source-d9a126c7b65e7504a3f0c163
+    resource: repo://public/sw.js
+  - id: openwiki-source-3e67b04d3a6ac1003e1141d4
+    resource: repo://src/app/(frontend)/api/guardadas/route.ts
+  - id: openwiki-source-6522b339d59b67e30f8ff8c0
+    resource: repo://src/app/(frontend)/guardadas/page.tsx
+  - id: openwiki-source-c8b5f64889dc78057a8be334
+    resource: repo://src/app/(frontend)/sin-conexion/%5B%5B...ruta%5D%5D/page.tsx
+  - id: openwiki-source-b5ebd1b0d78d15bedec5d16c
+    resource: repo://src/collections/content-date.ts
+  - id: openwiki-source-7a2723ea85824e431ff5eb54
+    resource: repo://src/collections/QuestGuides.ts
+  - id: openwiki-source-231761ea7db75e92c98c9a96
+    resource: repo://src/components/game/QuestHeader.tsx
+  - id: openwiki-source-f750ecb17946912ddcd9d195
+    resource: repo://src/components/offline/OfflineFallback.tsx
+  - id: openwiki-source-5a91bbec1ec70128e8dbe2d2
+    resource: repo://src/components/offline/SavedGuidesIsland.tsx
+  - id: openwiki-source-9a608cf639b846c37db997f3
+    resource: repo://src/components/offline/SaveGuide.tsx
+  - id: openwiki-source-0ebfb54fe4d367f0fc663c82
+    resource: repo://src/components/site/AccountButton.tsx
+  - id: openwiki-source-355927ee171fe71b0786ac63
+    resource: repo://src/lib/content-date/rule.ts
+  - id: openwiki-source-56ac242ff1755ba25d783405
+    resource: repo://src/lib/members/account-data.ts
+  - id: openwiki-source-0d30456024aefaadb609beee
+    resource: repo://src/lib/members/schema.ts
+  - id: openwiki-source-abf537ba5ff6fb79d02d7bf0
+    resource: repo://src/lib/offline/assets.ts
+  - id: openwiki-source-19eaf0bffc6b399d8589b45d
+    resource: repo://src/lib/offline/copies.ts
+  - id: openwiki-source-9bcac5cf8801379fd6bf9af7
+    resource: repo://src/lib/offline/device.ts
+  - id: openwiki-source-e3e03a0a0a22273724617ae1
+    resource: repo://src/lib/offline/start.ts
+  - id: openwiki-source-d9297beca8a444a354de3bd2
+    resource: repo://src/lib/offline/sync.ts
+  - id: openwiki-source-067e2d5f7c0d13d1c4bd0acb
+    resource: repo://src/lib/saved-guides/http.ts
+  - id: openwiki-source-8e3281e24ef5c9bb646bbcf3
+    resource: repo://src/lib/saved-guides/store.ts
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+---
+
+# Saved guides and offline copies
+
+A Premium member can save quest guides to their account (PREM-14). Each device then keeps an offline copy of every saved guide, so the guide opens without a network. When Torre changes a saved guide after the member last opened it, the account menu, the list and the guide itself say so (PREM-13). Everything here runs only for signed-in members: public guide pages stay ISR and never read the session (see [Premium entitlements and billing](premium-and-billing.md#the-isr-guard)).
+
+```
+quest header slot ──► SaveGuide (portal) ──► PUT/DELETE /api/guardadas/[id] ──► member_saved_guide
+                                                   │
+AccountButton ──► startOffline ──► GET /api/guardadas ──► syncDevice
+                                                   │        └─► saveCopy: fetch page (no cookies) ─► Cache Storage
+                                                   ▼
+                      navigation without network ──► public/sw.js ──► saved copy, or /sin-conexion
+```
+
+## The account list
+
+`member_saved_guide` holds one row per member and guide: `guide_id` (the `quest_guides` id, without a foreign key to Payload's table), `saved_at` and `seen_at`, the last time the member opened it. The primary key is `(member_id, guide_id)`, an index on `(member_id, saved_at)` serves the list, and rows are deleted with their member. `src/lib/saved-guides/store.ts` lists them newest first, saves a guide once without changing its date on a repeat, caps a member at 200 guides (`SAVED_GUIDES_MAX`), and removes or marks a guide seen as no-ops when the row is missing. The data export includes the saved guides with both dates (see [Member screens](member-screens.md)).
+
+`src/lib/saved-guides/http.ts` holds the handlers; the routes only wire them. Every response is `private, no-store`, and checks run from cheapest to most expensive:
+
+| Route | Checks and answers |
+| --- | --- |
+| `GET /api/guardadas` | Accounts on (404), session (401). Returns `{ plan, guides }`: only guides still published in Payload, newest first, each with slug, title, zone, level, `savedAt`, `updatedAt`, `updated` and `changeNote`. |
+| `PUT /api/guardadas/[id]` | Accounts on (404), same-site `Origin` (403), session (401), 60 changes per minute (429 with `Retry-After`), numeric id (404), Premium (403 `premium_required`), published guide (404 `unknown_guide`), cap (409 `saved_limit`). Answers 201 the first time and 200 when already saved. |
+| `DELETE /api/guardadas/[id]` | Same checks up to the id; no Premium needed, so a lapsed member can still empty their list. Answers 204, also when repeated. |
+| `POST /api/guardadas/[id]/visto` | Same checks up to the id; sets `seen_at` to now and answers 204. |
+
+Saving is Premium; listing and removing are not, so the list stays in the account after Premium ends.
+
+## Update alerts
+
+`updated` is true only for a Premium viewer when the guide's `contentUpdatedAt` is later than the row's `seen_at`; `changeNote` is sent only with `updated`. `contentUpdatedAt` moves only when someone in the panel publishes a change to what the page shows, never on script writes (see [Guide authoring](../cms/guide-authoring.md)). Torre can explain the change in the guide's «Qué cambió» field (`changeNote`, localized, up to 200 characters, in the sidebar). Writing the note alone is not a content change, and when a later publication moves the content date while the note arrives unchanged, the note is cleared, because it belonged to an earlier update.
+
+The alert shows in three places:
+
+- **Account menu**: `AccountButton` listens to the offline snapshot and shows a dot on its button and next to «Guías guardadas» when any saved guide is `updated` (see [Site shell and search](../frontend/site-shell-and-search.md)).
+- **`/guardadas`**: updated guides come first with an «Actualizada» tag.
+- **The guide**: below the Save button, «Torre actualizó esta guía el …, después de tu última visita» with the note if Torre wrote one. Seeing it posts `/visto` and asks for a new sync so the dot turns off; the note stays until the member leaves the page.
+
+## The Save button
+
+The ISR quest header only renders an empty slot, `[data-save-guide]` with the guide id (see [Quest guide page](../frontend/guide-page.md)). `AccountButton`, which exists only with a session, imports `SaveGuidePortal` in its own chunk and renders it into that slot with a portal, so visitors never download it.
+
+- With Premium (from the latest `/api/guardadas` answer, which can be newer than `/api/me`), the button toggles «Guardar» / «Guardada» through the API, shows a spinner while the copy downloads and «Lista sin conexión en este dispositivo» once this device has it. Toasts report saved, saved online only (no offline support or the device switch is off), the 200 cap, or failure. It renders nothing until the list arrives, so the label never flips.
+- Free or lapsed, the same button opens a small popover with the Premium lock and «Ver Premium»; a click outside or Escape closes it.
+
+## /guardadas
+
+`/guardadas` is force-dynamic, not indexed, and 404 with accounts off (`requireMember`). With Premium it renders `SavedGuidesIsland`, which reads the snapshot published by the offline module instead of fetching on its own: the «Sin conexión en este dispositivo» switch (replaced by an explanation where the browser cannot keep copies), and the account list with each copy's state and a remove button. Free shows the Premium lock as a slot; lapsed adds a warning that the list is kept.
+
+## Offline copies on the device
+
+`src/lib/offline/start.ts` runs in the browser, started by `AccountButton` when the member has Premium or the device still holds offline state. It re-syncs when the network returns, when the tab becomes visible after 30 minutes, and on `ta-web:offline-sync` (save, remove, the switch). Only one tab syncs at a time through the `ta-web:offline-sync` Web Lock, and a request during a run queues one more run. Each step publishes a snapshot on `ta-web:offline-changed` for the button, the menu and the list.
+
+`syncDevice` (`src/lib/offline/sync.ts`):
+
+1. Without Premium it deletes everything on the device: both caches, the service worker registration and the `ta-web:offline` state. It does not even fetch the list.
+2. With Premium it does nothing while the device switch is off or the browser is offline. Otherwise it registers `/sw.js` (scope `/`, `updateViaCache: 'none'`), refreshes the copy of `/sin-conexion` and of each saved guide that is missing, whose slug changed, or that is older than 6 hours (`REFRESH_MS`), and then prunes pages and assets no saved guide uses.
+3. After each download it checks the device still wants copies: another tab may have turned the switch off or signed out meanwhile, and then it clears what it just wrote.
+
+A failed guide keeps its previous copy and is retried on the next sync; a failed fallback page does not stop the guides. `ta-web:offline` records whether the switch is on and, per guide id (the slug can change), the slug, title, time and asset URLs of its copy.
+
+`saveCopy` (`src/lib/offline/copies.ts`) fetches the public page with `credentials: 'omit'`, so a copy never contains account data, and fails without storing anything unless the answer is HTML. It reads the HTML and stylesheets with regular expressions (`src/lib/offline/assets.ts`): from the site it keeps scripts, styles, fonts and images, plus the fonts and backgrounds a stylesheet references; from other origins only images (Media), never a third-party script. Up to four files download at a time. Images from other origins are requested with CORS, falling back to an opaque response, and an opaque copy is replaced once CORS works. A file that fails or exceeds the quota is skipped. Guide copies get an «Sin conexión» strip as the first child of `<body>`, which React 19 leaves in place when hydrating. Pages go to `ta-offline-pages-v1` and files to `ta-offline-assets-v1`, the names `public/sw.js` also uses.
+
+## The service worker
+
+`public/sw.js` only reads the caches; it never writes one or changes a response that arrived. It skips non-GET requests and never handles `/api`, `/cuenta`, `/entrar` or `/admin`.
+
+- **Navigations** go to the network first. Without a saved copy, a network failure serves the cached `/sin-conexion`. With a copy, a network failure, a 5xx answer, or no answer within 6 seconds serves the copy, so a weak signal does not leave a blank page.
+- **Own scripts, styles, fonts and images, and other-origin images** go to the network; on failure the cached file, and for an image any cached size of the same Media file (`<name>-<width>x<height>.<ext>`).
+
+Signing out (`forgetThisDevice` from `AccountButton`), turning the switch off and losing Premium all delete the copies and unregister the worker.
+
+## /sin-conexion
+
+The fallback page is ISR with a daily revalidate like the indexes, not indexed, and holds no one's data. Its `OfflineFallback` island lists the guide copies recorded in this device's `ta-web:offline` state, sorted by title, because without a network there is no account to ask. Its own copy is stored without the offline strip, since the page already says it.
+
+## Tests
+
+- Unit: `offline-assets`, `offline-copies`, `offline-sw`, `offline-sync`, `saved-guides-ui`, `saved-guides-page`, `content-date`.
+- Integration, against Postgres: `member-saved-guides`, `content-date`.
+- E2E: `cuentas-guardadas`.

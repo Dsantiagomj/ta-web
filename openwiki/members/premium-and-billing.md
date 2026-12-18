@@ -4,10 +4,26 @@ title: Premium entitlements and billing
 description: How the site decides whether a member is Premium from member_entitlement rows, how administrators grant and revoke beta Premium from the panel, why getViewer never reaches ISR pages, and the provider-neutral billing adapter for Polar or Paddle that BILLING_PROVIDER selects.
 tags: [members, premium, entitlements, billing, polar, paddle, admin]
 sources:
+  - id: openwiki-source-f6f8150bc9f7d5fc013cfd0d
+    resource: repo://src/app/(frontend)/cuenta/(pestanas)/suscripcion/page.tsx
+  - id: openwiki-source-b001e9a5e7c3624fe7a5f94c
+    resource: repo://src/app/(frontend)/entrar/page.tsx
+  - id: openwiki-source-8d77221a74d4c947e2508af0
+    resource: repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx
+  - id: openwiki-source-90182fdeabeb5c115ecbd1e9
+    resource: repo://src/app/sitemap.ts
   - id: openwiki-source-003d0ad6953797a2a52dad58
     resource: repo://src/components/admin/members/actions.ts
   - id: openwiki-source-14fe6c265924f898b78b553d
     resource: repo://src/components/admin/members/MembersView.tsx
+  - id: openwiki-source-481d464f7eef8aafdc744a0f
+    resource: repo://src/components/members/entrar/entrar-server.ts
+  - id: openwiki-source-03acd8a9d80ce2ada0dacc79
+    resource: repo://src/components/members/premium/PremiumLock.tsx
+  - id: openwiki-source-d93ff663569ecbe6cd53bbf8
+    resource: repo://src/components/members/suscripcion/PlanCard.tsx
+  - id: openwiki-source-a7f9524df4d6d73cb0557551
+    resource: repo://src/components/premium/PremiumPage.tsx
   - id: openwiki-source-ce06b3adea727a7dc4cf5244
     resource: repo://src/lib/billing/http.ts
   - id: openwiki-source-23204164139c82e1f4dd2623
@@ -18,22 +34,30 @@ sources:
     resource: repo://src/lib/billing/polar.ts
   - id: openwiki-source-e32f1bead5cefe1174444499
     resource: repo://src/lib/billing/types.ts
+  - id: openwiki-source-061aa56473c897f733632192
+    resource: repo://src/lib/members/auth.ts
+  - id: openwiki-source-b48a37aa7bc3db2b169d55d1
+    resource: repo://src/lib/members/closed-sessions.ts
   - id: openwiki-source-43b0afc2c0b55cf32778aa1a
     resource: repo://src/lib/members/entitlements.ts
   - id: openwiki-source-b6a9a06fb0255bcec12f7a27
     resource: repo://src/lib/members/grants.ts
   - id: openwiki-source-0d30456024aefaadb609beee
     resource: repo://src/lib/members/schema.ts
+  - id: openwiki-source-74f660aa202d66dce680d99a
+    resource: repo://src/lib/members/session-limit-config.ts
+  - id: openwiki-source-f2bc8416179f915f92701fb0
+    resource: repo://src/lib/members/session-limit.ts
   - id: openwiki-source-b79f869191b3d0278e65cae1
     resource: repo://src/lib/members/viewer.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-0f56d070a52aeec9d627f3ad
     resource: repo://tests/unit/member-viewer-isr.test.ts
-generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Premium entitlements and billing
@@ -60,6 +84,25 @@ Each row is one grant or one subscription: `source` (`manual`, `polar`, `paddle`
 ### The ISR guard
 
 Public pages are cached once for everyone (see [Request pipeline](../architecture/request-pipeline.md)), so they must never depend on the session. The unit test `member-viewer-isr` walks the local import graph of every `page`, `route` and `layout` under `src/app/(frontend)` and fails if one reaches `lib/members/viewer`, `lib/members/auth` or `lib/members/entitlements`. Modules that export `dynamic = 'force-dynamic'` are exempt; layouts always count because they wrap ISR pages. The walk stops at `payload.config` and `lib/members/schema`, which register the tables without deciding anything.
+
+## What a member sees
+
+Premium surfaces never say how Premium was obtained or how to pay: there is no checkout yet, so every call to action points to `/premium`.
+
+- **`PremiumLock` and `PlanTag`** (`src/components/members/premium/PremiumLock.tsx`) are stateless and render on server or client. The lock is a sentence naming what is locked, a lock icon in the Premium colour and a «Ver Premium» link to `/premium`, never the colour alone. The `inline` variant sits next to the locked control; the `slot` variant is a dashed card where the Premium action would go, with «Ver Premium» as a secondary button. `PlanTag` names the plan from `/api/me` in words: «Premium» in the Premium tone, «Cuenta gratis» and «Premium terminado» neutral.
+- **`/premium`** (`src/app/(frontend)/premium/[[...ruta]]/page.tsx`) is one page for everyone: ISR with `revalidate = 86400`, never reading the session or entitlements, so there is no «already Premium» variant. It gets the Discord link from the site settings and the free device count from `freeSessionLimit`. `PremiumPage` shows a «Muy pronto» block with a Discord button, a Free vs Premium comparison table (characters, devices at once, ads, then one row per Premium tool), what Premium includes, a note on the free device limit, what stays free, and an FAQ that says extra characters are kept read-only after Premium ends. The sitemap adds `/premium` explicitly because no panel document backs it.
+- **«Suscripción»** (`/cuenta/suscripcion`, force-dynamic) renders `PlanCard` from `account.plan` and the configured device limit. Free shows 1 character, the device limit and ads, with a «Ver Premium» primary button; Premium shows any number of characters, all devices and no ads, with an «Activo» tag; lapsed shows that extra characters can be seen but not edited, the device limit and «Volver a Premium». The card shows no end date, because the account does not store one for the member yet.
+- **Themes**: Bonta, Brâkmar and Ocre are Premium-only; see [Theme and mode](../frontend/theme-and-mode.md#premium-themes-and-the-hint).
+
+## Device limit on free accounts
+
+A free account keeps a limited number of sessions open (SESS-1). `freeSessionLimit(env)` reads `MEMBERS_FREE_SESSIONS`, a whole number from 1 up, and falls back to 2 for anything else; it touches no database, so the session hook, `/premium`, «Suscripción» and the privacy screen all read the same number.
+
+After Better Auth creates a session, the `session.create.after` hook in `auth.ts` calls `trimFreeSessions`. A member with Premium (by `isPremium` over their rows) is left alone. Otherwise, inside a transaction holding a per-member advisory lock, it keeps the `limit` newest live sessions (newest first; on a tie, the one just opened) and deletes the rest, expired ones included. Signing in always wins: the oldest device is signed out, the new sign-in is never refused. The lock stops two simultaneous sign-ins from deleting each other's session and leaving the member with none. The 5-minute cookie cache can keep a closed session usable for up to 5 minutes.
+
+The sessions it closes while still live are recorded in `member_closed_session` by `recordClosedSessions` (`src/lib/members/closed-sessions.ts`): only a SHA-256 of the token, the member, reason `device-limit` and the time, so the table cannot open any session. Each write also forgets that member's records older than 30 days (`CLOSED_SESSION_KEEP_MS`, the session lifetime, when the cookie expires too). The write runs in a savepoint and failures go to Sentry: losing the record loses only the notice, never the limit.
+
+On `/entrar` without a valid session, `closedByDeviceLimit` reads the session token left in the browser's cookie (`__Secure-ta-session` or `ta-session`, signature not checked), looks up its hash with `closedSessionReason`, and shows the «closed» notice when the reason is `device-limit`. No cookie means no query; a database error logs only the error name and the page shows no notice.
 
 ## Manual grants from the panel
 
@@ -94,5 +137,5 @@ The adapter offers `createCheckout` (member id plus a product or price id from c
 
 ## Tests
 
-- Unit: `member-entitlements`, `member-viewer-isr`, `member-grants-actions`, `member-grants-config`, `member-grants-view`, `billing-config`, `billing-polar`, `billing-paddle`.
-- Integration, against Postgres: `member-grants`, `member-viewer`.
+- Unit: `member-entitlements`, `member-viewer-isr`, `member-grants-actions`, `member-grants-config`, `member-grants-view`, `billing-config`, `billing-polar`, `billing-paddle`, `premium-lock`, `premium-page`, `plan-card`, `account-tabs-premium`, `session-limit-config`, `member-session-limit`, `member-closed-sessions`.
+- Integration, against Postgres: `member-grants`, `member-viewer`, `member-session-limit`, `member-session-limit-failure`, `member-closed-session-failure`.

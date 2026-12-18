@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:85c572d4f40d334f00a460a76eae92b71fffb1c7dbf3fb90f107f709bbfab989",
+  "claims": [
+    {
+      "id": "claim_f87b7eee4907483298300f02fde004f6",
+      "statement": "GET /api/equipo answers private, no-store and checks accounts on, session, the rate limit shared with /api/progress, current Premium (403 premium_required) and a q list of 1 to 200 distinct quest ids (400 bad_request).",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/api/equipo/route.ts#L1-L8",
+          "version": "repo-lines-v1:sha256:0c7372de10aa2ba2722c867d802bb7ba3d4658faf17d1fe5c6e3697802295cb7:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGM5NjRmNTAwZDNmN2YwZGQ3ZDUyNDdlZGRkNmEwMWIzYTIwMDgyY2NkMTZkOTZmOWNmNjg2Y2YwNzNiOWExZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDdmN2Q5ZjE2OGY4MTU3MGNhZjcxNWQ3OWM3ZDc4YzI4N2I2NDQyYmQ4ZTkwNjdiOTY4NTQ1YWY5NDVmNWE5ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/members/team-http.ts#L1-L46",
+          "version": "repo-lines-v1:sha256:1c3fca321df10055d955c8a50a3b582987cf3c43ddc172ff7e02fb6fce315dae:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4YWJiMjFkNjZjZDc2OWI1NjdmZjUwM2U5OTE5MGMwZjYwNzUxZmZmZWJmOGY3OWMyMTE1MDEyOTk2YWRhODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/team-progress.ts#L11-L28",
+          "version": "repo-lines-v1:sha256:e5b207c0909dc70f9aeae3ca3285b178e3adbdca4f2f8a1d1fbca9813672fba6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NDRiZjk2NjUzMTdhMzQ5MTk2OTU5MTkwM2YzNjI2NmIxYWE4MzVmYmI3NzJhODA3YThmMWNjYTRlODY1YjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiMTg1OWMzNjU5MDNlZTk0M2M1MzhiNDJhMDNmYzk1YzQxY2NkY2NjMTllODA4YjBlMmIxMWY0NDIzM2FjMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwOTgxOWIzNWNjY2M1ZmJmZTQ1OTU1YTcwZWQ1ZmIxY2NkNTJjODJiM2Q1ZDdlNjVlYTFlOTBiNzdhMzYwOTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f83c98d735394e6286316ea1f2737e76",
+      "statement": "readTeamProgress returns every character of the member, default first then by creation, with the requested quests done, reading all characters' progress in one query and counting a non-tombstone quest row whose value is o done.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/team-progress.ts#L30-L78",
+          "version": "repo-lines-v1:sha256:f0a81560b6a331dc50861960d781487af895f2c7520b16ea0901b766483e48bb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmMzkwN2I5OWI4ZjliMzliODlhN2QwOWFkMWI2NzAwMGQ2OTU1MjE3MDA1ZjUxODIwMjU4MzE4YWY5MmE2ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyYjJmZDE3ZTQ3Y2ViZjZmZGVlODJmZDlkMzk4NjIwMGJjYmVkNWYzZjFhODVjMmRhYTc4YmEzMWVhYjRhZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_825140c978ec413ebf061858738292aa",
+      "statement": "Marks for another character are written through POST /api/progress with that character's profile, which enforces canWriteProfile; there is no separate team write endpoint.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/team-island.ts#L84-L113",
+          "version": "repo-lines-v1:sha256:3daf686b05708033989f33c4a8a63456107f1a2d896220a6562376cffcd5d446:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlM2M0ZmZjODc5ZTc2YzViZTZkZjIwZWMwZjhiMGExN2EzNjE4NzZkMGZmZGJhYjE5ZTU4YjIwNTA1MzBmYzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyM2JkZjU2MGMyM2Q4YjZjYjYzYWNlZjY0MWQyZGY4YmJjYzhiZTk2Nzk5ZmFjNDQ5NTMxN2VkZjA1Mzk4M2MifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/team-progress.ts#L1-L3",
+          "version": "repo-lines-v1:sha256:8eb1caaf1dba202043041d857acf0f7d98c90dcae40d2e3949e126d8382b2464:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzIyYmIzNjljNzJkNmY5NTMxZDNlNzdlNzhiMDc5YjI4ZjAwOGJhNWFmNWMwMGQwYmNmODY3YTM4OTc3N2RkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmQxYTY0NjliMDhhNTk0ZDgzODAwNmFlYTFkYzY1OTAwZDVlNTU3OTQzZWNiNzBkNDVjNTEzN2FiOTgzOWU5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjNmMDE4MWVhMmM3ZTM5NTEwYTEyYzdlNTI5MWI1N2Y3NDViN2FhMTZmY2I2YTAzZWY3YjFhNzQ2MGExODAwYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_63fe718dc4a443fc96bce6002c1e7822",
+      "statement": "AccountButton imports the team island only for a Premium session, and the island draws nothing with fewer than two characters.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/team-island.ts#L1-L15",
+          "version": "repo-lines-v1:sha256:807ef67d3ead59182d48bd705034bfc2ce47ba171bc53907c114619d89a71b4d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMGQ3NDY2NTlhNmMzMTE3OTNjOWVhOTg1MjYwMGNmMmUzNmUyOTA1NjU1MGIyZDRjNzY0NzU4YzI3NTRjMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiMmM2MDVjYmUwMjNlODFjMmU4YjllNzk5MTY2OGI4ZjBiMTk3ZmIzZmE3OTA2YmIyOWQ1MjRkMGIwMjEyNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzMDkyODE5MGI1MTk0ZjM4MWE1MTM5M2UxMWMzZGNmODM0MWUzNWEyMDdkMjVkMDg4NDg0NTc0ZWRlZjEwNDUifQ"
+        },
+        {
+          "resource": "repo://src/components/game/team-island.ts#L604-L611",
+          "version": "repo-lines-v1:sha256:34fa4b0253ec614b8bfa35ba6669dd1e23c543de37d6171bdebcd7ecbb8d09fa:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2MzZGE3Y2Y4Y2M3NTgxMmI1MTk1YzY0Y2VjZThmN2Y2YmI4MjA2NjNkYzQ1MTlmODVjZDVmNmRkOGZhZjcwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmZkMTc0MDlmYjM5NjEzYTc5ZTU4NjJmMDQ1MjY2NjUxOTA3MTM3NWYxZTM0ZTQ1ZDYxYzQ4MGE0Njk3MTFiOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDYwZDI1YmE0MDU3MTNlNWRhYjNhYjc5ZjdkYTdmMjlhNzllOWZkYTVlMzQ0YmMyZDEyMWQ1YzhjMGUwNjNmZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjcwNjMyY2JjMjNlOTdlNTRhN2Y4YjBmODY1YTQ4NWUzZWI2YzA2Y2UxNzBhZTdlY2U1NDA3MGMyMmVlM2IxNSJ9"
+        },
+        {
+          "resource": "repo://src/components/site/AccountButton.tsx#L293-L304",
+          "version": "repo-lines-v1:sha256:b5d66fa2578787044025c226e4ee343b8ac2432033a277bbff9a05f00c0c9cf3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3ZDgyYjg3YzgzNzU5YzUyOWUwMGZiNDhlYzc2M2JkMGUyZTQyOTU5MDY4MzFmM2VkZTczYjViMTdiMjdiMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4Mzg2ZDM2OWI4NWZhMWQ2ZTM3NTA3YjVkYjliNTdjOTgyNDRjNzZlMjZlZDU5MzQxYTNiMWZlNjliNmNkMzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5NWIxZGUxYmNmYjllNGFkNmRlNTBmNmZjOGRjNTZjOGRkY2YzZDJjODA5YzU0ODA4OGFlNGIwZjQwMGY2OWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZGVmZDdkM2NmMmE4MTQ0NDVkMzM2YjdlMzk1MmNhYWJhM2E2MmI1MDBmZjcyYTk0YzRmZGI5Y2I3Y2JjMjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c84a65567a824f159ff7279861f99692",
+      "statement": "The team island adds a per-character row under the quest guide's done control, and on achievement and Dofus quest lists a per-character summary, a filter and per-row faces that open a menu to mark per character or for everyone.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/team-island.ts#L1-L48",
+          "version": "repo-lines-v1:sha256:ee7aca4ab832ee796dcb0ab7d0aaeab78c366b1d60312fb21eecdee788202c3e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMGQ3NDY2NTlhNmMzMTE3OTNjOWVhOTg1MjYwMGNmMmUzNmUyOTA1NjU1MGIyZDRjNzY0NzU4YzI3NTRjMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyNGZhM2I5OTFmODA1MjM3NmE0ZTI1NDA0MzE2YTA4YTdmNzAyZGQ1ZWYyZjA2YjA0ZTE0YzE4YzVjODIzYjkifQ"
+        },
+        {
+          "resource": "repo://src/components/game/team-strings.ts#L1-L38",
+          "version": "repo-lines-v1:sha256:f5f772fb8dc2646c8e5c60bcb9e1d47afb42a431a9ddd942d0e52b88a839f84a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1NjdmMTA5YjEzODMwMWM3YmIzNjBlNTQxY2JjZmFhNmY3MjkyYmY4NmM5MGY3N2EyNmQxNzc4N2QyMmNlMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_89162941fac2448aaadfee91b8b6886c",
+      "statement": "The island loads the page's quests from /api/equipo in chunks of 200, removes its marks if the load fails, and reloads when the page or the active character changes, repainting on progress writes and storage events.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/team-island.ts#L115-L143",
+          "version": "repo-lines-v1:sha256:efea37d95d16c99aa3ff7c53f42ea8c7690031e85101d0cdb07d3749ef1bfe80:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1OTJlZmJlMmFiNjAxOWMyMGFjNjE2MzgzN2UzZTAzNTBjNDBlMGM0YmFiMjA2YTgxNDI4NGQyM2FlMzcyMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjNGEyOTcxODMyOTU0MmUyMGIzMGNiMzcxZjkxMjhiYTg2MDg3Mzg3ZTljNmViNmQ4NjJlMTQ2ZTg4OTE3ZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmZDUxNzVhNmFlYjhkMDIwMzViNGQ1ZDRiMWQ5NjkyNDJjMDgzY2FjZGUzOTZjNjgxZmNmOTg1NGI5MzU4YWEifQ"
+        },
+        {
+          "resource": "repo://src/components/game/team-island.ts#L604-L689",
+          "version": "repo-lines-v1:sha256:d6dd6c64fe871c6bbc55663143db9055609f04fbd99c9045f097e400b9f066cc:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjM2RhN2NmOGNjNzU4MTJiNTE5NWM2NGNlY2U4ZjdmNmJiODIwNjYzZGM0NTE5Zjg1Y2Q1ZjZkZDhmYWY3MGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2MGQyNWJhNDA1NzEzZTVkYWIzYWI3OWY3ZGE3ZjI5YTc5ZTlmZGE1ZTM0NGJjMmQxMjFkNWM4YzBlMDYzZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a87c6c7e8fd24d1db5f7893522c99dbf",
+      "statement": "Team changes are optimistic: each character gets its own POST, failed characters are reverted with a read-only or retry message, and success shows a five-second toast with an undo that sends the reverse change; a request counter discards loads that started before the change.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/team-island.ts#L215-L273",
+          "version": "repo-lines-v1:sha256:99916b79b4ffb08422976011d0c98d92397c807579bf45f5929cc3aeb14736c2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4OTNiMmFlODEzMzg3MTI2NTlkNmU1MDE3YmQ2M2IyNzk2NTUzNGRiODcyMjNiY2Y2YjY2Zjc1YTY1MDA3NjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4YTM0ZGI3YWVkYTNkNWZmMjIzMTI2ZDgxNDY1MjY4NDNhOTNmZjE0Mzc2NzA4NjdmODQ1ZTRlZjNmMDBhZTQifQ"
+        },
+        {
+          "resource": "repo://src/components/game/team-island.ts#L36-L37",
+          "version": "repo-lines-v1:sha256:00506b90b885c015de0828e46484cab0000cd15dcc9aaf424e15e074d7d7ece3:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2U0ODgwYTI4NTk1NjJkN2M4NzYzNTJiYjgzNmZjNmI4ZTQzNTVmNjRjNDg3NDU2MGNiNGUwZmIxOWViYTRhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmVjM2ZmNmI2MDBiZWY0ZWY2MWJhYzY4MTVhNzI5OGQ2NjhkYzdjMmRmOTAzY2YzNmI4YjcxMjAwYTVjMzA4NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTRhNDJiOTA1MTc2ZTg0N2VmNGU2OWY0MmZmNWZjYWI4YWVlNzUyZTQ0NjZlZmU5OWRmMWM2ZWRhY2E2MmY0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGE0NjU4NGMwZDYyODRiYThlMzlkYTRiMjY5MjMwN2VhZTE5YzM4MDBjNGNiMjdmMzUwMDljMjg0ZjVlMjAyOSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-18T11:00:27.605Z"
+  }
+}

@@ -32,6 +32,10 @@ sources:
     resource: repo://src/components/game/GuideBody.tsx
   - id: openwiki-source-9f8d7f132d35b6a713f94e20
     resource: repo://src/components/game/GuideRichText.tsx
+  - id: openwiki-source-0fefd458c48e12ce07e2db27
+    resource: repo://src/components/game/QuestFacts.tsx
+  - id: openwiki-source-0ebfb54fe4d367f0fc663c82
+    resource: repo://src/components/site/AccountButton.tsx
   - id: openwiki-source-5439148ebc92dee697c9d9aa
     resource: repo://src/lib/guides/cache.ts
   - id: openwiki-source-0794c35754e9ab1d3aaa60be
@@ -68,10 +72,10 @@ sources:
     resource: repo://tests/unit/revalidate-guides.test.ts
   - id: openwiki-source-8ee204bac961797c52d4814a
     resource: repo://tests/unit/shot-coordinates.test.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Public quest guide page
@@ -93,8 +97,8 @@ GET /vista-previa/<slug>          same SlugContent with previewSource (force-dyn
                  findGuideAchievement    its achievement page: breadcrumb, "Misión 2 de 3"
        ├─ guideBreadcrumb / questHeaderProps / guideContent / guideStart /
        │  nextQuestCard / guideSeo                       src/lib/guides/, src/lib/achievements/ (pure)
-       └─ Breadcrumb, QuestHeader, GuideBody, GuideSteps, NextQuestCard,
-          CommentsSection, PageEnhancements
+       └─ Breadcrumb, QuestHeader (view switch, save slot, done control), notes mount,
+          GuideBody, GuideSteps, NextQuestCard, CommentsSection, PageEnhancements
 ```
 
 ## Loading the guide
@@ -173,6 +177,16 @@ The "Pasos" side list and its current-step tracking were removed with the v5 sin
 ### Comments
 
 After the article, inside `<main>`, `QuestGuideView` renders `CommentsSection` (`src/components/game/comments/`) with the guide's Payload id. The page stays ISR: the section holds only the «Comentarios» heading, a sentence and an empty mount (`data-comments="<guide id>"`) whose minimum height keeps the page from moving when the comments arrive. `PageEnhancements` loads the comments island with `import()` when the reader gets near, and the island asks `/api/comentarios` for them. With member accounts off the section is not rendered at all (the API would answer 404); in the closed beta it is rendered `hidden`, and only a signed-in member's browser reveals it (see [Quest comments](../members/quest-comments.md) and [Design system components](design-system-components.md#the-client-island-pageenhancements)).
+
+### Member layers
+
+The guide HTML is the same for every visitor, so everything that depends on the member is an empty slot or a CSS-switched control in that HTML, filled by code that only a signed-in browser downloads. `SlugContent` exports `loadQuestGuide`, `QuestGuideView`, `questGuideHasShots` and `questGuideMeta` so `/compacto/<slug>` renders the same guide (see [Compact mode and the in-game overlay](compact-mode-and-overlay.md)).
+
+- **View switch.** With accounts on, `QuestHeader` gets `GuideViewSwitch` under the start line: «Guía completa» and «Modo compacto», two plain links.
+- **Save.** `QuestHeader` gets `save={{ id }}` and leaves an empty `data-save-guide` slot next to the «Actualizado el» date. The account button, which exists only with a session, finds the slot on each page and imports `SaveGuidePortal` into it (see [Saved guides and offline copies](../members/saved-guides-and-offline.md)). The «Qué cambió» note Torre writes reaches members through that saved-guide alert, not through the page.
+- **Quest done.** `QuestHeader` gets the quest's DofusDB ID (`questDofusId`) and renders `QuestDoneControl`; prerequisite rows that match a DofusDB quest carry its ID in `data-q` (`questHeaderProps` adds `questId`). `html[data-premium]` decides with CSS whether the button or the lock shows; for Premium the account button imports the quest-done island, which enables the button and marks the rows (see [Checklist progress](../checklists/progress.md#quest-done-outside-a-checklist)).
+- **Step notes.** After the header the view renders a hidden `<div class="qnotes" data-notes="<guide id>">`, and each step carries its stable key in `data-step`. The account button imports `NotesIsland` into that mount when it finds one (see [Step notes](../members/step-notes.md)).
+- **Resume and team.** For Premium the account button also imports the resume island, which records what the active character last touched for «Seguir donde ibas», and the team island, which shows what the member's other characters did when there are two or more (see [Team progress](../members/team-progress.md)).
 
 ### Metadata
 

@@ -52,10 +52,10 @@ sources:
     resource: repo://tests/unit/payload-ui-getdata-patch.test.ts
   - id: openwiki-source-98d5ddb014a0fd4d678f6f2a
     resource: repo://tsconfig.json
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-18T11:00:27.605Z
 ---
 
 # Payload CMS configuration
@@ -90,7 +90,7 @@ Payload 3 runs inside the Next.js process. There is one config, `src/payload.con
 The Postgres adapter takes its migration directory (`src/migrations`), whether to push the schema, and pool options from two resolver functions:
 
 - `push: shouldPushSchema(process.env)` is true only when `NODE_ENV` is `development`, which means only under `next dev`. Payload would otherwise push by default whenever `NODE_ENV` is not `production`, including when it is unset.
-- `afterSchemaInit: [withMemberTables]` adds the member tables of `src/lib/members/schema.ts` (accounts, sessions, profiles, progress, entitlements, avatars, comments with their reports and blocks, the shared rate-limit counter, the browsers each account used (`member_device`) and blocked accounts (`member_block`)), which are not Payload collections, to the Drizzle schema so the dev push and the migrations know them (see [Member accounts and sign-in](../members/accounts-and-auth.md)).
+- `afterSchemaInit: [withMemberTables]` adds the member tables of `src/lib/members/schema.ts` (accounts, sessions, profiles, progress, entitlements, avatars, comments with their reports and blocks, the shared rate-limit counter, the browsers each account used (`member_device`), blocked accounts (`member_block`), the hashed tokens of sessions closed by the free-account session limit (`member_closed_session`), per-character step notes (`member_step_note`) and saved guides (`member_saved_guide`)), which are not Payload collections, to the Drizzle schema so the dev push and the migrations know them (see [Member accounts and sign-in](../members/accounts-and-auth.md)).
 - `pool.connectionString: resolveDatabaseUrl(process.env)`, with `connectionTimeoutMillis: 5000` so acquiring a connection never waits forever on a stuck database.
 - `pool.onConnect` attaches an `error` listener to every new client. While Drizzle has a client checked out, `pg` removes the pool's own listener from it, so without this one a connection lost mid-transaction would crash the process. The listener only logs (`Conexión de Postgres prestada perdida`); the code that owns the transaction gets the failure, nothing retries the transaction, and `pg` discards the dead client when it is released.
 
