@@ -6,7 +6,7 @@ import { seedDofus } from './seed/dofus-guides'
 import { seedGuide, sharedDungeonGuide } from './seed/guides'
 
 // Planificador de Dofus (PREM-10): con Premium, elegir el Dofus Ocre arma la ruta de lo que
-// falta. En la semilla, «Esto hace aguas» y «Ecos en la Casa de los Espíritus» piden la misma
+// falta. En la semilla, «Esto hace aguas» y «Ecos bajo Kumijo» piden la misma
 // mazmorra (la de Kumijo) y ninguna depende de la otra: van juntas y la mazmorra se hace una
 // vez. «Seis pies bajo tierra» también la pide, pero depende de «Esto hace aguas»: va después,
 // en su zona. Sin Premium, las tarjetas sin pulsar y el candado; los datos no salen.
