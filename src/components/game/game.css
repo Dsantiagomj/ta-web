@@ -2426,7 +2426,7 @@ html:not([data-premium]) .qdock {
       calc(0.5rem + env(safe-area-inset-bottom, 0px))
       calc(var(--frame-pad, 1rem) + env(safe-area-inset-left, 0px));
     border-top: 1px solid var(--color-line);
-    background: color-mix(in oklab, var(--color-surface) 96%, transparent);
+    background: var(--color-surface);
     transition:
       transform var(--duration-base) var(--ease-standard),
       opacity var(--duration-base) var(--ease-standard);

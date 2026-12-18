@@ -177,6 +177,12 @@ describe('el personaje y la barra del móvil', () => {
     expect(dock().hasAttribute('data-off')).toBe(true)
     observers[0]!([{ isIntersecting: false, boundingClientRect: { top: 1200 } as DOMRect }])
     expect(dock().hasAttribute('data-off')).toBe(false)
+    // Un salto rápido (bajar al final y volver arriba) llega en un solo lote: manda la última.
+    observers[0]!([
+      { isIntersecting: true, boundingClientRect: { top: 200 } as DOMRect },
+      { isIntersecting: false, boundingClientRect: { top: 1500 } as DOMRect },
+    ])
+    expect(dock().hasAttribute('data-off')).toBe(false)
   })
 })
 
