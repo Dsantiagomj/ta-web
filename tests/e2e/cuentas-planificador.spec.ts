@@ -1,0 +1,136 @@
+import { expect, test, type Page } from '@playwright/test'
+
+import { DEFAULT_CHARACTER, signedInBrowser } from './fixtures/cuentas-personaje'
+import { grantPremium } from './fixtures/cuentas-premium'
+import { seedDofus } from './seed/dofus-guides'
+import { seedGuide, sharedDungeonGuide } from './seed/guides'
+
+// Planificador de Dofus (PREM-10): con Premium, elegir el Dofus Ocre arma la ruta de lo que
+// falta. En la semilla, «Esto hace aguas» y «Ecos en la Casa de los Espíritus» piden la misma
+// mazmorra (la de Kumijo) y ninguna depende de la otra: van juntas y la mazmorra se hace una
+// vez. «Seis pies bajo tierra» también la pide, pero depende de «Esto hace aguas»: va después,
+// en su zona. Sin Premium, las tarjetas sin pulsar y el candado; los datos no salen.
+
+const PLANNER = '/planificador'
+const OCRE = seedDofus.ocre
+const LOCK = 'Elige tus Dofus y te armamos la ruta con lo que te falta.'
+const TOGETHER = 'Mazmorras juntas'
+const DUNGEON = seedGuide.dungeon.name
+
+const card = (page: Page) => page.getByRole('button', { name: new RegExp(OCRE.name) })
+const route = (page: Page) => page.getByRole('region', { name: 'Tu ruta' })
+const stored = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('ta-web:progress') ?? 'null'))
+
+test('con Premium, el Ocre de ?dofus= arma la ruta y junta las misiones de la misma mazmorra', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+
+  await page.goto(`${PLANNER}?dofus=${OCRE.slug}`)
+  await expect(card(page)).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText(`Progreso de ${DEFAULT_CHARACTER.name}`)).toBeVisible()
+
+  const plan = route(page)
+  await expect(plan).toContainText('3 misiones en 2 paradas')
+  await expect(plan).toContainText(
+    'Juntando las misiones que piden la misma mazmorra te ahorras 1 pasada',
+  )
+
+  // La parada de las mazmorras juntas, primero: sus tres pasos y la mazmorra una vez.
+  const together = plan.getByRole('listitem').filter({ hasText: TOGETHER }).first()
+  await expect(together).toContainText('Parada 1')
+  await expect(together).toContainText('Te ahorras 1 pasada')
+  await expect(together).toContainText(
+    'Empieza estas misiones y avanza cada una hasta que su guía te mande a la mazmorra. Todavía no entres.',
+  )
+  await expect(together).toContainText(
+    'Con todas activas, haz cada mazmorra una sola vez: cuenta para todas a la vez.',
+  )
+  await expect(together).toContainText('Sigue cada misión hasta el final y márcala arriba.')
+  await expect(together).toContainText(DUNGEON)
+  await expect(together).toContainText(
+    `Una vez, cuenta para 2 misiones: ${seedGuide.prerequisite.title} y ${sharedDungeonGuide.title}`,
+  )
+  await expect(together.getByRole('link', { name: sharedDungeonGuide.title })).toHaveAttribute(
+    'href',
+    `/${sharedDungeonGuide.slug}`,
+  )
+  // «Seis pies bajo tierra» depende de «Esto hace aguas»: no va en la misma pasada.
+  await expect(together).not.toContainText(seedGuide.title)
+  await expect(plan).toContainText('Parada 2')
+  await expect(plan.getByRole('link', { name: seedGuide.title })).toBeVisible()
+
+  // La mazmorra hecha se guarda con el plan.
+  const tick = together.getByRole('button', { name: new RegExp(`${DUNGEON} hecha`) })
+  await tick.click()
+  await expect(tick).toHaveAttribute('aria-pressed', 'true')
+
+  // Marcar una misión es la misma marca que en toda la web, con «Deshacer».
+  await plan
+    .getByRole('button', { name: `Marcar «${sharedDungeonGuide.title}» como hecha` })
+    .click()
+  await expect(
+    page.getByRole('status').filter({ hasText: sharedDungeonGuide.title }),
+  ).toContainText('hecha')
+  expect((await stored(page)).quests[String(sharedDungeonGuide.dofusId)]).toMatchObject({
+    o: 'done',
+  })
+  await expect(plan).toContainText('2 misiones en')
+  await expect(plan).not.toContainText(TOGETHER)
+  await expect(plan.getByText('Ya hechas de estos Dofus (1)')).toBeVisible()
+  await page.getByRole('button', { name: 'Deshacer' }).click()
+  await expect(plan).toContainText('3 misiones en 2 paradas')
+
+  // Lo elegido sigue tras recargar sin ?dofus=; quitarlo vacía la ruta.
+  await page.goto(PLANNER)
+  await expect(card(page)).toHaveAttribute('aria-pressed', 'true')
+  await expect(together).toBeVisible()
+  await card(page).click()
+  await expect(card(page)).toHaveAttribute('aria-pressed', 'false')
+  await expect(plan).toContainText('Elige al menos un Dofus y aquí sale la ruta.')
+  await context.close()
+})
+
+test('con cuenta gratis, las tarjetas sin pulsar, el candado y sin datos', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page } = await signedInBrowser(playwright, browser)
+  await page.goto(`${PLANNER}?dofus=${OCRE.slug}`)
+  await expect(page.getByText(LOCK)).toBeVisible()
+  await expect(route(page).getByRole('link', { name: 'Ver Premium' })).toHaveAttribute(
+    'href',
+    '/premium',
+  )
+  // Las tarjetas están, pero inertes: sin elegir y sin la cuenta de lo que falta.
+  await expect(page.locator('[data-plan-grid]')).toHaveAttribute('inert', '')
+  await expect(card(page)).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByText(/Te faltan \d+ de \d+/)).toHaveCount(0)
+  await expect(page.getByText(TOGETHER)).toHaveCount(0)
+  expect((await page.request.get('/api/planificador')).status()).toBe(403)
+  await context.close()
+})
+
+test('sin sesión, el candado; los datos piden sesión', async ({ page }) => {
+  await page.goto(PLANNER)
+  await expect(page.getByText(LOCK)).toBeVisible()
+  await expect(page.getByText(TOGETHER)).toHaveCount(0)
+  expect((await page.request.get('/api/planificador')).status()).toBe(401)
+  expect(await page.locator('meta[name="robots"]').getAttribute('content')).toContain('noindex')
+})
+
+test('se llega desde el menú de Dofus y desde la guía de cada Dofus', async ({ page }) => {
+  await page.goto(`/${OCRE.slug}`)
+  await expect(page.getByRole('link', { name: 'Planificar este Dofus' })).toHaveAttribute(
+    'href',
+    `${PLANNER}?dofus=${OCRE.slug}`,
+  )
+  await page.getByRole('button', { name: 'Dofus', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Planificador', exact: true })).toHaveAttribute(
+    'href',
+    PLANNER,
+  )
+})
