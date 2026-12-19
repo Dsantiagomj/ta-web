@@ -96,3 +96,25 @@ describe('el segmento /api/guardadas es de las cuentas de miembros', () => {
     }
   })
 })
+
+// PREM-7: /api/grupos (los grupos de checklist) es de las cuentas de miembros; ninguna colección,
+// global ni endpoint de Payload puede llamarse «grupos» y quitarle el segmento.
+describe('el segmento /api/grupos es de las cuentas de miembros', () => {
+  it('ninguna colección, global ni endpoint de Payload se llama «grupos»', async () => {
+    const payloadConfig = await config
+    const names = [
+      ...payloadConfig.collections.map((collection) => collection.slug),
+      ...payloadConfig.globals.map((global) => global.slug),
+    ]
+    const paths = [
+      ...(payloadConfig.endpoints ?? []),
+      ...payloadConfig.collections.flatMap((collection) => collection.endpoints || []),
+      ...payloadConfig.globals.flatMap((global) => global.endpoints || []),
+    ].map((endpoint) => endpoint.path)
+
+    expect(names).not.toContain('grupos')
+    for (const path of paths) {
+      expect(path.split('/').filter(Boolean)[0], path).not.toBe('grupos')
+    }
+  })
+})

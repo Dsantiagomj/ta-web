@@ -28,6 +28,8 @@ export const RESERVED_SLUGS: readonly string[] = [
   'sin-conexion',
   // El planificador de Dofus (PREM-10).
   'planificador',
+  // La invitación a un grupo de checklist, /grupo/<código> (PREM-7).
+  'grupo',
   // La tarjeta de la marca al compartir (src/app/(frontend)/og/route.ts).
   'og',
   // Las dos rutas con las que el proxy resuelve una dirección desconocida (src/proxy.ts).

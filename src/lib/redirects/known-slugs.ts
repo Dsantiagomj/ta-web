@@ -109,6 +109,8 @@ const OWN_ROUTES = new Set([
   'guardadas',
   // El planificador de Dofus (PREM-10).
   'planificador',
+  // La invitación a un grupo de checklist, /grupo/<código> (PREM-7).
+  'grupo',
   'og',
   'slug-conocido',
   'no-existe',
