@@ -210,6 +210,12 @@ test('con Premium, las mazmorras que pide la guía del Dofus van antes de empeza
   await plan.getByText('Mazmorras hechas (1)').click()
   await plan.getByRole('button', { name: `Desmarcar «Mazmorra ${DUNGEON}»` }).click()
   await expect(plan.getByText('Mazmorras de tus Dofus')).toBeVisible()
+
+  // Con el Ocre también elegido, sus misiones ya mandan a esa mazmorra: se hace con ellas en
+  // «Mazmorras juntas» y no se repite antes de empezar.
+  await card(page).click()
+  await expect(plan.getByText(TOGETHER).first()).toBeVisible()
+  await expect(plan.getByText('Mazmorras de tus Dofus')).toHaveCount(0)
   await context.close()
 })
 

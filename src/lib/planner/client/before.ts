@@ -1,11 +1,12 @@
 // «Antes de empezar» (PREM-10 S7): las mazmorras que piden los Dofus elegidos en «Necesitarás»
-// y que ninguna misión de esos Dofus manda a hacer. Sin DOM, para probarlo sin navegador.
+// y que ninguna misión de la ruta (las de todos los Dofus elegidos) manda a hacer. Sin DOM, para
+// probarlo sin navegador.
 
 import type { BeforeDungeon, PlannerData } from '../types'
 
-/** Los IDs de las mazmorras que piden las misiones de un Dofus: sus filas y, de ahí, sus
- * prerrequisitos (hechas o no), sin repetir ni caer en ciclos. */
-function askedByDofus(data: PlannerData, rows: number[][]): Set<number> {
+/** Los IDs de las mazmorras que piden las misiones de unas filas y, de ahí, sus prerrequisitos
+ * (hechas o no), sin repetir ni caer en ciclos. */
+function askedByQuests(data: PlannerData, rows: number[][]): Set<number> {
   const asked = new Set<number>()
   const seen = new Set<number>()
   const queue = rows.flat()
@@ -22,16 +23,21 @@ function askedByDofus(data: PlannerData, rows: number[][]): Set<number> {
 
 /**
  * Las entradas de «Antes de empezar» de los Dofus elegidos: cada mazmorra de «Necesitarás» entra
- * solo si ninguna de sus opciones la pide una misión del mismo Dofus. La misma entrada de varios
+ * solo si ninguna de sus opciones la pide una misión de alguno de los Dofus elegidos: esa se hace
+ * con la misión (en su parada o en «Mazmorras juntas»), una sola vez. La misma entrada de varios
  * Dofus es una (con todos en `dofus`, en el orden de elección). Por nivel ascendente (el más
  * bajo de sus opciones), sin nivel al final y por nombre si empatan.
  */
 export function beforeDungeons(data: PlannerData, picks: string[]): BeforeDungeon[] {
   const byKey = new Map<string, BeforeDungeon>()
-  for (const slug of picks) {
-    const dofus = data.dofus.find((item) => item.slug === slug)
-    if (!dofus || dofus.dungeons.length === 0) continue
-    const asked = askedByDofus(data, dofus.rows)
+  const picked = picks.flatMap((slug) => data.dofus.find((item) => item.slug === slug) ?? [])
+  const asked = askedByQuests(
+    data,
+    picked.flatMap((dofus) => dofus.rows),
+  )
+  for (const dofus of picked) {
+    const { slug } = dofus
+    if (dofus.dungeons.length === 0) continue
     for (const entry of dofus.dungeons) {
       if (entry.options.length === 0) continue
       if (entry.options.some((option) => asked.has(option.dungeon))) continue

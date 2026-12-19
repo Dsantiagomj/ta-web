@@ -4,7 +4,7 @@ import { beforeDungeons, splitBefore } from '@/lib/planner/client/before'
 import type { PlannerData, PlannerDofusDungeon, PlannerQuest } from '@/lib/planner/types'
 
 // «Antes de empezar» (PREM-10 S7, S3): las mazmorras que piden los Dofus elegidos en
-// «Necesitarás» y que ninguna misión de ese mismo Dofus pide, ya sea en sus filas o en un
+// «Necesitarás» y que ninguna misión de los Dofus elegidos pide, ya sea en sus filas o en un
 // prerrequisito.
 
 const quest = (id: number, extra: Partial<PlannerQuest> = {}): PlannerQuest => ({
@@ -74,7 +74,7 @@ describe('beforeDungeons', () => {
     expect(beforeDungeons(data, ['a']).map((e) => e.key)).toEqual(['1'])
   })
 
-  it('la mazmorra que pide una misión de otro Dofus elegido no cuenta', () => {
+  it('la mazmorra que pide una misión de otro Dofus elegido tampoco entra: se hace con ella', () => {
     const data = build(
       [
         { slug: 'a', rows: [[10]], dungeons: [one(1)] },
@@ -82,7 +82,9 @@ describe('beforeDungeons', () => {
       ],
       [quest(10), quest(11, { dungeons: [1] })],
     )
-    expect(beforeDungeons(data, ['a', 'b']).map((e) => e.dofus)).toEqual([['a']])
+    expect(beforeDungeons(data, ['a', 'b'])).toEqual([])
+    // Sin el otro Dofus elegido, ninguna misión de la ruta la pide: entra.
+    expect(beforeDungeons(data, ['a']).map((e) => e.dofus)).toEqual([['a']])
   })
 
   it('una entrada por nivel se queda cuando su misión no nombra ninguna mazmorra', () => {
