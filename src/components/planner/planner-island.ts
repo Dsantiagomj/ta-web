@@ -5,6 +5,9 @@
 // - Lo elegido y las mazmorras hechas se guardan por personaje (`ta-web:planner:<id>`).
 // - Marcar una misión escribe lo mismo que en toda la web (`markQuest`, `ta-web:progress`), con
 //   el aviso «hecha» y «Deshacer» de las guías.
+// - «Antes de empezar»: si los Dofus elegidos piden mazmorras que ninguna misión suya pide, la
+//   ruta abre con esa parada (`beforeDungeons`); lo hecho va en `state.dungeons`, aparte del
+//   progreso de las misiones.
 // - Dos vistas bajo las tarjetas: «Tu ruta» y «Lista de compras» (PREM-11), que suma lo que
 //   piden las guías de las misiones que quedan en la ruta. Lo que el personaje ya tiene se guarda
 //   en la misma clave (`owned`); `?vista=compras` abre la lista y se mantiene al cambiar.
@@ -27,6 +30,7 @@ import {
   writeProgress,
   type Progress,
 } from '@/lib/checklists/progress/store'
+import { beforeDungeons, splitBefore } from '@/lib/planner/client/before'
 import {
   dofusLeft,
   doneInPicked,
@@ -53,7 +57,14 @@ import {
 } from '@/lib/planner/client/shopping'
 import { plannerStrings as s } from '@/lib/planner/client/strings'
 import { planRoute } from '@/lib/planner/route'
-import type { PlannerData, PlannerQuest, Route, RouteQuest, RouteStop } from '@/lib/planner/types'
+import type {
+  BeforeDungeon,
+  PlannerData,
+  PlannerQuest,
+  Route,
+  RouteQuest,
+  RouteStop,
+} from '@/lib/planner/types'
 
 import { smoothUpdate } from '@/components/ui/view-transition'
 import type { ImageAsset } from '@/components/ui/types'
@@ -160,6 +171,9 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
   let group: 'parada' | 'todo' = 'parada'
 
   const isDone = (id: number) => isQuestDone(progress, id)
+
+  /** Las mazmorras de «Antes de empezar»: las que faltan y las ya hechas. */
+  const beforeSplit = () => splitBefore(beforeDungeons(data, state.picks), state.dungeons)
 
   const saveState = () => {
     try {
@@ -434,25 +448,177 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
     )
   }
 
+  // ---------- «Antes de empezar» ----------
+  const dungeonName = (id: number) => data.dungeons[String(id)]?.name ?? ''
+
+  /** Cómo se llama la entrada en el aviso y en las etiquetas: la mazmorra o «según tu nivel». */
+  const beforeName = (entry: BeforeDungeon) =>
+    entry.options.length > 1
+      ? s.before.levelName
+      : shortDungeon(dungeonName(entry.options[0]!.dungeon))
+
+  const beforeRow = (entry: BeforeDungeon): HTMLElement => {
+    const asked = entry.dofus.flatMap((slug) => dofusBySlug.get(slug) ?? [])
+    const eggs = h(
+      'p',
+      { class: 'plan-row__m' },
+      h(
+        'span',
+        {
+          class: 'plan-for',
+          role: 'group',
+          'aria-label': s.route.forDofus(joinList(asked.map((d) => d.name))),
+        },
+        ...asked.map((dofus) =>
+          dofus.egg ? picture(dofus.egg, dofus.name) : h('span', { class: 'plan-tag' }, dofus.name),
+        ),
+      ),
+    )
+    const check = h(
+      'button',
+      {
+        type: 'button',
+        class: 'lq-done',
+        'aria-pressed': 'false',
+        'aria-label': s.before.doneLabel(beforeName(entry)),
+        'data-plan-pre': entry.key,
+        disabled: readOnly,
+      },
+      h('span', { class: 'qd__ck', 'aria-hidden': 'true' }, svg(CHECK)),
+    )
+    if (entry.options.length > 1) {
+      return h(
+        'li',
+        { class: 'plan-run plan-pre plan-pre--lvl', 'data-pre': entry.key },
+        h(
+          'div',
+          { class: 'plan-run__txt' },
+          h('p', { class: 'plan-run__t' }, s.before.byLevel),
+          h(
+            'ul',
+            { class: 'plan-opts', role: 'list' },
+            ...entry.options.map((option) => {
+              const dungeon = data.dungeons[String(option.dungeon)]
+              return h(
+                'li',
+                {},
+                h(
+                  'span',
+                  { class: 'plan-opts__boss', 'aria-hidden': 'true' },
+                  dungeon?.boss ? picture(dungeon.boss, '') : null,
+                ),
+                h(
+                  'span',
+                  { class: 'plan-opts__t' },
+                  option.range ? h('b', {}, option.range) : null,
+                  option.range ? ' · ' : null,
+                  dungeon?.name ?? '',
+                ),
+              )
+            }),
+          ),
+          eggs,
+        ),
+        check,
+      )
+    }
+    const dungeon = data.dungeons[String(entry.options[0]!.dungeon)]
+    return h(
+      'li',
+      { class: 'plan-run plan-pre', 'data-pre': entry.key },
+      h(
+        'span',
+        { class: 'plan-run__boss', 'aria-hidden': 'true' },
+        dungeon?.boss ? picture(dungeon.boss, '') : null,
+      ),
+      h(
+        'div',
+        { class: 'plan-run__txt' },
+        h('p', { class: 'plan-run__t' }, dungeon?.name ?? ''),
+        entry.level !== null && h('p', { class: 'plan-run__k' }, s.route.level(entry.level)),
+        eggs,
+      ),
+      check,
+    )
+  }
+
+  const beforeStop = (entries: BeforeDungeon[]): HTMLElement =>
+    h(
+      'li',
+      { class: 'plan-stop plan-stop--pre' },
+      h(
+        'div',
+        { class: 'plan-stop__h' },
+        h('span', { class: 'plan-stop__n' }, `${s.route.stop(1)} · ${s.before.tag}`),
+        h('h3', { class: 'plan-stop__t' }, s.before.title),
+        h('span', { class: 'plan-stop__c' }, plural(entries.length, s.route.dungeon)),
+      ),
+      h('p', { class: 'plan-pre__lead' }, s.before.lead),
+      h('ul', { class: 'plan-runs', role: 'list' }, ...entries.map(beforeRow)),
+    )
+
+  const beforeDoneList = (entries: BeforeDungeon[]): HTMLElement | null => {
+    if (entries.length === 0) return null
+    return h(
+      'details',
+      { class: 'plan-did' },
+      h('summary', {}, s.before.did(entries.length)),
+      h(
+        'ul',
+        { role: 'list' },
+        ...entries.map((entry) =>
+          h(
+            'li',
+            {},
+            h(
+              'span',
+              {},
+              entry.options.length > 1
+                ? `${s.before.byLevel} (${entry.options.map((o) => shortDungeon(dungeonName(o.dungeon))).join(', ')})`
+                : dungeonName(entry.options[0]!.dungeon),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'plan-undo',
+                'data-plan-pre-undo': entry.key,
+                'aria-label': s.before.undoLabel(beforeName(entry)),
+                disabled: readOnly,
+              },
+              s.before.undo,
+            ),
+          ),
+        ),
+      ),
+    )
+  }
+
   const routeNodes = (route: Route | null): Node[] => {
     const out: Node[] = []
     if (!route) {
       out.push(h('p', { class: 'plan-empty' }, s.route.nonePicked))
       return out
     }
-    if (route.total === 0) {
+    const before = beforeSplit()
+    const lead = before.pending.length > 0 ? 1 : 0
+    if (route.total === 0 && lead === 0) {
       out.push(h('p', { class: 'plan-empty' }, s.route.nothingLeft))
     } else {
       const parts = summaryParts({
         total: route.total,
-        stops: route.stops.length,
+        stops: route.stops.length + lead,
         saved: route.saved,
+        dungeons: before.pending.length,
       })
       out.push(
         h(
           'p',
           { class: 'plan-sum' },
-          h('b', {}, parts.quests),
+          // Sin misiones pendientes, solo las mazmorras: «2 mazmorras en 1 parada».
+          route.total > 0 ? h('b', {}, parts.quests) : null,
+          parts.dungeons && route.total > 0 ? s.route.sumAnd : null,
+          parts.dungeons && h('b', {}, parts.dungeons),
           s.route.sumIn,
           h('b', {}, parts.stops),
           parts.saved && s.route.sumSaved,
@@ -465,16 +631,19 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
         h(
           'ol',
           { class: 'plan-stops', role: 'list' },
+          lead > 0 && beforeStop(before.pending),
           ...route.stops.map((stop, index) =>
             stop.kind === 'dungeons'
-              ? dungeonStop(stop, index, counter)
-              : zoneStop(stop, index, counter),
+              ? dungeonStop(stop, index + lead, counter)
+              : zoneStop(stop, index + lead, counter),
           ),
         ),
       )
     }
     const done = doneList()
     if (done) out.push(done)
+    const doneBefore = beforeDoneList(route ? beforeSplit().done : [])
+    if (doneBefore) out.push(doneBefore)
     return out
   }
 
@@ -610,6 +779,8 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
         },
         label,
       )
+    // La parada «Antes de empezar» de la ruta cuenta: la lista usa los mismos números.
+    const lead = beforeSplit().pending.length > 0 ? 1 : 0
     const out: Node[] = [
       h(
         'div',
@@ -660,7 +831,7 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
             h(
               'div',
               { class: 'plan-stop__h' },
-              h('span', { class: 'plan-stop__n' }, s.shop.before(index + 1)),
+              h('span', { class: 'plan-stop__n' }, s.shop.before(index + 1 + lead)),
               h('h3', { class: 'plan-stop__t' }, stopName(stop)),
             ),
             h('ul', { class: 'shop-list', role: 'list' }, ...here.map(shopRow)),
@@ -823,6 +994,40 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
     )
   }
 
+  /** Marca una mazmorra de «Antes de empezar» como hecha o no; false si no hay nada que cambiar. */
+  const setBefore = (key: string, on: boolean): boolean => {
+    if (state.dungeons.includes(key) === on) return false
+    const dungeons = on ? [...state.dungeons, key] : state.dungeons.filter((item) => item !== key)
+    state = { ...state, dungeons }
+    saveState()
+    return true
+  }
+
+  const doneBefore = (button: HTMLElement) => {
+    const key = button.dataset.planPre ?? ''
+    const entry = beforeDungeons(data, state.picks).find((item) => item.key === key)
+    if (!entry || readOnly || !setBefore(key, true)) return
+    const row = button.closest<HTMLElement>('.plan-pre')
+    const stopEl = button.closest<HTMLElement>('.plan-stop')
+    // La última de la parada se lleva la parada entera con su animación.
+    const last = stopEl?.querySelectorAll('.plan-pre:not([data-leaving])').length === 1
+    holding = !reducedMotion()
+    button.setAttribute('aria-pressed', 'true')
+    row?.setAttribute('data-leaving', '')
+    if (last) stopEl?.setAttribute('data-leaving', '')
+    say(entry.options.length > 1 ? s.before.toastLevel : s.before.toast(beforeName(entry)), () => {
+      setBefore(key, false)
+      render(true)
+    })
+    window.setTimeout(
+      () => {
+        holding = false
+        render()
+      },
+      holding ? LEAVE_MS : 0,
+    )
+  }
+
   const pick = (slug: string) => {
     const picks = state.picks.includes(slug)
       ? state.picks.filter((item) => item !== slug)
@@ -959,11 +1164,16 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
     const card = target.closest<HTMLElement>('[data-pick]')
     if (card && grid.contains(card)) return pick(card.dataset.pick ?? '')
     const button = target.closest<HTMLElement>(
-      '[data-plan-done], [data-plan-run], [data-plan-undo], [data-shop-group], [data-shop-step], [data-shop-got], [data-shop-ungot], [data-shop-copy]',
+      '[data-plan-done], [data-plan-run], [data-plan-undo], [data-plan-pre], [data-plan-pre-undo], [data-shop-group], [data-shop-step], [data-shop-got], [data-shop-ungot], [data-shop-copy]',
     )
     if (!button || !mount.contains(button)) return
     if (button.dataset.planDone) return done(button)
     if (button.dataset.planRun) return toggleRun(button.dataset.planRun, button)
+    if (button.dataset.planPre) return doneBefore(button)
+    if (button.dataset.planPreUndo) {
+      if (!readOnly && setBefore(button.dataset.planPreUndo, false)) render(true)
+      return
+    }
     if (!button.dataset.planUndo) return onShopClick(button)
     const id = Number(button.dataset.planUndo)
     if (!readOnly && mark(id, false)) render(true)

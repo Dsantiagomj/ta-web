@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   dofusLeft,
   doneInPicked,
+  emptyState,
   joinList,
   leftLabel,
   mergePicks,
@@ -31,8 +32,8 @@ const quest = (id: number) => ({
 
 const data: PlannerData = {
   dofus: [
-    { slug: 'a', name: 'A', egg: null, rows: [[1], [2, 3], [4]] },
-    { slug: 'b', name: 'B', egg: null, rows: [[4], [5]] },
+    { slug: 'a', name: 'A', egg: null, rows: [[1], [2, 3], [4]], dungeons: [] },
+    { slug: 'b', name: 'B', egg: null, rows: [[4], [5]], dungeons: [] },
   ],
   quests: Object.fromEntries([1, 2, 3, 4, 5].map((id) => [String(id), quest(id)])),
   dungeons: {},
@@ -53,6 +54,7 @@ describe('parseState', () => {
       picks: ['a', 'b'],
       runs: ['1+2@7'],
       owned: {},
+      dungeons: [],
     })
     for (const bad of [null, '', 'no json', '[]', '{"picks":3}', '{"picks":[1,"a"]}']) {
       const state = parseState(bad)
@@ -60,6 +62,13 @@ describe('parseState', () => {
       expect(state.picks.every((p) => typeof p === 'string')).toBe(true)
     }
     expect(parseState('{"picks":[1,"a"]}').picks).toEqual(['a'])
+  })
+  it('lee las mazmorras de «Antes de empezar» hechas; lo guardado sin ellas vale como vacío', () => {
+    expect(parseState('{"picks":["a"],"dungeons":["4-5","9"]}').dungeons).toEqual(['4-5', '9'])
+    expect(parseState('{"picks":["a"],"runs":[]}').dungeons).toEqual([])
+    expect(parseState('{"dungeons":["9",3,null]}').dungeons).toEqual(['9'])
+    expect(parseState('{"dungeons":"9"}').dungeons).toEqual([])
+    expect(emptyState().dungeons).toEqual([])
   })
 })
 
@@ -117,6 +126,13 @@ describe('textos', () => {
       saved: '1 pasada',
     })
     expect(summaryParts({ total: 4, stops: 2, saved: 0 }).saved).toBeNull()
+  })
+  it('con mazmorras de «Antes de empezar», suma su cifra con plural; sin ellas, igual que antes', () => {
+    const base = summaryParts({ total: 7, stops: 3, saved: 0 })
+    expect('dungeons' in base).toBe(false)
+    expect('dungeons' in summaryParts({ total: 7, stops: 3, saved: 0, dungeons: 0 })).toBe(false)
+    expect(summaryParts({ total: 7, stops: 4, saved: 0, dungeons: 2 }).dungeons).toBe('2 mazmorras')
+    expect(summaryParts({ total: 1, stops: 2, saved: 0, dungeons: 1 }).dungeons).toBe('1 mazmorra')
   })
   it('el nombre corto de una mazmorra', () => {
     expect(shortDungeon('Mazmorra del Bwork')).toBe('Bwork')
