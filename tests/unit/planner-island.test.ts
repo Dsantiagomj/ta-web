@@ -27,8 +27,8 @@ const quest = (id: number, extra: Partial<PlannerData['quests'][string]> = {}) =
 
 const data: PlannerData = {
   dofus: [
-    { slug: 'esmeralda', name: 'Dofus Esmeralda', egg: null, rows: [[1], [2, 3]] },
-    { slug: 'purpura', name: 'Dofus Púrpura', egg: null, rows: [[4], [5]] },
+    { slug: 'esmeralda', name: 'Dofus Esmeralda', egg: null, rows: [[1], [2, 3]], dungeons: [] },
+    { slug: 'purpura', name: 'Dofus Púrpura', egg: null, rows: [[4], [5]], dungeons: [] },
   ],
   quests: {
     '1': quest(1),
@@ -38,7 +38,7 @@ const data: PlannerData = {
     '5': quest(5, { slug: null, zone: null, npc: null, x: null, y: null, prereqs: [6] }),
     '6': quest(6),
   },
-  dungeons: { '9': { id: 9, name: 'Mazmorra del Bwork', boss: null } },
+  dungeons: { '9': { id: 9, name: 'Mazmorra del Bwork', boss: null, level: null } },
   items: {},
 }
 
@@ -511,7 +511,7 @@ describe('la lista de compras', () => {
     }
   })
 
-  it('un estado viejo sin owned carga y se completa al guardar sin tocar picks ni runs', () => {
+  it('un estado viejo sin owned ni dungeons carga y se completa al guardar sin tocar picks ni runs', () => {
     localStorage.setItem('ta-web:planner', JSON.stringify({ picks: ['esmeralda'], runs: ['x@1'] }))
     mount(shopData)
     tab('compras').click()
@@ -520,6 +520,224 @@ describe('la lista de compras', () => {
       picks: ['esmeralda'],
       runs: ['x@1'],
       owned: { '10': 1 },
+      dungeons: [],
     })
+  })
+})
+
+// «Antes de empezar» (S7): las mazmorras que piden los Dofus en «Necesitarás» y ninguna misión
+// de la ruta pide. Esmeralda pide Bwork (9: ya la pide su misión 2, no entra), Kwak (7) y una por
+// nivel (Malefíscof 4 o Fraktal 5); Púrpura pide Kwak otra vez.
+describe('«Antes de empezar»', () => {
+  const dun = (id: number, name: string, level: number | null) => ({
+    id,
+    name,
+    boss: null,
+    level,
+  })
+  const beforeData: PlannerData = {
+    ...data,
+    dofus: [
+      {
+        ...data.dofus[0]!,
+        dungeons: [
+          { options: [{ dungeon: 9 }] },
+          { options: [{ dungeon: 7 }] },
+          {
+            options: [
+              { dungeon: 4, range: 'Nivel 80 al 114' },
+              { dungeon: 5, range: 'Nivel 115 al 139' },
+            ],
+          },
+        ],
+      },
+      { ...data.dofus[1]!, dungeons: [{ options: [{ dungeon: 7 }] }] },
+    ],
+    dungeons: {
+      ...data.dungeons,
+      '7': dun(7, 'Mazmorra del Kwak', 10),
+      '4': dun(4, 'Malefíscof', 80),
+      '5': dun(5, 'Fraktal', 115),
+    },
+  }
+  const stopEl = () => out().querySelector('.plan-stop--pre')
+  const rows = () => [...out().querySelectorAll('.plan-pre')]
+  const toastEl = () => document.querySelector('.qd-toast')!
+  const markKwak = () => out().querySelector<HTMLButtonElement>('[data-plan-pre="7"]')!.click()
+
+  it('abre la ruta con la parada y el resto se renumera', () => {
+    mount(beforeData)
+    card('esmeralda').click()
+    const stops = [...out().querySelectorAll('.plan-stops > .plan-stop')]
+    expect(stops[0]).toBe(stopEl())
+    expect(stopEl()!.querySelector('.plan-stop__n')!.textContent).toBe(
+      'Parada 1 · Antes de empezar',
+    )
+    expect(stopEl()!.querySelector('.plan-stop__t')!.textContent).toBe('Mazmorras de tus Dofus')
+    expect(stopEl()!.querySelector('.plan-pre__lead')!.textContent).toBe(
+      'Tus Dofus piden estas mazmorras y ninguna misión de la ruta te manda a ellas.',
+    )
+    expect(stops[1]!.querySelector('.plan-stop__t')!.textContent).toBe('Parada 2 · Amakna')
+    // Las tarjetas siguen contando solo misiones.
+    expect(note('esmeralda')).toBe('Te faltan 2 de 2')
+  })
+
+  it('las filas van por nivel: nombre, nivel y los huevos de quien la pide; la de nivel, una sola', () => {
+    mount(beforeData)
+    card('esmeralda').click()
+    card('purpura').click()
+    expect(rows()).toHaveLength(2)
+    const [kwak, level] = rows() as HTMLElement[]
+    expect(kwak!.querySelector('.plan-run__t')!.textContent).toBe('Mazmorra del Kwak')
+    expect(kwak!.querySelector('.plan-run__k')!.textContent).toBe('Nivel 10')
+    // Sin huevo, el nombre del Dofus hace de etiqueta; los dos lo piden.
+    expect(kwak!.querySelector('.plan-for')!.getAttribute('aria-label')).toBe(
+      'Para Dofus Esmeralda y Dofus Púrpura',
+    )
+    expect(kwak!.querySelector('button')!.getAttribute('aria-label')).toBe(
+      'Marcar «Mazmorra Kwak» como hecha',
+    )
+    expect(level!.querySelector('.plan-run__t')!.textContent).toBe('Una de estas, según tu nivel')
+    expect([...level!.querySelectorAll('.plan-opts li')].map((li) => li.textContent)).toEqual([
+      'Nivel 80 al 114 · Malefíscof',
+      'Nivel 115 al 139 · Fraktal',
+    ])
+    expect(level!.querySelector('.plan-run__k')).toBeNull()
+    expect(level!.querySelector('.plan-for')!.getAttribute('aria-label')).toBe(
+      'Para Dofus Esmeralda',
+    )
+    expect(level!.querySelector('button')!.getAttribute('aria-label')).toBe(
+      'Marcar «Mazmorra según tu nivel» como hecha',
+    )
+  })
+
+  it('una mazmorra sin nivel no escribe «Nivel»', () => {
+    const noLevel: PlannerData = {
+      ...beforeData,
+      dungeons: { ...beforeData.dungeons, '7': dun(7, 'Guarida Kwak', null) },
+    }
+    mount(noLevel)
+    card('purpura').click()
+    expect(rows()[0]!.querySelector('.plan-run__k')).toBeNull()
+  })
+
+  it('el resumen cuenta las mazmorras y la parada nueva', () => {
+    mount(beforeData)
+    card('esmeralda').click()
+    expect(out().querySelector('.plan-sum')!.textContent).toBe(
+      '2 misiones y 2 mazmorras en 2 paradas.',
+    )
+  })
+
+  it('marcarla la guarda, avisa con «Deshacer» y pasa a «Mazmorras hechas»', () => {
+    vi.useFakeTimers()
+    mount(beforeData)
+    card('esmeralda').click()
+    markKwak()
+    expect(JSON.parse(localStorage.getItem('ta-web:planner')!).dungeons).toEqual(['7'])
+    expect(toastEl().textContent).toContain('Mazmorra Kwak hecha')
+    expect(toastEl().querySelector('.qd-toast__act')!.textContent).toBe('Deshacer')
+    vi.advanceTimersByTime(500)
+    expect(rows()).toHaveLength(1)
+    expect(out().querySelector('.plan-sum')!.textContent).toBe(
+      '2 misiones y 1 mazmorra en 2 paradas.',
+    )
+    const summaries = [...out().querySelectorAll('.plan-did summary')].map((e) => e.textContent)
+    expect(summaries).toEqual(['Mazmorras hechas (1)'])
+    // Es una marca del planificador: el progreso de las misiones no se toca.
+    expect(readProgress(localStorage).quests).toEqual({})
+    toastEl().querySelector<HTMLButtonElement>('.qd-toast__act')!.click()
+    expect(JSON.parse(localStorage.getItem('ta-web:planner')!).dungeons).toEqual([])
+    expect(rows()).toHaveLength(2)
+  })
+
+  it('la de nivel avisa «Mazmorra de tu nivel hecha»', () => {
+    vi.useFakeTimers()
+    mount(beforeData)
+    card('esmeralda').click()
+    out().querySelector<HTMLButtonElement>('[data-plan-pre="4-5"]')!.click()
+    expect(toastEl().textContent).toContain('Mazmorra de tu nivel hecha')
+  })
+
+  it('«Desmarcar» la devuelve a la parada junto a las hechas de misiones', () => {
+    vi.useFakeTimers()
+    writeProgress(localStorage, markQuest(readProgress(localStorage), 1, true, 1))
+    mount(beforeData)
+    card('esmeralda').click()
+    markKwak()
+    vi.advanceTimersByTime(500)
+    const summaries = [...out().querySelectorAll('.plan-did summary')].map((e) => e.textContent)
+    expect(summaries).toEqual(['Ya hechas de estos Dofus (1)', 'Mazmorras hechas (1)'])
+    const undo = out().querySelector<HTMLButtonElement>('[data-plan-pre-undo="7"]')!
+    expect(undo.textContent).toBe('Desmarcar')
+    expect(undo.getAttribute('aria-label')).toBe('Desmarcar «Mazmorra Kwak»')
+    undo.click()
+    expect(rows()).toHaveLength(2)
+    expect(out().querySelector('[data-plan-pre-undo]')).toBeNull()
+  })
+
+  it('con todas hechas la parada desaparece y la ruta vuelve a empezar en la primera zona', () => {
+    vi.useFakeTimers()
+    mount(beforeData)
+    card('esmeralda').click()
+    markKwak()
+    out().querySelector<HTMLButtonElement>('[data-plan-pre="4-5"]')!.click()
+    vi.advanceTimersByTime(500)
+    expect(stopEl()).toBeNull()
+    expect(out().querySelector('.plan-stop__t')!.textContent).toBe('Parada 1 · Amakna')
+    expect(out().querySelector('.plan-sum')!.textContent).toBe('2 misiones en 1 parada.')
+    expect(out().querySelector('.plan-did summary')!.textContent).toBe('Mazmorras hechas (2)')
+  })
+
+  it('lo hecho se recuerda por personaje al volver', () => {
+    localStorage.setItem('ta-web:planner', JSON.stringify({ picks: ['purpura'], dungeons: ['7'] }))
+    mount(beforeData)
+    expect(stopEl()).toBeNull()
+    expect(out().querySelector('.plan-did summary')!.textContent).toBe('Mazmorras hechas (1)')
+  })
+
+  it('un personaje de solo ver no puede marcar ni desmarcar', () => {
+    localStorage.setItem(
+      'ta-web:character',
+      JSON.stringify({
+        v: 1,
+        active: 'c1',
+        list: [{ id: 'c1', name: 'Lin', server: null, head: null, readOnly: true }],
+      }),
+    )
+    localStorage.setItem(
+      'ta-web:planner:c1',
+      JSON.stringify({ picks: ['esmeralda'], dungeons: ['4-5'] }),
+    )
+    mount(beforeData)
+    const button = out().querySelector<HTMLButtonElement>('[data-plan-pre="7"]')!
+    expect(button.disabled).toBe(true)
+    button.click()
+    expect(JSON.parse(localStorage.getItem('ta-web:planner:c1')!).dungeons).toEqual(['4-5'])
+    expect(out().querySelector<HTMLButtonElement>('[data-plan-pre-undo]')!.disabled).toBe(true)
+  })
+
+  it('si solo quedan mazmorras antes de empezar, la ruta no dice que no falta nada', () => {
+    const only: PlannerData = {
+      ...beforeData,
+      dofus: [{ ...beforeData.dofus[0]!, rows: [] }, beforeData.dofus[1]!],
+    }
+    mount(only)
+    card('esmeralda').click()
+    expect(stopEl()).not.toBeNull()
+    expect(out().querySelector('.plan-sum')!.textContent).toBe('3 mazmorras en 1 parada.')
+  })
+
+  it('la lista de compras numera las paradas contando la de «Antes de empezar»', () => {
+    const withNeeds: PlannerData = {
+      ...shopData,
+      dofus: beforeData.dofus,
+      dungeons: beforeData.dungeons,
+    }
+    window.history.replaceState(null, '', '/planificador?vista=compras')
+    mount(withNeeds)
+    card('esmeralda').click()
+    const first = out().querySelector('.shop-stop .plan-stop__n')!.textContent
+    expect(first).toBe('Antes de la parada 2')
   })
 })

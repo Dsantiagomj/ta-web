@@ -25,7 +25,7 @@ function build(quests: QuestSpec[], dofus: Array<{ slug: string; rows: number[][
     }
   }
   return {
-    dofus: dofus.map((d) => ({ ...d, name: d.slug, egg: null })),
+    dofus: dofus.map((d) => ({ ...d, name: d.slug, egg: null, dungeons: [] })),
     quests: map,
     dungeons: {},
     items: {},

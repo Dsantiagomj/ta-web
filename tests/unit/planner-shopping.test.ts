@@ -147,6 +147,7 @@ describe('parseState y lo que se tiene', () => {
       picks: ['a'],
       runs: ['1@2'],
       owned: {},
+      dungeons: [],
     })
   })
 

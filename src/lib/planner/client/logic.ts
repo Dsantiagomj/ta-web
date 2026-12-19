@@ -14,9 +14,15 @@ export const plannerKey = (characterId?: string | null) =>
  * Lo que el navegador guarda: los Dofus elegidos (slugs), las mazmorras ya hechas y cuántas
  * unidades de cada objeto de la lista de compras ya tiene el personaje (por ID de Payload).
  */
-export type PlannerState = { picks: string[]; runs: string[]; owned: Record<string, number> }
+export type PlannerState = {
+  picks: string[]
+  runs: string[]
+  owned: Record<string, number>
+  /** Las mazmorras de «Antes de empezar» ya hechas, por la clave de su entrada. */
+  dungeons: string[]
+}
 
-export const emptyState = (): PlannerState => ({ picks: [], runs: [], owned: {} })
+export const emptyState = (): PlannerState => ({ picks: [], runs: [], owned: {}, dungeons: [] })
 
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
@@ -31,13 +37,18 @@ function counts(value: unknown): Record<string, number> {
   return out
 }
 
-/** Lee lo guardado; lo que no tenga forma vale como vacío y lo guardado sin `owned` sigue valiendo. */
+/** Lee lo guardado; lo que no tenga forma vale como vacío y lo guardado sin `owned` ni `dungeons` sigue valiendo. */
 export function parseState(text: string | null): PlannerState {
   try {
     const raw: unknown = JSON.parse(text ?? 'null')
     if (typeof raw !== 'object' || raw === null) return emptyState()
-    const { picks, runs, owned } = raw as Record<string, unknown>
-    return { picks: strings(picks), runs: strings(runs), owned: counts(owned) }
+    const { picks, runs, owned, dungeons } = raw as Record<string, unknown>
+    return {
+      picks: strings(picks),
+      runs: strings(runs),
+      owned: counts(owned),
+      dungeons: strings(dungeons),
+    }
   } catch {
     return emptyState()
   }
@@ -82,12 +93,21 @@ export const plural = (n: number, [one, many]: readonly [string, string]) =>
 /** «1 misión», «3 misiones». */
 export const questCount = (n: number) => plural(n, s.route.quest)
 
-/** El resumen de la ruta: las tres cifras con su plural; `saved` es null si no se ahorra nada. */
-export function summaryParts(route: { total: number; stops: number; saved: number }) {
+/**
+ * El resumen de la ruta: las cifras con su plural; `saved` es null si no se ahorra nada y
+ * `dungeons` (las de «Antes de empezar» que faltan) solo está si hay alguna.
+ */
+export function summaryParts(route: {
+  total: number
+  stops: number
+  saved: number
+  dungeons?: number
+}) {
   return {
     quests: questCount(route.total),
     stops: plural(route.stops, s.route.stopWord),
     saved: route.saved > 0 ? plural(route.saved, s.route.run) : null,
+    ...(route.dungeons ? { dungeons: plural(route.dungeons, s.route.dungeon) } : {}),
   }
 }
 

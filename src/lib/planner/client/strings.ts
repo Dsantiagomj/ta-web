@@ -33,8 +33,11 @@ export const plannerStrings = {
     quest: ['misión', 'misiones'] as const,
     stopWord: ['parada', 'paradas'] as const,
     run: ['pasada', 'pasadas'] as const,
+    dungeon: ['mazmorra', 'mazmorras'] as const,
     /** «<N misiones> en <M paradas>». */
     sumIn: ' en ',
+    /** «<N misiones> y <D mazmorras> en <M paradas>». */
+    sumAnd: ' y ',
     /** «. Juntando las misiones… te ahorras <K pasadas>.» */
     sumSaved: '. Juntando las misiones que piden la misma mazmorra te ahorras ',
     sumEnd: '.',
@@ -53,6 +56,21 @@ export const plannerStrings = {
     did: (n: number) => `Ya hechas de estos Dofus (${n})`,
     undo: 'Desmarcar',
     undoLabel: (name: string) => `Desmarcar «${name}»`,
+  },
+  /** La parada «Antes de empezar»: las mazmorras que piden los Dofus y ninguna misión. */
+  before: {
+    tag: 'Antes de empezar',
+    title: 'Mazmorras de tus Dofus',
+    lead: 'Tus Dofus piden estas mazmorras y ninguna misión de la ruta te manda a ellas.',
+    byLevel: 'Una de estas, según tu nivel',
+    levelName: 'según tu nivel',
+    doneLabel: (name: string) => `Marcar «Mazmorra ${name}» como hecha`,
+    toast: (name: string) => `Mazmorra ${name} hecha`,
+    toastLevel: 'Mazmorra de tu nivel hecha',
+    did: (n: number) => `Mazmorras hechas (${n})`,
+    undo: 'Desmarcar',
+    undoLabel: (name: string) => `Desmarcar «Mazmorra ${name}»`,
+    option: (range: string | undefined, name: string) => (range ? `${range} · ${name}` : name),
   },
   /** Las dos vistas, bajo «Tus Dofus». */
   tabs: {
