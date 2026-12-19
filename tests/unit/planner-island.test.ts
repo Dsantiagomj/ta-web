@@ -21,6 +21,7 @@ const quest = (id: number, extra: Partial<PlannerData['quests'][string]> = {}) =
   giver: null,
   prereqs: [],
   dungeons: [],
+  needs: [],
   ...extra,
 })
 
@@ -38,16 +39,39 @@ const data: PlannerData = {
     '6': quest(6),
   },
   dungeons: { '9': { id: 9, name: 'Mazmorra del Bwork', boss: null } },
+  items: {},
+}
+
+// La lista de compras: Esmeralda pide la misión 1 (cuerda x3, anillo sin cantidad) y la 2 (cuerda
+// x2, en la misma zona); Púrpura, la 4 (pluma, en otra zona) y la 5 queda sin lugar fijo.
+const shopData: PlannerData = {
+  ...data,
+  quests: {
+    ...data.quests,
+    '1': quest(1, {
+      needs: [
+        { item: 10, quantity: 3 },
+        { item: 11, quantity: null, detail: 'opcional' },
+      ],
+    }),
+    '2': quest(2, { needs: [{ item: 10, quantity: 2 }], dungeons: [] }),
+    '4': quest(4, { zone: 'Astrub', needs: [{ item: 12, quantity: 1 }], dungeons: [] }),
+  },
+  items: {
+    '10': { id: 10, name: 'Cuerda', icon: null },
+    '11': { id: 11, name: 'Anillo', icon: null },
+    '12': { id: 12, name: 'Pluma', icon: null },
+  },
 }
 
 let root: HTMLElement
 let stop: () => void
 
-const mount = () => {
+const mount = (planner: PlannerData = data) => {
   document.body.innerHTML = `<main data-plan-root>
     <p data-plan-who hidden></p>
     <ul data-plan-grid>
-      ${data.dofus
+      ${planner.dofus
         .map(
           (d) =>
             `<li><button type="button" data-pick="${d.slug}" aria-pressed="false"><span data-plan-note></span></button></li>`,
@@ -57,7 +81,7 @@ const mount = () => {
     <div data-plan-out></div>
   </main>`
   root = document.querySelector('main')!
-  stop = startPlanner(root, data)
+  stop = startPlanner(root, planner)
 }
 
 const out = () => root.querySelector('[data-plan-out]')!
@@ -211,5 +235,291 @@ describe('startPlanner', () => {
     expect(row(5).querySelector('.lq__k')!.textContent).toBe('Nivel 50 · Sin lugar fijo')
     expect(row(6).querySelector('.plan-tag')!.textContent).toBe('Requisito')
     expect(row(4).textContent).not.toContain('Requisito')
+  })
+})
+
+describe('la lista de compras', () => {
+  const tab = (view: string) => root.querySelector<HTMLButtonElement>(`[data-plan-view="${view}"]`)!
+  const rows = () => [...out().querySelectorAll('.shop-row')]
+  const names = () => rows().map((r) => r.querySelector('.shop-row__t')!.textContent)
+  const row = (id: number) => out().querySelector<HTMLElement>(`[data-shop-row="${id}"]`)!
+  const owned = () => JSON.parse(localStorage.getItem('ta-web:planner')!).owned
+  const open = (planner = shopData) => {
+    mount(planner)
+    card('esmeralda').click()
+    card('purpura').click()
+    tab('compras').click()
+  }
+
+  it('dos pestañas: «Tu ruta» por defecto, y cambiar guarda ?vista= en la dirección', () => {
+    mount(shopData)
+    card('esmeralda').click()
+    const list = root.querySelector('[role="tablist"]')!
+    expect(
+      [...list.querySelectorAll('[role="tab"]')].map((t) => t.firstChild!.textContent),
+    ).toEqual(['Tu ruta', 'Lista de compras'])
+    expect(tab('ruta').getAttribute('aria-selected')).toBe('true')
+    expect(out().querySelectorAll('.plan-row')).toHaveLength(2)
+    tab('compras').click()
+    expect(tab('compras').getAttribute('aria-selected')).toBe('true')
+    expect(tab('ruta').getAttribute('aria-selected')).toBe('false')
+    expect(window.location.search).toBe('?vista=compras')
+    expect(out().querySelector('.plan-row')).toBeNull()
+    expect(rows().length).toBeGreaterThan(0)
+    expect(document.activeElement).toBe(tab('compras'))
+    tab('ruta').click()
+    expect(window.location.search).toBe('')
+    expect(out().querySelectorAll('.plan-row')).toHaveLength(2)
+  })
+
+  it('?vista=compras abre la lista al llegar', () => {
+    window.history.replaceState(null, '', '/planificador?vista=compras&dofus=esmeralda')
+    mount(shopData)
+    expect(tab('compras').getAttribute('aria-selected')).toBe('true')
+    expect(rows()).toHaveLength(2)
+    expect(window.location.search).toBe('?vista=compras')
+  })
+
+  it('la pestaña de la lista lleva cuántos objetos faltan', () => {
+    mount(shopData)
+    expect(tab('compras').querySelector('.plan-tabs__n')).toBeNull()
+    card('esmeralda').click()
+    expect(tab('compras').querySelector('.plan-tabs__n')!.textContent).toBe('2')
+    card('purpura').click()
+    expect(tab('compras').querySelector('.plan-tabs__n')!.textContent).toBe('3')
+  })
+
+  it('sin Dofus, o sin objetos en la ruta, los estados vacíos', () => {
+    mount(shopData)
+    tab('compras').click()
+    expect(out().textContent).toBe('Elige al menos un Dofus y aquí sale lo que necesitas.')
+    stop()
+    mount(data)
+    card('esmeralda').click()
+    tab('compras').click()
+    expect(out().textContent).toBe('Las misiones que te faltan no piden ningún objeto.')
+  })
+
+  it('el resumen, cada fila con su total, detalle y «Para …» con las cantidades', () => {
+    open()
+    expect(out().querySelector('.plan-sum')!.textContent).toBe(
+      'Te faltan 3 objetos para las 3 misiones de tu ruta que piden algo. Marca lo que ya tienes.',
+    )
+    expect(row(10).querySelector('.shop-row__t')!.textContent).toBe('5 × Cuerda')
+    expect(row(11).querySelector('.shop-row__t')!.textContent).toBe('Anillo')
+    expect(row(11).querySelector('.shop-row__d')!.textContent).toBe('opcional')
+    expect(row(10).querySelector('.shop-row__k')!.textContent).toBe(
+      'Para Misión 1 (3) y Misión 2 (2)',
+    )
+    expect(row(10).querySelector('.shop-row__k a')!.getAttribute('href')).toBe('/mision-1')
+    expect(row(12).querySelector('.shop-row__k')!.textContent).toBe('Para Misión 4')
+    // Sin cantidad o con una sola, no hay contador.
+    expect(row(11).querySelector('.shop-qty')).toBeNull()
+    expect(row(12).querySelector('.shop-qty')).toBeNull()
+    expect(row(10).querySelector('.shop-qty__of')!.textContent).toBe('de 5')
+  })
+
+  it('«Por parada» agrupa bajo la primera parada; «Todo junto» va de la A a la Z', () => {
+    open()
+    const heads = [...out().querySelectorAll('.shop-stop')].map((s) => [
+      s.querySelector('.plan-stop__n')!.textContent,
+      s.querySelector('.plan-stop__t')!.textContent,
+      [...s.querySelectorAll('.shop-row__t')].map((r) => r.textContent),
+    ])
+    expect(heads).toEqual([
+      ['Antes de la parada 1', 'Amakna', ['5 × Cuerda', 'Anillo']],
+      ['Antes de la parada 2', 'Astrub', ['1 × Pluma']],
+    ])
+    const group = out().querySelector('[role="radiogroup"]')!
+    expect(group.querySelector('[aria-checked="true"]')!.textContent).toBe('Por parada')
+    group.querySelector<HTMLButtonElement>('[data-shop-group="todo"]')!.click()
+    expect(names()).toEqual(['Anillo', '5 × Cuerda', '1 × Pluma'])
+    expect(out().querySelector('.shop-stop')).toBeNull()
+    expect(document.activeElement!.getAttribute('data-shop-group')).toBe('todo')
+  })
+
+  it('+ y − cambian cuántos tienes y lo guardan en la clave del planificador', () => {
+    open()
+    const plus = () => row(10).querySelector<HTMLButtonElement>('[data-shop-step="1"]')!
+    const minus = () => row(10).querySelector<HTMLButtonElement>('[data-shop-step="-1"]')!
+    expect(minus().disabled).toBe(true)
+    plus().click()
+    plus().click()
+    expect(owned()).toEqual({ '10': 2 })
+    expect(row(10).querySelector<HTMLInputElement>('.shop-qty__in')!.value).toBe('2')
+    expect(row(10).querySelector('.shop-bar span')!.getAttribute('style')).toBe('--p:40%')
+    // El foco se queda en el botón que se usó.
+    expect(document.activeElement).toBe(plus())
+    minus().click()
+    expect(owned()).toEqual({ '10': 1 })
+    minus().click()
+    expect(owned()).toEqual({})
+    expect(JSON.parse(localStorage.getItem('ta-web:planner')!).picks).toEqual([
+      'esmeralda',
+      'purpura',
+    ])
+  })
+
+  it('escribir un número lo guarda, dentro de 0 y el total', () => {
+    open()
+    const input = () => row(10).querySelector<HTMLInputElement>('.shop-qty__in')!
+    input().value = '3'
+    input().dispatchEvent(new Event('change', { bubbles: true }))
+    expect(owned()).toEqual({ '10': 3 })
+    input().value = 'abc'
+    input().dispatchEvent(new Event('change', { bubbles: true }))
+    expect(owned()).toEqual({})
+    input().value = '2'
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    expect(owned()).toEqual({ '10': 2 })
+    expect(input().getAttribute('inputmode')).toBe('numeric')
+  })
+
+  it('llegar al total pasa el objeto a «Ya lo tienes» con aviso y «Deshacer» que devuelve lo de antes', () => {
+    vi.useFakeTimers()
+    open()
+    row(10).querySelector<HTMLInputElement>('.shop-qty__in')!.value = '2'
+    row(10)
+      .querySelector('.shop-qty__in')!
+      .dispatchEvent(new Event('change', { bubbles: true }))
+    expect(owned()).toEqual({ '10': 2 })
+    row(10).querySelector<HTMLButtonElement>('[data-shop-got]')!.click()
+    expect(owned()).toEqual({ '10': 5 })
+    const toast = document.querySelector('.qd-toast')!
+    expect(toast.textContent).toContain('Ya tienes Cuerda')
+    expect(row(10).hasAttribute('data-leaving')).toBe(true)
+    vi.advanceTimersByTime(500)
+    expect(names()).toEqual(['Anillo', '1 × Pluma'])
+    expect(out().querySelector('.plan-did summary')!.textContent).toBe('Ya lo tienes (1)')
+    expect(tab('compras').querySelector('.plan-tabs__n')!.textContent).toBe('2')
+    toast.querySelector<HTMLButtonElement>('.qd-toast__act')!.click()
+    expect(owned()).toEqual({ '10': 2 })
+    expect(names()).toContain('5 × Cuerda')
+    expect(row(10).querySelector<HTMLInputElement>('.shop-qty__in')!.value).toBe('2')
+  })
+
+  it('el tick de un objeto sin cantidad vale uno; «Desmarcar» lo devuelve a la lista', () => {
+    vi.useFakeTimers()
+    open()
+    row(11).querySelector<HTMLButtonElement>('[data-shop-got]')!.click()
+    vi.advanceTimersByTime(500)
+    expect(owned()).toEqual({ '11': 1 })
+    expect(out().querySelector('.plan-did li')!.textContent).toBe('AnilloDesmarcar')
+    out().querySelector<HTMLButtonElement>('[data-shop-ungot="11"]')!.click()
+    expect(owned()).toEqual({})
+    expect(names()).toContain('Anillo')
+    expect(out().querySelector('.plan-did')).toBeNull()
+  })
+
+  it('con todo en mano, el resumen lo dice y no hay «Copiar»', () => {
+    vi.useFakeTimers()
+    mount(shopData)
+    card('purpura').click()
+    tab('compras').click()
+    row(12).querySelector<HTMLButtonElement>('[data-shop-got]')!.click()
+    vi.advanceTimersByTime(500)
+    expect(out().querySelector('.plan-sum')!.textContent).toBe(
+      'Ya tienes todo lo que piden las misiones de tu ruta.',
+    )
+    expect(out().querySelector('[data-shop-copy]')).toBeNull()
+    expect(out().querySelector('.plan-did')!.hasAttribute('open')).toBe(true)
+    expect(out().querySelector('.shop-foot')!.textContent).toBe(
+      'Cuando marcas una misión como hecha, lo que pedía sale de la lista.',
+    )
+  })
+
+  it('«Copiar lo que falta» escribe el texto en el portapapeles y avisa', async () => {
+    localStorage.setItem(
+      'ta-web:character',
+      JSON.stringify({
+        v: 1,
+        active: 'c1',
+        list: [{ id: 'c1', name: 'Lin', server: null, head: null, readOnly: false }],
+      }),
+    )
+    localStorage.setItem(
+      'ta-web:planner:c1',
+      JSON.stringify({ picks: ['esmeralda'], runs: [], owned: { '10': 2 } }),
+    )
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    mount(shopData)
+    tab('compras').click()
+    out().querySelector<HTMLButtonElement>('[data-shop-copy]')!.click()
+    expect(writeText).toHaveBeenCalledWith('Lista de compras de Lin\n3 × Cuerda\nAnillo')
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(document.querySelector('.qd-toast')!.textContent).toContain('Lista copiada')
+  })
+
+  it('un personaje de solo ver ve la lista con todo desactivado', () => {
+    localStorage.setItem(
+      'ta-web:character',
+      JSON.stringify({
+        v: 1,
+        active: 'c1',
+        list: [{ id: 'c1', name: 'Lin', server: null, head: null, readOnly: true }],
+      }),
+    )
+    localStorage.setItem(
+      'ta-web:planner:c1',
+      JSON.stringify({ picks: ['esmeralda'], runs: [], owned: { '11': 1 } }),
+    )
+    mount(shopData)
+    tab('compras').click()
+    const controls = [
+      ...out().querySelectorAll<HTMLButtonElement | HTMLInputElement>(
+        '[data-shop-step], .shop-qty__in, [data-shop-got], [data-shop-ungot]',
+      ),
+    ]
+    expect(controls.length).toBeGreaterThan(3)
+    expect(controls.every((c) => c.disabled)).toBe(true)
+    row(10).querySelector<HTMLButtonElement>('[data-shop-got]')!.click()
+    expect(JSON.parse(localStorage.getItem('ta-web:planner:c1')!).owned).toEqual({ '11': 1 })
+  })
+
+  it('marcar una misión hecha en la ruta saca sus objetos de la lista y de la pestaña', () => {
+    vi.useFakeTimers()
+    mount(shopData)
+    card('esmeralda').click()
+    expect(tab('compras').querySelector('.plan-tabs__n')!.textContent).toBe('2')
+    out().querySelector<HTMLButtonElement>('[data-plan-done="1"]')!.click()
+    vi.advanceTimersByTime(500)
+    // La 1 se va: queda la cuerda x2 de la misión 2 y desaparece el anillo.
+    expect(tab('compras').querySelector('.plan-tabs__n')!.textContent).toBe('1')
+    tab('compras').click()
+    expect(names()).toEqual(['2 × Cuerda'])
+  })
+
+  it('si guardar o leer falla no se rompe: los conteos valen mientras la página siga abierta', () => {
+    const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key: string) => {
+      if (key.startsWith('ta-web:planner')) throw new Error('bloqueado')
+      return null
+    })
+    const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('lleno')
+    })
+    try {
+      mount(shopData)
+      card('esmeralda').click()
+      tab('compras').click()
+      row(10).querySelector<HTMLButtonElement>('[data-shop-step="1"]')!.click()
+      expect(row(10).querySelector<HTMLInputElement>('.shop-qty__in')!.value).toBe('1')
+    } finally {
+      read.mockRestore()
+      write.mockRestore()
+    }
+  })
+
+  it('un estado viejo sin owned carga y se completa al guardar sin tocar picks ni runs', () => {
+    localStorage.setItem('ta-web:planner', JSON.stringify({ picks: ['esmeralda'], runs: ['x@1'] }))
+    mount(shopData)
+    tab('compras').click()
+    row(10).querySelector<HTMLButtonElement>('[data-shop-step="1"]')!.click()
+    expect(JSON.parse(localStorage.getItem('ta-web:planner')!)).toEqual({
+      picks: ['esmeralda'],
+      runs: ['x@1'],
+      owned: { '10': 1 },
+    })
   })
 })
