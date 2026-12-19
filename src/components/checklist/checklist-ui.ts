@@ -4,8 +4,10 @@
 
 import { checklistDetailsUrl, type ChecklistDetails } from '@/lib/checklists/details-url'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
+import { CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
 import { fold } from '@/lib/text/fold'
 
+import type { GroupUi } from './group-ui'
 import { checklistIslandStrings as s } from './island-strings'
 import type { ProgressUi } from './progress-ui'
 
@@ -162,6 +164,7 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
 
   let timer: ReturnType<typeof setTimeout> | undefined
   let progress: ProgressUi | null = null
+  let group: GroupUi | null = null
   const filter = () => {
     const query = search?.value.trim() ?? ''
     const words = fold(query).split(/\s+/).filter(Boolean)
@@ -171,11 +174,12 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
       const text = row.dataset.search ?? ''
       const match =
         words.every((word) => (/^\d+$/.test(word) ? n === Number(word) : text.includes(word))) &&
-        (progress?.matches(n) ?? true)
+        (progress?.matches(n) ?? true) &&
+        (group?.matches(n) ?? true)
       row.hidden = !match
       if (match) shown++
     }
-    const filtered = progress?.emptyText() ?? null
+    const filtered = progress?.emptyText() ?? group?.emptyText() ?? null
     if (empty) {
       empty.hidden = shown > 0
       empty.textContent = shown ? '' : query ? s.searchEmpty(query) : (filtered ?? '')
@@ -278,6 +282,49 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     })
     .catch((error: unknown) => console.error(error))
 
+  // El grupo (PREM-7): solo con sesión, o sea, cuando la cuenta ya apuntó sus personajes en
+  // `ta-web:character` (puede ser ahora o cuando termine de arrancar). Quien no entró no
+  // descarga nada de esto.
+  let groupLoading = false
+  const hasAccount = () => {
+    try {
+      return readCharacters(window.localStorage) !== null
+    } catch {
+      return false
+    }
+  }
+  const syncGroup = () => {
+    if (stopped) return
+    if (!hasAccount()) {
+      // Cerró la sesión: el grupo se va con ella.
+      group?.destroy()
+      group = null
+      return
+    }
+    if (group || groupLoading) return
+    groupLoading = true
+    import('./group-ui')
+      .then(({ startGroup }) => {
+        groupLoading = false
+        if (stopped || group || !hasAccount()) return
+        const data = latest()
+        group = startGroup({
+          checklistId: data.checklistId,
+          stepIds: data.steps.map(([stepId]) => stepId),
+          refilter: filter,
+        })
+      })
+      .catch((error: unknown) => {
+        groupLoading = false
+        console.error(error)
+      })
+  }
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === CHARACTER_KEY || event.key === null) syncGroup()
+  }
+  window.addEventListener('storage', onStorage)
+  syncGroup()
+
   // Los detalles, una vez por página, después de pintarla.
   const controller = new AbortController()
   fetch(checklistDetailsUrl(latest().slug, location.pathname.startsWith('/vista-previa/')), {
@@ -305,6 +352,8 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
   return () => {
     stopped = true
     progress?.destroy()
+    group?.destroy()
+    window.removeEventListener('storage', onStorage)
     controller.abort()
     clearTimeout(timer)
     document.removeEventListener('click', onClick)
