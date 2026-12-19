@@ -61,7 +61,21 @@ export type PlannerDungeon = {
   name: string
   /** La imagen de la mazmorra o la de su jefe. */
   boss: ImageAsset | null
+  /** El nivel de la mazmorra (`dungeons.level`); null si no lo tiene. */
+  level: number | null
 }
+
+/** Una opción de una mazmorra que pide la guía de un Dofus: la mazmorra y, si va por nivel, el
+ * rango tal cual lo escribió Torre («Nivel 80 al 114»). */
+export type PlannerDungeonOption = { dungeon: number; range?: string }
+
+/**
+ * Una mazmorra que pide la guía de un Dofus en «Necesitarás» (PREM-10 S7). Con una opción, esa
+ * mazmorra; con varias, una de ellas según el nivel del personaje («Nivel 80 al 114:
+ * Malefíscof.», «Nivel 115 al 139: Fraktal.»…). Las notas que no casan con una mazmorra
+ * (llaves, «Hacer mazmorras de nivel 200…») no están.
+ */
+export type PlannerDofusDungeon = { options: PlannerDungeonOption[] }
 
 export type PlannerDofus = {
   slug: string
@@ -69,6 +83,8 @@ export type PlannerDofus = {
   egg: ImageAsset | null
   /** Las filas de misiones de la guía, en orden: varias en una fila son alternativas. */
   rows: number[][]
+  /** Las mazmorras que pide su guía en «Necesitarás», en su orden. */
+  dungeons: PlannerDofusDungeon[]
 }
 
 export type PlannerData = {
@@ -98,4 +114,17 @@ export type Route = {
   total: number
   /** Pasadas por mazmorra que se ahorran: por cada mazmorra juntada, sus misiones menos una. */
   saved: number
+}
+
+/**
+ * Una fila de «Antes de empezar» (S7): una mazmorra que piden los Dofus elegidos y que ninguna
+ * misión suya pide. key es la clave con que se marca hecha (sus mazmorras, ordenadas y unidas
+ * con «-»); dofus, los slugs de los Dofus elegidos que la piden; level, el más bajo de sus
+ * opciones (null si ninguna lo tiene).
+ */
+export type BeforeDungeon = {
+  key: string
+  options: PlannerDungeonOption[]
+  dofus: string[]
+  level: number | null
 }

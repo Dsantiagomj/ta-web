@@ -605,6 +605,46 @@ export function dungeonNoteLabels(guide: Pick<DofusGuideDoc, 'needs'>): string[]
   return [...new Set(labels)]
 }
 
+// La franja de nivel con la que Torre abre las notas por nivel («Nivel 80 al 114: Malefíscof.»,
+// «Nivel 180+: Templo del Dios Kao.»): el texto antes de los dos puntos es el rango.
+const LEVEL_RANGE = /^\s*(nivel\s+\d+\s*(?:\+|(?:a|al)\s+\d+))\s*:/iu
+
+/** Una opción de una mazmorra que pide una guía de Dofus: su nota y, si va por nivel, el rango. */
+export interface DungeonNeedOption {
+  label: string
+  range?: string
+}
+
+/**
+ * Las mazmorras que pide «Necesitarás», una entrada por cada una, en su orden (planificador):
+ * las mismas notas que van como mazmorra en la página (dungeonNoteLabels). Las notas seguidas
+ * de un grupo que abren con un rango de nivel son una sola entrada con varias opciones, cada
+ * una con su rango tal cual lo escribió Torre; cualquier otra es una entrada de una opción.
+ */
+export function dungeonNeedEntries(guide: Pick<DofusGuideDoc, 'needs'>): DungeonNeedOption[][] {
+  const entries: DungeonNeedOption[][] = []
+  for (const group of guide.needs?.groups ?? []) {
+    let levels: DungeonNeedOption[] | null = null
+    for (const row of group.rows ?? []) {
+      if (row.blockType !== 'needNote') continue
+      const label = noteLabel(row.text)
+      if (!isDungeonRow(group.name, label)) continue
+      const range = LEVEL_RANGE.exec(label)?.[1]?.replace(/\s+/gu, ' ').trim()
+      if (!range) {
+        levels = null
+        entries.push([{ label }])
+        continue
+      }
+      if (!levels) {
+        levels = []
+        entries.push(levels)
+      }
+      levels.push({ label, range })
+    }
+  }
+  return entries
+}
+
 function needRows(
   rows: NeedRowDoc[],
   group: string | null | undefined,
