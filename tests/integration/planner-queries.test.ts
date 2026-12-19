@@ -36,7 +36,7 @@ const small = (value: unknown) => {
   const { original: _original, ...rest } = asset
   return rest
 }
-const ids = { d1: 0, d2: 0, d3: 0 }
+const ids = { d1: 0, d2: 0, d3: 0, d4: 0, d5: 0 }
 
 function newAuth() {
   return createMemberAuth(payload.db.drizzle, {
@@ -58,11 +58,11 @@ async function cleanUp() {
   await payload.delete({ collection: 'subareas', where: { dofusId: { in: [931901, 931902] } } })
   await payload.delete({
     collection: 'dungeons',
-    where: { dofusId: { in: [931301, 931303, 931304, 931306] } },
+    where: { dofusId: { in: [931301, 931303, 931304, 931306, 931311, 931312] } },
   })
   await payload.delete({
     collection: 'monsters',
-    where: { dofusId: { in: [931302, 931305, 931307] } },
+    where: { dofusId: { in: [931302, 931305, 931307, 931321, 931322] } },
   })
   await payload.delete({
     collection: 'items',
@@ -74,6 +74,28 @@ async function cleanUp() {
 async function image(alt: string) {
   return (await payload.create({ collection: 'media', data: { alt }, file: tinyPng() })).id
 }
+
+/** Un texto de Torre como lo guarda el panel (Lexical), para las notas de Necesitarás de un Dofus. */
+const richText = (value: string) => ({
+  root: {
+    type: 'root',
+    direction: null,
+    format: '',
+    indent: 0,
+    version: 1,
+    children: [
+      {
+        type: 'paragraph',
+        format: '',
+        indent: 0,
+        version: 1,
+        children: [{ type: 'text', text: value, format: 0, version: 1 }],
+      },
+    ],
+  },
+})
+const needNote = (line: string) =>
+  ({ blockType: 'needNote' as const, text: richText(line) }) as never
 
 /** Una nota de Necesitarás por línea, como las guarda el panel (summary.needs.notes). */
 const notes = (...lines: string[]) => lines.join('\n')
@@ -155,7 +177,7 @@ beforeAll(async () => {
       collection: 'dungeons',
       data: { dofusId, name, ...extra } as never,
     })
-  ids.d1 = (await create(931301, 'Antro Uno Plprueba', { bosses: [boss.id] })).id
+  ids.d1 = (await create(931301, 'Antro Uno Plprueba', { bosses: [boss.id], level: 50 })).id
   // Sin jefe, una mazmorra no casa por su nombre: esta lleva un jefe sin imagen.
   const bossless = await payload.create({
     collection: 'monsters',
@@ -177,6 +199,18 @@ beforeAll(async () => {
     bosses: [hiddenBoss.id],
     correction: { hidden: true },
   })
+
+  // Dos para los rangos de nivel de un Dofus: una con la imagen de su jefe, otra sin nivel.
+  const bossFour = await payload.create({
+    collection: 'monsters',
+    data: { dofusId: 931321, name: 'Jefe Cuatro Plprueba', image: media.boss },
+  })
+  const bossFive = await payload.create({
+    collection: 'monsters',
+    data: { dofusId: 931322, name: 'Jefe Cinco Plprueba' },
+  })
+  ids.d4 = (await create(931311, 'Fosa Cuatro Plprueba', { bosses: [bossFour.id], level: 100 })).id
+  ids.d5 = (await create(931312, 'Torre Cinco Plprueba', { bosses: [bossFive.id] })).id
 
   await payload.create({
     collection: 'subareas',
@@ -295,6 +329,24 @@ beforeAll(async () => {
       order: 1,
       state: 'published',
       egg: media.egg,
+      // Lo que pide su Necesitarás: una mazmorra por nombre (la misma dos veces y la que ya pide
+      // Alfa), una llave y una nota que no casan con ninguna, y dos opciones por nivel.
+      needs: {
+        groups: [
+          {
+            name: 'mazmorras',
+            rows: [
+              needNote('1 x Mazmorra Antro Uno Plprueba.'),
+              needNote('Llave de la Mazmorra Anillo Escarlata Plprueba.'),
+              needNote('Hacer mazmorras de nivel 200 para un drop del 0,7% xD.'),
+              needNote('1 x Mazmorra Antro Uno Plprueba.'),
+              needNote('Nivel 80 al 114: Fosa Cuatro Plprueba.'),
+              needNote('Nivel 115 al 139: Torre Cinco Plprueba.'),
+              needNote('Nivel 140 a 200: Nada Que Case Plprueba.'),
+            ],
+          },
+        ],
+      },
       parts: [
         { blockType: 'dofusQuests', title: 'Sueltas', quests: [{ guide: alfaGuide.id }] },
         { blockType: 'dofusAchievement', achievement: page.id },
@@ -433,8 +485,50 @@ describe('buildPlannerData', () => {
     expect(Object.values(dungeons).map((dungeon) => dungeon.name)).not.toContain(
       'Cueva Oculta Plprueba',
     )
-    const ours = Object.keys(dungeons).filter((id) => [ids.d1, ids.d2, ids.d3].includes(Number(id)))
-    expect(ours.sort()).toEqual([ids.d1, ids.d2, ids.d3].map(String).sort())
+    // Las de los Dofus (d4 y d5) también están en el diccionario.
+    const ours = Object.keys(dungeons).filter((id) =>
+      [ids.d1, ids.d2, ids.d3, ids.d4, ids.d5].includes(Number(id)),
+    )
+    expect(ours.sort()).toEqual([ids.d1, ids.d2, ids.d3, ids.d4, ids.d5].map(String).sort())
+  })
+
+  it('cada Dofus lleva las mazmorras de su Necesitarás: las que casan, en orden y sin repetir', async () => {
+    const { dofus } = await buildPlannerData(payload)
+    const uno = dofus.find((entry) => entry.slug === 'prueba-pl-uno')!
+    // La llave y «Hacer mazmorras de nivel 200…» no casan con ninguna y no salen; la misma
+    // mazmorra dos veces es una entrada; la opción por nivel que no casa se cae sola.
+    expect(uno.dungeons).toEqual([
+      { options: [{ dungeon: ids.d1 }] },
+      {
+        options: [
+          { dungeon: ids.d4, range: 'Nivel 80 al 114' },
+          { dungeon: ids.d5, range: 'Nivel 115 al 139' },
+        ],
+      },
+    ])
+    // Sin Necesitarás, sin mazmorras.
+    expect(dofus.find((entry) => entry.slug === 'prueba-pl-dos')!.dungeons).toEqual([])
+  })
+
+  it('las mazmorras de un Dofus entran en el diccionario con su nivel y la imagen de su jefe', async () => {
+    const { dungeons } = await buildPlannerData(payload)
+    const asset = async (id: number) => small(await payload.findByID({ collection: 'media', id }))
+    // Casan por el nombre aunque la nota abra con la franja de nivel.
+    expect(dungeons[ids.d4]).toEqual({
+      id: ids.d4,
+      name: 'Fosa Cuatro Plprueba',
+      boss: await asset(media.boss),
+      level: 100,
+    })
+    // Sin nivel guardado, null; sin imagen de jefe, tampoco hay imagen.
+    expect(dungeons[ids.d5]).toEqual({
+      id: ids.d5,
+      name: 'Torre Cinco Plprueba',
+      boss: null,
+      level: null,
+    })
+    expect(dungeons[ids.d1]!.level).toBe(50)
+    expect(dungeons[ids.d3]!.level).toBeNull()
   })
 
   it('cada mazmorra lleva su nombre y su imagen: la propia gana a la de su jefe', async () => {
@@ -444,13 +538,20 @@ describe('buildPlannerData', () => {
       id: ids.d1,
       name: 'Antro Uno Plprueba',
       boss: await asset(media.boss),
+      level: 50,
     })
     expect(dungeons[ids.d2]).toEqual({
       id: ids.d2,
       name: 'Cripta Dos Plprueba',
       boss: await asset(media.dungeon),
+      level: null,
     })
-    expect(dungeons[ids.d3]).toEqual({ id: ids.d3, name: 'Sótano Tres Plprueba', boss: null })
+    expect(dungeons[ids.d3]).toEqual({
+      id: ids.d3,
+      name: 'Sótano Tres Plprueba',
+      boss: null,
+      level: null,
+    })
   })
 
   it('cabe de sobra en la caché de Next (2 MB)', async () => {

@@ -9,6 +9,7 @@ import { ACHIEVEMENT_PAGES_TAG } from '@/lib/achievements/cache'
 import { dungeonPicks, guideItemNeeds, noteLabels, type GuideRef } from '@/lib/achievements/page'
 import { readNoteItems } from '@/lib/achievements/queries'
 import { DOFUS_GUIDES_REVALIDATE, DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
+import { dungeonNeedEntries, type DofusGuideDoc } from '@/lib/dofus-guides/page'
 import { readDofusList, readDofusQuestRows } from '@/lib/dofus-guides/queries'
 import { corrected, hiddenByTorre } from '@/lib/game-data/correction'
 import { GUIDE_PAGES_TAG } from '@/lib/guides/cache'
@@ -19,7 +20,13 @@ import { mediaImageAsset } from '@/lib/media/image-asset'
 import type { ImageAsset } from '@/components/ui/types'
 import type { Quest } from '@/payload-types'
 
-import type { PlannerData, PlannerDungeon, PlannerItem, PlannerQuest } from './types'
+import type {
+  PlannerData,
+  PlannerDofusDungeon,
+  PlannerDungeon,
+  PlannerItem,
+  PlannerQuest,
+} from './types'
 
 /** Una cara o un huevo pequeños: sin el original, que solo usa el visor y pesa en el JSON. */
 const small = (media: unknown): ImageAsset | null => {
@@ -117,6 +124,23 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
   const dofusIdOf = new Map([...quests].map(([id, doc]) => [id, doc.dofusId]))
   const known = new Set(dofusIdOf.values())
 
+  // Las mazmorras que pide el Necesitarás de cada Dofus, en una sola lectura: las notas que van
+  // como mazmorra en su página, agrupadas por entradas (los rangos de nivel seguidos son una).
+  const dofusEntries = new Map<number, ReturnType<typeof dungeonNeedEntries>>()
+  if (published.length) {
+    const { docs } = await payload.find({
+      collection: 'dofus-guides',
+      where: { id: { in: published.map((doc) => doc.id) } },
+      select: { needs: true },
+      depth: 0,
+      pagination: false,
+      ...visitor,
+    })
+    for (const doc of docs) {
+      dofusEntries.set(doc.id, dungeonNeedEntries(doc as unknown as Pick<DofusGuideDoc, 'needs'>))
+    }
+  }
+
   // Las guías publicadas de esas misiones, con las notas de Necesitarás que dicen sus mazmorras.
   const guides = quests.size
     ? (
@@ -150,7 +174,10 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
     noteLines(guideOf.get(questId)?.summary?.needs?.notes).flatMap(({ note }) =>
       isDungeonNote(note.label) ? [note.label] : [],
     )
-  const labels = [...new Set([...quests.keys()].flatMap(labelsOf))]
+  const dofusLabels = [...dofusEntries.values()].flatMap((entries) =>
+    entries.flatMap((options) => options.map(({ label }) => label)),
+  )
+  const labels = [...new Set([...[...quests.keys()].flatMap(labelsOf), ...dofusLabels])]
   const picks = dungeonPicks(
     [...guideOf.values()].map((guide) => ({ needs: guide.summary?.needs })) as never,
   )
@@ -160,7 +187,7 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
     const [raw, bosses] = await Promise.all([
       payload.find({
         collection: 'dungeons',
-        select: { name: true, bosses: true, correction: true },
+        select: { name: true, level: true, bosses: true, correction: true },
         populate: { monsters: { name: true, correction: true } },
         depth: 1,
         pagination: false,
@@ -175,6 +202,7 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
             {
               id: doc.id,
               name: corrected(doc).name ?? '',
+              level: corrected(doc).level ?? null,
               bosses: (doc.bosses ?? []).flatMap((boss) =>
                 typeof boss === 'object' && !hiddenByTorre(boss)
                   ? (corrected(boss).name ?? [])
@@ -192,10 +220,10 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
     for (const label of labels) {
       const choice = choose(label)
       if (choice.how === 'none' || !choice.dungeon) continue
-      const { id, name } = choice.dungeon
+      const { id, name, level } = choice.dungeon
       dungeonOfLabel.set(label, id)
       const boss = small(bosses.get(needKey(label))?.image)
-      dungeons[id] = { id, name, boss: dungeons[id]?.boss ?? boss }
+      dungeons[id] = { id, name, boss: dungeons[id]?.boss ?? boss, level }
     }
   }
 
@@ -298,6 +326,24 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
     }
   }
 
+  // Las mazmorras de cada Dofus: una opción sin mazmorra (una llave, «Hacer mazmorras de nivel
+  // 200…») no está, ni la entrada que se queda sin opciones; una entrada de una opción no se repite.
+  const dungeonsOf = (id: number): PlannerDofusDungeon[] => {
+    const seen = new Set<number>()
+    return (dofusEntries.get(id) ?? []).flatMap((options) => {
+      const matched = options.flatMap(({ label, range }) => {
+        const dungeon = dungeonOfLabel.get(label)
+        return dungeon === undefined ? [] : [{ dungeon, ...(range && { range }) }]
+      })
+      if (matched.length === 0) return []
+      if (matched.length === 1 && !matched[0]!.range) {
+        if (seen.has(matched[0]!.dungeon)) return []
+        seen.add(matched[0]!.dungeon)
+      }
+      return [{ options: matched }]
+    })
+  }
+
   return {
     dofus: published.map((doc) => ({
       slug: doc.slug,
@@ -307,6 +353,7 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
       rows: rowsOf(doc.id)
         .map((row) => row.filter((id) => known.has(id)))
         .filter((row) => row.length > 0),
+      dungeons: dungeonsOf(doc.id),
     })),
     quests: result,
     dungeons,
