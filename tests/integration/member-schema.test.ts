@@ -21,6 +21,8 @@ const MEMBER_TABLES = [
   'member_comment_report',
   'member_device',
   'member_entitlement',
+  'member_group',
+  'member_group_member',
   'member_profile',
   'member_progress',
   'member_rate_limit',
@@ -163,6 +165,22 @@ describe('tablas de miembros', () => {
       'member_id text',
       'saved_at timestamp with time zone',
       'seen_at timestamp with time zone',
+    ])
+    expect(byTable.member_group).toEqual([
+      'checklist_id integer',
+      'created_at timestamp with time zone',
+      'id uuid',
+      'invite_code text',
+      'invite_expires_at timestamp with time zone',
+      'owner_member_id text',
+      'owner_profile_id uuid',
+    ])
+    expect(byTable.member_group_member).toEqual([
+      'checklist_id integer',
+      'group_id uuid',
+      'joined_at timestamp with time zone',
+      'member_id text',
+      'profile_id uuid',
     ])
     expect(byTable.member_device).toEqual([
       'created_at timestamp with time zone',
