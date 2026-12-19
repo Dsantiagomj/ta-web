@@ -11,6 +11,7 @@ import { commentsForExport } from '@/lib/comments/store'
 import { savedGuidesOf } from '@/lib/saved-guides/store'
 
 import { avatarOf } from './avatar'
+import { groupsForExport } from './groups'
 import {
   member,
   memberAccount,
@@ -29,7 +30,7 @@ import type { Drizzle } from './viewer'
 export const CREDENTIAL_PROVIDER = 'credential'
 
 /** La versión del formato del archivo: sube si un campo cambia de sentido o desaparece. */
-export const EXPORT_VERSION = 3
+export const EXPORT_VERSION = 4
 
 type Iso = string
 
@@ -89,6 +90,11 @@ export type AccountExport = {
    * última vez que abrió cada una (PREM-13).
    */
   savedGuides: { guideId: number; savedAt: Iso; seenAt: Iso }[]
+  /**
+   * Los grupos de checklist en que está (PREM-7), con qué personaje y si es el dueño. Nada de los
+   * demás miembros ni del enlace de invitación.
+   */
+  groups: { checklistId: number; profileId: string; owner: boolean; joinedAt: Iso }[]
 }
 
 const iso = (date: Date): Iso => date.toISOString()
@@ -188,9 +194,10 @@ export async function exportAccountData(
         .orderBy(asc(memberStepNote.guideId), asc(memberStepNote.step))
     : []
 
-  const [commented, saved] = await Promise.all([
+  const [commented, saved, groups] = await Promise.all([
     commentsForExport(db, memberId),
     savedGuidesOf(db, memberId),
+    groupsForExport(db, memberId),
   ])
   const devices = await db
     .select({
@@ -277,6 +284,7 @@ export async function exportAccountData(
       savedAt: iso(row.savedAt),
       seenAt: iso(row.seenAt),
     })),
+    groups: groups.map((group) => ({ ...group, joinedAt: iso(group.joinedAt) })),
   }
 }
 
