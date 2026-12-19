@@ -339,6 +339,8 @@ type ByGuide = Map<number, number>
 
 /** Un objeto del total mientras se reúne: lo que pide cada guía al enlazarlo y en sus notas. */
 interface ItemTally {
+  /** ID de Payload del objeto. */
+  id: number
   item: GameItem
   dofusId?: number | null
   superTypeId?: number | null
@@ -417,6 +419,35 @@ function totalNeeds(
   dungeonBosses: Map<string, MediaRef>,
   brought: Set<number>,
 ): AchievementNeeds {
+  const { needs, rows } = countNeeds(guides, noteItems, dungeonBosses, brought)
+  return { ...needs, items: rows.map(({ id: _id, held: _held, ...row }) => row) }
+}
+
+/** Un objeto de «Necesitarás» con su ID de Payload y si basta con tenerlo (onlyHeld). */
+export type GuideItemNeed = NeedItem & { id: number; held: boolean }
+
+/**
+ * Los objetos que pide UNA guía, contados exactamente como «Necesitarás en total» la cuenta sola
+ * (totalNeeds con esa guía): los que enlaza sin los de misión que DofusDB marca, las notas que
+ * nombran un objeto del catálogo, la cantidad de la nota sobre la enlazada, lo que Torre
+ * ocultó fuera y el paréntesis como detalle. Cada fila lleva el ID de Payload del objeto y
+ * `held`, para que quien junte varias misiones sepa si suma o toma la mayor petición. `brought`
+ * son los objetos de DofusDB que esa misión se queda (sus objetivos «bring»).
+ */
+export function guideItemNeeds(
+  guide: GuideRef,
+  noteItems: Map<string, NoteItemDoc>,
+  brought: Set<number>,
+): GuideItemNeed[] {
+  return countNeeds([guide], noteItems, new Map(), brought).rows
+}
+
+function countNeeds(
+  guides: GuideRef[],
+  noteItems: Map<string, NoteItemDoc>,
+  dungeonBosses: Map<string, MediaRef>,
+  brought: Set<number>,
+): { needs: AchievementNeeds; rows: GuideItemNeed[] } {
   const notes = new Map<string, NoteTally>()
   const items = new Map<number, ItemTally>()
   guides.forEach((guide, index) => {
@@ -436,6 +467,7 @@ function totalNeeds(
       if (!known) {
         const { dofusId, superTypeId } = item
         known = {
+          id: item.id,
           item: gameItem(item),
           dofusId,
           superTypeId,
@@ -470,6 +502,7 @@ function totalNeeds(
       const named = found && !hiddenByTorre(found) ? found : undefined
       if (named && !items.has(named.id)) {
         items.set(named.id, {
+          id: named.id,
           item: gameItem(named),
           dofusId: named.dofusId,
           superTypeId: named.superTypeId,
@@ -498,18 +531,21 @@ function totalNeeds(
     } else if (note.combat) needs.tasks.push({ ...row, kind: 'combat' })
     else needs.others.push(row)
   }
-  needs.items = [...items.values()].map((tally): NeedItem => {
+  const rows = [...items.values()].map((tally): GuideItemNeed => {
     const asks = guideAsks(tally)
     const detail = tally.details.size > 0 ? [...tally.details].join('; ') : undefined
-    const row: NeedItem = {
+    const held = onlyHeld(tally, brought)
+    const row: GuideItemNeed = {
+      id: tally.id,
+      held,
       item: tally.item,
       ...(detail && { detail }),
       ...(tally.superTypeId === QUEST_ITEM_SUPER_TYPE_ID && { quest: true as const }),
     }
     if (asks.length === 0) return row
-    return { ...row, quantity: onlyHeld(tally, brought) ? Math.max(...asks) : sum(asks) }
+    return { ...row, quantity: held ? Math.max(...asks) : sum(asks) }
   })
-  return needs
+  return { needs, rows }
 }
 
 function groupItem(doc: SiblingDoc, currentId: number): GroupItem {

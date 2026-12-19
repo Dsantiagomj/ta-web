@@ -25,7 +25,9 @@ const NOW = 1_800_000_000_000
 let payload: Payload
 let auth: ReturnType<typeof newAuth>
 const created: string[] = []
-const media = { egg: 0, boss: 0, dungeon: 0, npc: 0 }
+const media = { egg: 0, boss: 0, dungeon: 0, npc: 0, item: 0 }
+// Los objetos de la guía de Alfa (lista de compras, PREM-11), por nombre.
+const itemIds: Record<string, number> = {}
 
 /** Como la manda el planificador: sin el original del visor, que solo pesa en el JSON. */
 const small = (value: unknown) => {
@@ -61,6 +63,10 @@ async function cleanUp() {
   await payload.delete({
     collection: 'monsters',
     where: { dofusId: { in: [931302, 931305, 931307] } },
+  })
+  await payload.delete({
+    collection: 'items',
+    where: { dofusId: { in: [932001, 932002, 932003, 932004, 932005, 932006, 932007] } },
   })
   await payload.delete({ collection: 'media', where: { alt: { like: 'Plprueba' } } })
 }
@@ -113,6 +119,30 @@ beforeAll(async () => {
   media.boss = await image('Jefe Plprueba')
   media.dungeon = await image('Mazmorra Plprueba')
   media.npc = await image('Pnj Plprueba')
+  media.item = await image('Objeto Plprueba')
+
+  // Los objetos que pide Alfa: recursos, un objeto de misión, dos equipables, uno que Torre
+  // ocultó y uno que solo nombra una nota.
+  const item = async (
+    dofusId: number,
+    name: string,
+    superTypeId: number,
+    extra: Record<string, unknown> = {},
+  ) => {
+    itemIds[name] = (
+      await payload.create({
+        collection: 'items',
+        data: { dofusId, name, superTypeId, image: media.item, ...extra } as never,
+      })
+    ).id
+  }
+  await item(932001, 'Madera Plprueba', 9)
+  await item(932002, 'Carta Plprueba', 14)
+  await item(932003, 'Anillo Plprueba', 1)
+  await item(932004, 'Amuleto Plprueba', 1)
+  await item(932005, 'Tela Plprueba', 9)
+  await item(932006, 'Oculto Plprueba', 9, { correction: { hidden: true } })
+  await item(932007, 'Cuerda Plprueba', 9)
 
   // Tres mazmorras: una con la imagen de su jefe, una con la suya corregida por Torre, y una
   // que solo se elige a mano.
@@ -183,6 +213,8 @@ beforeAll(async () => {
   const alfa = await quest(931001, 'Alfa', {
     levelMin: 100,
     startPositions: [{ npcId: 931801, subAreaId: 931901, x: 3, y: -4 }],
+    // Se queda el Amuleto (objetivo «bring»): el Anillo solo hay que tenerlo.
+    stages: [{ dofusId: 1, objectives: [{ dofusId: 1, kind: 'bring', itemId: 932004 }] }],
   })
   const beta = await quest(931002, 'Beta', { levelMin: 120, prerequisites: [alfa.id] })
   const gama = await quest(931003, 'Gama cruda', {
@@ -208,7 +240,21 @@ beforeAll(async () => {
       draft,
     })
   const alfaGuide = await guide('prueba-pl-alfa', 'Alfa', alfa.id, {
-    notes: notes('1 x Mazmorra Antro Uno Plprueba.', '1 x Mazmorra Cripta Dos Plprueba.'),
+    items: [
+      { item: itemIds['Madera Plprueba'], quantity: 4 },
+      { item: itemIds['Carta Plprueba'], quantity: 1 },
+      { item: itemIds['Anillo Plprueba'], quantity: 1 },
+      { item: itemIds['Amuleto Plprueba'], quantity: 1 },
+      { item: itemIds['Tela Plprueba'], quantity: 5 },
+      { item: itemIds['Oculto Plprueba'], quantity: 2 },
+    ],
+    notes: notes(
+      '1 x Mazmorra Antro Uno Plprueba.',
+      '1 x Mazmorra Cripta Dos Plprueba.',
+      '2 x Tela Plprueba.',
+      '3 x Cuerda Plprueba (para el puente).',
+      '1 x Carta Plprueba.',
+    ),
   })
   await guide('prueba-pl-beta', 'Beta', beta.id, {
     notes: notes('1 x Mazmorra Antro Uno Plprueba.', '1 x Mazmorra del sueño.'),
@@ -343,6 +389,7 @@ describe('buildPlannerData', () => {
       giver: small(npc.docs[0]!.renderRight),
       prereqs: [],
       dungeons: [ids.d1, ids.d2],
+      needs: expect.any(Array),
     })
     // El nombre que Torre corrigió gana; sin lugar fijo ni guía: nulos.
     expect(quests['931003']).toMatchObject({
@@ -449,5 +496,51 @@ describe('GET /api/planificador', () => {
 
   it('la ruta de Next exporta GET', () => {
     expect(typeof GET).toBe('function')
+  })
+})
+
+describe('buildPlannerData: lo que pide cada misión (lista de compras)', () => {
+  it('cuenta los objetos de la guía como «Necesitarás en total» de esa guía sola', async () => {
+    const { quests } = await buildPlannerData(payload)
+    const id = (name: string) => itemIds[`${name} Plprueba`]!
+    // Enlazados con su cantidad; el objeto de misión enlazado y el que Torre ocultó, fuera;
+    // la nota de Torre gana a la enlazada (Tela 5 → 2); una nota con paréntesis nombra el
+    // objeto del catálogo y deja el paréntesis como detalle; una nota con un objeto de misión
+    // lo trae aunque no se enlace.
+    expect(quests['931001']!.needs).toEqual([
+      { item: id('Madera'), quantity: 4 },
+      // Un equipable que la misión no se queda: basta con tenerlo.
+      { item: id('Anillo'), quantity: 1, held: true },
+      // El que se queda (objetivo «bring») se gasta.
+      { item: id('Amuleto'), quantity: 1 },
+      { item: id('Tela'), quantity: 2 },
+      { item: id('Cuerda'), quantity: 3, detail: 'para el puente' },
+      { item: id('Carta'), quantity: 1 },
+    ])
+  })
+
+  it('una misión sin guía publicada o sin objetos pide una lista vacía', async () => {
+    const { quests } = await buildPlannerData(payload)
+    // Gama no tiene guía, Delta solo un borrador, Beta y Épsilon solo mazmorras.
+    for (const dofusId of ['931003', '931004', '931002', '931006']) {
+      expect(quests[dofusId]!.needs).toEqual([])
+    }
+  })
+
+  it('el diccionario de objetos lleva nombre e icono sin el original, por ID de Payload', async () => {
+    const { quests, items } = await buildPlannerData(payload)
+    const icon = small(await payload.findByID({ collection: 'media', id: media.item }))
+    expect(icon).not.toBeNull()
+    for (const need of quests['931001']!.needs) {
+      expect(items[String(need.item)]).toBeDefined()
+    }
+    const madera = items[String(itemIds['Madera Plprueba'])]!
+    expect(madera).toEqual({ id: itemIds['Madera Plprueba'], name: 'Madera Plprueba', icon })
+    expect(madera.icon).not.toHaveProperty('original')
+    // Solo el objeto de misión que nombra una nota lleva la marca.
+    expect(items[String(itemIds['Carta Plprueba'])]).toMatchObject({ quest: true })
+    expect(items[String(itemIds['Madera Plprueba'])]).not.toHaveProperty('quest')
+    // Lo que Torre ocultó no entra.
+    expect(items[String(itemIds['Oculto Plprueba'])]).toBeUndefined()
   })
 })
