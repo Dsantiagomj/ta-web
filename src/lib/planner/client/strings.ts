@@ -10,7 +10,7 @@ export const plannerStrings = {
   planThis: 'Planificar este Dofus',
   title: 'Planificador de Dofus',
   eyebrow: 'Premium',
-  lead: 'Elige los Dofus que quieres y te armamos la ruta: solo las misiones que le faltan a tu personaje, en el orden en que se pueden hacer, juntas por zona para viajar menos y con las mazmorras que se repiten hechas una sola vez.',
+  lead: 'Elige los Dofus que quieres y te armamos la ruta: solo las misiones que le faltan a tu personaje, en el orden en que se pueden hacer, juntas por zona para viajar menos, con las mazmorras que se repiten hechas una sola vez y la lista de los objetos que vas a necesitar.',
   pick: {
     title: 'Tus Dofus',
     /** «Progreso de <personaje>»: el nombre va en negrita, aparte. */

@@ -13,9 +13,12 @@ import { seedGuide, sharedDungeonGuide } from './seed/guides'
 
 const PLANNER = '/planificador'
 const OCRE = seedDofus.ocre
-const LOCK = 'Elige tus Dofus y te armamos la ruta con lo que te falta.'
+const LOCK =
+  'Elige tus Dofus y te armamos la ruta con lo que te falta y la lista de lo que vas a necesitar.'
 const TOGETHER = 'Mazmorras juntas'
 const DUNGEON = seedGuide.dungeon.name
+// El objeto que nombra una nota de Necesitarás de «Seis pies bajo tierra» («1 x Pico de tofu.»).
+const NOTE_ITEM = 'Pico de tofu'
 
 const card = (page: Page) => page.getByRole('button', { name: new RegExp(OCRE.name) })
 const route = (page: Page) => page.getByRole('region', { name: 'Tu ruta' })
@@ -94,6 +97,80 @@ test('con Premium, el Ocre de ?dofus= arma la ruta y junta las misiones de la mi
   await context.close()
 })
 
+// Lista de compras (PREM-11): en la semilla, de las misiones del Ocre solo «Seis pies bajo
+// tierra» pide objetos: los dos que enlaza y el Pico de tofu que nombra una nota, como en su
+// Necesitarás. Lo que tienes se guarda por personaje.
+test('con Premium, la lista de compras suma lo que piden las misiones de la ruta', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  // El portapapeles del navegador de pruebas: se guarda lo copiado para leerlo.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text: string) => {
+          ;(window as unknown as { copied: string }).copied = text
+        },
+      },
+    })
+  })
+  const [intestine, hair] = seedGuide.needsItems
+
+  await page.goto(`${PLANNER}?dofus=${OCRE.slug}&vista=compras`)
+  const shopTab = page.getByRole('tab', { name: /Lista de compras/ })
+  await expect(shopTab).toHaveAttribute('aria-selected', 'true')
+  await expect(shopTab).toContainText('3')
+  const list = page.getByRole('tabpanel')
+  await expect(list).toContainText(
+    'Te faltan 3 objetos para la misión de tu ruta que pide algo. Marca lo que ya tienes.',
+  )
+  // La fila del objeto, no la tarjeta de su parada (que lleva su título).
+  const itemRow = (name: string) =>
+    list.getByRole('listitem').filter({ hasText: name, hasNot: page.getByRole('heading') })
+  const row = itemRow(intestine.name)
+  await expect(row).toContainText(`${intestine.quantity} × ${intestine.name}`)
+  await expect(row.getByRole('link', { name: seedGuide.title })).toHaveAttribute(
+    'href',
+    `/${seedGuide.slug}`,
+  )
+
+  // Cuántas tienes: con el contador, y lo que falta se copia.
+  await row.getByRole('button', { name: 'Una más' }).click()
+  await expect(row.getByLabel(`Cuántas tienes de ${intestine.name}`)).toHaveValue('1')
+  await list.getByRole('button', { name: 'Copiar lo que falta' }).click()
+  await expect(page.getByRole('status')).toContainText('Lista copiada')
+  expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe(
+    `Lista de compras de ${DEFAULT_CHARACTER.name}\n1 × ${intestine.name}\n1 × ${hair.name}\n1 × ${NOTE_ITEM}`,
+  )
+
+  // Marcar lo que ya tienes lo pasa a «Ya lo tienes», con «Deshacer».
+  await list.getByRole('button', { name: `Ya tengo ${hair.name}` }).click()
+  await expect(page.getByRole('status')).toContainText(`Ya tienes ${hair.name}`)
+  await expect(list.getByText('Ya lo tienes (1)')).toBeVisible()
+  await expect(shopTab).toContainText('2')
+
+  // Se guarda para el personaje: sin ?vista sale la ruta y la lista sigue igual.
+  await page.goto(PLANNER)
+  await expect(page.getByRole('tab', { name: 'Tu ruta' })).toHaveAttribute('aria-selected', 'true')
+  await shopTab.click()
+  await expect(page).toHaveURL(/vista=compras/)
+  await expect(
+    itemRow(intestine.name).getByLabel(`Cuántas tienes de ${intestine.name}`),
+  ).toHaveValue('1')
+  await expect(list.getByText('Ya lo tienes (1)')).toBeVisible()
+
+  // Hecha la misión, lo que pedía sale de la lista.
+  await page.getByRole('tab', { name: 'Tu ruta' }).click()
+  await page.getByRole('button', { name: `Marcar «${seedGuide.title}» como hecha` }).click()
+  await expect(page.getByRole('status').filter({ hasText: seedGuide.title })).toContainText('hecha')
+  await shopTab.click()
+  await expect(list).toContainText('Las misiones que te faltan no piden ningún objeto.')
+  await context.close()
+})
+
 test('con cuenta gratis, las tarjetas sin pulsar, el candado y sin datos', async ({
   playwright,
   browser,
@@ -109,6 +186,7 @@ test('con cuenta gratis, las tarjetas sin pulsar, el candado y sin datos', async
   await expect(page.locator('[data-plan-grid]')).toHaveAttribute('inert', '')
   await expect(card(page)).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByText(/Te faltan \d+ de \d+/)).toHaveCount(0)
+  await expect(page.getByRole('tab')).toHaveCount(0)
   await expect(page.getByText(TOGETHER)).toHaveCount(0)
   expect((await page.request.get('/api/planificador')).status()).toBe(403)
   await context.close()
