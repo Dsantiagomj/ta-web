@@ -20,6 +20,7 @@ function build(quests: QuestSpec[], dofus: Array<{ slug: string; rows: number[][
       giver: null,
       prereqs: [],
       dungeons: [],
+      needs: [],
       ...q,
     }
   }
@@ -27,6 +28,7 @@ function build(quests: QuestSpec[], dofus: Array<{ slug: string; rows: number[][
     dofus: dofus.map((d) => ({ ...d, name: d.slug, egg: null })),
     quests: map,
     dungeons: {},
+    items: {},
   }
 }
 

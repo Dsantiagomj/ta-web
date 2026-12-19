@@ -5,6 +5,9 @@
 // - Lo elegido y las mazmorras hechas se guardan por personaje (`ta-web:planner:<id>`).
 // - Marcar una misión escribe lo mismo que en toda la web (`markQuest`, `ta-web:progress`), con
 //   el aviso «hecha» y «Deshacer» de las guías.
+// - Dos vistas bajo las tarjetas: «Tu ruta» y «Lista de compras» (PREM-11), que suma lo que
+//   piden las guías de las misiones que quedan en la ruta. Lo que el personaje ya tiene se guarda
+//   en la misma clave (`owned`); `?vista=compras` abre la lista y se mantiene al cambiar.
 // - Se vuelve a calcular al elegir, con cada guardado del progreso y al cambiar de personaje.
 // - Las filas no llevan `data-q`: ese atributo lo busca la isla de «Misiones hechas» y les
 //   pondría sus propios botones.
@@ -27,20 +30,30 @@ import {
 import {
   dofusLeft,
   doneInPicked,
+  emptyState,
   joinList,
   leftLabel,
   mergePicks,
   parseState,
   plannerKey,
+  plural,
   questCount,
   runId,
   shortDungeon,
   summaryParts,
   type PlannerState,
 } from '@/lib/planner/client/logic'
+import {
+  copyText,
+  isGot,
+  missingRows,
+  questsAsking,
+  shoppingList,
+  type ShopRow,
+} from '@/lib/planner/client/shopping'
 import { plannerStrings as s } from '@/lib/planner/client/strings'
 import { planRoute } from '@/lib/planner/route'
-import type { PlannerData, PlannerQuest, RouteQuest, RouteStop } from '@/lib/planner/types'
+import type { PlannerData, PlannerQuest, Route, RouteQuest, RouteStop } from '@/lib/planner/types'
 
 import { smoothUpdate } from '@/components/ui/view-transition'
 import type { ImageAsset } from '@/components/ui/types'
@@ -51,6 +64,8 @@ const LEAVE_MS = 420
 const VIEW_TYPE = 'planificador'
 
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+const COPY =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>'
 const PIN =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>'
 
@@ -136,9 +151,13 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
   let progress: Progress = readProgress(storage)
   let readOnly = activeReadOnly(storage)
   let characterId = activeCharacter(readCharacters(storage))?.id ?? null
-  let state: PlannerState = { picks: [], runs: [] }
+  let state: PlannerState = emptyState()
   // El Dofus de `?dofus=`: se añade al llegar y de nuevo si el personaje aparece después.
   let arrival: string | null = new URLSearchParams(window.location.search).get('dofus')
+  type View = 'ruta' | 'compras'
+  let view: View =
+    new URLSearchParams(window.location.search).get('vista') === 'compras' ? 'compras' : 'ruta'
+  let group: 'parada' | 'todo' = 'parada'
 
   const isDone = (id: number) => isQuestDone(progress, id)
 
@@ -415,50 +434,345 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
     )
   }
 
-  const draw = () => {
-    paintCards()
+  const routeNodes = (route: Route | null): Node[] => {
     const out: Node[] = []
-    if (state.picks.length === 0) {
+    if (!route) {
       out.push(h('p', { class: 'plan-empty' }, s.route.nonePicked))
+      return out
+    }
+    if (route.total === 0) {
+      out.push(h('p', { class: 'plan-empty' }, s.route.nothingLeft))
     } else {
-      const route = planRoute(data, state.picks, isDone)
-      if (route.total === 0) {
-        out.push(h('p', { class: 'plan-empty' }, s.route.nothingLeft))
-      } else {
-        const parts = summaryParts({
-          total: route.total,
-          stops: route.stops.length,
-          saved: route.saved,
-        })
-        out.push(
-          h(
-            'p',
-            { class: 'plan-sum' },
-            h('b', {}, parts.quests),
-            s.route.sumIn,
-            h('b', {}, parts.stops),
-            parts.saved && s.route.sumSaved,
-            parts.saved && h('b', {}, parts.saved),
-            s.route.sumEnd,
+      const parts = summaryParts({
+        total: route.total,
+        stops: route.stops.length,
+        saved: route.saved,
+      })
+      out.push(
+        h(
+          'p',
+          { class: 'plan-sum' },
+          h('b', {}, parts.quests),
+          s.route.sumIn,
+          h('b', {}, parts.stops),
+          parts.saved && s.route.sumSaved,
+          parts.saved && h('b', {}, parts.saved),
+          s.route.sumEnd,
+        ),
+      )
+      const counter = { n: 0 }
+      out.push(
+        h(
+          'ol',
+          { class: 'plan-stops', role: 'list' },
+          ...route.stops.map((stop, index) =>
+            stop.kind === 'dungeons'
+              ? dungeonStop(stop, index, counter)
+              : zoneStop(stop, index, counter),
           ),
-        )
-        const counter = { n: 0 }
-        out.push(
+        ),
+      )
+    }
+    const done = doneList()
+    if (done) out.push(done)
+    return out
+  }
+
+  // ---------- la lista de compras ----------
+  const stopName = (stop: RouteStop) =>
+    stop.kind === 'dungeons' ? s.route.together : (stop.zone ?? s.route.noPlace)
+
+  /** «Para A (3), B (2) y C»: cada misión con su enlace y, si son varias, lo que pide. */
+  const usesLine = (row: ShopRow): Child[] => {
+    const many = row.uses.length > 1
+    const out: Child[] = [s.shop.forQuests]
+    row.uses.forEach((use, index) => {
+      const quest = data.quests[String(use.quest)]
+      if (!quest) return
+      if (index > 0) out.push(index === row.uses.length - 1 ? ' y ' : ', ')
+      out.push(quest.slug ? h('a', { href: `/${quest.slug}` }, quest.title) : quest.title)
+      if (many && use.quantity !== null) {
+        out.push(' ', h('span', { class: 'shop-row__q' }, `(${use.quantity})`))
+      }
+    })
+    return out
+  }
+
+  const stepper = (row: ShopRow): HTMLElement => {
+    const id = String(row.item.id)
+    const got = isGot(row)
+    return h(
+      'div',
+      { class: 'shop-qty', role: 'group', 'aria-label': s.shop.howMany },
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'shop-qty__b',
+          'data-shop-step': '-1',
+          'data-item': id,
+          'data-f': `s:${id}:-1`,
+          'aria-label': s.shop.less,
+          disabled: readOnly || row.have === 0,
+        },
+        '−',
+      ),
+      h('input', {
+        class: 'shop-qty__in',
+        inputmode: 'numeric',
+        autocomplete: 'off',
+        'data-shop-own': id,
+        'data-f': `o:${id}`,
+        value: String(row.have),
+        'aria-label': s.shop.howManyOf(row.item.name),
+        disabled: readOnly,
+      }),
+      h('span', { class: 'shop-qty__of' }, s.shop.of(row.need)),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'shop-qty__b',
+          'data-shop-step': '1',
+          'data-item': id,
+          'data-f': `s:${id}:1`,
+          'aria-label': s.shop.more,
+          disabled: readOnly || got,
+        },
+        '+',
+      ),
+    )
+  }
+
+  const shopRow = (row: ShopRow): HTMLElement => {
+    const id = String(row.item.id)
+    const partial = row.have > 0 && !isGot(row)
+    return h(
+      'li',
+      { class: partial ? 'shop-row shop-row--part' : 'shop-row', 'data-shop-row': id },
+      h(
+        'span',
+        { class: 'shop-row__img', 'aria-hidden': 'true' },
+        row.item.icon ? picture(row.item.icon, '') : null,
+      ),
+      h(
+        'div',
+        { class: 'shop-row__txt' },
+        h(
+          'p',
+          { class: 'shop-row__t' },
+          ...(row.total !== null
+            ? [h('b', { class: 'shop-row__n' }, `${row.total}${s.shop.times}`), ' ']
+            : []),
+          row.item.name,
+        ),
+        row.details.length > 0 && h('p', { class: 'shop-row__d' }, row.details.join(' · ')),
+        h('p', { class: 'shop-row__k' }, ...usesLine(row)),
+        partial &&
           h(
-            'ol',
-            { class: 'plan-stops', role: 'list' },
-            ...route.stops.map((stop, index) =>
-              stop.kind === 'dungeons'
-                ? dungeonStop(stop, index, counter)
-                : zoneStop(stop, index, counter),
+            'div',
+            { class: 'shop-bar', 'aria-hidden': 'true' },
+            h('span', { style: `--p:${Math.round((row.have / row.need) * 100)}%` }),
+          ),
+      ),
+      row.need > 1 ? stepper(row) : null,
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'lq-done shop-ck',
+          'aria-pressed': 'false',
+          'aria-label': s.shop.gotIt(row.item.name, row.total),
+          'data-shop-got': id,
+          'data-f': `k:${id}`,
+          disabled: readOnly,
+        },
+        h('span', { class: 'qd__ck', 'aria-hidden': 'true' }, svg(CHECK)),
+      ),
+    )
+  }
+
+  const shopNodes = (route: Route | null, rows: ShopRow[]): Node[] => {
+    if (!route) return [h('p', { class: 'plan-empty' }, s.shop.nonePicked)]
+    if (rows.length === 0) return [h('p', { class: 'plan-empty' }, s.shop.noNeeds)]
+    const left = missingRows(rows)
+    const got = rows.filter(isGot)
+    const asking = questsAsking(rows)
+    const radio = (value: typeof group, label: string) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          role: 'radio',
+          'aria-checked': String(group === value),
+          'data-shop-group': value,
+          'data-f': `g:${value}`,
+        },
+        label,
+      )
+    const out: Node[] = [
+      h(
+        'div',
+        { class: 'shop-top' },
+        h(
+          'p',
+          { class: 'plan-sum' },
+          ...(left.length
+            ? [
+                s.shop.sumLead,
+                h('b', {}, plural(left.length, s.shop.object)),
+                s.shop.sumFor,
+                h('b', {}, s.shop.questsFor(asking)),
+                s.shop.sumEnd(asking),
+              ]
+            : [s.shop.allHave]),
+        ),
+        h(
+          'div',
+          { class: 'shop-tools' },
+          h(
+            'div',
+            { class: 'shop-seg', role: 'radiogroup', 'aria-label': s.shop.order },
+            radio('parada', s.shop.byStop),
+            radio('todo', s.shop.together),
+          ),
+          left.length > 0 &&
+            h(
+              'button',
+              { type: 'button', class: 'sv-btn shop-copy', 'data-shop-copy': '', 'data-f': 'c' },
+              svg(COPY),
+              s.shop.copy,
+            ),
+        ),
+      ),
+    ]
+    if (left.length > 0) {
+      if (group === 'todo') {
+        const sorted = [...left].sort((a, b) => a.item.name.localeCompare(b.item.name, 'es'))
+        out.push(h('ul', { class: 'shop-list', role: 'list' }, ...sorted.map(shopRow)))
+      } else {
+        const stops = route.stops.flatMap((stop, index) => {
+          const here = left.filter((row) => row.stop === index)
+          if (here.length === 0) return []
+          return h(
+            'li',
+            { class: 'plan-stop shop-stop' },
+            h(
+              'div',
+              { class: 'plan-stop__h' },
+              h('span', { class: 'plan-stop__n' }, s.shop.before(index + 1)),
+              h('h3', { class: 'plan-stop__t' }, stopName(stop)),
+            ),
+            h('ul', { class: 'shop-list', role: 'list' }, ...here.map(shopRow)),
+          )
+        })
+        out.push(h('ol', { class: 'plan-stops', role: 'list' }, ...stops))
+      }
+    }
+    if (got.length > 0) {
+      out.push(
+        h(
+          'details',
+          { class: 'plan-did', open: left.length === 0 },
+          h('summary', {}, s.shop.gotList(got.length)),
+          h(
+            'ul',
+            { role: 'list' },
+            ...got.map((row) =>
+              h(
+                'li',
+                {},
+                h(
+                  'span',
+                  {},
+                  row.total !== null ? `${row.total}${s.shop.times} ` : '',
+                  row.item.name,
+                ),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    class: 'plan-undo',
+                    'data-shop-ungot': String(row.item.id),
+                    'aria-label': s.shop.ungotLabel(row.item.name),
+                    disabled: readOnly,
+                  },
+                  s.shop.ungot,
+                ),
+              ),
             ),
           ),
-        )
-      }
-      const done = doneList()
-      if (done) out.push(done)
+        ),
+      )
     }
-    mount.replaceChildren(...out)
+    out.push(h('p', { class: 'shop-foot' }, s.shop.foot))
+    return out
+  }
+
+  // ---------- las pestañas ----------
+  const badge = h('span', { class: 'plan-tabs__n' })
+  const tab = (value: View, label: string, extra?: Node) =>
+    h(
+      'button',
+      {
+        type: 'button',
+        role: 'tab',
+        id: `plan-tab-${value}`,
+        'aria-controls': 'plan-panel',
+        'aria-selected': String(view === value),
+        'data-plan-view': value,
+      },
+      label,
+      extra,
+    )
+  const tabRoute = tab('ruta', s.tabs.route)
+  const tabShop = tab('compras', s.tabs.shop, badge)
+  const tablist = h(
+    'div',
+    { class: 'plan-tabs', role: 'tablist', 'aria-label': s.tabs.label },
+    tabRoute,
+    tabShop,
+  )
+  mount.before(tablist)
+  mount.setAttribute('role', 'tabpanel')
+  mount.id = 'plan-panel'
+
+  const paintTabs = (missing: number) => {
+    tabRoute.setAttribute('aria-selected', String(view === 'ruta'))
+    tabShop.setAttribute('aria-selected', String(view === 'compras'))
+    mount.setAttribute('aria-labelledby', `plan-tab-${view}`)
+    badge.textContent = String(missing)
+    if (missing === 0) badge.remove()
+    else if (!badge.isConnected) tabShop.append(badge)
+  }
+
+  /** La ruta que piden los Dofus elegidos; null si no hay ninguno. */
+  const currentRoute = () => (state.picks.length ? planRoute(data, state.picks, isDone) : null)
+  const currentRows = (route: Route | null) => (route ? shoppingList(data, route, state.owned) : [])
+
+  /** El control que tiene el foco dentro del panel, para devolvérselo tras volver a dibujar. */
+  const focusKey = () => {
+    const active = document.activeElement
+    return active instanceof HTMLElement && mount.contains(active)
+      ? (active.dataset.f ?? null)
+      : null
+  }
+  const restoreFocus = (key: string | null) => {
+    if (!key) return
+    const control =
+      mount.querySelector<HTMLElement>(`[data-f="${key}"]:not(:disabled)`) ??
+      mount.querySelector<HTMLElement>(`[data-f="o:${key.split(':')[1]}"]:not(:disabled)`)
+    control?.focus()
+  }
+
+  const draw = () => {
+    paintCards()
+    const focus = focusKey()
+    const route = currentRoute()
+    const rows = currentRows(route)
+    paintTabs(missingRows(rows).length)
+    mount.replaceChildren(...(view === 'compras' ? shopNodes(route, rows) : routeNodes(route)))
+    restoreFocus(focus)
   }
 
   /** Dibuja ya, o dentro de una transición de vista cuando lo pidió el lector. */
@@ -529,21 +843,162 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
     button.setAttribute('aria-pressed', String(runs.includes(id)))
   }
 
+  /** Cambia la dirección sin añadir historial; sin historial, la dirección se queda como está. */
+  const replaceQuery = (change: (params: URLSearchParams) => void) => {
+    try {
+      const url = new URL(window.location.href)
+      change(url.searchParams)
+      const query = url.searchParams.toString()
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `${url.pathname}${query ? `?${query}` : ''}${url.hash}`,
+      )
+    } catch {
+      // Sin historial, la pestaña cambia igual; solo la dirección no lo recuerda.
+    }
+  }
+
+  const setView = (next: View) => {
+    if (next === view) return
+    view = next
+    replaceQuery((params) =>
+      next === 'compras' ? params.set('vista', next) : params.delete('vista'),
+    )
+    draw()
+    // Vuelve a lanzar la entrada del panel (se desvanece y sube un poco).
+    mount.removeAttribute('data-enter')
+    void mount.offsetWidth
+    mount.setAttribute('data-enter', '')
+  }
+
+  /** Guarda cuántos tiene de un objeto, sin pasar de lo que pide; false si no cambió nada. */
+  const setOwned = (id: number, count: number): boolean => {
+    if (readOnly) return false
+    const row = currentRows(currentRoute()).find((entry) => entry.item.id === id)
+    if (!row) return false
+    const next = Math.max(0, Math.min(row.need, Math.round(Number.isNaN(count) ? 0 : count)))
+    if (next === row.have) return false
+    const owned = { ...state.owned }
+    if (next > 0) owned[String(id)] = next
+    else delete owned[String(id)]
+    state = { ...state, owned }
+    saveState()
+    if (next < row.need) {
+      draw()
+      return true
+    }
+    // Llegó al total: la fila se va con su animación y recién entonces pasa a «Ya lo tienes».
+    holding = !reducedMotion()
+    mount.querySelector(`[data-shop-row="${id}"]`)?.setAttribute('data-leaving', '')
+    say(s.shop.have(row.item.name), () => {
+      const back = { ...state.owned }
+      if (row.have > 0) back[String(id)] = row.have
+      else delete back[String(id)]
+      state = { ...state, owned: back }
+      saveState()
+      draw()
+    })
+    window.setTimeout(
+      () => {
+        holding = false
+        draw()
+      },
+      holding ? LEAVE_MS : 0,
+    )
+    return true
+  }
+
+  const copyList = () => {
+    const name = activeCharacter(readCharacters(storage))?.name ?? null
+    const text = copyText(currentRows(currentRoute()), name)
+    try {
+      void navigator.clipboard.writeText(text).then(
+        () => say(s.shop.copied),
+        () => {},
+      )
+    } catch {
+      // Sin portapapeles (o sin permiso), la lista se puede seguir leyendo en pantalla.
+    }
+  }
+
+  const onShopClick = (button: HTMLElement) => {
+    // Safari no da el foco al pulsar un botón: se lo damos para que sobreviva al redibujado.
+    button.focus()
+    const { shopGroup, shopStep, shopGot, shopUngot } = button.dataset
+    if (shopGroup) {
+      group = shopGroup === 'todo' ? 'todo' : 'parada'
+      return draw()
+    }
+    if (button.hasAttribute('data-shop-copy')) return copyList()
+    if (readOnly) return
+    if (shopStep) {
+      const id = Number(button.dataset.item)
+      const row = currentRows(currentRoute()).find((entry) => entry.item.id === id)
+      if (row) setOwned(id, row.have + Number(shopStep))
+      return
+    }
+    if (shopGot) return void setOwned(Number(shopGot), Infinity)
+    if (shopUngot) {
+      const owned = { ...state.owned }
+      delete owned[shopUngot]
+      state = { ...state, owned }
+      saveState()
+      draw()
+    }
+  }
+
   const onClick = (event: Event) => {
     const target = event.target
     if (!(target instanceof Element)) return
+    const tabButton = target.closest<HTMLElement>('[data-plan-view]')
+    if (tabButton && tablist.contains(tabButton)) {
+      tabButton.focus()
+      return setView(tabButton.dataset.planView === 'compras' ? 'compras' : 'ruta')
+    }
     const card = target.closest<HTMLElement>('[data-pick]')
     if (card && grid.contains(card)) return pick(card.dataset.pick ?? '')
     const button = target.closest<HTMLElement>(
-      '[data-plan-done], [data-plan-run], [data-plan-undo]',
+      '[data-plan-done], [data-plan-run], [data-plan-undo], [data-shop-group], [data-shop-step], [data-shop-got], [data-shop-ungot], [data-shop-copy]',
     )
     if (!button || !mount.contains(button)) return
     if (button.dataset.planDone) return done(button)
     if (button.dataset.planRun) return toggleRun(button.dataset.planRun, button)
+    if (!button.dataset.planUndo) return onShopClick(button)
     const id = Number(button.dataset.planUndo)
     if (!readOnly && mark(id, false)) render(true)
   }
   root.addEventListener('click', onClick)
+
+  /** Lo que se escribe en «cuántas tienes»: al salir del campo o con Enter. */
+  const commitTyped = (input: HTMLInputElement) => {
+    const id = Number(input.dataset.shopOwn)
+    if (!setOwned(id, Number(input.value.trim()))) {
+      // Sin cambio (o fuera de lugar), el campo vuelve a lo que de verdad tiene.
+      const row = currentRows(currentRoute()).find((entry) => entry.item.id === id)
+      if (row) input.value = String(row.have)
+    }
+  }
+  const onChange = (event: Event) => {
+    const input = event.target
+    if (input instanceof HTMLInputElement && input.dataset.shopOwn && mount.contains(input)) {
+      commitTyped(input)
+    }
+  }
+  const onKey = (event: KeyboardEvent) => {
+    const input = event.target
+    if (
+      event.key === 'Enter' &&
+      input instanceof HTMLInputElement &&
+      input.dataset.shopOwn &&
+      mount.contains(input)
+    ) {
+      event.preventDefault()
+      commitTyped(input)
+    }
+  }
+  root.addEventListener('change', onChange)
+  root.addEventListener('keydown', onKey)
 
   // ---------- lo que cambia desde fuera ----------
   /** Si el personaje cambió, otra lista de elegidos; en todo caso, el progreso de ahora. */
@@ -578,19 +1033,18 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
   window.addEventListener(PICK_CHARACTER_EVENT, onPick)
 
   loadState()
-  if (arrival) {
-    try {
-      window.history.replaceState(window.history.state, '', window.location.pathname)
-    } catch {
-      // Sin historial, el parámetro se queda en la dirección y ya.
-    }
-  }
+  // `?dofus=` ya se usó: se quita de la dirección y se deja `?vista=`.
+  if (arrival) replaceQuery((params) => params.delete('dofus'))
   draw()
 
   return () => {
     started = false
     offWrite()
     root.removeEventListener('click', onClick)
+    root.removeEventListener('change', onChange)
+    root.removeEventListener('keydown', onKey)
+    tablist.remove()
+    for (const name of ['role', 'id', 'aria-labelledby', 'data-enter']) mount.removeAttribute(name)
     window.removeEventListener('storage', onStorage)
     window.removeEventListener(PICK_CHARACTER_EVENT, onPick)
     clearTimeout(timer)

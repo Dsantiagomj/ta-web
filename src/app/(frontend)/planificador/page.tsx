@@ -72,7 +72,8 @@ export default async function PlannerPage() {
       </section>
       <section className="plan-route" aria-labelledby="plan-route-h">
         <div className="plan-sec">
-          <h2 className="lq__h" id="plan-route-h">
+          {/* Con Premium, las pestañas de la isla («Tu ruta», «Lista de compras») hacen de título. */}
+          <h2 className={data ? 'plan-sr' : 'lq__h'} id="plan-route-h">
             {s.route.title}
           </h2>
         </div>

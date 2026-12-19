@@ -20,7 +20,7 @@ export const plannerStrings = {
     left: (left: number, rows: number) => `Te faltan ${left} de ${rows}`,
     complete: 'Completo',
   },
-  lock: 'Elige tus Dofus y te armamos la ruta con lo que te falta.',
+  lock: 'Elige tus Dofus y te armamos la ruta con lo que te falta y la lista de lo que vas a necesitar.',
   route: {
     title: 'Tu ruta',
     nonePicked: 'Elige al menos un Dofus y aquí sale la ruta.',
@@ -53,5 +53,45 @@ export const plannerStrings = {
     did: (n: number) => `Ya hechas de estos Dofus (${n})`,
     undo: 'Desmarcar',
     undoLabel: (name: string) => `Desmarcar «${name}»`,
+  },
+  /** Las dos vistas, bajo «Tus Dofus». */
+  tabs: {
+    label: 'Vista',
+    route: 'Tu ruta',
+    shop: 'Lista de compras',
+  },
+  shop: {
+    nonePicked: 'Elige al menos un Dofus y aquí sale lo que necesitas.',
+    noNeeds: 'Las misiones que te faltan no piden ningún objeto.',
+    /** «Te faltan <N objetos> para <las M misiones> de tu ruta que piden algo. Marca …» */
+    sumLead: 'Te faltan ',
+    object: ['objeto', 'objetos'] as const,
+    sumFor: ' para ',
+    questsFor: (m: number) => (m === 1 ? 'la misión' : `las ${m} misiones`),
+    sumEnd: (m: number) =>
+      `${m === 1 ? ' de tu ruta que pide algo' : ' de tu ruta que piden algo'}. Marca lo que ya tienes.`,
+    allHave: 'Ya tienes todo lo que piden las misiones de tu ruta.',
+    order: 'Ordenar',
+    byStop: 'Por parada',
+    together: 'Todo junto',
+    before: (n: number) => `Antes de la parada ${n}`,
+    copy: 'Copiar lo que falta',
+    copied: 'Lista copiada',
+    copyTitle: (name: string | null) => (name ? `Lista de compras de ${name}` : 'Lista de compras'),
+    /** «<faltan> × <nombre>»: sin número cuando la nota no dice cuántos. */
+    times: ' ×',
+    forQuests: 'Para ',
+    gotIt: (name: string, total: number | null) =>
+      `Ya tengo ${total && total > 1 ? `las ${total} de ` : ''}${name}`,
+    have: (name: string) => `Ya tienes ${name}`,
+    howMany: 'Cuántas tienes',
+    howManyOf: (name: string) => `Cuántas tienes de ${name}`,
+    less: 'Una menos',
+    more: 'Una más',
+    of: (total: number) => `de ${total}`,
+    gotList: (n: number) => `Ya lo tienes (${n})`,
+    ungot: 'Desmarcar',
+    ungotLabel: (name: string) => `Desmarcar «${name}»`,
+    foot: 'Cuando marcas una misión como hecha, lo que pedía sale de la lista.',
   },
 } as const

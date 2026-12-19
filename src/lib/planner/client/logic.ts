@@ -10,21 +10,36 @@ export const PLANNER_KEY = 'ta-web:planner'
 export const plannerKey = (characterId?: string | null) =>
   characterId ? `${PLANNER_KEY}:${characterId}` : PLANNER_KEY
 
-/** Lo que el navegador guarda: los Dofus elegidos (slugs) y las mazmorras ya hechas. */
-export type PlannerState = { picks: string[]; runs: string[] }
+/**
+ * Lo que el navegador guarda: los Dofus elegidos (slugs), las mazmorras ya hechas y cuántas
+ * unidades de cada objeto de la lista de compras ya tiene el personaje (por ID de Payload).
+ */
+export type PlannerState = { picks: string[]; runs: string[]; owned: Record<string, number> }
+
+export const emptyState = (): PlannerState => ({ picks: [], runs: [], owned: {} })
 
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
 
-/** Lee lo guardado; lo que no tenga forma vale como vacío. */
+/** Solo los enteros positivos valen como «tengo N»; lo demás se descarta. */
+function counts(value: unknown): Record<string, number> {
+  const out: Record<string, number> = {}
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return out
+  for (const [id, n] of Object.entries(value)) {
+    if (typeof n === 'number' && Number.isSafeInteger(n) && n > 0) out[id] = n
+  }
+  return out
+}
+
+/** Lee lo guardado; lo que no tenga forma vale como vacío y lo guardado sin `owned` sigue valiendo. */
 export function parseState(text: string | null): PlannerState {
   try {
     const raw: unknown = JSON.parse(text ?? 'null')
-    if (typeof raw !== 'object' || raw === null) return { picks: [], runs: [] }
-    const { picks, runs } = raw as Record<string, unknown>
-    return { picks: strings(picks), runs: strings(runs) }
+    if (typeof raw !== 'object' || raw === null) return emptyState()
+    const { picks, runs, owned } = raw as Record<string, unknown>
+    return { picks: strings(picks), runs: strings(runs), owned: counts(owned) }
   } catch {
-    return { picks: [], runs: [] }
+    return emptyState()
   }
 }
 
@@ -61,7 +76,8 @@ export function doneInPicked(
 export const joinList = (names: string[]) =>
   names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} y ${names.at(-1)}`
 
-const plural = (n: number, [one, many]: readonly [string, string]) => `${n} ${n === 1 ? one : many}`
+export const plural = (n: number, [one, many]: readonly [string, string]) =>
+  `${n} ${n === 1 ? one : many}`
 
 /** «1 misión», «3 misiones». */
 export const questCount = (n: number) => plural(n, s.route.quest)

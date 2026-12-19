@@ -26,6 +26,7 @@ const quest = (id: number) => ({
   giver: null,
   prereqs: [],
   dungeons: [],
+  needs: [],
 })
 
 const data: PlannerData = {
@@ -35,6 +36,7 @@ const data: PlannerData = {
   ],
   quests: Object.fromEntries([1, 2, 3, 4, 5].map((id) => [String(id), quest(id)])),
   dungeons: {},
+  items: {},
 }
 
 describe('plannerKey', () => {
@@ -50,6 +52,7 @@ describe('parseState', () => {
     expect(parseState('{"picks":["a","b"],"runs":["1+2@7"]}')).toEqual({
       picks: ['a', 'b'],
       runs: ['1+2@7'],
+      owned: {},
     })
     for (const bad of [null, '', 'no json', '[]', '{"picks":3}', '{"picks":[1,"a"]}']) {
       const state = parseState(bad)
