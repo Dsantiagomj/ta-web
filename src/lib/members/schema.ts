@@ -337,6 +337,59 @@ export const memberSavedGuide = pgTable(
   ],
 )
 
+// Checklists en grupo (PREM-7). Un grupo es de un personaje (el del dueño) en una checklist:
+// `checklist_id` es el id de la checklist de Payload (sin clave ajena, como `guide_id` de
+// `member_step_note`). `invite_code` son 16 caracteres seguros para una URL y caduca en
+// `invite_expires_at`; «Cambiar el enlace» pone otro código y otra fecha. Borrar la cuenta o el
+// personaje del dueño borra el grupo.
+export const memberGroup = pgTable(
+  'member_group',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    checklistId: integer('checklist_id').notNull(),
+    ownerMemberId: text('owner_member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    ownerProfileId: uuid('owner_profile_id')
+      .notNull()
+      .references(() => memberProfile.id, { onDelete: 'cascade' }),
+    inviteCode: text('invite_code').notNull().unique(),
+    inviteExpiresAt: moment('invite_expires_at').notNull(),
+    createdAt: moment('created_at').notNull().defaultNow(),
+  },
+  (table) => [
+    index('member_group_owner_member_idx').on(table.ownerMemberId),
+    index('member_group_owner_profile_idx').on(table.ownerProfileId),
+  ],
+)
+
+// Quién está en cada grupo, el dueño incluido. `checklist_id` copia el del grupo para poder
+// exigir con índices que un personaje esté en un solo grupo por checklist. Una cuenta entra a
+// un grupo con un solo personaje (`group_id`, `member_id`). Borrar la cuenta o el personaje
+// borra su fila; el tope de 8 por grupo lo hace cumplir `groups.ts`.
+export const memberGroupMember = pgTable(
+  'member_group_member',
+  {
+    groupId: uuid('group_id')
+      .notNull()
+      .references(() => memberGroup.id, { onDelete: 'cascade' }),
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => memberProfile.id, { onDelete: 'cascade' }),
+    memberId: text('member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    checklistId: integer('checklist_id').notNull(),
+    joinedAt: moment('joined_at').notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.groupId, table.profileId] }),
+    uniqueIndex('member_group_member_group_member_idx').on(table.groupId, table.memberId),
+    uniqueIndex('member_group_member_profile_checklist_idx').on(table.profileId, table.checklistId),
+    index('member_group_member_member_idx').on(table.memberId),
+  ],
+)
+
 /** Las tablas de miembros por nombre de tabla, como las guarda Payload en `schema.tables`. */
 export const memberTables = {
   member,
@@ -356,6 +409,8 @@ export const memberTables = {
   member_closed_session: memberClosedSession,
   member_step_note: memberStepNote,
   member_saved_guide: memberSavedGuide,
+  member_group: memberGroup,
+  member_group_member: memberGroupMember,
 }
 
 /** Los enums de Postgres de esas tablas, por nombre, como los guarda Payload en `schema.enums`. */
