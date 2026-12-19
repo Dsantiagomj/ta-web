@@ -257,7 +257,7 @@ describe('GET /api/cuenta/exportar', () => {
     expect(response.headers.get('cache-control')).toBe('private, no-store')
 
     const data = (await response.json()) as ExportedData
-    expect(data.version).toBe(3)
+    expect(data.version).toBe(4)
     expect(data.comments).toEqual([])
     expect(data.commentReports).toEqual([])
     expect(data.devices).toEqual([])
@@ -328,6 +328,7 @@ describe('GET /api/cuenta/exportar', () => {
       'devices',
       'entitlements',
       'exportedAt',
+      'groups',
       'linkedProviders',
       'member',
       'profiles',
