@@ -1,0 +1,962 @@
+/* Checklists en grupo (PREM-7; DESIGN.md, Checklists en grupo). Lo importa group-ui.ts: solo lo
+   descargan los miembros con sesión. Solo tokens. */
+
+/* ---------- las caras (las mismas de Mi equipo) ---------- */
+.gr-face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  overflow: hidden;
+  border: 2px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--color-well);
+  color: var(--color-ink-2);
+  font: 700 var(--text-xs) / 1 var(--font-ui);
+}
+
+.gr-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.gr-face.is-done img {
+  opacity: 1;
+  filter: none;
+}
+
+.gr-face__more {
+  margin-left: 0.25rem;
+  color: var(--color-muted);
+  font: 700 var(--text-xs) / 1 var(--font-ui);
+}
+
+/* ---------- el botón del grupo, junto a «Progreso de» ---------- */
+/* Sin «Progreso de» (un solo personaje, o una cuenta gratis) el botón va solo en la cabecera. */
+.gr-who {
+  position: relative;
+  z-index: var(--z-raised);
+  display: flex;
+  margin-top: 0.625rem;
+}
+
+.gr-who:has([aria-expanded='true']) {
+  z-index: var(--z-menu);
+}
+
+.gr {
+  position: relative;
+  display: inline-flex;
+}
+
+.gr-btn {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.75rem 0 0.625rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: 600 var(--text-sm) / 1 var(--font-ui);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.gr-btn:hover {
+  border-color: var(--color-ink-2);
+}
+
+.gr-btn[aria-expanded='true'] {
+  border-color: var(--color-accent);
+}
+
+.gr-btn > svg:first-child {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gr-btn:has(.gr-btn__faces) {
+  padding-left: 0.25rem;
+}
+
+.gr-btn__faces {
+  display: inline-flex;
+}
+
+.gr-btn__faces .gr-face {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-left: -0.5rem;
+  border-color: var(--color-surface);
+}
+
+.gr-btn__faces .gr-face:first-child {
+  margin-left: 0;
+}
+
+.gr-btn__n {
+  display: grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3125rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-well);
+  color: var(--color-ink-2);
+  font: 700 var(--text-xs) / 1 var(--font-ui);
+}
+
+.gr-btn__c {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.gr-btn[aria-expanded='true'] .gr-btn__c {
+  transform: rotate(180deg);
+}
+
+.gr-btn[data-locked] {
+  color: var(--color-ink-2);
+}
+
+.gr-btn__lock {
+  display: grid;
+}
+
+.gr-btn__lock svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- el panel del grupo ---------- */
+.gr-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu);
+  background: rgb(0 0 0 / 0.45);
+  animation: gr-fade var(--duration-base) var(--ease-out) both;
+}
+
+.gr-scrim[hidden] {
+  display: none;
+}
+
+.gr-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: var(--z-menu);
+  display: grid;
+  gap: 0.75rem;
+  width: min(23rem, calc(100vw - 2rem));
+  max-height: min(36rem, calc(100vh - 6rem));
+  overflow-y: auto;
+  padding: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-float);
+  color: var(--color-ink);
+  text-align: left;
+  animation: gr-pop var(--duration-base) var(--ease-out) both;
+}
+
+.gr-panel[hidden] {
+  display: none;
+}
+
+.gr-panel:focus {
+  outline: none;
+}
+
+.gr-panel__hd {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: -0.25rem -0.25rem 0 0;
+}
+
+.gr-panel__t {
+  margin: 0;
+  font: 700 var(--text-base) / 1.3 var(--font-ui);
+}
+
+.gr-x {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.5rem -0.5rem -0.5rem 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.gr-x:hover {
+  background: var(--color-well);
+  color: var(--color-ink);
+}
+
+.gr-x svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.gr-p {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.gr-note {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.gr-warn {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--color-warning) 45%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--color-warning) 12%, transparent);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.gr-err {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--color-danger) 45%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--color-danger) 10%, transparent);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.gr-k {
+  margin: 0 0 0.375rem;
+  color: var(--color-muted);
+  font: var(--text-micro--font-weight) var(--text-micro) / 1.2 var(--font-ui);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+}
+
+.gr-count {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.625rem;
+  align-items: center;
+  color: var(--color-ink-2);
+  font: 600 var(--text-xs) / 1 var(--font-ui);
+}
+
+.gr-count__bar,
+.gr-mini {
+  position: relative;
+  height: 0.3125rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--color-ink) 14%, transparent);
+}
+
+.gr-count__bar::after,
+.gr-mini::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transform: scaleX(var(--r));
+  transform-origin: left;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.gr-count__bar::after {
+  background: var(--color-ink-2);
+}
+
+.gr-list {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0 -0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.gr-m {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--radius-md);
+  animation: gr-rise var(--duration-base) var(--ease-out) both;
+}
+
+.gr-m.is-me {
+  background: var(--color-well);
+}
+
+.gr-m__face {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border: 1px solid var(--color-slot-line);
+  border-radius: 50%;
+  background: var(--color-slot);
+}
+
+.gr-m__face img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gr-m__x {
+  display: grid;
+  gap: 0.3125rem;
+  min-width: 0;
+}
+
+.gr-m__n {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  align-items: center;
+}
+
+.gr-m__n b {
+  font: 600 var(--text-sm) / 1.2 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.gr-tag {
+  padding: 0.1875rem 0.4375rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+  font: 700 var(--text-micro) / 1 var(--font-ui);
+}
+
+.gr-tag--soft {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-ink-2);
+}
+
+.gr-m__p {
+  display: grid;
+  grid-template-columns: 4rem auto minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: center;
+  color: var(--color-ink-2);
+  font: 600 var(--text-xs) / 1 var(--font-ui);
+}
+
+.gr-m__step {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gr-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-2);
+  font: 600 var(--text-xs) / 1.5 var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.gr-link--quiet {
+  padding: 0 0.5rem;
+  border-radius: var(--radius-md);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.gr-link--quiet:hover {
+  background: var(--color-surface);
+  color: var(--color-danger);
+}
+
+.gr-link--danger {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.gr-link--danger:hover {
+  text-decoration: underline;
+}
+
+.gr-ask {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--color-danger) 40%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--color-danger) 9%, var(--color-raised));
+  animation: gr-rise var(--duration-base) var(--ease-out) both;
+}
+
+.gr-list .gr-ask {
+  margin: 0 0.5rem 0.25rem;
+}
+
+.gr-ask p {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.gr-ask__b {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.gr-b {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font: 700 var(--text-sm) / 1 var(--font-ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.gr-b:active {
+  transform: scale(0.97);
+}
+
+.gr-b svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gr-b--solid {
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+}
+
+.gr-b--solid:hover {
+  background: var(--color-btn-hi);
+}
+
+.gr-b--ghost {
+  border-color: var(--color-line);
+  background: none;
+  color: var(--color-ink);
+}
+
+.gr-b--ghost:hover {
+  background: var(--color-well);
+}
+
+.gr-b--danger {
+  border-color: var(--color-line);
+  background: none;
+  color: var(--color-danger);
+}
+
+.gr-b--danger:hover {
+  background: var(--color-raised);
+}
+
+.gr-b--prem {
+  justify-self: start;
+  background: var(--color-btn);
+  color: var(--color-btn-ink);
+}
+
+.gr-b--prem svg {
+  fill: currentcolor;
+  stroke: none;
+}
+
+.gr-b--wide {
+  width: 100%;
+}
+
+.gr-inv {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.gr-inv .gr-k {
+  margin: 0;
+}
+
+.gr-linkbox {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.375rem;
+  padding: 0.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.gr-linkbox input {
+  min-width: 0;
+  padding: 0 0.625rem;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: 500 var(--text-sm) / 1 var(--font-ui);
+  outline: none;
+}
+
+.gr-with {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  padding: 0.5rem 0.625rem;
+  border-radius: var(--radius-md);
+  background: var(--color-well);
+  font-size: var(--text-sm);
+}
+
+.gr-foot {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.gr-foot .gr-ask {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+/* ---------- la franja del progreso: cómo va cada uno ---------- */
+.gr-strip {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.gr-strip__k {
+  color: var(--color-ink-2);
+  font: var(--text-eyebrow--font-weight) var(--text-eyebrow) / 1 var(--font-ui);
+  letter-spacing: var(--text-eyebrow--letter-spacing);
+  text-transform: uppercase;
+}
+
+.gr-strip__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gr-mate {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  height: 2rem;
+  padding: 0 0.625rem 0 0.1875rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font: 600 var(--text-xs) / 1 var(--font-ui);
+}
+
+.gr-mate.is-me {
+  border-color: var(--color-accent);
+}
+
+.gr-mate .gr-face {
+  border-color: var(--color-surface);
+}
+
+.gr-mate__p {
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- la lista: quién del grupo lo hizo ---------- */
+/* La base (checklist.css) fija las columnas con `html[data-js] .ck-row`: aquí, una más. */
+html[data-js] .ck-row.gr-row {
+  grid-template-columns: 1.375rem minmax(0, 1fr) auto;
+  padding-right: 0.25rem;
+}
+
+.gr-stack {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.375rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.gr-stack:hover,
+.gr-stack[aria-expanded='true'] {
+  background: var(--color-well);
+}
+
+.gr-stack .gr-face {
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-left: -0.4375rem;
+}
+
+.gr-stack .gr-face:first-child {
+  margin-left: 0;
+}
+
+.gr-stack .gr-face.is-done {
+  border-color: var(--color-success);
+}
+
+.gr-stack[data-all] .gr-face {
+  border-color: var(--color-bg);
+}
+
+.gr-btn:focus-visible,
+.gr-stack:focus-visible,
+.gr-only:focus-visible,
+.gr-b:focus-visible,
+.gr-link:focus-visible,
+.gr-x:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.gr-only {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  margin: 0.375rem 0 0.25rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1 var(--font-ui);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.gr-only[hidden] {
+  display: none;
+}
+
+.gr-only svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gr-only[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: color-mix(in oklab, var(--color-accent) 14%, transparent);
+  color: var(--color-ink);
+}
+
+/* El detalle de quién lo hizo: junto al paso en el escritorio, hoja de abajo en el móvil. */
+.gr-pop {
+  position: fixed;
+  top: var(--gr-top, 0rem);
+  left: var(--gr-left, 0rem);
+  z-index: var(--z-menu);
+  display: grid;
+  gap: 0.5rem;
+  width: min(18rem, calc(100vw - 1.5rem));
+  padding: 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-float);
+  color: var(--color-ink);
+  outline: none;
+  animation: gr-pop var(--duration-base) var(--ease-out) both;
+}
+
+.gr-pop[hidden] {
+  display: none;
+}
+
+.gr-pop__t {
+  margin: 0;
+  padding: 0 0.25rem;
+  overflow: hidden;
+  font: 700 var(--text-sm) / 1.3 var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gr-pop__list {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gr-pop__pj {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.625rem;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 0.375rem 0 0.25rem;
+  font: 600 var(--text-sm) / 1 var(--font-ui);
+}
+
+.gr-pop__pj .gr-face {
+  width: 1.875rem;
+  height: 1.875rem;
+}
+
+.gr-pop__pj small {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.gr-pop__s {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  color: var(--color-muted);
+  font: 500 var(--text-xs) / 1 var(--font-ui);
+}
+
+.gr-pop__pj.is-done .gr-pop__s {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.gr-pop__s svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gr-pop__note {
+  margin: 0;
+  padding: 0.5rem 0.25rem 0;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+/* ---------- el detalle del paso: «En el grupo» ---------- */
+.gr-dh {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.625rem;
+  align-items: center;
+  animation: gr-rise var(--duration-base) var(--ease-out) both;
+}
+
+.gr-dh__k {
+  color: var(--color-ink-2);
+  font: var(--text-micro--font-weight) var(--text-micro) / 1 var(--font-ui);
+  letter-spacing: var(--text-micro--letter-spacing);
+  text-transform: uppercase;
+}
+
+.gr-dh__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gr-pill {
+  display: inline-flex;
+  gap: 0.3125rem;
+  align-items: center;
+  height: 1.875rem;
+  padding: 0 0.5rem 0 0.125rem;
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
+  font: 600 var(--text-xs) / 1 var(--font-ui);
+}
+
+.gr-pill .gr-face {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+}
+
+.gr-pill.is-done {
+  border-style: solid;
+  border-color: color-mix(in oklab, var(--color-success) 55%, transparent);
+  color: var(--color-ink);
+}
+
+.gr-pill__t {
+  display: grid;
+  color: var(--color-success);
+}
+
+.gr-pill__t svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gr-dh__all {
+  color: var(--color-success);
+  font: 600 var(--text-xs) / 1 var(--font-ui);
+}
+
+/* ---------- movimiento ---------- */
+@keyframes gr-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.375rem) scale(0.98);
+  }
+}
+
+@keyframes gr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
+@keyframes gr-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes gr-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* ---------- móvil: el panel y el detalle son hojas desde abajo ---------- */
+@media (max-width: 40rem) {
+  .gr-panel,
+  .gr-pop {
+    position: fixed;
+    top: auto;
+    right: 0;
+    /* Sobre el anuncio fijo de abajo, si lo hay (--ads-bottom, src/lib/ads/ads.ts). */
+    bottom: var(--ads-bottom, 0rem);
+    left: 0;
+    width: auto;
+    max-height: 85vh;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    animation: gr-sheet var(--duration-enter) var(--ease-out) both;
+  }
+
+  .gr-pop {
+    z-index: calc(var(--z-menu) + 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-panel,
+  .gr-pop,
+  .gr-scrim,
+  .gr-m,
+  .gr-ask,
+  .gr-dh {
+    animation: none;
+  }
+
+  .gr-count__bar::after,
+  .gr-mini::after,
+  .gr-btn__c,
+  .gr-b {
+    transition: none;
+  }
+}
