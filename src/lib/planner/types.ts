@@ -25,6 +25,35 @@ export type PlannerQuest = {
   prereqs: number[]
   /** IDs de las mazmorras que pide su guía en «Necesitarás». */
   dungeons: number[]
+  /** Los objetos que pide su guía en «Necesitarás» (lista de compras, PREM-11). */
+  needs: PlannerNeed[]
+}
+
+/** Un objeto que pide alguna guía de la ruta, por su ID de Payload. */
+export type PlannerItem = {
+  id: number
+  name: string
+  icon: ImageAsset | null
+  /** Un objeto de misión (DofusDB super tipo 14) que nombra una nota: no se compra. */
+  quest?: true
+}
+
+/**
+ * Lo que pide la guía de una misión de un objeto, contado como «Necesitarás en total» de esa
+ * guía sola (src/lib/achievements/page.ts): la cantidad de la nota de Torre gana a la enlazada.
+ */
+export type PlannerNeed = {
+  /** ID de Payload del objeto: la clave de `PlannerData.items` y de lo que se tiene. */
+  item: number
+  /** null: lo nombra una nota que no dice cuántos. */
+  quantity: number | null
+  /** El paréntesis de la nota («opcional», la receta). */
+  detail?: string
+  /**
+   * Basta con tenerlo: un equipable que la misión no se queda. Entre varias misiones no se
+   * suma: vale lo que pida la que más.
+   */
+  held?: true
 }
 
 export type PlannerDungeon = {
@@ -47,6 +76,8 @@ export type PlannerData = {
   /** Por ID de DofusDB, en texto (como en el progreso). */
   quests: Record<string, PlannerQuest>
   dungeons: Record<string, PlannerDungeon>
+  /** Los objetos de `PlannerQuest.needs`, por su ID de Payload en texto. */
+  items: Record<string, PlannerItem>
 }
 
 /** Una misión en la ruta, con los Dofus elegidos que la piden (vacío: es un requisito). */

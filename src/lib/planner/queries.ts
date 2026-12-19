@@ -6,7 +6,8 @@ import { unstable_cache } from 'next/cache'
 import type { Payload } from 'payload'
 
 import { ACHIEVEMENT_PAGES_TAG } from '@/lib/achievements/cache'
-import { dungeonPicks } from '@/lib/achievements/page'
+import { dungeonPicks, guideItemNeeds, noteLabels, type GuideRef } from '@/lib/achievements/page'
+import { readNoteItems } from '@/lib/achievements/queries'
 import { DOFUS_GUIDES_REVALIDATE, DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
 import { readDofusList, readDofusQuestRows } from '@/lib/dofus-guides/queries'
 import { corrected, hiddenByTorre } from '@/lib/game-data/correction'
@@ -18,7 +19,7 @@ import { mediaImageAsset } from '@/lib/media/image-asset'
 import type { ImageAsset } from '@/components/ui/types'
 import type { Quest } from '@/payload-types'
 
-import type { PlannerData, PlannerDungeon, PlannerQuest } from './types'
+import type { PlannerData, PlannerDungeon, PlannerItem, PlannerQuest } from './types'
 
 /** Una cara o un huevo pequeños: sin el original, que solo usa el visor y pesa en el JSON. */
 const small = (media: unknown): ImageAsset | null => {
@@ -44,6 +45,8 @@ const QUEST_FIELDS = {
   correction: true,
   startPositions: true,
   prerequisites: true,
+  // Sus objetivos «bring»: los objetos que la misión se queda (la lista de compras).
+  stages: true,
 } as const
 
 /**
@@ -121,7 +124,14 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
           collection: 'quest-guides',
           where: { quest: { in: [...quests.keys()] } },
           select: { slug: true, quest: true, summary: { needs: true } },
-          depth: 0,
+          // Los objetos de Necesitarás con su nombre y su icono, como en la página de logro.
+          populate: {
+            items: { name: true, dofusId: true, superTypeId: true, image: true, correction: true },
+            dungeons: { name: true },
+            // La misión de la guía solo hace falta por su ID (relationId).
+            quests: { dofusId: true },
+          },
+          depth: 2,
           pagination: false,
           ...visitor,
         })
@@ -224,12 +234,51 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
     ),
   )
 
+  // Lo que pide cada guía de objetos, contado como «Necesitarás en total» de esa guía sola.
+  // Las notas que nombran un objeto del catálogo, en una sola lectura para todas las guías.
+  const guideRefs = new Map<number, GuideRef>(
+    [...guideOf].map(([questId, guide]) => [
+      questId,
+      { questId, slug: guide.slug, needs: guide.summary?.needs ?? null } as GuideRef,
+    ]),
+  )
+  const noteItems = await readNoteItems(payload, noteLabels([...guideRefs.values()]))
+  const items: Record<string, PlannerItem> = {}
+
   const result: Record<string, PlannerQuest> = {}
   for (const [id, raw] of quests) {
     const doc = corrected(raw)
     const position = positionOf(raw)
     const npc = position?.npcId == null ? undefined : npcOf.get(position.npcId)
     const giver = small(npc?.renderRight)
+    // Los objetos que la misión se queda (objetivo «bring»): esos se gastan; el resto de
+    // equipables solo hay que tenerlos.
+    const brought = new Set(
+      (raw.stages ?? []).flatMap((stage) =>
+        (stage.objectives ?? []).flatMap((objective) =>
+          objective.kind === 'bring' && objective.itemId != null ? [objective.itemId] : [],
+        ),
+      ),
+    )
+    const guideRef = guideRefs.get(id)
+    const needs = (guideRef ? guideItemNeeds(guideRef, noteItems, brought) : []).map(
+      ({ id: itemId, item, quantity, detail, quest, held }) => {
+        // Sin el original del visor, que solo pesa en el JSON (como small()).
+        const { original: _original, ...icon } = item.icon ?? { original: undefined }
+        items[String(itemId)] ??= {
+          id: itemId,
+          name: item.name,
+          icon: item.icon ? (icon as ImageAsset) : null,
+          ...(quest && { quest }),
+        }
+        return {
+          item: itemId,
+          quantity: quantity ?? null,
+          ...(detail && { detail }),
+          ...(held && { held: true as const }),
+        }
+      },
+    )
     result[String(raw.dofusId)] = {
       id: raw.dofusId,
       title: doc.name ?? '',
@@ -245,6 +294,7 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
         return dofusId === undefined ? [] : [dofusId]
       }),
       dungeons: [...new Set(labelsOf(id).flatMap((label) => dungeonOfLabel.get(label) ?? []))],
+      needs,
     }
   }
 
@@ -260,6 +310,7 @@ export async function buildPlannerData(payload: Payload): Promise<PlannerData> {
     })),
     quests: result,
     dungeons,
+    items,
   }
 }
 
