@@ -390,12 +390,11 @@
   font: 600 var(--text-xs) / 1 var(--font-ui);
 }
 
+/* «va por el paso N» o «terminó la checklist»: baja de línea antes que cortarse junto a «Sacar». */
 .gr-m__step {
-  overflow: hidden;
   color: var(--color-muted);
   font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
 }
 
 .gr-link {
