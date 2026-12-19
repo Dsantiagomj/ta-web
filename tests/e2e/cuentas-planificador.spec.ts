@@ -38,6 +38,8 @@ test('con Premium, el Ocre de ?dofus= arma la ruta y junta las misiones de la mi
 
   const plan = route(page)
   await expect(plan).toContainText('3 misiones en 2 paradas')
+  // El Ocre no pide mazmorras propias: sin la parada «Antes de empezar».
+  await expect(plan).not.toContainText('Antes de empezar')
   await expect(plan).toContainText(
     'Juntando las misiones que piden la misma mazmorra te ahorras 1 pasada',
   )
@@ -168,6 +170,46 @@ test('con Premium, la lista de compras suma lo que piden las misiones de la ruta
   await expect(page.getByRole('status').filter({ hasText: seedGuide.title })).toContainText('hecha')
   await shopTab.click()
   await expect(list).toContainText('Las misiones que te faltan no piden ningún objeto.')
+  await context.close()
+})
+
+// S7: la Dofawa sembrada no tiene misiones y su guía pide en Necesitarás «1 x Mazmorra
+// Kumijo.» (casa con la Casa de los Espíritus por su jefe) y «Mazmorras nivel 200», que no
+// nombra ninguna mazmorra y no sale.
+test('con Premium, las mazmorras que pide la guía del Dofus van antes de empezar', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+
+  await page.goto(`${PLANNER}?dofus=${seedDofus.dofawa.slug}`)
+  const plan = route(page)
+  await expect(plan).toContainText('1 mazmorra en 1 parada')
+  const before = plan.getByRole('listitem').filter({ hasText: 'Mazmorras de tus Dofus' }).first()
+  await expect(before).toContainText('Parada 1')
+  await expect(before).toContainText('Antes de empezar')
+  await expect(before).toContainText(
+    'Tus Dofus piden estas mazmorras y ninguna misión de la ruta te manda a ellas.',
+  )
+  await expect(before).toContainText(DUNGEON)
+  await expect(before).not.toContainText('nivel 200')
+
+  // Hecha: el aviso con «Deshacer», la parada se va y queda en «Mazmorras hechas».
+  await before.getByRole('button', { name: `Marcar «Mazmorra ${DUNGEON}» como hecha` }).click()
+  await expect(page.getByRole('status')).toContainText(`Mazmorra ${DUNGEON} hecha`)
+  await expect(plan.getByText('Mazmorras de tus Dofus')).toHaveCount(0)
+  await expect(plan.getByText('Mazmorras hechas (1)')).toBeVisible()
+
+  // Se guarda para el personaje.
+  await page.reload()
+  await expect(plan.getByText('Mazmorras hechas (1)')).toBeVisible()
+  await expect(plan.getByText('Mazmorras de tus Dofus')).toHaveCount(0)
+
+  // «Desmarcar» la devuelve a la ruta.
+  await plan.getByText('Mazmorras hechas (1)').click()
+  await plan.getByRole('button', { name: `Desmarcar «Mazmorra ${DUNGEON}»` }).click()
+  await expect(plan.getByText('Mazmorras de tus Dofus')).toBeVisible()
   await context.close()
 })
 
