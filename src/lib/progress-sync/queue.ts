@@ -90,13 +90,19 @@ export interface SyncState {
    * silvestre-checklist solo pasa a él (`legacyHeld`, checklists/progress/legacy-keys.ts).
    */
   importTarget?: string
+  /**
+   * La importación que se puede deshacer (UX-02) a la que van los envíos de la cola mientras
+   * tenga algo: la empieza el diálogo o cerrar sesión, y el sincronizador la olvida al vaciar la
+   * cola o cuando el servidor dice que ya no está abierta (`invalid_import`).
+   */
+  importId?: string
 }
 
 export function readState(storage: SyncStorage): SyncState {
   try {
     const raw: unknown = JSON.parse(storage.getItem(STATE_KEY) ?? 'null')
     if (typeof raw !== 'object' || raw === null) return { v: 1 }
-    const { profile, retryAt, capturedAt, declined, pending, leftOut, importTarget } =
+    const { profile, retryAt, capturedAt, declined, pending, leftOut, importTarget, importId } =
       raw as Record<string, unknown>
     return {
       v: 1,
@@ -107,6 +113,7 @@ export function readState(storage: SyncStorage): SyncState {
       ...(pending === true && { pending: true as const }),
       ...(leftOut === true && { leftOut: true as const }),
       ...(typeof importTarget === 'string' && { importTarget }),
+      ...(typeof importId === 'string' && { importId }),
     }
   } catch {
     return { v: 1 }
