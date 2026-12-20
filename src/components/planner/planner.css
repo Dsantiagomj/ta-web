@@ -33,6 +33,11 @@
   font-size: var(--text-sm);
 }
 
+/* Sin Premium, el candado va en lugar de la pista, antes de las tarjetas (UX-15). */
+.plan-pick > .mb-lock {
+  margin: 0.25rem 0 1rem;
+}
+
 /* Lo que solo leen los lectores de pantalla: el « · » entre «Parada 1» y la zona. */
 .plan-sr {
   position: absolute;

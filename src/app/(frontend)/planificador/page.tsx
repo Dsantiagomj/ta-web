@@ -67,7 +67,9 @@ export default async function PlannerPage() {
           </h2>
           {premium && <p className="plan-who" data-plan-who="" hidden />}
         </div>
-        <p className="plan-hint">{premium ? s.pick.hint : s.pick.hintLocked}</p>
+        {/* Sin Premium las tarjetas parecen elegibles y no lo son: el candado que lo explica va
+            antes de ellas, a la vista en el móvil sin desplazarse (UX-15). */}
+        {premium ? <p className="plan-hint">{s.pick.hint}</p> : <PremiumLock>{s.lock}</PremiumLock>}
         <PlannerCards cards={cards} locked={!premium} />
       </section>
       <section className="plan-route" aria-labelledby="plan-route-h">
@@ -80,14 +82,11 @@ export default async function PlannerPage() {
         {data ? (
           <PlannerBoot data={data} />
         ) : (
-          <>
-            <PremiumLock>{s.lock}</PremiumLock>
-            <ol className="plan-ghost" aria-hidden="true">
-              <li />
-              <li />
-              <li />
-            </ol>
-          </>
+          <ol className="plan-ghost" aria-hidden="true">
+            <li />
+            <li />
+            <li />
+          </ol>
         )}
       </section>
     </main>
