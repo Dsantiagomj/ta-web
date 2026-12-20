@@ -8,7 +8,7 @@ import {
   readProgress,
   writeProgress,
 } from '@/lib/checklists/progress/store'
-import { QUEUE_KEY, STATE_KEY, readQueue, readState } from '@/lib/progress-sync/queue'
+import { QUEUE_KEY, STATE_KEY, enqueue, readQueue, readState } from '@/lib/progress-sync/queue'
 import { FLUSH_DELAY_MS, createSync, type Sync } from '@/lib/progress-sync/sync'
 
 // PROG-5. El sincronizador: la cola, el retraso, ocultar o cerrar la pestaña, sin red, 401, 429,
@@ -640,6 +640,41 @@ describe('la importación que se puede deshacer (UX-02)', () => {
     expect(readQueue(window.localStorage)).toEqual([])
     expect(readState(window.localStorage)).not.toHaveProperty('importId')
     expect(s.stopped).toBe(false)
+  })
+
+  it('si no puede olvidar el lote (localStorage lleno), reenvía sin él una sola vez', async () => {
+    window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'kiwi', importId }))
+    let withImport = 0
+    const api = server((call) => {
+      if (call.method !== 'POST') return json({ profile: 'kiwi', now: 5_000_000, entries: [] })
+      if (!('import' in (call.body ?? {}))) {
+        return json({ stored: call.body?.entries.length ?? 0, skipped: 0, now: 5_000_000 })
+      }
+      // Un tope para la prueba: sin el arreglo, el reenvío con el lote no acabaría nunca.
+      withImport += 1
+      return withImport > 3
+        ? new Response(null, { status: 500 })
+        : json({ error: 'invalid_import' }, { status: 400 })
+    })
+    let full = false
+    const local = window.localStorage
+    const storage = {
+      getItem: (key: string) => local.getItem(key),
+      removeItem: (key: string) => local.removeItem(key),
+      setItem: (key: string, value: string) => {
+        if (full && key === STATE_KEY) throw new DOMException('lleno', 'QuotaExceededError')
+        local.setItem(key, value)
+      },
+    }
+    const s = make(api.fetch, { storage })
+    await started(s)
+    enqueue(window.localStorage, [{ kind: 'quest', key: '1203', at: 100, value: { o: 'done' } }])
+    full = true
+    expect(await s.flush()).toBe('ok')
+    full = false
+    expect(withImport).toBe(1)
+    expect(readQueue(window.localStorage)).toEqual([])
+    s.stop()
   })
 
   it('sin lote apuntado, un 400 invalid_import sigue parando como cualquier otro 400', async () => {
