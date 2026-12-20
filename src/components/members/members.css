@@ -430,6 +430,24 @@
   flex: 1;
 }
 
+/* Cuando la fila no da para el texto y los botones, los botones van debajo del texto, alineados
+   con él y no con el icono. Sin esto, a 390 px el correo se partía letra a letra bajo
+   «Verificado» (UX-09). Cuenta el ancho de la lista, no el de la pantalla: va en tarjetas. */
+.mb-lines {
+  container-type: inline-size;
+}
+
+@container (max-width: 34rem) {
+  .mb-line:has(> .mb-line__icon) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .mb-line:has(> .mb-line__icon) > .mb-line__side {
+    grid-column: 2;
+  }
+}
+
 /* Dentro de una tarjeta, las filas no llevan la raya de arriba ni la de abajo del todo. */
 .mb-acc-card .mb-lines > :first-child > .mb-line:first-child,
 .mb-acc-card .mb-lines > .mb-line:first-child {
