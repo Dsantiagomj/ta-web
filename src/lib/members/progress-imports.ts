@@ -16,11 +16,11 @@ const DAY_MS = 24 * 60 * 60 * 1000
 /** Cuánto tiempo se puede deshacer una importación. */
 export const IMPORT_TTL_MS = 30 * DAY_MS
 
-/** Cuántos lotes guarda cada cuenta: uno más borra el más antiguo (con sus filas). */
+/**
+ * Cuántos lotes guarda cada cuenta: uno más borra el más antiguo (con sus filas). Los vacíos
+ * (empezados y aún sin subir) llevan su propio tope igual, para no echar a los que cambiaron algo.
+ */
 export const MAX_IMPORTS_PER_MEMBER = 10
-
-/** Cuánto se espera a que un lote vacío reciba algo antes de borrarlo. */
-const EMPTY_GRACE_MS = 60 * 60 * 1000
 
 const cutoff = (now: number) => new Date(now - IMPORT_TTL_MS)
 
@@ -46,37 +46,33 @@ export async function createImport(
           sql`${memberProgressImport.createdAt} < ${cutoff(now)}`,
         ),
       )
-    // Los que no cambiaron nada (empezados y nunca subidos: un reintento, una pestaña cerrada)
-    // tampoco cuentan para el tope. Una hora de margen para el que aún se está subiendo.
-    await tx
-      .delete(memberProgressImport)
-      .where(
-        and(
-          eq(memberProgressImport.memberId, memberId),
-          sql`${memberProgressImport.createdAt} < ${new Date(now - EMPTY_GRACE_MS)}`,
-          sql`not exists (select 1 from "member_progress_import_row" as "r" where "r"."import_id" = "member_progress_import"."id")`,
-        ),
-      )
     const [row] = await tx
       .insert(memberProgressImport)
       .values({ memberId, profileId, createdAt: new Date(now) })
       .returning({ id: memberProgressImport.id })
     const id = row!.id
     // Tope por cuenta (cada lote guarda como mucho una fila por clave del perfil): el nuevo y los
-    // más recientes se quedan; los demás se borran con sus filas y dejan de poder deshacerse.
-    const older = await tx
-      .select({ id: memberProgressImport.id })
-      .from(memberProgressImport)
-      .where(and(eq(memberProgressImport.memberId, memberId), ne(memberProgressImport.id, id)))
-      .orderBy(desc(memberProgressImport.createdAt), desc(memberProgressImport.id))
-      .offset(MAX_IMPORTS_PER_MEMBER - 1)
-    if (older.length > 0) {
-      await tx.delete(memberProgressImport).where(
-        inArray(
-          memberProgressImport.id,
-          older.map((batch) => batch.id),
-        ),
-      )
+    // más recientes se quedan; los demás se borran con sus filas y dejan de poder deshacerse. Los
+    // vacíos van aparte: un navegador sin red puede subir horas después con su lote, y mientras
+    // no echan a ninguno que cambió algo.
+    const hasRows = sql`exists (select 1 from "member_progress_import_row" as "r" where "r"."import_id" = "member_progress_import"."id")`
+    for (const kind of [hasRows, sql`not ${hasRows}`]) {
+      const older = await tx
+        .select({ id: memberProgressImport.id })
+        .from(memberProgressImport)
+        .where(
+          and(eq(memberProgressImport.memberId, memberId), ne(memberProgressImport.id, id), kind),
+        )
+        .orderBy(desc(memberProgressImport.createdAt), desc(memberProgressImport.id))
+        .offset(MAX_IMPORTS_PER_MEMBER - 1)
+      if (older.length > 0) {
+        await tx.delete(memberProgressImport).where(
+          inArray(
+            memberProgressImport.id,
+            older.map((batch) => batch.id),
+          ),
+        )
+      }
     }
     return id
   })
