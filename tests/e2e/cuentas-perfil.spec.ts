@@ -252,3 +252,30 @@ test('a 390 px las filas de acceso dejan el correo y la ayuda enteros (UX-09)', 
   expect(defects, formatDefects(defects)).toEqual([])
   await context.close()
 })
+
+test('a 390 px las pestañas de la cuenta avisan de que hay más y enseñan la activa (UX-11)', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page } = await signedInMember(playwright, browser)
+  await page.setViewportSize({ width: 390, height: 844 })
+  const tabs = page.getByRole('navigation', { name: 'Secciones de tu cuenta' })
+
+  // En Perfil, «Privacidad» queda fuera: el borde de la derecha se desvanece; el de la izquierda, no.
+  await page.goto('/cuenta')
+  await expect(tabs).toHaveAttribute('data-more', 'end')
+  expect(await tabs.evaluate((el) => getComputedStyle(el).maskImage)).toContain('gradient')
+
+  // En Privacidad, la pestaña activa se ve entera y el desvanecido pasa a la izquierda.
+  await page.goto('/cuenta/privacidad')
+  const active = tabs.getByRole('link', { name: 'Privacidad' })
+  await expect(active).toHaveAttribute('aria-current', 'page')
+  await expect(tabs).toHaveAttribute('data-more', 'start')
+  const fits = await active.evaluate((el) => {
+    const tab = el.getBoundingClientRect()
+    const nav = el.closest('nav')!.getBoundingClientRect()
+    return tab.left >= nav.left - 1 && tab.right <= nav.right + 1
+  })
+  expect(fits).toBe(true)
+  await context.close()
+})
