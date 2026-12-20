@@ -160,7 +160,7 @@ function CharacterList({
                 )}
               </span>
               <span className="acct-char__x">
-                <b>{c.name}</b>
+                <b title={c.name}>{c.name}</b>
                 {c.server && <small>{c.server}</small>}
               </span>
               {c.readOnly && (
@@ -390,6 +390,11 @@ export function AccountButton({ member }: { member: Member }) {
   const character = mainCharacter(member)
   const active = activeCharacter(characters)
   const many = (characters?.list.length ?? 0) > 1
+  const who = active
+    ? s.character(active.name, active.server)
+    : character
+      ? s.character(character.name, character.server)
+      : s.noCharacter
   // Sin imagen subida, la cara del personaje activo; si no tiene clase, la de siempre.
   const avatar = member.avatarUploaded !== true && active?.head ? active.head : member.avatar
 
@@ -502,13 +507,11 @@ export function AccountButton({ member }: { member: Member }) {
           <div className="acct-menu__who">
             <Avatar src={avatar} size="lg" />
             <div>
-              <p className="acct-menu__name">{member.name}</p>
-              <p className="acct-menu__char">
-                {active
-                  ? s.character(active.name, active.server)
-                  : character
-                    ? s.character(character.name, character.server)
-                    : s.noCharacter}
+              <p className="acct-menu__name" title={member.name}>
+                {member.name}
+              </p>
+              <p className="acct-menu__char" title={who}>
+                {who}
               </p>
             </div>
           </div>

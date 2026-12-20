@@ -94,6 +94,7 @@ export function startCharacterUi({ onUnhandled }: { onUnhandled: () => void }): 
         const text = el('span', 'ck-who-opt__x')
         const name = document.createElement('b')
         name.textContent = character.name
+        name.title = character.name
         text.append(name)
         if (character.server) {
           const server = document.createElement('small')
@@ -164,7 +165,10 @@ export function startCharacterUi({ onUnhandled }: { onUnhandled: () => void }): 
       root = build()
       host.append(root)
     }
-    chip!.replaceChildren(face(active, 'ck-chip__face'), active.name)
+    const name = el('span', 'ck-chip__n')
+    name.textContent = active.name
+    name.title = active.name
+    chip!.replaceChildren(face(active, 'ck-chip__face'), name)
     chip!.insertAdjacentHTML('beforeend', CHEVRON)
     const lock = root.querySelector<HTMLElement>('[data-ck-who-lock]')!
     lock.replaceChildren()
