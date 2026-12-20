@@ -371,8 +371,11 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
  * si no, el corto de `data-short` («Buscar paso»). En el móvil el largo salía cortado (UX-17).
  * Se mide el texto con la fuente del campo cada vez que el campo cambia de ancho.
  */
-function fitPlaceholder(input: HTMLInputElement): ResizeObserver | undefined {
-  const long = input.placeholder
+export function fitPlaceholder(input: HTMLInputElement): ResizeObserver | undefined {
+  // El largo se guarda aparte: si la isla vuelve a arrancar (la vista previa del panel) con el
+  // campo estrecho, el `placeholder` ya es el corto.
+  const long = input.dataset.long ?? input.placeholder
+  input.dataset.long = long
   const short = input.dataset.short
   const context = document.createElement('canvas').getContext?.('2d')
   if (!short || !context || typeof ResizeObserver === 'undefined') return undefined
