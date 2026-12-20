@@ -272,14 +272,34 @@ describe('antes de cerrar sesión', () => {
     })
 
     it('«Importarlo y salir» otra vez tras un envío fallido sigue con la misma importación', async () => {
-      storage.setItem(
-        STATE_KEY,
-        JSON.stringify({ v: 1, profile: 'p', capturedAt: 1000, leftOut: true, importId: ID }),
-      )
+      const offline = vi.fn(async (url: string) => {
+        if (url === '/api/progress/imports') return server()(url)
+        throw new TypeError('Failed to fetch')
+      })
+      const first = createSync({ storage, fetch: offline, locks: null })
+      expect(
+        await beforeSignOut({ storage, sync: first, ask: async () => 'import', fetch: offline }),
+      ).toBe(false)
+      first.stop()
       const fetch = server()
       const sync = createSync({ storage, fetch, locks: null })
       expect(await beforeSignOut({ storage, sync, ask: async () => 'import', fetch })).toBe(true)
       expect(posts(fetch, '/api/progress/imports')).toEqual([])
+      expect(posts(fetch, '/api/progress')).toEqual([
+        { profile: 'p', import: ID, entries: [{ kind: 'soul', key: '62', at: 1000 }] },
+      ])
+    })
+
+    it('«Importarlo y salir» no reutiliza la importación que dejó el diálogo: empieza la suya', async () => {
+      const old = '11111111-2222-4333-8444-555555555555'
+      storage.setItem(
+        STATE_KEY,
+        JSON.stringify({ v: 1, profile: 'p', capturedAt: 1000, leftOut: true, importId: old }),
+      )
+      const fetch = server()
+      const sync = createSync({ storage, fetch, locks: null })
+      expect(await beforeSignOut({ storage, sync, ask: async () => 'import', fetch })).toBe(true)
+      expect(posts(fetch, '/api/progress/imports')).toEqual([{ profile: 'p' }])
       expect(posts(fetch, '/api/progress')).toEqual([
         { profile: 'p', import: ID, entries: [{ kind: 'soul', key: '62', at: 1000 }] },
       ])

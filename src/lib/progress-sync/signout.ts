@@ -46,6 +46,9 @@ const CLEARED = [PROGRESS_KEY, QUEUE_KEY, STATE_KEY, LOCK_KEY, CHARACTER_KEY]
  * Si la sesión ya había caducado (401), no hay cómo enviar: se sale sin borrar nada, para no
  * perder lo que solo está aquí.
  */
+/** La importación que empezó «Importarlo y salir» en esta página, para sus reintentos. */
+let signOutImport: string | undefined
+
 export async function beforeSignOut(deps: SignOutDeps = {}): Promise<boolean | 'cancelled'> {
   let storage = deps.storage
   if (!storage) {
@@ -67,8 +70,10 @@ export async function beforeSignOut(deps: SignOutDeps = {}): Promise<boolean | '
     if (choice === 'import') {
       // UX-02: va en una importación que se puede deshacer desde /cuenta/personaje. Sin poder
       // empezarla no se envía ni se borra nada; con la sesión caducada se sale sin borrar.
-      // Un reintento tras un envío fallido sigue con la importación que ya empezó.
-      if (!readState(storage).importId) {
+      // Un reintento tras un envío fallido sigue con la importación que empezó esta salida; una
+      // que dejó el diálogo (quizá deshecha o caducada) no: se empieza otra.
+      const current = readState(storage).importId
+      if (!current || current !== signOutImport) {
         const fetcher = deps.fetch ?? ((input, init) => fetch(input, init))
         const started = await startImport(fetcher, readState(storage).profile)
         // Con la sesión caducada, o en un personaje que no guarda sin Premium (el servidor no lo
@@ -77,6 +82,7 @@ export async function beforeSignOut(deps: SignOutDeps = {}): Promise<boolean | '
         if (started.status === 'failed') return false
         // El estado se lee otra vez: otra pestaña pudo escribirlo mientras se esperaba al servidor.
         writeState(storage, { ...readState(storage), importId: started.id })
+        signOutImport = started.id
       }
       // Sin tocar lo marcado de la cola: «importar» apunta todo lo del navegador; el servidor
       // fusiona por la hora de cada entrada, así que reenviar lo que ya tiene no cambia nada.
