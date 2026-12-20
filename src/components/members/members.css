@@ -1440,9 +1440,21 @@
 }
 
 .mb-char__name {
+  display: -webkit-box;
+  overflow: hidden;
   margin: 0;
   font: 700 1.5rem / 1.2 var(--font-title);
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* En el móvil, un poco menor: cabe más del nombre antes de los puntos suspensivos. */
+@media (max-width: 40rem) {
+  .mb-char__view .mb-char__name {
+    font-size: 1.25rem;
+  }
 }
 
 .mb-char__server {

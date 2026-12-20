@@ -34,7 +34,10 @@ const $ = <T extends Element>(selector: string) => host.querySelector<T>(selecto
 const $$ = (selector: string) => [...host.querySelectorAll<HTMLElement>(selector)]
 const button = (label: string) =>
   [...host.querySelectorAll('button')].find(
-    (b) => b.textContent === label && !b.closest('[hidden]') && !b.hidden,
+    (b) =>
+      (b.getAttribute('aria-label') ?? b.textContent) === label &&
+      !b.closest('[hidden]') &&
+      !b.hidden,
   )
 const click = (el: Element | null | undefined) => act(async () => (el as HTMLElement).click())
 
@@ -101,7 +104,8 @@ describe('PersonajesList con Premium', () => {
     expect($$('.mb-char')).toHaveLength(3)
     expect($('.mb-lead')?.textContent).toBe('Cada personaje guarda su progreso por separado.')
     expect($$('.mb-char__edit')).toHaveLength(3)
-    expect($('.mb-ro')).toBeNull()
+    // Ningún candado: los lápices de «Editar personaje» tienen la misma forma (UX-04).
+    expect($$('.mb-ro__btn:not(.mb-char__edit)')).toHaveLength(0)
     expect($('.mb-lock--slot')).toBeNull()
     // Los editores no repiten id.
     const ids = $$('.mb-char__editor').map((el) => el.id)
@@ -160,10 +164,13 @@ describe('PersonajesList con Premium terminado', () => {
     await render(lapsed)
 
     expect($$('.mb-char__edit')).toHaveLength(1)
-    const locks = $$('.mb-ro__btn')
+    const locks = $$('.mb-ro__btn:not(.mb-char__edit)')
     expect(locks).toHaveLength(2)
     for (const lock of locks) expect(lock.getAttribute('aria-label')).toBe(READ_ONLY)
-    expect($$('.mb-ro__tip').map((t) => t.textContent)).toEqual([READ_ONLY, READ_ONLY])
+    expect(locks.map((lock) => lock.nextElementSibling?.textContent)).toEqual([
+      READ_ONLY,
+      READ_ONLY,
+    ])
     expect(host.textContent).not.toContain('Solo lectura')
     expect($$('.mb-chars__item--locked')).toHaveLength(2)
     // La frase va justo después del botón: se ve con :hover y :focus-visible del botón.
