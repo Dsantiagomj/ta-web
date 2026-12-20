@@ -325,6 +325,8 @@ export const checklistPageStrings = {
   tabsLabel: 'Partes de la checklist',
   tabs: { diary: 'Diario', prerequisites: 'Prerrequisitos', items: 'Objetos' },
   search: 'Buscar paso por número o texto',
+  /** El texto de ejemplo cuando el largo no cabe en el campo (el móvil, UX-17). */
+  searchShort: 'Buscar paso',
   searchLabel: 'Buscar un paso por número o texto',
   stepsLabel: 'Pasos',
   stepPrefix: (n: number) => `Paso ${n}: `,

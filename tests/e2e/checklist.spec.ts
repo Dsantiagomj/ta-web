@@ -653,3 +653,27 @@ test('el nivel de una misión cae en la misma columna tenga casilla o no', async
   })
   expect(edges[1]).toBeCloseTo(edges[0], 0)
 })
+
+test('el texto de ejemplo del buscador cabe entero: en el móvil, «Buscar paso» (UX-17)', async ({
+  page,
+}) => {
+  const search = page.getByRole('searchbox', { name: 'Buscar un paso por número o texto' })
+  for (const [width, placeholder] of [
+    [390, 'Buscar paso'],
+    [1280, 'Buscar paso por número o texto'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto(url)
+    await expect(search).toHaveAttribute('placeholder', placeholder)
+    // Cabe en la caja del campo, sin cortarse.
+    const room = await search.evaluate((input: HTMLInputElement) => {
+      const style = getComputedStyle(input)
+      const context = document.createElement('canvas').getContext('2d')!
+      context.font = style.font
+      const free =
+        input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      return free - context.measureText(input.placeholder).width
+    })
+    expect(room, `a ${width}px`).toBeGreaterThanOrEqual(0)
+  }
+})

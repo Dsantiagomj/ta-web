@@ -228,7 +228,13 @@ export function ChecklistTabs({ view }: { view: ChecklistView }) {
       <label className="ck-search ck-find">
         <span className="sr-only">{s.searchLabel}</span>
         {SEARCH_ICON}
-        <input type="search" placeholder={s.search} autoComplete="off" data-ck-q />
+        <input
+          type="search"
+          placeholder={s.search}
+          autoComplete="off"
+          data-ck-q
+          data-short={s.searchShort}
+        />
       </label>
       <div className="ck-tools ck-js">
         <button
