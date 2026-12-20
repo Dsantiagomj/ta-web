@@ -181,6 +181,31 @@ describe('la oferta ya contestada en la cuenta (UX-01)', () => {
     expect(window.localStorage.getItem(QUEUE_KEY)).toBeNull()
   })
 
+  it('al apartar avisa a las islas de la página para que no vuelvan a guardar lo apartado', async () => {
+    withProgress()
+    const keys: (string | null)[] = []
+    const listen = (e: StorageEvent) => keys.push(e.key)
+    window.addEventListener('storage', listen)
+    try {
+      await startProgressSync(offered(), show)
+    } finally {
+      window.removeEventListener('storage', listen)
+    }
+    expect(keys).toContain(PROGRESS_KEY)
+  })
+
+  it('sin nada que apartar no avisa de un cambio de progreso', async () => {
+    const keys: (string | null)[] = []
+    const listen = (e: StorageEvent) => keys.push(e.key)
+    window.addEventListener('storage', listen)
+    try {
+      await startProgressSync(offered(), show)
+    } finally {
+      window.removeEventListener('storage', listen)
+    }
+    expect(keys).not.toContain(PROGRESS_KEY)
+  })
+
   it('lo apartado antes se junta con lo nuevo: de cada clave queda lo más reciente', async () => {
     const old = emptyProgress()
     old.quests['1203'] = { o: 2, at: 50 }
