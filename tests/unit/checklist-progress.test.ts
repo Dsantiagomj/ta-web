@@ -408,17 +408,25 @@ describe('pasos con todo terminado en otra parte', () => {
     expect(p.steps.b).toEqual({ done: false, at: 5 })
   })
 
-  it('tras reiniciar los pasos, lo terminado en otra checklist no los vuelve a marcar', () => {
-    const marked = markFinishedSteps(elsewhere([10, 11]), model, NOW)
+  it('tras reiniciar los pasos, los terminados en otra checklist siguen marcados', () => {
+    const touched = setStep(
+      markFinishedSteps(elsewhere([10, 11]), model, NOW),
+      model,
+      0,
+      false,
+      NOW,
+    )
     const reset = resetChecklist(
-      marked,
+      setStep(touched, model, 2, true, NOW),
       model,
       { steps: true, prereqs: false, owned: false },
       [],
       NOW + 1,
     )
+    expect(stepDone(reset, model, 0)).toBe(true)
+    expect(reset.steps.a).toEqual({ done: true, at: NOW + 1, auto: true })
+    expect(stepDone(reset, model, 2)).toBe(false)
     expect(markFinishedSteps(reset, model, NOW + 2)).toBe(reset)
-    expect(stepDone(reset, model, 0)).toBe(false)
   })
 
   it('sin nada que marcar devuelve el mismo progreso; un paso sin misiones nunca se marca solo', () => {
@@ -492,8 +500,9 @@ describe('prerrequisitos, objetos y reinicio', () => {
       owned: { '15533#a': 1, '15533#zz': 1, '777': 1 },
     }
     const all = resetChecklist(p, model, { steps: true, prereqs: true, owned: true }, ['777'], NOW)
-    expect(all.steps).toEqual(
-      Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map((id) => [id, { done: false, at: NOW }])),
+    expect(all.steps).toEqual({})
+    expect(all.gone?.steps).toEqual(
+      Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map((id) => [id, NOW])),
     )
     expect(all.quests).toEqual({ 99: { o: 'done', by: { c: 8 }, at: 1 } })
     expect(all.prereqs).toEqual({ '8:l1': 1 })

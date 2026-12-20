@@ -636,7 +636,8 @@ export function ownedInChecklist(key: string, m: ChecklistModel, whole: Set<stri
 /**
  * Borra lo de esta checklist que se elija: sus pasos y las misiones que terminó, sus
  * prerrequisitos y los objetos de sus pasos y de sus prerrequisitos (`wholeKeys`: los de sus
- * Objetos). Lo de las demás checklists no se toca.
+ * Objetos). Lo de las demás checklists no se toca, así que los pasos con todo terminado en otra
+ * siguen marcados.
  */
 export function resetChecklist(
   p: Progress,
@@ -648,9 +649,11 @@ export function resetChecklist(
   const next = copy(p)
   if (choice.steps) {
     const route = new Set(m.steps.flatMap((step) => step.quests.map((quest) => String(quest.id))))
-    // Desmarcados a mano, no borrados: lo terminado en otra checklist no los vuelve a marcar
-    // al cargar (markFinishedSteps).
-    for (const id of m.index.keys()) next.steps[id] = { done: false, at: now }
+    // Borrados, como nunca tocados: los que otra checklist dejó con todo terminado vuelven a
+    // quedar marcados (markFinishedSteps, al final).
+    const ids = [...m.index.keys()]
+    for (const id of ids) delete next.steps[id]
+    forget(next, 'steps', ids, now)
     const left = Object.entries(next.quests)
       .filter(([id, entry]) => (entry.by ? isSelf(m, entry.by.c) : route.has(id)))
       .map(([id]) => id)
@@ -668,5 +671,5 @@ export function resetChecklist(
     for (const key of left) delete next.owned[key]
     forget(next, 'owned', left, now)
   }
-  return next
+  return choice.steps ? markFinishedSteps(next, m, now) : next
 }
