@@ -436,6 +436,19 @@ describe('deshacer la importación', () => {
     }
   })
 
+  it('una marca importada con la hora un poco adelantada se deshace con una hora mayor que la suya', async () => {
+    clock = NOW
+    const { headers, main } = await newMember()
+    await push(headers, { entries: [quest('1', 100, 2)] })
+    const importId = (await begin(headers)).body.id!
+    // Un reloj de navegador dos minutos adelantado: el servidor lo admite (hasta cinco).
+    await push(headers, { import: importId, entries: [quest('1', NOW + 120_000)] })
+    clock = NOW + 1000
+    expect(await (await undo(headers, importId)).json()).toMatchObject({ restored: 1, kept: 0 })
+    // Si quedara con NOW + 1000, los navegadores que tienen la marca importada la conservarían.
+    expect((await rowsOf(main))['1']).toMatchObject({ value: { o: 2 }, at: NOW + 120_001 })
+  })
+
   it('una marca que la importación borró vuelve al deshacer', async () => {
     clock = NOW
     const { headers, main } = await newMember()

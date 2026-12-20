@@ -135,8 +135,9 @@ export type UndoResult =
 
 /**
  * Deshace un lote en una transacción. Cada fila que sigue con la hora que le dejó el lote vuelve
- * a como estaba, con la hora `now` (una que no existía queda borrada); las demás cambiaron
- * después y se quedan. El lote queda deshecho: no se vuelve a deshacer ni se sube con él.
+ * a como estaba (una que no existía queda borrada), con la hora `now` o una más que la del lote
+ * si esa iba adelantada; las demás cambiaron después y se quedan. El lote queda deshecho: no se
+ * vuelve a deshacer ni se sube con él.
  */
 export async function undoImport(
   db: Drizzle,
@@ -185,12 +186,15 @@ export async function undoImport(
       const [current] = await tx.select().from(memberProgress).where(where).for('update')
       if (!current || current.at !== row.newAt) continue
       const existed = row.prevAt !== null
+      // Más nueva que la marca importada, aunque esa llegara con el reloj algo adelantado: si
+      // no, los navegadores que la tienen se quedarían con ella al mezclar.
+      const at = Math.max(now, row.newAt + 1)
       await tx
         .update(memberProgress)
         .set(
           existed
-            ? { value: row.prevValue ?? {}, removed: row.prevRemoved ?? false, at: now }
-            : { value: {}, removed: true, at: now },
+            ? { value: row.prevValue ?? {}, removed: row.prevRemoved ?? false, at }
+            : { value: {}, removed: true, at },
         )
         .where(where)
       restored += 1
