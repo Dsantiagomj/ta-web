@@ -348,6 +348,42 @@ describe('empezar una importación', () => {
     clock = NOW
   }, 15_000)
 
+  it('uno que cambió algo y se está deshaciendo no lo borra el tope; lo recoge el siguiente inicio', async () => {
+    const { id, headers } = await newMember()
+    const full: string[] = []
+    for (let i = 0; i < MAX_IMPORTS_PER_MEMBER; i++) {
+      clock = NOW + i * 1000
+      const importId = (await begin(headers)).body.id!
+      await push(headers, { import: importId, entries: [quest(String(i), clock)] })
+      full.push(importId)
+    }
+    const undoing = full[0]!
+    clock = NOW + 60_000
+    // El deshacer tiene el lote como undoImport (FOR NO KEY UPDATE) mientras empieza otra.
+    let next = ''
+    await payload.db.drizzle.transaction(async (tx) => {
+      await tx
+        .select({ id: memberProgressImport.id })
+        .from(memberProgressImport)
+        .where(eq(memberProgressImport.id, undoing))
+        .for('no key update')
+      next = (await begin(headers)).body.id!
+    })
+    await push(headers, { import: next, entries: [quest('50', clock)] })
+    const ids = async () =>
+      (
+        await payload.db.drizzle
+          .select({ id: memberProgressImport.id })
+          .from(memberProgressImport)
+          .where(eq(memberProgressImport.memberId, id))
+      ).map((batch) => batch.id)
+    expect(await ids()).toContain(undoing)
+    clock = NOW + 70_000
+    await begin(headers)
+    expect(await ids()).not.toContain(undoing)
+    clock = NOW
+  }, 15_000)
+
   it('varias importaciones a la vez de la misma cuenta respetan el tope', async () => {
     const { id, headers } = await newMember()
     clock = NOW
