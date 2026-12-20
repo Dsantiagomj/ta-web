@@ -89,6 +89,7 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
   const status = $('[data-ck-status]')
   const empty = $('[data-ck-empty]')
   if (!pane || !sheet || !list) return () => {}
+  const fit = search ? fitPlaceholder(search) : undefined
   let current = 0
   let tab = 'diario'
 
@@ -361,5 +362,26 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     search?.removeEventListener('input', onInput)
     sheet.removeEventListener('close', onClose)
     wide.removeEventListener('change', onWide)
+    fit?.disconnect()
   }
+}
+
+/**
+ * El texto de ejemplo largo del buscador («Buscar paso por número o texto») si cabe en el campo;
+ * si no, el corto de `data-short` («Buscar paso»). En el móvil el largo salía cortado (UX-17).
+ * Se mide el texto con la fuente del campo cada vez que el campo cambia de ancho.
+ */
+function fitPlaceholder(input: HTMLInputElement): ResizeObserver | undefined {
+  const long = input.placeholder
+  const short = input.dataset.short
+  const context = document.createElement('canvas').getContext?.('2d')
+  if (!short || !context || typeof ResizeObserver === 'undefined') return undefined
+  const observer = new ResizeObserver(() => {
+    const style = getComputedStyle(input)
+    context.font = style.font
+    const free = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+    input.placeholder = context.measureText(long).width <= free ? long : short
+  })
+  observer.observe(input)
+  return observer
 }
