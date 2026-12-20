@@ -163,8 +163,22 @@ describe('antes de cerrar sesión', () => {
         JSON.stringify({ v: 1, profile: 'p', capturedAt: 1000, leftOut: true }),
       )
     })
+    const ID = '0f8b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d'
+    /** /api/progress/imports empieza el lote; /api/progress lo guarda. */
     const server = () =>
-      vi.fn().mockResolvedValue(new Response(JSON.stringify({ stored: 1, skipped: 0, now: 5 })))
+      vi.fn(async (url: string, _init?: RequestInit) =>
+        url === '/api/progress/imports'
+          ? new Response(JSON.stringify({ id: ID, profile: { id: 'p', name: 'Mariana' } }), {
+              status: 201,
+            })
+          : new Response(JSON.stringify({ stored: 1, skipped: 0, now: 5 })),
+      )
+    const posts = (fetch: ReturnType<typeof server>, url: string) =>
+      fetch.mock.calls
+        .filter(([to]) => to === url)
+        .map(
+          ([, init]) => JSON.parse(String((init as RequestInit).body)) as Record<string, unknown>,
+        )
 
     it('pregunta antes de enviar o borrar nada', async () => {
       const sync = fakeSync(['ok'], [])
@@ -175,23 +189,59 @@ describe('antes de cerrar sesión', () => {
       expect(storage.getItem(PROGRESS_KEY)).not.toBeNull()
     })
 
-    it('«Importarlo y salir» apunta lo de este navegador, lo envía y luego borra', async () => {
+    it('«Importarlo y salir» lo envía en una importación que se puede deshacer y luego borra (UX-02)', async () => {
       const fetch = server()
       const sync = createSync({ storage, fetch, locks: null })
       const ask = vi.fn().mockResolvedValue('import')
-      expect(await beforeSignOut({ storage, sync, ask })).toBe(true)
-      const body = JSON.parse(String(fetch.mock.calls[0]![1].body)) as { entries: unknown[] }
-      expect(body.entries).toEqual([{ kind: 'soul', key: '62', at: 1000 }])
+      expect(await beforeSignOut({ storage, sync, ask, fetch })).toBe(true)
+      expect(posts(fetch, '/api/progress/imports')).toEqual([{ profile: 'p' }])
+      expect(posts(fetch, '/api/progress')).toEqual([
+        { profile: 'p', import: ID, entries: [{ kind: 'soul', key: '62', at: 1000 }] },
+      ])
       expect(left(storage)).toEqual(['ta-web:tema'])
     })
 
     it('«Importarlo y salir» con el envío fallido no borra nada y no deja salir', async () => {
-      const fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
+      const fetch = vi.fn(async (url: string) => {
+        if (url === '/api/progress/imports') return server()(url)
+        throw new TypeError('Failed to fetch')
+      })
       const sync = createSync({ storage, fetch, locks: null })
-      expect(await beforeSignOut({ storage, sync, ask: async () => 'import' })).toBe(false)
+      expect(await beforeSignOut({ storage, sync, ask: async () => 'import', fetch })).toBe(false)
       expect(storage.getItem(PROGRESS_KEY)).not.toBeNull()
       expect(readQueue(storage)).toEqual([{ kind: 'soul', key: '62', at: 1000 }])
       sync.stop()
+    })
+
+    it('«Importarlo y salir» sin poder empezar la importación no envía, no borra y no deja salir', async () => {
+      const fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
+      const sync = createSync({ storage, fetch, locks: null })
+      const before = left(storage).map((key) => [key, storage.getItem(key)])
+      expect(await beforeSignOut({ storage, sync, ask: async () => 'import', fetch })).toBe(false)
+      expect(readQueue(storage)).toEqual([])
+      expect(left(storage).map((key) => [key, storage.getItem(key)])).toEqual(before)
+      sync.stop()
+    })
+
+    it('«Importarlo y salir» con la sesión caducada sale sin borrar nada', async () => {
+      const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 401 }))
+      const sync = createSync({ storage, fetch, locks: null })
+      expect(await beforeSignOut({ storage, sync, ask: async () => 'import', fetch })).toBe(true)
+      expect(storage.getItem(PROGRESS_KEY)).not.toBeNull()
+      expect(readQueue(storage)).toEqual([])
+      sync.stop()
+    })
+
+    it('«Importarlo y salir» en un personaje que no guarda sale como antes, sin importación', async () => {
+      const fetch = vi.fn(async (url: string) =>
+        url === '/api/progress/imports'
+          ? new Response(JSON.stringify({ error: 'profile_read_only' }), { status: 403 })
+          : new Response(JSON.stringify({ stored: 1, skipped: 0, now: 5 })),
+      )
+      const sync = createSync({ storage, fetch, locks: null })
+      expect(await beforeSignOut({ storage, sync, ask: async () => 'import', fetch })).toBe(true)
+      expect(posts(fetch as never, '/api/progress')[0]).not.toHaveProperty('import')
+      expect(left(storage)).toEqual(['ta-web:tema'])
     })
 
     it('«Salir y borrarlo» borra como siempre, sin enviar lo que se dejó fuera', async () => {

@@ -39,26 +39,46 @@ const progress = () => {
 
 type Handler = (url: string, init?: RequestInit) => Response | Promise<Response>
 let handler: Handler
-let calls: { url: string; method: string }[]
+let calls: { url: string; method: string; body?: Record<string, unknown> }[]
 const progressCalls = () => calls.filter((c) => c.url.startsWith('/api/progress'))
 const OFFER = '/api/progress/import-offer'
 /** Lo que sube progreso: los POST a /api/progress, sin el aviso de «oferta contestada». */
 const uploads = () => progressCalls().filter((c) => c.method === 'POST' && c.url !== OFFER)
 const offers = () => calls.filter((c) => c.url === OFFER && c.method === 'POST')
+const IMPORTS = '/api/progress/imports'
+const IMPORT_ID = '0f8b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d'
+const begun = () => calls.filter((c) => c.url === IMPORTS && c.method === 'POST')
+/** El servidor de siempre: /api/progress/imports empieza un lote en el personaje que se pide. */
+const answer: Handler = (url, init) => {
+  if (url.startsWith('/api/checklists')) return new Response(JSON.stringify(MODELS))
+  if (url === IMPORTS) {
+    const { profile = 'perfil-1' } = JSON.parse(String(init?.body ?? '{}')) as { profile?: string }
+    return new Response(
+      JSON.stringify({ id: IMPORT_ID, profile: { id: profile, name: profile } }),
+      {
+        status: 201,
+      },
+    )
+  }
+  return new Response(JSON.stringify({ stored: 1, skipped: 0, now: 5, entries: [] }))
+}
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
   window.localStorage.clear()
   document.body.innerHTML = ''
   calls = []
-  handler = (url) =>
-    url.startsWith('/api/checklists')
-      ? new Response(JSON.stringify(MODELS))
-      : new Response(JSON.stringify({ stored: 1, skipped: 0, now: 5, entries: [] }))
+  handler = answer
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
-      calls.push({ url, method: init?.method ?? 'GET' })
+      calls.push({
+        url,
+        method: init?.method ?? 'GET',
+        ...(typeof init?.body === 'string' && {
+          body: JSON.parse(init.body) as Record<string, unknown>,
+        }),
+      })
       return handler(url, init)
     }),
   )
@@ -78,7 +98,16 @@ const settle = async () => {
   for (let i = 0; i < 10; i++) await act(async () => void (await vi.advanceTimersByTimeAsync(50)))
 }
 
-async function open() {
+type Character = { id: string; name: string; server: string; head: null; readOnly: boolean }
+const character = (id: string, name: string, readOnly = false): Character => ({
+  id,
+  name,
+  server: 'Draconiros',
+  head: null,
+  readOnly,
+})
+
+async function open(characters?: Character[]) {
   window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress()))
   window.localStorage.setItem('nebuloso:done', '{"1":true}')
   const findings = await findLocal(window.localStorage)
@@ -92,6 +121,7 @@ async function open() {
     await openImport({
       storage: window.localStorage,
       profile: { id: 'perfil-1', name: 'Mariana' },
+      ...(characters && { characters }),
       findings,
       onSync: (sync) => synced.push(sync),
       show,
@@ -199,10 +229,10 @@ describe('el diálogo de importar', () => {
   })
 
   it('si el servidor no confirma, lo dice, no borra nada y deja reintentar', async () => {
-    handler = (url) =>
-      url.startsWith('/api/checklists')
-        ? new Response(JSON.stringify(MODELS))
-        : new Response(null, { status: 500 })
+    handler = (url, init) =>
+      url === '/api/progress' && init?.method === 'POST'
+        ? new Response(null, { status: 500 })
+        : answer(url, init)
     const synced = await open()
     await act(async () => button('Importar lo seleccionado').click())
     await settle()
@@ -214,7 +244,7 @@ describe('el diálogo de importar', () => {
     )
     expect(window.localStorage.getItem(QUEUE_KEY)).not.toBeNull()
 
-    handler = () => new Response(JSON.stringify({ stored: 1, skipped: 0, now: 5, entries: [] }))
+    handler = answer
     await act(async () => button('Intentarlo otra vez').click())
     await settle()
     expect(document.querySelector('dialog')!.textContent).toContain('Listo')
@@ -272,5 +302,87 @@ describe('el diálogo de importar', () => {
     await settle()
     expect(readState(window.localStorage).leftOut).toBeUndefined()
     synced[0]!.stop()
+  })
+})
+
+describe('el personaje que recibe lo importado (UX-02)', () => {
+  const radios = () => [...document.querySelectorAll<HTMLInputElement>('.imp__target input')]
+
+  it('con un solo personaje que guarda no pregunta: dice a cuál va y que se puede deshacer', async () => {
+    const synced = await open([character('perfil-1', 'Mariana'), character('p2', 'Ana', true)])
+    const text = document.querySelector('dialog')!.textContent!
+    expect(radios()).toEqual([])
+    expect(text).toContain('Se guarda en tu personaje «Mariana».')
+    expect(text).toContain('Puedes deshacerlo durante 30 días en Cuenta › Personaje.')
+    synced[0]?.stop()
+  })
+
+  it('con varios, pregunta a cuál; marcado el principal y sin los que no guardan', async () => {
+    const synced = await open([
+      character('perfil-1', 'Mariana'),
+      character('p2', 'Ana'),
+      character('p3', 'Dracona', true),
+    ])
+    const group = document.querySelector('[role="radiogroup"]')!
+    expect(group.getAttribute('aria-label')).toBe('¿En qué personaje lo guardamos?')
+    expect(radios().map((radio) => radio.labels?.[0]?.textContent)).toEqual(['Mariana', 'Ana'])
+    expect(radios().map((radio) => radio.checked)).toEqual([true, false])
+    expect(document.querySelector('dialog')!.textContent).not.toContain('Se guarda en tu personaje')
+    synced[0]?.stop()
+  })
+
+  it('lo elegido va al personaje marcado, en una importación que se puede deshacer', async () => {
+    const list = [character('perfil-1', 'Mariana'), character('p2', 'Ana')]
+    // Lo apunta start.ts antes de abrir el diálogo (noteCharacters).
+    window.localStorage.setItem(
+      'ta-web:character',
+      JSON.stringify({ v: 1, active: 'perfil-1', list }),
+    )
+    const synced = await open(list)
+    await act(async () => radios()[1]!.click())
+    await act(async () => button('Importar lo seleccionado').click())
+    await settle()
+    expect(begun()).toHaveLength(1)
+    expect(begun()[0]!.body).toEqual({ profile: 'p2' })
+    const posts = uploads().filter((c) => c.url === '/api/progress')
+    expect(posts.length).toBeGreaterThanOrEqual(1)
+    expect(posts.every((c) => c.body?.import === IMPORT_ID && c.body?.profile === 'p2')).toBe(true)
+    expect(readState(window.localStorage)).toMatchObject({ profile: 'p2', importTarget: 'p2' })
+    // Subido todo, lo que se marque después ya no va en la importación.
+    expect(readState(window.localStorage)).not.toHaveProperty('importId')
+    expect(
+      JSON.parse(window.localStorage.getItem('ta-web:character')!) as { active: string },
+    ).toMatchObject({ active: 'p2' })
+    expect(document.querySelector('dialog')!.textContent).toContain('Listo')
+    synced[0]!.stop()
+  })
+
+  it('si no se puede empezar la importación, no sube ni apunta nada y deja reintentar', async () => {
+    handler = (url, init) =>
+      url === IMPORTS ? new Response(null, { status: 500 }) : answer(url, init)
+    await open()
+    await act(async () => button('Importar lo seleccionado').click())
+    await settle()
+    expect(document.querySelector('dialog')!.textContent).toContain('No pudimos subir tu progreso')
+    expect(uploads().filter((c) => c.url === '/api/progress')).toEqual([])
+    expect(window.localStorage.getItem(QUEUE_KEY)).toBeNull()
+    // El estado sigue como lo dejó start.ts (`pending`): nada atado todavía.
+    expect(window.localStorage.getItem(STATE_KEY)).toBeNull()
+
+    handler = answer
+    await act(async () => button('Intentarlo otra vez').click())
+    await settle()
+    expect(begun()).toHaveLength(2)
+    expect(document.querySelector('dialog')!.textContent).toContain('Listo')
+  })
+
+  it('con la sesión caducada al empezar, lo dice', async () => {
+    handler = (url, init) =>
+      url === IMPORTS ? new Response(null, { status: 401 }) : answer(url, init)
+    await open()
+    await act(async () => button('Importar lo seleccionado').click())
+    await settle()
+    expect(document.querySelector('dialog')!.textContent).toContain('Tu sesión ya no vale')
+    expect(window.localStorage.getItem(QUEUE_KEY)).toBeNull()
   })
 })

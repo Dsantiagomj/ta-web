@@ -216,3 +216,44 @@
     transform: scale(0.96);
   }
 }
+
+/* UX-02: a qué personaje va lo importado, cuando hay más de uno que guarda. */
+.imp__targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.imp__label {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 600;
+}
+
+.imp__target {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.imp__target span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.imp__target:has(input:checked) {
+  border-color: var(--color-accent);
+}
+
+.imp__target input {
+  accent-color: var(--color-accent);
+  margin: 0;
+}
