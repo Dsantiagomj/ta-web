@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { hasCharacter } from '@/lib/members/client/character'
 
-import { LockIcon } from '../row-icons'
+import { LockIcon, PencilIcon } from '../row-icons'
 import { CharacterForm, CharacterHead, type Character } from './CharacterForm'
 import { personajeStrings as s } from './personaje-strings'
 
@@ -69,7 +69,10 @@ export function PersonajeCard({
         <div className="mb-char__view">
           <CharacterHead breedId={character.breedId} gender={character.gender} />
           <div className="mb-char__text">
-            <h3 className="mb-char__name">{character.name}</h3>
+            {/* Dos líneas como mucho (UX-04): el title lleva el nombre entero. */}
+            <h3 className="mb-char__name" title={character.name}>
+              {character.name}
+            </h3>
             {character.server && <p className="mb-char__server">{character.server}</p>}
           </div>
           {locked ? (
@@ -82,17 +85,24 @@ export function PersonajeCard({
               </span>
             </span>
           ) : (
-            <button
-              ref={editRef}
-              type="button"
-              className="mb-btn mb-btn--secondary mb-char__edit"
-              onClick={open}
-              aria-expanded={editing}
-              aria-controls={editorId}
-              hidden={editing}
-            >
-              {s.edit}
-            </button>
+            // Un lápiz redondo, como el candado: un botón con texto le quitaba el ancho al
+            // nombre en el móvil (UX-04). La frase sale al pasar el ratón o al enfocarlo.
+            <span className="mb-ro" hidden={editing}>
+              <button
+                ref={editRef}
+                type="button"
+                className="mb-ro__btn mb-ro__btn--action mb-char__edit"
+                onClick={open}
+                aria-label={s.edit}
+                aria-expanded={editing}
+                aria-controls={editorId}
+              >
+                <PencilIcon />
+              </button>
+              <span className="mb-ro__tip" aria-hidden="true">
+                {s.edit}
+              </span>
+            </span>
           )}
         </div>
       ) : (

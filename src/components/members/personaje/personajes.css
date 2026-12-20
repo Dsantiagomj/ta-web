@@ -23,10 +23,15 @@
   margin-block-start: 1rem;
 }
 
-/* Personaje de solo lectura: solo el candado; la frase sale al pasar el ratón o al enfocarlo. */
+/* Personaje de solo lectura: solo el candado; la frase sale al pasar el ratón o al enfocarlo.
+   El lápiz de «Editar personaje» usa la misma forma (--action). */
 .mb-ro {
   position: relative;
   flex: none;
+}
+
+.mb-ro[hidden] {
+  display: none;
 }
 
 .mb-ro__btn {
@@ -45,9 +50,22 @@
     color var(--duration-fast) var(--ease-standard);
 }
 
+/* 44px con puntero grueso (DESIGN.md, Accessibility: Targets). */
+@media (pointer: coarse) {
+  .mb-ro__btn {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+}
+
 .mb-ro__btn .mb-stroke {
   inline-size: 1.125rem;
   block-size: 1.125rem;
+}
+
+.mb-ro__btn--action {
+  color: var(--color-ink);
+  cursor: pointer;
 }
 
 .mb-ro__btn:hover,

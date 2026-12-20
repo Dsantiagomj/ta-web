@@ -39,7 +39,10 @@ const $ = <T extends Element>(selector: string) => host.querySelector<T>(selecto
 /** Un botón visible (el formulario cerrado va dentro de un `hidden`). */
 const button = (label: string) =>
   [...host.querySelectorAll('button')].find(
-    (b) => b.textContent === label && !b.closest('[hidden]') && !b.hidden,
+    (b) =>
+      (b.getAttribute('aria-label') ?? b.textContent) === label &&
+      !b.closest('[hidden]') &&
+      !b.hidden,
   )
 const visible = (selector: string) =>
   [...host.querySelectorAll<HTMLElement>(selector)].filter((el) => !el.closest('[hidden]'))
