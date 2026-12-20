@@ -131,6 +131,44 @@ test.describe('/cuenta/personaje', () => {
     await context.close()
   })
 
+  test('una importación sale en «Importaciones» y se deshace tras confirmar (UX-02)', async ({
+    playwright,
+    browser,
+  }) => {
+    const { context, page, cookie } = await signedInBrowser(playwright, browser)
+    const client = await newClient(playwright, { cookie })
+    const begun = await client.post('/api/progress/imports', { data: {} })
+    expect(begun.status()).toBe(201)
+    const { id } = (await begun.json()) as { id: string }
+    const entry = { kind: 'quest', key: '1203', at: Date.now() - 60_000, value: { o: 'done' } }
+    expect(
+      (await client.post('/api/progress', { data: { import: id, entries: [entry] } })).ok(),
+    ).toBe(true)
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/cuenta/personaje')
+    const section = page.getByRole('region', { name: 'Importaciones' })
+    await expect(section.getByText('En «Lin»')).toBeVisible()
+    await expect(section.getByText(/^Importado el /)).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+    expect((await scan(page)).violations).toEqual([])
+
+    await section.getByRole('button', { name: 'Deshacer la importación' }).click()
+    const dialog = page.getByRole('dialog', { name: '¿Deshacer esta importación?' })
+    await expect(dialog).toContainText('Las marcas que trajo vuelven a como estaban en «Lin».')
+    await dialog.getByRole('button', { name: 'Deshacer', exact: true }).click()
+    await expect(section.getByRole('status')).toHaveText('Importación deshecha.')
+    await expect(section.getByText(/^Deshecha el /)).toBeVisible()
+    await expect(section.getByRole('button', { name: 'Deshacer la importación' })).toHaveCount(0)
+
+    const listed = (await (await client.get('/api/progress/imports')).json()) as {
+      imports: { id: string; undoneAt: string | null }[]
+    }
+    expect(listed.imports).toEqual([expect.objectContaining({ id, undoneAt: expect.any(String) })])
+    await client.dispose()
+    await context.close()
+  })
+
   test('el formulario cabe en un teléfono sin desbordar y Cancelar no guarda', async ({
     playwright,
     browser,

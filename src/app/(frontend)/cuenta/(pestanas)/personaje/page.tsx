@@ -1,5 +1,6 @@
 import { headers } from 'next/headers'
 
+import { ImportsSection } from '@/components/members/personaje/ImportsSection'
 import { PersonajesList } from '@/components/members/personaje/PersonajesList'
 import { personajeStrings as s } from '@/components/members/personaje/personaje-strings'
 import { writableProfileId } from '@/lib/members/profiles'
@@ -11,6 +12,7 @@ export const dynamic = 'force-dynamic'
 /**
  * Personaje (PROG-9, S1-S5, S23, S24): los personajes del miembro, cada uno con su tarjeta y su
  * formulario. Sin Premium solo uno se edita (el más antiguo, por la misma regla que las rutas).
+ * Debajo, las importaciones que se pueden deshacer (UX-02).
  */
 export default async function PersonajePage() {
   const account = await requireMember('/cuenta/personaje')
@@ -28,6 +30,8 @@ export default async function PersonajePage() {
         lapsed={account.plan === 'lapsed'}
         writableId={writableId}
       />
+      {/* UX-02: las importaciones que se pueden deshacer y lo apartado en este navegador. */}
+      <ImportsSection profiles={account.profiles} />
     </>
   )
 }

@@ -123,3 +123,50 @@
     transition-duration: 0.01ms;
   }
 }
+
+/* UX-02: las importaciones que se pueden deshacer, bajo los personajes. */
+.mb-imports {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 1.5rem;
+}
+
+.mb-imports__title {
+  margin: 0;
+  font: 700 1.0625rem / 1.3 var(--font-ui);
+}
+
+.mb-imports .mb-session__main strong {
+  overflow-wrap: anywhere;
+}
+
+.mb-imports__targets {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mb-imports__target {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.mb-imports__target span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mb-imports__target:has(input:checked) {
+  border-color: var(--color-accent);
+}
+
+.mb-imports__target input {
+  margin: 0;
+  accent-color: var(--color-accent);
+}
