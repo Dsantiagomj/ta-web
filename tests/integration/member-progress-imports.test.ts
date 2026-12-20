@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { createMemberAuth } from '@/lib/members/auth'
 import { writeEntries } from '@/lib/members/progress'
 import { createProfile, ensureDefaultProfile } from '@/lib/members/profiles'
+import { MAX_IMPORTS_PER_MEMBER } from '@/lib/members/progress-imports'
 import {
   handleImportUndoPost,
   handleImportsGet,
@@ -189,6 +190,26 @@ describe('empezar una importación', () => {
       deps(),
     )
     expect(cross.status).toBe(403)
+  })
+
+  it('guarda los 10 lotes más recientes de la cuenta: uno más borra el más antiguo con sus filas', async () => {
+    const { id, headers } = await newMember()
+    const ids: string[] = []
+    for (let i = 0; i < MAX_IMPORTS_PER_MEMBER + 1; i++) {
+      clock = NOW + i * 1000
+      const importId = (await begin(headers)).body.id!
+      await push(headers, { import: importId, entries: [quest(String(i), clock)] })
+      ids.push(importId)
+    }
+    const batches = await payload.db.drizzle
+      .select({ id: memberProgressImport.id })
+      .from(memberProgressImport)
+      .where(eq(memberProgressImport.memberId, id))
+    expect(batches.map((batch) => batch.id).sort()).toEqual(ids.slice(1).sort())
+    expect(await snapshot(ids[0]!)).toEqual({})
+    expect(Object.keys(await snapshot(ids[1]!))).toEqual(['1'])
+    expect((await undo(headers, ids[0]!)).status).toBe(404)
+    clock = NOW
   })
 })
 
