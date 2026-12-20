@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { DEFAULT_CHARACTER, signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
+import { farFromFooter } from './fixtures/kofi'
 import { seedDofus } from './seed/dofus-guides'
 import { seedGuide, sharedDungeonGuide } from './seed/guides'
 
@@ -259,4 +260,12 @@ test('se llega desde el menú de Dofus y desde la guía de cada Dofus', async ({
     'href',
     PLANNER,
   )
+})
+
+test('el Ko-fi flotante no sale: tapaba los controles de la derecha (UX-10)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 640 })
+  await page.goto(PLANNER)
+  await expect(page.locator('.kofi-dock')).toHaveCount(1)
+  await farFromFooter(page)
+  await expect(page.locator('.kofi-fab')).toBeHidden()
 })

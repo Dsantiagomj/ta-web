@@ -380,13 +380,12 @@ body:has(.ask__field > .cbx:not([hidden])) .kofi-dock {
   display: none;
 }
 
-/* En una checklist, desde 1024px, la ventana del diario mide lo que la pantalla y su pie
-   («Completar paso», el paso siguiente) quedaría debajo del botón: ahí no sale. Queda solo el
-   del pie. */
-@media (min-width: 64rem) {
-  html[data-js] body:has(.ck-diary) .kofi-dock {
-    display: none;
-  }
+/* En las páginas de herramienta (las checklists, las almas, el planificador y el modo compacto)
+   no sale: sus casillas y controles van a la derecha y el botón los tapaba al desplazarse; en
+   una checklist de escritorio tapaba también el pie de la ventana del diario. Queda solo el del
+   pie (UX-10). */
+body:has(main.ck, main.plan, main.quest--compact) .kofi-dock {
+  display: none;
 }
 
 /* ---------- el menú: un desplegable por sección ---------- */
