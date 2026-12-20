@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { MODES, THEMES } from '../../src/lib/theme/theme.ts'
 import { computedContrast } from './colors.ts'
+import { farFromFooter } from './fixtures/kofi.ts'
 import { frame } from './frame.ts'
 import { seedChecklists } from './seed/checklists.ts'
 import { seedGuide } from './seed/guides.ts'
@@ -140,20 +141,30 @@ test.describe('el Ko-fi flotante', () => {
     await expect(page.locator('.kofi-fab')).toBeHidden()
   })
 
-  test('en una checklist de escritorio no tapa el pie de su ventana; en el móvil, sí sale', async ({
+  test('lejos del pie, en una guía, sale', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 640 })
+    await open(page)
+    await farFromFooter(page)
+    await expect(page.locator('.kofi-fab')).toBeVisible()
+  })
+
+  test('en una checklist no sale a ningún ancho: tapaba las casillas de la derecha (UX-10)', async ({
     page,
   }) => {
-    await page.goto(`/${seedChecklists.nebuloso.slug}`)
-    await expect(page.locator('.ck-diary')).toBeVisible()
-    await expect(page.locator('.kofi-fab')).toBeHidden()
-    // Ahí solo queda el del pie.
-    await expect(
-      page.locator('.site-ft').getByRole('link', { name: /Ko-fi/ }).first(),
-    ).toBeAttached()
-    // Una pantalla baja: con el pie a la vista o casi, el flotante se aparca y se desvanece
-    // (scroll-state), así que la prueba no puede depender de lo que mide la checklist de prueba.
-    await page.setViewportSize({ width: 390, height: 640 })
-    await expect(page.locator('.kofi-fab')).toBeVisible()
+    for (const viewport of [
+      { width: 1280, height: 800 },
+      { width: 390, height: 640 },
+    ]) {
+      await page.setViewportSize(viewport)
+      await page.goto(`/${seedChecklists.nebuloso.slug}`)
+      await expect(page.locator('.ck-diary')).toBeVisible()
+      await farFromFooter(page)
+      await expect(page.locator('.kofi-fab')).toBeHidden()
+      // Ahí solo queda el del pie.
+      await expect(
+        page.locator('.site-ft').getByRole('link', { name: /Ko-fi/ }).first(),
+      ).toBeAttached()
+    }
   })
 
   test('no se imprime', async ({ page }) => {

@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { ORIGIN } from './fixtures/cuentas-api'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
+import { farFromFooter } from './fixtures/kofi'
 import { seedGuide } from './seed/guides'
 
 // El modo compacto (PREM-2, DESIGN.md, Compact mode) contra el servidor con las cuentas
@@ -192,4 +193,12 @@ test('con cuenta gratis: la guía completa no trae «Encima del juego»', async 
 test('una dirección que no es una guía de misión es 404', async ({ page }) => {
   const response = await page.goto(`${ORIGIN}/compacto/${seedGuide.achievement.slug}`)
   expect(response!.status()).toBe(404)
+})
+
+test('el Ko-fi flotante no sale: tapaba los controles de la derecha (UX-10)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 640 })
+  await page.goto(`${ORIGIN}${COMPACT}`)
+  await expect(page.locator('.kofi-dock')).toHaveCount(1)
+  await farFromFooter(page)
+  await expect(page.locator('.kofi-fab')).toBeHidden()
 })
