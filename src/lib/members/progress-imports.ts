@@ -1,0 +1,204 @@
+// Las importaciones de progreso como lotes que se pueden deshacer (UX-02; AGENTS.md, Members and
+// progress). Empezar una crea el lote; `writeEntries` (progress.ts) apunta en él cómo estaba
+// cada fila que cambia; deshacerla devuelve esas filas, con la hora de ahora para que ganen en
+// los navegadores, salvo las que alguien cambió después del lote. Se guardan 30 días.
+import { and, desc, eq, gte, sql } from '@payloadcms/db-postgres/drizzle'
+
+import {
+  memberProfile,
+  memberProgress,
+  memberProgressImport,
+  memberProgressImportRow,
+} from './schema'
+import type { Drizzle } from './viewer'
+
+const DAY_MS = 24 * 60 * 60 * 1000
+/** Cuánto tiempo se puede deshacer una importación. */
+export const IMPORT_TTL_MS = 30 * DAY_MS
+
+const cutoff = (now: number) => new Date(now - IMPORT_TTL_MS)
+
+/**
+ * Empieza una importación en ese personaje (ya comprobado que es del miembro y que guarda).
+ * De paso borra los lotes del miembro que ya no se pueden deshacer.
+ */
+export async function createImport(
+  db: Drizzle,
+  memberId: string,
+  profileId: string,
+  now: number,
+): Promise<string> {
+  await db
+    .delete(memberProgressImport)
+    .where(
+      and(
+        eq(memberProgressImport.memberId, memberId),
+        sql`${memberProgressImport.createdAt} < ${cutoff(now)}`,
+      ),
+    )
+  const [row] = await db
+    .insert(memberProgressImport)
+    .values({ memberId, profileId, createdAt: new Date(now) })
+    .returning({ id: memberProgressImport.id })
+  return row!.id
+}
+
+/** Si se puede subir con ese lote: es del miembro y de ese personaje, no está deshecho ni caducado. */
+export async function importIsOpen(
+  db: Drizzle,
+  memberId: string,
+  importId: string,
+  profileId: string,
+  now: number,
+): Promise<boolean> {
+  const [row] = await db
+    .select({ undoneAt: memberProgressImport.undoneAt })
+    .from(memberProgressImport)
+    .where(
+      and(
+        eq(memberProgressImport.id, importId),
+        eq(memberProgressImport.memberId, memberId),
+        eq(memberProgressImport.profileId, profileId),
+        gte(memberProgressImport.createdAt, cutoff(now)),
+      ),
+    )
+  return row !== undefined && row.undoneAt === null
+}
+
+export type ImportSummary = {
+  id: string
+  profile: { id: string; name: string }
+  createdAt: string
+  undoneAt: string | null
+  /** Cuántas filas cambió (las que deshacer miraría). */
+  changed: number
+}
+
+/** Las importaciones del miembro que aún se pueden deshacer (o ya deshechas), la más reciente antes. */
+export async function listImports(
+  db: Drizzle,
+  memberId: string,
+  now: number,
+): Promise<ImportSummary[]> {
+  const rows = await db
+    .select({
+      id: memberProgressImport.id,
+      profileId: memberProfile.id,
+      profileName: memberProfile.name,
+      createdAt: memberProgressImport.createdAt,
+      undoneAt: memberProgressImport.undoneAt,
+      changed: sql<number>`(select count(*)::int from ${memberProgressImportRow} where ${memberProgressImportRow.importId} = ${memberProgressImport.id})`,
+    })
+    .from(memberProgressImport)
+    .innerJoin(memberProfile, eq(memberProfile.id, memberProgressImport.profileId))
+    .where(
+      and(
+        eq(memberProgressImport.memberId, memberId),
+        gte(memberProgressImport.createdAt, cutoff(now)),
+      ),
+    )
+    .orderBy(desc(memberProgressImport.createdAt))
+  return rows
+    .filter((row) => row.changed > 0)
+    .map((row) => ({
+      id: row.id,
+      profile: { id: row.profileId, name: row.profileName },
+      createdAt: row.createdAt.toISOString(),
+      undoneAt: row.undoneAt?.toISOString() ?? null,
+      changed: row.changed,
+    }))
+}
+
+/** El personaje de un lote del miembro que aún se puede deshacer; `null` si no hay tal lote. */
+export async function importProfile(
+  db: Drizzle,
+  memberId: string,
+  importId: string,
+  now: number,
+): Promise<string | null> {
+  const [row] = await db
+    .select({ profileId: memberProgressImport.profileId })
+    .from(memberProgressImport)
+    .where(
+      and(
+        eq(memberProgressImport.id, importId),
+        eq(memberProgressImport.memberId, memberId),
+        gte(memberProgressImport.createdAt, cutoff(now)),
+      ),
+    )
+  return row?.profileId ?? null
+}
+
+export type UndoResult =
+  | { ok: true; restored: number; kept: number }
+  | { ok: false; error: 'not_found' | 'already_undone' }
+
+/**
+ * Deshace un lote en una transacción. Cada fila que sigue con la hora que le dejó el lote vuelve
+ * a como estaba, con la hora `now` (una que no existía queda borrada); las demás cambiaron
+ * después y se quedan. El lote queda deshecho: no se vuelve a deshacer ni se sube con él.
+ */
+export async function undoImport(
+  db: Drizzle,
+  memberId: string,
+  importId: string,
+  now: number,
+): Promise<UndoResult> {
+  return db.transaction(async (tx) => {
+    const ofMember = and(
+      eq(memberProgressImport.id, importId),
+      eq(memberProgressImport.memberId, memberId),
+      gte(memberProgressImport.createdAt, cutoff(now)),
+    )
+    const [found] = await tx
+      .select({ profileId: memberProgressImport.profileId })
+      .from(memberProgressImport)
+      .where(ofMember)
+    if (!found) return { ok: false, error: 'not_found' }
+    // Primero el perfil y luego el lote, el mismo orden que `writeEntries`: al revés, una subida
+    // con el perfil bloqueado y este deshacer con el lote bloqueado se esperarían para siempre.
+    await tx
+      .select({ id: memberProfile.id })
+      .from(memberProfile)
+      .where(eq(memberProfile.id, found.profileId))
+      .for('no key update')
+    // `no key update` no choca con el bloqueo de clave que toma apuntar una fila en el lote.
+    const [batch] = await tx
+      .select()
+      .from(memberProgressImport)
+      .where(ofMember)
+      .for('no key update')
+    if (!batch) return { ok: false, error: 'not_found' }
+    if (batch.undoneAt !== null) return { ok: false, error: 'already_undone' }
+
+    const rows = await tx
+      .select()
+      .from(memberProgressImportRow)
+      .where(eq(memberProgressImportRow.importId, importId))
+    let restored = 0
+    for (const row of rows) {
+      const where = and(
+        eq(memberProgress.profileId, batch.profileId),
+        eq(memberProgress.kind, row.kind),
+        eq(memberProgress.key, row.key),
+      )
+      const [current] = await tx.select().from(memberProgress).where(where).for('update')
+      if (!current || current.at !== row.newAt) continue
+      const existed = row.prevAt !== null
+      await tx
+        .update(memberProgress)
+        .set(
+          existed
+            ? { value: row.prevValue ?? {}, removed: row.prevRemoved ?? false, at: now }
+            : { value: {}, removed: true, at: now },
+        )
+        .where(where)
+      restored += 1
+    }
+    await tx
+      .update(memberProgressImport)
+      .set({ undoneAt: new Date(now) })
+      .where(eq(memberProgressImport.id, importId))
+    return { ok: true, restored, kept: rows.length - restored }
+  })
+}

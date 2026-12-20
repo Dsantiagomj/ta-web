@@ -21,6 +21,8 @@ import {
 import {
   memberProfile,
   memberProgress,
+  memberProgressImport,
+  memberProgressImportRow,
   memberRateLimit,
   type MEMBER_PROGRESS_KINDS,
 } from './schema'
@@ -240,14 +242,21 @@ function incomingWins(stored: Slot, incoming: Slot): boolean {
  * con el perfil bloqueado para que dos peticiones a la vez no la pasen. Si las claves nuevas del
  * envío harían pasar el tope no entra ninguna (`full: true`); lo que ya existe se actualiza o
  * se borra igual, para que un perfil lleno no quede congelado.
+ *
+ * Con `importId` (UX-02, progress-imports.ts) cada fila que cambia apunta en el lote cómo estaba
+ * antes, la primera vez que el lote la toca, y la hora con la que la deja la última vez. Si el
+ * lote ya está deshecho (o no existe) no escribe nada y devuelve `closed: true`.
  */
 export async function writeEntries(
   db: Drizzle,
   profileId: string,
   entries: ProgressEntry[],
-): Promise<{ stored: number; skipped: number; full: boolean }> {
+  options: { importId?: string } = {},
+): Promise<{ stored: number; skipped: number; full: boolean; closed?: true }> {
+  const { importId } = options
   let stored = 0
   let full = false
+  let closed = false
   let written = entries
   await db.transaction(async (tx) => {
     // Las escrituras de un perfil van de una en una: la cuenta de abajo vale hasta el final.
@@ -256,6 +265,20 @@ export async function writeEntries(
       .from(memberProfile)
       .where(eq(memberProfile.id, profileId))
       .for('no key update')
+    // Con el perfil bloqueado, deshacer (que lo bloquea primero también) ya terminó o espera:
+    // un lote deshecho aquí (o de otro personaje) no recibe filas (`closed`).
+    if (importId) {
+      const [batch] = await tx
+        .select({ undoneAt: memberProgressImport.undoneAt })
+        .from(memberProgressImport)
+        .where(
+          and(eq(memberProgressImport.id, importId), eq(memberProgressImport.profileId, profileId)),
+        )
+      if (!batch || batch.undoneAt !== null) {
+        closed = true
+        return
+      }
+    }
     const [rows] = await tx
       .select({ total: count() })
       .from(memberProgress)
@@ -289,6 +312,7 @@ export async function writeEntries(
         .returning({ key: memberProgress.key })
       if (inserted.length > 0) {
         stored += 1
+        if (importId) await noteImportRow(tx, importId, entry, null)
         continue
       }
       const where = and(
@@ -303,9 +327,45 @@ export async function writeEntries(
         .set({ value: entry.value, at: entry.at, removed: entry.removed })
         .where(where)
       stored += 1
+      if (importId) await noteImportRow(tx, importId, entry, current ?? null)
     }
   })
+  if (closed) return { stored: 0, skipped: entries.length, full: false, closed: true }
   return { stored, skipped: entries.length - stored, full }
+}
+
+type Tx = Parameters<Parameters<Drizzle['transaction']>[0]>[0]
+
+/**
+ * Apunta en el lote una fila que acaba de cambiar: su estado anterior (`before`; `null` si no
+ * existía) solo la primera vez, y siempre la hora con que queda, para que deshacer sepa si
+ * alguien la cambió después.
+ */
+async function noteImportRow(
+  tx: Tx,
+  importId: string,
+  entry: ProgressEntry,
+  before: { value: unknown; at: number; removed: boolean } | null,
+): Promise<void> {
+  await tx
+    .insert(memberProgressImportRow)
+    .values({
+      importId,
+      kind: entry.kind,
+      key: entry.key,
+      prevValue: before?.value ?? null,
+      prevAt: before?.at ?? null,
+      prevRemoved: before?.removed ?? null,
+      newAt: entry.at,
+    })
+    .onConflictDoUpdate({
+      target: [
+        memberProgressImportRow.importId,
+        memberProgressImportRow.kind,
+        memberProgressImportRow.key,
+      ],
+      set: { newAt: entry.at },
+    })
 }
 
 export type StoredEntry = {
