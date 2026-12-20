@@ -15,6 +15,8 @@ type IslandQuestKind = ChecklistIslandData['steps'][number][2][number][1]
 export interface StepsPosterModel {
   kind: 'steps'
   slug: string
+  /** Su nombre, el del menú, para el diálogo de importar; sin él, el del slug (UX-14). */
+  name?: string
   /** El huevo de su Dofus, para el diálogo de importar; sin él, la inicial. */
   egg?: string
   /** El ID de la checklist. */
@@ -31,6 +33,7 @@ export interface StepsPosterModel {
 export interface SoulsPosterModel {
   kind: 'souls'
   slug: string
+  name?: string
   egg?: string
   souls: number[]
 }
@@ -56,22 +59,20 @@ export function stepsPosterModel(island: ChecklistIslandData): StepsPosterModel 
 }
 
 /**
- * Los modelos con el huevo de su checklist, el que enseña el menú: el de su Dofus o, en la del
- * rush, el primero de su corona. Sin huevo, el modelo queda igual.
+ * Los modelos con lo que el diálogo de importar enseña de su checklist, que no tiene los
+ * carteles: su nombre, el del menú, y su huevo, el de su Dofus o, en la del rush, el primero de
+ * su corona. Sin tarjeta, el modelo queda igual; sin huevo, sin `egg`.
  */
-export function withEggs(
+export function withCardData(
   models: readonly PosterProgressModel[],
   entries: readonly ChecklistEntry[],
 ): PosterProgressModel[] {
-  const eggs = new Map(
-    entries.flatMap((entry) => {
-      const egg = entry.egg?.src ?? entry.crown?.[0]?.egg.src
-      return egg ? [[entry.slug, egg] as const] : []
-    }),
-  )
+  const cards = new Map(entries.map((entry) => [entry.slug, entry]))
   return models.map((model) => {
-    const egg = eggs.get(model.slug)
-    return egg ? { ...model, egg } : model
+    const card = cards.get(model.slug)
+    if (!card) return model
+    const egg = card.egg?.src ?? card.crown?.[0]?.egg.src
+    return { ...model, name: card.name, ...(egg && { egg }) }
   })
 }
 

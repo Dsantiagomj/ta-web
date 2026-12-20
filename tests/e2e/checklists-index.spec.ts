@@ -381,3 +381,14 @@ test.describe('checklists en el menú', () => {
     })
   })
 })
+
+test('lo que piden los carteles lleva el nombre de cada checklist, para el diálogo de importar (UX-14)', async ({
+  request,
+}) => {
+  const response = await request.get('/api/checklists/poster-progress')
+  expect(response.ok()).toBe(true)
+  const models = (await response.json()) as { slug: string; name?: string }[]
+  const names = Object.fromEntries(models.map((model) => [model.slug, model.name]))
+  expect(names[seedChecklists.nebuloso.slug]).toBe(seedChecklists.nebuloso.name)
+  expect(names[seedChecklists.hielos.slug]).toBe(seedChecklists.hielos.name)
+})

@@ -106,7 +106,10 @@ export interface ImportRow {
   entries: SyncEntry[]
 }
 
-/** «nebuloso» → «Nebuloso», «rush-de-todos» → «Rush de todos». */
+/**
+ * «nebuloso» → «Nebuloso», «rush-de-todos» → «Rush de todos». Solo si el modelo llega sin el
+ * nombre de su checklist (UX-14).
+ */
 export function slugLabel(slug: string): string {
   const text = slug.replace(/-/g, ' ')
   return text.charAt(0).toUpperCase() + text.slice(1)
@@ -162,7 +165,7 @@ export function groupRows(
     for (const entry of own) claimed.add(slotKey(entry))
     rows.push({
       id: model.slug,
-      label: slugLabel(model.slug),
+      label: model.name ?? slugLabel(model.slug),
       pct,
       ...(model.egg && { egg: model.egg }),
       entries: own,
