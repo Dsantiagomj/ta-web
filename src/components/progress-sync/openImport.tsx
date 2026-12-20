@@ -60,8 +60,10 @@ export async function openImport({
   const writable = (characters ?? [])
     .filter((character) => !character.readOnly)
     .map(({ id, name }) => ({ id, name }))
-  const targets = writable.length > 0 ? writable : profile ? [profile] : []
-  const initial = targets.find((target) => target.id === profile?.id)?.id ?? targets[0]?.id
+  let targets = writable.length > 0 ? writable : profile ? [profile] : []
+  const initialOf = () => targets.find((target) => target.id === profile?.id)?.id ?? targets[0]?.id
+  let initial = initialOf()
+  let notice: string | undefined
   // Reintentar repite lo que falló: empezar la importación o subirla.
   let retry: () => void = () => undefined
 
@@ -82,6 +84,7 @@ export async function openImport({
         profileName={targets.find((target) => target.id === initial)?.name ?? profile?.name ?? ''}
         targets={targets}
         {...(initial && { target: initial })}
+        {...(notice && { notice })}
         phase={phase}
         ratio={ratio}
         onConfirm={(ids, target) => void confirm(ids, target)}
@@ -126,6 +129,15 @@ export async function openImport({
     render('uploading', 0)
     // Primero la importación (UX-02): sin ella no se sube nada, para que siempre se pueda deshacer.
     const started = await startImport((input, init) => fetch(input, init), target)
+    // Sin Premium desde que se abrió el diálogo: ese personaje ya no guarda; se elige otro.
+    if (started.status === 'read-only' && targets.length > 1) {
+      confirming = false
+      notice = s.readOnly(targets.find((one) => one.id === target)?.name ?? '')
+      targets = targets.filter((one) => one.id !== target)
+      initial = initialOf()
+      render('choose')
+      return
+    }
     if (started.status !== 'ok') {
       confirming = false
       retry = () => void confirm(ids, target)

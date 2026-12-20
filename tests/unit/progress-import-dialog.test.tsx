@@ -359,6 +359,28 @@ describe('el personaje que recibe lo importado (UX-02)', () => {
     synced[0]!.stop()
   })
 
+  it('si el personaje elegido ya no guarda (sin Premium), vuelve a elegir sin él', async () => {
+    handler = (url, init) =>
+      url === IMPORTS && String(init?.body).includes('p2')
+        ? new Response(JSON.stringify({ error: 'profile_read_only' }), { status: 403 })
+        : answer(url, init)
+    const synced = await open([character('perfil-1', 'Mariana'), character('p2', 'Ana')])
+    await act(async () => radios()[1]!.click())
+    await act(async () => button('Importar lo seleccionado').click())
+    await settle()
+    const text = document.querySelector('dialog')!.textContent!
+    expect(text).toContain('«Ana» ya no guarda progreso sin Premium. Elige otro personaje.')
+    expect(radios()).toEqual([])
+    expect(text).toContain('Se guarda en tu personaje «Mariana».')
+    expect(window.localStorage.getItem(QUEUE_KEY)).toBeNull()
+
+    await act(async () => button('Importar lo seleccionado').click())
+    await settle()
+    expect(begun().map((call) => call.body)).toEqual([{ profile: 'p2' }, { profile: 'perfil-1' }])
+    expect(document.querySelector('dialog')!.textContent).toContain('Listo')
+    synced[0]?.stop()
+  })
+
   it('dos clics seguidos en «Importar lo seleccionado» empiezan una sola importación', async () => {
     const synced = await open()
     const confirm = button('Importar lo seleccionado')
