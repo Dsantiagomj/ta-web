@@ -270,6 +270,84 @@ describe('empezar una importación', () => {
     clock = NOW
   })
 
+  it('con vacíos presentes, el tope de los que cambiaron algo borra el más antiguo de ellos', async () => {
+    const { id, headers } = await newMember()
+    const full: string[] = []
+    for (let i = 0; i < MAX_IMPORTS_PER_MEMBER; i++) {
+      clock = NOW + i * 1000
+      const importId = (await begin(headers)).body.id!
+      await push(headers, { import: importId, entries: [quest(String(i), clock)] })
+      full.push(importId)
+    }
+    const empties: string[] = []
+    for (let i = 0; i < 3; i++) {
+      clock = NOW + (20 + i) * 1000
+      empties.push((await begin(headers)).body.id!)
+    }
+    clock = NOW + 30_000
+    const last = (await begin(headers)).body.id!
+    await push(headers, { import: last, entries: [quest('99', clock)] })
+    const batches = await payload.db.drizzle
+      .select({ id: memberProgressImport.id })
+      .from(memberProgressImport)
+      .where(eq(memberProgressImport.memberId, id))
+    expect(batches.map((batch) => batch.id).sort()).toEqual(
+      [...full.slice(1), ...empties, last].sort(),
+    )
+    clock = NOW
+  })
+
+  it('un lote vacío que está recibiendo su primera subida no lo borra el tope', async () => {
+    const { id, headers } = await newMember()
+    const empties: string[] = []
+    for (let i = 0; i < MAX_IMPORTS_PER_MEMBER; i++) {
+      clock = NOW + i * 1000
+      empties.push((await begin(headers)).body.id!)
+    }
+    const uploading = empties[0]!
+    clock = NOW + 60_000
+    // La subida tiene el lote como writeEntries (FOR KEY SHARE) mientras empieza otra importación.
+    await payload.db.drizzle.transaction(async (tx) => {
+      await tx
+        .select({ id: memberProgressImport.id })
+        .from(memberProgressImport)
+        .where(eq(memberProgressImport.id, uploading))
+        .for('key share')
+      expect((await begin(headers)).response.status).toBe(201)
+    })
+    const batches = await payload.db.drizzle
+      .select({ id: memberProgressImport.id })
+      .from(memberProgressImport)
+      .where(eq(memberProgressImport.memberId, id))
+    expect(batches.map((batch) => batch.id)).toContain(uploading)
+    clock = NOW
+  }, 15_000)
+
+  it('uno reciente que se está subiendo no cambia cuál es el más antiguo que sobra', async () => {
+    const { id, headers } = await newMember()
+    const empties: string[] = []
+    for (let i = 0; i < MAX_IMPORTS_PER_MEMBER; i++) {
+      clock = NOW + i * 1000
+      empties.push((await begin(headers)).body.id!)
+    }
+    clock = NOW + 60_000
+    await payload.db.drizzle.transaction(async (tx) => {
+      await tx
+        .select({ id: memberProgressImport.id })
+        .from(memberProgressImport)
+        .where(eq(memberProgressImport.id, empties.at(-1)!))
+        .for('key share')
+      expect((await begin(headers)).response.status).toBe(201)
+    })
+    const batches = await payload.db.drizzle
+      .select({ id: memberProgressImport.id })
+      .from(memberProgressImport)
+      .where(eq(memberProgressImport.memberId, id))
+    expect(batches).toHaveLength(MAX_IMPORTS_PER_MEMBER)
+    expect(batches.map((batch) => batch.id)).not.toContain(empties[0])
+    clock = NOW
+  }, 15_000)
+
   it('varias importaciones a la vez de la misma cuenta respetan el tope', async () => {
     const { id, headers } = await newMember()
     clock = NOW
