@@ -85,16 +85,19 @@ export interface SyncState {
    * una parte). Cerrar sesión lo borraría del navegador, así que antes pregunta (signout.ts).
    */
   leftOut?: true
+  /**
+   * El personaje al que se importó lo de este navegador en el diálogo (UX-01). Lo antiguo de
+   * silvestre-checklist solo pasa a él (`legacyHeld`, checklists/progress/legacy-keys.ts).
+   */
+  importTarget?: string
 }
 
 export function readState(storage: SyncStorage): SyncState {
   try {
     const raw: unknown = JSON.parse(storage.getItem(STATE_KEY) ?? 'null')
     if (typeof raw !== 'object' || raw === null) return { v: 1 }
-    const { profile, retryAt, capturedAt, declined, pending, leftOut } = raw as Record<
-      string,
-      unknown
-    >
+    const { profile, retryAt, capturedAt, declined, pending, leftOut, importTarget } =
+      raw as Record<string, unknown>
     return {
       v: 1,
       ...(typeof profile === 'string' && { profile }),
@@ -103,6 +106,7 @@ export function readState(storage: SyncStorage): SyncState {
       ...(declined === true && { declined: true as const }),
       ...(pending === true && { pending: true as const }),
       ...(leftOut === true && { leftOut: true as const }),
+      ...(typeof importTarget === 'string' && { importTarget }),
     }
   } catch {
     return { v: 1 }

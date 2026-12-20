@@ -12,8 +12,15 @@ import {
   migrateQuestPos,
   readClassic,
 } from '@/lib/checklists/progress/legacy'
-import { legacySource, pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
+import {
+  SYNC_STATE_KEY,
+  legacyHeld,
+  legacySource,
+  pendingLegacy,
+} from '@/lib/checklists/progress/legacy-keys'
 import { emptyProgress, type Progress } from '@/lib/checklists/progress/store'
+
+import { STATE_KEY } from '@/lib/progress-sync/queue'
 
 import { islandData, nebulosoDraft, stepId } from './helpers/nebuloso'
 import { silvestre, silvestreIsland } from './helpers/silvestre'
@@ -55,6 +62,43 @@ const migrate = (keys: Record<string, string>, progress: Progress = emptyProgres
   })
 
 const index = (n: number) => n - 1
+
+// UX-01. Con sesión, lo antiguo de este navegador solo pasa al personaje al que se importó:
+// pasarlo a otro (el que se eligió en el selector, o tras «No importar») pisaría su progreso
+// con marcas de ahora, que ganan en la cuenta.
+describe('legacyHeld: si la sesión retiene lo antiguo', () => {
+  const reading = (state: unknown) => (key: string) =>
+    key === STATE_KEY && state !== undefined ? JSON.stringify(state) : null
+
+  it('lee el mismo estado que progress-sync', () => {
+    expect(SYNC_STATE_KEY).toBe(STATE_KEY)
+  })
+
+  it('sin sesión (sin estado o sin personaje atado) no retiene nada', () => {
+    expect(legacyHeld(reading(undefined))).toBe(false)
+    expect(legacyHeld(reading({ v: 1 }))).toBe(false)
+    expect(legacyHeld(reading({ v: 1, pending: true }))).toBe(false)
+    expect(legacyHeld(() => '{roto')).toBe(false)
+  })
+
+  it('con el personaje al que se importó atado, no retiene nada', () => {
+    expect(legacyHeld(reading({ v: 1, profile: 'p', importTarget: 'p' }))).toBe(false)
+  })
+
+  it('con otro personaje, sin importar o tras «No importar», retiene', () => {
+    expect(legacyHeld(reading({ v: 1, profile: 'q', importTarget: 'p' }))).toBe(true)
+    expect(legacyHeld(reading({ v: 1, profile: 'p' }))).toBe(true)
+    expect(legacyHeld(reading({ v: 1, profile: 'p', declined: true }))).toBe(true)
+  })
+
+  it('sin acceso al almacenamiento no retiene (no hay sesión que leer)', () => {
+    expect(
+      legacyHeld(() => {
+        throw new Error('bloqueado')
+      }),
+    ).toBe(false)
+  })
+})
 
 describe('pendingLegacy: si hay que cargar la migración', () => {
   it('con claves antiguas de algo aún sin migrar, sí', () => {

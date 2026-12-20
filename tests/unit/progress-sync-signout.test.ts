@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
 import { PROGRESS_KEY } from '@/lib/checklists/progress/store'
+import { GUEST_KEY } from '@/lib/progress-sync/guest'
 import { LOCK_KEY, QUEUE_KEY, STATE_KEY, enqueue, readQueue } from '@/lib/progress-sync/queue'
 import { beforeSignOut, clearLocalProgress } from '@/lib/progress-sync/signout'
 import { createSync, type FlushResult, type Sync } from '@/lib/progress-sync/sync'
@@ -219,6 +220,37 @@ describe('antes de cerrar sesión', () => {
       expect(ask).not.toHaveBeenCalled()
       expect(left(storage)).toEqual(['ta-web:tema'])
     })
+  })
+})
+
+// UX-01. Lo que se apartó al entrar (la oferta ya estaba contestada en la cuenta) es de este
+// navegador, no de la cuenta: al salir vuelve a ser el progreso del navegador.
+describe('lo apartado al entrar', () => {
+  const guest = '{"v":1,"quests":{"1203":{"o":"done","at":100}}}'
+
+  it('al cerrar sesión, tras borrar lo de la cuenta, vuelve al navegador', async () => {
+    const storage = seeded()
+    storage.setItem(GUEST_KEY, guest)
+    const events: string[] = []
+    expect(await beforeSignOut({ storage, sync: fakeSync(['ok'], events) })).toBe(true)
+    expect(storage.getItem(PROGRESS_KEY)).toBe(guest)
+    expect(left(storage)).toEqual([PROGRESS_KEY, 'ta-web:tema'].sort())
+  })
+
+  it('si no se pudo enviar, no se borra nada y lo apartado sigue apartado', async () => {
+    const storage = seeded()
+    storage.setItem(GUEST_KEY, guest)
+    expect(await beforeSignOut({ storage, sync: fakeSync(['retry'], []) })).toBe(false)
+    expect(storage.getItem(GUEST_KEY)).toBe(guest)
+    expect(storage.getItem(PROGRESS_KEY)).toBe('{"v":1}')
+  })
+
+  it('al borrar la cuenta también vuelve al navegador: nunca fue de la cuenta', () => {
+    const storage = seeded()
+    storage.setItem(GUEST_KEY, guest)
+    clearLocalProgress({ storage, sync: fakeSync(['ok'], []) })
+    expect(storage.getItem(PROGRESS_KEY)).toBe(guest)
+    expect(storage.getItem(GUEST_KEY)).toBeNull()
   })
 })
 

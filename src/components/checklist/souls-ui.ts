@@ -12,7 +12,7 @@
 // atributos que React no pinta, así que al volver a arrancar (la vista previa del panel refresca
 // la página) se lee de ahí y todo sigue igual.
 import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
-import { pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
+import { legacyHeld, pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import {
   migrateSouls,
   resetSouls,
@@ -700,7 +700,12 @@ export function startSouls(data: SoulsIslandData): () => void {
       return
     }
     const own = data.legacy?.prefix?.replace(/:$/, '') ?? null
-    if (!pendingLegacy(keys, own, progress.migrated) || who.locked()) return
+    if (
+      !pendingLegacy(keys, own, progress.migrated) ||
+      who.locked() ||
+      legacyHeld((key) => safeStorage.getItem(key))
+    )
+      return
     const next = migrateSouls(readProgress(safeStorage), {
       keys,
       read: (key) => safeStorage.getItem(key),

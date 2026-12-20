@@ -208,9 +208,10 @@ export function beginImport(
   // pestaña antes de subirse, la sincronización de la próxima página lo envía.
   const capturedAt = localCapturedAt(storage)
   // `leftOut`: se dejó algo sin elegir; no se sube, pero cerrar sesión lo preguntará antes de borrarlo.
+  // `importTarget`: lo antiguo de este navegador solo pasa a este personaje (UX-01).
   writeState(storage, {
     v: 1,
-    ...(profile && { profile }),
+    ...(profile && { profile, importTarget: profile }),
     ...(capturedAt && { capturedAt }),
     ...(leftOut && { leftOut: true as const }),
   })

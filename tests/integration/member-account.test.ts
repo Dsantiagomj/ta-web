@@ -84,6 +84,7 @@ describe('getAccount', () => {
       premium: false,
       plan: 'free',
       profiles: [],
+      importOffered: false,
     })
   })
 

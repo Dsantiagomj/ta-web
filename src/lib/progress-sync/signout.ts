@@ -8,6 +8,7 @@ import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
 import { PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
 
 import { toEntries } from './entries'
+import { restoreGuest } from './guest'
 import {
   LOCK_KEY,
   QUEUE_KEY,
@@ -92,6 +93,8 @@ function removeCleared(storage: SyncStorage): void {
       // Sin acceso a localStorage no hay nada que borrar.
     }
   }
+  // Lo que se apartó al entrar (UX-01) nunca fue de la cuenta: vuelve a ser lo del navegador.
+  restoreGuest(storage)
 }
 
 /**

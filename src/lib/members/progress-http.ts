@@ -16,6 +16,7 @@ import {
   writeEntries,
   RATE_LIMIT_WINDOW_MS,
 } from './progress'
+import { memberImportOffer } from './schema'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from './viewer'
 
 type Env = Record<string, string | undefined>
@@ -172,6 +173,31 @@ export async function handleProgressPost(
     if (full)
       return reply(413, { error: 'profile_full', ...result, limit: MAX_ROWS_PER_PROFILE, now })
     return reply(200, { ...result, now })
+  } catch (error) {
+    captureException(error)
+    return reply(500)
+  }
+}
+
+/**
+ * POST /api/progress/import-offer (UX-01): el miembro contestó el diálogo de importar en este
+ * aparato. Se apunta una vez por cuenta (la primera fecha se queda) y /api/me lo dice desde
+ * entonces. Las mismas guardas que el POST de progreso: cuentas encendidas, Origin, sesión y límite.
+ */
+export async function handleImportOfferPost(
+  request: Request,
+  deps: ProgressDeps = {},
+): Promise<Response> {
+  const env = deps.env ?? process.env
+  if (!membersEnabled(process.env)) return reply(404)
+  try {
+    if (!originIsOurs(request, env)) return reply(403)
+    const now = (deps.now ?? Date.now)()
+    const db = deps.db ?? (await memberDb())
+    const who = await memberOf(request, { ...deps, env }, db, now)
+    if (who instanceof Response) return who
+    await db.insert(memberImportOffer).values({ memberId: who.memberId }).onConflictDoNothing()
+    return reply(204)
   } catch (error) {
     captureException(error)
     return reply(500)

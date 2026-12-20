@@ -28,7 +28,7 @@ import {
   type Progress,
 } from '@/lib/checklists/progress/store'
 import { CHARACTER_KEY, activeReadOnly } from '@/lib/checklists/progress/character'
-import { pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
+import { legacyHeld, pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import { undoTo } from '@/lib/checklists/progress/undo'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { fold } from '@/lib/text/fold'
@@ -605,7 +605,12 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       return
     }
     const own = data.legacy?.prefix?.replace(/:$/, '') ?? null
-    if (!pendingLegacy(keys, own, progress.migrated) || who.locked()) return
+    if (
+      !pendingLegacy(keys, own, progress.migrated) ||
+      who.locked() ||
+      legacyHeld((key) => safeStorage.getItem(key))
+    )
+      return
     import('@/lib/checklists/progress/legacy')
       .then(({ migrateLegacy }) => {
         const current = readProgress(safeStorage)
