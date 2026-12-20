@@ -84,6 +84,26 @@
   scrollbar-width: none;
 }
 
+/* Cuando no caben (en el móvil), el borde que tiene más pestañas se desvanece: una pestaña
+   cortada sin aviso no se leía como «hay más» (UX-11). AccountTabs pone data-more. */
+.mb-tabs[data-more='end'] {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent);
+}
+
+.mb-tabs[data-more='start'] {
+  mask-image: linear-gradient(90deg, transparent, #000 2.5rem);
+}
+
+.mb-tabs[data-more='both'] {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 2.5rem,
+    #000 calc(100% - 2.5rem),
+    transparent
+  );
+}
+
 .mb-tabs__list {
   position: relative;
   display: inline-flex;

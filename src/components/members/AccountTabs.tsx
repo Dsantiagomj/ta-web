@@ -13,16 +13,28 @@ export function activeTab(pathname: string): string {
   return hit ? hit.href : tabs[0].href
 }
 
+/** Lo que queda fuera a cada lado de la fila de pestañas, para desvanecer ese borde. */
+type More = 'start' | 'end' | 'both' | undefined
+
+/** El margen que se deja junto a la pestaña activa al traerla a la vista: el del desvanecido. */
+const EDGE = 40
+
 /**
  * Las pestañas de /cuenta. Son enlaces de verdad (cada una es una ruta, con su propio
  * servidor y su atrás del navegador), no un tablist: `aria-current="page"` marca la activa.
  * Un solo indicador absoluto se desliza entre pestañas con `transform` y `width`.
+ *
+ * En el móvil no caben y la fila se desplaza de lado: el borde que tiene más se desvanece
+ * (`data-more`) y la activa se trae a la vista (UX-11).
  */
 export function AccountTabs() {
   const pathname = usePathname()
   const active = activeTab(pathname)
   const listRef = useRef<HTMLUListElement>(null)
+  const navRef = useRef<HTMLElement>(null)
   const [indicator, setIndicator] = useState<{ x: number; w: number } | null>(null)
+  const [more, setMore] = useState<More>()
+  const shown = useRef(false)
 
   // Sincroniza el indicador con el DOM medido (pestaña activa) y con el resize de la ventana.
   useLayoutEffect(() => {
@@ -35,8 +47,45 @@ export function AccountTabs() {
     return () => window.removeEventListener('resize', measure)
   }, [active])
 
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+    const edges = () => {
+      const start = nav.scrollLeft > 1
+      const end = nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1
+      setMore(start && end ? 'both' : start ? 'start' : end ? 'end' : undefined)
+    }
+    // Solo se desplaza la fila, nunca la página. Al cargar, de golpe; al cambiar de pestaña,
+    // con suavidad, salvo con movimiento reducido.
+    const tab = nav.querySelector<HTMLElement>('[aria-current="page"]')
+    if (tab) {
+      const box = tab.getBoundingClientRect()
+      const frame = nav.getBoundingClientRect()
+      const shift =
+        box.right > frame.right - EDGE
+          ? box.right - frame.right + EDGE
+          : box.left < frame.left + EDGE
+            ? box.left - frame.left - EDGE
+            : 0
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (shift)
+        nav.scrollTo({
+          left: nav.scrollLeft + shift,
+          behavior: shown.current && !calm ? 'smooth' : 'instant',
+        })
+    }
+    shown.current = true
+    edges()
+    nav.addEventListener('scroll', edges, { passive: true })
+    window.addEventListener('resize', edges)
+    return () => {
+      nav.removeEventListener('scroll', edges)
+      window.removeEventListener('resize', edges)
+    }
+  }, [active])
+
   return (
-    <nav className="mb-tabs" aria-label={membersStrings.tabsLabel}>
+    <nav ref={navRef} className="mb-tabs" aria-label={membersStrings.tabsLabel} data-more={more}>
       <ul className="mb-tabs__list" ref={listRef}>
         {indicator && (
           <li
