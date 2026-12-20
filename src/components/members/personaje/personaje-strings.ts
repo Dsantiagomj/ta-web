@@ -76,6 +76,10 @@ export const personajeStrings = {
     stashPending: 'Importando…',
     stashOk: (name: string) => `Listo, el progreso de este navegador está en «${name}».`,
     stashFailed: 'No pudimos importarlo. Sigue en este navegador; inténtalo otra vez.',
+    stashReadOnly: (name: string) =>
+      `«${name}» ya no guarda progreso sin Premium. Sigue en este navegador; elige otro personaje.`,
+    stashFull: (name: string) =>
+      `«${name}» ya no tiene sitio para más progreso. Sigue en este navegador; elige otro personaje.`,
     session: 'Tu sesión ya no vale. Entra otra vez.',
   },
 } as const

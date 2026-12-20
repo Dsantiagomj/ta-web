@@ -237,6 +237,86 @@ describe('el progreso apartado en este navegador', () => {
     expect(window.localStorage.getItem(GUEST_KEY)).not.toBeNull()
   })
 
+  it('el reintento tras una subida a medias sigue en la misma importación', async () => {
+    stash()
+    let uploads = 0
+    handler = (call) => {
+      if (call.url === '/api/progress/imports' && call.method === 'POST')
+        return json({ id: ID, profile: ANA.id }, 201)
+      if (call.url === '/api/progress') {
+        uploads++
+        return uploads === 1 ? json({}, 404) : json({ stored: 1, skipped: 0, now: 9000 })
+      }
+      return json({ imports: [] })
+    }
+    await mount()
+    await click(button('Importar a un personaje'))
+    await click([...host.querySelectorAll<HTMLInputElement>('dialog input[type="radio"]')][1])
+    await click(button('Importar'))
+    expect(host.textContent).toContain('No pudimos importarlo')
+    await click(button('Importar a un personaje'))
+    await click([...host.querySelectorAll<HTMLInputElement>('dialog input[type="radio"]')][1])
+    await click(button('Importar'))
+    const starts = calls.filter((c) => c.url === '/api/progress/imports' && c.method === 'POST')
+    expect(starts).toHaveLength(1)
+    expect(calls.filter((c) => c.url === '/api/progress').at(-1)!.body?.import).toBe(ID)
+    expect(window.localStorage.getItem(GUEST_KEY)).toBeNull()
+  })
+
+  it('si la importación ya se cerró, el reintento empieza otra', async () => {
+    stash()
+    let uploads = 0
+    handler = (call) => {
+      if (call.url === '/api/progress/imports' && call.method === 'POST')
+        return json({ id: ID, profile: ANA.id }, 201)
+      if (call.url === '/api/progress') {
+        uploads++
+        return uploads === 1
+          ? json({ error: 'invalid_import' }, 400)
+          : json({ stored: 1, skipped: 0, now: 9000 })
+      }
+      return json({ imports: [] })
+    }
+    await mount()
+    await click(button('Importar a un personaje'))
+    await click(button('Importar'))
+    expect(host.textContent).toContain('No pudimos importarlo')
+    await click(button('Importar a un personaje'))
+    await click(button('Importar'))
+    const starts = calls.filter((c) => c.url === '/api/progress/imports' && c.method === 'POST')
+    expect(starts).toHaveLength(2)
+  })
+
+  it('un personaje que ya no guarda sin Premium lo dice, en vez de pedir otro intento', async () => {
+    stash()
+    handler = (call) =>
+      call.url === '/api/progress/imports' && call.method === 'POST'
+        ? json({ error: 'profile_read_only' }, 403)
+        : json({ imports: [] })
+    await mount()
+    await click(button('Importar a un personaje'))
+    await click(button('Importar'))
+    expect(host.textContent).toContain('«Mariana» ya no guarda progreso sin Premium.')
+    expect(host.textContent).not.toContain('inténtalo otra vez')
+    expect(window.localStorage.getItem(GUEST_KEY)).not.toBeNull()
+  })
+
+  it('un personaje en su tope de progreso lo dice, en vez de pedir otro intento', async () => {
+    stash()
+    handler = (call) => {
+      if (call.url === '/api/progress/imports' && call.method === 'POST')
+        return json({ id: ID, profile: MARIANA.id }, 201)
+      if (call.url === '/api/progress') return json({ error: 'profile_full' }, 413)
+      return json({ imports: [] })
+    }
+    await mount()
+    await click(button('Importar a un personaje'))
+    await click(button('Importar'))
+    expect(host.textContent).toContain('«Mariana» ya no tiene sitio para más progreso.')
+    expect(host.textContent).not.toContain('inténtalo otra vez')
+    expect(window.localStorage.getItem(GUEST_KEY)).not.toBeNull()
+  })
+
   it('sin un personaje que guarde no se ofrece importar', async () => {
     stash()
     await mount([DRACONA])
