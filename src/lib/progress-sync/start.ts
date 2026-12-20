@@ -5,12 +5,16 @@
 // La primera vez que un perfil entra en este navegador (`ta-web:progress-sync` no lo tiene), si
 // hay progreso o claves antiguas, no se envía ni se trae nada: se abre el diálogo de importar y
 // la sincronización arranca cuando el miembro elige (S7: nada se escribe antes de confirmar).
+// El diálogo se ofrece una vez por cuenta (UX-01): si /api/me dice `importOffered`, lo del
+// navegador se aparta en vez de ofrecerse.
 // `show` pinta el diálogo en el árbol de React de quien llama (`AccountButton`).
 import type { ReactNode } from 'react'
 
 import { charactersOf, writeCharacters } from '@/lib/checklists/progress/character'
 
+import { stashGuest } from './guest'
 import { findLocal } from './import'
+import { importOffered } from './offer'
 import { clearQueue, readState, writeState, type SyncStorage } from './queue'
 import { createPageSync, localCapturedAt, type Sync } from './sync'
 
@@ -105,6 +109,14 @@ export async function startProgressSync(
     const findings = await findLocal(storage)
     if (!findings.found) {
       // Nada que ofrecer (a lo sumo marcas de borrado): cuenta como visto, no se sube solo.
+      const capturedAt = localCapturedAt(storage)
+      writeState(storage, { v: 1, profile: profile.id, ...(capturedAt && { capturedAt }) })
+      return launch(storage)
+    }
+    // UX-01: la cuenta ya contestó la oferta en otro aparato. Lo de este navegador no se sube ni
+    // se ofrece: se aparta (guest.ts), el personaje se trae limpio y al salir vuelve lo apartado.
+    // Si el navegador no deja apartarlo, se ofrece como la primera vez.
+    if (importOffered(me) && stashGuest(storage)) {
       const capturedAt = localCapturedAt(storage)
       writeState(storage, { v: 1, profile: profile.id, ...(capturedAt && { capturedAt }) })
       return launch(storage)

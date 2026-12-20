@@ -390,6 +390,16 @@ export const memberGroupMember = pgTable(
   ],
 )
 
+// UX-01: la importación del primer inicio de sesión se ofrece una vez por cuenta. Con fila, el
+// miembro ya contestó el diálogo («Importar lo seleccionado» o «No importar») en algún aparato y
+// ningún navegador vuelve a abrirlo solo. La migración pone una fila a cada cuenta que ya existía.
+export const memberImportOffer = pgTable('member_import_offer', {
+  memberId: text('member_id')
+    .primaryKey()
+    .references(() => member.id, { onDelete: 'cascade' }),
+  answeredAt: moment('answered_at').notNull().defaultNow(),
+})
+
 /** Las tablas de miembros por nombre de tabla, como las guarda Payload en `schema.tables`. */
 export const memberTables = {
   member,
@@ -411,6 +421,7 @@ export const memberTables = {
   member_saved_guide: memberSavedGuide,
   member_group: memberGroup,
   member_group_member: memberGroupMember,
+  member_import_offer: memberImportOffer,
 }
 
 /** Los enums de Postgres de esas tablas, por nombre, como los guarda Payload en `schema.enums`. */

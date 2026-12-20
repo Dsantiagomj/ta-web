@@ -90,7 +90,14 @@ export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promis
     return 'failed'
   }
   const capturedAt = localCapturedAt(storage)
-  writeState(storage, { v: 1, profile: id, ...(capturedAt && { capturedAt }) })
+  // El personaje al que se importó sigue apuntado: al volver a él, lo antiguo vuelve a poder pasar.
+  const { importTarget } = readState(storage)
+  writeState(storage, {
+    v: 1,
+    profile: id,
+    ...(capturedAt && { capturedAt }),
+    ...(importTarget && { importTarget }),
+  })
   clearQueue(storage)
   const next: Characters = { ...characters, active: id }
   writeCharacters(storage, next)

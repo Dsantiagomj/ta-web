@@ -41,6 +41,10 @@ type Handler = (url: string, init?: RequestInit) => Response | Promise<Response>
 let handler: Handler
 let calls: { url: string; method: string }[]
 const progressCalls = () => calls.filter((c) => c.url.startsWith('/api/progress'))
+const OFFER = '/api/progress/import-offer'
+/** Lo que sube progreso: los POST a /api/progress, sin el aviso de «oferta contestada». */
+const uploads = () => progressCalls().filter((c) => c.method === 'POST' && c.url !== OFFER)
+const offers = () => calls.filter((c) => c.url === OFFER && c.method === 'POST')
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
@@ -163,7 +167,7 @@ describe('el diálogo de importar', () => {
     expect(document.querySelector('[role="status"]')?.textContent).toBe(
       'Empiezas desde cero. Lo de este navegador sigue aquí; te preguntaremos antes de borrarlo al cerrar sesión.',
     )
-    expect(progressCalls().filter((c) => c.method === 'POST')).toEqual([])
+    expect(uploads()).toEqual([])
     expect(window.localStorage.getItem('nebuloso:done')).not.toBeNull()
     expect(JSON.parse(window.localStorage.getItem(PROGRESS_KEY)!).quests['1203']).toBeDefined()
     expect(readState(window.localStorage)).toMatchObject({
@@ -182,7 +186,7 @@ describe('el diálogo de importar', () => {
     const synced = await open()
     await act(async () => button('Importar lo seleccionado').click())
     await settle()
-    const posts = progressCalls().filter((c) => c.method === 'POST')
+    const posts = uploads()
     expect(posts.length).toBeGreaterThanOrEqual(1)
     expect(document.querySelector('dialog')!.textContent).toContain(
       'Listo, tu progreso está en tu cuenta',
@@ -231,6 +235,34 @@ describe('el diálogo de importar', () => {
     await act(async () => button('Importar lo seleccionado').click())
     await settle()
     expect(readState(window.localStorage).leftOut).toBe(true)
+    synced[0]!.stop()
+  })
+
+  it('contestar «No importar» apunta en la cuenta que ya se ofreció (UX-01)', async () => {
+    const synced = await open()
+    expect(offers()).toEqual([])
+    await act(async () => button('No importar').click())
+    await settle()
+    expect(offers()).toHaveLength(1)
+    synced[0]!.stop()
+  })
+
+  it('contestar «Importar lo seleccionado» también lo apunta, una vez (UX-01)', async () => {
+    const synced = await open()
+    await act(async () => button('Importar lo seleccionado').click())
+    await settle()
+    expect(offers()).toHaveLength(1)
+    synced[0]!.stop()
+  })
+
+  it('al confirmar, el personaje que recibe lo importado queda apuntado (UX-01)', async () => {
+    const synced = await open()
+    await act(async () => button('Importar lo seleccionado').click())
+    await settle()
+    expect(readState(window.localStorage)).toMatchObject({
+      profile: 'perfil-1',
+      importTarget: 'perfil-1',
+    })
     synced[0]!.stop()
   })
 

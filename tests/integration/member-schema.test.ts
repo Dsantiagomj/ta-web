@@ -23,6 +23,7 @@ const MEMBER_TABLES = [
   'member_entitlement',
   'member_group',
   'member_group_member',
+  'member_import_offer',
   'member_profile',
   'member_progress',
   'member_rate_limit',
@@ -181,6 +182,10 @@ describe('tablas de miembros', () => {
       'joined_at timestamp with time zone',
       'member_id text',
       'profile_id uuid',
+    ])
+    expect(byTable.member_import_offer).toEqual([
+      'answered_at timestamp with time zone',
+      'member_id text',
     ])
     expect(byTable.member_device).toEqual([
       'created_at timestamp with time zone',

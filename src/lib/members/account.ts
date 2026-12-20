@@ -7,7 +7,7 @@ import { asc, desc, eq } from '@payloadcms/db-postgres/drizzle'
 import { avatarUrl, avatarVersionOf } from './avatar'
 import { breedById, breedImage, isGender, type Gender } from './breeds'
 import { writableProfileId } from './profiles'
-import { member, memberProfile } from './schema'
+import { member, memberImportOffer, memberProfile } from './schema'
 import { getViewer, memberDb, type ViewerDeps, type ViewerPlan } from './viewer'
 
 export type AccountProfile = {
@@ -41,6 +41,11 @@ export type Account =
       premium: boolean
       plan: ViewerPlan
       profiles: AccountProfile[]
+      /**
+       * Si el miembro ya contestó el diálogo de importar en algún aparato (UX-01): con `true`,
+       * ningún navegador vuelve a ofrecerlo solo (progress-sync/start.ts).
+       */
+      importOffered: boolean
     }
 
 /** La cuenta de la sesión de estas cabeceras. Sin sesión válida, `{ signedIn: false }`. */
@@ -49,7 +54,7 @@ export async function getAccount(headers: Headers, deps: ViewerDeps = {}): Promi
   if (!viewer.signedIn) return { signedIn: false }
 
   const db = deps.db ?? (await memberDb())
-  const [rows, version, [since], writable] = await Promise.all([
+  const [rows, version, [since], writable, offered] = await Promise.all([
     db
       .select({
         id: memberProfile.id,
@@ -65,6 +70,10 @@ export async function getAccount(headers: Headers, deps: ViewerDeps = {}): Promi
     avatarVersionOf(db, viewer.memberId),
     db.select({ createdAt: member.createdAt }).from(member).where(eq(member.id, viewer.memberId)),
     writableProfileId(viewer.memberId, viewer.premium, db),
+    db
+      .select({ memberId: memberImportOffer.memberId })
+      .from(memberImportOffer)
+      .where(eq(memberImportOffer.memberId, viewer.memberId)),
   ])
   const profiles: AccountProfile[] = rows.map((row) => {
     // La columna es texto libre en la base; aquí solo pasa un sexo conocido.
@@ -96,5 +105,6 @@ export async function getAccount(headers: Headers, deps: ViewerDeps = {}): Promi
     premium: viewer.premium,
     plan: viewer.plan,
     profiles,
+    importOffered: offered.length > 0,
   }
 }

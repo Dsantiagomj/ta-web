@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PROGRESS_KEY, emptyProgress } from '@/lib/checklists/progress/store'
+import { GUEST_KEY } from '@/lib/progress-sync/guest'
 import { QUEUE_KEY, STATE_KEY, readState } from '@/lib/progress-sync/queue'
 import { readCharacters } from '@/lib/checklists/progress/character'
 import { activeSync, resetProgressSync, startProgressSync } from '@/lib/progress-sync/start'
@@ -159,5 +160,68 @@ describe('el personaje elegido (PREM-1)', () => {
   it('sin nada atado todavía, el activo es el principal', async () => {
     await startProgressSync(me(three), show)
     expect(readCharacters(window.localStorage)?.active).toBe('lin')
+  })
+})
+
+describe('la oferta ya contestada en la cuenta (UX-01)', () => {
+  const offered = (profiles?: unknown) => ({ ...me(profiles), importOffered: true })
+  const stash = () => JSON.parse(window.localStorage.getItem(GUEST_KEY) ?? 'null')
+  const local = () => JSON.parse(window.localStorage.getItem(PROGRESS_KEY) ?? 'null')
+
+  it('con progreso en este navegador no abre el diálogo: lo aparta y no lo sube', async () => {
+    withProgress()
+    expect(await startProgressSync(offered(), show)).toBeDefined()
+    expect(openImport).not.toHaveBeenCalled()
+    expect(stash().quests['1203']).toEqual({ o: 'done', at: 100 })
+    expect(local()?.quests?.['1203']).toBeUndefined()
+    expect(readState(window.localStorage).profile).toBe('perfil-1')
+    // Trae lo del personaje, pero nada de lo apartado sale hacia la cuenta.
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
+    expect(fetch.mock.calls.filter(([, init]) => init?.method === 'POST')).toEqual([])
+    expect(window.localStorage.getItem(QUEUE_KEY)).toBeNull()
+  })
+
+  it('lo apartado antes se junta con lo nuevo: de cada clave queda lo más reciente', async () => {
+    const old = emptyProgress()
+    old.quests['1203'] = { o: 2, at: 50 }
+    old.quests['77'] = { o: 'done', at: 60 }
+    window.localStorage.setItem(GUEST_KEY, JSON.stringify(old))
+    withProgress()
+    await startProgressSync(offered(), show)
+    expect(stash().quests).toEqual({
+      '1203': { o: 'done', at: 100 },
+      '77': { o: 'done', at: 60 },
+    })
+  })
+
+  it('con solo claves antiguas no abre el diálogo ni las toca', async () => {
+    window.localStorage.setItem('nebuloso:done', '{"1":true}')
+    await startProgressSync(offered(), show)
+    expect(openImport).not.toHaveBeenCalled()
+    expect(window.localStorage.getItem('nebuloso:done')).toBe('{"1":true}')
+    expect(readState(window.localStorage).profile).toBe('perfil-1')
+  })
+
+  it('lo que dejó otra cuenta (salió con la sesión caducada) se aparta, no se sube', async () => {
+    withProgress()
+    window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'de-otra-cuenta' }))
+    await startProgressSync(offered(), show)
+    expect(stash().quests['1203']).toEqual({ o: 'done', at: 100 })
+    expect(window.localStorage.getItem(QUEUE_KEY)).toBeNull()
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
+    expect(fetch.mock.calls.filter(([, init]) => init?.method === 'POST')).toEqual([])
+  })
+
+  it('sin nada en el navegador sincroniza como siempre y no aparta nada', async () => {
+    expect(await startProgressSync(offered(), show)).toBeDefined()
+    expect(window.localStorage.getItem(GUEST_KEY)).toBeNull()
+    expect(openImport).not.toHaveBeenCalled()
+  })
+
+  it('sin contestar todavía (importOffered false) ofrece importar como antes', async () => {
+    withProgress()
+    await startProgressSync({ ...me(), importOffered: false }, show)
+    expect(openImport).toHaveBeenCalledTimes(1)
+    expect(window.localStorage.getItem(GUEST_KEY)).toBeNull()
   })
 })

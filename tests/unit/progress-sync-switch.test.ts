@@ -123,6 +123,16 @@ describe('cambiar de personaje', () => {
     })
   })
 
+  it('el personaje al que se importó queda apuntado al cambiar de uno a otro (UX-01)', async () => {
+    await linWithUnsent()
+    const state = { ...readState(window.localStorage), importTarget: 'lin' }
+    window.localStorage.setItem(STATE_KEY, JSON.stringify(state))
+
+    expect(await switchCharacter('kiwi')).toBe('ok')
+
+    expect(readState(window.localStorage)).toMatchObject({ profile: 'kiwi', importTarget: 'lin' })
+  })
+
   it('si lo pendiente no sale (sin red), no cambia nada y lo dice', async () => {
     await linWithUnsent()
     pushFails = true

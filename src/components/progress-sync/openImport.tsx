@@ -7,6 +7,7 @@ import type { ReactNode } from 'react'
 
 import { track } from '@/lib/analytics/track'
 import { posterPct } from '@/lib/checklists/poster-progress'
+import { markImportOffered } from '@/lib/progress-sync/offer'
 import { readQueue, writeState, type SyncStorage } from '@/lib/progress-sync/queue'
 import {
   beginImport,
@@ -80,7 +81,16 @@ export async function openImport({ storage, profile, findings, onSync, show }: O
     onSync(target)
   }
 
+  // Contestar, de una forma o de otra, gasta la oferta de la cuenta (UX-01). Una vez por diálogo.
+  let answered = false
+  const answer = () => {
+    if (answered) return
+    answered = true
+    markImportOffered()
+  }
+
   function confirm(ids: string[]) {
+    answer()
     const entries = selectedEntries(rows, ids)
     total = entries.length
     chosen = ids.length
@@ -90,6 +100,7 @@ export async function openImport({ storage, profile, findings, onSync, show }: O
   }
 
   function skip() {
+    answer()
     // «No importar»: no se sube ni se toca nada de este navegador; desde ahora, lo que se marque sí.
     const capturedAt = localCapturedAt(storage)
     writeState(storage, {
