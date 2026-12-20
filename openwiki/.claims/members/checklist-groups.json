@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5d7e7fbffd396d91abe032e35f262a2952ff217f0d10f1de9618d79b986b5d91",
+  "claims": [
+    {
+      "id": "claim_b0331e8760f94b068d11341a79205b04",
+      "statement": "A checklist group holds at most eight characters including the owner, and its invitation code is 16 URL-safe characters from 12 random bytes that lasts seven days from when it was created or changed.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/groups.ts#L25-L35",
+          "version": "repo-lines-v1:sha256:59d966108a5d286c23396c8bb62d2981e85af5ab4eaf22676e61682ae362234c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiMzU4ZWEwMzRjZGMwODJkOTZlNTA3YTAwNzQ3MTVjNjY1MGRjNGY4ZWEwYjhiNTA1Yjk5NjY0OGU0MDI2ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlNzY2NzJhNDNhNzQxM2NlYTBmMjVlMWNjN2M1M2JmZjM0NjM4ZGJiODA4MWJjMGJiZWExY2ZmYmY4NGYwZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwNDEwNTJiMTc5NDM5ZjE4OTZlMmIzNzc5ZGE2NDgwOThiZWI0ZDZhNzhiMWVjMmRmNzYyY2EyMzFlZjE5ZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlZTZkMjdkOWYxYTFiOGQ2YTdhMWVhNDU3ODY1ZWUzMzVlMjRmMDdhYTZkYjRiNzliZTQyYjQxN2IxZmYwMDUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/member-group.test.ts#L10-L40",
+          "version": "repo-lines-v1:sha256:dd01df280d2085b40b444bade40e0ce32f69ba02022647fc8018babfb099062b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMDE2MGE4NzI4M2U2YTM0M2MwNzEzNzZjYWIzNmRhMTIzNTQ3NTU5NWFmYmU4MTQ4ZWJmZjgxOTkzNzYyZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljYTM0YWU2NzZlODU5YTJiMWExZTg3NjBiNTQ2OGI4MTFmZTI2ZjM0MDExYzE0YWYyMjhlOWZlYjY0ZDM3MWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwZDc3NmE4ODExYjI0NTg4NGE1YTQwMWRiMmE3MWQzMWYxNjIwZGI4NGM3ZTk1NDNhOTIyNmZiNGFlYjI2NDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b98d178b70144b8886c5a63aea362883",
+      "statement": "member_group stores the Payload checklist id without a foreign key, the owner's account and character, a unique invite code and its expiry; member_group_member has one row per group and character with unique indexes on group and account and on character and checklist, and every foreign key cascades on delete.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/schema.ts#L340-L392",
+          "version": "repo-lines-v1:sha256:cd44e2fa4bd79afe5ff2ddf1fdb2e61e9448fa7aa162aee8307aedca8772cf59:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5YTQzODA2YjlhOGI0NmQwZTAxZTA0NjBkZjdmZjdkZjFiNjgzODc5ODZjMjEyMjE1YjYxNzVlNTlkMDg2ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlYTMwZWJlMTkxYWMzY2JlNjFjYjg1YWE4MjZkNzAwMjVlOGZmOTNmODQzZjEwM2M4YTExYzU2YjU4MjAyYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkMWQxZDk3NzVmMWViYzhmYjE1YjMxNjg2OTQ0MTk5OTE4MzlkNDdkMjNkNzViODA4MTUzNTkxYzliZGM3MjkifQ"
+        },
+        {
+          "resource": "repo://src/migrations/20261219_180922_member_groups.ts#L5-L30",
+          "version": "repo-lines-v1:sha256:e149d184bde52ac264c4cb8e1e15a821d1f05354af4e1a889e9ee4306abe6d49:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMTkyM2QwZWQ4N2U2NzVhMDliNTQ4YjJkZjJhNmVmZjQ3ZDZhOGFhNTUzZjZlNTMyODFmYTkxODg4YzljMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4Y2M3NzhhNWJkMWE0OTU1ZTZkZjk1Y2NmNjg2MWQzMjA2OWM1MmY1Zjg5YjU4NWY4ZjBmZGI3ODQ1YjBlMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0N2Q1ZDkxZTEwZTFlN2U3ZDBiYmFhMTNmOGFkZjU4ZGQ1NTBlYjllMzY4MGY2NTA4Y2I4YTc2Mjg3MTFlYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4ODRkOTIzMDUxZDc0YTZkZGQzOGM3ZDAwNDdiZTY0MmVhN2FlNTQxZDVlN2NkZTAzMDIwOWFiZjZkOWE3ZDEifQ"
+        },
+        {
+          "resource": "repo://tests/integration/member-group.test.ts#L884-L963",
+          "version": "repo-lines-v1:sha256:983f0dfd89b6bc52002eda54194ee637b371b23401d53eb34bb83fb594b5d2a0:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliMDM4MWFhZDdhMTBhNGZkN2QwN2ZiNDk2ZjNjYzcyZTc1MjNlZWEwZTVlZTM1NzEwOTY3ZTBlYTNiOWY5MWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5MmI5NzBkZjRhYzdkZDNiMTAzY2EyYWZhNzM0YzRlNzliNTU4N2U0NjNiZjAwOTYwODBhZmMyMDI5NjExNzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_41ee3b7ce88a4fcabaca86d8e590cd49",
+      "statement": "createGroup inserts the group and the owner's member row in one transaction and answers already_in_group when the character is already in a group of that checklist, including when a concurrent creation wins the unique index.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/groups.ts#L201-L243",
+          "version": "repo-lines-v1:sha256:a735fbda9f41c7e8a61962808ea331cd643761ace963b1c2e36f679262652310:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiZmVhMDYwMGVjMmM1NWU5MDEwOGFjNjkxZDFiOWU0YTU1YmFmOWU5OWMwZTcyOTRhOTc2ZGVlYmUxNDFmY2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MDAzMmZkZGViNzBmMTg0NjBlM2JiZGEyMDRmYjg3ZmVkMmU4ZTQ1N2FkZGFkOGFmZDc2NTA1NGY2NGRhODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlZDQ4NDU5MDBjMmZiYjVjNWRkNTUzOWU5OTYwMjcyMTA5NTdlZTc1OWM2ZGI5NmNlOGU5MjM4YzkwZWJhNjkifQ"
+        },
+        {
+          "resource": "repo://tests/integration/member-group.test.ts#L487-L536",
+          "version": "repo-lines-v1:sha256:c18655e7c8f0e1a41ed6cdd4377502ae71659e9155176e13a2c48cbbd4bb90b7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmOWUzMDVlMDhiMDlmNjA0Njg1OWIyNWNhY2JkMGYyNGRkOWE4ODE2YjI3NjIxMzJlNTYyOWQ0ZmJkMjFkZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwZTFjM2E1OWVjNzk3MmNhNDViZTlhNzk5NDg4NTNmMzBjMTJiMjY3Yjg1MjYyODlmMDNlYTYzYWQ4MDljOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2YmRkNTZjZDgzM2VmYTI1YmVmYTI5MjA5NTcxY2YxN2VmMGIzMzFiM2JhZmM1Nzk0ZDZlYTFkNTEyNDA0YzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_56f9f8a2cde345349994e5f551800c49",
+      "statement": "joinGroup locks the group row FOR UPDATE and checks, in order, that the code exists, that the account is not already in the group, that the link has not expired, that the owner still has Premium, that there is room and that the character is not in another group of the checklist, so concurrent joins never pass eight; joining does not require Premium.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/groups.ts#L322-L381",
+          "version": "repo-lines-v1:sha256:44267e29c9d442ac1d847c6572a7419d67b410ef55a8bbabb01c0da2bae8caa8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhYjc4ZTZlYjhkMDI1YmNjM2U1NjU5MmMyMmJmODFkMzIyMGRhNDI3ODc1YTkxZTYyOWM2MjZjZmNhMDExOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0OTQ1NWQzYWE2MGIyMmEzYzA1NmZlMzk5MzEyOTcwNTllMDRlOTZjODhjNWFjMDEyODY0NjMxNDdmMjdhMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkMjE2YTM3MjQ3NjJmYTAwMTAyNmQ2Yjk0NTNiZWNiNDM4NWUzZjNhN2U3NWUxNzkzZDQ0MTY2MzNlNDhmMWEifQ"
+        },
+        {
+          "resource": "repo://tests/integration/member-group-adversarial.test.ts#L293-L320",
+          "version": "repo-lines-v1:sha256:140855b83b787bef6c18968aa06cdf8d225ffbb59b4e3622e56c4c0c239c3c03:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1OTRhYzRiNTY4NTYwZTBmMzU0OTk4MmZmMTY3NzljMzM5NzJjMjQ1N2FiNWNjMDI3Zjc5Yzc1YjhkMmQwMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmMDk2Nzk4MjBjMzgxOWJlNjJlMDVhYzNmNjgwYTIxZDVlMjVhZjk5MTI2ZDM5YzU3NDBmOGE0NTJjMTNhNTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxY2QwZWU3YzllZGQzMTAxNmE0ZGMxNzY1NDY0OWFkYjIyZmZjOTRhOTQyNWQ2ZWUwNDlmMGQyYzY2YWRlYWUifQ"
+        },
+        {
+          "resource": "repo://tests/integration/member-group.test.ts#L689-L815",
+          "version": "repo-lines-v1:sha256:d425507d394705c2eccb833f1015d162b8bc206170234bb7789220cd86056c8d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiYzNlZWE4MWYyMWM4ODYzNWVjZjU4NTdlOTFkNzViNDY5ZWZlOTM1ZjA1MmIyYjk1MDc4NmUzMDFhNzRkM2I5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjMGVkYTk5MzBlYjlmZTg5ZGYzYmJlODlkNDY3NWE4YjhlZjIyMDFiZTNjNjJhNmVkMjFlZjY2ZWYwZWY5Zjk1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMjU5OTA0ZjE0NWQ1NmFlODRkMmRjOWYzYmFiMWI1YmVlOWIyNDVkZWFmOGRlZTBhNTVkODZmZGNjNGI1NTk5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4ZmUyNDQ3OGE2YWRkYmM3YzY5NmVhMWJmNzRjN2QwZjQ3Yzc0NTJmMGEyYWU1Mjk4ODU2NGE5MGJlOTQ3NjhlIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_e907fb57c7c0421884283f2dfc56f543",
+      "statement": "readGroupView lists the owner first and then by join order, counting a step as done only when its step progress row is not removed and its value is done true, and includes the invitation only for the owner while the group is not paused by the owner's lapsed Premium.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/groups.ts#L98-L180",
+          "version": "repo-lines-v1:sha256:7957c114a9503a02717c4abeaa85722f1dc7e652019acffa55c3aacb24ae6103:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyNTgyMmVkNTJjYjExMTEwNDJiMWViZTVkNWY2MjhiMzk5ZmI2MTVmM2UyNTQzMmUxNzFhMzQ4MzJlODQ1NDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkMGY3MTAyNjBlMzQwYjg3NmU3OWE5NTRmNDQ5ZTE2MjQ3ZjU3NTczOGY5ODdiYjA4MjdlOGY2OTc5ZjMxZGEifQ"
+        },
+        {
+          "resource": "repo://tests/integration/member-group.test.ts#L315-L408",
+          "version": "repo-lines-v1:sha256:129c36be52edc0efe48a730fb4557d10e41d1f355a65b638ebc2d68de0d22fd7:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiNDlmNTEwMjRlOWFlNmRkMzVlOTg0ZWM1MjRkZjU0YzA1YjhjNjk4Nzk0ZDgyOTY0MmRlOTE2MGQ5NDJmMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiMTZiMzY3ODVmYWJhMWIzODdlZmIzY2YxNGRmMTJiM2E2ZDNhOWY4YWNhYmZhNjk4MzdjNjA1YWU3OGUwNWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMGVjOWI3YWQ3YTFhZDk3MjVmNDM0YmM3ZjFlYmM3NmIwMjU3MWVjMjgyOTU2MmUxYzdjNjc1ZDhjYmM0MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxZTQxMmYwYTI3M2RhZWYxOTFkN2I3Y2M0NGJhNTdiZjRkNmY1Zjc1MjcxZGQ5OTczMTkyZDkwODU3YTZlNDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_428c4dbe10914b72993ef842bcbbd9c6",
+      "statement": "removeMember lets the owner remove another character and anyone remove their own, refuses the owner's character with owner_cannot_leave, and answers not_found to anyone else; rotateInvite and deleteGroup act only for the owner.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/groups.ts#L258-L314",
+          "version": "repo-lines-v1:sha256:10a22ee1b2f3623656cdbf0c91c0c466c1172462c1fcc3912ffd49c730b325f0:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwOGQxMTQwZmQ4ODZmM2M3MTA2NDc5ZDc0MmVkNDc2MTg4MzQ4ZGJjYjVkYTQ0YTE5OGE4ZTY2NDJkOWFkNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkM2UzMDdhYmM2YzY1YThlNWVjMjIzZDQ4MjRmODY4ZTE5NTA3MzIxYWJmZmM4NDAxZjZhZTE3OGJjYjI0MGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjMjllZTM1Nzc3ZmI4NTczMjA0MjNmYWQ5MzdhODI5ZGJiMTE3ZTYyOGI2NDViMmFlMWFjMGYwZjFiZmE2ODAifQ"
+        },
+        {
+          "resource": "repo://tests/integration/member-group.test.ts#L601-L687",
+          "version": "repo-lines-v1:sha256:1cd34082735bb7c54b31d00f7f3bfad12dc01c655c38d4e5be8cc34c2f45ad83:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5OGQ1MWFjYWQxYjhlZjE1NWJiMDQ1NjhjZWQ4OWY1NGU0MmRmMDljNzViNmRlMzU0YmY3YjcwMjIzNjRjNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiMTQ0MWU4MThmYzI3Nzc3MjdmOWM0NmQ4YTZiYTA2MTU4YWI3ZTQ1ZmZkNTVlYWEyOTM3MWE2ODI4NTQwNmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyOWM5NjQxN2E4MzUzMGUzYjgxNmQ4ZWUyMjMwMWZlZTQxYjFkMzIxMTY5YTFjYzdiMTVkZTZkMTM1MjhkNGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_311685e405ca4ca59bd7c46f8f59e83c",
+      "statement": "The /api/grupos handlers check accounts on, a same-site Origin on writes, a session, the shared rate limit, a JSON body of at most 1 KiB with only the expected keys, the ids, the character's ownership and the published checklist, answer private no-store with error codes, and report unexpected errors to Sentry as a 500.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/groups-http.ts#L1-L150",
+          "version": "repo-lines-v1:sha256:1e848519bd72c2138f0acac36cf5168eea67f801892799cf6f74a92e1979fe4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMjhhNTNiY2RlNTAyYzQ0ZGQxM2Q0ZTZmYjVlYThiNzQ3ZWFlYjQzNjBkNjg4MGZkYTIzNWFhMjgwMjdhYTI1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkZDg0NzM0MmVkYTljNDE0MjlhMGI0MDU3ZDBlNjY3ZTJiMzhlNTEwM2VhNjdiZjJhNzUzNDdkZmEyNjdiOTk4In0"
+        },
+        {
+          "resource": "repo://tests/integration/member-group-adversarial.test.ts#L239-L386",
+          "version": "repo-lines-v1:sha256:75ab3e601ad771d95ed857c126f216ead298bb7009296291eb4fd0e336213d5d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyOGIwNTlmZGZjOWFjYzkyOTExODdhNzc4N2FhOWVmOTQ0NmRhZThiOWUxOGU0YmIwN2Y5ZThiMDY1YzhiYjlmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYTk0ZjA2NmVmY2VkZTc5MjVmN2Q5ZDk1Y2FjODI2YWQ3NzY1NDNmNTlhZmVmYzAyOGZhOThhMjkwMjE5YmI4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3YTljMzFiNGZmMGUxOTg2ZWQ0ZWY1Y2E0M2EwOTgwZTU0ZjM5OTY1YTRkMDU4MWUyNmQxNjhiMjQxYTU5NWE5In0"
+        },
+        {
+          "resource": "repo://tests/integration/member-group.test.ts#L219-L300",
+          "version": "repo-lines-v1:sha256:f7748084322b5d45396a191b92064991c8beab2d010039b080fb4a24822c7c39:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhZDY5YTYyZWU5Nzg2OGQxNTNiZTJlNTg2YTdmNWNkMTlhODYwOGU4MGIxY2Y5NDIyNTQ2M2UwMzBiNDJiNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzNjUxMzFiODQ5ZDVlY2U0ZTNlMjEyNDg3Y2E3NDFlZGNkOGM1YWFlZDdjZGJlMWQxNWVmY2RmZGEzMjgzZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4NTBmMThmM2YxZmYxZjJhYTVlNzExODVjMzlmYzA1OGJkYzk2YWVhMGRkNzhjYzM4MjIwMzg0OTM1MTliNjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_29b0c223f9654c749a48c5dc85e471e0",
+      "statement": "Creating a group needs a writable character and Premium (403 profile_read_only or premium_required), changing the link needs the owner with Premium, and joining maps not_found to 404, expired to 410, paused to 403 and full, member and already_in_group to 409, answering the checklist slug on success.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/groups-http.ts#L175-L291",
+          "version": "repo-lines-v1:sha256:3a4da873028b2dd0dc962c415823ee94e8cf403d8a3c87972019175da23b0da7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNDVlY2NmOTJmMGNlZDQ3MmZlYjliY2Q4OWIzMTEyOTYxMjY4NzlkNTA3ZDgxMzA4MzM0YzUwMWRkNTA1ZDVhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkY2Y5NWYyYTJmZjQ1NDQyZTEzNWQwNGY2NmZiMjU0YmE3MDEwZWUzMmJlOGIzYWNhMDAyNzNlMTc3ZDA5ZjIzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_0856620f234f4b7c9cc0e7f95f5b91d1",
+      "statement": "/grupo/<código> is force-dynamic and noindex, answers 404 with accounts off, a malformed or unknown code or an unpublished checklist, and offers JoinForm only with the characters the account can write.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/grupo/%5Bcodigo%5D/checklist-card.ts#L1-L21",
+          "version": "repo-lines-v1:sha256:4f953dce32de10585d847005739714f4e6bf1c401732ecbf775971449e51be05:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0M2EwNzhjNzIwYjBjMDI5MjZlMjY0NTYxMWJiYWZhZWNhMTk5NTVhYmJjNWFlYzU0OTM4NjFiODliZjI5MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/grupo/%5Bcodigo%5D/page.tsx#L16-L67",
+          "version": "repo-lines-v1:sha256:47690c262dddf99e168d89b35a6221e01cad7e40a1db5f013b0f4db9d57b17aa:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyYjI2NzQwMDBiNWJjOTUwM2I0NzJmYzU5MTViNjU0NjYwOWVkOTlkNTZkZGY1ZWYwNTcxM2I4NDk5NTMwMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhMGM0YzA0NTBkZTUzYjM4MDQxODkxZDQ0MzY3NGMxNDA4NDUxZDdkMGEzZGJmYWM5NWQyZGYzM2MxMjNiMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f4bf45160c254081a1623687090ce5e5",
+      "statement": "readInvitation gives the viewer the state member when one of their characters is in the group, otherwise expired, paused, full or open in that order, and the invitation card renders each state without saying that a paused group's owner lost Premium.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/members/grupo/InvitationCard.tsx#L60-L130",
+          "version": "repo-lines-v1:sha256:f72c828412c1084a72e6f8ddee5b55ead858d6c7a39c7c5fa78f80d3e1934c1a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyZGU2MjkwYzBhMjFjNDkyNzE3MzBhYjQ0ZDg1NDczYmZmNmU3ZjY4ZTg4OTljNThiOTgzNDkzM2ZmZTljZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiZmRkODQ4YzE3MTViZjVhYWFlYWFhMzY2ZGRlMDFlYmY0YTA2ZTc3N2UzYjY4ZGJhMzVkN2Y1ZmM1OTE1YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyOTgxNjc2ZjQzZWEyZjdiNDcyNWJlNTc3NGViNDM1NTZmOTQ4MzdjMmExYzc2MzEzNGY2ZTNjZmVhYzgwOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxMjE0NGJjYWJhMmNmYTY1YTU5M2E2ODA4NDgyMzQ0ZjdhZDIxM2RlM2MxM2U0YjE1ODE3NDM0NTMzYWE3MWYifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/groups.ts#L383-L449",
+          "version": "repo-lines-v1:sha256:38ef3b538551ebeec284d5252f969d6a6da678febdde26175dd082f4500e7956:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNGNlNmQwOGU3Mzc2OTM1YTljYzI3ODZkYTM3NTYzNDRkMWJmNDQ0Y2Q5MmFhYmY3OWI1NzY1ZjA0NTZiNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0YTBiMGViN2EzZTdkYjQ0ZWVmZDY3ZDUxOWJmNzAzMzc4YjdhYTEwMDQ0MDg4OGNkZDI3NGM2NjVjYzIyZGYifQ"
+        },
+        {
+          "resource": "repo://tests/unit/member-group-card.test.tsx#L56-L123",
+          "version": "repo-lines-v1:sha256:79b022d4bf713fc849eb4e6d470cc11020d80c351beee258706c634829643f34:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjOTlkYTU4ZDI5YmRiZWQ5OWFlNzk4N2Q0MzAxNmQzOGViMDcxOWQ0OGUxOWE3NmEwMDJiZTkxNWY3NGI3ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlNTEyNmJhZjI5MmE3MmM0NzUzOTI4MjA5MGQzMzUwNGRjZTgwMzJjNGZjMGJmNjY1YTc2MmJiMDEwYTU1YzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_657c0439a2c14fc4a7aadd6bdbc9c024",
+      "statement": "The checklist's group layer reads GET /api/grupos for the active character on start, when the panel opens, when the tab becomes visible and when the active character changes, takes the active character's steps from this browser's progress, and never writes progress.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/group-model.ts#L1-L44",
+          "version": "repo-lines-v1:sha256:286ce31c63743269e677a8cea9a756074e4bf319b555a6efe90415b295b730f4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NDBiM2M1ZTVkZjE5NTEzZjAwNTUyZTRlYTY5MTdlYTZkZjI1MDFhMWE1M2YxMDU5NWY0OWI3M2VkZDRlYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkMGM3ODhhNDE4YWVlOTk3MWI5MTEwMmRlNDA1MmI5ZWFmOGQyM2NhMWU3MmYwNmU4ZTFhYzA0M2UzNDEyNmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/checklist/group-ui.ts#L1-L9",
+          "version": "repo-lines-v1:sha256:911ef726055323bac0ec93caa72d62d9d4f43098794cbff8f35d9d416991c50c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTYzNDMzZmYzNGMzN2M2ZGYxODg4NDFjZTRiNTQ5ZmUyMjhiNGM2YjczYmQ3ZjEzMjk0NjFlZGIzZjdkMDBkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWZhMGFjOWFiNzk5NWNkNTZjODU5NzRiNDc4ODNjMDM0NDk3ZjQ0ZjI0ZTExMGFhMjAwMjFiYTRjYzA5YzIyZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWIwODg3Y2JhN2Q1ZjNkYWU3Nzc3M2YxNjM4YzI2ZGFjY2E0NTU2ZjhkNGQ4ZTNjY2NjOWUxZmZlMjgyMGY0MCJ9"
+        },
+        {
+          "resource": "repo://src/components/checklist/group-ui.ts#L388-L445",
+          "version": "repo-lines-v1:sha256:9a76dc5a5cd81bf6f328d33a3f35ddd57c1e29738e0c8cf7c799ab1636cd3f8b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyMjMxYWZmOWVkN2VlZTFkYzczMTIyMjBhZTEwM2NhMTAwOTE4YWQ0YTMzODJlNWNmMDBhNmVhZDAyNzk2NWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4OTE1ZWZhOTRjYjRkMzdkZTlmYmJjYTA5Nzg3ZGQwYmFmZDI3YThlMzNkODE3YTY3ZWNkZDcyODg5NTk5NTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/group-ui.test.ts#L177-L390",
+          "version": "repo-lines-v1:sha256:d72cb98d590828e1d263be987b195eb0bafe12aa749991fee2397567c45aa196:eyJzZWxlY3RlZExpbmVDb3VudCI6MjE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhZjIwODM3YjA4NmRjODk4OWY0YWRiM2E2MDY1NWY0ODQ0YjhmNDVjYWE2MjQ1N2RkMmFhOGE0ZDM0ZmJmZDcwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNjQwYzhkNWU2YzM3NzQ2M2QzYzdjZTVkNWFlMjk3MTNkNWJkZTYyOTgyZDU4MThkNWQ2YzdiYjYyMjE4MmNhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlZjhhYTQ0MmFmYTJlYTUwMThhMDQxZjY5ZTJhNjVjMjY0YTRmNjY2YzU3NWRkNzQ4YzMyODYxZDBmODRlNzZiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMWNhZWFkZThiYWVhODMxNTM4YjMzMjdmOTBhYWUwYTcwMjkxZmQyYTMxMTZjN2FjMmNiZjFjOWM4Y2MzMTU5In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_2099b5eb6f9944f88b323c0d5b3a4c44",
+      "statement": "The account export lists the member's checklist groups with checklist, character, ownership and join date and nothing about the other members, at export version 4.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/account-data.ts#L33-L33",
+          "version": "repo-lines-v1:sha256:607ae0c248834262a3a5a92c932f98b96eb27a9eb6b454b569a3ab3f10f11c4d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjA3YWUwYzI0ODgzNDI2MmEzYTVhOTJjOTMyZjk4Yjk2ZWIyN2E5ZWI2YjQ1NGI1NjlhM2FiM2YxMGYxMWM0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjA3YWUwYzI0ODgzNDI2MmEzYTVhOTJjOTMyZjk4Yjk2ZWIyN2E5ZWI2YjQ1NGI1NjlhM2FiM2YxMGYxMWM0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzIwYTFkMzc0YzM4ZmZkNTlkZmU1ZjZiNmVlZjhhMWUxZjU5ZDU0MGQzYjVkMjVjMWM3MjBlYmQ5NDZmMTVmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2RhZjllNGI4Y2VkM2RjNjM4ZDIzZGY3YWFjZDI5NzM0YWEzN2Y5NTQ4ZjA1ZjA3ZmJlNzJhNzk0YzAzMTJmYSJ9"
+        },
+        {
+          "resource": "repo://src/lib/members/groups.ts#L451-L473",
+          "version": "repo-lines-v1:sha256:f10b4c77e2828dcb9c61bc60c7cf43211743d4a3420f9ba2d07a52b4932683f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjN2E3MTM3NDkxNzczZjU2M2Q1MWZiZGJjZjk1NjI3YjI2MmM5NDg0NGEwN2JkYmM5OGQ3ZGU4NGY2OGVhOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/integration/member-group-export.test.ts#L43-L93",
+          "version": "repo-lines-v1:sha256:44094a4ff4597b7cff75aef792a52db9963861a720488180579cbfe7c8573fd2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ODc4NWM5YjM1ZDI5YzcwYTIyN2FjYzE2NmIyZWE5MWViNWU5MWRmYzdiOGY2NDg0Nzc4MzFiYjlkOTNjZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ODA0ODRjMGNhZjY5ZTE0NjFlZjY4ZGQ2OWM2MWU3ODg2MDkzMDBmYTk3M2RiNzUzMzIyMWVmMzkwYzcyZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-20T11:00:22.970Z"
+  }
+}

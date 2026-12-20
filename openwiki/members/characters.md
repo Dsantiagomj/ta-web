@@ -3,9 +3,6 @@ type: concept
 title: Characters and the active character
 description: Member characters (profiles) that progress hangs from, the free one-character rule against unlimited Premium characters and the read-only lock when Premium ends, the /cuenta/personaje list, the /api/personajes routes, and the active character picker in the account menu and the checklist header that switches whose progress the browser holds.
 tags: [members, characters, profiles, premium, progress]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
 sources:
   - id: openwiki-source-4c1c960a595239885f8e8858
     resource: repo://src/app/(frontend)/cuenta/(pestanas)/personaje/page.tsx
@@ -35,7 +32,10 @@ sources:
     resource: repo://tests/integration/member-personaje.test.ts
   - id: openwiki-source-ebec803370c0d09113c9d351
     resource: repo://tests/unit/progress-sync-switch.test.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-20T11:00:22.970Z
 ---
 
 # Characters and the active character
@@ -75,7 +75,7 @@ The browser holds the progress of one character at a time. `src/lib/checklists/p
 
 `switchCharacter` (`src/lib/progress-sync/switch.ts`, loaded with `import()` only when someone picks) replaces the browser's progress with the new character's:
 
-1. It returns `busy` while the import dialog is open or no sync runs, `failed` for an id not in the list, and `same` for the current one.
+1. It returns `busy` while the import dialog is open or no sync runs, `failed` for an id not in the list, and `same` for the current one. It also returns `leftOut`, changing nothing, while the sync state carries `leftOut`: the import left some of the browser's marks unchosen, and only signing out decides what happens to them, and a switch would replace the browser's progress that holds them (see [Progress sync](progress-sync.md)).
 2. It pauses the page's sync and sends the pending queue in the name of the character being left, up to three rounds while new marks arrive; if that fails it returns `unsaved` and changes nothing.
 3. It pulls every entry of the new character. If the pull fails, or something was marked or queued meanwhile, it keeps the old character (`failed` or `unsaved`).
 4. It writes the pulled progress (`failed` if the browser has no room, since binding the new character to the old marks would send them in its name), binds the sync state to the new id, clears the queue, sets `active` in `ta-web:character`, dispatches `storage` for `ta-web:progress` so the islands repaint, and restarts the sync. It returns `ok`.

@@ -3,9 +3,6 @@ type: concept
 title: Saved guides and offline copies
 description: Premium saved guides stored in member_saved_guide and served by /api/guardadas, the «Guardar» button in the quest header, the /guardadas page, offline copies written by the page into Cache Storage and read by public/sw.js, the /sin-conexion fallback, and the update alert when Torre changes a saved guide.
 tags: [members, premium, offline, service-worker, saved-guides]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
 sources:
   - id: openwiki-source-d9a126c7b65e7504a3f0c163
     resource: repo://public/sw.js
@@ -49,7 +46,10 @@ sources:
     resource: repo://src/lib/saved-guides/http.ts
   - id: openwiki-source-8e3281e24ef5c9bb646bbcf3
     resource: repo://src/lib/saved-guides/store.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-20T11:00:22.970Z
 ---
 
 # Saved guides and offline copies
@@ -67,7 +67,7 @@ AccountButton ──► startOffline ──► GET /api/guardadas ──► sync
 
 ## The account list
 
-`member_saved_guide` holds one row per member and guide: `guide_id` (the `quest_guides` id, without a foreign key to Payload's table), `saved_at` and `seen_at`, the last time the member opened it. The primary key is `(member_id, guide_id)`, an index on `(member_id, saved_at)` serves the list, and rows are deleted with their member. `src/lib/saved-guides/store.ts` lists them newest first, saves a guide once without changing its date on a repeat, caps a member at 200 guides (`SAVED_GUIDES_MAX`), and removes or marks a guide seen as no-ops when the row is missing. The data export includes the saved guides with both dates (see [Member screens](member-screens.md)).
+`member_saved_guide` holds one row per member and guide: `guide_id` (the `quest_guides` id, without a foreign key to Payload's table), `saved_at` and `seen_at`, the last time the member opened it. The primary key is `(member_id, guide_id)`, an index on `(member_id, saved_at)` serves the list, and rows are deleted with their member. `src/lib/saved-guides/store.ts` lists them newest first, saves a guide once without changing its date on a repeat, caps a member at 200 guides (`SAVED_GUIDES_MAX`; `saveGuide` takes a transaction-scoped advisory lock per member before checking and counting, so concurrent saves of different guides cannot pass the cap together), and removes or marks a guide seen as no-ops when the row is missing. The data export includes the saved guides with both dates (see [Member screens](member-screens.md)).
 
 `src/lib/saved-guides/http.ts` holds the handlers; the routes only wire them. Every response is `private, no-store`, and checks run from cheapest to most expensive:
 

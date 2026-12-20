@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3f5c051c4209123e371d8422633fe0ac751417dcba22232964c89862461b9da0",
+  "pageVersion": "sha256:0c378acdbc4ca78ee059e0751ffd02c38812d4552f37a027746ece8a75c1151d",
   "claims": [
     {
       "id": "claim_e023be0462824761a0a28dfb987f95df",
@@ -150,14 +150,14 @@
     },
     {
       "id": "claim_dca33f437d2442999e1c5e2bfdc38642",
-      "statement": "The syncer pulls everything at start and changes since the last pull minus five minutes when the tab becomes visible or the network returns, merges with mergeProgress, and writes back only on change, dispatching a storage event.",
+      "statement": "The syncer pulls everything at start and changes since the last pull minus five minutes when the tab becomes visible or the network returns, merges with mergeProgress, and writes back only on change, dispatching a storage event; a pull whose bound profile changed meanwhile is dropped.",
       "evidence": [
         {
-          "resource": "repo://src/lib/progress-sync/sync.ts#L256-L306",
-          "version": "repo-lines-v1:sha256:a45e0ae19c8d1e1e89727ef1b7873d0e8255f59518907924989850332b643e1b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1YjBlNDZkZGIzNmRkYmEyNWJjZDg5MmNmMGQzYmUzYzFlNzZmYTEyYTU4MDUxYmU5NGIyNGVkNTY1MTNmYmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjNzVlMTY0ODI1ZDZkMzE5OWYwZGRiZWZiODNmMDU1MDU1MDM2YTQ3YTkzOTdjYjljMDUwZWZkN2ZiMTljNjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiY2Q1N2RhZjE2OGMwMzBmZjI2NWRhOGZjNTAxYTdjMWQ3MjAwMDQ5MmVlZDRhOGMzZDNiZDNkM2I4MDJjNDcifQ"
+          "resource": "repo://src/lib/progress-sync/sync.ts#L256-L295",
+          "version": "repo-lines-v1:sha256:7ab88b2c0bc469eff82aafb867ecce9dd9e44175fd4d0b67ab7d1887c7c5a1fb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1YjBlNDZkZGIzNmRkYmEyNWJjZDg5MmNmMGQzYmUzYzFlNzZmYTEyYTU4MDUxYmU5NGIyNGVkNTY1MTNmYmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMDgwN2EzOWYzMDIyYWQ4OWRmMWZmNWYwZTQwOWJmOTVlNDEyMjNkMGYwNGRiZDdjYzU3NWJmNTY3NThjZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjNzVlMTY0ODI1ZDZkMzE5OWYwZGRiZWZiODNmMDU1MDU1MDM2YTQ3YTkzOTdjYjljMDUwZWZkN2ZiMTljNjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0MzgwMDZmNjlmOGYxMjZjYTAxNjAxN2ZmNGM2ZTk4NjAyMzViOGIzZjE3ODUyNGY5MjM5ZWI3YTc1ZmY0ZDkifQ"
         },
         {
-          "resource": "repo://src/lib/progress-sync/sync.ts#L315-L333",
+          "resource": "repo://src/lib/progress-sync/sync.ts#L318-L336",
           "version": "repo-lines-v1:sha256:7fa3318a49264180d8216206aff477db9545fe643b46d6a1a9dfc9c6282b4d06:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlM2RkOTUyYzVjNTIxZWM4MmE2ZTYzNDFkMGQ3YjkzNGE5YmI2YmVhM2YwOGE4ODY1OWExODMwNzgxYjM5YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhMThlM2RhNTQyYzE0MjBiOTIxNTU1MzY4ZmI3MTBkOTliMTAzMzY0MmFhZGY3MTFkNzI4ZWQ3ODcwNDRlZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyMzY2YjliNjhjMzQ2NDEzM2MzMWY5NGJlZWJkNzgyNTQ4MTI0MjFhMDkwMTc5MWMzMDA0YWNkNWM3MGI0MjAifQ"
         }
       ]
@@ -298,21 +298,21 @@
     },
     {
       "id": "claim_6cf1968e55d648e894749edad5815faf",
-      "statement": "switchCharacter refuses while the import is pending or no syncer runs, flushes pending marks in the name of the character being left, pulls the new character, and only on success writes its progress, binds it, clears the queue, updates the characters key, dispatches a storage event and restarts sync; otherwise nothing changes.",
+      "statement": "switchCharacter refuses while the import is pending, while the import left rows out, or when no syncer runs, flushes pending marks in the name of the character being left, pulls the new character, and only on success writes its progress, binds it, clears the queue, updates the characters key, dispatches a storage event and restarts sync; otherwise nothing changes.",
       "evidence": [
         {
           "resource": "repo://src/lib/progress-sync/start.ts#L47-L55",
           "version": "repo-lines-v1:sha256:a90cebefb2ffbcd2827138d06cde4c07ee72287205e188d2e273e145cd20ec4d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjBiZThmZTRlZDI2MzBhOGYyNzFmZDQ0NDNhYjMzZDJmMDI0ODhhY2MzNjgyYzgzOWY0MmI1NTdhNGE1ZGFlMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmNlNTFmNWNkYzI5Yzg0NDc4MDYwYzJkNGMwNjA2NDc3ZDg5YTlmM2FmNGE5MWM3ZDJhNjFlZGVkYzJlMjU5MyJ9"
         },
         {
-          "resource": "repo://src/lib/progress-sync/switch.ts#L1-L104",
-          "version": "repo-lines-v1:sha256:666cbe33618f56a87b53e1648e34f7d24b1d408dd75d4b9b1c92355adee30e1d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDM0NWExMTBiOTc4NmZiMDAyZWE5YTZiODk0OGNmYTI3MzJlNjZiN2M1ZThmZWZkMjEyODVkZWUyMWNlODQwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/lib/progress-sync/switch.ts#L1-L107",
+          "version": "repo-lines-v1:sha256:c25f953b6a8242d7d584b93237e9c11d751238f952a062604d1a28b99f631878:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDM0NWExMTBiOTc4NmZiMDAyZWE5YTZiODk0OGNmYTI3MzJlNjZiN2M1ZThmZWZkMjEyODVkZWUyMWNlODQwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-18T11:00:27.605Z"
+    "at": "2026-12-20T11:00:22.970Z"
   }
 }

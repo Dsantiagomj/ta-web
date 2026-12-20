@@ -1,11 +1,8 @@
 ---
 type: feature
 title: Compact mode and the in-game overlay
-description: The Premium compact quest guide at /compacto/<slug> - the view switch under every guide title, the per-request route that decides on the server who sees the guide, the lock for everyone else, folded screenshots with «Abrir todas las capturas», and «Encima del juego», the small window that shows the guide one step at a time over the game.
+description: The Premium compact quest guide at /compacto/<slug>, no longer linked from the full guide - the view switch on the compact guide, the per-request route that decides on the server who sees the guide, the lock for everyone else, folded screenshots with «Abrir todas las capturas», and «Encima del juego», the small window that shows the guide one step at a time over the game, opened from the full guide's header for Premium members.
 tags: [frontend, guides, premium, members, overlay]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
 sources:
   - id: openwiki-source-04ac5a05fe6bcbe380470ddf
     resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
@@ -27,28 +24,39 @@ sources:
     resource: repo://src/components/game/overlay/open-window.ts
   - id: openwiki-source-173924b31a42c302a863d395
     resource: repo://src/components/game/overlay/overlay.css
+  - id: openwiki-source-a1c982adfb7be602c1115639
+    resource: repo://src/components/game/overlay/OverlayPortal.tsx
   - id: openwiki-source-b6f1b6edbea8c1dd99c5a7ea
     resource: repo://src/components/game/overlay/read-guide.ts
   - id: openwiki-source-add5aee646eb8e0319ba6b3d
     resource: repo://src/components/game/overlay/strings.ts
+  - id: openwiki-source-231761ea7db75e92c98c9a96
+    resource: repo://src/components/game/QuestHeader.tsx
+  - id: openwiki-source-0ebfb54fe4d367f0fc663c82
+    resource: repo://src/components/site/AccountButton.tsx
   - id: openwiki-source-266f19a9b67b641d0f589fb3
     resource: repo://src/lib/guides/compact.ts
   - id: openwiki-source-417e72e90ce562fb7b07c3ad
     resource: repo://tests/e2e/cuentas-compacto.spec.ts
   - id: openwiki-source-200c2af537f0f960837d45a9
     resource: repo://tests/unit/compact-mode.test.tsx
+  - id: openwiki-source-b7edf0af4f4ea6c94570e1ca
+    resource: repo://tests/unit/guide-overlay-slot.test.tsx
   - id: openwiki-source-ae1f21cda3a3ab5155b7eb55
     resource: repo://tests/unit/guide-overlay.test.tsx
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-20T11:00:22.970Z
 ---
 
 # Compact mode and the in-game overlay
 
-Compact mode (PREM-2) is a second way to read a quest guide, for Premium members: the same guide at `/compacto/<slug>`, without the zone background, the quest giver's render or the update date, with numbered steps and the screenshots folded. Only there, a Premium member can also open «Encima del juego» (PREM-5), a small window that shows the guide one step at a time and, in Chrome and Edge, stays on top of the game.
+Compact mode (PREM-2) is a second way to read a quest guide, for Premium members: the same guide at `/compacto/<slug>`, without the zone background, the quest giver's render or the update date, with numbered steps and the screenshots folded. The route still works, but the site no longer links to it from the full guide. «Encima del juego» (PREM-5), a small window that shows the guide one step at a time and, in Chrome and Edge, stays on top of the game, now opens from the full guide's header for a Premium member, and still from the compact guide.
 
 ## Two addresses, one guide
 
-The full guide at `/<slug>` is ISR and the same HTML for everyone (see [Public quest guide page](guide-page.md)). It cannot know who is looking, so it never draws a lock. When accounts are on, `QuestGuideView` puts `GuideViewSwitch` under the title: two plain links, «Guía completa» and «Modo compacto» with a Premium tag, the current one marked with `aria-current="page"`.
+The full guide at `/<slug>` is ISR and the same HTML for everyone (see [Public quest guide page](guide-page.md)). It cannot know who is looking, so it never draws a lock, and it no longer shows the view switch or links to compact mode. `GuideViewSwitch` (two plain links, «Guía completa» and «Modo compacto» with a Premium tag, the current one marked with `aria-current="page"`) renders only on the compact guide, when accounts are on, so a reader there can go back to the full guide.
 
 `/compacto/<slug>` (`src/app/(frontend)/compacto/[slug]/page.tsx`) is `force-dynamic`: it reads the session on every request, so the CDN never stores it. Its layout answers 404 while accounts are off (`membersEnabled`) and sets `noindex, nofollow`; the page's metadata adds a canonical pointing at `/<slug>`, which is also why it does not carry the structured data for paid content. The page loads the published guide with the same `loadQuestGuide(slug, publishedSource)` as `/<slug>` and the viewer with `getViewer(headers)` in parallel; an address that is not a quest guide is 404.
 
@@ -72,6 +80,8 @@ For a Premium member the page renders the same `QuestGuideView` with `compact`:
 
 ## «Encima del juego»
 
+On the full guide, `QuestHeader` renders an empty slot (`span.qhead__save[data-overlay-guide=<slug>]`) when the guide passes `overlay`, which `QuestGuideView` does outside compact mode. The header's account button, only for a Premium member, finds that slot after load and imports `OverlayPortal`, which renders `GuideOverlay` into it through a portal with the page's `h1` as the title. A free account or an ended Premium gets nothing, and the ISR HTML stays the same for everyone. On the compact guide, `GuideOverlay` still arrives as `viewTools` next to the switch.
+
 `GuideOverlay` (`src/components/game/overlay/GuideOverlay.tsx`) is a button with a picture-in-picture icon, hidden on narrow screens and touch pointers by CSS because the game runs on a computer. Pressing it:
 
 1. Reads the guide from the page already painted (`readGuide` in `read-guide.ts`) instead of receiving it again as props: each `.qstep` body without its screenshots (those go apart with their full and thumbnail URLs; coordinates that sat on a screenshot move to a line at the end of the text so they still copy their `/travel`), and each row of Necesitarás. Relative image and link URLs become absolute, because the window is another document.
@@ -79,7 +89,7 @@ For a Premium member the page renders the same `QuestGuideView` with `compact`:
 3. Dresses the window like the page (`dressWindow`): the same stylesheets, theme, mode and font classes, and the title «<guide> · Encima del juego». A `MutationObserver` keeps theme and mode in step while it is open.
 4. Renders `OverlayWindow` into the window's body through a portal, at the saved step.
 
-The window shows «Paso N de M», one step at a time with «Anterior» and «Siguiente» (also the ← and → keys), the step's screenshots folded behind «Ver capturas» with a large view inside the window, Necesitarás folded, a text size button cycling three sizes (saved in `ta-encima:tamano`), and coordinates that copy as `/travel` with the window's clipboard. A link in the text opens in a new tab so the compact page stays underneath. A popup window says it does not stay on top and suggests Chrome or Edge.
+The window shows «Paso N de M», one step at a time with «Anterior» and «Siguiente» (also the ← and → keys), the step's screenshots folded behind «Ver capturas» with a large view inside the window, Necesitarás folded, a text size button cycling three sizes (saved in `ta-encima:tamano`), and coordinates that copy as `/travel` with the window's clipboard. A link in the text opens in a new tab so the guide stays underneath. A popup window says it does not stay on top and suggests Chrome or Edge.
 
 The current step is saved per guide in `localStorage` under `ta-encima:<slug>` (`savedStep`, `saveStep`), clamped to the guide's step count because a later version may have fewer steps, and storage errors in strict private mode fall back to step 1. While the window is open, the page marks that step with `aria-current="step"` and an «En la ventana» label. Closing the window (`pagehide`, or a poll every 500 ms for a popup that does not announce it) clears the mark; leaving the page closes the window, since it would no longer have its guide; pressing the button again with the window open focuses it.
 
@@ -87,4 +97,5 @@ The current step is saved per guide in `localStorage` under `ta-encima:<slug>` (
 
 - `tests/unit/compact-mode.test.tsx`: `compactHref`, `compactNextHref` and `seesCompact`; the switch's two links and current page; the compact header without render or date; folded screenshots without priority; the lock's title, buttons, the sign-in link without an account, and that the lock receives no steps or screenshots.
 - `tests/unit/guide-overlay.test.tsx`: `readGuide` (steps without screenshots, absolute URLs, coordinates kept, Necesitarás), the saved step, and the window: opening on top with the first step, next and the arrow keys saving and marking the step, `/travel` copy, screenshots, closing and reopening at the same step, the popup fallback warning and the blocked message.
-- `tests/e2e/cuentas-compacto.spec.ts`: the switch on the full guide; the lock without an account (no guide in the HTML, per request, not indexed) and with a free account; the compact guide for Premium; «Encima del juego» absent from the full guide and the lock, and opening the guide one step at a time; 404 for an address that is not a quest guide.
+- `tests/unit/guide-overlay-slot.test.tsx`: the header renders the empty slot only for a guide, the account button fills it for Premium and not for a free account or an ended Premium, and the full guide's steps and screenshots read the same as the compact ones.
+- `tests/e2e/cuentas-compacto.spec.ts`: the full guide shows no switch and no link to compact mode; the lock without an account (no guide in the HTML, per request, not indexed) and with a free account; the compact guide for Premium; «Encima del juego» absent without Premium and from the lock; with Premium it opens the full guide in a window one step at a time; a free account's full guide has no «Encima del juego»; 404 for an address that is not a quest guide.

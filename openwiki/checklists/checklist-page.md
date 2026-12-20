@@ -26,6 +26,8 @@ sources:
     resource: repo://src/components/checklist/ChecklistIsland.tsx
   - id: openwiki-source-4c3255dd987453003d4232f4
     resource: repo://src/components/checklist/ChecklistParts.tsx
+  - id: openwiki-source-01101066f54348836180c33c
+    resource: repo://src/components/checklist/group-mount.ts
   - id: openwiki-source-d8923fbcfbb18e49399b9348
     resource: repo://src/components/checklist/progress-strings.ts
   - id: openwiki-source-7d0703f319f0f8dba577fd0a
@@ -82,10 +84,10 @@ sources:
     resource: repo://tests/unit/checklist-prerequisite-card.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-20T11:00:22.970Z
 ---
 
 # Checklist page
@@ -212,6 +214,10 @@ The `/<slug>` route ships this island to quest guides, achievement pages and Dof
 ### Whose progress
 
 With a member session the progress UI also starts `character-ui.ts` («Progreso de [personaje]», PREM-1). It reads the account's characters from the `ta-web:character` key that the sync start writes, and paints a picker in the checklist header only when there are two or more; without an account, or with one character, the header stays as the ISR page served it. The picker does not switch characters itself: it sends `PICK_CHARACTER_EVENT` to the header's account menu, which runs the switch, and repaints when `ta-web:character` changes through a `storage` event. When the active character is read-only (a free account keeps progress only on its first character), a tick is refused, repainted as it was, and a toast offers «Cambiar a …» the writable character; progress the island deduces is painted but not saved for that character. See [Characters and the active character](../members/characters.md).
+
+### The group
+
+With a member session, `checklist-ui.ts` also loads `group-ui.ts` with `import()` (PREM-7). It treats the account as signed in when `ta-web:character` holds the account's characters, checks again on every `storage` event for that key, and destroys the group UI when the key goes away, so a visitor without an account downloads none of it. The group UI joins the step filter: a step shows only when the search, the progress filter and the group's own filter all match, and the empty-list message comes from the progress filter first and the group second. `group-mount.ts` places the group button inside «Progreso de» (`.ck-who`) when the character picker painted it, or in its own `.gr-who` box in the header otherwise, and watches the header so the button returns to its place when the picker appears or goes. See [Checklist groups](../members/checklist-groups.md).
 
 ## Tests
 

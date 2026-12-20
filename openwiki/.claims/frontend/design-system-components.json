@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9f5e868fac47a99ffcd3d74e7111195892eef313fd20aa3cbaa2fd2cd5da635c",
+  "pageVersion": "sha256:200d265da92f702fc21fe3f61175e2ea03ae2e347046619a007f63839b687249",
   "claims": [
     {
       "id": "claim_6299139e25f242d498d2e198fe5b22d6",
@@ -8,11 +8,11 @@
       "evidence": [
         {
           "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L1-L37",
-          "version": "repo-lines-v1:sha256:3ce2df0f8ce21e797ad82da9db89e5994f5640cfc12f2802d06e38a7c89030d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNjFkN2Q1ZDcwNmM3OWVkMzRiYzUyN2U0NTY5MjdmYWNhMTJkZjVhYzc5MTdiN2NiOThmNjg3ZTZjZTQzMDAifQ"
+          "version": "repo-lines-v1:sha256:099ccdcb2203ba4ea6b7f48c1b0b9da72a94bda23898da9cf734372a2b3be638:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2ZWJiZWYzYjM4MDVhNjExMmQ1MmQ1M2QyNzVhMjYyYTEyMDMwMDc2MTg5NTliMDM5NDFiMzkzNWYzNDBmNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2NTY4OTliYjZjMDEwNzZkYmYxMzRkZDdiZjY2OWU3MzI5NzQ1NDgwYTEyMDhlMzg1ZjQzMjk1MzUyYTVkNzAifQ"
         },
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L229-L305",
-          "version": "repo-lines-v1:sha256:efd0bc3359e510e8772956ffd0768ccd7bcd824efcf51ac489df30619a93c231:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlZWJiMjdiNjcxNTZkYzc2ODc5Yzc4NDcxYTMzNmYxMGNiYTBkNGVkMGU4OWMxZjdkMWU2MDkwMGUwMDZmMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4NTI2YWM1MzM5MjNlNzBkOThhYmYzMGQzOTBjMmFmM2I5Njc5Njc3YmJlODcwMjY3MjcwNjhiZjhhZTgwYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L231-L320",
+          "version": "repo-lines-v1:sha256:851aa12a4c09438e9dddc29db58a4d37b54f8837c277a9eff923e8422595cdc4:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlZWJiMjdiNjcxNTZkYzc2ODc5Yzc4NDcxYTMzNmYxMGNiYTBkNGVkMGU4OWMxZjdkMWU2MDkwMGUwMDZmMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMDJjMTcyODNiNGU3MWQ0MTc4MzZlMzg5MGQzY2QwZTU5YTk3OTVjNGMzYzI0NjA0NDgwZGI0YjY1NDdlMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         },
         {
           "resource": "repo://src/app/(frontend)/sistema/page.tsx#L1-L10",
@@ -253,8 +253,8 @@
       "statement": "QuestHeader renders the guide title, a subtitle with zone, level and 'Misión N de M' without a link, an 'Empieza con' start line with the quest giver's name and start coordinates chip, the giver render only when there is a right-facing one, and the Prerrequisitos, Necesitarás and Recompensas parts through QuestFacts, omitting anything without data.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/QuestHeader.tsx#L41-L155",
-          "version": "repo-lines-v1:sha256:c8f6be9c3d7411bf918efdf2cea3f7ccc93c99cf2f18700471e5437a275b9c5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYmMyN2U3MzRjOTg5MWIyMWQxNTNkZDZlNDFkYjlhMTliZGJiNTkwY2M5ZjM1OWZkYWViNjI2MDI1MzE2YjNlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZjZlNWZiMDNkMGM0MDNhMzgxM2FlYTI3MDI1MjhkOTUyNjQxNDA5Y2Y0MDM1YTY5Zjk1ZTI0MmQ0ZGE0MjYyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/components/game/QuestHeader.tsx#L41-L162",
+          "version": "repo-lines-v1:sha256:fd0845d397bcae894a0919af36a70496fed0549524e9a5b10622de22dc58d076:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYmMyN2U3MzRjOTg5MWIyMWQxNTNkZDZlNDFkYjlhMTliZGJiNTkwY2M5ZjM1OWZkYWViNjI2MDI1MzE2YjNlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZjZlNWZiMDNkMGM0MDNhMzgxM2FlYTI3MDI1MjhkOTUyNjQxNDA5Y2Y0MDM1YTY5Zjk1ZTI0MmQ0ZGE0MjYyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://tests/unit/game-components.test.tsx#L204-L252",
@@ -649,8 +649,8 @@
       "statement": "UpdatedDate renders «Actualizado el» with the formatted content date inside a time element with its dateTime, and nothing without a date; QuestHeader shows it under the subtitle.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/QuestHeader.tsx#L138-L147",
-          "version": "repo-lines-v1:sha256:3e5586c013fc0138277124f291297aa4388f4fd745c15c1b7edc54af98382ccd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1ZDFiMzE3OWIzNDgwMzg1OWZmMDg3ZDY0NGM0OTM3OGE3NmRiOGU3MDFjOWJjMDYwZjE2MmIxZWVjNTNiOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzAwNDg0N2UwNGQ4ODQxMmY5NGVhYjZiMDU2NDlkNjJiMDQyM2QwNDliYjRiMzI3YTgxNjMxNmQ2NDQzY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0ZjY1ZGUwNTNkYjhhNTk5NWZhOGViMzAxNzczZTEyNGY1MTQ3Y2E5YjhkNzVkNTQxMzg3ZTEzMjU5ZTBmN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiMmFhN2RjZThlZDcwMjYwMDYxNzhmNThlNDU0NmQzZGFhMmE4N2Y1ZmU3YjI3NTBlNTc1ZTYxOWI0ZjUxYTkifQ"
+          "resource": "repo://src/components/game/QuestHeader.tsx#L144-L156",
+          "version": "repo-lines-v1:sha256:2053c75413f9efeccf1cb1cc7da49ea6b608b3b5aab8abd974ae51b685d01f02:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1ZDFiMzE3OWIzNDgwMzg1OWZmMDg3ZDY0NGM0OTM3OGE3NmRiOGU3MDFjOWJjMDYwZjE2MmIxZWVjNTNiOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViYjUzNjI3OGUzMjFlMTAzN2U1ZjQ5ODI4MDViYmY1MWUwOGI1NjUxYmFhYTQ4ODQyOTAwZDBmN2JmZTIwZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0ZjY1ZGUwNTNkYjhhNTk5NWZhOGViMzAxNzczZTEyNGY1MTQ3Y2E5YjhkNzVkNTQxMzg3ZTEzMjU5ZTBmN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkNTQwYWYzZjI0MTE0N2YzZDc0OTQ5YmYwMDQ2ODNiMjRlNDMyOTg5MmUyZTczOTEzM2NjOWYwMmUyZDk0MWMifQ"
         },
         {
           "resource": "repo://src/components/ui/UpdatedDate.tsx#L1-L24",
@@ -894,11 +894,11 @@
     },
     {
       "id": "claim_3e09f4a3b3a9463fa97ef5cac1ba6b87",
-      "statement": "QuestHeader puts an empty data-save-guide slot next to the update date when given save, adds QuestDoneControl under the start line when given a DofusDB quest ID, and in compact mode drops the giver render, the date and the done control.",
+      "statement": "QuestHeader puts an empty data-save-guide slot next to the update date when given save and an empty data-overlay-guide slot when given overlay, adds QuestDoneTag under the title when given a DofusDB quest ID, and in compact mode drops the giver render, the date and the done tag.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/QuestHeader.tsx#L95-L155",
-          "version": "repo-lines-v1:sha256:ed57226f5447fca6f3cac815b7bef4095085ba8e995a450a58ab764f641d6d01:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkM2NkMGVmNGIxMTc2ZGQzNTU0N2RjZjg1YzU4MDIzYmVjNTc1MWQwZmNjMGFhMzQwNWE0YTRkNjhjODNlMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/game/QuestHeader.tsx#L95-L162",
+          "version": "repo-lines-v1:sha256:c4ec66d2750c6b881e6ca7346bf286bc014f107b5d54e7d079223677e5b2cf2b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkM2NkMGVmNGIxMTc2ZGQzNTU0N2RjZjg1YzU4MDIzYmVjNTc1MWQwZmNjMGFhMzQwNWE0YTRkNjhjODNlMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -908,11 +908,11 @@
       "evidence": [
         {
           "resource": "repo://src/components/game/QuestDone.tsx#L1-L64",
-          "version": "repo-lines-v1:sha256:3b2cbe3f8ef471d60752746ed8677099268f6a35b82ec909d41d92370bd773c8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjODkzNjQwMjBlZGQ5M2ZkMWZmZjZmNTM4MmMyODM2NjdlYjNlOWM4ODExYWMxMzQxYmM5NjMxMzZlMDdjNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiYjg5MzIyOTMzNjJkZWRhMWRiYWU2MzI4ZTU1YTExNTExYzEzZjk4NGZhOGY4NTljMjk1Yjk3ZWI3OTAwMDkifQ"
+          "version": "repo-lines-v1:sha256:9ee0959c1d64c44aeb93ed2a3ab20b813c2a63fa643e5928c4ea03c15b16c53d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjODkzNjQwMjBlZGQ5M2ZkMWZmZjZmNTM4MmMyODM2NjdlYjNlOWM4ODExYWMxMzQxYmM5NjMxMzZlMDdjNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5ODIzZDM5NGY4NjQyMTk1NjJjMjEwZWMxMDhkY2M5NTY3Nzc5YTYzZmY3YjdiNzg5NTUwNjc5MThlMjQ2MjEifQ"
         },
         {
-          "resource": "repo://src/components/game/game.css#L2093-L2095",
-          "version": "repo-lines-v1:sha256:8a85ce9334e3d2ffdf324348a9f19b62ff83f53b14e8768f81d34dd6b43034f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzg1YjNiYmQ0NDIwN2E2MWUzYTdjMzI1ZGRkNDk0MTNmMDRjZWI2YTgzYTExN2RhYTNlMWViMTkzNzQwMTMzNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGQ1MmUzZDlhNjZkNmVmNWQ0MmI5M2Y5YjA0YTczMDU0Mzg3M2QxNjRkMTdlZjBiNDZkNGE3NDAyMjNmMzlkNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDY1MDA5MzdkODhiZTcwMmNhYjk1MTgyZTIxMmFkOTU1YWVlNjBiY2FkMmFiMGYyOTM0YTUzZTEwZmI1NmEzZCJ9"
+          "resource": "repo://src/components/game/game.css#L2087-L2101",
+          "version": "repo-lines-v1:sha256:110d60525268388e5edb209b218d07334229693d020ebdae7045dc92ef131618:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjYzAwYmExOTZhMzFjZDYzYTU4N2E2YTc0ZDFjYWJmNjQwNWViNDZmNGU1MzVkNzJjY2U5OTE4MzdjOGIzZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwNTFhN2JiYWRhZTIyZTE2NTljNTYyYzc5OTkwYWQzNzQyYmY0NDRhMjdkMGNlZDMzZjUwYWY1Mzg4ZDQ2YjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwN2MzYWRmMDc4Yzk2YzIzZmU1YWQxNWY3ODA3ZDE0MWI2NjVlMTdlMGY1NmQ0MmRmZjkyZjkyMGQ4NmQwOTkifQ"
         }
       ]
     },
@@ -933,10 +933,28 @@
           "version": "repo-lines-v1:sha256:457b382762f6e0b255d2a59b66f67cfa9ced7a38180f154959e16bf388372e88:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2MjRmZjFmZTQ1ZDUyNDZiYzMwYjI5ODQwMjFhN2Y5MzdiYTYxMjhmMzRlY2E0OWUzOTc2ZTQ5MDE1NGNkYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5Y2MzZmE3MTQ1ZWRmNmYxNzY4Y2E4ZjQ3YTA2Nzg2N2FlMTAxZTkxNzI3ZDJjNDIyMWMzODViNjA3NjBmNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBiMWEyNDMxOWFmNThhNWQxZGVhZTUxOGRkMjhkODdkMzAyYTg4YTUwMTg1NTVhMWNkOTlhZTI3MzdhZTQ2ZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2MjZhMWU0OTllZmM5YWZiOTgzZTU5ODg3OGEyNDI4MWM5ZjNkM2ZjMzlkMDkxMjY4MTZhMWI4ZTEwNjM5MTcifQ"
         }
       ]
+    },
+    {
+      "id": "claim_d3223d6fe354420684a8b37cdb0f2645",
+      "statement": "QuestEnd renders the guide's closing card section#fin with the done button, an empty data-notes-add slot, a lock line with Ver Premium and the next quest card; QuestDock is the phone bar with Marcar hecha and Ir al final starting with data-off; html[data-premium] shows the Premium parts and hides the locks, and the reverse without it.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/QuestDone.tsx#L56-L118",
+          "version": "repo-lines-v1:sha256:577197ebff3b052744bf2f9dd92868cf60c0204c8da63b48bf59050aeb26071b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4ODMzZTI4Zjk4OTYwNThkZWY5MTc5MWM1YTZkNWJmNGMxMjM1MThmZGU2MjEwOWMwZDFjMDVhMzNjNzI4ZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzMTU2MmY0NTVjYTY4NGM5ODQwYmUzZTBjZTJlOTYzNzNiZmIxZjBjOTJhYzI5N2Q0ZWZmZTZjZmI1NzRhOTcifQ"
+        },
+        {
+          "resource": "repo://src/components/game/game.css#L2087-L2101",
+          "version": "repo-lines-v1:sha256:110d60525268388e5edb209b218d07334229693d020ebdae7045dc92ef131618:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjYzAwYmExOTZhMzFjZDYzYTU4N2E2YTc0ZDFjYWJmNjQwNWViNDZmNGU1MzVkNzJjY2U5OTE4MzdjOGIzZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwNTFhN2JiYWRhZTIyZTE2NTljNTYyYzc5OTkwYWQzNzQyYmY0NDRhMjdkMGNlZDMzZjUwYWY1Mzg4ZDQ2YjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwN2MzYWRmMDc4Yzk2YzIzZmU1YWQxNWY3ODA3ZDE0MWI2NjVlMTdlMGY1NmQ0MmRmZjkyZjkyMGQ4NmQwOTkifQ"
+        },
+        {
+          "resource": "repo://src/components/game/game.css#L2413-L2450",
+          "version": "repo-lines-v1:sha256:bac8d805e016e6a8263cab4e4ea6897d8b33e9aa658af8c90cb4e20baf1ae633:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2MTNmYzQ3YTA0NDJkYWFhNGNjMjliODRiYjI4YThiN2IwNDNkZWM3MTQ4OTY0NjQxMDljNDlmOWUzOWMwMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTUxYTYzODg3NTU2MjgxZWIyODNiNWJiYzZiODM2OTVjMmJkMjdkZWRlZTFhZGQ2MWU5ZWM2NTFmZDQ5MjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmOGU2OTUxNjM0ZTgwNjE5ZGVkNmFlYzkxZDcyYmM0OWNlYTIzYzhhMzY3M2JjYzE3MmMyYjQxMjhlZTc4NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwNGFlZTFlOTY5MTYwMWJiOTNjMDliODliNzE4MDI0ZWFkNzI3ODJjZWQwZmM2ZmQ5YjA3ZTY1YmQwMGM4Y2MifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-18T11:00:27.605Z"
+    "at": "2026-12-20T11:00:22.970Z"
   }
 }

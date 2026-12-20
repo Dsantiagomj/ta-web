@@ -3,9 +3,6 @@ type: concept
 title: Step notes
 description: Premium personal notes on quest guide steps and on the whole guide, one per character, guide and step, stored in member_step_note, served by GET and PUT /api/notas with their checks and limits, and drawn on the ISR guide page by a notes island the account button mounts.
 tags: [members, premium, quest-guides, notes, characters]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
 sources:
   - id: openwiki-source-04ac5a05fe6bcbe380470ddf
     resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
@@ -17,6 +14,8 @@ sources:
     resource: repo://src/components/game/notes/NotesIsland.tsx
   - id: openwiki-source-95c5e1244548428e67baed95
     resource: repo://src/components/game/notes/strings.ts
+  - id: openwiki-source-a19416c9f54c24ae8460b19b
+    resource: repo://src/components/game/QuestDone.tsx
   - id: openwiki-source-2af618ad6444b669e5dc63fd
     resource: repo://src/components/game/QuestSteps.tsx
   - id: openwiki-source-0ebfb54fe4d367f0fc663c82
@@ -33,7 +32,10 @@ sources:
     resource: repo://src/lib/members/schema.ts
   - id: openwiki-source-7a629d415885d6e238c5d04c
     resource: repo://src/migrations/20261217_191152_member_step_note.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-20T11:00:22.970Z
 ---
 
 # Step notes
@@ -73,12 +75,13 @@ A Premium member can write a private note on any step of a quest guide, and one 
 
 The guide page is ISR and never knows who reads it (see [Quest guide page](../frontend/guide-page.md)). It only marks each step's `<li>` with `data-step` (its block id) and leaves a hidden `[data-notes]` slot carrying the guide id under the header. `AccountButton`, which exists only with a session, imports `NotesIsland` in its own chunk when that slot exists, and renders it once progress sync has started, with the active character from the account menu. Visitors never download the module.
 
-`NotesIsland` (`src/components/game/notes`):
+`NotesIsland` (`src/components/game/notes`), redesigned on 2026-12-17 with the end card «Hecha»:
 
-- Appends one note slot to the end of every step whose key is a block id, and removes them on unmount.
+- Appends one note slot to the end of every step whose key is a block id, and removes them on unmount. With Premium an empty step shows only a quiet pencil button next to its text («Añadir nota» as its name and tooltip), not a pill.
 - Fetches `GET /api/notas` for the active character, and again when the character changes; an answer that belongs to the previous character is ignored. Without network or with an expired session the guide stays as everyone sees it.
-- Opens the guide slot only when it has something to show. Free members without notes see one line with a lock, «Con Premium te dejas notas en cada paso, solo para ti.», and «Ver Premium». With notes but no Premium (lapsed), notes are shown read-only with a lock icon whose tooltip explains it.
-- Edits in place: «Añadir nota» opens a textarea with a counter in code points (an emoji counts as one, as on the server), Escape cancels, and saving sends `PUT`. A 413 shows «Este personaje ya tiene demasiadas notas…», any other failure a retry message.
+- Places the guide-wide note by what it holds: an existing note opens the slot under the header, and without one the «Dejar una nota para la próxima vez» button goes into the guide's end card (`[data-notes-add]` in `QuestEnd`, see [Quest guide page](../frontend/guide-page.md)), or under the header when the page has no end card. Both slots arrive hidden and open only with something inside.
+- Shows nothing at all to a free member without notes: the only Premium message is the end card's lock line. With notes but no Premium (lapsed), notes are shown read-only with a lock icon whose tooltip says «Sin Premium puedes leer tus notas, pero no cambiarlas.».
+- Edits in place: the pencil or «Editar» opens a textarea with a counter in code points (an emoji counts as one, as on the server) and the hint «Solo la ves tú. Texto sin formato.», Escape cancels, and saving sends `PUT`. A 413 shows «Este personaje ya tiene demasiadas notas…», any other failure a retry message.
 
 `logic.ts` copies the server's rules (500 characters, the `guia` key, the block id pattern) because the island imports nothing from `src/lib/members`.
 

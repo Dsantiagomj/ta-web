@@ -1,11 +1,8 @@
 ---
 type: feature
 title: Dofus planner
-description: The Premium /planificador page that turns the Dofus a member picks into a route of the quests their active character still lacks, grouped by zone and with shared dungeons done once; its cached planner data, GET /api/planificador, the pure route builder, the planner island and the entry points from the Dofus menu and each Dofus guide.
+description: The Premium /planificador page that turns the Dofus a member picks into a route of the quests their active character still lacks, grouped by zone, with shared dungeons done once, an «Antes de empezar» stop for the dungeons the Dofus guides ask for and a shopping list of the items the route's guides need; its cached planner data, GET /api/planificador, the pure route builder, the planner island and the entry points from the Dofus menu and each Dofus guide.
 tags: [members, premium, dofus, planner, progress]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
 sources:
   - id: openwiki-source-32032127d44a23a304f1a8d0
     resource: repo://src/app/(frontend)/api/planificador/route.ts
@@ -23,8 +20,12 @@ sources:
     resource: repo://src/components/site/SiteHeader.tsx
   - id: openwiki-source-66d7fca83a6f05e9ffb3f658
     resource: repo://src/lib/guides/slug.ts
+  - id: openwiki-source-ce60fa634bd6d38410d70fce
+    resource: repo://src/lib/planner/client/before.ts
   - id: openwiki-source-d26c07487637f157e4c0ec43
     resource: repo://src/lib/planner/client/logic.ts
+  - id: openwiki-source-d76db126ec681522f34f3d4e
+    resource: repo://src/lib/planner/client/shopping.ts
   - id: openwiki-source-4c4a9b24a69c2619543b49c0
     resource: repo://src/lib/planner/http.ts
   - id: openwiki-source-dc75d15d5eb9ed82ac1d5f2b
@@ -35,22 +36,31 @@ sources:
     resource: repo://src/lib/planner/types.ts
   - id: openwiki-source-b8d4f279e5701176cf6805d4
     resource: repo://src/lib/redirects/known-slugs.ts
+  - id: openwiki-source-17425ab399fd9cea386720ae
+    resource: repo://tests/e2e/cuentas-planificador.spec.ts
   - id: openwiki-source-978e127c73376b1f1968f44a
     resource: repo://tests/integration/planner-queries.test.ts
+  - id: openwiki-source-79be0c8bccb12992b5208e24
+    resource: repo://tests/unit/planner-before.test.ts
   - id: openwiki-source-8efad0fdb59885072cce8454
     resource: repo://tests/unit/planner-route.test.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+  - id: openwiki-source-2e8b43de992f931b8a241a14
+    resource: repo://tests/unit/planner-shopping.test.ts
+generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-20T11:00:22.970Z
 ---
 
 # Dofus planner
 
-`/planificador` (PREM-10) is a Premium page. The member picks Dofus from cards like the ones on the [Dofus guides index](../dofus-guides/dofus-guides-index.md), and the page draws **Tu ruta**: only the quests the active character has not done, in an order where every prerequisite comes first, chained by zone to travel less, and with quests that ask for the same dungeon grouped so each dungeon runs once for all of them.
+`/planificador` (PREM-10) is a Premium page. The member picks Dofus from cards like the ones on the [Dofus guides index](../dofus-guides/dofus-guides-index.md), and the page draws **Tu ruta**: only the quests the active character has not done, in an order where every prerequisite comes first, chained by zone to travel less, and with quests that ask for the same dungeon grouped so each dungeon runs once for all of them. A second tab, **Lista de compras**, adds up the items those quests' guides ask for.
 
 ## Entry points
 
 `PLANNER_HREF` (`/planificador`, in `src/lib/planner/client/strings.ts`) is linked from:
 
-- the header's Dofus panel and the phone sheet, as «Planificador» after «Ver todas las guías de Dofus» (see [Site header, footer and search](../frontend/site-shell-and-search.md));
+- the header's Dofus panel and the phone sheet, as the filled «Planificador» button next to the «Ver todas las guías de Dofus» text link (see [Site header, footer and search](../frontend/site-shell-and-search.md));
 - each Dofus guide's header, as «Planificar este Dofus» with `?dofus=<slug>` (see [Dofus guide page](../dofus-guides/dofus-guide-page.md)).
 
 The slug `planificador` is reserved for guides and listed among the proxy's known first-level paths (`src/lib/guides/slug.ts`, `src/lib/redirects/known-slugs.ts`).
@@ -70,10 +80,12 @@ The page imports `achievement.css`, `game.css` and `members.css` itself, because
 `buildPlannerData` (`src/lib/planner/queries.ts`) reads, as a visitor (published only, with Torre's corrections and hidden records applied), with a fixed number of batched queries and never one per quest:
 
 - the published Dofus guides in the index's order, each with its egg (without the original image, to keep the JSON small) and its quest rows from `readDofusQuestRows`; several quests in one row are alternatives, and quests Torre hid leave their row, which disappears when empty;
+- the dungeons each Dofus guide asks for in its own «Necesitarás», from `dungeonNeedEntries` (see [Dofus guide data](../dofus-guides/dofus-guide-data.md)): one entry per dungeon, or one entry with several options when consecutive notes give a dungeon per level range («Nivel 80 al 114: …»), each option keeping the range as Torre wrote it; a note that names no dungeon (a key, «Hacer mazmorras de nivel 200…») is left out;
 - every quest in those rows plus its prerequisites to the end of the chain, one query per chain level, including quests outside any Dofus;
 - the published quest guide of each quest, for its slug and its «Necesitarás» dungeon notes;
 - the dungeon each note names, chosen like the achievement page does (Torre's pick first, then a name or boss match through `dungeonChooser`), with the dungeon's own image or its boss's;
-- the start subarea's area name and the giver NPC's right-facing render.
+- the start subarea's area name and the giver NPC's right-facing render;
+- the items each quest's guide asks for (PREM-11), counted by `guideItemNeeds` like that guide's own «Necesitarás en total» (see [Achievement page](../achievements/achievement-page.md)): the linked items and the notes that name a catalog item, read for every guide at once with `readNoteItems`, Torre's quantity winning over the linked one, with the note's parenthesis as `detail`. An item the quest keeps (a `bring` objective) is spent; any other equipment only has to be held (`held`). Each quest carries `needs` with the item's Payload ID, and the data carries one `items` record per item (name, icon without the original, and `quest` for a quest item, which cannot be bought).
 
 Quests are keyed by their DofusDB ID, the same key as the browser's progress (`ta-web:progress`), and prerequisites are translated to DofusDB IDs. `readPlannerData` caches the result with `unstable_cache` (key `planner-data`) under the Dofus guides, quest guides and achievement pages tags with the Dofus guides lifetime, so publishing a guide expires it; an integration test checks the payload fits well under Next's 2 MB cache limit.
 
@@ -91,11 +103,23 @@ Quests are keyed by their DofusDB ID, the same key as the browser's progress (`t
 
 The result has the stops, the total of quests and `saved`, the dungeon passes saved: for each run, its quests minus one.
 
+## Antes de empezar
+
+`beforeDungeons(data, picks)` (`src/lib/planner/client/before.ts`, pure) lists the dungeons the picked Dofus guides ask for that no quest of the route already sends the player to. It walks every quest in the rows of all picked Dofus and their prerequisites, done or not, and collects the dungeons they ask for; an entry with any option among them is dropped, because that dungeon is done with its quest (in its zone stop or in «Mazmorras juntas»), only once. The same entry asked by several Dofus becomes one row naming all of them in the order they were picked. Rows are sorted by the lowest level of their options, those without a level last, then by name, and each has a key made of its dungeon IDs sorted and joined with «-». `splitBefore` splits them into pending and done by the keys stored in the planner state.
+
+When some are pending, the route opens with an extra first stop, «Antes de empezar», with one row per entry (a single dungeon, or «Una de estas, según tu nivel» with its options and ranges) and a toggle to mark it done; done ones go to a collapsible «Mazmorras hechas» list with «Desmarcar». This progress is the planner's own (`state.dungeons`), not quest progress. The summary counts these dungeons too.
+
+## Lista de compras
+
+`shoppingList(data, route, owned)` (`src/lib/planner/client/shopping.ts`, pure) builds one row per item from the quests still in the route, in route order, each with the first stop that asks for it. A spent item adds up what each quest asks; a held item takes the largest quantity any quest asks. When no quest says how many, the total is `null` and one is enough. A done quest leaves the route, so its items leave the list. Each row keeps the quests that ask, with their quantity, and the distinct parentheses. What the character already has (`owned`, never above the need) comes from the planner state.
+
+The island shows the list in the «Lista de compras» tab: a summary of what is missing and for how many quests, the rows grouped by stop («Por parada») or alphabetically together («Todo junto»), each with its icon, total, details, the quests asking, a progress bar, a stepper for how many the character has and a «Ya tengo» check. «Copiar lo que falta» copies a title («Lista de compras de <personaje>») and one line per missing item (`N × name`, or the bare name without a quantity). `?vista=compras` opens the tab and the island keeps that parameter in sync when the tab changes.
+
 ## The island
 
 `startPlanner` (`src/components/planner/planner-island.ts`) runs outside React over the server markup, with the pure helpers in `src/lib/planner/client/logic.ts`:
 
-- **State per character.** The picked Dofus and the dungeon runs marked done are stored under `ta-web:planner:<character id>` (or `ta-web:planner` without characters), so each character has its own plan (see [Characters and the active character](characters.md)). `?dofus=<slug>` adds that Dofus to the picks when it is a published one, and the island then removes the parameter from the address.
+- **State per character.** The picked Dofus, the dungeon runs marked done, the «Antes de empezar» dungeons done (`dungeons`) and the items the character has (`owned`, positive integers by item ID) are stored under `ta-web:planner:<character id>` (or `ta-web:planner` without characters), so each character has its own plan (see [Characters and the active character](characters.md)); a state saved before `owned` or `dungeons` existed still loads. `?dofus=<slug>` adds that Dofus to the picks when it is a published one, and the island then removes the parameter from the address, keeping `?vista=`.
 - **Cards.** Clicking a card toggles it; each card shows «Te faltan N de M» or «Completo» (nothing for a Dofus without quest rows), and the section names whose progress it is.
 - **Route.** It draws a summary (quests, stops and passes saved), each zone stop with its rows (the quest's giver, level, place, the Dofus that ask for it or «Requisito»), and each «Mazmorras juntas» stop with three steps (advance every quest to its dungeon, run each dungeon once, finish and mark them) and a toggle per run. A collapsible list holds the done quests of the picked Dofus, each with «Desmarcar».
 - **Marking.** Marking a quest writes the same progress as everywhere else (`markQuest` into `ta-web:progress`) and shows the quest-done toast with «Deshacer»; without reduced motion the row slides out before the route redraws, and redraws go through `smoothUpdate` with the view transition type `planificador`. Rows carry no `data-q`, so the site-wide quest-done island does not add its own buttons to them.
@@ -104,9 +128,9 @@ The result has the stops, the total of quests and `saved`, the dungeon passes sa
 
 ## Tests
 
-- Unit: `planner-route` (needed quests, alternatives, prerequisites, shared dungeon blocks, zone chaining, determinism), `planner-client-logic` (state parsing, `?dofus=` merging, counts and plurals), `planner-island` (the island against a DOM) and `planner-entry-points` (the menu and Dofus guide links).
+- Unit: `planner-route` (needed quests, alternatives, prerequisites, shared dungeon blocks, zone chaining, determinism), `planner-client-logic` (state parsing, `?dofus=` merging, counts and plurals), `planner-before` (dungeons asked by a quest of the rows, a prerequisite or another picked Dofus left out, level entries, one row for several Dofus, order, keys, done and pending), `planner-shopping` (sums in route order, held items, missing quantities, only route quests, owned capped, details, the copied text, old states without `owned`), `planner-island` (the island against a DOM) and `planner-entry-points` (the menu and Dofus guide links).
 - Integration: `planner-queries` (the published Dofus in index order with eggs and rows, prerequisites outside the Dofus, corrected titles, guides, levels, places and givers, dungeons from «Necesitarás» by name and by hand and shared, dungeon images, the 2 MB cache limit, and the API's 401, 403, 200 and 404).
-- E2E (cuentas project): `cuentas-planificador.spec.ts` (a Premium member arriving with `?dofus=` and the shared dungeons grouped, a free member with inert cards, the lock and no data, a visitor with the lock and the API asking for a session, and both entry points).
+- E2E (cuentas project): `cuentas-planificador.spec.ts` (a Premium member arriving with `?dofus=` and the shared dungeons grouped, the shopping list adding up the route's items, the Dofus guide's dungeons before starting, a free member with inert cards, the lock and no data, a visitor with the lock and the API asking for a session, and both entry points).
 
 ## Related pages
 

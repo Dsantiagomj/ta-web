@@ -30,24 +30,30 @@ sources:
     resource: repo://src/lib/dofus-guides/links.ts
   - id: openwiki-source-651d65b97f9c21955a79c567
     resource: repo://src/lib/dofus-guides/need-groups.ts
+  - id: openwiki-source-af2465572edd8138ad48c4b8
+    resource: repo://src/lib/dofus-guides/page.ts
   - id: openwiki-source-9660b854ff872f4ab63d720d
     resource: repo://src/lib/dofus-guides/strings.ts
   - id: openwiki-source-66d7fca83a6f05e9ffb3f658
     resource: repo://src/lib/guides/slug.ts
+  - id: openwiki-source-dc75d15d5eb9ed82ac1d5f2b
+    resource: repo://src/lib/planner/queries.ts
   - id: openwiki-source-01f990e0303471b855257171
     resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-923f2de442e5ba235acca1ce
     resource: repo://tests/integration/dofus-guides.test.ts
+  - id: openwiki-source-1ee82b60b6d78b5a8ef28299
+    resource: repo://tests/unit/dofus-guide-dungeon-entries.test.ts
   - id: openwiki-source-17fc3d83b00f0267e2dab471
     resource: repo://tests/unit/dofus-guides-collection.test.ts
   - id: openwiki-source-1e12278c7c763b31645f4aca
     resource: repo://tests/unit/dofus-guides-index-global.test.ts
   - id: openwiki-source-bf9fb1ff7357ca38b1ad1283
     resource: repo://tests/unit/revalidate-guides.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-20T11:00:22.970Z
 ---
 
 # Dofus guide data model
@@ -114,6 +120,10 @@ An achievement part's «Qué misiones enseña» choice (`pageQuests`) is drawn w
 
 Before migration `20261114_163904_needs_group_select` the group name was free text. The migration moved the old name to `subtitle` and derived the group from it (see [Database](../data/database.md)). `itemGroup` maps a DofusDB item supertype to «Recursos», «Consumibles» or «Equipables», and `headingGroup` reads a group from a heading of Torre's, singular or plural; the import uses both to place rows (see [Dofus guides import](../data/dofus-guides-import.md)).
 
+#### The dungeons a guide asks for
+
+`dungeonNeedEntries` (`src/lib/dofus-guides/page.ts`) reads the dungeons a guide's Necesitarás asks for, one entry per dungeon in the guide's order, for the [Dofus planner](../members/dofus-planner.md). It looks only at `needNote` rows that the page also shows as a dungeon. A note that opens with a level range before a colon («Nivel 80 al 114: Malefíscof.», «Nivel 180+: …») joins the notes with a range right before it in the same group as one entry with several options, each keeping its range as Torre wrote it; any other dungeon note, or a new group, starts a new single-option entry. Item rows neither split nor count. A guide without Necesitarás has none.
+
 ### Parts
 
 `parts` holds five block types, rendered in the order Torre puts them:
@@ -174,6 +184,7 @@ See [Database and migrations](../data/database.md).
 ## Tests
 
 - `tests/unit/dofus-need-groups.test.ts`: the fixed list, `headingGroup` and `itemGroup`.
+- `tests/unit/dofus-guide-dungeon-entries.test.ts`: `dungeonNeedEntries`, one entry per dungeon note in order, consecutive level-range notes as one entry with several options, a new group starting a new entry, and no entry without Necesitarás.
 - `tests/unit/dofus-guides-collection.test.ts`: the panel group, drafts and versions, access, the shared slug space and the reserved `/guias-dofus`, preview, every field and its validation, the part and body blocks, the hidden import snapshot.
 - `tests/unit/dofus-guides-index-global.test.ts`: the global's group and access, the rich-text intro, and that saving it expires the cache.
 - `tests/integration/dofus-guides.test.ts`: visitors read only published guides and cannot write; Necesitarás groups and parts are saved in order; a Dofus guide cannot take a quest guide's slug or the reverse, nor a site route.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a0b987c961604451b81009bc42f8fd0b0a137be1209963797c30f0a04fba4598",
+  "pageVersion": "sha256:239519b116b37d14fb33036c9c1efdd938e71d7ba9d16fff651ead7ce9f0e8f2",
   "claims": [
     {
       "id": "claim_37b13ecf9b5544928a36841765b9fae7",
@@ -455,8 +455,8 @@
           "version": "repo-lines-v1:sha256:3dd9360c5515c1eb77b33f2b2ef99fc10d9f5e84b24f97879a5aa01ca0116262:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmNjFjYWMwMTc1ZWY3NzAyZTIzOWI4MjdmZjU0NzZlY2NmNTE5ZDZlYmJjMTBhYjJlOGE0NTZiNjliYTMzNWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NzJiNTc3MTI5ZDMxNTEzNDI3NTFkMjg1M2Q1ZDU0YzkwNzZhMmZjMmQ0YmU2ZDVhZTNkODU4NTEwOTUzMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyYTllMWZjZjA0Yzk3MGNmODlkMjRmYzhhMTQxODRlY2FlZTFjMDI1NTJkY2YzN2I4ODRkYjlkYTdiZTU0MmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyMmNkMzI0ZWY3NzEzNzhlZWJjOTc3NTRhYmM4OWY5MjI2ZDY4ZWU1NzczNDAxNTZmNTYyNmYxODE4ZGQ0YjQifQ"
         },
         {
-          "resource": "repo://src/lib/progress-sync/sync.ts#L255-L270",
-          "version": "repo-lines-v1:sha256:1a4acbfc70f93750c5e1c1a99abd7da69a48a2d073273cd1f7cf4111ff722893:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3ZTcyMWRhMTgyMTA0NjY1ZWMzYzM4Nzg1NjY1OWNkMGExYTJkNDRhZjJiNGQzYmEyNjA2NWM5ZWNiZWJhZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyMTZkZWZmNWFiMzc2YzQzYTAxZDE2ZjBjNTFjMzY2NmUxZWNjOGExYzlkODNiZDcwZWMzZmFiYmM1MDJjNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4MjlmNzU2NjgzNjljYzQ2Mjg2MWRjMmI2ZDQyMGRiNGY3NjcxYjliZDRjZjViMDU3NjcxNjc5Mjk3NzcwNTUifQ"
+          "resource": "repo://src/lib/progress-sync/sync.ts#L255-L280",
+          "version": "repo-lines-v1:sha256:f241b4269e0d7ca4b76406e500641501620bb78a0e098699c88e00c4615fd4ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmNDI3ZWNhMGYwOWYwYzI3ZmYyMDI5ZmVlMzNmNzI2N2I1ZjczZGJlMzA5ZTRhNjVkZDU2ODEyNTRjMjI1ZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyMTZkZWZmNWFiMzc2YzQzYTAxZDE2ZjBjNTFjMzY2NmUxZWNjOGExYzlkODNiZDcwZWMzZmFiYmM1MDJjNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5MGFhMmQyZjhkNDBhMTU1ZTU5NzE5ODI3NmUwZGNjNWViYjczYmNjYzRiNTk1ZmQyMjAyZTVmZDE1YTY0ZjgifQ"
         }
       ]
     },
@@ -537,12 +537,12 @@
       "statement": "quest-done-island paints done marks on the quest guide button, guide prerequisites, achievement and Dofus guide quest rows and Dofus index cards from ta-web:progress, repainting through a MutationObserver, onProgressWrite and the storage event, and offers a five-second undo toast.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/quest-done-island.ts#L1-L80",
-          "version": "repo-lines-v1:sha256:8d8e0e7ceed39d5e850d99247c29c3d6b6638172227487583681b53a898f9b57:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjNWEwZmEzNmVjN2Y4OGU1OWJiMjAyOTU2M2VlZmJmMmMzNzRmNjEwNzMxMDczNDVlZjk2NTdiMWI0NTYyMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyNWViNDcxN2Q5YTdhNDllOTU1ODE4NDNhYTlhYTJmMGFmOTcyYzAxZTliNDIzZTU0ZWNlYmE0YzM4YzJjZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzMjcxNmIwNDkyOWM4NGExNTkyY2JjMWJhMjIxNjY0ZTJjN2U3NWIyYTczMzEyOTU3N2JjMWM1MWY5NGFhOWMifQ"
+          "resource": "repo://src/components/game/quest-done-island.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:d9f06ac52ca491aecade8b5f6dcb82b3a95e77d937b8283c235ec4dfce449f1f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjNWEwZmEzNmVjN2Y4OGU1OWJiMjAyOTU2M2VlZmJmMmMzNzRmNjEwNzMxMDczNDVlZjk2NTdiMWI0NTYyMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmZjk4YWE5ZGJkY2UzZTdiMTQxNjM1YTgwZDI5M2U3OGZiY2I3OGFkOTE4YTUzZmQ3OTg3N2JiNTliM2ViNGEifQ"
         },
         {
-          "resource": "repo://src/components/game/quest-done-island.ts#L200-L215",
-          "version": "repo-lines-v1:sha256:986073efdd2f567afb2add158a335858e13d11dbeb011ff715f65f110b5f2c0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2Y2EwNDgyMzA4ZTVkMDQ3NjMxNmMwOWViN2RhZjI3OTNiNjk4MjRhNzE0YTI5YzRkYzlkMmFjZTBkNGVlNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzNTUwNmJhMDljZjY4YmQ4ZjNjODY2ZDk3OTBlNjhmNmJkODk4YWQ3NzQwYTY2ZTcxNDNjYWE1NzRlZjBiNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3ZjUzYWJhZjcwMTg0M2EzYzMxNmI3NzYzMTk3N2I0ZDIzNzQ3OGVlZjQ5ODliYTEwOGQ1ZjNjMWQ3ODdmMDIifQ"
+          "resource": "repo://src/components/game/quest-done-island.ts#L85-L145",
+          "version": "repo-lines-v1:sha256:f2f1505477e258f91fe954007689f24b577aec3e67767b774185f8927953268c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMTM1MTlmMTJiZGMyOTAzNGQzYzFhOGYxN2MxOGY5YWUwOTEyZjhiZDdhMmI2NmVmZjBkMjBjOTk2NTVhNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3ZDBhNDA4NGYyYjZkNjQxMmI3YzBiYzdjMWFjNWY1YmZjMmQ4NjhkYTc5YmQyZDZmOTNhYTJlMWJiY2UxNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiYjEyZDk5YWIxNzA2ZGNjYjQ1MTA0NGM5ZGNmZWFhODVjOTlhYTg5NGJkOTFhOGE3YzkyNjZkZTEwZDdiOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhYTQxYjZlYmZkNWZmOWM3NDIwZWIxYmQ3YTFmNDg1Yjg2Y2UyZjI3Y2ExNGFmODY3YjQ0YTc2N2E1ODdhNWMifQ"
         }
       ]
     },
@@ -563,10 +563,34 @@
           "version": "repo-lines-v1:sha256:6eda911527c3670868659202c41a336d60b4870362be60c7dc3dbf4177da86cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMTUxNTNlNmI3MTA2MGQ1MGRhNzBhYTE0NTljNGNhOWM3NjMxMTVhOGU1YWQwOTFiZDEzYmQ4MzZmZTAxNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkMDE5ZTI5YzRjOWNhY2UwOGZmMGVhOWMwOGM3MGQyZmZkZjA0MzlkODE2ODJiOTFhMWFiMzY5YTBlMGFmZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3Mjg2ZWVjNTM2Yzk5OTk1YjEyM2U5OGM0YmJiYmJmYmNkNmEwZjY0ODdlYjZhMDZiOTFmMDlhODg1MWY4ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_2ffdb7814df248569f004da673d24726",
+      "statement": "The quest guide's Deshacer undo does nothing when the active character changed or when a quest no longer holds what the click wrote, and otherwise rewrites the quests and the step they recorded as before the click with a new time.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/quest-done-island.ts#L108-L145",
+          "version": "repo-lines-v1:sha256:7dde1747fab756edde8129df08b2056c7eb77ab5994725aa9cd58f384d20dc86:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzNjdiOWQ0MjcxM2UxZmQ2NWU0YjkxYWRhYjg0YTc3NTE0NzViZDEyOWQyOWEzNWM2NWE0NTgwNjdiM2FkNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3ZDBhNDA4NGYyYjZkNjQxMmI3YzBiYzdjMWFjNWY1YmZjMmQ4NjhkYTc5YmQyZDZmOTNhYTJlMWJiY2UxNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5NmI3M2U4MDI5NWJkMzZhYmI5YWNkOTJmMzQzOTgwYWYxMDIzZjI5MmY0NTI5YWE0YTYwN2ZjODg4OTQxYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhYTQxYjZlYmZkNWZmOWM3NDIwZWIxYmQ3YTFmNDg1Yjg2Y2UyZjI3Y2ExNGFmODY3YjQ0YTc2N2E1ODdhNWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3bf06d654b474849aa44925d4b633661",
+      "statement": "quest-done-island also paints the «✓ Hecha» tag next to the guide title (.qhead__done) with the active character's name and wires the phone bar's done button (.qdock), hiding the bar once the end of the guide is reached or the quest is done.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/quest-done-island.ts#L150-L230",
+          "version": "repo-lines-v1:sha256:94f3774027b40cd307e137695ba968e6f1999c0af28ea005b63422873f197c95:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3ZjJiMTM3NDcxOTlhMmQ4MDZmOTEyZjU0MTJmMDViNjgxODk5MzgwZDI3MjRmNmY2N2QzMzdlMjIzZTFkNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmZjM0ZjcwM2I0NGUwNzgzYzcwMmQ0M2Y2M2UwODZiZDhjZWU1ZWM1ZGNmOWIxMjRmZDU0MWI0MzlkODk0NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5OTFiNjQyZTAyZmJlYmU0MzlhNjY3ZTEwYTMyY2FjYzQ5YzA4ZGQ5ZGFiYzk2MzljYjI2ZTk0NGM4NTdlNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzZDdlYzU2ZjJhMzdkNGEyM2IzN2JkYmUxNmI0N2ExZDBlMGY0NTkwYmJhOWVkZGUzYjQ1YjhjYzk1OWFkZDMifQ"
+        },
+        {
+          "resource": "repo://src/components/game/quest-done-island.ts#L6-L12",
+          "version": "repo-lines-v1:sha256:c48951bc58508b1f553836f453ecb0a59712122723e36b0c5dc8134122e604b8:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTAxZWFkOTM2YTIyODFkNTNkY2MwNjRiN2UyYTJhYjBkNTNiOTJlZjNlZjdiMzRiNjY4NjczMDA3ODk1Yzg2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjM4MjI2MTU4ZTM2NWYzNWI4ZThhZTdlMmExMGNiYjhjMmYyZGMyNmY2N2VmNTkyZTliN2VmZDY1ODIxNmJkZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjczMzg0ZDNmM2Q3ZWJmNDZkM2UzOTk1MTZmNmQ4YzU0MmM4YmI1YmViOTIyNjQzMzc0Y2NkZWE4ZTY1N2QyZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmY0NThkYWRmN2RhMDNhZDExZDRiYzM3NTg3MWY3ZjczMjY1NTkyYjFjOGFiZDAwZjU3NzlhYThlMmJiNTg3NyJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-18T11:00:27.605Z"
+    "at": "2026-12-20T11:00:22.970Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2af2c96b21cb8bd268c5048c54bbf4b197ec0b96b77e7aac9327e1b527f2d3da",
+  "pageVersion": "sha256:005651fe32a8c20ae0176b6eb883636976916ab7ce314682aacb10c3bd64f4c0",
   "claims": [
     {
       "id": "claim_a8a2dc96072746c7b9eae417993922de",
@@ -131,8 +131,8 @@
       "statement": "guias-dofus is a reserved route segment, so no root slug document can use it as slug.",
       "evidence": [
         {
-          "resource": "repo://src/lib/guides/slug.ts#L6-L45",
-          "version": "repo-lines-v1:sha256:b93f15f87c3ff3b29107ad5eac9198b6b59ef9848ef3ed66cd3484064c981a19:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmZjllNWQyMzEwYmJkMTU0Njk2NWFhOWM2YWMzMzMzNzNkMDAxZDg4ZGNmMjA5YzA3ZjAzM2E0MzljYzVlYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiOWI3YTEzNWE2NDk4MDUwYTEyMWRkZDQ3ODZkNGJhNTllZjRjNzIwMWVkNTg2MmIzYTQ2Nzg3NTUyNTI2YWQifQ"
+          "resource": "repo://src/lib/guides/slug.ts#L6-L47",
+          "version": "repo-lines-v1:sha256:e7ba0a54fca2b97bcbbefd55bb1176ab23e814e42adada937c312a332f3fe61c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmZjllNWQyMzEwYmJkMTU0Njk2NWFhOWM2YWMzMzMzNzNkMDAxZDg4ZGNmMjA5YzA3ZjAzM2E0MzljYzVlYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiOWI3YTEzNWE2NDk4MDUwYTEyMWRkZDQ3ODZkNGJhNTllZjRjNzIwMWVkNTg2MmIzYTQ2Nzg3NTUyNTI2YWQifQ"
         },
         {
           "resource": "repo://tests/unit/dofus-guides-collection.test.ts#L50-L57",
@@ -373,10 +373,28 @@
           "version": "repo-lines-v1:sha256:5270dc1bc3757fc41862a61125f5e47b0c6afae13be568746707672aa1fe089a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjZWY1NjQyYjU0MzZjOTg0YjAzZjAwMWUwMjBmMjlkOWFlZTBkYzIyYTA0ZjU0NmMzMzJlMTllNTA0YmFhZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5MjgyN2Y5Mjc3MTc1NmYwYzE1NzA2NTcxZTBmNDU0Y2VlY2U5ZTAyOGY2Y2RmNzcwMTA3MTI2MDZiM2U1MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4MmZhMzgwNTM2YmQ5YzMwY2EyMTk5ODQ1ODk0NzRkMWJkYzczNjc1MmE0ZTQyNGUzMjY4YjM0NjJhNmU4YmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxYjY1MGRlZjc5YmYwNWM4MjhmYTExOTg3NzUxNDA1ODMyNGU5ODkwOGRkNzE3M2RiZTFhYjAzNTkwMDU3ZWEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_0ed799cb3d324125b24b61ac1ca3a548",
+      "statement": "dungeonNeedEntries returns one entry per dungeon note of a Dofus guide's Necesitarás in order; consecutive dungeon notes in a group that open with a level range form one entry with several options keeping each range, and a new group or a note without a range starts a new entry; the planner reads it.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/dofus-guides/page.ts#L606-L645",
+          "version": "repo-lines-v1:sha256:fd9826891bfdd2bbbccae262524432bd19741cc0451c69ccf2b36a55c610acc6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViMDgzYzQ4YWIyMGJkNWE5M2U0MzEyZGI1ODUzYTgyYTRmMzJmNjVlOWYwZGFkZDdjMDA2ZTA5MWU0MmQ2NzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxOThlYmNlZTgyMjEzODlhODU4MjA3ODNjZjRhNDg4OWE3NzFhMmFjN2VkODA4ZGQ3MGI2ZmM3MmNmZmJjNzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZmNmOTIzOTk2ZjUwNjQ4ZmZjNWQxY2NhYmM0MjUzZGI2YTNlMDA0N2VmZWNmNTU2MzNiNjAzYThkNjE2ZTYifQ"
+        },
+        {
+          "resource": "repo://src/lib/planner/queries.ts#L125-L142",
+          "version": "repo-lines-v1:sha256:7cfddb0cedf37ca20e0d967d1b960e214b409502fd82b9941a4a840329829a62:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMzI2Mzk3YjMwNDlhNTY3NTJkMGE2NGU3Zjk2MGVmNzA5ZjJmM2NjNGYwMDE3ZDAyNjJiYWQxZTdjNzRiOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzMTg0MjU4MjYwNzQzMTMzYzhjOWRiMDkzOTYyYTU3YzMwYjIyYzI3NGNkMDJjN2Q4NDAxZGJhYTYwY2I1ZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzMTE0NjA0YjNhMGU1ODA0Njc0YTQ5MjM4MzFkMTY2MDRlMTQ2MDE3YjYyYjUwMjM0ZGNhYjA2ODgwODA0ZjAifQ"
+        },
+        {
+          "resource": "repo://tests/unit/dofus-guide-dungeon-entries.test.ts#L33-L104",
+          "version": "repo-lines-v1:sha256:5c3200d462c9db3ed8e54e88d4234d2dc9f676dfce92b2320e2b8aee4b670856:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMTUxNzQ4OTk0NGM1MGU3MDJkY2M2ZGIxMGY3ZTJlY2RjNzAzYTdhODVkZTc2MjgwZDhmMjlhYjI1MGUwMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4YWI2Y2M5NTYzNDU0NzFkMWM5ZDMwN2I2NGQyNTM4MDJhOTE5YzE5ZDZlMzU2ZmUwMjlhNjk4ZDY5MzI2YjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-18T11:00:27.605Z"
+    "at": "2026-12-20T11:00:22.970Z"
   }
 }

@@ -38,10 +38,10 @@ sources:
     resource: repo://src/lib/progress-sync/sync.ts
   - id: openwiki-source-544536f9856409f78f6fe047
     resource: repo://src/lib/progress-sync/transport.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-20T11:00:22.970Z
 ---
 
 # Account progress sync
@@ -103,7 +103,7 @@ Nothing here loads for visitors. `AccountButton` exists only with a session (see
   - A 400 that lists bad indexes drops only those entries; a 413 splits the chunk in half, dropping a single entry that can never fit, except a 413 `profile_full`, which stops the syncer with the queue and local progress intact because splitting or retrying cannot help.
   - A 403 `profile_read_only` drops the chunk and carries on: that character will not save anything without Premium, and retrying would jam the queue. Islands already refuse marks on a read-only character, so this only comes from a stale tab.
   - A 401 or any other status stops the syncer with the queue intact.
-- **Pull**: it fetches everything at start and changes since the last pull (minus five minutes, to tolerate clock skew) when the tab becomes visible or the network returns. It merges with `mergeProgress` and writes back only if something changed, then dispatches a synthetic `storage` event so islands in the same tab repaint.
+- **Pull**: it fetches everything at start and changes since the last pull (minus five minutes, to tolerate clock skew) when the tab becomes visible or the network returns. It merges with `mergeProgress` and writes back only if something changed, then dispatches a synthetic `storage` event so islands in the same tab repaint. If the bound profile changed while the pull was in flight (another tab switched character without stopping this syncer), the answer is dropped and the pull reports `stopped`, so one character's marks never land in another's progress.
 
 ## First sign-in import
 
@@ -119,7 +119,7 @@ On every start the syncer also writes the account's characters and the active on
 
 The browser holds one character's progress at a time in `ta-web:progress`. `switchCharacter(id)` (`src/lib/progress-sync/switch.ts`, loaded with `import()` only when the member picks a character in the account menu) swaps it:
 
-1. It refuses with `busy` while the import dialog is pending or no syncer runs, `failed` for a character not in the account, and `same` for the bound one.
+1. It refuses with `busy` while the import dialog is pending or no syncer runs, `failed` for a character not in the account, and `same` for the bound one. It also refuses with `leftOut` while the import left rows unchosen: only sign-out decides what happens to them (below).
 2. It stops the page syncer (`relaunchSync()`), captures unsent marks and flushes up to three rounds in the name of the character being left. If the queue does not empty it restarts sync and returns `unsaved`.
 3. It pulls everything for the new character. If the pull fails, or something was marked or queued meanwhile, it restarts sync unchanged (`failed` or `unsaved`).
 4. It writes the pulled progress (keeping the legacy `migrated` flag), binds the new profile in the state, clears the queue, updates `ta-web:character`, dispatches a `storage` event so the tab's islands repaint, and restarts sync. If the browser has no room to write, nothing is bound: binding the new character to the old progress would send those marks in its name.

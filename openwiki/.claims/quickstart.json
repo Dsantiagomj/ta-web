@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1e9c15064245c73ac2510f659b27a8eeba3c0a94ea85e978a56d090ebc8fa93b",
+  "pageVersion": "sha256:f92e40e6b66a6580227994334531adb0b157afd9c96e040a4d77c5d8f1382ff5",
   "claims": [
     {
       "id": "claim_2337c4767f624841a8302780adbb1ac7",
@@ -139,8 +139,8 @@
       "statement": "Published quest guides, achievement pages, Dofus guides, standalone pages and checklists render at /<slug> from the frontend route group, the metalogros index at /metalogros, the Dofus guides index at /guias-dofus and the checklists index at /checklists.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L150-L228",
-          "version": "repo-lines-v1:sha256:d368fb97a30b124eb95da517f98037ae29a74219ff63e1690715301fdc90971a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MDE1YTM0NGZmZTNlYTVjZDVlOGFiMmU1ZTcxMzNkZjMxMWIxYWE5MThlZjYzZDMyOGEwYzdlY2Q3MGM5N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzNGFlYTNhOTMxNTEzM2M2ZTAxMzhhM2U1ZDg3ODcwM2RkOWVjYTA5MDE4N2FkOGE0MWQ3ODFlNTQwNTNjYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1OGJkMDA2NThiYjEwMjVmOTNlZDM0ZDY2ZWJkMTFhYmMyOTAzMDc3NTg5MTBlMjIyMTI5MWM3MjA2ZGE0ZWEifQ"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L151-L217",
+          "version": "repo-lines-v1:sha256:8bc6f4ab4fe9ce1e9167aa994caa2c3c9ae442b31cc3d5acbf2ab667a3fb03a6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MDE1YTM0NGZmZTNlYTVjZDVlOGFiMmU1ZTcxMzNkZjMxMWIxYWE5MThlZjYzZDMyOGEwYzdlY2Q3MGM5N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzNGFlYTNhOTMxNTEzM2M2ZTAxMzhhM2U1ZDg3ODcwM2RkOWVjYTA5MDE4N2FkOGE0MWQ3ODFlNTQwNTNjYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3ODNjMGVhNTllZTVjM2QxMzc2MjM0YzczMjYyMDE1NjM2MTg1OTkyNTI4MDg5MTI3ZmM3ZjFkYTk2YzczMWEifQ"
         },
         {
           "resource": "repo://src/app/(frontend)/checklists/%5B%5B...ruta%5D%5D/page.tsx#L28-L41",
@@ -506,7 +506,7 @@
         },
         {
           "resource": "repo://src/app/(frontend)/planificador/page.tsx",
-          "version": "repo-file-v1:sha256:f190f44fcd6637304ccf2bffac3305e0a79d5acc9ede7a3a25466abb382c45f6"
+          "version": "repo-file-v1:sha256:30bd123aed8cd28c25725368f0a5572625e46eb5e126d68ac7041a5ebee40ebb"
         },
         {
           "resource": "repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx",
@@ -527,10 +527,28 @@
           "version": "repo-lines-v1:sha256:19b3f7070115ffcabb37edbe04f8a1a636767d6afc8f99f1ca80b0b4e03d5a2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiYzIyMzdmOGY2ZDAwMGJkZTNjYTYzYjgxMGZkZjdkNDkyM2E1MGM4NzY3N2ZhNGViMzI1YzIwNjI2MWY1NjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwZTVlYzAzNmIyMTE0MDYyNjI1NzI2MmI0ZWFiZDI0MDg2YjhkZjNjMzA2MTM1NjUyYjk3NDY4YzgxY2UxMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4NzViY2ZmZmEwNjM3YjQ4OWI1Y2IxZDYzZTViNjQyZjkxZjExMTNmMmU2NDlhMjRkODhmZTM0N2U3Y2UxNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0ODNiYzBiMjg3Y2NiNGUxYjNjZTA1YmNiMjQwZDM3OGRkNDdmMDBkYzYzZmEwMjY0YmY3YTRmMTQyNmNjMTkifQ"
         }
       ]
+    },
+    {
+      "id": "claim_eec0487b1e0d4d738700650e731c1146",
+      "statement": "Checklist groups are served by the /api/grupos routes and joined through the invitation page at /grupo/<código>, with at most eight members and invitation links that last seven days.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/api/grupos/route.ts",
+          "version": "repo-file-v1:sha256:f20789956586c38f238733165b600a18688fdad8705183321fbca5b2f684c17c"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/grupo/%5Bcodigo%5D/page.tsx#L1-L20",
+          "version": "repo-lines-v1:sha256:5b711b7db2e69c538a72810f8612a76b231fdb5d29a03f1c4ddec5bcecb97658:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmNWI3MjY1N2M0MjY2NmNiZmE4MWFjZmJiMDJhZWZkZmIzMDIyZDQ5NWRiYTM0YTJjY2E3MTk4MzFmNGZhMzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZGE5ODk1N2MxYWUxYjQ5MGVjODUzN2MyNDBiYTg1NmNkNDdmNWI3YjFiNDY4ODA5YmNhZGJmMTAyY2E0YzAifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/groups.ts#L25-L31",
+          "version": "repo-lines-v1:sha256:db3f10c18e222622b4df00e7b2a088988dca7d655a061d3689b3cb995490f504:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmIzNThlYTAzNGNkYzA4MmQ5NmU1MDdhMDA3NDcxNWM2NjUwZGM0ZjhlYTBiOGI1MDViOTk2NjQ4ZTQwMjZkZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjI5OWE2NWU0YTY3ODRlMzdjMmU3MTI2ZGFlZTk2ODFjOWZjMmI1MGE3ZDcyNGEzOGJkNDU2NGQ1ZmZlYjJmOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDA0MTA1MmIxNzk0MzlmMTg5NmUyYjM3NzlkYTY0ODA5OGJlYjRkNmE3OGIxZWMyZGY3NjJjYTIzMWVmMTllZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2M3ZDdiMTc1NWIwNzQ3NjAwYzIzMzAzMDVmOTNmZWJlNjE5MTdhMWEwYWY2YjVmYzFkMjE1YTQ4OWQ5NzQyMCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-18T11:00:27.605Z"
+    "at": "2026-12-20T11:00:22.970Z"
   }
 }
