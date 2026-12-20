@@ -3897,7 +3897,10 @@ html[data-js] [data-road-hero]:not([data-road-ready]) :is(.ck-egg--road, .ck-hea
   gap: 0.5rem;
   align-items: center;
   margin-top: 0.625rem;
-  animation: ck-who-in var(--duration-enter) var(--ease-out) both;
+  /* backwards y no both: una animación de transform que sigue aplicada al acabar hace de esta
+     caja el bloque contenedor de lo fijo de dentro, y la hoja del grupo en el móvil se pegaba a
+     ella en vez de al borde de la pantalla (UX-08). */
+  animation: ck-who-in var(--duration-enter) var(--ease-out) backwards;
 }
 
 .ck-who:has([aria-expanded='true'], .ck-who-lock:hover, .ck-who-lock:focus-within) {

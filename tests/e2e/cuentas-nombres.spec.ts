@@ -218,3 +218,46 @@ test('una checklist en grupo con nombres largos no se sale ni tapa el paso (UX-0
   }
   await owner.context.close()
 })
+
+test('en el móvil, el panel del grupo es una hoja de abajo que se ve entera (UX-08)', async ({
+  playwright,
+  browser,
+}) => {
+  test.setTimeout(90_000)
+  // Con varios personajes el botón va dentro de «Progreso de» (`.ck-who`), que es donde el panel
+  // salía recortado arriba.
+  const { context, page } = await premiumWithLongNames(playwright, browser)
+  await page.setViewportSize(PHONE)
+  await page.goto(`/${seedChecklists.nebuloso.slug}`)
+  const panel = page.locator('.gr-panel')
+
+  /** El panel cabe en la pantalla, pegado abajo, y no tapa el botón que lo abrió. */
+  async function expectSheet(title: string) {
+    await expect(panel).toContainText(title)
+    await settle(page)
+    const box = (await panel.boundingBox())!
+    expect(box.y, `«${title}» empieza dentro de la pantalla`).toBeGreaterThanOrEqual(0)
+    expect(Math.round(box.y + box.height), `«${title}» llega al borde de abajo`).toBe(PHONE.height)
+    await expect(panel.locator('.gr-panel__t')).toBeInViewport({ ratio: 1 })
+  }
+
+  await page.locator('[data-gr-btn]').click()
+  await expectSheet('Hacer esta checklist en grupo')
+  await panel.getByRole('button', { name: 'Crear el grupo' }).click()
+  await expectSheet('Grupo creado')
+  await panel.getByRole('button', { name: 'Listo' }).click()
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+
+  // Con el anuncio fijo de abajo (como lo pone adsScript()), el panel de gestionar el grupo.
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--ads-bottom', '100px')
+  })
+  await page.locator('[data-gr-btn]').click()
+  await expect(panel).toBeVisible()
+  await settle(page)
+  const box = (await panel.boundingBox())!
+  expect(box.y).toBeGreaterThanOrEqual(0)
+  expect(Math.round(box.y + box.height)).toBe(PHONE.height - 100)
+  await context.close()
+})
