@@ -324,6 +324,11 @@ describe('el personaje que recibe lo importado (UX-02)', () => {
     expect(group.getAttribute('aria-label')).toBe('¿En qué personaje lo guardamos?')
     expect(radios().map((radio) => radio.labels?.[0]?.textContent)).toEqual(['Mariana', 'Ana'])
     expect(radios().map((radio) => radio.checked)).toEqual([true, false])
+    // Un nombre largo se corta a las dos líneas: el entero va en su title (UX-13).
+    expect(radios().map((radio) => radio.labels?.[0]?.querySelector('span')?.title)).toEqual([
+      'Mariana',
+      'Ana',
+    ])
     expect(document.querySelector('dialog')!.textContent).not.toContain('Se guarda en tu personaje')
     synced[0]?.stop()
   })

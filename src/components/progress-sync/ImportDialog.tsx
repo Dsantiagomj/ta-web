@@ -167,7 +167,7 @@ export function ImportDialog(props: ImportDialogProps) {
                     checked={picked === target.id}
                     onChange={() => setPicked(target.id)}
                   />
-                  <span>{target.name}</span>
+                  <span title={target.name}>{target.name}</span>
                 </label>
               ))}
             </div>
