@@ -650,8 +650,8 @@ export function resetChecklist(
   if (choice.steps) {
     const route = new Set(m.steps.flatMap((step) => step.quests.map((quest) => String(quest.id))))
     // Borrados, como nunca tocados: los que otra checklist dejó con todo terminado vuelven a
-    // quedar marcados (markFinishedSteps, al final). Solo los marcados dejan marca de borrado.
-    const ids = [...m.index.keys()].filter((id) => next.steps[id] !== undefined)
+    // quedar marcados (markFinishedSteps, al final).
+    const ids = [...m.index.keys()]
     for (const id of ids) delete next.steps[id]
     forget(next, 'steps', ids, now)
     const left = Object.entries(next.quests)

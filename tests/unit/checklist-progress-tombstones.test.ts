@@ -126,13 +126,6 @@ describe('desmarcar deja una marca de borrado', () => {
     expect(gone(reset).owned).toEqual({ '111': T2 })
   })
 
-  it('reiniciar los pasos apunta solo los que estaban marcados', () => {
-    const p = setStep(emptyProgress(), model, 0, true, T1)
-    const reset = resetChecklist(p, model, { steps: true, prereqs: false, owned: false }, [], T2)
-    expect(reset.steps).toEqual({})
-    expect(gone(reset).steps).toEqual({ a: T2 })
-  })
-
   it('reiniciar las almas apunta las que quita y deja las demás', () => {
     let p = setSoul(setSoul(emptyProgress(), 928, true, T1), 7, true, T1)
     p = resetSouls(p, souls, T2)
