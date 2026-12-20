@@ -303,6 +303,12 @@ test('el menú de la cuenta y el selector leen los nombres largos (UX-13, UX-19)
     await expectReadableNames(page, '.ck-who-opt__x b')
     await page.keyboard.press('Escape')
 
+    // El mismo selector en el planificador (UX-16).
+    await page.goto('/planificador')
+    await expect(page.locator('.plan-pick .ck-chip')).toBeVisible()
+    await expectCleanLayout(page, '.plan-pick')
+    await expectReadableNames(page, '.plan-pick .ck-chip__n')
+
     // El menú de la cuenta, con la lista de personajes.
     await page.locator('.acct-btn').click()
     const menu = page.locator('.acct-menu')

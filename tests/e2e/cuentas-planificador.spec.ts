@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
+import { newClient } from './fixtures/cuentas-api'
 import { DEFAULT_CHARACTER, signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
 import { farFromFooter } from './fixtures/kofi'
@@ -281,5 +282,41 @@ test('sin Premium, en el móvil, el candado sale antes que las tarjetas (UX-15)'
   const lockBox = (await lock.boundingBox())!
   const grid = (await page.locator('[data-plan-grid]').boundingBox())!
   expect(lockBox.y + lockBox.height).toBeLessThanOrEqual(grid.y)
+  await context.close()
+})
+
+test('con Premium y dos personajes, se cambia de personaje desde el planificador (UX-16)', async ({
+  playwright,
+  browser,
+}) => {
+  test.setTimeout(90_000)
+  const { context, page, email, cookie } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  const owner = await newClient(playwright, { cookie })
+  const created = await owner.post('/api/personajes', {
+    data: { name: 'Kiwi', server: 'Draconiros', gender: 'm', breedId: 9 },
+  })
+  await owner.dispose()
+  expect(created.status()).toBe(201)
+
+  // El mismo selector que en las checklists, junto a «Tus Dofus».
+  await page.goto(PLANNER)
+  const pick = page.locator('.plan-pick')
+  const chip = pick.locator('.ck-chip')
+  await expect(pick.locator('.ck-who__l')).toHaveText('Progreso de')
+  await expect(chip).toHaveText(DEFAULT_CHARACTER.name)
+  await card(page).click()
+  await expect(card(page)).toHaveAttribute('aria-pressed', 'true')
+
+  // Kiwi no eligió nada: su ruta empieza vacía.
+  await chip.click()
+  await page.getByRole('radio', { name: /Kiwi/ }).click()
+  await expect(chip).toHaveText('Kiwi')
+  await expect(card(page)).toHaveAttribute('aria-pressed', 'false')
+  // Y de vuelta, lo de Lin sigue ahí.
+  await chip.click()
+  await page.getByRole('radio', { name: new RegExp(DEFAULT_CHARACTER.name) }).click()
+  await expect(chip).toHaveText(DEFAULT_CHARACTER.name)
+  await expect(card(page)).toHaveAttribute('aria-pressed', 'true')
   await context.close()
 })
