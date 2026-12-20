@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test'
 import { ORIGIN, freshEmail, mailCount, mailFor } from './fixtures/cuentas-api'
 import { signedInMember } from './fixtures/cuentas-perfil'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
+import { formatDefects, lintLayout } from './layout-lint'
 
 // UX-3, Perfil (S1, S3, S4): la pestaña /cuenta de un miembro, en un navegador contra el
 // servidor de producción con las cuentas encendidas. El miembro y su sesión salen de la API
@@ -220,5 +221,34 @@ test('Apariencia: el modo y el tema se aplican, se guardan y Sistema sigue al di
   await page.emulateMedia({ colorScheme: 'dark' })
   await expect(html).toHaveAttribute('data-mode', 'dark')
   await expect(card.getByRole('radio', { name: 'Sistema' })).toBeChecked()
+  await context.close()
+})
+
+test('a 390 px las filas de acceso dejan el correo y la ayuda enteros (UX-09)', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page } = await signedInMember(playwright, browser)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/cuenta')
+  await expect(page.getByRole('button', { name: 'Cambiar contraseña' })).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+
+  // El correo y la ayuda de la contraseña ocupan el ancho de la fila; los botones van debajo.
+  for (const text of [/@/, /cerramos tus sesiones/]) {
+    const line = page.locator('.mb-line').filter({ hasText: text })
+    const box = await line.evaluate((row) => {
+      const main = row.querySelector('.mb-line__main')!.getBoundingClientRect()
+      const side = row.querySelector('.mb-line__side')!.getBoundingClientRect()
+      return {
+        share: main.width / row.getBoundingClientRect().width,
+        below: side.top >= main.bottom,
+      }
+    })
+    expect(box.share, `${text}: el texto tiene casi toda la fila`).toBeGreaterThan(0.7)
+    expect(box.below, `${text}: los botones van debajo del texto`).toBe(true)
+  }
+  const defects = await lintLayout(page, '.mb-lines')
+  expect(defects, formatDefects(defects)).toEqual([])
   await context.close()
 })
