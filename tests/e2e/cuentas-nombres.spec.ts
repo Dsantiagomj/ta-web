@@ -261,3 +261,55 @@ test('en el móvil, el panel del grupo es una hoja de abajo que se ve entera (UX
   expect(Math.round(box.y + box.height)).toBe(PHONE.height - 100)
   await context.close()
 })
+
+/**
+ * Cada nombre del menú o del selector se lee entero: cabe en dos líneas o lleva el nombre en el
+ * title. Dos nombres que empiezan igual no pueden quedar iguales (UX-13).
+ */
+async function expectReadableNames(page: Page, selector: string) {
+  const names = await page.locator(selector).evaluateAll((nodes) =>
+    nodes.map((el) => {
+      const line = parseFloat(getComputedStyle(el).lineHeight)
+      const lines = Math.round(el.getBoundingClientRect().height / line)
+      const cut = el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1
+      return { text: el.textContent ?? '', title: el.getAttribute('title'), lines, cut }
+    }),
+  )
+  expect(names.length).toBeGreaterThan(0)
+  for (const name of names) {
+    expect(name.lines, `«${name.text}» ocupa más de dos líneas`).toBeLessThanOrEqual(2)
+    if (name.cut) expect(name.title, `«${name.text}» se corta sin title`).toBe(name.text)
+  }
+}
+
+test('el menú de la cuenta y el selector leen los nombres largos (UX-13, UX-19)', async ({
+  playwright,
+  browser,
+}) => {
+  test.setTimeout(120_000)
+  const { context, page } = await premiumWithLongNames(playwright, browser)
+  for (const viewport of [PHONE, DESKTOP]) {
+    await page.setViewportSize(viewport)
+
+    // «Progreso de» en una checklist: el botón con el personaje activo y su lista.
+    await page.goto(`/${seedChecklists.nebuloso.slug}`)
+    const chip = page.locator('.ck-chip')
+    await expect(chip).toContainText(ONE_WORD.slice(0, 6))
+    await expectCleanLayout(page)
+    await expectReadableNames(page, '.ck-chip__n')
+    await chip.click()
+    await expect(page.locator('.ck-who__pop')).toBeVisible()
+    await expectCleanLayout(page, '.ck-who__pop')
+    await expectReadableNames(page, '.ck-who-opt__x b')
+    await page.keyboard.press('Escape')
+
+    // El menú de la cuenta, con la lista de personajes.
+    await page.locator('.acct-btn').click()
+    const menu = page.locator('.acct-menu')
+    await expect(menu.getByRole('radio', { name: new RegExp(WIDE) })).toBeVisible()
+    await expectCleanLayout(page, '.acct-menu')
+    await expectReadableNames(page, '.acct-menu__char, .acct-char__x b')
+    await page.keyboard.press('Escape')
+  }
+  await context.close()
+})
