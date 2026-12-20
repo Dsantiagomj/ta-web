@@ -1,7 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 
+import { newClient } from './fixtures/cuentas-api'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
+import { grantPremium } from './fixtures/cuentas-premium'
 import { formatDefects, lintLayout } from './layout-lint'
+import { seedGuide } from './seed/guides'
 
 // Los nombres más largos que admite una cuenta (UX-19 de docs/research/ui-audit-backlog.md):
 // cuarenta caracteres, de una sola palabra o de varias. Ninguna vista de miembro puede
@@ -14,6 +17,9 @@ const PROFILE_NAME_MAX = 40
 const ONE_WORD = 'Rhea-Xx-La-Destructora-Del-Mundo-Doce-12'
 /** Varias palabras: en una columna estrecha sale una por línea. */
 const MANY_WORDS = 'La Señora de los Cuarenta Caracteres Oro'
+
+/** Cuarenta letras anchas: la palabra más ancha que cabe en el límite. */
+const WIDE = 'W'.repeat(40)
 
 const PHONE = { width: 390, height: 844 }
 const DESKTOP = { width: 1024, height: 800 }
@@ -32,6 +38,21 @@ async function settle(page: Page) {
 
 async function expectCleanLayout(page: Page, scope = 'main') {
   await settle(page)
+  // La página no se desplaza de lado: el lint por zonas no lo ve si lo que desborda es otra.
+  const past = await page.evaluate(() =>
+    [...document.querySelectorAll('body *')]
+      .filter((el) => el.getBoundingClientRect().right > innerWidth + 1)
+      .filter(
+        (el) =>
+          !el.parentElement || el.parentElement.getBoundingClientRect().right <= innerWidth + 1,
+      )
+      .map(
+        (el) =>
+          `${el.tagName.toLowerCase()}.${[...el.classList].join('.')} → ${Math.round(el.getBoundingClientRect().right)}px`,
+      ),
+  )
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  expect(wide, `la página es más ancha que la ventana:\n${past.join('\n')}`).toBeLessThanOrEqual(0)
   const defects = await lintLayout(page, scope)
   expect(defects, formatDefects(defects)).toEqual([])
 }
@@ -79,4 +100,43 @@ test.describe('/cuenta/personaje con un nombre de cuarenta caracteres', () => {
       await context.close()
     })
   }
+})
+
+/**
+ * Un miembro Premium con tres personajes de nombre largo: el activo es ONE_WORD (el primero que
+ * se crea) y los otros dos, WIDE y MANY_WORDS.
+ */
+async function premiumWithLongNames(
+  playwright: Parameters<typeof newClient>[0],
+  browser: Parameters<typeof signedInBrowser>[1],
+) {
+  const session = await signedInBrowser(playwright, browser, {
+    character: { name: ONE_WORD, server: 'Tal Kasha', gender: 'f', breedId: 4 },
+  })
+  await grantPremium(session.email)
+  const owner = await newClient(playwright, { cookie: session.cookie })
+  for (const name of [WIDE, MANY_WORDS]) {
+    const created = await owner.post('/api/personajes', {
+      data: { name, server: 'Draconiros', gender: 'm', breedId: 9 },
+    })
+    if (created.status() !== 201) throw new Error(`No se creó ${name}: ${created.status()}`)
+  }
+  await owner.dispose()
+  return session
+}
+
+test('la guía de una misión, con el equipo de nombres largos, no se ensancha (UX-05)', async ({
+  playwright,
+  browser,
+}) => {
+  test.setTimeout(90_000)
+  const { context, page } = await premiumWithLongNames(playwright, browser)
+  for (const viewport of [PHONE, DESKTOP]) {
+    await page.setViewportSize(viewport)
+    await page.goto(`/${seedGuide.slug}`)
+    const group = page.getByRole('group', { name: 'Tus otros personajes' })
+    await expect(group.getByRole('button', { name: new RegExp(`^${WIDE}:`) })).toBeVisible()
+    await expectCleanLayout(page)
+  }
+  await context.close()
 })

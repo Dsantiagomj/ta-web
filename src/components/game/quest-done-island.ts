@@ -274,6 +274,8 @@ export function startQuestDone(): void {
     }
     const name = document.createElement('span')
     name.textContent = who.name
+    // Un nombre largo se corta con puntos suspensivos; el title lo lleva entero (UX-05).
+    name.title = who.name
     el.append(name)
   }
 
