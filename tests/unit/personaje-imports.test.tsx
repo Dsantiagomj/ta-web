@@ -8,6 +8,9 @@ import { PROGRESS_KEY, emptyProgress } from '@/lib/checklists/progress/store'
 import { GUEST_KEY } from '@/lib/progress-sync/guest'
 import { STATE_KEY } from '@/lib/progress-sync/queue'
 
+const pull = vi.fn(async () => 'ok' as const)
+vi.mock('@/lib/progress-sync/start', () => ({ activeSync: () => ({ pull }) }))
+
 // UX-02 (S4, S5): en /cuenta/personaje, las importaciones de los últimos 30 días con «Deshacer la
 // importación», y el progreso que se apartó en este navegador (guest.ts) para importarlo.
 
@@ -125,6 +128,31 @@ describe('la sección de importaciones', () => {
     expect(button('Deshacer la importación')).toBeUndefined()
   })
 
+  it('deshacer la del personaje de este navegador lo trae entero; la de otro, no', async () => {
+    pull.mockClear()
+    window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: ANA.id }))
+    handler = (call) =>
+      call.method === 'POST'
+        ? json({ restored: 1, kept: 0, now: 9000 })
+        : json({
+            imports: [summary(), summary({ id: 'otro', profile: { id: 'p1', name: 'Mariana' } })],
+          })
+    await mount()
+    const undoButtons = () =>
+      [...host.querySelectorAll('button')].filter(
+        (b) => b.textContent === 'Deshacer la importación',
+      )
+    await click(undoButtons()[0])
+    await click(button('Deshacer'))
+    await settle()
+    expect(pull).toHaveBeenCalledTimes(1)
+    expect(pull).toHaveBeenCalledWith()
+    await click(undoButtons()[0])
+    await click(button('Deshacer'))
+    await settle()
+    expect(pull).toHaveBeenCalledTimes(1)
+  })
+
   it('si ya no se puede deshacer, lo dice', async () => {
     handler = (call) => (call.method === 'POST' ? json({}, 404) : json({ imports: [summary()] }))
     await mount()
@@ -153,7 +181,7 @@ describe('el progreso apartado en este navegador', () => {
     window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'p1' }))
     handler = (call) => {
       if (call.url === '/api/progress/imports' && call.method === 'POST')
-        return json({ id: ID, profile: { id: ANA.id, name: ANA.name } }, 201)
+        return json({ id: ID, profile: ANA.id }, 201)
       if (call.url === '/api/progress') return json({ stored: 1, skipped: 0, now: 9000 })
       return json({ imports: calls.some((c) => c.url === '/api/progress') ? [summary()] : [] })
     }
@@ -186,7 +214,7 @@ describe('el progreso apartado en este navegador', () => {
     window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'p1' }))
     handler = (call) => {
       if (call.url === '/api/progress/imports' && call.method === 'POST')
-        return json({ id: ID, profile: { id: MARIANA.id, name: MARIANA.name } }, 201)
+        return json({ id: ID, profile: MARIANA.id }, 201)
       if (call.url === '/api/progress') return json({ stored: 1, skipped: 0, now: 9000 })
       return json({ imports: [] })
     }

@@ -33,12 +33,9 @@ const quest = (key: string): SyncEntry => ({ kind: 'quest', key, at: 100, value:
 
 describe('startImport', () => {
   it('empieza la importación en el personaje elegido y devuelve el lote', async () => {
-    const api = server(() => json({ id: ID, profile: { id: 'kiwi', name: 'Kiwi' } }, 201))
-    expect(await startImport(api.fetch, 'kiwi')).toEqual({
-      status: 'ok',
-      id: ID,
-      profile: { id: 'kiwi', name: 'Kiwi' },
-    })
+    // El servidor contesta con el id del personaje (progress-http.ts, handleImportsPost).
+    const api = server(() => json({ id: ID, profile: 'kiwi' }, 201))
+    expect(await startImport(api.fetch, 'kiwi')).toEqual({ status: 'ok', id: ID, profile: 'kiwi' })
     expect(api.calls).toEqual([{ url: IMPORTS_URL, method: 'POST', body: { profile: 'kiwi' } }])
   })
 

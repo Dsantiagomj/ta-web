@@ -114,7 +114,7 @@ export function ImportsSection({ profiles }: { profiles: Profile[] }) {
         ? await uploadImport(toEntries(stash), {
             fetcher,
             importId: started.id,
-            profile: started.profile.id,
+            profile: started.profile,
           })
         : started.status
     setBusy(false)
@@ -123,9 +123,10 @@ export function ImportsSection({ profiles }: { profiles: Profile[] }) {
       setNotice({ kind: 'error', text: uploaded === 'session' ? s.session : s.stashFailed })
       return
     }
-    settleGuest(window.localStorage, started.profile.id === boundProfile())
+    settleGuest(window.localStorage, started.profile === boundProfile())
     setSettled(true)
-    setNotice({ kind: 'ok', text: s.stashOk(started.profile.name) })
+    const name = writable.find((profile) => profile.id === started.profile)?.name ?? ''
+    setNotice({ kind: 'ok', text: s.stashOk(name) })
     void refresh()
   }
 

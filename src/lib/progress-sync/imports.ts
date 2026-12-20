@@ -9,7 +9,8 @@ export const IMPORTS_URL = '/api/progress/imports'
 export type ImportProfile = { id: string; name: string }
 
 export type StartResult =
-  | { status: 'ok'; id: string; profile: ImportProfile }
+  /** `profile`: el id del personaje que recibe la importación (el principal si no se pidió otro). */
+  | { status: 'ok'; id: string; profile: string }
   /** La sesión ya no vale. */
   | { status: 'session' }
   /** Ese personaje no guarda sin Premium. */
@@ -48,10 +49,9 @@ export async function startImport(fetcher: FetchLike, profile?: string): Promise
   if (response.status === 401) return { status: 'session' }
   const body = await bodyOf(response)
   if (response.status === 403 && body?.error === 'profile_read_only') return { status: 'read-only' }
-  if (!response.ok || typeof body?.id !== 'string') return { status: 'failed' }
-  const target = body.profile as Partial<ImportProfile> | undefined
-  if (typeof target?.id !== 'string' || typeof target.name !== 'string') return { status: 'failed' }
-  return { status: 'ok', id: body.id, profile: { id: target.id, name: target.name } }
+  if (!response.ok || typeof body?.id !== 'string' || typeof body.profile !== 'string')
+    return { status: 'failed' }
+  return { status: 'ok', id: body.id, profile: body.profile }
 }
 
 export type ImportSummary = {
