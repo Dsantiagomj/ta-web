@@ -457,6 +457,21 @@ describe('deshacer la importación', () => {
     }
   })
 
+  it('borrar el lote mientras se sube con él: la subida no entra (400) y no falla con un 500', async () => {
+    const { headers } = await newMember()
+    const importId = (await begin(headers)).body.id!
+    let pending: Promise<Response> | undefined
+    await payload.db.drizzle.transaction(async (tx) => {
+      // El borrado de `createImport` (caducado o pasado del tope), aún sin confirmar.
+      await tx.delete(memberProgressImport).where(eq(memberProgressImport.id, importId))
+      pending = push(headers, { import: importId, entries: [quest('1', 200)] })
+      await new Promise((resolve) => setTimeout(resolve, 300))
+    })
+    const response = await pending!
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ error: 'invalid_import' })
+  })
+
   it('una marca importada con la hora un poco adelantada se deshace con una hora mayor que la suya', async () => {
     clock = NOW
     const { headers, main } = await newMember()

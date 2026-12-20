@@ -266,7 +266,9 @@ export async function writeEntries(
       .where(eq(memberProfile.id, profileId))
       .for('no key update')
     // Con el perfil bloqueado, deshacer (que lo bloquea primero también) ya terminó o espera:
-    // un lote deshecho aquí (o de otro personaje) no recibe filas (`closed`).
+    // un lote deshecho aquí (o de otro personaje) no recibe filas (`closed`). `key share` hace
+    // esperar a quien borre el lote (caducado o pasado del tope) hasta el final: sus filas nunca
+    // apuntan a un lote ya borrado.
     if (importId) {
       const [batch] = await tx
         .select({ undoneAt: memberProgressImport.undoneAt })
@@ -274,6 +276,7 @@ export async function writeEntries(
         .where(
           and(eq(memberProgressImport.id, importId), eq(memberProgressImport.profileId, profileId)),
         )
+        .for('key share')
       if (!batch || batch.undoneAt !== null) {
         closed = true
         return
