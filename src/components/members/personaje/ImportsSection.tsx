@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { Dialog } from '@/components/members/privacidad/Dialog'
 import { toEntries } from '@/lib/progress-sync/entries'
@@ -25,6 +25,15 @@ type Notice = { kind: 'ok' | 'error'; text: string } | null
 const fetcher: FetchLike = (input, init) => fetch(input, init)
 const dateOf = (iso: string) =>
   new Intl.DateTimeFormat('es', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(iso))
+
+/** El almacenamiento de este navegador, o `null` si está bloqueado (leerlo ya puede lanzar). */
+const localStore = (): Storage | null => {
+  try {
+    return window.localStorage
+  } catch {
+    return null
+  }
+}
 
 /** El personaje de este navegador (el que tiene atado la sincronización), si lo hay. */
 const boundProfile = (): string | undefined => {
@@ -64,6 +73,9 @@ export function ImportsSection({ profiles }: { profiles: Profile[] }) {
   const [busy, setBusy] = useState(false)
   const writable = profiles.filter((profile) => !profile.readOnly)
   const [target, setTarget] = useState(writable[0]?.id)
+  // La importación empezada que no terminó de subir: el reintento sigue en ella, para que lo
+  // subido a medias y el resto queden en una sola «Deshacer» (como al cerrar sesión).
+  const unfinished = useRef<{ id: string; profile: string; target: string } | null>(null)
 
   async function refresh() {
     const listed = await listImports(fetcher)
@@ -105,10 +117,14 @@ export function ImportsSection({ profiles }: { profiles: Profile[] }) {
   }
 
   async function importStash() {
-    const stash = readGuest(window.localStorage)
-    if (!stash || !target) return
+    const storage = localStore()
+    const stash = storage && readGuest(storage)
+    if (!storage || !stash || !target) return
     setBusy(true)
-    const started = await startImport(fetcher, target)
+    const reuse = unfinished.current?.target === target ? unfinished.current : null
+    const started = reuse
+      ? ({ status: 'ok', id: reuse.id, profile: reuse.profile } as const)
+      : await startImport(fetcher, target)
     const uploaded =
       started.status === 'ok'
         ? await uploadImport(toEntries(stash), {
@@ -119,11 +135,21 @@ export function ImportsSection({ profiles }: { profiles: Profile[] }) {
         : started.status
     setBusy(false)
     setPicking(false)
+    // Cerrada (se deshizo o caducó) o terminada, el siguiente intento empieza otra.
+    unfinished.current =
+      started.status === 'ok' && uploaded !== 'ok' && uploaded !== 'closed'
+        ? { id: started.id, profile: started.profile, target }
+        : null
     if (started.status !== 'ok' || uploaded !== 'ok') {
-      setNotice({ kind: 'error', text: uploaded === 'session' ? s.session : s.stashFailed })
+      const name = writable.find((profile) => profile.id === target)?.name ?? ''
+      setNotice({ kind: 'error', text: stashError(uploaded, name) })
       return
     }
-    settleGuest(window.localStorage, started.profile === boundProfile())
+    try {
+      settleGuest(storage, started.profile === boundProfile())
+    } catch {
+      // Ya está en la cuenta: lo que no se pudo olvidar de este navegador no se pierde.
+    }
     setSettled(true)
     const name = writable.find((profile) => profile.id === started.profile)?.name ?? ''
     setNotice({ kind: 'ok', text: s.stashOk(name) })
@@ -268,4 +294,12 @@ export function ImportsSection({ profiles }: { profiles: Profile[] }) {
       </Dialog>
     </section>
   )
+}
+
+/** Por qué no se importó: reintentar solo arregla los fallos de red o del servidor. */
+function stashError(result: string, name: string): string {
+  if (result === 'session') return s.session
+  if (result === 'read-only') return s.stashReadOnly(name)
+  if (result === 'full') return s.stashFull(name)
+  return s.stashFailed
 }
