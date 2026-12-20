@@ -234,6 +234,19 @@ describe('empezar una importación', () => {
     expect(batches.map((batch) => batch.id)).not.toContain(empty)
     clock = NOW
   })
+  it('varias importaciones a la vez de la misma cuenta respetan el tope', async () => {
+    const { id, headers } = await newMember()
+    clock = NOW
+    const started = await Promise.all(
+      Array.from({ length: MAX_IMPORTS_PER_MEMBER + 4 }, () => begin(headers)),
+    )
+    expect(started.every(({ response }) => response.status === 201)).toBe(true)
+    const batches = await payload.db.drizzle
+      .select({ id: memberProgressImport.id })
+      .from(memberProgressImport)
+      .where(eq(memberProgressImport.memberId, id))
+    expect(batches).toHaveLength(MAX_IMPORTS_PER_MEMBER)
+  })
 })
 
 describe('subir con el lote', () => {

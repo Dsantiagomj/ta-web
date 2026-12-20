@@ -34,47 +34,52 @@ export async function createImport(
   profileId: string,
   now: number,
 ): Promise<string> {
-  await db
-    .delete(memberProgressImport)
-    .where(
-      and(
-        eq(memberProgressImport.memberId, memberId),
-        sql`${memberProgressImport.createdAt} < ${cutoff(now)}`,
-      ),
-    )
-  // Los que no cambiaron nada (empezados y nunca subidos: un reintento, una pestaña cerrada)
-  // tampoco cuentan para el tope. Una hora de margen para el que aún se está subiendo.
-  await db
-    .delete(memberProgressImport)
-    .where(
-      and(
-        eq(memberProgressImport.memberId, memberId),
-        sql`${memberProgressImport.createdAt} < ${new Date(now - EMPTY_GRACE_MS)}`,
-        sql`not exists (select 1 from "member_progress_import_row" as "r" where "r"."import_id" = "member_progress_import"."id")`,
-      ),
-    )
-  const [row] = await db
-    .insert(memberProgressImport)
-    .values({ memberId, profileId, createdAt: new Date(now) })
-    .returning({ id: memberProgressImport.id })
-  const id = row!.id
-  // Tope por cuenta (cada lote guarda como mucho una fila por clave del perfil): el nuevo y los
-  // más recientes se quedan; los demás se borran con sus filas y dejan de poder deshacerse.
-  const older = await db
-    .select({ id: memberProgressImport.id })
-    .from(memberProgressImport)
-    .where(and(eq(memberProgressImport.memberId, memberId), ne(memberProgressImport.id, id)))
-    .orderBy(desc(memberProgressImport.createdAt), desc(memberProgressImport.id))
-    .offset(MAX_IMPORTS_PER_MEMBER - 1)
-  if (older.length > 0) {
-    await db.delete(memberProgressImport).where(
-      inArray(
-        memberProgressImport.id,
-        older.map((batch) => batch.id),
-      ),
-    )
-  }
-  return id
+  // Una a la vez por cuenta: dos inicios simultáneos verían el mismo recuento y el tope quedaría
+  // corto o largo. El cerrojo dura lo que la transacción.
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`progress-import:${memberId}`}))`)
+    await tx
+      .delete(memberProgressImport)
+      .where(
+        and(
+          eq(memberProgressImport.memberId, memberId),
+          sql`${memberProgressImport.createdAt} < ${cutoff(now)}`,
+        ),
+      )
+    // Los que no cambiaron nada (empezados y nunca subidos: un reintento, una pestaña cerrada)
+    // tampoco cuentan para el tope. Una hora de margen para el que aún se está subiendo.
+    await tx
+      .delete(memberProgressImport)
+      .where(
+        and(
+          eq(memberProgressImport.memberId, memberId),
+          sql`${memberProgressImport.createdAt} < ${new Date(now - EMPTY_GRACE_MS)}`,
+          sql`not exists (select 1 from "member_progress_import_row" as "r" where "r"."import_id" = "member_progress_import"."id")`,
+        ),
+      )
+    const [row] = await tx
+      .insert(memberProgressImport)
+      .values({ memberId, profileId, createdAt: new Date(now) })
+      .returning({ id: memberProgressImport.id })
+    const id = row!.id
+    // Tope por cuenta (cada lote guarda como mucho una fila por clave del perfil): el nuevo y los
+    // más recientes se quedan; los demás se borran con sus filas y dejan de poder deshacerse.
+    const older = await tx
+      .select({ id: memberProgressImport.id })
+      .from(memberProgressImport)
+      .where(and(eq(memberProgressImport.memberId, memberId), ne(memberProgressImport.id, id)))
+      .orderBy(desc(memberProgressImport.createdAt), desc(memberProgressImport.id))
+      .offset(MAX_IMPORTS_PER_MEMBER - 1)
+    if (older.length > 0) {
+      await tx.delete(memberProgressImport).where(
+        inArray(
+          memberProgressImport.id,
+          older.map((batch) => batch.id),
+        ),
+      )
+    }
+    return id
+  })
 }
 
 /** Si se puede subir con ese lote: es del miembro y de ese personaje, no está deshecho ni caducado. */
