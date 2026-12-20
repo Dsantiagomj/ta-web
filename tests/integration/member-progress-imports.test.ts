@@ -211,17 +211,17 @@ describe('empezar una importación', () => {
     expect((await undo(headers, ids[0]!)).status).toBe(404)
     clock = NOW
   })
-  it('los lotes vacíos de hace más de una hora no cuentan para el tope: se borran antes', async () => {
+  it('los lotes vacíos no cuentan para el tope de los que cambiaron algo', async () => {
     const { id, headers } = await newMember()
     clock = NOW
     const first = (await begin(headers)).body.id!
     await push(headers, { import: first, entries: [quest('100', clock)] })
     clock = NOW + 1000
-    // Empezada y nunca subida (un reintento, una pestaña cerrada): no cambió nada.
+    // Empezada y aún sin subir (sin red, una pestaña cerrada): no cambió nada todavía.
     const empty = (await begin(headers)).body.id!
     const ids: string[] = [first]
     for (let i = 0; i < MAX_IMPORTS_PER_MEMBER - 1; i++) {
-      clock = NOW + 2 * 60 * 60 * 1000 + i * 1000
+      clock = NOW + 2000 + i * 1000
       const importId = (await begin(headers)).body.id!
       await push(headers, { import: importId, entries: [quest(String(i), clock)] })
       ids.push(importId)
@@ -230,10 +230,46 @@ describe('empezar una importación', () => {
       .select({ id: memberProgressImport.id })
       .from(memberProgressImport)
       .where(eq(memberProgressImport.memberId, id))
-    expect(batches.map((batch) => batch.id).sort()).toEqual([...ids].sort())
-    expect(batches.map((batch) => batch.id)).not.toContain(empty)
+    expect(batches.map((batch) => batch.id).sort()).toEqual([...ids, empty].sort())
     clock = NOW
   })
+
+  it('un lote vacío sigue abierto horas después: lo que suba entonces entra en él', async () => {
+    const { id, headers } = await newMember()
+    clock = NOW
+    const late = (await begin(headers)).body.id!
+    clock = NOW + 5 * 60 * 60 * 1000
+    const other = (await begin(headers)).body.id!
+    await push(headers, { import: other, entries: [quest('7', clock)] })
+    const response = await push(headers, { import: late, entries: [quest('100', clock)] })
+    expect(response.status).toBe(200)
+    expect(Object.keys(await snapshot(late))).toEqual(['100'])
+    const batches = await payload.db.drizzle
+      .select({ id: memberProgressImport.id })
+      .from(memberProgressImport)
+      .where(eq(memberProgressImport.memberId, id))
+    expect(batches).toHaveLength(2)
+    clock = NOW
+  })
+
+  it('los lotes vacíos tienen su propio tope: uno más borra el vacío más antiguo', async () => {
+    const { id, headers } = await newMember()
+    clock = NOW
+    const kept = (await begin(headers)).body.id!
+    await push(headers, { import: kept, entries: [quest('100', clock)] })
+    const empties: string[] = []
+    for (let i = 0; i < MAX_IMPORTS_PER_MEMBER + 1; i++) {
+      clock = NOW + (i + 1) * 1000
+      empties.push((await begin(headers)).body.id!)
+    }
+    const batches = await payload.db.drizzle
+      .select({ id: memberProgressImport.id })
+      .from(memberProgressImport)
+      .where(eq(memberProgressImport.memberId, id))
+    expect(batches.map((batch) => batch.id).sort()).toEqual([kept, ...empties.slice(1)].sort())
+    clock = NOW
+  })
+
   it('varias importaciones a la vez de la misma cuenta respetan el tope', async () => {
     const { id, headers } = await newMember()
     clock = NOW
