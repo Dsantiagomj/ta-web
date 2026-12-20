@@ -59,24 +59,23 @@ export function createLayer(stepIds: string[], small: () => boolean): Layer {
       )
     }
     if (strip.parentElement !== host) host.append(strip)
-    strip
-      .querySelector('ul')!
-      .replaceChildren(
-        ...list.map((v) =>
+    strip.querySelector('ul')!.replaceChildren(
+      ...list.map((v) =>
+        h(
+          'li',
+          { class: v.member.you ? 'gr-mate is-me' : 'gr-mate' },
+          face(v.member),
+          // Un nombre largo se corta con puntos suspensivos; el title lo lleva entero (UX-07).
+          h('span', { class: 'gr-mate__n', title: v.member.name }, v.member.name),
+          h('span', { class: 'gr-mate__p' }, s.strip.percent(v.pct)),
           h(
-            'li',
-            { class: v.member.you ? 'gr-mate is-me' : 'gr-mate' },
-            face(v.member),
-            h('span', { class: 'gr-mate__n' }, v.member.name),
-            h('span', { class: 'gr-mate__p' }, s.strip.percent(v.pct)),
-            h(
-              'span',
-              { class: 'sr-only' },
-              `, ${v.next === null ? s.member.finished : s.member.step(v.next)}`,
-            ),
+            'span',
+            { class: 'sr-only' },
+            `, ${v.next === null ? s.member.finished : s.member.step(v.next)}`,
           ),
         ),
-      )
+      ),
+    )
   }
 
   function paintRows(list: MemberView[]) {
@@ -96,6 +95,9 @@ export function createLayer(stepIds: string[], small: () => boolean): Layer {
           class: 'gr-stack',
           'aria-haspopup': 'dialog',
           'aria-expanded': 'false',
+          // Las caras se montan unas sobre otras a propósito: el lint de maquetación no las
+          // cuenta como solapadas.
+          'data-layout-lint-ignore': '',
         })
         row.append(stack)
       }
@@ -122,7 +124,8 @@ export function createLayer(stepIds: string[], small: () => boolean): Layer {
           'li',
           { class: did ? 'gr-pill is-done' : 'gr-pill' },
           face(v.member, 'gr-face', did),
-          v.member.name,
+          // Un nombre largo se corta con puntos suspensivos; el title lo lleva entero (UX-07).
+          h('span', { class: 'gr-pill__n', title: v.member.name }, v.member.name),
           did
             ? h(
                 'span',

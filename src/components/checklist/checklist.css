@@ -662,6 +662,9 @@ html[data-js] .ck-step[data-open] .ck-step__scroll {
 
 .ck-dh__main {
   display: grid;
+  /* La columna no crece con lo de dentro: los nombres de «En el grupo» no empujan el título
+     fuera del panel (UX-07). */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.625rem;
   min-width: 0;
   /* El título mide su letra por este ancho (cqi): el del paso abierto, la hoja o el móvil. */

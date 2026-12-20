@@ -101,7 +101,13 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
     if (group) {
       const shown = group.members.slice(0, MAX_FACES)
       btn.replaceChildren(
-        h('span', { class: 'gr-btn__faces' }, ...shown.map((m) => face(m))),
+        // Las caras se montan unas sobre otras a propósito: el lint de maquetación no las cuenta
+        // como solapadas.
+        h(
+          'span',
+          { class: 'gr-btn__faces', 'data-layout-lint-ignore': '' },
+          ...shown.map((m) => face(m)),
+        ),
         h('span', { class: 'gr-btn__t' }, s.button.group),
         h('span', { class: 'gr-btn__n' }, group.members.length),
       )
