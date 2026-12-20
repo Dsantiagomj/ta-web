@@ -127,6 +127,7 @@ export async function startProgressSync(
     await openImport({
       storage,
       profile,
+      characters: charactersOf((me as { profiles?: unknown } | null)?.profiles),
       findings,
       onSync: (sync) => {
         active = sync

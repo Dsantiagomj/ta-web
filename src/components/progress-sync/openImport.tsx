@@ -7,6 +7,12 @@ import type { ReactNode } from 'react'
 
 import { track } from '@/lib/analytics/track'
 import { posterPct } from '@/lib/checklists/poster-progress'
+import {
+  readCharacters,
+  writeCharacters,
+  type Character,
+} from '@/lib/checklists/progress/character'
+import { startImport } from '@/lib/progress-sync/imports'
 import { markImportOffered } from '@/lib/progress-sync/offer'
 import { readQueue, writeState, type SyncStorage } from '@/lib/progress-sync/queue'
 import {
@@ -26,6 +32,8 @@ import { importStrings as s } from './import-strings'
 export interface OpenImportOptions {
   storage: Storage
   profile?: { id: string; name: string }
+  /** Los personajes de la cuenta (/api/me): los que guardan pueden recibir lo importado (UX-02). */
+  characters?: Character[]
   findings: Findings
   /** El sincronizador en marcha cuando se resuelve: lo guarda quien arrancó todo. */
   onSync: (sync: Sync) => void
@@ -35,12 +43,27 @@ export interface OpenImportOptions {
 
 const TOAST_MS = 4000
 
-export async function openImport({ storage, profile, findings, onSync, show }: OpenImportOptions) {
+export async function openImport({
+  storage,
+  profile,
+  characters,
+  findings,
+  onSync,
+  show,
+}: OpenImportOptions) {
   const rows = groupRows(findings.progress, findings.entries, await loadModels(), posterPct, {
     all: s.all,
     other: s.other,
   })
   const close = () => show(null)
+  // UX-02: el miembro elige a qué personaje va, entre los que guardan; marcado, el principal.
+  const writable = (characters ?? [])
+    .filter((character) => !character.readOnly)
+    .map(({ id, name }) => ({ id, name }))
+  const targets = writable.length > 0 ? writable : profile ? [profile] : []
+  const initial = targets.find((target) => target.id === profile?.id)?.id ?? targets[0]?.id
+  // Reintentar repite lo que falló: empezar la importación o subirla.
+  let retry: () => void = () => undefined
 
   let sync: Sync | undefined
   const syncOf = () => {
@@ -56,12 +79,14 @@ export async function openImport({ storage, profile, findings, onSync, show }: O
       <ImportDialog
         rows={rows}
         legacy={findings.legacy.length > 0}
-        profileName={profile?.name ?? ''}
+        profileName={targets.find((target) => target.id === initial)?.name ?? profile?.name ?? ''}
+        targets={targets}
+        {...(initial && { target: initial })}
         phase={phase}
         ratio={ratio}
-        onConfirm={confirm}
+        onConfirm={(ids, target) => void confirm(ids, target)}
         onSkip={skip}
-        onRetry={upload}
+        onRetry={() => retry()}
         onFinish={close}
       />,
     )
@@ -89,14 +114,39 @@ export async function openImport({ storage, profile, findings, onSync, show }: O
     markImportOffered()
   }
 
-  function confirm(ids: string[]) {
+  async function confirm(ids: string[], target = initial) {
     answer()
     const entries = selectedEntries(rows, ids)
     total = entries.length
     chosen = ids.length
     const leftOut = rows.some((row) => !ids.includes(row.id))
-    beginImport(storage as Storage & SyncStorage, profile?.id, entries, syncOf(), leftOut)
+    render('uploading', 0)
+    // Primero la importación (UX-02): sin ella no se sube nada, para que siempre se pueda deshacer.
+    const started = await startImport((input, init) => fetch(input, init), target)
+    if (started.status !== 'ok') {
+      retry = () => void confirm(ids, target)
+      render(started.status === 'session' ? 'session' : 'failed', 0)
+      return
+    }
+    beginImport(
+      storage as Storage & SyncStorage,
+      started.profile.id,
+      entries,
+      syncOf(),
+      leftOut,
+      started.id,
+    )
+    pickCharacter(started.profile.id)
+    retry = () => void upload()
     void upload()
+  }
+
+  /** El personaje que recibió lo importado pasa a ser el de este navegador en las islas. */
+  function pickCharacter(id: string) {
+    const known = readCharacters(storage)
+    if (known && known.active !== id && known.list.some((character) => character.id === id)) {
+      writeCharacters(storage, { ...known, active: id })
+    }
   }
 
   function skip() {

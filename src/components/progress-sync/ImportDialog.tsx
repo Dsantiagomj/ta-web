@@ -15,10 +15,14 @@ export interface ImportDialogProps {
   /** Si quedan claves antiguas de checklists sin abrir. */
   legacy: boolean
   profileName: string
+  /** Los personajes que pueden recibirlo (UX-02); con más de uno, el miembro elige. */
+  targets?: { id: string; name: string }[]
+  /** El marcado al abrir: el principal. */
+  target?: string
   phase: ImportPhase
   /** Cuánto de lo elegido ha confirmado ya el servidor, de 0 a 1. */
   ratio: number
-  onConfirm: (ids: string[]) => void
+  onConfirm: (ids: string[], target?: string) => void
   onSkip: () => void
   onRetry: () => void
   onFinish: () => void
@@ -91,6 +95,8 @@ export function ImportDialog(props: ImportDialogProps) {
   const { rows, phase } = props
   const dialog = useRef<HTMLDialogElement>(null)
   const [chosen, setChosen] = useState(() => rows.map((row) => row.id))
+  const targets = props.targets ?? []
+  const [picked, setPicked] = useState(() => props.target ?? targets[0]?.id)
 
   // Sincroniza con el <dialog> nativo del navegador: se abre modal al montar y se cierra al salir.
   useEffect(() => {
@@ -147,13 +153,34 @@ export function ImportDialog(props: ImportDialogProps) {
             ))}
           </div>
           {props.legacy && <p>{s.legacy}</p>}
-          <p>{s.saveTo(props.profileName)}</p>
+          {targets.length > 1 ? (
+            <div role="radiogroup" aria-label={s.targets} className="imp__targets">
+              <p className="imp__label" aria-hidden="true">
+                {s.targets}
+              </p>
+              {targets.map((target) => (
+                <label className="imp__target hit-target" key={target.id}>
+                  <input
+                    type="radio"
+                    name="imp-target"
+                    value={target.id}
+                    checked={picked === target.id}
+                    onChange={() => setPicked(target.id)}
+                  />
+                  <span>{target.name}</span>
+                </label>
+              ))}
+            </div>
+          ) : (
+            <p>{s.saveTo(props.profileName)}</p>
+          )}
+          <p>{s.undoHint}</p>
           <p>{s.promise}</p>
           <div className="imp__act">
             <Action ghost onClick={props.onSkip}>
               {s.skip}
             </Action>
-            <Action disabled={chosen.length === 0} onClick={() => props.onConfirm(chosen)}>
+            <Action disabled={chosen.length === 0} onClick={() => props.onConfirm(chosen, picked)}>
               {s.confirm}
             </Action>
           </div>

@@ -7,6 +7,8 @@ export const importStrings = {
   other: 'Otras marcas de este navegador',
   legacy: 'También hay progreso de las checklists antiguas. Se trae al abrir su checklist.',
   saveTo: (name: string) => `Se guarda en tu personaje «${name}».`,
+  targets: '¿En qué personaje lo guardamos?',
+  undoHint: 'Puedes deshacerlo durante 30 días en Cuenta › Personaje.',
   promise: 'No borramos nada de este navegador hasta que tu cuenta confirme que lo ha recibido.',
   skip: 'No importar',
   confirm: 'Importar lo seleccionado',

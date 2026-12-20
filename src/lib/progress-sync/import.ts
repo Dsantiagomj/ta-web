@@ -206,6 +206,7 @@ export function beginImport(
   entries: SyncEntry[],
   sync: Sync,
   leftOut = false,
+  importId?: string,
 ): void {
   // El perfil se apunta al confirmar: lo elegido ya está en la cola y, aunque se cierre la
   // pestaña antes de subirse, la sincronización de la próxima página lo envía.
@@ -217,6 +218,8 @@ export function beginImport(
     ...(profile && { profile, importTarget: profile }),
     ...(capturedAt && { capturedAt }),
     ...(leftOut && { leftOut: true as const }),
+    // UX-02: lo de la cola va a esa importación, que se puede deshacer desde /cuenta/personaje.
+    ...(importId && { importId }),
   })
   enqueue(storage, entries)
   sync.start()

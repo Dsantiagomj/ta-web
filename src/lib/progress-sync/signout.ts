@@ -9,6 +9,7 @@ import { PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
 
 import { toEntries } from './entries'
 import { restoreGuest } from './guest'
+import { startImport } from './imports'
 import {
   LOCK_KEY,
   QUEUE_KEY,
@@ -16,10 +17,12 @@ import {
   enqueue,
   readQueue,
   readState,
+  writeState,
   type SyncStorage,
 } from './queue'
 import { activeSync } from './start'
 import { captureUnsent, createPageSync, type Sync } from './sync'
+import type { FetchLike } from './transport'
 
 /** Lo que elige el miembro cuando queda progreso fuera de su cuenta. */
 export type SignOutChoice = 'import' | 'discard' | 'cancel'
@@ -29,6 +32,8 @@ export interface SignOutDeps {
   sync?: Sync
   /** Pregunta qué hacer con lo que se dejó fuera de la cuenta; sin ella no se borra nada. */
   ask?: () => Promise<SignOutChoice>
+  /** Para empezar la importación de «Importarlo y salir»; sin él, el `fetch` de la página. */
+  fetch?: FetchLike
 }
 
 /** Lo que se borra: el progreso, su cola, su estado, el préstamo de envío y los personajes. */
@@ -59,9 +64,21 @@ export async function beforeSignOut(deps: SignOutDeps = {}): Promise<boolean | '
     if (!deps.ask) return true
     const choice = await deps.ask()
     if (choice === 'cancel') return 'cancelled'
-    // Sin tocar lo marcado de la cola: «importar» apunta todo lo del navegador; el servidor
-    // fusiona por la hora de cada entrada, así que reenviar lo que ya tiene no cambia nada.
-    if (choice === 'import') enqueue(storage, toEntries(readProgress(storage as Storage)))
+    if (choice === 'import') {
+      // UX-02: va en una importación que se puede deshacer desde /cuenta/personaje. Sin poder
+      // empezarla no se envía ni se borra nada; con la sesión caducada se sale sin borrar.
+      // Nada escribe el estado mientras tanto: el sincronizador de la página espera a esto.
+      const state = readState(storage)
+      const fetcher = deps.fetch ?? ((input, init) => fetch(input, init))
+      const started = await startImport(fetcher, state.profile)
+      if (started.status === 'session') return true
+      if (started.status === 'failed') return false
+      // Un personaje que no guarda sin Premium tampoco recibirá el envío: se sale como antes.
+      if (started.status === 'ok') writeState(storage, { ...state, importId: started.id })
+      // Sin tocar lo marcado de la cola: «importar» apunta todo lo del navegador; el servidor
+      // fusiona por la hora de cada entrada, así que reenviar lo que ya tiene no cambia nada.
+      enqueue(storage, toEntries(readProgress(storage as Storage)))
+    }
   }
   const sync = deps.sync ?? activeSync() ?? createPageSync(storage)
 
