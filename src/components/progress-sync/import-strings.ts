@@ -10,6 +10,8 @@ export const importStrings = {
   targets: '¿En qué personaje lo guardamos?',
   undoHint: 'Puedes deshacerlo durante 30 días en Cuenta › Personaje.',
   readOnly: (name: string) => `«${name}» ya no guarda progreso sin Premium. Elige otro personaje.`,
+  readOnlyLast: (name: string) => `«${name}» ya no guarda progreso sin Premium.`,
+  readOnlyText: 'No hemos borrado nada de este navegador; te lo ofreceremos otra vez al entrar.',
   promise: 'No borramos nada de este navegador hasta que tu cuenta confirme que lo ha recibido.',
   skip: 'No importar',
   confirm: 'Importar lo seleccionado',

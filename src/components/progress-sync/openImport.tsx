@@ -138,6 +138,13 @@ export async function openImport({
       render('choose')
       return
     }
+    // El último que queda tampoco guarda: no hay a dónde llevarlo. La oferta sigue en pie.
+    if (started.status === 'read-only') {
+      confirming = false
+      notice = s.readOnlyLast(targets.find((one) => one.id === target)?.name ?? '')
+      render('read-only')
+      return
+    }
     if (started.status !== 'ok') {
       confirming = false
       retry = () => void confirm(ids, target)

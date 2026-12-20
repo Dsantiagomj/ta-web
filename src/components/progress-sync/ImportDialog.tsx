@@ -8,7 +8,7 @@ import type { SignOutChoice } from '@/lib/progress-sync/signout'
 import './import-dialog.css'
 import { importStrings as s } from './import-strings'
 
-export type ImportPhase = 'choose' | 'uploading' | 'done' | 'failed' | 'session'
+export type ImportPhase = 'choose' | 'uploading' | 'done' | 'failed' | 'session' | 'read-only'
 
 export interface ImportDialogProps {
   rows: ImportRow[]
@@ -217,12 +217,19 @@ export function ImportDialog(props: ImportDialogProps) {
           </div>
         </div>
       )}
-      {(phase === 'failed' || phase === 'session') && (
+      {(phase === 'failed' || phase === 'session' || phase === 'read-only') && (
         <div className="imp__step" key="failed" role="alert">
           <h2 className="imp__title" id="imp-title">
             {s.failed}
           </h2>
-          <p>{phase === 'session' ? s.session : s.failedText}</p>
+          {phase === 'read-only' && props.notice && <p>{props.notice}</p>}
+          <p>
+            {phase === 'session'
+              ? s.session
+              : phase === 'read-only'
+                ? s.readOnlyText
+                : s.failedText}
+          </p>
           <div className="imp__act">
             <Action ghost onClick={props.onFinish}>
               {s.next}
