@@ -580,3 +580,54 @@ it.each(['stop', 'profile'])('ignora una descarga anterior al cambio: %s', async
   expect(readProgress(storage)).toEqual(before)
   expect(readQueue(storage)).toEqual([])
 })
+
+describe('la importación que se puede deshacer (UX-02)', () => {
+  const importId = '0f8b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d'
+
+  it('con un lote apuntado, lo envía con `import` y lo olvida cuando la cola se vacía', async () => {
+    window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'kiwi', importId }))
+    const api = okServer()
+    const s = make(api.fetch)
+    await started(s)
+    tick('1203', 100)
+    expect(await s.flush()).toBe('ok')
+    const post = api.calls.find((call) => call.method === 'POST')!
+    expect(post.body).toMatchObject({ profile: 'kiwi', import: importId })
+    expect(readState(window.localStorage)).not.toHaveProperty('importId')
+    expect(readState(window.localStorage).profile).toBe('kiwi')
+  })
+
+  it('un 400 invalid_import no para la sincronización: suelta el lote y envía lo mismo sin él', async () => {
+    window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'kiwi', importId }))
+    const api = server((call) => {
+      if (call.method !== 'POST') return json({ profile: 'kiwi', now: 5_000_000, entries: [] })
+      return 'import' in (call.body ?? {})
+        ? json({ error: 'invalid_import' }, { status: 400 })
+        : json({ stored: call.body?.entries.length ?? 0, skipped: 0, now: 5_000_000 })
+    })
+    const s = make(api.fetch)
+    await started(s)
+    tick('1203', 100)
+    expect(await s.flush()).toBe('ok')
+    const posts = api.calls.filter((call) => call.method === 'POST')
+    expect(posts).toHaveLength(2)
+    expect(posts[1]!.body).not.toHaveProperty('import')
+    expect(posts[1]!.body).toMatchObject({ entries: [{ kind: 'quest', key: '1203' }] })
+    expect(readQueue(window.localStorage)).toEqual([])
+    expect(readState(window.localStorage)).not.toHaveProperty('importId')
+    expect(s.stopped).toBe(false)
+  })
+
+  it('sin lote apuntado, un 400 invalid_import sigue parando como cualquier otro 400', async () => {
+    const api = server((call) =>
+      call.method === 'POST'
+        ? json({ error: 'invalid_import' }, { status: 400 })
+        : json({ profile: 'p', now: 5_000_000, entries: [] }),
+    )
+    const s = make(api.fetch)
+    await started(s)
+    tick('1203', 100)
+    expect(await s.flush()).toBe('stopped')
+    expect(readQueue(window.localStorage)).toHaveLength(1)
+  })
+})

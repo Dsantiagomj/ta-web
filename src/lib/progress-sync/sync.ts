@@ -178,11 +178,19 @@ export function createSync(deps: SyncDeps): Sync {
   /** Envía un trozo; si el servidor rechaza alguna entrada, parte el trozo hasta soltar la que falla. */
   async function send(chunk: SyncEntry[], keepalive: boolean): Promise<FlushResult> {
     // El personaje atado en el momento de enviar: cambiar de personaje vacía antes la cola.
+    const state = readState(storage)
     const result = await pushEntries(chunk, deps.fetch, {
       keepalive,
-      profile: readState(storage).profile,
+      profile: state.profile,
+      ...(state.importId && { importId: state.importId }),
     })
     switch (result.status) {
+      case 'import-closed': {
+        // La importación se deshizo o caducó (UX-02): lo de la cola se guarda igual, sin ella.
+        const { importId: _closed, ...rest } = readState(storage)
+        writeState(storage, rest)
+        return send(chunk, keepalive)
+      }
       case 'ok':
         dequeue(storage, chunk)
         failures = 0
@@ -247,6 +255,13 @@ export function createSync(deps: SyncDeps): Sync {
       for (const chunk of chunkEntries(queued)) {
         const outcome = await send(chunk, options.keepalive === true)
         if (outcome !== 'ok') return outcome
+      }
+      // Si este envío vació la cola, la importación ya subió todo: lo que se marque después no va
+      // en ella. Con la cola ya vacía no hay nada suyo enviado todavía y se queda.
+      const state = readState(storage)
+      if (state.importId && queued.length > 0 && readQueue(storage).length === 0) {
+        const { importId: _done, ...rest } = state
+        writeState(storage, rest)
       }
       return 'ok'
     })

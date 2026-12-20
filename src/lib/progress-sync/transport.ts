@@ -33,6 +33,11 @@ export type PushResult =
    * una pestaña que no se enteró del cambio.
    */
   | { status: 'read-only' }
+  /**
+   * El envío iba a una importación (`importId`) que ya no está abierta (400 `invalid_import`,
+   * UX-02): se deshizo, caducó o es de otro personaje. Lo enviado no se guardó; sin el lote sí.
+   */
+  | { status: 'import-closed' }
   /** Algo que no se arregla reintentando (403 de Origin, 404 de cuentas apagadas o de perfil). */
   | { status: 'stop' }
 
@@ -53,12 +58,13 @@ function progressUrl(profile: string | undefined, since?: number): string {
 
 /**
  * Sin `profile`, el servidor usa el personaje principal (lo crea si hace falta); con él, ese
- * personaje del miembro (PREM-1).
+ * personaje del miembro (PREM-1). Con `importId`, lo que cambie queda en esa importación y se
+ * puede deshacer (UX-02).
  */
 export async function pushEntries(
   entries: SyncEntry[],
   fetcher: FetchLike,
-  options: { keepalive?: boolean; profile?: string } = {},
+  options: { keepalive?: boolean; profile?: string; importId?: string } = {},
 ): Promise<PushResult> {
   let response: Response
   try {
@@ -66,7 +72,11 @@ export async function pushEntries(
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(options.profile ? { profile: options.profile, entries } : { entries }),
+      body: JSON.stringify({
+        ...(options.profile && { profile: options.profile }),
+        ...(options.importId && { import: options.importId }),
+        entries,
+      }),
       cache: 'no-store',
       ...(options.keepalive && { keepalive: true }),
     })
@@ -95,7 +105,9 @@ export async function pushEntries(
   if (response.status === 400) {
     // Solo un 400 que dice qué entradas fallan deja soltar algo; cualquier otro (cuerpo, perfil,
     // un intermediario) para la sincronización con la cola intacta.
-    const indexes = await rejectedIndexes(response, entries.length)
+    const body = await jsonBody(response)
+    if (options.importId && body?.error === 'invalid_import') return { status: 'import-closed' }
+    const indexes = rejectedIndexes(body, entries.length)
     return indexes ? { status: 'rejected', indexes } : { status: 'stop' }
   }
   if (response.status >= 500 || response.status === 408) return { status: 'retry' }
@@ -111,6 +123,7 @@ export type PullResult =
       | { status: 'too-large' }
       | { status: 'profile-full' }
       | { status: 'read-only' }
+      | { status: 'import-closed' }
     >
 
 /** Lo del servidor de ese personaje (sin él, el principal): todo, o solo lo posterior a `since` (ms). */
@@ -153,16 +166,26 @@ async function errorCode(response: Response): Promise<unknown> {
   }
 }
 
-/** Las posiciones que un 400 `invalid_entries` señala, si son válidas para este envío. */
-async function rejectedIndexes(response: Response, sent: number): Promise<number[] | null> {
+/** El cuerpo JSON de una respuesta, si lo trae y es un objeto. */
+async function jsonBody(
+  response: Response,
+): Promise<{ error?: unknown; indexes?: unknown } | null> {
   try {
-    const body = (await response.json()) as { error?: unknown; indexes?: unknown }
-    if (body.error !== 'invalid_entries' || !Array.isArray(body.indexes)) return null
-    const indexes = body.indexes.filter(
-      (index): index is number => Number.isInteger(index) && index >= 0 && index < sent,
-    )
-    return indexes.length > 0 ? indexes : null
+    const body: unknown = await response.json()
+    return typeof body === 'object' && body !== null ? body : null
   } catch {
     return null
   }
+}
+
+/** Las posiciones que un 400 `invalid_entries` señala, si son válidas para este envío. */
+function rejectedIndexes(
+  body: { error?: unknown; indexes?: unknown } | null,
+  sent: number,
+): number[] | null {
+  if (body?.error !== 'invalid_entries' || !Array.isArray(body.indexes)) return null
+  const indexes = body.indexes.filter(
+    (index): index is number => Number.isInteger(index) && index >= 0 && index < sent,
+  )
+  return indexes.length > 0 ? indexes : null
 }
