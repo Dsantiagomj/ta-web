@@ -114,7 +114,11 @@ export async function openImport({
     markImportOffered()
   }
 
+  // Un segundo clic antes de que el diálogo pase a «subiendo» no empieza otra importación.
+  let confirming = false
   async function confirm(ids: string[], target = initial) {
+    if (confirming) return
+    confirming = true
     answer()
     const entries = selectedEntries(rows, ids)
     total = entries.length
@@ -124,19 +128,20 @@ export async function openImport({
     // Primero la importación (UX-02): sin ella no se sube nada, para que siempre se pueda deshacer.
     const started = await startImport((input, init) => fetch(input, init), target)
     if (started.status !== 'ok') {
+      confirming = false
       retry = () => void confirm(ids, target)
       render(started.status === 'session' ? 'session' : 'failed', 0)
       return
     }
     beginImport(
       storage as Storage & SyncStorage,
-      started.profile.id,
+      started.profile,
       entries,
       syncOf(),
       leftOut,
       started.id,
     )
-    pickCharacter(started.profile.id)
+    pickCharacter(started.profile)
     retry = () => void upload()
     void upload()
   }

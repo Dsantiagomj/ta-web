@@ -53,12 +53,9 @@ const answer: Handler = (url, init) => {
   if (url.startsWith('/api/checklists')) return new Response(JSON.stringify(MODELS))
   if (url === IMPORTS) {
     const { profile = 'perfil-1' } = JSON.parse(String(init?.body ?? '{}')) as { profile?: string }
-    return new Response(
-      JSON.stringify({ id: IMPORT_ID, profile: { id: profile, name: profile } }),
-      {
-        status: 201,
-      },
-    )
+    return new Response(JSON.stringify({ id: IMPORT_ID, profile }), {
+      status: 201,
+    })
   }
   return new Response(JSON.stringify({ stored: 1, skipped: 0, now: 5, entries: [] }))
 }
@@ -355,6 +352,18 @@ describe('el personaje que recibe lo importado (UX-02)', () => {
     ).toMatchObject({ active: 'p2' })
     expect(document.querySelector('dialog')!.textContent).toContain('Listo')
     synced[0]!.stop()
+  })
+
+  it('dos clics seguidos en «Importar lo seleccionado» empiezan una sola importación', async () => {
+    const synced = await open()
+    const confirm = button('Importar lo seleccionado')
+    await act(async () => {
+      confirm.click()
+      confirm.click()
+    })
+    await settle()
+    expect(begun()).toHaveLength(1)
+    synced[0]?.stop()
   })
 
   it('si no se puede empezar la importación, no sube ni apunta nada y deja reintentar', async () => {

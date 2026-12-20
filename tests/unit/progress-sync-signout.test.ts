@@ -168,7 +168,7 @@ describe('antes de cerrar sesión', () => {
     const server = () =>
       vi.fn(async (url: string, _init?: RequestInit) =>
         url === '/api/progress/imports'
-          ? new Response(JSON.stringify({ id: ID, profile: { id: 'p', name: 'Mariana' } }), {
+          ? new Response(JSON.stringify({ id: ID, profile: 'p' }), {
               status: 201,
             })
           : new Response(JSON.stringify({ stored: 1, skipped: 0, now: 5 })),

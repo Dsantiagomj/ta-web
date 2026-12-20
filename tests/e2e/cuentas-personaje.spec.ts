@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { ORIGIN, newClient } from './fixtures/cuentas-api'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
+import { grantPremium } from './fixtures/cuentas-premium'
 
 // El personaje (PROG-9, S1-S5): uno por miembro, con nombre, servidor, sexo y clase, que se
 // edita en /cuenta/personaje con un solo formulario y se crea la primera vez en
@@ -128,6 +129,59 @@ test.describe('/cuenta/personaje', () => {
     await page.getByRole('button', { name: 'Editar personaje' }).click()
     await expect(page.getByLabel('Nombre del personaje')).toBeVisible()
     expect((await scan(page)).violations).toEqual([])
+    await context.close()
+  })
+
+  test('el diálogo del primer inicio de sesión importa al personaje elegido (UX-02)', async ({
+    playwright,
+    browser,
+  }) => {
+    const { context, page, cookie, email } = await signedInBrowser(playwright, browser)
+    await grantPremium(email)
+    const client = await newClient(playwright, { cookie })
+    const second = await client.post('/api/personajes', {
+      data: { name: 'Ana Lucía de los Montes Azules', server: 'Dakal', gender: 'f', breedId: 9 },
+    })
+    expect(second.status()).toBe(201)
+    const { profile } = (await second.json()) as { profile: { id: string } }
+    // Progreso de antes de entrar en este navegador.
+    await context.addInitScript(() => {
+      if (!window.localStorage.getItem('ta-web:progress-sync'))
+        window.localStorage.setItem(
+          'ta-web:progress',
+          JSON.stringify({ v: 1, quests: { '1203': { o: 'done', at: 1_700_000_000_000 } } }),
+        )
+    })
+
+    await page.goto('/guias-dofus')
+    const dialog = page.getByRole('dialog', { name: 'Traer tu progreso de este navegador' })
+    const targets = dialog.getByRole('radiogroup', { name: '¿En qué personaje lo guardamos?' })
+    await expect(targets.getByRole('radio', { name: 'Lin' })).toBeChecked()
+    await expect(dialog).toContainText('Puedes deshacerlo durante 30 días en Cuenta › Personaje.')
+    await targets.locator('label', { hasText: 'Ana Lucía de los Montes Azules' }).click()
+    await dialog.getByRole('button', { name: 'Importar lo seleccionado' }).click()
+    // El título del diálogo (su nombre) cambia con cada paso.
+    const done = page.getByRole('dialog', { name: 'Listo, tu progreso está en tu cuenta' })
+    await done.getByRole('button', { name: 'Seguir' }).click()
+
+    const listed = (await (await client.get('/api/progress/imports')).json()) as {
+      imports: { profile: { id: string } }[]
+    }
+    expect(listed.imports).toEqual([
+      expect.objectContaining({ profile: expect.objectContaining({ id: profile.id }) }),
+    ])
+    const rows = (await (await client.get(`/api/progress?profile=${profile.id}`)).json()) as {
+      entries: { key: string }[]
+    }
+    expect(rows.entries.map((entry) => entry.key)).toEqual(['1203'])
+
+    await page.goto('/cuenta/personaje')
+    await expect(
+      page
+        .getByRole('region', { name: 'Importaciones' })
+        .getByText('En «Ana Lucía de los Montes Azules»'),
+    ).toBeVisible()
+    await client.dispose()
     await context.close()
   })
 
