@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { POSTER_PROGRESS_TAGS, posterProgressResponse } from '@/endpoints/checklist-poster-progress'
 import type { ChecklistEntry } from '@/lib/checklists/list'
-import { withEggs, type PosterProgressModel } from '@/lib/checklists/poster-progress'
+import { withCardData, type PosterProgressModel } from '@/lib/checklists/poster-progress'
 import { POSTER_PROGRESS_URL } from '@/lib/checklists/poster-progress-url'
 import { dataTag } from '@/lib/site/doc-tag'
 
@@ -37,7 +37,7 @@ describe('posterProgressResponse', () => {
   })
 })
 
-describe('withEggs', () => {
+describe('withCardData', () => {
   const egg = (src: string) => ({ src, width: 128, height: 128 })
   const entry = (slug: string, extra: Partial<ChecklistEntry> = {}): ChecklistEntry => ({
     name: slug,
@@ -58,7 +58,7 @@ describe('withEggs', () => {
   })
 
   it('cada modelo lleva el huevo de su checklist; la del rush, el primero de su corona', () => {
-    const out = withEggs(
+    const out = withCardData(
       [steps('nebuloso'), steps('rush'), steps('sin-huevo'), ...models],
       [
         entry('nebuloso', { egg: egg('/n.webp') }),
@@ -73,5 +73,16 @@ describe('withEggs', () => {
       ['lista-ocre', undefined],
     ])
     expect('egg' in out[2]!).toBe(false)
+  })
+
+  it('cada modelo lleva el nombre de su checklist, el del menú (UX-14)', () => {
+    const out = withCardData(
+      [steps('checklist-nebuloso'), ...models],
+      [entry('checklist-nebuloso', { name: 'Dofus Nebuloso' })],
+    )
+    expect(out.map((model) => [model.slug, model.name])).toEqual([
+      ['checklist-nebuloso', 'Dofus Nebuloso'],
+      ['lista-ocre', undefined],
+    ])
   })
 })

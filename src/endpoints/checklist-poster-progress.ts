@@ -8,7 +8,7 @@ import {
 } from '../lib/checklists/cache'
 import { checklistEntries } from '../lib/checklists/list'
 import { readPosterModels } from '../lib/checklists/poster-models'
-import { withEggs, type PosterProgressModel } from '../lib/checklists/poster-progress'
+import { withCardData, type PosterProgressModel } from '../lib/checklists/poster-progress'
 import { POSTER_PROGRESS_PATH } from '../lib/checklists/poster-progress-url'
 import { readChecklists } from '../lib/checklists/queries'
 import { dataTag } from '../lib/site/doc-tag'
@@ -41,10 +41,11 @@ const readModels = (req: PayloadRequest) =>
         (doc) => doc.state === 'published',
       )
       const models = await readPosterModels(published.map((doc) => doc.slug))
-      // El huevo de cada una va para el diálogo de importar, que no tiene los carteles.
-      return withEggs(models, checklistEntries(published))
+      // El nombre y el huevo de cada una van para el diálogo de importar, que no tiene los
+      // carteles. La clave cambió con el nombre (UX-14): lo guardado antes no lo tenía.
+      return withCardData(models, checklistEntries(published))
     },
-    ['checklist-poster-models'],
+    ['checklist-poster-models-2'],
     { tags: POSTER_PROGRESS_TAGS, revalidate: CHECKLISTS_REVALIDATE },
   )()
 

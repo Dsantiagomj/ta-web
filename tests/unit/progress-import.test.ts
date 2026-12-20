@@ -155,6 +155,19 @@ describe('las filas del diálogo', () => {
     ])
   })
 
+  it('cada fila lleva el nombre de su checklist; sin él, el del slug (UX-14)', async () => {
+    const all = await entries()
+    const named = models.map((model) =>
+      model.slug === 'nebuloso' ? { ...model, name: 'Dofus Nebuloso' } : model,
+    )
+    const rows = groupRows(tickets(), all, named, () => 50, { all: 'Todo', other: 'Otras' })
+    expect(rows.map((r) => [r.id, r.label])).toEqual([
+      ['ocre', 'Ocre'],
+      ['nebuloso', 'Dofus Nebuloso'],
+      ['otras', 'Otras'],
+    ])
+  })
+
   it('cada fila lleva el huevo de su Dofus si la checklist tiene uno', async () => {
     const all = await entries()
     const rows = groupRows(tickets(), all, models, () => 50, { all: 'Todo', other: 'Otras' })
