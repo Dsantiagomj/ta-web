@@ -19,6 +19,8 @@ export interface ImportDialogProps {
   targets?: { id: string; name: string }[]
   /** El marcado al abrir: el principal. */
   target?: string
+  /** Un aviso sobre la elección, como un personaje que dejó de guardar. */
+  notice?: string
   phase: ImportPhase
   /** Cuánto de lo elegido ha confirmado ya el servidor, de 0 a 1. */
   ratio: number
@@ -96,7 +98,11 @@ export function ImportDialog(props: ImportDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [chosen, setChosen] = useState(() => rows.map((row) => row.id))
   const targets = props.targets ?? []
-  const [picked, setPicked] = useState(() => props.target ?? targets[0]?.id)
+  const [chosenTarget, setPicked] = useState(() => props.target ?? targets[0]?.id)
+  // Si el elegido sale de la lista (dejó de guardar), vuelve el que marque quien abre.
+  const picked = targets.some((target) => target.id === chosenTarget)
+    ? chosenTarget
+    : (props.target ?? targets[0]?.id)
 
   // Sincroniza con el <dialog> nativo del navegador: se abre modal al montar y se cierra al salir.
   useEffect(() => {
@@ -153,6 +159,7 @@ export function ImportDialog(props: ImportDialogProps) {
             ))}
           </div>
           {props.legacy && <p>{s.legacy}</p>}
+          {props.notice && <p role="status">{props.notice}</p>}
           {targets.length > 1 ? (
             <div role="radiogroup" aria-label={s.targets} className="imp__targets">
               <p className="imp__label" aria-hidden="true">

@@ -9,6 +9,7 @@ export const importStrings = {
   saveTo: (name: string) => `Se guarda en tu personaje «${name}».`,
   targets: '¿En qué personaje lo guardamos?',
   undoHint: 'Puedes deshacerlo durante 30 días en Cuenta › Personaje.',
+  readOnly: (name: string) => `«${name}» ya no guarda progreso sin Premium. Elige otro personaje.`,
   promise: 'No borramos nada de este navegador hasta que tu cuenta confirme que lo ha recibido.',
   skip: 'No importar',
   confirm: 'Importar lo seleccionado',
