@@ -427,8 +427,9 @@ export function startTeam(): () => void {
         button.type = 'button'
         button.setAttribute('aria-pressed', String(on))
         button.setAttribute('aria-label', s.toggleLabel(c.name, on))
-        const name = document.createElement('span')
-        name.textContent = c.name
+        // Un nombre largo se corta con puntos suspensivos; el title lo lleva entero (UX-05).
+        const name = make('span', 'tm-pj__n', c.name)
+        name.title = c.name
         const check = make('span', 'tm-pj__ck')
         check.innerHTML = CHECK
         button.append(face(c), name, check)
