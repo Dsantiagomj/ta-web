@@ -227,10 +227,7 @@ test('con cuenta gratis, las tarjetas sin pulsar, el candado y sin datos', async
   const { context, page } = await signedInBrowser(playwright, browser)
   await page.goto(`${PLANNER}?dofus=${OCRE.slug}`)
   await expect(page.getByText(LOCK)).toBeVisible()
-  await expect(route(page).getByRole('link', { name: 'Ver Premium' })).toHaveAttribute(
-    'href',
-    '/premium',
-  )
+  await expect(page.getByRole('link', { name: 'Ver Premium' })).toHaveAttribute('href', '/premium')
   // Las tarjetas están, pero inertes: sin elegir y sin la cuenta de lo que falta.
   await expect(page.locator('[data-plan-grid]')).toHaveAttribute('inert', '')
   await expect(card(page)).toHaveAttribute('aria-pressed', 'false')
@@ -268,4 +265,21 @@ test('el Ko-fi flotante no sale: tapaba los controles de la derecha (UX-10)', as
   await expect(page.locator('.kofi-dock')).toHaveCount(1)
   await farFromFooter(page)
   await expect(page.locator('.kofi-fab')).toBeHidden()
+})
+
+test('sin Premium, en el móvil, el candado sale antes que las tarjetas (UX-15)', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page } = await signedInBrowser(playwright, browser)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(PLANNER)
+  // Las tarjetas parecen elegibles y no lo son: lo que explica por qué se ve sin desplazarse,
+  // y antes de ellas.
+  const lock = page.getByText(LOCK)
+  await expect(lock).toBeInViewport({ ratio: 1 })
+  const lockBox = (await lock.boundingBox())!
+  const grid = (await page.locator('[data-plan-grid]').boundingBox())!
+  expect(lockBox.y + lockBox.height).toBeLessThanOrEqual(grid.y)
+  await context.close()
 })

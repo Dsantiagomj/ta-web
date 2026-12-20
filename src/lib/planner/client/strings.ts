@@ -16,7 +16,6 @@ export const plannerStrings = {
     /** «Progreso de <personaje>»: el nombre va en negrita, aparte. */
     whoPrefix: 'Progreso de ',
     hint: 'Pulsa un Dofus para añadirlo a la ruta o quitarlo.',
-    hintLocked: 'Los que eliges aparecen en tu ruta.',
     left: (left: number, rows: number) => `Te faltan ${left} de ${rows}`,
     complete: 'Completo',
   },

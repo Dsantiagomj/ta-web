@@ -54,7 +54,7 @@ The columns follow [`backlog.md`](backlog.md): Size S, M or L; priority P0 to P3
 
 | ID | Item | What and why | Size | Pri | Risk | Status |
 |---|---|---|---|---|---|---|
-| UX-15 | For a free member, the planner looks usable but does nothing | `/planificador` shows the Dofus cards with selection circles. A tap does nothing (the cards are inert), and the `PremiumLock` that explains why is below the fold at 390 px. Fix: a tap opens the lock or scrolls to it, or the lock line goes above the cards. | S | P2 | none | Not started |
+| UX-15 | For a free member, the planner looks usable but does nothing | `/planificador` shows the Dofus cards with selection circles. A tap does nothing (the cards are inert), and the `PremiumLock` that explains why is below the fold at 390 px. Fix: a tap opens the lock or scrolls to it, or the lock line goes above the cards. | S | P2 | none | Done (PR pending) |
 | UX-16 | The planner cannot change characters | «Progreso de {name}» is plain text (`p.plan-who`). Checklists have a selector there; in the planner, changing characters means going through the account menu. Use the same selector as checklists. | S | P3 | none | Not started |
 
 ## 5. Ads
