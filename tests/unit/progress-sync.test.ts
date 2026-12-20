@@ -597,6 +597,30 @@ describe('la importación que se puede deshacer (UX-02)', () => {
     expect(readState(window.localStorage).profile).toBe('kiwi')
   })
 
+  it('con la cola vacía, un envío no olvida el lote: todavía no subió nada suyo', async () => {
+    window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'kiwi', importId }))
+    const s = make(okServer().fetch)
+    await started(s)
+    expect(await s.flush()).toBe('ok')
+    expect(readState(window.localStorage).importId).toBe(importId)
+  })
+
+  it('si el envío falla a medias, el lote sigue apuntado para el reintento', async () => {
+    window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'kiwi', importId }))
+    const api = server((call) =>
+      call.method === 'POST'
+        ? new Response(null, { status: 500 })
+        : json({ profile: 'kiwi', now: 5_000_000, entries: [] }),
+    )
+    const s = make(api.fetch)
+    await started(s)
+    tick('1203', 100)
+    expect(await s.flush()).not.toBe('ok')
+    expect(readQueue(window.localStorage)).not.toEqual([])
+    expect(readState(window.localStorage).importId).toBe(importId)
+    s.stop()
+  })
+
   it('un 400 invalid_import no para la sincronización: suelta el lote y envía lo mismo sin él', async () => {
     window.localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'kiwi', importId }))
     const api = server((call) => {

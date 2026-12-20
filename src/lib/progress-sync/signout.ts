@@ -67,14 +67,15 @@ export async function beforeSignOut(deps: SignOutDeps = {}): Promise<boolean | '
     if (choice === 'import') {
       // UX-02: va en una importación que se puede deshacer desde /cuenta/personaje. Sin poder
       // empezarla no se envía ni se borra nada; con la sesión caducada se sale sin borrar.
-      // Nada escribe el estado mientras tanto: el sincronizador de la página espera a esto.
-      const state = readState(storage)
       const fetcher = deps.fetch ?? ((input, init) => fetch(input, init))
-      const started = await startImport(fetcher, state.profile)
+      const started = await startImport(fetcher, readState(storage).profile)
       if (started.status === 'session') return true
       if (started.status === 'failed') return false
       // Un personaje que no guarda sin Premium tampoco recibirá el envío: se sale como antes.
-      if (started.status === 'ok') writeState(storage, { ...state, importId: started.id })
+      // El estado se lee otra vez: otra pestaña pudo escribirlo mientras se esperaba al servidor.
+      if (started.status === 'ok') {
+        writeState(storage, { ...readState(storage), importId: started.id })
+      }
       // Sin tocar lo marcado de la cola: «importar» apunta todo lo del navegador; el servidor
       // fusiona por la hora de cada entrada, así que reenviar lo que ya tiene no cambia nada.
       enqueue(storage, toEntries(readProgress(storage as Storage)))

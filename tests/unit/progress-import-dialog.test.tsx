@@ -377,12 +377,15 @@ describe('el personaje que recibe lo importado (UX-02)', () => {
     expect(window.localStorage.getItem(QUEUE_KEY)).toBeNull()
     // El estado sigue como lo dejó start.ts (`pending`): nada atado todavía.
     expect(window.localStorage.getItem(STATE_KEY)).toBeNull()
+    // Sin nada apuntado la oferta sigue en pie: si se cierra la pestaña, vuelve al entrar.
+    expect(offers()).toEqual([])
 
     handler = answer
     await act(async () => button('Intentarlo otra vez').click())
     await settle()
     expect(begun()).toHaveLength(2)
     expect(document.querySelector('dialog')!.textContent).toContain('Listo')
+    expect(offers()).toHaveLength(1)
   })
 
   it('con la sesión caducada al empezar, lo dice', async () => {
