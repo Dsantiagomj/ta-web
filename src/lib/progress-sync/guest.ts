@@ -77,10 +77,12 @@ export function readGuest(storage: SyncStorage): Progress | null {
  */
 export function settleGuest(storage: SyncStorage, intoLocal: boolean): void {
   const stash = readGuest(storage)
-  if (stash && intoLocal) writeProgress(storage, mergeProgress(readProgress(storage), stash))
+  // Primero se olvida: con el almacenamiento lleno, lo apartado deja el sitio que necesita la
+  // mezcla. Si aun así no cabe, ya está en la cuenta y llega con la próxima traída completa.
   try {
     storage.removeItem(GUEST_KEY)
   } catch {
     // Sin localStorage no queda nada apartado que olvidar.
   }
+  if (stash && intoLocal) writeProgress(storage, mergeProgress(readProgress(storage), stash))
 }
