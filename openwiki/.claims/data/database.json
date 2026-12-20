@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f3b7a58ce0b3b91b05c393bbdd7cf26425c8e2a77cec5e442286cff6c0921f81",
+  "pageVersion": "sha256:6953be636529aed8c2448558e413d8c458e611966e99d230760df6b9964ed923",
   "claims": [
     {
       "id": "claim_c4d0210fcc834f69a874cfcee7b4d598",
@@ -80,11 +80,11 @@
     },
     {
       "id": "claim_08141421a97143cc8073d709e4bf1805",
-      "statement": "There are seventy-four migrations today, from 20261103_030359_initial to 20261217_221948_guide_alerts, including those for quest stages, checklists, subareas, dungeons, panel roles, standalone pages, Torre's corrections, structured guide rewards, slug redirects, the game data refresh log, the site copy globals, the navigation global, the class and dungeon pages, the zone backgrounds, the content date, the table block, the achievement objectives, the checklist step sections, the achievement page paths, the checklist segment guide link, the optional media alt, the home notice, the member account tables, the member avatar, the beta testers, the comments, the comment moderators, the member devices, the member blocks, the ads global, the closed sessions, the step notes, the saved guides and the guide alerts, registered in src/migrations/index.ts.",
+      "statement": "There are seventy-five migrations today, from 20261103_030359_initial to 20261219_180922_member_groups, including those for quest stages, checklists, subareas, dungeons, panel roles, standalone pages, Torre's corrections, structured guide rewards, slug redirects, the game data refresh log, the site copy globals, the navigation global, the class and dungeon pages, the zone backgrounds, the content date, the table block, the achievement objectives, the checklist step sections, the achievement page paths, the checklist segment guide link, the optional media alt, the home notice, the member account tables, the member avatar, the beta testers, the comments, the comment moderators, the member devices, the member blocks, the ads global, the closed sessions, the step notes, the saved guides, the guide alerts and the member groups, registered in src/migrations/index.ts.",
       "evidence": [
         {
-          "resource": "repo://src/migrations/index.ts#L1-L447",
-          "version": "repo-lines-v1:sha256:3417c0b65385c6eb1dc72beb5a39e091f74c64a52e95e88851005ae36be6306d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/migrations/index.ts#L1-L453",
+          "version": "repo-lines-v1:sha256:1ab563ccd36c52d4d6262e17b811f5712645a92ff915d7859c67c64c21ab804d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -151,8 +151,8 @@
       "statement": "tests/integration/migrations.test.ts runs pnpm payload migrate:down, which reverts the last batch (every migration in the test database, newest first), and then pnpm payload migrate against the integration database with DATABASE_CONNECTION=direct, asserting the output names the latest migration in src/migrations/index.ts.",
       "evidence": [
         {
-          "resource": "repo://src/migrations/index.ts#L1-L447",
-          "version": "repo-lines-v1:sha256:3417c0b65385c6eb1dc72beb5a39e091f74c64a52e95e88851005ae36be6306d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/migrations/index.ts#L1-L453",
+          "version": "repo-lines-v1:sha256:1ab563ccd36c52d4d6262e17b811f5712645a92ff915d7859c67c64c21ab804d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://tests/integration/migrations.test.ts#L9-L74",
@@ -883,10 +883,24 @@
           "version": "repo-file-v1:sha256:f7309342e57ae50357b11c86e68a0577e9a112556788c123a46f296f81326f7b"
         }
       ]
+    },
+    {
+      "id": "claim_483c20a6a9044d64af169aae3359f03d",
+      "statement": "The member_groups migration creates member_group (one per owner character and checklist, with a unique invite_code and its expiry, cascading with the owner's member and profile) and member_group_member (keyed by group and profile, cascading with group, profile and member), with unique indexes on (profile_id, checklist_id) and (group_id, member_id); its down drops both tables.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/schema.ts#L340-L393",
+          "version": "repo-lines-v1:sha256:f43600ab1f58b9cdffa5a405724f27a8f043cc9bcfddec90724457d3f6c2af2f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5YTQzODA2YjlhOGI0NmQwZTAxZTA0NjBkZjdmZjdkZjFiNjgzODc5ODZjMjEyMjE1YjYxNzVlNTlkMDg2ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxN2U2MjE5NjJkMzgzN2FmYzkyMWJlZDhhODdmZTMyZTBlYzBlNTJjZmM5N2E1MTA3NzdiZDFlMDFjZjE1M2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlYTMwZWJlMTkxYWMzY2JlNjFjYjg1YWE4MjZkNzAwMjVlOGZmOTNmODQzZjEwM2M4YTExYzU2YjU4MjAyYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0YWQ2ZGRlNmI0ZTJhYzE0NGYzZDE0YzA0ZTE0MWIyMzhlOWIyZGIyNTVmZDA2YzljMjlmNzEyYjg5ZGQ5Y2MifQ"
+        },
+        {
+          "resource": "repo://src/migrations/20261219_180922_member_groups.ts#L1-L41",
+          "version": "repo-lines-v1:sha256:4d5d623276146d5e58a47e2ed475f1700987297d425bf66326a629f551541e1c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1NWQxYTdmNDMwNmVmNTVlMDVjZjAyMzBlNjQwZjVjZTFlN2MzYTU3MDMwMzBmMjQ1YjE3M2U4ZmE3ODc3NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-18T11:00:27.605Z"
+    "at": "2026-12-20T11:00:22.970Z"
   }
 }

@@ -72,10 +72,10 @@ sources:
     resource: repo://src/lib/members/require-member.ts
   - id: openwiki-source-c3f60a6b629325f1b9a3fbce
     resource: repo://src/lib/members/servers.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-20T11:00:22.970Z
 ---
 
 # Member screens and account APIs
@@ -149,7 +149,7 @@ POST and DELETE check the `Origin` (403), the session (401) and a limit of 10 ch
 
 `src/lib/members/account-http.ts` handles both. Both read the session without the cookie cache, so a session closed minutes ago is not trusted, and check that the member row still exists.
 
-**`GET /api/cuenta/exportar`** returns a JSON download named `torrente-arcano-mis-datos-<date>.json` (5 per minute). The export (`account-data.ts`, format version 3) is an allowlist: each query names the columns that leave, so a new column is never published by accident. It holds the member's name, email and dates, the uploaded picture as base64, linked providers without tokens, sessions with user agent and IP, characters with their progress and their step notes (guide, step and text), the guides saved for offline reading with when each was saved and last opened, the browsers the member signed up or signed in from (`devices`: whether it signed up there, first and last seen, never the device or IP HMACs), entitlements, the member's quest comments (hidden ones included) and the reports they filed. Provider tokens, the password hash and session tokens never leave.
+**`GET /api/cuenta/exportar`** returns a JSON download named `torrente-arcano-mis-datos-<date>.json` (5 per minute). The export (`account-data.ts`, format version 4) is an allowlist: each query names the columns that leave, so a new column is never published by accident. It holds the member's name, email and dates, the uploaded picture as base64, linked providers without tokens, sessions with user agent and IP, characters with their progress and their step notes (guide, step and text), the guides saved for offline reading with when each was saved and last opened, the browsers the member signed up or signed in from (`devices`: whether it signed up there, first and last seen, never the device or IP HMACs), entitlements, the member's quest comments (hidden ones included), the reports they filed, and the checklist groups they are in (`groups`: the checklist, the character, whether they own it and when they joined, nothing about the other members; see [Checklist groups](checklist-groups.md)). Provider tokens, the password hash and session tokens never leave.
 
 **`POST /api/cuenta/borrar`** checks, cheapest first: accounts on (404), same-site `Origin` (403), a fresh session (401, also expiring the session cookies), 5 attempts per 10 minutes (429), a JSON body of at most 4 KB (415, 413, 400), the typed email matching the account (400 `email_mismatch`), then reauthentication. An account with a password must send it and Better Auth's verifier must accept it (400 `password_required`, 403 `wrong_password`); an account with only Google or Discord needs a session opened within the last 10 minutes (403 `reauth_required`), and the dialog offers to sign in again.
 

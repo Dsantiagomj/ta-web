@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:97782dec472ddb7096f3107fe4299754e2d1a1701ef99ae1533a3a6d23d080ad",
+  "pageVersion": "sha256:5d7c7deca05e4b1c4aee6619476ae392961047e1b1791c914074d55f9ee13259",
   "claims": [
     {
       "id": "claim_50e2c1999e734d728b33b5abdd0a4b79",
@@ -156,15 +156,15 @@
     },
     {
       "id": "claim_8159da54f5e0465ba260f2c6d0185d27",
-      "statement": "The data export is an allowlist JSON download (format version 3) with the member, picture, linked providers without tokens, sessions, characters with progress and step notes, saved guides, the browsers the member used without their HMACs, entitlements, comments and reports, never provider tokens, password hashes or session tokens.",
+      "statement": "The data export is an allowlist JSON download (format version 4) with the member, picture, linked providers without tokens, sessions, characters with progress and step notes, saved guides, the browsers the member used without their HMACs, entitlements, comments, reports and the member's own checklist group memberships, never provider tokens, password hashes or session tokens.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/account-data.ts#L1-L96",
-          "version": "repo-lines-v1:sha256:5811bff02d72d19ebc3c9c3e791a53fecc187f32aa5bae09e64229675e58867f:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjI2MDk5YTBkYzhkZTM4YjUxYmVkZTFkMDI5NDNiNGM1YjdjNTQ1YTAwNjkwNzY2NjIyNzc3N2UyMDUyYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4MzYzNzhiZTQ2N2VhZjU0NmUxOGQwZmJhOTQ4NDliNWE2NGNmYWJkYjQwODc1ZWMwM2FhMjUwOTBhZjJmYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5YmFhNTY3YjExYTJkMjUwYmJhNzE0MTBiZTFiNzQ1NDFiNjUyMzRlNzlmMjMxZDBmNWU4Mzc0NzRhNWE2OGIifQ"
+          "resource": "repo://src/lib/members/account-data.ts#L1-L101",
+          "version": "repo-lines-v1:sha256:0bbf92f2fa9afe60911a3d81457e01f98f3ee1f9805f796edd29cf3454d2ffb9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZWIyNjA5OWEwZGM4ZGUzOGI1MWJlZGUxZDAyOTQzYjRjNWI3YzU0NWEwMDY5MDc2NjYyMjc3NzdlMjA1MmFhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhMmY5OTY3MjcxNWQ5MjU1NzRkYTE1MGI2OWE5YjNhZDg2MzYzNzU4MTg0MmEzMmEzZjc4MGU3MTIxYWVlYWYzIn0"
         },
         {
-          "resource": "repo://src/lib/members/account-data.ts#L170-L282",
-          "version": "repo-lines-v1:sha256:e4263982cd07cee57bc0ca61634a32eed54f7ff3f81c53ba374f2f5c613f57d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNzFmNGJlOWU2MzI1OWYxMjE0Zjg2ZDQ0MjgxZTVlNzQzZTYzYTc0MDRiMzk0OTI1YzdiYjNiNjY5MDAyOTI5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2YTk2MDhmZWY3OGU0YWY0ZTlhOGJmNTk4MWJjZGQyMDc4ODdkNzdmYWMyMGU5ZTdiZWQxYWNmMjdiZTU4Y2NmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5M2ViZDJhN2ZiNTUyOWI5MmVjMDdlMjY4ZGEyZmE2NThhOTM4NjA3ZTY3ODcyNmY1MGVjOTRmMWVkYjcwN2NlIn0"
+          "resource": "repo://src/lib/members/account-data.ts#L103-L290",
+          "version": "repo-lines-v1:sha256:96fa9ad228865e763284fcb81bee5a160579e24ed62108d61965a49d22f8c010:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyMjM3ODYwYjZiMjMzOWY1YzhiODU4ZmQxZDA4YTdjNGY1YzVhNmUwMzA1Y2ExOWM4YmM1YzM1YTYyNWJkZWU3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxYjI1ZTgyYTg0NjY4NjgzOTNmNmRkNjU1NTAyYWFlMWJkYjNlODNjNzI5MDAyODRlYTFiMDAzYWM2NjQ1OGZkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5M2ViZDJhN2ZiNTUyOWI5MmVjMDdlMjY4ZGEyZmE2NThhOTM4NjA3ZTY3ODcyNmY1MGVjOTRmMWVkYjcwN2NlIn0"
         },
         {
           "resource": "repo://src/lib/members/account-http.ts#L135-L166",
@@ -177,8 +177,8 @@
       "statement": "Account deletion requires a same-site Origin, a session read without the cookie cache, the typed email, and the password or, without one, a session opened within 10 minutes; it deletes the member and its data in one transaction with verification rows and rate-limit counters, expires the session cookies and logs only account_deleted to Sentry.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/account-data.ts#L360-L403",
-          "version": "repo-lines-v1:sha256:9227805e8ea37e62b39796718f55f2a53a381e5902c60ccc70bcb3e0adaa6ea1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiZGU5ZDhiZjQ3YWE2YzI3NzA1NzM4ZjFiMGJhZmE2YjFjYmFiMWY1NDE1M2IyYzhiMjNhOGI2YjY4NDVhNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljNTY1MjU2NTUyZDEyOWJkNDk3M2ZlYzFkNGQwYTAyMjYwZjk5NmQ5N2FkZWM4ZjY1YWNjNGY0ZWRlMmI4MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/members/account-data.ts#L373-L411",
+          "version": "repo-lines-v1:sha256:8d5950419571418567ead84b44468589c80fbe219e329697d06229123516d0c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1ZTRhZDUzYmYyM2QyYzI4NTZiMDE1NWQ1Y2U4NWMwMWFlNDk5ODQ3NmE3NTIzODljYTY1MDg1MzA4ZDE5OWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlNWI3Yjc2NzFmYTVhYTcyYmJmZGY5NTYxMDA0MjA0YjIxYmI0OTI2MjNlZWEzMmM1Yzk2NTNlOWQzMTZmOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/members/account-http.ts#L1-L9",
@@ -287,6 +287,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-18T11:00:27.605Z"
+    "at": "2026-12-20T11:00:22.970Z"
   }
 }

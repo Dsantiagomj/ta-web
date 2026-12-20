@@ -138,6 +138,8 @@ sources:
     resource: repo://src/migrations/20261217_213840_saved_guides.ts
   - id: openwiki-source-90f33ecc39224c243d6c4154
     resource: repo://src/migrations/20261217_221948_guide_alerts.ts
+  - id: openwiki-source-3b3c06d61f547012bc73ba11
+    resource: repo://src/migrations/20261219_180922_member_groups.ts
   - id: openwiki-source-c306fbe28866186a2df852b4
     resource: repo://src/migrations/index.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -160,10 +162,10 @@ sources:
     resource: repo://tests/unit/railway-config.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-20T11:00:22.970Z
 ---
 
 # Database and migrations
@@ -232,7 +234,7 @@ This means E2E and CI exercise the same path as production: an empty database pl
 
 ## Migrations
 
-Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are seventy-four today:
+Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are seventy-five today:
 
 - `20261103_030359_initial` creates the `users`, `users_sessions`, `media`, `media_variants`, `media_locales` and Payload system tables (`payload_kv`, `payload_locked_documents`, `payload_preferences`, `payload_migrations` and their relation tables).
 - `20261104_070541_quests` adds the [quests collection](../cms/collections.md): `quests` with a unique index on `dofus_id`, `quests_locales`, `quests_rels` (for `prerequisites`), `quests_start_positions` and `quests_start_positions_locales`, plus a `quests_id` column on `payload_locked_documents_rels`. Its `down` drops all of them. It does not drop the `payload_locked_documents_rels_quests_fk` constraint separately, because `DROP TABLE "quests" CASCADE` already removes it and a second drop would make the rollback fail.
@@ -299,6 +301,7 @@ Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`
   - `20261214_210529_ads`: the `ads` global table (`enabled`, `true` by default) and `ads_networks`, one row per network (name, `active`, `script`, `cross_origin`, `waits_for_consent`, `ads_txt` and `dashboard`), for the «Publicidad» global (see [Advertising](../operations/advertising.md)).
   - `20261217_165424_member_closed_session`, `20261217_191152_member_step_note` and `20261217_213840_saved_guides`: the `member_closed_session`, `member_step_note` and `member_saved_guide` tables described below; each `down` drops its table.
   - `20261217_221948_guide_alerts`: the localized `change_note` column on `quest_guides_locales` (and `version_change_note` on its version twin) for the «Qué cambió» note, and `member_saved_guide.seen_at`, defaulting to now, for the saved-guide update alert.
+  - `20261219_180922_member_groups`: the `member_group` and `member_group_member` tables described below; its `down` drops both.
 
 ### Member account tables
 
@@ -316,6 +319,8 @@ Member accounts are not Payload collections. Their tables are Drizzle definition
 - `member_closed_session`: one row per session the free-account session limit closed, keyed by the SHA-256 of the session token (never the token), with the member, a `reason` and `closed_at`; deleted with the member and indexed by member and date, so `/entrar` can tell the browser that was signed out why (see [Premium entitlements and billing](../members/premium-and-billing.md)).
 - `member_step_note`: one personal note per character profile, quest guide and step, keyed by (`profile_id`, `guide_id`, `step`), where `step` is `guia` for a note on the whole guide or the Payload block id of the step, so reordering the guide does not move notes; `guide_id` has no foreign key (the guide belongs to Payload) and deleting the profile deletes its notes (see [Step notes](../members/step-notes.md)).
 - `member_saved_guide`: one row per member and saved quest guide (composite primary key), with `saved_at` and `seen_at`, indexed by member and save date; `guide_id` has no foreign key, so an unpublished guide stays in the list (see [Saved guides and offline copies](../members/saved-guides-and-offline.md)).
+- `member_group`: one checklist group, owned by one character (`owner_member_id`, `owner_profile_id`, both cascading) in one checklist (`checklist_id`, the Payload id without a foreign key), with a unique 16-character `invite_code` and its `invite_expires_at`.
+- `member_group_member`: who is in each group, the owner included, keyed by (`group_id`, `profile_id`) and cascading with the group, the profile and the member. It copies the group's `checklist_id` so the unique index on (`profile_id`, `checklist_id`) keeps a character in one group per checklist, and the unique index on (`group_id`, `member_id`) lets an account join a group with only one character. The cap of eight per group is enforced in code, not in the table (see [Checklist groups](../members/checklist-groups.md)).
 
 Every migration must roll back cleanly: if a `down` fails, a bad deploy has no way back. `tests/integration/migrations.test.ts` checks this. It runs the Payload CLI, `pnpm payload migrate:down` and then `pnpm payload migrate`, against the integration database with `DATABASE_CONNECTION=direct`. `migrate:down` reverts the last batch, which in the test database is every migration, newest first, and `migrate` applies them again, so the database ends as it started; the test asserts the output names the latest migration (the last entry in `src/migrations/index.ts`). Before rolling back it saves a checklist with a segment and an achievement row that use enum values added by later migrations (a «Nota» segment, an achievement «Hasta una misión»), because reverting the migration that added a value must not fail on rows that use it. It uses the CLI because Payload imports migration files with Node, not Vitest. It avoids `migrate:refresh`, which in Payload 3.92 rolls back oldest first and fails. When a command fails, the test rethrows with the CLI's stdout and stderr so the Postgres error is visible. Starting the CLI twice can pass the suite's 30 s default on a loaded machine, so this test has its own 180 s timeout.
 

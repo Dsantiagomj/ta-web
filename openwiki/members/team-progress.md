@@ -3,9 +3,6 @@ type: concept
 title: Mi equipo (team progress)
 description: The Premium «Mi equipo» layer that shows which quests each of the member's other characters has done on quest guides, achievement pages and Dofus guides, read through GET /api/equipo and written per character through POST /api/progress, with optimistic marks and undo.
 tags: [members, premium, characters, progress, quests]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
 sources:
   - id: openwiki-source-6bcd263b3df9312ee8604351
     resource: repo://src/app/(frontend)/api/equipo/route.ts
@@ -19,7 +16,10 @@ sources:
     resource: repo://src/lib/members/team-http.ts
   - id: openwiki-source-158de20c943e2faf7afa2001
     resource: repo://src/lib/members/team-progress.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-20T11:00:22.970Z
 ---
 
 # Mi equipo (team progress)
@@ -48,7 +48,7 @@ There is no write endpoint. Marks for another character go through the existing 
 
 It reads what the ISR pages already render:
 
-- **Quest guide**: under «Hecha» (`.qd[data-qdone]`), a row «Tus otros personajes» with one toggle per character.
+- **Quest guide**: under «Hecha» (`.qd[data-qdone]`), which since 2026-12-17 lives in the guide's end card rather than the header, a row «Tus otros personajes» with one toggle per character; the quest's name for its labels comes from the page's `.qhead__title`.
 - **Achievement pages and Dofus guides**: above each quest list (`.lq__list`), one chip per character with how many of the listed quests it has done, and a filter «Todas» / «Falta alguien» / «Todos la hicieron» with empty messages. At the end of each row (`li.lq__item[data-q]`, which may list alternative quests), the other characters' faces with «2 de 3» or «Todos la hicieron» open a menu (a bottom sheet on narrow screens) to mark per character or «Marcar para todos» / «Desmarcar a todos».
 
 `startTeam` runs once per tab. It loads the page's quest ids from `/api/equipo` in chunks of 200 and draws once the answer covers the page; a failed load removes everything it drew. A `MutationObserver` re-syncs when the page's lists change, and it reloads when the page or the active character changes. It repaints on `onProgressWrite` and on `storage` events: a change of `ta-web:progress` rereads the active character's marks, and a change of `ta-web:character` (a character switch) closes any menu, rereads the characters and their progress and loads again.

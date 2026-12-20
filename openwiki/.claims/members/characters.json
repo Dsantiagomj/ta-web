@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7b905777c2dfcfb9d7fe69e2984e59b6244853fa9815b8fdbbe6260a3e237cf7",
+  "pageVersion": "sha256:3fee70351df8a9486536572f1505d9b1f1d4489797b2564893b4d4557f449e86",
   "claims": [
     {
       "id": "claim_38e6226d8ee0495fa417c4bec3107d25",
@@ -86,15 +86,15 @@
     },
     {
       "id": "claim_f28e393f410a4c5abd0d672e5ff9b79e",
-      "statement": "switchCharacter refuses while the import dialog is open or no sync runs, sends the pending queue in the name of the character being left and pulls the new character's entries, changing nothing when either fails or marks arrive meanwhile, and otherwise writes the new progress, binds the sync to the new id, clears the queue, sets the active character and restarts the sync.",
+      "statement": "switchCharacter refuses while the import dialog is open or no sync runs, and with leftOut while the import left marks unchosen, sends the pending queue in the name of the character being left and pulls the new character's entries, changing nothing when either fails or marks arrive meanwhile, and otherwise writes the new progress, binds the sync to the new id, clears the queue, sets the active character and restarts the sync.",
       "evidence": [
         {
-          "resource": "repo://src/lib/progress-sync/switch.ts#L1-L104",
-          "version": "repo-lines-v1:sha256:666cbe33618f56a87b53e1648e34f7d24b1d408dd75d4b9b1c92355adee30e1d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDM0NWExMTBiOTc4NmZiMDAyZWE5YTZiODk0OGNmYTI3MzJlNjZiN2M1ZThmZWZkMjEyODVkZWUyMWNlODQwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/lib/progress-sync/switch.ts#L1-L107",
+          "version": "repo-lines-v1:sha256:c25f953b6a8242d7d584b93237e9c11d751238f952a062604d1a28b99f631878:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDM0NWExMTBiOTc4NmZiMDAyZWE5YTZiODk0OGNmYTI3MzJlNjZiN2M1ZThmZWZkMjEyODVkZWUyMWNlODQwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://tests/unit/progress-sync-switch.test.ts#L1-L215",
-          "version": "repo-lines-v1:sha256:3836fbfe9d0886d2ced9ab9a5dcbf4b1a3461330b60c91c81d31ac1f5a8b329f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5YmFmMzkzMGVkMTFiMjBhMjg1ODM2ODMzNTJiYmVjNTc3ZTI2OWI4YzM3NmI4YmQ4NzBmYzQzNGY0ODNkYWU2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://tests/unit/progress-sync-switch.test.ts#L1-L228",
+          "version": "repo-lines-v1:sha256:d0bec1316bb70621200626e24c0090416aa6166e8db9555fe7662bc7e4cbf12b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjI4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5YmFmMzkzMGVkMTFiMjBhMjg1ODM2ODMzNTJiYmVjNTc3ZTI2OWI4YzM3NmI4YmQ4NzBmYzQzNGY0ODNkYWU2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -129,7 +129,7 @@
       "statement": "The account menu's «Personaje activo» radio group appears with two or more characters, marks a read-only one with a lock and tooltip while still letting it be picked, and runs switchCharacter, also when a checklist dispatches PICK_CHARACTER_EVENT.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/AccountButton.tsx#L384-L411",
+          "resource": "repo://src/components/site/AccountButton.tsx#L405-L432",
           "version": "repo-lines-v1:sha256:eb104b6dcb39cb4284c5dad327b61ddd21966df5e276f95ca82e2718f5db5b50:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjYTc5MTBjNjEwNDE1YmQwMTQxZGY2YTk5NzJjMzc5NWZjZTI2MTFmYTY3MmI2MzJjMWI5NWVkOWMxYzMwYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ODllYTg2MGZhYjg1YWYzODNmNDE4MzQzMjQ0ZjE3ODMwZTI2ZjBmOTY1NzVlNzEwYjdjMTliNjgzN2QwNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhOTZlZTFjY2JmYjVlNzNlYjhkMTg0MWZkOTIwYjA3OWQ0ZDQzOGUyZGI4M2JhMGMzMDRhOTIyODJiM2YwNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwYTQ0ZTEwZDRiMmMyOWY0NWI3ZjRmMTlhNjBhOWY2NDQzYTcxMzU2Y2YyMTEwNjcyMzQ5OWI5MGI5NDQ4NDgifQ"
         },
         {
@@ -141,6 +141,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-18T11:00:27.605Z"
+    "at": "2026-12-20T11:00:22.970Z"
   }
 }

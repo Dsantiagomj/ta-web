@@ -66,6 +66,8 @@ sources:
     resource: repo://src/lib/guides/dungeons.ts
   - id: openwiki-source-78db5ac3e6e2f889c846f969
     resource: repo://src/lib/guides/need-notes.ts
+  - id: openwiki-source-dc75d15d5eb9ed82ac1d5f2b
+    resource: repo://src/lib/planner/queries.ts
   - id: openwiki-source-01f990e0303471b855257171
     resource: repo://src/lib/site/data-cache.ts
   - id: openwiki-source-0fa0f0f5e78cf27e39bf0e1c
@@ -80,10 +82,10 @@ sources:
     resource: repo://tests/unit/achievement-page.test.ts
   - id: openwiki-source-11e7656b6f45e0df5e5226e7
     resource: repo://tests/unit/alignment-quest-numbers.test.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-20T11:00:22.970Z
 ---
 
 # Achievement page
@@ -167,6 +169,8 @@ Every game record the view model reads (quests, the achievement icon, NPC render
 | «Objetos» | the items the guides link; a quantified note that names one of them ("2 x Dragopavo pelirrojo.") counts for it; a note whose text names a game item (with or without a quantity, with or without a trailing parenthesis) becomes that item, with its icon; the parenthesis goes under the name as its detail; a quest item (`QUEST_ITEM_SUPER_TYPE_ID`) shows its icon and quantity but no copy button |
 | «Combates y mazmorras» | combat notes and dungeon notes; a dungeon note carries its boss image when one is known |
 | «Otros» | every other note, as Torre wrote it; a note that is entirely a published page's title links it, and a note without a quantity links the multi-word titles it names inside the sentence (`linkNeedNotes`) |
+
+`totalNeeds` and `guideItemNeeds` share one counter, `countNeeds`. `guideItemNeeds` returns the «Objetos» rows of a single guide, counted exactly as «Necesitarás en total» counts that guide alone, and adds to each row its Payload item ID and `held` (whether only the largest ask counts, see below). The [Dofus planner](../members/dofus-planner.md) uses it to build its shopping list from the quests of a route.
 
 Notes with a quantity ("1 x Combate (solo).") are summed by their normalised label; notes without one ("Hechizo Captura de almas.") show once even when several guides repeat them, so nothing Torre wrote is lost. A note with and without a quantity are separate rows. Matching uses `needKey` (`src/lib/guides/need-notes.ts`), which ignores case, accents, punctuation and extra spaces, and happens after every guide is read, so the result does not depend on the order of the guides. The SQL of `readNoteItems` folds catalog names to the same key, so a note finds its item in the database the same way (`tests/integration/need-key-sql-parity.test.ts`).
 

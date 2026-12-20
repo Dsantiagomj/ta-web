@@ -30,6 +30,8 @@ sources:
     resource: repo://src/app/(frontend)/api/auth/%5B...all%5D/route.ts
   - id: openwiki-source-ccacbacc2e4c63ceb475a736
     resource: repo://src/app/(frontend)/api/comentarios/route.ts
+  - id: openwiki-source-f53e61642aff47cc12b7a412
+    resource: repo://src/app/(frontend)/api/grupos/route.ts
   - id: openwiki-source-d4851a97f92cb581bf58f9e3
     resource: repo://src/app/(frontend)/api/progress/route.ts
   - id: openwiki-source-803782f80e96170da42df0a4
@@ -42,6 +44,8 @@ sources:
     resource: repo://src/app/(frontend)/cuenta/layout.tsx
   - id: openwiki-source-b001e9a5e7c3624fe7a5f94c
     resource: repo://src/app/(frontend)/entrar/page.tsx
+  - id: openwiki-source-24e42b7af2de3dbad8efee5f
+    resource: repo://src/app/(frontend)/grupo/%5Bcodigo%5D/page.tsx
   - id: openwiki-source-6522b339d59b67e30f8ff8c0
     resource: repo://src/app/(frontend)/guardadas/page.tsx
   - id: openwiki-source-954c0f54667cd990822aed35
@@ -72,6 +76,8 @@ sources:
     resource: repo://src/lib/members/device-report.ts
   - id: openwiki-source-e6036bd3951b645f5c24a4c3
     resource: repo://src/lib/members/flags.ts
+  - id: openwiki-source-a9b6b69e351ca9422ad1881d
+    resource: repo://src/lib/members/groups.ts
   - id: openwiki-source-8c168032ac363c3936a309f8
     resource: repo://src/lib/site-copy/notice.ts
   - id: openwiki-source-dca604e662a0d79c401fba6f
@@ -88,15 +94,15 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-20T11:00:22.970Z
 ---
 
 # Quickstart
 
-ta-web is the new torrentearcano.com: a Next.js 16 app with Payload CMS 3 inside it, Postgres, Cloudflare R2 and Railway. The skeleton, the site header and footer with search, the home page, quest guide pages, achievement pages, the metalogros index, the Dofus guides with their index, the checklists with their index, standalone pages, the editable site copy and menu navigation, the class and dungeon pages in the panel, Torre's corrections to DofusDB data, the legacy and changed-slug redirects, the sitemap, two free themes and three Premium ones with the header theme picker, the zone backgrounds of guides and achievement pages, the table block, the `/buscar` results page, share cards with JSON-LD, the «Actualizado el» date, Umami analytics, Torre's home notice and the delta import from Squarespace are built. Member accounts with their sign-in screens at `/entrar` and account pages at `/cuenta`, synced checklist progress, quest guide comments and manual Premium grants exist behind `MEMBERS_ENABLED`, and `MEMBERS_BETA` can limit them to a closed beta. Premium adds more characters, compact mode and the in-game overlay, saved guides read offline, step notes, «Mi equipo», the Dofus planner and the Premium themes, and the `/premium` page explains the plan; payments are planned. Every document carries a blocking Content-Security-Policy. Start with the [Project overview](overview.md).
+ta-web is the new torrentearcano.com: a Next.js 16 app with Payload CMS 3 inside it, Postgres, Cloudflare R2 and Railway. The skeleton, the site header and footer with search, the home page, quest guide pages, achievement pages, the metalogros index, the Dofus guides with their index, the checklists with their index, standalone pages, the editable site copy and menu navigation, the class and dungeon pages in the panel, Torre's corrections to DofusDB data, the legacy and changed-slug redirects, the sitemap, two free themes and three Premium ones with the header theme picker, the zone backgrounds of guides and achievement pages, the table block, the `/buscar` results page, share cards with JSON-LD, the «Actualizado el» date, Umami analytics, Torre's home notice and the delta import from Squarespace are built. Member accounts with their sign-in screens at `/entrar` and account pages at `/cuenta`, synced checklist progress, quest guide comments and manual Premium grants exist behind `MEMBERS_ENABLED`, and `MEMBERS_BETA` can limit them to a closed beta. Premium adds more characters, compact mode and the in-game overlay, saved guides read offline, step notes, «Mi equipo», the Dofus planner with its shopping list, checklist groups that any account joins by invitation and the Premium themes, and the `/premium` page explains the plan; payments are planned. Every document carries a blocking Content-Security-Policy. Start with the [Project overview](overview.md).
 
 ## Run it
 
@@ -156,11 +162,12 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Work on the `/entrar` sign-in, sign-up and recovery screens, the `/cuenta` welcome step and tabs, the character, avatar uploads, the data export or account deletion | [Member screens](members/member-screens.md) |
 | Change quest guide comments: posting, editing, reports and auto-hiding, the comments island, or the moderation queue at `/admin/comentarios` | [Quest guide comments](members/quest-comments.md) |
 | Change the member's characters, the free one-character rule and the read-only lock, `/cuenta/personaje`, `/api/personajes` or the active character picker | [Characters and the active character](members/characters.md) |
-| Change the Premium compact guide at `/compacto/<slug>`, the view switch under a guide title or «Encima del juego» | [Compact mode and the in-game overlay](frontend/compact-mode-and-overlay.md) |
+| Change the Premium compact guide at `/compacto/<slug>` or «Encima del juego», which opens from the quest guide header | [Compact mode and the in-game overlay](frontend/compact-mode-and-overlay.md) |
 | Change saved guides (`/api/guardadas`, «Guardar», `/guardadas`), the offline copies `public/sw.js` serves, `/sin-conexion` or the alert when Torre changes a saved guide | [Saved guides and offline copies](members/saved-guides-and-offline.md) |
 | Change the personal notes on guide steps (`/api/notas`, the notes island) | [Step notes](members/step-notes.md) |
 | Change «Mi equipo»: the other characters' done quests on guide, achievement and Dofus pages (`/api/equipo`) | [Mi equipo (team progress)](members/team-progress.md) |
-| Change the Dofus planner at `/planificador`, its data (`/api/planificador`), the route builder or its entry points | [Dofus planner](members/dofus-planner.md) |
+| Change the Dofus planner at `/planificador`, its data (`/api/planificador`), the route builder, «Antes de empezar», the shopping list or its entry points | [Dofus planner](members/dofus-planner.md) |
+| Change checklist groups: `/api/grupos`, the invitation page at `/grupo/<código>`, the group layer on a checklist or the eight-member and seven-day rules | [Checklist groups](members/checklist-groups.md) |
 | Change the daily and per-IP email sign-up caps, the per-browser sign-up limit (`ta-device`), the browsers shared by several accounts at `/admin/dispositivos` or blocking a member | [Sign-up limits and account blocks](members/sign-up-limits-and-blocks.md) |
 | Change the schema, connect to the Railway Postgres, find or restore a database backup, reset local data | [Database and migrations](data/database.md) |
 | Load or refresh DofusDB quests, the monster and item catalogs, achievements and the NPCs, import game images, change how quest rewards (including per level tier), needs, zone and achievement are computed, change how DofusDB requests are retried, or work on the refresh runs (the «Refrescos de datos» list, «Traer ahora», the weekly cron) (`pnpm data:refresh`); print how dungeon notes match (`pnpm data:dungeon-notes`) | [DofusDB game data refresh](data/dofusdb-refresh.md) |

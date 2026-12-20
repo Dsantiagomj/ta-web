@@ -62,10 +62,10 @@ sources:
     resource: repo://tests/unit/checklist-progress.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-20T11:00:22.970Z
 ---
 
 # Checklist progress engine
@@ -152,7 +152,7 @@ Two more ways make a quest finished without being stored:
 
 A quest can be marked done from its quest guide, its achievement page or a Dofus guide (QUEST-1). `markQuest` (`src/lib/checklists/progress/quest-done.ts`) writes the same `quests` entry the checklists write, with `o: 'done'` and no `by`, because there is no step to point at; every checklist reads such an entry as done in it. `isQuestDone` is true only for `o: 'done'`: a quest left at a stop is not done, and `markQuest` does not unmark it. Unmarking deletes the entry, leaves a tombstone so the sync removes it on other devices too, and unmarks the checklist step that recorded it, as unmarking it in that checklist would. Nothing changes when the quest is already in the asked state, and the function returns the same object.
 
-The page side is `src/components/game/quest-done-island.ts`, a Premium-only island that the header account button imports for a Premium session, so other visitors download none of it. It works outside React on what the ISR server marked: the «Marcar como hecha» button in a quest guide's header (`.qd[data-qdone]`), the guide's prerequisites (`li.row[data-q]`), one circle per row on achievement and Dofus guide quest lists (`li.lq__item[data-q]`, with «N de M misiones hechas» over each list), and the progress bar of each card in the Dofus index (`.dcard-cell[data-q]`, rows separated by spaces and alternatives by commas). A row of alternatives is done with any of its quests. A `MutationObserver` paints what client navigation brings, `onProgressWrite` repaints after other writers (a checklist, the sync, a character switch) and the `storage` event after another tab. Marking shows a toast with «Deshacer» for five seconds. The markup and the lock for visitors without Premium are described in [Design system components](../frontend/design-system-components.md) and [Achievement page](../achievements/achievement-page.md#quest-done-marks).
+The page side is `src/components/game/quest-done-island.ts`, a Premium-only island that the header account button imports for a Premium session, so other visitors download none of it. It works outside React on what the ISR server marked: the «Marcar como hecha» button at the end of a quest guide (`.qd[data-qdone]`), the «✓ Hecha · personaje» tag next to the guide's title (`.qhead__done`), the phone's fixed bar (`.qdock[data-qdock]`, hidden once the reader reaches the end or the quest is done), the guide's prerequisites (`li.row[data-q]`), one circle per row on achievement and Dofus guide quest lists (`li.lq__item[data-q]`, with «N de M misiones hechas» over each list), and the progress bar of each card in the Dofus index (`.dcard-cell[data-q]`, rows separated by spaces and alternatives by commas). A row of alternatives is done with any of its quests. A `MutationObserver` paints what client navigation brings, `onProgressWrite` repaints after other writers (a checklist, the sync, a character switch) and the `storage` event after another tab. Marking shows a toast with «Deshacer» for five seconds. The undo does nothing when the active character changed meanwhile, or when a quest no longer holds the value and time the click wrote (another writer touched it); otherwise it writes the quests, and the checklist step a quest had recorded, back as they were before the click, stamped with a new time. The markup and the lock for visitors without Premium are described in [Design system components](../frontend/design-system-components.md) and [Achievement page](../achievements/achievement-page.md#quest-done-marks).
 
 ## Souls progress
 

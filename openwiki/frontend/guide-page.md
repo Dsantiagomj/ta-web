@@ -72,10 +72,10 @@ sources:
     resource: repo://tests/unit/revalidate-guides.test.ts
   - id: openwiki-source-8ee204bac961797c52d4814a
     resource: repo://tests/unit/shot-coordinates.test.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-20T11:00:22.970Z
 ---
 
 # Public quest guide page
@@ -97,8 +97,9 @@ GET /vista-previa/<slug>          same SlugContent with previewSource (force-dyn
                  findGuideAchievement    its achievement page: breadcrumb, "Misión 2 de 3"
        ├─ guideBreadcrumb / questHeaderProps / guideContent / guideStart /
        │  nextQuestCard / guideSeo                       src/lib/guides/, src/lib/achievements/ (pure)
-       └─ Breadcrumb, QuestHeader (view switch, save slot, done control), notes mount,
-          GuideBody, GuideSteps, NextQuestCard, CommentsSection, PageEnhancements
+       └─ Breadcrumb, QuestHeader (save and overlay slots, done tag), notes mount,
+          GuideBody, GuideSteps, QuestEnd (done button, notes slot, NextQuestCard),
+          CommentsSection, QuestDock, PageEnhancements
 ```
 
 ## Loading the guide
@@ -170,9 +171,11 @@ The page renders the introduction and closing with `GuideBody`, and the steps wi
 
 The "Pasos" side list and its current-step tracking were removed with the v5 single column.
 
-### Next quest card
+### Next quest card and the end card
 
 `nextQuestCard(quest, guide)` builds the card at the end of the guide from `findNextQuest`, only when the next quest has a published guide. It carries the guide's title and link, the quest's minimum level, the first start position with an NPC name and its coordinates, and the first image of the next guide's body in reading order as art (an image block or an image inside a text or callout, inside steps too). What is missing is left out.
+
+When the guide has a DofusDB quest, the article ends with `QuestEnd` (`src/components/game/QuestDone.tsx`, since 2026-12-19): one card, `section#fin`, with «Marcar como hecha», an empty slot for the step notes (`data-notes-add`), a lock line for non-Premium members and the next quest card inside it. Without a quest there is nothing to mark, and the next quest card stands alone. After `<main>`, the same quest gets `QuestDock`, the phone bar with «Marcar hecha» and «Ir al final». Both render only on the full guide; `/compacto` keeps the plain next quest card.
 
 ### Comments
 
@@ -182,10 +185,11 @@ After the article, inside `<main>`, `QuestGuideView` renders `CommentsSection` (
 
 The guide HTML is the same for every visitor, so everything that depends on the member is an empty slot or a CSS-switched control in that HTML, filled by code that only a signed-in browser downloads. `SlugContent` exports `loadQuestGuide`, `QuestGuideView`, `questGuideHasShots` and `questGuideMeta` so `/compacto/<slug>` renders the same guide (see [Compact mode and the in-game overlay](compact-mode-and-overlay.md)).
 
-- **View switch.** With accounts on, `QuestHeader` gets `GuideViewSwitch` under the start line: «Guía completa» and «Modo compacto», two plain links.
+- **No view switch.** The full guide no longer links compact mode: only `/compacto/<slug>` renders `GuideViewSwitch`, to go back to the full guide.
+- **Encima del juego.** `QuestHeader` gets `overlay={{ slug }}` and leaves an empty `data-overlay-guide` slot next to the date. For Premium the account button imports `OverlayPortal` into it, titled with the page's `h1` (see [Compact mode and the in-game overlay](compact-mode-and-overlay.md)).
 - **Save.** `QuestHeader` gets `save={{ id }}` and leaves an empty `data-save-guide` slot next to the «Actualizado el» date. The account button, which exists only with a session, finds the slot on each page and imports `SaveGuidePortal` into it (see [Saved guides and offline copies](../members/saved-guides-and-offline.md)). The «Qué cambió» note Torre writes reaches members through that saved-guide alert, not through the page.
-- **Quest done.** `QuestHeader` gets the quest's DofusDB ID (`questDofusId`) and renders `QuestDoneControl`; prerequisite rows that match a DofusDB quest carry its ID in `data-q` (`questHeaderProps` adds `questId`). `html[data-premium]` decides with CSS whether the button or the lock shows; for Premium the account button imports the quest-done island, which enables the button and marks the rows (see [Checklist progress](../checklists/progress.md#quest-done-outside-a-checklist)).
-- **Step notes.** After the header the view renders a hidden `<div class="qnotes" data-notes="<guide id>">`, and each step carries its stable key in `data-step`. The account button imports `NotesIsland` into that mount when it finds one (see [Step notes](../members/step-notes.md)).
+- **Quest done.** `QuestHeader` gets the quest's DofusDB ID (`questDofusId`) and renders the hidden «✓ Hecha» tag under the title (`QuestDoneTag`), while the done button lives in the end card and the phone dock (above); prerequisite rows that match a DofusDB quest carry its ID in `data-q` (`questHeaderProps` adds `questId`). `html[data-premium]` decides with CSS whether the button or the lock shows; for Premium the account button imports the quest-done island, which enables the button and marks the rows (see [Checklist progress](../checklists/progress.md#quest-done-outside-a-checklist)).
+- **Step notes.** After the header the view renders a hidden `<div class="qnotes" data-notes="<guide id>">`, and each step carries its stable key in `data-step`. The account button imports `NotesIsland` into that mount when it finds one, and the island also fills the end card's `data-notes-add` slot (see [Step notes](../members/step-notes.md)).
 - **Resume and team.** For Premium the account button also imports the resume island, which records what the active character last touched for «Seguir donde ibas», and the team island, which shows what the member's other characters did when there are two or more (see [Team progress](../members/team-progress.md)).
 
 ### Metadata
