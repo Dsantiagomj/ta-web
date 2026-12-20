@@ -4,7 +4,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
 import { PROGRESS_KEY } from '@/lib/checklists/progress/store'
 import { GUEST_KEY } from '@/lib/progress-sync/guest'
-import { LOCK_KEY, QUEUE_KEY, STATE_KEY, enqueue, readQueue } from '@/lib/progress-sync/queue'
+import {
+  LOCK_KEY,
+  QUEUE_KEY,
+  STATE_KEY,
+  enqueue,
+  readQueue,
+  readState,
+} from '@/lib/progress-sync/queue'
 import { beforeSignOut, clearLocalProgress } from '@/lib/progress-sync/signout'
 import { createSync, type FlushResult, type Sync } from '@/lib/progress-sync/sync'
 
@@ -210,6 +217,24 @@ describe('antes de cerrar sesión', () => {
       expect(await beforeSignOut({ storage, sync, ask: async () => 'import', fetch })).toBe(false)
       expect(storage.getItem(PROGRESS_KEY)).not.toBeNull()
       expect(readQueue(storage)).toEqual([{ kind: 'soul', key: '62', at: 1000 }])
+      sync.stop()
+    })
+
+    it('«Importarlo y salir» no pisa lo que otra pestaña escribió mientras empezaba la importación', async () => {
+      const fetch = vi.fn(async (url: string) => {
+        if (url === '/api/progress/imports') {
+          // Otra pestaña sincroniza mientras tanto y apunta su propio capturedAt.
+          storage.setItem(
+            STATE_KEY,
+            JSON.stringify({ v: 1, profile: 'p', capturedAt: 2000, leftOut: true }),
+          )
+          return server()(url)
+        }
+        throw new TypeError('Failed to fetch')
+      })
+      const sync = createSync({ storage, fetch, locks: null })
+      expect(await beforeSignOut({ storage, sync, ask: async () => 'import', fetch })).toBe(false)
+      expect(readState(storage)).toMatchObject({ capturedAt: 2000, importId: ID })
       sync.stop()
     })
 

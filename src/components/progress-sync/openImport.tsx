@@ -119,7 +119,6 @@ export async function openImport({
   async function confirm(ids: string[], target = initial) {
     if (confirming) return
     confirming = true
-    answer()
     const entries = selectedEntries(rows, ids)
     total = entries.length
     chosen = ids.length
@@ -133,6 +132,9 @@ export async function openImport({
       render(started.status === 'session' ? 'session' : 'failed', 0)
       return
     }
+    // La oferta se gasta cuando lo elegido ya está apuntado: si la importación no empieza y se
+    // cierra la pestaña, el diálogo vuelve al entrar.
+    answer()
     beginImport(
       storage as Storage & SyncStorage,
       started.profile,
