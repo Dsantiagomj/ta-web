@@ -279,3 +279,30 @@ test('a 390 px las pestañas de la cuenta avisan de que hay más y enseñan la a
   expect(fits).toBe(true)
   await context.close()
 })
+
+test('un nombre visible de cuarenta caracteres ocupa dos líneas en la tarjeta (UX-12)', async ({
+  playwright,
+  browser,
+}) => {
+  const name = 'Aventurera Legendaria de los Doce Dioses'
+  expect(name).toHaveLength(40)
+  const { context, page } = await signedInMember(playwright, browser)
+  await page.goto('/cuenta')
+  await page.getByLabel('Nombre visible').fill(name)
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Nombre guardado.' })).toBeVisible()
+
+  for (const width of [390, 1024]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/cuenta')
+    const card = page.locator('.mb-id__name')
+    await expect(card).toHaveText(name)
+    // Dos líneas como mucho, con el nombre entero en el title.
+    const lines = await card.evaluate(
+      (el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight),
+    )
+    expect(Math.round(lines), `a ${width}px`).toBeLessThanOrEqual(2)
+    await expect(card).toHaveAttribute('title', name)
+  }
+  await context.close()
+})

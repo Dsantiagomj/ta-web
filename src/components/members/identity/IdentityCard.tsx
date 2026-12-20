@@ -23,7 +23,9 @@ export function IdentityCard({ name, email, avatar, memberSince, plan }: Identit
     <aside className="mb-id" aria-label={s.cardLabel}>
       <div className="mb-id__band" aria-hidden="true" />
       <AvatarButton avatar={avatar} name={name} />
-      <strong className="mb-id__name">{name}</strong>
+      <strong className="mb-id__name" title={name}>
+        {name}
+      </strong>
       <span className="mb-id__plan">
         <PlanTag plan={plan} />
       </span>
