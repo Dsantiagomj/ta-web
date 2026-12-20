@@ -65,11 +65,25 @@ export async function createImport(
         )
         .orderBy(desc(memberProgressImport.createdAt), desc(memberProgressImport.id))
         .offset(MAX_IMPORTS_PER_MEMBER - 1)
-      if (older.length > 0) {
-        await tx.delete(memberProgressImport).where(
+      if (older.length === 0) continue
+      // De los que sobran, uno que se está subiendo o deshaciendo (writeEntries y undoImport lo
+      // tienen bloqueado) se salta: borrarlo al terminar se llevaría su deshacer. El siguiente
+      // inicio lo recoge. Se bloquea aparte para que los que se quedan no cuenten ni esperen.
+      const free = await tx
+        .select({ id: memberProgressImport.id })
+        .from(memberProgressImport)
+        .where(
           inArray(
             memberProgressImport.id,
             older.map((batch) => batch.id),
+          ),
+        )
+        .for('update', { skipLocked: true })
+      if (free.length > 0) {
+        await tx.delete(memberProgressImport).where(
+          inArray(
+            memberProgressImport.id,
+            free.map((batch) => batch.id),
           ),
         )
       }
