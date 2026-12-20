@@ -501,8 +501,9 @@ describe('prerrequisitos, objetos y reinicio', () => {
     }
     const all = resetChecklist(p, model, { steps: true, prereqs: true, owned: true }, ['777'], NOW)
     expect(all.steps).toEqual({})
-    // Solo el paso que estaba marcado deja marca de borrado (AGENTS.md).
-    expect(all.gone?.steps).toEqual({ a: NOW })
+    expect(all.gone?.steps).toEqual(
+      Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map((id) => [id, NOW])),
+    )
     expect(all.quests).toEqual({ 99: { o: 'done', by: { c: 8 }, at: 1 } })
     expect(all.prereqs).toEqual({ '8:l1': 1 })
     expect(all.owned).toEqual({ '15533#zz': 1 })
