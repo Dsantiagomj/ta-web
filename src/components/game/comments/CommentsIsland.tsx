@@ -473,7 +473,7 @@ function Composer({
         <div className="cmt-compose__row">
           <span className="cmt-compose__as">
             {s.composer.as}
-            <strong>{author.name}</strong>
+            <strong title={author.name}>{author.name}</strong>
           </span>
           <span className="cmt-count" aria-live="polite" data-near={left ? '' : undefined}>
             {left}

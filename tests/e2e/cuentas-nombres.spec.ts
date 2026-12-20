@@ -140,3 +140,29 @@ test('la guía de una misión, con el equipo de nombres largos, no se ensancha (
   }
   await context.close()
 })
+
+test('los comentarios con un nombre de cuarenta letras anchas no se salen (UX-06)', async ({
+  playwright,
+  browser,
+}) => {
+  test.setTimeout(90_000)
+  const name = 'M'.repeat(PROFILE_NAME_MAX)
+  const { context, page } = await signedInBrowser(playwright, browser, {
+    character: { name, server: 'Tal Kasha', gender: 'f', breedId: 4 },
+  })
+  const comments = page.locator('#comentarios')
+  for (const viewport of [PHONE, DESKTOP]) {
+    await page.setViewportSize(viewport)
+    await page.goto(`/${seedGuide.slug}`)
+    await comments.scrollIntoViewIfNeeded()
+    await expect(comments.getByText('Cargando comentarios…')).toHaveCount(0)
+    await expect(comments.getByText('Comentas como')).toContainText(name)
+    if (viewport === PHONE) {
+      await comments.getByLabel('Tu comentario').fill(`Un saludo largo ${Date.now()}`)
+      await comments.getByRole('button', { name: 'Publicar' }).click()
+      await expect(comments.getByText(`${name} (tú)`)).toBeVisible()
+    }
+    await expectCleanLayout(page, '#comentarios')
+  }
+  await context.close()
+})
