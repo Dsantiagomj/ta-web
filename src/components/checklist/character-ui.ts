@@ -1,5 +1,6 @@
 // «Progreso de [personaje]» en la cabecera de una checklist o de las almas (PREM-1; DESIGN.md,
-// Character switcher). Lo carga progress-ui.ts o souls-ui.ts, que ya van con import(). Lee los
+// Character switcher), y junto a «Tus Dofus» en el planificador (UX-16). Lo cargan
+// progress-ui.ts, souls-ui.ts y planner-island.ts, que ya van con import(). Lee los
 // personajes de `ta-web:character`, que solo existe con sesión, y solo se pinta con dos o más:
 // sin cuenta, o con un personaje, la cabecera queda como la sirvió el servidor (ISR).
 //
@@ -63,9 +64,15 @@ function face(character: Character, className: string): HTMLElement {
   return span
 }
 
-export function startCharacterUi({ onUnhandled }: { onUnhandled: () => void }): CharacterUi {
+export function startCharacterUi({
+  onUnhandled,
+  host = document.querySelector<HTMLElement>('.ck-head > div'),
+}: {
+  onUnhandled: () => void
+  /** Dónde va «Progreso de»: la cabecera de la checklist, o la del planificador (UX-16). */
+  host?: HTMLElement | null
+}): CharacterUi {
   let characters: Characters | null = readCharacters(safeStorage)
-  const host = document.querySelector<HTMLElement>('.ck-head > div')
   let root: HTMLElement | null = null
   let chip: HTMLButtonElement | null = null
   let pop: HTMLElement | null = null

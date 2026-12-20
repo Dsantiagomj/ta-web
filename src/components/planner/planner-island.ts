@@ -15,6 +15,8 @@
 // - Las filas no llevan `data-q`: ese atributo lo busca la isla de «Misiones hechas» y les
 //   pondría sus propios botones.
 
+import { startCharacterUi } from '@/components/checklist/character-ui'
+import { progressStrings } from '@/components/checklist/progress-strings'
 import {
   activeCharacter,
   activeReadOnly,
@@ -227,8 +229,10 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
       if (note) note.textContent = leftLabel(dofusLeft(dofus.rows, isDone))
     }
     if (who) {
-      const name = activeCharacter(readCharacters(storage))?.name
-      who.hidden = !name
+      const characters = readCharacters(storage)
+      const name = activeCharacter(characters)?.name
+      // Con dos o más, el selector de las checklists dice de quién es y deja cambiarlo.
+      who.hidden = !name || (characters?.list.length ?? 0) > 1
       who.replaceChildren()
       if (name) {
         who.append(s.pick.whoPrefix, h('b', {}, name))
@@ -1211,8 +1215,18 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
   root.addEventListener('keydown', onKey)
 
   // ---------- lo que cambia desde fuera ----------
+  // «Progreso de [personaje]» con el selector de las checklists, junto a «Tus Dofus» (UX-16).
+  // Cambiar lo atiende el menú de la cuenta, como allí.
+  const switcher = who?.parentElement
+    ? startCharacterUi({
+        host: who.parentElement,
+        onUnhandled: () => say(progressStrings.character.signIn),
+      })
+    : null
+
   /** Si el personaje cambió, otra lista de elegidos; en todo caso, el progreso de ahora. */
   const reread = () => {
+    switcher?.refresh()
     progress = readProgress(storage)
     readOnly = activeReadOnly(storage)
     const next = activeCharacter(readCharacters(storage))?.id ?? null
@@ -1257,6 +1271,7 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
     for (const name of ['role', 'id', 'aria-labelledby', 'data-enter']) mount.removeAttribute(name)
     window.removeEventListener('storage', onStorage)
     window.removeEventListener(PICK_CHARACTER_EVENT, onPick)
+    switcher?.destroy()
     clearTimeout(timer)
     toast.remove()
   }

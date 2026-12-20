@@ -27,6 +27,13 @@
 .plan-who b {
   color: var(--color-ink);
 }
+/* El selector de personaje de las checklists, a la altura del título (UX-16). Nunca más ancho
+   que la columna: con un nombre largo, el botón lo corta. */
+.plan-sec > .ck-who {
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 0;
+}
 .plan-hint {
   margin-top: 0.25rem;
   color: var(--color-ink-2);
