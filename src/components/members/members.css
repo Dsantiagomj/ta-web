@@ -191,6 +191,12 @@
   min-inline-size: 0;
   font: 700 1.25rem / 1.2 var(--font-title);
   overflow-wrap: anywhere;
+  /* Dos líneas como mucho; el nombre entero va en el title (UX-12). */
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .mb-id .mb-avatar-pick__msg {
