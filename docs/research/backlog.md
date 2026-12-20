@@ -10,6 +10,8 @@ The raw reports stay in the git-ignored `tmp/work/` of the main checkout. Decisi
 
 On 2026-11-15 every row was checked against `main`, the merged PRs and the dev site (https://ta-web-dev.up.railway.app). Rows that are fully done moved to section 7 with their IDs; the others carry a status. On 2026-11-16 the rows were checked again after #151 to #180. On 2026-11-18 they were checked again after #181 to #225.
 
+The UI/UX audit of the member and Premium views (2026-12-20) has its own list: [`ui-audit-backlog.md`](ui-audit-backlog.md).
+
 ## How to read it
 
 Each row has an ID, used for cross-references and in PR descriptions.
