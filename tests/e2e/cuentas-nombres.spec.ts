@@ -4,6 +4,7 @@ import { newClient } from './fixtures/cuentas-api'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
 import { formatDefects, lintLayout } from './layout-lint'
+import { seedChecklists } from './seed/checklists'
 import { seedGuide } from './seed/guides'
 
 // Los nombres más largos que admite una cuenta (UX-19 de docs/research/ui-audit-backlog.md):
@@ -165,4 +166,55 @@ test('los comentarios con un nombre de cuarenta letras anchas no se salen (UX-06
     await expectCleanLayout(page, '#comentarios')
   }
   await context.close()
+})
+
+test('una checklist en grupo con nombres largos no se sale ni tapa el paso (UX-07)', async ({
+  playwright,
+  browser,
+}) => {
+  test.setTimeout(150_000)
+  const checklist = `/${seedChecklists.nebuloso.slug}`
+  const owner = await signedInBrowser(playwright, browser, {
+    character: { name: ONE_WORD, server: 'Tal Kasha', gender: 'f', breedId: 4 },
+  })
+  await grantPremium(owner.email)
+
+  // El dueño crea el grupo desde la checklist y comparte el enlace.
+  await owner.page.goto(checklist)
+  await owner.page.locator('[data-gr-btn]').click()
+  const panel = owner.page.locator('.gr-panel')
+  await panel.getByRole('button', { name: 'Crear el grupo' }).click()
+  const invite = new URL(await panel.locator('[data-gr-url]').inputValue()).pathname
+  await panel.getByRole('button', { name: 'Listo' }).click()
+
+  // Entra un segundo miembro de nombre largo y marca el paso 1.
+  const guest = await signedInBrowser(playwright, browser, {
+    character: { name: WIDE, server: 'Draconiros', gender: 'm', breedId: 9 },
+  })
+  await guest.page.goto(invite)
+  await guest.page.getByRole('button', { name: 'Unirme al grupo' }).click()
+  await expect(guest.page).toHaveURL(checklist)
+  const saved = guest.page.waitForResponse(
+    (r) => r.url().includes('/api/progress') && r.request().method() === 'POST' && r.ok(),
+  )
+  await guest.page.locator('[data-step-check="1"]').click()
+  await saved
+  await guest.context.close()
+
+  const page = owner.page
+  for (const viewport of [PHONE, DESKTOP]) {
+    await page.setViewportSize(viewport)
+    await page.goto(checklist)
+    await expect(page.locator('.ck-row[data-n="1"] .gr-stack')).toBeVisible()
+    await expectCleanLayout(page)
+
+    // El detalle del paso, con «En el grupo» y sus nombres.
+    await page.locator('.ck-rows [data-pick="1"]').click()
+    await expect(page.locator('#paso-1 .gr-dh')).toBeVisible()
+    await expectCleanLayout(page, '#paso-1')
+    const title = await page.locator('#paso-1 .ck-dh__title').boundingBox()
+    const detail = await page.locator('#paso-1').boundingBox()
+    expect(title!.x + title!.width).toBeLessThanOrEqual(detail!.x + detail!.width + 1)
+  }
+  await owner.context.close()
 })
