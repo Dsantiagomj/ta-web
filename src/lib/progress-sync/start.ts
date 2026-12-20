@@ -11,6 +11,7 @@
 import type { ReactNode } from 'react'
 
 import { charactersOf, writeCharacters } from '@/lib/checklists/progress/character'
+import { PROGRESS_KEY } from '@/lib/checklists/progress/store'
 
 import { stashGuest } from './guest'
 import { findLocal } from './import'
@@ -119,6 +120,11 @@ export async function startProgressSync(
     if (importOffered(me) && stashGuest(storage)) {
       const capturedAt = localCapturedAt(storage)
       writeState(storage, { v: 1, profile: profile.id, ...(capturedAt && { capturedAt }) })
+      // Las islas de esta pestaña leyeron el progreso al montar: sin este aviso guardarían otra vez
+      // lo apartado con su próxima marca y se subiría fuera de toda importación.
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
+      }
       return launch(storage)
     }
     // Algo que ofrecer: hasta elegir no se envía nada y cerrar sesión no borra nada (`pending`).
