@@ -400,6 +400,42 @@ export const memberImportOffer = pgTable('member_import_offer', {
   answeredAt: moment('answered_at').notNull().defaultNow(),
 })
 
+// UX-02: cada importación de progreso es un lote. La primera vez que el lote cambia una fila de
+// `member_progress`, se guarda cómo estaba antes (`prev_*`; sin fila, todo `null`) y con qué hora
+// la dejó el lote (`new_at`). «Deshacer la importación» devuelve a su estado anterior las filas
+// que siguen con esa hora; las que cambiaron después se quedan. Se guardan 30 días.
+export const memberProgressImport = pgTable(
+  'member_progress_import',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    memberId: text('member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => memberProfile.id, { onDelete: 'cascade' }),
+    createdAt: moment('created_at').notNull().defaultNow(),
+    undoneAt: moment('undone_at'),
+  },
+  (table) => [index('member_progress_import_member_idx').on(table.memberId, table.createdAt)],
+)
+
+export const memberProgressImportRow = pgTable(
+  'member_progress_import_row',
+  {
+    importId: uuid('import_id')
+      .notNull()
+      .references(() => memberProgressImport.id, { onDelete: 'cascade' }),
+    kind: memberProgressKind('kind').notNull(),
+    key: text('key').notNull(),
+    prevValue: jsonb('prev_value'),
+    prevAt: bigint('prev_at', { mode: 'number' }),
+    prevRemoved: boolean('prev_removed'),
+    newAt: bigint('new_at', { mode: 'number' }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.importId, table.kind, table.key] })],
+)
+
 /** Las tablas de miembros por nombre de tabla, como las guarda Payload en `schema.tables`. */
 export const memberTables = {
   member,
@@ -422,6 +458,8 @@ export const memberTables = {
   member_group: memberGroup,
   member_group_member: memberGroupMember,
   member_import_offer: memberImportOffer,
+  member_progress_import: memberProgressImport,
+  member_progress_import_row: memberProgressImportRow,
 }
 
 /** Los enums de Postgres de esas tablas, por nombre, como los guarda Payload en `schema.enums`. */

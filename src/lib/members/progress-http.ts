@@ -16,6 +16,13 @@ import {
   writeEntries,
   RATE_LIMIT_WINDOW_MS,
 } from './progress'
+import {
+  createImport,
+  importIsOpen,
+  importProfile,
+  listImports,
+  undoImport,
+} from './progress-imports'
 import { memberImportOffer } from './schema'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from './viewer'
 
@@ -149,9 +156,16 @@ export async function handleProgressPost(
     if (typeof body !== 'object' || body === null || Array.isArray(body)) {
       return reply(400, { error: 'invalid_body' })
     }
-    const { profile: requested, entries: raw } = body as { profile?: unknown; entries?: unknown }
+    const {
+      profile: requested,
+      entries: raw,
+      import: importId,
+    } = body as { profile?: unknown; entries?: unknown; import?: unknown }
     if (requested !== undefined && (typeof requested !== 'string' || !UUID.test(requested))) {
       return reply(400, { error: 'invalid_profile' })
+    }
+    if (importId !== undefined && (typeof importId !== 'string' || !UUID.test(importId))) {
+      return reply(400, { error: 'invalid_import' })
     }
 
     const parsed = parseEntries(raw, now, who.premium)
@@ -167,7 +181,19 @@ export async function handleProgressPost(
       return reply(403, { error: 'profile_read_only' })
     }
 
-    const { full, ...result } = await writeEntries(db, profile.id, parsed.entries)
+    // UX-02: con `import`, el lote tiene que ser del miembro y de este personaje, y seguir abierto.
+    if (
+      importId !== undefined &&
+      !(await importIsOpen(db, who.memberId, importId, profile.id, now))
+    ) {
+      return reply(400, { error: 'invalid_import' })
+    }
+
+    const { full, closed, ...result } = await writeEntries(db, profile.id, parsed.entries, {
+      ...(importId !== undefined && { importId }),
+    })
+    // Se deshizo entre la comprobación de arriba y la escritura: no entró nada.
+    if (closed) return reply(400, { error: 'invalid_import' })
     // El perfil llegó a su tope de filas: lo que ya existía se guardó (`stored`) y nada nuevo
     // entró. El cliente deja de enviar en vez de reintentar (progress-sync/transport.ts).
     if (full)
@@ -198,6 +224,111 @@ export async function handleImportOfferPost(
     if (who instanceof Response) return who
     await db.insert(memberImportOffer).values({ memberId: who.memberId }).onConflictDoNothing()
     return reply(204)
+  } catch (error) {
+    captureException(error)
+    return reply(500)
+  }
+}
+
+/**
+ * POST /api/progress/imports (UX-02): empieza una importación en el personaje del cuerpo
+ * (`{ profile }`; sin él, el principal). 201 con `{ id, profile }`. El personaje tiene que ser del
+ * miembro (404) y poder guardar (403 `profile_read_only`, S23).
+ */
+export async function handleImportsPost(
+  request: Request,
+  deps: ProgressDeps = {},
+): Promise<Response> {
+  const env = deps.env ?? process.env
+  if (!membersEnabled(process.env)) return reply(404)
+  try {
+    if (!originIsOurs(request, env)) return reply(403)
+    const now = (deps.now ?? Date.now)()
+    const db = deps.db ?? (await memberDb())
+    const who = await memberOf(request, { ...deps, env }, db, now)
+    if (who instanceof Response) return who
+
+    const text = await readBody(request)
+    if (text === null) return reply(413, { error: 'too_large' })
+    let body: unknown = {}
+    if (text.trim() !== '') {
+      try {
+        body = JSON.parse(text)
+      } catch {
+        return reply(400, { error: 'invalid_json' })
+      }
+    }
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+      return reply(400, { error: 'invalid_body' })
+    }
+    const requested = (body as { profile?: unknown }).profile
+    if (requested !== undefined && (typeof requested !== 'string' || !UUID.test(requested))) {
+      return reply(400, { error: 'invalid_profile' })
+    }
+    const profile = await profileOf(who.memberId, requested, db)
+    if (!profile) return reply(404)
+    if (!(await canWriteProfile(who.memberId, profile.id, who.premium, db))) {
+      return reply(403, { error: 'profile_read_only' })
+    }
+    const id = await createImport(db, who.memberId, profile.id, now)
+    return reply(201, { id, profile: profile.id })
+  } catch (error) {
+    captureException(error)
+    return reply(500)
+  }
+}
+
+/** GET /api/progress/imports (UX-02): las importaciones del miembro de los últimos 30 días. */
+export async function handleImportsGet(
+  request: Request,
+  deps: ProgressDeps = {},
+): Promise<Response> {
+  const env = deps.env ?? process.env
+  if (!membersEnabled(process.env)) return reply(404)
+  try {
+    const now = (deps.now ?? Date.now)()
+    const db = deps.db ?? (await memberDb())
+    const who = await memberOf(request, { ...deps, env }, db, now)
+    if (who instanceof Response) return who
+    return reply(200, { imports: await listImports(db, who.memberId, now) })
+  } catch (error) {
+    captureException(error)
+    return reply(500)
+  }
+}
+
+/**
+ * POST /api/progress/imports/:id/undo (UX-02): deshace esa importación. 200 con cuántas filas
+ * volvieron (`restored`), cuántas se quedaron porque cambiaron después (`kept`) y `now`. 404 si
+ * no es del miembro o pasaron 30 días; 409 `already_undone`; 403 `profile_read_only` si el
+ * personaje ya no guarda.
+ */
+export async function handleImportUndoPost(
+  request: Request,
+  id: string,
+  deps: ProgressDeps = {},
+): Promise<Response> {
+  const env = deps.env ?? process.env
+  if (!membersEnabled(process.env)) return reply(404)
+  try {
+    if (!originIsOurs(request, env)) return reply(403)
+    const now = (deps.now ?? Date.now)()
+    const db = deps.db ?? (await memberDb())
+    const who = await memberOf(request, { ...deps, env }, db, now)
+    if (who instanceof Response) return who
+    if (!UUID.test(id)) return reply(404)
+    const profileId = await importProfile(db, who.memberId, id, now)
+    if (!profileId) return reply(404)
+    if (!(await canWriteProfile(who.memberId, profileId, who.premium, db))) {
+      return reply(403, { error: 'profile_read_only' })
+    }
+    const result = await undoImport(db, who.memberId, id, now)
+    if (!result.ok) {
+      return result.error === 'already_undone'
+        ? reply(409, { error: 'already_undone' })
+        : reply(404)
+    }
+    return reply(200, { restored: result.restored, kept: result.kept, now })
   } catch (error) {
     captureException(error)
     return reply(500)

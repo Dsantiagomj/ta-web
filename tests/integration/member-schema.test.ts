@@ -26,6 +26,8 @@ const MEMBER_TABLES = [
   'member_import_offer',
   'member_profile',
   'member_progress',
+  'member_progress_import',
+  'member_progress_import_row',
   'member_rate_limit',
   'member_saved_guide',
   'member_session',
@@ -186,6 +188,22 @@ describe('tablas de miembros', () => {
     expect(byTable.member_import_offer).toEqual([
       'answered_at timestamp with time zone',
       'member_id text',
+    ])
+    expect(byTable.member_progress_import).toEqual([
+      'created_at timestamp with time zone',
+      'id uuid',
+      'member_id text',
+      'profile_id uuid',
+      'undone_at? timestamp with time zone',
+    ])
+    expect(byTable.member_progress_import_row).toEqual([
+      'import_id uuid',
+      'key text',
+      'kind USER-DEFINED',
+      'new_at bigint',
+      'prev_at? bigint',
+      'prev_removed? boolean',
+      'prev_value? jsonb',
     ])
     expect(byTable.member_device).toEqual([
       'created_at timestamp with time zone',
