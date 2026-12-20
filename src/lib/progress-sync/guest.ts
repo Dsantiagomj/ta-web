@@ -9,6 +9,7 @@ import {
   parseProgress,
   readProgress,
   writeProgress,
+  type Progress,
 } from '@/lib/checklists/progress/store'
 
 import { toEntries } from './entries'
@@ -56,5 +57,30 @@ export function restoreGuest(storage: SyncStorage): void {
     storage.removeItem(GUEST_KEY)
   } catch {
     // Sin localStorage no hay nada que devolver; lo apartado se queda donde está.
+  }
+}
+
+/** Lo apartado, o `null` sin nada que importar (UX-02: /cuenta/personaje lo ofrece). */
+export function readGuest(storage: SyncStorage): Progress | null {
+  try {
+    const stash = parseProgress(storage.getItem(GUEST_KEY))
+    return toEntries(stash).length > 0 ? stash : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Lo apartado ya está en la cuenta (UX-02): se olvida. Si fue al personaje de este navegador,
+ * antes se junta con su progreso, para verlo sin esperar a traerlo (sus horas son antiguas y un
+ * `pull` con `since` no lo traería).
+ */
+export function settleGuest(storage: SyncStorage, intoLocal: boolean): void {
+  const stash = readGuest(storage)
+  if (stash && intoLocal) writeProgress(storage, mergeProgress(readProgress(storage), stash))
+  try {
+    storage.removeItem(GUEST_KEY)
+  } catch {
+    // Sin localStorage no queda nada apartado que olvidar.
   }
 }
