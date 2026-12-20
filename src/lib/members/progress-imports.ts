@@ -19,6 +19,9 @@ export const IMPORT_TTL_MS = 30 * DAY_MS
 /** Cuántos lotes guarda cada cuenta: uno más borra el más antiguo (con sus filas). */
 export const MAX_IMPORTS_PER_MEMBER = 10
 
+/** Cuánto se espera a que un lote vacío reciba algo antes de borrarlo. */
+const EMPTY_GRACE_MS = 60 * 60 * 1000
+
 const cutoff = (now: number) => new Date(now - IMPORT_TTL_MS)
 
 /**
@@ -37,6 +40,17 @@ export async function createImport(
       and(
         eq(memberProgressImport.memberId, memberId),
         sql`${memberProgressImport.createdAt} < ${cutoff(now)}`,
+      ),
+    )
+  // Los que no cambiaron nada (empezados y nunca subidos: un reintento, una pestaña cerrada)
+  // tampoco cuentan para el tope. Una hora de margen para el que aún se está subiendo.
+  await db
+    .delete(memberProgressImport)
+    .where(
+      and(
+        eq(memberProgressImport.memberId, memberId),
+        sql`${memberProgressImport.createdAt} < ${new Date(now - EMPTY_GRACE_MS)}`,
+        sql`not exists (select 1 from "member_progress_import_row" as "r" where "r"."import_id" = "member_progress_import"."id")`,
       ),
     )
   const [row] = await db

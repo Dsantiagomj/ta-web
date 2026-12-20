@@ -211,6 +211,29 @@ describe('empezar una importación', () => {
     expect((await undo(headers, ids[0]!)).status).toBe(404)
     clock = NOW
   })
+  it('los lotes vacíos de hace más de una hora no cuentan para el tope: se borran antes', async () => {
+    const { id, headers } = await newMember()
+    clock = NOW
+    const first = (await begin(headers)).body.id!
+    await push(headers, { import: first, entries: [quest('100', clock)] })
+    clock = NOW + 1000
+    // Empezada y nunca subida (un reintento, una pestaña cerrada): no cambió nada.
+    const empty = (await begin(headers)).body.id!
+    const ids: string[] = [first]
+    for (let i = 0; i < MAX_IMPORTS_PER_MEMBER - 1; i++) {
+      clock = NOW + 2 * 60 * 60 * 1000 + i * 1000
+      const importId = (await begin(headers)).body.id!
+      await push(headers, { import: importId, entries: [quest(String(i), clock)] })
+      ids.push(importId)
+    }
+    const batches = await payload.db.drizzle
+      .select({ id: memberProgressImport.id })
+      .from(memberProgressImport)
+      .where(eq(memberProgressImport.memberId, id))
+    expect(batches.map((batch) => batch.id).sort()).toEqual([...ids].sort())
+    expect(batches.map((batch) => batch.id)).not.toContain(empty)
+    clock = NOW
+  })
 })
 
 describe('subir con el lote', () => {
