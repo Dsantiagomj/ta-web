@@ -2,7 +2,7 @@
 // progress). Empezar una crea el lote; `writeEntries` (progress.ts) apunta en él cómo estaba
 // cada fila que cambia; deshacerla devuelve esas filas, con la hora de ahora para que ganen en
 // los navegadores, salvo las que alguien cambió después del lote. Se guardan 30 días.
-import { and, desc, eq, gte, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, desc, eq, gte, inArray, ne, sql } from '@payloadcms/db-postgres/drizzle'
 
 import {
   memberProfile,
@@ -16,11 +16,14 @@ const DAY_MS = 24 * 60 * 60 * 1000
 /** Cuánto tiempo se puede deshacer una importación. */
 export const IMPORT_TTL_MS = 30 * DAY_MS
 
+/** Cuántos lotes guarda cada cuenta: uno más borra el más antiguo (con sus filas). */
+export const MAX_IMPORTS_PER_MEMBER = 10
+
 const cutoff = (now: number) => new Date(now - IMPORT_TTL_MS)
 
 /**
  * Empieza una importación en ese personaje (ya comprobado que es del miembro y que guarda).
- * De paso borra los lotes del miembro que ya no se pueden deshacer.
+ * De paso borra los lotes del miembro que ya no se pueden deshacer y los que pasan del tope.
  */
 export async function createImport(
   db: Drizzle,
@@ -40,7 +43,24 @@ export async function createImport(
     .insert(memberProgressImport)
     .values({ memberId, profileId, createdAt: new Date(now) })
     .returning({ id: memberProgressImport.id })
-  return row!.id
+  const id = row!.id
+  // Tope por cuenta (cada lote guarda como mucho una fila por clave del perfil): el nuevo y los
+  // más recientes se quedan; los demás se borran con sus filas y dejan de poder deshacerse.
+  const older = await db
+    .select({ id: memberProgressImport.id })
+    .from(memberProgressImport)
+    .where(and(eq(memberProgressImport.memberId, memberId), ne(memberProgressImport.id, id)))
+    .orderBy(desc(memberProgressImport.createdAt), desc(memberProgressImport.id))
+    .offset(MAX_IMPORTS_PER_MEMBER - 1)
+  if (older.length > 0) {
+    await db.delete(memberProgressImport).where(
+      inArray(
+        memberProgressImport.id,
+        older.map((batch) => batch.id),
+      ),
+    )
+  }
+  return id
 }
 
 /** Si se puede subir con ese lote: es del miembro y de ese personaje, no está deshecho ni caducado. */
