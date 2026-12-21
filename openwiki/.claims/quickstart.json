@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f92e40e6b66a6580227994334531adb0b157afd9c96e040a4d77c5d8f1382ff5",
+  "pageVersion": "sha256:19907188a25f1ba4c2aea70a040707ee5f8e876db6947e5bb6413ea4ad09761c",
   "claims": [
     {
       "id": "claim_2337c4767f624841a8302780adbb1ac7",
@@ -506,7 +506,7 @@
         },
         {
           "resource": "repo://src/app/(frontend)/planificador/page.tsx",
-          "version": "repo-file-v1:sha256:30bd123aed8cd28c25725368f0a5572625e46eb5e126d68ac7041a5ebee40ebb"
+          "version": "repo-file-v1:sha256:29af86776f1714886fe46a58412087bc7ef525659460d51fc5102bb06be54866"
         },
         {
           "resource": "repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx",
@@ -549,6 +549,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-20T11:00:22.970Z"
+    "at": "2026-12-21T11:00:22.980Z"
   }
 }

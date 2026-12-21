@@ -84,10 +84,10 @@ sources:
     resource: repo://tests/unit/checklist-prerequisite-card.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
-generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+generated: { by: "claude-code", at: "2026-12-21T11:00:22.980Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-20T11:00:22.970Z
+    at: 2026-12-21T11:00:22.980Z
 ---
 
 # Checklist page
@@ -207,13 +207,13 @@ What the page does not put in its HTML (who gives each quest and where, each obj
 
 ## The island
 
-`ChecklistIsland` (`src/components/checklist/ChecklistIsland.tsx`) is a client component that renders nothing. Its only work is to load `checklist-ui.ts` with `import()` and call `startChecklist`, which syncs with the server HTML, `<dialog>`, `matchMedia` and the details API and returns its cleanup. It turns the tab links into ARIA tabs, keeps one step open (the one in `#paso-N`, or the first on wide screens), filters steps by search text, and moves between steps. Text typed into the search before the island arrived, or restored by the browser on back navigation, fired no `input` event, so `startChecklist` filters once at start when the field already holds text. Once per page, after paint, it fetches the details and paints, through `fillDetails`, the quest givers, coordinate chips (copied by the guides' `PageEnhancements` island) and subareas; on failure it shows a message in its status region. The effect restarts only for another checklist or a new version, so a live preview refresh that brings the same data does not reset it. Its strings live in `island-strings.ts`, so it never pulls in the panel strings.
+`ChecklistIsland` (`src/components/checklist/ChecklistIsland.tsx`) is a client component that renders nothing. Its only work is to load `checklist-ui.ts` with `import()` and call `startChecklist`, which syncs with the server HTML, `<dialog>`, `matchMedia` and the details API and returns its cleanup. It turns the tab links into ARIA tabs, keeps one step open (the one in `#paso-N`, or the first on wide screens), filters steps by search text, and moves between steps. Text typed into the search before the island arrived, or restored by the browser on back navigation, fired no `input` event, so `startChecklist` filters once at start when the field already holds text. The search field carries the long placeholder («Buscar paso por número o texto») and a short one in `data-short` («Buscar paso»); `fitPlaceholder` measures the long text with the field's font on every width change through a `ResizeObserver` and falls back to the short one when it does not fit, keeping the long text in `data-long` so a restarted island on a narrow field still knows it (UX-17). Once per page, after paint, it fetches the details and paints, through `fillDetails`, the quest givers, coordinate chips (copied by the guides' `PageEnhancements` island) and subareas; on failure it shows a message in its status region. The effect restarts only for another checklist or a new version, so a live preview refresh that brings the same data does not reset it. Its strings live in `island-strings.ts`, so it never pulls in the panel strings.
 
 The `/<slug>` route ships this island to quest guides, achievement pages and Dofus guides too, which sit close to their 150 KB JavaScript budget. So the island itself holds only the `import()` of `checklist-ui.ts`, and `checklist-ui.ts` in turn loads the progress UI (`progress-ui.ts`, with its strings in `progress-strings.ts`) with `import()`; both run only on a checklist page. See [Checklist progress engine](progress.md). Lighthouse CI gives checklist pages 180 KB of JavaScript instead of 150 KB (see [Performance budgets](../testing/performance-budgets.md)).
 
 ### Whose progress
 
-With a member session the progress UI also starts `character-ui.ts` («Progreso de [personaje]», PREM-1). It reads the account's characters from the `ta-web:character` key that the sync start writes, and paints a picker in the checklist header only when there are two or more; without an account, or with one character, the header stays as the ISR page served it. The picker does not switch characters itself: it sends `PICK_CHARACTER_EVENT` to the header's account menu, which runs the switch, and repaints when `ta-web:character` changes through a `storage` event. When the active character is read-only (a free account keeps progress only on its first character), a tick is refused, repainted as it was, and a toast offers «Cambiar a …» the writable character; progress the island deduces is painted but not saved for that character. See [Characters and the active character](../members/characters.md).
+With a member session the progress UI also starts `character-ui.ts` («Progreso de [personaje]», PREM-1). The same module paints the picker next to «Tus Dofus» on the planner, which passes its own `host`. It reads the account's characters from the `ta-web:character` key that the sync start writes, and paints a picker in the checklist header only when there are two or more; without an account, or with one character, the header stays as the ISR page served it. The picker does not switch characters itself: it sends `PICK_CHARACTER_EVENT` to the header's account menu, which runs the switch, and repaints when `ta-web:character` changes through a `storage` event. When the active character is read-only (a free account keeps progress only on its first character), a tick is refused, repainted as it was, and a toast offers «Cambiar a …» the writable character; progress the island deduces is painted but not saved for that character. See [Characters and the active character](../members/characters.md).
 
 ### The group
 
@@ -226,5 +226,6 @@ With a member session, `checklist-ui.ts` also loads `group-ui.ts` with `import()
 - `tests/unit/checklist-components.test.tsx` and `checklist-island.test.tsx`: the parts and the island, including the prerequisite cards, «Antes de empezar» and the Objetos search field.
 - `tests/unit/checklist-prerequisite-card.test.ts`: how a prerequisite's text splits into zone, title, detail and optional, and which icon and link it gets.
 - `tests/integration/checklist-page-queries.test.ts`: the queries with real access rules.
+- `tests/unit/checklist-search-placeholder.test.ts` and the last test of `tests/e2e/checklist.spec.ts`: the search placeholder switches to «Buscar paso» at phone width and fits the field at both widths.
 - `tests/e2e/checklist-tramos.spec.ts`: sections with their titles and steps numbered across the checklist, the filter and search hiding a section left without steps, the step title clear of the sheet's close button at phone width, and a checklist without sections keeping its plain list.
 - `tests/e2e/checklist.spec.ts`, `checklist-silvestre.spec.ts` and `checklist-hielos.spec.ts`: the seeded Nebuloso, Silvestre and Hielos pages, with axe; `checklist.spec.ts` also clicks a prerequisite card and checks its group count, and filters Objetos by name; `scripts/seed-e2e.ts` seeds them from `tests/e2e/seed/checklists.ts`.

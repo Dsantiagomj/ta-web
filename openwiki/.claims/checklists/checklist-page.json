@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c7d1ed769edf641b56172f0892ea62d5e9123b2d6a71e98a3d0a5320923da5d1",
+  "pageVersion": "sha256:4959032957f53572d47af6ba530c66b97bc7c3295197a8f2bed79e8cc64133e8",
   "claims": [
     {
       "id": "claim_51ea30f1c59a4b8293b62f471e89f88a",
@@ -558,7 +558,7 @@
         },
         {
           "resource": "repo://tests/e2e/checklist.spec.ts",
-          "version": "repo-file-v1:sha256:cdec63c916b273292a0137739296a35549ce46d4080f00341a2a155318bd19d5"
+          "version": "repo-file-v1:sha256:02379c6146e3e7045227c9509f086f260341cd062945d9ad6599e69679a71cf1"
         }
       ]
     },
@@ -642,7 +642,7 @@
       "evidence": [
         {
           "resource": "repo://src/components/checklist/character-ui.ts#L1-L40",
-          "version": "repo-lines-v1:sha256:6567d656477cbc06a0e5da2bf5fcbe72e091b544fd0f969e66019799592bcc35:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MTRkODJlYTkxM2FjNTY4OTE5ZjNhMDZmYWIxOGU0ZTcwZjlkMGVkMjQxMzIyYzdjYWMzMWNjMTk1ODdkOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5NjgwZDZhNjY1YzBiODI4N2NhODg2YmUxZTJmYjUyMDk2YTNlYjVkMmVmYzE3OThlZjAzYTQ0NzliZGMxMTQifQ"
+          "version": "repo-lines-v1:sha256:aa59925bf63a5c00738c79a72e53161a7f715c541cb6f4a21da0ee7e779c3791:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MTRkODJlYTkxM2FjNTY4OTE5ZjNhMDZmYWIxOGU0ZTcwZjlkMGVkMjQxMzIyYzdjYWMzMWNjMTk1ODdkOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5NjgwZDZhNjY1YzBiODI4N2NhODg2YmUxZTJmYjUyMDk2YTNlYjVkMmVmYzE3OThlZjAzYTQ0NzliZGMxMTQifQ"
         },
         {
           "resource": "repo://src/components/checklist/progress-ui.ts#L86-L125",
@@ -673,10 +673,46 @@
           "version": "repo-lines-v1:sha256:1b62178f70068cf27c3ae82a611a6e3424ce0cfb1041a658fc0f17942be4bb82:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMDY5ODhlMWY2ZjE1ZGI5NDUzMmI2ZDIzNGU4NzkzNzYzOTE0MDQ0YWY0NWE4NzM0OGQyZjY1Mzc2ZTQzNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_ef96e460b1944023bf27147d1d45cc27",
+      "statement": "The checklist search field carries the long placeholder and a short one in data-short; fitPlaceholder measures the long text with the field's font on every width change through a ResizeObserver, falls back to the short «Buscar paso» when it does not fit, and keeps the long text in data-long so a restarted island still knows it.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/ChecklistParts.tsx#L228-L238",
+          "version": "repo-lines-v1:sha256:3bc35307596e4eaaa91355b2c99d898a2cd7dbcea0d50603f0ebc86fec98f7b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMWVjZGNhMjhkZWJhMDVlZDRjYTJlMGJiNTc5ZjAyYjY5YmUwZTI4NjZhN2VmMDM3ZGVmMzNkMDdmOWExMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzYzQyODM3ZmMwODNjOGJkMmI5YjlkNzE5ZGZiNTg2ZDg1NTljNGRkNzE3NmFjZDM2NzMzNGNhMjVhZWJkMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3YjdhMThlZmVkMjNjZjg1NmIyNTc5MDk2YjkyZGMxNDEzYmFjN2M1OGEyNWZiODk0MThhOTk3OWZjYmE2ZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2ZWU2ZDViYjQ4ODkwNDk5ZWYwMjZlZTNiY2Q4ZWVkNjkzNTY1ZTg2OWZhODRjNjgzYWE0ZmIzMWE1ZWQ1YWMifQ"
+        },
+        {
+          "resource": "repo://src/components/checklist/checklist-ui.ts#L369-L390",
+          "version": "repo-lines-v1:sha256:6e70afdaf42064c72d4d3157d0cfc3374cd8ad456bf9bd3b4b8d933b9f47f4f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/strings.ts#L327-L329",
+          "version": "repo-lines-v1:sha256:0e7c7bf48124b341aa7d81d4dc781eff5ff5623e0be3ffb52232c8053831e472:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmExZmJkNjYxOTUwOTQ0YWJhMWQxMTNkNjk2Yjc4ZmQ0OWY5ZjNkZDNiZWM0NGZhMGVhNzc3ZWIxZmQxYjE5OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjVjZjJhZDYwMTEyN2IxNmU1N2JiM2ZjNjM0N2I0ZTY3ZmJhNjBjOTNjZmE0MWQ0MjEwMGJiM2JjNmEyZjE2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjZkODZhYjgyZDY3YzE1OGI0ODgyMzY0ODY1YTBkZTgyMWU1ZThlZDExYTZkYmFhM2RjYjFmOTgwMDk0NDljOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGRkYmM2ZGM0NTI0MjBlNGVjMTU5YWRhYzY3YTMzNDgwNGE4YjQ5ZTZjMTY1MjEzYTJkNzcwYjY1ODg3NDA1NiJ9"
+        },
+        {
+          "resource": "repo://tests/e2e/checklist.spec.ts#L657-L679",
+          "version": "repo-lines-v1:sha256:2425c9796ed7fc7c57076001a7e9b04cd2a8703aea2eed2c7120534a2ec3462a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTQxNjBmNGI1NTkwOWIzYTUwMjY3Y2UxMjQ0MjkwMTk5ZTQzMWQwYWY3MmZhZjczNDFlZTljYWE1NzgwZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1N2U0NmJkNDQ5MGFlZWY0ODg3OTViMmE4N2I0ZTE4MzQzZDgyNGJkMzU2YmQxZDcwZDZlNzE1MzhlODY4MDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8af3997c224b4c6db74050140eb6867a",
+      "statement": "startCharacterUi takes an optional host, defaulting to the checklist header's .ck-head > div, so the planner can paint the same picker next to «Tus Dofus».",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/character-ui.ts#L1-L8",
+          "version": "repo-lines-v1:sha256:a96d2c9f0ceacde72c0d01503ce5abcd9962f46dab1ba4c9455529953fb284e3:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgxNGQ4MmVhOTEzYWM1Njg5MTlmM2EwNmZhYjE4ZTRlNzBmOWQwZWQyNDEzMjJjN2NhYzMxY2MxOTU4N2Q5ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjhlOTg0MGI4NmZlMmI3N2RlYjI5NzM4MWExYTJhYWQ0Mzk2YTQ0Y2IyOTQwZjJkYjUyMzEyZWQzOTVlYzM5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjEyZTQ2MGE2M2U4NzI5NDQxMTkzOGU1Yjk1OTI1YWM5M2IyMzg5MWNhZGJhNWViMWQxNDhjMDA4OGM5OGI3ZiJ9"
+        },
+        {
+          "resource": "repo://src/components/checklist/character-ui.ts#L67-L75",
+          "version": "repo-lines-v1:sha256:cb79677aacbcd163c40d4d20a39af4d85647a32259967803a391f459ae60f272:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTdhZjczOTllYWJlODAzMTc0NzRmM2I1ODA4YzQxY2E0ZDU4NjNmYmE1NjAxMmYxMWEyYTM5MzQwNjA2MWQ0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQ5YmI4MWFiYmRkZTk4M2FkMDk0M2YwN2FiNjllNDgzMTIyNjFhZjkwN2JkZDhiN2NhMTMxNGQ4Yzc0OTQ1OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDcxZTVmYWViMjljYjA3MGFlMzFiY2NlY2RmMTA4NGYyNDRkNjE4NGQ3ZTlmMGU2NDA4NWEwMmIyN2EwNjY2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzRhMDFmYWIzNjMzZDFlZTQ5OWM2MTFiZTE0OTRiOGRjNGU2MzQ1MDc3MjkzZTM1NGU0MDc1MGQyZGYyNjYxMyJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-20T11:00:22.970Z"
+    "at": "2026-12-21T11:00:22.980Z"
   }
 }

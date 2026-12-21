@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0a16d46825fa867cc2b56111ffb1781536e9c8e189adfe375d7c62e6fa1ecd4d",
+  "pageVersion": "sha256:d035a1e776337590178ec7fe52df372a4c06088898205dcaaf5141368b452556",
   "claims": [
     {
       "id": "claim_83f904341aaf4f7d8436ad4d265eeefe",
@@ -116,7 +116,7 @@
         },
         {
           "resource": "repo://src/lib/checklists/poster-progress.ts#L1-L84",
-          "version": "repo-lines-v1:sha256:ea9cf3bb2ea36d2933a8ddec2f536f968994e248d733147c8980dcfcd5ff4a3a:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3NWQ4ZTE4MjVkZDMwYTc5Y2JmZDg0N2VlNmIwOTFmN2EwZDE3NmFiODUyMTI5NjUwMjhiMzcxYTQxNDRiMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3MWQ1NDYzZGQwNTIxN2Q3YmVkYjJhNTVhNDUwZDcwY2E5MGQ1MzUwNjg5NjU5NDczZTQ3NjFlYWJmNTQ3ODkifQ"
+          "version": "repo-lines-v1:sha256:d49df433184f613617e80ef77bb206a46b6ea00e60d165e3ec3e8d24e09ecf40:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3NWQ4ZTE4MjVkZDMwYTc5Y2JmZDg0N2VlNmIwOTFmN2EwZDE3NmFiODUyMTI5NjUwMjhiMzcxYTQxNDRiMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3MWQ1NDYzZGQwNTIxN2Q3YmVkYjJhNTVhNDUwZDcwY2E5MGQ1MzUwNjg5NjU5NDczZTQ3NjFlYWJmNTQ3ODkifQ"
         }
       ]
     },
@@ -302,19 +302,19 @@
     },
     {
       "id": "claim_ec046edc1a384e41a9fd8a408fd8ced3",
-      "statement": "The poster progress endpoint adds to each model the egg the menu shows for that checklist (its Dofus guide egg, or the first crown egg), through withEggs, for the first-sign-in import dialog; a checklist without an egg keeps its model unchanged.",
+      "statement": "The poster progress endpoint adds to each model the menu name of its checklist and the egg the menu shows (its Dofus guide egg, or the first crown egg), through withCardData, for the first-sign-in import dialog; a model without a menu entry stays unchanged and one without an egg gets no egg field.",
       "evidence": [
         {
-          "resource": "repo://src/endpoints/checklist-poster-progress.ts#L37-L49",
-          "version": "repo-lines-v1:sha256:588d6d0af73b387d65e96916a73afd6f663ffd4addcd8a62cd55c58c728f524c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxZDIzNGI2ODhmMmI4MjY3YzA0NDhhMmFlMDAyZDM2YmNjYzExYjY3ZDY3YzJjYzA5ZDk5N2FlOTM1ZjFlZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2YzAwZDc5OTQzY2VlYWQ1MjdkYjJiNmY4OGRhZDgwYmY2NzNmZjI2Njc0ODUzNGYxODZmMTdjNzFhNTVhZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyM2I4NDY2Y2RkN2ZiZmI2ZmQ4N2Y2MDVhMzU4N2U3MDlmY2ZkYmQ4ZDZkNjBiM2UyOWY2YzkxOTk4ZmQxY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3YzJmNTVlNGYxZWMzNTE0MGE4Njg2MTlkOTE5MmZkYzkwMzRjYzllOTkzNWFhMjRjZDM5ZGMzZDY3YjZiZWIifQ"
+          "resource": "repo://src/endpoints/checklist-poster-progress.ts#L37-L50",
+          "version": "repo-lines-v1:sha256:2d3a747fc4def21f374ded50eb1d5c42a15272302ffb6b33dcd96a2a5e94c191:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxZDIzNGI2ODhmMmI4MjY3YzA0NDhhMmFlMDAyZDM2YmNjYzExYjY3ZDY3YzJjYzA5ZDk5N2FlOTM1ZjFlZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2YzAwZDc5OTQzY2VlYWQ1MjdkYjJiNmY4OGRhZDgwYmY2NzNmZjI2Njc0ODUzNGYxODZmMTdjNzFhNTVhZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyM2I4NDY2Y2RkN2ZiZmI2ZmQ4N2Y2MDVhMzU4N2U3MDlmY2ZkYmQ4ZDZkNjBiM2UyOWY2YzkxOTk4ZmQxY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3YzJmNTVlNGYxZWMzNTE0MGE4Njg2MTlkOTE5MmZkYzkwMzRjYzllOTkzNWFhMjRjZDM5ZGMzZDY3YjZiZWIifQ"
         },
         {
-          "resource": "repo://src/lib/checklists/poster-progress.ts#L58-L76",
-          "version": "repo-lines-v1:sha256:8fa7ff5638f0572dbd9fe479f553c2cd341221432b1a531c95e1df34b0d61ca9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhOGNhYThkZTY0YzhmYTAxN2ZmNWY3MTc2NGQxZWU0NzI0ZDY2ZDc5ZGY4YzdkNjMyNTMyODM2MDdmZDFmODEifQ"
+          "resource": "repo://src/lib/checklists/poster-progress.ts#L61-L77",
+          "version": "repo-lines-v1:sha256:c3c2e7c1d91c55509baf3516bd6faeebc995d6981bb5f160116ef7ac1332e4f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhOGNhYThkZTY0YzhmYTAxN2ZmNWY3MTc2NGQxZWU0NzI0ZDY2ZDc5ZGY4YzdkNjMyNTMyODM2MDdmZDFmODEifQ"
         },
         {
-          "resource": "repo://tests/unit/checklist-poster-progress-endpoint.test.ts#L40-L70",
-          "version": "repo-lines-v1:sha256:c9a02b8d26d3a673c713b729eda540b03eed69b4dee3cee053e8ee473d23ad15:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmNWU3OWVkY2UyODM5ZTlhMjEwNTFiZWI5MjcyNDIwODUxYTQxODBiODcxNWYxMWUyZjgzM2NhNTUxNTQ1MjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MWFhMzIzM2U3YjY4Y2Y3YTllNGM3ZTQ1YmI4MTU0MTBhYjQzN2QzMDBjODY2Y2VmMjhkNjEwN2QxYTg5NmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmYjgyYjMxZGJmZTEwY2MyZTQ3ODg2YTNhOGQwNzAyZTEwNmUzZWUwOWQxYTFhNjllZDY1ODA3M2Y5ZGM4OWQifQ"
+          "resource": "repo://tests/unit/checklist-poster-progress-endpoint.test.ts#L40-L88",
+          "version": "repo-lines-v1:sha256:f082e71ed890c2105385b0727ac40030494b96aa903188ce13ad5a5c99e8e50a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMzI4NjlmZTA5Nzc2MTk5ODZmODQzZDJlZDgwOTViY2QxNWFkOTg0NjUxMTY5YjUxMTJkMThjNmVlYWE3OTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -331,6 +331,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-15T11:00:29.735Z"
+    "at": "2026-12-21T11:00:22.980Z"
   }
 }

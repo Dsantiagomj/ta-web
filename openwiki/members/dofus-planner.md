@@ -12,6 +12,8 @@ sources:
     resource: repo://src/components/dofus/DofusGuideParts.tsx
   - id: openwiki-source-a476ac31f26f5ebf318f57fa
     resource: repo://src/components/planner/planner-island.ts
+  - id: openwiki-source-14594b4be3fb6931e6d9fc4f
+    resource: repo://src/components/planner/planner.css
   - id: openwiki-source-8a79b0a0d60a06f8e7237cae
     resource: repo://src/components/planner/PlannerBoot.tsx
   - id: openwiki-source-286a9d83c0f7edd744344f92
@@ -46,10 +48,10 @@ sources:
     resource: repo://tests/unit/planner-route.test.ts
   - id: openwiki-source-2e8b43de992f931b8a241a14
     resource: repo://tests/unit/planner-shopping.test.ts
-generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+generated: { by: "claude-code", at: "2026-12-21T11:00:22.980Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-20T11:00:22.970Z
+    at: 2026-12-21T11:00:22.980Z
 ---
 
 # Dofus planner
@@ -71,7 +73,7 @@ The slug `planificador` is reserved for guides and listed among the proxy's know
 
 - The cards come from a cached read of the published Dofus guides (`unstable_cache`, key `planner-cards`, the Dofus guides tag and lifetime) rendered by `PlannerCards`: the index's card markup inside a button with `aria-pressed`, one per published Dofus.
 - A member with current Premium also receives the planner data, read on the server, and `PlannerBoot` starts the island on it.
-- Everyone else (no session, free or lapsed) sees the same cards inside an `inert` list, a `PremiumLock` line and a ghost route; neither the data nor the island travels in their response.
+- Everyone else (no session, free or lapsed) sees the same cards inside an `inert` list, with the `PremiumLock` line in place of the hint and before the cards, so a phone shows why they cannot be picked without scrolling (UX-15), and a ghost route; neither the data nor the island travels in their response.
 
 The page imports `achievement.css`, `game.css` and `members.css` itself, because it reuses the rows, done circles and list titles of the achievement and Dofus guides and does not go through `/[slug]`.
 
@@ -120,7 +122,7 @@ The island shows the list in the «Lista de compras» tab: a summary of what is 
 `startPlanner` (`src/components/planner/planner-island.ts`) runs outside React over the server markup, with the pure helpers in `src/lib/planner/client/logic.ts`:
 
 - **State per character.** The picked Dofus, the dungeon runs marked done, the «Antes de empezar» dungeons done (`dungeons`) and the items the character has (`owned`, positive integers by item ID) are stored under `ta-web:planner:<character id>` (or `ta-web:planner` without characters), so each character has its own plan (see [Characters and the active character](characters.md)); a state saved before `owned` or `dungeons` existed still loads. `?dofus=<slug>` adds that Dofus to the picks when it is a published one, and the island then removes the parameter from the address, keeping `?vista=`.
-- **Cards.** Clicking a card toggles it; each card shows «Te faltan N de M» or «Completo» (nothing for a Dofus without quest rows), and the section names whose progress it is.
+- **Cards.** Clicking a card toggles it; each card shows «Te faltan N de M» or «Completo» (nothing for a Dofus without quest rows). With one character the section names whose progress it is; with two or more that line hides and the island starts the checklists' `startCharacterUi` with the «Tus Dofus» heading block as `host`, so «Progreso de [personaje]» sits next to the title and switching goes through the account menu as on a checklist (UX-16).
 - **Route.** It draws a summary (quests, stops and passes saved), each zone stop with its rows (the quest's giver, level, place, the Dofus that ask for it or «Requisito»), and each «Mazmorras juntas» stop with three steps (advance every quest to its dungeon, run each dungeon once, finish and mark them) and a toggle per run. A collapsible list holds the done quests of the picked Dofus, each with «Desmarcar».
 - **Marking.** Marking a quest writes the same progress as everywhere else (`markQuest` into `ta-web:progress`) and shows the quest-done toast with «Deshacer»; without reduced motion the row slides out before the route redraws, and redraws go through `smoothUpdate` with the view transition type `planificador`. Rows carry no `data-q`, so the site-wide quest-done island does not add its own buttons to them.
 - **Read-only characters.** With a read-only active character (`activeReadOnly`, a free member's extra character) marking and unmarking are disabled.

@@ -38,6 +38,8 @@ sources:
     resource: repo://src/components/members/identity/IdentityCard.tsx
   - id: openwiki-source-e4cbf188bd5a29816446d985
     resource: repo://src/components/members/members-strings.ts
+  - id: openwiki-source-fb5bbb95775e2737c896fe63
+    resource: repo://src/components/members/members.css
   - id: openwiki-source-0051d90488197768bf6209de
     resource: repo://src/components/members/perfil/EmailChange.tsx
   - id: openwiki-source-10b9deca4934ab210fe65bbf
@@ -72,10 +74,10 @@ sources:
     resource: repo://src/lib/members/require-member.ts
   - id: openwiki-source-c3f60a6b629325f1b9a3fbce
     resource: repo://src/lib/members/servers.ts
-generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+generated: { by: "claude-code", at: "2026-12-21T11:00:22.980Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-20T11:00:22.970Z
+    at: 2026-12-21T11:00:22.980Z
 ---
 
 # Member screens and account APIs
@@ -119,9 +121,9 @@ The first stop after a new account signs in. `requireMember` guards it with its 
 
 ## /cuenta tabs
 
-`src/app/(frontend)/cuenta/(pestanas)/layout.tsx` frames the four tabs, Perfil, Personajes, Suscripción and Privacidad: the identity card on the left (Astrub banner, the account picture as an upload button, name, the plan as a `PlanTag`, email and «Miembro desde…» from `memberSince`) and on the right the title, `AccountTabs` and the open tab. The tabs are real links with `aria-current="page"`, not a tablist, and one absolute indicator slides between them. A `template.tsx` remounts the panel on each tab change so it enters with the `rise` animation.
+`src/app/(frontend)/cuenta/(pestanas)/layout.tsx` frames the four tabs, Perfil, Personajes, Suscripción and Privacidad: the identity card on the left (Astrub banner, the account picture as an upload button, name (two lines at most, the full name as `title`; UX-12), the plan as a `PlanTag`, email and «Miembro desde…» from `memberSince`) and on the right the title, `AccountTabs` and the open tab. The tabs are real links with `aria-current="page"`, not a tablist, and one absolute indicator slides between them. When they do not fit (on a phone) the row scrolls sideways: `AccountTabs` sets `data-more` (`start`, `end` or `both`) so the side with more tabs fades out with a mask, and brings the active tab into view, at once on load and smoothly on a tab change unless reduced motion is on; only the row scrolls, never the page (UX-11). A `template.tsx` remounts the panel on each tab change so it enters with the `rise` animation.
 
-- **Perfil** (`/cuenta`): «Tú» (the account picture and the display name through `/api/auth/update-user`), the email row (`/api/auth/change-email`: the first link goes to the current address and, once opened, a second one to the new address; the pending message names both), the password row (`/api/auth/change-password`, only when the account has a password), linked Google and Discord accounts with link and unlink, and the Apariencia card (see [Theme and mode](../frontend/theme-and-mode.md#account-apariencia-card)). The page reads the theme and mode cookies for that card, resolving the theme with the account's Premium entitlement.
+- **Perfil** (`/cuenta`): «Tú» (the account picture and the display name through `/api/auth/update-user`), the email row (`/api/auth/change-email`: the first link goes to the current address and, once opened, a second one to the new address; the pending message names both), the password row (`/api/auth/change-password`, only when the account has a password), linked Google and Discord accounts with link and unlink (when a row is too narrow, its buttons drop below the text, measured by a container query on the list; UX-09), and the Apariencia card (see [Theme and mode](../frontend/theme-and-mode.md#account-apariencia-card)). The page reads the theme and mode cookies for that card, resolving the theme with the account's Premium entitlement.
 - **Personajes** (`/cuenta/personaje`): one card per character, with name, server, sex and class. The card shows the class head, name and server and one «Editar personaje» that opens the full form below; without a real character (none, or the provisional one without class) the form starts open. A free member can edit only the writable character and sees a Premium slot for more; a Premium member can create more. Saving dispatches `ACCOUNT_CHANGED_EVENT` (`announceAccountChange`) so the header's account menu fetches `/api/me` again and shows the new character or drops «Crea tu personaje». See [Characters and the active character](characters.md).
 - **Suscripción** (`/cuenta/suscripcion`): `PlanCard` with the account's plan (free, Premium or lapsed) and what it includes, among it the devices at once, read from `freeSessionLimit` for the free plan (see [Premium and billing](premium-and-billing.md)).
 - **Privacidad** (`/cuenta/privacidad`): open sessions, data download and account deletion. The page reads the sessions on the server with only the columns it shows (device from the user agent, last activity, which one is current), so a session token never reaches the browser. «Cerrar sesión en todos» calls `/api/auth/revoke-sessions` after a confirmation; there is no per-session sign-out. The card also states the device limit: a free account sees how many devices it may keep signed in (`freeSessionLimit`; signing in on another closes the oldest) and a `PremiumLock` line, a Premium account that it has no limit.

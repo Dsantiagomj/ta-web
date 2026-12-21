@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4eb33e182076259dd2a8275d70b2a5632ac7525d11cdc7c4d4eb0e44d838faa5",
+  "pageVersion": "sha256:4b276d7517e901774bc66ca36b47c29520aa8d75044df2434afdc7bcd9511b3f",
   "claims": [
     {
       "id": "claim_35fde34cdf674edca408fee7ff5d2483",
@@ -271,8 +271,8 @@
       "statement": "The Postgres adapter's afterSchemaInit adds the member account tables from src/lib/members/schema.ts, which are not Payload collections, so the dev push and migrations know them.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/schema.ts#L394-L435",
-          "version": "repo-lines-v1:sha256:03356d514b3f29997905934abcaf5282cb14ed0a517816d029d52965b79dd56b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5MDY2ZWM3M2IxMTE2NjZlZGNkMTMzZjRlNTVhMDBjNmFjZjliNjYwMGEwNTM3OWRiMzg3NmQxNGY5OTVkNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3NmI5MWRiM2QzMTdlNGNiNmI2ZDRhMTQyMDI5YmMxZmQ4MDAwZjljMzQzMGNlMDRlMGVhNGJiZWYxN2ZhZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/members/schema.ts#L440-L484",
+          "version": "repo-lines-v1:sha256:51f87a65cd9394ddebba31f20ee00bfef1f6efc7e9fccbf3825533cc9dfa64d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5MDY2ZWM3M2IxMTE2NjZlZGNkMTMzZjRlNTVhMDBjNmFjZjliNjYwMGEwNTM3OWRiMzg3NmQxNGY5OTVkNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3NmI5MWRiM2QzMTdlNGNiNmI2ZDRhMTQyMDI5YmMxZmQ4MDAwZjljMzQzMGNlMDRlMGVhNGJiZWYxN2ZhZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/payload.config.ts#L182-L184",
@@ -292,11 +292,11 @@
     },
     {
       "id": "claim_51547c96868c4cbe9843d909d8b9d3c7",
-      "statement": "Besides accounts and sessions, the member schema holds profiles, progress, entitlements, avatars, comments with their reports and blocks, the shared member_rate_limit counter table, member_device (each account's hashed browsers and IPs), member_block (blocked accounts), member_closed_session (hashed tokens of sessions the free-account limit closed), member_step_note (per-character step notes), member_saved_guide (saved guides) and the checklist group tables member_group and member_group_member.",
+      "statement": "Besides accounts and sessions, the member schema holds profiles, progress, entitlements, avatars, comments with their reports and blocks, the shared member_rate_limit counter table, member_device (each account's hashed browsers and IPs), member_block (blocked accounts), member_closed_session (hashed tokens of sessions the free-account limit closed), member_step_note (per-character step notes), member_saved_guide (saved guides), the checklist group tables member_group and member_group_member, member_import_offer (the account's answer to the import offer) and the undoable import batches member_progress_import with their rows in member_progress_import_row.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/schema.ts#L94-L393",
-          "version": "repo-lines-v1:sha256:18a920f73ea93c7c1b211b359606127b28c0ac3ddda8ae64d06a159d06fb1379:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDg1NzM3YmIwZmFjYjNhZWIzOGJkZmU4YWU4ZDVhMDU1ZTViODI0YWE1YmIzNGRhMjE2ZTk5ZWRmYjBlZDAxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlMTdlNjIxOTYyZDM4MzdhZmM5MjFiZWQ4YTg3ZmUzMmUwZWMwZTUyY2ZjOTdhNTEwNzc3YmQxZTAxY2YxNTNmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyZDFjNTk5MDI1YTU4YmYyYzU5MmExYWE4MzVhMzNiNzk3NzBmZWE3MjlmMWQ1Y2Y2ODUwMzhhN2ZmNDY2NjAzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5NGFkNmRkZTZiNGUyYWMxNDRmM2QxNGMwNGUxNDFiMjM4ZTliMmRiMjU1ZmQwNmM5YzI5ZjcxMmI4OWRkOWNjIn0"
+          "resource": "repo://src/lib/members/schema.ts#L94-L439",
+          "version": "repo-lines-v1:sha256:68bfb62891283d160f3a04352b46d1bc65ded724844c6c29f8c07b6507ae7c2d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQ2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDg1NzM3YmIwZmFjYjNhZWIzOGJkZmU4YWU4ZDVhMDU1ZTViODI0YWE1YmIzNGRhMjE2ZTk5ZWRmYjBlZDAxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlMTdlNjIxOTYyZDM4MzdhZmM5MjFiZWQ4YTg3ZmUzMmUwZWMwZTUyY2ZjOTdhNTEwNzc3YmQxZTAxY2YxNTNmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyZDFjNTk5MDI1YTU4YmYyYzU5MmExYWE4MzVhMzNiNzk3NzBmZWE3MjlmMWQ1Y2Y2ODUwMzhhN2ZmNDY2NjAzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5NGFkNmRkZTZiNGUyYWMxNDRmM2QxNGMwNGUxNDFiMjM4ZTliMmRiMjU1ZmQwNmM5YzI5ZjcxMmI4OWRkOWNjIn0"
         }
       ]
     },
@@ -321,6 +321,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-20T11:00:22.970Z"
+    "at": "2026-12-21T11:00:22.980Z"
   }
 }
