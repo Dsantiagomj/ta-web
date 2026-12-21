@@ -1726,7 +1726,7 @@ mark.hit {
   line-height: 1.4;
 }
 
-/* En directo (FooterLive): el punto se enciende, el fondo toma el violeta de Twitch como la
+/* En directo (footer-live.ts): el punto se enciende, el fondo toma el violeta de Twitch como la
    franja de la portada y la tarjeta entera lleva a su canal. */
 .live-card--on {
   position: relative;

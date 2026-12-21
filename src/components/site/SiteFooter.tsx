@@ -2,11 +2,11 @@ import { useId } from 'react'
 
 import { Lockup } from '@/components/brand/Lockup'
 
-import { FooterLive } from './FooterLive'
 import { SocialIcon, UpIcon } from './icons'
 import { resolveSiteSettings, type SiteSettings } from '@/lib/site-copy/resolve'
 
 import { LEGAL_LINKS, type NavLink, type Section, SECTIONS, social, TOP_ANCHOR } from './nav'
+import { footerLiveScript, liveCardHtml } from './footer-live'
 import { NEW_TAB, NewTabNote } from './NewTab'
 import { Soon } from './Soon'
 import { StaticImg } from './StaticImg'
@@ -16,6 +16,7 @@ import './site.css'
 const DEFAULT_SETTINGS = resolveSiteSettings(null)
 
 const s = siteShellStrings.footer
+const newTab = siteShellStrings.newTab
 const CHANNELS = ['twitch', 'kick', 'youtube'] as const
 
 /**
@@ -23,7 +24,8 @@ const CHANNELS = ['twitch', 'kick', 'youtube'] as const
  * los directos; Explorar, con las secciones; y Comunidad, con el Discord, Ko-fi y
  * los canales de Torre en casillas de inventario. Abajo, la banda legal. Cada enlace sale
  * una sola vez: Discord y Ko-fi van en sus tarjetas y las casillas son los tres canales.
- * La tarjeta de Torre dice dónde emite y, en el navegador, si está en directo (FooterLive). Los
+ * La tarjeta de Torre dice dónde emite; un script inline (footer-live.ts) la cambia en el
+ * navegador si Torre está emitiendo. Los
  * enlaces legales llegan de la colección pages (legalLinks); sin ellos, van a Squarespace.
  * Los textos, el nombre del © y las redes son de «Ajustes del sitio» (loadSiteSettings); las
  * secciones de Explorar, en su orden y sin las ocultas, de «Navegación» (loadNavigation).
@@ -60,13 +62,18 @@ export function SiteFooter({
               {s.torre}
             </h2>
             <p className="ft-torre__bio">{f.bio}</p>
-            <FooterLive
-              title={f.liveTitle}
-              text={f.liveText}
-              twitchUrl={social('twitch', settings.socials).href}
-              liveTitle={s.live.title}
-              liveWatch={s.live.watch}
+            {/* El script la cambia si Torre está en directo (footer-live.ts). */}
+            <div
+              className="ft-live"
+              data-live-url={social('twitch', settings.socials).href}
+              data-live-title={s.live.title}
+              data-live-watch={s.live.watch}
+              data-live-new-tab={newTab}
+              dangerouslySetInnerHTML={{
+                __html: liveCardHtml({ title: f.liveTitle, text: f.liveText }),
+              }}
             />
+            <script dangerouslySetInnerHTML={{ __html: footerLiveScript }} />
           </div>
         </section>
 
