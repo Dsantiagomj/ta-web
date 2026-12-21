@@ -76,10 +76,10 @@ sources:
     resource: repo://tests/unit/member-api-reserved.test.ts
   - id: openwiki-source-48d812c498c4fd635b24b4dd
     resource: repo://tests/unit/member-email-resend.test.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-21T11:00:22.980Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-21T11:00:22.980Z
 ---
 
 # Member accounts and sign-in
@@ -132,7 +132,7 @@ The beta is enforced in several places so that nothing reveals whether an accoun
 
 `src/app/(frontend)/api/auth/[...all]/route.ts` mounts Better Auth at `/api/auth/*` for GET and POST. The static `auth` folder wins over Payload's `/api/[...slug]` catch-all; a unit test checks that no Payload collection, global or endpoint is named `auth`. Every response, including the 404 when off and the 500 on an unexpected error, carries `Cache-Control: private, no-store`, because responses carry session cookies. Errors go to Sentry.
 
-`/api/me` returns the viewer's account for the header and the account pages: `{ signedIn: false }`, or the member's name, email, avatar, whether that avatar is an uploaded picture, the account's creation date (`memberSince`), the Premium flag, the plan (`free`, `premium` or `lapsed`) and the characters (profiles with class, sex, server, their class head and whether they are read-only, default first). Without Premium only the oldest character takes progress, so the others come back with `readOnly: true` (`writableProfileId`, see [Characters](characters.md)). The avatar is the uploaded picture, else the main character's class head, else the provider's image. It reads the session through `getViewer`, which also reads entitlements on every call, so a revoked right cuts access at once; a session whose member row was deleted reads as signed out. It is `force-dynamic`, 404 when off and `private, no-store`.
+`/api/me` returns the viewer's account for the header and the account pages: `{ signedIn: false }`, or the member's name, email, avatar, whether that avatar is an uploaded picture, the account's creation date (`memberSince`), the Premium flag, the plan (`free`, `premium` or `lapsed`), the characters (profiles with class, sex, server, their class head and whether they are read-only, default first) and `importOffered`, true once the member answered the first-sign-in import dialog on any device (a `member_import_offer` row; see [Progress sync](progress-sync.md)). Without Premium only the oldest character takes progress, so the others come back with `readOnly: true` (`writableProfileId`, see [Characters](characters.md)). The avatar is the uploaded picture, else the main character's class head, else the provider's image. It reads the session through `getViewer`, which also reads entitlements on every call, so a revoked right cuts access at once; a session whose member row was deleted reads as signed out. It is `force-dynamic`, 404 when off and `private, no-store`.
 
 ISR pages never read the session: the same HTML is cached for everyone. Only dynamic route handlers and pages import `getViewer` or `getAccount`, and the `member-viewer-isr` unit test walks the import graph of each route to enforce it.
 

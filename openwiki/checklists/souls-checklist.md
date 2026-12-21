@@ -12,6 +12,8 @@ sources:
     resource: repo://src/components/checklist/souls-ui.ts
   - id: openwiki-source-37f1e9e7d970a1cb4f17ee41
     resource: repo://src/components/checklist/SoulsIsland.tsx
+  - id: openwiki-source-0955f7688eb9b939b9be90b1
+    resource: repo://src/lib/checklists/progress/legacy-keys.ts
   - id: openwiki-source-64cb67184a332f58fce45aeb
     resource: repo://src/lib/checklists/queries.ts
   - id: openwiki-source-7918fa5238f81baeda94f9d6
@@ -22,10 +24,10 @@ sources:
     resource: repo://src/lib/checklists/souls.ts
   - id: openwiki-source-1addf1a05f8d53fe7dea95d6
     resource: repo://src/lib/dofusdb/map-items-monsters.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-21T11:00:22.980Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-21T11:00:22.980Z
 ---
 
 # Souls checklist (Ocre)
@@ -94,7 +96,7 @@ Each soul card (`Soul`), modelled on Torre's tool, has the large image, the name
 - the search, «hide owned», backup and reset;
 - an animation when a soul is ticked and a celebration when a stage, or the whole list, is complete, none of it under reduced motion.
 
-React owns every node; the UI never moves one. On first run it brings over the old Ocre's `cosecha:done` once (`migrateSouls`). With a member session it also starts the character picker in the header, as the steps checklists do (see [Checklist page](checklist-page.md#whose-progress)).
+React owns every node; the UI never moves one. On first run it brings over the old Ocre's `cosecha:done` once (`migrateSouls`); like the steps checklists, it skips that while the active character is read-only or a member session holds old progress for another character (`legacyHeld`, see [Checklist progress](progress.md)). With a member session it also starts the character picker in the header, as the steps checklists do (see [Checklist page](checklist-page.md#whose-progress)).
 
 ### The soul counter
 

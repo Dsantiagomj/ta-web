@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ba300199d34392362c58c801c471bf85934c16780229ce26a8e6ed8ef48a5f48",
+  "pageVersion": "sha256:3adaad7c0efed8336a648c7dd30e14f61d46b9e7315b04db93c0b6a0a120fc16",
   "claims": [
     {
       "id": "claim_46a7ecf7c01f4151af666d14fb666d91",
@@ -156,11 +156,11 @@
     },
     {
       "id": "claim_cfca24e2c650490dae201eda92faef01",
-      "statement": "There are seventy-five committed migrations today.",
+      "statement": "There are seventy-seven committed migrations today.",
       "evidence": [
         {
-          "resource": "repo://src/migrations/index.ts#L1-L453",
-          "version": "repo-lines-v1:sha256:1ab563ccd36c52d4d6262e17b811f5712645a92ff915d7859c67c64c21ab804d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/migrations/index.ts#L1-L465",
+          "version": "repo-lines-v1:sha256:f2ff532decf58462a3f351fb9cc9a1411c25f52f0b559b3c17b1944233bed70e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDY1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -785,8 +785,8 @@
           "version": "repo-file-v1:sha256:3dd0ee0a20cd6b3cc4f68878b71f6f9c58be02ab9d6f5cffa53d43977b4df412"
         },
         {
-          "resource": "repo://src/app/(frontend)/planificador/page.tsx#L1-L95",
-          "version": "repo-lines-v1:sha256:30bd123aed8cd28c25725368f0a5572625e46eb5e126d68ac7041a5ebee40ebb:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYjAyMDJiMDFlMjY4NzYzMzhmNjI5NjFkY2UyYTk3ZGMzNzI2MTNmM2Q3ZDdjMzk1M2JhMmUzYmExMTQ1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/planificador/page.tsx#L1-L94",
+          "version": "repo-lines-v1:sha256:29af86776f1714886fe46a58412087bc7ef525659460d51fc5102bb06be54866:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYjAyMDJiMDFlMjY4NzYzMzhmNjI5NjFkY2UyYTk3ZGMzNzI2MTNmM2Q3ZDdjMzk1M2JhMmUzYmExMTQ1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/components/site/AccountButton.tsx#L296-L307",
@@ -829,10 +829,28 @@
           "version": "repo-lines-v1:sha256:d319efb14a99134c4d495ff66442931f95c5d991f3f8b438ff616e340b22a667:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2IwOGE5ODg1YzhmYzUzMmEwZWY2MDcxYzBlYzQ0MmY1ZjU4MzI1NDNjMWFkZWI5OGU2Yjc0MGQxNTNiNmIwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDE3YWIwZGI4MzI5NmZmYjJiZjEwZjk2NjAzZTA3Yzg5YmY3NGFjNTRhZTEzMGZiYWIwYjVkMzMyYWMyZTIxYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzM5M2RmMTNhMDRhNjMzYmIwMDQ1YTAzZGE0MTdkNTRlNDExMTBiNDExNDM3ZjJjZGI4MDYxMTYzZmU5M2Y5OCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_671d073cf4e34669a1cd00f3230c2a5a",
+      "statement": "The first-sign-in import dialog is offered once per account, and every upload of a browser's progress goes into an import batch the member can undo for 30 days from /cuenta/personaje.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/members/personaje/ImportsSection.tsx#L1-L60",
+          "version": "repo-lines-v1:sha256:eefa0e27680e1b2bd23805600c60494898d759c920b1ac04492c4ed7a3b9de71:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0YjYxMTY2MmY5MTJiMDNlYTBlYmE0NmE2NDQ3YzBkZjAwYjU0Mzc3ODIzNjkxMDI4OGFhZjUwMjBlNmZmMjQifQ"
+        },
+        {
+          "resource": "repo://src/lib/members/progress-imports.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:082f698e8de9bc33b4370f71cf9187bd18f3bbcfced3789f81fe440cc2e4f2a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NWZiMTBlMTk2N2NiYzZlNzA1MTE4NTAzZDJmMWU0Yjg4YzFkNGQ5ODEzNmUyYzhlNmY1NTU3MDM2M2EwYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwYjc5YTU2MDNhNDNiOTBjZTU2ZmM3OTI1NTljMmU3MzE5MGFiNDNlYzI5ZTI0YjE1MzJmYjdlZDcwMTE5ZmYifQ"
+        },
+        {
+          "resource": "repo://src/lib/progress-sync/offer.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:00f289b2ab38cd6b18b100ec224f7d868aefb3200eaacb0e4aa23623979ff778:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5NTNlYjZmNTdmZDI4MzM2ZTM4NDEzZmYzMTljYWNkMTZkZWNiYzBkOGZmNDE3MTNhMWZhZTZlOGRlYTJmNjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyNjVmOTUzMDBmZDc3NDEyY2ZmMzM4NWQyZjk4YzEwNGRkOTFjYjA4NGI1ZDAxN2ViMzFkNjEwM2IzNjI2ZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-20T11:00:22.970Z"
+    "at": "2026-12-21T11:00:22.980Z"
   }
 }

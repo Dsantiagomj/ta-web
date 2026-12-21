@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:af9e85f0a984a19b824e6d7a2407617a4d5a9880a4f0f12eade2935f01bfb59f",
+  "pageVersion": "sha256:97675b5acb04b83478614b9e19e24efe1127441c8bef39380c1b4172abdced56",
   "claims": [
     {
       "id": "claim_7ef9fb6d389948debdeb5073fc758525",
@@ -214,11 +214,11 @@
     },
     {
       "id": "claim_90edab8d7a514f54a91efba778445adc",
-      "statement": "/api/me returns signedIn false or the member's name, email, avatar (uploaded picture, else the main character's class head, else the provider image), whether it was uploaded, the account creation date, Premium flag, plan and profiles ordered default first, read through getViewer on every request.",
+      "statement": "/api/me returns signedIn false or the member's name, email, avatar (uploaded picture, else the main character's class head, else the provider image), whether it was uploaded, the account creation date, Premium flag, plan, profiles ordered default first and importOffered, whether the member already answered the import offer, read through getViewer on every request.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/account.ts#L28-L100",
-          "version": "repo-lines-v1:sha256:d97d4a20e98ad526b277a3aaac7cc337121ee029d2c683ede470d4619295cfc5:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyOWYwZTk0YTZiMmJhNDg4NTY2NTAyZjViOWNkODYxZjgyMzcyMGExODU3ZDM4MDA4ZjdmMzNkMGY5YmY4ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/members/account.ts#L28-L110",
+          "version": "repo-lines-v1:sha256:3cd32dbd5b7bc4d583095fc059df79a65d97e3f6e4f5c28658e83ef3ae249295:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyOWYwZTk0YTZiMmJhNDg4NTY2NTAyZjViOWNkODYxZjgyMzcyMGExODU3ZDM4MDA4ZjdmMzNkMGY5YmY4ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/members/viewer.ts#L58-L94",
@@ -292,10 +292,10 @@
       "evidence": [
         {
           "resource": "repo://src/components/site/AccountButton.tsx#L262-L276",
-          "version": "repo-lines-v1:sha256:444a3537be9118170760118bdd95de06c221937d52d29b6c2f3aba3e75e169b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5NjNmNmRjNTNmMzBlNzU5ZmQ5ZDVhYWU1OWRkZTVmZjQzYzY3ZTc3YWNkOTRmMTNjYzNiYjRhZDg0NzU0NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4Mzg2ZDM2OWI4NWZhMWQ2ZTM3NTA3YjVkYjliNTdjOTgyNDRjNzZlMjZlZDU5MzQxYTNiMWZlNjliNmNkMzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyZGRjMzBlYzc5M2U0NmM2ZjA1YTUxYjI0MGFhNWY4YjEwZDg5MmNhYzBlNzcyMGNjZDFmYjAwNGY1ODI0MWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhM2ZjMTllNTc4NDk1NjkyYzUzY2ZjODYzMWJmMzZmN2E4ZWU4NWE0NWMxNTExYjIxOTBhZTFhMTUzM2YwMWQifQ"
+          "version": "repo-lines-v1:sha256:b552518f78713c555bc7665daa03181094bf7818790054563d979ff24d62b742:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxYzVhYjFiMjYzM2U0NDU1MGEzYWFjNTNhYmRmZGNmNzM0YmU0Njk2YTdiMWVlNzI4MzkxNTc3MmZiN2IwMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhZTM4NDIxNDliNjRjMGJmYWMzMDkxMTk5Y2VlOWNkYzNkOTg3YmYxYzJlZjljYzc3N2U2Zjc1NjUwOGQzNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyYmNiYTYyOGYxYmFkYjRkMWEzYmJkOTNhMmY3NDliMzIyZmYyMzRlN2I1NTE0NDlmOTcxYzAxZjllOGM0ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiYzM5NDJiYmMxNTBjY2Y1OGVmOWI5YzkwZTVmNGU1Nzc3NzAyMzhjODU2NGU3ZjI1ZjliMWZlNDI2MjJjMzMifQ"
         },
         {
-          "resource": "repo://src/components/site/AccountButton.tsx#L432-L457",
+          "resource": "repo://src/components/site/AccountButton.tsx#L458-L483",
           "version": "repo-lines-v1:sha256:2e2e76717ca3152c2909ad43bdcf03dcc0caeb6442e2e5c94af260e78c3d3cdd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOGY5YzJhNzYyNjQwMjJmM2QxMjg1NTNlMzI0ZGNmNzI4ZWRmY2UyOWNjYzA1ZTUyY2MyNTQ0ZTRmM2E2ZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiZjM5YTg3MjM2NzBlYjBhMWFmYmExMzZhMTkwYTM3MjczNzZjMmJmZDAxMWYwZmVhMjEzNTc1NWI0ZjhkNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxMGNjMGI5OGVhYTM4ZWQyYzhjMTUwYzEyNTU3Mzk0Mjg0ZjZiMjhlNTk2MjQ2N2EyZjdhYmQ4Y2E1Zjg0ZDIifQ"
         }
       ]
@@ -521,8 +521,8 @@
       "statement": "/api/me marks each character readOnly when the member lacks Premium and it is not the single writable one, the oldest created, and gives each its class head.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/account.ts#L49-L79",
-          "version": "repo-lines-v1:sha256:f9524735a203a1861ff1b0867860fa2ddd360db3ec8c4622211522ba354aaad9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2YjNhZTFlMDE3NDhlYWQ0ZTUyMDMwYjdkYjk3YzhmZDljOTI1MTU5Nzk1NGJhNDdkMWRkNTVjYWY1MzFmNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlNjZmMDI3NDdlM2ZjMmUwM2E4ZTQxYjY5NzZkMDA3YmIwNjU4YjljNmYwOGJmNTdkNTAxZGJmMzY4ZWZiMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0YzNhNjM0NjcxNTRhYjUyZjMxNWJjNmRkOTkzNTQ3MjA0M2MwYmUzZmQyODU3YjQ2NjJkZTEyNWVlYWU2ZmIifQ"
+          "resource": "repo://src/lib/members/account.ts#L54-L108",
+          "version": "repo-lines-v1:sha256:2fc91db3c6430c1c014ceb7ecb918594df8bb97cc81db67f83860e40a0b61985:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2YjNhZTFlMDE3NDhlYWQ0ZTUyMDMwYjdkYjk3YzhmZDljOTI1MTU5Nzk1NGJhNDdkMWRkNTVjYWY1MzFmNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2OWM5MWY2M2I1ZGU5OWQ4NzcwNDljNmVjYzhmODcxNjgzYjA0YWYwNDMxZDhlODUyY2M4ZDliYThkODY2YjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlNjZmMDI3NDdlM2ZjMmUwM2E4ZTQxYjY5NzZkMDA3YmIwNjU4YjljNmYwOGJmNTdkNTAxZGJmMzY4ZWZiMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmNzM5YTA2YzFjYmIxMjQ0ZTMzNjNkMzhiY2Y5ZmE1MGNlODRmZWQzOTljMjE5M2EzYzdmMDhkNTk5MThiMmEifQ"
         },
         {
           "resource": "repo://src/lib/members/profiles.ts#L74-L108",
@@ -533,6 +533,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-18T11:00:27.605Z"
+    "at": "2026-12-21T11:00:22.980Z"
   }
 }

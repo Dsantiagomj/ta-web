@@ -12,6 +12,10 @@ sources:
     resource: repo://src/components/checklist/checklist.css
   - id: openwiki-source-7d0703f319f0f8dba577fd0a
     resource: repo://src/components/checklist/progress-ui.ts
+  - id: openwiki-source-11e4848571e8336bcc6e489f
+    resource: repo://src/components/members/personaje/ImportsSection.tsx
+  - id: openwiki-source-25b95e5c2cf26cf6e2e7c64c
+    resource: repo://src/components/members/personaje/PersonajeCard.tsx
   - id: openwiki-source-34329c0a764f97a6b746cb1e
     resource: repo://src/components/members/personaje/PersonajesList.tsx
   - id: openwiki-source-0ebfb54fe4d367f0fc663c82
@@ -24,18 +28,22 @@ sources:
     resource: repo://src/lib/members/profiles.ts
   - id: openwiki-source-be7025e282742e7c1dcc0033
     resource: repo://src/lib/members/progress-http.ts
+  - id: openwiki-source-6fdd7aa50d31dad7b9acf68e
+    resource: repo://src/lib/members/progress-imports.ts
   - id: openwiki-source-862c88af19a6945b77ca7c56
     resource: repo://src/lib/progress-sync/start.ts
   - id: openwiki-source-ffbf28be2104e7a06d5de6b6
     resource: repo://src/lib/progress-sync/switch.ts
   - id: openwiki-source-5976b25ad7403ec1d939a2b3
     resource: repo://tests/integration/member-personaje.test.ts
+  - id: openwiki-source-1d5876346c3b49efb9a70584
+    resource: repo://tests/unit/personaje-imports.test.tsx
   - id: openwiki-source-ebec803370c0d09113c9d351
     resource: repo://tests/unit/progress-sync-switch.test.ts
-generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+generated: { by: "claude-code", at: "2026-12-21T11:00:22.980Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-20T11:00:22.970Z
+    at: 2026-12-21T11:00:22.980Z
 ---
 
 # Characters and the active character
@@ -58,12 +66,14 @@ The rules live in `src/lib/members/profiles.ts` (S15, S23):
 
 ## /cuenta/personaje
 
-The Personaje tab (`src/app/(frontend)/cuenta/(pestanas)/personaje/page.tsx`, dynamic) asks the server for the account and the writable id and renders `PersonajesList`:
+The Personaje tab (`src/app/(frontend)/cuenta/(pestanas)/personaje/page.tsx`, dynamic) asks the server for the account and the writable id and renders `PersonajesList`, then `ImportsSection`:
 
-- one `PersonajeCard` per character (the head, the name and the server, with one «Editar personaje» button that opens the full form below it); without a created character the form starts open to create one;
+- one `PersonajeCard` per character (the head, the name, up to two lines with the full name as `title`, and the server, with a round pencil button labelled «Editar personaje», shown as a tooltip on hover or focus, that opens the full form below it; UX-04); without a created character the form starts open to create one;
 - for a free member, the cards other than the writable one render locked (`locked`): visible but not editable;
 - a lapsed member sees the note «Tu Premium terminó» naming the character that still saves progress;
 - a free member with a character sees a `PremiumLock` slot («Tener más de un personaje es de Premium.»), and a Premium member gets «Crear otro personaje», which opens a creation form and returns focus to the button once saved.
+
+Below the list, `ImportsSection` («Importaciones», a client component) lists the account's imports of browser progress from the last 30 days that changed something, newest first, each with «Deshacer la importación» behind a confirmation dialog; undoing an import into the character this browser is bound to pulls that character's progress again. It also shows the progress this browser set aside («Progreso de este navegador») with «Importar a un personaje», which uploads it to a writable character and clears the stash once it succeeds. The section renders nothing when there are no imports, no stash and no notice. See [Progress sync](progress-sync.md) for the import batches and the undo rule.
 
 See [Member screens](member-screens.md) for the rest of `/cuenta`.
 
@@ -78,7 +88,7 @@ The browser holds the progress of one character at a time. `src/lib/checklists/p
 1. It returns `busy` while the import dialog is open or no sync runs, `failed` for an id not in the list, and `same` for the current one. It also returns `leftOut`, changing nothing, while the sync state carries `leftOut`: the import left some of the browser's marks unchosen, and only signing out decides what happens to them, and a switch would replace the browser's progress that holds them (see [Progress sync](progress-sync.md)).
 2. It pauses the page's sync and sends the pending queue in the name of the character being left, up to three rounds while new marks arrive; if that fails it returns `unsaved` and changes nothing.
 3. It pulls every entry of the new character. If the pull fails, or something was marked or queued meanwhile, it keeps the old character (`failed` or `unsaved`).
-4. It writes the pulled progress (`failed` if the browser has no room, since binding the new character to the old marks would send them in its name), binds the sync state to the new id, clears the queue, sets `active` in `ta-web:character`, dispatches `storage` for `ta-web:progress` so the islands repaint, and restarts the sync. It returns `ok`.
+4. It writes the pulled progress (`failed` if the browser has no room, since binding the new character to the old marks would send them in its name), binds the sync state to the new id (keeping its `importTarget`, the character a held migration waits for), clears the queue, sets `active` in `ta-web:character`, dispatches `storage` for `ta-web:progress` so the islands repaint, and restarts the sync. It returns `ok`.
 
 Only the account button runs the switch, because it owns the sync. Its menu shows «Personaje activo» with two or more characters: a radio group with each head, name and server, the active one ticked and a lock with a tooltip on a read-only one, which can still be picked to look at its progress. After a switch it shows a short notice with the outcome (see [Site header, footer and search](../frontend/site-shell-and-search.md#account-slot)). Without an uploaded picture the header avatar is the active character's head.
 
@@ -86,7 +96,7 @@ On a checklist or the souls checklist, `character-ui.ts` (loaded by `progress-ui
 
 ## Tests
 
-- Unit: `member-character` (the stored list, `charactersOf`, `readCharacters`, `writeCharacters`), `progress-sync-switch` (every outcome of `switchCharacter`), `account-button-characters` (the «Personaje activo» group, the lock and the switch from `PICK_CHARACTER_EVENT`), `checklist-character-ui` (the checklist switcher, the read-only lock and the unhandled event), `personaje-card`, `personajes-list` (locked cards, the lapsed note, the Premium slot and «Crear otro personaje») and `profile-name`.
+- Unit: `member-character` (the stored list, `charactersOf`, `readCharacters`, `writeCharacters`), `progress-sync-switch` (every outcome of `switchCharacter`), `account-button-characters` (the «Personaje activo» group, the lock and the switch from `PICK_CHARACTER_EVENT`), `checklist-character-ui` (the checklist switcher, the read-only lock and the unhandled event), `personaje-card`, `personaje-imports` (the Imports section: listing, undo and importing the stash), `personajes-list` (locked cards, the lapsed note, the Premium slot and «Crear otro personaje») and `profile-name`.
 - Integration, against Postgres: `member-profiles` (no profile on sign-up, the provisional default, one default per member), `member-personaje` (the HTTP routes and their order of checks, `profile_limit`, concurrent creations leaving exactly one, Premium creating and editing any number, a lapsed Premium keeping only the first editable with `profile_read_only` for the rest, and renewal unlocking them) and `member-progress` (progress refused for a read-only character).
 - E2E (cuentas project): `cuentas-personaje.spec.ts` (the card, editing, validation, `profile_limit`, axe, phones and the welcome flow) and `cuentas-selector.spec.ts` (a Premium member switching characters from a checklist, each keeping its own progress).
 

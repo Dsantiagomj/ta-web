@@ -50,6 +50,8 @@ sources:
     resource: repo://tests/e2e/ambiente.spec.ts
   - id: openwiki-source-521a6f9330c660134b3f506f
     resource: repo://tests/e2e/colores-forzados.spec.ts
+  - id: openwiki-source-29d77f6ec30639b62aac4359
+    resource: repo://tests/e2e/fonts.spec.ts
   - id: openwiki-source-f2beaf80b1decf5de1f10e4c
     resource: repo://tests/e2e/hojas-de-estilo.spec.ts
   - id: openwiki-source-0d3ca97f277fd81c10735a75
@@ -66,10 +68,10 @@ sources:
     resource: repo://tests/unit/theme-css.test.ts
   - id: openwiki-source-a6bbe9fe2145f44825758407
     resource: repo://tests/unit/view-transition.test.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-21T11:00:22.980Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-21T11:00:22.980Z
 ---
 
 # Styles, tokens and site shell
@@ -90,7 +92,7 @@ Inline styles only pass data: a `style={…}` sets custom properties that carry 
 
 ## Stylesheets per page
 
-A page loads at most three stylesheets. Each one blocks the first paint, and over HTTP/1.1 Chrome opens six connections per origin; the two preloaded fonts (Montserrat and Rowdies) and the LCP image take three. With a fourth stylesheet the home page's LCP image waited for a free connection, about 450 ms on the slow 4G of `pnpm test:lhci`, and its LCP sat at the edge of the 2.5 s budget. Shared rules therefore join an existing stylesheet instead of adding one: `ui.css` (callouts, checkbox, progress bar, hit target, fullscreen viewer) is imported by `site.css`, which every page loads, rather than by each UI component, and the breadcrumb's styles live in `game.css`, which the guide, achievement and Dofus guide pages already load. `tests/e2e/hojas-de-estilo.spec.ts` requests every page in `lighthouserc.cjs` and fails when its HTML links more than three stylesheets, so a page added to Lighthouse CI is checked too (see [Performance budgets](../testing/performance-budgets.md)).
+A page loads at most three stylesheets. Each one blocks the first paint, and over HTTP/1.1 Chrome opens six connections per origin; the preloaded font (Rowdies) and the LCP image take two (three while Montserrat was also preloaded, until 2026-12-20). With a fourth stylesheet the home page's LCP image waited for a free connection, about 450 ms on the slow 4G of `pnpm test:lhci`, and its LCP sat at the edge of the 2.5 s budget. Shared rules therefore join an existing stylesheet instead of adding one: `ui.css` (callouts, checkbox, progress bar, hit target, fullscreen viewer) is imported by `site.css`, which every page loads, rather than by each UI component, and the breadcrumb's styles live in `game.css`, which the guide, achievement and Dofus guide pages already load. `tests/e2e/hojas-de-estilo.spec.ts` requests every page in `lighthouserc.cjs` and fails when its HTML links more than three stylesheets, so a page added to Lighthouse CI is checked too (see [Performance budgets](../testing/performance-budgets.md)).
 
 ## Token layers in theme.css
 
@@ -113,12 +115,12 @@ A CSS variable that points at another variable is resolved where it is declared 
 
 | Family | Weights | Preloaded | Used for |
 |---|---|---|---|
-| Montserrat | 400, 500, 600, 700, 800 | yes | 400 body text, 500 controls and chips, 600 column titles and the NPC name, 700 the title and bold text, 800 quantities and coordinates |
+| Montserrat | 400, 500, 600, 700, 800 | no | 400 body text, 500 controls and chips, 600 column titles and the NPC name, 700 the title and bold text, 800 quantities and coordinates |
 | Rowdies | 700 | yes | Each page's `h1`, in capitals. The title is read first and is the LCP on pages without an image at the top; arriving late, its wide capitals would rewrap the title (CLS) |
 | Lexend | 500, 600, 700 | no | The interface: menu, buttons, card names and part headings. Variable, one file for the three weights; short texts that the adjusted fallback paints almost the same meanwhile |
 | Lilita One | 400 | no | Accent figures in the catalog |
 
-Montserrat is a variable font: one latin file (about 35 KB) with every weight, so the five weights the text uses come from it. Montserrat and Rowdies are the only preloads. A guide's first screen already uses almost all of them. Being one family with all its weights, the browser never synthesizes a bold; `tests/e2e/fonts.spec.ts` checks that on the page. Lexend and Lilita One load on demand (`preload: false`) and paint with their adjusted fallbacks meanwhile. The four variables go on `<html>` through `fontVariables`. AGENTS.md forbids adding another preloaded instance. `tests/unit/fonts.test.ts` pins the families, weights, files and preload choice.
+Montserrat is a variable font: one latin file (about 35 KB) with every weight, so the five weights the text uses come from it. Rowdies is the only preload. Montserrat stopped being preloaded on 2026-12-20: its file downloaded together with the CSS and held back the first paint, and a guide's LCP is often body text; DESIGN.md records the seeded guide's LCP going from about 2380 to 2280 ms in local Lighthouse CI with no change in CLS, since the text paints in «Montserrat Fallback» and the swap moves nothing. Being one family with all its weights, the browser never synthesizes a bold; `tests/e2e/fonts.spec.ts` checks that on the page. Montserrat, Lexend and Lilita One load on demand (`preload: false`) and paint with their adjusted fallbacks meanwhile. The four variables go on `<html>` through `fontVariables`. AGENTS.md forbids adding another preloaded instance. `tests/unit/fonts.test.ts` pins the families, weights, files and preload choice.
 
 `next/font/local` would compute its own fallback metrics from each file (Montserrat's `size-adjust` would be 110.19 % instead of 112.83 %), so `adjustFontFallback` is off and each family names «<Family> Fallback» as its fallback. `src/styles/fonts-fallback.css` declares those faces over `local('Arial')` with the values `next/font/google` used to generate (from `calculateSizeAdjustValues` in Next's font utils, which `tests/unit/fonts.test.ts` compares), so the font swap moves the content exactly as before. Linux and Android ship no Arial, so there the text painted in the wider system sans until the web font arrived, and the line changes shifted the page (CLS 0.19 on the guide in CI with the previous fonts). `src/styles/fonts-fallback.css` adds "Montserrat Fallback Linux", "Lilita One Fallback Linux", "Rowdies Fallback Linux" and "Lexend Fallback Linux" with the same size and ascent/descent overrides over fonts with Arial's metrics (Liberation Sans, Arimo) and, on Android, Roboto. The values are copied from the CSS `next/font` compiles; changing a family means copying them again. Lexend gets two more sets of faces, «Lexend Fallback» over `local('Arial Bold')` and its Linux twin, at weights 600 and 700: without them, and without synthesized bold, its 600 and 700 headings painted in Arial regular, 3 percent narrower than Lexend 700, and when Lexend arrived «Misiones generales e historias» went to two lines and shifted `/metalogros` (CLS 0.12 in Lighthouse CI). Their `size-adjust` is Lexend's width over Arial Bold's for the interface texts.
 
