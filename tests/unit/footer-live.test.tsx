@@ -1,132 +1,122 @@
 // @vitest-environment happy-dom
-import { act } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { FooterLive } from '@/components/site/FooterLive'
+import { footerLiveFunction, footerLiveScript, liveCardHtml } from '@/components/site/footer-live'
+import { SiteFooter } from '@/components/site/SiteFooter'
 import { LIVE_API_PATH } from '@/lib/site/live'
 
-// La tarjeta de Torre del pie: dice dónde emite y, cuando el pie se acerca a la pantalla,
-// pregunta a /api/directo si está en directo ahora.
+// La tarjeta de Torre del pie: el servidor la pinta con dónde emite y un script inline pregunta
+// a /api/directo cuando el pie se acerca a la pantalla; en directo, la cambia por el enlace a
+// su Twitch con el título del directo.
 
-;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+const TWITCH = 'https://www.twitch.tv/torrentearcano'
+const OFFLINE = 'Directos en Twitch y en KickSi sigues el canal, Twitch te avisa cuando empieza.'
 
-const props = {
-  title: 'Directos en Twitch y en Kick',
-  text: 'Si sigues el canal, Twitch te avisa cuando empieza.',
-  twitchUrl: 'https://www.twitch.tv/torrentearcano',
-  liveTitle: 'Torre está en directo',
-  liveWatch: 'Míralo en Twitch.',
-}
-
-type Observed = { callback: IntersectionObserverCallback; disconnected: boolean }
-let observers: Observed[]
-let host: HTMLDivElement
-let root: Root
+type Watcher = { callback: IntersectionObserverCallback; on: boolean }
+let watchers: Watcher[]
+let box: HTMLElement
+// La función del script, de verdad: la misma cadena que lleva la página.
+const run = new Function(`return (${footerLiveFunction})`)() as (box: HTMLElement | null) => void
 
 class FakeObserver {
-  private entry: Observed
+  private watcher: Watcher
   constructor(callback: IntersectionObserverCallback) {
-    this.entry = { callback, disconnected: false }
-    observers.push(this.entry)
+    this.watcher = { callback, on: false }
+    watchers.push(this.watcher)
   }
-  observe() {}
+  observe() {
+    this.watcher.on = true
+  }
   disconnect() {
-    this.entry.disconnected = true
+    this.watcher.on = false
   }
 }
 
-/** El pie se acerca a la pantalla. */
+/** El pie se acerca a la pantalla; luego, que terminen el fetch y su .json(). */
 async function approach() {
-  await act(async () => {
-    for (const o of observers) {
-      if (!o.disconnected) {
-        o.callback(
-          [{ isIntersecting: true } as IntersectionObserverEntry],
-          {} as IntersectionObserver,
-        )
-      }
-    }
-  })
-  // Que terminen el fetch y su .json().
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0))
-  })
+  for (const w of watchers) {
+    if (w.on) w.callback([{ isIntersecting: true } as IntersectionObserverEntry], {} as never)
+  }
+  await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-function mockFetch(response: () => Promise<Response>) {
-  const fetchMock = vi.fn(response)
-  vi.stubGlobal('fetch', fetchMock)
-  return fetchMock
+function answer(response: () => Promise<Response>) {
+  const fetcher = vi.fn(response)
+  vi.stubGlobal('fetch', fetcher)
+  return fetcher
 }
 
 beforeEach(() => {
-  observers = []
+  watchers = []
   vi.stubGlobal('IntersectionObserver', FakeObserver)
-  host = document.createElement('div')
-  document.body.append(host)
-  root = createRoot(host)
+  document.body.innerHTML = renderToStaticMarkup(<SiteFooter year={2026} />)
+  box = document.querySelector<HTMLElement>('.ft-live')!
 })
 
-afterEach(() => {
-  act(() => root.unmount())
-  host.remove()
-  vi.unstubAllGlobals()
-})
+afterEach(() => vi.unstubAllGlobals())
 
-describe('FooterLive', () => {
-  it('en el servidor, la tarjeta dice dónde emite Torre, como antes', () => {
-    expect(renderToStaticMarkup(<FooterLive {...props} />)).toBe(
-      '<div class="live-card"><span class="live-card__dot" aria-hidden="true"></span><p>' +
-        '<span class="live-card__t">Directos en Twitch y en Kick</span>' +
-        '<span class="live-card__d">Si sigues el canal, Twitch te avisa cuando empieza.</span>' +
-        '</p></div>',
+describe('la tarjeta de Torre del pie', () => {
+  it('en el servidor dice dónde emite Torre, sin enlace, con el script justo después', () => {
+    expect(box.textContent).toBe(OFFLINE)
+    expect(box.querySelector('a')).toBeNull()
+    expect(box.dataset.liveUrl).toBe(TWITCH)
+    const script = box.nextElementSibling!
+    expect(script.tagName).toBe('SCRIPT')
+    expect(script.textContent).toBe(footerLiveScript)
+  })
+
+  it('escapa los textos del panel', () => {
+    expect(liveCardHtml({ title: '<b>Torre</b> & "co"', text: "it's" })).toContain(
+      '<span class="live-card__t">&lt;b&gt;Torre&lt;/b&gt; &amp; &quot;co&quot;</span>' +
+        '<span class="live-card__d">it&#39;s</span>',
     )
   })
 
-  it('no pregunta nada hasta que el pie se acerca a la pantalla', async () => {
-    const fetchMock = mockFetch(async () => Response.json({ live: true }))
-    await act(async () => root.render(<FooterLive {...props} />))
-    expect(fetchMock).not.toHaveBeenCalled()
+  it('no pregunta nada hasta que el pie se acerca a la pantalla', () => {
+    const fetcher = answer(async () => Response.json({ live: true }))
+    run(box)
+    expect(fetcher).not.toHaveBeenCalled()
   })
 
   it('en directo, enlaza su Twitch con el título del directo', async () => {
-    const fetchMock = mockFetch(async () =>
-      Response.json({ live: true, title: 'Rush de todos los Dofus' }),
+    const fetcher = answer(async () =>
+      Response.json({ live: true, title: '  Rush de todos los Dofus  ' }),
     )
-    await act(async () => root.render(<FooterLive {...props} />))
+    run(box)
     await approach()
 
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(fetchMock).toHaveBeenCalledWith(LIVE_API_PATH, expect.anything())
-    const card = host.querySelector('.live-card')!
+    expect(fetcher).toHaveBeenCalledWith(LIVE_API_PATH, expect.anything())
+    const card = box.querySelector('.live-card')!
     expect(card.classList.contains('live-card--on')).toBe(true)
+    expect(card.querySelector('.live-card__dot')!.getAttribute('aria-hidden')).toBe('true')
     const link = card.querySelector('a')!
-    expect(link.getAttribute('href')).toBe(props.twitchUrl)
+    expect(link.getAttribute('href')).toBe(TWITCH)
     expect(link.getAttribute('target')).toBe('_blank')
-    expect(link.textContent).toContain('Torre está en directo')
+    expect(link.getAttribute('rel')).toBe('noopener')
+    expect(link.textContent).toBe('Torre está en directo (se abre en otra pestaña)')
     expect(card.querySelector('.live-card__d')!.textContent).toBe('«Rush de todos los Dofus»')
-    expect(card.textContent).not.toContain(props.title)
+    expect(box.textContent).not.toContain('Directos en Twitch y en Kick')
   })
 
   it('en directo sin título, invita a verlo en Twitch', async () => {
-    mockFetch(async () => Response.json({ live: true }))
-    await act(async () => root.render(<FooterLive {...props} />))
+    answer(async () => Response.json({ live: true, title: '   ' }))
+    run(box)
     await approach()
-    expect(host.querySelector('.live-card__d')!.textContent).toBe('Míralo en Twitch.')
+    expect(box.querySelector('.live-card__d')!.textContent).toBe('Míralo en Twitch.')
   })
 
   it('pregunta una sola vez, aunque el pie vuelva a acercarse', async () => {
-    const fetchMock = mockFetch(async () => Response.json({ live: false }))
-    await act(async () => root.render(<FooterLive {...props} />))
+    const fetcher = answer(async () => Response.json({ live: false }))
+    run(box)
     await approach()
     await approach()
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetcher).toHaveBeenCalledTimes(1)
   })
 
   it.each([
     ['sin directo', async () => Response.json({ live: false })],
+    ['live que no es true', async () => Response.json({ live: 'true' })],
     ['un 500', async () => new Response('', { status: 500 })],
     ['un JSON roto', async () => new Response('no es json')],
     [
@@ -135,14 +125,19 @@ describe('FooterLive', () => {
         throw new TypeError('network')
       },
     ],
-  ])('con %s, la tarjeta se queda como estaba', async (_, answer) => {
-    const fetchMock = mockFetch(answer)
-    await act(async () => root.render(<FooterLive {...props} />))
+  ])('con %s, la tarjeta se queda como estaba', async (_, response) => {
+    const fetcher = answer(response)
+    const before = box.innerHTML
+    run(box)
     await approach()
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-    const card = host.querySelector('.live-card')!
-    expect(card.classList.contains('live-card--on')).toBe(false)
-    expect(card.querySelector('a')).toBeNull()
-    expect(card.textContent).toContain(props.title)
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(box.innerHTML).toBe(before)
+  })
+
+  it('sin IntersectionObserver no hace nada', () => {
+    vi.stubGlobal('IntersectionObserver', undefined)
+    const fetcher = answer(async () => Response.json({ live: true }))
+    expect(() => run(box)).not.toThrow()
+    expect(fetcher).not.toHaveBeenCalled()
   })
 })

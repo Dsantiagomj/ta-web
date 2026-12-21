@@ -110,7 +110,7 @@ export const siteShellStrings = {
     up: 'Volver arriba',
     legal: 'Legal',
     copyright: (year: number, name: string) => `© ${year} ${name}`,
-    /** La tarjeta de Torre mientras está en directo (FooterLive). */
+    /** La tarjeta de Torre mientras está en directo (footer-live.ts). */
     live: {
       title: 'Torre está en directo',
       watch: 'Míralo en Twitch.',
