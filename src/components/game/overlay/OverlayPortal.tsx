@@ -2,13 +2,20 @@
 
 import { createPortal } from 'react-dom'
 
+import { ChecklistOverlay } from './ChecklistOverlay'
 import { GuideOverlay } from './GuideOverlay'
 
-/**
- * «Encima del juego» en la guía completa (PREM-5, DESIGN.md, Game overlay): la página ISR deja un
- * hueco vacío (`[data-overlay-guide]` en QuestHeader) y el botón de la cuenta baja este trozo solo
- * con Premium, que lo pinta dentro con un portal. Lee la guía de la propia página (readGuide).
- */
+// «Encima del juego» (PREM-5, checklist-encima, DESIGN.md, Game overlay): la página ISR deja un
+// hueco vacío y el botón de la cuenta baja este trozo solo con Premium, que pinta el botón dentro
+// con un portal. Un solo trozo para la guía y la checklist: un segundo `import()` en
+// AccountButton hacía más lenta la carga de su trozo en todas las páginas con sesión.
+
+/** En la guía completa: el hueco `[data-overlay-guide]` de QuestHeader. Lee la propia guía. */
 export function OverlayPortal({ slot, title }: { slot: HTMLElement; title: string }) {
   return createPortal(<GuideOverlay slug={slot.dataset.overlayGuide ?? ''} title={title} />, slot)
+}
+
+/** En una checklist: el hueco `[data-overlay-checklist]` de su franja del progreso. */
+export function ChecklistOverlayPortal({ slot, title }: { slot: HTMLElement; title: string }) {
+  return createPortal(<ChecklistOverlay title={title} />, slot)
 }

@@ -250,9 +250,9 @@ export function AccountButton({ member }: { member: Member }) {
   // «Guardar» en la cabecera de la guía (PREM-14): su trozo baja solo si la página tiene el hueco.
   // Se busca otra vez en cada ruta (`pathname`): con `next/link` la cabecera no se vuelve a montar.
   const [save, setSave] = useState<{ path: string; node: ReactNode } | null>(null)
-  // «Encima del juego» en la guía (PREM-5): solo con Premium, y su trozo baja solo si la página
-  // tiene el hueco. Como `save`, se busca en cada ruta.
-  const [guideOverlay, setGuideOverlay] = useState<{ path: string; node: ReactNode } | null>(null)
+  // «Encima del juego» en la guía (PREM-5) y en la checklist (checklist-encima): solo con
+  // Premium, y su trozo baja solo si la página tiene el hueco. Como `save`, se busca en cada ruta.
+  const [gameOverlay, setGameOverlay] = useState<{ path: string; node: ReactNode } | null>(null)
   // Avisos de guías (PREM-13): Torre cambió una guía guardada después de la última visita.
   const [updated, setUpdated] = useState(false)
   // «Seguir donde ibas» (PREM-8): lo último del personaje activo, leído al abrir el menú.
@@ -350,18 +350,25 @@ export function AccountButton({ member }: { member: Member }) {
     }
   }, [pathname, member.plan])
 
-  // «Encima del juego»: el hueco de la cabecera de la guía y, con Premium, el botón. El título
-  // sale del h1 de la página.
+  // «Encima del juego»: el hueco de la cabecera de la guía o el de la franja de la checklist y,
+  // con Premium, el botón. El título sale del h1 de la página.
   useEffect(() => {
     if (!isPremium(member)) return
-    const slot = document.querySelector<HTMLElement>('[data-overlay-guide]')
+    const guide = document.querySelector<HTMLElement>('[data-overlay-guide]')
+    const checklist = document.querySelector<HTMLElement>('[data-overlay-checklist]')
+    const slot = guide ?? checklist
     if (!slot) return
     let alive = true
     void import('@/components/game/overlay/OverlayPortal').then((m) => {
-      if (alive) {
-        const title = document.querySelector('h1')?.textContent ?? ''
-        setGuideOverlay({ path: pathname, node: <m.OverlayPortal slot={slot} title={title} /> })
-      }
+      if (!alive) return
+      const title = document.querySelector('h1')?.textContent ?? ''
+      const node =
+        slot === guide ? (
+          <m.OverlayPortal slot={slot} title={title} />
+        ) : (
+          <m.ChecklistOverlayPortal slot={slot} title={title} />
+        )
+      setGameOverlay({ path: pathname, node })
     })
     return () => {
       alive = false
@@ -616,7 +623,7 @@ export function AccountButton({ member }: { member: Member }) {
         </p>
       )}
       {save?.path === pathname && save.node}
-      {guideOverlay?.path === pathname && guideOverlay.node}
+      {gameOverlay?.path === pathname && gameOverlay.node}
     </div>
   )
 }

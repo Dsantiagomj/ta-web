@@ -25,3 +25,38 @@ export const overlayStrings = {
   notOnTop:
     'En este navegador la ventana no se queda encima del juego: ponla al lado. En Chrome o Edge sí se queda encima.',
 }
+
+/**
+ * Los textos de la ventana de la checklist, misión a misión (checklist-encima). Los que son
+ * iguales (abrir, tamaño, capturas, copiar) son los de overlayStrings.
+ */
+export const checklistOverlayStrings = {
+  openLabel: 'Abrir la checklist en una ventana pequeña encima del juego, una misión a la vez',
+  where: (n: number, total: number) => `Paso ${n} de ${total}`,
+  stepN: (n: number) => `Paso ${n}`,
+  quest: (n: number, total: number) => `Misión ${n} de ${total}`,
+  /** Junto a «Misión 2 de 5», si ya está hecha. */
+  isDone: 'Hecha',
+  markDone: 'Hecha',
+  undo: 'Hecha · deshacer',
+  /** La que Torre deja a medias en este paso: se sigue sin marcarla, el paso la deja en su sitio. */
+  reached: 'Llegué hasta aquí',
+  /** La que solo se toma: no se marca. */
+  nextQuest: 'Siguiente misión',
+  completeStep: (n: number) => `Completar paso ${n}`,
+  prevQuest: 'Misión anterior',
+  nextQuestLabel: 'Misión siguiente',
+  givenBy: 'La da',
+  upTo: 'Hasta dónde, en esta checklist',
+  guide: 'Guía de Torrente Arcano',
+  openGuide: 'abrir en la web',
+  loading: 'Cargando la guía…',
+  guideFailed: 'No se pudo cargar la guía.',
+  noGuide: 'Esta misión todavía no tiene guía en Torrente Arcano.',
+  noQuests: 'Este paso no tiene misiones: complétalo cuando lo termines.',
+  dots: 'Misiones del paso',
+  dot: (name: string, done: boolean) => (done ? `${name} (hecha)` : name),
+  stepDone: (n: number, next: number) => `Paso ${n} hecho. Ahora el ${next}.`,
+  allDone: '¡Checklist completa!',
+  notMarked: 'No se pudo marcar. Mira la checklist.',
+}

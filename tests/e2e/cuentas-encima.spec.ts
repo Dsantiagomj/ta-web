@@ -1,0 +1,75 @@
+import { expect, test } from '@playwright/test'
+
+import { signedInBrowser } from './fixtures/cuentas-personaje'
+import { grantPremium } from './fixtures/cuentas-premium'
+import { seedChecklists } from './seed/checklists'
+import { seedGuide } from './seed/guides'
+
+// «Encima del juego» en una checklist, misión a misión (checklist-encima, DESIGN.md, Game
+// overlay), sobre el Nebuloso de scripts/seed-e2e.ts: el paso 1 con la misión de la guía de
+// prueba, el 2 con «Sangre fría» a medias y el 3 sin misiones.
+
+const neb = seedChecklists.nebuloso
+const OPEN = 'Abrir la checklist en una ventana pequeña encima del juego, una misión a la vez'
+// Un paso de la guía de prueba: la ventana trae la guía de Torrente Arcano de la misión.
+const GUIDE_STEP = 'Una vez terminado el combate, vuelve a hablar con cualquiera de las anutrof'
+
+test('con Premium: la checklist en una ventana, misión a misión, con la guía de cada misión', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  await page.goto(`/${neb.slug}`)
+  const giver = page.locator('#paso-1 .ck-q', {
+    has: page.locator('.ck-q__t', { hasText: seedGuide.title }),
+  })
+  // La isla ya pintó la página: el ✓ de la misión ya se puede pulsar.
+  await expect(giver.locator('[data-q-hit]')).toBeEnabled()
+
+  // Chromium tiene Document Picture-in-Picture: la ventana llega como otra página.
+  const [overlay] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: OPEN }).click(),
+  ])
+  await expect(overlay.locator('.ov__where')).toHaveText('Paso 1 de 3')
+  await expect(overlay.locator('.ovm__t')).toHaveText(seedGuide.title)
+  await expect(overlay.locator('.ovg')).toContainText(GUIDE_STEP)
+  await expect(page.locator('.ck-row[data-n="1"]')).toHaveAttribute(
+    'data-overlay-here',
+    'En la ventana',
+  )
+  await expect(giver).toHaveAttribute('data-overlay-here', 'En la ventana')
+
+  // «Hecha» la marca en la página; era la única del paso, que se completa, y sigue el 2.
+  await overlay.getByRole('button', { name: 'Hecha', exact: true }).click()
+  await expect(giver).toHaveAttribute('data-state', 'done')
+  await expect(overlay.locator('.ov__where')).toHaveText('Paso 2 de 3')
+  await expect(overlay.locator('.ovm__t')).toHaveText(neb.stopQuest.name)
+  await expect(overlay.locator('.ovm__stop')).toContainText(neb.steps.stop)
+  await expect(page.getByRole('checkbox', { name: 'Paso 1 hecho' })).toBeChecked()
+
+  // La que se deja a medias pasa sin marcarla: completar el paso la deja en su parada.
+  await overlay.getByRole('button', { name: 'Llegué hasta aquí' }).click()
+  await expect(overlay.locator('.ov__toast')).toHaveText('Paso 2 hecho. Ahora el 3.')
+  await expect(overlay.locator('.ov__where')).toHaveText('Paso 3 de 3')
+  await expect(page.getByRole('checkbox', { name: 'Paso 2 hecho' })).toBeChecked()
+  await expect(overlay.getByRole('button', { name: 'Completar paso 3' })).toBeEnabled()
+
+  // Cerrarla quita las marcas de la página.
+  await overlay.close()
+  await expect(page.locator('[data-overlay-here]')).toHaveCount(0)
+  await context.close()
+})
+
+test('con cuenta gratis, la checklist no trae «Encima del juego»', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page } = await signedInBrowser(playwright, browser)
+  await page.goto(`/${neb.slug}`)
+  await expect(page.locator('[data-q-hit]').first()).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Tu cuenta', exact: false })).toBeVisible()
+  await expect(page.getByRole('button', { name: OPEN })).toHaveCount(0)
+  await context.close()
+})

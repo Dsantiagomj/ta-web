@@ -204,6 +204,9 @@ export function ProgressStrip({ view }: { view: ChecklistView }) {
         {p.next} <span data-ck-next-n>1</span>
         {chevron('M6 3.5 10.5 8 6 12.5')}
       </button>
+      {/* «Encima del juego» (checklist-encima): vacío en la página ISR; el botón de la cuenta lo
+          llena solo con Premium. */}
+      <span className="ck-encima" data-overlay-checklist={view.slug} />
       {view.road && <RoadRow road={view.road} />}
     </div>
   )

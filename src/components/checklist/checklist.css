@@ -1731,6 +1731,19 @@ html:not([data-js]) .ck-js {
   gap: 0.875rem;
 }
 
+/* «Encima del juego» (DESIGN.md, Game overlay): vacío hasta que el botón de la cuenta lo llena,
+   solo con Premium; vacío no ocupa sitio ni hueco en la franja. */
+.ck-encima {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ck-encima:empty {
+  display: none;
+}
+
 .ck-pct {
   min-width: 4.5ch;
   color: var(--color-accent);
