@@ -25,7 +25,7 @@ export interface OverlayGuide {
  * Las URL relativas pasan a absolutas: la ventana es otro documento (about:blank), y una
  * imagen o un enlace relativo podría no encontrar su sitio.
  */
-function absolutize(node: Element) {
+export function absolutize(node: Element) {
   for (const img of node.querySelectorAll('img')) {
     img.setAttribute('src', img.src)
     img.removeAttribute('srcset')

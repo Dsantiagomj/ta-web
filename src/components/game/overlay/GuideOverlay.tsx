@@ -10,10 +10,10 @@ import { overlayStrings as s } from './strings'
 import { OpenButton, useOverlayWindow } from './use-overlay-window'
 
 /**
- * «Encima del juego» (PREM-5, DESIGN.md, Game overlay): el botón bajo el selector de vista de
- * /compacto y la ventana pequeña que abre con la guía, un paso a la vez. Solo en /compacto, que
- * ya pide Premium: sin él se ve el candado y este botón no existe. Solo en el ordenador (CSS):
- * el juego corre ahí. El paso se guarda por guía y se marca en la página.
+ * «Encima del juego» (PREM-5, DESIGN.md, Game overlay): el botón de la cabecera de la guía
+ * completa (también junto al selector de vista de /compacto) y la ventana pequeña que abre con
+ * la guía, un paso a la vez. Solo con Premium: el botón de la cuenta lo baja. Solo en el
+ * ordenador (CSS): el juego corre ahí. El paso se guarda por guía y se marca en la página.
  */
 export function GuideOverlay({ slug, title }: { slug: string; title: string }) {
   const { opened, blocked, open } = useOverlayWindow(title)

@@ -1,0 +1,494 @@
+// @vitest-environment happy-dom
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { ProgressStrip, StepDetail, StepList } from '@/components/checklist/ChecklistParts'
+import { GuideSteps } from '@/components/game/GuideBody'
+import { ChecklistOverlay } from '@/components/game/overlay/ChecklistOverlay'
+import {
+  firstPending,
+  nextInStep,
+  nextStep,
+  readChecklist,
+  readStepHtml,
+  startAt,
+} from '@/components/game/overlay/read-checklist'
+import {
+  checklistOverlayStrings as c,
+  overlayStrings as s,
+} from '@/components/game/overlay/strings'
+import { AccountButton } from '@/components/site/AccountButton'
+import type { ChecklistView, QuestRowView, StepView } from '@/lib/checklists/page'
+import type { GuideStep, RichTextState } from '@/lib/guides/page'
+
+// «Encima del juego» en las checklists, misión a misión (checklist-encima S1-S5): una misión a la
+// vez, con su guía de Torrente Arcano, y «Hecha» marca en la página y pasa a la siguiente.
+
+vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync: vi.fn() }))
+vi.mock('@/components/game/quest-done-island', () => ({ startQuestDone: vi.fn() }))
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+const quest = (dofusId: number, name: string, extra: Partial<QuestRowView> = {}): QuestRowView => ({
+  dofusId,
+  name,
+  kind: 'mandatory',
+  ...extra,
+})
+
+const step = (n: number, label: string, quests: QuestRowView[], zone?: string): StepView => ({
+  stepId: `s${n}`,
+  n,
+  label,
+  ...(zone && { zone }),
+  segments: [{ kind: 'plain', parts: [`Habla con el rey del paso ${n}.`] }],
+  hasStop: false,
+  hasResolve: false,
+  closes: [],
+  closedBy: null,
+  updates: [],
+  resumedIn: [],
+  quests,
+  needs: [],
+  bosses: [],
+  note: null,
+  search: '',
+})
+
+const steps: StepView[] = [
+  step(
+    1,
+    'El rey y yo',
+    [
+      quest(11, 'Sangre fría', { href: '/guias/sangre-fria', level: 20 }),
+      quest(12, 'Toma de conciencia', { kind: 'take' }),
+      quest(13, 'A medias', {
+        href: '/guias/a-medias',
+        route: {
+          objectives: [
+            { kind: 'npc', text: 'Ve a ver a Wello' },
+            { kind: 'fight', text: 'Vence a 1 x Rey Nidas' },
+          ],
+          lines: [{ at: 1, kind: 'stop', text: 'Avanza hasta vencer al Rey Nidas.' }],
+        },
+      }),
+      quest(14, 'El último hierro', { href: '/guias/el-ultimo-hierro' }),
+    ],
+    'Astrub',
+  ),
+  step(2, 'Segundo paso', [quest(21, 'La forja', { href: '/guias/la-forja' })]),
+  step(3, 'Sin misiones', []),
+]
+
+/** La página de la checklist como la pinta el servidor: la lista de pasos y cada paso. */
+const pageHtml = () =>
+  renderToStaticMarkup(<StepList steps={steps} />) +
+  steps.map((one) => renderToStaticMarkup(<StepDetail step={one} last={steps.length} />)).join('')
+
+const paragraph = (value: string) =>
+  ({
+    root: {
+      type: 'root',
+      format: '',
+      indent: 0,
+      version: 1,
+      direction: 'ltr',
+      children: [
+        { type: 'paragraph', version: 1, children: [{ type: 'text', text: value, version: 1 }] },
+      ],
+    },
+  }) as unknown as RichTextState
+
+/** La guía completa de una misión, como la sirve la web: sus pasos con capturas. */
+const guidePage = (text: string) => {
+  const guide: GuideStep[] = [
+    {
+      key: 'p1',
+      blocks: [
+        { kind: 'richText', key: 't1', content: paragraph(`${text}: habla con Oto.`) },
+        {
+          kind: 'image',
+          key: 'a',
+          image: { src: '/img/a.webp', width: 800, height: 470 },
+          alt: 'Captura',
+          priority: false,
+          coordinates: { x: 4, y: -2 },
+        },
+      ],
+    },
+    { key: 'p2', blocks: [{ kind: 'richText', key: 't2', content: paragraph('Vuelve.') }] },
+  ]
+  return `<!doctype html><html><body><h1>${text}</h1>${renderToStaticMarkup(<GuideSteps steps={guide} />)}</body></html>`
+}
+
+/**
+ * La isla de la checklist, en pequeño: marca y desmarca misiones y pasos como progress-ui.ts.
+ * Un personaje de solo lectura no cambia nada.
+ */
+function fakeIsland({ readOnly = false } = {}) {
+  for (const node of document.querySelectorAll<HTMLButtonElement>('[data-ck-wait]')) {
+    node.disabled = false
+    node.removeAttribute('data-ck-wait')
+  }
+  const onClick = (event: MouseEvent) => {
+    const target = event.target as Element
+    const hit = target.closest<HTMLButtonElement>('[data-q-hit]')
+    const complete = target.closest<HTMLButtonElement>('[data-complete]')
+    if (readOnly) return
+    if (hit) {
+      const on = hit.getAttribute('aria-pressed') !== 'true'
+      hit.setAttribute('aria-pressed', String(on))
+      hit.closest<HTMLElement>('.ck-q')!.dataset.state = on ? 'done' : 'todo'
+    } else if (complete) {
+      const on = complete.getAttribute('aria-pressed') !== 'true'
+      complete.setAttribute('aria-pressed', String(on))
+      const row = document.querySelector(`.ck-row[data-n="${complete.dataset.complete}"]`)
+      row?.toggleAttribute('data-done', on)
+    }
+  }
+  document.addEventListener('click', onClick)
+  return () => document.removeEventListener('click', onClick)
+}
+
+describe('el hueco de «Encima del juego» en la franja del progreso', () => {
+  const view = { slug: 'dofus-nebuloso', name: 'Dofus Nebuloso', steps } as unknown as ChecklistView
+
+  it('la franja lo pinta vacío, con la checklist a la que pertenece', () => {
+    const markup = renderToStaticMarkup(<ProgressStrip view={view} />)
+    expect(markup).toMatch(/<span[^>]*data-overlay-checklist="dofus-nebuloso"[^>]*><\/span>/)
+    expect(markup).not.toContain('Encima del juego')
+  })
+})
+
+describe('quién recibe el botón en la checklist', () => {
+  let root: Root
+  const member = (plan: 'free' | 'premium' | 'lapsed') => ({
+    signedIn: true as const,
+    name: 'Mariana',
+    email: 'mariana@ejemplo.test',
+    avatar: null,
+    premium: plan === 'premium',
+    plan,
+    profiles: [],
+  })
+
+  beforeEach(() => {
+    const view = { slug: 'dofus-nebuloso', name: 'Dofus', steps } as unknown as ChecklistView
+    document.body.innerHTML = `<h1>Dofus Nebuloso</h1>${renderToStaticMarkup(<ProgressStrip view={view} />)}`
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('{}'))),
+    )
+  })
+  afterEach(async () => {
+    await act(async () => root?.unmount())
+    vi.unstubAllGlobals()
+    document.body.innerHTML = ''
+  })
+
+  async function mount(plan: 'free' | 'premium' | 'lapsed') {
+    const host = document.createElement('div')
+    document.body.append(host)
+    root = createRoot(host)
+    await act(async () => root.render(<AccountButton member={member(plan)} />))
+    await act(async () => {})
+    await act(async () => {})
+  }
+
+  it('Premium lo tiene, dentro del hueco', async () => {
+    await mount('premium')
+    const slot = document.querySelector('[data-overlay-checklist]')!
+    await vi.waitFor(() =>
+      expect(slot.querySelector(`button[aria-label="${c.openLabel}"]`)).not.toBeNull(),
+    )
+  })
+
+  it('con cuenta gratis o Premium terminado, no', async () => {
+    await mount('free')
+    expect(document.querySelector(`button[aria-label="${c.openLabel}"]`)).toBeNull()
+    await act(async () => root.unmount())
+    await mount('lapsed')
+    expect(document.querySelector(`button[aria-label="${c.openLabel}"]`)).toBeNull()
+  })
+})
+
+describe('lo que la ventana lee de la checklist', () => {
+  beforeEach(() => {
+    document.body.innerHTML = pageHtml()
+  })
+
+  it('cada paso con sus misiones, en orden, y cómo se marca cada una', () => {
+    const read = readChecklist(document)
+    expect(read.map((one) => [one.n, one.label, one.zone, one.quests.length])).toEqual([
+      [1, 'El rey y yo', 'Astrub', 4],
+      [2, 'Segundo paso', '', 1],
+      [3, 'Sin misiones', '', 0],
+    ])
+    const [first, take, stop] = read[0]!.quests
+    expect(first).toMatchObject({ id: '11', name: 'Sangre fría', mark: 'quest', level: 'Niv. 20' })
+    expect(first!.href).toMatch(/^https?:\/\/[^/]+\/guias\/sangre-fria$/)
+    expect(take).toMatchObject({ mark: 'take', href: null })
+    expect(stop).toMatchObject({ mark: 'stop', lines: ['Avanza hasta vencer al Rey Nidas.'] })
+    expect(readStepHtml(document, 1)).toContain('Habla con el rey del paso 1.')
+    expect(readStepHtml(document, 9)).toBe('')
+  })
+
+  it('lo hecho, lo que espera y el candado salen de lo que pintó la isla', () => {
+    const rows = document.querySelectorAll<HTMLElement>('.ck-q')
+    rows[0]!.dataset.state = 'done'
+    const lock = rows[3]!.querySelector<HTMLElement>('[data-ck-lock]')!
+    lock.hidden = false
+    lock.textContent = 'Hecha en el paso 9'
+    rows[3]!.querySelector<HTMLButtonElement>('[data-q-hit]')!.removeAttribute('data-ck-wait')
+    document.querySelector('[data-complete="2"]')!.setAttribute('aria-pressed', 'true')
+    const read = readChecklist(document)
+    expect(read[0]!.quests[0]!.state).toBe('done')
+    expect(read[0]!.quests[3]).toMatchObject({ lock: 'Hecha en el paso 9', locked: true })
+    expect(read[1]!.done).toBe(true)
+  })
+})
+
+describe('a qué misión pasa la ventana', () => {
+  const at = (states: string[]) => {
+    document.body.innerHTML = pageHtml()
+    document
+      .querySelectorAll<HTMLElement>('.ck-step[data-step="1"] .ck-q')
+      .forEach((row, index) => (row.dataset.state = states[index]))
+    return readChecklist(document)
+  }
+
+  it('a la siguiente sin hacer del paso, también las que solo se toman o se dejan a medias', () => {
+    const read = at(['done', 'todo', 'todo', 'todo'])
+    expect(nextInStep(read[0]!, 0)).toBe(1)
+    expect(nextInStep(read[0]!, 1)).toBe(2)
+    expect(nextInStep(read[0]!, 2)).toBe(3)
+  })
+
+  it('sin nada después, vuelve a la primera que quedó por marcar', () => {
+    const read = at(['todo', 'todo', 'todo', 'done'])
+    expect(nextInStep(read[0]!, 3)).toBe(0)
+  })
+
+  it('con todas las que se marcan hechas, el paso está para completarse', () => {
+    const read = at(['done', 'todo', 'stop', 'done'])
+    expect(nextInStep(read[0]!, 3)).toBe(-1)
+  })
+
+  it('el paso siguiente sin hacer, y su primera misión pendiente', () => {
+    const read = at(['done', 'todo', 'todo', 'todo'])
+    expect(nextStep(read, 0)).toBe(1)
+    expect(firstPending(read[0]!)).toBe(1)
+    read[1]!.done = true
+    read[2]!.done = true
+    expect(nextStep(read, 0)).toBe(-1)
+  })
+
+  it('empieza en el paso abierto en la página, en su primera misión pendiente', () => {
+    const read = at(['done', 'todo', 'todo', 'todo'])
+    expect(startAt(read, 1)).toEqual({ step: 0, quest: 1 })
+    expect(startAt(read, 2)).toEqual({ step: 1, quest: 0 })
+    expect(startAt(read, null)).toEqual({ step: 0, quest: 1 })
+  })
+})
+
+describe('«Encima del juego» en la checklist, misión a misión', () => {
+  let host: HTMLDivElement
+  let root: Root
+  let listeners: Map<string, () => void>
+  let pip: Document
+  let fakeWin: Window
+  let stopIsland: () => void
+  let fetchMock: ReturnType<typeof vi.fn>
+
+  beforeEach(() => {
+    localStorage.clear()
+    document.body.innerHTML = pageHtml()
+    host = document.createElement('div')
+    document.body.append(host)
+    root = createRoot(host)
+    pip = document.implementation.createHTMLDocument('')
+    listeners = new Map()
+    fakeWin = {
+      document: pip,
+      closed: false,
+      focus: vi.fn(),
+      close: vi.fn(),
+      addEventListener: (type: string, fn: () => void) => listeners.set(type, fn),
+      removeEventListener: (type: string) => listeners.delete(type),
+      navigator: { clipboard: { writeText: vi.fn(async () => {}) } },
+      localStorage,
+    } as unknown as Window
+    fetchMock = vi.fn(async (url: string) =>
+      url.endsWith('/guias/a-medias')
+        ? new Response('', { status: 500 })
+        : new Response(guidePage(decodeURIComponent(url.split('/').pop()!))),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    stopIsland = fakeIsland()
+  })
+
+  afterEach(() => {
+    act(() => root.unmount())
+    stopIsland()
+    delete (window as { documentPictureInPicture?: unknown }).documentPictureInPicture
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  const button = () => host.querySelector<HTMLButtonElement>('.enc-open')!
+  const inWindow = (selector: string) => pip.querySelector<HTMLElement>(selector)
+  const main = () => inWindow('.ovm__main') as HTMLButtonElement
+  const title = () => inWindow('.ovm__t')!.textContent
+  const pageQuest = (id: number) => document.querySelector<HTMLElement>(`.ck-q[data-q="${id}"]`)!
+  const here = () => ({
+    rows: [...document.querySelectorAll<HTMLElement>('.ck-row[data-overlay-here]')].map(
+      (row) => row.dataset.n,
+    ),
+    quests: [...document.querySelectorAll<HTMLElement>('.ck-q[data-overlay-here]')].map(
+      (row) => row.dataset.q,
+    ),
+  })
+
+  async function open() {
+    const requestWindow = vi.fn(async () => fakeWin)
+    ;(window as { documentPictureInPicture?: unknown }).documentPictureInPicture = { requestWindow }
+    await act(async () => root.render(<ChecklistOverlay title="Dofus Nebuloso" />))
+    await act(async () => button().click())
+    return requestWindow
+  }
+
+  it('abre la ventana pequeña en la misión pendiente del paso abierto, marcada en la página', async () => {
+    const requestWindow = await open()
+    expect(requestWindow).toHaveBeenCalledWith({ width: 320, height: 440 })
+    expect(pip.title).toBe(s.windowTitle('Dofus Nebuloso'))
+    expect(inWindow('.ov__where')!.textContent).toBe(c.where(1, 3))
+    expect(inWindow('.ovm__k')!.textContent).toBe(`${c.quest(1, 4)} · Niv. 20`)
+    expect(title()).toBe('Sangre fría')
+    expect(inWindow('.ovm__step summary')!.textContent).toContain('El rey y yo')
+    expect(inWindow('.ovm__step')!.textContent).toContain('Habla con el rey del paso 1.')
+    expect(pip.querySelectorAll('.ovm__dots button')).toHaveLength(4)
+    expect(main().textContent).toBe(c.markDone)
+    expect(here()).toEqual({ rows: ['1'], quests: ['11'] })
+    expect(button().dataset.open).toBe('')
+  })
+
+  it('la misión trae su guía de Torrente Arcano, paso a paso, no los objetivos de DofusDB', async () => {
+    await open()
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/guias\/sangre-fria$/),
+      expect.anything(),
+    )
+    await vi.waitFor(() => expect(pip.querySelectorAll('.ovg__step')).toHaveLength(2))
+    expect(inWindow('.ovg__step')!.textContent).toContain('sangre-fria: habla con Oto.')
+    expect(inWindow('.ovg [data-copy="/travel 4,-2"]')).not.toBeNull()
+    expect(inWindow('.ovm__guide a')!.getAttribute('href')).toMatch(/\/guias\/sangre-fria$/)
+    await act(async () => inWindow('.ov__shots-btn')!.click())
+    expect(pip.querySelectorAll('.ov__shots img')).toHaveLength(1)
+  })
+
+  it('«Hecha» la marca en la página y pasa a la siguiente sin hacer del paso', async () => {
+    await open()
+    await act(async () => main().click())
+    expect(pageQuest(11).dataset.state).toBe('done')
+    await vi.waitFor(() => expect(title()).toBe('Toma de conciencia'))
+    await vi.waitFor(() => expect(here().quests).toEqual(['12']))
+  })
+
+  it('las que solo se toman pasan sin marcar; las que se dejan a medias, «Llegué hasta aquí»', async () => {
+    await open()
+    await act(async () => main().click())
+    await vi.waitFor(() => expect(title()).toBe('Toma de conciencia'))
+    expect(main().textContent).toBe(c.nextQuest)
+    await act(async () => main().click())
+    await vi.waitFor(() => expect(title()).toBe('A medias'))
+    expect(inWindow('.ovm__stop')!.textContent).toContain('Avanza hasta vencer al Rey Nidas.')
+    expect(main().textContent).toBe(c.reached)
+    await act(async () => main().click())
+    expect(pageQuest(13).dataset.state).not.toBe('done')
+    await vi.waitFor(() => expect(title()).toBe('El último hierro'))
+  })
+
+  it('si la guía no carga, o la misión no tiene, lo dice con el enlace a la web', async () => {
+    await open()
+    await act(async () => pip.querySelectorAll<HTMLElement>('.ovm__dots button')[2]!.click())
+    await vi.waitFor(() => expect(inWindow('.ovm__wait')!.textContent).toContain(c.guideFailed))
+    await act(async () => pip.querySelectorAll<HTMLElement>('.ovm__dots button')[1]!.click())
+    expect(inWindow('.ovm__wait')!.textContent).toBe(c.noGuide)
+  })
+
+  it('al marcar la última, el paso se completa en la página y sigue el próximo pendiente', async () => {
+    for (const id of [11, 13]) pageQuest(id).dataset.state = id === 11 ? 'done' : 'stop'
+    await open()
+    expect(title()).toBe('Toma de conciencia')
+    await act(async () => pip.querySelectorAll<HTMLElement>('.ovm__dots button')[3]!.click())
+    await act(async () => main().click())
+    await vi.waitFor(() => expect(title()).toBe('La forja'))
+    expect(document.querySelector('[data-complete="1"]')!.getAttribute('aria-pressed')).toBe('true')
+    expect(inWindow('.ov__toast')!.textContent).toBe(c.stepDone(1, 2))
+    await vi.waitFor(() => expect(here()).toEqual({ rows: ['2'], quests: ['21'] }))
+  })
+
+  it('un paso sin misiones se completa desde la ventana', async () => {
+    await open()
+    await act(async () => {
+      pip.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+    })
+    expect(inWindow('.ov__where')!.textContent).toBe(c.where(1, 3))
+    for (let i = 0; i < 5; i++) {
+      await act(async () => {
+        pip.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+      })
+    }
+    expect(inWindow('.ov__where')!.textContent).toBe(c.where(3, 3))
+    expect(inWindow('.ovm__none')!.textContent).toBe(c.noQuests)
+    expect(main().textContent).toBe(c.completeStep(3))
+    await act(async () => main().click())
+    expect(document.querySelector('[data-complete="3"]')!.getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('una hecha se puede desmarcar, y se queda en ella', async () => {
+    pageQuest(11).dataset.state = 'done'
+    pageQuest(11).querySelector('[data-q-hit]')!.setAttribute('aria-pressed', 'true')
+    await open()
+    await act(async () => pip.querySelectorAll<HTMLElement>('.ovm__dots button')[0]!.click())
+    expect(main().textContent).toBe(c.undo)
+    await act(async () => main().click())
+    expect(pageQuest(11).dataset.state).toBe('todo')
+    expect(title()).toBe('Sangre fría')
+    expect(main().textContent).toBe(c.markDone)
+  })
+
+  it('una con candado no se marca: dice por qué', async () => {
+    const lock = pageQuest(11).querySelector<HTMLElement>('[data-ck-lock]')!
+    lock.hidden = false
+    lock.textContent = 'Hecha en el paso 9'
+    pageQuest(11).querySelector<HTMLButtonElement>('[data-q-hit]')!.disabled = true
+    await open()
+    expect(main().disabled).toBe(true)
+    expect(inWindow('.ovm__lock')!.textContent).toBe('Hecha en el paso 9')
+  })
+
+  it('si la página no la marca (un personaje de solo lectura), lo dice y no avanza', async () => {
+    stopIsland()
+    stopIsland = fakeIsland({ readOnly: true })
+    await open()
+    await act(async () => main().click())
+    expect(inWindow('.ov__toast')!.textContent).toBe(c.notMarked)
+    expect(title()).toBe('Sangre fría')
+  })
+
+  it('al cerrarla se quitan las marcas de la página', async () => {
+    await open()
+    await act(async () => listeners.get('pagehide')!())
+    expect(here()).toEqual({ rows: [], quests: [] })
+    expect(button().dataset.open).toBeUndefined()
+  })
+
+  it('sin Picture-in-Picture, la ventana aparte avisa que no se queda encima', async () => {
+    vi.spyOn(window, 'open').mockReturnValue(fakeWin)
+    await act(async () => root.render(<ChecklistOverlay title="Dofus Nebuloso" />))
+    await act(async () => button().click())
+    expect(inWindow('.ov__warn')!.textContent).toBe(s.notOnTop)
+  })
+})
