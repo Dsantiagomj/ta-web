@@ -110,17 +110,19 @@ describe('fuentes', () => {
     }
   })
 
-  it('Montserrat es el texto: un archivo variable para los cinco pesos, precargado', () => {
+  it('Montserrat es el texto: un archivo variable para los cinco pesos, sin precargar', () => {
     const montserrat = call('Montserrat')
-    expect(montserrat.preload).not.toBe(false)
+    // Precargada competía con el CSS y retrasaba el primer pintado; el respaldo de métricas
+    // ajustadas pinta el texto mientras llega (DESIGN.md, Typography).
+    expect(montserrat.preload).toBe(false)
     expect(weights('Montserrat')).toEqual(['400', '500', '600', '700', '800'])
     expect(new Set(sources(montserrat).map(({ path }) => path)).size).toBe(1)
     expect(montserrat.variable).toBe('--font-montserrat')
   })
 
-  it('se precargan Montserrat y Rowdies, la del h1, y nada más', () => {
+  it('solo se precarga Rowdies, la del h1', () => {
     const preloaded = families.filter((_, index) => calls[index].preload !== false)
-    expect(preloaded.sort()).toEqual(['Montserrat', 'Rowdies'])
+    expect(preloaded).toEqual(['Rowdies'])
   })
 
   it('Rowdies, los títulos de página, trae solo el 700', () => {

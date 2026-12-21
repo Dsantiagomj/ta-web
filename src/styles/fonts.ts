@@ -20,6 +20,9 @@ import localFont from 'next/font/local'
 // así que los cinco que usa el texto salen de él. 400 el texto, 600 los nombres, 700 las
 // negritas, 800 las cantidades y las coordenadas; 500 los controles y chips. Una sola familia
 // con todos sus pesos: el navegador nunca sintetiza una negrita (tests/e2e/fonts.spec.ts).
+// No se precarga: sus 35 KB bajaban a la vez que el CSS y retrasaban el primer pintado (en
+// Lighthouse CI, unos 100 ms del LCP de una guía, que es un texto). El texto se pinta con el
+// respaldo de métricas ajustadas y cambia a Montserrat sin mover nada (el CLS no cambia).
 const Montserrat = localFont({
   src: [
     { path: './fonts/montserrat-latin.woff2', weight: '400', style: 'normal' },
@@ -30,6 +33,7 @@ const Montserrat = localFont({
   ],
   variable: '--font-montserrat',
   display: 'swap',
+  preload: false,
   adjustFontFallback: false,
   fallback: ['Montserrat Fallback'],
   declarations: [
