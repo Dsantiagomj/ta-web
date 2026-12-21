@@ -110,16 +110,30 @@ describe('AccountSlot', () => {
     expect(loaded.count).toBe(0)
   })
 
-  it('con sesión baja el botón con la cuenta, sin pedir /api/me otra vez', async () => {
-    const fetch = await mount('on', () => json(member()))
-    // Con toda la suite en marcha la importación del botón puede tardar más que la espera fija.
-    await act(async () => vi.waitFor(() => expect(trigger()).not.toBeNull(), { timeout: 5000 }))
-    expect(loaded.count).toBe(1)
-    // El botón también sincroniza el progreso con `fetch`: solo cuentan las de /api/me.
-    expect(fetch.mock.calls.filter((call) => (call as unknown[])[0] === '/api/me')).toHaveLength(1)
-    expect(signIn()).toBeNull()
-    expect(trigger()?.getAttribute('aria-label')).toBe('Tu cuenta: Mariana')
-  })
+  it(
+    'con sesión baja el botón con la cuenta, sin pedir /api/me otra vez',
+    { timeout: 30_000 },
+    async () => {
+      const fetch = await mount('on', () => json(member()))
+      // Con toda la suite en marcha la importación del botón puede llegar tarde. Cada intento
+      // vacía lo pendiente con su propio act(): dentro de uno solo, React no pinta el botón
+      // hasta que termina, y la espera no lo vería nunca.
+      await vi.waitFor(
+        async () => {
+          await act(async () => {})
+          expect(trigger()).not.toBeNull()
+        },
+        { timeout: 25_000 },
+      )
+      expect(loaded.count).toBe(1)
+      // El botón también sincroniza el progreso con `fetch`: solo cuentan las de /api/me.
+      expect(fetch.mock.calls.filter((call) => (call as unknown[])[0] === '/api/me')).toHaveLength(
+        1,
+      )
+      expect(signIn()).toBeNull()
+      expect(trigger()?.getAttribute('aria-label')).toBe('Tu cuenta: Mariana')
+    },
+  )
 
   it('cuando /cuenta avisa que la cuenta cambió, vuelve a pedir /api/me y pinta la imagen nueva', async () => {
     let avatar: string | null = null
