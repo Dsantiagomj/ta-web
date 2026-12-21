@@ -1726,6 +1726,80 @@ mark.hit {
   line-height: 1.4;
 }
 
+/* En directo (FooterLive): el punto se enciende, el fondo toma el violeta de Twitch como la
+   franja de la portada y la tarjeta entera lleva a su canal. */
+.live-card--on {
+  position: relative;
+  border-color: color-mix(in srgb, var(--color-twitch) 45%, var(--color-well-line));
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-twitch) 16%, var(--color-surface)),
+    var(--color-surface) 75%
+  );
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .live-card--on:hover {
+    border-color: var(--color-twitch);
+  }
+}
+
+.live-card--on .live-card__dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-inline: 0.125rem;
+  border: 0;
+  background: var(--color-live);
+  box-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--color-live) 30%, transparent);
+}
+
+.live-card--on .live-card__t {
+  text-decoration: none;
+}
+
+/* El enlace cubre la tarjeta. */
+.live-card--on .live-card__t::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.live-card--on .live-card__d {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-ink-2);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .live-card--on {
+    animation: live-card-in var(--duration-enter) var(--ease-out) both;
+  }
+
+  .live-card--on .live-card__dot {
+    animation: live-card-ping 1.8s var(--ease-out) infinite;
+  }
+}
+
+@keyframes live-card-in {
+  from {
+    opacity: 0.4;
+  }
+}
+
+@keyframes live-card-ping {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-live) 60%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 0.625rem transparent;
+  }
+}
+
 .ft-eyebrow {
   margin-bottom: 0.625rem !important;
   color: var(--color-accent);
