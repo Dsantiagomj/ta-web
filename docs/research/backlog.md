@@ -12,6 +12,8 @@ On 2026-11-15 every row was checked against `main`, the merged PRs and the dev s
 
 The UI/UX audit of the member and Premium views (2026-12-20) has its own list: [`ui-audit-backlog.md`](ui-audit-backlog.md).
 
+The site-wide audit of security, reliability, performance, structure, UX and cost (2026-12-20) has its own list too: [`site-audit-backlog.md`](site-audit-backlog.md).
+
 ## How to read it
 
 Each row has an ID, used for cross-references and in PR descriptions.
