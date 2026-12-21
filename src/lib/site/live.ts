@@ -67,3 +67,20 @@ export async function fetchLiveState(
     return OFFLINE
   }
 }
+
+/**
+ * La ruta del directo para el navegador (src/app/(frontend)/api/directo/route.ts): el pie, que
+ * va en todas las páginas, lo pregunta al acercarse a la pantalla. Así las páginas siguen
+ * guardadas un día y no se regeneran cada minuto por el directo.
+ */
+export const LIVE_API_PATH = '/api/directo'
+
+/**
+ * La respuesta de /api/directo: el estado que ya lee el servidor (loadLiveState), en caché el
+ * mismo minuto, así el worker sigue recibiendo una petición por minuto como mucho.
+ */
+export function liveResponse(state: LiveState): Response {
+  return Response.json(state, {
+    headers: { 'Cache-Control': `public, max-age=${LIVE_REVALIDATE}, s-maxage=${LIVE_REVALIDATE}` },
+  })
+}

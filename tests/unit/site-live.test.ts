@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { fetchLiveState, liveUrl, parseLiveResponse, TWITCH_LIVE_URL } from '@/lib/site/live'
+import {
+  fetchLiveState,
+  LIVE_REVALIDATE,
+  liveResponse,
+  liveUrl,
+  parseLiveResponse,
+  TWITCH_LIVE_URL,
+} from '@/lib/site/live'
 
 const URL_OK = 'https://directo.example/'
 
@@ -121,5 +128,20 @@ describe('el directo de Torre: la URL del worker', () => {
     expect(liveUrl({ TWITCH_LIVE_URL: ' https://otro.example/ ' })).toBe('https://otro.example/')
     expect(liveUrl({ TWITCH_LIVE_URL: 'off' })).toBeNull()
     expect(liveUrl({ TWITCH_LIVE_URL: 'OFF' })).toBeNull()
+  })
+})
+
+describe('el directo de Torre: /api/directo', () => {
+  it('responde el estado en JSON, en caché lo mismo que la del servidor', async () => {
+    const res = liveResponse({ live: true, title: 'Rush de todos los Dofus' })
+    expect(res.status).toBe(200)
+    expect(res.headers.get('cache-control')).toBe(
+      `public, max-age=${LIVE_REVALIDATE}, s-maxage=${LIVE_REVALIDATE}`,
+    )
+    expect(await res.json()).toEqual({ live: true, title: 'Rush de todos los Dofus' })
+  })
+
+  it('sin directo, solo live: false', async () => {
+    expect(await liveResponse({ live: false }).json()).toEqual({ live: false })
   })
 })
