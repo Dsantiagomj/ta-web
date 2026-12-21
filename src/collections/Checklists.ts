@@ -273,6 +273,8 @@ function needsField(
         options: (
           ['resources', 'consumables', 'equipment', 'souls', 'creatures', 'cosmetics'] as const
         ).map((value) => ({ value, label: checklistStrings.needCategories[value] })),
+        // Sin grupo, la fila sale en «Otros»: una fila nueva empieza en el más común.
+        defaultValue: 'resources',
         admin: { description: s.needCategoryDescription },
       },
       localizedText('group', 'Apartado', s.needGroupDescription),

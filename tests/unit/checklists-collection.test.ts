@@ -323,6 +323,19 @@ describe('colección checklists', () => {
     })
   })
 
+  it('una fila nueva de lo que se necesita empieza en «Recursos», en los pasos y en los prerrequisitos', () => {
+    // Sin grupo, la fila sale en «Otros»: Torre añadía objetos y caían ahí sin querer.
+    const stepNeeds = field(steps.fields, 'needs') as ArrayField
+    const prerequisites = field(Checklists.fields, 'prerequisites') as GroupField
+    const preNeeds = field(prerequisites.fields, 'needs') as ArrayField
+    for (const needs of [stepNeeds, preNeeds]) {
+      expect(field(needs.fields, 'category')).toMatchObject({
+        type: 'select',
+        defaultValue: 'resources',
+      })
+    }
+  })
+
   it('una fila puede llevar otras opciones, un apartado y conservarse tras usarla', () => {
     const needs = field(steps.fields, 'needs') as ArrayField
     const alternatives = field(needs.fields, 'alternatives') as ArrayField
