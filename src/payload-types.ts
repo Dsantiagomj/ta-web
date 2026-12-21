@@ -1791,7 +1791,7 @@ export interface Checklist {
                 | null;
               note?: string | null;
               /**
-               * El grupo en el que sale en «Necesitarás».
+               * El grupo en el que sale en «Necesitarás». Empieza en Recursos; vacío, sale en «Otros».
                */
               category?: ('resources' | 'consumables' | 'equipment' | 'souls' | 'creatures' | 'cosmetics') | null;
               /**
@@ -1928,7 +1928,7 @@ export interface Checklist {
             | null;
           note?: string | null;
           /**
-           * El grupo en el que sale en «Necesitarás».
+           * El grupo en el que sale en «Necesitarás». Empieza en Recursos; vacío, sale en «Otros».
            */
           category?: ('resources' | 'consumables' | 'equipment' | 'souls' | 'creatures' | 'cosmetics') | null;
           /**

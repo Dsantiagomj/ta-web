@@ -271,7 +271,8 @@ export const checklistStrings = {
     needLabelDescription:
       'Lo que se necesita, cuando no es un objeto del juego: «Kama», un hechizo…',
     needItemOrLabel: 'Elige un objeto del juego o escribe qué se necesita',
-    needCategoryDescription: 'El grupo en el que sale en «Necesitarás».',
+    needCategoryDescription:
+      'El grupo en el que sale en «Necesitarás». Empieza en Recursos; vacío, sale en «Otros».',
     needCountsInTotalDescription:
       'Desmárcalo si sale en el paso pero no cuenta en los totales de lo que hay que reunir.',
     needAlternativesDescription:
