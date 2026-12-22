@@ -15,6 +15,7 @@ import {
 } from '@/components/game/overlay/read-guide'
 import {
   bigSize,
+  SHOT_FRAME,
   SHOT_GAP,
   SHOT_WINDOW,
   shotPlacement,
@@ -204,6 +205,13 @@ describe('«Encima del juego» en /compacto', () => {
       closed: false,
       focus: vi.fn(),
       close: vi.fn(),
+      // Abierta con la primera captura (800×470): el contenido y su barra de 67px.
+      innerWidth: 1227,
+      innerHeight: 727,
+      outerWidth: 1227,
+      outerHeight: 794,
+      resizeTo: vi.fn(),
+      moveTo: vi.fn(),
     } as unknown as Window
     fakeWin = {
       document: pip,
@@ -332,6 +340,40 @@ describe('«Encima del juego» en /compacto', () => {
     await act(async () => inWindow('.ov__shots button')!.click())
     inShot('button')!.click()
     expect(shotWin.close).toHaveBeenCalledTimes(2)
+  })
+
+  it('otra captura en la ventana ya abierta la ajusta a su proporción y al lado de la pequeña', async () => {
+    await openWithPip()
+    await openFirstShot()
+    // Recién abierta, el navegador ya la puso donde se pidió.
+    expect(shotWin.resizeTo).not.toHaveBeenCalled()
+    expect(shotWin.moveTo).not.toHaveBeenCalled()
+
+    // La segunda es alta (470×800): el navegador ignora el tamaño y el sitio al reutilizarla.
+    const second = pip.querySelectorAll<HTMLImageElement>('.ov__shots img')[1]!
+    Object.defineProperty(second, 'naturalWidth', { value: 470 })
+    Object.defineProperty(second, 'naturalHeight', { value: 800 })
+    await act(async () => pip.querySelectorAll<HTMLElement>('.ov__shots button')[1]!.click())
+
+    const area = { left: 0, top: 0, width: 1920, height: 1040 }
+    const inner = bigSize(470 / 800, area)
+    const place = shotPlacement(
+      { left: 1580, top: 40, width: 320, height: 470 },
+      { width: inner.width, height: inner.height + SHOT_FRAME },
+      area,
+    )
+    // Su barra (67px) se mide en la ventana abierta.
+    expect(shotWin.resizeTo).toHaveBeenCalledWith(inner.width, inner.height + 67)
+    expect(shotWin.moveTo).toHaveBeenCalledWith(place.left, place.top)
+    expect(inShot('img')!.getAttribute('src')).toMatch(/\/img\/b\.webp$/)
+  })
+
+  it('al salir de la página (otra dirección o cerrar la pestaña) se cierra la de la captura', async () => {
+    await openWithPip()
+    await openFirstShot()
+    // Una navegación completa no desmonta React: solo llega pagehide.
+    await act(async () => window.dispatchEvent(new Event('pagehide')))
+    expect(shotWin.close).toHaveBeenCalledTimes(1)
   })
 
   it('otra captura se abre en la misma ventana', async () => {

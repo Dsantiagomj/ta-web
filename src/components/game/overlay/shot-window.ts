@@ -101,6 +101,19 @@ export function openShotWindow(
       `popup,width=${inner.width},height=${inner.height},left=${left},top=${top}`,
     )
     if (!shot) return null
+    // Ya abierta con otra captura: el navegador ignora el tamaño y el sitio pedidos, así que
+    // se ajusta aquí (una ventana aparte sí se deja). Su barra se mide en la propia ventana.
+    if (shot.document.documentElement.dataset.shot !== undefined) {
+      try {
+        shot.resizeTo(
+          inner.width + shot.outerWidth - shot.innerWidth,
+          inner.height + shot.outerHeight - shot.innerHeight,
+        )
+        shot.moveTo(left, top)
+      } catch {
+        // Si no deja, la captura se ve igual en la ventana como está.
+      }
+    }
     fillShotWindow(shot, src, title)
     shot.focus()
     return shot
@@ -113,6 +126,8 @@ export function openShotWindow(
 function fillShotWindow(shot: Window, src: string, title: string) {
   const doc = shot.document
   doc.documentElement.lang = 'es'
+  // La marca de que ya tiene una captura (openShotWindow la ajusta al reutilizarla).
+  doc.documentElement.dataset.shot = ''
   const style = doc.createElement('style')
   style.textContent = SHOT_STYLE
   doc.head.replaceChildren(style)
