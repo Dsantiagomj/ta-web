@@ -6,6 +6,7 @@ Date: 2026-12-20. Read-only audit of the whole site on `main` at 9262c3a9. The s
 
 - Four read-only code reviews ran in parallel, one each for security, performance, architecture and reliability, and UX with accessibility and SEO. Each finding was checked in the code, and the main ones were checked again by hand: the ads loader's `/api/me` fetch, the missing Payload depth and limit caps, the backup volume, and the healthcheck.
 - A second read-only review on 2026-12-21 looked for duplicated code: four parallel reviews (content pipeline, member HTTP routes, client state, UI components and CSS), with the main claims checked by hand. Its items are SA-33 to SA-52 in [Duplicated code to unify](#duplicated-code-to-unify). It also corrected SA-25.
+- A production measurement on 2026-12-22 followed the owner's report that checklists load slowly and erratically. It used curl and a Playwright filmstrip at 1440 px with the CPU slowed 4x. Its items are SA-53 to SA-55.
 - Items already closed are left out: the 2026-12-14 security audit (`odd/tasks/auditoria-seguridad.md`, S1 to S10) and UI audit rows UX-01 to UX-19 ([`ui-audit-backlog.md`](ui-audit-backlog.md)). S11, the host allowlist for ad scripts, is still an open decision. It appears here only through its effect on member routes (SA-03).
 - Costs come from the Railway bill for the period 2026-12-03 to 2027-01-03 and from RailQL metrics over 2026-12-13 14:00 to 2026-12-21 02:40 UTC. The metrics are billed memory (`railway.memory.byte_seconds`), CPU time, public egress, volume usage, and HTTP request counts for the last 24 hours.
 
@@ -36,6 +37,9 @@ The columns follow [`backlog.md`](backlog.md):
 | SA-05 | Security | Bounded request bodies | `/api/cuenta/borrar` calls `request.text()` and checks the size afterwards (`account-http.ts:172`). On `/api/auth/*`, `perEmailLimit` (`auth.ts:~340`) clones and parses the JSON before any limit, so an anonymous caller can make the process buffer bodies of any size. Fix: use `readTextLimited` in delete, and refuse a `Content-Length` above about 8 KB in the `api/auth/[...all]` wrapper. | S | 2 | H2 (auth) / H4 (delete) |
 | SA-07 | UX | `global-error.tsx` | Only `app/(frontend)/error.tsx` exists. If the layout fails (`layout.tsx:56` does 7 reads in `Promise.all`), Next shows its default error page, in English and unthemed. Fix: a minimal Spanish page with `<html lang="es">` and a reload button. | S | none | H3 |
 | SA-08 | UX | Loading states for dynamic routes | There is no `loading.tsx` anywhere. These routes are `force-dynamic`: `cuenta/(pestanas)`, `personaje`, `privacidad`, `suscripcion`, `guardadas`, `planificador`, `grupo/[codigo]` and `buscar`. After a tap nothing changes until the server answers, so on a slow Payload the click looks dead. Fix: a quiet skeleton per route that follows DESIGN.md motion rules, starting with the account tabs. | S-M | none | H3 |
+| SA-53 | UX | A checklist skeleton | The owner reported that a checklist shows an empty page and then everything appears at once. Measured on `/checklist-progresion`: at 0.6 s only the site header is painted, and at 1.7 s the whole checklist appears. Fix: a `loading.tsx` for `/<slug>` whose checklist variant draws the page's frame (title, progress strip, tabs, step list and open step), following DESIGN.md motion rules. Limit: `[slug]/page.tsx` is ISR (`revalidate = 86400`), so a cached page's HTML already holds the finished content, and the fallback shows on navigation inside the site, not on a full load. Check both in the browser before merging. The full-load wait is SA-55. | S | none | H3 |
+| SA-54 | UX | Keep the checklist from moving after it loads | After the HTML is painted, the island moves things twice. It opens step 1 on desktop (or the step in `#paso-N`) and scrolls the list to it (`checklist-ui.ts:258-263`, `pick` at 136-164). Then, about 4.5 s in the measurement, the details fill NPC names and coordinate chips into empty slots (`fillDetails`, `checklist-ui.ts:45-79`), which pushes the text down. The owner reported both: «los pasos se abren solos y la página salta». Fix: render the open step from the server so the island does not change it, and scroll only when the address asks for a step. Reserve the size of the NPC and coordinate slots until the details arrive. | S-M | none | H3 |
+| SA-55 | Performance | Send less HTML on large checklists | Measured: `/checklist-progresion` is 11.3 MB of HTML (about 770 KB compressed), with about 61,000 elements, 4,866 `img` and 3,586 inline `svg`. 7.1 MB of it is the RSC payload (`self.__next_f`). `/checklist-todos-dofus` is 10.1 MB. Every step's detail is rendered up front (`ChecklistView.tsx:51-53`), although only one is open at a time (`checklist.css:508`). The browser must download and parse all of it before it paints the checklist. Fix: send the step list and the open step, and load each step's detail when it is opened. Keep a link that works without JavaScript. Lazy-load the images below the fold, and keep large lists out of the RSC payload. Measure before and after with the same filmstrip. | L | 3 (the no-JS fallback and `#paso-N` links are a contract) | H19 |
 
 ## P2: load, abuse limits, smaller UX and SEO gaps
 
@@ -162,13 +166,13 @@ Dropped: moving to a VPS. It saves about $12-15 a month, but we would lose the R
 
 ## Implementation plan
 
-Each thread is one T3 thread working in its own worktree, with one or more PRs. At most five threads run at once, so reviews and CI keep pace. When a thread finishes, the next one in the queue starts, as long as its "starts after" condition is met. Threads that run together never edit the same file. `AGENTS.md` is the exception: each thread updates only its own section and rebases before merge. UI threads (H3, H10) need the screenshot review before merging.
+Each thread is one T3 thread working in its own worktree, with one or more PRs. At most five threads run at once, so reviews and CI keep pace. When a thread finishes, the next one in the queue starts, as long as its "starts after" condition is met. Threads that run together never edit the same file. `AGENTS.md` is the exception: each thread updates only its own section and rebases before merge. UI threads (H3, H10, H19) need the screenshot review before merging.
 
 | Order | Thread | Items | Pri | Size | Starts after | Waits on the owner |
 |---|---|---|---|---|---|---|
 | 1 | H1 Backups off Railway | SA-01 | P0 | S | now | OK for the R2 bucket, the Railway change and the monitor |
 | 2 | H2 Public API and panel guards | SA-02, SA-04, SA-05 (auth part) | P1 | S | now | none |
-| 3 | H3 Error and loading screens | SA-07, SA-08, SA-22 | P1 | M | now | screenshots before merge |
+| 3 | H3 Error and loading screens | SA-07, SA-08, SA-22, SA-53, SA-54 | P1 | M | now | screenshots before merge |
 | 4 | H4 Protect account export and delete | SA-03, SA-05 (delete part) | P1 | M | now | how to confirm identity (emailed code or link) |
 | 5 | H5 Memory diagnosis | SA-30 | P1 | M | now | OK to inspect production (read-only) |
 | 6 | H6 One session check, only for members | SA-12, SA-38, SA-41 | P2 | M | a free slot | none |
@@ -183,8 +187,11 @@ Each thread is one T3 thread working in its own worktree, with one or more PRs. 
 | 15 | H15 Browser storage and progress store | SA-43, then SA-44, then SA-42 | P2 | L | H6 merged (`AccountSlot`, theme picker) | none |
 | 16 | H16 Editorial collections | SA-39, SA-46 | P3 | M | H2 merged (per-collection `maxLimit`) | which SA-39 differences are intended |
 | 17 | H17 Shared UI pieces | SA-36, SA-37, then SA-51 (with SA-29), SA-49, SA-50, SA-48 | P3 | L | H3 and H10 merged (error view, shared strings) | screenshots before merge (focus ring: 2px) |
-| 18 | H18 Cards and big files | SA-52, SA-25 | P3 | L | H17 merged | screenshots before merge |
+| 18 | H18 Cards and big files | SA-52, SA-25 | P3 | L | H17 and H19 merged (`ChecklistParts.tsx`) | screenshots before merge |
+| 19 | H19 Lighter checklists | SA-55 | P1 | L | H3 merged (`checklist-ui.ts`, `checklist.css`) | screenshots before merge |
 
-Releases (SA-31): one after H1-H5, one after H6-H9, one after H10-H12 with H14-H16, one after H13, H17 and H18.
+H19 is P1: it takes the first free slot after H3 merges, ahead of the P2 threads still queued.
+
+Releases (SA-31): one after H1-H5, one after H6-H9 with H19, one after H10-H12 with H14-H16, one after H13, H17 and H18.
 
 Threads H13 to H18 follow [the rules that keep behavior identical](#rules-that-keep-behavior-identical): tests that pin today's behavior go in first, and only the divergences SA-33 to SA-39 change behavior on purpose. A P0 or security fix may ship on its own.
