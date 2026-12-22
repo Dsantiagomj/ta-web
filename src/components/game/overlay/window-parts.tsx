@@ -1,7 +1,9 @@
 'use client'
 
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 
+import { growWindow, restoreWindow, type WindowBox } from './big-window'
+import type { OverlayKind } from './open-window'
 import type { OverlayShot, OverlayStep } from './read-guide'
 import { overlayStrings as s } from './strings'
 
@@ -30,14 +32,11 @@ export function Chevron({ dir }: { dir: 'down' | 'prev' | 'next' }) {
   )
 }
 
+/** Abre una captura grande: su URL y la proporción de la miniatura, si ya cargó. */
+export type OnBig = (src: string, ratio?: number) => void
+
 /** Las capturas de un paso, plegadas tras «Ver capturas». Una se ve grande dentro de la ventana. */
-export function StepShots({
-  shots,
-  onBig,
-}: {
-  shots: OverlayShot[]
-  onBig: (src: string) => void
-}) {
+export function StepShots({ shots, onBig }: { shots: OverlayShot[]; onBig: OnBig }) {
   const [open, setOpen] = useState(false)
   if (shots.length === 0) return null
   return (
@@ -59,7 +58,13 @@ export function StepShots({
               key={shot.full}
               type="button"
               aria-label={s.bigShot}
-              onClick={() => onBig(shot.full)}
+              onClick={(event) => {
+                const thumb = event.currentTarget.querySelector('img')
+                onBig(
+                  shot.full,
+                  thumb?.naturalWidth ? thumb.naturalWidth / thumb.naturalHeight : undefined,
+                )
+              }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- la URL ya optimizada que la página usó */}
               <img src={shot.thumb} alt="" loading="lazy" />
@@ -72,7 +77,7 @@ export function StepShots({
 }
 
 /** El texto de un paso de una guía, tal como lo pintó la web (read-guide.ts), y sus capturas. */
-export function StepText({ step, onBig }: { step: OverlayStep; onBig: (src: string) => void }) {
+export function StepText({ step, onBig }: { step: OverlayStep; onBig: OnBig }) {
   return (
     <>
       <div className="ov__text prose-guide" dangerouslySetInnerHTML={{ __html: step.html }} />
@@ -101,9 +106,9 @@ export function useArrowKeys(win: Window, onArrow: (delta: 1 | -1) => void) {
  * Lo que hace igual cualquier ventana: el tamaño del texto (guardado), el aviso de abajo, la
  * captura grande, copiar lo que lleva `data-copy` con el portapapeles de la ventana y abrir los
  * enlaces en otra pestaña. Con la ventana delante, Escape cierra la captura grande y Enter o
- * Espacio copian.
+ * Espacio copian. La captura grande agranda la ventana mientras está abierta (big-window.ts).
  */
-export function useWindowTools(win: Window) {
+export function useWindowTools(win: Window, kind: OverlayKind) {
   const [size, setSize] = useState(() => {
     let n = 0
     try {
@@ -115,6 +120,19 @@ export function useWindowTools(win: Window) {
   })
   const [big, setBig] = useState<string | null>(null)
   const [toast, setToast] = useState('')
+  // Cómo estaba la ventana antes de agrandarla para la captura, para devolverla al cerrarla.
+  const before = useRef<WindowBox | null>(null)
+
+  // Dentro del gesto (clic o tecla): Picture-in-Picture solo deja cambiar el tamaño con uno.
+  const showBig: OnBig = (src, ratio) => {
+    before.current ??= growWindow(win, kind, ratio ?? Number.NaN)
+    setBig(src)
+  }
+  const closeBig = () => {
+    if (before.current) restoreWindow(win, kind, before.current)
+    before.current = null
+    setBig(null)
+  }
 
   async function copy(node: HTMLElement) {
     const text = node.dataset.copy ?? ''
@@ -133,7 +151,7 @@ export function useWindowTools(win: Window) {
       const target = event.target as Element | null
       if (target?.closest?.('input, textarea, select')) return
       if (event.key === 'Escape') {
-        setBig(null)
+        closeBig()
       } else if ((event.key === 'Enter' || event.key === ' ') && target?.closest?.('[data-copy]')) {
         event.preventDefault()
         void copy(target.closest<HTMLElement>('[data-copy]')!)
@@ -177,7 +195,7 @@ export function useWindowTools(win: Window) {
     }
   }
 
-  return { size, changeSize, big, setBig, toast, say: setToast, onClick }
+  return { size, changeSize, big, showBig, closeBig, toast, say: setToast, onClick }
 }
 
 /** El aviso de abajo y la captura grande, encima de todo lo de la ventana. */

@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { GuideSteps } from '@/components/game/GuideBody'
+import { bigSize } from '@/components/game/overlay/big-window'
 import { GuideOverlay } from '@/components/game/overlay/GuideOverlay'
 import { OVERLAY_SIZE } from '@/components/game/overlay/open-window'
 import {
@@ -63,6 +64,28 @@ const steps: GuideStep[] = [
 const pageHtml = () =>
   `<ul class="needs__items"><li class="row copyhost"><span class="well"><img src="/icons/hierro.webp" alt=""></span><span><b>2 ×</b> <span class="copyname" data-copy="Hierro">Hierro</span></span></li></ul>` +
   renderToStaticMarkup(<GuideSteps steps={steps} foldShots />)
+
+describe('el tamaño de la ventana con una captura grande', () => {
+  it('la captura a su proporción, hasta el 70 % de la pantalla y 1280×860', () => {
+    const ratio = 800 / 470
+    for (const screen of [
+      { width: 1920, height: 1040 },
+      { width: 2560, height: 1400 },
+      { width: 1366, height: 728 },
+    ]) {
+      const { width, height } = bigSize(ratio, screen)
+      expect(width).toBeLessThanOrEqual(Math.min(1280, screen.width * 0.7))
+      expect(height).toBeLessThanOrEqual(Math.min(860, screen.height * 0.7))
+      // Sin el relleno del visor (0.5rem por lado), la proporción de la captura.
+      expect((width - 16) / (height - 16)).toBeCloseTo(ratio, 1)
+    }
+  })
+
+  it('una captura alta crece a lo alto', () => {
+    const { width, height } = bigSize(0.75, { width: 1920, height: 1040 })
+    expect(height).toBeGreaterThan(width)
+  })
+})
 
 describe('lo que la ventana lee de la página', () => {
   beforeEach(() => {
@@ -142,6 +165,16 @@ describe('«Encima del juego» en /compacto', () => {
       removeEventListener: (type: string) => listeners.delete(type),
       navigator: { clipboard: { writeText } },
       localStorage,
+      // La ventana de 320×440 con su marco, en la esquina de arriba a la derecha de la pantalla.
+      innerWidth: 320,
+      innerHeight: 440,
+      outerWidth: 320,
+      outerHeight: 470,
+      screenX: 1580,
+      screenY: 40,
+      screen: { availLeft: 0, availTop: 0, availWidth: 1920, availHeight: 1040 },
+      resizeTo: vi.fn(),
+      moveTo: vi.fn(),
     } as unknown as Window
   })
 
@@ -212,6 +245,60 @@ describe('«Encima del juego» en /compacto', () => {
     expect(pip.querySelectorAll('.ov__shots img')).toHaveLength(2)
     await act(async () => inWindow('.ov__shots button')!.click())
     expect(inWindow('.ov__big img')!.getAttribute('src')).toMatch(/\/img\/a\.webp$/)
+  })
+
+  /** Abre la primera captura del paso, con la miniatura ya cargada (800×470). */
+  async function openFirstShot() {
+    await act(async () => inWindow('.ov__shots-btn')!.click())
+    const thumb = pip.querySelector<HTMLImageElement>('.ov__shots img')!
+    Object.defineProperty(thumb, 'naturalWidth', { value: 800 })
+    Object.defineProperty(thumb, 'naturalHeight', { value: 470 })
+    await act(async () => inWindow('.ov__shots button')!.click())
+  }
+
+  it('la captura grande agranda la ventana y al cerrarla vuelve a su tamaño', async () => {
+    await openWithPip()
+    await openFirstShot()
+    const resizeTo = vi.mocked(fakeWin.resizeTo)
+    expect(resizeTo).toHaveBeenCalledTimes(1)
+    const [width, height] = resizeTo.mock.calls[0]!
+    // El contenido, a la proporción de la captura; el marco de la ventana (30px) aparte.
+    const inner = bigSize(800 / 470, { width: 1920, height: 1040 })
+    expect([width, height]).toEqual([inner.width, inner.height + 30])
+    expect(width).toBeGreaterThan(320)
+    // Picture-in-Picture no deja moverla: la coloca el navegador.
+    expect(fakeWin.moveTo).not.toHaveBeenCalled()
+
+    await act(async () => inWindow('.ov__big')!.click())
+    expect(inWindow('.ov__big')).toBeNull()
+    expect(resizeTo).toHaveBeenLastCalledWith(320, 470)
+  })
+
+  it('en una ventana aparte la mueve para que quepa y Escape la devuelve a su sitio', async () => {
+    vi.spyOn(window, 'open').mockReturnValue(fakeWin)
+    await act(async () => root.render(<GuideOverlay slug={slug} title="Un hierro particular" />))
+    await act(async () => button().click())
+    await openFirstShot()
+    const [width] = vi.mocked(fakeWin.resizeTo).mock.calls[0]!
+    expect(fakeWin.moveTo).toHaveBeenCalledWith(1920 - width, 40)
+
+    await act(async () => {
+      pip.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    })
+    expect(inWindow('.ov__big')).toBeNull()
+    expect(fakeWin.resizeTo).toHaveBeenLastCalledWith(320, 470)
+    expect(fakeWin.moveTo).toHaveBeenLastCalledWith(1580, 40)
+  })
+
+  it('si el navegador no deja agrandarla, la captura se ve dentro de la ventana como está', async () => {
+    vi.mocked(fakeWin.resizeTo).mockImplementation(() => {
+      throw new DOMException('Sin gesto', 'NotAllowedError')
+    })
+    await openWithPip()
+    await openFirstShot()
+    expect(inWindow('.ov__big img')).not.toBeNull()
+    await act(async () => inWindow('.ov__big')!.click())
+    expect(fakeWin.resizeTo).toHaveBeenCalledTimes(1)
   })
 
   it('al cerrarla se quita la marca, y al volver a abrirla sigue en su paso', async () => {
