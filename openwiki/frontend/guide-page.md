@@ -75,7 +75,7 @@ sources:
 generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-20T11:00:22.970Z
+    at: 2026-12-22T11:00:25.915Z
 ---
 
 # Public quest guide page

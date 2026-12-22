@@ -1,7 +1,7 @@
 ---
 type: feature
 title: Site header, footer and search
-description: The header and footer every public page renders, what they link (the app's own pages and the legacy Squarespace site), the header client island with its menu panels, phone sheet and search dialog, the shared search engine for quests, achievements, metalogros and menu entries, and the /api/search/guides index that both searches load on first use.
+description: The header and footer every public page renders, what they link (the app's own pages and the legacy Squarespace site), the footer's live card, the header client island with its menu panels, phone sheet and search dialog, the shared search engine for quests, achievements, metalogros and menu entries, and the /api/search/guides index that both searches load on first use.
 tags: [frontend, layout, navigation, search, islands, performance]
 sources:
   - id: openwiki-source-803782f80e96170da42df0a4
@@ -12,12 +12,16 @@ sources:
     resource: repo://src/app/(frontend)/site-data.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
+  - id: openwiki-source-8d7561f0048965bae272d02d
+    resource: repo://src/components/home/home.css
   - id: openwiki-source-f52037858244a4ab914cef69
     resource: repo://src/components/site/account-strings.ts
   - id: openwiki-source-0ebfb54fe4d367f0fc663c82
     resource: repo://src/components/site/AccountButton.tsx
   - id: openwiki-source-07f81967fe216b5934ba29f8
     resource: repo://src/components/site/AccountSlot.tsx
+  - id: openwiki-source-edbfee0f40059a478c25ab03
+    resource: repo://src/components/site/footer-live.ts
   - id: openwiki-source-46dd74b36a0234facf9d5720
     resource: repo://src/components/site/HeaderIsland.tsx
   - id: openwiki-source-3e36cac6a97a79b10253cdb1
@@ -80,6 +84,8 @@ sources:
     resource: repo://tests/e2e/checklists-index.spec.ts
   - id: openwiki-source-8bcbc659355faf213b5d4f98
     resource: repo://tests/e2e/kofi.spec.ts
+  - id: openwiki-source-cf5b98e1bd3f88dc420e4679
+    resource: repo://tests/e2e/pie-directo.spec.ts
   - id: openwiki-source-e57aa8deceed5152aa47af8a
     resource: repo://tests/integration/achievement-page-queries.test.ts
   - id: openwiki-source-1c14916aa5d794dc90f1b2c7
@@ -88,6 +94,8 @@ sources:
     resource: repo://tests/integration/site-search-content.test.ts
   - id: openwiki-source-d7fc5bb3aea27bbbbf82cf35
     resource: repo://tests/unit/external-links.test.tsx
+  - id: openwiki-source-1858bf80cc470a797126e487
+    resource: repo://tests/unit/footer-live.test.tsx
   - id: openwiki-source-a647d56d0524407fbeb77bd2
     resource: repo://tests/unit/search-index-endpoint.test.ts
   - id: openwiki-source-3a7ddecf759a660746d6b2b7
@@ -96,10 +104,10 @@ sources:
     resource: repo://tests/unit/site-search.test.ts
   - id: openwiki-source-252aed3da80ab24fac288bb7
     resource: repo://tests/unit/site-shell.test.tsx
-generated: { by: "claude-code", at: "2026-12-21T11:00:22.980Z" }
+generated: { by: "claude-code", at: "2026-12-22T11:00:25.915Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-21T11:00:22.980Z
+    at: 2026-12-22T11:00:25.915Z
 ---
 
 # Site header, footer and search
@@ -139,7 +147,11 @@ The layout passes `membersMode(process.env)` (`src/lib/members/flags.ts`) to `Si
 
 ## Footer
 
-`SiteFooter` takes the year, the legal links, the site settings and the sections of «Navegación». Its texts (bio, live, Discord and Ko-fi titles and texts, disclaimer), the name in the © line and the social links come from «Ajustes del sitio». It has three columns on top: Torre with his streams, Explorar with the visible sections in Torre's order and with their full names (by default Misiones y logros, Dofus and Checklists as links, Clases and Mazmorras as `span.ft-soon` text with the «Próximamente» tag), and Comunidad with Discord and Ko-fi as filled cards (`--color-discord`, `--color-kofi`) and his channels in inventory slots; below, the legal band. The footer sits on `--color-bar` with a rule above in dark mode and on `--color-raised` without the rule in light mode. Each link appears once. There is no live state yet: the card says where he streams, not whether he is streaming.
+`SiteFooter` takes the year, the legal links, the site settings and the sections of «Navegación». Its texts (bio, live, Discord and Ko-fi titles and texts, disclaimer), the name in the © line and the social links come from «Ajustes del sitio». It has three columns on top: Torre with his streams, Explorar with the visible sections in Torre's order and with their full names (by default Misiones y logros, Dofus and Checklists as links, Clases and Mazmorras as `span.ft-soon` text with the «Próximamente» tag), and Comunidad with Discord and Ko-fi as filled cards (`--color-discord`, `--color-kofi`) and his channels in inventory slots; below, the legal band. The footer sits on `--color-bar` with a rule above in dark mode and on `--color-raised` without the rule in light mode. Each link appears once.
+
+### Torre's live card
+
+The pages are stored for a day, so the server always draws Torre's card as «Ajustes del sitio» says: where he streams, without a link (`liveCardHtml` in `src/components/site/footer-live.ts`, which escapes the panel's texts). The card sits in a `div.ft-live` through `dangerouslySetInnerHTML`, so React never compares or touches what is inside while hydrating, and the live title, «Míralo en Twitch.», the Twitch address and the new-tab note travel in its `data-live-*` attributes. Right after it comes an inline script (`footerLiveScript`, ES5 like the mode script) that finds the card as its previous sibling. When the footer comes within 600px of the screen (an `IntersectionObserver`), it asks `GET /api/directo` once; that route answers the same one-minute cached live state the home page reads (see [Home page](home-page.md)). Only `live: true` counts: the script then replaces the card with `live-card--on`, a lit dot and a link to his Twitch that covers the card and opens in a new tab with its hidden note, reading «Torre está en directo» over the stream title in «», or «Míralo en Twitch.» without one. An error or no stream leaves the card as it was, and a browser without `IntersectionObserver` or `fetch` never asks. It is an inline script, not an island, because the guide pages and `/metalogros` sit a few bytes under the 150 KB script budget and an island or an `import()` from the header pushed them over (see [Performance budgets](../testing/performance-budgets.md)). On the home page the footer hides Torre's column (`body:has(main.home) .ft-torre`), since the author section right above already shows him.
 
 Torre's face in the footer gets its shadow from a radial gradient behind the image (`.ft-torre::before`), not from a CSS `filter`. With a `filter` on the image or an ancestor, Chrome counts the image as a larger box than it draws, and on a short page such as `/checklists` the lazy footer face became the phone LCP element. `tests/e2e/checklists-index.spec.ts` checks it is not.
 
@@ -213,5 +225,7 @@ The guide page sits close to its 150 KB budget (149,716 bytes of script on 2026-
 - `tests/integration/guide-search-index.test.ts`: published guides with achievement and level, the level Torre corrected on the quest or wrote on the guide winning; never a draft or unpublished guide; the published version of a guide with pending changes; each guide once, sorted by title.
 - `tests/integration/site-search-content.test.ts`: the `content` rows: a published Dofus guide with the egg Torre corrected, no Dofus guide in preparation, checklists as the menu links them, and only the published standalone pages that open here.
 - `tests/unit/site-shell.test.tsx`: the nav data (the Dofus section linking to `/guias-dofus` and Checklists to `/checklists`, the Dofus and the checklists coming from their collections, only the first three checklists in the panel and the phone sheet with «Ver todas las checklists», the legacy note or no link when in preparation, no block without checklists, rows keyed by slug, `Well` icons in rem, Clases and Mazmorras marked soon, the search index with only the Dofus that have a published guide) and the header and footer markup, including two dropdowns with Clases and Mazmorras («Próximamente») left out of the header and the phone sheet and nothing in the header linking classes or dungeons, the Dofus panel with the collection's Dofus in order, «Ver todas las guías de Dofus» and the preparing eggs without a link, the Misiones panel with the search button and one "Ver todo" to `/metalogros`, no quest or achievement link leaving the app in the panel or the phone sheet, and Explorar listing Clases and Mazmorras as text. An «Apariencia» block checks the gear button named with the theme and mode, the mode switch inside the dropdown rather than loose on the bar, the search pill in the centre column between the menu and the actions, and the floating Ko-fi link with the footer's title. A «Navegación» block checks the same header and footer with no navigation saved, Checklists hidden or «Próximamente» leaving the Dofus panel and the phone sheet without checklists, Torre's order, names and hidden sections, a section without «Próximamente» linking its page and counting its list, the first section with a panel open on the phone, the three chosen eggs, and the footer and search following the same navigation. An accounts block checks that with accounts off nothing links `/entrar`, that with accounts on the server renders «Entrar» between «Apariencia» and the menu, and that in the beta it renders no way in.
+- `tests/unit/footer-live.test.tsx`: the server card says where Torre streams, without a link, with the script right after it; panel texts escaped; nothing asked until the footer comes near; live with a title links his Twitch with it, live without one invites to watch; one request only, even when the footer comes near again; nothing without `IntersectionObserver`.
+- `tests/e2e/pie-directo.spec.ts`: `/api/directo` answers not live with the worker off, cached a minute; the card without a stream says where he streams and has no link; with a stream (the request intercepted) the card links his Twitch in a new tab with the stream title.
 - `tests/e2e/kofi.spec.ts`: no Ko-fi button in the header bar at any width, without anything overflowing, while the phone menu still links Ko-fi among the socials; the floating button's text at 4.5:1 and its border at 3:1 over the page in every theme and mode; the floating button at the bottom right mid-page, opening Ko-fi in a new tab, placed before the footer and under the header, leaving at the footer without covering it, the cup alone on phones, covered by the open phone menu, stepping aside for the home search, visible mid-guide away from the footer, absent on a checklist at desktop and phone widths, not printed, entering without animation under reduced motion and keeping its border in forced colors; axe in both Amakna modes.
 - `tests/e2e/cabecera.spec.ts`: the search filled with the chip color and the mode switch on the surface, and the icon wells with the coordinates chip's background, in both Amakna modes, one dropdown each for Misiones and Dofus, the Dofus panel's index link as underlined text without fill, at least 8px from the filled «Planificador» button to `/planificador`, and «Ver todas las checklists» filled, Clases and Mazmorras («Próximamente») absent from the header, the Dofus panel with its preparing eggs, only the first three checklists (a published one among them opening its page) and its link to `/guias-dofus`, keyboard entry and exit, arrow navigation, Ctrl K with accent-insensitive search, published achievements and open metalogros found in their groups (with preparing ones left out) and opened from the keyboard, the index requested on open, the loading and error states with retry, the public cacheable index, button sizes, focus return, shortcuts blocked under another dialog, the flat opaque bar from the top of the page, pinned and edge to edge without corners or shadow, the current section in its color, the menu in Lexend 600 and ink, the filled «Ver todo» button and flat panel cards, the search pill 44px high and 20 to 30rem wide, centred within 2px at 1440 px, the right-hand buttons ending at the gutter and nothing overlapping at each width, axe on the open «Apariencia», the gear and mode switch at 3:1 on the bar in every theme and mode (the Premium themes with the `ta-premium` hint cookie), the theme menu in Lexend, the open picker distinct from the closed one on phones, the open phone menu keeping the header bar so the logo does not jump, axe on the open header and footer in both Amakna modes, the footer on the bar (dark) or `--color-raised` (light) with Discord and Ko-fi filled, «Próximamente» visible on the light footer, panels within the viewport, the phone menu and its focus handling, without Clases and Mazmorras, no horizontal overflow down to 320 px, the footer columns without repeated links and with Clases and Mazmorras as «Próximamente» text, game icons never drawn larger than their files, and "Volver arriba" with smooth scroll (instant with reduced motion) and step anchors landing below the header.

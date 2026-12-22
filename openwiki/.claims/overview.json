@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3adaad7c0efed8336a648c7dd30e14f61d46b9e7315b04db93c0b6a0a120fc16",
+  "pageVersion": "sha256:6f64ad3214ce34651348e52e502c5c4124e1466b8c4583365181672dbaa89417",
   "claims": [
     {
       "id": "claim_46a7ecf7c01f4151af666d14fb666d91",
@@ -156,11 +156,11 @@
     },
     {
       "id": "claim_cfca24e2c650490dae201eda92faef01",
-      "statement": "There are seventy-seven committed migrations today.",
+      "statement": "There are seventy-eight committed migrations today.",
       "evidence": [
         {
-          "resource": "repo://src/migrations/index.ts#L1-L465",
-          "version": "repo-lines-v1:sha256:f2ff532decf58462a3f351fb9cc9a1411c25f52f0b559b3c17b1944233bed70e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDY1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/migrations/index.ts#L1-L471",
+          "version": "repo-lines-v1:sha256:c0615ac7ecefaebc73ce416123a1f4a8abb4695d0a80dd571e381c8f9c364c6f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -847,10 +847,38 @@
           "version": "repo-lines-v1:sha256:00f289b2ab38cd6b18b100ec224f7d868aefb3200eaacb0e4aa23623979ff778:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5NTNlYjZmNTdmZDI4MzM2ZTM4NDEzZmYzMTljYWNkMTZkZWNiYzBkOGZmNDE3MTNhMWZhZTZlOGRlYTJmNjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyNjVmOTUzMDBmZDc3NDEyY2ZmMzM4NWQyZjk4YzEwNGRkOTFjYjA4NGI1ZDAxN2ViMzFkNjEwM2IzNjI2ZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_1e91748c35f64eb68eb2ac18a3a24701",
+      "statement": "For a Premium member the account button also fills the «Encima del juego» slot of a checklist's progress strip, whose window walks the checklist one quest at a time.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/overlay/ChecklistOverlay.tsx#L1-L32",
+          "version": "repo-lines-v1:sha256:48ecb685089a8f8155a3e363e3708ab0e2043dd4ddf8cda57b616e86e3a21632:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/site/AccountButton.tsx#L353-L378",
+          "version": "repo-lines-v1:sha256:8c33563faa1238f33f942e3b7e4b4f6c2335bc52ef33e9d6548e12026afb5a04:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NDhiNWQzNmUxNjIwMjA5ZmZlOWJjOTYzODI0MWNmM2I5ZGVlMDdkYWQ2YzI4YTBkOGM3Yzk3M2IzNDk2YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NmEwNTY2MTc0MjdkMjA1ODk5YzNmMTUyMWQwYmE4Y2E2NzU1NjBiYzg5NmIyZTY3NzE2ZTBjM2QzYjU2N2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNDFkMjdiYjg2MTA2ZTYwMWMxNGVjODM0ZDhhYjRkMWRiYmVkYzIwNGQ1ZDE1ZWYxNDNjODQ4ODc1MWEyM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwYzlmMTI1MzVkMzYwNjBhNDlmMzNlODhiODUyMzdjZTk3ZDdjNjk5ZTk0NjI1MjBlODVjMzAzNzcwYTljYjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_61eb88c7e5c34126ae1cbffc1b0db0df",
+      "statement": "The footer's Torre card shows the live state on every page by asking GET /api/directo from the browser, which answers the same one-minute cached state the home page reads.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/api/directo/route.ts#L1-L13",
+          "version": "repo-lines-v1:sha256:177798ab3f268acb4babb0b615fb6ad4aa9b2acdeb6bae3d4d19614f6d42202f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhZGNiNTU1MjQ3ZjMzMTI3MDdkZWRhM2U5YTM0NmZhYzg5NjhmYmZjYmM2OGI2YWIxYTQwZmQ1NWMyNGFiYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/site/footer-live.ts#L1-L10",
+          "version": "repo-lines-v1:sha256:f29a43ace970d7a9bfbe2a5dbb4de4141ee084bb7c0f0f647650830e884f9824:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyYWJmMzkwN2QyN2ExMGNlNjEwMzdhOWNkMmY3Y2RmNGEyYjU2NzY5ZjdkMjQzZGQ5ZjBhMmRkYTEzZjllYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhZGY2NWQ5ZDI1ZjBiMGZjNDM1MTRjOTk3NTc2YzQ3MzBhOGViZTRhOGJkNDk4NTFlMzkyZWM4NGNlZWQ2NjgifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-21T11:00:22.980Z"
+    "at": "2026-12-22T11:00:25.915Z"
   }
 }

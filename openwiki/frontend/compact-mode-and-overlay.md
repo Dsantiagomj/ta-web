@@ -1,8 +1,8 @@
 ---
 type: feature
 title: Compact mode and the in-game overlay
-description: The Premium compact quest guide at /compacto/<slug>, no longer linked from the full guide - the view switch on the compact guide, the per-request route that decides on the server who sees the guide, the lock for everyone else, folded screenshots with «Abrir todas las capturas», and «Encima del juego», the small window that shows the guide one step at a time over the game, opened from the full guide's header for Premium members.
-tags: [frontend, guides, premium, members, overlay]
+description: The Premium compact quest guide at /compacto/<slug>, no longer linked from the full guide - the view switch on the compact guide, the per-request route that decides on the server who sees the guide, the lock for everyone else, folded screenshots with «Abrir todas las capturas», and «Encima del juego», the small window that shows the guide one step at a time over the game, opened from the full guide's header for Premium members, and its checklist version, which walks a checklist one quest at a time.
+tags: [frontend, guides, premium, members, overlay, checklists]
 sources:
   - id: openwiki-source-04ac5a05fe6bcbe380470ddf
     resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
@@ -18,6 +18,8 @@ sources:
     resource: repo://src/components/game/GuideBody.tsx
   - id: openwiki-source-520f9d6826534fa21bd94f64
     resource: repo://src/components/game/GuideViewSwitch.tsx
+  - id: openwiki-source-20ca0e77a1b58754feaa7efd
+    resource: repo://src/components/game/overlay/ChecklistWindow.tsx
   - id: openwiki-source-592108a27bbc000d15596e56
     resource: repo://src/components/game/overlay/GuideOverlay.tsx
   - id: openwiki-source-25e69e844bb7c7a35d5ad881
@@ -26,10 +28,14 @@ sources:
     resource: repo://src/components/game/overlay/overlay.css
   - id: openwiki-source-a1c982adfb7be602c1115639
     resource: repo://src/components/game/overlay/OverlayPortal.tsx
+  - id: openwiki-source-837766f558ee502bd365d9e3
+    resource: repo://src/components/game/overlay/read-checklist.ts
   - id: openwiki-source-b6f1b6edbea8c1dd99c5a7ea
     resource: repo://src/components/game/overlay/read-guide.ts
   - id: openwiki-source-add5aee646eb8e0319ba6b3d
     resource: repo://src/components/game/overlay/strings.ts
+  - id: openwiki-source-f385b8d3143c6ca64ba0377b
+    resource: repo://src/components/game/overlay/use-overlay-window.tsx
   - id: openwiki-source-231761ea7db75e92c98c9a96
     resource: repo://src/components/game/QuestHeader.tsx
   - id: openwiki-source-0ebfb54fe4d367f0fc663c82
@@ -38,21 +44,25 @@ sources:
     resource: repo://src/lib/guides/compact.ts
   - id: openwiki-source-417e72e90ce562fb7b07c3ad
     resource: repo://tests/e2e/cuentas-compacto.spec.ts
+  - id: openwiki-source-d65b74cb3a90dc935af54e43
+    resource: repo://tests/e2e/cuentas-encima.spec.ts
+  - id: openwiki-source-23b0194389ae97f53b5c35d3
+    resource: repo://tests/unit/checklist-overlay.test.tsx
   - id: openwiki-source-200c2af537f0f960837d45a9
     resource: repo://tests/unit/compact-mode.test.tsx
   - id: openwiki-source-b7edf0af4f4ea6c94570e1ca
     resource: repo://tests/unit/guide-overlay-slot.test.tsx
   - id: openwiki-source-ae1f21cda3a3ab5155b7eb55
     resource: repo://tests/unit/guide-overlay.test.tsx
-generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+generated: { by: "claude-code", at: "2026-12-22T11:00:25.915Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-20T11:00:22.970Z
+    at: 2026-12-22T11:00:25.915Z
 ---
 
 # Compact mode and the in-game overlay
 
-Compact mode (PREM-2) is a second way to read a quest guide, for Premium members: the same guide at `/compacto/<slug>`, without the zone background, the quest giver's render or the update date, with numbered steps and the screenshots folded. The route still works, but the site no longer links to it from the full guide. «Encima del juego» (PREM-5), a small window that shows the guide one step at a time and, in Chrome and Edge, stays on top of the game, now opens from the full guide's header for a Premium member, and still from the compact guide.
+Compact mode (PREM-2) is a second way to read a quest guide, for Premium members: the same guide at `/compacto/<slug>`, without the zone background, the quest giver's render or the update date, with numbered steps and the screenshots folded. The route still works, but the site no longer links to it from the full guide. «Encima del juego» (PREM-5), a small window that shows the guide one step at a time and, in Chrome and Edge, stays on top of the game, now opens from the full guide's header for a Premium member, and still from the compact guide. Since 2026-12-21 it also opens on a checklist, where the window walks the checklist one quest at a time («Misión a misión»).
 
 ## Two addresses, one guide
 
@@ -80,22 +90,34 @@ For a Premium member the page renders the same `QuestGuideView` with `compact`:
 
 ## «Encima del juego»
 
-On the full guide, `QuestHeader` renders an empty slot (`span.qhead__save[data-overlay-guide=<slug>]`) when the guide passes `overlay`, which `QuestGuideView` does outside compact mode. The header's account button, only for a Premium member, finds that slot after load and imports `OverlayPortal`, which renders `GuideOverlay` into it through a portal with the page's `h1` as the title. A free account or an ended Premium gets nothing, and the ISR HTML stays the same for everyone. On the compact guide, `GuideOverlay` still arrives as `viewTools` next to the switch.
+On the full guide, `QuestHeader` renders an empty slot (`span.qhead__save[data-overlay-guide=<slug>]`) when the guide passes `overlay`, which `QuestGuideView` does outside compact mode. On a checklist the progress strip renders another, `span.ck-encima[data-overlay-checklist=<slug>]` (see [Checklist page](../checklists/checklist-page.md)). The header's account button, only for a Premium member, looks for either slot on each route after load (the guide's first) and imports `OverlayPortal`, which exports both entries: `OverlayPortal` renders `GuideOverlay` into the guide's slot and `ChecklistOverlayPortal` renders `ChecklistOverlay` into the checklist's, each through a portal with the page's `h1` as the title. Both live in one lazy chunk on purpose: a second `import()` in `AccountButton` slowed the loading of its own chunk on every signed-in page. A free account or an ended Premium gets nothing, and the ISR HTML stays the same for everyone. On the compact guide, `GuideOverlay` still arrives as `viewTools` next to the switch.
 
-`GuideOverlay` (`src/components/game/overlay/GuideOverlay.tsx`) is a button with a picture-in-picture icon, hidden on narrow screens and touch pointers by CSS because the game runs on a computer. Pressing it:
+The two windows share their plumbing. `useOverlayWindow` (`use-overlay-window.tsx`) opens the window dressed like the page, or focuses it when already open; it shows the blocked message, follows theme and mode, forgets the window when it closes and closes it when the page unmounts. `OpenButton`, in the same file, is the «Encima del juego» button with its picture-in-picture icon. `window-parts.tsx` holds what both windows draw: the folded screenshots and their large view, the step text, the ← and → keys (`useArrowKeys`), and `useWindowTools` (text size, `/travel` copy and the status toast).
+
+`GuideOverlay` (`src/components/game/overlay/GuideOverlay.tsx`) is that button, hidden on narrow screens and touch pointers by CSS because the game runs on a computer. Pressing it:
 
 1. Reads the guide from the page already painted (`readGuide` in `read-guide.ts`) instead of receiving it again as props: each `.qstep` body without its screenshots (those go apart with their full and thumbnail URLs; coordinates that sat on a screenshot move to a line at the end of the text so they still copy their `/travel`), and each row of Necesitarás. Relative image and link URLs become absolute, because the window is another document.
 2. Opens the window (`openOverlayWindow` in `open-window.ts`), 320 × 440: a Document Picture-in-Picture window where the browser has it (Chrome and Edge on desktop), which stays above everything including the game; otherwise, or if that request fails, a normal popup named `ta-encima`, emptied first because a named window keeps its document. If the browser blocks both, the page shows a status line asking to allow popups.
-3. Dresses the window like the page (`dressWindow`): the same stylesheets, theme, mode and font classes, and the title «<guide> · Encima del juego». A `MutationObserver` keeps theme and mode in step while it is open.
+3. Dresses the window like the page (`dressWindow`, through `useOverlayWindow`): the same stylesheets, theme, mode and font classes, and the title «<guide> · Encima del juego». A `MutationObserver` keeps theme and mode in step while it is open.
 4. Renders `OverlayWindow` into the window's body through a portal, at the saved step.
 
 The window shows «Paso N de M», one step at a time with «Anterior» and «Siguiente» (also the ← and → keys), the step's screenshots folded behind «Ver capturas» with a large view inside the window, Necesitarás folded, a text size button cycling three sizes (saved in `ta-encima:tamano`), and coordinates that copy as `/travel` with the window's clipboard. A link in the text opens in a new tab so the guide stays underneath. A popup window says it does not stay on top and suggests Chrome or Edge.
 
 The current step is saved per guide in `localStorage` under `ta-encima:<slug>` (`savedStep`, `saveStep`), clamped to the guide's step count because a later version may have fewer steps, and storage errors in strict private mode fall back to step 1. While the window is open, the page marks that step with `aria-current="step"` and an «En la ventana» label. Closing the window (`pagehide`, or a poll every 500 ms for a popup that does not announce it) clears the mark; leaving the page closes the window, since it would no longer have its guide; pressing the button again with the window open focuses it.
 
+## On a checklist
+
+`ChecklistOverlay` (`ChecklistOverlay.tsx`) is the same button in the checklist's progress strip; it opens `ChecklistWindow` (`ChecklistWindow.tsx`) through `useOverlayWindow`. The window keeps no progress of its own. It reads the checklist from the page the island already painted (`readChecklist` in `read-checklist.ts`): each step with its number, name, zone and whether its «Completar paso» is pressed, and each quest with its progress key, name, guide link, level, giver, start coordinates, notes, lock, state (`done`, `wait`, `stop` or `todo`, from the row's `data-state`) and how it is marked (`quest` with its ✓, `stop` for one the step leaves halfway, `take` for one that is only picked up). A `MutationObserver` on the page reads it again whenever the island repaints, so done quests, locks, the giver and the percentage reach the window. To mark, the window presses the page's own buttons, so locks, «Deshacer», read-only characters and the account sync work exactly as on the page.
+
+The window opens on the step open on the page (`.ck-step[data-open]`), or else the first step not done, at its first quest that still asks for something (`startAt`). It shows one quest at a time: the step folded at the top with Torre's text (`readStepHtml`, links to other steps reduced to their text and URLs made absolute), one dot per quest of the step, «Misión N de M», the quest's name linking its guide in a new tab, its notes, giver and start, the lock reason, and Torre's lines for a quest the step stops halfway. Below come the quest's Torrente Arcano guide, never DofusDB's objectives: `loadQuestGuide` fetches the guide's page once per window and reads it with the same `readGuide`, with a `<base>` so its relative URLs resolve. While loading it says «Cargando la guía…», on failure «No se pudo cargar la guía.», and a quest without a guide says so.
+
+The big button depends on the quest. «Hecha» clicks the quest's ✓ on the page and, 350 ms later, moves to the next quest of the step that is not settled, or back to the first one left unmarked (`nextInStep`); on a done quest it unmarks it and stays. «Llegué hasta aquí» on a quest the step leaves halfway, and «Siguiente misión» on one that is only picked up, move on without marking. On a step without quests it completes the step. A locked quest's button is disabled. When no quest is left to mark, the window presses the page's «Completar paso» unless the engine already completed it, says «Paso N hecho. Ahora el M.» and moves to the next undone step (`nextStep`); with none left it says «¡Checklist completa!». If the page did not change (a read-only character), it says «No se pudo marcar. Mira la checklist.» and stays. The arrow buttons and keys move quest by quest, across steps. While open, the page marks the window's step row and quest row with «En la ventana» (`data-overlay-here`), and closing the window clears the marks.
+
 ## Tests
 
 - `tests/unit/compact-mode.test.tsx`: `compactHref`, `compactNextHref` and `seesCompact`; the switch's two links and current page; the compact header without render or date; folded screenshots without priority; the lock's title, buttons, the sign-in link without an account, and that the lock receives no steps or screenshots.
 - `tests/unit/guide-overlay.test.tsx`: `readGuide` (steps without screenshots, absolute URLs, coordinates kept, Necesitarás), the saved step, and the window: opening on top with the first step, next and the arrow keys saving and marking the step, `/travel` copy, screenshots, closing and reopening at the same step, the popup fallback warning and the blocked message.
 - `tests/unit/guide-overlay-slot.test.tsx`: the header renders the empty slot only for a guide, the account button fills it for Premium and not for a free account or an ended Premium, and the full guide's steps and screenshots read the same as the compact ones.
+- `tests/unit/checklist-overlay.test.tsx`: the strip's empty slot; the account button fills it for Premium and not for a free account or an ended Premium; what the window reads (steps, quests, how each is marked, done, waiting and locked from the island); `nextInStep`, `nextStep` and `startAt`; and the window: opening at the open step's pending quest marked on the page, the quest's own guide instead of DofusDB objectives, «Hecha» moving on, quests only picked up or left halfway, a guide that fails or does not exist, completing the step and a step without quests, unmarking, locks, a read-only character, clearing the marks on close and the popup warning.
+- `tests/e2e/cuentas-encima.spec.ts`: with Premium, a checklist opens in a window one quest at a time with each quest's guide; a free account's checklist has no «Encima del juego».
 - `tests/e2e/cuentas-compacto.spec.ts`: the full guide shows no switch and no link to compact mode; the lock without an account (no guide in the HTML, per request, not indexed) and with a free account; the compact guide for Premium; «Encima del juego» absent without Premium and from the lock; with Premium it opens the full guide in a window one step at a time; a free account's full guide has no «Encima del juego»; 404 for an address that is not a quest guide.

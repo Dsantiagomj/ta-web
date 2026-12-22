@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:afbbf0b6ac651892ea70cfb8225109274b7c00c06e057a998dbab59dfde9c0c5",
+  "pageVersion": "sha256:01823bc65af9aae65da310cc699009eb3efeda262d670ce3cdcfa39dac6ecd96",
   "claims": [
     {
       "id": "claim_764b0485963845c99d60b85472ceccba",
@@ -2015,10 +2015,54 @@
           "version": "repo-file-v1:sha256:74820db53360c5a19cb147f2d5908fe995980aef5bdcd48259c272c1b4d319ed"
         }
       ]
+    },
+    {
+      "id": "claim_114b108f186f4ac98ff034700d09fc7f",
+      "statement": "tests/unit/checklist-overlay.test.tsx covers «Encima del juego» on a checklist: the slot in the progress strip, who gets the button, what the window reads from the checklist, which quest it moves to and the quest-by-quest flow.",
+      "evidence": [
+        {
+          "resource": "repo://tests/unit/checklist-overlay.test.tsx#L154-L494",
+          "version": "repo-lines-v1:sha256:19a389527bd7da975713f235bdb85a8606627131e7af83dfae3aeb31ab581464:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4YTc3YmU0NjA4ZWZiZTA3ZGEzMDYxOThlMjliY2MyMjU3YzdhMWRmMjFlMDdhNDI2NWUzYWZlN2ZlNzcwNTRjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhZTJlMjAzMzA2ODk2MTJjMWQyMWE4NDI4NzM0ZTM1NTUyZjdiZDgwYjc2ODRjNjZmM2NiZmYwNTJkZjZhZWQ3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_97dc46d5f114404599fda5ca7c6803b1",
+      "statement": "tests/unit/footer-live.test.tsx covers the footer's Torre live card, and site-live.test.ts covers reading the live worker and the /api/directo answer built by liveResponse.",
+      "evidence": [
+        {
+          "resource": "repo://tests/unit/footer-live.test.tsx#L59-L143",
+          "version": "repo-lines-v1:sha256:fb72c537c751dd443f155933ac75c7567252aa8dadd978afb53a4490a6ba4e74:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5NGFiMGMwNDI0YmViYmViZjBkMGMwOGVlN2VmOTI4YTc2NjgzY2QyZWM4MTcyZDZiMjlkNTcxMjQ4N2IxOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjMDhiOTllN2I5ZTg4MDEyODA5YTA1YzZlMTVkOTNhNDU0OTFmODYyYTljNmU2NzM5ZGE3YjkxNzAxMTQzNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/site-live.test.ts#L134-L147",
+          "version": "repo-lines-v1:sha256:d49240c2e598a7374f74df8e12e64f22f76442f9804a39d2d4bef461305d5292:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3YWFjYzRmMzU2NDMzZTQ0ODUzZmIwZWJiM2FlZTZkNjNmOTMxNDk0NzFmYjk1NDc1ZjA4YTE5ZGU2YTFmYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_568cfaa54d134d1bb038a3aa711a83a1",
+      "statement": "cuentas-encima.spec.ts checks that with Premium a checklist opens «Encima del juego» quest by quest with each quest's guide, and that a free account's checklist has no «Encima del juego».",
+      "evidence": [
+        {
+          "resource": "repo://tests/e2e/cuentas-encima.spec.ts#L17-L75",
+          "version": "repo-lines-v1:sha256:326b5c2435e7990bafd9f469ec3f5fe7d60f3423eb2cc4aa09c78ab7630a6bdd:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhY2Y0YzE2N2M4NWJhMGEwNzJjNjk5N2RkOGFkZWEwY2M5OTEyYzE4NThlMDEwOTJhMmY1MjRiYzg3NmVmYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMWNlYWM0M2Y1MGU3YmZiMDcyMzZmNWIwZmFkZTY2YzkzMzRiZTA1ZjE5ZjU3OGNhYTYxYzBhM2U4ODg1ZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_19403d5c36ad493c9baa1049a0a46cb2",
+      "statement": "pie-directo.spec.ts checks that /api/directo answers live: false with the worker off and public, max-age=60, s-maxage=60, that the footer card names where Torre streams without a link when not live, and that it links to Torre's Twitch with the stream title when the route is intercepted to report a stream.",
+      "evidence": [
+        {
+          "resource": "repo://tests/e2e/pie-directo.spec.ts#L11-L43",
+          "version": "repo-lines-v1:sha256:4484a6ab485d6ee188b772ee5a2204a6351c29bd2e2cefa39d04ae8c2ad19c18:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYWE5NjA0OGRhN2U1NjYwZDFjOGVlZDI1YWM4ZjllMWI2ZTEyYzU2MjgzYTFhYzdlZmE3ZGFhZWIxYjI0NmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhYTRmN2ZiZDBlZjhhNTNiZGRiM2ZlYjVkZmI4ODA3MTJmYzBiMTc3ZTM4MDQ4YTAyMzgwMjk5MGU5ZmY4ODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-21T11:00:22.980Z"
+    "at": "2026-12-22T11:00:25.915Z"
   }
 }
