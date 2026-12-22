@@ -15,6 +15,18 @@ export async function register() {
   const options = sentryServerOptions(process.env)
   // Sin DSN o fuera de dev y production (local, CI) no se inicia y nada sale del proceso.
   if (options) Sentry.init(options)
+  // Una configuración que dejaría una defensa apagada no arranca (src/lib/site/boot-checks.ts).
+  // Next solo registra un error de register() y sigue respondiendo 500 a todo: se sale del
+  // proceso para que el despliegue falle claro y el anterior siga sirviendo.
+  const { assertSafeBoot } = await import('./lib/site/boot-checks')
+  try {
+    assertSafeBoot(process.env)
+  } catch (error) {
+    console.error(error)
+    Sentry.captureException(error)
+    await Sentry.flush(2000)
+    process.exit(1)
+  }
 }
 
 // Errores de componentes de servidor, rutas y el proxy. Sin Sentry.init no hace nada.
