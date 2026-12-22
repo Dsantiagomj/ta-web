@@ -1,12 +1,22 @@
-import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { createRailwayContext, project, type RailwayContextInput } from 'railway/iac'
 import { describe, expect, it } from 'vitest'
 
-import railway from '../../.railway/railway'
+import railway, { DB_BACKUP_SCRIPT } from '../../.railway/railway'
 
 /** La limpieza de db-backup: deja las 13 copias más nuevas, que con la de hoy son 14. */
 const RETENTION = 'ls -1t /backups/ta-web-*.dump 2>/dev/null | tail -n +14 | xargs -r rm -f'
@@ -391,8 +401,11 @@ describe('copias de la base', () => {
     expect(job?.source).toMatchObject({ type: 'image', image: 'postgres:17' })
     expect(job?.deploy.cronSchedule).toBe('30 5 * * *')
     expect(job?.deploy.restartPolicyType).toBe('NEVER')
-    expect(job?.deploy.startCommand).toMatch(/pg_dump "\$DATABASE_URL" -Fc/)
-    const start = String(job?.deploy.startCommand)
+    // El script va entre comillas simples: dentro no puede haber ninguna.
+    expect(DB_BACKUP_SCRIPT).not.toContain("'")
+    expect(job?.deploy.startCommand).toBe(`sh -c '${DB_BACKUP_SCRIPT}'`)
+    const start = DB_BACKUP_SCRIPT
+    expect(start).toMatch(/pg_dump "\$DATABASE_URL" -Fc/)
     // Limpia antes de volcar: un volumen lleno no puede bloquear las copias siguientes. Borra
     // por número, no por fecha: si pg_dump falla días seguidos, las copias buenas se quedan.
     expect(start).not.toMatch(/-mtime/)
@@ -401,8 +414,6 @@ describe('copias de la base', () => {
     expect(start.indexOf('rm -f /backups/ta-web-*.dump.part')).toBeLessThan(
       start.indexOf('pg_dump'),
     )
-    // Un volcado fallido no deja su .part.
-    expect(start).toMatch(/trap "rm -f \$f\.part" EXIT/)
     expect(job?.variables.DATABASE_URL).toEqual({
       type: 'reference',
       resource: 'database.Postgres',
@@ -410,6 +421,150 @@ describe('copias de la base', () => {
     })
     expect(job?.volumeAttachments).toEqual({
       'db-backups': expect.objectContaining({ volume: 'volume.db-backups', mountPath: '/backups' }),
+    })
+  })
+
+  // El volumen está en el mismo proyecto que la base: borrar el proyecto o perder el volumen
+  // se llevaría la base y todas sus copias. Cada copia sube además a un bucket de R2.
+  it('sube cada copia a R2 con credenciales propias y avisa a Sentry con el DSN de la web', async () => {
+    const job = await backupService('production')
+
+    for (const name of [
+      'BACKUP_S3_ENDPOINT',
+      'BACKUP_S3_BUCKET',
+      'BACKUP_S3_ACCESS_KEY_ID',
+      'BACKUP_S3_SECRET_ACCESS_KEY',
+    ]) {
+      expect(job?.variables[name], name).toEqual({ type: 'preserve' })
+    }
+    expect(job?.variables.SENTRY_DSN).toEqual({
+      type: 'reference',
+      resource: 'service.web',
+      output: 'SENTRY_DSN',
+    })
+  })
+
+  describe('el script de la copia', () => {
+    const DSN = 'https://abc123@o42.ingest.us.sentry.io/4567'
+    const ENV = {
+      DATABASE_URL: 'postgres://u:p@db:5432/railway',
+      SENTRY_DSN: DSN,
+      BACKUP_S3_ENDPOINT: 'https://acct.r2.cloudflarestorage.com',
+      BACKUP_S3_BUCKET: 'ta-db-backups',
+      BACKUP_S3_ACCESS_KEY_ID: 'key-id',
+      BACKUP_S3_SECRET_ACCESS_KEY: 'key-secret',
+    }
+
+    // Corre el script con apt-get, pg_dump y curl falsos, que anotan sus argumentos.
+    function run(
+      env: Record<string, string | undefined>,
+      fail: { dump?: boolean; upload?: boolean } = {},
+    ) {
+      const root = mkdtempSync(path.join(tmpdir(), 'db-backup-run-'))
+      const dir = path.join(root, 'backups')
+      const bin = path.join(root, 'bin')
+      const log = path.join(root, 'calls.log')
+      mkdirSync(dir)
+      mkdirSync(bin)
+      const stub = (name: string, body: string) => {
+        writeFileSync(path.join(bin, name), `#!/bin/sh\n${body}\n`)
+        chmodSync(path.join(bin, name), 0o755)
+      }
+      stub('apt-get', `echo "apt-get $*" >> "${log}"`)
+      stub(
+        'pg_dump',
+        [
+          `echo "pg_dump $*" >> "${log}"`,
+          'while [ "$#" -gt 0 ]; do [ "$1" = "-f" ] && out="$2"; shift; done',
+          'echo dump > "$out"',
+          fail.dump ? 'exit 1' : 'exit 0',
+        ].join('\n'),
+      )
+      stub(
+        'curl',
+        [
+          `printf "curl" >> "${log}"; for a in "$@"; do printf " [%s]" "$a" >> "${log}"; done; echo >> "${log}"`,
+          fail.upload ? 'case "$*" in *aws-sigv4*) exit 22;; esac' : '',
+          'exit 0',
+        ].join('\n'),
+      )
+      const result = spawnSync('sh', ['-c', DB_BACKUP_SCRIPT.replaceAll('/backups', dir)], {
+        env: { NODE_ENV: 'test', PATH: `${bin}:/usr/bin:/bin`, ...env },
+        encoding: 'utf8',
+      })
+      const calls = existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : []
+      const files = readdirSync(dir)
+      rmSync(root, { recursive: true, force: true })
+      return { status: result.status, stderr: result.stderr, calls, files }
+    }
+
+    const checkIns = (calls: string[]) =>
+      calls
+        .filter((call) => call.includes('/cron/db-backup/'))
+        .map((call) => JSON.parse(/\[--data\] \[(.*?)\]/.exec(call)?.[1] ?? 'null'))
+
+    it('vuelca, sube la copia a R2 y avisa a Sentry de que salió bien', () => {
+      const { status, stderr, calls, files } = run(ENV)
+
+      expect(status, stderr).toBe(0)
+      expect(files).toHaveLength(1)
+      const [file] = files
+      expect(file).toMatch(/^ta-web-\d{8}T\d{4}Z\.dump$/)
+      const upload = calls.find((call) => call.includes('--aws-sigv4'))
+      expect(upload).toContain('[aws:amz:auto:s3]')
+      expect(upload).toContain('[key-id:key-secret]')
+      expect(upload).toContain(`[https://acct.r2.cloudflarestorage.com/ta-db-backups/${file}]`)
+      expect(upload).toMatch(/\[(-T|--upload-file)\] \[[^\]]*\/backups\/ta-web-/)
+      // El aviso va al endpoint de crons de Sentry que sale del DSN, con la agenda del cron:
+      // Sentry crea el monitor con la primera llamada y avisa si un día no llega ninguna.
+      const checkIn = calls.find((call) => call.includes('/cron/db-backup/'))
+      expect(checkIn).toContain('[https://o42.ingest.us.sentry.io/api/4567/cron/db-backup/abc123/]')
+      expect(checkIns(calls)).toEqual([
+        expect.objectContaining({
+          status: 'ok',
+          environment: 'production',
+          monitor_config: expect.objectContaining({
+            schedule: { type: 'crontab', value: '30 5 * * *' },
+            timezone: 'UTC',
+          }),
+        }),
+      ])
+      // Sube después de volcar, y avisa al final.
+      const order = calls.map((call) =>
+        call.startsWith('pg_dump')
+          ? 'dump'
+          : call.includes('--aws-sigv4')
+            ? 'upload'
+            : call.includes('/cron/')
+              ? 'checkin'
+              : 'other',
+      )
+      expect(order.filter((step) => step !== 'other')).toEqual(['dump', 'upload', 'checkin'])
+    })
+
+    it('si pg_dump falla, no sube nada, no deja el .part y avisa a Sentry del error', () => {
+      const { status, calls, files } = run(ENV, { dump: true })
+
+      expect(status).not.toBe(0)
+      expect(files).toEqual([])
+      expect(calls.some((call) => call.includes('--aws-sigv4'))).toBe(false)
+      expect(checkIns(calls)).toEqual([expect.objectContaining({ status: 'error' })])
+    })
+
+    it('si la subida falla, se queda la copia del volumen y avisa a Sentry del error', () => {
+      const { status, calls, files } = run(ENV, { upload: true })
+
+      expect(status).not.toBe(0)
+      expect(files).toHaveLength(1)
+      expect(checkIns(calls)).toEqual([expect.objectContaining({ status: 'error' })])
+    })
+
+    it('sin las variables de R2 no vuelca y avisa a Sentry del error', () => {
+      const { status, calls } = run({ ...ENV, BACKUP_S3_BUCKET: undefined })
+
+      expect(status).not.toBe(0)
+      expect(calls.some((call) => call.startsWith('pg_dump'))).toBe(false)
+      expect(checkIns(calls)).toEqual([expect.objectContaining({ status: 'error' })])
     })
   })
 
