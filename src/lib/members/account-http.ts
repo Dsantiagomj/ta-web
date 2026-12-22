@@ -55,11 +55,13 @@ export const EXPORT_LIMIT = { max: 5, windowMs: 60_000 } as const
 export const DELETE_LIMIT = { max: 5, windowMs: 10 * 60_000 } as const
 /**
  * Códigos: pocos correos seguidos y pocos al día por miembro (cada uno gasta cuota de Resend), y
- * pocos intentos de escribirlo, juntando exportar y borrar.
+ * pocos intentos de escribirlo, seguidos y al día, juntando exportar y borrar. El tope del día
+ * acota cuántas cifras se pueden probar en total, ventana corta tras ventana corta.
  */
 export const CODE_SEND_LIMIT = { max: 3, windowMs: 10 * 60_000 } as const
 export const CODE_SEND_DAILY_LIMIT = { max: 10, windowMs: 24 * 60 * 60_000 } as const
 export const CODE_CHECK_LIMIT = { max: 5, windowMs: 10 * 60_000 } as const
+export const CODE_CHECK_DAILY_LIMIT = { max: 20, windowMs: 24 * 60 * 60_000 } as const
 const MAX_BODY_BYTES = 4 * 1024
 
 function reply(status: number, body?: unknown, extra: Record<string, string> = {}): Response {
@@ -167,7 +169,7 @@ function codeTarget(who: Who, action: AccountCodeAction, env: Env): AccountCodeT
 
 /**
  * Comprueba y gasta el código de la acción: `null` si vale, o la respuesta de error. Cada
- * intento cuenta en `account-code-check`, valga o no.
+ * intento cuenta en `account-code-check` y `account-code-check-day`, valga o no.
  */
 async function checkCode(
   db: Drizzle,
@@ -183,6 +185,10 @@ async function checkCode(
   }
   if (!(await takeLimit(db, `account-code-check:${who.memberId}`, CODE_CHECK_LIMIT, now))) {
     return rateLimited(CODE_CHECK_LIMIT)
+  }
+  const daily = `account-code-check-day:${who.memberId}`
+  if (!(await takeLimit(db, daily, CODE_CHECK_DAILY_LIMIT, now))) {
+    return rateLimited(CODE_CHECK_DAILY_LIMIT)
   }
   const target = codeTarget(who, action, env)
   if (!(await consumeAccountCode(db, target, { code: code.trim(), challenge }, now))) {
@@ -270,6 +276,7 @@ function rateKeysOf(memberId: string, email: string, env: Env): string[] {
     `account-code-send:${memberId}`,
     `account-code-send-day:${memberId}`,
     `account-code-check:${memberId}`,
+    `account-code-check-day:${memberId}`,
     `avatar:${memberId}`,
     `saved-guides:${memberId}`,
     ...commentRateKeys(memberId),
