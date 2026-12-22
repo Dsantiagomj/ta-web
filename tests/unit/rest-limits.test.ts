@@ -108,6 +108,14 @@ describe('withRestLimits', () => {
     expect(maxLimitOf('quests', { quests: 7 })).toBe(7)
   })
 
+  it('un nombre de colección mal escrito no compila', () => {
+    const typo: typeof REST_MAX_LIMITS = {
+      // @ts-expect-error: 'quest-guide' no es una colección (es 'quest-guides').
+      'quest-guide': 25,
+    }
+    expect(typo).toBeDefined()
+  })
+
   it('ningún tope baja de la página por defecto de Payload (10)', () => {
     for (const [slug, max] of Object.entries(REST_MAX_LIMITS)) {
       expect(max, slug).toBeGreaterThanOrEqual(10)
@@ -126,6 +134,11 @@ describe('la config de Payload', () => {
       const names = (collection.hooks?.beforeOperation ?? []).map((hook) => hook.name)
       expect(names, collection.slug).toContain('restReadLimitsHook')
     }
+  })
+
+  it('cada colección de la tabla de topes existe', async () => {
+    const slugs = new Set((await config).collections.map((collection) => collection.slug))
+    for (const slug of Object.keys(REST_MAX_LIMITS)) expect(slugs, slug).toContain(slug)
   })
 
   it('la profundidad máxima para todos es la que lee el servidor (los textos del sitio leen a 3)', async () => {

@@ -5,7 +5,12 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import config from '@payload-config'
-import { REST_MAX_LIMIT, REST_MAX_LIMITS } from '@/collections/rest-limits'
+import {
+  REST_DEFAULT_DEPTH,
+  REST_MAX_DEPTH,
+  REST_MAX_LIMIT,
+  REST_MAX_LIMITS,
+} from '@/collections/rest-limits'
 
 import { startPayload } from './payload'
 
@@ -15,6 +20,7 @@ const ORIGIN = 'http://localhost:3000'
 
 let payload: Payload
 const createdPanelUsers: string[] = []
+const createdCategories: number[] = []
 
 function restGet(path: string, search: string, headers = new Headers()) {
   return REST_GET(config)(new Request(`${ORIGIN}/api${path}?${search}`, { headers }), {
@@ -22,16 +28,21 @@ function restGet(path: string, search: string, headers = new Headers()) {
   })
 }
 
+let panelHeaders: Headers | undefined
+
+/** La cookie de una cuenta del panel de esta prueba (una sola, editora). */
 async function panelCookie(): Promise<Headers> {
-  const email = `admin-${randomUUID()}@torrentearcano.test`
+  if (panelHeaders) return panelHeaders
+  const email = `editor-${randomUUID()}@torrentearcano.test`
   const password = `clave-${randomUUID()}`
   const user = await payload.create({
     collection: 'users',
-    data: { email, password, role: 'admin' },
+    data: { email, password, role: 'editor' },
   })
   createdPanelUsers.push(String(user.id))
   const { token } = await payload.login({ collection: 'users', data: { email, password } })
-  return new Headers({ cookie: `payload-token=${token}` })
+  panelHeaders = new Headers({ cookie: `payload-token=${token}` })
+  return panelHeaders
 }
 
 beforeAll(async () => {
@@ -39,17 +50,72 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
+  if (createdCategories.length > 0) {
+    await payload.delete({
+      collection: 'achievement-categories',
+      where: { id: { in: createdCategories } },
+      overrideAccess: true,
+    })
+  }
   if (createdPanelUsers.length > 0) {
+    // En una base vacía la primera cuenta sale administradora (Users.ts) y no se puede borrar
+    // al último administrador: esa se queda, como la de cualquier otra prueba que la cree.
     await payload.delete({
       collection: 'users',
-      where: { id: { in: createdPanelUsers } },
+      where: { id: { in: createdPanelUsers }, role: { not_equals: 'admin' } },
       overrideAccess: true,
     })
   }
   await payload.destroy()
 })
 
+/**
+ * Una cadena de categorías de logros (lectura pública), cada una con la anterior como madre.
+ * Devuelve el id de la última: leída con `depth` N, trae pobladas N madres.
+ */
+async function categoryChain(length: number): Promise<number> {
+  let parent: number | undefined
+  const base = 900_000_000 + Math.floor(Math.random() * 90_000_000)
+  for (let i = 0; i < length; i++) {
+    const doc = await payload.create({
+      collection: 'achievement-categories',
+      data: { dofusId: base + i, name: `Cadena ${i}`, parent },
+      overrideAccess: true,
+    })
+    createdCategories.push(doc.id)
+    parent = doc.id
+  }
+  return parent!
+}
+
+type Category = { id: number; parent?: Category | number | null }
+
+/** Cuántas madres vienen pobladas (objetos) antes de la primera que es solo un id. */
+function populatedDepth(doc: Category): number {
+  let depth = 0
+  let node = doc.parent
+  while (node && typeof node === 'object') {
+    depth++
+    node = node.parent
+  }
+  return depth
+}
+
 describe('la API REST sin cuenta del panel', () => {
+  it('la profundidad: la de siempre si no la pide, nunca más que el tope', async () => {
+    const leaf = await categoryChain(REST_MAX_DEPTH + 3)
+    const read = async (search: string, headers?: Headers) => {
+      const response = await restGet(`/achievement-categories/${leaf}`, search, headers)
+      expect(response.status, search).toBe(200)
+      return populatedDepth((await response.json()) as Category)
+    }
+    expect(await read('')).toBe(REST_DEFAULT_DEPTH)
+    expect(await read('depth=10')).toBe(REST_MAX_DEPTH)
+    expect(await read('depth=0')).toBe(0)
+    // Una cuenta del panel lee a la profundidad que pida.
+    expect(await read(`depth=${REST_MAX_DEPTH + 1}`, await panelCookie())).toBe(REST_MAX_DEPTH + 1)
+  })
+
   it('un limit enorme o sin límite se queda en el tope de la colección', async () => {
     for (const search of ['limit=100000', 'limit=0', 'pagination=false']) {
       const response = await restGet('/quests', search)

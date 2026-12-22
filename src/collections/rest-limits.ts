@@ -1,4 +1,9 @@
-import type { CollectionBeforeOperationHook, CollectionConfig, PayloadRequest } from 'payload'
+import type {
+  CollectionBeforeOperationHook,
+  CollectionConfig,
+  CollectionSlug,
+  PayloadRequest,
+} from 'payload'
 
 // Topes de la API REST de Payload (y de GraphQL) para quien lee sin cuenta del panel. En
 // producción el host del sitio ya no sirve esa API (src/lib/site/panel-host.ts); esto cubre los
@@ -13,13 +18,16 @@ export const REST_MAX_DEPTH = 2
 /** Documentos por página como máximo, en las colecciones que no tienen el suyo. */
 export const REST_MAX_LIMIT = 100
 
+/** Topes por colección: solo nombres de colecciones que existen (un error de escritura no compila). */
+export type RestMaxLimits = Readonly<Partial<Record<CollectionSlug, number>>>
+
 /**
  * El tope de documentos por página de cada colección, cuando es más bajo que REST_MAX_LIMIT:
  * las de Torre, cuyos documentos pesan mucho (una checklist lleva cientos de pasos). Ninguno
  * baja de 10, la página por defecto de Payload. Una colección nueva usa REST_MAX_LIMIT hasta que
  * se añada aquí.
  */
-export const REST_MAX_LIMITS: Readonly<Record<string, number>> = {
+export const REST_MAX_LIMITS: RestMaxLimits = {
   checklists: 10,
   'quest-guides': 25,
   'achievement-pages': 25,
@@ -31,11 +39,8 @@ export const REST_MAX_LIMITS: Readonly<Record<string, number>> = {
 }
 
 /** El tope de documentos por página de una colección. */
-export function maxLimitOf(
-  slug: string,
-  limits: Readonly<Record<string, number>> = REST_MAX_LIMITS,
-): number {
-  return limits[slug] ?? REST_MAX_LIMIT
+export function maxLimitOf(slug: string, limits: RestMaxLimits = REST_MAX_LIMITS): number {
+  return limits[slug as CollectionSlug] ?? REST_MAX_LIMIT
 }
 
 /** Si la lectura llega de fuera (REST o GraphQL) y sin cuenta del panel. */
@@ -74,7 +79,7 @@ export function restReadLimits(maxLimit: number = REST_MAX_LIMIT): CollectionBef
  */
 export function withRestLimits(
   collections: CollectionConfig[],
-  limits: Readonly<Record<string, number>> = REST_MAX_LIMITS,
+  limits: RestMaxLimits = REST_MAX_LIMITS,
 ): CollectionConfig[] {
   return collections.map((collection) => ({
     ...collection,
