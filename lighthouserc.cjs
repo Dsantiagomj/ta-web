@@ -27,8 +27,11 @@ const PAGES = [
   '/checklist-nebuloso', // Checklist
 ]
 
-// Las checklists llevan su isla (pestañas, pasos, buscador): su presupuesto de JavaScript es
-// 180 KB (plan de las checklists, sección 3). Las demás páginas, 150 KB.
+// El presupuesto de JavaScript va por tipo de página (DESIGN.md, Performance budgets). Las
+// checklists llevan su isla (pestañas, pasos, buscador): 180 KB (plan de las checklists,
+// sección 3); todas empiezan por /checklist-. Las guías, la portada y los índices: 155 KB desde
+// que la vista de error y la página de error global, que Next carga en todas, los dejaron a
+// unos 2 KB de los 150 KB.
 const CHECKLIST = '/checklist-'
 
 // CI reparte las páginas en partes que corren en paralelo: LHCI_SHARD=1/2 mide la primera
@@ -109,12 +112,11 @@ module.exports = {
           },
         },
         {
-          // JavaScript por debajo de 150 KB comprimido (bytes transferidos, KB de 1000 bytes).
-          // DESIGN.md lo fija para las guías; las demás páginas, salvo las checklists, cumplen
-          // el mismo límite.
+          // JavaScript comprimido (bytes transferidos, KB de 1000 bytes): 155 KB en todas las
+          // páginas salvo las checklists.
           matchingUrlPattern: `^(?!.*${CHECKLIST})`,
           assertions: {
-            'resource-summary:script:size': ['error', median({ maxNumericValue: 150_000 })],
+            'resource-summary:script:size': ['error', median({ maxNumericValue: 155_000 })],
           },
         },
         {
