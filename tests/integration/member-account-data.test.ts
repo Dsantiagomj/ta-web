@@ -5,7 +5,14 @@ import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { ACCOUNT_CODE_TTL_MS } from '@/lib/members/account-code'
-import { handleCodePost, handleDeletePost, handleExportPost } from '@/lib/members/account-http'
+import {
+  CODE_CHECK_LIMIT,
+  CODE_SEND_DAILY_LIMIT,
+  CODE_SEND_LIMIT,
+  handleCodePost,
+  handleDeletePost,
+  handleExportPost,
+} from '@/lib/members/account-http'
 import {
   member,
   memberAccount,
@@ -234,6 +241,20 @@ async function askCode(m: { email: string; headers: Headers }, action: 'export' 
   return { code: sent!.code, challenge } satisfies Code
 }
 
+/** Como `askCode`, con el reloj del servidor en `now`. */
+async function askCodeAt(
+  m: { email: string; headers: Headers },
+  action: 'export' | 'delete',
+  now: number,
+) {
+  const response = await codeRequest(m.headers, { action }, { now: () => now })
+  expect(response.status).toBe(200)
+  const { challenge } = (await response.json()) as { challenge: string }
+  const sent = mail.to(m.email, `${action}-code`).at(-1)
+  expect(sent).toBeDefined()
+  return { code: sent!.code, challenge } satisfies Code
+}
+
 /** Un código de seis cifras que no es `code`. */
 const otherThan = (code: string) => String((Number(code) + 1) % 1_000_000).padStart(6, '0')
 
@@ -340,6 +361,26 @@ describe('POST /api/cuenta/codigo', () => {
     expect(limited.headers.get('retry-after')).toBeTruthy()
     expect(mail.messages).toHaveLength(3)
   })
+
+  it('limita también los correos de un día', async () => {
+    const m = await seedMember('code-rate-day')
+    const start = Date.now()
+    // Pasada la ventana corta (diez minutos), otra tanda; el tope del día corta antes.
+    const at = (i: number) => ({
+      now: () => start + Math.floor(i / CODE_SEND_LIMIT.max) * 11 * 60_000 + i * 1_000,
+    })
+    for (let i = 0; i < CODE_SEND_DAILY_LIMIT.max; i++) {
+      expect((await codeRequest(m.headers, { action: 'export' }, at(i))).status, `${i}`).toBe(200)
+    }
+    const limited = await codeRequest(
+      m.headers,
+      { action: 'export' },
+      at(CODE_SEND_DAILY_LIMIT.max + CODE_SEND_LIMIT.max),
+    )
+    expect(limited.status).toBe(429)
+    expect(limited.headers.get('retry-after')).toBe(String(CODE_SEND_DAILY_LIMIT.windowMs / 1000))
+    expect(mail.messages).toHaveLength(CODE_SEND_DAILY_LIMIT.max)
+  })
 })
 
 describe('POST /api/cuenta/exportar', () => {
@@ -424,6 +465,34 @@ describe('POST /api/cuenta/exportar', () => {
     const limited = await exportRequest(m.headers, { code, challenge }, at(5))
     expect(limited.status).toBe(429)
     expect(limited.headers.get('retry-after')).toBeTruthy()
+  })
+
+  it('limita también los intentos de un día, aunque pasen las ventanas cortas', async () => {
+    const m = await seedMember('exp-guess-day')
+    const start = Date.now()
+    const window = 11 * 60_000
+    let wrong = 0
+    // Tandas de intentos equivocados, cada una en una ventana corta nueva.
+    for (let w = 0; wrong < 4 * CODE_CHECK_LIMIT.max; w++) {
+      const t = start + w * window
+      const { code, challenge } = await askCodeAt(m, 'export', t)
+      for (let i = 0; i < CODE_CHECK_LIMIT.max; i++, wrong++) {
+        const response = await exportRequest(
+          m.headers,
+          { code: otherThan(code), challenge },
+          { now: () => t + 1_000 + i * 61_000 },
+        )
+        expect(response.status, `${w}:${i}`).toBe(403)
+      }
+    }
+    // En otra ventana corta, ni el código bueno pasa: el tope del día ya se gastó.
+    const t = start + 4 * window
+    const fresh = await askCodeAt(m, 'export', t)
+    const limited = await exportRequest(m.headers, fresh, { now: () => t + 1_000 })
+    expect(limited.status).toBe(429)
+    expect(Number(limited.headers.get('retry-after'))).toBeGreaterThan(
+      CODE_CHECK_LIMIT.windowMs / 1000,
+    )
   })
 
   it('devuelve un JSON adjunto, sin caché, con los datos del miembro', async () => {
