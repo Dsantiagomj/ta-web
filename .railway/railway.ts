@@ -199,32 +199,72 @@ export default defineRailway((ctx) => {
 
   // Copias de la base: en Hobby, Railway no copia los volúmenes (las copias son del plan
   // Pro). Cada día a las 05:30 UTC esta tarea guarda un pg_dump de la base en su propio
-  // volumen y se queda con las 14 más nuevas. Limpia antes de volcar: un volumen lleno no
-  // puede bloquear las copias siguientes, y un volcado fallido no deja su .part. Borra por
-  // número y no por fecha: si pg_dump falla días seguidos, no llega ninguna copia nueva y no
-  // se borra ninguna de las buenas. La imagen
-  // oficial de Postgres 17 trae el pg_dump de la versión de la base. Restaurar:
+  // volumen, se queda con las 14 más nuevas y sube cada una a un bucket de R2 fuera de
+  // Railway; al terminar avisa a un monitor de crons de Sentry (DB_BACKUP_SCRIPT, abajo). La
+  // imagen oficial de Postgres 17 trae el pg_dump de la versión de la base. Restaurar:
   // docs/legacy/infra.md («Database backups»).
   // 5000 MB, el tamaño que Railway le dio al crearlo: sin él, cada `railway config plan`
   // proponía cambiarlo a null.
   const backups = volume('db-backups', { region: REGION, sizeMB: 5000 })
   const dbBackup = service('db-backup', {
     source: image('postgres:17'),
-    start: [
-      "sh -c 'set -eu",
-      'rm -f /backups/ta-web-*.dump.part',
-      'ls -1t /backups/ta-web-*.dump 2>/dev/null | tail -n +14 | xargs -r rm -f',
-      'f=/backups/ta-web-$(date -u +%Y%m%dT%H%MZ).dump',
-      'trap "rm -f $f.part" EXIT',
-      'pg_dump "$DATABASE_URL" -Fc --no-owner --no-privileges -f "$f.part"',
-      'mv "$f.part" "$f"',
-      "ls -lh /backups'",
-    ].join('; '),
+    start: `sh -c '${DB_BACKUP_SCRIPT}'`,
     replicas: { [REGION]: 1 },
-    deploy: { cronSchedule: '30 5 * * *', restartPolicyType: 'NEVER' },
+    deploy: { cronSchedule: DB_BACKUP_CRON, restartPolicyType: 'NEVER' },
     volumeMounts: { '/backups': backups },
-    env: { DATABASE_URL: ref(postgres, 'DATABASE_URL') },
+    env: {
+      DATABASE_URL: ref(postgres, 'DATABASE_URL'),
+      // El bucket de R2 de las copias y un token limitado a él. El bucket tiene un candado
+      // de 30 días (nadie puede borrar ni sobrescribir una copia antes) y una regla que las
+      // borra a los 30 días.
+      BACKUP_S3_ENDPOINT: preserve(),
+      BACKUP_S3_BUCKET: preserve(),
+      BACKUP_S3_ACCESS_KEY_ID: preserve(),
+      BACKUP_S3_SECRET_ACCESS_KEY: preserve(),
+      // El aviso a Sentry sale del DSN de la web: ningún secreto nuevo.
+      SENTRY_DSN: web.env.SENTRY_DSN,
+    },
   })
 
   return project('ta-web', { resources: [postgres, web, gameData, backups, dbBackup] })
 })
+
+/** La hora de la copia diaria (UTC). También es la agenda del monitor de Sentry. */
+const DB_BACKUP_CRON = '30 5 * * *'
+
+/**
+ * El script de db-backup. Va dentro de `sh -c '...'`, así que no puede llevar comillas
+ * simples. La imagen de Postgres no trae curl: se instala en cada corrida (unos segundos).
+ *
+ * - Limpia antes de volcar: un volumen lleno no puede bloquear las copias siguientes, y un
+ *   volcado fallido no deja su .part. Borra por número y no por fecha: si pg_dump falla días
+ *   seguidos, no llega ninguna copia nueva y no se borra ninguna de las buenas.
+ * - Sube la copia a R2 (S3 con firma SigV4 de curl). Si la subida falla, la del volumen queda.
+ * - Al salir avisa a Sentry: `ok` si todo salió bien, `error` si algo falló. Si la tarea ni
+ *   arranca (o no llega a instalar curl), el monitor da la corrida por perdida a los 60
+ *   minutos y Sentry avisa igual. La primera llamada crea el monitor con esta configuración.
+ */
+export const DB_BACKUP_SCRIPT = [
+  'set -eu',
+  'export DEBIAN_FRONTEND=noninteractive',
+  'apt-get update -qq > /dev/null',
+  'apt-get install -y -qq --no-install-recommends curl ca-certificates > /dev/null',
+  'f=/backups/ta-web-$(date -u +%Y%m%dT%H%MZ).dump',
+  // Sentry recibe los check-ins de crons en su endpoint de ingesta, con la clave pública del
+  // DSN (https://<clave>@<host>/<proyecto>).
+  'checkin() { [ -n "${SENTRY_DSN:-}" ] || return 0; k=${SENTRY_DSN#*://}; k=${k%%@*}; h=${SENTRY_DSN#*@}; ' +
+    'curl -fsS -m 30 --retry 3 -o /dev/null -X POST -H "Content-Type: application/json" ' +
+    `--data "{\\"status\\":\\"$1\\",\\"environment\\":\\"production\\",\\"monitor_config\\":{\\"schedule\\":{\\"type\\":\\"crontab\\",\\"value\\":\\"${DB_BACKUP_CRON}\\"},\\"checkin_margin\\":60,\\"max_runtime\\":60,\\"timezone\\":\\"UTC\\",\\"failure_issue_threshold\\":1,\\"recovery_threshold\\":1}}" ` +
+    '"https://${h%%/*}/api/${h##*/}/cron/db-backup/$k/" || echo "No se pudo avisar a Sentry" >&2; }',
+  'finish() { rc=$?; rm -f "$f.part"; if [ "$rc" -eq 0 ]; then checkin ok; else checkin error; fi; exit "$rc"; }',
+  'trap finish EXIT',
+  '[ -n "${BACKUP_S3_ENDPOINT:-}" ] && [ -n "${BACKUP_S3_BUCKET:-}" ] && [ -n "${BACKUP_S3_ACCESS_KEY_ID:-}" ] && [ -n "${BACKUP_S3_SECRET_ACCESS_KEY:-}" ] || { echo "Faltan las variables BACKUP_S3_* del bucket de R2" >&2; exit 1; }',
+  'rm -f /backups/ta-web-*.dump.part',
+  'ls -1t /backups/ta-web-*.dump 2>/dev/null | tail -n +14 | xargs -r rm -f',
+  'pg_dump "$DATABASE_URL" -Fc --no-owner --no-privileges -f "$f.part"',
+  'mv "$f.part" "$f"',
+  'curl -fsS -m 600 --retry 3 --aws-sigv4 aws:amz:auto:s3 ' +
+    '--user "$BACKUP_S3_ACCESS_KEY_ID:$BACKUP_S3_SECRET_ACCESS_KEY" ' +
+    '-T "$f" "$BACKUP_S3_ENDPOINT/$BACKUP_S3_BUCKET/${f##*/}"',
+  'ls -lh /backups',
+].join('; ')
