@@ -46,8 +46,10 @@ export default defineRailway((ctx) => {
   })
   // La base de dev duerme con su web (Serverless): cuando la web duerme cierra sus
   // conexiones, y la siguiente conexión por la red privada la despierta. database() solo
-  // acepta la región como opción de despliegue, así que el resto se añade aquí.
-  const postgres = { ...db, deploy: { ...db.deploy, sleepApplication: dev } }
+  // acepta la región como opción de despliegue, así que el resto se añade aquí. En
+  // producción no se declara: Railway no duerme lo que no lo pide, y con `false` cada
+  // `railway config plan` proponía fijarlo.
+  const postgres = { ...db, deploy: { ...db.deploy, ...(dev ? { sleepApplication: true } : {}) } }
 
   const web = service('web', {
     // dev despliega cada push a main sin esperar a los checks de GitHub: el PR ya pasó
@@ -77,12 +79,14 @@ export default defineRailway((ctx) => {
     deploy: {
       // Un `payload migrate` colgado no deja el despliegue en marcha para siempre.
       preDeployTimeoutSeconds: 600,
-      restartPolicyType: 'ON_FAILURE',
+      // Sin restartPolicyType: Railway usa el suyo por defecto, ON_FAILURE, y así está en los
+      // dos entornos. Declararlo hacía que cada `railway config plan` propusiera fijarlo.
       restartPolicyMaxRetries: 5,
       // dev duerme tras unos minutos sin tráfico (Serverless) y la primera visita lo
       // despierta: sin uso, no gasta memoria. Nada puede tocarlo cada pocos minutos, o no
-      // duerme nunca: por eso dev no tiene monitor de Better Stack.
-      sleepApplication: dev,
+      // duerme nunca: por eso dev no tiene monitor de Better Stack. Producción no lo declara
+      // (Railway no duerme lo que no lo pide), por lo mismo que restartPolicyType.
+      ...(dev ? { sleepApplication: true } : {}),
     },
     env: {
       // Node 24, como .nvmrc y engines.
@@ -124,6 +128,9 @@ export default defineRailway((ctx) => {
       MEMBERS_ENABLED: preserve(),
       MEMBERS_BETA: preserve(),
       MEMBERS_BETA_EMAILS: preserve(),
+      // El tope diario de altas con correo y contraseña (src/lib/members/sign-up-cap.ts). Vacía,
+      // vale 50.
+      MEMBERS_EMAIL_SIGNUPS_PER_DAY: preserve(),
       ...(dev
         ? {
             // Público pero sin indexar: noindex y robots.txt que prohíbe rastrear.

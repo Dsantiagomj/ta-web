@@ -86,7 +86,9 @@ describe.each(['dev', 'production'])('servicio web en %s', (environment) => {
     expect(web.deploy.healthcheckPath).toBe('/api/health')
     expect(web.deploy.healthcheckTimeout).toBeGreaterThanOrEqual(30)
     expect(web.deploy.healthcheckTimeout).toBeLessThanOrEqual(300)
-    expect(web.deploy.restartPolicyType).toBe('ON_FAILURE')
+    // Sin tipo, Railway usa el suyo por defecto, ON_FAILURE; así está en los dos entornos, y
+    // declararlo hacía que cada `railway config plan` propusiera cambiarlo.
+    expect(web.deploy.restartPolicyType).toBeUndefined()
     expect(web.deploy.restartPolicyMaxRetries).toBeGreaterThan(0)
   })
 
@@ -128,6 +130,9 @@ describe.each(['dev', 'production'])('servicio web en %s', (environment) => {
       'MEMBERS_ENABLED',
       'MEMBERS_BETA',
       'MEMBERS_BETA_EMAILS',
+      // El tope diario de altas con correo (src/lib/members/sign-up-cap.ts). Existe en
+      // producción: sin declararla, un apply la borraría y el tope volvería a 50.
+      'MEMBERS_EMAIL_SIGNUPS_PER_DAY',
     ]) {
       expect(web.variables[name], name).toEqual({ type: 'preserve' })
     }
@@ -210,7 +215,8 @@ describe('production', () => {
   it('nunca duerme: la primera visita no espera un arranque en frío', async () => {
     const web = await webService('production')
 
-    expect(web.deploy.sleepApplication).toBe(false)
+    // Sin declararlo, Railway no duerme el servicio; con false, cada plan proponía fijarlo.
+    expect(web.deploy.sleepApplication).toBeUndefined()
   })
 
   it('no se marca como dev y conserva el commit y la versión que fija el release', async () => {
@@ -359,7 +365,8 @@ describe.each(['dev', 'production'])('base de datos en %s', (environment) => {
       (resource) => 'address' in resource && resource.address === 'database.Postgres',
     ) as unknown as { deploy: { sleepApplication?: boolean } }
 
-    expect(db.deploy.sleepApplication).toBe(environment === 'dev')
+    // En producción no se declara: Railway no lo duerme, y con false cada plan proponía fijarlo.
+    expect(db.deploy.sleepApplication).toBe(environment === 'dev' ? true : undefined)
   })
 })
 
