@@ -124,3 +124,110 @@ describe('/api/auth y la IP del visitante', () => {
     )
   })
 })
+
+describe('/api/auth y el tamaño del cuerpo', () => {
+  const capture = () => {
+    const seen: { method: string; body: string; ip: string | null }[] = []
+    getMemberAuth.mockResolvedValue({
+      handler: async (incoming: Request) => {
+        seen.push({
+          method: incoming.method,
+          body: await incoming.text(),
+          ip: incoming.headers.get('cf-connecting-ip'),
+        })
+        return new Response('{}')
+      },
+    })
+    return seen
+  }
+
+  const post = (body: BodyInit, headers: Record<string, string> = {}) =>
+    new Request('http://localhost:3000/api/auth/sign-in/email', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...headers },
+      body,
+      // @ts-expect-error: undici pide duplex para un cuerpo en stream
+      duplex: 'half',
+    })
+
+  const stream = (bytes: number) =>
+    new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (let sent = 0; sent < bytes; sent += 1024) controller.enqueue(new Uint8Array(1024))
+        controller.close()
+      },
+    })
+
+  it('un cuerpo normal llega entero a Better Auth, con la IP de siempre', async () => {
+    const seen = capture()
+    const { POST } = await import('@/app/(frontend)/api/auth/[...all]/route')
+    const body = JSON.stringify({ email: 'torre@example.com', password: 'una clave larga' })
+
+    const response = await POST(post(body, { 'x-real-ip': '198.51.100.9' }))
+
+    expect(response.status).toBe(200)
+    expect(seen).toEqual([{ method: 'POST', body, ip: '198.51.100.9' }])
+  })
+
+  it('un Content-Length de más de 8 KB responde 413 sin caché y sin llegar a Better Auth', async () => {
+    const seen = capture()
+    const { POST } = await import('@/app/(frontend)/api/auth/[...all]/route')
+
+    const response = await POST(post('x'.repeat(9 * 1024)))
+
+    expect(response.status).toBe(413)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    expect(seen).toEqual([])
+  })
+
+  it('basta con el Content-Length declarado: no se lee el cuerpo', async () => {
+    const seen = capture()
+    const { POST } = await import('@/app/(frontend)/api/auth/[...all]/route')
+
+    const response = await POST(post('{}', { 'content-length': String(1024 * 1024) }))
+
+    expect(response.status).toBe(413)
+    expect(seen).toEqual([])
+  })
+
+  it('sin Content-Length (por partes), corta al pasar de 8 KB', async () => {
+    const seen = capture()
+    const { POST } = await import('@/app/(frontend)/api/auth/[...all]/route')
+
+    const response = await POST(post(stream(64 * 1024)))
+
+    expect(response.status).toBe(413)
+    expect(seen).toEqual([])
+  })
+
+  it('justo 8 KB pasa', async () => {
+    const seen = capture()
+    const { POST } = await import('@/app/(frontend)/api/auth/[...all]/route')
+
+    const response = await POST(post('x'.repeat(8 * 1024)))
+
+    expect(response.status).toBe(200)
+    expect(seen[0]?.body).toHaveLength(8 * 1024)
+  })
+
+  it('un GET no lee cuerpo: sigue igual', async () => {
+    const seen = capture()
+    const { GET } = await import('@/app/(frontend)/api/auth/[...all]/route')
+
+    const response = await GET(request())
+
+    expect(response.status).toBe(200)
+    expect(seen).toEqual([{ method: 'GET', body: '', ip: null }])
+  })
+
+  it('apagadas las cuentas, 404 antes de leer nada', async () => {
+    delete process.env.MEMBERS_ENABLED
+    const seen = capture()
+    const { POST } = await import('@/app/(frontend)/api/auth/[...all]/route')
+
+    const response = await POST(post('x'.repeat(9 * 1024)))
+
+    expect(response.status).toBe(404)
+    expect(seen).toEqual([])
+  })
+})
