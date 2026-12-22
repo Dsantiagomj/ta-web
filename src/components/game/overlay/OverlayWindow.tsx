@@ -5,18 +5,17 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { OverlayKind } from './open-window'
 import type { OverlayGuide, OverlayStep } from './read-guide'
 import { overlayStrings as s } from './strings'
-import { Chevron, StepText, useArrowKeys, useWindowTools, WindowLayers } from './window-parts'
+import {
+  Chevron,
+  StepText,
+  useArrowKeys,
+  useWindowTools,
+  WindowLayers,
+  type OnBig,
+} from './window-parts'
 
 /** Un paso: su texto y, plegadas, sus capturas. Va con key del paso: al cambiar, empieza cerrado. */
-function Step({
-  step,
-  back,
-  onBig,
-}: {
-  step: OverlayStep
-  back: boolean
-  onBig: (src: string) => void
-}) {
+function Step({ step, back, onBig }: { step: OverlayStep; back: boolean; onBig: OnBig }) {
   // La dirección de la entrada se fija al montar: otro render no repite la animación.
   const [fromBack] = useState(back)
   return (
@@ -48,7 +47,7 @@ export function OverlayWindow({
   onGo: (step: number) => void
 }) {
   const total = guide.steps.length
-  const { size, changeSize, big, setBig, toast, onClick } = useWindowTools(win)
+  const { size, changeSize, big, showBig, closeBig, toast, onClick } = useWindowTools(win, kind)
   useArrowKeys(win, (delta) => onGo(step + delta))
   // Hacia dónde se movió, para la entrada del paso: se compara con el anterior al cambiar.
   const [shown, setShown] = useState(step)
@@ -95,7 +94,7 @@ export function OverlayWindow({
         </details>
       )}
       <div className="ov__steps" ref={stepsRef}>
-        {current && <Step key={step} step={current} back={back} onBig={setBig} />}
+        {current && <Step key={step} step={current} back={back} onBig={showBig} />}
       </div>
       <footer className="ov__nav">
         {kind === 'popup' && <p className="ov__warn">{s.notOnTop}</p>}
@@ -126,7 +125,7 @@ export function OverlayWindow({
           )}
         </button>
       </footer>
-      <WindowLayers toast={toast} big={big} onCloseBig={() => setBig(null)} />
+      <WindowLayers toast={toast} big={big} onCloseBig={closeBig} />
     </div>
   )
 }

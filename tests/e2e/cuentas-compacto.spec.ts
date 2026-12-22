@@ -158,8 +158,29 @@ test('con Premium: «Encima del juego» abre la guía completa en una ventana, u
   const first = (await steps.nth(0).locator('.qstep__body > p').first().innerText()).trim()
   await expect(overlay.locator('.ov__text')).toContainText(first.slice(0, 40))
 
+  // La captura grande se abre y se cierra dentro de la ventana. Que la ventana crezca mientras
+  // está abierta lo prueba guide-overlay.test.tsx: aquí Picture-in-Picture llega como una
+  // página del tamaño de la pantalla, no como la ventana pequeña.
+  await overlay.getByRole('button', { name: 'Ver capturas' }).click()
+  await overlay.locator('.ov__shots button').first().click()
+  await expect(overlay.locator('.ov__big img')).toBeVisible()
+  await overlay.locator('.ov__big').click()
+  await expect(overlay.locator('.ov__big')).toHaveCount(0)
+
   await overlay.getByRole('button', { name: 'Siguiente' }).click()
   await expect(overlay.getByText(`Paso 2 de ${total}`)).toBeVisible()
+  // El consejo de Torre del paso 2, compacto en la ventana de 320×440: su cara pequeña va
+  // dentro del bocadillo, en la línea del título.
+  await overlay.setViewportSize({ width: 320, height: 440 })
+  const tip = overlay.locator('.ov__text .torre')
+  await expect(tip).toContainText(seedGuide.tips)
+  const face = await tip.locator('.torre__face').boundingBox()
+  const box = await tip.locator('.torre__box').boundingBox()
+  const title = await tip.locator('.torre__box > :is(h2, h3, h4)').boundingBox()
+  expect(face!.width).toBeLessThan(36)
+  expect(face!.x).toBeGreaterThan(box!.x)
+  expect(face!.y).toBeGreaterThan(box!.y)
+  expect(Math.abs(face!.y + face!.height / 2 - (title!.y + title!.height / 2))).toBeLessThan(3)
   await expect(steps.nth(1)).toHaveAttribute('aria-current', 'step')
   await expect(steps.nth(0)).not.toHaveAttribute('aria-current', 'step')
   await overlay.keyboard.press('ArrowRight')

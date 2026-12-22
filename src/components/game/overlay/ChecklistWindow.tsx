@@ -18,7 +18,14 @@ import {
 } from './read-checklist'
 import type { OverlayStep } from './read-guide'
 import { checklistOverlayStrings as c, overlayStrings as s } from './strings'
-import { Chevron, StepText, useArrowKeys, useWindowTools, WindowLayers } from './window-parts'
+import {
+  Chevron,
+  StepText,
+  useArrowKeys,
+  useWindowTools,
+  WindowLayers,
+  type OnBig,
+} from './window-parts'
 
 /** Lo que tarda en pasar a la siguiente después de «Hecha»: se ve el ✓ antes de cambiar. */
 const ADVANCE_MS = 350
@@ -205,7 +212,7 @@ function MainButton({
   )
 }
 
-function QuestGuide({ quest, onBig }: { quest: ChecklistQuest; onBig: (src: string) => void }) {
+function QuestGuide({ quest, onBig }: { quest: ChecklistQuest; onBig: OnBig }) {
   const guide = useQuestGuide(quest.href)
   if (!quest.href) return <p className="ovm__wait">{c.noGuide}</p>
   return (
@@ -247,7 +254,7 @@ function QuestCard({
   index: number
   total: number
   back: boolean
-  onBig: (src: string) => void
+  onBig: OnBig
 }) {
   // La dirección de la entrada se fija al montar: otro render no repite la animación.
   const [fromBack] = useState(back)
@@ -310,7 +317,7 @@ export function ChecklistWindow({
   kind: OverlayKind
   title: string
 }) {
-  const tools = useWindowTools(win)
+  const tools = useWindowTools(win, kind)
   const checklist = useChecklist(tools.say)
   useArrowKeys(win, checklist.move)
   const { steps, at, pct } = checklist
@@ -391,7 +398,7 @@ export function ChecklistWindow({
                 index={at.quest}
                 total={step.quests.length}
                 back={back}
-                onBig={tools.setBig}
+                onBig={tools.showBig}
               />
             )}
           </>
@@ -423,7 +430,7 @@ export function ChecklistWindow({
           <Chevron dir="next" />
         </button>
       </footer>
-      <WindowLayers toast={tools.toast} big={tools.big} onCloseBig={() => tools.setBig(null)} />
+      <WindowLayers toast={tools.toast} big={tools.big} onCloseBig={tools.closeBig} />
     </div>
   )
 }
