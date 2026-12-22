@@ -2,8 +2,8 @@ import type { OverlayKind } from './open-window'
 
 // La captura grande agranda la ventana de «Encima del juego», que es pequeña, para que se vea
 // bien, y al cerrarla la devuelve como estaba. Picture-in-Picture solo deja cambiar el tamaño
-// (con un gesto del usuario, que es el clic o la tecla); la ventana aparte también deja moverla.
-// Si el navegador no deja, la captura se ve dentro de la ventana como está.
+// con un gesto del usuario (un clic o una tecla, pero no Escape); la ventana aparte también deja
+// moverla. Si el navegador no deja agrandarla, la captura se ve dentro de la ventana como está.
 
 /** Hasta dónde crece: la proporción de la pantalla y un tope en píxeles. */
 export const BIG_LIMIT = { share: 0.7, width: 1280, height: 860 }
@@ -69,12 +69,43 @@ export function growWindow(win: Window, kind: OverlayKind, ratio: number): Windo
   }
 }
 
-/** Devuelve la ventana al tamaño (y, si es aparte, al sitio) que tenía. */
-export function restoreWindow(win: Window, kind: OverlayKind, box: WindowBox) {
+/**
+ * Devuelve la ventana al tamaño (y, si es aparte, al sitio) que tenía. Dice si pudo: sin gesto
+ * (Escape no lo es) Picture-in-Picture no deja, y hay que volver a intentarlo con el siguiente.
+ */
+export function restoreWindow(win: Window, kind: OverlayKind, box: WindowBox): boolean {
   try {
     win.resizeTo(box.width, box.height)
     if (kind === 'popup') win.moveTo(box.left, box.top)
+    return true
   } catch {
     // La ventana se cerró o el navegador no deja: se queda como está.
+    return false
+  }
+}
+
+// Chrome recuerda el tamaño de la ventana de Picture-in-Picture al cerrarla. Si se cierra
+// agrandada, la siguiente se abriría a tamaño de captura encima del juego: esta marca hace
+// que se abra a su tamaño de siempre.
+const GROWN_KEY = 'ta-encima-agrandada'
+
+/** Anota si la ventana de Picture-in-Picture está agrandada. */
+export function markGrown(win: Window, grown: boolean) {
+  try {
+    if (grown) win.localStorage.setItem(GROWN_KEY, '1')
+    else win.localStorage.removeItem(GROWN_KEY)
+  } catch {
+    // Sin almacenamiento: la siguiente se abre como el navegador la recuerde.
+  }
+}
+
+/** Si la última ventana se cerró agrandada; quita la marca. */
+export function takeGrown(host: Window): boolean {
+  try {
+    const grown = host.localStorage.getItem(GROWN_KEY) !== null
+    host.localStorage.removeItem(GROWN_KEY)
+    return grown
+  } catch {
+    return false
   }
 }
