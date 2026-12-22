@@ -1,8 +1,8 @@
 'use client'
 
-import Link from 'next/link'
+import Link, { useLinkStatus } from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 
 import { membersStrings } from './members-strings'
 
@@ -19,15 +19,29 @@ type More = 'start' | 'end' | 'both' | undefined
 /** El margen que se deja junto a la pestaña activa al traerla a la vista: el del desvanecido. */
 const EDGE = 40
 
+/** Avisa mientras su enlace está pendiente: la pestaña pedida aún no ha llegado del servidor. */
+function LinkPending({ onPending }: { onPending: (pending: boolean) => void }) {
+  const { pending } = useLinkStatus()
+  // Sincroniza con la navegación del router de Next: su estado solo se lee dentro del enlace
+  // (useLinkStatus) y el panel que pasa a esqueleto está fuera de él.
+  useEffect(() => {
+    if (!pending) return
+    onPending(true)
+    return () => onPending(false)
+  }, [pending, onPending])
+  return null
+}
+
 /**
  * Las pestañas de /cuenta. Son enlaces de verdad (cada una es una ruta, con su propio
  * servidor y su atrás del navegador), no un tablist: `aria-current="page"` marca la activa.
  * Un solo indicador absoluto se desliza entre pestañas con `transform` y `width`.
  *
  * En el móvil no caben y la fila se desplaza de lado: el borde que tiene más se desvanece
- * (`data-more`) y la activa se trae a la vista (UX-11).
+ * (`data-more`) y la activa se trae a la vista (UX-11). `onPending` sabe si hay una pestaña
+ * pendiente, para que el panel pase a su esqueleto (AccountTabsFrame).
  */
-export function AccountTabs() {
+export function AccountTabs({ onPending }: { onPending?: (pending: boolean) => void }) {
   const pathname = usePathname()
   const active = activeTab(pathname)
   const listRef = useRef<HTMLUListElement>(null)
@@ -102,6 +116,7 @@ export function AccountTabs() {
               aria-current={tab.href === active ? 'page' : undefined}
             >
               {tab.label}
+              {onPending && <LinkPending onPending={onPending} />}
             </Link>
           </li>
         ))}

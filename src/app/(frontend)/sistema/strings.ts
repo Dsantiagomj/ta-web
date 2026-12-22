@@ -27,6 +27,7 @@ export const catalogStrings = {
     figures: 'Fichas y progreso',
     theme: 'Selector de tema',
     checkbox: 'Casilla',
+    skeleton: 'Esqueleto de carga',
     cards: 'Tarjetas',
     torre: 'Recomendaciones de Torre',
     header: 'Cabecera de la misión',
@@ -50,6 +51,8 @@ export const catalogStrings = {
     blocks: 'Bloques del panel',
   },
   notes: {
+    skeleton:
+      'Lo que pinta una página mientras llega: la pestaña de la cuenta y el planificador. Entra tras una pausa breve y late; quieto con movimiento reducido.',
     brand:
       'El emblema a 16, 30, 36 y 64 px; a 16 px, la versión simplificada. Después, el logo Sello de la cabecera y del pie: pasa el ratón y el sombrero se inclina. Toma los colores del tema y el modo de la sección.',
     site: 'El panel de Dofus y checklists del menú, abierto y quieto, y el pie del sitio.',

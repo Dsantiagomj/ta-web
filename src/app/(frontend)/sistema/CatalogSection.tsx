@@ -34,6 +34,7 @@ import { Chip } from '@/components/ui/Chip'
 import { Figure } from '@/components/ui/Figure'
 import { IconButton } from '@/components/ui/IconButton'
 import { Picture } from '@/components/ui/Picture'
+import { AccountPanelSkeleton } from '@/components/ui/PageSkeletons'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import { StatTile } from '@/components/ui/StatTile'
 import { TagPill } from '@/components/ui/TagPill'
@@ -231,6 +232,13 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
           <Group name="theme" note={s.notes.theme}>
             <div className="site-hdr__act !ml-0">
               <ThemePicker initialTheme={theme} initialMode={mode} idPrefix={`${key}-`} />
+            </div>
+          </Group>
+
+          <Group name="skeleton" note={s.notes.skeleton} wide>
+            {/* Una muestra quieta: su «Cargando…» no se anuncia ni choca con los avisos de la página. */}
+            <div className="w-full max-w-[40rem]" aria-hidden="true">
+              <AccountPanelSkeleton />
             </div>
           </Group>
 
