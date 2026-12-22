@@ -140,8 +140,17 @@ export function useWindowTools(win: Window, title: string) {
     setBig(null)
   }
 
-  // La ventana de la captura: al cerrar esta, se cierra también.
-  useEffect(() => () => closeWindow(shot.current), [])
+  // La ventana de la captura: se cierra al cerrar esta o al salir de la página. Una navegación
+  // completa o cerrar la pestaña no desmontan React; Picture-in-Picture la cierra el navegador
+  // pero la de la captura quedaría huérfana, así que también con pagehide de la página.
+  useEffect(() => {
+    const close = () => closeWindow(shot.current)
+    window.addEventListener('pagehide', close)
+    return () => {
+      window.removeEventListener('pagehide', close)
+      close()
+    }
+  }, [])
 
   async function copy(node: HTMLElement) {
     const text = node.dataset.copy ?? ''
