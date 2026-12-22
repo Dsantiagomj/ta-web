@@ -10,9 +10,9 @@ The raw reports stay in the git-ignored `tmp/work/` of the main checkout. Decisi
 
 On 2026-11-15 every row was checked against `main`, the merged PRs and the dev site (https://ta-web-dev.up.railway.app). Rows that are fully done moved to section 7 with their IDs; the others carry a status. On 2026-11-16 the rows were checked again after #151 to #180. On 2026-11-18 they were checked again after #181 to #225.
 
-The UI/UX audit of the member and Premium views (2026-12-20) has its own list: [`ui-audit-backlog.md`](ui-audit-backlog.md).
+The UI/UX audit of the member and Premium views (2026-12-20) has its own list in the private repo `Dsantiagomj/ta-web-private` (`audits/ui-audit-backlog.md`).
 
-The site-wide audit of security, reliability, performance, structure, UX and cost (2026-12-20) has its own list too: [`site-audit-backlog.md`](site-audit-backlog.md).
+The site-wide audit of security, reliability, performance, structure, UX and cost (2026-12-20) has its own list there too (`audits/site-audit-backlog.md`): it names security gaps still open, so it stays out of this public repo.
 
 ## How to read it
 

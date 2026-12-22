@@ -7,7 +7,7 @@ import { formatDefects, lintLayout } from './layout-lint'
 import { seedChecklists } from './seed/checklists'
 import { seedGuide } from './seed/guides'
 
-// Los nombres más largos que admite una cuenta (UX-19 de docs/research/ui-audit-backlog.md):
+// Los nombres más largos que admite una cuenta (UX-19 de la auditoría de UI, audits/ui-audit-backlog.md en ta-web-private):
 // cuarenta caracteres, de una sola palabra o de varias. Ninguna vista de miembro puede
 // ensanchar la página, partir el nombre letra a letra ni taparlo con sus botones.
 
