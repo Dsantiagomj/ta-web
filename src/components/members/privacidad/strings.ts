@@ -27,6 +27,20 @@ export const privacidadStrings = {
     progressNotSent: 'No pudimos guardar tu progreso. Revisa tu conexión e inténtalo otra vez.',
     failed: 'No hemos podido cerrar las sesiones. Inténtalo otra vez en un momento.',
   },
+  // El código del correo que piden «Descargar mis datos» y «Eliminar la cuenta» (SA-03).
+  code: {
+    ask: (email: string) =>
+      `Para confirmar que eres tú, te mandaremos un código de seis cifras a ${email}.`,
+    send: 'Enviarme el código',
+    sending: 'Enviando…',
+    label: 'Código del correo',
+    sentTo: (email: string) =>
+      `Te lo mandamos a ${email}. Caduca en diez minutos y solo sirve una vez.`,
+    resend: 'Enviar otro código',
+    rateLimited: 'Has pedido muchos códigos seguidos. Espera unos minutos e inténtalo otra vez.',
+    signedOut: 'Tu sesión ya no está abierta. Entra otra vez para continuar.',
+    failed: 'No hemos podido enviar el código. Inténtalo otra vez en un momento.',
+  },
   data: {
     title: 'Tus datos',
     intro:
@@ -34,8 +48,9 @@ export const privacidadStrings = {
     download: 'Descargar mis datos',
     pending: 'Preparando el archivo…',
     done: 'Archivo descargado.',
+    codeInvalid: 'El código no es correcto o ya caducó. Revisa el correo o pide otro.',
     rateLimited:
-      'Has pedido el archivo muchas veces seguidas. Espera un minuto e inténtalo otra vez.',
+      'Has pedido el archivo muchas veces seguidas. Espera unos minutos e inténtalo otra vez.',
     signedOut: 'Tu sesión ya no está abierta. Entra otra vez para descargar tus datos.',
     failed: 'No hemos podido preparar el archivo. Inténtalo otra vez en un momento.',
   },
@@ -55,19 +70,13 @@ export const privacidadStrings = {
     undone: 'No hay forma de recuperarlo después.',
     emailLabel: (email: string) => `Escribe ${email} para confirmar`,
     emailPlaceholder: 'Tu correo',
-    passwordLabel: 'Tu contraseña',
-    freshNote:
-      'Entraste con Google o Discord. Si tu sesión tiene más de diez minutos, tendrás que volver a entrar antes de borrar la cuenta.',
     cancel: 'Cancelar',
     confirm: 'Eliminar para siempre',
     pending: 'Eliminando…',
     signInAgain: 'Entrar otra vez',
     errors: {
       email_mismatch: 'Ese no es el correo de tu cuenta. Escríbelo tal como aparece arriba.',
-      password_required: 'Escribe tu contraseña para confirmar.',
-      wrong_password: 'La contraseña no es correcta.',
-      reauth_required:
-        'Tu sesión tiene más de diez minutos. Entra otra vez y vuelve aquí para eliminar la cuenta.',
+      code_invalid: 'El código no es correcto o ya caducó. Revisa el correo o pide otro.',
       rate_limited: 'Demasiados intentos seguidos. Espera unos minutos e inténtalo otra vez.',
       signed_out: 'Tu sesión ya no está abierta. Entra otra vez para continuar.',
       generic: 'No hemos podido eliminar la cuenta. Inténtalo otra vez en un momento.',

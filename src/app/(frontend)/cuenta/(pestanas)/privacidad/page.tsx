@@ -6,7 +6,7 @@ import { describeDevice, deviceKind } from '@/components/members/privacidad/devi
 import { ExportCard } from '@/components/members/privacidad/ExportCard'
 import { SessionsCard, type SessionRow } from '@/components/members/privacidad/SessionsCard'
 import { privacidadStrings } from '@/components/members/privacidad/strings'
-import { hasPassword, openSessionsOf } from '@/lib/members/account-data'
+import { openSessionsOf } from '@/lib/members/account-data'
 import { getMemberAuth } from '@/lib/members/auth'
 import { entrarHref } from '@/lib/members/client/next-path'
 import { requireMember } from '@/lib/members/require-member'
@@ -27,10 +27,7 @@ export default async function PrivacidadPage() {
   if (!session) redirect(entrarHref('/cuenta/privacidad'))
 
   const db = await memberDb()
-  const [open, password] = await Promise.all([
-    openSessionsOf(db, session.user.id),
-    hasPassword(db, session.user.id),
-  ])
+  const open = await openSessionsOf(db, session.user.id)
   const rows: SessionRow[] = open.map((row) => ({
     id: row.id,
     device: describeDevice(row.userAgent, privacidadStrings.sessions.unknownDevice),
@@ -42,8 +39,8 @@ export default async function PrivacidadPage() {
   return (
     <>
       <SessionsCard sessions={rows} plan={account.plan} limit={freeSessionLimit(process.env)} />
-      <ExportCard />
-      <DeleteAccount email={account.email} hasPassword={password} />
+      <ExportCard email={account.email} />
+      <DeleteAccount email={account.email} />
     </>
   )
 }

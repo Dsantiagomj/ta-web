@@ -102,6 +102,31 @@ export async function mailFor(to: string, kind: MailKind): Promise<Mail> {
   return found!
 }
 
+export type CodeMailKind = 'export-code' | 'delete-code'
+
+/**
+ * El código del último correo `kind` para `to` (SA-03), cuando ya hay `count` de ellos: cada
+ * «Enviarme el código» manda uno nuevo y anula el anterior.
+ */
+export async function codeFor(to: string, kind: CodeMailKind, count = 1): Promise<string> {
+  const dir = process.env.E2E_OUTBOX_DIR!
+  let codes: string[] = []
+  await expect
+    .poll(
+      () => {
+        codes = readdirSync(dir)
+          .sort()
+          .map((file) => readMail(join(dir, file)) as { to: string; kind: string; code?: string })
+          .filter((mail) => mail?.to === to && mail.kind === kind && mail.code)
+          .map((mail) => mail.code!)
+        return codes.length >= count
+      },
+      { message: `código ${kind} número ${count} para ${to}`, timeout: 15_000 },
+    )
+    .toBe(true)
+  return codes.at(-1)!
+}
+
 /** Cuántos correos hay en la carpeta para esa dirección. */
 export function mailCount(to: string): number {
   const dir = process.env.E2E_OUTBOX_DIR!

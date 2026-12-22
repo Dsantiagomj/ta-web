@@ -5,7 +5,13 @@ import type { Payload } from 'payload'
 import { vi } from 'vitest'
 
 import { createMemberAuth, settleMemberBackgroundTasks } from '@/lib/members/auth'
-import { setMemberEmailTransport, type MemberEmail } from '@/lib/members/email'
+import {
+  setMemberEmailTransport,
+  type MemberCodeEmail,
+  type MemberCodeEmailKind,
+  type MemberEmail,
+  type MemberLinkEmail,
+} from '@/lib/members/email'
 
 // Lo común de las pruebas de correo y clave de los miembros (AUTH-3): una instancia de
 // Better Auth con las opciones de la app, un transporte de correo que guarda lo enviado y
@@ -54,10 +60,12 @@ export function recordEmails() {
   setMemberEmailTransport(async (message) => {
     messages.push(message)
   })
+  // Sin tipo, o con uno de enlace, son correos con `url`; con uno de código, con `code`.
+  type Of<K> = K extends MemberCodeEmailKind ? MemberCodeEmail : MemberLinkEmail
   return {
     messages,
-    to: (email: string, kind?: MemberEmail['kind']) =>
-      messages.filter((m) => m.to === email && (!kind || m.kind === kind)),
+    to: <K extends MemberEmail['kind'] | undefined = undefined>(email: string, kind?: K) =>
+      messages.filter((m) => m.to === email && (!kind || m.kind === kind)) as Of<K>[],
     stop: () => setMemberEmailTransport(undefined),
   }
 }

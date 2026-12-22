@@ -114,6 +114,13 @@ describe('alertFromEvent', () => {
     expect(JSON.stringify(alert)).not.toMatch(/ana\.perez|@/)
   })
 
+  it('los correos de código también dicen su tipo', () => {
+    for (const kind of ['export-code', 'delete-code']) {
+      const event = { ...bounce, data: { ...bounce.data, tags: { kind } } }
+      expect(alertFromEvent(event)?.tags['correo.kind']).toBe(kind)
+    }
+  })
+
   it('una queja se avisa; otros eventos se ignoran', () => {
     expect(alertFromEvent({ type: 'email.complained', data: { to: ['b@yahoo.com'] } })?.level).toBe(
       'error',
