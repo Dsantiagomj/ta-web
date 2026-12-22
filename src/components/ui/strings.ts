@@ -7,8 +7,6 @@ export const uiStrings = {
   breadcrumb: 'Ruta de navegación',
   /** Antes de la fecha en que Torre cambió la página («Actualizado el 18 de noviembre de 2026»). */
   updated: 'Actualizado el',
-  /** Lo que anuncia el esqueleto de una página que carga (loading.tsx). */
-  loading: 'Cargando…',
   callout: {
     tip: 'Consejo',
     warning: '¡Importante!',

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { cx } from './cx'
-import { uiStrings as s } from './strings'
+import { skeletonStrings as s } from './skeleton-strings'
 
 /**
  * Un bloque del esqueleto (DESIGN.md, Components: Skeleton): la forma de lo que va a llegar, en
