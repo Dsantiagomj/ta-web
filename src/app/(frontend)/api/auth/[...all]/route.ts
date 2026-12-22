@@ -29,13 +29,13 @@ async function handle(request: Request): Promise<Response> {
   if (!membersEnabled(process.env)) {
     return new Response(null, { status: 404, headers: { 'Cache-Control': NO_STORE } })
   }
-  // Antes que nada: los límites por correo leen el cuerpo antes que los de Better Auth.
-  const bounded = await withBoundedBody(request)
-  if (!bounded) {
-    return new Response(null, { status: 413, headers: { 'Cache-Control': NO_STORE } })
-  }
   let response: Response
   try {
+    // Antes que nada: los límites por correo leen el cuerpo antes que los de Better Auth.
+    const bounded = await withBoundedBody(request)
+    if (!bounded) {
+      return new Response(null, { status: 413, headers: { 'Cache-Control': NO_STORE } })
+    }
     // Antes que Better Auth: sin EDGE_SECRET en producción no hay IP fiable para los límites.
     const trusted = withTrustedClientIp(bounded, edgeSecretFrom(process.env), warnUnprovenEdge)
     const auth = await getMemberAuth()
