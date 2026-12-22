@@ -290,6 +290,65 @@ describe('«Encima del juego» en /compacto', () => {
     expect(fakeWin.moveTo).toHaveBeenLastCalledWith(1580, 40)
   })
 
+  it('en Picture-in-Picture, si Escape no puede devolverla, lo hace el siguiente clic', async () => {
+    await openWithPip()
+    await openFirstShot()
+    const resizeTo = vi.mocked(fakeWin.resizeTo)
+    // Escape no cuenta como gesto: Picture-in-Picture no deja cambiar el tamaño.
+    resizeTo.mockImplementationOnce(() => {
+      throw new DOMException('Sin gesto', 'NotAllowedError')
+    })
+    await act(async () => {
+      pip.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    })
+    expect(inWindow('.ov__big')).toBeNull()
+    expect(resizeTo).toHaveBeenCalledTimes(2)
+
+    // Otra captura con la ventana aún grande: no la agranda otra vez, y al cerrarla vuelve.
+    await act(async () => inWindow('.ov__shots button')!.click())
+    expect(inWindow('.ov__big img')).not.toBeNull()
+    expect(resizeTo).toHaveBeenCalledTimes(2)
+    await act(async () => inWindow('.ov__big')!.click())
+    expect(resizeTo).toHaveBeenCalledTimes(3)
+    expect(resizeTo).toHaveBeenLastCalledWith(320, 470)
+
+    // Escape otra vez sin gesto, y un clic en cualquier sitio de la ventana la devuelve.
+    await act(async () => inWindow('.ov__shots button')!.click())
+    expect(resizeTo).toHaveBeenCalledTimes(4)
+    resizeTo.mockImplementationOnce(() => {
+      throw new DOMException('Sin gesto', 'NotAllowedError')
+    })
+    await act(async () => {
+      pip.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    })
+    const calls = resizeTo.mock.calls.length
+    await act(async () => inWindow('.ov__where')!.click())
+    expect(resizeTo).toHaveBeenCalledTimes(calls + 1)
+    expect(resizeTo).toHaveBeenLastCalledWith(320, 470)
+    // Ya devuelta: otro clic no la toca.
+    await act(async () => inWindow('.ov__where')!.click())
+    expect(resizeTo).toHaveBeenCalledTimes(calls + 1)
+  })
+
+  it('si la ventana se cierra agrandada, la siguiente se abre a su tamaño, no al recordado', async () => {
+    const requestWindow = await openWithPip()
+    await openFirstShot()
+    await act(async () => listeners.get('pagehide')!())
+    await act(async () => button().click())
+    expect(requestWindow).toHaveBeenLastCalledWith({
+      width: 320,
+      height: 440,
+      preferInitialWindowPlacement: true,
+    })
+
+    // Devuelta a su tamaño antes de cerrarla: la siguiente se abre donde la dejó el jugador.
+    await openFirstShot()
+    await act(async () => inWindow('.ov__big')!.click())
+    await act(async () => listeners.get('pagehide')!())
+    await act(async () => button().click())
+    expect(requestWindow).toHaveBeenLastCalledWith({ width: 320, height: 440 })
+  })
+
   it('si el navegador no deja agrandarla, la captura se ve dentro de la ventana como está', async () => {
     vi.mocked(fakeWin.resizeTo).mockImplementation(() => {
       throw new DOMException('Sin gesto', 'NotAllowedError')

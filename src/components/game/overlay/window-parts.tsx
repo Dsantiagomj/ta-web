@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 
-import { growWindow, restoreWindow, type WindowBox } from './big-window'
+import { growWindow, markGrown, restoreWindow, type WindowBox } from './big-window'
 import type { OverlayKind } from './open-window'
 import type { OverlayShot, OverlayStep } from './read-guide'
 import { overlayStrings as s } from './strings'
@@ -121,16 +121,28 @@ export function useWindowTools(win: Window, kind: OverlayKind) {
   const [big, setBig] = useState<string | null>(null)
   const [toast, setToast] = useState('')
   // Cómo estaba la ventana antes de agrandarla para la captura, para devolverla al cerrarla.
+  // Se guarda hasta que de verdad vuelve: Escape no es un gesto y Picture-in-Picture no deja.
   const before = useRef<WindowBox | null>(null)
+  // Si la captura grande está abierta, sin esperar al render.
+  const bigOpen = useRef(false)
 
   // Dentro del gesto (clic o tecla): Picture-in-Picture solo deja cambiar el tamaño con uno.
   const showBig: OnBig = (src, ratio) => {
-    before.current ??= growWindow(win, kind, ratio ?? Number.NaN)
+    if (!before.current) {
+      before.current = growWindow(win, kind, ratio ?? Number.NaN)
+      if (before.current && kind === 'pip') markGrown(win, true)
+    }
+    bigOpen.current = true
     setBig(src)
   }
-  const closeBig = () => {
-    if (before.current) restoreWindow(win, kind, before.current)
+  const restore = () => {
+    if (!before.current || !restoreWindow(win, kind, before.current)) return
     before.current = null
+    if (kind === 'pip') markGrown(win, false)
+  }
+  const closeBig = () => {
+    bigOpen.current = false
+    restore()
     setBig(null)
   }
 
@@ -152,13 +164,26 @@ export function useWindowTools(win: Window, kind: OverlayKind) {
       if (target?.closest?.('input, textarea, select')) return
       if (event.key === 'Escape') {
         closeBig()
-      } else if ((event.key === 'Enter' || event.key === ' ') && target?.closest?.('[data-copy]')) {
+        return
+      }
+      // Si Escape no pudo devolverla, lo hace la siguiente tecla. Enter y espacio no: en un
+      // botón acaban en clic, y ese clic (que puede abrir otra captura) ya se ocupa.
+      if (!bigOpen.current && event.key !== 'Enter' && event.key !== ' ') restore()
+      if ((event.key === 'Enter' || event.key === ' ') && target?.closest?.('[data-copy]')) {
         event.preventDefault()
         void copy(target.closest<HTMLElement>('[data-copy]')!)
       }
     }
+    // O el siguiente clic, después de los de la ventana: si abre otra captura, sigue grande.
+    const onClick = () => {
+      if (!bigOpen.current) restore()
+    }
     doc.addEventListener('keydown', onKey)
-    return () => doc.removeEventListener('keydown', onKey)
+    doc.addEventListener('click', onClick)
+    return () => {
+      doc.removeEventListener('keydown', onKey)
+      doc.removeEventListener('click', onClick)
+    }
   })
 
   // El temporizador que quita el aviso.
