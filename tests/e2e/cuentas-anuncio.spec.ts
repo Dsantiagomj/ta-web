@@ -8,7 +8,7 @@ import { seedChecklists } from './seed/checklists'
 import { seedGuide, sharedDungeonGuide } from './seed/guides'
 import { seedDofus } from './seed/dofus-guides'
 
-// El anuncio fijo de abajo (UX-18 de docs/research/ui-audit-backlog.md). En E2E los anuncios
+// El anuncio fijo de abajo (UX-18 de la auditoría de UI, audits/ui-audit-backlog.md en ta-web-private). En E2E los anuncios
 // están apagados y un navegador sin cabeza no recibe ninguno, así que se hace lo que hace
 // adsScript() (src/lib/ads/ads.ts) cuando AdSense pega su anuncio abajo: escribir su alto en
 // `--ads-bottom`. Encima va una caja fija de ese alto donde iría el anuncio. Nada fijo de la

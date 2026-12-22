@@ -66,7 +66,7 @@ Every change: code, content model, migrations, data, docs, CI. Read this file be
 | `tests/e2e/` | Playwright |
 | `openwiki/` | Generated documentation (see Wiki) |
 | `docs/legacy/` | Hand-written docs superseded by `openwiki/`: plan, infrastructure, dependency security. Kept for decisions and infrastructure state the code does not show |
-| `docs/research/` | Research notes |
+| `docs/research/` | Research notes and the product backlog. Audits with open findings, security gaps not yet fixed (paths, lines, how to trigger them) and costs never go here, since this repo is public: they live in the private repo `Dsantiagomj/ta-web-private` (checkout `../ta-web-private`) |
 | `tmp/` | Git-ignored scratch: mockups, screenshots, research captures |
 
 ## Language
