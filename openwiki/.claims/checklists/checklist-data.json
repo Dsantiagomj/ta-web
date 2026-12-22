@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b9c4bd2f7df83417fd11d0e3225f7a067871de930664f31ec1988d947d6cb3a4",
+  "pageVersion": "sha256:c9f2e54187624a6f29ac0bd302911ec88a3405369387cb2e59194e215b1cf161",
   "claims": [
     {
       "id": "claim_07a0fdb5e1c84279a898734e68b74496",
@@ -55,8 +55,8 @@
       "statement": "A Necesitás row is a game item or a text label, with a quantity, alternatives, one of six categories and an optional group, whether it counts in the totals, whether it is reusable, and the quests that need it; validateNeedItem requires an item or a non-blank label.",
       "evidence": [
         {
-          "resource": "repo://src/collections/Checklists.ts#L216-L307",
-          "version": "repo-lines-v1:sha256:4dda17bf5c491687e8f8f319f300ed82559dfbde3ea8d8d385b46d15b4eea8c7:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4ODlkODUzNWQ2Mjk4YTgwZTEwNGI5N2QwMzMyM2FhYzQ0NDc1MWMwZmVlNTFmNThkYjk1M2YzNGI1YWIwMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyMDRjNGUyNzA0YjI5MTExMjBiYTc3MTQwMzM0ZTg5YmE5MGVkYzI1MDI5YWIxZmEwZGM2ZjdkODM1OTViNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiNDA3NGE3M2NkOGY4MmU2ZGNiMDg0MDRjMWM0Yzk0YTdhMDRhZmQzMTQ3N2IwYmYxNmJjOGZhMmYzMjYwMmQifQ"
+          "resource": "repo://src/collections/Checklists.ts#L216-L306",
+          "version": "repo-lines-v1:sha256:f7a18ca14fdd24b87c632170b4113997e572c614bda73af88dabe628e0e0f70a:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjZjdlZjM0ZTgxZTk2NDc2YzBlM2Y1ZDQyNWJmNjk4ZDEzMmM5NzZlNWM3ZmM5NGZkODVmNmQyNjJjMmNlMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3NzYzYzRlNTUxYzMyMDY3MWM5MzU4ODM5ZDBmMTYxNDdkZjA5MDdlMDJkMDcyZTFjZDdiYTI4OGRhMWJmNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiNDA3NGE3M2NkOGY4MmU2ZGNiMDg0MDRjMWM0Yzk0YTdhMDRhZmQzMTQ3N2IwYmYxNmJjOGZhMmYzMjYwMmQifQ"
         },
         {
           "resource": "repo://src/collections/checklist-rules.ts#L121-L129",
@@ -497,10 +497,28 @@
           "version": "repo-file-v1:sha256:8cf7542a43a4317c5cab04dd5bf718f2eade496497a4c17385479ea523803d48"
         }
       ]
+    },
+    {
+      "id": "claim_e49fe1d974bc4a088d801b7fb0d253e6",
+      "statement": "A new Necesitarás row, in a step or in the prerequisites, starts with the resources category, because a row without a category shows under «Otros»; migration 20261221_140755_necesitaras_grupo_recursos sets the same column default on the four needs tables.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/Checklists.ts#L268-L278",
+          "version": "repo-lines-v1:sha256:23356069b23fbede79ad8021ddaabdddb61dfceeff9f8df0dfa8498489be25d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmYjkyNTc1NGQxM2Y2MTk4OTVlZjIyODEzN2VhOWQ5ODUzMzdmZmVhNmI4NzYwZmU4ODQ2ZDBmNGE5NzYyMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMzM4YjE4MGFkNjRhNzExNDE5MWM2OTMxZGJhZmI1MDFmMWM1MzQ3MDYwNWEwZTczYzM4M2M3NzEzMmRjOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxYWU2NDkzOGEzZmUwNTBiY2JiZDc3ZDAzYWZkNGMzNzRlNjQ2YjQwZWUyOTljNGFjODhjNjBhYTcyM2YwYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0N2MyYmU2ODA3MGRiNmRkMzFlODdhZDUwNjM1ODY5NjNjYTcxYTFmYzdmMGFmZTM3YTE2NzI1MDFkOGQyNTMifQ"
+        },
+        {
+          "resource": "repo://src/migrations/20261221_140755_necesitaras_grupo_recursos.ts#L1-L17",
+          "version": "repo-lines-v1:sha256:1f040cb21a674b887be8c87cf56c46e3cc0cdc86fcd9317809835f6d17d3d34a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1NWQxYTdmNDMwNmVmNTVlMDVjZjAyMzBlNjQwZjVjZTFlN2MzYTU3MDMwMzBmMjQ1YjE3M2U4ZmE3ODc3NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/checklists-collection.test.ts",
+          "version": "repo-file-v1:sha256:616e64fef521e721abf773f8298568fe30284e5b255c158a456827388c0e1f50"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-18T11:00:27.605Z"
+    "at": "2026-12-22T11:00:25.915Z"
   }
 }

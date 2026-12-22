@@ -144,6 +144,8 @@ sources:
     resource: repo://src/migrations/20261220_175006_member_import_offer.ts
   - id: openwiki-source-c6d7d67443b8ba92adf47970
     resource: repo://src/migrations/20261220_184541_member_progress_import.ts
+  - id: openwiki-source-a84e51252454f3015198eb77
+    resource: repo://src/migrations/20261221_140755_necesitaras_grupo_recursos.ts
   - id: openwiki-source-c306fbe28866186a2df852b4
     resource: repo://src/migrations/index.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -166,10 +168,10 @@ sources:
     resource: repo://tests/unit/railway-config.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-21T11:00:22.980Z" }
+generated: { by: "claude-code", at: "2026-12-22T11:00:25.915Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-21T11:00:22.980Z
+    at: 2026-12-22T11:00:25.915Z
 ---
 
 # Database and migrations
@@ -238,7 +240,7 @@ This means E2E and CI exercise the same path as production: an empty database pl
 
 ## Migrations
 
-Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are seventy-seven today:
+Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are seventy-eight today:
 
 - `20261103_030359_initial` creates the `users`, `users_sessions`, `media`, `media_variants`, `media_locales` and Payload system tables (`payload_kv`, `payload_locked_documents`, `payload_preferences`, `payload_migrations` and their relation tables).
 - `20261104_070541_quests` adds the [quests collection](../cms/collections.md): `quests` with a unique index on `dofus_id`, `quests_locales`, `quests_rels` (for `prerequisites`), `quests_start_positions` and `quests_start_positions_locales`, plus a `quests_id` column on `payload_locked_documents_rels`. Its `down` drops all of them. It does not drop the `payload_locked_documents_rels_quests_fk` constraint separately, because `DROP TABLE "quests" CASCADE` already removes it and a second drop would make the rollback fail.
@@ -308,6 +310,7 @@ Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`
   - `20261219_180922_member_groups`: the `member_group` and `member_group_member` tables described below; its `down` drops both.
   - `20261220_175006_member_import_offer`: the `member_import_offer` table described below, plus one row for every account that already existed, so no browser offers those accounts the first-sign-in import again; its `down` drops the table.
   - `20261220_184541_member_progress_import`: the `member_progress_import` and `member_progress_import_row` tables described below; its `down` drops both.
+  - `20261221_140755_necesitaras_grupo_recursos`: sets `'resources'` as the default `category` of a «Necesitarás» row on `checklists_steps_needs`, `checklists_pre_needs` and their two version tables, matching the field's new `defaultValue` (see [Checklist data](../checklists/checklist-data.md)); its `down` drops the defaults.
 
 ### Member account tables
 

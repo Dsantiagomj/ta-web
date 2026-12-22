@@ -34,6 +34,8 @@ sources:
     resource: repo://src/components/checklist/progress-ui.ts
   - id: openwiki-source-3d2f7744bdd8a581e6cbd2c0
     resource: repo://src/components/checklist/road-ui.ts
+  - id: openwiki-source-0ebfb54fe4d367f0fc663c82
+    resource: repo://src/components/site/AccountButton.tsx
   - id: openwiki-source-3565ad21d65bf23ebb27b148
     resource: repo://src/endpoints/checklist-details.ts
   - id: openwiki-source-83b759074c191577b1a7df7a
@@ -84,10 +86,10 @@ sources:
     resource: repo://tests/unit/checklist-prerequisite-card.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
-generated: { by: "claude-code", at: "2026-12-21T11:00:22.980Z" }
+generated: { by: "claude-code", at: "2026-12-22T11:00:25.915Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-21T11:00:22.980Z
+    at: 2026-12-22T11:00:25.915Z
 ---
 
 # Checklist page
@@ -126,7 +128,7 @@ Game records go through `shown` (`src/lib/checklists/relations.ts`): Torre's cor
 
 - the breadcrumb and `ChecklistHeader`, with the «Actualizado el» date under the description (`UpdatedDate`, from `contentDate(checklist).modified`) and the Dofus egg and its color (`eggStyle` passes the color as a CSS custom property). The color is the Dofus guide's, or, for a checklist without one (the rush), its card's `color`;
 - the ambience particles behind the page (`Ambience`, with `checklistAmbience(checklist.ambience)`), rendered inside the page so they inherit the egg color; `theme` leaves the site's own (see [Styles and layout shell](../frontend/styles-and-shell.md));
-- a window (`ck-win`) with the progress strip and three tabs: «Diario» (the step list and the open step; on phones the step opens in a sheet), «Prerrequisitos» (when there are groups, notes or items) and «Objetos» (the totals, only when some row counts);
+- a window (`ck-win`) with the progress strip and three tabs. After the strip's «Siguiente» button sits an empty `span.ck-encima[data-overlay-checklist="<slug>"]`, hidden while empty: the stored ISR page is the same for everyone, so only the account button fills it, and only for Premium, with the «Encima del juego» button (see [Compact mode and game overlay](../frontend/compact-mode-and-overlay.md)). The tabs are «Diario» (the step list and the open step; on phones the step opens in a sheet), «Prerrequisitos» (when there are groups, notes or items) and «Objetos» (the totals, only when some row counts);
 - the step sheet and progress dialogs, used by the island. In the sheet the close button sits over the top right of the step, so the step's scroll area starts 1.875rem lower and a long step title never runs under it (the title is not narrowed, since a short one beside the icon would break into one word per line).
 
 The `<main>` carries `pageSection('dofus')`, so the header marks the Dofus section as current.

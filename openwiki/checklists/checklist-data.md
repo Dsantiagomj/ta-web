@@ -42,14 +42,18 @@ sources:
     resource: repo://src/migrations/20261129_164340_checklist_step_sections.ts
   - id: openwiki-source-13720cfcafd8ac08126784c1
     resource: repo://src/migrations/20261203_145814_checklist_segment_guide.ts
+  - id: openwiki-source-a84e51252454f3015198eb77
+    resource: repo://src/migrations/20261221_140755_necesitaras_grupo_recursos.ts
   - id: openwiki-source-7a4e3f6c5cd439edff79c99b
     resource: repo://tests/integration/import-checklists.test.ts
+  - id: openwiki-source-1838dfcf9a1e322be50c043a
+    resource: repo://tests/unit/checklists-collection.test.ts
   - id: openwiki-source-7b3622645d9508310c14db47
     resource: repo://tests/unit/next-config.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-22T11:00:25.915Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-22T11:00:25.915Z
 ---
 
 # Checklist data and import
@@ -118,7 +122,7 @@ Above the tabs, «Así se verá» (`StepPreview`, a `ui` field that saves nothin
 - **`quests`**: the quests of the step, each «Obligatoria», «Opcional» or «Solo tomarla», with an optional `note`. A row that any of several quests satisfies (the class quest, one per alignment) has a `label` shown instead of the quest's name and the other quests in `alternatives`. An optional quest may name the step that finishes it (`optionalDoneBy`).
 - **`needs`** («Necesitarás»): rows that are a game `item` (with the «Buscar en DofusDB» picker under it, see [DofusDB item picker](../cms/dofusdb-item-picker.md)) or, when the thing is not an item (kamas, a spell), a text `label`, with a quantity and:
   - `alternatives` («O también»): other options with their own quantity («Pandaburg o Pandapils»);
-  - a `note`, a `category` (`resources`, `consumables`, `equipment`, `souls`, `creatures`, `cosmetics`) and an optional `group` inside it («Misión opcional»);
+  - a `note`, a `category` (`resources`, `consumables`, `equipment`, `souls`, `creatures`, `cosmetics`) and an optional `group` inside it («Misión opcional»). A new row starts in `resources` («Recursos»), in the steps and in the prerequisites alike: a row left without a category shows under «Otros», and Torre's new items kept landing there by accident. Migration `20261221_140755_necesitaras_grupo_recursos` sets the same column default on the four tables (`checklists_steps_needs`, `checklists_pre_needs` and their version tables);
   - `countsInTotal`, and `reusable` («Se conserva»: the totals take the largest quantity instead of the sum);
   - the `quests` that need it.
   The import never drops a row: what does not match an item stays as text.
@@ -161,7 +165,7 @@ A prerequisite row's `key` holds each member's tick for that row, so it never ch
 
 ## Migrations
 
-The schema arrived in several migrations: `20261113_151549_checklists` (the collection), `20261113_160051_checklist_needs` (label rows, group and totals), `20261113_175047_checklist_step_zone` (the step `zone`), `20261114_000512_checklist_owned_moves` (`legacy.ownedMoves`), `20261114_022136_checklist_silvestre` (what the Silvestre needs: callout segments, the «Hasta una misión» achievement mode, stop options and «Más paradas», «Necesitarás» alternatives and reusable rows, prerequisite callouts and needs), `20261114_022458_checklist_hielos` (generic rows and `completedBy`), `20261114_122659_checklist_ocre` (the souls kind and monster game data), `20261114_142119_checklist_cards` (the index card and the `checklists-index` global), `20261115_163339_checklist_step_dofus` (the step `dofus` road), `20261115_174248_checklist_figure_name` (the figure `name`) and `20261115_191357_editable_missing_fields` (among others, `ambience`, `soulOverrides` and the card `crown`) and `20261129_164340_checklist_step_sections` (the step `section` title and intro, localized). See [Database](../data/database.md).
+The schema arrived in several migrations: `20261113_151549_checklists` (the collection), `20261113_160051_checklist_needs` (label rows, group and totals), `20261113_175047_checklist_step_zone` (the step `zone`), `20261114_000512_checklist_owned_moves` (`legacy.ownedMoves`), `20261114_022136_checklist_silvestre` (what the Silvestre needs: callout segments, the «Hasta una misión» achievement mode, stop options and «Más paradas», «Necesitarás» alternatives and reusable rows, prerequisite callouts and needs), `20261114_022458_checklist_hielos` (generic rows and `completedBy`), `20261114_122659_checklist_ocre` (the souls kind and monster game data), `20261114_142119_checklist_cards` (the index card and the `checklists-index` global), `20261115_163339_checklist_step_dofus` (the step `dofus` road), `20261115_174248_checklist_figure_name` (the figure `name`) and `20261115_191357_editable_missing_fields` (among others, `ambience`, `soulOverrides` and the card `crown`) `20261129_164340_checklist_step_sections` (the step `section` title and intro, localized) and `20261221_140755_necesitaras_grupo_recursos` (the «Recursos» default of a «Necesitarás» row's category). See [Database](../data/database.md).
 
 ## The import
 

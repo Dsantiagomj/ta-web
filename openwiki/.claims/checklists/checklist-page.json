@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4959032957f53572d47af6ba530c66b97bc7c3295197a8f2bed79e8cc64133e8",
+  "pageVersion": "sha256:d55fd038ee427ed66f09efdd33b0b1fdb5381841e0326e2c7028432590aa3a20",
   "claims": [
     {
       "id": "claim_51ea30f1c59a4b8293b62f471e89f88a",
@@ -709,10 +709,28 @@
           "version": "repo-lines-v1:sha256:cb79677aacbcd163c40d4d20a39af4d85647a32259967803a391f459ae60f272:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTdhZjczOTllYWJlODAzMTc0NzRmM2I1ODA4YzQxY2E0ZDU4NjNmYmE1NjAxMmYxMWEyYTM5MzQwNjA2MWQ0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQ5YmI4MWFiYmRkZTk4M2FkMDk0M2YwN2FiNjllNDgzMTIyNjFhZjkwN2JkZDhiN2NhMTMxNGQ4Yzc0OTQ1OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDcxZTVmYWViMjljYjA3MGFlMzFiY2NlY2RmMTA4NGYyNDRkNjE4NGQ3ZTlmMGU2NDA4NWEwMmIyN2EwNjY2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzRhMDFmYWIzNjMzZDFlZTQ5OWM2MTFiZTE0OTRiOGRjNGU2MzQ1MDc3MjkzZTM1NGU0MDc1MGQyZGYyNjYxMyJ9"
         }
       ]
+    },
+    {
+      "id": "claim_72f907699f2e478da40569a7b68ab54e",
+      "statement": "The progress strip ends its controls with an empty span.ck-encima carrying data-overlay-checklist with the checklist's slug, hidden by CSS while empty, which the account button fills with the «Encima del juego» button only for Premium.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/ChecklistParts.tsx#L200-L212",
+          "version": "repo-lines-v1:sha256:f022be22a6162ed8f56386be7a6cca61ead8973da389a9e6de768281f1885c92:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlMzAwOTlhYjFlMTRlMGI3ZDJiNGUxMzNiZTVhMTFjNjNhNGVmZDJmN2YzYjJiZTRhNzAxZDI3NTdjNmEyODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkMTU3Njc1MDU2Y2YyNjEwZWNlMzVjODYwOTA2NTM2MWNlOGJlZTE3YjBkMzI1MGE0OTE4YTE1NjUzZTkxYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1OTVmNmEyZWNjYzUwNGY5ZWEyMjQ5NmI4ZTg4ZDVhZmU0ZmM5OWM0MWZhZWVhYTAzNTAyMDkxNzYyZTQ0YTMifQ"
+        },
+        {
+          "resource": "repo://src/components/checklist/checklist.css#L1734-L1745",
+          "version": "repo-lines-v1:sha256:936b0f60ed8ae06366a8dcac1b43d13cd6e87eca426899604205085bde309d41:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzNTkyMGMyYzIyODIwM2RjMWQwODc0ZWNiMWRlMmM3NWUzNDYxYTg3NTUxOGQ4MmZhYWJlYmUwMzIxYTA0NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1OGNlNmVhOGRkM2UxYzg1OTY5YjQ2MGE2NTZiODgyMzVmMDU5MjVkMmVmMjEzZTljZjMzZDUwNmI2NGQwMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyMTY0OGEzMjM0MDExYTcwMGRkN2Q4MmExMTUzOTk4ZmFlOWM5MjViN2E1MjU2MTg2MGQ4MDdiNTY3NTFhODcifQ"
+        },
+        {
+          "resource": "repo://src/components/site/AccountButton.tsx#L353-L376",
+          "version": "repo-lines-v1:sha256:4a4834738ccb36e28a6d2507dfde89dc81267be5d7a460144fa51e212d747900:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NDhiNWQzNmUxNjIwMjA5ZmZlOWJjOTYzODI0MWNmM2I5ZGVlMDdkYWQ2YzI4YTBkOGM3Yzk3M2IzNDk2YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlODcwNGUyMDc5ZjhiYTZmODgzN2Q5MDE0Y2VlNjg3NzljMDJkOWIzYTRkYzdmNjdkZjg0ZDc3MjBkNjE3ZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNDFkMjdiYjg2MTA2ZTYwMWMxNGVjODM0ZDhhYjRkMWRiYmVkYzIwNGQ1ZDE1ZWYxNDNjODQ4ODc1MWEyM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjNzViYjc1MjUyNTM3MjZiODQwNjNhNzIyNTYxZDNkMjAzZDRkZGY4MDg4ODU2MGJjMWQzNzYzNjEzMDFkZTEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-21T11:00:22.980Z"
+    "at": "2026-12-22T11:00:25.915Z"
   }
 }

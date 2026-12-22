@@ -72,6 +72,8 @@ sources:
     resource: repo://tests/e2e/cuentas-correo.spec.ts
   - id: openwiki-source-4e5ca7e55c0ad8aa638807fa
     resource: repo://tests/e2e/cuentas-csp.spec.ts
+  - id: openwiki-source-d65b74cb3a90dc935af54e43
+    resource: repo://tests/e2e/cuentas-encima.spec.ts
   - id: openwiki-source-a715c7135b4fa6af4833af4e
     resource: repo://tests/e2e/cuentas-entrar.spec.ts
   - id: openwiki-source-675418a561804e65c5cbb0da
@@ -148,6 +150,8 @@ sources:
     resource: repo://tests/e2e/panel-tabla.spec.ts
   - id: openwiki-source-ea417dee8b5fd3c2b35d3972
     resource: repo://tests/e2e/panel.spec.ts
+  - id: openwiki-source-cf5b98e1bd3f88dc420e4679
+    resource: repo://tests/e2e/pie-directo.spec.ts
   - id: openwiki-source-c04b26872daa30d9d3f5983e
     resource: repo://tests/e2e/robots.spec.ts
   - id: openwiki-source-22571714391cf8b566f6ad43
@@ -322,6 +326,8 @@ sources:
     resource: repo://tests/unit/blocked-crawlers-proxy.test.ts
   - id: openwiki-source-32d243fc1b3c75f6d8fa3f97
     resource: repo://tests/unit/checklist-compact.test.ts
+  - id: openwiki-source-23b0194389ae97f53b5c35d3
+    resource: repo://tests/unit/checklist-overlay.test.tsx
   - id: openwiki-source-5725e0d36321b0c5eee90e65
     resource: repo://tests/unit/checklist-prerequisite-card.test.ts
   - id: openwiki-source-6fa90806f898567a1eb0ca24
@@ -358,6 +364,8 @@ sources:
     resource: repo://tests/unit/entrar-forms.test.tsx
   - id: openwiki-source-a43a9e5ed45afaa192ecca23
     resource: repo://tests/unit/fonts.test.ts
+  - id: openwiki-source-1858bf80cc470a797126e487
+    resource: repo://tests/unit/footer-live.test.tsx
   - id: openwiki-source-0dce08d52a9be6f19ead446b
     resource: repo://tests/unit/game-components.test.tsx
   - id: openwiki-source-cd37c5a886e3aa1e214dad74
@@ -466,6 +474,8 @@ sources:
     resource: repo://tests/unit/sentry-scrub.test.ts
   - id: openwiki-source-8ee204bac961797c52d4814a
     resource: repo://tests/unit/shot-coordinates.test.ts
+  - id: openwiki-source-a2796d58a6f59336ef40d234
+    resource: repo://tests/unit/site-live.test.ts
   - id: openwiki-source-252aed3da80ab24fac288bb7
     resource: repo://tests/unit/site-shell.test.tsx
   - id: openwiki-source-29c8bcc6063bca00dd49ae09
@@ -488,10 +498,10 @@ sources:
     resource: repo://vitest.import.config.mts
   - id: openwiki-source-57da85ca1bb457973a5594ff
     resource: repo://vitest.integration.config.mts
-generated: { by: "claude-code", at: "2026-12-21T11:00:22.980Z" }
+generated: { by: "claude-code", at: "2026-12-22T11:00:25.915Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-21T11:00:22.980Z
+    at: 2026-12-22T11:00:25.915Z
 ---
 
 # Test suites
@@ -546,6 +556,7 @@ The repo works test-first (AGENTS.md: strict TDD). There are seven suites. All o
 - ads, panel host, sign-up limits and CDN purge (2026-12-14 and 2026-12-15): `ads`, `ad-networks`, `ads-global`, `ads-layout`, `ads-txt-route` and `ads-migration` (the ads loader script, the networks list and its script parsing, the «Publicidad» global, the layout tag and `/ads.txt`; see [Advertising](../operations/advertising.md)); `panel-host`, `panel-host-proxy` and `panel-host-users` (the panel on its own host; see [Panel host](../operations/panel-host.md)); `member-signup-cap` and `admin-devices-view` (`.test.tsx`; see [Sign-up limits and account blocks](../members/sign-up-limits-and-blocks.md)); `cdn-purge` (emptying the CDN after a save); `same-secret` (`sameSecret` refuses another value of any length or an empty one); and `actions-pinned` (every third-party action a file under `.github/` uses is pinned to a full commit SHA, not a movable tag).
 - Premium features (2026-12-16 to 2026-12-18): `premium-lock`, `premium-page` and `plan-card` (`.test.tsx`: the lock that sends to `/premium`, the plan page and the «Suscripción» card), `account-tabs-premium`, `sessions-card-plan` (`.test.tsx`), `session-limit-config`, `member-session-limit` and `member-closed-sessions` (the device limit on free accounts and the closed-session note; see [Premium entitlements and billing](../members/premium-and-billing.md)); `personajes-list`, `account-button-characters`, `checklist-character-ui` and `progress-sync-switch` (the character list and switching characters; see [Characters](../members/characters.md)); `checklist-souls-counter` (`.test.tsx`: the Premium soul counter); `quest-done`, `quest-done-island`, `account-button-hechas`, `resume-record` and `resume-island` (marking a quest as done from its guide, and «Seguir donde ibas»); `compact-mode` and `guide-overlay` (`.test.tsx`; see [Compact mode and the in-game overlay](../frontend/compact-mode-and-overlay.md)); `offline-assets`, `offline-copies`, `offline-sw`, `offline-sync`, `saved-guides-page` and `saved-guides-ui` (saved guides and the copies `public/sw.js` serves without a connection; see [Saved guides and offline reading](../members/saved-guides-and-offline.md)); `member-notes` and `member-notes-island` (see [Step notes](../members/step-notes.md)); `member-team-query`, `team-island` and `account-button-equipo` (see [Team progress](../members/team-progress.md)); and `planner-client-logic`, `planner-entry-points`, `planner-island`, `planner-route` and `dofus-quest-rows` (see [Dofus planner](../members/dofus-planner.md)).
 - Premium features (2026-12-18 to 2026-12-20): `member-group`, `group-migration`, `group-ui`, `group-ui-start` and `member-group-card` (`.test.tsx`) (checklist groups: the rules and codes, the migration, the group layer on a checklist and the account card; see [Checklist groups](../members/checklist-groups.md)); `planner-shopping`, `planner-before` and `dofus-guide-dungeon-entries` (the planner's shopping list, the «Antes de empezar» stop and the dungeons a Dofus guide asks for; see [Dofus planner](../members/dofus-planner.md)); `quest-end-card` (`.test.tsx`: the quest guide's end card with «Hecha») and `guide-overlay-slot` (`.test.tsx`: the «Encima del juego» slot in the guide header; see [Quest guide page](../frontend/guide-page.md)).
+- 2026-12-21: `checklist-overlay` (`.test.tsx`: «Encima del juego» on a checklist, from the strip's slot and who gets the button to what the window reads, where it moves and how it marks through the page; see [Compact mode and the in-game overlay](../frontend/compact-mode-and-overlay.md#on-a-checklist)), `footer-live` (`.test.tsx`: the footer's live card and its inline script) and `site-live`, which also covers `liveResponse`, the `/api/directo` answer (see [Site header, footer and search](../frontend/site-shell-and-search.md)).
 
 ## Integration
 
@@ -628,6 +639,7 @@ Specs:
 - `fonts.spec.ts`: the home page and the guide preload only the Rowdies file, every Montserrat weight comes from its file in one family, the guide title is Rowdies 700 with Lexend part headings, and card titles, buttons and eyebrows are Lexend.
 - `temas.spec.ts`: the theme (the server rendering Amakna dark even with other cookies, the Arcano cookie applied before first paint, a Premium theme cookie painting Amakna without the `ta-premium` hint and its own theme with it, the `localStorage` theme applied and its cookie rewritten), the header theme picker (menu, keyboard, click, Escape and outside click, swatches following the mode, the free themes and the locked «Premium» group, the menu inside the viewport) and the browser bar color. See [Theme and mode](../frontend/theme-and-mode.md#tests).
 - `fondo-zona.spec.ts`: the zone background behind a seeded guide and achievement page, its veil, the rules and darkened hues over it, and pages without a zone. See [Zone background](../frontend/zone-background.md#tests).
+- `pie-directo.spec.ts`: `/api/directo` with the worker off (not live, cached a minute) and the footer's Torre card without and with a stream, the latter through an intercepted request.
 - `kofi.spec.ts`: the Ko-fi header button at each width and the floating one, which shows on a guide away from the footer and never on a checklist or tool page (UX-10). See [Site header, footer and search](../frontend/site-shell-and-search.md#tests).
 - `ancho.spec.ts`: the full-width frame: the header, content and footer sharing their edges, the side margin at each width, the content capped at 110rem and centered at 2560px with backgrounds reaching the edges, the floating Ko-fi ending where the content ends, no page overflowing, more Dofus cards per row on wide screens, checklist posters starting at the left, columns reaching the right gutter (on achievement pages and Dofus guides the quests reach the sheet), running text not growing with the column, the quest guide's video stopping at 81rem and the Dofus guide's video filling its column up to 81rem.
 - `impresion.spec.ts`: a guide in a dark theme prints light, without header or footer. See [Styles, tokens and site shell](../frontend/styles-and-shell.md#print).
@@ -641,7 +653,7 @@ Specs:
 - `csp.spec.ts` and `panel-csp.spec.ts`: the blocking Content-Security-Policy, and no Report-Only header, on the site and in the panel, stored pages still cached with it, and normal use leaving no violation events (`panel-csp.spec.ts` waits for the live preview frame's `load`, because the panel keeps a connection open and the network never goes idle); `panel-objetos.spec.ts`: the DofusDB item picker in the real panel; `cloudflare-access.spec.ts`: with two local servers standing in for the site and another origin, the Access token reaches the site and is not carried across a redirect to another origin. See [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md#tests) and [DofusDB item picker](../cms/dofusdb-item-picker.md#tests).
 - `cuentas-correo.spec.ts` (project `cuentas`): through the real `/api/auth/*`, `/api/me` and `/api/progress` of a production build, signing up sends the verification link and no session exists until it is opened; an unsolved Turnstile challenge refuses sign-up and sends no mail; a wrong password and an unknown address get the same error; a password reset sets a new password, closes every session and retires the old one, and a reset for an unknown address answers the same and sends nothing; signing out retires the cookie; and a cross-origin request that changes something is refused. `tests/e2e/fixtures/cuentas-api.ts` holds the shared calls and reads the links from the outbox.
 - The other `cuentas-*.spec.ts` files (project `cuentas`, in a browser): `cuentas-entrar` (the `/entrar` sign-in, sign-up and recovery screens, with axe), `cuentas-perfil`, `cuentas-personaje` and `cuentas-privacidad` (the `/cuenta` profile, the character created at `/cuenta/bienvenida` and edited at `/cuenta/personaje`, and the sessions, data download and account deletion at `/cuenta/privacidad`), `cuentas-cabecera` and `cuentas-menu` (the header's «Entrar» for visitors when accounts are open, and the account menu with the «Cuenta gratis» plan row linking to `/cuenta/suscripcion`, without «Apariencia»), `cuentas-comentarios` (the comments island loading near its section on the ISR guide) and `cuentas-csp` (the account screens and comments with no `securitypolicyviolation`, Turnstile included). `cuentas-entrar` also checks the note a browser reads at `/entrar` after the device limit closed its session; `cuentas-perfil` that a free member with a forged Premium hint goes back to Amakna and loses the hint, and, at 390 px, the account rows, the tabs that fade and show the active one, and a forty-character display name on two lines (UX-09, UX-11, UX-12); and `cuentas-personaje` that the first-sign-in dialog imports into the chosen character and that the import then shows in «Importaciones» and can be undone (UX-02). `cuentas-nombres` (UX-19) gives the members the longest names allowed and checks that no member view widens the page, breaks a name letter by letter or covers it (the character card, a quest guide with the team, comments, a grouped checklist and its phone sheet, the account menu and the switcher), and `cuentas-anuncio` (UX-18) fakes a bottom ad through `--ads-bottom` and checks that the Ko-fi button, the toasts and the group sheet stay above it. Their fixtures live in `tests/e2e/fixtures/cuentas-*.ts`.
-- Premium specs (project `cuentas`): `grantPremium` and `lapsePremium` in `tests/e2e/fixtures/cuentas-premium.ts` write or revoke a manual grant in the test database, and `premiumWithTeam` in `cuentas-equipo.ts` adds a second character. `cuentas-almas` (the soul counter), `cuentas-compacto` (compact mode and «Encima del juego»), `cuentas-selector` (switching character from a checklist), `cuentas-hechas` (a quest marked in its guide shows as done in the checklist, the achievement and the Dofus pages), `cuentas-seguir` («Seguir donde ibas»), `cuentas-guardadas` (saving a guide, reading it offline and the change notice), `cuentas-notas` (step notes), `cuentas-equipo` (marking a quest for the other character), `cuentas-planificador` (the planner route, its shopping list, the «Antes de empezar» dungeons, the lock before the cards on a phone and switching character from the planner) and `cuentas-grupo` (a Premium member creates a checklist group, a free account joins through the link and each sees the other's progress; the invitation asks for an account and refuses once the owner's Premium ends) each check the Premium behavior and the lock a free account or a visitor sees instead. `panel-comentarios.spec.ts` checks that an administrator sees the moderation queue at `/admin/comentarios` with its tabs and no axe errors, and that an editor without «Moderar comentarios» neither sees it in the menu nor uses it by typing the address.
+- Premium specs (project `cuentas`): `grantPremium` and `lapsePremium` in `tests/e2e/fixtures/cuentas-premium.ts` write or revoke a manual grant in the test database, and `premiumWithTeam` in `cuentas-equipo.ts` adds a second character. `cuentas-almas` (the soul counter), `cuentas-compacto` (compact mode and «Encima del juego»), `cuentas-encima` («Encima del juego» on a checklist, quest by quest with each quest's guide), `cuentas-selector` (switching character from a checklist), `cuentas-hechas` (a quest marked in its guide shows as done in the checklist, the achievement and the Dofus pages), `cuentas-seguir` («Seguir donde ibas»), `cuentas-guardadas` (saving a guide, reading it offline and the change notice), `cuentas-notas` (step notes), `cuentas-equipo` (marking a quest for the other character), `cuentas-planificador` (the planner route, its shopping list, the «Antes de empezar» dungeons, the lock before the cards on a phone and switching character from the planner) and `cuentas-grupo` (a Premium member creates a checklist group, a free account joins through the link and each sees the other's progress; the invitation asks for an account and refuses once the owner's Premium ends) each check the Premium behavior and the lock a free account or a visitor sees instead. `panel-comentarios.spec.ts` checks that an administrator sees the moderation queue at `/admin/comentarios` with its tabs and no axe errors, and that an editor without «Moderar comentarios» neither sees it in the menu nor uses it by typing the address.
 - `panel-aviso.spec.ts`: Torre's notice written in the «Aviso» tab of «Ajustes del sitio» shows as a bubble over his question on the home page and, once closed, stays closed. `panel-plantilla.spec.ts`: a new quest guide starts with 15 steps of a text and two screenshots, and publishing drops the empty ones without complaining about unchosen screenshots.
 - `smoke-cache-cuentas.spec.ts` (`@smoke`): against the deployed URL, `/api/me`, `/api/progress` and `/api/auth/get-session` answer `private, no-store` twice with a member cookie and never as a Cloudflare HIT, and the home page with that cookie sets no cookie and stays public.
 - `checklist-tramos.spec.ts`: the sections of a checklist's step list (titles and steps numbered across the checklist, a section hidden when the filter or search leaves it empty, a checklist without sections), and the step title clear of the sheet's close button on a phone. See [Checklist page](../checklists/checklist-page.md#tests).

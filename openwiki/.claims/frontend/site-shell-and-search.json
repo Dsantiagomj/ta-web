@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2c7d05a2d3d5dee9745f5a7b7f0cf1aa975738a0f3d0a883124a54e873ed6498",
+  "pageVersion": "sha256:d62e78a5a0e151901723b4cadde0eec6d4defb18a56d3e8b0366b60fa6168e3c",
   "claims": [
     {
       "id": "claim_0af932fbfb274b178987c452ca10c5c5",
@@ -46,11 +46,11 @@
     },
     {
       "id": "claim_478316019da84aa3adf325e89bf95d4e",
-      "statement": "SiteFooter has Torre, Explorar and Comunidad columns plus a legal band, each link appearing once, without a live state yet, with its texts, name and social links from the site settings.",
+      "statement": "SiteFooter has Torre, Explorar and Comunidad columns plus a legal band, each link appearing once, with its texts, name and social links from the site settings; Torre's card is server-rendered as where he streams and an inline script right after it turns it into a live link when Torre is streaming.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/SiteFooter.tsx#L20-L73",
-          "version": "repo-lines-v1:sha256:4e26d58da47da6edc23b7b210d5173905e46a3a69a0b4b6827bed1c704138fc6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MWMxZjFiNTdlOTFkNWJhMzQ1OWY5MmIwZmRjMjRiYmIwZjZhMDBjZTRjYmI3MGFmYzBlMDNmYjRjY2JmMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNjhkMDUwNDQ1YTI0OTY0ODg3M2M0NTA0NjA3MjUwMzcxOGY5ODZlNWU3YTZlZTFlMWE0Nzc5YzZjMjM0MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2MzEwY2FjY2FhNGNkNmZkZDg3MTkyNjUzNjA1YzZmMGY4M2MxMzY1MDY1ZmQ1MmNjZTY3MTIwZTM4MzAyOGEifQ"
+          "resource": "repo://src/components/site/SiteFooter.tsx#L22-L78",
+          "version": "repo-lines-v1:sha256:24af1bf3cfad161a09f8d76e06399b40ce28e853a27a8c97323cef034b0dfc26:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwZmQwMzlhMzcxMWE3ZTYwZjhjNzg5Yzc1YjNjMjQ5ODFlYmRkMWQ4OGNlYTcyNjIxYzgxOWEwYjlhYzdjNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5Mjg2YmI2M2E4NDM4ODdhZWY4Y2NmODUwYzg5MTE2NWM5ODhlMzY5OGE3ZjdmNDAwZDRjNGY4ZmM1MmJkY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMGQ1ZmZiZDkwYmU1NDc4ZTRjMDljYzQ1MjI2YTY2YmI5MzU5NTM1ZDVlMzAxNzdhYTM3NTJmYTZmMjM4YTAifQ"
         }
       ]
     },
@@ -710,7 +710,7 @@
       "evidence": [
         {
           "resource": "repo://src/components/site/AccountButton.tsx#L236-L280",
-          "version": "repo-lines-v1:sha256:b1a7e2f2d1ef5258f1a5fb620acb31bca628691fdec2c3f6c021de9eca2eabd0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OWM1OTQ4ZmQxZmM5ODZhODE4ZTEyNjY4ZDI5OGM4NjBkNGJlNzg2YjNkODA3Njc3MmI5MjdmYjRjMDRlMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkZDdmNThkYWUxZDhhMWVkMGYzMGE1ODg3MWYwZWJkNTg2ZjI0OTU5YjJlNmE1YzdlNDczNzhiMmQyZGQwOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1NDNlZjM4OTU4NWM2ODA5ZDgzZTk2MTlmZmJkZmJjNmJlOGQ3MDBiYjU4NTI5OTM5NGYwOGFhNjAzNzM4ODMifQ"
+          "version": "repo-lines-v1:sha256:b0f6afc7651f72c7d97d92be09b1e0186c09c3dbd40c7078a3cfb25522ed8c52:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OWM1OTQ4ZmQxZmM5ODZhODE4ZTEyNjY4ZDI5OGM4NjBkNGJlNzg2YjNkODA3Njc3MmI5MjdmYjRjMDRlMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkZDdmNThkYWUxZDhhMWVkMGYzMGE1ODg3MWYwZWJkNTg2ZjI0OTU5YjJlNmE1YzdlNDczNzhiMmQyZGQwOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1NDNlZjM4OTU4NWM2ODA5ZDgzZTk2MTlmZmJkZmJjNmJlOGQ3MDBiYjU4NTI5OTM5NGYwOGFhNjAzNzM4ODMifQ"
         },
         {
           "resource": "repo://src/components/site/AccountButton.tsx#L453-L600",
@@ -879,10 +879,52 @@
           "version": "repo-lines-v1:sha256:3617e5bedb2cdb1d89f53a9b6cb12ebde74dda8dc49559a8ac2b2fe08aa91841:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyZmI0NzFlMmE0MDM5ZGM0YzU4MmE5MTFjMjZmNmI2ZmIwMTcxMzIwOWNmODRiOGM1Yjk2MjcyZjA1ZmZmZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmMDkzY2ExNjJkMzA5MDA4YzkzYWRiNTMzZTMxNTJkNmE5NTk1ZDQ0ZTAyOTIzZTc0MGViZGZmYThmNjJjN2UifQ"
         }
       ]
+    },
+    {
+      "id": "claim_26a47f93e9614607b9f26f74980ee76e",
+      "statement": "The footer's live script waits until the footer is within 600px of the screen, asks GET /api/directo once, and only on live: true replaces the card with a live-card--on link to Torre's Twitch in a new tab showing the stream title in «» or «Míralo en Twitch.»; an error or no stream leaves the card as it was, and without IntersectionObserver or fetch it asks nothing.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/site/footer-live.ts#L39-L86",
+          "version": "repo-lines-v1:sha256:218fcf55dc967f174854f9447e03a030711b0fd31ab869752bf22cb6fec88126:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1MTFjODI3YzU1MmNjMTE2Yzk0MWVhODBkNTA1ZTZjNWNlNWMxZmQzMTI5ZTZkNjRjOGJhMjdiYTZkNzQwMGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/e2e/pie-directo.spec.ts#L11-L43",
+          "version": "repo-lines-v1:sha256:4484a6ab485d6ee188b772ee5a2204a6351c29bd2e2cefa39d04ae8c2ad19c18:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYWE5NjA0OGRhN2U1NjYwZDFjOGVlZDI1YWM4ZjllMWI2ZTEyYzU2MjgzYTFhYzdlZmE3ZGFhZWIxYjI0NmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhYTRmN2ZiZDBlZjhhNTNiZGRiM2ZlYjVkZmI4ODA3MTJmYzBiMTc3ZTM4MDQ4YTAyMzgwMjk5MGU5ZmY4ODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/footer-live.test.tsx#L59-L143",
+          "version": "repo-lines-v1:sha256:fb72c537c751dd443f155933ac75c7567252aa8dadd978afb53a4490a6ba4e74:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5NGFiMGMwNDI0YmViYmViZjBkMGMwOGVlN2VmOTI4YTc2NjgzY2QyZWM4MTcyZDZiMjlkNTcxMjQ4N2IxOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjMDhiOTllN2I5ZTg4MDEyODA5YTA1YzZlMTVkOTNhNDU0OTFmODYyYTljNmU2NzM5ZGE3YjkxNzAxMTQzNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bac39149871842a6bffb51a69b88364b",
+      "statement": "The footer card is rendered through dangerouslySetInnerHTML with its live texts in data-live-* attributes so React does not touch its contents while hydrating, and it is an inline script rather than an island because the guide pages and /metalogros sit just under the 150 KB script budget.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/site/SiteFooter.tsx#L65-L77",
+          "version": "repo-lines-v1:sha256:06239fdcaa6f61fd9a4707444f0494add9a5b7290530b5461926fe2b67d56586:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzYTNhNjdlMGZjMTkyZjNjN2E1NWJhZTg3YjNkY2I2ZTBmM2FlYzE5MmFhODMyYTgxOWFlYTEyNzlkOGExNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMDA2Mzk5NzZmYTc2MzFhNWRiZDI3ZTNlNGNjMjI3YmI0YzM3MWM3NTVlNjVlNzlkNDlkZDMwMGVkOGY0M2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxOTZmYjMwNGYzODQxY2EzZmNkOThkOGNhNTUwZDU5ODk0NzJlOTMzYzUxOGUyYWRlNDAwYjBlOWYwOWE4YzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzNTZkMjRjYWJjMmRlYzAyZWM0ZDQ5YWEzOWQ0NDlhY2VmM2Q3Zjk1YTFiZmU3NjNmN2FlMGY5NzMwZDRjMzgifQ"
+        },
+        {
+          "resource": "repo://src/components/site/footer-live.ts#L1-L37",
+          "version": "repo-lines-v1:sha256:b42cbd6bcd70b30ed5f324d61a0777b628329318fcbe640c6356c47237ff3222:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyYWJmMzkwN2QyN2ExMGNlNjEwMzdhOWNkMmY3Y2RmNGEyYjU2NzY5ZjdkMjQzZGQ5ZjBhMmRkYTEzZjllYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlYzJjNDA1YjZkZDZlMGQ3OTFmZjNjZDJjNzQyMjU2NDc0MmE3MGE1ZTEyZWNlY2FhZjY3MzFiNzQ2NWIzNDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_164d032f0cd8494e9186d94dad0361dc",
+      "statement": "On the home page the footer hides Torre's column, because the author section above already shows him.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/home/home.css#L2453-L2460",
+          "version": "repo-lines-v1:sha256:5e5db51524dd5e9f7e8774c3dc8d685e1755e7803137861d988d3d65de4feafe:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjI5NWVkOWNlYzgxZGFlNjY1ZjNmMjI2ODdhYjRhZmIzMzA2ODIwZDM0NDA4NmJmMzE1Nzc0Yjg0MDk1NzgyYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjU4Njg3ZTljNGU1MzYxOWU5YTU0NDZjYjk3MTU3M2MzM2FiYjcwNjM2N2Y5NWRhOTk3Mzg4MWM3NDAwNTFlNSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-21T11:00:22.980Z"
+    "at": "2026-12-22T11:00:25.915Z"
   }
 }

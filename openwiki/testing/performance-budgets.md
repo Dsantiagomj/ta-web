@@ -34,8 +34,12 @@ sources:
     resource: repo://src/components/dofus/DofusIndex.tsx
   - id: openwiki-source-abb20cd71cbe6f9faaed0ea7
     resource: repo://src/components/dofus/DofusIndexIsland.tsx
+  - id: openwiki-source-a1c982adfb7be602c1115639
+    resource: repo://src/components/game/overlay/OverlayPortal.tsx
   - id: openwiki-source-b2dcc3b69dbff1da922eb36e
     resource: repo://src/components/home/HeroSearch.tsx
+  - id: openwiki-source-edbfee0f40059a478c25ab03
+    resource: repo://src/components/site/footer-live.ts
   - id: openwiki-source-46dd74b36a0234facf9d5720
     resource: repo://src/components/site/HeaderIsland.tsx
   - id: openwiki-source-2527b990816180ac80987e20
@@ -54,10 +58,10 @@ sources:
     resource: repo://tests/unit/lighthouse-ci.test.ts
   - id: openwiki-source-bcfda738f2b44be0563b6b07
     resource: repo://tests/unit/site-search.test.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-22T11:00:25.915Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-22T11:00:25.915Z
 ---
 
 # Performance budgets (Lighthouse CI)
@@ -129,6 +133,8 @@ DESIGN.md names the mechanisms: server components, fonts through `next/font` wit
 - The size counts bytes transferred, response headers included, so a header on every script adds up. The security headers added on 2026-12-07 put only `X-Content-Type-Options: nosniff` on the `/_next/static` chunks, and the Report-Only Content-Security-Policy skips them, because each other header would add about 200 bytes to every script (see [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md)).
 - `/checklists` keeps the progress engine out of the page: its posters island (which shares the tilt code in `src/components/ui/tilt.ts` with the Dofus index) loads the engine and requests the poster models only when the browser already has saved checklist progress, so a first visit downloads neither. The first two posters load their scene and egg with priority, because on a phone one of them is the LCP image (see [Checklists index](../checklists/checklists-index.md)).
 - On a short page such as `/checklists` the footer's lazy portrait of Torre once became the phone LCP: a CSS `filter` (its drop shadow) made Chrome count the image as a box larger than the posters. The shadow is now a gradient behind the image, and `tests/e2e/checklists-index.spec.ts` checks the footer face is not the LCP on the Lighthouse phone (see [Site header, footer and search](../frontend/site-shell-and-search.md#footer)).
+- The footer is on every page, so its live card (2026-12-21) could not add an island: the guide pages and `/metalogros` were a few bytes under 150 KB, and both an island and an `import()` from the header pushed them over. The card is an inline ES5 script in the HTML (`footerLiveScript` in `src/components/site/footer-live.ts`) with no React and no extra script file, and it asks `/api/directo` only when the footer comes near the screen (see [Site header, footer and search](../frontend/site-shell-and-search.md)).
+- «Encima del juego» for guides and for checklists is one lazy chunk (`OverlayPortal`, exporting both entries) that the account button imports only for Premium: a second `import()` in `AccountButton` made its own chunk slower to load on every signed-in page (see [Compact mode and the in-game overlay](../frontend/compact-mode-and-overlay.md)).
 
 ## Tests
 

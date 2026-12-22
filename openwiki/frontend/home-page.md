@@ -8,6 +8,8 @@ sources:
     resource: repo://scripts/build-home-images.ts
   - id: openwiki-source-8b054a832ae70e24221792f3
     resource: repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx
+  - id: openwiki-source-424a702b86cb9da1fb58c6f9
+    resource: repo://src/app/(frontend)/api/directo/route.ts
   - id: openwiki-source-93873b18f46661549e12a3c0
     resource: repo://src/app/(frontend)/index-route.ts
   - id: openwiki-source-e662deaf5fc4b6bc8b7128a5
@@ -56,10 +58,10 @@ sources:
     resource: repo://tests/unit/home-sections.test.tsx
   - id: openwiki-source-a2796d58a6f59336ef40d234
     resource: repo://tests/unit/site-live.test.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-22T11:00:25.915Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-22T11:00:25.915Z
 ---
 
 # Home page
@@ -91,7 +93,7 @@ The bubble (`.ask-news` in `home.css`) is tinted with the accent, has a tail tow
 
 - **Counts.** `loadSiteCounts()` (`src/app/(frontend)/site-data.ts`) is the same cached read the header uses, so the two never disagree. `countSiteGuides` (`src/lib/site/counts.ts`) counts, as a visitor (`overrideAccess: false`), published quest guides and achievement pages that are published and in state `published`, the same ones the metalogros index links. The read is cached with the `guide-pages` tag and the guide pages' `revalidate` (`GUIDE_PAGES_REVALIDATE`, one day).
 - **Checklists.** `loadChecklistNav()` (`site-data.ts`) turns the cached checklists read (`loadChecklists`) into menu items with `checklistNavItems`, the same list the header menu and footer use (see [Checklist data](../checklists/checklist-data.md)).
-- **Live state.** `LiveStrip` and `Author` link Torre's Twitch and other channels from «Ajustes del sitio», each opening in a new tab with the screen reader note. Whether he is live comes from Torre's own Cloudflare Worker, which asks Twitch and answers `{"live":false,"channel":…}` with a 120-second cache (`TWITCH_LIVE_URL` in `src/lib/site/live.ts`). `fetchLiveState` asks it with a 2-second timeout and never throws: a network error, a non-2xx answer, broken JSON or a timeout count as not live, and only `live: true` counts as live, with the stream title when the worker sends a non-empty one. `loadLiveState` (`src/app/(frontend)/site-data.ts`) caches the answer with `unstable_cache` for 60 seconds, so a stream that starts shows within about three minutes. The `TWITCH_LIVE_URL` variable changes the worker's address and `off` never asks, which the E2E and Lighthouse servers set (see [Environment configuration](../architecture/configuration.md)). The page passes that cached read straight to `LiveStrip` and `Author`; there is no `?directo=1` simulation any more, because the stored page never reads the request.
+- **Live state.** `LiveStrip` and `Author` link Torre's Twitch and other channels from «Ajustes del sitio», each opening in a new tab with the screen reader note. Whether he is live comes from Torre's own Cloudflare Worker, which asks Twitch and answers `{"live":false,"channel":…}` with a 120-second cache (`TWITCH_LIVE_URL` in `src/lib/site/live.ts`). `fetchLiveState` asks it with a 2-second timeout and never throws: a network error, a non-2xx answer, broken JSON or a timeout count as not live, and only `live: true` counts as live, with the stream title when the worker sends a non-empty one. `loadLiveState` (`src/app/(frontend)/site-data.ts`) caches the answer with `unstable_cache` for 60 seconds, so a stream that starts shows within about three minutes. The `TWITCH_LIVE_URL` variable changes the worker's address and `off` never asks, which the E2E and Lighthouse servers set (see [Environment configuration](../architecture/configuration.md)). The page passes that cached read straight to `LiveStrip` and `Author`; there is no `?directo=1` simulation any more, because the stored page never reads the request. The same cached read also answers `GET /api/directo` (`src/app/(frontend)/api/directo/route.ts`, through `liveResponse`, with `Cache-Control: public` for the same 60 seconds), which the footer's Torre card asks from the browser on every other page, so the home page and the footer never disagree and the worker still gets at most one request a minute (see [Site header, footer and search](site-shell-and-search.md#footer)).
 
 ## Hero search
 

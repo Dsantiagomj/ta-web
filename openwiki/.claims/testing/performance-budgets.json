@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a03d52dbe9a62dd4014f55950b2e9de35db4d939a6eb9354590dfef0940b68bd",
+  "pageVersion": "sha256:06e2f0440bb84d975e2724b375ef55ec6233abb737f4dbb0f309532bf944ee8d",
   "claims": [
     {
       "id": "claim_685bcfe3a19741d7a516302d001cb6fe",
@@ -305,10 +305,34 @@
           "version": "repo-lines-v1:sha256:68bbfced5f4dc0a38e8b22878218967b90b74408f353873791185d34c6981abd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwOWUxNDQ5NGZlMGYzZWE1NjFhZDQ2MzRjOGM3NGQ0Y2FmNDg1MWNmMTUwNGVlMjhmYmFiN2U2NTIwNjgxNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwNjQ4Zjc3ZmQ1YTljNjNiM2NkZDBhZjQ5ZGFhMTI5OTIyMGI3NTQxZTg4Y2ExN2VmZTFhNmExMTRiOWZmMmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2ZTA5YzVlNmIyYzVlN2JlMDFlYWM1ZmU4MTQ4Y2Y1ZjdkMTgyYTc2NTVjYmU2M2JlNTczN2EwZWM5OTI2YjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_fea07c8f952c4c4c890c074a857962d6",
+      "statement": "The footer's live card is an inline script without React rather than an island or an import() from the header, because the guide pages and /metalogros sit a few bytes under the 150 KB script budget and those pushed them over.",
+      "evidence": [
+        {
+          "resource": "repo://lighthouserc.cjs#L89-L133",
+          "version": "repo-lines-v1:sha256:1f923c5ea615f3ed8239eb63ab7c8c2e27e6b78bc80c5c3b5d4cf4a8a57c94f4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjNjI2YjVlZmRmMGU0ODQ1NWYzYzgyMGMyNDY0N2JkYzk1YmIxY2Y5OTA5MDcwOTliYmRkNmY0MTc1ZmU4Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5NDE5MTE5Nzk5YTUwNDVmOWY5OTkxY2YxZjkxMGE0OGZjYmNlNDU4MmRlMDE3NmM4MzJhNjRhYmM3ZmYzNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4MDU3OTM4NDY2M2ZiMzZhZWNiMjYwNTE5M2YyYzMyNzJkMTcxNTUyNjcyY2UzYjQ1MDViMmQxZTAzOGM4ZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxMjI2ZjdmN2YxN2FhNzNjMzQzMGZiYjVjNDgyOTQwMzFiMGRiMzliZjAzZDhmOTEwYjE2NzU2ZGZiMjhiNzIifQ"
+        },
+        {
+          "resource": "repo://src/components/site/footer-live.ts#L1-L9",
+          "version": "repo-lines-v1:sha256:8b3e373da8538298eccab47df5f6f86d54ec49c55fac9f7118a52749a5f28324:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTJhYmYzOTA3ZDI3YTEwY2U2MTAzN2E5Y2QyZjdjZGY0YTJiNTY3NjlmN2QyNDNkZDlmMGEyZGRhMTNmOWVhMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjVkZTZlNjZmMmMzYzI4NWRmNjRkNTcxMDEyYjEyOWRkZTBhNTBlNDM0YzA5OGNmYWNhMjI0MGY4ODQ4OWQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDMwMGMxZDM1ZTQ5ZjdlZDdjM2U2Y2I2ZjIzMGQyNDY4MzRmYjIzMDQzODAxOTlhNTViMzhjNjJiZThjMDZjZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_cfae902325ef49d0810c1df7a9b3805f",
+      "statement": "The guide and checklist overlays share one lazy OverlayPortal chunk because a second import() in AccountButton slowed the loading of its own chunk on every signed-in page.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/overlay/OverlayPortal.tsx#L1-L21",
+          "version": "repo-lines-v1:sha256:0ec81c1eb5f4464455b56e81a89e661b92963e746828202cd65416e24549a760:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-18T11:00:27.605Z"
+    "at": "2026-12-22T11:00:25.915Z"
   }
 }
