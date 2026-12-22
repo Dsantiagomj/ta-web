@@ -169,7 +169,7 @@ describe('/api/auth y el tamaño del cuerpo', () => {
     expect(seen).toEqual([{ method: 'POST', body, ip: '198.51.100.9' }])
   })
 
-  it('un Content-Length de más de 8 KB responde 413 sin caché y sin llegar a Better Auth', async () => {
+  it('un cuerpo de más de 8 KB responde 413 sin caché y sin llegar a Better Auth', async () => {
     const seen = capture()
     const { POST } = await import('@/app/(frontend)/api/auth/[...all]/route')
 
@@ -208,6 +208,41 @@ describe('/api/auth y el tamaño del cuerpo', () => {
 
     expect(response.status).toBe(200)
     expect(seen[0]?.body).toHaveLength(8 * 1024)
+  })
+
+  it('un POST sin cuerpo (cerrar sesión) llega sin cuerpo ni Content-Type nuevo', async () => {
+    const seen: { body: ReadableStream | null; type: string | null }[] = []
+    getMemberAuth.mockResolvedValue({
+      handler: (incoming: Request) => {
+        seen.push({ body: incoming.body, type: incoming.headers.get('content-type') })
+        return Promise.resolve(new Response('{}'))
+      },
+    })
+    const { POST } = await import('@/app/(frontend)/api/auth/[...all]/route')
+
+    const response = await POST(
+      new Request('http://localhost:3000/api/auth/sign-out', { method: 'POST' }),
+    )
+
+    expect(response.status).toBe(200)
+    expect(seen).toEqual([{ body: null, type: null }])
+  })
+
+  it('si leer el cuerpo falla (el cliente corta), 500 sin caché y aviso a Sentry', async () => {
+    const seen = capture()
+    const { POST } = await import('@/app/(frontend)/api/auth/[...all]/route')
+    const broken = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.error(new Error('conexión cortada'))
+      },
+    })
+
+    const response = await POST(post(broken))
+
+    expect(response.status).toBe(500)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    expect(captureException).toHaveBeenCalled()
+    expect(seen).toEqual([])
   })
 
   it('un GET no lee cuerpo: sigue igual', async () => {
