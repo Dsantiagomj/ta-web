@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent } from 'react'
 
 import { entrarHref } from '@/lib/members/client/next-path'
 
+import { CodeField, useAccountCode } from './AccountCode'
 import { Dialog } from './Dialog'
 import { privacidadStrings, type RemoveErrorCode } from './strings'
 
@@ -20,30 +21,27 @@ export function errorCodeFor(status: number, body: unknown): RemoveErrorCode {
   return 'generic'
 }
 
-const needsSignIn = (code: RemoveErrorCode) => code === 'reauth_required' || code === 'signed_out'
-
 /**
- * «Eliminar la cuenta». El diálogo pide el correo escrito y, si la cuenta tiene contraseña, la
- * contraseña; sin ella (solo Google o Discord) el servidor pide una sesión de hace menos de diez
- * minutos y aquí se ofrece volver a entrar. Al borrarse, se limpia el progreso de este
- * navegador sin enviarlo (la cuenta ya no existe) y se vuelve al inicio.
+ * «Eliminar la cuenta». El diálogo pide el correo escrito y el código que llega a ese correo
+ * (SA-03), con contraseña o sin ella. Al borrarse, se limpia el progreso de este navegador sin
+ * enviarlo (la cuenta ya no existe) y se vuelve al inicio.
  */
-export function DeleteAccount({ email, hasPassword }: { email: string; hasPassword: boolean }) {
+export function DeleteAccount({ email }: { email: string }) {
   const id = useId()
+  const code = useAccountCode('delete')
   const [open, setOpen] = useState(false)
   const [typed, setTyped] = useState('')
-  const [password, setPassword] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<RemoveErrorCode | null>(null)
 
   const emailMatches = typed.trim().toLowerCase() === email.trim().toLowerCase()
-  const ready = emailMatches && (!hasPassword || password.length > 0)
+  const ready = emailMatches && code.ready
 
   function close() {
     if (pending) return
     setOpen(false)
     setTyped('')
-    setPassword('')
+    code.reset()
     setError(null)
   }
 
@@ -58,7 +56,7 @@ export function DeleteAccount({ email, hasPassword }: { email: string; hasPasswo
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email: typed, ...(hasPassword ? { password } : {}) }),
+        body: JSON.stringify({ email: typed, ...code.body() }),
       })
     } catch {
       setPending(false)
@@ -73,9 +71,11 @@ export function DeleteAccount({ email, hasPassword }: { email: string; hasPasswo
       window.location.replace('/')
       return
     }
-    setPassword('')
+    const failure = errorCodeFor(response.status, await response.json().catch(() => null))
+    // Un código equivocado se borra para escribirlo otra vez; con otro error sigue valiendo.
+    if (failure === 'code_invalid') code.clearCode()
     setPending(false)
-    setError(errorCodeFor(response.status, await response.json().catch(() => null)))
+    setError(failure)
   }
 
   return (
@@ -125,30 +125,18 @@ export function DeleteAccount({ email, hasPassword }: { email: string; hasPasswo
               disabled={pending}
             />
           </div>
-          {hasPassword ? (
-            <div className="mb-field">
-              <label className="mb-label" htmlFor={`${id}-pass`}>
-                {s.passwordLabel}
-              </label>
-              <input
-                className="mb-input"
-                id={`${id}-pass`}
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                disabled={pending}
-                aria-invalid={error === 'wrong_password' ? true : undefined}
-                aria-describedby={error ? `${id}-err` : undefined}
-              />
-            </div>
-          ) : (
-            <p className="mb-note">{s.freshNote}</p>
-          )}
+          <CodeField
+            id={id}
+            email={email}
+            code={code}
+            disabled={pending}
+            invalid={error === 'code_invalid'}
+            describedBy={error ? `${id}-err` : undefined}
+          />
           {error && (
             <p className="mb-field__error" id={`${id}-err`} role="alert">
               {s.errors[error]}{' '}
-              {needsSignIn(error) && (
+              {error === 'signed_out' && (
                 <a className="mb-link" href={entrarHref('/cuenta/privacidad')}>
                   {s.signInAgain}
                 </a>

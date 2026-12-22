@@ -288,22 +288,6 @@ export async function exportAccountData(
   }
 }
 
-/** El hash de la contraseña del miembro, o `null` si no tiene cuenta de correo y contraseña. */
-export async function passwordHashOf(db: Drizzle, memberId: string): Promise<string | null> {
-  const [account] = await db
-    .select({ password: memberAccount.password })
-    .from(memberAccount)
-    .where(
-      and(eq(memberAccount.userId, memberId), eq(memberAccount.providerId, CREDENTIAL_PROVIDER)),
-    )
-  return account?.password ?? null
-}
-
-/** Si el miembro entra con correo y contraseña (y por tanto se le pide la contraseña al borrar). */
-export async function hasPassword(db: Drizzle, memberId: string): Promise<boolean> {
-  return (await passwordHashOf(db, memberId)) !== null
-}
-
 /** Una sesión abierta, con solo lo que se enseña en /cuenta/privacidad: nunca su token. */
 export type OpenSession = {
   id: string

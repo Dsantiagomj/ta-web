@@ -59,7 +59,14 @@ export function verifyWebhookSignature({
 }
 
 const SAFE_WORD = /^[A-Za-z0-9_.-]{1,40}$/
-const KINDS = new Set(['verification', 'reset', 'change-email', 'change-email-confirm'])
+const KINDS = new Set([
+  'verification',
+  'reset',
+  'change-email',
+  'change-email-confirm',
+  'export-code',
+  'delete-code',
+])
 
 function safeWord(value: unknown): string | undefined {
   return typeof value === 'string' && SAFE_WORD.test(value) ? value : undefined

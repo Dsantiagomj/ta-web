@@ -1,9 +1,9 @@
 import type { MemberEmailTransport } from './email'
-import { renderMemberEmail } from './email-templates'
+import { renderCodeEmail, renderMemberEmail } from './email-templates'
 
 // El transporte de Resend para los correos de miembros (AUTH-8): un POST a su API con `fetch`,
 // sin SDK ni dependencias nuevas. Los errores dicen solo el estado: ni el correo del miembro,
-// ni el enlace (es una credencial), ni la clave salen de aquí.
+// ni el enlace o el código (son credenciales), ni la clave salen de aquí.
 
 const RESEND_EMAILS_URL = 'https://api.resend.com/emails'
 const TIMEOUT_MS = 10_000
@@ -19,8 +19,12 @@ export function resendTransport({
   from,
   fetch = globalThis.fetch,
 }: ResendOptions): MemberEmailTransport {
-  return async ({ to, kind, url, newEmail }) => {
-    const email = renderMemberEmail(kind, url, { newEmail })
+  return async (message) => {
+    const { to, kind } = message
+    const email =
+      'code' in message
+        ? renderCodeEmail(message.kind, message.code)
+        : renderMemberEmail(message.kind, message.url, { newEmail: message.newEmail })
     let response: Response
     try {
       response = await fetch(RESEND_EMAILS_URL, {

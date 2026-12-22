@@ -3,11 +3,14 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { onlyDigits } from '@/components/members/privacidad/AccountCode'
 import { DeleteAccount, errorCodeFor } from '@/components/members/privacidad/DeleteAccount'
+import { ExportCard } from '@/components/members/privacidad/ExportCard'
 import { SessionsCard, type SessionRow } from '@/components/members/privacidad/SessionsCard'
 import { privacidadStrings } from '@/components/members/privacidad/strings'
 
-// PROG-7 al cerrar sesión en todos; clearLocalProgress al borrar la cuenta (AUTH-11).
+// PROG-7 al cerrar sesión en todos; clearLocalProgress al borrar la cuenta (AUTH-11); el código
+// del correo antes de exportar o borrar (SA-03).
 const beforeSignOut = vi.hoisted(() => vi.fn())
 const clearLocalProgress = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/progress-sync/signout', () => ({ beforeSignOut, clearLocalProgress }))
@@ -45,6 +48,24 @@ function stubFetch(status: number, body: unknown) {
   return fetchMock
 }
 
+const CHALLENGE = 'c'.repeat(32)
+
+/**
+ * `fetch` falso de las acciones con código: /api/cuenta/codigo contesta con el testigo (o con
+ * `codeStatus`), y la acción con `status` y `body`.
+ */
+function stubCodeFetch(status: number, body: unknown, codeStatus = 200) {
+  const fetchMock = vi.fn(async (url: string, _init?: RequestInit) =>
+    url === '/api/cuenta/codigo'
+      ? Response.json(codeStatus === 200 ? { challenge: CHALLENGE } : {}, { status: codeStatus })
+      : Response.json(body ?? {}, { status }),
+  )
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
+const codeInput = () => host.querySelector<HTMLInputElement>('input[autocomplete="one-time-code"]')
+
 beforeEach(() => {
   document.body.innerHTML = ''
   replace.mockReset()
@@ -60,6 +81,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root?.unmount())
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 const sessions: SessionRow[] = [
@@ -150,36 +172,47 @@ describe('SessionsCard', () => {
 })
 
 describe('DeleteAccount', () => {
-  async function openDialog(hasPassword: boolean) {
-    await mount(<DeleteAccount email={EMAIL} hasPassword={hasPassword} />)
+  async function openDialog() {
+    await mount(<DeleteAccount email={EMAIL} />)
     await click(byText('Eliminar mi cuenta…'))
   }
+  async function withCode(code = '123456') {
+    await click(byText(privacidadStrings.code.send))
+    await type(codeInput()!, code)
+  }
   const emailInput = () => host.querySelector<HTMLInputElement>('input[type="email"]')!
-  const passwordInput = () => host.querySelector<HTMLInputElement>('input[type="password"]')
   const submit = () => byText('Eliminar para siempre') as HTMLButtonElement
 
-  it('el botón de eliminar queda apagado hasta escribir el correo (y la contraseña, si hay)', async () => {
-    await openDialog(true)
+  it('no pide contraseña: pide el código del correo, y solo al pulsar el botón', async () => {
+    const fetchMock = stubCodeFetch(200, {})
+    await openDialog()
+    expect(host.querySelector('input[type="password"]')).toBeNull()
+    expect(codeInput()).toBeNull()
+    expect(host.textContent).toContain(privacidadStrings.code.ask(EMAIL))
+    expect(fetchMock).not.toHaveBeenCalled()
+    await click(byText(privacidadStrings.code.send))
+    const [url, init] = fetchMock.mock.calls[0]!
+    expect(url).toBe('/api/cuenta/codigo')
+    expect(JSON.parse(String(init?.body))).toEqual({ action: 'delete' })
+    expect(codeInput()).not.toBeNull()
+    expect(host.textContent).toContain(privacidadStrings.code.sentTo(EMAIL))
+  })
+
+  it('el botón de eliminar queda apagado hasta escribir el correo y las seis cifras', async () => {
+    stubCodeFetch(200, {})
+    await openDialog()
     expect(submit().disabled).toBe(true)
     await type(emailInput(), 'otro@ejemplo.test')
-    await type(passwordInput()!, 'clave-larga-123')
+    await withCode()
     expect(submit().disabled).toBe(true)
     await type(emailInput(), ` ${EMAIL.toUpperCase()} `)
     expect(submit().disabled).toBe(false)
-    await type(passwordInput()!, '')
+    await type(codeInput()!, '12345')
     expect(submit().disabled).toBe(true)
   })
 
-  it('sin contraseña (Google o Discord) no pide contraseña y avisa de la sesión reciente', async () => {
-    await openDialog(false)
-    expect(passwordInput()).toBeNull()
-    expect(host.textContent).toContain(privacidadStrings.remove.freshNote)
-    await type(emailInput(), EMAIL)
-    expect(submit().disabled).toBe(false)
-  })
-
   it('el diálogo está rotulado, dice qué se borra y que no se deshace', async () => {
-    await openDialog(true)
+    await openDialog()
     const dialog = host.querySelector('dialog')!
     expect(host.querySelector(`#${dialog.getAttribute('aria-labelledby')}`)?.textContent).toBe(
       privacidadStrings.remove.dialogTitle,
@@ -191,64 +224,139 @@ describe('DeleteAccount', () => {
     )
   })
 
-  it('al borrarse, limpia el progreso del navegador sin enviarlo y va al inicio', async () => {
-    const fetchMock = stubFetch(200, { deleted: true })
-    await openDialog(true)
+  it('al borrarse, manda correo, código y testigo, limpia el progreso sin enviarlo y va al inicio', async () => {
+    const fetchMock = stubCodeFetch(200, { deleted: true })
+    await openDialog()
     await type(emailInput(), EMAIL)
-    await type(passwordInput()!, 'clave-larga-123')
+    await withCode('042917')
     await click(submit())
-    const [url, init] = fetchMock.mock.calls[0]!
+    const [url, init] = fetchMock.mock.calls[1]!
     expect(url).toBe('/api/cuenta/borrar')
-    expect(JSON.parse(String(init?.body))).toEqual({ email: EMAIL, password: 'clave-larga-123' })
+    expect(JSON.parse(String(init?.body))).toEqual({
+      email: EMAIL,
+      code: '042917',
+      challenge: CHALLENGE,
+    })
     expect(beforeSignOut).not.toHaveBeenCalled()
     expect(clearLocalProgress).toHaveBeenCalledTimes(1)
     expect(replace).toHaveBeenCalledWith('/')
   })
 
-  it('con contraseña mala muestra el error, vacía el campo y no limpia nada', async () => {
-    stubFetch(403, { error: 'wrong_password' })
-    await openDialog(true)
+  it('con el código malo muestra el error, vacía el campo y no limpia nada', async () => {
+    stubCodeFetch(403, { error: 'code_invalid' })
+    await openDialog()
     await type(emailInput(), EMAIL)
-    await type(passwordInput()!, 'clave-equivocada')
+    await withCode()
     await click(submit())
     expect(host.querySelector('[role="alert"]')?.textContent).toContain(
-      privacidadStrings.remove.errors.wrong_password,
+      privacidadStrings.remove.errors.code_invalid,
     )
-    expect(passwordInput()!.value).toBe('')
-    expect(passwordInput()!.getAttribute('aria-invalid')).toBe('true')
+    expect(codeInput()!.value).toBe('')
+    expect(codeInput()!.getAttribute('aria-invalid')).toBe('true')
     expect(clearLocalProgress).not.toHaveBeenCalled()
     expect(replace).not.toHaveBeenCalled()
   })
 
-  it('con la sesión vieja ofrece entrar otra vez, volviendo a Privacidad', async () => {
-    stubFetch(403, { error: 'reauth_required' })
-    await openDialog(false)
+  it('con el correo mal escrito conserva el código', async () => {
+    stubCodeFetch(400, { error: 'email_mismatch' })
+    await openDialog()
     await type(emailInput(), EMAIL)
+    await withCode('555555')
+    await click(submit())
+    expect(codeInput()!.value).toBe('555555')
+  })
+
+  it('sin sesión ofrece entrar otra vez, volviendo a Privacidad', async () => {
+    stubCodeFetch(401, null)
+    await openDialog()
+    await type(emailInput(), EMAIL)
+    await withCode()
     await click(submit())
     const link = host.querySelector<HTMLAnchorElement>('[role="alert"] a')
     expect(link?.getAttribute('href')).toBe('/entrar?next=%2Fcuenta%2Fprivacidad')
   })
 
+  it('si no se puede mandar el código, lo dice y no muestra el campo', async () => {
+    stubCodeFetch(200, {}, 429)
+    await openDialog()
+    await click(byText(privacidadStrings.code.send))
+    expect(codeInput()).toBeNull()
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe(
+      privacidadStrings.code.rateLimited,
+    )
+  })
+
   it('mientras se borra, el botón dice «Eliminando…» y está ocupado', async () => {
+    stubCodeFetch(200, {})
+    await openDialog()
+    await type(emailInput(), EMAIL)
+    await withCode()
     let finish: (response: Response) => void = () => {}
     vi.stubGlobal(
       'fetch',
       vi.fn(() => new Promise<Response>((resolve) => (finish = resolve))),
     )
-    await openDialog(false)
-    await type(emailInput(), EMAIL)
     await click(submit())
     const busy = byText(privacidadStrings.remove.pending) as HTMLButtonElement
     expect(busy.getAttribute('aria-busy')).toBe('true')
     expect(busy.disabled).toBe(true)
-    await act(async () => finish(Response.json({ error: 'wrong_password' }, { status: 403 })))
+    await act(async () => finish(Response.json({ error: 'code_invalid' }, { status: 403 })))
+  })
+})
+
+describe('ExportCard', () => {
+  const download = () => byText(privacidadStrings.data.download) as HTMLButtonElement | undefined
+
+  it('pide primero el código; la descarga sale con el código y el testigo', async () => {
+    const fetchMock = stubCodeFetch(200, { version: 4 })
+    const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x')
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    await mount(<ExportCard email={EMAIL} />)
+    expect(download()).toBeUndefined()
+    await click(byText(privacidadStrings.code.send))
+    expect(JSON.parse(String(fetchMock.mock.calls[0]![1]?.body))).toEqual({ action: 'export' })
+    expect(download()!.disabled).toBe(true)
+    await type(codeInput()!, '7 7 7 1 2 3')
+    expect(codeInput()!.value).toBe('777123')
+    await click(download())
+    const [url, init] = fetchMock.mock.calls[1]!
+    expect(url).toBe('/api/cuenta/exportar')
+    expect(init?.method).toBe('POST')
+    expect(JSON.parse(String(init?.body))).toEqual({ code: '777123', challenge: CHALLENGE })
+    expect(createObjectURL).toHaveBeenCalledTimes(1)
+    expect(host.textContent).toContain(privacidadStrings.data.done)
+    // El código se gastó: la próxima descarga pide otro.
+    expect(codeInput()).toBeNull()
+  })
+
+  it('con el código malo lo dice y vacía el campo', async () => {
+    stubCodeFetch(403, { error: 'code_invalid' })
+    await mount(<ExportCard email={EMAIL} />)
+    await click(byText(privacidadStrings.code.send))
+    await type(codeInput()!, '123456')
+    await click(download())
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe(
+      privacidadStrings.data.codeInvalid,
+    )
+    expect(codeInput()!.value).toBe('')
+  })
+})
+
+describe('onlyDigits', () => {
+  it.each([
+    ['123456', '123456'],
+    [' 12 34 56 ', '123456'],
+    ['12-34-56-78', '123456'],
+    ['abc', ''],
+  ])('%j da %j', (input, expected) => {
+    expect(onlyDigits(input)).toBe(expected)
   })
 })
 
 describe('errorCodeFor', () => {
   it.each([
     [400, { error: 'email_mismatch' }, 'email_mismatch'],
-    [403, { error: 'reauth_required' }, 'reauth_required'],
+    [403, { error: 'code_invalid' }, 'code_invalid'],
     [429, { error: 'rate_limited' }, 'rate_limited'],
     [429, null, 'rate_limited'],
     [401, null, 'signed_out'],

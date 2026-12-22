@@ -2,12 +2,12 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
-import { newClient, signIn } from './fixtures/cuentas-api'
+import { codeFor, newClient, signIn } from './fixtures/cuentas-api'
 import { openDeleteDialog, privacidadUrl, signedInMember } from './fixtures/cuentas-privacidad'
 
-// AUTH-11 (S1, S3): /cuenta/privacidad contra el servidor de producción de las pruebas de
-// cuentas: la lista de sesiones, la descarga de los datos y la eliminación de la cuenta, con
-// un miembro de verdad y un navegador.
+// AUTH-11 (S1, S3) y SA-03: /cuenta/privacidad contra el servidor de producción de las pruebas
+// de cuentas: la lista de sesiones, la descarga de los datos y la eliminación de la cuenta (las
+// dos con el código del correo), con un miembro de verdad y un navegador.
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 test('sin sesión, /cuenta/privacidad lleva a /entrar con el destino de vuelta', async ({
@@ -65,8 +65,11 @@ test('«Descargar mis datos» baja un JSON con los datos del miembro y ningún s
   const { email } = await signedInMember(playwright, context)
   await page.goto(privacidadUrl)
 
+  const card = page.getByRole('region', { name: 'Tus datos' })
+  await card.getByRole('button', { name: 'Enviarme el código' }).click()
+  await card.getByLabel('Código del correo').fill(await codeFor(email, 'export-code'))
   const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Descargar mis datos' }).click()
+  await card.getByRole('button', { name: 'Descargar mis datos' }).click()
   const file = await download
   expect(file.suggestedFilename()).toMatch(/^torrente-arcano-mis-datos-\d{4}-\d{2}-\d{2}\.json$/)
 
@@ -84,7 +87,7 @@ test('«Descargar mis datos» baja un JSON con los datos del miembro y ningún s
   await expect(page.getByText('Archivo descargado.')).toBeVisible()
 })
 
-test('eliminar la cuenta con la contraseña la borra, cierra la sesión y no deja volver a entrar', async ({
+test('eliminar la cuenta con el código del correo la borra, cierra la sesión y no deja volver a entrar', async ({
   context,
   page,
   playwright,
@@ -95,12 +98,16 @@ test('eliminar la cuenta con la contraseña la borra, cierra la sesión y no dej
   const confirm = dialog.getByRole('button', { name: 'Eliminar para siempre' })
 
   await expect(confirm).toBeDisabled()
+  await expect(dialog.getByLabel('Tu contraseña')).toHaveCount(0)
   await dialog.getByLabel(`Escribe ${email} para confirmar`).fill(email)
-  await dialog.getByLabel('Tu contraseña').fill('no-es-la-clave-123')
+  await dialog.getByRole('button', { name: 'Enviarme el código' }).click()
+  const code = await codeFor(email, 'delete-code')
+  const wrong = String((Number(code) + 1) % 1_000_000).padStart(6, '0')
+  await dialog.getByLabel('Código del correo').fill(wrong)
   await confirm.click()
-  await expect(dialog.getByRole('alert')).toContainText('La contraseña no es correcta.')
+  await expect(dialog.getByRole('alert')).toContainText('El código no es correcto o ya caducó.')
 
-  await dialog.getByLabel('Tu contraseña').fill(password)
+  await dialog.getByLabel('Código del correo').fill(code)
   await confirm.click()
   await expect(page).toHaveURL(/\/$/)
 

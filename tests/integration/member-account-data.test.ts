@@ -4,7 +4,8 @@ import { eq, inArray, sql } from '@payloadcms/db-postgres/drizzle'
 import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { REAUTH_WINDOW_MS, handleDeletePost, handleExportGet } from '@/lib/members/account-http'
+import { ACCOUNT_CODE_TTL_MS } from '@/lib/members/account-code'
+import { handleCodePost, handleDeletePost, handleExportPost } from '@/lib/members/account-http'
 import {
   member,
   memberAccount,
@@ -37,11 +38,12 @@ import { ensureDefaultProfile } from '@/lib/members/profiles'
 
 import { startPayload } from './payload'
 
-// AUTH-11. La exportación y el borrado de la cuenta contra los manejadores de verdad y un
-// Postgres de verdad. Cada prueba crea sus miembros y los deja limpios.
+// AUTH-11 y SA-03. La exportación y el borrado de la cuenta, y el código del correo que piden,
+// contra los manejadores de verdad y un Postgres de verdad. Cada prueba crea sus miembros y los deja limpios.
 let payload: Payload
 let auth: HarnessAuth
 let network: ReturnType<typeof fakeNetwork>
+let mail: ReturnType<typeof recordEmails>
 const created: string[] = []
 const previousFlag = process.env.MEMBERS_ENABLED
 
@@ -188,30 +190,72 @@ type ExportedData = {
 /** Bytes cualesquiera: la exportación los devuelve tal cual, sin mirar si son una imagen. */
 const AVATAR_BYTES = Buffer.from('imagen-de-cuenta-de-prueba')
 
+const CODE_URL = `${ORIGIN}/api/cuenta/codigo`
 const EXPORT_URL = `${ORIGIN}/api/cuenta/exportar`
 const DELETE_URL = `${ORIGIN}/api/cuenta/borrar`
 
-function exportRequest(headers: Headers | undefined) {
-  return handleExportGet(new Request(EXPORT_URL, { headers }), deps())
-}
+type Handler = typeof handleCodePost
+type Extra = { origin?: string | null; now?: () => number }
 
-function deleteRequest(
+/** Un POST JSON a un manejador, con el Origin del sitio salvo que `extra` diga otro. */
+function post(
+  handler: Handler,
+  url: string,
   headers: Headers | undefined,
   body: unknown,
-  extra: { origin?: string | null; now?: () => number } = {},
+  extra: Extra = {},
 ) {
   const out = new Headers(headers)
   out.set('content-type', 'application/json')
   const origin = extra.origin === undefined ? ORIGIN : extra.origin
   if (origin) out.set('origin', origin)
-  return handleDeletePost(
-    new Request(DELETE_URL, {
-      method: 'POST',
-      headers: out,
-      body: JSON.stringify(body),
-    }),
-    { ...deps(), now: extra.now },
-  )
+  return handler(new Request(url, { method: 'POST', headers: out, body: JSON.stringify(body) }), {
+    ...deps(),
+    now: extra.now,
+  })
+}
+
+const codeRequest = (headers: Headers | undefined, body: unknown, extra?: Extra) =>
+  post(handleCodePost, CODE_URL, headers, body, extra)
+const exportRequest = (headers: Headers | undefined, body: unknown, extra?: Extra) =>
+  post(handleExportPost, EXPORT_URL, headers, body, extra)
+const deleteRequest = (headers: Headers | undefined, body: unknown, extra?: Extra) =>
+  post(handleDeletePost, DELETE_URL, headers, body, extra)
+
+type Code = { code: string; challenge: string }
+
+/** Pide un código para la acción y lo saca del correo, como haría el miembro. */
+async function askCode(m: { email: string; headers: Headers }, action: 'export' | 'delete') {
+  const response = await codeRequest(m.headers, { action })
+  expect(response.status).toBe(200)
+  const { challenge } = (await response.json()) as { challenge: string }
+  const sent = mail.to(m.email, `${action}-code`).at(-1)
+  expect(sent).toBeDefined()
+  return { code: sent!.code, challenge } satisfies Code
+}
+
+/** Un código de seis cifras que no es `code`. */
+const otherThan = (code: string) => String((Number(code) + 1) % 1_000_000).padStart(6, '0')
+
+async function exportWithCode(m: Seeded) {
+  return exportRequest(m.headers, await askCode(m, 'export'))
+}
+
+async function deleteWithCode(m: { email: string; headers: Headers }) {
+  return deleteRequest(m.headers, { email: m.email, ...(await askCode(m, 'delete')) })
+}
+
+/** Lo que queda de los códigos de este miembro: filas de verificación y contadores. */
+async function codeLeftovers(memberId: string) {
+  const rows = await db()
+    .select({ id: memberVerification.id })
+    .from(memberVerification)
+    .where(sql`${memberVerification.identifier} like ${`account-code:%:${memberId}`}`)
+  const limits = await db()
+    .select({ key: memberRateLimit.key })
+    .from(memberRateLimit)
+    .where(sql`${memberRateLimit.key} like ${`account-code-%:${memberId}`}`)
+  return { rows: rows.length, limits: limits.length }
 }
 
 beforeAll(async () => {
@@ -221,8 +265,10 @@ beforeAll(async () => {
 beforeEach(() => {
   process.env.MEMBERS_ENABLED = '1'
   network = fakeNetwork()
+  mail = recordEmails()
 })
 afterEach(() => {
+  mail.stop()
   network.restore()
   if (previousFlag === undefined) delete process.env.MEMBERS_ENABLED
   else process.env.MEMBERS_ENABLED = previousFlag
@@ -234,21 +280,155 @@ afterAll(async () => {
     await db()
       .delete(memberRateLimit)
       .where(sql`${memberRateLimit.key} like ${`%:${id}`}`)
+    await db()
+      .delete(memberVerification)
+      .where(sql`${memberVerification.identifier} like ${`account-code:%:${id}`}`)
   }
 })
 
-describe('GET /api/cuenta/exportar', () => {
-  it('responde 404 con las cuentas apagadas y 401 sin sesión', async () => {
-    const m = await seedMember('exp-off')
+describe('POST /api/cuenta/codigo', () => {
+  it('responde 404 apagadas, 403 sin Origin (o con otro) y 401 sin sesión', async () => {
+    const m = await seedMember('code-guards')
     delete process.env.MEMBERS_ENABLED
-    expect((await exportRequest(m.headers)).status).toBe(404)
+    expect((await codeRequest(m.headers, { action: 'export' })).status).toBe(404)
     process.env.MEMBERS_ENABLED = '1'
-    expect((await exportRequest(undefined)).status).toBe(401)
+    expect((await codeRequest(m.headers, { action: 'export' }, { origin: null })).status).toBe(403)
+    expect(
+      (await codeRequest(m.headers, { action: 'export' }, { origin: 'https://otro.example' }))
+        .status,
+    ).toBe(403)
+    expect((await codeRequest(undefined, { action: 'export' })).status).toBe(401)
+    expect(mail.messages).toEqual([])
+  })
+
+  it('rechaza una acción desconocida sin mandar correo', async () => {
+    const m = await seedMember('code-action')
+    const response = await codeRequest(m.headers, { action: 'otra' })
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ error: 'invalid_body' })
+    expect(mail.messages).toEqual([])
+  })
+
+  it('manda seis cifras al correo de la cuenta; la respuesta y la base no llevan el código', async () => {
+    const m = await seedMember('code-send')
+    const response = await codeRequest(m.headers, { action: 'delete' })
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    const text = await response.text()
+    const [sent] = mail.to(m.email, 'delete-code')
+    expect(mail.messages).toHaveLength(1)
+    expect(sent!.code).toMatch(/^\d{6}$/)
+    expect(text).not.toContain(sent!.code)
+    expect(JSON.parse(text)).toEqual({ challenge: expect.stringMatching(/^[\w-]{32}$/) })
+
+    const rows = await db()
+      .select()
+      .from(memberVerification)
+      .where(eq(memberVerification.identifier, `account-code:delete:${m.id}`))
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.value).not.toContain(sent!.code)
+    expect(rows[0]!.value).not.toContain(JSON.parse(text).challenge)
+  })
+
+  it('limita los correos por miembro', async () => {
+    const m = await seedMember('code-rate')
+    for (let i = 0; i < 3; i++) {
+      expect((await codeRequest(m.headers, { action: 'export' })).status).toBe(200)
+    }
+    const limited = await codeRequest(m.headers, { action: 'export' })
+    expect(limited.status).toBe(429)
+    expect(limited.headers.get('retry-after')).toBeTruthy()
+    expect(mail.messages).toHaveLength(3)
+  })
+})
+
+describe('POST /api/cuenta/exportar', () => {
+  it('responde 404 apagadas, 403 sin Origin (o con otro) y 401 sin sesión', async () => {
+    const m = await seedMember('exp-off')
+    const code = await askCode(m, 'export')
+    delete process.env.MEMBERS_ENABLED
+    expect((await exportRequest(m.headers, code)).status).toBe(404)
+    process.env.MEMBERS_ENABLED = '1'
+    expect((await exportRequest(m.headers, code, { origin: null })).status).toBe(403)
+    expect((await exportRequest(m.headers, code, { origin: 'https://otro.example' })).status).toBe(
+      403,
+    )
+    expect((await exportRequest(undefined, code)).status).toBe(401)
+  })
+
+  it('la sesión sola no basta: sin código 400, con uno equivocado 403', async () => {
+    const m = await seedMember('exp-nocode')
+    const missing = await exportRequest(m.headers, {})
+    expect(missing.status).toBe(400)
+    expect(await missing.json()).toEqual({ error: 'invalid_body' })
+
+    const { code, challenge } = await askCode(m, 'export')
+    const wrong = await exportRequest(m.headers, { code: otherThan(code), challenge })
+    expect(wrong.status).toBe(403)
+    expect(await wrong.json()).toEqual({ error: 'code_invalid' })
+    // Un intento equivocado no gasta el código bueno.
+    expect((await exportRequest(m.headers, { code, challenge })).status).toBe(200)
+  })
+
+  it('el código vale una vez', async () => {
+    const m = await seedMember('exp-once')
+    const code = await askCode(m, 'export')
+    expect((await exportRequest(m.headers, code)).status).toBe(200)
+    expect((await exportRequest(m.headers, code)).status).toBe(403)
+  })
+
+  it('el código vale solo con su testigo y solo para exportar', async () => {
+    const m = await seedMember('exp-bound')
+    const code = await askCode(m, 'export')
+    expect((await exportRequest(m.headers, { ...code, challenge: 'A'.repeat(32) })).status).toBe(
+      403,
+    )
+    const forDelete = await askCode(m, 'delete')
+    expect((await exportRequest(m.headers, forDelete)).status).toBe(403)
+    expect((await exportRequest(m.headers, code)).status).toBe(200)
+  })
+
+  it('el código caduca a los diez minutos', async () => {
+    const m = await seedMember('exp-late')
+    const code = await askCode(m, 'export')
+    const late = () => Date.now() + ACCOUNT_CODE_TTL_MS + 1_000
+    expect((await exportRequest(m.headers, code, { now: late })).status).toBe(403)
+  })
+
+  it('pedir otro código anula el anterior', async () => {
+    const m = await seedMember('exp-replace')
+    const old = await askCode(m, 'export')
+    const fresh = await askCode(m, 'export')
+    expect((await exportRequest(m.headers, old)).status).toBe(403)
+    expect((await exportRequest(m.headers, fresh)).status).toBe(200)
+  })
+
+  it('el código de otro miembro no sirve', async () => {
+    const mine = await seedMember('exp-code-mine')
+    const other = await seedMember('exp-code-other')
+    const theirs = await askCode(other, 'export')
+    expect((await exportRequest(mine.headers, theirs)).status).toBe(403)
+    expect((await exportRequest(other.headers, theirs)).status).toBe(200)
+  })
+
+  it('limita los intentos de escribir el código', async () => {
+    const m = await seedMember('exp-guess')
+    const { code, challenge } = await askCode(m, 'export')
+    const start = Date.now()
+    // Un minuto y pico entre intentos: el límite de descargas no salta, el de los códigos sí.
+    const at = (i: number) => ({ now: () => start + i * 61_000 })
+    for (let i = 0; i < 5; i++) {
+      const wrong = await exportRequest(m.headers, { code: otherThan(code), challenge }, at(i))
+      expect(wrong.status).toBe(403)
+    }
+    const limited = await exportRequest(m.headers, { code, challenge }, at(5))
+    expect(limited.status).toBe(429)
+    expect(limited.headers.get('retry-after')).toBeTruthy()
   })
 
   it('devuelve un JSON adjunto, sin caché, con los datos del miembro', async () => {
     const m = await seedMember('exp')
-    const response = await exportRequest(m.headers)
+    const response = await exportWithCode(m)
     expect(response.status).toBe(200)
     expect(response.headers.get('content-type')).toMatch(/^application\/json/)
     expect(response.headers.get('content-disposition')).toMatch(
@@ -296,7 +476,7 @@ describe('GET /api/cuenta/exportar', () => {
       ipHash: 'hmac-de-la-ip-que-no-debe-salir',
       signedUp: true,
     })
-    const text = await (await exportRequest(m.headers)).text()
+    const text = await (await exportWithCode(m)).text()
     expect(text).not.toContain('hmac-del-dispositivo-que-no-debe-salir')
     expect(text).not.toContain('hmac-de-la-ip-que-no-debe-salir')
     expect((JSON.parse(text) as ExportedData).devices).toEqual([
@@ -311,7 +491,7 @@ describe('GET /api/cuenta/exportar', () => {
       .update(memberAccount)
       .set({ password: 'hash-de-contrasena-que-no-debe-salir' })
       .where(eq(memberAccount.userId, m.id))
-    const text = await (await exportRequest(m.headers)).text()
+    const text = await (await exportWithCode(m)).text()
     for (const secret of [
       ...Object.values(SECRETS),
       'hash-de-contrasena-que-no-debe-salir',
@@ -378,7 +558,7 @@ describe('GET /api/cuenta/exportar', () => {
   it('nunca incluye datos de otro miembro', async () => {
     const mine = await seedMember('exp-mine')
     const other = await seedMember('exp-other')
-    const text = await (await exportRequest(mine.headers)).text()
+    const text = await (await exportWithCode(mine)).text()
     for (const foreign of [other.id, other.email, other.name, other.profileName, other.profileId]) {
       expect(text).not.toContain(foreign)
     }
@@ -386,8 +566,8 @@ describe('GET /api/cuenta/exportar', () => {
 
   it('limita las descargas por miembro', async () => {
     const m = await seedMember('exp-rate')
-    for (let i = 0; i < 5; i++) expect((await exportRequest(m.headers)).status).toBe(200)
-    const limited = await exportRequest(m.headers)
+    for (let i = 0; i < 5; i++) expect((await exportRequest(m.headers, {})).status).toBe(400)
+    const limited = await exportRequest(m.headers, {})
     expect(limited.status).toBe(429)
     expect(limited.headers.get('retry-after')).toBeTruthy()
   })
@@ -396,105 +576,78 @@ describe('GET /api/cuenta/exportar', () => {
 describe('POST /api/cuenta/borrar', () => {
   it('responde 404 apagadas, 403 sin Origin (o con otro) y 401 sin sesión', async () => {
     const m = await seedMember('del-guards')
+    const code = await askCode(m, 'delete')
+    const body = { email: m.email, ...code }
     delete process.env.MEMBERS_ENABLED
-    expect((await deleteRequest(m.headers, { email: m.email })).status).toBe(404)
+    expect((await deleteRequest(m.headers, body)).status).toBe(404)
     process.env.MEMBERS_ENABLED = '1'
-    expect((await deleteRequest(m.headers, { email: m.email }, { origin: null })).status).toBe(403)
-    expect(
-      (await deleteRequest(m.headers, { email: m.email }, { origin: 'https://otro.example' }))
-        .status,
-    ).toBe(403)
-    expect((await deleteRequest(undefined, { email: m.email })).status).toBe(401)
+    expect((await deleteRequest(m.headers, body, { origin: null })).status).toBe(403)
+    expect((await deleteRequest(m.headers, body, { origin: 'https://otro.example' })).status).toBe(
+      403,
+    )
+    expect((await deleteRequest(undefined, body)).status).toBe(401)
     expect((await rowsOf(m)).member).toBe(1)
   })
 
-  it('con otro correo escrito no borra nada (400 email_mismatch)', async () => {
-    const m = await seedMember('del-mismatch')
+  it('la sesión sola no basta: sin código 400, con uno equivocado 403, y no borra nada', async () => {
+    const m = await seedMember('del-nocode')
     const before = await rowsOf(m)
-    const response = await deleteRequest(m.headers, { email: 'otro@torrentearcano.test' })
-    expect(response.status).toBe(400)
-    expect(await response.json()).toEqual({ error: 'email_mismatch' })
+    const missing = await deleteRequest(m.headers, { email: m.email })
+    expect(missing.status).toBe(400)
+    expect(await missing.json()).toEqual({ error: 'invalid_body' })
+
+    const { code, challenge } = await askCode(m, 'delete')
+    const wrong = await deleteRequest(m.headers, {
+      email: m.email,
+      code: otherThan(code),
+      challenge,
+    })
+    expect(wrong.status).toBe(403)
+    expect(await wrong.json()).toEqual({ error: 'code_invalid' })
+    const forExport = await askCode(m, 'export')
+    expect((await deleteRequest(m.headers, { email: m.email, ...forExport })).status).toBe(403)
     expect(await rowsOf(m)).toEqual(before)
   })
 
-  it('con contraseña: sin ella 400 password_required, mal 403 wrong_password, bien borra todo', async () => {
-    const mail = recordEmails()
-    try {
-      const email = freshEmail()
-      await registerVerified(auth, mail, email)
-      const login = await signIn(auth, email, GOOD_PASSWORD, { ip: freshIp() })
-      const cookie = cookieFrom(login, 'ta-session')!
-      const headers = new Headers({ cookie })
-      const [owner] = await db().select().from(member).where(eq(member.email, email))
-      created.push(owner!.id)
-      const m: Seeded = {
-        id: owner!.id,
-        email,
-        name: owner!.name,
-        profileId: randomUUID(),
-        profileName: '',
-        headers,
-      }
-      // El alta no crea perfil; el miembro que guarda progreso recibe el provisional.
-      m.profileId = (await ensureDefaultProfile(owner!.id, db())).id
-      const other = await seedMember('del-pass-other')
-      const otherBefore = await rowsOf(other)
-
-      const missing = await deleteRequest(headers, { email })
-      expect(missing.status).toBe(400)
-      expect(await missing.json()).toEqual({ error: 'password_required' })
-      const wrong = await deleteRequest(headers, { email, password: 'no-es-la-clave-123' })
-      expect(wrong.status).toBe(403)
-      expect(await wrong.json()).toEqual({ error: 'wrong_password' })
-      expect((await rowsOf(m)).member).toBe(1)
-
-      // Mayúsculas y espacios del correo escrito no cuentan.
-      const done = await deleteRequest(headers, {
-        email: `  ${email.toUpperCase()} `,
-        password: GOOD_PASSWORD,
-      })
-      expect(done.status).toBe(200)
-      expect(await done.json()).toEqual({ deleted: true })
-      const cleared = done.headers.getSetCookie().join('\n')
-      expect(cleared).toMatch(/ta-session=;[^\n]*Max-Age=0/)
-      expect(await rowsOf(m)).toEqual({
-        member: 0,
-        sessions: 0,
-        accounts: 0,
-        profiles: 0,
-        progress: 0,
-        entitlements: 0,
-        avatars: 0,
-        verifications: 0,
-        rateLimits: 0,
-      })
-      expect(await rowsOf(other)).toEqual(otherBefore)
-
-      // Entrar con las mismas credenciales ya no funciona.
-      const again = await signIn(auth, email, GOOD_PASSWORD, { ip: freshIp() })
-      expect(again.status).toBe(401)
-    } finally {
-      mail.stop()
-    }
+  it('con otro correo escrito no borra nada ni gasta el código (400 email_mismatch)', async () => {
+    const m = await seedMember('del-mismatch')
+    const code = await askCode(m, 'delete')
+    const before = await rowsOf(m)
+    const response = await deleteRequest(m.headers, { email: 'otro@torrentearcano.test', ...code })
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ error: 'email_mismatch' })
+    expect(await rowsOf(m)).toEqual(before)
+    expect((await deleteRequest(m.headers, { email: m.email, ...code })).status).toBe(200)
   })
 
-  it('sin contraseña (solo Google): una sesión fresca borra todo y deja intacto a otro miembro', async () => {
-    const m = await seedMember('del-social')
-    const other = await seedMember('del-social-other')
+  it('con contraseña: el código basta, borra todo y no deja volver a entrar', async () => {
+    const email = freshEmail()
+    await registerVerified(auth, mail, email)
+    const login = await signIn(auth, email, GOOD_PASSWORD, { ip: freshIp() })
+    const cookie = cookieFrom(login, 'ta-session')!
+    const headers = new Headers({ cookie })
+    const [owner] = await db().select().from(member).where(eq(member.email, email))
+    created.push(owner!.id)
+    const m: Seeded = {
+      id: owner!.id,
+      email,
+      name: owner!.name,
+      profileId: randomUUID(),
+      profileName: '',
+      headers,
+    }
+    // El alta no crea perfil; el miembro que guarda progreso recibe el provisional.
+    m.profileId = (await ensureDefaultProfile(owner!.id, db())).id
+    const other = await seedMember('del-pass-other')
     const otherBefore = await rowsOf(other)
-    const before = await rowsOf(m)
-    expect(before).toMatchObject({
-      member: 1,
-      accounts: 1,
-      profiles: 1,
-      progress: 2,
-      entitlements: 1,
-      avatars: 1,
-    })
-    expect(before.verifications).toBeGreaterThanOrEqual(2)
 
-    const response = await deleteRequest(m.headers, { email: m.email })
-    expect(response.status).toBe(200)
+    // Mayúsculas y espacios del correo escrito no cuentan.
+    const code = await askCode(m, 'delete')
+    const done = await deleteRequest(headers, { email: `  ${email.toUpperCase()} `, ...code })
+    expect(done.status).toBe(200)
+    expect(await done.json()).toEqual({ deleted: true })
+    const cleared = done.headers.getSetCookie().join('\n')
+    expect(cleared).toMatch(/ta-session=;[^\n]*Max-Age=0/)
     expect(await rowsOf(m)).toEqual({
       member: 0,
       sessions: 0,
@@ -507,6 +660,49 @@ describe('POST /api/cuenta/borrar', () => {
       rateLimits: 0,
     })
     expect(await rowsOf(other)).toEqual(otherBefore)
+
+    // Entrar con las mismas credenciales ya no funciona.
+    const again = await signIn(auth, email, GOOD_PASSWORD, { ip: freshIp() })
+    expect(again.status).toBe(401)
+  })
+
+  it('sin contraseña (solo Google): el código borra todo y deja intacto a otro miembro', async () => {
+    const m = await seedMember('del-social')
+    const other = await seedMember('del-social-other')
+    const otherCode = await askCode(other, 'delete')
+    const otherBefore = await rowsOf(other)
+    const before = await rowsOf(m)
+    expect(before).toMatchObject({
+      member: 1,
+      accounts: 1,
+      profiles: 1,
+      progress: 2,
+      entitlements: 1,
+      avatars: 1,
+    })
+    expect(before.verifications).toBeGreaterThanOrEqual(2)
+
+    // Un código de exportar sin gastar también se va con la cuenta.
+    await askCode(m, 'export')
+    const response = await deleteWithCode(m)
+    expect(response.status).toBe(200)
+    expect(await rowsOf(m)).toEqual({
+      member: 0,
+      sessions: 0,
+      accounts: 0,
+      profiles: 0,
+      progress: 0,
+      entitlements: 0,
+      avatars: 0,
+      verifications: 0,
+      rateLimits: 0,
+    })
+    expect(await codeLeftovers(m.id)).toEqual({ rows: 0, limits: 0 })
+    expect(await rowsOf(other)).toEqual(otherBefore)
+    expect((await codeLeftovers(other.id)).rows).toBe(1)
+    expect((await deleteRequest(other.headers, { email: other.email, ...otherCode })).status).toBe(
+      200,
+    )
   })
 
   it('no borra la verificación de otro miembro cuyo correo contiene el nuestro', async () => {
@@ -532,7 +728,7 @@ describe('POST /api/cuenta/borrar', () => {
         },
       ])
     expect(tail.length).toBeLessThan(neighbour.length)
-    expect((await deleteRequest(m.headers, { email: m.email })).status).toBe(200)
+    expect((await deleteWithCode(m)).status).toBe(200)
     const left = await db()
       .select({ id: memberVerification.id })
       .from(memberVerification)
@@ -543,7 +739,7 @@ describe('POST /api/cuenta/borrar', () => {
 
   it('la respuesta caduca también la cookie ta-session-data', async () => {
     const m = await seedMember('del-cookies')
-    const response = await deleteRequest(m.headers, { email: m.email })
+    const response = await deleteWithCode(m)
     const cleared = response.headers.getSetCookie().join('\n')
     for (const name of ['ta-session', 'ta-session-data', 'ta-dont-remember']) {
       expect(cleared).toMatch(new RegExp(`${name}=;[^\\n]*Max-Age=0`))
@@ -551,41 +747,30 @@ describe('POST /api/cuenta/borrar', () => {
     }
   })
 
-  it('sin contraseña y con la sesión de hace más de 10 minutos pide entrar otra vez', async () => {
-    const m = await seedMember('del-stale')
-    const base = Date.now()
-    const response = await deleteRequest(
-      m.headers,
-      { email: m.email },
-      { now: () => base + REAUTH_WINDOW_MS + 60_000 },
-    )
-    expect(response.status).toBe(403)
-    expect(await response.json()).toEqual({ error: 'reauth_required' })
-    expect((await rowsOf(m)).member).toBe(1)
-  })
-
   it('repetir la petición tras borrar contesta como sin sesión, no con 500', async () => {
     const m = await seedMember('del-retry')
-    expect((await deleteRequest(m.headers, { email: m.email })).status).toBe(200)
-    const retry = await deleteRequest(m.headers, { email: m.email })
+    const body = { email: m.email, ...(await askCode(m, 'delete')) }
+    expect((await deleteRequest(m.headers, body)).status).toBe(200)
+    const retry = await deleteRequest(m.headers, body)
     expect(retry.status).toBe(401)
     expect(retry.headers.getSetCookie().join('\n')).toMatch(/ta-session=;[^\n]*Max-Age=0/)
-    expect((await exportRequest(m.headers)).status).toBe(401)
+    expect((await exportRequest(m.headers, {})).status).toBe(401)
+    expect((await codeRequest(m.headers, { action: 'export' })).status).toBe(401)
   })
 
-  it('limita los intentos (adivinar la contraseña)', async () => {
+  it('limita los intentos', async () => {
     const m = await seedMember('del-rate')
     for (let i = 0; i < 5; i++) {
       expect((await deleteRequest(m.headers, { email: 'otro@torrentearcano.test' })).status).toBe(
         400,
       )
     }
-    const limited = await deleteRequest(m.headers, { email: m.email })
+    const limited = await deleteWithCode(m)
     expect(limited.status).toBe(429)
     expect((await rowsOf(m)).member).toBe(1)
   })
 
-  it('rechaza cuerpos que no son JSON de objeto', async () => {
+  it('rechaza cuerpos que no son JSON de objeto, y los grandes sin leerlos enteros', async () => {
     const m = await seedMember('del-body')
     const headers = new Headers(m.headers)
     headers.set('origin', ORIGIN)
@@ -596,6 +781,9 @@ describe('POST /api/cuenta/borrar', () => {
     expect(plain.status).toBe(415)
     expect((await deleteRequest(m.headers, [])).status).toBe(400)
     expect((await deleteRequest(m.headers, { email: 5 })).status).toBe(400)
+    const big = await deleteRequest(m.headers, { email: m.email, pad: 'x'.repeat(8 * 1024) })
+    expect(big.status).toBe(413)
+    expect(await big.json()).toEqual({ error: 'too_large' })
     expect((await rowsOf(m)).member).toBe(1)
   })
 })

@@ -6,7 +6,7 @@ vi.mock('@/lib/members/email-quota', () => ({ countResendSend: vi.fn(async () =>
 import { sendMemberEmail, setMemberEmailTransport } from '@/lib/members/email'
 import { resendTransport } from '@/lib/members/email-resend'
 import { countResendSend } from '@/lib/members/email-quota'
-import { renderMemberEmail } from '@/lib/members/email-templates'
+import { renderCodeEmail, renderMemberEmail } from '@/lib/members/email-templates'
 
 // AUTH-8: los correos de miembros salen por la API de Resend con `fetch` (sin SDK) y con
 // plantillas en español. El enlace es una credencial: nunca aparece en errores ni registros.
@@ -57,6 +57,21 @@ describe('renderMemberEmail', () => {
   })
 })
 
+describe('renderCodeEmail', () => {
+  it.each([
+    ['export-code', /descargar tus datos/i],
+    ['delete-code', /eliminar tu cuenta/i],
+  ] as const)('%s lleva el código en el texto y el HTML, y ningún enlace', (kind, subject) => {
+    const email = renderCodeEmail(kind, '042917')
+    expect(email.subject).toMatch(subject)
+    expect(email.text).toContain('042917')
+    expect(email.html).toContain('042917')
+    expect(email.text).toMatch(/caduca en diez minutos/i)
+    expect(email.html).not.toMatch(/<a\b/)
+    expect(email.text).not.toMatch(/https?:\/\//)
+  })
+})
+
 describe('resendTransport', () => {
   it('envía a la API de Resend con la clave, el remitente y la plantilla', async () => {
     const fetch = okFetch()
@@ -94,6 +109,20 @@ describe('resendTransport', () => {
     const sent = body(fetch.mock.calls[0]!)
     expect(sent.text).toContain('nueva@ejemplo.test')
     expect(sent.tags).toEqual([{ name: 'kind', value: 'change-email-confirm' }])
+  })
+
+  it('un correo de código lleva la plantilla del código y su etiqueta', async () => {
+    const fetch = okFetch()
+    await resendTransport({ apiKey: 're_prueba', from: 'a@b.test', fetch })({
+      to: 'miembro@torrentearcano.test',
+      kind: 'delete-code',
+      code: '381204',
+    })
+    const sent = body(fetch.mock.calls[0]!)
+    const email = renderCodeEmail('delete-code', '381204')
+    expect(sent.subject).toBe(email.subject)
+    expect(sent.text).toBe(email.text)
+    expect(sent.tags).toEqual([{ name: 'kind', value: 'delete-code' }])
   })
 
   it('una respuesta de error lanza con el estado, sin el correo ni el enlace', async () => {
