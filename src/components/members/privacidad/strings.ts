@@ -49,8 +49,8 @@ export const privacidadStrings = {
     pending: 'Preparando el archivo…',
     done: 'Archivo descargado.',
     codeInvalid: 'El código no es correcto o ya caducó. Revisa el correo o pide otro.',
-    rateLimited:
-      'Has pedido el archivo muchas veces seguidas. Espera unos minutos e inténtalo otra vez.',
+    // También salta tras varios códigos equivocados, no solo por descargar mucho.
+    rateLimited: 'Demasiados intentos seguidos. Espera unos minutos e inténtalo otra vez.',
     signedOut: 'Tu sesión ya no está abierta. Entra otra vez para descargar tus datos.',
     failed: 'No hemos podido preparar el archivo. Inténtalo otra vez en un momento.',
   },
