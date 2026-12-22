@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 
-import { growWindow, markGrown, restoreWindow, type WindowBox } from './big-window'
-import type { OverlayKind } from './open-window'
 import type { OverlayShot, OverlayStep } from './read-guide'
+import { openShotWindow } from './shot-window'
 import { overlayStrings as s } from './strings'
 
 // Lo que comparten las dos ventanas de «Encima del juego» (DESIGN.md, Game overlay): la de la
@@ -35,7 +34,7 @@ export function Chevron({ dir }: { dir: 'down' | 'prev' | 'next' }) {
 /** Abre una captura grande: su URL y la proporción de la miniatura, si ya cargó. */
 export type OnBig = (src: string, ratio?: number) => void
 
-/** Las capturas de un paso, plegadas tras «Ver capturas». Una se ve grande dentro de la ventana. */
+/** Las capturas de un paso, plegadas tras «Ver capturas». Una se abre grande en su ventana. */
 export function StepShots({ shots, onBig }: { shots: OverlayShot[]; onBig: OnBig }) {
   const [open, setOpen] = useState(false)
   if (shots.length === 0) return null
@@ -88,6 +87,7 @@ export function StepText({ step, onBig }: { step: OverlayStep; onBig: OnBig }) {
 
 /** Con la ventana delante, las flechas ← y → (fuera de un campo de texto) llaman a `onArrow`. */
 export function useArrowKeys(win: Window, onArrow: (delta: 1 | -1) => void) {
+  // El teclado de la ventana: las flechas cambian de paso.
   useEffect(() => {
     const doc = win.document
     const onKey = (event: KeyboardEvent) => {
@@ -105,10 +105,11 @@ export function useArrowKeys(win: Window, onArrow: (delta: 1 | -1) => void) {
 /**
  * Lo que hace igual cualquier ventana: el tamaño del texto (guardado), el aviso de abajo, la
  * captura grande, copiar lo que lleva `data-copy` con el portapapeles de la ventana y abrir los
- * enlaces en otra pestaña. Con la ventana delante, Escape cierra la captura grande y Enter o
- * Espacio copian. La captura grande agranda la ventana mientras está abierta (big-window.ts).
+ * enlaces en otra pestaña. La captura grande se abre en su propia ventana, al lado
+ * (shot-window.ts); si el navegador no deja, se ve dentro de esta. Con la ventana delante,
+ * Escape cierra la captura grande y Enter o Espacio copian.
  */
-export function useWindowTools(win: Window, kind: OverlayKind) {
+export function useWindowTools(win: Window, title: string) {
   const [size, setSize] = useState(() => {
     let n = 0
     try {
@@ -120,31 +121,27 @@ export function useWindowTools(win: Window, kind: OverlayKind) {
   })
   const [big, setBig] = useState<string | null>(null)
   const [toast, setToast] = useState('')
-  // Cómo estaba la ventana antes de agrandarla para la captura, para devolverla al cerrarla.
-  // Se guarda hasta que de verdad vuelve: Escape no es un gesto y Picture-in-Picture no deja.
-  const before = useRef<WindowBox | null>(null)
-  // Si la captura grande está abierta, sin esperar al render.
-  const bigOpen = useRef(false)
+  // La ventana de la captura grande, para cerrarla con Escape aquí o al cerrar esta.
+  const shot = useRef<Window | null>(null)
 
-  // Dentro del gesto (clic o tecla): Picture-in-Picture solo deja cambiar el tamaño con uno.
+  // Dentro del clic: sin gesto el navegador no deja abrir la ventana.
   const showBig: OnBig = (src, ratio) => {
-    if (!before.current) {
-      before.current = growWindow(win, kind, ratio ?? Number.NaN)
-      if (before.current && kind === 'pip') markGrown(win, true)
+    const opened = openShotWindow(win, src, ratio ?? Number.NaN, title)
+    if (opened) {
+      shot.current = opened
+      setBig(null)
+    } else {
+      setBig(src)
     }
-    bigOpen.current = true
-    setBig(src)
-  }
-  const restore = () => {
-    if (!before.current || !restoreWindow(win, kind, before.current)) return
-    before.current = null
-    if (kind === 'pip') markGrown(win, false)
   }
   const closeBig = () => {
-    bigOpen.current = false
-    restore()
+    closeWindow(shot.current)
+    shot.current = null
     setBig(null)
   }
+
+  // La ventana de la captura: al cerrar esta, se cierra también.
+  useEffect(() => () => closeWindow(shot.current), [])
 
   async function copy(node: HTMLElement) {
     const text = node.dataset.copy ?? ''
@@ -157,6 +154,7 @@ export function useWindowTools(win: Window, kind: OverlayKind) {
     }
   }
 
+  // El teclado de la ventana: Escape cierra la captura grande y Enter o Espacio copian.
   useEffect(() => {
     const doc = win.document
     const onKey = (event: KeyboardEvent) => {
@@ -166,24 +164,13 @@ export function useWindowTools(win: Window, kind: OverlayKind) {
         closeBig()
         return
       }
-      // Si Escape no pudo devolverla, lo hace la siguiente tecla. Enter y espacio no: en un
-      // botón acaban en clic, y ese clic (que puede abrir otra captura) ya se ocupa.
-      if (!bigOpen.current && event.key !== 'Enter' && event.key !== ' ') restore()
       if ((event.key === 'Enter' || event.key === ' ') && target?.closest?.('[data-copy]')) {
         event.preventDefault()
         void copy(target.closest<HTMLElement>('[data-copy]')!)
       }
     }
-    // O el siguiente clic, después de los de la ventana: si abre otra captura, sigue grande.
-    const onClick = () => {
-      if (!bigOpen.current) restore()
-    }
     doc.addEventListener('keydown', onKey)
-    doc.addEventListener('click', onClick)
-    return () => {
-      doc.removeEventListener('keydown', onKey)
-      doc.removeEventListener('click', onClick)
-    }
+    return () => doc.removeEventListener('keydown', onKey)
   })
 
   // El temporizador que quita el aviso.
@@ -223,7 +210,16 @@ export function useWindowTools(win: Window, kind: OverlayKind) {
   return { size, changeSize, big, showBig, closeBig, toast, say: setToast, onClick }
 }
 
-/** El aviso de abajo y la captura grande, encima de todo lo de la ventana. */
+/** Cierra una ventana si sigue abierta. */
+function closeWindow(win: Window | null) {
+  try {
+    if (win && !win.closed) win.close()
+  } catch {
+    // Ya cerrada.
+  }
+}
+
+/** El aviso de abajo y, si no pudo abrirse en su ventana, la captura grande, encima de todo. */
 export function WindowLayers({
   toast,
   big,

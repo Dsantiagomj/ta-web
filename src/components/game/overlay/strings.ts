@@ -20,6 +20,9 @@ export const overlayStrings = {
   shotsClose: 'Ocultar capturas',
   bigShot: 'Ver la captura grande',
   closeBig: 'Cerrar la captura',
+  /** La ventana aparte de la captura grande (shot-window.ts). */
+  shotTitle: (title: string) => `${title} · Captura`,
+  shotHint: 'Esc o clic para cerrar',
   copied: (text: string) => `Copiado: ${text}`,
   copyFailed: (text: string) => `No se pudo copiar. Escribe: ${text}`,
   notOnTop:
