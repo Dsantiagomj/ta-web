@@ -3,6 +3,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
+import { checklistDetailsUrl } from '@/lib/checklists/details-url'
 import {
   PANEL_COOKIE,
   panelAuth,
@@ -181,7 +182,8 @@ describe('routeByHost', () => {
         '/api/health',
         '/api/ready',
         '/api/search/guides',
-        '/api/checklists/nebuloso/details',
+        // La URL que arma la isla de la checklist: si cambia, el patrón del proxy cambia con ella.
+        checklistDetailsUrl('nebuloso'),
         '/api/checklists/poster-progress',
         '/api/media/file/torre.webp',
         '/api/auth/get-session',
