@@ -2,7 +2,7 @@
 // de escritorio), que se queda encima de todo, también del juego; si no, una ventana aparte
 // normal, que no se queda encima (la ventana lo dice).
 
-import { takeGrown } from './big-window'
+import { takeGrown } from './shot-window'
 
 /** Pequeña: cabe en una esquina del juego sin taparlo (L124, «el overlay debe ser mas pequeño»). */
 export const OVERLAY_SIZE = { width: 320, height: 440 }
@@ -28,7 +28,7 @@ type Host = Window & { documentPictureInPicture?: DocumentPictureInPicture }
 export async function openOverlayWindow(host: Host): Promise<OpenedOverlay | null> {
   const pip = host.documentPictureInPicture
   if (pip) {
-    // Cerrada agrandada (con una captura grande): a su tamaño, no al que recuerda el navegador.
+    // Cerrada agrandada en v1.24.0 (con una captura grande): a su tamaño, no al que recuerda.
     const options = takeGrown(host)
       ? { ...OVERLAY_SIZE, preferInitialWindowPlacement: true }
       : OVERLAY_SIZE

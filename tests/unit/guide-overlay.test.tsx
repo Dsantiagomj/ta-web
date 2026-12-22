@@ -5,7 +5,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { GuideSteps } from '@/components/game/GuideBody'
-import { bigSize } from '@/components/game/overlay/big-window'
 import { GuideOverlay } from '@/components/game/overlay/GuideOverlay'
 import { OVERLAY_SIZE } from '@/components/game/overlay/open-window'
 import {
@@ -14,6 +13,12 @@ import {
   savedStep,
   saveStep,
 } from '@/components/game/overlay/read-guide'
+import {
+  bigSize,
+  SHOT_GAP,
+  SHOT_WINDOW,
+  shotPlacement,
+} from '@/components/game/overlay/shot-window'
 import { overlayStrings as s } from '@/components/game/overlay/strings'
 import type { GuideStep, RichTextState } from '@/lib/guides/page'
 
@@ -87,6 +92,41 @@ describe('el tamaño de la ventana con una captura grande', () => {
   })
 })
 
+describe('dónde se abre la ventana de la captura', () => {
+  const screen = { left: 0, top: 0, width: 1920, height: 1040 }
+  const size = { width: 900, height: 560 }
+
+  it('a la izquierda de la pequeña, a ras de su borde de abajo', () => {
+    const overlay = { left: 1580, top: 500, width: 320, height: 470 }
+    expect(shotPlacement(overlay, size, screen)).toEqual({
+      left: 1580 - SHOT_GAP - 900,
+      top: 500 + 470 - 560,
+    })
+  })
+
+  it('a su derecha si a la izquierda no cabe', () => {
+    const overlay = { left: 40, top: 300, width: 320, height: 470 }
+    expect(shotPlacement(overlay, size, screen).left).toBe(40 + 320 + SHOT_GAP)
+  })
+
+  it('centrada sobre ella si no cabe a ningún lado, y siempre dentro de la pantalla', () => {
+    const overlay = { left: 700, top: 0, width: 320, height: 470 }
+    expect(shotPlacement(overlay, size, screen)).toEqual({ left: 700 + 160 - 450, top: 0 })
+    // Sin sitio a ningún lado y pegada al borde: no se sale.
+    const edge = { left: 0, top: 900, width: 320, height: 470 }
+    expect(shotPlacement(edge, { width: 1900, height: 560 }, screen)).toEqual({
+      left: 0,
+      top: 1040 - 560,
+    })
+  })
+
+  it('en la segunda pantalla cuenta desde su esquina', () => {
+    const second = { left: 1920, top: 0, width: 1920, height: 1040 }
+    const overlay = { left: 1940, top: 100, width: 320, height: 470 }
+    expect(shotPlacement(overlay, size, second).left).toBe(1940 + 320 + SHOT_GAP)
+  })
+})
+
 describe('lo que la ventana lee de la página', () => {
   beforeEach(() => {
     document.body.innerHTML = pageHtml()
@@ -146,6 +186,8 @@ describe('«Encima del juego» en /compacto', () => {
   let pip: Document
   let fakeWin: Window
   let writeText: ReturnType<typeof vi.fn>
+  let shotDoc: Document
+  let shotWin: Window
 
   beforeEach(() => {
     localStorage.clear()
@@ -156,6 +198,13 @@ describe('«Encima del juego» en /compacto', () => {
     pip = document.implementation.createHTMLDocument('')
     listeners = new Map()
     writeText = vi.fn(async () => {})
+    shotDoc = document.implementation.createHTMLDocument('')
+    shotWin = {
+      document: shotDoc,
+      closed: false,
+      focus: vi.fn(),
+      close: vi.fn(),
+    } as unknown as Window
     fakeWin = {
       document: pip,
       closed: false,
@@ -175,6 +224,7 @@ describe('«Encima del juego» en /compacto', () => {
       screen: { availLeft: 0, availTop: 0, availWidth: 1920, availHeight: 1040 },
       resizeTo: vi.fn(),
       moveTo: vi.fn(),
+      open: vi.fn(() => shotWin),
     } as unknown as Window
   })
 
@@ -238,15 +288,6 @@ describe('«Encima del juego» en /compacto', () => {
     expect(inWindow('.ov__toast')!.textContent).toBe(s.copied('/travel 2,-3'))
   })
 
-  it('las capturas del paso, plegadas, y la grande dentro de la ventana', async () => {
-    await openWithPip()
-    expect(inWindow('.ov__shots')).toBeNull()
-    await act(async () => inWindow('.ov__shots-btn')!.click())
-    expect(pip.querySelectorAll('.ov__shots img')).toHaveLength(2)
-    await act(async () => inWindow('.ov__shots button')!.click())
-    expect(inWindow('.ov__big img')!.getAttribute('src')).toMatch(/\/img\/a\.webp$/)
-  })
-
   /** Abre la primera captura del paso, con la miniatura ya cargada (800×470). */
   async function openFirstShot() {
     await act(async () => inWindow('.ov__shots-btn')!.click())
@@ -256,108 +297,96 @@ describe('«Encima del juego» en /compacto', () => {
     await act(async () => inWindow('.ov__shots button')!.click())
   }
 
-  it('la captura grande agranda la ventana y al cerrarla vuelve a su tamaño', async () => {
+  const inShot = (selector: string) => shotDoc.querySelector<HTMLElement>(selector)
+
+  it('las capturas del paso, plegadas, y la grande en su propia ventana, al lado', async () => {
     await openWithPip()
+    expect(inWindow('.ov__shots')).toBeNull()
     await openFirstShot()
-    const resizeTo = vi.mocked(fakeWin.resizeTo)
-    expect(resizeTo).toHaveBeenCalledTimes(1)
-    const [width, height] = resizeTo.mock.calls[0]!
-    // El contenido, a la proporción de la captura; el marco de la ventana (30px) aparte.
+    expect(pip.querySelectorAll('.ov__shots img')).toHaveLength(2)
+
+    // A la proporción de la captura, a la izquierda de la pequeña (que está arriba a la
+    // derecha) y arriba del todo: con su barra no cabe a ras de la pequeña.
     const inner = bigSize(800 / 470, { width: 1920, height: 1040 })
-    expect([width, height]).toEqual([inner.width, inner.height + 30])
-    expect(width).toBeGreaterThan(320)
-    // Picture-in-Picture no deja moverla: la coloca el navegador.
+    expect(fakeWin.open).toHaveBeenCalledWith(
+      '',
+      SHOT_WINDOW,
+      `popup,width=${inner.width},height=${inner.height},left=${1580 - SHOT_GAP - inner.width},top=0`,
+    )
+    expect(inShot('img')!.getAttribute('src')).toMatch(/\/img\/a\.webp$/)
+    expect(shotDoc.title).toBe(s.shotTitle('Un hierro particular'))
+    expect(inShot('p')!.textContent).toBe(s.shotHint)
+    expect(shotWin.focus).toHaveBeenCalled()
+    // La ventana pequeña no cambia de tamaño ni de sitio, y no pinta la captura dentro.
+    expect(fakeWin.resizeTo).not.toHaveBeenCalled()
     expect(fakeWin.moveTo).not.toHaveBeenCalled()
-
-    await act(async () => inWindow('.ov__big')!.click())
     expect(inWindow('.ov__big')).toBeNull()
-    expect(resizeTo).toHaveBeenLastCalledWith(320, 470)
   })
 
-  it('en una ventana aparte la mueve para que quepa y Escape la devuelve a su sitio', async () => {
-    vi.spyOn(window, 'open').mockReturnValue(fakeWin)
-    await act(async () => root.render(<GuideOverlay slug={slug} title="Un hierro particular" />))
-    await act(async () => button().click())
-    await openFirstShot()
-    const [width] = vi.mocked(fakeWin.resizeTo).mock.calls[0]!
-    expect(fakeWin.moveTo).toHaveBeenCalledWith(1920 - width, 40)
-
-    await act(async () => {
-      pip.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-    })
-    expect(inWindow('.ov__big')).toBeNull()
-    expect(fakeWin.resizeTo).toHaveBeenLastCalledWith(320, 470)
-    expect(fakeWin.moveTo).toHaveBeenLastCalledWith(1580, 40)
-  })
-
-  it('en Picture-in-Picture, si Escape no puede devolverla, lo hace el siguiente clic', async () => {
+  it('Escape o un clic en la ventana de la captura la cierran', async () => {
     await openWithPip()
     await openFirstShot()
-    const resizeTo = vi.mocked(fakeWin.resizeTo)
-    // Escape no cuenta como gesto: Picture-in-Picture no deja cambiar el tamaño.
-    resizeTo.mockImplementationOnce(() => {
-      throw new DOMException('Sin gesto', 'NotAllowedError')
+    shotDoc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(shotWin.close).toHaveBeenCalledTimes(1)
+
+    await act(async () => inWindow('.ov__shots button')!.click())
+    inShot('button')!.click()
+    expect(shotWin.close).toHaveBeenCalledTimes(2)
+  })
+
+  it('otra captura se abre en la misma ventana', async () => {
+    await openWithPip()
+    await openFirstShot()
+    await act(async () => pip.querySelectorAll<HTMLElement>('.ov__shots button')[1]!.click())
+    expect(vi.mocked(fakeWin.open).mock.calls.map((call) => call[1])).toEqual([
+      SHOT_WINDOW,
+      SHOT_WINDOW,
+    ])
+    expect(shotDoc.querySelectorAll('img')).toHaveLength(1)
+    expect(inShot('img')!.getAttribute('src')).toMatch(/\/img\/b\.webp$/)
+  })
+
+  it('Escape en la ventana pequeña cierra la de la captura, y cerrar la pequeña también', async () => {
+    await openWithPip()
+    await openFirstShot()
+    await act(async () => {
+      pip.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     })
+    expect(shotWin.close).toHaveBeenCalledTimes(1)
+
+    await act(async () => inWindow('.ov__shots button')!.click())
+    await act(async () => listeners.get('pagehide')!())
+    expect(shotWin.close).toHaveBeenCalledTimes(2)
+  })
+
+  it('si el navegador no deja abrir la ventana de la captura, se ve dentro de la pequeña', async () => {
+    vi.mocked(fakeWin.open).mockReturnValue(null)
+    await openWithPip()
+    await openFirstShot()
+    expect(inWindow('.ov__big img')!.getAttribute('src')).toMatch(/\/img\/a\.webp$/)
     await act(async () => {
       pip.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     })
     expect(inWindow('.ov__big')).toBeNull()
-    expect(resizeTo).toHaveBeenCalledTimes(2)
-
-    // Otra captura con la ventana aún grande: no la agranda otra vez, y al cerrarla vuelve.
     await act(async () => inWindow('.ov__shots button')!.click())
-    expect(inWindow('.ov__big img')).not.toBeNull()
-    expect(resizeTo).toHaveBeenCalledTimes(2)
     await act(async () => inWindow('.ov__big')!.click())
-    expect(resizeTo).toHaveBeenCalledTimes(3)
-    expect(resizeTo).toHaveBeenLastCalledWith(320, 470)
-
-    // Escape otra vez sin gesto, y un clic en cualquier sitio de la ventana la devuelve.
-    await act(async () => inWindow('.ov__shots button')!.click())
-    expect(resizeTo).toHaveBeenCalledTimes(4)
-    resizeTo.mockImplementationOnce(() => {
-      throw new DOMException('Sin gesto', 'NotAllowedError')
-    })
-    await act(async () => {
-      pip.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-    })
-    const calls = resizeTo.mock.calls.length
-    await act(async () => inWindow('.ov__where')!.click())
-    expect(resizeTo).toHaveBeenCalledTimes(calls + 1)
-    expect(resizeTo).toHaveBeenLastCalledWith(320, 470)
-    // Ya devuelta: otro clic no la toca.
-    await act(async () => inWindow('.ov__where')!.click())
-    expect(resizeTo).toHaveBeenCalledTimes(calls + 1)
+    expect(inWindow('.ov__big')).toBeNull()
+    expect(fakeWin.resizeTo).not.toHaveBeenCalled()
   })
 
-  it('si la ventana se cierra agrandada, la siguiente se abre a su tamaño, no al recordado', async () => {
+  it('si la ventana se cerró agrandada (v1.24.0), la siguiente se abre a su tamaño una vez', async () => {
+    localStorage.setItem('ta-encima-agrandada', '1')
     const requestWindow = await openWithPip()
-    await openFirstShot()
-    await act(async () => listeners.get('pagehide')!())
-    await act(async () => button().click())
     expect(requestWindow).toHaveBeenLastCalledWith({
       width: 320,
       height: 440,
       preferInitialWindowPlacement: true,
     })
+    expect(localStorage.getItem('ta-encima-agrandada')).toBeNull()
 
-    // Devuelta a su tamaño antes de cerrarla: la siguiente se abre donde la dejó el jugador.
-    await openFirstShot()
-    await act(async () => inWindow('.ov__big')!.click())
     await act(async () => listeners.get('pagehide')!())
     await act(async () => button().click())
     expect(requestWindow).toHaveBeenLastCalledWith({ width: 320, height: 440 })
-  })
-
-  it('si el navegador no deja agrandarla, la captura se ve dentro de la ventana como está', async () => {
-    vi.mocked(fakeWin.resizeTo).mockImplementation(() => {
-      throw new DOMException('Sin gesto', 'NotAllowedError')
-    })
-    await openWithPip()
-    await openFirstShot()
-    expect(inWindow('.ov__big img')).not.toBeNull()
-    await act(async () => inWindow('.ov__big')!.click())
-    expect(fakeWin.resizeTo).toHaveBeenCalledTimes(1)
   })
 
   it('al cerrarla se quita la marca, y al volver a abrirla sigue en su paso', async () => {

@@ -317,7 +317,7 @@ export function ChecklistWindow({
   kind: OverlayKind
   title: string
 }) {
-  const tools = useWindowTools(win, kind)
+  const tools = useWindowTools(win, title)
   const checklist = useChecklist(tools.say)
   useArrowKeys(win, checklist.move)
   const { steps, at, pct } = checklist

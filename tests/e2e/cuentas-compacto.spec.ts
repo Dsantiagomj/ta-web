@@ -158,14 +158,21 @@ test('con Premium: «Encima del juego» abre la guía completa en una ventana, u
   const first = (await steps.nth(0).locator('.qstep__body > p').first().innerText()).trim()
   await expect(overlay.locator('.ov__text')).toContainText(first.slice(0, 40))
 
-  // La captura grande se abre y se cierra dentro de la ventana. Que la ventana crezca mientras
-  // está abierta lo prueba guide-overlay.test.tsx: aquí Picture-in-Picture llega como una
+  // La captura grande se abre en su propia ventana y Escape la cierra: la pequeña no cambia.
+  // Dónde se coloca lo prueba guide-overlay.test.tsx: aquí Picture-in-Picture llega como una
   // página del tamaño de la pantalla, no como la ventana pequeña.
   await overlay.getByRole('button', { name: 'Ver capturas' }).click()
-  await overlay.locator('.ov__shots button').first().click()
-  await expect(overlay.locator('.ov__big img')).toBeVisible()
-  await overlay.locator('.ov__big').click()
+  const [shotWindow] = await Promise.all([
+    context.waitForEvent('page'),
+    overlay.locator('.ov__shots button').first().click(),
+  ])
+  await expect(shotWindow.getByRole('button', { name: 'Cerrar la captura' })).toBeVisible()
+  await expect(shotWindow.locator('img')).toHaveAttribute('src', /^https?:\/\//)
   await expect(overlay.locator('.ov__big')).toHaveCount(0)
+  // La ventana se cierra mientras Playwright aún suelta la tecla: lo que cuenta es el cierre.
+  const closed = shotWindow.waitForEvent('close')
+  await shotWindow.keyboard.press('Escape').catch(() => {})
+  await closed
 
   await overlay.getByRole('button', { name: 'Siguiente' }).click()
   await expect(overlay.getByText(`Paso 2 de ${total}`)).toBeVisible()
