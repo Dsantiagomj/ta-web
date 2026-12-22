@@ -221,8 +221,8 @@ Checked against the real accounts on 2026-11-03:
 | Branch protection | Done (ruleset `Proteger main`) |
 | Sentry | Done for server errors. Auth token set in both environments |
 | Uptime | Done (Better Stack, production only) |
+| Off-site database copies | Done (R2 `ta-db-backups` and the Sentry cron monitor `db-backup`, 2026-12-22) |
 
 What is left:
 1. Resend, together with sign-in and member accounts.
 2. Domain transfer to Cloudflare, then `dev.torrentearcano.com`, the media domains and Cloudflare Access.
-3. Off-site database copies: the daily dumps live on Railway, next to the database.
