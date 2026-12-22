@@ -67,6 +67,11 @@ test.describe('cabeceras de caché', () => {
       expect(response.status(), path).toBe(404)
       expect(response.headers()['cache-control'], path).toBe('private, no-store')
     }
+    // Las pantallas de miembros también, aunque /planificador y las pestañas de /cuenta tengan
+    // esqueleto de carga (loading.tsx): su 404 sale antes de empezar la respuesta (SA-08).
+    for (const path of ['/cuenta', '/cuenta/personaje', '/guardadas', '/planificador']) {
+      expect((await request.get(path)).status(), path).toBe(404)
+    }
     const page = await request.get(`/${seedGuide.slug}`)
     expect(page.status()).toBe(200)
     const html = await page.text()

@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
-import { AccountTabs } from '@/components/members/AccountTabs'
+import { AccountTabsFrame } from '@/components/members/AccountTabsFrame'
 import { IdentityCard } from '@/components/members/identity/IdentityCard'
 import { membersStrings as s } from '@/components/members/members-strings'
 import { membersEnabled } from '@/lib/members/flags'
@@ -30,8 +30,7 @@ export default async function CuentaPestanasLayout({ children }: { children: Rea
       )}
       <div className="mb-account__main">
         <h1 className="mb-eyebrow mb-account__title">{s.accountTitle}</h1>
-        <AccountTabs />
-        {children}
+        <AccountTabsFrame>{children}</AccountTabsFrame>
       </div>
     </main>
   )

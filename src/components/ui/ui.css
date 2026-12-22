@@ -287,3 +287,30 @@
     background: Highlight;
   }
 }
+
+/* Esqueleto (DESIGN.md, Components: Skeleton): lo que pintan los loading.tsx mientras llega la
+   página. Entra tras una pausa breve, así una respuesta rápida no lo llega a enseñar, y sus
+   bloques laten en opacidad. La regla global de reduced motion lo deja quieto. */
+.skel-page {
+  animation: skel-in var(--duration-enter) var(--ease-out) 150ms both;
+}
+
+.skel {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--color-raised);
+  animation: skel-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes skel-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes skel-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
