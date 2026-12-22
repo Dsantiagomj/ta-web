@@ -49,7 +49,15 @@ export function ExportCard({ email }: { email: string }) {
     if (response.status === 401) return setPhase('signed_out')
     if (!response.ok) return setPhase('failed')
 
-    const url = URL.createObjectURL(await response.blob())
+    let file: Blob
+    try {
+      file = await response.blob()
+    } catch {
+      // El servidor ya gastó el código al empezar a mandar el archivo: hace falta otro.
+      code.reset()
+      return setPhase('failed')
+    }
+    const url = URL.createObjectURL(file)
     const link = document.createElement('a')
     link.href = url
     link.download = fileNameOf(response)

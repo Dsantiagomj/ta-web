@@ -340,6 +340,42 @@ describe('ExportCard', () => {
     )
     expect(codeInput()!.value).toBe('')
   })
+
+  it('si el archivo se corta al llegar, lo dice, no se queda «Preparando…» y pide otro código', async () => {
+    const fetchMock = vi.fn(async (url: string) =>
+      url === '/api/cuenta/codigo'
+        ? Response.json({ challenge: CHALLENGE })
+        : new Response(
+            new ReadableStream({
+              start(controller) {
+                controller.error(new Error('conexión cortada'))
+              },
+            }),
+            { status: 200 },
+          ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    await mount(<ExportCard email={EMAIL} />)
+    await click(byText(privacidadStrings.code.send))
+    await type(codeInput()!, '123456')
+    await click(download())
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe(privacidadStrings.data.failed)
+    expect(host.textContent).not.toContain(privacidadStrings.data.pending)
+    // El servidor ya gastó el código: el siguiente intento empieza pidiendo otro.
+    expect(codeInput()).toBeNull()
+    expect(byText(privacidadStrings.code.send)).toBeDefined()
+  })
+
+  it('con 429 no culpa a las descargas: también salta por intentos del código', async () => {
+    stubCodeFetch(429, { error: 'rate_limited' })
+    await mount(<ExportCard email={EMAIL} />)
+    await click(byText(privacidadStrings.code.send))
+    await type(codeInput()!, '123456')
+    await click(download())
+    const alert = host.querySelector('[role="alert"]')?.textContent
+    expect(alert).toBe(privacidadStrings.data.rateLimited)
+    expect(alert).not.toContain('archivo')
+  })
 })
 
 describe('onlyDigits', () => {
