@@ -581,8 +581,6 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   for (const control of $$<HTMLInputElement | HTMLButtonElement>('[data-ck-wait]')) {
     control.disabled = false
   }
-  const howto = document.querySelectorAll('.ck-q__howto')
-  for (const el of howto) el.textContent = s.questHowto
   const resetDialog = progressDialog('reset')
   document.addEventListener('click', onClick)
   document.addEventListener('change', onChange)

@@ -330,6 +330,19 @@ html[data-js] .ck-panel:not([data-active]) {
   display: none;
 }
 
+/* La dirección manda desde el primer pintado (SA-54): con #ck-p-… se ve esa parte antes de que
+   llegue la isla, que después solo la confirma (data-ck-ready en main.ck). Sin esto se veía el
+   Diario y la isla cambiaba de parte segundos después. El margen de 100vh evita que el
+   navegador baje la página hasta ella: la página se queda arriba, como siempre. */
+html[data-js] .ck:not([data-ck-ready]) .ck-win:has(> .ck-panel:target) > .ck-panel:not(:target) {
+  display: none;
+}
+
+html[data-js] .ck:not([data-ck-ready]) .ck-panel:target {
+  display: block;
+  scroll-margin-top: 100vh;
+}
+
 html:not([data-js]) .ck-panel + .ck-panel {
   border-top: 1px solid var(--color-line);
 }
@@ -509,6 +522,20 @@ html[data-js] .ck-step:not([data-open]) {
   display: none;
 }
 
+/* Con #paso-N, ese paso en lugar del primero desde el primer pintado, como las partes de arriba:
+   la isla lo abre después sin que cambie nada. En el móvil el paso va en la hoja, que abre la
+   isla. */
+@media (min-width: 64rem) {
+  html[data-js] .ck:not([data-ck-ready]) .ck-detail:has(> .ck-step:target) > .ck-step:not(:target) {
+    display: none;
+  }
+
+  html[data-js] .ck:not([data-ck-ready]) .ck-detail > .ck-step:target {
+    display: grid;
+    scroll-margin-top: 100vh;
+  }
+}
+
 html:not([data-js]) .ck-step + .ck-step {
   border-top: 1px solid var(--color-line);
 }
@@ -540,7 +567,8 @@ html:not([data-js]) .ck-step + .ck-step {
   max-width: var(--measure);
 }
 
-html[data-js] .ck-step[data-open] .ck-step__scroll {
+html[data-js] .ck-step[data-open] .ck-step__scroll,
+html[data-js] .ck:not([data-ck-ready]) .ck-step:target .ck-step__scroll {
   animation: ck-in var(--duration-slow) var(--ease-out);
 }
 
@@ -1052,6 +1080,57 @@ a.ck-q__t:focus-visible {
 
 .ck-q__m:empty {
   display: none;
+}
+
+/* Hasta que llegan los detalles (fillDetails, checklist-ui.ts), el nombre del PNJ y las
+   coordenadas guardan su sitio con un bloque del esqueleto (DESIGN.md, Components: Skeleton), y
+   al llegar entran con un fundido sin mover el texto (SA-54). La isla pone data-ck-details en
+   main.ck y en la hoja del móvil (un <dialog> fuera de main.ck) cuando llegan o cuando fallan;
+   los huecos que se quedan vacíos se cierran entonces. */
+html[data-js] :is(.ck, .ck-sheet):not([data-ck-details]) :is([data-ck-npc], [data-ck-start]):empty {
+  display: block;
+  border-radius: 0.375rem;
+  background: var(--color-raised);
+  animation: skel-pulse 1.2s ease-in-out infinite;
+}
+
+/* Una barra a la altura de la línea del PNJ (1.4em). */
+html[data-js] :is(.ck, .ck-sheet):not([data-ck-details]) [data-ck-npc]:empty {
+  width: 8rem;
+  max-width: 100%;
+  height: 0.7em;
+  margin-block: 0.35em;
+}
+
+/* Lo que mide un chip de coordenadas (game.css, .coord). */
+html[data-js] :is(.ck, .ck-sheet):not([data-ck-details]) [data-ck-start]:empty {
+  width: 5.25rem;
+  height: 2rem;
+}
+
+/* Las de los objetivos, solo cuando van al lado del texto: en el móvil van debajo y la mayoría
+   se quedan vacías (un objetivo en el mismo mapa que el anterior no repite el chip). */
+@media (min-width: 36rem) {
+  html[data-js] :is(.ck, .ck-sheet):not([data-ck-details]) .ck-o [data-ck-coord]:empty {
+    display: block;
+    width: 5.25rem;
+    height: 2rem;
+    border-radius: 0.375rem;
+    background: var(--color-raised);
+    animation: skel-pulse 1.2s ease-in-out infinite;
+  }
+}
+
+html[data-js]
+  :is(.ck, .ck-sheet)[data-ck-details]
+  :is([data-ck-npc], [data-ck-start] > .coord, [data-ck-coord] > .coord, .ck-o__area) {
+  animation: ck-fill var(--duration-base) var(--ease-out);
+}
+
+@keyframes ck-fill {
+  from {
+    opacity: 0;
+  }
 }
 
 /* La nota de Torre de la misión, en su línea y apartada de su tipo. */
@@ -1707,6 +1786,11 @@ a.ck-q__t:focus-visible {
 /* ---------- el progreso (prototipo A): lo pinta la isla; sin JavaScript no sale ---------- */
 
 html:not([data-js]) .ck-js {
+  display: none !important;
+}
+
+/* Su contrario: lo que solo se lee sin JavaScript. */
+html[data-js] .ck-nojs {
   display: none !important;
 }
 
