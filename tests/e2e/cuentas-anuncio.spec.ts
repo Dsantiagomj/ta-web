@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
+import { hydrated } from './fixtures/hydrated'
 import { farFromFooter } from './fixtures/kofi'
 import { seedChecklists } from './seed/checklists'
 import { seedGuide, sharedDungeonGuide } from './seed/guides'
@@ -19,8 +20,12 @@ const AD = 100
 /** Donde empieza el anuncio: lo de la página tiene que acabar antes. */
 const AD_TOP = PHONE.height - AD
 
-/** Pone el anuncio fijo de abajo como lo pondría adsScript(). */
+/**
+ * Pone el anuncio fijo de abajo como lo pondría adsScript(), que corre después de `load`. Espera
+ * a la hidratación: antes, React quitaría `--ads-bottom` de <html> y la caja del anuncio.
+ */
 async function anchorAd(page: Page) {
+  await hydrated(page)
   await page.evaluate((height) => {
     document.documentElement.style.setProperty('--ads-bottom', `${height}px`)
     const ad = document.createElement('div')
