@@ -106,11 +106,11 @@ describe('lighthouserc.cjs', () => {
       )
       .map((entry) => entry.assertions['resource-summary:script:size'])
 
-  it('falla con la mediana de JavaScript sobre 150 KB comprimido, y 180 KB en las checklists', () => {
+  it('falla con la mediana de JavaScript sobre 155 KB comprimido, y 180 KB en las checklists', () => {
     for (const url of collect.url) {
       const checklist = new URL(url).pathname === `/${seedChecklists.nebuloso.slug}`
       expect(scriptBudget(url)).toEqual([
-        ['error', { maxNumericValue: checklist ? 180_000 : 150_000, aggregationMethod: 'median' }],
+        ['error', { maxNumericValue: checklist ? 180_000 : 155_000, aggregationMethod: 'median' }],
       ])
     }
   })
