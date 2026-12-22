@@ -24,6 +24,7 @@ import { Pages } from './collections/Pages'
 import { SubAreas } from './collections/SubAreas'
 import { QuestGuides } from './collections/QuestGuides'
 import { Redirects } from './collections/Redirects'
+import { withRestLimits } from './collections/rest-limits'
 import { Quests } from './collections/Quests'
 import { Users } from './collections/Users'
 import { BetaTesters } from './collections/BetaTesters'
@@ -113,29 +114,36 @@ export default buildConfig({
   // El orden es el del menú: primero el contenido de Torre, luego las imágenes, los datos
   // del juego (solo lectura) y las cuentas del panel. Cada grupo sale de `admin.group`.
   // Cada colección lleva arriba de su lista la línea de src/lib/admin/panel-guide.ts.
-  collections: withPanelDescriptions([
-    QuestGuides,
-    AchievementPages,
-    AchievementGroups,
-    DofusGuides,
-    Checklists,
-    Pages,
-    ClassPages,
-    DungeonPages,
-    Media,
-    Quests,
-    Items,
-    Monsters,
-    Dungeons,
-    Npcs,
-    SubAreas,
-    AchievementCategories,
-    Achievements,
-    GameDataRefreshes,
-    Redirects,
-    Users,
-    BetaTesters,
-  ]),
+  // Cada colección lleva los topes de la API REST para quien lee sin cuenta del panel
+  // (src/collections/rest-limits.ts): profundidad y documentos por página.
+  collections: withRestLimits(
+    withPanelDescriptions([
+      QuestGuides,
+      AchievementPages,
+      AchievementGroups,
+      DofusGuides,
+      Checklists,
+      Pages,
+      ClassPages,
+      DungeonPages,
+      Media,
+      Quests,
+      Items,
+      Monsters,
+      Dungeons,
+      Npcs,
+      SubAreas,
+      AchievementCategories,
+      Achievements,
+      GameDataRefreshes,
+      Redirects,
+      Users,
+      BetaTesters,
+    ]),
+  ),
+  // La profundidad máxima de cualquier lectura, también del local API: la más honda que hace el
+  // servidor (los textos del sitio, src/lib/site-copy/queries.ts). Payload trae 10.
+  maxDepth: 3,
   globals: [DofusGuidesIndex, ChecklistsIndex, SiteSettings, IndexTexts, Navigation, Ads],
   editor: lexicalEditor({ admin: { placeholder: panelStrings.editorPlaceholder } }),
   // GET /api/health, la comprobación de vida que llaman los monitores (nunca toca la base);

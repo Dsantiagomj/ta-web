@@ -54,6 +54,35 @@ describe('proxy en el host del sitio, con PANEL_URL', () => {
     }
   })
 
+  it('la API REST de Payload no existe en el host del sitio, y el 404 no se guarda', async () => {
+    withPanel()
+    for (const path of ['/api/quest-guides', '/api/globals/navigation', '/api/media/12']) {
+      const response = await proxy(from('www.torrentearcano.com', path))
+
+      expect(response.status, path).toBe(404)
+      expect(response.headers.get('cache-control'), path).toBe('private, no-store')
+      expect(response.headers.get('x-middleware-next'), path).toBeNull()
+    }
+  })
+
+  it('la API de las páginas sigue llegando a la app', async () => {
+    withPanel()
+    for (const path of ['/api/search/guides', '/api/checklists/nebuloso/details', '/api/me']) {
+      const response = await proxy(from('www.torrentearcano.com', path))
+
+      expect(response.headers.get('x-middleware-next'), path).toBe('1')
+    }
+  })
+
+  it('los archivos de la biblioteca siguen yendo al dominio de R2', async () => {
+    withPanel()
+    vi.stubEnv('MEDIA_BASE_URL', 'https://media.torrentearcano.com')
+    const response = await proxy(from('www.torrentearcano.com', '/api/media/file/torre.webp'))
+
+    expect(response.status).toBe(301)
+    expect(response.headers.get('location')).toBe('https://media.torrentearcano.com/torre.webp')
+  })
+
   it('quita payload-token de la petición antes de que llegue a la app', async () => {
     withPanel()
     const response = await proxy(
@@ -210,7 +239,12 @@ describe('proxy en el host del panel, con PANEL_URL', () => {
 describe('proxy sin PANEL_URL: todo como antes', () => {
   it('el panel y la API de cuentas siguen en el host del sitio, con su cookie', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', SITE)
-    for (const path of ['/admin', '/vista-previa/una-guia', '/api/users/login']) {
+    for (const path of [
+      '/admin',
+      '/vista-previa/una-guia',
+      '/api/users/login',
+      '/api/quest-guides',
+    ]) {
       const response = await proxy(
         from('www.torrentearcano.com', path, { cookie: 'payload-token=secreto' }),
       )
