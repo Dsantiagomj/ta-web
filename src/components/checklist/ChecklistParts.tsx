@@ -787,7 +787,12 @@ export function StepDetail({ step, last }: { step: StepView; last: number }) {
           </h3>
           {step.quests.length > 0 ? (
             <>
-              <p className="ck-q__howto">{s.questsHowto}</p>
+              {/* Las dos frases desde el servidor, y el CSS elige: la isla ya no cambia el texto
+                  al llegar, que pasaba de una línea a dos y bajaba la lista (SA-54). */}
+              <p className="ck-q__howto">
+                <span className="ck-nojs">{s.questsHowto}</span>
+                <span className="ck-js">{p.questHowto}</span>
+              </p>
               <ol className="ck-qs" role="list">
                 {step.quests.map((quest) => (
                   <QuestRow key={quest.dofusId} quest={quest} n={step.n} />

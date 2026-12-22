@@ -89,6 +89,12 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
   const status = $('[data-ck-status]')
   const empty = $('[data-ck-empty]')
   if (!pane || !sheet || !list) return () => {}
+  const root = pane.closest('.ck')
+  // Los huecos que guardaban el sitio (checklist.css) se llenan o, sin dato, se cierran. La hoja
+  // del móvil es un <dialog> fuera de main.ck y se lleva el paso abierto: también se marca.
+  const detailsArrived = () => {
+    for (const el of [root, sheet]) el?.setAttribute('data-ck-details', '')
+  }
   const fit = search ? fitPlaceholder(search) : undefined
   let current = 0
   let tab = 'diario'
@@ -262,6 +268,9 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     if (wide.matches) pick(1, { keepTab: true, hash: false })
     if (hashTab && tabs.some((link) => link.dataset.tab === hashTab)) selectTab(hashTab)
   }
+  // Hasta aquí el CSS enseñaba lo que pide la dirección (:target, checklist.css); desde ahora
+  // manda la isla, que ya abrió eso mismo: nada cambia en la pantalla.
+  root?.setAttribute('data-ck-ready', '')
 
   // El progreso guardado en el navegador: las casillas, la franja y los filtros. Se carga
   // aparte: la isla va también en las demás páginas de /<slug>, que no lo necesitan.
@@ -335,9 +344,13 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
       if (!response.ok) throw new Error(String(response.status))
       return response.json() as Promise<ChecklistDetails>
     })
-    .then(fillDetails)
+    .then((details) => {
+      fillDetails(details)
+      detailsArrived()
+    })
     .catch((error: unknown) => {
       if (controller.signal.aborted) return
+      detailsArrived()
       if (status) status.textContent = s.loadFailed
       console.error(error)
     })
