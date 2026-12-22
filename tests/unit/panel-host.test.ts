@@ -1,3 +1,6 @@
+import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -130,18 +133,83 @@ describe('routeByHost', () => {
       expect(route('www.torrentearcano.com', '//admin').response?.kind).toBe('redirect')
     })
 
-    it('deja pasar el resto: páginas, la API pública y rutas parecidas', () => {
+    it('deja pasar el resto: páginas, la API de la web y rutas parecidas', () => {
       for (const path of [
         '/',
         '/una-guia',
         '/api/me',
         '/api/health',
-        '/api/quest-guides',
-        '/api/usersx',
         '/administrar',
         '/vista-previar',
       ]) {
         expect(route('www.torrentearcano.com', path), path).toEqual({ surface: 'site' })
+      }
+    })
+
+    it('la API REST de Payload no existe en el sitio: colecciones, globals y lo que solo usa el panel', () => {
+      for (const path of [
+        '/api',
+        '/api/quest-guides',
+        '/api/quest-guides/12',
+        '/api/checklists',
+        '/api/checklists/12',
+        '/api/checklists/una/details/otra',
+        '/api/media',
+        '/api/media/12',
+        '/api/globals/navigation',
+        '/api/payload-preferences',
+        '/api/usersx',
+        '/api/subareas/12/zone-background',
+        '/api/panel-search',
+        '/api/dofusdb-items/search',
+        '/api/game-data/refresh',
+        '/api/searchx',
+        '/api/mex',
+      ]) {
+        expect(route('www.torrentearcano.com', path).response, path).toEqual({ kind: 'notFound' })
+      }
+    })
+
+    it('tampoco con mayúsculas, %-escapes ni barras repetidas', () => {
+      for (const path of ['/API/Quest-Guides', '/api/%71uest-guides', '/api//quest-guides']) {
+        expect(route('www.torrentearcano.com', path).response, path).toEqual({ kind: 'notFound' })
+      }
+    })
+
+    it('sirve la API que llaman las páginas y los monitores', () => {
+      for (const path of [
+        '/api/health',
+        '/api/ready',
+        '/api/search/guides',
+        '/api/checklists/nebuloso/details',
+        '/api/checklists/poster-progress',
+        '/api/media/file/torre.webp',
+        '/api/auth/get-session',
+        '/api/auth/callback/google',
+        '/api/me',
+        '/api/progress',
+        '/api/progress/import-offer',
+        '/api/progress/imports/3/undo',
+        '/api/comentarios/5/reporte',
+        '/api/correo/webhook',
+        '/api/cuenta/exportar',
+        '/api/directo',
+        '/api/grupos/invitacion/abc',
+      ]) {
+        expect(route('www.torrentearcano.com', path), path).toEqual({ surface: 'site' })
+      }
+    })
+
+    it('sirve cada ruta de la web (src/app/(frontend)/api): una nueva no queda en 404 sin querer', () => {
+      const root = join(process.cwd(), 'src/app/(frontend)/api')
+      const segments = readdirSync(root, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name)
+      expect(segments.length).toBeGreaterThan(0)
+      for (const segment of segments) {
+        const path = `/api/${segment}`
+        expect(route('www.torrentearcano.com', path), path).toEqual({ surface: 'site' })
+        expect(route('www.torrentearcano.com', `${path}/x`), path).toEqual({ surface: 'site' })
       }
     })
 

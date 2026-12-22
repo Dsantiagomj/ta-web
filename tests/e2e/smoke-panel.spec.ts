@@ -26,4 +26,16 @@ test.describe('el sitio no sirve el panel @smoke', () => {
       expect(response.headers()['set-cookie'], path).toBeUndefined()
     }
   })
+
+  test('la API REST de Payload no existe en el sitio; la de las páginas sí', async ({
+    request,
+  }) => {
+    for (const path of ['/api/quest-guides', '/api/globals/navigation']) {
+      const response = await request.get(path, { maxRedirects: 0 })
+
+      expect(response.status(), path).toBe(404)
+    }
+    const index = await request.get('/api/search/guides')
+    expect(index.status()).toBe(200)
+  })
 })

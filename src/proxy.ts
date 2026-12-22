@@ -27,8 +27,9 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 // petición, no al compilar. Sin matcher, para cubrir también los estáticos, la API y el
 // panel. Nueve cosas:
 // - Con PANEL_URL, el panel vive en su propio host (src/lib/site/panel-host.ts): en el del
-//   sitio, /admin y /vista-previa van al panel (308), las rutas de acceso de Payload
-//   (/api/users/…) responden 404 y la cookie payload-token no llega a la app, y se caduca; en
+//   sitio, /admin y /vista-previa van al panel (308), la API REST de Payload (sus rutas de
+//   acceso, /api/users/…, incluidas) responde 404 salvo lo que usan las páginas, y la cookie
+//   payload-token no llega a la app, y se caduca; en
 //   el del panel, solo se sirve el panel, su API y los estáticos, todo con noindex, y solo a
 //   lo que pasó por Cloudflare (x-ta-edge): el origen de Railway no se salta Access. Es lo
 //   primero: ni los anuncios del sitio pueden usar una sesión del panel.

@@ -1,4 +1,6 @@
+import { POSTER_PROGRESS_URL } from '../checklists/poster-progress-url'
 import { previewOrigin } from '../guides/preview'
+import { GUIDE_SEARCH_INDEX_URL } from '../search/guide-index'
 import { siteUrl } from './origin'
 
 type Env = Record<string, string | undefined>
@@ -108,12 +110,61 @@ const at = (origin: string, pathname: string, search: string) =>
   `${origin}/${pathname.replace(/^[/\\]+/, '')}${search}`
 
 /**
+ * Las rutas de la web en src/app/(frontend)/api (una carpeta cada una). Una carpeta nueva entra
+ * aquí: tests/unit/panel-host.test.ts falla si falta alguna.
+ */
+const SITE_API_ROUTES = [
+  'auth',
+  'comentarios',
+  'correo',
+  'cuenta',
+  'directo',
+  'equipo',
+  'grupos',
+  'guardadas',
+  'me',
+  'notas',
+  'personajes',
+  'planificador',
+  'progress',
+].map((segment) => `/api/${segment}`)
+
+/** Los endpoints de Payload que llaman las páginas y los monitores, tal cual. */
+const SITE_PAYLOAD_ENDPOINTS = [
+  '/api/health',
+  '/api/ready',
+  GUIDE_SEARCH_INDEX_URL,
+  POSTER_PROGRESS_URL,
+]
+
+/** Los detalles de una checklist (src/lib/checklists/details-url.ts). */
+const CHECKLIST_DETAILS = /^\/api\/checklists\/[^/]+\/details$/
+
+/** Los archivos de la biblioteca: con MEDIA_BASE_URL, el proxy responde 301 al dominio de R2. */
+const MEDIA_FILE_PREFIX = '/api/media/file/'
+
+/**
+ * Si el host del sitio sirve esta ruta de /api (ya comparable). La API REST de Payload
+ * (colecciones, globals, versiones y los endpoints del panel) no: solo la usa el panel, en su
+ * host, y en el del sitio cualquiera podría leer con ella todo el contenido de una vez.
+ */
+function siteServesApi(path: string): boolean {
+  return (
+    SITE_API_ROUTES.some((prefix) => underPath(path, prefix)) ||
+    SITE_PAYLOAD_ENDPOINTS.includes(path) ||
+    CHECKLIST_DETAILS.test(path) ||
+    path.startsWith(MEDIA_FILE_PREFIX)
+  )
+}
+
+/**
  * A qué host llegó la petición y qué hace falta con ella (con PANEL_URL puesta):
  * - host del panel, solo si pasó por Cloudflare (si no, 404): sirve /admin, /api, /vista-previa, /_next y los archivos estáticos;
  *   robots.txt lo responde él; lo demás va al mismo camino del sitio (308);
  * - cualquier otro host (el del sitio, el de Railway, localhost): es el sitio. /admin y
- *   /vista-previa van al panel (308) y las rutas de acceso de las cuentas del panel
- *   (/api/users/… y GraphQL) no existen (404): nadie saca una sesión del panel en el host público.
+ *   /vista-previa van al panel (308) y la API REST de Payload no existe (404), con sus rutas de
+ *   acceso (/api/users/…) y GraphQL: nadie saca una sesión del panel en el host público, ni lee
+ *   las colecciones enteras. Solo quedan las rutas de /api que usan las páginas (siteServesApi).
  */
 export function routeByHost(input: {
   panelOrigin: string | null
@@ -150,9 +201,8 @@ export function routeByHost(input: {
   if (underPath(path, '/admin') || underPath(path, '/vista-previa')) {
     return { surface: 'site', response: { kind: 'redirect', to: at(panel, pathname, search) } }
   }
-  // Las rutas de acceso de Payload: REST (/api/users/…) y GraphQL, que tiene su propio login.
-  const panelOnly = ['/api/users', '/api/graphql', '/api/graphql-playground']
-  if (panelOnly.some((prefix) => underPath(path, prefix))) {
+  // La API de Payload, con sus rutas de acceso (/api/users/…) y GraphQL, que tiene su propio login.
+  if (underPath(path, '/api') && !siteServesApi(path)) {
     return { surface: 'site', response: { kind: 'notFound' } }
   }
   return { surface: 'site' }
