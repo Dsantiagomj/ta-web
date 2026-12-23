@@ -69,6 +69,35 @@ describe('enviar lo pendiente', () => {
     expect(storage.getItem(KEY)).toBe(before)
   })
 
+  it('suelta solo lo que el servidor señala como inválido, y lo demás se envía', async () => {
+    storage.setItem(KEY, '{"picks":["ocre","purpura","turquesa"]}')
+    const fetcher = vi.fn(async (_: string, init?: RequestInit) => {
+      const keys = (bodyOf([_, init]).entries as { key: string }[]).map((entry) => entry.key)
+      const bad = keys.indexOf('pick:purpura')
+      return bad < 0 ? ok() : json({ error: 'invalid_entries', indexes: [bad] }, 400)
+    })
+    expect(await pushPlanner(storage, 'c1', fetcher)).toEqual({ status: 'ok' })
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(pending()).toEqual([])
+    // En este navegador sigue marcado, y no se envía en cada carga.
+    expect(readSaved(storage, 'c1').state.picks).toEqual(['ocre', 'purpura', 'turquesa'])
+    await pushPlanner(storage, 'c1', fetcher)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  it('lo que cambia mientras el servidor lo rechaza sigue pendiente', async () => {
+    storage.setItem(KEY, '{"picks":["ocre","purpura"]}')
+    const later = BEFORE_TIMES + 5
+    const fetcher = vi.fn(async () => {
+      if (fetcher.mock.calls.length > 1) return ok()
+      const at = { 'pick:ocre': BEFORE_TIMES, 'pick:purpura': later }
+      storage.setItem(KEY, JSON.stringify({ picks: ['ocre'], at, unsent: Object.keys(at) }))
+      return json({ error: 'invalid_entries', indexes: [1] }, 400)
+    })
+    expect(await pushPlanner(storage, 'c1', fetcher)).toEqual({ status: 'ok' })
+    expect(pending()).toEqual(['pick:purpura'])
+  })
+
   it('lo que otra pestaña borró al cerrar sesión mientras se enviaba no vuelve', async () => {
     await pushPlanner(storage, 'c1', async () => {
       storage.removeItem(KEY)
