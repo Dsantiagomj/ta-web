@@ -2,7 +2,8 @@
 // las demás del progreso: las tarjetas las pinta el servidor (PlannerCards) y esto les da el
 // estado (elegida o no, «Te faltan N de M») y dibuja la ruta con `planRoute`.
 //
-// - Lo elegido y las mazmorras hechas se guardan por personaje (`ta-web:planner:<id>`).
+// - Lo elegido y las mazmorras hechas se guardan por personaje (`ta-web:planner:<id>`) y en su
+//   cuenta (lib/planner/client/sync.ts).
 // - Marcar una misión escribe lo mismo que en toda la web (`markQuest`, `ta-web:progress`), con
 //   el aviso «hecha» y «Deshacer» de las guías.
 // - «Antes de empezar»: si los Dofus elegidos piden mazmorras que ninguna misión suya pide, la
@@ -55,7 +56,9 @@ import {
   shortDungeon,
   summaryParts,
   type PlannerState,
+  type VisitChanges,
 } from '@/lib/planner/client/logic'
+import { withChanges } from '@/lib/planner/client/saved'
 import {
   copyText,
   isGot,
@@ -65,6 +68,7 @@ import {
   type ShopRow,
 } from '@/lib/planner/client/shopping'
 import { plannerStrings as s } from '@/lib/planner/client/strings'
+import { createPlannerSync, readSaved, writeSaved } from '@/lib/planner/client/sync'
 import { planRoute } from '@/lib/planner/route'
 import type {
   BeforeDungeon,
@@ -184,7 +188,8 @@ export function startPlanner(
   // Hasta que se conoce al personaje, lo tocado va a la clave suelta y se apunta aquí para él.
   let waiting = characterId === null
   const changes = noChanges()
-  // El Dofus de `?dofus=`: se añade al llegar y de nuevo si el personaje aparece después.
+  // El Dofus de `?dofus=`: se añade al llegar y de nuevo si el personaje aparece después. Puesto en
+  // un personaje, ya se usó: si luego se quita, aquí o en otro navegador, no vuelve.
   let arrival: string | null = new URLSearchParams(window.location.search).get('dofus')
   type View = 'ruta' | 'compras'
   let view: View =
@@ -196,12 +201,37 @@ export function startPlanner(
   /** Las mazmorras de «Antes de empezar»: las que faltan y las ya hechas. */
   const beforeSplit = () => splitBefore(beforeDungeons(data, state.picks), state.dungeons)
 
-  const saveState = () => {
+  /** Guarda lo tocado sin personaje conocido, en la clave suelta: no es de ninguna cuenta. */
+  const saveLoose = () => {
     try {
-      storage.setItem(plannerKey(characterId), JSON.stringify(state))
+      storage.setItem(plannerKey(null), JSON.stringify(state))
     } catch {
       // Sin dónde guardar, lo elegido vale mientras la página siga abierta.
     }
+  }
+
+  /** Lo del personaje también está en su cuenta: se trae al llegar y se envía al cambiar. */
+  const sync = createPlannerSync({
+    storage,
+    fetch: (input, init) => window.fetch(input, init),
+    onChange: () => {
+      loadState()
+      if (!holding) render()
+    },
+  })
+  /** Solo los de quien abrió la página: de otro, su cuenta no dejaría. */
+  const followCharacter = () =>
+    sync.follow(characterId !== null && ownCharacters.includes(characterId) ? characterId : null)
+
+  /**
+   * Guarda unos cambios en lo del personaje, cada uno con su hora. Se ponen encima de lo que hay
+   * guardado y no de lo que esta pestaña tenía: otra pudo cambiar algo más.
+   */
+  const saveChanges = (id: string, changed: VisitChanges) => {
+    const saved = withChanges(readSaved(storage, id), changed, Date.now())
+    // Sin dónde guardar, lo elegido vale mientras la página siga abierta.
+    state = writeSaved(storage, id, saved) ? saved.state : applyChanges(state, changed)
+    sync.touched()
   }
 
   const readRaw = (key: string): string | null => {
@@ -216,17 +246,30 @@ export function startPlanner(
   const looseBefore = waiting ? readRaw(plannerKey(null)) : null
 
   const loadState = () => {
-    const saved = parseState(readRaw(plannerKey(characterId)))
-    const picks = mergePicks(saved.picks, arrival, known)
-    state = waiting ? applyChanges({ ...saved, picks }, changes) : { ...saved, picks }
-    if (picks !== saved.picks) saveState()
+    if (characterId !== null) state = readSaved(storage, characterId).state
+    else {
+      const saved = parseState(readRaw(plannerKey(null)))
+      state = waiting ? applyChanges(saved, changes) : saved
+    }
+    const picks = mergePicks(state.picks, arrival, known)
+    if (characterId !== null) arrival = null
+    if (picks === state.picks) return
+    if (characterId !== null) return update({ ...state, picks })
+    // Con el que se llegó no es un cambio del miembro: no se apunta para el personaje.
+    state = { ...state, picks }
+    saveLoose()
   }
 
   /** Cambia lo que se guarda; mientras no se conoce al personaje, también lo apunta para él. */
   const update = (next: PlannerState) => {
+    if (characterId !== null) {
+      const changed = noChanges()
+      noteChanges(changed, state, next)
+      return saveChanges(characterId, changed)
+    }
     if (waiting) noteChanges(changes, state, next)
     state = next
-    saveState()
+    saveLoose()
   }
 
   /** El Dofus de `?dofus=` también es de esta visita, si es de una guía publicada. */
@@ -235,11 +278,10 @@ export function startPlanner(
   }
 
   /** La primera llegada del personaje: lo de esta visita pasa a él y sale de la clave suelta. */
-  const giveToCharacter = () => {
+  const giveToCharacter = (id: string) => {
     keepArrival()
     waiting = false
-    state = applyChanges(state, changes)
-    saveState()
+    saveChanges(id, changes)
     try {
       if (looseBefore === null) storage.removeItem(plannerKey(null))
       else storage.setItem(plannerKey(null), looseBefore)
@@ -1327,7 +1369,8 @@ export function startPlanner(
       }
       characterId = next
       loadState()
-      if (own) giveToCharacter()
+      if (own) giveToCharacter(next)
+      followCharacter()
     }
     if (!holding) render()
     if (!characterDue()) onCharacter?.()
@@ -1352,14 +1395,17 @@ export function startPlanner(
   const onPick = () => window.setTimeout(reread, 0)
   window.addEventListener(PICK_CHARACTER_EVENT, onPick)
 
+  const linked = arrival !== null
   loadState()
+  followCharacter()
   // `?dofus=` ya se usó: se quita de la dirección y se deja `?vista=`.
-  if (arrival) replaceQuery((params) => params.delete('dofus'))
+  if (linked) replaceQuery((params) => params.delete('dofus'))
   draw()
 
   return () => {
     started = false
     offWrite()
+    sync.stop()
     root.removeEventListener('click', onClick)
     root.removeEventListener('change', onChange)
     root.removeEventListener('keydown', onKey)

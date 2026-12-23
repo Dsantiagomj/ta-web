@@ -129,13 +129,13 @@ export function changedEntries(before: Progress, after: Progress): SyncEntry[] {
 }
 
 /** Parte las entradas en peticiones que caben en el límite del servidor (entradas y bytes). */
-export function chunkEntries(
-  entries: SyncEntry[],
+export function chunkEntries<T extends object>(
+  entries: T[],
   maxEntries = 500,
   maxBytes = 56 * 1024,
-): SyncEntry[][] {
-  const chunks: SyncEntry[][] = []
-  let current: SyncEntry[] = []
+): T[][] {
+  const chunks: T[][] = []
+  let current: T[] = []
   let bytes = 0
   for (const entry of entries) {
     const size = JSON.stringify(entry).length + 1

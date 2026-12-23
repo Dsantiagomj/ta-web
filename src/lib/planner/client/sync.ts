@@ -1,0 +1,235 @@
+// Lo del planificador entre el navegador y la cuenta. Va aparte de la sincronización del progreso
+// (src/lib/progress-sync/sync.ts) porque cada personaje tiene su propia clave en el navegador:
+// cambiar de personaje no la vacía, y se envía siempre a nombre del suyo. Usa la misma
+// /api/progress, con el tipo `planner`.
+import { chunkEntries } from '@/lib/progress-sync/entries'
+import {
+  PROGRESS_URL,
+  pushEntries,
+  retryAfterMs,
+  type FetchLike,
+} from '@/lib/progress-sync/transport'
+
+import { PLANNER_KIND } from '../entries'
+import {
+  mergeSaved,
+  parseSaved,
+  savedText,
+  settle,
+  unsentEntries,
+  type PlannerSaved,
+} from './saved'
+import { plannerKey } from './state'
+
+export interface PlannerStorage {
+  getItem(key: string): string | null
+  setItem(key: string, value: string): void
+}
+
+export type PlannerSent =
+  /** El servidor lo tiene todo. */
+  | { status: 'ok' }
+  /** Sin red, con el servidor caído o demasiadas peticiones: se reintenta. */
+  | { status: 'retry'; afterMs?: number }
+  /**
+   * Ahora no se puede guardar y reintentar no lo arregla: la sesión caducó, el personaje es de solo
+   * lectura o el servidor es de una versión anterior. Lo de este navegador se queda en él.
+   */
+  | { status: 'kept' }
+
+/** Si el navegador guarda algo de ese personaje. */
+function hasSaved(storage: PlannerStorage, id: string): boolean {
+  try {
+    return storage.getItem(plannerKey(id)) !== null
+  } catch {
+    return false
+  }
+}
+
+export function readSaved(storage: PlannerStorage, id: string): PlannerSaved {
+  try {
+    return parseSaved(storage.getItem(plannerKey(id)))
+  } catch {
+    // Sin almacenamiento, como si no hubiera nada.
+    return parseSaved(null)
+  }
+}
+
+/** Si consta que el servidor tiene todo lo de ese personaje. Sin poder leerlo, no consta. */
+export function isAllSent(storage: PlannerStorage, id: string): boolean {
+  try {
+    return parseSaved(storage.getItem(plannerKey(id))).unsent.length === 0
+  } catch {
+    return false
+  }
+}
+
+/** Guarda lo del personaje; `false` si el navegador no deja. */
+export function writeSaved(storage: PlannerStorage, id: string, saved: PlannerSaved): boolean {
+  try {
+    storage.setItem(plannerKey(id), savedText(saved))
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Envía lo que falta de ese personaje. Lo que el servidor confirma deja de estar pendiente. */
+export async function pushPlanner(
+  storage: PlannerStorage,
+  id: string,
+  fetcher: FetchLike,
+  options: { keepalive?: boolean } = {},
+): Promise<PlannerSent> {
+  for (const chunk of chunkEntries(unsentEntries(readSaved(storage, id)))) {
+    const result = await pushEntries(chunk, fetcher, { ...options, profile: id })
+    if (result.status === 'retry') return { status: 'retry' }
+    if (result.status === 'rate-limited') return { status: 'retry', afterMs: result.retryAfterMs }
+    if (result.status !== 'ok') return { status: 'kept' }
+    // Se lee otra vez: mientras se enviaba pudo cambiar algo, aquí o en otra pestaña. Si otra cerró
+    // la sesión y borró la clave, no se vuelve a crear.
+    const now = readSaved(storage, id)
+    if (now.unsent.length > 0) writeSaved(storage, id, settle(now, chunk, result.now))
+  }
+  return { status: 'ok' }
+}
+
+/** Trae lo de la cuenta y lo junta con lo del navegador. `changed` si aquí hay algo nuevo. */
+export async function pullPlanner(
+  storage: PlannerStorage,
+  id: string,
+  fetcher: FetchLike,
+): Promise<PlannerSent & { changed?: true }> {
+  const had = hasSaved(storage, id)
+  let entries: unknown
+  try {
+    const query = new URLSearchParams({ profile: id, kind: PLANNER_KIND })
+    const response = await fetcher(`${PROGRESS_URL}?${query}`, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    })
+    if (response.status === 429) return { status: 'retry', afterMs: retryAfterMs(response) }
+    if (response.status >= 500 || response.status === 408) return { status: 'retry' }
+    if (!response.ok) return { status: 'kept' }
+    entries = ((await response.json()) as { entries?: unknown }).entries
+  } catch {
+    return { status: 'retry' }
+  }
+  if (!Array.isArray(entries)) return { status: 'retry' }
+  // Se borró mientras tanto: se cerró la sesión, y lo de la cuenta no vuelve a este navegador.
+  if (had && !hasSaved(storage, id)) return { status: 'ok' }
+  const saved = readSaved(storage, id)
+  const merged = mergeSaved(saved, entries)
+  if (merged === saved || !writeSaved(storage, id, merged)) return { status: 'ok' }
+  return { status: 'ok', changed: true }
+}
+
+/** Cuántas veces se repite el envío si algo cambió mientras se enviaba. */
+const MAX_ROUNDS = 3
+
+/** Envía lo pendiente de varios personajes, uno detrás de otro. `false` si algo hay que reintentarlo. */
+export async function pushPlanners(
+  storage: PlannerStorage,
+  ids: Iterable<string>,
+  fetcher: FetchLike,
+): Promise<boolean> {
+  let done = true
+  for (const id of new Set(ids)) {
+    let sent = await pushPlanner(storage, id, fetcher)
+    for (let round = 1; round < MAX_ROUNDS; round += 1) {
+      if (sent.status !== 'ok' || readSaved(storage, id).unsent.length === 0) break
+      sent = await pushPlanner(storage, id, fetcher)
+    }
+    if (sent.status === 'retry') done = false
+  }
+  return done
+}
+
+const PUSH_DELAY_MS = 1500
+const MAX_BACKOFF_MS = 60_000
+
+export interface PlannerSync {
+  /** El personaje que se ve ahora: trae lo suyo y envía lo pendiente. `null`, ninguno. */
+  follow(id: string | null): void
+  /** Algo cambió: se envía en un momento. */
+  touched(): void
+  stop(): void
+}
+
+/**
+ * La sincronización de la página del planificador: al llegar, al volver a la pestaña y al recuperar
+ * la red trae y envía; con cada cambio, envía. `onChange` cuando lo traído cambió algo de aquí.
+ */
+export function createPlannerSync(deps: {
+  storage: PlannerStorage
+  fetch: FetchLike
+  onChange: () => void
+}): PlannerSync {
+  const { storage, fetch: fetcher, onChange } = deps
+  let id: string | null = null
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let failures = 0
+  let stopped = false
+
+  const later = (run: () => void, ms: number) => {
+    clearTimeout(timer)
+    if (!stopped) timer = setTimeout(run, ms)
+  }
+  /** Tras un intento: si hay que repetir, con espera creciente. */
+  const settled = (result: PlannerSent, again: () => void) => {
+    if (result.status !== 'retry') {
+      failures = 0
+      return
+    }
+    failures += 1
+    later(again, result.afterMs ?? Math.min(MAX_BACKOFF_MS, PUSH_DELAY_MS * 2 ** failures))
+  }
+
+  const push = async (options?: { keepalive?: boolean }) => {
+    const mine = id
+    clearTimeout(timer)
+    if (mine === null) return
+    const result = await pushPlanner(storage, mine, fetcher, options)
+    if (mine === id) settled(result, () => void push())
+  }
+  const sync = async () => {
+    const mine = id
+    clearTimeout(timer)
+    if (mine === null) return
+    const result = await pullPlanner(storage, mine, fetcher)
+    if (stopped || mine !== id) return
+    if (result.changed) onChange()
+    if (result.status === 'ok') await push()
+    else settled(result, () => void sync())
+  }
+
+  const onVisibility = () =>
+    void (document.visibilityState === 'hidden' ? push({ keepalive: true }) : sync())
+  const onHide = () => void push({ keepalive: true })
+  const onOnline = () => void sync()
+  document.addEventListener('visibilitychange', onVisibility)
+  window.addEventListener('pagehide', onHide)
+  window.addEventListener('online', onOnline)
+
+  return {
+    follow(next) {
+      if (next === id) return
+      // Lo del que se deja sale ya; lo del nuevo se trae.
+      if (id !== null) void pushPlanner(storage, id, fetcher)
+      id = next
+      failures = 0
+      void sync()
+    },
+    touched() {
+      later(() => void push(), PUSH_DELAY_MS)
+    },
+    stop() {
+      void push({ keepalive: true })
+      stopped = true
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('pagehide', onHide)
+      window.removeEventListener('online', onOnline)
+    },
+  }
+}

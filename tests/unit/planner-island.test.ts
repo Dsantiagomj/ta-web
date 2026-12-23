@@ -89,7 +89,16 @@ const out = () => root.querySelector('[data-plan-out]')!
 const card = (slug: string) => root.querySelector<HTMLButtonElement>(`[data-pick="${slug}"]`)!
 const note = (slug: string) => card(slug).querySelector('[data-plan-note]')!.textContent
 
+/** /api/progress de mentira: lo que la cuenta tiene de los personajes de la página. */
+let account: unknown[]
+const api = vi.fn(async (_url: string, init?: RequestInit) =>
+  Response.json(init?.method === 'POST' ? { now: 1 } : { entries: account, now: 1 }),
+)
+
 beforeEach(() => {
+  account = []
+  api.mockClear()
+  vi.stubGlobal('fetch', api)
   localStorage.clear()
   window.history.replaceState(null, '', '/planificador')
 })
@@ -97,6 +106,7 @@ afterEach(() => {
   stop?.()
   document.body.innerHTML = ''
   vi.useRealTimers()
+  vi.unstubAllGlobals()
 })
 
 describe('startPlanner', () => {
@@ -767,7 +777,7 @@ describe('«Antes de empezar»', () => {
       arrive('c1')
       vi.advanceTimersByTime(500)
 
-      expect(saved(':c1')).toEqual({
+      expect(saved(':c1')).toMatchObject({
         picks: ['esmeralda'],
         runs: ['x@1'],
         owned: { '10': 2 },
@@ -942,6 +952,55 @@ describe('«Antes de empezar»', () => {
         copy()
         expect(writeText).toHaveBeenCalledWith('Lista de compras\n5 × Cuerda\nAnillo')
       })
+    })
+
+    it('lo de la cuenta se junta con lo de aquí, y cada cambio se envía', async () => {
+      vi.useFakeTimers()
+      save(':c1', { picks: ['esmeralda'] })
+      account = [
+        { kind: 'planner', key: 'pick:purpura', at: 5, value: true },
+        { kind: 'planner', key: 'dungeon:7', at: 5, value: true },
+      ]
+      arrive('c1')
+      mount(beforeData, ['c1'])
+      await vi.advanceTimersByTimeAsync(0)
+      expect(card('purpura').getAttribute('aria-pressed')).toBe('true')
+      expect(saved(':c1')).toMatchObject({ picks: ['esmeralda', 'purpura'], dungeons: ['7'] })
+      expect(saved(':c1').unsent).toEqual([])
+
+      card('purpura').click()
+      await vi.advanceTimersByTimeAsync(2000)
+      const last = JSON.parse(api.mock.calls.at(-1)![1]!.body as string)
+      expect(last).toEqual({
+        profile: 'c1',
+        entries: [{ kind: 'planner', key: 'pick:purpura', at: expect.any(Number), removed: true }],
+      })
+    })
+
+    it('el Dofus de ?dofus= que se quitó en otro navegador no vuelve al traer lo de la cuenta', async () => {
+      vi.useFakeTimers()
+      window.history.replaceState(null, '', '/planificador?dofus=purpura')
+      arrive('c1')
+      mount(beforeData, ['c1'])
+      expect(window.location.search).toBe('')
+      await vi.advanceTimersByTimeAsync(0)
+      expect(card('purpura').getAttribute('aria-pressed')).toBe('true')
+
+      const at = Date.now() + 1000
+      account = [{ kind: 'planner', key: 'pick:purpura', at, removed: true }]
+      api.mockClear()
+      window.dispatchEvent(new Event('online'))
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(card('purpura').getAttribute('aria-pressed')).toBe('false')
+      expect(api.mock.calls.filter(([, init]) => init?.method === 'POST')).toEqual([])
+    })
+
+    it('un cambio no pisa lo que otra pestaña acaba de guardar', () => {
+      arrive('c1')
+      mount(beforeData, ['c1'])
+      save(':c1', { picks: ['purpura'], dungeons: ['7'] })
+      card('esmeralda').click()
+      expect(saved(':c1')).toMatchObject({ picks: ['purpura', 'esmeralda'], dungeons: ['7'] })
     })
 
     it('con el planificador abierto en otra pestaña, no pierde lo suyo', () => {

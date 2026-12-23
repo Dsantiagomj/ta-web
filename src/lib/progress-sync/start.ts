@@ -12,6 +12,7 @@ import type { ReactNode } from 'react'
 
 import { charactersOf, writeCharacters } from '@/lib/checklists/progress/character'
 import { PROGRESS_KEY } from '@/lib/checklists/progress/store'
+import { pushPlanners } from '@/lib/planner/client/sync'
 
 import { stashGuest } from './guest'
 import { findLocal } from './import'
@@ -69,6 +70,18 @@ function noteCharacters(storage: SyncStorage, me: unknown, activeId: string | un
   writeCharacters(storage, active ? { v: 1, active: active.id, list } : null)
 }
 
+/**
+ * Lo del planificador que este navegador aún no envió, de cualquier personaje de la cuenta: lo de
+ * antes de guardarlo en ella, o lo que se quedó sin red. Va por su cuenta (lib/planner/client/sync.ts):
+ * es de un personaje con nombre, así que no espera al diálogo de importar. Los de solo lectura no
+ * lo admitirían.
+ */
+function sendPlanners(storage: SyncStorage, me: unknown): void {
+  const list = charactersOf((me as { profiles?: unknown } | null)?.profiles)
+  const ids = list.filter((c) => !c.readOnly).map((c) => c.id)
+  void pushPlanners(storage, ids, (input, init) => window.fetch(input, init))
+}
+
 /** Arranca la sincronización de esta pestaña. Una sola vez por carga de página. */
 export async function startProgressSync(
   me: unknown,
@@ -96,6 +109,7 @@ export async function startProgressSync(
     }
     const profile = defaultProfile(me)
     const bound = readState(storage).profile
+    sendPlanners(storage, me)
     // Otro personaje de la misma cuenta ya atado aquí (se eligió en el selector) sigue siéndolo.
     const ids = charactersOf((me as { profiles?: unknown } | null)?.profiles).map((c) => c.id)
     if (!profile || bound === profile.id || (bound && ids.includes(bound))) {

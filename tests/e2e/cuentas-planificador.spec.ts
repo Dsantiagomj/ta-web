@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { newClient } from './fixtures/cuentas-api'
+import { ORIGIN, memberCookies, newClient } from './fixtures/cuentas-api'
 import { DEFAULT_CHARACTER, signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
 import { farFromFooter } from './fixtures/kofi'
@@ -251,6 +251,60 @@ test('lo que se marca antes de que llegue el personaje se le queda guardado', as
   await page.reload()
   await expect(who).toBeVisible()
   await expect(plan.getByText('Mazmorras hechas (1)')).toBeVisible()
+  await context.close()
+})
+
+// Lo del planificador va con la cuenta: dos navegadores ven lo mismo, lo que se quita en uno no
+// vuelve desde el otro, y al salir no queda en el navegador porque ya está guardado.
+test('lo que se marca se ve en otro navegador, y al cerrar sesión se va de este', async ({
+  playwright,
+  browser,
+}) => {
+  test.setTimeout(90_000)
+  const { context, page, email, cookie } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  const keys = (at: Page) =>
+    at.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('ta-web:planner')))
+  /** Lo del planificador llegó a la cuenta, con la clave que se dice. */
+  const sent = (at: Page, key: string) =>
+    at.waitForResponse(
+      (response) =>
+        response.url().endsWith('/api/progress') &&
+        response.ok() &&
+        (response.request().postData() ?? '').includes(key),
+    )
+
+  await page.goto(PLANNER)
+  await expect(page.getByText(`Progreso de ${DEFAULT_CHARACTER.name}`)).toBeVisible()
+  const picks = sent(page, `pick:${seedDofus.dofawa.slug}`)
+  await card(page).click()
+  await page.getByRole('button', { name: new RegExp(seedDofus.dofawa.name) }).click()
+  await picks
+
+  const other = await browser.newContext({ baseURL: ORIGIN })
+  await other.addCookies(memberCookies(cookie))
+  const second = await other.newPage()
+  await second.goto(PLANNER)
+  const dofawa = second.getByRole('button', { name: new RegExp(seedDofus.dofawa.name) })
+  await expect(card(second)).toHaveAttribute('aria-pressed', 'true')
+  await expect(dofawa).toHaveAttribute('aria-pressed', 'true')
+  const removal = sent(second, `pick:${OCRE.slug}`)
+  await card(second).click()
+  await removal
+  await other.close()
+
+  // El primero aún lo tiene marcado en su navegador: manda lo último que se hizo.
+  await page.reload()
+  await expect(card(page)).toHaveAttribute('aria-pressed', 'false')
+  await expect(
+    page.getByRole('button', { name: new RegExp(seedDofus.dofawa.name) }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  expect(await keys(page)).toHaveLength(1)
+
+  await page.getByRole('button', { name: /^Tu cuenta/ }).click()
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click()
+  await expect(page.locator('header a.acct-in')).toBeVisible()
+  expect(await keys(page)).toEqual([])
   await context.close()
 })
 
