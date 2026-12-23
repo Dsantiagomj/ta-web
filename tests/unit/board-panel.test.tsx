@@ -300,11 +300,14 @@ describe('la conversación', () => {
       expect(inPanel('Ver mensajes anteriores')).toBeUndefined()
     })
 
-    it('los de quien se acaba de bloquear no vuelven', async () => {
+    it.each([
+      ['no vuelven', 200],
+      ['no dejan su error en la conversación nueva', 500],
+    ])('los de quien se acaba de bloquear %s', async (_, status) => {
       await mount(checklist)
       const mine = boardMessage({ ...NEW, createdAt: '2026-12-23T11:00:00.000Z' })
       await openPost({}, { before: 'cursor', messages: [mine, boardMessage()] })
-      const older = late(detail({}, { messages: [boardMessage(FIRST)] }))
+      const older = late(detail({}, { messages: [boardMessage(FIRST)] }), status)
       answers.set(`${POST}?before=cursor`, older.answer)
       await press(inPanel('Ver mensajes anteriores'))
       await press(option('Bloquear a Bruma')!)
@@ -313,6 +316,7 @@ describe('la conversación', () => {
       await press(inPanel('Bloquear'))
       await older.arrive()
       expect(bodies()).toEqual(['Voy ya'])
+      expect(alertText()).toBeUndefined()
       expect(inPanel('Ver mensajes anteriores')).toBeDefined()
     })
   })
