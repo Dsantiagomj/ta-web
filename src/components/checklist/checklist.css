@@ -632,6 +632,7 @@ html[data-js] .ck-hold[data-open] {
 }
 
 html[data-js] .ck:not([data-ck-ready]) .ck-hold__late {
+  display: block;
   animation: ck-hold-in var(--duration-base) var(--ease-out) 12s both;
 }
 
@@ -646,6 +647,11 @@ html[data-js] .ck:not([data-ck-ready]) .ck-hold__late {
   margin: 0;
 }
 
+.ck-solo__fail {
+  padding: 1.25rem 1.5rem 1.75rem;
+}
+
+.ck-solo__fail,
 .ck-hold[data-error] .ck-hold__fail {
   display: grid;
 }

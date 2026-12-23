@@ -37,6 +37,7 @@ import { openGraphDefaults } from '@/lib/site-copy/metadata'
 import { loadLiveSlug, loadSiteSettings, loadTitleLinks } from '../site-data'
 
 import { AchievementView } from './AchievementView'
+import { pageDetails, regenerateSoon } from './checklist-data'
 import { ChecklistView } from './ChecklistView'
 import { SoulsView } from './SoulsView'
 import { DofusGuideView } from './DofusGuideView'
@@ -213,10 +214,12 @@ export async function SlugContent({
   if (checklist.checklist.kind === 'souls') {
     return <SoulsView data={await titled(slug, checklist)} preview={checklist.preview} />
   }
+  const details = await pageDetails(slug, source.checklistDetails)
+  if (details === 'failed') await regenerateSoon()
   return (
     <ChecklistView
       data={await titled(slug, checklist)}
-      details={await source.checklistDetails(slug)}
+      details={details}
       preview={checklist.preview}
     />
   )
