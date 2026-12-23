@@ -58,17 +58,29 @@ export function Slots({ post, size }: { post: BoardPost; size?: Size }) {
 }
 
 /** Un anuncio en una lista. En su sitio manda quién busca; `wide`, qué se busca. */
-export function PostRow({ post, wide, now }: { post: BoardPost; wide: boolean; now: number }) {
+export function PostRow({
+  post,
+  wide,
+  now,
+  onOpen,
+}: {
+  post: BoardPost
+  wide: boolean
+  now: number
+  onOpen: (post: BoardPost) => void
+}) {
   const { author, target } = post
   const left = leftText(post, now)
   const kind = s.kinds[target.kind]
   return (
-    <li className="tb-ad">
+    <li className="tb-ad" data-post={post.id}>
       <div className="tb-ad__in">
         {wide ? <TargetArt target={target} /> : <Face person={author} size="md" />}
         <div className="tb-ad__x">
           <p className="tb-ad__h">
-            <b className="tb-ad__t">{wide ? target.name : author.name}</b>
+            <button type="button" className="tb-ad__t" onClick={() => onOpen(post)}>
+              {wide ? target.name : author.name}
+            </button>
             {post.mine && <span className="tb-tag">{s.mine}</span>}
             {post.unread && <span className="tb-tag tb-tag--new">{s.replied}</span>}
           </p>

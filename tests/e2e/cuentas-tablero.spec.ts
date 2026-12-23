@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 import { signedInBrowser } from './fixtures/cuentas-personaje'
+import { grantPremium } from './fixtures/cuentas-premium'
 import { publish, removePublished } from './fixtures/cuentas-tablero'
 import { seedChecklists } from './seed/checklists'
 import { seedGuide } from './seed/guides'
@@ -97,6 +98,157 @@ test('un miembro ve quién busca gente en el paso y en la guía, y el foco vuelv
   await expect(button(page)).toHaveAccessibleName('Alguien busca gente para esta misión')
   await button(page).click()
   await expect(panel(page).locator('.tb-ad')).toHaveCount(1)
+  await context.close()
+})
+
+/** Sin fallos de accesibilidad en el panel, tal como está. */
+async function noViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).include('.tb-panel').analyze()
+  expect(violations).toEqual([])
+}
+
+test('publicar, responder, sumar, quitar y reabrir, entre dos cuentas', async ({
+  playwright,
+  browser,
+}) => {
+  test.setTimeout(120_000)
+  const kiwi = await signedInBrowser(playwright, browser, {
+    character: { name: 'Kiwi', server: 'Draconiros', gender: 'm', breedId: 8 },
+  })
+  await grantPremium(kiwi.email)
+  const lin = await signedInBrowser(playwright, browser, {
+    character: { name: 'Lin', server: 'Draconiros', gender: 'f', breedId: 4 },
+  })
+  await kiwi.page.setViewportSize({ width: 1440, height: 900 })
+  await lin.page.setViewportSize({ width: 390, height: 844 })
+  const author = panel(kiwi.page)
+  const guest = panel(lin.page)
+
+  // Sin nadie, el formulario ya está ahí, y pide el nivel la primera vez.
+  await kiwi.page.goto(GUIDE)
+  await button(kiwi.page).click()
+  await author.getByRole('button', { name: 'Publicar' }).click()
+  await expect(author.getByRole('alert')).toHaveText('Pon tu nivel, de 1 a 200.')
+  await expect(author.getByLabel('Tu nivel')).toBeFocused()
+  await noViolations(kiwi.page)
+  await author.getByLabel('Tu nivel').fill('200')
+  await author.getByRole('button', { name: 'Uno menos' }).click()
+  await author.getByLabel('Mensaje').fill('Esta noche a las nueve.')
+  await author.getByRole('button', { name: 'Publicar' }).click()
+  await expect(author.getByRole('heading', { name: 'Conversación' })).toBeFocused()
+  await expect(author.getByRole('status')).toHaveText(
+    'Publicado. Te avisamos cuando alguien responda.',
+  )
+  await expect(author).toContainText('Tú, con Kiwi')
+
+  // Una cuenta gratis no publica, pero responde; el nivel queda guardado con su personaje.
+  await lin.page.goto(GUIDE)
+  await button(lin.page).click()
+  await guest.getByRole('button', { name: 'Publicar anuncio' }).click()
+  await expect(guest).toContainText('Publicar anuncios es de Premium')
+  await guest.getByRole('button', { name: 'Ver quién busca gente' }).click()
+  await guest.getByRole('button', { name: /Kiwi/ }).click()
+  await expect(guest).toContainText('Esta noche a las nueve.')
+  await noViolations(lin.page)
+  await guest.getByLabel('Tu nivel').fill('186')
+  await guest.getByPlaceholder('Di cuándo puedes').fill('Me apunto.')
+  await guest.getByRole('button', { name: 'Responder' }).click()
+  await expect(guest.getByRole('heading', { name: 'Conversación' })).toBeVisible()
+  await expect(guest.locator('.tb-msg')).toHaveText(/Me apunto\./)
+  await expect(guest.getByLabel('Tu nivel')).toHaveCount(0)
+
+  // Al volver a entrar, el autor llega directo a su anuncio, con lo nuevo marcado, y suma a Lin.
+  await kiwi.page.reload()
+  await expect(button(kiwi.page)).toHaveAccessibleName(/^Te respondieron/)
+  await button(kiwi.page).click()
+  await expect(author.locator('.tb-new')).toBeVisible()
+  await expect(author.locator('.tb-msg')).toContainText('186')
+  await author.getByRole('button', { name: 'Sumar a Lin' }).click()
+  await expect(author).toContainText('Sumaste a Lin al grupo')
+  await author.getByRole('button', { name: 'Grupo completo' }).click()
+  await author.getByRole('button', { name: 'Sí, completo' }).click()
+  await expect(author).toContainText('Grupo completo.')
+  await noViolations(kiwi.page)
+
+  // La quita: su plaza queda libre, el grupo sigue completo y ella lee, pero no escribe.
+  await author.getByRole('button', { name: 'Más opciones: tu anuncio' }).click()
+  await author.getByRole('menuitem', { name: 'Quitar a Lin del grupo' }).click()
+  await author.getByRole('button', { name: 'Quitar', exact: true }).click()
+  await expect(author).toContainText('quedó una plaza libre. Ábrelo')
+  await expect(author).toContainText('El grupo cambió: quedó una plaza libre')
+  const mine = async () => {
+    await lin.page.reload()
+    await button(lin.page).click()
+    await guest.getByRole('button', { name: 'Los míos' }).click()
+    await guest.locator('.tb-ad button').click()
+  }
+  await mine()
+  await expect(guest).toContainText('puedes leer la conversación, pero no escribir')
+  await expect(guest.getByRole('textbox')).toHaveCount(0)
+  await author.getByRole('button', { name: 'Volver a abrir' }).click()
+  await expect(author.getByRole('button', { name: 'Grupo completo' })).toBeVisible()
+  await mine()
+  await expect(guest).toContainText('Puedes seguir escribiendo')
+  await guest.getByPlaceholder('Escribe un mensaje').fill('¿Y mañana?')
+  await guest.getByRole('button', { name: 'Enviar' }).click()
+  await expect(guest.locator('.tb-msg')).toHaveCount(2)
+
+  // Borrarlo se lo lleva todo.
+  await author.getByRole('button', { name: 'Más opciones: tu anuncio' }).click()
+  await author.getByRole('menuitem', { name: 'Borrar anuncio' }).click()
+  await author.getByRole('button', { name: 'Borrar', exact: true }).click()
+  await expect(author.getByRole('heading', { name: 'Buscar gente' })).toBeVisible()
+  await expect(author).toContainText('Todavía nadie busca gente para esta misión.')
+  await kiwi.context.close()
+  await lin.context.close()
+})
+
+test('reportar un anuncio, bloquear a quien lo publicó y desbloquearlo en Mi cuenta', async ({
+  playwright,
+  browser,
+}) => {
+  test.setTimeout(90_000)
+  await publish(
+    playwright,
+    browser,
+    { name: 'Tormo', server: 'Kourial', gender: 'm', breedId: 8 },
+    { ref: QUEST, body: 'Vendo kamas.' },
+  )
+  const { context, page } = await signedInBrowser(playwright, browser, {
+    character: { name: 'Lin', server: 'Kourial', gender: 'f', breedId: 4 },
+  })
+  await page.goto(GUIDE)
+  await button(page).click()
+  await panel(page).getByRole('button', { name: /Tormo/ }).click()
+  const options = panel(page).getByRole('button', { name: 'Más opciones: Tormo' })
+  await options.click()
+  await panel(page).getByRole('menuitem', { name: 'Reportar anuncio' }).click()
+  const dialog = page.locator('.tb-dlg')
+  await expect(dialog).toBeVisible()
+  await noViolations(page)
+  // Escape cierra solo el diálogo, y el foco vuelve al menú que lo abrió.
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(panel(page)).toBeVisible()
+  await expect(options).toBeFocused()
+  await options.click()
+  await panel(page).getByRole('menuitem', { name: 'Reportar anuncio' }).click()
+  await dialog.getByLabel('Spam o publicidad').check()
+  await dialog.getByRole('button', { name: 'Reportar' }).click()
+  await expect(dialog).toBeHidden()
+  await options.click()
+  await expect(panel(page).getByRole('menuitem', { name: 'Ya lo reportaste' })).toBeDisabled()
+
+  await panel(page).getByRole('menuitem', { name: 'Bloquear a Tormo' }).click()
+  await panel(page).getByRole('button', { name: 'Bloquear', exact: true }).click()
+  await expect(panel(page)).toContainText('Todavía nadie busca gente para esta misión.')
+
+  await page.goto('/cuenta/privacidad')
+  await page.getByRole('button', { name: 'Desbloquear a Tormo' }).click()
+  await expect(page.getByText('Desbloqueaste a Tormo.')).toBeVisible()
+  await page.goto(GUIDE)
+  await button(page).click()
+  await expect(panel(page).getByRole('button', { name: /Tormo/ })).toBeVisible()
   await context.close()
 })
 

@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 
 import { call } from '@/components/game/comments/call'
 import { StaticImg } from '@/components/site/StaticImg'
+import type { MeProfile } from '@/lib/site/me'
 
 import type { BoardPanelProps } from './BoardPanel'
 import { boardButtonStrings as s } from './button-strings'
@@ -87,12 +88,17 @@ function BoardButton({
 
 export function BoardSlots({
   premium,
-  unread,
+  unread: unreadAtLoad,
+  profiles,
+  levels,
 }: {
   premium: boolean
-  /** Si hay respuestas sin leer en cualquiera de sus conversaciones. */
-  unread: boolean
+  /** En cuántas de sus conversaciones hay respuestas sin leer. */
+  unread: number
+  profiles: MeProfile[]
+  levels: Record<string, number>
 }) {
+  const [unread, setUnread] = useState(unreadAtLoad)
   const [slots, setSlots] = useState(slotsNow)
   const [known, setKnown] = useState<Known>(null)
   const [Panel, setPanel] = useState<ComponentType<BoardPanelProps> | null>(null)
@@ -185,9 +191,16 @@ export function BoardSlots({
           place={place}
           server={known.server}
           premium={premium}
-          unread={unread}
+          unread={unread > 0}
+          profiles={profiles}
+          levels={levels}
           open={open}
           onClose={() => setOpen(false)}
+          onChange={() => void refresh()}
+          onRead={() => {
+            setUnread((before) => Math.max(0, before - 1))
+            void refresh()
+          }}
           returnFocus={() => openSlot(slotsNow())?.node.querySelector('button')?.focus()}
         />
       )}

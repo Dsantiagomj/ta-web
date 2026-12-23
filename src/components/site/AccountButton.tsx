@@ -278,7 +278,14 @@ export function AccountButton({ member }: { member: Member }) {
     let alive = true
     void import('@/components/board/BoardSlots').then((m) => {
       if (!alive) return
-      const node = <m.BoardSlots premium={isPremium(member)} unread={board.unread > 0} />
+      const node = (
+        <m.BoardSlots
+          premium={isPremium(member)}
+          unread={board.unread}
+          profiles={member.profiles}
+          levels={board.levels}
+        />
+      )
       setBoard({ path: pathname, node })
     })
     return () => {
