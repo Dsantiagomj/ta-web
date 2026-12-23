@@ -7,6 +7,7 @@ import {
 } from 'payload'
 
 import { panelStrings } from '../lib/admin/strings'
+import { boardEnabled } from '../lib/board/flag'
 import { panelAuth } from '../lib/site/panel-host'
 import { PANEL_ROLES, adminOrSelf, isAdmin, isAdminField, isAdminUser } from './editorial-access'
 
@@ -122,7 +123,12 @@ export const Users: CollectionConfig = {
       defaultValue: false,
       // Solo un administrador da este permiso: un editor lo ve, pero no se lo cambia.
       access: { create: isAdminField, update: isAdminField },
-      admin: { position: 'sidebar', description: s.moderateCommentsDescription },
+      // Una función, no un texto: el tablero se enciende con una variable (`boardEnabled`).
+      admin: {
+        position: 'sidebar',
+        description: () =>
+          boardEnabled(process.env) ? s.moderateBoardDescription : s.moderateCommentsDescription,
+      },
     },
   ],
 }

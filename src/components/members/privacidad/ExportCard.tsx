@@ -19,9 +19,9 @@ function fileNameOf(response: Response): string {
 
 /**
  * «Descargar mis datos»: primero un código al correo de la cuenta (SA-03), y con él se pide el
- * JSON con `fetch`, para poder decir qué pasó si falla.
+ * JSON con `fetch`, para poder decir qué pasó si falla. `board`: el tablero está encendido.
  */
-export function ExportCard({ email }: { email: string }) {
+export function ExportCard({ email, board = false }: { email: string; board?: boolean }) {
   const id = useId()
   const code = useAccountCode('export')
   const [phase, setPhase] = useState<Phase>('idle')
@@ -87,7 +87,7 @@ export function ExportCard({ email }: { email: string }) {
       <h2 className="mb-h2" id="priv-datos">
         {s.title}
       </h2>
-      <p className="mb-copy">{s.intro}</p>
+      <p className="mb-copy">{board ? s.introBoard : s.intro}</p>
       <form className="mb-form" onSubmit={download} noValidate>
         <CodeField
           id={id}

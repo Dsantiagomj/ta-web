@@ -57,6 +57,9 @@ export const privacidadStrings = {
     title: 'Tus datos',
     intro:
       'Descarga todo lo que guardamos de ti en un archivo JSON: tu perfil, tus personajes, tu progreso y tus sesiones. Nunca incluye contraseñas ni claves de acceso.',
+    // Con el tablero de anuncios encendido (`boardEnabled`).
+    introBoard:
+      'Descarga todo lo que guardamos de ti en un archivo JSON: tu perfil, tus personajes, tu progreso, lo que escribiste en el tablero y tus sesiones. Nunca incluye contraseñas ni claves de acceso.',
     download: 'Descargar mis datos',
     pending: 'Preparando el archivo…',
     done: 'Archivo descargado.',
@@ -70,6 +73,8 @@ export const privacidadStrings = {
     title: 'Eliminar la cuenta',
     intro:
       'Borramos tu cuenta, tus personajes y tu progreso. No se puede deshacer, y el progreso guardado en este navegador también se borra.',
+    introBoard:
+      'Borramos tu cuenta, tus personajes, tu progreso y tus anuncios y mensajes del tablero. No se puede deshacer, y el progreso guardado en este navegador también se borra.',
     open: 'Eliminar mi cuenta…',
     dialogTitle: 'Eliminar tu cuenta',
     lead: 'Esto borra para siempre:',
@@ -79,6 +84,7 @@ export const privacidadStrings = {
       'tus sesiones abiertas,',
       'el progreso guardado en este navegador.',
     ],
+    itemBoard: 'tus anuncios y mensajes del tablero,',
     undone: 'No hay forma de recuperarlo después.',
     emailLabel: (email: string) => `Escribe ${email} para confirmar`,
     emailPlaceholder: 'Tu correo',

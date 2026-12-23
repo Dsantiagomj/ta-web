@@ -42,7 +42,8 @@ export default async function PrivacidadPage() {
     current: row.id === session.session.id,
   }))
 
-  const muted = boardEnabled(process.env) ? await mutedPeople(db, session.user.id) : []
+  const board = boardEnabled(process.env)
+  const muted = board ? await mutedPeople(db, session.user.id) : []
   const blocked = muted.map(({ person: { id, name, head }, at }) => ({
     id,
     name,
@@ -54,8 +55,8 @@ export default async function PrivacidadPage() {
     <>
       <SessionsCard sessions={rows} plan={account.plan} limit={freeSessionLimit(process.env)} />
       {blocked.length > 0 && <BlockedCard people={blocked} />}
-      <ExportCard email={account.email} />
-      <DeleteAccount email={account.email} />
+      <ExportCard email={account.email} board={board} />
+      <DeleteAccount email={account.email} board={board} />
     </>
   )
 }

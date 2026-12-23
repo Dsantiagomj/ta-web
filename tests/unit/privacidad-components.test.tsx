@@ -209,6 +209,15 @@ describe('DeleteAccount', () => {
   const emailInput = () => host.querySelector<HTMLInputElement>('input[type="email"]')!
   const submit = () => byText('Eliminar para siempre') as HTMLButtonElement
 
+  it('con el tablero encendido dice que también borra lo suyo; apagado, no lo nombra', async () => {
+    await openDialog()
+    expect(host.textContent).not.toMatch(/tablero/)
+    await mount(<DeleteAccount key="tablero" email={EMAIL} board />)
+    await click(byText('Eliminar mi cuenta…'))
+    expect(host.querySelector('.mb-copy')!.textContent).toMatch(/anuncios y mensajes del tablero/)
+    expect(host.querySelector('.mb-list')!.textContent).toMatch(/anuncios y mensajes del tablero/)
+  })
+
   it('no pide contraseña: pide el código del correo, y solo al pulsar el botón', async () => {
     const fetchMock = stubCodeFetch(200, {})
     await openDialog()
@@ -332,6 +341,13 @@ describe('DeleteAccount', () => {
 
 describe('ExportCard', () => {
   const download = () => byText(privacidadStrings.data.download) as HTMLButtonElement | undefined
+
+  it('con el tablero encendido dice que el archivo lleva lo suyo; apagado, no lo nombra', async () => {
+    await mount(<ExportCard email={EMAIL} />)
+    expect(host.textContent).not.toMatch(/tablero/)
+    await mount(<ExportCard email={EMAIL} board />)
+    expect(host.textContent).toMatch(/lo que escribiste en el tablero/)
+  })
 
   it('pide primero el código; la descarga sale con el código y el testigo', async () => {
     const fetchMock = stubCodeFetch(200, { version: 4 })
