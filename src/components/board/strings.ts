@@ -30,6 +30,11 @@ export const boardStrings = {
   author: (name: string, rest: string) => (rest ? `${name}, ${rest}` : name),
   mine: 'Tu anuncio',
   replied: 'Te respondieron',
+  /** En una lista, un anuncio propio con gente que escribió y no va en el grupo. */
+  canAdd: (names: string[]) =>
+    names.length > 2
+      ? `Puedes sumar a ${names[0]}, a ${names[1]} y a más gente`
+      : `Puedes sumar a ${names.join(' y a ')}`,
   spots: {
     expired: 'Caducó',
     full: 'Completo',
@@ -92,7 +97,7 @@ export const boardStrings = {
   /** Con quién se escribe. */
   who: {
     character: 'Tu personaje',
-    level: 'Tu nivel',
+    level: 'Tu nivel, de 1 a 200',
     server: 'Tu servidor',
     pickServer: 'Elige tu servidor',
     none: 'Para escribir en el tablero, tu personaje necesita una clase.',
@@ -132,10 +137,23 @@ export const boardStrings = {
     },
     left: 'El grupo cambió: quedó una plaza libre',
     quiet: {
-      mine: 'Aún no responde nadie. Te avisamos en la web en cuanto alguien escriba, aunque ahora te vayas.',
+      mine: 'Aún no responde nadie. Cuando alguien escriba, te avisamos en la web y desde aquí podrás sumar a esa persona al grupo.',
       replied: (author: string) => `Ya hay conversación. La leen ${author} y quienes responden.`,
       nobody: (author: string) =>
         `Nadie ha respondido todavía. La conversación solo la leen ${author} y quienes respondan.`,
+    },
+    /** Quien ya escribió y espera a que lo sumen: pidió entrar, o escribió otra cosa. */
+    pending: {
+      asked: (author: string) =>
+        `Le pediste a ${author} unirte al grupo. Cuando te sume, lo verás aquí.`,
+      wrote: (author: string) => `${author} ya puede sumarte al grupo. Si lo hace, lo verás aquí.`,
+    },
+    /** Lo mismo, para el autor. */
+    waiting: {
+      label: 'Puedes sumar al grupo',
+      asked: (name: string) => `${name} quiere unirse`,
+      wrote: (name: string) => `${name} te escribió`,
+      more: 'También te escribió más gente: está en la conversación.',
     },
     /** La guía que se llama como lo que se busca. */
     guide: 'Guía de la misión',
@@ -202,7 +220,11 @@ export const boardStrings = {
     label: 'Tu mensaje',
     replyLabel: 'Tu respuesta',
     placeholder: 'Escribe un mensaje',
-    replyPlaceholder: 'Di cuándo puedes y con qué clase vas',
+    replyPlaceholder: 'O escribe cuándo puedes y con qué clase vas',
+    join: 'Quiero unirme',
+    /** El mensaje que manda ese botón. */
+    joinText: 'Quiero unirme al grupo.',
+    joinHint: (author: string) => `Si ${author} te suma, ocupas una plaza del grupo.`,
     as: 'Escribes como',
     replyAs: 'Respondes como',
     send: 'Enviar',

@@ -6,6 +6,7 @@ import { OptionsMenu, type MenuOption } from '@/components/game/OptionsMenu'
 import { Composer } from './Composer'
 import {
   agoText,
+  asksIn,
   errorText,
   leftText,
   mergeConversation,
@@ -41,6 +42,8 @@ const detailOf = (loaded: Loaded | null) =>
   loaded && typeof loaded === 'object' ? loaded.detail : null
 
 const PLACES = 3
+/** Cuánta de la gente que espera cabe en la tarjeta: el resto está en la conversación. */
+const ASKING = 3
 
 /** Los sitios que piden lo mismo, primero en el que se está. */
 function Places({
@@ -203,9 +206,12 @@ export function Thread(props: ThreadProps) {
     if (!detail || !scroll.current) return
     const smooth =
       scroll.current === 'sent' && !matchMedia('(prefers-reduced-motion: reduce)').matches
-    const messages = root.current?.querySelectorAll('.tb-msg, .tb-line')
+    const messages = root.current?.querySelectorAll('.tb-msg, .tb-line, .tb-pend')
     const news = root.current?.querySelector('.tb-new')
-    const target = news ?? messages?.[messages.length - 1]
+    // Con gente esperando se empieza por la tarjeta, que lo dice, salvo que lo nuevo siga a algo leído.
+    const top =
+      scroll.current === 'start' && detail.post.waiting.length > 0 && !news?.previousElementSibling
+    const target = top ? null : (news ?? messages?.[messages.length - 1])
     const y = scrollY
     target?.scrollIntoView({
       block: news ? 'start' : 'nearest',
@@ -393,6 +399,18 @@ export function Thread(props: ThreadProps) {
     })
   }
 
+  const add = (person: BoardPerson, tone: 'primary' | 'line') => (
+    <button
+      type="button"
+      className="tb-btn"
+      data-tone={tone}
+      aria-disabled={busy}
+      onClick={() => void change('join', s.done.join(person.name), person)}
+    >
+      {s.thread.join(person.name)}
+    </button>
+  )
+
   return (
     <div className="tb-th" ref={root}>
       <div className="tb-th__h">
@@ -442,6 +460,25 @@ export function Thread(props: ThreadProps) {
             </button>
           )}
         </div>
+        {post.waiting.length > 0 && (
+          <ul className="tb-asks" aria-label={s.thread.waiting.label}>
+            {post.waiting.slice(0, ASKING).map((person) => (
+              <li key={person.id}>
+                <Face person={person} size="sm" />
+                <p>
+                  <b>
+                    {s.thread.waiting[
+                      conversation && asksIn(conversation, person.id) ? 'asked' : 'wrote'
+                    ](person.name)}
+                  </b>
+                  <span>{personText(person)}</span>
+                </p>
+                {add(person, 'primary')}
+              </li>
+            ))}
+            {post.waiting.length > ASKING && <li className="tb-quiet">{s.thread.waiting.more}</li>}
+          </ul>
+        )}
       </div>
 
       {error && (
@@ -582,17 +619,7 @@ export function Thread(props: ThreadProps) {
                     </span>
                   </p>
                   <p className="tb-msg__b">{message.body}</p>
-                  {addable && (
-                    <button
-                      type="button"
-                      className="tb-btn"
-                      data-tone="line"
-                      aria-disabled={busy}
-                      onClick={() => void change('join', s.done.join(who.name), who)}
-                    >
-                      {s.thread.join(who.name)}
-                    </button>
-                  )}
+                  {addable && add(who, 'line')}
                   {message.reported && <p className="tb-msg__r">{s.menu.reported}</p>}
                 </div>
                 {!message.mine && (
@@ -619,11 +646,21 @@ export function Thread(props: ThreadProps) {
         </p>
       )}
 
+      {conversation &&
+        !post.mine &&
+        open &&
+        !removed &&
+        !post.joined.some(({ id }) => mine.has(id)) && (
+          <p className="tb-quiet tb-pend">
+            {s.thread.pending[asksIn(conversation) ? 'asked' : 'wrote'](author.name)}
+          </p>
+        )}
+
       {canWrite && (
         <Composer
           detail={detail}
           member={member}
-          onSent={(answer, replied) => {
+          onSent={(answer, replied, asked) => {
             scroll.current = 'sent'
             // Lo que ya estaba a la vista deja de ser nuevo.
             const last = conversation?.messages.at(-1)
@@ -631,6 +668,8 @@ export function Thread(props: ThreadProps) {
             onChange()
             void settle(answer)
             if (replied) say(s.done.reply(author.name))
+            // El botón que tenía el foco ya no está.
+            if (asked) title.current?.focus({ preventScroll: true })
           }}
           onRefused={() => void reload()}
         />

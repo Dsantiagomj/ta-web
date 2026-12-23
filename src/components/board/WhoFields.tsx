@@ -1,5 +1,6 @@
 import { useId } from 'react'
 
+import { parseLevel } from '@/lib/board/limits'
 import { SERVERS } from '@/lib/members/servers'
 
 import { DOWN, Stroke } from './icons'
@@ -9,7 +10,8 @@ import { chosenOf, lacksServer, levelOf, type Who, type WhoError } from './who'
 
 /**
  * Con quién se publica o se responde: el personaje si hay varios, su nivel, que sale puesto cuando ya
- * se dijo, y el servidor si es uno antiguo que no lo tiene.
+ * se dijo, y el servidor si es uno antiguo que no lo tiene. Lo que está mal en el nivel se dice aquí, al
+ * escribirlo; lo demás, en el formulario.
  */
 export function WhoFields({
   characters,
@@ -27,8 +29,10 @@ export function WhoFields({
   const id = useId()
   const character = chosenOf(characters, who)
   if (!character) return null
-  const wrong = (field: WhoError['field']) =>
-    error?.field === field ? { 'aria-invalid': true, 'aria-describedby': errorId } : {}
+  const level = levelOf(character, who)
+  const badLevel = level ? !parseLevel(Number(level)) : error?.field === 'level'
+  const wrong = (bad: boolean, by: string) =>
+    bad ? { 'aria-invalid': true, 'aria-describedby': by } : {}
   return (
     <>
       {characters.length > 1 && (
@@ -60,11 +64,18 @@ export function WhoFields({
           className="tb-input tb-input--n"
           inputMode="numeric"
           autoComplete="off"
-          maxLength={3}
-          value={levelOf(character, who)}
-          onChange={(event) => onChange({ level: event.target.value })}
-          {...wrong('level')}
+          value={level}
+          onChange={(event) => {
+            const typed = event.target.value.trim()
+            if (/^\d*$/.test(typed)) onChange({ level: typed })
+          }}
+          {...wrong(badLevel, `${id}-e`)}
         />
+        {badLevel && (
+          <p className="tb-err" id={`${id}-e`} role="alert">
+            {s.who.errors.level}
+          </p>
+        )}
       </div>
       {lacksServer(character) && (
         <div className="tb-field">
@@ -74,7 +85,7 @@ export function WhoFields({
               id={`${id}-s`}
               value={who.server ?? ''}
               onChange={(event) => onChange({ server: event.target.value })}
-              {...wrong('server')}
+              {...wrong(error?.field === 'server', errorId)}
             >
               <option value="" disabled>
                 {s.who.pickServer}

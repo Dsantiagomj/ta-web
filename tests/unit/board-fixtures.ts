@@ -31,6 +31,7 @@ export const boardPost = (over: Partial<BoardPost> = {}): BoardPost => ({
   needed: 3,
   missing: 2,
   joined: [{ id: 'bruma', name: 'Bruma', breed: 'Sadida', head: null, level: 198 }],
+  waiting: [],
   body: 'Llevo el pandawa para mover al jefe.',
   state: 'open',
   createdAt: '2026-12-23T10:00:00.000Z',

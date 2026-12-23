@@ -192,7 +192,7 @@ export function PostForm({
           <p className="tb-quiet">
             {s.form.where[target.kind]} {s.form.lasts}
           </p>
-          {error && (
+          {error && error.field !== 'level' && (
             <p className="tb-err" id={`${id}-e`} role="alert">
               {error.text}
             </p>
