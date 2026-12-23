@@ -11,6 +11,7 @@ import { commentsForExport } from '@/lib/comments/store'
 import { savedGuidesOf } from '@/lib/saved-guides/store'
 
 import { avatarOf } from './avatar'
+import { signUpNotesOf } from './devices'
 import { groupsForExport } from './groups'
 import {
   member,
@@ -342,11 +343,11 @@ export function verificationBelongsTo(
  * progreso y derechos salen por `on delete cascade` del miembro; lo que no cuelga de él por
  * clave foránea se borra aquí: las verificaciones (por correo y por id en el valor: reinicios
  * de contraseña y estados de OAuth) y los contadores de límite que llevan su id o el HMAC de
- * su correo. Repetirlo no falla: sin miembro no hay nada que borrar y devuelve `false`.
+ * su correo (`emailHash`: el de los registros apuntados por navegador, devices.ts). Repetirlo no falla: sin miembro no hay nada que borrar y devuelve `false`.
  */
 export async function deleteAccountData(
   db: Drizzle,
-  target: { memberId: string; email: string; rateKeys: string[] },
+  target: { memberId: string; email: string; rateKeys: string[]; emailHash?: string },
 ): Promise<boolean> {
   const email = target.email.trim().toLowerCase()
   return db.transaction(async (tx) => {
@@ -376,6 +377,7 @@ export async function deleteAccountData(
     if (target.rateKeys.length > 0) {
       await tx.delete(memberRateLimit).where(inArray(memberRateLimit.key, target.rateKeys))
     }
+    if (target.emailHash) await tx.delete(memberRateLimit).where(signUpNotesOf(target.emailHash))
     const removed = await tx
       .delete(member)
       .where(eq(member.id, target.memberId))

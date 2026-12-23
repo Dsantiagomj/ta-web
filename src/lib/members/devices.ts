@@ -117,7 +117,15 @@ async function otherSignUps(db: Drizzle, deviceHash: string, now = Date.now()): 
   return row?.total ?? 0
 }
 
-const deviceKey = (deviceHash: string, emailHash = '') => `signup-device:${deviceHash}:${emailHash}`
+const DEVICE_KEY = 'signup-device:'
+const deviceKey = (deviceHash: string, emailHash = '') => `${DEVICE_KEY}${deviceHash}:${emailHash}`
+
+/** Lo apuntado para un correo desde cualquier dispositivo: se va con la cuenta (account-data.ts). */
+export const signUpNotesOf = (emailHash: string) =>
+  and(
+    sql`starts_with(${memberRateLimit.key}, ${DEVICE_KEY})`,
+    sql`split_part(${memberRateLimit.key}, ':', 3) = ${emailHash}`,
+  )
 
 /**
  * Apunta un registro que respondió bien sin crear cuenta. Uno por correo, aunque se repita, y
@@ -190,19 +198,28 @@ export function memberDevices(db: Drizzle, env: Env, attempts: SignUpAttempts) {
     }
   }
 
-  async function record(memberId: string, ctx: GenericEndpointContext | null, signedUp: boolean) {
+  /** Con la cuenta creada ya cuenta su fila de `member_device`: sobra lo apuntado antes. */
+  const dropNote = (deviceHash: string, emailHash: string) =>
+    db.delete(memberRateLimit).where(eq(memberRateLimit.key, deviceKey(deviceHash, emailHash)))
+
+  /** `newEmail`: el correo de la cuenta que se acaba de crear; sin él, es una entrada. */
+  async function record(memberId: string, ctx: GenericEndpointContext | null, newEmail?: string) {
     if (!ctx) return
     const id = deviceIdFor(ctx)
     if (!id) return
     const secret = ctx.context.secret
     const ip = header(ctx, 'cf-connecting-ip')
+    const deviceHash = deviceHmac(secret, 'device', id)
     try {
       await recordDevice(db, {
         memberId,
-        deviceHash: deviceHmac(secret, 'device', id),
+        deviceHash,
         ipHash: ip ? deviceHmac(secret, 'ip', ip) : null,
-        signedUp,
+        signedUp: newEmail !== undefined,
       })
+      // El registro con correo aún puede deshacerse: lo suyo lo cierra `settle`.
+      if (newEmail === undefined || ctx.path === '/sign-up/email') return
+      await dropNote(deviceHash, deviceHmac(secret, 'email', newEmail.toLowerCase()))
     } catch (error) {
       // Guardar el dispositivo nunca tumba un registro ni una entrada.
       console.error(`No se pudo guardar el dispositivo (${errorName(error)})`)
@@ -276,11 +293,8 @@ export function memberDevices(db: Drizzle, env: Env, attempts: SignUpAttempts) {
   const settle: SettleAttempt = async ({ device, accountCreated }, accepted) => {
     if (!device || !accepted) return
     try {
-      // Con la cuenta creada cuenta su fila de `member_device`; sobra lo apuntado antes.
-      if (accountCreated) {
-        const key = deviceKey(device.hash, device.emailHash)
-        await db.delete(memberRateLimit).where(eq(memberRateLimit.key, key))
-      } else await noteSignUp(db, device)
+      if (accountCreated) await dropNote(device.hash, device.emailHash)
+      else await noteSignUp(db, device)
     } catch (error) {
       // Contar el dispositivo nunca tumba un registro.
       console.error(`No se pudo contar el registro del dispositivo (${errorName(error)})`)
@@ -302,9 +316,9 @@ export function memberDevices(db: Drizzle, env: Env, attempts: SignUpAttempts) {
         throw APIError.from('FORBIDDEN', DEVICE_SIGN_UP_LIMIT)
       }
     },
-    afterUserCreate: (user: { id: string }, ctx: GenericEndpointContext | null) =>
-      record(user.id, ctx, true),
+    afterUserCreate: (user: { id: string; email: string }, ctx: GenericEndpointContext | null) =>
+      record(user.id, ctx, user.email),
     afterSessionCreate: (session: { userId: string }, ctx: GenericEndpointContext | null) =>
-      record(session.userId, ctx, false),
+      record(session.userId, ctx),
   }
 }
