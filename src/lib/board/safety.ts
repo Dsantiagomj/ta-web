@@ -2,7 +2,7 @@
 // alguien. Los cerrojos van en el orden de write.ts, las cuentas y después los anuncios, sin el turno
 // de la cuenta (`lockMemberComments`): aquí no se publica nada suyo que contar ni que ocultar, y
 // alguien bloqueado por el panel también puede reportar y bloquear, como en los comentarios.
-import { and, desc, eq, inArray, isNull, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, desc, eq, inArray, isNotNull, isNull, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { AUTO_HIDE_REPORTS, type ReportReason } from '@/lib/comments/rules'
 import { blockedByPanel, countsSince, reporterOldEnough } from '@/lib/comments/store'
@@ -163,10 +163,17 @@ export function mutePerson(
       .for('update')
     const ids = posts.map((post) => post.id)
     if (ids.length > 0) {
+      // Sin `leftAt`: una salida anterior ya no cuenta, y bloquear no es quitar del grupo.
       await tx
         .update(memberPostPerson)
-        .set({ joinedAt: null })
-        .where(and(inArray(memberPostPerson.postId, ids), inArray(memberPostPerson.memberId, pair)))
+        .set({ joinedAt: null, leftAt: null })
+        .where(
+          and(
+            inArray(memberPostPerson.postId, ids),
+            inArray(memberPostPerson.memberId, pair),
+            isNotNull(memberPostPerson.joinedAt),
+          ),
+        )
     }
     return 'ok'
   })

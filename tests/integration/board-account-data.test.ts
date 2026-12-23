@@ -1,4 +1,4 @@
-import { count, eq, or } from '@payloadcms/db-postgres/drizzle'
+import { and, count, eq, or } from '@payloadcms/db-postgres/drizzle'
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -84,6 +84,12 @@ describe('exportAccountData con el tablero', () => {
         { memberId: kiwi.id, mutedId: lin.id, profileId: lin.profile, createdAt: at },
       ])
 
+    // La quitaron de ese grupo.
+    await db()
+      .update(memberPostPerson)
+      .set({ leftAt: at })
+      .where(and(eq(memberPostPerson.postId, theirs.id), eq(memberPostPerson.memberId, lin.id)))
+
     const data = await exportAccountData(db(), lin.id, NOW)
 
     expect(data?.board.posts).toEqual([
@@ -108,7 +114,7 @@ describe('exportAccountData con el tablero', () => {
       postId: theirs.id,
       profileId: lin.profile,
       joinedAt: null,
-      leftAt: null,
+      leftAt: at.toISOString(),
       lastReadAt: expect.any(String),
     })
     expect(data?.board.messages).toEqual([

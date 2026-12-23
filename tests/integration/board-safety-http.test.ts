@@ -98,6 +98,7 @@ type Answer = {
   conversation?: null | {
     messages: { id: string; body: string; reported: boolean }[]
     joined: { person: { name: string } }[]
+    removed: boolean
   }
   people?: { person: { id: string; name: string }; at: string }[]
 }
@@ -134,14 +135,15 @@ const say = async (who: Person, id: string) =>
   answerOf(
     await handleBoardMessage(await request('POST', who, { body: 'Hola', level: 1 }), id, deps()),
   )
-const join = async (who: Person, id: string, person: Person) =>
+const change = async (who: Person, id: string, action: 'join' | 'remove', person: Person) =>
   answerOf(
     await handleBoardChange(
-      await request('PATCH', who, { action: 'join', personId: person.profile }),
+      await request('PATCH', who, { action, personId: person.profile }),
       id,
       deps(),
     ),
   )
+const join = (who: Person, id: string, person: Person) => change(who, id, 'join', person)
 
 /** Cuántas consultas esperan a un cerrojo. */
 const waiting = async () => {
@@ -500,6 +502,23 @@ describe('bloquear a alguien', () => {
     expect((await read(lin, fromLin.id)).post).toMatchObject({ missing: 1 })
     expect(await joinedIn(fromKiwi.id)).toEqual([])
     expect((await joinedIn(fromNox.id)).sort()).toEqual([lin.id, kiwi.id].sort())
+  })
+
+  it('bloquear a quien se volvió a sumar no es quitarlo; a quien ya se quitó, sigue fuera', async () => {
+    const lin = await board.person('Lin')
+    for (const [name, steps, removed, status] of [
+      ['Kiwi', ['join', 'remove', 'join'], false, 201],
+      ['Nox', ['join', 'remove'], true, 409],
+    ] as const) {
+      const who = await board.person(name)
+      const post = await board.post(lin, { needed: 1, targetRef: name === 'Nox' ? '105' : '104' })
+      await board.message(post.id, who, 'Voy')
+      for (const step of steps) await change(lin, post.id, step, who)
+      await mute(lin, who.profile)
+      await unmute(lin, who.profile)
+      expect((await read(who, post.id)).conversation).toMatchObject({ removed })
+      expect((await say(who, post.id)).status).toBe(status)
+    }
   })
 
   it('mientras el autor lo está sumando: no se queda en el grupo', async () => {
