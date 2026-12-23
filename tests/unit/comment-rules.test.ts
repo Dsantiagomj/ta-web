@@ -37,6 +37,11 @@ describe('parseCommentBody', () => {
     expect(parseCommentBody(null)).toBeNull()
   })
 
+  it('rechaza lo que solo tiene caracteres invisibles, y deja los que unen un emoji', () => {
+    expect(parseCommentBody('\u200b\u2060\ufeff')).toBeNull()
+    expect(parseCommentBody('👩\u200d🚀')).toBe('👩\u200d🚀')
+  })
+
   it('cuenta caracteres, no bytes: 1000 emojis caben, 1001 no', () => {
     expect(COMMENT_MAX_CHARS).toBe(1000)
     expect(parseCommentBody('💰'.repeat(1000))).toBe('💰'.repeat(1000))
