@@ -57,9 +57,9 @@ SMOKE_BASE_URL=https://dev.example.com pnpm test:smoke
 
 Playwright reads these variables from the shell, never from `.env`, so a leftover value cannot point `pnpm test:e2e` at a deployment. The `Smoke` workflow (`.github/workflows/smoke.yml`) runs the same command from Actions, by hand (`workflow_dispatch`) or from another workflow (`workflow_call`) with a `base_url` input. `Smoke de dev` calls it after every successful dev deploy, and `Release` after every prod deploy (see Deploys).
 
-`GET /api/health` is liveness only. It returns `200` with `{ status, version, commit }` and never queries the database or loads Payload, so it answers even when the server started with the database down (`version` is the release version in production, set by the release workflow as `APP_VERSION`, and the `package.json` version elsewhere). Uptime monitors and anything else periodic call it, so they never load the database.
+`GET /api/health` is liveness only. It returns `200` with `{ status, version, commit }` and never queries the database or loads Payload, so it answers even when the server started with the database down (`version` is the release version in production, set by the release workflow as `APP_VERSION`, and the `package.json` version elsewhere). The uptime monitor of the web and anything else periodic call it, so they never load the database.
 
-`GET /api/ready` checks the database. It returns `200` with `{ status, db, version, commit }` when the database answers within 2 s, and `503` with `{ status: 'error', db: 'error' }` when it does not, or when Payload cannot start because of it. Only the smoke suite and manual checks call it, so the database gets no periodic queries.
+`GET /api/ready` checks the database. It returns `200` with `{ status, db, version, commit }` when the database answers within 2 s, and `503` with `{ status: 'error', db: 'error' }` when it does not, or when Payload cannot start because of it. The smoke suite, manual checks and the production monitor of the database call it. Nothing periodic may call it in dev, where the database sleeps.
 
 Both need no auth and are never cached.
 
