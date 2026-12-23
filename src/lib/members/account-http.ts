@@ -250,8 +250,8 @@ export async function handleCodePost(request: Request, deps: AccountDeps = {}): 
       if (!(await saveAccountCode(db, target, fresh, now))) return reply(401)
     } catch (error) {
       // El código ya llegó y vale desde antes de salir, salvo que otra petición lo quitara mientras
-      // tanto: entonces hay que pedir otro.
-      if (!(await accountCodeStands(db, target, fresh))) throw error
+      // tanto: entonces hay que pedir otro. Si tampoco se puede mirar, se da por bueno.
+      if (!(await accountCodeStands(db, target, fresh).catch(() => true))) throw error
       captureException(error)
     }
     return reply(200, { challenge: fresh.challenge })
