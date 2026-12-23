@@ -35,6 +35,8 @@ import {
   type Progress,
 } from '@/lib/checklists/progress/store'
 import { toEntries, type SyncEntry } from '@/lib/progress-sync/entries'
+import { pushEntries } from '@/lib/progress-sync/transport'
+import { apiFetch } from '@/lib/site/api-fetch'
 
 import './team.css'
 import { teamStrings as s } from './team-strings'
@@ -92,49 +94,29 @@ function questEntries(change: number[], on: boolean, now: number): SyncEntry[] {
 type Outcome = 'ok' | 'readonly' | 'failed'
 
 async function post(profile: string, entries: SyncEntry[]): Promise<Outcome> {
-  try {
-    const response = await fetch('/api/progress', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ profile, entries }),
-      cache: 'no-store',
-      // La página ya cambió: cambiar de página nada más pulsar no debe cortar la escritura.
-      keepalive: true,
-    })
-    if (response.ok) return 'ok'
-    if (response.status === 403) {
-      const body = (await response.json().catch(() => null)) as { error?: unknown } | null
-      if (body?.error === 'profile_read_only') return 'readonly'
-    }
-  } catch {
-    // Sin red: el cambio se deshace y se dice.
-  }
-  return 'failed'
+  // La página ya cambió: cambiar de página nada más pulsar no debe cortar la escritura.
+  const { status } = await pushEntries(entries, (url, init) => fetch(url, init), {
+    profile,
+    keepalive: true,
+  })
+  if (status === 'ok') return 'ok'
+  // Lo demás (sin red incluido): el cambio se deshace y se dice.
+  return status === 'read-only' ? 'readonly' : 'failed'
 }
 
 /** Lo que hizo cada personaje de las misiones dadas, o `null` si el servidor no lo da. */
 async function load(all: number[]): Promise<Map<string, Set<number>> | null> {
   const team = new Map<string, Set<number>>()
-  try {
-    for (let from = 0; from < all.length; from += CHUNK) {
-      const q = all.slice(from, from + CHUNK).join(',')
-      const response = await fetch(`/api/equipo?q=${q}`, {
-        credentials: 'include',
-        cache: 'no-store',
-      })
-      if (!response.ok) return null
-      const body = (await response.json()) as { profiles?: unknown }
-      if (!Array.isArray(body.profiles)) return null
-      for (const profile of body.profiles as { id?: unknown; done?: unknown }[]) {
-        if (typeof profile.id !== 'string' || !Array.isArray(profile.done)) continue
-        const set = team.get(profile.id) ?? new Set<number>()
-        for (const id of profile.done) if (Number.isInteger(Number(id))) set.add(Number(id))
-        team.set(profile.id, set)
-      }
+  for (let from = 0; from < all.length; from += CHUNK) {
+    const q = all.slice(from, from + CHUNK).join(',')
+    const { ok, data } = await apiFetch<{ profiles?: unknown }>(`/api/equipo?q=${q}`)
+    if (!ok || !Array.isArray(data?.profiles)) return null
+    for (const profile of data.profiles as ({ id?: unknown; done?: unknown } | null)[]) {
+      if (typeof profile?.id !== 'string' || !Array.isArray(profile.done)) continue
+      const set = team.get(profile.id) ?? new Set<number>()
+      for (const id of profile.done) if (Number.isInteger(Number(id))) set.add(Number(id))
+      team.set(profile.id, set)
     }
-  } catch {
-    return null
   }
   return team
 }
