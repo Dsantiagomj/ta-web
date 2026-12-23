@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import { cache } from 'react'
 
 import { ACHIEVEMENT_PAGES_REVALIDATE } from '@/lib/achievements/cache'
+import { warnNearCacheLimit } from '@/lib/site/cache-size'
 import { dataTag, docTag } from '@/lib/site/doc-tag'
 import type { AchievementPageData } from '@/lib/achievements/page'
 import { readAchievementPage, type ReadAchievementOptions } from '@/lib/achievements/queries'
@@ -28,10 +29,23 @@ export async function readAchievement(slug: string, options?: ReadAchievementOpt
 // Lo publicado, en caché con la etiqueta de la propia página y la de los datos de todas
 // (src/lib/site/doc-tag.ts).
 const readPublished = (slug: string) =>
-  unstable_cache(() => readAchievement(slug), ['achievement-page', slug], {
-    tags: [docTag('achievement-pages', slug), dataTag('achievement-pages')],
-    revalidate: ACHIEVEMENT_PAGES_REVALIDATE,
-  })()
+  unstable_cache(
+    async () =>
+      warnNearCacheLimit(
+        {
+          area: 'logros',
+          slug,
+          label: `El logro ${slug}`,
+          trimIn: 'src/lib/achievements/queries.ts',
+        },
+        await readAchievement(slug),
+      ),
+    ['achievement-page', slug],
+    {
+      tags: [docTag('achievement-pages', slug), dataTag('achievement-pages')],
+      revalidate: ACHIEVEMENT_PAGES_REVALIDATE,
+    },
+  )()
 
 /** Lo leído (pares, como los guarda unstable_cache) vuelto a juntar en mapas para pintar. */
 export function hydrateAchievement(

@@ -1,5 +1,5 @@
-// Lo que pesa lo que guarda la caché de una lectura (las checklists, published.ts; el índice de
-// metalogros). Next no guarda una entrada de unstable_cache de más de 2 MB (la deja pasar, sirve la
+// Lo que pesa lo que guarda la caché de una lectura (la página de cada documento, el índice de
+// metalogros, los sitios del tablero). Next no guarda una entrada de unstable_cache de más de 2 MB (la deja pasar, sirve la
 // vieja y recalcula en cada petición), y solo lo dice en un log. Aquí se mide como lo mide Next y
 // se avisa antes de llegar.
 import * as Sentry from '@sentry/nextjs'
@@ -20,7 +20,7 @@ export const cacheEntrySize = (value: unknown) =>
 
 /** Qué lectura es, para el aviso. */
 export interface CachedRead {
-  /** De qué parte del sitio: `checklists`, `metalogros`. */
+  /** De qué lectura del sitio: `checklists`, `logros`, `metalogros`. */
   area: string
   slug: string
   /** Cómo se dice: «La checklist dofus-ocre». */

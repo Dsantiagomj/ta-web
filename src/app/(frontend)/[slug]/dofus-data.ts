@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import { cache } from 'react'
 
 import { DOFUS_GUIDES_REVALIDATE } from '@/lib/dofus-guides/cache'
+import { warnNearCacheLimit } from '@/lib/site/cache-size'
 import { dataTag, docTag } from '@/lib/site/doc-tag'
 import type { DofusGuideData } from '@/lib/dofus-guides/page'
 import { readDofusGuide, type ReadDofusGuideOptions } from '@/lib/dofus-guides/queries'
@@ -31,10 +32,23 @@ export async function readDofus(slug: string, options?: ReadDofusGuideOptions) {
 // Lo publicado, en caché con la etiqueta de la propia guía y la de los datos de todas
 // (src/lib/site/doc-tag.ts).
 const readPublished = (slug: string) =>
-  unstable_cache(() => readDofus(slug), ['dofus-guide', slug], {
-    tags: [docTag('dofus-guides', slug), dataTag('dofus-guides')],
-    revalidate: DOFUS_GUIDES_REVALIDATE,
-  })()
+  unstable_cache(
+    async () =>
+      warnNearCacheLimit(
+        {
+          area: 'guias-dofus',
+          slug,
+          label: `La guía de Dofus ${slug}`,
+          trimIn: 'src/lib/dofus-guides/queries.ts',
+        },
+        await readDofus(slug),
+      ),
+    ['dofus-guide', slug],
+    {
+      tags: [docTag('dofus-guides', slug), dataTag('dofus-guides')],
+      revalidate: DOFUS_GUIDES_REVALIDATE,
+    },
+  )()
 
 /** Lo leído (pares, como los guarda unstable_cache) vuelto a juntar en mapas para pintar. */
 export function hydrateDofus(
