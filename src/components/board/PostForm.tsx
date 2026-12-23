@@ -3,7 +3,7 @@ import { useId, useRef, useState, type FormEvent } from 'react'
 import { call } from '@/components/game/comments/call'
 import { MAX_NEEDED, POST_MAX_CHARS } from '@/lib/board/limits'
 
-import { errorText, placeText } from './logic'
+import { errorText } from './logic'
 import { Face, TargetArt } from './PostRow'
 import { boardStrings as s } from './strings'
 import type { BoardMember, BoardPost, BoardTarget, PlaceView, WriteAnswer } from './types'
@@ -12,56 +12,9 @@ import { chosenOf, settleWho, type Who, type WhoError } from './who'
 import { NoCharacter, WhoFields } from './WhoFields'
 
 // Publicar un anuncio (C1; DESIGN.md, Notice board): para qué, cuánta gente falta, el nivel y el
-// mensaje. Con una cuenta gratis, en su sitio, por qué no se puede.
-
-/** Un enlace normal: `next/link` pesaría en un trozo que se baja aparte. */
-const PREMIUM_HREF = '/premium'
+// mensaje. Se baja al ir a publicar (later.tsx).
 
 const keyOf = ({ kind, ref }: Pick<BoardTarget, 'kind' | 'ref'>) => `${kind}:${ref}`
-
-export const Lock = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <rect x="5" y="10.5" width="14" height="9.5" rx="2.5" />
-    <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
-  </svg>
-)
-
-/** Publicar es de Premium: lo que ve una cuenta gratis. `onList`, si hay a quién responder. */
-export function Gate({ place, onList }: { place: PlaceView; onList?: () => void }) {
-  const [target] = place.targets
-  return (
-    <div className="tb-form">
-      {target && (
-        <div className="tb-for">
-          <TargetArt target={target} size="sm" />
-          <p>
-            <b>{target.name}</b>
-            <span>
-              {s.kinds[target.kind]} · {placeText(place)}
-            </span>
-          </p>
-        </div>
-      )}
-      <div className="tb-gate">
-        <Lock />
-        <div>
-          <h3>{s.gate.title}</h3>
-          <p>{s.gate.text}</p>
-          <div className="tb-acts">
-            <a className="tb-btn" data-tone="primary" href={PREMIUM_HREF}>
-              {s.gate.premium}
-            </a>
-            {onList && (
-              <button type="button" className="tb-btn" onClick={onList}>
-                {s.gate.list}
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
 
 type Fields = Who & { target: string; needed: number; body: string }
 

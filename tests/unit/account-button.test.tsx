@@ -3,6 +3,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { markRead } from '@/components/board/unread'
 import { AccountButton } from '@/components/site/AccountButton'
 
 // La sincronización del progreso (PROG-5) se carga con import() al montarse el botón; aquí se
@@ -363,6 +364,30 @@ describe('AccountButton', () => {
     } finally {
       localStorage.removeItem('ta-web:offline')
     }
+  })
+
+  it('sin el tablero encendido no hay fila; encendido, lleva a él y avisa de las respuestas hasta leerlas (C1)', async () => {
+    const row = () =>
+      [...menu()!.querySelectorAll('.acct-menu__row')].find((r) => r.textContent === 'Tablero')
+    await mount(member())
+    await act(async () => trigger()!.click())
+    expect(row()).toBeUndefined()
+    await act(async () => root.unmount())
+
+    await mount(member({ board: { unread: 1, levels: {} } }))
+    expect(host.querySelector('.acct-btn .acct-dot')).not.toBeNull()
+    expect(trigger()?.getAttribute('aria-label')).toBe(
+      'Tu cuenta: Mariana. Tienes respuestas nuevas',
+    )
+    await act(async () => trigger()!.click())
+    expect(row()!.getAttribute('href')).toBe('/tablero?ver=mios')
+    expect(row()!.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
+      'Respuestas nuevas',
+    )
+
+    await act(async () => markRead())
+    expect(host.querySelector('.acct-btn .acct-dot')).toBeNull()
+    expect(row()!.getAttribute('href')).toBe('/tablero')
   })
 
   it('un punto en el avatar y en «Guías guardadas» cuando Torre actualizó una guardada (PREM-13)', async () => {

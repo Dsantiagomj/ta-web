@@ -6,20 +6,13 @@ import { createPortal } from 'react-dom'
 import { useToast } from '@/components/offline/use-toast'
 import type { MeProfile } from '@/lib/site/me'
 
-import { charactersOf } from './logic'
-import { Gate, Lock, PostForm } from './PostForm'
-import { PostList } from './PostList'
+import { BACK, CLOSE, Lock, Stroke } from './icons'
+import { Gate } from './Gate'
+import { PostForm, Thread } from './later'
+import { NoneMine, PostList } from './PostList'
 import { boardStrings as s } from './strings'
-import { Thread } from './Thread'
-import type {
-  BoardMember,
-  BoardPage,
-  BoardPlace,
-  Learned,
-  PlaceView,
-  PostDetail,
-  WriteAnswer,
-} from './types'
+import type { BoardPage, BoardPlace, PlaceView, PostDetail, WriteAnswer } from './types'
+import { useBoardMember } from './use-member'
 
 import './board.css'
 
@@ -74,12 +67,6 @@ function moving(run: () => void) {
   document.startViewTransition(run).finished.then(done, done)
 }
 
-const Stroke = ({ d }: { d: string }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path d={d} />
-  </svg>
-)
-
 export function BoardPanel(props: BoardPanelProps) {
   const { place, server, premium, unread, open, onClose, onChange, onRead, returnFocus } = props
   const [tab, setTab] = useState<Tab>('here')
@@ -91,7 +78,6 @@ export function BoardPanel(props: BoardPanelProps) {
   /** Recién abierto: con un anuncio propio aquí, va directo a él. */
   const [direct, setDirect] = useState(false)
   const [version, setVersion] = useState(0)
-  const [learned, setLearned] = useState<Record<string, Learned>>({})
   const [toast, say] = useToast()
   // La lista llega de nuevo cada vez que se abre: no hay consultas periódicas.
   const [opened, setOpened] = useState(0)
@@ -165,14 +151,7 @@ export function BoardPanel(props: BoardPanelProps) {
     ;(row ?? title.current)?.focus({ preventScroll: !row })
   }, [view])
 
-  const member: BoardMember = {
-    premium,
-    characters: charactersOf(props.profiles, props.levels).map((one) => ({
-      ...one,
-      ...learned[one.id],
-    })),
-    learn: (id, more) => setLearned((before) => ({ ...before, [id]: { ...before[id], ...more } })),
-  }
+  const member = useBoardMember(premium, props.profiles, props.levels)
   const go = (next: View) => {
     setDir(next.kind === 'list' ? -1 : 1)
     setView(next)
@@ -254,7 +233,7 @@ export function BoardPanel(props: BoardPanelProps) {
       <div className="tb-panel__h" data-deep={view.kind === 'list' ? undefined : ''}>
         {view.kind !== 'list' && (
           <button type="button" className="tb-ib" aria-label={s.back} onClick={() => go(LIST)}>
-            <Stroke d="M14.5 5.5 8 12l6.5 6.5" />
+            <Stroke d={BACK} />
           </button>
         )}
         <h2 ref={title} tabIndex={-1}>
@@ -267,7 +246,7 @@ export function BoardPanel(props: BoardPanelProps) {
                 : s.open.post}
         </h2>
         <button type="button" className="tb-ib" aria-label={s.close} onClick={onClose}>
-          <Stroke d="M6 6l12 12M18 6 6 18" />
+          <Stroke d={CLOSE} />
         </button>
       </div>
       {view.kind === 'list' && (
@@ -289,10 +268,7 @@ export function BoardPanel(props: BoardPanelProps) {
           <PostList
             key={opened}
             url={url}
-            mine={tab === 'mine'}
-            place={place}
-            server={server}
-            premium={premium}
+            wide={tab === 'mine'}
             version={version}
             onOpen={(post) => openPost(post.id, post.inside)}
             onPage={
@@ -305,7 +281,27 @@ export function BoardPanel(props: BoardPanelProps) {
                   }
                 : undefined
             }
-            nobody={form}
+            before={({ place: at }) =>
+              tab === 'here' &&
+              at && (
+                <p className="tb-ctx">
+                  <b>{at.kind === 'step' ? s.step(at.step, at.name) : at.name}</b>
+                  <span>{s.server(server)}</span>
+                </p>
+              )
+            }
+            empty={(page) =>
+              tab === 'mine' ? (
+                <NoneMine premium={premium} />
+              ) : (
+                <>
+                  <p className="tb-none">
+                    <b>{s.none[place.kind]}</b> {premium && s.none.first}
+                  </p>
+                  {page.place && form(page.place)}
+                </>
+              )
+            }
           />
         )}
       </div>

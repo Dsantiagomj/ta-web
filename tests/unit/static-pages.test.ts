@@ -30,13 +30,14 @@ const read = (path: string) => readFileSync(path, 'utf8')
 
 // Lo que sí es dinámico a propósito: la búsqueda (?q=), el catálogo de diseño (solo fuera de
 // producción), la vista previa de borradores, que necesita la sesión del panel, y las
-// pantallas de miembros (/entrar y /cuenta), el modo compacto de Premium (/compacto) y el
-// planificador de Dofus (/planificador), que leen la sesión de cada petición.
+// pantallas de miembros (/entrar y /cuenta), el modo compacto de Premium (/compacto), el
+// planificador de Dofus (/planificador) y el tablero (/tablero), que leen la sesión de cada petición.
 const DYNAMIC = [
   `${FRONTEND}/entrar/`,
   `${FRONTEND}/cuenta/`,
   `${FRONTEND}/compacto/`,
   `${FRONTEND}/planificador/`,
+  `${FRONTEND}/tablero/`,
   `${FRONTEND}/buscar/`,
   `${FRONTEND}/sistema/`,
   `${FRONTEND}/vista-previa/`,

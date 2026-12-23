@@ -61,11 +61,17 @@ export function Slots({ post, size }: { post: BoardPost; size?: Size }) {
 export function PostRow({
   post,
   wide,
+  current,
+  server,
   now,
   onOpen,
 }: {
   post: BoardPost
   wide: boolean
+  /** El que está abierto al lado de la lista. */
+  current?: boolean
+  /** La lista mezcla servidores: cada uno dice el suyo. */
+  server?: boolean
   now: number
   onOpen: (post: BoardPost) => void
 }) {
@@ -73,12 +79,17 @@ export function PostRow({
   const left = leftText(post, now)
   const kind = s.kinds[target.kind]
   return (
-    <li className="tb-ad" data-post={post.id}>
+    <li className="tb-ad" data-post={post.id} data-open={current ? '' : undefined}>
       <div className="tb-ad__in">
         {wide ? <TargetArt target={target} /> : <Face person={author} size="md" />}
         <div className="tb-ad__x">
           <p className="tb-ad__h">
-            <button type="button" className="tb-ad__t" onClick={() => onOpen(post)}>
+            <button
+              type="button"
+              className="tb-ad__t"
+              aria-current={current || undefined}
+              onClick={() => onOpen(post)}
+            >
               {wide ? target.name : author.name}
             </button>
             {post.mine && <span className="tb-tag">{s.mine}</span>}
@@ -92,7 +103,12 @@ export function PostRow({
           )}
           <p className="tb-ad__d">{post.body}</p>
           <p className="tb-ad__f">
-            {wide && <span className="tb-ad__by">{authorText(author)}</span>}
+            {wide && (
+              <span className="tb-ad__by">
+                {authorText(author)}
+                {server && ` · ${post.server}`}
+              </span>
+            )}
             <span className="tb-ad__n">
               <Slots post={post} size="xs" />
               <b data-off={post.state === 'open' ? undefined : ''}>{spotsText(post)}</b>

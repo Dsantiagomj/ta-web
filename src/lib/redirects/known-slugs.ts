@@ -134,6 +134,8 @@ const OWN_ROUTES = new Map<string, 'any' | 'one' | 'optional' | readonly string[
   ['guardadas', []],
   ['sin-conexion', []],
   ['planificador', []],
+  // El tablero de anuncios (C1).
+  ['tablero', []],
   ['checklists', []],
   ['metalogros', []],
   ['guias-dofus', []],

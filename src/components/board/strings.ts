@@ -75,6 +75,7 @@ export const boardStrings = {
     lasts: 'Dura 3 días y lo puedes renovar.',
     submit: 'Publicar',
     submitting: 'Publicando…',
+    loading: 'Abriendo el formulario…',
     already: 'Ya tienes un anuncio para esto.',
     alreadyHow: 'Puedes renovarlo o borrarlo desde ahí.',
     openIt: 'Abrir tu anuncio',

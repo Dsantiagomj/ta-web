@@ -73,6 +73,7 @@ describe('classifyPath', () => {
       '/guardadas',
       '/sin-conexion',
       '/planificador',
+      '/tablero',
       '/novedades',
       '/grupo/k7Q2mPx9Lw3tRb8z',
     ]) {

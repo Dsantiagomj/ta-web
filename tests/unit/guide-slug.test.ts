@@ -53,6 +53,7 @@ describe('rutas reservadas para las cuentas de miembros', () => {
     'guardadas',
     'sin-conexion',
     'planificador',
+    'tablero',
     'grupo',
   ]
 

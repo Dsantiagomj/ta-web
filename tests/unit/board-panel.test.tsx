@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { BoardPost, Conversation } from '@/components/board/types'
 
@@ -60,7 +60,11 @@ async function openPost(...args: Parameters<typeof detail>) {
   await openPanel()
   await says('Kiwi')
   await press(inPanel('Kiwi'))
-  await says('Caduca en 3 días')
+  // La lista, escondida debajo, dice lo mismo: se espera a la conversación, que baja aparte.
+  await vi.waitFor(async () => {
+    await act(() => new Promise((done) => setTimeout(done, 5)))
+    expect($('.tb-panel__b:not([hidden])')?.textContent).toContain('Caduca en 3 días')
+  })
 }
 /** El anuncio de Lin en este paso, al que se llega directo. */
 const MINE = {

@@ -1,0 +1,387 @@
+/* La página del tablero de anuncios (DESIGN.md, Notice board). Los anuncios, la conversación y el
+   formulario son los del panel (board.css); aquí, su ventana, los filtros y cómo se reparten. */
+
+.tb-page {
+  padding: 1.5rem var(--frame-pad) 4rem;
+}
+
+.tb-hero h1 {
+  margin: 0;
+  color: var(--color-ink);
+  font: 700 clamp(2rem, 1.6rem + 1.4vw, 2.625rem) / 1.02 var(--font-title);
+  text-transform: uppercase;
+}
+
+.tb-hero p {
+  margin: 0.375rem 0 0;
+  color: var(--color-ink-2);
+  font-size: 1rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.tb-win {
+  margin-top: 1.125rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  overflow: clip;
+}
+
+/* La conversación ocupa el sitio donde flotaría. */
+body:has(.tb-page) .kofi-dock {
+  display: none;
+}
+
+/* ---------- la barra ---------- */
+
+.tb-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.tb-bar .tb-seg__b {
+  padding-inline: 0.9375rem;
+}
+
+.tb-bar > .tb-btn {
+  margin-left: auto;
+}
+
+.tb-filters {
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.tb-find {
+  position: relative;
+  display: block;
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+
+.tb-filters .tb-sel select,
+.tb-find input {
+  width: 100%;
+  height: 2.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: 500 var(--text-sm) / 1.4 var(--font-body);
+  text-overflow: ellipsis;
+}
+
+.tb-filters .tb-sel select {
+  padding-left: 1rem;
+  font-weight: 600;
+}
+
+.tb-find input {
+  padding: 0 1rem 0 2.5rem;
+}
+
+.tb-find input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+.tb-find input:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.tb-find svg {
+  position: absolute;
+  top: 50%;
+  left: 0.9375rem;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Sin sitio para una sola fila, los filtros van debajo. */
+@media (max-width: 79.99rem) {
+  .tb-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .tb-bar > .tb-seg {
+    justify-self: start;
+  }
+
+  .tb-filters {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+/* Si las pestañas y «Publicar anuncio» no caben en una fila, cada cosa en la suya. */
+@media (max-width: 47.99rem) {
+  .tb-bar {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0.75rem;
+  }
+
+  .tb-bar > :is(.tb-seg, .tb-btn) {
+    flex: 1 1 auto;
+    margin-left: 0;
+  }
+
+  .tb-bar .tb-seg__b {
+    padding-inline: 0.75rem;
+  }
+
+  .tb-filters {
+    flex: 1 1 100%;
+    order: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tb-filters .tb-sel select {
+    padding-inline: 0.875rem 1.75rem;
+  }
+
+  .tb-find {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Solo los anuncios de un sitio. */
+.tb-para {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding: 0.25rem 0.25rem 0.25rem 1rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.tb-para p {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ---------- la lista y, al lado, lo que se eligió ---------- */
+
+.tb-ret {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  margin-left: -0.375rem;
+  padding: 0 0.75rem 0 0.25rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-accent);
+  font: 600 var(--text-sm) / 1.2 var(--font-ui);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tb-ret:hover {
+  background: var(--color-raised);
+}
+
+.tb-ret:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.tb-ret svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tb-form__t {
+  margin: 0;
+  font: 700 1.25rem / 1.3 var(--font-ui);
+}
+
+/* El título recibe el foco al abrir: dice dónde se está, no es un control. */
+.tb-form__t:focus {
+  outline: none;
+}
+
+.tb-swap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  animation: tb-side var(--duration-base) var(--ease-out);
+}
+
+/* Aquí el margen lo pone la ventana. */
+.tb-swap > :is(.tb-th, .tb-form) {
+  padding-inline: 0;
+}
+
+.tb-swap > .tb-th {
+  flex: 1;
+}
+
+.tb-other {
+  align-self: flex-start;
+}
+
+.tb-found {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tb-found .tb-opt {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+}
+
+.tb-pick {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  color: var(--color-ink-2);
+  text-align: center;
+}
+
+.tb-pick p {
+  margin: 0;
+}
+
+@media (min-width: 64rem) {
+  /* La ventana toma el alto que queda en la pantalla: responder no pide bajar la página. */
+  .tb-page {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 4rem - var(--ads-bottom, 0rem));
+    min-height: 44rem;
+    padding-bottom: 2rem;
+  }
+
+  .tb-win {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .tb-panes {
+    display: grid;
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .tb-panes__l {
+    border-right: 1px solid var(--color-line);
+    overflow-y: auto;
+  }
+
+  .tb-panes__r {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem clamp(1.25rem, 2.5vw, 2.5rem) 0;
+    overflow-y: auto;
+  }
+
+  .tb-panes__r > .tb-swap {
+    width: 100%;
+    max-width: 46rem;
+  }
+
+  .tb-panes__r .tb-ret {
+    display: none;
+  }
+
+  .tb-panes__l .tb-ad[data-open] .tb-ad__in {
+    background: var(--color-raised);
+  }
+
+  .tb-panes__l .tb-ad[data-open] .tb-ad__t {
+    color: var(--color-accent);
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .tb-pick {
+    display: none;
+  }
+
+  /* Con un anuncio abierto, solo él: la lista vuelve con «Todos los anuncios». */
+  .tb-page[data-detail] .tb-hero {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tb-page[data-detail] .tb-hero p {
+    display: none;
+  }
+
+  .tb-page[data-detail] :is(.tb-bar, .tb-para, .tb-panes__l) {
+    display: none;
+  }
+
+  .tb-page[data-detail] {
+    padding-top: 0.75rem;
+  }
+
+  /* Una conversación abre por lo último: la vuelta a la lista sigue a mano, bajo la cabecera. */
+  .tb-panes__r > .tb-ret {
+    position: sticky;
+    z-index: 1;
+    top: 3.5rem;
+    width: calc(100% + 0.375rem);
+    border-radius: 0;
+    background: var(--color-bg);
+  }
+
+  .tb-page[data-detail] .tb-win {
+    margin-top: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .tb-page .tb-say {
+    /* Por encima del anuncio fijo de abajo, si lo hay (--ads-bottom, src/lib/ads/ads.ts). */
+    bottom: var(--ads-bottom, 0rem);
+    background: var(--color-bg);
+  }
+}
+
+/* La cabecera de la web es más alta desde aquí (site.css). */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .tb-panes__r > .tb-ret {
+    top: 4rem;
+  }
+}

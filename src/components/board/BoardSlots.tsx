@@ -11,6 +11,7 @@ import type { BoardPanelProps } from './BoardPanel'
 import { boardButtonStrings as s } from './button-strings'
 import { buttonText } from './button-text'
 import type { BoardPlace, BoardSummary, PlaceSummary } from './types'
+import { markRead, useUnread } from './unread'
 
 import './board-button.css'
 
@@ -98,7 +99,7 @@ export function BoardSlots({
   profiles: MeProfile[]
   levels: Record<string, number>
 }) {
-  const [unread, setUnread] = useState(unreadAtLoad)
+  const unread = useUnread(unreadAtLoad)
   const [slots, setSlots] = useState(slotsNow)
   const [known, setKnown] = useState<Known>(null)
   const [Panel, setPanel] = useState<ComponentType<BoardPanelProps> | null>(null)
@@ -191,14 +192,14 @@ export function BoardSlots({
           place={place}
           server={known.server}
           premium={premium}
-          unread={unread > 0}
+          unread={unread}
           profiles={profiles}
           levels={levels}
           open={open}
           onClose={() => setOpen(false)}
           onChange={() => void refresh()}
           onRead={() => {
-            setUnread((before) => Math.max(0, before - 1))
+            markRead()
             void refresh()
           }}
           returnFocus={() => openSlot(slotsNow())?.node.querySelector('button')?.focus()}
