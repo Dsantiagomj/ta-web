@@ -113,7 +113,7 @@ type Card = {
 const list = async (who: Person, query = '', extra?: Partial<BoardDeps>) => {
   const response = await handleBoardList(await get(`/api/tablero${query}`, who), deps(extra))
   expect(response.status).toBe(200)
-  return (await response.json()) as { posts: Card[]; next: string | null }
+  return (await response.json()) as { posts: Card[]; next: string | null; place?: unknown }
 }
 const HERE = `?place=step:${STEP}`
 const names = (page: { posts: Card[] }) => page.posts.map((post) => post.author.name)
@@ -349,6 +349,19 @@ describe('GET /api/tablero', () => {
     const first = await list(lin, HERE)
     expect(first.posts).toHaveLength(20)
     const second = await list(lin, `${HERE}&cursor=${first.next}`)
+    // Cómo se llama el sitio y para qué se busca gente en él, solo con la primera página.
+    expect(first.place).toMatchObject({
+      kind: 'step',
+      step: 9,
+      name: 'El rey y yo',
+      targets: [
+        { kind: 'dungeon', ref: nidas, boss: 'Rey Nidas' },
+        { kind: 'quest', ref: barbero },
+        { kind: 'step', ref: STEP },
+      ],
+    })
+    expect(second.place).toBeUndefined()
+    expect((await list(lin)).place).toBeUndefined()
     expect(second.next).toBeNull()
     expect(new Set([...first.posts, ...second.posts].map((post) => post.id))).toEqual(all)
   })
