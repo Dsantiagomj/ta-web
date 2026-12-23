@@ -10,6 +10,7 @@ import { COMMENT_MAX_CHARS, REPORT_REASONS, type ReportReason } from '@/lib/comm
 import type { CommentAuthor, PublicComment } from './types'
 import { entrarHref } from '@/lib/members/client/next-path'
 
+import { OptionsMenu } from '../OptionsMenu'
 import { call } from './call'
 import {
   counterLabel,
@@ -19,7 +20,6 @@ import {
   relativeTime,
   reportQuote,
   type CommentAction,
-  type MenuOption,
 } from './logic'
 import { commentStrings as s } from './strings'
 import { isMember, requestThread } from './thread'
@@ -59,121 +59,6 @@ function Head({ author }: { author: Author }) {
         <span className="cmt-head__initial">{[...author.name][0]?.toUpperCase()}</span>
       )}
     </span>
-  )
-}
-
-function DotsIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <g fill="currentColor">
-        <circle cx="5" cy="12" r="2" />
-        <circle cx="12" cy="12" r="2" />
-        <circle cx="19" cy="12" r="2" />
-      </g>
-    </svg>
-  )
-}
-
-/** El «…» de un comentario: un menú que se cierra con Esc, un clic fuera o al salir el foco. */
-function CommentMenu({
-  id,
-  name,
-  options,
-  onPick,
-}: {
-  id: string
-  name: string
-  options: MenuOption[]
-  onPick: (option: MenuOption['id'], opener: HTMLElement | null) => void
-}) {
-  const [open, setOpen] = useState(false)
-  const root = useRef<HTMLDivElement>(null)
-  const button = useRef<HTMLButtonElement>(null)
-  const items = () => [
-    ...(root.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ??
-      []),
-  ]
-
-  // Sincroniza con el DOM: lleva el foco al menú abierto, lo deja entero a la vista (cerca del
-  // borde de abajo, el foco solo traía la primera opción) y lo cierra al pulsar fuera.
-  useEffect(() => {
-    if (!open) return
-    items()[0]?.focus({ preventScroll: true })
-    root.current?.querySelector('[role="menu"]')?.scrollIntoView({ block: 'nearest' })
-    const away = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false)
-    }
-    document.addEventListener('pointerdown', away)
-    return () => document.removeEventListener('pointerdown', away)
-  }, [open])
-
-  if (options.length === 0) return <span />
-
-  const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === 'Escape') {
-      if (!open) return
-      event.stopPropagation()
-      setOpen(false)
-      button.current?.focus()
-      return
-    }
-    if (!open || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
-    event.preventDefault()
-    const all = items()
-    const at = all.indexOf(document.activeElement as HTMLButtonElement)
-    const next =
-      event.key === 'Home'
-        ? 0
-        : event.key === 'End'
-          ? all.length - 1
-          : (at + (event.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length
-    all[next]?.focus()
-  }
-
-  return (
-    <div
-      className="cmt-menu"
-      ref={root}
-      data-open={open ? '' : undefined}
-      onKeyDown={onKeyDown}
-      onBlur={(event) => {
-        const to = event.relatedTarget
-        if (open && !(to instanceof Node && root.current?.contains(to))) setOpen(false)
-      }}
-    >
-      <button
-        type="button"
-        id={`cmt-menu-${id}`}
-        ref={button}
-        className="cmt-menu__btn"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={s.menu.open(name)}
-        onClick={() => setOpen(!open)}
-      >
-        <DotsIcon />
-      </button>
-      {/* Cerrado sigue en el DOM, con visibility: hidden, para verlo salir (DESIGN.md, Motion). */}
-      <ul className="cmt-menu__list" role="menu" aria-label={s.menu.open(name)}>
-        {options.map((option) => (
-          <li key={option.id} role="none">
-            <button
-              type="button"
-              role="menuitem"
-              disabled={option.disabled}
-              data-danger={option.danger ? '' : undefined}
-              tabIndex={-1}
-              onClick={() => {
-                setOpen(false)
-                onPick(option.id, button.current)
-              }}
-            >
-              {option.label}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
   )
 }
 
@@ -326,9 +211,10 @@ function CommentItem({ entry, signedIn, now, leaving, onEdit, onDelete, onReport
           )}
         </div>
         {mode === 'view' ? (
-          <CommentMenu
+          <OptionsMenu
+            prefix="cmt"
             id={c.id}
-            name={c.author.name}
+            label={s.menu.open(c.author.name)}
             options={options}
             onPick={(pick, opener) => {
               if (pick === 'edit') {
