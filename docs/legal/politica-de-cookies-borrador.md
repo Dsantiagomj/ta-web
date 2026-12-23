@@ -6,6 +6,8 @@
 
 **Approved by the owner on 2026-12-23 (proposed on 2026-12-22), not published yet:** the `better-auth.state` cookie and the browser storage the table did not list, checked key by key against the code. The planner's row says it is deleted on sign-out: publish it only with the release that saves the planner in the account. Whether `ta-device` needs consent is an open legal question for the gestor; this text takes no side.
 
+**How it goes live:** the migration `20261223_120000_legal_texts` publishes all of the above with the next release and dates the page that day. If someone edited the page before, it changes nothing and logs `Textos legales: …`; then publish by hand in the panel.
+
 Target: the Payload page with slug `politica-de-cookies`. The controller's name stays as a placeholder here because the repository is public; the published page carries it. Everything below the horizontal rule is the page copy, in Spanish.
 
 The site's own items need no consent: each is strictly necessary for a service the person asks for (signing in, syncing progress) or remembers a choice of the person. Advertising cookies do need it in the EEA, the UK and Switzerland. The consent banner there is Google's certified message (AdSense, Privacy & messaging), which Torre publishes in AdSense. The site adds no banner of its own, and with Auto ads Google shows the revocation link by itself (support.google.com/admanager/answer/10114217).

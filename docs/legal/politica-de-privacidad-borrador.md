@@ -8,6 +8,8 @@
 
 **Approved by the owner on 2026-12-23 (proposed on 2026-12-23), not published yet:** the email sign-ups that create no account, in sections 2 and 6 (PR #565, `member_rate_limit` rows `signup-device:…`, checked against `src/lib/members/devices.ts`). Publish these two rows with the next release.
 
+**How it goes live:** the migration `20261223_120000_legal_texts` publishes all of the above with the next release and dates the page that day. If someone edited the page before, it changes nothing and logs `Textos legales: …`; then publish by hand in the panel.
+
 Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-de-privacidad`. Publish it together with the terms (`terminos-borrador.md`, slug `terminos`) before beta testers give us their email, and before publishing the Google OAuth consent screen. Everything below the horizontal rule is the page copy, in Spanish.
 
 ## Note for Torre
