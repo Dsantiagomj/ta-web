@@ -10,7 +10,7 @@ import { member, memberEntitlement, memberGroup, memberProfile } from '@/lib/mem
 
 import { startPayload } from './payload'
 
-// PREM-7. La exportación de la cuenta (versión 6) lista los grupos del propio miembro y nada de
+// PREM-7. La exportación de la cuenta (versión 7) lista los grupos del propio miembro y nada de
 // los demás miembros.
 const NOW = new Date('2027-01-15T12:00:00.000Z')
 let payload: Payload
@@ -40,7 +40,7 @@ afterAll(async () => {
 })
 
 describe('exportAccountData con grupos', () => {
-  it('sube a la versión 6', () => {
+  it('sube a la versión 7', () => {
     expect(EXPORT_VERSION).toBe(7)
   })
 
