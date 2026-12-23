@@ -21,6 +21,8 @@
 
 import { startCharacterUi } from '@/components/checklist/character-ui'
 import { progressStrings } from '@/components/checklist/progress-strings'
+import { copyText } from '@/components/ui/copy-text'
+import { showToast } from '@/components/ui/toast'
 import { PLANNER_KEY } from '@/lib/browser-storage/keys'
 import { localStore, readText, removeKey, writeText } from '@/lib/browser-storage/storage'
 import {
@@ -56,7 +58,7 @@ import {
 } from '@/lib/planner/client/logic'
 import { withChanges } from '@/lib/planner/client/saved'
 import {
-  copyText,
+  shopListText,
   isGot,
   missingRows,
   questsAsking,
@@ -79,7 +81,6 @@ import { smoothUpdate } from '@/components/ui/view-transition'
 import type { ImageAsset } from '@/components/ui/types'
 import { questDoneStrings as qd } from '@/components/game/quest-done-strings'
 
-const TOAST_MS = 5000
 const LEAVE_MS = 420
 /** Lo que «Copiar lo que falta» espera al personaje: menos que los 5 s que dura el permiso del clic. */
 const COPY_WAIT_MS = 4000
@@ -270,30 +271,10 @@ export function startPlanner(
     else writeText(storage, plannerKey(null), looseBefore)
   }
 
-  // ---------- el aviso de abajo, con «Deshacer» ----------
-  const toast = h('p', { class: 'toast qd-toast', role: 'status' })
-  let timer: ReturnType<typeof setTimeout> | undefined
+  // El aviso de abajo, con «Deshacer»; `hush` lo quita.
+  let hush = () => {}
   const say = (text: string, undo?: () => void) => {
-    if (!toast.isConnected) document.body.append(toast)
-    toast.textContent = text
-    if (undo) {
-      const button = h('button', { type: 'button', class: 'qd-toast__act' }, qd.undo)
-      button.addEventListener('click', () => {
-        toast.removeAttribute('data-visible')
-        undo()
-      })
-      toast.append(' ', button)
-    }
-    toast.setAttribute('data-visible', '')
-    clearTimeout(timer)
-    timer = setTimeout(() => toast.removeAttribute('data-visible'), TOAST_MS)
-  }
-
-  /** Quita el aviso y su «Deshacer». */
-  const hush = () => {
-    clearTimeout(timer)
-    toast.removeAttribute('data-visible')
-    toast.replaceChildren()
+    hush = showToast(text, { action: undo && { label: qd.undo, run: undo } })
   }
 
   // ---------- las tarjetas ----------
@@ -1194,7 +1175,10 @@ export function startPlanner(
   }
 
   const listText = () =>
-    copyText(currentRows(currentRoute()), activeCharacter(readCharacters(storage))?.name ?? null)
+    shopListText(
+      currentRows(currentRoute()),
+      activeCharacter(readCharacters(storage))?.name ?? null,
+    )
 
   /** El personaje de quien abrió la página está por llegar: la lista de ahora aún no es la suya. */
   const characterDue = () => waiting && ownCharacters.length > 0
@@ -1213,32 +1197,13 @@ export function startPlanner(
     return listText()
   }
 
-  /**
-   * Safari solo deja escribir en el portapapeles dentro del clic. Si hay que esperar, se le da ya
-   * la promesa del texto; un navegador sin `ClipboardItem` escribe cuando el texto está.
-   */
-  const writeList = (): Promise<void> => {
-    const { clipboard } = navigator
-    if (!characterDue()) return clipboard.writeText(listText())
-    const text = listTextOfCharacter()
-    if (typeof ClipboardItem === 'undefined' || typeof clipboard.write !== 'function') {
-      return text.then((value) => clipboard.writeText(value))
-    }
-    const blob = text.then((value) => new Blob([value], { type: 'text/plain' }))
-    return clipboard.write([new ClipboardItem({ 'text/plain': blob })])
-  }
-
   const copyList = () => {
     // Una copia ya espera al personaje: otro clic no pide otra.
     if (onCharacter) return
-    try {
-      void writeList().then(
-        () => say(s.shop.copied),
-        () => {},
-      )
-    } catch {
-      // Sin portapapeles (o sin permiso), la lista se puede seguir leyendo en pantalla.
-    }
+    void copyText(characterDue() ? listTextOfCharacter() : listText(), {
+      copied: s.shop.copied,
+      failed: s.shop.copyFailed,
+    })
   }
 
   const onShopClick = (button: HTMLElement) => {
@@ -1391,8 +1356,7 @@ export function startPlanner(
     offCharacter()
     window.removeEventListener(PICK_CHARACTER_EVENT, onPick)
     switcher?.destroy()
-    clearTimeout(timer)
     clearTimeout(copyTimer)
-    toast.remove()
+    hush()
   }
 }

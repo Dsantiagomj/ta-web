@@ -89,7 +89,7 @@ export const questsAsking = (rows: ShopRow[]) =>
   new Set(rows.flatMap((row) => row.uses.map((use) => use.quest))).size
 
 /** El texto de «Copiar lo que falta»: el título y una línea por objeto con lo que falta. */
-export function copyText(rows: ShopRow[], character: string | null): string {
+export function shopListText(rows: ShopRow[], character: string | null): string {
   const lines = missingRows(rows).map((row) =>
     row.total === null ? row.item.name : `${row.total - row.have} × ${row.item.name}`,
   )

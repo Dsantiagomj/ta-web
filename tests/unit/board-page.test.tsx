@@ -106,6 +106,8 @@ const until = (check: () => void) =>
   })
 const says = (text: string, within = '.tb-page') =>
   until(() => expect($(within)?.textContent).toContain(text))
+/** El aviso de abajo, que va fuera de la página. */
+const toasts = (text: string) => says(text, '.toast[data-visible]')
 const lists = () => asked.filter((url) => /^\/api\/tablero(\?|$)/.test(url))
 const query = () => Object.fromEntries(new URL(lists().at(-1)!, 'http://localhost').searchParams)
 
@@ -352,7 +354,7 @@ describe('publicar desde la página', () => {
       expect.objectContaining({ kind: 'dungeon', ref: '104', profileId: 'lin', needed: 3 }),
     ])
     expect(address()).toBe('/tablero?anuncio=n1')
-    await says('Publicado. Te avisamos cuando alguien responda.')
+    await toasts('Publicado. Te avisamos cuando alguien responda.')
   })
 
   it('se puede elegir otra cosa, y sin resultados o sin red se dice', async () => {

@@ -195,7 +195,7 @@ for (const act of ['cierra sesión', 'cambia de personaje'] as const) {
     } else {
       await second.locator('.ck-chip').click()
       await second.getByRole('radio', { name: /Kiwi/ }).click()
-      await expect(second.locator('.acct-toast')).toContainText('Ahora ves')
+      await expect(second.locator('.toast[data-visible]')).toContainText('Ahora ves')
     }
     expect(await onServer(other, lin)).toEqual(expect.arrayContaining(marks(first.progress)))
     await other.dispose()

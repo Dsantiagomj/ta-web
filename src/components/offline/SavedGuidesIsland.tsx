@@ -2,13 +2,13 @@
 
 import { useState, useSyncExternalStore } from 'react'
 
+import { showToast } from '@/components/ui/toast'
 import { removeFromAccount, requestOfflineSync } from '@/lib/offline/saved-api'
 import { offlineSupported, switchOffline, type OfflineSnapshot } from '@/lib/offline/start'
 
 import { CheckIcon, Ring } from './offline-icons'
 import { offlineUiStrings } from './offline-strings'
 import { useOfflineSnapshot } from './use-offline'
-import { useToast } from './use-toast'
 
 // La parte viva de /guardadas con Premium (PREM-14; DESIGN.md, Saved guides): el interruptor de
 // este dispositivo y la lista de la cuenta con el estado de cada copia. No pide nada por su
@@ -61,7 +61,6 @@ export function SavedGuidesIsland() {
   // En el servidor no hay navegador: se pinta como si pudiera y se corrige al hidratar.
   const supported = useSyncExternalStore(noop, offlineSupported, () => true)
   const [gone, setGone] = useState<ReadonlySet<number>>(new Set())
-  const [toast, showToast] = useToast()
 
   const on = supported && (snapshot?.device.on ?? true)
 
@@ -152,10 +151,6 @@ export function SavedGuidesIsland() {
           </ul>
         )}
       </section>
-
-      <p role="status" className="toast" data-visible={toast ? '' : undefined}>
-        {toast}
-      </p>
     </>
   )
 }

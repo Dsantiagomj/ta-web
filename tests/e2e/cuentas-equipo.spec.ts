@@ -48,7 +48,7 @@ test('con Premium se marca la misión para el otro personaje y sigue marcada al 
     dialog(page).getByRole('button', { name: 'Kiwi: hecha. Desmarcar' }),
   ).toHaveAttribute('aria-pressed', 'true')
   await expect(stack(page)).toContainText('Todos la hicieron')
-  await expect(page.locator('.tm-toast')).toContainText(`«${TITLE}» hecha para Kiwi`)
+  await expect(page.locator('.toast[data-visible]')).toContainText(`«${TITLE}» hecha para Kiwi`)
   await expect(chips(page).nth(1).locator('b')).toHaveText(/^1\//)
 
   // Escape cierra y el foco vuelve a las caras.
@@ -75,7 +75,7 @@ test('con Premium se marca la misión para el otro personaje y sigue marcada al 
     const id = list.find((c) => c.name === 'Kiwi')!.id
     window.dispatchEvent(new CustomEvent('ta:personaje', { detail: { id }, cancelable: true }))
   })
-  await expect(page.locator('.acct-toast')).toHaveText('Ahora ves el progreso de Kiwi.')
+  await expect(page.locator('.toast[data-visible]')).toHaveText('Ahora ves el progreso de Kiwi.')
   await expect(row(page).locator('.lq-done')).toHaveAttribute('aria-pressed', 'true')
   await expect(chips(page).first()).toContainText('Kiwi (tú)')
   await expect(chips(page).first().locator('b')).toHaveText(/^1\//)
@@ -99,7 +99,7 @@ test('en la guía de la misión, la fila bajo «Hecha» marca para el otro perso
     'aria-pressed',
     'true',
   )
-  await expect(page.locator('.tm-toast')).toContainText(`«${TITLE}» hecha para Kiwi`)
+  await expect(page.locator('.toast[data-visible]')).toContainText(`«${TITLE}» hecha para Kiwi`)
   // Su propio control, el del personaje activo, no se movió.
   await expect(page.getByRole('button', { name: `Marcar «${TITLE}» como hecha` })).toHaveAttribute(
     'aria-pressed',
@@ -111,7 +111,7 @@ test('en la guía de la misión, la fila bajo «Hecha» marca para el otro perso
     (response) =>
       response.url().endsWith('/api/progress') && response.request().method() === 'POST',
   )
-  await page.locator('.tm-toast').getByRole('button', { name: 'Deshacer' }).click()
+  await page.locator('.toast[data-visible]').getByRole('button', { name: 'Deshacer' }).click()
   await expect(
     group.getByRole('button', { name: 'Kiwi: sin hacer. Marcar como hecha' }),
   ).toBeVisible()

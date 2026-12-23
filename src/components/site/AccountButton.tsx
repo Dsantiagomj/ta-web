@@ -7,6 +7,7 @@ import { flushSync } from 'react-dom'
 import { Emblem } from '@/components/brand/Emblem'
 import { ModeToggle } from '@/components/mode-toggle/ModeToggle'
 import { modeName, themePickerStrings } from '@/components/theme-picker/strings'
+import { prepareToast, showToast } from '@/components/ui/toast'
 import { safeStorage } from '@/lib/browser-storage/storage'
 import {
   activeCharacter,
@@ -83,14 +84,14 @@ const BOARD_REPLIES = '/tablero?ver=mios'
 /** Lo que esperan los avisos en vivo tras cargar la página. */
 const LIVE_WAIT_MS = 3000
 
-/** Cuánto se ve el aviso del cambio de personaje: 4 s, o lo que se tarda en leer uno largo. */
-const noticeMs = (text: string) => Math.max(4000, text.length * 60)
-
 const modeNow = (): Mode => resolveMode(document.documentElement.getAttribute('data-mode'))
 
 /** «Modo», el modo de ahora con su huevo y el interruptor de la cabecera. */
 function ModeRow() {
   const [mode, setMode] = useState(modeNow)
+
+  // Deja en la página la región del aviso, que usan todas las islas con sesión.
+  useEffect(() => prepareToast(), [])
 
   // Sincroniza con el <html>: el interruptor cambia data-mode y el nombre lo sigue.
   useEffect(() => {
@@ -138,7 +139,6 @@ export function AccountButton({ member }: { member: Member }) {
   const [notes, setNotes] = useState<{ Island: typeof NotesIsland; mount: HTMLElement } | null>(
     null,
   )
-  const [notice, setNotice] = useState<string | null>(null)
   const [switching, setSwitching] = useState(false)
   // Dentro del menú abierto, la lista de personajes en lugar del menú.
   const [picking, setPicking] = useState(false)
@@ -220,13 +220,6 @@ export function AccountButton({ member }: { member: Member }) {
 
   // El personaje cambió, en esta pestaña o en otra.
   useEffect(() => onCharacterChange(() => setCharacters(readCharacters(safeStorage))), [])
-
-  // El aviso del cambio de personaje se va solo.
-  useEffect(() => {
-    if (!notice) return
-    const timer = setTimeout(() => setNotice(null), noticeMs(notice))
-    return () => clearTimeout(timer)
-  }, [notice])
 
   // Sincroniza con el DOM de la página: busca el hueco «Guardar» que pinta QuestHeader y baja su trozo.
   useEffect(() => {
@@ -384,8 +377,8 @@ export function AccountButton({ member }: { member: Member }) {
     const next = readCharacters(safeStorage)
     setCharacters(next)
     const name = activeCharacter(next)?.name ?? ''
-    if (outcome === 'ok') setNotice(cs.switched(name))
-    else if (outcome !== 'same') setNotice(cs[outcome])
+    if (outcome === 'ok') showToast(cs.switched(name))
+    else if (outcome !== 'same') showToast(cs[outcome])
   }
 
   // Una checklist pide cambiar de personaje: lo atiende este botón, que es quien sincroniza.
@@ -579,11 +572,6 @@ export function AccountButton({ member }: { member: Member }) {
           guideId={Number(notes.mount.dataset.notes)}
           mount={notes.mount}
         />
-      )}
-      {notice && (
-        <p className="acct-toast" role="status">
-          {notice}
-        </p>
       )}
       {save?.path === pathname && save.node}
       {gameOverlay?.path === pathname && gameOverlay.node}

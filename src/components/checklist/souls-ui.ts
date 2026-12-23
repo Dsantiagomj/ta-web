@@ -11,6 +11,8 @@
 // ocultan y se escriben textos y atributos. Lo elegido también se guarda en `.sl-win`, en
 // atributos que React no pinta, así que al volver a arrancar (la vista previa del panel refresca
 // la página) se lee de ahí y todo sigue igual.
+import { copyText } from '@/components/ui/copy-text'
+import { prepareToast, showToast, type ToastAction } from '@/components/ui/toast'
 import { localStore, storedKeys } from '@/lib/browser-storage/storage'
 import { onCharacterChange } from '@/lib/checklists/progress/character'
 import { followProgress, type ProgressChange } from '@/lib/checklists/progress/follow'
@@ -44,7 +46,6 @@ import { soulsStrings as o } from '@/lib/checklists/strings'
 import {
   closeOnOutsideClick,
   createBackup,
-  createToast,
   paintProgressState,
   progressDialog,
   progressStorage,
@@ -142,7 +143,12 @@ export function startSouls(data: SoulsIslandData): () => void {
     }, ms)
     timers.add(timer)
   }
-  const { show: toast, clear: clearToast } = createToast()
+  /** El aviso de abajo; `hush` cierra el último. */
+  prepareToast()
+  let hush = () => {}
+  const toast = (text: string, action?: ToastAction) => {
+    hush = showToast(text, { action })
+  }
   // «Progreso de [personaje]» con varios personajes (PREM-1).
   const who = startCharacterUi({ onUnhandled: () => toast(s.character.signIn) })
   const rows = $$<HTMLLIElement>('.sl-soul')
@@ -548,14 +554,9 @@ export function startSouls(data: SoulsIslandData): () => void {
   // ---------- copiar el nombre ----------
   async function copy(button: HTMLElement) {
     const name = button.dataset.slCopy ?? ''
-    try {
-      await navigator.clipboard.writeText(name)
-      toast(o.copied(name))
-      replay(button, 'data-copied')
-      later(1400, () => button.removeAttribute('data-copied'))
-    } catch {
-      toast(o.copyFailed(name))
-    }
+    if (!(await copyText(name, { copied: o.copied(name), failed: o.copyFailed(name) }))) return
+    replay(button, 'data-copied')
+    later(1400, () => button.removeAttribute('data-copied'))
   }
 
   // ---------- el menú «⋯», la copia y el reinicio ----------
@@ -733,7 +734,7 @@ export function startSouls(data: SoulsIslandData): () => void {
 
   return () => {
     live.stop()
-    clearToast()
+    hush()
     premiumWatch.disconnect()
     who.destroy()
     for (const timer of timers) clearTimeout(timer)

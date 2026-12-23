@@ -501,7 +501,7 @@ export function ChecklistWindow({
           <Chevron dir="next" />
         </button>
       </footer>
-      <WindowLayers toast={tools.toast} big={tools.big} onCloseBig={tools.closeBig} />
+      <WindowLayers big={tools.big} onCloseBig={tools.closeBig} />
     </div>
   )
 }

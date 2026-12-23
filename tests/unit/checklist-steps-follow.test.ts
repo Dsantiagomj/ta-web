@@ -35,7 +35,7 @@ const TODAY: Progress = {
   migrated: { nebuloso: 19 },
   gone: { quests: { 901: 20 }, steps: {}, prereqs: {}, owned: { 44: 21 }, souls: { 501: 22 } },
 }
-const toast = () => document.querySelector<HTMLElement>('[data-ck-toast]')!
+const toast = () => document.querySelector<HTMLElement>('.toast[data-visible]')!
 
 describe('una checklist de pasos', () => {
   const data: ChecklistIslandData = {
@@ -73,8 +73,7 @@ describe('una checklist de pasos', () => {
     document.body.innerHTML = `
       <div class="ck-q" data-q="11" data-q-step="1"><button data-q-hit data-name="Once"></button></div>
       <div class="ck-q" data-q="12" data-q-step="2"><button data-q-hit data-name="Doce"></button></div>
-      <input type="checkbox" data-pre-check="nivel">
-      <p data-ck-toast hidden></p>`
+      <input type="checkbox" data-pre-check="nivel">`
     ui = startProgress(data, { pick: vi.fn(), refilter })
   })
   afterEach(() => ui.destroy())

@@ -51,7 +51,7 @@ afterEach(() => {
 })
 
 function openSteps() {
-  document.body.innerHTML = `<div class="ck-q" data-q="11" data-q-step="1"><button data-q-hit data-name="Once"></button></div><p data-ck-toast hidden></p>`
+  document.body.innerHTML = `<div class="ck-q" data-q="11" data-q-step="1"><button data-q-hit data-name="Once"></button></div>`
   const ui = startProgress(
     {
       checklistId: 1,
@@ -81,7 +81,7 @@ function openSteps() {
 
 function openSouls() {
   window.matchMedia = vi.fn(() => ({ matches: true, addEventListener() {} })) as never
-  document.body.innerHTML = `<main class="ck"><ul><li data-soul="70" data-type="monster" data-search="a"><input type="checkbox" data-sl-own="70"></li></ul></main><p data-ck-toast hidden></p>`
+  document.body.innerHTML = `<main class="ck"><ul><li data-soul="70" data-type="monster" data-search="a"><input type="checkbox" data-sl-own="70"></li></ul></main>`
   return startSouls({ slug: 'almas', souls: [], legacy: undefined } as never)
 }
 
@@ -172,7 +172,7 @@ describe.each([
   ['una checklist de pasos', openSteps],
   ['una checklist de almas', openSouls],
 ])('%s, al restaurar una copia', (_name, open) => {
-  const toast = () => document.querySelector('[data-ck-toast]')!
+  const toast = () => document.querySelector('.toast[data-visible]')!
   const restoreCopy = () => {
     const file = JSON.stringify(backupFile(parseProgress(saved(700)), new Date(0)))
     document.body.insertAdjacentHTML('beforeend', '<input type="file" data-ck-restore>')
@@ -185,8 +185,8 @@ describe.each([
   it('dice que está restaurada cuando se guardó', async () => {
     const stop = await open()
     await restoreCopy()
-    stop()
     expect(toast().textContent).toBe('Copia restaurada.')
+    stop()
     expect(Object.keys(readProgress(localStorage).quests)).toEqual(['700'])
   })
 
@@ -198,8 +198,8 @@ describe.each([
     document.querySelector<HTMLElement>('[data-q-hit], [data-sl-own]')!.click()
     toast().textContent = ''
     await restoreCopy()
+    expect(toast().textContent).toMatch(/^Este navegador no deja guardar/)
     stop()
     spy.mockRestore()
-    expect(toast().textContent).toMatch(/^Este navegador no deja guardar/)
   })
 })

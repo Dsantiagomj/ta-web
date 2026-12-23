@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-import { useToast } from '@/components/offline/use-toast'
+import { showToast } from '@/components/ui/toast'
 import type { MeProfile } from '@/lib/site/me'
 
 import { boardHref, type BoardView } from './board-url'
@@ -83,7 +83,6 @@ export function BoardPanel(props: BoardPanelProps) {
   /** Recién abierto: con un anuncio propio aquí, va directo a él; de vuelta, a lo que se veía. */
   const [direct, setDirect] = useState<'own' | 'form' | null>(null)
   const [version, setVersion] = useState(0)
-  const [toast, say] = useToast()
   // La lista llega de nuevo cada vez que se abre y, en vivo, cuando algo suyo cambia (live.ts).
   const [opened, setOpened] = useState(0)
   const [was, setWas] = useState<{ open: boolean; back: WayBack | null }>({
@@ -175,7 +174,7 @@ export function BoardPanel(props: BoardPanelProps) {
   const openPost = (id: string, inside: boolean) => go({ kind: 'post', id, inside })
   const published = ({ id, post, conversation = null }: WriteAnswer) => {
     changed()
-    say(s.form.done)
+    showToast(s.form.done)
     go({
       kind: 'post',
       id,
@@ -371,12 +370,12 @@ export function BoardPanel(props: BoardPanelProps) {
               }}
               onChange={changed}
               onLeave={(text) => {
-                if (text) say(text)
+                if (text) showToast(text)
                 changed()
                 go(LIST)
               }}
               onFollow={() => !window.matchMedia(SIDE).matches && onClose()}
-              say={say}
+              say={showToast}
             />
           )}
         </div>
@@ -399,9 +398,6 @@ export function BoardPanel(props: BoardPanelProps) {
           )}
         </div>
       )}
-      <p role="status" className="toast" data-visible={toast ? '' : undefined}>
-        {toast}
-      </p>
     </dialog>,
     document.body,
   )

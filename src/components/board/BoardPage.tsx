@@ -3,7 +3,7 @@
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
-import { useToast } from '@/components/offline/use-toast'
+import { showToast } from '@/components/ui/toast'
 import { StaticImg } from '@/components/site/StaticImg'
 import { isServer, SERVERS } from '@/lib/members/servers'
 import type { MeProfile } from '@/lib/site/me'
@@ -103,7 +103,6 @@ export function BoardPage({
   /** El recién publicado: el servidor ya lo mandó entero. */
   const [first, setFirst] = useState<PostDetail>()
   const [inside, setInside] = useState(false)
-  const [toast, say] = useToast()
   const unread = useUnread(unreadAtLoad)
   const member = useBoardMember(premium, profiles, levels)
   const way = useWay()
@@ -187,7 +186,7 @@ export function BoardPage({
 
   const published = ({ id, post: fresh, conversation = null }: WriteAnswer) => {
     changed()
-    say(s.form.done)
+    showToast(s.form.done)
     setTarget(null)
     setInside(true)
     setFirst(typeof fresh === 'object' ? { post: fresh, conversation } : undefined)
@@ -401,12 +400,12 @@ export function BoardPage({
                       }}
                       onChange={changed}
                       onLeave={(text) => {
-                        if (text) say(text)
+                        if (text) showToast(text)
                         changed()
                         toList()
                       }}
                       onFollow={() => {}}
-                      say={say}
+                      say={showToast}
                     />
                   )}
                 </div>
@@ -420,9 +419,6 @@ export function BoardPage({
           </div>
         </div>
       </section>
-      <p role="status" className="toast" data-visible={toast ? '' : undefined}>
-        {toast}
-      </p>
     </main>
   )
 }

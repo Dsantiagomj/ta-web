@@ -293,7 +293,7 @@ describe('«Encima del juego» en /compacto', () => {
     await openWithPip()
     await act(async () => inWindow('.ov__coords [data-copy]')!.click())
     expect(writeText).toHaveBeenCalledWith('/travel 2,-3')
-    expect(inWindow('.ov__toast')!.textContent).toBe(s.copied('/travel 2,-3'))
+    expect(inWindow('.toast[data-visible]')!.textContent).toBe(s.copied('/travel 2,-3'))
   })
 
   /** Abre la primera captura del paso, con la miniatura ya cargada (800×470). */

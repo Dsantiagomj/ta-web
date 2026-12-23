@@ -48,7 +48,7 @@ const characters = (active: string, list: Character[]) =>
   localStorage.setItem(CHARACTER_KEY, JSON.stringify({ v: 1, active, list }))
 
 const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)
-const toast = () => $('[data-ck-toast]')!
+const toast = () => $('.toast[data-visible]')!
 const soulBox = () => $<HTMLInputElement>('[data-sl-view="stage"] [data-sl-own="928"]')!
 
 let stop: (() => void) | undefined
@@ -79,7 +79,6 @@ beforeEach(() => {
           <SoulsList view={view} />
         </section>
       </main>
-      <div className="ck-toast" role="status" data-ck-toast hidden />
     </>,
   )
 })
@@ -203,7 +202,6 @@ describe('«Progreso de» en la cabecera', () => {
     stop = startSouls(view.island)
     $<HTMLButtonElement>('.ck-chip')!.click()
     document.querySelectorAll<HTMLElement>('.ck-who-opt')[1]!.click()
-    expect(toast().hidden).toBe(false)
     expect(toast().textContent).toBe('Entra otra vez para cambiar de personaje.')
   })
 })
@@ -230,9 +228,8 @@ describe('un personaje de solo ver (Premium terminado)', () => {
 
     expect(localStorage.getItem(PROGRESS_KEY)).toBeNull()
     expect(soulBox().checked).toBe(false)
-    expect(toast().hidden).toBe(false)
     expect(toast().firstChild!.textContent).toBe('Sin Premium no puedes marcar con Kiwi.')
-    const swap = toast().querySelector<HTMLButtonElement>('.ck-toast__act')!
+    const swap = toast().querySelector<HTMLButtonElement>('.toast__act')!
     expect(swap.textContent).toBe('Cambiar a Lin')
     swap.click()
     expect(picked).toEqual(['lin'])

@@ -18,6 +18,7 @@
 // El progreso que escribe otra cosa (una checklist, la sincronización, el cambio de personaje u
 // otra pestaña) llega por followProgress.
 
+import { showToast } from '@/components/ui/toast'
 import { localStore } from '@/lib/browser-storage/storage'
 import {
   activeCharacter,
@@ -40,7 +41,6 @@ import { dockHidden, endReached } from './quest-dock'
 import { questDoneStrings as s } from './quest-done-strings'
 
 const CHECK = '<svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg>'
-const TOAST_MS = 5000
 /** Lo que el servidor marca para la isla. */
 const MARKED = '[data-qdone], [data-q], .mt-who'
 
@@ -67,29 +67,9 @@ export function startQuestDone(): void {
   const has = (id: number) => isQuestDone(live.progress, id)
   const done = (mark: QuestMark) => isMarkDone(mark, has)
 
-  // ---------- el aviso de abajo, con «Deshacer» ----------
-  const toast = document.createElement('p')
-  toast.className = 'toast qd-toast'
-  toast.setAttribute('role', 'status')
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const say = (text: string, undo?: () => void) => {
-    if (!toast.isConnected) document.body.append(toast)
-    toast.textContent = text
-    if (undo) {
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.className = 'qd-toast__act'
-      button.textContent = s.undo
-      button.addEventListener('click', () => {
-        toast.removeAttribute('data-visible')
-        undo()
-      })
-      toast.append(' ', button)
-    }
-    toast.setAttribute('data-visible', '')
-    clearTimeout(timer)
-    timer = setTimeout(() => toast.removeAttribute('data-visible'), TOAST_MS)
-  }
+  // El aviso de abajo, con «Deshacer».
+  const say = (text: string, undo?: () => void) =>
+    showToast(text, { action: undo && { label: s.undo, run: undo } })
 
   /** Guarda lo que cambia `next` y lo pinta; false si el navegador no deja (y lo dice). */
   const save = (next: ProgressChange) => {

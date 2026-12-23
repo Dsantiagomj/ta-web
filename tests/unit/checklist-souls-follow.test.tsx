@@ -97,7 +97,6 @@ describe('las almas del Ocre', () => {
             <SoulsList view={view} />
           </section>
         </main>
-        <div className="ck-toast" role="status" data-ck-toast hidden />
       </>,
     )
   })

@@ -1396,7 +1396,6 @@ export function ProgressDialogs({
           </div>
         </form>
       </dialog>
-      <div className="ck-toast" role="status" data-ck-toast hidden />
     </>
   )
 }

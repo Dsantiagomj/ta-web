@@ -5,6 +5,7 @@ import type { FieldDescriptionClientProps } from 'payload'
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 
+import { copyText } from '@/components/ui/copy-text'
 import { panelStrings } from '@/lib/admin/strings'
 
 type Props = Pick<FieldDescriptionClientProps, 'path'> & { help: string; what: string }
@@ -19,7 +20,7 @@ export function CopyValueDescription({ path, help, what }: Props) {
   const value = useFormFields(([fields]) => fields[path]?.value)
   const text = typeof value === 'string' ? value : ''
   // El valor copiado, no un sí o no: si el campo cambia, el aviso deja de valer solo.
-  const [copied, setCopied] = useState<{ value: string } | null>(null)
+  const [copied, setCopied] = useState<{ value: string; ok: boolean } | null>(null)
   const showCopied = copied !== null && copied.value === text
 
   // Sincroniza con el reloj del navegador: «Copiado» se borra a los pocos segundos.
@@ -33,12 +34,7 @@ export function CopyValueDescription({ path, help, what }: Props) {
     // El aviso se vacía antes de volver a decir «Copiado», para que un lector de pantalla
     // anuncie cada copia y no solo la primera.
     flushSync(() => setCopied(null))
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied({ value: text })
-    } catch {
-      // Sin permiso para el portapapeles: el valor sigue a la vista para copiarlo a mano.
-    }
+    setCopied({ value: text, ok: await copyText(text) })
   }
 
   return (
@@ -55,7 +51,7 @@ export function CopyValueDescription({ path, help, what }: Props) {
         </button>
       )}
       <span role="status" className="ta-copy__status">
-        {showCopied ? t.copied : ''}
+        {showCopied ? (copied.ok ? t.copied : t.copyFailed) : ''}
       </span>
     </div>
   )

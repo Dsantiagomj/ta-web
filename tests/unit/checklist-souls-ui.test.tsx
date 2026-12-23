@@ -96,7 +96,6 @@ beforeEach(() => {
           <SoulsList view={view} />
         </section>
       </main>
-      <div className="ck-toast" role="status" data-ck-toast hidden />
     </>,
   )
 })
@@ -206,7 +205,7 @@ describe('por región', () => {
 
 describe('marcar se nota', () => {
   const just = (id: number) => $$(`[data-soul="${id}"]`).map((row) => row.getAttribute('data-just'))
-  const toast = () => $('[data-ck-toast]')
+  const toast = () => $('.toast[data-visible]')
   const panel = (key: string) => $(`[data-sl-view="stage"] [data-sl-panel="${key}"]`)
 
   it('marcar y desmarcar anima solo la copia que se ve; lo que llega de otra pestaña, nada', () => {
@@ -241,7 +240,6 @@ describe('marcar se nota', () => {
     ])
     expect($$('[data-soul="500"][data-cheer]')).toEqual([])
     expect(toast().textContent).toBe('¡Etapa 2 completa!')
-    expect(toast().hidden).toBe(false)
     tick(501)
     expect(panel('2').hasAttribute('data-complete')).toBe(false)
     expect(panel('2').hasAttribute('data-cheer')).toBe(false)
@@ -266,7 +264,7 @@ describe('marcar se nota', () => {
     stop = startSouls(view.island)
     expect(panel('1').hasAttribute('data-complete')).toBe(true)
     expect(panel('1').hasAttribute('data-cheer')).toBe(false)
-    expect(toast().hidden).toBe(true)
+    expect(toast()).toBeNull()
   })
 
   it('con la última alma, el aviso es de todas', () => {
@@ -497,7 +495,7 @@ describe('las cartas', () => {
     click('[data-sl-view="stage"] [data-soul="500"] [data-sl-copy]')
     await Promise.resolve()
     expect(writeText).toHaveBeenCalledWith('Pikopi')
-    await vi.waitFor(() => expect($('[data-ck-toast]').textContent).toBe('Copiado: Pikopi'))
+    await vi.waitFor(() => expect($('.toast[data-visible]').textContent).toBe('Copiado: Pikopi'))
     expect($<HTMLInputElement>('[data-sl-view="stage"] [data-sl-own="500"]').checked).toBe(false)
     expect(localStorage.getItem('ta-web:progress')).toBeNull()
   })
@@ -510,7 +508,7 @@ describe('las cartas', () => {
     stop = startSouls(view.island)
     click('[data-sl-view="stage"] [data-soul="928"] [data-sl-copy]')
     await vi.waitFor(() =>
-      expect($('[data-ck-toast]').textContent).toBe(
+      expect($('.toast[data-visible]').textContent).toBe(
         'No se pudo copiar. Busca «Mob Lasponja» en el juego.',
       ),
     )

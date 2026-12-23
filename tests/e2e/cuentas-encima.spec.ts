@@ -51,7 +51,7 @@ test('con Premium: la checklist en una ventana, misión a misión, con la guía 
 
   // La que se deja a medias pasa sin marcarla: completar el paso la deja en su parada.
   await overlay.getByRole('button', { name: 'Llegué hasta aquí' }).click()
-  await expect(overlay.locator('.ov__toast')).toHaveText('Paso 2 hecho. Ahora el 3.')
+  await expect(overlay.locator('.toast[data-visible]')).toHaveText('Paso 2 hecho. Ahora el 3.')
   await expect(overlay.locator('.ov__where')).toHaveText('Paso 3 de 3')
   await expect(page.getByRole('checkbox', { name: 'Paso 2 hecho' })).toBeChecked()
   await expect(overlay.getByRole('button', { name: 'Completar paso 3' })).toBeEnabled()

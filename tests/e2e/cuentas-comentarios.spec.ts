@@ -144,9 +144,8 @@ test.describe('comentarios en la guía', () => {
     await page.getByRole('menuitem', { name: 'Borrar' }).click()
     await saved.getByRole('button', { name: 'Borrar', exact: true }).click()
     await expect(entryOf(page, edited)).toHaveCount(0)
-    await expect(
-      section(page).getByRole('status').filter({ hasText: 'Comentario borrado.' }),
-    ).toBeVisible()
+    // El aviso es de la página, no de la sección (ui/toast.ts).
+    await expect(page.getByRole('status').filter({ hasText: 'Comentario borrado.' })).toBeVisible()
     await context.close()
   })
 

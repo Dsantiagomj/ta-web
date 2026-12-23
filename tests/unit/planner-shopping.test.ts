@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { parseState } from '@/lib/planner/client/logic'
-import { copyText, missingRows, shoppingList } from '@/lib/planner/client/shopping'
+import { missingRows, shopListText, shoppingList } from '@/lib/planner/client/shopping'
 import type { PlannerData, PlannerNeed, Route } from '@/lib/planner/types'
 
 // La parte pura de la lista de compras (PREM-11): lo que piden las misiones que quedan en la
@@ -122,7 +122,7 @@ describe('shoppingList', () => {
   })
 })
 
-describe('copyText', () => {
+describe('shopListText', () => {
   const data = build({
     1: [
       { item: 10, quantity: 5 },
@@ -133,11 +133,11 @@ describe('copyText', () => {
   const rows = shoppingList(data, route([1]), { '10': 2, '12': 2 })
 
   it('lo que falta, una línea por objeto, sin número si no hay cantidad', () => {
-    expect(copyText(rows, null)).toBe('Lista de compras\n3 × Cuerda\nAnillo')
+    expect(shopListText(rows, null)).toBe('Lista de compras\n3 × Cuerda\nAnillo')
   })
 
   it('con personaje, «de <personaje>»', () => {
-    expect(copyText(rows, 'Lin').split('\n')[0]).toBe('Lista de compras de Lin')
+    expect(shopListText(rows, 'Lin').split('\n')[0]).toBe('Lista de compras de Lin')
   })
 })
 

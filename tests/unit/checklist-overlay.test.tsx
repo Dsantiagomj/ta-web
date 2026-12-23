@@ -453,7 +453,7 @@ describe('«Encima del juego» en la checklist, misión a misión', () => {
     await act(async () => main().click())
     await vi.waitFor(() => expect(title()).toBe('La forja'))
     expect(document.querySelector('[data-complete="1"]')!.getAttribute('aria-pressed')).toBe('true')
-    expect(inWindow('.ov__toast')!.textContent).toBe(c.stepDone(1, 2))
+    expect(inWindow('.toast[data-visible]')!.textContent).toBe(c.stepDone(1, 2))
     await vi.waitFor(() => expect(here()).toEqual({ rows: ['2'], quests: ['21'] }))
   })
 
@@ -502,7 +502,7 @@ describe('«Encima del juego» en la checklist, misión a misión', () => {
     stopIsland = fakeIsland({ readOnly: true })
     await open()
     await act(async () => main().click())
-    expect(inWindow('.ov__toast')!.textContent).toBe(c.notMarked)
+    expect(inWindow('.toast[data-visible]')!.textContent).toBe(c.notMarked)
     expect(title()).toBe('Sangre fría')
   })
 

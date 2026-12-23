@@ -2930,36 +2930,6 @@ mark.hit {
   }
 }
 
-/* «Ahora ves el progreso de …»: abajo, al centro, y se va solo. */
-.acct-toast {
-  position: fixed;
-  z-index: var(--z-menu);
-  bottom: 1.5rem;
-  left: 50%;
-  /* Sin esto, `left: 50%` lo deja en media pantalla. */
-  width: max-content;
-  max-width: min(calc(100vw - 2rem), 40rem);
-  margin: 0;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-well-line);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-float);
-  color: var(--color-ink);
-  font: 500 var(--text-sm) / 1.4 var(--font-ui);
-  transform: translateX(-50%);
-  transition:
-    opacity var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-out);
-}
-
-@starting-style {
-  .acct-toast {
-    opacity: 0;
-    transform: translate(-50%, 0.75rem);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .acct-in,
   .acct-btn,

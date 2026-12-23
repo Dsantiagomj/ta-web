@@ -66,7 +66,7 @@ async function mount() {
 const trigger = () => host.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!
 const open = () => act(async () => trigger().click())
 const radios = () => [...host.querySelectorAll<HTMLButtonElement>('.acct-pick .acct-char')]
-const toast = () => host.querySelector('.acct-toast')
+const toast = () => document.querySelector('.toast[data-visible]')
 const now = () => host.querySelector<HTMLButtonElement>('.acct-now')!
 const pane = () => host.querySelector<HTMLElement>('.acct-pick')!
 const main = () => host.querySelector<HTMLElement>('.acct-menu__main')!

@@ -2685,61 +2685,6 @@ html[data-js] .ck-slot:not([data-owned], [data-used]) .ck-slot__w img {
   outline-offset: 2px;
 }
 
-.ck-toast {
-  position: fixed;
-  /* Por encima del anuncio fijo de abajo, si lo hay (--ads-bottom, src/lib/ads/ads.ts). */
-  bottom: calc(1.5rem + var(--ads-bottom, 0px));
-  left: 50%;
-  z-index: var(--z-toast);
-  /* Su ancho, no la mitad de la pantalla que le deja left: 50% (en un móvil partía el texto) */
-  width: max-content;
-  max-width: calc(100vw - 2rem);
-  padding: 0.75rem 1.125rem;
-  border-radius: 0.875rem;
-  background: var(--color-raised);
-  color: var(--color-ink);
-  box-shadow: var(--shadow-float);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  /* Que el número de un paso no se quede solo en la última línea */
-  text-wrap: pretty;
-  transform: translateX(-50%);
-}
-
-/* El aviso con un botón («Deshacer»): el texto y el botón en una fila */
-.ck-toast:has(.ck-toast__act) {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding-block: 0.25rem;
-  padding-right: 0.375rem;
-}
-
-.ck-toast__act {
-  flex: none;
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
-  border-radius: 0.625rem;
-  color: var(--color-accent);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.ck-toast__act:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: -2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .ck-toast__act:hover {
-    background: var(--color-surface);
-  }
-}
-
-.ck-toast[hidden] {
-  display: none;
-}
-
 @media (max-width: 47.99rem) {
   .ck-strip {
     gap: 0.625rem 1rem;

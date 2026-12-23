@@ -94,6 +94,7 @@ export const plannerStrings = {
     before: (n: number) => `Antes de la parada ${n}`,
     copy: 'Copiar lo que falta',
     copied: 'Lista copiada',
+    copyFailed: 'No se pudo copiar la lista. Selecciónala aquí y cópiala a mano.',
     copyTitle: (name: string | null) => (name ? `Lista de compras de ${name}` : 'Lista de compras'),
     /** «<faltan> × <nombre>»: sin número cuando la nota no dice cuántos. */
     times: ' ×',

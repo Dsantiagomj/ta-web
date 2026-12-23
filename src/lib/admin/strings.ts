@@ -794,6 +794,7 @@ export const panelStrings = {
     label: 'Datos técnicos',
     copy: 'Copiar',
     copied: 'Copiado',
+    copyFailed: 'No se pudo copiar. Selecciónalo y cópialo a mano.',
     copyLabel: (what: string) => `Copiar ${what}`,
   },
   /**
