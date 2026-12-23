@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { BoardPost, Conversation } from '@/components/board/types'
+import type { BoardPerson, BoardPost, Conversation } from '@/components/board/types'
 
 import { boardConversation, boardMessage, boardPost } from './board-fixtures'
 import {
@@ -183,7 +183,7 @@ describe('un anuncio de otra persona', () => {
     await type(level()!, '190')
     await type(message(), 'Llevo un sram')
     const mine = boardMessage({ mine: true, author: MINE.author, body: 'Quiero unirme al grupo.' })
-    const slow = late(detail({}, { messages: [mine] }), 201)
+    const slow = late(detail({}, { messages: [mine], asked: true }), 201)
     answers.set('POST /api/tablero/a1/mensajes', slow.answer)
     await press(inPanel('Quiero unirme'))
     await press(inPanel('Quiero unirme'))
@@ -201,6 +201,12 @@ describe('un anuncio de otra persona', () => {
     // Lo que se estaba escribiendo sigue ahí, y el foco no abre el teclado del móvil.
     expect(message().value).toBe('Llevo un sram')
     expect(document.activeElement).toBe($('h3'))
+  })
+
+  it('quien lo pidió lo sigue leyendo aunque su mensaje quede en una página anterior', async () => {
+    await mount(checklist)
+    await openPost({}, { messages: [boardMessage()], before: 'c', asked: true })
+    expect(panel()!.textContent).toContain('Le pediste a Kiwi unirte al grupo.')
   })
 
   it('quien respondió con sus palabras lee que ya lo pueden sumar; ya sumado, nada', async () => {
@@ -438,12 +444,13 @@ describe('la conversación', () => {
 describe('el anuncio propio', () => {
   const nara = { id: 'nara', name: 'Nara', breed: 'Ocra', head: null, level: 200 }
   const extra = (id: string, name: string) => ({ ...nara, id, name })
+  const wrote = (person: BoardPerson) => ({ ...person, asked: false })
 
   it('en la tarjeta se ve quién quiere unirse y quién escribió, y se suma desde ahí', async () => {
-    const asks = boardMessage({ id: 'm2', author: nara, body: 'Quiero unirme al grupo.' })
+    // El mensaje de Nara quedó en una página anterior.
     await openMine(
-      { joined: [], waiting: [nara, bruma] },
-      { messages: [asks, boardMessage({ id: 'm3' })] },
+      { joined: [], waiting: [{ ...nara, asked: true }, wrote(bruma)] },
+      { messages: [boardMessage({ id: 'm3' })], before: 'c' },
     )
     const list = () => $('[aria-label="Puedes sumar al grupo"]')
     // Sin la inicial de la cara.
@@ -453,7 +460,7 @@ describe('el anuncio propio', () => {
     ])
     answers.set(
       'PATCH /api/tablero/a1',
-      json(detail({ ...MINE, joined: [nara], waiting: [bruma] }, { messages: [asks] })),
+      json(detail({ ...MINE, joined: [nara], waiting: [wrote(bruma)] })),
     )
     await press(list()!.querySelector('button')!)
     expect(sent.at(-1)).toEqual(['PATCH /api/tablero/a1', { action: 'join', personId: 'nara' }])
@@ -471,9 +478,9 @@ describe('el anuncio propio', () => {
     const unread = { lastReadAt: '2026-12-23T10:30:00.000Z' }
     const read = boardMessage({ id: 'm0', mine: true, createdAt: '2026-12-23T10:15:00.000Z' })
     for (const [waiting, conversation, target] of [
-      [[bruma], {}, undefined],
-      [[bruma], unread, undefined],
-      [[bruma], { ...unread, messages: [read, boardMessage()] }, 'tb-new'],
+      [[wrote(bruma)], {}, undefined],
+      [[wrote(bruma)], unread, undefined],
+      [[wrote(bruma)], { ...unread, messages: [read, boardMessage()] }, 'tb-new'],
       [[], {}, 'tb-msg'],
     ] as const) {
       scrolled.length = 0
@@ -487,7 +494,7 @@ describe('el anuncio propio', () => {
   })
 
   it('con mucha gente, la tarjeta enseña a quien escribió antes y dice dónde está el resto', async () => {
-    const waiting = [nara, bruma, extra('tilo', 'Tilo'), extra('rux', 'Rux')]
+    const waiting = [nara, bruma, extra('tilo', 'Tilo'), extra('rux', 'Rux')].map(wrote)
     await openMine({ joined: [], waiting }, {})
     const list = $('[aria-label="Puedes sumar al grupo"]')!
     expect(list.querySelectorAll('button')).toHaveLength(3)

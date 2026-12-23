@@ -157,13 +157,6 @@ export function mergeConversation(old: Conversation | null, fresh: Conversation)
   }
 }
 
-/** Pidió entrar en el grupo con «Quiero unirme»: quien mira, o esa persona. */
-export const asksIn = ({ messages }: Conversation, personId?: string): boolean =>
-  messages.some(
-    ({ author, mine, body }) =>
-      (personId ? author.id === personId : mine) && body === s.say.joinText,
-  )
-
 /** Los personajes que pueden escribir en el tablero: los que tienen clase. */
 export const charactersOf = (
   profiles: MeProfile[],

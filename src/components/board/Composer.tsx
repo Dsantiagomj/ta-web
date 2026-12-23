@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
 
 import { call } from '@/components/game/comments/call'
-import { MESSAGE_MAX_CHARS } from '@/lib/board/limits'
+import { JOIN_TEXT, MESSAGE_MAX_CHARS } from '@/lib/board/limits'
 
 import { errorText, writerOf } from './logic'
 import { Face } from './PostRow'
@@ -42,7 +42,7 @@ export function Composer({
   const writer = character ?? writerOf(post, conversation!, member.characters)
 
   const send = async (asked: boolean) => {
-    const body = asked ? s.say.joinText : draft.body
+    const body = asked ? JOIN_TEXT : draft.body
     if (busy || !body.trim()) return
     setBusy(true)
     setError(null)

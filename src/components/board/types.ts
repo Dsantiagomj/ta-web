@@ -12,6 +12,9 @@ export type BoardPerson = {
   level: number | null
 }
 
+/** Alguien que escribió y aún no va en el grupo; `asked`, con «Quiero unirme». */
+export type WaitingPerson = BoardPerson & { asked: boolean }
+
 export type PlaceLink =
   | { kind: 'step'; checklist: string; step: number; name: string; href: string }
   | { kind: 'guide'; name: string; href: string }
@@ -36,7 +39,7 @@ export type BoardPost = {
   missing: number
   joined: BoardPerson[]
   /** En los propios y abiertos, quien escribió y aún no va. */
-  waiting: BoardPerson[]
+  waiting: WaitingPerson[]
   body: string
   state: 'open' | 'full' | 'expired'
   createdAt: string
@@ -84,6 +87,8 @@ export type Conversation = {
   left: string[]
   /** El autor quitó del grupo a quien mira. */
   removed: boolean
+  /** Quien mira pidió entrar con «Quiero unirme», aunque ese mensaje no se haya cargado. */
+  asked: boolean
   lastReadAt: string
 }
 

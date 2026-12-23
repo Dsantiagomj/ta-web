@@ -222,8 +222,6 @@ export const boardStrings = {
     placeholder: 'Escribe un mensaje',
     replyPlaceholder: 'O escribe cuándo puedes y con qué clase vas',
     join: 'Quiero unirme',
-    /** El mensaje que manda ese botón. */
-    joinText: 'Quiero unirme al grupo.',
     joinHint: (author: string) => `Si ${author} te suma, ocupas una plaza del grupo.`,
     as: 'Escribes como',
     replyAs: 'Respondes como',

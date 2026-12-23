@@ -25,6 +25,7 @@ import type {
   PlaceLink,
   PlaceSummary,
   PlaceView,
+  WaitingPerson,
 } from '@/components/board/types'
 import type * as places from '@/lib/board/places'
 import type * as store from '@/lib/board/store'
@@ -299,5 +300,6 @@ it('la forma repetida en el navegador es la que manda el servidor', () => {
   expectTypeOf<places.PlaceView>().toExtend<PlaceView>()
   expectTypeOf<store.PlaceSummary>().toEqualTypeOf<PlaceSummary>()
   expectTypeOf<store.BoardPerson>().toEqualTypeOf<BoardPerson>()
+  expectTypeOf<store.WaitingPerson>().toEqualTypeOf<WaitingPerson>()
   expectTypeOf<store.Conversation>().toEqualTypeOf<Conversation>()
 })

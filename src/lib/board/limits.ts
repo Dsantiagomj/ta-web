@@ -6,6 +6,8 @@ export const MESSAGE_MAX_CHARS = 500
 /** Cuánta gente puede faltar: con el autor, un grupo de Dofus son 8. */
 export const MAX_NEEDED = 7
 export const MAX_LEVEL = 200
+/** El mensaje que manda «Quiero unirme»: por él sabe el servidor quién lo pidió. No se traduce. */
+export const JOIN_TEXT = 'Quiero unirme al grupo.'
 
 const wholeBetween = (value: unknown, max: number): number | null =>
   typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= max ? value : null
