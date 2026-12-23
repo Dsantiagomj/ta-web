@@ -293,8 +293,10 @@ describe('readMetalogrosIndex', () => {
       ['La ocasión hace al ladrón', 'published'],
       ['La gran biblioteca', 'preparing'],
     ])
-    // Con el nombre y el nivel de sus misiones, para la búsqueda y «Niv. 15–25».
+    // Con el nombre y el nivel de sus misiones, para la búsqueda y «Niv. 15–25», y su id de
+    // DofusDB, que es su clave en el progreso.
     expect(index.pages[1]!.quests![1]!.quests![0]).toMatchObject({
+      dofusId: 1976,
       name: 'Seis pies bajo tierra',
       levelMin: 20,
     })

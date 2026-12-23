@@ -309,3 +309,68 @@ describe('la corrección de Torre en el índice de metalogros', () => {
     expect(names).toContain('Una de Torre')
   })
 })
+
+describe('las misiones de cada logro, para el progreso de un personaje', () => {
+  const q = (dofusId: number, extra: object = {}) => ({
+    name: `Misión ${dofusId}`,
+    levelMin: 10,
+    dofusId,
+    ...extra,
+  })
+  /** El logro «La ocasión hace al ladrón» con los cambios de la prueba. */
+  const achievementWith = (changes: Partial<IndexData['pages'][number]>) => {
+    const input = data()
+    Object.assign(input.pages[0]!, changes)
+    return metalogrosIndexView(input)
+      .sections.flatMap((section) => section.zones)
+      .flatMap((zone) => zone.achievements)
+      .find((achievement) => achievement.name === input.pages[0]!.name)!
+  }
+
+  it('los ids de DofusDB por filas, con las alternativas juntas', () => {
+    const achievement = achievementWith({
+      quests: [{ quests: [q(1975)] }, { name: 'La de tu clase', quests: [q(5), q(6)] }],
+    })
+    expect(achievement.rows).toBe('1975 5,6')
+    expect(achievement).not.toHaveProperty('more')
+  })
+
+  it('con vías, las comunes y las de cada una', () => {
+    const quests = [{ quests: [q(208)] }, { quests: [q(209), q(210)] }, { quests: [q(211)] }]
+    const paths = [{ name: 'Traidor' }, { name: 'No traidor' }]
+    expect(achievementWith({ quests, paths }).rows).toBe('208|209 211|210 211')
+    // Una vía sin nombre las anula, como en su página: la fila es de alternativas.
+    expect(achievementWith({ quests, paths: [{ name: 'Traidor' }, { name: ' ' }] }).rows).toBe(
+      '208 209,210 211',
+    )
+  })
+
+  it('un logro que pide algo más que misiones lo dice', () => {
+    const asks = (objectives: string[]) =>
+      achievementWith({
+        quests: [{ quests: [q(1)] }],
+        achievement: {
+          quests: [{}],
+          objectives: objectives.map((name) => ({ name })),
+        },
+      })
+    expect(asks(['Misión 1'])).not.toHaveProperty('more')
+    expect(asks(['Misión 1', 'Fular de Explingon']).more).toBe(true)
+  })
+
+  it('una fila cuya misión no se puede marcar deja el logro sin saberse', () => {
+    const hidden = q(2, { correction: { hidden: true } })
+    expect(achievementWith({ quests: [{ quests: [q(1)] }, { quests: [hidden] }] })).toMatchObject({
+      rows: '1',
+      more: true,
+    })
+    expect(achievementWith({ quests: [{ quests: [q(1)] }, { quests: [] }] }).more).toBe(true)
+  })
+
+  it('sin misiones, o En preparación, no lleva nada', () => {
+    expect(achievementWith({ quests: [] })).not.toHaveProperty('rows')
+    expect(
+      achievementWith({ quests: [{ quests: [q(1)] }], state: 'preparing' }),
+    ).not.toHaveProperty('rows')
+  })
+})

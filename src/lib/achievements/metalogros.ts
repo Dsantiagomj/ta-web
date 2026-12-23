@@ -8,7 +8,9 @@ import { mediaImageAsset } from '@/lib/media/image-asset'
 import { slugAliases } from '@/lib/redirects/lost-letters'
 import type { Media } from '@/payload-types'
 
+import { achievementRowsAttr, type AchievementRows } from './completion'
 import type { IndexSearchData } from './metalogros-search'
+import { pathNames, rowQuestIds, splitPaths } from './page'
 import { achievementStrings, metalogrosStrings, type GroupSection, type PageState } from './strings'
 
 type MediaRef = number | Media | (Partial<Media> & { id: number }) | null | undefined
@@ -42,11 +44,29 @@ export interface IndexPageDoc {
   slug: string
   state: PageState
   group?: Relation<{ id: number }>
-  achievement?: Relation<{ icon?: MediaRef } & Corrected>
+  achievement?: Relation<
+    {
+      icon?: MediaRef
+      /** Los objetivos que son misiones y todos: si hay más, el logro pide otra cosa. */
+      quests?: unknown[] | null
+      objectives?: { name?: string | null }[] | null
+    } & Corrected
+  >
+  /** Las vías del logro, en orden (splitPaths). */
+  paths?: { name?: string | null }[] | null
   quests?:
     | {
         name?: string | null
-        quests?: Relation<{ name?: string | null; levelMin?: number | null } & Corrected>[] | null
+        quests?:
+          | Relation<
+              {
+                /** La clave de la misión en el progreso: la de DofusDB, no la de Payload. */
+                dofusId?: number | null
+                name?: string | null
+                levelMin?: number | null
+              } & Corrected
+            >[]
+          | null
       }[]
     | null
 }
@@ -59,7 +79,8 @@ export interface IndexData {
   guides: Map<number, { title: string; slug: string }>
 }
 
-export interface IndexAchievement {
+/** Con sus misiones, para saber en el navegador si un personaje lo completó. */
+export interface IndexAchievement extends AchievementRows {
   name: string
   href?: string
   meta: string
@@ -135,6 +156,28 @@ function levels(page: IndexPageDoc): string | null {
   return min === max ? s.level(min) : s.levels(min, max)
 }
 
+/**
+ * Las misiones de un logro, para que el navegador sepa si un personaje lo completó: sus filas,
+ * repartidas en sus vías como en su página. `more` si no basta con ellas, porque el logro tiene
+ * más objetivos que misiones o porque una fila no trae ninguna que el progreso sepa marcar.
+ */
+function questRows(page: IndexPageDoc): AchievementRows {
+  const rows = (page.quests ?? []).map((row) => ({
+    name: '',
+    quests: rowQuestIds((row.quests ?? []).map(shown)),
+  }))
+  const known = rows.filter((row) => row.quests.length > 0)
+  const { common, paths } = splitPaths(known, pathNames(page))
+  const attr = achievementRowsAttr(
+    common.map((row) => row.quests),
+    paths.map((path) => path.rows.map((row) => row.quests)),
+  )
+  if (!attr) return {}
+  const game = populated(page.achievement)
+  const others = (game?.objectives?.length ?? 0) > (game?.quests?.length ?? 0)
+  return { rows: attr, ...((others || known.length < rows.length) && { more: true }) }
+}
+
 function art(group: IndexGroupDoc): ImageAsset | undefined {
   const chosen = group.representative
   if (!chosen) return undefined
@@ -164,6 +207,7 @@ export function metalogrosIndexView(data: IndexData): IndexView {
         meta,
         off,
         ...(icon && { icon }),
+        ...(!off && questRows(page)),
       }
     })
     const guides = (group.guides ?? []).flatMap((guide) => {

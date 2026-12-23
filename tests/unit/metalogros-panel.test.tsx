@@ -94,6 +94,27 @@ describe('el panel de una zona', () => {
     expect(off!.querySelector('.arow__prep')?.textContent).toBe('En preparación')
   })
 
+  // Son del logro, no de un miembro: la página es pública y sale igual para todos.
+  it('cada fila lleva las misiones de su logro, y si pide algo más que ellas', () => {
+    const rows = zone({
+      name: 'Vulkania',
+      anchor: 'vulkania',
+      achievements: [
+        { ...achievement('Trofeo de caza'), rows: '1975 5,6' },
+        { ...achievement('Vivo o muerto'), rows: '208', more: true },
+        achievement('Sin misiones'),
+        achievement('La gran biblioteca', true),
+      ],
+    })
+    const found = [...render([rows])('vulkania').querySelectorAll<HTMLElement>('.arow')]
+    expect(found.map((row) => [row.dataset.logro, row.dataset.mas])).toEqual([
+      ['1975 5,6', undefined],
+      ['208', ''],
+      [undefined, undefined],
+      [undefined, undefined],
+    ])
+  })
+
   it('«Otras guías» es un <details> abierto con pocas guías y plegado con muchas', () => {
     const few = panel('astrub').querySelector('details.zmore')!
     expect(few.hasAttribute('open')).toBe(true)
