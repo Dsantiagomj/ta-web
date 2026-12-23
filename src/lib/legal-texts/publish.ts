@@ -1,9 +1,9 @@
-// Publica los textos legales aprobados (./content.ts) en las dos páginas, o en ninguna.
+// Publica unos textos legales aprobados en las dos páginas, o en ninguna.
 import { type MigrateUpArgs, sql } from '@payloadcms/db-postgres'
 
-import { LEGAL_PAGES } from './content'
-import { type Body, colombiaDate, planPage } from './plan'
+import { type Body, colombiaDate, type PageDates, planPage } from './plan'
 import { type Db, insertVersion, readBody, updateBody } from './store'
+import type { LegalPage, LegalTexts } from './types'
 
 interface PublishArgs {
   db: Pick<MigrateUpArgs['db'], 'execute' | 'transaction'>
@@ -12,6 +12,7 @@ interface PublishArgs {
     warn(message: string): void
     error(message: unknown): void
   }
+  texts: LegalTexts
   now?: Date
 }
 
@@ -22,21 +23,26 @@ const UNTOUCHED =
  * Nunca lanza: unos textos que no salen se publican a mano, pero no paran un release. Corre dentro
  * de la transacción de la migración, en un punto de guardado: si algo falla, se deshace solo esto.
  */
-export async function publishLegalTexts({ db, logger, now = new Date() }: PublishArgs) {
+export async function publishLegalTexts({ db, logger, texts, now = new Date() }: PublishArgs) {
   try {
-    await db.transaction((tx) => publish(tx, logger, now))
+    await db.transaction((tx) => publish(tx, logger, texts, now))
   } catch (error) {
     logger.error(error)
     logger.warn(UNTOUCHED)
   }
 }
 
-async function publish(db: Db, logger: PublishArgs['logger'], now: Date): Promise<void> {
+async function publish(
+  db: Db,
+  logger: PublishArgs['logger'],
+  { publishedDate, pages: legalPages }: LegalTexts,
+  now: Date,
+): Promise<void> {
   // Bloquea las dos filas: el panel sigue abierto mientras corre el release.
   const { rows: pages } = (await db.execute(sql`SELECT "id", "slug", "_status" AS "status",
       to_char("updated_at" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "updatedAt"
     FROM "pages" WHERE "slug" IN (${sql.join(
-      LEGAL_PAGES.map(({ slug }) => sql`${slug}`),
+      legalPages.map(({ slug }) => sql`${slug}`),
       sql`, `,
     )}) ORDER BY "slug" FOR UPDATE`)) as unknown as {
     rows: { id: number; slug: string; status: string; updatedAt: string }[]
@@ -47,25 +53,26 @@ async function publish(db: Db, logger: PublishArgs['logger'], now: Date): Promis
   }
 
   const today = colombiaDate(now)
+  const dates = { published: publishedDate, today }
   const problems: string[] = []
-  const pending: { id: number; slug: string; updatedAt: string; before: Body; after: Body }[] = []
+  const pending: PendingPage[] = []
   let done = 0
-  for (const legal of LEGAL_PAGES) {
+  for (const legal of legalPages) {
     const page = pages.find(({ slug }) => slug === legal.slug)
     if (page?.status !== 'published') {
       problems.push(`${legal.slug}: ${page ? 'no está publicada' : 'no existe'}`)
       continue
     }
     const before = await readBody(db, 'pages', page.id)
-    const plan = before && planPage(before, legal, today)
+    const plan = before && planPage(before, legal, dates)
     if (!plan) problems.push(`${legal.slug}: tiene un bloque que no es de texto ni una tabla`)
     else if (plan.status === 'changed') {
       problems.push(`${legal.slug}: ${plan.problems.join('; ')}`)
     } else if (plan.status === 'done') done += 1
-    else pending.push({ ...page, before: before!, after: plan.body })
+    else pending.push({ ...page, legal, before: before!, after: plan.body })
   }
 
-  if (problems.length === 0 && done === LEGAL_PAGES.length) {
+  if (problems.length === 0 && done === legalPages.length) {
     logger.info('Textos legales: las dos páginas ya los tienen.')
     return
   }
@@ -77,26 +84,22 @@ async function publish(db: Db, logger: PublishArgs['logger'], now: Date): Promis
     return
   }
 
-  for (const page of pending) await publishPage(db, page, { logger, now, today })
+  for (const page of pending) await publishPage(db, page, { logger, now, dates })
   logger.info(`Textos legales: publicadas las dos páginas, con fecha del ${today}.`)
+}
+
+interface PendingPage {
+  id: number
+  updatedAt: string
+  legal: LegalPage
+  before: Body
+  after: Body
 }
 
 async function publishPage(
   db: Db,
-  {
-    id,
-    slug,
-    updatedAt,
-    before,
-    after,
-  }: {
-    id: number
-    slug: string
-    updatedAt: string
-    before: Body
-    after: Body
-  },
-  { logger, now, today }: { logger: PublishArgs['logger']; now: Date; today: string },
+  { id, updatedAt, legal, before, after }: PendingPage,
+  { logger, now, dates }: { logger: PublishArgs['logger']; now: Date; dates: PageDates },
 ): Promise<void> {
   const at = now.toISOString()
   const { rows: history } =
@@ -125,13 +128,12 @@ async function publishPage(
   // si es más nuevo que lo publicado. Lleva también los textos nuevos, para que publicarlo después
   // no devuelva los viejos.
   const draftBody = await readBody(db, '_pages_v', draft.id)
-  const legal = LEGAL_PAGES.find((entry) => entry.slug === slug)!
-  const plan = draftBody && planPage(draftBody, legal, today)
+  const plan = draftBody && planPage(draftBody, legal, dates)
   if (plan?.status === 'pending') await updateBody(db, '_pages_v', plan.body)
   else if (plan?.status !== 'done') {
     logger.warn(
-      `Textos legales: ${slug} tiene un borrador sin publicar que se queda como estaba, con textos ` +
-        'viejos. Antes de publicarlo, pon en él los nuevos.',
+      `Textos legales: ${legal.slug} tiene un borrador sin publicar que se queda como estaba, con ` +
+        'textos viejos. Antes de publicarlo, pon en él los nuevos.',
     )
   }
   const after1ms = new Date(now.getTime() + 1).toISOString()

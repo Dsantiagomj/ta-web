@@ -7,7 +7,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 
 import config from '@payload-config'
 import { down, up } from '@/migrations/20261223_120000_legal_texts'
-import { LEGAL_PAGES } from '@/lib/legal-texts/content'
+import { up as upBoard } from '@/migrations/20261223_184500_legal_texts_board'
+import { BOARD_TEXTS } from '@/lib/legal-texts/board'
+import { LEGAL_PAGES, LEGAL_TEXTS } from '@/lib/legal-texts/content'
 import { colombiaDate } from '@/lib/legal-texts/plan'
 import { publishLegalTexts } from '@/lib/legal-texts/publish'
 import type { Page } from '@/payload-types'
@@ -96,7 +98,8 @@ async function createBoth(edits: Partial<Record<string, Edit>> = {}) {
   }
 }
 
-const run = (now = NOW) => publishLegalTexts({ db: payload.db.drizzle, logger, now })
+const run = (now = NOW) =>
+  publishLegalTexts({ db: payload.db.drizzle, logger, now, texts: LEGAL_TEXTS })
 const read = (id: number, draft = false) =>
   payload.findByID({ collection: 'pages', id, draft, depth: 0, overrideAccess: true })
 const versionsOf = async (id: number) =>
@@ -433,7 +436,7 @@ describe('textos legales con el release', () => {
       CREATE TRIGGER prueba_falla BEFORE INSERT ON _pages_v FOR EACH ROW EXECUTE FUNCTION prueba_falla();`)
     try {
       await db.transaction(async (tx) => {
-        await publishLegalTexts({ db: tx, logger, now: NOW })
+        await publishLegalTexts({ db: tx, logger, now: NOW, texts: LEGAL_TEXTS })
         // La transacción de la migración sigue viva: Payload todavía anota que corrió.
         await tx.execute(sql`SELECT 1`)
       })
@@ -468,5 +471,197 @@ describe('textos legales con el release', () => {
     expect(JSON.stringify(after.body)).toContain('tu planificador')
     await down(args)
     expect(await read(cookies.id)).toEqual(after)
+  })
+})
+
+// El tablero de anuncios, sobre lo que publicó la migración anterior el 23 de diciembre de 2026:
+// lo que se ve hoy en las dos páginas.
+describe('los textos del tablero', () => {
+  const PUBLISHED = '23 de diciembre de 2026'
+  const SAME_DAY = new Date('2026-12-23T22:00:00.000Z')
+  /** Lo que aprobó el dueño, escrito aparte de lo que publica la migración. */
+  const SECTION = `<h3>Si usas el tablero de anuncios</h3>
+<p>Los <strong>anuncios</strong> los puede leer cualquiera que haya iniciado sesión. Muestran tu personaje: su nombre, su clase, su nivel y su servidor. No mostramos nunca tu correo ni el nombre de tu cuenta.</p>
+<p>Una <strong>conversación</strong> la leen quien publicó el anuncio y todas las personas que respondieron, no solo aquella a la que contestas. Un mensaje enviado no se puede borrar suelto: se borra con el anuncio o con tu cuenta, o si lo borra un moderador.</p>
+<p>Los moderadores no leen las conversaciones. Solo ven lo que alguien reporta y, si es un mensaje, los dos anteriores y los dos siguientes, sin saber quién lo reportó. Tres reportes ocultan un anuncio o un mensaje hasta que un moderador lo revisa. Si bloqueas a alguien, no se lo decimos.</p>
+<p>No compartas en el tablero tu contraseña ni datos personales, tuyos o de otras personas: teléfono, dirección, redes o lugar de estudio o trabajo.</p>
+`
+  const MINORS = `<p>En el tablero de anuncios se escriben miembros que no se conocen, y algunos pueden ser menores. Si alguien te incomoda o te pide datos personales, repórtalo y bloquéalo desde el menú de su mensaje.</p>
+`
+  const PANEL = '<h3>Panel de administración</h3>'
+  const SECURITY = '<h2>10. Seguridad</h2>'
+
+  /** Las dos páginas como están publicadas, con lo que Torre haya cambiado en ellas. */
+  async function published(edits: Partial<Record<string, Edit>> = {}) {
+    const pages = await createBoth(edits)
+    await run(new Date('2026-12-23T12:50:00.000Z'))
+    vi.clearAllMocks()
+    return { privacy: await read(pages.privacy.id), cookies: await read(pages.cookies.id) }
+  }
+  const publish = (now = NOW) =>
+    publishLegalTexts({ db: payload.db.drizzle, logger, now, texts: BOARD_TEXTS })
+
+  /** El texto con lo nuevo en su sitio, y las tablas nuevas. */
+  function withBoard(slug: string, date: string, edit: Edit = same): Body {
+    const source = edit(html[slug]!)
+      .replace(OLD_DATE, date)
+      .replace(PANEL, SECTION + PANEL)
+      .replace(SECURITY, MINORS + SECURITY)
+      .replace('moderadores de comentarios son', 'moderadores de los comentarios y del tablero son')
+      .replace(
+        'tu progreso se sincroniza con ella',
+        'tu progreso y tu planificador se sincronizan con ella',
+      )
+    const body = content(bodyOf(source)).map((block) =>
+      block.blockType === 'table' ? { ...block, rowHeaders: false } : block,
+    )
+    const tables = body.filter((block) => block.blockType === 'table')
+    const page = (texts: typeof BOARD_TEXTS) => texts.pages.find((entry) => entry.slug === slug)!
+    const after = (section: string) =>
+      [...page(BOARD_TEXTS).tables, ...page(LEGAL_TEXTS).tables].find(
+        (table) => table.section === section,
+      )?.after
+    const order =
+      slug === PRIVACY
+        ? [
+            'Si creas una cuenta',
+            '3. Para qué usamos los datos y con qué base legal',
+            '4. Quién recibe tus datos',
+            '6. Cuánto tiempo los conservamos',
+            '8. Cookies y almacenamiento del navegador',
+          ]
+        : ['Cookies técnicas y de preferencias', 'Almacenamiento del navegador']
+    order.forEach((section, index) => {
+      tables[index]!.rows = after(section)!
+        .slice(1)
+        .map((cells) => ({ cells: cells.map((text) => ({ text })) }))
+    })
+    return body
+  }
+
+  it.each([
+    ['otro día', NOW, TODAY],
+    ['el mismo día', SAME_DAY, PUBLISHED],
+  ])('salen %s, cada cosa en su sitio y con la fecha', async (_, now, date) => {
+    const { privacy, cookies } = await published()
+
+    await publish(now)
+
+    for (const page of [privacy, cookies]) {
+      const after = await read(page.id)
+      expect(content(after.body)).toEqual(withBoard(page.slug, date))
+      expect(after.contentUpdatedAt).toBe(now.toISOString())
+      const versions = await versionsOf(page.id)
+      const latest = versions.filter((version) => version.latest)
+      expect(latest.map(({ version }) => content(version.body))).toEqual([content(after.body)])
+      expect(versions.map(({ version }) => content(version.body))).toContainEqual(
+        content(page.body),
+      )
+    }
+    expect(logger.info).toHaveBeenCalledWith(
+      `Textos legales: publicadas las dos páginas, con fecha del ${date}.`,
+    )
+    expect(logger.warn).not.toHaveBeenCalled()
+    expect(logger.error).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['otro día', NOW],
+    ['el mismo día', SAME_DAY],
+  ])('publicados %s, la segunda vez no hace nada', async (_, now) => {
+    const { privacy, cookies } = await published()
+    await publish(now)
+    const first = await everything(privacy.id, cookies.id)
+    vi.clearAllMocks()
+
+    await publish(new Date('2027-02-01T12:00:00.000Z'))
+
+    expect(await everything(privacy.id, cookies.id)).toBe(first)
+    expect(logger.info).toHaveBeenCalledWith('Textos legales: las dos páginas ya los tienen.')
+    expect(logger.warn).not.toHaveBeenCalled()
+  })
+
+  const minors = 'delante de «10. Seguridad» no está lo que se publicó'
+  const panel = 'delante de «Panel de administración» no está lo que se publicó'
+  it.each<[string, Edit, string]>([
+    ['el párrafo de antes', (source) => source.replace('madre, padre', 'padre, madre'), minors],
+    [
+      'el sitio, con otro párrafo',
+      (source) => source.replace(PANEL, `<p>Otro.</p>${PANEL}`),
+      panel,
+    ],
+    [
+      'eso mismo, con sus palabras',
+      (source) =>
+        source.replace(PANEL, `<h3>Si usas el tablero de anuncios</h3><p>A mi manera.</p>${PANEL}`),
+      panel,
+    ],
+    [
+      'eso mismo, en otro sitio',
+      (source) => source.replace('<h2>3. Para qué', `${SECTION}<h2>3. Para qué`),
+      panel,
+    ],
+    [
+      'el encabezado de después',
+      (source) => source.replace(SECURITY, '<h2>10. Cómo los cuidamos</h2>'),
+      'no está el apartado «10. Seguridad»',
+    ],
+    [
+      'una tabla que no había cambiado',
+      (source) => source.replace('Publicar tus comentarios en la guía', 'Publicar comentarios'),
+      'la tabla de «3. Para qué usamos los datos y con qué base legal» no es la que se publicó',
+    ],
+    [
+      'solo una parte de lo nuevo',
+      (source) => source.replace(SECURITY, MINORS + SECURITY),
+      'está a medias',
+    ],
+  ])('si Torre cambió %s, no toca ninguna de las dos y lo avisa', async (_, edit, place) => {
+    const { privacy, cookies } = await published({ [PRIVACY]: edit })
+    const before = await everything(privacy.id, cookies.id)
+
+    await publish()
+
+    expect(await everything(privacy.id, cookies.id)).toBe(before)
+    expect(warned()).toContain(place)
+    expect(warned()).toContain('no se ha cambiado ninguna de las dos páginas')
+  })
+
+  it('sobre una versión anterior, no toca nada y lo avisa', async () => {
+    const { privacy, cookies } = await createBoth()
+    const before = await everything(privacy.id, cookies.id)
+    await publish()
+    expect(await everything(privacy.id, cookies.id)).toBe(before)
+    expect(warned()).toContain('la tabla de «Si creas una cuenta» no es la que se publicó')
+  })
+
+  it('un borrador encima sigue sin publicar, y lleva también lo nuevo', async () => {
+    const { privacy } = await published()
+    const draftEdit: Edit = (source) => source.replace('11. Enlaces externos', '11. En borrador')
+    await payload.update({
+      collection: 'pages',
+      id: privacy.id,
+      data: {
+        body: JSON.parse(draftEdit(JSON.stringify(privacy.body))) as Body,
+      },
+      draft: true,
+      overrideAccess: true,
+    })
+
+    await publish()
+
+    expect(content((await read(privacy.id)).body)).toEqual(withBoard(PRIVACY, TODAY))
+    const draft = await read(privacy.id, true)
+    expect(draft._status).toBe('draft')
+    expect(content(draft.body)).toEqual(withBoard(PRIVACY, TODAY, draftEdit))
+  })
+
+  it('la migración los publica después de la anterior', async () => {
+    const { privacy } = await published()
+    const args = { db: payload.db.drizzle, payload, req: {} } as unknown as Parameters<typeof up>[0]
+    await upBoard(args)
+    expect(content((await read(privacy.id)).body)).toEqual(
+      withBoard(PRIVACY, colombiaDate(new Date())),
+    )
   })
 })
