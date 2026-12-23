@@ -516,7 +516,8 @@ export const memberPost = pgTable(
 
 // Quién está en la conversación de un anuncio: su autor y quien respondió, cada uno con el
 // personaje con que escribe. Solo ellos la leen. `joined_at` es cuándo lo sumó el autor al grupo;
-// sin fecha, escribe pero no cuenta entre los que van (el autor tampoco la lleva).
+// sin fecha, escribe pero no cuenta entre los que van (el autor tampoco la lleva). `left_at` es
+// cuándo lo quitó, la última vez; un bloqueo también libera la plaza, pero no lo apunta.
 export const memberPostPerson = pgTable(
   'member_post_person',
   {
@@ -530,6 +531,7 @@ export const memberPostPerson = pgTable(
       .notNull()
       .references(() => memberProfile.id, { onDelete: 'cascade' }),
     joinedAt: moment('joined_at'),
+    leftAt: moment('left_at'),
     lastReadAt: moment('last_read_at').notNull().defaultNow(),
   },
   (table) => [

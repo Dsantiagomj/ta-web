@@ -39,6 +39,7 @@ export async function boardForExport(db: Drizzle, memberId: string) {
         postId: memberPostPerson.postId,
         profileId: memberPostPerson.profileId,
         joinedAt: memberPostPerson.joinedAt,
+        leftAt: memberPostPerson.leftAt,
         lastReadAt: memberPostPerson.lastReadAt,
       })
       .from(memberPostPerson)

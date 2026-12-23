@@ -179,6 +179,7 @@ describe('tablas de miembros', () => {
     expect(byTable.member_post_person).toEqual([
       'joined_at? timestamp with time zone',
       'last_read_at timestamp with time zone',
+      'left_at? timestamp with time zone',
       'member_id text',
       'post_id uuid',
       'profile_id uuid',

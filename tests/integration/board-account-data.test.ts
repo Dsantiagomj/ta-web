@@ -108,6 +108,7 @@ describe('exportAccountData con el tablero', () => {
       postId: theirs.id,
       profileId: lin.profile,
       joinedAt: null,
+      leftAt: null,
       lastReadAt: expect.any(String),
     })
     expect(data?.board.messages).toEqual([
