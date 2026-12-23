@@ -6,15 +6,14 @@ import { dofusEgg } from '@/lib/dofus-guides/egg'
 import { dofusPageStrings } from '@/lib/dofus-guides/strings'
 import { guideSeo } from '@/lib/guides/page'
 import { sitePageRoute, sitePageSeo } from '@/lib/pages/page'
+import type { SeoTexts } from '@/lib/seo/seo-texts'
 import type { ShareCard } from '@/lib/seo/share-card'
 import { SITE_URL } from '@/lib/site/origin'
 
 import { publishedSource, type SlugSource } from './slug-source'
 
 /** Lo que dicen de una página de /<slug> sus metadatos, su JSON-LD y su tarjeta al compartir. */
-export interface SlugSeo {
-  title: string
-  description: string
+export interface SlugSeo extends SeoTexts {
   /** El título visible (el h1): el titular del JSON-LD y el de la tarjeta. */
   headline: string
   url: string
@@ -25,11 +24,37 @@ export interface SlugSeo {
   article: boolean
 }
 
-/** Título y descripción de un logro: el nombre y cuántas misiones tiene. */
-function achievementSeo(name: string, quests: number) {
-  const s = achievementPageStrings.seo
-  return { title: s.title(name), description: s.description(name, quests) }
+/** Lo que tienen todas las páginas: su dirección, sus fechas y una tarjeta con su título. */
+function pageSeo(
+  doc: { slug: string } & Parameters<typeof contentDate>[0],
+  {
+    headline,
+    kind,
+    art,
+    article = true,
+    ...rest
+  }: SeoTexts & {
+    headline: string
+    preview: boolean
+    kind: ShareCard['kind']
+    /** Solo en las que tienen imagen: null si a esta le falta. */
+    art?: ShareCard['art']
+    article?: boolean
+  },
+): SlugSeo {
+  return {
+    ...rest,
+    headline,
+    url: `/${doc.slug}`,
+    card: { kind, title: headline, ...(art !== undefined && { art }) },
+    dates: contentDate(doc),
+    article,
+  }
 }
+
+/** El fondo de la tarjeta, o null si la página no tiene esa imagen. */
+const cardArt = (kind: 'zone' | 'egg', src: string | null | undefined) =>
+  src ? { kind, src } : null
 
 /**
  * Lo que dicen los metadatos de la página del slug, o null si no hay página (o la que hay
@@ -42,84 +67,64 @@ export async function slugSeo(
 ): Promise<SlugSeo | null> {
   const page = await source.guide(slug)
   if (page) {
-    const { guide } = page
-    const zone = page.zoneBackground?.src
-    return {
-      ...guideSeo(guide),
-      headline: guide.title,
-      url: `/${guide.slug}`,
+    return pageSeo(page.guide, {
+      ...guideSeo(page.guide),
+      headline: page.guide.title,
       preview: page.preview,
-      card: {
-        kind: 'quest',
-        title: guide.title,
-        art: zone ? { kind: 'zone', src: zone } : null,
-      },
-      dates: contentDate(guide),
-      article: true,
-    }
+      kind: 'quest',
+      art: cardArt('zone', page.zoneBackground?.src),
+    })
   }
   const achievement = await source.achievement(slug)
   if (achievement) {
     const { name, quests } = achievement.page
-    const zone = achievement.zoneBackground?.src
-    return {
-      ...achievementSeo(name, quests?.length ?? 0),
+    const { seo } = achievementPageStrings
+    return pageSeo(achievement.page, {
+      title: seo.title(name),
+      description: seo.description(name, quests?.length ?? 0),
       headline: name,
-      url: `/${achievement.page.slug}`,
       preview: achievement.preview,
-      card: { kind: 'achievement', title: name, art: zone ? { kind: 'zone', src: zone } : null },
-      dates: contentDate(achievement.page),
-      article: true,
-    }
+      kind: 'achievement',
+      art: cardArt('zone', achievement.zoneBackground?.src),
+    })
   }
   const dofus = await source.dofus(slug)
   if (dofus) {
+    const { name } = dofus.guide
     const { seo } = dofusPageStrings
-    const { guide } = dofus
-    // El huevo original, el PNG que subió Torre o el icono del objeto: el más nítido.
-    const egg = dofusEgg(guide)?.url
-    return {
-      title: seo.title(guide.name),
-      description: seo.description(guide.name),
-      headline: guide.name,
-      url: `/${guide.slug}`,
+    return pageSeo(dofus.guide, {
+      title: seo.title(name),
+      description: seo.description(name),
+      headline: name,
       preview: dofus.preview,
-      card: { kind: 'dofus', title: guide.name, art: egg ? { kind: 'egg', src: egg } : null },
-      dates: contentDate(guide),
-      article: true,
-    }
+      kind: 'dofus',
+      // El huevo original, el PNG que subió Torre o el icono del objeto: el más nítido.
+      art: cardArt('egg', dofusEgg(dofus.guide)?.url),
+    })
   }
   const site = await source.sitePage(slug)
   if (site) {
     if (sitePageRoute(site.page, site.preview, SITE_URL).kind !== 'page') return null
-    return {
+    return pageSeo(site.page, {
       ...sitePageSeo(site.page),
       headline: site.page.title,
-      url: `/${site.page.slug}`,
       preview: site.preview,
-      card: { kind: 'page', title: site.page.title },
-      dates: contentDate(site.page),
-      article: true,
-    }
+      kind: 'page',
+    })
   }
-  const checklist = await source.checklist(slug)
-  if (
-    checklist &&
-    checklistRoute(checklist.checklist, checklist.preview, SITE_URL).kind === 'page'
-  ) {
-    const { name, description, slug: url } = checklist.checklist
+  const found = await source.checklist(slug)
+  if (found && checklistRoute(found.checklist, found.preview, SITE_URL).kind === 'page') {
+    const { name, description, kind } = found.checklist
     // Una checklist de almas se llama por su nombre («Almas del Ocre»).
-    const title = checklist.checklist.kind === 'souls' ? name : checklistPageStrings.title(name)
-    return {
+    const title = kind === 'souls' ? name : checklistPageStrings.title(name)
+    return pageSeo(found.checklist, {
       title,
       description: description || checklistPageStrings.seoDescription(name),
       headline: title,
-      url: `/${url}`,
-      preview: checklist.preview,
-      card: { kind: 'checklist', title },
-      dates: contentDate(checklist.checklist),
+      preview: found.preview,
+      kind: 'checklist',
       article: false,
-    }
+    })
   }
   return null
 }
