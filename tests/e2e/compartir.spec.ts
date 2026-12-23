@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import sharp from 'sharp'
 
+import { premiumStrings } from '../../src/components/premium/premium-strings.ts'
 import { seedAchievement } from './seed/achievements.ts'
 import { seedChecklists } from './seed/checklists.ts'
 import { seedDofus } from './seed/dofus-guides.ts'
@@ -144,4 +145,24 @@ test.describe('«Actualizado el»', () => {
       await expect(line.locator('time')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/)
     })
   }
+})
+
+// SA-20: /premium no es una página de /<slug>, pero se comparte y está en el sitemap.
+test('/premium lleva su descripción, su canónica y la tarjeta del sitio; una dirección más larga es 404 y no se indexa', async ({
+  page,
+  baseURL,
+}) => {
+  const { title, description } = premiumStrings.seo
+  await page.goto('/premium')
+  await expect(page).toHaveTitle(title)
+  expect(await meta(page, 'description')).toBe(description)
+  expect(await meta(page, 'og:title')).toBe(title)
+  expect(await meta(page, 'og:description')).toBe(description)
+  expect(await meta(page, 'og:url')).toBe(`${baseURL}/premium`)
+  expect(await meta(page, 'og:image')).toBe(`${baseURL}/og`)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${baseURL}/premium`)
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+
+  expect((await page.goto('/premium/otra-cosa'))?.status()).toBe(404)
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/)
 })
