@@ -312,14 +312,18 @@ export function QuestGuideView({
           {/* El final (propuesta D): «Hecha», la nota y la siguiente misión, en una tarjeta. Sin
               misión de DofusDB no hay nada que marcar: queda la siguiente misión sola. */}
           {endId != null ? (
-            <QuestEnd id={endId} next={card && <NextQuestCard card={card} />} />
+            <QuestEnd
+              id={endId}
+              shared={page.sharedQuests}
+              next={card && <NextQuestCard card={card} />}
+            />
           ) : (
             card && <NextQuestCard card={card} />
           )}
         </article>
         <CommentsSection guideId={guide.id} />
       </main>
-      {endId != null && <QuestDock id={endId} />}
+      {endId != null && <QuestDock id={endId} shared={page.sharedQuests} />}
       <PageEnhancements />
       {preview && <LivePreviewRefresh />}
     </div>

@@ -10,11 +10,15 @@ import {
   cardLevels,
   linkCardTitles,
   type NoteItemDoc,
+  guideQuestIds,
+  isSharedRow,
   questCards,
   questRows,
   rowQuestIds,
   type BreadcrumbData,
+  type GameQuestRow,
   type PageDoc,
+  type SharedQuests,
   type QuestCard,
   type QuestDoc,
 } from '@/lib/achievements/page'
@@ -138,12 +142,15 @@ export interface DofusGuideDoc {
   checklist?: { name?: string | null; url?: string | null } | null
 }
 
+/** Las misiones del logro en el juego: readDofusGuide no las trae (sharedQuests). */
+type PageGameQuests = GameQuestRow[] | null
+
 /** Una página de logro de las partes, con sus misiones pobladas. */
 export type AchievementDoc = Pick<
   PageDoc,
   'id' | 'name' | 'slug' | 'state' | 'points' | 'quests'
 > & {
-  achievement?: Relation<{ icon?: MediaRef } & Corrected>
+  achievement?: Relation<{ icon?: MediaRef; quests?: PageGameQuests } & Corrected>
 }
 
 /** Una guía de misión publicada de las partes, con su misión poblada. */
@@ -187,6 +194,8 @@ export interface DofusGuideData {
   guideByQuest: Map<number, { slug: string }>
   /** Los PNJ que dan las misiones, por su ID de DofusDB, con sus renders. */
   givers: Map<number, { renderRight?: MediaRef } & Corrected>
+  /** Las misiones que un logro pide juntas (readSharedQuests). Una caché anterior no lo trae. */
+  sharedQuests?: SharedQuests
   /** Todos los Dofus, en el orden de Torre: el anterior y el siguiente salen de aquí. */
   list: DofusListDoc[]
   /**
@@ -392,18 +401,35 @@ export function countParts(
 /**
  * Las filas de misiones de un Dofus como las cuenta el progreso (QUEST-2, el porcentaje de su
  * tarjeta en el índice): cada fila, sus misiones de DofusDB (varias en una de alternativas,
- * hecha con cualquiera). Recorre las partes como countParts; una fila sin misión que el
+ * hecha con cualquiera). Las que el juego pide juntas (shared) son una fila cada una, sin
+ * repetir, también si las explica una sola guía. Recorre las partes como countParts; una fila sin misión que el
  * progreso sepa marcar no cuenta.
  */
 export function partQuestRows(
   parts: readonly PartDoc[],
   pageRows: (achievementId: number) => number[][] | null,
   guideQuest: (guideId: number) => number | null,
+  shared?: SharedQuests,
 ): number[][] {
   const rows: number[][] = []
+  const split = new Set<number>()
+  const pushEach = (ids: readonly number[]) => {
+    for (const id of ids) {
+      if (split.has(id)) continue
+      split.add(id)
+      rows.push([id])
+    }
+  }
   const push = (ids: (number | null)[]) => {
     const row = [...new Set(ids.filter((id): id is number => id !== null))]
-    if (row.length > 0) rows.push(row)
+    if (isSharedRow(row, shared)) pushEach(shared!.get(row[0]!)!.ids)
+    else if (row.length > 0) rows.push(row)
+  }
+  const pushGuides = (guides: (Relation<{ id: number }> | undefined)[]) => {
+    const ids = [...new Set(guides.flatMap((guide) => ofGuide(guide) ?? []))]
+    const only = ids.length === 1 ? guideQuestIds(ids[0]!, shared) : null
+    if (only?.allQuests) pushEach(only.questIds)
+    else push(ids)
   }
   const ofGuide = (guide: Relation<{ id: number }> | undefined) => {
     const id = relationId(guide ?? null)
@@ -414,15 +440,15 @@ export function partQuestRows(
     const page = id === null ? null : pageRows(id)
     if (page === null) return
     if (!hasOwnQuests(ref)) return page.forEach(push)
-    for (const row of ref.ownQuests ?? []) push((row.guides ?? []).map(ofGuide))
+    for (const row of ref.ownQuests ?? []) pushGuides(row.guides ?? [])
   }
   for (const part of parts) {
     if (part.blockType === 'dofusAchievement') addAchievement(part)
     else if (part.blockType === 'dofusMetalogro') {
       for (const row of part.achievements ?? []) addAchievement(row)
     } else if (part.blockType === 'dofusQuests') {
-      for (const row of part.quests ?? []) push([ofGuide(row.guide)])
-    } else if (part.blockType === 'dofusQuest') push([ofGuide(part.guide)])
+      for (const row of part.quests ?? []) pushGuides([row.guide])
+    } else if (part.blockType === 'dofusQuest') pushGuides([part.guide])
   }
   return rows
 }
@@ -786,15 +812,23 @@ function guideCard(
     position,
     title,
     ...(guide && { href: `/${guide.slug}`, ...questFacts(data, guide.quest) }),
-    ...(guide && questIdsOf([guide.quest])),
+    ...(guide && questIdsOf(data, [guide.quest])),
     ...(extra.note && { note: extra.note }),
   }
 }
 
-/** `questIds` de una fila, si alguna de sus misiones lo tiene (QUEST-2). */
-function questIdsOf(quests: (QuestDoc | null | undefined)[]): { questIds?: number[] } {
+/**
+ * `questIds` de una fila de guías, si alguna de sus misiones lo tiene (QUEST-2). La de una guía
+ * que explica varias que van juntas, todas: la fila dice lo mismo que la guía que abre.
+ */
+function questIdsOf(
+  data: DofusGuideData,
+  quests: (QuestDoc | null | undefined)[],
+): Pick<DofusQuestCard, 'questIds' | 'allQuests'> {
   const questIds = rowQuestIds(quests)
-  return questIds.length > 0 ? { questIds } : {}
+  if (questIds.length === 0) return {}
+  if (questIds.length === 1) return guideQuestIds(questIds[0]!, data.sharedQuests)
+  return { questIds, ...(isSharedRow(questIds, data.sharedQuests) && { allQuests: true }) }
 }
 
 /** Los separadores con los que Torre junta varias misiones en una fila: « - », « o », « / ». */
@@ -822,7 +856,10 @@ function torreRowCard(data: DofusGuideData, row: QuestRowDoc, position: number):
     title,
     ...(level && { level }),
     ...note,
-    ...questIdsOf(guides.map((guide) => guide.quest)),
+    ...questIdsOf(
+      data,
+      guides.map((guide) => guide.quest),
+    ),
   }
   if (texts.length !== guides.length) return { ...card, href: `/${guides[0]!.slug}` }
   const links = pieces.map((text, index) =>
@@ -850,7 +887,14 @@ function achievementPart(data: DofusGuideData, ref: AchievementRefDoc): Achievem
   if (!page) return null
   const quests = hasOwnQuests(ref)
     ? (ref.ownQuests ?? []).map((row, index) => torreRowCard(data, row, index + 1))
-    : questCards(questRows(page), data.guideByQuest, data.givers)
+    : questCards(
+        // Las que el juego pide enteras se saben aquí por sharedQuests: el logro llega sin las suyas.
+        questRows(page).map((row) =>
+          isSharedRow(rowQuestIds(row.quests), data.sharedQuests) ? { ...row, all: true } : row,
+        ),
+        data.guideByQuest,
+        data.givers,
+      )
   const levels = cardLevels(quests)
   const disabled = page.state !== 'published'
   const icon = image(shown(page.achievement)?.icon)

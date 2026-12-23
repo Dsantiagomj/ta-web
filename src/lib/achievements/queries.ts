@@ -21,7 +21,13 @@ import {
   noteLabels,
   type NoteItemDoc,
   type PageDoc,
+  pathNames,
+  questRows,
+  rowQuestIds,
+  type SharedQuests,
+  type SharedQuestSet,
   type SiblingDoc,
+  splitPaths,
 } from './page'
 
 export interface ReadAchievementOptions {
@@ -263,6 +269,59 @@ export async function findGuideAchievement(
 }
 
 /**
+ * De unas misiones (por su ID de Payload), las que un logro junta en una fila que las pide todas
+ * (asksAll), con las que van con ellas y si una sola guía publicada las explica: esa guía las
+ * marca todas, porque las demás no tienen otra. Por su ID de DofusDB, la clave del progreso.
+ */
+export async function readSharedQuests(
+  payload: Payload,
+  questIds: readonly number[],
+): Promise<SharedQuests> {
+  const shared = new Map<number, SharedQuestSet>()
+  if (questIds.length === 0) return shared
+  const visitor = { pagination: false, draft: false, overrideAccess: false } as const
+  const { docs } = await payload.find({
+    collection: 'achievement-pages',
+    where: { 'quests.quests': { in: [...questIds] } },
+    sort: ['order', 'name'],
+    // Sin select: con él, Payload no trae las relaciones de dentro del array.
+    populate: {
+      achievements: { quests: { quests: true } },
+      quests: { dofusId: true, correction: true },
+      'achievement-groups': { slug: true },
+      // Lo que esta lectura no usa, lo mínimo.
+      items: { dofusId: true },
+      'quest-guides': { slug: true },
+    },
+    depth: 2,
+    ...visitor,
+  })
+  const rows = (docs as unknown as PageDoc[]).flatMap((page) => {
+    const { common, paths } = splitPaths(questRows(page), pathNames(page))
+    return [...common, ...paths.flatMap((path) => path.rows)].filter((row) => row.all)
+  })
+  if (rows.length === 0) return shared
+  const guided = new Map<number, number>()
+  const guides = await payload.find({
+    collection: 'quest-guides',
+    where: { quest: { in: rows.flatMap((row) => row.quests.map((quest) => quest.id)) } },
+    select: { quest: true },
+    depth: 0,
+    ...visitor,
+  })
+  for (const guide of guides.docs) {
+    const id = relationId(guide.quest as number | { id: number } | null)
+    if (id !== null) guided.set(id, (guided.get(id) ?? 0) + 1)
+  }
+  for (const row of rows) {
+    const count = row.quests.reduce((total, quest) => total + (guided.get(quest.id) ?? 0), 0)
+    const set = { ids: rowQuestIds(row.quests), oneGuide: count === 1 }
+    for (const id of set.ids) if (!shared.has(id)) shared.set(id, set)
+  }
+  return shared
+}
+
+/**
  * Lo que pinta el índice de metalogros, como un visitante: los metalogros publicados con su
  * representante, sus páginas de logro en orden (también las En preparación, que se ven
  * apagadas) con el icono y las misiones, y todas las guías publicadas (título y slug).
@@ -290,7 +349,13 @@ export async function readMetalogrosIndex(payload: Payload): Promise<IndexData> 
     depth: 2,
     populate: {
       // Los objetivos y sus misiones: solo si son los mismos se sabe que no pide algo más.
-      achievements: { icon: true, correction: true, objectives: true, quests: true },
+      // `quests: true` a secas deja vacías las misiones de cada objetivo (hasMany en un array).
+      achievements: {
+        icon: true,
+        correction: true,
+        objectives: true,
+        quests: { quests: true },
+      },
       quests: { dofusId: true, name: true, levelMin: true, correction: true },
       'achievement-groups': { name: true, slug: true },
     },

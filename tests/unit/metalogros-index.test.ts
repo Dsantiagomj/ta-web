@@ -381,6 +381,36 @@ describe('las misiones de cada logro, para el progreso de un personaje', () => {
     expect(more(7)).toBe(true)
   })
 
+  it('una fila cuyas misiones pide el juego por separado las pide todas; la de clase y las vías, no', () => {
+    const objectives = (count: number) => Array.from({ length: count }, () => ({ name: 'x' }))
+    // «El safari de almas» de Trofeo de caza: cuatro objetivos que Torre puso en una fila.
+    const hunt = [q(740), q(737), q(739), q(738)]
+    const separate = hunt.map((quest) => ({ quests: [quest] }))
+    const trophy = achievementWith({
+      quests: [{ name: 'El safari de almas', quests: hunt }],
+      achievement: { quests: separate, objectives: objectives(4) },
+    })
+    expect(trophy.rows).toBe('740+737+739+738')
+    expect(trophy).not.toHaveProperty('more')
+
+    // La misión de clase: un solo objetivo con todas, así que vale cualquiera.
+    const job = [q(5), q(6)]
+    expect(
+      achievementWith({
+        quests: [{ quests: job }],
+        achievement: { quests: [{ quests: job }], objectives: objectives(1) },
+      }).rows,
+    ).toBe('5,6')
+    // Las vías se reparten igual que antes.
+    expect(
+      achievementWith({
+        quests: [{ quests: [q(209), q(210)] }],
+        paths: [{ name: 'Traidor' }, { name: 'No traidor' }],
+        achievement: { quests: [{ quests: [q(209), q(210)] }], objectives: objectives(1) },
+      }).rows,
+    ).toBe('|209|210')
+  })
+
   it('una fila cuya misión no se puede marcar deja el logro sin saberse', () => {
     const hidden = q(2, { correction: { hidden: true } })
     expect(achievementWith({ quests: [{ quests: [q(1)] }, { quests: [hidden] }] })).toMatchObject({

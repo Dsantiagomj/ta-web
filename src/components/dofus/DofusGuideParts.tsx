@@ -269,7 +269,8 @@ function QuestList({ quests, alone = false }: { quests: DofusQuestCard[]; alone?
           key: index,
           ...(!isLink && !alone && { number: quest.position }),
           link: Boolean(quest.href),
-          ...(!isLink && quest.questIds && { questIds: quest.questIds }),
+          ...(!isLink &&
+            quest.questIds && { questIds: quest.questIds, allQuests: quest.allQuests }),
           npc: quest.giver ? (
             <Picture image={quest.giver} alt="" sizes="48px" />
           ) : (

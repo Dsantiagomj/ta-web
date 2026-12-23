@@ -10,7 +10,7 @@ import type { Media } from '@/payload-types'
 
 import { achievementRowsAttr, type AchievementRows } from './completion'
 import type { IndexSearchData } from './metalogros-search'
-import { pathNames, rowQuestIds, splitPaths } from './page'
+import { asksAll, type GameQuestRow, pathNames, rowQuestIds, splitPaths } from './page'
 import { achievementStrings, metalogrosStrings, type GroupSection, type PageState } from './strings'
 
 type MediaRef = number | Media | (Partial<Media> & { id: number }) | null | undefined
@@ -48,7 +48,7 @@ export interface IndexPageDoc {
     {
       icon?: MediaRef
       /** Los objetivos que son misiones y todos, también esas (onlyAsksQuests). */
-      quests?: unknown[] | null
+      quests?: GameQuestRow[] | null
       objectives?: { name?: string | null }[] | null
     } & Corrected
   >
@@ -169,7 +169,7 @@ function onlyAsksQuests(page: IndexPageDoc): boolean {
 
 /**
  * Las misiones de un logro, para que el navegador sepa si un personaje lo completó: sus filas,
- * repartidas en sus vías como en su página. `more` si no basta con ellas, porque el logro pide
+ * repartidas en sus vías como en su página y, si el juego pide todas las de una, así. `more` si no basta con ellas, porque el logro pide
  * más o no se sabe todo lo que pide, o porque una fila no trae ninguna que el progreso sepa
  * marcar.
  */
@@ -180,9 +180,12 @@ function questRows(page: IndexPageDoc): AchievementRows {
   }))
   const known = rows.filter((row) => row.quests.length > 0)
   const { common, paths } = splitPaths(known, pathNames(page))
+  const game = populated(page.achievement)?.quests
+  const marks = (list: readonly { quests: number[] }[]) =>
+    list.map(({ quests }) => (asksAll(quests, game) ? { all: quests } : quests))
   const attr = achievementRowsAttr(
-    common.map((row) => row.quests),
-    paths.map((path) => path.rows.map((row) => row.quests)),
+    marks(common),
+    paths.map((path) => marks(path.rows)),
   )
   if (!attr) return {}
   const enough = onlyAsksQuests(page) && known.length === rows.length

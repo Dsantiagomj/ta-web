@@ -10,7 +10,8 @@ import type { Row } from './public-change'
 //   «Necesitarás», src/lib/achievements/queries.ts), en la de los logros cuyas misiones la tienen
 //   de requisito, en la guía de la misión anterior (la tarjeta «Siguiente misión»,
 //   findNextQuest) y en las guías cuyas misiones la tienen de requisito (el enlace,
-//   findPublishedGuideLinks), y en las páginas de logro que la enlazan en sus requisitos.
+//   findPublishedGuideLinks), en las guías de las otras misiones de su fila de logro (si una sola
+//   las explica todas, readSharedQuests) y en las páginas de logro que la enlazan en sus requisitos.
 // - Una página de logro sale en las guías de sus misiones (las migas y «Misión 2 de 3»,
 //   findGuideAchievement) y en todas las de su metalogro (la lista del grupo).
 // - Un metalogro sale en sus páginas de logro y en las guías de sus misiones (las migas).
@@ -110,6 +111,26 @@ async function questsBefore(req: PayloadRequest, quests: number[]): Promise<numb
   return previous.length ? questIds(req, { or: previous }) : []
 }
 
+/** Las misiones que van en la misma fila de un logro que alguna de estas. */
+async function questsInSameRow(req: PayloadRequest, quests: number[]): Promise<number[]> {
+  const { docs } = await req.payload.find({
+    collection: 'achievement-pages',
+    where: { 'quests.quests': { in: quests } },
+    // Sin select: con él, Payload no trae las misiones de dentro del array quests.
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+  })
+  const rows = (docs as unknown as Row[]).flatMap(
+    (page) => (page.quests ?? []) as { quests?: unknown[] | null }[],
+  )
+  return rows
+    .map((row) => ids(row.quests ?? []))
+    .filter((row) => row.some((id) => quests.includes(id)))
+    .flat()
+    .filter((id) => !quests.includes(id))
+}
+
 /** Las páginas que enseñan una guía de misión: la guía, por sus misiones (antes y después). */
 export async function pagesShowingGuide(
   req: PayloadRequest,
@@ -117,10 +138,14 @@ export async function pagesShowingGuide(
   guides: number[],
 ): Promise<Shown> {
   if (quests.length === 0 && guides.length === 0) return { guides: [], achievements: [] }
-  const [requiring, before] = quests.length
-    ? await Promise.all([questsRequiring(req, quests), questsBefore(req, quests)])
-    : [[], []]
-  const linking = [...new Set([...requiring, ...before])]
+  const [requiring, before, together] = quests.length
+    ? await Promise.all([
+        questsRequiring(req, quests),
+        questsBefore(req, quests),
+        questsInSameRow(req, quests),
+      ])
+    : [[], [], []]
+  const linking = [...new Set([...requiring, ...before, ...together])]
   const achievementWhere: Where[] = [
     ...(quests.length || requiring.length
       ? [{ 'quests.quests': { in: [...new Set([...quests, ...requiring])] } }]

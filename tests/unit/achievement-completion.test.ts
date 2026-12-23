@@ -28,6 +28,10 @@ describe('achievementRowsAttr', () => {
     expect(achievementRowsAttr([], [[[1]], [[2]]])).toBe('|1|2')
   })
 
+  it('una fila que el juego pide entera, con +', () => {
+    expect(achievementRowsAttr([[1], { all: [2, 3] }], [])).toBe('1 2+3')
+  })
+
   it('sin misiones no hay nada que marcar', () => {
     expect(achievementRowsAttr([], [])).toBeUndefined()
   })
@@ -39,6 +43,11 @@ describe('achievementProgress', () => {
     expect(achievementProgress('1 2,3', having(3))).toEqual({ done: 1, total: 2 })
     expect(achievementProgress('1 2,3', having(2, 3))).toEqual({ done: 1, total: 2 })
     expect(achievementProgress('1 2,3', having(1, 3))).toEqual({ done: 2, total: 2 })
+  })
+
+  it('una fila que pide todas sus misiones está hecha solo con todas', () => {
+    expect(achievementProgress('1 2+3', having(1, 2))).toEqual({ done: 1, total: 2 })
+    expect(achievementProgress('1 2+3', having(1, 2, 3))).toEqual({ done: 2, total: 2 })
   })
 
   it('con vías: las comunes y las de la vía más avanzada', () => {

@@ -3,8 +3,11 @@
 // (src/lib/checklists/progress/quest-done.ts). Sin dependencias, porque lo usan el servidor,
 // que escribe las misiones de cada logro en la página, y la isla que las lee en el navegador.
 
-/** Las misiones de DofusDB de una fila: una, o varias alternativas (la misión de clase). */
-type Row = readonly number[]
+/**
+ * Las misiones de DofusDB de una fila: una, varias alternativas (la misión de clase) o varias
+ * que el juego pide todas (`all`, «El safari de almas» de Trofeo de caza).
+ */
+type Row = readonly number[] | { all: readonly number[] }
 
 /** Lo que la página sabe de un logro para saber si está completo. */
 export interface AchievementRows {
@@ -17,11 +20,13 @@ export interface AchievementRows {
   more?: boolean
 }
 
-const part = (rows: readonly Row[]) => rows.map((row) => row.join(',')).join(' ')
+const part = (rows: readonly Row[]) =>
+  rows.map((row) => ('all' in row ? row.all.join('+') : row.join(','))).join(' ')
 
 /**
  * Las filas de un logro en un atributo: «208 209,210» son dos filas, la segunda de
- * alternativas. Con vías, las comunes y luego cada vía tras una barra: «208|209 211|210 212».
+ * alternativas; «209+210» las pide las dos. Con vías, las comunes y luego cada vía tras una
+ * barra: «208|209 211|210 212».
  */
 export function achievementRowsAttr(
   common: readonly Row[],
@@ -30,24 +35,23 @@ export function achievementRowsAttr(
   return [common, ...paths].map(part).join('|') || undefined
 }
 
-const parse = (value: string): number[][] =>
-  value
-    .split(' ')
-    .filter(Boolean)
-    .map((row) => row.split(',').map(Number))
+type IsDone = (questId: number) => boolean
+
+const rowDone = (row: string, isDone: IsDone) =>
+  row.includes('+')
+    ? row.split('+').every((id) => isDone(Number(id)))
+    : row.split(',').some((id) => isDone(Number(id)))
 
 /**
- * Cuántas filas de un logro están hechas. Una fila de alternativas, con cualquiera de ellas.
+ * Cuántas filas de un logro están hechas. Una fila de alternativas, con cualquiera de ellas;
+ * una que las pide todas, solo con todas.
  * Con vías cuentan las comunes y las de una sola, la que va más avanzada: en el juego se
  * termina una, así que mezclar misiones de dos no lo completa.
  */
-export function achievementProgress(
-  rows: string,
-  isDone: (questId: number) => boolean,
-): { done: number; total: number } {
+export function achievementProgress(rows: string, isDone: IsDone): { done: number; total: number } {
   const [common, ...paths] = rows.split('|').map((value) => {
-    const list = parse(value)
-    return { done: list.filter((row) => row.some(isDone)).length, total: list.length }
+    const list = value.split(' ').filter(Boolean)
+    return { done: list.filter((row) => rowDone(row, isDone)).length, total: list.length }
   })
   const best = paths.reduce(
     (a, b) => (b.done * a.total > a.done * b.total ? b : a),
@@ -57,10 +61,7 @@ export function achievementProgress(
 }
 
 /** Si el personaje completó el logro. Uno que pide algo más que misiones, nunca: no se sabe. */
-export function isAchievementDone(
-  { rows, more }: AchievementRows,
-  isDone: (questId: number) => boolean,
-): boolean {
+export function isAchievementDone({ rows, more }: AchievementRows, isDone: IsDone): boolean {
   if (!rows || more) return false
   const { done, total } = achievementProgress(rows, isDone)
   return done === total
@@ -72,7 +73,7 @@ export function isAchievementDone(
  */
 export function zoneProgress(
   achievements: readonly AchievementRows[],
-  isDone: (questId: number) => boolean,
+  isDone: IsDone,
 ): { done: number; total: number; complete: boolean } {
   const counted = achievements.filter(({ rows, more }) => rows && !more)
   const done = counted.filter((achievement) => isAchievementDone(achievement, isDone)).length

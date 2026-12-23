@@ -235,6 +235,37 @@ describe('las listas de misiones', () => {
     expect(document.querySelector('.tm-pop__all')!.textContent).toBe('Desmarcar a todos')
   })
 
+  it('una fila que el juego pide entera: a cada uno, las que le faltan', async () => {
+    document.body.innerHTML = renderToStaticMarkup(
+      <NumberedQuests
+        quests={[
+          {
+            key: 1,
+            link: false,
+            questIds: [5, 6, 8],
+            allQuests: true,
+            children: <p className="lq__t">El safari</p>,
+          },
+        ]}
+      />,
+    )
+    await start()
+    await painted()
+    expect(stackOf(0).textContent).toContain('0 de 2')
+    stackOf(0).click()
+    // Kiwi hizo la 5 y la 6; Grumo, la 5 y la 8.
+    pop()!.querySelector<HTMLButtonElement>('.tm-pop__all')!.click()
+    await vi.waitFor(() => expect(posts).toHaveLength(2))
+    expect(posts.map((p) => [p.profile, p.entries.map((e) => e.key)])).toEqual([
+      ['kiwi', ['8']],
+      ['grumo', ['6']],
+    ])
+    expect(stackOf(0).textContent).toContain('Todos la hicieron')
+    popButtons()[0]!.click()
+    await vi.waitFor(() => expect(posts).toHaveLength(3))
+    expect(posts[2]!.entries.map((e) => e.key).sort()).toEqual(['5', '6', '8'])
+  })
+
   it('desmarca con la marca de borrado de la misión, y «Deshacer» la vuelve a marcar', async () => {
     await start()
     await painted()

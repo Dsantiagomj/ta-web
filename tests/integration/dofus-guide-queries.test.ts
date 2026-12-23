@@ -1,8 +1,13 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { readGuide } from '@/app/(frontend)/[slug]/data'
+import { metalogrosIndexView } from '@/lib/achievements/metalogros'
+import { readMetalogrosIndex, readSharedQuests } from '@/lib/achievements/queries'
+import { dofusGuideView } from '@/lib/dofus-guides/page'
 import { readDofusGuide, readDofusList, readDofusQuestRows } from '@/lib/dofus-guides/queries'
 import { linkHref } from '@/lib/guides/rich-links'
+import { buildPlannerData } from '@/lib/planner/queries'
 import type { User } from '@/payload-types'
 
 import { createPanelUser, startPayload, tinyPng } from './payload'
@@ -18,11 +23,15 @@ const ids = { page: 0, hidden: 0, loose: 0, draftGuide: 0, bossImage: 0 }
 async function cleanUp() {
   await payload.delete({ collection: 'dofus-guides', where: { slug: { like: 'prueba-dq' } } })
   await payload.delete({ collection: 'achievement-pages', where: { slug: { like: 'prueba-dq' } } })
-  await payload.delete({ collection: 'achievements', where: { dofusId: { in: [929001, 929002] } } })
+  await payload.delete({
+    collection: 'achievements',
+    where: { dofusId: { in: [929001, 929002, 929003, 929004] } },
+  })
+  await payload.delete({ collection: 'achievement-groups', where: { slug: { like: 'prueba-dq' } } })
   await payload.delete({ collection: 'quest-guides', where: { slug: { like: 'prueba-dq' } } })
   await payload.delete({
     collection: 'quests',
-    where: { dofusId: { in: [929101, 929102, 929103] } },
+    where: { dofusId: { in: [929101, 929102, 929103, 929104, 929105, 929106] } },
   })
   await payload.delete({ collection: 'npcs', where: { dofusId: { equals: 929201 } } })
   await payload.delete({ collection: 'dungeons', where: { dofusId: { equals: 929301 } } })
@@ -388,5 +397,133 @@ describe('un enlace interno del texto a una página de logro', () => {
     const intro = guide.intro as unknown as { root: { children: { children: (typeof link)[] }[] } }
     const stored = intro.root.children[0]!.children[0]!
     expect(linkHref(stored.fields as Parameters<typeof linkHref>[0])).toBe('/prueba-dq-plof')
+  })
+})
+
+// «El safari de almas» de Trofeo de caza: el juego pide cuatro misiones, cada una en su objetivo;
+// Torre las junta en una fila y las explica en una sola guía.
+describe('las misiones que un logro pide juntas (readSharedQuests)', () => {
+  const quest = async (dofusId: number) =>
+    (await payload.find({ collection: 'quests', where: { dofusId: { equals: dofusId } } })).docs[0]!
+      .id
+  let hunt: number[] = []
+
+  beforeAll(async () => {
+    hunt = []
+    for (const dofusId of [929104, 929105, 929106]) {
+      const { id } = await payload.create({
+        collection: 'quests',
+        data: { dofusId, name: `Safari ${dofusId}` },
+      })
+      hunt.push(id)
+    }
+    const achievement = await payload.create({
+      collection: 'achievements',
+      data: {
+        dofusId: 929003,
+        name: 'Trofeo',
+        quests: hunt.map((id, index) => ({ name: `Safari ${index}`, quests: [id] })),
+        objectives: hunt.map((_, index) => ({ name: `Safari ${index}` })),
+      },
+    })
+    const group = await payload.create({
+      collection: 'achievement-groups',
+      data: { name: 'Dqprueba', slug: 'prueba-dq-grupo', state: 'published', _status: 'published' },
+    })
+    const classes = [await quest(929101), await quest(929103)]
+    const job = await payload.create({
+      collection: 'achievements',
+      data: { dofusId: 929004, name: 'De clase', quests: [{ name: 'De clase', quests: classes }] },
+    })
+    for (const [slug, logro, quests] of [
+      ['prueba-dq-trofeo', achievement.id, hunt],
+      ['prueba-dq-clase', job.id, classes],
+    ] as const) {
+      await payload.create({
+        collection: 'achievement-pages',
+        data: {
+          achievement: logro,
+          name: slug,
+          slug,
+          group: group.id,
+          state: 'published',
+          _status: 'published',
+          quests: [{ name: 'Una fila', quests: [...quests] }],
+        },
+      })
+    }
+    const guide = await payload.create({
+      collection: 'quest-guides',
+      data: { title: 'Safari', slug: 'prueba-dq-safari', quest: hunt[0]!, _status: 'published' },
+    })
+    await payload.create({
+      collection: 'dofus-guides',
+      data: {
+        level: 60,
+        _status: 'published',
+        name: 'Dofus del safari',
+        slug: 'prueba-dq-saurio',
+        order: 4,
+        state: 'published',
+        parts: [
+          {
+            blockType: 'dofusQuests',
+            quests: ['Una', 'Dos', 'Tres'].map((title) => ({ title, guide: guide.id })),
+          },
+        ],
+      },
+    })
+  })
+
+  it('las de la fila van juntas si una sola guía publicada las explica; la de clase, no', async () => {
+    const shared = await readSharedQuests(payload, [hunt[0]!, await quest(929101)])
+    const set = { ids: [929104, 929105, 929106], oneGuide: true }
+    expect([...shared]).toEqual(set.ids.map((id) => [id, set]))
+    expect((await readSharedQuests(payload, [])).size).toBe(0)
+  })
+
+  it('la guía las lleva todas; la de una misión suelta, ninguna de más', async () => {
+    expect((await readGuide('prueba-dq-safari'))?.sharedQuests).toEqual([929104, 929105, 929106])
+    expect(await readGuide('prueba-dq-pesca')).not.toHaveProperty('sharedQuests')
+  })
+
+  it('el índice de metalogros pide todas las de la fila; en la de clase, cualquiera', async () => {
+    const view = metalogrosIndexView(await readMetalogrosIndex(payload))
+    const zone = view.sections.flatMap((s) => s.zones).find((z) => z.name === 'Dqprueba')!
+    const rows = Object.fromEntries(zone.achievements.map((a) => [a.name, [a.rows, a.more]]))
+    expect(rows).toEqual({
+      'prueba-dq-trofeo': ['929104+929105+929106', undefined],
+      // Sin objetivos del juego en la prueba: nunca completo.
+      'prueba-dq-clase': ['929101,929103', true],
+    })
+  })
+
+  it('las filas que enlazan esa guía las marcan todas, y el Dofus las cuenta una vez', async () => {
+    const data = await readDofusGuide(payload, 'prueba-dq-saurio')
+    const view = dofusGuideView({ ...data!, siteUrl: 'https://torrentearcano.com' })
+    const cards = view.parts.flatMap((part) => (part.kind === 'quests' ? part.quests : []))
+    const all = { questIds: [929104, 929105, 929106], allQuests: true }
+    expect(cards).toHaveLength(3)
+    for (const card of cards) expect(card).toMatchObject(all)
+    expect((await readDofusQuestRows(payload)).get(data!.guide.id)).toEqual([
+      [929104],
+      [929105],
+      [929106],
+    ])
+  })
+
+  it('el planificador lleva las que no tienen guía a la que las explica', async () => {
+    const { quests } = await buildPlannerData(payload)
+    expect([929104, 929105, 929106].map((id) => quests[id]?.slug)).toEqual(
+      Array(3).fill('prueba-dq-safari'),
+    )
+  })
+
+  it('con otra guía para una de ellas, cada guía es solo la suya', async () => {
+    await payload.create({
+      collection: 'quest-guides',
+      data: { title: 'Safari 2', slug: 'prueba-dq-dos', quest: hunt[1]!, _status: 'published' },
+    })
+    expect((await readSharedQuests(payload, [hunt[0]!])).get(929104)?.oneGuide).toBe(false)
   })
 })
