@@ -298,10 +298,28 @@ export const memberClosedSession = pgTable(
   (table) => [index('member_closed_session_member_idx').on(table.memberId, table.closedAt)],
 )
 
-// PREM-12. Una nota personal por (personaje, guía de misión, paso). `step` es la clave `guia`
-// (la nota de toda la guía) o el id del bloque de Payload del paso (24 hexadecimales), nunca su
-// posición: reordenar la guía no mueve las notas. `guide_id` es el id de la guía de quest-guides
-// (sin clave ajena: es de Payload, como en `member_comment`). Borrar el personaje borra sus notas.
+// PREM-12. Las notas personales en los pasos de las guías, una por (miembro, guía de misión,
+// paso): son de la cuenta y se ven con cualquier personaje. `step` es la clave `guia` (la nota de
+// toda la guía) o el id del bloque de Payload del paso (24 hexadecimales), nunca su posición:
+// reordenar la guía no mueve las notas. `guide_id` es el id de la guía de quest-guides (sin clave
+// ajena: es de Payload, como en `member_comment`). `text` puede pasar de `NOTE_MAX`: las notas de
+// varios personajes en el mismo paso se juntaron en una.
+export const memberNote = pgTable(
+  'member_note',
+  {
+    memberId: text('member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    guideId: integer('guide_id').notNull(),
+    step: text('step').notNull(),
+    text: text('text').notNull(),
+    updatedAt: moment('updated_at').notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.memberId, table.guideId, table.step] })],
+)
+
+// Las notas de antes, por personaje. Se quita en un release posterior al que trae `member_note`:
+// mientras, notes.ts escribe en las dos, para que una vuelta atrás no pierda ninguna.
 export const memberStepNote = pgTable(
   'member_step_note',
   {
@@ -453,6 +471,7 @@ export const memberTables = {
   member_device: memberDevice,
   member_block: memberBlock,
   member_closed_session: memberClosedSession,
+  member_note: memberNote,
   member_step_note: memberStepNote,
   member_saved_guide: memberSavedGuide,
   member_group: memberGroup,

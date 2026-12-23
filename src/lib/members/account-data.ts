@@ -12,16 +12,17 @@ import { savedGuidesOf } from '@/lib/saved-guides/store'
 
 import { avatarOf } from './avatar'
 import { groupsForExport } from './groups'
+import { adoptCharacterNotes } from './notes'
 import {
   member,
   memberAccount,
   memberDevice,
   memberEntitlement,
+  memberNote,
   memberProfile,
   memberProgress,
   memberRateLimit,
   memberSession,
-  memberStepNote,
   memberVerification,
 } from './schema'
 import type { Drizzle } from './viewer'
@@ -30,7 +31,7 @@ import type { Drizzle } from './viewer'
 export const CREDENTIAL_PROVIDER = 'credential'
 
 /** La versión del formato del archivo: sube si un campo cambia de sentido o desaparece. */
-export const EXPORT_VERSION = 4
+export const EXPORT_VERSION = 5
 
 type Iso = string
 
@@ -58,9 +59,9 @@ export type AccountExport = {
     server: string | null
     createdAt: Iso
     progress: { kind: string; key: string; value: unknown; at: number; removed: boolean }[]
-    /** Sus notas de los pasos (PREM-12): `step` es `guia` o el id del bloque del paso en Payload. */
-    notes: { guideId: number; step: string; text: string; updatedAt: Iso }[]
   }[]
+  /** Sus notas de los pasos (PREM-12): `step` es `guia` o el id del bloque del paso en Payload. */
+  notes: { guideId: number; step: string; text: string; updatedAt: Iso }[]
   entitlements: {
     source: string
     plan: string
@@ -180,19 +181,17 @@ export async function exportAccountData(
         .where(inArray(memberProgress.profileId, profileIds))
         .orderBy(asc(memberProgress.kind), asc(memberProgress.key))
     : []
-  const notes = profileIds.length
-    ? await db
-        .select({
-          profileId: memberStepNote.profileId,
-          guideId: memberStepNote.guideId,
-          step: memberStepNote.step,
-          text: memberStepNote.text,
-          updatedAt: memberStepNote.updatedAt,
-        })
-        .from(memberStepNote)
-        .where(inArray(memberStepNote.profileId, profileIds))
-        .orderBy(asc(memberStepNote.guideId), asc(memberStepNote.step))
-    : []
+  await adoptCharacterNotes(db, memberId)
+  const notes = await db
+    .select({
+      guideId: memberNote.guideId,
+      step: memberNote.step,
+      text: memberNote.text,
+      updatedAt: memberNote.updatedAt,
+    })
+    .from(memberNote)
+    .where(eq(memberNote.memberId, memberId))
+    .orderBy(asc(memberNote.guideId), asc(memberNote.step))
 
   const [commented, saved, groups] = await Promise.all([
     commentsForExport(db, memberId),
@@ -248,15 +247,8 @@ export async function exportAccountData(
       progress: entries
         .filter((entry) => entry.profileId === profile.id)
         .map(({ kind, key, value, at, removed }) => ({ kind, key, value, at, removed })),
-      notes: notes
-        .filter((note) => note.profileId === profile.id)
-        .map((note) => ({
-          guideId: note.guideId,
-          step: note.step,
-          text: note.text,
-          updatedAt: iso(note.updatedAt),
-        })),
     })),
+    notes: notes.map((note) => ({ ...note, updatedAt: iso(note.updatedAt) })),
     entitlements: entitlements.map((entitlement) => ({
       source: entitlement.source,
       plan: entitlement.plan,

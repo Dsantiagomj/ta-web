@@ -8,12 +8,13 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { GET, PUT } from '@/app/(frontend)/api/notas/route'
 import { createMemberAuth } from '@/lib/members/auth'
 import { deleteAccountData, exportAccountData } from '@/lib/members/account-data'
-import { MAX_NOTES_PER_PROFILE } from '@/lib/members/notes'
+import { MAX_NOTES_PER_ACCOUNT } from '@/lib/members/notes'
 import { handleNotesGet, handleNotesPut, type NotesDeps } from '@/lib/members/notes-http'
 import { createProfile, ensureDefaultProfile } from '@/lib/members/profiles'
 import {
   member,
   memberEntitlement,
+  memberNote,
   memberProfile,
   memberRateLimit,
   memberStepNote,
@@ -195,7 +196,6 @@ describe('/api/notas: Premium escribe y lee', () => {
     expect(await saved.json()).toEqual({ step: STEP_A, text: 'Ojo con el fuego' })
     expect(guide.status).toBe(200)
     expect(await read.json()).toEqual({
-      profile: who.profile,
       guide: GUIDE,
       notes: { [STEP_A]: 'Ojo con el fuego', guia: 'Hacerla de noche' },
       canWrite: true,
@@ -215,24 +215,26 @@ describe('/api/notas: Premium escribe y lee', () => {
     expect((await get(who.headers).then((r) => r.json())).notes).toEqual({})
     const rows = await payload.db.drizzle
       .select({ total: count() })
-      .from(memberStepNote)
-      .where(eq(memberStepNote.profileId, who.profile))
+      .from(memberNote)
+      .where(eq(memberNote.memberId, who.id))
     expect(rows[0]?.total).toBe(0)
   })
 
-  it('las notas son de cada personaje', async () => {
+  it('las notas son de la cuenta: se leen y se cambian igual con cualquier personaje', async () => {
     const who = await newMember('premium')
     const second = await createProfile(who.id, { name: 'Segunda' }, payload.db.drizzle)
     if (!second.ok) throw new Error('No creó el segundo personaje')
     const other = second.profile.id
 
     await put(who.headers, note(STEP_A, 'del primero'))
-    await put(who.headers, note(STEP_A, 'del segundo', { profile: other }))
+    // Una página abierta antes del cambio aún pide las de un personaje: recibe las de la cuenta.
+    const seen = await get(who.headers, `?guide=${GUIDE}&profile=${other}`).then((r) => r.json())
+    await put(who.headers, note(STEP_A, 'cambiada con el segundo'))
 
-    const first = await get(who.headers).then((r) => r.json())
-    const again = await get(who.headers, `?guide=${GUIDE}&profile=${other}`).then((r) => r.json())
-    expect(first.notes).toEqual({ [STEP_A]: 'del primero' })
-    expect(again).toMatchObject({ profile: other, notes: { [STEP_A]: 'del segundo' } })
+    expect(seen).toEqual({ guide: GUIDE, notes: { [STEP_A]: 'del primero' }, canWrite: true })
+    expect((await get(who.headers).then((r) => r.json())).notes).toEqual({
+      [STEP_A]: 'cambiada con el segundo',
+    })
   })
 
   it('las notas son de cada guía', async () => {
@@ -278,7 +280,6 @@ describe('/api/notas: validación', () => {
 
     expect((await put(who.headers, { guide: 'x', step: STEP_A, text: 'x' })).status).toBe(400)
     expect((await get(who.headers, '')).status).toBe(400)
-    expect((await get(who.headers, `?guide=${GUIDE}&profile=nope`)).status).toBe(400)
   })
 
   it('una guía desconocida o sin publicar, 404 unknown_guide, sin guardar', async () => {
@@ -290,25 +291,172 @@ describe('/api/notas: validación', () => {
     expect(await response.json()).toEqual({ error: 'unknown_guide' })
     const rows = await payload.db.drizzle
       .select({ total: count() })
-      .from(memberStepNote)
-      .where(eq(memberStepNote.profileId, who.profile))
+      .from(memberNote)
+      .where(eq(memberNote.memberId, who.id))
     expect(rows[0]?.total).toBe(0)
   })
 
-  it('el personaje de otro miembro, 404 en GET y PUT', async () => {
+  it('con el personaje de otro miembro, lee y escribe solo lo suyo', async () => {
     const mine = await newMember('premium')
     const theirs = await newMember('premium')
+    await put(theirs.headers, note(STEP_A, 'ajena'))
 
+    const write = await put(mine.headers, note(STEP_B, 'mía', { profile: theirs.profile }))
     const read = await get(mine.headers, `?guide=${GUIDE}&profile=${theirs.profile}`)
-    const write = await put(mine.headers, note(STEP_A, 'x', { profile: theirs.profile }))
 
-    expect(read.status).toBe(404)
-    expect(write.status).toBe(404)
-    const rows = await payload.db.drizzle
-      .select({ total: count() })
-      .from(memberStepNote)
-      .where(eq(memberStepNote.profileId, theirs.profile))
-    expect(rows[0]?.total).toBe(0)
+    expect(write.status).toBe(200)
+    expect((await read.json()).notes).toEqual({ [STEP_B]: 'mía' })
+    expect((await get(theirs.headers).then((r) => r.json())).notes).toEqual({ [STEP_A]: 'ajena' })
+  })
+})
+
+// La versión anterior de la web sigue sirviendo unos minutos en cada despliegue, y vuelve si hay
+// que dar marcha atrás. Solo conoce `member_step_note`, por personaje.
+describe('/api/notas: convive con la versión anterior', () => {
+  const oldRows = async (profile: string) =>
+    Object.fromEntries(
+      (
+        await payload.db.drizzle
+          .select()
+          .from(memberStepNote)
+          .where(eq(memberStepNote.profileId, profile))
+      ).map((row) => [row.step, row.text]),
+    )
+  /** Lo que hace la versión anterior al guardar. */
+  const oldWrite = (profileId: string, step: string, text: string, at: number) =>
+    payload.db.drizzle
+      .insert(memberStepNote)
+      .values({ profileId, guideId: GUIDE, step, text, updatedAt: new Date(at) })
+      .onConflictDoUpdate({
+        target: [memberStepNote.profileId, memberStepNote.guideId, memberStepNote.step],
+        set: { text, updatedAt: new Date(at) },
+      })
+  async function twoCharacters() {
+    const who = await newMember('premium')
+    const second = await createProfile(who.id, { name: 'Segunda' }, payload.db.drizzle)
+    if (!second.ok) throw new Error('No creó el segundo personaje')
+    return { ...who, second: second.profile.id }
+  }
+
+  it('lo que se guarda y se borra lo ve la anterior en todos los personajes', async () => {
+    const who = await twoCharacters()
+    await put(who.headers, note(STEP_A, 'a la vista'))
+    await put(who.headers, note(STEP_B, 'de paso'))
+    await put(who.headers, note(STEP_B, ''))
+
+    expect(await oldRows(who.profile)).toEqual({ [STEP_A]: 'a la vista' })
+    expect(await oldRows(who.second)).toEqual({ [STEP_A]: 'a la vista' })
+  })
+
+  it('una nota escrita con la anterior aparece en la cuenta, con cualquier personaje', async () => {
+    const who = await twoCharacters()
+    await put(who.headers, note(STEP_A, 'de la cuenta'))
+    await oldWrite(who.second, STEP_B, 'durante el despliegue', NOW + 1000)
+    await oldWrite(who.second, STEP_A, 'cambiada con la anterior', NOW + 1000)
+
+    expect((await get(who.headers).then((r) => r.json())).notes).toEqual({
+      [STEP_A]: 'cambiada con la anterior\n\nde la cuenta',
+      [STEP_B]: 'durante el despliegue',
+    })
+  })
+
+  it('guardar o borrar tras juntar dos notas: no vuelve ninguna de las viejas', async () => {
+    const who = await twoCharacters()
+    await oldWrite(who.profile, STEP_A, 'una', NOW - 2000)
+    await oldWrite(who.second, STEP_A, 'otra', NOW - 1000)
+    await oldWrite(who.second, STEP_B, 'fuera', NOW - 1000)
+    await get(who.headers)
+
+    await put(who.headers, note(STEP_A, 'solo esta'))
+    await put(who.headers, note(STEP_B, ''))
+
+    expect((await get(who.headers).then((r) => r.json())).notes).toEqual({ [STEP_A]: 'solo esta' })
+    expect(await oldRows(who.second)).toEqual({ [STEP_A]: 'solo esta' })
+  })
+
+  it('con el reloj de la anterior adelantado, lo último que se guarda es lo que queda', async () => {
+    const who = await twoCharacters()
+    await oldWrite(who.profile, STEP_A, 'adelantada', NOW + 60_000)
+    await get(who.headers)
+    await put(who.headers, note(STEP_A, 'la última'))
+    expect((await get(who.headers).then((r) => r.json())).notes).toEqual({ [STEP_A]: 'la última' })
+  })
+
+  it('guardar no se lleva un texto que la página aún no mostró, y la respuesta lo trae', async () => {
+    const who = await twoCharacters()
+    await put(who.headers, note(STEP_A, 'a la vista'))
+    await oldWrite(who.second, STEP_A, 'sin mostrar', NOW + 1000)
+
+    const saved = await put(who.headers, note(STEP_A, 'cambiada')).then((r) => r.json())
+    expect(saved).toEqual({ step: STEP_A, text: 'cambiada\n\nsin mostrar' })
+    await put(who.headers, note(STEP_A, ''))
+    expect((await get(who.headers).then((r) => r.json())).notes).toEqual({})
+  })
+
+  // La página abierta antes del cambio enseña solo la nota de su personaje y manda `profile`.
+  describe('una página abierta antes del cambio', () => {
+    const notes = async (headers: Headers) => (await get(headers).then((r) => r.json())).notes
+    async function joined() {
+      const who = await twoCharacters()
+      await oldWrite(who.profile, STEP_A, 'una', NOW - 2000)
+      await oldWrite(who.second, STEP_A, 'otra', NOW - 1000)
+      expect(await notes(who.headers)).toEqual({ [STEP_A]: 'otra\n\nuna' })
+      return who
+    }
+
+    it('cambia solo el texto de su personaje', async () => {
+      const who = await joined()
+      const saved = await put(who.headers, note(STEP_A, 'una bis', { profile: who.profile }))
+      expect(await saved.json()).toEqual({ step: STEP_A, text: 'una bis\n\notra' })
+      await put(who.headers, note(STEP_A, 'una ter', { profile: who.profile }))
+      expect(await notes(who.headers)).toEqual({ [STEP_A]: 'una ter\n\notra' })
+    })
+
+    it('borra solo el texto de su personaje', async () => {
+      const who = await joined()
+      await put(who.headers, note(STEP_A, '', { profile: who.profile }))
+      expect(await notes(who.headers)).toEqual({ [STEP_A]: 'otra' })
+      await put(who.headers, note(STEP_A, '', { profile: who.second }))
+      expect(await notes(who.headers)).toEqual({})
+    })
+
+    it('añade su nota sin tocar la que no enseñaba', async () => {
+      const who = await twoCharacters()
+      await oldWrite(who.second, STEP_A, 'otra', NOW - 1000)
+      await put(who.headers, note(STEP_A, 'nueva', { profile: who.profile }))
+      expect(await notes(who.headers)).toEqual({ [STEP_A]: 'nueva\n\notra' })
+    })
+
+    it('con el mismo texto en los dos, borrar el de uno deja el del otro', async () => {
+      const who = await twoCharacters()
+      await put(who.headers, note(STEP_A, 'igual'))
+      await put(who.headers, note(STEP_A, '', { profile: who.profile }))
+      expect(await notes(who.headers)).toEqual({ [STEP_A]: 'igual' })
+    })
+
+    it('no se lleva lo que la versión anterior guardó en su personaje y nadie leyó', async () => {
+      const who = await joined()
+      await oldWrite(who.profile, STEP_A, 'sin leer', NOW)
+      await put(who.headers, note(STEP_A, 'una bis', { profile: who.profile }))
+      expect(await notes(who.headers)).toEqual({ [STEP_A]: 'una bis\n\nsin leer\n\notra\n\nuna' })
+    })
+
+    it('con un solo personaje, cambia y borra como antes', async () => {
+      const who = await newMember('premium')
+      await oldWrite(who.profile, STEP_A, 'una', NOW - 1000)
+      expect(await notes(who.headers)).toEqual({ [STEP_A]: 'una' })
+      await put(who.headers, note(STEP_A, 'dos', { profile: who.profile }))
+      expect(await notes(who.headers)).toEqual({ [STEP_A]: 'dos' })
+      await put(who.headers, note(STEP_A, '', { profile: who.profile }))
+      expect(await notes(who.headers)).toEqual({})
+    })
+
+    it('un personaje que no es un id, 400 invalid_profile', async () => {
+      const who = await newMember('premium')
+      const response = await put(who.headers, note(STEP_A, 'x', { profile: 'Lin' }))
+      expect(response.status).toBe(400)
+      expect(await response.json()).toEqual({ error: 'invalid_profile' })
+    })
   })
 })
 
@@ -348,12 +496,12 @@ describe('/api/notas: sin Premium vigente', () => {
   })
 })
 
-describe('/api/notas: tope por personaje', () => {
+describe('/api/notas: tope por cuenta', () => {
   it('el tope de producción son 5000', () => {
-    expect(MAX_NOTES_PER_PROFILE).toBe(5000)
+    expect(MAX_NOTES_PER_ACCOUNT).toBe(5000)
   })
 
-  it('con el personaje lleno una nota nueva da 413 notes_full; cambiar o borrar una existente sigue', async () => {
+  it('con la cuenta llena una nota nueva da 413 notes_full; cambiar o borrar una existente sigue', async () => {
     const who = await newMember('premium')
     const limited = { noteLimit: 2 }
     await put(who.headers, note(STEP_A, 'uno'), {}, limited)
@@ -377,18 +525,18 @@ describe('/api/notas: tope por personaje', () => {
 })
 
 describe('notas, exportación y borrado de la cuenta', () => {
-  it('«Descargar mis datos» incluye las notas de cada personaje', async () => {
+  it('«Descargar mis datos» incluye las notas de la cuenta, una vez', async () => {
     const who = await newMember('premium')
     await put(who.headers, note(STEP_B, 'segunda'))
     await put(who.headers, note('guia', 'primera'))
 
     const data = await exportAccountData(payload.db.drizzle, who.id, new Date(0))
 
-    expect(data?.version).toBe(4)
-    const [profile] = data?.profiles ?? []
+    expect(data?.version).toBe(5)
+    expect(data?.profiles[0]).not.toHaveProperty('notes')
     // El orden de las claves de un mismo guideId depende del collation de la base: no se fija.
-    expect(profile?.notes).toHaveLength(2)
-    expect(profile?.notes).toEqual(
+    expect(data?.notes).toHaveLength(2)
+    expect(data?.notes).toEqual(
       expect.arrayContaining([
         { guideId: GUIDE, step: 'guia', text: 'primera', updatedAt: new Date(NOW).toISOString() },
         { guideId: GUIDE, step: STEP_B, text: 'segunda', updatedAt: new Date(NOW).toISOString() },
@@ -399,10 +547,9 @@ describe('notas, exportación y borrado de la cuenta', () => {
   it('borrar la cuenta borra las notas', async () => {
     const who = await newMember('premium')
     await put(who.headers, note(STEP_A, 'adiós'))
-    const where = eq(memberStepNote.profileId, who.profile)
+    const where = eq(memberNote.memberId, who.id)
     expect(
-      (await payload.db.drizzle.select({ total: count() }).from(memberStepNote).where(where))[0]
-        ?.total,
+      (await payload.db.drizzle.select({ total: count() }).from(memberNote).where(where))[0]?.total,
     ).toBe(1)
 
     const removed = await deleteAccountData(payload.db.drizzle, {
@@ -413,8 +560,7 @@ describe('notas, exportación y borrado de la cuenta', () => {
 
     expect(removed).toBe(true)
     expect(
-      (await payload.db.drizzle.select({ total: count() }).from(memberStepNote).where(where))[0]
-        ?.total,
+      (await payload.db.drizzle.select({ total: count() }).from(memberNote).where(where))[0]?.total,
     ).toBe(0)
     const profiles = await payload.db.drizzle
       .select({ id: memberProfile.id })
