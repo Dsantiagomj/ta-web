@@ -8,9 +8,10 @@ import {
   pushEntries,
   retryAfterMs,
   type FetchLike,
+  type PushResult,
 } from '@/lib/progress-sync/transport'
 
-import { PLANNER_KIND } from '../entries'
+import { PLANNER_KIND, type PlannerEntry } from '../entries'
 import {
   mergeSaved,
   parseSaved,
@@ -81,15 +82,34 @@ export async function pushPlanner(
   fetcher: FetchLike,
   options: { keepalive?: boolean } = {},
 ): Promise<PlannerSent> {
+  // Se lee otra vez en cada respuesta: mientras se enviaba pudo cambiar algo, aquí o en otra
+  // pestaña. Si otra cerró la sesión y borró la clave, no se vuelve a crear.
+  const done = (entries: readonly PlannerEntry[], serverNow: number) => {
+    const now = readSaved(storage, id)
+    if (now.unsent.length > 0) writeSaved(storage, id, settle(now, entries, serverNow))
+  }
   for (const chunk of chunkEntries(unsentEntries(readSaved(storage, id)))) {
-    const result = await pushEntries(chunk, fetcher, { ...options, profile: id })
+    let entries = chunk
+    let result: PushResult
+    for (;;) {
+      result = await pushEntries(entries, fetcher, { ...options, profile: id })
+      if (result.status !== 'rejected') break
+      // Lo que el servidor señaló nunca se admitirá: deja de estar pendiente (aquí se queda como
+      // está) y lo demás se envía otra vez. Si no admite nada es un servidor de antes, que no
+      // conoce el tipo: se queda pendiente para cuando lo conozca.
+      const bad = new Set(result.indexes)
+      const rest = entries.filter((_, index) => !bad.has(index))
+      if (rest.length === 0) return { status: 'kept' }
+      done(
+        entries.filter((_, index) => bad.has(index)),
+        Infinity,
+      )
+      entries = rest
+    }
     if (result.status === 'retry') return { status: 'retry' }
     if (result.status === 'rate-limited') return { status: 'retry', afterMs: result.retryAfterMs }
     if (result.status !== 'ok') return { status: 'kept' }
-    // Se lee otra vez: mientras se enviaba pudo cambiar algo, aquí o en otra pestaña. Si otra cerró
-    // la sesión y borró la clave, no se vuelve a crear.
-    const now = readSaved(storage, id)
-    if (now.unsent.length > 0) writeSaved(storage, id, settle(now, chunk, result.now))
+    done(entries, result.now)
   }
   return { status: 'ok' }
 }
