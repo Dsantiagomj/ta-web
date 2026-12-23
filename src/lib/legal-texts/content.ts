@@ -2,33 +2,10 @@
 // migración 20261223_120000_legal_texts. Congelados con ella: un cambio posterior de los textos
 // va en otra migración o en el panel, nunca aquí.
 
-/** Un párrafo que cambia: su texto entero antes, y el trozo que se sustituye dentro de él. */
-export interface ParagraphChange {
-  /** El encabezado bajo el que está. */
-  section: string
-  before: string
-  find: string
-  replace: string
-}
-
-/** Una tabla que cambia: la única de su apartado. */
-export interface TableChange {
-  /** El encabezado bajo el que está. */
-  section: string
-  /** La huella de la tabla publicada (tableHash en ./plan.ts): si no coincide, no se toca. */
-  before: string
-  /** La tabla nueva entera; la primera fila son los encabezados. */
-  after: readonly (readonly string[])[]
-}
-
-export interface LegalPage {
-  slug: string
-  tables: readonly TableChange[]
-  paragraphs: readonly ParagraphChange[]
-}
+import type { LegalPage, LegalTexts } from './types'
 
 /** La fecha que llevan las dos páginas publicadas. */
-export const PUBLISHED_DATE = '14 de diciembre de 2026'
+const PUBLISHED_DATE = '14 de diciembre de 2026'
 
 export const LEGAL_PAGES: readonly LegalPage[] = [
   {
@@ -490,3 +467,5 @@ export const LEGAL_PAGES: readonly LegalPage[] = [
     ],
   },
 ]
+
+export const LEGAL_TEXTS: LegalTexts = { publishedDate: PUBLISHED_DATE, pages: LEGAL_PAGES }

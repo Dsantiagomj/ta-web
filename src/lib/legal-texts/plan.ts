@@ -2,7 +2,7 @@
 // apartado, comprueba que es la publicada y calcula el cuerpo nuevo.
 import { createHash, randomBytes } from 'node:crypto'
 
-import { type LegalPage, PUBLISHED_DATE } from './content'
+import type { Insertion, LegalPage } from './types'
 
 /** Un nodo del texto enriquecido (Lexical): solo lo que se lee aquí. */
 interface TextNode {
@@ -40,6 +40,12 @@ export interface TableBlock {
 
 /** Los bloques de texto y las tablas de una página, en su orden. */
 export type Body = (RichTextBlock | TableBlock)[]
+
+/** La fecha que lleva la página publicada y la que llevará. */
+export interface PageDates {
+  published: string
+  today: string
+}
 
 export type Plan =
   | { status: 'pending'; body: Body }
@@ -82,8 +88,32 @@ export function colombiaDate(now: Date): string {
   }).format(now)
 }
 
+/** Lo que se añade, como lo guarda el editor del panel. */
+function newNodes({ heading, paragraphs }: Insertion): TextNode[] {
+  const block = (type: object, texts: Insertion['paragraphs'][number]) => ({
+    children: texts.map((text) => ({
+      detail: 0,
+      format: typeof text === 'string' ? 0 : 1,
+      mode: 'normal',
+      style: '',
+      text: typeof text === 'string' ? text : text.bold,
+      type: 'text',
+      version: 1,
+    })),
+    direction: null,
+    format: '',
+    indent: 0,
+    version: 1,
+    ...type,
+  })
+  return [
+    ...(heading === undefined ? [] : [block({ type: 'heading', tag: 'h3' }, [heading])]),
+    ...paragraphs.map((texts) => block({ type: 'paragraph', textFormat: 0, textStyle: '' }, texts)),
+  ]
+}
+
 /** El cuerpo con los textos aprobados, o por qué no se puede cambiar. */
-export function planPage(current: Body, page: LegalPage, today: string): Plan {
+export function planPage(current: Body, page: LegalPage, { published, today }: PageDates): Plan {
   const body = structuredClone(current)
   const problems: string[] = []
   const pending: string[] = []
@@ -92,14 +122,21 @@ export function planPage(current: Body, page: LegalPage, today: string): Plan {
   const paragraphs: { section: string; node: TextNode }[] = []
   const tables: { section: string; table: TableBlock }[] = []
   const sections = new Set<string>()
+  /** Todo lo de la página seguido; una tabla, sin texto. */
+  const flow: { text: string; node?: TextNode; siblings: TextNode[] }[] = []
   let section = ''
   for (const block of body) {
-    if (block.kind === 'table') tables.push({ section, table: block })
-    else
-      for (const node of block.content?.root.children ?? []) {
+    if (block.kind === 'table') {
+      tables.push({ section, table: block })
+      flow.push({ text: '', siblings: [] })
+    } else {
+      const siblings = block.content?.root.children ?? []
+      for (const node of siblings) {
+        flow.push({ text: clean(plain(node)), node, siblings })
         if (node.type === 'heading') sections.add((section = clean(plain(node))))
         else if (node.type === 'paragraph') paragraphs.push({ section, node })
       }
+    }
   }
 
   const replaceIn = (node: TextNode, find: string, replace: string): boolean => {
@@ -119,16 +156,6 @@ export function planPage(current: Body, page: LegalPage, today: string): Plan {
   const inSection = (name: string, problem: string) => ({
     problem: sections.has(name) ? problem : `no está el apartado «${name}»`,
   })
-
-  const dates = paragraphs.filter(({ node }) => clean(plain(node)).startsWith(DATE_LINE))
-  const dateLine = dates.length === 1 ? clean(plain(dates[0]!.node)) : ''
-  const datePiece = `la línea «${DATE_LINE}»`
-  const otherDate = {
-    problem: dates.length === 0 ? `no está ${datePiece}` : `${datePiece} no es la que se publicó`,
-  }
-  if (dateLine === `${DATE_LINE}: ${PUBLISHED_DATE}`) {
-    note(datePiece, replaceIn(dates[0]!.node, PUBLISHED_DATE, today) ? 'old' : otherDate)
-  } else note(datePiece, NEW_DATE_LINE.test(dateLine) ? 'new' : otherDate)
 
   for (const change of page.paragraphs) {
     const find = (text: string) =>
@@ -169,8 +196,45 @@ export function planPage(current: Body, page: LegalPage, today: string): Plan {
     note(`la tabla de «${change.section}»`, isOld ? 'old' : isNew ? 'new' : other)
   }
 
+  const added: (() => void)[] = []
+  for (const change of page.insertions ?? []) {
+    const nodes = newNodes(change)
+    const texts = nodes.map((node) => clean(plain(node)))
+    const at = flow.findIndex(
+      ({ node, text }) => node?.type === 'heading' && text === change.before,
+    )
+    const isNew =
+      at >= texts.length && texts.every((text, i) => flow[at - texts.length + i]!.text === text)
+    const isOld =
+      at > 0 &&
+      flow[at - 1]!.text === change.after &&
+      !flow.some(({ text }) => texts.includes(text))
+    if (isOld) {
+      const { node, siblings } = flow[at]!
+      added.push(() => siblings.splice(siblings.indexOf(node!), 0, ...nodes))
+    }
+    const other = inSection(
+      change.before,
+      `delante de «${change.before}» no está lo que se publicó`,
+    )
+    note(`lo nuevo delante de «${change.before}»`, isOld ? 'old' : isNew ? 'new' : other)
+  }
+
+  const dates = paragraphs.filter(({ node }) => clean(plain(node)).startsWith(DATE_LINE))
+  const dateLine = dates.length === 1 ? clean(plain(dates[0]!.node)) : ''
+  const datePiece = `la línea «${DATE_LINE}»`
+  const otherDate = {
+    problem: dates.length === 0 ? `no está ${datePiece}` : `${datePiece} no es la que se publicó`,
+  }
+  if (dateLine === `${DATE_LINE}: ${published}`) {
+    // Con todo lo demás ya nuevo, es que salió el mismo día que lo anterior.
+    const sameDay = done.length > 0 && pending.length === 0 && problems.length === 0
+    const replaced = sameDay || replaceIn(dates[0]!.node, published, today)
+    note(datePiece, sameDay ? 'new' : replaced ? 'old' : otherDate)
+  } else note(datePiece, NEW_DATE_LINE.test(dateLine) ? 'new' : otherDate)
+
   // Una fecha distinta explica casi siempre lo demás: es otra versión de la página.
-  if (problems.length > 0 && NEW_DATE_LINE.test(dateLine) && !dateLine.endsWith(PUBLISHED_DATE)) {
+  if (problems.length > 0 && NEW_DATE_LINE.test(dateLine) && !dateLine.endsWith(published)) {
     problems.push(`su fecha es «${dateLine.slice(DATE_LINE.length + 2)}»`)
   }
 
@@ -179,5 +243,6 @@ export function planPage(current: Body, page: LegalPage, today: string): Plan {
     problems.push(`está a medias: ya es nueva ${done.join(', ')}; falta ${pending.join(', ')}`)
   }
   if (problems.length > 0) return { status: 'changed', problems }
+  for (const add of added) add()
   return pending.length > 0 ? { status: 'pending', body } : { status: 'done' }
 }
