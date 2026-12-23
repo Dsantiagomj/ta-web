@@ -1,8 +1,6 @@
-import config from '@payload-config'
-import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
+import { cachedList } from '../site/cached-read'
 
-import { ADS_REVALIDATE, ADS_TAG } from './cache'
+import { ADS_TAG } from './cache'
 import { type AdsSettings, resolveAds } from './networks'
 
 /**
@@ -10,17 +8,6 @@ import { type AdsSettings, resolveAds } from './networks'
  * panel (las direcciones de los scripts no son secretas, pero la API no tiene por qué darlas):
  * aquí lo lee el servidor, sin cuenta, para el layout y /ads.txt.
  */
-export const loadAdsSettings = unstable_cache(
-  async (): Promise<AdsSettings> =>
-    resolveAds(
-      await (
-        await getPayload({ config })
-      ).findGlobal({
-        slug: 'ads',
-        depth: 0,
-        overrideAccess: true,
-      }),
-    ),
-  ['ads'],
-  { tags: [ADS_TAG], revalidate: ADS_REVALIDATE },
+export const loadAdsSettings = cachedList('ads', [ADS_TAG], async (payload): Promise<AdsSettings> =>
+  resolveAds(await payload.findGlobal({ slug: 'ads', depth: 0, overrideAccess: true })),
 )
