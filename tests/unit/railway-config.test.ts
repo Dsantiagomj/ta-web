@@ -415,7 +415,8 @@ describe('copias de la base', () => {
     expect(start).toMatch(/pg_dump "\$DATABASE_URL" -Fc/)
     // Limpia antes de volcar: un volumen lleno no puede bloquear las copias siguientes. Borra
     // por número, no por fecha: si pg_dump falla días seguidos, las copias buenas se quedan.
-    expect(start).not.toMatch(/-mtime/)
+    expect(RETENTION).not.toMatch(/-mtime/)
+    expect(start).not.toMatch(/-delete|-exec/)
     expect(start.indexOf(RETENTION)).toBeGreaterThan(-1)
     expect(start.indexOf(RETENTION)).toBeLessThan(start.indexOf('pg_dump'))
     expect(start.indexOf('rm -f /backups/ta-web-*.dump.part')).toBeLessThan(
@@ -452,6 +453,11 @@ describe('copias de la base', () => {
   })
 
   describe('el script de la copia', () => {
+    const DAY = 24 * 60 * 60 * 1000
+    const dumpFrom = (days: number) => {
+      const date = new Date(Date.now() - days * DAY).toISOString().slice(0, 10).replaceAll('-', '')
+      return `ta-web-${date}T0530Z.dump`
+    }
     const DSN = 'https://abc123@o42.ingest.us.sentry.io/4567'
     const ENV = {
       DATABASE_URL: 'postgres://u:p@db:5432/railway',
@@ -462,10 +468,13 @@ describe('copias de la base', () => {
       BACKUP_S3_SECRET_ACCESS_KEY: 'key-secret',
     }
 
-    // Corre el script con apt-get, pg_dump y curl falsos, que anotan sus argumentos.
+    // Corre el script con apt-get, pg_dump y curl falsos, que anotan sus argumentos. `earlier`
+    // son copias que ya estaban en el volumen, por días de antigüedad; `stored`, las que ya
+    // están en R2.
     function run(
       env: Record<string, string | undefined>,
-      fail: { dump?: boolean; upload?: boolean } = {},
+      fail: { dump?: boolean; upload?: boolean; install?: boolean } = {},
+      { earlier = [], stored = [] }: { earlier?: number[]; stored?: number[] } = {},
     ) {
       const root = mkdtempSync(path.join(tmpdir(), 'db-backup-run-'))
       const dir = path.join(root, 'backups')
@@ -473,11 +482,17 @@ describe('copias de la base', () => {
       const log = path.join(root, 'calls.log')
       mkdirSync(dir)
       mkdirSync(bin)
+      for (const days of earlier) {
+        const file = path.join(dir, dumpFrom(days))
+        writeFileSync(file, 'dump')
+        const time = new Date(Date.now() - days * DAY)
+        utimesSync(file, time, time)
+      }
       const stub = (name: string, body: string) => {
         writeFileSync(path.join(bin, name), `#!/bin/sh\n${body}\n`)
         chmodSync(path.join(bin, name), 0o755)
       }
-      stub('apt-get', `echo "apt-get $*" >> "${log}"`)
+      stub('apt-get', `echo "apt-get $*" >> "${log}"\nexit ${fail.install ? 100 : 0}`)
       stub(
         'pg_dump',
         [
@@ -491,6 +506,8 @@ describe('copias de la base', () => {
         'curl',
         [
           `printf "curl" >> "${log}"; for a in "$@"; do printf " [%s]" "$a" >> "${log}"; done; echo >> "${log}"`,
+          // La pregunta por una copia (HEAD) contesta su código, como `-w "%{http_code}"`.
+          `case "$*" in *" -I "*) case "$*" in ${[...stored.map((days) => `*${dumpFrom(days)}*`), '*nunca*'].join('|')}) printf 200;; *) printf 404;; esac; exit 0;; esac`,
           fail.upload ? 'case "$*" in *aws-sigv4*) exit 22;; esac' : '',
           'exit 0',
         ].join('\n'),
@@ -505,6 +522,10 @@ describe('copias de la base', () => {
       return { status: result.status, stderr: result.stderr, calls, files }
     }
 
+    const isUpload = (call: string) => /\[(-T|--upload-file)\]/.test(call)
+    const uploaded = (calls: string[]) =>
+      calls.filter(isUpload).map((call) => /\/ta-db-backups\/([^\]]+)\]/.exec(call)?.[1])
+
     const checkIns = (calls: string[]) =>
       calls
         .filter((call) => call.includes('/cron/db-backup/'))
@@ -517,7 +538,7 @@ describe('copias de la base', () => {
       expect(files).toHaveLength(1)
       const [file] = files
       expect(file).toMatch(/^ta-web-\d{8}T\d{4}Z\.dump$/)
-      const upload = calls.find((call) => call.includes('--aws-sigv4'))
+      const upload = calls.find(isUpload)
       expect(upload).toContain('[aws:amz:auto:s3]')
       expect(upload).toContain('[key-id:key-secret]')
       expect(upload).toContain(`[https://acct.r2.cloudflarestorage.com/ta-db-backups/${file}]`)
@@ -540,7 +561,7 @@ describe('copias de la base', () => {
       const order = calls.map((call) =>
         call.startsWith('pg_dump')
           ? 'dump'
-          : call.includes('--aws-sigv4')
+          : isUpload(call)
             ? 'upload'
             : call.includes('/cron/')
               ? 'checkin'
@@ -566,12 +587,48 @@ describe('copias de la base', () => {
       expect(checkIns(calls)).toEqual([expect.objectContaining({ status: 'error' })])
     })
 
-    it('sin las variables de R2 no vuelca y avisa a Sentry del error', () => {
-      const { status, calls } = run({ ...ENV, BACKUP_S3_BUCKET: undefined })
+    it('sin las variables de R2 guarda la copia del volumen y avisa a Sentry del error', () => {
+      const { status, calls, files } = run({ ...ENV, BACKUP_S3_BUCKET: undefined })
 
       expect(status).not.toBe(0)
-      expect(calls.some((call) => call.startsWith('pg_dump'))).toBe(false)
+      expect(files).toHaveLength(1)
+      expect(files[0]).toMatch(/\.dump$/)
+      expect(calls.some((call) => call.includes('--aws-sigv4'))).toBe(false)
       expect(checkIns(calls)).toEqual([expect.objectContaining({ status: 'error' })])
+    })
+
+    it('si no se puede instalar curl, la copia del volumen ya está hecha', () => {
+      const { status, stderr, calls, files } = run(ENV, { install: true })
+
+      expect(status).not.toBe(0)
+      expect(files).toHaveLength(1)
+      expect(files[0]).toMatch(/\.dump$/)
+      expect(calls.some((call) => call.startsWith('curl'))).toBe(false)
+      expect(stderr).toContain('No se pudo avisar a Sentry')
+    })
+
+    it('sube también las copias de los dos días anteriores que no llegaron a R2, la de hoy primero', () => {
+      const { status, stderr, calls } = run(ENV, {}, { earlier: [1, 2], stored: [1] })
+
+      expect(status, stderr).toBe(0)
+      expect(uploaded(calls)).toEqual([expect.not.stringMatching(dumpFrom(2)), dumpFrom(2)])
+      expect(checkIns(calls)).toEqual([expect.objectContaining({ status: 'ok' })])
+    })
+
+    // En R2 cada copia dura 30 días desde que llega: subir una vieja alargaría la vida de los
+    // datos borrados más allá de lo que dice la política de privacidad.
+    it('no sube las copias de tres días o más', () => {
+      const { status, calls } = run(ENV, {}, { earlier: [3.1, 9] })
+
+      expect(status).toBe(0)
+      expect(uploaded(calls)).toHaveLength(1)
+    })
+
+    it('reintenta la subida y corta la que se queda parada', () => {
+      const upload = run(ENV).calls.find(isUpload)
+
+      expect(upload).toContain('[--retry] [5] [--retry-all-errors]')
+      expect(upload).toMatch(/\[--speed-limit\] \[\d+\] \[--speed-time\] \[\d+\]/)
     })
   })
 
