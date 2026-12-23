@@ -19,7 +19,8 @@ import { captureException, captureMessage } from '@sentry/nextjs'
 import {
   consumeAccountCode,
   isAccountCodeAction,
-  issueAccountCode,
+  newAccountCode,
+  saveAccountCode,
   type AccountCodeAction,
   type AccountCodeTarget,
 } from './account-code'
@@ -220,9 +221,13 @@ export async function handleCodePost(request: Request, deps: AccountDeps = {}): 
     const body = await readJsonObject(request)
     if (body instanceof Response) return body
     if (!isAccountCodeAction(body.action)) return reply(400, { error: 'invalid_body' })
-    const { code, challenge } = await issueAccountCode(db, codeTarget(who, body.action, env), now)
-    await sendMemberEmail({ to: who.email, kind: `${body.action}-code`, code })
-    return reply(200, { challenge })
+    const target = codeTarget(who, body.action, env)
+    const fresh = newAccountCode()
+    // Primero el correo: si no sale, el código que el miembro ya tenía sigue valiendo. El nuevo
+    // no vale hasta guardarse, y nadie puede probarlo antes: su testigo va en esta respuesta.
+    await sendMemberEmail({ to: who.email, kind: `${body.action}-code`, code: fresh.code })
+    await saveAccountCode(db, target, fresh, now)
+    return reply(200, { challenge: fresh.challenge })
   } catch (error) {
     captureException(error)
     return reply(500)
