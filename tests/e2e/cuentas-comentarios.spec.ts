@@ -146,6 +146,81 @@ test.describe('comentarios en la guía', () => {
     await context.close()
   })
 
+  // SA-13: la CDN guarda el hilo público un minuto y no mira la cookie.
+  test('el hilo público es el mismo con y sin sesión, y el del miembro nunca se guarda', async ({
+    playwright,
+    browser,
+    request,
+  }) => {
+    const { context, page } = await signedInBrowser(playwright, browser)
+    await open(page)
+    const text = unique('Solo mío')
+    await section(page).getByLabel('Tu comentario').fill(text)
+    await section(page).getByRole('button', { name: 'Publicar' }).click()
+    await expect(entryOf(page, text)).toBeVisible()
+    const guide = await page.locator('[data-comments]').getAttribute('data-comments')
+
+    const anonymous = await request.get(`/api/comentarios?guide=${guide}`)
+    const withCookie = await context.request.get(`/api/comentarios?guide=${guide}`)
+    for (const response of [anonymous, withCookie]) {
+      expect(response.status()).toBe(200)
+      expect(response.headers()['cache-control']).toBe('public, max-age=0, s-maxage=60')
+      expect(response.headers()['set-cookie']).toBeUndefined()
+      expect(response.headers().vary ?? '').not.toMatch(/cookie/i)
+      const thread = await response.json()
+      expect(thread.viewer).toEqual({ signedIn: false })
+      expect(thread.comments.find((c: { body: string }) => c.body === text)).toMatchObject({
+        mine: false,
+        editable: false,
+        reported: false,
+      })
+    }
+
+    const mine = await context.request.get(`/api/comentarios/miembro?guide=${guide}`)
+    expect(mine.headers()['cache-control']).toBe('private, no-store')
+    expect((await mine.json()).comments[0]).toMatchObject({ body: text, mine: true })
+    const denied = await request.get(`/api/comentarios/miembro?guide=${guide}`)
+    expect(denied.status()).toBe(401)
+    expect(denied.headers()['cache-control']).toBe('private, no-store')
+    await context.close()
+  })
+
+  test('con una copia vieja en la CDN, el miembro ve lo suyo al recargar; sin sesión, la copia', async ({
+    playwright,
+    browser,
+    page: visitor,
+  }) => {
+    // La copia de la CDN: el hilo vacío, de antes de publicar.
+    const stale = { comments: [], next: null, viewer: { signedIn: false } }
+    const asked = { member: 0, visitor: 0, visitorPrivate: 0 }
+    const { context, page } = await signedInBrowser(playwright, browser)
+    await page.route(/\/api\/comentarios\?guide=/, (route) => {
+      asked.member++
+      return route.fulfill({ json: stale })
+    })
+    await visitor.route(/\/api\/comentarios\?guide=/, (route) => {
+      asked.visitor++
+      return route.fulfill({ json: stale })
+    })
+    visitor.on('request', (r) => {
+      if (r.url().includes('/api/comentarios/miembro')) asked.visitorPrivate++
+    })
+
+    await open(page)
+    const text = unique('Recién publicado')
+    await section(page).getByLabel('Tu comentario').fill(text)
+    await section(page).getByRole('button', { name: 'Publicar' }).click()
+    await expect(entryOf(page, text)).toBeVisible()
+    await open(page)
+    await expect(entryOf(page, text)).toContainText('(tú)')
+
+    await open(visitor)
+    await expect(section(visitor).getByText('Entra para comentar.')).toBeVisible()
+    await expect(entryOf(visitor, text)).toHaveCount(0)
+    expect(asked).toEqual({ member: 0, visitor: 1, visitorPrivate: 0 })
+    await context.close()
+  })
+
   test('el menú abierto queda por encima del botón flotante de Ko-fi', async ({
     playwright,
     browser,
