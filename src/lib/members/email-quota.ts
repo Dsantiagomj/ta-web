@@ -15,8 +15,8 @@ import { memberDb, type Drizzle } from './viewer'
 // (`rumbo.dsmj.dev`), así que Resend puede estar más lleno de lo que dice este contador.
 //
 // Dónde vive: en `member_rate_limit`, con claves `email-quota:d:AAAA-MM-DD` y `email-quota:m:AAAA-MM`
-// (Better Auth usa IP+ruta y `progress:` usa el miembro: nunca chocan). Nada borra estas filas: queda
-// una por día y una por mes, poca cosa. `last_request` es el fin del periodo. Sin migración.
+// (Better Auth usa IP+ruta y `progress:` usa el miembro: nunca chocan). `last_request` es el fin del
+// periodo: la limpieza de Better Auth las borra una hora después de acabar, nunca antes. Sin migración.
 export const QUOTA_LIMITS = { day: 100, month: 3000 } as const
 const WARN_RATIO = 0.7
 
