@@ -2,13 +2,13 @@
 
 **Status: published on 2026-12-12. Advertising clauses added and published on 2026-12-14, the day ads went live (ADS_ENABLED). The quest-comments clauses (task CMT-5) were published on 2026-12-13.** Torre approved the first version on 2026-12-10. On 2026-12-12 it was cut down to the site and member accounts, because Premium and payments are on hold since 2026-12-11, and checked again against the code. A quick check by the gestor is still recommended (T0.2). It is written from what the code does today (AGENTS.md, `docs/legacy/security.md`, `src/lib/members/`, `src/lib/monitoring/`, `src/lib/analytics/`). It is not legal advice.
 
-**Approved by the owner on 2026-12-22, not published yet: the cookies `ta-member`, `ta-premium` and `ta-device` in section 8, the browsers a member signs in from in sections 2 and 6, and «12 meses» instead of «1 año».** The page text below already has them. Publish before or together with the release that adds the `ta-member` cookie, and set «Última actualización» to that day.
+**Approved by the owner on 2026-12-22, published on 2026-12-23:** the cookies `ta-member`, `ta-premium` and `ta-device` in section 8, the browsers a member signs in from in sections 2 and 6, and «12 meses» instead of «1 año».
 
-**Approved by the owner on 2026-12-23 (proposed on 2026-12-22), not published yet:** the browser storage missing from section 8 (checked key by key against the code); Premium status, notes, saved guides, groups, undoable imports and account blocks in sections 2 and 6; the planner (publish that part only with the release that saves it in the account); the imports row (publish it only with the release that deletes expired imports for every account); and the database copies in Cloudflare (sections 4 and 6). Whether `ta-device` needs consent is an open legal question for the gestor; these texts take no side.
+**Approved by the owner on 2026-12-23 (proposed on 2026-12-22), published that day:** the browser storage missing from section 8 (checked key by key against the code); Premium status, notes, saved guides, groups, undoable imports and account blocks in sections 2 and 6; the planner, saved in the account since the same release; the imports row (the same release deletes expired imports for every account); and the database copies in Cloudflare (sections 4 and 6). Whether `ta-device` needs consent is an open legal question for the gestor; these texts take no side.
 
-**Approved by the owner on 2026-12-23 (proposed on 2026-12-23), not published yet:** the email sign-ups that create no account, in sections 2 and 6 (PR #565, `member_rate_limit` rows `signup-device:…`, checked against `src/lib/members/devices.ts`). Publish these two rows with the next release.
+**Approved by the owner on 2026-12-23 (proposed on 2026-12-23), published that day:** the email sign-ups that create no account, in sections 2 and 6 (PR #565, `member_rate_limit` rows `signup-device:…`, checked against `src/lib/members/devices.ts`).
 
-**How it goes live:** the migration `20261223_120000_legal_texts` publishes all of the above with the next release and dates the page that day. If someone edited the page before, it changes nothing and logs `Textos legales: …`; then publish by hand in the panel.
+**How it went live:** on 2026-12-23, with v1.26.0. The migration `20261223_120000_legal_texts` published everything above and dated the page that day. It does not run again: publish later changes in the panel, or with a new migration.
 
 Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-de-privacidad`. Publish it together with the terms (`terminos-borrador.md`, slug `terminos`) before beta testers give us their email, and before publishing the Google OAuth consent screen. Everything below the horizontal rule is the page copy, in Spanish.
 
@@ -86,7 +86,7 @@ Restore from the 2026-12-10 version in git history: the «Estado de Premium» da
 
 # Política de privacidad
 
-**Última actualización: 14 de diciembre de 2026**
+**Última actualización: 23 de diciembre de 2026**
 
 Esta política explica qué datos trata Torrente Arcano cuando visitas torrentearcano.com, y cuando creas una cuenta. Está escrita para que se entienda sin conocimientos legales.
 
