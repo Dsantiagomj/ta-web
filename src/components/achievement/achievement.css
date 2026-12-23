@@ -470,13 +470,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .lsheet__d::details-content,
-  .lsheet__chev {
-    transition: none;
-  }
-}
-
 /* ---------- las misiones, en orden: una lista numerada ---------- */
 
 /* El número en un círculo sobre la línea que une las misiones, el PNJ pequeño, el título y
@@ -1142,10 +1135,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dg-ach__t a,
-  .dg-chk {
-    transition: none;
-  }
   .dg-chk:active {
     transform: none;
   }

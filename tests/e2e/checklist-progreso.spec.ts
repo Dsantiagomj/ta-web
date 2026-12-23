@@ -36,6 +36,12 @@ const egg = (page: Page) =>
       glow: glow.opacity,
       animation: img.animationName,
       glowAnimation: glow.animationName,
+      // Con movimiento reducido duran 0,01 ms y no se repiten: nada se ve moverse.
+      still: [img, glow].every(
+        (style) =>
+          style.animationName === 'none' ||
+          (parseFloat(style.animationDuration) <= 0.00001 && style.animationIterationCount === '1'),
+      ),
     }
   })
 
@@ -528,10 +534,10 @@ test.describe('progreso de una checklist', () => {
   test('con movimiento reducido, el huevo completo se enciende sin moverse', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(url)
-    expect(await egg(page)).toMatchObject({ gray: true, animation: 'none' })
+    expect(await egg(page)).toMatchObject({ gray: true, still: true })
     for (const n of [1, 2, 3]) await stepBox(page, n).check()
     await expect(page.locator('main.ck')).toHaveAttribute('data-ck-state', 'done')
-    expect(await egg(page)).toMatchObject({ gray: false, animation: 'none', glowAnimation: 'none' })
+    expect(await egg(page)).toMatchObject({ gray: false, still: true })
   })
 
   test('cerrar el reinicio sin elegir (Escape o un clic fuera) después de reiniciar no vuelve a borrar', async ({

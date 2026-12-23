@@ -520,9 +520,9 @@ body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np
   /* Sale en el 70 % de lo que tarda en entrar (DESIGN.md, Motion); `display` espera al final
      para que se vea salir. Cambiar de panel cierra uno y abre otro a la vez. */
   transition:
-    opacity 150ms var(--ease-in),
-    transform 150ms var(--ease-in),
-    display 150ms allow-discrete;
+    opacity var(--duration-exit) var(--ease-in),
+    transform var(--duration-exit) var(--ease-in),
+    display var(--duration-exit) allow-discrete;
 }
 
 .panel:not([hidden]) {
@@ -1180,9 +1180,9 @@ body:has(main[data-section='dofus']) .site-nav__item[data-section='dofus'] > .np
   gap: 0.5rem;
   padding: 0.25rem 0.625rem 0.75rem;
   transition:
-    opacity 150ms var(--ease-in),
-    transform 150ms var(--ease-in),
-    display 150ms allow-discrete;
+    opacity var(--duration-exit) var(--ease-in),
+    transform var(--duration-exit) var(--ease-in),
+    display var(--duration-exit) allow-discrete;
 }
 
 .stile__p:not([hidden]) {
@@ -2208,12 +2208,6 @@ mark.hit {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .acct-dot {
-    animation: none;
-  }
-}
-
 @media (forced-colors: active) {
   .acct-dot,
   .acct-menu__dot {
@@ -2470,12 +2464,6 @@ mark.hit {
   from {
     opacity: 0;
     transform: translateY(0.375rem);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .acct-resume {
-    animation: none;
   }
 }
 
@@ -2931,14 +2919,6 @@ mark.hit {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .acct-in,
-  .acct-btn,
-  .acct-menu,
-  .acct-menu__main,
-  .acct-pick {
-    transition-duration: 0.01ms;
-  }
-
   .acct-in:active,
   .acct-btn:active {
     transform: none;
@@ -2951,6 +2931,6 @@ mark.hit {
   }
 
   .acct-menu .acct-av--lg img {
-    animation: none;
+    animation-delay: 0s;
   }
 }

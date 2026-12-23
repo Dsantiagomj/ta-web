@@ -161,11 +161,6 @@
     transform: scale(0.85);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .mt-bar::after {
-    transition: none;
-  }
-}
 
 /* Los colores forzados quitan los fondos: la barra y la marca se dibujan con los del sistema. */
 @media (forced-colors: active) {

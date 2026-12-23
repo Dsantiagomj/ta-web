@@ -103,7 +103,7 @@
   text-decoration: none;
   box-shadow: 0 1.125rem 1.875rem rgb(0 0 0 / 0.6);
   container: poster / inline-size;
-  transition: transform 150ms var(--ease-out);
+  transition: transform var(--duration-exit) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 /* El brillo del color del Dofus al pasar el ratón: una capa que aparece, sin animar la sombra. */
@@ -115,7 +115,7 @@
   box-shadow: 0 0 2rem -0.375rem var(--egg, var(--color-section));
   opacity: 0;
   pointer-events: none;
-  transition: opacity 300ms var(--ease-standard);
+  transition: opacity var(--duration-slow) var(--ease-standard);
 }
 a.poster:focus-visible {
   outline: 0.1875rem solid var(--color-ink);
@@ -280,7 +280,7 @@ a.poster:active .poster__frame {
   background-size: 250% 250%;
   background-position: var(--fx, 50%) var(--fy, 50%);
   pointer-events: none;
-  transition: opacity 300ms var(--ease-standard);
+  transition: opacity var(--duration-slow) var(--ease-standard);
 }
 
 /* «En preparación» y «En camino»: una píldora sobre el arte (DESIGN.md, Pills over art). */
@@ -453,12 +453,6 @@ a.poster:active .poster__frame {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .poster,
-  .poster::before,
-  .poster__frame,
-  .poster__foil {
-    transition: none;
-  }
   a.poster:active .poster__frame {
     transform: none;
   }

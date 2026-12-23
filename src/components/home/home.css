@@ -394,12 +394,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ask-news {
-    transition: none;
-  }
-}
-
 /* En el móvil, a todo el ancho sobre Torre. */
 @media (max-width: 39.99rem) {
   .ask-news {
@@ -635,7 +629,7 @@
     background: color-mix(in srgb, var(--color-bg) 88%, transparent);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 150ms var(--ease-in);
+    transition: opacity var(--duration-exit) var(--ease-in);
   }
 
   .ask__field:has(> .cbx:not([hidden]))::before {
@@ -661,9 +655,9 @@
   /* Flota bajo el campo como un desplegable (DESIGN.md, Motion): entra y sale. */
   transform-origin: 50% 0;
   transition:
-    opacity 150ms var(--ease-in),
-    transform 150ms var(--ease-in),
-    display 150ms allow-discrete;
+    opacity var(--duration-exit) var(--ease-in),
+    transform var(--duration-exit) var(--ease-in),
+    display var(--duration-exit) allow-discrete;
 }
 
 .cbx:not([hidden]) {
@@ -860,12 +854,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .orb img {
     animation: home-bob 2.2s ease-in-out var(--bob, 0s) 2;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orb img {
-    animation: none;
   }
 }
 
@@ -1073,7 +1061,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 600ms var(--ease-out);
+  transition: transform var(--duration-art) var(--ease-out);
 }
 
 .area__zone::after {

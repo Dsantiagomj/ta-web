@@ -63,7 +63,7 @@
   object-fit: contain;
   user-select: none;
   transition:
-    transform var(--duration-slow) cubic-bezier(0.65, 0, 0.35, 1),
+    transform var(--duration-slow) var(--ease-in-out),
     opacity var(--duration-slow) ease;
 }
 
@@ -87,12 +87,12 @@
 
 /* Al cambiar: el que se va sube en arco, el que llega baja y rebota. */
 .mode-switch [data-part='egg'].arc-up {
-  animation: mode-switch-arc-up var(--duration-slow) cubic-bezier(0.65, 0, 0.35, 1);
+  animation: mode-switch-arc-up var(--duration-slow) var(--ease-in-out);
 }
 
 .mode-switch [data-part='egg'].hatch {
   animation:
-    mode-switch-arc-down var(--duration-slow) cubic-bezier(0.65, 0, 0.35, 1),
+    mode-switch-arc-down var(--duration-slow) var(--ease-in-out),
     mode-switch-hatch 420ms cubic-bezier(0.3, 1.6, 0.5, 1) var(--duration-slow);
 }
 
@@ -184,12 +184,12 @@ html.vt-to-light::view-transition-old(root) {
 }
 
 html.vt-to-dark::view-transition-new(root) {
-  animation: mode-reveal 1s cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation: mode-reveal 1s var(--ease-in-out) both;
 }
 
 html.vt-to-light::view-transition-old(root) {
   z-index: 2;
-  animation: mode-reveal 1s cubic-bezier(0.65, 0, 0.35, 1) reverse both;
+  animation: mode-reveal 1s var(--ease-in-out) reverse both;
 }
 
 @keyframes mode-reveal {
@@ -215,20 +215,8 @@ html.vt-to-light::view-transition-old(root) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mode-switch,
-  .mode-switch [data-part='track'],
-  .mode-switch [data-part='egg'] {
-    transition: none;
-  }
-
   .mode-switch:active {
     transform: none;
-  }
-
-  .mode-switch [data-part='egg'].arc-up,
-  .mode-switch [data-part='egg'].hatch,
-  .mode-switch.pop [data-part='spark'] {
-    animation: none;
   }
 
   .mode-switch:hover[aria-checked='false'] [data-egg='dark'],

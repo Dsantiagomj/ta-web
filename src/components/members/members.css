@@ -852,31 +852,8 @@
 /* ── Movimiento reducido y colores forzados ───────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  .mb-head,
-  .mb-panel,
-  .mb-auth__col,
-  .mb-field__error,
-  .mb-account__title,
-  .mb-id {
-    animation: none;
-  }
-
-  .mb-avatar-btn .mb-pic::after,
-  .mb-avatar-btn__cam,
-  .mb-mode__shot,
-  .mb-theme {
-    transition: none;
-  }
-
   .mb-mode:hover .mb-mode__shot {
     transform: none;
-  }
-
-  .mb-tabs__indicator,
-  .mb-btn,
-  .mb-tabs__tab,
-  .mb-input {
-    transition-duration: 0.01ms;
   }
 
   .mb-btn:active {
@@ -1123,18 +1100,6 @@
   list-style: none;
   color: var(--color-ink-2);
   font-size: 0.9375rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mb-swap {
-    animation: none;
-    transition-duration: 0.01ms;
-  }
-
-  .mb-check input,
-  .mb-check input::after {
-    transition-duration: 0.01ms;
-  }
 }
 
 @media (forced-colors: active) {
@@ -1431,12 +1396,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mb-reveal {
-    animation: none;
-  }
-}
-
 /* ── Personaje: tarjeta, formulario y primera vez (S1-S5) ─────────── */
 
 /* La cabeza del juego en su aro, a su tamaño o menos (4rem, sus 64px); sin clase, «?». */
@@ -1562,9 +1521,9 @@
   padding-block-start: 1.5rem;
   border-block-start: 1px solid var(--color-line);
   transition:
-    opacity 150ms var(--ease-in),
-    transform 150ms var(--ease-in),
-    display 150ms allow-discrete;
+    opacity var(--duration-exit) var(--ease-in),
+    transform var(--duration-exit) var(--ease-in),
+    display var(--duration-exit) allow-discrete;
 }
 
 .mb-char__intro + .mb-char__saved + .mb-char__editor {
@@ -1826,21 +1785,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mb-face img,
-  .mb-char__view,
-  .mb-char__saved,
-  .mb-char__editor,
-  .mb-sex__option,
-  .mb-breed,
-  .mb-breed img,
-  .mb-welcome__torre,
-  .mb-editor {
-    animation: none;
-    transition: none;
-  }
-}
-
 /* ── Privacidad: secciones, sesiones y diálogos (AUTH-11) ─────────── */
 
 .mb-section {
@@ -1973,13 +1917,6 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.625rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mb-dialog,
-  .mb-dialog::backdrop {
-    transition-duration: 0.01ms;
-  }
 }
 
 /* ---------- Premium: etiquetas y candado (DESIGN.md, Tags y Premium lock) ---------- */
@@ -2180,19 +2117,4 @@
 
 .sv-retry {
   justify-self: start;
-}
-
-@keyframes sv-spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sv-switch,
-  .sv-switch::after,
-  .sv-page .sv-ring {
-    animation: none;
-    transition-duration: 0.01ms;
-  }
 }

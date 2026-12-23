@@ -34,12 +34,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .imp__step {
-    animation: none;
-  }
-}
-
 .imp__title {
   margin: 0;
   font: 600 var(--text-xl) / 1.2 var(--font-display);

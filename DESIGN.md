@@ -1218,15 +1218,18 @@ Motion is CSS on server-rendered pages. The Motion library (Framer Motion) is al
 | Token | Value | Use |
 |---|---|---|
 | `--duration-press` | 100ms | press scale, checkbox tick |
+| `--duration-exit` | 150ms | dropdowns, popovers and cards leaving, a tilted card settling back |
 | `--duration-fast` | 160ms | hover color and fill, tabs, chips |
 | `--duration-base` | 220ms | dropdowns, popovers, tooltips, toasts |
 | `--duration-slow` | 320ms | dialogs, the mobile sheet, progress fill |
 | `--duration-enter` | 400ms | hero and section entrance |
+| `--duration-art` | 600ms | card art settling on hover, a checklist egg lighting up |
 | `--ease-out` | `cubic-bezier(.23, 1, .32, 1)` | everything that enters or responds to input |
 | `--ease-in` | `cubic-bezier(.5, 0, .75, 0)` | exits |
 | `--ease-standard` | `cubic-bezier(.25, .1, .25, 1)` | color and fill changes |
+| `--ease-in-out` | `cubic-bezier(.65, 0, .35, 1)` | the mode switch: the egg's arc and the page reveal |
 
-Exits run at about 70 percent of the enter duration (a 220ms dropdown closes in 150ms).
+Exits run at about 70 percent of the enter duration (a 220ms dropdown closes in `--duration-exit`, 150ms). Component CSS uses the tokens instead of repeating their values; `tests/unit/motion-css.test.ts` fails on a repeated one. A one-off length (the 550ms sparks of the mode switch) stays a literal.
 
 ### Rules
 
@@ -1245,7 +1248,7 @@ Exits run at about 70 percent of the enter duration (a 220ms dropdown closes in 
 - Scroll reveals: CSS scroll-driven animations (`animation-timeline: view()`) inside `@supports`, on the home and hubs only. Content is visible without them.
 - Page transitions (decided 2026-11-09, replacing "none at first"): every link of the site is a plain `<a>` and loads the whole page, so the browser crosses pages with a cross-document view transition (`@view-transition { navigation: auto; types: pagina }` in `globals.css`). The header and footer get a `view-transition-name` only while a «pagina» transition runs and do not move; the new page sits under the old one at full opacity and rises 8px over `--duration-base` while the old one fades out on top over 160ms with `--ease-in`, so the LCP element never enters from zero opacity. The lockup and the 404 link use `<a>` too (`next/link`'s client navigation would skip the transition). Browsers without cross-document view transitions (Firefox today) load the page as before. The mode switch is another view transition without that type, so the header is revealed with the rest of the page.
 - Same-document view transitions run from an island through `smoothUpdate` (`src/components/ui/view-transition.ts`), with a type the page's CSS keys on through `:active-view-transition-type()`. Without support or under reduced motion the change applies at once.
-- Reduced motion: under `prefers-reduced-motion: reduce` every transition and animation drops to 0.01ms or is removed, scroll reveals are off, smooth scrolling becomes `auto`, page transitions are off (the `@view-transition` rule only exists without reduced motion) and the islands skip their view transitions. Progress fills jump to their value.
+- Reduced motion: under `prefers-reduced-motion: reduce` one rule in `globals.css` drops every transition and animation to 0.01ms, and components never repeat it. A component's own reduced-motion block only removes what is not a duration: a press scale, a decorative delay, the ambience layer. The same unit test enforces it. Besides, scroll reveals are off, smooth scrolling becomes `auto`, page transitions are off (the `@view-transition` rule only exists without reduced motion) and the islands skip their view transitions. Progress fills jump to their value.
 
 ### Ambience
 
