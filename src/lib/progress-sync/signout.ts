@@ -163,12 +163,17 @@ export async function clearLocalProgress(
   const bound = readState(storage).profile
   if (bound) ids.push(bound)
   removeCleared(storage)
-  await forgetAccountTraces()
   // El planificador de los personajes de la cuenta solo existe en este navegador, así que solo se
-  // borra con ella. Los personajes los dice también la sesión de la página, ya contestada: un
-  // «Cerrar sesión en todos» que falló borró los del navegador. No van los de otra cuenta que lo
-  // usó ni la clave suelta, lo guardado sin personaje, que no es de nadie.
-  const me = await getMe()
-  if (me?.signedIn) ids.push(...me.profiles.map(({ id }) => id))
+  // borra con ella, y antes de esperar a nada: con la pestaña cerrada a medias se quedaría. No va
+  // el de otra cuenta que lo usó ni la clave suelta, lo guardado sin personaje, que no es de nadie.
   removeKeys(storage, ids.map(plannerKey))
+  await forgetAccountTraces()
+  // Los personajes los dice también la sesión de la página, ya contestada: un «Cerrar sesión en
+  // todos» que falló borró los del navegador.
+  const me = await getMe()
+  if (!me?.signedIn) return
+  removeKeys(
+    storage,
+    me.profiles.map(({ id }) => plannerKey(id)),
+  )
 }
