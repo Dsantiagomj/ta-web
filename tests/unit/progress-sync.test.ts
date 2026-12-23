@@ -6,8 +6,11 @@ import {
   emptyProgress,
   parseProgress,
   readProgress,
+  updateProgress,
   writeProgress,
 } from '@/lib/checklists/progress/store'
+import { onProgressChange } from '@/lib/checklists/progress/follow'
+import { setSoul } from '@/lib/checklists/progress/souls'
 import { QUEUE_KEY, STATE_KEY, enqueue, readQueue, readState } from '@/lib/progress-sync/queue'
 import { FLUSH_DELAY_MS, createSync, type Sync } from '@/lib/progress-sync/sync'
 
@@ -436,7 +439,7 @@ describe('traer lo del servidor', () => {
       }),
     )
     const heard = vi.fn()
-    window.addEventListener('storage', heard)
+    const stop = onProgressChange(heard)
     await started(make(api.fetch))
     expect(api.calls[0]!.url).toBe('/api/progress')
     const merged = parseProgress(window.localStorage.getItem(PROGRESS_KEY))
@@ -445,8 +448,21 @@ describe('traer lo del servidor', () => {
     expect(merged.souls['62']).toBe(50)
     // Lo traído no se vuelve a enviar y la checklist abierta se repinta.
     expect(readQueue(window.localStorage)).toEqual([])
-    expect(heard).toHaveBeenCalled()
-    window.removeEventListener('storage', heard)
+    expect(heard).toHaveBeenCalledTimes(1)
+    stop()
+  })
+
+  it('lo que una isla apunta al enterarse de lo traído sí entra en la cola', async () => {
+    const api = server(() =>
+      json({ profile: 'p', now: 5_000, entries: [{ kind: 'soul', key: '62', at: 50 }] }),
+    )
+    // Como una checklist que marca los pasos que lo traído deja terminados.
+    const stop = onProgressChange(() => {
+      updateProgress(window.localStorage, (p) => (p.souls['63'] ? p : setSoul(p, 63, true, 100)))
+    })
+    await started(make(api.fetch))
+    stop()
+    expect(readQueue(window.localStorage).map(({ key }) => key)).toEqual(['63'])
   })
 
   it('al volver a la pestaña pide solo lo posterior a la última respuesta', async () => {

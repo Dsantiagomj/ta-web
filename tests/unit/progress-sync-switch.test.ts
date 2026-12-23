@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { characterStrings } from '@/components/site/character-strings'
 import { CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
 import { readRecent } from '@/lib/checklists/progress/character-list'
+import { onProgressChange } from '@/lib/checklists/progress/follow'
 import {
   PROGRESS_KEY,
   emptyProgress,
@@ -93,6 +94,15 @@ describe('cambiar de personaje', () => {
     await linWithUnsent()
     const heard = vi.fn()
     window.addEventListener('storage', heard)
+    // La checklist repinta las marcas una vez, con todo lo de Kiwi ya escrito.
+    const seen: unknown[] = []
+    const stop = onProgressChange(() =>
+      seen.push([
+        Object.keys(readProgress(window.localStorage).quests),
+        readState(window.localStorage).profile,
+        readCharacters(window.localStorage)?.active,
+      ]),
+    )
 
     expect(await switchCharacter('kiwi')).toBe('ok')
 
@@ -110,9 +120,10 @@ describe('cambiar de personaje', () => {
     // Los dos quedan entre los últimos usados, para tenerlos arriba en la lista.
     expect(readRecent(window.localStorage)).toEqual(['kiwi', 'lin'])
     const keys = heard.mock.calls.map(([e]) => (e as StorageEvent).key)
-    // La checklist repinta las marcas y su cabecera («Progreso de Kiwi») en esta pestaña.
-    expect(keys).toContain(PROGRESS_KEY)
+    // Y su cabecera («Progreso de Kiwi») en esta pestaña.
     expect(keys).toContain(CHARACTER_KEY)
+    expect(seen).toEqual([[['77'], 'kiwi', 'kiwi']])
+    stop()
     window.removeEventListener('storage', heard)
 
     // Desde ahora, lo que se marca es de Kiwi.

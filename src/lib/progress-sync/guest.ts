@@ -17,7 +17,7 @@ import {
   parseProgress,
   progressFormat,
   readProgress,
-  writeProgress,
+  updateProgress,
   type Progress,
 } from '@/lib/checklists/progress/store'
 
@@ -33,13 +33,15 @@ const guestKey: StoredKey<Progress> = { name: GUEST_KEY, ...progressFormat }
  * navegador no deja guardar; entonces todo queda como estaba.
  */
 export function stashGuest(storage: SyncStorage): boolean {
+  // Sin poder leerlo no se sabe si hay algo que apartar.
+  if (readText(storage, PROGRESS_KEY) === undefined) return false
   const local = readProgress(storage)
   if (toEntries(local).length === 0) return true
   const before = readText(storage, GUEST_KEY)
   if (before === undefined) return false
   const stash = before === null ? local : mergeProgress(parseProgress(before), local)
   if (writeKey(storage, guestKey, stash) !== 'ok') return false
-  if (writeProgress(storage, { ...emptyProgress(), migrated: local.migrated })) return true
+  if (updateProgress(storage, ({ migrated }) => ({ ...emptyProgress(), migrated }))) return true
   // Sin el progreso vacío, lo apartado seguiría también en el navegador: se deshace. Si tampoco se
   // puede, es una copia: el progreso del navegador sigue intacto.
   if (before === null) removeKey(storage, GUEST_KEY)
@@ -70,5 +72,5 @@ export function settleGuest(storage: SyncStorage, intoLocal: boolean): void {
   // Primero se olvida: con el almacenamiento lleno, lo apartado deja el sitio que necesita la
   // mezcla. Si aun así no cabe, ya está en la cuenta y llega con la próxima traída completa.
   removeKey(storage, GUEST_KEY)
-  if (stash && intoLocal) writeProgress(storage, mergeProgress(readProgress(storage), stash))
+  if (stash && intoLocal) updateProgress(storage, (local) => mergeProgress(local, stash))
 }

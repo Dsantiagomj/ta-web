@@ -12,7 +12,7 @@ import type { ReactNode } from 'react'
 
 import { localStore } from '@/lib/browser-storage/storage'
 import { charactersOf, writeCharacters } from '@/lib/checklists/progress/character'
-import { PROGRESS_KEY } from '@/lib/checklists/progress/store'
+import { commitProgress } from '@/lib/checklists/progress/store'
 import { pushPlanners } from '@/lib/planner/client/sync'
 
 import { stashGuest } from './guest'
@@ -123,16 +123,14 @@ export async function startProgressSync(
     // UX-01: la cuenta ya contestó la oferta en otro aparato. Lo de este navegador no se sube ni
     // se ofrece: se aparta (guest.ts), el personaje se trae limpio y al salir vuelve lo apartado.
     // Si el navegador no deja apartarlo, se ofrece como la primera vez.
-    if (importOffered(me) && stashGuest(storage)) {
+    // Las islas de esta pestaña se enteran al terminar, con el estado ya escrito.
+    const stashed = commitProgress(() => {
+      if (!importOffered(me) || !stashGuest(storage)) return false
       const capturedAt = localCapturedAt(storage)
       writeState(storage, { v: 1, profile: profile.id, ...(capturedAt && { capturedAt }) })
-      // Las islas de esta pestaña leyeron el progreso al montar: sin este aviso guardarían otra vez
-      // lo apartado con su próxima marca y se subiría fuera de toda importación.
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
-      }
-      return launch(storage)
-    }
+      return true
+    })
+    if (stashed) return launch(storage)
     // Algo que ofrecer: hasta elegir no se envía nada y cerrar sesión no borra nada (`pending`).
     writeState(storage, { v: 1, pending: true })
     const { openImport } = await import('@/components/progress-sync/openImport')
