@@ -1,0 +1,158 @@
+// Qué cambia en el cuerpo de una página legal, sin base de datos: localiza cada pieza por su
+// apartado, comprueba que es la publicada y calcula el cuerpo nuevo.
+import { createHash, randomBytes } from 'node:crypto'
+
+import { type LegalPage, PUBLISHED_DATE } from './content'
+
+/** Un nodo del texto enriquecido (Lexical): solo lo que se lee aquí. */
+interface TextNode {
+  type?: string
+  text?: string
+  children?: TextNode[]
+}
+
+export interface RichTextBlock {
+  kind: 'richText'
+  id: string | number
+  /** El identificador del bloque en la página: las versiones guardan el mismo. */
+  uuid: string | null
+  order: number
+  name: string | null
+  content: { root: TextNode } | null
+}
+
+export interface TableRow {
+  uuid: string
+  cells: { uuid: string; text: string | null }[]
+}
+
+export interface TableBlock {
+  kind: 'table'
+  id: string | number
+  uuid: string | null
+  order: number
+  name: string | null
+  title: string | null
+  rowHeaders: boolean | null
+  columns: { uuid: string; header: string | null; align: string | null }[]
+  rows: TableRow[]
+}
+
+/** Los bloques de texto y las tablas de una página, en su orden. */
+export type Body = (RichTextBlock | TableBlock)[]
+
+export type Plan =
+  | { status: 'pending'; body: Body }
+  /** Los textos nuevos ya están. */
+  | { status: 'done' }
+  /** Qué impide cambiarla, para el registro. */
+  | { status: 'changed'; problems: string[] }
+
+const DATE_LINE = 'Última actualización'
+const NEW_DATE_LINE = new RegExp(`^${DATE_LINE}: \\d{1,2} de \\p{L}+ de \\d{4}$`, 'u')
+
+const clean = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim()
+const plain = (node: TextNode): string =>
+  node.type === 'linebreak' ? ' ' : (node.text ?? (node.children ?? []).map(plain).join(''))
+const textNodes = (node: TextNode): TextNode[] =>
+  node.text === undefined ? (node.children ?? []).flatMap(textNodes) : [node]
+
+/** La huella de una tabla: sus encabezados y sus filas, sin contar los espacios de más. */
+export function tableHash(rows: readonly (readonly (string | null)[])[]): string {
+  return createHash('sha256')
+    .update(JSON.stringify(rows.map((row) => row.map(clean))))
+    .digest('hex')
+}
+const hashOf = ({ columns, rows }: TableBlock) =>
+  tableHash([
+    columns.map(({ header }) => header),
+    ...rows.map(({ cells }) => cells.map((cell) => cell.text)),
+  ])
+
+/** Un id como los que pone Payload a los bloques y las filas. */
+const newId = () => randomBytes(12).toString('hex')
+
+/** «23 de diciembre de 2026», en la hora de Colombia. */
+export function colombiaDate(now: Date): string {
+  return new Intl.DateTimeFormat('es', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'America/Bogota',
+  }).format(now)
+}
+
+/** El cuerpo con los textos aprobados, o por qué no se puede cambiar. */
+export function planPage(current: Body, page: LegalPage, today: string): Plan {
+  const body = structuredClone(current)
+  const problems: string[] = []
+  const pending: string[] = []
+  const done: string[] = []
+
+  const paragraphs: { section: string; node: TextNode }[] = []
+  const tables: { section: string; table: TableBlock }[] = []
+  let section = ''
+  for (const block of body) {
+    if (block.kind === 'table') tables.push({ section, table: block })
+    else
+      for (const node of block.content?.root.children ?? []) {
+        if (node.type === 'heading') section = clean(plain(node))
+        else if (node.type === 'paragraph') paragraphs.push({ section, node })
+      }
+  }
+
+  const replaceIn = (node: TextNode, find: string, replace: string): boolean => {
+    const holders = textNodes(node).filter((child) => child.text!.includes(find))
+    if (holders.length !== 1) return false
+    holders[0]!.text = holders[0]!.text!.replace(find, () => replace)
+    return true
+  }
+
+  /** Apunta cómo está una pieza: con lo publicado, con lo nuevo o con otra cosa. */
+  const note = (piece: string, state: 'old' | 'new' | 'other') => {
+    if (state === 'old') pending.push(piece)
+    else if (state === 'new') done.push(piece)
+    else problems.push(`no coincide ${piece}`)
+  }
+
+  const dates = paragraphs.filter(({ node }) => clean(plain(node)).startsWith(DATE_LINE))
+  const dateLine = dates.length === 1 ? clean(plain(dates[0]!.node)) : ''
+  if (dateLine === `${DATE_LINE}: ${PUBLISHED_DATE}`) {
+    const replaced = replaceIn(dates[0]!.node, PUBLISHED_DATE, today)
+    note(`la línea «${DATE_LINE}»`, replaced ? 'old' : 'other')
+  } else note(`la línea «${DATE_LINE}»`, NEW_DATE_LINE.test(dateLine) ? 'new' : 'other')
+
+  for (const change of page.paragraphs) {
+    const find = (text: string) =>
+      paragraphs.filter(
+        ({ section: at, node }) => at === change.section && clean(plain(node)) === text,
+      )
+    const old = find(change.before)
+    const replaced = old.length === 1 && replaceIn(old[0]!.node, change.find, change.replace)
+    const isNew = find(change.before.replace(change.find, change.replace)).length === 1
+    note(`el párrafo de «${change.section}»`, replaced ? 'old' : isNew ? 'new' : 'other')
+  }
+
+  for (const change of page.tables) {
+    const found = tables.filter((entry) => entry.section === change.section)
+    const table = found.length === 1 ? found[0]!.table : null
+    const hash = table && hashOf(table)
+    const isOld = hash === change.before
+    if (table && isOld) {
+      // Las columnas no cambian: solo las filas.
+      table.rows = change.after.slice(1).map((cells) => ({
+        uuid: newId(),
+        cells: cells.map((text) => ({ uuid: newId(), text })),
+      }))
+    }
+    const isNew = hash === tableHash(change.after)
+    note(`la tabla de «${change.section}»`, isOld ? 'old' : isNew ? 'new' : 'other')
+  }
+
+  if (problems.length === 0 && pending.length > 0 && done.length > 0) {
+    // Unas piezas nuevas y otras viejas: alguien la está cambiando a mano.
+    problems.push(`está a medias: ya es nueva ${done.join(', ')}; falta ${pending.join(', ')}`)
+  }
+  if (problems.length > 0) return { status: 'changed', problems }
+  return pending.length > 0 ? { status: 'pending', body } : { status: 'done' }
+}
