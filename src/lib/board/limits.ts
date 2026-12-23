@@ -1,6 +1,9 @@
 // Las medidas del tablero de anuncios que también necesita el navegador: aparte de rules.ts, y sin
 // importar nada, para que el panel no baje las reglas de los textos (AGENTS.md, Notice board UI).
 
+/** De qué es un aviso del canal en vivo (src/lib/live/hub.ts) cuando cambia un anuncio. */
+export const BOARD_TOPIC = 'tablero'
+
 export const POST_MAX_CHARS = 280
 export const MESSAGE_MAX_CHARS = 500
 /** Cuánta gente puede faltar: con el autor, un grupo de Dofus son 8. */

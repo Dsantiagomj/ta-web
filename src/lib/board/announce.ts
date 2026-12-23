@@ -10,9 +10,8 @@ import { anyoneConnected, tell } from '@/lib/live/hub'
 import { memberPost, memberPostPerson } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
 
+import { BOARD_TOPIC } from './limits'
 import { mutedWith } from './store'
-
-export const BOARD_TOPIC = 'tablero'
 
 /** Lo que cambió: el anuncio, quién lo hizo y, si se sumó o se quitó a alguien, su personaje. */
 export type BoardChange = { postId: string; by: string; personId?: string }

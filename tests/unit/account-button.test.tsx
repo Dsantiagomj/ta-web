@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { markRead } from '@/components/board/unread'
+import { forgetNews, markRead, settle } from '@/components/board/news'
 import { AccountButton } from '@/components/site/AccountButton'
 
 // La sincronización del progreso (PROG-5) se carga con import() al montarse el botón; aquí se
@@ -35,6 +35,9 @@ const ReplyNotice = vi.hoisted(() =>
   )),
 )
 vi.mock('@/components/board/ReplyNotice', () => ({ ReplyNotice }))
+// El tablero en vivo: su trozo baja solo si el servidor avisa (board-live.test.tsx).
+const startBoardLive = vi.hoisted(() => vi.fn())
+vi.mock('@/components/board/live', () => ({ startBoardLive }))
 // PREM-8: la isla que apunta lo último que tocó el personaje solo baja con Premium.
 const startResume = vi.hoisted(() => vi.fn())
 vi.mock('@/components/game/resume-island', () => ({ startResume }))
@@ -409,6 +412,30 @@ describe('AccountButton', () => {
     await act(async () => markRead())
     expect(host.querySelector('.acct-btn .acct-dot')).toBeNull()
     expect(row()!.getAttribute('href')).toBe('/tablero')
+  })
+
+  it('se conecta en vivo solo si el servidor avisa, y lo deja al irse (C1)', async () => {
+    const stop = vi.fn()
+    startBoardLive.mockReset().mockReturnValue(stop)
+    await mount(member({ board: { unread: 0, levels: {} } }))
+    await act(async () => {})
+    expect(startBoardLive).not.toHaveBeenCalled()
+    await act(async () => root.unmount())
+
+    const board = { unread: 0, levels: {}, live: true }
+    await mount(member({ board }))
+    await vi.waitFor(() => expect(startBoardLive).toHaveBeenCalledExactlyOnceWith(board))
+    await act(async () => root.unmount())
+    expect(stop).toHaveBeenCalledOnce()
+  })
+
+  it('lo que llega con la página abierta enciende el punto y baja su aviso (C1)', async () => {
+    await mount(member({ board: { unread: 0, levels: {} } }))
+    const latest = { id: 'm7', post: 'a1', target: 'K', name: 'Bruma', head: null, body: 'Voy' }
+    await act(async () => settle({ unread: 1, latest }))
+    expect(host.querySelector('.acct-btn .acct-dot')).not.toBeNull()
+    await vi.waitFor(() => expect(host.querySelector('[data-reply="m7"]')).not.toBeNull())
+    await act(async () => forgetNews())
   })
 
   it('la última respuesta sin leer baja su aviso; sin ninguna, no (C1)', async () => {

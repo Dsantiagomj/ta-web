@@ -16,7 +16,7 @@ import {
   PICK_CHARACTER_EVENT,
 } from '@/lib/checklists/progress/character'
 import { prepareSignOut } from '@/components/progress-sync/prepareSignOut'
-import { useUnread } from '@/components/board/unread'
+import { useNews, useUnread } from '@/components/board/news'
 import { forgetWay } from '@/components/board/way-back'
 import type { NotesIsland } from '@/components/game/notes/NotesIsland'
 import { OFFLINE_CHANGED_EVENT, hasOfflineState } from '@/lib/offline/device'
@@ -151,7 +151,8 @@ export function AccountButton({ member }: { member: Member }) {
   const [reply, setReply] = useState<ReactNode>(null)
   // Avisos de guías (PREM-13): Torre cambió una guía guardada después de la última visita.
   const [updated, setUpdated] = useState(false)
-  // Respuestas sin leer en el tablero (C1): lo dijo /api/me, y baja al leerlas en esta página.
+  // Respuestas sin leer en el tablero (C1): lo dijo /api/me, y cambia al leerlas en esta página o
+  // cuando llega algo.
   const replied = useUnread(member.board?.unread ?? 0)
   // «Seguir donde ibas» (PREM-8): lo último del personaje activo, leído al abrir el menú.
   const [resume, setResume] = useState<{ entry: ResumeEntry; now: number } | null>(null)
@@ -296,8 +297,24 @@ export function AccountButton({ member }: { member: Member }) {
     }
   }, [pathname, member])
 
+  // Sincroniza con el servidor: lo que cambia en el tablero llega sin recargar (C1). Su trozo baja solo
+  // si el servidor avisa.
+  useEffect(() => {
+    const { board } = member
+    if (!board?.live) return
+    let stop: (() => void) | undefined
+    let alive = true
+    void import('@/components/board/live').then((m) => {
+      if (alive) stop = m.startBoardLive(board)
+    })
+    return () => {
+      alive = false
+      stop?.()
+    }
+  }, [member])
+
   // Baja el aviso de lo último sin ver del tablero: solo si hay algo, y no en el propio tablero.
-  const { latest, added } = member.board ?? {}
+  const { latest, added } = useNews(member.board) ?? {}
   const boarding = pathname === BOARD
   useEffect(() => {
     if (!(latest || added) || boarding) return

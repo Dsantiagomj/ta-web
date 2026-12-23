@@ -18,7 +18,7 @@ import { SearchBox } from './SearchBox'
 import { boardStrings as s } from './strings'
 import { TargetPicker } from './TargetPicker'
 import type { BoardPage as Page, BoardTarget, PlaceView, PostDetail, WriteAnswer } from './types'
-import { markRead, useUnread } from './unread'
+import { markRead, useUnread } from './news'
 import { useBoardMember } from './use-member'
 import { keepView, useWay } from './way-back'
 

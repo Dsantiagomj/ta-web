@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'rea
 
 import { call } from '@/components/game/comments/call'
 
+import { useLive } from './news'
 import { PostRow } from './PostRow'
 import { boardStrings as s } from './strings'
 import type { BoardPage, BoardPost } from './types'
@@ -60,6 +61,7 @@ export function PostList({
   const arrived = useEffectEvent((status: number, page: BoardPage | null) => {
     if (status === 200 && page) {
       setLoaded({ page, now: Date.now(), url })
+      setMore(null)
       onPage?.(page)
     } else if ((status === 404 || status === 400) && onMissing) onMissing()
     else {
@@ -77,6 +79,13 @@ export function PostList({
       alive = false
     }
   }, [url, attempt, version])
+
+  // Con «Ver más» pulsado se queda como está: la primera página se llevaría lo de debajo. Y sin
+  // anuncios puede haber un formulario a medias.
+  useLive('lists', () => {
+    if (more || (loaded && loaded !== 'error' && loaded.page.posts.length === 0)) return
+    setAttempt(attempt + 1)
+  })
 
   // Sincroniza el foco del navegador: el «Reintentar» ya no está si acertó.
   useEffect(() => {

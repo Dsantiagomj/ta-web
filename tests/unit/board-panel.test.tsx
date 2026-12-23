@@ -448,9 +448,10 @@ describe('el anuncio propio', () => {
 
   it('en la tarjeta se ve quién quiere unirse y quién escribió, y se suma desde ahí', async () => {
     // El mensaje de Nara quedó en una página anterior.
+    const messages = [boardMessage({ id: 'm3' })]
     await openMine(
       { joined: [], waiting: [{ ...nara, asked: true }, wrote(bruma)] },
-      { messages: [boardMessage({ id: 'm3' })], before: 'c' },
+      { messages, before: 'c' },
     )
     const list = () => $('[aria-label="Puedes sumar al grupo"]')
     // Sin la inicial de la cara.
@@ -460,7 +461,7 @@ describe('el anuncio propio', () => {
     ])
     answers.set(
       'PATCH /api/tablero/a1',
-      json(detail({ ...MINE, joined: [nara], waiting: [wrote(bruma)] })),
+      json(detail({ ...MINE, joined: [nara], waiting: [wrote(bruma)] }, { messages })),
     )
     await press(list()!.querySelector('button')!)
     expect(sent.at(-1)).toEqual(['PATCH /api/tablero/a1', { action: 'join', personId: 'nara' }])
