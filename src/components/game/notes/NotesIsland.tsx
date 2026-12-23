@@ -140,6 +140,8 @@ export function NotesIsland({
       const response = await fetch('/api/notas', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
+        // Recargar o cerrar la página justo después de «Guardar» no corta la petición.
+        keepalive: true,
         body: JSON.stringify({ guide: guideId, step, text, ...(profile && { profile }) }),
       })
       if (response.status === 413) return 'full'
