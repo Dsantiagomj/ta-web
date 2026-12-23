@@ -17,6 +17,7 @@ import {
   type Progress,
   type QuestEntry,
 } from '@/lib/checklists/progress/store'
+import { isPlannerKey, plannerValue, plannerWins } from '@/lib/planner/entries'
 
 import { MemberGoneError } from './gone'
 import {
@@ -25,7 +26,7 @@ import {
   memberProgressImport,
   memberProgressImportRow,
   memberRateLimit,
-  type MEMBER_PROGRESS_KINDS,
+  MEMBER_PROGRESS_KINDS,
 } from './schema'
 import type { Drizzle } from './viewer'
 
@@ -70,6 +71,8 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 
 /** Las claves, por tipo, con las reglas con que el cliente las escribe (./checklists/progress). */
 function keyIsValid(kind: ProgressKind, key: string): boolean {
+  // Sus claves tienen su propio tope: llevan los ID de varias misiones.
+  if (kind === 'planner') return isPlannerKey(key)
   if (key.length === 0 || key.length > MAX_KEY_LENGTH) return false
   switch (kind) {
     case 'quest':
@@ -98,7 +101,8 @@ function keyIsValid(kind: ProgressKind, key: string): boolean {
  * El contador de un alma (`{ n }`) solo se guarda con Premium: sin él se guarda marcada, sin
  * error, para que un dispositivo con el Premium vencido no rompa la sincronización.
  */
-function liveValue(kind: ProgressKind, value: unknown, premium: boolean): unknown {
+function liveValue(kind: ProgressKind, key: string, value: unknown, premium: boolean): unknown {
+  if (kind === 'planner') return plannerValue(key, value)
   if (kind === 'quest') {
     if (!isObject(value)) return undefined
     const { o, by } = value as Partial<QuestEntry>
@@ -123,7 +127,10 @@ function liveValue(kind: ProgressKind, value: unknown, premium: boolean): unknow
   return value === undefined || value === true ? true : undefined
 }
 
-const KINDS: readonly string[] = ['quest', 'step', 'prereq', 'owned', 'soul']
+const KINDS: readonly string[] = MEMBER_PROGRESS_KINDS
+
+/** Si un texto es un tipo de entrada. */
+export const isProgressKind = (value: string): value is ProgressKind => KINDS.includes(value)
 
 /** La hora, con la misma corrección que `mergeProgress` espera: nunca más de cinco minutos adelante. */
 function clampAt(at: number, now: number): number {
@@ -134,7 +141,7 @@ function clampAt(at: number, now: number): number {
 function parseEntry(raw: unknown, now: number, premium: boolean): ProgressEntry | undefined {
   if (!isObject(raw)) return undefined
   const { kind, key, at, value, removed } = raw
-  if (typeof kind !== 'string' || !KINDS.includes(kind)) return undefined
+  if (typeof kind !== 'string' || !isProgressKind(kind)) return undefined
   if (typeof key !== 'string' || !keyIsValid(kind as ProgressKind, key)) return undefined
   if (typeof at !== 'number' || !Number.isSafeInteger(at) || at < 0) return undefined
   if (removed !== undefined && typeof removed !== 'boolean') return undefined
@@ -142,7 +149,7 @@ function parseEntry(raw: unknown, now: number, premium: boolean): ProgressEntry 
     if (value !== undefined) return undefined
     return { kind: kind as ProgressKind, key, value: {}, at: clampAt(at, now), removed: true }
   }
-  const stored = liveValue(kind as ProgressKind, value, premium)
+  const stored = liveValue(kind as ProgressKind, key, value, premium)
   if (stored === undefined) return undefined
   return { kind: kind as ProgressKind, key, value: stored, at: clampAt(at, now), removed: false }
 }
@@ -167,13 +174,16 @@ export function parseEntries(input: unknown, now: number, premium = false): Pars
 }
 
 type Slot = Pick<ProgressEntry, 'kind' | 'key' | 'value' | 'at' | 'removed'>
+/** Lo que se marca en una checklist, que se mezcla con `mergeProgress`; lo del planificador, no. */
+type ChecklistSlot = Slot & { kind: Exclude<ProgressKind, 'planner'> }
+const ofChecklist = (slot: Slot): slot is ChecklistSlot => slot.kind !== 'planner'
 
 /**
  * Una entrada como el progreso del cliente de una sola clave, para pasarla por `mergeProgress`.
  * Los campos van siempre en el mismo orden (el de `QuestEntry` y el de los pasos): el desempate
  * de `mergeProgress` compara `JSON.stringify`, y jsonb no guarda el orden de las claves.
  */
-function asProgress({ kind, key, value, at, removed }: Slot): Progress {
+function asProgress({ kind, key, value, at, removed }: ChecklistSlot): Progress {
   const p = emptyProgress()
   const put = <T>(map: Record<string, T>, entry: T) =>
     Object.defineProperty(map, key, {
@@ -207,7 +217,7 @@ function asProgress({ kind, key, value, at, removed }: Slot): Progress {
 }
 
 /** La forma de lo que hay en la clave tras mezclar, para saber de qué lado salió. */
-const slotOf = (p: Progress, { kind, key }: Slot): string => {
+const slotOf = (p: Progress, { kind, key }: ChecklistSlot): string => {
   const maps = {
     quest: [p.quests, p.gone?.quests],
     step: [p.steps, p.gone?.steps],
@@ -223,8 +233,12 @@ const slotOf = (p: Progress, { kind, key }: Slot): string => {
   ])
 }
 
-/** Si `incoming` gana a `stored`: la regla es la de `mergeProgress`, la misma del navegador. */
+/**
+ * Si `incoming` gana a `stored` en la misma clave: la regla es la de `mergeProgress` (o la de
+ * `plannerWins` en lo del planificador), la misma del navegador.
+ */
 function incomingWins(stored: Slot, incoming: Slot): boolean {
+  if (!ofChecklist(stored) || !ofChecklist(incoming)) return plannerWins(stored, incoming)
   const merged = slotOf(mergeProgress(asProgress(stored), asProgress(incoming)), incoming)
   return (
     merged === slotOf(asProgress(incoming), incoming) &&
@@ -383,11 +397,12 @@ export type StoredEntry = {
   removed: boolean
 }
 
-/** Lo del perfil con `at` mayor que `since` (todo sin `since`), borrados incluidos. */
+/** Lo del perfil con `at` mayor que `since` (todo sin `since`) y de ese tipo (de todos sin `kind`), borrados incluidos. */
 export async function readEntries(
   db: Drizzle,
   profileId: string,
   since?: number,
+  kind?: ProgressKind,
 ): Promise<StoredEntry[]> {
   return db
     .select({
@@ -399,9 +414,11 @@ export async function readEntries(
     })
     .from(memberProgress)
     .where(
-      since === undefined
-        ? eq(memberProgress.profileId, profileId)
-        : and(eq(memberProgress.profileId, profileId), gt(memberProgress.at, since)),
+      and(
+        eq(memberProgress.profileId, profileId),
+        since === undefined ? undefined : gt(memberProgress.at, since),
+        kind === undefined ? undefined : eq(memberProgress.kind, kind),
+      ),
     )
     .orderBy(asc(memberProgress.at), asc(memberProgress.kind), asc(memberProgress.key))
 }

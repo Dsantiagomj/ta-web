@@ -98,8 +98,18 @@ export const memberRateLimit = pgTable('member_rate_limit', {
   lastRequest: bigint('last_request', { mode: 'number' }).notNull(),
 })
 
-/** Qué guarda cada entrada de progreso; la clave es un id de DofusDB o el UUID de un paso. */
-export const MEMBER_PROGRESS_KINDS = ['quest', 'step', 'prereq', 'owned', 'soul'] as const
+/**
+ * Qué guarda cada entrada de progreso; la clave es un id de DofusDB o el UUID de un paso.
+ * `planner` es lo del planificador de Dofus (src/lib/planner/entries.ts).
+ */
+export const MEMBER_PROGRESS_KINDS = [
+  'quest',
+  'step',
+  'prereq',
+  'owned',
+  'soul',
+  'planner',
+] as const
 export const memberProgressKind = pgEnum('member_progress_kind', MEMBER_PROGRESS_KINDS)
 
 // PROG-2. El progreso es por perfil: el miembro crea su personaje al entrar por primera vez
