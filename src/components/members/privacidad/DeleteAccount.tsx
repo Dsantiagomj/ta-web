@@ -84,7 +84,7 @@ export function DeleteAccount({ email, board = false }: { email: string; board?:
       <h2 className="mb-h2" id="priv-borrar">
         {s.title}
       </h2>
-      <p className="mb-copy">{board ? s.introBoard : s.intro}</p>
+      <p className="mb-copy">{s.intro}</p>
       <div className="mb-actions">
         <button
           type="button"
@@ -103,11 +103,9 @@ export function DeleteAccount({ email, board = false }: { email: string; board?:
           <div className="mb-copy">
             <p>{s.lead}</p>
             <ul className="mb-list">
-              {(board ? [...s.items.slice(0, 2), s.itemBoard, ...s.items.slice(2)] : s.items).map(
-                (item) => (
-                  <li key={item}>{item}</li>
-                ),
-              )}
+              {(board ? s.itemsBoard : s.items).map((item) => (
+                <li key={item}>{item}</li>
+              ))}
             </ul>
             <p>{s.undone}</p>
           </div>

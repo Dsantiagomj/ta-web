@@ -1,4 +1,16 @@
 // Los textos de /cuenta/privacidad (DESIGN.md, `/cuenta`, Privacidad). Un solo sitio, sin cifras.
+
+// Lo que borra `deleteAccountData` (src/lib/members/account-data.ts).
+const removedItems = (...board: string[]) => [
+  'tu perfil y tus cuentas vinculadas,',
+  'tus personajes y todo su progreso,',
+  'tus notas, tus guías guardadas y tus grupos,',
+  'tus comentarios en las guías,',
+  ...board,
+  'tus sesiones abiertas,',
+  'el progreso guardado en este navegador.',
+]
+
 export const privacidadStrings = {
   sessions: {
     title: 'Sesiones abiertas',
@@ -55,11 +67,12 @@ export const privacidadStrings = {
   },
   data: {
     title: 'Tus datos',
+    // Lo que lleva el archivo: `AccountExport` (src/lib/members/account-data.ts).
     intro:
-      'Descarga todo lo que guardamos de ti en un archivo JSON: tu perfil, tus personajes, tu progreso y tus sesiones. Nunca incluye contraseñas ni claves de acceso.',
+      'Descarga todo lo que guardamos de ti en un archivo JSON: tu perfil, tus personajes, tu progreso, tus notas, tus guías guardadas, tus grupos, tus comentarios y tus sesiones. Nunca incluye contraseñas ni claves de acceso.',
     // Con el tablero de anuncios encendido (`boardEnabled`).
     introBoard:
-      'Descarga todo lo que guardamos de ti en un archivo JSON: tu perfil, tus personajes, tu progreso, lo que escribiste en el tablero y tus sesiones. Nunca incluye contraseñas ni claves de acceso.',
+      'Descarga todo lo que guardamos de ti en un archivo JSON: tu perfil, tus personajes, tu progreso, tus notas, tus guías guardadas, tus grupos, tus comentarios, lo que escribiste en el tablero y tus sesiones. Nunca incluye contraseñas ni claves de acceso.',
     download: 'Descargar mis datos',
     pending: 'Preparando el archivo…',
     done: 'Archivo descargado.',
@@ -72,19 +85,13 @@ export const privacidadStrings = {
   remove: {
     title: 'Eliminar la cuenta',
     intro:
-      'Borramos tu cuenta, tus personajes y tu progreso. No se puede deshacer, y el progreso guardado en este navegador también se borra.',
-    introBoard:
-      'Borramos tu cuenta, tus personajes, tu progreso y tus anuncios y mensajes del tablero. No se puede deshacer, y el progreso guardado en este navegador también se borra.',
+      'Borramos tu cuenta, tus personajes, tu progreso y todo lo que guardaste o escribiste aquí. No se puede deshacer, y el progreso guardado en este navegador también se borra.',
     open: 'Eliminar mi cuenta…',
     dialogTitle: 'Eliminar tu cuenta',
     lead: 'Esto borra para siempre:',
-    items: [
-      'tu perfil y tus cuentas vinculadas,',
-      'tus personajes y todo su progreso,',
-      'tus sesiones abiertas,',
-      'el progreso guardado en este navegador.',
-    ],
-    itemBoard: 'tus anuncios y mensajes del tablero,',
+    items: removedItems(),
+    // Con el tablero de anuncios encendido (`boardEnabled`).
+    itemsBoard: removedItems('tus anuncios y mensajes del tablero,'),
     undone: 'No hay forma de recuperarlo después.',
     emailLabel: (email: string) => `Escribe ${email} para confirmar`,
     emailPlaceholder: 'Tu correo',
