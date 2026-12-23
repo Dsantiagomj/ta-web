@@ -18,8 +18,9 @@ import { progressStrings } from '@/components/checklist/progress-strings'
 import { achievementProgressStrings as s } from '@/lib/achievements/progress-strings'
 import { localStore } from '@/lib/browser-storage/storage'
 import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
+import { onProgressChange } from '@/lib/checklists/progress/follow'
 import { isQuestDone } from '@/lib/checklists/progress/quest-done'
-import { onProgressWrite, PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
+import { readProgress } from '@/lib/checklists/progress/store'
 
 import '@/components/checklist/character-ui.css'
 import './metalogros-progress.css'
@@ -180,13 +181,13 @@ export function startMetalogrosProgress(
     paint()
   }
   const onStorage = ({ key }: StorageEvent) => {
-    if (key === PROGRESS_KEY || key === CHARACTER_KEY || key === null) reread()
+    if (key === CHARACTER_KEY || key === null) reread()
   }
-  const offWrite = onProgressWrite(reread)
+  const offProgress = onProgressChange(reread)
   window.addEventListener('storage', onStorage)
   paint()
   return () => {
-    offWrite()
+    offProgress()
     window.removeEventListener('storage', onStorage)
     who.destroy()
   }
