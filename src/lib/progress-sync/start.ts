@@ -15,6 +15,7 @@ import { charactersOf, writeCharacters } from '@/lib/checklists/progress/charact
 import { commitProgress } from '@/lib/checklists/progress/store'
 import { pushPlanners } from '@/lib/planner/client/sync'
 
+import type { SyncEntry } from './entries'
 import { stashGuest } from './guest'
 import { findLocal } from './import'
 import { importOffered } from './offer'
@@ -45,20 +46,21 @@ export function defaultProfile(me: unknown): ProfileRef | undefined {
     : undefined
 }
 
-function launch(storage: SyncStorage): Sync {
+function launch(storage: SyncStorage, unsaved?: SyncEntry[]): Sync {
   active = createPageSync(storage)
-  active.start()
+  active.start(unsaved)
   return active
 }
 
 /**
  * Para el sincronizador de la página y, con `storage`, arranca otro: cambiar de personaje
  * (switch.ts) lo para mientras cambia el progreso del navegador y lo vuelve a arrancar después.
+ * `unsaved`: lo que no cupo en el navegador y sigue sin enviar, que solo sabía el parado.
  */
-export function relaunchSync(storage?: SyncStorage): Sync | undefined {
+export function relaunchSync(storage?: SyncStorage, unsaved?: SyncEntry[]): Sync | undefined {
   active?.stop()
   active = undefined
-  return storage ? launch(storage) : undefined
+  return storage ? launch(storage, unsaved) : undefined
 }
 
 /**

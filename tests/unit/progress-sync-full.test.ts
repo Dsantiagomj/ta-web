@@ -140,6 +140,18 @@ describe('con el navegador lleno', () => {
       expect(account.entry('1203')).toMatchObject({ at: 200, removed: true })
     })
 
+    it('desmarcar lo que sí cupo gana a lo guardado, aunque no quepa', async () => {
+      const full = new Set([QUEUE_KEY])
+      const { storage, sync, account } = await start(full)
+      const view = followProgress(storage, () => {}, { keepUnsaved: true })
+      onTestFinished(() => view.stop())
+      expect(view.update((p) => done('1203', 100, p))).toBe(true)
+      full.add(PROGRESS_KEY)
+      expect(view.update((p) => undoTo(p, emptyProgress(), 200))).toBe(false)
+      expect(await beforeSignOut({ storage, sync, fetch: account.fetch })).toBe(true)
+      expect(account.entry('1203')).toMatchObject({ at: 200, removed: true })
+    })
+
     it('si otra pestaña cerró la sesión, ya no es de ninguna cuenta y no se envía', async () => {
       const { sync, account, view } = await click(new Set([PROGRESS_KEY]))
       expect(await sync.flush({ wait: true })).toBe('ok')
