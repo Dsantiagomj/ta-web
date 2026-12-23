@@ -2297,11 +2297,8 @@ mark.hit {
   z-index: var(--z-menu);
   top: calc(100% + 0.75rem);
   right: 0;
-  display: grid;
   width: 22rem;
-  max-height: calc(100dvh - 5rem);
-  overflow-y: auto;
-  padding: 0.75rem;
+  overflow: hidden;
   border: 1px solid var(--color-well-line);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -2317,6 +2314,56 @@ mark.hit {
     opacity: 0;
     transform: translateY(-0.375rem) scale(0.97);
   }
+}
+
+/* El menú y, en el mismo panel, la lista de personajes (DESIGN.md, Character switcher): el alto lo
+   pone el menú, así que el panel no crece con los personajes. La que se va deja de verse
+   al acabar; la que llega se ve ya, para poder recibir el foco. */
+.acct-menu__main,
+.acct-pick {
+  padding: 0.75rem;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out),
+    visibility 0s,
+    min-height var(--duration-base) var(--ease-out);
+}
+
+.acct-menu__main {
+  display: grid;
+  align-content: start;
+  max-height: calc(100dvh - 5rem - 2px);
+  overflow-y: auto;
+}
+
+/* Menos de lo que mide siempre: solo da un punto de partida a la transición de abajo. */
+.acct-menu:has(.acct-pick) .acct-menu__main {
+  min-height: 22rem;
+}
+
+/* Sin «Seguir donde ibas» el menú es bajo: con la lista larga abierta, el panel crece hasta que
+   quepan unas cinco filas, siempre las mismas. */
+.acct-menu[data-picking]:has(.acct-pick[data-long]) .acct-menu__main {
+  min-height: min(31rem, calc(100dvh - 5rem - 2px));
+}
+
+.acct-pick {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.acct-menu:not([data-picking]) .acct-pick,
+.acct-menu[data-picking] .acct-menu__main {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(100%);
+  transition-delay: 0s, 0s, var(--duration-base), 0s;
+}
+
+.acct-menu[data-picking] .acct-menu__main {
+  transform: translateX(-25%);
 }
 
 /* En el móvil, fijo bajo la cabecera con 16px a cada lado. */
@@ -2566,24 +2613,147 @@ mark.hit {
   border-top: 1px solid var(--color-line);
 }
 
-/* «Personaje activo» (PREM-1; DESIGN.md, Character switcher): con dos o más personajes. */
-.acct-chars__h {
-  margin: 0;
-  padding: 0.375rem 0.75rem;
-  color: var(--color-muted);
-  font: 600 0.75rem / 1.2 var(--font-ui);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+/* «Personaje activo» (PREM-1; DESIGN.md, Character switcher): con dos o más personajes, el activo
+   en una fila del menú y la lista detrás de «Cambiar». */
+.acct-char.acct-now {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.75rem 0.5rem 0.875rem;
+  border-radius: 0.875rem;
+  background: var(--color-raised);
 }
 
-.acct-chars__list {
+.acct-now__go {
+  display: flex;
+  grid-column: 4;
+  gap: 0.25rem;
+  align-items: center;
+  color: var(--color-accent);
+  font: 600 0.8125rem / 1 var(--font-ui);
+}
+
+.acct-now__go svg,
+.acct-pick__back svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.acct-pick__top {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.acct-pick__back {
   display: grid;
-  gap: 0.125rem;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
 }
 
-.acct-chars__list[aria-busy='true'] {
+.acct-pick__t {
+  margin: 0;
+  font: 700 1rem / 1.25 var(--font-ui);
+}
+
+.acct-pick__list {
+  display: grid;
+  flex: 1;
+  gap: 0.125rem;
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.acct-pick__list[aria-busy='true'] {
   opacity: 0.6;
   pointer-events: none;
+}
+
+/* El panel es una columna flex: sin esto la línea se encoge al centro y la fila pierde alto. */
+.acct-pick__rule {
+  flex: none;
+  align-self: stretch;
+  margin-top: 0;
+}
+
+.acct-pick__more {
+  flex: none;
+}
+
+/* El buscador y los grupos de la lista de personajes, aquí y en «Progreso de» (checklist.css):
+   con cinco personajes o más. */
+.who-find {
+  position: relative;
+  display: block;
+  flex: none;
+  margin: 0 0.25rem 0.5rem;
+}
+
+.who-find[hidden] {
+  display: none;
+}
+
+.who-find svg {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.who-find input {
+  width: 100%;
+  height: 2.5rem;
+  padding: 0 0.75rem 0 2.375rem;
+  border: 1px solid var(--color-well-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: 500 0.9375rem var(--font-body);
+}
+
+.who-find input::placeholder {
+  color: var(--color-muted);
+}
+
+.who-find input:focus-visible {
+  border-color: transparent;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 0;
+}
+
+.who-group {
+  margin: 0;
+  padding: 0.375rem 0.5rem 0.25rem;
+  color: var(--color-muted);
+  font: 600 0.8125rem / 1.2 var(--font-ui);
+}
+
+.who-none {
+  margin: 0;
+  padding: 1rem 0.5rem;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
 }
 
 .acct-char {
@@ -2619,6 +2789,7 @@ mark.hit {
   font: 700 var(--text-sm) / 1 var(--font-ui);
 }
 
+.acct-now .acct-char__face,
 .acct-char[aria-checked='true'] .acct-char__face {
   border: 2px solid var(--color-accent);
   box-shadow: 0 0 0 0.1875rem color-mix(in oklab, var(--color-accent) 18%, transparent);
@@ -2737,8 +2908,13 @@ mark.hit {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .acct-char:hover {
+  .acct-char:hover,
+  .acct-pick__back:hover {
     background: var(--color-raised);
+  }
+
+  .acct-char.acct-now:hover {
+    background: var(--color-line);
   }
 }
 
@@ -2773,13 +2949,21 @@ mark.hit {
 @media (prefers-reduced-motion: reduce) {
   .acct-in,
   .acct-btn,
-  .acct-menu {
+  .acct-menu,
+  .acct-menu__main,
+  .acct-pick {
     transition-duration: 0.01ms;
   }
 
   .acct-in:active,
   .acct-btn:active {
     transform: none;
+  }
+
+  .acct-menu:not([data-picking]) .acct-pick,
+  .acct-menu[data-picking] .acct-menu__main {
+    transform: none;
+    transition-delay: 0s;
   }
 
   .acct-menu .acct-av--lg img {

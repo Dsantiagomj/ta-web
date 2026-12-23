@@ -309,13 +309,20 @@ test('el menú de la cuenta y el selector leen los nombres largos (UX-13, UX-19)
     await expectCleanLayout(page, '.plan-pick')
     await expectReadableNames(page, '.plan-pick .ck-chip__n')
 
-    // El menú de la cuenta, con la lista de personajes.
+    // El menú de la cuenta, con el personaje activo, y la lista detrás de «Cambiar».
     await page.locator('.acct-btn').click()
     const menu = page.locator('.acct-menu')
-    await expect(menu.getByRole('radio', { name: new RegExp(WIDE) })).toBeVisible()
+    await expect(menu.locator('.acct-now')).toBeVisible()
     await expectCleanLayout(page, '.acct-menu')
-    await expectReadableNames(page, '.acct-menu__char, .acct-char__x b')
+    await expectReadableNames(page, '.acct-now .acct-char__x b')
+    await menu.locator('.acct-now').click()
+    await expect(menu.getByRole('radio', { name: new RegExp(WIDE) })).toBeVisible()
+    await settle(page)
+    await expectCleanLayout(page, '.acct-pick')
+    await expectReadableNames(page, '.acct-pick .acct-char__x b')
     await page.keyboard.press('Escape')
+    await page.keyboard.press('Escape')
+    await expect(menu).toHaveCount(0)
   }
   await context.close()
 })

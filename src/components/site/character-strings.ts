@@ -3,6 +3,8 @@
 // solo hace falta en el menú, que se baja con sesión.
 export const characterStrings = {
   title: 'Personaje activo',
+  change: 'Cambiar',
+  back: 'Volver al menú',
   locked: 'Sin Premium puedes ver este personaje, pero no editarlo ni guardar su progreso.',
   switched: (name: string) => `Ahora ves el progreso de ${name}.`,
   leftOut:

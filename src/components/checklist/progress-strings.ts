@@ -139,7 +139,6 @@ export const progressStrings = {
   character: {
     label: 'Progreso de',
     pick: 'Cambiar de personaje',
-    manage: 'Tus personajes',
     /** El candado junto al personaje activo sin Premium: su nombre accesible y su tooltip. */
     locked: (name: string) => `Sin Premium puedes ver el progreso de ${name}, pero no marcar nada.`,
     /** El candado de un personaje de la lista. */

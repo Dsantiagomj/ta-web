@@ -4343,6 +4343,13 @@ html[data-js] [data-road-hero]:not([data-road-ready]) :is(.ck-egg--road, .ck-hea
   gap: 0.125rem;
 }
 
+/* Con cinco o más, la lista se desplaza por dentro: el panel no crece con los personajes. */
+.ck-who__list[data-long] {
+  max-height: min(20rem, 50dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .ck-who-opt {
   position: relative;
   display: grid;
