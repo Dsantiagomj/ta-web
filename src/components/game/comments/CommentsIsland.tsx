@@ -197,18 +197,24 @@ function CommentItem({ entry, signedIn, now, leaving, onEdit, onDelete, onReport
   const cancelDelete = useRef<HTMLButtonElement>(null)
   const label = `cmt-body-${c.id}`
 
+  // Si se cerró desde aquí: al pintar el comentario por primera vez el foco no se mueve.
+  const returning = useRef(false)
+
   // Sincroniza con el foco del DOM: lo lleva al campo de edición o a «Cancelar» de la
-  // confirmación al abrirse.
+  // confirmación al abrirse y, al cerrarlos, al «…» del comentario, que es de donde se abrió.
   useEffect(() => {
     if (mode === 'edit') field.current?.focus()
     if (mode === 'delete') cancelDelete.current?.focus()
-  }, [mode])
+    if (mode === 'view' && returning.current) {
+      returning.current = false
+      document.getElementById(`cmt-menu-${c.id}`)?.focus()
+    }
+  }, [mode, c.id])
 
   const back = () => {
+    returning.current = true
     setMode('view')
     setError('')
-    // El foco vuelve al «…» del comentario, que es de donde se abrió.
-    requestAnimationFrame(() => document.getElementById(`cmt-menu-${c.id}`)?.focus())
   }
 
   const save = async () => {

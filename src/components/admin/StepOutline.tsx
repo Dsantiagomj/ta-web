@@ -2,7 +2,7 @@
 
 import { useForm, useFormFields } from '@payloadcms/ui'
 import type { UIFieldClientComponent } from 'payload'
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 
 import { liveStatus, moveTo, outlineSignature, type OutlineRow } from '@/lib/admin/step-outline'
 import { panelStrings } from '@/lib/admin/strings'
@@ -21,6 +21,16 @@ export const StepOutline: UIFieldClientComponent = ({ field }) => {
   const { moveFieldRow } = useForm()
   const [moved, setMoved] = useState<{ message: string; signature: string } | null>(null)
   const list = useRef<HTMLOListElement>(null)
+  const focusAt = useRef<number | null>(null)
+
+  // Sincroniza el foco con el DOM: el paso lo conserva en su sitio nuevo, para seguir moviéndolo
+  // con el teclado. Espera a que la lista ya esté en el orden nuevo.
+  useEffect(() => {
+    if (focusAt.current === null || moved?.signature !== signature) return
+    list.current?.querySelectorAll<HTMLElement>('li')[focusAt.current]?.focus()
+    focusAt.current = null
+  }, [moved, signature])
+
   if (rows.length < 2) return null
 
   const move = (from: number, to: number) => {
@@ -30,8 +40,7 @@ export const StepOutline: UIFieldClientComponent = ({ field }) => {
     after.splice(to, 0, ...after.splice(from, 1))
     const next = after.map((row, index) => ({ ...row, index }))
     setMoved({ message: o.moved(from + 1, to + 1), signature: expectedSignature(next) })
-    // El paso sigue con el foco en su sitio nuevo, para seguir moviéndolo con el teclado.
-    requestAnimationFrame(() => list.current?.querySelectorAll<HTMLElement>('li')[to]?.focus())
+    focusAt.current = to
   }
   const onKeyDown = (index: number) => (event: KeyboardEvent<HTMLLIElement>) => {
     if (event.target !== event.currentTarget) return

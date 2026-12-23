@@ -108,6 +108,21 @@ describe('PersonajesList con Premium en el tope de personajes', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe($('.mb-lock--slot')))
   })
 
+  it('el foco pasa al aviso aunque el fotograma llegue antes que el pintado', async () => {
+    // Con un centenar de tarjetas, React puede tardar más que un fotograma.
+    vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => {
+      run(0)
+      return 0
+    })
+    await render(98)
+    fetchMock.mockResolvedValueOnce(
+      Response.json({ profile: mk('nuevo', 'La 99') }, { status: 201 }),
+    )
+    await submitNew()
+
+    expect(document.activeElement).toBe($('.mb-lock--slot'))
+  })
+
   it('si el servidor lo rechaza por el tope, el formulario dice la misma frase', async () => {
     await render(98)
     fetchMock.mockResolvedValueOnce(
