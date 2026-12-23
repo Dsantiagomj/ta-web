@@ -235,8 +235,8 @@ const revalidateAchievementEverywhere = () => {
   revalidateChecklists()
 }
 
-// Las listas leen de una página de logro su nombre, slug, estado, metalogro, orden, misiones y
-// logro (el índice de metalogros, la búsqueda, las cifras, los slugs, las cifras de los Dofus).
+// Las listas leen de una página de logro su nombre, slug, estado, metalogro, orden, misiones, vías
+// (reparten las filas que lleva cada logro del índice) y logro (el índice de metalogros, la búsqueda, las cifras, los slugs, las cifras de los Dofus).
 const ACHIEVEMENT_LIST_FIELDS = [
   '_status',
   'name',
@@ -245,18 +245,17 @@ const ACHIEVEMENT_LIST_FIELDS = [
   'group',
   'order',
   'quests',
+  'paths',
   'achievement',
 ]
 
 // Una página de logro sale en las guías de sus misiones (las migas y «Misión 2 de 3»), en todas
 // las de su metalogro, en las guías de Dofus (las misiones y los puntos de cada logro) y en las
-// checklists (el enlace de cada logro). Su texto, sus vías y sus recompensas solo salen en su
-// página.
+// checklists (el enlace de cada logro). Su texto y sus recompensas solo salen en su página.
 export const achievementPagesRevalidation = publicRevalidation('achievement-pages', {
   ownOnly: [
     'intro',
     'outro',
-    'paths',
     'prerequisites',
     'rewards',
     'background',
