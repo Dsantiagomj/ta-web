@@ -1,5 +1,7 @@
 // Los textos de /premium, copiados del prototipo premium-bloqueos. Ni una palabra sobre cobros
 // ni sobre cómo se concedió Premium: todavía no se puede pagar y la página es la misma para todos.
+type CompareRow = { name: string; hint?: string; free: string; premium?: string }
+
 export const premiumStrings = {
   // Lo que enseñan los buscadores y la vista previa al compartir.
   seo: {
@@ -22,6 +24,82 @@ export const premiumStrings = {
     free: 'Gratis',
     premium: 'Premium',
     included: 'Incluido',
+    // Una fila sin `premium` lleva una marca en esa columna.
+    rows: (devices: number, profiles: number): CompareRow[] => [
+      {
+        name: 'Personajes',
+        hint: 'Cada uno con su propio progreso.',
+        free: '1',
+        premium: `Hasta ${profiles}`,
+      },
+      {
+        name: 'Dispositivos a la vez',
+        hint: 'Computador, celular, tablet…',
+        free: String(devices),
+        premium: 'Todos',
+      },
+      { name: 'Anuncios', free: 'Sí', premium: 'Ninguno' },
+      {
+        name: 'Misiones hechas en toda la web',
+        hint: 'Marca una misión en su guía y sale hecha en las checklists, los logros y las guías de Dofus.',
+        free: '—',
+      },
+      {
+        name: 'Seguir donde ibas',
+        hint: 'Desde el menú de tu cuenta, vuelve a la guía o checklist que dejaste, en el paso exacto.',
+        free: '—',
+      },
+      {
+        name: 'Mi equipo',
+        hint: 'El progreso de todos tus personajes cruzado: qué misiones les faltan a unos y ya hizo otro.',
+        free: '—',
+      },
+      {
+        name: 'Planificador de Dofus',
+        hint: 'Elige un Dofus y ve solo lo que le falta a tu personaje, en orden y agrupado por zona.',
+        free: '—',
+      },
+      {
+        name: 'Lista de compras',
+        hint: 'Suma lo que necesitas para las misiones que te faltan y lo vas tachando mientras lo consigues.',
+        free: '—',
+      },
+      {
+        name: 'Notas en los pasos',
+        hint: 'Tus propias notas en cualquier paso de una guía, solo para ti.',
+        free: '—',
+      },
+      {
+        name: 'Avisos de guías',
+        hint: 'Te avisamos cuando Torre publica o actualiza una guía que sigues.',
+        free: '—',
+      },
+      {
+        name: 'Guías sin conexión',
+        hint: 'Las guías que guardes se leen sin internet, en el celular o en una segunda pantalla.',
+        free: '—',
+      },
+      {
+        name: 'Guía encima del juego',
+        hint: 'Los pasos, lo que necesitas y las coordenadas en una ventana que flota sobre Dofus.',
+        free: '—',
+      },
+      {
+        name: 'Archimonstruos',
+        hint: 'Qué archimonstruos tiene cada personaje en sus piedras de alma, ordenados por zona.',
+        free: '—',
+      },
+      {
+        name: 'Checklists en grupo',
+        hint: 'Una checklist compartida con tu grupo, con el progreso de cada uno.',
+        free: '—',
+      },
+      {
+        name: 'Temas Premium',
+        hint: 'Bonta, Brâkmar y Ocre para la web, además de Amakna y Arcano.',
+        free: '—',
+      },
+    ],
   },
   includes: {
     title: 'Qué incluye',
@@ -35,8 +113,11 @@ export const premiumStrings = {
     },
   },
   devices: {
-    title: (n: number) => `Con la cuenta gratis, tu sesión abierta en ${n} dispositivos`,
-    text: 'Si entras en un tercero, cerramos la sesión del más antiguo. Lo que marcaste allí y aún no se había guardado se queda en ese navegador: solo se sube si vuelves a entrar en él.',
+    // `n` viene de la configuración: 2 mientras no haya cobros, 1 después (session-limit-config.ts).
+    title: (n: number) =>
+      `Con la cuenta gratis, tu sesión abierta en ${n} ${n === 1 ? 'dispositivo' : 'dispositivos'}`,
+    text: (n: number) =>
+      `Si entras en ${n === 2 ? 'un tercero' : 'otro'}, cerramos la sesión del más antiguo. Lo que marcaste allí y aún no se había guardado se queda en ese navegador: solo se sube si vuelves a entrar en él.`,
   },
   free: {
     title: 'Sigue siendo gratis',

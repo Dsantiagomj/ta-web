@@ -84,6 +84,15 @@ describe('PremiumPage', () => {
     expect(host.textContent).toContain('tu sesión abierta en 2 dispositivos')
   })
 
+  it('el aviso del límite habla de los dispositivos que hay: 2 hoy, 1 con los cobros', () => {
+    const notice = () => host.querySelector('[role="note"]')?.textContent
+    expect(notice()).toContain('Si entras en un tercero, cerramos la sesión del más antiguo.')
+    act(() => root.render(<PremiumPage discordUrl="https://discord.gg/x" freeDevices={1} />))
+    expect(notice()).toContain('tu sesión abierta en 1 dispositivo')
+    expect(notice()).not.toContain('1 dispositivos')
+    expect(notice()).toContain('Si entras en otro, cerramos la sesión del más antiguo.')
+  })
+
   it('no revela cómo se concedió Premium ni habla de cobros', () => {
     expect(host.textContent).not.toMatch(/Beta|Concedido|Sin coste|fundador|pagos|precio/i)
   })
