@@ -2,15 +2,10 @@ import { useId } from 'react'
 
 import { SERVERS } from '@/lib/members/servers'
 
+import { DOWN, Stroke } from './icons'
 import { boardStrings as s } from './strings'
 import type { BoardCharacter } from './types'
 import { chosenOf, lacksServer, levelOf, type Who, type WhoError } from './who'
-
-const Down = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path d="m5.5 9.5 6.5 6.5 6.5-6.5" />
-  </svg>
-)
 
 /**
  * Con quién se publica o se responde: el personaje si hay varios, su nivel, que sale puesto cuando ya
@@ -54,7 +49,7 @@ export function WhoFields({
                 </option>
               ))}
             </select>
-            <Down />
+            <Stroke d={DOWN} />
           </span>
         </div>
       )}
@@ -88,7 +83,7 @@ export function WhoFields({
                 <option key={server}>{server}</option>
               ))}
             </select>
-            <Down />
+            <Stroke d={DOWN} />
           </span>
         </div>
       )}
@@ -96,7 +91,7 @@ export function WhoFields({
   )
 }
 
-/** Un enlace normal, como en PostForm.tsx. */
+/** Un enlace normal, como en Gate.tsx. */
 const CLASS_HREF = '/cuenta/personaje'
 
 /** Sin ninguna clase no se escribe en el tablero: a dónde ir a elegirla. */

@@ -15,6 +15,7 @@ import {
   PICK_CHARACTER_EVENT,
 } from '@/lib/checklists/progress/character'
 import { prepareSignOut } from '@/components/progress-sync/prepareSignOut'
+import { useUnread } from '@/components/board/unread'
 import type { NotesIsland } from '@/components/game/notes/NotesIsland'
 import { OFFLINE_CHANGED_EVENT, hasOfflineState } from '@/lib/offline/device'
 import type { OfflineSnapshot } from '@/lib/offline/start'
@@ -70,6 +71,10 @@ function mainCharacter(member: Member): MeProfile | null {
   )
   return characters.find((p) => p.isDefault) ?? characters[0] ?? null
 }
+
+/** La página del tablero y, con algo sin leer, sus conversaciones (src/components/board/board-url.ts). */
+const BOARD = '/tablero'
+const BOARD_REPLIES = '/tablero?ver=mios'
 
 /** Cuánto se ve el aviso del cambio de personaje. */
 const NOTICE_MS = 4000
@@ -150,6 +155,8 @@ export function AccountButton({ member }: { member: Member }) {
   const [board, setBoard] = useState<{ path: string; node: ReactNode } | null>(null)
   // Avisos de guías (PREM-13): Torre cambió una guía guardada después de la última visita.
   const [updated, setUpdated] = useState(false)
+  // Respuestas sin leer en el tablero (C1): lo dijo /api/me, y baja al leerlas en esta página.
+  const replied = useUnread(member.board?.unread ?? 0)
   // «Seguir donde ibas» (PREM-8): lo último del personaje activo, leído al abrir el menú.
   const [resume, setResume] = useState<{ entry: ResumeEntry; now: number } | null>(null)
   const box = useRef<HTMLDivElement>(null)
@@ -383,16 +390,20 @@ export function AccountButton({ member }: { member: Member }) {
         ref={button}
         type="button"
         className="acct-btn"
-        aria-label={
-          updated ? `${s.label(member.name)}. ${offlineStrings.updatedLabel}` : s.label(member.name)
-        }
+        aria-label={[
+          s.label(member.name),
+          replied && s.board.label,
+          updated && offlineStrings.updatedLabel,
+        ]
+          .filter(Boolean)
+          .join('. ')}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={toggleMenu}
       >
         <Avatar src={avatar} size="sm" ring={isPremium(member)} />
-        {updated && <span className="acct-dot" />}
+        {(updated || replied) && <span className="acct-dot" />}
         <svg className="acct-btn__chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <path d="M4 6l4 4 4-4" />
         </svg>
@@ -464,6 +475,18 @@ export function AccountButton({ member }: { member: Member }) {
               {isPremium(member) ? s.plan.premium : s.plan.free}
               {!isPremium(member) && <span className="acct-menu__more">{s.plan.offer}</span>}
             </a>
+            {member.board && (
+              // Navegación completa, como «Mi cuenta».
+              <a className="acct-menu__row" href={replied ? BOARD_REPLIES : BOARD}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17h-7l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z" />
+                </svg>
+                {s.board.row}
+                {replied && (
+                  <span className="acct-menu__dot" role="img" aria-label={s.board.unread} />
+                )}
+              </a>
+            )}
             <ModeRow />
             {/* Navegación completa, como «Mi cuenta». */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

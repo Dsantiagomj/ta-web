@@ -78,7 +78,13 @@ test.describe('cabeceras de caché', () => {
     }
     // Las pantallas de miembros también, aunque /planificador y las pestañas de /cuenta tengan
     // esqueleto de carga (loading.tsx): su 404 sale antes de empezar la respuesta (SA-08).
-    for (const path of ['/cuenta', '/cuenta/personaje', '/guardadas', '/planificador']) {
+    for (const path of [
+      '/cuenta',
+      '/cuenta/personaje',
+      '/guardadas',
+      '/planificador',
+      '/tablero',
+    ]) {
       expect((await request.get(path)).status(), path).toBe(404)
     }
     const page = await request.get(`/${seedGuide.slug}`)

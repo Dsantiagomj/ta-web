@@ -144,7 +144,7 @@ test('publicar, responder, sumar, quitar y reabrir, entre dos cuentas', async ({
   await author.getByLabel('Mensaje').fill('Esta noche a las nueve.')
   await author.getByRole('button', { name: 'Publicar' }).click()
   await expect(author.getByRole('heading', { name: 'Conversación' })).toBeFocused()
-  await expect(author.getByRole('status')).toHaveText(
+  await expect(author.locator('.toast')).toHaveText(
     'Publicado. Te avisamos cuando alguien responda.',
   )
   await expect(author).toContainText('Tú, con Kiwi')

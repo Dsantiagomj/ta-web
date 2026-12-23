@@ -28,7 +28,7 @@ import type {
 } from './types'
 
 // Un anuncio y su conversación (C1; DESIGN.md, Notice board). La conversación solo le llega a su
-// gente; a los demás, el anuncio y con qué responder.
+// gente; a los demás, el anuncio y con qué responder. Se baja al abrir uno (later.tsx).
 
 type Ask =
   | { kind: 'delete'; opener: HTMLElement | null }
@@ -197,10 +197,14 @@ export function Thread(props: ThreadProps) {
     const messages = root.current?.querySelectorAll('.tb-msg, .tb-line')
     const news = root.current?.querySelector('.tb-new')
     const target = news ?? messages?.[messages.length - 1]
+    const y = scrollY
     target?.scrollIntoView({
       block: news ? 'start' : 'nearest',
       behavior: smooth ? 'smooth' : 'instant',
     })
+    // Con la lista al lado, lo que se desliza es la conversación: la página no se mueve sola.
+    if (scroll.current === 'start' && matchMedia('(min-width: 64rem)').matches)
+      scrollTo({ top: y, behavior: 'instant' })
     scroll.current = null
   }, [detail])
 
