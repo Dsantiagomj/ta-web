@@ -149,6 +149,7 @@ Every variable the app reads goes in `.env.example` in the same PR (AGENTS.md). 
 
 - Organization `dsmjdev` (US region), project `ta-web` with its default DSN, set as `SENTRY_DSN` on `web` in both Railway environments.
 - Only the server SDK runs (`@sentry/nextjs`, `src/instrumentation.ts`). It sends events only when `SENTRY_DSN` is set and the environment is `dev` or `production`; each event's release is the deployed commit.
+- The weekly game data refresh (`pnpm data:refresh`) runs outside Next, so `src/instrumentation.ts` never starts there: `scriptErrorReporter` (`src/lib/monitoring/script-errors.ts`) starts the SDK with the same options and sends the error before the process exits. A run that never starts sends nothing; its missing row in «Refrescos de datos» is the only sign.
 - `SENTRY_AUTH_TOKEN` is an organization token, set in both environments. Builds upload source maps with it, starting with release `v0.1.1` in production.
 
 ### GitHub

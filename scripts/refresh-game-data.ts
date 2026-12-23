@@ -9,7 +9,8 @@
 // semanal de Railway pasa --schedule (.railway/railway.ts). Escribe en la base de
 // DATABASE_URL (vacía: la de pnpm db:dev). DOFUSDB_WRITE_CONCURRENCY fija cuántas
 // escrituras van a la vez (por defecto 8). Sale con 1 si el refresco falla o alguna fila no
-// se pudo guardar; con 0 si ya había otro en marcha.
+// se pudo guardar; con 0 si ya había otro en marcha. En producción, ese fallo llega
+// también a Sentry (src/lib/monitoring/script-errors.ts).
 // Corre con `payload run`, que carga .env y transpila TypeScript; el script arranca
 // Payload por su cuenta.
 import { getPayload } from 'payload'
@@ -21,6 +22,7 @@ import { refreshGameData } from '@/lib/dofusdb/refresh-game-data'
 import { writeConcurrencyFromEnv } from '@/lib/dofusdb/refresh-quests'
 import { triggerFromArgs } from '@/lib/game-data/refresh-run-values'
 import { startGameDataRefresh } from '@/lib/game-data/refresh-runs'
+import { scriptErrorReporter } from '@/lib/monitoring/script-errors'
 
 import { runPayloadScript } from './payload-script'
 
@@ -58,5 +60,5 @@ await runPayloadScript(
       throw new Error('Algunas filas no se pudieron guardar; mira el registro.')
     }
   },
-  { label: 'El refresco de los datos del juego' },
+  { label: 'El refresco de los datos del juego', report: scriptErrorReporter('data:refresh') },
 )
