@@ -9,6 +9,7 @@ import {
   TRADE_LIMITS,
   TURN_TTL_MS,
   offeredCount,
+  parseHold,
   parseSide,
   seenBucket,
   tradePhase,
@@ -66,8 +67,8 @@ describe('parseSide', () => {
     expect(
       parseSide(
         [
-          { soul: 2355, quantity: 2 },
-          { soul: 100, quantity: 1 },
+          { monsterId: 2355, quantity: 2 },
+          { monsterId: 100, quantity: 1 },
         ],
         souls,
       ),
@@ -79,17 +80,17 @@ describe('parseSide', () => {
 
   it.each([
     ['sin ninguna', []],
-    ['algo que no es una lista', { soul: 100, quantity: 1 }],
-    ['un alma que no es de la lista', [{ soul: 999, quantity: 1 }]],
-    ['el alma como texto', [{ soul: '100', quantity: 1 }]],
-    ['cantidad cero', [{ soul: 100, quantity: 0 }]],
-    ['cantidad con decimales', [{ soul: 100, quantity: 1.5 }]],
-    ['más de las que se pueden tener', [{ soul: 100, quantity: 999 }]],
+    ['algo que no es una lista', { monsterId: 100, quantity: 1 }],
+    ['un alma que no es de la lista', [{ monsterId: 999, quantity: 1 }]],
+    ['el alma como texto', [{ monsterId: '100', quantity: 1 }]],
+    ['cantidad cero', [{ monsterId: 100, quantity: 0 }]],
+    ['cantidad con decimales', [{ monsterId: 100, quantity: 1.5 }]],
+    ['más de las que se pueden tener', [{ monsterId: 100, quantity: 999 }]],
     [
       'la misma alma dos veces',
       [
-        { soul: 100, quantity: 1 },
-        { soul: 100, quantity: 1 },
+        { monsterId: 100, quantity: 1 },
+        { monsterId: 100, quantity: 1 },
       ],
     ],
     ['un campo nulo', [null]],
@@ -99,9 +100,31 @@ describe('parseSide', () => {
 
   it('como mucho 12 almas distintas', () => {
     const many = new Set(Array.from({ length: 20 }, (_, i) => i + 1))
-    const side = (n: number) => Array.from({ length: n }, (_, i) => ({ soul: i + 1, quantity: 1 }))
+    const side = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ monsterId: i + 1, quantity: 1 }))
     expect(parseSide(side(12), many)).toHaveLength(12)
     expect(parseSide(side(13), many)).toBeNull()
+  })
+})
+
+describe('parseHold', () => {
+  it('de ninguna a todas menos una', () => {
+    expect(parseHold({ monsterId: 100, quantity: 0 })).toEqual({ monsterId: 100, quantity: 0 })
+    expect(parseHold({ monsterId: 100, quantity: 998 })).toEqual({ monsterId: 100, quantity: 998 })
+  })
+
+  it.each([
+    null,
+    100,
+    [],
+    {},
+    { monsterId: 100 },
+    { monsterId: 1.5, quantity: 1 },
+    { monsterId: 100, quantity: -1 },
+    { monsterId: 100, quantity: 999 },
+    { monsterId: 100, quantity: '1' },
+  ])('rechaza %j', (value) => {
+    expect(parseHold(value)).toBeNull()
   })
 })
 

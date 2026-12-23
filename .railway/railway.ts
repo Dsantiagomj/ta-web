@@ -134,6 +134,8 @@ export default defineRailway((ctx) => {
       BOARD_ENABLED: preserve(),
       // Los avisos en vivo (src/lib/live/flag.ts): 1 los apaga, y el tablero sigue. Vacía, encendidos.
       LIVE_DISABLED: preserve(),
+      // El intercambio de almas (src/lib/trades/flag.ts): 1 lo enciende. Vacía, no existe.
+      TRADES_ENABLED: preserve(),
       // El tope diario de altas con correo y contraseña (src/lib/members/sign-up-cap.ts). Vacía,
       // vale 50.
       MEMBERS_EMAIL_SIGNUPS_PER_DAY: preserve(),

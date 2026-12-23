@@ -124,6 +124,7 @@ const SITE_API_ROUTES = [
   'grupos',
   'guardadas',
   'health',
+  'intercambios',
   'me',
   'notas',
   'objetos',

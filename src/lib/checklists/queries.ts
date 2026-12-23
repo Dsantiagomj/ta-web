@@ -638,6 +638,18 @@ async function readCaptures(
     ),
   )
   if (!wanted.size) return undefined
+  const ocre = await readOcre(payload, wanted)
+  if (!ocre) return undefined
+  const { checklist, souls } = ocre
+  return {
+    name: checklist.name,
+    ...(checklist.state === 'published' && { href: `/${checklist.slug}` }),
+    levels: Object.fromEntries(souls.map((soul) => [soul.id, soul.level])),
+  }
+}
+
+/** La checklist de almas (la primera) y sus almas; con `only`, solo las de esos monstruos. */
+async function readOcre(payload: Payload, only?: Set<number>) {
   const { docs } = await payload.find({
     collection: 'checklists',
     where: { kind: { equals: 'souls' } },
@@ -648,18 +660,19 @@ async function readCaptures(
     pagination: false,
     ...VISITOR,
   })
-  const ocre = docs[0] as Checklist | undefined
-  if (!ocre) return undefined
-  const view = soulsView({
-    checklist: ocre,
-    siteUrl: '',
-    ...(await readSouls(payload, ocre, wanted)),
-  })
-  return {
-    name: ocre.name,
-    ...(ocre.state === 'published' && { href: `/${ocre.slug}` }),
-    levels: Object.fromEntries(view.souls.map((soul) => [soul.id, soul.level])),
-  }
+  const checklist = docs[0] as Checklist | undefined
+  if (!checklist) return null
+  const data = await readSouls(payload, checklist, only)
+  return { checklist, souls: soulsView({ checklist, siteUrl: '', ...data }).souls }
+}
+
+/**
+ * Los ids de DofusDB de las almas de esa checklist, en su orden y sin las que Torre ocultó: las que
+ * se pueden cambiar con otros (src/lib/trades/). Ninguna mientras no esté Publicada.
+ */
+export async function readSoulIds(payload: Payload): Promise<number[]> {
+  const ocre = await readOcre(payload)
+  return ocre?.checklist.state === 'published' ? ocre.souls.map((soul) => soul.id) : []
 }
 
 /**
