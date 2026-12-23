@@ -39,6 +39,7 @@ export function PanelSearch() {
   // Cada apertura monta el cuadro de nuevo (key), así empieza vacío sin copiar estado en un efecto.
   const [session, setSession] = useState(0)
   const isOpen = useRef(false)
+  const button = useRef<HTMLButtonElement>(null)
   const show = useCallback(() => {
     if (isOpen.current) return
     isOpen.current = true
@@ -66,12 +67,14 @@ export function PanelSearch() {
       show()
     }
     window.addEventListener('keydown', onKey)
+    // Las pruebas esperan a esta marca antes de usar el atajo.
+    button.current?.setAttribute('data-ready', '')
     return () => window.removeEventListener('keydown', onKey)
   }, [show])
 
   return (
     <>
-      <button type="button" className="ta-find" aria-haspopup="dialog" onClick={show}>
+      <button ref={button} type="button" className="ta-find" aria-haspopup="dialog" onClick={show}>
         <NavIcon name="search" />
         <span className="ta-find__text">{searchStrings.button}</span>
         <kbd>{mac ? '⌘ K' : searchStrings.shortcut}</kbd>
