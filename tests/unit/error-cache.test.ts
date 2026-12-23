@@ -47,8 +47,68 @@ describe('un error del servidor nunca se guarda', () => {
     expect(response.headers.get('content-type')).toBe('text/plain')
   })
 
+  // writeHead también acepta las cabeceras como argumento, y ganan a las de setHeader.
+  const PUBLIC = SEARCH_PAGE_CACHE_CONTROL
+  const own = 'private, no-cache, no-store, max-age=0, must-revalidate'
+  it.each<[string, unknown[], string]>([
+    ['en un objeto', [{ 'Cache-Control': PUBLIC }], NO_STORE],
+    ['con otras mayúsculas', [{ 'cache-control': PUBLIC }], NO_STORE],
+    ['tras el mensaje de estado', ['Fallo', { 'Cache-Control': PUBLIC }], NO_STORE],
+    ['tras un mensaje vacío', [undefined, { 'Cache-Control': PUBLIC }], NO_STORE],
+    ['en una lista plana', [['X-Otra', 'si', 'Cache-Control', PUBLIC]], NO_STORE],
+    ['en una lista tras el mensaje', ['Fallo', ['Cache-Control', PUBLIC]], NO_STORE],
+    ['repetida, una ya con no-store', [['Cache-Control', own, 'cache-control', PUBLIC]], NO_STORE],
+    ['con su propio no-store', [{ 'Cache-Control': own }], own],
+    ['con su propio no-store en una lista', [['Cache-Control', own]], own],
+  ])('un 500 con la caché en writeHead, %s', async (_, args, expected) => {
+    for (const before of [false, true]) {
+      const response = await respond((_req, res) => {
+        // Con una cabecera ya puesta, Node mezcla las dos; sin ninguna, manda las suyas tal cual.
+        if (before) res.setHeader('Cache-Control', PUBLIC)
+        res.writeHead(500, ...(args as [Record<string, string>]))
+        res.end('error')
+      })
+      expect(response.status).toBe(500)
+      expect(response.statusText).toBe(args[0] === 'Fallo' ? 'Fallo' : 'Internal Server Error')
+      expect(response.headers.get('cache-control')).toBe(expected)
+      await new Promise((done) => server!.close(done))
+    }
+  })
+
+  // Node solo admite la lista de pares si no había ninguna cabecera puesta.
+  it('un 500 con la caché en writeHead, en una lista de pares', async () => {
+    const response = await respond((_req, res) => {
+      const pairs = [
+        ['X-Otra', 'si'],
+        ['Cache-Control', PUBLIC],
+      ]
+      res.writeHead(500, pairs as never)
+      res.end('error')
+    })
+    expect(response.headers.get('cache-control')).toBe(NO_STORE)
+    expect(response.headers.get('x-otra')).toBe('si')
+  })
+
+  it('las demás cabeceras de writeHead llegan con el error, y no cambia lo que le pasaron', async () => {
+    const headers = { 'Cache-Control': PUBLIC, 'Retry-After': '5' }
+    const response = await respond((_req, res) => {
+      res.writeHead(503, headers)
+      res.end('error')
+    })
+    expect(response.headers.get('retry-after')).toBe('5')
+    expect(response.headers.get('cache-control')).toBe(NO_STORE)
+    expect(headers['Cache-Control']).toBe(PUBLIC)
+  })
+
+  it('un 200 con la caché en writeHead la conserva', async () => {
+    const response = await respond((_req, res) => {
+      res.writeHead(200, { 'Cache-Control': PUBLIC })
+      res.end('bien')
+    })
+    expect(response.headers.get('cache-control')).toBe(PUBLIC)
+  })
+
   it('un error que ya decía no-store se queda como estaba', async () => {
-    const own = 'private, no-cache, no-store, max-age=0, must-revalidate'
     const response = await respond((_req, res) => {
       res.setHeader('Cache-Control', own)
       res.statusCode = 500
