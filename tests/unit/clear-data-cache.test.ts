@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { clearDataCache } from '../../scripts/clear-data-cache.ts'
+import { clearDataCache } from '@/lib/site/clear-data-cache'
 
 const dirs: string[] = []
 afterEach(() => {
