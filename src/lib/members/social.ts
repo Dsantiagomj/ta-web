@@ -16,8 +16,10 @@ function pair(env: Env, idKey: string, secretKey: string) {
   // `requireEmailVerification` por proveedor: con el correo sin verificar no se abre sesión
   // (better-auth, oauth2/link-account.mjs, tras crear o encontrar al miembro) y se le manda
   // el enlace de verificación del correo y la clave, como al registrarse con ellos.
+  // `disableIdTokenSignIn`: solo se entra por la página del proveedor y su callback, donde están
+  // las reglas del correo verificado y del límite por navegador. Un `idToken` recibe 404.
   return clientId && clientSecret
-    ? { clientId, clientSecret, requireEmailVerification: true }
+    ? { clientId, clientSecret, requireEmailVerification: true, disableIdTokenSignIn: true }
     : undefined
 }
 

@@ -181,17 +181,16 @@ const errorName = (error: unknown) => (error instanceof Error ? error.name : 'Er
 
 /**
  * Lo que auth.ts engancha a Better Auth. `full` dice si un dispositivo ya llegó al límite; si
- * la base falla, deja pasar (el registro sigue con Turnstile y el límite por IP). Al registro con
- * correo le cuentan todos los suyos; a Google y Discord, solo las cuentas creadas.
+ * la base falla, deja pasar (el registro sigue con Turnstile y el límite por IP). El recuento es
+ * el mismo para el registro con correo, Google y Discord.
  */
 export function memberDevices(db: Drizzle, env: Env, attempts: SignUpAttempts) {
   const limit = signUpsPerDevice(env)
 
-  async function full(secret: string, id: string, withEmail = false): Promise<boolean> {
+  async function full(secret: string, id: string): Promise<boolean> {
     try {
       const hash = deviceHmac(secret, 'device', id)
-      const others = withEmail ? await otherSignUps(db, hash) : 0
-      return others + (await deviceSignUps(db, hash)) >= limit
+      return (await otherSignUps(db, hash)) + (await deviceSignUps(db, hash)) >= limit
     } catch (error) {
       console.error(`No se pudo leer el límite del dispositivo (${errorName(error)})`)
       return false
@@ -254,7 +253,7 @@ export function memberDevices(db: Drizzle, env: Env, attempts: SignUpAttempts) {
           handler: createAuthMiddleware(async (ctx) => {
             const { secret } = ctx.context
             const known = deviceIdFrom(header(ctx, 'cookie'))
-            if (known && (await full(secret, known, true))) {
+            if (known && (await full(secret, known))) {
               throw APIError.from('FORBIDDEN', DEVICE_SIGN_UP_LIMIT)
             }
             const id = known ?? deviceIdFor(ctx)

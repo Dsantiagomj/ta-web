@@ -323,6 +323,21 @@ describe('enlazar desde /cuenta con la sesión abierta (AUTH-6)', () => {
     expect(await memberCount(email)).toBe(1)
   })
 
+  it('un `idToken` en la petición no enlaza: solo la página del proveedor', async () => {
+    const email = freshEmail()
+    const cookie = await passwordMember(email)
+    for (const provider of ['google', 'discord']) {
+      const response = await postJson(
+        auth,
+        '/link-social',
+        { provider, callbackURL: '/cuenta', idToken: { token: 'a.b.c' } },
+        { captcha: null, headers: { cookie } },
+      )
+      expect(response.status).toBe(404)
+    }
+    expect(await providersOf(email)).toEqual(['credential'])
+  })
+
   it('con el correo sin verificar no se enlaza', async () => {
     const email = freshEmail()
     const cookie = await passwordMember(email)
@@ -372,6 +387,19 @@ describe('proveedores apagados', () => {
       )
       expect(response.status).toBe(404)
       expect(response.status).toBeLessThan(500)
+    }
+  })
+
+  it('se entra solo por la página del proveedor: un `idToken` en la petición se rechaza', async () => {
+    for (const provider of ['google', 'discord']) {
+      const response = await postJson(
+        auth,
+        '/sign-in/social',
+        { provider, callbackURL: '/cuenta', idToken: { token: 'a.b.c' } },
+        { captcha: null },
+      )
+      expect(response.status).toBe(404)
+      expect(await response.json()).toMatchObject({ code: 'ID_TOKEN_NOT_SUPPORTED' })
     }
   })
 
