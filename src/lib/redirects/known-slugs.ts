@@ -53,17 +53,32 @@ export async function readSlugLookup(payload: Payload): Promise<SlugLookup> {
   return { pages: [...new Set(pages.flat())].sort(), redirects }
 }
 
+/** SlugLookup listo para buscar, sin recorrerlo en cada pregunta. */
+export interface SlugIndex {
+  pages: ReadonlySet<string>
+  redirects: ReadonlyMap<string, string>
+}
+
+export const indexLookup = ({ pages, redirects }: SlugLookup): SlugIndex => ({
+  pages: new Set(pages),
+  redirects: new Map(redirects),
+})
+
+export interface SlugAnswer {
+  known: boolean
+  to?: string
+}
+
 /**
  * Qué responde /<slug>: `known` si hay algo (una página o una dirección cambiada) y `to`, el
  * slug final de la cadena, si es una dirección cambiada. Una página que publica una dirección
  * vieja gana a su fila, como en la ruta. Una cadena que da la vuelta es conocida pero sin
  * destino: la página la resuelve con un 404.
  */
-export function answerLookup(lookup: SlugLookup, slug: string): { known: boolean; to?: string } {
-  if (lookup.pages.includes(slug)) return { known: true }
-  const rows = new Map(lookup.redirects)
-  if (!rows.has(slug)) return { known: false }
-  const to = redirectTarget(rows, slug)
+export function answerLookup({ pages, redirects }: SlugIndex, slug: string): SlugAnswer {
+  if (pages.has(slug)) return { known: true }
+  if (!redirects.has(slug)) return { known: false }
+  const to = redirectTarget(redirects, slug)
   return to ? { known: true, to } : { known: true }
 }
 
@@ -73,8 +88,8 @@ export function answerLookup(lookup: SlugLookup, slug: string): { known: boolean
  * direcciones cambiadas, o undefined si el slug no se cambió.
  */
 export function linkRedirects(lookup: SlugLookup): (slug: string) => string | null | undefined {
-  const pages = new Set(lookup.pages)
-  const resolve = redirectResolver(new Map(lookup.redirects))
+  const { pages, redirects } = indexLookup(lookup)
+  const resolve = redirectResolver(redirects)
   return (slug) => (pages.has(slug.toLowerCase()) ? undefined : resolve(slug))
 }
 

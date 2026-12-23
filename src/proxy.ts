@@ -8,7 +8,8 @@ import { isBlockedCrawler } from '@/lib/dev-gate/robots'
 import { mediaFileRedirect } from '@/lib/media/file-redirect'
 import { cameThroughEdge, edgeSecretFrom } from '@/lib/members/client-ip'
 import { gonePage } from '@/lib/redirects/gone-page'
-import { classifyPath, lookupToken } from '@/lib/redirects/known-slugs'
+import { classifyPath, lookupToken, type SlugAnswer } from '@/lib/redirects/known-slugs'
+import { snapshotAnswer } from '@/lib/redirects/slug-snapshot'
 import { lookupLegacyUrl } from '@/lib/redirects/table'
 import { canonicalHostRedirect, requestHost } from '@/lib/site/canonical-host'
 import { CSP_HEADER, carriesCsp, contentSecurityPolicy } from '@/lib/site/csp'
@@ -147,9 +148,10 @@ function canonicalHostResponse(request: NextRequest): NextResponse | null {
 }
 
 /**
- * Pregunta a /slug-conocido (en caché, caducada por las etiquetas de las páginas) si hay algo
- * en la dirección, y a dónde va si Torre la cambió. Si no hay respuesta, sigue a la página, que sabe qué hacer: un fallo aquí
- * nunca tumba una página.
+ * Busca en la lista de direcciones si hay algo en esta, y a dónde va si Torre la cambió: en la
+ * copia en memoria (src/lib/redirects/slug-snapshot.ts) y, si no hay una al día, preguntando a
+ * /slug-conocido. Si no hay respuesta, sigue a la página, que sabe qué hacer: un fallo aquí nunca
+ * tumba una página.
  */
 async function unknownSlugResponse(
   request: NextRequest,
@@ -159,6 +161,24 @@ async function unknownSlugResponse(
   if (found.kind === 'pass') return null
   if (found.kind === 'missing') return notFoundRewrite(request, routing)
   const { slug } = found
+  const answer = snapshotAnswer(slug) ?? (await askSlugRoute(request, slug))
+  if (!answer) return null
+  // Una dirección cambiada la responde el proxy, no la página: la ruta /[slug] es ISR y su
+  // primera visita mandaba la cabecera Location dos veces (permanentRedirect al generar).
+  if (answer.to && request.nextUrl.pathname === `/${slug}`) {
+    return NextResponse.redirect(
+      new URL(`/${answer.to}`, siteUrl(process.env, request.nextUrl.origin)),
+      308,
+    )
+  }
+  return answer.known === false ? notFoundRewrite(request, routing) : null
+}
+
+/** La respuesta de /slug-conocido, que de paso deja la copia en memoria; null si falla. */
+async function askSlugRoute(
+  request: NextRequest,
+  slug: string,
+): Promise<Partial<SlugAnswer> | null> {
   // Al propio servidor, no al host público (que pasaría por la CDN).
   const port = process.env.PORT || request.nextUrl.port || '3000'
   try {
@@ -166,20 +186,10 @@ async function unknownSlugResponse(
       signal: AbortSignal.timeout(2000),
       headers: { 'x-slug-lookup': lookupToken(process.env) },
     })
-    const { known, to } = (await res.json()) as { known?: boolean; to?: string }
-    // Una dirección cambiada la responde el proxy, no la página: la ruta /[slug] es ISR y su
-    // primera visita mandaba la cabecera Location dos veces (permanentRedirect al generar).
-    if (to && request.nextUrl.pathname === `/${slug}`) {
-      return NextResponse.redirect(
-        new URL(`/${to}`, siteUrl(process.env, request.nextUrl.origin)),
-        308,
-      )
-    }
-    if (known !== false) return null
+    return (await res.json()) as Partial<SlugAnswer>
   } catch {
     return null
   }
-  return notFoundRewrite(request, routing)
 }
 
 const notFoundRewrite = (request: NextRequest, routing: HostRouting) =>

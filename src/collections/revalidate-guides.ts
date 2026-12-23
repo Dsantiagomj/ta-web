@@ -7,7 +7,8 @@ import { CHECKLIST_POSTER_TAG, CHECKLISTS_TAG } from '../lib/checklists/cache'
 import { DOFUS_GUIDES_TAG } from '../lib/dofus-guides/cache'
 import { GUIDE_PAGES_TAG } from '../lib/guides/cache'
 import { PAGES_TAG } from '../lib/pages/cache'
-import { REDIRECTS_TAG } from '../lib/redirects/cache'
+import { REDIRECTS_TAG, SLUG_LOOKUP_TAGS } from '../lib/redirects/cache'
+import { dropSlugSnapshot } from '../lib/redirects/slug-snapshot'
 import { SECTION_PAGES_TAG } from '../lib/section-pages/cache'
 import { SITE_COPY_TAG } from '../lib/site-copy/cache'
 import { scheduleCdnPurge } from '../lib/site/cdn-purge'
@@ -25,7 +26,8 @@ import {
 
 /**
  * Caduca una etiqueta de la caché de páginas: la siguiente visita lee lo publicado, sin
- * servir la versión vieja, y la CDN vacía su HTML para pedirla (src/lib/site/cdn-purge.ts).
+ * servir la versión vieja, y la CDN vacía su HTML para pedirla (src/lib/site/cdn-purge.ts). Si
+ * es de la lista de direcciones, tira la copia del proxy (src/lib/redirects/slug-snapshot.ts).
  * Fuera de una petición de Next (la importación, los scripts con payload run, las pruebas) no
  * hay caché que tocar y Next lanza un invariante: se ignora; cualquier otro error sale.
  */
@@ -38,6 +40,7 @@ function expire(tag: string): void {
     }
     throw error
   }
+  if (SLUG_LOOKUP_TAGS.includes(tag)) dropSlugSnapshot()
   scheduleCdnPurge()
 }
 
