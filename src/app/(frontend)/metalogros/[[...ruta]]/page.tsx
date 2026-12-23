@@ -8,6 +8,7 @@ import { ACHIEVEMENT_PAGES_REVALIDATE, ACHIEVEMENT_PAGES_TAG } from '@/lib/achie
 import { metalogrosIndexView } from '@/lib/achievements/metalogros'
 import { METALOGROS_PATH } from '@/lib/achievements/page'
 import { readMetalogrosIndex } from '@/lib/achievements/queries'
+import { warnNearCacheLimit } from '@/lib/site/cache-size'
 import { indexMetadata } from '@/lib/site-copy/metadata'
 
 import { loadIndexTexts, loadSiteSettings } from '../../site-data'
@@ -31,7 +32,15 @@ export async function generateMetadata(): Promise<Metadata> {
 const readIndex = unstable_cache(
   async () => {
     const payload = await getPayload({ config })
-    return metalogrosIndexView(await readMetalogrosIndex(payload))
+    return warnNearCacheLimit(
+      {
+        area: 'metalogros',
+        slug: 'metalogros',
+        label: 'El índice de metalogros',
+        trimIn: 'src/lib/achievements/metalogros.ts',
+      },
+      metalogrosIndexView(await readMetalogrosIndex(payload)),
+    )
   },
   ['metalogros-index'],
   { tags: [ACHIEVEMENT_PAGES_TAG], revalidate: ACHIEVEMENT_PAGES_REVALIDATE },

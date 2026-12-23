@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { CACHE_ENTRY_LIMIT, cacheEntrySize } from '@/lib/checklists/cache-size'
+import { CACHE_ENTRY_LIMIT, cacheEntrySize } from '@/lib/site/cache-size'
 import { compactChecklistData } from '@/lib/checklists/compact'
 import { checklistView, type ChecklistData } from '@/lib/checklists/page'
 import { soulsView, type SoulsReadData } from '@/lib/checklists/souls'
