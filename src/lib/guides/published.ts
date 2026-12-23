@@ -15,12 +15,12 @@ import {
   findNextQuest,
   findPublishedGuideLinks,
   findQuestGiver,
-  type FindGuideOptions,
 } from '@/lib/guides/queries'
 import { cachedDoc, sitePayload } from '@/lib/site/cached-read'
+import type { PreviewOptions } from '@/lib/site/read-access'
 import { readZoneBackground } from '@/lib/zones/read'
 
-export async function readGuide(slug: string, options: FindGuideOptions = {}) {
+export async function readGuide(slug: string, options: PreviewOptions = {}) {
   const payload = await sitePayload()
   const guide = await findGuideBySlug(payload, slug, options)
   if (!guide) return null

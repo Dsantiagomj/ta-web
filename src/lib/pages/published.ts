@@ -1,10 +1,11 @@
 import { cache } from 'react'
 
 import { cachedDoc, sitePayload } from '@/lib/site/cached-read'
+import type { PreviewOptions } from '@/lib/site/read-access'
 
-import { readSitePage, type ReadSitePageOptions } from './queries'
+import { readSitePage } from './queries'
 
-export async function readPage(slug: string, options?: ReadSitePageOptions) {
+export async function readPage(slug: string, options?: PreviewOptions) {
   return readSitePage(await sitePayload(), slug, options)
 }
 

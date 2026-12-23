@@ -5,14 +5,10 @@
 import type { Payload } from 'payload'
 
 import { isGuideSlug } from '@/lib/guides/slug'
-import type { Page, User } from '@/payload-types'
+import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access'
+import type { Page } from '@/payload-types'
 
 import type { SitePageDoc } from './page'
-
-export interface ReadSitePageOptions {
-  /** La vista previa del panel: el último borrador, como lo ve esa cuenta. */
-  preview?: { user: User }
-}
 
 /**
  * La página del slug, también En preparación: /<slug> la necesita para llevar a su página
@@ -22,7 +18,7 @@ export interface ReadSitePageOptions {
 export async function readSitePage(
   payload: Payload,
   slug: string,
-  { preview }: ReadSitePageOptions = {},
+  { preview }: PreviewOptions = {},
 ): Promise<(Page & SitePageDoc) | null> {
   if (!isGuideSlug(slug)) return null
   const { docs } = await payload.find({
@@ -32,8 +28,7 @@ export async function readSitePage(
     depth: 2,
     limit: 1,
     pagination: false,
-    overrideAccess: false,
-    ...(preview ? { draft: true, user: preview.user } : { draft: false }),
+    ...readAccess(preview),
   })
   return (docs[0] as (Page & SitePageDoc) | undefined) ?? null
 }
@@ -48,9 +43,8 @@ export async function readPageNav(
     select: { title: true, slug: true, state: true, legacyHref: true },
     sort: 'title',
     depth: 0,
-    draft: false,
     pagination: false,
-    overrideAccess: false,
+    ...VISITOR,
   })
   return docs
 }
