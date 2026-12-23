@@ -449,6 +449,26 @@ describe('POST /api/cuenta/codigo', () => {
     expect((await exportRequest(m.headers, { code: first, challenge })).status).toBe(200)
   })
 
+  it('dos peticiones a la vez: vale el código del último correo que sale', async () => {
+    const m = await seedMember('code-last-sent')
+    const old = await askCode(m, 'export')
+    const codes: string[] = []
+    let second: Response | undefined
+    setMemberEmailTransport(async (message) => {
+      if (!('code' in message)) return
+      codes.push(message.code)
+      // El primer correo tarda: la segunda petición empieza y termina mientras sale.
+      if (codes.length === 1) second = await codeRequest(m.headers, { action: 'export' })
+    })
+    const response = await codeRequest(m.headers, { action: 'export' })
+    const last = (await response.json()) as { challenge: string }
+    const early = (await second!.json()) as { challenge: string }
+    expect((await codeLeftovers(m.id)).rows).toBe(1)
+    expect((await exportRequest(m.headers, old)).status).toBe(403)
+    expect((await exportRequest(m.headers, { code: codes[1], ...early })).status).toBe(403)
+    expect((await exportRequest(m.headers, { code: codes[0], ...last })).status).toBe(200)
+  })
+
   it('si la cuenta se borra mientras sale el correo no guarda el código y contesta 401', async () => {
     const m = await seedMember('code-deleted-midway')
     setMemberEmailTransport(async () => {
