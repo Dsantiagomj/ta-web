@@ -97,7 +97,7 @@ Overrides live under `overrides:` in `pnpm-workspace.yaml`. pnpm 11 ignores the 
 
 Some versions are younger than our two-week rule (Payload 3.92.1, embedded-postgres 17.11.0-beta.19, minimatch 11.0.1). Security fixes override that rule. The commits say which.
 
-After the change, `pnpm audit` reports 2 advisories (1 moderate, 1 low) and `pnpm audit --prod` reports 1 (low). Both are below.
+After the change, `pnpm audit` reports 2 advisories (1 moderate, 1 low) and `pnpm audit --prod` reports 1 (low). They were accepted then and no longer apply: see below.
 
 ### Dependabot alerts closed on 2026-12-22
 
@@ -105,16 +105,19 @@ After the change, `pnpm audit` reports 2 advisories (1 moderate, 1 low) and `pnp
 
 | Package | Before | After | How |
 |---|---|---|---|
-| `glob` 13.x (via `@sentry/nextjs` > `@sentry/bundler-plugins`, build time) | 13.0.7 | 14.0.9 | `@sentry/nextjs` 11.8.0 to 11.11.0, the first release whose plugins declare glob 14; later ones add more server memory (11.22.0: 4 MB of heap at boot, 11.11.0: 1.5 MB). Closes [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c), and with it GHSA-3g3m-2fjr-6pw4 and GHSA-c6wh-w8c3-cv3g, accepted until then |
+| `glob` 13.x (via `@sentry/nextjs` > `@sentry/bundler-plugins`, build time) | 13.0.7 | 14.0.9 | `@sentry/nextjs` 11.8.0 to 11.11.0, the first release whose plugins declare glob 14; later ones add more server memory (11.22.0: 4 MB of heap at boot, 11.11.0: 1.5 MB). Closes [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c) |
 | `basic-ftp` (via `@lhci/cli` > `proxy-agent` > `get-uri`, dev only) | 5.3.1 | 6.2.6 | `@lhci/cli` 0.16.0 to 0.16.1, which moves to proxy-agent 8. Closes [GHSA-5pm8-86m8-9m6r](https://github.com/advisories/GHSA-5pm8-86m8-9m6r), and GHSA-c475-qrg2-pj4r, accepted until then |
 | `semver` (via Babel, ESLint, `typescript-eslint` and `sharp`) | 6.3.1, 7.8.5 | 6.3.2, 7.8.6 | Lockfile only, inside the declared ranges. Closes [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) |
 
 ### Accepted risks
 
-| Advisory | Severity | Where | Why we accept it |
-|---|---|---|---|
-| [GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4), `deepmerge` prototype poisoning | low | `payload` > `deepmerge` 4.3.1, production | No patched version exists. Payload merges its own config with it, not visitor input. Drop it from this list when Payload or deepmerge ships a fix |
-| [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), `minimatch` globparts DoS | moderate | `minimatch` 3.1.5 via ESLint and its plugins, dev only | The only fix is 11.x, and 11.x no longer exports a callable function. `eslint-plugin-react`, `eslint-plugin-jsx-a11y` and `eslint-plugin-import` call `require('minimatch')(…)`, so a global override breaks those rules at runtime (`m is not a function`). It only runs on our own lint globs. Revisit when ESLint 10 and the plugins move off minimatch 3 |
+None since 2026-12-23: `pnpm audit` reports nothing. The last ones left the list like this:
+
+- `deepmerge` 4.3.1 (via `payload`): GitHub withdrew [GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4) on 2026-11-16.
+- `minimatch` 3.1.5 (via ESLint plugins, dev only): [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) now covers only 7.0.0 to 11.0.0. Never override it to 11.x: `eslint-plugin-react`, `eslint-plugin-jsx-a11y` and `eslint-plugin-import` call `require('minimatch')(…)`, which 11.x no longer allows.
+- `glob` 13 and `basic-ftp` 5: fixed, in the table above.
+
+A new row needs the advisory, its severity, where the package comes from, why we accept it and what lets us drop it.
 
 ### GitHub Actions
 
