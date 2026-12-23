@@ -367,6 +367,12 @@ describe('entrar', () => {
     const me = await getAccount(headers, { auth, db: db(), env: ENV })
     expect(me).toMatchObject({ signedIn: true, board: { unread: 0 } })
     expect(me).not.toHaveProperty('board.live')
+    // A las demás cuentas no les cambia nada.
+    const lin = await headersOf(await board.person('Lin'))
+    expect((await ask(lin)).status).toBe(200)
+    expect(await getAccount(lin, { auth, db: db(), env: ENV })).toMatchObject({
+      board: { live: true },
+    })
   })
 
   it('con una sesión ya cerrada no vale la copia de la cookie', async () => {
