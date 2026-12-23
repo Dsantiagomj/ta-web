@@ -6,7 +6,7 @@ vi.mock('@payload-config', () => ({ default: {} }))
 vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }))
 vi.mock('payload', () => ({ getPayload: vi.fn() }))
 
-import { hydrateDofus } from '@/app/(frontend)/[slug]/dofus-data'
+import { hydrateDofus } from '@/lib/dofus-guides/published'
 
 describe('hydrateDofus: los objetos de las Recompensas', () => {
   const stored = {
