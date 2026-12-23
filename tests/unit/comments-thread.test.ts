@@ -28,13 +28,21 @@ describe('requestThread', () => {
 
   it('sin sesión solo pide el público', async () => {
     const { asked, get } = answers({})
-    expect(await requestThread(7, false, get)).toEqual({ member: false, response: { status: 200 } })
+    expect(await requestThread(7, false, get)).toEqual({
+      member: false,
+      response: { status: 200 },
+      unsure: false,
+    })
     expect(asked).toEqual(['/api/comentarios?guide=7'])
   })
 
   it('con sesión solo pide el suyo', async () => {
     const { asked, get } = answers({})
-    expect(await requestThread(7, true, get)).toEqual({ member: true, response: { status: 200 } })
+    expect(await requestThread(7, true, get)).toEqual({
+      member: true,
+      response: { status: 200 },
+      unsure: false,
+    })
     expect(asked).toEqual(['/api/comentarios/miembro?guide=7'])
   })
 
@@ -43,6 +51,7 @@ describe('requestThread', () => {
     expect(await requestThread(7, true, get, 'c')).toEqual({
       member: false,
       response: { status: 200 },
+      unsure: false,
     })
     expect(asked).toEqual([
       '/api/comentarios/miembro?guide=7&before=c',
@@ -50,9 +59,25 @@ describe('requestThread', () => {
     ])
   })
 
-  it('otro fallo del suyo se dice: el público no sabría quién mira', async () => {
+  // Los comentarios los puede leer cualquiera: que falle lo del miembro no se los quita. `unsure`
+  // dice que no se sabe quién mira, para no invitar a entrar a quien ya entró.
+  it('si falla el suyo, lee el público sin saber quién mira', async () => {
     const { asked, get } = answers({ '/api/comentarios/miembro?guide=7': 500 })
-    expect(await requestThread(7, true, get)).toEqual({ member: true, response: { status: 500 } })
+    expect(await requestThread(7, true, get)).toEqual({
+      member: true,
+      response: { status: 200 },
+      unsure: true,
+    })
+    expect(asked).toEqual(['/api/comentarios/miembro?guide=7', '/api/comentarios?guide=7'])
+  })
+
+  it('en una página siguiente el fallo se dice: el público no se mezcla con el suyo', async () => {
+    const { asked, get } = answers({ '/api/comentarios/miembro?guide=7&before=c': 500 })
+    expect(await requestThread(7, true, get, 'c')).toEqual({
+      member: true,
+      response: { status: 500 },
+      unsure: false,
+    })
     expect(asked).toHaveLength(1)
   })
 
@@ -62,41 +87,46 @@ describe('requestThread', () => {
 
     it('prueba con el del miembro: si responde, lo es', async () => {
       const { asked, get } = answers({})
-      expect(await requestThread(7, null, get)).toEqual({ member: true, response: { status: 200 } })
+      expect(await requestThread(7, null, get)).toEqual({
+        member: true,
+        response: { status: 200 },
+        unsure: false,
+      })
       expect(asked).toEqual([OWN])
     })
 
     it('con un 401 ya se sabe que no', async () => {
       const { asked, get } = answers({ [OWN]: 401 })
       const thread = await requestThread(7, null, get)
-      expect(thread).toEqual({ member: false, response: { status: 200 } })
+      expect(thread).toEqual({ member: false, response: { status: 200 }, unsure: false })
       expect(asked).toEqual([OWN, PUBLIC])
     })
 
-    // La copia pública sale de la CDN aunque la web esté caída.
-    it.each([500, 0])(
-      'si el del miembro falla (%i), lee el público y sigue sin saberse',
-      async (status) => {
-        const { asked, get } = answers({ [OWN]: status })
-        const thread = await requestThread(7, null, get)
-        expect(thread).toEqual({ member: null, response: { status: 200 } })
-        expect(asked).toEqual([OWN, PUBLIC])
-      },
-    )
+    it.each([500, 0])('si el del miembro falla (%i), lee el público', async (status) => {
+      const { asked, get } = answers({ [OWN]: status })
+      expect(await requestThread(7, null, get)).toEqual({
+        member: null,
+        response: { status: 200 },
+        unsure: true,
+      })
+      expect(asked).toEqual([OWN, PUBLIC])
+    })
 
     it('si el del miembro no contesta, lee el público al cumplirse el tope', async () => {
       vi.useFakeTimers()
-      const asked: string[] = []
-      const get = (url: string) => {
-        asked.push(url)
-        return url === OWN ? new Promise<never>(() => {}) : Promise.resolve({ status: 200 })
-      }
-      const thread = requestThread(7, null, get)
+      const get = vi.fn((url: string) =>
+        url === OWN ? new Promise<never>(() => {}) : Promise.resolve({ status: 200 }),
+      )
+      const done = vi.fn()
+      void requestThread(7, null, get).then(done)
       await vi.advanceTimersByTimeAsync(WAIT_MS - 1)
-      expect(asked).toEqual([OWN])
+      expect(done).not.toHaveBeenCalled()
       await vi.advanceTimersByTimeAsync(1)
-      expect(await thread).toEqual({ member: null, response: { status: 200 } })
-      expect(asked).toEqual([OWN, PUBLIC])
+      expect(done).toHaveBeenCalledExactlyOnceWith({
+        member: null,
+        response: { status: 200 },
+        unsure: true,
+      })
     })
   })
 })

@@ -60,6 +60,7 @@ export const commentStrings = {
     own: 'No puedes reportar tu propio comentario.',
     send: 'No se pudo enviar. Prueba otra vez.',
     load: 'No se pudieron cargar los comentarios.',
+    account: 'No pudimos comprobar tu cuenta.',
     empty: 'Escribe algo antes de enviarlo.',
   },
 } as const
