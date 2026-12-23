@@ -40,8 +40,11 @@ import { startPayload } from './payload'
 
 // Los avisos en vivo con sesiones y escrituras de verdad: a quién le llega cada cosa del tablero, a
 // quién no, y cuándo se corta una conexión.
-const captureException = vi.hoisted(() => vi.fn())
-vi.mock('@sentry/nextjs', () => ({ captureException }))
+const { captureException, captureMessage } = vi.hoisted(() => ({
+  captureException: vi.fn(),
+  captureMessage: vi.fn(),
+}))
+vi.mock('@sentry/nextjs', () => ({ captureException, captureMessage }))
 
 const ORIGIN = 'http://localhost:3000'
 const ENV = {
@@ -378,11 +381,16 @@ describe('entrar', () => {
     expect(connectionCount()).toBe(0)
   })
 
-  it('con el servidor lleno, que pruebe luego', async () => {
+  it('con el servidor lleno, que pruebe luego, y se dice en Sentry una vez y no por cada intento', async () => {
     const kiwi = await board.person('Kiwi')
     for (let n = 0; n < MAX_TOTAL; n += 1) openStream({ memberId: `m${n}`, sessionId: `s${n}` })
     const response = await ask(kiwi)
     expect([response.status, response.headers.get('retry-after')]).toEqual([503, '60'])
+    await ask(kiwi)
+    expect(captureMessage).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('lleno'),
+      expect.objectContaining({ level: 'warning' }),
+    )
   })
 
   it('si el navegador se va, no queda nada suyo', async () => {
