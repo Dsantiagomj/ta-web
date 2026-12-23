@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs'
+
 import { NextRequest } from 'next/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -14,8 +16,8 @@ import { proxy } from '@/proxy'
 // Una dirección de primer nivel que no es de ninguna página no puede pasar por la ruta
 // /[slug], que es ISR: Next guarda cada respuesta, también el 404, y los buscadores y los
 // bots se inventan miles de direcciones. El proxy le pregunta a /slug-conocido (en caché y
-// caducada por las mismas etiquetas que las páginas) y manda las desconocidas a /no-existe,
-// un 404 que no se guarda.
+// caducada por las mismas etiquetas que las páginas) y manda las desconocidas a
+// /_not-found, la 404 del sitio (src/app/global-not-found.tsx), sin guardar.
 
 const request = (path: string) => new NextRequest(`http://localhost:3000${path}`)
 const rewriteOf = (response: Response) => response.headers.get('x-middleware-rewrite')
@@ -54,7 +56,6 @@ describe('classifyPath', () => {
       '/icon1-4usi79.png',
       '/apple-icon-4usi79.png',
       '/slug-conocido',
-      '/no-existe',
       '/seis-pies/',
     ]) {
       expect(classifyPath(path, exists), path).toEqual({ kind: 'pass' })
@@ -65,9 +66,9 @@ describe('classifyPath', () => {
     for (const path of [
       '/entrar',
       '/cuenta',
-      '/cuenta/sesiones',
+      '/cuenta/personaje',
       '/premium',
-      '/compacto',
+      '/compacto/seis-pies',
       '/entrar/',
       '/guardadas',
       '/sin-conexion',
@@ -76,6 +77,26 @@ describe('classifyPath', () => {
     ]) {
       expect(classifyPath(path, exists), path).toEqual({ kind: 'pass' })
     }
+  })
+
+  // Una página nueva bajo una ruta propia tiene que apuntarse en classifyPath: sin eso, el proxy
+  // la mandaría a la 404.
+  it('cada página y ruta de src/app pasa o se pregunta, nunca se da por inexistente', () => {
+    const root = 'src/app'
+    const routes = (readdirSync(root, { recursive: true }) as string[])
+      .filter((file) => /(^|\/)(page\.tsx|route\.tsx?)$/.test(file))
+      .map((file) => {
+        const segments = file
+          .split('/')
+          .slice(0, -1)
+          .filter((segment) => !/^\(.*\)$/.test(segment) && !segment.startsWith('[[...'))
+          .map((segment) => (segment === '[n]' ? '1' : segment.replace(/^\[(\.\.\.)?.*\]$/, 'uno')))
+        return `/${segments.join('/')}`
+      })
+    expect(routes).toContain('/cuenta/personaje')
+    expect(routes).toContain('/uno/paso/1')
+    const lost = routes.filter((path) => classifyPath(path, () => false).kind === 'missing')
+    expect(lost).toEqual([])
   })
 
   it('un slug que solo se parece a una ruta de miembros sigue preguntándose', () => {
@@ -138,6 +159,23 @@ describe('classifyPath', () => {
       '/metalogros/x',
       '/guias-dofus/y/z',
       '/sin-conexion/x',
+      // Las rutas propias, más allá de sus páginas: la portada ([[...inicio]]) se quedaba con
+      // ellas y guardaba un 404 por cada dirección inventada.
+      '/premium/x',
+      '/cuenta/x',
+      '/cuenta/personaje/x',
+      '/entrar/x',
+      '/buscar/x',
+      '/guardadas/x',
+      '/planificador/x',
+      '/sistema/x',
+      '/og/x',
+      '/grupo',
+      '/grupo/codigo/x',
+      '/compacto',
+      '/compacto/seis-pies/x',
+      '/vista-previa/seis-pies/x',
+      '/_not-found',
       '/seis-pies/ogx',
       '/seis-pies/og/x',
       '/slug-conocido/x',
@@ -159,11 +197,11 @@ describe('lookupToken', () => {
 })
 
 describe('proxy y las direcciones desconocidas', () => {
-  it('una desconocida se manda a /no-existe', async () => {
+  it('una desconocida se manda a la 404 del sitio', async () => {
     const fetcher = answer(false)
     const response = await proxy(request('/zz-azar-1'))
 
-    expect(rewriteOf(response)).toBe('http://localhost:3000/no-existe')
+    expect(rewriteOf(response)).toBe('http://localhost:3000/_not-found')
     expect(fetcher).toHaveBeenCalledWith(
       'http://127.0.0.1:3000/slug-conocido?slug=zz-azar-1',
       expect.objectContaining({ headers: { 'x-slug-lookup': lookupToken(process.env) } }),
@@ -180,10 +218,10 @@ describe('proxy y las direcciones desconocidas', () => {
     expect(rewriteOf(await proxy(request('/zz-azar-2')))).toBeNull()
   })
 
-  it('lo que no puede ser una página va a /no-existe sin preguntar nada', async () => {
+  it('lo que no puede ser una página va a la 404 sin preguntar nada', async () => {
     const fetcher = answer(true)
     for (const path of ['/zz.php', '/WP-Login', '/a/b/c', '/checklists/zz1']) {
-      expect(rewriteOf(await proxy(request(path))), path).toBe('http://localhost:3000/no-existe')
+      expect(rewriteOf(await proxy(request(path))), path).toBe('http://localhost:3000/_not-found')
     }
     expect(fetcher).not.toHaveBeenCalled()
   })
@@ -196,9 +234,11 @@ describe('proxy y las direcciones desconocidas', () => {
     expect(fetcher).not.toHaveBeenCalled()
   })
 
-  it('la tarjeta de una página que no existe también va a /no-existe', async () => {
+  it('la tarjeta de una página que no existe también va a la 404', async () => {
     answer(false)
-    expect(rewriteOf(await proxy(request('/zz-azar-3/og')))).toBe('http://localhost:3000/no-existe')
+    expect(rewriteOf(await proxy(request('/zz-azar-3/og')))).toBe(
+      'http://localhost:3000/_not-found',
+    )
   })
 
   it('una URL antigua de Squarespace se resuelve antes, sin preguntar', async () => {

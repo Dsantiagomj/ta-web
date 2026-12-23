@@ -105,34 +105,55 @@ export function lookupToken(env: Record<string, string | undefined>): string {
     .slice(0, 32)
 }
 
+/**
+ * A dónde reescribe el proxy una dirección que no es de nadie: la ruta de Next para lo que no
+ * existe, que pinta src/app/global-not-found.tsx con un 404 que no se guarda. Una dirección
+ * cualquiera no vale: se la queda la portada ([[...inicio]]).
+ */
+export const NOT_FOUND_PATH = '/_not-found'
+
 /** Lo que el proxy hace con una dirección (ver classifyPath). */
 export type PathClass = { kind: 'pass' } | { kind: 'lookup'; slug: string } | { kind: 'missing' }
 
-// Las rutas de primer nivel que no son de /[slug]: se las lleva su propia ruta.
-const OWN_ROUTES = new Set([
-  'api',
-  'admin',
-  '_next',
-  'vista-previa',
-  'sistema',
-  'buscar',
-  // Las cuentas de miembros (AUTH-9): sus páginas, con subdirecciones, no son de /[slug].
-  'entrar',
-  'cuenta',
-  'premium',
-  'compacto',
-  // Las guías guardadas (PREM-14).
-  'guardadas',
-  // El planificador de Dofus (PREM-10).
-  'planificador',
+// Las rutas de primer nivel que no son de /[slug], con lo que cuelga de cada una: todo; una página
+// por dirección, sin página propia ('one': /grupo/<código>) o con ella ('optional'); o solo las de
+// la lista. Lo demás no es de ninguna ruta, y si pasara se lo quedaría la portada
+// ([[...inicio]], ISR), que guarda cada respuesta.
+const OWN_ROUTES = new Map<string, 'any' | 'one' | 'optional' | readonly string[]>([
+  ['api', 'any'],
+  ['admin', 'any'],
+  ['_next', 'any'],
+  ['vista-previa', 'optional'],
+  // Las cuentas de miembros (AUTH-9).
+  ['entrar', ['registro', 'restablecer', 'revisa-tu-correo', 'nueva-clave']],
+  ['cuenta', ['personaje', 'suscripcion', 'privacidad', 'bienvenida']],
+  ['compacto', 'one'],
   // La invitación a un grupo de checklist, /grupo/<código> (PREM-7).
-  'grupo',
-  'og',
-  'slug-conocido',
-  'no-existe',
+  ['grupo', 'one'],
+  // Las guías guardadas y /sin-conexion (PREM-14), y el planificador de Dofus (PREM-10).
+  ['guardadas', []],
+  ['sin-conexion', []],
+  ['planificador', []],
+  ['checklists', []],
+  ['metalogros', []],
+  ['guias-dofus', []],
+  ['premium', []],
+  ['buscar', []],
+  ['sistema', []],
+  ['og', []],
+  ['slug-conocido', []],
 ])
-// Los índices y /sin-conexion (PREM-14), páginas ISR sin subdirecciones.
-const INDEXES = new Set(['checklists', 'metalogros', 'guias-dofus', 'sin-conexion'])
+
+/** Si una dirección que empieza por una ruta propia es de una de sus páginas. */
+function isOwnPage(first: string, rest: string[]): boolean {
+  const below = OWN_ROUTES.get(first)
+  if (below === 'any') return true
+  if (rest.length === 0) return below !== 'one'
+  return (
+    rest.length === 1 && (below === 'one' || below === 'optional' || !!below?.includes(rest[0]))
+  )
+}
+
 // Los archivos del sitio que genera Next, fuera de public/.
 const GENERATED_FILE =
   /^\/(robots\.txt|ads\.txt|sitemap\.xml|(?:icon\d*|apple-icon)-[a-z0-9]+\.(?:png|svg|ico))$/
@@ -146,7 +167,7 @@ const GENERATED_FILE =
  * - `lookup`: puede ser una página (/<slug>), su tarjeta (/<slug>/og), un paso de una checklist
  *   (/<slug>/paso/<n>) o sus objetos (/<slug>/objetos): hay que preguntar si el slug existe;
  * - `missing`: no puede ser nada, lo que piden los escáneres (/zz.php, /WP-Login, /a/b/c,
- *   /checklists/x): un 404 sin guardar.
+ *   /checklists/x, /cuenta/x): un 404 sin guardar.
  */
 export function classifyPath(
   pathname: string,
@@ -157,11 +178,8 @@ export function classifyPath(
   if (pathname.endsWith('/')) return { kind: 'pass' }
   const segments = pathname.slice(1).split('/')
   const [first, second, third] = segments
-  if (segments.length === 1 && (OWN_ROUTES.has(first) || INDEXES.has(first))) {
-    return { kind: 'pass' }
-  }
-  if (OWN_ROUTES.has(first) && first !== 'slug-conocido' && first !== 'no-existe') {
-    return { kind: 'pass' }
+  if (OWN_ROUTES.has(first)) {
+    return { kind: isOwnPage(first, segments.slice(1)) ? 'pass' : 'missing' }
   }
   if (isSlugFormat(first) && !RESERVED_SLUGS.includes(first)) {
     const page = segments.length === 1

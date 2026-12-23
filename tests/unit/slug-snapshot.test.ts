@@ -42,7 +42,7 @@ const fetcher = vi.fn(async (url: string, init: RequestInit) =>
 
 const visit = (path: string) => proxy(new NextRequest(`http://localhost:3000${path}`))
 const isMissing = (response: Response) =>
-  response.headers.get('x-middleware-rewrite') === 'http://localhost:3000/no-existe'
+  response.headers.get('x-middleware-rewrite') === 'http://localhost:3000/_not-found'
 const isPage = (response: Response) => response.headers.get('x-middleware-next') === '1'
 
 /** Un guardado del panel: caduca la etiqueta, y Next la aplica cuando acaba la petición. */

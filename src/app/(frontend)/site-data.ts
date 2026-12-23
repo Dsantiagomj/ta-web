@@ -157,7 +157,7 @@ export async function loadLiveSlug(): Promise<LiveSlug> {
 }
 
 // A qué direcciones de primer nivel responde /<slug> algo que no es un 404 (el proxy manda el
-// resto a /no-existe, que no se guarda) y a dónde llevan las cambiadas: caduca con las etiquetas
+// resto a la 404, que no se guarda) y a dónde llevan las cambiadas: caduca con las etiquetas
 // de todas las páginas.
 export const loadSlugLookup = unstable_cache(
   async () => readSlugLookup(await getPayload({ config })),

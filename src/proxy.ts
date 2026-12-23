@@ -8,7 +8,12 @@ import { isBlockedCrawler } from '@/lib/dev-gate/robots'
 import { mediaFileRedirect } from '@/lib/media/file-redirect'
 import { cameThroughEdge, edgeSecretFrom } from '@/lib/members/client-ip'
 import { gonePage } from '@/lib/redirects/gone-page'
-import { classifyPath, lookupToken, type SlugAnswer } from '@/lib/redirects/known-slugs'
+import {
+  classifyPath,
+  lookupToken,
+  NOT_FOUND_PATH,
+  type SlugAnswer,
+} from '@/lib/redirects/known-slugs'
 import { snapshotAnswer } from '@/lib/redirects/slug-snapshot'
 import { lookupLegacyUrl } from '@/lib/redirects/table'
 import { canonicalHostRedirect, requestHost } from '@/lib/site/canonical-host'
@@ -45,9 +50,10 @@ import { MODE_COOKIE, THEME_COOKIE, isFreeTheme, resolveMode } from '@/lib/theme
 //   memoria: una búsqueda por petición, sin base.
 // - Una dirección cambiada (colección redirects) responde 308 a la nueva, con una sola cabecera
 //   Location (ver unknownSlugResponse).
-// - Una dirección que no es de ninguna página ni de ninguna ruta va a /no-existe, un 404 que no
-//   se guarda: /[slug] es ISR y Next guardaría una entrada en disco por cada dirección inventada
-//   (src/lib/redirects/known-slugs.ts, classifyPath).
+// - Una dirección que no es de ninguna página ni de ninguna ruta va a la 404 del sitio
+//   (NOT_FOUND_PATH, src/app/global-not-found.tsx), que no se guarda: /[slug] es ISR y Next
+//   guardaría una entrada en disco por cada dirección inventada (classifyPath, en
+//   src/lib/redirects/known-slugs.ts).
 // - En el entorno dev, que es público pero no se indexa: noindex en cada respuesta.
 // - La Content-Security-Policy que bloquea (src/lib/site/csp.ts) en los documentos: aquí y
 //   no en next.config porque lleva UMAMI_HOST y SENTRY_DSN, que se leen al ejecutar, no al
@@ -193,7 +199,7 @@ async function askSlugRoute(
 }
 
 const notFoundRewrite = (request: NextRequest, routing: HostRouting) =>
-  NextResponse.rewrite(new URL('/no-existe', request.nextUrl), forwarded(request, routing))
+  NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.nextUrl), forwarded(request, routing))
 
 /** Si la dirección es un archivo de public/ (Next los sirve antes que las páginas). */
 function publicFileExists(pathname: string): boolean {
