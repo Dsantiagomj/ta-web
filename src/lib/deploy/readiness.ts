@@ -1,7 +1,7 @@
 // Comprobación de que la app está lista (GET /api/ready): además de responder, llega a la base.
-// Solo para los smoke tests tras un despliegue y para mirarla a mano; nada periódico la llama,
-// para que la base no reciba consultas sin motivo (los monitores usan /api/health). Pública: no
-// lleva autenticación, así que nunca devuelve secretos, mensajes de error ni trazas.
+// Para los smoke tests tras un despliegue, para mirarla a mano y para el monitor de la base de
+// producción, que nunca duerme. En dev nada periódico la llama: mantendría despierta su base.
+// Pública: no lleva autenticación, así que nunca devuelve secretos, mensajes de error ni trazas.
 
 export const READY_TIMEOUT_MS = 2000
 
