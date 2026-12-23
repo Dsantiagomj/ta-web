@@ -49,9 +49,10 @@ export interface ChecklistStep {
   done: boolean
   /**
    * La página solo lleva los pasos que ya se abrieron (step-loader.ts): el resto está en la lista,
-   * con sus misiones por llegar.
+   * con sus misiones por llegar. `stale`: la checklist cambió con la página abierta; pedirlo otra
+   * vez no sirve, hay que recargarla.
    */
-  load: 'ready' | 'loading' | 'error'
+  load: 'ready' | 'loading' | 'error' | 'stale'
   quests: ChecklistQuest[]
 }
 
@@ -90,6 +91,11 @@ function readQuest(row: HTMLElement): ChecklistQuest {
   }
 }
 
+function loadOf(row: HTMLElement): ChecklistStep['load'] {
+  const load = row.dataset.ckLoad
+  return load === 'error' || load === 'stale' ? load : 'loading'
+}
+
 /** Los pasos salen de la lista, que los lleva todos; las misiones, de cada paso que ya llegó. */
 export function readChecklist(root: ParentNode): ChecklistStep[] {
   const articles = new Map(
@@ -105,7 +111,7 @@ export function readChecklist(root: ParentNode): ChecklistStep[] {
       label: text(row.querySelector('.ck-row__t')),
       zone: text(row.querySelector('.ck-row__z')),
       done: row.hasAttribute('data-done'),
-      load: article ? 'ready' : row.dataset.ckLoad === 'error' ? 'error' : 'loading',
+      load: article ? 'ready' : loadOf(row),
       quests: [...(article?.querySelectorAll<HTMLElement>('.ck-q[data-q]') ?? [])].map(readQuest),
     }
   })
@@ -121,6 +127,12 @@ export function requestStep(root: Document, n: number) {
   if (root.querySelector(`.ck-step[data-step="${n}"]`)) return
   root.dispatchEvent(new CustomEvent(STEP_REQUEST, { detail: n }))
   row.dataset.ckLoad ??= 'error'
+}
+
+/** Recarga la página en el paso n, como su «Reintentar»: la nueva lo abre (checklist-ui.ts). */
+export function reloadAt(n: number) {
+  history.replaceState(null, '', `#paso-${n}`)
+  location.reload()
 }
 
 /** El porcentaje de la checklist que pintó la isla en su barra, de 0 a 100. */

@@ -37,7 +37,8 @@ export const checklistTotalsUrl = ({
 
 /**
  * El evento con el que otra isla (la ventana «Encima del juego») pide un paso sin abrirlo:
- * `detail` es su número. Mientras llega, su fila lleva `data-ck-load`: `loading` o `error`.
+ * `detail` es su número. Mientras no está, su fila lleva `data-ck-load`: `loading`, `error` o, si la
+ * checklist cambió con la página abierta y hay que recargarla, `stale`.
  */
 export const STEP_REQUEST = 'ta:checklist-step'
 
