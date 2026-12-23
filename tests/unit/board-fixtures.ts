@@ -1,4 +1,4 @@
-import type { BoardPost } from '@/components/board/types'
+import type { BoardPost, Conversation, ThreadMessage } from '@/components/board/types'
 
 /** Un anuncio como lo da /api/tablero, para las pruebas de las islas. */
 export const boardPost = (over: Partial<BoardPost> = {}): BoardPost => ({
@@ -40,5 +40,26 @@ export const boardPost = (over: Partial<BoardPost> = {}): BoardPost => ({
   unread: false,
   replied: false,
   reported: false,
+  ...over,
+})
+
+/** Un mensaje de Bruma, salvo que se diga otra cosa. */
+export const boardMessage = (over: Partial<ThreadMessage> = {}): ThreadMessage => ({
+  id: 'm1',
+  author: { id: 'bruma', name: 'Bruma', breed: 'Sadida', head: null, level: 198 },
+  body: 'Yo puedo hoy desde las 22 h.',
+  createdAt: '2026-12-23T11:00:00.000Z',
+  mine: false,
+  reported: false,
+  ...over,
+})
+
+export const boardConversation = (over: Partial<Conversation> = {}): Conversation => ({
+  messages: [boardMessage()],
+  before: null,
+  joined: [],
+  left: [],
+  removed: false,
+  lastReadAt: '2026-12-23T12:00:00.000Z',
   ...over,
 })

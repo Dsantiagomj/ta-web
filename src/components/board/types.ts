@@ -62,3 +62,58 @@ export type PlaceSummary = {
 }
 
 export type BoardSummary = { server: string | null; places: Record<string, PlaceSummary> }
+
+export type ThreadMessage = {
+  id: string
+  author: BoardPerson
+  body: string
+  createdAt: string
+  mine: boolean
+  reported: boolean
+}
+
+export type Conversation = {
+  /** Del más viejo al más nuevo. */
+  messages: ThreadMessage[]
+  /** El cursor de los anteriores, o `null` si no hay más. */
+  before: string | null
+  joined: { person: BoardPerson; at: string }[]
+  /** Cuándo salió alguien del grupo, sin decir quién. */
+  left: string[]
+  /** El autor quitó del grupo a quien mira. */
+  removed: boolean
+  lastReadAt: string
+}
+
+/** Un anuncio abierto; la conversación solo llega a su gente. */
+export type PostDetail = { post: BoardPost; conversation: Conversation | null }
+
+/** Lo que contesta una escritura: si no se pudo releer, solo el `id`. */
+export type WriteAnswer = {
+  id: string
+  post?: string | BoardPost
+  conversation?: Conversation | null
+}
+
+/** Un personaje de quien mira que puede escribir en el tablero: tiene clase. */
+export type BoardCharacter = {
+  id: string
+  name: string
+  head: string | null
+  breed: string
+  server: string | null
+  level: number | null
+  isDefault: boolean
+  /** Sin Premium, solo el primero se puede cambiar: a los demás no se les pone servidor. */
+  readOnly: boolean
+}
+
+/** Lo que se supo de un personaje al escribir: no hace falta volver a pedirlo. */
+export type Learned = { level?: number; server?: string }
+
+/** Quien mira el tablero. */
+export type BoardMember = {
+  premium: boolean
+  characters: BoardCharacter[]
+  learn: (profileId: string, learned: Learned) => void
+}
