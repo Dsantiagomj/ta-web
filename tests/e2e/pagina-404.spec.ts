@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test'
 
 import { expectFilledButton } from './filled-button'
 import { formatDefects, lintLayout } from './layout-lint'
+import { seedChecklists } from './seed/checklists.ts'
 import { seedGuide } from './seed/guides.ts'
 
 // La 404 (SA-18; DESIGN.md, Layout: Error pages): quien llega por un enlace roto puede buscar lo
@@ -104,6 +105,8 @@ test('«Buscar» es el botón principal y no trae más JavaScript que una guía'
 
 test('con la búsqueda de la cabecera abierta, ningún id se repite', async ({ page }) => {
   await page.goto(PATH)
+  // El atajo lo escucha la isla de la cabecera, que avisa cuando está.
+  await expect(page.locator('[data-site-header][data-ready]')).toBeVisible()
   await page.keyboard.press('ControlOrMeta+k')
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Ir a' })).toBeVisible()
   const ids = await page.locator('[id]').evaluateAll((all) => all.map((el) => el.id))
@@ -123,3 +126,23 @@ for (const mode of ['dark', 'light'] as const) {
     }
   })
 }
+
+// Next contesta casi vacío cuando una página lanza su 404 o un error, y el navegador pinta el resto:
+// los scripts que pinta así no corren solos.
+test('la 404 que lanza una página respeta el modo y el tema de quien la ve', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.addCookies([
+    { name: 'ta-mode', value: 'light', url: baseURL! },
+    { name: 'ta-theme', value: 'arcano', url: baseURL! },
+  ])
+  expect((await page.goto(`/${seedChecklists.nebuloso.slug}/paso/999`))?.status()).toBe(404)
+  const html = page.locator('html')
+  await expect(html).toHaveAttribute('data-js', '')
+  await expect(html).toHaveAttribute('data-mode', 'light')
+  await expect(html).toHaveAttribute('data-theme', 'arcano')
+  // El interruptor de la cabecera también lo sabe.
+  await expect(page.locator('[data-theme-picker]')).toHaveAttribute('data-current-mode', 'light')
+})

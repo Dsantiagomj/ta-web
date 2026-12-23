@@ -75,7 +75,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: modeScript }} />
+        <script data-mode-script="" dangerouslySetInnerHTML={{ __html: modeScript }} />
         {analytics && <script dangerouslySetInnerHTML={{ __html: umamiScript(analytics) }} />}
         {adNetworks.length > 0 && (
           <script
