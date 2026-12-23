@@ -135,7 +135,6 @@ const SNAPSHOT = {
   access: { read: 'isPanelUserField', update: 'isAdminField' },
 }
 const CLEARED_ON_DUPLICATE = { ...SNAPSHOT, hooks: { beforeDuplicate: ['clearOnDuplicate'] } }
-const KEPT_ON_DUPLICATE = { ...SNAPSHOT, hooks: {} }
 
 interface Pinned {
   collection: CollectionConfig
@@ -198,7 +197,7 @@ const PINNED: Record<string, Pinned> = {
       beforeDelete: ['refuseReferencedDelete(achievement-pages)'],
       afterDelete: ['revalidateDeleted(achievement-pages)'],
     },
-    importSnapshot: KEPT_ON_DUPLICATE,
+    importSnapshot: CLEARED_ON_DUPLICATE,
     contentDate: true,
   },
   'dofus-guides': {
@@ -233,7 +232,7 @@ const PINNED: Record<string, Pinned> = {
       afterChange: ['revalidate(checklists)', 'applySlugMove(checklists)'],
       afterDelete: ['revalidateDeleted(checklists)'],
     },
-    importSnapshot: KEPT_ON_DUPLICATE,
+    importSnapshot: CLEARED_ON_DUPLICATE,
     // Una copia compartiría el progreso con la original: no se duplica.
     extra: { defaultSort: 'order', disableDuplicate: true },
     endpoints: ['/poster-progress'],

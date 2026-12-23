@@ -21,6 +21,7 @@ import {
   isPanelUser,
   readPublishedOrAll,
   importMarkerAccess,
+  clearOnDuplicate,
 } from './editorial-access'
 import { keepSavedValue, LOCKED_ONCE_SAVED_FIELD, rememberRowsWithoutId } from './locked-once-saved'
 import { validateOptionalUrl } from './Media'
@@ -1040,10 +1041,12 @@ export const Checklists: CollectionConfig = {
     },
     {
       // Lo último que escribió la importación en cada campo: al repetirla, un campo que ya no
-      // coincide lo cambió Torre y no se toca, como en las guías de Dofus.
+      // coincide lo cambió Torre y no se toca, como en las guías de Dofus. Una checklist no se
+      // duplica; si algún día se pudiera, su copia tampoco llevaría la marca.
       name: 'importSnapshot',
       type: 'json',
       access: importMarkerAccess,
+      hooks: { beforeDuplicate: [clearOnDuplicate] },
       admin: { hidden: true },
     },
     // «Actualizado el»: cuándo publicó Torre un cambio del contenido (D-03).
