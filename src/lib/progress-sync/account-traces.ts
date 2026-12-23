@@ -5,30 +5,25 @@
 // corta, y si ese código no carga llaman a esto, que va con el botón. Si la sesión caduca sola,
 // nadie eligió salir y aquí no se llega; pulsar «Cerrar sesión» con ella caducada sí es elegirlo
 // (AGENTS.md, Members and progress).
-import { RESUME_KEY } from '@/lib/resume/record'
-
-/** `ta-encima:tamano`, `ta-encima:<slug>` y `ta-encima-agrandada`. */
-const OVERLAY_PREFIX = 'ta-encima'
-/** La clave de src/components/members/entrar/pending-email.ts, en `sessionStorage`. */
-const PENDING_EMAIL_KEY = 'ta-web:entrar-correo'
-/** Los borradores, la vuelta al paso y el último aviso de src/components/board/. */
-const BOARD_PREFIX = 'ta-web:tablero-'
+import {
+  BOARD_PREFIX,
+  OVERLAY_PREFIX,
+  PENDING_EMAIL_KEY,
+  RESUME_KEY,
+} from '@/lib/browser-storage/keys'
+import { localStore, removeKey, sessionStore, storedKeys } from '@/lib/browser-storage/storage'
 
 /** Borra los rastros de la cuenta. Nunca lanza: con el almacenamiento bloqueado se sale igual. */
 export async function forgetAccountTraces(): Promise<void> {
-  try {
-    const storage = window.localStorage
-    for (const key of Object.keys(storage)) {
-      if (key === RESUME_KEY || key.startsWith(OVERLAY_PREFIX) || key.startsWith(BOARD_PREFIX)) {
-        storage.removeItem(key)
-      }
+  const storage = localStore()
+  for (const key of storedKeys(storage)) {
+    if (key === RESUME_KEY || key.startsWith(OVERLAY_PREFIX) || key.startsWith(BOARD_PREFIX)) {
+      removeKey(storage, key)
     }
-    const session = window.sessionStorage
-    for (const key of Object.keys(session)) {
-      if (key === PENDING_EMAIL_KEY || key.startsWith(BOARD_PREFIX)) session.removeItem(key)
-    }
-  } catch {
-    // Sin acceso al almacenamiento no hay nada que borrar.
+  }
+  const session = sessionStore()
+  for (const key of storedKeys(session)) {
+    if (key === PENDING_EMAIL_KEY || key.startsWith(BOARD_PREFIX)) removeKey(session, key)
   }
   await import('@/lib/offline/start').then((m) => m.forgetThisDevice()).catch(() => {})
 }

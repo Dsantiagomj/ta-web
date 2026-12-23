@@ -4,6 +4,7 @@
 // navegador, atar el nuevo y volver a sincronizar. Si lo pendiente no sale (sin red) o el nuevo
 // no se puede traer, no cambia nada y el que estaba sigue sincronizando. Lo carga con import()
 // quien ofrece el selector, solo al elegir, así que no viaja a ninguna página.
+import { localStore } from '@/lib/browser-storage/storage'
 import {
   readCharacters,
   writeCharacters,
@@ -38,12 +39,8 @@ export interface SwitchDeps {
 }
 
 export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promise<SwitchOutcome> {
-  let storage: SyncStorage
-  try {
-    storage = deps.storage ?? window.localStorage
-  } catch {
-    return 'busy'
-  }
+  const storage = deps.storage ?? localStore()
+  if (!storage) return 'busy'
   const fetcher = deps.fetch ?? ((input, init) => window.fetch(input, init))
   const win = deps.win ?? window
 

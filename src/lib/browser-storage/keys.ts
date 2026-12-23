@@ -40,5 +40,12 @@ export const overlayStepKey = (slug: string) => `${OVERLAY_PREFIX}:${slug}`
 /** Hasta v1.24.0, la ventana se cerró agrandada (shot-window.ts). */
 export const OVERLAY_GROWN_KEY = `${OVERLAY_PREFIX}-agrandada`
 
+/** El tablero de anuncios: todas sus claves empiezan así, y se borran juntas al cerrar sesión. */
+export const BOARD_PREFIX = 'ta-web:tablero-'
+/** Lo escrito a medias y la vuelta al paso, en `sessionStorage`; el último aviso, en el navegador. */
+export const BOARD_DRAFTS_KEY = `${BOARD_PREFIX}borradores`
+export const BOARD_WAY_BACK_KEY = `${BOARD_PREFIX}vuelta`
+export const BOARD_SEEN_KEY = `${BOARD_PREFIX}aviso`
+
 /** Los pliegues del menú del panel. */
 export const PANEL_FOLDS_KEY = 'ta-panel-nav-folds'

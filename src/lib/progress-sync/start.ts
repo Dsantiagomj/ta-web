@@ -10,6 +10,7 @@
 // `show` pinta el diálogo en el árbol de React de quien llama (`AccountButton`).
 import type { ReactNode } from 'react'
 
+import { localStore } from '@/lib/browser-storage/storage'
 import { charactersOf, writeCharacters } from '@/lib/checklists/progress/character'
 import { PROGRESS_KEY } from '@/lib/checklists/progress/store'
 import { pushPlanners } from '@/lib/planner/client/sync'
@@ -89,24 +90,15 @@ export async function startProgressSync(
 ): Promise<Sync | undefined> {
   if (active || starting) {
     // La cuenta cambió (otro personaje creado en /cuenta): la lista de las islas se pone al día.
-    if (active) {
-      try {
-        noteCharacters(window.localStorage, me, readState(window.localStorage).profile)
-      } catch {
-        // Sin localStorage no hay sincronizador en marcha; no se llega aquí.
-      }
-    }
+    const storage = active && localStore()
+    if (storage) noteCharacters(storage, me, readState(storage).profile)
     return active
   }
   starting = true
   try {
-    let storage: Storage
-    try {
-      storage = window.localStorage
-    } catch {
-      // Sin localStorage no hay progreso en el navegador que sincronizar.
-      return undefined
-    }
+    const storage = localStore()
+    // Sin localStorage no hay progreso en el navegador que sincronizar.
+    if (!storage) return undefined
     const profile = defaultProfile(me)
     const bound = readState(storage).profile
     sendPlanners(storage, me)

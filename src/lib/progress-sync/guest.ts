@@ -2,11 +2,20 @@
 // se ofrece una vez por cuenta: si ya se contestó en otro aparato, lo que hubiera aquí no se sube
 // ni se ofrece solo. Se aparta en `ta-web:progress-guest`, el personaje se trae limpio y, al
 // cerrar sesión (signout.ts), lo apartado vuelve a ser el progreso del navegador.
+import { GUEST_KEY, PROGRESS_KEY } from '@/lib/browser-storage/keys'
+import {
+  readKey,
+  readText,
+  removeKey,
+  writeKey,
+  writeText,
+  type StoredKey,
+} from '@/lib/browser-storage/storage'
 import { mergeProgress } from '@/lib/checklists/progress/merge'
 import {
-  PROGRESS_KEY,
   emptyProgress,
   parseProgress,
+  progressFormat,
   readProgress,
   writeProgress,
   type Progress,
@@ -15,7 +24,8 @@ import {
 import { toEntries } from './entries'
 import type { SyncStorage } from './queue'
 
-export const GUEST_KEY = 'ta-web:progress-guest'
+export { GUEST_KEY }
+const guestKey: StoredKey<Progress> = { name: GUEST_KEY, ...progressFormat }
 
 /**
  * Aparta el progreso del navegador y lo deja vacío (con lo migrado, para no volver a pasar lo
@@ -25,49 +35,29 @@ export const GUEST_KEY = 'ta-web:progress-guest'
 export function stashGuest(storage: SyncStorage): boolean {
   const local = readProgress(storage)
   if (toEntries(local).length === 0) return true
-  let before: string | null
-  try {
-    before = storage.getItem(GUEST_KEY)
-  } catch {
-    return false
-  }
+  const before = readText(storage, GUEST_KEY)
+  if (before === undefined) return false
   const stash = before === null ? local : mergeProgress(parseProgress(before), local)
-  try {
-    storage.setItem(GUEST_KEY, JSON.stringify(stash))
-  } catch {
-    return false
-  }
+  if (writeKey(storage, guestKey, stash) !== 'ok') return false
   if (writeProgress(storage, { ...emptyProgress(), migrated: local.migrated })) return true
-  // Sin el progreso vacío, lo apartado seguiría también en el navegador: se deshace.
-  try {
-    if (before === null) storage.removeItem(GUEST_KEY)
-    else storage.setItem(GUEST_KEY, before)
-  } catch {
-    // Lo apartado es una copia: el progreso del navegador sigue intacto.
-  }
+  // Sin el progreso vacío, lo apartado seguiría también en el navegador: se deshace. Si tampoco se
+  // puede, es una copia: el progreso del navegador sigue intacto.
+  if (before === null) removeKey(storage, GUEST_KEY)
+  else writeText(storage, GUEST_KEY, before)
   return false
 }
 
 /** Devuelve lo apartado al progreso del navegador. Solo tras borrar lo de la cuenta. */
 export function restoreGuest(storage: SyncStorage): void {
-  try {
-    const stash = storage.getItem(GUEST_KEY)
-    if (stash === null) return
-    storage.setItem(PROGRESS_KEY, stash)
-    storage.removeItem(GUEST_KEY)
-  } catch {
-    // Sin localStorage no hay nada que devolver; lo apartado se queda donde está.
-  }
+  const stash = readText(storage, GUEST_KEY)
+  // Si no cabe donde el progreso, lo apartado se queda donde está.
+  if (stash && writeText(storage, PROGRESS_KEY, stash) === 'ok') removeKey(storage, GUEST_KEY)
 }
 
 /** Lo apartado, o `null` sin nada que importar (UX-02: /cuenta/personaje lo ofrece). */
 export function readGuest(storage: SyncStorage): Progress | null {
-  try {
-    const stash = parseProgress(storage.getItem(GUEST_KEY))
-    return toEntries(stash).length > 0 ? stash : null
-  } catch {
-    return null
-  }
+  const stash = readKey(storage, guestKey)
+  return toEntries(stash).length > 0 ? stash : null
 }
 
 /**
@@ -79,10 +69,6 @@ export function settleGuest(storage: SyncStorage, intoLocal: boolean): void {
   const stash = readGuest(storage)
   // Primero se olvida: con el almacenamiento lleno, lo apartado deja el sitio que necesita la
   // mezcla. Si aun así no cabe, ya está en la cuenta y llega con la próxima traída completa.
-  try {
-    storage.removeItem(GUEST_KEY)
-  } catch {
-    // Sin localStorage no queda nada apartado que olvidar.
-  }
+  removeKey(storage, GUEST_KEY)
   if (stash && intoLocal) writeProgress(storage, mergeProgress(readProgress(storage), stash))
 }

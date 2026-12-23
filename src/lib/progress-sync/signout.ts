@@ -4,9 +4,17 @@
 // guardado en tu cuenta»). `AccountButton` lo llama con `import()` al pulsar «Cerrar sesión» y,
 // con su respuesta, hace la petición de salir y vuelve a cargar la página: enviar, borrar, salir,
 // recargar, en ese orden. Un envío que falla no borra nada.
-import { CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
-import { RECENT_CHARACTERS_KEY } from '@/lib/checklists/progress/character-list'
-import { PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
+import {
+  CHARACTER_KEY,
+  LOCK_KEY,
+  PROGRESS_KEY,
+  QUEUE_KEY,
+  RECENT_CHARACTERS_KEY,
+  STATE_KEY,
+} from '@/lib/browser-storage/keys'
+import { localStore, removeKey } from '@/lib/browser-storage/storage'
+import { readCharacters } from '@/lib/checklists/progress/character'
+import { readProgress } from '@/lib/checklists/progress/store'
 import { plannerKey } from '@/lib/planner/client/state'
 import { isAllSent, pushPlanners } from '@/lib/planner/client/sync'
 import { getMe } from '@/lib/site/me'
@@ -15,15 +23,7 @@ import { forgetAccountTraces } from './account-traces'
 import { toEntries, type SyncEntry } from './entries'
 import { restoreGuest } from './guest'
 import { startImport } from './imports'
-import {
-  LOCK_KEY,
-  QUEUE_KEY,
-  STATE_KEY,
-  enqueue,
-  readState,
-  writeState,
-  type SyncStorage,
-} from './queue'
+import { enqueue, readState, writeState, type SyncStorage } from './queue'
 import { activeSync } from './start'
 import { createPageSync, sendAll, type Sync } from './sync'
 import type { FetchLike } from './transport'
@@ -62,15 +62,9 @@ export async function beforeSignOut(deps: SignOutDeps = {}): Promise<boolean | '
 }
 
 async function sendAndClear(deps: SignOutDeps): Promise<boolean | 'cancelled'> {
-  let storage = deps.storage
-  if (!storage) {
-    try {
-      storage = window.localStorage
-    } catch {
-      // Sin localStorage no hay progreso en el navegador que enviar ni borrar.
-      return true
-    }
-  }
+  const storage = deps.storage ?? localStore()
+  // Sin localStorage no hay progreso en el navegador que enviar ni borrar.
+  if (!storage) return true
   // Primero lo del planificador: si no se puede enviar, el progreso sigue también en su sitio.
   // Sus personajes se miran antes de borrar la lista del navegador.
   const ids = [...charactersHere(storage), ...(await charactersOfSession())]
@@ -159,13 +153,7 @@ function clear(storage: SyncStorage, sync: Sync): true {
 }
 
 function removeKeys(storage: SyncStorage, keys: readonly string[]): void {
-  for (const key of keys) {
-    try {
-      storage.removeItem(key)
-    } catch {
-      // Sin acceso a localStorage no hay nada que borrar.
-    }
-  }
+  for (const key of keys) removeKey(storage, key)
 }
 
 function removeCleared(storage: SyncStorage): void {
@@ -182,15 +170,9 @@ function removeCleared(storage: SyncStorage): void {
 export async function clearLocalProgress(
   deps: { storage?: SyncStorage; sync?: Sync } = {},
 ): Promise<void> {
-  let storage = deps.storage
-  if (!storage) {
-    try {
-      storage = window.localStorage
-    } catch {
-      // Sin acceso a localStorage no hay progreso guardado que borrar.
-      return
-    }
-  }
+  const storage = deps.storage ?? localStore()
+  // Sin acceso a localStorage no hay progreso guardado que borrar.
+  if (!storage) return
   // Parada la sincronización activa, nada vuelve a apuntar en la cola lo que se borra.
   ;(deps.sync ?? activeSync())?.stop()
   // Se leen antes de borrar `ta-web:character`, que dice cuáles son.

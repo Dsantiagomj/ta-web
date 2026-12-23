@@ -13,6 +13,14 @@
 //   un préstamo con caducidad en localStorage (el que ven todas las pestañas).
 // - Traer lo del servidor: todo al arrancar, lo nuevo al volver a la pestaña, y se mezcla con
 //   `mergeProgress`, nunca a mano.
+import { LOCK_KEY } from '@/lib/browser-storage/keys'
+import {
+  jsonText,
+  readText,
+  removeKey,
+  writeKey,
+  type StoredKey,
+} from '@/lib/browser-storage/storage'
 import { mergeProgress } from '@/lib/checklists/progress/merge'
 import {
   PROGRESS_KEY,
@@ -24,7 +32,6 @@ import {
 
 import { changedEntries, chunkEntries, fromEntries, toEntries, type SyncEntry } from './entries'
 import {
-  LOCK_KEY,
   dequeue,
   enqueue,
   latest,
@@ -42,6 +49,17 @@ const LOCK_NAME = 'ta-web:progress-sync'
 const MAX_BACKOFF_MS = 60_000
 /** La hora de un envío que la pestaña se queda esperando al cerrar sesión. */
 const WAIT_LOCK_MS = 8_000
+
+/** El préstamo de reserva: qué pestaña envía y hasta cuándo. */
+interface Lease {
+  id?: string
+  until?: number
+}
+const leaseKey: StoredKey<Lease | null> = {
+  name: LOCK_KEY,
+  parse: jsonText((raw) => raw as Lease | null),
+  text: JSON.stringify,
+}
 
 export type FlushResult =
   /** La cola quedó vacía. */
@@ -133,13 +151,8 @@ export function captureUnsent(storage: SyncStorage): SyncEntry[] {
 }
 
 /** El progreso tal como está guardado, para saber si cambió; `undefined` si no se puede leer. */
-export function progressText(storage: SyncStorage): string | null | undefined {
-  try {
-    return storage.getItem(PROGRESS_KEY)
-  } catch {
-    return undefined
-  }
-}
+export const progressText = (storage: SyncStorage): string | null | undefined =>
+  readText(storage, PROGRESS_KEY)
 
 /** Intentos de enviarlo todo: si mientras se envía se marca algo más, se envía también. */
 const SEND_ROUNDS = 3
@@ -222,20 +235,14 @@ export function createSync(deps: SyncDeps): Sync {
       )
     }
     const take = () => {
-      try {
-        const lease = JSON.parse(storage.getItem(LOCK_KEY) ?? 'null') as {
-          id?: string
-          until?: number
-        } | null
-        if (lease && lease.id !== tabId && (lease.until ?? 0) > now()) return false
-        storage.setItem(LOCK_KEY, JSON.stringify({ id: tabId, until: now() + LEASE_MS }))
-        return (
-          (JSON.parse(storage.getItem(LOCK_KEY) ?? 'null') as { id?: string } | null)?.id === tabId
-        )
-      } catch {
-        // Sin localStorage no hay otra pestaña que ver: se envía.
-        return true
-      }
+      // Sin localStorage, o con algo roto en la clave, no hay otra pestaña que ver: se envía.
+      const saved = readText(storage, LOCK_KEY)
+      if (saved === undefined) return true
+      const lease = leaseKey.parse(saved)
+      if (lease && lease.id !== tabId && (lease.until ?? 0) > now()) return false
+      const mine: Lease = { id: tabId, until: now() + LEASE_MS }
+      if (writeKey(storage, leaseKey, mine) !== 'ok') return true
+      return leaseKey.parse(readText(storage, LOCK_KEY) ?? null)?.id === tabId
     }
     const give = Date.now() + WAIT_LOCK_MS
     while (!take()) {
@@ -245,11 +252,7 @@ export function createSync(deps: SyncDeps): Sync {
     try {
       return { value: await run() }
     } finally {
-      try {
-        storage.removeItem(LOCK_KEY)
-      } catch {
-        // Nada que soltar.
-      }
+      removeKey(storage, LOCK_KEY)
     }
   }
 
