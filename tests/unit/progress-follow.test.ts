@@ -1,0 +1,211 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import {
+  followProgress,
+  onProgressChange,
+  type ProgressView,
+} from '@/lib/checklists/progress/follow'
+import { setSoul, setSoulCount } from '@/lib/checklists/progress/souls'
+import {
+  commitProgress,
+  emptyProgress,
+  PROGRESS_KEY,
+  readProgress,
+  updateProgress,
+  type Progress,
+} from '@/lib/checklists/progress/store'
+
+// SA-44. Un solo almacén del progreso: quien escribe parte de lo guardado en ese momento y quien
+// mira se entera una vez de cada cambio, venga de esta página, de otra pestaña o de volver atrás.
+
+const soul =
+  (id: number, at = 1) =>
+  (p: Progress) =>
+    setSoul(p, id, true, at)
+const souls = () => Object.keys(readProgress(localStorage).souls).sort()
+/** Lo que hace otra pestaña: escribe, y el navegador avisa a esta con `storage`. */
+const otherTab = (change: (p: Progress) => Progress, tell = true) => {
+  localStorage.setItem(PROGRESS_KEY, JSON.stringify(change(readProgress(localStorage))))
+  if (tell) window.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
+}
+let views: ProgressView[]
+const follow = (
+  onChange = vi.fn(),
+  options = {},
+  storage: Parameters<typeof followProgress>[0] = localStorage,
+) => {
+  const view = followProgress(storage, onChange, options)
+  views.push(view)
+  return { view, onChange }
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  views = []
+})
+afterEach(() => views.forEach((view) => view.stop()))
+
+describe('escribir', () => {
+  it('parte de lo guardado, no de lo que la vista tenía: dos pestañas a la vez no se pisan', () => {
+    const { view } = follow()
+    // La otra pestaña escribe y el aviso aún no llega (o se perdió: la página estaba dormida).
+    otherTab(soul(62), false)
+    expect(view.update(soul(63))).toBe(true)
+    expect(souls()).toEqual(['62', '63'])
+    expect(Object.keys(view.progress.souls).sort()).toEqual(['62', '63'])
+  })
+
+  it('no devuelve lo que se quitó del navegador: apartarlo al entrar, cerrar sesión (9262c3a9)', () => {
+    updateProgress(localStorage, soul(62))
+    const { view } = follow()
+    localStorage.removeItem(PROGRESS_KEY)
+    view.update(soul(63))
+    expect(souls()).toEqual(['63'])
+  })
+
+  it('si otra isla escribe al enterarse, la que escribió se entera y no se lo pisa después', () => {
+    const { view, onChange } = follow()
+    const other = followProgress(localStorage, () => other.update(soul(64)))
+    views.push(other)
+    view.update(soul(62))
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(Object.keys(view.progress.souls).sort()).toEqual(['62', '64'])
+    view.update(soul(63))
+    expect(souls()).toEqual(['62', '63', '64'])
+  })
+
+  it('la cantidad de un alma pasa por el mismo sitio', () => {
+    const { view } = follow()
+    view.update((p) => setSoulCount(p, 62, 3, 5))
+    expect(readProgress(localStorage)).toMatchObject({ souls: { 62: 5 }, soulCounts: { 62: 3 } })
+  })
+
+  it('sin cambios no escribe ni avisa', () => {
+    const { view, onChange } = follow()
+    const other = follow()
+    expect(view.update((p) => p)).toBe(true)
+    expect(localStorage.getItem(PROGRESS_KEY)).toBeNull()
+    expect(onChange).not.toHaveBeenCalled()
+    expect(other.onChange).not.toHaveBeenCalled()
+  })
+})
+
+describe('enterarse', () => {
+  it('las demás vistas de la página, una vez y con lo nuevo; quien escribe, no', () => {
+    const writer = follow()
+    const reader = follow()
+    writer.view.update(soul(62))
+    expect(writer.onChange).not.toHaveBeenCalled()
+    expect(reader.onChange).toHaveBeenCalledTimes(1)
+    expect(Object.keys(reader.view.progress.souls)).toEqual(['62'])
+  })
+
+  it('lo de otra pestaña, y todo borrado (sin clave)', () => {
+    const { view, onChange } = follow()
+    otherTab(soul(62))
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(Object.keys(view.progress.souls)).toEqual(['62'])
+    localStorage.clear()
+    window.dispatchEvent(new StorageEvent('storage', { key: null }))
+    expect(onChange).toHaveBeenCalledTimes(2)
+    expect(view.progress).toEqual(emptyProgress())
+  })
+
+  it('al volver con atrás, lo que cambió mientras la página dormía', () => {
+    const { view, onChange } = follow()
+    otherTab(soul(62), false)
+    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }))
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(Object.keys(view.progress.souls)).toEqual(['62'])
+  })
+
+  it('un aviso de otra clave, o sin nada nuevo, no molesta', () => {
+    const { onChange } = follow()
+    window.dispatchEvent(new StorageEvent('storage', { key: 'otra' }))
+    window.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('varias escrituras juntas avisan una vez, al final, con todo escrito', () => {
+    const seen: string[][] = []
+    const stop = onProgressChange(() => seen.push([...souls(), localStorage.getItem('estado')!]))
+    commitProgress(() => {
+      updateProgress(localStorage, soul(62))
+      commitProgress(() => updateProgress(localStorage, soul(63)))
+      localStorage.setItem('estado', 'listo')
+    })
+    expect(seen).toEqual([['62', '63', 'listo']])
+    commitProgress(() => {})
+    expect(seen).toHaveLength(1)
+    stop()
+  })
+
+  it('si las escrituras juntas fallan a medias, avisa de lo que sí se escribió', () => {
+    const { onChange } = follow()
+    expect(() =>
+      commitProgress(() => {
+        updateProgress(localStorage, soul(62))
+        throw new Error('a medias')
+      }),
+    ).toThrow('a medias')
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('parada, no se entera de nada', () => {
+    const { view, onChange } = follow()
+    view.stop()
+    otherTab(soul(62))
+    updateProgress(localStorage, soul(63))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
+describe('con el almacenamiento lleno o bloqueado', () => {
+  const full = () => {
+    let blocked = true
+    return {
+      free: () => (blocked = false),
+      storage: {
+        getItem: (key: string) => localStorage.getItem(key),
+        setItem: (key: string, value: string) => {
+          if (blocked) throw new DOMException('lleno', 'QuotaExceededError')
+          localStorage.setItem(key, value)
+        },
+      },
+    }
+  }
+
+  it('dice que no y no cambia nada', () => {
+    const { view } = follow(vi.fn(), {}, full().storage)
+    expect(view.update(soul(62))).toBe(false)
+    expect(view.progress).toEqual(emptyProgress())
+  })
+
+  it('con keepUnsaved sigue a la vista y entra con la siguiente que sí cabe', () => {
+    const { free, storage } = full()
+    const { view } = follow(vi.fn(), { keepUnsaved: true }, storage)
+    expect(view.update(soul(62))).toBe(false)
+    expect(Object.keys(view.progress.souls)).toEqual(['62'])
+    free()
+    expect(view.update(soul(63))).toBe(true)
+    expect(souls()).toEqual(['62', '63'])
+  })
+
+  it('bloqueado del todo, lo marcado dura lo que la página', () => {
+    const no = () => {
+      throw new DOMException('no', 'SecurityError')
+    }
+    const { view } = follow(vi.fn(), { keepUnsaved: true }, { getItem: no, setItem: no })
+    expect(view.update(soul(62))).toBe(false)
+    expect(view.update(soul(63))).toBe(false)
+    expect(Object.keys(view.progress.souls)).toEqual(['62', '63'])
+  })
+
+  it('lo que solo se enseña no se guarda', () => {
+    const { view } = follow()
+    view.show(soul(62))
+    expect(Object.keys(view.progress.souls)).toEqual(['62'])
+    expect(localStorage.getItem(PROGRESS_KEY)).toBeNull()
+  })
+})
