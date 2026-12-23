@@ -11,7 +11,8 @@ let memory: Drafts = {}
 
 function all(): Drafts {
   try {
-    return JSON.parse(window.sessionStorage.getItem(KEY) ?? '{}') as Drafts
+    const saved: unknown = JSON.parse(window.sessionStorage.getItem(KEY) ?? '{}')
+    return saved && typeof saved === 'object' ? (saved as Drafts) : {}
   } catch {
     return memory
   }

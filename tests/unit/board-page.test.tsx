@@ -7,7 +7,7 @@ import { BoardPage } from '@/components/board/BoardPage'
 import type { MeProfile } from '@/lib/site/me'
 
 import { boardConversation, boardPost } from './board-fixtures'
-import { answers, asked, json, LIN, PLACE, press, sent, serve, type } from './board-harness'
+import { answers, asked, json, late, LIN, PLACE, press, sent, serve, type } from './board-harness'
 
 // La página del tablero (C1; DESIGN.md, Notice board): todos los anuncios y los propios, con el que se
 // elige al lado o, en el móvil, en su lugar. Lo que se ve va en la dirección.
@@ -169,6 +169,29 @@ describe('la página del tablero', () => {
       expect(query()).toEqual({ server: 'Draconiros', kind: 'quest', q: 'barbero' }),
     )
     expect(lists()).toHaveLength(before + 1)
+  })
+
+  it.each([
+    ['con lo que se pidió', 200],
+    ['con un fallo', 500],
+  ])('«Ver más» que llega tarde, %s, no pisa la lista filtrada', async (_, status) => {
+    answers.set('GET /api/tablero?', json({ posts: [boardPost()], next: 'c1' }))
+    await mount()
+    await says('Kiwi')
+    const next = late({ posts: [boardPost({ id: 'a3' })], next: null }, status)
+    answers.set('GET /api/tablero?', next.answer)
+    await press(button('Ver más anuncios'))
+    expect(query()).toMatchObject({ cursor: 'c1' })
+    answers.set('GET /api/tablero?', json({ posts: [A2], next: 'c2' }))
+    await type(select('Qué buscan'), 'quest')
+    await says('Nox', '.tb-panes__l')
+    expect(button('Ver más anuncios')).toBeDefined()
+    await next.arrive()
+    const list = $('.tb-panes__l')!
+    expect(list.querySelectorAll('.tb-ad')).toHaveLength(1)
+    expect(list.textContent).toContain('Nox')
+    expect(list.querySelector('[role="alert"]')).toBeNull()
+    expect(button('Ver más anuncios')).toBeDefined()
   })
 
   it('sin ninguno con esos filtros, lo dice y los quita', async () => {

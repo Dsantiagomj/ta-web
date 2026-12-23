@@ -1,6 +1,9 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
+import { createRoot } from 'react-dom/client'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { keepView, takeWay, useWay } from '@/components/board/way-back'
 
 import {
   answers,
@@ -198,5 +201,37 @@ describe('la vuelta', () => {
     expect(asked.filter((url) => url.includes('/resumen'))).toHaveLength(2)
     // La altura ya la guardó el navegador.
     expect(scrollTo).not.toHaveBeenCalledWith({ top: 640, behavior: 'instant' })
+  })
+
+  it.each(['null', '{', '7', '{}', '{"href":7,"label":"x","place":"y"}'])(
+    'con «%s» guardado no hay vuelta, y todo lo demás sigue',
+    async (value) => {
+      arrive({ from: '/tablero' })
+      sessionStorage.setItem(KEY, value)
+      expect(() => keepView({ mine: true, post: '', form: false, para: '' })).not.toThrow()
+      expect(sessionStorage.getItem(KEY)).toBe(value)
+      let way: unknown = 'sin leer'
+      const Read = () => {
+        way = useWay()
+        return null
+      }
+      const root = createRoot(document.createElement('div'))
+      await act(async () => root.render(<Read />))
+      expect(way).toBeNull()
+      await act(async () => root.unmount())
+      expect(takeWay()).toBeNull()
+      expect(sessionStorage.getItem(KEY)).toBeNull()
+      await mount(checklist)
+    },
+  )
+
+  it('con los borradores estropeados, el formulario sale vacío y se puede escribir', async () => {
+    sessionStorage.setItem('ta-web:tablero-borradores', 'null')
+    answers.set('GET /api/tablero?', json({ posts: [], next: null, place: PLACE }))
+    await mount(checklist, { premium: true })
+    await openPanel()
+    await until(() => expect(panel()!.querySelector('textarea')).not.toBeNull())
+    await type(panel()!.querySelector('textarea')!, 'Esta noche')
+    expect(sessionStorage.getItem('ta-web:tablero-borradores')).toContain('Esta noche')
   })
 })

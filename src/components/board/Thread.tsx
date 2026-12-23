@@ -37,6 +37,8 @@ type Ask =
 
 /** Lo que falta por escribir y por confirmar, o por qué no hay nada que enseñar. */
 type Loaded = { detail: PostDetail; now: number } | 'error' | 'gone'
+const detailOf = (loaded: Loaded | null) =>
+  loaded && typeof loaded === 'object' ? loaded.detail : null
 
 const PLACES = 3
 
@@ -142,19 +144,26 @@ export function Thread(props: ThreadProps) {
   const root = useRef<HTMLDivElement>(null)
   // A dónde llevar la vista cuando se pinte lo que acaba de llegar.
   const scroll = useRef<'start' | 'sent' | null>('start')
+  // Cuántas veces se empezó la conversación de cero: lo pedido antes ya no se junta con ella.
+  const cuts = useRef(0)
 
-  const detail = loaded && typeof loaded === 'object' ? loaded.detail : null
+  const detail = detailOf(loaded)
 
   /** Enseña lo que mandó el servidor y, si trae algo sin leer, lo da por leído. */
   const show = (fresh: PostDetail, keep = true) => {
     const { post, conversation } = fresh
-    const next = {
-      post,
-      conversation:
-        conversation && mergeConversation((keep && detail?.conversation) || null, conversation),
-    }
-    setLoaded({ detail: next, now: Date.now() })
-    onShown(next)
+    if (!keep) cuts.current += 1
+    // Con lo que haya ahora, no con lo que había al pedirlo.
+    setLoaded((old) => ({
+      detail: {
+        post,
+        conversation:
+          conversation &&
+          mergeConversation((keep && detailOf(old)?.conversation) || null, conversation),
+      },
+      now: Date.now(),
+    }))
+    onShown(fresh)
     if (!conversation) return
     setSeenAt((before) => before ?? conversation.lastReadAt)
     const last = conversation.messages.at(-1)
@@ -170,7 +179,7 @@ export function Thread(props: ThreadProps) {
     const { status, data } = await call<PostDetail>(url)
     if (status === 200 && data) show(data, keep)
     else if (status === 404) setLoaded('gone')
-    else if (!detail) setLoaded('error')
+    else setLoaded((old) => (detailOf(old) ? old : 'error'))
   }
 
   /** Lo que contestó una escritura; si no se pudo releer, se pide. */
@@ -366,21 +375,21 @@ export function Thread(props: ThreadProps) {
   const showOlder = async () => {
     if (!conversation?.before || older === 'loading') return
     setOlder('loading')
-    const query = new URLSearchParams({ before: conversation.before })
+    const from = conversation.before
+    const cut = cuts.current
+    const query = new URLSearchParams({ before: from })
     const { status, data } = await call<PostDetail>(`${url}?${query}`)
     if (status !== 200 || !data?.conversation) return setOlder('error')
     setOlder('idle')
     const { messages, before } = data.conversation
-    setLoaded({
-      detail: {
-        post,
-        conversation: {
-          ...conversation,
-          messages: [...messages, ...conversation.messages],
-          before,
-        },
-      },
-      now,
+    if (cut !== cuts.current) return
+    // Van encima de lo que haya ahora: entretanto pudo llegar un mensaje o cambiar el anuncio.
+    setLoaded((old) => {
+      if (!old || typeof old !== 'object') return old
+      const { conversation: current } = old.detail
+      if (!current || current.before !== from) return old
+      const joined = { ...current, messages: [...messages, ...current.messages], before }
+      return { ...old, detail: { ...old.detail, conversation: joined } }
     })
   }
 

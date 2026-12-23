@@ -51,7 +51,8 @@ export function PostList({
 }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [attempt, setAttempt] = useState(0)
-  const [more, setMore] = useState<'idle' | 'loading' | 'error'>('idle')
+  /** Cómo va «Ver más», y de qué lista: si llega otra, no dice nada de ella. */
+  const [more, setMore] = useState<{ of: Loaded; state: 'loading' | 'error' } | null>(null)
   const list = useRef<HTMLUListElement>(null)
   // Si se acaba de pulsar «Reintentar»: el foco no se pierde con el botón.
   const retried = useRef(false)
@@ -113,17 +114,24 @@ export function PostList({
   }
 
   const { page, now } = loaded
+  const asking = more?.of === loaded ? more.state : 'idle'
   const showMore = async () => {
-    setMore('loading')
+    setMore({ of: loaded, state: 'loading' })
     const { status, data } = await call<BoardPage>(
-      `${url}&${new URLSearchParams({ cursor: page.next! })}`,
+      `${loaded.url}&${new URLSearchParams({ cursor: page.next! })}`,
     )
-    if (status !== 200 || !data) return setMore('error')
-    setMore('idle')
+    if (status !== 200 || !data) {
+      return setMore((old) => (old?.of === loaded ? { of: loaded, state: 'error' } : old))
+    }
     // Lo publicado entre una página y otra corre la lista: lo que ya está no se repite.
     const known = new Set(page.posts.map(({ id }) => id))
     const fresh = data.posts.filter(({ id }) => !known.has(id))
-    setLoaded({ page: { ...page, posts: [...page.posts, ...fresh], next: data.next }, now, url })
+    const longer = {
+      ...loaded,
+      page: { ...page, posts: [...page.posts, ...fresh], next: data.next },
+    }
+    // Si entretanto llegó otra lista (otros filtros, o la misma al día), esta respuesta ya no vale.
+    setLoaded((old) => (old === loaded ? longer : old))
   }
 
   return (
@@ -149,7 +157,7 @@ export function PostList({
       )}
       {page.next && (
         <div className="tb-more-posts">
-          {more === 'error' && (
+          {asking === 'error' && (
             <p className="tb-err" role="alert">
               {s.failed}
             </p>
@@ -157,10 +165,10 @@ export function PostList({
           <button
             type="button"
             className="tb-btn"
-            aria-disabled={more === 'loading'}
-            onClick={() => more !== 'loading' && void showMore()}
+            aria-disabled={asking === 'loading'}
+            onClick={() => asking !== 'loading' && void showMore()}
           >
-            {more === 'loading' ? s.loadingMore : s.more}
+            {asking === 'loading' ? s.loadingMore : s.more}
           </button>
         </div>
       )}

@@ -13,6 +13,7 @@ import {
   inPanel,
   json,
   key,
+  late,
   LIN,
   mount,
   openPanel,
@@ -29,8 +30,15 @@ import {
 // Un anuncio con su conversación, publicar, reportar, bloquear y quitar del grupo, en el panel del
 // tablero (C1; DESIGN.md, Notice board).
 
-beforeAll(() => import('@/components/board/BoardPanel'))
-beforeAll(() => import('@/components/board/ReportDialog'))
+// Los trozos que bajan aparte, ya en memoria: con la máquina cargada, la primera vez tardan.
+beforeAll(() =>
+  Promise.all([
+    import('@/components/board/BoardPanel'),
+    import('@/components/board/Thread'),
+    import('@/components/board/PostForm'),
+    import('@/components/board/ReportDialog'),
+  ]),
+)
 beforeEach(serve)
 afterEach(unmount)
 
@@ -266,6 +274,47 @@ describe('la conversación', () => {
       'Yo puedo hoy desde las 22 h.',
     ])
     expect(inPanel('Ver mensajes anteriores')).toBeUndefined()
+  })
+
+  describe('si algo cambia mientras llegan los anteriores', () => {
+    const FIRST = { id: 'm0', body: 'El primero', createdAt: '2026-12-23T09:00:00.000Z' }
+    const NEW = { id: 'm2', body: 'Voy ya', createdAt: '2026-12-23T12:30:00.000Z', mine: true }
+    const bodies = () => [...panel()!.querySelectorAll('.tb-msg__b')].map((one) => one.textContent)
+
+    it.each([
+      ['llegan después', true],
+      ['llegan antes', false],
+    ])('lo enviado y los anteriores se ven los dos: %s', async (_, after) => {
+      await mount(checklist)
+      await openPost({}, { before: 'cursor' })
+      const older = late(detail({}, { messages: [boardMessage(FIRST)] }))
+      const both = [boardMessage(), boardMessage(NEW)]
+      const answer = late(detail({ state: 'full' }, { before: 'cursor', messages: both }), 201)
+      answers.set(`${POST}?before=cursor`, older.answer)
+      answers.set('POST /api/tablero/a1/mensajes', answer.answer)
+      await type(message(), 'Voy ya')
+      await press(inPanel('Ver mensajes anteriores'))
+      await press(inPanel('Enviar'))
+      for (const one of after ? [answer, older] : [older, answer]) await one.arrive()
+      expect(bodies()).toEqual(['El primero', 'Yo puedo hoy desde las 22 h.', 'Voy ya'])
+      expect(inPanel('Ver mensajes anteriores')).toBeUndefined()
+    })
+
+    it('los de quien se acaba de bloquear no vuelven', async () => {
+      await mount(checklist)
+      const mine = boardMessage({ ...NEW, createdAt: '2026-12-23T11:00:00.000Z' })
+      await openPost({}, { before: 'cursor', messages: [mine, boardMessage()] })
+      const older = late(detail({}, { messages: [boardMessage(FIRST)] }))
+      answers.set(`${POST}?before=cursor`, older.answer)
+      await press(inPanel('Ver mensajes anteriores'))
+      await press(option('Bloquear a Bruma')!)
+      answers.set('PUT /api/tablero/bloqueos/bruma', json(null, 204))
+      answers.set(POST, json(detail({ joined: [] }, { before: 'cursor', messages: [mine] })))
+      await press(inPanel('Bloquear'))
+      await older.arrive()
+      expect(bodies()).toEqual(['Voy ya'])
+      expect(inPanel('Ver mensajes anteriores')).toBeDefined()
+    })
   })
 
   it('caducado, se lee pero no se escribe', async () => {

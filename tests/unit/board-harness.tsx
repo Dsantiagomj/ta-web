@@ -66,7 +66,7 @@ type Who = {
 let root: Root
 
 /** Lo que responde el servidor, por «MÉTODO /ruta»; vale el comienzo más largo. */
-export const answers = new Map<string, () => Response>()
+export const answers = new Map<string, () => Response | Promise<Response>>()
 /** Las direcciones que se leyeron. */
 export const asked: string[] = []
 /** Lo que se escribió: «MÉTODO /ruta» y lo que llevaba. */
@@ -76,6 +76,22 @@ export const json =
   (body: unknown, status = 200) =>
   () =>
     status === 204 ? new Response(null, { status }) : Response.json(body, { status })
+
+/** Una respuesta que llega cuando la prueba quiere. */
+export function late(body: unknown, status = 200) {
+  let send = () => {}
+  const wait = new Promise<void>((done) => {
+    send = done
+  })
+  return {
+    answer: () => wait.then(json(body, status)),
+    arrive: () =>
+      act(async () => {
+        send()
+        await new Promise((done) => setTimeout(done, 5))
+      }),
+  }
+}
 
 export function serve() {
   asked.length = 0
