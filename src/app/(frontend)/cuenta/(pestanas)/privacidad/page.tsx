@@ -2,11 +2,14 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 import { accountTabMetadata } from '@/components/members/account-tab-metadata'
+import { BlockedCard } from '@/components/members/privacidad/BlockedCard'
 import { DeleteAccount } from '@/components/members/privacidad/DeleteAccount'
 import { describeDevice, deviceKind } from '@/components/members/privacidad/device'
 import { ExportCard } from '@/components/members/privacidad/ExportCard'
 import { SessionsCard, type SessionRow } from '@/components/members/privacidad/SessionsCard'
 import { privacidadStrings } from '@/components/members/privacidad/strings'
+import { boardEnabled } from '@/lib/board/flag'
+import { mutedPeople } from '@/lib/board/safety'
 import { openSessionsOf } from '@/lib/members/account-data'
 import { getMemberAuth } from '@/lib/members/auth'
 import { entrarHref } from '@/lib/members/client/next-path'
@@ -18,7 +21,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata = accountTabMetadata('/cuenta/privacidad')
 
-// «Privacidad» (AUTH-11): sesiones abiertas, descarga de los datos y borrado de la cuenta. Las
+// «Privacidad» (AUTH-11): sesiones abiertas, personas bloqueadas (si las hay), descarga de los datos y borrado de la cuenta. Las
 // sesiones se leen aquí, en el servidor, con solo las columnas que se enseñan: el token de una
 // sesión no llega nunca al navegador (`/api/auth/list-sessions` lo devolvería, y además exige una
 // sesión de menos de un día).
@@ -39,9 +42,18 @@ export default async function PrivacidadPage() {
     current: row.id === session.session.id,
   }))
 
+  const muted = boardEnabled(process.env) ? await mutedPeople(db, session.user.id) : []
+  const blocked = muted.map(({ person: { id, name, head }, at }) => ({
+    id,
+    name,
+    head,
+    since: day.format(new Date(at)),
+  }))
+
   return (
     <>
       <SessionsCard sessions={rows} plan={account.plan} limit={freeSessionLimit(process.env)} />
+      {blocked.length > 0 && <BlockedCard people={blocked} />}
       <ExportCard email={account.email} />
       <DeleteAccount email={account.email} />
     </>

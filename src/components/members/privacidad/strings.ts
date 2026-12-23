@@ -27,6 +27,18 @@ export const privacidadStrings = {
     progressNotSent: 'No pudimos guardar tu progreso. Revisa tu conexión e inténtalo otra vez.',
     failed: 'No hemos podido cerrar las sesiones. Inténtalo otra vez en un momento.',
   },
+  // A quién bloqueó en el tablero de anuncios (C1).
+  blocked: {
+    title: 'Personas bloqueadas',
+    intro:
+      'No ves sus anuncios ni sus mensajes en el tablero, y no pueden responder a los tuyos. No saben que las bloqueaste.',
+    since: (date: string) => `Desde el ${date}`,
+    unblock: 'Desbloquear',
+    unblockLabel: (name: string) => `Desbloquear a ${name}`,
+    pending: 'Desbloqueando…',
+    done: (name: string) => `Desbloqueaste a ${name}.`,
+    failed: 'No hemos podido desbloquear a esta persona. Inténtalo otra vez en un momento.',
+  },
   // El código del correo que piden «Descargar mis datos» y «Eliminar la cuenta» (SA-03).
   code: {
     ask: (email: string) =>
