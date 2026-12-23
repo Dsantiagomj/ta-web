@@ -123,13 +123,23 @@ if (sinceSha === sha) {
   process.exit(0)
 }
 
-/** Lo que le falta a CHANGELOG.md. Sin gh o sin red no se sabe, y eso también se dice. */
+/** Lo que le falta a CHANGELOG.md. Sin gh no se sabe qué PR faltan, y eso también se dice. */
 function changelogWarnings(): string[] {
+  let tag: string
+  let changelog: string
   try {
-    const tag = lastTag()
-    return releaseWarnings(git(['show', `${sha}:CHANGELOG.md`]), tag, mergedPullRequests(tag, sha))
+    tag = lastTag()
+    changelog = git(['show', `${sha}:CHANGELOG.md`])
   } catch (error) {
-    return [`No pude comprobar CHANGELOG.md: ${(error as Error).message}`]
+    return [`No pude leer CHANGELOG.md: ${(error as Error).message}`]
+  }
+  try {
+    return releaseWarnings(changelog, tag, mergedPullRequests(tag, sha))
+  } catch (error) {
+    return [
+      ...releaseWarnings(changelog, tag),
+      `No pude comprobar qué PR faltan en CHANGELOG.md: ${(error as Error).message}`,
+    ]
   }
 }
 const warnings = changelogWarnings()

@@ -139,31 +139,58 @@ export function cutVersion(changelog: string, version: string, date: string): st
   return render(intro, sections)
 }
 
-/** Lo que le falta al changelog antes de lanzar lo que hay desde `lastTag`. */
+/**
+ * Lo que le falta al changelog antes de lanzar lo que hay desde `lastTag`. Sin la lista de PR
+ * (gh no respondió) mira solo lo que dice el archivo.
+ */
 export function releaseWarnings(
   changelog: string,
   lastTag: string,
-  pullRequests: readonly PullRequest[],
+  pullRequests: readonly PullRequest[] = [],
 ): string[] {
-  const { sections } = parse(changelog)
-  const next = sections.find((section) => section.name !== UNRELEASED)
-  if (!next || next.name === lastTag) {
+  const versions = parse(changelog).sections.filter((section) => section.name !== UNRELEASED)
+  const published = versions.findIndex((section) => section.name === lastTag)
+  const pending = published < 0 ? versions : versions.slice(0, published)
+  const [next] = pending
+  if (!next) {
     return [
       `CHANGELOG.md no tiene la sección de la próxima versión (la última es ${lastTag}): pnpm changelog <versión>.`,
     ]
   }
+  const version = next.name.slice(1)
   const warnings: string[] = []
+  if (pending.length > 1) {
+    const names = pending.map((section) => section.name).join(', ')
+    warnings.push(
+      `CHANGELOG.md tiene más de una versión sin publicar (${names}): junta sus cambios.`,
+    )
+  }
+  if (!next.body.trim()) warnings.push(`La sección ${next.name} está vacía en CHANGELOG.md.`)
   if (sectionBody(changelog, UNRELEASED)) {
     warnings.push(
-      `CHANGELOG.md tiene cambios en «${UNRELEASED}» que no saldrían en ${next.name}: pnpm changelog ${next.name.slice(1)}.`,
+      `CHANGELOG.md tiene cambios en «${UNRELEASED}» que no saldrían en ${next.name}: pnpm changelog ${version}.`,
     )
   }
   const unlisted = missing(changelog, pullRequests)
   if (unlisted.length > 0) {
     const numbers = unlisted.map(({ number }) => `#${number}`).join(', ')
-    warnings.push(`CHANGELOG.md no nombra ${numbers}: pnpm changelog ${next.name.slice(1)}.`)
+    warnings.push(`CHANGELOG.md no nombra ${numbers}: pnpm changelog ${version}.`)
   }
   return warnings
+}
+
+export type MergedPullRequest = PullRequest & { mergeCommit: { oid: string } | null }
+
+/** Los PR cuyo último commit está en el rango, en el orden en que entraron en main. */
+export function pullRequestsInRange(
+  commits: readonly string[],
+  merged: readonly MergedPullRequest[],
+): PullRequest[] {
+  const byCommit = new Map(merged.map((pr) => [pr.mergeCommit?.oid, pr]))
+  return commits.flatMap((commit) => {
+    const pr = byCommit.get(commit)
+    return pr ? [{ number: pr.number, title: pr.title, url: pr.url }] : []
+  })
 }
 
 export type ChangelogArgs = { mode: 'pending' } | { mode: 'cut' | 'notes'; version: string }
