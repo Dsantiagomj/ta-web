@@ -234,6 +234,22 @@ describe('con la conversación abierta', () => {
     expect(reads(NEWS_URL)).toBe(1)
   })
 
+  it('lo que falló se repite entero, aunque entretanto falle también lo de otra', async () => {
+    // Los reintentos, sin esperar segundos de verdad.
+    const real = globalThis.setTimeout
+    vi.spyOn(globalThis, 'setTimeout').mockImplementation(((run: () => void, ms = 0, ...rest: []) =>
+      real(run, ms === 5000 ? 60 : ms, ...rest)) as typeof setTimeout)
+    await openThread()
+    await start()
+    answers.set(POST, json({ error: 'x' }, 500))
+    answers.set(NEWS, json({ error: 'x' }, 500))
+    await change('a1')
+    await change('z9')
+    answers.set(POST, thread([hers, news('m2', 'Ya voy.')], {}, { unread: true }))
+    answers.set(NEWS, json({ unread: 0 }))
+    await until(() => expect(panel()!.textContent).toContain('Ya voy.'))
+  })
+
   it('un cambio de otra no la relee', async () => {
     await openThread()
     await start()

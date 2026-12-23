@@ -79,8 +79,12 @@ export function startBoardLive(atLoad: News): () => void {
   let failures = 0
   let retry: ReturnType<typeof setTimeout>
 
-  const add = (changed: Changed) => {
+  const join = (changed: Changed) => {
     pending = !changed || pending === null ? null : new Set([...(pending ?? []), ...changed])
+  }
+  const add = (changed: Changed) => {
+    join(changed)
+    failures = 0
     void run()
   }
 
@@ -110,12 +114,15 @@ export function startBoardLive(atLoad: News): () => void {
     while (pending !== undefined && !stopped) {
       const changed = pending
       pending = undefined
-      if (await update(changed)) failures = 0
-      else if (failures < RETRIES) {
+      if (await update(changed)) continue
+      // Sigue pendiente, con lo que llegue: se repite dentro de un rato o con el siguiente aviso.
+      join(changed)
+      if (failures < RETRIES) {
         failures += 1
         clearTimeout(retry)
-        retry = setTimeout(add, RETRY_MS * failures, changed)
+        retry = setTimeout(run, RETRY_MS * failures)
       }
+      break
     }
     running = false
   }

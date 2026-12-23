@@ -29,8 +29,12 @@ export const STUCK_CHUNKS = 32
 const encoder = new TextEncoder()
 const event = (name: string, data: string) => encoder.encode(`event: ${name}\ndata: ${data}\n\n`)
 const READY = event('listo', '1')
-/** Se acabó: el navegador no vuelve a entrar por su cuenta (client.ts). */
-const BYE = event('fin', '1')
+/** Por qué se acabó, y con eso el navegador sabe si volver a entrar (client.ts). */
+export type LiveEnd = 'sesion' | 'pestanas'
+const BYE: Record<LiveEnd, Uint8Array> = {
+  sesion: event('fin', '"sesion"'),
+  pestanas: event('fin', '"pestanas"'),
+}
 /** Un aviso y no un comentario: el navegador lo ve, y sabe que la conexión sigue viva. */
 const BEAT = event('latido', '1')
 
@@ -79,8 +83,8 @@ function send(connection: Connection, chunk: Uint8Array): void {
   }
 }
 
-function close(connection: Connection, bye = false): void {
-  if (bye) send(connection, BYE)
+function close(connection: Connection, why?: LiveEnd): void {
+  if (why) send(connection, BYE[why])
   if (forget(connection)) connection.controller.close()
 }
 
@@ -92,17 +96,18 @@ function beat(): void {
   }
 }
 
-/** Una conexión nueva, ya apuntada; `null` si el servidor no admite más o se está apagando. */
+/**
+ * Una conexión nueva, ya apuntada; `null` si el servidor no admite más o se está apagando. Con la
+ * sesión comprobada, `admit` le hace sitio entre las de su cuenta.
+ */
 export function openStream({
   memberId,
   sessionId,
 }: {
   memberId: string
   sessionId: string
-}): { stream: ReadableStream<Uint8Array>; close: () => void } | null {
+}): { stream: ReadableStream<Uint8Array>; admit: () => void; close: () => void } | null {
   const own = hub.members.get(memberId) ?? new Set()
-  // La más vieja deja su sitio: puede ser de un aparato que se fue sin despedirse.
-  if (own.size >= MAX_PER_MEMBER) close([...own][0]!, true)
   if (hub.closing || hub.total >= MAX_TOTAL) return null
   let connection!: Connection
   const stream = new ReadableStream<Uint8Array>(
@@ -119,7 +124,14 @@ export function openStream({
   hub.total += 1
   hub.timer ??= setInterval(beat, BEAT_MS)
   send(connection, READY)
-  return { stream, close: () => close(connection) }
+  return {
+    stream,
+    admit: () => {
+      // La más vieja deja su sitio: puede ser de un aparato que se fue sin despedirse.
+      while (own.has(connection) && own.size > MAX_PER_MEMBER) close([...own][0]!, 'pestanas')
+    },
+    close: () => close(connection),
+  }
 }
 
 /** Si hay alguien a quien decirle algo: sin nadie, quien avisa no pregunta nada a la base. */
@@ -136,12 +148,13 @@ export function tell(memberIds: Iterable<string>, change: LiveChange): void {
 
 /** Una sesión que terminó: salió, o la cerraron desde otro aparato. */
 export function endSession(sessionId: string): void {
-  for (const connection of all()) if (connection.sessionId === sessionId) close(connection, true)
+  for (const connection of all())
+    if (connection.sessionId === sessionId) close(connection, 'sesion')
 }
 
 /** Una cuenta que se borró o se bloqueó. */
 export function endMember(memberId: string): void {
-  for (const connection of [...(hub.members.get(memberId) ?? [])]) close(connection, true)
+  for (const connection of [...(hub.members.get(memberId) ?? [])]) close(connection, 'sesion')
 }
 
 /** El servidor se apaga: Next espera a que acaben las respuestas abiertas, y estas no acaban solas. */

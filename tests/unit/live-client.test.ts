@@ -24,6 +24,8 @@ const onChange = vi.fn()
 beforeEach(() => {
   vi.useFakeTimers()
   vi.spyOn(console, 'warn').mockImplementation(() => {})
+  // La espera al azar, siempre la misma: 5,5 s la primera vez.
+  vi.spyOn(Math, 'random').mockReturnValue(0.5)
   stubEventSource()
   look('visible')
   onReady.mockReset()
@@ -74,9 +76,9 @@ describe('volver', () => {
     entered()
     open()[0]!.fails()
     expect(open()).toHaveLength(0)
-    after(999)
+    after(5499)
     expect(open()).toHaveLength(0)
-    after(9001)
+    after(1)
     expect(open()).toHaveLength(1)
     open()[0]!.says('listo')
     expect(onReady).toHaveBeenLastCalledWith(true)
@@ -100,7 +102,7 @@ describe('volver', () => {
     expect(FakeEventSource.all).toHaveLength(1)
     after(SILENCE_MS)
     expect(open()).toHaveLength(0)
-    after(10_000)
+    after(5500)
     expect(open()).toHaveLength(1)
   })
 
@@ -121,6 +123,17 @@ describe('dejarlo', () => {
     expect(open()).toHaveLength(0)
     expect(console.warn).toHaveBeenCalledOnce()
     after(HOUR)
+    expect(FakeEventSource.all).toHaveLength(MAX_FAILURES)
+  })
+
+  it('si llega el primer envío y nada más, tampoco insiste para siempre', () => {
+    for (let i = 0; i < MAX_FAILURES * 2 && open().length > 0; i++) {
+      entered()
+      // Los temporizadores del navegador nunca llegan en punto.
+      vi.setSystemTime(Date.now() + 5)
+      after(SILENCE_MS)
+      for (let wait = 0; wait < HOUR && open().length === 0; wait += 1000) after(1000)
+    }
     expect(FakeEventSource.all).toHaveLength(MAX_FAILURES)
   })
 
@@ -160,15 +173,35 @@ describe('dejarlo', () => {
     expect(console.warn).toHaveBeenCalledOnce()
   })
 
-  it('si el servidor se despide, no vuelve hasta que se mira otra vez la página', () => {
+  it('con demasiadas pestañas, no vuelve hasta que se mira otra vez la página', () => {
     entered()
-    open()[0]!.says('fin')
+    open()[0]!.says('fin', 'pestanas')
     expect(open()).toHaveLength(0)
     after(HOUR)
     expect(FakeEventSource.all).toHaveLength(1)
     look('hidden')
     look('visible')
     expect(open()).toHaveLength(1)
+  })
+
+  it('si la sesión acabó, prueba una vez: quien cambió su contraseña ya tiene otra', () => {
+    entered()
+    open()[0]!.says('fin', 'sesion')
+    expect(open()).toHaveLength(0)
+    after(5500)
+    expect(open()).toHaveLength(1)
+    entered()
+    expect(onReady).toHaveBeenLastCalledWith(true)
+  })
+
+  it('si salió, ese intento es el último, y no es un fallo que contar', () => {
+    entered()
+    open()[0]!.says('fin', 'sesion')
+    after(5500)
+    open()[0]!.fails()
+    after(HOUR)
+    expect(FakeEventSource.all).toHaveLength(2)
+    expect(console.warn).not.toHaveBeenCalled()
   })
 
   it('al desmontarse cierra y no deja nada pendiente', () => {

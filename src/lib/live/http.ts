@@ -69,13 +69,14 @@ export async function handleLive(request: Request, deps: LiveDeps = {}): Promise
     const [sessionId, memberId] = [session.session.id, session.user.id]
     opened = openStream({ memberId, sessionId })
     if (!opened) return reply(503, { 'Retry-After': '60' })
-    const { stream, close } = opened
+    const { stream, admit, close } = opened
     // Después de apuntarla, y en la base: la cookie da por buena una sesión cerrada unos minutos más,
     // y una que se cierra ahora mismo la ve esta consulta o la corta `endSession`.
     if (!(await stillIn(db, sessionId, memberId))) {
       close()
       return reply(401)
     }
+    admit()
     // El navegador se fue: Next cancela el flujo, pero no si aún no había empezado a mandarlo.
     if (request.signal.aborted) close()
     else request.signal.addEventListener('abort', close, { once: true })

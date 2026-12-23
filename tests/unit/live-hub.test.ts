@@ -22,9 +22,10 @@ import {
 const decoder = new TextDecoder()
 
 /** Una conexión abierta, con lo que va saliendo por ella. */
-function connect(memberId: string, sessionId = `s-${memberId}`) {
+function connect(memberId: string, sessionId = `s-${memberId}`, admitted = true) {
   const opened = openStream({ memberId, sessionId })
   if (!opened) return null
+  if (admitted) opened.admit()
   const reader = opened.stream.getReader()
   const seen = { text: '', ended: false as boolean | 'error' }
   void (async () => {
@@ -119,7 +120,7 @@ describe('cierres', () => {
     endSession('una')
     await settle()
     expect(out.seen).toMatchObject({ ended: true })
-    expect(out.seen.text).toContain('event: fin\ndata: 1\n\n')
+    expect(out.seen.text).toContain('event: fin\ndata: "sesion"\n\n')
     expect(stays.seen.ended).toBe(false)
     tell(['kiwi'], { topic: 'tablero', id: 'a1' })
     await settle()
@@ -158,8 +159,18 @@ describe('límites', () => {
     const tabs = Array.from({ length: MAX_PER_MEMBER + 1 }, () => connect('kiwi')!)
     await settle()
     expect(connectionCount()).toBe(MAX_PER_MEMBER)
-    expect(tabs[0]!.seen.text).toContain('event: fin')
+    expect(tabs[0]!.seen.text).toContain('event: fin\ndata: "pestanas"\n\n')
     expect(tabs.slice(1).every(({ seen }) => !seen.ended)).toBe(true)
+  })
+
+  it('hasta que se comprueba su sesión, la nueva no le quita el sitio a ninguna', async () => {
+    const tabs = Array.from({ length: MAX_PER_MEMBER }, () => connect('kiwi')!)
+    const unknown = connect('kiwi', 'cerrada', false)!
+    await settle()
+    unknown.close()
+    await settle()
+    expect(connectionCount()).toBe(MAX_PER_MEMBER)
+    expect(tabs.every(({ seen }) => !seen.ended)).toBe(true)
   })
 
   it('hay un tope para todo el servidor', () => {
