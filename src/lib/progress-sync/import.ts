@@ -199,6 +199,7 @@ export function selectedEntries(rows: ImportRow[], ids: string[]): SyncEntry[] {
 /**
  * Confirma la importación: apunta el perfil, mete lo elegido en la cola y arranca la
  * sincronización. Aún no ha subido nada: eso lo hace `finishImport`, que se puede repetir.
+ * `false` si no cabe en el navegador: no cambia nada, y se puede repetir también.
  */
 export function beginImport(
   storage: SyncStorage,
@@ -207,13 +208,14 @@ export function beginImport(
   sync: Sync,
   leftOut = false,
   importId?: string,
-): void {
+): boolean {
+  const before = readState(storage)
   // El perfil se apunta al confirmar: lo elegido ya está en la cola y, aunque se cierre la
   // pestaña antes de subirse, la sincronización de la próxima página lo envía.
   const capturedAt = localCapturedAt(storage)
   // `leftOut`: se dejó algo sin elegir; no se sube, pero cerrar sesión lo preguntará antes de borrarlo.
   // `importTarget`: lo antiguo de este navegador solo pasa a este personaje (UX-01).
-  writeState(storage, {
+  const written = writeState(storage, {
     v: 1,
     ...(profile && { profile, importTarget: profile }),
     ...(capturedAt && { capturedAt }),
@@ -221,8 +223,13 @@ export function beginImport(
     // UX-02: lo de la cola va a esa importación, que se puede deshacer desde /cuenta/personaje.
     ...(importId && { importId }),
   })
-  enqueue(storage, entries)
+  if (!written) return false
+  if (!enqueue(storage, entries)) {
+    writeState(storage, before)
+    return false
+  }
   sync.start()
+  return true
 }
 
 export type ImportResult = 'ok' | 'failed' | 'session'
