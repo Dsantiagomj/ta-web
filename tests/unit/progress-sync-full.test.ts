@@ -1,12 +1,14 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
+import { followProgress } from '@/lib/checklists/progress/follow'
 import {
   emptyProgress,
   PROGRESS_KEY,
   readProgress,
   writeProgress,
 } from '@/lib/checklists/progress/store'
+import { undoTo } from '@/lib/checklists/progress/undo'
 import type { SyncEntry } from '@/lib/progress-sync/entries'
 import { GUEST_KEY, restoreGuest } from '@/lib/progress-sync/guest'
 import { beginImport } from '@/lib/progress-sync/import'
@@ -45,7 +47,12 @@ function server(initial: SyncEntry[] = []) {
     for (const entry of entries) stored.set(entry.key, entry)
     return Response.json({ now: 1000 })
   }
-  return { net, fetch, keys: () => [...stored.keys()].sort() }
+  return {
+    net,
+    fetch,
+    keys: () => [...stored.keys()].sort(),
+    entry: (key: string) => stored.get(key),
+  }
 }
 const done = (id: string, at: number, base = emptyProgress()) => ({
   ...base,
@@ -97,6 +104,50 @@ describe('con el navegador lleno', () => {
     expect(account.keys()).toEqual(['1203'])
     expect(sync.unsaved).toEqual([])
     sync.stop()
+  })
+
+  describe('una marca que no se pudo ni guardar, pero se ve hecha', () => {
+    const click = async (full = new Set([PROGRESS_KEY])) => {
+      const { storage, sync, account } = await start(full)
+      const view = followProgress(storage, () => {}, { keepUnsaved: true })
+      onTestFinished(() => view.stop())
+      expect(view.update((p) => done('1203', 100, p))).toBe(false)
+      expect(marked()).toEqual([])
+      return { storage, sync, account, view }
+    }
+
+    it.each([
+      ['cabe en la cola', [PROGRESS_KEY]],
+      ['no cabe en ningún sitio', [PROGRESS_KEY, QUEUE_KEY]],
+    ])('llega a la cuenta al cerrar sesión: %s', async (_, keys) => {
+      const { storage, sync, account } = await click(new Set(keys))
+      expect(await beforeSignOut({ storage, sync, fetch: account.fetch })).toBe(true)
+      expect(account.keys()).toEqual(['1203'])
+    })
+
+    it('sin red no deja salir, y sigue pendiente', async () => {
+      const { storage, sync, account } = await click(new Set([PROGRESS_KEY, QUEUE_KEY]))
+      account.net.down = true
+      expect(await beforeSignOut({ storage, sync, fetch: account.fetch })).toBe(false)
+      expect(sync.unsaved.map((entry) => entry.key)).toEqual(['1203'])
+    })
+
+    it('desmarcada después, también se desmarca en la cuenta', async () => {
+      const { sync, account, view } = await click()
+      expect(await sync.flush({ wait: true })).toBe('ok')
+      view.update((p) => undoTo(p, emptyProgress(), 200))
+      expect(await sync.flush({ wait: true })).toBe('ok')
+      expect(account.entry('1203')).toMatchObject({ at: 200, removed: true })
+    })
+
+    it('si otra pestaña cerró la sesión, ya no es de ninguna cuenta y no se envía', async () => {
+      const { sync, account, view } = await click(new Set([PROGRESS_KEY]))
+      expect(await sync.flush({ wait: true })).toBe('ok')
+      localStorage.removeItem(STATE_KEY)
+      view.update((p) => done('1204', 300, p))
+      expect(await sync.flush({ wait: true })).toBe('ok')
+      expect(account.keys()).toEqual(['1203'])
+    })
   })
 
   it('sin red se queda pendiente, y entra en la cola con la siguiente marca que sí cabe', async () => {

@@ -486,8 +486,10 @@ export function createSync(deps: SyncDeps): Sync {
     start() {
       if (started || stopped) return
       started = true
-      unhook = onProgressWrite((before, after, written) => {
+      unhook = onProgressWrite((before, after, written, saved) => {
         if (applying || !ownsWrite(written)) return
+        // Lo que no cupo en el navegador solo sale si se sabe de qué personaje es.
+        if (!saved && !readState(storage).profile) return
         const delta = changedEntries(parseProgress(before), parseProgress(after))
         if (delta.length === 0) return
         // Parada (401), la cola sigue creciendo: se envía cuando la sesión vuelva.

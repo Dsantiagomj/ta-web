@@ -231,6 +231,7 @@ type ProgressWriteListener = (
   before: string | null,
   after: string,
   storage: ProgressStorage,
+  saved: boolean,
 ) => void
 
 const writeListeners = new Set<ProgressWriteListener>()
@@ -238,12 +239,27 @@ const writeListeners = new Set<ProgressWriteListener>()
 /**
  * Avisa de cada guardado del progreso, con lo de antes, lo de después y dónde se guardó (la
  * sincronización con la cuenta, PROG-5, saca de ahí lo que cambió). Todo guardado pasa por `writeProgress`, así que
- * nadie más tiene que avisar. Devuelve cómo dejar de escuchar.
+ * nadie más tiene que avisar. Con `saved` en `false` no cupo en el navegador, pero la página lo enseña
+ * hecho (`tellUnsaved`). Devuelve cómo dejar de escuchar.
  */
 export function onProgressWrite(listener: ProgressWriteListener): () => void {
   writeListeners.add(listener)
   return () => void writeListeners.delete(listener)
 }
+
+function tell(...write: Parameters<ProgressWriteListener>): void {
+  for (const listener of [...writeListeners]) {
+    try {
+      listener(...write)
+    } catch (error) {
+      console.error(error)
+    }
+  }
+}
+
+/** Lo que la página enseña y no cupo en el navegador: la cuenta aún puede recibirlo. Solo para follow.ts. */
+export const tellUnsaved = (storage: ProgressStorage, before: string | null, shown: Progress) =>
+  tell(before, progressKey.text(shown), storage, false)
 
 let together = 0
 let due = false
@@ -296,13 +312,7 @@ export function writeProgress(storage: ProgressStorage, progress: Progress): boo
   const after = progressKey.text(progress)
   const before = readText(storage, PROGRESS_KEY)
   if (before === undefined || writeText(storage, PROGRESS_KEY, after) !== 'ok') return false
-  for (const listener of [...writeListeners]) {
-    try {
-      listener(before, after, storage)
-    } catch (error) {
-      console.error(error)
-    }
-  }
+  tell(before, after, storage, true)
   announce()
   return true
 }

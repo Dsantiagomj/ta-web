@@ -2,8 +2,9 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
+import { writeCharacters } from '@/lib/checklists/progress/character'
 import {
   followProgress,
   onProgressChange,
@@ -13,6 +14,7 @@ import { setSoul, setSoulCount } from '@/lib/checklists/progress/souls'
 import {
   commitProgress,
   emptyProgress,
+  onProgressWrite,
   PROGRESS_KEY,
   readProgress,
   updateProgress,
@@ -193,6 +195,66 @@ describe('con el almacenamiento lleno o bloqueado', () => {
     free()
     expect(view.update(soul(63))).toBe(true)
     expect(souls()).toEqual(['62', '63'])
+  })
+
+  it('lo que se ve sin haber cabido se cuenta a la sincronización; lo que no quedó, no', () => {
+    const told: [string[], boolean][] = []
+    onTestFinished(
+      onProgressWrite((_before, after, _storage, saved) => {
+        told.push([Object.keys(JSON.parse(after).souls), saved])
+      }),
+    )
+    const { free, storage } = full()
+    const plain = follow(vi.fn(), {}, storage)
+    expect(plain.view.update(soul(61))).toBe(false)
+    expect(told).toEqual([])
+    const { view } = follow(vi.fn(), { keepUnsaved: true }, storage)
+    view.update(soul(62))
+    view.update(soul(63))
+    free()
+    view.update(soul(64))
+    expect(told).toEqual([
+      [['62'], false],
+      [['62', '63'], false],
+      [['62', '63', '64'], true],
+    ])
+  })
+
+  describe('lo que no cupo es del personaje que lo marcó', () => {
+    const active = (id: string) => {
+      const character = { id, name: id, server: null, head: null, readOnly: false }
+      writeCharacters(localStorage, { v: 1, active: id, list: [character] })
+    }
+
+    it('al cambiar a otro que tiene guardado lo mismo, no pasa a él', () => {
+      active('lin')
+      updateProgress(localStorage, soul(60))
+      const { free, storage } = full()
+      const { view, onChange } = follow(vi.fn(), { keepUnsaved: true }, storage)
+      view.update(soul(62))
+      expect(Object.keys(view.progress.souls)).toEqual(['60', '62'])
+      // Kiwi tiene justo lo mismo que Lin tenía guardado: el texto no cambia.
+      commitProgress(() => {
+        updateProgress(localStorage, (p) => ({ ...p }))
+        active('kiwi')
+      })
+      expect(onChange).toHaveBeenCalled()
+      expect(Object.keys(view.progress.souls)).toEqual(['60'])
+      free()
+      view.update(soul(63))
+      expect(souls()).toEqual(['60', '63'])
+    })
+
+    it('tampoco si el cambio fue en otra pestaña y aún no se supo', () => {
+      active('lin')
+      const { free, storage } = full()
+      const { view } = follow(vi.fn(), { keepUnsaved: true }, storage)
+      view.update(soul(62))
+      active('kiwi')
+      free()
+      view.update(soul(63))
+      expect(souls()).toEqual(['63'])
+    })
   })
 
   it('bloqueado del todo, lo marcado dura lo que la página', () => {
