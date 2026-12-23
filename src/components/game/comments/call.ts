@@ -9,12 +9,13 @@ import { apiFetch } from '@/lib/site/api-fetch'
 export async function call<T>(
   url: string,
   write?: { method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown },
+  /** Solo la cambia la lectura del hilo público (thread.ts). */
+  cache: RequestCache = 'no-store',
 ): Promise<{ status: number; data: (T & { error?: string }) | null }> {
   return apiFetch<T & { error?: string }>(url, {
     method: write?.method,
     json: write?.body,
     keepalive: write !== undefined,
-    // El hilo público se guarda un minuto (thread.ts): lo decide el `Cache-Control` de cada respuesta.
-    cache: 'default',
+    cache,
   })
 }

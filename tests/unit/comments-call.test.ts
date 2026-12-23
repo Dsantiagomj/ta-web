@@ -1,10 +1,11 @@
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { call } from '@/components/game/comments/call'
+import { requestThread } from '@/components/game/comments/thread'
 
 // Al cerrar la pestaña el navegador corta las peticiones sin `keepalive`: el comentario se perdía
 // sin avisar.
-const fetched = vi.fn(async () => new Response(null, { status: 204 }))
+const fetched = vi.fn(async () => new Response('{}'))
 vi.stubGlobal('fetch', fetched)
 afterEach(() => fetched.mockClear())
 
@@ -30,9 +31,23 @@ it('leer el hilo no: sin página, nadie lo espera', async () => {
 })
 
 // El hilo público se guarda un minuto en caché (PUBLIC_THREAD, src/lib/comments/http.ts): lo decide
-// su `Cache-Control`. Con `no-store` cada lectura se la saltaría.
-it('leer el hilo no pide saltarse la caché', async () => {
-  await call('/api/comentarios?guide=7')
-  const [url, init] = fetched.mock.calls[0] as unknown as [string, RequestInit]
-  expect(new Request(new URL(url, 'https://torrentearcano.com'), init).cache).toBe('default')
+// su `Cache-Control`. Con `no-store` cada lectura se la saltaría. Lo privado nunca pasa por ella.
+it('solo la lectura del hilo público usa la caché del navegador', async () => {
+  const read = (url: string, cache?: RequestCache) => call(url, undefined, cache)
+  await requestThread(7, false, read)
+  await requestThread(7, true, read)
+  await call('/api/tablero/a1')
+  await call('/api/tablero/a1', { method: 'DELETE' })
+  const calls = fetched.mock.calls as unknown as [string, RequestInit][]
+  expect(
+    calls.map(([url, init]) => [
+      url,
+      new Request(new URL(url, 'https://torrentearcano.com'), init).cache,
+    ]),
+  ).toEqual([
+    ['/api/comentarios?guide=7', 'default'],
+    ['/api/comentarios/miembro?guide=7', 'no-store'],
+    ['/api/tablero/a1', 'no-store'],
+    ['/api/tablero/a1', 'no-store'],
+  ])
 })
