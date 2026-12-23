@@ -27,8 +27,10 @@ import {
   LOCK_KEY,
   dequeue,
   enqueue,
+  latest,
   readQueue,
   readState,
+  withoutSent,
   writeState,
   type SyncStorage,
 } from './queue'
@@ -70,8 +72,17 @@ export interface SyncDeps {
 }
 
 export interface Sync {
-  /** Envía la cola. Con `wait`, espera su turno si otra pestaña envía (cerrar sesión). */
-  flush(options?: { wait?: boolean; keepalive?: boolean }): Promise<FlushResult>
+  /**
+   * Envía la cola y lo que no cupo en ella. Con `wait`, espera su turno si otra pestaña envía
+   * (cerrar sesión). `extra`: más que enviar que tampoco cupo.
+   */
+  flush(options?: {
+    wait?: boolean
+    keepalive?: boolean
+    extra?: SyncEntry[]
+  }): Promise<FlushResult>
+  /** Lo que no cupo en la cola y aún no se envió: solo lo sabe esta pestaña. */
+  readonly unsaved: SyncEntry[]
   /** Trae y mezcla lo del servidor. */
   pull(since?: number): Promise<'ok' | 'retry' | 'rate-limited' | 'stopped'>
   start(): void
@@ -90,13 +101,53 @@ function markCaptured(storage: SyncStorage, entries: SyncEntry[]): void {
 /**
  * Apunta en la cola lo del navegador posterior a `capturedAt`: lo que se marcó mientras no
  * había sincronizador (sin red al cargar, la sesión caducada). Sin esto, cerrar sesión lo
- * borraría sin que el servidor lo tuviera. Lo usan el arranque y cerrar sesión.
+ * borraría sin que el servidor lo tuviera. Lo usan el arranque y `sendAll`. Devuelve lo que no
+ * cupo en la cola: no cuenta como apuntado y hay que enviarlo desde aquí (`extra` de `flush`).
  */
-export function captureUnsent(storage: SyncStorage): void {
+export function captureUnsent(storage: SyncStorage): SyncEntry[] {
   const since = readState(storage).capturedAt ?? 0
   const unsent = toEntries(readProgress(storage)).filter((entry) => entry.at > since)
-  enqueue(storage, unsent)
+  if (!enqueue(storage, unsent)) return unsent
   markCaptured(storage, unsent)
+  return []
+}
+
+/** El progreso tal como está guardado, para saber si cambió; `undefined` si no se puede leer. */
+export function progressText(storage: SyncStorage): string | null | undefined {
+  try {
+    return storage.getItem(PROGRESS_KEY)
+  } catch {
+    return undefined
+  }
+}
+
+/** Intentos de enviarlo todo: si mientras se envía se marca algo más, se envía también. */
+const SEND_ROUNDS = 3
+
+/**
+ * Envía todo lo de este navegador antes de quitarlo de él (cerrar sesión, cambiar de personaje).
+ * `all` si la cuenta lo tiene todo: la cola vacía no basta, porque con el navegador lleno algo
+ * pudo no caber en ella. `text` es el progreso que se envió. `unsaved`: lo que no cupo antes.
+ */
+export async function sendAll(
+  storage: SyncStorage,
+  sync: Sync,
+  unsaved: SyncEntry[] = [],
+): Promise<{ result: FlushResult; all: boolean; text: string | null | undefined }> {
+  let extra = unsaved
+  for (let round = 1; ; round += 1) {
+    extra = [...extra, ...captureUnsent(storage)]
+    const text = progressText(storage)
+    const result = await sync.flush({ wait: true, ...(extra.length > 0 && { extra }) })
+    const all =
+      (result === 'ok' || extra.length === 0) &&
+      !sync.unsaved?.length &&
+      readQueue(storage).length === 0 &&
+      text !== undefined &&
+      progressText(storage) === text
+    if (all || result !== 'ok' || round === SEND_ROUNDS) return { result, all, text }
+    extra = []
+  }
 }
 
 export function createSync(deps: SyncDeps): Sync {
@@ -119,6 +170,10 @@ export function createSync(deps: SyncDeps): Sync {
   let timer: ReturnType<typeof setTimeout> | undefined
   let failures = 0
   let lastPull: number | undefined
+  /** Lo que no cupo en la cola (el navegador, lleno): se envía desde aquí. */
+  let unsaved: SyncEntry[] = []
+  /** De qué personaje es: si este navegador pasa a otro, ya no se envía a su nombre. */
+  let unsavedOf: string | undefined
   let unhook: (() => void) | undefined
 
   const clearTimer = () => {
@@ -175,6 +230,32 @@ export function createSync(deps: SyncDeps): Sync {
     clearTimer()
   }
 
+  /** Guarda aparte lo que no cupo en la cola, con lo que ya hubiera del mismo personaje. */
+  const keep = (entries: SyncEntry[]) => {
+    const { profile } = readState(storage)
+    unsaved = latest(unsavedOf === profile ? [...unsaved, ...entries] : entries)
+    unsavedOf = profile
+  }
+  /** Lo que falta por enviar: la cola con lo que no cupo; de una misma clave, lo más reciente. */
+  const pending = () => {
+    keep([])
+    const queued = readQueue(storage)
+    if (unsaved.length === 0) return queued
+    return latest([...queued, ...unsaved].sort((a, b) => a.at - b.at))
+  }
+  /** Apunta en la cola; lo que no cabe se queda aquí y entra, junto, cuando haya sitio. */
+  const note = (entries: SyncEntry[]) => {
+    const before = pending()
+    const all = unsaved.length === 0 ? entries : [...before, ...entries]
+    if (!enqueue(storage, all)) return keep(entries)
+    markCaptured(storage, [...unsaved, ...entries])
+    unsaved = []
+  }
+  const settle = (sent: SyncEntry[]) => {
+    dequeue(storage, sent)
+    unsaved = withoutSent(unsaved, sent)
+  }
+
   /** Envía un trozo; si el servidor rechaza alguna entrada, parte el trozo hasta soltar la que falla. */
   async function send(
     chunk: SyncEntry[],
@@ -198,7 +279,7 @@ export function createSync(deps: SyncDeps): Sync {
         return send(chunk, keepalive, true)
       }
       case 'ok':
-        dequeue(storage, chunk)
+        settle(chunk)
         failures = 0
         return 'ok'
       case 'unauthorized':
@@ -218,23 +299,20 @@ export function createSync(deps: SyncDeps): Sync {
         return 'retry'
       case 'read-only':
         // Ese personaje no guardará nada sin Premium: reintentar no sirve y atascaría la cola.
-        dequeue(storage, chunk)
+        settle(chunk)
         failures = 0
         return 'ok'
       case 'rejected': {
         // Lo que el servidor señaló nunca se admitirá: se suelta y lo demás se envía otra vez.
         const bad = new Set(result.indexes)
-        dequeue(
-          storage,
-          chunk.filter((_, index) => bad.has(index)),
-        )
+        settle(chunk.filter((_, index) => bad.has(index)))
         const rest = chunk.filter((_, index) => !bad.has(index))
         return rest.length > 0 ? send(rest, keepalive) : 'ok'
       }
       case 'too-large': {
         if (chunk.length === 1) {
           // Una sola entrada que no cabe nunca cabrá: se suelta para no atascar la cola.
-          dequeue(storage, chunk)
+          settle(chunk)
           return 'ok'
         }
         const middle = Math.ceil(chunk.length / 2)
@@ -248,8 +326,9 @@ export function createSync(deps: SyncDeps): Sync {
   }
 
   async function flush(
-    options: { wait?: boolean; keepalive?: boolean } = {},
+    options: { wait?: boolean; keepalive?: boolean; extra?: SyncEntry[] } = {},
   ): Promise<FlushResult> {
+    keep(options.extra ?? [])
     if (stopped) return 'stopped'
     const turn = await withTurn(options.wait === true, async (): Promise<FlushResult> => {
       const wait = (readState(storage).retryAt ?? 0) - now()
@@ -257,7 +336,7 @@ export function createSync(deps: SyncDeps): Sync {
         schedule(wait)
         return 'rate-limited'
       }
-      const queued = readQueue(storage)
+      const queued = pending()
       for (const chunk of chunkEntries(queued)) {
         const outcome = await send(chunk, options.keepalive === true)
         if (outcome !== 'ok') return outcome
@@ -335,6 +414,9 @@ export function createSync(deps: SyncDeps): Sync {
     get stopped() {
       return stopped
     },
+    get unsaved() {
+      return unsaved
+    },
     start() {
       if (started || stopped) return
       started = true
@@ -343,8 +425,7 @@ export function createSync(deps: SyncDeps): Sync {
         const delta = changedEntries(parseProgress(before), parseProgress(after))
         if (delta.length === 0) return
         // Parada (401), la cola sigue creciendo: se envía cuando la sesión vuelva.
-        enqueue(storage, delta)
-        markCaptured(storage, delta)
+        note(delta)
         schedule()
       })
       doc?.addEventListener('visibilitychange', onVisibility)
@@ -352,7 +433,7 @@ export function createSync(deps: SyncDeps): Sync {
       win?.addEventListener('online', onOnline)
       // Lo marcado sin sincronizador (sin red al cargar, sesión caducada) entra en la cola; lo
       // que quedó en la cola de otra visita sale ya; luego se trae todo lo del servidor.
-      captureUnsent(storage)
+      keep(captureUnsent(storage))
       void flush().then(() => pull())
     },
     stop() {

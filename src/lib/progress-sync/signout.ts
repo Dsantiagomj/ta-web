@@ -12,7 +12,7 @@ import { isAllSent, pushPlanners } from '@/lib/planner/client/sync'
 import { getMe } from '@/lib/site/me'
 
 import { forgetAccountTraces } from './account-traces'
-import { toEntries } from './entries'
+import { toEntries, type SyncEntry } from './entries'
 import { restoreGuest } from './guest'
 import { startImport } from './imports'
 import {
@@ -20,13 +20,12 @@ import {
   QUEUE_KEY,
   STATE_KEY,
   enqueue,
-  readQueue,
   readState,
   writeState,
   type SyncStorage,
 } from './queue'
 import { activeSync } from './start'
-import { captureUnsent, createPageSync, type Sync } from './sync'
+import { createPageSync, sendAll, type Sync } from './sync'
 import type { FetchLike } from './transport'
 
 /** Lo que elige el miembro cuando queda progreso fuera de su cuenta. */
@@ -107,6 +106,7 @@ async function sendAndClearProgress(
   // Con el diálogo de importar sin contestar, lo de este navegador no está en la cuenta: salir
   // no lo borra (se ofrecerá otra vez al entrar).
   if (readState(storage).pending) return true
+  let unsaved: SyncEntry[] = []
   // Se dejó progreso fuera al importar: borrarlo sin avisar rompería lo que dice el diálogo.
   if (readState(storage).leftOut) {
     if (!deps.ask) return true
@@ -131,22 +131,18 @@ async function sendAndClearProgress(
       }
       // Sin tocar lo marcado de la cola: «importar» apunta todo lo del navegador; el servidor
       // fusiona por la hora de cada entrada, así que reenviar lo que ya tiene no cambia nada.
-      enqueue(storage, toEntries(readProgress(storage as Storage)))
+      const everything = toEntries(readProgress(storage as Storage))
+      if (!enqueue(storage, everything)) unsaved = everything
     }
   }
   const sync = deps.sync ?? activeSync() ?? createPageSync(storage)
 
-  // Lo marcado sin sincronizador (sin red al cargar, sesión caducada) también tiene que salir
-  // antes de borrar: si no, la cola vacía diría que el servidor ya lo tiene.
-  captureUnsent(storage)
-  // Lo que se marque mientras se envía también sale: se repite hasta ver la cola vacía.
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const result = await sync.flush({ wait: true })
-    if (result === 'stopped') return readQueue(storage).length === 0 ? clear(storage, sync) : true
-    if (result !== 'ok') return false
-    if (readQueue(storage).length === 0) return clear(storage, sync)
-  }
-  return false
+  // Lo marcado sin sincronizador (sin red al cargar, sesión caducada), lo que no cupo en la cola y
+  // lo que se marque mientras se envía también tienen que salir antes de borrar.
+  const { result, all, text } = await sendAll(storage, sync, unsaved)
+  // Sin poder leer el progreso no se sabe si salió: se sale sin borrarlo.
+  if (result === 'stopped' || text === undefined) return all ? clear(storage, sync) : true
+  return result === 'ok' && all ? clear(storage, sync) : false
 }
 
 function clear(storage: SyncStorage, sync: Sync): true {

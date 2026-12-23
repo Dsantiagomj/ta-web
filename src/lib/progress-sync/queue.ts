@@ -37,24 +37,28 @@ function writeQueue(storage: SyncStorage, entries: SyncEntry[]): boolean {
   }
 }
 
-/** Apunta cambios en la cola: una clave que ya estaba se sustituye por la nueva. */
-export function enqueue(storage: SyncStorage, entries: SyncEntry[]): void {
-  if (entries.length === 0) return
-  const bySlot = new Map(readQueue(storage).map((entry) => [slotKey(entry), entry]))
-  for (const entry of entries) bySlot.set(slotKey(entry), entry)
-  writeQueue(storage, [...bySlot.values()])
+/**
+ * Apunta cambios en la cola: una clave que ya estaba se sustituye por la nueva. `false` si no
+ * cupieron: entonces la cola sigue como estaba y lo que se apuntaba solo está en el progreso.
+ */
+export function enqueue(storage: SyncStorage, entries: SyncEntry[]): boolean {
+  return entries.length === 0 || writeQueue(storage, latest([...readQueue(storage), ...entries]))
 }
 
-/**
- * Quita de la cola lo que el servidor ya tiene. Lo que cambió mientras se enviaba (otra entrada
- * en la misma clave) se queda.
- */
-export function dequeue(storage: SyncStorage, sent: SyncEntry[]): void {
+/** Una entrada por clave: la última de la lista. */
+export const latest = (entries: SyncEntry[]): SyncEntry[] => [
+  ...new Map(entries.map((entry) => [slotKey(entry), entry])).values(),
+]
+
+/** Lo que queda de `entries` sin lo ya enviado: lo que cambió mientras tanto (otra entrada en la misma clave) sigue. */
+export function withoutSent(entries: SyncEntry[], sent: SyncEntry[]): SyncEntry[] {
   const done = new Map(sent.map((entry) => [slotKey(entry), JSON.stringify(entry)]))
-  writeQueue(
-    storage,
-    readQueue(storage).filter((entry) => done.get(slotKey(entry)) !== JSON.stringify(entry)),
-  )
+  return entries.filter((entry) => done.get(slotKey(entry)) !== JSON.stringify(entry))
+}
+
+/** Quita de la cola lo que el servidor ya tiene. */
+export function dequeue(storage: SyncStorage, sent: SyncEntry[]): void {
+  writeQueue(storage, withoutSent(readQueue(storage), sent))
 }
 
 export function clearQueue(storage: SyncStorage): void {
@@ -120,10 +124,12 @@ export function readState(storage: SyncStorage): SyncState {
   }
 }
 
-export function writeState(storage: SyncStorage, state: SyncState): void {
+/** `false` si no se pudo guardar: sigue el de antes. */
+export function writeState(storage: SyncStorage, state: SyncState): boolean {
   try {
     storage.setItem(STATE_KEY, JSON.stringify(state))
+    return true
   } catch {
-    // Sin localStorage el estado vive solo hasta cerrar la pestaña.
+    return false
   }
 }

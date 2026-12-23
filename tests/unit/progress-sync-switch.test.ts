@@ -186,6 +186,51 @@ describe('cambiar de personaje', () => {
     expect(activeSync()?.stopped).toBe(false)
   })
 
+  it('si no puede apuntar que ahora es Kiwi (sin espacio), devuelve lo de Lin', async () => {
+    await linWithUnsent()
+    const storage = window.localStorage
+    const setItem = storage.setItem.bind(storage)
+    const spy = vi.spyOn(storage, 'setItem').mockImplementation((key: string, value: string) => {
+      if (key === STATE_KEY && value.includes('kiwi')) {
+        throw new DOMException('lleno', 'QuotaExceededError')
+      }
+      setItem(key, value)
+    })
+    onTestFinished(() => spy.mockRestore())
+
+    // Con lo de Kiwi a nombre de Lin, la siguiente sincronización los mezclaría en la cuenta.
+    expect(await switchCharacter('kiwi', { storage })).toBe('failed')
+    expect(readState(storage).profile).toBe('lin')
+    expect(readCharacters(storage)?.active).toBe('lin')
+    expect(Object.keys(readProgress(storage).quests).sort()).toEqual(['1', '2'])
+    expect(readProgress(storage).souls).toEqual({})
+    expect(activeSync()?.stopped).toBe(false)
+  })
+
+  it('lo de Lin que no cabe en la cola se le envía igual antes de cambiar', async () => {
+    await linWithUnsent()
+    const storage = window.localStorage
+    const setItem = storage.setItem.bind(storage)
+    const spy = vi.spyOn(storage, 'setItem').mockImplementation((key: string, value: string) => {
+      if (key === QUEUE_KEY) throw new DOMException('lleno', 'QuotaExceededError')
+      setItem(key, value)
+    })
+    onTestFinished(() => spy.mockRestore())
+    const progress = readProgress(storage)
+    writeProgress(storage, {
+      ...progress,
+      quests: { ...progress.quests, 3: { o: 'done', at: 400 } },
+    })
+
+    expect(await switchCharacter('kiwi', { storage })).toBe('ok')
+    const sent = calls.filter((call) => call.method === 'POST')
+    expect(new Set(sent.map((call) => call.body?.profile))).toEqual(new Set(['lin']))
+    expect(sent.flatMap((call) => call.body!.entries)).toContainEqual(
+      expect.objectContaining({ key: '3', at: 400 }),
+    )
+    expect(Object.keys(readProgress(storage).quests)).toEqual(['77'])
+  })
+
   it('una marca hecha mientras se trae a Kiwi no se pierde: se queda en Lin', async () => {
     await linWithUnsent()
     const fetch = vi.mocked(
