@@ -4,8 +4,9 @@ import type { Payload } from 'payload'
 import { ACHIEVEMENT_PAGES_TAG } from '../achievements/cache'
 import { CHECKLISTS_TAG } from '../checklists/cache'
 import { DOFUS_GUIDES_TAG } from '../dofus-guides/cache'
-import { GUIDE_PAGES_REVALIDATE, GUIDE_PAGES_TAG } from '../guides/cache'
+import { GUIDE_PAGES_TAG } from '../guides/cache'
 import { PAGES_TAG } from '../pages/cache'
+import { DATA_CACHE_REVALIDATE } from '../site/data-cache'
 import type { SearchIndex } from './guide-index'
 import { readSearchIndex } from './read-index'
 
@@ -19,6 +20,6 @@ import { readSearchIndex } from './read-index'
 export function cachedSearchIndex(payload: Payload): Promise<SearchIndex> {
   return unstable_cache(() => readSearchIndex(payload), ['site-search-index', 'content'], {
     tags: [GUIDE_PAGES_TAG, ACHIEVEMENT_PAGES_TAG, DOFUS_GUIDES_TAG, CHECKLISTS_TAG, PAGES_TAG],
-    revalidate: GUIDE_PAGES_REVALIDATE,
+    revalidate: DATA_CACHE_REVALIDATE,
   })()
 }
