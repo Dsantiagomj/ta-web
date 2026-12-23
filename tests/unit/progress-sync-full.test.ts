@@ -164,6 +164,17 @@ describe('con el navegador lleno', () => {
       expect(account.entry('1203')).toMatchObject({ at: 200, removed: true })
     })
 
+    it.each([
+      ['en la cola', []],
+      ['sin sitio en ella', [QUEUE_KEY]],
+    ])('con el reloj hacia atrás se envía lo último que se marcó: %s', async (_, keys) => {
+      const { storage, sync, account } = await start(new Set(keys))
+      mark(storage, '1203', 1000)
+      writeProgress(storage, undoTo(readProgress(storage), emptyProgress(), 500))
+      expect(await sync.flush({ wait: true })).toBe('ok')
+      expect(account.entry('1203')).toMatchObject({ at: 500, removed: true })
+    })
+
     it('si otra pestaña cerró la sesión, ya no es de ninguna cuenta y no se envía', async () => {
       const { sync, account, view } = await click(new Set([PROGRESS_KEY]))
       expect(await sync.flush({ wait: true })).toBe('ok')
