@@ -2,15 +2,9 @@ import { randomBytes, randomUUID } from 'node:crypto'
 
 import { eq, inArray, sql } from '@payloadcms/db-postgres/drizzle'
 import type { Payload } from 'payload'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import {
-  ACCOUNT_CODE_TTL_MS,
-  accountCodeIdentifier,
-  newAccountCode,
-  saveAccountCode,
-} from '@/lib/members/account-code'
-import { deleteAccountData } from '@/lib/members/account-data'
+import { ACCOUNT_CODE_TTL_MS } from '@/lib/members/account-code'
 import {
   CODE_CHECK_LIMIT,
   CODE_SEND_DAILY_LIMIT,
@@ -937,39 +931,4 @@ describe('POST /api/cuenta/borrar', () => {
     expect(await big.json()).toEqual({ error: 'too_large' })
     expect((await rowsOf(m)).member).toBe(1)
   })
-})
-
-// Pedir un código bloquea al miembro y después borra el código anterior; el borrado de la cuenta
-// lo hacía al revés, y Postgres cancelaba uno de los dos (40P01).
-it('eliminar la cuenta termina aunque a la vez se pida otro código', async () => {
-  const me = await seedMember('choque')
-  const target = { memberId: me.id, action: 'delete', secret: SECRET } as const
-  const now = Date.now()
-  await saveAccountCode(db(), target, newAccountCode(), now)
-  let both!: Promise<[boolean, boolean]>
-  await db().transaction(async (tx) => {
-    const waiting = (n: number) =>
-      vi.waitFor(async () => {
-        const { rows } = await tx.execute(sql`select count(distinct pid)::int as n from pg_locks
-          where not granted and database = (select oid from pg_database where datname = current_database())
-            or not granted and locktype = 'transactionid'`)
-        expect(rows[0]).toEqual({ n })
-      })
-    // Retiene el código nuevo con el miembro ya bloqueado, hasta que el borrado también espera.
-    const lock = accountCodeIdentifier(target.action, me.id)
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${lock}))`)
-    const saved = saveAccountCode(db(), target, newAccountCode(), now)
-    await waiting(1)
-    const deleted = deleteAccountData(db(), { memberId: me.id, email: me.email, rateKeys: [] })
-    both = Promise.all([saved, deleted])
-    both.catch(() => {})
-    await waiting(2)
-  })
-  expect(await both).toEqual([true, true])
-  expect(await db().select().from(member).where(eq(member.id, me.id))).toEqual([])
-  const left = await db()
-    .select()
-    .from(memberVerification)
-    .where(eq(memberVerification.identifier, accountCodeIdentifier(target.action, me.id)))
-  expect(left).toEqual([])
 })

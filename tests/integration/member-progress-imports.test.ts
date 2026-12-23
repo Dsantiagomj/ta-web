@@ -28,6 +28,7 @@ import {
   memberRateLimit,
 } from '@/lib/members/schema'
 
+import { untilSomeoneWaits } from './fixtures/locks'
 import { startPayload } from './payload'
 
 const captureException = vi.hoisted(() => vi.fn())
@@ -851,20 +852,6 @@ describe('las importaciones vencidas', () => {
 // personaje: con la cuenta borrándose al revés, cada transacción esperaba a la otra y Postgres
 // cancelaba una (40P01).
 describe('importar o guardar mientras se borra la cuenta o el personaje', () => {
-  type Tx = Parameters<Parameters<Payload['db']['drizzle']['transaction']>[0]>[0]
-
-  /** Espera a que otra transacción se quede esperando a la de `tx`. */
-  async function untilSomeoneWaits(tx: Tx) {
-    for (let i = 0; i < 200; i++) {
-      const found = await tx.execute(
-        sql`select 1 from pg_locks where not granted and pg_backend_pid() = any(pg_blocking_pids(pid))`,
-      )
-      if (found.rows.length > 0) return
-      await new Promise((resolve) => setTimeout(resolve, 10))
-    }
-    throw new Error('Nadie llegó a esperar')
-  }
-
   /** `other` empieza con la fila ya bloqueada por el borrado, que termina con ella esperando. */
   async function duringDeletion(
     remove: { from: typeof member | typeof memberProfile; id: string },

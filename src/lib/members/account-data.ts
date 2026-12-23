@@ -13,6 +13,7 @@ import { savedGuidesOf } from '@/lib/saved-guides/store'
 import { avatarOf } from './avatar'
 import { signUpNotesOf } from './devices'
 import { groupsForExport } from './groups'
+import { isDeadlock } from './locks'
 import {
   member,
   memberAccount,
@@ -343,17 +344,34 @@ export function verificationBelongsTo(
  * progreso y derechos salen por `on delete cascade` del miembro; lo que no cuelga de él por
  * clave foránea se borra aquí: las verificaciones (por correo y por id en el valor: reinicios
  * de contraseña y estados de OAuth) y los contadores de límite que llevan su id o el HMAC de
- * su correo (`emailHash`: el de los registros apuntados por navegador, devices.ts). Repetirlo no falla: sin miembro no hay nada que borrar y devuelve `false`.
+ * su correo (`emailHash`: el de los registros apuntados por navegador, devices.ts). Repetirlo no
+ * falla: sin miembro no hay nada que borrar y devuelve `false`.
+ *
+ * Si Postgres la cancela por un choque con otra transacción (dos cuentas que comparten grupos y se
+ * eliminan a la vez, por ejemplo), se repite: eliminar la cuenta no puede quedarse a medias.
  */
 export async function deleteAccountData(
   db: Drizzle,
   target: { memberId: string; email: string; rateKeys: string[]; emailHash?: string },
 ): Promise<boolean> {
+  for (let left = DELETE_ATTEMPTS - 1; ; left -= 1) {
+    try {
+      return await deleteOnce(db, target)
+    } catch (error) {
+      if (left === 0 || !isDeadlock(error)) throw error
+    }
+  }
+}
+
+const DELETE_ATTEMPTS = 5
+
+async function deleteOnce(
+  db: Drizzle,
+  target: { memberId: string; email: string; rateKeys: string[]; emailHash?: string },
+): Promise<boolean> {
   const email = target.email.trim().toLowerCase()
   return db.transaction(async (tx) => {
-    // Antes de borrar nada, el miembro y sus personajes, siempre en ese orden: es el que siguen
-    // pedir un código, guardar progreso, importar y deshacer. Al revés, cada transacción
-    // esperaría a la otra y Postgres cancelaría una, que podía ser este borrado.
+    // Antes de borrar nada, el miembro y sus personajes, en ese orden (locks.ts).
     await tx
       .select({ id: member.id })
       .from(member)

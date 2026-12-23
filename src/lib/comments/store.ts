@@ -3,6 +3,7 @@
 import { and, desc, eq, inArray, lt, or, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { breedById, breedImage, isGender } from '@/lib/members/breeds'
+import { holdMember } from '@/lib/members/locks'
 import {
   member,
   memberComment,
@@ -458,6 +459,8 @@ export async function blockMember(db: Drizzle, memberId: string, by: string): Pr
  */
 export async function unblockMember(db: Drizzle, memberId: string): Promise<void> {
   await db.transaction(async (tx) => {
+    // Antes que el bloqueo y los comentarios (members/locks.ts).
+    if (!(await holdMember(tx, memberId))) return
     await lockMemberComments(tx, memberId)
     await tx.delete(memberCommentBlock).where(eq(memberCommentBlock.memberId, memberId))
     await tx
