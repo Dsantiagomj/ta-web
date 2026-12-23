@@ -6,8 +6,8 @@ import { pagesLeftStale } from '@/lib/site/stale-pages'
 
 export const STALE_PAGES_NOTICE =
   'Aviso: las páginas que el sitio ya tenía guardadas siguen con el contenido anterior; un ' +
-  'script no puede caducarlas. Cambian con un redeploy del servicio web (reiniciarlo no basta: ' +
-  'conserva las páginas guardadas) o cuando caduquen, en un día.'
+  'script no puede caducarlas. Cambian al reiniciar el servicio web, que arranca sin ellas, o ' +
+  'cuando caduquen, en un día.'
 
 interface Options {
   onExit?: (listener: () => void) => void
@@ -15,7 +15,7 @@ interface Options {
 }
 
 /**
- * Al terminar el proceso, también si falla a medias, avisa de que hace falta un redeploy, solo si
+ * Al terminar el proceso, también si falla a medias, avisa de que hace falta un reinicio, solo si
  * se guardó algo que se ve en la web: ni en seco, ni sin cambios, ni si todo fueron borradores.
  */
 export function noticeStalePagesOnExit({

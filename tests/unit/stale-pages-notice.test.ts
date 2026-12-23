@@ -66,10 +66,10 @@ describe('el aviso de las páginas guardadas', () => {
     expect(log).toHaveBeenCalledOnce()
   })
 
-  it('dice que hace falta un redeploy y que reiniciar no basta', async () => {
+  it('dice que basta con reiniciar el servicio web', async () => {
     const { notice } = await setup()
-    expect(notice).toMatch(/redeploy/)
-    expect(notice).toMatch(/reiniciar\S* no basta/i)
+    expect(notice).toMatch(/al reiniciar el servicio web/)
+    expect(notice).not.toMatch(/no basta/)
   })
 })
 

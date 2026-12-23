@@ -31,6 +31,18 @@ export async function register() {
     await Sentry.flush(2000)
     process.exit(1)
   }
+  // Lo guardado por el proceso anterior no se sirve: las etiquetas que caducó murieron con él
+  // (src/lib/site/clear-data-cache.ts). Next no atiende peticiones hasta que register() acaba. Si
+  // no se puede vaciar, se arranca igual: una página vieja es mejor que ninguna. En next dev, no.
+  if (process.env.NODE_ENV === 'production') {
+    const { clearDataCache } = await import('./lib/site/clear-data-cache')
+    try {
+      clearDataCache(process.env.NEXT_DIST_DIR?.trim() || undefined)
+    } catch (error) {
+      console.error('No se pudieron vaciar las páginas guardadas:', error)
+      Sentry.captureException(error)
+    }
+  }
   // Un vaciado de la CDN programado, o el reintento de uno que falló, muere con su proceso: el
   // que arranca vacía una vez, haya o no algo pendiente (src/lib/site/cdn-purge.ts).
   const { scheduleCdnPurge } = await import('./lib/site/cdn-purge')
