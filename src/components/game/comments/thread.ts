@@ -35,7 +35,7 @@ async function inTime<T>(answer: Promise<T>): Promise<T | null> {
 export async function requestThread<R extends { status: number }>(
   guideId: number,
   member: boolean | null,
-  get: (url: string) => Promise<R>,
+  get: (url: string, cache?: RequestCache) => Promise<R>,
   before?: string,
 ): Promise<{ member: boolean | null; response: R; unsure: boolean }> {
   let known = member
@@ -48,7 +48,9 @@ export async function requestThread<R extends { status: number }>(
       return { member: member ?? true, response: own, unsure }
     else unsure = true
   }
-  return { member: known, response: await get(threadUrl(guideId, false, before)), unsure }
+  // El público se guarda un minuto: lo decide su `Cache-Control`, y con `no-store` se lo saltaría.
+  const response = await get(threadUrl(guideId, false, before), 'default')
+  return { member: known, response, unsure }
 }
 
 /**

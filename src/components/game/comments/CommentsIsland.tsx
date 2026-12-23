@@ -409,7 +409,7 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
       const thread = await requestThread(
         guideId,
         publicly ? false : member.current,
-        call<Page>,
+        (url, cache) => call<Page>(url, undefined, cache),
         before,
       )
       if (!publicly) member.current = thread.member

@@ -2,7 +2,7 @@
 // ida y vuelta. Nunca lanza: sin red, el estado es 0. Qué hacer con cada estado y con qué palabras
 // decirlo es de quien llama. No la usan lo que recibe el `fetch` de fuera (la sincronización del
 // progreso) ni lo que baja otra cosa que JSON. Lo público que sí se guarda en caché lleva
-// `cache: 'default'` (comments/call.ts).
+// `cache: 'default'` (comments/thread.ts).
 
 export interface ApiReply<T> {
   ok: boolean
