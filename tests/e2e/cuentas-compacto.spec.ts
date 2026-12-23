@@ -181,13 +181,26 @@ test('con Premium: «Encima del juego» abre la guía completa en una ventana, u
   await overlay.setViewportSize({ width: 320, height: 440 })
   const tip = overlay.locator('.ov__text .torre')
   await expect(tip).toContainText(seedGuide.tips)
-  const face = await tip.locator('.torre__face').boundingBox()
-  const box = await tip.locator('.torre__box').boundingBox()
-  const title = await tip.locator('.torre__box > :is(h2, h3, h4)').boundingBox()
-  expect(face!.width).toBeLessThan(36)
-  expect(face!.x).toBeGreaterThan(box!.x)
-  expect(face!.y).toBeGreaterThan(box!.y)
-  expect(Math.abs(face!.y + face!.height / 2 - (title!.y + title!.height / 2))).toBeLessThan(3)
+  // La ventana baja sus propias hojas de estilo: hasta que llegan, la cara sale a su tamaño de
+  // página. Y se mide todo a la vez, para que ningún cambio caiga entre dos medidas.
+  await overlay.waitForFunction(() =>
+    [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every((l) => l.sheet),
+  )
+  const { face, box, title } = await tip.evaluate((el) => {
+    const rect = (selector: string) => {
+      const { x, y, width, height } = el.querySelector(selector)!.getBoundingClientRect()
+      return { x, y, width, height }
+    }
+    return {
+      face: rect('.torre__face'),
+      box: rect('.torre__box'),
+      title: rect('.torre__box > :is(h2, h3, h4)'),
+    }
+  })
+  expect(face.width).toBeLessThan(36)
+  expect(face.x).toBeGreaterThan(box.x)
+  expect(face.y).toBeGreaterThan(box.y)
+  expect(Math.abs(face.y + face.height / 2 - (title.y + title.height / 2))).toBeLessThan(3)
   await expect(steps.nth(1)).toHaveAttribute('aria-current', 'step')
   await expect(steps.nth(0)).not.toHaveAttribute('aria-current', 'step')
   await overlay.keyboard.press('ArrowRight')
