@@ -100,7 +100,8 @@ export const memberRateLimit = pgTable('member_rate_limit', {
 
 /**
  * Qué guarda cada entrada de progreso; la clave es un id de DofusDB o el UUID de un paso.
- * `planner` es lo del planificador de Dofus (src/lib/planner/entries.ts).
+ * `planner` es lo del planificador de Dofus (src/lib/planner/entries.ts); lo añade a la base la
+ * migración 20261223_053947_member_planner_kind. Uno nuevo lleva la suya.
  */
 export const MEMBER_PROGRESS_KINDS = [
   'quest',
