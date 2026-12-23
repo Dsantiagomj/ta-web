@@ -37,7 +37,22 @@ export async function tradesForExport(db: Drizzle, memberId: string) {
       .where(mine)
       .orderBy(asc(memberTradeHold.profileId), asc(memberTradeHold.monsterId)),
     db
-      .select()
+      .select({
+        id: memberTrade.id,
+        fromMemberId: memberTrade.fromMemberId,
+        fromProfileId: memberTrade.fromProfileId,
+        toProfileId: memberTrade.toProfileId,
+        server: memberTrade.server,
+        status: memberTrade.status,
+        round: memberTrade.round,
+        fromConfirmedAt: memberTrade.fromConfirmedAt,
+        toConfirmedAt: memberTrade.toConfirmedAt,
+        fromReadAt: memberTrade.fromReadAt,
+        toReadAt: memberTrade.toReadAt,
+        createdAt: memberTrade.createdAt,
+        expiresAt: memberTrade.expiresAt,
+        closedAt: memberTrade.closedAt,
+      })
       .from(memberTrade)
       .where(inTrade)
       .orderBy(asc(memberTrade.createdAt), asc(memberTrade.id)),

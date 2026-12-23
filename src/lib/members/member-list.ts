@@ -6,13 +6,9 @@ import type { getPayload } from 'payload'
 
 import { isAdminUser } from '@/collections/editorial-access'
 
-import {
-  PAST_DUE_GRACE_MS,
-  isPremium,
-  type EntitlementSource,
-  type EntitlementStatus,
-} from './entitlements'
+import { isPremium, type EntitlementSource, type EntitlementStatus } from './entitlements'
 import { GrantError, type GrantActor } from './grants'
+import { accessUntil } from './premium-sql'
 import {
   member,
   memberAccount,
@@ -92,18 +88,12 @@ export async function listMembers(
 ): Promise<MemberList> {
   if (!isAdminUser(actor)) throw new GrantError('forbidden', 'Solo un administrador puede.')
 
-  // La regla de `isPremium`, en SQL: hasta cuándo da acceso cada derecho, y el más largo manda.
-  // Filtrar y ordenar por páginas pide que la base la sepa; las pruebas comparan las dos.
-  const { status, currentPeriodEnd } = memberEntitlement
+  // Filtrar y ordenar por páginas pide que la base sepa la regla: las pruebas la comparan con
+  // `isPremium`.
   const rights = db
     .select({
       memberId: memberEntitlement.memberId,
-      until: sql`max(case
-        when ${status} = 'active' and ${currentPeriodEnd} is null then 'infinity'::timestamptz
-        when ${status} in ('active', 'canceled') then ${currentPeriodEnd}
-        when ${status} = 'past_due'
-          then ${currentPeriodEnd} + ${PAST_DUE_GRACE_MS / 1000} * interval '1 second'
-      end)`.as('until'),
+      until: sql`max(${accessUntil})`.as('until'),
     })
     .from(memberEntitlement)
     .groupBy(memberEntitlement.memberId)
