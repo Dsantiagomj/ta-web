@@ -23,6 +23,7 @@ import type { OfflineSnapshot } from '@/lib/offline/start'
 import { offlineStrings } from '@/lib/offline/strings'
 import type { SwitchOutcome } from '@/lib/progress-sync/switch'
 import { readResume, type ResumeEntry } from '@/lib/resume/record'
+import { apiFetch } from '@/lib/site/api-fetch'
 import { isCharacterHead } from '@/lib/site/character-head'
 import type { Me, MeProfile } from '@/lib/site/me'
 import { type Mode, resolveMode } from '@/lib/theme/theme'
@@ -393,12 +394,9 @@ export function AccountButton({ member }: { member: Member }) {
     const ready = await prepareSignOut(setOverlay)
     if (ready === 'cancelled') return
     if (!ready) return setSignOutFailed(true)
-    try {
-      await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'same-origin' })
-    } finally {
-      // Toda la página cambia de dueño: lo más simple y seguro es volver a cargarla.
-      window.location.reload()
-    }
+    // Conteste lo que conteste, toda la página cambia de dueño: lo más simple y seguro es recargarla.
+    await apiFetch('/api/auth/sign-out', { method: 'POST' })
+    window.location.reload()
   }
 
   return (
