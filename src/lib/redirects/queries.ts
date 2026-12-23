@@ -3,7 +3,7 @@ import type { Payload } from 'payload'
 /**
  * Las redirecciones de dirección cambiada como pares [antigua, nueva], leídas como un
  * visitante (overrideAccess: false, sin usuario). Es una tabla pequeña: se lee entera y la
- * página la guarda en caché (src/app/(frontend)/[slug]/redirect-data.ts).
+ * página la guarda en caché (./published.ts).
  */
 export async function readSlugRedirects(payload: Payload): Promise<[string, string][]> {
   const { docs } = await payload.find({
