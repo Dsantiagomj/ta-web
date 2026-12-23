@@ -229,20 +229,29 @@ test.describe('página de una checklist', () => {
       await page.goto(`${url}#paso-3`)
       const row = step(page, 3).locator('.ck-need', { hasText: noteRow.name })
       await expect(row).toBeVisible()
-      const [amount, name, note] = await Promise.all(
-        [row.locator('b').first(), row.locator('.copyname__t'), row.getByText(noteRow.note)].map(
-          (part) => part.boundingBox(),
-        ),
-      )
+      // Las tres cajas en el mismo fotograma: el paso entra moviéndose (a 768px sube desde
+      // abajo) y, medidas de una en una, cada caja sale de un momento distinto.
+      const { amount, name, note } = await row.evaluate((el, text) => {
+        const box = (part: Element | null | undefined) => {
+          const { x, y, height } = part!.getBoundingClientRect()
+          return { x, y, height }
+        }
+        const holders = [...el.querySelectorAll('*')].filter((part) =>
+          part.textContent.includes(text),
+        )
+        return {
+          amount: box(el.querySelector('b')),
+          name: box(el.querySelector('.copyname__t')),
+          note: box(holders.at(-1)),
+        }
+      }, noteRow.note)
       const where = `${width}px`
-      expect(Math.abs(amount!.y - name!.y), `${where}: «1 ×» en la línea del nombre`).toBeLessThan(
-        3,
+      expect(Math.abs(amount.y - name.y), `${where}: «1 ×» en la línea del nombre`).toBeLessThan(3)
+      expect(note.y, `${where}: la alternativa, debajo`).toBeGreaterThanOrEqual(
+        name.y + name.height - 1,
       )
-      expect(note!.y, `${where}: la alternativa, debajo`).toBeGreaterThanOrEqual(
-        name!.y + name!.height - 1,
-      )
-      expect(Math.abs(note!.x - amount!.x), `${where}: desde el borde del texto`).toBeLessThan(1)
-      expect(note!.height, `${where}: «${noteRow.note}» en una línea`).toBeLessThan(24)
+      expect(Math.abs(note.x - amount.x), `${where}: desde el borde del texto`).toBeLessThan(1)
+      expect(note.height, `${where}: «${noteRow.note}» en una línea`).toBeLessThan(24)
       await page.goto('about:blank')
     }
   })
