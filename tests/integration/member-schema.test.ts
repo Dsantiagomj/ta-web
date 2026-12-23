@@ -24,7 +24,12 @@ const MEMBER_TABLES = [
   'member_group',
   'member_group_member',
   'member_import_offer',
+  'member_mute',
   'member_note',
+  'member_post',
+  'member_post_message',
+  'member_post_person',
+  'member_post_report',
   'member_profile',
   'member_progress',
   'member_progress_import',
@@ -153,6 +158,53 @@ describe('tablas de miembros', () => {
       'created_at timestamp with time zone',
       'member_id text',
     ])
+    expect(byTable.member_post).toEqual([
+      'body text',
+      'created_at timestamp with time zone',
+      'expires_at timestamp with time zone',
+      'hidden_by? text',
+      'id uuid',
+      'level integer',
+      'member_id text',
+      'needed integer',
+      'profile_id uuid',
+      'reports_cleared_at? timestamp with time zone',
+      'server text',
+      'status text',
+      'target_kind text',
+      'target_name text',
+      'target_ref text',
+    ])
+    expect(byTable.member_post_person).toEqual([
+      'joined_at? timestamp with time zone',
+      'last_read_at timestamp with time zone',
+      'member_id text',
+      'post_id uuid',
+      'profile_id uuid',
+    ])
+    expect(byTable.member_post_message).toEqual([
+      'body text',
+      'created_at timestamp with time zone',
+      'hidden_by? text',
+      'id uuid',
+      'member_id text',
+      'post_id uuid',
+      'reports_cleared_at? timestamp with time zone',
+    ])
+    expect(byTable.member_post_report).toEqual([
+      'created_at timestamp with time zone',
+      'id uuid',
+      'message_id? uuid',
+      'post_id uuid',
+      'reason text',
+      'reporter_id text',
+    ])
+    expect(byTable.member_mute).toEqual([
+      'created_at timestamp with time zone',
+      'member_id text',
+      'muted_id text',
+      'profile_id? uuid',
+    ])
     expect(byTable.member_block).toEqual([
       'blocked_by? text',
       'created_at timestamp with time zone',
@@ -275,6 +327,13 @@ describe('tablas de miembros', () => {
     expect(has('member_entitlement', 'member_id')).toBe(true)
     expect(has('member_device', 'device_hash, created_at')).toBe(true)
     expect(has('member_closed_session', 'member_id, closed_at')).toBe(true)
+    expect(has('member_post', 'target_kind, target_ref, server, expires_at')).toBe(true)
+    expect(has('member_post', 'member_id')).toBe(true)
+    expect(has('member_post', 'expires_at')).toBe(true)
+    expect(has('member_post_person', 'member_id')).toBe(true)
+    expect(has('member_post_message', 'post_id, created_at')).toBe(true)
+    expect(has('member_post_message', 'member_id')).toBe(true)
+    expect(has('member_mute', 'muted_id')).toBe(true)
     expect(
       defs.some(
         (def) =>

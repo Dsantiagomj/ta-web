@@ -10,7 +10,7 @@ import { member, memberEntitlement, memberGroup, memberProfile } from '@/lib/mem
 
 import { startPayload } from './payload'
 
-// PREM-7. La exportación de la cuenta (versión 5) lista los grupos del propio miembro y nada de
+// PREM-7. La exportación de la cuenta (versión 6) lista los grupos del propio miembro y nada de
 // los demás miembros.
 const NOW = new Date('2027-01-15T12:00:00.000Z')
 let payload: Payload
@@ -40,14 +40,14 @@ afterAll(async () => {
 })
 
 describe('exportAccountData con grupos', () => {
-  it('sube a la versión 5', () => {
-    expect(EXPORT_VERSION).toBe(5)
+  it('sube a la versión 6', () => {
+    expect(EXPORT_VERSION).toBe(6)
   })
 
   it('sin grupos lista un arreglo vacío', async () => {
     const solo = await newMember('Sola')
     const data = await exportAccountData(payload.db.drizzle, solo.id, NOW)
-    expect(data?.version).toBe(5)
+    expect(data?.version).toBe(6)
     expect(data?.groups).toEqual([])
   })
 

@@ -12,6 +12,7 @@
 import { createHmac } from 'node:crypto'
 
 import { sql } from '@payloadcms/db-postgres/drizzle'
+import { boardRateKeys } from '@/lib/board/rules'
 import { commentRateKeys } from '@/lib/comments/rules'
 import { readTextLimited } from '@/lib/http/body'
 import { captureException, captureMessage } from '@sentry/nextjs'
@@ -310,6 +311,7 @@ function rateKeysOf(memberId: string, email: string, env: Env): string[] {
     `avatar:${memberId}`,
     `saved-guides:${memberId}`,
     ...commentRateKeys(memberId),
+    ...boardRateKeys(memberId),
   ]
   const secret = memberAuthOptions(env).secret
   if (secret) {

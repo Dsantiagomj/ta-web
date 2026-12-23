@@ -79,6 +79,7 @@ import * as migration_20261221_140755_necesitaras_grupo_recursos from './2026122
 import * as migration_20261223_024321_member_note from './20261223_024321_member_note';
 import * as migration_20261223_053947_member_planner_kind from './20261223_053947_member_planner_kind';
 import * as migration_20261223_120000_legal_texts from './20261223_120000_legal_texts';
+import * as migration_20261223_121728_member_board from './20261223_121728_member_board';
 
 export const migrations = [
   {
@@ -485,5 +486,10 @@ export const migrations = [
     up: migration_20261223_120000_legal_texts.up,
     down: migration_20261223_120000_legal_texts.down,
     name: '20261223_120000_legal_texts',
+  },
+  {
+    up: migration_20261223_121728_member_board.up,
+    down: migration_20261223_121728_member_board.down,
+    name: '20261223_121728_member_board'
   },
 ];

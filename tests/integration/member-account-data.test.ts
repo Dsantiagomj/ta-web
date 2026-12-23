@@ -42,6 +42,7 @@ import {
   type HarnessAuth,
 } from './fixtures/member-auth-harness'
 import { saveAvatar } from '@/lib/members/avatar'
+import { boardRateKeys } from '@/lib/board/rules'
 import { deviceHmac } from '@/lib/members/devices'
 import { setMemberEmailTransport } from '@/lib/members/email'
 import { ensureDefaultProfile } from '@/lib/members/profiles'
@@ -690,7 +691,7 @@ describe('POST /api/cuenta/exportar', () => {
     expect(response.headers.get('cache-control')).toBe('private, no-store')
 
     const data = (await response.json()) as ExportedData
-    expect(data.version).toBe(5)
+    expect(data.version).toBe(6)
     expect(data.comments).toEqual([])
     expect(data.commentReports).toEqual([])
     expect(data.devices).toEqual([])
@@ -756,6 +757,7 @@ describe('POST /api/cuenta/exportar', () => {
     const data = JSON.parse(text) as ExportedData
     expect(Object.keys(data).sort()).toEqual([
       'avatar',
+      'board',
       'commentReports',
       'comments',
       'devices',
@@ -901,6 +903,21 @@ describe('POST /api/cuenta/borrar', () => {
 
     expect(await noted(deviceHmac(SECRET, 'device', mine!))).toBe(0)
     expect(await noted(deviceHmac(SECRET, 'device', theirs!))).toBe(1)
+  })
+
+  it('borra también sus contadores del tablero de anuncios', async () => {
+    const m = await seedMember('del-board')
+    const keys = boardRateKeys(m.id)
+    await db()
+      .insert(memberRateLimit)
+      .values(
+        keys.map((key) => ({ id: randomUUID(), key, count: 1, lastRequest: Date.now() + 60_000 })),
+      )
+    const code = await askCode(m, 'delete')
+    expect((await deleteRequest(m.headers, { email: m.email, ...code })).status).toBe(200)
+    expect(
+      await db().select().from(memberRateLimit).where(inArray(memberRateLimit.key, keys)),
+    ).toEqual([])
   })
 
   it('con contraseña: el código basta, borra todo y no deja volver a entrar', async () => {

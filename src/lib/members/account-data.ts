@@ -7,6 +7,7 @@
 // la publica por accidente.
 import { and, asc, desc, eq, gt, inArray, or, sql } from '@payloadcms/db-postgres/drizzle'
 
+import { boardForExport } from '@/lib/board/account'
 import { commentsForExport } from '@/lib/comments/store'
 import { savedGuidesOf } from '@/lib/saved-guides/store'
 
@@ -32,7 +33,7 @@ import type { Drizzle } from './viewer'
 export const CREDENTIAL_PROVIDER = 'credential'
 
 /** La versión del formato del archivo: sube si un campo cambia de sentido o desaparece. */
-export const EXPORT_VERSION = 5
+export const EXPORT_VERSION = 6
 
 type Iso = string
 
@@ -97,6 +98,32 @@ export type AccountExport = {
    * demás miembros ni del enlace de invitación.
    */
   groups: { checklistId: number; profileId: string; owner: boolean; joinedAt: Iso }[]
+  /**
+   * El tablero de anuncios (C1): sus anuncios y sus mensajes, también los ocultos, en qué
+   * conversaciones está y hasta cuándo las leyó, lo que reportó y a quién bloqueó (el nombre del
+   * personaje que vio). Nada de lo que escribieron los demás.
+   */
+  board: {
+    posts: {
+      id: string
+      profileId: string
+      targetKind: string
+      targetRef: string
+      targetName: string
+      server: string
+      level: number
+      needed: number
+      body: string
+      status: string
+      hidden: boolean
+      createdAt: Iso
+      expiresAt: Iso
+    }[]
+    conversations: { postId: string; profileId: string; joinedAt: Iso | null; lastReadAt: Iso }[]
+    messages: { id: string; postId: string; body: string; hidden: boolean; createdAt: Iso }[]
+    reports: { postId: string; messageId: string | null; reason: string; createdAt: Iso }[]
+    blocked: { name: string | null; createdAt: Iso }[]
+  }
 }
 
 const iso = (date: Date): Iso => date.toISOString()
@@ -193,10 +220,11 @@ export async function exportAccountData(
     .where(eq(memberNote.memberId, memberId))
     .orderBy(asc(memberNote.guideId), asc(memberNote.step))
 
-  const [commented, saved, groups] = await Promise.all([
+  const [commented, saved, groups, board] = await Promise.all([
     commentsForExport(db, memberId),
     savedGuidesOf(db, memberId),
     groupsForExport(db, memberId),
+    boardForExport(db, memberId),
   ])
   const devices = await db
     .select({
@@ -277,6 +305,21 @@ export async function exportAccountData(
       seenAt: iso(row.seenAt),
     })),
     groups: groups.map((group) => ({ ...group, joinedAt: iso(group.joinedAt) })),
+    board: {
+      posts: board.posts.map((post) => ({
+        ...post,
+        createdAt: iso(post.createdAt),
+        expiresAt: iso(post.expiresAt),
+      })),
+      conversations: board.conversations.map((row) => ({
+        ...row,
+        joinedAt: row.joinedAt ? iso(row.joinedAt) : null,
+        lastReadAt: iso(row.lastReadAt),
+      })),
+      messages: board.messages.map((row) => ({ ...row, createdAt: iso(row.createdAt) })),
+      reports: board.reports.map((row) => ({ ...row, createdAt: iso(row.createdAt) })),
+      blocked: board.blocked.map((row) => ({ ...row, createdAt: iso(row.createdAt) })),
+    },
   }
 }
 
