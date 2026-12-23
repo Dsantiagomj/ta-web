@@ -10,7 +10,6 @@
 // IP y la red, con el fin del día en `last_request` para que la limpieza de Better Auth no se los
 // lleve antes. El cupo se toma en una transacción al empezar el registro, así que varios a la vez
 // nunca pasan del tope, y al terminar se devuelve lo que no se gastó.
-import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomUUID } from 'node:crypto'
 
 import { and, count, eq, gte, inArray, sql } from '@payloadcms/db-postgres/drizzle'
@@ -20,6 +19,7 @@ import { APIError, createAuthMiddleware } from 'better-auth/api'
 
 import { deviceHmac } from './devices'
 import { memberAccount, memberRateLimit } from './schema'
+import type { SettleAttempt, SignUpAttempts } from './sign-up-attempt'
 import type { Drizzle } from './viewer'
 
 type Env = Record<string, string | undefined>
@@ -231,21 +231,14 @@ export async function returnSignUpSlot(
 const clientIp = (ctx: Pick<GenericEndpointContext, 'request' | 'headers'>) =>
   ctx.headers?.get('cf-connecting-ip') ?? ctx.request?.headers.get('cf-connecting-ip') ?? null
 
-/** Lo que pasó con el cupo durante una petición. */
-type Attempt = { taken?: SignUpKeys; accountCreated?: boolean }
-
 /**
  * El tope en el servidor: la pantalla esconde el formulario, pero eso no frena a quien llama a
- * la API. Son tres piezas que `createMemberAuth` engancha:
- *
- * - `plugin` toma el cupo tras los términos y el nombre y antes que la beta: un correo de la
- *   lista, uno de fuera y uno ya registrado pasan por la misma puerta y reciben el mismo 403.
- * - `afterAccountCreate` (`account.create.after`) lo da por gastado.
- * - `handler` envuelve cada petición y, si no se creó la cuenta, devuelve lo que no se gastó.
+ * la API. `plugin` toma el cupo tras los términos y el nombre y antes que la beta: un correo de
+ * la lista, uno de fuera y uno ya registrado pasan por la misma puerta y reciben el mismo 403.
+ * `settle` devuelve al final lo que no se gastó.
  */
-export function memberSignUpCap(db: Drizzle, env: Env) {
+export function memberSignUpCap(db: Drizzle, env: Env, attempts: SignUpAttempts) {
   const limits = { perDay: emailSignUpsPerDay(env), perIp: emailSignUpsPerIpPerDay(env) }
-  const attempts = new AsyncLocalStorage<Attempt>()
 
   const plugin: BetterAuthPlugin = {
     id: 'member-sign-up-cap',
@@ -254,54 +247,35 @@ export function memberSignUpCap(db: Drizzle, env: Env) {
         {
           matcher: (context) => context.path === SIGN_UP_PATH,
           handler: createAuthMiddleware(async (ctx) => {
-            const attempt = attempts.getStore()
-            // Fuera de `handler` nadie devolvería el cupo.
+            const attempt = attempts.current()
+            // Fuera de `auth.handler` nadie devolvería el cupo.
             if (!attempt) throw new Error('El registro con correo pasa siempre por auth.handler')
             const now = Date.now()
             const keys = signUpKeys(ctx.context.secret, clientIp(ctx), now)
             if (!(await takeSignUpSlot(db, keys, limits, now))) {
               throw APIError.from('FORBIDDEN', SIGN_UP_CLOSED)
             }
-            attempt.taken = keys
+            attempt.slot = keys
           }),
         },
       ],
     },
   }
 
-  function afterAccountCreate(account: { providerId: string }): void {
-    const attempt = attempts.getStore()
-    if (attempt && account.providerId === 'credential') attempt.accountCreated = true
-  }
-
   /**
-   * Sin cuenta creada hay dos casos. Con un 200 (un correo ya registrado o fuera de la beta) no
-   * salió ningún correo: vuelve el cupo del día, y la IP y la red cuentan como en cualquier
-   * registro. Con un error vuelve entero.
+   * Una cuenta creada gasta su cupo. Sin ella hay dos casos. Con un 200 (un correo ya registrado
+   * o fuera de la beta) no salió ningún correo: vuelve el cupo del día, y la IP y la red cuentan
+   * como en cualquier registro. Con un error vuelve entero.
    */
-  async function settle({ taken, accountCreated }: Attempt, accepted: boolean): Promise<void> {
-    if (!taken || accountCreated) return
+  const settle: SettleAttempt = async ({ slot, accountCreated }, accepted) => {
+    if (!slot || accountCreated) return
     try {
-      await returnSignUpSlot(db, taken, accepted ? 'day' : 'all')
+      await returnSignUpSlot(db, slot, accepted ? 'day' : 'all')
     } catch (error) {
       // Sin devolverlo se pierde un registro del día; la respuesta no cambia por eso.
       captureException(error, { tags: { operation: 'sign-up-slot-return' } })
     }
   }
 
-  function handler(handle: (request: Request) => Promise<Response>) {
-    return async (request: Request): Promise<Response> => {
-      const attempt: Attempt = {}
-      let accepted = false
-      try {
-        const response = await attempts.run(attempt, () => handle(request))
-        accepted = response.ok
-        return response
-      } finally {
-        await settle(attempt, accepted)
-      }
-    }
-  }
-
-  return { plugin, afterAccountCreate, handler }
+  return { plugin, settle }
 }
