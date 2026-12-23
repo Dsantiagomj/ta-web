@@ -7,10 +7,10 @@ import { flushSync } from 'react-dom'
 import { Emblem } from '@/components/brand/Emblem'
 import { ModeToggle } from '@/components/mode-toggle/ModeToggle'
 import { modeName, themePickerStrings } from '@/components/theme-picker/strings'
-import { CHARACTER_KEY } from '@/lib/browser-storage/keys'
 import { safeStorage } from '@/lib/browser-storage/storage'
 import {
   activeCharacter,
+  onCharacterChange,
   readCharacters,
   type Characters,
   PICK_CHARACTER_EVENT,
@@ -218,16 +218,8 @@ export function AccountButton({ member }: { member: Member }) {
     return () => window.removeEventListener(OFFLINE_CHANGED_EVENT, onChange)
   }, [])
 
-  // Otra pestaña cambió de personaje, o lo hizo esta (switch.ts avisa con `storage`).
-  useEffect(() => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === CHARACTER_KEY || event.key === null) {
-        setCharacters(readCharacters(safeStorage))
-      }
-    }
-    window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
-  }, [])
+  // El personaje cambió, en esta pestaña o en otra.
+  useEffect(() => onCharacterChange(() => setCharacters(readCharacters(safeStorage))), [])
 
   // El aviso del cambio de personaje se va solo.
   useEffect(() => {

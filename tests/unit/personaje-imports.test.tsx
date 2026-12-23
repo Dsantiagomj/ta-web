@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ImportsSection } from '@/components/members/personaje/ImportsSection'
 import { PROGRESS_KEY, emptyProgress } from '@/lib/checklists/progress/store'
-import { GUEST_KEY } from '@/lib/progress-sync/guest'
+import { GUEST_KEY, stashGuest } from '@/lib/progress-sync/guest'
 import { STATE_KEY } from '@/lib/progress-sync/queue'
 
 const pull = vi.fn(async () => 'ok' as const)
@@ -172,6 +172,17 @@ describe('la sección de importaciones', () => {
 })
 
 describe('el progreso apartado en este navegador', () => {
+  it('aparece también si se aparta con la página ya abierta', async () => {
+    const p = emptyProgress()
+    p.quests['1203'] = { o: 'done', at: 100 }
+    window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(p))
+    await mount()
+    expect(host.textContent).toBe('')
+    await act(async () => void stashGuest(window.localStorage))
+    await settle()
+    expect(host.textContent).not.toBe('')
+  })
+
   it('se ofrece para importarlo a un personaje que guarda', async () => {
     stash()
     await mount()

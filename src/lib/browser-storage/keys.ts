@@ -23,6 +23,11 @@ export const BACKUP_AT_KEY = 'ta-web:backup-at'
 
 /** Los personajes de la cuenta y los últimos usados (checklists/progress/character*.ts). */
 export const CHARACTER_KEY = 'ta-web:character'
+/**
+ * El evento de `window` con el que se avisa a esta pestaña de que los personajes o el activo
+ * cambiaron, como `PROGRESS_EVENT` con el progreso. Lo escucha `onCharacterChange` (character.ts).
+ */
+export const CHARACTER_EVENT = 'ta:personaje-activo'
 export const RECENT_CHARACTERS_KEY = 'ta-web:recent-characters'
 /** El planificador sin personaje; el de cada uno es `plannerKey` (planner/client/state.ts). */
 export const PLANNER_KEY = 'ta-web:planner'

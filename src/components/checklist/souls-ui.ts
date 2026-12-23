@@ -12,7 +12,7 @@
 // atributos que React no pinta, así que al volver a arrancar (la vista previa del panel refresca
 // la página) se lee de ahí y todo sigue igual.
 import { localStore, storedKeys } from '@/lib/browser-storage/storage'
-import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
+import { onCharacterChange } from '@/lib/checklists/progress/character'
 import { followProgress, type ProgressChange } from '@/lib/checklists/progress/follow'
 import { legacyHeld, pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import {
@@ -669,12 +669,11 @@ export function startSouls(data: SoulsIslandData): () => void {
   }
 
   // Otro personaje cambia quién puede contar y qué se ve: se repinta aunque el progreso llegue después.
-  function onStorage(event: StorageEvent) {
-    if (event.key !== CHARACTER_KEY && event.key !== null) return
+  const offCharacter = onCharacterChange(() => {
     who.refresh()
     live.refresh()
     render()
-  }
+  })
 
   // Una dirección escrita a mano o un enlace a otra etapa en la misma página.
   function onHashChange() {
@@ -694,7 +693,6 @@ export function startSouls(data: SoulsIslandData): () => void {
   document.addEventListener('change', onChange)
   document.addEventListener('input', onInput)
   document.addEventListener('keydown', onKeyDown)
-  window.addEventListener('storage', onStorage)
   window.addEventListener('hashchange', onHashChange)
   document.addEventListener('animationend', onAnimationDone)
   document.addEventListener('animationcancel', onAnimationDone)
@@ -743,7 +741,7 @@ export function startSouls(data: SoulsIslandData): () => void {
     document.removeEventListener('change', onChange)
     document.removeEventListener('input', onInput)
     document.removeEventListener('keydown', onKeyDown)
-    window.removeEventListener('storage', onStorage)
+    offCharacter()
     window.removeEventListener('hashchange', onHashChange)
     document.removeEventListener('animationend', onAnimationDone)
     document.removeEventListener('animationcancel', onAnimationDone)

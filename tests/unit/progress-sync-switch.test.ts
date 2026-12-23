@@ -2,7 +2,11 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { characterStrings } from '@/components/site/character-strings'
-import { CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
+import {
+  CHARACTER_KEY,
+  onCharacterChange,
+  readCharacters,
+} from '@/lib/checklists/progress/character'
 import { readRecent } from '@/lib/checklists/progress/character-list'
 import { followProgress, onProgressChange } from '@/lib/checklists/progress/follow'
 import {
@@ -94,7 +98,9 @@ describe('cambiar de personaje', () => {
   it('envía lo pendiente a Lin, trae a Kiwi y el navegador pasa a ser de Kiwi', async () => {
     await linWithUnsent()
     const heard = vi.fn()
-    window.addEventListener('storage', heard)
+    const stopHearing = onCharacterChange(heard)
+    const fake = vi.fn()
+    window.addEventListener('storage', fake)
     // La checklist repinta las marcas una vez, con todo lo de Kiwi ya escrito.
     const seen: unknown[] = []
     const stop = onProgressChange(() =>
@@ -120,12 +126,13 @@ describe('cambiar de personaje', () => {
     expect(readCharacters(window.localStorage)?.active).toBe('kiwi')
     // Los dos quedan entre los últimos usados, para tenerlos arriba en la lista.
     expect(readRecent(window.localStorage)).toEqual(['kiwi', 'lin'])
-    const keys = heard.mock.calls.map(([e]) => (e as StorageEvent).key)
-    // Y su cabecera («Progreso de Kiwi») en esta pestaña.
-    expect(keys).toContain(CHARACTER_KEY)
+    // Y su cabecera («Progreso de Kiwi») en esta pestaña, sin imitar el aviso de las demás.
+    expect(heard).toHaveBeenCalledOnce()
+    expect(fake).not.toHaveBeenCalled()
     expect(seen).toEqual([[['77'], 'kiwi', 'kiwi']])
     stop()
-    window.removeEventListener('storage', heard)
+    stopHearing()
+    window.removeEventListener('storage', fake)
 
     // Desde ahora, lo que se marca es de Kiwi.
     calls.length = 0

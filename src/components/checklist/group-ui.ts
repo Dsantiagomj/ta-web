@@ -9,7 +9,7 @@
 // panel y al volver a la pestaña. Cada uno marca lo suyo: aquí no se escribe progreso de nadie.
 import {
   activeCharacter,
-  CHARACTER_KEY,
+  onCharacterChange,
   readCharacters,
   type Character,
 } from '@/lib/checklists/progress/character'
@@ -405,21 +405,18 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
   }
 
   /** Cambió el personaje activo (lo apunta la cuenta en `ta-web:character`). */
-  function onStorage(event: StorageEvent) {
-    if (event.key === CHARACTER_KEY || event.key === null) {
-      const before = active()?.id
-      characters = readCharacters(safeStorage)
-      const now = active()?.id
-      if (now !== before) {
-        const wasOnly = onlyMissing
-        ticket += 1
-        data = null
-        onlyMissing = false
-        paintAll()
-        if (wasOnly) refilter()
-        if (now) void load()
-      }
-    }
+  function characterChanged() {
+    const before = active()?.id
+    characters = readCharacters(safeStorage)
+    const now = active()?.id
+    if (now === before) return
+    const wasOnly = onlyMissing
+    ticket += 1
+    data = null
+    onlyMissing = false
+    paintAll()
+    if (wasOnly) refilter()
+    if (now) void load()
   }
 
   function progressChanged() {
@@ -432,7 +429,7 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
   document.addEventListener('click', onClick)
   document.addEventListener('keydown', onKeyDown)
   document.addEventListener('visibilitychange', onVisible)
-  window.addEventListener('storage', onStorage)
+  const stopCharacter = onCharacterChange(characterChanged)
   void load()
 
   return {
@@ -446,7 +443,7 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
       document.removeEventListener('click', onClick)
       document.removeEventListener('keydown', onKeyDown)
       document.removeEventListener('visibilitychange', onVisible)
-      window.removeEventListener('storage', onStorage)
+      stopCharacter()
       clearTimeout(copiedTimer)
       ticket += 1
       layer.destroy()

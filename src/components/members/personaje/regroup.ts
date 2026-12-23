@@ -5,7 +5,7 @@ import { smoothUpdate } from '@/components/ui/view-transition'
 import { localStore } from '@/lib/browser-storage/storage'
 import {
   activeCharacter,
-  CHARACTER_KEY,
+  onCharacterChange,
   readCharacters,
   type Character,
 } from '@/lib/checklists/progress/character'
@@ -36,16 +36,13 @@ function stored(): Character | undefined {
 
 function subscribe(change: () => void) {
   let last = stored()
-  const listen = (event: StorageEvent) => {
-    if (event.key !== null && event.key !== CHARACTER_KEY) return
+  return onCharacterChange(() => {
     const next = stored()
     const moves = last && next && last.id !== next.id && last.server !== next.server
     last = next
     if (moves) regroup(change)
     else change()
-  }
-  window.addEventListener('storage', listen)
-  return () => window.removeEventListener('storage', listen)
+  })
 }
 
 /** El id del personaje activo, o `null` si este navegador aún no lo sabe (y en el servidor). */
