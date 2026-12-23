@@ -152,6 +152,18 @@ describe('con el navegador lleno', () => {
       expect(account.entry('1203')).toMatchObject({ at: 200, removed: true })
     })
 
+    it('en la cola gana lo más reciente, aunque el estado no se pudiera escribir', async () => {
+      const full = new Set([STATE_KEY])
+      const { storage, sync, account } = await start(full)
+      const view = followProgress(storage, () => {}, { keepUnsaved: true })
+      onTestFinished(() => view.stop())
+      view.update((p) => done('1203', 100, p))
+      full.add(PROGRESS_KEY)
+      view.update((p) => undoTo(p, emptyProgress(), 200))
+      expect(await beforeSignOut({ storage, sync, fetch: account.fetch })).toBe(true)
+      expect(account.entry('1203')).toMatchObject({ at: 200, removed: true })
+    })
+
     it('si otra pestaña cerró la sesión, ya no es de ninguna cuenta y no se envía', async () => {
       const { sync, account, view } = await click(new Set([PROGRESS_KEY]))
       expect(await sync.flush({ wait: true })).toBe('ok')

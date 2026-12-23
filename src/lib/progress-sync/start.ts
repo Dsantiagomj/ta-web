@@ -25,6 +25,15 @@ import { createPageSync, localCapturedAt, type Sync } from './sync'
 let active: Sync | undefined
 let starting = false
 
+let changing: Promise<unknown> | undefined
+
+/** Mientras dura `change` (cambiar de personaje) esta pestaña no sincroniza: cerrar sesión espera. */
+export function whileChanging<T>(change: Promise<T>): Promise<T> {
+  changing = change.catch(() => {})
+  return change
+}
+export const settled = () => changing
+
 /** El sincronizador en marcha en esta pestaña, si lo hay. */
 export const activeSync = () => active
 

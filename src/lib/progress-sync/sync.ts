@@ -270,8 +270,7 @@ export function createSync(deps: SyncDeps): Sync {
   const keep = (entries: SyncEntry[]) => {
     const { profile } = readState(storage)
     if (unsavedOf !== profile) hold([])
-    // Lo guardado puede ser más viejo que lo que no cupo encima (desmarcar): gana lo más reciente.
-    hold(latest([...unsaved, ...entries].sort((a, b) => a.at - b.at)))
+    hold(latest([...unsaved, ...entries]))
     unsavedOf = profile
   }
   /** Lo que falta por enviar: la cola con lo que no cupo; de una misma clave, lo más reciente. */
@@ -279,7 +278,7 @@ export function createSync(deps: SyncDeps): Sync {
     keep([])
     const queued = readQueue(storage)
     if (unsaved.length === 0) return queued
-    return latest([...queued, ...unsaved].sort((a, b) => a.at - b.at))
+    return latest([...queued, ...unsaved])
   }
   /**
    * `enqueue`, con la importación a la que va lo que no cupo: lo uno sin lo otro lo enviaría fuera

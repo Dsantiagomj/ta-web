@@ -43,9 +43,14 @@ export function enqueue(storage: SyncStorage, entries: SyncEntry[]): boolean {
   return entries.length === 0 || writeQueue(storage, latest([...readQueue(storage), ...entries]))
 }
 
-/** Una entrada por clave: la última de la lista. */
+/**
+ * Una entrada por clave, la más reciente, como en el servidor; a la misma hora, la última de la
+ * lista. Lo guardado puede ser más viejo que lo que no cupo encima (desmarcar).
+ */
 export const latest = (entries: SyncEntry[]): SyncEntry[] => [
-  ...new Map(entries.map((entry) => [slotKey(entry), entry])).values(),
+  ...new Map(
+    [...entries].sort((a, b) => a.at - b.at).map((entry) => [slotKey(entry), entry]),
+  ).values(),
 ]
 
 /** Lo que queda de `entries` sin lo ya enviado: lo que cambió mientras tanto (otra entrada en la misma clave) sigue. */
