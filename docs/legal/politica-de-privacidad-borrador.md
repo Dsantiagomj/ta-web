@@ -4,7 +4,7 @@
 
 **Approved by the owner on 2026-12-22, not published yet: the cookies `ta-member`, `ta-premium` and `ta-device` in section 8, the browsers a member signs in from in sections 2 and 6, and «12 meses» instead of «1 año».** The page text below already has them. Publish before or together with the release that adds the `ta-member` cookie, and set «Última actualización» to that day.
 
-**Proposed on 2026-12-22, waiting for the owner's OK, not published:** the browser storage missing from section 8 (checked key by key against the code); Premium status, notes, saved guides, groups, undoable imports and account blocks in sections 2 and 6; the planner (publish that part only with the release that saves it in the account); and the database copies in Cloudflare (sections 4 and 6). Whether `ta-device` needs consent is an open legal question for the gestor; these texts take no side.
+**Proposed on 2026-12-22, waiting for the owner's OK, not published:** the browser storage missing from section 8 (checked key by key against the code); Premium status, notes, saved guides, groups, undoable imports and account blocks in sections 2 and 6; the planner (publish that part only with the release that saves it in the account); the imports row (publish it only with the release that deletes expired imports for every account); and the database copies in Cloudflare (sections 4 and 6). Whether `ta-device` needs consent is an open legal question for the gestor; these texts take no side.
 
 Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-de-privacidad`. Publish it together with the terms (`terminos-borrador.md`, slug `terminos`) before beta testers give us their email, and before publishing the Google OAuth consent screen. Everything below the horizontal rule is the page copy, in Spanish.
 
@@ -186,7 +186,7 @@ Nuestros servidores en Railway están en Estados Unidos, y varios proveedores (C
 | Dato | Plazo |
 |---|---|
 | Datos de la cuenta, personajes, imagen, progreso, planificador, notas, guías guardadas y grupos | Mientras tengas la cuenta. Si la borras, se borran en ese momento |
-| Importaciones de progreso | Puedes deshacerlas durante 30 días. Las más antiguas se borran al empezar otra importación o al borrar tu cuenta |
+| Importaciones de progreso | 30 días, mientras puedes deshacerlas. Después se borran |
 | Comentarios | Hasta que los borres tú o un moderador, o borres tu cuenta |
 | Reportes que haces | Hasta que se borra el comentario reportado o tu cuenta |
 | Bloqueo para comentar y bloqueo de la cuenta | Mientras exista tu cuenta |
