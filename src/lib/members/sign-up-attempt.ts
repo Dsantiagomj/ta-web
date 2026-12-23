@@ -3,15 +3,16 @@
 // respuesta ya hecha, si la cuenta se creó. Cada petición lleva su `SignUpAttempt`, y al terminar
 // cada pieza cierra lo suyo.
 //
-// Aquí vive además que un registro con correo sea todo o nada: el miembro y su cuenta se guardan en dos
-// pasos, y si el segundo falla el miembro se borra, para que ese correo pueda volver a
-// registrarse. Better Auth sabe hacerlo en una transacción, pero la suya abarca el registro
-// entero, con la consulta a haveibeenpwned dentro, y retendría una conexión todo ese tiempo.
+// Aquí vive además que un registro sea todo o nada, con correo o con un proveedor: el miembro y su
+// cuenta se guardan en dos pasos, y si el segundo falla el miembro se borra, para que ese correo
+// pueda volver a registrarse. Better Auth sabe hacerlo en una transacción, pero la suya abarca el
+// registro entero, con la consulta a haveibeenpwned dentro, y retendría una conexión todo ese
+// tiempo.
 import { AsyncLocalStorage } from 'node:async_hooks'
 
 import { and, eq, notExists } from '@payloadcms/db-postgres/drizzle'
 import { captureException } from '@sentry/nextjs'
-import type { BetterAuthPlugin, GenericEndpointContext } from 'better-auth'
+import type { BetterAuthPlugin } from 'better-auth'
 import { createAuthMiddleware, isAPIError } from 'better-auth/api'
 
 import { syntheticSignUp } from './beta'
@@ -23,14 +24,17 @@ const SIGN_UP_PATH = '/sign-up/email'
 
 /** Lo que pasó durante una petición. */
 export type SignUpAttempt = {
-  /** El miembro que creó esta petición, si es un registro con correo. */
+  /** El miembro que creó esta petición, con correo o con un proveedor. */
   memberId?: string
   /** Si se guardó una cuenta en `member_account`. */
   accountCreated?: boolean
   /** El cupo del día que tomó (sign-up-cap.ts). */
   slot?: SignUpKeys
-  /** El navegador y el correo, los dos como HMAC, y el correo para buscar su miembro (devices.ts). */
-  device?: { hash: string; emailHash: string; email: string }
+  /**
+   * El navegador y el correo, los dos como HMAC, el correo para buscar su miembro y la clave del
+   * sitio que tomó mientras dura (devices.ts).
+   */
+  device?: { hash: string; emailHash: string; email: string; hold?: string }
 }
 
 /** Cierra lo que una pieza dejó abierto. `accepted`: la petición respondió bien. Nunca lanza. */
@@ -59,7 +63,7 @@ export function signUpAttempts() {
   }
 }
 
-/** El registro todo o nada, y la misma respuesta para dos registros simultáneos del mismo correo. */
+/** El registro todo o nada, y la misma respuesta para dos registros con correo simultáneos e iguales. */
 export function memberSignUpAtomic(db: Drizzle, attempts: SignUpAttempts) {
   const plugin: BetterAuthPlugin = {
     id: 'member-sign-up-atomic',
@@ -105,9 +109,9 @@ export function memberSignUpAtomic(db: Drizzle, attempts: SignUpAttempts) {
   return {
     plugin,
     settle,
-    afterUserCreate(user: { id: string }, context: GenericEndpointContext | null): void {
+    afterUserCreate(user: { id: string }): void {
       const attempt = attempts.current()
-      if (attempt && context?.path === SIGN_UP_PATH) attempt.memberId = user.id
+      if (attempt) attempt.memberId = user.id
     },
     afterAccountCreate(): void {
       const attempt = attempts.current()

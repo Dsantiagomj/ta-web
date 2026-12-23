@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { DEVICE_COOKIE } from '@/lib/members/devices'
 import { MEMBER_SESSION_COOKIE } from '@/lib/members/auth'
 
+import { holdingMemberInserts } from './fixtures/locks'
 import {
   BREACHED_PASSWORD,
   SECRET,
@@ -419,5 +420,86 @@ describe('el límite de cuentas por dispositivo', () => {
     expect(await devicesOf(email)).toEqual([
       { device_hash: hashOf(id), ip_hash: expect.any(String), signed_up: true },
     ])
+  })
+})
+
+describe('registros a la vez desde un mismo navegador', () => {
+  type Way = 'correo' | 'google' | 'discord'
+
+  /** Lo que recibe quien se registra: la cuenta o el motivo del límite. */
+  async function register(way: Way, id: string): Promise<string | null> {
+    const email = freshEmail()
+    if (way === 'correo') {
+      const response = await signUp(auth, email, undefined, withDevice(id))
+      if (response.status === 200) return 'cuenta'
+      return ((await response.json()) as { code: string }).code
+    }
+    const location = redirectOf(
+      await oauthCallback(auth, network, way, verifiedUser(email), { device: id }),
+    )
+    return location?.pathname === '/cuenta' ? 'cuenta' : location!.searchParams.get('error')
+  }
+
+  it.each<[string, Way[]]>([
+    ['con correo', ['correo', 'correo', 'correo', 'correo', 'correo']],
+    ['con Google', ['google', 'google', 'google', 'google', 'google']],
+    ['con Discord', ['discord', 'discord', 'discord', 'discord', 'discord']],
+    ['por las tres vías', ['correo', 'google', 'discord', 'correo', 'google']],
+  ])('%s: entran tres y los demás reciben el motivo', async (_, ways) => {
+    const id = freshDevice()
+    const results = await holdingMemberInserts(payload, () => ways.map((way) => register(way, id)))
+
+    expect(results.sort()).toEqual([
+      'DEVICE_SIGN_UP_LIMIT',
+      'DEVICE_SIGN_UP_LIMIT',
+      'cuenta',
+      'cuenta',
+      'cuenta',
+    ])
+    expect(await rowsOf(id)).toEqual({ devices: 3, notes: 0 })
+  })
+
+  it('con dos sitios ya usados entra uno', async () => {
+    const id = freshDevice()
+    await fillDevice(id, 2)
+    const results = await holdingMemberInserts(payload, () =>
+      (['correo', 'google', 'discord'] as const).map((way) => register(way, id)),
+    )
+    expect(results.sort()).toEqual(['DEVICE_SIGN_UP_LIMIT', 'DEVICE_SIGN_UP_LIMIT', 'cuenta'])
+    expect(await rowsOf(id)).toEqual({ devices: 3, notes: 0 })
+  })
+
+  it('el mismo correo enviado dos veces ocupa un solo sitio, y los dos envíos reciben 200', async () => {
+    const id = freshDevice()
+    await fillDevice(id, 2)
+    const email = freshEmail()
+    const responses = await holdingMemberInserts(payload, () =>
+      [1, 2].map(() => signUp(auth, email, undefined, withDevice(id))),
+    )
+    expect(responses.map((response) => response.status)).toEqual([200, 200])
+    expect(await rowsOf(id)).toEqual({ devices: 3, notes: 0 })
+    expect((await signUp(auth, freshEmail(), undefined, withDevice(id))).status).toBe(403)
+  })
+
+  it('con correos que no crean cuenta también cuentan tres', async () => {
+    const existing = Array.from({ length: 5 }, freshEmail)
+    for (const email of existing) expect((await signUp(auth, email)).status).toBe(200)
+    const id = freshDevice()
+    const statuses = await Promise.all(
+      existing.map(async (email) => (await signUp(auth, email, undefined, withDevice(id))).status),
+    )
+    expect(statuses.sort()).toEqual([200, 200, 200, 403, 403])
+    expect(await rowsOf(id)).toEqual({ devices: 0, notes: 3 })
+  })
+
+  it('los que fallan no quitan sitio a los siguientes', async () => {
+    const id = freshDevice()
+    await Promise.all(
+      Array.from({ length: 3 }, () =>
+        signUp(auth, freshEmail(), BREACHED_PASSWORD, withDevice(id)),
+      ),
+    )
+    expect(await rowsOf(id)).toEqual({ devices: 0, notes: 0 })
+    await fillDevice(id)
   })
 })

@@ -1,22 +1,27 @@
-import { randomBytes, randomUUID } from 'node:crypto'
+import { randomBytes, randomInt, randomUUID } from 'node:crypto'
 
 import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
+import { MEMBER_SESSION_COOKIE } from '@/lib/members/auth'
 import { DEVICE_COOKIE } from '@/lib/members/devices'
 
 import {
   authFor,
+  cookieFrom,
   fakeNetwork,
   follow,
   freshEmail,
   freshIp,
+  oauthCallback,
   recordEmails,
+  redirectOf,
   signIn,
   signUp,
   postJson,
 } from './fixtures/member-auth-harness'
+import { holdingMemberInserts } from './fixtures/locks'
 import { startPayload } from './payload'
 
 // El registro con correo crea el miembro y su cuenta con clave a la vez o no crea nada, y dos
@@ -70,27 +75,6 @@ async function failAccounts() {
   return () => db.execute(sql.raw('drop function falla_cuenta() cascade'))
 }
 
-/**
- * Lanza `start` y retiene los inserts en `member` hasta que `count` estén esperando: así todos
- * miraron antes si el correo existía, y ninguno lo encontró.
- */
-async function holdingMemberInserts<T>(count: number, start: () => T): Promise<T> {
-  return payload.db.drizzle.transaction(async (tx) => {
-    await tx.execute(sql`LOCK TABLE member IN SHARE MODE`)
-    const started = start()
-    await vi.waitFor(
-      async () => {
-        const waiting = await tx.execute(sql`
-          SELECT count(*)::int AS n FROM pg_locks
-          WHERE relation = 'member'::regclass AND NOT granted`)
-        expect(waiting.rows[0]).toEqual({ n: count })
-      },
-      { timeout: 5_000, interval: 20 },
-    )
-    return started
-  })
-}
-
 describe('registro con correo, todo o nada', () => {
   it('si la base falla al guardar la clave no queda nada, y el correo se registra después', async () => {
     const email = `falla-${freshEmail()}`
@@ -113,6 +97,32 @@ describe('registro con correo, todo o nada', () => {
     await follow(auth, message!.url)
     expect((await signIn(auth, email)).status).toBe(200)
   })
+
+  it.each(['google', 'discord'] as const)(
+    'con %s, si la base falla al guardar la cuenta no queda nada, y entra al repetir',
+    async (provider) => {
+      const social = authFor(payload, {
+        GOOGLE_CLIENT_ID: 'google-id',
+        GOOGLE_CLIENT_SECRET: 'google-secret',
+        DISCORD_CLIENT_ID: 'discord-id',
+        DISCORD_CLIENT_SECRET: 'discord-secret',
+      })
+      const email = `falla-${freshEmail()}`
+      const user = { id: String(randomInt(1, 2 ** 47)), email, verified: true }
+      const restore = await failAccounts()
+      try {
+        const response = await oauthCallback(social, network, provider, user).catch(() => undefined)
+        expect(response && cookieFrom(response, MEMBER_SESSION_COOKIE)).toBeUndefined()
+      } finally {
+        await restore()
+      }
+      expect(await rowsOf(email)).toEqual({ members: 0, accounts: 0 })
+
+      const again = await oauthCallback(social, network, provider, user)
+      expect(redirectOf(again)?.pathname).toBe('/cuenta')
+      expect(await rowsOf(email)).toEqual({ members: 1, accounts: 1 })
+    },
+  )
 
   it('si la base falla, lo que el navegador ya contaba de ese correo sigue contando', async () => {
     const email = `falla-${freshEmail()}`
@@ -142,10 +152,9 @@ describe('registro con correo, todo o nada', () => {
       return { status: response.status, headers, body, fields: Object.keys(user ?? {}).sort() }
     }
     const email = freshEmail()
-    const both = await holdingMemberInserts(2, () =>
+    const [first, second] = await holdingMemberInserts(payload, () =>
       [freshIp(), freshIp()].map(async (ip) => shape(await signUp(auth, email, undefined, { ip }))),
     )
-    const [first, second] = await Promise.all(both)
 
     expect(first!.status).toBe(200)
     expect(second).toEqual(first)

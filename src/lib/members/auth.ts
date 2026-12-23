@@ -499,13 +499,10 @@ function memberDatabaseHooks(
         ) => {
           const panel = membersMode(env) === 'beta' ? await testers() : []
           if (!allowUserCreate(user, context, env, panel)) return false
-          await devices.checkUserCreate(context)
+          await devices.checkUserCreate(user, context)
         },
-        after: async (
-          user: { id: string; email: string },
-          context: GenericEndpointContext | null,
-        ) => {
-          signUpAtomic.afterUserCreate(user, context)
+        after: async (user: { id: string }, context: GenericEndpointContext | null) => {
+          signUpAtomic.afterUserCreate(user)
           await devices.afterUserCreate(user, context)
         },
       },
