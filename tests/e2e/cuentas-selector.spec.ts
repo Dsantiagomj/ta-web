@@ -117,3 +117,53 @@ test('con muchos personajes el menú no crece: se busca, se elige y el usado que
   expect(list[0]).toBeLessThan(list[1])
   await context.close()
 })
+
+// Un móvil en horizontal: el panel medía más que la pantalla y no dejaba bajar hasta el final.
+test('en una pantalla baja se llega al final del menú y de la lista de personajes', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email, cookie } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  const owner = await newClient(playwright, { cookie })
+  const created = await owner.post('/api/personajes', {
+    data: { name: 'Kiwi', server: 'Draconiros', gender: 'm', breedId: 9 },
+  })
+  await owner.dispose()
+  expect(created.status()).toBe(201)
+
+  const menu = page.locator('.acct-menu')
+  // Las dos disposiciones: el menú bajo el botón y, por debajo de 48rem, fijo bajo la cabecera.
+  for (const viewport of [
+    { width: 844, height: 390 },
+    { width: 667, height: 375 },
+  ]) {
+    await page.setViewportSize(viewport)
+    await page.goto(url)
+    await expect(chip(page)).toHaveText('Lin')
+    await page.locator('.acct-btn').click()
+    const change = menu.locator('.acct-now')
+    await expect(change).toBeVisible()
+    const bottom = () => menu.evaluate((el) => el.getBoundingClientRect().bottom)
+    await expect.poll(bottom).toBeLessThanOrEqual(viewport.height)
+    for (const row of [
+      menu.getByRole('link', { name: 'Mi cuenta' }),
+      menu.getByRole('button', { name: 'Cerrar sesión' }),
+    ]) {
+      await row.scrollIntoViewIfNeeded()
+      await expect(row).toBeInViewport({ ratio: 1 })
+    }
+
+    await change.click()
+    await expect(menu.getByRole('radio', { name: /Lin/ })).toBeFocused()
+    await expect.poll(bottom).toBeLessThanOrEqual(viewport.height)
+    for (const row of [
+      menu.getByRole('radio', { name: /Kiwi/ }),
+      menu.getByRole('link', { name: 'Tus personajes' }),
+    ]) {
+      await row.scrollIntoViewIfNeeded()
+      await expect(row).toBeInViewport({ ratio: 1 })
+    }
+  }
+  await context.close()
+})

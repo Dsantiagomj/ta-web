@@ -2334,9 +2334,10 @@ mark.hit {
   overflow-y: auto;
 }
 
-/* Menos de lo que mide siempre: solo da un punto de partida a la transición de abajo. */
+/* Menos de lo que mide siempre: solo da un punto de partida a la transición de abajo. Nunca más
+   que el tope del menú, o en una pantalla baja el final quedaría fuera, sin poder bajar. */
 .acct-menu:has(.acct-pick) .acct-menu__main {
-  min-height: 22rem;
+  min-height: min(22rem, calc(100dvh - 5rem - 2px));
 }
 
 /* Sin «Seguir donde ibas» el menú es bajo: con la lista larga abierta, el panel crece hasta que
