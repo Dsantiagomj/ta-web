@@ -2,6 +2,7 @@
 // cambió (Server-Sent Events; hub.ts). Solo la abre el navegador con el tablero encendido
 // (components/board/live.ts), y nunca lleva contenido: qué cambió, y se pide por su ruta.
 import { and, eq, gt } from '@payloadcms/db-postgres/drizzle'
+import { captureMessage } from '@sentry/nextjs'
 
 import { boardEnabled } from '@/lib/board/flag'
 import { getMemberAuth } from '@/lib/members/auth'
@@ -11,7 +12,7 @@ import { memberDb, type Drizzle } from '@/lib/members/viewer'
 
 import { blockedFromLive } from './blocked'
 import { liveEnabled } from './flag'
-import { openStream } from './hub'
+import { connectionCount, MAX_TOTAL, openStream } from './hub'
 
 type Env = Record<string, string | undefined>
 
@@ -57,6 +58,18 @@ async function sessionNow(
   return found
 }
 
+const FULL_AGAIN_MS = 60 * 60_000
+let toldFullAt = 0
+/** Quien se queda fuera no lo nota: su página se pone al día al recargar. Una vez por hora basta. */
+function tellFull(): void {
+  if (connectionCount() < MAX_TOTAL || Date.now() - toldFullAt < FULL_AGAIN_MS) return
+  toldFullAt = Date.now()
+  captureMessage('Avisos en vivo: el servidor está lleno', {
+    level: 'warning',
+    extra: { connections: MAX_TOTAL },
+  })
+}
+
 export async function handleLive(request: Request, deps: LiveDeps = {}): Promise<Response> {
   const env = deps.env ?? process.env
   if (!boardEnabled(env)) return reply(404)
@@ -72,7 +85,10 @@ export async function handleLive(request: Request, deps: LiveDeps = {}): Promise
     const db = deps.db ?? (await memberDb())
     const [sessionId, memberId] = [session.session.id, session.user.id]
     opened = openStream({ memberId, sessionId })
-    if (!opened) return reply(503, { 'Retry-After': '60' })
+    if (!opened) {
+      tellFull()
+      return reply(503, { 'Retry-After': '60' })
+    }
     const { stream, admit, close } = opened
     // Después de apuntarla, y en la base: la cookie da por buena una sesión cerrada unos minutos más,
     // y una que se cierra ahora mismo la ve esta consulta o la corta `endSession`.
