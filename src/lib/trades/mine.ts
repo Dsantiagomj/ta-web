@@ -2,12 +2,12 @@
 // dos personas; para cualquier otra, uno de verdad y uno inventado son lo mismo. Con un bloqueo entre
 // las dos, o si el panel bloqueó a la otra, tampoco existe. Todo se dice desde quien mira: `gives` es
 // lo que da y `gets` lo que recibe.
-import { and, asc, eq, inArray, or, sql, type SQL } from '@payloadcms/db-postgres/drizzle'
+import { and, asc, desc, eq, inArray, or, sql, type SQL } from '@payloadcms/db-postgres/drizzle'
 import { alias } from '@payloadcms/db-postgres/drizzle/pg-core'
 
-import { reachable } from '@/lib/conversations/store'
+import { olderThan, reachable } from '@/lib/conversations/store'
 import { premiumOf } from '@/lib/members/groups'
-import { isUuid } from '@/lib/members/page-cursor'
+import { encodeCursor, isUuid } from '@/lib/members/page-cursor'
 import { memberProfile, memberTrade, memberTradeEvent, memberTradeItem } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
 
@@ -23,6 +23,8 @@ import { findListed, offeredBy, toTrader, type Trader } from './store'
 
 /** Cuántos trae la lista. Las ofertas que le hacen a alguien no tienen tope: si hay más, lo dice. */
 export const TRADES_PAGE_SIZE = 200
+/** Cuánto de la conversación trae cada página. */
+export const EVENTS_PAGE_SIZE = 100
 
 export type Sides = { gives: TradeSoul[]; gets: TradeSoul[] }
 /** Las almas de cada lado que ya no se pueden dar. */
@@ -50,7 +52,7 @@ export type TradeDetail = TradeCard & {
    * sabe nada.
    */
   missing: Missing
-  /** Cada oferta que hubo, para decir qué cambió entre dos. */
+  /** Las ofertas de lo que trae `events` y la anterior, para decir qué cambió entre dos. */
   rounds: (Sides & { round: number })[]
   events: {
     id: string
@@ -60,6 +62,8 @@ export type TradeDetail = TradeCard & {
     body: string | null
     at: string
   }[]
+  /** El cursor de lo anterior, o `null` si no hay más. */
+  before: string | null
 }
 
 /** Los intercambios que un miembro puede leer. Lo cerrado, 7 días. */
@@ -72,7 +76,9 @@ export const mineAt = (memberId: string, now: Date): SQL =>
     sql`coalesce(${memberTrade.closedAt}, ${memberTrade.expiresAt}) > ${new Date(now.getTime() - CLOSED_TRADE_MS).toISOString()}::timestamptz`,
   )!
 
-const eventsOf = sql`${memberTradeEvent.tradeId} = ${memberTrade.id}`
+/** Un mensaje oculto no está; de una oferta oculta solo falta su texto. */
+const shown = sql`(${memberTradeEvent.kind} <> 'message' or ${memberTradeEvent.hiddenBy} is null)`
+const eventsOf = sql`${memberTradeEvent.tradeId} = ${memberTrade.id} and ${shown}`
 const changedAt = sql<string>`(select max(${memberTradeEvent.createdAt}) from ${memberTradeEvent} where ${eventsOf})`
 /** La otra persona hizo algo después de la última lectura de quien mira. */
 const unreadFor = (memberId: string) =>
@@ -200,12 +206,16 @@ export async function missingFrom(
     .map((soul) => soul.monsterId)
 }
 
-/** Un intercambio y lo que ha pasado en él, o `null` si quien mira no es una de sus dos personas. */
+/**
+ * Un intercambio y lo último que ha pasado en él, o con `before` lo anterior a ese cursor; `null` si
+ * quien mira no es una de sus dos personas.
+ */
 export async function readTrade(
   db: Drizzle,
   memberId: string,
   id: string,
   now: Date,
+  before: string | null = null,
 ): Promise<TradeDetail | null> {
   if (!isUuid(id)) return null
   const [found] = await read(db, memberId, now, { id })
@@ -218,20 +228,20 @@ export async function readTrade(
   const told =
     card.turn === 'me' ||
     (open && (await findListed(db, { memberId, server }, card.person.id, now)) !== undefined)
-  const [events, gives, gets] = await Promise.all([
+  const [rows, gives, gets] = await Promise.all([
     db
       .select()
       .from(memberTradeEvent)
-      .where(eq(memberTradeEvent.tradeId, id))
-      .orderBy(
-        asc(memberTradeEvent.createdAt),
-        asc(memberTradeEvent.round),
-        asc(memberTradeEvent.id),
-      ),
+      .where(and(eq(memberTradeEvent.tradeId, id), shown, olderThan(before, memberTradeEvent)))
+      .orderBy(desc(memberTradeEvent.createdAt), desc(memberTradeEvent.id))
+      .limit(EVENTS_PAGE_SIZE + 1),
     open ? missingFrom(db, trade, side, card.gives, now) : [],
     told ? missingFrom(db, trade, otherSide(side), card.gets, now) : [],
   ])
-  const rounds = [...new Set(items.map((item) => item.round))]
+  const events = rows.slice(0, EVENTS_PAGE_SIZE).reverse()
+  const oldest = events[0]
+  const from = (oldest?.round ?? 1) - 1
+  const rounds = [...new Set(items.map((item) => item.round))].filter((round) => round >= from)
   return {
     ...card,
     missing: { gives, gets },
@@ -244,5 +254,7 @@ export async function readTrade(
       body: event.hiddenBy === null ? event.body : null,
       at: event.createdAt.toISOString(),
     })),
+    before:
+      rows.length > EVENTS_PAGE_SIZE && oldest ? encodeCursor(oldest.createdAt, oldest.id) : null,
   }
 }

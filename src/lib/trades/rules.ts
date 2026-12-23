@@ -38,13 +38,14 @@ export const TRADE_LIMITS = {
 export const tradeOffersKey = (memberId: string) => `trade-offers:${memberId}`
 export const tradeEditsKey = (memberId: string) => `trade-edits:${memberId}`
 export const tradeSearchesKey = (memberId: string) => `trade-searches:${memberId}`
+export const tradeMessagesKey = (memberId: string) => `trade-messages:${memberId}`
 
 /** Las claves de `member_rate_limit` de los intercambios de un miembro (se borran con él). */
 export const tradeRateKeys = (memberId: string) => [
   tradeOffersKey(memberId),
   tradeEditsKey(memberId),
   tradeSearchesKey(memberId),
-  `trade-messages:${memberId}`,
+  tradeMessagesKey(memberId),
   `trade-reports:${memberId}`,
 ]
 
@@ -137,6 +138,10 @@ export function tradeState({ status, expiresAt }: Dated, now: number): TradeStat
   if (status === 'open') return 'expired'
   return status === 'accepted' ? 'unconfirmed' : status
 }
+
+/** Si en ese estado aún se escribe. Lo demás que se cerró solo se lee. */
+export const isTalking = (state: TradeStatus): boolean =>
+  state === 'open' || state === 'accepted' || state === 'disputed'
 
 /**
  * En qué momento está: `live`, sigue en marcha; `closed`, terminó y sus dos personas aún pueden leer

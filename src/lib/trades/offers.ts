@@ -63,6 +63,7 @@ export type OfferRefusal =
   | 'closed'
   /** Sigue en marcha, pero eso no toca ahora, o no le toca a esa persona. */
   | 'not_now'
+  | 'message_limit'
 
 /** El id del intercambio, o por qué no se pudo. */
 export type OfferOutcome =
