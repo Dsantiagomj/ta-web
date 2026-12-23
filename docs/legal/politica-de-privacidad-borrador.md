@@ -6,6 +6,8 @@
 
 **Proposed on 2026-12-22, waiting for the owner's OK, not published:** the browser storage missing from section 8 (checked key by key against the code); Premium status, notes, saved guides, groups, undoable imports and account blocks in sections 2 and 6; the planner (publish that part only with the release that saves it in the account); the imports row (publish it only with the release that deletes expired imports for every account); and the database copies in Cloudflare (sections 4 and 6). Whether `ta-device` needs consent is an open legal question for the gestor; these texts take no side.
 
+**Proposed on 2026-12-23, waiting for the owner's OK, not published:** the email sign-ups that create no account, in sections 2 and 6 (PR #565, `member_rate_limit` rows `signup-device:…`, checked against `src/lib/members/devices.ts`). Publish these two rows with the next release.
+
 Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-de-privacidad`. Publish it together with the terms (`terminos-borrador.md`, slug `terminos`) before beta testers give us their email, and before publishing the Google OAuth consent screen. Everything below the horizontal rule is the page copy, in Spanish.
 
 ## Note for Torre
@@ -117,6 +119,7 @@ Guardamos en nuestra base de datos:
 | Cuentas vinculadas (Google, Discord): identificador en ese servicio y los permisos y tokens que nos da | Entrar con ese servicio |
 | Sesiones: identificador, fecha de creación y caducidad, tu IP y tu navegador | Mantenerte conectado y dejarte cerrar sesiones |
 | Navegadores desde los que te registras o entras: una huella cifrada del código de `ta-device` y otra de tu IP, si fue el del registro, y la primera y la última vez | Limitar cuántas cuentas se crean desde un mismo navegador y frenar abusos |
+| Registros con correo que no crean una cuenta nueva: una huella cifrada del código de `ta-device`, otra del correo que escribiste y la fecha en que termina el plazo | Limitar cuántos registros se hacen desde un mismo navegador y frenar abusos |
 | Códigos de verificación y de cambio de clave o de correo, con su caducidad | Verificar el correo y recuperar la cuenta |
 | Contadores de límite de uso (IP y ruta, o una huella cifrada de tu correo) | Frenar el abuso del registro y de los correos |
 | Personajes: nombre y, si los eliges, clase, sexo y servidor | Organizar tu progreso |
@@ -192,6 +195,7 @@ Nuestros servidores en Railway están en Estados Unidos, y varios proveedores (C
 | Bloqueo para comentar y bloqueo de la cuenta | Mientras exista tu cuenta |
 | Sesiones | Hasta que cierras sesión o caducan (30 días desde tu último uso) |
 | Navegadores desde los que entras | Mientras tengas la cuenta |
+| Registros con correo que no crean una cuenta nueva | 30 días. Después se borran. Se borran antes si ese correo crea su cuenta desde el mismo navegador o si borras la cuenta que lo usa |
 | Códigos de verificación y recuperación | Hasta que caducan o se usan |
 | Contadores de límite de uso | Se reinician al terminar su ventana de tiempo, que dura de minutos a horas |
 | Copias de seguridad | Las 14 últimas copias diarias en Railway y las de los últimos 30 días en Cloudflare. Un dato borrado sale de todas las copias en un máximo de 35 días |
