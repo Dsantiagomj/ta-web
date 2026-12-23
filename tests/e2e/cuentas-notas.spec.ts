@@ -86,6 +86,9 @@ test('con Premium: la nota de un paso se guarda, sigue al volver y se borra; sin
   await firstStep(page).getByRole('button', { name: 'Añadir nota' }).click()
   await firstStep(page).getByLabel('Tu nota · Lin').fill('Llevar pociones.')
   await firstStep(page).getByRole('button', { name: 'Guardar' }).click()
+  // «Editar» sale cuando el servidor ya la guardó. El texto no basta: también está en el campo
+  // donde se escribe, y quitar el Premium antes de que llegue la petición la rechaza (403).
+  await expect(firstStep(page).getByRole('button', { name: 'Editar' })).toBeVisible()
   await expect(firstStep(page)).toContainText('Llevar pociones.')
   await lapsePremium(email)
   await page.reload()
@@ -96,5 +99,42 @@ test('con Premium: la nota de un paso se guarda, sigue al volver y se borra; sin
     }),
   ).toBeVisible()
   await expect(firstStep(page).getByRole('button', { name: 'Editar' })).toHaveCount(0)
+  await context.close()
+})
+
+// La petición de guardar sigue aunque la página se vaya (`keepalive`): antes, cerrar la pestaña
+// justo después de «Guardar» o de «Borrar» la cortaba y el cambio se perdía sin avisar.
+test('cerrar la pestaña justo después de «Guardar» o «Borrar» no pierde el cambio', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  await page.goto(GUIDE)
+  await firstStep(page).getByRole('button', { name: 'Añadir nota' }).click()
+  await firstStep(page).getByLabel('Tu nota · Lin').fill('Emmy está en la segunda planta.')
+  await firstStep(page).getByRole('button', { name: 'Guardar' }).click()
+  await page.close()
+
+  const again = await context.newPage()
+  /** Lo guardado en la cuenta: la petición puede terminar después de cerrar la pestaña. */
+  const saved = async () => {
+    await again.goto(GUIDE)
+    const buttons = firstStep(again).locator('.nt').getByRole('button')
+    await buttons.first().waitFor()
+    return firstStep(again).locator('.nt__txt').allTextContents()
+  }
+  await expect.poll(saved).toEqual(['Emmy está en la segunda planta.'])
+
+  await firstStep(again).getByRole('button', { name: 'Borrar' }).click()
+  await again.close()
+  const last = await context.newPage()
+  await expect
+    .poll(async () => {
+      await last.goto(GUIDE)
+      await firstStep(last).locator('.nt').getByRole('button').first().waitFor()
+      return firstStep(last).getByRole('button', { name: 'Añadir nota' }).count()
+    })
+    .toBe(1)
   await context.close()
 })
