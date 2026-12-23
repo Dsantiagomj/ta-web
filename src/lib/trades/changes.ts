@@ -126,7 +126,10 @@ export async function applyConfirm(
   return progress
 }
 
-/** Devuelve a su lista lo que cambió su confirmación. Con el personaje ya bloqueado. */
+/**
+ * Devuelve a su lista lo que cambió su confirmación, también en un personaje que ya es de solo
+ * lectura: no apunta nada nuevo, quita lo que apuntó la web. Con el personaje ya bloqueado.
+ */
 export async function applyUndo(
   tx: Drizzle,
   tradeId: string,

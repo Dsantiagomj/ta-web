@@ -1,8 +1,11 @@
+import { randomUUID } from 'node:crypto'
+
 import { asc, eq, sql } from '@payloadcms/db-postgres/drizzle'
 import { testUtils } from 'better-auth/plugins'
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { openStream } from '@/lib/live/hub'
 import { deleteAccountData } from '@/lib/members/account-data'
 import { createMemberAuth } from '@/lib/members/auth'
 import { MAX_ROWS_PER_PROFILE, writeEntries } from '@/lib/members/progress'
@@ -413,6 +416,55 @@ describe('deshacer', () => {
     await endPremium(lin)
     await act(lin, id, 'undo', at(2000))
     expect(await countsOf(lin)).toEqual({ 101: 3 })
+  })
+
+  it('también en un personaje que quedó de solo lectura al terminar el Premium', async () => {
+    const { lin, kiwi } = await accepted({}, { status: 'rejected', closedAt: NOW })
+    const second = {
+      ...lin,
+      profile: await fixtures.character(lin.id, 'Yugo', { souls: { 101: 3 } }),
+    }
+    const { id } = await fixtures.trade(
+      second,
+      kiwi,
+      { from: side({ 101: 1 }), to: side({ 102: 1 }) },
+      { status: 'accepted', expiresAt: new Date(NOW.getTime() + CONFIRM_TTL_MS) },
+    )
+    await act(second, id, 'confirm', at(1000))
+    expect(await countsOf(second)).toEqual({ 101: 2, 102: 1 })
+    await endPremium(lin)
+    expect((await act(second, id, 'undo', at(2000))).status).toBe(200)
+    expect(await countsOf(second)).toEqual({ 101: 3 })
+    // Confirmar otra vez ya no la cambia.
+    await act(second, id, 'confirm', at(3000))
+    expect(await countsOf(second)).toEqual({ 101: 3 })
+  })
+
+  it('se avisa en vivo a la otra persona, salvo si ya se cerró', async () => {
+    const { lin, kiwi, id } = await accepted()
+    const open = openStream({ memberId: kiwi.id, sessionId: randomUUID() })!
+    open.admit()
+    const reader = open.stream.getReader()
+    let seen = ''
+    void (async () => {
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) return
+        seen += new TextDecoder().decode(value)
+      }
+    })()
+    const heard = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      return seen.split('event: cambio').length - 1
+    }
+    await act(lin, id, 'confirm', at(1000))
+    await act(lin, id, 'undo', at(2000))
+    expect(await heard()).toBe(2)
+    await act(lin, id, 'confirm', at(3000))
+    expect(await heard()).toBe(3)
+    expect((await act(lin, id, 'undo', at(CONFIRM_TTL_MS + 1000))).status).toBe(200)
+    expect(await heard()).toBe(3)
+    open.close()
   })
 
   it('si la otra persona no confirmó en 7 días, se cierra y aún se deshace, una vez', async () => {
