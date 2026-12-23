@@ -51,6 +51,26 @@
   border-color: var(--color-accent);
   background: color-mix(in oklab, var(--color-accent) 14%, transparent);
 }
+/* En la guía es una píldora más de la fila de «Actualizada», como «Guardar». */
+.qhead__updrow .enc-open {
+  height: 2rem;
+  min-height: 0;
+  margin-block: -0.1875rem;
+  padding: 0 0.875rem 0 0.625rem;
+  background: var(--color-raised);
+  font: 700 var(--text-sm) / 1 var(--font-ui);
+}
+.qhead__updrow .enc-open:not([data-open]) {
+  border-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .qhead__updrow .enc-open:not([data-open]):hover {
+    background: var(--color-line);
+  }
+}
+.qhead__updrow .enc-open[data-open] {
+  background: color-mix(in oklab, var(--color-accent) 14%, var(--color-raised));
+}
 /* Solo en el ordenador: la ventana flota sobre un juego que corre en el ordenador. */
 @media (max-width: 47.99rem), (pointer: coarse) {
   .enc-open,
