@@ -30,6 +30,7 @@ import {
 } from '@/lib/checklists/progress/store'
 import { CHARACTER_KEY, activeReadOnly } from '@/lib/checklists/progress/character'
 import { legacyHeld, pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
+import { setSoul } from '@/lib/checklists/progress/souls'
 import { undoTo } from '@/lib/checklists/progress/undo'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { fold } from '@/lib/text/fold'
@@ -205,6 +206,14 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     }
   }
 
+  /** Las almas del Ocre que se capturan en los pasos: las mismas de su checklist. */
+  function renderSouls() {
+    for (const box of $$<HTMLInputElement>('[data-ck-soul]')) {
+      box.checked = Object.hasOwn(progress.souls, box.dataset.ckSoul ?? '')
+      box.closest('.ck-need')?.toggleAttribute('data-owned', box.checked)
+    }
+  }
+
   function badge(tab: 'pre' | 'obj', pending: number) {
     const el = document.querySelector<HTMLElement>(`[data-tab="${tab}"] .ck-badge`)
     if (!el) return
@@ -335,6 +344,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     for (const el of $$('[data-ck-fc]')) el.textContent = String(counts[el.dataset.ckFc as Filter])
 
     renderQuests()
+    renderSouls()
 
     let prereqsPending = 0
     for (const box of $$<HTMLInputElement>('[data-pre-check]')) {
@@ -536,6 +546,9 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     }
     if (box.dataset.preCheck) {
       return save(setPrereq(progress, m, box.dataset.preCheck, box.checked, now))
+    }
+    if (box.dataset.ckSoul) {
+      return save(setSoul(progress, Number(box.dataset.ckSoul), box.checked, now))
     }
     if (box.dataset.own) {
       if (box.checked) return save(setOwned(progress, [box.dataset.own], true, now))

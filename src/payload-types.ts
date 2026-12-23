@@ -1758,6 +1758,10 @@ export interface Checklist {
          */
         bosses?: (number | Monster)[] | null;
         /**
+         * Los jefes cuya alma se captura en este paso para el Dofus Ocre. El paso enseña la piedra de alma que hace falta y una casilla que también marca el alma en la checklist del Ocre. Ponlos solo donde se pasa la mazmorra. Un monstruo que el Ocre no pide no sale.
+         */
+        captures?: (number | Monster)[] | null;
+        /**
          * Los Dofus que se consiguen al completar este paso, por su guía. Forman el camino de Dofus de la checklist.
          */
         dofus?: (number | DofusGuide)[] | null;
@@ -3086,6 +3090,7 @@ export interface ChecklistsSelect<T extends boolean = true> {
               id?: T;
             };
         bosses?: T;
+        captures?: T;
         dofus?: T;
         needs?:
           | T
