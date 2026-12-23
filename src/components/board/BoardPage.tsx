@@ -20,6 +20,7 @@ import { TargetPicker } from './TargetPicker'
 import type { BoardPage as Page, BoardTarget, PlaceView, PostDetail, WriteAnswer } from './types'
 import { markRead, useUnread } from './unread'
 import { useBoardMember } from './use-member'
+import { keepView, useWay } from './way-back'
 
 import './board-button.css'
 import './board.css'
@@ -105,6 +106,7 @@ export function BoardPage({
   const [toast, say] = useToast()
   const unread = useUnread(unreadAtLoad)
   const member = useBoardMember(premium, profiles, levels)
+  const way = useWay()
 
   const win = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -134,6 +136,9 @@ export function BoardPage({
     const row = win.current?.querySelector<HTMLElement>(`[data-post="${from}"] button`)
     ;(row ?? publish.current)?.focus()
   }, [detail])
+
+  // Sincroniza con `sessionStorage`: al volver al paso, el panel enseña lo último que se vio aquí.
+  useEffect(() => keepView({ mine, para, post, form }), [mine, para, post, form])
 
   /** Cambia la dirección. `history.state.tb`: a este anuncio se llegó desde la lista de esta página. */
   const go = (next: Partial<BoardView>, how: { push?: boolean; quiet?: boolean } = {}) => {
@@ -232,6 +237,12 @@ export function BoardPage({
   return (
     <main className="tb-page" data-detail={detail ? '' : undefined}>
       <header className="tb-hero">
+        {way && (
+          <a className="tb-ret" href={way.href}>
+            <Stroke d={BACK} />
+            {way.label}
+          </a>
+        )}
         <h1>{p.title}</h1>
         <p>{p.lead}</p>
       </header>

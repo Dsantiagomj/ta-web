@@ -6,13 +6,15 @@ import { createPortal } from 'react-dom'
 import { useToast } from '@/components/offline/use-toast'
 import type { MeProfile } from '@/lib/site/me'
 
-import { BACK, CLOSE, Lock, Stroke } from './icons'
+import { boardHref, type BoardView } from './board-url'
+import { BACK, CLOSE, GROW, Lock, Stroke } from './icons'
 import { Gate } from './Gate'
 import { PostForm, Thread } from './later'
 import { NoneMine, PostList } from './PostList'
 import { boardStrings as s } from './strings'
 import type { BoardPage, BoardPlace, PlaceView, PostDetail, WriteAnswer } from './types'
 import { useBoardMember } from './use-member'
+import { saveWay, type WayBack } from './way-back'
 
 import './board.css'
 
@@ -31,6 +33,8 @@ export type BoardPanelProps = {
   /** El nivel de cada personaje que ya lo dijo. */
   levels: Record<string, number>
   open: boolean
+  /** Se vuelve de la página del tablero: con qué, y sin animar la entrada. */
+  back: WayBack | null
   onClose: () => void
   /** Algo cambió en el tablero: el botón ya no dice lo que hay. */
   onChange: () => void
@@ -68,28 +72,32 @@ function moving(run: () => void) {
 }
 
 export function BoardPanel(props: BoardPanelProps) {
-  const { place, server, premium, unread, open, onClose, onChange, onRead, returnFocus } = props
+  const { place, server, premium, unread, open, back, onClose, onChange, onRead, returnFocus } =
+    props
   const [tab, setTab] = useState<Tab>('here')
   const [view, setView] = useState<View>(LIST)
   /** De qué lado llega lo que se enseña. */
   const [dir, setDir] = useState<1 | -1>(1)
   /** Lo que hay en el sitio abierto, cuando se sabe. */
   const [here, setHere] = useState<BoardPage | null>(null)
-  /** Recién abierto: con un anuncio propio aquí, va directo a él. */
-  const [direct, setDirect] = useState(false)
+  /** Recién abierto: con un anuncio propio aquí, va directo a él; de vuelta, a lo que se veía. */
+  const [direct, setDirect] = useState<'own' | 'form' | null>(null)
   const [version, setVersion] = useState(0)
   const [toast, say] = useToast()
   // La lista llega de nuevo cada vez que se abre: no hay consultas periódicas.
   const [opened, setOpened] = useState(0)
-  const [wasOpen, setWasOpen] = useState(false)
-  if (open !== wasOpen) {
-    setWasOpen(open)
+  const [was, setWas] = useState<{ open: boolean; back: WayBack | null }>({
+    open: false,
+    back: null,
+  })
+  if (open !== was.open || back !== was.back) {
+    setWas({ open, back })
     if (open) {
       setOpened(opened + 1)
-      setTab('here')
-      setView(LIST)
+      setTab(back?.mine ? 'mine' : 'here')
+      setView(back?.post ? { kind: 'post', id: back.post, inside: true } : LIST)
       setHere(null)
-      setDirect(true)
+      setDirect(!back ? 'own' : back.form ? 'form' : null)
     }
   }
   // Se eligió otro paso con el panel abierto: enseña los suyos.
@@ -99,11 +107,13 @@ export function BoardPanel(props: BoardPanelProps) {
     setTab('here')
     setView(LIST)
     setHere(null)
-    setDirect(false)
+    setDirect(null)
   }
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const focusBack = useEffectEvent(returnFocus)
+  /** De vuelta del tablero la página aparece ya con el panel. */
+  const entering = useEffectEvent((run: () => void) => (back ? run() : moving(run)))
 
   // Sincroniza con el <dialog>, fuera de React: lo abre junto a la página o, sin sitio, encima.
   useEffect(() => {
@@ -120,7 +130,7 @@ export function BoardPanel(props: BoardPanelProps) {
       panel.close()
       show()
     }
-    moving(() => {
+    entering(() => {
       html().dataset.boardPanel = ''
       show()
     })
@@ -155,7 +165,7 @@ export function BoardPanel(props: BoardPanelProps) {
   const go = (next: View) => {
     setDir(next.kind === 'list' ? -1 : 1)
     setView(next)
-    setDirect(false)
+    setDirect(null)
   }
   /** Cambió algo: el botón y la lista, que sigue debajo, se ponen al día. */
   const changed = () => {
@@ -200,11 +210,37 @@ export function BoardPanel(props: BoardPanelProps) {
       {next === 'mine' && unread && <i className="tb-dot" role="img" aria-label={s.tabs.unread} />}
     </button>
   )
+  const at = `${place.kind}:${place.ref}`
+  /** Lo mismo que se ve aquí, en la página del tablero. */
+  const big: BoardView = {
+    mine: tab === 'mine' && view.kind !== 'form',
+    para: at,
+    post: view.kind === 'post' ? view.id : '',
+    form:
+      view.kind === 'form' ||
+      (view.kind === 'list' && tab === 'here' && premium && here?.posts.length === 0),
+  }
+  /** Antes de ir al tablero: a dónde se vuelve, a qué altura y con qué. */
+  const leave = () => {
+    const from = here?.place
+    if (!from) return
+    saveWay({
+      href: from.href,
+      label:
+        from.kind === 'step' ? s.backTo.step(from.step, from.checklist) : s.backTo.guide(from.name),
+      place: at,
+      y: window.scrollY,
+      inner: document.querySelector('.ck-step[data-open] .ck-step__scroll')?.scrollTop ?? 0,
+      mine: big.mine,
+      post: big.post,
+      form: big.form,
+    })
+  }
   const url =
     tab === 'mine'
       ? '/api/tablero/mios'
       : `/api/tablero?${new URLSearchParams({
-          place: `${place.kind}:${place.ref}`,
+          place: at,
           ...(server && { server }),
         })}`
 
@@ -245,6 +281,10 @@ export function BoardPanel(props: BoardPanelProps) {
                 ? s.open.inside
                 : s.open.post}
         </h2>
+        <a className="tb-btn tb-grow" href={boardHref(big)} aria-label={s.grow} onClick={leave}>
+          <Stroke d={GROW} />
+          <span>{s.grow}</span>
+        </a>
         <button type="button" className="tb-ib" aria-label={s.close} onClick={onClose}>
           <Stroke d={CLOSE} />
         </button>
@@ -275,9 +315,11 @@ export function BoardPanel(props: BoardPanelProps) {
               tab === 'here'
                 ? (page) => {
                     setHere(page)
-                    const own = direct && page.posts.find((post) => post.mine)
+                    const own = direct === 'own' && page.posts.find((post) => post.mine)
                     if (own) openPost(own.id, true)
-                    setDirect(false)
+                    else if (direct === 'form' && page.place && page.posts.length > 0)
+                      go({ kind: 'form', place: page.place })
+                    setDirect(null)
                   }
                 : undefined
             }
@@ -307,7 +349,7 @@ export function BoardPanel(props: BoardPanelProps) {
       </div>
       {view.kind !== 'list' && (
         <div
-          key={view.kind === 'post' ? view.id : view.kind}
+          key={`${opened}-${view.kind === 'post' ? view.id : view.kind}`}
           className="tb-panel__b"
           data-dir={dir}
         >
@@ -339,17 +381,22 @@ export function BoardPanel(props: BoardPanelProps) {
           )}
         </div>
       )}
-      {view.kind === 'list' && here?.place && (tab === 'mine' || here.posts.length > 0) && (
+      {view.kind === 'list' && here?.place && (
         <div className="tb-panel__f">
-          <button
-            type="button"
-            className="tb-btn"
-            data-tone="primary"
-            onClick={() => go({ kind: 'form', place: here.place! })}
-          >
-            {!premium && <Lock />}
-            {s.publish}
-          </button>
+          <a className="tb-btn" href={boardHref({})} onClick={leave}>
+            {s.all}
+          </a>
+          {(tab === 'mine' || here.posts.length > 0) && (
+            <button
+              type="button"
+              className="tb-btn"
+              data-tone="primary"
+              onClick={() => go({ kind: 'form', place: here.place! })}
+            >
+              {!premium && <Lock />}
+              {s.publish}
+            </button>
+          )}
         </div>
       )}
       <p role="status" className="toast" data-visible={toast ? '' : undefined}>

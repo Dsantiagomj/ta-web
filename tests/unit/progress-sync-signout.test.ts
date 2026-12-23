@@ -401,6 +401,7 @@ describe('los rastros de la cuenta', () => {
     'ta-encima:tamano': '2',
     'ta-encima:cazador-de-serpientes': '4',
     'ta-encima-agrandada': '1',
+    'ta-web:tablero-aviso': 'm1',
   }
   const device = {
     'ta-theme': 'amakna',
@@ -415,6 +416,8 @@ describe('los rastros de la cuenta', () => {
     for (const [key, value] of Object.entries({ ...traces, ...device })) storage.setItem(key, value)
     storage.setItem(PLANNER, '{"picks":["dofus-ocre"]}')
     sessionStorage.setItem('ta-web:entrar-correo', 'kiwi@example.com')
+    sessionStorage.setItem('ta-web:tablero-borradores', '{}')
+    sessionStorage.setItem('ta-web:tablero-vuelta', '{}')
     // La cuenta contesta que guardó lo del planificador.
     vi.stubGlobal('fetch', async () => Response.json({ now: 1 }))
   })
@@ -425,7 +428,7 @@ describe('los rastros de la cuenta', () => {
     expect(await beforeSignOut({ storage, sync: fakeSync(['ok'], []) })).toBe(true)
     expect(kept()).toEqual([])
     expect(forgetThisDevice).toHaveBeenCalledTimes(1)
-    expect(sessionStorage.getItem('ta-web:entrar-correo')).toBeNull()
+    expect(sessionStorage).toHaveLength(0)
   })
 
   describe('lo del planificador', () => {

@@ -16,6 +16,7 @@ import {
 } from '@/lib/checklists/progress/character'
 import { prepareSignOut } from '@/components/progress-sync/prepareSignOut'
 import { useUnread } from '@/components/board/unread'
+import { forgetWay } from '@/components/board/way-back'
 import type { NotesIsland } from '@/components/game/notes/NotesIsland'
 import { OFFLINE_CHANGED_EVENT, hasOfflineState } from '@/lib/offline/device'
 import type { OfflineSnapshot } from '@/lib/offline/start'
@@ -153,6 +154,8 @@ export function AccountButton({ member }: { member: Member }) {
   // «Buscar gente» en los pasos y en las guías (C1): su trozo baja solo con el tablero encendido y
   // si la página tiene el hueco. Como `save`, se busca en cada ruta.
   const [board, setBoard] = useState<{ path: string; node: ReactNode } | null>(null)
+  // «Bruma te respondió» (C1): la última respuesta sin leer, en cualquier página menos el tablero.
+  const [reply, setReply] = useState<ReactNode>(null)
   // Avisos de guías (PREM-13): Torre cambió una guía guardada después de la última visita.
   const [updated, setUpdated] = useState(false)
   // Respuestas sin leer en el tablero (C1): lo dijo /api/me, y baja al leerlas en esta página.
@@ -299,6 +302,20 @@ export function AccountButton({ member }: { member: Member }) {
       alive = false
     }
   }, [pathname, member])
+
+  // Baja el aviso de la última respuesta sin leer: solo con una, y no en el propio tablero.
+  const latest = member.board?.latest
+  const boarding = pathname === BOARD
+  useEffect(() => {
+    if (!latest || boarding) return
+    let alive = true
+    void import('@/components/board/ReplyNotice').then((m) => {
+      if (alive) setReply(<m.ReplyNotice reply={latest} />)
+    })
+    return () => {
+      alive = false
+    }
+  }, [latest, boarding])
 
   // Abierto, un clic fuera lo cierra y Escape lo cierra devolviendo el foco al botón.
   useEffect(() => {
@@ -477,7 +494,11 @@ export function AccountButton({ member }: { member: Member }) {
             </a>
             {member.board && (
               // Navegación completa, como «Mi cuenta».
-              <a className="acct-menu__row" href={replied ? BOARD_REPLIES : BOARD}>
+              <a
+                className="acct-menu__row"
+                href={replied ? BOARD_REPLIES : BOARD}
+                onClick={forgetWay}
+              >
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                   <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17h-7l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z" />
                 </svg>
@@ -556,6 +577,7 @@ export function AccountButton({ member }: { member: Member }) {
       {save?.path === pathname && save.node}
       {gameOverlay?.path === pathname && gameOverlay.node}
       {board?.path === pathname && board.node}
+      {!boarding && reply}
     </div>
   )
 }

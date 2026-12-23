@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type ComponentType } from 'react'
 import { createPortal } from 'react-dom'
 
 import { call } from '@/components/game/comments/call'
@@ -12,6 +12,7 @@ import { boardButtonStrings as s } from './button-strings'
 import { buttonText } from './button-text'
 import type { BoardPlace, BoardSummary, PlaceSummary } from './types'
 import { markRead, useUnread } from './unread'
+import { hasWay, takeWay, type WayBack } from './way-back'
 
 import './board-button.css'
 
@@ -33,6 +34,9 @@ const slotsNow = (): Slot[] =>
       }
     },
   )
+
+/** Desde aquí el panel convive con la página; con menos la tapa (BoardPanel.tsx). */
+const SIDE = '(min-width: 64rem)'
 
 /** La parte de la checklist donde van los pasos, con su slug. */
 const stepsPane = () => document.querySelector<HTMLElement>('[data-board-checklist]')
@@ -105,6 +109,8 @@ export function BoardSlots({
   const [Panel, setPanel] = useState<ComponentType<BoardPanelProps> | null>(null)
   const [place, setPlace] = useState<BoardPlace | null>(null)
   const [open, setOpen] = useState(false)
+  /** Se vuelve de la página del tablero: el panel sale con lo que se veía. */
+  const [back, setBack] = useState<WayBack | null>(null)
   const [loading, setLoading] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const latest = useRef(slots)
@@ -156,15 +162,47 @@ export function BoardSlots({
     return () => clearTimeout(timer)
   }, [failed])
 
+  const showBack = useEffectEvent(async (way: WayBack) => {
+    const slot = openSlot(slotsNow())
+    if (slot) await show(slot.place, way)
+  })
+  // Sincroniza con la navegación: de vuelta del tablero, la página queda como estaba. La que el
+  // navegador guardó entera ya tiene su altura, pero no lo que se leyó o escribió allí.
+  useEffect(() => {
+    let left = false
+    let stop: (() => void) | undefined
+    const way = hasWay() ? takeWay() : null
+    if (way) {
+      void import('./come-back').then(({ comeBack }) => {
+        if (!left) stop = comeBack(way, () => showBack(way))
+      })
+    }
+    const restored = (event: PageTransitionEvent) => {
+      if (!event.persisted) return
+      void refresh()
+      const from = takeWay(true)
+      if (!from) return
+      setBack(from)
+      if (!window.matchMedia(SIDE).matches) setOpen(false)
+    }
+    window.addEventListener('pageshow', restored)
+    return () => {
+      left = true
+      stop?.()
+      window.removeEventListener('pageshow', restored)
+    }
+  }, [refresh])
+
   if (known === null || known === 'none') return null
 
-  async function show(at: BoardPlace) {
+  async function show(at: BoardPlace, way: WayBack | null = null) {
     if (open) return setOpen(false)
     setLoading(at.ref)
     try {
       const loaded = await import('./BoardPanel')
       setPanel(() => loaded.BoardPanel)
       setPlace(at)
+      setBack(way)
       setOpen(true)
     } catch {
       setFailed(true)
@@ -196,6 +234,7 @@ export function BoardSlots({
           profiles={profiles}
           levels={levels}
           open={open}
+          back={back}
           onClose={() => setOpen(false)}
           onChange={() => void refresh()}
           onRead={() => {

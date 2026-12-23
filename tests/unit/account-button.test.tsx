@@ -29,6 +29,10 @@ const BoardSlots = vi.hoisted(() =>
   vi.fn(({ premium }: { premium: boolean }) => <i data-board={String(premium)} />),
 )
 vi.mock('@/components/board/BoardSlots', () => ({ BoardSlots }))
+const ReplyNotice = vi.hoisted(() =>
+  vi.fn(({ reply }: { reply: { id: string } }) => <i data-reply={reply.id} />),
+)
+vi.mock('@/components/board/ReplyNotice', () => ({ ReplyNotice }))
 // PREM-8: la isla que apunta lo último que tocó el personaje solo baja con Premium.
 const startResume = vi.hoisted(() => vi.fn())
 vi.mock('@/components/game/resume-island', () => ({ startResume }))
@@ -98,6 +102,7 @@ beforeEach(() => {
   document.body.innerHTML = ''
   startProgressSync.mockClear()
   BoardSlots.mockClear()
+  ReplyNotice.mockClear()
   startProgressSync.mockReset()
   beforeSignOut.mockReset().mockResolvedValue(true)
 })
@@ -388,6 +393,24 @@ describe('AccountButton', () => {
     await act(async () => markRead())
     expect(host.querySelector('.acct-btn .acct-dot')).toBeNull()
     expect(row()!.getAttribute('href')).toBe('/tablero')
+  })
+
+  it('la última respuesta sin leer baja su aviso; sin ninguna, no (C1)', async () => {
+    await mount(member({ board: { unread: 0, levels: {} } }))
+    await act(async () => {})
+    expect(ReplyNotice).not.toHaveBeenCalled()
+    await act(async () => root.unmount())
+
+    const latest = {
+      id: 'm1',
+      post: 'a1',
+      target: 'Kralamar',
+      name: 'Bruma',
+      head: null,
+      body: 'Voy',
+    }
+    await mount(member({ board: { unread: 1, latest, levels: {} } }))
+    await vi.waitFor(() => expect(host.querySelector('[data-reply="m1"]')).not.toBeNull())
   })
 
   it('un punto en el avatar y en «Guías guardadas» cuando Torre actualizó una guardada (PREM-13)', async () => {
