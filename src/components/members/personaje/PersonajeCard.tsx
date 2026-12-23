@@ -78,6 +78,10 @@ export function PersonajeCard({
               {character.name}
             </Name>
             {!grouped && character.server && <p className="mb-char__server">{character.server}</p>}
+            {/* Uno de antes de pedir el servidor. Bloqueado no se puede editar: no se lo pide. */}
+            {!character.server && !locked && !editing && (
+              <p className="mb-char__ask">{s.errors.missing_server}</p>
+            )}
           </div>
           {locked ? (
             <span className="mb-ro">

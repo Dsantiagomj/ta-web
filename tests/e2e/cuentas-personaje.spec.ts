@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { ORIGIN, newClient } from './fixtures/cuentas-api'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
-import { fillCharacters, grantPremium } from './fixtures/cuentas-premium'
+import { addWithoutServer, fillCharacters, grantPremium } from './fixtures/cuentas-premium'
 
 // El personaje (PROG-9, S1-S5): uno por miembro, con nombre, servidor, sexo y clase, que se
 // edita en /cuenta/personaje con un solo formulario y se crea la primera vez en
@@ -201,6 +201,39 @@ test.describe('/cuenta/personaje', () => {
 
     await page.reload()
     await expect.poll(outline).toEqual(moved)
+    await context.close()
+  })
+
+  test('uno antiguo sin servidor va el primero, lo pide y al guardarlo pasa a su grupo', async ({
+    playwright,
+    browser,
+  }) => {
+    const { context, page, cookie, email } = await signedInBrowser(playwright, browser)
+    await grantPremium(email)
+    const client = await newClient(playwright, { cookie })
+    const made = await client.post('/api/personajes', {
+      data: { name: 'Mula', server: 'Dakal', gender: 'm', breedId: 9 },
+    })
+    expect(made.status()).toBe(201)
+    await client.dispose()
+    await addWithoutServer(email, 'Viejo')
+
+    await page.goto('/cuenta/personaje')
+    const headings = page.locator('.mb-chars').locator('h3, h4')
+    await expect(headings).toHaveText(['Viejo', 'Tal Kasha', 'Lin', 'Dakal', 'Mula'])
+    const old = page.getByRole('region', { name: 'Viejo' })
+    const ask = old.locator('.mb-char__view').getByText('Escoge el servidor de tu personaje.')
+    await expect(ask).toBeVisible()
+    expect((await scan(page)).violations).toEqual([])
+
+    await old.getByRole('button', { name: 'Editar personaje' }).click()
+    await old.getByLabel('Servidor').selectOption('Dakal')
+    await old.getByRole('button', { name: 'Guardar' }).click()
+
+    await expect(headings).toHaveText(['Tal Kasha', 'Lin', 'Dakal', 'Mula', 'Viejo'])
+    await expect(ask).toHaveCount(0)
+    await expect(old.getByRole('status')).toHaveText('Personaje guardado.')
+    await expect(old.getByRole('button', { name: 'Editar personaje' })).toBeFocused()
     await context.close()
   })
 

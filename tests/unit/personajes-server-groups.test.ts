@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { serverGroups } from '@/components/members/personaje/server-groups'
 
 // Los personajes de /cuenta/personaje, por servidor: primero el del activo, los demás por orden
-// alfabético en español y al final los que no tienen. Dentro, el orden de la cuenta.
+// alfabético en español. Uno antiguo sin servidor va antes que todos: hay que ponérselo. Dentro, el orden de la cuenta.
 
 const mk = (id: string, server: string | null) => ({ id, server })
 const shape = (groups: ReturnType<typeof serverGroups<ReturnType<typeof mk>>>) =>
@@ -33,12 +33,12 @@ describe('serverGroups', () => {
     ])
   })
 
-  it('los que no tienen servidor van al final, aunque el activo sea uno de ellos', () => {
-    const all = [mk('a', null), mk('b', 'Salar'), mk('c', 'Dakal')]
-    expect(shape(serverGroups(all, 'a'))).toEqual([
+  it.each(['a', 'c'])('los que no tienen servidor van antes que todos (activo: %s)', (active) => {
+    const all = [mk('b', 'Salar'), mk('c', 'Dakal'), mk('a', null)]
+    expect(shape(serverGroups(all, active))).toEqual([
+      [null, 'a'],
       ['Dakal', 'c'],
       ['Salar', 'b'],
-      [null, 'a'],
     ])
   })
 
