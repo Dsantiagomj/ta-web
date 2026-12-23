@@ -16,7 +16,10 @@ import { readSearchIndex } from './read-index'
 // src/lib/dofus-guides/cache.ts, src/lib/checklists/cache.ts, src/lib/pages/cache.ts): sus
 // hooks las caducan al guardar, así que lo recién publicado sale en la siguiente petición.
 
-/** El índice como lo ve un visitante anónimo: se lee con payload, nunca con el usuario. */
+/**
+ * El índice como lo ve un visitante anónimo: se lee con payload, nunca con el usuario. No usa
+ * cachedList (src/lib/site/cached-read.ts), que abre su propio Payload: aquí lo da quien llama.
+ */
 export function cachedSearchIndex(payload: Payload): Promise<SearchIndex> {
   return unstable_cache(() => readSearchIndex(payload), ['site-search-index', 'content'], {
     tags: [GUIDE_PAGES_TAG, ACHIEVEMENT_PAGES_TAG, DOFUS_GUIDES_TAG, CHECKLISTS_TAG, PAGES_TAG],

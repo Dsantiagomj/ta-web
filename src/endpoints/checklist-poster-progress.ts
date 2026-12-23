@@ -35,6 +35,7 @@ export function posterProgressResponse(models: PosterProgressModel[]): Response 
  */
 export const POSTER_PROGRESS_TAGS = [CHECKLISTS_TAG, CHECKLIST_POSTER_TAG, dataTag('checklists')]
 
+// No usa cachedList (src/lib/site/cached-read.ts), que abre su propio Payload: aquí lo da la petición.
 const readModels = (req: PayloadRequest) =>
   unstable_cache(
     async () => {
