@@ -8,24 +8,15 @@ import { RichTextBlock } from '../blocks/RichTextBlock'
 import { StepBlock } from '../blocks/StepBlock'
 import { TableBlock } from '../blocks/TableBlock'
 import { VideoBlock } from '../blocks/VideoBlock'
-import { withPublishStatus } from '../lib/admin/live-preview'
-import { panelStrings } from '../lib/admin/strings'
 import type { SectionPageStrings } from '../lib/section-pages/strings'
 import { pageAdminStrings as t } from '../lib/site-pages/admin-strings'
 import { docContextField, pageEditorTabs, seoGroup } from '../lib/site-pages/editor'
 import { stateField } from './achievement-fields'
-import {
-  adminOrNotImported,
-  clearOnDuplicate,
-  isPanelUser,
-  readPublishedOrAll,
-  importMarkerAccess,
-} from './editorial-access'
+import { adminOrNotImported } from './editorial-access'
 import { validateOptionalUrl } from './Media'
 import { validateSlug } from './QuestGuides'
+import { importSnapshotField, publishedCollection } from './published-collection'
 import { sectionPagesRevalidation } from './revalidate-guides'
-import { rejectSharedSlug } from './root-slug'
-import { applySlugMove, trackSlugMove } from './slug-redirects'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
 
 // Lo que comparten las páginas de clase y de mazmorra de Torre (backlog S-10 y S-11): el
@@ -56,33 +47,19 @@ const notPublishedYet =
 /** Las colecciones de las páginas de clase y de mazmorra, con sus campos propios. */
 export function sectionPageCollection(options: SectionPageOptions): CollectionConfig {
   const { slug, strings: s, context } = options
-  const revalidation = sectionPagesRevalidation(slug)
-  return {
+  return publishedCollection({
     slug,
     labels: options.labels,
     admin: {
       useAsTitle: 'title',
-      group: panelStrings.groups.content,
-      hideAPIURL: true,
       defaultColumns: ['title', 'state', '_status', 'updatedAt'],
       listSearchableFields: ['title', 'slug'],
     },
-    access: {
-      read: readPublishedOrAll,
-      create: isPanelUser,
-      update: isPanelUser,
-      // Lo importado de Squarespace solo lo borra un administrador (backlog A-15).
-      delete: adminOrNotImported('importSnapshot'),
-    },
-    versions: { drafts: true, maxPerDoc: 50 },
-    hooks: {
-      beforeValidate: [rejectSharedSlug(slug)],
-      beforeChange: [trackSlugMove(slug), revalidation.beforeChange],
-      // El menú lee lo publicado con caché: cambiar lo publicado o borrarlo la caduca.
-      afterChange: [revalidation.afterChange, applySlugMove(slug)],
-      afterDelete: [revalidation.afterDelete],
-    },
-    fields: withPublishStatus([
+    // Lo importado de Squarespace solo lo borra un administrador (backlog A-15).
+    canDelete: adminOrNotImported('importSnapshot'),
+    // El menú lee lo publicado con caché: cambiar lo publicado o borrarlo la caduca.
+    revalidation: sectionPagesRevalidation(slug),
+    fields: [
       docContextField(context.kind, context.where),
       // Pestañas sin nombre: solo ordenan el formulario; los datos se guardan igual (A-22).
       pageEditorTabs({
@@ -160,15 +137,7 @@ export function sectionPageCollection(options: SectionPageOptions): CollectionCo
         admin: { ...stateField.admin, description: s.stateDescription },
       },
       ...(options.sidebar ?? []),
-      {
-        // Lo último que escribió la importación: al repetirla, un campo que ya no coincide lo
-        // cambió Torre y no se toca. La copia es del editor que la hace.
-        name: 'importSnapshot',
-        type: 'json',
-        access: importMarkerAccess,
-        hooks: { beforeDuplicate: [clearOnDuplicate] },
-        admin: { hidden: true },
-      },
-    ]),
-  }
+      importSnapshotField(),
+    ],
+  })
 }
