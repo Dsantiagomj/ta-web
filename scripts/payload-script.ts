@@ -11,27 +11,36 @@ interface Options {
   label: string
   exit?: (code: number) => void
   log?: (...values: unknown[]) => void
+  /** Avisa fuera de cada fallo antes de salir (src/lib/monitoring/script-errors.ts). */
+  report?: (error: unknown) => Promise<void>
 }
 
 export async function runPayloadScript<P extends Closable>(
   start: () => Promise<P>,
   task: (payload: P) => Promise<void>,
-  { label, exit = (code) => process.exit(code), log = console.error }: Options,
+  { label, exit = (code) => process.exit(code), log = console.error, report }: Options,
 ): Promise<void> {
   let payload: P | undefined
   let failed = false
+  const fail = async (message: string, error: unknown) => {
+    failed = true
+    log(message, error)
+    try {
+      await report?.(error)
+    } catch (reportError) {
+      log('No se pudo avisar del fallo:', reportError)
+    }
+  }
   try {
     payload = await start()
     await task(payload)
   } catch (error) {
-    failed = true
-    log(`${label} falló:`, error)
+    await fail(`${label} falló:`, error)
   }
   try {
     await payload?.destroy()
   } catch (error) {
-    failed = true
-    log('No se pudo cerrar Payload:', error)
+    await fail('No se pudo cerrar Payload:', error)
   }
   if (failed) exit(1)
 }

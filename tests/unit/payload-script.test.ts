@@ -64,4 +64,57 @@ describe('runPayloadScript', () => {
     )
     expect(exit).toHaveBeenCalledWith(1)
   })
+
+  it('avisa de cada fallo antes de salir', async () => {
+    const calls: string[] = []
+    const report = vi.fn(async (error: unknown) => {
+      calls.push((error as Error).message)
+    })
+    const { payload, log } = setup(async () => {
+      throw new Error('no cierra')
+    })
+    await runPayloadScript(
+      async () => payload,
+      async () => {
+        throw new Error('falla')
+      },
+      { label: 'Informe', exit: () => calls.push('exit'), log, report },
+    )
+    expect(calls).toEqual(['falla', 'no cierra', 'exit'])
+  })
+
+  it('si el aviso falla, el script sale con 1 igual', async () => {
+    const { payload, exit, log } = setup()
+    await runPayloadScript(
+      async () => payload,
+      async () => {
+        throw new Error('falla')
+      },
+      {
+        label: 'Informe',
+        exit,
+        log,
+        report: async () => {
+          throw new Error('sin red')
+        },
+      },
+    )
+    expect(exit).toHaveBeenCalledWith(1)
+  })
+
+  it('sin fallo no avisa', async () => {
+    const report = vi.fn(async () => {})
+    const { payload, exit, log } = setup()
+    await runPayloadScript(
+      async () => payload,
+      async () => {},
+      {
+        label: 'Informe',
+        exit,
+        log,
+        report,
+      },
+    )
+    expect(report).not.toHaveBeenCalled()
+  })
 })
