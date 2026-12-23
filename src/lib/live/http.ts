@@ -1,15 +1,15 @@
 // GET /api/en-vivo: la conexión por la que el servidor le dice a una pestaña con sesión que algo
 // cambió (Server-Sent Events; hub.ts). Solo la abre el navegador con el tablero encendido
 // (components/board/live.ts), y nunca lleva contenido: qué cambió, y se pide por su ruta.
-import { and, eq, gt, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, eq, gt } from '@payloadcms/db-postgres/drizzle'
 
 import { boardEnabled } from '@/lib/board/flag'
-import { blockedByPanel } from '@/lib/comments/store'
 import { getMemberAuth } from '@/lib/members/auth'
 import { replyToFailure } from '@/lib/members/gone'
-import { memberBlock, memberSession } from '@/lib/members/schema'
+import { memberSession } from '@/lib/members/schema'
 import { memberDb, type Drizzle } from '@/lib/members/viewer'
 
+import { blockedFromLive } from './blocked'
 import { liveEnabled } from './flag'
 import { openStream } from './hub'
 
@@ -38,21 +38,23 @@ const HEADERS = {
 const reply = (status: number, headers: Record<string, string> = {}) =>
   new Response(null, { status, headers: { 'Cache-Control': 'private, no-store', ...headers } })
 
-/** La sesión sigue en la base, y nadie bloqueó la cuenta en el panel. */
-async function stillIn(db: Drizzle, sessionId: string, memberId: string): Promise<boolean> {
+/** La sesión, mirada en la base: si sigue abierta, y si a su cuenta la bloquearon en el panel. */
+async function sessionNow(
+  db: Drizzle,
+  sessionId: string,
+  memberId: string,
+): Promise<{ blocked: boolean } | undefined> {
   const [found] = await db
-    .select({ id: memberSession.id })
+    .select({ blocked: blockedFromLive(memberSession.userId) })
     .from(memberSession)
     .where(
       and(
         eq(memberSession.id, sessionId),
         eq(memberSession.userId, memberId),
         gt(memberSession.expiresAt, new Date()),
-        sql`not exists (select 1 from ${memberBlock} where ${memberBlock.memberId} = ${memberSession.userId})`,
-        sql`not ${blockedByPanel(memberSession.userId)}`,
       ),
     )
-  return Boolean(found)
+  return found
 }
 
 export async function handleLive(request: Request, deps: LiveDeps = {}): Promise<Response> {
@@ -62,6 +64,8 @@ export async function handleLive(request: Request, deps: LiveDeps = {}): Promise
   if (!liveEnabled(env)) return reply(204)
   let opened: ReturnType<typeof openStream> = null
   try {
+    // Sin `getViewer`, que no dice qué sesión es: hace falta para cortarla cuando acabe. De la cookie
+    // solo sale eso; quien decide si entra es `sessionNow`.
     const auth = deps.auth ?? (await getMemberAuth())
     const session = await auth.api.getSession({ headers: request.headers })
     if (!session) return reply(401)
@@ -72,9 +76,10 @@ export async function handleLive(request: Request, deps: LiveDeps = {}): Promise
     const { stream, admit, close } = opened
     // Después de apuntarla, y en la base: la cookie da por buena una sesión cerrada unos minutos más,
     // y una que se cierra ahora mismo la ve esta consulta o la corta `endSession`.
-    if (!(await stillIn(db, sessionId, memberId))) {
+    const now = await sessionNow(db, sessionId, memberId)
+    if (!now || now.blocked) {
       close()
-      return reply(401)
+      return reply(now ? 204 : 401)
     }
     admit()
     // El navegador se fue: Next cancela el flujo, pero no si aún no había empezado a mandarlo.

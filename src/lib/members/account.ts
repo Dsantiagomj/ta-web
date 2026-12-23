@@ -6,6 +6,7 @@ import { asc, desc, eq } from '@payloadcms/db-postgres/drizzle'
 
 import { boardEnabled } from '../board/flag'
 import { boardNews, characterLevels } from '../board/store'
+import { blockedFromLive } from '../live/blocked'
 import { liveEnabled } from '../live/flag'
 import type { Me, MeProfile } from '../site/me'
 import { avatarUrl, avatarVersionOf } from './avatar'
@@ -43,7 +44,10 @@ export async function getAccount(
       .where(eq(memberProfile.memberId, viewer.memberId))
       .orderBy(desc(memberProfile.isDefault), asc(memberProfile.createdAt), asc(memberProfile.id)),
     avatarVersionOf(db, viewer.memberId),
-    db.select({ createdAt: member.createdAt }).from(member).where(eq(member.id, viewer.memberId)),
+    db
+      .select({ createdAt: member.createdAt, blocked: blockedFromLive(member.id) })
+      .from(member)
+      .where(eq(member.id, viewer.memberId)),
     writableProfileId(viewer.memberId, viewer.premium, db),
     db
       .select({ memberId: memberImportOffer.memberId })
@@ -88,7 +92,11 @@ export async function getAccount(
     profiles,
     importOffered: offered.length > 0,
     ...(board && {
-      board: { ...board[0], levels: board[1], ...(liveEnabled(env) && { live: true }) },
+      board: {
+        ...board[0],
+        levels: board[1],
+        ...(liveEnabled(env) && !since?.blocked && { live: true }),
+      },
     }),
   }
 }

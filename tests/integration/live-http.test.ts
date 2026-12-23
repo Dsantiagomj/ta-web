@@ -25,7 +25,7 @@ import { createMemberAuth } from '@/lib/members/auth'
 import { blockMember } from '@/lib/members/device-report'
 import {
   memberAccount,
-  memberCommentBlock,
+  memberBlock,
   memberMute,
   memberPost,
   memberPostMessage,
@@ -349,6 +349,23 @@ describe('entrar', () => {
     expect(off).not.toHaveProperty('board.live')
   })
 
+  it.each([
+    ['en los comentarios', (id: string) => blockComments(db(), id, '1')],
+    [
+      'en el panel, con la cookie todavía buena',
+      (id: string) => db().insert(memberBlock).values({ memberId: id }),
+    ],
+  ])('una cuenta bloqueada %s no tiene canal, y /api/me no se lo ofrece', async (_, block) => {
+    const kiwi = await board.person('Kiwi')
+    const headers = await newSession(kiwi)
+    await block(kiwi.id)
+    const response = await ask(headers)
+    expect([response.status, connectionCount()]).toEqual([204, 0])
+    const me = await getAccount(headers, { auth, db: db(), env: ENV })
+    expect(me).toMatchObject({ signedIn: true, board: { unread: 0 } })
+    expect(me).not.toHaveProperty('board.live')
+  })
+
   it('con una sesión ya cerrada no vale la copia de la cookie', async () => {
     const kiwi = await board.person('Kiwi')
     const headers = await newSession(kiwi)
@@ -358,13 +375,6 @@ describe('entrar', () => {
     }
     await db().delete(memberSession).where(eq(memberSession.id, id))
     expect((await ask(headers, { auth: cached })).status).toBe(401)
-    expect(connectionCount()).toBe(0)
-  })
-
-  it('una cuenta bloqueada en los comentarios no entra', async () => {
-    const kiwi = await board.person('Kiwi')
-    await db().insert(memberCommentBlock).values({ memberId: kiwi.id, blockedBy: '1' })
-    expect((await ask(kiwi)).status).toBe(401)
     expect(connectionCount()).toBe(0)
   })
 
@@ -472,22 +482,25 @@ describe('se corta', () => {
   it.each([
     [
       'borrar la cuenta',
+      401,
       (who: Person) =>
         deleteAccountData(db(), { memberId: who.id, email: who.email, rateKeys: [] }),
     ],
     [
       'bloquearla en el panel',
+      401,
       (who: Person) => blockMember(db(), { id: 1, role: 'admin' } as never, { memberId: who.id }),
     ],
-    ['bloquearla en los comentarios', (who: Person) => blockComments(db(), who.id, '1')],
-  ])('al %s, y a nadie más', async (_, end) => {
+    ['bloquearla en los comentarios', 204, (who: Person) => blockComments(db(), who.id, '1')],
+  ])('al %s, y a nadie más', async (_, status, end) => {
     const [kiwi, lin] = [await board.person('Kiwi'), await board.person('Lin')]
     const [out, stays] = [await tab(kiwi), await tab(lin)]
     await end(kiwi)
     await settled()
     expect(out.seen.text).toContain('event: fin')
     expect([out.seen.ended, stays.seen.ended]).toEqual([true, false])
-    expect((await ask(kiwi)).status).toBe(401)
+    // Sin cuenta o sin sesión, un 401; con la sesión viva y bloqueada, un 204.
+    expect((await ask(kiwi)).status).toBe(status)
   })
 })
 
