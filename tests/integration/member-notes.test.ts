@@ -296,15 +296,17 @@ describe('/api/notas: validación', () => {
     expect(rows[0]?.total).toBe(0)
   })
 
-  it('con el personaje de otro miembro, lee y escribe solo lo suyo', async () => {
+  it('con el personaje de otro miembro, lee solo lo suyo y escribir da 404 sin guardar', async () => {
     const mine = await newMember('premium')
     const theirs = await newMember('premium')
     await put(theirs.headers, note(STEP_A, 'ajena'))
 
-    const write = await put(mine.headers, note(STEP_B, 'mía', { profile: theirs.profile }))
+    await put(mine.headers, note(STEP_B, 'mía'))
+
+    const write = await put(mine.headers, note(STEP_B, 'x', { profile: theirs.profile }))
     const read = await get(mine.headers, `?guide=${GUIDE}&profile=${theirs.profile}`)
 
-    expect(write.status).toBe(200)
+    expect(write.status).toBe(404)
     expect((await read.json()).notes).toEqual({ [STEP_B]: 'mía' })
     expect((await get(theirs.headers).then((r) => r.json())).notes).toEqual({ [STEP_A]: 'ajena' })
   })
@@ -391,6 +393,30 @@ describe('/api/notas: convive con la versión anterior', () => {
     expect(saved).toEqual({ step: STEP_A, text: 'cambiada\n\nsin mostrar' })
     await put(who.headers, note(STEP_A, ''))
     expect((await get(who.headers).then((r) => r.json())).notes).toEqual({})
+  })
+
+  it('si la anterior está guardando a la vez, su texto también queda', async () => {
+    const who = await twoCharacters()
+    await put(who.headers, note(STEP_A, 'a la vista'))
+    // Lo que hace la anterior: bloquea su personaje y guarda; aquí, con el PUT nuevo en medio.
+    const saving = await payload.db.drizzle.transaction(async (tx) => {
+      await tx
+        .select({ id: memberProfile.id })
+        .from(memberProfile)
+        .where(eq(memberProfile.id, who.second))
+        .for('no key update')
+      await tx
+        .update(memberStepNote)
+        .set({ text: 'a la vez', updatedAt: new Date(NOW + 1000) })
+        .where(eq(memberStepNote.profileId, who.second))
+      const request = put(who.headers, note(STEP_A, 'cambiada'))
+      await new Promise((resolve) => setTimeout(resolve, 300))
+      return { request }
+    })
+    expect((await saving.request).status).toBe(200)
+    expect((await get(who.headers).then((r) => r.json())).notes).toEqual({
+      [STEP_A]: 'cambiada\n\na la vez',
+    })
   })
 
   // La página abierta antes del cambio enseña solo la nota de su personaje y manda `profile`.
