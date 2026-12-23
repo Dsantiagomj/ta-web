@@ -147,9 +147,14 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     return true
   }
 
+  function repaint(animate = false) {
+    render(animate)
+    if (filter !== 'all') refilter()
+  }
+
   function save(next: Progress) {
     if (next === progress) {
-      if (progress !== painted) render()
+      if (progress !== painted) repaint()
       return
     }
     if (refuse()) return
@@ -159,8 +164,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       warned = true
       toast(s.notSaved)
     }
-    render(true)
-    if (filter !== 'all') refilter()
+    repaint(true)
   }
 
   const ownedKey = (key: string, stepId?: string) =>
@@ -386,7 +390,10 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   // Una copia restaurada trae sus pasos como los dejó: los que otra checklist terminó se
   // marcan ya, como al cargar.
   const backup = createBackup({
-    get: () => progress,
+    get: () => {
+      reload()
+      return progress
+    },
     save: (restored) => save(markFinishedSteps(restored, m, Date.now())),
     toast,
   })

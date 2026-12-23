@@ -186,7 +186,15 @@ export function startSouls(data: SoulsIslandData): () => void {
     }
     render()
   }
-  const backup = createBackup({ get: () => progress, save, toast })
+  const backup = createBackup({
+    get: () => {
+      catchUp()
+      if (progress !== painted) render()
+      return progress
+    },
+    save,
+    toast,
+  })
 
   /** Un alma se ve si es del tipo, coincide con la búsqueda y no se oculta por tenerla. */
   function visible(row: HTMLElement) {
