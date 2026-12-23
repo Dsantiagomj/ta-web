@@ -5016,9 +5016,8 @@ packages:
   quick-format-unescaped@4.0.4:
     resolution: {integrity: sha512-tYC1Q1hgyRuHgloV/YXs2w15unPVh8qfu/qCTfhTYamaw7fyhumKa2yGpdSo87vY32rIclj+4fWYQXUMs9EHvg==}
 
-  quickjs-wasi@3.10.0:
-    resolution: {integrity: sha512-+qCDxjbYcxIuIeIv0M/LTL7tePYFwvEhmuhZzhAzjLUtWQLkNE+UVOC+rBQXUXiK0hl4E8gAYk9UjWYSWk8Vqw==}
-    engines: {node: '>=20'}
+  quickjs-wasi@3.7.1:
+    resolution: {integrity: sha512-AvvDOUb3vKb58DvoR3CdzbstkgKyJEnIbGWSACDfN/2KoSGIGnqEVC2/7XNF4erCPs3i6sHtJO9xFWzIMb8R/Q==}
 
   railway@3.16.0:
     resolution: {integrity: sha512-//vKXubZpO07iJgNyoS+9Ee3pKk+3wE+0KAJPI28GuSKqXG30UeWT4xBkkd6TYuZ4HNh7QPvkVR72Swbmq5kXw==}
@@ -8864,12 +8863,12 @@ snapshots:
 
   defu@6.1.7: {}
 
-  degenerator@7.0.2(quickjs-wasi@3.10.0):
+  degenerator@7.0.2(quickjs-wasi@3.7.1):
     dependencies:
       ast-types: 0.13.4
       escodegen: 2.1.0
       esprima: 4.0.1
-      quickjs-wasi: 3.10.0
+      quickjs-wasi: 3.7.1
 
   depd@2.0.0: {}
 
@@ -10873,18 +10872,18 @@ snapshots:
       get-uri: 8.0.2(supports-color@8.1.1)
       http-proxy-agent: 9.1.0(supports-color@8.1.1)
       https-proxy-agent: 9.1.0(supports-color@8.1.1)
-      pac-resolver: 9.0.2(quickjs-wasi@3.10.0)
-      quickjs-wasi: 3.10.0
+      pac-resolver: 9.0.2(quickjs-wasi@3.7.1)
+      quickjs-wasi: 3.7.1
       socks-proxy-agent: 10.1.0(supports-color@8.1.1)
     transitivePeerDependencies:
       - kerberos
       - supports-color
 
-  pac-resolver@9.0.2(quickjs-wasi@3.10.0):
+  pac-resolver@9.0.2(quickjs-wasi@3.7.1):
     dependencies:
-      degenerator: 7.0.2(quickjs-wasi@3.10.0)
+      degenerator: 7.0.2(quickjs-wasi@3.7.1)
       netmask: 2.1.1
-      quickjs-wasi: 3.10.0
+      quickjs-wasi: 3.7.1
 
   parent-module@1.0.1:
     dependencies:
@@ -11170,7 +11169,7 @@ snapshots:
 
   quick-format-unescaped@4.0.4: {}
 
-  quickjs-wasi@3.10.0: {}
+  quickjs-wasi@3.7.1: {}
 
   railway@3.16.0:
     dependencies:
