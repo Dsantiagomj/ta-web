@@ -225,7 +225,7 @@ describe('MembersView', () => {
     expect([...one!.querySelectorAll('form')].map((form) => [form.action, fields(form)])).toEqual([
       [expect.stringContaining('revoke-action'), { ...back, entitlementId: 'e1' }],
       [expect.stringContaining('grant-action'), { ...back, memberId: 'm1' }],
-      [expect.stringMatching(/\/?block-action$/), { ...back, memberId: 'm1' }],
+      [expect.stringMatching(/(^|\/)block-action$/), { ...back, memberId: 'm1' }],
     ])
     expect(two!.innerHTML).toContain('unblock-action')
     expect(two!.innerHTML).toContain('Desbloquear cuenta')
