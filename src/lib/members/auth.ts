@@ -18,6 +18,8 @@ import { getPayload } from 'payload'
 
 import config from '@payload-config'
 
+import { hasVisibleText } from '@/lib/text/visible'
+
 import { memberBeta, allowSessionCreate } from './beta'
 import {
   betaAllowsWith,
@@ -172,12 +174,11 @@ const NAME_MAX_LENGTH = 40
 // que pintan un nombre al revés o se salen de su sitio. Los demás de formato (\p{Cf}) valen
 // dentro de un nombre (el joiner de un emoji compuesto): solo se rechaza el nombre hecho de ellos.
 const NAME_FORBIDDEN = /[\p{Cc}\u202A-\u202E\u2066-\u2069]/u
-const NAME_INVISIBLE_ONLY = /^[\p{Cf}\s]*$/u
 
 /** Si un nombre sirve: con letras a la vista, hasta 40 caracteres y sin controles. */
 function validName(name: string): boolean {
   const trimmed = name.trim()
-  if (NAME_INVISIBLE_ONLY.test(trimmed)) return false
+  if (!hasVisibleText(trimmed)) return false
   if ([...trimmed].length > NAME_MAX_LENGTH) return false
   return !NAME_FORBIDDEN.test(trimmed)
 }

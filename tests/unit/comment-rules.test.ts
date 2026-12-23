@@ -39,6 +39,9 @@ describe('parseCommentBody', () => {
 
   it('rechaza lo que solo tiene caracteres invisibles, y deja los que unen un emoji', () => {
     expect(parseCommentBody('\u200b\u2060\ufeff')).toBeNull()
+    for (const blank of ['\u3164', '\u115f', '\u2800', '\u034f', '\ufe0f']) {
+      expect(parseCommentBody(blank), blank.codePointAt(0)!.toString(16)).toBeNull()
+    }
     expect(parseCommentBody('👩\u200d🚀')).toBe('👩\u200d🚀')
   })
 

@@ -49,6 +49,7 @@ const REJECTED: [string, string][] = [
   ['un control de dirección (U+202E)', 'Ana‮péz'],
   ['un aislante bidi (U+2067)', '⁧Ana'],
   ['solo caracteres invisibles', '​‍⁠'],
+  ['un relleno que se ve en blanco', '\u3164'],
   ['espacios e invisibles', ' ​ ­ '],
 ]
 

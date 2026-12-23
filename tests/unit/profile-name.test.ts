@@ -18,6 +18,8 @@ describe('parseProfileName', () => {
     ['solo espacio de ancho cero', '​'],
     ['solo uniones de ancho cero', '‍‍'],
     ['solo caracteres invisibles y espacios', ' ​ ⁠﻿ '],
+    ['solo un relleno que se ve en blanco', '\u3164'],
+    ['solo braille vacío', '\u2800'],
     ['con anulación bidireccional', 'abc‮def'],
     ['con incrustación bidireccional', '‪abc'],
     ['con aislamiento bidireccional', 'abc⁦def⁩'],
