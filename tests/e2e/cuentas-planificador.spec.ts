@@ -407,3 +407,44 @@ test('con Premium y dos personajes, se cambia de personaje desde el planificador
   await expect(card(page)).toHaveAttribute('aria-pressed', 'true')
   await context.close()
 })
+
+// Un navegador nuevo aún está trayendo lo del personaje cuando se cierra la sesión: la respuesta
+// tardía no deja en él lo que la salida acaba de borrar.
+test('lo de la cuenta que llega tarde no vuelve al navegador del que se sale', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  const gate = () => {
+    let open = () => {}
+    const passed = new Promise<void>((resolve) => (open = resolve))
+    return { open: () => open(), passed }
+  }
+  const pulled = gate()
+  const left = gate()
+  const entries = [{ kind: 'planner', key: `pick:${OCRE.slug}`, at: 1, value: true }]
+  await page.route(/\/api\/progress\?.*kind=planner/, async (route) => {
+    await pulled.passed
+    await route.fulfill({ json: { entries, now: Date.now() } })
+  })
+  await page.route('**/api/auth/sign-out', async (route) => {
+    await left.passed
+    await route.continue()
+  })
+
+  await page.goto(PLANNER)
+  await expect(page.getByText(`Progreso de ${DEFAULT_CHARACTER.name}`)).toBeVisible()
+  const leaving = page.waitForRequest('**/api/auth/sign-out')
+  await page.getByRole('button', { name: /^Tu cuenta/ }).click()
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click()
+  await leaving
+  const late = page.waitForResponse(/\/api\/progress\?.*kind=planner/)
+  pulled.open()
+  await (await late).finished()
+  left.open()
+  await expect(page.locator('header a.acct-in')).toBeVisible()
+  const keys = await page.evaluate(() => Object.keys(localStorage))
+  expect(keys.filter((key) => key.startsWith('ta-web:planner'))).toEqual([])
+  await context.close()
+})

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
 import { BEFORE_TIMES } from '@/lib/planner/client/saved'
 import {
   createPlannerSync,
@@ -24,6 +25,9 @@ beforeEach(() => {
   storage = window.localStorage
   storage.clear()
   storage.setItem(KEY, '{"picks":["ocre"]}')
+  // Los personajes de quien tiene la sesión, que apunta el arranque (progress-sync/start.ts).
+  const list = ['c1', 'c2'].map((id) => ({ id, name: id }))
+  storage.setItem(CHARACTER_KEY, JSON.stringify({ v: 1, active: 'c1', list }))
 })
 afterEach(() => vi.useRealTimers())
 
@@ -196,6 +200,26 @@ describe('traer mientras otro cierra la sesión', () => {
     })
     expect(await pullPlanner(storage, 'c1', fetcher)).toEqual({ status: 'ok' })
     expect(storage.getItem(KEY)).toBeNull()
+  })
+
+  it('en un navegador que aún no tenía nada de ese personaje, tampoco la crea', async () => {
+    storage.removeItem(KEY)
+    const entries = [{ kind: 'planner', key: 'pick:purpura', at: 5, value: true }]
+    const fetcher = vi.fn(async () => {
+      // Lo que hace el cierre de sesión con los personajes (signout.ts).
+      storage.removeItem(CHARACTER_KEY)
+      return json({ entries, now: 1 })
+    })
+    expect(await pullPlanner(storage, 'c1', fetcher)).toEqual({ status: 'ok' })
+    expect(storage.getItem(KEY)).toBeNull()
+  })
+
+  it('con los personajes en su sitio, el navegador nuevo sí recibe lo de la cuenta', async () => {
+    storage.removeItem(KEY)
+    const entries = [{ kind: 'planner', key: 'pick:purpura', at: 5, value: true }]
+    const fetcher = vi.fn(async () => json({ entries, now: 1 }))
+    expect(await pullPlanner(storage, 'c1', fetcher)).toEqual({ status: 'ok', changed: true })
+    expect(readSaved(storage, 'c1').state.picks).toEqual(['purpura'])
   })
 })
 
