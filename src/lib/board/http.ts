@@ -15,11 +15,10 @@ import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/member
 
 import { boardEnabled } from './flag'
 import {
-  asTargets,
   matchingTargets,
   parsePlace,
   placesOf,
-  placeTargets,
+  placeView,
   targetInfo,
   targetKey,
   type BoardPlaces,
@@ -151,7 +150,8 @@ function withTargets(posts: PostCard[], places: BoardPlaces): PostView[] {
 
 /**
  * GET /api/tablero?place=&server=&kind=&q=&cursor=: los anuncios abiertos. `place` es
- * `step:<stepId>` o `guide:<slug>`; sin él, el tablero entero.
+ * `step:<stepId>` o `guide:<slug>`, y la primera página trae también cómo se llama y para qué se
+ * puede buscar gente en él; sin él, el tablero entero.
  */
 export function handleBoardList(request: Request, deps: BoardDeps = {}): Promise<Response> {
   return guarded(request, deps, async ({ db, memberId, now, places: load }) => {
@@ -172,11 +172,9 @@ export function handleBoardList(request: Request, deps: BoardDeps = {}): Promise
     }
     const places = await load()
     const filter: PostFilter = { kind, server }
-    if (place) {
-      const keys = placeTargets(places, place)
-      if (!keys) return notFound()
-      filter.targets = asTargets(keys)
-    }
+    const here = place && placeView(places, place)
+    if (place && !here) return notFound()
+    if (here) filter.targets = here.targets
     if (search) {
       const found = matchingTargets(places, await openTargets(db, memberId, now, filter), search)
       filter.targets = found.map(({ targetKind, targetRef }) => ({
@@ -185,7 +183,11 @@ export function handleBoardList(request: Request, deps: BoardDeps = {}): Promise
       }))
     }
     const { posts, next } = await listPosts(db, memberId, now, { ...filter, after })
-    return reply(200, { posts: withTargets(posts, places), next })
+    return reply(200, {
+      posts: withTargets(posts, places),
+      next,
+      ...(here && !after && { place: here }),
+    })
   })
 }
 

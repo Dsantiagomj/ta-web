@@ -53,6 +53,9 @@ export type PlaceLink =
 
 export type TargetInfo = TargetData & { places: PlaceLink[] }
 
+/** Un sitio, con los destinos para los que se puede buscar gente en él. */
+export type PlaceView = PlaceLink & { targets: (Target & TargetInfo)[] }
+
 /** Un destino que piden decenas de guías enseña unas pocas. */
 const MAX_PLACES = 6
 
@@ -175,6 +178,22 @@ export function placesOf(
   return Object.fromEntries(checklist.steps.map((id) => [id, places.steps[id]!.targets]))
 }
 
+function stepLink(places: BoardPlaces, stepId: string): PlaceLink {
+  const { checklist, n, name } = places.steps[stepId]!
+  return {
+    kind: 'step',
+    checklist: places.checklists[checklist]!.name,
+    step: n,
+    name,
+    href: `/${checklist}#paso-${n}`,
+  }
+}
+const guideLink = (places: BoardPlaces, slug: string): PlaceLink => ({
+  kind: 'guide',
+  name: places.guides[slug]!.name,
+  href: `/${slug}`,
+})
+
 /** Los sitios que piden cada uno de estos destinos. */
 function linksOf(places: BoardPlaces, keys: ReadonlySet<string>): Map<string, PlaceLink[]> {
   const steps = new Map<string, PlaceLink[]>()
@@ -182,17 +201,11 @@ function linksOf(places: BoardPlaces, keys: ReadonlySet<string>): Map<string, Pl
   const note = (into: Map<string, PlaceLink[]>, targets: string[], link: PlaceLink) => {
     for (const key of targets) if (keys.has(key)) into.set(key, [...(into.get(key) ?? []), link])
   }
-  for (const { checklist, n, name, targets } of Object.values(places.steps)) {
-    note(steps, targets, {
-      kind: 'step',
-      checklist: places.checklists[checklist]!.name,
-      step: n,
-      name,
-      href: `/${checklist}#paso-${n}`,
-    })
+  for (const [stepId, { targets }] of Object.entries(places.steps)) {
+    note(steps, targets, stepLink(places, stepId))
   }
-  for (const [slug, { name, targets }] of Object.entries(places.guides)) {
-    note(guides, targets, { kind: 'guide', name, href: `/${slug}` })
+  for (const [slug, { targets }] of Object.entries(places.guides)) {
+    note(guides, targets, guideLink(places, slug))
   }
   return new Map(
     [...keys].map((key) => {
@@ -215,6 +228,20 @@ export function targetInfo(places: BoardPlaces, keys: Iterable<string>): Map<str
       return data ? [[key, { ...data, places: links.get(key)!.slice(0, MAX_PLACES) }] as const] : []
     }),
   )
+}
+
+/** Lo que se enseña de un sitio, o `null` si no existe o no está publicado. */
+export function placeView(places: BoardPlaces, place: Place): PlaceView | null {
+  const keys = placeTargets(places, place)
+  if (!keys) return null
+  const info = targetInfo(places, keys)
+  return {
+    ...(place.kind === 'step' ? stepLink : guideLink)(places, place.ref),
+    targets: asTargets(info.keys()).map((target) => ({
+      ...target,
+      ...info.get(targetKey(target.kind, target.ref))!,
+    })),
+  }
 }
 
 type PostTarget = { targetKind: string; targetRef: string; targetName: string }

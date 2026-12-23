@@ -6,6 +6,7 @@ import {
   parsePlace,
   placesOf,
   placeTargets,
+  placeView,
   targetInfo,
   type PlacesSource,
 } from '@/lib/board/places'
@@ -99,6 +100,35 @@ describe('para qué se puede buscar gente en cada sitio', () => {
   it('un sitio que no existe no da nada, ni con el nombre de una propiedad de los objetos', () => {
     expect(placeTargets(places, { kind: 'guide', ref: 'constructor' })).toBeNull()
     expect(placeTargets(places, { kind: 'guide', ref: 'no-existe' })).toBeNull()
+  })
+})
+
+describe('lo que se enseña de un sitio', () => {
+  it('un paso dice su checklist, su número y sus destinos, en su orden', () => {
+    const view = placeView(places, { kind: 'step', ref: STEP })
+    expect(view).toMatchObject({
+      kind: 'step',
+      checklist: 'Nebuloso',
+      step: 1,
+      name: 'El rey y yo',
+      href: '/checklist-nebuloso#paso-1',
+    })
+    expect(view?.targets.map(({ kind, ref, name }) => [kind, ref, name])).toEqual([
+      ['dungeon', '76', 'Palacio del Rey Nidas'],
+      ['dungeon', '77', 'Expedición del Rey Nidas'],
+      ['quest', '1500', 'El barbero de Anutropía'],
+      ['step', STEP, 'El rey y yo'],
+    ])
+  })
+
+  it('una guía dice su nombre, y un sitio que no existe no da nada', () => {
+    expect(placeView(places, { kind: 'guide', ref: 'otra-guia' })).toMatchObject({
+      kind: 'guide',
+      name: 'Otra guía',
+      href: '/otra-guia',
+      targets: [{ kind: 'dungeon', ref: '87' }],
+    })
+    expect(placeView(places, { kind: 'guide', ref: 'constructor' })).toBeNull()
   })
 })
 
