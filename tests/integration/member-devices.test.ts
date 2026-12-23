@@ -1,10 +1,11 @@
-import { createHmac, randomBytes } from 'node:crypto'
+import { createHash, createHmac, randomBytes } from 'node:crypto'
 
 import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { DEVICE_COOKIE } from '@/lib/members/devices'
+import { MEMBER_SESSION_COOKIE } from '@/lib/members/auth'
 
 import {
   BREACHED_PASSWORD,
@@ -33,7 +34,12 @@ let mail: ReturnType<typeof recordEmails>
 let network: ReturnType<typeof fakeNetwork>
 let auth: ReturnType<typeof authFor>
 
-const PROVIDERS = { GOOGLE_CLIENT_ID: 'google-id', GOOGLE_CLIENT_SECRET: 'google-secret' }
+const PROVIDERS = {
+  GOOGLE_CLIENT_ID: 'google-id',
+  GOOGLE_CLIENT_SECRET: 'google-secret',
+  DISCORD_CLIENT_ID: 'discord-id',
+  DISCORD_CLIENT_SECRET: 'discord-secret',
+}
 
 beforeAll(async () => {
   payload = await startPayload()
@@ -71,17 +77,48 @@ async function memberCount(email: string): Promise<number> {
   return (result.rows[0] as { n: number }).n
 }
 
+/** Las filas del navegador: las de `member_device` y las de los registros sin cuenta. */
+async function rowsOf(id: string) {
+  const result = await payload.db.drizzle.execute(sql`
+    SELECT (SELECT count(*)::int FROM member_device WHERE device_hash = ${hashOf(id)}) AS devices,
+      (SELECT count(*)::int FROM member_rate_limit
+        WHERE starts_with(key, ${`signup-device:${hashOf(id)}:`})) AS notes`)
+  return result.rows[0]
+}
+
 const hashOf = (value: string) =>
   createHmac('sha256', SECRET).update(`device:${value}`).digest('base64url')
 const freshDevice = () => randomBytes(32).toString('base64url')
 const withDevice = (id: string) => ({ headers: { cookie: `${DEVICE_COOKIE}=${id}` } })
 
 /** Tres registros desde el mismo navegador: el límite por defecto. */
-async function fillDevice(id: string) {
-  for (let i = 0; i < 3; i++) {
+async function fillDevice(id: string, times = 3) {
+  for (let i = 0; i < times; i++) {
     expect((await signUp(auth, freshEmail(), undefined, withDevice(id))).status).toBe(200)
   }
 }
+
+/** Tres registros con correo que responden bien sin crear cuenta: también es el límite. */
+async function fillDeviceWithoutAccounts(id: string, times = 3) {
+  for (let i = 0; i < times; i++) {
+    const existing = freshEmail()
+    expect((await signUp(auth, existing)).status).toBe(200)
+    expect((await signUp(auth, existing, undefined, withDevice(id))).status).toBe(200)
+  }
+}
+
+/** Dos cuentas creadas y un registro sin cuenta: los dos recuentos suman. */
+async function fillDeviceWithBoth(id: string) {
+  await fillDevice(id, 2)
+  await fillDeviceWithoutAccounts(id, 1)
+}
+
+/** Un usuario de Google o Discord con el correo verificado; su id es un número, como en Discord. */
+const verifiedUser = (email: string) => ({
+  id: BigInt(`0x${createHash('sha256').update(email).digest('hex').slice(0, 15)}`).toString(),
+  email,
+  verified: true,
+})
 
 /** Las cabeceras de la cookie del dispositivo, sin su valor, que cambia en cada respuesta. */
 const deviceCookieShape = (response: Response) =>
@@ -276,22 +313,6 @@ describe('el límite de cuentas por dispositivo', () => {
     expect(statuses).toEqual([200, 200, 200, 403])
   })
 
-  it('a Google solo le cuentan las cuentas creadas en ese navegador', async () => {
-    const id = freshDevice()
-    const existing = freshEmail()
-    expect((await signUp(auth, existing)).status).toBe(200)
-    await signUp(auth, existing, undefined, withDevice(id))
-    await signUp(auth, freshEmail(), undefined, withDevice(id))
-    await signUp(auth, freshEmail(), undefined, withDevice(id))
-    expect((await signUp(auth, freshEmail(), undefined, withDevice(id))).status).toBe(403)
-
-    const email = freshEmail()
-    const user = { id: `g-${email}`, email, verified: true }
-    const response = await oauthCallback(auth, network, 'google', user, { device: id })
-    expect(redirectOf(response)?.pathname).toBe('/cuenta')
-    expect(await memberCount(email)).toBe(1)
-  })
-
   it('un registro sin cuenta deja de contar a los 30 días', async () => {
     const id = freshDevice()
     const device = withDevice(id)
@@ -334,22 +355,54 @@ describe('el límite de cuentas por dispositivo', () => {
     expect((await signUp(auth, freshEmail(), undefined, withDevice(id))).status).toBe(200)
   })
 
-  it('Google no crea una cuenta nueva desde un navegador lleno y vuelve con el motivo', async () => {
-    const id = freshDevice()
-    await fillDevice(id)
+  describe.each(['google', 'discord'] as const)('con %s', (provider) => {
+    const enter = (email: string, device?: string) =>
+      oauthCallback(auth, network, provider, verifiedUser(email), { device })
+
+    it.each([
+      ['tres cuentas creadas', fillDevice],
+      ['tres registros con correo sin cuenta', fillDeviceWithoutAccounts],
+      ['dos cuentas creadas y un registro sin cuenta', fillDeviceWithBoth],
+    ])('desde un navegador con %s no crea otra y vuelve con el motivo', async (_, fill) => {
+      const id = freshDevice()
+      await fill(id)
+      const email = freshEmail()
+      const before = await rowsOf(id)
+      // La URL de error del botón (`errorCallbackURL`; /entrar en la app, /error aquí).
+      const location = redirectOf(await enter(email, id))
+      expect(location?.pathname).toBe('/error')
+      expect(location?.searchParams.get('error')).toBe('DEVICE_SIGN_UP_LIMIT')
+      expect(await memberCount(email)).toBe(0)
+      expect(await rowsOf(id)).toEqual(before)
+      expect(mail.to(email)).toHaveLength(0)
+    })
+
+    it.each([
+      ['tres cuentas creadas', fillDevice],
+      ['tres registros con correo sin cuenta', fillDeviceWithoutAccounts],
+    ])('desde un navegador con %s entra en una cuenta que ya existe', async (_, fill) => {
+      const email = freshEmail()
+      expect(redirectOf(await enter(email))?.pathname).toBe('/cuenta')
+      const id = freshDevice()
+      await fill(id)
+      const response = await enter(email, id)
+      expect(redirectOf(response)?.pathname).toBe('/cuenta')
+      expect(cookieFrom(response, MEMBER_SESSION_COOKIE)).toBeDefined()
+      expect(await memberCount(email)).toBe(1)
+    })
+  })
+
+  it('Google entra en una cuenta con correo y clave desde un navegador lleno', async () => {
     const email = freshEmail()
-    const response = await oauthCallback(
-      auth,
-      network,
-      'google',
-      { id: `g-${email}`, email, verified: true },
-      { device: id },
-    )
-    // La URL de error del botón (`errorCallbackURL`; /entrar en la app, /error aquí).
-    const location = redirectOf(response)
-    expect(location?.pathname).toBe('/error')
-    expect(location?.searchParams.get('error')).toBe('DEVICE_SIGN_UP_LIMIT')
-    expect(await memberCount(email)).toBe(0)
+    await registerVerified(auth, mail, email)
+    const id = freshDevice()
+    await fillDeviceWithoutAccounts(id)
+    const response = await oauthCallback(auth, network, 'google', verifiedUser(email), {
+      device: id,
+    })
+    expect(redirectOf(response)?.pathname).toBe('/cuenta')
+    expect(cookieFrom(response, MEMBER_SESSION_COOKIE)).toBeDefined()
+    expect(await memberCount(email)).toBe(1)
   })
 
   it('Google registra desde un navegador libre y deja su fila de registro', async () => {
