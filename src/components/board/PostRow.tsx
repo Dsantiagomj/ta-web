@@ -62,6 +62,7 @@ export function PostRow({
   post,
   wide,
   current,
+  here,
   server,
   now,
   onOpen,
@@ -70,6 +71,8 @@ export function PostRow({
   wide: boolean
   /** El que está abierto al lado de la lista. */
   current?: boolean
+  /** La dirección del sitio del que es la lista. */
+  here?: string
   /** La lista mezcla servidores: cada uno dice el suyo. */
   server?: boolean
   now: number
@@ -95,7 +98,7 @@ export function PostRow({
             {post.mine && <span className="tb-tag">{s.mine}</span>}
             {post.unread && <span className="tb-tag tb-tag--new">{s.replied}</span>}
           </p>
-          <p className="tb-ad__s">{wide ? targetText(target) : personText(author)}</p>
+          <p className="tb-ad__s">{wide ? targetText(target, here) : personText(author)}</p>
           {!wide && (
             <p className="tb-ad__for">
               {kind}: <b>{target.name}</b>

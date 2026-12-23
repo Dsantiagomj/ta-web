@@ -315,3 +315,30 @@ for (const [name, url] of [
     await context.close()
   })
 }
+
+// Ninguna página con sesión cabe en los 155 KB de las demás, así que `/tablero` se compara con una
+// que no trae código propio: el dueño aprobó un tope de 20 KB para lo suyo (2026-12-23).
+test('la página del tablero añade 20 KB como mucho a una página con sesión', async ({
+  playwright,
+  browser,
+}) => {
+  const kiwi = { name: 'Kiwi', server: 'Hell Mina', gender: 'm', breedId: 8 }
+  await publish(playwright, browser, kiwi, { ref: QUEST })
+  const { context, page } = await signedInBrowser(playwright, browser, {
+    character: { name: 'Lin', server: 'Hell Mina', gender: 'f', breedId: 4 },
+  })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const cdp = await context.newCDPSession(page)
+  await cdp.send('Network.setCacheDisabled', { cacheDisabled: true })
+  await page.goto('/novedades', { waitUntil: 'networkidle' })
+  await expect(page.locator('.acct-av').first()).toBeVisible()
+  const without = await scriptKb(page)
+  await page.goto('/tablero', { waitUntil: 'networkidle' })
+  // Con el primer anuncio abierto, que trae su parte.
+  await expect(page.getByLabel('Tu respuesta')).toBeVisible()
+  const board = await scriptKb(page)
+
+  expect(without).toBeGreaterThan(100)
+  expect(board - without).toBeLessThanOrEqual(20)
+  await context.close()
+})

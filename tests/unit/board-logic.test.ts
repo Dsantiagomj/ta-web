@@ -112,6 +112,12 @@ describe('las líneas de quién y de qué', () => {
     expect(targetText({ ...target, places: [guide, step] })).toBe('Mazmorra · Nebuloso, paso 9')
     expect(targetText({ ...target, places: [guide] })).toBe('Mazmorra · El barbero de Anutropía')
     expect(targetText({ ...target, places: [] })).toBe('Mazmorra')
+    // Con la lista de un sitio, el que se está viendo, aunque haya otros antes.
+    const other = { ...step, step: 93, href: '/checklist-silvestre#paso-93' }
+    expect(targetText({ ...target, places: [other, guide, step] }, step.href)).toBe(
+      'Mazmorra · Nebuloso, paso 9',
+    )
+    expect(targetText({ ...target, places: [step] }, '/otra')).toBe('Mazmorra · Nebuloso, paso 9')
     // La guía de una misión se llama como ella.
     const quest = { ...target, kind: 'quest' as const, name: guide.name }
     expect(targetText({ ...quest, places: [guide] })).toBe('Misión')
