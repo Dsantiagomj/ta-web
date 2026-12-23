@@ -221,6 +221,8 @@
   position: absolute;
   inset: 0;
   margin: 0;
+  /* Por encima del paso siguiente: el lápiz y su zona de toque entran un poco en él. */
+  z-index: var(--z-raised);
   container: nota / inline-size;
   pointer-events: none;
 }
@@ -254,6 +256,10 @@
 .quest--compact .nt__pen {
   bottom: -0.875rem;
   height: 1.75rem;
+}
+/* Y su zona de toque no pasa del lápiz: más abajo está ya el texto del paso siguiente. */
+.quest--compact .nt__pen.hit-target::after {
+  height: 100%;
 }
 /* Con sitio y un texto al que ir pegado, junto a su primera línea, pasada la medida de lectura. */
 @container nota (min-width: calc(75ch + 2.5rem)) {
