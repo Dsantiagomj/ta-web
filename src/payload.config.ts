@@ -38,8 +38,6 @@ import { IndexTexts } from './globals/IndexTexts'
 import { Navigation } from './globals/Navigation'
 import { Ads } from './globals/Ads'
 import { SiteSettings } from './globals/SiteSettings'
-import { healthEndpoint } from './endpoints/health'
-import { readyEndpoint } from './endpoints/ready'
 import { searchIndexEndpoint } from './endpoints/search-index'
 import { withPanelDescriptions } from './lib/admin/panel-guide'
 import { panelStrings } from './lib/admin/strings'
@@ -146,8 +144,8 @@ export default buildConfig({
   maxDepth: 3,
   globals: [DofusGuidesIndex, ChecklistsIndex, SiteSettings, IndexTexts, Navigation, Ads],
   editor: lexicalEditor({ admin: { placeholder: panelStrings.editorPlaceholder } }),
-  // GET /api/health, la comprobación de vida que llaman los monitores (nunca toca la base);
-  // GET /api/ready, la de la base, para los smoke tests tras un despliegue;
+  // /api/health y /api/ready no están aquí: son rutas propias (src/app/(frontend)/api), porque
+  // Payload no se inicia con la base caída y tienen que responder también entonces.
   // GET /api/search/guides, el índice de la búsqueda de la cabecera.
   // GET /api/dofusdb-values/…, lo que da DofusDB para las notas del panel de logros.
   // GET /api/dofusdb-items/search?q= y POST /api/dofusdb-items/import, el selector de objetos
@@ -155,8 +153,6 @@ export default buildConfig({
   // POST /api/game-data/refresh, el botón «Traer ahora» de «Refrescos de datos».
   // GET /api/panel-search?q=, el buscador del menú del panel (solo cuentas del panel).
   endpoints: [
-    healthEndpoint,
-    readyEndpoint,
     searchIndexEndpoint,
     dofusDbValuesEndpoint,
     dofusDbItemSearchEndpoint,

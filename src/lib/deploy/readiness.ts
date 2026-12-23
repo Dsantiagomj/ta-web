@@ -1,15 +1,9 @@
-import type { PostgresAdapter } from '@payloadcms/db-postgres'
-import type { Endpoint } from 'payload'
+// Comprobación de que la app está lista (GET /api/ready): además de responder, llega a la base.
+// Solo para los smoke tests tras un despliegue y para mirarla a mano; nada periódico la llama,
+// para que la base no reciba consultas sin motivo (los monitores usan /api/health). Pública: no
+// lleva autenticación, así que nunca devuelve secretos, mensajes de error ni trazas.
 
-import packageJson from '../../package.json'
-import { resolveCommit, resolveVersion } from './health'
-
-// Comprobación de que la app está lista: además de responder, llega a la base. Solo para
-// los smoke tests tras un despliegue y para mirarla a mano; nada periódico la llama,
-// para que la base no reciba consultas sin motivo (los monitores usan /api/health). Pública: no lleva autenticación, así que nunca devuelve secretos,
-// mensajes de error ni trazas.
-
-const DEFAULT_TIMEOUT_MS = 2000
+export const READY_TIMEOUT_MS = 2000
 
 type CheckReadyOptions = {
   pingDatabase: () => Promise<unknown>
@@ -27,17 +21,24 @@ export async function checkReady({
   pingDatabase,
   version,
   commit,
-  timeoutMs = DEFAULT_TIMEOUT_MS,
+  timeoutMs = READY_TIMEOUT_MS,
 }: CheckReadyOptions): Promise<Response> {
   inFlight ??= databaseIsUp(pingDatabase, timeoutMs).finally(() => {
     inFlight = undefined
   })
-  const headers = { 'Cache-Control': 'no-store' }
-  if (await inFlight) {
-    return Response.json({ status: 'ok', db: 'ok', version, commit }, { status: 200, headers })
-  }
-  // El detalle del fallo se queda fuera: puede llevar la URL de la base.
-  return Response.json({ status: 'error', db: 'error' }, { status: 503, headers })
+  if (!(await inFlight)) return notReady()
+  return Response.json(
+    { status: 'ok', db: 'ok', version, commit },
+    { status: 200, headers: { 'Cache-Control': 'no-store' } },
+  )
+}
+
+/** La base no contesta. El detalle del fallo se queda fuera: puede llevar la URL de la base. */
+export function notReady(): Response {
+  return Response.json(
+    { status: 'error', db: 'error' },
+    { status: 503, headers: { 'Cache-Control': 'no-store' } },
+  )
 }
 
 async function databaseIsUp(pingDatabase: () => Promise<unknown>, timeoutMs: number) {
@@ -110,21 +111,4 @@ async function withTimeout<T>(
   } finally {
     clearTimeout(timer)
   }
-}
-
-// Payload tipa db como el adaptador genérico; en esta app siempre es el de Postgres.
-function postgres(db: unknown): Pick<PostgresAdapter, 'pool'> {
-  return db as PostgresAdapter
-}
-
-// Montado por Payload en /api/ready, dentro de su ruta catch-all de /api.
-export const readyEndpoint: Endpoint = {
-  path: '/ready',
-  method: 'get',
-  handler: (req) =>
-    checkReady({
-      pingDatabase: () => pingPool(postgres(req.payload.db).pool, DEFAULT_TIMEOUT_MS),
-      version: resolveVersion(process.env, packageJson.version),
-      commit: resolveCommit(process.env),
-    }),
 }
