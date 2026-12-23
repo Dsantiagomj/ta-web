@@ -4,7 +4,8 @@
 .tb-ping {
   position: fixed;
   z-index: var(--z-float);
-  right: 1.5rem;
+  /* Acaba donde acaba el contenido, como el botón de Ko-fi. */
+  right: var(--frame-pad);
   bottom: calc(5.5rem + var(--ads-bottom, 0rem));
   display: flex;
   gap: 0.75rem;
@@ -83,9 +84,10 @@
   }
 }
 
-/* Con el panel abierto junto a la página, a su lado. */
+/* Con el panel abierto junto a la página, el contenido acaba antes: lo que ocupa el panel (board.css)
+   y, más allá de --frame-max, lo que sobra de la página estrechada. */
 @media (min-width: 64rem) {
   html[data-board-panel] .tb-ping {
-    right: 27rem;
+    right: calc(25.5rem + max(var(--gutter), calc((100% - 25.5rem - var(--frame-max)) / 2)));
   }
 }
