@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 
 import { PremiumPage } from '@/components/premium/PremiumPage'
+import { premiumStrings } from '@/components/premium/premium-strings'
 import { freeSessionLimit } from '@/lib/members/session-limit-config'
+import { indexMetadata } from '@/lib/site-copy/metadata'
 
 import { type IndexParams, noStaticIndex, onlyIndex } from '../../index-route'
 import { loadSiteSettings } from '../../site-data'
@@ -14,7 +16,10 @@ export const revalidate = 86400
 
 export const generateStaticParams = noStaticIndex
 
-export const metadata: Metadata = { title: 'Premium' }
+// Se comparte y está en el sitemap: los mismos metadatos que un índice, con textos propios.
+export async function generateMetadata(): Promise<Metadata> {
+  return indexMetadata('/premium', premiumStrings.seo, await loadSiteSettings())
+}
 
 export default async function PremiumRoute({ params }: { params: IndexParams }) {
   await onlyIndex(params)
