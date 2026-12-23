@@ -1,17 +1,16 @@
 // A quién se le dice en vivo que algo cambió en una conversación del tablero (src/lib/live/hub.ts).
 // Se llama con la escritura ya confirmada. Bloquear, reportar y lo que hace el panel no avisan: que
 // algo desaparezca en ese momento diría que hubo un bloqueo.
-import { captureException } from '@sentry/nextjs'
 import { and, eq, isNull, ne, sql } from '@payloadcms/db-postgres/drizzle'
 import { alias } from '@payloadcms/db-postgres/drizzle/pg-core'
 
 import { blockedByPanel } from '@/lib/comments/store'
-import { anyoneConnected, tell } from '@/lib/live/hub'
+import { announcer } from '@/lib/conversations/announce'
+import { mutedWith } from '@/lib/conversations/store'
 import { memberPost, memberPostPerson } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
 
 import { BOARD_TOPIC } from './limits'
-import { mutedWith } from './store'
 
 /** Lo que cambió: el anuncio, quién lo hizo y, si se sumó o se quitó a alguien, su personaje. */
 export type BoardChange = { postId: string; by: string; personId?: string }
@@ -48,20 +47,15 @@ async function audienceOf(db: Drizzle, { postId, by, personId }: BoardChange): P
 }
 
 /**
- * Prepara el aviso y devuelve cómo mandarlo. Se prepara antes solo al borrar un anuncio: después ya
- * no se sabe quién estaba. Sin nadie conectado no se pregunta nada, y un fallo no estropea la
- * escritura, que ya está hecha: quien no se entere lo ve al volver a entrar.
+ * Prepara el aviso y devuelve cómo mandarlo (conversations/announce.ts). Se prepara antes solo al
+ * borrar un anuncio: después ya no se sabe quién estaba.
  */
-export async function boardAnnouncer(db: Drizzle, change: BoardChange): Promise<() => void> {
-  if (!anyoneConnected()) return () => {}
-  try {
-    const audience = await audienceOf(db, change)
-    return () => tell(audience, { topic: BOARD_TOPIC, id: change.postId })
-  } catch (error) {
-    captureException(error, { tags: { operation: 'board-announce' } })
-    return () => {}
-  }
-}
+export const boardAnnouncer = (db: Drizzle, change: BoardChange): Promise<() => void> =>
+  announcer(
+    { topic: BOARD_TOPIC, id: change.postId },
+    () => audienceOf(db, change),
+    'board-announce',
+  )
 
 export const announce = async (db: Drizzle, change: BoardChange): Promise<void> =>
   (await boardAnnouncer(db, change))()

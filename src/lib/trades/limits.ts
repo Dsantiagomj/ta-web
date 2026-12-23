@@ -5,5 +5,3 @@
 export const MAX_SOULS_PER_SIDE = 12
 /** El mensaje que puede acompañar a una oferta. */
 export const OFFER_NOTE_MAX_CHARS = 280
-/** Un mensaje de la conversación. */
-export const TRADE_MESSAGE_MAX_CHARS = 500

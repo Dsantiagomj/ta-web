@@ -10,8 +10,8 @@
 // nunca su cuenta ni su progreso.
 import { and, eq, inArray, sql, type SQL } from '@payloadcms/db-postgres/drizzle'
 
-import { mutedWith } from '@/lib/board/store'
 import { blockedByPanel } from '@/lib/comments/store'
+import { mutedWith } from '@/lib/conversations/store'
 import { breedById } from '@/lib/members/breeds'
 import { headOf } from '@/lib/members/groups'
 import { isUuid } from '@/lib/members/page-cursor'
