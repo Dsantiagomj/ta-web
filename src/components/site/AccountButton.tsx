@@ -7,8 +7,9 @@ import { flushSync } from 'react-dom'
 import { Emblem } from '@/components/brand/Emblem'
 import { ModeToggle } from '@/components/mode-toggle/ModeToggle'
 import { modeName, themePickerStrings } from '@/components/theme-picker/strings'
+import { CHARACTER_KEY } from '@/lib/browser-storage/keys'
+import { safeStorage } from '@/lib/browser-storage/storage'
 import {
-  CHARACTER_KEY,
   activeCharacter,
   readCharacters,
   type Characters,
@@ -80,15 +81,6 @@ const BOARD_REPLIES = '/tablero?ver=mios'
 
 /** Cuánto se ve el aviso del cambio de personaje. */
 const NOTICE_MS = 4000
-
-/** localStorage, o un almacén vacío si el navegador no lo deja leer. */
-function safeLocalStorage(): Pick<Storage, 'getItem'> {
-  try {
-    return window.localStorage
-  } catch {
-    return { getItem: () => null }
-  }
-}
 
 const modeNow = (): Mode => resolveMode(document.documentElement.getAttribute('data-mode'))
 
@@ -175,7 +167,7 @@ export function AccountButton({ member }: { member: Member }) {
   useEffect(() => {
     void import('@/lib/progress-sync/start')
       .then((m) => m.startProgressSync(member, setOverlay))
-      .then(() => setCharacters(readCharacters(safeLocalStorage())))
+      .then(() => setCharacters(readCharacters(safeStorage)))
     // Las guías sin conexión (PREM-14): con Premium baja las copias; sin él, borra las que queden.
     if (member.plan === 'premium' || hasOfflineState()) {
       void import('@/lib/offline/start').then((m) => m.startOffline(member))
@@ -225,7 +217,7 @@ export function AccountButton({ member }: { member: Member }) {
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.key === CHARACTER_KEY || event.key === null) {
-        setCharacters(readCharacters(safeLocalStorage()))
+        setCharacters(readCharacters(safeStorage))
       }
     }
     window.addEventListener('storage', onStorage)
@@ -352,7 +344,7 @@ export function AccountButton({ member }: { member: Member }) {
   /** Al abrir el menú se lee lo último del personaje activo, que escribe la isla de PREM-8. */
   function toggleMenu() {
     if (!open && isPremium(member)) {
-      const entry = readResume(safeLocalStorage(), active?.id ?? null)
+      const entry = readResume(safeStorage, active?.id ?? null)
       setResume(entry ? { entry, now: Date.now() } : null)
     }
     setPicking(false)
@@ -368,7 +360,7 @@ export function AccountButton({ member }: { member: Member }) {
       () => 'failed' as const,
     )
     setSwitching(false)
-    const next = readCharacters(safeLocalStorage())
+    const next = readCharacters(safeStorage)
     setCharacters(next)
     const name = activeCharacter(next)?.name ?? ''
     if (outcome === 'ok') setNotice(cs.switched(name))
