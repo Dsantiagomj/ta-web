@@ -7,6 +7,11 @@
 
 /** El progreso de todas las checklists y misiones (checklists/progress/store.ts). */
 export const PROGRESS_KEY = 'ta-web:progress'
+/**
+ * El evento de `window` con el que el almacén avisa a esta pestaña de que el progreso cambió (el
+ * navegador solo avisa con `storage` a las demás). Lo escucha `onProgressChange` (follow.ts).
+ */
+export const PROGRESS_EVENT = 'ta:progreso'
 /** El progreso del navegador que se apartó al entrar en una cuenta (progress-sync/guest.ts). */
 export const GUEST_KEY = 'ta-web:progress-guest'
 /** Lo que falta por enviar a la cuenta, el estado de la sincronización y su préstamo (queue.ts). */

@@ -8,7 +8,7 @@
 //
 // Sin almacenamiento (modo privado, cuota llena, bloqueado) la checklist sigue funcionando, solo que
 // no guarda (browser-storage/storage.ts).
-import { PROGRESS_KEY } from '@/lib/browser-storage/keys'
+import { PROGRESS_EVENT, PROGRESS_KEY } from '@/lib/browser-storage/keys'
 import { readKey, readText, writeText, type StoredKey } from '@/lib/browser-storage/storage'
 
 export { PROGRESS_KEY }
@@ -276,9 +276,52 @@ export function onProgressWrite(listener: ProgressWriteListener): () => void {
   return () => void writeListeners.delete(listener)
 }
 
+let together = 0
+let due = false
+
+/** Avisa a quien sigue el progreso en esta pestaña; dentro de `commitProgress`, al terminar. */
+function announce(): void {
+  if (together > 0) due = true
+  else if (typeof window !== 'undefined') window.dispatchEvent(new Event(PROGRESS_EVENT))
+}
+
 /**
- * Guarda el progreso; false si el navegador no deja. Si no deja leer lo que ya hay, tampoco se
- * escribe: quien guarda pudo partir de una lectura vacía, y encima borraría lo guardado.
+ * Escrituras que van juntas (cambiar de personaje: el progreso, su estado, la cola y la lista):
+ * quien sigue el progreso se entera una vez, con todo ya escrito.
+ */
+export function commitProgress<T>(write: () => T): T {
+  together += 1
+  try {
+    return write()
+  } finally {
+    together -= 1
+    if (together === 0 && due) {
+      due = false
+      announce()
+    }
+  }
+}
+
+/**
+ * Cambia el progreso guardado. Lo lee en ese momento, así que nadie devuelve al navegador una copia
+ * vieja; si `change` devuelve lo mismo no escribe nada. `false` si el navegador no deja leer o
+ * guardar: «no se pudo leer» no es «no hay nada», y escribir encima borraría lo guardado.
+ * Las islas, que además lo enseñan, escriben por su vista (follow.ts).
+ */
+export function updateProgress(
+  storage: ProgressStorage,
+  change: (current: Progress) => Progress,
+): boolean {
+  const text = readText(storage, PROGRESS_KEY)
+  if (text === undefined) return false
+  const current = progressKey.parse(text)
+  const next = change(current)
+  return next === current || writeProgress(storage, next)
+}
+
+/**
+ * Guarda el progreso y avisa; false si el navegador no deja guardarlo, o leer lo que ya hay. Solo
+ * para el almacén: escribe quien parte de lo guardado, con `updateProgress` o con la vista de su isla.
  */
 export function writeProgress(storage: ProgressStorage, progress: Progress): boolean {
   const after = progressKey.text(progress)
@@ -291,5 +334,6 @@ export function writeProgress(storage: ProgressStorage, progress: Progress): boo
       console.error(error)
     }
   }
+  announce()
   return true
 }
