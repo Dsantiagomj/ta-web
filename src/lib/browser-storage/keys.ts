@@ -1,0 +1,44 @@
+// El nombre de cada cosa que la web guarda en el navegador (SA-43; AGENTS.md, Members and progress).
+// Solo nombres y sin imports: lo usan también el script del <head> (mode-script.ts) y módulos que
+// no pueden cargar el que lee su valor. El formato de cada valor vive con quien lo lee y lo escribe.
+//
+// Están en el navegador de cada lector: cambiar un nombre pierde lo que tenía guardado. Los fija
+// tests/unit/browser-storage-keys.test.tsx.
+
+/** El progreso de todas las checklists y misiones (checklists/progress/store.ts). */
+export const PROGRESS_KEY = 'ta-web:progress'
+/** El progreso del navegador que se apartó al entrar en una cuenta (progress-sync/guest.ts). */
+export const GUEST_KEY = 'ta-web:progress-guest'
+/** Lo que falta por enviar a la cuenta, el estado de la sincronización y su préstamo (queue.ts). */
+export const QUEUE_KEY = 'ta-web:progress-queue'
+export const STATE_KEY = 'ta-web:progress-sync'
+export const LOCK_KEY = 'ta-web:progress-sync-lock'
+/** Cuándo se descargó la última copia de seguridad, en milisegundos. */
+export const BACKUP_AT_KEY = 'ta-web:backup-at'
+
+/** Los personajes de la cuenta y los últimos usados (checklists/progress/character*.ts). */
+export const CHARACTER_KEY = 'ta-web:character'
+export const RECENT_CHARACTERS_KEY = 'ta-web:recent-characters'
+/** El planificador sin personaje; el de cada uno es `plannerKey` (planner/client/state.ts). */
+export const PLANNER_KEY = 'ta-web:planner'
+/** Por dónde iba cada personaje (resume/record.ts). */
+export const RESUME_KEY = 'ta-web:resume'
+/** Las guías guardadas sin conexión en este dispositivo (offline/device.ts). */
+export const OFFLINE_KEY = 'ta-web:offline'
+/** El correo que espera verificarse; en `sessionStorage`, solo esta pestaña. */
+export const PENDING_EMAIL_KEY = 'ta-web:entrar-correo'
+
+/** El último aviso de la portada que se cerró. */
+export const NOTICE_CLOSED_KEY = 'ta-web:notice-closed'
+
+/** «Encima del juego»: todas sus claves empiezan así. */
+export const OVERLAY_PREFIX = 'ta-encima'
+/** El tamaño del texto de la ventana, de 1 a 3. */
+export const OVERLAY_SIZE_KEY = `${OVERLAY_PREFIX}:tamano`
+/** El paso de la ventana de cada guía. */
+export const overlayStepKey = (slug: string) => `${OVERLAY_PREFIX}:${slug}`
+/** Hasta v1.24.0, la ventana se cerró agrandada (shot-window.ts). */
+export const OVERLAY_GROWN_KEY = `${OVERLAY_PREFIX}-agrandada`
+
+/** Los pliegues del menú del panel. */
+export const PANEL_FOLDS_KEY = 'ta-panel-nav-folds'
