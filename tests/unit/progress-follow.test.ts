@@ -400,9 +400,10 @@ describe('la hora de cada cambio la pone la vista', () => {
         localStorage.setItem(key, value)
       },
     }
-    const { view } = follow(vi.fn(), {}, storage)
+    const { view, onChange } = follow(vi.fn(), {}, storage)
     view.update(toggle(63, true))
     expect(view.progress.souls).toEqual({ 62: 9000, 63: 9001 })
+    expect(onChange).not.toHaveBeenCalled()
     captureUnsent(localStorage)
     expect(readQueue(localStorage)).toEqual([{ kind: 'soul', key: '63', at: 9001 }])
   })

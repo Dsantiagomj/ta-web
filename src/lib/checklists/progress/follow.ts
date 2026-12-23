@@ -122,19 +122,19 @@ export function followProgress(
           saved = writeProgress(storage, next)
           if (!saved && keepUnsaved) tellUnsaved(storage, text, next)
         }
-      } finally {
-        writing = false
-      }
-      if (saved) {
-        text = progressFormat.text(next)
-        if (profile && capturedAt >= now && !queueBehind(storage, before, next)) {
-          // Ni en la cola: su propia hora pasa la de lo ya apuntado, y así la próxima carga la ve.
-          const later = afterCurrent(before, changed, now, readState(storage).capturedAt)
-          if (readText(storage, PROGRESS_KEY) === text && writeProgress(storage, later)) {
-            next = later
-            text = progressFormat.text(next)
+        if (saved) {
+          text = progressFormat.text(next)
+          if (profile && capturedAt >= now && !queueBehind(storage, before, next)) {
+            // Ni en la cola: su propia hora pasa la de lo ya apuntado, y así la próxima carga la ve.
+            const later = afterCurrent(before, changed, now, readState(storage).capturedAt)
+            if (readText(storage, PROGRESS_KEY) === text && writeProgress(storage, later)) {
+              next = later
+              text = progressFormat.text(next)
+            }
           }
         }
+      } finally {
+        writing = false
       }
       if (saved || keepUnsaved) progress = next
       unsavedOf = saved || !keepUnsaved ? null : { id: active() }
