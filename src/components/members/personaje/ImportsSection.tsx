@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { Dialog } from '@/components/members/privacidad/Dialog'
+import { PROGRESS_EVENT } from '@/lib/browser-storage/keys'
 import { localStore } from '@/lib/browser-storage/storage'
 import { toEntries } from '@/lib/progress-sync/entries'
 import { readGuest, settleGuest } from '@/lib/progress-sync/guest'
@@ -33,10 +34,17 @@ const boundProfile = (): string | undefined => {
   return storage ? readState(storage).profile : undefined
 }
 
-/** Si hay algo apartado en este navegador; en el servidor, nada. Otra pestaña lo avisa con `storage`. */
+/**
+ * Si hay algo apartado en este navegador; en el servidor, nada. Aquí, apartarlo o traerlo cambia el
+ * progreso; otra pestaña lo avisa con `storage`.
+ */
 const subscribeStash = (change: () => void) => {
+  window.addEventListener(PROGRESS_EVENT, change)
   window.addEventListener('storage', change)
-  return () => window.removeEventListener('storage', change)
+  return () => {
+    window.removeEventListener(PROGRESS_EVENT, change)
+    window.removeEventListener('storage', change)
+  }
 }
 const stashPresent = () => {
   const storage = localStore()

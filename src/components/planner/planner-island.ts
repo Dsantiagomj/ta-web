@@ -26,7 +26,7 @@ import { localStore, readText, removeKey, writeText } from '@/lib/browser-storag
 import {
   activeCharacter,
   activeReadOnly,
-  CHARACTER_KEY,
+  onCharacterChange,
   PICK_CHARACTER_EVENT,
   readCharacters,
 } from '@/lib/checklists/progress/character'
@@ -1357,19 +1357,14 @@ export function startPlanner(
     if (!holding) render()
     if (!characterDue()) onCharacter?.()
   }
-  const onStorage = (event: StorageEvent) => {
-    const key = event.key
-    if (key === null || key === CHARACTER_KEY || key.startsWith(PLANNER_KEY)) {
-      if (key?.startsWith(PLANNER_KEY) && key === plannerKey(characterId)) loadState()
-      reread()
-    }
+  const offCharacter = onCharacterChange(reread)
+  /** Otra pestaña cambió lo elegido en el planificador. */
+  const onStorage = ({ key }: StorageEvent) => {
+    if (!key?.startsWith(PLANNER_KEY)) return
+    if (key === plannerKey(characterId)) loadState()
+    reread()
   }
   window.addEventListener('storage', onStorage)
-  // Una página que vuelve de la caché de «atrás» no recibió los avisos de las demás.
-  const onPageShow = (event: PageTransitionEvent) => {
-    if (event.persisted) reread()
-  }
-  window.addEventListener('pageshow', onPageShow)
   // La petición de cambiar de personaje la atiende el menú de la cuenta; cuando termina, el
   // progreso y los personajes ya cambiaron y llegan por las vías de arriba. Esto solo recalcula
   // por si no hubo cambio visible.
@@ -1393,7 +1388,7 @@ export function startPlanner(
     tablist.remove()
     for (const name of ['role', 'id', 'aria-labelledby', 'data-enter']) mount.removeAttribute(name)
     window.removeEventListener('storage', onStorage)
-    window.removeEventListener('pageshow', onPageShow)
+    offCharacter()
     window.removeEventListener(PICK_CHARACTER_EVENT, onPick)
     switcher?.destroy()
     clearTimeout(timer)

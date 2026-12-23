@@ -3,7 +3,7 @@
 // /api/me, y cambiar de personaje (`switch.ts`) cambia `active`. Las islas de las checklists
 // solo leen esta clave: así saben de quién es el progreso que pintan y si se puede marcar, sin
 // cargar nada de la cuenta. Sin sesión no existe, y cerrar sesión la borra.
-import { CHARACTER_KEY } from '@/lib/browser-storage/keys'
+import { CHARACTER_EVENT, CHARACTER_KEY } from '@/lib/browser-storage/keys'
 import {
   jsonText,
   readKey,
@@ -79,10 +79,28 @@ export function writeCharacters(storage: StorageLike, value: Characters | null):
     ? writeText(storage, CHARACTER_KEY, next) === 'ok'
     : removeKey(storage, CHARACTER_KEY)
   if (!saved) return
-  // El navegador solo avisa con `storage` a las demás pestañas: las islas de esta (la cabecera
-  // de la checklist, el menú de la cuenta) se enteran con el mismo evento.
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new StorageEvent('storage', { key: CHARACTER_KEY }))
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(CHARACTER_EVENT))
+}
+
+/**
+ * Avisa cuando los personajes o el activo pudieron cambiar, venga de donde venga: esta pestaña, otra
+ * o una página que vuelve de la caché de atrás (`onProgressChange` hace lo mismo con el progreso).
+ * Devuelve cómo dejar de escuchar.
+ */
+export function onCharacterChange(listener: () => void): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === CHARACTER_KEY || event.key === null) listener()
+  }
+  const onPageShow = (event: PageTransitionEvent) => {
+    if (event.persisted) listener()
+  }
+  window.addEventListener(CHARACTER_EVENT, listener)
+  window.addEventListener('storage', onStorage)
+  window.addEventListener('pageshow', onPageShow)
+  return () => {
+    window.removeEventListener(CHARACTER_EVENT, listener)
+    window.removeEventListener('storage', onStorage)
+    window.removeEventListener('pageshow', onPageShow)
   }
 }
 

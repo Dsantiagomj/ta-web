@@ -27,7 +27,7 @@ import {
   type Progress,
 } from '@/lib/checklists/progress/store'
 import { localStore, storedKeys } from '@/lib/browser-storage/storage'
-import { CHARACTER_KEY, activeReadOnly } from '@/lib/checklists/progress/character'
+import { activeReadOnly, onCharacterChange } from '@/lib/checklists/progress/character'
 import { followProgress, type ProgressChange } from '@/lib/checklists/progress/follow'
 import { legacyHeld, pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import { setSoul } from '@/lib/checklists/progress/souls'
@@ -614,10 +614,6 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     }
   }
 
-  function onStorage(event: StorageEvent) {
-    if (event.key === CHARACTER_KEY || event.key === null) who.refresh()
-  }
-
   /** Lo que guardó otra pestaña, otra isla o la sincronización llega sin recargar. */
   function reload() {
     settle()
@@ -639,7 +635,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   document.addEventListener('change', onChange)
   document.addEventListener('input', onInput)
   document.addEventListener('keydown', onKeyDown)
-  window.addEventListener('storage', onStorage)
+  const offCharacter = onCharacterChange(() => who.refresh())
   resetDialog?.addEventListener('close', onResetClose)
   settle()
   render()
@@ -691,7 +687,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       document.removeEventListener('change', onChange)
       document.removeEventListener('input', onInput)
       document.removeEventListener('keydown', onKeyDown)
-      window.removeEventListener('storage', onStorage)
+      offCharacter()
       resetDialog?.removeEventListener('close', onResetClose)
     },
   }

@@ -17,7 +17,7 @@
 import { localStore } from '@/lib/browser-storage/storage'
 import {
   activeCharacter,
-  CHARACTER_KEY,
+  onCharacterChange,
   readCharacters,
   type Character,
 } from '@/lib/checklists/progress/character'
@@ -635,20 +635,20 @@ export function startTeam(): () => void {
   })
   observer.observe(document.body, { childList: true, subtree: true })
 
-  const onStorage = (event: StorageEvent) => {
-    if (event.key !== CHARACTER_KEY && event.key !== null) return
-    closePop(false)
-    characters = readCharacters(storage)
+  const offCharacter = onCharacterChange(() => {
+    const next = readCharacters(storage)
+    // Volver con atrás avisa aunque no haya cambiado nada.
+    if (JSON.stringify(next) !== JSON.stringify(characters)) closePop(false)
+    characters = next
     // El nuevo activo trae su progreso al navegador: sus cuentas salen de ahí.
     live.refresh()
     sync()
-  }
-  window.addEventListener('storage', onStorage)
+  })
 
   return () => {
     observer.disconnect()
     live.stop()
-    window.removeEventListener('storage', onStorage)
+    offCharacter()
     clearTimeout(timer)
     ticket += 1
     teardown()

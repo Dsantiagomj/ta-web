@@ -19,7 +19,11 @@
 // otra pestaña) llega por followProgress.
 
 import { localStore } from '@/lib/browser-storage/storage'
-import { activeCharacter, CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
+import {
+  activeCharacter,
+  onCharacterChange,
+  readCharacters,
+} from '@/lib/checklists/progress/character'
 import { followProgress, type ProgressChange } from '@/lib/checklists/progress/follow'
 import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
 import {
@@ -345,13 +349,7 @@ export function startQuestDone(): void {
     who = activeCharacter(readCharacters(storage))
     paint()
   }
-  window.addEventListener('storage', (event) => {
-    if (event.key === CHARACTER_KEY || event.key === null) reread()
-  })
-  // Una página que vuelve de la caché de «atrás» no recibió los avisos de las demás.
-  window.addEventListener('pageshow', (event) => {
-    if (event.persisted) reread()
-  })
+  onCharacterChange(reread)
 }
 
 /** «3 de 10 misiones hechas», su barra y su porcentaje. */

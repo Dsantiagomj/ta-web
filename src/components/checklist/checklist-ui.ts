@@ -4,7 +4,7 @@
 
 import { localStore } from '@/lib/browser-storage/storage'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
-import { CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
+import { onCharacterChange, readCharacters } from '@/lib/checklists/progress/character'
 import { checklistTotalsUrl, stepOrder } from '@/lib/checklists/step-url'
 import { fold } from '@/lib/text/fold'
 
@@ -381,10 +381,7 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
         console.error(error)
       })
   }
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === CHARACTER_KEY || event.key === null) syncGroup()
-  }
-  window.addEventListener('storage', onStorage)
+  const offCharacter = onCharacterChange(syncGroup)
   syncGroup()
 
   document.addEventListener('click', onClick)
@@ -401,7 +398,7 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     stopped = true
     progress?.destroy()
     group?.destroy()
-    window.removeEventListener('storage', onStorage)
+    offCharacter()
     clearTimeout(timer)
     clearTimeout(hold)
     clearTimeout(hover)
