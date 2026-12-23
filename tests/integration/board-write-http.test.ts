@@ -563,11 +563,13 @@ describe('responder', () => {
       error: 'character_required',
     })
     await say(kiwi, post.id, { profileId: second!.id })
-    // El nivel de uno no acaba en otro.
-    expect(await say(kiwi, post.id, { profileId: kiwi.profile, level: 60 })).toMatchObject({
-      status: 409,
-      error: 'character_fixed',
-    })
+    // El nivel de uno no acaba en otro, ni diciendo uno que no es ninguno.
+    for (const profileId of [kiwi.profile, '']) {
+      expect(await say(kiwi, post.id, { profileId, level: 60 })).toMatchObject({
+        status: 409,
+        error: 'character_fixed',
+      })
+    }
     const { conversation } = await say(kiwi, post.id, { profileId: second!.id, level: undefined })
     expect(conversation?.messages.map((one) => one.author)).toMatchObject([
       { name: 'Kiwi dos', level: 190 },

@@ -1,6 +1,7 @@
 // Los comentarios de las guías de misión en la base (D-16, S20). Solo los importan manejadores
 // de ruta (http.ts) y las acciones del panel, nunca una página ISR: leen tablas de miembros.
-import { and, desc, eq, inArray, lt, or, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, desc, eq, inArray, lt, or, sql, type SQL } from '@payloadcms/db-postgres/drizzle'
+import type { PgColumn } from '@payloadcms/db-postgres/drizzle/pg-core'
 
 import { breedById, breedImage, isGender } from '@/lib/members/breeds'
 import { holdMember } from '@/lib/members/locks'
@@ -194,15 +195,25 @@ export async function deleteOwnComment(
   return removed.length > 0
 }
 
-// Los reportes que cuentan: los de después de que el panel los descartara.
-const activeReport = sql`${memberCommentReport.createdAt} > coalesce(${memberComment.reportsClearedAt}, 'epoch'::timestamptz)`
+// Las condiciones de los reportes, también las del tablero de anuncios (src/lib/board/).
 
-// Su autor está bloqueado: ni comenta ni se vuelve a mostrar nada suyo.
-const authorBlocked = sql`exists (select 1 from ${memberCommentBlock} where ${memberCommentBlock.memberId} = ${memberComment.memberId})`
+/** Un reporte que cuenta: el de después de que el panel los descartara. */
+export const countsSince = (reportedAt: PgColumn, clearedAt: PgColumn): SQL<boolean> =>
+  sql<boolean>`${reportedAt} > coalesce(${clearedAt}, 'epoch'::timestamptz)`
 
-// Para el auto-ocultado, el reporte de una cuenta con al menos `MIN_REPORTER_AGE_MS` de vida
-// al reportar: tres cuentas nuevas no esconden el comentario de nadie.
-const reporterOldEnough = sql`${member.createdAt} <= ${memberCommentReport.createdAt} - ${MIN_REPORTER_AGE_MS} * interval '1 millisecond'`
+/** El panel bloqueó a ese miembro: ni escribe ni se ve nada suyo. */
+export const blockedByPanel = (memberId: PgColumn): SQL<boolean> =>
+  sql<boolean>`exists (select 1 from ${memberCommentBlock} where ${memberCommentBlock.memberId} = ${memberId})`
+
+/**
+ * Para el auto-ocultado, el reporte de una cuenta (`member`) con al menos `MIN_REPORTER_AGE_MS`
+ * de vida al reportar: tres cuentas nuevas no esconden lo de nadie.
+ */
+export const reporterOldEnough = (reportedAt: PgColumn): SQL<boolean> =>
+  sql<boolean>`${member.createdAt} <= ${reportedAt} - ${MIN_REPORTER_AGE_MS} * interval '1 millisecond'`
+
+const activeReport = countsSince(memberCommentReport.createdAt, memberComment.reportsClearedAt)
+const authorBlocked = blockedByPanel(memberComment.memberId)
 
 /**
  * Un miembro reporta un comentario publicado de otro (S20.1). Con el tercer reporte que
@@ -236,7 +247,11 @@ export async function reportComment(
       .innerJoin(memberComment, eq(memberComment.id, memberCommentReport.commentId))
       .innerJoin(member, eq(member.id, memberCommentReport.reporterId))
       .where(
-        and(eq(memberCommentReport.commentId, input.commentId), activeReport, reporterOldEnough),
+        and(
+          eq(memberCommentReport.commentId, input.commentId),
+          activeReport,
+          reporterOldEnough(memberCommentReport.createdAt),
+        ),
       )
     if ((count?.n ?? 0) >= AUTO_HIDE_REPORTS) {
       await tx
