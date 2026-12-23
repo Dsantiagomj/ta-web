@@ -5,7 +5,12 @@ import { startProgress, type ProgressUi } from '@/components/checklist/progress-
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { markQuest } from '@/lib/checklists/progress/quest-done'
 import { setSoul } from '@/lib/checklists/progress/souls'
-import { PROGRESS_KEY, readProgress, type Progress } from '@/lib/checklists/progress/store'
+import {
+  parseBackup,
+  PROGRESS_KEY,
+  readProgress,
+  type Progress,
+} from '@/lib/checklists/progress/store'
 
 // Una checklist de pasos abierta mientras otra pestaña guarda: la siguiente marca parte
 // siempre de lo que hay guardado, así que no borra lo que llegó mientras tanto.
@@ -61,6 +66,7 @@ describe('una checklist de pasos', () => {
     document.querySelector<HTMLButtonElement>(`[data-q="${id}"] button`)!
   const pressed = (id: number) => quest(id).getAttribute('aria-pressed')
   let ui: ProgressUi
+  const refilter = vi.fn()
 
   beforeEach(() => {
     localStorage.clear()
@@ -69,7 +75,7 @@ describe('una checklist de pasos', () => {
       <div class="ck-q" data-q="12" data-q-step="2"><button data-q-hit data-name="Doce"></button></div>
       <input type="checkbox" data-pre-check="nivel">
       <p data-ck-toast hidden></p>`
-    ui = startProgress(data, { pick: vi.fn(), refilter: vi.fn() })
+    ui = startProgress(data, { pick: vi.fn(), refilter })
   })
   afterEach(() => ui.destroy())
 
@@ -77,7 +83,7 @@ describe('una checklist de pasos', () => {
     ui.destroy()
     const text = JSON.stringify(TODAY)
     localStorage.setItem(PROGRESS_KEY, text)
-    ui = startProgress(data, { pick: vi.fn(), refilter: vi.fn() })
+    ui = startProgress(data, { pick: vi.fn(), refilter })
     expect(localStorage.getItem(PROGRESS_KEY)).toBe(text)
     quest(12).click()
     const { quests, steps, ...rest } = JSON.parse(localStorage.getItem(PROGRESS_KEY)!)
@@ -111,6 +117,31 @@ describe('una checklist de pasos', () => {
     toast().querySelector('button')!.click()
     expect(Object.keys(saved().quests).sort()).toEqual(['11', '12'])
     expect(pressed(11)).toBe('true')
+  })
+
+  it('la copia de seguridad lleva lo que otra pestaña guardó', async () => {
+    document.body.insertAdjacentHTML('beforeend', '<button data-ck-download></button>')
+    otherTab((p) => markQuest(p, 900, true, 5))
+    const files: Blob[] = []
+    const make = vi.spyOn(URL, 'createObjectURL').mockImplementation((file) => {
+      files.push(file as Blob)
+      return 'blob:copia'
+    })
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    document.querySelector<HTMLElement>('[data-ck-download]')!.click()
+    make.mockRestore()
+    click.mockRestore()
+    expect(Object.keys(parseBackup(await files[0]!.text())!.quests)).toEqual(['900'])
+  })
+
+  it('con un filtro puesto, lo que otra pestaña ya había marcado también se vuelve a filtrar', () => {
+    document.body.insertAdjacentHTML('beforeend', '<button data-ck-f="todo"></button>')
+    document.querySelector<HTMLElement>('[data-ck-f]')!.click()
+    refilter.mockClear()
+    otherTab((p) => markQuest(p, 11, true, 5))
+    quest(11).click()
+    expect(pressed(11)).toBe('true')
+    expect(refilter).toHaveBeenCalled()
   })
 
   it('al volver con atrás enseña lo que cambió mientras la página dormía', () => {
