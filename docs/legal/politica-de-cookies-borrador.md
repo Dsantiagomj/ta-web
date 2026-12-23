@@ -4,7 +4,7 @@
 
 **Approved by the owner on 2026-12-22, not published yet: the rows `ta-member`, `ta-premium` and `ta-device`.** The page text below already has them. Publish before or together with the release that adds the `ta-member` cookie, and set «Última actualización» to that day.
 
-**Proposed on 2026-12-22, waiting for the owner's OK, not published:** the `better-auth.state` cookie and the browser storage the table did not list, checked key by key against the code. The planner's row says it is deleted on sign-out: publish it only with the release that saves the planner in the account. Whether `ta-device` needs consent is an open legal question for the gestor; this text takes no side.
+**Approved by the owner on 2026-12-23 (proposed on 2026-12-22), not published yet:** the `better-auth.state` cookie and the browser storage the table did not list, checked key by key against the code. The planner's row says it is deleted on sign-out: publish it only with the release that saves the planner in the account. Whether `ta-device` needs consent is an open legal question for the gestor; this text takes no side.
 
 Target: the Payload page with slug `politica-de-cookies`. The controller's name stays as a placeholder here because the repository is public; the published page carries it. Everything below the horizontal rule is the page copy, in Spanish.
 
