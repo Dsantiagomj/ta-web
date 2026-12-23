@@ -49,21 +49,28 @@ const BIDI = [
   .join('')
 const UNSAFE = new RegExp(`[${CONTROLS}${BIDI}]`, 'g')
 
+/** Algo que se ve: ni espacios ni caracteres de formato (ancho cero, uniones). */
+const VISIBLE = /[^\p{Cf}\s]/u
+
 /**
- * El texto de un comentario listo para guardar, o `null` si no vale: los saltos de línea pasan
- * a `\n`, sin controles, sin más de una línea en blanco seguida y sin espacios en los extremos;
- * entre 1 y 1000 caracteres. El HTML se queda como texto: nadie lo interpreta.
+ * Un texto que escribe un miembro listo para guardar, o `null` si no vale: los saltos de línea
+ * pasan a `\n`, sin controles, sin más de una línea en blanco seguida y sin espacios en los
+ * extremos; con algo visible y como mucho `max` caracteres. El HTML se queda como texto: nadie lo
+ * interpreta. Lo usan los comentarios y el tablero de anuncios (src/lib/board/rules.ts).
  */
-export function parseCommentBody(value: unknown): string | null {
+export function parsePlainText(value: unknown, max: number): string | null {
   if (typeof value !== 'string') return null
   const text = value
     .replace(/\r\n?/g, '\n')
     .replace(UNSAFE, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
-  const length = [...text].length
-  return length === 0 || length > COMMENT_MAX_CHARS ? null : text
+  return !VISIBLE.test(text) || [...text].length > max ? null : text
 }
+
+/** El texto de un comentario: entre 1 y 1000 caracteres (S20.5). */
+export const parseCommentBody = (value: unknown): string | null =>
+  parsePlainText(value, COMMENT_MAX_CHARS)
 
 /** El id de una guía: un entero positivo de Postgres, como número o como texto de dígitos. */
 export function parseGuideId(value: unknown): number | null {
