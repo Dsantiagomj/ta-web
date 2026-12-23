@@ -10,6 +10,7 @@ import { canWriteProfile, profileOf } from './profiles'
 import {
   MAX_BODY_BYTES,
   MAX_ROWS_PER_PROFILE,
+  isProgressKind,
   parseEntries,
   readEntries,
   takeRateLimit,
@@ -116,13 +117,17 @@ export async function handleProgressGet(
     if (requested !== undefined && !UUID.test(requested))
       return reply(400, { error: 'invalid_profile' })
 
+    const kind = params.get('kind') ?? undefined
+    if (kind !== undefined && !isProgressKind(kind)) return reply(400, { error: 'invalid_kind' })
+
     const db = deps.db ?? (await memberDb())
     const who = await memberOf(request, { ...deps, env }, db, now)
     if (who instanceof Response) return who
     const profile = await profileOf(who.memberId, requested, db)
     if (!profile) return reply(404)
 
-    const entries = await readEntries(db, profile.id, since === null ? undefined : Number(since))
+    const from = since === null ? undefined : Number(since)
+    const entries = await readEntries(db, profile.id, from, kind)
     runAfterResponse(sweepExpiredImports(db, now))
     return reply(200, { profile: profile.id, now, entries })
   } catch (error) {
