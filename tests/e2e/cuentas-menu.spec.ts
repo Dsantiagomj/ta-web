@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { newClient } from './fixtures/cuentas-api'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 
 // El menú de la cuenta de la cabecera (DESIGN.md, Header account button), en un navegador
@@ -60,4 +61,27 @@ test('con sesión, Apariencia vive en Mi cuenta: ni engranaje ni Apariencia en e
 test('sin sesión, el engranaje sigue en la cabecera', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('button', { name: /^Apariencia: / })).toBeVisible()
+})
+
+test('«Cerrar sesión» cierra la sesión en el servidor, no solo en la pantalla', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, cookie } = await signedInBrowser(playwright, browser)
+  // La misma cookie, guardada fuera del navegador: vale antes de salir y deja de valer después.
+  const kept = await newClient(playwright, { cookie })
+  expect(await (await kept.get('/api/me')).json()).toMatchObject({ signedIn: true })
+
+  await page.goto('/')
+  await trigger(page).click()
+  const answer = page.waitForResponse('**/api/auth/sign-out')
+  await menu(page).getByRole('button', { name: 'Cerrar sesión' }).click()
+  expect((await answer).status()).toBe(200)
+  await expect(page.locator('header a.acct-in')).toBeVisible()
+
+  expect(await (await kept.get('/api/me')).json()).toEqual({ signedIn: false })
+  await kept.dispose()
+  await page.goto('/cuenta')
+  await expect(page).toHaveURL(/\/entrar\?next=/)
+  await context.close()
 })
