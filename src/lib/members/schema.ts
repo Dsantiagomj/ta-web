@@ -466,6 +466,146 @@ export const memberProgressImportRow = pgTable(
   (table) => [primaryKey({ columns: [table.importId, table.kind, table.key] })],
 )
 
+// C1. El tablero de anuncios: gente que busca gente para una mazmorra, una misión o un paso
+// (src/lib/board/). `target_kind` y `target_ref` dicen para qué (rules.ts, `Target`), y el anuncio
+// sale en todo sitio que pida ese destino; `target_name` es su nombre al publicar, para cuando el
+// paso ya no exista. `server` copia el del personaje: cambiarlo después no mueve el anuncio.
+// `status` es `open` o `full` («grupo completo»). Con `hidden_by` no lo ve nadie más que el panel:
+// `reports` (tres reportes), `moderator` (el panel), `block` (su autor está bloqueado en el panel)
+// o `author` (lo borró su autor con un reporte sin mirar). No es otro `status` para que volver a
+// mostrarlo no pierda si estaba completo. Caduca cuando pasa `expires_at`, sin ningún proceso.
+export const memberPost = pgTable(
+  'member_post',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    memberId: text('member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => memberProfile.id, { onDelete: 'cascade' }),
+    targetKind: text('target_kind').notNull(),
+    targetRef: text('target_ref').notNull(),
+    targetName: text('target_name').notNull(),
+    server: text('server').notNull(),
+    level: integer('level').notNull(),
+    needed: integer('needed').notNull(),
+    body: text('body').notNull(),
+    status: text('status').notNull().default('open'),
+    hiddenBy: text('hidden_by'),
+    reportsClearedAt: moment('reports_cleared_at'),
+    createdAt: moment('created_at').notNull().defaultNow(),
+    expiresAt: moment('expires_at').notNull(),
+  },
+  (table) => [
+    // Los anuncios de un sitio: sus destinos, en un servidor, que no hayan caducado.
+    index('member_post_target_idx').on(
+      table.targetKind,
+      table.targetRef,
+      table.server,
+      table.expiresAt,
+    ),
+    index('member_post_member_id_idx').on(table.memberId),
+    // El tablero entero y la limpieza de lo viejo.
+    index('member_post_expires_at_idx').on(table.expiresAt),
+  ],
+)
+
+// Quién está en la conversación de un anuncio: su autor y quien respondió, cada uno con el
+// personaje con que escribe. Solo ellos la leen. `joined_at` es cuándo lo sumó el autor al grupo;
+// sin fecha, escribe pero no cuenta entre los que van (el autor tampoco la lleva).
+export const memberPostPerson = pgTable(
+  'member_post_person',
+  {
+    postId: uuid('post_id')
+      .notNull()
+      .references(() => memberPost.id, { onDelete: 'cascade' }),
+    memberId: text('member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => memberProfile.id, { onDelete: 'cascade' }),
+    joinedAt: moment('joined_at'),
+    lastReadAt: moment('last_read_at').notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.postId, table.memberId] }),
+    index('member_post_person_member_id_idx').on(table.memberId),
+  ],
+)
+
+// Los mensajes de la conversación. `hidden_by` es como en `member_post`, sin `author`.
+export const memberPostMessage = pgTable(
+  'member_post_message',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    postId: uuid('post_id')
+      .notNull()
+      .references(() => memberPost.id, { onDelete: 'cascade' }),
+    memberId: text('member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    body: text('body').notNull(),
+    hiddenBy: text('hidden_by'),
+    reportsClearedAt: moment('reports_cleared_at'),
+    createdAt: moment('created_at').notNull().defaultNow(),
+  },
+  (table) => [
+    index('member_post_message_post_idx').on(table.postId, table.createdAt),
+    index('member_post_message_member_id_idx').on(table.memberId),
+  ],
+)
+
+// Los reportes de un anuncio (`message_id` nulo) o de un mensaje suyo: uno por persona y cosa
+// reportada. Quien lo recibe nunca sabe de quién es.
+export const memberPostReport = pgTable(
+  'member_post_report',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    postId: uuid('post_id')
+      .notNull()
+      .references(() => memberPost.id, { onDelete: 'cascade' }),
+    messageId: uuid('message_id').references(() => memberPostMessage.id, { onDelete: 'cascade' }),
+    reporterId: text('reporter_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    reason: text('reason').notNull(),
+    createdAt: moment('created_at').notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('member_post_report_post_idx')
+      .on(table.postId, table.reporterId)
+      .where(sql`${table.messageId} is null`),
+    uniqueIndex('member_post_report_message_idx')
+      .on(table.messageId, table.reporterId)
+      .where(sql`${table.messageId} is not null`),
+    index('member_post_report_reporter_idx').on(table.reporterId),
+  ],
+)
+
+// A quién bloqueó cada miembro en el tablero (no confundir con `member_comment_block`, el bloqueo
+// del panel). Vale para la cuenta entera, pero solo se nombra el personaje por el que se bloqueó
+// (`profile_id`): los demás de esa persona no se descubren. Si ese personaje se borrara, el
+// bloqueo sigue.
+export const memberMute = pgTable(
+  'member_mute',
+  {
+    memberId: text('member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    mutedId: text('muted_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    profileId: uuid('profile_id').references(() => memberProfile.id, { onDelete: 'set null' }),
+    createdAt: moment('created_at').notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.memberId, table.mutedId] }),
+    index('member_mute_muted_id_idx').on(table.mutedId),
+  ],
+)
+
 /** Las tablas de miembros por nombre de tabla, como las guarda Payload en `schema.tables`. */
 export const memberTables = {
   member,
@@ -491,6 +631,11 @@ export const memberTables = {
   member_import_offer: memberImportOffer,
   member_progress_import: memberProgressImport,
   member_progress_import_row: memberProgressImportRow,
+  member_post: memberPost,
+  member_post_person: memberPostPerson,
+  member_post_message: memberPostMessage,
+  member_post_report: memberPostReport,
+  member_mute: memberMute,
 }
 
 /** Los enums de Postgres de esas tablas, por nombre, como los guarda Payload en `schema.enums`. */

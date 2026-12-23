@@ -385,7 +385,7 @@ describe('notas, exportación y borrado de la cuenta', () => {
 
     const data = await exportAccountData(payload.db.drizzle, who.id, new Date(0))
 
-    expect(data?.version).toBe(5)
+    expect(data?.version).toBe(6)
     expect(data?.profiles[0]).not.toHaveProperty('notes')
     // El orden de las claves de un mismo guideId depende del collation de la base: no se fija.
     expect(data?.notes).toHaveLength(2)
