@@ -1,5 +1,6 @@
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter } from '@payloadcms/ui'
+import { captureException } from '@sentry/nextjs'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
@@ -135,7 +136,10 @@ export async function CommentsView({ initPageResult, params, searchParams }: Adm
   }
   // Sin los números la cola sirve igual, como el menú (PanelNav).
   const pending = boardOn
-    ? await pendingBySection(req.payload.db.drizzle, req.user).catch(() => null)
+    ? await pendingBySection(req.payload.db.drizzle, req.user).catch((error: unknown) => {
+        captureException(error)
+        return null
+      })
     : null
 
   const base = `${adminRoute}${COMMENTS_PATH}`

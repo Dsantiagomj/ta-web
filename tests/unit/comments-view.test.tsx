@@ -11,6 +11,8 @@ import { Users } from '@/collections/Users'
 // vista y el permiso están registrados.
 
 const template = vi.hoisted(() => ({ props: {} as Record<string, unknown> }))
+const captured = vi.hoisted(() => vi.fn())
+vi.mock('@sentry/nextjs', () => ({ captureException: captured }))
 const moderation = vi.hoisted(() => ({
   queueFor: vi.fn(),
   boardQueueFor: vi.fn(),
@@ -97,6 +99,7 @@ beforeEach(() => {
   moderation.queueFor.mockResolvedValue([row()])
   moderation.boardQueueFor.mockReset()
   moderation.pendingBySection.mockReset()
+  captured.mockReset()
   vi.unstubAllEnvs()
   vi.stubEnv('BOARD_ENABLED', '')
 })
@@ -232,13 +235,15 @@ describe('el tablero (C1)', () => {
     expect(moderation.boardQueueFor).not.toHaveBeenCalled()
   })
 
-  it('si falla el recuento, la cola sigue: solo faltan los números', async () => {
+  it('si falla el recuento, la cola sigue sin los números y el fallo queda registrado', async () => {
     on()
-    moderation.pendingBySection.mockRejectedValue(new Error('sin base'))
+    const failure = new Error('sin base')
+    moderation.pendingBySection.mockRejectedValue(failure)
     const html = renderToStaticMarkup(await CommentsView(props().view))
     expect(html).toContain('Kerrigal')
     expect(html).toContain('href="/admin/comentarios?ver=tablero"')
     expect(html).not.toContain('pendientes')
+    expect(captured).toHaveBeenCalledWith(failure)
   })
 
   it('su cola: el mensaje entre los de alrededor, sin «Todos» y como texto', async () => {
