@@ -84,7 +84,9 @@ export function Tile({ zone }: { zone: IndexZone }) {
 
 /**
  * Un logro del panel: una fila de la lista, sin caja, entera un enlace; En preparación, sin
- * enlace y con su etiqueta.
+ * enlace y con su etiqueta. Lleva sus misiones (data-logro) y si pide algo más que ellas (data-mas),
+ * para que el navegador sepa si un personaje lo completó (src/lib/achievements/completion.ts):
+ * el HTML es público y sale igual para todos.
  */
 function AchievementRow({ achievement }: { achievement: IndexAchievement }) {
   const inner = (
@@ -102,7 +104,12 @@ function AchievementRow({ achievement }: { achievement: IndexAchievement }) {
   return (
     <li>
       {achievement.href ? (
-        <a className="arow" href={achievement.href}>
+        <a
+          className="arow"
+          href={achievement.href}
+          data-logro={achievement.rows}
+          data-mas={achievement.more && ''}
+        >
           {inner}
         </a>
       ) : (

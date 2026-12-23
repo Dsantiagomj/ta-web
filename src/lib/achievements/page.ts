@@ -574,9 +574,9 @@ function groupItem(doc: SiblingDoc, currentId: number): GroupItem {
 }
 
 /** Las misiones de un logro en filas: una o varias alternativas (la misión de clase). */
-export interface QuestRow {
+export interface QuestRow<Q = QuestDoc> {
   name: string
-  quests: QuestDoc[]
+  quests: Q[]
 }
 
 /** Las filas de misiones de una página de logro, con sus misiones pobladas. */
@@ -721,11 +721,11 @@ function rowsNeeds(
 }
 
 /** Las filas de un logro repartidas en sus vías (splitPaths). */
-export interface PathSplit {
+export interface PathSplit<Q = QuestDoc> {
   /** Las filas de antes de la división; sin vías, todas. */
-  common: QuestRow[]
+  common: QuestRow<Q>[]
   /** Cada vía con sus filas desde la división, cada una con una sola misión si se reparte. */
-  paths: { name: string; rows: QuestRow[] }[]
+  paths: { name: string; rows: QuestRow<Q>[] }[]
 }
 
 /**
@@ -736,8 +736,8 @@ export interface PathSplit {
  * misión de clase) van en todas las vías. Con menos de dos vías con nombre, o sin una fila
  * que se divida, no hay vías.
  */
-export function splitPaths(rows: QuestRow[], names: string[]): PathSplit {
-  const splits = (row: QuestRow) => names.length >= 2 && row.quests.length === names.length
+export function splitPaths<Q>(rows: QuestRow<Q>[], names: string[]): PathSplit<Q> {
+  const splits = (row: QuestRow<Q>) => names.length >= 2 && row.quests.length === names.length
   const fork = rows.findIndex(splits)
   if (fork < 0) return { common: rows, paths: [] }
   return {
@@ -752,7 +752,7 @@ export function splitPaths(rows: QuestRow[], names: string[]): PathSplit {
 }
 
 /** Los nombres de las vías; una sin nombre anula todas, porque no se sabría cuál es cuál. */
-function pathNames(page: Pick<PageDoc, 'paths'>): string[] {
+export function pathNames(page: Pick<PageDoc, 'paths'>): string[] {
   const names = (page.paths ?? []).map((path) => path.name?.trim() ?? '')
   return names.every(Boolean) ? names : []
 }
