@@ -80,6 +80,7 @@ export function gameImageImporter(
   let uploads: Promise<unknown> = Promise.resolve()
   const serially = <T>(task: () => Promise<T>): Promise<T> => {
     const run = uploads.then(task, task)
+    // Quien pidió la subida recibe su fallo (run); la cola solo necesita seguir con la siguiente.
     uploads = run.catch(() => {})
     return run
   }
@@ -247,6 +248,28 @@ function collectGameLinks(value: unknown, items: Set<number>, monsters: Set<numb
 /** Las colecciones de Torre que enlazan objetos o monstruos y que ningún hook importa. */
 const HAND_LINKED = ['dofus-guides', 'checklists', 'pages', 'class-pages', 'dungeon-pages'] as const
 
+/** Documentos por página al leer una colección entera. */
+const PAGE_SIZE = 100
+
+/** Lo común de cada página: sin poblar, con todos los permisos y en un orden que no cambia. */
+const pageOptions = (page: number, limit: number) =>
+  ({ page, limit, sort: 'id', depth: 0, overrideAccess: true }) as const
+
+/**
+ * Los documentos de una colección entera, página a página: las guías llevan todo su cuerpo, y
+ * juntas en una sola respuesta ocupan mucha memoria.
+ */
+async function* allDocs<T>(
+  limit: number,
+  read: (options: ReturnType<typeof pageOptions>) => Promise<{ docs: T[]; hasNextPage: boolean }>,
+): AsyncGenerator<T> {
+  for (let page = 1; ; page += 1) {
+    const { docs, hasNextPage } = await read(pageOptions(page, limit))
+    yield* docs
+    if (!hasNextPage) return
+  }
+}
+
 /**
  * Lo que pinta alguna página: los objetos de las recompensas (también por tramo de nivel) y
  * requisitos de las misiones,
@@ -259,20 +282,21 @@ const HAND_LINKED = ['dofus-guides', 'checklists', 'pages', 'class-pages', 'dung
  */
 export async function gameImageTargets(
   payload: Payload,
+  { pageSize = PAGE_SIZE }: { pageSize?: number } = {},
 ): Promise<{ items: number[]; monsters: number[] }> {
   const items = new Set<number>()
   const monsters = new Set<number>()
-  const quests = await payload.find({
-    collection: 'quests',
-    pagination: false,
-    depth: 0,
-    select: {
-      rewards: { items: true, byLevel: true },
-      needs: { items: true, monsters: true },
-    },
-    overrideAccess: true,
-  })
-  for (const quest of quests.docs) {
+  const quests = allDocs(pageSize, (page) =>
+    payload.find({
+      ...page,
+      collection: 'quests',
+      select: {
+        rewards: { items: true, byLevel: true },
+        needs: { items: true, monsters: true },
+      },
+    }),
+  )
+  for await (const quest of quests) {
     for (const id of relationIds(quest.rewards?.items, 'item')) items.add(id)
     for (const tier of quest.rewards?.byLevel ?? []) {
       for (const id of relationIds(tier.items, 'item')) items.add(id)
@@ -280,75 +304,67 @@ export async function gameImageTargets(
     for (const id of relationIds(quest.needs?.items, 'item')) items.add(id)
     for (const id of relationIds(quest.needs?.monsters, 'monster')) monsters.add(id)
   }
-  const achievements = await payload.find({
-    collection: 'achievements',
-    pagination: false,
-    depth: 0,
-    select: { rewards: { items: true } },
-    overrideAccess: true,
-  })
-  for (const achievement of achievements.docs) {
+  const achievements = allDocs(pageSize, (page) =>
+    payload.find({ ...page, collection: 'achievements', select: { rewards: { items: true } } }),
+  )
+  for await (const achievement of achievements) {
     for (const id of relationIds(achievement.rewards?.items, 'item')) items.add(id)
   }
   // Y los que Torre pone en las recompensas de una página de logro, borradores incluidos.
-  const pages = await payload.find({
-    collection: 'achievement-pages',
-    pagination: false,
-    depth: 0,
-    draft: true,
-    select: { rewards: { items: true } },
-    overrideAccess: true,
-  })
-  for (const page of pages.docs) {
+  const pages = allDocs(pageSize, (page) =>
+    payload.find({
+      ...page,
+      collection: 'achievement-pages',
+      draft: true,
+      select: { rewards: { items: true } },
+    }),
+  )
+  for await (const page of pages) {
     for (const id of relationIds(page.rewards?.items, 'item')) items.add(id)
   }
   // El representante de un metalogro puede ser un monstruo: su imagen es el arte del índice.
-  const groups = await payload.find({
-    collection: 'achievement-groups',
-    pagination: false,
-    depth: 0,
-    draft: true,
-    select: { representative: true },
-    overrideAccess: true,
-  })
-  for (const group of groups.docs) {
+  const groups = allDocs(pageSize, (page) =>
+    payload.find({
+      ...page,
+      collection: 'achievement-groups',
+      draft: true,
+      select: { representative: true },
+    }),
+  )
+  for await (const group of groups) {
     const chosen = group.representative
     if (chosen?.relationTo !== 'monsters') continue
     monsters.add(typeof chosen.value === 'number' ? chosen.value : chosen.value.id)
   }
   // Los jefes de las mazmorras: «Necesitarás en total» pinta el de la mazmorra que nombra
   // una nota. Son unos 140, y así no depende de qué guía nombra cuál.
-  const dungeons = await payload.find({
-    collection: 'dungeons',
-    pagination: false,
-    depth: 0,
-    select: { bosses: true },
-    overrideAccess: true,
-  })
-  for (const dungeon of dungeons.docs) {
+  const dungeons = allDocs(pageSize, (page) =>
+    payload.find({ ...page, collection: 'dungeons', select: { bosses: true } }),
+  )
+  for await (const dungeon of dungeons) {
     for (const boss of dungeon.bosses ?? []) {
       monsters.add(typeof boss === 'number' ? boss : boss.id)
     }
   }
-  const guides = await payload.find({
-    collection: 'quest-guides',
-    pagination: false,
-    depth: 0,
-    draft: true,
-    select: {
-      body: true,
-      summary: {
-        needs: { items: true, notes: true },
-        rewardItems: true,
-        rewardLevels: true,
-        rewardNotes: true,
-        rewards: true,
+  const guides = allDocs(pageSize, (page) =>
+    payload.find({
+      ...page,
+      collection: 'quest-guides',
+      draft: true,
+      select: {
+        body: true,
+        summary: {
+          needs: { items: true, notes: true },
+          rewardItems: true,
+          rewardLevels: true,
+          rewardNotes: true,
+          rewards: true,
+        },
       },
-    },
-    overrideAccess: true,
-  })
+    }),
+  )
   const noteNames = new Set<string>()
-  for (const guide of guides.docs) {
+  for await (const guide of guides) {
     for (const name of noteItemNames(guide.summary?.needs?.notes)) noteNames.add(name)
     // Y los de sus notas de Recompensas (Otras recompensas y Recompensas en texto).
     for (const name of rewardNoteNames(guide.summary?.rewardNotes, guide.summary?.rewards)) {
@@ -362,15 +378,10 @@ export async function gameImageTargets(
     for (const id of fightMonsters(guide.body as BodyBlock[])) monsters.add(id)
   }
   // Las Recompensas de texto de las guías de Dofus: sus líneas que nombran un objeto.
-  const dofusGuides = await payload.find({
-    collection: 'dofus-guides',
-    pagination: false,
-    depth: 0,
-    draft: true,
-    select: { rewards: true },
-    overrideAccess: true,
-  })
-  for (const guide of dofusGuides.docs) {
+  const dofusGuides = allDocs(pageSize, (page) =>
+    payload.find({ ...page, collection: 'dofus-guides', draft: true, select: { rewards: true } }),
+  )
+  for await (const guide of dofusGuides) {
     for (const name of dofusRewardNames(guide.rewards as RichTextState | null)) noteNames.add(name)
   }
   // Los objetos que nombra una nota de Necesitarás o de Recompensas: la guía, «Necesitarás en
@@ -379,14 +390,9 @@ export async function gameImageTargets(
   for (const item of noteItems.values()) items.add(item.id)
   // Borradores incluidos, como las guías: lo que Torre enlaza tiene imagen antes de publicar.
   for (const collection of HAND_LINKED) {
-    const { docs } = await payload.find({
-      collection,
-      pagination: false,
-      depth: 0,
-      draft: true,
-      overrideAccess: true,
-    })
-    for (const doc of docs) {
+    for await (const doc of allDocs(pageSize, (page) =>
+      payload.find({ ...page, collection, draft: true }),
+    )) {
       // El Dofus de una guía es un objeto; el `dofus` de un paso es una guía de Dofus.
       if (collection === 'dofus-guides') addRelation(items, (doc as { dofus?: unknown }).dofus)
       collectGameLinks(doc, items, monsters)
