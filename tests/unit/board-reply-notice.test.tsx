@@ -98,6 +98,26 @@ it('dice quién te sumó antes que la última respuesta, y cada cosa una sola ve
   expect(notice().querySelector('a')!.getAttribute('href')).toBe('/tablero?ver=mios&anuncio=a2')
 })
 
+it('ya montado, sale con lo que llega nuevo y no con lo mismo leído otra vez', async () => {
+  const update = (latest: typeof REPLY, added?: typeof ADDED) =>
+    act(async () => root.render(<ReplyNotice latest={latest} added={added} />))
+  const said = () => notice().querySelector('b')!.textContent
+  await mount(REPLY, ADDED)
+  // Se volvió a leer lo mismo: sigue lo que se está viendo.
+  await update({ ...REPLY }, { ...ADDED })
+  expect(said()).toBe('Kiwi te sumó al grupo')
+  await pass(11_000)
+  await update({ ...REPLY, id: 'm2', name: 'Tilo' }, { ...ADDED })
+  expect(said()).toBe('Tilo te respondió')
+  // Lo nuevo tiene su tiempo entero.
+  await pass(11_000)
+  expect(visible()).toBe(true)
+  await pass(1_000)
+  expect(visible()).toBe(false)
+  await update({ ...REPLY, id: 'm3' })
+  expect(visible()).toBe(true)
+})
+
 it('se va sola a los 12 segundos, pero no mientras se mira', async () => {
   await mount()
   await act(async () => notice().dispatchEvent(new Event('pointerover', { bubbles: true })))
