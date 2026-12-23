@@ -2,10 +2,11 @@ import type { Payload, Where } from 'payload'
 
 import { corrected, hiddenByTorre } from '@/lib/game-data/correction'
 import { isGuideSlug } from '@/lib/guides/slug'
-import type { Checklist, Media, QuestGuide, User } from '@/payload-types'
+import type { Checklist, Media, QuestGuide } from '@/payload-types'
 
 import { torreLevel } from '@/lib/derive/weights'
 import { SITE_LOCALE } from '@/lib/site/locale'
+import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access'
 
 import { compactChecklistData } from './compact'
 import { checklistDetails, type ChecklistDetails, type DetailsQuest } from './details'
@@ -21,21 +22,6 @@ import {
   type ObjectiveNames,
   type QuestNode,
 } from './page'
-
-export interface ReadChecklistOptions {
-  /** Con un usuario del panel: el último borrador. */
-  preview?: { user: User }
-}
-
-type Access = { draft: boolean; overrideAccess: false; user?: User }
-
-// Lo enlazado siempre como lo ve un visitante: una guía o un logro sin publicar no sale.
-const visitor = { draft: false, overrideAccess: false } as const
-
-const access = (preview: ReadChecklistOptions['preview']): Access =>
-  preview
-    ? { draft: true, user: preview.user, overrideAccess: false }
-    : { draft: false, overrideAccess: false }
 
 const ids = (values: unknown[]) => [
   ...new Set(
@@ -88,7 +74,7 @@ async function readObjectiveNames(
         select: { dofusId: true, name: true, correction: true },
         depth: 0,
         pagination: false,
-        ...visitor,
+        ...VISITOR,
       })
       // El nombre que Torre corrigió gana al de DofusDB.
       for (const doc of docs) names[kind][doc.dofusId] = corrected(doc).name
@@ -121,7 +107,7 @@ async function readSubareaNames(
     locale: SITE_LOCALE,
     depth: 0,
     pagination: false,
-    ...visitor,
+    ...VISITOR,
   })
   return Object.fromEntries(docs.map((doc) => [doc.dofusId, doc.name]))
 }
@@ -156,7 +142,7 @@ async function readSegmentGuides(
     select: { slug: true },
     depth: 0,
     pagination: false,
-    ...visitor,
+    ...VISITOR,
   })
   return new Map(docs.map((doc) => [doc.id, doc.slug]))
 }
@@ -204,7 +190,7 @@ async function readMentions(
   const where: Where = {
     or: [{ name: { in: names } }, { 'correction.name': { in: names } }],
   }
-  const find = { where, depth: 0, pagination: false, ...visitor } as const
+  const find = { where, depth: 0, pagination: false, ...VISITOR } as const
   const [quests, achievements] = await Promise.all([
     payload.find({ collection: 'quests', select: { name: true, correction: true }, ...find }),
     payload.find({ collection: 'achievements', select: { name: true, correction: true }, ...find }),
@@ -241,7 +227,7 @@ async function readMentions(
           select: { slug: true, quest: true },
           depth: 0,
           pagination: false,
-          ...visitor,
+          ...VISITOR,
         })
       : { docs: [] },
     achievementIds.length
@@ -251,7 +237,7 @@ async function readMentions(
           select: { slug: true, achievement: true },
           depth: 0,
           pagination: false,
-          ...visitor,
+          ...VISITOR,
         })
       : { docs: [] },
     iconOf.size
@@ -261,7 +247,7 @@ async function readMentions(
           select: { icon: true, correction: true },
           depth: 1,
           pagination: false,
-          ...visitor,
+          ...VISITOR,
         })
       : { docs: [] },
   ])
@@ -317,7 +303,7 @@ export async function readQuestGraph(
     },
     depth: 0,
     pagination: false,
-    ...visitor,
+    ...VISITOR,
   })
   const found = new Map<number, { node: Omit<QuestNode, 'prerequisites'>; needs: number[] }>()
   for (const doc of docs) {
@@ -346,7 +332,7 @@ export async function readQuestGraph(
       select: { dofusId: true, prerequisites: true },
       depth: 0,
       pagination: false,
-      ...visitor,
+      ...VISITOR,
     })
     for (const doc of level.docs) {
       found.set(doc.id, {
@@ -382,7 +368,7 @@ async function readChecklistNames(payload: Payload): Promise<ChecklistName[]> {
     select: { name: true, legacy: { prefix: true } },
     depth: 0,
     pagination: false,
-    ...visitor,
+    ...VISITOR,
   })
   return docs.map((doc) => ({
     id: doc.id,
@@ -399,7 +385,7 @@ async function readChecklistNames(payload: Payload): Promise<ChecklistName[]> {
 async function findChecklist(
   payload: Payload,
   slug: string,
-  preview: ReadChecklistOptions['preview'],
+  preview: PreviewOptions['preview'],
   depth: number,
   populate: Record<string, Record<string, true>>,
 ): Promise<Checklist | null> {
@@ -412,7 +398,7 @@ async function findChecklist(
     populate,
     limit: 1,
     pagination: false,
-    ...access(preview),
+    ...readAccess(preview),
   })
   return (docs[0] as Checklist | undefined) ?? null
 }
@@ -427,7 +413,7 @@ async function findChecklist(
 export async function readChecklist(
   payload: Payload,
   slug: string,
-  { preview }: ReadChecklistOptions = {},
+  { preview }: PreviewOptions = {},
 ): Promise<Omit<ChecklistData, 'siteUrl'> | null> {
   const checklist = await findChecklist(payload, slug, preview, 3, {
     quests: { dofusId: true, name: true, levelMin: true },
@@ -481,7 +467,7 @@ export async function readChecklist(
             select: { slug: true, quest: true, summary: { prerequisites: true } },
             depth: 0,
             pagination: false,
-            ...visitor,
+            ...VISITOR,
           })
         : { docs: [] },
       achievementIds.length
@@ -492,7 +478,7 @@ export async function readChecklist(
             select: { slug: true, achievement: true },
             depth: 0,
             pagination: false,
-            ...visitor,
+            ...VISITOR,
           })
         : { docs: [] },
       stopIds.length
@@ -502,7 +488,7 @@ export async function readChecklist(
             select: { stages: true, startPositions: true },
             depth: 0,
             pagination: false,
-            ...visitor,
+            ...VISITOR,
           })
         : { docs: [] },
       readQuestGraph(payload, questIds),
@@ -557,7 +543,7 @@ async function readSouls(
           select: { stages: true },
           // Solo la que no existe es null: un fallo de la base no se guarda en caché como sin almas.
           disableErrors: true,
-          ...visitor,
+          ...VISITOR,
         })
   const stages = quest?.stages ?? []
   const monsterIds = [
@@ -585,7 +571,7 @@ async function readSouls(
     },
     depth: 1,
     pagination: false,
-    ...visitor,
+    ...VISITOR,
   })
   const subAreaIds = [
     ...new Set(monsters.flatMap((m) => (m.subAreaId == null ? [] : [m.subAreaId]))),
@@ -598,7 +584,7 @@ async function readSouls(
           select: { dofusId: true, name: true, areaName: true },
           depth: 0,
           pagination: false,
-          ...visitor,
+          ...VISITOR,
         })
       : { docs: [] },
     monsters.length
@@ -608,7 +594,7 @@ async function readSouls(
           select: { name: true, level: true, bosses: true, correction: true },
           depth: 0,
           pagination: false,
-          ...visitor,
+          ...VISITOR,
         })
       : { docs: [] },
   ])
@@ -660,7 +646,7 @@ async function readCaptures(
     populate: { monsters: { dofusId: true } },
     limit: 1,
     pagination: false,
-    ...visitor,
+    ...VISITOR,
   })
   const ocre = docs[0] as Checklist | undefined
   if (!ocre) return undefined
@@ -683,7 +669,7 @@ async function readCaptures(
 export async function readChecklistDetails(
   payload: Payload,
   slug: string,
-  { preview }: ReadChecklistOptions = {},
+  { preview }: PreviewOptions = {},
 ): Promise<ChecklistDetails | null> {
   const checklist = await findChecklist(payload, slug, preview, 0, {})
   if (!checklist) return null
@@ -697,7 +683,7 @@ export async function readChecklistDetails(
         select: { dofusId: true, startPositions: true, stages: true },
         depth: 0,
         pagination: false,
-        ...visitor,
+        ...VISITOR,
       })
     : { docs: [] }
   const quests = docs as DetailsQuest[]
@@ -784,8 +770,7 @@ export async function readChecklists(payload: Payload): Promise<ChecklistDoc[]> 
     },
     depth: 0,
     pagination: false,
-    draft: false,
-    overrideAccess: false,
+    ...VISITOR,
   })
   // La guía de su Dofus y las de su corona (el rush): de cada una, su color y su huevo.
   const ids = [
@@ -806,7 +791,7 @@ export async function readChecklists(payload: Payload): Promise<ChecklistDoc[]> 
           populate: { items: { image: true, correction: true } },
           depth: 2,
           pagination: false,
-          ...visitor,
+          ...VISITOR,
         })
       : null,
   ])
