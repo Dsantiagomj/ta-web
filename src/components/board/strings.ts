@@ -145,8 +145,8 @@ export const boardStrings = {
     /** Quien ya escribió y espera a que lo sumen: pidió entrar, o escribió otra cosa. */
     pending: {
       asked: (author: string) =>
-        `Le pediste a ${author} unirte al grupo. Cuando te sume, lo verás aquí.`,
-      wrote: (author: string) => `${author} ya puede sumarte al grupo. Si lo hace, lo verás aquí.`,
+        `Le pediste a ${author} unirte al grupo. Te avisamos cuando te sume.`,
+      wrote: (author: string) => `${author} ya puede sumarte al grupo. Si lo hace, te avisamos.`,
     },
     /** Lo mismo, para el autor. */
     waiting: {

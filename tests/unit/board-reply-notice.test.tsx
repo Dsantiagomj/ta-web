@@ -21,9 +21,17 @@ const notice = () => document.querySelector<HTMLElement>('.tb-ping')!
 const visible = () => notice().hasAttribute('data-visible')
 const pass = (ms: number) => act(async () => vi.advanceTimersByTime(ms))
 
-async function mount(reply = REPLY) {
+const ADDED = {
+  id: 'a2:1',
+  post: 'a2',
+  target: 'Muestreo',
+  name: 'Kiwi',
+  head: '/img/game/cabezas/pandawa-hombre.webp',
+}
+
+async function mount(latest: typeof REPLY | undefined = REPLY, added?: typeof ADDED) {
   root = createRoot(document.createElement('div'))
-  await act(async () => root.render(<ReplyNotice reply={reply} />))
+  await act(async () => root.render(<ReplyNotice latest={latest} added={added} />))
 }
 beforeEach(() => {
   vi.useFakeTimers()
@@ -59,6 +67,35 @@ it('sale una vez cada respuesta', async () => {
   await act(async () => root.unmount())
   await mount({ ...REPLY, id: 'm2' })
   expect(visible()).toBe(true)
+})
+
+it('dice quién te sumó antes que la última respuesta, y cada cosa una sola vez', async () => {
+  const said = () => (visible() ? notice().querySelector('b')!.textContent : null)
+  const pages = []
+  for (const [latest, added] of [
+    [REPLY, ADDED],
+    [REPLY, ADDED],
+    [REPLY, ADDED],
+    // Leída la respuesta, vuelve a llegar lo que ya se avisó.
+    [undefined, ADDED],
+    [undefined, { ...ADDED, id: 'a2:2' }],
+  ] as const) {
+    root = createRoot(document.createElement('div'))
+    await act(async () => root.render(<ReplyNotice latest={latest} added={added} />))
+    pages.push(said())
+    if (pages.length < 5) await act(async () => root.unmount())
+  }
+  expect(pages).toEqual([
+    'Kiwi te sumó al grupo',
+    'Bruma te respondió',
+    null,
+    null,
+    'Kiwi te sumó al grupo',
+  ])
+  expect(notice().querySelector('[role="status"]')!.textContent).toBe(
+    'Kiwi te sumó al grupoMuestreoYa vas en el grupo. Acuerden la hora en la conversación.',
+  )
+  expect(notice().querySelector('a')!.getAttribute('href')).toBe('/tablero?ver=mios&anuncio=a2')
 })
 
 it('se va sola a los 12 segundos, pero no mientras se mira', async () => {
