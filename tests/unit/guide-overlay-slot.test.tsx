@@ -14,6 +14,10 @@ import type { QuestHeaderData } from '@/lib/guides/page'
 // hueco; el botón de la cuenta lo llena con Premium. Sin cuenta, gratis o con el Premium
 // terminado no hay botón. La ventana lee los pasos de la propia guía completa.
 vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync: vi.fn() }))
+// Los trozos de Premium que esta prueba no mira: sin esto, llegaban al acabar y la rompían.
+vi.mock('@/lib/offline/start', () => ({ startOffline: vi.fn() }))
+vi.mock('@/components/game/resume-island', () => ({ startResume: vi.fn() }))
+vi.mock('@/components/game/team-island', () => ({ startTeam: vi.fn() }))
 // «Guardar» comparte la fila: sin fingirlo, su `import()` podía llegar con la prueba ya terminada.
 vi.mock('@/components/offline/SaveGuide', () => ({ SaveGuidePortal: () => null }))
 vi.mock('@/components/game/quest-done-island', () => ({ startQuestDone: vi.fn() }))

@@ -13,6 +13,11 @@ import { CHARACTER_KEY, type Character } from '@/lib/checklists/progress/charact
 // tests/integration/member-notes.test.ts.
 const startProgressSync = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync }))
+// Los trozos de Premium que esta prueba no mira: sin esto, llegaban al acabar y la rompían.
+vi.mock('@/lib/offline/start', () => ({ startOffline: vi.fn() }))
+vi.mock('@/components/game/resume-island', () => ({ startResume: vi.fn() }))
+vi.mock('@/components/game/team-island', () => ({ startTeam: vi.fn() }))
+vi.mock('@/components/game/quest-done-island', () => ({ startQuestDone: vi.fn() }))
 // La ruta del App Router: el menú de la cuenta sigue montado al navegar entre páginas.
 const route = vi.hoisted(() => ({ pathname: '/tranquilidad' }))
 vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }))

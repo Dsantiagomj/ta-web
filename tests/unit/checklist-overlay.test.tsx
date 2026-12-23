@@ -28,6 +28,10 @@ import type { GuideStep, RichTextState } from '@/lib/guides/page'
 // vez, con su guía de Torrente Arcano, y «Hecha» marca en la página y pasa a la siguiente.
 
 vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync: vi.fn() }))
+// Los trozos de Premium que esta prueba no mira: sin esto, llegaban al acabar y la rompían.
+vi.mock('@/lib/offline/start', () => ({ startOffline: vi.fn() }))
+vi.mock('@/components/game/resume-island', () => ({ startResume: vi.fn() }))
+vi.mock('@/components/game/team-island', () => ({ startTeam: vi.fn() }))
 vi.mock('@/components/game/quest-done-island', () => ({ startQuestDone: vi.fn() }))
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
