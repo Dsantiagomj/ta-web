@@ -34,7 +34,7 @@ describe('onProgressWrite', () => {
     off = onProgressWrite(listener)
     const next = emptyProgress()
     expect(writeProgress(storage, next)).toBe(true)
-    expect(listener).toHaveBeenCalledWith('antes', JSON.stringify(next), storage)
+    expect(listener).toHaveBeenCalledWith('antes', JSON.stringify(next), storage, true)
   })
 
   it('deja de avisar al soltarlo', () => {

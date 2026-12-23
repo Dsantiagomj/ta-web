@@ -6,10 +6,12 @@
 import { PROGRESS_EVENT } from '@/lib/browser-storage/keys'
 import { readText } from '@/lib/browser-storage/storage'
 
+import { readCharacters } from './character'
 import {
   PROGRESS_KEY,
   parseProgress,
   progressFormat,
+  tellUnsaved,
   writeProgress,
   type Progress,
   type ProgressStorage,
@@ -52,7 +54,8 @@ export interface ProgressView {
 /**
  * Sigue el progreso de `storage`. `onChange` avisa de lo que cambia otro, no de los `update` de
  * esta vista. Con `keepUnsaved`, lo que no cupo en el navegador sigue a la vista mientras la
- * página esté abierta y lo guardado no cambie (las checklists); sin él, no pasó nada.
+ * página esté abierta y no cambien lo guardado ni el personaje (las checklists), y con sesión va
+ * a la cuenta igual; sin él, no pasó nada.
  */
 export function followProgress(
   storage: ProgressStorage,
@@ -62,11 +65,17 @@ export function followProgress(
   let text = readText(storage, PROGRESS_KEY)
   let progress = parseProgress(text ?? null)
   let writing = false
+  /** De qué personaje es lo que se ve sin haber cabido; `null` si todo está guardado. */
+  let unsavedOf: { id: string | undefined } | null = null
+  const active = () => readCharacters(storage)?.active
   const refresh = () => {
     const now = readText(storage, PROGRESS_KEY)
     // Si el navegador no deja leer, no ha cambiado nada: vaciarlo borraría lo guardado al escribir.
-    if (now === undefined || now === text) return false
+    if (now === undefined) return false
+    // Otro personaje puede tener guardado justo lo mismo: lo que no cupo no pasa a él.
+    if (now === text && (!unsavedOf || unsavedOf.id === active())) return false
     text = now
+    unsavedOf = null
     progress = parseProgress(now)
     return true
   }
@@ -86,15 +95,16 @@ export function followProgress(
       writing = true
       try {
         // Solo encima de lo que esta vista leyó: sin haberlo leído, `next` no lo lleva.
-        saved =
-          text !== undefined &&
-          readText(storage, PROGRESS_KEY) === text &&
-          writeProgress(storage, next)
+        if (text !== undefined && readText(storage, PROGRESS_KEY) === text) {
+          saved = writeProgress(storage, next)
+          if (!saved && keepUnsaved) tellUnsaved(storage, text, next)
+        }
       } finally {
         writing = false
       }
       if (saved) text = progressFormat.text(next)
       if (saved || keepUnsaved) progress = next
+      unsavedOf = saved || !keepUnsaved ? null : { id: active() }
       // Otra isla pudo escribir encima al enterarse: lo suyo también se ve.
       if (saved && refresh()) onChange()
       return saved
