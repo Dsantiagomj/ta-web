@@ -8,7 +8,6 @@ import {
   pushEntries,
   retryAfterMs,
   type FetchLike,
-  type PushResult,
 } from '@/lib/progress-sync/transport'
 
 import { PLANNER_KIND, type PlannerEntry } from '../entries'
@@ -88,30 +87,32 @@ export async function pushPlanner(
     const now = readSaved(storage, id)
     if (now.unsent.length > 0) writeSaved(storage, id, settle(now, entries, serverNow))
   }
-  for (const chunk of chunkEntries(unsentEntries(readSaved(storage, id)))) {
-    let entries = chunk
-    let result: PushResult
-    for (;;) {
-      result = await pushEntries(entries, fetcher, { ...options, profile: id })
-      if (result.status !== 'rejected') break
-      // Lo que el servidor señaló nunca se admitirá: deja de estar pendiente (aquí se queda como
-      // está) y lo demás se envía otra vez. Si no admite nada es un servidor de antes, que no
-      // conoce el tipo: se queda pendiente para cuando lo conozca.
+  let kept = false
+  const queue = chunkEntries(unsentEntries(readSaved(storage, id)))
+  for (let entries = queue.shift(); entries; entries = queue.shift()) {
+    const result = await pushEntries(entries, fetcher, { ...options, profile: id })
+    if (result.status === 'rejected') {
       const bad = new Set(result.indexes)
       const rest = entries.filter((_, index) => !bad.has(index))
-      if (rest.length === 0) return { status: 'kept' }
-      done(
-        entries.filter((_, index) => bad.has(index)),
-        Infinity,
-      )
-      entries = rest
+      if (rest.length === 0) {
+        // No admite nada: puede ser un servidor de antes, que no conoce el tipo. Se queda pendiente
+        // para cuando lo conozca.
+        kept = true
+        continue
+      }
+      // Lo que el servidor señaló nunca se admitirá: deja de estar pendiente (aquí se queda como
+      // está) y lo demás se envía otra vez.
+      const refused = entries.filter((_, index) => bad.has(index))
+      done(refused, Infinity)
+      queue.unshift(rest)
+      continue
     }
     if (result.status === 'retry') return { status: 'retry' }
     if (result.status === 'rate-limited') return { status: 'retry', afterMs: result.retryAfterMs }
     if (result.status !== 'ok') return { status: 'kept' }
     done(entries, result.now)
   }
-  return { status: 'ok' }
+  return { status: kept ? 'kept' : 'ok' }
 }
 
 /** Trae lo de la cuenta y lo junta con lo del navegador. `changed` si aquí hay algo nuevo. */

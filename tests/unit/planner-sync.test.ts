@@ -62,6 +62,16 @@ describe('enviar lo pendiente', () => {
       async () => json({ error: 'invalid_entries', indexes: [0] }, 400),
       { status: 'kept' },
     ],
+    [
+      'con posiciones que no son de este envío',
+      async () => json({ error: 'invalid_entries', indexes: [7] }, 400),
+      { status: 'kept' },
+    ],
+    [
+      'con un rechazo que no señala nada',
+      async () => json({ error: 'invalid_entries', indexes: [] }, 400),
+      { status: 'kept' },
+    ],
     ['con el perfil lleno', async () => json({ error: 'profile_full' }, 413), { status: 'kept' }],
   ])('%s no se pierde nada', async (_, fetcher, result) => {
     const before = storage.getItem(KEY)
@@ -83,6 +93,19 @@ describe('enviar lo pendiente', () => {
     expect(readSaved(storage, 'c1').state.picks).toEqual(['ocre', 'purpura', 'turquesa'])
     await pushPlanner(storage, 'c1', fetcher)
     expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  it('un envío rechazado entero sigue pendiente y no frena a los siguientes', async () => {
+    const picks = Array.from({ length: 501 }, (_, i) => `dofus-${i}`)
+    storage.setItem(KEY, JSON.stringify({ picks }))
+    const fetcher = vi.fn(async (_: string, init?: RequestInit) => {
+      const { entries } = bodyOf([_, init])
+      if (entries.length === 1) return ok()
+      return json({ error: 'invalid_entries', indexes: entries.map((_, i) => i) }, 400)
+    })
+    expect(await pushPlanner(storage, 'c1', fetcher)).toEqual({ status: 'kept' })
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(pending()).toHaveLength(500)
   })
 
   it('lo que cambia mientras el servidor lo rechaza sigue pendiente', async () => {
