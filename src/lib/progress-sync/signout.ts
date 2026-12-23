@@ -107,8 +107,9 @@ async function sendAndClearProgress(
   // no lo borra (se ofrecerá otra vez al entrar).
   if (readState(storage).pending) return true
   let unsaved: SyncEntry[] = []
-  // La importación de esta salida, si no cupo en el estado: el envío la lleva igual.
-  let unnoted: string | undefined
+  // La importación de esta salida: el envío la lleva aunque no haya cabido en el estado, y nunca la
+  // de un intento anterior.
+  let importId: string | undefined
   // Se dejó progreso fuera al importar: borrarlo sin avisar rompería lo que dice el diálogo.
   if (readState(storage).leftOut) {
     if (!deps.ask) return true
@@ -119,8 +120,9 @@ async function sendAndClearProgress(
       // empezarla no se envía ni se borra nada; con la sesión caducada se sale sin borrar.
       // Un reintento tras un envío fallido sigue con la importación que empezó esta salida; una
       // que dejó el diálogo (quizá deshecha o caducada) no: se empieza otra.
-      const current = readState(storage).importId
-      if (!current || current !== signOutImport) {
+      importId = readState(storage).importId
+      let noted = true
+      if (!importId || importId !== signOutImport) {
         const fetcher = deps.fetch ?? ((input, init) => fetch(input, init))
         const started = await startImport(fetcher, readState(storage).profile)
         // Con la sesión caducada, o en un personaje que no guarda sin Premium (el servidor no lo
@@ -128,22 +130,22 @@ async function sendAndClearProgress(
         if (started.status === 'session' || started.status === 'read-only') return true
         if (started.status === 'failed') return false
         // El estado se lee otra vez: otra pestaña pudo escribirlo mientras se esperaba al servidor.
-        if (writeState(storage, { ...readState(storage), importId: started.id })) {
-          signOutImport = started.id
-        } else unnoted = started.id
+        importId = started.id
+        noted = writeState(storage, { ...readState(storage), importId })
+        if (noted) signOutImport = importId
       }
       // Sin tocar lo marcado de la cola: «importar» apunta todo lo del navegador; el servidor
       // fusiona por la hora de cada entrada, así que reenviar lo que ya tiene no cambia nada.
       const everything = toEntries(readProgress(storage as Storage))
       // Sin la importación apuntada no va a la cola: otra pestaña lo enviaría fuera de ella.
-      if (unnoted || !enqueue(storage, everything)) unsaved = everything
+      if (!noted || !enqueue(storage, everything)) unsaved = everything
     }
   }
   const sync = deps.sync ?? activeSync() ?? createPageSync(storage)
 
   // Lo marcado sin sincronizador (sin red al cargar, sesión caducada), lo que no cupo en la cola y
   // lo que se marque mientras se envía también tienen que salir antes de borrar.
-  const { result, all, text } = await sendAll(storage, sync, unsaved, unnoted)
+  const { result, all, text } = await sendAll(storage, sync, unsaved, importId)
   // Sin poder leer el progreso no se sabe si salió: se sale sin borrarlo.
   if (result === 'stopped' || text === undefined) return all ? clear(storage, sync) : true
   return result === 'ok' && all ? clear(storage, sync) : false

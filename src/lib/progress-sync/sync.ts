@@ -200,7 +200,7 @@ export function createSync(deps: SyncDeps): Sync {
   let unsaved: SyncEntry[] = []
   /** De qué personaje es: si este navegador pasa a otro, ya no se envía a su nombre. */
   let unsavedOf: string | undefined
-  /** La importación a la que va lo que no cupo, si tampoco cupo en el estado; hasta enviarlo todo. */
+  /** La importación a la que va lo que no cupo: solo mientras quede algo en `unsaved`. */
   let unnoted: string | undefined
   let unhook: (() => void) | undefined
 
@@ -258,11 +258,15 @@ export function createSync(deps: SyncDeps): Sync {
     clearTimer()
   }
 
+  const hold = (entries: SyncEntry[]) => {
+    unsaved = entries
+    if (entries.length === 0) unnoted = undefined
+  }
   /** Guarda aparte lo que no cupo en la cola, con lo que ya hubiera del mismo personaje. */
   const keep = (entries: SyncEntry[]) => {
     const { profile } = readState(storage)
-    if (unsavedOf !== profile) unnoted = undefined
-    unsaved = latest(unsavedOf === profile ? [...unsaved, ...entries] : entries)
+    if (unsavedOf !== profile) hold([])
+    hold(latest([...unsaved, ...entries]))
     unsavedOf = profile
   }
   /** Lo que falta por enviar: la cola con lo que no cupo; de una misma clave, lo más reciente. */
@@ -273,25 +277,38 @@ export function createSync(deps: SyncDeps): Sync {
     return latest([...queued, ...unsaved].sort((a, b) => a.at - b.at))
   }
   /**
+   * `enqueue`, con la importación a la que va lo que no cupo: lo uno sin lo otro lo enviaría fuera
+   * de ella, o metería en ella lo de otra pestaña. Tampoco pisa una distinta que esté a medias.
+   */
+  const enqueueAll = (entries: SyncEntry[]) => {
+    const state = readState(storage)
+    if (!unnoted || state.importId === unnoted) return enqueue(storage, entries)
+    if (state.importId || !writeState(storage, { ...state, importId: unnoted })) return false
+    if (enqueue(storage, entries)) return true
+    writeState(storage, state)
+    return false
+  }
+  /**
    * Apunta en la cola; lo que no cabe se queda aquí y entra, junto, cuando haya sitio. Va también
    * lo anterior que otra pestaña no pudo apuntar: subir `capturedAt` lo daría por enviado. Sin
    * personaje atado, no: otra pestaña cerró la sesión y lo que hay es del navegador, no de la cuenta.
    */
   const note = (entries: SyncEntry[]) => {
-    const until = Math.max(...entries.map((entry) => entry.at))
+    const waiting = pending()
+    const until = Math.max(...[...unsaved, ...entries].map((entry) => entry.at))
     const missed = readState(storage).profile ? notCaptured(storage, until) : []
-    const before = [...pending(), ...missed].sort((a, b) => a.at - b.at)
+    const before = [...waiting, ...missed].sort((a, b) => a.at - b.at)
     const all = [...before, ...entries]
-    if (!enqueue(storage, all)) {
+    if (!enqueueAll(all)) {
       unmarkCaptured(storage, entries)
       return keep(entries)
     }
     markCaptured(storage, [...unsaved, ...entries])
-    unsaved = []
+    hold([])
   }
   const settle = (sent: SyncEntry[]) => {
     dequeue(storage, sent)
-    unsaved = withoutSent(unsaved, sent)
+    hold(withoutSent(unsaved, sent))
   }
 
   /** Envía un trozo; si el servidor rechaza alguna entrada, parte el trozo hasta soltar la que falla. */
@@ -373,7 +390,7 @@ export function createSync(deps: SyncDeps): Sync {
     } = {},
   ): Promise<FlushResult> {
     keep(options.extra ?? [])
-    if (options.importId) unnoted = options.importId
+    if (options.importId && unsaved.length > 0) unnoted = options.importId
     if (stopped) return 'stopped'
     const turn = await withTurn(options.wait === true, async (): Promise<FlushResult> => {
       const wait = (readState(storage).retryAt ?? 0) - now()
@@ -388,7 +405,6 @@ export function createSync(deps: SyncDeps): Sync {
       }
       // Si este envío vació la cola, la importación ya subió todo: lo que se marque después no va
       // en ella. Con la cola ya vacía no hay nada suyo enviado todavía y se queda.
-      if (unsaved.length === 0) unnoted = undefined
       const state = readState(storage)
       if (state.importId && queued.length > 0 && readQueue(storage).length === 0) {
         const { importId: _done, ...rest } = state

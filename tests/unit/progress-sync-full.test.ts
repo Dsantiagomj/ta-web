@@ -171,6 +171,23 @@ describe('con el navegador lleno', () => {
       expect(readState(localStorage).capturedAt).toBe(200)
     })
 
+    it('y también si esa pestaña apunta algo antiguo junto a lo suyo que no cupo', async () => {
+      const full = new Set<string>()
+      const { storage, account } = await start(full)
+      const fullB = new Set<string>()
+      const b = await start(fullB, account)
+      account.net.down = true
+      full.add(QUEUE_KEY)
+      fullB.add(QUEUE_KEY)
+      mark(storage, '1', 200)
+      mark(b.storage, '2', 300)
+      expect(queued()).toEqual([])
+      fullB.clear()
+      // Una copia restaurada en B, con su hora antigua: `capturedAt` sube hasta el 300 de «2».
+      mark(b.storage, '3', 50)
+      expect(queued()).toEqual(['1', '2', '3'])
+    })
+
     it('si otra pestaña cierra sesión, sale antes de borrarla', async () => {
       const full = new Set<string>()
       const { storage, account } = await start(full)
@@ -388,6 +405,109 @@ describe('con el navegador lleno', () => {
       expect(await sync.flush({ extra: [{ kind: 'quest', key: '7', at: 900 }] })).toBe('ok')
       expect(bodies.map((body) => body.import)).toEqual(['imp-1', undefined])
       sync.stop()
+    })
+  })
+
+  describe('reintentar «Importarlo y salir»', () => {
+    /** Falla, sin sitio en `full`; cada intento empieza su importación. */
+    const failOnce = async (full = new Set([STATE_KEY])) => {
+      const storage = limited(full)
+      mark(storage, '1203', 100)
+      state({ leftOut: true, capturedAt: 100 })
+      const account = server()
+      const bodies: { import?: string; entries: SyncEntry[] }[] = []
+      const net = { down: true, imports: 0 }
+      const fetch: FetchLike = async (url, init) => {
+        if (url.endsWith('/imports')) {
+          return Response.json({ id: `imp-${(net.imports += 1)}`, profile: 'p' })
+        }
+        if (net.down) throw new TypeError('red')
+        if (init?.method === 'POST') bodies.push(JSON.parse(String(init.body)))
+        return account.fetch(url, init)
+      }
+      const sync = createSync({ storage, fetch, locks: null })
+      onTestFinished(() => sync.stop())
+      const again = () =>
+        beforeSignOut({ storage, sync, fetch, ask: async () => 'import' as const })
+      expect(await again()).toBe(false)
+      const sent = () => bodies.map((b) => [b.import, b.entries.map((e) => e.key).join()])
+      // Otra pestaña del mismo navegador, con sitio.
+      const other = limited(new Set())
+      const otherSync = createSync({ storage: other, fetch, locks: null })
+      onTestFinished(() => otherSync.stop())
+      return { full, storage, sync, net, bodies, again, sent, other, otherSync }
+    }
+
+    it('con sitio, si otra pestaña ya la envió, lo de después no va en ella', async () => {
+      const { storage, sync, net, sent, otherSync } = await failOnce(new Set())
+      sync.start()
+      await settle()
+      net.down = false
+      expect(await otherSync.flush({ wait: true })).toBe('ok')
+      mark(storage, '7', 900)
+      expect(await sync.flush({ wait: true })).toBe('ok')
+      expect(sent()).toEqual([
+        ['imp-1', '1203'],
+        [undefined, '7'],
+      ])
+    })
+
+    it.each([
+      ['ni en la cola ni en el estado', [STATE_KEY, QUEUE_KEY]],
+      ['solo en la cola', [QUEUE_KEY]],
+    ])('sin sitio %s, lo importado va en ella aunque otra pestaña envíe antes', async (_, keys) => {
+      const { full, storage, sync, net, sent, other, otherSync } = await failOnce(new Set(keys))
+      sync.start()
+      await settle()
+      full.delete(STATE_KEY)
+      mark(storage, '7', 900)
+      // Lo que no llegó a la cola no deja su importación apuntada para lo de las demás.
+      if (keys.length === 2) expect(readState(localStorage).importId).toBeUndefined()
+      net.down = false
+      otherSync.start()
+      await settle()
+      mark(other, '8', 950)
+      expect(await otherSync.flush({ wait: true })).toBe('ok')
+      expect(await sync.flush({ wait: true })).toBe('ok')
+      const imported = sent().filter(([, keysSent]) => keysSent!.includes('1203'))
+      expect(imported.length).toBeGreaterThan(0)
+      expect(imported.at(-1)![0]).toBe('imp-1')
+    })
+
+    it('no pisa la importación que otra pestaña tiene a medias', async () => {
+      const { full, storage, sync } = await failOnce()
+      sync.start()
+      await settle()
+      full.clear()
+      state({ leftOut: true, capturedAt: 100, importId: 'otra' })
+      mark(storage, '7', 900)
+      expect(readState(localStorage).importId).toBe('otra')
+    })
+
+    it('lo que se marca después no lleva a la cola lo importado sin su importación', async () => {
+      const { storage, sync } = await failOnce()
+      sync.start()
+      await settle()
+      mark(storage, '7', 900)
+      expect(queued()).toEqual([])
+    })
+
+    it('con sitio otra vez, la cola y la importación quedan apuntadas juntas', async () => {
+      const { full, storage, sync } = await failOnce()
+      sync.start()
+      await settle()
+      full.clear()
+      mark(storage, '7', 900)
+      expect(queued()).toEqual(['1203', '7'])
+      expect(readState(localStorage).importId).toBe('imp-1')
+    })
+
+    it('va en la importación del último intento, no en la del que falló', async () => {
+      const { full, net, bodies, again } = await failOnce()
+      full.clear()
+      net.down = false
+      expect(await again()).toBe(true)
+      expect(bodies.map((body) => body.import)).toEqual(['imp-2'])
     })
   })
 
