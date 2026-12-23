@@ -31,9 +31,8 @@ import {
 import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
 import {
   onProgressWrite,
+  openProgress,
   PROGRESS_KEY,
-  readProgress,
-  writeProgress,
   type Progress,
 } from '@/lib/checklists/progress/store'
 import { beforeDungeons, splitBefore } from '@/lib/planner/client/before'
@@ -181,7 +180,8 @@ export function startPlanner(
   const known = data.dofus.map((dofus) => dofus.slug)
   const dofusBySlug = new Map(data.dofus.map((dofus) => [dofus.slug, dofus]))
 
-  let progress: Progress = readProgress(storage)
+  const stored = openProgress(storage)
+  let progress: Progress = stored.initial
   let readOnly = activeReadOnly(storage)
   let characterId = activeCharacter(readCharacters(storage))?.id ?? null
   let state: PlannerState = emptyState()
@@ -1060,10 +1060,10 @@ export function startPlanner(
   /** Guarda el progreso con la misión marcada o no; «same» si ya estaba así, false si no se pudo. */
   const mark = (id: number, on: boolean) => {
     // Otra pestaña pudo guardar sin que esta lo sepa: se parte de lo guardado, no de lo pintado.
-    progress = readProgress(storage)
+    progress = stored.changed() ?? progress
     const next = markQuest(progress, id, on, Date.now())
     if (next === progress) return 'same'
-    if (!writeProgress(storage, next)) {
+    if (!stored.write(next)) {
       say(qd.unsaved)
       return false
     }
@@ -1359,7 +1359,7 @@ export function startPlanner(
   /** Si el personaje cambió, otra lista de elegidos; en todo caso, el progreso de ahora. */
   const reread = () => {
     switcher?.refresh()
-    progress = readProgress(storage)
+    progress = stored.changed() ?? progress
     readOnly = activeReadOnly(storage)
     const next = activeCharacter(readCharacters(storage))?.id ?? null
     if (next !== characterId) {

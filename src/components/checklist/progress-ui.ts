@@ -25,8 +25,6 @@ import {
   PREREQUISITE_PART,
   openProgress,
   PROGRESS_KEY,
-  readProgress,
-  writeProgress,
   type Progress,
 } from '@/lib/checklists/progress/store'
 import { CHARACTER_KEY, activeReadOnly } from '@/lib/checklists/progress/character'
@@ -82,7 +80,7 @@ const $$ = <T extends Element = HTMLElement>(selector: string, root: ParentNode 
 export function startProgress(data: ChecklistIslandData, { pick, refilter }: Options): ProgressUi {
   const m = checklistModel(data)
   const stored = openProgress(progressStorage)
-  let progress: Progress = settled(readProgress(progressStorage))
+  let progress: Progress = settled(stored.initial)
   /** El progreso que hay pintado. */
   let painted = progress
   let filter: Filter = 'all'
@@ -394,7 +392,10 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       reload()
       return progress
     },
-    save: (restored) => save(markFinishedSteps(restored, m, Date.now())),
+    save: (restored) => {
+      catchUp()
+      save(markFinishedSteps(restored, m, Date.now()))
+    },
     toast,
   })
 
@@ -689,14 +690,16 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       return
     import('@/lib/checklists/progress/legacy')
       .then(({ migrateLegacy }) => {
-        const current = readProgress(progressStorage)
-        const next = migrateLegacy(current, {
+        catchUp()
+        const next = migrateLegacy(progress, {
           keys,
           read: (key) => safeStorage.getItem(key),
           data,
           now: Date.now(),
         })
-        if (next !== current && writeProgress(progressStorage, next)) reload()
+        if (next === progress || !stored.write(next)) return
+        progress = settled(next)
+        reload()
       })
       .catch((error: unknown) => console.error(error))
   }

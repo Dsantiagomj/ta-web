@@ -22,12 +22,7 @@ import {
   soulsDone,
   soulsPct,
 } from '@/lib/checklists/progress/souls'
-import {
-  openProgress,
-  PROGRESS_KEY,
-  readProgress,
-  type Progress,
-} from '@/lib/checklists/progress/store'
+import { openProgress, PROGRESS_KEY, type Progress } from '@/lib/checklists/progress/store'
 import type { SoulsIslandData } from '@/lib/checklists/souls'
 import {
   neighbours,
@@ -109,7 +104,7 @@ function readView(by: SoulsBy): View | null {
 /** Empieza el progreso de la página; devuelve con qué pararlo. */
 export function startSouls(data: SoulsIslandData): () => void {
   const stored = openProgress(progressStorage)
-  let progress: Progress = readProgress(progressStorage)
+  let progress: Progress = stored.initial
   /** El progreso que hay pintado. */
   let painted = progress
   const win = document.querySelector<HTMLElement>('.sl-win')
@@ -192,7 +187,10 @@ export function startSouls(data: SoulsIslandData): () => void {
       if (progress !== painted) render()
       return progress
     },
-    save,
+    save: (restored) => {
+      catchUp()
+      save(restored)
+    },
     toast,
   })
 
@@ -739,7 +737,8 @@ export function startSouls(data: SoulsIslandData): () => void {
       legacyHeld((key) => safeStorage.getItem(key))
     )
       return
-    const next = migrateSouls(readProgress(progressStorage), {
+    catchUp()
+    const next = migrateSouls(progress, {
       keys,
       read: (key) => safeStorage.getItem(key),
       now: Date.now(),
