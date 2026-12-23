@@ -32,6 +32,7 @@ export const isReportReason = (value: unknown): value is ReportReason =>
 /** Las claves de `member_rate_limit` de los comentarios de un miembro (se borran con él). */
 export const commentRateKeys = (memberId: string) => [
   `comments:${memberId}`,
+  `comment-edits:${memberId}`,
   `comment-reports:${memberId}`,
 ]
 
