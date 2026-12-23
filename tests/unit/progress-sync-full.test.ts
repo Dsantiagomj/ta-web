@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import {
   emptyProgress,
@@ -12,7 +12,7 @@ import { GUEST_KEY, restoreGuest } from '@/lib/progress-sync/guest'
 import { beginImport } from '@/lib/progress-sync/import'
 import { QUEUE_KEY, readQueue, readState, STATE_KEY } from '@/lib/progress-sync/queue'
 import { beforeSignOut } from '@/lib/progress-sync/signout'
-import { captureUnsent, createSync, type Sync } from '@/lib/progress-sync/sync'
+import { captureUnsent, createSync, sendAll, type Sync } from '@/lib/progress-sync/sync'
 import type { FetchLike } from '@/lib/progress-sync/transport'
 
 vi.mock('@/lib/offline/start', () => ({ forgetThisDevice: vi.fn(async () => {}) }))
@@ -72,6 +72,7 @@ describe('con el navegador lleno', () => {
     const storage = limited(full)
     const sync = createSync({ storage, fetch: account.fetch, locks: null })
     sync.start()
+    onTestFinished(() => sync.stop())
     await settle()
     return { storage, sync, account }
   }
@@ -137,6 +138,82 @@ describe('con el navegador lleno', () => {
       ['2', 400],
     ])
     sync.stop()
+  })
+
+  describe('lo que no cupo solo lo sabe la pestaña que lo marcó', () => {
+    /** La pestaña A marca «1» sin sitio en la cola y se cierra sin poder enviarlo. */
+    const leaveUnsent = async (at: number, before = {}) => {
+      state(before)
+      const { storage, sync, account } = await start(new Set([QUEUE_KEY]))
+      account.net.down = true
+      mark(storage, '1', at)
+      expect(queued()).toEqual([])
+      sync.stop()
+      account.net.down = false
+      return account
+    }
+    const other = async (account: ReturnType<typeof server>) => {
+      const storage = limited(new Set())
+      const sync = createSync({ storage, fetch: account.fetch, locks: null })
+      return { storage, sync }
+    }
+
+    it('la marca siguiente de otra pestaña la apunta también', async () => {
+      const full = new Set<string>()
+      const { storage, account } = await start(full)
+      const b = await start(new Set(), account)
+      account.net.down = true
+      full.add(QUEUE_KEY)
+      // Cada pestaña solo oye lo suyo: aquí, su propio almacén.
+      mark(storage, '1', 100)
+      mark(b.storage, '2', 200)
+      expect(queued()).toEqual(['1', '2'])
+      expect(readState(localStorage).capturedAt).toBe(200)
+    })
+
+    it('si otra pestaña cierra sesión, sale antes de borrarla', async () => {
+      const full = new Set<string>()
+      const { storage, account } = await start(full)
+      const b = await start(new Set(), account)
+      full.add(QUEUE_KEY)
+      mark(storage, '1', 100)
+      mark(b.storage, '2', 200)
+      expect(await beforeSignOut({ storage: b.storage, sync: b.sync, fetch: account.fetch })).toBe(
+        true,
+      )
+      expect(account.keys()).toEqual(['1', '2'])
+    })
+
+    it('una copia restaurada, con horas antiguas, se envía al volver a cargar', async () => {
+      const account = await leaveUnsent(500, { capturedAt: 1000 })
+      const { storage, sync } = await other(account)
+      expect(await beforeSignOut({ storage, sync, fetch: account.fetch })).toBe(true)
+      expect(account.keys()).toEqual(['1'])
+    })
+
+    it('si otra pestaña cambia de personaje, antes se envía al que se deja', async () => {
+      const full = new Set<string>()
+      const { storage, account } = await start(full)
+      const b = await start(new Set(), account)
+      full.add(QUEUE_KEY)
+      mark(storage, '1', 100)
+      mark(b.storage, '2', 200)
+      const sent = await sendAll(b.storage, b.sync, b.sync.unsaved)
+      expect(sent.all).toBe(true)
+      expect(account.keys()).toEqual(['1', '2'])
+    })
+
+    it('lo que se dejó fuera de la cuenta no se sube por eso', async () => {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(done('99', 800)))
+      const account = await leaveUnsent(500, { capturedAt: 1000, leftOut: true })
+      expect(readState(localStorage).capturedAt).toBe(1000)
+      const { storage, sync } = await other(account)
+      sync.start()
+      await settle()
+      expect(account.keys()).toEqual([])
+      expect(storage.getItem(STATE_KEY)).toContain('leftOut')
+      sync.stop()
+    })
   })
 
   it('lo de una cuenta no pasa a la siguiente que entra en este navegador', async () => {
