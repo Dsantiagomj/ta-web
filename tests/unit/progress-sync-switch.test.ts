@@ -231,6 +231,36 @@ describe('cambiar de personaje', () => {
     expect(Object.keys(readProgress(storage).quests)).toEqual(['77'])
   })
 
+  it('lo de Lin que no cupo no se envía a nombre de Kiwi si otra ventana ya cambió', async () => {
+    await linWithUnsent()
+    let full = true
+    const setItem = window.localStorage.setItem.bind(window.localStorage)
+    const spy = vi
+      .spyOn(window.localStorage, 'setItem')
+      .mockImplementation((key: string, value: string) => {
+        if (full && key === QUEUE_KEY) throw new DOMException('lleno', 'QuotaExceededError')
+        setItem(key, value)
+      })
+    onTestFinished(() => spy.mockRestore())
+    const now = readProgress(window.localStorage)
+    now.quests['3'] = { o: 'done', at: 400 }
+    writeProgress(window.localStorage, now)
+    expect(activeSync()?.unsaved.map((entry) => entry.key)).toEqual(['3'])
+    // La otra ventana dejó el navegador en Kiwi, con lo suyo; esta aún no hizo nada desde entonces.
+    full = false
+    const kiwi = emptyProgress()
+    kiwi.quests['77'] = { o: 'done', at: 300 }
+    window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(kiwi))
+    window.localStorage.setItem(
+      STATE_KEY,
+      JSON.stringify({ v: 1, profile: 'kiwi', capturedAt: 300 }),
+    )
+    window.localStorage.removeItem(QUEUE_KEY)
+
+    expect(await switchCharacter('lin')).toBe('ok')
+    expect(calls.filter((call) => call.method === 'POST')).toEqual([])
+  })
+
   it('una marca hecha mientras se trae a Kiwi no se pierde: se queda en Lin', async () => {
     await linWithUnsent()
     const fetch = vi.mocked(

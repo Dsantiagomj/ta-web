@@ -126,7 +126,8 @@ async function sendAndClearProgress(
         if (started.status === 'session' || started.status === 'read-only') return true
         if (started.status === 'failed') return false
         // El estado se lee otra vez: otra pestaña pudo escribirlo mientras se esperaba al servidor.
-        writeState(storage, { ...readState(storage), importId: started.id })
+        // Sin sitio para apuntarla, lo enviado iría fuera de ella y no se podría deshacer.
+        if (!writeState(storage, { ...readState(storage), importId: started.id })) return false
         signOutImport = started.id
       }
       // Sin tocar lo marcado de la cola: «importar» apunta todo lo del navegador; el servidor
