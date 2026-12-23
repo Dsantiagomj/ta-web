@@ -1,6 +1,5 @@
 import { achievementStrings } from '../lib/achievements/strings'
 import { validatePaths } from '../lib/achievements/paths'
-import type { CollectionConfig } from 'payload'
 
 import { fillAchievementPage } from './achievement-autofill'
 import {
@@ -11,25 +10,16 @@ import {
   stateField,
 } from './achievement-fields'
 import { refuseReferencedDelete } from './delete-guard'
-import {
-  clearOnDuplicate,
-  importMarkerAccess,
-  isAdmin,
-  isPanelUser,
-  lockedOnceSet,
-  readPublishedOrAll,
-} from './editorial-access'
+import { isAdmin, lockedOnceSet } from './editorial-access'
 import { proseEditor } from './prose-editor'
+import { importSnapshotField, publishedCollection } from './published-collection'
 import { achievementPagesRevalidation } from './revalidate-guides'
-import { rejectSharedSlug } from './root-slug'
-import { applySlugMove, trackSlugMove } from './slug-redirects'
 import { rowLabel } from './row-label'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
 import { panelStrings } from '../lib/admin/strings'
 import { itemPickerComponents } from '../lib/admin/item-picker'
-import { pagePreview, withPublishStatus } from '../lib/admin/live-preview'
+import { pagePreview } from '../lib/admin/live-preview'
 import { pageBackgroundField } from './zone-background-field'
-import { contentDateField, trackContentDate } from './content-date'
 
 const note = (field: string) => dofusDbNote('achievement', field)
 
@@ -37,40 +27,23 @@ const note = (field: string) => dofusDbNote('achievement', field)
 // lo tiene) y copia lo que la página enseña. Lo vacío se rellena con DofusDB al crearla o al
 // cambiar de logro, y con el botón «Rellenar desde DofusDB»; lo escrito no se toca nunca,
 // tampoco al refrescar los datos del juego (como las guías con su misión).
-export const AchievementPages: CollectionConfig = {
+export const AchievementPages = publishedCollection({
   slug: 'achievement-pages',
   labels: { singular: 'Logro', plural: 'Logros' },
   admin: {
     useAsTitle: 'name',
-    group: panelStrings.groups.content,
-    hideAPIURL: true,
     defaultColumns: ['name', 'group', 'guideCoverage', 'state', '_status', 'updatedAt'],
     listSearchableFields: ['name', 'slug'],
     // La página pública en el panel, borrador incluido, como las guías.
     ...pagePreview,
   },
-  access: {
-    read: readPublishedOrAll,
-    create: isPanelUser,
-    update: isPanelUser,
-    // Salen de DofusDB (pnpm data:quests): solo un administrador borra (backlog A-15).
-    delete: isAdmin,
-  },
-  versions: { drafts: true, maxPerDoc: 50 },
-  hooks: {
-    beforeValidate: [fillAchievementPage, rejectSharedSlug('achievement-pages')],
-    // Borradores incluidos: es barato y cubre despublicar.
-    beforeChange: [
-      trackSlugMove('achievement-pages'),
-      trackContentDate('achievement-pages'),
-      achievementPagesRevalidation.beforeChange,
-    ],
-    afterChange: [achievementPagesRevalidation.afterChange, applySlugMove('achievement-pages')],
-    // No se borra una página de logro que sale en una guía de Dofus (A-17).
-    beforeDelete: [refuseReferencedDelete('achievement-pages')],
-    afterDelete: [achievementPagesRevalidation.afterDelete],
-  },
-  fields: withPublishStatus([
+  // Salen de DofusDB (pnpm data:quests): solo un administrador borra (backlog A-15).
+  canDelete: isAdmin,
+  beforeSlugCheck: [fillAchievementPage],
+  revalidation: achievementPagesRevalidation,
+  // No se borra una página de logro que sale en una guía de Dofus (A-17).
+  beforeDelete: [refuseReferencedDelete('achievement-pages')],
+  fields: [
     {
       name: 'achievement',
       label: 'Logro de DofusDB',
@@ -283,16 +256,8 @@ export const AchievementPages: CollectionConfig = {
         },
       ],
     },
-    {
-      // Lo último que escribió la importación de la prosa de Torre en la entrada y el cierre:
-      // al repetirla, un campo que ya no coincide lo cambió Torre y no se toca
-      // (scripts/import/achievements/load-prose.ts). La copia es del editor que la hace.
-      name: 'importSnapshot',
-      type: 'json',
-      access: importMarkerAccess,
-      hooks: { beforeDuplicate: [clearOnDuplicate] },
-      admin: { hidden: true },
-    },
+    // La de la prosa de Torre en la entrada y el cierre (scripts/import/achievements/load-prose.ts).
+    importSnapshotField(),
     {
       // Columna «Misiones con guía» de la lista (S6): no guarda nada ni sale en el formulario.
       name: 'guideCoverage',
@@ -302,7 +267,5 @@ export const AchievementPages: CollectionConfig = {
         components: { Cell: '/components/admin/list-cells/ListCells#GuideCoverageCell' },
       },
     },
-    // «Actualizado el»: cuándo publicó Torre un cambio del contenido (D-03).
-    contentDateField,
-  ]),
-}
+  ],
+})
