@@ -54,6 +54,7 @@ afterAll(async () => {
 })
 
 beforeEach(() => {
+  vi.mocked(captureException).mockClear()
   mail = recordEmails()
   network = fakeNetwork()
 })
@@ -314,7 +315,7 @@ describe('el cupo de un registro que no crea la cuenta (SA-09)', () => {
     )
     await db.execute(
       sql.raw(
-        `create trigger ${name} before ${event} on ${table} for each row execute function ${name}()`,
+        `create or replace trigger ${name} before ${event} on ${table} for each row execute function ${name}()`,
       ),
     )
     return () => db.execute(sql.raw(`drop function ${name}() cascade`))

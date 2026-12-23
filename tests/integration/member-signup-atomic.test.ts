@@ -69,7 +69,7 @@ async function failAccounts() {
       end $$`),
   )
   await db.execute(
-    sql.raw(`create trigger falla_cuenta before insert on member_account
+    sql.raw(`create or replace trigger falla_cuenta before insert on member_account
       for each row execute function falla_cuenta()`),
   )
   return () => db.execute(sql.raw('drop function falla_cuenta() cascade'))

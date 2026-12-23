@@ -70,12 +70,11 @@ test('el menú va por tareas y Ctrl K busca una guía y la abre con Enter', asyn
     'false',
   )
 
-  // El atajo escucha desde que el menú hidrata: hasta entonces se vuelve a pulsar.
+  // El atajo escucha desde que el menú hidrata.
+  await expect(nav.locator('.ta-find[data-ready]')).toBeVisible()
+  await page.keyboard.press('ControlOrMeta+k')
   const dialog = page.getByRole('dialog', { name: 'Buscar en el panel' })
-  await expect(async () => {
-    await page.keyboard.press('ControlOrMeta+k')
-    await expect(dialog).toBeVisible({ timeout: 1_000 })
-  }).toPass()
+  await expect(dialog).toBeVisible()
   await dialog.getByRole('combobox').fill('SEIS pies')
   await expect(dialog.getByRole('option', { name: /Seis pies bajo tierra/ })).toBeVisible()
   await page.keyboard.press('Enter')
