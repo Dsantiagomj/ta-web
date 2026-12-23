@@ -240,22 +240,37 @@ describe('textos legales con el release', () => {
     [
       'una celda de una tabla',
       { [PRIVACY]: (source) => source.replace('Identificarte y escribirte', 'Identificarte') },
-      'Si creas una cuenta',
+      'la tabla de «Si creas una cuenta» no es la que se publicó',
     ],
     [
       'la fecha',
       { [COOKIES]: (source) => source.replace(OLD_DATE, '20 de diciembre de 2026') },
-      'Última actualización',
+      'ya es nueva la línea «Última actualización»',
     ],
     [
       'el párrafo',
       { [COOKIES]: (source) => source.replace('Estos datos se guardan', 'Esto se guarda') },
-      'Almacenamiento del navegador',
+      'en «Almacenamiento del navegador» no está el párrafo que se publicó',
     ],
     [
       'el encabezado de un apartado',
       { [PRIVACY]: (source) => source.replace('4. Quién recibe', '4. Quiénes reciben') },
-      '4. Quién recibe tus datos',
+      'no está el apartado «4. Quién recibe tus datos»',
+    ],
+    [
+      'la línea de la fecha',
+      { [COOKIES]: (source) => source.replace('Última actualización', 'Actualizada') },
+      'no está la línea «Última actualización»',
+    ],
+    [
+      'el formato de la fecha',
+      { [COOKIES]: (source) => source.replace(OLD_DATE, '14/12/2026') },
+      'la línea «Última actualización» no es la que se publicó',
+    ],
+    [
+      'un apartado, con dos tablas',
+      { [COOKIES]: (source) => source.replace(/<table>[\s\S]*?<\/table>/, '$&$&') },
+      'hay 2 tablas en «Cookies técnicas y de preferencias» y se esperaba una',
     ],
   ])('si Torre cambió %s, no toca ninguna de las dos y lo avisa', async (_, edits, place) => {
     const { privacy, cookies } = await createBoth(edits)
@@ -265,6 +280,26 @@ describe('textos legales con el release', () => {
 
     expect(await everything(privacy.id, cookies.id)).toBe(before)
     expect(warned()).toContain(place)
+  })
+
+  // Dev guarda la versión de noviembre: sin tablas y con otros apartados.
+  it('con una versión anterior de la página, dice qué falta y de cuándo es', async () => {
+    const older: Edit = (source) =>
+      source
+        .replace(OLD_DATE, '18 de noviembre de 2026')
+        .replace(/<table>[\s\S]*?<\/table>/g, '')
+        .replace('>Almacenamiento del navegador</h', '>Almacenamiento local</h')
+    const { privacy, cookies } = await createBoth({ [COOKIES]: older })
+    const before = await everything(privacy.id, cookies.id)
+
+    await run()
+
+    expect(await everything(privacy.id, cookies.id)).toBe(before)
+    expect(logger.warn.mock.calls[0]).toEqual([
+      'Textos legales: politica-de-cookies: no está el apartado «Almacenamiento del navegador»; ' +
+        'no hay ninguna tabla en «Cookies técnicas y de preferencias»; ' +
+        'su fecha es «18 de noviembre de 2026»',
+    ])
   })
 
   it('si Torre cambió otra parte, conserva su cambio', async () => {
