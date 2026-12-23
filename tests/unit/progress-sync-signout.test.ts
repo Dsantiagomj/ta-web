@@ -472,6 +472,14 @@ describe('los rastros de la cuenta', () => {
     expect(left(storage)).toEqual([...Object.keys(device), 'ta-web:planner:otro'].sort())
   })
 
+  // Si se cierra la pestaña o algo no contesta, lo de la cuenta borrada no puede quedarse.
+  it('lo que ya se sabe que es de la cuenta se borra sin esperar a las guías ni a la sesión', async () => {
+    const waiting = clearLocalProgress({ storage })
+    // Aquí aún no contestó nadie: es lo que quedaría si la pestaña se cerrara ahora.
+    expect(left(storage).filter((key) => key.startsWith('ta-web:planner'))).toEqual([])
+    await waiting
+  })
+
   it('lo que el planificador guardó sin personaje no es de ninguna cuenta: se queda', async () => {
     storage.removeItem(CHARACTER_KEY)
     storage.setItem('ta-web:planner', '{"picks":["ocre"]}')
