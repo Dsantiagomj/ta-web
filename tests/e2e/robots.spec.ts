@@ -11,6 +11,8 @@ test('robots.txt permite indexar la web y deja fuera el panel', async ({ request
   expect(everyone).toMatch(/^Allow: \/$/m)
   expect(everyone).toMatch(/^Disallow: \/admin$/m)
   expect(everyone).not.toMatch(/^Disallow: \/$/m)
+  // SA-21: /entrar y /cuenta se rastrean para que el buscador lea su noindex.
+  expect(everyone).not.toMatch(/^Disallow: \/(entrar|cuenta)/m)
 
   expect(blocked).toMatch(/^User-Agent: AhrefsBot$/m)
   expect(blocked).toMatch(/^User-Agent: Amazonbot$/m)

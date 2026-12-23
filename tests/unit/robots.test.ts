@@ -16,18 +16,20 @@ describe('robotsFor', () => {
     })
   })
 
-  it('en producción permite indexar la web pero no el panel ni las pantallas de miembros (/entrar y /cuenta), cierra el paso a los rastreadores bloqueados y apunta al sitemap', () => {
+  // SA-21: /entrar y /cuenta no se cierran. Un rastreador que no puede entrar nunca lee su
+  // noindex, y la dirección sola puede acabar en los resultados.
+  it('en producción permite rastrear la web salvo el panel, cierra el paso a los rastreadores bloqueados y apunta al sitemap', () => {
     expect(
       robotsFor({
         RAILWAY_ENVIRONMENT_NAME: 'production',
         NEXT_PUBLIC_SITE_URL: 'https://www.torrentearcano.com/',
       }),
     ).toEqual({
-      rules: [{ userAgent: '*', allow: '/', disallow: ['/admin', '/entrar', '/cuenta'] }, BLOCKED],
+      rules: [{ userAgent: '*', allow: '/', disallow: '/admin' }, BLOCKED],
       sitemap: 'https://www.torrentearcano.com/sitemap.xml',
     })
     expect(robotsFor({ NODE_ENV: 'test' })).toEqual({
-      rules: [{ userAgent: '*', allow: '/', disallow: ['/admin', '/entrar', '/cuenta'] }, BLOCKED],
+      rules: [{ userAgent: '*', allow: '/', disallow: '/admin' }, BLOCKED],
       sitemap: 'http://localhost:3000/sitemap.xml',
     })
   })

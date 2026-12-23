@@ -31,15 +31,15 @@ export function isBlockedCrawler(userAgent: string | null): boolean {
   return Boolean(userAgent) && BLOCKED_PATTERN.test(userAgent as string)
 }
 
-// robots.txt según el entorno: dev no se rastrea nunca; producción se indexa, salvo el
-// panel de Payload, las pantallas de miembros (/entrar y /cuenta) y los rastreadores
-// bloqueados, y anuncia /sitemap.xml con el origen
-// público del sitio.
+// robots.txt según el entorno: dev no se rastrea nunca; producción se rastrea, salvo el panel de
+// Payload y los rastreadores bloqueados, y anuncia /sitemap.xml con el origen público del sitio.
+// Las pantallas de miembros (/entrar, /cuenta, /guardadas, /grupo, /planificador) no van aquí:
+// llevan noindex, y un buscador que no puede entrar nunca lo lee y puede indexar la dirección sola.
 export function robotsFor(env: Env): MetadataRoute.Robots {
   if (isDevEnvironment(env)) return { rules: { userAgent: '*', disallow: '/' } }
   return {
     rules: [
-      { userAgent: '*', allow: '/', disallow: ['/admin', '/entrar', '/cuenta'] },
+      { userAgent: '*', allow: '/', disallow: '/admin' },
       { userAgent: BLOCKED_CRAWLERS, disallow: '/' },
     ],
     sitemap: `${siteUrl(env)}/sitemap.xml`,
