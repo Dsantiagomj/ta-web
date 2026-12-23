@@ -175,7 +175,9 @@ test.describe('el uso normal del sitio no deja violaciones', () => {
     const player = page.locator('iframe.video__player')
     await expect(player).toBeAttached()
     await expect(player).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\//)
-    await page.waitForLoadState('networkidle')
+    // El contenido del marco solo aparece si la política lo permite. No se espera a
+    // `networkidle`: con el marco recién puesto, a veces no llegaba nunca.
+    await expect(page.frameLocator('iframe.video__player').getByText('reproductor')).toBeVisible()
     expect(violations).toEqual([])
   })
 })
