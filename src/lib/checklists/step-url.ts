@@ -4,6 +4,9 @@
 /** El parámetro con el que la vista previa pide el borrador (lo valida la sesión del panel). */
 export const PREVIEW_PARAM = 'vista-previa'
 
+const versionQuery = (stamp: string, preview: boolean) =>
+  `?v=${stamp}${preview ? `&${PREVIEW_PARAM}=1` : ''}`
+
 /**
  * El trozo de HTML de un paso, que la isla pide al abrirlo. Va por el ID del paso, que no cambia
  * al reordenar la lista, y con `stamp`, la versión del contenido que pintó la página: una copia
@@ -19,8 +22,18 @@ export const checklistStepUrl = ({
   stepId: string
   stamp: string
   preview?: boolean
-}) =>
-  `/api/pasos/${slug}/${encodeURIComponent(stepId)}?v=${stamp}${preview ? `&${PREVIEW_PARAM}=1` : ''}`
+}) => `/api/pasos/${slug}/${encodeURIComponent(stepId)}${versionQuery(stamp, preview)}`
+
+/** El trozo de HTML de Objetos, que la isla pide al abrir su pestaña; con el mismo `stamp`. */
+export const checklistTotalsUrl = ({
+  slug,
+  stamp,
+  preview = false,
+}: {
+  slug: string
+  stamp: string
+  preview?: boolean
+}) => `/api/objetos/${slug}${versionQuery(stamp, preview)}`
 
 /**
  * El evento con el que otra isla (la ventana «Encima del juego») pide un paso sin abrirlo:
@@ -30,6 +43,9 @@ export const STEP_REQUEST = 'ta:checklist-step'
 
 /** La página de un paso, a la que lleva la lista sin JavaScript. */
 export const stepPagePath = (slug: string, n: number) => `/${slug}/paso/${n}`
+
+/** La página de Objetos, a la que lleva su parte sin JavaScript. */
+export const totalsPagePath = (slug: string) => `/${slug}/objetos`
 
 /** El número de un paso tal como lo escribe stepPagePath, o null. */
 export const stepNumber = (value: string): number | null =>

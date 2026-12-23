@@ -303,6 +303,21 @@ test.describe('página de una checklist', () => {
     await expect(pico).toBeHidden()
   })
 
+  test('Objetos: un nombre largo no va una palabra por línea', async ({ page }) => {
+    for (const width of [390, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(url)
+      await page.getByRole('tab', { name: /Objetos/ }).click()
+      const name = page.locator('#ck-p-obj .ck-slot__n').first()
+      await expect(name).toBeVisible()
+      await name.evaluate((text) => {
+        text.textContent = 'Hongos micosianos congelados'
+      })
+      const defects = await lintLayout(page, '#ck-p-obj')
+      expect(defects, `${width}px:\n${formatDefects(defects)}`).toEqual([])
+    }
+  })
+
   test('Objetos: el buscador deja los objetos que tienen lo escrito en su nombre', async ({
     page,
   }) => {
@@ -487,14 +502,18 @@ test.describe('página de una checklist', () => {
     const page = await context.newPage()
     await page.goto(url)
     await expect(step(page, 1)).toBeVisible()
-    await expect(page.locator('.ck-hold')).toBeHidden()
+    await expect(page.locator('[data-ck-placeholder]')).toBeHidden()
     const rows = page.getByRole('list', { name: 'Pasos' })
     await expect(rows.getByRole('link', { name: /^2/ })).toHaveAttribute('href', `${url}/paso/2`)
     await expect(page.locator('#ck-p-pre')).toBeVisible()
     await expect(page.locator('#ck-p-obj')).toBeVisible()
-    // Ni el del Diario ni el de Objetos
-    await expect(page.locator('.ck-find')).toHaveCount(2)
-    for (const search of await page.locator('.ck-find').all()) await expect(search).toBeHidden()
+    await expect(page.locator('#ck-p-obj').getByRole('link')).toHaveAttribute(
+      'href',
+      `${url}/objetos`,
+    )
+    await expect(page.locator('.ck-hold--totals')).toBeHidden()
+    await expect(page.locator('.ck-find')).toHaveCount(1)
+    await expect(page.locator('.ck-find')).toBeHidden()
     await context.close()
   })
 
@@ -507,6 +526,7 @@ test.describe('página de una checklist', () => {
       await settled(page)
       expect(await axe(page)).toEqual([])
       await page.getByRole('tab', { name: /Objetos/ }).click()
+      await expect(page.locator('#ck-p-obj .ck-slot').first()).toBeVisible()
       await settled(page)
       expect(await axe(page)).toEqual([])
     })

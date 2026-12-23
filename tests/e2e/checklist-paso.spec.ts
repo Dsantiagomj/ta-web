@@ -3,8 +3,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { seedChecklists } from './seed/checklists.ts'
 import { E2E_PANEL_USER_8 } from './seed/guides.ts'
 
-// Un paso suelto de una checklist: su página para quien navega sin JavaScript y el trozo de HTML
-// que pide la isla al abrirlo.
+// Un paso suelto de una checklist, y sus objetos: su página para quien navega sin JavaScript y el
+// trozo de HTML que pide la isla al abrirlos.
 
 const neb = seedChecklists.nebuloso
 const url = `/${neb.slug}/paso/2`
@@ -87,7 +87,7 @@ test('el trozo de un paso publicado es HTML que guarda la CDN; el de un borrador
 })
 
 test.describe('mientras llega un paso', () => {
-  const hold = (page: Page) => page.locator('.ck-hold')
+  const hold = (page: Page) => page.locator('[data-ck-placeholder]')
   const isStep = (request: { url(): string }) => request.url().includes('/api/pasos/')
 
   for (const viewport of [
@@ -155,5 +155,84 @@ test.describe('mientras llega un paso', () => {
     await page.locator('.ck-row a[data-pick="3"]').click()
     await expect(page.locator('article#paso-3')).toBeVisible()
     expect(asked).toEqual([])
+  })
+})
+
+test.describe('Objetos', () => {
+  const path = `/${neb.slug}/objetos`
+  const totals = (page: Page) => page.getByRole('tabpanel', { name: /Objetos/ })
+
+  test.describe('sin JavaScript', () => {
+    test.use({ javaScriptEnabled: false })
+
+    test('la checklist enlaza su página, con todos los objetos', async ({ page }) => {
+      await page.goto(`/${neb.slug}`)
+      await page.locator('#ck-p-obj').getByRole('link').click()
+      await expect(page).toHaveURL(new RegExp(`${path}$`))
+      await expect(page.getByRole('heading', { level: 1, name: neb.title })).toBeVisible()
+      await expect(page.locator('.ck-slot', { hasText: neb.labels.kama })).toBeVisible()
+      await expect(page.locator('.ck-find')).toBeHidden()
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+        'href',
+        new RegExp(`/${neb.slug}$`),
+      )
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    })
+  })
+
+  test('con JavaScript, su página lleva a la pestaña de la checklist', async ({ page }) => {
+    await page.goto(path)
+    await expect(page).toHaveURL(new RegExp(`/${neb.slug}#ck-p-obj$`))
+    await expect(totals(page).locator('.ck-slot').first()).toBeVisible()
+  })
+
+  test('llega al abrir su pestaña, una vez; mientras, su esqueleto y, si falla, «Reintentar»', async ({
+    page,
+  }) => {
+    const asked: string[] = []
+    let answer!: () => void
+    const answered = new Promise<void>((resolve) => (answer = resolve))
+    await page.route(/\/api\/objetos\//, async (route) => {
+      asked.push(route.request().url())
+      if (asked.length > 1) return route.continue()
+      await answered
+      return route.abort()
+    })
+    await page.goto(`/${neb.slug}`)
+    await expect(page.locator('article#paso-1')).toBeVisible()
+    expect(asked).toEqual([])
+
+    await page.getByRole('tab', { name: /Objetos/ }).click()
+    await expect(totals(page).locator('.ck-hold__bones')).toBeVisible()
+    await expect(totals(page).getByRole('status')).toHaveText('Cargando los objetos…')
+    answer()
+    await expect(totals(page).getByRole('alert')).toContainText('No se pudieron cargar los objetos')
+    await page.getByRole('button', { name: 'Reintentar' }).click()
+    await expect(totals(page).locator('.ck-slot').first()).toBeVisible()
+    await page.getByRole('tab', { name: 'Diario' }).click()
+    await page.getByRole('tab', { name: /Objetos/ }).click()
+    await expect(totals(page).locator('.ck-slot').first()).toBeVisible()
+    expect(asked).toHaveLength(2)
+  })
+
+  test('es HTML que guarda la CDN, salvo en la vista previa', async ({ request }) => {
+    const address = `/api/objetos/${neb.slug}`
+    const published = await request.get(address)
+    expect(published.status()).toBe(200)
+    expect(published.headers()['content-type']).toMatch(/^text\/html/)
+    expect(published.headers()['cache-control']).toMatch(/^public, .*s-maxage=/)
+    const preview = await request.get(`${address}?vista-previa=1`)
+    expect(preview.status()).toBe(200)
+    expect(preview.headers()['cache-control']).toBe('private, no-store')
+  })
+
+  test('de lo que no existe, un 404 que nadie guarda', async ({ page, request }) => {
+    for (const address of ['/api/objetos/no-existe', `/api/objetos/${neb.slug}-x?vista-previa=1`]) {
+      const response = await request.get(address)
+      expect(response.status(), address).toBe(404)
+      expect(response.headers()['cache-control'], address).toBe('private, no-store')
+    }
+    expect((await page.goto('/no-existe/objetos'))?.status()).toBe(404)
+    expect((await page.goto(`${path}/1`))?.status()).toBe(404)
   })
 })

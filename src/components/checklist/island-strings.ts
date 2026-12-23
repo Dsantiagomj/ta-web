@@ -8,5 +8,7 @@ export const checklistIslandStrings = {
   searchFound: (count: number) => plural(count, 'paso', 'pasos'),
   step: (n: number) => `Paso ${n}`,
   stepLoading: (n: number) => `Cargando el paso ${n}…`,
+  totalsLoading: 'Cargando los objetos…',
+  totalsFailed: 'No se pudieron cargar los objetos. Revisa tu conexión y reinténtalo.',
   stepFailed: (n: number) => `No se pudo cargar el paso ${n}. Revisa tu conexión y reinténtalo.`,
 }

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { checklistStepUrl, stepNumber, stepPagePath, wantsPreview } from '@/lib/checklists/step-url'
+import {
+  checklistStepUrl,
+  checklistTotalsUrl,
+  stepNumber,
+  stepPagePath,
+  totalsPagePath,
+  wantsPreview,
+} from '@/lib/checklists/step-url'
 import { checklistFragmentResponse } from '@/lib/checklists/step-response'
 
 // Las direcciones de un paso suelto: el trozo de HTML que pide la isla y la página que lee quien
@@ -19,6 +26,21 @@ describe('checklistStepUrl', () => {
     expect(wantsPreview(`http://x${url}`)).toBe(true)
     expect(wantsPreview('http://x/api/pasos/a/b?vista-previa=0')).toBe(false)
     expect(wantsPreview('http://x/api/pasos/a/b')).toBe(false)
+  })
+})
+
+describe('Objetos', () => {
+  it('su trozo lleva la misma versión que los pasos, y en la vista previa pide el borrador', () => {
+    expect(checklistTotalsUrl({ slug: 'nebuloso', stamp: 'f00' })).toBe(
+      '/api/objetos/nebuloso?v=f00',
+    )
+    expect(checklistTotalsUrl({ slug: 'nebuloso', stamp: 'f00', preview: true })).toBe(
+      '/api/objetos/nebuloso?v=f00&vista-previa=1',
+    )
+  })
+
+  it('sin JavaScript es una página: /<slug>/objetos', () => {
+    expect(totalsPagePath('nebuloso')).toBe('/nebuloso/objetos')
   })
 })
 

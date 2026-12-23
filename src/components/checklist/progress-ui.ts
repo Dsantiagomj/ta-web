@@ -152,6 +152,10 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     const item = data.items?.find(([other]) => other === key)
     return item ? [...item[1], ...item[3]] : []
   }
+  /** Lo que suma Objetos, esté o no en la página: sin lo que solo hace falta tener. */
+  const totals = (data.items ?? []).filter(([, steps]) => steps.length)
+  const owned = ([key, steps, prereqs]: (typeof totals)[number]) =>
+    steps.every((n) => partUsed(progress, m, n, prereqs) || ownedKey(key, stepIdOf(n)))
   /** Los prerrequisitos que gastan un objeto, de su data-pre («l11 l4»). */
   const pres = (value?: string) => (value ? value.split(' ').filter(Boolean) : [])
   /** La parte del paso n (0: los prerrequisitos) ya se gastó (partUsed del motor). */
@@ -245,14 +249,12 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       later: [] as HTMLElement[],
       used: [] as HTMLElement[],
     }
-    let pending = 0
     for (const slot of slots) {
       const key = slot.dataset.ckSlot ?? ''
       const steps = (slot.dataset.steps ?? '').split(' ').map(Number)
       const pre = slot.dataset.pre
       const spent = steps.every((n) => used(n, pre))
       const have = steps.every((n) => used(n, pre) || ownedKey(key, stepIdOf(n)))
-      if (!have) pending++
       const box = slot.querySelector<HTMLInputElement>('input')
       if (box) {
         box.checked = have
@@ -286,7 +288,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     }
     const status = document.querySelector('[data-ck-istatus]')
     if (status) status.textContent = query ? s.itemsFound(visible) : ''
-    badge('obj', pending)
+    badge('obj', totals.filter((item) => !owned(item)).length)
   }
 
   /** `animate`: lo pinta un cambio de la persona, no la carga ni otra pestaña. */
@@ -360,9 +362,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     toast,
   })
 
-  function wholeKeys() {
-    return $$('[data-ck-slot]').map((slot) => slot.dataset.ckSlot ?? '')
-  }
+  const wholeKeys = () => totals.map(([key]) => key)
 
   function openReset() {
     const whole = new Set(wholeKeys())

@@ -128,8 +128,8 @@ const GENERATED_FILE =
  * - `pass`: es de una ruta propia (la portada, un índice, /api, /admin, /_next, la vista
  *   previa, robots y sitemap, un archivo de public/ que existe), o acaba en barra (Next la
  *   redirige antes de responder);
- * - `lookup`: puede ser una página (/<slug>), su tarjeta (/<slug>/og) o un paso de una checklist
- *   (/<slug>/paso/<n>): hay que preguntar si el slug existe;
+ * - `lookup`: puede ser una página (/<slug>), su tarjeta (/<slug>/og), un paso de una checklist
+ *   (/<slug>/paso/<n>) o sus objetos (/<slug>/objetos): hay que preguntar si el slug existe;
  * - `missing`: no puede ser nada, lo que piden los escáneres (/zz.php, /WP-Login, /a/b/c,
  *   /checklists/x): un 404 sin guardar.
  */
@@ -151,9 +151,10 @@ export function classifyPath(
   if (isSlugFormat(first) && !RESERVED_SLUGS.includes(first)) {
     const page = segments.length === 1
     const card = segments.length === 2 && second === 'og'
-    // El paso de una checklist, para quien navega sin JavaScript.
+    // El paso de una checklist y sus objetos, para quien navega sin JavaScript.
     const step = segments.length === 3 && second === 'paso' && stepNumber(third) !== null
-    if (page || card || step) return { kind: 'lookup', slug: first }
+    const totals = segments.length === 2 && second === 'objetos'
+    if (page || card || step || totals) return { kind: 'lookup', slug: first }
   }
   return publicFileExists(pathname) ? { kind: 'pass' } : { kind: 'missing' }
 }

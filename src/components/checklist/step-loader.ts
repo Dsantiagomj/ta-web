@@ -3,8 +3,7 @@
 import { copyButtons } from '@/components/game/copy-buttons'
 import { checklistStepUrl, STEP_REQUEST } from '@/lib/checklists/step-url'
 
-/** Lo que se espera a un paso antes de darlo por fallido. */
-const TIMEOUT_MS = 15_000
+import { fetchFragment } from './fragment'
 
 export interface StepLoader {
   /** El paso N si ya está en la página. */
@@ -43,21 +42,17 @@ export function createStepLoader(options: Options): StepLoader {
     if (!stepId) throw new Error(`No hay paso ${n}`)
     const controller = new AbortController()
     requests.add(controller)
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
     try {
-      const response = await fetch(checklistStepUrl({ slug, stepId, stamp, preview }), {
-        signal: controller.signal,
-      })
-      if (!response.ok) throw new Error(`El paso ${n} respondió ${response.status}`)
-      const template = document.createElement('template')
-      template.innerHTML = await response.text()
-      const step = template.content.querySelector<HTMLElement>('article.ck-step')
+      const content = await fetchFragment(
+        checklistStepUrl({ slug, stepId, stamp, preview }),
+        controller,
+      )
+      const step = content.querySelector<HTMLElement>('article.ck-step')
       // Con otro número, la lista de la página ya no es la publicada: sería otro paso.
       if (Number(step?.dataset.step) !== n) throw new Error(`El paso ${n} es de otra versión`)
       if (stopped) throw new Error('La isla ya se paró')
       return place(step!, n)
     } finally {
-      clearTimeout(timer)
       requests.delete(controller)
     }
   }
