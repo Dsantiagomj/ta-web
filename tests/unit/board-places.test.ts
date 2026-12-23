@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   buildPlaces,
+  findTargets,
   matchingTargets,
   parsePlace,
   placesOf,
@@ -197,6 +198,29 @@ describe('buscar en el tablero', () => {
 
   it('un destino que ya no está se encuentra por el nombre que tenía', () => {
     expect(find('borrado')).toEqual(['ya-no-existe'])
+  })
+})
+
+describe('buscar para qué publicar', () => {
+  const find = (q: string, limit = 9) => findTargets(places, q, limit).map(({ name }) => name)
+
+  it('primero lo que empieza así, luego lo que lo nombra, su jefe y los sitios que lo piden', () => {
+    expect(find('ojo')).toEqual(['Ojo de Vórtex'])
+    expect(find('REY')).toEqual([
+      'El rey y yo',
+      'Expedición del Rey Nidas',
+      'Palacio del Rey Nidas',
+      'El barbero de Anutropía',
+    ])
+    expect(find('barbero')).toEqual(['El barbero de Anutropía', 'Ojo de Vórtex'])
+  })
+
+  it('trae lo que hace falta para elegirlo y no más de los que se piden', () => {
+    expect(findTargets(places, 'palacio', 9)).toMatchObject([
+      { kind: 'dungeon', ref: '76', boss: 'Rey Nidas', places: [{ kind: 'step', step: 1 }] },
+    ])
+    expect(find('rey', 2)).toEqual(['El rey y yo', 'Expedición del Rey Nidas'])
+    expect(find('no existe')).toEqual([])
   })
 })
 
