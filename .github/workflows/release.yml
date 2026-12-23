@@ -2,7 +2,7 @@ name: Release
 
 # Despliegue a producción (docs/legacy/infra.md, sección 4). Se lanza a mano desde main con una
 # versión semver: comprueba que Pruebas pasó en ese commit, crea la etiqueta vX.Y.Z y su
-# release, despliega la etiqueta en Railway con la aprobación del entorno production de
+# release (con su sección de CHANGELOG.md y la lista de PR), despliega la etiqueta en Railway con la aprobación del entorno production de
 # GitHub (la web y, después, la tarea semanal game-data) y pasa la suite smoke contra
 # producción.
 
@@ -90,6 +90,28 @@ jobs:
           fi
           echo "Pruebas en verde en $GITHUB_SHA."
 
+      # Solo para leer CHANGELOG.md: la sección de la versión abre las notas del release.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      # Sin la sección el release sale igual, solo con la lista de PR: un arreglo urgente no
+      # espera al changelog. `pnpm review:release` ya avisó antes.
+      - name: Preparar las notas con CHANGELOG.md
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          notes="$RUNNER_TEMP/notas.md"
+          if ! node scripts/changelog.ts --notes "$VERSION" > "$notes"; then
+            echo "::warning title=Release::CHANGELOG.md no tiene la sección v$VERSION: las notas llevan solo la lista de PR."
+          fi
+          echo "NOTES=$notes" >> "$GITHUB_ENV"
+
       - name: Crear la etiqueta y el release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -109,12 +131,12 @@ jobs:
             echo "La etiqueta $TAG ya apunta a $GITHUB_SHA: se reintenta el mismo release."
             if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
-                --title "$TAG" --generate-notes "${extra[@]}"
+                --title "$TAG" --notes-file "$NOTES" --generate-notes "${extra[@]}"
             fi
             exit 0
           fi
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "$TAG" --generate-notes "${extra[@]}"
+            --title "$TAG" --notes-file "$NOTES" --generate-notes "${extra[@]}"
 
   deploy:
     name: Despliegue a producción

@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest'
 type Step = {
   name?: string
   uses?: string
-  with?: Record<string, string>
+  with?: Record<string, string | boolean>
   env?: Record<string, string>
   run?: string
   'timeout-minutes'?: number
@@ -90,5 +90,33 @@ describe('release.yml despliega la tarea semanal con la web', () => {
     expect(deploy.environment?.name).toBe('production')
     expect(steps[0].run).toMatch(/github\.repository_owner|\$OWNER/)
     expect(steps[0].env?.TRIGGERING_ACTOR).toBe('${{ github.triggering_actor }}')
+  })
+})
+
+describe('release.yml publica la sección de CHANGELOG.md en las notas del release', () => {
+  const release = workflow.jobs.release.steps
+  const find = (pattern: RegExp) => release.findIndex((step) => pattern.test(step.run ?? ''))
+
+  it('lee la sección del mismo commit que etiqueta, sin dejar credenciales en el checkout', () => {
+    const checkout = release.findIndex((step) => step.uses?.startsWith('actions/checkout@'))
+    expect(release[checkout].with?.ref).toBe('${{ github.sha }}')
+    expect(release[checkout].with?.['persist-credentials']).toBe(false)
+    expect(find(/scripts\/changelog\.ts --notes "\$VERSION"/)).toBeGreaterThan(checkout)
+  })
+
+  it('si falta la sección avisa, y el release sale con la lista de PR', () => {
+    const notes = release[find(/scripts\/changelog\.ts --notes/)]
+    expect(notes.run).toMatch(/::warning/)
+    expect(notes.run).not.toMatch(/exit 1/)
+  })
+
+  it('las dos formas de crear el release llevan las notas y la lista automática', () => {
+    const create = release[find(/gh release create/)].run ?? ''
+    expect(find(/gh release create/)).toBeGreaterThan(find(/--notes "\$VERSION"/))
+    const calls = create.match(/gh release create[^\n]*\\\n[^\n]*/g) ?? []
+    expect(calls).toHaveLength(2)
+    for (const call of calls) {
+      expect(call).toMatch(/--notes-file "\$NOTES" --generate-notes/)
+    }
   })
 })
