@@ -110,7 +110,7 @@ export const NAV_GUIDE_PATH = '/guia'
 /** La cola de «Comentarios» (CMT-4) cuelga de /admin/comentarios: la vista de payload.config.ts. */
 export const NAV_COMMENTS_PATH = '/comentarios'
 
-/** «Premium de la beta» (ENT-2) cuelga de /admin/miembros: la vista de payload.config.ts. */
+/** «Cuentas de la web» (ENT-2) cuelga de /admin/miembros: la vista de payload.config.ts. */
 export const NAV_MEMBERS_PATH = '/miembros'
 
 /** «Cuentas por dispositivo» cuelga de /admin/dispositivos: la vista de payload.config.ts. */

@@ -441,23 +441,64 @@ export const panelStrings = {
       'su pie o el título de la guía.',
     creditsDescription: 'Quién hizo la imagen, si no es tuya ni del juego. Opcional.',
   },
-  /** «Premium de la beta» (ENT-2): dar y quitar Premium a mano. Solo para administradores. */
+  /** «Cuentas de la web» (ENT-2): todas las cuentas de miembros y su Premium. Solo para administradores. */
   members: {
-    title: 'Premium de la beta',
+    title: 'Cuentas de la web',
     intro:
-      'Da Premium, con fecha de fin, a quien prueba la web sin pagar. Busca a la persona por su ' +
-      'correo o su nombre.',
+      'Todas las cuentas creadas en la web, con su Premium y hasta cuándo les dura. Abre una para ' +
+      'darle o quitarle Premium, o para bloquearla.',
     noAccess: 'Esta página es solo para administradores.',
-    searchLabel: 'Correo o nombre del miembro',
+    searchLabel: 'Correo o nombre',
     searchButton: 'Buscar',
-    searchHint: 'Escribe un poco más para buscar.',
-    empty: 'No hay ningún miembro con eso.',
+    sortLabel: 'Ordenar por',
+    sorts: {
+      newest: 'Las más nuevas',
+      oldest: 'Las más antiguas',
+      lastSeen: 'Última visita',
+      premiumEnd: 'Premium que acaba antes',
+    },
+    filtersLabel: 'Qué cuentas ver',
+    filters: {
+      all: 'Todas',
+      premium: 'Con Premium',
+      free: 'Sin Premium',
+      blocked: 'Bloqueadas',
+    },
+    listLabel: 'Cuentas',
+    empty: 'No hay ninguna cuenta con eso.',
+    matches: (count: number) => (count === 1 ? '1 cuenta' : `${count} cuentas`),
+    pagesLabel: 'Páginas de cuentas',
+    page: (page: number, pages: number) => `Página ${page} de ${pages}`,
+    previous: 'Anterior',
+    next: 'Siguiente',
     premium: 'Premium',
     free: 'Sin Premium',
-    noEntitlements: 'Todavía no tiene ningún Premium.',
+    lapsed: 'Premium terminado',
+    blocked: 'Bloqueada',
+    facts: {
+      createdAt: 'Cuenta creada',
+      lastSeenAt: 'Última visita',
+      providers: 'Entra con',
+      characters: 'Personajes',
+    },
+    neverSeen: 'Sin registro',
+    providers: { google: 'Google', discord: 'Discord', credential: 'Correo y clave' } as Record<
+      string,
+      string
+    >,
+    noProviders: 'Enlace por correo',
+    entitlementsTitle: 'Su Premium',
+    noEntitlements: 'Todavía no ha tenido Premium.',
     sources: { manual: 'Manual', polar: 'Polar', paddle: 'Paddle', kofi: 'Ko-fi' },
+    /** El nombre de un plan; uno sin nombre sale tal cual. */
+    plans: { beta: 'dado desde el panel', 'navidad-2026': 'regalo de Navidad' } as Record<
+      string,
+      string
+    >,
     statuses: {
       active: 'Vigente',
+      /** Una fila vigente cuyo fin ya pasó. */
+      ended: 'Terminado',
       canceled: 'Cancelado',
       past_due: 'Pago pendiente',
       revoked: 'Revocado',
@@ -465,15 +506,21 @@ export const panelStrings = {
     until: (date: string) => `hasta el ${date}`,
     /** Un Premium quitado: su fecha ya no es hasta cuándo dura, sino hasta cuándo iba a durar. */
     wasUntil: (date: string) => `iba hasta el ${date}`,
+    endedOn: (date: string) => `acabó el ${date}`,
     noEnd: 'sin fecha de fin',
     untilLabel: 'Premium hasta',
-    untilHelp: 'Hasta el final de ese día, hora de Colombia.',
+    untilHelp: 'Hasta el final de ese día, hora de Colombia. Si ya tiene, vale la fecha más larga.',
     grant: 'Dar Premium',
-    revoke: 'Quitar Premium',
+    revoke: 'Quitar',
+    block: 'Bloquear cuenta',
+    blockHelp: 'No podrá entrar y se cierran sus sesiones. No se borra nada.',
+    unblock: 'Desbloquear cuenta',
     notices: {
       granted: 'Listo: ya tiene Premium.',
       revoked: 'Listo: ya no tiene ese Premium.',
-      forbidden: 'Solo un administrador puede dar o quitar Premium.',
+      blocked: 'Listo: la cuenta está bloqueada y sus sesiones se cerraron.',
+      unblocked: 'Listo: la cuenta puede volver a entrar.',
+      forbidden: 'Solo un administrador puede gestionar cuentas.',
       invalid: 'Elige un día que todavía no haya pasado y que no pase de 10 años.',
       not_found: 'No encontré eso. Busca de nuevo.',
       not_manual: 'Ese Premium viene de un pago: se cambia desde el proveedor, no aquí.',

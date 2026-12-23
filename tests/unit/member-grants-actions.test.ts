@@ -8,6 +8,8 @@ const state = vi.hoisted(() => ({
   user: null as unknown,
   grantPremium: vi.fn(),
   revokeEntitlement: vi.fn(),
+  blockMember: vi.fn(),
+  unblockMember: vi.fn(),
   redirected: '' as string,
 }))
 
@@ -32,7 +34,12 @@ vi.mock('@/lib/members/grants', async (importOriginal) => ({
   revokeEntitlement: state.revokeEntitlement,
 }))
 
-const { grantPremiumAction, revokePremiumAction } =
+vi.mock('@/lib/members/device-report', () => ({
+  blockMember: state.blockMember,
+  unblockMember: state.unblockMember,
+}))
+
+const { blockAccountAction, grantPremiumAction, revokePremiumAction, unblockAccountAction } =
   await import('@/components/admin/members/actions')
 const { GrantError } = await import('@/lib/members/grants')
 
@@ -52,6 +59,8 @@ beforeEach(() => {
   state.user = { id: 1, role: 'admin' }
   state.grantPremium.mockReset()
   state.revokeEntitlement.mockReset()
+  state.blockMember.mockReset()
+  state.unblockMember.mockReset()
 })
 
 describe('grantPremiumAction', () => {
@@ -113,5 +122,39 @@ describe('revokePremiumAction', () => {
     expect(await run(revokePremiumAction, form({ entitlementId: 'e1' }))).toBe(
       '/admin/miembros?notice=not_manual',
     )
+  })
+})
+
+describe('bloquear y desbloquear una cuenta', () => {
+  it('lo pide con el usuario del panel y vuelve a la lista con su aviso', async () => {
+    expect(await run(blockAccountAction, form({ memberId: 'm1' }))).toBe(
+      '/admin/miembros?notice=blocked',
+    )
+    expect(state.blockMember).toHaveBeenCalledWith(
+      'db',
+      { id: 1, role: 'admin' },
+      { memberId: 'm1' },
+    )
+    expect(await run(unblockAccountAction, form({ memberId: 'm1' }))).toBe(
+      '/admin/miembros?notice=unblocked',
+    )
+    expect(state.unblockMember).toHaveBeenCalledOnce()
+  })
+
+  it('sin permiso, lo dice el aviso', async () => {
+    state.blockMember.mockRejectedValue(new GrantError('forbidden', 'no'))
+    expect(await run(blockAccountAction, form({ memberId: 'm1' }))).toBe(
+      '/admin/miembros?notice=forbidden',
+    )
+  })
+})
+
+describe('a dónde vuelve', () => {
+  it('a la misma lista: búsqueda, filtro, orden, página y la cuenta abierta', async () => {
+    const to = await run(
+      blockAccountAction,
+      form({ memberId: 'm1', q: 'ana', ver: 'premium', orden: 'vence', pag: '3', cuenta: 'm1' }),
+    )
+    expect(to).toBe('/admin/miembros?q=ana&ver=premium&orden=vence&pag=3&cuenta=m1&notice=blocked')
   })
 })

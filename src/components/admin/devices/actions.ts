@@ -1,6 +1,6 @@
 'use server'
 
-// Acciones de servidor de «Cuentas por dispositivo». Como las de «Premium de la beta»: el
+// Acciones de servidor de «Cuentas por dispositivo». Como las de «Cuentas de la web»: el
 // usuario del panel sale de la cookie de Payload en cada llamada y device-report.ts vuelve a
 // exigir que sea administrador.
 import config from '@payload-config'

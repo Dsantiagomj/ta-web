@@ -16,8 +16,8 @@ export const navStrings = {
   gameData: 'Datos de DofusDB',
   gameDataNote: 'Vienen del juego. Solo corriges un nombre o un nivel.',
   settings: 'Ajustes',
-  /** La vista para dar y quitar Premium a mano (ENT-2); solo la ven los administradores. */
-  members: 'Premium de la beta',
+  /** Todas las cuentas de miembros, con su Premium (ENT-2); solo la ven los administradores. */
+  members: 'Cuentas de la web',
   devices: 'Cuentas por dispositivo',
   /** La cola de moderación de los comentarios (CMT-4); solo la ve quien modera. */
   comments: 'Comentarios',

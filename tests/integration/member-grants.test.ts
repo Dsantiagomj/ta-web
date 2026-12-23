@@ -6,15 +6,16 @@ import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { createMemberAuth } from '@/lib/members/auth'
-import { GrantError, grantPremium, revokeEntitlement, searchMembers } from '@/lib/members/grants'
+import { GrantError, grantPremium, revokeEntitlement } from '@/lib/members/grants'
 import { memberEntitlement } from '@/lib/members/schema'
 import { getViewer } from '@/lib/members/viewer'
 
 import { createPanelUser, startPayload } from './payload'
 
-// ENT-2. Concesión manual de Premium desde el panel: solo un administrador busca miembros,
-// concede y revoca. Se prueba sobre la base real con usuarios del panel de verdad (admin y
-// editor) y con el `getViewer` de la app para comprobar que el derecho abre y cierra el acceso.
+// ENT-2. Concesión manual de Premium desde el panel: solo un administrador concede y
+// revoca (la lista de cuentas, en member-list.test.ts). Se prueba sobre la base real con
+// usuarios del panel de verdad (admin y editor) y con el `getViewer` de la app para
+// comprobar que el derecho abre y cierra el acceso.
 const SECRET = 'secreto-de-pruebas-de-integracion-de-miembros-0123456789'
 const DAY = 24 * 60 * 60 * 1000
 
@@ -186,68 +187,5 @@ describe('revocar', () => {
       revokeEntitlement(db(), admin, { entitlementId: 'no-es-un-uuid' }),
     ).rejects.toMatchObject({ code: 'not_found' })
     expect(await viewerOf(m)).toMatchObject({ premium: true })
-  })
-})
-
-describe('buscar miembros', () => {
-  it('encuentra por correo o por nombre, sin importar mayúsculas, y dice quién es Premium', async () => {
-    const tag = randomUUID().slice(0, 8)
-    const free = await newMember(`Gratis${tag}`)
-    const premium = await newMember(`Premium${tag}`)
-    await grantPremium(db(), admin, {
-      memberId: premium.member.id,
-      until: new Date(Date.now() + 5 * DAY),
-    })
-
-    const byEmail = await searchMembers(db(), admin, { query: free.email.toUpperCase() })
-    expect(byEmail.map((r) => r.id)).toEqual([free.member.id])
-    expect(byEmail[0]).toMatchObject({ email: free.email, name: `Gratis${tag}`, premium: false })
-    expect(byEmail[0]!.entitlements).toEqual([])
-
-    const byName = await searchMembers(db(), admin, { query: `premium${tag}` })
-    expect(byName).toHaveLength(1)
-    expect(byName[0]).toMatchObject({ id: premium.member.id, premium: true })
-    expect(byName[0]!.entitlements).toEqual([
-      expect.objectContaining({ source: 'manual', plan: 'beta', status: 'active', active: true }),
-    ])
-  })
-
-  it('un derecho revocado o vencido sale en la lista pero no cuenta como Premium', async () => {
-    const m = await newMember(`Vencida${randomUUID().slice(0, 8)}`)
-    await grantPremium(db(), admin, {
-      memberId: m.member.id,
-      until: new Date(Date.now() + DAY),
-    })
-    const [row] = await rowsOf(m.member.id)
-    await revokeEntitlement(db(), admin, { entitlementId: row!.id })
-
-    const [found] = await searchMembers(db(), admin, { query: m.email })
-    expect(found).toMatchObject({ premium: false })
-    expect(found!.entitlements).toEqual([
-      expect.objectContaining({ status: 'revoked', active: false }),
-    ])
-  })
-
-  it('% y _ se buscan tal cual; una búsqueda vacía o de una letra no devuelve nada', async () => {
-    await newMember('Cualquiera')
-    expect(await searchMembers(db(), admin, { query: '%%' })).toEqual([])
-    expect(await searchMembers(db(), admin, { query: '' })).toEqual([])
-    expect(await searchMembers(db(), admin, { query: '   ' })).toEqual([])
-    expect(await searchMembers(db(), admin, { query: 'c' })).toEqual([])
-  })
-
-  it('devuelve como mucho 20 miembros', async () => {
-    const tag = `masa${randomUUID().slice(0, 8)}`
-    for (let i = 0; i < 22; i++) await newMember(`${tag}-${i}`)
-    expect(await searchMembers(db(), admin, { query: tag })).toHaveLength(20)
-  })
-
-  it('un editor y una petición sin sesión de panel no ven miembros', async () => {
-    const m = await newMember()
-    for (const actor of [editor, null]) {
-      await expect(searchMembers(db(), actor, { query: m.email })).rejects.toMatchObject({
-        code: 'forbidden',
-      })
-    }
   })
 })

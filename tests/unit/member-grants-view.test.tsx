@@ -2,12 +2,12 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// La vista «Premium de la beta» (ENT-2), con la plantilla de Payload y las búsquedas
+// La vista «Cuentas de la web» (ENT-2), con la plantilla de Payload y la lista
 // sustituidas. Lo que importa aquí: un editor no consulta ni ve miembros, y lo que se
 // pinta sale de los textos del panel.
 
 const template = vi.hoisted(() => ({ props: {} as Record<string, unknown> }))
-const grants = vi.hoisted(() => ({ searchMembers: vi.fn() }))
+const data = vi.hoisted(() => ({ listMembers: vi.fn() }))
 
 vi.mock('@payloadcms/next/templates', () => ({
   DefaultTemplate: (props: Record<string, unknown> & { children: React.ReactNode }) => {
@@ -25,13 +25,12 @@ vi.mock('next/navigation', () => ({
     throw new Error(`redirect:${to}`)
   },
 }))
-vi.mock('@/lib/members/grants', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/members/grants')>()),
-  searchMembers: grants.searchMembers,
-}))
+vi.mock('@/lib/members/member-list', () => ({ listMembers: data.listMembers }))
 vi.mock('@/components/admin/members/actions', () => ({
   grantPremiumAction: 'grant-action',
   revokePremiumAction: 'revoke-action',
+  blockAccountAction: 'block-action',
+  unblockAccountAction: 'unblock-action',
 }))
 
 const { MembersView } = await import('@/components/admin/members/MembersView')
@@ -60,9 +59,58 @@ function props({
   } as never
 }
 
+const END = new Date('2027-01-15T04:59:59.999Z')
+
+const right = (change = {}) => ({
+  id: 'e1',
+  source: 'manual',
+  plan: 'beta',
+  status: 'active',
+  currentPeriodEnd: END,
+  active: true,
+  ...change,
+})
+
+const account = (change = {}) => ({
+  id: 'm1',
+  name: 'Ana',
+  email: 'ana@example.com',
+  createdAt: new Date('2026-12-18T15:00:00Z'),
+  lastSeenAt: new Date('2026-12-22T15:00:00Z'),
+  providers: ['credential', 'google'],
+  characters: 2,
+  blocked: false,
+  premium: true,
+  premiumUntil: END,
+  entitlements: [right()],
+  ...change,
+})
+
+const answer = (members: unknown[] = [], change = {}) => ({
+  totals: { all: 352, premium: 8, free: 344, blocked: 1 },
+  matches: members.length,
+  page: 1,
+  pages: 1,
+  members,
+  ...change,
+})
+
+async function render(searchParams: Record<string, string> = {}) {
+  document.body.innerHTML = renderToStaticMarkup(await MembersView(props({ searchParams })))
+  return document.body
+}
+const words = (node: Element | null) => node?.textContent?.replace(/\s+/g, ' ').trim()
+const fields = (form: Element) =>
+  Object.fromEntries(
+    [...form.querySelectorAll('input[type=hidden]')].map((input) => [
+      input.getAttribute('name'),
+      input.getAttribute('value'),
+    ]),
+  )
+
 beforeEach(() => {
-  grants.searchMembers.mockReset()
-  grants.searchMembers.mockResolvedValue([])
+  data.listMembers.mockReset()
+  data.listMembers.mockResolvedValue(answer())
 })
 
 describe('MembersView', () => {
@@ -72,7 +120,7 @@ describe('MembersView', () => {
     )
   })
 
-  it('un editor ve que no es para él y no consulta ningún miembro', async () => {
+  it('un editor ve que no es para él y no consulta ninguna cuenta', async () => {
     const html = renderToStaticMarkup(
       await MembersView(
         props({ user: { id: 2, role: 'editor' }, searchParams: { q: 'ana@example.com' } }),
@@ -81,90 +129,140 @@ describe('MembersView', () => {
     expect(html).toContain('Esta página es solo para administradores.')
     expect(html).not.toContain('ana@example.com')
     expect(html).not.toContain('<form')
-    expect(grants.searchMembers).not.toHaveBeenCalled()
+    expect(data.listMembers).not.toHaveBeenCalled()
   })
 
-  it('un administrador ve el buscador y, con texto, busca con su usuario', async () => {
-    grants.searchMembers.mockResolvedValue([
-      {
-        id: 'm1',
-        name: 'Ana',
-        email: 'ana@example.com',
-        premium: true,
-        entitlements: [
-          {
-            id: '5b0a9a3e-2b0c-4a43-9c52-0d2a1a3b0c11',
-            source: 'manual',
-            plan: 'beta',
-            status: 'active',
-            currentPeriodEnd: new Date('2027-01-15T04:59:59.999Z'),
-            active: true,
-          },
-        ],
-      },
-    ])
-    const view = props({ searchParams: { q: 'ana' } })
-    const html = renderToStaticMarkup(await MembersView(view))
-    expect(grants.searchMembers).toHaveBeenCalledWith(
+  it('sin buscar nada pide todas las cuentas y las enseña con su Premium', async () => {
+    data.listMembers.mockResolvedValue(
+      answer([
+        account(),
+        account({ id: 'm2', name: 'Bea', premiumUntil: null, entitlements: [right({ id: 'e2' })] }),
+        account({ id: 'm3', name: 'Caro', premium: false, premiumUntil: null, entitlements: [] }),
+        account({
+          id: 'm4',
+          name: 'Dani',
+          premium: false,
+          premiumUntil: null,
+          entitlements: [right({ active: false })],
+          blocked: true,
+        }),
+      ]),
+    )
+    const page = await render()
+    expect(data.listMembers).toHaveBeenCalledWith(
       'db',
       { id: 1, role: 'admin' },
-      { query: 'ana' },
+      { query: '', filter: 'all', sort: 'newest', page: 1 },
     )
-    expect(html).toContain('Ana')
-    expect(html).toContain('ana@example.com')
-    expect(html).toContain('Premium')
-    expect(html).toContain('Quitar Premium')
-    expect(html).toContain('Dar Premium')
+    expect([...page.querySelectorAll('summary')].map(words)).toEqual([
+      'Anaana@example.comPremiumhasta el 14 de enero de 2027',
+      'Beaana@example.comPremiumsin fecha de fin',
+      'Caroana@example.comSin Premium',
+      'Daniana@example.comBloqueadaPremium terminado',
+    ])
+    expect(words(page.querySelector('dl'))).toBe(
+      'Cuenta creada18 de diciembre de 2026Última visita22 de diciembre de 2026' +
+        'Entra conCorreo y clave, GooglePersonajes2',
+    )
     expect(template.props.viewType).toBe('members')
   })
 
-  it('un Premium quitado dice hasta cuándo iba, y la lista no lleva el título «Su Premium»', async () => {
-    const end = new Date('2027-01-15T04:59:59.999Z')
-    grants.searchMembers.mockResolvedValue([
-      {
-        id: 'm1',
-        name: 'Ana',
-        email: 'ana@example.com',
-        premium: true,
-        entitlements: [
-          {
-            id: 'e1',
-            source: 'manual',
-            plan: 'beta',
-            status: 'active',
-            currentPeriodEnd: end,
-            active: true,
-          },
-          {
-            id: 'e2',
-            source: 'manual',
-            plan: 'beta',
-            status: 'revoked',
-            currentPeriodEnd: end,
-            active: false,
-          },
-        ],
-      },
+  it('los filtros llevan su total, dicen cuál está puesto y conservan la búsqueda y el orden', async () => {
+    const page = await render({ q: 'ana', ver: 'premium', orden: 'vence', pag: '2' })
+    expect(data.listMembers).toHaveBeenCalledWith('db', expect.anything(), {
+      query: 'ana',
+      filter: 'premium',
+      sort: 'premiumEnd',
+      page: 2,
+    })
+    const links = [...page.querySelectorAll('nav[aria-label="Qué cuentas ver"] a')]
+    expect(links.map(words)).toEqual([
+      'Todas 352',
+      'Con Premium 8',
+      'Sin Premium 344',
+      'Bloqueadas 1',
     ])
-    const html = renderToStaticMarkup(await MembersView(props({ searchParams: { q: 'ana' } })))
-    expect(html).not.toContain('Su Premium')
-    expect(html).toMatch(/Vigente, hasta el /)
-    expect(html).toMatch(/Revocado, iba hasta el /)
-    expect(html).not.toMatch(/Revocado, hasta el /)
+    expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([
+      null,
+      'page',
+      null,
+      null,
+    ])
+    // Cambiar de filtro vuelve a la primera página.
+    expect(links[2]!.getAttribute('href')).toBe('/admin/miembros?q=ana&ver=sin-premium&orden=vence')
+    expect(fields(page.querySelector('form[role=search]')!)).toEqual({ ver: 'premium' })
+  })
+
+  it('un filtro, un orden o una página que no existen valen como los de siempre', async () => {
+    await render({ ver: 'x', orden: 'constructor', pag: '-3' })
+    expect(data.listMembers).toHaveBeenCalledWith('db', expect.anything(), {
+      query: '',
+      filter: 'all',
+      sort: 'newest',
+      page: 1,
+    })
+  })
+
+  it('con varias páginas enlaza la anterior y la siguiente', async () => {
+    data.listMembers.mockResolvedValue(answer([account()], { matches: 120, page: 2, pages: 3 }))
+    const page = await render({ q: 'a', pag: '2' })
+    const nav = page.querySelector('nav[aria-label="Páginas de cuentas"]')!
+    expect(words(nav)).toContain('Página 2 de 3')
+    expect([...nav.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([
+      '/admin/miembros?q=a',
+      '/admin/miembros?q=a&pag=3',
+    ])
+  })
+
+  it('cada acción lleva la cuenta y vuelve a la misma lista con la cuenta abierta', async () => {
+    data.listMembers.mockResolvedValue(
+      answer([account(), account({ id: 'm2', blocked: true })], { page: 2, pages: 2 }),
+    )
+    const page = await render({ q: 'ana', pag: '2', cuenta: 'm2' })
+    const [one, two] = page.querySelectorAll('details')
+    expect([one!.open, two!.open]).toEqual([false, true])
+    const back = { q: 'ana', pag: '2', cuenta: 'm1' }
+    expect([...one!.querySelectorAll('form')].map((form) => [form.action, fields(form)])).toEqual([
+      [expect.stringContaining('revoke-action'), { ...back, entitlementId: 'e1' }],
+      [expect.stringContaining('grant-action'), { ...back, memberId: 'm1' }],
+      [expect.stringMatching(/\/?block-action$/), { ...back, memberId: 'm1' }],
+    ])
+    expect(two!.innerHTML).toContain('unblock-action')
+    expect(two!.innerHTML).toContain('Desbloquear cuenta')
+  })
+
+  it('cada Premium dice de dónde viene y su fecha; solo uno manual y vigente se puede quitar', async () => {
+    data.listMembers.mockResolvedValue(
+      answer([
+        account({
+          entitlements: [
+            right({ id: 'e1', plan: 'navidad-2026' }),
+            right({ id: 'e2', active: false }),
+            right({ id: 'e3', status: 'revoked', active: false }),
+            right({ id: 'e4', source: 'kofi', plan: 'mensual' }),
+          ],
+        }),
+      ]),
+    )
+    const page = await render()
+    const rows = [...page.querySelectorAll('.ta-accounts__rights li')]
+    expect(rows.map((row) => words(row.querySelector('span')))).toEqual([
+      'Manual (regalo de Navidad): Vigente, hasta el 14 de enero de 2027',
+      'Manual (dado desde el panel): Terminado, acabó el 14 de enero de 2027',
+      'Manual (dado desde el panel): Revocado, iba hasta el 14 de enero de 2027',
+      'Ko-fi (mensual): Vigente, hasta el 14 de enero de 2027',
+    ])
+    expect(rows.map((row) => row.querySelectorAll('button').length)).toEqual([1, 0, 0, 0])
   })
 
   it('sin resultados lo dice, y un aviso desconocido de la dirección no se pinta', async () => {
-    const html = renderToStaticMarkup(
-      await MembersView(props({ searchParams: { q: 'nadie', notice: '<script>x</script>' } })),
-    )
-    expect(html).toContain('No hay ningún miembro con eso.')
-    expect(html).not.toContain('<script>')
+    const page = await render({ q: 'nadie', notice: '<script>x</script>' })
+    expect(page.textContent).toContain('No hay ninguna cuenta con eso.')
+    expect(page.innerHTML).not.toContain('x</script>')
   })
 
   it('un aviso conocido sí se pinta', async () => {
-    const html = renderToStaticMarkup(
-      await MembersView(props({ searchParams: { notice: 'granted' } })),
-    )
-    expect(html).toContain('Listo: ya tiene Premium.')
+    const page = await render({ notice: 'granted' })
+    expect(words(page.querySelector('[role=status]'))).toBe('Listo: ya tiene Premium.')
   })
 })

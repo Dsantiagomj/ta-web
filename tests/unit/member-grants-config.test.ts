@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 // existir para la API REST de Payload.
 
 describe('Premium manual en el panel', () => {
-  it('la vista «Premium de la beta» cuelga de /admin/miembros', async () => {
+  it('la vista «Cuentas de la web» cuelga de /admin/miembros', async () => {
     const sanitized = await config
     const views = sanitized.admin.components?.views as Record<string, { path?: string }>
     expect(views.members?.path).toBe('/miembros')
