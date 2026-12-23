@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { ORIGIN, newClient } from './fixtures/cuentas-api'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
-import { grantPremium } from './fixtures/cuentas-premium'
+import { fillCharacters, grantPremium } from './fixtures/cuentas-premium'
 
 // El personaje (PROG-9, S1-S5): uno por miembro, con nombre, servidor, sexo y clase, que se
 // edita en /cuenta/personaje con un solo formulario y se crea la primera vez en
@@ -115,6 +115,34 @@ test.describe('/cuenta/personaje', () => {
     expect(response.status()).toBe(403)
     expect(await response.json()).toEqual({ error: 'profile_limit' })
     await client.dispose()
+    await context.close()
+  })
+
+  test('Premium crea el personaje 99 y ahí el aviso toma el sitio del botón (SA-10)', async ({
+    playwright,
+    browser,
+  }) => {
+    const { context, page, email } = await signedInBrowser(playwright, browser)
+    await grantPremium(email)
+    await fillCharacters(email, 98)
+    await page.goto('/cuenta/personaje')
+
+    await page.getByRole('button', { name: 'Crear otro personaje' }).click()
+    const card = page.getByRole('region', { name: 'Crear otro personaje' })
+    await card.getByLabel('Nombre del personaje').fill('La última')
+    await card.getByLabel('Servidor').selectOption('Dakal')
+    await card.getByText('Ocra', { exact: true }).click()
+    await card.getByRole('button', { name: 'Crear personaje' }).click()
+
+    const full = page.locator('.mb-lock--slot')
+    await expect(full).toHaveText('Llegaste al máximo de 99 personajes.')
+    await expect(full).toBeFocused()
+    await expect(page.getByRole('button', { name: 'Crear otro personaje' })).toHaveCount(0)
+
+    await page.reload()
+    await expect(page.locator('.mb-chars > li')).toHaveCount(99)
+    await expect(full).toBeVisible()
+    expect((await scan(page)).violations).toEqual([])
     await context.close()
   })
 

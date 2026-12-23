@@ -2,9 +2,10 @@
 
 import { useId, useRef, useState } from 'react'
 
-import { hasCharacter } from '@/lib/members/client/character'
+import { hasCharacter, PREMIUM_PROFILE_LIMIT } from '@/lib/members/client/character'
 
 import { PremiumLock } from '../premium/PremiumLock'
+import { LockIcon } from '../row-icons'
 import { CharacterForm, type Character } from './CharacterForm'
 import { PersonajeCard } from './PersonajeCard'
 import { personajeStrings as s } from './personaje-strings'
@@ -12,7 +13,8 @@ import './personajes.css'
 
 /**
  * /cuenta/personaje con varios personajes (S23, S24): una tarjeta por personaje, el candado del
- * hueco sin Premium, la nota del Premium terminado y «Crear otro personaje» con Premium.
+ * hueco sin Premium, la nota del Premium terminado y «Crear otro personaje» con Premium, que en
+ * `PREMIUM_PROFILE_LIMIT` deja su sitio a un aviso (SA-10).
  * `writableId` es el único personaje editable sin Premium (lo calcula el servidor con la misma
  * regla que las rutas); `null` con Premium, donde todos se editan.
  */
@@ -31,8 +33,10 @@ export function PersonajesList({
   const [adding, setAdding] = useState(false)
   const [notice, setNotice] = useState('')
   const addRef = useRef<HTMLButtonElement>(null)
+  const fullRef = useRef<HTMLDivElement>(null)
   const id = useId()
   const created = hasCharacter(characters)
+  const full = characters.length >= PREMIUM_PROFILE_LIMIT
   const list = characters.length > 0 ? characters : [null]
   const isLocked = (character: Character | null) =>
     character !== null && writableId !== null && character.id !== writableId
@@ -42,8 +46,9 @@ export function PersonajesList({
     setCharacters((all) => [...all, next])
     setAdding(false)
     setNotice(s.addedNotice)
-    // El botón se vuelve a mostrar: el foco vuelve a él, no se pierde con el formulario.
-    requestAnimationFrame(() => addRef.current?.focus())
+    // El botón se vuelve a mostrar: el foco vuelve a él, no se pierde con el formulario. Si era
+    // el último que cabía, en su sitio está el aviso del tope.
+    requestAnimationFrame(() => (addRef.current ?? fullRef.current)?.focus())
   }
 
   return (
@@ -89,7 +94,18 @@ export function PersonajesList({
           <p className="mb-char__saved" role="status">
             {adding ? '' : notice}
           </p>
-          {!adding && (
+          {!adding && full && (
+            // El mismo hueco discontinuo del candado gratis, sin «Ver Premium»: ya lo tiene.
+            <div ref={fullRef} className="mb-lock mb-lock--slot" tabIndex={-1}>
+              <p className="mb-lock__text">
+                <span className="mb-lock__icon">
+                  <LockIcon />
+                </span>
+                <span>{s.premiumFull}</span>
+              </p>
+            </div>
+          )}
+          {!adding && !full && (
             <div className="mb-chars__add">
               <button
                 ref={addRef}

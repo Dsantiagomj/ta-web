@@ -6,6 +6,7 @@ import { and, asc, count, desc, eq, isNull, sql } from '@payloadcms/db-postgres/
 
 import { DEFAULT_PROFILE_NAME } from './auth'
 import type { Gender } from './breeds'
+import { PREMIUM_PROFILE_LIMIT } from './client/character'
 import { isPremium } from './entitlements'
 import { memberEntitlement, memberProfile } from './schema'
 import type { Server } from './servers'
@@ -55,7 +56,8 @@ export async function profileOf(
 }
 
 /**
- * Cuántos personajes puede crear un miembro sin Premium (S15). Premium no tiene tope (S23).
+ * Cuántos personajes puede crear un miembro sin Premium (S15). Con Premium (S23), hasta
+ * `PREMIUM_PROFILE_LIMIT`.
  */
 export const PROFILE_LIMIT = 1
 
@@ -170,11 +172,12 @@ export const renameProfile = (
 ): Promise<Profile | null> => updateProfile(memberId, profileId, { name }, db)
 
 export type CreateProfileResult =
-  { ok: true; profile: Profile } | { ok: false; error: 'profile_limit' }
+  { ok: true; profile: Profile } | { ok: false; error: 'profile_limit' | 'premium_profile_limit' }
 
 /**
  * Crea un personaje (nombre y, si vienen, clase, sexo y servidor) si el miembro no llegó al
- * límite. Con Premium en `now` no hay límite (S23). Leer los derechos, contar y crear van en una
+ * límite de su plan en `now`: uno sin Premium, `PREMIUM_PROFILE_LIMIT` con Premium (S23, SA-10).
+ * Quien ya lo pasa conserva todos los suyos; solo no crea otro. Leer los derechos, contar y crear van en una
  * transacción que antes bloquea la fila del miembro (`FOR UPDATE`): dos creaciones a la vez se
  * ponen en fila, y la segunda cuenta ya el personaje de la primera. Es más simple que una
  * restricción (un índice único no admite «N» por plan) y no necesita migración. El primero del
@@ -225,8 +228,14 @@ export async function createProfile(
       .select({ total: count() })
       .from(memberProfile)
       .where(eq(memberProfile.memberId, memberId))
-    if ((owned?.total ?? 0) >= PROFILE_LIMIT && !(await premiumAt(tx, memberId, now))) {
-      return { ok: false, error: 'profile_limit' } as const
+    const total = owned?.total ?? 0
+    if (total >= PROFILE_LIMIT) {
+      if (!(await premiumAt(tx, memberId, now))) {
+        return { ok: false, error: 'profile_limit' } as const
+      }
+      if (total >= PREMIUM_PROFILE_LIMIT) {
+        return { ok: false, error: 'premium_profile_limit' } as const
+      }
     }
     const [profile] = await tx
       .insert(memberProfile)
@@ -236,7 +245,7 @@ export async function createProfile(
         breedId: fields.breedId ?? null,
         gender: fields.gender ?? null,
         server: fields.server ?? null,
-        isDefault: (owned?.total ?? 0) === 0,
+        isDefault: total === 0,
         // La hora real del insert, ya con el bloqueo, no la del inicio de la transacción
         // (`now()`): así el más antiguo es siempre el primero que pasó, el principal, y
         // `canWriteProfile` no elige otro cuando varias creaciones van a la vez.

@@ -2,6 +2,7 @@
    de Next (como la columna de arte de /entrar) */
 import astrub from '@/components/members/entrar/art/astrub-1200.webp'
 import { NEW_TAB, NewTabNote } from '@/components/site/NewTab'
+import { PREMIUM_PROFILE_LIMIT } from '@/lib/members/client/character'
 
 import './premium-page.css'
 import { premiumStrings as s } from './premium-strings'
@@ -14,7 +15,7 @@ const rows = (devices: number): Row[] => [
     name: 'Personajes',
     hint: 'Cada uno con su propio progreso.',
     free: '1',
-    premium: 'Los que quieras',
+    premium: `Hasta ${PREMIUM_PROFILE_LIMIT}`,
   },
   {
     name: 'Dispositivos a la vez',

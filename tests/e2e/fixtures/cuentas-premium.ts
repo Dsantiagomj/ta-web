@@ -22,6 +22,27 @@ export async function grantPremium(email: string): Promise<void> {
   }
 }
 
+/** Rellena la cuenta con personajes creados hasta llegar a `total`, directo en la base. */
+export async function fillCharacters(email: string, total: number): Promise<void> {
+  const client = new pg.Client({
+    connectionString: process.env.DATABASE_URL?.trim() || E2E_DATABASE_URL,
+  })
+  await client.connect()
+  try {
+    await client.query(
+      `insert into member_profile (member_id, name, breed_id, gender, server)
+       select m.id, 'Personaje ' || n, 1 + n % 12, 'm', 'Tal Kasha'
+       from member m, generate_series(
+         (select count(*) from member_profile p join member o on o.id = p.member_id
+          where o.email = $1) + 1, $2::int) n
+       where m.email = $1`,
+      [email, total],
+    )
+  } finally {
+    await client.end()
+  }
+}
+
 /** Le quita el Premium (la concesión revocada): queda como un Premium terminado. */
 export async function lapsePremium(email: string): Promise<void> {
   const client = new pg.Client({
