@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest'
+
+import { LAST_METHOD_COOKIE, MEMBER_SESSION_COOKIE } from '@/lib/members/auth'
+import { hintFromAuth, hintFromMe } from '@/lib/members/session-hint'
+import { MAY_HAVE_SESSION, SESSION_HINT_COOKIE } from '@/lib/site/session-hint'
+import { PREMIUM_HINT_COOKIE } from '@/lib/theme/premium-themes'
+
+// SA-12: el indicio de sesión. Decide si el navegador pregunta a /api/me; nunca quién es nadie.
+const ON = 'ta-member=1; Path=/; Max-Age=31536000; SameSite=Lax'
+const OFF = 'ta-member=; Path=/; Max-Age=0; SameSite=Lax'
+const ASKED = 'ta-member=0; Path=/; Max-Age=86400; SameSite=Lax'
+
+describe('cuándo se pregunta a /api/me (MAY_HAVE_SESSION)', () => {
+  it('los nombres son los de las cookies de verdad', () => {
+    expect(SESSION_HINT_COOKIE).toBe('ta-member')
+    expect(PREMIUM_HINT_COOKIE).toBe('ta-premium')
+    expect(LAST_METHOD_COOKIE).toBe('ta-last-method')
+    expect(MEMBER_SESSION_COOKIE).toBe('ta-session')
+  })
+
+  it.each([
+    'ta-member=1',
+    'ta-mode=dark; ta-member=1; ta-theme=ocre',
+    // La pista de Premium cuenta sola: un Premium nunca se queda sin preguntar.
+    'ta-premium=1',
+    'ta-member=0; ta-premium=1',
+    // Transición: una sesión de antes del indicio.
+    'ta-last-method=google',
+    'ta-mode=dark; ta-last-method=email; ta-theme=ocre',
+    'ta-member=1; ta-last-method=email',
+  ])('sí con «%s»', (cookie) => expect(MAY_HAVE_SESSION.test(cookie)).toBe(true))
+
+  it.each([
+    '',
+    'ta-mode=dark; ta-theme=ocre',
+    'ta-member=0',
+    // Ya se preguntó y no había sesión.
+    'ta-member=0; ta-last-method=google',
+    'ta-last-method=google; ta-member=0',
+    'ta-premium=0',
+    'xta-member=1',
+    'xta-last-method=email',
+    'otra=ta-member=1',
+  ])('no con «%s»', (cookie) => expect(MAY_HAVE_SESSION.test(cookie)).toBe(false))
+})
+
+describe('hintFromAuth: lo que hace una respuesta de /api/auth', () => {
+  it('abrir sesión lo pone, con Secure si la sesión va con https', () => {
+    expect(hintFromAuth(['ta-session=tok.firma; Max-Age=2592000; Path=/; HttpOnly'])).toBe(ON)
+    // «No recordarme»: la cookie de sesión va sin Max-Age.
+    expect(hintFromAuth(['ta-session=tok.firma; Path=/; HttpOnly'])).toBe(ON)
+    expect(hintFromAuth(['__Secure-ta-session=tok.firma; Path=/; Secure'])).toBe(`${ON}; Secure`)
+  })
+
+  it('cerrarla lo quita, y de varias líneas manda la última', () => {
+    const closed = 'ta-session=; Max-Age=0; Path=/; HttpOnly'
+    const open = 'ta-session=tok.firma; Max-Age=2592000; Path=/'
+    expect(hintFromAuth([closed])).toBe(OFF)
+    expect(hintFromAuth(['__Secure-ta-session=; Max-Age=0; Path=/'])).toBe(OFF)
+    expect(hintFromAuth([closed, open])).toBe(ON)
+    expect(hintFromAuth([open, closed])).toBe(OFF)
+  })
+
+  it('las demás cookies no lo tocan', () => {
+    expect(hintFromAuth([])).toBeNull()
+    expect(hintFromAuth(['ta-session-data=x; Path=/', 'ta-last-method=email; Path=/'])).toBeNull()
+  })
+})
+
+describe('hintFromMe: lo que hace una respuesta de /api/me', () => {
+  it('con sesión lo pone o lo renueva: así lo recibe quien ya estaba dentro', () => {
+    expect(hintFromMe('ta-session=x; ta-last-method=email', true)).toBe(ON)
+    expect(hintFromMe('__Secure-ta-session=x; ta-member=1', true)).toBe(`${ON}; Secure`)
+  })
+
+  it('sin sesión y con el indicio (caducó, o la cookie quedó sola), lo quita', () => {
+    expect(hintFromMe('ta-member=1; ta-session=caducada', false)).toBe(OFF)
+    expect(hintFromMe('ta-member=1', false)).toBe(OFF)
+  })
+
+  it('sin sesión y con ta-last-method, apunta un día que ya se preguntó', () => {
+    expect(hintFromMe('ta-last-method=google', false)).toBe(ASKED)
+    expect(hintFromMe('ta-member=1; ta-last-method=google', false)).toBe(ASKED)
+  })
+
+  it('un visitante sin nada no recibe ninguna cookie', () => {
+    expect(hintFromMe(null, false)).toBeNull()
+    expect(hintFromMe('ta-mode=dark', false)).toBeNull()
+  })
+})

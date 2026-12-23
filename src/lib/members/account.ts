@@ -4,49 +4,17 @@
 // ruta dinámicos, nunca una página ISR (la guarda member-viewer-isr lo comprueba).
 import { asc, desc, eq } from '@payloadcms/db-postgres/drizzle'
 
+import type { Me, MeProfile } from '../site/me'
 import { avatarUrl, avatarVersionOf } from './avatar'
-import { breedById, breedImage, isGender, type Gender } from './breeds'
+import { breedById, breedImage, isGender } from './breeds'
 import { writableProfileId } from './profiles'
 import { member, memberImportOffer, memberProfile } from './schema'
-import { getViewer, memberDb, type ViewerDeps, type ViewerPlan } from './viewer'
+import { getViewer, memberDb, type ViewerDeps } from './viewer'
 
-export type AccountProfile = {
-  id: string
-  name: string
-  isDefault: boolean
-  breedId: number | null
-  gender: Gender | null
-  server: string | null
-  /** La cabeza de su clase y sexo; sin clase, `null`. */
-  head: string | null
-  /**
-   * Sin Premium (nunca lo tuvo o se le venció), solo el primero que se creó se escribe: los
-   * demás se ven pero no guardan progreso (S23; `canWriteProfile` lo hace cumplir).
-   */
-  readOnly: boolean
-}
+export type AccountProfile = MeProfile
 
-export type Account =
-  | { signedIn: false }
-  | {
-      signedIn: true
-      name: string
-      email: string
-      /** La imagen subida; si no hay, la cabeza del personaje; si no, la del proveedor. */
-      avatar: string | null
-      /** Si `avatar` es una imagen que subió el miembro (y se puede quitar). */
-      avatarUploaded: boolean
-      /** Cuándo se creó la cuenta (ISO 8601), para «Miembro desde…». */
-      memberSince: string
-      premium: boolean
-      plan: ViewerPlan
-      profiles: AccountProfile[]
-      /**
-       * Si el miembro ya contestó el diálogo de importar en algún aparato (UX-01): con `true`,
-       * ningún navegador vuelve a ofrecerlo solo (progress-sync/start.ts).
-       */
-      importOffered: boolean
-    }
+/** Lo que responde /api/me: el tipo es el del navegador, así no hay dos formas que se separen. */
+export type Account = Me
 
 /** La cuenta de la sesión de estas cabeceras. Sin sesión válida, `{ signedIn: false }`. */
 export async function getAccount(headers: Headers, deps: ViewerDeps = {}): Promise<Account> {

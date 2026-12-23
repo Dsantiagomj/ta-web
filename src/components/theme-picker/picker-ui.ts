@@ -1,3 +1,4 @@
+import type { Me } from '@/lib/site/me'
 import { PREMIUM_HINT_COOKIE, isPremiumTheme } from '@/lib/theme/premium-themes'
 import {
   MODE_COOKIE_ATTRIBUTES,
@@ -171,10 +172,10 @@ function install(wrap: HTMLElement) {
  * su tema vuelve. Vive aquí y no en un módulo propio para que AccountSlot reuse la carga de este
  * trozo: otro import() pesaba en el JS de la guía.
  */
-export function applyPremium(me: { signedIn?: unknown; premium?: unknown }): void {
+export function applyPremium(me: Me): void {
   if (typeof me.signedIn !== 'boolean') return
   if (!me.signedIn) forgetLeftoverCopies()
-  const premium = me.premium === true
+  const premium = me.signedIn && me.premium
   document.cookie = premium
     ? `${PREMIUM_HINT_COOKIE}=1; ${MODE_COOKIE_ATTRIBUTES}`
     : `${PREMIUM_HINT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`

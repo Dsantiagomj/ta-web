@@ -8,7 +8,7 @@ import {
   liveNetworks,
   resolveAds,
 } from '@/lib/ads/networks'
-import { SHARED_ME_KEY } from '@/lib/site/shared-me'
+import { SHARED_ME_KEY } from '@/lib/site/me'
 
 describe('adsEnabled', () => {
   it('encendido con ADS_ENABLED=1', () => {
@@ -94,6 +94,8 @@ function browser({
   framed = false,
   complete = false,
   path = '/seis-pies-bajo-tierra',
+  // El indicio de sesión (src/lib/site/session-hint.ts): sin él no se pregunta a /api/me.
+  cookie = 'ta-theme=arcano; ta-member=1',
   // Las redes de siempre: lo que da el panel antes de guardarse.
   networks = liveNetworks(resolveAds(undefined)) as AdNetwork[],
 } = {}) {
@@ -122,6 +124,7 @@ function browser({
   }
   window.top = framed ? {} : window
   const document = {
+    cookie,
     readyState: complete ? 'complete' : 'interactive',
     head: { appendChild: (script: Script) => scripts.push(script) },
     createElement: () => ({}) as Script,
@@ -319,6 +322,28 @@ describe('adsScript', () => {
     expect(page.window[SHARED_ME_KEY]).toBeUndefined()
     expect(page.sources()).toEqual([ADSENSE_SCRIPT])
   })
+
+  it.each(['', 'ta-theme=arcano; ta-mode=dark', 'ta-member=0; ta-last-method=google'])(
+    'sin indicio de sesión («%s») no pide /api/me y carga los anuncios',
+    async (cookie) => {
+      const page = browser({ cookie })
+      await page.load()
+      expect(page.requests).toEqual([])
+      expect(page.window[SHARED_ME_KEY]).toBeUndefined()
+      expect(page.sources()).toEqual([ADSENSE_SCRIPT])
+    },
+  )
+
+  it.each(['ta-last-method=email', 'ta-mode=dark; ta-premium=1'])(
+    'un Premium con la sesión de antes del indicio («%s») sigue sin anuncios',
+    async (cookie) => {
+      const page = browser({ cookie, me: { signedIn: true, name: 'Torre', premium: true } })
+      await page.load()
+      await page.wait(10_000)
+      expect(page.requests).toEqual(['/api/me'])
+      expect(page.scripts).toEqual([])
+    },
+  )
 
   it('deja la petición a /api/me para el botón de cuenta, ya leída', async () => {
     const page = browser({ me: { signedIn: true, name: 'Torre', premium: false } })

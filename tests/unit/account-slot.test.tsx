@@ -7,8 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AccountSlot } from '@/components/site/AccountSlot'
 import { OFFLINE_KEY_COPY } from '@/components/theme-picker/picker-ui'
 import { OFFLINE_KEY } from '@/lib/offline/device'
-import { ACCOUNT_CHANGED_EVENT } from '@/lib/site/account-events'
-import { SHARED_ME_KEY } from '@/lib/site/shared-me'
+import { SHARED_ME_KEY, accountChanged } from '@/lib/site/me'
 
 // OPS-3. El hueco del botón de cuenta en la cabecera. Es el único que pide /api/me (una vez,
 // con `fetch` sin cliente de Better Auth) y solo si hay sesión baja el trozo de AccountButton,
@@ -62,14 +61,24 @@ async function mount(mode: 'beta' | 'on', answer: () => Promise<Response>) {
 const trigger = () => host.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')
 const signIn = () => host.querySelector('a[href="/entrar"]')
 
+// Cada prueba es una carga de página: sin respuesta guardada y, salvo que diga otra cosa, con el
+// indicio de sesión (`ta-member`, src/lib/site/session-hint.ts), sin el que no se pregunta.
+const newPage = () => {
+  delete (window as unknown as Record<string, unknown>)[SHARED_ME_KEY]
+}
+const HINT_COOKIES = ['ta-member', 'ta-last-method']
+
 beforeEach(() => {
   document.body.innerHTML = ''
   loaded.count = 0
+  newPage()
+  document.cookie = 'ta-member=1; Path=/'
 })
 
 afterEach(async () => {
   await act(async () => root?.unmount())
   vi.unstubAllGlobals()
+  for (const name of HINT_COOKIES) document.cookie = `${name}=; Path=/; Max-Age=0`
 })
 
 describe('AccountSlot', () => {
@@ -101,10 +110,32 @@ describe('AccountSlot', () => {
     expect(loaded.count).toBe(0)
   })
 
+  it('sin el indicio de sesión no pide nada: queda «Entrar», y en la beta nada', async () => {
+    document.cookie = 'ta-member=; Path=/; Max-Age=0'
+    for (const mode of ['on', 'beta'] as const) {
+      newPage()
+      const fetch = vi.fn(() => json(member()))
+      vi.stubGlobal('fetch', fetch)
+      host = document.createElement('div')
+      document.body.append(host)
+      root = createRoot(host)
+      await act(async () => root.render(<AccountSlot mode={mode} />))
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50))
+      })
+      expect(fetch).not.toHaveBeenCalled()
+      expect(signIn() !== null).toBe(mode === 'on')
+      expect(trigger()).toBeNull()
+      await act(async () => root.unmount())
+    }
+    expect(loaded.count).toBe(0)
+  })
+
   it('si /api/me falla o no responde JSON, no cambia nada y no baja el botón', async () => {
     await mount('on', () => json({}, 500))
     expect(signIn()).not.toBeNull()
     await act(async () => root.unmount())
+    newPage()
     await mount('beta', () => Promise.reject(new Error('sin red')))
     expect(host.innerHTML).toBe('')
     expect(loaded.count).toBe(0)
@@ -142,7 +173,7 @@ describe('AccountSlot', () => {
 
     avatar = '/api/cuenta/avatar?v=nueva'
     await act(async () => {
-      window.dispatchEvent(new Event(ACCOUNT_CHANGED_EVENT))
+      accountChanged()
       // El botón también sincroniza el progreso con `fetch`: solo cuentan las de /api/me.
       const meCalls = () =>
         fetch.mock.calls.filter((call) => (call as unknown[])[0] === '/api/me').length
@@ -172,16 +203,22 @@ describe('AccountSlot', () => {
     const meCalls = () =>
       fetch.mock.calls.filter((call) => (call as unknown[])[0] === '/api/me').length
     expect(meCalls()).toBe(0)
-    expect(shared[SHARED_ME_KEY]).toBeUndefined()
     expect(trigger()?.getAttribute('aria-label')).toBe('Tu cuenta: Mariana')
 
     // Un cambio de cuenta ya no reutiliza la del <head>: pide la cuenta nueva.
     await act(async () => {
-      window.dispatchEvent(new Event(ACCOUNT_CHANGED_EVENT))
+      accountChanged()
       await vi.waitFor(() => expect(meCalls()).toBe(1))
       await new Promise((resolve) => setTimeout(resolve, 50))
     })
     expect(host.querySelector('img')?.getAttribute('src')).toBe('/api/cuenta/avatar?v=nueva')
+  })
+
+  it('un miembro de antes del indicio (solo ta-last-method) ve su botón', async () => {
+    document.cookie = 'ta-member=; Path=/; Max-Age=0'
+    document.cookie = 'ta-last-method=google; Path=/'
+    await mount('on', () => json(member()))
+    await vi.waitFor(() => expect(trigger()).not.toBeNull())
   })
 
   it('una respuesta con sesión pero de forma rara no pinta el botón', async () => {
@@ -263,8 +300,10 @@ describe('AccountSlot', () => {
     try {
       await mount('on', () => Promise.reject(new TypeError('Failed to fetch')))
       await act(async () => root.unmount())
+      newPage()
       await mount('on', () => json({}, 500))
       await act(async () => root.unmount())
+      newPage()
       expect(forgetThisDevice).not.toHaveBeenCalled()
 
       await mount('on', () => json({ signedIn: false }))
@@ -277,6 +316,7 @@ describe('AccountSlot', () => {
     }
     forgetThisDevice.mockClear()
     await act(async () => root.unmount())
+    newPage()
     await mount('on', () => json({ signedIn: false }))
     expect(forgetThisDevice).not.toHaveBeenCalled()
   })

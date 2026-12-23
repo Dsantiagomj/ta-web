@@ -21,6 +21,7 @@ import type { SignOutChoice } from '@/lib/progress-sync/signout'
 import type { SwitchOutcome } from '@/lib/progress-sync/switch'
 import { RESUME_KEY, readResume, type ResumeEntry } from '@/lib/resume/record'
 import { isCharacterHead } from '@/lib/site/character-head'
+import type { Me, MeProfile } from '@/lib/site/me'
 import { type Mode, resolveMode } from '@/lib/theme/theme'
 
 import { accountStrings as s } from './account-strings'
@@ -41,19 +42,10 @@ import { StaticImg } from './StaticImg'
 // es el progreso de este navegador, y este botón hace el cambio también cuando lo pide una
 // checklist (PICK_CHARACTER_EVENT). Sin imagen subida, el avatar es la cabeza del activo.
 
-/** Un personaje de la cuenta, tal como lo manda /api/me. */
-type Character = { name: string; isDefault: boolean; breedId: number | null; server: string | null }
-
-export type Member = {
-  signedIn: true
-  name: string
-  avatar: string | null
-  /** El plan, tal como lo manda /api/me; sin él o con otro valor, gratis. */
-  plan?: unknown
-  /** Si `avatar` es una imagen subida: entonces no se cambia por la cabeza del personaje. */
-  avatarUploaded?: unknown
-  profiles?: unknown
-}
+type SignedIn = Extract<Me, { signedIn: true }>
+/** El miembro, tal como lo manda /api/me: lo que este botón necesita, y el resto si viene. */
+export type Member = Pick<SignedIn, 'signedIn' | 'name' | 'avatar' | 'plan' | 'profiles'> &
+  Partial<SignedIn>
 
 /** Si la cuenta es Premium. Copia mínima de la regla de `src/lib/members` (presupuesto de JS). */
 const isPremium = (member: Member) => member.plan === 'premium'
@@ -66,10 +58,11 @@ export function isMember(value: unknown): value is Member {
 }
 
 /** El personaje principal ya creado (con clase); sin él, `null`. */
-function mainCharacter(member: Member): Character | null {
+function mainCharacter(member: Member): MeProfile | null {
   if (!Array.isArray(member.profiles)) return null
-  const characters = (member.profiles as Partial<Character>[]).filter(
-    (p): p is Character => typeof p?.name === 'string' && typeof p.breedId === 'number',
+  const characters = member.profiles.filter(
+    (p): p is MeProfile & { breedId: number } =>
+      typeof p?.name === 'string' && typeof p.breedId === 'number',
   )
   return characters.find((p) => p.isDefault) ?? characters[0] ?? null
 }

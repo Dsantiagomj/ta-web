@@ -12,9 +12,9 @@ const PRIVATE_ENDPOINTS = [
   '/api/comentarios/miembro?guide=1',
 ]
 
-// Una cookie de sesión inventada, con los nombres que usa Better Auth con y sin https.
-const MEMBER_COOKIE =
-  'ta-session.session_token=sesion.falsa; __Secure-ta-session.session_token=sesion.falsa'
+// Una cookie de sesión inventada, con los nombres que usa Better Auth con y sin https, y el
+// indicio de sesión que la acompaña (src/lib/site/session-hint.ts).
+const MEMBER_COOKIE = 'ta-session=sesion.falsa; __Secure-ta-session=sesion.falsa; ta-member=1'
 
 for (const path of PRIVATE_ENDPOINTS) {
   test(`${path} responde privado y sin caché, también la segunda vez @smoke`, async ({

@@ -66,6 +66,15 @@ export function sessionCookieOf(response: APIResponse): string | undefined {
   return undefined
 }
 
+/**
+ * Las cookies de un navegador que entró: la de sesión (`ta-session=…`, de `sessionCookieOf`) y el
+ * indicio que /api/auth pone con ella (src/lib/site/session-hint.ts).
+ */
+export const memberCookies = (pair: string) => [
+  { name: SESSION_COOKIE, value: pair.slice(SESSION_COOKIE.length + 1), url: ORIGIN },
+  { name: 'ta-member', value: '1', url: ORIGIN },
+]
+
 export type Mail = { to: string; kind: MailKind; url: string }
 
 /**

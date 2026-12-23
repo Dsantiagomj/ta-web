@@ -4,7 +4,7 @@ import {
   GOOD_PASSWORD,
   freshIp,
   ORIGIN,
-  SESSION_COOKIE,
+  memberCookies,
   newClient,
   registerVerified,
   sessionCookieOf,
@@ -32,13 +32,12 @@ export async function signedInMember(
   const pair = sessionCookieOf(response)
   await client.dispose()
   if (!pair) throw new Error('La entrada no devolvió la cookie de sesión')
-  const value = pair.slice(`${SESSION_COOKIE}=`.length)
 
   const context = await browser.newContext({
     baseURL: ORIGIN,
     // Los límites de /api/auth cuentan por IP: cada miembro, la suya.
     extraHTTPHeaders: { 'x-real-ip': freshIp() },
   })
-  await context.addCookies([{ name: SESSION_COOKIE, value, url: ORIGIN }])
+  await context.addCookies(memberCookies(pair))
   return { email, password, context, page: await context.newPage() }
 }

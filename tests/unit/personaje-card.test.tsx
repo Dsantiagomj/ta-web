@@ -7,7 +7,7 @@ import { type Character } from '@/components/members/personaje/CharacterForm'
 import { PersonajeCard } from '@/components/members/personaje/PersonajeCard'
 import { WelcomeEditor } from '@/components/members/personaje/WelcomeEditor'
 import { SERVERS } from '@/lib/members/servers'
-import { ACCOUNT_CHANGED_EVENT } from '@/lib/site/account-events'
+import { subscribe } from '@/lib/site/me'
 
 // El personaje (S1-S5): la tarjeta de /cuenta/personaje con un solo «Editar personaje», el
 // formulario con nombre, servidor, sexo y clase, y la primera vez con su vista previa. El
@@ -89,13 +89,14 @@ const sentBody = (call = 0) =>
 
 /** Cuántas veces se avisó a la cabecera de que la cuenta cambió (AccountSlot vuelve a pedir /api/me). */
 let announced = 0
+let stopListening = () => {}
 const onAnnounce = () => {
   announced += 1
 }
 
 beforeEach(() => {
   announced = 0
-  window.addEventListener(ACCOUNT_CHANGED_EVENT, onAnnounce)
+  stopListening = subscribe(onAnnounce)
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
@@ -104,7 +105,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  window.removeEventListener(ACCOUNT_CHANGED_EVENT, onAnnounce)
+  stopListening()
   act(() => root.unmount())
   host.remove()
   vi.unstubAllGlobals()
