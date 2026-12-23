@@ -3,9 +3,12 @@
 // cuenta; eso lo decide el servidor en cada petición.
 import { REPORT_LIMIT, parsePlainText } from '@/lib/comments/rules'
 
-import { MESSAGE_MAX_CHARS, POST_MAX_CHARS } from './limits'
+import { MESSAGE_LIMIT } from '@/lib/conversations/rules'
+
+import { POST_MAX_CHARS } from './limits'
 
 export * from './limits'
+export { parseMessageBody, REPORTED_WAIT_MS } from '@/lib/conversations/rules'
 
 const HOUR = 60 * 60_000
 const DAY = 24 * HOUR
@@ -14,8 +17,6 @@ const DAY = 24 * HOUR
 export const POST_TTL_MS = 3 * DAY
 /** Caducado el anuncio, su conversación se lee cerrada 7 días más y luego se borra. */
 export const CLOSED_THREAD_MS = 7 * DAY
-/** Lo reportado espera a su revisión hasta 30 días más, y después se borra igual. */
-export const REPORTED_WAIT_MS = 30 * DAY
 /** «Hasta 5 anuncios abiertos por cuenta». */
 export const MAX_OPEN_POSTS = 5
 
@@ -27,7 +28,7 @@ export const BOARD_LIMITS = {
   publish: { max: 5, windowMs: DAY },
   /** Renovar, completar, sumar o quitar a alguien, borrar, bloquear y marcar como leído. */
   edit: { max: 60, windowMs: 60_000 },
-  message: { max: 30, windowMs: HOUR },
+  message: MESSAGE_LIMIT,
   report: REPORT_LIMIT,
 } as const
 
@@ -65,9 +66,6 @@ export function parsePostBody(value: unknown): string | null {
   if (typeof value !== 'string') return null
   return parsePlainText(value, POST_MAX_CHARS) ?? (isBlank(value) ? DEFAULT_POST_BODY : null)
 }
-
-/** Un mensaje de la conversación: de 1 a 500 caracteres. */
-export const parseMessageBody = (value: unknown) => parsePlainText(value, MESSAGE_MAX_CHARS)
 
 /** Sin nada visible, por largo que sea: `parsePlainText` lo rechaza con cualquier tope. */
 const isBlank = (value: string) => parsePlainText(value, Infinity) === null

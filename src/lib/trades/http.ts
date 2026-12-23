@@ -6,13 +6,21 @@
 import { eq } from '@payloadcms/db-postgres/drizzle'
 import { captureException } from '@sentry/nextjs'
 
-import { originIsOurs, readJson } from '@/lib/comments/http'
+import { readJson } from '@/lib/comments/http'
+import {
+  badRequest,
+  memberRoute,
+  notFound,
+  rateLimited,
+  reply,
+  sweeper,
+  type RouteContext,
+  type RouteDeps,
+} from '@/lib/conversations/http'
 import { takeLimit } from '@/lib/members/account-http'
-import { replyToFailure } from '@/lib/members/gone'
 import { isUuid } from '@/lib/members/page-cursor'
 import { profileOf, type Profile } from '@/lib/members/profiles'
 import { memberTradeList } from '@/lib/members/schema'
-import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
 
 import { tradesEnabled } from './flag'
 import { myTrades, readTrade } from './mine'
@@ -36,78 +44,35 @@ import {
 import { readCursor, matchPeople, readPerson, soulsOf, summarizeSouls } from './store'
 import { changeList, type Refusal } from './write'
 
-type Env = Record<string, string | undefined>
-
-export type TradeDeps = {
-  auth?: ViewerDeps['auth']
-  db?: Drizzle
-  /** El reloj en ms, para las pruebas. */
-  now?: () => number
-  env?: Env
+export type TradeDeps = RouteDeps & {
   /** Las almas que se pueden cambiar; por defecto, de la caché (souls-cache.ts). */
   souls?: () => Promise<number[]>
 }
 
-type Context = {
-  db: Drizzle
+type Context = Omit<RouteContext, 'viewer' | 'now'> & {
   memberId: string
   premium: boolean
   now: Date
-  /** La hora de verdad en cada momento: una escritura la mira con sus cerrojos ya puestos. */
-  clock: () => number
   souls: number[]
 }
 
-function reply(status: number, body?: unknown, extra: Record<string, string> = {}): Response {
-  const headers = { 'Cache-Control': 'private, no-store', ...extra }
-  return body === undefined
-    ? new Response(null, { status, headers })
-    : Response.json(body, { status, headers })
-}
-const badRequest = () => reply(400, { error: 'bad_request' })
-const notFound = () => reply(404, { error: 'not_found' })
 const unknownSoul = () => reply(404, { error: 'unknown_soul' })
-const rateLimited = (windowMs: number) =>
-  reply(429, { error: 'rate_limited' }, { 'Retry-After': String(Math.ceil(windowMs / 1000)) })
 
 const cachedSouls = async () => (await import('./souls-cache')).readTradeSouls()
 
-const SWEEP_EVERY_MS = 60 * 60_000
-let nextSweep = 0
-/** La limpieza de lo viejo va con el uso, como la del tablero: una vez por hora y proceso. */
-async function sweepNowAndThen(db: Drizzle, now: number): Promise<void> {
-  if (now < nextSweep) return
-  nextSweep = now + SWEEP_EVERY_MS
-  try {
-    await sweep(db, now)
-  } catch (error) {
-    captureException(error, { tags: { operation: 'trades-sweep' } })
-  }
-}
+const sweepNowAndThen = sweeper('trades-sweep', sweep)
 
-/** Lo común a todas: interruptor, Origin en las escrituras, sesión y la respuesta a un fallo. */
-async function guarded(
+const guarded = (
   request: Request,
   deps: TradeDeps,
   run: (context: Context) => Promise<Response>,
-): Promise<Response> {
-  const env = deps.env ?? process.env
-  if (!tradesEnabled(env)) return reply(404)
-  try {
-    if (request.method !== 'GET' && !originIsOurs(request, env)) return reply(403)
-    const db = deps.db ?? (await memberDb())
-    const clock = deps.now ?? Date.now
-    const now = new Date(clock())
-    const viewer = await getViewer(request.headers, { auth: deps.auth, db, now })
-    if (!viewer.signedIn) return reply(401)
+): Promise<Response> =>
+  memberRoute(request, deps, { enabled: tradesEnabled, sweepNowAndThen }, async (context) => {
+    const { db, viewer, clock } = context
     const { memberId, premium } = viewer
-    await sweepNowAndThen(db, now.getTime())
     const souls = await (deps.souls ?? cachedSouls)()
-    return await run({ db, memberId, premium, now, clock, souls })
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
-}
+    return run({ db, memberId, premium, now: new Date(context.now), clock, souls })
+  })
 
 /** El personaje que se nombra, suyo, o el principal: `null` si no es suyo, y 400 si no es un id. */
 async function characterOf(

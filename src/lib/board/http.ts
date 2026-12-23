@@ -5,13 +5,22 @@
 // write.ts dentro de su transacción; aquí no se filtra nada después de leer.
 import { captureException } from '@sentry/nextjs'
 
-import { originIsOurs, readJson } from '@/lib/comments/http'
+import { readJson } from '@/lib/comments/http'
 import { isReportReason } from '@/lib/comments/rules'
+import {
+  badRequest,
+  memberRoute,
+  notFound,
+  rateLimited,
+  reply,
+  sweeper,
+  type RouteContext,
+  type RouteDeps,
+} from '@/lib/conversations/http'
+import { parseMessageBody, parseUntil } from '@/lib/conversations/rules'
 import { takeLimit } from '@/lib/members/account-http'
-import { replyToFailure } from '@/lib/members/gone'
 import { decodeCursor, isUuid } from '@/lib/members/page-cursor'
 import { isServer } from '@/lib/members/servers'
-import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
 
 import { announce, boardAnnouncer } from './announce'
 import { boardEnabled } from './flag'
@@ -30,7 +39,6 @@ import {
   BOARD_LIMITS,
   TARGET_KINDS,
   parseLevel,
-  parseMessageBody,
   parseNeeded,
   parsePostBody,
   parseTarget,
@@ -61,81 +69,31 @@ import {
   type Refusal,
 } from './write'
 
-type Env = Record<string, string | undefined>
-
-export type BoardDeps = {
-  auth?: ViewerDeps['auth']
-  db?: Drizzle
-  /** El reloj en ms, para las pruebas. */
-  now?: () => number
-  env?: Env
+export type BoardDeps = RouteDeps & {
   /** Lo publicado; por defecto, de la caché (places-cache.ts). */
   places?: () => Promise<BoardPlaces>
 }
 
-type Context = {
-  db: Drizzle
+type Context = Omit<RouteContext, 'viewer'> & {
   memberId: string
-  now: number
-  /** La hora de verdad en cada momento: una escritura la mira con sus cerrojos ya puestos. */
-  clock: () => number
   places: () => Promise<BoardPlaces>
 }
 
-const NO_STORE = 'private, no-store'
 const MAX_SEARCH = 100
 const MAX_TARGETS = 12
 
-function reply(status: number, body?: unknown, extra: Record<string, string> = {}): Response {
-  const headers = { 'Cache-Control': NO_STORE, ...extra }
-  return body === undefined
-    ? new Response(null, { status, headers })
-    : Response.json(body, { status, headers })
-}
-const badRequest = () => reply(400, { error: 'bad_request' })
-const notFound = () => reply(404, { error: 'not_found' })
-
 const cachedPlaces = async () => (await import('./places-cache')).readPlaces()
 
-const SWEEP_EVERY_MS = 60 * 60_000
-let nextSweep = 0
+const sweepNowAndThen = sweeper('board-sweep', sweep)
 
-/**
- * La limpieza de lo viejo va con el uso, como mucho una vez por hora y proceso: así lo que toca
- * borrar se borra aunque nadie publique, sin un servicio aparte. Si falla, no estropea la petición.
- */
-async function sweepNowAndThen(db: Drizzle, now: number): Promise<void> {
-  if (now < nextSweep) return
-  nextSweep = now + SWEEP_EVERY_MS
-  try {
-    await sweep(db, now)
-  } catch (error) {
-    captureException(error, { tags: { operation: 'board-sweep' } })
-  }
-}
-
-/** Lo común a todas: interruptor, Origin en las escrituras, sesión y la respuesta a un fallo. */
-async function guarded(
+const guarded = (
   request: Request,
   deps: BoardDeps,
   run: (context: Context) => Promise<Response>,
-): Promise<Response> {
-  const env = deps.env ?? process.env
-  if (!boardEnabled(env)) return reply(404)
-  try {
-    if (request.method !== 'GET' && !originIsOurs(request, env)) return reply(403)
-    const db = deps.db ?? (await memberDb())
-    const clock = deps.now ?? Date.now
-    const now = clock()
-    const viewer = await getViewer(request.headers, { auth: deps.auth, db, now: new Date(now) })
-    if (!viewer.signedIn) return reply(401)
-    await sweepNowAndThen(db, now)
-    const places = deps.places ?? cachedPlaces
-    return await run({ db, memberId: viewer.memberId, now, clock, places })
-  } catch (error) {
-    return replyToFailure(error, reply, request, deps)
-  }
-}
+): Promise<Response> =>
+  memberRoute(request, deps, { enabled: boardEnabled, sweepNowAndThen }, ({ viewer, ...context }) =>
+    run({ ...context, memberId: viewer.memberId, places: deps.places ?? cachedPlaces }),
+  )
 
 /** Lo que se busca, con su imagen y los sitios que lo piden; borrado, el nombre que tenía. */
 type PostView = Omit<PostCard, 'target'> & { target: Target & TargetInfo }
@@ -283,9 +241,6 @@ const STATUS: Record<Exclude<Refusal, 'publish_limit' | 'message_limit'>, number
   closed: 409,
   full: 409,
 }
-
-const rateLimited = (windowMs: number) =>
-  reply(429, { error: 'rate_limited' }, { 'Retry-After': String(Math.ceil(windowMs / 1000)) })
 
 /**
  * La respuesta de una escritura: el `id` del anuncio y cómo quedó, o por qué no se pudo. Ya está
@@ -439,8 +394,8 @@ export function handleBoardSeen(
   return guarded(request, deps, async (context) => {
     const fields = await readJson(request, ['until'])
     if (fields instanceof Response) return fields
-    const until = typeof fields.until === 'string' ? Date.parse(fields.until) : NaN
-    if (!(until > 0)) return badRequest()
+    const until = parseUntil(fields.until)
+    if (until === null) return badRequest()
     if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
     const { db, memberId, now } = context
     return (await markRead(db, memberId, id, until, now)) ? reply(204) : notFound()

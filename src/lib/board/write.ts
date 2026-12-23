@@ -19,7 +19,8 @@ import {
   sql,
 } from '@payloadcms/db-postgres/drizzle'
 
-import { blockedByPanel, countsSince, isBlocked, lockMemberComments } from '@/lib/comments/store'
+import { countsSince, isBlocked, lockMemberComments } from '@/lib/comments/store'
+import { awaitsPanel, reachable, readUntil } from '@/lib/conversations/store'
 import { takeLimit } from '@/lib/members/account-http'
 import { MemberGoneError } from '@/lib/members/gone'
 import { premiumOf } from '@/lib/members/groups'
@@ -45,7 +46,7 @@ import {
   postPhase,
   type Target,
 } from './rules'
-import { allowed, mutedWith, readable, wasRemoved } from './store'
+import { allowed, readable, wasRemoved } from './store'
 
 type Tx = Parameters<Parameters<Drizzle['transaction']>[0]>[0]
 type Clock = () => number
@@ -291,8 +292,7 @@ export function changePost(
         and(
           eq(memberPostPerson.postId, post.id),
           eq(memberPostPerson.profileId, change.personId),
-          sql`not ${mutedWith(memberId, memberPostPerson.memberId)}`,
-          sql`not ${blockedByPanel(memberPostPerson.memberId)}`,
+          reachable(memberId, memberPostPerson.memberId),
         ),
       )
     if (!person || person.memberId === memberId) return no('not_found')
@@ -386,10 +386,9 @@ export async function markRead(
   now: number,
 ): Promise<boolean> {
   if (!isUuid(postId)) return false
-  const at = new Date(Math.min(until, now))
   const changed = await db
     .update(memberPostPerson)
-    .set({ lastReadAt: sql`greatest(${memberPostPerson.lastReadAt}, ${at}::timestamptz)` })
+    .set({ lastReadAt: readUntil(memberPostPerson.lastReadAt, until, now) })
     .where(
       and(
         eq(memberPostPerson.postId, postId),
@@ -410,8 +409,8 @@ const unseenPostReport = sql`exists (select 1 from ${memberPostReport} where ${m
 const unseenMessageReport = sql`exists (select 1 from ${memberPostReport} where ${memberPostReport.messageId} = ${memberPostMessage.id} and ${countsSince(memberPostReport.createdAt, memberPostMessage.reportsClearedAt)})`
 
 /** Lo que espera a que el panel lo mire: con un reporte, u oculto por los reportes. */
-export const postAwaits = sql`(${memberPost.hiddenBy} is not distinct from 'reports' or ${unseenPostReport})`
-export const messageAwaits = sql`(${memberPostMessage.hiddenBy} is not distinct from 'reports' or ${unseenMessageReport})`
+export const postAwaits = awaitsPanel(memberPost.hiddenBy, unseenPostReport)
+export const messageAwaits = awaitsPanel(memberPostMessage.hiddenBy, unseenMessageReport)
 
 /** El anuncio, o algún mensaje suyo, espera a que el panel lo mire. */
 export const awaitsReview = sql`(${postAwaits} or exists (select 1 from ${memberPostMessage} where ${memberPostMessage.postId} = ${memberPost.id} and ${messageAwaits}))`

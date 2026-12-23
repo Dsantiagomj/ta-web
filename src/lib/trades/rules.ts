@@ -3,6 +3,7 @@
 // contestar y cerrar un cambio, de cualquier cuenta. Eso lo decide el servidor en cada petición.
 import { SOUL_COUNT_MAX } from '@/lib/checklists/progress/store'
 import { parsePlainText, REPORT_LIMIT } from '@/lib/comments/rules'
+import { MESSAGE_LIMIT } from '@/lib/conversations/rules'
 
 import { MAX_SOULS_PER_SIDE, OFFER_NOTE_MAX_CHARS } from './limits'
 
@@ -30,7 +31,7 @@ export const TRADE_LIMITS = {
   edit: { max: 60, windowMs: 60_000 },
   /** Buscar gente y el resumen: las lecturas más caras. Nadie abre tantas páginas en un minuto. */
   search: { max: 60, windowMs: 60_000 },
-  message: { max: 30, windowMs: HOUR },
+  message: MESSAGE_LIMIT,
   report: REPORT_LIMIT,
 } as const
 

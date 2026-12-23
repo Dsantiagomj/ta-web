@@ -3,10 +3,9 @@
 // las dos, o si el panel bloqueó a la otra, tampoco existe. Todo se dice desde quien mira: `gives` es
 // lo que da y `gets` lo que recibe.
 import { and, asc, eq, inArray, or, sql, type SQL } from '@payloadcms/db-postgres/drizzle'
-import { alias, type PgColumn } from '@payloadcms/db-postgres/drizzle/pg-core'
+import { alias } from '@payloadcms/db-postgres/drizzle/pg-core'
 
-import { mutedWith } from '@/lib/board/store'
-import { blockedByPanel } from '@/lib/comments/store'
+import { reachable } from '@/lib/conversations/store'
 import { premiumOf } from '@/lib/members/groups'
 import { isUuid } from '@/lib/members/page-cursor'
 import { memberProfile, memberTrade, memberTradeEvent, memberTradeItem } from '@/lib/members/schema'
@@ -62,10 +61,6 @@ export type TradeDetail = TradeCard & {
     at: string
   }[]
 }
-
-/** Que dos personas se puedan ver: sin un bloqueo entre las dos ni del panel a la otra. */
-const reachable = (memberId: string, other: PgColumn) =>
-  and(sql`not ${mutedWith(memberId, other)}`, sql`not ${blockedByPanel(other)}`)
 
 /** Los intercambios que un miembro puede leer. Lo cerrado, 7 días. */
 export const mineAt = (memberId: string, now: Date): SQL =>

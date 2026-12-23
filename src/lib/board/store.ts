@@ -21,14 +21,14 @@ import {
   sql,
   type SQL,
 } from '@payloadcms/db-postgres/drizzle'
-import { alias, type PgColumn } from '@payloadcms/db-postgres/drizzle/pg-core'
+import { alias } from '@payloadcms/db-postgres/drizzle/pg-core'
 
 import { blockedByPanel } from '@/lib/comments/store'
+import { mutedWith, olderThan, reachable, visibleTo } from '@/lib/conversations/store'
 import { breedById } from '@/lib/members/breeds'
 import { headOf } from '@/lib/members/groups'
-import { decodeCursor, encodeCursor, isUuid } from '@/lib/members/page-cursor'
+import { encodeCursor, isUuid } from '@/lib/members/page-cursor'
 import {
-  memberMute,
   memberPost,
   memberPostMessage,
   memberPostPerson,
@@ -135,20 +135,11 @@ export const toPerson = (row: {
   level: row.personLevel,
 })
 
-/** Uno de los dos bloqueó al otro. */
-export const mutedWith = (viewerId: string | PgColumn, other: PgColumn): SQL<boolean> =>
-  sql<boolean>`exists (select 1 from ${memberMute} where (${memberMute.memberId} = ${viewerId} and ${memberMute.mutedId} = ${other}) or (${memberMute.memberId} = ${other} and ${memberMute.mutedId} = ${viewerId}))`
-
 /** El autor lo quitó del grupo y no lo ha vuelto a sumar. */
 export const wasRemoved = sql<boolean>`(${memberPostPerson.leftAt} is not null and ${memberPostPerson.joinedAt} is null)`
 
 /** De un mensaje, que quien mira pueda verlo si está en su conversación. */
-const messageAllowed = (viewerId: string) =>
-  and(
-    isNull(memberPostMessage.hiddenBy),
-    sql`not ${blockedByPanel(memberPostMessage.memberId)}`,
-    sql`not ${mutedWith(viewerId, memberPostMessage.memberId)}`,
-  )
+const messageAllowed = (viewerId: string) => visibleTo(viewerId, memberPostMessage)
 
 const messageSeenBy = (viewerId: string) =>
   and(eq(memberPostMessage.postId, memberPost.id), messageAllowed(viewerId))
@@ -165,12 +156,7 @@ const lastMove = (viewerId: string) =>
   sql`greatest(${memberPost.createdAt}, (select max(${memberPostMessage.createdAt}) from ${memberPostMessage} where ${messageSeenBy(viewerId)}))`
 
 /** De un anuncio, que quien mira pueda verlo si no ha caducado. */
-export const allowed = (viewerId: string) =>
-  and(
-    isNull(memberPost.hiddenBy),
-    sql`not ${blockedByPanel(memberPost.memberId)}`,
-    sql`not ${mutedWith(viewerId, memberPost.memberId)}`,
-  )
+export const allowed = (viewerId: string) => visibleTo(viewerId, memberPost)
 
 /** Su conversación aún se puede leer. */
 export const readable = (now: number) => gt(memberPost.expiresAt, new Date(now - CLOSED_THREAD_MS))
@@ -435,7 +421,6 @@ export async function readConversation(
     .from(memberPostPerson)
     .where(and(eq(memberPostPerson.postId, postId), eq(memberPostPerson.memberId, viewerId)))
   if (!me) return null
-  const cursor = decodeCursor(before)
   const [rows, joined, left] = await Promise.all([
     db
       .select({
@@ -459,15 +444,7 @@ export async function readConversation(
         and(
           eq(memberPostMessage.postId, postId),
           messageAllowed(viewerId),
-          cursor
-            ? or(
-                lt(memberPostMessage.createdAt, cursor.at),
-                and(
-                  eq(memberPostMessage.createdAt, cursor.at),
-                  lt(memberPostMessage.id, cursor.id),
-                ),
-              )
-            : undefined,
+          olderThan(before, memberPostMessage),
         ),
       )
       .orderBy(desc(memberPostMessage.createdAt), desc(memberPostMessage.id))
@@ -480,8 +457,7 @@ export async function readConversation(
         and(
           eq(memberPostPerson.postId, postId),
           isNotNull(memberPostPerson.leftAt),
-          sql`not ${mutedWith(viewerId, memberPostPerson.memberId)}`,
-          sql`not ${blockedByPanel(memberPostPerson.memberId)}`,
+          reachable(viewerId, memberPostPerson.memberId),
         ),
       )
       .orderBy(asc(memberPostPerson.leftAt)),
