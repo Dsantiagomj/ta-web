@@ -14,9 +14,20 @@ import { memberDb, type Drizzle } from './viewer'
 export type Profile = typeof memberProfile.$inferSelect
 
 /**
- * El perfil por defecto del miembro; lo crea si falta. Seguro con peticiones a la vez: el
- * índice único parcial `member_profile_one_default_idx` deja pasar un solo insert, y quien
- * pierde la carrera lee el perfil del ganador.
+ * Bloquea la fila del miembro hasta el final de la transacción y dice si existe. Todo lo que crea
+ * personajes la toma antes de tocar `member_profile`: así las creaciones a la vez se ponen en fila
+ * y nunca se esperan una a otra.
+ */
+async function lockMember(tx: Pick<Drizzle, 'execute'>, memberId: string): Promise<boolean> {
+  const locked = await tx.execute(sql`select id from member where id = ${memberId} for update`)
+  return locked.rows.length > 0
+}
+
+/**
+ * El perfil por defecto del miembro; lo crea si falta. Seguro con peticiones a la vez, también
+ * con `createProfile`: con la fila del miembro bloqueada, el índice único parcial
+ * `member_profile_one_default_idx` deja pasar un solo insert, y quien llega después lee el perfil
+ * que ya está.
  */
 export async function ensureDefaultProfile(memberId: string, db?: Drizzle): Promise<Profile> {
   const conn = db ?? (await memberDb())
@@ -27,10 +38,13 @@ export async function ensureDefaultProfile(memberId: string, db?: Drizzle): Prom
       .where(and(eq(memberProfile.memberId, memberId), eq(memberProfile.isDefault, true)))
   const [existing] = await defaultOf()
   if (existing) return existing
-  await conn
-    .insert(memberProfile)
-    .values({ memberId, name: DEFAULT_PROFILE_NAME, isDefault: true })
-    .onConflictDoNothing()
+  await conn.transaction(async (tx) => {
+    await lockMember(tx, memberId)
+    await tx
+      .insert(memberProfile)
+      .values({ memberId, name: DEFAULT_PROFILE_NAME, isDefault: true })
+      .onConflictDoNothing()
+  })
   const [profile] = await defaultOf()
   if (!profile) throw new Error('El perfil por defecto no existe tras crearlo')
   return profile
@@ -194,8 +208,7 @@ export async function createProfile(
 ): Promise<CreateProfileResult> {
   const conn = db ?? (await memberDb())
   return conn.transaction(async (tx) => {
-    const locked = await tx.execute(sql`select id from member where id = ${memberId} for update`)
-    if (locked.rows.length === 0) throw new Error('El miembro no existe')
+    if (!(await lockMember(tx, memberId))) throw new Error('El miembro no existe')
     if (fields.breedId != null) {
       const [placeholder] = await tx
         .select({ id: memberProfile.id })
