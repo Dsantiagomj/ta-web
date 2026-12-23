@@ -5,7 +5,7 @@ description: The four achievement collections (DofusDB achievements and categori
 tags: [achievements, payload, collections, dofusdb, autofill, slugs]
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-23T11:00:26.233Z
 sources:
   - id: openwiki-source-b086b6b1802f507b0e5a4c8f
     resource: repo://scripts/dungeon-notes.ts
@@ -85,7 +85,7 @@ sources:
     resource: repo://tests/unit/achievement-route-model.test.ts
   - id: openwiki-source-cbf5c4f18a579bd2ca1d824f
     resource: repo://tests/unit/dofusdb-map-achievement.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 ---
 
 # Achievement data model
@@ -103,7 +103,7 @@ Each editorial document links one game record and copies what its page shows. An
 
 `achievement-categories` (`src/collections/AchievementCategories.ts`) holds every DofusDB achievement category with its name, order and parent category. `achievements` (`src/collections/Achievements.ts`) holds the achievements of the categories under DofusDB's Misiones (8) and Eventos (9) roots:
 
-- `quests`: one row per objective, in order. A row with several quests is a set of alternatives (the class quest: you do the one for your class).
+- `quests`: one row per objective, in order. A row with several quests is a set of alternatives (the class quest: you do the one for your class), unless the linked DofusDB achievement lists those quests in different objectives: then `asksAll` in `src/lib/achievements/page.ts` marks the row `all` and it is done only when every quest is (Torre may join two objectives in one row, as in «El safari de almas»). If DofusDB lacks one of the quests, the row stays a set of alternatives.
 - `description` and `objectives` (2026-11-18): the achievement's in-game description and every objective name in order, including the ones that are not quests («Alineamiento 10», «Nivel 30»). An achievement page with no quest rows shows them instead of quest cards (see [Achievement page](achievement-page.md)).
 - `rewards`: experience, kamas and items, computed for a level 200 character, as on Torre's pages.
 - `countsFor`: the game achievements that require this one, directly or through another.

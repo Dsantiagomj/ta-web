@@ -60,10 +60,10 @@ sources:
     resource: repo://tests/unit/theme-picker.test.tsx
   - id: openwiki-source-ca22a46c7864184d49dc01b8
     resource: repo://tests/unit/theme.test.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Theme and mode
@@ -114,11 +114,11 @@ Because the script may change `data-mode`, `data-theme` and add `data-js`, `data
 
 ## Premium themes and the hint
 
-Public pages are stored once for everyone and the server reads no cookies, so before first paint the head script only has the hint to decide whether a Premium theme may show. The hint is not a check. The check is `applyPremium` in `src/components/theme-picker/picker-ui.ts`: `AccountSlot` calls it with every `/api/me` answer (see [Site header, footer and search](site-shell-and-search.md#account-slot)). An answer without a boolean `signedIn` (a failed or odd response) changes nothing. Otherwise it writes the hint for one year when the answer says `premium: true` or deletes it, toggles `data-premium` on `<html>`, and sets `data-theme` to `resolveTheme` of the saved `ta-theme` cookie with that entitlement, syncing the gear's name even while the menu is closed. It never rewrites `ta-theme`. A signed-out answer also deletes this device's leftover offline copies (see [Saved guides and offline](../members/saved-guides-and-offline.md)). `applyPremium` lives in `picker-ui.ts`, not in a module of its own, so `AccountSlot` reuses that chunk instead of adding another `import()` to the guide's JavaScript.
+Public pages are stored once for everyone and the server reads no cookies, so before first paint the head script only has the hint to decide whether a Premium theme may show. The hint is not a check. The check is `applyPremium` in `src/components/theme-picker/picker-ui.ts`: `AccountSlot` calls it with every `/api/me` answer `getMe` gives it, which exist only when a session hint cookie, such as this Premium hint, made the browser ask (see [Site header, footer and search](site-shell-and-search.md#account-slot)). An answer without a boolean `signedIn` (a failed or odd response) changes nothing. Otherwise it writes the hint for one year when the answer says `premium: true` or deletes it, toggles `data-premium` on `<html>`, and sets `data-theme` to `resolveTheme` of the saved `ta-theme` cookie with that entitlement, syncing the gear's name even while the menu is closed. It never rewrites `ta-theme`. A signed-out answer also deletes this device's leftover offline copies (see [Saved guides and offline](../members/saved-guides-and-offline.md)). `applyPremium` lives in `picker-ui.ts`, not in a module of its own, so `AccountSlot` reuses that chunk instead of adding another `import()` to the guide's JavaScript.
 
 ## Client modules: mode-client and mode-system
 
-The browser-side mode code is split by cost, because the header ships on every page under the 150 KB guide budget:
+The browser-side mode code is split by cost, because the header ships on every page under the 155 KB guide budget:
 
 - `src/lib/theme/mode-client.ts` is the minimal part, used by the header switch. `saveModePreference` writes the cookie and `localStorage` (inside `try/catch`; the cookie is enough if storage throws). `applyMode(mode)` removes `data-mode-pref`, sets `data-mode` and saves the mode, so pressing the switch leaves System.
 - `src/lib/theme/mode-system.ts` adds System and is loaded only by the account's Apariencia card. `systemMode()` reads `prefers-color-scheme`; `currentModePreference()` reads `data-mode-pref` and `data-mode` from `<html>`; `applyModePreference(preference)` delegates explicit modes to `applyMode` and, for `system`, sets `data-mode-pref`, paints the device's mode, hooks a single `matchMedia` change listener and saves `system`.

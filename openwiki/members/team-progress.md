@@ -12,14 +12,16 @@ sources:
     resource: repo://src/components/game/team-strings.ts
   - id: openwiki-source-0ebfb54fe4d367f0fc663c82
     resource: repo://src/components/site/AccountButton.tsx
+  - id: openwiki-source-68324a3fa51bb5d9e9de3695
+    resource: repo://src/lib/checklists/progress/quest-mark.ts
   - id: openwiki-source-51a09ea9007a6d03cb748107
     resource: repo://src/lib/members/team-http.ts
   - id: openwiki-source-158de20c943e2faf7afa2001
     resource: repo://src/lib/members/team-progress.ts
-generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-20T11:00:22.970Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Mi equipo (team progress)
@@ -38,7 +40,7 @@ verified:
 | Current Premium | 403 `premium_required` |
 | `?q=<id>,<id>…`: 1 to 200 distinct quest ids, each following the progress key rule for quests | 400 `bad_request` |
 
-It returns `{ profiles }`: every character of the member, the default first and then by creation date (the order of `/api/me`), each with the requested quests it has done. `readTeamProgress` reads all characters' rows in one query, and a quest counts as done under the same rule as `isQuestDone` in the browser: a `quest` row that is not a deletion tombstone and whose value is `{ o: 'done' }`. A query longer than 200 ids of 20 digits is refused before it is split.
+It returns `{ profiles }`: every character of the member, the default first and then by creation date (the order of `/api/me`), each with the requested quests it has done. `readTeamProgress` reads all characters' rows in one query, and a quest counts as done under the same rule as `isQuestDone` in the browser: a `quest` row that is not a deletion tombstone and whose value is `{ o: 'done' }`. A query longer than 200 ids of 20 digits is refused before it is split. Unexpected failures go through `replyToFailure`, so a member deleted mid-request gets 401 (see [Member accounts and sign-in](accounts-and-auth.md)).
 
 There is no write endpoint. Marks for another character go through the existing `POST /api/progress` with that character's `profile`, which already checks ownership and `canWriteProfile` (see [Characters](characters.md)).
 
@@ -46,14 +48,15 @@ There is no write endpoint. Marks for another character go through the existing 
 
 `src/components/game/team-island.ts` is plain DOM, no React, because the guide pages' JavaScript budget is tight. `AccountButton` imports it only for a Premium session, together with the quest-done and resume islands, so other visitors download nothing. With fewer than two characters it draws nothing.
 
-It reads what the ISR pages already render:
+It reads what the ISR pages already render. A row's `data-q` and the guide's `data-qdone` hold a quest mark (`src/lib/checklists/progress/quest-mark.ts`): one quest, alternatives written `12 34` (any of them counts, such as a class quest), or quests the game asks for together written `12+34` (done only with all of them, such as a guide covering four quests). The island reads them with `parseQuestMark` and `isMarkDone`, the same rules as the active character's controls:
+
 
 - **Quest guide**: under «Hecha» (`.qd[data-qdone]`), which since 2026-12-17 lives in the guide's end card rather than the header, a row «Tus otros personajes» with one toggle per character; the quest's name for its labels comes from the page's `.qhead__title`.
-- **Achievement pages and Dofus guides**: above each quest list (`.lq__list`), one chip per character with how many of the listed quests it has done, and a filter «Todas» / «Falta alguien» / «Todos la hicieron» with empty messages. At the end of each row (`li.lq__item[data-q]`, which may list alternative quests), the other characters' faces with «2 de 3» or «Todos la hicieron» open a menu (a bottom sheet on narrow screens) to mark per character or «Marcar para todos» / «Desmarcar a todos».
+- **Achievement pages and Dofus guides**: above each quest list (`.lq__list`), one chip per character with how many of the listed quests it has done, and a filter «Todas» / «Falta alguien» / «Todos la hicieron» with empty messages. At the end of each row (`li.lq__item[data-q]`, which may hold several quests), the other characters' faces with «2 de 3» or «Todos la hicieron» open a menu (a bottom sheet on narrow screens) to mark per character or «Marcar para todos» / «Desmarcar a todos».
 
 `startTeam` runs once per tab. It loads the page's quest ids from `/api/equipo` in chunks of 200 and draws once the answer covers the page; a failed load removes everything it drew. A `MutationObserver` re-syncs when the page's lists change, and it reloads when the page or the active character changes. It repaints on `onProgressWrite` and on `storage` events: a change of `ta-web:progress` rereads the active character's marks, and a change of `ta-web:character` (a character switch) closes any menu, rereads the characters and their progress and loads again.
 
-Changes are optimistic. `change` updates the page at once, sends one `POST /api/progress { profile, entries }` per character, built with `markQuest` like the progress sync sends them (unmarking first creates the mark so the tombstone carries the time), and reverts the characters whose request failed. A failure shows «Sin Premium no puedes marcar con …» for `403 profile_read_only` (Premium ended during the visit) or a retry message otherwise. Success shows a toast for five seconds with «Deshacer», which sends the reverse change. A row of alternatives is marked with its first quest and unmarked with every quest of it that is done. A request counter discards a load that started before a local change, so an old answer never undoes the change on screen.
+Changes are optimistic. `change` updates the page at once, sends one `POST /api/progress { profile, entries }` per character with `keepalive`, so leaving the page right after a click does not cut the write, built with `markQuest` like the progress sync sends them (unmarking first creates the mark so the tombstone carries the time), and reverts the characters whose request failed. A failure shows «Sin Premium no puedes marcar con …» for `403 profile_read_only` (Premium ended during the visit) or a retry message otherwise. Success shows a toast for five seconds with «Deshacer», which sends the reverse change. Which quests change for each character comes from `markChange`, as for the active character: an undone row of alternatives is marked with its first quest, an undone row of joint quests with the ones still missing, and a done row is unmarked with every quest of it that is done. A request counter discards a load that started before a local change, so an old answer never undoes the change on screen.
 
 ## Tests
 

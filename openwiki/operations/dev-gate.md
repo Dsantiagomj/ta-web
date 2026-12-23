@@ -25,10 +25,10 @@ sources:
     resource: repo://tests/unit/dev-gate.test.ts
   - id: openwiki-source-299f708a96902b808ff05ee6
     resource: repo://tests/unit/robots.test.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 
@@ -47,7 +47,7 @@ The code lives in `src/lib/dev-gate/` and `src/proxy.ts`. In production, locally
 | Piece | In dev | Elsewhere |
 |---|---|---|
 | `src/proxy.ts` | Adds `X-Robots-Tag: noindex, nofollow` (`NOINDEX_HEADER`) to every response, without asking for credentials | No `X-Robots-Tag` on the site: production is indexed. The panel host, when `PANEL_URL` is set, always gets `noindex` |
-| `robots.txt` (`robotsFor` in `src/lib/dev-gate/robots.ts`, served by the force-dynamic `src/app/robots.ts`) | `User-Agent: *` / `Disallow: /` | Allows everything except `/admin` and the member screens `/entrar` and `/cuenta`, disallows everything for the crawlers in `BLOCKED_CRAWLERS`, and points at `<public origin>/sitemap.xml` (`siteUrl`) |
+| `robots.txt` (`robotsFor` in `src/lib/dev-gate/robots.ts`, served by the force-dynamic `src/app/robots.ts`) | `User-Agent: *` / `Disallow: /` | Allows everything except `/admin`, disallows everything for the crawlers in `BLOCKED_CRAWLERS`, and points at `<public origin>/sitemap.xml` (`siteUrl`). The member screens (`/entrar`, `/cuenta`, `/guardadas`, `/grupo`, `/planificador`) are not disallowed: they carry `noindex`, and a crawler that may not fetch a page never reads it and can still index the bare address |
 | `/sistema` (`isDesignCatalogEnabled`) | Renders the component catalog, itself `noindex` | 404 in production |
 | Sentry | Reports with the `dev` environment when `SENTRY_DSN` is set | `production`, or off locally and in CI |
 

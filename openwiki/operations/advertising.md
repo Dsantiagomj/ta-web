@@ -3,9 +3,6 @@ type: operations
 title: Advertising
 description: How ads reach the public site, covering the ADS_ENABLED switch, the administrator-only «Publicidad» global and its networks, the inline head script that skips premium members, frames and account screens and loads consent-gated networks after the AdSense CMP, /ads.txt, the CSP it opens and the cache the global's hook expires.
 tags: [ads, adsense, payload-globals, csp, operations]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
 sources:
   - id: openwiki-source-7a2845694b67f1018000b585
     resource: repo://src/app/(frontend)/layout.tsx
@@ -37,7 +34,10 @@ sources:
     resource: repo://tests/unit/ad-networks.test.ts
   - id: openwiki-source-6fae1772cb09867ac07a4ac6
     resource: repo://tests/unit/ads.test.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Advertising
@@ -77,7 +77,7 @@ Administrators can paste the whole `<script>` tag a network gives them. A `befor
 
 `src/app/(frontend)/layout.tsx` computes `adNetworks` (none unless `adsEnabled`) and, when any exist, renders `adsScript` inline in `<head>` after the mode and Umami scripts. The script's JSON config escapes `<`, so a URL containing `</script>` cannot close the tag. In the browser it:
 
-1. Requests `/api/me` when accounts are not off and stores the promise in `window.__taMe`, so the header's account button reuses the same request (see [Site shell and search](../frontend/site-shell-and-search.md)).
+1. Requests `/api/me` when accounts are not off and a cookie hints at a session (`MAY_HAVE_SESSION` from `src/lib/site/session-hint.ts`, passed into the script as a regular expression), and stores the promise in `window.__taMe`. `getMe` in `src/lib/site/me.ts` takes it from there, so the account button and every other island reuse the same request and the page makes one call (see [Site shell and search](../frontend/site-shell-and-search.md)). Without a session hint nothing is asked and the visitor gets ads.
 2. Stops inside a frame (the panel's live preview frames the site) and on `NO_ADS_PATHS`: `/admin`, `/vista-previa`, `/entrar` and `/cuenta`, where passwords are typed. The path is decoded once, lowercased and has repeated slashes collapsed; a path that fails to decode or still contains `%` gets no ads. Links to `/cuenta` in the account menu are plain `<a>` elements so the document reloads and no ad script survives into the account screens.
 3. Waits for both the `load` event and the `/api/me` answer, giving up on the answer after 3 seconds. A `premium: true` member gets no ads (see [Premium and billing](../members/premium-and-billing.md)); a failed or slow `/api/me` means ads, because the visitor is not known to be premium.
 4. Loads the networks that do not wait for consent first, in panel order. AdSense is one of them; its Privacy & messaging banner is a Google-certified CMP.
@@ -96,6 +96,6 @@ Administrators can paste the whole `<script>` tag a network gives them. A `befor
 
 ## Tests
 
-- `tests/unit/ads.test.ts`: `adsEnabled`, `servesAds` path normalization, and `adsScript` run in a simulated browser covering premium, `/api/me` failure and timeout, the `load` wait, frames, TCF ordering and failures, panel network ordering, `--ads-bottom` and the `</script>` escape.
+- `tests/unit/ads.test.ts`: `adsEnabled`, `servesAds` path normalization, and `adsScript` run in a simulated browser covering premium, no `/api/me` request without a session cookie, `/api/me` failure and timeout, the `load` wait, frames, TCF ordering and failures, panel network ordering, `--ads-bottom` and the `</script>` escape.
 - `tests/unit/ad-networks.test.ts`: `parseAdScript` with AdSense and flower-ads tags, attribute quoting and rejected inputs, plus `resolveAds` and `adsTxt`.
 - `tests/integration/ads.test.ts`: defaults before the first save, administrator-only access, saving a pasted tag, rejecting a non-https script, and a global saved with no networks.

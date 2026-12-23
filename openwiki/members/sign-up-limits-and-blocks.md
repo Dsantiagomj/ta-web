@@ -20,6 +20,8 @@ sources:
     resource: repo://src/lib/members/devices.ts
   - id: openwiki-source-0d30456024aefaadb609beee
     resource: repo://src/lib/members/schema.ts
+  - id: openwiki-source-389871e70977817475721186
+    resource: repo://src/lib/members/sign-up-attempt.ts
   - id: openwiki-source-c9f06609350d992abb6b4550
     resource: repo://src/lib/members/sign-up-cap.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -30,10 +32,10 @@ sources:
     resource: repo://tests/integration/member-devices.test.ts
   - id: openwiki-source-6cb28dd5781d6e27a5753507
     resource: repo://tests/integration/member-signup-cap.test.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Sign-up limits and account blocks
@@ -42,16 +44,18 @@ Member accounts (see [Member accounts and sign-in](accounts-and-auth.md)) have f
 
 | Brake | Where | What it stops | Configured by |
 |-------|-------|---------------|---------------|
-| Per-device limit | `src/lib/members/devices.ts` | More than N sign-ups from one browser in 30 days | `MEMBERS_SIGNUPS_PER_DEVICE` (default 3) |
+| Per-device limit | `src/lib/members/devices.ts` | More than N sign-ups from one browser in 30 days, email, Google and Discord together | `MEMBERS_SIGNUPS_PER_DEVICE` (default 3) |
 | Daily email cap | `src/lib/members/sign-up-cap.ts` | Email-and-password sign-ups past a daily total | `MEMBERS_EMAIL_SIGNUPS_PER_DAY` (default 50, `0` closes) |
-| Per-IP daily cap | `src/lib/members/sign-up-cap.ts` | One IP spending the daily cap | `MEMBERS_EMAIL_SIGNUPS_PER_IP_PER_DAY` (default 10) |
+| Per-IP daily cap and network reserve | `src/lib/members/sign-up-cap.ts` | One IP or a few networks spending the daily cap | `MEMBERS_EMAIL_SIGNUPS_PER_IP_PER_DAY` (default 10) |
 | Account block | `src/lib/members/blocks.ts`, `device-report.ts` | Any new session for a blocked member | An administrator in `/admin/dispositivos` |
 
-All three sign-up guards are Better Auth plugins that `createMemberAuth` passes to `memberAuthPlugins` as `guards`. They run after the terms and name checks and before the closed beta, so an email on the beta list and one outside it get the same 403 and the response never reveals the list. The variables are documented in `.env.example`; see [Configuration](../architecture/configuration.md).
+The sign-up guards are Better Auth plugins that `createMemberAuth` passes to `memberAuthPlugins` as `guards`: the daily cap, the device limit and `memberSignUpAtomic`. They run after the terms and name checks and before the closed beta, so an email on the beta list, one outside it and one already registered get the same 403 and the response never reveals the list.
+
+Each request to `auth.handler` carries a `SignUpAttempt` (`src/lib/members/sign-up-attempt.ts`, kept in an `AsyncLocalStorage`). The hooks note on it what they took (the cap's slot, the browser and email hashes, the new member id), `databaseHooks.account.create.after` marks that the account was created, and when the response is ready, or the handler threw, each guard's `settle` closes its part in order: the atomic sign-up deletes a member left without an account (see [Member accounts and sign-in](accounts-and-auth.md)), the cap returns what was not spent, and the device limit counts the attempt. A `settle` never throws. The variables are documented in `.env.example`; see [Configuration](../architecture/configuration.md).
 
 These brakes limit how many accounts are created. A different limit applies to sessions: a free account keeps a limited number of devices signed in, and the `session.create.after` hook signs out the oldest when a new one opens (see [Premium entitlements and billing](premium-and-billing.md#device-limit-on-free-accounts)).
 
-None of these is a hard contract. Clearing cookies or a private window skips the device limit, and two simultaneous sign-ups right at the daily cap can both pass. They are cheap brakes for quota and duplicate characters, and the panel sees the rest.
+The daily and per-IP caps hold under concurrency, because the slot is taken inside a transaction. The device limit is softer: clearing cookies or a private window skips it. These are cheap brakes for quota and duplicate characters, and the panel sees the rest.
 
 ## The device cookie and the per-device limit
 
@@ -59,7 +63,7 @@ None of these is a hard contract. Clearing cookies or a private window skips the
 
 Every sign-up and every new session writes a row to `member_device`: one row per member and browser, holding an HMAC-SHA256 of the device id and another of the `cf-connecting-ip` address, both keyed with the Better Auth secret. The raw id and IP are never stored. A return visit updates `last_seen_at`, keeps the last known IP hash, and `signed_up` stays true once set. Rows cascade when the member is deleted, and the account export lists them without the hashes (see [Member screens](member-screens.md)). Writing the row never fails a sign-up or sign-in; errors are only logged.
 
-The limit counts rows with `signed_up = true` for the device hash in the last 30 days:
+The limit counts rows with `signed_up = true` for the device hash in the last 30 days, so an account created with email, Google or Discord counts the same. Email sign-up also counts the attempts that answered 200 without creating an account (the email was already registered or is outside the beta): `settle` notes one per email in `member_rate_limit` under `signup-device:<device HMAC>:<email HMAC>` for 30 days, none when that email already signed up from this browser, and drops the note once the account exists. A sign-up that failed counts nothing. Google and Discord count only created accounts. Account deletion removes the notes for the member's email (`signUpNotesOf`).
 
 - **Email sign-up**: a `before` hook on `/sign-up/email` throws 403 `DEVICE_SIGN_UP_LIMIT` when the browser is full. A browser without the cookie gets a fresh one in that `before` hook on every email sign-up attempt, whether or not an account is created, so the cookie's presence cannot reveal that an email already exists or is outside the beta.
 - **Google or Discord**: starting `/sign-in/social` hands out the cookie so the callback carries it. `checkUserCreate`, called from `databaseHooks.user.create.before`, refuses to create a new member from a full browser during an OAuth callback; Better Auth turns the error into `?error=DEVICE_SIGN_UP_LIMIT` on `/entrar`.
@@ -69,15 +73,30 @@ If the database read fails, the limit lets the sign-up through; Turnstile and th
 
 ## Daily email sign-up cap
 
-Each email-and-password sign-up sends at least one Resend email, and Resend's free daily quota is shared with password and email changes. The cap counts `credential` accounts in `member_account` created since midnight UTC (Resend's day), straight from the database with no separate counter. Google and Discord send no email and never count.
+Each email-and-password sign-up sends at least one Resend email, and Resend's free daily quota is shared with password and email changes. Google and Discord send no email and never count.
 
-`memberSignUpCap` rejects `/sign-up/email` with 403 `SIGN_UP_CLOSED` when the cap is reached; `MEMBERS_EMAIL_SIGNUPS_PER_DAY=0` closes email sign-up from the first request. The `/entrar/registro` page asks the same question through `emailSignUpOpenNow` and hides the email form, but the server-side hook is what stops a direct API call. The page reads a database failure as open.
+The day's count lives in `member_rate_limit` under `signup-day:<UTC date>` (Resend's day), with no migration. `emailSignUpsToday` reads it as the larger of that counter and the `credential` accounts created since midnight UTC, so the first day the counter exists does not start at zero. `last_request` holds the next UTC midnight, so Better Auth's own cleanup does not drop the row early.
 
-## Per-IP daily cap
+`memberSignUpCap` takes the slot in the `before` hook of `/sign-up/email`. `takeSignUpSlot` upserts the day row first, which locks it, then reads the IP and network counters, checks `signUpFits` and adds one to all three in the same transaction; simultaneous sign-ups queue on the day row and each sees the one before it. A sign-up that does not fit gets 403 `SIGN_UP_CLOSED`; `MEMBERS_EMAIL_SIGNUPS_PER_DAY=0` closes email sign-up from the first request. The hook throws if it runs outside `auth.handler`, because nobody would return the slot.
 
-Without it, one IP rotating inside Better Auth's 3-sign-ups-per-10-minutes limit could spend the whole daily cap. The counter lives in `member_rate_limit` under `signup-ip:<UTC day>:<HMAC of the IP bucket>`, with the same `incrementIn` upsert as the Resend quota counter, expiring at the next UTC midnight. The bucket is the IPv4 address as is, an IPv4-mapped IPv6 address as its IPv4, or the /64 prefix for IPv6; a malformed address counts as its own text so the sign-up never fails over the IP's shape.
+`settle` decides what was spent:
 
-The `before` hook rejects with the same `SIGN_UP_CLOSED` code when the IP's count reached the limit. The count goes up only in `databaseHooks.account.create.after` for `credential` accounts, so rejected sign-ups (terms, breached password, duplicate email) and OAuth spend nothing. Without a client IP, which only happens outside production, the hook lets the request through. Rows are never deleted; one remains per IP and day with a sign-up.
+- An account was created: the slot is spent. Deleting the account later does not return it, since its email already went out.
+- A 200 without an account (an email already registered or outside the beta): no email went out, so the day slot comes back, but the IP and network keep counting as for any sign-up.
+- An error: the whole slot comes back. If returning it fails, the response does not change and the error goes to Sentry.
+
+The `/entrar/registro` page asks the same question through `emailSignUpOpenNow` and hides the email form, but the server-side hook is what stops a direct API call. The page reads a database failure as open.
+
+## Per-IP cap and the network reserve
+
+Without them, one IP rotating inside Better Auth's 3-sign-ups-per-10-minutes limit, or a few busy networks, could spend the whole daily cap. Each request with a client IP has two more counters, keyed with an HMAC and never the address:
+
+- `signup-ip:<date>:<HMAC>`: the IPv4 address, or the IPv6 /64 as Better Auth groups it. Capped by `MEMBERS_EMAIL_SIGNUPS_PER_IP_PER_DAY` (default 10).
+- `signup-net:<date>:<HMAC>`: the network, which is the IPv4 address itself or the IPv6 /48 a provider may give one customer.
+
+An IPv4-mapped IPv6 address counts as its IPv4, and a malformed address counts as its own text, so a sign-up never fails over the IP's shape.
+
+The day has two halves. The first is open to anyone up to the per-IP cap. The second (`floor(perDay / 2)`) is reserved for networks that have not signed anyone up today, one account per network, so email sign-up stays open for new people even when a few networks sign up a lot. A request without a client IP, which only happens outside production, fits only in the first half, because nothing says it comes from a new network.
 
 ## Blocking an account
 
@@ -97,6 +116,6 @@ The buttons are server actions. Each call reads the panel user again from Payloa
 
 ## Tests
 
-- `tests/integration/member-devices.test.ts`: the cookie is identical for new, existing and out-of-beta emails, IPs are stored as HMACs, the fourth sign-up from one browser is a 403 that creates nothing, sign-ups older than 30 days stop counting, and Google is refused from a full browser.
-- `tests/integration/member-signup-cap.test.ts`: the daily cap and `0`, `emailSignUpOpen` matching the server, the same answer inside and outside the beta, Google unaffected, and the per-IP cap that only successful credential accounts spend.
+- `tests/integration/member-devices.test.ts`: the cookie is identical for new, existing and out-of-beta emails, IPs are stored as HMACs, the fourth sign-up from one browser is a 403 that creates nothing, sign-ups older than 30 days stop counting, an email sign-up counts once whether or not it creates an account while a failed one does not, Google counts only created accounts, and Google is refused from a full browser.
+- `tests/integration/member-signup-cap.test.ts`: the daily cap and `0`, `emailSignUpOpen` matching the server, the same answer inside and outside the beta, Google unaffected, the per-IP cap, the network reserve (one per new network, the IPv6 /48, no reserve without an IP), concurrent sign-ups at the last slot, and the slot returned whole on a rejection, partly on a 200 without an account, and not at all when the account is later deleted.
 - `tests/integration/member-device-report.test.ts`: the shared-browser report and its ordering, blocking that ends sessions and refuses email, Google and the verification link, idempotent block and unblock, and the administrator-only check.

@@ -56,6 +56,8 @@ sources:
     resource: repo://src/lib/achievements/queries.ts
   - id: openwiki-source-5adac35ccfda79779c93cc21
     resource: repo://src/lib/achievements/strings.ts
+  - id: openwiki-source-68324a3fa51bb5d9e9de3695
+    resource: repo://src/lib/checklists/progress/quest-mark.ts
   - id: openwiki-source-af2465572edd8138ad48c4b8
     resource: repo://src/lib/dofus-guides/page.ts
   - id: openwiki-source-d118161b5d38ff2095848286
@@ -82,10 +84,10 @@ sources:
     resource: repo://tests/unit/achievement-page.test.ts
   - id: openwiki-source-11e7656b6f45e0df5e5226e7
     resource: repo://tests/unit/alignment-quest-numbers.test.ts
-generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-20T11:00:22.970Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Achievement page
@@ -134,8 +136,8 @@ The preview has its own loader in `src/app/(frontend)/vista-previa/[slug]/previe
 Saves expire only what changed for a visitor (see [Cache revalidation on publish](../architecture/cache-revalidation.md)). `achievementPagesRevalidation` in `src/collections/revalidate-guides.ts` compares the published row before and after the save:
 
 - A draft, or a page never published, expires nothing.
-- A change only in fields this page alone shows (`intro`, `outro`, `paths`, `prerequisites`, `rewards`, `background`, `importSnapshot`, `contentUpdatedAt`) expires this page's tag and the sitemap.
-- Publishing, unpublishing, deleting or changing any other field expires this page, the achievement pages of the same metalogro and the guides of its quests (`pagesShowingAchievementPage`), plus the data of every Dofus guide and checklist. A change to a field the lists read (`_status`, `name`, `slug`, `state`, `group`, `order`, `quests`, `achievement`) also expires the `achievement-pages`, `guide-pages` and `dofus-guides` list tags.
+- A change only in fields this page alone shows (`intro`, `outro`, `prerequisites`, `rewards`, `background`, `importSnapshot`, `contentUpdatedAt`) expires this page's tag and the sitemap.
+- Publishing, unpublishing, deleting or changing any other field expires this page, the achievement pages of the same metalogro and the guides of its quests (`pagesShowingAchievementPage`), plus the data of every Dofus guide and checklist. A change to a field the lists read (`_status`, `name`, `slug`, `state`, `group`, `order`, `quests`, `paths`, `achievement`; the metalogros index splits each achievement's rows by its paths) also expires the `achievement-pages`, `guide-pages` and `dofus-guides` list tags.
 
 A quest guide's shared change expires the achievement pages that show it (its quest's page, the pages whose quests need it, and the pages that link it in their prerequisites), and a metalogro whose name or slug changes expires its achievement pages. Changing or deleting a media file still expires every guide, achievement page, Dofus guide, checklist and standalone page, because no lookup can tell where a file shows.
 
@@ -150,7 +152,7 @@ Outside a Next request (scripts, the import, tests) `revalidateTag` throws a "st
   - Prerequisites: the rows Torre wrote in the page's «Prerrequisitos», each linked to its guide when a visitor can see it; a row with a chosen but unpublished guide has no link, and a row with no guide links the published page its text names (`prerequisiteLink`). With no rows, the quests required by the page's quests that are not part of the achievement, deduplicated, each linked to its published guide when there is one.
   - Rewards: experience, kamas and items from the page's `rewards`; an item row links the published page named like the item (`linkRewardItems`).
 - **Necesitarás en total** (`achievementNeeds`, below).
-- **Quest cards**: one per quest row, built by the exported `questCards`, with its number, level, title and the NPC render of its giver. The title is the name Torre gave the row, or the quest's name when he left it empty. The card links to a published guide when the row has one quest with a guide, or when every alternative of the row leads to the same guide (Torre writes one guide for all and links it to one of them); alternatives that lead to different guides get no link (`rowGuide`). A card still without a link takes one from the published quest guide whose title matches its own (`linkCardTitles`), never from an achievement or Dofus guide of the same name and never the page itself; the Dofus guide page reuses it. Each card also carries `questIds`, the row's DofusDB quest IDs without repeats (`rowQuestIds`, from each quest's `dofusId`), so a row of alternatives counts as done with any of them.
+- **Quest cards**: one per quest row, built by the exported `questCards`, with its number, level, title and the NPC render of its giver. The title is the name Torre gave the row, or the quest's name when he left it empty. The card links to a published guide when the row has one quest with a guide, or when every alternative of the row leads to the same guide (Torre writes one guide for all and links it to one of them); alternatives that lead to different guides get no link (`rowGuide`). A card still without a link takes one from the published quest guide whose title matches its own (`linkCardTitles`), never from an achievement or Dofus guide of the same name and never the page itself; the Dofus guide page reuses it. Each card also carries `questIds`, the row's DofusDB quest IDs without repeats (`rowQuestIds`, from each quest's `dofusId`), so a row of alternatives counts as done with any of them. A row that `questRows` marked `all` (the DofusDB achievement lists its quests in different objectives, see [Achievement data model](achievement-data.md)) also carries `allQuests`, and counts as done only when every quest is.
 - **Paths** («Vías»): when the page names two or more paths and a row splits (see [Achievement data model](achievement-data.md)), `splitPaths` divides the rows. `quests` then holds only the common rows, and `paths` holds one entry per path with its name, «N misiones - Niveles X a Y», its cards (numbered after the common ones) and its own «Necesitarás en total» (the common rows plus its own). The [Dofus guide page](../dofus-guides/dofus-guide-page.md) reuses `questRows`, `questCards` and `cardLevels` for the quests of each achievement it lists.
 - **Metalogro list**: the metalogro's pages in order (`group.items`). The current one is marked; one that is not `published` is disabled, without a link. The page does not render this list; it only feeds previous and next.
 - **Previous and next**: the neighbours of the current page in that list. A neighbour that is not published shows dimmed with "En preparación" and no link.
@@ -239,7 +241,7 @@ The page's only client island is the guide's `PageEnhancements`, here for the re
 
 ### Quest done marks
 
-The quest list takes part in «Misiones hechas en toda la web» (see [Checklist progress](../checklists/progress.md)). `NumberedQuests` writes each row's `questIds` into a `data-q` attribute (space-separated, through `questIdsAttr` in `src/components/game/QuestDone.tsx`), and `AchievementQuests` renders one `QuestListLock` under its heading: a line that says what Premium gives with «Ver Premium». The markup is the same for everyone, because the page is ISR; CSS on `html[data-premium]` decides whether the lock shows. The marks themselves come from the Premium quest-done island, which the header account button loads only for a Premium session and which reads the `data-q` rows, not from the page's own islands.
+The quest list takes part in «Misiones hechas en toda la web» (see [Checklist progress](../checklists/progress.md)). `NumberedQuests` writes each row's `questIds` into a `data-q` attribute through `questMarkAttr` in `src/lib/checklists/progress/quest-mark.ts`: space-separated for alternatives, joined with `+` for a row that asks for all of them, and `AchievementQuests` renders one `QuestListLock` under its heading: a line that says what Premium gives with «Ver Premium». The markup is the same for everyone, because the page is ISR; CSS on `html[data-premium]` decides whether the lock shows. The marks themselves come from the Premium quest-done island, which the header account button loads only for a Premium session and which reads the `data-q` rows, not from the page's own islands.
 
 ## Breadcrumb
 

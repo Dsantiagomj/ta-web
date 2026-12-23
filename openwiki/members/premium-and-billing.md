@@ -10,8 +10,8 @@ sources:
     resource: repo://src/app/(frontend)/entrar/page.tsx
   - id: openwiki-source-8d77221a74d4c947e2508af0
     resource: repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx
-  - id: openwiki-source-90182fdeabeb5c115ecbd1e9
-    resource: repo://src/app/sitemap.ts
+  - id: openwiki-source-d80d8d03b9143a8012a80fbd
+    resource: repo://src/app/sitemap.xml/route.ts
   - id: openwiki-source-003d0ad6953797a2a52dad58
     resource: repo://src/components/admin/members/actions.ts
   - id: openwiki-source-14fe6c265924f898b78b553d
@@ -22,6 +22,8 @@ sources:
     resource: repo://src/components/members/premium/PremiumLock.tsx
   - id: openwiki-source-d93ff663569ecbe6cd53bbf8
     resource: repo://src/components/members/suscripcion/PlanCard.tsx
+  - id: openwiki-source-dc5329e7e86b7a74872c49ca
+    resource: repo://src/components/premium/premium-strings.ts
   - id: openwiki-source-a7f9524df4d6d73cb0557551
     resource: repo://src/components/premium/PremiumPage.tsx
   - id: openwiki-source-ce06b3adea727a7dc4cf5244
@@ -54,10 +56,10 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-0f56d070a52aeec9d627f3ad
     resource: repo://tests/unit/member-viewer-isr.test.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Premium entitlements and billing
@@ -90,8 +92,8 @@ Public pages are cached once for everyone (see [Request pipeline](../architectur
 Premium surfaces never say how Premium was obtained or how to pay: there is no checkout yet, so every call to action points to `/premium`.
 
 - **`PremiumLock` and `PlanTag`** (`src/components/members/premium/PremiumLock.tsx`) are stateless and render on server or client. The lock is a sentence naming what is locked, a lock icon in the Premium colour and a «Ver Premium» link to `/premium`, never the colour alone. The `inline` variant sits next to the locked control; the `slot` variant is a dashed card where the Premium action would go, with «Ver Premium» as a secondary button. `PlanTag` names the plan from `/api/me` in words: «Premium» in the Premium tone, «Cuenta gratis» and «Premium terminado» neutral.
-- **`/premium`** (`src/app/(frontend)/premium/[[...ruta]]/page.tsx`) is one page for everyone: ISR with `revalidate = 86400`, never reading the session or entitlements, so there is no «already Premium» variant. It gets the Discord link from the site settings and the free device count from `freeSessionLimit`. `PremiumPage` shows a «Muy pronto» block with a Discord button, a Free vs Premium comparison table (characters, devices at once, ads, then one row per Premium tool), what Premium includes, a note on the free device limit, what stays free, and an FAQ that says extra characters are kept read-only after Premium ends. The sitemap adds `/premium` explicitly because no panel document backs it.
-- **«Suscripción»** (`/cuenta/suscripcion`, force-dynamic) renders `PlanCard` from `account.plan` and the configured device limit. Free shows 1 character, the device limit and ads, with a «Ver Premium» primary button; Premium shows any number of characters, all devices and no ads, with an «Activo» tag; lapsed shows that extra characters can be seen but not edited, the device limit and «Volver a Premium». The card shows no end date, because the account does not store one for the member yet.
+- **`/premium`** (`src/app/(frontend)/premium/[[...ruta]]/page.tsx`) is one page for everyone: ISR with `revalidate = 86400`, never reading the session or entitlements, so there is no «already Premium» variant. It gets the Discord link from the site settings and the free device count from `freeSessionLimit`. Its title and description come from `indexMetadata` with its own texts (`premiumStrings.seo` in `premium-strings.ts`, which holds the page's copy), because it is shared and listed in the sitemap like an index. `PremiumPage` shows a «Muy pronto» block with a Discord button, a Free vs Premium comparison table (characters, «Hasta 99» with Premium from `PREMIUM_PROFILE_LIMIT`, devices at once, ads, then one row per Premium tool), what Premium includes, a note on the free device limit, what stays free, and an FAQ that says extra characters are kept read-only after Premium ends. The sitemap (`src/app/sitemap.xml/route.ts`) adds `/premium` explicitly because no panel document backs it.
+- **«Suscripción»** (`/cuenta/suscripcion`, force-dynamic) renders `PlanCard` from `account.plan` and the configured device limit. Free shows 1 character, the device limit and ads, with a «Ver Premium» primary button; Premium shows up to `PREMIUM_PROFILE_LIMIT` (99) characters, all devices and no ads, with an «Activo» tag; lapsed shows that extra characters can be seen but not edited, the device limit and «Volver a Premium». The card shows no end date, because the account does not store one for the member yet.
 - **Themes**: Bonta, Brâkmar and Ocre are Premium-only; see [Theme and mode](../frontend/theme-and-mode.md#premium-themes-and-the-hint).
 
 ## Device limit on free accounts

@@ -10,6 +10,8 @@ sources:
     resource: repo://scripts/fix-lost-letter-slugs.ts
   - id: openwiki-source-7ad9a198e69c253980868284
     resource: repo://scripts/redirects/build-stub-redirects.ts
+  - id: openwiki-source-1fa432ccfd33a86db645af45
+    resource: repo://scripts/redirects/read-all-docs.ts
   - id: openwiki-source-fafd2870de82b70071978944
     resource: repo://scripts/redirects/stub-map.ts
   - id: openwiki-source-394f592b7129d91f3031a0e2
@@ -22,10 +24,14 @@ sources:
     resource: repo://src/app/(frontend)/site-data.ts
   - id: openwiki-source-9693c3b4699e943c55c0d6f4
     resource: repo://src/app/(frontend)/slug-conocido/route.ts
-  - id: openwiki-source-90182fdeabeb5c115ecbd1e9
-    resource: repo://src/app/sitemap.ts
+  - id: openwiki-source-3061e3a8e501d4b8bc05c253
+    resource: repo://src/app/global-not-found.tsx
+  - id: openwiki-source-d80d8d03b9143a8012a80fbd
+    resource: repo://src/app/sitemap.xml/route.ts
   - id: openwiki-source-9b463f6e95f19dbe107025a0
     resource: repo://src/collections/Redirects.ts
+  - id: openwiki-source-4f2e53306895c158accd92ec
+    resource: repo://src/collections/revalidate-guides.ts
   - id: openwiki-source-a93f1ff2ed8916a30885274d
     resource: repo://src/collections/root-slug.ts
   - id: openwiki-source-a3a5ee234cca72cd23e5a201
@@ -50,6 +56,8 @@ sources:
     resource: repo://src/lib/redirects/queries.ts
   - id: openwiki-source-2d620fc50059960f72ea2ef8
     resource: repo://src/lib/redirects/slug-redirects.ts
+  - id: openwiki-source-adfb85d7e3a0787cb2bbed03
+    resource: repo://src/lib/redirects/slug-snapshot.ts
   - id: openwiki-source-ad90cd8e9adaf3420039eb76
     resource: repo://src/lib/redirects/strings.ts
   - id: openwiki-source-d1e24e2e789285adcf1d4076
@@ -62,6 +70,8 @@ sources:
     resource: repo://src/lib/site/canonical-host.ts
   - id: openwiki-source-0fa0f0f5e78cf27e39bf0e1c
     resource: repo://src/lib/site/doc-tag.ts
+  - id: openwiki-source-2637012080c19560cf6fc4aa
+    resource: repo://src/lib/site/edge-cache.ts
   - id: openwiki-source-d7984cca81aea65b0b072b91
     resource: repo://src/lib/site/live-slugs.ts
   - id: openwiki-source-2e24cfbb628a19f71e2bf154
@@ -84,6 +94,8 @@ sources:
     resource: repo://tests/unit/legacy-redirects-proxy.test.ts
   - id: openwiki-source-76b373a8d442ad4c95cdc9d3
     resource: repo://tests/unit/lost-letters.test.ts
+  - id: openwiki-source-577bc028d27c09e78269a916
+    resource: repo://tests/unit/not-found-page.test.tsx
   - id: openwiki-source-682b4ae84c67d5f34ac5396f
     resource: repo://tests/unit/proxy-unknown-slug.test.ts
   - id: openwiki-source-0c8031c037c760eff8d2923b
@@ -92,16 +104,20 @@ sources:
     resource: repo://tests/unit/robots.test.ts
   - id: openwiki-source-1671321acf5a442819c95f78
     resource: repo://tests/unit/site-links.test.ts
+  - id: openwiki-source-62e5a36d160a00b20aa82106
+    resource: repo://tests/unit/sitemap-route.test.ts
   - id: openwiki-source-7d83132159a0b5463b4737b0
     resource: repo://tests/unit/sitemap.test.ts
   - id: openwiki-source-903f34c0649a5042a4e32af3
     resource: repo://tests/unit/slug-redirects.test.ts
+  - id: openwiki-source-bb37d3b89f33065093a57e7f
+    resource: repo://tests/unit/slug-snapshot.test.ts
   - id: openwiki-source-bdd83d0bfa58ad00bbe25676
     resource: repo://tests/unit/stub-redirects.test.ts
-generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-20T11:00:22.970Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Legacy redirects, sitemap and robots.txt
@@ -150,7 +166,9 @@ The rules, also in AGENTS.md (Redirects):
 
 1. **Bare domain.** `canonicalHostRedirect` (`src/lib/site/canonical-host.ts`) answers a 301 to the same path and query on `www` when the request reached `torrentearcano.com` (read by `requestHost` from the first `X-Forwarded-Host` value, else `Host`; the panel-host routing reads the host the same way) and the public origin is on `www`. The path is appended to the origin, never resolved against it, so `//other.com` or `/\other.com` cannot change the host; an origin without `www` (dev, tests) never redirects. `tests/unit/canonical-host-proxy.test.ts` covers it.
 2. **The legacy table** (below).
-3. **Unknown addresses.** Because `/[slug]` is ISR and Next would store a 404 for every invented address, `classifyPath` (`src/lib/redirects/known-slugs.ts`) lets the home page and generated files (`robots.txt`, `ads.txt`, `sitemap.xml` and the generated icons) through, lets the site's own first-level routes through with their sub-paths (`admin`, `api`, `buscar`, the member routes `entrar`, `cuenta`, `premium` and `compacto`, the Premium routes `guardadas` and `planificador`, the checklist group invitations under `grupo` (see [Checklist groups](../members/checklist-groups.md)), and the others in `OWN_ROUTES`, plus the indexes and `/sin-conexion`, which have no sub-paths, while a slug that only starts like one, such as `entrar-al-templo`, is still looked up), sends what can be no page (`/zz.php`, `/a/b/c`, `/checklists/x`) straight to `/no-existe`, an uncached 404 with the site layout, and asks `/slug-conocido` about a possible `/<slug>` or `/<slug>/og`; only a definite `known: false` is rewritten, and any lookup failure lets the request through. The same lookup answers changed slugs: when `/slug-conocido` returns a `to` for `/<slug>` itself (not its `/og` card), the proxy answers a 308 to `/<to>` on the public origin with a single `Location` header. Before 2026-12-07 the ISR route sent that redirect, and its first render emitted the `Location` header twice. `tests/unit/proxy-unknown-slug.test.ts` covers it.
+3. **Unknown addresses.** Because `/[slug]` is ISR and Next would store a 404 for every invented address, `classifyPath` (`src/lib/redirects/known-slugs.ts`) lets the home page and generated files (`robots.txt`, `ads.txt`, `sitemap.xml` and the generated icons) through, and checks the site's own first-level routes against `OWN_ROUTES`, which says what each one owns below it: everything (`api`, `admin`, `_next`), the route with or without one sub-page (`vista-previa`), exactly one sub-page (`compacto`, and the checklist group invitations at `/grupo/<code>`, see [Checklist groups](../members/checklist-groups.md)), or only a listed set (`entrar` and its `registro`, `restablecer`, `revisa-tu-correo` and `nueva-clave` screens, `cuenta` and its `personaje`, `suscripcion`, `privacidad` and `bienvenida` screens, and none at all for `guardadas`, `sin-conexion`, `planificador`, the indexes, `premium`, `buscar`, `sistema`, `og` and `slug-conocido`). A path a route owns passes; any other path under that route is missing, because the ISR home page (`[[...inicio]]`) would otherwise take it and store each answer. A slug that only starts like a route, such as `entrar-al-templo`, is still looked up. What can be no page (`/zz.php`, `/a/b/c`, `/checklists/x`, `/cuenta/x`) is rewritten straight to `NOT_FOUND_PATH` (`/_not-found`), which `src/app/global-not-found.tsx` renders as a force-dynamic, uncached 404 with the site layout, fully rendered on the server so it shows without JavaScript. A possible `/<slug>`, `/<slug>/og`, checklist step `/<slug>/paso/<n>` or `/<slug>/objetos` is looked up: first in the in-memory slug snapshot, then, when there is no fresh copy, by asking `/slug-conocido`. Only a definite `known: false` is rewritten, and any lookup failure lets the request through.
+
+   The snapshot (`src/lib/redirects/slug-snapshot.ts`) is the indexed slug list (`indexLookup`: a set of pages and a map of rows) kept on `globalThis`, because `next start` runs the proxy and the routes in one process but compiles them separately, so a module variable would be two copies. The proxy cannot fill it itself (outside a route `unstable_cache` would not refresh), so `/slug-conocido` fills it through `refreshSlugSnapshot` each time it answers. A copy lasts `SNAPSHOT_MAX_AGE_MS` (one minute), which bounds how long writes made outside the server take to show. Expiring any of the `SLUG_LOOKUP_TAGS` (every page tag plus `redirects`) in the panel's revalidation hooks calls `dropSlugSnapshot`, which discards the copy and, for `SNAPSHOT_HOLD_MS` (one minute), refuses to store a new one, since a read during the saving request can still see the old list. `tests/unit/slug-snapshot.test.ts` covers it. The same lookup answers changed slugs: when `/slug-conocido` returns a `to` for `/<slug>` itself (not its `/og` card), the proxy answers a 308 to `/<to>` on the public origin with a single `Location` header. Before 2026-12-07 the ISR route sent that redirect, and its first render emitted the `Location` header twice. `tests/unit/proxy-unknown-slug.test.ts` covers it.
 
 For the legacy table, `legacyResponse` looks the path up:
 
@@ -171,7 +189,7 @@ A page whose slug is a table source would never be seen, because the proxy answe
 
 The 2026-11-02 crawl found 166 empty stub pages (`CRAWLED_STUBS` in `scripts/redirects/stubs.ts`), each titled with an achievement or quest name. Torre has since filled some of them with whole quest guides: those are listed in `FILLED_STUBS`, are imported by `pnpm import:delta` (see [Inventory and delta import](../data/delta-import.md)) and are no longer stubs, so they get no row and the guide answers. `LEGACY_STUBS` is the crawled list minus the filled ones. `pnpm redirects:stubs` (`scripts/redirects/build-stub-redirects.ts`) rewrites only the `stubs` section:
 
-1. It reads the public REST API of a deployed site as a visitor, without credentials: dev by default, `--from <origin>` for production.
+1. It reads each collection whole, as a visitor would see it, page by page through `readAllDocs` (`scripts/redirects/read-all-docs.ts`), which fails without writing if the pages read do not add up to `totalDocs`, since the REST API trims pages at its limit and answers 200. By default it reads the public REST API of dev without credentials (`restPageReader`), or `--from <origin>`. Production does not serve that API on the site host (see [Panel on its own host](panel-host.md)), so `--database` reads the database of `DATABASE_URL` through the local API with anonymous access (`localPageReader`, `overrideAccess: false`), never writes to it, and requires `--remote` for a database off this machine and `--production` for production's. It refuses to map from a database with no achievements, quests or achievement pages.
 2. `mapStubs` (`scripts/redirects/stub-map.ts`) derives the slugs a title could have produced (no accents, with or without the ñ) and matches them against achievement names and the names of their quests, using the DofusDB data ta-web already holds. Each stub ends up as one of:
    - `moved`: to the achievement page, when a visitor can open it; `STUB_OVERRIDES` sends a few Dofus stubs to their Dofus guide;
    - `pending`: the page exists but is «En preparación», so no row and a 404 until it is published;
@@ -180,7 +198,7 @@ The 2026-11-02 crawl found 166 empty stub pages (`CRAWLED_STUBS` in `scripts/red
    - `skipped`: the slug is already a ta-web document or is in another section.
 3. `stubsSection` writes the redirects, with `permanent: false` (307) before the cutover, plus the 410s, and prints a report of what went where. `--dry-run` writes nothing.
 
-Rerun it after Torre publishes achievement pages. On cutover day it ran against production with `--cutover`, which drops `permanent: false`, so since the cutover (2026-12-01) the committed stubs section has no `permanent` flag and its redirects are 301. `FILLED_STUBS` lists the stubs Torre filled as quest guides, found by the inventories of 2026-11-18 and 2026-11-30. `tests/unit/stub-redirects.test.ts` covers the matching, the outcomes, the section and the report.
+Rerun it after Torre publishes achievement pages. Since production no longer serves its REST API on the site host, the production rerun is `railway run -s web -e production -- pnpm redirects:stubs --database --production --cutover`. On cutover day it ran against production with `--cutover`, which drops `permanent: false`, so since the cutover (2026-12-01) the committed stubs section has no `permanent` flag and its redirects are 301. `FILLED_STUBS` lists the stubs Torre filled as quest guides, found by the inventories of 2026-11-18 and 2026-11-30. `tests/unit/stub-redirects.test.ts` covers the matching, the outcomes, the section and the report.
 
 ## Torre's links to his own site
 
@@ -201,7 +219,7 @@ The legacy table is code; slugs Torre changes after cutover live in data. When a
 
 - **Recording a move.** Each of those collections runs `trackSlugMove` (`beforeChange`) and `applySlugMove` (`afterChange`) from `src/collections/slug-redirects.ts`. `trackSlugMove` reads the stored row, which holds the published version (saving a draft only writes versions), and `slugMove` reports a move only when the save publishes with a slug different from the one that was published; a draft or a page never published has no address to keep. `applySlugMove`, after a publish, deletes any row whose `from` is the page's new slug (a page that publishes an old address takes it back) and, for a move, creates or updates the row `from: old, to: new` with `auto: true`. An old address that can no longer redirect (now a site route, or answered first by the legacy table) is skipped and never blocks publishing.
 - **The collection.** `redirects` (`src/collections/Redirects.ts`, «Redirecciones» in «Ajustes») lets Torre see and edit the rows; anyone reads it, panel accounts write it. `validateRow` lowercases both slugs, rejects an invalid slug or one the legacy table owns (`redirectProblem`), rejects a loop, rejects a `from` that a published page still uses (the page would always win), and shortens the target to the end of any chain (`chainEnd`: A → B with B → C is saved as A → C). `collapseChains` then points rows that led to this row's `from` at its `to`, so the table has no chains. Every change expires the `redirects` cache tag.
-- **Answering.** The proxy answers first: `/slug-conocido` reads `readSlugLookup` (the published slugs of the five collections with a page, and the rows) through `loadSlugLookup`, cached under every page tag and `redirects`, and `answerLookup` returns `known` with `to`, the end of the chain, for a changed slug. A page that publishes an old address wins over its row, and a loop is known without a target, so the page answers it with a 404. Behind it, `/[slug]` still consults the table last, only when nothing published has that slug: `redirectOrNotFound` (`src/app/(frontend)/[slug]/redirect-data.ts`) reads all rows as a visitor through `unstable_cache` under the `redirects` tag (`REDIRECTS_REVALIDATE`, one day), follows the chain with `redirectTarget` (null on a loop), and calls `permanentRedirect` (308) to `/<target>`, or `notFound()`. So an old row never hides a page. See [Request pipeline](../architecture/request-pipeline.md).
+- **Answering.** The proxy answers first, from its in-memory snapshot or `/slug-conocido`, which reads `readSlugLookup` (the published slugs of the five collections with a page, and the rows) through `loadSlugLookup`, cached under every page tag and `redirects`, and `answerLookup` returns `known` with `to`, the end of the chain, for a changed slug. A page that publishes an old address wins over its row, and a loop is known without a target, so the page answers it with a 404. Behind it, `/[slug]` still consults the table last, only when nothing published has that slug: `redirectOrNotFound` (`src/app/(frontend)/[slug]/redirect-data.ts`) reads all rows as a visitor through `unstable_cache` under the `redirects` tag (`REDIRECTS_REVALIDATE`, one day), follows the chain with `redirectTarget` (null on a loop), and calls `permanentRedirect` (308) to `/<target>`, or `notFound()`. So an old row never hides a page. See [Request pipeline](../architecture/request-pipeline.md).
 
 ## Slugs that lost a letter
 
@@ -215,7 +233,7 @@ The delta import follows these `redirects` rows from each Squarespace slug to it
 
 ## `/sitemap.xml`
 
-`src/app/sitemap.ts` is `force-dynamic`, like `robots.txt`: the build has no database. `sitemapEntries` (`src/lib/seo/sitemap.ts`, pure code) lists, with absolute URLs on `SITE_URL` and no duplicates:
+`/sitemap.xml` is a route handler (`src/app/sitemap.xml/route.ts`), not Next's `sitemap.ts`, so that only a successful response carries its `Cache-Control` (`SITEMAP_CACHE_CONTROL`, `public, max-age=0, s-maxage=3600`); set in `next.config`, the CDN would also store a 500. It is `force-dynamic`, like `robots.txt`: the build has no database. `sitemapXml` renders the entries as XML without escaping, since every URL carries a validated slug. `sitemapEntries` (`src/lib/seo/sitemap.ts`, pure code) lists, with absolute URLs on `SITE_URL` and no duplicates:
 
 - the home page, `/metalogros`, `/guias-dofus` and `/checklists`;
 - every published quest guide, and every published achievement page, Dofus guide, checklist and standalone page in Torre's `published` state, whose slug is a valid page slug and not a table source.
@@ -228,7 +246,7 @@ Each page carries `lastModified` from its `updatedAt`. An index's date is the la
 
 ## `robots.txt`
 
-`robotsFor(env)` (`src/lib/dev-gate/robots.ts`, served by `src/app/robots.ts`) disallows everything in dev. Elsewhere it allows everything except the Payload panel (`/admin`) and the member screens (`/entrar` and `/cuenta`, see [Member screens](../members/member-screens.md)), adds a second rule that disallows everything for the crawlers in `BLOCKED_CRAWLERS` (AhrefsBot, Amazonbot, GPTBot, SemrushBot, Bytespider, DotBot and PetalBot: third-party SEO tools and model-training scrapers that bring no visits and cost server time; search engines are not on the list), and points at `<public origin>/sitemap.xml`. In production `siteUrl` throws without `NEXT_PUBLIC_SITE_URL` instead of announcing localhost.
+`robotsFor(env)` (`src/lib/dev-gate/robots.ts`, served by `src/app/robots.ts`) disallows everything in dev. Elsewhere it allows everything except the Payload panel (`/admin`). The member screens are left out on purpose: they carry `noindex`, and a crawler that may not enter never reads it and can index the bare address (see [Member screens](../members/member-screens.md)). It adds a second rule that disallows everything for the crawlers in `BLOCKED_CRAWLERS` (AhrefsBot, Amazonbot, GPTBot, SemrushBot, Bytespider, DotBot and PetalBot: third-party SEO tools and model-training scrapers that bring no visits and cost server time; search engines are not on the list), and points at `<public origin>/sitemap.xml`. In production `siteUrl` throws without `NEXT_PUBLIC_SITE_URL` instead of announcing localhost.
 
 `robots.txt` only stops crawlers that read it, so the proxy also turns the others away. Its first check, before any redirect, is `isBlockedCrawler`: a user agent matching any `BLOCKED_CRAWLERS` name, ignoring case, gets an empty 403 with `Cache-Control: private, no-store` on every path, the API and static files included, except `/robots.txt`, which stays readable because it is where they are told not to come in. A request without a user agent passes, since Railway's CDN revalidates pages that way, and so do search engines and browsers. In dev the `noindex` header is added on top as usual (see [Dev environment: public, never indexed](dev-gate.md)).
 
@@ -243,8 +261,8 @@ The home page also sets its canonical URL to `/`, without the query string.
 - `tests/unit/lost-letters.test.ts`: `lostLetterFix` (the «ñ», «ü» and «ç», a hand-picked prefix, several words, slugs already right or hand-picked, other accents untouched, no title) and `lostLetterForm`.
 - `tests/integration/lost-letter-slugs.test.ts`: the report without changes, hand-picked slugs not listed, a conflict with another page, a published page republished with a redirect from its old slug, a row to the old slug repointed, a never-published draft left alone, a pending draft changed, a metalogro changed without a row, `--only`, and a rerun changing nothing.
 - `tests/unit/slug-redirects.test.ts` and `tests/integration/slug-redirects.test.ts`: following chains and loops, row validation, when a save moves an address, and the hooks writing, updating and releasing rows on real publishes.
-- `tests/unit/sitemap.test.ts`: the entries (home, indexes, published pages), drafts and «En preparación» left out, no panel or API, per-page and per-index dates, no table sources, no duplicates.
-- `tests/unit/robots.test.ts`: `robotsFor` in and out of dev, the disallowed panel and member screens, the blocked crawlers' rule, the sitemap pointer and the production failure without `NEXT_PUBLIC_SITE_URL`.
+- `tests/unit/sitemap.test.ts`: the entries (home, indexes, published pages), drafts and «En preparación» left out, no panel or API, per-page and per-index dates, no table sources, no duplicates, and the XML. `tests/unit/sitemap-route.test.ts`: the route's XML response and its cache header.
+- `tests/unit/robots.test.ts`: `robotsFor` in and out of dev, the disallowed panel, member screens not disallowed, the blocked crawlers' rule, the sitemap pointer and the production failure without `NEXT_PUBLIC_SITE_URL`.
 - `tests/unit/blocked-crawlers-proxy.test.ts`: `isBlockedCrawler` (case-insensitive match, search engines, browsers and requests without a user agent let through) and the proxy's uncached 403, also on the API and files, with `robots.txt` still served and nothing changed for anyone else.
 - `tests/e2e/redirecciones.spec.ts`: a hub's 301, a metalogro landing on its panel, a published stub's 301 since the cutover, a stub Torre filled as a guide waiting for its guide, the 410 page, a stub with no page (410) and one whose page is in preparation (404), `/sitemap.xml` without drafts, the panel or the API, `robots.txt` pointing at the sitemap, the home page's canonical URL, and a changed slug answering a 308 to its new address, which opens its page.
 

@@ -32,10 +32,10 @@ sources:
     resource: repo://tests/unit/proxy-csp.test.ts
   - id: openwiki-source-a768e820e78cd4215f3d23bb
     resource: repo://tests/unit/security-headers.test.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Security headers and Content-Security-Policy
@@ -44,7 +44,7 @@ An external audit on 2026-12-07 found the site's responses without security head
 
 ## Fixed headers: `next.config.ts`
 
-`src/lib/site/security-headers.ts` defines them and `securityHeaders()` returns them as `next.config.ts` `headers()` rules, merged with the public image cache rules (`headers: async () => [...(await securityHeaders()), ...(await publicImageHeaders())]`):
+`src/lib/site/security-headers.ts` defines them and `securityHeaders()` returns them as `next.config.ts` `headers()` rules, merged with the public image cache rules (`publicImageHeaders`) and the `/buscar` CDN cache rule (`searchPageHeaders`, `src/lib/site/edge-cache.ts`):
 
 | Header | Value | Where |
 |---|---|---|

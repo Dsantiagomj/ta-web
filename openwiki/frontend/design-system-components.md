@@ -6,18 +6,26 @@ tags: [design-system, components, frontend, accessibility, client-island]
 sources:
   - id: openwiki-source-04ac5a05fe6bcbe380470ddf
     resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
+  - id: openwiki-source-c52df5f823635a204ba6237f
+    resource: repo://src/app/(frontend)/planificador/loading.tsx
   - id: openwiki-source-102ac9d3e731f9c02830d89f
     resource: repo://src/app/(frontend)/sistema/page.tsx
   - id: openwiki-source-f22b7bdcf1597ce881ef1073
     resource: repo://src/components/achievement/AchievementParts.tsx
   - id: openwiki-source-df5293cef721793cede8497d
     resource: repo://src/components/brand/Emblem.tsx
+  - id: openwiki-source-c05a919766447a21a1f351a7
+    resource: repo://src/components/checklist/step-loader.ts
+  - id: openwiki-source-ca5efea95346e3987f75d0c9
+    resource: repo://src/components/checklist/totals-loader.ts
   - id: openwiki-source-2eb0999cc1d17838f97d190b
     resource: repo://src/components/game/AchievementChain.tsx
   - id: openwiki-source-2fa74cd3e882733bdca12955
     resource: repo://src/components/game/CityList.tsx
   - id: openwiki-source-cf3fb6a3e2124aa6edb72c22
     resource: repo://src/components/game/Coordinates.tsx
+  - id: openwiki-source-67d48c8698cfca33bf6e3867
+    resource: repo://src/components/game/copy-buttons.ts
   - id: openwiki-source-50ca1ca5ab53b47fd9c6cb08
     resource: repo://src/components/game/FightBlock.tsx
   - id: openwiki-source-2b96a3b7e01c32a9b8203dd0
@@ -50,6 +58,8 @@ sources:
     resource: repo://src/components/game/types.ts
   - id: openwiki-source-b7873b6b1a7bfb135bc0f569
     resource: repo://src/components/game/VideoFacade.tsx
+  - id: openwiki-source-ac86eb3d84c76972b31bcf62
+    resource: repo://src/components/members/AccountTabsFrame.tsx
   - id: openwiki-source-ed6f2837045a2d9739d3eb8d
     resource: repo://src/components/site/NewTab.tsx
   - id: openwiki-source-2527b990816180ac80987e20
@@ -68,8 +78,12 @@ sources:
     resource: repo://src/components/ui/image-sizes.ts
   - id: openwiki-source-c06f260af2030542bb0982bd
     resource: repo://src/components/ui/MetaParts.tsx
+  - id: openwiki-source-3a6767de24ae05e5e9b82503
+    resource: repo://src/components/ui/PageSkeletons.tsx
   - id: openwiki-source-da1687298e4439edac4a41be
     resource: repo://src/components/ui/Picture.tsx
+  - id: openwiki-source-4a0f4c1d42cde82e480af25d
+    resource: repo://src/components/ui/Skeleton.tsx
   - id: openwiki-source-e9c7a3c0dbc8cf950008da76
     resource: repo://src/components/ui/strings.ts
   - id: openwiki-source-6bf04cbb0aa0ee8a237c4b83
@@ -116,6 +130,8 @@ sources:
     resource: repo://tests/unit/guide-rich-text-cities.test.tsx
   - id: openwiki-source-dd5291a4982829f40c5ff8af
     resource: repo://tests/unit/guide-rich-text-lists.test.tsx
+  - id: openwiki-source-d4cc16140c9b35fc1d1cf8e0
+    resource: repo://tests/unit/page-skeletons.test.tsx
   - id: openwiki-source-5815398aa3da583fb2cbd8e8
     resource: repo://tests/unit/rich-links.test.ts
   - id: openwiki-source-9edacd3fa154aa41c833c13d
@@ -126,10 +142,10 @@ sources:
     resource: repo://tests/unit/updated-date.test.tsx
   - id: openwiki-source-b58f839a189d87a7e1f37d39
     resource: repo://vitest.config.mts
-generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-20T11:00:22.970Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Design system components
@@ -177,6 +193,7 @@ Controls drawn smaller than 40px carry the `hit-target` class together with Tail
 | `startTilt` (`tilt.ts`) | The pointer tilt shared by the `/checklists` posters, the `/guias-dofus` cards and the `/metalogros` tiles that open a zone: every `[data-tilt]` element inside a root turns toward a mouse pointer up to 9° per side (perspective 800px), sets `--fx` and `--fy` so the sheen inside follows the pointer, and adds `is-tilted`; leaving resets it. Touch, pen and reduced motion get nothing. It returns a function that removes the listeners. The sheen, shadow and 150ms return are CSS on `is-tilted`. See [Checklists index](../checklists/checklists-index.md), [Dofus guides index](../dofus-guides/dofus-guides-index.md) and [Metalogros index](../achievements/metalogros-index.md) |
 | `MetaParts` | A run of figures such as "Misión de Astrub - Nivel 20 - Misión 2 de 3" or "7 logros - Nivel 180": each part is an `inline-block` with the separator at the end of the one before, so a line breaks between parts, never inside one while it fits, and never starts with the separator. Used by the quest header subtitle and the `/guias-dofus` cards |
 | `Amount` | A figure with its thousands separated by a narrow no-break space (U+202F): "1 272", never "1.272" and never split across lines (DESIGN.md, Typography: Numbers). Montserrat and Lilita One lack that character, so each separator sits in its own `span.amount__th`. Its styles are in `globals.css`, because the site header uses it on every page and `ui.css` would be one more render-blocking stylesheet |
+| `Skeleton`, `Bone` (`Skeleton.tsx`) | The loading skeleton a `loading.tsx` paints while the page arrives (DESIGN.md, Components: Skeleton). `Skeleton` wraps the page shape with `aria-busy` and a visually hidden «Cargando…» status said once; it fades in after a 150 ms pause (`.skel-page`), so a fast answer never shows it. Each `Bone` is an `aria-hidden` block in `--color-raised` that pulses in opacity (`.skel`); the global reduced-motion rule keeps it still. Its text lives in `skeleton-strings.ts` rather than `strings.ts`, because the account tabs island imports it and `uiStrings` would otherwise ride along into the guide pages' 155 KB script budget. `PageSkeletons.tsx` has the two in use: `PlannerSkeleton` for `/planificador/loading.tsx` (the page's `main#contenido`) and `AccountPanelSkeleton`, which `AccountTabsFrame` paints while an account tab link is pending. There is no skeleton on `/<slug>`, `/buscar`, `/grupo/<código>`, `/cuenta` or `/guardadas`: a `loading.tsx` answers 200 before the page decides, so a `notFound()` or a redirect would arrive as a 200 and the content would need JavaScript to appear. |
 
 ## Quest guide components (`src/components/game/`)
 
@@ -215,7 +232,7 @@ Controls drawn smaller than 40px carry the `hit-target` class together with Tail
 
 `PageEnhancements` (`"use client"`) is the only client code these components need. A page renders it once. It listens with event delegation on `document`, so it needs no props and works for any number of chips, videos, figures and bags. Without it every feature still works in a plainer form: a chip is selectable text, a video is a link to YouTube, a figure is a link to its image file, the rewards bag's list shows open.
 
-On mount it turns every `[data-copy]` element into a button (`role="button"`, `tabIndex=0`, and `aria-label` from `data-copy-label`, which starts with the visible text: "[1,-17], copiar /travel 1,-17"). Then it handles:
+On mount it turns every `[data-copy]` element into a button through `copyButtons` (`copy-buttons.ts`: `role="button"`, `tabIndex=0`, and `aria-label` from `data-copy-label`, which starts with the visible text: "[1,-17], copiar /travel 1,-17"). The checklist's step and totals loaders call the same `copyButtons` on what they insert later; the click handler is delegated, so copying works there too. Then it handles:
 
 - **Copy.** A click on a `[data-copy]` element, or Enter or Space on one, writes its value to the clipboard and shows "Copiado: {value}" in a `role="status"` toast for 4 seconds; the toast sits above a fixed bottom ad when there is one (`--ads-bottom`). The element gets `data-copied` for 1.6 seconds, which turns an item's copy icon into a check. If the clipboard write fails, the toast shows the element's `data-copy-failed` message when it has one (items) or "Escribe /travel x,y en el chat" (coordinates).
 - **Video.** A click without a modifier key on `a[data-video-embed]` creates an iframe with that `src`, the video title, `allow="autoplay; encrypted-media; picture-in-picture"` and fullscreen allowed, makes the link `inert` (React owns the node, so it is not removed, and it stays under the player as its poster while the iframe fades in, out of the tab order and the accessibility tree), inserts the iframe after it and focuses it.
@@ -243,6 +260,7 @@ These are pure functions with no React or Payload dependency:
 - `tests/unit/guide-rich-text-cities.test.tsx` checks that «Bonta:» and «Brakmar:» with a list right below become the city panels together, that the name is recognized without bold, colon or accent and in capitals, that a single city gets its panel with its decorative ambience, that a paragraph with more text or without a list below stays as Torre wrote it, and that a state without root does not break the page.
 - `tests/unit/guide-rich-text-lists.test.tsx` checks that a numbered list keeps its start and the digit count of its largest number, that a list from 1 keeps one digit, and that bullet lists do not change.
 - `tests/unit/guide-body.test.tsx` covers `GuideRichText` (chips in prose but not in links or code, unsafe links as text, empty old-site `#` links as text with their chip, `noopener` on new tabs, heading clamping, priority for the first image only, unknown nodes) and inline videos as facades, and `GuideBody`/`GuideSteps` (block order, step anchors, pins only when the text does not name the coordinates, step 1's start sentence, screenshots paired in a grid, warning and tip rendering).
+- `tests/unit/page-skeletons.test.tsx` checks that the account tab skeleton says «Cargando…» once with its blocks hidden from screen readers, that the planner skeleton is the page's `main#contenido`, and that the planner layout answers 404 before the skeleton when accounts are off.
 - `tests/unit/css-units.test.ts` scans the stylesheets and components for px values of 3 or more and for inline styles that set anything but custom properties.
 - `tests/unit/emblem.test.tsx` covers `Emblem` (decorative, sized, drawn in rem, theme colors, the simple variant) and the standalone SVG and favicon built from it.
 - `tests/unit/amount.test.tsx` covers `Amount`'s U+202F separator in its own span; `tests/unit/coordinates.test.ts`, `tests/unit/display-format.test.ts` and `tests/unit/video-url.test.ts` cover the helpers.

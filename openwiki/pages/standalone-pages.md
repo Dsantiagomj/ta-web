@@ -4,6 +4,8 @@ title: Standalone pages
 description: The `pages` collection for Torre's loose pages (emotes, how-tos, the legal pages), how `/<slug>` renders them or sends an «En preparación» page to Squarespace, their SEO, breadcrumb, cache and footer links, and `pnpm import:pages`, which brings them from Squarespace.
 tags: [pages, payload, frontend, squarespace, import, seo]
 sources:
+  - id: openwiki-source-50a18d054b596a7ed0eeffb0
+    resource: repo://next.config.ts
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
   - id: openwiki-source-8d7caf59736b532597a45b23
@@ -32,6 +34,10 @@ sources:
     resource: repo://src/app/(frontend)/strings.ts
   - id: openwiki-source-85e62579e26be062b8a8ac5b
     resource: repo://src/app/(frontend)/vista-previa/%5Bslug%5D/preview-data.ts
+  - id: openwiki-source-365a288e787778862b0f084f
+    resource: repo://src/app/global-error.tsx
+  - id: openwiki-source-3061e3a8e501d4b8bc05c253
+    resource: repo://src/app/global-not-found.tsx
   - id: openwiki-source-eec436a9dcb7734a62bf153f
     resource: repo://src/collections/editorial-access.ts
   - id: openwiki-source-85b41a41ce498767de963f3a
@@ -60,14 +66,16 @@ sources:
     resource: repo://src/lib/site/legacy.ts
   - id: openwiki-source-d33df43572e5728236d37447
     resource: repo://tests/unit/error-pages.test.tsx
+  - id: openwiki-source-577bc028d27c09e78269a916
+    resource: repo://tests/unit/not-found-page.test.tsx
   - id: openwiki-source-1351e09db98ec93252501857
     resource: repo://tests/unit/section-pages-panel.test.ts
   - id: openwiki-source-3f13270d4d1458e3fe94d56d
     resource: repo://tests/unit/site-pages-preview.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Standalone pages
@@ -113,8 +121,9 @@ Hooks: `trackSlugMove('pages')` and `applySlugMove('pages')` record a changed sl
 
 Two pages of the site shell share one look: the page title in Rowdies capitals (`font-title`), a sentence and the filled primary button, left aligned in the page frame (`px-(--frame-pad)`), inside the site header and footer.
 
-- **404.** `src/app/(frontend)/not-found.tsx` renders «Página no encontrada», a line saying the address leads to no guide or page, and «Volver a la portada» as a `ButtonLink` to `/`, a normal link so the home page arrives with the page transition. Next adds `noindex` to the response.
-- **Error.** `src/app/(frontend)/error.tsx` is the client error boundary of the public site. It renders `ErrorView` (`src/app/(frontend)/ErrorView.tsx`): «Algo ha fallado», a line asking to try again or come back later, a primary button that calls `reset` and a secondary link that loads the home page whole. It never shows the error itself, and it has no state or effects, because Next loads it on every page. There is no `global-error.tsx`: it pushed the guide pages past their 150 KB JavaScript budget (see [Performance budgets](../testing/performance-budgets.md)). Its strings are `errorStrings` in `src/app/(frontend)/strings.ts`.
+- **404.** `src/app/(frontend)/not-found.tsx` renders «Página no encontrada», a line saying the address leads to no guide or page, the `/buscar` search form (`SearchForm`, which sends `?q=` to `/buscar` and works without JavaScript), the indexes of the «Navegación» global as the search dialog's «Ir a» rows (`searchIndex` over its sections, in Torre's order and names, with no list when no section has a page), and «Volver a la portada» as a secondary `ButtonLink` to `/`, a normal link so the home page arrives with the page transition. It has no island: Next puts this content in the data of every page in case it ends in a 404. Next adds `noindex` to the response. An address that belongs to no page at all is rewritten by the proxy to `src/app/global-not-found.tsx`, which wraps the same view in the site layout as a whole document, force-dynamic and rendered on the server (see [Legacy redirects, sitemap and robots.txt](../operations/redirects-and-seo.md)); `next.config.ts` enables `experimental.globalNotFound` so Next does not show its own English 404 with two root layouts. `tests/unit/not-found-page.test.tsx` covers the form, the index links and their order.
+- **Error.** `src/app/(frontend)/error.tsx` is the client error boundary of the public site. It renders `ErrorView` (`src/app/(frontend)/ErrorView.tsx`): «Algo ha fallado», a line asking to try again or come back later, a primary button that calls `reset` and a secondary link that loads the home page whole. It never shows the error itself, and it stays small, depending only on the button classes, because Next loads it on every page. On mount it moves focus to the title (`tabIndex={-1}`) so a screen reader announces the error. Offline (`navigator.onLine` false, followed through `useSyncExternalStore` on the `online` and `offline` events, and assumed online on the server) it says «Sin conexión» and its secondary link goes to `/guardadas`, whose saved guides the service worker serves without a connection, instead of the home page.
+- **Global error.** `src/app/global-error.tsx` shows when the site's own layout fails (its database reads). It is a whole Spanish document with `noindex`, the title «Algo ha fallado · Torrente Arcano», inline Amakna colors following the system's dark or light preference (no site stylesheet, fonts or mode script arrive without the layout), the same title and line, and a «Volver a cargar» button that reloads the page, because `reset` would paint the same broken layout without asking the server again. Together with the error view it is why the guide, home and index pages' JavaScript budget is 155 KB (see [Performance budgets](../testing/performance-budgets.md)). Their strings are `errorStrings` in `src/app/(frontend)/strings.ts`, and `tests/unit/error-pages.test.tsx` covers both.
 
 The 410 page for old Squarespace URLs is written by the proxy outside Next, with the same button (see [Redirects, sitemap and robots](../operations/redirects-and-seo.md)).
 

@@ -10,6 +10,10 @@ sources:
     resource: repo://docs/legacy/infra.md
   - id: openwiki-source-50a18d054b596a7ed0eeffb0
     resource: repo://next.config.ts
+  - id: openwiki-source-fca54d456ab0ce8df7083ec2
+    resource: repo://scripts/payload-script.ts
+  - id: openwiki-source-13a4a70459b559cdd8e4d8fd
+    resource: repo://scripts/refresh-game-data.ts
   - id: openwiki-source-2dcb4ef15a24888e2bf6e8b3
     resource: repo://src/instrumentation.ts
   - id: openwiki-source-3ecceaa51d1174812c5f55b1
@@ -18,20 +22,24 @@ sources:
     resource: repo://src/lib/members/email-webhook.ts
   - id: openwiki-source-61c3e0ae205e4cdb6fdcc2de
     resource: repo://src/lib/monitoring/alert.ts
+  - id: openwiki-source-a0ebbbd32a31e062a5f73c71
+    resource: repo://src/lib/monitoring/script-errors.ts
   - id: openwiki-source-77a4e91cbc7fe712a219148e
     resource: repo://src/lib/monitoring/scrub.ts
   - id: openwiki-source-c31449ae998e78dd836b84bc
     resource: repo://src/lib/monitoring/sentry.ts
   - id: openwiki-source-7b3622645d9508310c14db47
     resource: repo://tests/unit/next-config.test.ts
+  - id: openwiki-source-0707d7cb81dc1e990def73d8
+    resource: repo://tests/unit/script-errors.test.ts
   - id: openwiki-source-62048cd47900a7a4048ed58c
     resource: repo://tests/unit/sentry-options.test.ts
   - id: openwiki-source-76c8c671f368baddd4f36987
     resource: repo://tests/unit/sentry-scrub.test.ts
-generated: { by: "claude-code", at: "2026-12-13T11:00:31.406Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-13T11:00:31.406Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Error monitoring with Sentry
@@ -40,10 +48,12 @@ Server errors from the deployed `dev` and `production` environments go to Sentry
 
 ## Scope: server only
 
-- `src/instrumentation.ts` initializes the SDK only when `NEXT_RUNTIME` is `nodejs`. There is no `instrumentation-client.ts`, so no browser SDK, session replay or feedback widget. Guide pages carry no client JavaScript beyond the shell, and Lighthouse enforces a 150 KB budget; a browser SDK could later be loaded lazily outside the guides if client errors become necessary.
+- `src/instrumentation.ts` initializes the SDK only when `NEXT_RUNTIME` is `nodejs`. There is no `instrumentation-client.ts`, so no browser SDK, session replay or feedback widget. Guide pages carry no client JavaScript beyond the shell, and Lighthouse enforces a 155 KB budget; a browser SDK could later be loaded lazily outside the guides if client errors become necessary.
 - There is no edge runtime to cover: the Next 16 proxy runs in Node and no route asks for edge.
 - The Sentry options module is imported dynamically inside `register()`. It pulls in the dev-gate module, which uses `node:crypto`, and that must not end up in another runtime's bundle.
 - `onRequestError = Sentry.captureRequestError` reports errors from server components, route handlers and the proxy. Before `Sentry.init` it is a no-op.
+- After initializing, `register()` runs `assertSafeBoot` (`src/lib/site/boot-checks.ts`): a configuration that would leave a defense off is sent to Sentry, flushed for up to 2 seconds, and the process exits with code 1, because Next only logs an error from `register()` and would keep answering 500. The deploy then fails and the previous version keeps serving. It then calls `scheduleCdnPurge` once, since a scheduled purge or its retry dies with the previous process (see [Cache and revalidation](../architecture/cache-revalidation.md)).
+- Scripts run with `payload run` never pass through `src/instrumentation.ts`. `scriptErrorReporter` (`src/lib/monitoring/script-errors.ts`) starts the SDK there with the same `sentryServerOptions` (so the same environment rules and scrubbing), tags the error with the script's name and waits up to 5 seconds for the send, because the script exits right after. It returns nothing locally, in CI or without `SENTRY_DSN`. The weekly `pnpm data:refresh` passes it to `runPayloadScript` as its `report`; a failure to report is only logged. `payload run` loads the SDK as CommonJS, so the module takes its exports from `default` when present.
 
 ## When it initializes
 
@@ -61,7 +71,7 @@ A DSN in a local `.env` therefore sends nothing, and an unknown environment send
 
 ## Data collection is off
 
-Sentry SDK 11 collects broadly by default. The options switch each category off explicitly through `dataCollection`: user info (including IP), cookies, HTTP headers, HTTP bodies, URL query parameters, GraphQL documents and variables, GenAI inputs and outputs, database query data, queue data and stack frame local variables. Member data or secrets could appear in any of them.
+Sentry SDK 11 collects broadly by default. The options switch each category off explicitly through `dataCollection`: user info (including IP), cookies, HTTP headers, HTTP bodies, URL query parameters, GraphQL documents and variables, GenAI inputs and outputs, MCP inputs and outputs, database query data, queue data and stack frame local variables. The object is typed as `Required` over the SDK's `DataCollection` (minus `frameContextLines`, lines of our own code around the failure, which stay), so a category a new SDK version adds, as MCP arrived in 11.9, does not compile until someone decides it. Member data or secrets could appear in any of them.
 
 ## Scrubbing before send
 
@@ -98,7 +108,7 @@ Some Sentry issues are not code errors. `alertSentry` (`src/lib/monitoring/alert
 
 ## Tests
 
-`tests/unit/sentry-options.test.ts` covers: no DSN means off, even in production; local and CI produce no options; dev and production detection; trimmed DSN and every data-collection flag off; no traces sample rate; release equal to the deployed commit; no release without a commit. `tests/unit/sentry-scrub.test.ts` covers the scrubber: user, cookies and session or authorization headers removed; private bodies dropped (the `/api/correo` webhook included) and other bodies kept without emails, also for look-alike paths such as `/api/correos`; reset and verification tokens replaced; emails replaced in the message, exceptions, breadcrumbs, extras, tags and URL, also when encoded as `%40`; stack paths untouched; an event without personal data unchanged; IP headers and the request environment removed; no hang on long strings without `@`; malformed events and a throwing scrub falling back to the minimal event; nesting past the limit replaced by the mark; and `sentryServerOptions` passing every event through `scrubSentryEvent`.
+`tests/unit/sentry-options.test.ts` covers: no DSN means off, even in production; local and CI produce no options; dev and production detection; trimmed DSN and every data-collection flag off; no traces sample rate; release equal to the deployed commit; no release without a commit. `tests/unit/sentry-scrub.test.ts` covers the scrubber: user, cookies and session or authorization headers removed; private bodies dropped (the `/api/correo` webhook included) and other bodies kept without emails, also for look-alike paths such as `/api/correos`; reset and verification tokens replaced; emails replaced in the message, exceptions, breadcrumbs, extras, tags and URL, also when encoded as `%40`; stack paths untouched; an event without personal data unchanged; IP headers and the request environment removed; no hang on long strings without `@`; malformed events and a throwing scrub falling back to the minimal event; nesting past the limit replaced by the mark; and `sentryServerOptions` passing every event through `scrubSentryEvent`. `tests/unit/script-errors.test.ts` checks that `scriptErrorReporter` starts Sentry with the server options in production and waits for the send, and starts nothing locally, in CI or without a DSN.
 
 ## Related pages
 

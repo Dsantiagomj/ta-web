@@ -42,14 +42,16 @@ sources:
     resource: repo://src/lib/offline/start.ts
   - id: openwiki-source-d9297beca8a444a354de3bd2
     resource: repo://src/lib/offline/sync.ts
+  - id: openwiki-source-4681e029674bd3ce07fd51bd
+    resource: repo://src/lib/progress-sync/account-traces.ts
   - id: openwiki-source-067e2d5f7c0d13d1c4bd0acb
     resource: repo://src/lib/saved-guides/http.ts
   - id: openwiki-source-8e3281e24ef5c9bb646bbcf3
     resource: repo://src/lib/saved-guides/store.ts
-generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-20T11:00:22.970Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Saved guides and offline copies
@@ -78,7 +80,7 @@ AccountButton ──► startOffline ──► GET /api/guardadas ──► sync
 | `DELETE /api/guardadas/[id]` | Same checks up to the id; no Premium needed, so a lapsed member can still empty their list. Answers 204, also when repeated. |
 | `POST /api/guardadas/[id]/visto` | Same checks up to the id; sets `seen_at` to now and answers 204. |
 
-Saving is Premium; listing and removing are not, so the list stays in the account after Premium ends.
+Saving is Premium; listing and removing are not, so the list stays in the account after Premium ends. Unexpected failures go through `replyToFailure`, so a member deleted mid-request gets 401 instead of 500 (see [Member accounts and sign-in](accounts-and-auth.md)).
 
 ## Update alerts
 
@@ -122,7 +124,7 @@ A failed guide keeps its previous copy and is retried on the next sync; a failed
 - **Navigations** go to the network first. Without a saved copy, a network failure serves the cached `/sin-conexion`. With a copy, a network failure, a 5xx answer, or no answer within 6 seconds serves the copy, so a weak signal does not leave a blank page.
 - **Own scripts, styles, fonts and images, and other-origin images** go to the network; on failure the cached file, and for an image any cached size of the same Media file (`<name>-<width>x<height>.<ext>`).
 
-Signing out (`forgetThisDevice` from `AccountButton`), turning the switch off and losing Premium all delete the copies and unregister the worker.
+Signing out or deleting the account (`forgetAccountTraces` in `src/lib/progress-sync/account-traces.ts` calls `forgetThisDevice`; see [Progress sync](progress-sync.md)), turning the switch off and losing Premium all delete the copies and unregister the worker.
 
 ## /sin-conexion
 

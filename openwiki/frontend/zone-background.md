@@ -3,9 +3,6 @@ type: concept
 title: Zone background
 description: The landscape of a quest guide's or achievement page's zone, fixed behind the whole page under a flat veil. Where the image comes from (the page's own upload or its subarea's, a cropped DofusDB map render), how the panel button and pnpm zones:backgrounds fill it, how pages read it inside their cached read, and the CSS that keeps text and rules readable over it.
 tags: [frontend, zone-background, subareas, dofusdb, media, accessibility, performance]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-11-18T11:06:38.803Z
 sources:
   - id: openwiki-source-4a5208ee002f2e6da1e00546
     resource: repo://scripts/zone-backgrounds.ts
@@ -39,7 +36,10 @@ sources:
     resource: repo://tests/unit/zone-background.test.ts
   - id: openwiki-source-4fa62811fc3dcaa57ade9b47
     resource: repo://tests/unit/zone-veil.test.ts
-generated: { by: "claude-code", at: "2026-11-18T11:06:38.803Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Zone background
@@ -50,7 +50,7 @@ A quest guide or an achievement page shows the landscape of its zone behind the 
 
 `readZoneBackground(payload, { override, quest })` (`src/lib/zones/read.ts`) resolves it on the server:
 
-1. **The page's own image.** Quest guides and achievement pages share an optional sidebar upload, `background` («Fondo de la página», `pageBackgroundField` in `src/collections/zone-background-field.ts`). When it is set, it wins.
+1. **The page's own image.** Quest guides and achievement pages share an optional sidebar upload, `background` («Fondo de la página», `pageBackgroundField` in `src/collections/zone-background-field.ts`). When it is set, it wins. If reading its Media fails, the page falls back to the subarea's image: a deleted or non-public file (404 or 403) is expected, and any other error is reported to Sentry (`missingImage`).
 2. **The subarea's image.** Otherwise the page uses its quest's subarea. `questSubAreaId` (`src/lib/zones/background.ts`) takes the `subAreaId` of the quest's first start position that has one (saved by `pnpm data:refresh` from DofusDB's map positions, see [DofusDB game data refresh](../data/dofusdb-refresh.md)), else the first objective's. An achievement page uses the first quest of its list (`achievementZoneQuest`). The query finds the `subareas` row with that `dofusId` and a `background`, as a visitor (`overrideAccess: false`).
 3. **Nothing.** No override and no subarea with a background returns `null`, and the page renders no layer.
 

@@ -10,12 +10,18 @@ sources:
     resource: repo://src/app/(frontend)/index-route.ts
   - id: openwiki-source-be63b47a28a2e8db31b2a5e2
     resource: repo://src/app/(frontend)/metalogros/%5B%5B...ruta%5D%5D/page.tsx
+  - id: openwiki-source-30ab88efae7d20dee974375c
+    resource: repo://src/components/achievement/metalogros-progress.ts
   - id: openwiki-source-a1d8b400072b85ec65dece30
     resource: repo://src/components/achievement/metalogros.css
   - id: openwiki-source-b8e52bc64cf2890509532ce9
     resource: repo://src/components/achievement/MetalogrosIndex.tsx
   - id: openwiki-source-0391870516225da61a963c2c
     resource: repo://src/components/achievement/MetalogrosIsland.tsx
+  - id: openwiki-source-10b141fabd87c71d7f0b8fd3
+    resource: repo://src/components/game/quest-done-island.ts
+  - id: openwiki-source-de1ab728373445a11dfca3ba
+    resource: repo://src/lib/achievements/completion.ts
   - id: openwiki-source-2c17fa8f405d957fd0732bd8
     resource: repo://src/lib/achievements/metalogros-anchor.ts
   - id: openwiki-source-f32f17a5240049daa960c565
@@ -32,16 +38,18 @@ sources:
     resource: repo://tests/e2e/metalogros.spec.ts
   - id: openwiki-source-e57aa8deceed5152aa47af8a
     resource: repo://tests/integration/achievement-page-queries.test.ts
+  - id: openwiki-source-3ca2d64fa24d6a611b39577f
+    resource: repo://tests/unit/achievement-completion.test.ts
   - id: openwiki-source-e296622f948b01c525761655
     resource: repo://tests/unit/metalogros-anchor.test.ts
   - id: openwiki-source-17863f3999249d0d7439746c
     resource: repo://tests/unit/metalogros-index.test.ts
   - id: openwiki-source-a1ead0c1e033aef609146559
     resource: repo://tests/unit/metalogros-search.test.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Metalogros index
@@ -59,14 +67,14 @@ The whole computed view is cached: `unstable_cache` wraps `metalogrosIndexView(a
 `readMetalogrosIndex` (`src/lib/achievements/queries.ts`) reads as a visitor (`draft: false`, `overrideAccess: false`):
 
 - the published metalogros at depth 2, with only the representative's name and image populated (`renderRight` for an NPC, `image` for a monster);
-- every published achievement page with a metalogro, sorted by `order` then `name`, including pages in `preparing` (they show dimmed), with the achievement icon and quest names and levels;
+- every published achievement page with a metalogro, sorted by `order` then `name`, including pages in `preparing` (they show dimmed), with the achievement icon, its DofusDB objectives and quest objectives, and each quest's `dofusId`, name and level;
 - every published quest guide, sorted by title, with only its `title` and `slug`. The metalogro read populates each metalogro's `guides` with only their `slug`, and the titles come from this one query: populating them whole brought every block and image of hundreds of guides on each read. The view uses it both for each zone's «Otras guías» and for the guides the search finds outside any achievement row.
 
 ## The view model
 
 `metalogrosIndexView` (`src/lib/achievements/metalogros.ts`) is pure code. For each metalogro it builds a zone:
 
-- **Achievements**: each page with its quest count and level range. A page not in state `published` is `off`: listed, without a link.
+- **Achievements**: each page with its quest count and level range. A page not in state `published` is `off`: listed, without a link. A page that is not off also carries `rows`, its quest rows as DofusDB quest IDs (see [Per-character progress](#per-character-progress-premium)), and `more` when its quests are not enough to know it is complete.
 - **Guides**: the metalogro's loose guides, linked. `guidesFolded` is true when there are more than `GUIDES_FOLD_AFTER` (12) of them, so the panel starts with them folded (Alineamiento has 235).
 - **Anchor**: the slug without `metalogro-` (`metalogro-astrub` becomes `#astrub`).
 - **Aliases**: the other forms of that anchor that open the same panel, from `slugAliases` in `src/lib/redirects/lost-letters.ts`: the Squarespace form that lost its «ñ» (`montaa-de-los-koalaks` for `montana-de-los-koalaks`) or the corrected form while the data is still being fixed (see [Redirects and SEO](../operations/redirects-and-seo.md)).
@@ -102,6 +110,8 @@ A zone's list (the panel's content once the island runs) has two parts:
 - **`AchievementList`**: the achievements as rows, not cards: no box, a line under each, the whole row a link, and a preparing one without a link and with its label. The list is one column, and two columns from a 40rem `zone` container width; the two columns read top to bottom (`grid-auto-flow: column` over `--rows`, half the achievements rounded up), like «Las misiones, en orden» on the achievement page. Torre asked for rows so the panel would not look like a second grid of tiles (2026-11-29).
 - **`ZoneGuides`**: the loose guides in a native `<details>` titled «Otras guías» («Guías» when the zone has no achievements), folded when `guidesFolded`, open otherwise. Where the browser supports `::details-content` and `interpolate-size` it opens and closes by sliding its height; elsewhere it snaps. The search data goes into a `<script type="application/json" id="metalogros-data">`, with `<` escaped so no name can close the tag.
 
+Each achievement row also carries `data-logro` (its `rows`) and, with `more`, `data-mas`. Under the header the page renders `CharacterLock`, a lock line with «Ver Premium», and an empty `.mt-who` box; the HTML is the same for everyone and CSS on `html[data-premium]` decides which one shows.
+
 The `<main>` carries `pageSection('misiones')`, so the header marks «Misiones» as the current section. `Tile`, `AchievementList` and `ZoneGuides` are exported so the [component catalog](../frontend/component-catalog.md) can render them.
 
 ### Tiles and hues
@@ -124,6 +134,14 @@ It imports only its own stylesheet, `metalogros.css`. Importing `game.css` and `
 ### Matching
 
 `searchIndex` folds accents and case one character at a time, so match positions in the folded text line up with the original for highlighting. It requires every word in any order, and drops small words (`de`, `del`, `la`, `las`, `el`, `los`, `y`, `a`, `en`) unless the query has nothing else. It needs at least two characters and returns up to 4 zones, 7 achievements and 7 quests. Each group is sorted by how well the name fits, like the header search: first names that start with the query (ignoring leading signs such as «¡» or «¿»), then names where each word starts a word, then names that only contain the words, keeping index order within a tier. The quest group ranks the `q` rows and the `g` guides together, so an exact title is not cut off by earlier partial matches. A quest result links to its achievement page («→ misión N de <logro> · <zona>»); a guide result links to the guide («→ guía de <zona>», or «→ guía de misión» without a zone). `markMatches` escapes the name and wraps each match in `<mark>`.
+
+## Per-character progress (Premium)
+
+With Premium, each character sees which achievements it has completed. There is no new stored data: an achievement is complete when its quests are done in the usual quest progress (see [Checklist progress engine](../checklists/progress.md)).
+
+- **What the server writes.** `questRows` in `src/lib/achievements/metalogros.ts` turns a page's quest rows into DofusDB quest IDs, drops rows the progress cannot mark, splits them into the page's paths with the same `splitPaths` the achievement page uses, and marks a row that DofusDB asks for whole (`asksAll`). `achievementRowsAttr` in `src/lib/achievements/completion.ts` writes them as one attribute: rows separated by spaces, alternatives by commas, a row that needs every quest joined with `+`, and each path after a `|` (`208|209 211|210 212`). `more` is set unless the DofusDB achievement is known to ask only for quests (`onlyAsksQuests`: as many objectives as quest objectives, which the import writes for each quest) and every row had a markable quest.
+- **The rule.** `achievementProgress` counts the done rows: a row of alternatives with any of them, a `+` row only with all. With paths it counts the common rows plus the most advanced path only, because the game completes one path and mixing quests of two does not finish it. `isAchievementDone` is never true for an achievement with `more`: the page shows how many of its quests are done but never that it is complete. `zoneProgress` counts only achievements known from their quests, so «3 de 3» is not «Completo» if the metalogro has others that do not count.
+- **The island.** `quest-done-island.ts` (loaded only for a Premium session) imports `metalogros-progress.ts` when the page has a `.mt-who` box. It fills four places: `.mt-who` (whose progress it is, through the shared character picker, and how many achievements it has), the tiles, each zone's header and its rows. Since `MetalogrosIsland` opens a panel by copying the zone's list, the island marks the list and repaints the open panel separately. It repaints on every progress write and on `storage` events from other tabs. The lock icon is drawn in stroke, and the search box does not move down when the progress arrives.
 
 ## Budget and tests
 

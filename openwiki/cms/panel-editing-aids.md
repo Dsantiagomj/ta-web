@@ -108,10 +108,10 @@ sources:
     resource: repo://tests/unit/admin-step-outline.test.ts
   - id: openwiki-source-c37468b2cd395ca6f92ba8f6
     resource: repo://tests/unit/panel-writing-kit.test.tsx
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Panel dashboard and editing aids
@@ -209,7 +209,7 @@ The «Tabla» block carries a «Pegar desde una hoja de cálculo» box (`TablePa
 
 ## Checklist step tools (A-18, A-19)
 
-- **Step outline.** `StepOutline` is a UI field above the steps: one line per step with buttons to move it up or down, and Alt with the arrow keys (or Home and End) when it has focus. It moves the form rows like the drag handle does, so each step keeps its stepId and nothing changes until saving. It reads the steps from Payload's form state (`src/lib/admin/step-outline.ts`) and re-renders only when what it shows changes. A step that opens a section of the step list shows the section title in bold above its name, and the line's accessible name starts with it, so Torre sees where each section starts while reordering (see [Checklist data](../checklists/checklist-data.md)).
+- **Step outline.** `StepOutline` is a UI field above the steps: one line per step with buttons to move it up or down, and Alt with the arrow keys (or Home and End) when it has focus. It moves the form rows like the drag handle does, so each step keeps its stepId and nothing changes until saving. After a move the step keeps the focus at its new place, set in an effect once the list shows the new order, so it can be moved again with the keyboard. It reads the steps from Payload's form state (`src/lib/admin/step-outline.ts`) and re-renders only when what it shows changes. A step that opens a section of the step list shows the section title in bold above its name, and the line's accessible name starts with it, so Torre sees where each section starts while reordering (see [Checklist data](../checklists/checklist-data.md)).
 - **Step pickers.** `StepRefField` replaces copying a stepId in «Pasos que termina», «También termina», «Avanza los pasos» and «La termina el paso»: steps are picked by name, every step but the field's own. It still stores stepIds. A new step can be picked before saving, because its stepId is born with the row. A chosen id that is no longer a step stays listed so it can be removed.
 - **Stop objective picker.** `StopObjectiveField` lists the objectives of the stop's quest by text, numbered from 1, stage after stage, loaded from the API. It stores the same index from 0. The saved value always shows and can be cleared, also while loading or when it is no longer in the quest, and the field says when the quest has no objectives yet or loading failed.
 

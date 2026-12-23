@@ -6,8 +6,14 @@ tags: [checklists, import, dofusdb, progression]
 sources:
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
+  - id: openwiki-source-5b94c25c02e6416809b482de
+    resource: repo://scripts/import/checklists/load-captures.ts
+  - id: openwiki-source-a7aaab835f81841c28c0dc10
+    resource: repo://scripts/import/checklists/load.ts
   - id: openwiki-source-db751395da201ec4ebb93586
     resource: repo://scripts/import/checklists/progression-anchors.ts
+  - id: openwiki-source-aa4f8b077c1ea1954773cd79
+    resource: repo://scripts/import/checklists/progression-captures.ts
   - id: openwiki-source-0d62af26c19db0f8a623db4a
     resource: repo://scripts/import/checklists/progression-checks.ts
   - id: openwiki-source-e62409b67028038d44895c56
@@ -20,20 +26,30 @@ sources:
     resource: repo://scripts/import/checklists/progression-needs.ts
   - id: openwiki-source-7f7f0168b5f943627bb2cc72
     resource: repo://scripts/import/checklists/progression-numbering.ts
+  - id: openwiki-source-46097b2b83d23abb93fa3eed
+    resource: repo://scripts/import/checklists/progression-route.ts
   - id: openwiki-source-9a50b2474198686e8497c71b
     resource: repo://scripts/import/checklists/progression-stops.ts
   - id: openwiki-source-377085fcad21eac9b3e8d134
     resource: repo://scripts/import/checklists/progression.ts
+  - id: openwiki-source-b93a596b572b2dc48a8b7bb3
+    resource: repo://scripts/import/import-checklist-captures.ts
   - id: openwiki-source-e26df9e60d30615aa50a4aa6
     resource: repo://scripts/import/import-checklist-progression.ts
+  - id: openwiki-source-1382709055f587d276bd6a96
+    resource: repo://tests/integration/checklist-page-queries.test.ts
+  - id: openwiki-source-33cc205dd0f04dac9491c11d
+    resource: repo://tests/unit/import-checklist-captures.test.ts
   - id: openwiki-source-8dfe29e0961fb8a041b6eaf3
     resource: repo://tests/unit/import-checklist-progression-needs.test.ts
   - id: openwiki-source-ae709d63dfb187509d920ed6
     resource: repo://tests/unit/import-checklist-progression.test.ts
-generated: { by: "claude-code", at: "2026-12-01T11:09:53.569Z" }
+  - id: openwiki-source-77433b8352e76d85a831a9ba
+    resource: repo://tests/unit/import-checklist-route.test.ts
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-01T11:09:53.569Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Progression checklist import (level 1-200)
@@ -93,13 +109,21 @@ Before anything is written the script runs two checks and, if either finds a pro
 
 ## Writing
 
-`toProgressionDraft` builds a `NewChecklistDraft` (a checklist draft without `legacy`, since there is no old progress to migrate) with the catalog entry from `progressionEntry`: slug `checklist-progresion`, order 6 after the five checklists of the old hub, and no Squarespace link. The draft goes through the same `loadChecklists` as the ported checklists, so it resolves the same references, creates missing items from DofusDB through `gameItems`, and follows the same rerun rule: a field is rewritten only while it still equals the `importSnapshot`, so what Torre changed stays and is reported. On its first import the checklist is created as a draft «En preparación»; Torre publishes it. There is no art to bring for it.
+`toProgressionDraft` builds a `NewChecklistDraft` (a checklist draft without `legacy`, since there is no old progress to migrate) with the catalog entry from `progressionEntry`: slug `checklist-progresion`, order 6 after the five checklists of the old hub, and no Squarespace link. The draft goes through the same `loadChecklists` as the ported checklists, so it resolves the same references, creates missing items from DofusDB through `gameItems`, and follows the same rerun rule: a field is rewritten only while it still equals the `importSnapshot`, so what Torre changed stays and is reported. On its first import the checklist is created as a draft «En preparación»; Torre publishes it. There is no art to bring for it. When `loadChecklists` rewrites the steps it compares them without their `captures` (`comparedSteps`) and carries over the souls each stored step already has (`keepCaptures`, by `stepId`), so a rerun never erases the souls described below.
 
 With `--apply`, `fillCard` then gives the index card, only while it has neither a scene nor a crown, the existing scene `checklist-zones-torres-de-la-hermandad.jpg` from Media and a crown of the first six Dofus guides of its road; after that the card is Torre's. Finally, the script exits 1 if the stored checklist still has prerequisites (Torre added them in the panel), since the route carries none.
 
 The script prints what it anchored (quest rows by kind, stops, achievements, bosses, NPCs and steps with a Dofus), dungeons out of series order, quests that stay text only, names it could not match, the Necesitarás rows and the totals created, updated and unchanged.
 
-## Tests
+## Ocre souls and the 2026-12-22 route change
+
+`pnpm import:checklist-captures` (`scripts/import/import-checklist-captures.ts`) fills a step's «Almas para el Ocre» (`captures`) on a checklist that is already stored. It follows the same database guard as the other imports (`--remote`, `--production`) and writes nothing without `--apply`. `loadCaptures` (`checklists/load-captures.ts`) does everything in one published save, so restoring the previous version in the panel undoes it:
+
+- It refuses when the checklist is missing or has unpublished changes, since publishing on top would push Torre's half-finished draft to the site.
+- `planRoute` (`progression-route.ts`) first applies `PROGRESSION_ROUTE` to the stored steps: steps 26 to 40 are reordered by their `legacyNumber` keys so the Kwoknan, where Captura de Almas is learned, comes before the Ocre dungeons. Four step texts and one zone change. Each moved step keeps everything else it has. Running it again changes nothing. When the block is in neither the old nor the new order, or a text no longer says what it expects, it reports a problem. A zone Torre changed is left alone.
+- `planCaptures` (`progression-captures.ts`) then reads `PROGRESSION_CAPTURES`, the step where each boss of «La eterna cosecha» is captured by its new step number, with the text the step must contain and the bosses' DofusDB IDs. No soul is asked before step 34 (the Kwoknan step recaptures the earlier bosses) or after the Ocre is handed in. A step that no longer says its text, or a boss with no stored monster, is a problem. A step that already has souls is Torre's and is kept.
+- Any problem means nothing is written and the script exits 1. Otherwise it prints the steps that changed route, the steps filled and the steps kept.
+
 
 The pure modules are tested without Payload:
 
@@ -109,3 +133,7 @@ The pure modules are tested without Payload:
 - `tests/unit/import-checklist-progression-links.test.ts`: bosses, NPCs and names.
 - `tests/unit/import-checklist-progression-checks.test.ts`: the checks before writing.
 - `tests/unit/import-checklist-progression-numbering.test.ts`: `parseNumbering` and `overridesByStep`.
+- `tests/unit/import-checklist-route.test.ts`: the route change moves steps with everything they carry, is idempotent, refuses on a reordered block or changed text, keeps Torre's zone and leaves the checklist as the docs/research route.
+- `tests/unit/import-checklist-captures.test.ts`: the soul plan, and against the real route that every entry's text matches and no soul is asked before the Kwoknan or after the Ocre is handed in.
+
+`tests/integration/checklist-page-queries.test.ts` runs `loadCaptures` against Payload: a dry run writes nothing, `--apply` moves the steps and fills the souls, a rerun writes nothing, and an unpublished draft blocks it.
