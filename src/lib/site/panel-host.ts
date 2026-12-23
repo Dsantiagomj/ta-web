@@ -124,6 +124,7 @@ const SITE_API_ROUTES = [
   'guardadas',
   'me',
   'notas',
+  'pasos',
   'personajes',
   'planificador',
   'progress',

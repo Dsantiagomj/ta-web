@@ -2,6 +2,7 @@ import { UpdatedDate } from '@/components/ui/UpdatedDate'
 import { Fragment, type CSSProperties } from 'react'
 
 import { GAME_ICONS, JOB_ICONS, OBJECTIVE_ICONS, SPELL_ICONS } from '@/components/game/game-icons'
+import { CoordinatesChip } from '@/components/game/Coordinates'
 import { GuideRichText } from '@/components/game/GuideRichText'
 import { IconWell } from '@/components/game/IconWell'
 import { CloseIcon } from '@/components/game/icons'
@@ -20,8 +21,10 @@ import type {
   TextPart,
   TotalRowView,
 } from '@/lib/checklists/page'
+import type { ChecklistDetails } from '@/lib/checklists/details-url'
 import type { MentionPart } from '@/lib/checklists/mentions'
 import { stepSections } from '@/lib/checklists/page'
+import { questPlaces, type QuestPlaces } from '@/lib/checklists/places'
 import { PREREQUISITE_PART } from '@/lib/checklists/progress/store'
 import { checklistPageStrings as s } from '@/lib/checklists/strings'
 import { formatAmount } from '@/lib/guides/display'
@@ -453,7 +456,13 @@ function GameIcon({ file, px }: { file: { src: string }; px: number }) {
  * Los objetivos de la misión donde para el paso, con la línea de Torre delante del objetivo
  * donde para. Si para después del último (la etapa que DofusDB no lista), la línea va al final.
  */
-function Route({ route }: { route: NonNullable<QuestRowView['route']> }) {
+function Route({
+  route,
+  places,
+}: {
+  route: NonNullable<QuestRowView['route']>
+  places?: QuestPlaces['objectives']
+}) {
   const { objectives, kids = [] } = route
   const end = objectives.length
   const place = (index: number) => Math.min(Math.max(index, 0), end)
@@ -477,17 +486,27 @@ function Route({ route }: { route: NonNullable<QuestRowView['route']> }) {
   ]
   const before = (index: number) =>
     lines.filter((entry) => entry.at === index).map((entry) => entry.row)
-  const rows = objectives.map((objective, index) => (
-    <li key={index} className="ck-o" data-i={index}>
-      <span className="well ck-o__ic" aria-hidden="true">
-        <GameIcon file={OBJECTIVE_ICONS[objective.kind]} px={22} />
-      </span>
-      <span className="ck-o__t">
-        <ObjectiveText text={objective.text} />
-      </span>
-      <span data-ck-coord={index} />
-    </li>
-  ))
+  const rows = objectives.map((objective, index) => {
+    const { at, area } = places?.[index] ?? {}
+    return (
+      <li key={index} className="ck-o" data-i={index}>
+        <span className="well ck-o__ic" aria-hidden="true">
+          <GameIcon file={OBJECTIVE_ICONS[objective.kind]} px={22} />
+        </span>
+        <span className="ck-o__t">
+          <ObjectiveText text={objective.text} />
+          {/* La subzona en su línea, con «, » para quien no la ve. */}
+          {area && (
+            <span className="ck-o__area">
+              <span className="sr-only">, </span>
+              <span className="ck-o__a">{area}</span>
+            </span>
+          )}
+        </span>
+        <span data-ck-coord={index}>{at && <CoordinatesChip {...at} />}</span>
+      </li>
+    )
+  })
   return (
     <ol className="ck-route" role="list">
       {rows.flatMap((row, index) => [...before(index), row])}
@@ -496,7 +515,7 @@ function Route({ route }: { route: NonNullable<QuestRowView['route']> }) {
   )
 }
 
-function QuestRow({ quest, n }: { quest: QuestRowView; n: number }) {
+function QuestRow({ quest, n, places }: { quest: QuestRowView; n: number; places?: QuestPlaces }) {
   const kind = quest.kind === 'mandatory' ? null : s.questKinds[quest.kind]
   return (
     <li
@@ -520,7 +539,9 @@ function QuestRow({ quest, n }: { quest: QuestRowView; n: number }) {
           ) : (
             <span className="ck-q__t">{quest.name}</span>
           )}
-          <span className="ck-q__m" data-ck-npc />
+          <span className="ck-q__m" data-ck-npc>
+            {places?.npc}
+          </span>
           {(kind || quest.anyOf) && (
             <span className="ck-q__m">
               {[kind, quest.anyOf && s.questAnyOf(quest.anyOf)].filter(Boolean).join(' · ')}
@@ -532,7 +553,7 @@ function QuestRow({ quest, n }: { quest: QuestRowView; n: number }) {
           <span className="ck-q__m ck-q__lock" data-ck-lock hidden />
         </span>
         <span className="ck-q__side">
-          <span data-ck-start />
+          <span data-ck-start>{places?.start && <CoordinatesChip {...places.start} />}</span>
           {quest.level != null && <span className="ck-q__lv">{s.questLevel(quest.level)}</span>}
         </span>
         {quest.kind !== 'take' && (
@@ -550,7 +571,7 @@ function QuestRow({ quest, n }: { quest: QuestRowView; n: number }) {
           </button>
         )}
       </div>
-      {quest.route && <Route route={quest.route} />}
+      {quest.route && <Route route={quest.route} places={places?.objectives} />}
     </li>
   )
 }
@@ -654,9 +675,27 @@ function NeedGroups({
   ))
 }
 
-/** Un paso entero. Sin JavaScript se ven todos, uno detrás de otro; con ella, el elegido. */
-export function StepDetail({ step, last }: { step: StepView; last: number }) {
+/**
+ * Un paso entero. Sin JavaScript se ven todos, uno detrás de otro; con ella, el elegido.
+ * `details`: quién da cada misión y dónde está cada cosa. `hrefOf`: a dónde llevan sus enlaces a
+ * otros pasos.
+ */
+export function StepDetail({
+  step,
+  last,
+  details,
+  hrefOf = (n) => `#paso-${n}`,
+}: {
+  step: StepView
+  last: number
+  details?: ChecklistDetails | null
+  hrefOf?: (n: number) => string
+}) {
   const id = (part: string) => `ck-${part}-${step.n}`
+  const places = (quest: QuestRowView) => {
+    const detail = details?.q[quest.dofusId]
+    return detail && questPlaces(detail)
+  }
   return (
     <article
       className="ck-step"
@@ -707,7 +746,7 @@ export function StepDetail({ step, last }: { step: StepView; last: number }) {
                 {step.closedBy && (
                   <a
                     className="ck-tag ck-tag--stop hit-target"
-                    href={`#paso-${step.closedBy}`}
+                    href={hrefOf(step.closedBy)}
                     data-pick={step.closedBy}
                   >
                     {s.closedIn(step.closedBy)}
@@ -717,7 +756,7 @@ export function StepDetail({ step, last }: { step: StepView; last: number }) {
                   <a
                     key={n}
                     className="ck-tag ck-tag--done hit-target"
-                    href={`#paso-${n}`}
+                    href={hrefOf(n)}
                     data-pick={n}
                   >
                     {s.closes(n)}
@@ -727,7 +766,7 @@ export function StepDetail({ step, last }: { step: StepView; last: number }) {
                   <a
                     key={`u${n}`}
                     className="ck-tag ck-tag--soft hit-target"
-                    href={`#paso-${n}`}
+                    href={hrefOf(n)}
                     data-pick={n}
                   >
                     {s.updates(n)}
@@ -737,7 +776,7 @@ export function StepDetail({ step, last }: { step: StepView; last: number }) {
                   <a
                     key={`r${n}`}
                     className="ck-tag ck-tag--soft hit-target"
-                    href={`#paso-${n}`}
+                    href={hrefOf(n)}
                     data-pick={n}
                   >
                     {s.resumedIn(n)}
@@ -795,7 +834,7 @@ export function StepDetail({ step, last }: { step: StepView; last: number }) {
               </p>
               <ol className="ck-qs" role="list">
                 {step.quests.map((quest) => (
-                  <QuestRow key={quest.dofusId} quest={quest} n={step.n} />
+                  <QuestRow key={quest.dofusId} quest={quest} n={step.n} places={places(quest)} />
                 ))}
               </ol>
             </>
@@ -806,7 +845,7 @@ export function StepDetail({ step, last }: { step: StepView; last: number }) {
       </div>
       <footer className="ck-foot">
         {step.n > 1 ? (
-          <a className="ck-ghost hit-target" href={`#paso-${step.n - 1}`} data-pick={step.n - 1}>
+          <a className="ck-ghost hit-target" href={hrefOf(step.n - 1)} data-pick={step.n - 1}>
             {chevron('M10 3.5 5.5 8l4.5 4.5')}
             <span className="sr-only">{s.previous}: </span>
             {step.n - 1}
@@ -824,7 +863,7 @@ export function StepDetail({ step, last }: { step: StepView; last: number }) {
           {p.complete(step.n)}
         </button>
         {step.n < last ? (
-          <a className="ck-ghost hit-target" href={`#paso-${step.n + 1}`} data-pick={step.n + 1}>
+          <a className="ck-ghost hit-target" href={hrefOf(step.n + 1)} data-pick={step.n + 1}>
             <span className="sr-only">{s.next}: </span>
             {step.n + 1}
             {chevron('M6 3.5 10.5 8 6 12.5')}

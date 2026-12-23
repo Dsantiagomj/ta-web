@@ -28,6 +28,7 @@ import {
 import type { SoulsReadData } from './souls'
 import { objectiveText, type ObjectiveNames } from './objective-text'
 import { populated, relationId, shown, type Relation } from './relations'
+import { stepPagePath } from './step-url'
 import { checklistPageStrings as s, checklistStrings } from './strings'
 
 type Step = NonNullable<Checklist['steps']>[number]
@@ -1000,4 +1001,17 @@ export function checklistRoute(
   siteUrl: string,
 ): ChecklistRoute {
   return legacyRoute(checklist, preview, siteUrl)
+}
+
+/** Las migas de la página de un paso: las de la checklist y, delante, la propia checklist. */
+export function stepBreadcrumb(
+  view: Pick<ChecklistView, 'slug' | 'title' | 'breadcrumb'>,
+  step: Pick<StepView, 'n' | 'label'>,
+  siteUrl: string,
+): BreadcrumbData {
+  return buildBreadcrumb(
+    [...view.breadcrumb.parents, { name: view.title, href: `/${view.slug}` }],
+    { name: `${s.stepPrefix(step.n)}${step.label}`, href: stepPagePath(view.slug, step.n) },
+    siteUrl,
+  )
 }

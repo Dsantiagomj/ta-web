@@ -3,6 +3,7 @@ import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
+import { readChecklistDetails } from '@/lib/checklists/queries'
 import { SITE_URL } from '@/lib/site/origin'
 import type { User } from '@/payload-types'
 
@@ -61,5 +62,10 @@ export const previewSource: SlugSource = {
       const stored = await readChecklistPage(slug, { preview: { user } })
       return stored && { ...stored, siteUrl: SITE_URL, preview: true }
     }),
+  ),
+  checklistDetails: cache(async (slug) =>
+    asUser(async (user) =>
+      readChecklistDetails(await getPayload({ config }), slug, { preview: { user } }),
+    ),
   ),
 }

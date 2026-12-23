@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 
 import type { Payload } from 'payload'
 
+import { stepNumber } from '@/lib/checklists/step-url'
 import { isSlugFormat, RESERVED_SLUGS } from '@/lib/guides/slug'
 
 import { readSlugRedirects } from './queries'
@@ -127,8 +128,8 @@ const GENERATED_FILE =
  * - `pass`: es de una ruta propia (la portada, un índice, /api, /admin, /_next, la vista
  *   previa, robots y sitemap, un archivo de public/ que existe), o acaba en barra (Next la
  *   redirige antes de responder);
- * - `lookup`: puede ser una página (/<slug>) o su tarjeta (/<slug>/og): hay que preguntar si
- *   el slug existe;
+ * - `lookup`: puede ser una página (/<slug>), su tarjeta (/<slug>/og) o un paso de una checklist
+ *   (/<slug>/paso/<n>): hay que preguntar si el slug existe;
  * - `missing`: no puede ser nada, lo que piden los escáneres (/zz.php, /WP-Login, /a/b/c,
  *   /checklists/x): un 404 sin guardar.
  */
@@ -140,7 +141,7 @@ export function classifyPath(
   if (pathname.includes('..') || pathname.includes('\0')) return { kind: 'missing' }
   if (pathname.endsWith('/')) return { kind: 'pass' }
   const segments = pathname.slice(1).split('/')
-  const [first, second] = segments
+  const [first, second, third] = segments
   if (segments.length === 1 && (OWN_ROUTES.has(first) || INDEXES.has(first))) {
     return { kind: 'pass' }
   }
@@ -148,9 +149,11 @@ export function classifyPath(
     return { kind: 'pass' }
   }
   if (isSlugFormat(first) && !RESERVED_SLUGS.includes(first)) {
-    if (segments.length === 1 || (segments.length === 2 && second === 'og')) {
-      return { kind: 'lookup', slug: first }
-    }
+    const page = segments.length === 1
+    const card = segments.length === 2 && second === 'og'
+    // El paso de una checklist, para quien navega sin JavaScript.
+    const step = segments.length === 3 && second === 'paso' && stepNumber(third) !== null
+    if (page || card || step) return { kind: 'lookup', slug: first }
   }
   return publicFileExists(pathname) ? { kind: 'pass' } : { kind: 'missing' }
 }

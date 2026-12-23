@@ -1,5 +1,5 @@
 import { loadAchievementPage } from './achievement-data'
-import { loadChecklist } from './checklist-data'
+import { loadChecklist, loadChecklistDetails } from './checklist-data'
 import { loadGuidePage } from './data'
 import { loadDofusGuide } from './dofus-data'
 import { loadSitePage } from './page-data'
@@ -15,6 +15,7 @@ export interface SlugSource {
   dofus: typeof loadDofusGuide
   sitePage: typeof loadSitePage
   checklist: typeof loadChecklist
+  checklistDetails: typeof loadChecklistDetails
 }
 
 export const publishedSource: SlugSource = {
@@ -23,4 +24,5 @@ export const publishedSource: SlugSource = {
   dofus: loadDofusGuide,
   sitePage: loadSitePage,
   checklist: loadChecklist,
+  checklistDetails: loadChecklistDetails,
 }

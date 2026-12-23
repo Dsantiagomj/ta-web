@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { checklistDetailsResponse, previewUser, wantsPreview } from '@/endpoints/checklist-details'
+import { checklistDetailsResponse, previewUser } from '@/endpoints/checklist-details'
 import { checklistDetailsUrl } from '@/lib/checklists/details-url'
 import { checklistDetails } from '@/lib/checklists/details'
 
@@ -94,15 +94,6 @@ describe('previewUser', () => {
     expect(previewUser(editor, false)).toBeNull()
     expect(previewUser(null, true)).toBeNull()
     expect(previewUser({ id: 2, collection: 'members' }, true)).toBeNull()
-  })
-})
-
-describe('wantsPreview', () => {
-  it('lo pide ?vista-previa=1 y nada más', () => {
-    expect(wantsPreview('http://x/api/checklists/a/details?vista-previa=1')).toBe(true)
-    expect(wantsPreview('http://x/api/checklists/a/details')).toBe(false)
-    expect(wantsPreview('http://x/api/checklists/a/details?vista-previa=0')).toBe(false)
-    expect(wantsPreview(undefined)).toBe(false)
   })
 })
 

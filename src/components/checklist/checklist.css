@@ -955,6 +955,24 @@ html:not([data-js]) .ck-foot {
   display: none;
 }
 
+/* La página de un paso suelto (/<slug>/paso/<n>), para quien navega sin JavaScript: el paso
+   entero, con sus enlaces al anterior y al siguiente. */
+.ck-solo .ck-step {
+  display: grid;
+}
+
+html:not([data-js]) .ck-solo .ck-foot {
+  display: flex;
+}
+
+html:not([data-js]) .ck-solo .ck-complete {
+  display: none;
+}
+
+.ck-solo__t {
+  margin: 0.25rem 0 1.25rem;
+}
+
 .ck-ghost {
   position: relative;
   display: inline-flex;

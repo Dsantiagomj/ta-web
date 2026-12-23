@@ -11,7 +11,7 @@ import { dataTag, docTag } from '../site/doc-tag'
 
 import { CHECKLISTS_REVALIDATE } from './cache'
 import { warnNearCacheLimit } from './cache-size'
-import { readChecklist } from './queries'
+import { readChecklist, readChecklistDetails } from './queries'
 
 // Cerca del límite de Next: al log y a Sentry (sin SDK iniciado, local y CI, no envía nada), un
 // aviso por checklist (fingerprint) para enterarse antes de que Next deje de guardarla.
@@ -37,6 +37,23 @@ export const readPublishedChecklist = (slug: string) =>
       )
     },
     ['checklist', slug],
+    {
+      tags: [docTag('checklists', slug), dataTag('checklists')],
+      revalidate: CHECKLISTS_REVALIDATE,
+    },
+  )()
+
+/**
+ * Quién da cada misión de una checklist publicada y dónde está cada objetivo, en su propia
+ * entrada: es la mitad de grande que la checklist, y juntas pasarían del límite de Next (2 MB).
+ */
+export const readPublishedDetails = (slug: string) =>
+  unstable_cache(
+    async () => {
+      const { default: config } = await import('@payload-config')
+      return readChecklistDetails(await getPayload({ config }), slug)
+    },
+    ['checklist-details', slug],
     {
       tags: [docTag('checklists', slug), dataTag('checklists')],
       revalidate: CHECKLISTS_REVALIDATE,
