@@ -19,7 +19,14 @@ import {
   handleProfilePost,
   type ProfilesDeps,
 } from '@/lib/members/profiles-http'
-import { member, memberEntitlement, memberProfile, memberRateLimit } from '@/lib/members/schema'
+import { handleProgressPost } from '@/lib/members/progress-http'
+import {
+  member,
+  memberEntitlement,
+  memberProfile,
+  memberProgress,
+  memberRateLimit,
+} from '@/lib/members/schema'
 
 import { startPayload } from './payload'
 
@@ -89,6 +96,18 @@ const patch = (
 ) => handleProfilePatch(request('PATCH', headers, body, extra), id, deps())
 const post = (headers: Headers | undefined, body: Body = { name: 'Otro' }) =>
   handleProfilePost(request('POST', headers, body), deps())
+
+/** Guarda un progreso sin nombrar personaje: va al principal, y lo crea si falta. */
+function saveProgress(headers: Headers) {
+  const h = new Headers(headers)
+  h.set('content-type', 'application/json')
+  h.set('origin', ORIGIN)
+  const body = JSON.stringify({ entries: [{ kind: 'soul', key: '1', at: 10 }] })
+  return handleProgressPost(
+    new Request(`${ORIGIN}/api/progress`, { method: 'POST', headers: h, body }),
+    deps(),
+  )
+}
 
 async function profilesOf(memberId: string) {
   return payload.db.drizzle.select().from(memberProfile).where(eq(memberProfile.memberId, memberId))
@@ -478,6 +497,36 @@ describe('POST /api/personajes', () => {
 
     expect(results.map((r) => r.status).sort()).toEqual([201, 403, 403, 403, 403, 403])
     expect(await profilesOf(id)).toHaveLength(1)
+  })
+
+  it('crear el personaje y guardar progreso a la vez: los dos bien, en el mismo personaje', async () => {
+    // Varios miembros a la vez, para que las dos peticiones se crucen en órdenes distintos.
+    const members = await Promise.all(Array.from({ length: 12 }, () => newMember()))
+    for (const { id } of members) {
+      await payload.db.drizzle.delete(memberProfile).where(eq(memberProfile.memberId, id))
+    }
+
+    const results = await Promise.all(
+      members.map(async ({ id, headers }) => {
+        const [creation, progress] = await Promise.all([
+          post(headers, { name: 'Ayla', breedId: 4 }),
+          saveProgress(headers),
+        ])
+        return { id, statuses: [creation.status, progress.status] }
+      }),
+    )
+
+    expect(results.map((result) => result.statuses)).toEqual(members.map(() => [201, 200]))
+    for (const { id } of results) {
+      const rows = await profilesOf(id)
+      expect(rows).toHaveLength(1)
+      expect(rows[0]).toMatchObject({ name: 'Ayla', breedId: 4, isDefault: true })
+      const saved = await payload.db.drizzle
+        .select()
+        .from(memberProgress)
+        .where(eq(memberProgress.profileId, rows[0]!.id))
+      expect(saved).toHaveLength(1)
+    }
   })
 
   it('createProfile directo, a la vez, también respeta el límite', async () => {
