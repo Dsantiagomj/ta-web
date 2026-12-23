@@ -9,6 +9,7 @@ import type { ImageAsset } from '@/components/ui/types'
 import type { Coordinates } from '@/lib/guides/coordinates'
 import { corrected, hiddenByTorre, type Correction } from '@/lib/game-data/correction'
 import { mediaImageAsset } from '@/lib/media/image-asset'
+import { seoOf, type SeoTexts } from '@/lib/seo/seo-texts'
 import type { Media, RichTextBlock } from '@/payload-types'
 
 import { formatThousands, neededItems, QUEST_ITEM_SUPER_TYPE_ID } from './format'
@@ -938,16 +939,15 @@ export function nextQuestCard(
 }
 
 /** Título y descripción para buscadores; sin los de la guía, los del autorrelleno. */
-export function guideSeo(guide: GuideDoc): { title: string; description: string } {
+export function guideSeo(guide: GuideDoc): SeoTexts {
   const experience = positive(linkedQuest(guide)?.rewards?.experience)
-  return {
-    title: guide.seo?.metaTitle?.trim() || guideStrings.seo.metaTitle(guide.title),
-    description:
-      guide.seo?.metaDescription?.trim() ||
-      guideStrings.seo.metaDescription({
-        name: guide.title,
-        level: guideLevel(guide) ?? null,
-        experience: experience ? formatThousands(experience) : null,
-      }),
-  }
+  return seoOf({
+    override: guide.seo,
+    fallbackTitle: guideStrings.seo.metaTitle(guide.title),
+    fallbackDescription: guideStrings.seo.metaDescription({
+      name: guide.title,
+      level: guideLevel(guide) ?? null,
+      experience: experience ? formatThousands(experience) : null,
+    }),
+  })
 }

@@ -5,6 +5,7 @@
 import { buildBreadcrumb, type BreadcrumbData } from '@/lib/achievements/page'
 import type { PageState } from '@/lib/achievements/strings'
 import type { GuideDoc } from '@/lib/guides/page'
+import { seoOf, type SeoTexts } from '@/lib/seo/seo-texts'
 import { legacyRoute, type LegacyRoute } from '@/lib/site/legacy'
 
 import { sitePageStrings as s } from './strings'
@@ -81,11 +82,12 @@ function clip(text: string, max: number): string {
  * El título y la descripción de la página: los de su SEO si Torre los escribió; si no, su
  * título y el principio de su texto (o el título, sin texto).
  */
-export function sitePageSeo(page: SitePageDoc): { title: string; description: string } {
-  const title = page.seo?.metaTitle?.trim() || page.title
-  const description =
-    page.seo?.metaDescription?.trim() || clip(firstText(page.body), DESCRIPTION_MAX) || page.title
-  return { title, description }
+export function sitePageSeo(page: SitePageDoc): SeoTexts {
+  return seoOf({
+    override: page.seo,
+    fallbackTitle: page.title,
+    fallbackDescription: clip(firstText(page.body), DESCRIPTION_MAX) || page.title,
+  })
 }
 
 /** La página superior, si está poblada y se puede abrir. */
