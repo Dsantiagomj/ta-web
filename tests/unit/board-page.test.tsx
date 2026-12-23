@@ -230,10 +230,19 @@ describe('la página del tablero', () => {
   })
 
   it('viniendo de un paso, solo los suyos, hasta que se piden todos', async () => {
-    answers.set('GET /api/tablero?', json({ posts: [boardPost()], next: null, place: PLACE }))
+    const { target } = boardPost()
+    const [here] = target.places
+    const places = [
+      { ...here!, checklist: 'Silvestre', href: '/checklist-silvestre#paso-9' },
+      here!,
+    ]
+    const post = boardPost({ target: { ...target, places } })
+    answers.set('GET /api/tablero?', json({ posts: [post], next: null, place: PLACE }))
     await mount({ href: '/tablero?para=step:paso-a' })
     await says('Solo el paso 9 de Nebuloso: El rey y yo')
     expect(query()).toEqual({ place: 'step:paso-a', server: 'Tal Kasha' })
+    // Otros pasos piden lo mismo: la lista nombra este.
+    expect($('.tb-panes__l .tb-ad__s')!.textContent).toBe('Mazmorra · Nebuloso, paso 9')
     answers.set('GET /api/tablero?', both)
     await press(button('Ver todos'))
     await says('El barbero de Anutropía')

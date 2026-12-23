@@ -46,10 +46,15 @@ export const authorText = ({ name, breed, level }: BoardPerson): string =>
 export const placeText = (place: PlaceLink): string =>
   place.kind === 'step' ? s.stepOf(place.checklist, place.step) : place.name
 
-/** «Mazmorra · Nebuloso, paso 9»: qué es lo que se busca y el primer paso que lo pide. */
-export function targetText({ kind, name, places }: BoardTarget): string {
+/**
+ * «Mazmorra · Nebuloso, paso 9»: qué es lo que se busca y quién lo pide: el sitio que se está viendo
+ * (`here`, su dirección) o, sin él, el primer paso.
+ */
+export function targetText({ kind, name, places }: BoardTarget, here?: string): string {
   // La guía de una misión se llama como ella: no diría nada más.
-  const place = places.find((one) => one.kind === 'step') ?? places.find((one) => one.name !== name)
+  const named = places.filter((one) => one.kind === 'step' || one.name !== name)
+  const place =
+    named.find((one) => one.href === here) ?? named.find((one) => one.kind === 'step') ?? named[0]
   return [s.kinds[kind], place && placeText(place)].filter(Boolean).join(' · ')
 }
 

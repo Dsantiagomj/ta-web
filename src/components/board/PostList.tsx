@@ -137,6 +137,7 @@ export function PostList({
               post={post}
               wide={wide}
               current={post.id === current}
+              here={page.place?.href}
               server={servers}
               now={now}
               onOpen={onOpen}
