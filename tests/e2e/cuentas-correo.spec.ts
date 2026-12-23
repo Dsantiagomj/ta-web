@@ -192,8 +192,9 @@ test.describe('salir', () => {
     const stale = await newClient(playwright, { cookie })
     expect(await (await stale.get('/api/me')).json()).toEqual({ signedIn: false })
     expect((await stale.get('/api/progress')).status()).toBe(401)
-    // Y la jarra de cookies del cliente tampoco guarda ya la sesión.
-    expect(await (await client.get('/api/me')).json()).toEqual({ signedIn: false })
+    // Y la jarra de cookies del cliente tampoco guarda ya la sesión. Conserva ta-last-method, y
+    // `ended` le dice al navegador que no pregunte en cada página (SA-12).
+    expect(await (await client.get('/api/me')).json()).toEqual({ signedIn: false, ended: true })
     await stale.dispose()
     await client.dispose()
   })
