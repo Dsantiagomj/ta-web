@@ -201,6 +201,50 @@ describe('gameImageTargets', () => {
     }
   })
 
+  it('lee todas las páginas de cada colección, no solo la primera', async () => {
+    const dungeons: number[] = []
+    const guides: number[] = []
+    try {
+      // En cada colección, lo que se busca está en el último documento, el de la tercera página.
+      for (const n of [1, 2, 3]) {
+        const last = n === 3
+        const dungeon = await payload.create({
+          collection: 'dungeons',
+          data: {
+            dofusId: 990_510 + n,
+            name: `Mazmorra de prueba de páginas ${n}`,
+            bosses: last ? [monster.id] : [],
+          },
+          depth: 0,
+        })
+        dungeons.push(dungeon.id)
+        const guide = await payload.create({
+          collection: 'dofus-guides',
+          data: {
+            name: `Dofus de prueba de páginas ${n}`,
+            slug: `dofus-prueba-paginas-${n}`,
+            order: 990 + n,
+            state: 'preparing',
+            dofus: last ? items[1]!.id : null,
+          },
+          draft: true,
+          depth: 0,
+        })
+        guides.push(guide.id)
+      }
+      const paged = await gameImageTargets(payload, { pageSize: 1 })
+      expect(paged.monsters).toContain(monster.id)
+      expect(paged.items).toContain(items[1]!.id)
+      const sorted = (ids: number[]) => [...ids].sort((a, b) => a - b)
+      const whole = await gameImageTargets(payload)
+      expect(sorted(paged.items)).toEqual(sorted(whole.items))
+      expect(sorted(paged.monsters)).toEqual(sorted(whole.monsters))
+    } finally {
+      await payload.delete({ collection: 'dungeons', where: { id: { in: dungeons } } })
+      await payload.delete({ collection: 'dofus-guides', where: { id: { in: guides } } })
+    }
+  })
+
   it('los objetos de las recompensas de los logros', async () => {
     const achievement = await payload.create({
       collection: 'achievements',
