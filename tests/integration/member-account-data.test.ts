@@ -494,6 +494,27 @@ describe('POST /api/cuenta/codigo', () => {
     }
   })
 
+  it('si la base deja de contestar cuando el correo ya salió, el código que llegó vale después', async () => {
+    const m = await seedMember('code-base-down')
+    let code = ''
+    setMemberEmailTransport(async (message) => {
+      if (!('code' in message)) return
+      code = message.code
+      await db().execute(sql.raw('alter table member_verification rename to verificacion_aparte'))
+    })
+    let response: Response
+    try {
+      response = await codeRequest(m.headers, { action: 'export' })
+    } finally {
+      await db().execute(
+        sql.raw('alter table if exists verificacion_aparte rename to member_verification'),
+      )
+    }
+    expect(response.status).toBe(200)
+    const { challenge } = (await response.json()) as { challenge: string }
+    expect((await exportRequest(m.headers, { code, challenge })).status).toBe(200)
+  })
+
   it('si la cuenta se borra mientras sale el correo no guarda el código y contesta 401', async () => {
     const m = await seedMember('code-deleted-midway')
     setMemberEmailTransport(async () => {
