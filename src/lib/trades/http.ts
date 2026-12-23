@@ -14,7 +14,7 @@ import { memberTradeList } from '@/lib/members/schema'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
 
 import { tradesEnabled } from './flag'
-import { parseHold, TRADE_LIMITS, tradeEditsKey } from './rules'
+import { parseHold, TRADE_LIMITS, tradeEditsKey, tradeSearchesKey } from './rules'
 import { readCursor, matchPeople, readPerson, soulsOf, summarizeSouls } from './store'
 import { changeList, type Refusal } from './write'
 
@@ -133,8 +133,11 @@ export function handleTradePeople(request: Request, deps: TradeDeps = {}): Promi
     if (soul !== undefined && !context.souls.includes(soul)) return unknownSoul()
     const viewer = await viewerOf(context, request)
     if (viewer instanceof Response) return viewer
-    const { souls, now } = context
-    const page = await matchPeople(context.db, viewer, { souls, now, soul, after: cursor })
+    const { db, memberId, souls, now } = context
+    if (!(await takeLimit(db, tradeSearchesKey(memberId), TRADE_LIMITS.search, now.getTime()))) {
+      return rateLimited(TRADE_LIMITS.search.windowMs)
+    }
+    const page = await matchPeople(db, viewer, { souls, now, soul, after: cursor })
     const { people, next, fits } = page
     return reply(200, { people, next, ...(!cursor && { fits }) })
   })

@@ -226,6 +226,24 @@ describe('GET /api/intercambios/gente', () => {
     },
   )
 
+  it('no más búsquedas por minuto de las que tocan', async () => {
+    const lin = await almas.person('Lin')
+    const from = `?profile=${lin.profile}`
+    const tries = await Promise.all(
+      Array.from({ length: TRADE_LIMITS.search.max + 1 }, () => people(lin, from)),
+    )
+    expect(tries.filter((one) => one.status === 429)).toEqual([
+      { status: 429, body: { error: 'rate_limited' } },
+    ])
+  })
+
+  it('una cuenta sin ningún personaje no es un personaje que falte: se le pide el servidor', async () => {
+    const lin = await almas.person('Lin')
+    await db().delete(memberProfile).where(eq(memberProfile.memberId, lin.id))
+    expect(await people(lin)).toEqual({ status: 409, body: { error: 'server_required' } })
+    expect(await summary(lin)).toMatchObject({ status: 200, body: { server: null } })
+  })
+
   it('gratis no dice qué le sobra a uno, porque no hay contador', async () => {
     const lin = await almas.person('Lin', { premium: false, souls: { 102: 5 } })
     await almas.person('Kiwi', { souls: { 101: 2 } })
