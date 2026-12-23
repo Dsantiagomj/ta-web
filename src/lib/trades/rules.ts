@@ -1,0 +1,119 @@
+// Las reglas del intercambio de almas (C2), aprobadas por el dueño el 2026-12-23. Sin base ni red.
+// Publicar las repetidas y ver con quién se encaja en los dos sentidos es de Premium; ofrecer,
+// contestar y cerrar un cambio, de cualquier cuenta. Eso lo decide el servidor en cada petición.
+import { SOUL_COUNT_MAX } from '@/lib/checklists/progress/store'
+import { REPORT_LIMIT } from '@/lib/comments/rules'
+
+import { MAX_SOULS_PER_SIDE } from './limits'
+
+export * from './limits'
+
+const HOUR = 60 * 60_000
+const DAY = 24 * HOUR
+
+/** «3 días para contestar cada oferta»: una contraoferta los vuelve a contar. */
+export const TURN_TTL_MS = 3 * DAY
+/** «7 para confirmar un cambio aceptado». */
+export const CONFIRM_TTL_MS = 7 * DAY
+/** Cerrado, su conversación se lee 7 días más y luego se borra. */
+export const CLOSED_TRADE_MS = 7 * DAY
+/** Una lista deja de verse si su dueño no entra en 14 días, y vuelve cuando entra. */
+export const LIST_HIDDEN_AFTER_MS = 14 * DAY
+/** «10 ofertas abiertas por cuenta». */
+export const MAX_OPEN_TRADES = 10
+
+/** Los límites de peticiones de un miembro (`takeLimit`). */
+export const TRADE_LIMITS = {
+  /** Ofertas nuevas. */
+  offer: { max: 20, windowMs: DAY },
+  /** Contraofertas, cambios de estado, la lista y marcar como leído. */
+  edit: { max: 60, windowMs: 60_000 },
+  message: { max: 30, windowMs: HOUR },
+  report: REPORT_LIMIT,
+} as const
+
+/** Las claves de `member_rate_limit` de los intercambios de un miembro (se borran con él). */
+export const tradeRateKeys = (memberId: string) => [
+  `trade-offers:${memberId}`,
+  `trade-edits:${memberId}`,
+  `trade-messages:${memberId}`,
+  `trade-reports:${memberId}`,
+]
+
+/**
+ * Cuántas ofrece de un alma: la misión pide una, así que esa no sobra nunca. Tampoco las que se
+ * guarda (`held`) ni las prometidas en un cambio aceptado que aún no ha confirmado.
+ */
+export const offeredCount = (soul: { count: number; held: number; promised: number }): number =>
+  Math.max(0, soul.count - 1 - soul.held - soul.promised)
+
+export type TradeSoul = { monsterId: number; quantity: number }
+
+/**
+ * Un lado de una oferta (`[{ soul, quantity }]`), o `null` si no vale: de 1 a 12 almas distintas,
+ * todas de `souls`, las que se pueden cambiar. Sale ordenado, para comparar dos rondas.
+ */
+export function parseSide(value: unknown, souls: ReadonlySet<number>): TradeSoul[] | null {
+  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_SOULS_PER_SIDE) return null
+  const side = new Map<number, number>()
+  for (const entry of value as unknown[]) {
+    if (typeof entry !== 'object' || entry === null) return null
+    const { soul, quantity } = entry as { soul?: unknown; quantity?: unknown }
+    if (typeof soul !== 'number' || !souls.has(soul) || side.has(soul)) return null
+    // Siempre se queda con una: más que eso no lo puede dar nadie.
+    if (!Number.isInteger(quantity) || (quantity as number) < 1) return null
+    if ((quantity as number) >= SOUL_COUNT_MAX) return null
+    side.set(soul, quantity as number)
+  }
+  return [...side]
+    .map(([monsterId, quantity]) => ({ monsterId, quantity }))
+    .sort((a, b) => a.monsterId - b.monsterId)
+}
+
+/**
+ * El estado de un intercambio. `open`: alguien tiene que contestar la última oferta. `accepted`:
+ * toca hacerlo en el juego y confirmar. Los demás están cerrados: `expired`, nadie contestó a
+ * tiempo; `unconfirmed`, faltó confirmar; `disputed`, uno confirmó y el otro dice que no se hizo.
+ */
+export type TradeStatus =
+  | 'open'
+  | 'accepted'
+  | 'done'
+  | 'rejected'
+  | 'withdrawn'
+  | 'cancelled'
+  | 'expired'
+  | 'unconfirmed'
+  | 'disputed'
+
+/** Quién es quién en un intercambio: `from` hizo la primera oferta. */
+export type TradeSide = 'from' | 'to'
+
+type Dated = { status: TradeStatus; expiresAt: Date }
+
+/** El estado en `now`: caducar es comparar la fecha, no hay ningún proceso que lo escriba. */
+export function tradeState({ status, expiresAt }: Dated, now: number): TradeStatus {
+  if (now < expiresAt.getTime()) return status
+  if (status === 'open') return 'expired'
+  return status === 'accepted' ? 'unconfirmed' : status
+}
+
+/**
+ * En qué momento está: `live`, sigue en marcha; `closed`, terminó y sus dos personas aún pueden leer
+ * la conversación; `gone`, ya no la lee nadie y toca borrarlo.
+ */
+export type TradePhase = 'live' | 'closed' | 'gone'
+export function tradePhase(trade: Dated & { closedAt: Date | null }, now: number): TradePhase {
+  const state = tradeState(trade, now)
+  if (state === 'open' || state === 'accepted') return 'live'
+  const over = now - (trade.closedAt ?? trade.expiresAt).getTime()
+  return over < CLOSED_TRADE_MS ? 'closed' : 'gone'
+}
+
+/** Lo único que se dice de cuándo entró alguien: hoy, esta semana o nada. */
+export type SeenBucket = 'today' | 'week' | null
+export function seenBucket(seenAt: Date, now: number): SeenBucket {
+  const ago = now - seenAt.getTime()
+  if (ago < DAY) return 'today'
+  return ago < 7 * DAY ? 'week' : null
+}
