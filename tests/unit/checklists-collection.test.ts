@@ -234,7 +234,7 @@ describe('colección checklists', () => {
       ]),
     ).toEqual([
       ['Texto', false, ['section', 'zone', 'segments', 'note']],
-      ['Misiones y logros', false, ['quests', 'achievements', 'bosses', 'dofus']],
+      ['Misiones y logros', false, ['quests', 'achievements', 'bosses', 'captures', 'dofus']],
       ['Necesitarás', false, ['needs']],
       ['Relación con otros pasos', false, ['relationNote', 'closes', 'updates']],
       ['Imágenes', false, ['banner', 'icon', 'figure']],

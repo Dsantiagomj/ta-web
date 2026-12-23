@@ -479,6 +479,19 @@ const stepFieldList: Field[] = [
     admin: { description: s.bossesDescription },
   },
   {
+    // Las almas del Ocre que se capturan en el paso (src/lib/checklists/soul-stones.ts). A mano y
+    // no deducidas de «Jefes»: muchos pasos nombran una mazmorra que se pasa en otro.
+    // Sin migración: Payload guarda los campos de varios monstruos en checklists_rels.monsters_id,
+    // que existe por «Jefes» (20261113_151549_checklists) y los separa por su `path`;
+    // `payload migrate:create` no genera nada.
+    name: 'captures',
+    label: 'Almas para el Ocre',
+    type: 'relationship',
+    relationTo: 'monsters',
+    hasMany: true,
+    admin: { description: s.capturesDescription },
+  },
+  {
     // Los Dofus que se consiguen en el paso: el camino de Dofus de la checklist (el rush da
     // 26, el 190 dos).
     name: 'dofus',
@@ -539,7 +552,7 @@ const stepFields: Field[] = [
   },
   placeInTabs(visibleStepFields, [
     { label: tabsOf.text, names: ['section', 'zone', 'segments', 'note'] },
-    { label: tabsOf.quests, names: ['quests', 'achievements', 'bosses', 'dofus'] },
+    { label: tabsOf.quests, names: ['quests', 'achievements', 'bosses', 'captures', 'dofus'] },
     { label: tabsOf.needs, names: ['needs'] },
     {
       label: ui.stepRelationTab,

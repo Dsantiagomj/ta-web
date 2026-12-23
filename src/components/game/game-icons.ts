@@ -24,8 +24,12 @@
 // Los de los prerrequisitos de las checklists son los de la checklist antigua: los oficios, de
 // job_images_64 de dofusdude/dofus3-main (versión 3.7.10.10), a 64px; los hechizos, de DofusDB
 // (sort_12461, sort_11763 y sort_11775), de 96px reducidos a 64px.
+//
+// Las piedras de alma son los iconos de sus objetos en DofusDB (items/83019 a 83023), de 128px
+// reducidos a 64px.
 
 import type { PrerequisiteJob, PrerequisiteSpell } from '@/lib/checklists/prerequisite-card'
+import type { SoulStoneId } from '@/lib/checklists/soul-stones'
 import type { QuestObjectiveKind } from '@/lib/dofusdb/types'
 
 export type GameIconName = 'combat' | 'kamas' | 'quest' | 'xp' | 'achievement' | 'bag' | 'dungeon'
@@ -60,6 +64,20 @@ export const OBJECTIVE_ICONS: Record<QuestObjectiveKind, GameIconFile> = {
   craft: { src: '/img/game/objetivos/craft.webp', size: 64 },
   free: { src: '/img/game/objetivos/free.webp', size: 64 },
   fight: { src: '/img/game/combate.webp', size: 96 },
+}
+
+const stone = (file: SoulStoneId): GameIconFile => ({
+  src: `/img/game/piedras-de-alma/${file}.webp`,
+  size: 64,
+})
+
+/** El icono de cada piedra de alma, en los pasos de las checklists que capturan un jefe. */
+export const STONE_ICONS: Record<SoulStoneId, GameIconFile> = {
+  pequena: stone('pequena'),
+  mediana: stone('mediana'),
+  grande: stone('grande'),
+  enorme: stone('enorme'),
+  gigantesca: stone('gigantesca'),
 }
 
 const job = (file: string): GameIconFile => ({ src: `/img/game/oficios/${file}.webp`, size: 64 })

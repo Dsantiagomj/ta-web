@@ -25,6 +25,7 @@ import {
   type PrerequisiteIcon,
   type PrerequisiteParts,
 } from './prerequisite-card'
+import { soulStone, type SoulStone } from './soul-stones'
 import type { SoulsReadData } from './souls'
 import { objectiveText, type ObjectiveNames } from './objective-text'
 import { populated, relationId, shown, type Relation } from './relations'
@@ -64,6 +65,12 @@ export interface ChecklistData {
    * se llama así (src/lib/site/title-links.ts). Se añade al pintar, no viene de la caché.
    */
   titles?: TitleLinks
+  /**
+   * La checklist del Ocre, si algún paso captura un alma: su nombre, su página si la tiene y el
+   * nivel de cada alma de los pasos, por el ID de DofusDB de su monstruo. Uno que no está no es
+   * alma del Ocre.
+   */
+  captures?: { name: string; href?: string; levels: Record<number, number | null> }
   siteUrl: string
   /** Solo en una checklist de almas (el Ocre): lo que pinta su página (souls.ts). */
   souls?: SoulsReadData
@@ -189,10 +196,23 @@ export interface StepView {
   figure?: { image?: ImageAsset; name?: string; role?: string }
   quests: QuestRowView[]
   needs: NeedGroupView[]
+  /** Los jefes que se vencen en el paso, sin los que salen en `captures`. */
   bosses: { name: string; image?: ImageAsset }[]
+  /** Las almas que se capturan en el paso para el Ocre, y su checklist. */
+  captures?: { name: string; href?: string; souls: CaptureView[] }
   note: RichTextState | null
   /** El texto entero, sin acentos y en minúsculas, para el buscador de la isla. */
   search: string
+}
+
+/** Un alma que se captura en un paso, con la piedra que hace falta. */
+export interface CaptureView {
+  /** El ID de DofusDB de su monstruo: su clave en las almas del progreso. */
+  id: number
+  name: string
+  image?: ImageAsset
+  level: number | null
+  stone: SoulStone
 }
 
 export interface StepSectionView {
@@ -543,6 +563,26 @@ function flatObjectives(stages: Quest['stages'], names: ObjectiveNames) {
   )
 }
 
+/** Las almas de un paso que pide el Ocre; un monstruo oculto o que no pide no sale. */
+function stepCaptures(step: Step, ocre: ChecklistData['captures']): CaptureView[] {
+  if (!ocre) return []
+  return (step.captures ?? []).flatMap((relation): CaptureView[] => {
+    const monster = shown(relation)
+    if (!monster || !Object.hasOwn(ocre.levels, monster.dofusId)) return []
+    const level = ocre.levels[monster.dofusId]
+    const picture = image(monster.image)
+    return [
+      {
+        id: monster.dofusId,
+        name: monster.name,
+        ...(picture && { image: picture }),
+        level,
+        stone: soulStone(level),
+      },
+    ]
+  })
+}
+
 export function checklistView(data: ChecklistData): ChecklistView {
   const { checklist } = data
   // Sin enlazarse a sí misma.
@@ -639,6 +679,8 @@ export function checklistView(data: ChecklistData): ChecklistView {
     const icon = image(step.icon)
     const banner = image(step.banner)
     const n = index + 1
+    const souls = stepCaptures(step, data.captures)
+    const captured = new Set(souls.map((soul) => soul.id))
 
     return {
       stepId: step.stepId ?? '',
@@ -676,10 +718,19 @@ export function checklistView(data: ChecklistData): ChecklistView {
       needs,
       bosses: (step.bosses ?? []).flatMap((boss) => {
         const monster = shown(boss)
-        if (!monster) return []
+        // El que se captura ya sale con su piedra: no se repite.
+        if (!monster || captured.has(monster.dofusId)) return []
         const picture = image(monster.image)
         return [{ name: monster.name, ...(picture && { image: picture }) }]
       }),
+      ...(data.captures &&
+        souls.length > 0 && {
+          captures: {
+            name: data.captures.name,
+            ...(data.captures.href && { href: data.captures.href }),
+            souls,
+          },
+        }),
       note: (step.note as RichTextState | null | undefined) ?? null,
       // Sus misiones también: con el nombre que les dio Torre y con el del juego.
       search: fold(

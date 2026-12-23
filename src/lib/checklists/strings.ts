@@ -294,6 +294,8 @@ export const checklistStrings = {
       'Opcional. Si lo dejas vacío, se usa el nombre del PNJ o el texto alternativo de la imagen.',
     figureRoleDescription: 'Qué papel tiene, como «Inicia el paso».',
     bossesDescription: 'Los jefes que hay que vencer en el paso.',
+    capturesDescription:
+      'Los jefes cuya alma se captura en este paso para el Dofus Ocre. El paso enseña la piedra de alma que hace falta y una casilla que también marca el alma en la checklist del Ocre. Ponlos solo donde se pasa la mazmorra. Un monstruo que el Ocre no pide no sale.',
     stepDofusDescription:
       'Los Dofus que se consiguen al completar este paso, por su guía. Forman el camino de Dofus de la checklist.',
     bannerDescription: 'La imagen de cabecera del paso, normalmente el mapa donde empieza.',
@@ -363,6 +365,10 @@ export const checklistPageStrings = {
   /** Una opción de «Necesitarás» cuyo objeto se borró de la base. */
   unknownItem: 'Un objeto que ya no existe',
   bosses: 'Jefes',
+  captures: 'Almas para el Dofus Ocre',
+  /** Delante del enlace a la checklist del Ocre, que lleva su nombre. */
+  capturesHowto:
+    'Equípate la piedra antes del combate. El alma que marques aquí también queda marcada en la checklist del',
   quests: 'Misiones',
   questsHowto:
     'El nombre de cada misión abre su guía de Torrente Arcano, con adónde ir y qué hacer.',

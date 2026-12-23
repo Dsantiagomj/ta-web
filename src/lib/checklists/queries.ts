@@ -12,7 +12,7 @@ import { checklistDetails, type ChecklistDetails, type DetailsQuest } from './de
 import type { ChecklistDoc, ChecklistTeaserDoc } from './list'
 import { quotedNames, type MentionTarget } from './mentions'
 import { relationId, shown } from './relations'
-import type { SoulsReadData } from './souls'
+import { soulsView, type SoulsReadData } from './souls'
 import {
   OBJECTIVE_REFERENCE,
   stopQuestIds,
@@ -472,8 +472,8 @@ export async function readChecklist(
     (step.segments ?? []).map((segment) => segment.text ?? ''),
   )
 
-  const [guides, pages, stops, questGraph, checklists, mentions, segmentGuides] = await Promise.all(
-    [
+  const [guides, pages, stops, questGraph, checklists, mentions, segmentGuides, captures] =
+    await Promise.all([
       questIds.length
         ? payload.find({
             collection: 'quest-guides',
@@ -513,8 +513,8 @@ export async function readChecklist(
         new Set(quotedNames(prerequisiteTexts)),
       ),
       readSegmentGuides(payload, steps),
-    ],
-  )
+      readCaptures(payload, steps),
+    ])
 
   return compactChecklistData({
     checklist: withSegmentGuides(checklist, segmentGuides),
@@ -530,6 +530,7 @@ export async function readChecklist(
     checklists,
     achievementPages: slugsBy(pages.docs, 'achievement'),
     ...mentions,
+    ...(captures && { captures }),
     stopQuests: Object.fromEntries(stops.docs.map((doc) => [doc.id, { stages: doc.stages }])),
     names: await readObjectiveNames(payload, stops.docs),
   })
@@ -538,9 +539,13 @@ export async function readChecklist(
 /**
  * Lo que pinta una checklist de almas (src/lib/checklists/souls.ts): las etapas de su misión, los
  * monstruos de sus almas con su imagen, sus subzonas y las mazmorras de sus jefes. Datos del
- * juego, que lee cualquiera.
+ * juego, que lee cualquiera. Con `only`, solo esos monstruos, por su ID de DofusDB.
  */
-async function readSouls(payload: Payload, checklist: Checklist): Promise<SoulsReadData> {
+async function readSouls(
+  payload: Payload,
+  checklist: Checklist,
+  only?: Set<number>,
+): Promise<SoulsReadData> {
   const questId = relationId(checklist.soulsQuest)
   const quest =
     questId === null
@@ -563,7 +568,7 @@ async function readSouls(payload: Payload, checklist: Checklist): Promise<SoulsR
         ),
       ),
     ),
-  ]
+  ].filter((id) => !only || only.has(id))
   if (!monsterIds.length) return { stages, monsters: {}, subareas: {}, dungeons: [] }
   const { docs: monsters } = await payload.find({
     collection: 'monsters',
@@ -627,6 +632,47 @@ async function readSouls(payload: Payload, checklist: Checklist): Promise<SoulsR
         },
       ]
     }),
+  }
+}
+
+/**
+ * Las almas que se capturan en los pasos, como las cuenta la checklist del Ocre: las que pide su
+ * misión y Torre no ocultó, con el nivel que esa lista les da. Undefined si ningún paso captura
+ * nada o no hay checklist de almas publicada.
+ */
+async function readCaptures(
+  payload: Payload,
+  steps: NonNullable<Checklist['steps']>,
+): Promise<ChecklistData['captures']> {
+  const wanted = new Set(
+    steps.flatMap((step) =>
+      (step.captures ?? []).flatMap((monster) =>
+        typeof monster === 'object' ? [monster.dofusId] : [],
+      ),
+    ),
+  )
+  if (!wanted.size) return undefined
+  const { docs } = await payload.find({
+    collection: 'checklists',
+    where: { kind: { equals: 'souls' } },
+    sort: 'order',
+    depth: 1,
+    populate: { monsters: { dofusId: true } },
+    limit: 1,
+    pagination: false,
+    ...visitor,
+  })
+  const ocre = docs[0] as Checklist | undefined
+  if (!ocre) return undefined
+  const view = soulsView({
+    checklist: ocre,
+    siteUrl: '',
+    ...(await readSouls(payload, ocre, wanted)),
+  })
+  return {
+    name: ocre.name,
+    ...(ocre.state === 'published' && { href: `/${ocre.slug}` }),
+    levels: Object.fromEntries(view.souls.map((soul) => [soul.id, soul.level])),
   }
 }
 

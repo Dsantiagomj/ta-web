@@ -2,7 +2,13 @@ import { Bone } from '@/components/ui/Skeleton'
 import { UpdatedDate } from '@/components/ui/UpdatedDate'
 import { Fragment, type CSSProperties } from 'react'
 
-import { GAME_ICONS, JOB_ICONS, OBJECTIVE_ICONS, SPELL_ICONS } from '@/components/game/game-icons'
+import {
+  GAME_ICONS,
+  JOB_ICONS,
+  OBJECTIVE_ICONS,
+  SPELL_ICONS,
+  STONE_ICONS,
+} from '@/components/game/game-icons'
 import { CoordinatesChip } from '@/components/game/Coordinates'
 import { GuideRichText } from '@/components/game/GuideRichText'
 import { IconWell } from '@/components/game/IconWell'
@@ -688,6 +694,59 @@ function NeedGroups({
 }
 
 /**
+ * Las almas que se capturan en el paso para el Dofus Ocre: cada jefe con su piedra de alma y la
+ * casilla de su alma, la misma de la checklist del Ocre (`souls` del progreso). No cuentan para
+ * el paso.
+ */
+function Captures({ captures, id }: { captures: NonNullable<StepView['captures']>; id: string }) {
+  return (
+    <section className="ck-sec ck-souls" aria-labelledby={id}>
+      <h3 className="ck-h3" id={id}>
+        {s.captures}
+      </h3>
+      <p className="ck-q__howto">
+        {s.capturesHowto}{' '}
+        {captures.href ? (
+          <a href={captures.href} {...NEW_TAB}>
+            {captures.name}
+            <NewTabNote />
+          </a>
+        ) : (
+          captures.name
+        )}
+        .
+      </p>
+      <div className="ck-needs__g">
+        <ul role="list" className="needs__items">
+          {captures.souls.map((soul) => (
+            <li key={soul.id} className="row ck-need">
+              <input
+                type="checkbox"
+                className="checkbox ck-js"
+                data-ck-soul={soul.id}
+                disabled
+                data-ck-wait
+                aria-label={p.soulCaptured(soul.name)}
+              />
+              {soul.image ? <IconWell image={soul.image} /> : <IconWell icon="combat" />}
+              <span className="ck-need__t">
+                <span>{soul.name}</span>
+                <span className="ck-stone">
+                  <GameIcon file={STONE_ICONS[soul.stone.id]} px={22} />
+                  <span className="copyhost">
+                    <CopyName name={soul.stone.name} />
+                  </span>
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+/**
  * El esqueleto del paso que llega del servidor al abrirlo, con su forma (DESIGN.md, Components:
  * Skeleton), y el aviso si no llega. Lo enseña la isla o, antes de que llegue ella, el CSS con
  * #paso-N en la dirección: si la isla no llega nunca, deja de latir y sale `stepLate`.
@@ -852,6 +911,7 @@ export function StepDetail({
             <NeedGroups groups={step.needs} heading={4} stepId={step.stepId} />
           </section>
         )}
+        {step.captures && <Captures captures={step.captures} id={id('al')} />}
         {step.bosses.length > 0 && (
           <section className="ck-sec" aria-labelledby={id('je')}>
             <h3 className="ck-h3" id={id('je')}>

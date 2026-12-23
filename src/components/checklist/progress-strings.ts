@@ -66,6 +66,7 @@ export const progressStrings = {
   stepBlocked,
   questHowto:
     'Pulsa una misión para darla por hecha. Su nombre abre su guía de Torrente Arcano, con adónde ir y qué hacer.',
+  soulCaptured: (name: string) => `Alma de ${name} capturada`,
   markQuest: (name: string) => `Marcar «${name}» como hecha`,
   unmarkQuest: (name: string) => `Marcar «${name}» sin hacer`,
   /** El aviso al marcar o desmarcar una misión, con su «Deshacer». */
