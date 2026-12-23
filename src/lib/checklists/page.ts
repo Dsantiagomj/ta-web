@@ -383,7 +383,7 @@ const image = (value: Relation<Media>) => mediaImageAsset(populated(value)) ?? u
 const ACHIEVEMENT_QUOTE = /Logro (?:"([^"]+)"|«([^»]+)»)/
 
 /** El nombre del paso en la lista: el logro que cita o su primera frase. */
-function stepLabel(text: string): string {
+export function stepLabel(text: string): string {
   const match = ACHIEVEMENT_QUOTE.exec(text)
   const quoted = match?.[1] ?? match?.[2]
   if (quoted) return quoted
