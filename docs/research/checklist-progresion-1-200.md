@@ -44,21 +44,21 @@ La ruta empieza en el nivel 1 y no da nada por hecho: cada requisito sale en el 
 - [ ] **023** · Niv. 50 · Sufokia. Lanza todo el logro «El aire bueno del mar Rano» y el logro «Sufokémonos», pero haz solo «Paseo por los muelles» y «Collar de perlas en vinagreta». «El nuevo mundo» activa el botín del Enorme Plomo en los Raúl mops.
 - [ ] **024** · Niv. 50 · Alineamiento. Elige el alineamiento de Bonta. Bonta del 1 al 4, de «Entrenamiento con Tarche» a «Ned el dentista». Prepara dientes de chafer antes de la Mazmorra de los Esqueletos.
 - [ ] **025** · Niv. 50 · Vuelta al mundo. Mazmorra de los Esqueletos. Aprende «Invocación de Chaferloko» con el PNJ chafer de la mazmorra.
-- [ ] **026** · Niv. 50 · Vuelta al mundo. Mazmorra de los Tofus y Mazmorra de los Escarahojas. En los Escarahojas activa los retos en modo botín para las misiones de Sufokia.
-- [ ] **027** · Niv. 50 · Tornado. Mansión Encantada (Boostacho). Termina «Fantasmas contra fantasmas» de «Destino Aventura». Captura su alma si ya tienes Captura de Almas; si no, vuelve más tarde: la pide «Verde esmeralda».
-- [ ] **028** · Niv. 50 · Misiones de Mundo. Logro «¿Pero dónde están los dofus?» con Fallanster: «El receptáculo de los dofus» y «Un sabio entre los sabios». Es el requisito de todos los dofus primordiales.
-- [ ] **029** · Niv. 50 · Amakna y Bosque Maléfico. «Intrusión en el territorio wabbit» para abrir el Archipiélago wabbit y «Un péndulo para guiar sus pasos» para entrar al Bosque Maléfico.
-- [ ] **030** · Niv. 50 · Pandala. «El despertar de Pandala», misión 1 del Domakuro. Torre la da por hecha y la pide «El peso de su mirada» al nivel 200.
-- [ ] **031** · Niv. 50 · Misiones de Mundo. Termina «¿Pero dónde están los dofus?»: «Protección divina», «Ver a Dark Vlad y morir... o no» y «La hechicera de los pantanos». Si no pasas el combate del fuego profético, vuelve con el equipo de nivel 60.
-- [ ] **032** · Niv. 50 · Sidimote. Del logro «Las leguas muertas» haz solo «Puerta negra personal» y «Hacerse el muerto». Dan las puntas de flecha de chafer de élite para entrar a Otomai.
-- [ ] **033** · Niv. 55 · Campamento de los Bworks. Logros «Bworkmañón» y «El teatro de los goblins» salvo «A por almejillones». Lee bien los diálogos, algunas respuestas evitan combates. En «Arbolitos felices», para delante del Director Grunob.
-- [ ] **034** · Niv. 55 · Tornado. Akademia de los Goblins (Director Grunob). Cierra el 033. En la sala 1 haz clic en el armario y luego en el pergamino para «Fulminación de Grunob» y «Lección de Grunob».
-- [ ] **035** · Niv. 55 · Cania. Logro «Caniablanca»: «La feria del gob», «¡Oiiiiiink!», «Engranajes del oficio» y «La caución del mar». El resto es de nivel 60 a 90.
-- [ ] **036** · Niv. 55 · Alineamiento. Bonta del 5 al 19. «El Tabi de Amayiro» pide el Enclave de los Blops. Bonta invierte Herreros y Bworks respecto a la vuelta al mundo, así que una de las dos se repite.
-- [ ] **037** · Niv. 55 · Vuelta al mundo. Mazmorra de los Herreros. Habla con Duncan a la salida para los hechizos de arma.
-- [ ] **038** · Niv. 55 · Vuelta al mundo. Mazmorra de los Bworks.
-- [ ] **039** · Niv. 55 · Vuelta al mundo. Mazmorra de las Larvas (Shin Larva).
-- [ ] **040** · Niv. 55 · Tornado. Nido de Kwoknan. Termina «La ascensión» de «Destino Aventura». Tras el Kwoknan habla con el Espíritu Volátil y aprende Captura de Almas. Sin este hechizo no hay Dofus Esmeralda.
+- [ ] **026** · Niv. 50 · Tornado. Mansión Encantada (Boostacho). Termina «Fantasmas contra fantasmas» de «Destino Aventura». Su alma la pide «Verde esmeralda»: vuelve a por ella cuando tengas Captura de Almas (paso 034).
+- [ ] **027** · Niv. 50 · Misiones de Mundo. Logro «¿Pero dónde están los dofus?» con Fallanster: «El receptáculo de los dofus» y «Un sabio entre los sabios». Es el requisito de todos los dofus primordiales.
+- [ ] **028** · Niv. 50 · Amakna y Bosque Maléfico. «Intrusión en el territorio wabbit» para abrir el Archipiélago wabbit y «Un péndulo para guiar sus pasos» para entrar al Bosque Maléfico.
+- [ ] **029** · Niv. 50 · Pandala. «El despertar de Pandala», misión 1 del Domakuro. Torre la da por hecha y la pide «El peso de su mirada» al nivel 200.
+- [ ] **030** · Niv. 50 · Misiones de Mundo. Termina «¿Pero dónde están los dofus?»: «Protección divina», «Ver a Dark Vlad y morir... o no» y «La hechicera de los pantanos». Si no pasas el combate del fuego profético, vuelve con el equipo de nivel 60.
+- [ ] **031** · Niv. 50 · Sidimote. Del logro «Las leguas muertas» haz solo «Puerta negra personal» y «Hacerse el muerto». Dan las puntas de flecha de chafer de élite para entrar a Otomai.
+- [ ] **032** · Niv. 55 · Campamento de los Bworks. Logros «Bworkmañón» y «El teatro de los goblins» salvo «A por almejillones». Lee bien los diálogos, algunas respuestas evitan combates. En «Arbolitos felices», para delante del Director Grunob.
+- [ ] **033** · Niv. 55 · Tornado. Akademia de los Goblins (Director Grunob). Cierra el 032. En la sala 1 haz clic en el armario y luego en el pergamino para «Fulminación de Grunob» y «Lección de Grunob».
+- [ ] **034** · Niv. 55 · Tornado. Nido de Kwoknan. Termina «La ascensión» de «Destino Aventura». Tras el Kwoknan habla con el Espíritu Volátil y aprende Captura de Almas. Sin este hechizo no hay Dofus Esmeralda ni Dofus Ocre. Ya con él, vuelve a por las almas de los jefes que pasaste antes: Girasol Hambriento, Jalató Real, Mob Lasponja y Boostacho.
+- [ ] **035** · Niv. 55 · Vuelta al mundo. Mazmorra de los Tofus y Mazmorra de los Escarahojas. En los Escarahojas activa los retos en modo botín para las misiones de Sufokia.
+- [ ] **036** · Niv. 55 · Cania. Logro «Caniablanca»: «La feria del gob», «¡Oiiiiiink!», «Engranajes del oficio» y «La caución del mar». El resto es de nivel 60 a 90.
+- [ ] **037** · Niv. 55 · Alineamiento. Bonta del 5 al 19. «El Tabi de Amayiro» pide el Enclave de los Blops. Bonta invierte Herreros y Bworks respecto a la vuelta al mundo, así que una de las dos se repite.
+- [ ] **038** · Niv. 55 · Vuelta al mundo. Mazmorra de los Herreros. Habla con Duncan a la salida para los hechizos de arma.
+- [ ] **039** · Niv. 55 · Vuelta al mundo. Mazmorra de los Bworks.
+- [ ] **040** · Niv. 55 · Vuelta al mundo. Mazmorra de las Larvas (Shin Larva).
 - [ ] **041** · Niv. 55 · Archipiélago de Valonia. Logro «El niño veía la nieve caer» completo con Yomen Kargo, que termina en el Rakooper del Refugio Silvestre. Fabrica los sets albuereños.
 - [ ] **042** · Niv. 55 · Sufokia. «Estrellas para tu michelín», consigue el Enorme Plomo en los Raúl mops y entra a Otomai con el Capitán Guarrok. Guarda el zaap del pueblo costero.
 - [ ] **043** · Niv. 55 · Otomai. Lanza «La eterna cosecha» con Otomai. Es el Dofus Ocre y se avanza toda la partida: captura monstruos, jefes y archimonstruos desde ya, que cuanto antes empieces, antes cierras el Ocre.

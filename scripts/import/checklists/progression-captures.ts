@@ -1,7 +1,9 @@
 // En qué paso de la checklist de progresión se captura cada jefe de «La eterna cosecha». Leído
 // del texto de cada paso el 2026-12-22: solo donde se pasa la mazmorra, no donde una misión la
 // pide («pide el Territorio Ancestral») y otro paso la cierra. Las mazmorras que se repiten
-// (Roble Blando, Ugah) salen en cada pasada. Código puro: lo prueba tests/unit.
+// (Roble Blando, Ugah) salen en cada pasada. Captura de Almas se aprende tras el Kwoknan (paso 34):
+// antes no se pide ninguna, y los jefes que ya se pasaron se capturan al volver, en ese paso.
+// Código puro: lo prueba tests/unit.
 
 export interface CaptureEntry {
   n: number
@@ -14,11 +16,10 @@ export interface CaptureEntry {
 const at = (n: number, says: string, ...bosses: number[]): CaptureEntry => ({ n, says, bosses })
 
 export const PROGRESSION_CAPTURES: CaptureEntry[] = [
-  at(18, 'Granero del Girasol Hambriento y la Corte del Jalató Real', 799, 147),
-  at(19, 'Castillo de Arena', 928),
-  at(26, 'Mazmorra de los Escarahojas', 797),
-  at(38, 'Mazmorra de los Bworks', 792),
-  at(39, 'Mazmorra de las Larvas', 457),
+  at(34, 'Girasol Hambriento, Jalató Real, Mob Lasponja', 799, 147, 928),
+  at(35, 'Mazmorra de los Escarahojas', 797),
+  at(39, 'Mazmorra de los Bworks', 792),
+  at(40, 'Mazmorra de las Larvas', 457),
   at(41, 'Refugio Silvestre', 7197),
   at(46, "Gruta Grut'Hesqua", 1027),
   at(47, 'Enclave de los Blops', 1184, 1185, 1186, 1187),
