@@ -13,6 +13,7 @@
 // la página) se lee de ahí y todo sigue igual.
 import { localStore, storedKeys } from '@/lib/browser-storage/storage'
 import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
+import { followProgress } from '@/lib/checklists/progress/follow'
 import { legacyHeld, pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import {
   migrateSouls,
@@ -23,7 +24,7 @@ import {
   soulsDone,
   soulsPct,
 } from '@/lib/checklists/progress/souls'
-import { openProgress, PROGRESS_KEY, type Progress } from '@/lib/checklists/progress/store'
+import { updateProgress, type Progress } from '@/lib/checklists/progress/store'
 import type { SoulsIslandData } from '@/lib/checklists/souls'
 import {
   neighbours,
@@ -104,10 +105,11 @@ function readView(by: SoulsBy): View | null {
 
 /** Empieza el progreso de la página; devuelve con qué pararlo. */
 export function startSouls(data: SoulsIslandData): () => void {
-  const stored = openProgress(progressStorage)
-  let progress: Progress = stored.initial
+  // Lo que guarda otra pestaña, otra isla o la sincronización llega sin recargar; lo que no cabe
+  // en el navegador sigue a la vista mientras la página esté abierta.
+  const live = followProgress(progressStorage, () => render(), { keepUnsaved: true })
   /** El progreso que hay pintado. */
-  let painted = progress
+  let painted: Progress | null = null
   const win = document.querySelector<HTMLElement>('.sl-win')
   const views = { stage: readView('stage'), region: readView('region') }
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -145,7 +147,7 @@ export function startSouls(data: SoulsIslandData): () => void {
   const who = startCharacterUi({ onUnhandled: () => toast(s.character.signIn) })
   const rows = $$<HTMLLIElement>('.sl-soul')
   const counters = createCounters(rows, () => reduce.matches)
-  const own = (id: number | string) => progress.souls[String(id)] !== undefined
+  const own = (id: number | string) => live.progress.souls[String(id)] !== undefined
   /** La etapa o región que se ve en cada vista, la del último render(). */
   const shown: Record<SoulsBy, string | null> = { stage: null, region: null }
 
@@ -164,20 +166,14 @@ export function startSouls(data: SoulsIslandData): () => void {
     return true
   }
 
-  /** Antes de cambiar algo: lo que otra pestaña guardó y esta aún no sabe (openProgress). */
-  function catchUp() {
-    progress = stored.changed() ?? progress
-  }
-
-  /** Guarda y pinta; false si no quedó guardado, y se dice (sin sitio, solo la primera vez). */
-  function save(next: Progress): boolean {
-    if (next === progress) {
-      if (progress !== painted) render()
-      return true
-    }
-    if (refuse()) return false
-    progress = next
-    const saved = stored.write(progress)
+  /**
+   * Guarda lo que cambia `next` y lo pinta; sin cambios, no hace nada. false si no quedó guardado,
+   * y se dice (sin sitio, solo la primera vez).
+   */
+  function save(next: (current: Progress) => Progress): boolean {
+    if (next(live.progress) !== live.progress && refuse()) return false
+    const saved = live.update(next)
+    if (live.progress === painted) return saved
     if (!saved && !warned) {
       warned = true
       toast(s.notSaved)
@@ -187,14 +183,12 @@ export function startSouls(data: SoulsIslandData): () => void {
   }
   const backup = createBackup({
     get: () => {
-      catchUp()
-      if (progress !== painted) render()
-      return progress
+      if (live.refresh()) render()
+      return live.progress
     },
     save: (restored) => {
-      catchUp()
       warned = false
-      return save(restored)
+      return save(() => restored)
     },
     toast,
   })
@@ -224,6 +218,7 @@ export function startSouls(data: SoulsIslandData): () => void {
    * del que viene (anterior o siguiente) o un fundido (otra vista, otro tipo).
    */
   function render(enter?: 'prev' | 'next' | 'fade') {
+    const { progress } = live
     painted = progress
     for (const row of rows) {
       const owned = own(row.dataset.soul ?? '')
@@ -485,10 +480,11 @@ export function startSouls(data: SoulsIslandData): () => void {
    * momento y se va.
    */
   function mark(id: number, on: boolean) {
-    catchUp()
+    // Lo que otra pestaña guardó y aún no avisó no se celebra aquí.
+    live.refresh()
     const before = completeStages()
     if (on && hide) lingering.add(id)
-    save(setSoul(progress, id, on, Date.now()))
+    save((current) => setSoul(current, id, on, Date.now()))
     const fresh = [...completeStages()].filter((key) => !before.has(key))
     const copies = $$(`.sl-soul[data-soul="${id}"]`)
     for (const row of copies) {
@@ -516,10 +512,9 @@ export function startSouls(data: SoulsIslandData): () => void {
 
   /** «−» y «+» del contador (Premium): uno más o uno menos; con una, «−» la desmarca. */
   function step(id: number, by: 1 | -1) {
-    catchUp()
-    const next = soulCount(progress, id) + by
-    if (next < 1) return mark(id, false)
-    save(setSoulCount(progress, id, next, Date.now()))
+    live.refresh()
+    if (soulCount(live.progress, id) + by < 1) return mark(id, false)
+    save((current) => setSoulCount(current, id, soulCount(current, id) + by, Date.now()))
   }
 
   // Cada atributo mueve varias animaciones de distinta duración (la casilla y el destello, el
@@ -573,7 +568,7 @@ export function startSouls(data: SoulsIslandData): () => void {
 
   function openReset() {
     const count = document.querySelector('[data-ck-reset-count="souls"]')
-    if (count) count.textContent = s.resetCount(soulsDone(progress, data))
+    if (count) count.textContent = s.resetCount(soulsDone(live.progress, data))
     const reset = progressDialog('reset')
     if (!reset) return
     // Sin esto, cerrar con Escape o fuera del diálogo dejaría el «reset» de la vez anterior.
@@ -585,8 +580,7 @@ export function startSouls(data: SoulsIslandData): () => void {
     if (this.returnValue !== 'reset') return
     const chosen = document.querySelector<HTMLInputElement>('[data-ck-reset="souls"]')?.checked
     if (!chosen) return
-    catchUp()
-    save(resetSouls(progress, data, Date.now()))
+    save((current) => resetSouls(current, data, Date.now()))
     toast(s.resetDone)
   }
 
@@ -674,19 +668,11 @@ export function startSouls(data: SoulsIslandData): () => void {
     }
   }
 
-  // Lo que guarda otra pestaña (otra checklist) llega sin recargar.
+  // Otro personaje cambia quién puede contar y qué se ve: se repinta aunque el progreso llegue después.
   function onStorage(event: StorageEvent) {
-    if (event.key === CHARACTER_KEY || event.key === null) who.refresh()
-    // Otro personaje cambia quién puede contar y qué se ve: se repinta aunque el progreso llegue después.
-    if (event.key !== PROGRESS_KEY && event.key !== CHARACTER_KEY && event.key !== null) return
-    catchUp()
-    render()
-  }
-
-  // Una página que vuelve de la caché de «atrás» no recibió los avisos de las demás.
-  function onPageShow(event: PageTransitionEvent) {
-    if (!event.persisted) return
-    catchUp()
+    if (event.key !== CHARACTER_KEY && event.key !== null) return
+    who.refresh()
+    live.refresh()
     render()
   }
 
@@ -709,7 +695,6 @@ export function startSouls(data: SoulsIslandData): () => void {
   document.addEventListener('input', onInput)
   document.addEventListener('keydown', onKeyDown)
   window.addEventListener('storage', onStorage)
-  window.addEventListener('pageshow', onPageShow)
   window.addEventListener('hashchange', onHashChange)
   document.addEventListener('animationend', onAnimationDone)
   document.addEventListener('animationcancel', onAnimationDone)
@@ -733,24 +718,20 @@ export function startSouls(data: SoulsIslandData): () => void {
     const keys = storedKeys(localStore())
     const own = data.legacy?.prefix?.replace(/:$/, '') ?? null
     if (
-      !pendingLegacy(keys, own, progress.migrated) ||
+      !pendingLegacy(keys, own, live.progress.migrated) ||
       who.locked() ||
       legacyHeld((key) => safeStorage.getItem(key))
     )
       return
-    catchUp()
-    const next = migrateSouls(progress, {
-      keys,
-      read: (key) => safeStorage.getItem(key),
-      now: Date.now(),
-    })
-    if (stored.write(next)) {
-      progress = next
-      render()
-    }
+    const read = (key: string) => safeStorage.getItem(key)
+    // Si no cabe, no pasó nada: se intentará otra vez. Si se guarda, la vista se entera.
+    updateProgress(progressStorage, (current) =>
+      migrateSouls(current, { keys, read, now: Date.now() }),
+    )
   }
 
   return () => {
+    live.stop()
     clearToast()
     premiumWatch.disconnect()
     who.destroy()
@@ -760,7 +741,6 @@ export function startSouls(data: SoulsIslandData): () => void {
     document.removeEventListener('input', onInput)
     document.removeEventListener('keydown', onKeyDown)
     window.removeEventListener('storage', onStorage)
-    window.removeEventListener('pageshow', onPageShow)
     window.removeEventListener('hashchange', onHashChange)
     document.removeEventListener('animationend', onAnimationDone)
     document.removeEventListener('animationcancel', onAnimationDone)
