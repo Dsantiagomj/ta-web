@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isMember, requestThread, threadUrl } from '@/components/game/comments/thread'
+import { mayBeMember, requestThread, threadUrl } from '@/components/game/comments/thread'
 
 // Qué respuesta pide la isla (SA-13): el hilo público, que guarda la CDN, o el del miembro.
 
@@ -53,24 +53,24 @@ describe('requestThread', () => {
   })
 })
 
-describe('isMember', () => {
+describe('mayBeMember', () => {
   const me =
     (body: unknown, ok = true) =>
     async () =>
       ({ ok, json: async () => body }) as Response
+  const offline = async () => {
+    throw new Error('offline')
+  }
 
-  it('solo con signedIn: true', async () => {
-    expect(await isMember(me({ signedIn: true }))).toBe(true)
-    expect(await isMember(me({ signedIn: false }))).toBe(false)
-    expect(await isMember(me(null))).toBe(false)
+  it('lo que diga /api/me', async () => {
+    expect(await mayBeMember(me({ signedIn: true }))).toBe(true)
+    expect(await mayBeMember(me({ signedIn: false }))).toBe(false)
   })
 
-  it('con un error o sin red se lee como cualquiera', async () => {
-    expect(await isMember(me(null, false))).toBe(false)
-    expect(
-      await isMember(async () => {
-        throw new Error('offline')
-      }),
-    ).toBe(false)
+  // Un fallo suelto no puede dejar a un miembro en el hilo público (404 en la beta) hasta que
+  // recargue: se prueba con el suyo, que responde 401 a quien no ha entrado.
+  it('si /api/me falla, puede serlo', async () => {
+    expect(await mayBeMember(me(null, false))).toBe(true)
+    expect(await mayBeMember(offline)).toBe(true)
   })
 })

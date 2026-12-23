@@ -162,8 +162,10 @@ describe('GET /api/comentarios: el hilo público (SA-13)', () => {
     const author = await newMember()
     const guide = nextGuide++
     const hidden = await publish(author.headers, guide, 'Oculto')
+    clock += 1000
     const deleted = await publish(author.headers, guide, 'Borrado')
-    const blocked = await publish(author.headers, guide, 'Bloqueado')
+    clock += 1000
+    await publish(author.headers, guide, 'Bloqueado')
     const bodies = async () =>
       (await (await list(guide)).json()).comments.map((c: { body: string }) => c.body)
 
@@ -173,7 +175,6 @@ describe('GET /api/comentarios: el hilo público (SA-13)', () => {
     expect(await bodies()).toEqual(['Bloqueado'])
     await blockMember(payload.db.drizzle, author.id, 'panel-1')
     expect(await bodies()).toEqual([])
-    expect(blocked).toBeTruthy()
     expect((await list(guide)).headers.get('cache-control')).not.toMatch(/stale/)
   })
 
@@ -327,6 +328,7 @@ describe('POST /api/comentarios', () => {
 
     expect(sixth.status).toBe(429)
     expect(sixth.headers.get('retry-after')).toBe('3600')
+    expect(sixth.headers.get('cache-control')).toBe(PRIVATE)
     clock += 60 * 60_000
     expect((await post(me.headers, { guideId: guide, body: 'otra hora' })).status).toBe(201)
   })
@@ -369,6 +371,7 @@ describe('PATCH y DELETE /api/comentarios/[id] (S20.4)', () => {
     const limited = await patch(me.headers, id, { body: 'Demasiados' })
     expect(limited.status).toBe(429)
     expect(limited.headers.get('retry-after')).toBeTruthy()
+    expect(limited.headers.get('cache-control')).toBe(PRIVATE)
     expect((await remove(me.headers, id)).status).toBe(429)
   })
 
