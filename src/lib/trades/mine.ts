@@ -11,10 +11,12 @@ import { encodeCursor, isUuid } from '@/lib/members/page-cursor'
 import { memberProfile, memberTrade, memberTradeEvent, memberTradeItem } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
 
+import { appliedOf, previewOf } from './changes'
 import {
   CLOSED_TRADE_MS,
   otherSide,
   tradeState,
+  type SoulChange,
   type TradeSide,
   type TradeSoul,
   type TradeStatus,
@@ -39,6 +41,8 @@ export type TradeCard = Sides & {
   state: TradeStatus
   /** A quién le toca contestar; `null` si no hay nada que contestar. */
   turn: 'me' | 'them' | null
+  /** Quién dijo ya que lo hicieron en el juego. */
+  confirmed: { me: boolean; them: boolean }
   round: number
   expiresAt: string
   /** Lo último que pasó. */
@@ -52,6 +56,12 @@ export type TradeDetail = TradeCard & {
    * sabe nada.
    */
   missing: Missing
+  /**
+   * Lo que cambia en la lista de quien mira: sin confirmar, lo que cambiaría; ya confirmado, lo que
+   * cambió y no ha deshecho.
+   */
+  changes: SoulChange[]
+  canUndo: boolean
   /** Las ofertas de lo que trae `events` y la anterior, para decir qué cambió entre dos. */
   rounds: (Sides & { round: number })[]
   events: {
@@ -116,8 +126,14 @@ async function read(
   { id, limit = 1 }: { id?: string; limit?: number },
 ) {
   const live = sql`(${memberTrade.status} in ('open', 'accepted') and ${memberTrade.expiresAt} > ${now.toISOString()}::timestamptz)`
-  const myTurn = sql`(${memberTrade.status} = 'open' and ${memberTrade.turn}
-    = case when ${memberTrade.fromMemberId} = ${memberId} then 'from' else 'to' end)`
+  // Espera algo suyo: contestar, o confirmar lo que la otra persona ya confirmó.
+  const startedByMe = sql`${memberTrade.fromMemberId} = ${memberId}`
+  const myTurn = sql`case ${memberTrade.status}
+    when 'open' then ${memberTrade.turn} = case when ${startedByMe} then 'from' else 'to' end
+    else case when ${startedByMe}
+      then ${memberTrade.fromConfirmedAt} is null and ${memberTrade.toConfirmedAt} is not null
+      else ${memberTrade.toConfirmedAt} is null and ${memberTrade.fromConfirmedAt} is not null end
+    end`
   const rows = await db
     .select({
       trade: memberTrade,
@@ -132,7 +148,7 @@ async function read(
     .where(and(mineAt(memberId, now), id === undefined ? undefined : eq(memberTrade.id, id)))
     .orderBy(
       sql`${live} desc`,
-      sql`${live} and ${myTurn} desc`,
+      sql`${live} and (${myTurn}) desc`,
       sql`${changedAt} desc nulls last`,
       asc(memberTrade.id),
     )
@@ -153,6 +169,10 @@ async function read(
       me: toTrader(side === 'from' ? from : to),
       state,
       turn: state === 'open' ? (trade.turn === side ? 'me' : 'them') : null,
+      confirmed:
+        side === 'from'
+          ? { me: trade.fromConfirmedAt !== null, them: trade.toConfirmedAt !== null }
+          : { me: trade.toConfirmedAt !== null, them: trade.fromConfirmedAt !== null },
       round: trade.round,
       ...sidesOf(own, trade.round, side),
       expiresAt: trade.expiresAt.toISOString(),
@@ -165,7 +185,7 @@ async function read(
 
 /**
  * Los intercambios de una cuenta, con cualquiera de sus personajes: primero los que esperan su
- * respuesta, después los demás que siguen y al final los cerrados. `more`, si no cabían todos.
+ * respuesta o su confirmación, después los demás que siguen y al final los cerrados. `more`, si no cabían todos.
  */
 export async function myTrades(
   db: Drizzle,
@@ -228,7 +248,13 @@ export async function readTrade(
   const told =
     card.turn === 'me' ||
     (open && (await findListed(db, { memberId, server }, card.person.id, now)) !== undefined)
-  const [rows, gives, gets] = await Promise.all([
+  const { me: confirmed } = card.confirmed
+  const profileId = side === 'from' ? trade.fromProfileId : trade.toProfileId
+  const changesOf = () => {
+    if (confirmed) return appliedOf(db, id, profileId)
+    return card.state === 'accepted' ? previewOf(db, { memberId, profileId }, card, now) : []
+  }
+  const [rows, gives, gets, changes] = await Promise.all([
     db
       .select()
       .from(memberTradeEvent)
@@ -237,6 +263,7 @@ export async function readTrade(
       .limit(EVENTS_PAGE_SIZE + 1),
     open ? missingFrom(db, trade, side, card.gives, now) : [],
     told ? missingFrom(db, trade, otherSide(side), card.gets, now) : [],
+    changesOf(),
   ])
   const events = rows.slice(0, EVENTS_PAGE_SIZE).reverse()
   const oldest = events[0]
@@ -245,6 +272,9 @@ export async function readTrade(
   return {
     ...card,
     missing: { gives, gets },
+    changes,
+    canUndo:
+      confirmed && (card.state === 'accepted' || (card.state !== 'done' && changes.length > 0)),
     rounds: rounds.map((round) => ({ round, ...sidesOf(items, round, side) })),
     events: events.map((event) => ({
       id: event.id,

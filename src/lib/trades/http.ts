@@ -39,11 +39,13 @@ import {
   parseHold,
   parseNote,
   parseSide,
+  SETTLE_ACTIONS,
   TRADE_ACTIONS,
   TRADE_LIMITS,
   tradeEditsKey,
   tradeSearchesKey,
 } from './rules'
+import { settleTrade } from './settle'
 import { readCursor, matchPeople, readPerson, soulsOf, summarizeSouls } from './store'
 import { changeList, type Refusal } from './write'
 
@@ -269,6 +271,7 @@ const OFFER_STATUS: Record<OfferRefusal, number> = {
   closed: 409,
   not_now: 409,
   message_limit: 429,
+  list_full: 409,
 }
 /** De los que hacen esperar, cuánto. */
 const WAIT_MS: Partial<Record<OfferRefusal, number>> = {
@@ -280,7 +283,8 @@ const WAIT_MS: Partial<Record<OfferRefusal, number>> = {
  * La respuesta a una escritura, que si salió se le dice en vivo a la otra persona (announce.ts): el
  * intercambio como queda, también cuando no se pudo, para que la
  * página enseñe lo que hay ahora. Lo guardado, guardado está: si falla leerlo, solo va su `id`,
- * porque repetir la petición lo haría dos veces.
+ * porque repetir la petición lo haría dos veces. `progress`, lo que cambió en su lista: la página lo
+ * aplica a su progreso.
  */
 async function answer(
   { db, memberId, clock }: Context,
@@ -298,7 +302,7 @@ async function answer(
     }
   }
   const trade = await read()
-  if (outcome.ok) return reply(status, { id: outcome.id, trade })
+  if (outcome.ok) return reply(status, { id: outcome.id, trade, progress: outcome.progress })
   const { error, missing } = outcome
   const wait = WAIT_MS[error]
   const headers = wait ? { 'Retry-After': String(Math.ceil(wait / 1000)) } : undefined
@@ -366,8 +370,9 @@ export function handleCounterOffer(
 }
 
 /**
- * POST /api/intercambios/[id]/estado `{ round, action }`: acepta, rechaza, retira o cancela, siempre
- * lo que esa persona vio (`round`).
+ * POST /api/intercambios/[id]/estado `{ round, action }`: acepta, rechaza, retira o cancela, y ya
+ * aceptado, confirma que se hizo, lo deshace o dice que no se hizo. Siempre sobre lo que esa persona
+ * vio (`round`).
  */
 export function handleTradeState(
   request: Request,
@@ -379,10 +384,15 @@ export function handleTradeState(
     if (fields instanceof Response) return fields
     const { round } = fields
     const action = TRADE_ACTIONS.find((one) => one === fields.action)
-    if (!action || !isRound(round)) return badRequest()
-    if (!(await spendsEdit(context))) return rateLimited(TRADE_LIMITS.edit.windowMs)
+    const settle = SETTLE_ACTIONS.find((one) => one === fields.action)
+    if (!isRound(round)) return badRequest()
     const { db, memberId, clock } = context
-    return answer(context, await changeTrade(db, memberId, id, { action, round }, clock), { id })
+    const run = action
+      ? () => changeTrade(db, memberId, id, { action, round }, clock)
+      : settle && (() => settleTrade(db, memberId, id, { action: settle, round }, clock))
+    if (!run) return badRequest()
+    if (!(await spendsEdit(context))) return rateLimited(TRADE_LIMITS.edit.windowMs)
+    return answer(context, await run(), { id })
   })
 }
 

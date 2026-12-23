@@ -118,9 +118,56 @@ export type TradeStatus =
 export type TradeSide = 'from' | 'to'
 export const otherSide = (side: TradeSide): TradeSide => (side === 'from' ? 'to' : 'from')
 
-/** Lo que se puede hacer con un intercambio sin cambiar la oferta. */
+/** Lo que se puede hacer con un intercambio sin cambiar la oferta ni la lista de nadie. */
 export const TRADE_ACTIONS = ['accept', 'reject', 'withdraw', 'cancel'] as const
 export type TradeAction = (typeof TRADE_ACTIONS)[number]
+
+/** Lo que se hace después de aceptarlo: «ya lo hicimos», deshacer eso en su lista, «no se hizo». */
+export const SETTLE_ACTIONS = ['confirm', 'undo', 'not_done'] as const
+export type SettleAction = (typeof SETTLE_ACTIONS)[number]
+
+/** Cuántas tenía alguien de un alma y cuántas le quedan. */
+export type SoulChange = { monsterId: number; before: number; after: number }
+
+const clampCount = (n: number) => Math.min(SOUL_COUNT_MAX, Math.max(0, n))
+
+/**
+ * Lo que cambia en la lista de quien confirma, solo lo que cambia de verdad. Con Premium se suma lo
+ * que recibe y se resta lo que da. Sin él no hay contador: se marca lo que le faltaba, y lo que da
+ * sigue marcado, porque no se sabe si le queda otra.
+ */
+export function confirmChanges(
+  { gives, gets }: { gives: readonly TradeSoul[]; gets: readonly TradeSoul[] },
+  counts: ReadonlyMap<number, number>,
+  premium: boolean,
+): SoulChange[] {
+  const difference = new Map<number, number>()
+  const add = (monsterId: number, n: number) =>
+    difference.set(monsterId, (difference.get(monsterId) ?? 0) + n)
+  for (const { monsterId, quantity } of gets) add(monsterId, premium ? quantity : 1)
+  if (premium) for (const { monsterId, quantity } of gives) add(monsterId, -quantity)
+  return [...difference]
+    .map(([monsterId, n]) => {
+      const before = counts.get(monsterId) ?? 0
+      const after = premium ? clampCount(before + n) : Math.max(before, 1)
+      return { monsterId, before, after }
+    })
+    .filter(({ before, after }) => before !== after)
+    .sort((a, b) => a.monsterId - b.monsterId)
+}
+
+/**
+ * Lo mismo al revés sobre lo que hay ahora: devuelve la diferencia, no el número de antes, porque
+ * pudo cambiar desde entonces.
+ */
+export const undoChanges = (
+  changes: readonly SoulChange[],
+  counts: ReadonlyMap<number, number>,
+): SoulChange[] =>
+  changes.map(({ monsterId, before, after }) => {
+    const now = counts.get(monsterId) ?? 0
+    return { monsterId, before: now, after: clampCount(now + before - after) }
+  })
 
 /** Si dos lados leídos con `parseSide` (ordenados y sin repetir) son iguales. */
 export const sameSouls = (one: readonly TradeSoul[], other: readonly TradeSoul[]): boolean =>

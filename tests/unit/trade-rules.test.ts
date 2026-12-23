@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { SOUL_COUNT_MAX } from '@/lib/checklists/progress/store'
 import {
   CLOSED_TRADE_MS,
   CONFIRM_TTL_MS,
@@ -9,6 +10,7 @@ import {
   OFFER_NOTE_MAX_CHARS,
   TRADE_LIMITS,
   TURN_TTL_MS,
+  confirmChanges,
   offeredCount,
   parseHold,
   parseNote,
@@ -18,6 +20,7 @@ import {
   tradePhase,
   tradeRateKeys,
   tradeState,
+  undoChanges,
 } from '@/lib/trades/rules'
 
 const HOUR = 60 * 60_000
@@ -153,6 +156,46 @@ describe('sameSouls', () => {
     expect(sameSouls(one, [{ monsterId: 1, quantity: 1 }])).toBe(false)
     expect(sameSouls(one, [{ monsterId: 2, quantity: 2 }])).toBe(false)
     expect(sameSouls(one, [...one, { monsterId: 2, quantity: 1 }])).toBe(false)
+  })
+})
+
+describe('lo que cambia una confirmación', () => {
+  const souls = (...ids: number[]) => ids.map((monsterId) => ({ monsterId, quantity: 2 }))
+  const counts = new Map([
+    [1, 5],
+    [2, 1],
+    [3, SOUL_COUNT_MAX - 1],
+  ])
+
+  it('con Premium suma y resta, sin bajar de cero ni pasar del tope', () => {
+    expect(confirmChanges({ gives: souls(1, 2), gets: souls(3, 4) }, counts, true)).toEqual([
+      { monsterId: 1, before: 5, after: 3 },
+      { monsterId: 2, before: 1, after: 0 },
+      { monsterId: 3, before: SOUL_COUNT_MAX - 1, after: SOUL_COUNT_MAX },
+      { monsterId: 4, before: 0, after: 2 },
+    ])
+  })
+
+  it('sin Premium solo marca lo que faltaba', () => {
+    expect(confirmChanges({ gives: souls(1, 2), gets: souls(3, 4) }, counts, false)).toEqual([
+      { monsterId: 4, before: 0, after: 1 },
+    ])
+  })
+
+  it('no dice nada de lo que no cambia', () => {
+    expect(confirmChanges({ gives: souls(9), gets: [] }, counts, true)).toEqual([])
+    expect(confirmChanges({ gives: souls(1), gets: souls(1) }, counts, true)).toEqual([])
+  })
+
+  it('deshacer devuelve la diferencia sobre lo que hay ahora', () => {
+    const done = [
+      { monsterId: 1, before: 3, after: 1 },
+      { monsterId: 2, before: 0, after: 2 },
+    ]
+    expect(undoChanges(done, counts)).toEqual([
+      { monsterId: 1, before: 5, after: 7 },
+      { monsterId: 2, before: 1, after: 0 },
+    ])
   })
 })
 
