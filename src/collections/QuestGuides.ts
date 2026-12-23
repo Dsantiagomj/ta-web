@@ -1,4 +1,4 @@
-import type { CollectionBeforeValidateHook, CollectionConfig, Field, FieldHook } from 'payload'
+import type { CollectionBeforeValidateHook, Field, FieldHook } from 'payload'
 
 import { CalloutBlock } from '../blocks/CalloutBlock'
 import { FightBlock } from '../blocks/FightBlock'
@@ -15,26 +15,22 @@ import { questStepTemplate, withoutEmptySteps } from '../lib/guides/step-templat
 import type { FillableField, NotedField } from '../lib/guides/summary'
 import { refuseReferencedDelete } from './delete-guard'
 import {
-  lockedOnceSet,
   adminOrNotImported,
   clearOnDuplicate,
-  isPanelUser,
-  readPublishedOrAll,
   importMarkerAccess,
+  lockedOnceSet,
 } from './editorial-access'
 import { originalUrlAdmin, validateOptionalUrl } from './Media'
 import { fillFromQuest } from './quest-guide-autofill'
+import { importSnapshotField, publishedCollection } from './published-collection'
 import { questGuidesRevalidation } from './revalidate-guides'
-import { rejectSharedSlug } from './root-slug'
-import { applySlugMove, trackSlugMove } from './slug-redirects'
 import { rowLabel } from './row-label'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
 import { slugFormatProblem } from '../lib/admin/slug'
 import { panelStrings } from '../lib/admin/strings'
 import { itemPickerComponents } from '../lib/admin/item-picker'
-import { pagePreview, withPublishStatus } from '../lib/admin/live-preview'
+import { pagePreview } from '../lib/admin/live-preview'
 import { pageBackgroundField } from './zone-background-field'
-import { contentDateField, trackContentDate } from './content-date'
 
 /**
  * Slug plano en ASCII: minúsculas, cifras y guiones sueltos, sin guiones en los extremos.
@@ -383,47 +379,28 @@ export const dropEmptyStepsOnPublish: CollectionBeforeValidateHook = ({ data, re
   return { ...data, body: withoutEmptySteps(data.body) }
 }
 
-export const questGuidesAccess = {
-  read: readPublishedOrAll,
-  create: isPanelUser,
-  update: isPanelUser,
-  // Lo importado de Squarespace solo lo borra un administrador (docs/research/backlog.md, A-15).
-  delete: adminOrNotImported('originalUrl'),
-}
-
 // Guías de misiones de Torre. Se empieza eligiendo la misión de DofusDB: de ella salen el
 // título, el slug, el SEO y el resumen, que se guardan en la guía y Torre puede cambiar.
 // La importación trae el resumen de Squarespace y DofusDB rellena lo que falte.
-export const QuestGuides: CollectionConfig = {
+export const QuestGuides = publishedCollection({
   slug: 'quest-guides',
   labels: { singular: 'Guía de misión', plural: 'Guías de misiones' },
   admin: {
     useAsTitle: 'title',
-    group: panelStrings.groups.content,
-    hideAPIURL: true,
     defaultColumns: ['title', 'achievementPlace', '_status', 'updatedAt'],
     listSearchableFields: ['title', 'slug'],
     // La página pública en el panel, borrador incluido (src/lib/guides/preview.ts).
     ...pagePreview,
   },
-  access: questGuidesAccess,
-  versions: { drafts: true, maxPerDoc: 50 },
-  hooks: {
-    // Primero el slug sale de la misión; luego no puede ser el de un logro o un metalogro.
-    beforeValidate: [fillFromQuest, rejectSharedSlug('quest-guides'), dropEmptyStepsOnPublish],
-    // Borradores incluidos: es barato y cubre despublicar.
-    // La fila publicada se lee después de fijar la fecha de contenido, como se guarda.
-    beforeChange: [
-      trackSlugMove('quest-guides'),
-      trackContentDate('quest-guides'),
-      questGuidesRevalidation.beforeChange,
-    ],
-    afterChange: [questGuidesRevalidation.afterChange, applySlugMove('quest-guides')],
-    // No se borra una guía que sale en una guía de Dofus o en un metalogro (A-17).
-    beforeDelete: [refuseReferencedDelete('quest-guides')],
-    afterDelete: [questGuidesRevalidation.afterDelete],
-  },
-  fields: withPublishStatus([
+  // Lo importado de Squarespace solo lo borra un administrador (docs/research/backlog.md, A-15).
+  canDelete: adminOrNotImported('originalUrl'),
+  // Primero el slug sale de la misión; luego no puede ser el de un logro o un metalogro.
+  beforeSlugCheck: [fillFromQuest],
+  afterSlugCheck: [dropEmptyStepsOnPublish],
+  revalidation: questGuidesRevalidation,
+  // No se borra una guía que sale en una guía de Dofus o en un metalogro (A-17).
+  beforeDelete: [refuseReferencedDelete('quest-guides')],
+  fields: [
     {
       // La tarjeta de arriba (S5): en qué paso y vía de su logro va la misión. No guarda nada.
       name: 'questContext',
@@ -557,15 +534,8 @@ export const QuestGuides: CollectionConfig = {
       },
     },
     pageBackgroundField,
-    {
-      // Lo último que escribió `pnpm import:guides`, campo a campo: al repetirla, un campo que
-      // ya no coincide lo cambió Torre y no se toca. La copia es del editor que la hace.
-      name: 'importSnapshot',
-      type: 'json',
-      access: importMarkerAccess,
-      hooks: { beforeDuplicate: [clearOnDuplicate] },
-      admin: { hidden: true },
-    },
+    // La de `pnpm import:guides`.
+    importSnapshotField(),
     {
       // Columna «Logro» de la lista (S6): logro, paso y vía de la misión. No guarda nada.
       name: 'achievementPlace',
@@ -575,7 +545,5 @@ export const QuestGuides: CollectionConfig = {
         components: { Cell: '/components/admin/list-cells/ListCells#GuidePlaceCell' },
       },
     },
-    // «Actualizado el»: cuándo publicó Torre un cambio del contenido (D-03).
-    contentDateField,
-  ]),
-}
+  ],
+})
