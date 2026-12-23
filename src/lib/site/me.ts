@@ -44,8 +44,11 @@ export type Me =
        * ningún navegador vuelve a ofrecerlo solo (progress-sync/start.ts).
        */
       importOffered: boolean
-      /** El tablero de anuncios, si está encendido: en cuántas conversaciones falta algo por leer. */
-      board?: { unread: number }
+      /**
+       * El tablero de anuncios, si está encendido: en cuántas conversaciones falta algo por leer y
+       * el nivel de cada personaje que ya lo dijo, por su id.
+       */
+      board?: { unread: number; levels: Record<string, number> }
     }
 
 /**

@@ -5,7 +5,7 @@
 import { asc, desc, eq } from '@payloadcms/db-postgres/drizzle'
 
 import { boardEnabled } from '../board/flag'
-import { unreadConversations } from '../board/store'
+import { characterLevels, unreadConversations } from '../board/store'
 import type { Me, MeProfile } from '../site/me'
 import { avatarUrl, avatarVersionOf } from './avatar'
 import { breedById, breedImage, isGender } from './breeds'
@@ -27,7 +27,7 @@ export async function getAccount(
   if (!viewer.signedIn) return { signedIn: false }
 
   const db = deps.db ?? (await memberDb())
-  const [rows, version, [since], writable, offered, unread] = await Promise.all([
+  const [rows, version, [since], writable, offered, board] = await Promise.all([
     db
       .select({
         id: memberProfile.id,
@@ -48,7 +48,10 @@ export async function getAccount(
       .from(memberImportOffer)
       .where(eq(memberImportOffer.memberId, viewer.memberId)),
     boardEnabled(deps.env ?? process.env)
-      ? unreadConversations(db, viewer.memberId, (deps.now ?? new Date()).getTime())
+      ? Promise.all([
+          unreadConversations(db, viewer.memberId, (deps.now ?? new Date()).getTime()),
+          characterLevels(db, viewer.memberId),
+        ])
       : null,
   ])
   const profiles: AccountProfile[] = rows.map((row) => {
@@ -82,6 +85,6 @@ export async function getAccount(
     plan: viewer.plan,
     profiles,
     importOffered: offered.length > 0,
-    ...(unread !== null && { board: { unread } }),
+    ...(board && { board: { unread: board[0], levels: board[1] } }),
   }
 }

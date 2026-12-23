@@ -80,6 +80,7 @@ import * as migration_20261223_024321_member_note from './20261223_024321_member
 import * as migration_20261223_053947_member_planner_kind from './20261223_053947_member_planner_kind';
 import * as migration_20261223_120000_legal_texts from './20261223_120000_legal_texts';
 import * as migration_20261223_121728_member_board from './20261223_121728_member_board';
+import * as migration_20261223_131211_member_level from './20261223_131211_member_level';
 
 export const migrations = [
   {
@@ -490,6 +491,11 @@ export const migrations = [
   {
     up: migration_20261223_121728_member_board.up,
     down: migration_20261223_121728_member_board.down,
-    name: '20261223_121728_member_board'
+    name: '20261223_121728_member_board',
+  },
+  {
+    up: migration_20261223_131211_member_level.up,
+    down: migration_20261223_131211_member_level.down,
+    name: '20261223_131211_member_level'
   },
 ];

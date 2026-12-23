@@ -1,7 +1,12 @@
 // Los manejadores de /api/tablero (C1). Todos piden cuenta: sin sesión no se sabe ni que el tablero
 // existe. Mismo orden que las demás rutas de miembros, de lo más barato a lo más caro: interruptor
-// (404), sesión (401), lo que se pide (400) y la base. Nada se guarda en una caché. Quién ve qué lo
-// decide store.ts; aquí no se filtra nada después de leer.
+// (404), Origin en las escrituras (403), sesión (401), lo que se pide (415, 413, 400), límite (429)
+// y la base. Nada se guarda en una caché. Quién ve qué lo decide store.ts y quién puede qué,
+// write.ts dentro de su transacción; aquí no se filtra nada después de leer.
+import { captureException } from '@sentry/nextjs'
+
+import { originIsOurs, readJson } from '@/lib/comments/http'
+import { takeLimit } from '@/lib/members/account-http'
 import { replyToFailure } from '@/lib/members/gone'
 import { decodeCursor } from '@/lib/members/page-cursor'
 import { isServer } from '@/lib/members/servers'
@@ -19,7 +24,16 @@ import {
   type BoardPlaces,
   type TargetInfo,
 } from './places'
-import { TARGET_KINDS, type Target } from './rules'
+import {
+  BOARD_LIMITS,
+  TARGET_KINDS,
+  parseLevel,
+  parseMessageBody,
+  parseNeeded,
+  parsePostBody,
+  parseTarget,
+  type Target,
+} from './rules'
 import {
   listPosts,
   myPosts,
@@ -31,6 +45,17 @@ import {
   type PostCard,
   type PostFilter,
 } from './store'
+import {
+  changePost,
+  createPost,
+  deletePost,
+  markRead,
+  sendMessage,
+  sweep,
+  type Outcome,
+  type PostChange,
+  type Refusal,
+} from './write'
 
 type Env = Record<string, string | undefined>
 
@@ -44,13 +69,20 @@ export type BoardDeps = {
   places?: () => Promise<BoardPlaces>
 }
 
-type Context = { db: Drizzle; memberId: string; now: number; places: () => Promise<BoardPlaces> }
+type Context = {
+  db: Drizzle
+  memberId: string
+  now: number
+  /** La hora de verdad en cada momento: una escritura la mira con sus cerrojos ya puestos. */
+  clock: () => number
+  places: () => Promise<BoardPlaces>
+}
 
 const NO_STORE = 'private, no-store'
 const MAX_SEARCH = 100
 
-function reply(status: number, body?: unknown): Response {
-  const headers = { 'Cache-Control': NO_STORE }
+function reply(status: number, body?: unknown, extra: Record<string, string> = {}): Response {
+  const headers = { 'Cache-Control': NO_STORE, ...extra }
   return body === undefined
     ? new Response(null, { status, headers })
     : Response.json(body, { status, headers })
@@ -60,19 +92,41 @@ const notFound = () => reply(404, { error: 'not_found' })
 
 const cachedPlaces = async () => (await import('./places-cache')).readPlaces()
 
-/** Lo común a todas: interruptor, sesión y la respuesta a un fallo. */
+const SWEEP_EVERY_MS = 60 * 60_000
+let nextSweep = 0
+
+/**
+ * La limpieza de lo viejo va con el uso, como mucho una vez por hora y proceso: así lo que toca
+ * borrar se borra aunque nadie publique, sin un servicio aparte. Si falla, no estropea la petición.
+ */
+async function sweepNowAndThen(db: Drizzle, now: number): Promise<void> {
+  if (now < nextSweep) return
+  nextSweep = now + SWEEP_EVERY_MS
+  try {
+    await sweep(db, now)
+  } catch (error) {
+    captureException(error, { tags: { operation: 'board-sweep' } })
+  }
+}
+
+/** Lo común a todas: interruptor, Origin en las escrituras, sesión y la respuesta a un fallo. */
 async function guarded(
   request: Request,
   deps: BoardDeps,
   run: (context: Context) => Promise<Response>,
 ): Promise<Response> {
-  if (!boardEnabled(deps.env ?? process.env)) return reply(404)
+  const env = deps.env ?? process.env
+  if (!boardEnabled(env)) return reply(404)
   try {
+    if (request.method !== 'GET' && !originIsOurs(request, env)) return reply(403)
     const db = deps.db ?? (await memberDb())
-    const now = (deps.now ?? Date.now)()
+    const clock = deps.now ?? Date.now
+    const now = clock()
     const viewer = await getViewer(request.headers, { auth: deps.auth, db, now: new Date(now) })
     if (!viewer.signedIn) return reply(401)
-    return await run({ db, memberId: viewer.memberId, now, places: deps.places ?? cachedPlaces })
+    await sweepNowAndThen(db, now)
+    const places = deps.places ?? cachedPlaces
+    return await run({ db, memberId: viewer.memberId, now, clock, places })
   } catch (error) {
     return replyToFailure(error, reply, request, deps)
   }
@@ -141,6 +195,21 @@ export function handleBoardMine(request: Request, deps: BoardDeps = {}): Promise
   })
 }
 
+/** El anuncio y, solo para su gente, la conversación; `null` si no existe para quien mira. */
+async function detail(
+  { db, memberId, now, places }: Context,
+  id: string,
+  before: string | null = null,
+) {
+  const post = await readPost(db, memberId, id, now)
+  if (!post) return null
+  const [conversation, all] = await Promise.all([
+    readConversation(db, memberId, post.id, before),
+    places(),
+  ])
+  return { post: withTargets([post], all)[0], conversation }
+}
+
 /**
  * GET /api/tablero/[id]?before=: el anuncio y, solo para su gente, la conversación. Uno oculto,
  * caducado o de alguien bloqueado responde lo mismo que uno que nunca existió.
@@ -150,16 +219,11 @@ export function handleBoardPost(
   id: string,
   deps: BoardDeps = {},
 ): Promise<Response> {
-  return guarded(request, deps, async ({ db, memberId, now, places }) => {
+  return guarded(request, deps, async (context) => {
     const before = new URL(request.url).searchParams.get('before')
     if (before && !decodeCursor(before)) return badRequest()
-    const post = await readPost(db, memberId, id, now)
-    if (!post) return notFound()
-    const [conversation, all] = await Promise.all([
-      readConversation(db, memberId, post.id, before),
-      places(),
-    ])
-    return reply(200, { post: withTargets([post], all)[0], conversation })
+    const found = await detail(context, id, before)
+    return found ? reply(200, found) : notFound()
   })
 }
 
@@ -176,5 +240,163 @@ export function handleBoardSummary(request: Request, deps: BoardDeps = {}): Prom
     if (!wanted) return notFound()
     const server = await serverOf(db, memberId)
     return reply(200, { server, places: await summarize(db, memberId, now, wanted, server) })
+  })
+}
+
+const STATUS: Record<Exclude<Refusal, 'publish_limit' | 'message_limit'>, number> = {
+  not_found: 404,
+  blocked: 403,
+  premium_required: 403,
+  character_required: 409,
+  server_required: 409,
+  level_required: 409,
+  too_many_open: 409,
+  already_posted: 409,
+  closed: 409,
+  full: 409,
+}
+
+const rateLimited = (windowMs: number) =>
+  reply(429, { error: 'rate_limited' }, { 'Retry-After': String(Math.ceil(windowMs / 1000)) })
+
+/** La respuesta de una escritura: el anuncio como quedó, o por qué no se pudo. */
+async function answer(context: Context, outcome: Outcome, status = 200): Promise<Response> {
+  if (!outcome.ok) {
+    if (outcome.error === 'publish_limit') return rateLimited(BOARD_LIMITS.publish.windowMs)
+    if (outcome.error === 'message_limit') return rateLimited(BOARD_LIMITS.message.windowMs)
+    // `post`: el anuncio que ya tiene para lo mismo.
+    const { error, id } = outcome
+    return reply(STATUS[error], { error, ...(id && { post: id }) })
+  }
+  const found = await detail({ ...context, now: context.clock() }, outcome.id)
+  // Escrito, y oculto o borrado antes de releerlo.
+  return found ? reply(status, found) : notFound()
+}
+
+/** Todas las escrituras cuentan aquí, también las que no salen: nadie las prueba sin tope. */
+const spendsEdit = ({ db, memberId, now }: Context) =>
+  takeLimit(db, `board-edits:${memberId}`, BOARD_LIMITS.edit, now)
+
+/** Un campo opcional: ausente, bien escrito, o `null` si no vale. */
+const optional = <T>(value: unknown, parse: (value: unknown) => T | null): T | null | undefined =>
+  value === undefined ? undefined : parse(value)
+const asText = (value: unknown) => (typeof value === 'string' ? value : null)
+
+/**
+ * POST /api/tablero `{ kind, ref, profileId?, level?, needed, body }`: publica, solo con Premium.
+ * `level` hace falta mientras el personaje no tenga el suyo guardado; dicho, lo corrige.
+ */
+export function handleBoardPublish(request: Request, deps: BoardDeps = {}): Promise<Response> {
+  return guarded(request, deps, async (context) => {
+    const fields = await readJson(request, ['kind', 'ref', 'profileId', 'level', 'needed', 'body'])
+    if (fields instanceof Response) return fields
+    const target = parseTarget(fields.kind, fields.ref)
+    const profileId = optional(fields.profileId, asText)
+    const level = optional(fields.level, parseLevel)
+    const needed = parseNeeded(fields.needed)
+    const body = parsePostBody(fields.body)
+    if (!target || profileId === null || level === null || !needed || !body) return badRequest()
+    if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
+    const known = targetInfo(await context.places(), [targetKey(target.kind, target.ref)])
+    const [info] = known.values()
+    if (!info) return reply(404, { error: 'unknown_target' })
+    const outcome = await createPost(
+      context.db,
+      context.memberId,
+      { profileId, target, targetName: info.name, level, needed, body },
+      context.clock,
+    )
+    return answer(context, outcome, 201)
+  })
+}
+
+const CHANGES = ['renew', 'full', 'reopen'] as const
+
+function parseChange({ action, personId }: Record<string, unknown>): PostChange | null {
+  if (action === 'join') return typeof personId === 'string' ? { action, personId } : null
+  const known = CHANGES.find((one) => one === action)
+  return known && personId === undefined ? { action: known } : null
+}
+
+/**
+ * PATCH /api/tablero/[id] `{ action }`, solo su autor: `renew` (con Premium), `full`, `reopen` y
+ * `join` con `personId`, el personaje de alguien que respondió.
+ */
+export function handleBoardChange(
+  request: Request,
+  id: string,
+  deps: BoardDeps = {},
+): Promise<Response> {
+  return guarded(request, deps, async (context) => {
+    const fields = await readJson(request, ['action', 'personId'])
+    if (fields instanceof Response) return fields
+    const change = parseChange(fields)
+    if (!change) return badRequest()
+    if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
+    return answer(
+      context,
+      await changePost(context.db, context.memberId, id, change, context.clock),
+    )
+  })
+}
+
+/** DELETE /api/tablero/[id]: su autor lo borra, con la conversación. */
+export function handleBoardDelete(
+  request: Request,
+  id: string,
+  deps: BoardDeps = {},
+): Promise<Response> {
+  return guarded(request, deps, async (context) => {
+    if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
+    const outcome = await deletePost(context.db, context.memberId, id, context.clock)
+    return outcome.ok ? reply(204) : notFound()
+  })
+}
+
+/**
+ * POST /api/tablero/[id]/mensajes `{ body, profileId?, level? }`: responde o sigue la conversación.
+ * El personaje se elige la primera vez; después se escribe siempre con el mismo.
+ */
+export function handleBoardMessage(
+  request: Request,
+  id: string,
+  deps: BoardDeps = {},
+): Promise<Response> {
+  return guarded(request, deps, async (context) => {
+    const fields = await readJson(request, ['body', 'profileId', 'level'])
+    if (fields instanceof Response) return fields
+    const body = parseMessageBody(fields.body)
+    const profileId = optional(fields.profileId, asText)
+    const level = optional(fields.level, parseLevel)
+    if (!body || profileId === null || level === null) return badRequest()
+    if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
+    const outcome = await sendMessage(
+      context.db,
+      context.memberId,
+      id,
+      { body, profileId, level },
+      context.clock,
+    )
+    return answer(context, outcome, 201)
+  })
+}
+
+/**
+ * POST /api/tablero/[id]/visto `{ until }`: leída hasta ese momento, el `createdAt` del último
+ * mensaje que se enseñó.
+ */
+export function handleBoardSeen(
+  request: Request,
+  id: string,
+  deps: BoardDeps = {},
+): Promise<Response> {
+  return guarded(request, deps, async (context) => {
+    const fields = await readJson(request, ['until'])
+    if (fields instanceof Response) return fields
+    const until = typeof fields.until === 'string' ? Date.parse(fields.until) : NaN
+    if (!(until > 0)) return badRequest()
+    if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
+    const { db, memberId, now } = context
+    return (await markRead(db, memberId, id, until, now)) ? reply(204) : notFound()
   })
 }

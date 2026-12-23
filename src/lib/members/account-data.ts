@@ -59,6 +59,7 @@ export type AccountExport = {
     breedId: number | null
     gender: string | null
     server: string | null
+    level: number | null
     createdAt: Iso
     progress: { kind: string; key: string; value: unknown; at: number; removed: boolean }[]
   }[]
@@ -174,6 +175,7 @@ export async function exportAccountData(
         breedId: memberProfile.breedId,
         gender: memberProfile.gender,
         server: memberProfile.server,
+        level: memberProfile.level,
         createdAt: memberProfile.createdAt,
       })
       .from(memberProfile)
@@ -271,6 +273,7 @@ export async function exportAccountData(
       breedId: profile.breedId,
       gender: profile.gender,
       server: profile.server,
+      level: profile.level,
       createdAt: iso(profile.createdAt),
       progress: entries
         .filter((entry) => entry.profileId === profile.id)
