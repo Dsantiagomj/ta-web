@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { StaticImg } from '@/components/site/StaticImg'
@@ -43,23 +43,26 @@ export function ReplyNotice({ latest, added }: { latest?: MeReply; added?: MeAdd
   const [held, setHeld] = useState(false)
   const root = useRef<HTMLElement>(null)
 
-  // Sincroniza con el navegador: lo que ya se avisó, y si algo tapa la página ahora. Tapado no se
-  // podría pulsar: queda para la siguiente.
-  useEffect(() => {
+  const tell = useEffectEvent(() => {
     if (document.querySelector('dialog:modal')) return
     const unseen = next([added, latest])
     if (!unseen) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setNews(unseen)
     setShown(true)
-  }, [added, latest])
+  })
+  // Sincroniza con el navegador: lo que ya se avisó, y si algo tapa la página ahora. Tapado no se
+  // podría pulsar: queda para la siguiente. Leer otra vez lo mismo no cambia lo que se ve.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    tell()
+  }, [added?.id, latest?.id])
 
   // Sincroniza con el reloj: se va solo, salvo mientras se mira o se recorre con el teclado.
   useEffect(() => {
     if (!shown || held) return
     const timer = setTimeout(() => setShown(false), SHOWN_MS)
     return () => clearTimeout(timer)
-  }, [shown, held])
+  }, [news, shown, held])
 
   return createPortal(
     <section
