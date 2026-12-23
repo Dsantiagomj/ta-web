@@ -59,13 +59,16 @@ export type Me =
       importOffered: boolean
       /**
        * El tablero de anuncios, si está encendido: en cuántas conversaciones falta algo por leer,
-       * lo último de ellas, el último grupo al que lo sumaron sin verlo y el nivel de cada personaje que ya lo dijo, por su id.
+       * lo último de ellas, el último grupo al que lo sumaron sin verlo y el nivel de cada personaje
+       * que ya lo dijo, por su id. Con `live`, lo que cambie llega sin recargar
+       * (components/board/live.ts).
        */
       board?: {
         unread: number
         latest?: MeReply
         added?: MeAdded
         levels: Record<string, number>
+        live?: boolean
       }
     }
 

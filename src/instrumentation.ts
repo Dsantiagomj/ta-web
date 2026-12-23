@@ -47,6 +47,11 @@ export async function register() {
   // que arranca vacía una vez, haya o no algo pendiente (src/lib/site/cdn-purge.ts).
   const { scheduleCdnPurge } = await import('./lib/site/cdn-purge')
   scheduleCdnPurge()
+  // Al apagarse, Next deja de admitir peticiones y espera a que acaben las que hay: los avisos en
+  // vivo no acaban solos (src/lib/live/hub.ts). Aquí solo se cierran; del proceso se encarga Next.
+  const { shutDown } = await import('./lib/live/hub')
+  process.once('SIGTERM', shutDown)
+  process.once('SIGINT', shutDown)
 }
 
 // Errores de componentes de servidor, rutas y el proxy. Sin Sentry.init no hace nada.

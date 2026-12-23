@@ -119,6 +119,7 @@ const SITE_API_ROUTES = [
   'correo',
   'cuenta',
   'directo',
+  'en-vivo',
   'equipo',
   'grupos',
   'guardadas',

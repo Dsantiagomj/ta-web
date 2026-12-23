@@ -71,6 +71,8 @@ export default defineRailway((ctx) => {
     // ya para el despliegue en el pre-deploy: `pnpm migrate:deploy` falla si la base no contesta en 2 minutos.
     healthcheck: '/api/health',
     healthcheckTimeout: 120,
+    // Una sola: los avisos en vivo viven en la memoria del proceso, y con dos no llegarían a quien
+    // está conectado a la otra (src/lib/live/hub.ts).
     replicas: { [REGION]: 1 },
     // La CDN de Railway guarda las páginas y los archivos estáticos de producción: lo que
     // sirve de su copia no llega al servicio ni cobra salida. Un día para lo que no trae
@@ -130,6 +132,8 @@ export default defineRailway((ctx) => {
       MEMBERS_BETA_EMAILS: preserve(),
       // El tablero de anuncios (src/lib/board/flag.ts): 1 lo enciende. Vacía, no existe.
       BOARD_ENABLED: preserve(),
+      // Los avisos en vivo (src/lib/live/flag.ts): 1 los apaga, y el tablero sigue. Vacía, encendidos.
+      LIVE_DISABLED: preserve(),
       // El tope diario de altas con correo y contraseña (src/lib/members/sign-up-cap.ts). Vacía,
       // vale 50.
       MEMBERS_EMAIL_SIGNUPS_PER_DAY: preserve(),

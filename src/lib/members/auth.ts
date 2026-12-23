@@ -18,6 +18,7 @@ import { getPayload } from 'payload'
 
 import config from '@payload-config'
 
+import { endSession } from '@/lib/live/hub'
 import { hasVisibleText } from '@/lib/text/visible'
 
 import { memberBeta, allowSessionCreate } from './beta'
@@ -551,6 +552,10 @@ function memberDatabaseHooks(
             captureException(error, { tags: { operation: 'session-limit-trim' } })
           }
         },
+      },
+      // Salir, cerrar otros dispositivos o cambiar la contraseña: sus avisos en vivo se cortan ya.
+      delete: {
+        after: async (session: { id: string }) => endSession(session.id),
       },
     },
     // El enlace automático solo con Google y su correo verificado (social.ts).

@@ -9,10 +9,11 @@ import { originIsOurs, readJson } from '@/lib/comments/http'
 import { isReportReason } from '@/lib/comments/rules'
 import { takeLimit } from '@/lib/members/account-http'
 import { replyToFailure } from '@/lib/members/gone'
-import { decodeCursor } from '@/lib/members/page-cursor'
+import { decodeCursor, isUuid } from '@/lib/members/page-cursor'
 import { isServer } from '@/lib/members/servers'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from '@/lib/members/viewer'
 
+import { announce, boardAnnouncer } from './announce'
 import { boardEnabled } from './flag'
 import {
   findTargets,
@@ -44,6 +45,7 @@ import {
   readPost,
   serverOf,
   summarize,
+  boardNews,
   type PostCard,
   type PostFilter,
 } from './store'
@@ -213,6 +215,13 @@ export function handleBoardMine(request: Request, deps: BoardDeps = {}): Promise
   })
 }
 
+/** GET /api/tablero/novedades: cuántas conversaciones tienen algo sin leer y lo último de ellas. */
+export function handleBoardNews(request: Request, deps: BoardDeps = {}): Promise<Response> {
+  return guarded(request, deps, async ({ db, memberId, now }) =>
+    reply(200, await boardNews(db, memberId, now)),
+  )
+}
+
 /** El anuncio y, solo para su gente, la conversación; `null` si no existe para quien mira. */
 async function detail(
   { db, memberId, now, places }: Context,
@@ -360,10 +369,16 @@ export function handleBoardChange(
     const change = parseChange(fields)
     if (!change) return badRequest()
     if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
-    return answer(
-      context,
-      await changePost(context.db, context.memberId, id, change, context.clock),
-    )
+    const { db, memberId: by, clock } = context
+    const outcome = await changePost(db, by, id, change, clock)
+    if (outcome.ok) {
+      await announce(db, {
+        postId: id,
+        by,
+        ...('personId' in change && { personId: change.personId }),
+      })
+    }
+    return answer(context, outcome)
   })
 }
 
@@ -375,7 +390,10 @@ export function handleBoardDelete(
 ): Promise<Response> {
   return guarded(request, deps, async (context) => {
     if (!(await spendsEdit(context))) return rateLimited(BOARD_LIMITS.edit.windowMs)
-    const outcome = await deletePost(context.db, context.memberId, id, context.clock)
+    const { db, memberId: by, clock } = context
+    const tellThem = isUuid(id) ? await boardAnnouncer(db, { postId: id, by }) : null
+    const outcome = await deletePost(db, by, id, clock)
+    if (outcome.ok) tellThem?.()
     return outcome.ok ? reply(204) : notFound()
   })
 }
@@ -404,6 +422,7 @@ export function handleBoardMessage(
       { body, profileId, level },
       context.clock,
     )
+    if (outcome.ok) await announce(context.db, { postId: id, by: context.memberId })
     return answer(context, outcome, 201)
   })
 }

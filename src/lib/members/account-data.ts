@@ -9,6 +9,7 @@ import { and, asc, desc, eq, gt, inArray, or, sql } from '@payloadcms/db-postgre
 
 import { boardForExport } from '@/lib/board/account'
 import { commentsForExport } from '@/lib/comments/store'
+import { endMember } from '@/lib/live/hub'
 import { savedGuidesOf } from '@/lib/saved-guides/store'
 
 import { avatarOf } from './avatar'
@@ -407,7 +408,9 @@ export async function deleteAccountData(
   db: Drizzle,
   target: { memberId: string; email: string; rateKeys: string[]; emailHash?: string },
 ): Promise<boolean> {
-  return retryDeadlocks(() => deleteOnce(db, target))
+  const removed = await retryDeadlocks(() => deleteOnce(db, target))
+  endMember(target.memberId)
+  return removed
 }
 
 async function deleteOnce(
