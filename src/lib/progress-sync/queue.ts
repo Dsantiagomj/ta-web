@@ -38,9 +38,9 @@ function writeQueue(storage: SyncStorage, entries: SyncEntry[]): boolean {
 /**
  * Apunta cambios en la cola: una clave que ya estaba se sustituye por la nueva. `false` si no
  * cupieron: entonces la cola sigue como estaba y lo que se apuntaba solo está en el progreso.
- * `pick`: cuál vale si la clave ya estaba.
+ * `pick`: cuál vale si la clave ya estaba; `latest` solo para lo que se acaba de marcar.
  */
-export function enqueue(storage: SyncStorage, entries: SyncEntry[], pick = latest): boolean {
+export function enqueue(storage: SyncStorage, entries: SyncEntry[], pick = newest): boolean {
   return entries.length === 0 || writeQueue(storage, pick([...readQueue(storage), ...entries]))
 }
 

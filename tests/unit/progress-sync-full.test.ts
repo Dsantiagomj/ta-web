@@ -164,6 +164,23 @@ describe('con el navegador lleno', () => {
       expect(account.entry('1203')).toMatchObject({ at: 200, removed: true })
     })
 
+    it('desmarcada sin sitio, «Importarlo y salir» no devuelve la marca guardada', async () => {
+      const full = new Set<string>()
+      const { storage, sync, account } = await start(full)
+      storage.setItem(PROGRESS_KEY, JSON.stringify(done('1203', 100)))
+      state({ leftOut: true })
+      const view = followProgress(storage, () => {}, { keepUnsaved: true })
+      onTestFinished(() => view.stop())
+      full.add(PROGRESS_KEY)
+      account.net.down = true
+      view.update((p) => undoTo(p, emptyProgress(), 500))
+      await sync.flush({ wait: true })
+      account.net.down = false
+      const ask = async () => 'import' as const
+      expect(await beforeSignOut({ storage, sync, fetch: account.fetch, ask })).toBe(true)
+      expect(account.entry('1203')).toMatchObject({ at: 500, removed: true })
+    })
+
     it.each([
       ['en la cola', []],
       ['sin sitio en ella', [QUEUE_KEY]],
