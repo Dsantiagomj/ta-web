@@ -350,6 +350,10 @@ describe('las almas del Ocre en los pasos', () => {
 
   it('las que se pueden cambiar con otros: las de la lista, sin la que Torre oculta ni la que no está', async () => {
     expect(await readSoulIds(payload)).toEqual([MONSTERS.boss])
+    // Un fallo de la base es un fallo, no una lista vacía que se quedaría en caché.
+    const broken = vi.spyOn(payload, 'findByID').mockRejectedValueOnce(new Error('sin base'))
+    await expect(readSoulIds(payload)).rejects.toThrow('sin base')
+    broken.mockRestore()
     const id = await idOf(MONSTERS.boss)
     const hide = (hidden: boolean) =>
       payload.update({

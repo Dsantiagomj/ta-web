@@ -28,7 +28,7 @@ export const TRADE_LIMITS = {
   offer: { max: 20, windowMs: DAY },
   /** Contraofertas, cambios de estado, la lista y marcar como leído. */
   edit: { max: 60, windowMs: 60_000 },
-  /** Buscar gente: es la lectura más cara, y nadie pasa tantas páginas en un minuto. */
+  /** Buscar gente y el resumen: las lecturas más caras. Nadie abre tantas páginas en un minuto. */
   search: { max: 60, windowMs: 60_000 },
   message: { max: 30, windowMs: HOUR },
   report: REPORT_LIMIT,

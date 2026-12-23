@@ -235,6 +235,8 @@ describe('GET /api/intercambios/gente', () => {
     expect(tries.filter((one) => one.status === 429)).toEqual([
       { status: 429, body: { error: 'rate_limited' } },
     ])
+    // El resumen busca entre la misma gente: cuenta con ellas.
+    expect((await summary(lin, from)).status).toBe(429)
   })
 
   it('una cuenta sin ningún personaje no es un personaje que falte: se le pide el servidor', async () => {
