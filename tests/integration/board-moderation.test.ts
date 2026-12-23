@@ -32,6 +32,8 @@ const board = boardFixtures(() => payload)
 
 beforeAll(async () => {
   payload = await startPayload()
+  // La primera cuenta de una base vacía nace administradora (Users.ts): que no sea la editora.
+  await createPanelUser(payload, 'admin')
   editor = await createPanelUser(payload, 'editor')
   const { id } = await createPanelUser(payload, 'editor')
   await payload.update({
