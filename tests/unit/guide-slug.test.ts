@@ -71,6 +71,14 @@ describe('rutas reservadas para las cuentas de miembros', () => {
   })
 })
 
+describe('la dirección de las novedades', () => {
+  it('es del sitio: ningún documento del panel puede tomarla', () => {
+    expect(isGuideSlug('novedades')).toBe(false)
+    expect(validateSlug('novedades')).toBe(guideStrings.admin.slugReserved('novedades'))
+    expect(isGuideSlug('novedades-de-frigost')).toBe(true)
+  })
+})
+
 describe('availableSlug con las rutas del sitio', () => {
   it('un slug reservado cuenta como ocupado', async () => {
     expect(await availableSlug('sistema', async () => false)).toBe('sistema-2')

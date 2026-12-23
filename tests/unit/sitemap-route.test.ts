@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { newsDays } from '@/lib/news/news'
 import { SITEMAP_CACHE_CONTROL } from '@/lib/site/edge-cache'
 
 const readSitemapData = vi.hoisted(() => vi.fn())
@@ -34,6 +35,10 @@ describe('GET /sitemap.xml', () => {
     const xml = await response.text()
     expect(xml).toContain('/aprendizaje-escudero</loc>')
     expect(xml.match(/\/premium<\/loc>/g)).toHaveLength(1)
+    // Las novedades cambian con la última que ya salió, no con la propuesta del próximo release.
+    expect(xml).toContain(
+      `/novedades</loc>\n<lastmod>${newsDays()[0].date}T00:00:00.000Z</lastmod>`,
+    )
   })
 
   // Con la cabecera en next.config, un 500 salía con s-maxage y la CDN lo guardaba una hora.

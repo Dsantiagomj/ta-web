@@ -105,6 +105,7 @@ export const siteShellStrings = {
   footer: {
     torre: 'Torre',
     explore: 'Explorar',
+    news: 'Novedades',
     community: 'Comunidad',
     follow: 'Sigue a Torre',
     up: 'Volver arriba',

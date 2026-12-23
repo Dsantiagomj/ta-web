@@ -6,6 +6,8 @@ import { ACHIEVEMENT_PAGES_TAG } from '@/lib/achievements/cache'
 import { CHECKLISTS_TAG } from '@/lib/checklists/cache'
 import { DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/cache'
 import { GUIDE_PAGES_REVALIDATE, GUIDE_PAGES_TAG } from '@/lib/guides/cache'
+import { newsDays } from '@/lib/news/news'
+import { NEWS_PATH } from '@/lib/news/path'
 import { PAGES_TAG } from '@/lib/pages/cache'
 import { readSitemapData } from '@/lib/seo/read-sitemap'
 import { sitemapEntries, sitemapXml } from '@/lib/seo/sitemap'
@@ -38,12 +40,19 @@ const readData = unstable_cache(
 )
 
 export async function GET(): Promise<Response> {
-  // /premium es una página pública sin documento en el panel: no sale de la lectura.
+  // /premium y /novedades son páginas públicas sin documento en el panel: no salen de la
+  // lectura. Las novedades cambian con la última publicada.
+  const origin = SITE_URL.replace(/\/+$/, '')
   const entries = sitemapEntries(await readData(), SITE_URL)
-  const premium = `${SITE_URL.replace(/\/+$/, '')}/premium`
-  const all = entries.some((entry) => entry.url === premium)
-    ? entries
-    : [...entries, { url: premium }]
+  const known = new Set(entries.map((entry) => entry.url))
+  const own = [
+    { url: `${origin}/premium` },
+    {
+      url: `${origin}${NEWS_PATH}`,
+      lastModified: new Date(`${newsDays()[0].date}T00:00:00Z`),
+    },
+  ]
+  const all = [...entries, ...own.filter((entry) => !known.has(entry.url))]
   return new Response(sitemapXml(all), {
     headers: { 'Content-Type': 'application/xml', 'Cache-Control': SITEMAP_CACHE_CONTROL },
   })

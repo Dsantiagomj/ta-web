@@ -25,6 +25,7 @@ const pages: { name: string; path: string; box: string }[] = [
   { name: 'los metalogros', path: '/metalogros', box: 'main.idx' },
   { name: 'las guías de Dofus', path: '/guias-dofus', box: 'main.dg-index' },
   { name: 'las checklists', path: '/checklists', box: 'main.ck-index' },
+  { name: 'las novedades', path: '/novedades', box: 'main.nv' },
   { name: 'una checklist', path: `/${seedChecklists.nebuloso.slug}`, box: 'main.ck' },
   { name: 'la página 404', path: '/no-existe-esta-pagina', box: 'main' },
 ]

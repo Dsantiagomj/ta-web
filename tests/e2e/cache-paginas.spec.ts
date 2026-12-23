@@ -20,7 +20,14 @@ async function login(request: import('@playwright/test').APIRequestContext) {
 }
 
 test.describe('cabeceras de caché', () => {
-  for (const path of ['/', `/${seedGuide.slug}`, '/checklists', '/metalogros', '/guias-dofus']) {
+  for (const path of [
+    '/',
+    `/${seedGuide.slug}`,
+    '/checklists',
+    '/metalogros',
+    '/guias-dofus',
+    '/novedades',
+  ]) {
     test(`${path}: la segunda petición sale de la caché, para la CDN y sin cookies`, async ({
       request,
     }) => {
