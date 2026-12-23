@@ -183,7 +183,8 @@ test('la nota es de la cuenta: con otro personaje es la misma, y se cambia igual
 
 /**
  * Los lápices que pisan algo que se lee o se pulsa (texto, capturas, chips, enlaces) en cualquier
- * paso, y los pasos cuya caja cambia al quitar las notas de la página.
+ * paso, los que no se pueden pulsar enteros o se llevan los clics de lo que tienen cerca, y los
+ * pasos cuya caja cambia al quitar las notas de la página.
  */
 const pencilTrouble = (page: Page) =>
   page.evaluate(() => {
@@ -225,6 +226,26 @@ const pencilTrouble = (page: Page) =>
           .map(({ what }) => `lápiz ${index + 1} sobre ${what}`),
       ]
     })
+    // Dónde cae un clic (a 2 px del borde, por el redondeo a píxeles): cada lápiz, en el centro de la pantalla para que no lo tape una barra fija.
+    const clicks = pencils.flatMap((pencil, index) => {
+      pencil.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const pen = pencil.getBoundingClientRect()
+      const middle = (pen.left + pen.right) / 2
+      const hit = (x: number, y: number) => document.elementFromPoint(x, y)?.closest('.nt__pen')
+      const covered = [pen.top + 2, (pen.top + pen.bottom) / 2, pen.bottom - 2].some(
+        (y) => hit(middle, y) !== pencil,
+      )
+      const near = [...document.querySelectorAll('.qstep__body > *')].flatMap((el) => {
+        const box = el.getBoundingClientRect()
+        if (box.bottom < pen.top - 60 || box.top > pen.bottom + 60) return []
+        const x = Math.min(Math.max(middle, box.left + 1), box.right - 1)
+        return [box.top + 2, box.bottom - 2].filter((y) => hit(x, y)).map(() => el.tagName)
+      })
+      return [
+        ...(covered ? [`lápiz ${index + 1}: no se pulsa entero`] : []),
+        ...near.map((what) => `lápiz ${index + 1}: se lleva el clic de ${what}`),
+      ]
+    })
     const boxes = () => steps.map((step) => [step.offsetTop, step.offsetHeight].join())
     const withNotes = boxes()
     const slots = [...document.querySelectorAll<HTMLElement>('li.qstep > .nt')]
@@ -234,6 +255,7 @@ const pencilTrouble = (page: Page) =>
     return {
       pencils: pencils.length === steps.length,
       over: [...new Set(over)],
+      clicks: [...new Set(clicks)],
       moved: withNotes.filter((box, index) => box !== without[index]),
     }
   })
@@ -248,17 +270,19 @@ for (const path of [GUIDE, `/compacto/${seedGuide.slug}`]) {
   }) => {
     const { context, page, email } = await signedInBrowser(playwright, browser)
     await grantPremium(email)
-    // Se mide la página quieta: sin animaciones, tampoco la de desplegar las capturas.
-    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(path)
     await expect(firstStep(page).getByRole('button', { name: 'Añadir nota' })).toBeVisible()
+    // Se mide la página quieta, con la zona de toque del dedo (2.75rem), que es la más grande. No vale
+    // pedir movimiento reducido: ahí todo dura 0.01ms, y tras cambiar el ancho se leería el tamaño anterior.
+    await page.addStyleTag({
+      content: `.hit-target::after { height: max(100%, 2.75rem) }
+        *, *::before, *::after { animation: none !important; transition: none !important }
+        *::details-content { transition: none !important }`,
+    })
     // Las capturas de la compacta van plegadas: abiertas es cuando pueden estorbar.
     await page.evaluate(() => {
       for (const fold of document.querySelectorAll<HTMLDetailsElement>('.qstep details'))
         fold.open = true
-    })
-    await page.addStyleTag({
-      content: '*, *::before, *::after { animation: none !important; transition: none !important }',
     })
 
     // Como están (una línea, capturas, un aviso, posiciones al final); con el primer párrafo largo; y
@@ -286,6 +310,7 @@ for (const path of [GUIDE, `/compacto/${seedGuide.slug}`]) {
         expect(await pencilTrouble(page), `${shape}, a ${width} px`).toEqual({
           pencils: true,
           over: [],
+          clicks: [],
           moved: [],
         })
       }
