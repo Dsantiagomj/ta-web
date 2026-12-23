@@ -736,6 +736,27 @@ describe('achievementPageView', () => {
     expect(view.quests.map((card) => card.questIds)).toEqual([[70], [80, 90], undefined])
   })
 
+  it('una fila cuyas misiones pide el juego por separado las pide todas; en un solo objetivo, no', () => {
+    const hunt = [
+      { ...quest(7, 'Jaras', 20), dofusId: 737 },
+      { ...quest(8, 'Tofus', 20), dofusId: 738 },
+    ]
+    const card = (game: { quests: typeof hunt }[]) =>
+      achievementPageView(
+        data({
+          quests: [{ name: 'El safari de almas', quests: hunt }],
+          achievement: { quests: game },
+        }),
+      ).quests[0]
+    expect(card(hunt.map((one) => ({ quests: [one] })))).toMatchObject({
+      questIds: [737, 738],
+      allQuests: true,
+    })
+    expect(card([{ quests: hunt }])).not.toHaveProperty('allQuests')
+    // Si al juego le falta una, no se sabe: sigue bastando cualquiera.
+    expect(card([{ quests: [hunt[0]!] }])).not.toHaveProperty('allQuests')
+  })
+
   it('una fila con alternativas lleva su nombre, sin enlace y con el nivel más bajo', () => {
     const clase = achievementPageView(
       data({
