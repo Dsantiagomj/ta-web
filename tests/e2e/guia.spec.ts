@@ -6,7 +6,7 @@ import { frame } from './frame.ts'
 import { expectImageLoaded } from './images.ts'
 import { visualLines } from './meta-lines.ts'
 import { expectNeedsColumns } from './needs-layout.ts'
-import { draftGuide, E2E_PANEL_USER, seedGuide } from './seed/guides.ts'
+import { draftGuide, E2E_PANEL_USER_10, seedGuide } from './seed/guides.ts'
 
 // La página pública de una guía de misión (DESIGN.md, Quest guide), sobre las guías que
 // siembra scripts/seed-e2e.ts antes de arrancar la app.
@@ -908,7 +908,7 @@ test.describe('vista previa de borradores', () => {
   })
 
   test('el borrador nunca llega a la página pública, ni con sesión', async ({ page }) => {
-    const login = await page.request.post('/api/users/login', { data: E2E_PANEL_USER })
+    const login = await page.request.post('/api/users/login', { data: E2E_PANEL_USER_10 })
     expect(login.ok()).toBe(true)
     await page.goto(`/vista-previa?slug=${draftGuide.slug}`)
     await expect(page.getByText(draftGuide.body)).toBeVisible()
@@ -919,7 +919,7 @@ test.describe('vista previa de borradores', () => {
   })
 
   test('la vista previa no se guarda: nunca lleva s-maxage', async ({ page }) => {
-    const login = await page.request.post('/api/users/login', { data: E2E_PANEL_USER })
+    const login = await page.request.post('/api/users/login', { data: E2E_PANEL_USER_10 })
     expect(login.ok()).toBe(true)
     const response = await page.goto(`/vista-previa/${draftGuide.slug}`)
     expect(response?.status()).toBe(200)
@@ -928,7 +928,7 @@ test.describe('vista previa de borradores', () => {
   })
 
   test('con sesión enseña el borrador sin indexar y se sale con un botón', async ({ page }) => {
-    const login = await page.request.post('/api/users/login', { data: E2E_PANEL_USER })
+    const login = await page.request.post('/api/users/login', { data: E2E_PANEL_USER_10 })
     expect(login.ok()).toBe(true)
 
     await page.goto(`/vista-previa?slug=${draftGuide.slug}`)

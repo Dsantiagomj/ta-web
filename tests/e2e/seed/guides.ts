@@ -9,7 +9,11 @@ import type { Payload } from 'payload'
 
 import type { RichTextBlock } from '../../../src/payload-types.ts'
 
-/** Un usuario del panel de las pruebas, para la vista previa. Solo existe en la base local. */
+// Las cuentas del panel. Cada inicio de sesión reescribe las sesiones de su cuenta, y dos a la vez
+// en la misma pueden borrarse entre sí: cada archivo que corre a la vez que otros tiene la suya, y
+// los del proyecto `panel`, que van de uno en uno, comparten (tests/unit/playwright-projects.test.ts).
+
+/** Un administrador, para el panel de Torre (panel.spec.ts). Solo existe en la base local. */
 export const E2E_PANEL_USER = {
   email: 'e2e@torrentearcano.test',
   password: 'e2e-clave-solo-local',
@@ -25,8 +29,7 @@ export const E2E_EDITOR_USER = {
 
 /**
  * Otra cuenta de administrador, como la de Torre, para las pruebas de la ola 2 del panel
- * (panel-ola2.spec.ts): cada inicio de sesión reescribe las sesiones de su cuenta, y dos a
- * la vez en la misma cuenta pueden borrarse entre sí. Solo existe en la base local.
+ * (panel-ola2.spec.ts) y otras del panel que no dicen la suya (panel-helpers.ts).
  */
 export const E2E_PANEL_USER_2 = {
   email: 'e2e-ola2@torrentearcano.test',
@@ -65,15 +68,14 @@ export const E2E_PANEL_USER_6 = {
   role: 'admin' as const,
 }
 
-/** La séptima, para el selector de objetos de DofusDB del panel (panel-objetos.spec.ts). */
+/** La séptima, para los objetos, la plantilla y la tabla del panel (panel-objetos.spec.ts…). */
 export const E2E_PANEL_USER_7 = {
   email: 'e2e-objetos@torrentearcano.test',
   password: 'e2e-clave-solo-local-7',
   role: 'admin' as const,
 }
 
-// La de checklist-paso.spec.ts: dos entradas a la vez con la misma cuenta se pisan la sesión, y
-// la primera ya la usa checklist-silvestre.spec.ts.
+/** La octava, para las vistas previas de los pasos (checklist-paso.spec.ts). */
 export const E2E_PANEL_USER_8 = {
   email: 'e2e-paso@torrentearcano.test',
   password: 'e2e-clave-solo-local-8',
@@ -84,6 +86,32 @@ export const E2E_PANEL_USER_8 = {
 export const E2E_PANEL_USER_9 = {
   email: 'e2e-capturas@torrentearcano.test',
   password: 'e2e-clave-solo-local-9',
+  role: 'admin' as const,
+}
+
+/** La décima, para la vista previa de una guía (guia.spec.ts). */
+export const E2E_PANEL_USER_10 = {
+  email: 'e2e-guia@torrentearcano.test',
+  password: 'e2e-clave-solo-local-10',
+  role: 'admin' as const,
+}
+
+/** La undécima, para la vista previa del Silvestre (checklist-silvestre.spec.ts). */
+export const E2E_PANEL_USER_11 = {
+  email: 'e2e-silvestre@torrentearcano.test',
+  password: 'e2e-clave-solo-local-11',
+  role: 'admin' as const,
+}
+
+/** Las dos del contador de almas (cuentas-almas.spec.ts), una por prueba. */
+export const E2E_PANEL_USER_12 = {
+  email: 'e2e-almas-premium@torrentearcano.test',
+  password: 'e2e-clave-solo-local-12',
+  role: 'admin' as const,
+}
+export const E2E_PANEL_USER_13 = {
+  email: 'e2e-almas-gratis@torrentearcano.test',
+  password: 'e2e-clave-solo-local-13',
   role: 'admin' as const,
 }
 
@@ -379,6 +407,10 @@ export async function seedGuides(payload: Payload): Promise<void> {
     E2E_PANEL_USER_7,
     E2E_PANEL_USER_8,
     E2E_PANEL_USER_9,
+    E2E_PANEL_USER_10,
+    E2E_PANEL_USER_11,
+    E2E_PANEL_USER_12,
+    E2E_PANEL_USER_13,
   ]) {
     const users = await payload.count({
       collection: 'users',

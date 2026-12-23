@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { MODES } from '../../src/lib/theme/theme.ts'
 import { locationOf } from './location.ts'
 import { seedChecklists } from './seed/checklists.ts'
-import { E2E_PANEL_USER } from './seed/guides.ts'
+import { E2E_PANEL_USER_11 } from './seed/guides.ts'
 
 // La checklist del Silvestre como queda en dev tras importarla: la ficha publicada sigue En
 // preparación (a Squarespace) y la vista previa del panel enseña su borrador, con lo que el
@@ -16,7 +16,7 @@ const d = silvestre.draft
 const step = (page: Page, n: number) => page.locator(`article#paso-${n}`)
 
 async function preview(page: Page, open = 1) {
-  const login = await page.request.post('/api/users/login', { data: E2E_PANEL_USER })
+  const login = await page.request.post('/api/users/login', { data: E2E_PANEL_USER_11 })
   expect(login.ok()).toBe(true)
   await page.goto(`/vista-previa?slug=${silvestre.slug}`)
   await expect(page).toHaveURL(new RegExp(`/vista-previa/${silvestre.slug}$`))

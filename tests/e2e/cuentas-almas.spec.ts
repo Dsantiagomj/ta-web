@@ -4,17 +4,17 @@ import { expect, test, type Page } from '@playwright/test'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
 import { indexChecklists } from './seed/checklists-index'
-import { E2E_PANEL_USER_7 } from './seed/guides'
+import { E2E_PANEL_USER_12, E2E_PANEL_USER_13 } from './seed/guides'
 
 // El contador de almas del Ocre (PREM-6; DESIGN.md, Souls checklist, Counter) contra el servidor
 // con las cuentas encendidas. El Ocre de pruebas solo se ve en la vista previa del panel (su ficha
-// publicada sigue En preparación), así que el miembro entra además al panel con una cuenta que
-// ninguna otra spec de cuentas usa.
+// publicada sigue En preparación), así que el miembro entra además al panel. Cada prueba, con su
+// propia cuenta: dos entradas a la vez con la misma se borran la sesión (seed/guides.ts).
 const ocre = indexChecklists.legacy
 const LASPONJA = 'Mob Lasponja'
 
-async function openOcre(page: Page) {
-  const login = await page.request.post('/api/users/login', { data: E2E_PANEL_USER_7 })
+async function openOcre(page: Page, account: { email: string; password: string }) {
+  const login = await page.request.post('/api/users/login', { data: account })
   expect(login.ok()).toBe(true)
   await page.goto(`/vista-previa?slug=${ocre.slug}`)
   await expect(page).toHaveURL(new RegExp(`/vista-previa/${ocre.slug}(#.*)?$`))
@@ -37,7 +37,7 @@ test('con Premium: cuenta las almas hacia arriba y hacia abajo, sigue al volver 
 }) => {
   const { context, page, email } = await signedInBrowser(playwright, browser)
   await grantPremium(email)
-  await openOcre(page)
+  await openOcre(page, E2E_PANEL_USER_12)
 
   // Sin tenerla, solo la casilla: marcarla es tener una.
   await expect(counter(page)).toHaveCount(0)
@@ -82,7 +82,7 @@ test('con cuenta gratis: una línea con candado y la casilla de siempre, sin con
   browser,
 }) => {
   const { context, page } = await signedInBrowser(playwright, browser)
-  await openOcre(page)
+  await openOcre(page, E2E_PANEL_USER_13)
 
   const line = page.locator('[data-sl-lock]')
   await expect(line).toHaveCount(1)
