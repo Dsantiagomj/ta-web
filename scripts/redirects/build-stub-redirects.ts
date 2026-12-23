@@ -36,7 +36,13 @@ const origin = (fromIndex === -1 ? DEFAULT_ORIGIN : (args[fromIndex + 1] ?? ''))
 const fromDatabase = args.includes('--database')
 const dryRun = args.includes('--dry-run')
 const cutover = args.includes('--cutover')
-if (!/^https?:\/\//.test(origin) || (fromDatabase && fromIndex !== -1)) {
+// --production o --remote sin --database leería dev creyendo leer la base que nombran.
+const databaseFlags = args.includes('--production') || args.includes('--remote')
+if (
+  !/^https?:\/\//.test(origin) ||
+  (fromDatabase && fromIndex !== -1) ||
+  (databaseFlags && !fromDatabase)
+) {
   console.error(
     'Uso: pnpm redirects:stubs [--from <origen> | --database [--remote] [--production]] [--dry-run] [--cutover]',
   )
