@@ -4,6 +4,8 @@
 
 **Approved by the owner on 2026-12-22, not published yet: the rows `ta-member`, `ta-premium` and `ta-device`.** The page text below already has them. Publish before or together with the release that adds the `ta-member` cookie, and set «Última actualización» to that day.
 
+**Proposed on 2026-12-22, waiting for the owner's OK, not published:** the `better-auth.state` cookie and the browser storage the table did not list, checked key by key against the code. The planner's row says it is deleted on sign-out: publish it only with the release that saves the planner in the account. Whether `ta-device` needs consent is an open legal question for the gestor; this text takes no side.
+
 Target: the Payload page with slug `politica-de-cookies`. The controller's name stays as a placeholder here because the repository is public; the published page carries it. Everything below the horizontal rule is the page copy, in Spanish.
 
 The site's own items need no consent: each is strictly necessary for a service the person asks for (signing in, syncing progress) or remembers a choice of the person. Advertising cookies do need it in the EEA, the UK and Switzerland. The consent banner there is Google's certified message (AdSense, Privacy & messaging), which Torre publishes in AdSense. The site adds no banner of its own, and with Auto ads Google shows the revocation link by itself (support.google.com/admanager/answer/10114217).
@@ -47,20 +49,29 @@ Son propias, necesarias para que el sitio funcione o para recordar algo que eleg
 | ta-member | Indica si puede haber una sesión abierta en este navegador, para no consultar tu cuenta en cada página cuando no la hay. Solo guarda un 1 o un 0, no te identifica y no da acceso a tu cuenta. Solo se crea si has iniciado sesión alguna vez en este navegador | 12 meses, que se renuevan con el uso. Sin sesión abierta, se borra o guarda un 0 durante 1 día |
 | ta-premium | Indica que tienes Premium, para pintar tu tema desde el primer momento. Solo guarda un 1. Solo se crea si tienes Premium | 12 meses, que se renuevan con el uso. Se borra en la primera página que abres sin sesión o sin Premium |
 | ta-device | Identifica este navegador con un código al azar, para limitar cuántas cuentas se crean desde él y detectar abusos. Se crea al registrarte, al iniciar sesión o al empezar a entrar con Google o Discord. No es accesible desde scripts | 400 días. No se borra al cerrar sesión ni al borrar la cuenta; puedes borrarla desde tu navegador |
+| better-auth.state (con el prefijo __Secure- en https) | Comprueba que la vuelta desde Google o Discord corresponde al inicio de sesión que empezaste aquí. Solo se crea si entras con uno de ellos y no es accesible desde scripts | 5 minutos |
 | payload-token | Mantiene la sesión de quienes editan el sitio en el panel de administración. Los visitantes no la reciben | 2 horas |
 | __prerender_bypass | Permite a quienes editan el sitio ver la vista previa de los borradores. Los visitantes no la reciben | Sesión |
 
 ### Almacenamiento del navegador
 
-Estos datos se guardan en tu navegador. Si no tienes cuenta, no se envían al servidor. Si tienes cuenta, tu progreso se sincroniza con ella, como explica la [política de privacidad](/politica-de-privacidad).
+Estos datos se guardan en tu navegador. Si no tienes cuenta, no se envían al servidor. Si tienes cuenta, tu progreso y tu planificador se sincronizan con ella, como explica la [política de privacidad](/politica-de-privacidad).
 
 | Nombre | Para qué | Duración |
 |---|---|---|
 | ta-mode y ta-theme | Copia de tus preferencias de modo y tema, para recuperarlas si se borran las cookies | Hasta que las borres |
-| ta-web:progress | Guarda el progreso que marcas en las checklists | Hasta que lo borres |
+| ta-web:progress | Guarda el progreso que marcas en las checklists | Hasta que lo borres o cierres sesión |
+| ta-web:planner y ta-web:planner: con el código de tu personaje | Guarda lo que marcas en el planificador: los Dofus que eliges, las mazmorras que ya hiciste y los objetos que ya tienes | Hasta que lo borres. Lo de tus personajes se borra también al cerrar sesión, cuando ya está en tu cuenta |
 | ta-web:backup-at | Recuerda la fecha de la última copia de seguridad de tu progreso que descargaste | Hasta que lo borres |
 | ta-web:notice-closed | Recuerda el aviso de la portada que cerraste, para no volver a mostrarlo | Hasta que lo borres |
-| ta-web:progress-queue y ta-web:progress-sync | Solo con la sesión iniciada. Guardan los cambios de progreso que aún no llegaron al servidor, para no perderlos sin conexión | Hasta que se envían o los borras |
+| ta-web:progress-queue, ta-web:progress-sync y ta-web:progress-sync-lock | Solo con la sesión iniciada. Guardan los cambios de progreso que aún no llegaron al servidor, para no perderlos sin conexión, y evitan que dos pestañas los envíen a la vez | Hasta que cierras sesión |
+| ta-web:progress-guest | Solo con la sesión iniciada. Aparta el progreso que había en este navegador antes de entrar en tu cuenta, para devolverlo al salir | Hasta que cierras sesión o lo importas |
+| ta-web:character y ta-web:recent-characters | Solo con la sesión iniciada. Recuerdan tus personajes (nombre, servidor y clase), con cuál estás y los últimos que usaste | Hasta que cierras sesión |
+| ta-web:resume | Solo con Premium. Recuerda la última página y el paso de cada personaje, para «Seguir donde ibas» | Hasta que cierras sesión |
+| ta-encima:tamano y ta-encima: con el nombre de la guía | Solo si usas «Encima del juego». Recuerdan el tamaño de la letra y el paso en el que quedaste en cada guía | Hasta que cierras sesión |
+| ta-web:offline | Solo si guardas guías sin conexión. Recuerda qué guías tiene guardadas este dispositivo | Hasta que cierras sesión o las quitas |
+| ta-offline-pages-v1 y ta-offline-assets-v1 (caché del navegador) | Solo si guardas guías sin conexión. Guardan esas guías y sus imágenes, para leerlas sin conexión. No contienen datos de tu cuenta | Hasta que cierras sesión o las quitas |
+| ta-panel-nav-folds | Recuerda qué grupos del menú del panel dejaron plegados quienes editan el sitio. Los visitantes no lo reciben | Hasta que lo borren |
 | ta-web:entrar-correo (almacenamiento de la pestaña) | Recuerda a qué correo enviamos el enlace de verificación, para mostrarlo en la pantalla de espera | Hasta que cierras la pestaña |
 
 Si usaste las checklists anteriores en este mismo navegador, la página lee el progreso que guardaron para incorporarlo, sin modificarlo ni enviarlo a ningún servidor.
