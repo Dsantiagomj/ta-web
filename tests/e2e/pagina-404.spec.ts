@@ -1,0 +1,100 @@
+import { gzipSync } from 'node:zlib'
+
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+
+import { expectFilledButton } from './filled-button'
+import { formatDefects, lintLayout } from './layout-lint'
+import { seedGuide } from './seed/guides.ts'
+
+// La 404 (SA-18; DESIGN.md, Layout: Error pages): quien llega por un enlace roto puede buscar lo
+// que quería, también sin JavaScript, o entrar por un índice.
+
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+const PATH = '/no-hay-nada-aqui'
+
+test('es un 404 que no se guarda ni se indexa, venga de la ruta que venga', async ({ request }) => {
+  // Una dirección desconocida y una inventada bajo una ruta propia: la misma página, pintada en
+  // el servidor.
+  for (const path of [PATH, '/a/b/c', '/checklists/no-hay', '/premium/no-hay', '/cuenta/no-hay']) {
+    const response = await request.get(path)
+    expect(response.status(), path).toBe(404)
+    expect(response.headers()['cache-control'], path).not.toMatch(/s-maxage|public/)
+    expect(response.headers()['x-nextjs-cache'], path).toBeUndefined()
+    const html = await response.text()
+    expect(html, path).toMatch(/<meta name="robots" content="noindex/)
+    expect(html, path).toContain('<title>Página no encontrada</title>')
+    // En el HTML, no en los datos que pinta el navegador.
+    expect(html, path).toMatch(/<form[^>]*action="\/buscar"/)
+  }
+})
+
+test('sin JavaScript se busca desde ella y se entra en los índices', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
+  const page = await context.newPage()
+  await page.goto(PATH)
+  const main = page.locator('main')
+  for (const [name, href] of [
+    ['Misiones y logros', '/metalogros'],
+    ['Dofus', '/guias-dofus'],
+    ['Checklists', '/checklists'],
+    ['Volver a la portada', '/'],
+  ]) {
+    await expect(main.getByRole('link', { name, exact: true })).toHaveAttribute('href', href)
+  }
+  await main.getByRole('searchbox').fill('seis pies')
+  await main.getByRole('button', { name: 'Buscar', exact: true }).click()
+  await expect(page).toHaveURL(/\/buscar\?q=seis(\+|%20)pies$/)
+  await expect(
+    page.locator('main').getByRole('link').filter({ hasText: seedGuide.title }),
+  ).toBeVisible()
+  await context.close()
+})
+
+test('«Buscar» es el botón principal y no trae más JavaScript que una guía', async ({
+  page,
+  request,
+}) => {
+  await page.goto(PATH)
+  await expectFilledButton(page.locator('main').getByRole('button', { name: 'Buscar' }))
+  await expect(page.getByRole('link', { name: 'Volver a la portada' })).toHaveAttribute(
+    'data-variant',
+    'secondary',
+  )
+  // Por peso y no por nombre: Next reparte su propio código en otros archivos para esta página.
+  const weight = async (path: string) => {
+    const html = await (await request.get(path)).text()
+    const files = new Set(
+      [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((match) => match[1]!),
+    )
+    expect(files.size).toBeGreaterThan(0)
+    const bodies = await Promise.all([...files].map(async (src) => (await request.get(src)).body()))
+    return bodies.reduce((total, body) => total + gzipSync(body).length, 0)
+  }
+  expect(await weight(PATH)).toBeLessThanOrEqual(await weight(`/${seedGuide.slug}`))
+})
+
+test('con la búsqueda de la cabecera abierta, ningún id se repite', async ({ page }) => {
+  await page.goto(PATH)
+  await page.keyboard.press('ControlOrMeta+k')
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Ir a' })).toBeVisible()
+  const ids = await page.locator('[id]').evaluateAll((all) => all.map((el) => el.id))
+  expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
+})
+
+for (const mode of ['dark', 'light'] as const) {
+  test(`pasa axe y la maquetación en Amakna ${mode}`, async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: 'ta-mode', value: mode, url: baseURL! }])
+    await page.goto(PATH)
+    const results = await new AxeBuilder({ page }).include('main').withTags(WCAG).analyze()
+    expect(results.violations.map(({ id, nodes }) => ({ id, n: nodes.length }))).toEqual([])
+    for (const width of [390, 768, 1024, 1440, 2560]) {
+      await page.setViewportSize({ width, height: 900 })
+      const defects = await lintLayout(page)
+      expect(defects, `${width}px\n${formatDefects(defects)}`).toEqual([])
+    }
+  })
+}

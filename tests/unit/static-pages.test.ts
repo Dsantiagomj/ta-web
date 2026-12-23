@@ -40,9 +40,8 @@ const DYNAMIC = [
   `${FRONTEND}/buscar/`,
   `${FRONTEND}/sistema/`,
   `${FRONTEND}/vista-previa/`,
-  // Las dos rutas del proxy para las direcciones desconocidas.
+  // La ruta del proxy para las direcciones desconocidas.
   `${FRONTEND}/slug-conocido/`,
-  `${FRONTEND}/no-existe/`,
 ]
 
 const publicFiles = files(FRONTEND).filter(

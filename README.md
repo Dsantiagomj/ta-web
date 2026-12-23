@@ -69,7 +69,7 @@ Both need no auth and are never cached.
 
 Dev is public but never indexed. With `APP_ENV=dev`, or on Railway's `dev` environment (`RAILWAY_ENVIRONMENT_NAME=dev`), `src/proxy.ts` adds `X-Robots-Tag: noindex, nofollow` to every response (pages, `/admin`, the API and static files) and `robots.txt` disallows everything, so search engines never list dev as a copy of production. There is no basic auth. The panel is protected by its own Payload login, which locks an account for 10 minutes after 5 failed attempts (`src/collections/Users.ts`).
 
-Outside dev the proxy does nothing and `robots.txt` allows indexing, except `/admin`. To try dev mode locally:
+Outside dev the proxy never adds `noindex`, and `robots.txt` allows crawling, except `/admin`. To try dev mode locally:
 
 ```sh
 APP_ENV=dev pnpm dev

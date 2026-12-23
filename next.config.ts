@@ -46,6 +46,9 @@ const nextConfig: NextConfig = {
     root: path.resolve(dirname),
   },
   experimental: {
+    // La 404 de lo que no es de ninguna ruta (src/app/global-not-found.tsx). Sin ella, con dos
+    // layouts raíz (el sitio y el panel), Next enseña la suya, en inglés.
+    globalNotFound: true,
     // El panel guarda cada documento con una Server Action; una checklist larga (200 pasos)
     // pasa del límite de 1 MB de Next y el guardado falla. /admin va tras Cloudflare Access.
     serverActions: { bodySizeLimit: '10mb' },
