@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 import { and, eq } from '@payloadcms/db-postgres/drizzle'
+import { hashPassword } from 'better-auth/crypto'
 import { testUtils } from 'better-auth/plugins'
 import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -23,6 +24,7 @@ import { deleteAccountData } from '@/lib/members/account-data'
 import { createMemberAuth } from '@/lib/members/auth'
 import { blockMember } from '@/lib/members/device-report'
 import {
+  memberAccount,
   memberCommentBlock,
   memberMute,
   memberPost,
@@ -33,6 +35,7 @@ import { trimFreeSessions } from '@/lib/members/session-limit'
 import type { Drizzle } from '@/lib/members/viewer'
 
 import { boardFixtures, type Person } from './fixtures/board'
+import { fakeNetwork } from './fixtures/member-auth-harness'
 import { startPayload } from './payload'
 
 // Los avisos en vivo con sesiones y escrituras de verdad: a quién le llega cada cosa del tablero, a
@@ -400,6 +403,47 @@ describe('se corta', () => {
     expect(out.seen.ended).toBe(true)
     expect(out.seen.text).toContain('event: fin')
     expect(stays.seen.ended).toBe(false)
+  })
+
+  it('al cambiar la contraseña, y quien la cambió vuelve a entrar con su sesión nueva', async () => {
+    const kiwi = await board.person('Kiwi', { premium: true })
+    // La contraseña nueva se busca entre las filtradas: sin salir a la red.
+    const network = fakeNetwork()
+    const [old, fresh] = ['la-de-antes-1234', 'la-de-ahora-1234']
+    await db()
+      .insert(memberAccount)
+      .values({
+        id: randomUUID(),
+        userId: kiwi.id,
+        providerId: 'credential',
+        accountId: kiwi.id,
+        password: await hashPassword(old),
+      })
+    const [here, there] = [await newSession(kiwi), await newSession(kiwi)]
+    const tabs = [await tab(here), await tab(there)]
+    const headers = new Headers(here)
+    headers.set('origin', ORIGIN)
+    headers.set('content-type', 'application/json')
+    const response = await auth.handler(
+      new Request(`${ORIGIN}/api/auth/change-password`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          currentPassword: old,
+          newPassword: fresh,
+          revokeOtherSessions: true,
+        }),
+      }),
+    )
+    network.restore()
+    expect(response.status).toBe(200)
+    await settled()
+    for (const { seen } of tabs) {
+      expect(seen.ended).toBe(true)
+      expect(seen.text).toContain('event: fin\ndata: "sesion"')
+    }
+    const cookie = response.headers.getSetCookie().map((one) => one.split(';')[0])
+    await tab(new Headers({ cookie: cookie.join('; ') }))
   })
 
   it('al cerrar los demás dispositivos', async () => {
