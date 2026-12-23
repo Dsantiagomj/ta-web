@@ -125,6 +125,56 @@ describe('«Progreso de» en la cabecera', () => {
     expect($('.ck-who__pop')!.hidden).toBe(true)
   })
 
+  it('con cinco o más, la lista lleva buscador y los últimos usados arriba', () => {
+    const more = ['Ana', 'Zoe', 'Brumario'].map((name) => ({ ...kiwi, id: name, name }))
+    characters('lin', [lin, kiwi, ...more.slice(0, 2)])
+    stop = startSouls(view.island)
+    const search = () => $<HTMLInputElement>('.ck-who__pop input[type="search"]')!
+    const field = () => $('.ck-who__pop .who-find')!
+    $<HTMLButtonElement>('.ck-chip')!.click()
+    expect(field().hidden).toBe(true)
+    $<HTMLButtonElement>('.ck-chip')!.click()
+
+    localStorage.setItem('ta-web:recent-characters', '["lin","Zoe"]')
+    characters('lin', [lin, kiwi, ...more])
+    window.dispatchEvent(new StorageEvent('storage', { key: CHARACTER_KEY }))
+    $<HTMLButtonElement>('.ck-chip')!.click()
+    expect(field().hidden).toBe(false)
+    const order = () =>
+      [...document.querySelectorAll('.ck-who-opt__x b')].map((name) => name.textContent)
+    expect([...document.querySelectorAll('.who-group')].map((h) => h.textContent)).toEqual([
+      'Recientes',
+      'Los demás',
+    ])
+    expect(order()).toEqual(['Lin', 'Zoe', 'Ana', 'Brumario', 'Kiwi'])
+
+    const type = (value: string) => {
+      search().value = value
+      search().dispatchEvent(new Event('input', { bubbles: true }))
+    }
+    const key = (name: string) =>
+      search().dispatchEvent(
+        new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }),
+      )
+    type('bru')
+    expect(order()).toEqual(['Brumario'])
+    key('ArrowDown')
+    expect(document.activeElement).toBe($('.ck-who-opt'))
+    type('nadie')
+    expect($('.ck-who__list [role="status"]')!.textContent).toBe(
+      'Ningún personaje coincide con «nadie».',
+    )
+    // Escape borra lo escrito; otra vez, cierra.
+    key('Escape')
+    expect(search().value).toBe('')
+    expect(order()).toHaveLength(5)
+    expect($('.ck-who__pop')!.hidden).toBe(false)
+    type('bru')
+    key('Escape')
+    key('Escape')
+    expect($('.ck-who__pop')!.hidden).toBe(true)
+  })
+
   it('el cambio hecho (aquí o en otra pestaña) llega como storage y repinta', () => {
     characters('lin', [lin, kiwi])
     stop = startSouls(view.island)

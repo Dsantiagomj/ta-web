@@ -1,0 +1,78 @@
+// Cómo se ordena la lista de personajes (DESIGN.md, Character switcher). La pintan el menú de la
+// cuenta (`CharacterPicker`) y «Progreso de» en las checklists y el planificador
+// (`character-ui.ts`), y las dos tienen que decir lo mismo. Premium no tiene tope de personajes
+// (S23): desde el quinto la lista lleva buscador y sube los últimos usados.
+import { fold } from '@/lib/text/fold'
+
+import type { Character, Characters } from './character'
+
+/** Los ids de los últimos personajes usados en este navegador; cerrar sesión los borra. */
+export const RECENT_CHARACTERS_KEY = 'ta-web:recent-characters'
+
+/** Con cuántos personajes la lista lleva buscador y grupos. */
+const SEARCH_FROM = 5
+/** Cuántos caben en «Recientes», contando el activo. */
+const RECENT_MAX = 3
+
+export interface CharacterGroup {
+  /** «Recientes» o «Los demás»; `null` si la lista va sin grupos. */
+  title: 'recent' | 'rest' | null
+  list: Character[]
+}
+
+/** Si la lista es larga: con buscador, y con tope de altura. */
+export const hasSearch = (characters: Characters): boolean => characters.list.length >= SEARCH_FROM
+
+export function readRecent(storage: Pick<Storage, 'getItem'>): string[] {
+  try {
+    const raw: unknown = JSON.parse(storage.getItem(RECENT_CHARACTERS_KEY) ?? '[]')
+    return Array.isArray(raw) ? raw.filter((id): id is string => typeof id === 'string') : []
+  } catch {
+    // Sin localStorage, o con algo roto, la lista sale sin «Recientes».
+    return []
+  }
+}
+
+/** Apunta un cambio de personaje: el nuevo y el que se deja quedan los primeros. */
+export function noteRecent(
+  storage: Pick<Storage, 'getItem' | 'setItem'>,
+  id: string,
+  left: string,
+): void {
+  const ids = [...new Set([id, left, ...readRecent(storage)])].slice(0, RECENT_MAX)
+  try {
+    storage.setItem(RECENT_CHARACTERS_KEY, JSON.stringify(ids))
+  } catch {
+    // Sin espacio o sin permiso solo se pierde el orden de la lista: el cambio sigue adelante.
+  }
+}
+
+const byName = (a: Character, b: Character) => a.name.localeCompare(b.name, 'es')
+
+/**
+ * La lista tal como se pinta. Hasta cuatro, en el orden de la cuenta. Desde el quinto, el activo
+ * y los últimos usados arriba y los demás por nombre; con algo escrito, solo los que coinciden
+ * en nombre o servidor (sin ninguno, vacía).
+ */
+export function characterGroups(
+  { active, list }: Characters,
+  recent: string[],
+  query = '',
+): CharacterGroup[] {
+  if (list.length < SEARCH_FROM) return [{ title: null, list }]
+  const text = fold(query.trim())
+  if (text) {
+    const found = list.filter((c) => fold(`${c.name} ${c.server ?? ''}`).includes(text))
+    return found.length > 0 ? [{ title: null, list: found.sort(byName) }] : []
+  }
+  const top = [...new Set([active, ...recent])]
+    .map((id) => list.find((c) => c.id === id))
+    .filter((c): c is Character => c !== undefined)
+    .slice(0, RECENT_MAX)
+  const rest = list.filter((c) => !top.includes(c)).sort(byName)
+  if (top.length < 2) return [{ title: null, list: [...top, ...rest] }]
+  return [
+    { title: 'recent', list: top },
+    { title: 'rest', list: rest },
+  ]
+}

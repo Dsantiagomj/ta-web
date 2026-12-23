@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
+import { RECENT_CHARACTERS_KEY } from '@/lib/checklists/progress/character-list'
 import { PROGRESS_KEY } from '@/lib/checklists/progress/store'
 import { GUEST_KEY } from '@/lib/progress-sync/guest'
 import {
@@ -43,6 +44,7 @@ function seeded() {
   storage.setItem(LOCK_KEY, '{}')
   // Los personajes de la cuenta (PREM-1): con la sesión, se van.
   storage.setItem(CHARACTER_KEY, '{"v":1,"active":"p","list":[]}')
+  storage.setItem(RECENT_CHARACTERS_KEY, '["p"]')
   storage.setItem('ta-web:tema', 'oscuro')
   return storage
 }

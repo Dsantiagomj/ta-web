@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 
 import { Emblem } from '@/components/brand/Emblem'
 import { ModeToggle } from '@/components/mode-toggle/ModeToggle'
@@ -25,6 +26,7 @@ import type { Me, MeProfile } from '@/lib/site/me'
 import { type Mode, resolveMode } from '@/lib/theme/theme'
 
 import { accountStrings as s } from './account-strings'
+import { ActiveCharacterRow, CharacterPicker } from './CharacterPicker'
 import { characterStrings as cs } from './character-strings'
 import { ResumeCard } from './ResumeCard'
 import { StaticImg } from './StaticImg'
@@ -40,7 +42,9 @@ import { StaticImg } from './StaticImg'
 // premium-bloqueos) el avatar de la cabecera lleva un aro y el menú una fila con el plan.
 // Con varios personajes (PREM-1, prototipo selector-personaje), «Personaje activo» elige de quién
 // es el progreso de este navegador, y este botón hace el cambio también cuando lo pide una
-// checklist (PICK_CHARACTER_EVENT). Sin imagen subida, el avatar es la cabeza del activo.
+// checklist (PICK_CHARACTER_EVENT). Sin imagen subida, el avatar es la cabeza del activo. El menú
+// enseña solo el activo; la lista (`CharacterPicker`) entra en el mismo panel al pulsar «Cambiar»,
+// así que mide lo mismo con dos personajes que con cien (2026-12-22).
 
 type SignedIn = Extract<Me, { signedIn: true }>
 /** El miembro, tal como lo manda /api/me: lo que este botón necesita, y el resto si viene. */
@@ -77,106 +81,6 @@ function safeLocalStorage(): Pick<Storage, 'getItem'> {
   } catch {
     return { getItem: () => null }
   }
-}
-
-const LOCK_PATH = (
-  <>
-    <rect x="5" y="10.5" width="14" height="9.5" rx="2.5" />
-    <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
-  </>
-)
-
-/**
- * «Personaje activo»: un grupo de radios, el activo con su marca. Un personaje de solo ver lleva
- * el candado con su aviso al pasar o enfocar, y se puede elegir igual (para verlo).
- */
-function CharacterList({
-  characters,
-  busy,
-  onPick,
-}: {
-  characters: Characters
-  busy: boolean
-  onPick: (id: string) => void
-}) {
-  const titleId = useId()
-  const list = useRef<HTMLDivElement>(null)
-
-  function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
-    const all = [...(list.current?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])]
-    const at = all.indexOf(document.activeElement as HTMLElement)
-    if (at < 0) return
-    event.preventDefault()
-    const next =
-      event.key === 'Home'
-        ? 0
-        : event.key === 'End'
-          ? all.length - 1
-          : (at + (event.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length
-    all[next]?.focus()
-  }
-
-  return (
-    <div className="acct-chars">
-      <p className="acct-chars__h" id={titleId}>
-        {cs.title}
-      </p>
-      <div
-        ref={list}
-        className="acct-chars__list"
-        role="radiogroup"
-        aria-labelledby={titleId}
-        aria-busy={busy}
-        onKeyDown={onKeyDown}
-      >
-        {characters.list.map((c) => {
-          const on = c.id === characters.active
-          const tip = `${titleId}-${c.id}`
-          return (
-            <button
-              key={c.id}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              aria-describedby={c.readOnly ? tip : undefined}
-              tabIndex={on ? 0 : -1}
-              className="acct-char"
-              onClick={() => onPick(c.id)}
-            >
-              <span className="acct-char__face">
-                {c.head ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.head} alt="" width={64} height={64} />
-                ) : (
-                  c.name.slice(0, 1).toUpperCase()
-                )}
-              </span>
-              <span className="acct-char__x">
-                <b title={c.name}>{c.name}</b>
-                {c.server && <small>{c.server}</small>}
-              </span>
-              {c.readOnly && (
-                <span className="acct-char__lock">
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    {LOCK_PATH}
-                  </svg>
-                  <span className="acct-char__tip" role="tooltip" id={tip}>
-                    {cs.locked}
-                  </span>
-                </span>
-              )}
-              <span className="acct-char__tick" aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false">
-                  <path d="m5 12.5 4.5 4.5L19 7.5" />
-                </svg>
-              </span>
-            </button>
-          )
-        })}
-      </div>
-    </div>
-  )
 }
 
 const modeNow = (): Mode => resolveMode(document.documentElement.getAttribute('data-mode'))
@@ -240,6 +144,8 @@ export function AccountButton({ member }: { member: Member }) {
   )
   const [notice, setNotice] = useState<string | null>(null)
   const [switching, setSwitching] = useState(false)
+  // Dentro del menú abierto, la lista de personajes en lugar del menú.
+  const [picking, setPicking] = useState(false)
   // «Guardar» en la cabecera de la guía (PREM-14): su trozo baja solo si la página tiene el hueco.
   // Se busca otra vez en cada ruta (`pathname`): con `next/link` la cabecera no se vuelve a montar.
   const [save, setSave] = useState<{ path: string; node: ReactNode } | null>(null)
@@ -252,6 +158,7 @@ export function AccountButton({ member }: { member: Member }) {
   const [resume, setResume] = useState<{ entry: ResumeEntry; now: number } | null>(null)
   const box = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
+  const changeRow = useRef<HTMLButtonElement>(null)
   const menuId = useId()
   const pathname = usePathname()
 
@@ -375,7 +282,8 @@ export function AccountButton({ member }: { member: Member }) {
       if (!box.current?.contains(event.target as Node)) setOpen(false)
     }
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
+      // La lista de personajes ya usó este Escape para volver al menú.
+      if (event.key !== 'Escape' || event.defaultPrevented) return
       setOpen(false)
       button.current?.focus()
     }
@@ -404,6 +312,7 @@ export function AccountButton({ member }: { member: Member }) {
       const entry = readResume(safeLocalStorage(), active?.id ?? null)
       setResume(entry ? { entry, now: Date.now() } : null)
     }
+    setPicking(false)
     setOpen(!open)
   }
 
@@ -503,101 +412,122 @@ export function AccountButton({ member }: { member: Member }) {
         </svg>
       </button>
       {open && (
-        <div className="acct-menu" id={menuId} role="dialog" aria-label={s.label(member.name)}>
-          <div className="acct-menu__who">
-            <Avatar src={avatar} size="lg" />
-            <div>
-              <p className="acct-menu__name" title={member.name}>
-                {member.name}
-              </p>
-              <p className="acct-menu__char" title={who}>
-                {who}
-              </p>
+        <div
+          className="acct-menu"
+          data-picking={picking || undefined}
+          id={menuId}
+          role="dialog"
+          aria-label={s.label(member.name)}
+        >
+          <div className="acct-menu__main" inert={picking}>
+            <div className="acct-menu__who">
+              <Avatar src={avatar} size="lg" />
+              <div>
+                <p className="acct-menu__name" title={member.name}>
+                  {member.name}
+                </p>
+                {/* Con varios, el activo se lee en su fila. */}
+                {!many && (
+                  <p className="acct-menu__char" title={who}>
+                    {who}
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
-          {resume && isPremium(member) && <ResumeCard entry={resume.entry} now={resume.now} />}
-          {!character && (
-            // Un <a> normal, como «Mi cuenta»: /cuenta no lleva anuncios (src/lib/ads/ads.ts), y
-            // con `next/link` los scripts de anuncios de esta página seguirían allí.
-            // eslint-disable-next-line @next/next/no-html-link-for-pages
-            <a className="acct-first" href="/cuenta/bienvenida">
-              <StaticImg
-                className="acct-first__torre"
-                src="/img/inicio/torre-pregunta-172.webp"
-                width={56}
-                height={56}
-              />
-              <span className="acct-first__text">
-                <b>{s.createCharacter}</b>
-                <span>{s.createCharacterHint}</span>
-              </span>
-            </a>
-          )}
-          {many && characters && (
-            <>
-              <hr className="acct-menu__rule" />
-              <CharacterList
-                characters={characters}
-                busy={switching}
-                onPick={(id) => void pick(id)}
-              />
-            </>
-          )}
-          <hr className="acct-menu__rule" />
-          {/* Navegación completa, como «Mi cuenta»: /cuenta no lleva anuncios. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a
-            className={
-              isPremium(member)
-                ? 'acct-menu__row acct-menu__row--plan acct-menu__row--prem'
-                : 'acct-menu__row acct-menu__row--plan'
-            }
-            href="/cuenta/suscripcion"
-            // Sin esto el lector de pantalla junta las dos frases: «Cuenta gratisVer Premium».
-            aria-label={isPremium(member) ? undefined : s.plan.freeLabel}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9L12 3.5z" />
-            </svg>
-            {isPremium(member) ? s.plan.premium : s.plan.free}
-            {!isPremium(member) && <span className="acct-menu__more">{s.plan.offer}</span>}
-          </a>
-          <ModeRow />
-          {/* Navegación completa, como «Mi cuenta». */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a className="acct-menu__row" href="/guardadas">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M7 3.5h10a1 1 0 0 1 1 1v16l-6-4-6 4v-16a1 1 0 0 1 1-1z" />
-            </svg>
-            {offlineStrings.menuRow}
-            {updated && (
-              <span
-                className="acct-menu__dot"
-                role="img"
-                aria-label={offlineStrings.updatedLabel}
+            {many && active && (
+              <ActiveCharacterRow
+                ref={changeRow}
+                character={active}
+                onClick={() => setPicking(true)}
               />
             )}
-          </a>
-          {/* Navegación completa a propósito: ver «Crea tu personaje». */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a className="acct-menu__row" href="/cuenta">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <circle cx="12" cy="8.5" r="4" />
-              <path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" />
-            </svg>
-            {s.myAccount}
-          </a>
-          <button type="button" className="acct-menu__row" onClick={signOut}>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M14 4.5h3.5A2.5 2.5 0 0 1 20 7v10a2.5 2.5 0 0 1-2.5 2.5H14" />
-              <path d="M10 8l-4 4 4 4M6 12h9.5" />
-            </svg>
-            {s.signOut}
-          </button>
-          {signOutFailed && (
-            <p role="status" className="acct-menu__char">
-              {s.signOutFailed}
-            </p>
+            {resume && isPremium(member) && <ResumeCard entry={resume.entry} now={resume.now} />}
+            {!character && (
+              // Un <a> normal, como «Mi cuenta»: /cuenta no lleva anuncios (src/lib/ads/ads.ts), y
+              // con `next/link` los scripts de anuncios de esta página seguirían allí.
+              // eslint-disable-next-line @next/next/no-html-link-for-pages
+              <a className="acct-first" href="/cuenta/bienvenida">
+                <StaticImg
+                  className="acct-first__torre"
+                  src="/img/inicio/torre-pregunta-172.webp"
+                  width={56}
+                  height={56}
+                />
+                <span className="acct-first__text">
+                  <b>{s.createCharacter}</b>
+                  <span>{s.createCharacterHint}</span>
+                </span>
+              </a>
+            )}
+            <hr className="acct-menu__rule" />
+            {/* Navegación completa, como «Mi cuenta»: /cuenta no lleva anuncios. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a
+              className={
+                isPremium(member)
+                  ? 'acct-menu__row acct-menu__row--plan acct-menu__row--prem'
+                  : 'acct-menu__row acct-menu__row--plan'
+              }
+              href="/cuenta/suscripcion"
+              // Sin esto el lector de pantalla junta las dos frases: «Cuenta gratisVer Premium».
+              aria-label={isPremium(member) ? undefined : s.plan.freeLabel}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9L12 3.5z" />
+              </svg>
+              {isPremium(member) ? s.plan.premium : s.plan.free}
+              {!isPremium(member) && <span className="acct-menu__more">{s.plan.offer}</span>}
+            </a>
+            <ModeRow />
+            {/* Navegación completa, como «Mi cuenta». */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a className="acct-menu__row" href="/guardadas">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M7 3.5h10a1 1 0 0 1 1 1v16l-6-4-6 4v-16a1 1 0 0 1 1-1z" />
+              </svg>
+              {offlineStrings.menuRow}
+              {updated && (
+                <span
+                  className="acct-menu__dot"
+                  role="img"
+                  aria-label={offlineStrings.updatedLabel}
+                />
+              )}
+            </a>
+            {/* Navegación completa a propósito: ver «Crea tu personaje». */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a className="acct-menu__row" href="/cuenta">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="8.5" r="4" />
+                <path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" />
+              </svg>
+              {s.myAccount}
+            </a>
+            <button type="button" className="acct-menu__row" onClick={signOut}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M14 4.5h3.5A2.5 2.5 0 0 1 20 7v10a2.5 2.5 0 0 1-2.5 2.5H14" />
+                <path d="M10 8l-4 4 4 4M6 12h9.5" />
+              </svg>
+              {s.signOut}
+            </button>
+            {signOutFailed && (
+              <p role="status" className="acct-menu__char">
+                {s.signOutFailed}
+              </p>
+            )}
+          </div>
+          {many && characters && (
+            <CharacterPicker
+              characters={characters}
+              open={picking}
+              busy={switching}
+              onPick={(id) => void pick(id)}
+              onBack={() => {
+                // Ya mismo: hasta que se pinta, el menú sigue inerte y no recibe el foco.
+                flushSync(() => setPicking(false))
+                changeRow.current?.focus()
+              }}
+            />
           )}
         </div>
       )}

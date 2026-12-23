@@ -9,6 +9,7 @@ import {
   writeCharacters,
   type Characters,
 } from '@/lib/checklists/progress/character'
+import { noteRecent } from '@/lib/checklists/progress/character-list'
 import { PROGRESS_KEY, readProgress, writeProgress } from '@/lib/checklists/progress/store'
 
 import { fromEntries } from './entries'
@@ -99,6 +100,8 @@ export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promis
     ...(importTarget && { importTarget }),
   })
   clearQueue(storage)
+  // Antes de avisar a las islas: la lista que repintan ya los lleva arriba.
+  noteRecent(storage, id, characters.active)
   const next: Characters = { ...characters, active: id }
   writeCharacters(storage, next)
   // Las islas de esta pestaña se repintan con esto; las de las demás, con el `storage` de verdad.

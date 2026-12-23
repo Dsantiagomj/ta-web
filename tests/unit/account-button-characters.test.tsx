@@ -17,6 +17,9 @@ const startProgressSync = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync }))
 const switchCharacter = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/progress-sync/switch', () => ({ switchCharacter }))
+// Con Premium el botón arranca las guías sin conexión, que aquí no se miran: sin esto su módulo
+// puede seguir cargando cuando la prueba ya terminó.
+vi.mock('@/lib/offline/start', () => ({ startOffline: vi.fn() }))
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const lin: Character = {
@@ -58,8 +61,26 @@ async function mount() {
 
 const trigger = () => host.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!
 const open = () => act(async () => trigger().click())
-const radios = () => [...host.querySelectorAll<HTMLButtonElement>('.acct-char')]
+const radios = () => [...host.querySelectorAll<HTMLButtonElement>('.acct-pick .acct-char')]
 const toast = () => host.querySelector('.acct-toast')
+const now = () => host.querySelector<HTMLButtonElement>('.acct-now')!
+const pane = () => host.querySelector<HTMLElement>('.acct-pick')!
+const main = () => host.querySelector<HTMLElement>('.acct-menu__main')!
+const search = () => pane().querySelector<HTMLInputElement>('input[type="search"]')
+const key = (target: Element, name: string) =>
+  act(
+    async () =>
+      void target.dispatchEvent(
+        new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }),
+      ),
+  )
+const type = (value: string) =>
+  act(async () => {
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
+    set.call(search(), value)
+    search()!.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+const more = ['Ana', 'Zoe', 'Brumario'].map((name) => ({ ...kiwi, id: name.toLowerCase(), name }))
 
 beforeEach(() => {
   document.body.innerHTML = ''
@@ -78,7 +99,8 @@ describe('«Personaje activo» en el menú de la cuenta', () => {
     characters('lin', [lin])
     await mount()
     await open()
-    expect(host.querySelector('.acct-chars')).toBeNull()
+    expect(host.querySelector('.acct-now')).toBeNull()
+    expect(host.querySelector('.acct-pick')).toBeNull()
   })
 
   it('con dos, la lista marca el activo, y el avatar es su cara si no subiste imagen', async () => {
@@ -86,7 +108,7 @@ describe('«Personaje activo» en el menú de la cuenta', () => {
     await mount()
     expect(trigger().querySelector('img')?.getAttribute('src')).toBe('/l.webp')
     await open()
-    expect(host.querySelector('.acct-chars__h')?.textContent).toBe('Personaje activo')
+    expect(host.querySelector('.acct-pick__t')?.textContent).toBe('Personaje activo')
     expect(host.querySelector('[role="radiogroup"]')).not.toBeNull()
     expect(radios().map((r) => [r.textContent, r.getAttribute('aria-checked')])).toEqual([
       ['LinTal Kasha', 'true'],
@@ -167,5 +189,95 @@ describe('«Personaje activo» en el menú de la cuenta', () => {
     })
     await open()
     expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'true'])
+  })
+
+  it('el menú enseña solo el activo, y «Cambiar» abre la lista en el mismo panel', async () => {
+    characters('lin', [lin, kiwi])
+    await mount()
+    await open()
+    expect(now().textContent).toBe('Personaje activo: LinTal KashaCambiar')
+    // El activo ya se lee en su fila: no se repite bajo el nombre de la cuenta.
+    expect(host.querySelector('.acct-menu__who .acct-menu__char')).toBeNull()
+    expect(pane().inert).toBe(true)
+
+    await act(async () => now().click())
+    expect(pane().inert).toBe(false)
+    expect(main().inert).toBe(true)
+    expect(document.activeElement).toBe(radios()[0])
+    expect(pane().querySelector('a')?.getAttribute('href')).toBe('/cuenta/personaje')
+
+    await act(async () => pane().querySelector<HTMLButtonElement>('.acct-pick__back')!.click())
+    expect(pane().inert).toBe(true)
+    expect(document.activeElement).toBe(now())
+  })
+
+  it('Escape vuelve de la lista al menú, y otra vez lo cierra', async () => {
+    characters('lin', [lin, kiwi])
+    await mount()
+    await open()
+    await act(async () => now().click())
+    await key(document.activeElement!, 'Escape')
+    expect(host.querySelector('.acct-menu')).not.toBeNull()
+    expect(document.activeElement).toBe(now())
+    await key(document.activeElement!, 'Escape')
+    expect(host.querySelector('.acct-menu')).toBeNull()
+  })
+
+  it('al volver a abrir el menú, empieza por el menú y no por la lista', async () => {
+    characters('lin', [lin, kiwi])
+    await mount()
+    await open()
+    await act(async () => now().click())
+    await act(async () => trigger().click())
+    await open()
+    expect(pane().inert).toBe(true)
+  })
+
+  it('con cuatro personajes no hay buscador', async () => {
+    characters('lin', [lin, kiwi, ...more.slice(0, 2)])
+    await mount()
+    await open()
+    expect(search()).toBeNull()
+    expect(pane().querySelector('.who-group')).toBeNull()
+  })
+
+  it('con el quinto hay buscador y los últimos usados van arriba', async () => {
+    characters('lin', [lin, kiwi, ...more])
+    localStorage.setItem('ta-web:recent-characters', '["lin","zoe"]')
+    await mount()
+    await open()
+    expect([...pane().querySelectorAll('.who-group')].map((h) => h.textContent)).toEqual([
+      'Recientes',
+      'Los demás',
+    ])
+    const order = () => radios().map((r) => r.querySelector('b')!.textContent)
+    expect(order()).toEqual(['Lin', 'Zoe', 'Ana', 'Brumario', 'Kiwi'])
+
+    await act(async () => now().click())
+    await type('bru')
+    expect(order()).toEqual(['Brumario'])
+    // El activo no está entre los resultados: el tabulador llega al primero.
+    expect(radios()[0]!.tabIndex).toBe(0)
+    await key(search()!, 'ArrowDown')
+    expect(document.activeElement).toBe(radios()[0])
+
+    await type('nadie')
+    expect(radios()).toEqual([])
+    expect(pane().querySelector('[role="status"]')?.textContent).toBe(
+      'Ningún personaje coincide con «nadie».',
+    )
+    // Escape borra primero lo escrito.
+    await key(search()!, 'Escape')
+    expect(search()!.value).toBe('')
+    expect(pane().inert).toBe(false)
+    expect(order()).toHaveLength(5)
+  })
+
+  it('un personaje activo de solo ver lleva el candado también en su fila', async () => {
+    characters('kiwi', [lin, { ...kiwi, readOnly: true }])
+    await mount()
+    await open()
+    expect(now().getAttribute('aria-describedby')).toBeTruthy()
+    expect(now().querySelector('[role="tooltip"]')?.textContent).toContain('Sin Premium')
   })
 })

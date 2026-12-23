@@ -57,3 +57,63 @@ test('con Premium se cambia de personaje desde la checklist y cada uno guarda lo
   await expect(firstQuest(page)).toHaveAttribute('aria-pressed', 'true')
   await context.close()
 })
+
+test('con muchos personajes el menú no crece: se busca, se elige y el usado queda arriba', async ({
+  playwright,
+  browser,
+}) => {
+  test.setTimeout(90_000)
+  const { context, page, email, cookie } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  const owner = await newClient(playwright, { cookie })
+  const create = async (name: string) => {
+    const created = await owner.post('/api/personajes', {
+      data: { name, server: 'Draconiros', gender: 'm', breedId: 9 },
+    })
+    expect(created.status()).toBe(201)
+  }
+  const menu = page.locator('.acct-menu')
+  const height = async () => {
+    await page.goto(url)
+    await expect(chip(page)).toHaveText('Lin')
+    await page.locator('.acct-btn').click()
+    await expect(menu.locator('.acct-now')).toBeVisible()
+    return menu.evaluate((el) => (el as HTMLElement).offsetHeight)
+  }
+
+  await create('Kiwi')
+  const few = await height()
+  for (const name of ['Ana', 'Zoe', 'Brumario', 'Mirto', 'Tolvan', 'Nerea', 'Selene']) {
+    await create(name)
+  }
+  await owner.dispose()
+  expect(await height()).toBe(few)
+
+  // Con el teclado: «Cambiar», el foco entra en la lista, y Escape vuelve a la fila.
+  const change = menu.locator('.acct-now')
+  await change.press('Enter')
+  await expect(menu.getByRole('radio', { name: /Lin/ })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(change).toBeFocused()
+
+  await change.click()
+  // Caben varias filas aunque el menú sea bajo (aquí no hay «Seguir donde ibas»).
+  const rows = menu.locator('.acct-pick__list')
+  await expect.poll(() => rows.evaluate((el) => el.clientHeight)).toBeGreaterThan(260)
+  await menu.getByRole('searchbox').fill('selene')
+  await expect(menu.getByRole('radio')).toHaveCount(1)
+  await menu.getByRole('radio', { name: /Selene/ }).click()
+  await expect(chip(page)).toHaveText('Selene')
+
+  // El selector de la checklist lleva la misma lista, también con tope de altura.
+  await chip(page).click()
+  const pop = page.locator('.ck-who__pop')
+  await expect(pop.locator('.who-group')).toHaveText(['Recientes', 'Los demás'])
+  await expect(pop.getByRole('radio').nth(0)).toContainText('Selene')
+  await expect(pop.getByRole('radio').nth(1)).toContainText('Lin')
+  const list = await pop
+    .locator('.ck-who__list')
+    .evaluate((el) => [el.clientHeight, el.scrollHeight] as const)
+  expect(list[0]).toBeLessThan(list[1])
+  await context.close()
+})

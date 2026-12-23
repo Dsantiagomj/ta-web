@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
+import { readRecent } from '@/lib/checklists/progress/character-list'
 import {
   PROGRESS_KEY,
   emptyProgress,
@@ -105,6 +106,8 @@ describe('cambiar de personaje', () => {
     expect(readState(window.localStorage)).toMatchObject({ profile: 'kiwi' })
     expect(readQueue(window.localStorage)).toEqual([])
     expect(readCharacters(window.localStorage)?.active).toBe('kiwi')
+    // Los dos quedan entre los últimos usados, para tenerlos arriba en la lista.
+    expect(readRecent(window.localStorage)).toEqual(['kiwi', 'lin'])
     const keys = heard.mock.calls.map(([e]) => (e as StorageEvent).key)
     // La checklist repinta las marcas y su cabecera («Progreso de Kiwi») en esta pestaña.
     expect(keys).toContain(PROGRESS_KEY)

@@ -5,6 +5,7 @@
 // con su respuesta, hace la petición de salir y vuelve a cargar la página: enviar, borrar, salir,
 // recargar, en ese orden. Un envío que falla no borra nada.
 import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
+import { RECENT_CHARACTERS_KEY } from '@/lib/checklists/progress/character-list'
 import { PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
 
 import { toEntries } from './entries'
@@ -36,8 +37,8 @@ export interface SignOutDeps {
   fetch?: FetchLike
 }
 
-/** Lo que se borra: el progreso, su cola, su estado, el préstamo de envío y los personajes. */
-const CLEARED = [PROGRESS_KEY, QUEUE_KEY, STATE_KEY, LOCK_KEY, CHARACTER_KEY]
+/** Lo que se borra: el progreso, su cola, su estado, el préstamo de envío y los personajes con los últimos usados. */
+const CLEARED = [PROGRESS_KEY, QUEUE_KEY, STATE_KEY, LOCK_KEY, CHARACTER_KEY, RECENT_CHARACTERS_KEY]
 
 /**
  * `true` si se puede cerrar sesión. Con la cola vacía tras enviar, borra el progreso del
