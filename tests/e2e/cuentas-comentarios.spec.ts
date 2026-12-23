@@ -192,7 +192,7 @@ test.describe('comentarios en la guía', () => {
   }) => {
     // La copia de la CDN: el hilo vacío, de antes de publicar.
     const stale = { comments: [], next: null, viewer: { signedIn: false } }
-    const asked = { member: 0, visitor: 0, visitorPrivate: 0 }
+    const asked = { member: 0, memberMe: 0, visitor: 0, visitorPrivate: 0, visitorMe: 0 }
     const { context, page } = await signedInBrowser(playwright, browser)
     await page.route(/\/api\/comentarios\?guide=/, (route) => {
       asked.member++
@@ -204,6 +204,10 @@ test.describe('comentarios en la guía', () => {
     })
     visitor.on('request', (r) => {
       if (r.url().includes('/api/comentarios/miembro')) asked.visitorPrivate++
+      if (r.url().endsWith('/api/me')) asked.visitorMe++
+    })
+    page.on('request', (r) => {
+      if (r.url().endsWith('/api/me')) asked.memberMe++
     })
 
     await open(page)
@@ -211,13 +215,21 @@ test.describe('comentarios en la guía', () => {
     await section(page).getByLabel('Tu comentario').fill(text)
     await section(page).getByRole('button', { name: 'Publicar' }).click()
     await expect(entryOf(page, text)).toBeVisible()
+    asked.memberMe = 0
     await open(page)
     await expect(entryOf(page, text)).toContainText('(tú)')
 
     await open(visitor)
     await expect(section(visitor).getByText('Entra para comentar.')).toBeVisible()
     await expect(entryOf(visitor, text)).toHaveCount(0)
-    expect(asked).toEqual({ member: 0, visitor: 1, visitorPrivate: 0 })
+    // La sesión se pregunta una vez por página, y ninguna si nadie entró (SA-12, SA-38).
+    expect(asked).toEqual({
+      member: 0,
+      memberMe: 1,
+      visitor: 1,
+      visitorPrivate: 0,
+      visitorMe: 0,
+    })
     await context.close()
   })
 

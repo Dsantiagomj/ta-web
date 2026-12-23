@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest'
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it } from 'vitest'
 
 import { mayBeMember, requestThread, threadUrl } from '@/components/game/comments/thread'
+import type { Me } from '@/lib/site/me'
 
 // Qué respuesta pide la isla (SA-13): el hilo público, que guarda la CDN, o el del miembro.
 
@@ -54,23 +56,25 @@ describe('requestThread', () => {
 })
 
 describe('mayBeMember', () => {
-  const me =
-    (body: unknown, ok = true) =>
-    async () =>
-      ({ ok, json: async () => body }) as Response
-  const offline = async () => {
-    throw new Error('offline')
-  }
+  const EXPIRED = 'Expires=Thu, 01 Jan 1970 00:00:00 GMT'
+  afterEach(() => {
+    document.cookie = `ta-member=; Path=/; ${EXPIRED}`
+  })
 
-  it('lo que diga /api/me', async () => {
-    expect(await mayBeMember(me({ signedIn: true }))).toBe(true)
-    expect(await mayBeMember(me({ signedIn: false }))).toBe(false)
+  it('lo que diga la sesión de la página', async () => {
+    document.cookie = 'ta-member=1; Path=/'
+    expect(await mayBeMember(async () => ({ signedIn: true }) as Me)).toBe(true)
+    expect(await mayBeMember(async () => ({ signedIn: false }))).toBe(false)
+  })
+
+  it('sin nada que indique una sesión, no: se lee el público', async () => {
+    expect(await mayBeMember(async () => null)).toBe(false)
   })
 
   // Un fallo suelto no puede dejar a un miembro en el hilo público (404 en la beta) hasta que
   // recargue: se prueba con el suyo, que responde 401 a quien no ha entrado.
-  it('si /api/me falla, puede serlo', async () => {
-    expect(await mayBeMember(me(null, false))).toBe(true)
-    expect(await mayBeMember(offline)).toBe(true)
+  it('si /api/me falla con el indicio puesto, puede serlo', async () => {
+    document.cookie = 'ta-member=1; Path=/'
+    expect(await mayBeMember(async () => null)).toBe(true)
   })
 })

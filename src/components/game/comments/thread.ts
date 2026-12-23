@@ -2,6 +2,8 @@
 // (tests/unit/comments-thread.test.ts). Quien no ha entrado lee /api/comentarios, igual para
 // todos y guardado un minuto en la CDN; un miembro, /api/comentarios/miembro, que no se guarda:
 // ahí ve al momento lo que acaba de publicar, sus reportes y si puede escribir.
+import { type Me, getMe } from '@/lib/site/me'
+import { MAY_HAVE_SESSION } from '@/lib/site/session-hint'
 
 export function threadUrl(guideId: number, member: boolean, before?: string): string {
   const cursor = before ? `&before=${encodeURIComponent(before)}` : ''
@@ -24,15 +26,10 @@ export async function requestThread<R extends { status: number }>(
 }
 
 /**
- * Si quien mira puede haber entrado: no, solo cuando /api/me lo dice. Si falla, no se sabe y se
- * prueba con el hilo del miembro, que da 401 a quien no ha entrado (requestThread).
+ * Si quien mira puede haber entrado, con la sesión de la página (`getMe`: aquí no se pregunta otra
+ * vez). Sin nada que indique una sesión no se preguntó y se lee el público. Si se preguntó y falló,
+ * no se sabe y se prueba con el del miembro, que da 401 a quien no ha entrado (requestThread).
  */
-export async function mayBeMember(fetcher: typeof fetch = fetch): Promise<boolean> {
-  try {
-    const response = await fetcher('/api/me', { cache: 'no-store', credentials: 'same-origin' })
-    if (!response.ok) return true
-    return ((await response.json()) as { signedIn?: unknown } | null)?.signedIn !== false
-  } catch {
-    return true
-  }
+export async function mayBeMember(ask: () => Promise<Me | null> = getMe): Promise<boolean> {
+  return (await ask())?.signedIn ?? MAY_HAVE_SESSION.test(document.cookie)
 }
