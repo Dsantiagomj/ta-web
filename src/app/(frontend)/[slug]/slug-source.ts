@@ -1,6 +1,6 @@
 import { loadAchievementPage } from './achievement-data'
 import { loadChecklist, loadChecklistDetails } from './checklist-data'
-import { loadGuidePage } from './data'
+import { loadGuidePage } from '@/lib/guides/published'
 import { loadDofusGuide } from './dofus-data'
 import { loadSitePage } from './page-data'
 

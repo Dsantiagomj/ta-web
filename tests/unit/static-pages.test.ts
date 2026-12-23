@@ -45,12 +45,17 @@ const DYNAMIC = [
   `${FRONTEND}/slug-conocido/`,
 ]
 
-const publicFiles = files(FRONTEND).filter(
-  (path) => /\.tsx?$/.test(path) && !DYNAMIC.some((dynamic) => path.startsWith(dynamic)),
-)
+const publicFiles = [
+  ...files(FRONTEND).filter(
+    (path) => /\.tsx?$/.test(path) && !DYNAMIC.some((dynamic) => path.startsWith(dynamic)),
+  ),
+  // Lo que lee la página de cada documento: guías, logros, guías de Dofus, páginas y checklists.
+  ...files('src/lib').filter((path) => path.endsWith('/published.ts')),
+]
 
 describe('páginas públicas estáticas', () => {
   it('ningún archivo de las páginas públicas lee la petición', () => {
+    expect(publicFiles).toContain('src/lib/guides/published.ts')
     const offenders = publicFiles.filter((path) => {
       const source = read(path)
       return (

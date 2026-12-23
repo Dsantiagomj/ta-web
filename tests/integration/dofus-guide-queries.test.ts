@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { readGuide } from '@/app/(frontend)/[slug]/data'
+import { readGuide } from '@/lib/guides/published'
 import { metalogrosIndexView } from '@/lib/achievements/metalogros'
 import { achievementPageView } from '@/lib/achievements/page'
 import {
