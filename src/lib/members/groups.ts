@@ -13,6 +13,8 @@ import { and, asc, eq, inArray, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { breedById, breedImage, isGender } from './breeds'
 import { isPremium } from './entitlements'
+import { MemberGoneError } from './gone'
+import { holdMember } from './locks'
 import {
   memberEntitlement,
   memberGroup,
@@ -361,6 +363,8 @@ export async function joinGroup(
       if (await groupIdOfProfile(tx, input.profileId, group.checklistId)) {
         return { ok: false, error: 'already_in_group' } as const
       }
+      // Antes que el personaje, que la clave foránea de la fila miraría primero (locks.ts).
+      if (!(await holdMember(tx, input.memberId))) throw new MemberGoneError()
       await tx.insert(memberGroupMember).values({
         groupId,
         profileId: input.profileId,

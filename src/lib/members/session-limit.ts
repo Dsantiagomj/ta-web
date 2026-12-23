@@ -6,6 +6,7 @@ import { captureException } from '@sentry/nextjs'
 
 import { recordClosedSessions } from './closed-sessions'
 import { isPremium } from './entitlements'
+import { holdMember } from './locks'
 import { memberEntitlement, memberSession } from './schema'
 import type { Drizzle } from './viewer'
 
@@ -39,6 +40,8 @@ export async function trimFreeSessions(
   if (isPremium(rights, now)) return 0
 
   return db.transaction(async (tx) => {
+    // Antes que sus sesiones (locks.ts). Con la cuenta ya eliminada no queda ninguna.
+    if (!(await holdMember(tx, memberId))) return 0
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`member-sessions:${memberId}`}))`)
     const newest = tx
       .select({ id: memberSession.id })
