@@ -1,4 +1,4 @@
-import type { Block, CollectionConfig, Field } from 'payload'
+import type { Block, Field } from 'payload'
 
 import { CalloutBlock } from '../blocks/CalloutBlock'
 import { FightBlock } from '../blocks/FightBlock'
@@ -15,27 +15,22 @@ import { dofusGuideStrings } from '../lib/dofus-guides/strings'
 import { stateField } from './achievement-fields'
 import { refuseReferencedDelete } from './delete-guard'
 import {
-  lockedOnceSet,
   adminOrNotImported,
   clearOnDuplicate,
-  isPanelUser,
-  readPublishedOrAll,
-  importMarkerAccess,
   isPanelUserField,
+  lockedOnceSet,
 } from './editorial-access'
 import { originalUrlAdmin, validateOptionalUrl } from './Media'
 import { validateSlug } from './QuestGuides'
+import { importSnapshotField, publishedCollection } from './published-collection'
 import { dofusGuidesRevalidation } from './revalidate-guides'
-import { rejectSharedSlug } from './root-slug'
-import { applySlugMove, trackSlugMove } from './slug-redirects'
 import { rowLabel } from './row-label'
 import { SLUG_LABEL, slugAdmin } from './slug-field'
 import { foldTechnical } from './field-tabs'
 import { panelStrings } from '../lib/admin/strings'
 import { itemPickerComponents } from '../lib/admin/item-picker'
-import { pagePreview, withPublishStatus } from '../lib/admin/live-preview'
+import { pagePreview } from '../lib/admin/live-preview'
 import { blockImages } from '../lib/admin/block-thumbnails'
-import { contentDateField, trackContentDate } from './content-date'
 
 const s = dofusGuideStrings.admin
 
@@ -341,41 +336,23 @@ const originalUrlField: Field = {
 // Las guías de los Dofus de Torre: qué pide cada Dofus y qué logros y misiones lo dan. Son
 // de Torre, con borradores; las misiones de cada logro son las que él escribe, o las de su
 // página de logro.
-export const DofusGuides: CollectionConfig = {
+export const DofusGuides = publishedCollection({
   slug: 'dofus-guides',
   labels: { singular: 'Guía de Dofus', plural: 'Guías de Dofus' },
   admin: {
     useAsTitle: 'name',
-    group: panelStrings.groups.content,
-    hideAPIURL: true,
     defaultColumns: ['name', 'order', 'state', '_status', 'updatedAt'],
     listSearchableFields: ['name', 'slug', 'aliases'],
     // La página pública en el panel, borrador incluido, como las guías y los logros.
     ...pagePreview,
   },
-  access: {
-    read: readPublishedOrAll,
-    create: isPanelUser,
-    update: isPanelUser,
-    // Lo importado solo lo borra un administrador (docs/research/backlog.md, A-15).
-    delete: adminOrNotImported('importSnapshot'),
-  },
-  versions: { drafts: true, maxPerDoc: 50 },
+  // Lo importado solo lo borra un administrador (docs/research/backlog.md, A-15).
+  canDelete: adminOrNotImported('importSnapshot'),
   defaultSort: 'order',
-  hooks: {
-    beforeValidate: [rejectSharedSlug('dofus-guides')],
-    // Borradores incluidos: es barato y cubre despublicar.
-    beforeChange: [
-      trackSlugMove('dofus-guides'),
-      trackContentDate('dofus-guides'),
-      dofusGuidesRevalidation.beforeChange,
-    ],
-    afterChange: [dofusGuidesRevalidation.afterChange, applySlugMove('dofus-guides')],
-    // No se borra una guía de Dofus que enlaza una checklist (A-17).
-    beforeDelete: [refuseReferencedDelete('dofus-guides')],
-    afterDelete: [dofusGuidesRevalidation.afterDelete],
-  },
-  fields: withPublishStatus([
+  revalidation: dofusGuidesRevalidation,
+  // No se borra una guía de Dofus que enlaza una checklist (A-17).
+  beforeDelete: [refuseReferencedDelete('dofus-guides')],
+  fields: [
     {
       // La tarjeta de arriba: qué es y dónde se ve en la web. No guarda nada.
       name: 'context',
@@ -619,16 +596,6 @@ export const DofusGuides: CollectionConfig = {
       ],
     },
     slugField,
-    {
-      // Lo último que escribió la importación en cada campo: al repetirla, un campo que ya no
-      // coincide lo cambió Torre y no se toca (scripts/import/dofus-guides/load.ts).
-      name: 'importSnapshot',
-      type: 'json',
-      access: importMarkerAccess,
-      hooks: { beforeDuplicate: [clearOnDuplicate] },
-      admin: { hidden: true },
-    },
-    // «Actualizado el»: cuándo publicó Torre un cambio del contenido (D-03).
-    contentDateField,
-  ]),
-}
+    importSnapshotField(),
+  ],
+})
