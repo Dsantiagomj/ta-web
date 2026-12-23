@@ -21,7 +21,7 @@ import {
   dropAccountCode,
   isAccountCodeAction,
   newAccountCode,
-  retirePreviousCodes,
+  prepareAccountCode,
   saveAccountCode,
   type AccountCodeAction,
   type AccountCodeTarget,
@@ -238,16 +238,15 @@ export async function handleCodePost(request: Request, deps: AccountDeps = {}): 
     // Primero se guarda, para que nunca llegue un código que no vale. El que el miembro ya tenía
     // sigue valiendo hasta que el correo del nuevo sale. Nadie puede probar antes el nuevo: su
     // testigo va en esta respuesta.
-    const saved = await saveAccountCode(db, target, fresh, now)
-    if (!saved) return reply(401)
+    if (!(await prepareAccountCode(db, target, fresh, now))) return reply(401)
     try {
       await sendMemberEmail({ to: who.email, kind: `${body.action}-code`, code: fresh.code })
     } catch (error) {
-      await dropAccountCode(db, saved).catch(captureException)
+      await dropAccountCode(db, target, fresh).catch(captureException)
       throw error
     }
     try {
-      if (!(await retirePreviousCodes(db, target, saved))) return reply(401)
+      if (!(await saveAccountCode(db, target, fresh, now))) return reply(401)
     } catch (error) {
       // El código nuevo ya vale y ya llegó; el anterior caduca solo.
       captureException(error)

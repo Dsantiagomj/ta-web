@@ -7,12 +7,12 @@
 // nuevas: una fila por miembro y acción (`account-code:<acción>:<id>`), con `expires_at`, y el
 // valor es un JSON con `userId` (así `deleteAccountData` la borra con la cuenta) y los HMAC del
 // código y del testigo con el secreto de Better Auth; nunca el código en claro. Pedir otro
-// código sustituye al anterior: el nuevo se guarda antes de mandar su correo, y el anterior deja de
-// valer cuando ese correo ya salió. Si no sale, se quita el nuevo. Usarlo lo borra en la misma
-// sentencia que lo comprueba, así que dos peticiones a la vez no lo gastan dos veces.
+// código sustituye al anterior, cuando el correo del nuevo ya salió; el nuevo se guarda antes de
+// mandarlo, para que nunca llegue uno que no vale. Usarlo lo borra en la misma sentencia que lo
+// comprueba, así que dos peticiones a la vez no lo gastan dos veces.
 import { createHmac, randomBytes, randomInt, randomUUID } from 'node:crypto'
 
-import { and, eq, gt, inArray, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, eq, gt, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { holdMember } from './locks'
 import { memberVerification } from './schema'
@@ -65,7 +65,7 @@ export type AccountCode = {
   challenge: string
 }
 
-/** Un código y su testigo, nuevos. No valen hasta que `saveAccountCode` los guarda. */
+/** Un código y su testigo, nuevos. No valen hasta que se guardan. */
 export function newAccountCode(): AccountCode {
   return {
     code: String(randomInt(0, 10 ** ACCOUNT_CODE_DIGITS)).padStart(ACCOUNT_CODE_DIGITS, '0'),
@@ -73,65 +73,70 @@ export function newAccountCode(): AccountCode {
   }
 }
 
-/** Un código guardado: su fila y las de los que había antes que él. */
-export type SavedAccountCode = { id: string; previous: string[] }
+function codeRow(target: AccountCodeTarget, { code, challenge }: AccountCode, now: number) {
+  return {
+    id: randomUUID(),
+    identifier: accountCodeIdentifier(target.action, target.memberId),
+    value: storedValue(target, code, challenge),
+    expiresAt: new Date(now + ACCOUNT_CODE_TTL_MS),
+    createdAt: new Date(now),
+    updatedAt: new Date(now),
+  }
+}
 
 /**
- * Guarda el código de este miembro y acción, antes de mandar su correo: así nunca llega un código
- * que no vale. Los anteriores siguen valiendo hasta `retirePreviousCodes`, y si el correo no sale
- * se quita este con `dropAccountCode`. Sin la cuenta no guarda nada y devuelve `null`: la fila
- * quedaría sin dueño.
+ * Guarda el código junto al que hubiera, antes de mandar su correo: si la base falla no sale
+ * ningún correo. El anterior sigue valiendo hasta `saveAccountCode`. Sin la cuenta no guarda nada
+ * y devuelve `false`.
+ */
+export async function prepareAccountCode(
+  db: Drizzle,
+  target: AccountCodeTarget,
+  fresh: AccountCode,
+  now: number,
+): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    if (!(await holdMember(tx, target.memberId))) return false
+    await tx.insert(memberVerification).values(codeRow(target, fresh, now))
+    return true
+  })
+}
+
+/** Quita un código preparado cuyo correo no salió. */
+export async function dropAccountCode(
+  db: Drizzle,
+  target: AccountCodeTarget,
+  { code, challenge }: AccountCode,
+): Promise<void> {
+  await db
+    .delete(memberVerification)
+    .where(
+      and(
+        eq(memberVerification.identifier, accountCodeIdentifier(target.action, target.memberId)),
+        eq(memberVerification.value, storedValue(target, code, challenge)),
+      ),
+    )
+}
+
+/**
+ * Deja este código como el único de este miembro y acción, en una transacción. Se llama cuando el
+ * correo ya salió: de dos peticiones a la vez vale el último correo que sale, aunque la otra
+ * hubiera quitado ya el que se preparó aquí. Si la cuenta se borró mientras tanto no queda ninguno
+ * y devuelve `false`: la fila quedaría sin dueño.
  */
 export async function saveAccountCode(
   db: Drizzle,
   target: AccountCodeTarget,
-  { code, challenge }: AccountCode,
+  fresh: AccountCode,
   now: number,
-): Promise<SavedAccountCode | null> {
+): Promise<boolean> {
   const identifier = accountCodeIdentifier(target.action, target.memberId)
   return db.transaction(async (tx) => {
-    if (!(await holdMember(tx, target.memberId))) return null
-    // Dos peticiones a la vez se guardan una detrás de otra: la segunda ve a la primera entre las
-    // anteriores, y así solo queda vivo el último código.
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${identifier}))`)
-    const previous = await tx
-      .select({ id: memberVerification.id })
-      .from(memberVerification)
-      .where(eq(memberVerification.identifier, identifier))
-    const id = randomUUID()
-    await tx.insert(memberVerification).values({
-      id,
-      identifier,
-      value: storedValue(target, code, challenge),
-      expiresAt: new Date(now + ACCOUNT_CODE_TTL_MS),
-      createdAt: new Date(now),
-      updatedAt: new Date(now),
-    })
-    return { id, previous: previous.map((row) => row.id) }
-  })
-}
-
-/** Quita un código guardado cuyo correo no salió. */
-export async function dropAccountCode(db: Drizzle, { id }: SavedAccountCode): Promise<void> {
-  await db.delete(memberVerification).where(eq(memberVerification.id, id))
-}
-
-/**
- * El correo del código ya salió: los que había antes dejan de valer. Si la cuenta se borró mientras
- * tanto quita también el nuevo y devuelve `false`.
- */
-export async function retirePreviousCodes(
-  db: Drizzle,
-  target: AccountCodeTarget,
-  { id, previous }: SavedAccountCode,
-): Promise<boolean> {
-  return db.transaction(async (tx) => {
-    // Primero el miembro, como el borrado de la cuenta (locks.ts).
     const owner = await holdMember(tx, target.memberId)
-    const gone = owner ? previous : [...previous, id]
-    if (gone.length > 0) {
-      await tx.delete(memberVerification).where(inArray(memberVerification.id, gone))
-    }
+    // Dos peticiones a la vez no dejan dos códigos vivos: la segunda espera a la primera.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${identifier}))`)
+    await tx.delete(memberVerification).where(eq(memberVerification.identifier, identifier))
+    if (owner) await tx.insert(memberVerification).values(codeRow(target, fresh, now))
     return owner
   })
 }
