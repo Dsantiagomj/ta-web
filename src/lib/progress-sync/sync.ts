@@ -105,7 +105,8 @@ export interface Sync {
   readonly unsaved: SyncEntry[]
   /** Trae y mezcla lo del servidor. */
   pull(since?: number): Promise<'ok' | 'retry' | 'rate-limited' | 'stopped'>
-  start(): void
+  /** `unsaved`: lo que otro sincronizador de esta pestaña dejó sin enviar y no cupo en la cola. */
+  start(unsaved?: SyncEntry[]): void
   stop(): void
   readonly stopped: boolean
 }
@@ -269,7 +270,8 @@ export function createSync(deps: SyncDeps): Sync {
   const keep = (entries: SyncEntry[]) => {
     const { profile } = readState(storage)
     if (unsavedOf !== profile) hold([])
-    hold(latest([...unsaved, ...entries]))
+    // Lo guardado puede ser más viejo que lo que no cupo encima (desmarcar): gana lo más reciente.
+    hold(latest([...unsaved, ...entries].sort((a, b) => a.at - b.at)))
     unsavedOf = profile
   }
   /** Lo que falta por enviar: la cola con lo que no cupo; de una misma clave, lo más reciente. */
@@ -483,7 +485,7 @@ export function createSync(deps: SyncDeps): Sync {
       // Sin nombre fuera de aquí: solo se da mientras el personaje siga siendo el suyo.
       return unsavedOf === readState(storage).profile ? unsaved : []
     },
-    start() {
+    start(left = []) {
       if (started || stopped) return
       started = true
       unhook = onProgressWrite((before, after, written, saved) => {
@@ -501,7 +503,7 @@ export function createSync(deps: SyncDeps): Sync {
       win?.addEventListener('online', onOnline)
       // Lo marcado sin sincronizador (sin red al cargar, sesión caducada) entra en la cola; lo
       // que quedó en la cola de otra visita sale ya; luego se trae todo lo del servidor.
-      keep(captureUnsent(storage))
+      keep([...left, ...captureUnsent(storage)])
       void flush().then(() => pull())
     },
     stop() {

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { characterStrings } from '@/components/site/character-strings'
 import { CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
 import { readRecent } from '@/lib/checklists/progress/character-list'
-import { onProgressChange } from '@/lib/checklists/progress/follow'
+import { followProgress, onProgressChange } from '@/lib/checklists/progress/follow'
 import {
   PROGRESS_KEY,
   emptyProgress,
@@ -12,6 +12,7 @@ import {
   writeProgress,
 } from '@/lib/checklists/progress/store'
 import { QUEUE_KEY, STATE_KEY, readQueue, readState } from '@/lib/progress-sync/queue'
+import { beforeSignOut } from '@/lib/progress-sync/signout'
 import { activeSync, resetProgressSync, startProgressSync } from '@/lib/progress-sync/start'
 import { switchCharacter } from '@/lib/progress-sync/switch'
 
@@ -294,6 +295,75 @@ describe('cambiar de personaje', () => {
       expect.objectContaining({ key: '3', at: 400 }),
     )
     expect(Object.keys(readProgress(storage).quests)).toEqual(['77'])
+  })
+
+  describe('con una marca que no cupo en ningún sitio, si el cambio no sale', () => {
+    /** Una checklist abierta en un navegador lleno; `mark` devuelve si se guardó. */
+    async function fullPage() {
+      await linWithUnsent()
+      await activeSync()!.flush({ wait: true })
+      calls.length = 0
+      const setItem = window.localStorage.setItem.bind(window.localStorage)
+      const spy = vi
+        .spyOn(window.localStorage, 'setItem')
+        .mockImplementation((key: string, value: string) => {
+          if (key === PROGRESS_KEY || key === QUEUE_KEY) {
+            throw new DOMException('lleno', 'QuotaExceededError')
+          }
+          setItem(key, value)
+        })
+      const view = followProgress(window.localStorage, () => {}, { keepUnsaved: true })
+      onTestFinished(() => {
+        view.stop()
+        spy.mockRestore()
+      })
+      const mark = (id: string, at: number) =>
+        view.update((p) => ({ ...p, quests: { ...p.quests, [id]: { o: 'done', at } } }))
+      return { view, mark }
+    }
+    const signOut = () =>
+      beforeSignOut({ storage: window.localStorage, sync: activeSync(), fetch: window.fetch })
+    const sentTo = (profile: string) =>
+      calls
+        .filter((call) => call.method === 'POST' && call.body?.profile === profile)
+        .flatMap((call) => call.body!.entries.map((entry) => (entry as { key: string }).key))
+
+    it('sin red: sigue pendiente, no deja salir y llega cuando vuelve la red', async () => {
+      const { view, mark } = await fullPage()
+      expect(mark('3', 400)).toBe(false)
+      pushFails = true
+      expect(await switchCharacter('kiwi')).toBe('unsaved')
+      expect(view.progress.quests['3']).toBeDefined()
+      expect(activeSync()?.unsaved.map((entry) => entry.key)).toEqual(['3'])
+      expect(await signOut()).toBe(false)
+      pushFails = false
+      calls.length = 0
+      expect(await signOut()).toBe(true)
+      expect(sentTo('lin')).toContain('3')
+    })
+
+    it.each([
+      ['mientras se envía lo de Lin', (call: Call) => call.method === 'POST', 'unsaved'],
+      ['mientras se trae a Kiwi', (call: Call) => call.url.includes('profile=kiwi'), 'unsaved'],
+    ])('marcada %s: tampoco se olvida', async (_, during, outcome) => {
+      const { mark } = await fullPage()
+      mark('3', 400)
+      const answer = window.fetch
+      let marked = false
+      vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+        const response = await answer(url, init)
+        if (!marked && during(calls.at(-1)!)) {
+          marked = true
+          expect(mark('4', 500)).toBe(false)
+        }
+        return response
+      })
+      expect(await switchCharacter('kiwi')).toBe(outcome)
+      expect(readState(window.localStorage).profile).toBe('lin')
+      expect(await signOut()).toBe(true)
+      expect(sentTo('lin')).toEqual(expect.arrayContaining(['3', '4']))
+      expect(sentTo('kiwi')).toEqual([])
+    })
   })
 
   it('lo de Lin que no cupo no se envía a nombre de Kiwi si otra ventana ya cambió', async () => {

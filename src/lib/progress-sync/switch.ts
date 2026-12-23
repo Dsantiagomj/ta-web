@@ -7,9 +7,15 @@
 import { localStore } from '@/lib/browser-storage/storage'
 import { readCharacters, writeCharacters } from '@/lib/checklists/progress/character'
 import { noteRecent } from '@/lib/checklists/progress/character-list'
-import { commitProgress, readProgress, updateProgress } from '@/lib/checklists/progress/store'
+import {
+  commitProgress,
+  onProgressWrite,
+  parseProgress,
+  readProgress,
+  updateProgress,
+} from '@/lib/checklists/progress/store'
 
-import { fromEntries } from './entries'
+import { changedEntries, fromEntries, type SyncEntry } from './entries'
 import { clearQueue, readQueue, readState, writeState, type SyncStorage } from './queue'
 import { activeSync, relaunchSync } from './start'
 import { createPageSync, localCapturedAt, progressText, sendAll } from './sync'
@@ -56,19 +62,33 @@ export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promis
   // Desde aquí lo que se marque en esta pestaña ya no entra en la cola por su cuenta:
   // `sendAll` recoge lo marcado y lo envía al personaje que se deja.
   relaunchSync()
-  const sent = await sendAll(storage, createPageSync(storage), running.unsaved)
+  // Lo que se marque mientras tanto y no quepa en el navegador no está en ningún otro sitio.
+  const late: SyncEntry[] = []
+  const unhook = onProgressWrite((before, after, _written, saved) => {
+    if (!saved) late.push(...changedEntries(parseProgress(before), parseProgress(after)))
+  })
+  const sender = createPageSync(storage)
+  /** Nada cambió: el que estaba vuelve a sincronizar, con lo que solo sabía esta pestaña. */
+  const resume = () => {
+    unhook()
+    // Si otra pestaña cambió de personaje, esas marcas ya no son del que hay.
+    const same = readState(storage).profile === state.profile
+    relaunchSync(storage, same ? [...sender.unsaved, ...late] : [])
+  }
+  const sent = await sendAll(storage, sender, running.unsaved)
   if (!sent.all) {
-    relaunchSync(storage)
+    resume()
     return 'unsaved'
   }
   const pulled = await pullEntries(fetcher, undefined, id)
   // Algo marcado (o encolado por otra pestaña) mientras se traía: aún no ha salido.
   if (
     pulled.status !== 'ok' ||
+    late.length > 0 ||
     readQueue(storage).length > 0 ||
     progressText(storage) !== sent.text
   ) {
-    relaunchSync(storage)
+    resume()
     return pulled.status === 'ok' ? 'unsaved' : 'failed'
   }
 
@@ -100,9 +120,10 @@ export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promis
     return true
   })
   if (!saved) {
-    relaunchSync(storage)
+    resume()
     return 'full'
   }
+  unhook()
   relaunchSync(storage)
   return 'ok'
 }
