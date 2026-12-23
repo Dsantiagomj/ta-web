@@ -19,6 +19,7 @@ import { databaseScriptRefusal } from '@/lib/db/script-guard'
 
 import { backfillSummaryText, summaryTextReport } from './import/backfill-summary-text'
 import { runPayloadScript } from './payload-script'
+import { noticeStalePagesOnExit } from './stale-pages-notice'
 
 const args = process.argv.slice(2)
 const dir = args.find((arg) => !arg.startsWith('--'))
@@ -34,6 +35,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 
 async function readPage(slug: string): Promise<string | null> {

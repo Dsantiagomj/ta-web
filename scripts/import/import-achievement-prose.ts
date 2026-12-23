@@ -16,6 +16,7 @@ import { databaseScriptRefusal } from '@/lib/db/script-guard'
 import { loadAchievementProse } from './achievements/load-prose'
 import { readAchievementPages } from './achievements/read-pages'
 import { proseMedia, squarespacePageReader } from './achievements/squarespace-source'
+import { noticeStalePagesOnExit } from '../stale-pages-notice'
 
 const USAGE =
   'Uso: pnpm import:achievement-prose [--from <carpeta>] [--apply] [--remote] [--production]'
@@ -33,6 +34,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 const pageHtml = squarespacePageReader(from)
 

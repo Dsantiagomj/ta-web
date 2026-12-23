@@ -11,6 +11,7 @@ import { databaseScriptRefusal } from '@/lib/db/script-guard'
 
 import { npcEnsurer } from './ensure-npc'
 import { applyAchievementFixes, TORRE_FIXES } from './load-achievement-fixes'
+import { noticeStalePagesOnExit } from '../stale-pages-notice'
 
 const args = process.argv.slice(2)
 // Antes de arrancar Payload: un entorno equivocado no llega a conectarse.
@@ -19,6 +20,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 
 const payload = await getPayload({ config })

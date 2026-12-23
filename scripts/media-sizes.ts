@@ -11,12 +11,15 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { regenerateImageSizes, regenerationRefusal } from '@/lib/media/regenerate'
 
+import { noticeStalePagesOnExit } from './stale-pages-notice'
+
 // Antes de arrancar Payload: un entorno equivocado no llega a conectarse.
 const refusal = regenerationRefusal(process.env, process.argv.slice(2))
 if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 
 const started = Date.now()
 const payload = await getPayload({ config })

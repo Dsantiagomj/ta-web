@@ -17,6 +17,7 @@ import type { RawQuest } from '@/lib/dofusdb/types'
 import { backfillShownItems, type NamedRow } from '@/lib/guides/shown-items'
 
 import { runPayloadScript } from './payload-script'
+import { noticeStalePagesOnExit } from './stale-pages-notice'
 
 const args = process.argv.slice(2)
 // Antes de arrancar Payload: un entorno equivocado no llega a conectarse.
@@ -25,6 +26,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 const rows = (list: NamedRow[]) =>
   list.map(([name, quantity]) => `${quantity} × ${name}`).join(', ') || 'nada'

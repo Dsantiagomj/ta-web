@@ -24,6 +24,7 @@ import { convertClassPage, convertDungeonPage } from './section-pages/convert'
 import { loadSectionPages } from './section-pages/load'
 import { releaseDom } from './squarespace/dom'
 import { createImageFetcher } from './squarespace/fetch-image'
+import { noticeStalePagesOnExit } from '../stale-pages-notice'
 
 const USAGE =
   'Uso: pnpm import:section-pages [--from <carpeta>] [--apply] [--remote] [--production]'
@@ -41,6 +42,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 
 /** El HTML de la página de Squarespace de un slug, o null si no la hay. */

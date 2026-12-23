@@ -13,6 +13,7 @@ import { databaseScriptRefusal } from '@/lib/db/script-guard'
 
 import { npcEnsurer } from './ensure-npc'
 import { importTorreAchievements, type TorreZone } from './load-achievements'
+import { noticeStalePagesOnExit } from '../stale-pages-notice'
 
 const args = process.argv.slice(2)
 const file = args.find((arg) => !arg.startsWith('--'))
@@ -26,6 +27,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 const { zones } = JSON.parse(await readFile(file, 'utf8')) as { zones: TorreZone[] }
 

@@ -32,6 +32,7 @@ import { toChecklistDraft } from './checklists/to-checklist'
 import { gameItems } from '@/lib/dofusdb/game-items'
 import { npcEnsurer } from './ensure-npc'
 import { createHtmlToLexical } from './rich-text'
+import { noticeStalePagesOnExit } from '../stale-pages-notice'
 
 const USAGE =
   'Uso: pnpm import:checklists --from <silvestre-checklist> [--only <id>] [--apply] [--remote] [--production]'
@@ -66,6 +67,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 
 // Los datos antiguos se leen y se convierten antes de tocar la base: un paso que no cuadra

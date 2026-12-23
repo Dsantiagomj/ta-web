@@ -13,6 +13,7 @@ import { SECTION_PAGES_TAG } from '../lib/section-pages/cache'
 import { SITE_COPY_TAG } from '../lib/site-copy/cache'
 import { scheduleCdnPurge } from '../lib/site/cdn-purge'
 import { dataTag, docTag, type PageCollection, SITEMAP_TAG } from '../lib/site/doc-tag'
+import { noteStalePages } from '../lib/site/stale-pages'
 
 import { type BodyBlockDoc, firstBodyImage } from '../lib/guides/page'
 
@@ -29,13 +30,15 @@ import {
  * servir la versión vieja, y la CDN vacía su HTML para pedirla (src/lib/site/cdn-purge.ts). Si
  * es de la lista de direcciones, tira la copia del proxy (src/lib/redirects/slug-snapshot.ts).
  * Fuera de una petición de Next (la importación, los scripts con payload run, las pruebas) no
- * hay caché que tocar y Next lanza un invariante: se ignora; cualquier otro error sale.
+ * hay caché que tocar y Next lanza un invariante: solo se apunta, para que el script avise al
+ * terminar (src/lib/site/stale-pages.ts); cualquier otro error sale.
  */
 function expire(tag: string): void {
   try {
     revalidateTag(tag, { expire: 0 })
   } catch (error) {
     if (error instanceof Error && error.message.includes('static generation store missing')) {
+      noteStalePages()
       return
     }
     throw error
@@ -113,9 +116,11 @@ export function revalidateGameData(): void {
 
 // Una «Corrección de Torre» guardada en el panel se ve en la siguiente visita. Un script sin
 // cuenta (el refresco de DofusDB, que escribe miles de registros) no caduca nada por registro:
-// «Traer ahora» caduca una vez al acabar (src/endpoints/game-data-refresh.ts).
+// «Traer ahora» caduca una vez al acabar (src/endpoints/game-data-refresh.ts), y `pnpm
+// data:refresh`, que no puede, lo avisa.
 export const revalidateGameDataAfterCorrection: CollectionAfterChangeHook = ({ doc, req }) => {
   if (req.user) revalidateGameData()
+  else noteStalePages()
   return doc
 }
 

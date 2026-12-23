@@ -34,6 +34,7 @@ describe('ciScope', () => {
     [['scripts/backfill-summary-text.ts', 'scripts/import/backfill-summary-text.ts']],
     [['scripts/seed-site-copy.ts']],
     [['scripts/zone-backgrounds.ts']],
+    [['scripts/stale-pages-notice.ts']],
     [['scripts/links-legacy.ts', 'scripts/legacy-links/collect.ts']],
     [['scripts/url-map.ts', 'scripts/legacy-links/url-map.ts']],
     [['tests/fixtures/dofusdb/quest.json']],

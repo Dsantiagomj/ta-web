@@ -13,6 +13,7 @@ import config from '@payload-config'
 import { databaseScriptRefusal } from '@/lib/db/script-guard'
 
 import { loadCaptures } from './checklists/load-captures'
+import { noticeStalePagesOnExit } from '../stale-pages-notice'
 
 const args = process.argv.slice(2)
 // Antes de arrancar Payload: un entorno equivocado no llega a conectarse.
@@ -21,6 +22,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 
 const payload = await getPayload({ config })
 try {

@@ -39,6 +39,7 @@ import { overridesByStep, parseNumbering } from './checklists/progression-number
 import { PROGRESSION_STOPS } from './checklists/progression-stops'
 import { gameItems } from '@/lib/dofusdb/game-items'
 import { createHtmlToLexical } from './rich-text'
+import { noticeStalePagesOnExit } from '../stale-pages-notice'
 
 const USAGE =
   'Uso: pnpm import:checklist-progresion [--from <archivo.md>] [--numbering <archivo.json>] [--apply] [--remote] [--production]'
@@ -66,6 +67,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 
 type Named = {
