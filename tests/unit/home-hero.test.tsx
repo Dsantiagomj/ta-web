@@ -222,9 +222,13 @@ describe('el aviso de Torre en la portada', () => {
 
   // La portada va justa de JavaScript (AGENTS.md, Next rules): la isla de la X solo trae React
   // y la clave, nunca notice.ts con sus textos ni los iconos.
-  it('la X es una isla mínima: solo React y la clave de localStorage', () => {
+  it('la X es una isla mínima: solo React y el almacenamiento, sin los textos del aviso', () => {
     const source = readFileSync('src/components/home/NoticeClose.tsx', 'utf8')
     const imports = [...source.matchAll(/from '([^']+)'/g)].map((match) => match[1])
-    expect(imports).toEqual(['react', '@/lib/site-copy/notice-key'])
+    expect(imports).toEqual([
+      'react',
+      '@/lib/browser-storage/keys',
+      '@/lib/browser-storage/storage',
+    ])
   })
 })

@@ -1,16 +1,14 @@
 // El tema en el navegador: lo usan «Apariencia» de la cabecera (picker-ui.ts) y la sección
 // Apariencia de /cuenta (S7). Lo aplica en el <html> y lo guarda en la cookie y en localStorage.
 // Quien lo llama ya comprobó que se puede poner (un tema de Premium, solo con el derecho).
+import { localStore, writeText } from '../browser-storage/storage'
 import { type Theme, THEME_COOKIE, themeCookie } from './theme'
 
 function applyTheme(theme: Theme) {
   document.documentElement.setAttribute('data-theme', theme)
   document.cookie = themeCookie(theme)
-  try {
-    localStorage.setItem(THEME_COOKIE, theme)
-  } catch {
-    // Modo privado estricto: la cookie basta.
-  }
+  // En modo privado estricto, la cookie basta.
+  writeText(localStore(), THEME_COOKIE, theme)
 }
 
 /** Cambia el tema con un fundido de los colores donde hay View Transitions; si no, sin más. */
