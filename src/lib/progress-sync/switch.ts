@@ -29,6 +29,12 @@ export type SwitchOutcome =
   | 'leftOut'
   /** No se pudo traer el nuevo, o no es de esta cuenta: nada cambió. */
   | 'failed'
+  /**
+   * Lo del nuevo no cabe en este navegador: nada cambió. Lo pendiente que estaba guardado ya se
+   * envió, pero no asegura que la cuenta lo tenga todo: una marca que no se pudo ni guardar, o algo
+   * que el servidor no admitió, no está en ella.
+   */
+  | 'full'
   /** El diálogo de importar está abierto o no hay sincronización: ahora no se puede. */
   | 'busy'
 
@@ -77,7 +83,7 @@ export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promis
   // a él mandaría esas marcas a su nombre.
   if (!writeProgress(storage, { ...fromEntries(pulled.entries), migrated: local.migrated })) {
     relaunchSync(storage)
-    return 'failed'
+    return 'full'
   }
   const capturedAt = localCapturedAt(storage)
   // El personaje al que se importó sigue apuntado: al volver a él, lo antiguo vuelve a poder pasar.
@@ -92,7 +98,7 @@ export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promis
   if (!bound) {
     writeProgress(storage, local)
     relaunchSync(storage)
-    return 'failed'
+    return 'full'
   }
   clearQueue(storage)
   // Antes de avisar a las islas: la lista que repintan ya los lleva arriba.

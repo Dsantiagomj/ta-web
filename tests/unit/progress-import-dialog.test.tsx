@@ -465,7 +465,12 @@ describe('el personaje que recibe lo importado (UX-02)', () => {
     })
     await act(async () => button('Importar lo seleccionado').click())
     await settle()
-    expect(document.querySelector('dialog')!.textContent).toContain('No pudimos subir tu progreso')
+    expect(document.querySelector('dialog')!.textContent).toContain(
+      'No queda espacio en este navegador',
+    )
+    // No culpa a la conexión: dice cómo llevarlo a la cuenta.
+    expect(document.querySelector('dialog')!.textContent).not.toContain('conexión')
+    expect(document.querySelector('dialog')!.textContent).toContain('Copia de seguridad')
     expect(window.localStorage.getItem('nebuloso:done')).toBe('{"1":true}')
     expect(offers()).toEqual([])
 

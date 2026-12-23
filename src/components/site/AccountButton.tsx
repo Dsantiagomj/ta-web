@@ -79,8 +79,8 @@ function mainCharacter(member: Member): MeProfile | null {
 const BOARD = '/tablero'
 const BOARD_REPLIES = '/tablero?ver=mios'
 
-/** Cuánto se ve el aviso del cambio de personaje. */
-const NOTICE_MS = 4000
+/** Cuánto se ve el aviso del cambio de personaje: 4 s, o lo que se tarda en leer uno largo. */
+const noticeMs = (text: string) => Math.max(4000, text.length * 60)
 
 const modeNow = (): Mode => resolveMode(document.documentElement.getAttribute('data-mode'))
 
@@ -227,7 +227,7 @@ export function AccountButton({ member }: { member: Member }) {
   // El aviso del cambio de personaje se va solo.
   useEffect(() => {
     if (!notice) return
-    const timer = setTimeout(() => setNotice(null), NOTICE_MS)
+    const timer = setTimeout(() => setNotice(null), noticeMs(notice))
     return () => clearTimeout(timer)
   }, [notice])
 

@@ -22,6 +22,9 @@ export const importStrings = {
   failed: 'No pudimos subir tu progreso',
   failedText:
     'No hemos borrado nada de este navegador. Revisa tu conexión e inténtalo otra vez; si cierras la página, se reintenta al abrir la siguiente.',
+  full: 'No queda espacio en este navegador',
+  fullText:
+    'No hemos borrado nada. Para llevar tu progreso a tu cuenta, abre «Copia de seguridad» en una checklist, descarga la copia y restáurala en otro navegador con la sesión iniciada.',
   session: 'Tu sesión ya no vale. Entra otra vez; tu progreso sigue en este navegador.',
   retry: 'Intentarlo otra vez',
   declined:

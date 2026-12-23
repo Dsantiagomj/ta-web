@@ -156,7 +156,7 @@ export async function openImport({
       // Con el navegador lleno lo elegido no se puede apuntar: no se sube nada a medias.
       if (!beginImport(storage, receiver, entries, syncOf(), leftOut, id)) {
         retry = begin
-        render('failed', 0)
+        render('full', 0)
         return
       }
       // La oferta se gasta cuando lo elegido ya está apuntado: si la importación no empieza y se

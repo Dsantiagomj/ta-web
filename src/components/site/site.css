@@ -2936,7 +2936,9 @@ mark.hit {
   z-index: var(--z-menu);
   bottom: 1.5rem;
   left: 50%;
-  max-width: calc(100vw - 2rem);
+  /* Sin esto, `left: 50%` lo deja en media pantalla. */
+  width: max-content;
+  max-width: min(calc(100vw - 2rem), 40rem);
   margin: 0;
   padding: 0.75rem 1rem;
   border: 1px solid var(--color-well-line);

@@ -144,6 +144,21 @@ describe('«Personaje activo» en el menú de la cuenta', () => {
     expect(toast()).toBeNull()
   })
 
+  it('un aviso largo dura lo que se tarda en leerlo', async () => {
+    characters('lin', [lin, kiwi])
+    switchCharacter.mockResolvedValue('full')
+    await mount()
+    await open()
+    vi.useFakeTimers()
+    await act(async () => radios()[1]!.click())
+
+    expect(toast()?.textContent).toContain('No queda espacio en este navegador')
+    await act(async () => vi.advanceTimersByTime(6000))
+    expect(toast()).not.toBeNull()
+    await act(async () => vi.advanceTimersByTime(3000))
+    expect(toast()).toBeNull()
+  })
+
   it('elegir el que ya está no hace nada', async () => {
     characters('lin', [lin, kiwi])
     await mount()
