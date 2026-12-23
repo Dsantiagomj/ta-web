@@ -88,6 +88,20 @@ test('en una checklist, el aviso de «… hecha» con «Deshacer» queda por enc
   await expectAboveAd(toast, 'el aviso de la checklist')
 })
 
+test('en la hoja de un paso, el aviso no tapa la barra de «Marcar paso»', async ({ page }) => {
+  await page.goto(`/${seedChecklists.nebuloso.slug}`)
+  await hydrated(page)
+  await page.locator('.ck-rows [data-pick="1"]').click()
+  await page.locator('article#paso-1 [data-q-hit]').first().click()
+  const toast = page.locator('.ck-sheet .toast[data-visible]')
+  await expect(toast).toBeVisible()
+  // Va en la capa superior, encima del diálogo y de cualquier z-index.
+  expect(await toast.evaluate((el) => el.matches(':popover-open'))).toBe(true)
+  const bar = (await page.locator('.ck-sheet .ck-foot').boundingBox())!
+  const box = (await toast.boundingBox())!
+  expect(box.y + box.height).toBeLessThanOrEqual(bar.y)
+})
+
 test('con Premium, el aviso del planificador y la hoja del grupo quedan por encima del anuncio', async ({
   playwright,
   browser,

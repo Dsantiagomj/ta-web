@@ -2467,6 +2467,11 @@ html:not([data-premium]) .qdock {
   html[data-premium] body:has(.qdock:not([data-off])) .kofi-fab {
     margin-bottom: calc(1rem + 3.5rem + env(safe-area-inset-bottom, 0px));
   }
+
+  /* El aviso (globals.css, .toast), también. */
+  html[data-premium] body:has(.qdock:not([data-off])) {
+    --toast-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .qdock__done {
