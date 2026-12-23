@@ -6,6 +6,30 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.28.0 (2026-12-23)
+
+### Nuevo
+
+- **Tablero en vivo:** los mensajes, las peticiones para unirse y los avisos llegan sin recargar, por una sola conexión (`GET /api/en-vivo`, Server-Sent Events) por pestaña a la vista y con sesión. Dice qué cambió, nunca el contenido ([#642](https://github.com/Dsantiagomj/ta-web/pull/642)).
+- **«Quiero unirme»:** quien responde a un anuncio pide entrar con un botón, el autor ve en la tarjeta quién espera y lo suma desde ahí. El nivel se pide de 1 a 200 y avisa mientras se escribe ([#635](https://github.com/Dsantiagomj/ta-web/pull/635)).
+- **«Te sumó al grupo»:** la web avisa una vez a quien sumaron ([#637](https://github.com/Dsantiagomj/ta-web/pull/637)).
+
+### Arreglos
+
+- Quién pidió unirse lo dice el servidor, así que también se sabe en una conversación larga ([#639](https://github.com/Dsantiagomj/ta-web/pull/639)).
+- Un bloqueo se puede quitar aunque esa persona borre el personaje ([#627](https://github.com/Dsantiagomj/ta-web/pull/627)).
+- Un borrador estropeado ya no rompe el formulario del tablero ([#628](https://github.com/Dsantiagomj/ta-web/pull/628)).
+- La lista de almas del Ocre ya no se queda vacía en la caché si la base falla un momento ([#641](https://github.com/Dsantiagomj/ta-web/pull/641)).
+- Con el navegador lleno, otra pestaña ya no da por enviada una marca que no cupo ([#630](https://github.com/Dsantiagomj/ta-web/pull/630)), e importar el progreso o cambiar de personaje dicen que falta espacio ([#632](https://github.com/Dsantiagomj/ta-web/pull/632)).
+- Leer el hilo público de comentarios vuelve a respetar su caché de un minuto ([#636](https://github.com/Dsantiagomj/ta-web/pull/636)).
+
+### Interno
+
+- Los metadatos de cada tipo de página salen del mismo molde ([#614](https://github.com/Dsantiagomj/ta-web/pull/614)), y la lectura de cada página pasa de `src/app` a `src/lib` ([#610](https://github.com/Dsantiagomj/ta-web/pull/610)).
+- Una sola forma de llamar a la API desde las islas, `apiFetch` ([#619](https://github.com/Dsantiagomj/ta-web/pull/619)), y un solo módulo para lo que guarda el navegador, `src/lib/browser-storage/` ([#620](https://github.com/Dsantiagomj/ta-web/pull/620)).
+- La prueba del panel de Apariencia espera a que termine de abrirse ([#634](https://github.com/Dsantiagomj/ta-web/pull/634)).
+- La documentación dice que el tablero ya está encendido en producción ([#629](https://github.com/Dsantiagomj/ta-web/pull/629)).
+
 ## v1.27.0 (2026-12-23)
 
 ### Nuevo

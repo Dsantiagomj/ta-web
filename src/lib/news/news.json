@@ -4,8 +4,22 @@
   "days": [
     {
       "date": "2026-12-23",
-      "versions": ["v1.27.0", "v1.26.0"],
+      "versions": ["v1.28.0", "v1.27.0", "v1.26.0"],
       "items": [
+        {
+          "icon": "game/tablero.webp",
+          "title": "Pide unirte a un grupo con un botón",
+          "text": "En cada anuncio del tablero, pulsa «Quiero unirme». Quien lo publicó ve tu petición y decide si te suma, y tú recibes un aviso cuando lo haga.",
+          "href": "/tablero",
+          "link": "Abrir el tablero"
+        },
+        {
+          "icon": "game/tablero.webp",
+          "title": "El tablero se actualiza solo",
+          "text": "Los mensajes nuevos, las peticiones para unirse y los avisos aparecen al momento, sin refrescar la página.",
+          "href": "/tablero",
+          "link": "Abrir el tablero"
+        },
         {
           "icon": "game/tablero.webp",
           "title": "Encuentra gente para jugar",
