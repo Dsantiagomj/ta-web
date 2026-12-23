@@ -7,7 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import '@/components/board/BoardPanel'
 import '@/components/board/Thread'
 import { startBoardLive } from '@/components/board/live'
-import { useNews, useUnread, type News } from '@/components/board/news'
+import { useUnread, type News } from '@/components/board/news'
+import { useNews } from '@/components/board/use-news'
 import type { Conversation } from '@/components/board/types'
 
 import { boardConversation, boardMessage, boardPost } from './board-fixtures'
@@ -85,12 +86,7 @@ async function start(atLoad: News = { unread: 0 }) {
   document.body.append(host)
   root = createRoot(host)
   await act(async () => root.render(<Badge atLoad={atLoad} />))
-  // El canal espera un poco tras cargar la página: aquí, nada.
-  const wait = vi.spyOn(globalThis, 'setTimeout')
   stop = startBoardLive(atLoad)
-  const begin = wait.mock.calls.at(-1)![0] as () => void
-  wait.mockRestore()
-  begin()
   open()[0]!.says('listo')
   await rest()
 }

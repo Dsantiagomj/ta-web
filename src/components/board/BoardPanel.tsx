@@ -84,7 +84,7 @@ export function BoardPanel(props: BoardPanelProps) {
   const [direct, setDirect] = useState<'own' | 'form' | null>(null)
   const [version, setVersion] = useState(0)
   const [toast, say] = useToast()
-  // La lista llega de nuevo cada vez que se abre: no hay consultas periódicas.
+  // La lista llega de nuevo cada vez que se abre y, en vivo, cuando algo suyo cambia (live.ts).
   const [opened, setOpened] = useState(0)
   const [was, setWas] = useState<{ open: boolean; back: WayBack | null }>({
     open: false,

@@ -33,6 +33,8 @@ test('se pide entrar con un botón, y el autor suma desde su anuncio', async ({
   const context = await browser.newContext()
   const [name, ...rest] = cookie.split(';')[0]!.split('=')
   const { origin } = new URL(nara.page.url())
+  // Nara se va a otra página: con la conversación delante, lo leería ahí sin ningún aviso.
+  await nara.page.goto('/')
   await context.addCookies([
     { name: name!, value: rest.join('='), url: origin },
     { name: 'ta-member', value: '1', url: origin },
@@ -47,9 +49,8 @@ test('se pide entrar con un botón, y el autor suma desde su anuncio', async ({
   await expect(author.locator('.tb-panes__r')).toContainText('Grupo completo.')
   await expect(waiting).toHaveCount(0)
 
-  // Se lo dice la web en la página siguiente, una vez.
+  // Se lo dice la web sin recargar, una vez.
   const notice = nara.page.getByRole('region', { name: 'Aviso del tablero' })
-  await nara.page.goto('/')
   await expect(notice).toContainText('Kiwi te sumó al grupo')
   await notice.getByRole('link', { name: 'Abrir' }).click()
   await expect(seen).toContainText('Kiwi te sumó al grupo')

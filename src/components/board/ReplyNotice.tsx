@@ -14,8 +14,8 @@ import './board-button.css'
 import './reply-notice.css'
 
 // «Kiwi te sumó al grupo» o «Bruma te respondió»: lo último sin ver, una vez cada cosa, al abrir una
-// página (DESIGN.md, Notice board). Lo trae /api/me y se baja solo si hay algo que decir. No es un correo ni
-// pregunta cada poco: si llega algo más con la página abierta, sale en la siguiente.
+// página o en cuanto llega (DESIGN.md, Notice board). Lo traen /api/me y el canal en vivo (live.ts), y se
+// baja solo si hay algo que decir.
 
 /** Lo que se queda a la vista si nadie lo toca. */
 const SHOWN_MS = 12_000

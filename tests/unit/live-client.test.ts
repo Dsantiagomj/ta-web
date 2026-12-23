@@ -7,7 +7,6 @@ import {
   HIDDEN_MS,
   MAX_FAILURES,
   SILENCE_MS,
-  START_MS,
   STEADY_MS,
   waitFor,
 } from '@/lib/live/client'
@@ -42,15 +41,11 @@ afterEach(() => {
 /** Pasa el tiempo; con `true`, además entra. */
 const after = (ms: number) => vi.advanceTimersByTime(ms)
 function entered() {
-  after(START_MS)
   open()[0]!.says('listo')
 }
 
 describe('entrar', () => {
-  it('espera a que la página haya cargado, y abre una sola conexión', () => {
-    after(START_MS - 1)
-    expect(FakeEventSource.all).toHaveLength(0)
-    after(1)
+  it('abre una sola conexión', () => {
     expect(open().map(({ url }) => url)).toEqual(['/api/en-vivo'])
     open()[0]!.says('listo')
     expect(onReady).toHaveBeenCalledExactlyOnceWith(false)
@@ -63,7 +58,10 @@ describe('entrar', () => {
   })
 
   it('en una pestaña tapada no entra hasta que se mira', () => {
+    stop()
+    FakeEventSource.all = []
     look('hidden')
+    stop = connectLive({ onReady, onChange })
     after(HOUR)
     expect(FakeEventSource.all).toHaveLength(0)
     look('visible')
@@ -116,7 +114,6 @@ describe('volver', () => {
 
 describe('dejarlo', () => {
   it('si el primer envío no llega, cierra, y tras unos intentos no insiste más', () => {
-    after(START_MS)
     after(FIRST_MS)
     expect(open()).toHaveLength(0)
     after(HOUR)
@@ -128,7 +125,6 @@ describe('dejarlo', () => {
   })
 
   it('con el canal apagado (204) o sin sesión, igual', () => {
-    after(START_MS)
     while (open().length > 0) {
       open()[0]!.fails()
       // La siguiente, si la hay, falla antes de que se agote su primer envío.
@@ -147,7 +143,6 @@ describe('dejarlo', () => {
       open()[0]!.fails()
       for (let wait = 0; wait < HOUR && open().length === 0; wait += 1000) after(1000)
     }
-    after(START_MS)
     for (let i = 0; i < MAX_FAILURES * 2; i++) cutAfter(STEADY_MS + BEAT_MS)
     expect(open()).toHaveLength(1)
     // El último de los que duraron ya cuenta como el primer fallo.
@@ -156,7 +151,7 @@ describe('dejarlo', () => {
   })
 
   it('dejado por imposible, al volver a mirar la página hace un intento y no cinco', () => {
-    after(START_MS + HOUR)
+    after(HOUR)
     look('hidden')
     after(HOUR)
     look('visible')

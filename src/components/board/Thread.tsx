@@ -15,7 +15,7 @@ import {
   teamText,
   timeline,
 } from './logic'
-import { onScreen, useLive } from './news'
+import { useLive } from './news'
 import { Face, Slots, TargetArt } from './PostRow'
 import type { ReportDialog } from './ReportDialog'
 import { boardStrings as s } from './strings'
@@ -146,13 +146,13 @@ export function Thread(props: ThreadProps) {
   const title = useRef<HTMLHeadingElement>(null)
   const root = useRef<HTMLDivElement>(null)
   // A dónde llevar la vista cuando se pinte lo que acaba de llegar.
-  const scroll = useRef<'start' | 'sent' | 'live' | null>('start')
+  const scroll = useRef<'start' | 'sent' | null>('start')
   // Cuántas veces se empezó la conversación de cero: lo pedido antes ya no se junta con ella.
   const cuts = useRef(0)
   // Cuántas veces se enseñó algo: lo que se pidió antes de la última puede no traerlo.
   const shows = useRef(0)
   // El último mensaje que se enseñó.
-  const last = useRef<ThreadMessage>(undefined)
+  const last = useRef('')
 
   const detail = detailOf(loaded)
 
@@ -161,19 +161,8 @@ export function Thread(props: ThreadProps) {
     const { post, conversation } = fresh
     const newest = conversation?.messages.at(-1)
     shows.current += 1
-    if (!keep) {
-      cuts.current += 1
-      last.current = newest
-    }
-    if (newest && newest.createdAt > (last.current?.createdAt ?? '')) {
-      // Llega algo con la conversación delante: si se veía el final, se sigue viendo; si no, se dice.
-      if (last.current && !newest.mine && !scroll.current) {
-        const end = root.current?.querySelector('.tb-msgs')?.lastElementChild
-        if (end && end.getBoundingClientRect().top < innerHeight) scroll.current = 'live'
-        else say(s.thread.below)
-      }
-      last.current = newest
-    }
+    last.current = newest?.id ?? ''
+    if (!keep) cuts.current += 1
     // Con lo que haya ahora, no con lo que había al pedirlo.
     setLoaded((old) => ({
       detail: {
@@ -203,23 +192,24 @@ export function Thread(props: ThreadProps) {
   const reload = async (keep = true): Promise<boolean | void> => {
     const turn = shows.current
     const { status, data } = await call<PostDetail>(url)
-    // Ya no está a la vista: nadie lo ha leído.
-    if (detail && !onScreen(root.current)) return
+    // Se cerró mientras llegaba: nadie lo ha leído.
+    if (detail && !root.current?.getClientRects().length) return
     if (turn !== shows.current) return reload(keep)
     if (status === 200 && data) return show(data, keep)
     if (status === 404) return setLoaded('gone')
     setLoaded((old) => (detailOf(old) ? old : 'error'))
     return false
   }
-  useLive('conversation', (changed) => {
-    if ((!changed || changed.has(id)) && (!detail || onScreen(root.current))) return reload()
+  useLive('conversation', (changed, follow) => {
+    if (changed && !changed.has(id)) return
+    if (!detail || follow(root.current, say)) return reload()
   })
 
   /** Lo que contestó una escritura; si no se pudo releer o le falta lo último que llegó, se pide. */
   const settle = async ({ post, conversation = null }: WriteAnswer) => {
     if (
       typeof post === 'object' &&
-      (!last.current || conversation?.messages.some((message) => message.id === last.current?.id))
+      (!last.current || conversation?.messages.some((message) => message.id === last.current))
     )
       void show({ post, conversation })
     else await reload()
@@ -238,15 +228,13 @@ export function Thread(props: ThreadProps) {
   useEffect(() => {
     if (!detail || !scroll.current) return
     const smooth =
-      scroll.current !== 'start' && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      scroll.current === 'sent' && !matchMedia('(prefers-reduced-motion: reduce)').matches
     const messages = root.current?.querySelectorAll('.tb-msg, .tb-line, .tb-pend')
-    const news = scroll.current !== 'live' && root.current?.querySelector('.tb-new')
+    const news = root.current?.querySelector('.tb-new')
     // Con gente esperando se empieza por la tarjeta, que lo dice, salvo que lo nuevo siga a algo leído.
     const top =
-      scroll.current === 'start' &&
-      detail.post.waiting.length > 0 &&
-      !(news && news.previousElementSibling)
-    const target = top ? null : news || messages?.[messages.length - 1]
+      scroll.current === 'start' && detail.post.waiting.length > 0 && !news?.previousElementSibling
+    const target = top ? null : (news ?? messages?.[messages.length - 1])
     const y = scrollY
     target?.scrollIntoView({
       block: news ? 'start' : 'nearest',
