@@ -212,9 +212,12 @@ describe('DeleteAccount', () => {
   it('con el tablero encendido dice que también borra lo suyo; apagado, no lo nombra', async () => {
     await openDialog()
     expect(host.textContent).not.toMatch(/tablero/)
+    // Todo lo que borra `deleteAccountData`, no solo el progreso.
+    for (const what of ['tus notas', 'tus guías guardadas', 'tus grupos', 'tus comentarios']) {
+      expect(host.querySelector('.mb-list')!.textContent).toContain(what)
+    }
     await mount(<DeleteAccount key="tablero" email={EMAIL} board />)
     await click(byText('Eliminar mi cuenta…'))
-    expect(host.querySelector('.mb-copy')!.textContent).toMatch(/anuncios y mensajes del tablero/)
     expect(host.querySelector('.mb-list')!.textContent).toMatch(/anuncios y mensajes del tablero/)
   })
 
@@ -345,6 +348,10 @@ describe('ExportCard', () => {
   it('con el tablero encendido dice que el archivo lleva lo suyo; apagado, no lo nombra', async () => {
     await mount(<ExportCard email={EMAIL} />)
     expect(host.textContent).not.toMatch(/tablero/)
+    // Todo lo que lleva el archivo (`AccountExport`).
+    for (const what of ['tus notas', 'tus guías guardadas', 'tus grupos', 'tus comentarios']) {
+      expect(host.textContent).toContain(what)
+    }
     await mount(<ExportCard email={EMAIL} board />)
     expect(host.textContent).toMatch(/lo que escribiste en el tablero/)
   })
