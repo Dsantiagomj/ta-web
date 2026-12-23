@@ -247,11 +247,11 @@ const DB_BACKUP_CRON = '30 5 * * *'
  * - Limpia antes de volcar: un volumen lleno no puede bloquear las copias siguientes, y un
  *   volcado fallido no deja su .part. Borra por número y no por fecha: si pg_dump falla días
  *   seguidos, no llega ninguna copia nueva y no se borra ninguna de las buenas.
- * - Sube a R2 (S3 con firma SigV4 de curl) la copia de hoy y las de los dos días anteriores
- *   que no llegaron. Las más viejas no: en R2 cada una dura 30 días desde que llega, y la
+ * - Sube a R2 (S3 con firma SigV4 de curl) la copia de hoy y las de menos de tres días que
+ *   no llegaron. Las más viejas no: en R2 cada una dura 30 días desde que llega, y la
  *   política de privacidad promete un máximo. Una subida que falla se reintenta, y una parada
- *   un minuto se corta. Si aun así falla, la del volumen queda
- *   y sube al día siguiente.
+ *   un minuto se corta. Si aun así falla, la del volumen queda y lo intentan las dos corridas
+ *   siguientes.
  * - Al salir avisa a Sentry: `ok` si todo salió bien, `error` si algo falló. Si la tarea ni
  *   arranca (o no llega a instalar curl), el monitor da la corrida por perdida a los 60
  *   minutos y Sentry avisa igual. La primera llamada crea el monitor con esta configuración.
@@ -273,16 +273,19 @@ export const DB_BACKUP_SCRIPT = [
   'trap finish EXIT',
   'rm -f /backups/ta-web-*.dump.part',
   'ls -1t /backups/ta-web-*.dump 2>/dev/null | tail -n +14 | xargs -r rm -f',
-  'pg_dump "$DATABASE_URL" -Fc --no-owner --no-privileges -f "$f.part"',
-  'mv "$f.part" "$f"',
+  // Si pg_dump falla, la corrida sigue para subir las copias pendientes y acaba en error.
+  'bad=0; today=',
+  'if pg_dump "$DATABASE_URL" -Fc --no-owner --no-privileges -f "$f.part"; then mv "$f.part" "$f"; today=$f; else echo "No se pudo volcar la base" >&2; bad=1; fi',
   'ls -lh /backups',
   '[ -n "${BACKUP_S3_ENDPOINT:-}" ] && [ -n "${BACKUP_S3_BUCKET:-}" ] && [ -n "${BACKUP_S3_ACCESS_KEY_ID:-}" ] && [ -n "${BACKUP_S3_SECRET_ACCESS_KEY:-}" ] || { echo "Faltan las variables BACKUP_S3_* del bucket de R2" >&2; exit 1; }',
   'net',
   'r2() { curl -sS --connect-timeout 30 --aws-sigv4 aws:amz:auto:s3 --user "$BACKUP_S3_ACCESS_KEY_ID:$BACKUP_S3_SECRET_ACCESS_KEY" "$@"; }',
-  // Si no se sabe si una copia está en R2, se sube: el candado del bucket no deja pisarla.
+  // Si no se sabe si una copia está en R2, se sube: el candado del bucket no deja pisarla. Por
+  // eso, tras una subida fallida se vuelve a preguntar: puede que ya estuviera.
   'stored() { [ "$(r2 -I -m 60 --retry 3 -o /dev/null -w "%{http_code}" "$1")" = 200 ]; }',
   'send() { r2 -f -m 1800 --speed-limit 1000 --speed-time 60 --retry 5 --retry-all-errors --retry-max-time 1800 -T "$1" "$2" && echo "En R2: ${1##*/}"; }',
-  // La más nueva primero. La primera que falla corta la corrida: si R2 no responde, las demás
+  // La de hoy primero, y por su nombre: sube aunque no se puedan listar las anteriores. La primera que falla corta la corrida: si R2 no responde, las demás
   // tampoco subirían.
-  'for d in $(find /backups -name "ta-web-*.dump" -mtime -3 | sort -r); do u=$BACKUP_S3_ENDPOINT/$BACKUP_S3_BUCKET/${d##*/}; stored "$u" || send "$d" "$u"; done',
+  'for d in $today $(find /backups -name "ta-web-*.dump" ! -name "${f##*/}" -mtime -3 | sort -r); do u=$BACKUP_S3_ENDPOINT/$BACKUP_S3_BUCKET/${d##*/}; stored "$u" || send "$d" "$u" || stored "$u"; done',
+  'exit "$bad"',
 ].join('; ')

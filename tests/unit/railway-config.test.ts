@@ -473,7 +473,13 @@ describe('copias de la base', () => {
     // están en R2.
     function run(
       env: Record<string, string | undefined>,
-      fail: { dump?: boolean; upload?: boolean; install?: boolean } = {},
+      fail: {
+        dump?: boolean
+        upload?: boolean
+        install?: boolean
+        firstHead?: boolean
+        find?: boolean
+      } = {},
       { earlier = [], stored = [] }: { earlier?: number[]; stored?: number[] } = {},
     ) {
       const root = mkdtempSync(path.join(tmpdir(), 'db-backup-run-'))
@@ -492,6 +498,7 @@ describe('copias de la base', () => {
         writeFileSync(path.join(bin, name), `#!/bin/sh\n${body}\n`)
         chmodSync(path.join(bin, name), 0o755)
       }
+      if (fail.find) stub('find', 'exit 1')
       stub('apt-get', `echo "apt-get $*" >> "${log}"\nexit ${fail.install ? 100 : 0}`)
       stub(
         'pg_dump',
@@ -507,6 +514,10 @@ describe('copias de la base', () => {
         [
           `printf "curl" >> "${log}"; for a in "$@"; do printf " [%s]" "$a" >> "${log}"; done; echo >> "${log}"`,
           // La pregunta por una copia (HEAD) contesta su código, como `-w "%{http_code}"`.
+          // Con `firstHead`, la primera pregunta no obtiene respuesta y las siguientes sí.
+          fail.firstHead
+            ? `case "$*" in *" -I "*) if [ -e "${root}/asked" ]; then printf 200; exit 0; fi; touch "${root}/asked"; printf 000; exit 28;; esac`
+            : '',
           `case "$*" in *" -I "*) case "$*" in ${[...stored.map((days) => `*${dumpFrom(days)}*`), '*nunca*'].join('|')}) printf 200;; *) printf 404;; esac; exit 0;; esac`,
           fail.upload ? 'case "$*" in *aws-sigv4*) exit 22;; esac' : '',
           'exit 0',
@@ -607,6 +618,22 @@ describe('copias de la base', () => {
       expect(stderr).toContain('No se pudo avisar a Sentry')
     })
 
+    it('si pg_dump falla, sube igual las copias pendientes y avisa a Sentry del error', () => {
+      const { status, calls, files } = run(ENV, { dump: true }, { earlier: [1] })
+
+      expect(status).not.toBe(0)
+      expect(files).toEqual([dumpFrom(1)])
+      expect(uploaded(calls)).toEqual([dumpFrom(1)])
+      expect(checkIns(calls)).toEqual([expect.objectContaining({ status: 'error' })])
+    })
+
+    it('sube la copia de hoy aunque no se puedan listar las anteriores', () => {
+      const { status, calls, files } = run(ENV, { find: true })
+
+      expect(status).toBe(0)
+      expect(uploaded(calls)).toEqual(files)
+    })
+
     it('sube también las copias de los dos días anteriores que no llegaron a R2, la de hoy primero', () => {
       const { status, stderr, calls } = run(ENV, {}, { earlier: [1, 2], stored: [1] })
 
@@ -622,6 +649,14 @@ describe('copias de la base', () => {
 
       expect(status).toBe(0)
       expect(uploaded(calls)).toHaveLength(1)
+    })
+
+    // El candado de R2 rechaza subir otra vez una copia que ya está.
+    it('no da error si la copia ya estaba en R2 y la pregunta no obtuvo respuesta', () => {
+      const { status, stderr, calls } = run(ENV, { firstHead: true, upload: true })
+
+      expect(status, stderr).toBe(0)
+      expect(checkIns(calls)).toEqual([expect.objectContaining({ status: 'ok' })])
     })
 
     it('reintenta la subida y corta la que se queda parada', () => {
