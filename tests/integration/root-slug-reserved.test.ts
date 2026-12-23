@@ -10,7 +10,7 @@ import { startPayload } from './payload'
 let payload: Payload
 
 // Si una regla fallara, el documento creado se borra para no ensuciar las demás pruebas.
-const RESERVED = ['entrar', 'cuenta', 'premium', 'compacto', 'sistema']
+const RESERVED = ['entrar', 'cuenta', 'premium', 'compacto', 'sistema', 'novedades']
 
 async function cleanUp() {
   for (const collection of ['quest-guides', 'pages'] as const) {
@@ -41,7 +41,7 @@ async function createdWith(collection: 'quest-guides' | 'pages', slug: string) {
 }
 
 describe('slugs reservados en las colecciones de la raíz', () => {
-  for (const slug of ['entrar', 'cuenta', 'premium', 'compacto']) {
+  for (const slug of ['entrar', 'cuenta', 'premium', 'compacto', 'novedades']) {
     it(`una guía y una página con el slug «${slug}» se rechazan`, async () => {
       for (const collection of ['quest-guides', 'pages'] as const) {
         const error = await createdWith(collection, slug)

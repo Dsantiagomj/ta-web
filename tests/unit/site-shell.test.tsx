@@ -525,6 +525,14 @@ describe('SiteFooter', () => {
     }
   })
 
+  it('las novedades se enlazan una vez, las últimas de Explorar, aunque Torre cambie las secciones', () => {
+    for (const markup of [footer(), html(<SiteFooter year={2026} sections={[]} />)]) {
+      const explore = markup.slice(markup.indexOf('ft-explore'), markup.indexOf('</nav>'))
+      expect(explore).toMatch(/<li><a href="\/novedades">Novedades<\/a><\/li><\/ul>$/)
+      expect(markup.match(/href="\/novedades"/g)).toHaveLength(1)
+    }
+  })
+
   it('Checklists lleva al índice de la app, no a la web de siempre', () => {
     const markup = footer()
     expect(markup).toContain('<a href="/checklists">Checklists</a>')

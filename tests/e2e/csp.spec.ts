@@ -121,6 +121,7 @@ test.describe('el uso normal del sitio no deja violaciones', () => {
     '/guias-dofus': '/guias-dofus',
     '/metalogros': '/metalogros',
     '/checklists': '/checklists',
+    '/novedades': '/novedades',
   }
 
   for (const [name, path] of Object.entries(pages)) {

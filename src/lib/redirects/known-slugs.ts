@@ -138,6 +138,7 @@ const OWN_ROUTES = new Map<string, 'any' | 'one' | 'optional' | readonly string[
   ['metalogros', []],
   ['guias-dofus', []],
   ['premium', []],
+  ['novedades', []],
   ['buscar', []],
   ['sistema', []],
   ['og', []],

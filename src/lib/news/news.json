@@ -1,0 +1,333 @@
+{
+  "next": {
+    "approved": false,
+    "items": [
+      {
+        "icon": "game/cabezas/sacrogrito-mujer.webp",
+        "title": "Tus personajes, ordenados por servidor",
+        "text": "Si juegas en varios servidores, «Personaje» los agrupa y pone primero el del personaje con el que estás jugando.",
+        "href": "/cuenta/personaje",
+        "link": "Ir a Personaje",
+        "premium": true
+      }
+    ],
+    "small": [
+      {
+        "text": "Al crear un personaje eliges siempre su servidor. Si tienes uno antiguo sin servidor, «Personaje» te lo pide."
+      }
+    ]
+  },
+  "quiet": [],
+  "days": [
+    {
+      "date": "2026-12-23",
+      "versions": ["v1.26.0"],
+      "items": [
+        {
+          "icon": "game/piedras-de-alma/enorme.webp",
+          "title": "Las almas del Ocre, dentro de la checklist del 1 al 200",
+          "text": "Cada paso con una mazmorra que cuenta para el Ocre te dice qué alma capturar y con qué piedra. Si la marcas ahí, también queda marcada en la checklist del Dofus Ocre.",
+          "href": "/checklist-progresion#paso-34",
+          "link": "Ver un paso con almas",
+          "image": {
+            "name": "almas",
+            "alt": "Un paso de la checklist con las almas de Girasol Hambriento, Jalató Real y Mob Lasponja, y la piedra que pide cada una.",
+            "width": 800,
+            "height": 374
+          }
+        },
+        {
+          "icon": "game/objetivos/free.webp",
+          "title": "Los metalogros de cada personaje",
+          "text": "En «Misiones y logros» eliges un personaje y ves qué logros tiene completos y qué misiones le faltan.",
+          "href": "/metalogros",
+          "link": "Ir a Misiones y logros",
+          "premium": true
+        },
+        {
+          "icon": "game/dofus/dofus-esmeralda.webp",
+          "title": "El planificador se guarda en tu cuenta",
+          "text": "Los Dofus que elegiste, las mazmorras hechas y los objetos que ya tienes te esperan en cualquier dispositivo.",
+          "href": "/planificador",
+          "link": "Abrir el planificador",
+          "premium": true
+        }
+      ],
+      "small": [
+        { "text": "Las checklists largas abren más rápido." },
+        {
+          "text": "Una misión terminada en otra página o en otro dispositivo sale siempre marcada en tu checklist."
+        },
+        {
+          "text": "Un comentario ya no se pierde si cierras la pestaña justo después de publicarlo."
+        },
+        { "text": "Si una dirección no existe, la página te ofrece el buscador." },
+        {
+          "text": "Puedes crear muchos más personajes, y la lista tiene buscador.",
+          "premium": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "versions": ["v1.25.1", "v1.25.0", "v1.24.2", "v1.24.1", "v1.24.0"],
+      "items": [],
+      "small": [
+        { "text": "El buscador de una checklist encuentra un paso por el nombre de sus misiones." },
+        { "text": "La checklist ya no da saltos mientras carga." },
+        { "text": "Descargar tus datos o borrar tu cuenta pide un código que te llega al correo." },
+        {
+          "text": "En la guía encima del juego, las capturas se abren en grande en su propia ventana.",
+          "premium": true
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "versions": ["v1.23.0"],
+      "items": [
+        {
+          "icon": "game/mision.webp",
+          "title": "Las checklists, encima del juego",
+          "text": "Una ventana pequeña te lleva misión a misión, sin cambiar de pestaña. En el ordenador, con Chrome o Edge, se queda encima de Dofus; en otros navegadores la pones al lado.",
+          "href": "/checklists",
+          "link": "Elegir una checklist",
+          "premium": true,
+          "image": {
+            "name": "encima",
+            "alt": "La ventana pequeña de una checklist, con la misión Seis pies bajo tierra, su coordenada y el botón «Hecha».",
+            "width": 800,
+            "height": 680
+          }
+        }
+      ],
+      "small": []
+    },
+    {
+      "date": "2026-12-20",
+      "versions": ["v1.22.0"],
+      "items": [
+        {
+          "icon": "game/objetivos/bring.webp",
+          "title": "Trae a tu cuenta lo que ya habías marcado",
+          "text": "Si usabas las checklists sin cuenta, elige en qué personaje guardar ese progreso. Si te equivocas, tienes 30 días para deshacerlo desde «Personaje».",
+          "href": "/cuenta/personaje",
+          "link": "Ir a Personaje"
+        }
+      ],
+      "small": [
+        { "text": "El texto de las guías aparece antes." },
+        { "text": "Corregimos varios fallos al guardar el progreso." },
+        { "text": "Corregimos botones, pestañas y nombres largos que no cabían en el móvil." }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "versions": ["v1.21.0"],
+      "items": [
+        {
+          "icon": "game/cabezas/yopuka-hombre.webp",
+          "title": "Haz una checklist con tu grupo",
+          "text": "Invita a tus amigos con un enlace. Cada uno marca lo suyo y todos ven por qué paso va el resto. Solo quien crea el grupo necesita Premium: los demás entran con una cuenta gratis.",
+          "href": "/checklists",
+          "link": "Elegir una checklist",
+          "premium": true,
+          "image": {
+            "name": "grupo",
+            "alt": "El panel del grupo, con el avance de tres personajes y el paso por el que va cada uno.",
+            "width": 770,
+            "height": 546
+          }
+        },
+        {
+          "icon": "game/kamas.webp",
+          "title": "La lista de compras de tu ruta",
+          "text": "El planificador suma los objetos que piden las misiones que te faltan. Los tachas a medida que los consigues.",
+          "href": "/planificador",
+          "link": "Abrir el planificador",
+          "premium": true
+        }
+      ],
+      "small": [
+        { "text": "El planificador te dice qué mazmorras hacer antes de empezar.", "premium": true }
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "versions": ["v1.20.1", "v1.20.0"],
+      "items": [
+        {
+          "icon": "game/cabezas/ocra-mujer.webp",
+          "title": "Ya puedes crear tu cuenta",
+          "text": "Es gratis: entras con tu correo, con Google o con Discord, y tu progreso te sigue a cualquier dispositivo. Sin cuenta, todo sigue funcionando como siempre.",
+          "href": "/entrar/registro",
+          "link": "Crear una cuenta",
+          "image": {
+            "name": "cuenta",
+            "alt": "La página para entrar, con Google, Discord o correo.",
+            "width": 800,
+            "height": 500
+          }
+        },
+        {
+          "icon": "game/objetivos/npc.webp",
+          "title": "Comenta en las guías",
+          "text": "Al final de cada guía de misión puedes preguntar, contar un truco o avisar de algo que cambió. Para escribir necesitas una cuenta.",
+          "href": "/el-barbero-de-anutropia",
+          "link": "Ver una guía"
+        },
+        {
+          "icon": "game/dofus/dofus-turquesa.webp",
+          "title": "El planificador de Dofus",
+          "text": "Elige los Dofus que quieres y te arma la ruta: solo las misiones que le faltan a tu personaje, en orden y juntas por zona.",
+          "href": "/planificador",
+          "link": "Ver el planificador",
+          "premium": true,
+          "image": {
+            "name": "planificador",
+            "alt": "El planificador, con los Dofus que se pueden elegir.",
+            "width": 800,
+            "height": 478
+          }
+        },
+        {
+          "icon": "game/cabezas/sram-hombre.webp",
+          "title": "Un progreso para cada personaje",
+          "text": "Crea todos los que juegas, elige con cuál estás y mira en «Mi equipo» qué misiones le faltan a cada uno. Lo que marcas en una guía sale hecho en toda la web.",
+          "href": "/premium",
+          "link": "Ver qué incluye Premium",
+          "premium": true
+        },
+        {
+          "icon": "game/objetivos/map.webp",
+          "title": "Las guías, mientras juegas",
+          "text": "Ponlas en una ventana encima del juego, guárdalas para leerlas sin conexión y deja tus notas en cada paso.",
+          "href": "/premium",
+          "link": "Ver qué incluye Premium",
+          "premium": true
+        }
+      ],
+      "small": [
+        {
+          "text": "Los temas Bonta, Brâkmar y Ocre pasan a Premium. Amakna y Arcano siguen gratis."
+        },
+        { "text": "Contador de almas repetidas en la checklist del Dofus Ocre.", "premium": true }
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "versions": ["v1.19.0", "v1.18.0", "v1.17.0"],
+      "items": [],
+      "small": [
+        { "text": "Lo que Torre publica o corrige se ve en la web en menos de un minuto." },
+        {
+          "text": "En las checklists, las coordenadas y el nivel de cada misión van en su propia columna."
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "versions": ["v1.11.0", "v1.10.0", "v1.9.1", "v1.9.0", "v1.8.2"],
+      "items": [],
+      "small": [
+        {
+          "text": "Las misiones de alineamiento de Bonta y de Brâkmar salen en el panel de su ciudad."
+        },
+        { "text": "«Necesitarás» reconoce más objetos y los enseña con su icono." },
+        { "text": "Lo que desmarcas ya no vuelve a aparecer marcado." }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "versions": ["v1.8.1", "v1.8.0", "v1.7.2"],
+      "items": [],
+      "small": [
+        { "text": "Cada checklist enseña los Dofus que consigues por el camino." },
+        { "text": "El buscador de «Misiones y logros» encuentra todas las misiones y guías." }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "versions": ["v1.7.1", "v1.7.0"],
+      "items": [
+        {
+          "icon": "game/combate.webp",
+          "title": "Lo que te hace falta antes de empezar una checklist",
+          "text": "Cada prerrequisito tiene su icono, su zona y el enlace a su guía. La pestaña «Objetos» ahora tiene buscador.",
+          "href": "/checklist-nebuloso",
+          "link": "Ver la del Dofus Nebuloso",
+          "image": {
+            "name": "prerrequisitos",
+            "alt": "La pestaña Prerrequisitos de la checklist del Dofus Nebuloso.",
+            "width": 800,
+            "height": 500
+          }
+        }
+      ],
+      "small": []
+    },
+    {
+      "date": "2026-12-03",
+      "versions": ["v1.6.2", "v1.6.1", "v1.6.0", "v1.5.0"],
+      "items": [],
+      "small": [
+        {
+          "text": "En las checklists, una misión hecha se ve en verde y la puedes deshacer desde el aviso."
+        },
+        { "text": "Las páginas y las imágenes cargan más rápido." }
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "versions": ["v1.4.0", "v1.3.0", "v1.2.0", "v1.1.1", "v1.1.0", "v1.0.2", "v1.0.1"],
+      "items": [
+        {
+          "icon": "game/objetivos/free.webp",
+          "title": "Logros que se dividen en dos caminos",
+          "text": "Cuando un logro te hace elegir, cada vía sale con sus misiones y sus objetos. Así decides antes de empezar.",
+          "href": "/el-monarquico",
+          "link": "Ver El monárquico",
+          "image": {
+            "name": "vias",
+            "alt": "Los objetos del logro El monárquico, separados entre Traidor y No traidor.",
+            "width": 800,
+            "height": 501
+          }
+        }
+      ],
+      "small": [
+        {
+          "text": "En las checklists, cada misión y cada logro llevan su icono y el enlace a su guía."
+        },
+        { "text": "En la guía de un Dofus, su ficha se queda a la vista mientras bajas." }
+      ]
+    },
+    {
+      "date": "2026-12-01",
+      "versions": ["v1.0.0"],
+      "items": [
+        {
+          "icon": "torre/recorte.webp",
+          "title": "Estrenamos web",
+          "text": "Las guías de Torre tienen casa nueva, con las direcciones de siempre: misiones, logros, guías de cada Dofus y checklists que guardan tu progreso sin crear cuenta.",
+          "href": "/",
+          "link": "Ir a la portada",
+          "image": {
+            "name": "inicio",
+            "alt": "La portada nueva de Torrente Arcano.",
+            "width": 800,
+            "height": 500
+          }
+        },
+        {
+          "icon": "game/dofus/dolmanax.webp",
+          "title": "La checklist del nivel 1 al 200",
+          "text": "Un solo camino con todos los Dofus: qué misión toca, dónde parar y qué objetos llevar en cada paso.",
+          "href": "/checklist-progresion",
+          "link": "Abrir la checklist"
+        }
+      ],
+      "small": [{ "text": "Si Torre está en directo, la portada te avisa." }]
+    }
+  ]
+}

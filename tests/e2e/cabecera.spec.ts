@@ -873,7 +873,12 @@ test.describe('pie', () => {
     const footer = page.getByRole('contentinfo')
     await expect(footer.getByRole('heading', { name: 'Torre', exact: true })).toBeVisible()
     const explore = footer.getByRole('navigation', { name: 'Explorar' })
-    await expect(explore.getByRole('link')).toHaveText(['Misiones y logros', 'Dofus', 'Checklists'])
+    await expect(explore.getByRole('link')).toHaveText([
+      'Misiones y logros',
+      'Dofus',
+      'Checklists',
+      'Novedades',
+    ])
     for (const name of ['Clases', 'Mazmorras']) {
       await expect(explore.locator('.ft-soon', { hasText: name })).toContainText('Próximamente')
     }

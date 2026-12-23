@@ -32,6 +32,8 @@ export const RESERVED_SLUGS: readonly string[] = [
   'tablero',
   // La invitación a un grupo de checklist, /grupo/<código> (PREM-7).
   'grupo',
+  // Las novedades de la web, escritas en el repo (src/lib/news/news.json).
+  'novedades',
   // La tarjeta de la marca al compartir (src/app/(frontend)/og/route.ts).
   'og',
   // La ruta con la que el proxy resuelve una dirección desconocida (src/proxy.ts).

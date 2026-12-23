@@ -73,6 +73,7 @@ describe('classifyPath', () => {
       '/guardadas',
       '/sin-conexion',
       '/planificador',
+      '/novedades',
       '/grupo/k7Q2mPx9Lw3tRb8z',
     ]) {
       expect(classifyPath(path, exists), path).toEqual({ kind: 'pass' })
@@ -162,6 +163,7 @@ describe('classifyPath', () => {
       // Las rutas propias, más allá de sus páginas: la portada ([[...inicio]]) se quedaba con
       // ellas y guardaba un 404 por cada dirección inventada.
       '/premium/x',
+      '/novedades/x',
       '/cuenta/x',
       '/cuenta/personaje/x',
       '/entrar/x',

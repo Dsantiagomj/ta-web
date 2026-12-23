@@ -3,6 +3,7 @@ import { useId } from 'react'
 import { Lockup } from '@/components/brand/Lockup'
 
 import { SocialIcon, UpIcon } from './icons'
+import { NEWS_PATH } from '@/lib/news/path'
 import { resolveSiteSettings, type SiteSettings } from '@/lib/site-copy/resolve'
 
 import { LEGAL_LINKS, type NavLink, type Section, SECTIONS, social, TOP_ANCHOR } from './nav'
@@ -29,6 +30,7 @@ const CHANNELS = ['twitch', 'kick', 'youtube'] as const
  * enlaces legales llegan de la colección pages (legalLinks); sin ellos, van a Squarespace.
  * Los textos, el nombre del © y las redes son de «Ajustes del sitio» (loadSiteSettings); las
  * secciones de Explorar, en su orden y sin las ocultas, de «Navegación» (loadNavigation).
+ * «Novedades» cierra siempre Explorar: es del repo, no una sección del panel.
  */
 export function SiteFooter({
   year,
@@ -93,6 +95,9 @@ export function SiteFooter({
                 )}
               </li>
             ))}
+            <li>
+              <a href={NEWS_PATH}>{s.news}</a>
+            </li>
           </ul>
         </nav>
 
