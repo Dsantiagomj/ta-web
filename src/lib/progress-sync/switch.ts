@@ -17,7 +17,7 @@ import {
 
 import { changedEntries, fromEntries, type SyncEntry } from './entries'
 import { clearQueue, readQueue, readState, writeState, type SyncStorage } from './queue'
-import { activeSync, relaunchSync } from './start'
+import { activeSync, relaunchSync, whileChanging } from './start'
 import { createPageSync, localCapturedAt, progressText, sendAll } from './sync'
 import { pullEntries, type FetchLike } from './transport'
 
@@ -45,7 +45,10 @@ export interface SwitchDeps {
   fetch?: FetchLike
 }
 
-export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promise<SwitchOutcome> {
+export const switchCharacter = (id: string, deps: SwitchDeps = {}): Promise<SwitchOutcome> =>
+  whileChanging(change(id, deps))
+
+async function change(id: string, deps: SwitchDeps): Promise<SwitchOutcome> {
   const storage = deps.storage ?? localStore()
   if (!storage) return 'busy'
   const fetcher = deps.fetch ?? ((input, init) => window.fetch(input, init))
@@ -63,17 +66,22 @@ export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promis
   // `sendAll` recoge lo marcado y lo envía al personaje que se deja.
   relaunchSync()
   // Lo que se marque mientras tanto y no quepa en el navegador no está en ningún otro sitio.
-  const late: SyncEntry[] = []
+  // Es del personaje que había al marcarlo: otra pestaña pudo cambiarlo también.
+  let late: SyncEntry[] = []
+  let lateOf = state.profile
   const unhook = onProgressWrite((before, after, _written, saved) => {
-    if (!saved) late.push(...changedEntries(parseProgress(before), parseProgress(after)))
+    if (saved) return
+    const { profile } = readState(storage)
+    if (profile !== lateOf) late = []
+    lateOf = profile
+    late.push(...changedEntries(parseProgress(before), parseProgress(after)))
   })
   const sender = createPageSync(storage)
   /** Nada cambió: el que estaba vuelve a sincronizar, con lo que solo sabía esta pestaña. */
   const resume = () => {
     unhook()
-    // Si otra pestaña cambió de personaje, esas marcas ya no son del que hay.
-    const same = readState(storage).profile === state.profile
-    relaunchSync(storage, same ? [...sender.unsaved, ...late] : [])
+    const same = readState(storage).profile === lateOf
+    relaunchSync(storage, [...sender.unsaved, ...(same ? late : [])])
   }
   const sent = await sendAll(storage, sender, running.unsaved)
   if (!sent.all) {

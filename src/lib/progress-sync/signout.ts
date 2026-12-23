@@ -24,7 +24,7 @@ import { toEntries, type SyncEntry } from './entries'
 import { restoreGuest } from './guest'
 import { startImport } from './imports'
 import { enqueue, readState, writeState, type SyncStorage } from './queue'
-import { activeSync } from './start'
+import { activeSync, settled } from './start'
 import { createPageSync, sendAll, type Sync } from './sync'
 import type { FetchLike } from './transport'
 
@@ -56,6 +56,8 @@ let signOutImport: string | undefined
  * ese caso, porque quien pulsa «Cerrar sesión» eligió salir.
  */
 export async function beforeSignOut(deps: SignOutDeps = {}): Promise<boolean | 'cancelled'> {
+  // Un cambio de personaje a medias sabe cosas que no están en ningún otro sitio.
+  await settled()
   const ready = await sendAndClear(deps)
   if (ready === true) await forgetAccountTraces()
   return ready

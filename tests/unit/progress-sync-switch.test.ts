@@ -303,11 +303,12 @@ describe('cambiar de personaje', () => {
       await linWithUnsent()
       await activeSync()!.flush({ wait: true })
       calls.length = 0
+      const full = { off: false }
       const setItem = window.localStorage.setItem.bind(window.localStorage)
       const spy = vi
         .spyOn(window.localStorage, 'setItem')
         .mockImplementation((key: string, value: string) => {
-          if (key === PROGRESS_KEY || key === QUEUE_KEY) {
+          if (!full.off && (key === PROGRESS_KEY || key === QUEUE_KEY)) {
             throw new DOMException('lleno', 'QuotaExceededError')
           }
           setItem(key, value)
@@ -319,7 +320,7 @@ describe('cambiar de personaje', () => {
       })
       const mark = (id: string, at: number) =>
         view.update((p) => ({ ...p, quests: { ...p.quests, [id]: { o: 'done', at } } }))
-      return { view, mark }
+      return { view, mark, full }
     }
     const signOut = () =>
       beforeSignOut({ storage: window.localStorage, sync: activeSync(), fetch: window.fetch })
@@ -363,6 +364,54 @@ describe('cambiar de personaje', () => {
       expect(await signOut()).toBe(true)
       expect(sentTo('lin')).toEqual(expect.arrayContaining(['3', '4']))
       expect(sentTo('kiwi')).toEqual([])
+    })
+
+    /** Mientras se trae a Kiwi, una vez, `run`. */
+    const whilePulling = (run: () => unknown) => {
+      const answer = window.fetch
+      let ran = false
+      vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+        const response = await answer(url, init)
+        if (!ran && url.includes('profile=kiwi')) {
+          ran = true
+          await run()
+        }
+        return response
+      })
+    }
+
+    it('otra pestaña cambia a Kiwi mientras tanto: lo marcado ya con Kiwi va a Kiwi', async () => {
+      const { view, mark, full } = await fullPage()
+      whilePulling(() => {
+        full.off = true
+        const kiwi = { ...emptyProgress(), quests: { 77: { o: 'done' as const, at: 300 } } }
+        window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(kiwi))
+        window.localStorage.setItem(
+          STATE_KEY,
+          JSON.stringify({ v: 1, profile: 'kiwi', capturedAt: 300 }),
+        )
+        full.off = false
+        view.refresh()
+        expect(mark('9', 500)).toBe(false)
+      })
+      await switchCharacter('kiwi')
+      expect(await signOut()).toBe(true)
+      expect(sentTo('kiwi')).toContain('9')
+      expect(sentTo('lin')).not.toContain('9')
+    })
+
+    it('cerrar sesión con el cambio en marcha espera a que acabe y no pierde nada', async () => {
+      const { mark } = await fullPage()
+      let ready: Promise<unknown> | undefined
+      whilePulling(() => {
+        mark('4', 500)
+        ready = beforeSignOut({ storage: window.localStorage, fetch: window.fetch })
+        // Kiwi tarda en llegar: a cerrar sesión le daría tiempo a acabar antes.
+        return Promise.race([ready, new Promise((resolve) => setTimeout(resolve, 100))])
+      })
+      await switchCharacter('kiwi')
+      expect(await ready).toBe(true)
+      expect(sentTo('lin')).toContain('4')
     })
   })
 
