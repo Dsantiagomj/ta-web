@@ -211,6 +211,18 @@ describe('startPlanner', () => {
     expect(Object.keys(readProgress(localStorage).quests).sort()).toEqual(['1', '4'])
   })
 
+  it('si otra pestaña ya la había marcado, no ofrece deshacer lo que no hizo este botón', () => {
+    mount()
+    card('esmeralda').click()
+    const other = markQuest(readProgress(localStorage), 1, true, 1)
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(other))
+    out().querySelector<HTMLButtonElement>('[data-plan-done="1"]')!.click()
+    const toast = document.querySelector('.qd-toast')!
+    expect(toast.textContent).toContain('«Misión 1» hecha')
+    expect(toast.querySelector('.qd-toast__act')).toBeNull()
+    expect(readProgress(localStorage).quests['1']?.at).toBe(1)
+  })
+
   it('al volver con atrás enseña lo que otra página marcó', () => {
     mount()
     card('esmeralda').click()

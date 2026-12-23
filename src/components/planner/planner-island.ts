@@ -1057,12 +1057,12 @@ export function startPlanner(
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
   let holding = false
 
-  /** Guarda el progreso con la misión marcada o no; false si no se pudo. */
+  /** Guarda el progreso con la misión marcada o no; «same» si ya estaba así, false si no se pudo. */
   const mark = (id: number, on: boolean) => {
     // Otra pestaña pudo guardar sin que esta lo sepa: se parte de lo guardado, no de lo pintado.
     progress = readProgress(storage)
     const next = markQuest(progress, id, on, Date.now())
-    if (next === progress) return true
+    if (next === progress) return 'same'
     if (!writeProgress(storage, next)) {
       say(qd.unsaved)
       return false
@@ -1078,16 +1078,19 @@ export function startPlanner(
     const row = button.closest<HTMLElement>('.plan-row')
     // La fila se va con su animación y recién entonces se recalcula la ruta.
     holding = !reducedMotion()
-    if (!mark(id, true)) {
+    const marked = mark(id, true)
+    if (!marked) {
       holding = false
       return
     }
     button.setAttribute('aria-pressed', 'true')
     row?.setAttribute('data-leaving', '')
-    say(qd.toastDone(quest.title), () => {
+    // Si ya la había marcado otra pestaña, no hay nada de este botón que deshacer.
+    const undo = () => {
       mark(id, false)
       render(true)
-    })
+    }
+    say(qd.toastDone(quest.title), marked === 'same' ? undefined : undo)
     window.setTimeout(
       () => {
         holding = false
