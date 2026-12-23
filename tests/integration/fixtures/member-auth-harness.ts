@@ -86,12 +86,13 @@ function unsignedJwt(claims: Record<string, unknown>): string {
 /**
  * `fetch` falso: Turnstile según el secreto, haveibeenpwned según la clave, y los dos
  * proveedores OAuth (AUTH-4 y AUTH-5): el intercambio del código y la ficha de usuario salen
- * de `oauth.google` y `oauth.discord`, que cada prueba rellena antes de abrir el callback.
+ * del perfil que `oauthCallback` guarda en `oauth` con su propio código, así que varios
+ * callbacks a la vez no se mezclan.
  * Nada más sale: cualquier otra dirección lanza.
  */
 export function fakeNetwork() {
   const requested: string[] = []
-  const oauth: { google?: FakeOAuthProfile; discord?: FakeOAuthProfile } = {}
+  const oauth = new Map<string, FakeOAuthProfile>()
   const breachedHashes = new Set(
     [BREACHED_PASSWORD].map((password) =>
       createHash('sha1').update(password).digest('hex').toUpperCase(),
@@ -114,8 +115,9 @@ export function fakeNetwork() {
         .map((hash) => `${hash.slice(5)}:42`)
       return new Response([`0000000000000000000000000000000000A:0`, ...lines].join('\r\n'))
     }
-    if (url === 'https://oauth2.googleapis.com/token' && oauth.google) {
-      const { id, email, verified, name = 'Miembro de Google' } = oauth.google
+    const code = new URLSearchParams(String(init?.body ?? '')).get('code') ?? ''
+    if (url === 'https://oauth2.googleapis.com/token' && oauth.has(code)) {
+      const { id, email, verified, name = 'Miembro de Google' } = oauth.get(code)!
       return Response.json({
         access_token: 'google-access-token',
         token_type: 'Bearer',
@@ -123,17 +125,18 @@ export function fakeNetwork() {
         id_token: unsignedJwt({ sub: id, email, email_verified: verified, name }),
       })
     }
-    if (url === 'https://discord.com/api/oauth2/token' && oauth.discord) {
+    if (url === 'https://discord.com/api/oauth2/token' && oauth.has(code)) {
       return Response.json({
-        access_token: 'discord-access-token',
+        access_token: code,
         token_type: 'Bearer',
         expires_in: 3600,
         scope: 'identify email',
       })
     }
     // Better Auth escribe la ruta como `users/%40me`.
-    if (url.startsWith('https://discord.com/api/users/') && oauth.discord) {
-      const { id, email, verified, name = 'miembro-discord' } = oauth.discord
+    const bearer = new Headers(init?.headers).get('authorization')?.replace('Bearer ', '') ?? ''
+    if (url.startsWith('https://discord.com/api/users/') && oauth.has(bearer)) {
+      const { id, email, verified, name = 'miembro-discord' } = oauth.get(bearer)!
       return Response.json({
         id,
         username: name,
@@ -247,7 +250,8 @@ export async function oauthCallback(
   profile: FakeOAuthProfile,
   { cookie, device }: { cookie?: string; device?: string } = {},
 ) {
-  network.oauth[provider] = profile
+  const code = randomUUID()
+  network.oauth.set(code, profile)
   // `device` es el id de la cookie `ta-device` del navegador (devices.ts).
   const sent = [...(cookie ? [cookie] : []), ...(device ? [`ta-device=${device}`] : [])]
   const start = await postJson(
@@ -263,7 +267,7 @@ export async function oauthCallback(
   return settled(
     auth.handler(
       new Request(
-        `${ORIGIN}/api/auth/callback/${provider}?code=codigo&state=${encodeURIComponent(state!)}`,
+        `${ORIGIN}/api/auth/callback/${provider}?code=${code}&state=${encodeURIComponent(state!)}`,
         { headers: { cookie: cookies.join('; '), 'cf-connecting-ip': freshIp() } },
       ),
     ),

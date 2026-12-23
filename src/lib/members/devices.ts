@@ -6,7 +6,7 @@
 // para tener más personajes, y el panel ve el resto (/admin/dispositivos).
 import { createHmac, randomBytes, randomUUID } from 'node:crypto'
 
-import { and, count, eq, gt, lte, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, eq, gt, lte, sql } from '@payloadcms/db-postgres/drizzle'
 import type { BetterAuthPlugin, GenericEndpointContext } from 'better-auth'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
 
@@ -21,6 +21,8 @@ export const DEVICE_COOKIE = 'ta-device'
 const DEVICE_MAX_AGE_SECONDS = 400 * 24 * 60 * 60
 const DEVICE_ID = /^[A-Za-z0-9_-]{43}$/
 const DAY_MS = 24 * 60 * 60 * 1000
+/** Lo que dura como mucho el sitio de un registro en marcha; al terminar se quita antes. */
+const HOLD_MS = 10 * 60 * 1000
 /** Cuántos días cuenta un registro para el límite del dispositivo. */
 export const DEVICE_WINDOW_DAYS = 30
 export const DEFAULT_SIGN_UPS_PER_DEVICE = 3
@@ -80,19 +82,6 @@ export function deviceIdFor(ctx: RequestContext): string | undefined {
   return id
 }
 
-/** Las cuentas creadas en las últimas 30 jornadas desde un dispositivo. */
-export async function deviceSignUps(
-  db: Drizzle,
-  deviceHash: string,
-  now = Date.now(),
-): Promise<number> {
-  const [row] = await db
-    .select({ total: count() })
-    .from(memberDevice)
-    .where(createdFrom(deviceHash, now))
-  return row?.total ?? 0
-}
-
 const createdFrom = (deviceHash: string, now: number) =>
   and(
     eq(memberDevice.deviceHash, deviceHash),
@@ -100,13 +89,30 @@ const createdFrom = (deviceHash: string, now: number) =>
     gt(memberDevice.createdAt, new Date(now - DEVICE_WINDOW_DAYS * DAY_MS)),
   )
 
+type DeviceEmail = NonNullable<SignUpAttempt['device']>
+
+const emailHmac = (secret: string, email: string) =>
+  deviceHmac(secret, 'email', email.toLowerCase())
+
 /**
- * Los registros con correo de esas jornadas que respondieron bien sin crear cuenta, uno por
- * correo: ya estaba registrado o está fuera de la beta (`noteSignUp`).
+ * Los correos que cuentan para el límite de un dispositivo, uno por registro: el de cada cuenta
+ * creada en las últimas 30 jornadas y los apuntados en `member_rate_limit` (los registros con
+ * correo que no crearon cuenta y los que están en marcha). El mismo correo cuenta una sola vez.
+ * `running`, los de los registros en marcha.
  */
-async function otherSignUps(db: Drizzle, deviceHash: string, now = Date.now()): Promise<number> {
-  const [row] = await db
-    .select({ total: count() })
+async function signUpEmails(
+  db: Pick<Drizzle, 'select'>,
+  secret: string,
+  deviceHash: string,
+  now: number,
+): Promise<{ emails: Set<string>; running: Set<string> }> {
+  const created = await db
+    .select({ email: member.email })
+    .from(memberDevice)
+    .innerJoin(member, eq(member.id, memberDevice.memberId))
+    .where(createdFrom(deviceHash, now))
+  const noted = await db
+    .select({ key: memberRateLimit.key })
     .from(memberRateLimit)
     .where(
       and(
@@ -114,7 +120,41 @@ async function otherSignUps(db: Drizzle, deviceHash: string, now = Date.now()): 
         gt(memberRateLimit.lastRequest, now),
       ),
     )
-  return row?.total ?? 0
+  // La clave de un sitio en marcha lleva una parte más que la de un registro apuntado.
+  const parts = noted.map(({ key }) => key.split(':'))
+  return {
+    emails: new Set([
+      ...created.map(({ email }) => emailHmac(secret, email)),
+      ...parts.map((part) => part[2]!),
+    ]),
+    running: new Set(parts.filter((part) => part.length > 3).map((part) => part[2]!)),
+  }
+}
+
+/**
+ * Toma sitio para un registro: comprueba el límite y apunta el correo en una transacción con un
+ * cerrojo por dispositivo. Los registros a la vez se ponen en fila y cada uno cuenta ya a los
+ * anteriores; el mismo correo enviado dos veces comparte sitio. Devuelve la clave del sitio, o
+ * `null` si el dispositivo está lleno.
+ */
+async function holdPlace(
+  db: Drizzle,
+  secret: string,
+  { hash, emailHash }: DeviceEmail,
+  limit: number,
+  now = Date.now(),
+): Promise<string | null> {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${deviceKey(hash)}))`)
+    const { emails, running } = await signUpEmails(tx, secret, hash, now)
+    if (emails.size >= limit && !running.has(emailHash)) return null
+    // Una por petición: si uno de los dos envíos falla, el sitio sigue siendo del otro.
+    const key = `${deviceKey(hash, emailHash)}:${randomUUID()}`
+    await tx
+      .insert(memberRateLimit)
+      .values({ id: randomUUID(), key, count: 1, lastRequest: now + HOLD_MS })
+    return key
+  })
 }
 
 const DEVICE_KEY = 'signup-device:'
@@ -131,11 +171,7 @@ export const signUpNotesOf = (emailHash: string) =>
  * Apunta un registro que respondió bien sin crear cuenta. Uno por correo, aunque se repita, y
  * ninguno si ese correo ya se registró desde este mismo dispositivo: ya cuenta en `member_device`.
  */
-async function noteSignUp(
-  db: Drizzle,
-  { hash, emailHash, email }: NonNullable<SignUpAttempt['device']>,
-  now = Date.now(),
-) {
+async function noteSignUp(db: Drizzle, { hash, emailHash, email }: DeviceEmail, now = Date.now()) {
   const [own] = await db
     .select({ id: memberDevice.memberId })
     .from(memberDevice)
@@ -180,45 +216,53 @@ export async function recordDevice(db: Drizzle, visit: DeviceVisit, now = Date.n
 const errorName = (error: unknown) => (error instanceof Error ? error.name : 'Error')
 
 /**
- * Lo que auth.ts engancha a Better Auth. `full` dice si un dispositivo ya llegó al límite; si
- * la base falla, deja pasar (el registro sigue con Turnstile y el límite por IP). El recuento es
- * el mismo para el registro con correo, Google y Discord.
+ * Lo que auth.ts engancha a Better Auth. El límite es el mismo para el registro con correo,
+ * Google y Discord: cada uno toma sitio al empezar (`takePlace`) y lo cierra al terminar
+ * (`settle`).
  */
 export function memberDevices(db: Drizzle, env: Env, attempts: SignUpAttempts) {
   const limit = signUpsPerDevice(env)
 
-  async function full(secret: string, id: string): Promise<boolean> {
+  const deviceEmail = (secret: string, id: string, email: string): DeviceEmail => ({
+    hash: deviceHmac(secret, 'device', id),
+    emailHash: emailHmac(secret, email),
+    email: email.toLowerCase(),
+  })
+
+  /**
+   * Lanza el rechazo si el dispositivo ya llegó al límite. Si la base falla, deja pasar: el
+   * registro sigue con Turnstile y el límite por IP.
+   */
+  async function takePlace(secret: string, device: DeviceEmail): Promise<DeviceEmail> {
+    let hold: string | null
     try {
-      const hash = deviceHmac(secret, 'device', id)
-      return (await otherSignUps(db, hash)) + (await deviceSignUps(db, hash)) >= limit
+      hold = await holdPlace(db, secret, device, limit)
     } catch (error) {
       console.error(`No se pudo leer el límite del dispositivo (${errorName(error)})`)
-      return false
+      return device
     }
+    if (!hold) throw APIError.from('FORBIDDEN', DEVICE_SIGN_UP_LIMIT)
+    return { ...device, hold }
   }
 
   /** Con la cuenta creada ya cuenta su fila de `member_device`: sobra lo apuntado antes. */
   const dropNote = (deviceHash: string, emailHash: string) =>
     db.delete(memberRateLimit).where(eq(memberRateLimit.key, deviceKey(deviceHash, emailHash)))
 
-  /** `newEmail`: el correo de la cuenta que se acaba de crear; sin él, es una entrada. */
-  async function record(memberId: string, ctx: GenericEndpointContext | null, newEmail?: string) {
+  /** `signedUp`: la cuenta se acaba de crear; si no, es una entrada. */
+  async function record(memberId: string, ctx: GenericEndpointContext | null, signedUp: boolean) {
     if (!ctx) return
     const id = deviceIdFor(ctx)
     if (!id) return
     const secret = ctx.context.secret
     const ip = header(ctx, 'cf-connecting-ip')
-    const deviceHash = deviceHmac(secret, 'device', id)
     try {
       await recordDevice(db, {
         memberId,
-        deviceHash,
+        deviceHash: deviceHmac(secret, 'device', id),
         ipHash: ip ? deviceHmac(secret, 'ip', ip) : null,
-        signedUp: newEmail !== undefined,
+        signedUp,
       })
-      // El registro con correo aún puede deshacerse: lo suyo lo cierra `settle`.
-      if (newEmail === undefined || ctx.path === '/sign-up/email') return
-      await dropNote(deviceHash, deviceHmac(secret, 'email', newEmail.toLowerCase()))
     } catch (error) {
       // Guardar el dispositivo nunca tumba un registro ni una entrada.
       console.error(`No se pudo guardar el dispositivo (${errorName(error)})`)
@@ -253,21 +297,15 @@ export function memberDevices(db: Drizzle, env: Env, attempts: SignUpAttempts) {
           handler: createAuthMiddleware(async (ctx) => {
             const { secret } = ctx.context
             const known = deviceIdFrom(header(ctx, 'cookie'))
-            if (known && (await full(secret, known))) {
-              throw APIError.from('FORBIDDEN', DEVICE_SIGN_UP_LIMIT)
-            }
             const id = known ?? deviceIdFor(ctx)
             if (!id) return
             if (!known) giveCookie(ctx, id)
             const attempt = attempts.current()
             const given = (ctx.body as { email?: unknown } | undefined)?.email
             if (!attempt || typeof given !== 'string') return
-            const email = given.toLowerCase()
-            attempt.device = {
-              hash: deviceHmac(secret, 'device', id),
-              emailHash: deviceHmac(secret, 'email', email),
-              email,
-            }
+            const device = deviceEmail(secret, id, given)
+            // Un navegador que estrena id no ha registrado a nadie.
+            attempt.device = known ? await takePlace(secret, device) : device
           }),
         },
       ],
@@ -288,14 +326,19 @@ export function memberDevices(db: Drizzle, env: Env, attempts: SignUpAttempts) {
     },
   }
 
-  /** Un registro cuenta para el dispositivo cree o no la cuenta; si dio error, no. */
+  /**
+   * Un registro con correo cuenta para el dispositivo cree o no la cuenta; si dio error, no. Con
+   * Google y Discord solo cuenta la cuenta creada: su callback siempre redirige, nunca es un 200.
+   * El sitio tomado se quita al final, con lo que lo sustituye ya guardado.
+   */
   const settle: SettleAttempt = async ({ device, accountCreated }, accepted) => {
-    if (!device || !accepted) return
+    if (!device) return
     try {
       if (accountCreated) await dropNote(device.hash, device.emailHash)
-      else await noteSignUp(db, device)
+      else if (accepted) await noteSignUp(db, device)
+      if (device.hold) await db.delete(memberRateLimit).where(eq(memberRateLimit.key, device.hold))
     } catch (error) {
-      // Contar el dispositivo nunca tumba un registro.
+      // Contar el dispositivo nunca tumba un registro. Un sitio sin quitar caduca solo.
       console.error(`No se pudo contar el registro del dispositivo (${errorName(error)})`)
     }
   }
@@ -308,16 +351,20 @@ export function memberDevices(db: Drizzle, env: Env, attempts: SignUpAttempts) {
      * callback de Better Auth convierte el código en `?error=DEVICE_SIGN_UP_LIMIT` de la URL de
      * error del botón (/entrar, que lo dice con sus palabras).
      */
-    async checkUserCreate(ctx: GenericEndpointContext | null): Promise<void> {
+    async checkUserCreate(
+      user: { email?: string | null },
+      ctx: GenericEndpointContext | null,
+    ): Promise<void> {
       if (!ctx?.path.startsWith('/callback/')) return
       const id = deviceIdFrom(header(ctx, 'cookie'))
-      if (id && (await full(ctx.context.secret, id))) {
-        throw APIError.from('FORBIDDEN', DEVICE_SIGN_UP_LIMIT)
-      }
+      const attempt = attempts.current()
+      if (!id || !attempt) return
+      const { secret } = ctx.context
+      attempt.device = await takePlace(secret, deviceEmail(secret, id, user.email ?? ''))
     },
-    afterUserCreate: (user: { id: string; email: string }, ctx: GenericEndpointContext | null) =>
-      record(user.id, ctx, user.email),
+    afterUserCreate: (user: { id: string }, ctx: GenericEndpointContext | null) =>
+      record(user.id, ctx, true),
     afterSessionCreate: (session: { userId: string }, ctx: GenericEndpointContext | null) =>
-      record(session.userId, ctx),
+      record(session.userId, ctx, false),
   }
 }
