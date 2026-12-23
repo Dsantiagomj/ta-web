@@ -8,7 +8,7 @@ import { startPayload, tinyPng } from './payload'
 
 // Lo que leen el índice /checklists y el menú, como un visitante (overrideAccess: false): las
 // checklists publicadas, también las En preparación, en el orden de Torre, con el huevo y el
-// color de la guía de su Dofus. Un borrador no sale.
+// color de la guía de su Dofus. Un borrador no sale, tampoco el de la guía de un Dofus.
 
 let payload: Payload
 const PREFIX = 'prueba-cl-index'
@@ -50,8 +50,8 @@ beforeAll(async () => {
       _status: 'published',
     } as never,
   })
-  // Una guía que Torre aún no ha publicado: su huevo y su color salen igual. Cada Dofus tiene
-  // una sola guía, así que lleva su propio objeto.
+  // Una guía que Torre aún no ha publicado: nada de ella sale. Cada Dofus tiene una sola guía,
+  // así que lleva su propio objeto.
   const draftItem = await payload.create({
     collection: 'items',
     data: { dofusId: 939002, name: 'Otro Dofus de prueba', image: image.id },
@@ -120,26 +120,32 @@ describe('readChecklists', () => {
     expect(entries[1]!.egg).toBeUndefined()
   })
 
-  it('con la guía de su Dofus en borrador, el huevo y el color salen y nada más de ella', async () => {
+  it('con la guía de su Dofus en borrador, la tarjeta sale sin nada de ella', async () => {
     const docs = await readChecklists(payload)
     const doc = docs.find((d) => d.slug === `${PREFIX}-c`)!
-    expect(Object.keys(doc.dofusGuide as object).sort()).toEqual(['color', 'dofus', 'egg'])
-    expect(JSON.stringify(doc)).not.toContain('Guía sin publicar')
+    expect(doc.dofusGuide).toBeNull()
+    expect(JSON.stringify(doc)).not.toMatch(/Guía sin publicar|#d18b23/)
     const [entry] = checklistEntries([doc])
-    expect(entry).toMatchObject({ color: '#d18b23' })
-    expect(entry!.egg?.src).toMatch(/\.(png|webp)$/)
+    expect(entry).toMatchObject({ name: 'Tercera' })
+    expect(entry).not.toHaveProperty('egg')
+    expect(entry).not.toHaveProperty('color')
   })
 
-  it('la corona: los huevos y colores de sus guías, en su orden, también en borrador', async () => {
+  it('de la guía publicada, solo el huevo y el color', async () => {
+    const docs = await readChecklists(payload)
+    const doc = docs.find((d) => d.slug === `${PREFIX}-a`)!
+    expect(Object.keys(doc.dofusGuide as object).sort()).toEqual(['color', 'dofus', 'egg'])
+  })
+
+  it('la corona: los huevos y colores de sus guías publicadas, sin las que están en borrador', async () => {
     const docs = await readChecklists(payload)
     const doc = docs.find((d) => d.slug === `${PREFIX}-b`)!
     for (const art of doc.card?.crown ?? []) {
       expect(Object.keys(art as object).sort()).toEqual(['color', 'dofus', 'egg'])
     }
-    expect(JSON.stringify(doc)).not.toContain('Guía sin publicar')
+    expect(JSON.stringify(doc)).not.toMatch(/Guía sin publicar|#d18b23/)
     const [entry] = checklistEntries([doc])
-    expect(entry!.crown?.map((c) => c.color)).toEqual(['#d18b23', '#7fd6c2'])
-    expect(entry!.crown![0]!.egg.src).toMatch(/\.(png|webp)$/)
-    expect(entry!.crown![1]!.egg.src).toContain(`${PREFIX}-huevo-propio`)
+    expect(entry!.crown?.map((c) => c.color)).toEqual(['#7fd6c2'])
+    expect(entry!.crown![0]!.egg.src).toContain(`${PREFIX}-huevo-propio`)
   })
 })

@@ -762,9 +762,9 @@ function withCardMedia<T extends CardImages>(card: T, media: Map<number, Media>)
  * de su Dofus, para el índice, el menú, el pie y la portada. Como un visitante: lo publicado
  * (también las En preparación, que enlazan a Squarespace). Sin los pasos, que pesan.
  *
- * El huevo (la imagen del objeto del Dofus, de DofusDB) y el color salen de la guía aunque
- * siga en borrador: son datos del juego. De esa guía se pide solo eso, así que nada de lo que
- * Torre aún no ha publicado llega a un visitante.
+ * El huevo (la imagen del objeto del Dofus, de DofusDB, o la que subió Torre) y el color salen
+ * de lo publicado de la guía, y se pide solo eso. Con la guía en borrador, la tarjeta va sin
+ * ellos hasta que Torre la publique, que caduca esta lista.
  *
  * La escena y el PNJ de la tarjeta del índice llegan en una sola lectura de Media.
  */
@@ -806,8 +806,7 @@ export async function readChecklists(payload: Payload): Promise<ChecklistDoc[]> 
           populate: { items: { image: true, correction: true } },
           depth: 2,
           pagination: false,
-          draft: false,
-          overrideAccess: true,
+          ...visitor,
         })
       : null,
   ])

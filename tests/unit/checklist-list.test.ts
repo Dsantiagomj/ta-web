@@ -303,9 +303,9 @@ describe('readChecklists', () => {
     id: 7,
     color: '#7fd6c2',
     dofus: { image: egg },
-    // Lo que no debe salir de una guía en borrador: solo se piden el color y el huevo.
-    name: 'Guía en borrador',
-    intro: 'Texto sin publicar',
+    // Lo que la tarjeta no usa: solo se piden el color y el huevo.
+    name: 'La guía de su Dofus',
+    intro: 'Su entradilla',
   }
 
   function fakePayload() {
@@ -332,17 +332,17 @@ describe('readChecklists', () => {
     expect(args.select).toMatchObject({ name: true, slug: true, state: true, dofusGuide: true })
   })
 
-  it('el huevo y el color de su Dofus salen aunque la guía siga en borrador, y nada más de ella', async () => {
+  it('el huevo y el color de su Dofus se leen como un visitante, y nada más de la guía', async () => {
     const find = fakePayload()
     const [withGuide, withoutGuide] = await readChecklists({ find } as unknown as Payload)
     const [args] = find.mock.calls[1]!
-    // Datos del juego: se leen sin depender de si la guía está publicada...
     expect(args).toMatchObject({
       collection: 'dofus-guides',
       where: { id: { in: [7] } },
-      overrideAccess: true,
+      draft: false,
+      overrideAccess: false,
     })
-    // ...pero solo el color y el objeto del Dofus, con su imagen.
+    // Solo el color, el objeto del Dofus con su imagen y el huevo propio.
     expect(args.select).toEqual({ color: true, dofus: true, egg: true })
     expect(withGuide!.dofusGuide).toEqual({ color: '#7fd6c2', dofus: { image: egg }, egg: null })
     expect(withoutGuide!.dofusGuide).toBeNull()

@@ -5,9 +5,9 @@
 // imágenes son el arte de la portada (public/img/inicio). Se siembra después de las
 // checklists; repetirlo no duplica nada.
 //
-// El huevo y el color salen de la guía de cada Dofus, como en dev. El Hielos enlaza la suya, un
-// borrador nunca publicado (no sale en /guias-dofus ni en el menú, y su huevo y su color sí, que
-// son datos del juego). El Nebuloso sembrado enlaza la guía del Ocre, de la que dependen las
+// El huevo y el color salen de la guía publicada de cada Dofus, como en dev (los de la del Ocre,
+// en la tarjeta de checklists-index.ts). El Hielos enlaza la suya, un borrador nunca publicado:
+// nada de ella sale. El Nebuloso sembrado enlaza la guía del Ocre, de la que dependen las
 // pruebas de su página (migas): su tarjeta lleva el color del Nebuloso de dev en `card.color`, el
 // que gana a la guía, así que solo el huevo es del Ocre. El Silvestre no tiene guía: sin huevo y
 // con la tinta del tema.
@@ -78,7 +78,7 @@ async function setCard(
   })
 }
 
-/** La guía del Hielos, en borrador: solo su huevo y su color llegan al índice. */
+/** La guía del Hielos, en borrador: ni su huevo ni su color llegan al índice. */
 async function hielosGuide(payload: Payload): Promise<number> {
   const guide = seedCards.hielosGuide
   const found = await payload.find({
