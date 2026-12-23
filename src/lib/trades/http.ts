@@ -266,10 +266,10 @@ export function handleTradeListChange(request: Request, deps: TradeDeps = {}): P
   })
 }
 
-/** GET /api/intercambios: los de la cuenta, con cualquiera de sus personajes; los que siguen, antes. */
+/** GET /api/intercambios: los de la cuenta, con cualquiera de sus personajes (`myTrades`). */
 export function handleMyTrades(request: Request, deps: TradeDeps = {}): Promise<Response> {
   return guarded(request, deps, async ({ db, memberId, now }) =>
-    reply(200, { trades: await myTrades(db, memberId, now) }),
+    reply(200, await myTrades(db, memberId, now)),
   )
 }
 

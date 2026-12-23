@@ -30,7 +30,7 @@ import {
   handleTradeState,
   type TradeDeps,
 } from '@/lib/trades/http'
-import type { TradeCard, TradeDetail } from '@/lib/trades/mine'
+import { myTrades, type TradeCard, type TradeDetail } from '@/lib/trades/mine'
 import { sweep } from '@/lib/trades/offers'
 import {
   CLOSED_TRADE_MS,
@@ -605,6 +605,26 @@ describe('GET /api/intercambios/[id]', () => {
   })
 })
 
+describe('una lista que no cabe entera', () => {
+  it('trae primero los que esperan su respuesta, y dice que hay más', async () => {
+    const { lin, kiwi, id } = await open()
+    const [nox, tam] = await Promise.all(
+      ['Nox', 'Tam'].map((name) => almas.person(name, { souls: { 101: 2, 102: 2 } })),
+    )
+    // El más viejo es el que espera a Lin; lo último que se movió, un cambio cerrado.
+    const waits = (await offer(nox!, lin, { gives: { 102: 1 }, gets: { 101: 1 } })).body.id!
+    const other = (await offer(lin, tam!, {}, LATER(1000))).body.id!
+    await act(kiwi, id, 'reject', 1, LATER(2000))
+    const page = async (limit: number) => {
+      const { trades, more } = await myTrades(db(), lin.id, new Date(NOW.getTime() + 3000), limit)
+      return { ids: trades.map((one) => one.id), more }
+    }
+    expect(await page(1)).toEqual({ ids: [waits], more: true })
+    expect(await page(2)).toEqual({ ids: [waits, other], more: true })
+    expect(await page(3)).toEqual({ ids: [waits, other, id], more: false })
+  })
+})
+
 describe('POST /api/intercambios/[id]/oferta', () => {
   it('contesta con otra: pasa el turno, vuelven a contar los 3 días y se ve qué cambió', async () => {
     const { lin, kiwi, id } = await open()
@@ -679,7 +699,9 @@ describe('POST /api/intercambios/[id]/oferta', () => {
     await db().delete(memberTradeList).where(eq(memberTradeList.profileId, lin.profile))
     // Lin no tiene la 105: se manda igual, y es quien la ve faltar.
     const asked = await counter(kiwi, id, 1, { gives: { 102: 1 }, gets: { 105: 1 } })
-    expect(asked.status).toBe(200)
+    expect(asked).toMatchObject({ status: 200, body: { trade: { missing: { gets: [] } } } })
+    expect((await read(kiwi, id)).body.trade!.missing).toEqual({ gives: [], gets: [] })
+    expect((await read(lin, id)).body.trade!.missing).toEqual({ gives: [105], gets: [] })
     expect((await act(lin, id, 'accept', 2)).body.error).toBe('souls_unavailable')
   })
 
