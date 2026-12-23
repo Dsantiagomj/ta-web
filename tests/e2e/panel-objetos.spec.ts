@@ -94,6 +94,15 @@ test('busca por nombre, elige con el teclado y el campo apunta al objeto guardad
   await expect(dialog.locator('img.ta-picker__thumb')).toHaveCount(2)
   await expect(dialog.getByRole('option').nth(1)).toContainText('Ya está')
 
+  // El diálogo y sus filas entran con una transición de opacidad: el contraste se mide en reposo.
+  await expect
+    .poll(() =>
+      dialog.evaluate((el) => {
+        const moving = el.getAnimations({ subtree: true })
+        return moving.filter((animation) => animation.playState === 'running').length
+      }),
+    )
+    .toBe(0)
   const axe = await new AxeBuilder({ page }).include('dialog[open]').withTags(WCAG).analyze()
   expect(axe.violations).toEqual([])
 
