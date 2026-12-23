@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import FrontendError from '@/app/(frontend)/error'
 import GlobalError from '@/app/global-error'
+import { OFFLINE_KEY, type OfflineDevice, writeDevice } from '@/lib/offline/device'
 
 // Las páginas de error (DESIGN.md, Layout): como la 404, el título de página en Rowdies, una
 // frase y los botones; nunca la página en blanco de Next.
@@ -50,6 +51,7 @@ describe('error.tsx en el navegador', () => {
   afterEach(() => {
     act(() => root.unmount())
     host.remove()
+    localStorage.clear()
   })
 
   const mount = () => act(() => root.render(<FrontendError error={error} reset={reset} />))
@@ -67,14 +69,38 @@ describe('error.tsx en el navegador', () => {
     expect(host.querySelector('a[href="/guardadas"]')).toBeNull()
   })
 
-  it('sin conexión lo dice y enlaza las guías guardadas', () => {
+  const offlineGuides = (guides: OfflineDevice['guides']) =>
+    writeDevice(localStorage, { on: true, guides })
+  const COPY = { slug: 'la-guia', title: 'La guía', at: 1, assets: [] }
+
+  it('sin conexión y con guías guardadas aquí, lo dice y las enlaza', () => {
     onLine.mockReturnValue(false)
+    offlineGuides({ 7: COPY })
     mount()
+    expect(host.textContent).toContain('tus guías guardadas se pueden leer sin conexión')
     expect(host.querySelector('h1')?.textContent).toBe('Sin conexión')
     expect(host.textContent).toContain('No hay conexión a internet.')
     expect(host.textContent).not.toContain('La página no se ha podido cargar.')
     expect(host.querySelector('a[href="/guardadas"]')?.textContent).toBe('Ver mis guías guardadas')
     expect(document.activeElement).toBe(host.querySelector('h1'))
+  })
+
+  // La página de guías guardadas, sin ninguna copia aquí, no abre sin conexión: ni se ofrece.
+  it.each([
+    ['nada guardado', () => {}],
+    ['el interruptor encendido y ninguna guía', () => offlineGuides({})],
+    ['algo roto', () => localStorage.setItem(OFFLINE_KEY, '{')],
+  ])('sin conexión y con %s, no ofrece guías guardadas: solo reintentar', (_, prepare) => {
+    onLine.mockReturnValue(false)
+    prepare()
+    mount()
+    expect(host.querySelector('h1')?.textContent).toBe('Sin conexión')
+    expect(host.textContent).toContain(
+      'No hay conexión a internet. Cuando vuelva, inténtalo de nuevo.',
+    )
+    expect(host.textContent).not.toContain('guías guardadas')
+    expect(host.querySelector('a')).toBeNull()
+    expect(host.querySelector('button')?.textContent).toBe('Volver a intentarlo')
   })
 
   it('cambia el texto cuando la conexión se va o vuelve', () => {
