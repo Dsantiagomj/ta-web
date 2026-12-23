@@ -2,12 +2,27 @@
 // cuenta (`CharacterPicker`) y «Progreso de» en las checklists y el planificador
 // (`character-ui.ts`), y las dos tienen que decir lo mismo. Premium no tiene tope de personajes
 // (S23): desde el quinto la lista lleva buscador y sube los últimos usados.
+import { RECENT_CHARACTERS_KEY } from '@/lib/browser-storage/keys'
+import {
+  jsonText,
+  readKey,
+  writeKey,
+  type StorageLike,
+  type StoredKey,
+} from '@/lib/browser-storage/storage'
 import { fold } from '@/lib/text/fold'
 
 import type { Character, Characters } from './character'
 
 /** Los ids de los últimos personajes usados en este navegador; cerrar sesión los borra. */
-export const RECENT_CHARACTERS_KEY = 'ta-web:recent-characters'
+export { RECENT_CHARACTERS_KEY }
+const recentKey: StoredKey<string[]> = {
+  name: RECENT_CHARACTERS_KEY,
+  parse: jsonText((raw) =>
+    Array.isArray(raw) ? raw.filter((id): id is string => typeof id === 'string') : [],
+  ),
+  text: JSON.stringify,
+}
 
 /** Con cuántos personajes la lista lleva buscador y grupos. */
 const SEARCH_FROM = 5
@@ -23,28 +38,19 @@ export interface CharacterGroup {
 /** Si la lista es larga: con buscador, y con tope de altura. */
 export const hasSearch = (characters: Characters): boolean => characters.list.length >= SEARCH_FROM
 
-export function readRecent(storage: Pick<Storage, 'getItem'>): string[] {
-  try {
-    const raw: unknown = JSON.parse(storage.getItem(RECENT_CHARACTERS_KEY) ?? '[]')
-    return Array.isArray(raw) ? raw.filter((id): id is string => typeof id === 'string') : []
-  } catch {
-    // Sin localStorage, o con algo roto, la lista sale sin «Recientes».
-    return []
-  }
-}
+/** Sin almacenamiento, o con algo roto, la lista sale sin «Recientes». */
+export const readRecent = (storage: Pick<StorageLike, 'getItem'> | null): string[] =>
+  readKey(storage, recentKey)
 
 /** Apunta un cambio de personaje: el nuevo y el que se deja quedan los primeros. */
 export function noteRecent(
-  storage: Pick<Storage, 'getItem' | 'setItem'>,
+  storage: Pick<StorageLike, 'getItem' | 'setItem'>,
   id: string,
   left: string,
 ): void {
   const ids = [...new Set([id, left, ...readRecent(storage)])].slice(0, RECENT_MAX)
-  try {
-    storage.setItem(RECENT_CHARACTERS_KEY, JSON.stringify(ids))
-  } catch {
-    // Sin espacio o sin permiso solo se pierde el orden de la lista: el cambio sigue adelante.
-  }
+  // Sin espacio o sin permiso solo se pierde el orden de la lista: el cambio sigue adelante.
+  writeKey(storage, recentKey, ids)
 }
 
 const byName = (a: Character, b: Character) => a.name.localeCompare(b.name, 'es')

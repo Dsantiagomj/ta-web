@@ -12,12 +12,7 @@ import {
   migrateQuestPos,
   readClassic,
 } from '@/lib/checklists/progress/legacy'
-import {
-  SYNC_STATE_KEY,
-  legacyHeld,
-  legacySource,
-  pendingLegacy,
-} from '@/lib/checklists/progress/legacy-keys'
+import { legacyHeld, legacySource, pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import { emptyProgress, type Progress } from '@/lib/checklists/progress/store'
 
 import { STATE_KEY } from '@/lib/progress-sync/queue'
@@ -69,10 +64,6 @@ const index = (n: number) => n - 1
 describe('legacyHeld: si la sesión retiene lo antiguo', () => {
   const reading = (state: unknown) => (key: string) =>
     key === STATE_KEY && state !== undefined ? JSON.stringify(state) : null
-
-  it('lee el mismo estado que progress-sync', () => {
-    expect(SYNC_STATE_KEY).toBe(STATE_KEY)
-  })
 
   it('sin sesión (sin estado o sin personaje atado) no retiene nada', () => {
     expect(legacyHeld(reading(undefined))).toBe(false)
