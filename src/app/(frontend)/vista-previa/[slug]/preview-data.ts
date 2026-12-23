@@ -5,13 +5,13 @@ import { cache } from 'react'
 
 import { readChecklistDetails } from '@/lib/checklists/queries'
 import { readGuide } from '@/lib/guides/published'
+import { readPage } from '@/lib/pages/published'
 import { SITE_URL } from '@/lib/site/origin'
 import type { User } from '@/payload-types'
 
 import { hydrateAchievement, readAchievement } from '../../[slug]/achievement-data'
 import { readChecklistPage } from '../../[slug]/checklist-data'
 import { hydrateDofus, readDofus } from '../../[slug]/dofus-data'
-import { readPage } from '../../[slug]/page-data'
 import type { SlugSource } from '../../[slug]/slug-source'
 
 // Lo que lee la vista previa de un borrador: el último, también En preparación, sin caché y
