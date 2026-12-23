@@ -4,7 +4,7 @@ import { iconSize } from '@/components/ui/icon-size'
 import { Picture } from '@/components/ui/Picture'
 import type { ImageAsset } from '@/components/ui/types'
 
-import { GAME_ICONS, type GameIconName } from './game-icons'
+import { GAME_ICONS, type GameIconFile, type GameIconName } from './game-icons'
 
 // En el hueco de 44px los iconos se pintan a 34px; uno cuyo archivo es más pequeño (la
 // flecha de XP y la bolsa, 24px; el trofeo, 28px) se queda en su tamaño en vez de
@@ -22,12 +22,14 @@ export function IconWell({
   icon,
   image,
   kind = icon,
+  file = icon && GAME_ICONS[icon],
 }: {
   icon?: GameIconName
   image?: ImageAsset
   kind?: GameIconName
+  /** Un icono del juego que no es de los de `icon` (una piedra de alma, un hechizo). */
+  file?: GameIconFile
 }) {
-  const file = icon && GAME_ICONS[icon]
   const px = file ? Math.min(ICON_PX, file.size) : ICON_PX
   return (
     <span className="well" data-icon={kind} aria-hidden="true">

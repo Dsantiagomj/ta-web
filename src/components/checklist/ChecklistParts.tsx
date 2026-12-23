@@ -5,6 +5,7 @@ import { Fragment, type CSSProperties } from 'react'
 import {
   GAME_ICONS,
   JOB_ICONS,
+  labelIcon,
   OBJECTIVE_ICONS,
   SPELL_ICONS,
   STONE_ICONS,
@@ -643,9 +644,11 @@ const soleCopyhost = (row: NeedRowView) => row.kind === 'item' && !row.alternati
 
 function NeedRow({
   row,
+  category,
   stepId,
 }: {
   row: NeedRowView & { prerequisite?: string; prerequisiteText?: string }
+  category: NeedGroupView['category']
   stepId: string
 }) {
   return (
@@ -659,7 +662,11 @@ function NeedRow({
         data-ck-wait
         aria-label={p.own(needName(row))}
       />
-      <IconWell image={row.kind === 'item' ? row.icon : undefined} />
+      {row.kind === 'item' ? (
+        <IconWell image={row.icon} />
+      ) : (
+        <IconWell file={labelIcon(row.name, category)} />
+      )}
       <span className="ck-need__t">
         <NeedOptions row={row} amounts="shown" />
         {row.note && <span className="ck-item__r">{row.note}</span>}
@@ -686,7 +693,7 @@ function NeedGroups({
       <H className="ck-micro">{group.title}</H>
       <ul role="list" className="needs__items">
         {group.rows.map((row, index) => (
-          <NeedRow key={index} row={row} stepId={stepId} />
+          <NeedRow key={index} row={row} category={group.category} stepId={stepId} />
         ))}
       </ul>
     </div>
@@ -1124,6 +1131,7 @@ export function Prerequisites({ view }: { view: ChecklistView }) {
 }
 
 function TotalSlot({ row, category }: { row: TotalRowView; category: string }) {
+  const file = row.kind === 'label' ? labelIcon(row.name, category) : undefined
   return (
     <li
       className={`ck-slot${soleCopyhost(row) ? ' copyhost' : ''}`}
@@ -1139,6 +1147,7 @@ function TotalSlot({ row, category }: { row: TotalRowView; category: string }) {
     >
       <span className="ck-slot__w copywell" aria-hidden="true">
         {row.kind === 'item' && row.icon && <Picture image={row.icon} alt="" />}
+        {file && <GameIcon file={file} px={48} />}
         <span className="ck-slot__q">
           {needOptions(row)
             .map((option) => formatAmount(option.quantity))

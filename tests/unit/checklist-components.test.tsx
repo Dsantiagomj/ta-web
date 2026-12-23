@@ -343,6 +343,39 @@ describe('el progreso en el paso', () => {
     expect(html).toContain('aria-label="Ya tengo Kama"')
   })
 
+  // Lo que Torre pide con su texto y no es un objeto de DofusDB: con el icono del juego que ya
+  // tenía en la checklist antigua, o la piedra de alma en las almas. Nunca un rombo vacío.
+  const LABEL_ROWS = [
+    ['souls', 'Las 337 almas de «La eterna cosecha»', '/img/game/piedras-de-alma/gigantesca.webp'],
+    ['resources', 'Kama', '/img/game/kamas.webp'],
+    ['resources', 'Captura de almas', '/img/game/hechizos/captura-de-almas.webp'],
+    [
+      'resources',
+      'Recursos recolectables de los reinos de tinta y papel',
+      '/img/game/recolectables.webp',
+    ],
+  ] as const
+
+  it.each(LABEL_ROWS)(
+    'una fila de texto de %s (%s) lleva su icono del juego',
+    (category, name, src) => {
+      const row = { kind: 'label' as const, key: 'x:texto', name, quantity: 1 }
+      const withNeeds = {
+        ...step(plain('mandatory')),
+        needs: [{ category, title: 'Grupo', rows: [row] }],
+      }
+      const needs = renderToStaticMarkup(<StepDetail step={withNeeds} last={2} />)
+      expect(needs).toMatch(new RegExp(`<span class="well"[^>]*><img src="${src}"`))
+      const totals = [{ category, title: 'Grupo', rows: [{ ...row, steps: [1] }] }]
+      const view = { totals, soonSteps: [], steps: [] } as unknown as Parameters<
+        typeof Totals
+      >[0]['view']
+      expect(renderToStaticMarkup(<Totals view={view} />)).toMatch(
+        new RegExp(`<span class="ck-slot__w[^>]*><img src="${src}"`),
+      )
+    },
+  )
+
   it('cada paso de la lista lleva su casilla', () => {
     const html = renderToStaticMarkup(
       <StepList slug="dofus-nebuloso" steps={[step(plain('mandatory'))]} />,

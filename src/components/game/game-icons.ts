@@ -27,6 +27,9 @@
 //
 // Las piedras de alma son los iconos de sus objetos en DofusDB (items/83019 a 83023), de 128px
 // reducidos a 64px.
+//
+// Los recursos recolectables son el icono que eligió la checklist antigua (items/164832 de
+// DofusDB), de 128px reducido a 64px.
 
 import type { PrerequisiteJob, PrerequisiteSpell } from '@/lib/checklists/prerequisite-card'
 import type { SoulStoneId } from '@/lib/checklists/soul-stones'
@@ -106,3 +109,18 @@ export const SPELL_ICONS: Record<PrerequisiteSpell, GameIconFile> = {
   llamilla: spell('llamilla'),
   'zanahowia sabwosa': spell('zanahowia-sabwosa'),
 }
+
+/** El icono de lo que pide un paso y no es un objeto de DofusDB, por su texto en minúsculas. */
+const LABEL_ICONS: Record<string, GameIconFile> = {
+  kama: GAME_ICONS.kamas,
+  'captura de almas': SPELL_ICONS['captura de almas'],
+  'recursos recolectables de los reinos de tinta y papel': {
+    src: '/img/game/recolectables.webp',
+    size: 64,
+  },
+}
+
+/** El icono de una fila de texto: el suyo o, en las almas, la piedra que captura cualquiera. */
+export const labelIcon = (name: string, category: string | null): GameIconFile | undefined =>
+  LABEL_ICONS[name.toLocaleLowerCase('es')] ??
+  (category === 'souls' ? STONE_ICONS.gigantesca : undefined)
