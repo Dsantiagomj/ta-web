@@ -6,6 +6,7 @@ import {
   mentionedPullRequests,
   parseChangelogArgs,
   pullRequestsInRange,
+  pendingVersion,
   releaseWarnings,
   sectionBody,
   skipsChangelog,
@@ -139,6 +140,13 @@ describe('sectionBody', () => {
   it('la última sección llega al final del archivo, y una que no existe es undefined', () => {
     expect(sectionBody(CHANGELOG, 'v1.0.0')).toBe('Primera versión.')
     expect(sectionBody(CHANGELOG, 'v9.9.9')).toBeUndefined()
+  })
+})
+
+describe('pendingVersion', () => {
+  it('es la versión preparada que aún no se publicó, si la hay', () => {
+    expect(pendingVersion(CHANGELOG, 'v1.1.0')).toBeUndefined()
+    expect(pendingVersion(cutVersion(CHANGELOG, '1.2.0', '2026-12-24'), 'v1.1.0')).toBe('v1.2.0')
   })
 })
 
