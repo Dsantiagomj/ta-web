@@ -30,7 +30,7 @@ import { ImportDialog, ImportToast, type ImportPhase } from './ImportDialog'
 import { importStrings as s } from './import-strings'
 
 export interface OpenImportOptions {
-  storage: Storage
+  storage: SyncStorage
   profile?: { id: string; name: string }
   /** Los personajes de la cuenta (/api/me): los que guardan pueden recibir lo importado (UX-02). */
   characters?: Character[]
@@ -102,7 +102,7 @@ export async function openImport({
       () => render('uploading', total === 0 ? 0 : 1 - readQueue(storage).length / total),
       400,
     )
-    const result: ImportResult = await finishImport(storage as Storage & SyncStorage, target)
+    const result: ImportResult = await finishImport(storage, target)
     clearInterval(ticker)
     if (result === 'ok') track('import_done', { rows: chosen })
     render(result === 'ok' ? 'done' : result === 'session' ? 'session' : 'failed', 1)
@@ -151,20 +151,22 @@ export async function openImport({
       render(started.status === 'session' ? 'session' : 'failed', 0)
       return
     }
-    // La oferta se gasta cuando lo elegido ya está apuntado: si la importación no empieza y se
-    // cierra la pestaña, el diálogo vuelve al entrar.
-    answer()
-    beginImport(
-      storage as Storage & SyncStorage,
-      started.profile,
-      entries,
-      syncOf(),
-      leftOut,
-      started.id,
-    )
-    pickCharacter(started.profile)
-    retry = () => void upload()
-    void upload()
+    const { id, profile: receiver } = started
+    const begin = () => {
+      // Con el navegador lleno lo elegido no se puede apuntar: no se sube nada a medias.
+      if (!beginImport(storage, receiver, entries, syncOf(), leftOut, id)) {
+        retry = begin
+        render('failed', 0)
+        return
+      }
+      // La oferta se gasta cuando lo elegido ya está apuntado: si la importación no empieza y se
+      // cierra la pestaña, el diálogo vuelve al entrar.
+      answer()
+      pickCharacter(receiver)
+      retry = () => void upload()
+      void upload()
+    }
+    begin()
   }
 
   /** El personaje que recibió lo importado pasa a ser el de este navegador en las islas. */
@@ -176,10 +178,9 @@ export async function openImport({
   }
 
   function skip() {
-    answer()
     // «No importar»: no se sube ni se toca nada de este navegador; desde ahora, lo que se marque sí.
     const capturedAt = localCapturedAt(storage)
-    writeState(storage, {
+    const written = writeState(storage, {
       v: 1,
       ...(profile && { profile: profile.id }),
       ...(capturedAt && { capturedAt }),
@@ -187,6 +188,9 @@ export async function openImport({
       // Con algo que ofrecer, lo de este navegador queda fuera: cerrar sesión preguntará.
       ...(rows.length > 0 && { leftOut: true as const }),
     })
+    // Sin poder apuntarlo, sincronizar subiría lo que se dejó fuera: se preguntará otra vez.
+    if (!written) return close()
+    answer()
     const target = syncOf()
     target.start()
     onSync(target)

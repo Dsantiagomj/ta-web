@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { openImport } from '@/components/progress-sync/openImport'
 import { PROGRESS_KEY, emptyProgress } from '@/lib/checklists/progress/store'
 import { findLocal } from '@/lib/progress-sync/import'
-import { QUEUE_KEY, STATE_KEY, readState } from '@/lib/progress-sync/queue'
+import { QUEUE_KEY, STATE_KEY, readState, type SyncStorage } from '@/lib/progress-sync/queue'
 import type { Sync } from '@/lib/progress-sync/sync'
 
 // PROG-6. El diálogo de importar (DESIGN.md, First sign-in import dialog): enseña lo que
@@ -104,7 +104,7 @@ const character = (id: string, name: string, readOnly = false): Character => ({
   readOnly,
 })
 
-async function open(characters?: Character[]) {
+async function open(characters?: Character[], storage: SyncStorage = window.localStorage) {
   window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress()))
   window.localStorage.setItem('nebuloso:done', '{"1":true}')
   const findings = await findLocal(window.localStorage)
@@ -116,7 +116,7 @@ async function open(characters?: Character[]) {
   const show = (node: ReactNode) => root!.render(node)
   await act(async () => {
     await openImport({
-      storage: window.localStorage,
+      storage,
       profile: { id: 'perfil-1', name: 'Mariana' },
       ...(characters && { characters }),
       findings,
@@ -207,6 +207,23 @@ describe('el diálogo de importar', () => {
     await act(async () => void (await vi.advanceTimersByTimeAsync(4000)))
     expect(document.querySelector('[role="status"]')).toBeNull()
     synced[0]!.stop()
+  })
+
+  it('si «No importar» no cabe en el navegador, no sube lo que se dejó fuera', async () => {
+    const synced = await open(undefined, {
+      getItem: (key) => window.localStorage.getItem(key),
+      setItem: (key, value) => {
+        if (key === STATE_KEY) throw new DOMException('lleno', 'QuotaExceededError')
+        window.localStorage.setItem(key, value)
+      },
+      removeItem: (key) => window.localStorage.removeItem(key),
+    })
+    await act(async () => button('No importar').click())
+    await settle()
+    expect(document.querySelector('dialog')).toBeNull()
+    expect(uploads()).toEqual([])
+    expect(offers()).toEqual([])
+    expect(synced).toEqual([])
   })
 
   it('al confirmar sube, enseña «Listo» y, tras «Seguir», se va; el progreso se queda', async () => {
@@ -432,6 +449,32 @@ describe('el personaje que recibe lo importado (UX-02)', () => {
     await act(async () => button('Intentarlo otra vez').click())
     await settle()
     expect(begun()).toHaveLength(2)
+    expect(document.querySelector('dialog')!.textContent).toContain('Listo')
+    expect(offers()).toHaveLength(1)
+  })
+
+  it('con el navegador lleno, no dice que subió lo que no cupo en la cola y deja reintentar', async () => {
+    let full = true
+    await open(undefined, {
+      getItem: (key) => window.localStorage.getItem(key),
+      setItem: (key, value) => {
+        if (full && key === QUEUE_KEY) throw new DOMException('lleno', 'QuotaExceededError')
+        window.localStorage.setItem(key, value)
+      },
+      removeItem: (key) => window.localStorage.removeItem(key),
+    })
+    await act(async () => button('Importar lo seleccionado').click())
+    await settle()
+    expect(document.querySelector('dialog')!.textContent).toContain('No pudimos subir tu progreso')
+    expect(window.localStorage.getItem('nebuloso:done')).toBe('{"1":true}')
+    expect(offers()).toEqual([])
+
+    full = false
+    await act(async () => button('Intentarlo otra vez').click())
+    await settle()
+    // La importación ya empezada sirve: no se deja otra vacía en la cuenta.
+    expect(begun()).toHaveLength(1)
+    expect(uploads().some((call) => call.url === '/api/progress')).toBe(true)
     expect(document.querySelector('dialog')!.textContent).toContain('Listo')
     expect(offers()).toHaveLength(1)
   })

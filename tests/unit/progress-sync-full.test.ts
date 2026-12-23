@@ -9,6 +9,7 @@ import {
 } from '@/lib/checklists/progress/store'
 import type { SyncEntry } from '@/lib/progress-sync/entries'
 import { GUEST_KEY, restoreGuest } from '@/lib/progress-sync/guest'
+import { beginImport } from '@/lib/progress-sync/import'
 import { QUEUE_KEY, readQueue, readState, STATE_KEY } from '@/lib/progress-sync/queue'
 import { beforeSignOut } from '@/lib/progress-sync/signout'
 import { captureUnsent, createSync, type Sync } from '@/lib/progress-sync/sync'
@@ -265,5 +266,17 @@ describe('con el navegador lleno', () => {
       expect(await leave(storage, sync, account.fetch, { ask })).toBe(true)
       expect(account.keys()).toEqual(['1203'])
     })
+  })
+
+  it('importar no empieza si lo elegido no cabe en la cola, y lo anterior sigue como estaba', () => {
+    const storage = limited(new Set([QUEUE_KEY]))
+    const before = localStorage.getItem(STATE_KEY)
+    const sync = { start: vi.fn() } as unknown as Sync
+    const entry = { kind: 'quest', key: '1203', at: 100, value: { o: 'done' } } as const
+    expect(beginImport(storage, 'q', [entry], sync, false, 'imp-1')).toBe(false)
+    expect(localStorage.getItem(STATE_KEY)).toBe(before)
+    expect(sync.start).not.toHaveBeenCalled()
+    expect(beginImport(localStorage, 'q', [entry], sync, false, 'imp-1')).toBe(true)
+    expect(sync.start).toHaveBeenCalledTimes(1)
   })
 })
