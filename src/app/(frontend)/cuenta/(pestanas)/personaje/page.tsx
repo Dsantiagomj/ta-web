@@ -1,5 +1,6 @@
 import { headers } from 'next/headers'
 
+import { accountTabMetadata } from '@/components/members/account-tab-metadata'
 import { ImportsSection } from '@/components/members/personaje/ImportsSection'
 import { PersonajesList } from '@/components/members/personaje/PersonajesList'
 import { personajeStrings as s } from '@/components/members/personaje/personaje-strings'
@@ -8,6 +9,8 @@ import { requireMember } from '@/lib/members/require-member'
 import { getViewer } from '@/lib/members/viewer'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata = accountTabMetadata('/cuenta/personaje')
 
 /**
  * Personaje (PROG-9, S1-S5, S23, S24): los personajes del miembro, cada uno con su tarjeta y su

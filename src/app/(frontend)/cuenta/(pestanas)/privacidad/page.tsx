@@ -1,6 +1,7 @@
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
+import { accountTabMetadata } from '@/components/members/account-tab-metadata'
 import { DeleteAccount } from '@/components/members/privacidad/DeleteAccount'
 import { describeDevice, deviceKind } from '@/components/members/privacidad/device'
 import { ExportCard } from '@/components/members/privacidad/ExportCard'
@@ -14,6 +15,8 @@ import { freeSessionLimit } from '@/lib/members/session-limit-config'
 import { memberDb } from '@/lib/members/viewer'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata = accountTabMetadata('/cuenta/privacidad')
 
 // «Privacidad» (AUTH-11): sesiones abiertas, descarga de los datos y borrado de la cuenta. Las
 // sesiones se leen aquí, en el servidor, con solo las columnas que se enseñan: el token de una

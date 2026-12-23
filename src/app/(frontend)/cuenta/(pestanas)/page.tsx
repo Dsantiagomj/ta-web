@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers'
 
+import { accountTabMetadata } from '@/components/members/account-tab-metadata'
 import { AppearanceCard } from '@/components/members/perfil/AppearanceCard'
 import { PerfilIsland } from '@/components/members/perfil/PerfilIsland'
 import { PROVIDERS, linkReturnError } from '@/components/members/perfil/perfil-rules'
@@ -9,6 +10,8 @@ import { requireMember } from '@/lib/members/require-member'
 import { MODE_COOKIE, THEME_COOKIE, resolveModePreference, resolveTheme } from '@/lib/theme/theme'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata = accountTabMetadata('/cuenta')
 
 // UX-3, Perfil. El servidor pide la cuenta y qué proveedores existen; el resto (editar, vincular)
 // es una isla que habla con /api/auth/*.
