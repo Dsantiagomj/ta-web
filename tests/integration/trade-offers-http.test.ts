@@ -327,6 +327,7 @@ describe('POST /api/intercambios', () => {
           at: NOW.toISOString(),
         },
       ],
+      before: null,
     })
     expect(await mine(lin)).toEqual([trade])
     const theirs = {

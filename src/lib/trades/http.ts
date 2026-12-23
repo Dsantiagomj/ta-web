@@ -17,12 +17,15 @@ import {
   type RouteContext,
   type RouteDeps,
 } from '@/lib/conversations/http'
+import { parseMessageBody, parseUntil } from '@/lib/conversations/rules'
 import { takeLimit } from '@/lib/members/account-http'
-import { isUuid } from '@/lib/members/page-cursor'
+import { decodeCursor, isUuid } from '@/lib/members/page-cursor'
 import { profileOf, type Profile } from '@/lib/members/profiles'
 import { memberTradeList } from '@/lib/members/schema'
 
+import { announce } from './announce'
 import { tradesEnabled } from './flag'
+import { markRead, sendMessage } from './messages'
 import { myTrades, readTrade } from './mine'
 import {
   changeTrade,
@@ -238,10 +241,15 @@ export function handleMyTrades(request: Request, deps: TradeDeps = {}): Promise<
   )
 }
 
-/** GET /api/intercambios/[id]: solo para sus dos personas; para las demás, no existe. */
+/**
+ * GET /api/intercambios/[id]?before=: solo para sus dos personas; para las demás, no existe. Con
+ * `before`, lo anterior de su conversación.
+ */
 export function handleTrade(request: Request, id: string, deps: TradeDeps = {}): Promise<Response> {
   return guarded(request, deps, async ({ db, memberId, now }) => {
-    const trade = await readTrade(db, memberId, id, now)
+    const before = params(request).get('before')
+    if (before && !decodeCursor(before)) return badRequest()
+    const trade = await readTrade(db, memberId, id, now, before)
     return trade ? reply(200, { trade }) : notFound()
   })
 }
@@ -260,10 +268,17 @@ const OFFER_STATUS: Record<OfferRefusal, number> = {
   stale_round: 409,
   closed: 409,
   not_now: 409,
+  message_limit: 429,
+}
+/** De los que hacen esperar, cuánto. */
+const WAIT_MS: Partial<Record<OfferRefusal, number>> = {
+  offer_limit: TRADE_LIMITS.offer.windowMs,
+  message_limit: TRADE_LIMITS.message.windowMs,
 }
 
 /**
- * La respuesta a una escritura: el intercambio como queda, también cuando no se pudo, para que la
+ * La respuesta a una escritura, que si salió se le dice en vivo a la otra persona (announce.ts): el
+ * intercambio como queda, también cuando no se pudo, para que la
  * página enseñe lo que hay ahora. Lo guardado, guardado está: si falla leerlo, solo va su `id`,
  * porque repetir la petición lo haría dos veces.
  */
@@ -272,6 +287,7 @@ async function answer(
   outcome: OfferOutcome,
   { id = outcome.id, status = 200 }: { id?: string; status?: number } = {},
 ): Promise<Response> {
+  if (outcome.ok) await announce(db, { id: outcome.id, by: memberId, now: clock() })
   const read = async () => {
     if (!id || (!outcome.ok && outcome.error === 'not_found')) return undefined
     try {
@@ -284,8 +300,8 @@ async function answer(
   const trade = await read()
   if (outcome.ok) return reply(status, { id: outcome.id, trade })
   const { error, missing } = outcome
-  const wait = Math.ceil(TRADE_LIMITS.offer.windowMs / 1000)
-  const headers = error === 'offer_limit' ? { 'Retry-After': String(wait) } : undefined
+  const wait = WAIT_MS[error]
+  const headers = wait ? { 'Retry-After': String(Math.ceil(wait / 1000)) } : undefined
   return reply(OFFER_STATUS[error], { error, missing, trade }, headers)
 }
 
@@ -367,5 +383,42 @@ export function handleTradeState(
     if (!(await spendsEdit(context))) return rateLimited(TRADE_LIMITS.edit.windowMs)
     const { db, memberId, clock } = context
     return answer(context, await changeTrade(db, memberId, id, { action, round }, clock), { id })
+  })
+}
+
+/** POST /api/intercambios/[id]/mensajes `{ body }`: escribe en la conversación. */
+export function handleTradeMessage(
+  request: Request,
+  id: string,
+  deps: TradeDeps = {},
+): Promise<Response> {
+  return guarded(request, deps, async (context) => {
+    const fields = await readJson(request, ['body'])
+    if (fields instanceof Response) return fields
+    const body = parseMessageBody(fields.body)
+    if (!body) return badRequest()
+    if (!(await spendsEdit(context))) return rateLimited(TRADE_LIMITS.edit.windowMs)
+    const { db, memberId, clock } = context
+    return answer(context, await sendMessage(db, memberId, id, body, clock), { id, status: 201 })
+  })
+}
+
+/**
+ * POST /api/intercambios/[id]/visto `{ until }`: leída hasta ese momento, el `at` de lo último que se
+ * enseñó.
+ */
+export function handleTradeSeen(
+  request: Request,
+  id: string,
+  deps: TradeDeps = {},
+): Promise<Response> {
+  return guarded(request, deps, async (context) => {
+    const fields = await readJson(request, ['until'])
+    if (fields instanceof Response) return fields
+    const until = parseUntil(fields.until)
+    if (until === null) return badRequest()
+    if (!(await spendsEdit(context))) return rateLimited(TRADE_LIMITS.edit.windowMs)
+    const { db, memberId, now } = context
+    return (await markRead(db, memberId, id, until, now.getTime())) ? reply(204) : notFound()
   })
 }
