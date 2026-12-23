@@ -4,6 +4,8 @@
 
 **Approved by the owner on 2026-12-22, not published yet: the cookies `ta-member`, `ta-premium` and `ta-device` in section 8, the browsers a member signs in from in sections 2 and 6, and «12 meses» instead of «1 año».** The page text below already has them. Publish before or together with the release that adds the `ta-member` cookie, and set «Última actualización» to that day.
 
+**Proposed on 2026-12-22, waiting for the owner's OK, not published:** the browser storage missing from section 8 (checked key by key against the code); Premium status, notes, saved guides, groups, undoable imports and account blocks in sections 2 and 6; the planner (publish that part only with the release that saves it in the account); and the database copies in Cloudflare (sections 4 and 6). Whether `ta-device` needs consent is an open legal question for the gestor; these texts take no side.
+
 Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-de-privacidad`. Publish it together with the terms (`terminos-borrador.md`, slug `terminos`) before beta testers give us their email, and before publishing the Google OAuth consent screen. Everything below the horizontal rule is the page copy, in Spanish.
 
 ## Note for Torre
@@ -50,7 +52,7 @@ Published on 2026-12-12 by Daniel's session, with the contact address torrentear
 
 ### Decided in this version
 
-- **Account deletion.** Deleting the account from «Privacidad» erases it and everything that hangs from it at once (`/api/cuenta/borrar`). Backups drop it within 14 days (daily dumps are kept 14).
+- **Account deletion.** Deleting the account from «Privacidad» erases it and everything that hangs from it at once (`/api/cuenta/borrar`). Backups drop it within 33 days: the volume on Railway keeps the last 14 daily dumps, and since 2026-12-22 each dump also goes to Cloudflare R2, up to 3 days late, and stays there 30 days. The text says 35 days.
 - **Inactive accounts.** No process deletes them, so the text promises nothing. Add a row if one is built.
 - **Rate-limit counters.** The text says what the code does: each counter resets when its window ends. Purging old rows is a follow-up, not a promise in the text.
 - **Umami retention.** Umami keeps its statistics with no fixed period; the text says so, and that they identify nobody.
@@ -118,10 +120,17 @@ Guardamos en nuestra base de datos:
 | Códigos de verificación y de cambio de clave o de correo, con su caducidad | Verificar el correo y recuperar la cuenta |
 | Contadores de límite de uso (IP y ruta, o una huella cifrada de tu correo) | Frenar el abuso del registro y de los correos |
 | Personajes: nombre y, si los eliges, clase, sexo y servidor | Organizar tu progreso |
+| Estado de Premium: origen, plan, estado y fin del periodo | Activar las funciones de Premium |
 | Progreso: misiones, pasos, objetos y almas, con la fecha de cada cambio | Sincronizar tus checklists entre dispositivos |
+| Planificador: los Dofus que eliges, las mazmorras que ya hiciste y los objetos que ya tienes, por personaje, con la fecha de cada cambio | Sincronizar el planificador entre dispositivos |
+| Importaciones de progreso: la fecha y cómo estaba antes cada dato que cambiaron | Dejarte deshacer una importación |
+| Notas que escribes en los pasos de las guías | Mostrártelas en cualquier dispositivo. Solo las ves tú |
+| Guías que guardas para leer sin conexión, y cuándo las guardaste y las abriste | Mantener tu lista y avisarte cuando cambian |
+| Grupos de checklists: quién los creó, qué personajes están y desde cuándo | Compartir el avance de una checklist. Los demás del grupo ven tu personaje y los pasos que completaste en ella |
 | Comentarios: el texto, la guía en la que lo escribes, la fecha de publicación y de edición, y si está publicado u oculto | Publicarlos en la guía |
 | Reportes que haces de un comentario: cuál, el motivo y la fecha | Moderar los comentarios |
 | Bloqueo para comentar, si un moderador lo decide | Impedir que vuelvas a comentar |
+| Bloqueo de la cuenta, si lo decidimos por un abuso | Impedir que se vuelva a entrar con ella |
 
 ### Si comentas en una guía
 
@@ -159,7 +168,7 @@ Trabajamos con estos proveedores, que tratan datos por nuestra cuenta o por la s
 | Proveedor | Para qué | Qué recibe |
 |---|---|---|
 | Railway | Alojamiento de la web, de la base de datos (cuentas, personajes y progreso) y de Umami; copias de seguridad | Todo lo que guardamos en el apartado 2 |
-| Cloudflare | Red, protección contra bots, alojamiento de imágenes y Turnstile (desafío anti-robots en el registro y en la recuperación de clave) | Tu IP y los datos técnicos de la conexión; el resultado del desafío |
+| Cloudflare | Red, protección contra bots, alojamiento de imágenes, Turnstile (desafío anti-robots en el registro y en la recuperación de clave) y una segunda copia de seguridad de la base de datos | Tu IP y los datos técnicos de la conexión; el resultado del desafío; en las copias, todo lo que guardamos en el apartado 2 |
 | Resend | Envío de correos de verificación, recuperación y cambio de correo | Tu correo y el enlace del mensaje |
 | Sentry | Registro de errores del servidor | Datos técnicos del error, sin usuario ni IP |
 | Google | Inicio de sesión con Google; YouTube si pulsas reproducir; publicidad (AdSense) y su mensaje de consentimiento | Para el inicio de sesión, tu nombre, correo, foto y si el correo está verificado. YouTube y AdSense, lo propio de una visita: IP, navegador, la página y sus cookies |
@@ -176,15 +185,16 @@ Nuestros servidores en Railway están en Estados Unidos, y varios proveedores (C
 
 | Dato | Plazo |
 |---|---|
-| Datos de la cuenta, personajes, imagen y progreso | Mientras tengas la cuenta. Si la borras, se borran en ese momento |
+| Datos de la cuenta, personajes, imagen, progreso, planificador, notas, guías guardadas y grupos | Mientras tengas la cuenta. Si la borras, se borran en ese momento |
+| Importaciones de progreso | Puedes deshacerlas durante 30 días. Las más antiguas se borran al empezar otra importación o al borrar tu cuenta |
 | Comentarios | Hasta que los borres tú o un moderador, o borres tu cuenta |
 | Reportes que haces | Hasta que se borra el comentario reportado o tu cuenta |
-| Bloqueo para comentar | Mientras exista tu cuenta |
+| Bloqueo para comentar y bloqueo de la cuenta | Mientras exista tu cuenta |
 | Sesiones | Hasta que cierras sesión o caducan (30 días desde tu último uso) |
 | Navegadores desde los que entras | Mientras tengas la cuenta |
 | Códigos de verificación y recuperación | Hasta que caducan o se usan |
 | Contadores de límite de uso | Se reinician al terminar su ventana de tiempo, que dura de minutos a horas |
-| Copias de seguridad | Las 14 últimas copias diarias. Un dato borrado sale de las copias en un máximo de 14 días |
+| Copias de seguridad | Las 14 últimas copias diarias en Railway y las de los últimos 30 días en Cloudflare. Un dato borrado sale de todas las copias en un máximo de 35 días |
 | Cookies de publicidad | Según cada red. Las de Google duran hasta 13 meses |
 | Estadísticas de Umami | Sin plazo fijo. Son recuentos que no identifican a nadie |
 | Registros del servidor y de la red | Según los plazos de Railway y Cloudflare |
@@ -221,9 +231,18 @@ Estas son las cookies y los datos que guarda el propio sitio. Las redes de publi
 | `ta-member` | Cookie, solo si has iniciado sesión alguna vez en este navegador | Saber si puede haber una sesión abierta y hace falta consultar tu cuenta. Guarda un 1 o un 0: no te identifica ni da acceso a nada | 12 meses, que se renuevan con el uso. Sin sesión abierta, se borra o guarda un 0 durante 1 día |
 | `ta-premium` | Cookie, solo si tienes Premium | Pintar tu tema de Premium desde el primer momento. Guarda un 1 | 12 meses, que se renuevan con el uso. Se borra en la primera página que abres sin sesión o sin Premium |
 | `ta-device` | Cookie, si te registras, inicias sesión o empiezas a entrar con Google o Discord | Identificar este navegador con un código al azar, para limitar cuántas cuentas se crean desde él y detectar abusos. No es accesible desde scripts (HttpOnly) | 400 días. No se borra al cerrar sesión ni al borrar la cuenta |
-| `ta-web:progress` | Almacenamiento local | Tu progreso en las checklists | Hasta que lo borres |
+| `better-auth.state` (con prefijo `__Secure-` en https) | Cookie, solo si entras con Google o Discord | Comprobar que la vuelta desde ese servicio corresponde al inicio de sesión que empezaste aquí. No es accesible desde scripts (HttpOnly) | 5 minutos |
+| `ta-web:progress` | Almacenamiento local | Tu progreso en las checklists | Hasta que lo borres o cierres sesión |
+| `ta-web:planner` y `ta-web:planner:` con el código de tu personaje | Almacenamiento local | Lo que marcas en el planificador: los Dofus que eliges, las mazmorras que ya hiciste y los objetos que ya tienes | Hasta que lo borres. Lo de tus personajes se borra también al cerrar sesión, cuando ya está en tu cuenta |
 | `ta-web:notice-closed`, `ta-web:backup-at` | Almacenamiento local | Recordar el aviso que cerraste y cuándo hiciste una copia de tu progreso | Hasta que los borres |
-| `ta-web:progress-queue`, `ta-web:progress-sync` | Almacenamiento local, solo si inicias sesión | Guardar los cambios de progreso que aún no llegaron al servidor, para no perderlos sin conexión | Hasta que se envían o los borres |
+| `ta-web:progress-queue`, `ta-web:progress-sync`, `ta-web:progress-sync-lock` | Almacenamiento local, solo si inicias sesión | Guardar los cambios de progreso que aún no llegaron al servidor, para no perderlos sin conexión, y evitar que dos pestañas los envíen a la vez | Hasta que cierras sesión |
+| `ta-web:progress-guest` | Almacenamiento local, solo si inicias sesión | Apartar el progreso que había en este navegador antes de entrar en tu cuenta, para devolverlo al salir | Hasta que cierras sesión o lo importas |
+| `ta-web:character`, `ta-web:recent-characters` | Almacenamiento local, solo si inicias sesión | Recordar tus personajes (nombre, servidor y clase), con cuál estás y los últimos que usaste | Hasta que cierras sesión |
+| `ta-web:resume` | Almacenamiento local, solo si tienes Premium | Recordar la última página y el paso de cada personaje, para «Seguir donde ibas» | Hasta que cierras sesión |
+| `ta-encima:tamano` y `ta-encima:` con el nombre de la guía | Almacenamiento local, solo si usas «Encima del juego» | Recordar el tamaño de la letra y el paso en el que quedaste en cada guía | Hasta que cierras sesión |
+| `ta-web:offline` | Almacenamiento local, solo si guardas guías sin conexión | Recordar qué guías tiene guardadas este dispositivo | Hasta que cierras sesión o las quitas |
+| `ta-offline-pages-v1`, `ta-offline-assets-v1` | Caché del navegador, solo si guardas guías sin conexión | Guardar esas guías y sus imágenes, para leerlas sin conexión. No contienen datos de tu cuenta | Hasta que cierras sesión o las quitas |
+| `ta-panel-nav-folds` | Almacenamiento local, solo para quienes editan en el panel | Recordar qué grupos del menú del panel dejaron plegados | Hasta que lo borren |
 | `ta-web:entrar-correo` | Almacenamiento de la pestaña | Recordar a qué correo enviamos el enlace de verificación, para mostrarlo en la pantalla de espera | Hasta que cierras la pestaña |
 
 Las cookies de sesión son estrictamente necesarias para el servicio que pides, así que no necesitan tu consentimiento. Las de preferencias también son necesarias para que el sitio se muestre como elegiste. Las cookies de publicidad sí necesitan tu consentimiento en el EEE, el Reino Unido y Suiza: te lo pide el mensaje de Google, y puedes cambiar tu elección cuando quieras desde el enlace de configuración de privacidad que Google muestra en la página. Cloudflare Turnstile puede usar sus propios mecanismos técnicos al mostrar el desafío del registro. Si no tienes cuenta, el sitio no crea ninguna cookie de sesión. Tienes el detalle de cada una en la [política de cookies](/politica-de-cookies).
