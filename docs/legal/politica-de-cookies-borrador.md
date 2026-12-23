@@ -2,6 +2,8 @@
 
 **Status: published on 2026-12-12. Advertising cookies added and published on 2026-12-14, when ads went live.** The published page before this change (last updated 18 Nov 2026) listed no member cookies. This version adds the member session cookies, the browser storage used by progress sync and sign-in, Turnstile, and Google and Discord sign-in. Checked against the code on 2026-12-12 (`src/lib/members/auth.ts`, `src/lib/progress-sync/`, `src/components/members/entrar/pending-email.ts`, `src/lib/site-copy/notice-key.ts`). Not legal advice.
 
+**Approved by the owner on 2026-12-22, not published yet: the rows `ta-member`, `ta-premium` and `ta-device`.** The page text below already has them. Publish before or together with the release that adds the `ta-member` cookie, and set «Última actualización» to that day.
+
 Target: the Payload page with slug `politica-de-cookies`. The controller's name stays as a placeholder here because the repository is public; the published page carries it. Everything below the horizontal rule is the page copy, in Spanish.
 
 The site's own items need no consent: each is strictly necessary for a service the person asks for (signing in, syncing progress) or remembers a choice of the person. Advertising cookies do need it in the EEA, the UK and Switzerland. The consent banner there is Google's certified message (AdSense, Privacy & messaging), which Torre publishes in AdSense. The site adds no banner of its own, and with Auto ads Google shows the revocation link by itself (support.google.com/admanager/answer/10114217).
@@ -42,6 +44,9 @@ Son propias, necesarias para que el sitio funcione o para recordar algo que eleg
 | ta-session (con el prefijo __Secure- en https) | Mantiene tu sesión si tienes cuenta. Solo se crea al iniciar sesión y no es accesible desde scripts | 30 días, que se renuevan con el uso |
 | ta-session-data | Copia breve de tu sesión, para no consultar la base de datos en cada página. Solo se crea al iniciar sesión | 5 minutos |
 | ta-last-method | Recuerda si entraste con tu correo, con Google o con Discord, para señalar ese botón la próxima vez. No te identifica | 12 meses |
+| ta-member | Indica si puede haber una sesión abierta en este navegador, para no consultar tu cuenta en cada página cuando no la hay. Solo guarda un 1 o un 0, no te identifica y no da acceso a tu cuenta. Solo se crea si has iniciado sesión alguna vez en este navegador | 12 meses, que se renuevan con el uso. Sin sesión abierta, se borra o guarda un 0 durante 1 día |
+| ta-premium | Indica que tienes Premium, para pintar tu tema desde el primer momento. Solo guarda un 1. Solo se crea si tienes Premium | 12 meses, que se renuevan con el uso. Se borra en la primera página que abres sin sesión o sin Premium |
+| ta-device | Identifica este navegador con un código al azar, para limitar cuántas cuentas se crean desde él y detectar abusos. Se crea al registrarte, al iniciar sesión o al empezar a entrar con Google o Discord. No es accesible desde scripts | 400 días. No se borra al cerrar sesión ni al borrar la cuenta; puedes borrarla desde tu navegador |
 | payload-token | Mantiene la sesión de quienes editan el sitio en el panel de administración. Los visitantes no la reciben | 2 horas |
 | __prerender_bypass | Permite a quienes editan el sitio ver la vista previa de los borradores. Los visitantes no la reciben | Sesión |
 
