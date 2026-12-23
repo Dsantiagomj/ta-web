@@ -3,7 +3,7 @@
 // La isla de comentarios de una guía de misión (DESIGN.md, Quest comments). La guía sigue
 // siendo ISR; esto lo carga PageEnhancements con `import()` cuando el lector se acerca a la
 // sección y lo pinta con un portal. React y fetch, sin librerías, y nada de src/components/ui/
-// ni de react-dom/client: las guías viven cerca del presupuesto de 150 KB de JavaScript.
+// ni de react-dom/client: las guías viven cerca del presupuesto de 155 KB de JavaScript.
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 
 import { COMMENT_MAX_CHARS, REPORT_REASONS, type ReportReason } from '@/lib/comments/rules'
@@ -21,7 +21,7 @@ import {
   type MenuOption,
 } from './logic'
 import { commentStrings as s } from './strings'
-import { isMember, requestThread } from './thread'
+import { mayBeMember, requestThread } from './thread'
 
 import './comments.css'
 
@@ -526,7 +526,7 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
 
   const load = useCallback(
     async (before?: string) => {
-      member.current ??= await isMember()
+      member.current ??= await mayBeMember()
       const thread = await requestThread(guideId, member.current, call<Page>, before)
       member.current = thread.member
       const r = thread.response

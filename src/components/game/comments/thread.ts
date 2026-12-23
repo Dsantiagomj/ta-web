@@ -23,13 +23,16 @@ export async function requestThread<R extends { status: number }>(
   return { member: false, response: await get(threadUrl(guideId, false, before)) }
 }
 
-/** Si quien mira ha entrado. Con un error o sin red no se sabe: lee el hilo público. */
-export async function isMember(fetcher: typeof fetch = fetch): Promise<boolean> {
+/**
+ * Si quien mira puede haber entrado: no, solo cuando /api/me lo dice. Si falla, no se sabe y se
+ * prueba con el hilo del miembro, que da 401 a quien no ha entrado (requestThread).
+ */
+export async function mayBeMember(fetcher: typeof fetch = fetch): Promise<boolean> {
   try {
     const response = await fetcher('/api/me', { cache: 'no-store', credentials: 'same-origin' })
-    if (!response.ok) return false
-    return ((await response.json()) as { signedIn?: unknown } | null)?.signedIn === true
+    if (!response.ok) return true
+    return ((await response.json()) as { signedIn?: unknown } | null)?.signedIn !== false
   } catch {
-    return false
+    return true
   }
 }

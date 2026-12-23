@@ -221,6 +221,22 @@ test.describe('comentarios en la guía', () => {
     await context.close()
   })
 
+  test('si /api/me falla, el miembro lee el suyo y quien no ha entrado, el público', async ({
+    playwright,
+    browser,
+    page: visitor,
+  }) => {
+    const { context, page } = await signedInBrowser(playwright, browser)
+    for (const reader of [page, visitor]) {
+      await reader.route('**/api/me', (route) => route.fulfill({ status: 500 }))
+    }
+    await open(page)
+    await expect(section(page).getByLabel('Tu comentario')).toBeVisible()
+    await open(visitor)
+    await expect(section(visitor).getByText('Entra para comentar.')).toBeVisible()
+    await context.close()
+  })
+
   test('el menú abierto queda por encima del botón flotante de Ko-fi', async ({
     playwright,
     browser,
