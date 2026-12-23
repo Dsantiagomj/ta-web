@@ -266,6 +266,16 @@ describe('las listas de misiones', () => {
     expect(posts[2]!.entries.map((e) => e.key).sort()).toEqual(['5', '6', '8'])
   })
 
+  it('la marca llega aunque se cambie de página nada más pulsar (keepalive)', async () => {
+    await start()
+    await painted()
+    stackOf(2).click()
+    popButtons()[0]!.click()
+    await vi.waitFor(() => expect(posts).toHaveLength(1))
+    const write = vi.mocked(fetch).mock.calls.find(([, init]) => init?.method === 'POST')
+    expect(write![1]).toMatchObject({ keepalive: true })
+  })
+
   it('desmarca con la marca de borrado de la misión, y «Deshacer» la vuelve a marcar', async () => {
     await start()
     await painted()
