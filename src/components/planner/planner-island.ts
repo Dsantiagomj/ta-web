@@ -30,13 +30,8 @@ import {
   PICK_CHARACTER_EVENT,
   readCharacters,
 } from '@/lib/checklists/progress/character'
+import { followProgress } from '@/lib/checklists/progress/follow'
 import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
-import {
-  onProgressWrite,
-  openProgress,
-  PROGRESS_KEY,
-  type Progress,
-} from '@/lib/checklists/progress/store'
 import { beforeDungeons, splitBefore } from '@/lib/planner/client/before'
 import {
   applyChanges,
@@ -178,8 +173,7 @@ export function startPlanner(
   const known = data.dofus.map((dofus) => dofus.slug)
   const dofusBySlug = new Map(data.dofus.map((dofus) => [dofus.slug, dofus]))
 
-  const stored = openProgress(storage)
-  let progress: Progress = stored.initial
+  const live = followProgress(storage, () => reread())
   let readOnly = activeReadOnly(storage)
   let characterId = activeCharacter(readCharacters(storage))?.id ?? null
   let state: PlannerState = emptyState()
@@ -194,7 +188,7 @@ export function startPlanner(
     new URLSearchParams(window.location.search).get('vista') === 'compras' ? 'compras' : 'ruta'
   let group: 'parada' | 'todo' = 'parada'
 
-  const isDone = (id: number) => isQuestDone(progress, id)
+  const isDone = (id: number) => isQuestDone(live.progress, id)
 
   /** Las mazmorras de «Antes de empezar»: las que faltan y las ya hechas. */
   const beforeSplit = () => splitBefore(beforeDungeons(data, state.picks), state.dungeons)
@@ -1045,16 +1039,13 @@ export function startPlanner(
 
   /** Guarda el progreso con la misión marcada o no; «same» si ya estaba así, false si no se pudo. */
   const mark = (id: number, on: boolean) => {
-    // Otra pestaña pudo guardar sin que esta lo sepa: se parte de lo guardado, no de lo pintado.
-    progress = stored.changed() ?? progress
-    const next = markQuest(progress, id, on, Date.now())
-    if (next === progress) return 'same'
-    if (!stored.write(next)) {
+    live.refresh()
+    const before = live.progress
+    if (!live.update((current) => markQuest(current, id, on, Date.now()))) {
       say(qd.unsaved)
       return false
     }
-    progress = next
-    return true
+    return live.progress === before ? 'same' : true
   }
 
   const done = (button: HTMLElement) => {
@@ -1345,7 +1336,7 @@ export function startPlanner(
   /** Si el personaje cambió, otra lista de elegidos; en todo caso, el progreso de ahora. */
   const reread = () => {
     switcher?.refresh()
-    progress = stored.changed() ?? progress
+    live.refresh()
     readOnly = activeReadOnly(storage)
     const next = activeCharacter(readCharacters(storage))?.id ?? null
     if (next !== characterId) {
@@ -1366,15 +1357,9 @@ export function startPlanner(
     if (!holding) render()
     if (!characterDue()) onCharacter?.()
   }
-  const offWrite = onProgressWrite(reread)
   const onStorage = (event: StorageEvent) => {
     const key = event.key
-    if (
-      key === null ||
-      key === PROGRESS_KEY ||
-      key === CHARACTER_KEY ||
-      key.startsWith(PLANNER_KEY)
-    ) {
+    if (key === null || key === CHARACTER_KEY || key.startsWith(PLANNER_KEY)) {
       if (key?.startsWith(PLANNER_KEY) && key === plannerKey(characterId)) loadState()
       reread()
     }
@@ -1400,7 +1385,7 @@ export function startPlanner(
 
   return () => {
     started = false
-    offWrite()
+    live.stop()
     sync.stop()
     root.removeEventListener('click', onClick)
     root.removeEventListener('change', onChange)
