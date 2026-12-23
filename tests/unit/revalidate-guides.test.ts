@@ -309,8 +309,8 @@ describe('páginas de logro', () => {
   ]
   const LISTS = [ACHIEVEMENT_PAGES_TAG, GUIDE_PAGES_TAG, DOFUS_GUIDES_TAG]
 
-  it('cambiar solo su texto, sus vías o sus recompensas caduca solo su página', async () => {
-    for (const after of [page({ intro: 'otra' }), page({ paths: [] }), page({ rewards: 'x' })]) {
+  it('cambiar solo su texto o sus recompensas caduca solo su página', async () => {
+    for (const after of [page({ intro: 'otra' }), page({ rewards: 'x' })]) {
       expect(await expiredBy(achievementPagesRevalidation, page(), after)).toEqual([
         docTag('achievement-pages', 'la-pagina'),
         SITEMAP_TAG,
@@ -318,10 +318,12 @@ describe('páginas de logro', () => {
     }
   })
 
-  it('cambiar su nombre, sus misiones, publicarla o borrarla caduca quien la enseña y las listas', async () => {
+  it('cambiar su nombre, sus misiones, sus vías, publicarla o borrarla caduca quien la enseña y las listas', async () => {
     for (const expired of [
       await expiredBy(achievementPagesRevalidation, page(), page({ name: 'Otro' })),
       await expiredBy(achievementPagesRevalidation, page(), page({ quests: [{ quests: [8] }] })),
+      // Sus vías reparten las filas que lleva el índice de metalogros.
+      await expiredBy(achievementPagesRevalidation, page(), page({ paths: [{ name: 'Traidor' }] })),
       await expiredBy(achievementPagesRevalidation, page({ _status: 'draft' }), page()),
       await expiredByDelete(achievementPagesRevalidation, page()),
     ]) {
