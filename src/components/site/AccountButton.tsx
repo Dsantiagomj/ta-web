@@ -14,13 +14,13 @@ import {
   type Characters,
   PICK_CHARACTER_EVENT,
 } from '@/lib/checklists/progress/character'
+import { askSignOut } from '@/components/progress-sync/askSignOut'
 import type { NotesIsland } from '@/components/game/notes/NotesIsland'
 import { OFFLINE_CHANGED_EVENT, hasOfflineState } from '@/lib/offline/device'
 import type { OfflineSnapshot } from '@/lib/offline/start'
 import { offlineStrings } from '@/lib/offline/strings'
-import type { SignOutChoice } from '@/lib/progress-sync/signout'
 import type { SwitchOutcome } from '@/lib/progress-sync/switch'
-import { RESUME_KEY, readResume, type ResumeEntry } from '@/lib/resume/record'
+import { readResume, type ResumeEntry } from '@/lib/resume/record'
 import { isCharacterHead } from '@/lib/site/character-head'
 import type { Me, MeProfile } from '@/lib/site/me'
 import { type Mode, resolveMode } from '@/lib/theme/theme'
@@ -123,11 +123,6 @@ function Avatar({ src, size, ring }: { src: string | null; size: 'sm' | 'lg'; ri
       )}
     </span>
   )
-}
-
-/** Borra las copias sin conexión de este dispositivo al cerrar sesión (PREM-14). */
-function forgetOfflineCopies(): Promise<void> {
-  return import('@/lib/offline/start').then((m) => m.forgetThisDevice()).catch(() => {})
 }
 
 export function AccountButton({ member }: { member: Member }) {
@@ -340,44 +335,17 @@ export function AccountButton({ member }: { member: Member }) {
     return () => window.removeEventListener(PICK_CHARACTER_EVENT, onPick)
   }, [])
 
-  // Con progreso que se dejó fuera de la cuenta, pregunta antes de borrarlo: el diálogo se carga
-  // solo entonces y se pinta aquí. Si no carga, no se borra nada.
-  function ask() {
-    return import('@/components/progress-sync/ImportDialog').then(
-      (m) =>
-        new Promise<SignOutChoice>((resolve) =>
-          setOverlay(
-            <m.SignOutDialog
-              onChoose={(choice) => {
-                setOverlay(null)
-                resolve(choice)
-              }}
-            />,
-          ),
-        ),
-      () => 'cancel' as const,
-    )
-  }
-
   async function signOut() {
-    // Antes de salir se envía el progreso y se borra el de este navegador (PROG-7); si no se
-    // pudo enviar, no se sale y se dice. Sin ese código (no cargó), se sale como siempre.
+    // Antes de salir se envía el progreso y se borra lo que la cuenta deja en este navegador
+    // (PROG-7, signout.ts); si no se pudo enviar, no se sale y se dice. Sin ese código (no
+    // cargó), se sale como siempre.
     setSignOutFailed(false)
     const ready = await import('@/lib/progress-sync/signout').then(
-      (m) => m.beforeSignOut({ ask }),
+      (m) => m.beforeSignOut({ ask: () => askSignOut(setOverlay) }),
       () => true,
     )
     if (ready === 'cancelled') return
     if (!ready) return setSignOutFailed(true)
-    // Lo último que tocó cada personaje (PREM-8) es de la cuenta, como el progreso.
-    try {
-      window.localStorage.removeItem(RESUME_KEY)
-    } catch {
-      // Sin acceso al almacenamiento no hay nada que borrar.
-    }
-    // Las copias sin conexión son de la cuenta: no se quedan en el dispositivo (PREM-14). Si
-    // borrarlas falla (el almacenamiento bloqueado), se sale igual.
-    await forgetOfflineCopies()
     try {
       await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'same-origin' })
     } finally {

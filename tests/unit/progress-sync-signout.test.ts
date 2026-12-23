@@ -16,6 +16,9 @@ import {
 import { beforeSignOut, clearLocalProgress } from '@/lib/progress-sync/signout'
 import { createSync, type FlushResult, type Sync } from '@/lib/progress-sync/sync'
 
+const forgetThisDevice = vi.hoisted(() => vi.fn(async () => {}))
+vi.mock('@/lib/offline/start', () => ({ forgetThisDevice }))
+
 // PROG-7. Cerrar sesión: primero se envía, después se borra el progreso del navegador y solo
 // entonces se sale. Un envío que falla no borra nada.
 
@@ -383,5 +386,83 @@ describe('clearLocalProgress', () => {
     seeded()
     expect(() => clearLocalProgress()).not.toThrow()
     expect(left(window.localStorage)).toEqual(['ta-web:tema'])
+  })
+})
+
+// Lo que la cuenta deja en el navegador además del progreso: por dónde iba cada personaje, el paso
+// y la letra de «Encima del juego» y las guías sin conexión. Se va con cada salida que elige el
+// miembro, la de la cabecera, «Cerrar sesión en todos» y borrar la cuenta, no solo con la primera.
+describe('los rastros de la cuenta', () => {
+  const PLANNER = 'ta-web:planner:p'
+  const traces = {
+    'ta-web:resume': '{"v":1,"by":{}}',
+    'ta-encima:tamano': '2',
+    'ta-encima:cazador-de-serpientes': '4',
+    'ta-encima-agrandada': '1',
+  }
+  const device = {
+    'ta-theme': 'amakna',
+    'ta-web:backup-at': '1000',
+    'ta-web:notice-closed': 'aviso',
+  }
+  let storage: Storage
+  beforeEach(() => {
+    storage = seeded()
+    storage.removeItem('ta-web:tema')
+    forgetThisDevice.mockReset().mockResolvedValue(undefined)
+    for (const [key, value] of Object.entries({ ...traces, ...device })) storage.setItem(key, value)
+    storage.setItem(PLANNER, '{"picks":["dofus-ocre"]}')
+    sessionStorage.setItem('ta-web:entrar-correo', 'kiwi@example.com')
+  })
+  const kept = () => left(storage).filter((key) => key in traces)
+
+  it('al salir se borran, con las guías sin conexión y el correo que esperaba verificarse', async () => {
+    expect(await beforeSignOut({ storage, sync: fakeSync(['ok'], []) })).toBe(true)
+    expect(kept()).toEqual([])
+    expect(forgetThisDevice).toHaveBeenCalledTimes(1)
+    expect(sessionStorage.getItem('ta-web:entrar-correo')).toBeNull()
+  })
+
+  it('lo del planificador se queda: solo existe en este navegador y borrarlo lo perdería', async () => {
+    expect(await beforeSignOut({ storage, sync: fakeSync(['ok'], []) })).toBe(true)
+    expect(left(storage)).toEqual([...Object.keys(device), PLANNER].sort())
+  })
+
+  it('al pulsar «Cerrar sesión» con la sesión caducada, el progreso sin enviar se queda y ellos no', async () => {
+    enqueue(storage, [soul])
+    expect(await beforeSignOut({ storage, sync: fakeSync(['stopped'], []) })).toBe(true)
+    expect(storage.getItem(PROGRESS_KEY)).not.toBeNull()
+    expect(kept()).toEqual([])
+  })
+
+  it('si no se puede salir no se borra nada', async () => {
+    enqueue(storage, [soul])
+    expect(await beforeSignOut({ storage, sync: fakeSync(['retry'], []) })).toBe(false)
+    expect(kept()).toEqual(Object.keys(traces).sort())
+    expect(forgetThisDevice).not.toHaveBeenCalled()
+  })
+
+  it('si las guías sin conexión no se pueden borrar, se sale igual', async () => {
+    forgetThisDevice.mockRejectedValue(new DOMException('blocked', 'SecurityError'))
+    expect(await beforeSignOut({ storage, sync: fakeSync(['ok'], []) })).toBe(true)
+    expect(kept()).toEqual([])
+  })
+
+  it('al borrar la cuenta se va también lo del planificador de sus personajes, y nada de otra cuenta', async () => {
+    const kiwi = { id: 'p', name: 'Kiwi', server: null, head: null, readOnly: false }
+    const list = [kiwi, { ...kiwi, id: 'p2' }]
+    storage.setItem(CHARACTER_KEY, JSON.stringify({ v: 1, active: 'p', list }))
+    const others = ['ta-web:planner', 'ta-web:planner:otra-cuenta']
+    for (const key of [`${PLANNER}2`, ...others]) storage.setItem(key, '{"picks":["ocre"]}')
+    await clearLocalProgress({ storage })
+    expect(left(storage)).toEqual([...Object.keys(device), ...others].sort())
+    expect(forgetThisDevice).toHaveBeenCalledTimes(1)
+  })
+
+  it('al borrar una cuenta sin personajes se va lo que el planificador guardó sin uno', async () => {
+    storage.removeItem(CHARACTER_KEY)
+    storage.setItem('ta-web:planner', '{"picks":["ocre"]}')
+    await clearLocalProgress({ storage })
+    expect(left(storage)).toEqual([...Object.keys(device), PLANNER].sort())
   })
 })
