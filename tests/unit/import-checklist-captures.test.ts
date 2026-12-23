@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -5,6 +8,7 @@ import {
   PROGRESSION_CAPTURES,
   type CaptureEntry,
 } from '../../scripts/import/checklists/progression-captures'
+import { parseProgression } from '../../scripts/import/checklists/progression'
 
 const entries: CaptureEntry[] = [
   { n: 1, says: 'Mazmorra de las Larvas', bosses: [457] },
@@ -62,5 +66,33 @@ describe('las almas de la checklist de progresión', () => {
     expect(new Set(PROGRESSION_CAPTURES.map((entry) => entry.n)).size).toBe(
       PROGRESSION_CAPTURES.length,
     )
+  })
+
+  describe('sobre la ruta de verdad', () => {
+    const { steps } = parseProgression(
+      readFileSync(
+        path.resolve(import.meta.dirname, '../../docs/research/checklist-progresion-1-200.md'),
+        'utf8',
+      ),
+    )
+
+    it('cada paso de la tabla dice lo que tiene que decir', () => {
+      for (const { n, says } of PROGRESSION_CAPTURES) {
+        expect({ n, text: steps[n - 1].text }).toEqual({ n, text: expect.stringContaining(says) })
+      }
+    })
+
+    it('ningún alma se pide antes del Kwoknan, donde se aprende Captura de Almas', () => {
+      const spell = steps.find((step) => step.text.includes('aprende Captura de Almas'))!.n
+      expect(PROGRESSION_CAPTURES.filter(({ n }) => n < spell)).toEqual([])
+    })
+
+    it('las mazmorras de antes del Kwoknan se repiten en su paso', () => {
+      const spell = steps.find((step) => step.text.includes('aprende Captura de Almas'))!
+      const entry = PROGRESSION_CAPTURES.find(({ n }) => n === spell.n)
+      expect(entry?.bosses).toEqual([799, 147, 928])
+      for (const boss of ['Girasol Hambriento', 'Jalató Real', 'Mob Lasponja', 'Boostacho'])
+        expect(spell.text).toContain(boss)
+    })
   })
 })
