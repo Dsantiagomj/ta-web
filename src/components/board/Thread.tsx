@@ -169,13 +169,15 @@ export function Thread(props: ThreadProps) {
     onShown(fresh)
     if (!conversation) return
     setSeenAt((before) => before ?? conversation.lastReadAt)
-    const last = conversation.messages.at(-1)
-    if (!last || Date.parse(last.createdAt) <= Date.parse(conversation.lastReadAt)) return
-    void call(`${url}/visto`, { method: 'POST', body: { until: last.createdAt } }).then(
-      ({ status }) => {
-        if (status === 204 && post.unread) onRead()
-      },
+    // Leer que lo sumaron también es leer: si no, se le seguiría avisando.
+    const added = conversation.joined.find(({ person }) =>
+      member.characters.some(({ id }) => id === person.id),
     )
+    const until = [conversation.messages.at(-1)?.createdAt ?? '', added?.at ?? ''].sort()[1]!
+    if (!(Date.parse(until) > Date.parse(conversation.lastReadAt))) return
+    void call(`${url}/visto`, { method: 'POST', body: { until } }).then(({ status }) => {
+      if (status === 204 && post.unread) onRead()
+    })
   }
 
   const reload = async (keep = true) => {

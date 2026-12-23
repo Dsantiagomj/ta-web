@@ -21,7 +21,7 @@ import {
 import { boardForExport } from '@/lib/board/account'
 import { CLOSED_THREAD_MS, POST_TTL_MS } from '@/lib/board/rules'
 import { mutePerson } from '@/lib/board/safety'
-import { unreadConversations } from '@/lib/board/store'
+import { boardNews } from '@/lib/board/store'
 import { changePost } from '@/lib/board/write'
 import { REPORT_LIMIT } from '@/lib/comments/rules'
 import { blockMember, unblockMember } from '@/lib/comments/store'
@@ -603,7 +603,7 @@ describe('bloqueado por el panel', () => {
     // Con su hora: en el mismo milisegundo que su propio anuncio no cuenta como sin leer.
     await board.message(fromLin.id, kiwi, 'Voy', { createdAt: new Date(Date.now() + 1000) })
     await board.message(fromKiwi.id, lin, 'Hola')
-    expect(await unreadConversations(db(), lin.id, Date.now())).toBe(1)
+    expect(await boardNews(db(), lin.id, Date.now())).toMatchObject({ unread: 1 })
 
     await blockMember(db(), kiwi.id, 'prueba')
     expect(await listed(lin)).not.toContain(fromKiwi.id)
@@ -612,7 +612,7 @@ describe('bloqueado por el panel', () => {
     expect((await say(lin, fromKiwi.id)).status).toBe(404)
     expect((await report(lin, fromKiwi.id)).status).toBe(404)
     expect((await read(lin, fromLin.id)).conversation?.messages).toEqual([])
-    expect(await unreadConversations(db(), lin.id, Date.now())).toBe(0)
+    expect(await boardNews(db(), lin.id, Date.now())).toMatchObject({ unread: 0 })
     const exported = await boardForExport(db(), kiwi.id)
     expect([...exported.posts, ...exported.messages].map((one) => one.hidden)).toEqual([
       true,

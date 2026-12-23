@@ -137,7 +137,7 @@ test('una respuesta avisa una vez, en cualquier página, y lleva a su conversaci
   const context = await browser.newContext()
   await context.addCookies([...memberCookies(cookie)])
   const page = await context.newPage()
-  const notice = page.getByRole('region', { name: 'Respuesta nueva en el tablero' })
+  const notice = page.getByRole('region', { name: 'Aviso del tablero' })
   await page.goto('/')
   await expect(notice).toContainText('Lin te respondió')
   await expect(notice).toContainText('Voy contigo.')

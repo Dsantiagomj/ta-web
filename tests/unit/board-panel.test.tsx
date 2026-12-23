@@ -195,7 +195,7 @@ describe('un anuncio de otra persona', () => {
       ],
     ])
     expect(panel()!.textContent).toContain(
-      'Le pediste a Kiwi unirte al grupo. Cuando te sume, lo verás aquí.',
+      'Le pediste a Kiwi unirte al grupo. Te avisamos cuando te sume.',
     )
     expect(inPanel('Quiero unirme')).toBeUndefined()
     // Lo que se estaba escribiendo sigue ahí, y el foco no abre el teclado del móvil.
@@ -206,7 +206,7 @@ describe('un anuncio de otra persona', () => {
   it('quien respondió con sus palabras lee que ya lo pueden sumar; ya sumado, nada', async () => {
     await mount(checklist)
     const mine = boardMessage({ mine: true, author: MINE.author, body: '¿A qué hora?' })
-    const pending = 'Kiwi ya puede sumarte al grupo. Si lo hace, lo verás aquí.'
+    const pending = 'Kiwi ya puede sumarte al grupo. Si lo hace, te avisamos.'
     await openPost({}, { messages: [mine] })
     expect(panel()!.textContent).toContain(pending)
     answers.set(POST, json(detail({ joined: [MINE.author] }, { messages: [mine] })))
@@ -214,6 +214,22 @@ describe('un anuncio de otra persona', () => {
     await press(inPanel('Kiwi'))
     await says('¿A qué hora?')
     expect(panel()!.textContent).not.toContain('sumarte')
+  })
+
+  it('al leer que lo sumaron queda leído, aunque nadie haya escrito después', async () => {
+    await mount(checklist)
+    answers.set('POST /api/tablero/a1/visto', json(null, 204))
+    const at = '2026-12-23T13:00:00.000Z'
+    const other = { person: bruma, at: '2026-12-23T14:00:00.000Z' }
+    await openPost({}, { joined: [other] })
+    // Que sumen a otra persona no es suyo.
+    expect(sent).toEqual([])
+    const joined = [{ person: MINE.author, at }, other]
+    answers.set(POST, json(detail({}, { joined })))
+    await press(inPanel('Volver a los anuncios'))
+    await press(inPanel('Kiwi'))
+    await says('Kiwi te sumó al grupo')
+    expect(sent).toEqual([['POST /api/tablero/a1/visto', { until: at }]])
   })
 
   it('un personaje sin servidor lo elige antes, y se guarda con él', async () => {

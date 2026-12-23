@@ -30,7 +30,9 @@ const BoardSlots = vi.hoisted(() =>
 )
 vi.mock('@/components/board/BoardSlots', () => ({ BoardSlots }))
 const ReplyNotice = vi.hoisted(() =>
-  vi.fn(({ reply }: { reply: { id: string } }) => <i data-reply={reply.id} />),
+  vi.fn(({ latest, added }: { latest?: { id: string }; added?: { id: string } }) => (
+    <i data-reply={(added ?? latest)?.id} />
+  )),
 )
 vi.mock('@/components/board/ReplyNotice', () => ({ ReplyNotice }))
 // PREM-8: la isla que apunta lo último que tocó el personaje solo baja con Premium.
@@ -425,6 +427,12 @@ describe('AccountButton', () => {
     }
     await mount(member({ board: { unread: 1, latest, levels: {} } }))
     await vi.waitFor(() => expect(host.querySelector('[data-reply="m1"]')).not.toBeNull())
+    await act(async () => root.unmount())
+
+    // Que alguien te sumó al grupo también, aunque no haya nada por leer.
+    const added = { id: 'a1:1', post: 'a1', target: 'Kralamar', name: 'Kiwi', head: null }
+    await mount(member({ board: { unread: 0, added, levels: {} } }))
+    await vi.waitFor(() => expect(host.querySelector('[data-reply="a1:1"]')).not.toBeNull())
   })
 
   it('un punto en el avatar y en «Guías guardadas» cuando Torre actualizó una guardada (PREM-13)', async () => {

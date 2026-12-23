@@ -5,7 +5,7 @@
 import { asc, desc, eq } from '@payloadcms/db-postgres/drizzle'
 
 import { boardEnabled } from '../board/flag'
-import { characterLevels, unreadReplies } from '../board/store'
+import { characterLevels, boardNews } from '../board/store'
 import type { Me, MeProfile } from '../site/me'
 import { avatarUrl, avatarVersionOf } from './avatar'
 import { breedById, breedImage, isGender } from './breeds'
@@ -49,7 +49,7 @@ export async function getAccount(
       .where(eq(memberImportOffer.memberId, viewer.memberId)),
     boardEnabled(deps.env ?? process.env)
       ? Promise.all([
-          unreadReplies(db, viewer.memberId, (deps.now ?? new Date()).getTime()),
+          boardNews(db, viewer.memberId, (deps.now ?? new Date()).getTime()),
           characterLevels(db, viewer.memberId),
         ])
       : null,

@@ -47,9 +47,16 @@ test('se pide entrar con un botón, y el autor suma desde su anuncio', async ({
   await expect(author.locator('.tb-panes__r')).toContainText('Grupo completo.')
   await expect(waiting).toHaveCount(0)
 
-  await nara.page.reload()
+  // Se lo dice la web en la página siguiente, una vez.
+  const notice = nara.page.getByRole('region', { name: 'Aviso del tablero' })
+  await nara.page.goto('/')
+  await expect(notice).toContainText('Kiwi te sumó al grupo')
+  await notice.getByRole('link', { name: 'Abrir' }).click()
   await expect(seen).toContainText('Kiwi te sumó al grupo')
   await expect(seen).not.toContainText('Le pediste a Kiwi')
+  await nara.page.goto('/')
+  await expect(nara.page.locator('.acct-btn')).toBeVisible()
+  await expect(notice).toHaveCount(0)
   await context.close()
   await nara.context.close()
 })

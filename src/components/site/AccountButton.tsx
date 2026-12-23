@@ -296,19 +296,19 @@ export function AccountButton({ member }: { member: Member }) {
     }
   }, [pathname, member])
 
-  // Baja el aviso de la última respuesta sin leer: solo con una, y no en el propio tablero.
-  const latest = member.board?.latest
+  // Baja el aviso de lo último sin ver del tablero: solo si hay algo, y no en el propio tablero.
+  const { latest, added } = member.board ?? {}
   const boarding = pathname === BOARD
   useEffect(() => {
-    if (!latest || boarding) return
+    if (!(latest || added) || boarding) return
     let alive = true
     void import('@/components/board/ReplyNotice').then((m) => {
-      if (alive) setReply(<m.ReplyNotice reply={latest} />)
+      if (alive) setReply(<m.ReplyNotice latest={latest} added={added} />)
     })
     return () => {
       alive = false
     }
-  }, [latest, boarding])
+  }, [latest, added, boarding])
 
   // Abierto, un clic fuera lo cierra y Escape lo cierra devolviendo el foco al botón.
   useEffect(() => {

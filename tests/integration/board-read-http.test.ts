@@ -656,6 +656,60 @@ describe('lo que falta por leer', () => {
   })
 })
 
+describe('cuando el autor suma a alguien', () => {
+  it('lo dice /api/me a esa persona hasta que abre la conversación, y a nadie más', async () => {
+    const [kiwi, lin] = [await board.person('Kiwi'), await board.person('Lin')]
+    const post = await board.post(kiwi, DUNGEON)
+    await board.message(post.id, lin, 'Quiero unirme al grupo.')
+    const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000)
+    const update = (values: Partial<typeof memberPostPerson.$inferInsert>) =>
+      db()
+        .update(memberPostPerson)
+        .set(values)
+        .where(and(eq(memberPostPerson.postId, post.id), eq(memberPostPerson.memberId, lin.id)))
+    const boardOf = async (who: Person) => {
+      const account = await getAccount(await headersOf(who), { auth, db: db(), env: ENV })
+      return account.signedIn ? account.board : undefined
+    }
+    await update({ lastReadAt: ago(30) })
+    expect(await boardOf(lin)).not.toHaveProperty('added')
+    const joinedAt = ago(10)
+    await update({ joinedAt })
+    const added = {
+      id: `${post.id}:${joinedAt.getTime()}`,
+      post: post.id,
+      target: post.targetName,
+      name: 'Kiwi',
+      head: expect.any(String),
+    }
+    // No es algo por leer: ni cuenta ni es una respuesta.
+    expect(await boardOf(lin)).toMatchObject({ unread: 0, added })
+    expect(await boardOf(lin)).not.toHaveProperty('latest')
+    expect(await boardOf(kiwi)).not.toHaveProperty('added')
+    // Si además le escribe, son dos cosas.
+    await board.message(post.id, kiwi, '¡Vamos!')
+    expect(await boardOf(lin)).toMatchObject({ unread: 1, added, latest: { body: '¡Vamos!' } })
+    await update({ lastReadAt: joinedAt })
+    expect(await boardOf(lin)).not.toHaveProperty('added')
+    // Fuera del grupo, con un bloqueo o cuando ya no se puede leer, nada.
+    await update({ lastReadAt: ago(30), joinedAt: null, leftAt: ago(5) })
+    expect(await boardOf(lin)).not.toHaveProperty('added')
+    await update({ joinedAt: ago(1) })
+    expect(await boardOf(lin)).toHaveProperty('added')
+    await db()
+      .update(memberPost)
+      .set({ expiresAt: new Date(Date.now() - CLOSED_THREAD_MS - HOUR) })
+      .where(eq(memberPost.id, post.id))
+    expect(await boardOf(lin)).not.toHaveProperty('added')
+    await db()
+      .update(memberPost)
+      .set({ expiresAt: new Date(Date.now() + HOUR) })
+      .where(eq(memberPost.id, post.id))
+    await mute(kiwi, lin)
+    expect(await boardOf(lin)).not.toHaveProperty('added')
+  })
+})
+
 describe('GET /api/tablero/destinos', () => {
   const find = async (query: string) =>
     handleBoardTargets(

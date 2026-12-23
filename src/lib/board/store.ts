@@ -546,16 +546,16 @@ export async function summarize(
   )
 }
 
-/** Lo último que alguien le escribió a quien mira y no ha leído, para avisarle al entrar. */
-export type LatestReply = {
-  /** El del mensaje: el aviso de cada uno sale una sola vez. */
+/** Algo que se le dice a quien mira al entrar en la web; el aviso de cada `id` sale una sola vez. */
+export type LatestAdded = {
   id: string
   post: string
   target: string
   name: string
   head: string | null
-  body: string
 }
+/** Lo último que alguien le escribió y no ha leído; su `id` es el del mensaje. */
+export type LatestReply = LatestAdded & { body: string }
 
 async function latestReply(
   db: Drizzle,
@@ -596,29 +596,56 @@ async function latestReply(
   return { ...reply, head: headOf(breedId, gender) }
 }
 
-/** En cuántas conversaciones de un miembro hay algo que no ha leído. */
-export async function unreadConversations(
+/** El autor lo sumó a su grupo y aún no ha abierto la conversación (la fila de joinMe). */
+const addedUnseen = gt(memberPostPerson.joinedAt, memberPostPerson.lastReadAt)
+
+/** El último grupo al que lo sumaron sin que lo haya visto, con quien lo sumó. */
+async function latestAdded(
   db: Drizzle,
   viewerId: string,
   now: number,
-): Promise<number> {
+): Promise<LatestAdded | null> {
   const [row] = await db
-    .select({ n: sql<number>`count(*)::int` })
+    .select({
+      post: memberPost.id,
+      target: memberPost.targetName,
+      name: memberProfile.name,
+      breedId: memberProfile.breedId,
+      gender: memberProfile.gender,
+      at: memberPostPerson.joinedAt,
+    })
     .from(memberPost)
     .innerJoin(memberPostPerson, joinMe(viewerId))
-    .where(and(allowed(viewerId), readable(now), hasUnread(viewerId)))
-  return row?.n ?? 0
+    .innerJoin(memberProfile, eq(memberProfile.id, memberPost.profileId))
+    .where(and(allowed(viewerId), readable(now), addedUnseen))
+    .orderBy(desc(memberPostPerson.joinedAt), desc(memberPost.id))
+    .limit(1)
+  if (!row) return null
+  const { breedId, gender, at, ...added } = row
+  // Si lo quita y lo vuelve a sumar, es otro aviso.
+  return { id: `${row.post}:${at!.getTime()}`, ...added, head: headOf(breedId, gender) }
 }
 
-/** Lo que falta por leer, como lo lleva /api/me. Casi nadie tiene nada: lo último solo si lo hay. */
-export async function unreadReplies(
+/** Lo que falta por saber, como lo lleva /api/me. Casi nadie tiene nada: lo último solo si lo hay. */
+export async function boardNews(
   db: Drizzle,
   viewerId: string,
   now: number,
-): Promise<{ unread: number; latest?: LatestReply }> {
-  const unread = await unreadConversations(db, viewerId, now)
-  const latest = unread > 0 ? await latestReply(db, viewerId, now) : null
-  return { unread, ...(latest && { latest }) }
+): Promise<{ unread: number; latest?: LatestReply; added?: LatestAdded }> {
+  const [row] = await db
+    .select({
+      unread: sql<number>`(count(*) filter (where ${hasUnread(viewerId)}))::int`,
+      added: sql<boolean>`coalesce(bool_or(${addedUnseen}), false)`,
+    })
+    .from(memberPost)
+    .innerJoin(memberPostPerson, joinMe(viewerId))
+    .where(and(allowed(viewerId), readable(now)))
+  const { unread, added: wasAdded } = row ?? { unread: 0, added: false }
+  const [latest, added] = await Promise.all([
+    unread > 0 ? latestReply(db, viewerId, now) : null,
+    wasAdded ? latestAdded(db, viewerId, now) : null,
+  ])
+  return { unread, ...(latest && { latest }), ...(added && { added }) }
 }
 
 /** El servidor del personaje principal de un miembro; `null` si no lo dijo. */

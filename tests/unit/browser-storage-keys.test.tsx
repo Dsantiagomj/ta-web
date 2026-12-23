@@ -327,7 +327,7 @@ describe('el tablero de anuncios', () => {
       head: null,
       body: 'Voy contigo.',
     }
-    mount(<ReplyNotice reply={reply} />)
+    mount(<ReplyNotice latest={reply} />)
     expect(all()).toEqual({ 'ta-web:tablero-aviso': reply.id })
   })
 })
