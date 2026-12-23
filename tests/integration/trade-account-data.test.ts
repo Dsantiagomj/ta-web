@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { deleteAccountData, exportAccountData } from '@/lib/members/account-data'
 import {
+  memberCommentBlock,
   memberProfile,
   memberProgress,
   memberTrade,
@@ -185,6 +186,24 @@ describe('exportAccountData con los intercambios', () => {
     expect(mine!.souls).toContainEqual({ round: 2, give: true, monsterId: 201, quantity: 2 })
     expect(mine!.souls).toContainEqual({ round: 2, give: false, monsterId: 101, quantity: 1 })
   })
+
+  it('dice cuáles de sus mensajes no se ven: el que ocultaron, y todos si lo bloquearon', async () => {
+    const lin = await almas.person('Lin')
+    const kiwi = await almas.person('Kiwi')
+    const trade = await almas.trade(lin, kiwi, {})
+    await say(trade.id, lin, 'Se ve')
+    await say(trade.id, lin, 'Oculto', { hiddenBy: '1' })
+    const mine = async () =>
+      Object.fromEntries(
+        (await exportAccountData(db(), lin.id, NOW))!.trades.events.map((one) => [
+          one.body,
+          one.hidden,
+        ]),
+      )
+    expect(await mine()).toEqual({ 'Se ve': false, Oculto: true })
+    await db().insert(memberCommentBlock).values({ memberId: lin.id })
+    expect(await mine()).toEqual({ 'Se ve': true, Oculto: true })
+  })
 })
 
 describe('eliminar la cuenta o el personaje con intercambios', () => {
@@ -235,7 +254,13 @@ describe('eliminar la cuenta o el personaje con intercambios', () => {
     for (let round = 0; round < 5; round++) {
       const lin = await almas.person('Lin')
       const kiwi = await almas.person('Kiwi')
-      await full(round % 2 ? lin : kiwi, round % 2 ? kiwi : lin)
+      // Uno en cada sentido: cada borrado llega a los dos en distinto orden.
+      const { trade } = await full(lin, kiwi)
+      await db()
+        .update(memberTrade)
+        .set({ status: 'done', closedAt: NOW })
+        .where(eq(memberTrade.id, trade.id))
+      await full(kiwi, lin)
       expect(await Promise.all([remove(lin), remove(kiwi)])).toEqual([true, true])
     }
   })

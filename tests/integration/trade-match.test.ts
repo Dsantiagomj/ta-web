@@ -253,11 +253,14 @@ describe('matchPeople: con quién encaja', () => {
     await almas.person('Le falta una', { souls: { 101: 3, 102: 1 } })
     await almas.person('Le faltan dos', { souls: { 101: 2 } })
     await almas.person('No la ofrece', { souls: { 101: 1, 104: 2 } })
-    const { people } = await match(lin, { soul: 101 })
+    const { people, fits } = await match(lin, { soul: 101 })
     expect(people.map((one) => [one.person.name, one.offers])).toEqual([
       ['Le faltan dos', 1],
       ['Le falta una', 2],
     ])
+    // Los de esa alma, no «No la ofrece», que encaja por la 104.
+    expect(fits).toBe(2)
+    expect((await match(lin, { soul: 103 })).fits).toBe(0)
   })
 
   it('va por páginas, sin repetir ni saltarse a nadie', async () => {
@@ -282,14 +285,18 @@ describe('matchPeople: con quién encaja', () => {
     expect(new Set(seen)).toEqual(new Set(all.map((one) => one.profile)))
   })
 
-  it.each(['', 'x', '99999999999999999999.00000000-0000-0000-0000-000000000000', '1.nada'])(
-    'con un cursor que no vale (%j) empieza por el principio',
-    async (after) => {
-      const lin = await almas.person('Lin')
-      await almas.person('Kiwi', { souls: { 101: 2 } })
-      expect(await names(lin, { after })).toEqual(['Kiwi'])
-    },
-  )
+  it.each([
+    '',
+    'x',
+    '1',
+    '1_nada',
+    'x_00000000-0000-4000-8000-000000000000',
+    '99999999999999999999_00000000-0000-4000-8000-000000000000',
+  ])('con un cursor que no vale (%j) empieza por el principio', async (after) => {
+    const lin = await almas.person('Lin')
+    await almas.person('Kiwi', { souls: { 101: 2 } })
+    expect(await names(lin, { after })).toEqual(['Kiwi'])
+  })
 })
 
 describe('readPerson: lo que ofrece una persona', () => {
