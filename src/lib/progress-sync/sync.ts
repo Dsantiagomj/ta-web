@@ -13,7 +13,7 @@
 //   un préstamo con caducidad en localStorage (el que ven todas las pestañas).
 // - Traer lo del servidor: todo al arrancar, lo nuevo al volver a la pestaña, y se mezcla con
 //   `mergeProgress`, nunca a mano.
-import { LOCK_KEY } from '@/lib/browser-storage/keys'
+import { LOCK_KEY, PROGRESS_KEY } from '@/lib/browser-storage/keys'
 import {
   jsonText,
   readText,
@@ -23,11 +23,11 @@ import {
 } from '@/lib/browser-storage/storage'
 import { mergeProgress } from '@/lib/checklists/progress/merge'
 import {
-  PROGRESS_KEY,
   onProgressWrite,
   parseProgress,
+  commitProgress,
   readProgress,
-  writeProgress,
+  updateProgress,
 } from '@/lib/checklists/progress/store'
 
 import { changedEntries, chunkEntries, fromEntries, toEntries, type SyncEntry } from './entries'
@@ -85,7 +85,7 @@ export interface SyncDeps {
   locks?: LockManager | null
   /** Un identificador de esta pestaña para el préstamo de reserva. */
   tabId?: string
-  win?: Pick<Window, 'addEventListener' | 'removeEventListener' | 'dispatchEvent'>
+  win?: Pick<Window, 'addEventListener' | 'removeEventListener'>
   doc?: Pick<Document, 'addEventListener' | 'removeEventListener' | 'visibilityState'>
 }
 
@@ -437,22 +437,22 @@ export function createSync(deps: SyncDeps): Sync {
     if (result.status === 'retry') return 'retry'
     // Un poco antes de la hora del servidor: mezclar es idempotente y un reloj torcido no pierde nada.
     lastPull = result.now - 5 * 60_000
-    const local = readProgress(storage)
-    const merged = mergeProgress(local, fromEntries(result.entries))
-    if (changedEntries(local, merged).length > 0) {
+    // Lo traído no sube `capturedAt`: sus `at` vienen de otros aparatos (con otro reloj) y
+    // darían por apuntado lo que otra pestaña escribió sin sincronizador. A cambio, lo traído
+    // más nuevo se reenvía una vez al arrancar; mezclar es idempotente.
+    // Las islas se enteran al terminar, ya sin `applying`: lo que apunten entonces sí es nuevo.
+    commitProgress(() => {
       applying = true
       try {
-        writeProgress(storage, { ...merged, migrated: local.migrated })
+        updateProgress(storage, (local) => {
+          const merged = mergeProgress(local, fromEntries(result.entries))
+          const changed = changedEntries(local, merged).length > 0
+          return changed ? { ...merged, migrated: local.migrated } : local
+        })
       } finally {
         applying = false
       }
-      // Lo traído no sube `capturedAt`: sus `at` vienen de otros aparatos (con otro reloj) y
-      // darían por apuntado lo que otra pestaña escribió sin sincronizador. A cambio, lo traído
-      // más nuevo se reenvía una vez al arrancar; mezclar es idempotente.
-      // Quien pintó el progreso antes de traerlo lo repinta con este aviso (los `storage`
-      // de verdad solo llegan a las otras pestañas).
-      win?.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
-    }
+    })
     return 'ok'
   }
 

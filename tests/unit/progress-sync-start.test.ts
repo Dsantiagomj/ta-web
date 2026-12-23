@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { onProgressChange } from '@/lib/checklists/progress/follow'
 import { PROGRESS_KEY, emptyProgress } from '@/lib/checklists/progress/store'
 import { GUEST_KEY } from '@/lib/progress-sync/guest'
 import { QUEUE_KEY, STATE_KEY, readState } from '@/lib/progress-sync/queue'
@@ -183,27 +184,25 @@ describe('la oferta ya contestada en la cuenta (UX-01)', () => {
 
   it('al apartar avisa a las islas de la página para que no vuelvan a guardar lo apartado', async () => {
     withProgress()
-    const keys: (string | null)[] = []
-    const listen = (e: StorageEvent) => keys.push(e.key)
-    window.addEventListener('storage', listen)
+    const heard = vi.fn()
+    const stop = onProgressChange(heard)
     try {
       await startProgressSync(offered(), show)
     } finally {
-      window.removeEventListener('storage', listen)
+      stop()
     }
-    expect(keys).toContain(PROGRESS_KEY)
+    expect(heard).toHaveBeenCalledTimes(1)
   })
 
   it('sin nada que apartar no avisa de un cambio de progreso', async () => {
-    const keys: (string | null)[] = []
-    const listen = (e: StorageEvent) => keys.push(e.key)
-    window.addEventListener('storage', listen)
+    const heard = vi.fn()
+    const stop = onProgressChange(heard)
     try {
       await startProgressSync(offered(), show)
     } finally {
-      window.removeEventListener('storage', listen)
+      stop()
     }
-    expect(keys).not.toContain(PROGRESS_KEY)
+    expect(heard).not.toHaveBeenCalled()
   })
 
   it('lo apartado antes se junta con lo nuevo: de cada clave queda lo más reciente', async () => {

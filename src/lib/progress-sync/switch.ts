@@ -5,13 +5,9 @@
 // no se puede traer, no cambia nada y el que estaba sigue sincronizando. Lo carga con import()
 // quien ofrece el selector, solo al elegir, así que no viaja a ninguna página.
 import { localStore } from '@/lib/browser-storage/storage'
-import {
-  readCharacters,
-  writeCharacters,
-  type Characters,
-} from '@/lib/checklists/progress/character'
+import { readCharacters, writeCharacters } from '@/lib/checklists/progress/character'
 import { noteRecent } from '@/lib/checklists/progress/character-list'
-import { PROGRESS_KEY, readProgress, writeProgress } from '@/lib/checklists/progress/store'
+import { commitProgress, readProgress, updateProgress } from '@/lib/checklists/progress/store'
 
 import { fromEntries } from './entries'
 import { clearQueue, readQueue, readState, writeState, type SyncStorage } from './queue'
@@ -41,14 +37,12 @@ export type SwitchOutcome =
 export interface SwitchDeps {
   storage?: SyncStorage
   fetch?: FetchLike
-  win?: Pick<Window, 'dispatchEvent'>
 }
 
 export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promise<SwitchOutcome> {
   const storage = deps.storage ?? localStore()
   if (!storage) return 'busy'
   const fetcher = deps.fetch ?? ((input, init) => window.fetch(input, init))
-  const win = deps.win ?? window
 
   const state = readState(storage)
   const running = activeSync()
@@ -78,35 +72,37 @@ export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promis
     return pulled.status === 'ok' ? 'unsaved' : 'failed'
   }
 
-  const local = readProgress(storage)
-  // Sin espacio en el navegador el progreso sigue siendo el de antes: atar el nuevo personaje
-  // a él mandaría esas marcas a su nombre.
-  if (!writeProgress(storage, { ...fromEntries(pulled.entries), migrated: local.migrated })) {
-    relaunchSync(storage)
-    return 'full'
-  }
-  const capturedAt = localCapturedAt(storage)
-  // El personaje al que se importó sigue apuntado: al volver a él, lo antiguo vuelve a poder pasar.
-  const { importTarget } = readState(storage)
-  const bound = writeState(storage, {
-    v: 1,
-    profile: id,
-    ...(capturedAt && { capturedAt }),
-    ...(importTarget && { importTarget }),
+  // Las islas de esta pestaña se repintan una vez, con todo ya escrito.
+  const saved = commitProgress(() => {
+    // Sin espacio en el navegador el progreso sigue siendo el de antes: atar el nuevo personaje
+    // a él mandaría esas marcas a su nombre.
+    const before = readProgress(storage)
+    const next = fromEntries(pulled.entries)
+    if (!updateProgress(storage, ({ migrated }) => ({ ...next, migrated }))) return false
+    const capturedAt = localCapturedAt(storage)
+    // El personaje al que se importó sigue apuntado: al volver a él, lo antiguo vuelve a poder pasar.
+    const { importTarget } = readState(storage)
+    const bound = writeState(storage, {
+      v: 1,
+      profile: id,
+      ...(capturedAt && { capturedAt }),
+      ...(importTarget && { importTarget }),
+    })
+    // Lo mismo al revés: lo del nuevo se quedaría a nombre del que estaba. Vuelve lo de antes.
+    if (!bound) {
+      updateProgress(storage, () => before)
+      return false
+    }
+    clearQueue(storage)
+    // Antes de avisar a las islas: la lista que repintan ya los lleva arriba.
+    noteRecent(storage, id, characters.active)
+    writeCharacters(storage, { ...characters, active: id })
+    return true
   })
-  // Lo mismo al revés: lo del nuevo se quedaría a nombre del que estaba. Vuelve lo de antes.
-  if (!bound) {
-    writeProgress(storage, local)
+  if (!saved) {
     relaunchSync(storage)
     return 'full'
   }
-  clearQueue(storage)
-  // Antes de avisar a las islas: la lista que repintan ya los lleva arriba.
-  noteRecent(storage, id, characters.active)
-  const next: Characters = { ...characters, active: id }
-  writeCharacters(storage, next)
-  // Las islas de esta pestaña se repintan con esto; las de las demás, con el `storage` de verdad.
-  win.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
   relaunchSync(storage)
   return 'ok'
 }
