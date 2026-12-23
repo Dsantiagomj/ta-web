@@ -7,7 +7,7 @@ import {
   THEMES,
 } from './theme'
 import { PREMIUM_HINT_COOKIE } from './premium-themes'
-import { NOTICE_CLOSED_KEY } from '../site-copy/notice-key'
+import { NOTICE_CLOSED_KEY } from '../browser-storage/keys'
 
 const allThemes = THEMES.join('|')
 const freeThemes = FREE_THEMES.join('|')

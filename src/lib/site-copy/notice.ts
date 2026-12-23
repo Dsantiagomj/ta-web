@@ -15,7 +15,7 @@ const asRecord = (value: unknown): Record<string, unknown> =>
     : {}
 const filled = (value: unknown): value is string => typeof value === 'string' && !!value.trim()
 
-export { NOTICE_CLOSED_KEY } from './notice-key'
+export { NOTICE_CLOSED_KEY } from '@/lib/browser-storage/keys'
 
 /** Lo guardado en el global, ya limpio. */
 export interface StoredNotice {
