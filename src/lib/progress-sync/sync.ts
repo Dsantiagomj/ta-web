@@ -35,6 +35,7 @@ import {
   dequeue,
   enqueue,
   latest,
+  newest,
   readQueue,
   readState,
   withoutSent,
@@ -146,7 +147,7 @@ function notCaptured(storage: SyncStorage, until = Infinity): SyncEntry[] {
  */
 export function captureUnsent(storage: SyncStorage): SyncEntry[] {
   const unsent = notCaptured(storage)
-  if (!enqueue(storage, unsent)) return unsent
+  if (!enqueue(storage, unsent, newest)) return unsent
   markCaptured(storage, unsent)
   return []
 }
@@ -267,10 +268,10 @@ export function createSync(deps: SyncDeps): Sync {
     if (entries.length === 0) unnoted = undefined
   }
   /** Guarda aparte lo que no cupo en la cola, con lo que ya hubiera del mismo personaje. */
-  const keep = (entries: SyncEntry[]) => {
+  const keep = (entries: SyncEntry[], pick = latest) => {
     const { profile } = readState(storage)
     if (unsavedOf !== profile) hold([])
-    hold(latest([...unsaved, ...entries]))
+    hold(pick([...unsaved, ...entries]))
     unsavedOf = profile
   }
   /** Lo que falta por enviar: la cola con lo que no cupo; de una misma clave, lo más reciente. */
@@ -278,7 +279,7 @@ export function createSync(deps: SyncDeps): Sync {
     keep([])
     const queued = readQueue(storage)
     if (unsaved.length === 0) return queued
-    return latest([...queued, ...unsaved])
+    return newest([...queued, ...unsaved])
   }
   /**
    * `enqueue`, con la importación a la que va lo que no cupo: lo uno sin lo otro lo enviaría fuera
@@ -393,7 +394,7 @@ export function createSync(deps: SyncDeps): Sync {
       importId?: string
     } = {},
   ): Promise<FlushResult> {
-    keep(options.extra ?? [])
+    keep(options.extra ?? [], newest)
     if (options.importId && unsaved.length > 0) unnoted = options.importId
     if (stopped) return 'stopped'
     const turn = await withTurn(options.wait === true, async (): Promise<FlushResult> => {
@@ -502,7 +503,7 @@ export function createSync(deps: SyncDeps): Sync {
       win?.addEventListener('online', onOnline)
       // Lo marcado sin sincronizador (sin red al cargar, sesión caducada) entra en la cola; lo
       // que quedó en la cola de otra visita sale ya; luego se trae todo lo del servidor.
-      keep([...left, ...captureUnsent(storage)])
+      keep([...left, ...captureUnsent(storage)], newest)
       void flush().then(() => pull())
     },
     stop() {

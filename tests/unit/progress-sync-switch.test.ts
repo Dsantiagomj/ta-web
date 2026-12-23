@@ -400,11 +400,15 @@ describe('cambiar de personaje', () => {
       expect(sentTo('lin')).not.toContain('9')
     })
 
-    it('cerrar sesión con el cambio en marcha espera a que acabe y no pierde nada', async () => {
+    it.each([
+      ['un cambio', false],
+      ['otro intento, que no hace nada', true],
+    ])('cerrar sesión espera a que acabe el cambio en marcha: %s', async (_, twice) => {
       const { mark } = await fullPage()
       let ready: Promise<unknown> | undefined
       whilePulling(() => {
         mark('4', 500)
+        if (twice) void switchCharacter('kiwi')
         ready = beforeSignOut({ storage: window.localStorage, fetch: window.fetch })
         // Kiwi tarda en llegar: a cerrar sesión le daría tiempo a acabar antes.
         return Promise.race([ready, new Promise((resolve) => setTimeout(resolve, 100))])

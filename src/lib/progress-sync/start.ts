@@ -29,7 +29,8 @@ let changing: Promise<unknown> | undefined
 
 /** Mientras dura `change` (cambiar de personaje) esta pestaña no sincroniza: cerrar sesión espera. */
 export function whileChanging<T>(change: Promise<T>): Promise<T> {
-  changing = change.catch(() => {})
+  // Con el que ya hubiera en marcha: un segundo intento acaba enseguida, sin hacer nada.
+  changing = Promise.allSettled([changing, change])
   return change
 }
 export const settled = () => changing

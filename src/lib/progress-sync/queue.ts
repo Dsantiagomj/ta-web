@@ -38,20 +38,24 @@ function writeQueue(storage: SyncStorage, entries: SyncEntry[]): boolean {
 /**
  * Apunta cambios en la cola: una clave que ya estaba se sustituye por la nueva. `false` si no
  * cupieron: entonces la cola sigue como estaba y lo que se apuntaba solo está en el progreso.
+ * `pick`: cuál vale si la clave ya estaba.
  */
-export function enqueue(storage: SyncStorage, entries: SyncEntry[]): boolean {
-  return entries.length === 0 || writeQueue(storage, latest([...readQueue(storage), ...entries]))
+export function enqueue(storage: SyncStorage, entries: SyncEntry[], pick = latest): boolean {
+  return entries.length === 0 || writeQueue(storage, pick([...readQueue(storage), ...entries]))
 }
 
-/**
- * Una entrada por clave, la más reciente, como en el servidor; a la misma hora, la última de la
- * lista. Lo guardado puede ser más viejo que lo que no cupo encima (desmarcar).
- */
+/** Una entrada por clave: la última de la lista. */
 export const latest = (entries: SyncEntry[]): SyncEntry[] => [
-  ...new Map(
-    [...entries].sort((a, b) => a.at - b.at).map((entry) => [slotKey(entry), entry]),
-  ).values(),
+  ...new Map(entries.map((entry) => [slotKey(entry), entry])).values(),
 ]
+
+/**
+ * Una entrada por clave: la más reciente. Para mezclar lo leído del progreso guardado, que puede ser
+ * más viejo que lo que no cupo encima (desmarcar). Lo recién marcado va con `latest`: es lo último
+ * aunque el reloj del equipo haya ido hacia atrás.
+ */
+export const newest = (entries: SyncEntry[]): SyncEntry[] =>
+  latest([...entries].sort((a, b) => a.at - b.at))
 
 /** Lo que queda de `entries` sin lo ya enviado: lo que cambió mientras tanto (otra entrada en la misma clave) sigue. */
 export function withoutSent(entries: SyncEntry[], sent: SyncEntry[]): SyncEntry[] {
