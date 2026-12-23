@@ -290,8 +290,9 @@ export interface ChecklistIslandData {
   /** El ID de cada checklist con id antiguo, por ese id: lo que migra el progreso antiguo. */
   legacyIds: Record<string, number>
   /**
-   * El nombre de cada misión que puede dar por hecha a otra, por su clave: lo dice el candado de
-   * esa otra («la pide «X»»), y la fila de «X» puede estar en un paso que aún no se abrió.
+   * El nombre de cada misión que puede dar por hecha a otra o impedir que se desmarque un paso,
+   * por su clave: lo dicen el candado de esa otra («la pide «X»») y el aviso del paso, y la fila
+   * de «X» puede estar en un paso que aún no se abrió.
    */
   names: Record<number, string>
   /**
@@ -949,6 +950,10 @@ export function islandData(data: ChecklistData): ChecklistIslandData {
           return found ? [found] : []
         })
         anyOf.set(key, [quest.dofusId, ...others.map((other) => other.dofusId)])
+        // Las suyas pueden no tener fila propia; si la tienen, manda el nombre de su fila.
+        for (const { dofusId, name } of [quest, ...others]) {
+          if (!rowNames.has(dofusId)) rowNames.set(dofusId, name)
+        }
         const levels = [quest, ...others].flatMap((q) => (q.levelMin == null ? [] : [q.levelMin]))
         const levelMin = levels.length ? Math.min(...levels) : null
         byDofusId.set(key, {
@@ -992,17 +997,23 @@ export function islandData(data: ChecklistData): ChecklistIslandData {
     // Sin todas las que la terminan, terminarla sola sería adelantarse: la fila no va.
     return quest && by.length && by.length === (row.by ?? []).length ? [[quest.dofusId, by]] : []
   })
-  // Las que piden a otra terminada y las que terminan sola a otra.
-  const implying = new Set([
+  // Las que piden a otra terminada, las que terminan sola a otra, las que valen por una fila
+  // genérica y las que van en varios pasos.
+  const seen = new Set<number>()
+  const named = new Set([
     ...Object.entries(prereqs).flatMap(([id, needs]) => (needs.length ? [Number(id)] : [])),
     ...completedBy.flatMap(([, by]) => by),
+    ...[...anyOf.values()].flat(),
+    ...islandSteps.flatMap(([, , quests]) =>
+      [...new Set(quests.map(([id]) => id))].filter((id) => seen.has(id) || !seen.add(id)),
+    ),
   ])
 
   return {
     checklistId: checklist.id,
     slug: checklist.slug,
     version: checklist.updatedAt,
-    names: Object.fromEntries([...rowNames].filter(([id]) => implying.has(id))),
+    names: Object.fromEntries([...rowNames].filter(([id]) => named.has(id))),
     items: itemSteps(
       steps,
       checklist.prerequisites?.needs ?? [],

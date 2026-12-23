@@ -171,11 +171,48 @@ test.describe('progreso de una checklist', () => {
     await expect(giver).toHaveAttribute('data-state', 'done')
     await expect(giver.locator('[data-ck-lock]')).toHaveText(`La pide “${neb.stopQuest.name}”`)
     await expect(giver.locator('[data-q-hit]')).toBeDisabled()
-    // Su paso está hecho con ella: no se desmarca y dice por qué
+    // Su paso está hecho con ella: no se desmarca y dice por qué. La terminó el 3, así que
+    // desmarcarla en el 2 no se puede: manda al 3
+    await stepBox(page, 1).click()
+    await expect(page.locator('[data-ck-toast]')).toHaveText(
+      `No puedes desmarcar el paso 1: «${neb.stopQuest.name}» ya está hecha en el paso 3 y necesita la de este paso. Desmarca antes el paso 3.`,
+    )
+    await expect(stepBox(page, 1)).toBeChecked()
+    await stepBox(page, 3).uncheck()
+    await stepBox(page, 1).uncheck()
+    await expect(stepBox(page, 1)).not.toBeChecked()
+  })
+
+  test('un paso cuya misión terminó otro no se desmarca: el aviso manda a ese paso, y después se puede', async ({
+    page,
+  }) => {
+    await page.goto(url)
+    await stepBox(page, 3).check()
+    await expect(stepBox(page, 2)).toBeChecked()
+    await stepBox(page, 2).click()
+    await expect(page.locator('[data-ck-toast]')).toHaveText(
+      'No puedes desmarcar el paso 2: su misión también cuenta para el paso 3. Desmarca antes el paso 3.',
+    )
+    await expect(stepBox(page, 2)).toBeChecked()
+    await stepBox(page, 3).uncheck()
+    await stepBox(page, 2).uncheck()
+    await expect(stepBox(page, 2)).not.toBeChecked()
+  })
+
+  test('un paso cuya misión pide otra hecha no se desmarca: el aviso manda a esa misión, y después se puede', async ({
+    page,
+  }) => {
+    await page.goto(`${url}#paso-2`)
+    await questButton(page, 2, neb.stopQuest.name).click()
     await expect(stepBox(page, 1)).toBeChecked()
     await stepBox(page, 1).click()
-    await expect(page.locator('[data-ck-toast]')).toContainText('El paso 1 sigue hecho')
+    await expect(page.locator('[data-ck-toast]')).toHaveText(
+      `No puedes desmarcar el paso 1: «${neb.stopQuest.name}» ya está hecha y necesita la de este paso. Desmarca antes esa misión en el paso 2.`,
+    )
     await expect(stepBox(page, 1)).toBeChecked()
+    await questButton(page, 2, neb.stopQuest.name).click()
+    await stepBox(page, 1).uncheck()
+    await expect(stepBox(page, 1)).not.toBeChecked()
   })
 
   test('lo hecho en otra checklist sale hecho, marca su paso, cuenta en el porcentaje y se desmarca aquí', async ({

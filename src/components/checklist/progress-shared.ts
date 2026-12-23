@@ -48,7 +48,7 @@ export interface ToastAction {
 }
 
 /**
- * El aviso de abajo (`data-ck-toast`): dice algo cinco segundos, con un botón si lleva
+ * El aviso de abajo (`data-ck-toast`): dice algo cinco segundos (más si es largo), con un botón si lleva
  * `action` (pulsarlo lo cierra); `hide` lo cierra ya y `clear` para su reloj.
  */
 export function createToast(): {
@@ -82,7 +82,7 @@ export function createToast(): {
     }
     el.hidden = false
     clearTimeout(timer)
-    timer = setTimeout(() => (el.hidden = true), 5000)
+    timer = setTimeout(() => (el.hidden = true), Math.max(5000, text.length * 60))
   }
   return { show, hide, clear: () => clearTimeout(timer) }
 }
