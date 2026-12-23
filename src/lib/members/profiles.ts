@@ -2,7 +2,17 @@
 // no crea ninguno: el miembro crea su personaje en /cuenta/bienvenida, y si guarda progreso
 // antes, `ensureDefaultProfile` le crea uno provisional sin clase que luego completa. Solo las
 // importan manejadores de ruta y rutas dinámicas.
-import { and, asc, count, desc, eq, isNull, sql } from '@payloadcms/db-postgres/drizzle'
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  isNotNull,
+  isNull,
+  sql,
+  type SQL,
+} from '@payloadcms/db-postgres/drizzle'
 
 import { hasVisibleText } from '@/lib/text/visible'
 
@@ -154,17 +164,33 @@ export type ProfileChanges = {
 }
 
 /**
+ * Un personaje con clase (creado) lleva servidor. Esto es lo que la fila tiene que cumplir para
+ * que el cambio la deje así: `undefined` si no hay nada que mirar. Un cambio que no toca la clase
+ * ni el servidor pasa siempre: uno de antes de esta regla, sin servidor, se puede renombrar.
+ */
+function serverRule({ breedId, server }: ProfileChanges): SQL | undefined {
+  if (breedId === undefined && server === undefined) return undefined
+  // Queda sin clase, o llega con su servidor.
+  if (breedId === null || server) return undefined
+  if (server === undefined) return isNotNull(memberProfile.server)
+  return breedId === undefined ? isNull(memberProfile.breedId) : sql`false`
+}
+
+export type UpdateProfileResult =
+  { ok: true; profile: Profile } | { ok: false; error: 'not_found' | 'missing_server' }
+
+/**
  * Cambia el nombre, la clase, el sexo y/o el servidor del personaje; lo que no viene no se
- * toca. La propiedad va en el WHERE, no en una lectura previa: el de otro miembro no casa y
- * devuelve `null`, igual que uno que no existe. Los valores ya llegan validados (`isBreedId`,
- * `isGender`, `isServer`).
+ * toca. La propiedad y `serverRule` van en el WHERE, no en una lectura previa, así que dos
+ * cambios a la vez tampoco dejan una clase sin servidor. El de otro miembro da `not_found`, igual
+ * que uno que no existe. Los valores ya llegan validados (`isBreedId`, `isGender`, `isServer`).
  */
 export async function updateProfile(
   memberId: string,
   profileId: string,
   changes: ProfileChanges,
   db?: Drizzle,
-): Promise<Profile | null> {
+): Promise<UpdateProfileResult> {
   const conn = db ?? (await memberDb())
   const set: ProfileChanges = {}
   if (changes.name !== undefined) set.name = changes.name
@@ -174,9 +200,17 @@ export async function updateProfile(
   const [profile] = await conn
     .update(memberProfile)
     .set(set)
-    .where(and(eq(memberProfile.id, profileId), eq(memberProfile.memberId, memberId)))
+    .where(
+      and(
+        eq(memberProfile.id, profileId),
+        eq(memberProfile.memberId, memberId),
+        serverRule(changes),
+      ),
+    )
     .returning()
-  return profile ?? null
+  if (profile) return { ok: true, profile }
+  const owned = await profileOf(memberId, profileId, conn)
+  return { ok: false, error: owned ? 'missing_server' : 'not_found' }
 }
 
 /** Renombra el personaje (ver `updateProfile`). */
@@ -185,10 +219,11 @@ export const renameProfile = (
   profileId: string,
   { name }: { name: string },
   db?: Drizzle,
-): Promise<Profile | null> => updateProfile(memberId, profileId, { name }, db)
+): Promise<UpdateProfileResult> => updateProfile(memberId, profileId, { name }, db)
 
 export type CreateProfileResult =
-  { ok: true; profile: Profile } | { ok: false; error: 'profile_limit' | 'premium_profile_limit' }
+  | { ok: true; profile: Profile }
+  | { ok: false; error: 'missing_server' | 'profile_limit' | 'premium_profile_limit' }
 
 /**
  * Crea un personaje (nombre y, si vienen, clase, sexo y servidor) si el miembro no llegó al
@@ -203,7 +238,7 @@ export type CreateProfileResult =
  * personaje no cuenta como creado: si llega una clase (lo que hace creado a un personaje) y ese
  * provisional existe, se rellena con estos campos (mismo id, así el progreso guardado queda con
  * el personaje) en vez de negarse por el límite. Sin clase no se reclama: dos altas sin clase a
- * la vez no se pisan una a otra.
+ * la vez no se pisan una a otra. Con clase hace falta el servidor: sin él, `missing_server`.
  */
 export async function createProfile(
   memberId: string,
@@ -211,6 +246,7 @@ export async function createProfile(
   db?: Drizzle,
   now: Date = new Date(),
 ): Promise<CreateProfileResult> {
+  if (fields.breedId != null && !fields.server) return { ok: false, error: 'missing_server' }
   const conn = db ?? (await memberDb())
   return conn.transaction(async (tx) => {
     if (!(await lockMember(tx, memberId))) throw new MemberGoneError()

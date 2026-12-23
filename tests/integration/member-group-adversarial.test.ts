@@ -74,7 +74,11 @@ async function newMember(premium: boolean, name = 'Aventura'): Promise<Who> {
       .insert(memberEntitlement)
       .values({ memberId: saved.id, source: 'manual', plan: 'beta', status: 'active' })
   }
-  const profile = await createProfile(saved.id, { name, breedId: 1, gender: 'f' }, db)
+  const profile = await createProfile(
+    saved.id,
+    { name, breedId: 1, gender: 'f', server: 'Dakal' },
+    db,
+  )
   if (!profile.ok) throw new Error('No creó el personaje')
   const headers = await test.getAuthHeaders({ userId: saved.id })
   return { id: saved.id, headers, profile: profile.profile.id }
