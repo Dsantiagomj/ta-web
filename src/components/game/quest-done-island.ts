@@ -15,11 +15,12 @@
 //   baja esa página (src/components/achievement/metalogros-progress.ts).
 //
 // Con la navegación del cliente cambian las páginas: un MutationObserver pinta lo que llega.
-// El progreso que escribe otra cosa (una checklist, la sincronización, el cambio de personaje)
-// llega por onProgressWrite, y el de otra pestaña por el evento `storage`.
+// El progreso que escribe otra cosa (una checklist, la sincronización, el cambio de personaje u
+// otra pestaña) llega por followProgress.
 
 import { localStore } from '@/lib/browser-storage/storage'
 import { activeCharacter, CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
+import { followProgress } from '@/lib/checklists/progress/follow'
 import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
 import {
   isMarkDone,
@@ -27,14 +28,7 @@ import {
   parseQuestMark,
   type QuestMark,
 } from '@/lib/checklists/progress/quest-mark'
-import {
-  onProgressWrite,
-  openProgress,
-  ownEntry,
-  putEntry,
-  PROGRESS_KEY,
-  type Progress,
-} from '@/lib/checklists/progress/store'
+import { ownEntry, putEntry, type Progress } from '@/lib/checklists/progress/store'
 
 import { readState } from '@/lib/progress-sync/queue'
 
@@ -62,12 +56,11 @@ export function startQuestDone(): void {
   const storage = localStore()
   if (!storage) return
   started = true
-  const stored = openProgress(storage)
-  let progress: Progress = stored.initial
+  const live = followProgress(storage, () => reread())
   let who = activeCharacter(readCharacters(storage))
   // El final de la guía llegó a la pantalla: lo avisa el IntersectionObserver de más abajo.
   let atEnd = false
-  const has = (id: number) => isQuestDone(progress, id)
+  const has = (id: number) => isQuestDone(live.progress, id)
   const done = (mark: QuestMark) => isMarkDone(mark, has)
 
   // ---------- el aviso de abajo, con «Deshacer» ----------
@@ -94,19 +87,12 @@ export function startQuestDone(): void {
     timer = setTimeout(() => toast.removeAttribute('data-visible'), TOAST_MS)
   }
 
-  /** Guarda el progreso nuevo; false si el navegador no deja (y lo dice). */
-  const save = (next: Progress) => {
-    if (next === progress) {
-      paint()
-      return true
-    }
-    if (!stored.write(next)) {
-      say(s.unsaved)
-      return false
-    }
-    progress = next
+  /** Guarda lo que cambia `next` y lo pinta; false si el navegador no deja (y lo dice). */
+  const save = (next: (current: Progress) => Progress) => {
+    const saved = live.update(next)
     paint()
-    return true
+    if (!saved) say(s.unsaved)
+    return saved
   }
 
   /**
@@ -116,24 +102,19 @@ export function startQuestDone(): void {
   const toggle = (mark: QuestMark, name: string) => {
     const { on, ids: change } = markChange(mark, has)
     const profile = readState(storage).profile
-    // Otra pestaña pudo guardar sin que esta lo sepa: se parte de lo guardado, no de lo pintado.
-    progress = stored.changed() ?? progress
-    const before = progress
     const at = Date.now()
-    const marked = change.reduce((p, id) => markQuest(p, id, on, at), before)
-    if (!save(marked)) return
-    say(on ? s.toastDone(name) : s.toastUndone(name), () => {
-      if (readState(storage).profile !== profile) return
-      // Conserva los demás cambios y no pisa una edición posterior de esta misión.
-      progress = stored.changed() ?? progress
-      const current = progress
-      const now = Math.max(Date.now(), at + 1)
+    live.refresh()
+    const before = live.progress
+    if (!save((current) => change.reduce((p, id) => markQuest(p, id, on, at), current))) return
+    const marked = live.progress
+    /** Lo de antes de marcar: conserva los demás cambios y no pisa una edición posterior. */
+    const restored = (current: Progress, now: number): Progress => {
       let next = { ...current, quests: { ...current.quests }, steps: { ...current.steps } }
       for (const id of change) {
         if (
           on ? current.quests[id]?.at !== at : current.quests[id] || current.gone?.quests[id] !== at
         )
-          return
+          return current
         const original = before.quests[id]
         if (!original) {
           const cleared = markQuest(next, id, false, now)
@@ -148,7 +129,12 @@ export function startQuestDone(): void {
           putEntry(next.steps, step, { ...old, at: now })
         }
       }
-      save(next)
+      return next
+    }
+    say(on ? s.toastDone(name) : s.toastUndone(name), () => {
+      if (readState(storage).profile !== profile) return
+      const now = Math.max(Date.now(), at + 1)
+      save((current) => restored(current, now))
     })
   }
 
@@ -354,13 +340,12 @@ export function startQuestDone(): void {
   }).observe(document.body, { childList: true, subtree: true })
 
   const reread = () => {
-    progress = stored.changed() ?? progress
+    live.refresh()
     who = activeCharacter(readCharacters(storage))
     paint()
   }
-  onProgressWrite(reread)
   window.addEventListener('storage', (event) => {
-    if (event.key === PROGRESS_KEY || event.key === CHARACTER_KEY || event.key === null) reread()
+    if (event.key === CHARACTER_KEY || event.key === null) reread()
   })
   // Una página que vuelve de la caché de «atrás» no recibió los avisos de las demás.
   window.addEventListener('pageshow', (event) => {
