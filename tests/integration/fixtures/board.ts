@@ -19,6 +19,7 @@ export type Person = { id: string; email: string; profile: string; name: string 
 export function boardFixtures(payload: () => Payload) {
   const created: string[] = []
   const db = () => payload().db.drizzle
+  let lastMessage = 0
 
   return {
     async person(
@@ -85,9 +86,11 @@ export function boardFixtures(payload: () => Payload) {
         .insert(memberPostPerson)
         .values({ postId, memberId: who.id, profileId: who.profile })
         .onConflictDoNothing()
+      // Cada mensaje después del anterior: en el mismo milisegundo, el orden lo decidiría el id.
+      lastMessage = Math.max(Date.now(), lastMessage + 1)
       const [message] = await db()
         .insert(memberPostMessage)
-        .values({ postId, memberId: who.id, body, ...values })
+        .values({ postId, memberId: who.id, body, createdAt: new Date(lastMessage), ...values })
         .returning()
       return message!
     },

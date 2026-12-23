@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import { and, eq } from '@payloadcms/db-postgres/drizzle'
+import { and, eq, sql } from '@payloadcms/db-postgres/drizzle'
 import { testUtils } from 'better-auth/plugins'
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -142,6 +142,14 @@ const join = async (who: Person, id: string, person: Person) =>
       deps(),
     ),
   )
+
+/** Cuántas consultas esperan a un cerrojo. */
+const waiting = async () => {
+  const { rows } = await db().execute(
+    sql`select count(*)::int as n from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`,
+  )
+  return (rows[0] as { n: number }).n
+}
 
 const hiddenBy = async (postId: string) =>
   (await db().select().from(memberPost).where(eq(memberPost.id, postId)))[0]?.hiddenBy
@@ -346,6 +354,20 @@ describe('reportar', () => {
     expect(captureException).not.toHaveBeenCalled()
   })
 
+  it('un mensaje cuyo autor está borrando su cuenta: ya no existe, sin errores', async () => {
+    const [lin, kiwi] = await Promise.all([board.person('Lin'), board.person('Kiwi')])
+    const post = await board.post(lin)
+    const { id: messageId } = await board.message(post.id, kiwi, 'Feo')
+    let late: Promise<Answer>
+    await db().transaction(async (tx) => {
+      await tx.delete(member).where(eq(member.id, kiwi.id))
+      late = report(lin, post.id, { messageId })
+      await vi.waitFor(async () => expect(await waiting()).toBe(1))
+    })
+    expect((await late!).status).toBe(404)
+    expect(captureException).not.toHaveBeenCalled()
+  })
+
   it('tiene su límite', async () => {
     const [lin, kiwi] = await Promise.all([board.person('Lin'), board.person('Kiwi')])
     const post = await board.post(lin)
@@ -379,7 +401,8 @@ describe('bloquear a alguien', () => {
     expect((await read(lin, fromKiwi.id)).status).toBe(404)
     expect((await say(kiwi, fromLin.id)).status).toBe(404)
     expect((await say(lin, fromKiwi.id)).status).toBe(404)
-    expect((await report(kiwi, fromLin.id)).status).toBe(404)
+    // Bloquear a alguien no lo libra a uno de su reporte: lo que ya vio, lo puede reportar.
+    expect((await report(kiwi, fromLin.id)).status).toBe(204)
     expect(await mine(kiwi)).not.toContain(fromLin.id)
     const bodies = async (who: Person) =>
       (await read(who, shared.id)).conversation?.messages.map(({ body }) => body)
@@ -414,6 +437,33 @@ describe('bloquear a alguien', () => {
     // Solo la deshace quien la puso.
     expect((await unmute(kiwi, lin.profile)).status).toBe(204)
     expect(await mutes(lin)).toHaveLength(2)
+  })
+
+  it('una respuesta que esperaba mientras la bloqueaban no entra', async () => {
+    const [lin, kiwi] = await Promise.all([board.person('Lin'), board.person('Kiwi')])
+    const post = await board.post(lin)
+    let late: Promise<Answer>
+    await db().transaction(async (tx) => {
+      await tx.select().from(memberPost).where(eq(memberPost.id, post.id)).for('update')
+      await tx
+        .insert(memberMute)
+        .values({ memberId: lin.id, mutedId: kiwi.id, profileId: kiwi.profile })
+      late = say(kiwi, post.id)
+      await vi.waitFor(async () => expect(await waiting()).toBe(1))
+    })
+    expect((await late!).status).toBe(404)
+    expect(
+      await db().select().from(memberPostPerson).where(eq(memberPostPerson.memberId, kiwi.id)),
+    ).toEqual([])
+  })
+
+  it('un bloqueo que se quedó sin personaje se rehace con otro', async () => {
+    const [lin, kiwi] = await Promise.all([board.person('Lin'), board.person('Kiwi')])
+    await db().insert(memberMute).values({ memberId: lin.id, mutedId: kiwi.id, profileId: null })
+    expect((await mute(lin, kiwi.profile)).status).toBe(204)
+    expect(await mutes(lin)).toMatchObject([{ person: { name: 'Kiwi' } }])
+    await unmute(lin, kiwi.profile)
+    expect(await db().select().from(memberMute).where(eq(memberMute.memberId, lin.id))).toEqual([])
   })
 
   it('a uno mismo no, y a un id inventado tampoco', async () => {
@@ -518,5 +568,51 @@ describe('bloqueado por el panel', () => {
     expect(await listed(lin)).toContain(fromKiwi.id)
     expect(await listed(lin)).not.toContain(hidden.id)
     expect((await read(lin, fromLin.id)).conversation?.messages).toHaveLength(1)
+  })
+  it('en un grupo ocupa su plaza sin nombre, y no se le suma a otro', async () => {
+    const [lin, kiwi, nox, eka] = await Promise.all([
+      board.person('Lin'),
+      board.person('Kiwi'),
+      board.person('Nox'),
+      board.person('Eka'),
+    ])
+    const post = await board.post(lin)
+    await board.message(post.id, kiwi, 'Voy')
+    await board.message(post.id, nox, 'Y yo')
+    await join(lin, post.id, kiwi)
+    await blockMember(db(), kiwi.id, 'prueba')
+    await blockMember(db(), nox.id, 'prueba')
+    expect((await join(lin, post.id, nox)).status).toBe(404)
+    for (const who of [lin, eka]) {
+      expect((await read(who, post.id)).post).toMatchObject({ missing: 2, joined: [] })
+    }
+    expect((await read(lin, post.id)).conversation?.joined).toEqual([])
+    await unblockMember(db(), kiwi.id)
+    expect((await read(eka, post.id)).post?.joined).toMatchObject([{ name: 'Kiwi' }])
+  })
+
+  it('aún puede reportar y bloquear, como en los comentarios', async () => {
+    const [lin, kiwi] = await Promise.all([board.person('Lin'), board.person('Kiwi')])
+    const post = await board.post(lin)
+    await blockMember(db(), kiwi.id, 'prueba')
+    expect((await report(kiwi, post.id)).status).toBe(204)
+    expect((await mute(kiwi, lin.profile)).status).toBe(204)
+    expect(await mutes(kiwi)).toHaveLength(1)
+  })
+
+  it('lo que escribe quien no se ve no sube una conversación en «los míos»', async () => {
+    const [lin, kiwi, nox] = await Promise.all([
+      board.person('Lin'),
+      board.person('Kiwi'),
+      board.person('Nox'),
+    ])
+    const at = (minutes: number) => ({ createdAt: new Date(Date.now() - minutes * 60_000) })
+    const [older, newer] = [await board.post(lin, at(9)), await board.post(lin, at(8))]
+    await board.message(older.id, kiwi, 'Yo', at(2))
+    await board.message(older.id, nox, 'Y yo', at(1))
+    expect(await mine(lin)).toEqual([older.id, newer.id])
+    await blockMember(db(), kiwi.id, 'prueba')
+    await mute(lin, nox.profile)
+    expect(await mine(lin)).toEqual([newer.id, older.id])
   })
 })

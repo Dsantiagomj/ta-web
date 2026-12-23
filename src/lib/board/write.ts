@@ -19,7 +19,7 @@ import {
   sql,
 } from '@payloadcms/db-postgres/drizzle'
 
-import { isBlocked, lockMemberComments } from '@/lib/comments/store'
+import { blockedByPanel, isBlocked, lockMemberComments } from '@/lib/comments/store'
 import { takeLimit } from '@/lib/members/account-http'
 import { MemberGoneError } from '@/lib/members/gone'
 import { premiumOf } from '@/lib/members/groups'
@@ -218,6 +218,13 @@ export type PostChange =
   /** Suma al grupo a alguien que respondió, por el id de su personaje. */
   | { action: 'join'; personId: string }
 
+/**
+ * El cerrojo de un anuncio, solo. Quién puede verlo se pregunta después, en otra consulta: la que
+ * espera al cerrojo no ve un bloqueo que se guardó mientras esperaba.
+ */
+export const lockPost = (tx: Tx, postId: string) =>
+  tx.select({ id: memberPost.id }).from(memberPost).where(eq(memberPost.id, postId)).for('update')
+
 /** El anuncio propio, con su cerrojo; `null` si no es suyo, está oculto o ya no lo lee nadie. */
 async function lockOwnPost(tx: Tx, memberId: string, postId: string, clock: Clock) {
   const [post] = await tx
@@ -285,6 +292,7 @@ export function changePost(
           eq(memberPostPerson.postId, post.id),
           eq(memberPostPerson.profileId, change.personId),
           sql`not ${mutedWith(memberId, memberPostPerson.memberId)}`,
+          sql`not ${blockedByPanel(memberPostPerson.memberId)}`,
         ),
       )
     if (!person || person.memberId === memberId) return no('not_found')
@@ -320,11 +328,11 @@ export function sendMessage(
   if (!isUuid(postId)) return Promise.resolve(no('not_found'))
   return db.transaction(async (tx) => {
     if (!(await takeTurn(tx, memberId))) return no('blocked')
+    await lockPost(tx, postId)
     const [post] = await tx
       .select({ id: memberPost.id, status: memberPost.status, expiresAt: memberPost.expiresAt })
       .from(memberPost)
       .where(and(eq(memberPost.id, postId), allowed(memberId)))
-      .for('update')
     const now = clock()
     const phase = post && postPhase(post.expiresAt, now)
     if (!post || !phase || phase === 'gone') return no('not_found')

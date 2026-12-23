@@ -66,7 +66,7 @@ export type PostCard = {
   needed: number
   /** Cuántas plazas quedan. */
   missing: number
-  /** A quién sumó el autor. Alguien bloqueado ocupa su plaza, pero no sale. */
+  /** A quién sumó el autor. Alguien bloqueado ocupa su plaza, pero no sale, sea quien mira o el panel quien lo bloqueó. */
   joined: BoardPerson[]
   body: string
   state: PostState
@@ -126,7 +126,7 @@ export const mutedWith = (viewerId: string, other: PgColumn): SQL<boolean> =>
   sql<boolean>`exists (select 1 from ${memberMute} where (${memberMute.memberId} = ${viewerId} and ${memberMute.mutedId} = ${other}) or (${memberMute.memberId} = ${other} and ${memberMute.mutedId} = ${viewerId}))`
 
 /** De un mensaje, que quien mira pueda verlo si está en su conversación. */
-export const messageAllowed = (viewerId: string) =>
+const messageAllowed = (viewerId: string) =>
   and(
     isNull(memberPostMessage.hiddenBy),
     sql`not ${blockedByPanel(memberPostMessage.memberId)}`,
@@ -143,7 +143,9 @@ const hasMessages = (viewerId: string): SQL<boolean> =>
 const hasUnread = (viewerId: string): SQL<boolean> =>
   sql<boolean>`exists (select 1 from ${memberPostMessage} where ${messageSeenBy(viewerId)} and ${memberPostMessage.memberId} <> ${viewerId} and ${memberPostMessage.createdAt} > ${memberPostPerson.lastReadAt})`
 
-const lastMove = sql`greatest(${memberPost.createdAt}, (select max(${memberPostMessage.createdAt}) from ${memberPostMessage} where ${memberPostMessage.postId} = ${memberPost.id} and ${memberPostMessage.hiddenBy} is null))`
+/** Lo último que pasó en un anuncio, de lo que quien mira puede ver. */
+const lastMove = (viewerId: string) =>
+  sql`greatest(${memberPost.createdAt}, (select max(${memberPostMessage.createdAt}) from ${memberPostMessage} where ${messageSeenBy(viewerId)}))`
 
 /** De un anuncio, que quien mira pueda verlo si no ha caducado. */
 export const allowed = (viewerId: string) =>
@@ -235,7 +237,7 @@ async function joinedOf(db: Drizzle, viewerId: string, postIds: string[]) {
     .select({
       postId: memberPostPerson.postId,
       at: memberPostPerson.joinedAt,
-      muted: mutedWith(viewerId, memberPostPerson.memberId),
+      unseen: sql<boolean>`(${mutedWith(viewerId, memberPostPerson.memberId)} or ${blockedByPanel(memberPostPerson.memberId)})`,
       ...personColumns,
     })
     .from(memberPostPerson)
@@ -244,7 +246,7 @@ async function joinedOf(db: Drizzle, viewerId: string, postIds: string[]) {
     .orderBy(asc(memberPostPerson.joinedAt), asc(memberPostPerson.profileId))
   for (const row of rows) {
     const group = groups.get(row.postId) ?? []
-    group.push({ person: row.muted ? null : toPerson(row), at: row.at! })
+    group.push({ person: row.unseen ? null : toPerson(row), at: row.at! })
     groups.set(row.postId, group)
   }
   return groups
@@ -319,7 +321,7 @@ export async function openTargets(
 export const myPosts = (db: Drizzle, viewerId: string, now: number): Promise<PostCard[]> =>
   cards(db, viewerId, now, {
     where: and(isNotNull(memberPostPerson.memberId), readable(now)),
-    orderBy: [desc(lastMove), desc(memberPost.id)],
+    orderBy: [desc(lastMove(viewerId)), desc(memberPost.id)],
     limit: MAX_MINE,
   })
 
