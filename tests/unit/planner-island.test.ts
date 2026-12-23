@@ -874,6 +874,76 @@ describe('«Antes de empezar»', () => {
       expect(saved('').dungeons).toEqual(['7'])
     })
 
+    describe('«Copiar lo que falta»', () => {
+      const clipboard = (value: Record<string, unknown>) =>
+        Object.defineProperty(navigator, 'clipboard', { value, configurable: true })
+      const copy = () => out().querySelector<HTMLButtonElement>('[data-shop-copy]')!.click()
+      /** La lista de Esmeralda, abierta antes de que llegue el personaje, que ya tiene 2 cuerdas. */
+      const openShop = (characters: string[]) => {
+        save(':c1', { picks: ['esmeralda'], owned: { '10': 2 } })
+        window.history.replaceState(null, '', '/planificador?dofus=esmeralda&vista=compras')
+        mount(shopData, characters)
+      }
+
+      it('espera al personaje: copia su nombre y lo que le falta a él, una sola vez', async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined)
+        clipboard({ writeText })
+        openShop(['c1'])
+        copy()
+        copy()
+        expect(writeText).not.toHaveBeenCalled()
+        arrive('c1')
+        await vi.waitFor(() => expect(writeText).toHaveBeenCalled())
+        expect(writeText.mock.calls).toEqual([['Lista de compras de c1\n3 × Cuerda\nAnillo']])
+        await vi.waitFor(() => expect(toastEl().textContent).toContain('Lista copiada'))
+      })
+
+      // Safari solo deja escribir en el portapapeles dentro del clic: se le da ya la promesa.
+      it('con ClipboardItem, lo pide dentro del clic y el texto llega con el personaje', async () => {
+        const items: Record<string, Promise<Blob>>[] = []
+        vi.stubGlobal(
+          'ClipboardItem',
+          class {
+            constructor(item: Record<string, Promise<Blob>>) {
+              items.push(item)
+            }
+          },
+        )
+        const write = vi.fn().mockResolvedValue(undefined)
+        clipboard({ write, writeText: vi.fn() })
+        try {
+          openShop(['c1'])
+          copy()
+          expect(write).toHaveBeenCalledTimes(1)
+          arrive('c1')
+          const blob = await items[0]!['text/plain']!
+          expect(await blob.text()).toBe('Lista de compras de c1\n3 × Cuerda\nAnillo')
+        } finally {
+          vi.unstubAllGlobals()
+        }
+      })
+
+      it('si el personaje no llega, copia a los 4 segundos lo que hay en pantalla', async () => {
+        vi.useFakeTimers()
+        const writeText = vi.fn().mockResolvedValue(undefined)
+        clipboard({ writeText })
+        openShop(['c1'])
+        copy()
+        await vi.advanceTimersByTimeAsync(3900)
+        expect(writeText).not.toHaveBeenCalled()
+        await vi.advanceTimersByTimeAsync(200)
+        expect(writeText.mock.calls).toEqual([['Lista de compras\n5 × Cuerda\nAnillo']])
+      })
+
+      it('sin personajes en la cuenta, copia al momento', () => {
+        const writeText = vi.fn().mockResolvedValue(undefined)
+        clipboard({ writeText })
+        openShop([])
+        copy()
+        expect(writeText).toHaveBeenCalledWith('Lista de compras\n5 × Cuerda\nAnillo')
+      })
+    })
+
     it('con el planificador abierto en otra pestaña, no pierde lo suyo', () => {
       mount(beforeData, ['c1'])
       card('esmeralda').click()

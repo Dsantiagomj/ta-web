@@ -81,6 +81,8 @@ import { questDoneStrings as qd } from '@/components/game/quest-done-strings'
 
 const TOAST_MS = 5000
 const LEAVE_MS = 420
+/** Lo que «Copiar lo que falta» espera al personaje: menos que los 5 s que dura el permiso del clic. */
+const COPY_WAIT_MS = 4000
 const VIEW_TYPE = 'planificador'
 
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
@@ -1167,11 +1169,46 @@ export function startPlanner(
     return true
   }
 
+  const listText = () =>
+    copyText(currentRows(currentRoute()), activeCharacter(readCharacters(storage))?.name ?? null)
+
+  /** El personaje de quien abrió la página está por llegar: la lista de ahora aún no es la suya. */
+  const characterDue = () => waiting && ownCharacters.length > 0
+  /** Sigue con la copia que espera al personaje; `reread` lo llama cuando llega. */
+  let onCharacter: (() => void) | null = null
+  let copyTimer: ReturnType<typeof setTimeout> | undefined
+
+  /** El texto con el nombre del personaje y lo que ya tiene; si no llega, el de la pantalla. */
+  const listTextOfCharacter = async (): Promise<string> => {
+    await new Promise<void>((resolve) => {
+      onCharacter = resolve
+      copyTimer = setTimeout(resolve, COPY_WAIT_MS)
+    })
+    clearTimeout(copyTimer)
+    onCharacter = null
+    return listText()
+  }
+
+  /**
+   * Safari solo deja escribir en el portapapeles dentro del clic. Si hay que esperar, se le da ya
+   * la promesa del texto; un navegador sin `ClipboardItem` escribe cuando el texto está.
+   */
+  const writeList = (): Promise<void> => {
+    const { clipboard } = navigator
+    if (!characterDue()) return clipboard.writeText(listText())
+    const text = listTextOfCharacter()
+    if (typeof ClipboardItem === 'undefined' || typeof clipboard.write !== 'function') {
+      return text.then((value) => clipboard.writeText(value))
+    }
+    const blob = text.then((value) => new Blob([value], { type: 'text/plain' }))
+    return clipboard.write([new ClipboardItem({ 'text/plain': blob })])
+  }
+
   const copyList = () => {
-    const name = activeCharacter(readCharacters(storage))?.name ?? null
-    const text = copyText(currentRows(currentRoute()), name)
+    // Una copia ya espera al personaje: otro clic no pide otra.
+    if (onCharacter) return
     try {
-      void navigator.clipboard.writeText(text).then(
+      void writeList().then(
         () => say(s.shop.copied),
         () => {},
       )
@@ -1293,6 +1330,7 @@ export function startPlanner(
       if (own) giveToCharacter()
     }
     if (!holding) render()
+    if (!characterDue()) onCharacter?.()
   }
   const offWrite = onProgressWrite(reread)
   const onStorage = (event: StorageEvent) => {
@@ -1331,6 +1369,7 @@ export function startPlanner(
     window.removeEventListener(PICK_CHARACTER_EVENT, onPick)
     switcher?.destroy()
     clearTimeout(timer)
+    clearTimeout(copyTimer)
     toast.remove()
   }
 }
