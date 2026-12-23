@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
+import { characterStrings } from '@/components/site/character-strings'
 import { CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
 import { readRecent } from '@/lib/checklists/progress/character-list'
 import {
@@ -179,11 +180,64 @@ describe('cambiar de personaje', () => {
       return answer(url, init)
     })
 
-    expect(await switchCharacter('kiwi', { storage })).toBe('failed')
+    expect(await switchCharacter('kiwi', { storage })).toBe('full')
     expect(readState(storage).profile).toBe('lin')
     expect(readCharacters(storage)?.active).toBe('lin')
     expect(Object.keys(readProgress(storage).quests).sort()).toEqual(['1', '2'])
     expect(activeSync()?.stopped).toBe(false)
+  })
+
+  describe('sin espacio para Kiwi, el aviso no promete que la cuenta lo tenga todo', () => {
+    /** El navegador no admite el progreso de Kiwi; con `marks`, tampoco una marca nueva de Lin. */
+    const noRoom = (marks = false) => {
+      const storage = window.localStorage
+      const setItem = storage.setItem.bind(storage)
+      const spy = vi.spyOn(storage, 'setItem').mockImplementation((key: string, value: string) => {
+        if (key === PROGRESS_KEY && (marks || value.includes('"77"'))) {
+          throw new DOMException('lleno', 'QuotaExceededError')
+        }
+        setItem(key, value)
+      })
+      onTestFinished(() => spy.mockRestore())
+      return storage
+    }
+    const sentKeys = () =>
+      calls.flatMap((call) => (call.body?.entries ?? []) as { key: string }[]).map((e) => e.key)
+
+    it('una marca que no se pudo ni guardar no sale, y el cambio dice que no hay sitio', async () => {
+      await linWithUnsent()
+      const storage = noRoom(true)
+      const next = readProgress(storage)
+      next.quests['3'] = { o: 'done', at: 250 }
+      expect(writeProgress(storage, next)).toBe(false)
+      expect(await switchCharacter('kiwi', { storage })).toBe('full')
+      expect(sentKeys()).toEqual(['2'])
+    })
+
+    it('lo que el servidor no admite tampoco está en la cuenta', async () => {
+      await linWithUnsent()
+      const storage = noRoom()
+      const fetch = vi.mocked(
+        globalThis.fetch as (url: string, init?: RequestInit) => Promise<Response>,
+      )
+      const answer = fetch.getMockImplementation()!
+      fetch.mockImplementation(async (url: string, init?: RequestInit) =>
+        init?.method === 'POST' ? json({ error: 'profile_read_only' }, 403) : answer(url, init),
+      )
+      expect(await switchCharacter('kiwi', { storage })).toBe('full')
+    })
+
+    it('sin red no se llega a mirar si cabe: lo pendiente no salió', async () => {
+      await linWithUnsent()
+      const storage = noRoom()
+      pushFails = true
+      expect(await switchCharacter('kiwi', { storage })).toBe('unsaved')
+      expect(readQueue(storage).length).toBe(1)
+    })
+
+    it('por eso el texto no habla de la cuenta', () => {
+      expect(characterStrings.full).not.toMatch(/cuenta/)
+    })
   })
 
   it('si no puede apuntar que ahora es Kiwi (sin espacio), devuelve lo de Lin', async () => {
@@ -199,7 +253,7 @@ describe('cambiar de personaje', () => {
     onTestFinished(() => spy.mockRestore())
 
     // Con lo de Kiwi a nombre de Lin, la siguiente sincronización los mezclaría en la cuenta.
-    expect(await switchCharacter('kiwi', { storage })).toBe('failed')
+    expect(await switchCharacter('kiwi', { storage })).toBe('full')
     expect(readState(storage).profile).toBe('lin')
     expect(readCharacters(storage)?.active).toBe('lin')
     expect(Object.keys(readProgress(storage).quests).sort()).toEqual(['1', '2'])

@@ -11,6 +11,9 @@ export const characterStrings = {
     'Hay progreso sin importar en este navegador. Cierra sesión para decidir si quieres importarlo o descartarlo antes de cambiar de personaje.',
   unsaved:
     'No pudimos guardar el progreso de este personaje. Revisa tu conexión e inténtalo otra vez.',
+  // Sin prometer que todo está en la cuenta: lo que no se pudo ni guardar aquí, o el servidor no
+  // admitió, no lo está.
+  full: 'No queda espacio en este navegador para cambiar de personaje. No hemos cambiado nada. Para ver otro personaje, entra desde otro navegador.',
   failed: 'No pudimos cambiar de personaje. Inténtalo otra vez.',
   busy: 'Termina de importar tu progreso antes de cambiar de personaje.',
 } as const
