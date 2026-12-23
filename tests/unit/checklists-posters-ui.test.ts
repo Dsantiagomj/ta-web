@@ -124,7 +124,6 @@ describe('el porcentaje al volver o cambiar en otra pestaña', () => {
         calls += 1
         return models
       },
-      events: window,
     })
     await expect.poll(() => ring('checklist-nebuloso').hidden).toBe(false)
     window.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
@@ -137,7 +136,6 @@ describe('el porcentaje al volver o cambiar en otra pestaña', () => {
     stop = startProgress(document, {
       storage: store,
       loadModels: async () => models,
-      events: window,
     })
     const pct = () => ring('checklist-nebuloso').querySelector('[data-poster-pct]')!.textContent
     await expect.poll(pct).toBe('25 %')
@@ -156,7 +154,6 @@ describe('el porcentaje al volver o cambiar en otra pestaña', () => {
     stop = startProgress(document, {
       storage: store,
       loadModels: async () => models,
-      events: window,
     })
     await expect.poll(() => ring('checklist-nebuloso').hidden).toBe(false)
     store.setItem(PROGRESS_KEY, JSON.stringify(emptyProgress()))
@@ -169,7 +166,6 @@ describe('el porcentaje al volver o cambiar en otra pestaña', () => {
     stop = startProgress(document, {
       storage: store,
       loadModels: async () => models,
-      events: window,
     })
     await expect.poll(() => ring('checklist-nebuloso').hidden).toBe(false)
     stop()
