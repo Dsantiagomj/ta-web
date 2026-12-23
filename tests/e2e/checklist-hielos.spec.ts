@@ -11,7 +11,7 @@ import { seedGuide } from './seed/guides.ts'
 
 const hielos = seedChecklists.hielos
 const url = `/${hielos.slug}`
-const step = (page: Page, n: number) => page.locator(`#paso-${n}`)
+const step = (page: Page, n: number) => page.locator(`article#paso-${n}`)
 const quest = (page: Page, n: number, name: string) =>
   step(page, n)
     .locator('.ck-q')

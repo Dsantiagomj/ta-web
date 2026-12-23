@@ -1,12 +1,27 @@
-// Los detalles de una checklist que la página no lleva en su HTML y la isla carga después
-// (GET /api/checklists/<slug>/details): quién da cada misión y dónde, y sus objetivos con sus
-// coordenadas y su subzona. En listas cortas en vez de objetos: son muchas misiones.
+// Quién da cada misión de una checklist y dónde, y sus objetivos con sus coordenadas y su
+// subzona: lo que cada paso enseña al lado de sus misiones (places.ts). En listas cortas en vez de
+// objetos: son muchas misiones, y se guardan en caché aparte de la checklist.
+import type { QuestObjectiveKind } from '@/lib/dofusdb/types'
 import type { Quest } from '@/payload-types'
 
-import type { ChecklistDetails, ObjectiveDetail, QuestDetail } from './details-url'
 import { objectiveText, type ObjectiveNames } from './page'
 
-export type { ChecklistDetails } from './details-url'
+/** [tipo, texto, x, y, subzona] */
+export type ObjectiveDetail = [
+  QuestObjectiveKind,
+  string,
+  number | null,
+  number | null,
+  string | null,
+]
+
+/** [PNJ que la da, x, y, objetivos] */
+export type QuestDetail = [string | null, number | null, number | null, ObjectiveDetail[]]
+
+export interface ChecklistDetails {
+  /** Por ID de DofusDB de la misión. */
+  q: Record<number, QuestDetail>
+}
 
 export type DetailsQuest = Pick<Quest, 'dofusId' | 'startPositions' | 'stages'>
 

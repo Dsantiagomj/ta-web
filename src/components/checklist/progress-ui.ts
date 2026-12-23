@@ -56,6 +56,8 @@ export interface ProgressUi {
   emptyText(): string | null
   /** Vuelve a leer lo guardado (lo cambió otra pestaña o la migración) y lo pinta. */
   reload(): void
+  /** Un paso que acaba de llegar del servidor: enciende sus controles y pinta lo guardado. */
+  adopt(step: HTMLElement): void
   destroy(): void
 }
 
@@ -81,8 +83,12 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   let warned = false
   // El 0 son los prerrequisitos: su parte de lo conseguido es «#pre».
   const stepIdOf = (n: number) => (n === 0 ? PREREQUISITE_PART : m.steps[n - 1]?.id)
+  // Las hijas que faltan son de su mismo paso, que está en la página; las que dan por hecha a otra
+  // pueden ser de uno que aún no se abrió: su nombre viene en los datos.
   const nameOf = (id: number) =>
-    document.querySelector<HTMLElement>(`.ck-q[data-q="${id}"]`)?.dataset.qName ?? String(id)
+    data.names?.[id] ??
+    document.querySelector<HTMLElement>(`.ck-q[data-q="${id}"]`)?.dataset.qName ??
+    String(id)
   const { show: toast, hide: hideToast, clear: clearToast } = createToast()
   // «Progreso de [personaje]» con varios personajes (PREM-1).
   const who = startCharacterUi({ onUnhandled: () => toast(s.character.signIn) })
@@ -141,6 +147,11 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   const ownedKey = (key: string, stepId?: string) =>
     Boolean(progress.owned[key] || (stepId && progress.owned[`${key}#${stepId}`]))
 
+  /** Los pasos que piden un objeto (0: los prerrequisitos), estén o no en la página. */
+  const askedIn = (key: string): number[] => {
+    const item = data.items?.find(([other]) => other === key)
+    return item ? [...item[1], ...item[3]] : []
+  }
   /** Los prerrequisitos que gastan un objeto, de su data-pre («l11 l4»). */
   const pres = (value?: string) => (value ? value.split(' ').filter(Boolean) : [])
   /** La parte del paso n (0: los prerrequisitos) ya se gastó (partUsed del motor). */
@@ -517,14 +528,10 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       const [key, stepId] = ownedParts(box.dataset.own)
       let next = setOwned(progress, [box.dataset.own], false, now)
       if (progress.owned[key]) {
-        const others = [
-          ...new Set(
-            $$<HTMLInputElement>('[data-own]').flatMap((other) => {
-              const [otherKey, otherStep] = ownedParts(other.dataset.own ?? '')
-              return otherKey === key && otherStep !== stepId ? [`${key}#${otherStep}`] : []
-            }),
-          ),
-        ]
+        const others = askedIn(key).flatMap((n) => {
+          const other = stepIdOf(n)
+          return other && other !== stepId ? [`${key}#${other}`] : []
+        })
         next = setOwned(setOwned(next, [key], false, now), others, true, now)
       }
       return save(next)
@@ -578,9 +585,12 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
 
   // El servidor pinta las casillas y botones del progreso desactivados: un clic antes de que
   // llegue este código se perdería. Ya está aquí; render() decide los que siguen bloqueados.
-  for (const control of $$<HTMLInputElement | HTMLButtonElement>('[data-ck-wait]')) {
-    control.disabled = false
+  const enable = (root: ParentNode) => {
+    for (const control of $$<HTMLInputElement | HTMLButtonElement>('[data-ck-wait]', root)) {
+      control.disabled = false
+    }
   }
+  enable(document)
   const resetDialog = progressDialog('reset')
   document.addEventListener('click', onClick)
   document.addEventListener('change', onChange)
@@ -600,6 +610,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     try {
       keys = Object.keys(window.localStorage)
     } catch {
+      // Sin localStorage no hay claves antiguas que migrar.
       return
     }
     const own = data.legacy?.prefix?.replace(/:$/, '') ?? null
@@ -627,6 +638,10 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     matches: (n) => filter === 'all' || (filter === 'done') === stepDone(progress, m, n - 1),
     emptyText: () => (filter === 'all' ? null : s.filterEmpty[filter]),
     reload,
+    adopt(step) {
+      enable(step)
+      render()
+    },
     destroy() {
       clearToast()
       who.destroy()

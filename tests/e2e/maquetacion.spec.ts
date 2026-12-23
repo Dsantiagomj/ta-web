@@ -182,9 +182,9 @@ async function lintOpenChecklist(page: Page, path: string) {
   const sheet = page.locator('[data-ck-sheet]')
   for (const n of steps) {
     await page.locator(`.ck-rows [data-pick="${n}"]`).click()
-    await expect(page.locator(`#paso-${n}`)).toBeVisible()
+    await expect(page.locator(`article#paso-${n}`)).toBeVisible()
     await settle(page)
-    found.push(...label(`${path} paso ${n}`, await lintLayout(page, `#paso-${n}`)))
+    found.push(...label(`${path} paso ${n}`, await lintLayout(page, `article#paso-${n}`)))
     if (await sheet.evaluate((dialog: HTMLDialogElement) => dialog.open)) {
       await page.keyboard.press('Escape')
       await expect(sheet).not.toBeVisible()

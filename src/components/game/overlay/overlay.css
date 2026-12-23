@@ -649,6 +649,9 @@ html.ov-doc body {
 .ovm__none {
   padding: 0.75rem;
 }
+.ovm__retry {
+  margin-top: 0.5rem;
+}
 .ovg {
   display: grid;
   gap: 0.625rem;

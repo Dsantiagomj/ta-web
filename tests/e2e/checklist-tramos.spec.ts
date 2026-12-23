@@ -57,9 +57,9 @@ test.describe('los tramos de la lista de pasos', () => {
     await page.goto(`/${rush.slug}`)
     await page.locator('.ck-rows [data-pick="1"]').click()
     const sheet = page.locator('[data-ck-sheet]')
-    await expect(sheet.locator('#paso-1')).toBeVisible()
+    await expect(sheet.locator('article#paso-1')).toBeVisible()
     // Lo que ocupa el texto, no la caja del título, que va hasta el borde.
-    const lines = await sheet.locator('#paso-1 .ck-dh__t').evaluate((title) => {
+    const lines = await sheet.locator('article#paso-1 .ck-dh__t').evaluate((title) => {
       const range = document.createRange()
       range.selectNodeContents(title)
       return [...range.getClientRects()].map(({ left, right, top, bottom }) => ({

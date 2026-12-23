@@ -26,7 +26,9 @@ const unmarkButton = (page: Page) =>
   page.getByRole('button', { name: `Desmarcar «${seedGuide.title}»` })
 const checklistQuest = (page: Page) =>
   page
-    .locator('#paso-1 .ck-q', { has: page.locator('.ck-q__t', { hasText: seedGuide.title }) })
+    .locator('article#paso-1 .ck-q', {
+      has: page.locator('.ck-q__t', { hasText: seedGuide.title }),
+    })
     .locator('[data-q-hit]')
 const stored = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('ta-web:progress') ?? 'null'))

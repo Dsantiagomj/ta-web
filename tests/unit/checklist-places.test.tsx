@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { StepDetail } from '@/components/checklist/ChecklistParts'
-import type { ObjectiveDetail, QuestDetail } from '@/lib/checklists/details-url'
+import type { ObjectiveDetail, QuestDetail } from '@/lib/checklists/details'
 import type { QuestRowView, StepView } from '@/lib/checklists/page'
 import { questPlaces } from '@/lib/checklists/places'
 

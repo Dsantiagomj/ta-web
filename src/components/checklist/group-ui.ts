@@ -38,6 +38,8 @@ export interface GroupUi {
   matches(n: number): boolean
   /** Lo que dice la lista vacía por ese filtro, o null. */
   emptyText(): string | null
+  /** Vuelve a pintar el grupo en la página: acaba de llegar un paso. */
+  repaint(): void
   destroy(): void
 }
 
@@ -436,6 +438,9 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
   return {
     matches: (n) => !onlyMissing || !data?.group || !layer.everyone(n),
     emptyText: () => (onlyMissing && data?.group && layer.missing() === 0 ? s.onlyEmpty : null),
+    repaint: () => {
+      if (data?.group) paintAll()
+    },
     destroy() {
       stopWrites()
       document.removeEventListener('click', onClick)

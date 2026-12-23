@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { checklistDetailsUrl } from '@/lib/checklists/details-url'
+import { checklistStepUrl } from '@/lib/checklists/step-url'
 import {
   PANEL_COOKIE,
   panelAuth,
@@ -154,7 +154,7 @@ describe('routeByHost', () => {
         '/api/quest-guides/12',
         '/api/checklists',
         '/api/checklists/12',
-        '/api/checklists/una/details/otra',
+        '/api/checklists/una/details',
         '/api/media',
         '/api/media/12',
         '/api/globals/navigation',
@@ -182,8 +182,8 @@ describe('routeByHost', () => {
         '/api/health',
         '/api/ready',
         '/api/search/guides',
-        // La URL que arma la isla de la checklist: si cambia, el patrón del proxy cambia con ella.
-        checklistDetailsUrl('nebuloso'),
+        // La URL que arma la isla de la checklist: si cambia, la lista del proxy cambia con ella.
+        checklistStepUrl({ slug: 'nebuloso', stepId: 'a1', stamp: 'x' }).split('?')[0]!,
         '/api/checklists/poster-progress',
         '/api/media/file/torre.webp',
         '/api/auth/get-session',

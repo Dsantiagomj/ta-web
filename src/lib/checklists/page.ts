@@ -250,6 +250,8 @@ export interface ChecklistIslandData {
   slug: string
   /** Cuándo cambió la checklist: la isla solo vuelve a empezar con una versión nueva. */
   version: string
+  /** El sello del contenido con el que se pintó la página (./stamp.ts); lo pone la página. */
+  stamp?: string
   /**
    * [stepId, número antiguo, [[ID de DofusDB de la misión, tipo, objetivo donde la deja a medias?,
    * 1 si la termina un paso posterior?]]]. Solo lleva objetivo lo que el paso deja a medias
@@ -287,6 +289,16 @@ export interface ChecklistIslandData {
   checklists: Record<string, string>
   /** El ID de cada checklist con id antiguo, por ese id: lo que migra el progreso antiguo. */
   legacyIds: Record<string, number>
+  /**
+   * El nombre de cada misión que puede dar por hecha a otra, por su clave: lo dice el candado de
+   * esa otra («la pide «X»»), y la fila de «X» puede estar en un paso que aún no se abrió.
+   */
+  names: Record<number, string>
+  /**
+   * Lo que piden los pasos y los prerrequisitos, por su clave: [clave, los pasos que cuentan en
+   * Objetos (0: los prerrequisitos), los prerrequisitos que lo gastan, los pasos que no cuentan].
+   */
+  items: [string, number[], string[], number[]][]
 }
 
 /** Un Dofus del camino: su huevo, su color y su guía si está publicada. */
@@ -790,6 +802,40 @@ function soonSteps(totals: NeedGroupView<TotalRowView>[]) {
   return [...(all.has(0) ? [0] : []), ...steps.slice(0, SOON_STEPS)]
 }
 
+/** Quién pide cada objeto, por su clave (ChecklistIslandData.items). */
+function itemSteps(
+  steps: Step[],
+  prerequisiteNeeds: PrerequisiteNeed[],
+  known: Set<string>,
+): ChecklistIslandData['items'] {
+  const items = new Map<string, { counted: Set<number>; pre: Set<string>; apart: Set<number> }>()
+  const lists: (Need | PrerequisiteNeed)[][] = [
+    prerequisiteNeeds,
+    ...steps.map((step) => step.needs ?? []),
+  ]
+  lists.forEach((needs, n) => {
+    for (const need of needs) {
+      const key = needRow(need)?.key
+      if (key === undefined) continue
+      const item = items.get(key) ?? { counted: new Set(), pre: new Set(), apart: new Set() }
+      items.set(key, item)
+      if (need.countsInTotal === false) {
+        item.apart.add(n)
+        continue
+      }
+      item.counted.add(n)
+      const pre = prerequisiteOf(need, known)
+      if (pre) item.pre.add(pre)
+    }
+  })
+  return [...items].map(([key, { counted, pre, apart }]) => [
+    key,
+    [...counted],
+    [...pre],
+    [...apart].filter((n) => !counted.has(n)),
+  ])
+}
+
 /** Lo que piden los prerrequisitos y todos los pasos, sumado por objeto (o por texto) y grupo. */
 function totalRows(steps: Step[], prerequisiteNeeds: PrerequisiteNeed[], known: Set<string>) {
   const rows = new Map<
@@ -886,12 +932,14 @@ export function islandData(data: ChecklistData): ChecklistIslandData {
 
   // Lo que el progreso necesita de cada misión, por su ID de DofusDB.
   const byDofusId = new Map<number, QuestNode & { level: number }>()
+  const rowNames = new Map<number, string>()
   const anyOf = new Map<number, number[]>()
   for (const step of steps) {
     for (const row of step.quests ?? []) {
       const quest = populated(row.quest)
       const key = questRowKey(row)
       if (!quest || key === null || byDofusId.has(key)) continue
+      rowNames.set(key, row.label || quest.name)
       const node = questGraph[quest.id]
       if (key < 0) {
         // Una fila genérica pesa como la más fácil de sus misiones, con los objetivos de la
@@ -934,11 +982,32 @@ export function islandData(data: ChecklistData): ChecklistIslandData {
   const direct = Object.fromEntries(
     Object.values(questGraph).map((node) => [node.dofusId, node.prerequisites]),
   )
+  const prereqs = routePrerequisites([...byDofusId.keys()], direct)
+  const completedBy = (checklist.completedBy ?? []).flatMap((row): [number, number[]][] => {
+    const quest = populated(row.quest)
+    const by = (row.by ?? []).flatMap((id) => {
+      const found = populated(id as Relation<Quest>)
+      return found ? [found.dofusId] : []
+    })
+    // Sin todas las que la terminan, terminarla sola sería adelantarse: la fila no va.
+    return quest && by.length && by.length === (row.by ?? []).length ? [[quest.dofusId, by]] : []
+  })
+  // Las que piden a otra terminada y las que terminan sola a otra.
+  const implying = new Set([
+    ...Object.entries(prereqs).flatMap(([id, needs]) => (needs.length ? [Number(id)] : [])),
+    ...completedBy.flatMap(([, by]) => by),
+  ])
 
   return {
     checklistId: checklist.id,
     slug: checklist.slug,
     version: checklist.updatedAt,
+    names: Object.fromEntries([...rowNames].filter(([id]) => implying.has(id))),
+    items: itemSteps(
+      steps,
+      checklist.prerequisites?.needs ?? [],
+      new Set(prerequisiteKeys(checklist)),
+    ),
     steps: islandSteps,
     closes: steps.flatMap((step): [string, string[]][] => {
       const resolves = (step.segments ?? []).some((segment) => segment.kind === 'resolve')
@@ -959,21 +1028,13 @@ export function islandData(data: ChecklistData): ChecklistIslandData {
       ),
     ],
     anyOf: [...anyOf],
-    completedBy: (checklist.completedBy ?? []).flatMap((row): [number, number[]][] => {
-      const quest = populated(row.quest)
-      const by = (row.by ?? []).flatMap((id) => {
-        const found = populated(id as Relation<Quest>)
-        return found ? [found.dofusId] : []
-      })
-      // Sin todas las que la terminan, terminarla sola sería adelantarse: la fila no va.
-      return quest && by.length && by.length === (row.by ?? []).length ? [[quest.dofusId, by]] : []
-    }),
+    completedBy,
     legacy: checklist.legacy,
     weights: stepWeights(weightedSteps, points).map(({ w, shares }) => [w, shares]),
     objectives: Object.fromEntries(
       [...byDofusId].map(([id, node]) => [id, node.objectives.length]),
     ),
-    prereqs: routePrerequisites([...byDofusId.keys()], direct),
+    prereqs,
     parents: questParents(weightedSteps, Object.fromEntries(byDofusId)),
     checklists: Object.fromEntries(
       data.checklists.flatMap(({ id, name, legacyId }) => [

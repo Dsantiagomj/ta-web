@@ -8,9 +8,17 @@ import type { ChecklistIslandData, StepView } from '@/lib/checklists/page'
 
 // SA-54: la checklist no se mueve sola después de pintarse. Lo que pide la dirección se ve desde
 // el primer pintado (:target en checklist.css) y la isla, al llegar, solo lo confirma con
-// data-ck-ready; los huecos de los detalles guardan su sitio hasta data-ck-details.
+// data-ck-ready. Los pasos que llegan después: checklist-steps-on-demand.test.tsx.
 
-const data = { slug: 'checklist-nebuloso', version: '1' } as ChecklistIslandData
+const data = {
+  slug: 'checklist-nebuloso',
+  version: '1',
+  stamp: 'x',
+  steps: [
+    ['a', null, []],
+    ['b', null, []],
+  ],
+} as unknown as ChecklistIslandData
 
 const page = () => {
   document.body.innerHTML = `
@@ -21,9 +29,7 @@ const page = () => {
       </ul>
       <div class="ck-detail" data-ck-pane>
         <article class="ck-step" id="paso-1" data-step="1" data-open=""></article>
-        <article class="ck-step" id="paso-2" data-step="2">
-          <li class="ck-q" data-q="7"><span class="ck-q__m" data-ck-npc></span><span data-ck-start></span></li>
-        </article>
+        <article class="ck-step" id="paso-2" data-step="2"></article>
       </div>
     </main>
     <dialog class="ck-sheet" data-ck-sheet></dialog>`
@@ -36,7 +42,6 @@ const wide = (matches: boolean) =>
   )
 
 const main = () => document.querySelector('main.ck') as HTMLElement
-const sheet = () => document.querySelector('[data-ck-sheet]') as HTMLDialogElement
 const open = () =>
   [...document.querySelectorAll<HTMLElement>('.ck-step[data-open]')].map((step) => step.id)
 
@@ -100,58 +105,6 @@ describe('la checklist al llegar la isla', () => {
     expect((document.querySelector('[data-ck-sheet]') as HTMLDialogElement).open).toBe(false)
     expect(scrollTo).not.toHaveBeenCalled()
     expect(main().hasAttribute('data-ck-ready')).toBe(true)
-  })
-
-  it('marca data-ck-details cuando llegan los detalles, ya rellenos', async () => {
-    wide(true)
-    const details = { q: { 7: ['Ganymed', 1, 1, []] } }
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => Response.json(details)),
-    )
-
-    stop = startChecklist(() => data)
-    expect(main().hasAttribute('data-ck-details')).toBe(false)
-    await vi.waitFor(() => expect(main().hasAttribute('data-ck-details')).toBe(true))
-
-    expect(document.querySelector('[data-ck-npc]')?.textContent).toBe('Ganymed')
-    expect(document.querySelector('[data-ck-start] .coord')?.textContent).toBe('[1,1]')
-  })
-
-  it('también cuando fallan: los huecos no se quedan latiendo', async () => {
-    wide(true)
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response('', { status: 500 })),
-    )
-
-    stop = startChecklist(() => data)
-
-    await vi.waitFor(() => expect(main().hasAttribute('data-ck-details')).toBe(true))
-    expect(document.querySelector('[data-ck-npc]')?.textContent).toBe('')
-  })
-
-  it('en el móvil, el paso de la dirección va a la hoja, fuera de main.ck, y la hoja sabe cuándo llegan', async () => {
-    wide(false)
-    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
-      this.setAttribute('open', '')
-    }
-    history.replaceState(null, '', '/#paso-2')
-    let answer!: (response: Response) => void
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(() => new Promise<Response>((resolve) => (answer = resolve))),
-    )
-
-    stop = startChecklist(() => data)
-    expect(sheet().querySelector('#paso-2 [data-ck-npc]')).not.toBeNull()
-    expect(sheet().hasAttribute('data-ck-details')).toBe(false)
-
-    answer(Response.json({ q: { 7: ['Ganymed', 1, 1, []] } }))
-    await vi.waitFor(() => expect(sheet().hasAttribute('data-ck-details')).toBe(true))
-    expect(main().hasAttribute('data-ck-details')).toBe(true)
-    expect(sheet().querySelector('[data-ck-npc]')?.textContent).toBe('Ganymed')
   })
 })
 

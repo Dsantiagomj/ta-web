@@ -2,7 +2,7 @@
 // Payload ni React: se prueba con datos sueltos.
 import type { Coordinates } from '@/lib/guides/coordinates'
 
-import type { QuestDetail } from './details-url'
+import type { QuestDetail } from './details'
 
 export interface QuestPlaces {
   /** El PNJ que la da. */

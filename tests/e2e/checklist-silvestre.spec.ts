@@ -13,7 +13,7 @@ import { E2E_PANEL_USER } from './seed/guides.ts'
 
 const silvestre = seedChecklists.silvestre
 const d = silvestre.draft
-const step = (page: Page, n: number) => page.locator(`#paso-${n}`)
+const step = (page: Page, n: number) => page.locator(`article#paso-${n}`)
 
 async function preview(page: Page, open = 1) {
   const login = await page.request.post('/api/users/login', { data: E2E_PANEL_USER })

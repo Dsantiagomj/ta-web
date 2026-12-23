@@ -72,6 +72,14 @@ export const E2E_PANEL_USER_7 = {
   role: 'admin' as const,
 }
 
+// La de checklist-paso.spec.ts: dos entradas a la vez con la misma cuenta se pisan la sesión, y
+// la primera ya la usa checklist-silvestre.spec.ts.
+export const E2E_PANEL_USER_8 = {
+  email: 'e2e-paso@torrentearcano.test',
+  password: 'e2e-clave-solo-local-8',
+  role: 'admin' as const,
+}
+
 export const seedGuide = {
   slug: 'seis-pies-bajo-tierra',
   title: 'Seis pies bajo tierra',
@@ -362,6 +370,7 @@ export async function seedGuides(payload: Payload): Promise<void> {
     E2E_PANEL_USER_5,
     E2E_PANEL_USER_6,
     E2E_PANEL_USER_7,
+    E2E_PANEL_USER_8,
   ]) {
     const users = await payload.count({
       collection: 'users',

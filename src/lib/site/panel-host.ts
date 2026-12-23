@@ -138,9 +138,6 @@ const SITE_PAYLOAD_ENDPOINTS = [
   POSTER_PROGRESS_URL,
 ]
 
-/** Los detalles de una checklist (src/lib/checklists/details-url.ts). */
-const CHECKLIST_DETAILS = /^\/api\/checklists\/[^/]+\/details$/
-
 /** Los archivos de la biblioteca: con MEDIA_BASE_URL, el proxy responde 301 al dominio de R2. */
 const MEDIA_FILE_PREFIX = '/api/media/file/'
 
@@ -153,7 +150,6 @@ function siteServesApi(path: string): boolean {
   return (
     SITE_API_ROUTES.some((prefix) => underPath(path, prefix)) ||
     SITE_PAYLOAD_ENDPOINTS.includes(path) ||
-    CHECKLIST_DETAILS.test(path) ||
     path.startsWith(MEDIA_FILE_PREFIX)
   )
 }

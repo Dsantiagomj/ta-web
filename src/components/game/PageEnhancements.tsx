@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom'
 import { IconButton } from '@/components/ui/IconButton'
 import { uiStrings } from '@/components/ui/strings'
 
+import { copyButtons } from './copy-buttons'
 import { CloseIcon } from './icons'
 import { gameStrings } from './strings'
 
@@ -96,12 +97,7 @@ export function PageEnhancements() {
       timer = setTimeout(() => setMessage(''), TOAST_MS)
     }
 
-    // Cada chip pasa de texto a botón; el nombre empieza por el texto visible.
-    for (const node of document.querySelectorAll<HTMLElement>('[data-copy]')) {
-      node.setAttribute('role', 'button')
-      node.tabIndex = 0
-      if (node.dataset.copyLabel) node.setAttribute('aria-label', node.dataset.copyLabel)
-    }
+    copyButtons(document)
 
     const copy = async (node: HTMLElement) => {
       const command = node.dataset.copy ?? ''

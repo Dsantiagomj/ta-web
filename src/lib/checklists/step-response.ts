@@ -6,13 +6,16 @@ export const CHECKLIST_FRAGMENT_CACHE_CONTROL =
 
 const NO_STORE = 'private, no-store'
 
-/** `privateRead`: lo leyó un usuario del panel (un borrador), así que no se guarda. */
-export function checklistFragmentResponse(html: string | null, privateRead: boolean): Response {
+/**
+ * `preview`: lo pidió la vista previa. No se guarda, tampoco sin sesión (que lee lo publicado):
+ * con la misma dirección, quien vuelva a entrar al panel vería lo publicado y no el borrador.
+ */
+export function checklistFragmentResponse(html: string | null, preview: boolean): Response {
   return new Response(html ?? '', {
     status: html === null ? 404 : 200,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': html === null || privateRead ? NO_STORE : CHECKLIST_FRAGMENT_CACHE_CONTROL,
+      'Cache-Control': html === null || preview ? NO_STORE : CHECKLIST_FRAGMENT_CACHE_CONTROL,
       'X-Robots-Tag': 'noindex',
     },
   })

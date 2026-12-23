@@ -21,7 +21,7 @@ test('con Premium: la checklist en una ventana, misión a misión, con la guía 
   const { context, page, email } = await signedInBrowser(playwright, browser)
   await grantPremium(email)
   await page.goto(`/${neb.slug}`)
-  const giver = page.locator('#paso-1 .ck-q', {
+  const giver = page.locator('article#paso-1 .ck-q', {
     has: page.locator('.ck-q__t', { hasText: seedGuide.title }),
   })
   // La isla ya pintó la página: el ✓ de la misión ya se puede pulsar.

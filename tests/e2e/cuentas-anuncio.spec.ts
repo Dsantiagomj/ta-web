@@ -77,7 +77,9 @@ test('en una checklist, el aviso de «… hecha» con «Deshacer» queda por enc
   await anchorAd(page)
   await page.locator('.ck-rows [data-pick="1"]').click()
   await page
-    .locator('#paso-1 .ck-q', { has: page.locator('.ck-q__t', { hasText: seedGuide.title }) })
+    .locator('article#paso-1 .ck-q', {
+      has: page.locator('.ck-q__t', { hasText: seedGuide.title }),
+    })
     .locator('[data-q-hit]')
     .click()
   const toast = page.locator('[data-ck-toast]')

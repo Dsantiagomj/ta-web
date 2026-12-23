@@ -2,7 +2,6 @@
 // import(): la ruta /<slug> lleva sus islas a las guías de misión, de logro y de Dofus, que van
 // justas de presupuesto (como souls-ui.ts).
 
-import { checklistDetailsUrl, type ChecklistDetails } from '@/lib/checklists/details-url'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
 import { CHARACTER_KEY, readCharacters } from '@/lib/checklists/progress/character'
 import { fold } from '@/lib/text/fold'
@@ -10,70 +9,17 @@ import { fold } from '@/lib/text/fold'
 import type { GroupUi } from './group-ui'
 import { checklistIslandStrings as s } from './island-strings'
 import type { ProgressUi } from './progress-ui'
+import { createStepLoader, stepAfter } from './step-loader'
 
-// La chincheta de CoordinatesChip (src/components/game/icons.tsx), como texto: la isla pinta
-// los chips de coordenadas que llegan con los detalles.
-const PIN =
-  '<svg viewBox="0 0 16 16" aria-hidden="true" class="size-4"><path fill="currentColor" d="M8 1.2a5 5 0 0 0-5 5c0 3.6 5 8.6 5 8.6s5-5 5-8.6a5 5 0 0 0-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>'
-
-/** El nombre de la subzona bajo el objetivo, con «, » para quien no ve la línea nueva. */
-function areaLabel(subarea: string): HTMLElement {
-  const wrap = document.createElement('span')
-  wrap.className = 'ck-o__area'
-  const separator = document.createElement('span')
-  separator.className = 'sr-only'
-  separator.textContent = ', '
-  const name = document.createElement('span')
-  name.className = 'ck-o__a'
-  name.textContent = subarea
-  wrap.append(separator, name)
-  return wrap
-}
-
-/** Un chip de coordenadas como el de las guías; la isla de las guías lo copia al pulsarlo. */
-function chip(x: number | null, y: number | null): string {
-  if (x == null || y == null) return ''
-  const label = `[${x},${y}]`
-  const command = `/travel ${x},${y}`
-  return `<span class="coord" role="button" tabindex="0" data-copy="${command}" aria-label="${s.copyCoordinates(label, command)}">${PIN}${label}</span>`
-}
-
-/**
- * Pinta lo que traen los detalles: quién da cada misión, dónde, y dónde está cada objetivo (sus
- * coordenadas y el nombre de su subzona, como en el prototipo A).
- */
-export function fillDetails(details: ChecklistDetails) {
-  for (const row of document.querySelectorAll<HTMLElement>('.ck-q[data-q]')) {
-    const quest = details.q[Number(row.dataset.q)]
-    if (!quest) continue
-    const [npc, x, y, objectives] = quest
-    const name = row.querySelector('[data-ck-npc]')
-    if (name && npc) name.textContent = npc
-    const start = row.querySelector('[data-ck-start]')
-    if (start) start.innerHTML = chip(x, y)
-    // Un objetivo en el mismo mapa que el anterior no repite el chip; ni en la misma subzona,
-    // su nombre. Uno sin subzona la olvida: volver a la misma la vuelve a nombrar.
-    let previous = `${x},${y}`
-    let area: string | null = null
-    for (const slot of row.querySelectorAll<HTMLElement>('[data-ck-coord]')) {
-      const text = slot.parentElement?.querySelector('.ck-o__t')
-      text?.querySelector('.ck-o__area')?.remove()
-      const objective = objectives[Number(slot.dataset.ckCoord)]
-      if (!objective) continue
-      const subarea = objective[4]
-      if (text && subarea && subarea !== area) text.append(areaLabel(subarea))
-      area = subarea
-      const here = `${objective[2]},${objective[3]}`
-      slot.innerHTML = here === previous ? '' : chip(objective[2], objective[3])
-      if (objective[2] != null) previous = here
-    }
-  }
-}
+/** Cuánto sigue a la vista el paso de antes mientras llega el nuevo: si es rápido, no hay esqueleto. */
+const HOLD_MS = 150
+/** Cuánto se queda el puntero en un paso antes de pedirlo por si lo abre. */
+const HOVER_MS = 80
 
 /**
  * Arranca la isla sobre el HTML del servidor: las pestañas, el paso abierto al lado de la lista
- * (en el móvil, en una hoja abajo), la búsqueda, el progreso y los detalles. `latest` da los
- * datos más recientes de la checklist. Devuelve con qué pararla.
+ * (en el móvil, en una hoja abajo), que llega del servidor al abrirlo, la búsqueda y el progreso.
+ * `latest` da los datos más recientes de la checklist. Devuelve con qué pararla.
  */
 export function startChecklist(latest: () => ChecklistIslandData): () => void {
   const $ = <T extends Element = HTMLElement>(selector: string, root: ParentNode = document) =>
@@ -90,14 +36,30 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
   const empty = $('[data-ck-empty]')
   if (!pane || !sheet || !list) return () => {}
   const root = pane.closest('.ck')
-  // Los huecos que guardaban el sitio (checklist.css) se llenan o, sin dato, se cierran. La hoja
-  // del móvil es un <dialog> fuera de main.ck y se lleva el paso abierto: también se marca.
-  const detailsArrived = () => {
-    for (const el of [root, sheet]) el?.setAttribute('data-ck-details', '')
-  }
+  // El esqueleto del paso que llega, o el aviso de que no llegó (StepPlaceholder).
+  const placeholder = $('[data-ck-placeholder]', pane)
   const fit = search ? fitPlaceholder(search) : undefined
   let current = 0
   let tab = 'diario'
+  let stopped = false
+  let ready = false
+  let progress: ProgressUi | null = null
+  let group: GroupUi | null = null
+  const loader = createStepLoader({
+    slug: latest().slug,
+    stamp: latest().stamp ?? '',
+    preview: location.pathname.startsWith('/vista-previa/'),
+    stepIds: latest().steps.map(([stepId]) => stepId),
+    pane,
+    onArrive: (step) => {
+      progress?.adopt(step)
+      group?.repaint()
+    },
+  })
+  // Sin la isla llevan a la página de cada paso (/<slug>/paso/N); con ella, lo abren aquí.
+  for (const link of $$<HTMLAnchorElement>('a[data-pick]')) {
+    link.setAttribute('href', `#paso-${link.dataset.pick}`)
+  }
 
   // Las pestañas: los enlaces pasan a ser pestañas y cada parte su panel.
   const tabs = $$<HTMLAnchorElement>('[data-tab]')
@@ -131,36 +93,87 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     history.replaceState(null, '', hash || location.pathname + location.search)
   }
 
-  const article = (n: number) => $(`#paso-${n}`)
-  /** Devuelve a su sitio en el panel el paso que estaba en la hoja. */
+  /** Devuelve a su sitio en el panel lo que estaba en la hoja: un paso o el esqueleto. */
   const restore = () => {
     for (const step of $$('.ck-step', sheet)) {
-      pane.insertBefore(step, $(`[data-step="${Number(step.dataset.step) + 1}"]`, pane))
+      pane.insertBefore(step, stepAfter(pane, Number(step.dataset.step)))
     }
+    if (placeholder && sheet.contains(placeholder)) pane.append(placeholder)
+  }
+  let hold: ReturnType<typeof setTimeout> | undefined
+  /** Enseña `view` (un paso o el esqueleto) en el panel o, en el móvil, en la hoja. */
+  const show = (view: HTMLElement, sheetOk: boolean) => {
+    clearTimeout(hold)
+    for (const other of $$('.ck-step, [data-ck-placeholder]')) {
+      other.toggleAttribute('data-open', other === view)
+    }
+    restore()
+    if (wide.matches) {
+      if (sheet.open) sheet.close()
+    } else if (sheetOk) {
+      sheet.append(view)
+      sheet.setAttribute('aria-label', s.step(current))
+      if (!sheet.open) sheet.showModal()
+    }
+    const scroll = $('.ck-step__scroll', view)
+    if (scroll) scroll.scrollTop = 0
+  }
+  /** El esqueleto del paso N o, con `failed`, el aviso con «Reintentar». */
+  const showPlaceholder = (n: number, sheetOk: boolean, failed = false) => {
+    if (!placeholder) return
+    placeholder.toggleAttribute('data-error', failed)
+    const state = $('[data-ck-placeholder-status]', placeholder)
+    const alert = $('[data-ck-placeholder-alert]', placeholder)
+    if (state) state.textContent = failed ? '' : s.stepLoading(n)
+    if (alert) alert.textContent = failed ? s.stepFailed(n) : ''
+    show(placeholder, sheetOk)
+  }
+  /** Pide el paso N y lo enseña al llegar, si sigue siendo el elegido. */
+  const openLater = (n: number, sheetOk: boolean) => {
+    // Con otro paso a la vista se espera un momento; al arrancar, el CSS ya enseñaba el esqueleto
+    // (:target), y al reintentar se ve el aviso.
+    const reading = !placeholder?.hasAttribute('data-open') && (wide.matches || sheet.open)
+    if (ready && reading) {
+      hold = setTimeout(() => showPlaceholder(n, sheetOk), HOLD_MS)
+    } else showPlaceholder(n, sheetOk)
+    pane.setAttribute('aria-busy', 'true')
+    loader.load(n).then(
+      (step) => {
+        if (stopped || current !== n) return
+        pane.removeAttribute('aria-busy')
+        // En el móvil, una hoja que se cerró mientras cargaba se queda cerrada.
+        show(step, sheet.open)
+        prefetch(n + 1)
+      },
+      (error: unknown) => {
+        if (stopped) return
+        console.error(error)
+        if (current !== n) return
+        pane.removeAttribute('aria-busy')
+        showPlaceholder(n, sheet.open, true)
+      },
+    )
+  }
+  /** Pide un paso por si se abre; si falla, se volverá a pedir al abrirlo. */
+  const prefetch = (n: number) => {
+    if (n >= 1 && n <= latest().steps.length) loader.load(n).catch(() => {})
   }
   const pick = (
     n: number,
     { reveal = false, sheetOk = true, keepTab = false, hash = true } = {},
   ) => {
-    const step = article(n)
-    if (!step) return
+    if (!$(`.ck-row[data-n="${n}"]`)) return
     if (tab !== 'diario' && !keepTab) selectTab('diario')
     current = n
     for (const row of $$('.ck-row')) {
       row.setAttribute('aria-current', String(Number(row.dataset.n) === n))
     }
-    for (const other of $$('.ck-step')) other.toggleAttribute('data-open', other === step)
-    if (wide.matches) {
-      if (sheet.open) sheet.close()
-      restore()
-    } else if (sheetOk) {
-      restore()
-      sheet.append(step)
-      sheet.setAttribute('aria-label', s.step(n))
-      if (!sheet.open) sheet.showModal()
-    }
-    const scroll = $('.ck-step__scroll', step)
-    if (scroll) scroll.scrollTop = 0
+    clearTimeout(hold)
+    const step = loader.get(n)
+    if (step) {
+      pane.removeAttribute('aria-busy')
+      show(step, sheetOk)
+    } else openLater(n, sheetOk)
     if (hash) history.replaceState(null, '', `#paso-${n}`)
     const row = $(`.ck-row[data-n="${n}"]`)
     if (reveal && row && wide.matches) {
@@ -170,8 +183,6 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
   }
 
   let timer: ReturnType<typeof setTimeout> | undefined
-  let progress: ProgressUi | null = null
-  let group: GroupUi | null = null
   const filter = () => {
     const query = search?.value.trim() ?? ''
     const words = fold(query).split(/\s+/).filter(Boolean)
@@ -203,6 +214,10 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     if (!target) return
     if (target.closest('[data-ck-close]')) {
       sheet.close()
+      return
+    }
+    if (target.closest('[data-ck-retry]')) {
+      openLater(current, sheet.open)
       return
     }
     // Un clic en el propio <dialog> puede caer en su fondo o en un hueco de la hoja: solo
@@ -254,6 +269,17 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     }
   }
 
+  // Con el puntero parado en un paso, o al pulsarlo, se pide ya: al soltar suele estar aquí.
+  let hover: ReturnType<typeof setTimeout> | undefined
+  const onPointer = (event: PointerEvent) => {
+    clearTimeout(hover)
+    const target = event.target instanceof Element ? event.target : null
+    const n = Number(target?.closest<HTMLElement>('a[data-pick]')?.dataset.pick)
+    if (!n) return
+    if (event.type === 'pointerdown') prefetch(n)
+    else if (event.pointerType === 'mouse') hover = setTimeout(() => prefetch(n), HOVER_MS)
+  }
+
   // Al cerrar la hoja, el foco vuelve al paso de la lista.
   const onClose = () => $<HTMLAnchorElement>(`.ck-row[data-n="${current}"] a`)?.focus()
   // La ventana pasa de móvil a escritorio o al revés con un paso abierto.
@@ -263,7 +289,7 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
   // Diario tiene siempre un paso abierto, el primero si no dice otro.
   const fromHash = Number(/^#paso-(\d+)$/.exec(location.hash)?.[1])
   const hashTab = /^#ck-p-([a-z]+)$/.exec(location.hash)?.[1]
-  if (fromHash && article(fromHash)) pick(fromHash, { reveal: true })
+  if ($(`.ck-row[data-n="${fromHash}"]`)) pick(fromHash, { reveal: true })
   else {
     if (wide.matches) pick(1, { keepTab: true, hash: false })
     if (hashTab && tabs.some((link) => link.dataset.tab === hashTab)) selectTab(hashTab)
@@ -271,10 +297,10 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
   // Hasta aquí el CSS enseñaba lo que pide la dirección (:target, checklist.css); desde ahora
   // manda la isla, que ya abrió eso mismo: nada cambia en la pantalla.
   root?.setAttribute('data-ck-ready', '')
+  ready = true
 
   // El progreso guardado en el navegador: las casillas, la franja y los filtros. Se carga
   // aparte: la isla va también en las demás páginas de /<slug>, que no lo necesitan.
-  let stopped = false
   import('./progress-ui')
     .then(({ startProgress }) => {
       if (stopped) return
@@ -300,6 +326,7 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     try {
       return readCharacters(window.localStorage) !== null
     } catch {
+      // Sin localStorage no hay cuenta que apunte personajes.
       return false
     }
   }
@@ -335,28 +362,10 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
   window.addEventListener('storage', onStorage)
   syncGroup()
 
-  // Los detalles, una vez por página, después de pintarla.
-  const controller = new AbortController()
-  fetch(checklistDetailsUrl(latest().slug, location.pathname.startsWith('/vista-previa/')), {
-    signal: controller.signal,
-  })
-    .then((response) => {
-      if (!response.ok) throw new Error(String(response.status))
-      return response.json() as Promise<ChecklistDetails>
-    })
-    .then((details) => {
-      fillDetails(details)
-      detailsArrived()
-    })
-    .catch((error: unknown) => {
-      if (controller.signal.aborted) return
-      detailsArrived()
-      if (status) status.textContent = s.loadFailed
-      console.error(error)
-    })
-
   document.addEventListener('click', onClick)
   document.addEventListener('keydown', onKeyDown)
+  document.addEventListener('pointerover', onPointer)
+  document.addEventListener('pointerdown', onPointer)
   search?.addEventListener('input', onInput)
   // Lo escrito antes de que llegara la isla (o lo que el navegador restaura al volver atrás)
   // no disparó ningún input que oír: se filtra ya.
@@ -368,10 +377,15 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     progress?.destroy()
     group?.destroy()
     window.removeEventListener('storage', onStorage)
-    controller.abort()
     clearTimeout(timer)
+    clearTimeout(hold)
+    clearTimeout(hover)
+    restore()
+    loader.destroy()
     document.removeEventListener('click', onClick)
     document.removeEventListener('keydown', onKeyDown)
+    document.removeEventListener('pointerover', onPointer)
+    document.removeEventListener('pointerdown', onPointer)
     search?.removeEventListener('input', onInput)
     sheet.removeEventListener('close', onClose)
     wide.removeEventListener('change', onWide)

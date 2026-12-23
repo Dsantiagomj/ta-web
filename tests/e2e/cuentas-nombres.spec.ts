@@ -210,10 +210,10 @@ test('una checklist en grupo con nombres largos no se sale ni tapa el paso (UX-0
 
     // El detalle del paso, con «En el grupo» y sus nombres.
     await page.locator('.ck-rows [data-pick="1"]').click()
-    await expect(page.locator('#paso-1 .gr-dh')).toBeVisible()
-    await expectCleanLayout(page, '#paso-1')
-    const title = await page.locator('#paso-1 .ck-dh__title').boundingBox()
-    const detail = await page.locator('#paso-1').boundingBox()
+    await expect(page.locator('article#paso-1 .gr-dh')).toBeVisible()
+    await expectCleanLayout(page, 'article#paso-1')
+    const title = await page.locator('article#paso-1 .ck-dh__title').boundingBox()
+    const detail = await page.locator('article#paso-1').boundingBox()
     expect(title!.x + title!.width).toBeLessThanOrEqual(detail!.x + detail!.width + 1)
   }
   await owner.context.close()

@@ -331,6 +331,8 @@ export const checklistPageStrings = {
   searchLabel: 'Buscar un paso por número o texto',
   stepsLabel: 'Pasos',
   stepPrefix: (n: number) => `Paso ${n}: `,
+  retry: 'Reintentar',
+  stepLate: 'El paso no terminó de cargar. Recarga la página para intentarlo otra vez.',
   guideText: 'Texto de la guía',
   /** Lo que dice el lector de pantalla del icono delante de una misión o un logro citados. */
   mentionKind: { quest: 'Misión', achievement: 'Logro' },
