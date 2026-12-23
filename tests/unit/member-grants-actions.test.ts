@@ -157,4 +157,10 @@ describe('a dónde vuelve', () => {
     )
     expect(to).toBe('/admin/miembros?q=ana&ver=premium&orden=vence&pag=3&cuenta=m1&notice=blocked')
   })
+
+  it('sin el carácter nulo, que Postgres no admite en un texto', async () => {
+    const to = await run(blockAccountAction, form({ memberId: 'm1\0', q: 'a\0na' }))
+    expect(state.blockMember).toHaveBeenCalledWith('db', state.user, { memberId: 'm1' })
+    expect(to).toBe('/admin/miembros?q=ana&notice=blocked')
+  })
 })
