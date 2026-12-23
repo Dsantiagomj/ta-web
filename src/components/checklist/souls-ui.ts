@@ -50,6 +50,7 @@ import {
   createToast,
   paintProgressState,
   progressDialog,
+  progressStorage,
   safeStorage,
 } from './progress-shared'
 import { startCharacterUi } from './character-ui'
@@ -107,8 +108,8 @@ function readView(by: SoulsBy): View | null {
 
 /** Empieza el progreso de la página; devuelve con qué pararlo. */
 export function startSouls(data: SoulsIslandData): () => void {
-  const stored = openProgress(safeStorage)
-  let progress: Progress = readProgress(safeStorage)
+  const stored = openProgress(progressStorage)
+  let progress: Progress = readProgress(progressStorage)
   /** El progreso que hay pintado. */
   let painted = progress
   const win = document.querySelector<HTMLElement>('.sl-win')
@@ -730,7 +731,7 @@ export function startSouls(data: SoulsIslandData): () => void {
       legacyHeld((key) => safeStorage.getItem(key))
     )
       return
-    const next = migrateSouls(readProgress(safeStorage), {
+    const next = migrateSouls(readProgress(progressStorage), {
       keys,
       read: (key) => safeStorage.getItem(key),
       now: Date.now(),

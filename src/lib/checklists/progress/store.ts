@@ -274,18 +274,15 @@ export function onProgressWrite(listener: ProgressWriteListener): () => void {
   return () => void writeListeners.delete(listener)
 }
 
-/** Guarda el progreso; false si el navegador no deja. */
+/**
+ * Guarda el progreso; false si el navegador no deja. Si no deja leer lo que ya hay, tampoco se
+ * escribe: quien guarda pudo partir de una lectura vacía, y encima borraría lo guardado.
+ */
 export function writeProgress(storage: ProgressStorage, progress: Progress): boolean {
   const after = JSON.stringify(progress)
-  let before: string | null = null
-  if (writeListeners.size > 0) {
-    try {
-      before = storage.getItem(PROGRESS_KEY)
-    } catch {
-      // Sin lectura no hay con qué comparar: quien escucha toma todo lo guardado.
-    }
-  }
+  let before: string | null
   try {
+    before = storage.getItem(PROGRESS_KEY)
     storage.setItem(PROGRESS_KEY, after)
   } catch {
     return false

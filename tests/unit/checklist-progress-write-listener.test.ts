@@ -67,10 +67,17 @@ describe('onProgressWrite', () => {
     error.mockRestore()
   })
 
-  it('sin nadie escuchando no lee lo anterior', () => {
+  it('si no se puede leer lo que hay, no escribe encima ni avisa', () => {
     const storage = memory()
-    const getItem = vi.spyOn(storage, 'getItem')
-    writeProgress(storage, emptyProgress())
-    expect(getItem).not.toHaveBeenCalled()
+    const setItem = vi.spyOn(storage, 'setItem')
+    vi.spyOn(storage, 'getItem').mockImplementation(() => {
+      throw new DOMException('no', 'SecurityError')
+    })
+    const listener = vi.fn()
+    const stop = onProgressWrite(listener)
+    expect(writeProgress(storage, emptyProgress())).toBe(false)
+    stop()
+    expect(setItem).not.toHaveBeenCalled()
+    expect(listener).not.toHaveBeenCalled()
   })
 })
