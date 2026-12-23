@@ -101,7 +101,7 @@ After the change, `pnpm audit` reports 2 advisories (1 moderate, 1 low) and `pnp
 
 ### Dependabot alerts closed on 2026-12-22
 
-Each fix raises the package that brings the affected one; none needed an override.
+`@lhci/cli` went up a version to bring the fixed `basic-ftp`; the fixed `semver` was already inside the declared ranges. Neither needed an override.
 
 | Package | Before | After | How |
 |---|---|---|---|
