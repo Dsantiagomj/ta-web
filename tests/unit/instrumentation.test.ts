@@ -4,6 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 // el error llega a Sentry antes.
 const captureException = vi.fn()
 const flush = vi.fn(() => Promise.resolve(true))
+const scheduleCdnPurge = vi.fn()
+
+vi.mock('@/lib/site/cdn-purge', () => ({ scheduleCdnPurge: () => scheduleCdnPurge() }))
 
 vi.mock('@sentry/nextjs', () => ({
   init: vi.fn(),
@@ -17,6 +20,7 @@ afterEach(() => {
   vi.unstubAllEnvs()
   captureException.mockReset()
   flush.mockClear()
+  scheduleCdnPurge.mockClear()
 })
 
 const production = () => {
@@ -45,6 +49,7 @@ describe('register', () => {
       expect.objectContaining({ message: expect.stringMatching(/PANEL_URL/) }),
     )
     expect(flush).toHaveBeenCalled()
+    expect(scheduleCdnPurge).not.toHaveBeenCalled()
   })
 
   it('con el panel en su host, arranca', async () => {
@@ -55,5 +60,22 @@ describe('register', () => {
 
     await expect(register()).resolves.toBeUndefined()
     expect(captureException).not.toHaveBeenCalled()
+  })
+
+  it('al arrancar vacía la CDN: un vaciado pendiente del proceso anterior no se pierde', async () => {
+    production()
+    const { register } = await import('@/instrumentation')
+
+    await register()
+    expect(scheduleCdnPurge).toHaveBeenCalledTimes(1)
+  })
+
+  it('fuera del runtime de Node no hace nada', async () => {
+    production()
+    vi.stubEnv('NEXT_RUNTIME', 'edge')
+    const { register } = await import('@/instrumentation')
+
+    await register()
+    expect(scheduleCdnPurge).not.toHaveBeenCalled()
   })
 })
