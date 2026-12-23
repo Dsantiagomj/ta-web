@@ -15,7 +15,7 @@ import { PROGRESS_KEY, readProgress, writeProgress } from '@/lib/checklists/prog
 import { fromEntries } from './entries'
 import { clearQueue, readQueue, readState, writeState, type SyncStorage } from './queue'
 import { activeSync, relaunchSync } from './start'
-import { captureUnsent, createPageSync, localCapturedAt } from './sync'
+import { createPageSync, localCapturedAt, progressText, sendAll } from './sync'
 import { pullEntries, type FetchLike } from './transport'
 
 export type SwitchOutcome =
@@ -37,20 +37,6 @@ export interface SwitchDeps {
   win?: Pick<Window, 'dispatchEvent'>
 }
 
-/** Intentos de vaciar la cola: si mientras se envía se marca algo más, se envía también. */
-const FLUSH_ROUNDS = 3
-
-/** Envía lo pendiente a nombre del personaje atado. `true` si la cola quedó vacía. */
-async function sendPending(storage: SyncStorage): Promise<boolean> {
-  captureUnsent(storage)
-  const sender = createPageSync(storage)
-  for (let round = 0; round < FLUSH_ROUNDS && readQueue(storage).length > 0; round += 1) {
-    const result = await sender.flush({ wait: true })
-    if (result !== 'ok') break
-  }
-  return readQueue(storage).length === 0
-}
-
 export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promise<SwitchOutcome> {
   let storage: SyncStorage
   try {
@@ -62,7 +48,8 @@ export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promis
   const win = deps.win ?? window
 
   const state = readState(storage)
-  if (state.pending || !activeSync()) return 'busy'
+  const running = activeSync()
+  if (state.pending || !running) return 'busy'
   const characters = readCharacters(storage)
   if (!characters?.list.some((c) => c.id === id)) return 'failed'
   if ((state.profile ?? characters.active) === id) return 'same'
@@ -70,15 +57,20 @@ export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promis
   if (state.leftOut) return 'leftOut'
 
   // Desde aquí lo que se marque en esta pestaña ya no entra en la cola por su cuenta:
-  // `sendPending` recoge lo marcado y lo envía al personaje que se deja.
+  // `sendAll` recoge lo marcado y lo envía al personaje que se deja.
   relaunchSync()
-  if (!(await sendPending(storage))) {
+  const sent = await sendAll(storage, createPageSync(storage), running.unsaved)
+  if (!sent.all) {
     relaunchSync(storage)
     return 'unsaved'
   }
   const pulled = await pullEntries(fetcher, undefined, id)
   // Algo marcado (o encolado por otra pestaña) mientras se traía: aún no ha salido.
-  if (pulled.status !== 'ok' || readQueue(storage).length > 0 || unsent(storage)) {
+  if (
+    pulled.status !== 'ok' ||
+    readQueue(storage).length > 0 ||
+    progressText(storage) !== sent.text
+  ) {
     relaunchSync(storage)
     return pulled.status === 'ok' ? 'unsaved' : 'failed'
   }
@@ -93,12 +85,18 @@ export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promis
   const capturedAt = localCapturedAt(storage)
   // El personaje al que se importó sigue apuntado: al volver a él, lo antiguo vuelve a poder pasar.
   const { importTarget } = readState(storage)
-  writeState(storage, {
+  const bound = writeState(storage, {
     v: 1,
     profile: id,
     ...(capturedAt && { capturedAt }),
     ...(importTarget && { importTarget }),
   })
+  // Lo mismo al revés: lo del nuevo se quedaría a nombre del que estaba. Vuelve lo de antes.
+  if (!bound) {
+    writeProgress(storage, local)
+    relaunchSync(storage)
+    return 'failed'
+  }
   clearQueue(storage)
   // Antes de avisar a las islas: la lista que repintan ya los lleva arriba.
   noteRecent(storage, id, characters.active)
@@ -108,10 +106,4 @@ export async function switchCharacter(id: string, deps: SwitchDeps = {}): Promis
   win.dispatchEvent(new StorageEvent('storage', { key: PROGRESS_KEY }))
   relaunchSync(storage)
   return 'ok'
-}
-
-/** Si el navegador tiene marcas posteriores a lo ya apuntado (hechas mientras se cambiaba). */
-function unsent(storage: SyncStorage): boolean {
-  const since = readState(storage).capturedAt ?? 0
-  return (localCapturedAt(storage) ?? 0) > since
 }

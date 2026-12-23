@@ -1,0 +1,269 @@
+// @vitest-environment happy-dom
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import {
+  emptyProgress,
+  PROGRESS_KEY,
+  readProgress,
+  writeProgress,
+} from '@/lib/checklists/progress/store'
+import type { SyncEntry } from '@/lib/progress-sync/entries'
+import { GUEST_KEY, restoreGuest } from '@/lib/progress-sync/guest'
+import { QUEUE_KEY, readQueue, readState, STATE_KEY } from '@/lib/progress-sync/queue'
+import { beforeSignOut } from '@/lib/progress-sync/signout'
+import { captureUnsent, createSync, type Sync } from '@/lib/progress-sync/sync'
+import type { FetchLike } from '@/lib/progress-sync/transport'
+
+vi.mock('@/lib/offline/start', () => ({ forgetThisDevice: vi.fn(async () => {}) }))
+vi.mock('@/lib/site/me', () => ({ getMe: async () => null }))
+
+// Con el navegador lleno, la cola de lo que falta por enviar puede no caber. Lo que no cupo se
+// envía desde la pestaña, y solo cuenta como apuntado si la cola se guardó: si no, cerrar sesión
+// vería la cola vacía y borraría un progreso que el servidor nunca recibió.
+
+/** localStorage, con las claves de `full` sin sitio para nada más. */
+const limited = (full: Set<string>) => ({
+  getItem: (key: string) => localStorage.getItem(key),
+  setItem: (key: string, value: string) => {
+    if (full.has(key)) throw new DOMException('lleno', 'QuotaExceededError')
+    localStorage.setItem(key, value)
+  },
+  removeItem: (key: string) => localStorage.removeItem(key),
+})
+type Limited = ReturnType<typeof limited>
+
+/** La cuenta: guarda lo que le llega, o no contesta si está `down`. */
+function server(initial: SyncEntry[] = []) {
+  const stored = new Map(initial.map((entry) => [entry.key, entry]))
+  const net = { down: false }
+  const fetch: FetchLike = async (url, init) => {
+    if (net.down) throw new TypeError('Failed to fetch')
+    if (url.endsWith('/imports')) return Response.json({ id: 'imp-1', profile: 'p' })
+    if (init?.method !== 'POST') return Response.json({ now: 1000, entries: [...stored.values()] })
+    const { entries } = JSON.parse(String(init.body)) as { entries: SyncEntry[] }
+    for (const entry of entries) stored.set(entry.key, entry)
+    return Response.json({ now: 1000 })
+  }
+  return { net, fetch, keys: () => [...stored.keys()].sort() }
+}
+const done = (id: string, at: number, base = emptyProgress()) => ({
+  ...base,
+  quests: { ...base.quests, [id]: { o: 'done' as const, at } },
+})
+const mark = (storage: Limited, id: string, at: number) =>
+  writeProgress(storage, done(id, at, readProgress(storage)))
+const marked = () => Object.keys(readProgress(localStorage).quests).sort()
+const queued = () =>
+  readQueue(localStorage)
+    .map((entry) => entry.key)
+    .sort()
+const settle = () => new Promise((resolve) => setTimeout(resolve, 5))
+const state = (more = {}) =>
+  localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, profile: 'p', ...more }))
+
+beforeEach(() => {
+  localStorage.clear()
+  state()
+})
+
+describe('con el navegador lleno', () => {
+  const start = async (full: Set<string>, account = server()) => {
+    const storage = limited(full)
+    const sync = createSync({ storage, fetch: account.fetch, locks: null })
+    sync.start()
+    await settle()
+    return { storage, sync, account }
+  }
+
+  it('lo que no cabe en la cola no cuenta como apuntado y entra cuando hay sitio', () => {
+    const full = new Set([QUEUE_KEY])
+    const storage = limited(full)
+    mark(storage, '1203', 100)
+    expect(captureUnsent(storage).map((entry) => entry.key)).toEqual(['1203'])
+    expect(readState(storage).capturedAt).toBeUndefined()
+    full.clear()
+    expect(captureUnsent(storage)).toEqual([])
+    expect(queued()).toEqual(['1203'])
+    expect(readState(storage).capturedAt).toBe(100)
+  })
+
+  it('lo que no cupo se envía igual con el siguiente envío', async () => {
+    const { storage, sync, account } = await start(new Set([QUEUE_KEY]))
+    mark(storage, '1203', 100)
+    expect(queued()).toEqual([])
+    expect(await sync.flush()).toBe('ok')
+    expect(account.keys()).toEqual(['1203'])
+    expect(sync.unsaved).toEqual([])
+    sync.stop()
+  })
+
+  it('sin red se queda pendiente, y entra en la cola con la siguiente marca que sí cabe', async () => {
+    const full = new Set([QUEUE_KEY])
+    const { storage, sync, account } = await start(full)
+    account.net.down = true
+    mark(storage, '1203', 100)
+    expect(await sync.flush()).toBe('retry')
+    full.clear()
+    mark(storage, '1204', 200)
+    expect(queued()).toEqual(['1203', '1204'])
+    sync.stop()
+  })
+
+  it('al volver a caber, entra también lo de una copia restaurada, con su hora antigua', async () => {
+    state({ capturedAt: 1000 })
+    const full = new Set([QUEUE_KEY])
+    const { storage, sync } = await start(full)
+    mark(storage, '1', 2000)
+    full.clear()
+    mark(storage, '2', 500)
+    expect(queued()).toEqual(['1', '2'])
+    sync.stop()
+  })
+
+  it('una marca nueva no vuelve a la antigua que se quedó sin sitio', async () => {
+    const full = new Set([QUEUE_KEY])
+    const { storage, sync } = await start(full)
+    mark(storage, '1', 100)
+    // Otra pestaña, ya con sitio, apuntó algo más reciente de la misma misión.
+    localStorage.setItem(
+      QUEUE_KEY,
+      JSON.stringify({ v: 1, e: [{ kind: 'quest', key: '1', at: 300, removed: true }] }),
+    )
+    full.clear()
+    mark(storage, '2', 400)
+    expect(readQueue(storage).map(({ key, at }) => [key, at])).toEqual([
+      ['1', 300],
+      ['2', 400],
+    ])
+    sync.stop()
+  })
+
+  it('lo de una cuenta no pasa a la siguiente que entra en este navegador', async () => {
+    const full = new Set([QUEUE_KEY])
+    const { storage, sync, account } = await start(full)
+    account.net.down = true
+    mark(storage, '1', 100)
+    full.clear()
+    // Otra pestaña cerró la sesión: vuelve lo que se apartó al entrar.
+    for (const key of [PROGRESS_KEY, QUEUE_KEY, STATE_KEY]) localStorage.removeItem(key)
+    localStorage.setItem(GUEST_KEY, JSON.stringify(done('99', 50)))
+    restoreGuest(localStorage)
+    mark(storage, '3', 300)
+    expect(queued()).toEqual(['3'])
+    sync.stop()
+  })
+
+  describe('cerrar sesión', () => {
+    const leave = (storage: Limited, sync: Sync, fetch: FetchLike, more = {}) =>
+      beforeSignOut({ storage, sync, fetch, ...more })
+
+    it('envía lo que no cupo y solo entonces lo borra', async () => {
+      const { storage, sync, account } = await start(new Set([QUEUE_KEY]))
+      mark(storage, '1203', 100)
+      expect(await leave(storage, sync, account.fetch)).toBe(true)
+      expect(account.keys()).toEqual(['1203'])
+      expect(localStorage.getItem(PROGRESS_KEY)).toBeNull()
+    })
+
+    it('si no se pudo enviar, no deja salir ni borra nada', async () => {
+      const { storage, sync, account } = await start(new Set([QUEUE_KEY]))
+      mark(storage, '1203', 100)
+      account.net.down = true
+      expect(await leave(storage, sync, account.fetch)).toBe(false)
+      expect(marked()).toEqual(['1203'])
+      sync.stop()
+    })
+
+    it('con la sesión caducada sale sin borrar lo que la cuenta no tiene', async () => {
+      const storage = limited(new Set([QUEUE_KEY]))
+      mark(storage, '1203', 100)
+      const fetch = async () => new Response(null, { status: 401 })
+      const sync = createSync({ storage, fetch, locks: null })
+      expect(await leave(storage, sync, fetch)).toBe(true)
+      expect(marked()).toEqual(['1203'])
+    })
+
+    it('si el navegador no deja leer el progreso, sale sin borrarlo', async () => {
+      const storage = limited(new Set())
+      mark(storage, '1203', 100)
+      const blind = {
+        ...storage,
+        getItem: (key: string) => {
+          if (key === PROGRESS_KEY) throw new DOMException('no', 'SecurityError')
+          return storage.getItem(key)
+        },
+      }
+      const { fetch } = server()
+      const sync = createSync({ storage: blind, fetch, locks: null })
+      expect(await leave(blind, sync, fetch)).toBe(true)
+      expect(marked()).toEqual(['1203'])
+    })
+
+    it('una marca hecha mientras se envía también sale antes de borrar', async () => {
+      const full = new Set<string>()
+      const { storage, sync, account } = await start(full)
+      mark(storage, '1203', 100)
+      let late = true
+      const flush = sync.flush.bind(sync)
+      vi.spyOn(sync, 'flush').mockImplementation(async (options) => {
+        const result = await flush(options)
+        if (late) {
+          late = false
+          full.add(QUEUE_KEY)
+          mark(storage, '1204', 200)
+        }
+        return result
+      })
+      expect(await leave(storage, sync, account.fetch)).toBe(true)
+      expect(account.keys()).toEqual(['1203', '1204'])
+      expect(localStorage.getItem(PROGRESS_KEY)).toBeNull()
+    })
+
+    it('lo que vino de la cuenta y no cabe en la cola no impide salir', async () => {
+      const account = server(
+        Array.from({ length: 200 }, (_, i) => ({
+          kind: 'quest',
+          key: String(i + 1),
+          at: 100 + i,
+          value: { o: 'done' },
+        })),
+      )
+      const full = new Set<string>()
+      const { storage, sync } = await start(full, account)
+      expect(marked()).toHaveLength(200)
+      full.add(QUEUE_KEY).add(STATE_KEY)
+      expect(await leave(storage, sync, account.fetch)).toBe(true)
+      expect(localStorage.getItem(PROGRESS_KEY)).toBeNull()
+    })
+
+    it('desde otra pestaña, la que no tuvo sitio ya envió lo suyo al cerrarse', async () => {
+      const full = new Set<string>()
+      const { storage, sync, account } = await start(full)
+      const other = await start(new Set(), account)
+      full.add(QUEUE_KEY)
+      mark(storage, '1', 100)
+      window.dispatchEvent(new Event('pagehide'))
+      await settle()
+      sync.stop()
+      mark(other.storage, '2', 200)
+      expect(await leave(other.storage, other.sync, account.fetch)).toBe(true)
+      expect(account.keys()).toEqual(['1', '2'])
+    })
+
+    it('«Importarlo y salir» sube lo que no cupo en la cola antes de borrarlo', async () => {
+      const storage = limited(new Set([QUEUE_KEY]))
+      mark(storage, '1203', 100)
+      // Lo que se dejó fuera al importar cuenta como ya visto: solo sale por esta respuesta.
+      state({ leftOut: true, capturedAt: 100 })
+      const account = server()
+      const sync = createSync({ storage, fetch: account.fetch, locks: null })
+      const ask = async () => 'import' as const
+      account.net.down = true
+      expect(await leave(storage, sync, account.fetch, { ask })).toBe(false)
+      expect(marked()).toEqual(['1203'])
+      account.net.down = false
+      expect(await leave(storage, sync, account.fetch, { ask })).toBe(true)
+      expect(account.keys()).toEqual(['1203'])
+    })
+  })
+})
