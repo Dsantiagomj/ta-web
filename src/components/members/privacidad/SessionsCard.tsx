@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react'
 
 import { authPost } from '@/lib/members/client/auth-api'
 
-import { askSignOut } from '@/components/progress-sync/askSignOut'
+import { prepareSignOut } from '@/components/progress-sync/prepareSignOut'
 import { PremiumLock, type MemberPlan } from '@/components/members/premium/PremiumLock'
 import { DesktopIcon, LineIcon, PhoneIcon } from '@/components/members/row-icons'
 
@@ -47,12 +47,8 @@ export function SessionsCard({
 
   async function signOutAll() {
     setPhase('pending')
-    // Igual que «Cerrar sesión» de la cabecera (PROG-7): primero se envía el progreso y se borra
-    // el del navegador; si no se pudo enviar, no se sale.
-    const ready = await import('@/lib/progress-sync/signout').then(
-      (m) => m.beforeSignOut({ ask: () => askSignOut(setQuestion) }),
-      () => true,
-    )
+    // Igual que «Cerrar sesión» de la cabecera: si no se pudo enviar el progreso, no se sale.
+    const ready = await prepareSignOut(setQuestion)
     if (ready === 'cancelled') return setPhase('idle')
     if (!ready) return setPhase('not-sent')
     const result = await authPost('/revoke-sessions', {})

@@ -18,6 +18,8 @@ import { createSync, type FlushResult, type Sync } from '@/lib/progress-sync/syn
 
 const forgetThisDevice = vi.hoisted(() => vi.fn(async () => {}))
 vi.mock('@/lib/offline/start', () => ({ forgetThisDevice }))
+const getMe = vi.hoisted(() => vi.fn(async (): Promise<unknown> => null))
+vi.mock('@/lib/site/me', () => ({ getMe }))
 
 // PROG-7. Cerrar sesión: primero se envía, después se borra el progreso del navegador y solo
 // entonces se sale. Un envío que falla no borra nada.
@@ -361,10 +363,10 @@ describe('lo apartado al entrar', () => {
     expect(storage.getItem(PROGRESS_KEY)).toBe('{"v":1}')
   })
 
-  it('al borrar la cuenta también vuelve al navegador: nunca fue de la cuenta', () => {
+  it('al borrar la cuenta también vuelve al navegador: nunca fue de la cuenta', async () => {
     const storage = seeded()
     storage.setItem(GUEST_KEY, guest)
-    clearLocalProgress({ storage, sync: fakeSync(['ok'], []) })
+    await clearLocalProgress({ storage, sync: fakeSync(['ok'], []) })
     expect(storage.getItem(PROGRESS_KEY)).toBe(guest)
     expect(storage.getItem(GUEST_KEY)).toBeNull()
   })
@@ -372,19 +374,19 @@ describe('lo apartado al entrar', () => {
 
 // AUTH-11. Borrar la cuenta: el progreso del navegador se borra sin enviarlo.
 describe('clearLocalProgress', () => {
-  it('borra el progreso, la cola, el estado y el préstamo, sin enviar nada, y deja lo demás', () => {
+  it('borra el progreso, la cola, el estado y el préstamo, sin enviar nada, y deja lo demás', async () => {
     const storage = seeded()
     const events: string[] = []
     const sync = fakeSync(['ok'], events)
-    clearLocalProgress({ storage, sync })
+    await clearLocalProgress({ storage, sync })
     expect(sync.flush).not.toHaveBeenCalled()
     expect(events).toEqual(['stop'])
     expect(left(storage)).toEqual(['ta-web:tema'])
   })
 
-  it('sin almacenamiento ni sincronización activa no falla', () => {
+  it('sin almacenamiento ni sincronización activa no falla', async () => {
     seeded()
-    expect(() => clearLocalProgress()).not.toThrow()
+    await expect(clearLocalProgress()).resolves.toBeUndefined()
     expect(left(window.localStorage)).toEqual(['ta-web:tema'])
   })
 })
@@ -459,10 +461,21 @@ describe('los rastros de la cuenta', () => {
     expect(forgetThisDevice).toHaveBeenCalledTimes(1)
   })
 
-  it('al borrar una cuenta sin personajes se va lo que el planificador guardó sin uno', async () => {
+  // «Cerrar sesión en todos» que falla ya borró `ta-web:character`, y el miembro sigue dentro: si
+  // después elimina la cuenta, sus personajes los dice la sesión de la página.
+  it('sin la lista en el navegador, los personajes los dice la sesión', async () => {
+    storage.removeItem(CHARACTER_KEY)
+    storage.setItem('ta-web:planner:q', '{}')
+    storage.setItem('ta-web:planner:otro', '{}')
+    getMe.mockResolvedValueOnce({ signedIn: true, profiles: [{ id: 'p' }, { id: 'q' }] })
+    await clearLocalProgress({ storage })
+    expect(left(storage)).toEqual([...Object.keys(device), 'ta-web:planner:otro'].sort())
+  })
+
+  it('lo que el planificador guardó sin personaje no es de ninguna cuenta: se queda', async () => {
     storage.removeItem(CHARACTER_KEY)
     storage.setItem('ta-web:planner', '{"picks":["ocre"]}')
     await clearLocalProgress({ storage })
-    expect(left(storage)).toEqual([...Object.keys(device), PLANNER].sort())
+    expect(left(storage)).toEqual([...Object.keys(device), 'ta-web:planner'].sort())
   })
 })

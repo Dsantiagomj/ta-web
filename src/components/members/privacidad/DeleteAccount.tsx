@@ -3,6 +3,7 @@
 import { useId, useState, type FormEvent } from 'react'
 
 import { entrarHref } from '@/lib/members/client/next-path'
+import { forgetAccountTraces } from '@/lib/progress-sync/account-traces'
 
 import { CodeField, useAccountCode } from './AccountCode'
 import { Dialog } from './Dialog'
@@ -66,7 +67,7 @@ export function DeleteAccount({ email }: { email: string }) {
       // Sin enviar nada antes: la cuenta ya no existe y su progreso no debe quedar a la vista.
       await import('@/lib/progress-sync/signout').then(
         (m) => m.clearLocalProgress(),
-        () => undefined,
+        () => forgetAccountTraces(),
       )
       window.location.replace('/')
       return

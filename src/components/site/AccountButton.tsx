@@ -14,7 +14,7 @@ import {
   type Characters,
   PICK_CHARACTER_EVENT,
 } from '@/lib/checklists/progress/character'
-import { askSignOut } from '@/components/progress-sync/askSignOut'
+import { prepareSignOut } from '@/components/progress-sync/prepareSignOut'
 import type { NotesIsland } from '@/components/game/notes/NotesIsland'
 import { OFFLINE_CHANGED_EVENT, hasOfflineState } from '@/lib/offline/device'
 import type { OfflineSnapshot } from '@/lib/offline/start'
@@ -336,14 +336,9 @@ export function AccountButton({ member }: { member: Member }) {
   }, [])
 
   async function signOut() {
-    // Antes de salir se envía el progreso y se borra lo que la cuenta deja en este navegador
-    // (PROG-7, signout.ts); si no se pudo enviar, no se sale y se dice. Sin ese código (no
-    // cargó), se sale como siempre.
+    // Si no se pudo enviar el progreso, no se sale y se dice.
     setSignOutFailed(false)
-    const ready = await import('@/lib/progress-sync/signout').then(
-      (m) => m.beforeSignOut({ ask: () => askSignOut(setOverlay) }),
-      () => true,
-    )
+    const ready = await prepareSignOut(setOverlay)
     if (ready === 'cancelled') return
     if (!ready) return setSignOutFailed(true)
     try {
