@@ -170,12 +170,14 @@ describe('lo del tablero (C1)', () => {
     expect(actionsFor(expired)).toEqual(['delete', 'block'])
   })
 
-  it('borrar un anuncio se lleva también sus mensajes; borrar un mensaje, solo ese', () => {
+  it('borrar un mensaje quita solo ese; si el anuncio se fue entero, todo lo suyo', () => {
     const post = item({ id: 'p1', reports: 1, board: inBoard({ kind: 'post' }) })
     const other = item({ id: 'c9', reports: 1, board: inBoard({ postId: 'p2' }) })
     const queue = [post, reported, other]
-    expect(applyAction(queue, 'reported', 'p1', 'delete').left).toEqual(['p1', 'c1'])
     expect(applyAction(queue, 'reported', 'c1', 'delete').left).toEqual(['c1'])
+    // El servidor lo dice: al borrar el anuncio, o lo último por mirar de uno que ya no ve nadie.
+    expect(applyAction(queue, 'reported', 'p1', 'delete', true).left).toEqual(['p1', 'c1'])
+    expect(applyAction(queue, 'reported', 'c1', 'delete', true).left).toEqual(['p1', 'c1'])
   })
 
   it('bloquear a su autor lo marca, y sigue esperando una decisión', () => {

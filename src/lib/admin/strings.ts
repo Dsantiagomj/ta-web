@@ -554,7 +554,7 @@ export const panelStrings = {
     errors: {
       forbidden: 'No tienes permiso para moderar comentarios.',
       invalid: 'No entendí esa acción. Recarga la página.',
-      not_found: 'Ese comentario ya no existe. Recarga la página.',
+      not_found: 'Ese comentario ya no existe o cambió. Recarga la página.',
       blocked: 'Quien lo escribió está bloqueado. Desbloquéalo primero.',
       unexpected: 'No se pudo. Prueba otra vez en un momento.',
     },

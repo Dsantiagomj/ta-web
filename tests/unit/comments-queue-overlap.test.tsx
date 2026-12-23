@@ -7,11 +7,13 @@ import type { QueueItem } from '@/lib/admin/comments-queue'
 
 // Revisión de la release 1.15: dos acciones en filas distintas a la vez. La que acababa
 // segunda aplicaba su cambio sobre la lista de cuando se pulsó y deshacía la otra en pantalla.
-type Result = { ok: true } | { ok: false; error: 'unexpected' }
+type Result = { ok: true; postDeleted?: boolean } | { ok: false; error: 'unexpected' | 'not_found' }
 const pending = new Map<string, (result: Result) => void>()
+const boardAction = vi.hoisted(() => vi.fn())
 vi.mock('@/components/admin/comments/actions', () => ({
   moderateCommentAction: ({ commentId }: { commentId: string }) =>
     new Promise<Result>((resolve) => pending.set(commentId, resolve)),
+  moderateBoardAction: boardAction,
   blockMemberAction: vi.fn(),
   unblockMemberAction: vi.fn(),
 }))
@@ -72,5 +74,66 @@ describe('CommentsQueue', () => {
 
     expect(rowButtons('Lin')[0]).toBe('Volver a mostrar')
     expect(rowButtons('Yugo')[0]).toBe('Volver a mostrar')
+  })
+  describe('con lo del tablero (C1)', () => {
+    const boardItem = (kind: 'post' | 'message', id: string, name: string): QueueItem => ({
+      ...item(id, `m-${id}`, name),
+      reports: 1,
+      board: { kind, postId: 'p1', gone: null, around: [] },
+    })
+    const press = async (scope: ParentNode, text: string) => {
+      const button = [...scope.querySelectorAll('button')].find((b) => b.textContent === text)
+      await act(async () => button!.click())
+    }
+    const rowOf = (name: string) =>
+      [...host.querySelectorAll('li')].find((li) => li.textContent?.includes(name))!
+    const show = async () => {
+      vi.stubGlobal('matchMedia', () => ({ matches: true }))
+      const { CommentsQueue } = await import('@/components/admin/comments/CommentsQueue')
+      await act(async () =>
+        root.render(
+          <CommentsQueue
+            initialItems={[boardItem('post', 'p1', 'Lin'), boardItem('message', 'b1', 'Yugo')]}
+            tab="reported"
+            adminRoute="/admin"
+            boardOn
+          />,
+        ),
+      )
+    }
+    afterEach(() => {
+      boardAction.mockReset()
+      vi.unstubAllGlobals()
+    })
+
+    it('llama a la acción del tablero, no a la de los comentarios', async () => {
+      await show()
+      boardAction.mockResolvedValue({ ok: true, postDeleted: false })
+      await press(rowOf('Yugo'), 'Está bien, dejarlo')
+      expect(boardAction).toHaveBeenCalledWith({ kind: 'message', id: 'b1', action: 'keep' })
+      expect(pending.size).toBe(0)
+      expect(rowOf('Yugo')).toBeUndefined()
+      expect(rowOf('Lin')).toBeDefined()
+    })
+
+    it('borrar el anuncio avisa de que se lleva la conversación, y se la lleva', async () => {
+      await show()
+      boardAction.mockResolvedValue({ ok: true, postDeleted: true })
+      await press(rowOf('Lin'), 'Borrar')
+      expect(boardAction).not.toHaveBeenCalled()
+      const dialog = host.querySelector('dialog')!
+      expect(dialog.textContent).toContain('toda su conversación')
+      await press(dialog, 'Borrar')
+      expect(boardAction).toHaveBeenCalledWith({ kind: 'post', id: 'p1', action: 'delete' })
+      expect(host.querySelectorAll('li')).toHaveLength(0)
+    })
+
+    it('si ya no está, lo dice y la fila se queda', async () => {
+      await show()
+      boardAction.mockResolvedValue({ ok: false, error: 'not_found' })
+      await press(rowOf('Yugo'), 'Ocultar')
+      expect(host.querySelector('[role=alert]')?.textContent).toContain('ya no existe o cambió')
+      expect(rowOf('Yugo')).toBeDefined()
+    })
   })
 })

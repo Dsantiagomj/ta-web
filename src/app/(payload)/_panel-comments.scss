@@ -23,7 +23,8 @@
   --tc-ease: cubic-bezier(0.23, 1, 0.32, 1);
 
   /* «Comentarios de guías» y «Tablero» (C1): encima de las pestañas, y como títulos, no pastillas. */
-  &__sections {
+  /* El nombre de delante gana a `.ta-guide a` (custom.scss), que subraya los enlaces del texto. */
+  & &__sections {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 24px;
@@ -60,7 +61,7 @@
     }
   }
 
-  &__tabs {
+  & &__tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -304,4 +305,15 @@
   justify-content: flex-end;
   gap: 0.5rem;
   margin-top: 1rem;
+
+  .btn {
+    margin: 0;
+  }
+
+  /* Sobre el botón lleno, el rojo de texto no se leía: aquí es el fondo. */
+  .ta-comments__danger,
+  .ta-comments__danger:hover {
+    background: var(--theme-error-750);
+    color: var(--theme-bg);
+  }
 }

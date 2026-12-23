@@ -171,7 +171,7 @@ describe('lo que se decide', () => {
     expect(await act('message', bad.id, 'delete')).toBe('done')
     expect(await messageNow(bad.id)).toBeUndefined()
     expect(await postNow(post.id)).toBeDefined()
-    expect(await act('post', post.id, 'delete')).toBe('done')
+    expect(await act('post', post.id, 'delete')).toBe('post_deleted')
     expect(await postNow(post.id)).toBeUndefined()
     expect(await messageNow(messages[0]!.id)).toBeUndefined()
   })
@@ -190,7 +190,7 @@ describe('lo que se decide', () => {
     }
     expect(await postNow(post.id)).toMatchObject({ hiddenBy: 'author' })
     // Queda el anuncio por mirar: el mensaje se va y él espera.
-    await act('message', bad.id, 'delete')
+    expect(await act('message', bad.id, 'delete')).toBe('done')
     expect(await postNow(post.id)).toBeDefined()
     await act('post', post.id, 'delete')
     expect(await postNow(post.id)).toBeUndefined()
@@ -199,7 +199,7 @@ describe('lo que se decide', () => {
   it('revisado lo último de un anuncio que ya no ve nadie, se borra entero', async () => {
     const { lin, post, bad } = await reportedMessage()
     await deletePost(db(), lin.id, post.id, Date.now)
-    await act('message', bad.id, 'delete')
+    expect(await act('message', bad.id, 'delete')).toBe('post_deleted')
     expect(await postNow(post.id)).toBeUndefined()
 
     const old = await reportedMessage()
@@ -210,6 +210,22 @@ describe('lo que se decide', () => {
     expect(await queue()).toMatchObject([{ id: old.bad.id, gone: 'expired' }])
     await act('message', old.bad.id, 'delete')
     expect(await postNow(old.post.id)).toBeUndefined()
+  })
+
+  it('«Está bien, dejarlo» sobre algo que los reportes ocultaron entre tanto pide recargar', async () => {
+    const { post, bad } = await reportedMessage()
+    for (const table of [memberPost, memberPostMessage]) {
+      await db()
+        .update(table)
+        .set({ hiddenBy: 'reports' })
+        .where(eq(table.id, table === memberPost ? post.id : bad.id))
+    }
+    expect(await act('post', post.id, 'keep')).toBe('missing')
+    expect(await act('message', bad.id, 'keep')).toBe('missing')
+    expect(await queue()).toMatchObject([
+      { id: post.id, hiddenBy: 'reports' },
+      { id: bad.id, hiddenBy: 'reports', reports: 1 },
+    ])
   })
 
   it('caducado hace poco aún se modera', async () => {

@@ -232,6 +232,15 @@ describe('el tablero (C1)', () => {
     expect(moderation.boardQueueFor).not.toHaveBeenCalled()
   })
 
+  it('si falla el recuento, la cola sigue: solo faltan los números', async () => {
+    on()
+    moderation.pendingBySection.mockRejectedValue(new Error('sin base'))
+    const html = renderToStaticMarkup(await CommentsView(props().view))
+    expect(html).toContain('Kerrigal')
+    expect(html).toContain('href="/admin/comentarios?ver=tablero"')
+    expect(html).not.toContain('pendientes')
+  })
+
   it('su cola: el mensaje entre los de alrededor, sin «Todos» y como texto', async () => {
     on()
     const { view, find } = props({ searchParams: { ver: 'tablero', tab: 'all', page: '2' } })

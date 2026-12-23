@@ -19,7 +19,7 @@ import {
 } from './moderation'
 
 export type ModerationResult =
-  { ok: true } | { ok: false; error: ModerationErrorCode | 'unexpected' }
+  { ok: true; postDeleted?: boolean } | { ok: false; error: ModerationErrorCode | 'unexpected' }
 
 /** El panel y el usuario de esta petición. Sin sesión del panel, `user` es `null`. */
 async function panelRequest() {
@@ -28,10 +28,14 @@ async function panelRequest() {
   return { db: payload.db.drizzle, user }
 }
 
-async function run(job: (request: Awaited<ReturnType<typeof panelRequest>>) => Promise<void>) {
+async function run(
+  job: (
+    request: Awaited<ReturnType<typeof panelRequest>>,
+  ) => Promise<void | { postDeleted: boolean }>,
+) {
   try {
-    await job(await panelRequest())
-    return { ok: true } as const
+    const done = await job(await panelRequest())
+    return { ok: true, ...done } as const
   } catch (error) {
     if (error instanceof ModerationError) return { ok: false, error: error.code } as const
     captureException(error)
