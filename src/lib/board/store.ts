@@ -37,6 +37,7 @@ import {
 } from '@/lib/members/schema'
 import type { Drizzle } from '@/lib/members/viewer'
 
+import { JOIN_TEXT } from './limits'
 import { asTargets, targetKey } from './places'
 import { CLOSED_THREAD_MS, type Target } from './rules'
 
@@ -56,6 +57,9 @@ export type BoardPerson = {
   level: number | null
 }
 
+/** Alguien que escribió y aún no va en el grupo; `asked`, con «Quiero unirme». */
+export type WaitingPerson = BoardPerson & { asked: boolean }
+
 export type PostState = 'open' | 'full' | 'expired'
 
 /** Un anuncio como lo ve quien mira; `mine`, `inside`, `unread` y `reported` son suyos. */
@@ -71,7 +75,7 @@ export type PostCard = {
   /** A quién sumó el autor. Alguien bloqueado ocupa su plaza, pero no sale, sea quien mira o el panel quien lo bloqueó. */
   joined: BoardPerson[]
   /** En un anuncio propio y abierto, quien escribió y no va en el grupo; quien lo quitó el autor, no. */
-  waiting: BoardPerson[]
+  waiting: WaitingPerson[]
   body: string
   state: PostState
   createdAt: string
@@ -105,6 +109,8 @@ export type Conversation = {
   left: string[]
   /** El autor quitó del grupo a quien mira: con el grupo completo, lee pero no escribe. */
   removed: boolean
+  /** Quien mira pidió entrar con «Quiero unirme», aunque ese mensaje no vaya en `messages`. */
+  asked: boolean
   lastReadAt: string
 }
 
@@ -254,10 +260,14 @@ async function cards(
 
 /** Quién espera en cada uno de estos anuncios propios, por su primer mensaje de los que se ven. */
 async function waitingOf(db: Drizzle, viewerId: string, postIds: string[]) {
-  const people = new Map<string, BoardPerson[]>()
+  const people = new Map<string, WaitingPerson[]>()
   if (postIds.length === 0) return people
   const rows = await db
-    .select({ postId: memberPostPerson.postId, ...personColumns })
+    .select({
+      postId: memberPostPerson.postId,
+      asked: sql<boolean>`bool_or(${memberPostMessage.body} = ${JOIN_TEXT})`,
+      ...personColumns,
+    })
     .from(memberPostPerson)
     .innerJoin(memberProfile, eq(memberProfile.id, memberPostPerson.profileId))
     .innerJoin(
@@ -278,8 +288,8 @@ async function waitingOf(db: Drizzle, viewerId: string, postIds: string[]) {
     )
     .groupBy(memberPostPerson.postId, memberProfile.id)
     .orderBy(min(memberPostMessage.createdAt), asc(memberProfile.id))
-  for (const { postId, ...row } of rows) {
-    people.set(postId, [...(people.get(postId) ?? []), toPerson(row)])
+  for (const { postId, asked, ...row } of rows) {
+    people.set(postId, [...(people.get(postId) ?? []), { ...toPerson(row), asked }])
   }
   return people
 }
@@ -410,8 +420,18 @@ export async function readConversation(
   postId: string,
   before: string | null = null,
 ): Promise<Conversation | null> {
+  const myAsk = and(
+    eq(memberPostMessage.postId, postId),
+    eq(memberPostMessage.memberId, viewerId),
+    eq(memberPostMessage.body, JOIN_TEXT),
+    messageAllowed(viewerId),
+  )
   const [me] = await db
-    .select({ lastReadAt: memberPostPerson.lastReadAt, removed: wasRemoved })
+    .select({
+      lastReadAt: memberPostPerson.lastReadAt,
+      removed: wasRemoved,
+      asked: sql<boolean>`exists (select 1 from ${memberPostMessage} where ${myAsk})`,
+    })
     .from(memberPostPerson)
     .where(and(eq(memberPostPerson.postId, postId), eq(memberPostPerson.memberId, viewerId)))
   if (!me) return null
@@ -484,6 +504,7 @@ export async function readConversation(
     ),
     left: left.map(({ at }) => at!.toISOString()),
     removed: me.removed,
+    asked: me.asked,
     lastReadAt: me.lastReadAt.toISOString(),
   }
 }

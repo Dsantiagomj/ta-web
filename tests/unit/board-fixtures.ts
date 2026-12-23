@@ -61,6 +61,7 @@ export const boardConversation = (over: Partial<Conversation> = {}): Conversatio
   joined: [],
   left: [],
   removed: false,
+  asked: false,
   lastReadAt: '2026-12-23T12:00:00.000Z',
   ...over,
 })

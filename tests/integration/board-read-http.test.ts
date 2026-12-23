@@ -14,6 +14,7 @@ import {
   type BoardDeps,
 } from '@/lib/board/http'
 import type { BoardPlaces } from '@/lib/board/places'
+import { JOIN_TEXT } from '@/lib/board/limits'
 import { CLOSED_THREAD_MS } from '@/lib/board/rules'
 import { getAccount } from '@/lib/members/account'
 import { deleteAccountData } from '@/lib/members/account-data'
@@ -108,7 +109,7 @@ type Card = {
   replied: boolean
   missing: number
   joined: { name: string }[]
-  waiting: { id: string; name: string }[]
+  waiting: { id: string; name: string; asked: boolean }[]
   author: { id: string; name: string }
   target: { name: string; places: { href: string }[] }
 }
@@ -131,6 +132,7 @@ type Thread = {
     messages: { body: string; mine: boolean; author: { name: string } }[]
     joined: { person: { name: string }; at: string }[]
     before: string | null
+    asked: boolean
   }
 }
 const thread = async (who: Person, id: string, query = '') => {
@@ -465,6 +467,7 @@ describe('GET /api/tablero/[id]', () => {
     for (const who of [tormo, lin, sumada, quitada, bloqueada]) {
       await board.message(post.id, who, `de ${who.name}`)
     }
+    await board.message(post.id, tormo, 'Quiero unirme al grupo.')
     await board.message(post.id, tormo, 'otra vez')
     await board.message(post.id, oculta, 'oculto', { hiddenBy: 'moderator' })
     const set = (who: Person, values: Partial<typeof memberPostPerson.$inferInsert>) =>
@@ -476,8 +479,8 @@ describe('GET /api/tablero/[id]', () => {
     await set(quitada, { leftAt: new Date() })
     await mute(kiwi, bloqueada)
     const waiting = [
-      { id: tormo.profile, name: 'Tormo' },
-      { id: lin.profile, name: 'Lin' },
+      { id: tormo.profile, name: 'Tormo', asked: true },
+      { id: lin.profile, name: 'Lin', asked: false },
     ]
     expect((await thread(kiwi, post.id)).post.waiting).toMatchObject(waiting)
     expect((await mine(kiwi))[0]?.waiting).toMatchObject(waiting)
@@ -519,6 +522,39 @@ describe('GET /api/tablero/[id]', () => {
     const first = (await thread(kiwi, post.id, `?before=${last.before}`)).conversation!
     expect(first.messages.map((one) => one.body)).toEqual(['0', '1', '2', '3', '4'])
     expect(first.before).toBeNull()
+  })
+
+  it('dice quién pidió unirse aunque su mensaje no vaya en esa página', async () => {
+    const [kiwi, lin] = [await board.person('Kiwi'), await board.person('Lin')]
+    const post = await board.post(kiwi, DUNGEON)
+    await board.message(post.id, kiwi, 'Hola')
+    // Lo que escriba el autor o quien va por libre no es una petición.
+    await board.message(post.id, lin, '¿A qué hora?')
+    const asks = async () => ({
+      author: (await thread(kiwi, post.id)).conversation!.asked,
+      waiting: (await thread(kiwi, post.id)).post.waiting.map(({ asked }) => asked),
+      reader: (await thread(lin, post.id)).conversation!.asked,
+    })
+    expect(await asks()).toEqual({ author: false, waiting: [false], reader: false })
+    const asked = await board.message(post.id, lin, JOIN_TEXT, { createdAt: new Date(1) })
+    await db()
+      .insert(memberPostMessage)
+      .values(
+        Array.from({ length: 100 }, (_, n) => ({
+          postId: post.id,
+          memberId: lin.id,
+          body: String(n),
+        })),
+      )
+    const { messages } = (await thread(lin, post.id)).conversation!
+    expect(messages.map(({ body }) => body)).not.toContain(JOIN_TEXT)
+    expect(await asks()).toEqual({ author: false, waiting: [true], reader: true })
+    // Oculto, ya no se lee ni cuenta.
+    await db()
+      .update(memberPostMessage)
+      .set({ hiddenBy: 'moderator' })
+      .where(eq(memberPostMessage.id, asked.id))
+    expect(await asks()).toEqual({ author: false, waiting: [false], reader: false })
   })
 
   it('caducado, lo leen siete días su autor y quien respondió, y nadie más', async () => {

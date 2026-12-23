@@ -6,7 +6,6 @@ import { OptionsMenu, type MenuOption } from '@/components/game/OptionsMenu'
 import { Composer } from './Composer'
 import {
   agoText,
-  asksIn,
   errorText,
   leftText,
   mergeConversation,
@@ -468,11 +467,7 @@ export function Thread(props: ThreadProps) {
               <li key={person.id}>
                 <Face person={person} size="sm" />
                 <p>
-                  <b>
-                    {s.thread.waiting[
-                      conversation && asksIn(conversation, person.id) ? 'asked' : 'wrote'
-                    ](person.name)}
-                  </b>
+                  <b>{s.thread.waiting[person.asked ? 'asked' : 'wrote'](person.name)}</b>
                   <span>{personText(person)}</span>
                 </p>
                 {add(person, 'primary')}
@@ -654,7 +649,7 @@ export function Thread(props: ThreadProps) {
         !removed &&
         !post.joined.some(({ id }) => mine.has(id)) && (
           <p className="tb-quiet tb-pend">
-            {s.thread.pending[asksIn(conversation) ? 'asked' : 'wrote'](author.name)}
+            {s.thread.pending[conversation.asked ? 'asked' : 'wrote'](author.name)}
           </p>
         )}
 

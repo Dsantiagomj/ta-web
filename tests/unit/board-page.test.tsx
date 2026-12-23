@@ -321,7 +321,7 @@ it.each([
   [['Nara', 'Tilo'], 'Puedes sumar a Nara y a Tilo'],
   [['Nara', 'Tilo', 'Rux', 'Dama'], 'Puedes sumar a Nara, a Tilo y a más gente'],
 ])('«Los míos» dice en la fila quién espera: %s', async (names, text) => {
-  const waiting = names.map((name) => ({ ...boardPost().author, id: name, name }))
+  const waiting = names.map((name) => ({ ...boardPost().author, id: name, name, asked: false }))
   const mine = boardPost({ mine: true, inside: true, waiting })
   answers.set('GET /api/tablero/mios', json({ posts: [mine] }))
   await mount({ wide: false })
