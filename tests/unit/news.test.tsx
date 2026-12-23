@@ -117,6 +117,30 @@ describe('NewsPage', () => {
     for (const change of next.small) expect(text).not.toContain(change.text)
   })
 
+  it('solo la captura de la primera novedad se pide antes, y en oscuro, el modo de entrada', () => {
+    const item = (name: string) => ({
+      icon: 'game/mision.webp',
+      title: name,
+      text: 'Un texto.',
+      href: '/',
+      link: 'Ver',
+      image: { name, alt: 'Una captura.', width: 800, height: 500 },
+    })
+    const day = { versions: ['v1.0.0'], small: [] }
+    const shots = renderToStaticMarkup(
+      <NewsPage
+        days={[
+          { ...day, date: '2026-12-23', items: [item('uno'), item('dos')] },
+          { ...day, date: '2026-12-22', items: [item('tres')] },
+        ]}
+      />,
+    ).match(/<img[^>]+novedades[^>]+>/g)
+    expect(shots).toHaveLength(6)
+    const early = shots?.filter((img) => !img.includes('loading="lazy"'))
+    expect(early).toEqual([expect.stringContaining('uno-dark.webp')])
+    expect(early?.[0]).toContain('fetchPriority="high"')
+  })
+
   it('lo de Premium lleva su etiqueta y la nota dice que aún no ha abierto, sin fecha', () => {
     const premium = all.days.flatMap((d) => [...d.items, ...d.small]).filter((n) => n.premium)
     // Una por novedad y la de la nota.

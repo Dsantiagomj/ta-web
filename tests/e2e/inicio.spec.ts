@@ -487,7 +487,8 @@ test.describe('portada: las secciones', () => {
     const footerLinks = page.getByRole('navigation', { name: 'Explorar' }).getByRole('link')
     const menu = await footerLinks.evaluateAll((as) => as.map((a) => a.getAttribute('href')))
     const cards = await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')))
-    expect(cards).toEqual(menu)
+    // «Novedades» cierra Explorar y no es una sección: no tiene tarjeta.
+    expect([...cards, '/novedades']).toEqual(menu)
     // El enlace cubre la tarjeta: un clic en el arte la abre.
     await expect(links.nth(1)).toHaveAccessibleDescription(/Lo que pide cada Dofus/)
   })
