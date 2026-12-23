@@ -41,13 +41,13 @@ afterAll(async () => {
 
 describe('exportAccountData con grupos', () => {
   it('sube a la versión 6', () => {
-    expect(EXPORT_VERSION).toBe(6)
+    expect(EXPORT_VERSION).toBe(7)
   })
 
   it('sin grupos lista un arreglo vacío', async () => {
     const solo = await newMember('Sola')
     const data = await exportAccountData(payload.db.drizzle, solo.id, NOW)
-    expect(data?.version).toBe(6)
+    expect(data?.version).toBe(7)
     expect(data?.groups).toEqual([])
   })
 

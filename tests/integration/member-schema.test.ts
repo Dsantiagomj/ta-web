@@ -38,6 +38,13 @@ const MEMBER_TABLES = [
   'member_saved_guide',
   'member_session',
   'member_step_note',
+  'member_trade',
+  'member_trade_change',
+  'member_trade_event',
+  'member_trade_hold',
+  'member_trade_item',
+  'member_trade_list',
+  'member_trade_report',
   'member_verification',
 ]
 
@@ -207,6 +214,67 @@ describe('tablas de miembros', () => {
       'muted_id text',
       'profile_id? uuid',
     ])
+    expect(byTable.member_trade_list).toEqual([
+      'listed_at timestamp with time zone',
+      'profile_id uuid',
+    ])
+    expect(byTable.member_trade_hold).toEqual([
+      'monster_id integer',
+      'profile_id uuid',
+      'quantity integer',
+    ])
+    expect(byTable.member_trade).toEqual([
+      'closed_at? timestamp with time zone',
+      'created_at timestamp with time zone',
+      'expires_at timestamp with time zone',
+      'from_confirmed_at? timestamp with time zone',
+      'from_member_id text',
+      'from_profile_id uuid',
+      'from_read_at? timestamp with time zone',
+      'id uuid',
+      'round integer',
+      'server text',
+      'status text',
+      'to_confirmed_at? timestamp with time zone',
+      'to_member_id text',
+      'to_profile_id uuid',
+      'to_read_at? timestamp with time zone',
+      'turn text',
+    ])
+    expect(byTable.member_trade_item).toEqual([
+      'monster_id integer',
+      'quantity integer',
+      'round integer',
+      'side text',
+      'trade_id uuid',
+    ])
+    expect(byTable.member_trade_event).toEqual([
+      'body? text',
+      'created_at timestamp with time zone',
+      'hidden_by? text',
+      'id uuid',
+      'kind text',
+      'member_id text',
+      'reports_cleared_at? timestamp with time zone',
+      'round integer',
+      'trade_id uuid',
+    ])
+    expect(byTable.member_trade_report).toEqual([
+      'created_at timestamp with time zone',
+      'event_id? uuid',
+      'id uuid',
+      'reason text',
+      'reporter_id text',
+      'trade_id uuid',
+    ])
+    expect(byTable.member_trade_change).toEqual([
+      'after integer',
+      'before integer',
+      'monster_id integer',
+      'profile_id uuid',
+      'trade_id uuid',
+      'undone_at? timestamp with time zone',
+    ])
     expect(byTable.member_block).toEqual([
       'blocked_by? text',
       'created_at timestamp with time zone',
@@ -336,6 +404,17 @@ describe('tablas de miembros', () => {
     expect(has('member_post_message', 'post_id, created_at')).toBe(true)
     expect(has('member_post_message', 'member_id')).toBe(true)
     expect(has('member_mute', 'muted_id')).toBe(true)
+    for (const side of ['from', 'to']) {
+      expect(has('member_trade', `${side}_member_id`)).toBe(true)
+      expect(has('member_trade', `${side}_profile_id`)).toBe(true)
+    }
+    expect(has('member_trade_event', 'trade_id, created_at')).toBe(true)
+    expect(has('member_trade_event', 'member_id')).toBe(true)
+    expect(has('member_trade_change', 'profile_id')).toBe(true)
+    // Solo las almas repetidas: es lo que hace rápida la búsqueda de gente.
+    expect(defs.find((def) => def.includes('member_progress_repeated_soul_idx'))).toMatch(
+      /\(profile_id, key\) WHERE .*'soul'.*NOT removed.*\? 'n'/,
+    )
     expect(
       defs.some(
         (def) =>

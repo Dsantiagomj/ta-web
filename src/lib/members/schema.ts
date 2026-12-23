@@ -20,6 +20,8 @@ import {
   uuid,
 } from '@payloadcms/db-postgres/drizzle/pg-core'
 
+import type { TradeSide, TradeStatus } from '@/lib/trades/rules'
+
 import { ENTITLEMENT_SOURCES, ENTITLEMENT_STATUSES } from './entitlements'
 
 const moment = (name: string) => timestamp(name, { withTimezone: true, precision: 3 })
@@ -162,6 +164,11 @@ export const memberProgress = pgTable(
     primaryKey({ columns: [table.profileId, table.kind, table.key] }),
     // PROG-4: GET /api/progress?since= lee las entradas de un perfil con `at` mayor.
     index('member_progress_profile_at_idx').on(table.profileId, table.at),
+    // C2: las almas repetidas de un personaje (src/lib/trades/store.ts). Solo ellas llevan `n`. En
+    // este orden: por alma primero, buscar gente tardaba cuatro veces más.
+    index('member_progress_repeated_soul_idx')
+      .on(table.profileId, table.key)
+      .where(sql`${table.kind} = 'soul' and not ${table.removed} and ${table.value} ? 'n'`),
   ],
 )
 
@@ -611,6 +618,171 @@ export const memberMute = pgTable(
   ],
 )
 
+// C2. El intercambio de almas (src/lib/trades/). Un personaje con fila aquí ofrece sus repetidas a
+// los de su servidor. No hay copia de la lista: sale de los contadores de `member_progress`, así que
+// nunca se queda vieja. Sin Premium, o sin entrar en 14 días, deja de verse y la fila se queda.
+export const memberTradeList = pgTable('member_trade_list', {
+  profileId: uuid('profile_id')
+    .primaryKey()
+    .references(() => memberProfile.id, { onDelete: 'cascade' }),
+  listedAt: moment('listed_at').notNull().defaultNow(),
+})
+
+// Las repetidas que un personaje se guarda: cuántas de cada alma no ofrece. `monster_id` es el id de
+// DofusDB, como la clave de un alma en `member_progress`.
+export const memberTradeHold = pgTable(
+  'member_trade_hold',
+  {
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => memberProfile.id, { onDelete: 'cascade' }),
+    monsterId: integer('monster_id').notNull(),
+    quantity: integer('quantity').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.profileId, table.monsterId] })],
+)
+
+// Un intercambio entre dos personajes: `from` hizo la primera oferta. `status` es un `TradeStatus` y
+// `turn` (`from` o `to`) dice a quién le toca contestar mientras está `open`. `round` es la oferta que
+// vale: sus almas están en `member_trade_item`. Caduca cuando pasa `expires_at`, sin ningún proceso
+// (`tradeState` en rules.ts); `closed_at` es cuándo lo cerró alguien. `server` copia el de los dos.
+export const memberTrade = pgTable(
+  'member_trade',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    server: text('server').notNull(),
+    fromMemberId: text('from_member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    fromProfileId: uuid('from_profile_id')
+      .notNull()
+      .references(() => memberProfile.id, { onDelete: 'cascade' }),
+    toMemberId: text('to_member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    toProfileId: uuid('to_profile_id')
+      .notNull()
+      .references(() => memberProfile.id, { onDelete: 'cascade' }),
+    status: text('status').$type<TradeStatus>().notNull().default('open'),
+    turn: text('turn').$type<TradeSide>().notNull().default('to'),
+    round: integer('round').notNull().default(1),
+    fromConfirmedAt: moment('from_confirmed_at'),
+    toConfirmedAt: moment('to_confirmed_at'),
+    fromReadAt: moment('from_read_at'),
+    toReadAt: moment('to_read_at'),
+    createdAt: moment('created_at').notNull().defaultNow(),
+    expiresAt: moment('expires_at').notNull(),
+    closedAt: moment('closed_at'),
+  },
+  (table) => [
+    // Un solo intercambio en marcha entre dos personajes, lo empiece quien lo empiece. Uno caducado
+    // sigue `open` aquí: quien abre otro lo cierra antes.
+    uniqueIndex('member_trade_pair_idx')
+      .on(
+        sql`least(${table.fromProfileId}, ${table.toProfileId})`,
+        sql`greatest(${table.fromProfileId}, ${table.toProfileId})`,
+      )
+      .where(sql`${table.status} in ('open', 'accepted')`),
+    index('member_trade_from_member_idx').on(table.fromMemberId),
+    index('member_trade_to_member_idx').on(table.toMemberId),
+    index('member_trade_from_profile_idx').on(table.fromProfileId),
+    index('member_trade_to_profile_idx').on(table.toProfileId),
+    // La limpieza de lo viejo.
+    index('member_trade_over_idx').on(sql`coalesce(${table.closedAt}, ${table.expiresAt})`),
+  ],
+)
+
+// Lo que da cada lado en cada ronda. Las rondas anteriores se quedan: lo que cambió entre dos se
+// calcula comparándolas.
+export const memberTradeItem = pgTable(
+  'member_trade_item',
+  {
+    tradeId: uuid('trade_id')
+      .notNull()
+      .references(() => memberTrade.id, { onDelete: 'cascade' }),
+    round: integer('round').notNull(),
+    side: text('side').$type<TradeSide>().notNull(),
+    monsterId: integer('monster_id').notNull(),
+    quantity: integer('quantity').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.tradeId, table.round, table.side, table.monsterId] })],
+)
+
+// La conversación de un intercambio: los mensajes (`kind` `message`) y cada paso (`offer`, `counter`,
+// `accept`…), en la ronda en que pasaron. `body` es el mensaje, o el que acompaña a una oferta.
+// `hidden_by` y `reports_cleared_at`, como en `member_post_message`.
+export const memberTradeEvent = pgTable(
+  'member_trade_event',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tradeId: uuid('trade_id')
+      .notNull()
+      .references(() => memberTrade.id, { onDelete: 'cascade' }),
+    memberId: text('member_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    round: integer('round').notNull(),
+    body: text('body'),
+    hiddenBy: text('hidden_by'),
+    reportsClearedAt: moment('reports_cleared_at'),
+    createdAt: moment('created_at').notNull().defaultNow(),
+  },
+  (table) => [
+    index('member_trade_event_trade_idx').on(table.tradeId, table.createdAt),
+    index('member_trade_event_member_idx').on(table.memberId),
+  ],
+)
+
+// Los reportes de una persona (`event_id` nulo) o de un mensaje suyo: uno por persona y cosa
+// reportada. Quien lo recibe nunca sabe de quién es.
+export const memberTradeReport = pgTable(
+  'member_trade_report',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tradeId: uuid('trade_id')
+      .notNull()
+      .references(() => memberTrade.id, { onDelete: 'cascade' }),
+    eventId: uuid('event_id').references(() => memberTradeEvent.id, { onDelete: 'cascade' }),
+    reporterId: text('reporter_id')
+      .notNull()
+      .references(() => member.id, { onDelete: 'cascade' }),
+    reason: text('reason').notNull(),
+    createdAt: moment('created_at').notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('member_trade_report_trade_idx')
+      .on(table.tradeId, table.reporterId)
+      .where(sql`${table.eventId} is null`),
+    uniqueIndex('member_trade_report_event_idx')
+      .on(table.eventId, table.reporterId)
+      .where(sql`${table.eventId} is not null`),
+    index('member_trade_report_reporter_idx').on(table.reporterId),
+  ],
+)
+
+// Lo que cambió en el contador de cada alma cuando alguien confirmó, siempre en su propio personaje,
+// para poder deshacerlo (`undone_at`). Se va con el intercambio.
+export const memberTradeChange = pgTable(
+  'member_trade_change',
+  {
+    tradeId: uuid('trade_id')
+      .notNull()
+      .references(() => memberTrade.id, { onDelete: 'cascade' }),
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => memberProfile.id, { onDelete: 'cascade' }),
+    monsterId: integer('monster_id').notNull(),
+    before: integer('before').notNull(),
+    after: integer('after').notNull(),
+    undoneAt: moment('undone_at'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.tradeId, table.profileId, table.monsterId] }),
+    index('member_trade_change_profile_idx').on(table.profileId),
+  ],
+)
+
 /** Las tablas de miembros por nombre de tabla, como las guarda Payload en `schema.tables`. */
 export const memberTables = {
   member,
@@ -641,6 +813,13 @@ export const memberTables = {
   member_post_message: memberPostMessage,
   member_post_report: memberPostReport,
   member_mute: memberMute,
+  member_trade_list: memberTradeList,
+  member_trade_hold: memberTradeHold,
+  member_trade: memberTrade,
+  member_trade_item: memberTradeItem,
+  member_trade_event: memberTradeEvent,
+  member_trade_report: memberTradeReport,
+  member_trade_change: memberTradeChange,
 }
 
 /** Los enums de Postgres de esas tablas, por nombre, como los guarda Payload en `schema.enums`. */

@@ -499,7 +499,7 @@ describe('la cuenta', () => {
 
     const data = await exportAccountData(payload.db.drizzle, me.id, new Date(NOW))
 
-    expect(data?.version).toBe(6)
+    expect(data?.version).toBe(7)
     expect(data?.savedGuides).toEqual([
       { guideId: 101, savedAt: new Date(NOW).toISOString(), seenAt: new Date(NOW).toISOString() },
     ])

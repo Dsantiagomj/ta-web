@@ -46,6 +46,7 @@ import { boardRateKeys } from '@/lib/board/rules'
 import { deviceHmac } from '@/lib/members/devices'
 import { setMemberEmailTransport } from '@/lib/members/email'
 import { ensureDefaultProfile } from '@/lib/members/profiles'
+import { tradeRateKeys } from '@/lib/trades/rules'
 
 import { startPayload } from './payload'
 
@@ -691,7 +692,7 @@ describe('POST /api/cuenta/exportar', () => {
     expect(response.headers.get('cache-control')).toBe('private, no-store')
 
     const data = (await response.json()) as ExportedData
-    expect(data.version).toBe(6)
+    expect(data.version).toBe(7)
     expect(data.comments).toEqual([])
     expect(data.commentReports).toEqual([])
     expect(data.devices).toEqual([])
@@ -770,6 +771,7 @@ describe('POST /api/cuenta/exportar', () => {
       'profiles',
       'savedGuides',
       'sessions',
+      'trades',
       'version',
     ])
     expect(Object.keys(data.member).sort()).toEqual([
@@ -906,9 +908,9 @@ describe('POST /api/cuenta/borrar', () => {
     expect(await noted(deviceHmac(SECRET, 'device', theirs!))).toBe(1)
   })
 
-  it('borra también sus contadores del tablero de anuncios', async () => {
+  it('borra también sus contadores del tablero de anuncios y de los intercambios', async () => {
     const m = await seedMember('del-board')
-    const keys = boardRateKeys(m.id)
+    const keys = [...boardRateKeys(m.id), ...tradeRateKeys(m.id)]
     await db()
       .insert(memberRateLimit)
       .values(
