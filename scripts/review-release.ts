@@ -5,7 +5,7 @@
 // `claude --print` (Fable salvo RELEASE_REVIEW_MODEL) sobre un worktree de origin/main, con
 // herramientas de solo lectura. El informe va fuera del repo, junto a los worktrees.
 // También avisa, sin fallar por ello, si a CHANGELOG.md le falta la sección del release o
-// algún PR (pnpm changelog).
+// algún PR, o si nadie contó el release en las novedades de los lectores (pnpm changelog).
 //
 // Variables: RELEASE_REVIEW_MODEL (fable), RELEASE_REVIEW_JOBS (3 tandas a la vez),
 // RELEASE_REVIEW_TIMEOUT_MINUTES (20 por tanda), RELEASE_REVIEW_BATCH_CHARS (120000
@@ -15,8 +15,9 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 import { mapWithConcurrency } from '../src/lib/concurrency.ts'
-import { releaseWarnings } from './changelog-plan.ts'
+import { pendingVersion, releaseWarnings } from './changelog-plan.ts'
 import { mergedPullRequests } from './changelog-prs.ts'
+import { newsWarnings } from './news-plan.ts'
 import {
   buildReviewPrompt,
   parseGgaPatterns,
@@ -142,7 +143,17 @@ function changelogWarnings(): string[] {
     ]
   }
 }
-const warnings = changelogWarnings()
+
+/** Si la próxima versión no está contada en /novedades, ni dicho que no hay nada que contar. */
+function readerNewsWarnings(): string[] {
+  try {
+    const news = JSON.parse(git(['show', `${sha}:src/lib/news/news.json`]))
+    return newsWarnings(news, pendingVersion(git(['show', `${sha}:CHANGELOG.md`]), lastTag()))
+  } catch (error) {
+    return [`No pude leer las novedades de los lectores: ${(error as Error).message}`]
+  }
+}
+const warnings = [...changelogWarnings(), ...readerNewsWarnings()]
 const printWarnings = () => warnings.forEach((warning) => console.warn(`Aviso: ${warning}`))
 printWarnings()
 

@@ -3,7 +3,9 @@
 //
 // - Sin argumentos: añade a «Sin publicar» los PR mergeados en origin/main desde el último
 //   release que el archivo todavía no nombra, con su título como borrador.
-// - Con una versión (1.27.0): hace lo mismo y «Sin publicar» pasa a ser esa versión.
+// - Con una versión (1.27.0): hace lo mismo y «Sin publicar» pasa a ser esa versión. También
+//   pasa a esa versión las novedades aprobadas de los lectores (src/lib/news/news.json) y dice
+//   si falta algo en ellas.
 // - --notes <versión>: escribe la sección de esa versión en la salida estándar, para
 //   release.yml. Solo lee el archivo, así que corre sin instalar dependencias.
 //
@@ -21,8 +23,10 @@ import {
   type ChangelogArgs,
 } from './changelog-plan.ts'
 import { mergedPullRequests } from './changelog-prs.ts'
+import { cutNews, newsWarnings } from './news-plan.ts'
 
 const FILE = path.join(import.meta.dirname, '..', 'CHANGELOG.md')
+const NEWS_FILE = path.join(import.meta.dirname, '..', 'src/lib/news/news.json')
 
 const git = (...args: string[]) =>
   execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
@@ -66,4 +70,18 @@ if (after === before) {
 } else {
   writeFileSync(FILE, after)
   console.log('CHANGELOG.md actualizado. Repasa las líneas nuevas: salen del título de cada PR.')
+}
+
+if (args.mode === 'cut') {
+  const version = `v${args.version}`
+  const news = cutNews(JSON.parse(readFileSync(NEWS_FILE, 'utf8')), version, today())
+  // Se carga aquí: --notes corre en CI sin instalar dependencias.
+  const prettier = await import('prettier')
+  const config = await prettier.resolveConfig(NEWS_FILE)
+  const text = await prettier.format(JSON.stringify(news), { ...config, filepath: NEWS_FILE })
+  if (text !== readFileSync(NEWS_FILE, 'utf8')) {
+    writeFileSync(NEWS_FILE, text)
+    console.log(`src/lib/news/news.json actualizado: las novedades de ${version}.`)
+  }
+  for (const warning of newsWarnings(news, version)) console.warn(`Aviso: ${warning}`)
 }

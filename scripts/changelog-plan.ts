@@ -139,6 +139,17 @@ export function cutVersion(changelog: string, version: string, date: string): st
   return render(intro, sections)
 }
 
+/** Las versiones del archivo que aún no se publicaron, de la más nueva a la más vieja. */
+function pendingSections(changelog: string, lastTag: string): Section[] {
+  const versions = parse(changelog).sections.filter((section) => section.name !== UNRELEASED)
+  const published = versions.findIndex((section) => section.name === lastTag)
+  return published < 0 ? versions : versions.slice(0, published)
+}
+
+/** La versión preparada para salir (v1.27.0), si ya tiene sección. */
+export const pendingVersion = (changelog: string, lastTag: string): string | undefined =>
+  pendingSections(changelog, lastTag)[0]?.name
+
 /**
  * Lo que le falta al changelog antes de lanzar lo que hay desde `lastTag`. Sin la lista de PR
  * (gh no respondió) mira solo lo que dice el archivo.
@@ -148,9 +159,7 @@ export function releaseWarnings(
   lastTag: string,
   pullRequests: readonly PullRequest[] = [],
 ): string[] {
-  const versions = parse(changelog).sections.filter((section) => section.name !== UNRELEASED)
-  const published = versions.findIndex((section) => section.name === lastTag)
-  const pending = published < 0 ? versions : versions.slice(0, published)
+  const pending = pendingSections(changelog, lastTag)
   const [next] = pending
   if (!next) {
     return [
