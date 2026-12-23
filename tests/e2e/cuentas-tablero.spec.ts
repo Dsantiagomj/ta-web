@@ -30,6 +30,21 @@ const scriptKb = (page: Page) =>
         .reduce((total, { transferSize }) => total + transferSize, 0) / 1000,
   )
 
+/**
+ * Sin fallos de accesibilidad en el panel, tal como está. Axe mide el color con la opacidad del
+ * momento: se espera a que acaben las animaciones.
+ */
+async function noViolations(page: Page) {
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .filter((one) => one.effect?.getComputedTiming().iterations !== Infinity)
+      .every((one) => one.playState !== 'running'),
+  )
+  const { violations } = await new AxeBuilder({ page }).include('.tb-panel').analyze()
+  expect(violations).toEqual([])
+}
+
 test('sin cuenta el tablero no existe: ni botón, ni petición, ni su código', async ({ page }) => {
   const asked: string[] = []
   const code: Promise<string>[] = []
@@ -78,8 +93,7 @@ test('un miembro ve quién busca gente en el paso y en la guía, y el foco vuelv
   await expect(row).toContainText(`Misión: ${seedGuide.title}`)
   await expect(row).toContainText('Voy esta noche a las nueve.')
   await expect(row).toContainText('Faltan 2')
-  const { violations } = await new AxeBuilder({ page }).include('.tb-panel').analyze()
-  expect(violations).toEqual([])
+  await noViolations(page)
 
   // Los suyos: una cuenta gratis no publica, así que solo habla de responder.
   await panel(page).getByRole('button', { name: 'Los míos' }).click()
@@ -100,12 +114,6 @@ test('un miembro ve quién busca gente en el paso y en la guía, y el foco vuelv
   await expect(panel(page).locator('.tb-ad')).toHaveCount(1)
   await context.close()
 })
-
-/** Sin fallos de accesibilidad en el panel, tal como está. */
-async function noViolations(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).include('.tb-panel').analyze()
-  expect(violations).toEqual([])
-}
 
 test('publicar, responder, sumar, quitar y reabrir, entre dos cuentas', async ({
   playwright,
