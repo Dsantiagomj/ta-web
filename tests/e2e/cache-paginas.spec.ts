@@ -10,6 +10,10 @@ import { seedRedirect } from './seed/redirects'
 // que un borrador entre en una página guardada, ni que cada dirección inventada deje una
 // entrada en disco. Cuenta propia: cada inicio de sesión reescribe las sesiones de la cuenta.
 
+// Las cookies de un miembro (src/lib/members/auth.ts y session-hint.ts), con y sin https.
+const MEMBER_COOKIES =
+  'ta-session=sesion.falsa; __Secure-ta-session=sesion.falsa; ta-member=1; ta-last-method=email'
+
 async function login(request: import('@playwright/test').APIRequestContext) {
   const response = await request.post('/api/users/login', { data: E2E_PANEL_USER_6 })
   expect(response.ok()).toBe(true)
@@ -37,10 +41,8 @@ test.describe('cabeceras de caché', () => {
   // El indicio de sesión (`ta-member`, SA-12) lo lee solo el navegador.
   test('con las cookies de un miembro, la guía sigue saliendo de la caché', async ({ request }) => {
     const path = `/${seedGuide.slug}`
-    const cookie =
-      'ta-session=sesion.falsa; __Secure-ta-session=sesion.falsa; ta-member=1; ta-last-method=email'
     const anonymous = await (await request.get(path)).text()
-    const response = await request.get(path, { headers: { cookie } })
+    const response = await request.get(path, { headers: { cookie: MEMBER_COOKIES } })
     expect(response.status()).toBe(200)
     expect(await response.text()).toBe(anonymous)
     expect(response.headers()['x-nextjs-cache']).toBe('HIT')
@@ -86,7 +88,7 @@ test.describe('cabeceras de caché', () => {
   })
 
   // Dinámicas en la web, guardadas en la CDN un rato (SA-14): iguales para todos, con o sin
-  // cookie de sesión.
+  // las cookies de un miembro.
   for (const { path, value } of [
     { path: '/buscar?q=es', value: 'public, max-age=0, s-maxage=300' },
     { path: '/sitemap.xml', value: 'public, max-age=0, s-maxage=3600' },
@@ -95,10 +97,9 @@ test.describe('cabeceras de caché', () => {
       value: 'public, max-age=300, s-maxage=300, stale-while-revalidate=300',
     },
   ]) {
-    test(`${path}: la CDN la guarda, igual con cookie de sesión`, async ({ request }) => {
-      const cookie = 'better-auth.session_token=sesion.falsa'
+    test(`${path}: la CDN la guarda, igual con las cookies de un miembro`, async ({ request }) => {
       const anonymous = await request.get(path)
-      const member = await request.get(path, { headers: { cookie } })
+      const member = await request.get(path, { headers: { cookie: MEMBER_COOKIES } })
       for (const response of [anonymous, member]) {
         expect(response.status()).toBe(200)
         expect(response.headers()['cache-control']).toBe(value)
