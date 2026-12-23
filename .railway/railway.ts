@@ -254,9 +254,11 @@ const DB_BACKUP_CRON = '30 5 * * *'
  *   intentan las dos corridas siguientes.
  * - Avisa a Sentry dos veces: `in_progress` tras volcar y, al salir, `ok` si todo salió bien o
  *   `error` si algo falló. Si la tarea ni arranca (o no llega a instalar curl), el monitor da
- *   la corrida por perdida a los 60 minutos; si se corta a medias, por colgada a los 120 del
- *   primer aviso, más de lo que tarda la corrida más larga. Sentry avisa en los dos casos. La
- *   primera llamada crea el monitor con esta configuración.
+ *   la corrida por perdida a los 60 minutos; si se corta a medias, por colgada a los 240 del
+ *   primer aviso: la corrida más larga, con cuatro copias por subir y R2 muy lento, ronda los
+ *   150. Sentry avisa en los dos casos. El aviso final no lleva `check_in_id`: sin él, Sentry
+ *   cierra el último `in_progress` del monitor. La primera llamada crea el monitor con esta
+ *   configuración.
  */
 export const DB_BACKUP_SCRIPT = [
   'set -eu',
@@ -269,7 +271,7 @@ export const DB_BACKUP_SCRIPT = [
   // DSN (https://<clave>@<host>/<proyecto>).
   'checkin() { [ -n "${SENTRY_DSN:-}" ] || return 0; k=${SENTRY_DSN#*://}; k=${k%%@*}; h=${SENTRY_DSN#*@}; ' +
     'net && curl -fsS -m 30 --retry 3 -o /dev/null -X POST -H "Content-Type: application/json" ' +
-    `--data "{\\"status\\":\\"$1\\",\\"environment\\":\\"production\\",\\"monitor_config\\":{\\"schedule\\":{\\"type\\":\\"crontab\\",\\"value\\":\\"${DB_BACKUP_CRON}\\"},\\"checkin_margin\\":60,\\"max_runtime\\":120,\\"timezone\\":\\"UTC\\",\\"failure_issue_threshold\\":1,\\"recovery_threshold\\":1}}" ` +
+    `--data "{\\"status\\":\\"$1\\",\\"environment\\":\\"production\\",\\"monitor_config\\":{\\"schedule\\":{\\"type\\":\\"crontab\\",\\"value\\":\\"${DB_BACKUP_CRON}\\"},\\"checkin_margin\\":60,\\"max_runtime\\":240,\\"timezone\\":\\"UTC\\",\\"failure_issue_threshold\\":1,\\"recovery_threshold\\":1}}" ` +
     '"https://${h%%/*}/api/${h##*/}/cron/db-backup/$k/" || echo "No se pudo avisar a Sentry" >&2; }',
   'finish() { rc=$?; rm -f "$f.part"; if [ "$rc" -eq 0 ]; then checkin ok; else checkin error; fi; exit "$rc"; }',
   'trap finish EXIT',
