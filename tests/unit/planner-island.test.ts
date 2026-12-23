@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { startPlanner } from '@/components/planner/planner-island'
+import { writeCharacters } from '@/lib/checklists/progress/character'
 import { markQuest } from '@/lib/checklists/progress/quest-done'
 import { PROGRESS_KEY, readProgress, writeProgress } from '@/lib/checklists/progress/store'
 import type { PlannerData } from '@/lib/planner/types'
@@ -67,7 +68,7 @@ const shopData: PlannerData = {
 let root: HTMLElement
 let stop: () => void
 
-const mount = (planner: PlannerData = data) => {
+const mount = (planner: PlannerData = data, characters: string[] = []) => {
   document.body.innerHTML = `<main data-plan-root>
     <p data-plan-who hidden></p>
     <ul data-plan-grid>
@@ -81,7 +82,7 @@ const mount = (planner: PlannerData = data) => {
     <div data-plan-out></div>
   </main>`
   root = document.querySelector('main')!
-  stop = startPlanner(root, planner)
+  stop = startPlanner(root, planner, characters)
 }
 
 const out = () => root.querySelector('[data-plan-out]')!
@@ -739,5 +740,150 @@ describe('«Antes de empezar»', () => {
     card('esmeralda').click()
     const first = out().querySelector('.shop-stop .plan-stop__n')!.textContent
     expect(first).toBe('Antes de la parada 2')
+  })
+
+  // El personaje lo apunta la cabecera cuando el servidor le dice quién mira: puede llegar
+  // después de que el miembro ya haya tocado algo.
+  describe('cuando el personaje llega después de tocar algo', () => {
+    const arrive = (id: string) =>
+      writeCharacters(localStorage, {
+        v: 1,
+        active: id,
+        list: [{ id, name: id, server: null, head: null, readOnly: false }],
+      })
+    const saved = (key: string) => JSON.parse(localStorage.getItem(`ta-web:planner${key}`)!)
+    const save = (key: string, state: Record<string, unknown>) =>
+      localStorage.setItem(`ta-web:planner${key}`, JSON.stringify(state))
+
+    it('lo que cambió en esta visita pasa al personaje, sin tocar lo demás que tenía', () => {
+      vi.useFakeTimers()
+      const before = { picks: ['purpura'], runs: ['viejo@1'], owned: { '12': 1 }, dungeons: [] }
+      save('', before)
+      save(':c1', { picks: ['purpura'], runs: ['x@1'], owned: { '10': 2 }, dungeons: ['4-5'] })
+      mount(beforeData, ['c1'])
+      card('esmeralda').click()
+      markKwak()
+      card('purpura').click()
+      arrive('c1')
+      vi.advanceTimersByTime(500)
+
+      expect(saved(':c1')).toEqual({
+        picks: ['esmeralda'],
+        runs: ['x@1'],
+        owned: { '10': 2 },
+        dungeons: ['4-5', '7'],
+      })
+      expect(rows()).toHaveLength(0)
+      expect(card('purpura').getAttribute('aria-pressed')).toBe('false')
+      // La clave sin personaje queda como estaba: lo de otras visitas no es de nadie conocido.
+      expect(saved('')).toEqual(before)
+    })
+
+    it('las cantidades y las mazmorras juntas también, y la clave suelta nueva se quita', () => {
+      mount(data, ['c1'])
+      card('esmeralda').click()
+      card('purpura').click()
+      out().querySelector<HTMLButtonElement>('[data-plan-run]')!.click()
+      const { runs } = saved('')
+      arrive('c1')
+      expect(runs).toHaveLength(1)
+      expect(saved(':c1')).toMatchObject({ picks: ['esmeralda', 'purpura'], runs })
+      expect(localStorage.getItem('ta-web:planner')).toBeNull()
+      stop()
+
+      localStorage.clear()
+      save(':c1', { picks: ['purpura'], owned: { '10': 4, '12': 1 } })
+      mount(shopData, ['c1'])
+      card('esmeralda').click()
+      document.querySelector<HTMLElement>('[data-plan-view="compras"]')!.click()
+      out().querySelector<HTMLButtonElement>('[data-shop-step="1"][data-item="10"]')!.click()
+      arrive('c1')
+      expect(saved(':c1')).toMatchObject({
+        picks: ['purpura', 'esmeralda'],
+        owned: { '10': 1, '12': 1 },
+      })
+    })
+
+    it('lo que se deshizo antes de que llegara no cuenta como cambio', () => {
+      save(':c1', { picks: ['esmeralda'], dungeons: ['7'] })
+      mount(beforeData, ['c1'])
+      card('esmeralda').click()
+      markKwak()
+      toastEl().querySelector<HTMLButtonElement>('.qd-toast__act')!.click()
+      card('esmeralda').click()
+      arrive('c1')
+      expect(saved(':c1')).toMatchObject({ picks: ['esmeralda'], dungeons: ['7'] })
+    })
+
+    it('el Dofus de ?dofus= llega con lo demás, y si se quitó, se quita', () => {
+      window.history.replaceState(null, '', '/planificador?dofus=purpura')
+      mount(beforeData, ['c1'])
+      card('esmeralda').click()
+      arrive('c1')
+      expect(saved(':c1').picks).toEqual(['purpura', 'esmeralda'])
+      stop()
+
+      localStorage.clear()
+      save(':c1', { picks: ['purpura'] })
+      window.history.replaceState(null, '', '/planificador?dofus=purpura')
+      mount(beforeData, ['c1'])
+      card('purpura').click()
+      arrive('c1')
+      expect(card('purpura').getAttribute('aria-pressed')).toBe('false')
+      expect(saved(':c1').picks).toEqual([])
+    })
+
+    it('un ?dofus= que no es de una guía publicada no pasa al personaje', () => {
+      window.history.replaceState(null, '', '/planificador?dofus=inventado')
+      mount(beforeData, ['c1'])
+      card('esmeralda').click()
+      arrive('c1')
+      expect(saved(':c1').picks).toEqual(['esmeralda'])
+    })
+
+    it('cambiar después de personaje no arrastra nada, tampoco ?dofus= ni «Deshacer»', () => {
+      vi.useFakeTimers()
+      save(':c2', { picks: ['esmeralda'], dungeons: ['7'] })
+      window.history.replaceState(null, '', '/planificador?dofus=purpura')
+      mount(beforeData, ['c1', 'c2'])
+      markKwak()
+      arrive('c1')
+      expect(saved(':c1')).toMatchObject({ picks: ['purpura'], dungeons: ['7'] })
+      arrive('c2')
+      vi.advanceTimersByTime(500)
+      expect(card('purpura').getAttribute('aria-pressed')).toBe('false')
+      expect(toastEl().querySelector('.qd-toast__act')).toBeNull()
+      // Salir y volver a entrar tampoco es una primera llegada.
+      writeCharacters(localStorage, null)
+      card('purpura').click()
+      arrive('c2')
+      expect(card('purpura').getAttribute('aria-pressed')).toBe('false')
+      expect(saved(':c2')).toEqual({ picks: ['esmeralda'], dungeons: ['7'] })
+    })
+
+    it('un personaje que no es de quien abrió la página no recibe nada', () => {
+      vi.useFakeTimers()
+      window.history.replaceState(null, '', '/planificador?dofus=purpura')
+      save(':ajeno', { picks: ['esmeralda'], dungeons: ['4-5'] })
+      mount(beforeData, ['c1'])
+      markKwak()
+      arrive('ajeno')
+      vi.advanceTimersByTime(500)
+      expect(saved(':ajeno')).toEqual({ picks: ['esmeralda'], dungeons: ['4-5'] })
+      expect(card('purpura').getAttribute('aria-pressed')).toBe('false')
+      expect(saved('').dungeons).toEqual(['7'])
+    })
+
+    it('con el planificador abierto en otra pestaña, no pierde lo suyo', () => {
+      mount(beforeData, ['c1'])
+      card('esmeralda').click()
+      markKwak()
+      // La otra pestaña ya conoce al personaje y dejó la clave suelta como estaba.
+      localStorage.removeItem('ta-web:planner')
+      window.dispatchEvent(new StorageEvent('storage', { key: 'ta-web:planner' }))
+      expect(card('esmeralda').getAttribute('aria-pressed')).toBe('true')
+      arrive('c1')
+      expect(saved(':c1')).toMatchObject({ picks: ['esmeralda'], dungeons: ['7'] })
+    })
   })
 })

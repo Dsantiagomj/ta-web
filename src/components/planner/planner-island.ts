@@ -11,6 +11,9 @@
 // - Dos vistas bajo las tarjetas: «Tu ruta» y «Lista de compras» (PREM-11), que suma lo que
 //   piden las guías de las misiones que quedan en la ruta. Lo que el personaje ya tiene se guarda
 //   en la misma clave (`owned`); `?vista=compras` abre la lista y se mantiene al cambiar.
+// - El personaje puede llegar después del primer clic: lo apunta la cabecera cuando el servidor
+//   dice quién mira. Lo cambiado hasta entonces en esta visita se le pasa la primera vez que
+//   llega, si es de quien abrió la página; cambiar de personaje después no arrastra nada.
 // - Se vuelve a calcular al elegir, con cada guardado del progreso y al cambiar de personaje.
 // - Las filas no llevan `data-q`: ese atributo lo busca la isla de «Misiones hechas» y les
 //   pondría sus propios botones.
@@ -34,12 +37,16 @@ import {
 } from '@/lib/checklists/progress/store'
 import { beforeDungeons, splitBefore } from '@/lib/planner/client/before'
 import {
+  applyChanges,
   dofusLeft,
   doneInPicked,
   emptyState,
   joinList,
   leftLabel,
   mergePicks,
+  noChanges,
+  noteArrival,
+  noteChanges,
   parseState,
   plannerKey,
   plural,
@@ -140,8 +147,15 @@ function picture(image: ImageAsset, alt: string): HTMLElement {
 
 let started = false
 
-/** Arranca el planificador sobre `root` con los datos del servidor; devuelve cómo pararlo. */
-export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
+/**
+ * Arranca el planificador sobre `root` con los datos del servidor; devuelve cómo pararlo.
+ * `ownCharacters` son los personajes de quien abrió la página (sus ids).
+ */
+export function startPlanner(
+  root: HTMLElement,
+  data: PlannerData,
+  ownCharacters: readonly string[],
+): () => void {
   if (started) return () => {}
   let storage: Storage
   try {
@@ -165,6 +179,9 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
   let readOnly = activeReadOnly(storage)
   let characterId = activeCharacter(readCharacters(storage))?.id ?? null
   let state: PlannerState = emptyState()
+  // Hasta que se conoce al personaje, lo tocado va a la clave suelta y se apunta aquí para él.
+  let waiting = characterId === null
+  const changes = noChanges()
   // El Dofus de `?dofus=`: se añade al llegar y de nuevo si el personaje aparece después.
   let arrival: string | null = new URLSearchParams(window.location.search).get('dofus')
   type View = 'ruta' | 'compras'
@@ -185,18 +202,47 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
     }
   }
 
-  const loadState = () => {
-    let raw: string | null = null
+  const readRaw = (key: string): string | null => {
     try {
-      raw = storage.getItem(plannerKey(characterId))
+      return storage.getItem(key)
     } catch {
       // Sin almacenamiento, la ruta empieza sin nada elegido.
+      return null
     }
-    state = parseState(raw)
-    const picks = mergePicks(state.picks, arrival, known)
-    if (picks !== state.picks) {
-      state = { ...state, picks }
-      saveState()
+  }
+  /** La clave suelta al llegar: lo de otras visitas, que no se sabe de quién es. */
+  const looseBefore = waiting ? readRaw(plannerKey(null)) : null
+
+  const loadState = () => {
+    const saved = parseState(readRaw(plannerKey(characterId)))
+    const picks = mergePicks(saved.picks, arrival, known)
+    state = waiting ? applyChanges({ ...saved, picks }, changes) : { ...saved, picks }
+    if (picks !== saved.picks) saveState()
+  }
+
+  /** Cambia lo que se guarda; mientras no se conoce al personaje, también lo apunta para él. */
+  const update = (next: PlannerState) => {
+    if (waiting) noteChanges(changes, state, next)
+    state = next
+    saveState()
+  }
+
+  /** El Dofus de `?dofus=` también es de esta visita, si es de una guía publicada. */
+  const keepArrival = () => {
+    if (waiting && arrival && known.includes(arrival)) noteArrival(changes, arrival)
+  }
+
+  /** La primera llegada del personaje: lo de esta visita pasa a él y sale de la clave suelta. */
+  const giveToCharacter = () => {
+    keepArrival()
+    waiting = false
+    state = applyChanges(state, changes)
+    saveState()
+    try {
+      if (looseBefore === null) storage.removeItem(plannerKey(null))
+      else storage.setItem(plannerKey(null), looseBefore)
+    } catch {
+      // Se queda en la clave suelta, que con personaje ya no se lee.
     }
   }
 
@@ -217,6 +263,13 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
     toast.setAttribute('data-visible', '')
     clearTimeout(timer)
     timer = setTimeout(() => toast.removeAttribute('data-visible'), TOAST_MS)
+  }
+
+  /** Quita el aviso y su «Deshacer». */
+  const hush = () => {
+    clearTimeout(timer)
+    toast.removeAttribute('data-visible')
+    toast.replaceChildren()
   }
 
   // ---------- las tarjetas ----------
@@ -1002,8 +1055,7 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
   const setBefore = (key: string, on: boolean): boolean => {
     if (state.dungeons.includes(key) === on) return false
     const dungeons = on ? [...state.dungeons, key] : state.dungeons.filter((item) => item !== key)
-    state = { ...state, dungeons }
-    saveState()
+    update({ ...state, dungeons })
     return true
   }
 
@@ -1037,9 +1089,9 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
       ? state.picks.filter((item) => item !== slug)
       : [...state.picks, slug]
     // Lo que el lector decide pesa más que el `?dofus=` con el que llegó.
+    keepArrival()
     arrival = null
-    state = { ...state, picks }
-    saveState()
+    update({ ...state, picks })
     render(true)
   }
 
@@ -1047,8 +1099,7 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
     const runs = state.runs.includes(id)
       ? state.runs.filter((item) => item !== id)
       : [...state.runs, id]
-    state = { ...state, runs }
-    saveState()
+    update({ ...state, runs })
     button.setAttribute('aria-pressed', String(runs.includes(id)))
   }
 
@@ -1091,8 +1142,7 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
     const owned = { ...state.owned }
     if (next > 0) owned[String(id)] = next
     else delete owned[String(id)]
-    state = { ...state, owned }
-    saveState()
+    update({ ...state, owned })
     if (next < row.need) {
       draw()
       return true
@@ -1104,8 +1154,7 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
       const back = { ...state.owned }
       if (row.have > 0) back[String(id)] = row.have
       else delete back[String(id)]
-      state = { ...state, owned: back }
-      saveState()
+      update({ ...state, owned: back })
       draw()
     })
     window.setTimeout(
@@ -1151,8 +1200,7 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
     if (shopUngot) {
       const owned = { ...state.owned }
       delete owned[shopUngot]
-      state = { ...state, owned }
-      saveState()
+      update({ ...state, owned })
       draw()
     }
   }
@@ -1231,8 +1279,18 @@ export function startPlanner(root: HTMLElement, data: PlannerData): () => void {
     readOnly = activeReadOnly(storage)
     const next = activeCharacter(readCharacters(storage))?.id ?? null
     if (next !== characterId) {
+      const first = waiting && next !== null
+      // `?dofus=` es para el primer personaje: no pasa al siguiente ni a uno de otra cuenta.
+      const own = first && ownCharacters.includes(next)
+      if (!own) {
+        arrival = null
+        waiting = waiting && !first
+        // El «Deshacer» que quede a la vista es de lo que marcó el personaje anterior.
+        hush()
+      }
       characterId = next
       loadState()
+      if (own) giveToCharacter()
     }
     if (!holding) render()
   }
