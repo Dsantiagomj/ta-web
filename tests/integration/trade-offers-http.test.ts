@@ -9,6 +9,7 @@ import { lockMemberComments } from '@/lib/comments/store'
 import { deleteAccountData } from '@/lib/members/account-data'
 import { takeLimit } from '@/lib/members/account-http'
 import { createMemberAuth } from '@/lib/members/auth'
+import { writeEntries } from '@/lib/members/progress'
 import {
   memberCommentBlock,
   memberEntitlement,
@@ -63,7 +64,7 @@ let payload: Payload
 const db = () => payload.db.drizzle
 const withSessions = () => createMemberAuth(db(), { env: ENV, plugins: [testUtils()] })
 let auth: ReturnType<typeof withSessions>
-const almas = tradeFixtures(() => payload, NOW)
+const fixtures = tradeFixtures(() => payload, NOW)
 
 beforeAll(async () => {
   payload = await startPayload()
@@ -73,7 +74,7 @@ beforeEach(async () => {
   await db().delete(memberTradeList)
 })
 afterAll(async () => {
-  await almas.cleanup()
+  await fixtures.cleanup()
   await payload.destroy()
 })
 
@@ -188,8 +189,8 @@ const endPremium = (who: Trader) =>
 /** Lin da el 101 y Kiwi el 102, los dos con Premium y publicados. */
 async function pair(lin: Souls = { 101: 2, 103: 3 }, kiwi: Souls = { 102: 2, 104: 3 }) {
   return Promise.all([
-    almas.person('Lin', { souls: lin }),
-    almas.person('Kiwi', { souls: kiwi }),
+    fixtures.person('Lin', { souls: lin }),
+    fixtures.person('Kiwi', { souls: kiwi }),
   ] as const)
 }
 /** Una oferta de Lin a Kiwi, esperando respuesta. */
@@ -262,7 +263,7 @@ describe.each([
   ],
 ] as const)('lo que comparten todas: %s %s', (method, path, body, call) => {
   it('apagado no existe, y sin sesión no se sabe nada', async () => {
-    const lin = await almas.person('Lin')
+    const lin = await fixtures.person('Lin')
     const off = deps({ env: { ...ENV, TRADES_ENABLED: undefined } })
     expect((await call(await request(lin, path, body), off)).status).toBe(404)
     const nobody = await call(await request(null, path, body), deps())
@@ -271,7 +272,7 @@ describe.each([
   })
 
   it.runIf(method === 'POST')('no acepta otro origen ni un campo de más', async () => {
-    const lin = await almas.person('Lin')
+    const lin = await fixtures.person('Lin')
     const elsewhere = await request(lin, path, body, 'https://otro.example')
     expect((await call(elsewhere, deps())).status).toBe(403)
     const extra = await request(lin, path, { ...body, memberId: 'otra' })
@@ -343,7 +344,9 @@ describe('POST /api/intercambios', () => {
     })
     // Ofrecer no cambia las almas de nadie, ni las reserva.
     expect(await progressOf(lin, kiwi)).toEqual(before)
-    expect((await offer(await almas.person('Nox', { souls: { 101: 2 } }), kiwi)).status).toBe(201)
+    expect((await offer(await fixtures.person('Nox', { souls: { 101: 2 } }), kiwi)).status).toBe(
+      201,
+    )
   })
 
   it('una respuesta no dice la cuenta ni el correo de nadie', async () => {
@@ -356,10 +359,10 @@ describe('POST /api/intercambios', () => {
   })
 
   it('una cuenta gratis ofrece cualquier alma marcada, sin contador que mirar', async () => {
-    const kiwi = await almas.person('Kiwi', { souls: { 102: 2 } })
-    const lin = await almas.person('Lin', { premium: false, listed: false, souls: { 101: 1 } })
+    const kiwi = await fixtures.person('Kiwi', { souls: { 102: 2 } })
+    const lin = await fixtures.person('Lin', { premium: false, listed: false, souls: { 101: 1 } })
     expect((await offer(lin, kiwi, { gives: { 101: 3 } })).status).toBe(201)
-    const nox = await almas.person('Nox', { premium: false, listed: false, souls: { 103: 1 } })
+    const nox = await fixtures.person('Nox', { premium: false, listed: false, souls: { 103: 1 } })
     expect(await offer(nox, kiwi)).toMatchObject({
       status: 409,
       body: { error: 'souls_unavailable', missing: { gives: [101], gets: [] } },
@@ -385,19 +388,22 @@ describe('POST /api/intercambios', () => {
   it.each([
     ['uno que no existe', async () => randomUUID()],
     ['algo que no es un id', async () => 'nada'],
-    ['uno que no publica', async () => almas.person('P', { listed: false, souls: { 102: 2 } })],
-    ['uno de otro servidor', async () => almas.person('P', { server: 'Dakal', souls: { 102: 2 } })],
-    ['uno sin Premium', async () => almas.person('P', { premium: false, souls: { 102: 2 } })],
+    ['uno que no publica', async () => fixtures.person('P', { listed: false, souls: { 102: 2 } })],
+    [
+      'uno de otro servidor',
+      async () => fixtures.person('P', { server: 'Dakal', souls: { 102: 2 } }),
+    ],
+    ['uno sin Premium', async () => fixtures.person('P', { premium: false, souls: { 102: 2 } })],
   ])('a quien no sale en las listas, como a quien no existe: %s', async (_, who) => {
-    const lin = await almas.person('Lin', { souls: { 101: 2 } })
+    const lin = await fixtures.person('Lin', { souls: { 101: 2 } })
     expect(await offer(lin, await who())).toEqual(MISSING)
   })
 
   it('ni a otro personaje propio, ni con el personaje de otra persona', async () => {
     const [lin, kiwi] = await pair()
-    const other = await almas.character(lin.id, 'La otra', { listed: true, souls: { 102: 2 } })
+    const other = await fixtures.character(lin.id, 'La otra', { listed: true, souls: { 102: 2 } })
     expect(await offer(lin, other)).toEqual(MISSING)
-    const nox = await almas.person('Nox', { souls: { 101: 2 } })
+    const nox = await fixtures.person('Nox', { souls: { 101: 2 } })
     expect(await offer({ ...nox, profile: lin.profile }, kiwi)).toEqual(MISSING)
   })
 
@@ -462,7 +468,7 @@ describe('POST /api/intercambios', () => {
     const back = await offer(kiwi, lin, { gives: { 102: 1 }, gets: { 103: 1 } })
     expect(back).toMatchObject({ status: 409, body: { error: 'already_open', trade: { id } } })
     // Con otro personaje es otro cambio.
-    const other = await almas.character(lin.id, 'La otra', { souls: { 101: 2 } })
+    const other = await fixtures.character(lin.id, 'La otra', { souls: { 101: 2 } })
     expect((await offer({ ...lin, profile: other }, kiwi)).status).toBe(201)
   })
 
@@ -489,15 +495,15 @@ describe('POST /api/intercambios', () => {
   })
 
   it('no más ofertas esperando de las que caben: las que le hacen no cuentan', async () => {
-    const lin = await almas.person('Lin', { souls: { 101: 2, 102: 2 } })
+    const lin = await fixtures.person('Lin', { souls: { 101: 2, 102: 2 } })
     const people = await Promise.all(
       Array.from({ length: MAX_OPEN_TRADES + 1 }, (_, i) =>
-        almas.person(`P${i}`, { souls: { 102: 2, 101: 2 } }),
+        fixtures.person(`P${i}`, { souls: { 102: 2, 101: 2 } }),
       ),
     )
     const [last, ...rest] = people
     expect((await offer(last!, lin)).status).toBe(201)
-    const nox = await almas.person('Nox', { souls: { 102: 2 } })
+    const nox = await fixtures.person('Nox', { souls: { 102: 2 } })
     // A la vez: se cuentan de una en una.
     const made = await Promise.all([...rest, nox].map((who) => offer(lin, who)))
     expect(made.filter((one) => one.status === 201)).toHaveLength(MAX_OPEN_TRADES)
@@ -523,7 +529,7 @@ describe('POST /api/intercambios', () => {
 describe('GET /api/intercambios/[id]', () => {
   it('otra persona, un id inventado y algo que no es un id responden lo mismo', async () => {
     const { id } = await open()
-    const nox = await almas.person('Nox', { souls: { 101: 2, 102: 2 } })
+    const nox = await fixtures.person('Nox', { souls: { 101: 2, 102: 2 } })
     expect(await read(nox, id)).toEqual(MISSING)
     expect(await read(nox, randomUUID())).toEqual(MISSING)
     expect(await read(nox, 'nada')).toEqual(MISSING)
@@ -598,7 +604,7 @@ describe('GET /api/intercambios/[id]', () => {
 
   it('en la lista, los que siguen van antes que los cerrados', async () => {
     const { lin, kiwi, id } = await open()
-    const nox = await almas.person('Nox', { souls: { 102: 2 } })
+    const nox = await fixtures.person('Nox', { souls: { 102: 2 } })
     const second = (await offer(lin, nox, {}, LATER(1000))).body.id!
     await act(kiwi, id, 'reject', 1, LATER(2000))
     expect((await mine(lin, LATER(3000))).map((one) => one.id)).toEqual([second, id])
@@ -609,7 +615,7 @@ describe('una lista que no cabe entera', () => {
   it('trae primero los que esperan su respuesta, y dice que hay más', async () => {
     const { lin, kiwi, id } = await open()
     const [nox, tam] = await Promise.all(
-      ['Nox', 'Tam'].map((name) => almas.person(name, { souls: { 101: 2, 102: 2 } })),
+      ['Nox', 'Tam'].map((name) => fixtures.person(name, { souls: { 101: 2, 102: 2 } })),
     )
     // El más viejo es el que espera a Lin; lo último que se movió, un cambio cerrado.
     const waits = (await offer(nox!, lin, { gives: { 102: 1 }, gets: { 101: 1 } })).body.id!
@@ -758,7 +764,7 @@ describe('POST /api/intercambios/[id]/estado', () => {
     expect(await kinds(id)).toEqual(['offer', 'accept'])
     expect(await progressOf(lin, kiwi)).toEqual(before)
     // Lo reservado deja de salir en las listas.
-    const nox = await almas.person('Nox')
+    const nox = await fixtures.person('Nox')
     const seen = async (who: Trader) => {
       const path = `/gente/${who.profile}?profile=${nox.profile}`
       const shown = await handleTradePerson(await request(nox, path), who.profile, deps())
@@ -770,7 +776,7 @@ describe('POST /api/intercambios/[id]/estado', () => {
 
   it('dos ofertas por la misma última repetida, aceptadas a la vez: solo sale una', async () => {
     const [lin, kiwi] = await pair()
-    const nox = await almas.person('Nox', { souls: { 102: 2 } })
+    const nox = await fixtures.person('Nox', { souls: { 102: 2 } })
     // Lin tiene una sola 101 de más y se la ofrece a los dos.
     const one = (await offer(lin, kiwi)).body.id!
     const two = (await offer(lin, nox)).body.id!
@@ -790,6 +796,51 @@ describe('POST /api/intercambios/[id]/estado', () => {
     // La que no salió se puede contestar con otra cosa.
     const [who, id] = answers[0]!.status === 409 ? ([kiwi, one] as const) : ([nox, two] as const)
     expect((await counter(who, id, 1, { gives: { 102: 1 }, gets: { 103: 1 } })).status).toBe(200)
+  })
+
+  it('cuatro cambios que quieren la misma, ofrecida o pedida, aceptados a la vez: sale uno', async () => {
+    for (let i = 0; i < 5; i += 1) {
+      const lin = await fixtures.person('Lin', { souls: { 101: 2 } })
+      const people = await Promise.all(
+        ['A', 'B', 'C', 'D'].map((name) => fixtures.person(name, { souls: { 102: 2 } })),
+      )
+      const trades = await Promise.all(
+        people.map((who, k) =>
+          k % 2
+            ? fixtures.trade(who, lin, { from: side({ 102: 1 }), to: side({ 101: 1 }) })
+            : fixtures.trade(lin, who, { from: side({ 101: 1 }), to: side({ 102: 1 }) }),
+        ),
+      )
+      const answers = await Promise.all(
+        trades.map((trade, k) => act(k % 2 ? lin : people[k]!, trade.id, 'accept')),
+      )
+      expect(answers.map((one) => one.status).sort()).toEqual([200, 409, 409, 409])
+    }
+  })
+
+  it.each([
+    ['primero acepta', 200],
+    ['primero baja', 409],
+  ] as const)('el contador baja mientras aceptan: %s', async (_, status) => {
+    const { lin, kiwi, id } = await open()
+    const lower = async () => {
+      const entry = { kind: 'soul', key: '101', value: true, removed: false } as const
+      await writeEntries(db(), lin.profile, [{ ...entry, at: NOW.getTime() + 1000 }])
+    }
+    let taken: ReturnType<typeof act> | undefined
+    let lowered: Promise<void> | undefined
+    const steps = [() => (taken = act(kiwi, id, 'accept')), () => (lowered = lower())]
+    await db().transaction(async (tx) => {
+      const own = eq(memberProfile.id, lin.profile)
+      await tx.select({ id: memberProfile.id }).from(memberProfile).where(own).for('update')
+      // El cerrojo se da por orden de llegada.
+      for (const [i, step] of (status === 200 ? steps : steps.reverse()).entries()) {
+        void step()
+        await untilWaiting(i + 1)
+      }
+    })
+    await lowered
+    expect((await taken)!.status).toBe(status)
   })
 
   it('las dos personas aceptan rondas distintas a la vez: vale una', async () => {
@@ -845,8 +896,8 @@ describe('POST /api/intercambios/[id]/estado', () => {
   })
 
   it('sin Premium no hay contador que mirar: se acepta, y lo abierto sigue si se le acaba', async () => {
-    const kiwi = await almas.person('Kiwi', { souls: { 102: 2 } })
-    const lin = await almas.person('Lin', { premium: false, listed: false, souls: { 101: 1 } })
+    const kiwi = await fixtures.person('Kiwi', { souls: { 102: 2 } })
+    const lin = await fixtures.person('Lin', { premium: false, listed: false, souls: { 101: 1 } })
     const id = (await offer(lin, kiwi)).body.id!
     await endPremium(kiwi)
     await setCount(kiwi, 102, 1)
@@ -893,7 +944,7 @@ describe('POST /api/intercambios/[id]/estado', () => {
   it.each(['lin', 'kiwi'] as const)('%s cancela uno aceptado y las almas vuelven', async (who) => {
     const trade = await accepted()
     const { lin, kiwi, id } = trade
-    const nox = await almas.person('Nox', { souls: { 102: 2 } })
+    const nox = await fixtures.person('Nox', { souls: { 102: 2 } })
     expect((await offer(lin, nox)).body.error).toBe('souls_unavailable')
     expect((await act(trade[who], id, 'cancel')).body.trade).toMatchObject({ state: 'cancelled' })
     expect((await offer(lin, nox)).status).toBe(201)
@@ -928,7 +979,7 @@ describe('POST /api/intercambios/[id]/estado', () => {
   })
 
   it('no más cambios por minuto de los que tocan', async () => {
-    const lin = await almas.person('Lin')
+    const lin = await fixtures.person('Lin')
     const tries = await Promise.all(
       Array.from({ length: TRADE_LIMITS.edit.max + 1 }, () => act(lin, randomUUID(), 'accept')),
     )
@@ -949,7 +1000,7 @@ describe('borrar la cuenta', () => {
     expect(await row(id)).toBeUndefined()
     expect(await mine(kiwi)).toEqual([])
     expect(await progressOf(kiwi)).toEqual(before)
-    const nox = await almas.person('Nox', { souls: { 101: 2 } })
+    const nox = await fixtures.person('Nox', { souls: { 101: 2 } })
     expect((await offer(nox, kiwi)).status).toBe(201)
   })
 
@@ -979,7 +1030,7 @@ describe('borrar la cuenta', () => {
   it('a la vez que la otra acepta u ofrece no se queda nadie esperando', async () => {
     for (let i = 0; i < 6; i += 1) {
       const { lin, kiwi, id } = await open()
-      const nox = await almas.person('Nox', { souls: { 101: 2, 102: 2 } })
+      const nox = await fixtures.person('Nox', { souls: { 101: 2, 102: 2 } })
       const answers = await together(lin.profile, [
         () => act(kiwi, id, 'accept'),
         () => offer(nox, lin, { gives: { 102: 1 }, gets: { 103: 1 } }),
