@@ -1,4 +1,4 @@
-import type { AccessArgs, ArrayField, BlocksField, Field, GroupField } from 'payload'
+import type { Access, AccessArgs, ArrayField, BlocksField, Field, GroupField } from 'payload'
 import { describe, expect, it } from 'vitest'
 
 import { layoutFields } from './helpers/fields'
@@ -14,7 +14,6 @@ import { validateOptionalUrl } from '@/collections/Media'
 import {
   dropEmptyStepsOnPublish,
   QuestGuides,
-  questGuidesAccess,
   validateGuideSlug,
   validateGuideTitle,
   validatePickedDungeonNote,
@@ -38,6 +37,11 @@ function field(name: string, fields: Field[] = QuestGuides.fields): Field {
 function accessArgs(user: unknown): AccessArgs {
   return { req: { user } } as unknown as AccessArgs
 }
+
+const questGuidesAccess = QuestGuides.access as Record<
+  'read' | 'create' | 'update' | 'delete',
+  Access
+>
 
 const panelUser = { id: 1, email: 'torre@torrentearcano.test', collection: 'users', role: 'admin' }
 const editorUser = {
@@ -492,9 +496,5 @@ describe('permisos de quest-guides', () => {
       or: [{ originalUrl: { exists: false } }, { originalUrl: { equals: '' } }],
     })
     expect(questGuidesAccess.delete(accessArgs(panelUser))).toBe(true)
-  })
-
-  it('la colección usa estos permisos', () => {
-    expect(QuestGuides.access).toBe(questGuidesAccess)
   })
 })
