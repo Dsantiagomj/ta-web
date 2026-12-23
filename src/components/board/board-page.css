@@ -244,8 +244,15 @@ body:has(.tb-page) .kofi-dock {
   flex: 1;
 }
 
+/* Bajo lo elegido, con su texto en el mismo borde. */
 .tb-other {
-  align-self: flex-start;
+  justify-self: start;
+  margin: 0.125rem 0 -0.5rem -0.75rem;
+  padding-inline: 0.75rem;
+}
+
+.tb-other[data-tone='ghost'] {
+  color: var(--color-accent);
 }
 
 .tb-found {

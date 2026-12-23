@@ -36,6 +36,5 @@ export const boardPageStrings = {
     none: 'No hay nada con ese nombre.',
     failed: 'No se pudo buscar. Prueba otra vez.',
     results: 'Resultados',
-    change: 'Elegir otra cosa',
   },
 } as const

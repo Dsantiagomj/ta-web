@@ -60,6 +60,7 @@ export const boardStrings = {
   },
   form: {
     what: 'Para qué',
+    other: 'Elegir otra cosa',
     kinds: { dungeon: 'Mazmorra', quest: 'Misión entera', step: 'Paso entero' },
     needed: 'Cuánta gente falta',
     less: 'Uno menos',

@@ -177,10 +177,38 @@ describe('la página del tablero', () => {
     answers.set('GET /api/tablero?', json({ posts: [], next: null }))
     await type(select('Qué buscan'), 'step')
     await says('Ningún anuncio con estos filtros en Tal Kasha.')
+    // El que estaba al lado tampoco cumple los filtros.
+    await says('Elige un anuncio para leerlo y responder.')
+    expect(address()).toBe('/tablero')
     answers.set('GET /api/tablero?', both)
     await press(button('Quitar filtros'))
     await says('Kiwi', '.tb-panes__l')
     expect(query()).toEqual({ server: 'Tal Kasha' })
+    await until(() => expect(address()).toBe('/tablero?anuncio=a1'))
+  })
+
+  it('al filtrar, el de al lado sigue si cumple los filtros; si no, sale el primero que cumple', async () => {
+    await mount()
+    await says('Caduca en 3 días', '.tb-swap')
+    await press(button('El barbero de Anutropía'))
+    answers.set('GET /api/tablero?', json({ posts: [boardPost(), A2], next: null }))
+    await type(select('Servidor'), '')
+    await until(() => expect(query()).toEqual({}))
+    expect(address()).toBe('/tablero?anuncio=a2')
+    answers.set('GET /api/tablero?', json({ posts: [boardPost()], next: null }))
+    select('Qué buscan').focus()
+    await type(select('Qué buscan'), 'dungeon')
+    await until(() => expect(address()).toBe('/tablero?anuncio=a1'))
+    expect(document.activeElement).toBe(select('Qué buscan'))
+  })
+
+  it('al filtrar mientras se escribe un anuncio, el formulario sigue ahí', async () => {
+    await mount({ premium: true, href: '/tablero?publicar=1' })
+    await says('Kiwi')
+    answers.set('GET /api/tablero?', json({ posts: [], next: null }))
+    await type(select('Qué buscan'), 'step')
+    await says('Ningún anuncio con estos filtros en Tal Kasha.')
+    expect(address()).toBe('/tablero?publicar=1')
   })
 
   it('con otros filtros y sin red dice que no cargó, no deja los de antes', async () => {
@@ -281,6 +309,8 @@ describe('publicar desde la página', () => {
     await type(select('Para qué'), 'rey')
     await until(() => expect($('.tb-found button')).not.toBeNull())
     await press($('.tb-found button')!)
+    // Junto a lo elegido, no suelto al final del formulario.
+    expect(button('Elegir otra cosa').closest('fieldset')!.textContent).toContain('Rey Nidas')
     await press(button('Elegir otra cosa'))
     expect(select('Para qué').tagName).toBe('INPUT')
   })
