@@ -23,7 +23,9 @@ export type SentryServerOptions = SdkOptions & {
 // cabeceras, cuerpos o query params de las peticiones, ni datos de consultas, colas o
 // GraphQL, ni variables locales de la pila, donde puede haber datos de miembros o
 // secretos. Sentry 11 lo recoge todo por defecto; aquí se apaga categoría por categoría.
-const DATA_COLLECTION: DataCollection = {
+// Con Required, una categoría nueva del SDK (mcp llegó en la 11.9) no compila hasta decidirla.
+// frameContextLines son líneas de nuestro propio código alrededor del fallo: se quedan.
+const DATA_COLLECTION: Required<Omit<DataCollection, 'frameContextLines'>> = {
   userInfo: false,
   cookies: false,
   httpHeaders: false,
@@ -31,6 +33,7 @@ const DATA_COLLECTION: DataCollection = {
   urlQueryParams: false,
   graphQL: { document: false, variables: false },
   genAI: { inputs: false, outputs: false },
+  mcp: { inputs: false, outputs: false },
   databaseQueryData: false,
   queues: false,
   stackFrameVariables: false,
