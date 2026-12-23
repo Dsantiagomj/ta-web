@@ -3,7 +3,8 @@
 
 import type { Payload } from 'payload'
 
-import type { Npc, Quest, QuestGuide, User } from '@/payload-types'
+import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access'
+import type { Npc, Quest, QuestGuide } from '@/payload-types'
 
 import type { QuestGuideLink } from './page'
 import { isGuideSlug } from './slug'
@@ -12,19 +13,11 @@ import { isGuideSlug } from './slug'
 // iconos de esos objetos (3). Los monstruos de los combates (1) traen su imagen (2).
 const GUIDE_DEPTH = 3
 
-export interface FindGuideOptions {
-  /**
-   * Vista previa desde el panel: el último borrador, con los permisos del usuario. Sin
-   * usuario no hay borradores: el permiso de lectura solo deja ver lo publicado.
-   */
-  preview?: { user: User | null }
-}
-
 /** La guía de un slug, o null si no existe, no se puede ver o el slug no es de guía. */
 export async function findGuideBySlug(
   payload: Payload,
   slug: string,
-  { preview }: FindGuideOptions = {},
+  { preview }: PreviewOptions = {},
 ): Promise<QuestGuide | null> {
   if (!isGuideSlug(slug)) return null
   const { docs } = await payload.find({
@@ -33,8 +26,7 @@ export async function findGuideBySlug(
     depth: GUIDE_DEPTH,
     limit: 1,
     pagination: false,
-    overrideAccess: false,
-    ...(preview ? { draft: true, user: preview.user } : { draft: false }),
+    ...readAccess(preview),
   })
   return docs[0] ?? null
 }
@@ -93,8 +85,7 @@ export async function findNextQuest(
     depth: 1,
     limit: 1,
     pagination: false,
-    draft: false,
-    overrideAccess: false,
+    ...VISITOR,
   })
   return { quest, guide: guides.docs[0] ?? null }
 }
