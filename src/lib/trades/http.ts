@@ -101,6 +101,10 @@ async function viewerOf(context: Context, request: Request) {
   return { memberId, premium, profileId: profile.id, server: profile.server }
 }
 
+/** Las dos lecturas que buscan entre toda la gente del servidor cuentan juntas. */
+const spendsSearch = ({ db, memberId, now }: Context) =>
+  takeLimit(db, tradeSearchesKey(memberId), TRADE_LIMITS.search, now.getTime())
+
 /**
  * GET /api/intercambios/resumen?profile=: para la lista de almas, cuántas personas ofrecen cada una,
  * con cuántas se encaja y las caras de tres. Una petición por página. Sin servidor no es un fallo:
@@ -112,6 +116,7 @@ export function handleTradeSummary(request: Request, deps: TradeDeps = {}): Prom
     if (profile instanceof Response) return profile
     const { id: profileId, server } = profile
     if (!server) return reply(200, { server: null, offers: {}, fits: 0, faces: [] })
+    if (!(await spendsSearch(context))) return rateLimited(TRADE_LIMITS.search.windowMs)
     const { db, memberId, premium } = context
     const viewer = { memberId, premium, profileId, server }
     return reply(200, { server, ...(await summarizeSouls(db, viewer, context)) })
@@ -133,11 +138,9 @@ export function handleTradePeople(request: Request, deps: TradeDeps = {}): Promi
     if (soul !== undefined && !context.souls.includes(soul)) return unknownSoul()
     const viewer = await viewerOf(context, request)
     if (viewer instanceof Response) return viewer
-    const { db, memberId, souls, now } = context
-    if (!(await takeLimit(db, tradeSearchesKey(memberId), TRADE_LIMITS.search, now.getTime()))) {
-      return rateLimited(TRADE_LIMITS.search.windowMs)
-    }
-    const page = await matchPeople(db, viewer, { souls, now, soul, after: cursor })
+    if (!(await spendsSearch(context))) return rateLimited(TRADE_LIMITS.search.windowMs)
+    const { souls, now } = context
+    const page = await matchPeople(context.db, viewer, { souls, now, soul, after: cursor })
     const { people, next, fits } = page
     return reply(200, { people, next, ...(!cursor && { fits }) })
   })
