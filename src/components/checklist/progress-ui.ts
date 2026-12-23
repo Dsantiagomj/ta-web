@@ -23,6 +23,7 @@ import {
 import {
   ownedParts,
   PREREQUISITE_PART,
+  openProgress,
   PROGRESS_KEY,
   readProgress,
   writeProgress,
@@ -79,7 +80,10 @@ const $$ = <T extends Element = HTMLElement>(selector: string, root: ParentNode 
 
 export function startProgress(data: ChecklistIslandData, { pick, refilter }: Options): ProgressUi {
   const m = checklistModel(data)
+  const stored = openProgress(safeStorage)
   let progress: Progress = settled(readProgress(safeStorage))
+  /** El progreso que hay pintado. */
+  let painted = progress
   let filter: Filter = 'all'
   let category = ''
   let warned = false
@@ -109,8 +113,14 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   function settled(read: Progress) {
     const next = markFinishedSteps(read, m, Date.now())
     // Un personaje de solo ver no guarda nada: lo deducido se pinta pero no se escribe.
-    if (next !== read && !activeReadOnly(safeStorage)) writeProgress(safeStorage, next)
+    if (next !== read && !activeReadOnly(safeStorage)) stored.write(next)
     return next
+  }
+
+  /** Antes de cambiar algo: lo que otra pestaña guardó y esta aún no sabe (openProgress). */
+  function catchUp() {
+    const now = stored.changed()
+    if (now) progress = settled(now)
   }
 
   /** Si el progreso ya no es el que dejó la misión marcada, su «Deshacer» se va con el aviso. */
@@ -137,10 +147,14 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   }
 
   function save(next: Progress) {
-    if (next === progress || refuse()) return
+    if (next === progress) {
+      if (progress !== painted) render()
+      return
+    }
+    if (refuse()) return
     progress = next
     dropUndo()
-    if (!writeProgress(safeStorage, progress) && !warned) {
+    if (!stored.write(progress) && !warned) {
       warned = true
       toast(s.notSaved)
     }
@@ -305,6 +319,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
 
   /** `animate`: lo pinta un cambio de la persona, no la carga ni otra pestaña. */
   function render(animate = false) {
+    painted = progress
     const done = stepsDone(progress, m)
     const next = nextPending(progress, m)
     for (const box of $$<HTMLInputElement>('[data-step-check]')) {
@@ -398,6 +413,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     if (this.returnValue !== 'reset') return
     const chosen = (key: string) =>
       document.querySelector<HTMLInputElement>(`[data-ck-reset="${key}"]`)?.checked ?? false
+    catchUp()
     save(
       resetChecklist(
         progress,
@@ -423,6 +439,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
    * desmarcar (setStep): su casilla vuelve a como estaba y el aviso dice por qué y qué desmarcar.
    */
   function toggleStep(index: number, on: boolean) {
+    catchUp()
     const next = setStep(progress, m, index, on, Date.now())
     const block = next === progress && !on ? stepBlock(progress, m, index, Date.now()) : null
     if (!block) return save(next)
@@ -455,6 +472,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     const row = hit.closest<HTMLElement>('.ck-q')
     if (!row) return
     const on = hit.getAttribute('aria-pressed') !== 'true'
+    catchUp()
     const before = progress
     const warnedBefore = warned
     save(
@@ -476,7 +494,8 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       run: () => {
         undoFrom = null
         row.removeAttribute('data-just')
-        if (progress === after) save(undoTo(progress, before, Date.now()))
+        catchUp()
+        save(progress === after ? undoTo(progress, before, Date.now()) : progress)
       },
     })
     undoFrom = after
@@ -502,6 +521,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     const pre = target.closest<HTMLElement>('[data-ck-pre]')
     if (pre) {
       const on = pre.dataset.ckPre === 'all'
+      catchUp()
       let next = progress
       for (const box of $$<HTMLInputElement>('[data-pre-check]')) {
         next = setPrereq(next, m, box.dataset.preCheck ?? '', on, Date.now())
@@ -545,12 +565,15 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       return toggleStep(Number(box.dataset.stepCheck) - 1, box.checked)
     }
     if (box.dataset.preCheck) {
+      catchUp()
       return save(setPrereq(progress, m, box.dataset.preCheck, box.checked, now))
     }
     if (box.dataset.ckSoul) {
+      catchUp()
       return save(setSoul(progress, Number(box.dataset.ckSoul), box.checked, now))
     }
     if (box.dataset.own) {
+      catchUp()
       if (box.checked) return save(setOwned(progress, [box.dataset.own], true, now))
       // Desmarcar quita lo que lo hace conseguido. Si estaba marcado entero (una copia, la
       // checklist antigua), sigue conseguido en los demás pasos que lo piden.
@@ -567,6 +590,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     }
     const slot = box.closest<HTMLElement>('[data-ck-slot]')
     if (slot) {
+      catchUp()
       const key = slot.dataset.ckSlot ?? ''
       const steps = (slot.dataset.steps ?? '').split(' ').map(Number)
       const parts = steps.flatMap((n) => {
@@ -605,8 +629,13 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     reload()
   }
 
+  // Una página que vuelve de la caché de «atrás» no recibió los avisos de las demás.
+  function onPageShow(event: PageTransitionEvent) {
+    if (event.persisted) reload()
+  }
+
   function reload() {
-    progress = settled(readProgress(safeStorage))
+    catchUp()
     dropUndo()
     render()
     refilter()
@@ -626,6 +655,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   document.addEventListener('input', onInput)
   document.addEventListener('keydown', onKeyDown)
   window.addEventListener('storage', onStorage)
+  window.addEventListener('pageshow', onPageShow)
   resetDialog?.addEventListener('close', onResetClose)
   render()
   migrateLegacyKeys()
@@ -681,6 +711,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
       document.removeEventListener('input', onInput)
       document.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('storage', onStorage)
+      window.removeEventListener('pageshow', onPageShow)
       resetDialog?.removeEventListener('close', onResetClose)
     },
   }

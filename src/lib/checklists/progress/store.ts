@@ -223,6 +223,39 @@ export function readProgress(storage: ProgressStorage): Progress {
   }
 }
 
+/**
+ * El progreso de una isla abierta. Otra pestaña puede guardar sin que esta se entere a tiempo (la
+ * página dormía en la caché de «atrás»): quien va a cambiar algo pide antes `changed()` y parte de
+ * ahí; si no, su copia vieja borraría lo que guardó la otra.
+ */
+export function openProgress(storage: ProgressStorage) {
+  let seen: string | null = null
+  // Si el navegador no deja leer, no ha cambiado nada: vaciarlo borraría lo guardado al escribir.
+  const text = () => {
+    try {
+      return storage.getItem(PROGRESS_KEY)
+    } catch {
+      return seen
+    }
+  }
+  seen = text()
+  return {
+    /** Lo guardado, si ya no es lo último que se leyó o escribió aquí. */
+    changed(): Progress | undefined {
+      const now = text()
+      if (now === seen) return undefined
+      seen = now
+      return parseProgress(now)
+    },
+    /** `writeProgress`, sin que lo propio cuente después como un cambio. */
+    write(progress: Progress): boolean {
+      if (!writeProgress(storage, progress)) return false
+      seen = JSON.stringify(progress)
+      return true
+    },
+  }
+}
+
 type ProgressWriteListener = (
   before: string | null,
   after: string,

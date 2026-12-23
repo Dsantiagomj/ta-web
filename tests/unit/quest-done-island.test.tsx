@@ -90,6 +90,23 @@ describe('la guía de una misión', () => {
     expect(button.textContent).toBe('Marcar como hecha')
   })
 
+  it('marcar no borra lo que otra pestaña guardó, aunque su aviso no haya llegado', async () => {
+    await start()
+    seed({ 4: { o: 'done', at: 1 } })
+    guideButton().click()
+    expect(Object.keys(readProgress(localStorage).quests).sort()).toEqual(['4', '5'])
+    // Y «Deshacer» quita solo lo de aquí.
+    toast()!.querySelector('button')!.click()
+    expect(Object.keys(readProgress(localStorage).quests)).toEqual(['4'])
+  })
+
+  it('al volver con atrás enseña lo que otra página marcó', async () => {
+    await start()
+    seed({ 5: { o: 'done', at: 1 } })
+    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }))
+    expect(guideButton().getAttribute('aria-pressed')).toBe('true')
+  })
+
   it('marca los prerrequisitos ya hechos', async () => {
     seed({ 4: { o: 'done', at: 1 } })
     await start()

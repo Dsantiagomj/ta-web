@@ -99,7 +99,10 @@ export function startQuestDone(): void {
 
   /** Guarda el progreso nuevo; false si el navegador no deja (y lo dice). */
   const save = (next: Progress) => {
-    if (next === progress) return true
+    if (next === progress) {
+      paint()
+      return true
+    }
     if (!writeProgress(storage, next)) {
       say(s.unsaved)
       return false
@@ -116,6 +119,8 @@ export function startQuestDone(): void {
   const toggle = (mark: QuestMark, name: string) => {
     const { on, ids: change } = markChange(mark, has)
     const profile = readState(storage).profile
+    // Otra pestaña pudo guardar sin que esta lo sepa: se parte de lo guardado, no de lo pintado.
+    progress = readProgress(storage)
     const before = progress
     const at = Date.now()
     const marked = change.reduce((p, id) => markQuest(p, id, on, at), before)
@@ -358,6 +363,10 @@ export function startQuestDone(): void {
   onProgressWrite(reread)
   window.addEventListener('storage', (event) => {
     if (event.key === PROGRESS_KEY || event.key === CHARACTER_KEY || event.key === null) reread()
+  })
+  // Una página que vuelve de la caché de «atrás» no recibió los avisos de las demás.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) reread()
   })
 }
 
