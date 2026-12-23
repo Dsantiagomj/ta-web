@@ -12,6 +12,7 @@ import { readCharacters } from './character'
 import { afterCurrent } from './clock'
 import {
   PROGRESS_KEY,
+  commitProgress,
   parseProgress,
   progressFormat,
   tellUnsaved,
@@ -117,22 +118,23 @@ export function followProgress(
       let saved = false
       writing = true
       try {
-        // Solo encima de lo que esta vista leyó: sin haberlo leído, `next` no lo lleva.
-        if (text !== undefined && readText(storage, PROGRESS_KEY) === text) {
-          saved = writeProgress(storage, next)
-          if (!saved && keepUnsaved) tellUnsaved(storage, text, next)
-        }
-        if (saved) {
-          text = progressFormat.text(next)
-          if (profile && capturedAt >= now && !queueBehind(storage, before, next)) {
-            // Ni en la cola: su propia hora pasa la de lo ya apuntado, y así la próxima carga la ve.
-            const later = afterCurrent(before, changed, now, readState(storage).capturedAt)
-            if (readText(storage, PROGRESS_KEY) === text && writeProgress(storage, later)) {
-              next = later
-              text = progressFormat.text(next)
-            }
+        // Los dos guardados van juntos: si otra isla escribiera al enterarse del primero, el segundo
+        // ya no podría ir encima, y lo marcado no saldría hacia la cuenta.
+        commitProgress(() => {
+          // Solo encima de lo que esta vista leyó: sin haberlo leído, `next` no lo lleva.
+          if (text !== undefined && readText(storage, PROGRESS_KEY) === text) {
+            saved = writeProgress(storage, next)
+            if (!saved && keepUnsaved) tellUnsaved(storage, text, next)
           }
-        }
+          if (!saved) return
+          text = progressFormat.text(next)
+          if (!profile || capturedAt < now || queueBehind(storage, before, next)) return
+          // Ni en la cola: su propia hora pasa la de lo ya apuntado, y así la próxima carga la ve.
+          const later = afterCurrent(before, changed, now, readState(storage).capturedAt)
+          if (readText(storage, PROGRESS_KEY) !== text || !writeProgress(storage, later)) return
+          next = later
+          text = progressFormat.text(next)
+        })
       } finally {
         writing = false
       }
