@@ -8,7 +8,7 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ### Nuevo
 
-- **Tablero de anuncios (servidor, apagado por defecto con `BOARD_ENABLED`):** cinco tablas de miembros que cuelgan de la cuenta, sus reglas, la exportación y el borrado ([#585](https://github.com/Dsantiagomj/ta-web/pull/585)); los destinos y las rutas de lectura ([#589](https://github.com/Dsantiagomj/ta-web/pull/589)); publicar, responder, renovar y borrar ([#591](https://github.com/Dsantiagomj/ta-web/pull/591)); reportar y bloquear ([#593](https://github.com/Dsantiagomj/ta-web/pull/593)). Con el tablero apagado las rutas responden 404 y no se ve nada.
+- **Tablero de anuncios (servidor, apagado por defecto con `BOARD_ENABLED`):** cinco tablas de miembros que cuelgan de la cuenta, sus reglas, la exportación y el borrado ([#585](https://github.com/Dsantiagomj/ta-web/pull/585)); los destinos y las rutas de lectura ([#589](https://github.com/Dsantiagomj/ta-web/pull/589)); publicar, responder, renovar y borrar ([#591](https://github.com/Dsantiagomj/ta-web/pull/591)); reportar y bloquear ([#593](https://github.com/Dsantiagomj/ta-web/pull/593)); la cola de moderación en el panel ([#595](https://github.com/Dsantiagomj/ta-web/pull/595)). Con el tablero apagado las rutas responden 404 y no se ve nada.
 - **Personajes por servidor:** las tarjetas de «Personaje» van agrupadas, primero el servidor del personaje activo. Un personaje con clase ya no se guarda sin servidor (400 `missing_server`), y uno antiguo sin él sale el primero y lo pide ([#592](https://github.com/Dsantiagomj/ta-web/pull/592)).
 
 ### Arreglos

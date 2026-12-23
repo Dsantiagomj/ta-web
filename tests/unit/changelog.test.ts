@@ -5,6 +5,7 @@ import {
   cutVersion,
   mentionedPullRequests,
   parseChangelogArgs,
+  pullRequestsInRange,
   releaseWarnings,
   sectionBody,
   skipsChangelog,
@@ -166,6 +167,19 @@ describe('releaseWarnings', () => {
     ])
   })
 
+  it('avisa si la próxima sección está vacía o hay dos versiones sin publicar', () => {
+    const twice = cutVersion(cutVersion(CHANGELOG, '1.2.0', '2026-12-24'), '1.3.0', '2026-12-24')
+    expect(releaseWarnings(twice, 'v1.1.0', [])).toEqual([
+      expect.stringMatching(/v1\.3\.0, v1\.2\.0/),
+      expect.stringMatching(/v1\.3\.0 está vacía/),
+    ])
+  })
+
+  it('sin la lista de PR sigue mirando lo que dice el archivo', () => {
+    expect(releaseWarnings(CHANGELOG, 'v1.1.0')).toHaveLength(1)
+    expect(releaseWarnings(cutVersion(CHANGELOG, '1.2.0', '2026-12-24'), 'v1.1.0')).toEqual([])
+  })
+
   it('con todo en su sección no dice nada', () => {
     const ready = cutVersion(
       addPullRequests(CHANGELOG, 'Sin publicar', pending),
@@ -173,6 +187,21 @@ describe('releaseWarnings', () => {
       '2026-12-24',
     )
     expect(releaseWarnings(ready, 'v1.1.0', pending)).toEqual([])
+  })
+})
+
+describe('pullRequestsInRange', () => {
+  it('cruza cada PR con su último commit, en el orden de main, y deja fuera los demás', () => {
+    const merged = [
+      { ...pr(3, 'fix: tercero'), mergeCommit: { oid: 'd' } },
+      { ...pr(2, 'fix: de otro rango'), mergeCommit: { oid: 'z' } },
+      { ...pr(1, 'feat: primero'), mergeCommit: { oid: 'b' } },
+      { ...pr(4, 'feat: sin commit'), mergeCommit: null },
+    ]
+    expect(pullRequestsInRange(['a', 'b', 'c', 'd', 'e'], merged)).toEqual([
+      pr(1, 'feat: primero'),
+      pr(3, 'fix: tercero'),
+    ])
   })
 })
 
