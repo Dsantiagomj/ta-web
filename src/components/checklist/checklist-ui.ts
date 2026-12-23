@@ -11,6 +11,7 @@ import { fold } from '@/lib/text/fold'
 import type { GroupUi } from './group-ui'
 import { checklistIslandStrings as s } from './island-strings'
 import type { ProgressUi } from './progress-ui'
+import { followSteps } from './resume-step'
 import { StaleFragment } from './fragment'
 import { createStepLoader, stepAfter } from './step-loader'
 import { createTotalsLoader } from './totals-loader'
@@ -382,6 +383,7 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
       })
   }
   const offCharacter = onCharacterChange(syncGroup)
+  const offSteps = followSteps()
   syncGroup()
 
   document.addEventListener('click', onClick)
@@ -399,6 +401,7 @@ export function startChecklist(latest: () => ChecklistIslandData): () => void {
     progress?.destroy()
     group?.destroy()
     offCharacter()
+    offSteps()
     clearTimeout(timer)
     clearTimeout(hold)
     clearTimeout(hover)

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { followSteps } from '@/components/checklist/resume-step'
 import { startResume } from '@/components/game/resume-island'
 import { CHARACTER_KEY } from '@/lib/checklists/progress/character'
 import { readResume } from '@/lib/resume/record'
@@ -59,6 +60,7 @@ function guidePage(tops: number[]) {
 const change = (target: Element) => target.dispatchEvent(new Event('change', { bubbles: true }))
 
 beforeAll(() => {
+  followSteps()
   startResume()
 })
 
