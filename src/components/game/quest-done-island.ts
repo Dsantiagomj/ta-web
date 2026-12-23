@@ -11,6 +11,8 @@
 // - Un logro y una guía de Dofus: `li.lq__item[data-q]`, un círculo por fila, y «3 de 10
 //   misiones hechas» sobre cada lista.
 // - El índice de Dofus: `.dcard-cell[data-q]`, la barra de cuánto llevas.
+// - El índice de metalogros: `.mt-who`, los logros completos. Va en su propio trozo, que solo
+//   baja esa página (src/components/achievement/metalogros-progress.ts).
 //
 // Con la navegación del cliente cambian las páginas: un MutationObserver pinta lo que llega.
 // El progreso que escribe otra cosa (una checklist, la sincronización, el cambio de personaje)
@@ -36,7 +38,7 @@ import { questDoneStrings as s } from './quest-done-strings'
 const CHECK = '<svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg>'
 const TOAST_MS = 5000
 /** Lo que el servidor marca para la isla. */
-const MARKED = '[data-qdone], [data-q]'
+const MARKED = '[data-qdone], [data-q], .mt-who'
 
 /** Las misiones de un `data-q`: «12 34» (una fila) o «12 34,35» (filas de una tarjeta). */
 const ids = (value: string, separator = ' ') =>
@@ -199,6 +201,28 @@ export function startQuestDone(): void {
     }
   }
 
+  // ---------- el índice de metalogros, en su trozo ----------
+  interface MetalogrosIndex {
+    host: HTMLElement
+    stop?: () => void
+  }
+  let index: MetalogrosIndex | null = null
+  const enhanceIndex = () => {
+    if (index && !index.host.isConnected) {
+      index.stop?.()
+      index = null
+    }
+    const host = document.querySelector<HTMLElement>('.mt-who')
+    if (!host || index) return
+    const own: MetalogrosIndex = { host }
+    index = own
+    void import('@/components/achievement/metalogros-progress').then((module) => {
+      // La página pudo cambiar mientras llegaba.
+      if (index !== own || !host.isConnected) return
+      own.stop = module.startMetalogrosProgress(host, say)
+    })
+  }
+
   // ---------- el estado, cada vez que cambia el progreso ----------
   const paint = () => {
     for (const box of document.querySelectorAll<HTMLElement>('.qd[data-qd]')) {
@@ -299,6 +323,7 @@ export function startQuestDone(): void {
 
   const refresh = () => {
     enhance()
+    enhanceIndex()
     paint()
   }
   refresh()
@@ -309,6 +334,8 @@ export function startQuestDone(): void {
   const marked = (node: Node) =>
     node instanceof Element && (node.matches(MARKED) || node.querySelector(MARKED) !== null)
   new MutationObserver((records) => {
+    // Fuera del índice de metalogros, su isla se apaga aunque la página nueva no traiga misiones.
+    if (index && !index.host.isConnected) enhanceIndex()
     if (queued || !records.some((record) => [...record.addedNodes].some(marked))) return
     queued = true
     requestAnimationFrame(() => {

@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react'
 
 import { ChevronIcon } from '@/components/game/icons'
+import { PREMIUM_HREF, premiumStrings } from '@/components/members/premium/PremiumLock'
+import { LockIcon } from '@/components/members/row-icons'
 import { pageSection } from '@/components/site/nav'
 import { Picture } from '@/components/ui/Picture'
 import type { IndexAchievement, IndexView, IndexZone } from '@/lib/achievements/metalogros'
@@ -45,6 +47,20 @@ function ZoneArt({ zone, className }: { zone: IndexZone; className: string }) {
     )
   }
   return <span className={`${className} ${className}--none`} aria-hidden="true" />
+}
+
+/** La línea del candado de los logros por personaje. Exportada para el catálogo /sistema. */
+export function CharacterLock() {
+  return (
+    <p className="mt-lock">
+      <span className="mt-lock__i">
+        <LockIcon />
+      </span>
+      <span>
+        {s.characterLock} <a href={PREMIUM_HREF}>{premiumStrings.seePremium}</a>
+      </span>
+    </p>
+  )
 }
 
 /** Exportada para el catálogo /sistema. */
@@ -204,6 +220,11 @@ export function MetalogrosIndex({
         <h1 className="idx__t">{texts.title}</h1>
         <p className="idx__lead">{texts.lead}</p>
         <p className="idx__stats">{view.stats}</p>
+        {/* Los logros de cada personaje (Premium): el HTML es el mismo para todos y
+            `html[data-premium]` decide con CSS qué se ve. Sin Premium, la línea del candado; con
+            él, el hueco que llena su isla (metalogros-progress.ts). */}
+        <CharacterLock />
+        <div className="mt-who" />
       </header>
 
       <div className="combo" data-js-only="">

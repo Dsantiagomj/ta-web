@@ -289,4 +289,6 @@ export const metalogrosStrings = {
   searchLabel: 'Busca una zona, un logro o una misión',
   searchPlaceholder: 'Por ejemplo, Esto hace aguas',
   results: 'Resultados',
+  /** Sin Premium, bajo la entradilla; detrás va «Ver Premium». */
+  characterLock: 'Con Premium, aquí ves qué logros ya completó cada personaje.',
 } as const

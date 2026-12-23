@@ -167,6 +167,8 @@ test.describe('índice de metalogros', () => {
       await expect(tile).toHaveAttribute('data-tilt', '')
       const foil = tile.locator('.vd-tile__foil')
       await expect(foil).toHaveCSS('opacity', '0')
+      // El ratón solo llega a lo que está en pantalla.
+      await tile.scrollIntoViewIfNeeded()
       const box = (await tile.boundingBox())!
       await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1)
       await expect(tile).toHaveClass(/is-tilted/)

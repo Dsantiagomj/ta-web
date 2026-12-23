@@ -1,0 +1,185 @@
+/* Los logros completos de un personaje en el índice de metalogros (Premium; DESIGN.md,
+   Metalogros index components). Se baja con su isla (metalogros-progress.ts), nunca con la
+   página: a quien no tiene Premium no le cuesta nada. El selector es el de character-ui.css. */
+
+/* ---------- arriba: de quién es el progreso y cuántos logros lleva ---------- */
+.mt-who__pick {
+  min-width: 0;
+  max-width: 100%;
+}
+.mt-who__pick:empty {
+  display: none;
+}
+.mt-who__pick > .ck-who {
+  margin-top: 0;
+}
+.mt-sum {
+  display: grid;
+  flex: 0 1 26rem;
+  grid-template-columns: auto minmax(4rem, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  color: var(--color-ink-2);
+  font: 500 var(--text-sm) / 1.3 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.mt-sum[hidden] {
+  display: none;
+}
+.mt-sum__t,
+.mt-sum__p {
+  white-space: nowrap;
+}
+.mt-sum b {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+/* La barra cambia de largo deslizándose: con otro personaje se ve cuánto más o menos lleva. */
+.mt-bar {
+  position: relative;
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-well);
+}
+.mt-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-success);
+  transform: scaleX(var(--ratio, 0));
+  transform-origin: left;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+/* ---------- la ficha: su barra y «3 de 7», como las tarjetas de Dofus ---------- */
+
+/* Abajo del todo, para que las barras de una fila queden a la misma altura. */
+.vd-tile:has(> .mt-tile) {
+  grid-template-rows: 7.5rem auto auto auto 1fr;
+  align-content: stretch;
+}
+.mt-tile {
+  display: grid;
+  grid-row: 5;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+  align-self: end;
+  width: 100%;
+  margin-top: 0.375rem;
+  padding-inline: 0.25rem;
+  color: var(--color-ink-2);
+  font: 600 var(--text-xs) / 1.25rem var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.mt-tile .mt-bar {
+  height: 0.3125rem;
+}
+.mt-tile[data-full] {
+  grid-template-columns: auto auto;
+  justify-content: center;
+  color: var(--color-ink);
+}
+.mt-tile[data-full] .mt-bar {
+  display: none;
+}
+.mt-ck {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--color-success);
+}
+.mt-ck svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: none;
+  stroke: var(--color-bg);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- el panel: la cuenta de la zona y una marca por logro ---------- */
+.mt-zone {
+  max-width: 26rem;
+  margin-top: 0.5rem;
+}
+.mt-note {
+  max-width: 40rem;
+  margin-top: 0.375rem;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.arow:has(> :is(.mt-row, .mt-ck)) {
+  grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+}
+.mt-row {
+  color: var(--color-ink-2);
+  font: 600 var(--text-sm) / 1.25rem var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 39.99rem) {
+  .vd-tile:has(> .mt-tile) {
+    grid-template-rows: 6rem auto auto auto 1fr;
+  }
+  /* La lista de personajes, al ancho de la columna. */
+  .mt-who__pick {
+    width: 100%;
+  }
+  .mt-who > .mt-sum {
+    flex-basis: 100%;
+  }
+  /* El texto largo del panel, encima de su barra. */
+  .mt-zone {
+    grid-template-columns: 1fr auto;
+    gap: 0.375rem 0.75rem;
+  }
+  .mt-zone .mt-bar {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+/* Con otro personaje, las marcas entran. */
+@media (prefers-reduced-motion: no-preference) {
+  .mt-ck,
+  .mt-row {
+    animation: mt-in var(--duration-base) var(--ease-out) backwards;
+  }
+}
+@keyframes mt-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-bar::after {
+    transition: none;
+  }
+}
+
+/* Los colores forzados quitan los fondos: la barra y la marca se dibujan con los del sistema. */
+@media (forced-colors: active) {
+  .mt-bar {
+    border: 1px solid CanvasText;
+  }
+  .mt-bar::after {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .mt-ck {
+    border: 1px solid CanvasText;
+  }
+  .mt-ck svg {
+    stroke: CanvasText;
+  }
+}
