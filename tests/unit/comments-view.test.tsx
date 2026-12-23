@@ -11,7 +11,11 @@ import { Users } from '@/collections/Users'
 // vista y el permiso están registrados.
 
 const template = vi.hoisted(() => ({ props: {} as Record<string, unknown> }))
-const moderation = vi.hoisted(() => ({ queueFor: vi.fn() }))
+const moderation = vi.hoisted(() => ({
+  queueFor: vi.fn(),
+  boardQueueFor: vi.fn(),
+  pendingBySection: vi.fn(),
+}))
 
 vi.mock('@payloadcms/next/templates', () => ({
   DefaultTemplate: (props: Record<string, unknown> & { children: React.ReactNode }) => {
@@ -31,10 +35,11 @@ vi.mock('next/navigation', () => ({
 }))
 vi.mock('@/components/admin/comments/moderation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/components/admin/comments/moderation')>()),
-  queueFor: moderation.queueFor,
+  ...moderation,
 }))
 vi.mock('@/components/admin/comments/actions', () => ({
   moderateCommentAction: vi.fn(),
+  moderateBoardAction: vi.fn(),
   blockMemberAction: vi.fn(),
 }))
 
@@ -90,6 +95,10 @@ beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ['Date'] })
   moderation.queueFor.mockReset()
   moderation.queueFor.mockResolvedValue([row()])
+  moderation.boardQueueFor.mockReset()
+  moderation.pendingBySection.mockReset()
+  vi.unstubAllEnvs()
+  vi.stubEnv('BOARD_ENABLED', '')
 })
 
 describe('CommentsView', () => {
@@ -172,6 +181,86 @@ describe('CommentsView', () => {
     const { view } = props({ find: vi.fn().mockResolvedValue({ docs: [] }) })
     const html = renderToStaticMarkup(await CommentsView(view))
     expect(html).toContain('Kerrigal')
+  })
+})
+
+describe('el tablero (C1)', () => {
+  const message = {
+    kind: 'message',
+    id: 'b1',
+    postId: 'p1',
+    memberId: 'm2',
+    author: { name: 'Yugo', head: null },
+    target: { name: 'Rey Nidas', server: 'Tal Kasha' },
+    body: 'Eres <i>malo</i>',
+    createdAt: '2026-12-12T11:00:00Z',
+    hiddenBy: null,
+    gone: null,
+    reports: 1,
+    reasons: { offensive: 1 },
+    authorBlocked: false,
+    around: [
+      { id: 'b0', name: 'Lin', body: 'Voy yo', after: false },
+      { id: 'b2', name: 'Lin', body: 'Déjalo', after: true },
+    ],
+  }
+  const on = () => {
+    vi.stubEnv('MEMBERS_ENABLED', '1')
+    vi.stubEnv('BOARD_ENABLED', '1')
+    moderation.pendingBySection.mockResolvedValue({ comments: 0, board: 3 })
+    moderation.boardQueueFor.mockResolvedValue([message])
+  }
+
+  it('apagado, la vista no lo nombra ni con su dirección', async () => {
+    vi.stubEnv('MEMBERS_ENABLED', '1')
+    const { view } = props({ searchParams: { ver: 'tablero' } })
+    const html = renderToStaticMarkup(await CommentsView(view))
+    expect(html).not.toMatch(/tablero/i)
+    expect(html).toContain('Kerrigal')
+    expect(html).toContain('Todos')
+    expect(moderation.boardQueueFor).not.toHaveBeenCalled()
+    expect(moderation.pendingBySection).not.toHaveBeenCalled()
+  })
+
+  it('encendido, los comentarios siguen siendo lo primero, con lo que espera en cada sitio', async () => {
+    on()
+    const html = renderToStaticMarkup(await CommentsView(props().view))
+    expect(html).toContain('Kerrigal')
+    expect(html).toContain('href="/admin/comentarios?ver=tablero"')
+    expect(html).toContain('3 pendientes')
+    expect(html).not.toContain('0 pendientes')
+    expect(moderation.boardQueueFor).not.toHaveBeenCalled()
+  })
+
+  it('su cola: el mensaje entre los de alrededor, sin «Todos» y como texto', async () => {
+    on()
+    const { view, find } = props({ searchParams: { ver: 'tablero', tab: 'all', page: '2' } })
+    const html = renderToStaticMarkup(await CommentsView(view))
+    // «Todos» no existe aquí: cae en «Reportados».
+    expect(moderation.boardQueueFor).toHaveBeenCalledWith('db', expect.anything(), 'reported', {
+      limit: 51,
+      offset: 50,
+    })
+    expect(html).not.toContain('Todos')
+    expect(html).toContain('Mensaje en un anuncio para Rey Nidas (Tal Kasha)')
+    expect(html).toContain('Eres &lt;i&gt;malo&lt;/i&gt;')
+    expect(html.indexOf('Voy yo')).toBeLessThan(html.indexOf('Eres'))
+    expect(html.indexOf('Eres')).toBeLessThan(html.indexOf('Déjalo'))
+    expect(html).toContain('href="/admin/comentarios?ver=tablero&amp;tab=hidden"')
+    expect(find).not.toHaveBeenCalled()
+    expect(moderation.queueFor).not.toHaveBeenCalled()
+  })
+
+  it('un editor sin el permiso no sabe que existe', async () => {
+    on()
+    const { view } = props({
+      user: { id: 2, role: 'editor' },
+      searchParams: { ver: 'tablero' },
+    })
+    const html = renderToStaticMarkup(await CommentsView(view))
+    expect(html).not.toMatch(/tablero/i)
+    expect(moderation.boardQueueFor).not.toHaveBeenCalled()
+    expect(moderation.pendingBySection).not.toHaveBeenCalled()
   })
 })
 

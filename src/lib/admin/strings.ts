@@ -559,6 +559,39 @@ export const panelStrings = {
       unexpected: 'No se pudo. Prueba otra vez en un momento.',
     },
   },
+  /**
+   * El tablero de anuncios (C1) en la misma cola. Solo se usa con el tablero encendido; lo que no
+   * está aquí es igual que en los comentarios.
+   */
+  boardQueue: {
+    sectionsLabel: 'De dónde',
+    sections: { comments: 'Comentarios de guías', board: 'Tablero' },
+    intro:
+      'Los anuncios y los mensajes del tablero que alguien reportó, y los que están ocultos. De ' +
+      'un mensaje ves los de justo antes y después, no la conversación entera.',
+    tabsLabel: 'Qué ver del tablero',
+    listLabel: 'Anuncios y mensajes',
+    post: 'Anuncio para',
+    message: 'Mensaje en un anuncio para',
+    /** Por qué lo reportado ya no lo ve nadie. */
+    gone: { deleted: 'Su autor borró el anuncio', expired: 'La conversación terminó' },
+    around: 'Lo de alrededor',
+    aroundHint: 'Este es el mensaje reportado',
+    confirmDelete: {
+      post: '¿Borrar este anuncio y toda su conversación? No se puede deshacer.',
+      message: '¿Borrar este mensaje? No se puede deshacer.',
+    },
+    confirmBlock: (name: string) =>
+      `¿Bloquear a ${name}? No podrá comentar ni escribir en el tablero, y lo suyo deja de verse.`,
+    confirmUnblock: (name: string) =>
+      `¿Desbloquear a ${name}? Podrá comentar y escribir en el tablero otra vez, y vuelve a verse ` +
+      'lo que ocultó el bloqueo.',
+    done: {
+      block: (name: string) => `${name} ya no puede comentar ni escribir en el tablero.`,
+      unblock: (name: string) => `${name} puede volver a comentar y a escribir en el tablero.`,
+    },
+    notFound: 'Eso ya no existe o cambió. Recarga la página.',
+  },
   betaTesters: {
     singular: 'Tester de la beta',
     plural: 'Testers de la beta',

@@ -5,6 +5,16 @@
 import { eq } from '@payloadcms/db-postgres/drizzle'
 
 import { canModerateComments } from '@/collections/editorial-access'
+import { boardEnabled } from '@/lib/board/flag'
+import {
+  listBoardModeration,
+  moderateBoard,
+  pendingBoardModeration,
+  type BoardItemKind,
+  type BoardModerationAction,
+  type BoardModerationItem,
+  type BoardModerationTab,
+} from '@/lib/board/moderation'
 import {
   blockMember,
   isCommentId,
@@ -48,6 +58,8 @@ export const MODERATION_TABS = [
   'hidden',
   'all',
 ] as const satisfies readonly ModerationTab[]
+/** Las del tablero: sin «Todos», que serían conversaciones que nadie reportó. */
+export const BOARD_TABS = ['reported', 'hidden'] as const satisfies readonly BoardModerationTab[]
 
 export const isModerationAction = (value: unknown): value is ModerationAction =>
   MODERATION_ACTIONS.includes(value as ModerationAction)
@@ -71,9 +83,57 @@ export async function queueFor(
   return listModeration(db, tab, options)
 }
 
+type Env = Record<string, string | undefined>
+
+/** Lo que espera en cada cola; la del tablero, `null` con el tablero apagado. */
+export async function pendingBySection(
+  db: Drizzle,
+  actor: Moderator,
+  env: Env = process.env,
+): Promise<{ comments: number; board: number | null }> {
+  if (!canModerateComments(actor)) return { comments: 0, board: null }
+  const [comments, board] = await Promise.all([
+    pendingModeration(db),
+    boardEnabled(env) ? pendingBoardModeration(db) : null,
+  ])
+  return { comments, board }
+}
+
 /** El número del menú: 0 para quien no modera, sin consultar la base. */
-export async function pendingFor(db: Drizzle, actor: Moderator): Promise<number> {
-  return canModerateComments(actor) ? pendingModeration(db) : 0
+export async function pendingFor(
+  db: Drizzle,
+  actor: Moderator,
+  env: Env = process.env,
+): Promise<number> {
+  const { comments, board } = await pendingBySection(db, actor, env)
+  return comments + (board ?? 0)
+}
+
+/** La cola del tablero (C1), con el mismo permiso que la de los comentarios. */
+export async function boardQueueFor(
+  db: Drizzle,
+  actor: Moderator,
+  tab: BoardModerationTab,
+  options: { limit?: number; offset?: number } = {},
+): Promise<BoardModerationItem[]> {
+  requireModerator(actor)
+  return listBoardModeration(db, tab, Date.now(), options)
+}
+
+/** Ocultar, volver a mostrar, «Está bien, dejarlo» o borrar un anuncio o un mensaje. */
+export async function moderateBoardAs(
+  db: Drizzle,
+  actor: Moderator,
+  input: { kind: BoardItemKind; id: string; action: BoardModerationAction },
+): Promise<void> {
+  requireModerator(actor)
+  const { kind, id, action } = input
+  if (!isModerationAction(action) || (kind !== 'post' && kind !== 'message')) {
+    throw new ModerationError('invalid', 'Acción desconocida.')
+  }
+  if ((await moderateBoard(db, { kind, id }, action, Date.now)) === 'missing') {
+    throw new ModerationError('not_found', 'No existe.')
+  }
 }
 
 /** Ocultar, volver a mostrar, «Está bien, dejarlo» o borrar un comentario. */

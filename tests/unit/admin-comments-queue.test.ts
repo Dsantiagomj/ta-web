@@ -14,8 +14,7 @@ const item = (patch: Partial<QueueItem> = {}): QueueItem => ({
   memberId: 'm1',
   authorName: 'Kerrigal',
   authorHead: null,
-  guideId: 7,
-  guideTitle: 'Seis pies bajo tierra',
+  place: { before: 'en', name: 'Seis pies bajo tierra', path: '/collections/quest-guides/7' },
   body: 'Hola',
   when: 'hace 2 horas',
   status: 'published',
@@ -142,6 +141,47 @@ describe('applyAction', () => {
     const { items, left } = applyAction([item()], 'hidden', 'c1', 'block')
     expect(left).toEqual([])
     expect(items[0]).toMatchObject({ status: 'hidden', hiddenBy: 'block' })
+  })
+})
+
+describe('lo del tablero (C1)', () => {
+  const inBoard = (patch: Partial<NonNullable<QueueItem['board']>> = {}) => ({
+    kind: 'message' as const,
+    postId: 'p1',
+    gone: null,
+    around: [],
+    ...patch,
+  })
+  const reported = item({ reports: 1, reasons: { other: 1 }, board: inBoard() })
+
+  it('lleva los mismos botones que un comentario', () => {
+    expect(actionsFor(reported)).toEqual(['hide', 'keep', 'delete', 'block'])
+  })
+
+  it('lo que ya no ve nadie dice por qué y solo se borra', () => {
+    const deleted = { ...reported, board: inBoard({ gone: 'deleted' }) }
+    expect(flagText(deleted)).toBe('1 reporte · Otra cosa · Su autor borró el anuncio')
+    expect(actionsFor(deleted)).toEqual(['delete', 'block'])
+    const expired = {
+      ...item({ status: 'hidden', hiddenBy: 'reports' }),
+      board: inBoard({ gone: 'expired' }),
+    }
+    expect(flagText(expired)).toBe('Oculto · La conversación terminó')
+    expect(actionsFor(expired)).toEqual(['delete', 'block'])
+  })
+
+  it('borrar un anuncio se lleva también sus mensajes; borrar un mensaje, solo ese', () => {
+    const post = item({ id: 'p1', reports: 1, board: inBoard({ kind: 'post' }) })
+    const other = item({ id: 'c9', reports: 1, board: inBoard({ postId: 'p2' }) })
+    const queue = [post, reported, other]
+    expect(applyAction(queue, 'reported', 'p1', 'delete').left).toEqual(['p1', 'c1'])
+    expect(applyAction(queue, 'reported', 'c1', 'delete').left).toEqual(['c1'])
+  })
+
+  it('bloquear a su autor lo marca, y sigue esperando una decisión', () => {
+    const { items, left } = applyAction([reported], 'reported', 'c1', 'block')
+    expect(left).toEqual([])
+    expect(items[0]).toMatchObject({ status: 'published', hiddenBy: null, authorBlocked: true })
   })
 })
 
