@@ -7,8 +7,10 @@ import { SHARED_ME_KEY, accountChanged, getMe, subscribe } from '@/lib/site/me'
 // compartida por el script de los anuncios, la cabecera y los comentarios, y ninguna sin el
 // indicio de sesión (SA-12).
 const cookies = ['ta-member', 'ta-last-method', 'ta-premium', 'ta-theme']
+// `Expires` y no `Max-Age=0`: happy-dom deja esa cookie, vacía, hasta que el reloj avanza.
 const clear = () => {
-  for (const name of cookies) document.cookie = `${name}=; Path=/; Max-Age=0`
+  for (const name of cookies)
+    document.cookie = `${name}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT`
   delete (window as unknown as Record<string, unknown>)[SHARED_ME_KEY]
 }
 

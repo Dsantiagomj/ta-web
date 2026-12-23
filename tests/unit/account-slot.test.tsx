@@ -78,7 +78,8 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root?.unmount())
   vi.unstubAllGlobals()
-  for (const name of HINT_COOKIES) document.cookie = `${name}=; Path=/; Max-Age=0`
+  for (const name of HINT_COOKIES)
+    document.cookie = `${name}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT`
 })
 
 describe('AccountSlot', () => {
@@ -111,7 +112,7 @@ describe('AccountSlot', () => {
   })
 
   it('sin el indicio de sesión no pide nada: queda «Entrar», y en la beta nada', async () => {
-    document.cookie = 'ta-member=; Path=/; Max-Age=0'
+    document.cookie = 'ta-member=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT'
     for (const mode of ['on', 'beta'] as const) {
       newPage()
       const fetch = vi.fn(() => json(member()))
@@ -215,7 +216,7 @@ describe('AccountSlot', () => {
   })
 
   it('un miembro de antes del indicio (solo ta-last-method) ve su botón', async () => {
-    document.cookie = 'ta-member=; Path=/; Max-Age=0'
+    document.cookie = 'ta-member=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT'
     document.cookie = 'ta-last-method=google; Path=/'
     await mount('on', () => json(member()))
     await vi.waitFor(() => expect(trigger()).not.toBeNull())
@@ -232,7 +233,8 @@ describe('AccountSlot', () => {
     const cookie = (name: string) =>
       new RegExp(`(?:^|; )${name}=([^;]*)`).exec(document.cookie)?.[1]
     const clearCookies = () => {
-      for (const name of ['ta-theme', 'ta-premium']) document.cookie = `${name}=; Path=/; Max-Age=0`
+      for (const name of ['ta-theme', 'ta-premium'])
+        document.cookie = `${name}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT`
     }
 
     beforeEach(() => {
