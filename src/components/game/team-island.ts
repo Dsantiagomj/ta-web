@@ -21,6 +21,7 @@ import {
   readCharacters,
   type Character,
 } from '@/lib/checklists/progress/character'
+import { followProgress } from '@/lib/checklists/progress/follow'
 import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
 import {
   isMarkDone,
@@ -28,13 +29,7 @@ import {
   parseQuestMark,
   type QuestMark,
 } from '@/lib/checklists/progress/quest-mark'
-import {
-  emptyProgress,
-  onProgressWrite,
-  PROGRESS_KEY,
-  readProgress,
-  type Progress,
-} from '@/lib/checklists/progress/store'
+import { emptyProgress } from '@/lib/checklists/progress/store'
 import { toEntries, type SyncEntry } from '@/lib/progress-sync/entries'
 import { pushEntries } from '@/lib/progress-sync/transport'
 import { apiFetch } from '@/lib/site/api-fetch'
@@ -134,7 +129,8 @@ export function startTeam(): () => void {
   if (!storage) return () => {}
   started = true
 
-  let progress: Progress = readProgress(storage)
+  // El control del personaje activo, la sincronización y otra pestaña mueven sus cuentas.
+  const live = followProgress(storage, () => render())
   let characters = readCharacters(storage)
   /** Lo que hizo cada personaje (los demás; el activo se lee del navegador). */
   let team = new Map<string, Set<number>>()
@@ -147,7 +143,7 @@ export function startTeam(): () => void {
   const me = () => activeCharacter(characters)
   const others = () =>
     characters ? characters.list.filter((c) => c.id !== characters!.active) : []
-  const mine = (mark: QuestMark) => isMarkDone(mark, (id) => isQuestDone(progress, id))
+  const mine = (mark: QuestMark) => isMarkDone(mark, (id) => isQuestDone(live.progress, id))
   const has = (c: Character) => (id: number) => team.get(c.id)?.has(id) ?? false
   const did = (c: Character, mark: QuestMark) => isMarkDone(mark, has(c))
 
@@ -639,27 +635,19 @@ export function startTeam(): () => void {
   })
   observer.observe(document.body, { childList: true, subtree: true })
 
-  // El control del personaje activo (y la sincronización, y otra pestaña) mueven sus cuentas.
-  const reread = () => {
-    progress = readProgress(storage)
-    render()
-  }
-  const stopWrites = onProgressWrite(reread)
   const onStorage = (event: StorageEvent) => {
-    if (event.key === PROGRESS_KEY || event.key === null) reread()
-    if (event.key === CHARACTER_KEY || event.key === null) {
-      closePop(false)
-      characters = readCharacters(storage)
-      // El nuevo activo trae su progreso al navegador: sus cuentas salen de ahí.
-      progress = readProgress(storage)
-      sync()
-    }
+    if (event.key !== CHARACTER_KEY && event.key !== null) return
+    closePop(false)
+    characters = readCharacters(storage)
+    // El nuevo activo trae su progreso al navegador: sus cuentas salen de ahí.
+    live.refresh()
+    sync()
   }
   window.addEventListener('storage', onStorage)
 
   return () => {
     observer.disconnect()
-    stopWrites()
+    live.stop()
     window.removeEventListener('storage', onStorage)
     clearTimeout(timer)
     ticket += 1

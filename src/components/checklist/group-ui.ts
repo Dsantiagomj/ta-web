@@ -13,7 +13,8 @@ import {
   readCharacters,
   type Character,
 } from '@/lib/checklists/progress/character'
-import { onProgressWrite, PROGRESS_KEY, readProgress } from '@/lib/checklists/progress/store'
+import { onProgressChange } from '@/lib/checklists/progress/follow'
+import { readProgress } from '@/lib/checklists/progress/store'
 
 import { groupsApi, GroupError, type GroupData } from './group-api'
 import { face, h, icon } from './group-dom'
@@ -403,7 +404,7 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
     if (document.visibilityState === 'visible') void load()
   }
 
-  /** Cambió el personaje activo (lo apunta la cuenta en `ta-web:character`) o el progreso. */
+  /** Cambió el personaje activo (lo apunta la cuenta en `ta-web:character`). */
   function onStorage(event: StorageEvent) {
     if (event.key === CHARACTER_KEY || event.key === null) {
       const before = active()?.id
@@ -419,7 +420,6 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
         if (now) void load()
       }
     }
-    if (event.key === PROGRESS_KEY || event.key === null) progressChanged()
   }
 
   function progressChanged() {
@@ -427,7 +427,7 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
     paintAll()
     if (onlyMissing) refilter()
   }
-  const stopWrites = onProgressWrite(progressChanged)
+  const stopProgress = onProgressChange(progressChanged)
 
   document.addEventListener('click', onClick)
   document.addEventListener('keydown', onKeyDown)
@@ -442,7 +442,7 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
       if (data?.group) paintAll()
     },
     destroy() {
-      stopWrites()
+      stopProgress()
       document.removeEventListener('click', onClick)
       document.removeEventListener('keydown', onKeyDown)
       document.removeEventListener('visibilitychange', onVisible)
