@@ -74,12 +74,14 @@ export interface SyncDeps {
 export interface Sync {
   /**
    * Envía la cola y lo que no cupo en ella. Con `wait`, espera su turno si otra pestaña envía
-   * (cerrar sesión). `extra`: más que enviar que tampoco cupo.
+   * (cerrar sesión). `extra`: más que enviar que tampoco cupo. `importId`: la importación a la que
+   * va, si no hubo sitio para apuntarla en el estado.
    */
   flush(options?: {
     wait?: boolean
     keepalive?: boolean
     extra?: SyncEntry[]
+    importId?: string
   }): Promise<FlushResult>
   /** Lo que no cupo en la cola y aún no se envió: solo lo sabe esta pestaña. */
   readonly unsaved: SyncEntry[]
@@ -145,18 +147,24 @@ const SEND_ROUNDS = 3
 /**
  * Envía todo lo de este navegador antes de quitarlo de él (cerrar sesión, cambiar de personaje).
  * `all` si la cuenta lo tiene todo: la cola vacía no basta, porque con el navegador lleno algo
- * pudo no caber en ella. `text` es el progreso que se envió. `unsaved`: lo que no cupo antes.
+ * pudo no caber en ella. `text` es el progreso que se envió. `unsaved`: lo que no cupo antes;
+ * `importId`, como en `flush`.
  */
 export async function sendAll(
   storage: SyncStorage,
   sync: Sync,
   unsaved: SyncEntry[] = [],
+  importId?: string,
 ): Promise<{ result: FlushResult; all: boolean; text: string | null | undefined }> {
   let extra = unsaved
   for (let round = 1; ; round += 1) {
     extra = [...extra, ...captureUnsent(storage)]
     const text = progressText(storage)
-    const result = await sync.flush({ wait: true, ...(extra.length > 0 && { extra }) })
+    const result = await sync.flush({
+      wait: true,
+      ...(extra.length > 0 && { extra }),
+      ...(importId && { importId }),
+    })
     const all =
       (result === 'ok' || extra.length === 0) &&
       !sync.unsaved?.length &&
@@ -192,6 +200,8 @@ export function createSync(deps: SyncDeps): Sync {
   let unsaved: SyncEntry[] = []
   /** De qué personaje es: si este navegador pasa a otro, ya no se envía a su nombre. */
   let unsavedOf: string | undefined
+  /** La importación a la que va lo que no cupo, si tampoco cupo en el estado; hasta enviarlo todo. */
+  let unnoted: string | undefined
   let unhook: (() => void) | undefined
 
   const clearTimer = () => {
@@ -251,6 +261,7 @@ export function createSync(deps: SyncDeps): Sync {
   /** Guarda aparte lo que no cupo en la cola, con lo que ya hubiera del mismo personaje. */
   const keep = (entries: SyncEntry[]) => {
     const { profile } = readState(storage)
+    if (unsavedOf !== profile) unnoted = undefined
     unsaved = latest(unsavedOf === profile ? [...unsaved, ...entries] : entries)
     unsavedOf = profile
   }
@@ -291,7 +302,7 @@ export function createSync(deps: SyncDeps): Sync {
   ): Promise<FlushResult> {
     // El personaje atado en el momento de enviar: cambiar de personaje vacía antes la cola.
     const state = readState(storage)
-    const importId = withoutImport ? undefined : state.importId
+    const importId = withoutImport ? undefined : (unnoted ?? state.importId)
     const result = await pushEntries(chunk, deps.fetch, {
       keepalive,
       profile: state.profile,
@@ -303,6 +314,7 @@ export function createSync(deps: SyncDeps): Sync {
         // El reenvío no la lleva aunque no se haya podido olvidar (localStorage lleno).
         const { importId: _closed, ...rest } = readState(storage)
         writeState(storage, rest)
+        unnoted = undefined
         return send(chunk, keepalive, true)
       }
       case 'ok':
@@ -353,9 +365,15 @@ export function createSync(deps: SyncDeps): Sync {
   }
 
   async function flush(
-    options: { wait?: boolean; keepalive?: boolean; extra?: SyncEntry[] } = {},
+    options: {
+      wait?: boolean
+      keepalive?: boolean
+      extra?: SyncEntry[]
+      importId?: string
+    } = {},
   ): Promise<FlushResult> {
     keep(options.extra ?? [])
+    if (options.importId) unnoted = options.importId
     if (stopped) return 'stopped'
     const turn = await withTurn(options.wait === true, async (): Promise<FlushResult> => {
       const wait = (readState(storage).retryAt ?? 0) - now()
@@ -370,6 +388,7 @@ export function createSync(deps: SyncDeps): Sync {
       }
       // Si este envío vació la cola, la importación ya subió todo: lo que se marque después no va
       // en ella. Con la cola ya vacía no hay nada suyo enviado todavía y se queda.
+      if (unsaved.length === 0) unnoted = undefined
       const state = readState(storage)
       if (state.importId && queued.length > 0 && readQueue(storage).length === 0) {
         const { importId: _done, ...rest } = state
