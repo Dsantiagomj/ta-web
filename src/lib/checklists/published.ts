@@ -42,7 +42,15 @@ export const readPublishedDetails = (slug: string) =>
   unstable_cache(
     async () => {
       const { default: config } = await import('@payload-config')
-      return readChecklistDetails(await getPayload({ config }), slug)
+      return warnNearCacheLimit(
+        {
+          area: 'checklists-detalles',
+          slug,
+          label: `El detalle de la checklist ${slug}`,
+          trimIn: 'src/lib/checklists/details.ts',
+        },
+        await readChecklistDetails(await getPayload({ config }), slug),
+      )
     },
     ['checklist-details', slug],
     {
