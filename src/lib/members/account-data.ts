@@ -351,6 +351,20 @@ export async function deleteAccountData(
 ): Promise<boolean> {
   const email = target.email.trim().toLowerCase()
   return db.transaction(async (tx) => {
+    // Antes de borrar nada, el miembro y sus personajes, siempre en ese orden: es el que siguen
+    // pedir un código, guardar progreso, importar y deshacer. Al revés, cada transacción
+    // esperaría a la otra y Postgres cancelaría una, que podía ser este borrado.
+    await tx
+      .select({ id: member.id })
+      .from(member)
+      .where(eq(member.id, target.memberId))
+      .for('update')
+    await tx
+      .select({ id: memberProfile.id })
+      .from(memberProfile)
+      .where(eq(memberProfile.memberId, target.memberId))
+      .orderBy(memberProfile.id)
+      .for('update')
     // Se acota con una coincidencia de texto amplia y se decide fila a fila con una exacta: que
     // el correo de otro miembro contenga el nuestro («johnn@x.test» contiene «n@x.test») no
     // borra su fila.
