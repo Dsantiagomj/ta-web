@@ -3,15 +3,19 @@
 import { useEffect } from 'react'
 
 import { startTilt } from '@/components/ui/tilt'
+import { PROGRESS_EVENT } from '@/lib/browser-storage/keys'
 import { localStore } from '@/lib/browser-storage/storage'
 
 import { hasProgress } from './posters-ui'
+
+/** Lo que puede traer progreso: esta página, otra pestaña o volver con atrás. */
+const WAKES = [PROGRESS_EVENT, 'storage', 'pageshow']
 
 /**
  * La isla del índice /checklists: la inclinación hacia el ratón (ui/tilt.ts) y, cuando el
  * navegador tiene progreso, el porcentaje de cada cartel (poster-progress-ui.ts, con import():
  * el motor y lo que pide no viajan a quien no ha marcado nada). Si el progreso aparece después,
- * en otra pestaña o al volver con atrás, arranca entonces. Sin ella los carteles se ven igual,
+ * aquí, en otra pestaña o al volver con atrás, arranca entonces. Sin ella los carteles se ven igual,
  * sin porcentaje ni inclinación.
  */
 export function ChecklistPostersIsland() {
@@ -22,29 +26,29 @@ export function ChecklistPostersIsland() {
     let stopProgress: (() => void) | undefined
     let starting = false
     let cancelled = false
+    const stopWaiting = () => {
+      for (const name of WAKES) window.removeEventListener(name, start)
+    }
     const start = () => {
       if (starting || !storage || !hasProgress(storage)) return
       starting = true
-      window.removeEventListener('storage', start)
-      window.removeEventListener('pageshow', start)
+      stopWaiting()
       import('./poster-progress-ui')
         .then(({ fetchPosterModels, startProgress }) => {
           if (cancelled) return
           stopProgress = startProgress(document, {
             storage,
             loadModels: fetchPosterModels,
-            events: window,
           })
         })
         .catch((error: unknown) => console.error(error))
     }
-    window.addEventListener('storage', start)
-    window.addEventListener('pageshow', start)
+    // Sin follow.ts, que traería el progreso entero a quien no ha marcado nada.
+    for (const name of WAKES) window.addEventListener(name, start)
     start()
     return () => {
       cancelled = true
-      window.removeEventListener('storage', start)
-      window.removeEventListener('pageshow', start)
+      stopWaiting()
       stopTilt()
       stopProgress?.()
     }
