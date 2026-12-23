@@ -6,11 +6,14 @@ import {
   LIST_HIDDEN_AFTER_MS,
   MAX_OPEN_TRADES,
   MAX_SOULS_PER_SIDE,
+  OFFER_NOTE_MAX_CHARS,
   TRADE_LIMITS,
   TURN_TTL_MS,
   offeredCount,
   parseHold,
+  parseNote,
   parseSide,
+  sameSouls,
   seenBucket,
   tradePhase,
   tradeRateKeys,
@@ -125,6 +128,31 @@ describe('parseHold', () => {
     { monsterId: 100, quantity: '1' },
   ])('rechaza %j', (value) => {
     expect(parseHold(value)).toBeNull()
+  })
+})
+
+describe('parseNote', () => {
+  it('es opcional: sin nada visible es no decir nada', () => {
+    for (const nothing of [undefined, null, '', ' \n ', '\u200b']) {
+      expect(parseNote(nothing)).toBeNull()
+    }
+    expect(parseNote('  Hoy a las 9 ')).toBe('Hoy a las 9')
+  })
+
+  it('no vale algo que no es texto, ni uno demasiado largo', () => {
+    expect(parseNote(7)).toBeUndefined()
+    expect(parseNote('a'.repeat(OFFER_NOTE_MAX_CHARS))).toHaveLength(OFFER_NOTE_MAX_CHARS)
+    expect(parseNote('a'.repeat(OFFER_NOTE_MAX_CHARS + 1))).toBeUndefined()
+  })
+})
+
+describe('sameSouls', () => {
+  const one = [{ monsterId: 1, quantity: 2 }]
+  it('compara almas y cantidades', () => {
+    expect(sameSouls(one, [{ monsterId: 1, quantity: 2 }])).toBe(true)
+    expect(sameSouls(one, [{ monsterId: 1, quantity: 1 }])).toBe(false)
+    expect(sameSouls(one, [{ monsterId: 2, quantity: 2 }])).toBe(false)
+    expect(sameSouls(one, [...one, { monsterId: 2, quantity: 1 }])).toBe(false)
   })
 })
 
