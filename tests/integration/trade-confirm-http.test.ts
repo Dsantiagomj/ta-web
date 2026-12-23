@@ -318,6 +318,11 @@ describe('confirmar', () => {
       progress: { profile: second, entries: [] },
     })
     expect(await countsOf({ ...lin, profile: second })).toEqual({ 101: 1 })
+    expect((await act(lin, id, 'undo')).body).toMatchObject({
+      trade: { confirmed: { me: false } },
+      progress: { profile: second, entries: [] },
+    })
+    await act(lin, id, 'confirm')
     expect((await act(kiwi, id, 'confirm')).body.trade!.state).toBe('done')
   })
 
@@ -463,7 +468,19 @@ describe('no se hizo', () => {
     expect((await row(id))!.status).toBe('accepted')
   })
 
-  it('a la vez que la otra confirma, gana una: hecho a medias no queda', async () => {
+  it('a la vez que la otra confirma: o no coinciden, o se cancela sin tocar su lista', async () => {
+    const { lin, kiwi, id } = await accepted()
+    const [confirmed, denied] = await Promise.all([
+      act(lin, id, 'confirm'),
+      act(kiwi, id, 'not_done'),
+    ])
+    expect(denied.status).toBe(200)
+    const first = confirmed.status === 200
+    expect((await row(id))!.status).toBe(first ? 'disputed' : 'cancelled')
+    expect(await countsOf(lin)).toEqual(first ? { 101: 2, 102: 1 } : { 101: 3 })
+  })
+
+  it('la misma persona confirma y dice que no se hizo a la vez: solo vale una', async () => {
     const { lin, kiwi, id } = await accepted()
     await act(lin, id, 'confirm')
     const [confirmed, denied] = await Promise.all([
