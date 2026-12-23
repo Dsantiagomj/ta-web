@@ -268,6 +268,17 @@ describe('CopyValueDescription', () => {
     expect(status()).toBe('Copiado')
   })
 
+  it('si el navegador no deja copiar, lo dice en vez de callarse', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+      configurable: true,
+    })
+    form.fields = { 'steps.0.stepId': { value: 'b7f1c2' } }
+    renderCopy()
+    await act(async () => copyButton().click())
+    expect(status()).toBe('No se pudo copiar. Selecciónalo y cópialo a mano.')
+  })
+
   it('sin valor todavía, no enseña el botón', () => {
     form.fields = {}
     act(() =>

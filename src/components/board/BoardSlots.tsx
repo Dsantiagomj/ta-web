@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 
 import { call } from '@/components/game/comments/call'
 import { StaticImg } from '@/components/site/StaticImg'
+import { showToast } from '@/components/ui/toast'
 import type { MeProfile } from '@/lib/site/me'
 
 import type { BoardPanelProps } from './BoardPanel'
@@ -112,7 +113,6 @@ export function BoardSlots({
   /** Se vuelve de la página del tablero: el panel sale con lo que se veía. */
   const [back, setBack] = useState<WayBack | null>(null)
   const [loading, setLoading] = useState<string | null>(null)
-  const [failed, setFailed] = useState(false)
   const latest = useRef(slots)
   /** Cuántas veces se preguntó qué hay: vale lo último que se pidió. */
   const turns = useRef(0)
@@ -161,13 +161,6 @@ export function BoardSlots({
     return () => observer.disconnect()
   }, [])
 
-  // El aviso de que no se pudo abrir se va solo: sincroniza con el temporizador del navegador.
-  useEffect(() => {
-    if (!failed) return
-    const timer = setTimeout(() => setFailed(false), 4000)
-    return () => clearTimeout(timer)
-  }, [failed])
-
   const showBack = useEffectEvent(async (way: WayBack) => {
     const slot = openSlot(slotsNow())
     if (slot) await show(slot.place, way)
@@ -211,7 +204,7 @@ export function BoardSlots({
       setBack(way)
       setOpen(true)
     } catch {
-      setFailed(true)
+      showToast(s.failed)
     }
     setLoading(null)
   }
@@ -250,9 +243,6 @@ export function BoardSlots({
           returnFocus={() => openSlot(slotsNow())?.node.querySelector('button')?.focus()}
         />
       )}
-      <p role="status" className="toast" data-visible={failed ? '' : undefined}>
-        {failed ? s.failed : ''}
-      </p>
     </>
   )
 }

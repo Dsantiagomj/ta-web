@@ -3,7 +3,9 @@ import { act, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { importStrings } from '@/components/progress-sync/import-strings'
 import { openImport } from '@/components/progress-sync/openImport'
+import { toastMs } from '@/components/ui/toast'
 import { PROGRESS_KEY, emptyProgress } from '@/lib/checklists/progress/store'
 import { findLocal } from '@/lib/progress-sync/import'
 import { QUEUE_KEY, STATE_KEY, readState, type SyncStorage } from '@/lib/progress-sync/queue'
@@ -203,9 +205,9 @@ describe('el diálogo de importar', () => {
       leftOut: true,
     })
     expect(synced).toHaveLength(1)
-    // El aviso se va solo a los pocos segundos.
-    await act(async () => void (await vi.advanceTimersByTimeAsync(4000)))
-    expect(document.querySelector('[role="status"]')).toBeNull()
+    // El aviso se va solo cuando dio tiempo a leerlo.
+    await act(async () => void (await vi.advanceTimersByTimeAsync(toastMs(importStrings.declined))))
+    expect(document.querySelector('.toast[data-visible]')).toBeNull()
     synced[0]!.stop()
   })
 

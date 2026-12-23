@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 
+import { copyText } from '@/components/ui/copy-text'
+import { prepareToast, showToast } from '@/components/ui/toast'
 import { OVERLAY_SIZE_KEY } from '@/lib/browser-storage/keys'
 import { localStore, readText, writeText } from '@/lib/browser-storage/storage'
 
@@ -13,7 +15,6 @@ import { overlayStrings as s } from './strings'
 // guía (OverlayWindow) y la de la checklist (ChecklistWindow).
 
 const SIZES = 3
-const TOAST_MS = 1600
 
 export function Chevron({ dir }: { dir: 'down' | 'prev' | 'next' }) {
   const d = { down: 'M4 6l4 4 4-4', prev: 'M10 3.5 5.5 8l4.5 4.5', next: 'M6 3.5 10.5 8 6 12.5' }[
@@ -118,7 +119,7 @@ export function useWindowTools(win: Window, title: string) {
     return Number.isInteger(n) && n >= 1 && n <= SIZES ? n : 2
   })
   const [big, setBig] = useState<string | null>(null)
-  const [toast, setToast] = useState('')
+  const say = (text: string) => void showToast(text, { doc: win.document })
   // La ventana de la captura grande, para cerrarla con Escape aquí o al cerrar esta.
   const shot = useRef<Window | null>(null)
 
@@ -152,14 +153,12 @@ export function useWindowTools(win: Window, title: string) {
 
   async function copy(node: HTMLElement) {
     const text = node.dataset.copy ?? ''
-    try {
-      // El portapapeles de la ventana: es el documento que tiene el foco al hacer clic.
-      await win.navigator.clipboard.writeText(text)
-      setToast(s.copied(text))
-    } catch {
-      setToast(s.copyFailed(text))
-    }
+    // El portapapeles de la ventana: es el documento que tiene el foco al hacer clic.
+    await copyText(text, { copied: s.copied(text), failed: s.copyFailed(text), win })
   }
+
+  // Deja la región del aviso en el documento de la ventana.
+  useEffect(() => prepareToast(win.document), [win])
 
   // El teclado de la ventana: Escape cierra la captura grande y Enter o Espacio copian.
   useEffect(() => {
@@ -179,13 +178,6 @@ export function useWindowTools(win: Window, title: string) {
     doc.addEventListener('keydown', onKey)
     return () => doc.removeEventListener('keydown', onKey)
   })
-
-  // El temporizador que quita el aviso.
-  useEffect(() => {
-    if (!toast) return
-    const timer = setTimeout(() => setToast(''), TOAST_MS)
-    return () => clearTimeout(timer)
-  }, [toast])
 
   function onClick(event: MouseEvent<HTMLElement>) {
     const target = event.target as Element
@@ -211,7 +203,7 @@ export function useWindowTools(win: Window, title: string) {
     writeText(localStore(win), OVERLAY_SIZE_KEY, String(next))
   }
 
-  return { size, changeSize, big, showBig, closeBig, toast, say: setToast, onClick }
+  return { size, changeSize, big, showBig, closeBig, say, onClick }
 }
 
 /** Cierra una ventana si sigue abierta. */
@@ -223,27 +215,14 @@ function closeWindow(win: Window | null) {
   }
 }
 
-/** El aviso de abajo y, si no pudo abrirse en su ventana, la captura grande, encima de todo. */
-export function WindowLayers({
-  toast,
-  big,
-  onCloseBig,
-}: {
-  toast: string
-  big: string | null
-  onCloseBig: () => void
-}) {
+/** La captura grande, si no pudo abrirse en su ventana, encima de todo. */
+export function WindowLayers({ big, onCloseBig }: { big: string | null; onCloseBig: () => void }) {
   return (
-    <>
-      <p className="ov__toast" role="status" data-on={toast ? '' : undefined}>
-        {toast}
-      </p>
-      {big && (
-        <button type="button" className="ov__big" aria-label={s.closeBig} onClick={onCloseBig}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- la captura entera, como en el visor de la página */}
-          <img src={big} alt="" />
-        </button>
-      )}
-    </>
+    big && (
+      <button type="button" className="ov__big" aria-label={s.closeBig} onClick={onCloseBig}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- la captura entera, como en el visor de la página */}
+        <img src={big} alt="" />
+      </button>
+    )
   )
 }

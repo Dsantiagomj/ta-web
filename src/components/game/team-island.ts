@@ -14,6 +14,7 @@
 // y se escriben con `POST /api/progress { profile, entries }`: la entrada de una misión hecha
 // o desmarcada es la de `markQuest`, la misma que envía la sincronización.
 
+import { showToast } from '@/components/ui/toast'
 import { localStore } from '@/lib/browser-storage/storage'
 import {
   activeCharacter,
@@ -38,7 +39,6 @@ import './team.css'
 import { teamStrings as s } from './team-strings'
 
 const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>'
-const TOAST_MS = 5000
 /** Lo que el servidor deja en la página y la isla lee. */
 const MARKED = '.qd[data-qdone], li.lq__item[data-q]'
 /** Misiones por petición: el máximo de `GET /api/equipo`. */
@@ -147,31 +147,10 @@ export function startTeam(): () => void {
   const has = (c: Character) => (id: number) => team.get(c.id)?.has(id) ?? false
   const did = (c: Character, mark: QuestMark) => isMarkDone(mark, has(c))
 
-  // ---------- el aviso de abajo, con «Deshacer» ----------
-  const toast = make('p', 'toast qd-toast tm-toast')
-  toast.setAttribute('role', 'status')
-  let timer: ReturnType<typeof setTimeout> | undefined
+  // El aviso de abajo, con «Deshacer».
+  let hush = () => {}
   const say = (text: string, undo?: () => void) => {
-    // Un solo aviso a la vez: el de la isla de misiones hechas, si sigue abierto, se va.
-    for (const other of document.querySelectorAll('.qd-toast[data-visible]')) {
-      if (other !== toast) other.removeAttribute('data-visible')
-    }
-    if (!toast.isConnected) document.body.append(toast)
-    toast.textContent = text
-    if (undo) {
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.className = 'qd-toast__act'
-      button.textContent = s.undo
-      button.addEventListener('click', () => {
-        toast.removeAttribute('data-visible')
-        undo()
-      })
-      toast.append(' ', button)
-    }
-    toast.setAttribute('data-visible', '')
-    clearTimeout(timer)
-    timer = setTimeout(() => toast.removeAttribute('data-visible'), TOAST_MS)
+    hush = showToast(text, { action: undo && { label: s.undo, run: undo } })
   }
 
   // ---------- escribir para otro personaje ----------
@@ -549,9 +528,7 @@ export function startTeam(): () => void {
   // ---------- pintar y desmontar ----------
   const teardown = () => {
     closePop(false)
-    for (const node of document.querySelectorAll('[data-tm]')) {
-      if (node !== toast) node.remove()
-    }
+    for (const node of document.querySelectorAll('[data-tm]')) node.remove()
     for (const row of document.querySelectorAll<HTMLElement>('li.lq__item[hidden]')) {
       row.hidden = false
     }
@@ -649,10 +626,9 @@ export function startTeam(): () => void {
     observer.disconnect()
     live.stop()
     offCharacter()
-    clearTimeout(timer)
     ticket += 1
     teardown()
-    toast.remove()
+    hush()
     started = false
   }
 }

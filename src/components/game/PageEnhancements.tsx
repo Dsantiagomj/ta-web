@@ -3,8 +3,10 @@
 import { type CSSProperties, type ComponentType, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { copyText } from '@/components/ui/copy-text'
 import { IconButton } from '@/components/ui/IconButton'
 import { uiStrings } from '@/components/ui/strings'
+import { prepareToast } from '@/components/ui/toast'
 
 import { copyButtons } from './copy-buttons'
 import { CloseIcon } from './icons'
@@ -12,7 +14,6 @@ import { gameStrings } from './strings'
 
 const s = gameStrings.coordinates
 const f = uiStrings.figure
-const TOAST_MS = 4000
 const COPIED_MS = 1600
 
 /** La imagen que enseña el visor, leída del enlace de la captura (Figure): el original. */
@@ -35,7 +36,6 @@ interface Viewed {
  * archivo y la lista de la bolsa se ve abierta.
  */
 export function PageEnhancements() {
-  const [message, setMessage] = useState('')
   const [viewed, setViewed] = useState<Viewed | null>(null)
   const viewer = useRef<HTMLDialogElement>(null)
   // El enlace que abrió el visor: recupera el foco al cerrarlo.
@@ -90,26 +90,19 @@ export function PageEnhancements() {
 
   // Escucha los clics y las teclas del documento (delegación) y usa el portapapeles.
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const say = (text: string) => {
-      setMessage(text)
-      clearTimeout(timer)
-      timer = setTimeout(() => setMessage(''), TOAST_MS)
-    }
-
+    prepareToast()
     copyButtons(document)
 
     const copy = async (node: HTMLElement) => {
       const command = node.dataset.copy ?? ''
-      try {
-        await navigator.clipboard.writeText(command)
-        say(s.copied(command))
-        // El icono de copiar pasa a ser una marca un momento (game.css, objetos que se copian).
-        node.dataset.copied = ''
-        setTimeout(() => delete node.dataset.copied, COPIED_MS)
-      } catch {
-        say(node.dataset.copyFailed ?? s.copyFailed(command))
-      }
+      const ok = await copyText(command, {
+        copied: s.copied(command),
+        failed: node.dataset.copyFailed ?? s.copyFailed(command),
+      })
+      if (!ok) return
+      // El icono de copiar pasa a ser una marca un momento (game.css, objetos que se copian).
+      node.dataset.copied = ''
+      setTimeout(() => delete node.dataset.copied, COPIED_MS)
     }
 
     const play = (link: HTMLAnchorElement) => {
@@ -248,7 +241,6 @@ export function PageEnhancements() {
     window.addEventListener('resize', onResize)
     wide.addEventListener('change', placeSheet)
     return () => {
-      clearTimeout(timer)
       document.removeEventListener('click', onClick)
       document.removeEventListener('keydown', onKeyDown)
       document.removeEventListener('focusout', onFocusOut)
@@ -266,9 +258,6 @@ export function PageEnhancements() {
           <comments.Island guideId={Number(comments.mount.getAttribute('data-comments'))} />,
           comments.mount,
         )}
-      <p role="status" className="toast" data-visible={message ? '' : undefined}>
-        {message}
-      </p>
       {/* Esc lo cierra el navegador; el clic fuera de la imagen cae en el propio <dialog>. */}
       <dialog
         ref={viewer}

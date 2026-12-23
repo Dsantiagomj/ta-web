@@ -51,7 +51,7 @@ const heading = () => $('h2')!.textContent
 const message = () => $<HTMLTextAreaElement>('textarea')!
 const level = () => $<HTMLInputElement>('.tb-input--n')
 const alertText = () => $('[role="alert"]')?.textContent
-const toast = () => $('.toast')!.textContent
+const toast = () => document.querySelector('.toast[data-visible]')?.textContent ?? ''
 const option = (name: string) =>
   [...panel()!.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(
     (one) => one.textContent === name,

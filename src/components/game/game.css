@@ -2553,33 +2553,6 @@ html:not([data-premium]) .qdock {
   stroke-linejoin: round;
 }
 
-/* El aviso «"X" hecha» con «Deshacer»: el de «Copiado», con un botón. */
-.qd-toast:has(.qd-toast__act) {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding-block: 0.25rem;
-  padding-right: 0.375rem;
-}
-
-.qd-toast[data-visible] {
-  pointer-events: auto;
-}
-
-.qd-toast__act {
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
-  border-radius: var(--radius-pill);
-  color: var(--color-accent);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.qd-toast__act:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: -2px;
-}
-
 /* ---------- ruta de navegación ---------- */
 
 /* La ruta de navegación (DESIGN.md, Breadcrumb): enlaces pequeños en el acento, subrayados,

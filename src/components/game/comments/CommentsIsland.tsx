@@ -6,6 +6,7 @@
 // ni de react-dom/client: las guías viven cerca del presupuesto de 155 KB de JavaScript.
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 
+import { showToast } from '@/components/ui/toast'
 import { COMMENT_MAX_CHARS, REPORT_REASONS, type ReportReason } from '@/lib/comments/rules'
 import type { CommentAuthor, PublicComment } from './types'
 import { entrarHref } from '@/lib/members/client/next-path'
@@ -34,7 +35,6 @@ type Entry = { c: PublicComment; i: number }
 type ReportRequest = { comment: PublicComment; opener: HTMLElement | null; key: number }
 
 const LEAVE_MS = 320
-const STATUS_MS = 4000
 const CLOCK_MS = 30_000
 
 /** La hora de ahora, al minuto: las edades y la ventana de 15 minutos se mueven solas. */
@@ -382,25 +382,15 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
   const [checking, setChecking] = useState(false)
   const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set())
   const [request, setRequest] = useState<ReportRequest | null>(null)
-  const [status, setStatus] = useState('')
   const now = useNow()
   const list = useRef<HTMLOListElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const reportTitle = useId()
-  const statusTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const opened = useRef(0)
   // Si se acaba de pulsar un «Reintentar».
   const retried = useRef(false)
   // Si se lee como miembro; null mientras no se sabe, y cada página vuelve a preguntar.
   const member = useRef<boolean | null>(null)
-
-  const say = useCallback((text: string) => {
-    setStatus(text)
-    clearTimeout(statusTimer.current)
-    statusTimer.current = setTimeout(() => setStatus(''), STATUS_MS)
-  }, [])
-  // Sincroniza con el temporizador del aviso: lo cancela al desmontar la isla.
-  useEffect(() => () => clearTimeout(statusTimer.current), [])
 
   const load = useCallback(
     // `publicly`: tras una primera página pública por un fallo, las siguientes también.
@@ -454,8 +444,8 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
     setChecking(true)
     const read = await load()
     setChecking(false)
-    if (!read) say(s.errors.load)
-    else if (read === 'unsure') say(s.errors.account)
+    if (!read) showToast(s.errors.load)
+    else if (read === 'unsure') showToast(s.errors.account)
   }
   // El botón ya no está si acertó: el foco pasa a la lista en vez de perderse.
   useEffect(() => {
@@ -468,7 +458,7 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
     setMore(true)
     const ok = await load(next, unsure)
     setMore(false)
-    if (!ok) say(s.errors.load)
+    if (!ok) showToast(s.errors.load)
   }
 
   const update = (id: string, patch: Partial<PublicComment>) =>
@@ -498,7 +488,7 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
     if (r.status === 201 && r.data?.comment) {
       const comment = r.data.comment
       setEntries((current) => [{ c: comment, i: 0 }, ...current])
-      say(s.published)
+      showToast(s.published)
       return null
     }
     const failed = errorMessage('post', r.status, r.data?.error)
@@ -528,7 +518,7 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
     const r = await call(`/api/comentarios/${id}`, { method: 'DELETE' })
     if (r.status === 204 || r.status === 404) {
       drop(id)
-      say(s.deleted)
+      showToast(s.deleted)
       return null
     }
     return errorMessage('delete', r.status, r.data?.error).text
@@ -637,15 +627,11 @@ export function CommentsIsland({ guideId }: { guideId: number }) {
             close={() => dialog.current?.close()}
             onSent={(id) => {
               update(id, { reported: true })
-              say(s.report.thanks)
+              showToast(s.report.thanks)
             }}
           />
         )}
       </dialog>
-
-      <p role="status" className="toast" data-visible={status ? '' : undefined}>
-        {status}
-      </p>
     </div>
   )
 }

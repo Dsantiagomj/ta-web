@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { PREMIUM_HREF, premiumStrings } from '@/components/members/premium/PremiumLock'
+import { showToast } from '@/components/ui/toast'
 import { formatContentDate } from '@/lib/content-date/format'
 import { offlineSupported, type SavedGuide } from '@/lib/offline/start'
 import {
@@ -16,7 +17,6 @@ import {
 import { BookmarkIcon, CheckIcon, Ring } from './offline-icons'
 import { offlineUiStrings as s } from './offline-strings'
 import { useOfflineSnapshot } from './use-offline'
-import { useToast } from './use-toast'
 
 // «Guardar» en la cabecera de una guía (PREM-14; DESIGN.md, Saved guides). La página ISR solo
 // pinta el hueco vacío (`[data-save-guide]` en QuestHeader); este componente llega con el botón
@@ -122,7 +122,6 @@ function Premium({ id }: { id: number }) {
   // Lo que acaba de cambiar aquí, hasta que llegue una lista nueva de la cuenta.
   const [mine, setMine] = useState<{ saved: boolean; list: unknown } | null>(null)
   const [busy, setBusy] = useState(false)
-  const [toast, showToast] = useToast()
   // El aviso se guarda al verlo: tras marcar la guía como vista, la lista nueva ya no lo trae y
   // la nota debe seguir hasta que el miembro se vaya de la página.
   const [update, setUpdate] = useState<SavedGuide | null>(null)
@@ -191,9 +190,6 @@ function Premium({ id }: { id: number }) {
             <span>{s.save.ready}</span>
           </span>
         )}
-        <p role="status" className="toast" data-visible={toast ? '' : undefined}>
-          {toast}
-        </p>
       </div>
       {update && <UpdatedNote guide={update} />}
     </>

@@ -7,6 +7,8 @@
 // del personaje activo sale del progreso de este navegador y cambia al marcar; los demás,
 // de `GET /api/grupos`, que se vuelve a leer al arrancar, al cambiar de personaje, al abrir el
 // panel y al volver a la pestaña. Cada uno marca lo suyo: aquí no se escribe progreso de nadie.
+import { copyText } from '@/components/ui/copy-text'
+import { showToast } from '@/components/ui/toast'
 import {
   activeCharacter,
   onCharacterChange,
@@ -24,7 +26,7 @@ import { localDone, MAX_FACES, memberViews } from './group-model'
 import { panelContent } from './group-panel'
 import { groupStrings as s } from './group-strings'
 import './group.css'
-import { createToast, safeStorage } from './progress-shared'
+import { safeStorage } from './progress-shared'
 
 export interface GroupOptions {
   checklistId: number
@@ -49,7 +51,6 @@ const COPIED_MS = 1800
 export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): GroupUi {
   const small = () => window.matchMedia('(max-width: 40rem)').matches
   const layer = createLayer(stepIds, small)
-  const toast = createToast()
   let characters = readCharacters(safeStorage)
   /** Lo que dijo el servidor para el personaje activo; null mientras no lo sabe. */
   let data: GroupData | null = null
@@ -280,7 +281,7 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
       }))
       paintAll()
       refocus('[data-gr-copy]')
-      toast.show(s.toast.renewed)
+      showToast(s.toast.renewed)
     })
 
   const kick = (profile: string) =>
@@ -297,7 +298,7 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
       confirm = null
       paintAll()
       refocus('[data-gr-close]')
-      if (gone) toast.show(s.toast.kicked(gone.name))
+      if (gone) showToast(s.toast.kicked(gone.name))
     })
 
   /** Salir (el personaje activo) o, si lo hace quien lo creó, borrar el grupo entero. */
@@ -309,15 +310,19 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
       closePanel(false)
       paintAll()
       btn.focus()
-      toast.show(deleting ? s.toast.deleted : s.toast.left)
+      showToast(deleting ? s.toast.deleted : s.toast.left)
     })
 
-  function copy(button: HTMLElement) {
+  async function copy(button: HTMLElement) {
     const input = panel.querySelector<HTMLInputElement>('[data-gr-url]')
     const group = data?.group
     if (!input || !group?.invite) return
     input.select()
-    void navigator.clipboard?.writeText(input.value).catch(() => {})
+    const ok = await copyText(input.value, {
+      copied: s.toast.copied(s.invite.expires(Date.parse(group.invite.expiresAt) - Date.now())),
+      failed: s.toast.copyFailed,
+    })
+    if (!ok) return
     const label = button.querySelector('span')
     if (label) {
       label.textContent = s.invite.copied
@@ -326,7 +331,6 @@ export function startGroup({ checklistId, stepIds, refilter }: GroupOptions): Gr
         if (label.isConnected) label.textContent = s.invite.copy
       }, COPIED_MS)
     }
-    toast.show(s.toast.copied(s.invite.expires(Date.parse(group.invite.expiresAt) - Date.now())))
   }
 
   // ---------- eventos ----------

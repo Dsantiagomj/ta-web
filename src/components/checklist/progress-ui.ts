@@ -26,6 +26,7 @@ import {
   updateProgress,
   type Progress,
 } from '@/lib/checklists/progress/store'
+import { prepareToast, showToast, type ToastAction } from '@/components/ui/toast'
 import { localStore, storedKeys } from '@/lib/browser-storage/storage'
 import { activeReadOnly, onCharacterChange } from '@/lib/checklists/progress/character'
 import { followProgress, type ProgressChange } from '@/lib/checklists/progress/follow'
@@ -38,7 +39,6 @@ import { fold } from '@/lib/text/fold'
 import {
   closeOnOutsideClick,
   createBackup,
-  createToast,
   paintProgressState,
   progressDialog,
   progressStorage,
@@ -95,7 +95,12 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     document.querySelector<HTMLElement>(`.ck-q[data-q="${id}"]`)?.dataset.qName ??
     null
   const nameOf = (id: number) => questName(id) ?? String(id)
-  const { show: toast, hide: hideToast, clear: clearToast } = createToast()
+  /** El aviso de abajo; `hush` cierra el último. */
+  prepareToast()
+  let hush = () => {}
+  const toast = (text: string, action?: ToastAction) => {
+    hush = showToast(text, { action })
+  }
   // «Progreso de [personaje]» con varios personajes (PREM-1).
   const who = startCharacterUi({ onUnhandled: () => toast(s.character.signIn) })
   /** El progreso al que vuelve el «Deshacer» del aviso; null sin aviso que deshaga. */
@@ -121,7 +126,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   function dropUndo() {
     if (undoFrom && live.progress !== undoFrom) {
       undoFrom = null
-      hideToast()
+      hush()
     }
   }
 
@@ -679,7 +684,7 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
     },
     destroy() {
       live.stop()
-      clearToast()
+      hush()
       who.destroy()
       road?.destroy()
       document.removeEventListener('click', onClick)

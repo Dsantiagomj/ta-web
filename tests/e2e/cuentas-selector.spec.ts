@@ -37,7 +37,7 @@ test('con Premium se cambia de personaje desde la checklist y cada uno guarda lo
   // La lista se abre por encima de la ventana de la checklist: el clic llega a Kiwi.
   await chip(page).click()
   await page.getByRole('radio', { name: /Kiwi/ }).click()
-  await expect(page.locator('.acct-toast')).toHaveText('Ahora ves el progreso de Kiwi.')
+  await expect(page.locator('.toast[data-visible]')).toHaveText('Ahora ves el progreso de Kiwi.')
   await expect(chip(page)).toHaveText('Kiwi')
   await expect(firstQuest(page)).toHaveAttribute('aria-pressed', 'false')
 
@@ -49,7 +49,7 @@ test('con Premium se cambia de personaje desde la checklist y cada uno guarda lo
     'Sin Premium puedes ver el progreso de Kiwi, pero no marcar nada.',
   )
   await firstQuest(page).click()
-  const toast = page.locator('[data-ck-toast]')
+  const toast = page.locator('.toast[data-visible]')
   await expect(toast).toContainText('Sin Premium no puedes marcar con Kiwi.')
   await expect(firstQuest(page)).toHaveAttribute('aria-pressed', 'false')
   await toast.getByRole('button', { name: 'Cambiar a Lin' }).click()

@@ -158,7 +158,7 @@ test.describe('el Ocre en la vista previa', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await preview(page, '#etapa=2')
     await soul(page, 'Pikopi').getByRole('button', { name: 'Copiar «Pikopi»' }).click()
-    await expect(page.locator('[data-ck-toast]')).toHaveText('Copiado: Pikopi')
+    await expect(page.locator('.toast[data-visible]')).toHaveText('Copiado: Pikopi')
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Pikopi')
     await expect(soul(page, 'Pikopi').locator('[data-sl-own]')).not.toBeChecked()
     // Tocar la tarjeta, en cambio, la marca.
@@ -345,7 +345,7 @@ test.describe('el Ocre en la vista previa', () => {
     // Es la última de la etapa 1: también suelta chispas.
     await expect(soul(page, 'Mob Lasponja')).toHaveAttribute('data-cheer', '')
     expect(await layout()).toEqual(before)
-    await expect(page.locator('[data-ck-toast]')).toHaveText('¡Etapa 1 completa!')
+    await expect(page.locator('.toast[data-visible]')).toHaveText('¡Etapa 1 completa!')
     await expect(panel(page)).toHaveAttribute('data-complete', '')
     await expect(stageButton(page, /Etapa 1/)).toHaveAttribute('data-complete', '')
     await settled(page)
@@ -359,7 +359,7 @@ test.describe('el Ocre en la vista previa', () => {
     await soul(page, 'Mob Lasponja').locator('label').click()
     await stageButton(page, /Etapa 2/).click()
     for (const name of ['Pikopi', ARAKNA]) await soul(page, name).locator('label').click()
-    await expect(page.locator('[data-ck-toast]')).toHaveText('¡Tienes todas las almas!')
+    await expect(page.locator('.toast[data-visible]')).toHaveText('¡Tienes todas las almas!')
     await settled(page)
     await page.getByRole('button', { name: 'Por región' }).click()
     await expect(page.locator('[data-sl-view="region"] [data-just]')).toHaveCount(0)
@@ -380,7 +380,7 @@ test.describe('el Ocre en la vista previa', () => {
           .filter((a) => (a.effect?.getComputedTiming().duration as number) > 1).length,
     )
     expect(running).toBe(0)
-    await expect(page.locator('[data-ck-toast]')).toHaveText('¡Etapa 1 completa!')
+    await expect(page.locator('.toast[data-visible]')).toHaveText('¡Etapa 1 completa!')
     await expect(page.locator('[data-sl-empty]:visible')).toHaveText(
       'Ya tienes todas las almas de la etapa 1.',
     )

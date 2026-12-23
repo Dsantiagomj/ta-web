@@ -95,7 +95,7 @@ const stackOf = (index: number) => rows()[index]!.querySelector<HTMLButtonElemen
 const chips = () => [...document.querySelectorAll<HTMLElement>('.tm-chip')]
 const pop = () => document.querySelector<HTMLElement>('.tm-pop:not([data-closing])')
 const popButtons = () => [...pop()!.querySelectorAll<HTMLButtonElement>('.tm-pop__pj')]
-const toast = () => document.querySelector('.tm-toast')
+const toast = () => document.querySelector('.toast[data-visible]')
 
 beforeEach(() => {
   localStorage.clear()
@@ -290,7 +290,7 @@ describe('las listas de misiones', () => {
     expect(stackOf(1).textContent).toContain('0 de 2')
     await vi.waitFor(() => expect(toast()!.textContent).toContain('«De clase» sin hacer para Kiwi'))
 
-    toast()!.querySelector<HTMLButtonElement>('.qd-toast__act')!.click()
+    toast()!.querySelector<HTMLButtonElement>('.toast__act')!.click()
     await vi.waitFor(() => expect(posts).toHaveLength(2))
     expect(posts[1]).toMatchObject({
       profile: 'kiwi',
@@ -342,7 +342,7 @@ describe('las listas de misiones', () => {
     )
     expect(popButtons()[0]!.getAttribute('aria-pressed')).toBe('false')
     expect(stackOf(2).textContent).toContain('1 de 2')
-    expect(toast()!.querySelector('.qd-toast__act')).toBeNull()
+    expect(toast()!.querySelector('.toast__act')).toBeNull()
   })
 
   it('Escape cierra el menú y devuelve el foco a las caras', async () => {

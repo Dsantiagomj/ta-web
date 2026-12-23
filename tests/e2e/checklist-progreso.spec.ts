@@ -85,7 +85,7 @@ test.describe('progreso de una checklist', () => {
     await page.goto(url)
     const row = quest(page, 1, seedGuide.title)
     const button = questButton(page, 1, seedGuide.title)
-    const toast = page.locator('[data-ck-toast]')
+    const toast = page.locator('.toast[data-visible]')
     const undo = toast.getByRole('button', { name: 'Deshacer' })
 
     await button.click()
@@ -118,7 +118,7 @@ test.describe('progreso de una checklist', () => {
   }) => {
     await page.goto(url)
     const row = quest(page, 1, seedGuide.title)
-    const toast = page.locator('[data-ck-toast]')
+    const toast = page.locator('.toast[data-visible]')
 
     await questButton(page, 1, seedGuide.title).click()
     await expect(row).toHaveAttribute('data-just', '')
@@ -174,7 +174,7 @@ test.describe('progreso de una checklist', () => {
     // Su paso está hecho con ella: no se desmarca y dice por qué. La terminó el 3, así que
     // desmarcarla en el 2 no se puede: manda al 3
     await stepBox(page, 1).click()
-    await expect(page.locator('[data-ck-toast]')).toHaveText(
+    await expect(page.locator('.toast[data-visible]')).toHaveText(
       `No puedes desmarcar el paso 1: «${neb.stopQuest.name}» ya está hecha en el paso 3 y necesita la de este paso. Desmarca antes el paso 3.`,
     )
     await expect(stepBox(page, 1)).toBeChecked()
@@ -190,7 +190,7 @@ test.describe('progreso de una checklist', () => {
     await stepBox(page, 3).check()
     await expect(stepBox(page, 2)).toBeChecked()
     await stepBox(page, 2).click()
-    await expect(page.locator('[data-ck-toast]')).toHaveText(
+    await expect(page.locator('.toast[data-visible]')).toHaveText(
       'No puedes desmarcar el paso 2: su misión también cuenta para el paso 3. Desmarca antes el paso 3.',
     )
     await expect(stepBox(page, 2)).toBeChecked()
@@ -206,7 +206,7 @@ test.describe('progreso de una checklist', () => {
     await questButton(page, 2, neb.stopQuest.name).click()
     await expect(stepBox(page, 1)).toBeChecked()
     await stepBox(page, 1).click()
-    await expect(page.locator('[data-ck-toast]')).toHaveText(
+    await expect(page.locator('.toast[data-visible]')).toHaveText(
       `No puedes desmarcar el paso 1: «${neb.stopQuest.name}» ya está hecha y necesita la de este paso. Desmarca antes esa misión en el paso 2.`,
     )
     await expect(stepBox(page, 1)).toBeChecked()
@@ -586,9 +586,9 @@ test.describe('progreso de una checklist', () => {
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify({ app: 'ta-web', kind: 'checklist-progress', v: 1 })),
     })
-    await expect(page.locator('[data-ck-toast]')).toHaveText(/no es una copia/)
+    await expect(page.locator('.toast[data-visible]')).toHaveText(/no es una copia/)
     // El aviso sale por encima del diálogo abierto, donde se ve y se anuncia
-    await expect(page.locator('dialog[open] [data-ck-toast]')).toHaveCount(1)
+    await expect(page.locator('dialog[open] .toast[data-visible]')).toHaveCount(1)
     await expect(stepBox(page, 1)).toBeChecked()
     expect((await stored(page)).steps).not.toEqual({})
   })

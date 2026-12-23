@@ -121,7 +121,6 @@ function page() {
       <p class="ck-empty" data-ck-empty hidden></p>
     </div>
     ${steps}
-    <p data-ck-toast hidden></p>
   </main>`
 }
 
@@ -691,6 +690,23 @@ describe('las acciones', () => {
     await open()
     press('Copiar')
     expect(writeText).toHaveBeenCalledWith(`${location.origin}/grupo/AbCdEfGh12345678`)
-    expect(text($('#gr-panel [data-gr-copy]'))).toBe('Copiado')
+    await vi.waitFor(() => expect(text($('#gr-panel [data-gr-copy]'))).toBe('Copiado'))
+  })
+
+  it('si el navegador no deja copiar, no dice que copió: deja el enlace seleccionado', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+      configurable: true,
+    })
+    respond = () => json({ premium: true, group: OWNER_GROUP() })
+    start()
+    await open()
+    press('Copiar')
+    await vi.waitFor(() =>
+      expect(text($('.toast[data-visible]'))).toBe(
+        'No se pudo copiar. El enlace ya está seleccionado: cópialo a mano.',
+      ),
+    )
+    expect(text($('#gr-panel [data-gr-copy]'))).toBe('Copiar')
   })
 })

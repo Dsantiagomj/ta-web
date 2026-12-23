@@ -152,7 +152,8 @@ test('sin sesión, el mismo candado y nada de la isla de Premium', async ({ page
         .catch(() => ''),
     ),
   )
-  expect(bodies.some((body) => body.includes('qd-toast__act'))).toBe(false)
+  // Lo que busca quest-done-island.ts (MARKED), que solo se baja con Premium.
+  expect(bodies.some((body) => body.includes('[data-qdone], [data-q], .mt-who'))).toBe(false)
 })
 
 // La barra fija del móvil (propuesta D): solo Premium y solo en pantallas estrechas.

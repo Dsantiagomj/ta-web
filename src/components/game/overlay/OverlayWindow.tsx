@@ -47,7 +47,7 @@ export function OverlayWindow({
   onGo: (step: number) => void
 }) {
   const total = guide.steps.length
-  const { size, changeSize, big, showBig, closeBig, toast, onClick } = useWindowTools(win, title)
+  const { size, changeSize, big, showBig, closeBig, onClick } = useWindowTools(win, title)
   useArrowKeys(win, (delta) => onGo(step + delta))
   // Hacia dónde se movió, para la entrada del paso: se compara con el anterior al cambiar.
   const [shown, setShown] = useState(step)
@@ -125,7 +125,7 @@ export function OverlayWindow({
           )}
         </button>
       </footer>
-      <WindowLayers toast={toast} big={big} onCloseBig={closeBig} />
+      <WindowLayers big={big} onCloseBig={closeBig} />
     </div>
   )
 }

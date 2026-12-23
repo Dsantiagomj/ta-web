@@ -21,8 +21,7 @@ function declarations(file: string, selector: string, property: string): string[
 describe('lo fijo abajo de la página sube por encima del anuncio fijo', () => {
   it.each([
     ['src/components/site/site.css', '.kofi-fab', 'margin-bottom'],
-    ['src/styles/globals.css', '.toast', 'bottom'],
-    ['src/components/checklist/checklist.css', '.ck-toast', 'bottom'],
+    ['src/styles/globals.css', '.toast', 'inset'],
     // El final de la página: sin este hueco, el anuncio tapa las últimas líneas del pie.
     ['src/styles/globals.css', 'body', 'padding-bottom'],
   ])('%s %s', (file, selector, property) => {

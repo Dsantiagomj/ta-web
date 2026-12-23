@@ -81,6 +81,7 @@ export const groupStrings = {
   foot: { leave: 'Salir del grupo', delete: 'Borrar el grupo' },
   toast: {
     copied: (expires: string) => `Enlace copiado. ${expires}`,
+    copyFailed: 'No se pudo copiar. El enlace ya está seleccionado: cópialo a mano.',
     renewed: 'Enlace nuevo. El anterior ya no sirve.',
     left: 'Saliste del grupo. Tu progreso sigue igual.',
     deleted: 'Borraste el grupo. Nadie perdió su progreso.',

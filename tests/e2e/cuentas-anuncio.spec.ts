@@ -82,7 +82,7 @@ test('en una checklist, el aviso de «… hecha» con «Deshacer» queda por enc
     })
     .locator('[data-q-hit]')
     .click()
-  const toast = page.locator('[data-ck-toast]')
+  const toast = page.locator('.toast[data-visible]')
   await expect(toast).toContainText(`«${seedGuide.title}» hecha`)
   await expect(toast.getByRole('button', { name: 'Deshacer' })).toBeVisible()
   await expectAboveAd(toast, 'el aviso de la checklist')

@@ -5,6 +5,7 @@
 // guías van al borde de los 155 KB), así que lo pinta quien lo pidió con `show`.
 import type { ReactNode } from 'react'
 
+import { showToast } from '@/components/ui/toast'
 import { track } from '@/lib/analytics/track'
 import { posterPct } from '@/lib/checklists/poster-progress'
 import {
@@ -26,7 +27,7 @@ import {
 } from '@/lib/progress-sync/import'
 import { createPageSync, localCapturedAt, type Sync } from '@/lib/progress-sync/sync'
 
-import { ImportDialog, ImportToast, type ImportPhase } from './ImportDialog'
+import { ImportDialog, type ImportPhase } from './ImportDialog'
 import { importStrings as s } from './import-strings'
 
 export interface OpenImportOptions {
@@ -37,11 +38,9 @@ export interface OpenImportOptions {
   findings: Findings
   /** El sincronizador en marcha cuando se resuelve: lo guarda quien arrancó todo. */
   onSync: (sync: Sync) => void
-  /** Pinta lo que se le pasa en la página (null lo quita): el diálogo y luego el aviso. */
+  /** Pinta lo que se le pasa en la página (null lo quita). */
   show: (node: ReactNode) => void
 }
-
-const TOAST_MS = 4000
 
 export async function openImport({
   storage,
@@ -195,8 +194,8 @@ export async function openImport({
     target.start()
     onSync(target)
     // El diálogo se va y queda el aviso unos segundos.
-    show(<ImportToast text={s.declined} />)
-    setTimeout(close, TOAST_MS)
+    close()
+    showToast(s.declined)
   }
 
   track('import_offered', { rows: rows.length })

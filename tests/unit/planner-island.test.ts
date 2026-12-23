@@ -189,7 +189,7 @@ describe('startPlanner', () => {
     card('esmeralda').click()
     out().querySelector<HTMLButtonElement>('[data-plan-done="1"]')!.click()
     expect(readProgress(localStorage).quests['1']).toMatchObject({ o: 'done' })
-    const toast = document.querySelector('.qd-toast')!
+    const toast = document.querySelector('.toast[data-visible]')!
     expect(toast.textContent).toContain('«Misión 1» hecha')
     vi.advanceTimersByTime(500)
     expect(out().querySelectorAll('.plan-row')).toHaveLength(1)
@@ -197,7 +197,7 @@ describe('startPlanner', () => {
     expect(out().querySelector('.plan-did summary')!.textContent).toBe(
       'Ya hechas de estos Dofus (1)',
     )
-    toast.querySelector<HTMLButtonElement>('.qd-toast__act')!.click()
+    toast.querySelector<HTMLButtonElement>('.toast__act')!.click()
     expect(readProgress(localStorage).quests['1']).toBeUndefined()
     expect(out().querySelectorAll('.plan-row')).toHaveLength(2)
   })
@@ -217,9 +217,9 @@ describe('startPlanner', () => {
     const other = markQuest(readProgress(localStorage), 1, true, 1)
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(other))
     out().querySelector<HTMLButtonElement>('[data-plan-done="1"]')!.click()
-    const toast = document.querySelector('.qd-toast')!
+    const toast = document.querySelector('.toast[data-visible]')!
     expect(toast.textContent).toContain('«Misión 1» hecha')
-    expect(toast.querySelector('.qd-toast__act')).toBeNull()
+    expect(toast.querySelector('.toast__act')).toBeNull()
     expect(readProgress(localStorage).quests['1']?.at).toBe(1)
   })
 
@@ -426,14 +426,14 @@ describe('la lista de compras', () => {
     expect(owned()).toEqual({ '10': 2 })
     row(10).querySelector<HTMLButtonElement>('[data-shop-got]')!.click()
     expect(owned()).toEqual({ '10': 5 })
-    const toast = document.querySelector('.qd-toast')!
+    const toast = document.querySelector('.toast[data-visible]')!
     expect(toast.textContent).toContain('Ya tienes Cuerda')
     expect(row(10).hasAttribute('data-leaving')).toBe(true)
     vi.advanceTimersByTime(500)
     expect(names()).toEqual(['Anillo', '1 × Pluma'])
     expect(out().querySelector('.plan-did summary')!.textContent).toBe('Ya lo tienes (1)')
     expect(tab('compras').querySelector('.plan-tabs__n')!.textContent).toBe('2')
-    toast.querySelector<HTMLButtonElement>('.qd-toast__act')!.click()
+    toast.querySelector<HTMLButtonElement>('.toast__act')!.click()
     expect(owned()).toEqual({ '10': 2 })
     expect(names()).toContain('5 × Cuerda')
     expect(row(10).querySelector<HTMLInputElement>('.shop-qty__in')!.value).toBe('2')
@@ -490,7 +490,21 @@ describe('la lista de compras', () => {
     expect(writeText).toHaveBeenCalledWith('Lista de compras de Lin\n3 × Cuerda\nAnillo')
     await Promise.resolve()
     await Promise.resolve()
-    expect(document.querySelector('.qd-toast')!.textContent).toContain('Lista copiada')
+    expect(document.querySelector('.toast[data-visible]')!.textContent).toContain('Lista copiada')
+  })
+
+  it('si el navegador no deja copiar la lista, lo dice', async () => {
+    localStorage.setItem('ta-web:planner', JSON.stringify({ picks: ['esmeralda'], runs: [] }))
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'))
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    mount(shopData)
+    tab('compras').click()
+    out().querySelector<HTMLButtonElement>('[data-shop-copy]')!.click()
+    await vi.waitFor(() =>
+      expect(document.querySelector('.toast[data-visible]')?.textContent).toBe(
+        'No se pudo copiar la lista. Selecciónala aquí y cópiala a mano.',
+      ),
+    )
   })
 
   it('un personaje de solo ver ve la lista con todo desactivado', () => {
@@ -603,7 +617,7 @@ describe('«Antes de empezar»', () => {
   }
   const stopEl = () => out().querySelector('.plan-stop--pre')
   const rows = () => [...out().querySelectorAll('.plan-pre')]
-  const toastEl = () => document.querySelector('.qd-toast')!
+  const toastEl = () => document.querySelector('.toast[data-visible]')!
   const markKwak = () => out().querySelector<HTMLButtonElement>('[data-plan-pre="7"]')!.click()
 
   it('abre la ruta con la parada y el resto se renumera', () => {
@@ -677,7 +691,7 @@ describe('«Antes de empezar»', () => {
     markKwak()
     expect(JSON.parse(localStorage.getItem('ta-web:planner')!).dungeons).toEqual(['7'])
     expect(toastEl().textContent).toContain('Mazmorra Kwak hecha')
-    expect(toastEl().querySelector('.qd-toast__act')!.textContent).toBe('Deshacer')
+    expect(toastEl().querySelector('.toast__act')!.textContent).toBe('Deshacer')
     vi.advanceTimersByTime(500)
     expect(rows()).toHaveLength(1)
     expect(out().querySelector('.plan-sum')!.textContent).toBe(
@@ -687,7 +701,7 @@ describe('«Antes de empezar»', () => {
     expect(summaries).toEqual(['Mazmorras hechas (1)'])
     // Es una marca del planificador: el progreso de las misiones no se toca.
     expect(readProgress(localStorage).quests).toEqual({})
-    toastEl().querySelector<HTMLButtonElement>('.qd-toast__act')!.click()
+    toastEl().querySelector<HTMLButtonElement>('.toast__act')!.click()
     expect(JSON.parse(localStorage.getItem('ta-web:planner')!).dungeons).toEqual([])
     expect(rows()).toHaveLength(2)
   })
@@ -849,7 +863,7 @@ describe('«Antes de empezar»', () => {
       mount(beforeData, ['c1'])
       card('esmeralda').click()
       markKwak()
-      toastEl().querySelector<HTMLButtonElement>('.qd-toast__act')!.click()
+      toastEl().querySelector<HTMLButtonElement>('.toast__act')!.click()
       card('esmeralda').click()
       arrive('c1')
       expect(saved(':c1')).toMatchObject({ picks: ['esmeralda'], dungeons: ['7'] })
@@ -892,7 +906,7 @@ describe('«Antes de empezar»', () => {
       arrive('c2')
       vi.advanceTimersByTime(500)
       expect(card('purpura').getAttribute('aria-pressed')).toBe('false')
-      expect(toastEl().querySelector('.qd-toast__act')).toBeNull()
+      expect(document.querySelector('.toast[data-visible] .toast__act')).toBeNull()
       // Salir y volver a entrar tampoco es una primera llegada.
       writeCharacters(localStorage, null)
       card('purpura').click()

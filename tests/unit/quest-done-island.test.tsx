@@ -59,7 +59,7 @@ async function start() {
 
 const guideButton = () => document.querySelector<HTMLButtonElement>('.qd__btn--on')!
 const rowButtons = () => [...document.querySelectorAll<HTMLButtonElement>('.lq-done')]
-const toast = () => document.querySelector('.qd-toast')
+const toast = () => document.querySelector('.toast[data-visible]')
 
 beforeEach(() => {
   localStorage.clear()
@@ -274,13 +274,13 @@ describe('las listas de misiones', () => {
       seed({ 738: { o: 'done', at: 1 } })
       await start()
       rowButtons()[0]!.click()
-      toast()!.querySelector<HTMLButtonElement>('.qd-toast__act')!.click()
+      toast()!.querySelector<HTMLButtonElement>('.toast__act')!.click()
       expect(quests()).toEqual({ 738: { o: 'done', at: 1 } })
 
       rowButtons()[0]!.click()
       rowButtons()[0]!.click()
       expect(quests()).toEqual({})
-      toast()!.querySelector<HTMLButtonElement>('.qd-toast__act')!.click()
+      toast()!.querySelector<HTMLButtonElement>('.toast__act')!.click()
       expect(Object.keys(quests()).sort()).toEqual(['737', '738', '739'])
     })
 
