@@ -16,12 +16,16 @@ sources:
     resource: repo://eslint.config.mjs
   - id: openwiki-source-7382aecd8b46a81ca66efc96
     resource: repo://lighthouserc.cjs
+  - id: openwiki-source-5b54a58d1b51cd490b0e7162
+    resource: repo://package.json
   - id: openwiki-source-f0b0dfee6a793bb5e8050714
     resource: repo://scripts/lhci-env.ts
   - id: openwiki-source-95f46342bb37caacc4ce1dbc
     resource: repo://scripts/lhci.ts
   - id: openwiki-source-57a1bcccb8c49e3210958ed7
     resource: repo://src/app/(frontend)/%5Bslug%5D/LivePreviewRefresh.tsx
+  - id: openwiki-source-365a288e787778862b0f084f
+    resource: repo://src/app/global-error.tsx
   - id: openwiki-source-18319f256508213c34533c97
     resource: repo://src/components/checklist/ChecklistIsland.tsx
   - id: openwiki-source-e6d5c185a004809eb4e5ff36
@@ -58,10 +62,10 @@ sources:
     resource: repo://tests/unit/lighthouse-ci.test.ts
   - id: openwiki-source-bcfda738f2b44be0563b6b07
     resource: repo://tests/unit/site-search.test.ts
-generated: { by: "claude-code", at: "2026-12-22T11:00:25.915Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-22T11:00:25.915Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Performance budgets (Lighthouse CI)
@@ -72,7 +76,7 @@ verified:
 |---|---|---|
 | LCP, mobile on 4G | under 2.5 s | `largest-contentful-paint` |
 | CLS | under 0.1 | `cumulative-layout-shift` |
-| JavaScript | under 150 KB compressed, 180 KB on checklist pages | `resource-summary:script:size` (bytes transferred, 1000-byte KB) |
+| JavaScript | under 155 KB compressed, 180 KB on checklist pages | `resource-summary:script:size` (bytes transferred, 1000-byte KB) |
 | Images | explicit size and an AVIF or WebP source | `unsized-images` (fails) and `image-delivery-insight` (warns) |
 
 DESIGN.md sets the JavaScript limit for guide pages; every page measured is held to it except checklist pages, whose island (tabs, steps, search) gets 180 KB per the checklists plan. The Lighthouse performance score is not asserted, because it varies between runs.
@@ -90,7 +94,7 @@ Each page is loaded three times (`numberOfRuns: 3`) with no preset, so Lighthous
 The assertions use `assertMatrix` so LCP can carry two assertions and the script budget can differ by page. Only the two script-size entries have a `matchingUrlPattern`; the others apply to every page:
 
 - **First entry.** LCP fails when the best of the three runs (`aggregationMethod: 'optimistic'`) is over 2500 ms. CLS (over 0.1) and unsized images fail on the median. Image delivery below a score of 1 only warns: Lighthouse 13 merged responsive images and modern formats into that insight, and at the emulated DPR of 1.75 a 380 px screenshot picks the 800w candidate, which the insight counts as waste, while real phones (DPR 2 to 3) get a fitting width. `Picture` and the media sizes, with their tests, guarantee the AVIF or WebP format.
-- **Script size.** Over 150 000 bytes on the median fails on every page whose URL does not contain `/checklist-`; over 180 000 bytes fails on the checklist pages.
+- **Script size.** Over 155 000 bytes on the median fails on every page whose URL does not contain `/checklist-`; over 180 000 bytes fails on the checklist pages.
 - **Last entry, a warning.** LCP over 2500 ms on the median only warns.
 
 The best run absorbs the noise of measuring on localhost. A regression that makes every run slow still fails, and the median warning keeps a slow trend visible without blocking a PR.
@@ -118,7 +122,7 @@ The budgets run in their own job, "Presupuestos (Lighthouse CI) 1/4" to "4/4" in
 
 The "Informes de Lighthouse" step runs unless the workflow was cancelled and uploads `.lighthouseci/reports/` and `.lighthouseci/assertion-results.json` as the `lighthouse-<part>` artifact, kept 7 days. See [CI and quality gates](../workflows/ci-and-quality-gates.md).
 
-`@lhci/cli` brings a known high advisory in `basic-ftp`, reachable only when fetching a PAC file over `ftp://`; Lighthouse CI here only talks to `localhost`. It is listed as accepted in `docs/legacy/security.md`.
+`@lhci/cli` used to bring a high advisory in `basic-ftp` 5, accepted because it was reachable only when fetching a PAC file over `ftp://`. On 2026-12-22 `@lhci/cli` went from 0.16.0 to 0.16.1, which moves to `proxy-agent` 8 and `basic-ftp` 6.2.6, and `docs/legacy/security.md` lists no accepted risk since 2026-12-23.
 
 ## What keeps the budgets
 
@@ -126,14 +130,14 @@ DESIGN.md names the mechanisms: server components, fonts through `next/font` wit
 
 - `src/styles/fonts.ts` preloads only Montserrat, one variable latin file with every weight, and Rowdies, the page titles (often the LCP element); Lexend and Lilita One load on demand, and `fonts-fallback.css` adds metric fallbacks for systems without Arial, with bold Lexend fallbacks that stopped `/metalogros` from shifting (CLS 0.12) (see [Styles, tokens and site shell](../frontend/styles-and-shell.md)).
 - `Picture` always writes `width` and `height` and adds an AVIF source and `srcset` when the asset has them; the guide's first image is loaded with priority.
-- The guide and achievement pages ship one small client island (see [Design system components](../frontend/design-system-components.md)). The `/<slug>` route ships every island it imports to every page type it serves, so the checklist's and the preview's code reach quest guides, achievement pages and Dofus guides too. On 2026-11-17 those three passed 150 KB (151,335 bytes): `ChecklistIsland` now only loads `checklist-ui.ts` with `import()`, as the souls island does with `souls-ui.ts`, and `LivePreviewRefresh` loads Payload's `RefreshRouteOnSave` with `lazy` and `import()` only when it renders in draft mode, which brought them to 148,907 bytes; the checklist page takes one more request (162,046 of its 180,000). The header theme picker's logic (`picker-ui.ts`) also loads with `import()` on first use. There is no `src/app/global-error.tsx`: Next loads it on every page, and its 1.6 KB compressed pushed the same pages past the budget; `error.tsx` inside the site stays, and a failing root layout shows Next's own error page.
-- Both searches load their engine, results and the search index (guides, achievement pages, metalogros and the menu's Dofus guides, checklists and standalone pages) with `import()` on first use, never with the page. The guide page and the home page each sat at about 149,700 bytes of script on 2026-11-07, just under the 150,000-byte limit, so search and result code must stay out of the islands, and a module imported by both an island and a lazy chunk ships whole with the island (see [Site header, footer and search](../frontend/site-shell-and-search.md#keeping-it-out-of-the-initial-javascript)).
+- The guide and achievement pages ship one small client island (see [Design system components](../frontend/design-system-components.md)). The `/<slug>` route ships every island it imports to every page type it serves, so the checklist's and the preview's code reach quest guides, achievement pages and Dofus guides too. On 2026-11-17 those three passed 150 KB (151,335 bytes): `ChecklistIsland` now only loads `checklist-ui.ts` with `import()`, as the souls island does with `souls-ui.ts`, and `LivePreviewRefresh` loads Payload's `RefreshRouteOnSave` with `lazy` and `import()` only when it renders in draft mode, which brought them to 148,907 bytes; the checklist page takes one more request (162,046 of its 180,000). The header theme picker's logic (`picker-ui.ts`) also loads with `import()` on first use. Next loads `error.tsx` and `src/app/global-error.tsx` on every page; once the error view and the global error page were added (see [Standalone pages](../pages/standalone-pages.md)), the guides, the home page and the indexes sat about 2 KB under 150 KB, so the budget for every page but the checklists became 155 KB.
+- Both searches load their engine, results and the search index (guides, achievement pages, metalogros and the menu's Dofus guides, checklists and standalone pages) with `import()` on first use, never with the page. The guide page and the home page each sat at about 149,700 bytes of script on 2026-11-07, just under the then 150,000-byte limit, so search and result code must stay out of the islands, and a module imported by both an island and a lazy chunk ships whole with the island (see [Site header, footer and search](../frontend/site-shell-and-search.md#keeping-it-out-of-the-initial-javascript)).
 - Render-blocking CSS is kept small: the home page avoids importing `game.css`, `Amount` styles live in `globals.css` rather than `ui.css`, and `/metalogros` imports only `metalogros.css`, because importing the guide and achievement stylesheets split them into more chunks and raised its LCP by about half a second. The Dofus guide styles live inside `achievement.css`, and `/guias-dofus` loads only `dofus-index.css` (with its own copy of the «En preparación» pill); a separate `dofus.css` had pushed the guide pages past 2.5 s of LCP in CI. Every page may load at most three stylesheets, which `tests/e2e/hojas-de-estilo.spec.ts` checks on each page of `lighthouserc.cjs`: over HTTP/1.1 the two preloaded fonts and the LCP image already take three of Chrome's six connections, and a fourth stylesheet made the home page's LCP image wait about 450 ms. For that `ui.css` moved inside `site.css` and the breadcrumb's styles into `game.css` (see [Styles, tokens and site shell](../frontend/styles-and-shell.md#stylesheets-per-page)). On the index the first cards' eggs are the LCP and are not lazy-loaded (see [Home page](../frontend/home-page.md#budget) and [Metalogros index](../achievements/metalogros-index.md#server-html)).
-- `/guias-dofus` sat at about 145 KB of script on 2026-11-15, close to its 150 KB budget. Its island (`DofusIndexIsland`: search, filters and the cards' tilt toward the mouse) imports only `src/lib/dofus-guides/index-search.ts` (`matchesDofus`, dependency-free), its own strings in `src/components/dofus/index-island-strings.ts` and the shared `src/components/ui/tilt.ts`; it used to pull in the strings of every Dofus guide (panel ones included), the achievement and metalogros strings and Payload's image size config. `tests/unit/dofus-index-island.test.ts` walks the island's runtime import graph and fails if any of those come back (see [Dofus guides index and menu](../dofus-guides/dofus-guides-index.md)).
+- `/guias-dofus` sat at about 145 KB of script on 2026-11-15, close to its budget, then 150 KB. Its island (`DofusIndexIsland`: search, filters and the cards' tilt toward the mouse) imports only `src/lib/dofus-guides/index-search.ts` (`matchesDofus`, dependency-free), its own strings in `src/components/dofus/index-island-strings.ts` and the shared `src/components/ui/tilt.ts`; it used to pull in the strings of every Dofus guide (panel ones included), the achievement and metalogros strings and Payload's image size config. `tests/unit/dofus-index-island.test.ts` walks the island's runtime import graph and fails if any of those come back (see [Dofus guides index and menu](../dofus-guides/dofus-guides-index.md)).
 - The size counts bytes transferred, response headers included, so a header on every script adds up. The security headers added on 2026-12-07 put only `X-Content-Type-Options: nosniff` on the `/_next/static` chunks, and the Report-Only Content-Security-Policy skips them, because each other header would add about 200 bytes to every script (see [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md)).
 - `/checklists` keeps the progress engine out of the page: its posters island (which shares the tilt code in `src/components/ui/tilt.ts` with the Dofus index) loads the engine and requests the poster models only when the browser already has saved checklist progress, so a first visit downloads neither. The first two posters load their scene and egg with priority, because on a phone one of them is the LCP image (see [Checklists index](../checklists/checklists-index.md)).
 - On a short page such as `/checklists` the footer's lazy portrait of Torre once became the phone LCP: a CSS `filter` (its drop shadow) made Chrome count the image as a box larger than the posters. The shadow is now a gradient behind the image, and `tests/e2e/checklists-index.spec.ts` checks the footer face is not the LCP on the Lighthouse phone (see [Site header, footer and search](../frontend/site-shell-and-search.md#footer)).
-- The footer is on every page, so its live card (2026-12-21) could not add an island: the guide pages and `/metalogros` were a few bytes under 150 KB, and both an island and an `import()` from the header pushed them over. The card is an inline ES5 script in the HTML (`footerLiveScript` in `src/components/site/footer-live.ts`) with no React and no extra script file, and it asks `/api/directo` only when the footer comes near the screen (see [Site header, footer and search](../frontend/site-shell-and-search.md)).
+- The footer is on every page, so its live card (2026-12-21) could not add an island: the guide pages and `/metalogros` were a few bytes under the then 150 KB budget, and both an island and an `import()` from the header pushed them over. The card is an inline ES5 script in the HTML (`footerLiveScript` in `src/components/site/footer-live.ts`) with no React and no extra script file, and it asks `/api/directo` only when the footer comes near the screen (see [Site header, footer and search](../frontend/site-shell-and-search.md)).
 - «Encima del juego» for guides and for checklists is one lazy chunk (`OverlayPortal`, exporting both entries) that the account button imports only for Premium: a second `import()` in `AccountButton` made its own chunk slower to load on every signed-in page (see [Compact mode and the in-game overlay](../frontend/compact-mode-and-overlay.md)).
 
 ## Tests
@@ -144,7 +148,7 @@ DESIGN.md names the mechanisms: server components, fonts through `next/font` wit
 - `/guias-dofus`, the Dofus guide and the checklist `scripts/seed-e2e.ts` seeds are measured too;
 - every matrix entry applies to all pages except the script-size ones;
 - LCP errors on the best run over 2.5 s and warns on the median;
-- CLS fails on the median, as do unsized images and script size over 150 KB, or 180 KB on checklists; image delivery only warns;
+- CLS fails on the median, as do unsized images and script size over 155 KB, or 180 KB on checklists; image delivery only warns;
 - the performance score is not asserted;
 - reports stay on disk and never use the temporary public storage;
 - `lhciEnv` uses its own embedded database without `DATABASE_URL`, points the direct URL at the same database, sets the public origin to the measured app, and starts without the dev mode and without R2;

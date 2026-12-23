@@ -1,7 +1,7 @@
 ---
 type: concept
 title: Step notes
-description: Premium personal notes on quest guide steps and on the whole guide, one per character, guide and step, stored in member_step_note, served by GET and PUT /api/notas with their checks and limits, and drawn on the ISR guide page by a notes island the account button mounts.
+description: Premium personal notes on quest guide steps and on the whole guide, one per account, guide and step, stored in member_note (copied from the per-character member_step_note), served by GET and PUT /api/notas with their checks and limits, and drawn on the ISR guide page by a notes island the account button mounts.
 tags: [members, premium, quest-guides, notes, characters]
 sources:
   - id: openwiki-source-04ac5a05fe6bcbe380470ddf
@@ -30,26 +30,30 @@ sources:
     resource: repo://src/lib/members/progress.ts
   - id: openwiki-source-0d30456024aefaadb609beee
     resource: repo://src/lib/members/schema.ts
-  - id: openwiki-source-7a629d415885d6e238c5d04c
-    resource: repo://src/migrations/20261217_191152_member_step_note.ts
-generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+  - id: openwiki-source-499dae74d8cdf0e5b45f6787
+    resource: repo://src/migrations/20261223_024321_member_note.ts
+  - id: openwiki-source-26c175ac7473dcdb856e8678
+    resource: repo://tests/integration/member-note-migration.test.ts
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-20T11:00:22.970Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Step notes
 
-A Premium member can write a private note on any step of a quest guide, and one note on the guide as a whole (PREM-12). Notes belong to a character (see [Characters](characters.md)), so each character keeps its own. Only the author sees them. Reading stays open after Premium ends; writing needs current Premium on every character, including the first one.
+A Premium member can write a private note on any step of a quest guide, and one note on the guide as a whole (PREM-12). Notes belong to the account, not to a character: the same notes show whichever character is active (see [Characters](characters.md)). Only the author sees them. Reading stays open after Premium ends; writing needs current Premium.
 
 ## Storage
 
-`member_step_note` (migration `20261217_191152_member_step_note`) has one row per `(profile_id, guide_id, step)`, which is also its primary key, with `text` and `updated_at`. Rows cascade with their character. `guide_id` is the Payload quest guide id. `step` is the id of the step's block in Payload (`baseIDField`, 24 lowercase hex characters) or the reserved key `guia` for the guide note; a step position such as `paso-3` is never a key, so notes survive steps being reordered. The data export includes every note of the member's characters (see [Member screens](member-screens.md)).
+`member_note` (migration `20261223_024321_member_note`) has one row per `(member_id, guide_id, step)`, which is also its primary key, with `text` and `updated_at`. Rows cascade with the member, so deleting a character keeps the account's notes and deleting the account removes them. `guide_id` is the Payload quest guide id, without a foreign key because that table is Payload's. `step` is the id of the step's block in Payload (`baseIDField`, 24 lowercase hex characters) or the reserved key `guia` for the guide note; a step position such as `paso-3` is never a key, so notes survive steps being reordered. The data export includes every note of the account (see [Member screens](member-screens.md)).
+
+Notes used to belong to a character in `member_step_note`. The migration creates `member_note` and copies those notes into it (`NOTES_TO_ACCOUNT`): notes of several characters on the same member, guide and step are joined into one, newest first and without repeating equal texts, so a joined note can be longer than 500 characters. It only adds rows and never overwrites a note the account already has; running it twice does not duplicate, but running it after the site writes `member_note` would bring back deleted notes. `member_step_note` stays in the schema, read and written by nothing, for one more release because the previous version still uses it during a deploy or a rollback; the next release drops it.
 
 `src/lib/members/notes.ts` holds the rules:
 
 - A note is plain text of at most 500 Unicode code points (`NOTE_MAX`), trimmed. Control characters other than the line break, line and paragraph separators, and bidirectional controls are rejected, like character names. The empty string means «delete the note».
-- A character holds at most 5,000 notes (`MAX_NOTES_PER_PROFILE`). `writeNote` runs in one transaction that locks the character row, so two writes cannot pass the cap together. Deleting is always allowed, and so is changing an existing note; only a new note on a full character is refused, so a full character is never frozen.
+- An account holds at most 5,000 notes (`MAX_NOTES_PER_ACCOUNT`). `writeNote` runs in one transaction that locks the member row, so two new notes cannot pass the cap together. Deleting is always allowed, and so is changing an existing note; only a new note on a full account is refused, so a full account is never frozen.
 
 ## /api/notas
 
@@ -62,30 +66,31 @@ A Premium member can write a private note on any step of a quest guide, and one 
 | Signed in | 401 |
 | Rate limit, shared with `/api/progress` (the same `progress:<member>` counter, 120 requests per minute) | 429 with `Retry-After` |
 | PUT content type is JSON / body at most 8 KiB | 415 / 413 `too_large` |
-| Body: only `guide`, `step`, `text` and `profile`; a valid guide id, step key, text and optional profile UUID | 400 (`invalid_json`, `invalid_body`, `invalid_guide`, `invalid_step`, `invalid_text`, `invalid_profile`) |
-| The character belongs to the member (the default one without `profile`) | 404 |
+| Body: only `guide`, `step` and `text`; a valid guide id, step key and text | 400 (`invalid_json`, `invalid_body`, `invalid_guide`, `invalid_step`, `invalid_text`) |
 | PUT: current Premium | 403 `premium_required` |
 | PUT: the guide exists and is published in Payload (`guidePublishedInPayload`, shared with comments) | 404 `unknown_guide` |
-| PUT: a new note fits under the character cap | 413 `notes_full` with `limit` |
+| PUT: a new note fits under the account cap | 413 `notes_full` with `limit` |
 
-- **GET** `?guide=<id>&profile=<uuid>` returns `{ profile, guide, notes, canWrite }`: the character's notes for that guide by step key, and whether the viewer has Premium now.
-- **PUT** `{ guide, step, text, profile? }` saves, changes or (with empty text) deletes the note and answers `{ step, text }` with the trimmed text.
+- **GET** `?guide=<id>` returns `{ guide, notes, canWrite }`: the account's notes for that guide by step key, and whether the viewer has Premium now.
+- **PUT** `{ guide, step, text }` saves, changes or (with empty text) deletes the note and answers `{ step, text }` with the trimmed text. A page opened before notes moved to the account still sends `profile` and gets 400 like any unknown key: saving from it would silently overwrite what the account note holds from another character, so the island keeps the text and the reader reloads.
+
+Unexpected failures go through `replyToFailure`, so a member deleted mid-request gets 401 (see [Member accounts and sign-in](accounts-and-auth.md)).
 
 ## The notes island
 
-The guide page is ISR and never knows who reads it (see [Quest guide page](../frontend/guide-page.md)). It only marks each step's `<li>` with `data-step` (its block id) and leaves a hidden `[data-notes]` slot carrying the guide id under the header. `AccountButton`, which exists only with a session, imports `NotesIsland` in its own chunk when that slot exists, and renders it once progress sync has started, with the active character from the account menu. Visitors never download the module.
+The guide page is ISR and never knows who reads it (see [Quest guide page](../frontend/guide-page.md)). It only marks each step's `<li>` with `data-step` (its block id) and leaves a hidden `[data-notes]` slot carrying the guide id under the header. `AccountButton`, which exists only with a session, looks for that slot on every navigation, imports `NotesIsland` in its own chunk when it exists, and renders it keyed by the path. Visitors never download the module.
 
 `NotesIsland` (`src/components/game/notes`), redesigned on 2026-12-17 with the end card «Hecha»:
 
 - Appends one note slot to the end of every step whose key is a block id, and removes them on unmount. With Premium an empty step shows only a quiet pencil button next to its text («Añadir nota» as its name and tooltip), not a pill.
-- Fetches `GET /api/notas` for the active character, and again when the character changes; an answer that belongs to the previous character is ignored. Without network or with an expired session the guide stays as everyone sees it.
+- Fetches `GET /api/notas` for the guide once; switching characters changes nothing, because the notes are the account's. Without network or with an expired session the guide stays as everyone sees it.
 - Places the guide-wide note by what it holds: an existing note opens the slot under the header, and without one the «Dejar una nota para la próxima vez» button goes into the guide's end card (`[data-notes-add]` in `QuestEnd`, see [Quest guide page](../frontend/guide-page.md)), or under the header when the page has no end card. Both slots arrive hidden and open only with something inside.
 - Shows nothing at all to a free member without notes: the only Premium message is the end card's lock line. With notes but no Premium (lapsed), notes are shown read-only with a lock icon whose tooltip says «Sin Premium puedes leer tus notas, pero no cambiarlas.».
-- Edits in place: the pencil or «Editar» opens a textarea with a counter in code points (an emoji counts as one, as on the server) and the hint «Solo la ves tú. Texto sin formato.», Escape cancels, and saving sends `PUT`. A 413 shows «Este personaje ya tiene demasiadas notas…», any other failure a retry message.
+- Edits in place: the pencil or «Editar» opens a textarea with a counter in code points (an emoji counts as one, as on the server) and the hint «Solo la ves tú. Texto sin formato.», Escape cancels, and saving sends `PUT` with `keepalive`, so reloading or closing the page right after «Guardar» does not cut the request. A 413 shows «Ya tienes demasiadas notas…», any other failure a retry message.
 
 `logic.ts` copies the server's rules (500 characters, the `guia` key, the block id pattern) because the island imports nothing from `src/lib/members`.
 
 ## Tests
 
 - Unit: `member-notes`, `member-notes-island`.
-- Integration, against Postgres: `member-notes`.
+- Integration, against Postgres: `member-notes`, and `member-note-migration` (one character's notes as they are, clashes joined newest first, equal texts once, joined notes over 500 characters kept whole, lapsed members included, idempotent, never overwriting an account note, and deleting a character keeping the account's notes).

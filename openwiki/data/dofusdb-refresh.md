@@ -84,6 +84,8 @@ sources:
     resource: repo://src/lib/guides/need-notes.ts
   - id: openwiki-source-89155127340f422ef94e950a
     resource: repo://src/lib/guides/summary.ts
+  - id: openwiki-source-a0ebbbd32a31e062a5f73c71
+    resource: repo://src/lib/monitoring/script-errors.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f771f456156fbf6bde7862c2
@@ -124,10 +126,10 @@ sources:
     resource: repo://tests/unit/refresh-game-data-summary.test.ts
   - id: openwiki-source-88f72b375a7085219ea4b361
     resource: repo://tests/unit/refresh-row-failures.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # DofusDB game data refresh
@@ -362,7 +364,7 @@ After the NPCs, `ensureAchievementPages` creates a metalogro for each category u
 
 ### Game images
 
-Then `gameImageTargets(payload)` collects the items and monsters some page shows: items in quest rewards (level tiers included) and needs, in achievement rewards, in achievement page rewards, in guide needs lists and in a guide's reward items and level tiers; monsters in quest needs, in guide fight blocks (also inside steps), a metalogro's representative when it is a monster, and every dungeon boss (about 140), so a dungeon note shows its boss whichever guide names it. It also walks every document, drafts included, of the collections Torre links game data in by hand and no hook imports (`HAND_LINKED`: Dofus guides, checklists, standalone pages, class pages and dungeon pages): `collectGameLinks` takes any `item` (Necesitarás rows), any `monster` (fight blocks, also inside steps, and souls) and any checklist step's `bosses`, at any depth, skipping `importSnapshot`, plus a Dofus guide's own Dofus item. So what Torre links by hand has its image before he publishes. Drafts count. It also imports the icons of items a note only names, which the pages draw with their icon although nothing links them: the item names in a quest guide's «Necesitarás» notes (`noteItemNames`, with or without a detail in brackets), in its «Otras recompensas» and rewards text (`rewardNoteNames`), and in a Dofus guide's rewards text (`dofusRewardNames`), resolved to stored items by `readNoteItems`. The whole catalog is tens of thousands of items, so only these are imported.
+Then `gameImageTargets(payload)` collects the items and monsters some page shows: items in quest rewards (level tiers included) and needs, in achievement rewards, in achievement page rewards, in guide needs lists and in a guide's reward items and level tiers; monsters in quest needs, in guide fight blocks (also inside steps), a metalogro's representative when it is a monster, and every dungeon boss (about 140), so a dungeon note shows its boss whichever guide names it. It also walks every document, drafts included, of the collections Torre links game data in by hand and no hook imports (`HAND_LINKED`: Dofus guides, checklists, standalone pages, class pages and dungeon pages): `collectGameLinks` takes any `item` (Necesitarás rows), any `monster` (fight blocks, also inside steps, and souls) and any checklist step's `bosses`, at any depth, skipping `importSnapshot`, plus a Dofus guide's own Dofus item. So what Torre links by hand has its image before he publishes. Drafts count. It also imports the icons of items a note only names, which the pages draw with their icon although nothing links them: the item names in a quest guide's «Necesitarás» notes (`noteItemNames`, with or without a detail in brackets), in its «Otras recompensas» and rewards text (`rewardNoteNames`), and in a Dofus guide's rewards text (`dofusRewardNames`), resolved to stored items by `readNoteItems`. The whole catalog is tens of thousands of items, so only these are imported. It reads every collection page by page (`allDocs`, 100 documents a page sorted by id, `pageSize` overridable in tests) rather than in one unpaginated query, because the guides carry their whole body and together take a lot of memory.
 
 `refreshGameImages` (`src/lib/dofusdb/game-images.ts`) then imports their art into `media`, four at a time:
 
@@ -380,7 +382,7 @@ After the refresh, `scripts/refresh-game-data.ts` prints `dungeonNoteReport` (`s
 
 `dungeonReportLines` (`src/lib/achievements/dungeon-report-lines.ts`) turns it into text: one count line (rows with their boss, rows with the generic icon, and how many were picked by hand in the panel), then each note once, with all its pages, grouped as «Por nombre», «Por jefe», «A mano en el panel» and «Sin mazmorra, icono genérico». A matched row names its dungeon, the boss it matched by and «nombre parecido» for an approximate match, and says when the boss has no image; an unmatched row lists the dungeons it hesitated between. Torre fixes a row by writing the dungeon or boss name in the note, or by picking the dungeon in the guide (see [Guide authoring](../cms/guide-authoring.md)). The matching rules are in [Achievement page](../achievements/achievement-page.md).
 
-`pnpm data:dungeon-notes` (`scripts/dungeon-notes.ts`) prints only this report: no DofusDB download and no writes. Run against dev with `railway run --service web --environment dev pnpm data:dungeon-notes` to check how each note matches before or after a matcher change. It goes through `runPayloadScript` (`scripts/payload-script.ts`), which starts Payload, runs the task, shuts Payload down and exits with 1 when any of the three fails, because `payload run` exits 0 whenever a script returns.
+`pnpm data:dungeon-notes` (`scripts/dungeon-notes.ts`) prints only this report: no DofusDB download and no writes. Run against dev with `railway run --service web --environment dev pnpm data:dungeon-notes` to check how each note matches before or after a matcher change. It goes through `runPayloadScript` (`scripts/payload-script.ts`), which starts Payload, runs the task, shuts Payload down and exits with 1 when any of the three fails, because `payload run` exits 0 whenever a script returns. Its optional `report` callback is awaited on each failure before exiting; a failing report is only logged.
 
 ### Write concurrency
 
@@ -410,7 +412,7 @@ pnpm data:refresh --schedule  # what the weekly Railway task runs: trigger «sch
 
 - **Already running**: if another refresh holds the lock, the script prints when that one started and exits 0 without starting a second.
 - **Output**: progress lines from each step (downloads, catalog progress every 2,000 rows, quests every 250, retries), the total time, the run's report (one line per collection with created, updated, unchanged and failed rows, then images imported, reused and missing, metalogros and achievement pages created «en preparación», and skipped references), then the dungeon report.
-- **Exit code**: 1 when the refresh failed or finished with failed rows (`partial`), through `runPayloadScript`, because `payload run` exits 0 whenever a script returns.
+- **Exit code**: 1 when the refresh failed or finished with failed rows (`partial`), through `runPayloadScript`, because `payload run` exits 0 whenever a script returns. The script passes `scriptErrorReporter('data:refresh')` (`src/lib/monitoring/script-errors.ts`) as the report, so in production that failure also reaches Sentry, tagged with the script name: `payload run` scripts skip `src/instrumentation.ts`, so the reporter starts the SDK itself with the web's server options and waits up to 5 seconds for the send. Locally, in CI or without `SENTRY_DSN` it reports nothing.
 
 A full run downloads about 2,000 quests, the whole monster catalog of about 5,000 and the whole item catalog of about 21,500 items. The download dominates the run time, and most of it is the item catalog; writing takes seconds locally, and a rerun that changes nothing writes nothing.
 
@@ -456,7 +458,7 @@ The script writes to whatever database `DATABASE_URL` names, with no confirmatio
 | `tests/unit/dofusdb-map-achievement.test.ts` | Objective quests and alternatives, no quests from other objectives, the description and every objective name (an «Alineamiento» achievement keeps «Rango 3», «Nivel 130»), the experience figures of Torre's pages, rewards for level 200 only, one row per quest objective in game order, alternatives counted as one quest, `countsFor` through another achievement, and category mapping |
 | `tests/integration/refresh-achievements.test.ts` | Every category and the achievements under Misiones and Eventos are saved; quests, category, items, icon and `countsFor` are linked; a missing quest is skipped and counted; a rerun changes and downloads nothing; DofusDB changes are applied |
 | `tests/unit/dofusdb-game-images.test.ts` | The 128 px PNG URL per kind and one key per image |
-| `tests/integration/refresh-game-images.test.ts` | Each icon is imported once with its key and the name as `alt`, and linked; a rerun downloads nothing; a file already in `media` is reused; a DofusDB failure links nothing and is retried; the items named in a quest guide's needs or rewards notes and in a Dofus guide's rewards text get their icon; `gameImageTargets` collects quest, achievement and achievement page items, a metalogro's monster, and what Torre links by hand in a Dofus guide (its Dofus, Necesitarás and fights) and a checklist (Necesitarás and step bosses) |
+| `tests/integration/refresh-game-images.test.ts` | Each icon is imported once with its key and the name as `alt`, and linked; a rerun downloads nothing; a file already in `media` is reused; a DofusDB failure links nothing and is retried; the items named in a quest guide's needs or rewards notes and in a Dofus guide's rewards text get their icon; `gameImageTargets` collects quest, achievement and achievement page items, a metalogro's monster, and what Torre links by hand in a Dofus guide (its Dofus, Necesitarás and fights) and a checklist (Necesitarás and step bosses); reading with one document a page finds what sits on the last page and gives the same targets as the default page size |
 | `tests/unit/dofusdb-npc-render.test.ts` | `npcRenderUrl` hex-encodes the look and asks for the full body facing right (1) or left (3), and gives no URL without a look; `npcRenderKey` changes with the look or the direction |
 | `tests/integration/refresh-npcs.test.ts` | Saves an NPC and imports its trimmed renders with the name as `alt`; a rerun downloads and uploads nothing; a render already in `media` but not linked is reused, not duplicated; a new look uploads new renders and keeps the old ones; no look means no renders and no request; a failing renderer saves the NPC without a render and retries next time |
 | `tests/unit/concurrency.test.ts` | `mapWithConcurrency` keeps input order when tasks finish out of order, never has more than `limit` tasks running, runs tasks one after another with `limit` 1, rejects with the first error once running tasks settle without starting more, returns an empty list without calling the function, and rejects a `limit` below 1 or not an integer |

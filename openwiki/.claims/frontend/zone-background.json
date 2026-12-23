@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ab95ada78c885ff08c77f15d0668643c2a56c061daff84c7af0679225756caad",
+  "pageVersion": "sha256:a746b05bdad720788f54568799f6e178379e9e136107b85bcb85588e529d481d",
   "claims": [
     {
       "id": "claim_80f44a0473514a48b1dbc2f6fc7a5205",
       "statement": "readZoneBackground returns the page's own background image when set, otherwise the background of the subarea whose dofusId is the quest's subarea, read as a visitor, and null when neither exists.",
       "evidence": [
         {
-          "resource": "repo://src/lib/zones/read.ts#L1-L44",
-          "version": "repo-lines-v1:sha256:91f1dd1c8f774cafe97b18deef22308fff5ae49439956a22b9be6f700a5684fb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyOTdhM2U5YmNlOWViN2E0ZTA1M2E4MDJkNzU2MGI1N2RhZmQ0ZGZlMzg4MjU0NjlmZmM2YTU4NGE0MjRlZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/zones/read.ts#L1-L55",
+          "version": "repo-lines-v1:sha256:92af3b2a4e9bdc330dfbe4bbd32afab8b3198992a0a700a5e1109e11133cbf75:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyOTdhM2U5YmNlOWViN2E0ZTA1M2E4MDJkNzU2MGI1N2RhZmQ0ZGZlMzg4MjU0NjlmZmM2YTU4NGE0MjRlZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/integration/zone-background.test.ts#L217-L244",
@@ -165,10 +165,20 @@
           "version": "repo-lines-v1:sha256:87703e6875d232fd29fbca927cc2850aa08fd663f59ba239145df8f96634b908:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4NWU5ZDMwZTBiNjJkNzA2NjA1MDVjZjhhZjY4YjYzOTM0OWQ3ZjAyY2IzOTFjYTU3NDdlMzhiOWVhYTNkZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_fd2a8685fb2541d79d81af47232f5412",
+      "statement": "When the page's own background Media cannot be read, readZoneBackground falls back to the subarea's image and reports the error to Sentry unless its status is 404 or 403.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/zones/read.ts#L12-L45",
+          "version": "repo-lines-v1:sha256:eecf37b8b025e8209ea3817fe3b3e9aa82d5410dac72138b29467360dac4c401:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxYmE2NGViNTU2MjkyOWE2NWRjY2VjM2U4MjFhMmE5MTA4Yjk1NmI4NmE0YWRlYTQzNzE0OWRhZmYwZjhmMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhOWNiNDE2YzY0ZjU4YzkyNjM2MjYxMDgxY2Y1NDIyNmZlZTYyMjI5OWQwMjcyMTU4N2ViMGYxMWU1YzQ1NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3N2ZhZjMzNTM3MTBkMzE5ZjUyZGUxNjU0ZTRjMjAxZWI3MWQzODY3MzE1NzM5M2ZhOTRjOTA5YjlmNzA3ZjMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-11-18T11:06:38.803Z"
+    "at": "2026-12-23T11:00:26.233Z"
   }
 }

@@ -10,8 +10,12 @@ sources:
     resource: repo://src/app/(frontend)/%5Bslug%5D/checklist-data.ts
   - id: openwiki-source-824582d159abdf0aa24a3451
     resource: repo://src/app/(frontend)/%5Bslug%5D/ChecklistView.tsx
+  - id: openwiki-source-f99876ac34bb51e955600bc0
+    resource: repo://src/app/(frontend)/%5Bslug%5D/paso/%5Bn%5D/page.tsx
   - id: openwiki-source-04ac5a05fe6bcbe380470ddf
     resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
+  - id: openwiki-source-1e8233dd4f31e09f8a44d486
+    resource: repo://src/app/(frontend)/api/pasos/%5Bslug%5D/%5BstepId%5D/route.tsx
   - id: openwiki-source-85e62579e26be062b8a8ac5b
     resource: repo://src/app/(frontend)/vista-previa/%5Bslug%5D/preview-data.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
@@ -26,6 +30,10 @@ sources:
     resource: repo://src/components/checklist/ChecklistIsland.tsx
   - id: openwiki-source-4c3255dd987453003d4232f4
     resource: repo://src/components/checklist/ChecklistParts.tsx
+  - id: openwiki-source-0eba1826059e6302f0792d59
+    resource: repo://src/components/checklist/early-pick.ts
+  - id: openwiki-source-50f3f23d24047655b1540551
+    resource: repo://src/components/checklist/fragment.ts
   - id: openwiki-source-01101066f54348836180c33c
     resource: repo://src/components/checklist/group-mount.ts
   - id: openwiki-source-d8923fbcfbb18e49399b9348
@@ -34,18 +42,18 @@ sources:
     resource: repo://src/components/checklist/progress-ui.ts
   - id: openwiki-source-3d2f7744bdd8a581e6cbd2c0
     resource: repo://src/components/checklist/road-ui.ts
+  - id: openwiki-source-c05a919766447a21a1f351a7
+    resource: repo://src/components/checklist/step-loader.ts
+  - id: openwiki-source-0e76e64b6b4eeaf19ef49cd4
+    resource: repo://src/components/checklist/StepPageRedirect.tsx
   - id: openwiki-source-0ebfb54fe4d367f0fc663c82
     resource: repo://src/components/site/AccountButton.tsx
-  - id: openwiki-source-3565ad21d65bf23ebb27b148
-    resource: repo://src/endpoints/checklist-details.ts
   - id: openwiki-source-83b759074c191577b1a7df7a
     resource: repo://src/lib/checklists/cache-size.ts
   - id: openwiki-source-7c15ae8d86f1d3a4af1d4666
     resource: repo://src/lib/checklists/cache.ts
   - id: openwiki-source-ca10bee9313bd6a52b23b00a
     resource: repo://src/lib/checklists/compact.ts
-  - id: openwiki-source-02ffbdd2c07423648e60c235
-    resource: repo://src/lib/checklists/details-url.ts
   - id: openwiki-source-b302606a8cc84af7a30d22cd
     resource: repo://src/lib/checklists/details.ts
   - id: openwiki-source-a9d35f2b15b7ce3b8ca33963
@@ -54,6 +62,8 @@ sources:
     resource: repo://src/lib/checklists/page.ts
   - id: openwiki-source-73026502786207e17ff8413e
     resource: repo://src/lib/checklists/prerequisite-card.ts
+  - id: openwiki-source-c72e801621a7966af1951ce2
+    resource: repo://src/lib/checklists/progress/character-list.ts
   - id: openwiki-source-371e358f6a2c7ae51f93192b
     resource: repo://src/lib/checklists/published.ts
   - id: openwiki-source-64cb67184a332f58fce45aeb
@@ -62,6 +72,12 @@ sources:
     resource: repo://src/lib/checklists/relations.ts
   - id: openwiki-source-6744ab0739caa2a85b3bb571
     resource: repo://src/lib/checklists/road.ts
+  - id: openwiki-source-ce1838c8237df05b5a0e096e
+    resource: repo://src/lib/checklists/stamp.ts
+  - id: openwiki-source-4b33b77992f54d4a635629f5
+    resource: repo://src/lib/checklists/step-response.ts
+  - id: openwiki-source-491d3486b0a295d720cc6bc4
+    resource: repo://src/lib/checklists/step-url.ts
   - id: openwiki-source-08cbe0247863351418b06e35
     resource: repo://src/lib/checklists/strings.ts
   - id: openwiki-source-01f990e0303471b855257171
@@ -86,10 +102,10 @@ sources:
     resource: repo://tests/unit/checklist-prerequisite-card.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
-generated: { by: "claude-code", at: "2026-12-22T11:00:25.915Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-22T11:00:25.915Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Checklist page
@@ -112,6 +128,8 @@ A checklist (see [Checklist data and import](checklist-data.md)) renders at `/<s
 
 `loadChecklist` (`src/app/(frontend)/[slug]/checklist-data.ts`) is wrapped in React `cache` and never reads the request. It calls `readPublishedChecklist` (`src/lib/checklists/published.ts`), which wraps `readChecklist` in `unstable_cache` with the checklist's own `docTag('checklists', slug)` and `dataTag('checklists')` (`src/lib/site/doc-tag.ts`) and a one-day `revalidate` (`CHECKLISTS_REVALIDATE` in `src/lib/checklists/cache.ts`, the shared `DATA_CACHE_REVALIDATE`). The poster progress endpoint of the index reuses the same cached read. The published read includes checklists «En preparación», because the route decides what to do with them. The preview route reads the latest draft for the panel user without any cache (`readChecklistPage(slug, { preview: { user } })` in `vista-previa/[slug]/preview-data.ts`).
 
+Who gives each quest and where, and every objective's coordinates and subarea, live in their own cache entry: `loadChecklistDetails` calls `readPublishedDetails` (`published.ts`), which wraps `readChecklistDetails` in `unstable_cache` with the same two tags and `revalidate`. `checklistDetails` (`src/lib/checklists/details.ts`) packs them as short tuples keyed by DofusDB quest id, because a checklist has many quests; they are half the size of the checklist, and together the two would pass Next's 2 MB limit.
+
 Before storing, `readPublishedChecklist` passes the result through `warnNearCacheLimit` (`src/lib/checklists/cache-size.ts`), which measures the entry the way Next does (`cacheEntrySize`) and, from three quarters of Next's 2 MB limit (`CACHE_ENTRY_WARN_AT`), logs a warning with the slug and size and sends it to Sentry as a `warning` message fingerprinted per checklist (without an initialized SDK, locally and in CI, nothing is sent). Next only logs when it refuses an oversized entry and then keeps serving the old one, so the warning arrives before that happens.
 
 `readChecklist` (`src/lib/checklists/queries.ts`) loads the checklist with its quests (name and level), the «Necesitarás» items, achievements, figures, bosses and images, its Dofus guide with the egg, and the slugs of the published quest guides and achievement pages it links. Linked guides and pages are always read as a visitor would, so an unpublished one never becomes a link. It also reads the stages of every quest a step stops in (including «Más paradas»), with the names of the NPCs, items and monsters their objectives mention (`readObjectiveNames`), so the page can print the objectives as text. `readQuestGraph` adds what the progress engine needs: each quest's objectives, start criteria and prerequisites, following prerequisites outside the checklist to the end of the chain. It reads only those quests by ID, one query per level of the chain, each quest once; it used to read the whole quests table (almost 2,000 rows) to follow the chain in memory. `readMentions` resolves the names quoted in the steps' text and in the prerequisite rows (below); for the achievements the prerequisites quote, it also reads the achievement's icon (Torre's corrected one first) into `achievementIcons`, keyed by the quoted name, from the first achievement with that name. A souls checklist skips all of this and reads its souls instead.
@@ -124,11 +142,11 @@ Game records go through `shown` (`src/lib/checklists/relations.ts`): Torre's cor
 
 ## The page
 
-`checklistView` turns the data into what `ChecklistView` (`src/app/(frontend)/[slug]/ChecklistView.tsx`) renders. Everything is rendered on the server and readable without JavaScript, one part after another:
+`checklistView` turns the data into what `ChecklistView` (`src/app/(frontend)/[slug]/ChecklistView.tsx`) renders, with the details beside it (`SlugContent` passes `source.checklistDetails(slug)`). Everything is rendered on the server, but the page carries only the step list and the first step: with every step the long checklists weighed more than 10 MB (SA-55). The other steps and the Objetos tab come as HTML fragments when the island opens them, and without JavaScript each is a page of its own (see [Steps and Objetos on demand](#steps-and-objetos-on-demand)). One part after another:
 
 - the breadcrumb and `ChecklistHeader`, with the «Actualizado el» date under the description (`UpdatedDate`, from `contentDate(checklist).modified`) and the Dofus egg and its color (`eggStyle` passes the color as a CSS custom property). The color is the Dofus guide's, or, for a checklist without one (the rush), its card's `color`;
 - the ambience particles behind the page (`Ambience`, with `checklistAmbience(checklist.ambience)`), rendered inside the page so they inherit the egg color; `theme` leaves the site's own (see [Styles and layout shell](../frontend/styles-and-shell.md));
-- a window (`ck-win`) with the progress strip and three tabs. After the strip's «Siguiente» button sits an empty `span.ck-encima[data-overlay-checklist="<slug>"]`, hidden while empty: the stored ISR page is the same for everyone, so only the account button fills it, and only for Premium, with the «Encima del juego» button (see [Compact mode and game overlay](../frontend/compact-mode-and-overlay.md)). The tabs are «Diario» (the step list and the open step; on phones the step opens in a sheet), «Prerrequisitos» (when there are groups, notes or items) and «Objetos» (the totals, only when some row counts);
+- a window (`ck-win`) with the progress strip and three tabs. After the strip's «Siguiente» button sits an empty `span.ck-encima[data-overlay-checklist="<slug>"]`, hidden while empty: the stored ISR page is the same for everyone, so only the account button fills it, and only for Premium, with the «Encima del juego» button (see [Compact mode and game overlay](../frontend/compact-mode-and-overlay.md)). The tabs are «Diario» (the step list and the open step; on phones the step opens in a sheet), «Prerrequisitos» (when there are groups, notes or items) and «Objetos» (only when some row counts; the page carries an empty `TotalsPlaceholder` that the island fills). Each step in the list links `/<slug>/paso/<n>`; an inline script (`early-pick.ts`) turns a click that comes before the island into `#paso-N`, whose skeleton the CSS shows through `:target` until the island opens it, and after the skeleton's 12 seconds, when the island evidently could not load, the link goes to the step page again;
 - the step sheet and progress dialogs, used by the island. In the sheet the close button sits over the top right of the step, so the step's scroll area starts 1.875rem lower and a long step title never runs under it (the title is not narrowed, since a short one beside the icon would break into one word per line).
 
 The `<main>` carries `pageSection('dofus')`, so the header marks the Dofus section as current.
@@ -161,8 +179,8 @@ Each step (`StepDetail`) shows:
 - a banner header with the step number, its zone, the figure and the step icon, and its label (the achievement it quotes, in straight quotes as in the ported checklists or in «» as in the progression checklist, or else its first sentence);
 - Torre's text as segments, with the red «detente aquí», the green «aquí se resuelve» and the callouts. Every name quoted in any segment («…» or "…") that is a quest or an achievement, by its game name or Torre's corrected one, is a mention (`src/lib/checklists/mentions.ts`): `readMentions` finds the quests and achievements with that name, skipping what Torre hid, and for each kind the slug of its published guide or achievement page, or none when there is no page or several with that name have different ones. `mentionParts` cuts the text, and `Mention` (`ChecklistParts.tsx`) renders the quest or achievement icon glued to the opening quote, the name linked when it has a page, and the type for screen readers unless the text already says it right before («Logro «…»», «la misión «…»»). A quoted name the read did not resolve to a page (no quest or achievement with that name, or one without a published guide) falls back to the published page with that exact title (`titlePage`, through the page's `titles`, never the checklist itself; see [Published-title links](../frontend/title-links.md)); when that page is neither a quest guide nor an achievement page (a Dofus guide, another checklist) the mention is kind `page` and renders only the linked name, without an icon. A segment that links a quest guide (`guide`, for a Torre quest that is not in DofusDB) skips the mention search: `guideParts` in the same file turns its text into one quest mention linking the guide, without the leading «Misión:» and the final period. `readChecklist` reads those guides' slugs separately (`readSegmentGuides`) as a visitor, also in the preview, and `withSegmentGuides` replaces each segment's link with the slug only when a visitor can see the guide, so an unpublished guide leaves the text unlinked. The achievements a step lists still link their quoted names;
 - tags that link related steps: «se cierra en el N» (the step that closes this one), «cierra el N», «avanza el N» and «se retoma en el N»;
-- its quests, each linked to its published guide, which opens in a new tab so the checklist stays on its step. A generic row shows its label and how many quests satisfy it (`anyOf`). Each quest row is a grid with fixed columns (mark, name, level, the guide link and the checkbox); a quest without a checkbox («Solo tomarla») keeps the checkbox column, so levels and links line up down the list. Torre's note for a quest goes on its own line under the kind (`ck-q__note`) instead of being appended to it;
-- for every quest a step stops in, the route (`Route`): the quest's objectives as text, with Torre's line placed before the objective where it stops. `routeLines` follows the old checklist: without a green segment each stop is where to stop (red); with one, the red is where the quest resumes and the line is the green text (or `resumeLine`), except when another step closes this one and the green leaves no stop of its own. A stop after a green segment and a `later` stop stay red. Child quests of the same step that start inside the quest show at the objective where they start;
+- its quests, each with who gives it and where (`questPlaces` in `src/lib/checklists/places.ts`, from the details), each linked to its published guide, which opens in a new tab so the checklist stays on its step. A generic row shows its label and how many quests satisfy it (`anyOf`). Each quest row is a grid with fixed columns (mark, name, level, the guide link and the checkbox); a quest without a checkbox («Solo tomarla») keeps the checkbox column, so levels and links line up down the list. Torre's note for a quest goes on its own line under the kind (`ck-q__note`) instead of being appended to it;
+- for every quest a step stops in, the route (`Route`): the quest's objectives as text, with their coordinate chips and subareas (an objective on the same map as the previous one does not repeat its coordinates, nor its subarea name), with Torre's line placed before the objective where it stops. `routeLines` follows the old checklist: without a green segment each stop is where to stop (red); with one, the red is where the quest resumes and the line is the green text (or `resumeLine`), except when another step closes this one and the green leaves no stop of its own. A stop after a green segment and a `later` stop stay red. Child quests of the same step that start inside the quest show at the objective where they start;
 - the note, the «Necesitarás» rows grouped by category and sub-group (with their alternatives, «Pandaburg o Pandapils»), and the bosses.
 
 The step does not list its achievements.
@@ -198,24 +216,25 @@ The view hands the island only structure, never text (`ChecklistIslandData`):
 
 A generic row's progress key is the DofusDB id of its first quest, negated (`questRowKey`), so ticking it never marks one specific class quest as done.
 
-## The details endpoint
+## Steps and Objetos on demand
 
-What the page does not put in its HTML (who gives each quest and where, each objective's text, coordinates and subarea) comes from `GET /api/checklists/:slug/details` (`src/endpoints/checklist-details.ts`), mounted on the `checklists` collection. `checklistDetails` (`src/lib/checklists/details.ts`) packs it as short tuples keyed by DofusDB quest id, because a checklist has many quests; the URL and tuple types live in the dependency-free `details-url.ts`, which the island imports.
+`GET /api/pasos/<slug>/<stepId>` (`src/app/(frontend)/api/pasos/[slug]/[stepId]/route.tsx`) renders one step with the same `StepDetail` through `renderToStaticMarkup`, and `GET /api/objetos/<slug>` the Objetos tab. They read through `loadChecklistStep` and `loadChecklistView` (`checklist-step.ts`), the published checklist for a visitor and, with `?vista-previa=1` and a panel session, the latest draft. `checklistFragmentResponse` (`src/lib/checklists/step-response.ts`) answers `text/html` with `X-Robots-Tag: noindex` and `public, max-age=300, s-maxage=86400, stale-while-revalidate=3600`, so the CDN keeps a fragment a day and the purge on publish empties it with the pages; a 404 or anything the preview asked for is `private, no-store`, even without a session, so whoever later enters the panel never gets the published copy at the draft's address.
 
-- A visitor reads the published checklist through `unstable_cache` with the checklist's `docTag` and `dataTag('checklists')`, and the response carries `Cache-Control: public, max-age=300, stale-while-revalidate=3600`.
-- A panel user who asks for the preview (`?vista-previa=1`, which the island adds when it runs under `/vista-previa/`, `checklistDetailsUrl(slug, preview)`) reads the latest draft, sent as `private, no-store`. Without a session the parameter does nothing, so a draft never goes out.
-- No checklist answers 404.
-- The endpoint returns plain JSON; Next compresses it like any response (see [Request pipeline](../architecture/request-pipeline.md)).
+The island asks by stepId, which does not change when the list is reordered, and adds `stamp`, `contentStamp` (`src/lib/checklists/stamp.ts`): a hash of the deployed commit, the steps and the details the page rendered. A copy of another version therefore has another address, and neither the CDN nor the browser can hand out a step from an older version. The URLs live in the dependency-free `src/lib/checklists/step-url.ts`, which the island imports.
+
+Without JavaScript, `/<slug>/paso/<n>` and `/<slug>/objetos` render the same parts as pages of their own: `force-dynamic` (hundreds of short pages would each leave a stored ISR entry; the read itself is cached), `noindex, follow` with the canonical on the checklist, a breadcrumb through the step, and 404 for a step that does not exist (a renamed checklist redirects to its new slug). With JavaScript, `StepPageRedirect` replaces the page with `/<slug>#paso-<n>` (or the Objetos tab) once it has downloaded `checklist-ui.ts`, so the island opens it there; if that download fails, the visitor reads the step where they are.
 
 ## The island
 
-`ChecklistIsland` (`src/components/checklist/ChecklistIsland.tsx`) is a client component that renders nothing. Its only work is to load `checklist-ui.ts` with `import()` and call `startChecklist`, which syncs with the server HTML, `<dialog>`, `matchMedia` and the details API and returns its cleanup. It turns the tab links into ARIA tabs, keeps one step open (the one in `#paso-N`, or the first on wide screens), filters steps by search text, and moves between steps. Text typed into the search before the island arrived, or restored by the browser on back navigation, fired no `input` event, so `startChecklist` filters once at start when the field already holds text. The search field carries the long placeholder («Buscar paso por número o texto») and a short one in `data-short` («Buscar paso»); `fitPlaceholder` measures the long text with the field's font on every width change through a `ResizeObserver` and falls back to the short one when it does not fit, keeping the long text in `data-long` so a restarted island on a narrow field still knows it (UX-17). Once per page, after paint, it fetches the details and paints, through `fillDetails`, the quest givers, coordinate chips (copied by the guides' `PageEnhancements` island) and subareas; on failure it shows a message in its status region. The effect restarts only for another checklist or a new version, so a live preview refresh that brings the same data does not reset it. Its strings live in `island-strings.ts`, so it never pulls in the panel strings.
+`ChecklistIsland` (`src/components/checklist/ChecklistIsland.tsx`) is a client component that renders nothing. Its only work is to load `checklist-ui.ts` with `import()` and call `startChecklist`, which syncs with the server HTML, `<dialog>`, `matchMedia` and the fragment routes and returns its cleanup. It turns the tab links into ARIA tabs, keeps one step open (the one in `#paso-N`, or the first on wide screens), filters steps by search text, and moves between steps. Text typed into the search before the island arrived, or restored by the browser on back navigation, fired no `input` event, so `startChecklist` filters once at start when the field already holds text. The search field carries the long placeholder («Buscar paso por número o texto») and a short one in `data-short` («Buscar paso»); `fitPlaceholder` measures the long text with the field's font on every width change through a `ResizeObserver` and falls back to the short one when it does not fit, keeping the long text in `data-long` so a restarted island on a narrow field still knows it (UX-17).
 
-The `/<slug>` route ships this island to quest guides, achievement pages and Dofus guides too, which sit close to their 150 KB JavaScript budget. So the island itself holds only the `import()` of `checklist-ui.ts`, and `checklist-ui.ts` in turn loads the progress UI (`progress-ui.ts`, with its strings in `progress-strings.ts`) with `import()`; both run only on a checklist page. See [Checklist progress engine](progress.md). Lighthouse CI gives checklist pages 180 KB of JavaScript instead of 150 KB (see [Performance budgets](../testing/performance-budgets.md)).
+A step the page did not bring is loaded the first time it is needed by `createStepLoader` (`src/components/checklist/step-loader.ts`) and stays in its place in the pane; Objetos is loaded once, when its tab opens, by `totals-loader.ts`. Both go through `fetchFragment` (`fragment.ts`), which gives up after 15 seconds. While a step loads its list row carries `data-ck-load="loading"`, and `error` when it fails. A 404 means the checklist changed with the page open (`StaleFragment`): asking again would not help, so the island reloads the page, whose address already holds `#paso-N`. Another island (the «Encima del juego» window) can ask for a step without opening it through an event that carries its number. The coordinate chips inside a loaded step are copied by the guides' `PageEnhancements` island. The effect restarts only for another checklist or a new version, so a live preview refresh that brings the same data does not reset it. Its strings live in `island-strings.ts`, so it never pulls in the panel strings.
+
+The `/<slug>` route ships this island to quest guides, achievement pages and Dofus guides too, which sit close to their 155 KB JavaScript budget. So the island itself holds only the `import()` of `checklist-ui.ts`, and `checklist-ui.ts` in turn loads the progress UI (`progress-ui.ts`, with its strings in `progress-strings.ts`) with `import()`; both run only on a checklist page. See [Checklist progress engine](progress.md). Lighthouse CI gives checklist pages 180 KB of JavaScript instead of 155 KB (see [Performance budgets](../testing/performance-budgets.md)).
 
 ### Whose progress
 
-With a member session the progress UI also starts `character-ui.ts` («Progreso de [personaje]», PREM-1). The same module paints the picker next to «Tus Dofus» on the planner, which passes its own `host`. It reads the account's characters from the `ta-web:character` key that the sync start writes, and paints a picker in the checklist header only when there are two or more; without an account, or with one character, the header stays as the ISR page served it. The picker does not switch characters itself: it sends `PICK_CHARACTER_EVENT` to the header's account menu, which runs the switch, and repaints when `ta-web:character` changes through a `storage` event. When the active character is read-only (a free account keeps progress only on its first character), a tick is refused, repainted as it was, and a toast offers «Cambiar a …» the writable character; progress the island deduces is painted but not saved for that character. See [Characters and the active character](../members/characters.md).
+With a member session the progress UI also starts `character-ui.ts` («Progreso de [personaje]», PREM-1). The same module paints the picker next to «Tus Dofus» on the planner, which passes its own `host`. It reads the account's characters from the `ta-web:character` key that the sync start writes, and paints a picker in the checklist header only when there are two or more; its list follows the same order as the account menu (`src/lib/checklists/progress/character-list.ts`): from five characters it carries a search field and puts the three most recently used first (`ta-web:recent-characters`, cleared on sign-out); without an account, or with one character, the header stays as the ISR page served it. The picker does not switch characters itself: it sends `PICK_CHARACTER_EVENT` to the header's account menu, which runs the switch, and repaints when `ta-web:character` changes through a `storage` event. When the active character is read-only (a free account keeps progress only on its first character), a tick is refused, repainted as it was, and a toast offers «Cambiar a …» the writable character; progress the island deduces is painted but not saved for that character. See [Characters and the active character](../members/characters.md).
 
 ### The group
 
@@ -224,7 +243,8 @@ With a member session, `checklist-ui.ts` also loads `group-ui.ts` with `import()
 ## Tests
 
 - `tests/unit/checklist-page.test.ts`, `tests/unit/checklist-helpers.test.ts`, `tests/unit/checklist-quest-graph.test.ts` and `tests/unit/checklist-open-stops.test.ts`: the view model, `checklistRoute`, the quest graph and the open stops.
-- `tests/unit/checklist-details.test.ts`, `checklist-details-query.test.ts` and `checklist-details-fill.test.ts`: the details payload, the endpoint and how the island paints them.
+- `tests/unit/checklist-details.test.ts`, `checklist-details-query.test.ts` and `checklist-places.test.tsx`: the details payload, its query and how a step renders givers, coordinates and subareas.
+- `tests/unit/checklist-steps-on-demand.test.tsx`, `checklist-totals-on-demand.test.tsx`, `checklist-step-url.test.ts`, `checklist-stamp.test.ts` and `checklist-step-redirect.test.tsx`, with `tests/e2e/checklist-paso.spec.ts`: steps and Objetos loaded on demand, their URLs and stamp, and the step pages with and without JavaScript.
 - `tests/unit/checklist-components.test.tsx` and `checklist-island.test.tsx`: the parts and the island, including the prerequisite cards, «Antes de empezar» and the Objetos search field.
 - `tests/unit/checklist-prerequisite-card.test.ts`: how a prerequisite's text splits into zone, title, detail and optional, and which icon and link it gets.
 - `tests/integration/checklist-page-queries.test.ts`: the queries with real access rules.

@@ -146,6 +146,8 @@ sources:
     resource: repo://src/migrations/20261220_184541_member_progress_import.ts
   - id: openwiki-source-a84e51252454f3015198eb77
     resource: repo://src/migrations/20261221_140755_necesitaras_grupo_recursos.ts
+  - id: openwiki-source-499dae74d8cdf0e5b45f6787
+    resource: repo://src/migrations/20261223_024321_member_note.ts
   - id: openwiki-source-c306fbe28866186a2df852b4
     resource: repo://src/migrations/index.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -168,15 +170,15 @@ sources:
     resource: repo://tests/unit/railway-config.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-22T11:00:25.915Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-22T11:00:25.915Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Database and migrations
 
-The app uses Postgres through Payload's Postgres adapter. Deployed environments use a Postgres 17 service (`Postgres`, image `postgres-ssl:17`) in the same Railway project as the web, declared in `.railway/railway.ts` and reached over the private network; until 2026-12-04 the database was on Neon. Dev's database sleeps with dev `web` (Railway's `sleepApplication`, added to the database resource's `deploy` because `database()` only takes the region as a deploy option): when dev `web` sleeps it closes its connections, and the next private-network connection wakes the database. Production's database never sleeps. Local development and tests use an embedded Postgres 17 started by `pnpm db:dev`, with no Docker and no system install. Our own tables through Drizzle (member progress) are planned and do not exist yet.
+The app uses Postgres through Payload's Postgres adapter. Deployed environments use a Postgres 17 service (`Postgres`, image `postgres-ssl:17`) in the same Railway project as the web, declared in `.railway/railway.ts` and reached over the private network; until 2026-12-04 the database was on Neon. Dev's database sleeps with dev `web` (Railway's `sleepApplication`, added to the database resource's `deploy` because `database()` only takes the region as a deploy option): when dev `web` sleeps it closes its connections, and the next private-network connection wakes the database. Production's database declares no sleep setting (nor does production `web`), so Railway never sleeps it and `railway config plan` proposes no change. Local development and tests use an embedded Postgres 17 started by `pnpm db:dev`, with no Docker and no system install. Our own tables through Drizzle (member progress) are planned and do not exist yet.
 
 ## Connection resolution
 
@@ -240,7 +242,7 @@ This means E2E and CI exercise the same path as production: an empty database pl
 
 ## Migrations
 
-Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are seventy-eight today:
+Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`) and a `.json` snapshot Payload uses to compute the next diff. There are seventy-nine today:
 
 - `20261103_030359_initial` creates the `users`, `users_sessions`, `media`, `media_variants`, `media_locales` and Payload system tables (`payload_kv`, `payload_locked_documents`, `payload_preferences`, `payload_migrations` and their relation tables).
 - `20261104_070541_quests` adds the [quests collection](../cms/collections.md): `quests` with a unique index on `dofus_id`, `quests_locales`, `quests_rels` (for `prerequisites`), `quests_start_positions` and `quests_start_positions_locales`, plus a `quests_id` column on `payload_locked_documents_rels`. Its `down` drops all of them. It does not drop the `payload_locked_documents_rels_quests_fk` constraint separately, because `DROP TABLE "quests" CASCADE` already removes it and a second drop would make the rollback fail.
@@ -311,6 +313,7 @@ Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`
   - `20261220_175006_member_import_offer`: the `member_import_offer` table described below, plus one row for every account that already existed, so no browser offers those accounts the first-sign-in import again; its `down` drops the table.
   - `20261220_184541_member_progress_import`: the `member_progress_import` and `member_progress_import_row` tables described below; its `down` drops both.
   - `20261221_140755_necesitaras_grupo_recursos`: sets `'resources'` as the default `category` of a «Necesitarás» row on `checklists_steps_needs`, `checklists_pre_needs` and their two version tables, matching the field's new `defaultValue` (see [Checklist data](../checklists/checklist-data.md)); its `down` drops the defaults.
+  - `20261223_024321_member_note`: the `member_note` table described below. `up` also runs `NOTES_TO_ACCOUNT`, which copies every character's step notes into their account's row, joining notes of the same member, guide and step into one (newest first, identical texts once) and inserting only rows that are missing; `member_step_note` is left unchanged. Its `down` drops `member_note`.
 
 ### Member account tables
 
@@ -326,7 +329,8 @@ Member accounts are not Payload collections. Their tables are Drizzle definition
 - `member_device`: one row per member and browser (`device_hash`, the HMAC of the `ta-device` cookie), with the HMAC of the IP it was seen from, whether the account was created from that browser (`signed_up`) and the first and last time; deleted with the member, indexed by device and date so the sign-up limit counts a browser's recent accounts (see [Sign-up limits and blocks](../members/sign-up-limits-and-blocks.md)).
 - `member_block`: one row per blocked member (`member_id` as primary key, `blocked_by` and the date), deleted with the member; a blocked member cannot start a session.
 - `member_closed_session`: one row per session the free-account session limit closed, keyed by the SHA-256 of the session token (never the token), with the member, a `reason` and `closed_at`; deleted with the member and indexed by member and date, so `/entrar` can tell the browser that was signed out why (see [Premium entitlements and billing](../members/premium-and-billing.md)).
-- `member_step_note`: one personal note per character profile, quest guide and step, keyed by (`profile_id`, `guide_id`, `step`), where `step` is `guia` for a note on the whole guide or the Payload block id of the step, so reordering the guide does not move notes; `guide_id` has no foreign key (the guide belongs to Payload) and deleting the profile deletes its notes (see [Step notes](../members/step-notes.md)).
+- `member_note`: one personal note per account, quest guide and step, keyed by (`member_id`, `guide_id`, `step`) and deleted with the member, so a note shows with any of the account's characters. `step` is `guia` for a note on the whole guide or the Payload block id of the step, so reordering the guide does not move notes; `guide_id` has no foreign key (the guide belongs to Payload). `text` may exceed the note limit, because notes from several characters on the same step were joined into one (see [Step notes](../members/step-notes.md)).
+- `member_step_note`: the previous per-character notes, keyed by (`profile_id`, `guide_id`, `step`) and deleted with the profile. Nothing reads or writes it any more; it stays one release so the previous version keeps working during a deploy or after a rollback, and the next release drops it.
 - `member_saved_guide`: one row per member and saved quest guide (composite primary key), with `saved_at` and `seen_at`, indexed by member and save date; `guide_id` has no foreign key, so an unpublished guide stays in the list (see [Saved guides and offline copies](../members/saved-guides-and-offline.md)).
 - `member_group`: one checklist group, owned by one character (`owner_member_id`, `owner_profile_id`, both cascading) in one checklist (`checklist_id`, the Payload id without a foreign key), with a unique 16-character `invite_code` and its `invite_expires_at`.
 - `member_group_member`: who is in each group, the owner included, keyed by (`group_id`, `profile_id`) and cascading with the group, the profile and the member. It copies the group's `checklist_id` so the unique index on (`profile_id`, `checklist_id`) keeps a character in one group per checklist, and the unique index on (`group_id`, `member_id`) lets an account join a group with only one character. The cap of eight per group is enforced in code, not in the table (see [Checklist groups](../members/checklist-groups.md)).
@@ -358,7 +362,7 @@ In deployed environments, Railway runs `pnpm migrate:deploy` as the pre-deploy c
 
 ## Backups
 
-Railway copies volumes only on the Pro plan, so production has a `db-backup` cron service (`.railway/railway.ts`, image `postgres:17`, so its `pg_dump` matches the server version). Every day at 05:30 UTC it runs `pg_dump -Fc --no-owner --no-privileges` of `DATABASE_URL` into its own volume `db-backups` (5000 MB, declared so `railway config plan` stops proposing to change it), as `/backups/ta-web-<UTC timestamp>.dump`. It cleans up before dumping: it removes any leftover `.part` and all but the 13 newest dumps, so it keeps 14 with the new one and a full volume cannot block the next runs. It deletes by count, not by age, so when `pg_dump` fails several days in a row no good dump is deleted. A dump is written to `<file>.part` and renamed only when it completes; a failed run removes its `.part` and ends with an error, which nothing alerts on. The restore procedure (pointing the same service at `pg_restore` for one run) and its 2026-12-04 test are in `docs/legacy/infra.md`, «Database backups». These copies live next to the database on Railway: they cover data mistakes, not the loss of the account.
+Railway copies volumes only on the Pro plan, so production has a `db-backup` cron service (`.railway/railway.ts`, image `postgres:17`, so its `pg_dump` matches the server version). Every day at 05:30 UTC (`DB_BACKUP_CRON`) it runs `DB_BACKUP_SCRIPT`, a shell script exported from `.railway/railway.ts` so the unit tests can run it. The script first writes the volume copy, so nothing later can prevent it: it removes any leftover `.part` and all but the 13 newest dumps (14 with the new one; it deletes by count, not by age, so failing days never delete good dumps and a full volume cannot block the next runs), then runs `pg_dump -Fc --no-owner --no-privileges` of `DATABASE_URL` into `<file>.part` in its own volume `db-backups` (5000 MB, declared so `railway config plan` stops proposing to change it) and renames it to `/backups/ta-web-<UTC timestamp>.dump` when it completes. Then it copies the dumps off Railway: it installs `curl` (the Postgres image has none) and uploads today's dump, and any dump from the last three days not yet in the bucket, to a Cloudflare R2 bucket with S3 SigV4 signing, using the `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY_ID` and `BACKUP_S3_SECRET_ACCESS_KEY` variables (a token limited to that bucket). It asks R2 first whether each copy is already stored, because the bucket's 30-day object lock refuses to overwrite one and a lifecycle rule deletes each copy 30 days after it arrives; older dumps are never uploaded, so no copy outlives the 30 days the privacy policy promises. Uploads retry and a stalled one is cut after a minute; the first that fails ends the run, and the next two runs try again. A failed `pg_dump` still uploads the pending copies and then ends with an error, and missing `BACKUP_S3_*` variables end the run with an error after the volume copy. On exit it sends a Sentry cron check-in (`ok` or `error`) to the `db-backup` monitor, built from the web's `SENTRY_DSN` with no new secret; the first check-in creates the monitor with the same schedule, and Sentry also alerts when no check-in arrives within 60 minutes. The restore procedure (pointing the same service at `pg_restore` for one run) and its 2026-12-04 test are in `docs/legacy/infra.md`, «Database backups».
 
 ## Related pages
 

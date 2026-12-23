@@ -24,6 +24,10 @@ sources:
     resource: repo://src/components/game/QuestDone.tsx
   - id: openwiki-source-0ebfb54fe4d367f0fc663c82
     resource: repo://src/components/site/AccountButton.tsx
+  - id: openwiki-source-6c5141b803eb1f150eb8e36d
+    resource: repo://src/lib/achievements/page.ts
+  - id: openwiki-source-e73131df56ebe53f18c77bc5
+    resource: repo://src/lib/achievements/queries.ts
   - id: openwiki-source-98fb658ab637ba5e751fb194
     resource: repo://src/lib/dofus-guides/cache.ts
   - id: openwiki-source-af2465572edd8138ad48c4b8
@@ -40,10 +44,10 @@ sources:
     resource: repo://tests/unit/dofus-guide-page.test.ts
   - id: openwiki-source-e5664fd020f70db255ed74ad
     resource: repo://tests/unit/dofus-sheet.test.tsx
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-20T11:00:22.970Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Dofus guide page
@@ -63,7 +67,7 @@ A guide in state `preparing` has no page: the query filters it out for visitors,
 - **Visitors** read through `unstable_cache` under the guide's own `docTag('dofus-guides', slug)` and the shared `dataTag('dofus-guides')` for a day (`DOFUS_GUIDES_REVALIDATE`, the shared `DATA_CACHE_REVALIDATE`); the loader never reads the request, so the ISR page is stored once and regenerated every hour or when the tag expires, reading the cache rather than Postgres (see [Request pipeline](../architecture/request-pipeline.md)).
 - **Preview**: `/vista-previa/<slug>` reads the latest draft for the panel user without the cache, `preparing` guides included (`readDofus(slug, { preview: { user } })` and `hydrateDofus(stored, true)` in `vista-previa/[slug]/preview-data.ts`); without a session it answers 404.
 
-`unstable_cache` stores JSON, so the loader's maps (achievement pages, quest guides, guide by quest, quest givers, dungeon bosses and reward note items) travel as arrays of pairs and become `Map`s again; a cache entry saved before the bosses or the note items existed gives an empty map. The loader adds `SITE_URL` for the breadcrumb's JSON-LD.
+`unstable_cache` stores JSON, so the loader's maps (achievement pages, quest guides, guide by quest, shared quests, quest givers, dungeon bosses and reward note items) travel as arrays of pairs and become `Map`s again; a cache entry saved before the bosses, the note items or the shared quests existed gives an empty map. The loader adds `SITE_URL` for the breadcrumb's JSON-LD.
 
 `readDofusGuide` (`src/lib/dofus-guides/queries.ts`) always runs with the viewer's permissions (`overrideAccess: false`):
 
@@ -123,11 +127,13 @@ The only client island in the HTML is the guides' `PageEnhancements` (copy butto
 
 ### Quest done marks
 
-The page stays the same ISR HTML for everyone. For a Premium member, the account menu loads the quest-done island, which finds every row with `data-q` and adds a toggle that marks those quests done in the member's progress; a row of alternatives counts as done with any of its quests. The same marks show on the achievement pages and quest guides that list the quest, and the Dofus index card shows the share of rows done. The rules live in [Checklist progress](../checklists/progress.md#quest-done-outside-a-checklist).
+The page stays the same ISR HTML for everyone. For a Premium member, the account menu loads the quest-done island, which finds every row with `data-q` and adds a toggle that marks those quests done in the member's progress; a row of alternatives counts as done with any of its quests.
+
+Some achievement rows ask for several quests together (the DofusDB achievement lists them in separate objectives). `readDofusGuide` also returns `sharedQuests`, read by `readSharedQuests` (`src/lib/achievements/queries.ts`) over the quests of the guide's achievement pages and the quests of its linked quest guides: for each such quest, the DofusDB IDs that go with it and whether a single published quest guide explains them. An achievement part's rows that ask for the whole set carry `allQuests` and count as done only when every quest is. A row that links the only guide explaining such a set carries every quest of the set (`guideQuestIds`), so it marks the same quests as the guide it opens. `partQuestRows`, which `readDofusQuestRows` uses for the index card's share, counts each quest of a shared set as its own row once, however many rows link it. The same marks show on the achievement pages and quest guides that list the quest, and the Dofus index card shows the share of rows done. The rules live in [Checklist progress](../checklists/progress.md#quest-done-outside-a-checklist).
 
 ## Tests
 
 - `tests/unit/dofus-guide-page.test.ts`: the header meta, Necesitarás groups and title, achievement and metalogro parts with their quest cards, loose quests and notes, hidden parts, the video and checklist, previous and next, the breadcrumb; the sheet data: one prerequisite line per point, a lone link to Torre's site as a quest without bold or period, a loose paragraph as a line, and a note's quantity split from its text; a row without a guide linking the published page with its title (never the guide itself); title links in prerequisite sentences and in Necesitarás notes without quantity; Recompensas lines that name an item becoming that item, inside a list too, a hidden item kept in the text, no text left when every line is an item.
 - `tests/unit/dofus-sheet.test.tsx`: `DofusSheet` (Prerrequisitos and Necesitarás folding, Recompensas last; the quest icon on a quest prerequisite and none on a sentence; the note over the groups; the combat icon and «3 ×» in bold; the dungeon boss or icon with the subtitle over its rows; items first with a copyable name; Recompensas item rows with icon, quantity and a linked name that is not copyable; no sheet when there is nothing) and `DofusPart` (one column past three quests; number, giver, title and level; the generic quest icon; no link and «Sin guía todavía»; a multi-guide row; a link row without number).
-- `tests/integration/dofus-guide-queries.test.ts`: the guide with its published achievements, quests, guides and givers; a `preparing` guide hidden from visitors but visible in preview; no query for a non-guide slug; the list in Torre's order with its counts.
+- `tests/integration/dofus-guide-queries.test.ts`: the guide with its published achievements, quests, guides and givers; a `preparing` guide hidden from visitors but visible in preview; no query for a non-guide slug; the list in Torre's order with its counts; quests an achievement asks together (`readSharedQuests`): rows that link the one guide explaining them mark all of them, the Dofus counts each once, and a second guide for one of them makes each guide only its own.
 - `tests/e2e/guias-dofus.spec.ts` (guide part): breadcrumb, header with the egg, the sheet with Prerrequisitos, the checklist and intro; the sheet on the right from 64rem, open and level with the breadcrumb; folded on phones between the header and the intro, opening on tap; Necesitarás items that copy their name, one row per line with the notes after the items; achievement quests as Torre wrote them and the loose quest's note; the numbered list in one column; no side list, with the previous Dofus; the step-by-step body (prose, screenshot, step and closing); dungeon bosses; each link of a row with several guides showing keyboard focus; 404 for a `preparing` Dofus; axe (WCAG 2.2 AA) in both modes.

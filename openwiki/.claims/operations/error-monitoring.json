@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9cfb4d9294caacb7299a80098f67a8ab16bfbfc32dc00b84967c2a8880a1ac7d",
+  "pageVersion": "sha256:eade9bb02257d633c222c155b73b04d2f8ad50ddc3414f9afd99a16d462a2802",
   "claims": [
     {
       "id": "claim_0edc7040f441416aa9ab3f26a3a08546",
-      "statement": "Sentry is initialized only in the Node.js runtime, with its options module imported dynamically, and only when options are returned; request errors are reported through Sentry.captureRequestError.",
+      "statement": "Sentry is initialized only in the Node.js runtime, with its options module imported dynamically, and only when options are returned; request errors are reported through Sentry.captureRequestError, and an unsafe boot configuration is reported, flushed and ends the process with exit code 1.",
       "evidence": [
         {
-          "resource": "repo://src/instrumentation.ts#L1-L21",
-          "version": "repo-lines-v1:sha256:7de41f5d5c0390eae38871b4324eca834e4135f480ba030378954d83c8a48a14:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMmRkNjg3ZWI0MTNmM2QyNGU1ZGIwOGU3ZTJjMzUwY2YzOTNmZmU3M2ExNjk5OWExZDI0Y2RjMGMwZTc1NWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxMjI1YmUzMmYzMTcyYTU4YjYxZjM1OWFkMzdiMjM4MjIzOWQyMDFkMTIwODEwMzM3MzFlNjc5ZWUxNzc0YWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/instrumentation.ts#L1-L37",
+          "version": "repo-lines-v1:sha256:ba419d03a16ed6a5e78f92490baac13e5ef80c25cb6d47231bf21c65dd432d80:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMmRkNjg3ZWI0MTNmM2QyNGU1ZGIwOGU3ZTJjMzUwY2YzOTNmZmU3M2ExNjk5OWExZDI0Y2RjMGMwZTc1NWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxMjI1YmUzMmYzMTcyYTU4YjYxZjM1OWFkMzdiMjM4MjIzOWQyMDFkMTIwODEwMzM3MzFlNjc5ZWUxNzc0YWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -17,7 +17,7 @@
       "statement": "sentryServerOptions returns options only when SENTRY_DSN is set and the environment resolves to dev or production via APP_ENV or RAILWAY_ENVIRONMENT_NAME.",
       "evidence": [
         {
-          "resource": "repo://src/lib/monitoring/sentry.ts#L39-L75",
+          "resource": "repo://src/lib/monitoring/sentry.ts#L42-L78",
           "version": "repo-lines-v1:sha256:d1d02f9706939ae50cd0683ad17612e0c6ab4934c7368cab2b63505908c7df21:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MGRhN2M5NDRkZDdjZGZhOTY5NDhhNTlkMjZiOTNhZjcxZmI4ZDg2OThhYjRhN2E3YmNlMzEzYjg3YTlmY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmODNjMzg0MjE1YjBhNDM4MjhlNjcwMWNlMjQ4MGFhNjljZGM5YzNhYWZlNTNhNWFiM2M0MDUxMjIwYWE2YTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -31,22 +31,22 @@
       "statement": "The Sentry release is the deployed commit and is omitted when no commit is known.",
       "evidence": [
         {
-          "resource": "repo://src/lib/monitoring/sentry.ts#L65-L69",
+          "resource": "repo://src/lib/monitoring/sentry.ts#L68-L72",
           "version": "repo-lines-v1:sha256:c623930a5346a6df3e83733460489a62731491822c906f744da87f0959e5fc70:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTliZWExMDBkZDU1YmIzMWEyM2I4MGYxNmU5MGJhZTdhYzUwZjI3YjdkMGRkYjJhMDhmMWU2NGExZTNhZDcwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjI5Zjg2OGI0ODA5OGJmYjkwNTg2Y2UxYjlkNjlhN2FiNDJiNjMzOWFhMWFhNzEyZDcyMTU3ZGM2MmVmYTI3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzRjMDYyODU5MGU3ZWFlNTQwMmI2ZDM5Y2YwMDNhOGJlYzMxOWQ2YTZlZGI1YjdiMjlmNzc0MTQ2YzZjNTkzOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWU2ODk3MDVmYzQyOWM3MzY3MzY4MTk1ZDYzYTM1MTBlOTgwNTA4OTA5ZjFiODVkMzVlODdkODRiYmVkODk3NiJ9"
         },
         {
-          "resource": "repo://tests/unit/sentry-options.test.ts#L73-L93",
+          "resource": "repo://tests/unit/sentry-options.test.ts#L74-L94",
           "version": "repo-lines-v1:sha256:73e9c1c05b385a716326f0fd427134b2f4231c01c0db96f4e32c14d8db5e0c17:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZDI4MzlkMTk2NDliMDVhYmFiNWI0YjdjZmEzOGQ0MzE0ODI0MTBiY2E0MmIxOGYwNzlmODIwMzk1ZjI5YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhZTQzZDQxMzdiMjljY2U3NjNhZDQzMDM1OThjNmUzMDAzNWNmMjM5NjczZTg4YmRhODc3Nzk1YWE0NjI4YTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_7712596a4aaf4455a3d6ebc352f690a7",
-      "statement": "Sentry data collection is disabled for user info, cookies, headers, bodies, query params, GraphQL, GenAI, database query data, queues and stack frame variables.",
+      "statement": "Sentry data collection is disabled for user info, cookies, headers, bodies, query params, GraphQL, GenAI, MCP, database query data, queues and stack frame variables, typed as Required so a new SDK category does not compile until decided.",
       "evidence": [
         {
-          "resource": "repo://src/lib/monitoring/sentry.ts#L21-L36",
-          "version": "repo-lines-v1:sha256:a1ea10e2656e74ae4c0e4d56b0c5463d249ce84810251ed76493dfc1cf7ba5d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4MDBiZGY3MjcxMWE2MDdlZjNhMzZjMGU2NDVhNjIyN2JiMDkyNTM2Y2U0ZWZjMTVhZTFkNjAzNTkxYWEyNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkNTIyZDU1OWU0NzQ2MzY2N2Y3NTkwMjc5MDU1MWE2ZGQwNTczOTIwZWU0YWU1N2QyYWI1YzhhYWNmNDk3YjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1OThmMGJmNGZjNWZmNWI0ODJmZDA0ZGViMjRhOWMwNzEzNzg3ZDAzYjYwNWM4ZGI2NzJiZjRmNmE4ODhiMmUifQ"
+          "resource": "repo://src/lib/monitoring/sentry.ts#L21-L39",
+          "version": "repo-lines-v1:sha256:fa89128f223b5a1ee50c6dede1705fa1f53a25769064631563d0de0bcf5ca52f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MWI5ZTg1MWExZGUzMDA3MTdhNDZhMGQ0MzU1ZTI5NWY3MDU1MTRjYmI5MWVhZWMwODk5NmU2MjEyOGUxMTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExNmEyYzI0NjYxZGU1NWRlNjc1YTlmNDY3NTM4YWUxNzQ2MzY0MTA3NGMzNDMxZDNjMmIxNzE4MGY2MTA0ZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyODRiMmFiZTM0NjFmNDhkYjMwYzhiMmIwYjEwZTlhNmFkYjQ5NzIzODE4MzFkZTk0N2M0ODUzZTkxYzYyMjcifQ"
         }
       ]
     },
@@ -55,11 +55,11 @@
       "statement": "No tracesSampleRate is set so the SDK installs no tracing instrumentation and only errors are captured.",
       "evidence": [
         {
-          "resource": "repo://src/lib/monitoring/sentry.ts#L49-L57",
-          "version": "repo-lines-v1:sha256:52786e2ae513cb8154fc2ed4b1902978e73b1ed5a08d275495cc03e624da159f:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcyYTQyOTM4MmIyZTE0NzE4ZTBlMzdiMDU3MGE4YTE3MDI5OTFmY2Q4NDk4Y2Q4NDA2MGE4YmY0ZjA1MDE3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmQ0ODRiYmUwYjIzNjY3OWRmYTgyN2VmNTgwNTQ4MGNmOTVhZGVhNzk3NTljMTFlODUwZmY1YTVhOTZjZWVjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTY1ODBmZWFlZmQxMjAzNjQ0YzFlODBiZjk5MmU3ZDdlZDNjOGI1MTA2ZTQ1MTZhNmUyODBhODJmODVjMmZlMCJ9"
+          "resource": "repo://src/lib/monitoring/sentry.ts#L52-L60",
+          "version": "repo-lines-v1:sha256:72da521ef73de6471302e5f43da4b368701c4a3458170459b4144610f257aac6:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDBmYzU3NjcyMGVkZTY2NjdmYmNhNmJmNjk2MmI0YjI4ZTgzM2Y3OGYwYjNlOTM0YTI3YWM0M2FlMzQ0YmY2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWQ2MDRjZDQ2NmUxNmE3NDQ0MGQxZjg5MWUxOWVhMmQwNDg4M2FiNjg4ZjJhZTBkNzM1OWFhNDYwYzBkYzQ1ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGM5YTk4ODliNjEwYjYzNDk4NTAyYzEzZjI3ZjEyMmFlNTYxYTU3MDg5ZWE1NWI0MDExZDUxODRlNzQ1ZTJlZiJ9"
         },
         {
-          "resource": "repo://tests/unit/sentry-options.test.ts#L64-L71",
+          "resource": "repo://tests/unit/sentry-options.test.ts#L65-L72",
           "version": "repo-lines-v1:sha256:b417c7b33d65cf4973a907bebe4ef6031dc87ce14c8aadb78dda493714e648d0:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTg3NDJlNjAzMGZlNDAxZjJmNDdmMTU4ZjhjYzYwMzIxODQzMWYyMjVmYjNhNzI1NWM4ZTE0OGE1Y2Q5N2IzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIzNTI1ODljMzRkM2M2MDY4NTkzMWI2ZWNjNGQ1MDk5MWE3YzU2YzhmYmEyODk0MTE0NjU3NjkwMjcyY2FjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmQwZWM5YjdhZDdhMWFkOTcyNWY0MzRiYzdmMWViYzc2YjAyNTcxZWMyODI5NTYyZTFjN2M2NzVkOGNiYzQyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTJiNjU0YTRmMjQwNmRlNDAyNmRiNDQ2N2JiODkxYjEwMjdhM2Q0ODA3MTc1ZjViMDJmMjgyODNhMWFjY2M3NiJ9"
         }
       ]
@@ -79,7 +79,7 @@
       "statement": "Source maps are uploaded only when SENTRY_AUTH_TOKEN is set at build time; route manifest injection and plugin telemetry are disabled for org dsmjdev and project ta-web.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L50-L64",
+          "resource": "repo://next.config.ts#L59-L73",
           "version": "repo-lines-v1:sha256:72634e7669e5948c0947402eb9100281caa0072533b3e18e4a4d1fdd3e011f4e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2ZDZiODJlZGUxYmU0ZmFhMTkyYTgzMTIzMzQ1NjQxMjU1NGYyZmI5Mzc1N2FhMWM2N2IwNDE2ZDFhMzA4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3MDMxYzM1ZWY0Mjc4MDJhMzZkNjA1ZWJmZDQ2ZmJhYTllMDFlYWQzODY5ODY4M2E2NjM4YTM4MjNlMmI1ZTgifQ"
         }
       ]
@@ -89,7 +89,7 @@
       "statement": "next.config.ts deletes experimental.clientTraceMetadata so pages do not carry Sentry trace meta tags, and a unit test asserts it is undefined.",
       "evidence": [
         {
-          "resource": "repo://next.config.ts#L66-L68",
+          "resource": "repo://next.config.ts#L75-L77",
           "version": "repo-lines-v1:sha256:a793c3a4ee4971c10d5a35a8ae38c85ac2bdd84b2159ac6ce86ff62e1addd8b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWVkOWFhZTdmZTNlMTYyMWIwNDRhYmI0ZmU4MzU1Yzk0ZThjNjllNzk0NzQ5MTc1MDBkNWRkNjVjMGIxOGEwOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDJmODJkYzUyODMxYTkyNTAxMWJjOWQwYjg4ODgxMDE5ZjhhYzc0NjkwNDczOWM1YjA5NWY2OGQ0NzIzN2VkNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2RkNmIzNjMwODlhZjM4YWQ5OTYxOTc3Mzg3NzM5OTkzMTJjN2U0MzJhZjI5NDQxZDM1MjgxZjBlZDc1MDhiNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWQ4NTY1NGE2MTJhZGU1MWIyMjUwODVlMWYxNzk3YTg0ZjE2N2ZhNTI4Njc2ZjkwNjgxY2ZhMWIxOGExZjRhNiJ9"
         },
         {
@@ -103,11 +103,11 @@
       "statement": "sentryServerOptions sets beforeSend to scrubSentryEvent, which deletes the user and the request cookies, headers and environment, drops the request body on the /api/auth, /api/progress, /api/billing and /api/correo paths, and replaces email-shaped strings, including a percent-encoded @, with [correo] and the tokens of password reset and email verification links with [token] across the request, message, exceptions, breadcrumbs, extras, tags and contexts but not stack frames.",
       "evidence": [
         {
-          "resource": "repo://src/lib/monitoring/scrub.ts#L1-L109",
-          "version": "repo-lines-v1:sha256:36ed680219c5386558199dc4a36a9651fd021d04f2d1a2dc4131920ad6f5abce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNjRkYTkwOTRkZTU0ZjVjM2Y3MWYzMjA5MWU1Njc5MjMwMzVlMjU5OTIzZjNmYzBiMmZhMTAzZTM0ZDZiZDRkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0Mjk2MDhjOTIyZDUyMGYyMzc4YzBiY2EwOTMyZDUyOTNjZmY4MmMwMzEzOTdlYWMzYTYyYWJlMDI4YTVlNTlkIn0"
+          "resource": "repo://src/lib/monitoring/scrub.ts#L1-L113",
+          "version": "repo-lines-v1:sha256:d3a7a5f763bed742b5721241a6b56b73d66eb55849e567fe30021af98bfb4c5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNjRkYTkwOTRkZTU0ZjVjM2Y3MWYzMjA5MWU1Njc5MjMwMzVlMjU5OTIzZjNmYzBiMmZhMTAzZTM0ZDZiZDRkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0Mjk2MDhjOTIyZDUyMGYyMzc4YzBiY2EwOTMyZDUyOTNjZmY4MmMwMzEzOTdlYWMzYTYyYWJlMDI4YTVlNTlkIn0"
         },
         {
-          "resource": "repo://src/lib/monitoring/sentry.ts#L70-L74",
+          "resource": "repo://src/lib/monitoring/sentry.ts#L73-L77",
           "version": "repo-lines-v1:sha256:0b260404641958a6b78880a09b43c1882bb4cfe2c1d26405684410f316822365:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhmMjFmN2RkNmNmZjZkYjhhYzdmNjgzZWRhZTU0Y2Y2NGQxMmI2YWY3ZDdlYmIzMDdkMWUzNWVhNDU2MGIzZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmRhZGVlMzI0YjMxY2EyYjM4ZWExMzMyZWMxYWU0NGU3OTBlZGIwZDM4N2IyODI5MTQ1NzRiYWUwMjM2ODE1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
         },
         {
@@ -129,16 +129,16 @@
           "version": "repo-lines-v1:sha256:356c3aa3e7627432977281daed75515485be9aafb386e03200988425e9fca946:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQwMTRjYTQ5ODNjMWNmNDM1NjJhNzU0Zjg4ZjQwMGU3MzBiYWVkMmNkMjVhZGQyZGVjOWRjYzcwYzhjYzA5MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzYyMzFiYmJlMDIxZjc0ZDViMDQzMmUyNjIxNmY0OTQ1YzQ4NThiMzg3ZTQ2MGU5ZTlhMzY2YWNjMDE2NWJhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzg0MmFhN2M0NTQyYzlhOWI1Y2NmMTNhOTBmOWE2NmQ1ZGMzYmFjMWYwZjI3YTUyMTRmOGM1ZWJhOWQyNGYzMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTgwZTRiNDhhNGE3YTFlY2ExNWE3MGRkMjBkOGZlNjg3MzFlNDM0YzNiNGEzNWQxM2M4ZTFhNzNmYzI2OTZjOSJ9"
         },
         {
-          "resource": "repo://src/lib/monitoring/scrub.ts#L61-L74",
-          "version": "repo-lines-v1:sha256:5d209772ede6a21e2db13705260407f4a8892d94096dc6fb2bc18a68a17d5144:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxZjMyNGIyYzRmMDgwYzdlNWNiNjI0OTZjNWQ5OWY3NzllMjFmYWUxNTMyNDQyNWYzNGZmOTFlMGZmODFmZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5NDEzNTdlZWI1YjBlNGU0YzZlMGE0NmM3ODJiMzNkZmU1ZDIzOTM2NjZjMWYyMjBiODA4MTEzMjlmZDVkYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiYzAyZDIzOWQ3MDY4OThmODI1MDQ2YzRmMGZiODgzMjIzMzRjOGNmMDZiZDJiMjRhZTcxZjEyMjVhYWE3YzAifQ"
+          "resource": "repo://src/lib/monitoring/scrub.ts#L65-L78",
+          "version": "repo-lines-v1:sha256:489708870bebc003f3e3dcac80f471bd4541a8d8601c7ce710ad6c4cb390bc71:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmYTc3MWMyMjRmZTcxNmQ5MjAzOTNjMmQ4NWQ4YmE3NWMzYzI1ZDdhMDRlNjc5ZWY5YjVlNWExYjNhYjBlYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhYTE4NGJjNThmYzVmYjExNzM3ZGZjYzVlMjdiMWViM2IwMWRhMWI0YzQwOTQ5M2IyZGJhNzZlYmE0NDdlZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliNzQzNzhhYmY4OWU0OTE5Zjg0MGZhZDdkZDRhOWFhZTQ5MWFjN2U1ODIxNjJlNzc1ZjlmOGFjNGE3NzBjNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzNDBjOTFkMmFkODlhNTJjNTc1N2NiYWNhNmY1NzI1ZjU1YjRhYzM3MWJkYWVmOGYzNDk5YzNhNjEzYzA3YWEifQ"
         },
         {
           "resource": "repo://tests/unit/sentry-scrub.test.ts#L176-L183",
-          "version": "repo-lines-v1:sha256:2e68a2c2ebbe431002482ab401d864d1ca2e46eedf0738c50ee4745988a7c478:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjM0ZjFiNDc4YTY4MjY4YTg1ZWQzY2Y5ZTExODQ4ZTg5NTI4ZmM4MmQ2ZGFlZjNmMmExYmMxNDk1NTliMWQ5OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIzNTI1ODljMzRkM2M2MDY4NTkzMWI2ZWNjNGQ1MDk5MWE3YzU2YzhmYmEyODk0MTE0NjU3NjkwMjcyY2FjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmQwZWM5YjdhZDdhMWFkOTcyNWY0MzRiYzdmMWViYzc2YjAyNTcxZWMyODI5NTYyZTFjN2M2NzVkOGNiYzQyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWEzZjBlM2IzYjJjNmFmYTM1YTczYmYwMzI2OWQxNjMwMDhkYjI4Nzg2MzY1ZDQ1ZjNlY2NjM2RkYjAyYjhkNCJ9"
+          "version": "repo-lines-v1:sha256:2f8a17a69d3c907a1a9158bae8702769052709c99c3e44b01906eb1f81e1f8cc:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIzNTI1ODljMzRkM2M2MDY4NTkzMWI2ZWNjNGQ1MDk5MWE3YzU2YzhmYmEyODk0MTE0NjU3NjkwMjcyY2FjMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjQ0YmEzZjQ1ZWY3MTczNmU3OTJmMzI2OWE1ZDJhNWE2ZTBkNjc3M2M5NDQzZTdiMTcwOWFhMzZkYWM4MTA5NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjZlYjFkMThhYThjMTc0M2JkM2IyMzIyMDg2YmUxN2YyNjUwZGNhMzRlZDU3MzA1NzU1YjM2ZmYwZGJhMDJiYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjVjNjg2MjIwNzhjMzVlZDFkMmE5ZTdhOTM3MDEwOGQyMDgyMGZkMTU3OTQ4NDY1NzBjYjA2OTFjNDlmY2U3MiJ9"
         },
         {
           "resource": "repo://tests/unit/sentry-scrub.test.ts#L230-L239",
-          "version": "repo-lines-v1:sha256:22c3e4b2917f7c3ee6eacc765a538f8613c015472f6de9f33e256a24b7fd1476:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmOTIzZjBmOWNjZGQ1MWNkMDBkMzkwZGM1NmE1YzA0MzBlZGQ4ZmVlNjc2M2NiYWQ0NmY0MmRjY2I3OWM5OTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMGVjOWI3YWQ3YTFhZDk3MjVmNDM0YmM3ZjFlYmM3NmIwMjU3MWVjMjgyOTU2MmUxYzdjNjc1ZDhjYmM0MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhMGUyNDBmMWViYjRlMTk2ZmYwYTZkN2I3ZjcxMDhhOWU2NzY5NDQxYjRkNDc1NzllNjA0ZTY5ZTJkNThkOTIifQ"
+          "version": "repo-lines-v1:sha256:4ca6c13dfb1c36c50fb99a2cc35a9b5ad1a620412e4b14a9d65374cdfd9f4b16:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhYjBjZWY4ZjQ0MzlhYWMxYWM4YzVjMjMzMjE1MjE5ZmUwNmFiNGI0MGUwOTNmMTFiMDI4ZDJjYzQ1ZTBiNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0ODBkMjdlZDY2ZTdjMjNjMWM2MWFkZDg0M2M3NWM2ZDExM2Y0ZGEyNjJlZTUyNGM3ZTg1NjQ3MzE4NWI3MTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYifQ"
         }
       ]
     },
@@ -147,8 +147,8 @@
       "statement": "If scrubbing throws, scrubSentryEvent sends a minimal event with only identifiers, level, environment, release, a fixed message and the exception types, so the report is not dropped and nothing unscrubbed leaves.",
       "evidence": [
         {
-          "resource": "repo://src/lib/monitoring/scrub.ts#L111-L137",
-          "version": "repo-lines-v1:sha256:a88f9e85ca957debc2314dbc6689f7a5bd3d6c5bcea7660f0b23d0dd3df39372:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZDhhOWJjMzhjM2FiZjhlZjU3MWUyODI0ODc1ZjA2MzUzNTdiM2IyM2JlYWI5Nzc1OTU4YzBkOWY3Y2ZmNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjMDVlNDAzNDg4NDIwNWQxNmE5YWMwOThjNTA3OTMxMjY1YTc5ZTdlYzY2YTM3OTlmNjM1MTAzZjE4MWU1MTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/monitoring/scrub.ts#L115-L142",
+          "version": "repo-lines-v1:sha256:a76c1735fc25538732960ee631081cdb1223844b5db74b49e0184a4b6886b521:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZDhhOWJjMzhjM2FiZjhlZjU3MWUyODI0ODc1ZjA2MzUzNTdiM2IyM2JlYWI5Nzc1OTU4YzBkOWY3Y2ZmNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjMDVlNDAzNDg4NDIwNWQxNmE5YWMwOThjNTA3OTMxMjY1YTc5ZTdlYzY2YTM3OTlmNjM1MTAzZjE4MWU1MTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/unit/sentry-scrub.test.ts#L198-L229",
@@ -161,12 +161,12 @@
       "statement": "SENTRY_AUTH_TOKEN is an organization token set in both Railway environments, so builds upload source maps, starting with release v0.1.1 in production.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L104-L105",
-          "version": "repo-lines-v1:sha256:4760c74b39a39cb6d927660c7584697f69b4b0a57002ce45adc6de98b45a639a:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTlmMGE5OWQ0YWVmZDVlMDJmMTk2NTc1ZmNhNjJlZDI5YWIyNzIxOGQ1NjhmYzU3NWRiZDRmMGE2YTgxNWE3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDA5YTM1N2UzNTY5NTBkZjY0MDQ2MDdmYTc3NzRmMGJlZTA0MjAwNGE5MWNhZTllNDcxZWE3NWQ5N2Y2NDNjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTBhYTVkZWJmYzhmZmJlNTAyOGIwMjhhNGQ3ZWFiZTdiNWI5NGRhMTdmN2I2Yjg4NDBhMDdkZmNjZGMyOGMzOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmUyMGQ5Y2MzZmE5NzQ3ZGE1ZTJkZTljOWRhYjJhODEwNDVmNDViZGM4YThiYjMyYjk5ZmY1MDY0N2MyZTJlNCJ9"
+          "resource": "repo://.railway/railway.ts#L108-L109",
+          "version": "repo-lines-v1:sha256:9b20c59b3885b2de040fead2549cce734dbd69719256d12acbc63d67dd98d8e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTY5ZWU4ZDM4YmQxYTQ3YWY0Y2RmNjkyOTQ5YjhiZDVlNWE2M2QyNDlhZWJmZmY4YTk0ZGNiMTE4Y2U2ODk3NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjlkOGI5YjVhNjUyMDRiYjA1ZjRlYWJhY2E0ZjZhN2ZiNzUwODJmODU0N2FiMmQyNDQ3Mzg2OGM2MTBjNDU4OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjdkYmQyN2M1YWQ0MzMxMWQxZjZhNzdiMWIxNjM1ODliZWIwMDFjZWFkMGExOTU5YTY0NmZmYjE5YWQ3NzAxYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjgxYTNiZWE0NmYyOTE3YmU2NjhlYjA4OGE5ODMxN2JiZjgxN2UzZjE3Njg4N2Y2ZGNiNTkxYjlkZWQ4YTlkNCJ9"
         },
         {
-          "resource": "repo://docs/legacy/infra.md#L143-L143",
-          "version": "repo-lines-v1:sha256:8b6d328765102393de514ca59961e5081eeb30df62c293b4a13b576900828b1f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI2ZDMyODc2NTEwMjM5M2RlNTE0Y2E1OTk2MWU1MDgxZWViMzBkZjYyYzI5M2I0YTEzYjU3NjkwMDgyOGIxZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI2ZDMyODc2NTEwMjM5M2RlNTE0Y2E1OTk2MWU1MDgxZWViMzBkZjYyYzI5M2I0YTEzYjU3NjkwMDgyOGIxZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGY1YWMzYTRjZTZhYmUzODg3MTk4ZWVmZTUxZmY5NTRjZDI0MDAwODk5Nzg4NTlmOTYzMGM2YzQ2MWZmY2E5YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTg2Mzc1NDJiOTFhNWMxYTU0MTBkMzZiODAzZDE3YzUyM2RlYWM1YWY2NjAxYzVlYWJiNWFhZmE5ZGFmNDJjZiJ9"
+          "resource": "repo://docs/legacy/infra.md#L153-L153",
+          "version": "repo-lines-v1:sha256:8b6d328765102393de514ca59961e5081eeb30df62c293b4a13b576900828b1f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI2ZDMyODc2NTEwMjM5M2RlNTE0Y2E1OTk2MWU1MDgxZWViMzBkZjYyYzI5M2I0YTEzYjU3NjkwMDgyOGIxZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI2ZDMyODc2NTEwMjM5M2RlNTE0Y2E1OTk2MWU1MDgxZWViMzBkZjYyYzI5M2I0YTEzYjU3NjkwMDgyOGIxZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTg3MmM1MDI1NzlhMDU0ZWM0N2ExMTY5NzZkMzljOTcyNmIyNWQ1YzFkZjA3NDM1ZTY4ZjFiNzQ2YjFhYzgxYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTg2Mzc1NDJiOTFhNWMxYTU0MTBkMzZiODAzZDE3YzUyM2RlYWM1YWY2NjAxYzVlYWJiNWFhZmE5ZGFmNDJjZiJ9"
         }
       ]
     },
@@ -179,7 +179,7 @@
           "version": "repo-lines-v1:sha256:a99a591a5f77f9054cb57a7310ce85cc95072200310cac96a49bff0e187c2d97:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQzYjU5NjAyNDljM2RjZmRmYWNiMTM0NDA0NTQ5NWRkZjEzODdiYjZkM2VhZWQyODhiNTJhYzJmOWNmZGRhMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmQzYmMzNGE2ZTEwMmI0OTQyZTZlZTk1Nzc1NDg3ODc0MWQ5ZThhOTdhNmMzMTBlNjQyZjEzOTNmY2M0OTg1OCJ9"
         },
         {
-          "resource": "repo://src/lib/members/email-webhook.ts#L85-L112",
+          "resource": "repo://src/lib/members/email-webhook.ts#L92-L119",
           "version": "repo-lines-v1:sha256:9ddf471d410841403a08c1433d788557d739e7a514643d70d0503098805c5fd1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMmI4YTQ5OTg4MTIxNzcxYzg5MDI4NTUzNTVmZmFiYzI2MjJiNmNiYmVjMjI5MzQyMTM4M2YzZGJiN2Y4N2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1NjkwZTlkM2U0YjkxZjE4ZmYwZjJlMzU1ODdkY2Q2NTJhMTdmODdmNGQzMTFhZjJjZmYzNjFjZTViMTYwODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmYjM4YzE3ODM1YWQ0MmM5YzBkYmIzOWQwODA5N2JhZGYyZWQyZmYzMDA1MjQ5ZGI1NDFlYTIyYzkwZmRhNmEifQ"
         },
         {
@@ -187,10 +187,32 @@
           "version": "repo-lines-v1:sha256:0953e83453595fbd3a3ea1b85d326a4de581daab20c498195d3545dab0f13530:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjMDliMzgwMGE2YjYyZWI3NzJkYThlNjdlYmFiYzdjNDI2MWI1YmIzOWE4MDBlYTYzNzBkMTM5ZTg5MDJlNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_90597ea309a044bb984c730fc2a019ac",
+      "statement": "Scripts run with payload run report failures through scriptErrorReporter, which initializes Sentry with the same server options, tags the error with the script name and flushes for up to 5 seconds before exit, and returns nothing locally, in CI or without SENTRY_DSN; the weekly data refresh uses it.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/payload-script.ts#L10-L35",
+          "version": "repo-lines-v1:sha256:77b245a3377d11a37c8ed1a426b4f15fe6254a7b46eb7c0403ee40b64dbc7734:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1NzI4N2M4NmExNTM5OTUzNzNhYTE5NWNkZWNiNWNiYjc2OTliNGQwNjI0MGY3NzM5NWRhMjYzYzBmNTAwODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMzU4YTYzOGFjMzdjNTBlYzdkZTVmNjViOGFlMDk0MzhkMDdjM2UwNWFmYzdmMDczOTJmZGI3MmNjZjBjZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1ZTYxN2U0N2FiNWY2MDFkOTQ3Y2E4YzgxNzIyZWVmMjQ5NGZjOTYwYjA0OWU5N2VlYjYxMDFlZDdiNjJiZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjNzAyZWE1MTVhZTM0MDJkODU4YjUxMGI0Yjg0ZTNiOWViMDVjOTNhYjAyZWJlZDg1N2Y0MzVmZDkwOWNlOTAifQ"
+        },
+        {
+          "resource": "repo://scripts/refresh-game-data.ts#L60-L64",
+          "version": "repo-lines-v1:sha256:b06a2a9cd19b553253fde5dd2c50b79eaf92ff115b88c6bad69d4f9965c4535c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTg4N2RkOTIwZjQzNTY4ZDA4MDRmZThmNzZhNTZmMTEyNWRiM2RmZGZhOGE2NmQwNzE5YmQ4MDM5NjVhZTJhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFmYmEwNTI3YzM5NTNjNGI2ZTBlNWI1NzM5YmE4MzYxMmY4MDUzYmNkYzk0NjY3MzAxOTNjZDFkNTkwYjQwOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2I0MzQ2NGE2YmQwMzZhNjhhYTk4NzJhMzZiMGVhYjNhMGZkYTZmODg0NzIxOTU3OTJlNjc2ZWM4ZDBlOTRiZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/monitoring/script-errors.ts#L1-L29",
+          "version": "repo-lines-v1:sha256:bdf301e28c0aafbed7967bdf7869817e66f5eb86977909b920a4fa949b72d53f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MDQ4NjZmZDg1MGI4ZjAxZTcxNGZhNWU4ZDQ5ZTg1NzcwODRiNTdkYmExMWJiZTQ1MDlmMjBiZGI0MjVkZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/script-errors.test.ts#L1-L51",
+          "version": "repo-lines-v1:sha256:e032058f84ce96abe67ae23db828a2a5911827aeeafa041b2d557a95aab67a45:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NDc5ZGJiMGM1YWQwYzVlMmQ0NzgxNTU3ZDQwNTI0M2Q0MzQxNjMzZGVlMGQ3MTlhYTllOTc0ZjNmYTNlZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-13T11:00:31.406Z"
+    "at": "2026-12-23T11:00:26.233Z"
   }
 }

@@ -16,6 +16,8 @@ sources:
     resource: repo://src/lib/checklists/progress/legacy-keys.ts
   - id: openwiki-source-64cb67184a332f58fce45aeb
     resource: repo://src/lib/checklists/queries.ts
+  - id: openwiki-source-fac41510516a5e5583de89ff
+    resource: repo://src/lib/checklists/soul-stones.ts
   - id: openwiki-source-7918fa5238f81baeda94f9d6
     resource: repo://src/lib/checklists/souls-nav.ts
   - id: openwiki-source-2279975666139a0cbd601fd8
@@ -24,10 +26,10 @@ sources:
     resource: repo://src/lib/checklists/souls.ts
   - id: openwiki-source-1addf1a05f8d53fe7dea95d6
     resource: repo://src/lib/dofusdb/map-items-monsters.ts
-generated: { by: "claude-code", at: "2026-12-21T11:00:22.980Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-21T11:00:22.980Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Souls checklist (Ocre)
@@ -116,6 +118,10 @@ The search (`soulQuery` and `soulMatches` in `src/lib/checklists/souls-search.ts
 - two numbers are a range («100-150», «100 a 150»);
 - a number with a trailing dash, while typing, means «from» («100-»);
 - anything else is folded and searched in the soul's text.
+
+## Souls captured in the steps
+
+A steps checklist can say where each Ocre soul is captured: a step's «Almas para el Ocre» field (`captures`, see [Checklist data and import](checklist-data.md)) lists the bosses whose soul is taken there. `readChecklist` then reads them through `readCaptures` (`src/lib/checklists/queries.ts`): the first souls checklist by order, read as a visitor, run through `readSouls` limited to those monsters and through `soulsView`, so a captured soul has the same name, level and image as in the Ocre list and a monster the Ocre does not ask for, or that Torre hid there, is left out. With no capture in any step, or no souls checklist, nothing is read. The step shows each soul with the smallest soul stone that captures its level (`soulStone` in `src/lib/checklists/soul-stones.ts`, from the five stones' «capture up to level N» effect in DofusDB; without a level, the gigantic one) and a box that is the same soul as in this checklist, so ticking it in either place ticks it in both (see [Checklist progress engine](progress.md)). It counts neither for the step nor for the percentage. The link to the Ocre checklist appears only when that checklist is published.
 
 ## Tests
 

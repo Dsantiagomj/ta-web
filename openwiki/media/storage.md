@@ -66,10 +66,10 @@ sources:
     resource: repo://tests/unit/media-storage.test.ts
   - id: openwiki-source-6a2de9393b334cd05466e8f0
     resource: repo://tests/unit/public-image-headers.test.ts
-generated: { by: "claude-code", at: "2026-12-11T11:00:37.527Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-11T11:00:37.527Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Media storage
@@ -134,7 +134,7 @@ Payload reads a GIF, WebP or TIFF with all its frames. sharp's AVIF encoder (lib
 
 Files uploaded before Payload generated sizes have none. `pnpm media:sizes` (`scripts/media-sizes.ts`) pages through `media`, asks `missingImageSizes` which sizes a record should have for its width and MIME type but has no file for, and re-uploads the original through Payload with the same filename and `overwriteExistingFiles`, so Payload creates the sizes and guides that link the file do not change. Records that are complete, or are not images `sharp` converts, are left alone, so the command can be rerun at no cost. Only the file says whether a GIF, WebP or TIFF is animated, so when such a record lacks an AVIF size (`mayBeAnimated`), the command reads the original and checks its frame count with sharp (`isAnimated`) before deciding: an animated file with all its WebP sizes counts as complete and is not re-uploaded, since its AVIF sizes must not exist. It prints counts and exits with code 1 when any file failed.
 
-`originalReader` finds each original where it lives:
+`originalReader` finds each original where it lives, giving each download at most `READ_TIMEOUT_MS` (60 seconds, through an `AbortSignal` on `fetch` and on the S3 `send`), so one hung original fails alone instead of stopping the run:
 
 - with an absolute URL (R2 behind the `MEDIA_BASE_URL` CDN domain), it downloads it;
 - with R2 credentials but no `MEDIA_BASE_URL`, the URL is Payload's relative path, so it reads the object from the bucket with the AWS S3 SDK, using `s3ClientConfig` and the key `mediaObjectKey` computes the way `storage-s3` does (the record's prefix and `_objectKey`, sanitized); a failure names the bucket and key but never the credentials;
@@ -155,7 +155,7 @@ Before Payload starts, `regenerationRefusal` stops the run in the wrong place. I
 `pnpm data:refresh` imports game art from DofusDB into `media`, each file once, keyed by the unique `gameAsset`, so the refresh looks the key up before downloading and never stores a file twice:
 
 - NPC renders, keyed by the NPC, the direction and a hash of its look. See [DofusDB game data refresh](../data/dofusdb-refresh.md#npcs-and-their-renders).
-- Achievement icons, item icons and monster images (including the bosses of every dungeon, which «Necesitarás en total» draws for a dungeon a note names), the 128 px PNGs DofusDB serves, keyed `dofusdb-<kind>-image:<id>`; items sharing an icon share the file. Since 2026-12-07 the items include those Torre names in his notes: Necesitarás notes and reward lines of quest guides and the Recompensas of Dofus guides, resolved to catalog items with `readNoteItems` (`gameImageTargets`). `gameImageImporter` uploads one file at a time and, when two requests upload the same key at once (the panel's item picker), reuses the file the other one created instead of losing the image. See [DofusDB game data refresh](../data/dofusdb-refresh.md#game-images).
+- Achievement icons, item icons and monster images (including the bosses of every dungeon, which «Necesitarás en total» draws for a dungeon a note names), the 128 px PNGs DofusDB serves, keyed `dofusdb-<kind>-image:<id>`; items sharing an icon share the file. Since 2026-12-07 the items include those Torre names in his notes: Necesitarás notes and reward lines of quest guides and the Recompensas of Dofus guides, resolved to catalog items with `readNoteItems` (`gameImageTargets`, which reads each collection page by page, 100 documents at a time, because the guides together are too large for one response). `gameImageImporter` uploads one file at a time and, when two requests upload the same key at once (the panel's item picker), reuses the file the other one created instead of losing the image. See [DofusDB game data refresh](../data/dofusdb-refresh.md#game-images).
 - Zone backgrounds, the render of a DofusDB map with its watermark cropped off, keyed `dofusdb-map-render:{mapId}`. They are not brought by the refresh but by the panel's «Traer fondo de DofusDB» on a subarea and by `pnpm zones:backgrounds`, through the same look-up-then-upload rule (`fillZoneBackground` in `src/lib/zones/fill.ts`). See [Zone background](../frontend/zone-background.md).
 
 Payload generates their sizes on that upload like any other image.
@@ -169,7 +169,7 @@ The panel calls the collection «Imágenes» and lists the file name, alt text a
 ## Tests
 
 - `tests/unit/media-storage.test.ts`: `null` with no variables, full settings, region and base URL handling, the error listing missing variables, blanks treated as missing, `mediaFileUrl` joining and encoding, and `mediaObjectKey` (no prefix, prefix plus `_objectKey`, a `..` prefix kept inside its folder).
-- `tests/unit/media-regenerate.test.ts`: `regenerationRefusal` (local runs, `--production` in production, `--remote` for a remote database, an unreadable URL, the flags passed through `--`), `originalReader` reading from the bucket, the public URL or disk, an R2 error that names the key and not the credentials, and a filename that leaves its folder.
+- `tests/unit/media-regenerate.test.ts`: `regenerationRefusal` (local runs, `--production` in production, `--remote` for a remote database, an unreadable URL, the flags passed through `--`), `originalReader` reading from the bucket, the public URL or disk, an R2 error that names the key and not the credentials, a hung download cut by the timeout from both the public URL and the bucket, and a filename that leaves its folder.
 - `tests/unit/media-collection.test.ts` and `tests/unit/public-image-headers.test.ts`: the one-day, week-stale `Cache-Control` of media files and of `public/img`, neither `immutable`.
 - The integration suite forces the disk backend by blanking every `S3_*` variable and `MEDIA_BASE_URL` (`tests/integration/env.ts`), then uploads a 1×1 PNG through the local API.
 

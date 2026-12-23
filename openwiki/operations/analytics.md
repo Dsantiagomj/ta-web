@@ -36,10 +36,10 @@ sources:
     resource: repo://tests/unit/analytics-track.test.ts
   - id: openwiki-source-dd62398385d25039a9f7793a
     resource: repo://tests/unit/umami.test.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Analytics with Umami
@@ -48,7 +48,7 @@ Page views go to a self-hosted Umami (backlog S-18), its own Railway service wit
 
 ## The tracker
 
-Umami's own `script.js` would be one more request and several KB on pages that sit at the edge of their 150 KB JavaScript budget (see [Performance budgets](../testing/performance-budgets.md)). The site sends the same request itself instead. `umamiScript` (`src/lib/analytics/umami.ts`) returns an inline script of under 1 KB, which the frontend layout puts in `<head>` next to the mode script, so it adds no file to the page's JavaScript.
+Umami's own `script.js` would be one more request and several KB on pages that sit at the edge of their 155 KB JavaScript budget (see [Performance budgets](../testing/performance-budgets.md)). The site sends the same request itself instead. `umamiScript` (`src/lib/analytics/umami.ts`) returns an inline script of under 1 KB, which the frontend layout puts in `<head>` next to the mode script, so it adds no file to the page's JavaScript.
 
 What it sends and when:
 

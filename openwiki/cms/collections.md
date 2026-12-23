@@ -48,6 +48,8 @@ sources:
     resource: repo://src/collections/Quests.ts
   - id: openwiki-source-9b463f6e95f19dbe107025a0
     resource: repo://src/collections/Redirects.ts
+  - id: openwiki-source-ca3f3b5cc2631860f09b58c0
+    resource: repo://src/collections/rest-limits.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
   - id: openwiki-source-a93f1ff2ed8916a30885274d
@@ -132,10 +134,10 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-6678095e74d244708e64ddd4
     resource: repo://tests/unit/quests-collection.test.ts
-generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-20T11:00:22.970Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Collections and access
@@ -149,7 +151,11 @@ Payload collections live one per file in `src/collections/` and are registered i
 | «Datos del juego» | `quests`, `items`, `monsters`, `dungeons`, `npcs`, `subareas`, `achievement-categories`, `achievements`, `game-data-refreshes` |
 | «Ajustes» | `redirects`, `users`, `beta-testers` («Testers de la beta») |
 
-The config also registers six globals: `dofus-guides-index`, the intro of the `/guias-dofus` index, `checklists-index`, the «???» teaser poster of `/checklists` (see [Checklists index](../checklists/checklists-index.md)), and `site-settings` («Ajustes del sitio»), `index-texts` («Portada e índices») and `navigation` («Navegación»), the site-wide copy and the menu sections (see [Site settings and index texts](site-copy.md)), and `ads` («Publicidad»), the ad switch and networks, which only admins can read or update because a network script runs on every page (see [Advertising](../operations/advertising.md)). Each collection's list shows a one-line description from `withPanelDescriptions` (see [Panel dashboard and editing aids](panel-editing-aids.md)). The eight game data collections are copies of DofusDB that only the refresh writes; six of them (quests, items, monsters, dungeons, NPCs and achievements) let a panel account edit a «Corrección de Torre» group on top, and subareas and achievement categories are fully read-only. The four achievement collections are described in [Achievement data model](../achievements/achievement-data.md), the Dofus guides in [Dofus guide data model](../dofus-guides/dofus-guide-data.md) and the checklists in [Checklist data and import](../checklists/checklist-data.md). Roles, delete protection and locked fields, which cut across the editorial collections, are in [Admin panel](admin-panel.md). Standalone pages are in [Standalone pages](../pages/standalone-pages.md), and the class and dungeon pages in [Class and dungeon pages](../pages/class-and-dungeon-pages.md).
+The config also registers six globals: `dofus-guides-index`, the intro of the `/guias-dofus` index, `checklists-index`, the «???» teaser poster of `/checklists` (see [Checklists index](../checklists/checklists-index.md)), and `site-settings` («Ajustes del sitio»), `index-texts` («Portada e índices») and `navigation` («Navegación»), the site-wide copy and the menu sections (see [Site settings and index texts](site-copy.md)), and `ads` («Publicidad»), the ad switch and networks, which only admins can read or update because a network script runs on every page (see [Advertising](../operations/advertising.md)). Each collection's list shows a one-line description from `withPanelDescriptions` (see [Panel dashboard and editing aids](panel-editing-aids.md)).
+
+The whole list is also wrapped in `withRestLimits` (`src/collections/rest-limits.ts`), which adds a `beforeOperation` hook to every collection. For a REST or GraphQL read without a panel account it caps `depth` (1 when absent, never above 2), caps `limit` at the collection's maximum (10 for checklists, 25 for the other editorial collections, 100 for the rest; `0` becomes that maximum) and turns pagination back on. Panel accounts and the local API the pages render with are not capped. The site host already answers 404 to the REST API in production, so this covers the panel host and dev. Separately, `maxDepth: 3` in the config caps every read, local API included.
+
+The eight game data collections are copies of DofusDB that only the refresh writes; six of them (quests, items, monsters, dungeons, NPCs and achievements) let a panel account edit a «Corrección de Torre» group on top, and subareas and achievement categories are fully read-only. The four achievement collections are described in [Achievement data model](../achievements/achievement-data.md), the Dofus guides in [Dofus guide data model](../dofus-guides/dofus-guide-data.md) and the checklists in [Checklist data and import](../checklists/checklist-data.md). Roles, delete protection and locked fields, which cut across the editorial collections, are in [Admin panel](admin-panel.md). Standalone pages are in [Standalone pages](../pages/standalone-pages.md), and the class and dungeon pages in [Class and dungeon pages](../pages/class-and-dungeon-pages.md).
 
 ## Users: panel accounts
 
@@ -329,7 +335,7 @@ The title and slug validators follow from that. `validateGuideTitle` accepts an 
 
 `pnpm import:guides --apply` writes `title`, `slug`, `originalUrl`, `summary`, `quest` and `body` through the local API with `overrideAccess: true`, always as a draft, and records what it wrote in `importSnapshot`, so a rerun skips any field Torre changed since: it finds an existing guide by `originalUrl` first and then by `slug`, drafts included, skips a hand-made guide that already uses the slug, and never publishes. It links a quest only when the page names exactly one DofusDB ID; with several it links none and records an oddity so Torre picks one in the panel. The Squarespace "Necesitarás" text goes to `summary.needs.notes`. It sends every `summary` field, `null` for any the page no longer has, and then fills the empty ones from the linked quest exactly as the hook would, so a value removed from Squarespace is replaced by DofusDB's value, or cleared when DofusDB gives none, and a rerun compares equal and saves no new version. A published guide gets a new draft and stays published as it was until someone publishes that draft in the panel. Each image becomes a `media` record with `alt` and `originalUrl` and no `variants`. `seo` is left to the hook. Without `--apply` the import only counts the guides and images it would create or update. See [Squarespace import](../data/squarespace-import.md#loading-into-payload).
 
-`validateSlug` accepts only plain ASCII: lowercase letters and digits in runs joined by single hyphens, with no hyphen at either end (`aprendizaje-escudero`, `dofus-ocre-2`). Accents, `ñ`, capitals, spaces, doubled or edge hyphens and empty values return a Spanish error, so a guide's URL never needs percent-encoding. It also rejects the reserved slugs in `src/lib/guides/slug.ts` (`admin`, `api`, `sistema`, `vista-previa`, `metalogros`, `guias-dofus`, `checklists`, `buscar`, the member pages `entrar`, `cuenta`, `premium` and `compacto`, `guardadas`, `sin-conexion`, `planificador`, `grupo`, `og`, `slug-conocido`, `no-existe`): those top-level routes win over `/[slug]`, so a guide with one of them would never be reachable. Each new top-level route is added to that list.
+`validateSlug` accepts only plain ASCII: lowercase letters and digits in runs joined by single hyphens, with no hyphen at either end (`aprendizaje-escudero`, `dofus-ocre-2`). Accents, `ñ`, capitals, spaces, doubled or edge hyphens and empty values return a Spanish error, so a guide's URL never needs percent-encoding. It also rejects the reserved slugs in `src/lib/guides/slug.ts` (`admin`, `api`, `sistema`, `vista-previa`, `metalogros`, `guias-dofus`, `checklists`, `buscar`, the member pages `entrar`, `cuenta`, `premium` and `compacto`, `guardadas`, `sin-conexion`, `planificador`, `grupo`, `og`, `slug-conocido`): those top-level routes win over `/[slug]`, so a guide with one of them would never be reachable. Each new top-level route is added to that list.
 
 Guides share `/<slug>` with achievement pages, metalogros, Dofus guides, checklists and standalone pages. After `fillFromQuest`, a second `beforeValidate` hook, `rejectSharedSlug('quest-guides')` (`src/collections/root-slug.ts`), rejects a slug one of those collections already uses, stored or in its latest draft. When a published guide changes its slug, `trackSlugMove` (`beforeChange`) and `applySlugMove` (`afterChange`) add a redirect from the old address (see [Redirects, sitemap and robots](../operations/redirects-and-seo.md)). See [Achievement data model](../achievements/achievement-data.md#one-slug-space-at-the-root).
 
@@ -361,7 +367,7 @@ The `dofus-guides-index` global (`src/globals/DofusGuidesIndex.ts`) has one loca
 
 ## Checklists: editorial routes with drafts
 
-`checklists` (`src/collections/Checklists.ts`) holds Torre's step-by-step checklist for each Dofus, rendered at `/<slug>` and listed on `/checklists`. It shares the editorial read rules, drafts with up to 50 versions and live preview; delete uses `adminOrNotImported('importSnapshot')`, and the collection cannot be duplicated because a copy would share its step identifiers. It mounts the `GET /api/checklists/:slug/details` and `GET /api/checklists/poster-progress` endpoints. A checklist is either a steps or a souls checklist (`kind`). Its steps, validation rules and import are in [Checklist data and import](../checklists/checklist-data.md).
+`checklists` (`src/collections/Checklists.ts`) holds Torre's step-by-step checklist for each Dofus, rendered at `/<slug>` and listed on `/checklists`. It shares the editorial read rules, drafts with up to 50 versions and live preview; delete uses `adminOrNotImported('importSnapshot')`, and the collection cannot be duplicated because a copy would share its step identifiers. It mounts only the `GET /api/checklists/poster-progress` endpoint; a checklist's steps and Objetos load through the site's own routes (see [Checklist page](../checklists/checklist-page.md)). A checklist is either a steps or a souls checklist (`kind`). Its steps, validation rules and import are in [Checklist data and import](../checklists/checklist-data.md).
 
 ## Standalone pages
 

@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b1d98eee8806990653be9678e67875e7ad2e1791bb79b15d0c9d44441a812c55",
+  "pageVersion": "sha256:8be7c14b2669e7600a667d8f158de79a26cf841e7ca59ad33a0afeeb837cf3ab",
   "claims": [
     {
       "id": "claim_56824e61d5f94b87a54b4f723fe167ef",
       "statement": "With PANEL_URL set the Payload panel lives on its own origin so that the payload-token session, which is scoped to one host, is never available to third-party ad scripts on the public site; without it nothing changes.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/panel-host.ts#L6-L14",
+          "resource": "repo://src/lib/site/panel-host.ts#L8-L16",
           "version": "repo-lines-v1:sha256:cb23bd0494c22c8a3b8407095558a5ccbd985064b4f96ae491db5ef819c9369a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzhiYzEyZDc1YjAwYjkxYzIwNDU1NGVlODZjMzc4YTk5ZjFiMmI0MjcwMDI0YzkxMjk4OGM3ZThkZTU3MTliMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzMwODAxYzE4ZmIwYWJlM2ExMzIwNzk5YWUwNWUxM2ZiNjYyYjRmMzFiOWQ0ZjBmZGZjMDE3NzliMjEzMGQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGYyZDliNTZjMTVkNTkxYzljYTQ1YmM2MDY2OGI1NjFiYWNkODNiNjFiMzRlOWRhMWQ5YmViM2JkN2ZhMGRiYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjA5NDk5YTE4ODRkNmNmNzMyYTA4ZTliNzczZjk4NzExODZkMTNkMGI2OWUyODVjNTE5MGFjNjcxMGJmYWEyOCJ9"
         },
         {
-          "resource": "repo://src/proxy.ts#L26-L34",
-          "version": "repo-lines-v1:sha256:e9b58a181505168eea89a22ca71a9320103615dad2e02d889c09ead512bb44d9:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQzNjc4YmQyMzYzOTAyMjBlNDg2YTc0ZTkzYmU0ODllYzBjNDQ1NzdkN2Y2YzVkZTAzNjRmYTQ4NzEzNmEwZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDQ1NjhlMzRlMWUxY2Q4MjlhOWQ1MGU2NzFkN2E2OWI2ZjRkNzQxMWQ1ZDMyMGJiMWMyZGI1ZGQ5MGU0Y2YxMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTlkMDNjY2YwNjI3Mzk1NzI5YjMzN2FkNWU5NmEzNDZmZjIzNzAwNjA3ZDRhYWU5MDdhMjcwNjgyZDA1YTA5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzRhOWQ1NWYxZGM1MDk0MDMzYTJmMTNiNTllYTA2ZjkzNzc5ZDYxYTgyNmJjOTM2ZTU4ODQzMjgxYzNjYjkwOSJ9"
+          "resource": "repo://src/proxy.ts#L32-L41",
+          "version": "repo-lines-v1:sha256:c9d3a4d1ddd28d0378550ec9661c5a04b9995062c0e58e001a1234bdc5747e94:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkMzY3OGJkMjM2MzkwMjIwZTQ4NmE3NGU5M2JlNDg5ZWMwYzQ0NTc3ZDdmNmM1ZGUwMzY0ZmE0ODcxMzZhMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0NTY4ZTM0ZTFlMWNkODI5YTlkNTBlNjcxZDdhNjliNmY0ZDc0MTFkNWQzMjBiYjFjMmRiNWRkOTBlNGNmMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5ZDAzY2NmMDYyNzM5NTcyOWIzMzdhZDVlOTZhMzQ2ZmYyMzcwMDYwN2Q0YWFlOTA3YTI3MDY4MmQwNWEwOTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0YTlkNTVmMWRjNTA5NDAzM2EyZjEzYjU5ZWEwNmY5Mzc3OWQ2MWE4MjZiYzkzNmU1ODg0MzI4MWMzY2I5MDkifQ"
         }
       ]
     },
@@ -21,11 +21,11 @@
       "statement": "panelOrigin returns PANEL_URL's origin, null when it is empty or equal to the site origin, and throws for a value that is not an http(s) URL.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/panel-host.ts#L16-L35",
+          "resource": "repo://src/lib/site/panel-host.ts#L18-L37",
           "version": "repo-lines-v1:sha256:f40ea6c15b79e51d3cd77fed3a2683a328e7dc3d73a1f1608545d44e6924ee53:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyODllZWRkNmRkYWZlYzJhZWNkOTc1ZDMxN2QyMTMwZTBkMTdkYjQ0ZTYyMzc3OThlZDA5NWY4NWUyYmM4ZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjN2JkNTI3ZGU3YmQ3Yzc3ZmNlYjI1ZDljNTMwNWZjMzVmZTcwZGNhZDY2MmU1N2RkN2FmNWU0NWQ4ODk4ZDYifQ"
         },
         {
-          "resource": "repo://tests/unit/panel-host.test.ts#L17-L43",
+          "resource": "repo://tests/unit/panel-host.test.ts#L21-L47",
           "version": "repo-lines-v1:sha256:2a2948693e0c64643e8d5cd746bdac9687d519f10b3aa72f3782718a052468b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzYjY1ZGMwMWY5ZjFkYjU5MjZlMWJhMjc3MjAwMGIzZWUwZDg0ZGI3N2ZmOTJmNzk5MmE5NWFjNWQ4ZTExNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZTcwZmYwMzk5YzRkZGYxNzhiNjE3MjA2NmEzNGE2ODg4MjlkMTVhZDFhYWZhN2E1Mjc2ZTMzZmEyZTllYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyYjdmNTE5NWU4ZTFhZjA4NTEwYWJiYTQwMGNkZDI3NTIwN2FiMmMyMGZiMTNlNDA3OThlYTIyZTVkMGU2MjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlMGFhOTJlNjgzMzdlMmYxNDk3MGM1MDAzNzEzYzFlYzBlMWQxMjdiNDcyMTkzYTZiOWYyZWNjMDRjMmYxOWEifQ"
         }
       ]
@@ -35,30 +35,30 @@
       "statement": "On the panel host, requests that did not come through Cloudflare get a 404; robots.txt disallows everything; /admin, /api, /vista-previa, /_next, icons and public files are served; anything else gets a 308 to the same path on the site.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/panel-host.ts#L81-L148",
-          "version": "repo-lines-v1:sha256:8d9711085c00516bdef113cc43405841ddaae7462aae66eabfa680b9fd6229c8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwODExZjk4MTZlNjgzNjE0ZWM0OWM0ZGY4NjRiNGZiNWY0MzZkYjVjZGNiYjNiMzVjODkzYmZmNjZmNGU0M2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwYWNmNzAxNTQxMzQyNTZmNTk1YTAwOWE0NmU1NzExOGZkOGNkNDE5MjZiNDVmNjAwNjE5Mzg0NTQxZmFlYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxN2I4N2NhNmNmNjc3YmI0M2U1N2ZhM2Q4YWYwNDk0ODRmM2NmOGZmY2U1ZTkzZDc0MWI2NGEwOTA2ZmU1NWYifQ"
+          "resource": "repo://src/lib/site/panel-host.ts#L83-L197",
+          "version": "repo-lines-v1:sha256:81eab070597ba3cb311dea3ab60de12be276c34cd39144ba64b9221ce215f42d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MDgxMWY5ODE2ZTY4MzYxNGVjNDljNGRmODY0YjRmYjVmNDM2ZGI1Y2RjYmIzYjM1Yzg5M2JmZjY2ZjRlNDNmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiMGFjZjcwMTU0MTM0MjU2ZjU5NWEwMDlhNDZlNTcxMThmZDhjZDQxOTI2YjQ1ZjYwMDYxOTM4NDU0MWZhZWE2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4MTdiODdjYTZjZjY3N2JiNDNlNTdmYTNkOGFmMDQ5NDg0ZjNjZjhmZmNlNWU5M2Q3NDFiNjRhMDkwNmZlNTVmIn0"
         },
         {
-          "resource": "repo://tests/unit/panel-host.test.ts#L154-L233",
+          "resource": "repo://tests/unit/panel-host.test.ts#L225-L304",
           "version": "repo-lines-v1:sha256:c0b9c5fcb9edadb844875000cd6cd5e8659d8fc8943539d1f98db2710b9cbad9:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNzlkMzI1YTM2ZDJmZTgyNjI4MjZhMzYyNWJkNzM2MjQ3Njc3MGRkMWY2ZGQ5MTFmYjlkY2RiODI5OTUxNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMGVjOWI3YWQ3YTFhZDk3MjVmNDM0YmM3ZjFlYmM3NmIwMjU3MWVjMjgyOTU2MmUxYzdjNjc1ZDhjYmM0MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhNTUxYTY0ZjNiMmU5MzhjYTZkMzI1NDI4NWY5ODFiYjVlNzBjZTM3NDY2NmI2ZTE0MDBkY2I1ZDk2OTQ3MTcifQ"
         }
       ]
     },
     {
       "id": "claim_290ebb8946784632ace97efcfca8842f",
-      "statement": "On any other host, /admin and /vista-previa get a 308 to the panel with path and query, and /api/users, /api/graphql and /api/graphql-playground answer 404, after normalizing case, escapes and repeated slashes.",
+      "statement": "On any other host, /admin and /vista-previa get a 308 to the panel with path and query, and every /api path the site does not serve answers 404, including Payload's REST API, /api/users, /api/graphql and /api/graphql-playground, after normalizing case, escapes and repeated slashes.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/panel-host.ts#L150-L159",
-          "version": "repo-lines-v1:sha256:3204bf3f80322ff06160ed5ccde01a2a38a4bbb38c6375a24e38eaf16b6b6239:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkNzZkYmE5YjBlYjA5YTAxOTRkZTAyYTI2Y2ZlODNjZWZiZjMwY2YxYjVjMmY5YzBhZDExZWQwMDAwODhlOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/site/panel-host.ts#L199-L207",
+          "version": "repo-lines-v1:sha256:0162aab9ad6db2c76958ccb9288ef019c30148141d52774f83fc853c2cd64032:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmQ3NmRiYTliMGViMDlhMDE5NGRlMDJhMjZjZmU4M2NlZmJmMzBjZjFiNWMyZjljMGFkMTFlZDAwMDA4OGU5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTdkODYzMmU1NGU5Mjk4YWJiOTU4NzI3ZTJkNTE0MDhhYmFmMTM2NjAzNTM3OTEwMTQwYWJmNjViMzBhYjYxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://src/lib/site/panel-host.ts#L91-L102",
+          "resource": "repo://src/lib/site/panel-host.ts#L93-L104",
           "version": "repo-lines-v1:sha256:dd38b4eb64309eb3b35543ee2832c303580cd2826aca75a044ff0c007acaf03f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0YTNhNjRiOTBmOWM4YzhkNjdlMzIzNjQ1ODY2ZTAzMmEyZTQzYmE4NDFlZDgwMjFiZGQ3MWViNzZmNWIyZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1YjFjZWFhMWUwYmVlYTE1ZTBiYWZlZDkzNDA4MzZkNzAxZTVmNmJjMmJkMTYxZWZmODU4NjQ4Mjg0YmI2YWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5NWE1ZjVkNGRjNDY0N2JmY2M1YzJlYmQ0MDUyMzdhNDJkZjBmZmM5ZGFiMmU3Mzc3NDBiMmUxMzE5NDUyZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1NDNhZGNjMjJlMjE5ZmQ1ZmQ1MDM5NzE2NGYyNDMwOGQyNjgxN2I4ZTY1Y2Q3YmFlYTQ1YjY3ZGRiM2I4NGIifQ"
         },
         {
-          "resource": "repo://tests/unit/panel-host.test.ts#L58-L153",
-          "version": "repo-lines-v1:sha256:9b2bc06ff2827b6f27b79be696fd8399da1cbd7ea737bf92af456ce4efd024b4:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2ZWM3ZmIyZTQ2MjkxYTFlMDFmN2U2MjM4NmM3ZDY4YzVkMTIyMGMwNGEyMmYyNTYzYzQzNzIxZmM5ZDkzMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjOWFiYzY1NDg3MjZlM2Q5NjkyNzhkMTI4ZGJjYzA3OWZiMmM0ZjQ0NTlkZDhiMWU4Yjg5MDZlZTAxNDM4ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmOGUxN2YxOWQ1M2VlM2Q4OTZkNzI0N2M3NjcwNmNlZTg4YmQ5OWVkM2M5NGNjMTgyMzZhNDJhODI3OTc4MzcifQ"
+          "resource": "repo://tests/unit/panel-host.test.ts#L62-L224",
+          "version": "repo-lines-v1:sha256:50a6d6dc5556a754c09f1881b7c43c1fedfc4efc43ba2a04e139027e74b54e99:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NmVjN2ZiMmU0NjI5MWExZTAxZjdlNjIzODZjN2Q2OGM1ZDEyMjBjMDRhMjJmMjU2M2M0MzcyMWZjOWQ5MzI4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlYzlhYmM2NTQ4NzI2ZTNkOTY5Mjc4ZDEyOGRiY2MwNzlmYjJjNGY0NDU5ZGQ4YjFlOGI4OTA2ZWUwMTQzODg5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzZjhlMTdmMTlkNTNlZTNkODk2ZDcyNDdjNzY3MDZjZWU4OGJkOTllZDNjOTRjYzE4MjM2YTQyYTgyNzk3ODM3In0"
         }
       ]
     },
@@ -67,11 +67,11 @@
       "statement": "Redirect targets are appended to the other origin with leading slashes and backslashes removed, so a path starting with // or \\ never leads to another host.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/panel-host.ts#L106-L108",
-          "version": "repo-lines-v1:sha256:c403cd707dfd04c6101552aec5639a39f4e47e559964cf0273bcccd765d7b03d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg2ZjdiNDYxM2NkOTgxNWIzMGM3YmQ1MzI0ODc1NDFjZWJmY2RkZjRiODZjODAzMzg2MDQ2YzAwODQzY2RhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjRjNzVlYzcxMzkzMzhmMTM2MTcwNTE1OTQ2YTk0ZThmOGIzOTJiMDIxNzc4MTMwODNiZmNkZjczZjk0MWU5NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDU0M2FkY2MyMmUyMTlmZDVmZDUwMzk3MTY0ZjI0MzA4ZDI2ODE3YjhlNjVjZDdiYWVhNDViNjdkZGIzYjg0YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzA0ZjA2YzhjMTA1ODQ4ZmUwYjg4N2QzNzY1YzRiZmYyYTA5YzRkMDljMmJkNGI2NWRhMDNiZTE0NjY2ZTY1MiJ9"
+          "resource": "repo://src/lib/site/panel-host.ts#L108-L110",
+          "version": "repo-lines-v1:sha256:c403cd707dfd04c6101552aec5639a39f4e47e559964cf0273bcccd765d7b03d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg2ZjdiNDYxM2NkOTgxNWIzMGM3YmQ1MzI0ODc1NDFjZWJmY2RkZjRiODZjODAzMzg2MDQ2YzAwODQzY2RhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjRjNzVlYzcxMzkzMzhmMTM2MTcwNTE1OTQ2YTk0ZThmOGIzOTJiMDIxNzc4MTMwODNiZmNkZjczZjk0MWU5NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDU0M2FkY2MyMmUyMTlmZDVmZDUwMzk3MTY0ZjI0MzA4ZDI2ODE3YjhlNjVjZDdiYWVhNDViNjdkZGIzYjg0YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGM5NzI1NmE4MGM5ZGVjYTc2ZTk5ZjcxZjQ0N2U1MzkxZmVlNWE3MTJkMWYxNGUzM2FhNjZiODZkMGVmMzJhYiJ9"
         },
         {
-          "resource": "repo://tests/unit/panel-host.test.ts#L171-L227",
+          "resource": "repo://tests/unit/panel-host.test.ts#L242-L298",
           "version": "repo-lines-v1:sha256:7eea44de04d958c25d794b5cc1997154a5ed4a8328b9aaee095c0b7a05521463:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMTQ1N2FmYzQxMDIzYzVjYzk4NjBjMTEwYzUxYTMxNzQxMDYyYzlmOWQ3NzVlM2ZkNDVjZTRhNmUwNzZmZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0YWIxZTRiOGEyNzg1MWUxNzAzYjE5ZTMxZjA5NWQ2ZWU4ZTZjODA3OWViYTYzNzkwMDg2NmQ5MzUzOTVmOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzMmUwZDFjOTE3ZmRiNmE5ZDFhNGE1NTBiYzkzOTI3OWViN2NlNWJkYjlkMjI1YjFhNGZlOGFiMmY2MjUzZjYifQ"
         }
       ]
@@ -91,16 +91,16 @@
       "statement": "The proxy runs the host answers right after the blocked-crawler 403, adds noindex to every panel-host response, strips payload-token from site-host requests before the app and expires it in the response.",
       "evidence": [
         {
-          "resource": "repo://src/proxy.ts#L54-L79",
+          "resource": "repo://src/proxy.ts#L62-L87",
           "version": "repo-lines-v1:sha256:2106d65098aa7f45b76a28140337a72068b42d77b89175a2646348b17a0d1826:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MzY4ZDYxZDJmYTVjOTViODAxYjdhMGZjZWEyYzFlNjg1MWEyMDZjMmY2OWVlZGE5N2FlOTEzY2QxMGNiZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjYTE0NzUyYzg4N2YxNjVlZjZlMGI3ZDg2ODkxZWQwZDk2MGM2Mjk2Mjk0NGFmOGNkYjc3MDY0ZTY1MDFhMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViN2M3MDFjMjAxZGM1Y2ZkMGQ1NTg4NTdhNjI5OGU1N2E4YjdjYTU5YjIwOTY4MGUwNDk2MDI1NDRmM2M5MzUifQ"
         },
         {
-          "resource": "repo://src/proxy.ts#L81-L123",
+          "resource": "repo://src/proxy.ts#L89-L131",
           "version": "repo-lines-v1:sha256:18bea0bdff10b2f1ee8cd7f04bee0fe5349c713d8b53ce9d451edde41161680f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxN2ZjNDFkZmY5Yjc4MmViZDgxNGNlM2RkNzhiZDM0MjFlNGZmNDkxOWQyYzJlNTY5ZThhZDM0NjQxOGU3MTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzZmE5ZWQ5MDI0ZGMyNWIzNTdmZWRiMDk1ZWQzZGViYjI5MTcwNDMwNDk3YmJiYjI2NjI2MTdlMWVlYzcwYTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3MDQ2MGZjNGQxM2I3NTA5Yzk0MzUxYjNhNDY1MGM5MzkxYWNiMTM0YmIxODg1MGI2Mjk4NGE1NmQ3ZjMyZGEifQ"
         },
         {
-          "resource": "repo://tests/unit/panel-host-proxy.test.ts#L27-L208",
-          "version": "repo-lines-v1:sha256:627faf80fb272a2638f1cc808ff27825cb3eb102c1e44950a7746b8df10a8957:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2M2U5NjRmMzI3ZWY1M2MzNWRmMDdhNTJiZGMwMDA3MmJmOTY5NTBhOTU3ZWRlZDUwMDg4ZWQ5YWQyZGNiMWRjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNDg4YTIwMjczYzA1NDc5OTBjMTM3ZGJlZGRhYWVlYzNmNDFhNjFkOThiMjA4MzYxMzhhNDExMzE0NzE0YmRmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkZjgzNDEyMzZiMjFiZmQwMmU4OTQ2MjYyODhmMjkxMmRkMmY4ZjU4YjUxNzA3MmQxYzM2OGJhMTA4YmQ0MDA4In0"
+          "resource": "repo://tests/unit/panel-host-proxy.test.ts#L27-L237",
+          "version": "repo-lines-v1:sha256:aed5d5cd090150e692dbb2e258b20306a62a98a7c4a508b27b1bf9cd9dec6c9f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2M2U5NjRmMzI3ZWY1M2MzNWRmMDdhNTJiZGMwMDA3MmJmOTY5NTBhOTU3ZWRlZDUwMDg4ZWQ5YWQyZGNiMWRjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNDg4YTIwMjczYzA1NDc5OTBjMTM3ZGJlZGRhYWVlYzNmNDFhNjFkOThiMjA4MzYxMzhhNDExMzE0NzE0YmRmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkZjgzNDEyMzZiMjFiZmQwMmU4OTQ2MjYyODhmMjkxMmRkMmY4ZjU4YjUxNzA3MmQxYzM2OGJhMTA4YmQ0MDA4In0"
         }
       ]
     },
@@ -113,15 +113,15 @@
           "version": "repo-lines-v1:sha256:f7056879a5e2ab48ce873925402d7976e58d597ee3ba90cf8da6b5b5089112ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjcwNTY4NzlhNWUyYWI0OGNlODczOTI1NDAyZDc5NzZlNThkNTk3ZWUzYmE5MGNmOGRhNmI1YjUwODkxMTJlZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjcwNTY4NzlhNWUyYWI0OGNlODczOTI1NDAyZDc5NzZlNThkNTk3ZWUzYmE5MGNmOGRhNmI1YjUwODkxMTJlZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWZiNWVmY2RhMDMwMDFjNTc5ZWEyN2M0OGZiZDNmYzQ1YzMyMDcyNjRkZGZiY2E0NWNlNDQ2ZTE3ZTQ5MWUxYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGRlYzhhNzVmMTY3ZjJlZjY1NmZlZjcyMzk3ZTk2OTc4Y2NhNTY2MDIwMDkwNjY0NGRlYTIwNThiMDViNjE4ZCJ9"
         },
         {
-          "resource": "repo://src/lib/site/panel-host.ts#L37-L63",
+          "resource": "repo://src/lib/site/panel-host.ts#L39-L65",
           "version": "repo-lines-v1:sha256:3cd9da036555ad08a0e54bc33462c494ecc3a543b8c37abe83415ccbfa5d83d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjNTVjN2ZmMDc4YmUwODUyMzNmNjAwNzE2YTM1MzU0OWI3ZjEzOTRiYWU2MTkzMDc5NzNlOGUxNzE3MGQ0MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmMTU2MzhiYjA1MDg3YTM3NGY2Yjg1Y2JlZWMyZjYwNzk0M2M1MTU1MzkwZGJjM2I0ZWM5OGIyODQzNzA5ZDgifQ"
         },
         {
-          "resource": "repo://src/payload.config.ts#L174-L174",
+          "resource": "repo://src/payload.config.ts#L182-L182",
           "version": "repo-lines-v1:sha256:189174e47ae6c2b8d6e56d667d2872c261c421254d88737227ce1d33d7208a7b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg5MTc0ZTQ3YWU2YzJiOGQ2ZTU2ZDY2N2QyODcyYzI2MWM0MjEyNTRkODg3MzcyMjdjZTFkMzNkNzIwOGE3YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg5MTc0ZTQ3YWU2YzJiOGQ2ZTU2ZDY2N2QyODcyYzI2MWM0MjEyNTRkODg3MzcyMjdjZTFkMzNkNzIwOGE3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzg4YzBlZmQzY2RkNDVlNTBmMTYyYzYwYjM5N2Q1YWM2MDRkNzk1OGU3MTNhZTQwNTFkMzNlYTkyYzExMjY0ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzE1YWRlNjc2NDRiMTllZmQ2MzMxNmQ1ZDc3MmRlM2UxMTRhMWQ3ZDA0ZDI2M2VjMTA2MmI0ZDZjYjVkNmM0OSJ9"
         },
         {
-          "resource": "repo://src/payload.config.ts#L52-L55",
+          "resource": "repo://src/payload.config.ts#L53-L56",
           "version": "repo-lines-v1:sha256:4c8f48c9ee4812b89a838b24471ff40d743f10576844bea69549ffc98a83913b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzZlMTYwNWExYzFjNTNiZGU0OTgzZDhkMDgwYTU0YmI4OWQxMTZlNTM1NWM1MWNmMzgzMTk2MmE4MzYxYzI1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVmMjJkMzk0OTA0M2JkMGM3MTRhNWE0YTMzZDIyOTNiZDQ2ZjdjNTRmOWE4YTJlNzAwMTlkZDhiNzM5Mzg0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjdiYmZkMGEzNjIxMjFkNzBlYWUxNGNhNzgyMjJjNDc4MDU5ZGM0YjI4MTdlMzExZjE1MTk1ZmIyZjI1ODY0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTkzMDcyNWM5ODlhNDVkYzFlZDcwOGRlNGJhZDFjZWM5YTMzMTYzZDdmZjk1ZTEzMDEyNjhkM2NjZDBhN2Y1NSJ9"
         },
         {
@@ -139,7 +139,7 @@
           "version": "repo-lines-v1:sha256:e3972fb8387011335c09aef7299868c24e2d764a6f4ed286b735f6beb09af28f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3YjM5ZjY4MWNkZTljOWY5OTJlZjU4NWYyZWQ3ODUzMWU5ZDM2NjUxYWE3M2RjM2VjYzNhNjU1MzcyMzhlMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2OWMzMGIxMzEyYTkwODFhZmI3MGY0ZTNiZWY1MDJmMmNmNmYzYmFhMTU0MjI1MzM3YjczMmFlYjdiNmRmMWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxNmJiZTZhYzkzZWFkNzMwZTI5MTllNGNkYzEyYTE2MDViMzU0ZmI2M2IwNWIwYzE4MTkxZjA0ZDQ0MjMxMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyMTRhMzYwMTg3ZjQ0Zjg5YThhZGI5Yzc1OWQxNjRmNzY1OTljMmJlYmIyNWViMDc3ZDlmOTA2ZjgyNDkwZTcifQ"
         },
         {
-          "resource": "repo://src/lib/site/panel-host.ts#L65-L71",
+          "resource": "repo://src/lib/site/panel-host.ts#L67-L73",
           "version": "repo-lines-v1:sha256:2cd55e1b009e0834b3725479886902cddd699b15f88fa614f3537bdb60362741:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGM3Yzk2ODU4YmVmZjQ3ZTU4NWZmOTRmOTljNjNiNDMwMDc4ODkxODg2ZDRhZDU0MTZmYTgxNDNmMDJhM2FkNyJ9"
         }
       ]
@@ -149,14 +149,28 @@
       "statement": "Without PANEL_URL, or with PANEL_URL equal to the site origin, the panel and its account API stay on the site host with their cookie.",
       "evidence": [
         {
-          "resource": "repo://tests/unit/panel-host-proxy.test.ts#L210-L240",
-          "version": "repo-lines-v1:sha256:4e8fd7a7bdce6ee132e7e8470c9cc0e77b9091e9e92fac1c5a0187e115e56325:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZjJmYmM5ODNiMDVkZWNjNDQ3N2RhNDUwNmYzZmVmOWVhYjIwMGNjNTYwYzY0NzIwNmMwM2FlNGI0ZTQ2NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/unit/panel-host-proxy.test.ts#L239-L274",
+          "version": "repo-lines-v1:sha256:3df3e62ad079ac90e568ad819ebe67beace5609ec3f71818cb9b9d526ed65132:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZjJmYmM5ODNiMDVkZWNjNDQ3N2RhNDUwNmYzZmVmOWVhYjIwMGNjNTYwYzY0NzIwNmMwM2FlNGI0ZTQ2NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_27ddf7edf9884bbaa8e544466b7cb374",
+      "statement": "siteServesApi keeps on the site host only the site's own API route folders, the health, ready, guide search index and poster progress endpoints and media file URLs, and a unit test fails when a folder under src/app/(frontend)/api is missing from the list.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/site/panel-host.ts#L112-L156",
+          "version": "repo-lines-v1:sha256:80559cfeadc341ea635c6ca0b390140feb4b5eb9a8b910581a9cae7eb77cbaab:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhMTM3NDNjMmY0OTY2ZTZlMzZmMmFmMDMwMjJiZmYwY2Y0YTNiYjkyNGFjZmEyOTRhZmQxM2FmMTJjMjIzYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwNGYwNmM4YzEwNTg0OGZlMGI4ODdkMzc2NWM0YmZmMmEwOWM0ZDA5YzJiZDRiNjVkYTAzYmUxNDY2NmU2NTIifQ"
+        },
+        {
+          "resource": "repo://tests/unit/panel-host.test.ts#L200-L224",
+          "version": "repo-lines-v1:sha256:02d2d1f7345bd026c685778df38563635a9b5f9fb4244aa127681f3917e61d52:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkOTgxYWJhYmQ3NjNkZDkwZDRmYjg2MzQ5ZmNmNDYyZjFiMzk4MTU3ZDQ1YmM4YTZjYWZmYjg4MmQwZDhiNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5MTFlZjNkY2VmNThlNDUzOWQxYWI4OWExN2Q2MWUyMjM0ZDIyYWJmMzFjNmJkMTc4ZThlY2M5OGM5ZGJlYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmOGUxN2YxOWQ1M2VlM2Q4OTZkNzI0N2M3NjcwNmNlZTg4YmQ5OWVkM2M5NGNjMTgyMzZhNDJhODI3OTc4MzcifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-15T11:00:29.735Z"
+    "at": "2026-12-23T11:00:26.233Z"
   }
 }

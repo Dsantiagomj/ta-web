@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cbe09d9d443a948220c8cd75631d590684e5787487a855796dde508496df3ce5",
+  "pageVersion": "sha256:eb6da871a2b174224b3a1573ed81c67aff2cd5a659ffb01b8dbd552089542422",
   "claims": [
     {
       "id": "claim_57d2a6129fa244028453d3baeef7c700",
@@ -17,7 +17,7 @@
       "statement": "A comment is signed with the author's default character name and class head, or the account name without a character.",
       "evidence": [
         {
-          "resource": "repo://src/lib/comments/store.ts#L43-L65",
+          "resource": "repo://src/lib/comments/store.ts#L44-L66",
           "version": "repo-lines-v1:sha256:3fe492314f979b0544fd8d780cf43b696fbffa5463822f0ad121d8a17aeb5780:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkNTk3YWFhMGIxYzZiYjU0NGJhZmRjY2Q1MDA4NmNmZDgxNWQzODAwNDgxMjhhODUxZDkzMGQ3OTZjYmE5MjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4YmEyNzZjNWQzYTJlNTI5ZTczMGM3NTdmNmE1ZTUwY2JhZTM5OTUzOTJmMTZhMDQ3NTI5ZTg3MTAzMmMzZDEifQ"
         }
       ]
@@ -27,28 +27,32 @@
       "statement": "Comment bodies are 1 to 1,000 code points of plain text with controls and text-direction characters removed; authors edit for 15 minutes, and limits are 5 comments per hour, 30 edits or deletions per minute and 20 reports per hour; 3 reports from accounts at least 3 days old auto-hide a comment.",
       "evidence": [
         {
-          "resource": "repo://src/lib/comments/rules.ts#L1-L75",
-          "version": "repo-lines-v1:sha256:a2d45d22d1668e873538f739b622a58d95fae4879bc00260c1cf68feefeccd06:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0ZGE4MmI1NmY5YWQ3MGZlMjI2NWRhNjdjMmJjNzQ5Mjg4MjcwMWVmMzEwOGJjNGFiZDc3MDlmMWY4NWQ2ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhMzM5YjEyOGU0NDAwZmU1NDc1OGE3OTY2M2I0NDA4NDczY2Y2ODIxYWJmZjc1M2QyZTNmZTc1YzBlNjNhYmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/comments/rules.ts#L1-L76",
+          "version": "repo-lines-v1:sha256:0025fbc38aec09bca22a8aa864280a7d2ee0542d65041fb396abe5c33247753c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0ZGE4MmI1NmY5YWQ3MGZlMjI2NWRhNjdjMmJjNzQ5Mjg4MjcwMWVmMzEwOGJjNGFiZDc3MDlmMWY4NWQ2ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhMzM5YjEyOGU0NDAwZmU1NDc1OGE3OTY2M2I0NDA4NDczY2Y2ODIxYWJmZjc1M2QyZTNmZTc1YzBlNjNhYmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_491e7964e29646c7b10feadaf896a14c",
-      "statement": "Comment writes check accounts on (404), same-site Origin (403), session (401), JSON type and an 8 KiB body (415, 413) and the body (400) before database work, and every response is private, no-store.",
+      "statement": "Comment writes check accounts on (404), same-site Origin (403), session (401), JSON type and an 8 KiB body (415, 413) and the body (400) before database work, and every response except the public thread is private, no-store.",
       "evidence": [
         {
-          "resource": "repo://src/lib/comments/http.ts#L1-L123",
-          "version": "repo-lines-v1:sha256:5cd289cb364040bcc61b499675a06f1a2d576a6bf6b857123885122e2742cbd5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzZTg1M2U1M2ZkZDRlNmIwMTg0OTI2YzEwNGJlNTE2ZjY1ZmRmNTE0NDZhNTM0NjNkMGY3NmNiOGEzMDkwMTY4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwNDhhNTUxMTBhZjFlZjVlYjZlMTU0N2M4MjJmOThhNzMyMjU5MzRhNGU4NjljNWM2NjcyYzBjNjFiMDVkODNhIn0"
+          "resource": "repo://src/lib/comments/http.ts#L1-L131",
+          "version": "repo-lines-v1:sha256:d50931e87bd03298e3be7392725061fcbec23bae72dd3e9e84ef44172ea396d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzZTg1M2U1M2ZkZDRlNmIwMTg0OTI2YzEwNGJlNTE2ZjY1ZmRmNTE0NDZhNTM0NjNkMGY3NmNiOGEzMDkwMTY4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwNDhhNTUxMTBhZjFlZjVlYjZlMTU0N2M4MjJmOThhNzMyMjU5MzRhNGU4NjljNWM2NjcyYzBjNjFiMDVkODNhIn0"
         }
       ]
     },
     {
       "id": "claim_1796fdb4163e4efea224037b937deabf",
-      "statement": "GET /api/comentarios is public when accounts are open but answers 404 without a session in the closed beta, and tells a signed-in viewer whether they can write (not when blocked).",
+      "statement": "GET /api/comentarios is a public thread the same for everyone: it never reads the session, answers 404 unless accounts are fully open, and is cached by the CDN with public, max-age=0, s-maxage=60 and no stale-while-revalidate.",
       "evidence": [
         {
-          "resource": "repo://src/lib/comments/http.ts#L133-L162",
-          "version": "repo-lines-v1:sha256:d1978237d93355afad73559d208affa3809011fe98384ccae8e989094a4cbf1e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyYjVjMjZlYTVlMWRlZTI2MjAxYTU3MTBkZjc0OWQ4NDJjNDcwMzk2ZDkwOTlkZGE5YTVhM2I4NmJjZDY4ZjIifQ"
+          "resource": "repo://src/lib/comments/http.ts#L140-L157",
+          "version": "repo-lines-v1:sha256:74488aa21cff7607f328b7a6bf668445dee92b7239e6cfc8bfc961310546edd3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljYjM3NDVhYzI4OGYxMGQ0M2MxNDNlZTFhY2NkMjNhMWM4OWFmNTI3MzEzMWEyZGMwYjhhZWVkM2Y4YjQ2YWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        },
+        {
+          "resource": "repo://src/lib/comments/http.ts#L48-L56",
+          "version": "repo-lines-v1:sha256:c0fda06b734c057f66c8bfb523a9441936d66c4e40de394313ef673a321a168f:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTFkYmZkYjg0Yzk1YjYxZDAzYzdjMWIyOTE2MDdlNTZkNzkzMjg2Nzg4OTUxZTY0ZGYwOGFhMTA4OTE0Y2MzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWYwNGEwZDQwYmYyMDIxNzkzZTQ5ZDcyNTlhOWEyMDcwY2JjY2ZhNmExNGEzYzk4YjYyYzUyZGJkNjRhYWI5ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmVhM2M3OTc3OWQzYzc4MDE3ZTc0MjhkNWE4MTliNWZhZDFiZmM3ZTk3MDlhY2I3MjRiYmRmM2Q4YTI3OWYyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTAwYzlmM2ViZDdiMTc4ZDhhYjc2NDRjYjQ0ZTJlNjhkM2EwNDk1MTFjMjJlMWM5M2FkZmQ3Y2Q3NDg4ZmFmNSJ9"
         }
       ]
     },
@@ -57,8 +61,8 @@
       "statement": "POST /api/comentarios refuses blocked members, takes the hourly limit before checking with Payload that the guide is published, and publishes immediately; PATCH edits only within the window (409 edit_window_closed) and DELETE removes only the author's own comment.",
       "evidence": [
         {
-          "resource": "repo://src/lib/comments/http.ts#L164-L246",
-          "version": "repo-lines-v1:sha256:b2b9cc969ee4bbd6a6ca47801725d5887b54cd77fd0661bcffc5f9e79412526c:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5NmJmNDljZmUyN2M4MTZiYTc0MzAwNmQyOWMwMGY3NzUyM2Q3NjA4MjQ0MjkxZGM1NTY2YWUyYzBhZDNmZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxY2Y2MzIwNjZmYjEyYzYwYjUxYTU2Njc2MGE4M2QwOTFkOGRiN2I1NTcwZDQ2OWNkNjEwNTZjOGMzOTQ1MTMifQ"
+          "resource": "repo://src/lib/comments/http.ts#L189-L271",
+          "version": "repo-lines-v1:sha256:2841e3b59fd61d718a876019474e48ef0225b6451573773dbd57424edde3c17a:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkZDgyYmFmYmRiMTkyODQ5NDkxNGJkNTNmYjg0MTc3MWIxMjlmMTRlMzc4MDFkZjI1NDczMjdhYzMzZmFkYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
         }
       ]
     },
@@ -67,30 +71,30 @@
       "statement": "Reporting someone else's published comment counts once per member, locks the comment row in a transaction, and hides the comment with hidden_by reports when 3 active reports come from accounts at least 3 days old at report time; younger accounts' reports are kept but not counted, and reporting one's own answers 403 own_comment.",
       "evidence": [
         {
-          "resource": "repo://src/lib/comments/http.ts#L248-L276",
-          "version": "repo-lines-v1:sha256:3851be6e8581e2073f9805483ff7f871a7b7649e2a3d203c89af22235f97e9f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/comments/http.ts#L273-L301",
+          "version": "repo-lines-v1:sha256:ca8f0db1d903c9cfe2ae46215fa51f80220aef3fe2d79c2de875401daf83f87f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkYTQ5YzE1MjgyNjljNTgwY2EyMzRhODA3NTI5NmI3NmVhYTNmMjYyNTQxNzAwNzIwZDI0NTIxMTY0OGI3OGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         },
         {
-          "resource": "repo://src/lib/comments/store.ts#L220-L262",
+          "resource": "repo://src/lib/comments/store.ts#L221-L263",
           "version": "repo-lines-v1:sha256:4c8563c6918196e98b5026e9c02698a52a0dc9ad5f7e91b88a96e115d2e6b75e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExMzE3YjA3NmU4MDYzYmEzOGZlMTE5MzdjMDUyZTNhNTIyMDJkODc3MGFiZDNkMjE0YWRmMTY5ZTZjMGQwNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzMmQ5MmE0MTBmYWEwZjIwZmE3OWZkMzA1MDYzYmRiZTk5MWJmZjY5OGY4ZmJiMjc1ZjRmMDE2N2VhY2U5OWQifQ"
         }
       ]
     },
     {
       "id": "claim_0ca62c183d6f4c4499e2be181704a3f0",
-      "statement": "CommentsSection renders only a title and an empty mount on the ISR guide page, nothing with accounts off and hidden in the beta; PageEnhancements imports the island when the section is within 800px and in beta reveals the section only after /api/me reports a session.",
+      "statement": "CommentsSection renders only a title and an empty mount on the ISR guide page, nothing with accounts off and hidden in the beta; PageEnhancements imports the island when the section is within 800px and in beta reveals the section only after the shared getMe lookup reports a session.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L42-L83",
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L43-L84",
           "version": "repo-lines-v1:sha256:31c707a1208307e8bf2071d7e27a3b2f77df660f98dbe31bd38160bddcbf60be:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkY2IwNGE5ZjJlYjJkYjAwNGNmYWIxODg4YTVkMDg0YmViYzJiZWUzMWRiODcxZDY1YmE2MmY3YTI2OTU0MGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ODllYTg2MGZhYjg1YWYzODNmNDE4MzQzMjQ0ZjE3ODMwZTI2ZjBmOTY1NzVlNzEwYjdjMTliNjgzN2QwNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkZjU3NDdlNTNkYmNiMTcwZTA4MDdlZTk4ZjExZThiZjU1OGNmZWE1M2IxMmUxOGM4MzBjZDZkMDI5OWNiY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwN2E5MTkxMjEzOGZhYWIxODBkMGJiMzMxM2E2ZGNhZmFiMjEzY2MxMDBlYjgzYjgwMmI4NjNjMjE0MjJkYzIifQ"
         },
         {
           "resource": "repo://src/components/game/comments/CommentsSection.tsx#L7-L33",
-          "version": "repo-lines-v1:sha256:3173057fbe839e15213f07efddfc78ecc8eee010b07a27200b5429f76f65bb65:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzZTNlZDgxMmM0Y2QyNmJmN2U3YmNjODc5Mjc4MWRiMDgzOGNlYzk5ZDJhYjgwZDNjODliMTY1MjkzM2NjYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:22065a9d8fadda773a1b76c0f6d32a23583b7c9830d6aa303b63d1cd8e42d45c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzZTNlZDgxMmM0Y2QyNmJmN2U3YmNjODc5Mjc4MWRiMDgzOGNlYzk5ZDJhYjgwZDNjODliMTY1MjkzM2NjYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/components/game/comments/beta-reveal.ts#L1-L21",
-          "version": "repo-lines-v1:sha256:ab58fbec4619dfc0cecdf97b4967ae3abf10bf8fde2f42a9fbdcfdacd713514b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/game/comments/beta-reveal.ts#L1-L16",
+          "version": "repo-lines-v1:sha256:079a70a33036573c565dbc57c2372e39ddac5b6555489360e710cbb7b6213ee7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNDI2NmVkOTBkNTg0NmVlYWUwYzA0ZGY1OGZiMmYxZTFjMjkzZWU3NTZjMjE2NjY5MDNlNmY5Yzg2N2YwM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -111,7 +115,7 @@
           "version": "repo-lines-v1:sha256:c2d7cc3fd18bd3957cdb3d025952c31559a7809d374514908ee7c546d1e5260c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdmY2MzMTc1NWE3NDRlYjA2ZGU5ZTRkYzYyOTc1ZjgyNWViNWMyNjY2ZjBlN2QwYTZkNGI0M2RlNTk4MTNkZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTM0MTYxMjUyNjUxOTA3YWU5ZTJkYjQ4NjYyYzYzMDQyYjg2YTJlNjdiYThkN2QwNDE4MzMzZDZlY2Y0Yzc4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDAzNzUzMmUzYzgxYWRmYjAyYmM3MzBmYTExM2NiMTMxMDVkZWM0MzBmZmRkN2M4MmE2YjM0NGJkMzE0YTVlNCJ9"
         },
         {
-          "resource": "repo://src/payload.config.ts#L99-L105",
+          "resource": "repo://src/payload.config.ts#L100-L106",
           "version": "repo-lines-v1:sha256:ec8d3b42878375d77375b2067001258a76d1d1e413bb0088183c579e3498bb26:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzcwZDc2ODc1ZThmZGUyODU0M2JkZDA5NTU5ZTVmZmZkZmY3MWU3Y2I1NTg0YzQ0MGY3NjZhZWU1YzcxYzQ3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWU2NzNhYmQ0NTdhOTdlZWExN2E2MDA2MmViMGZhZWE2YmRmMDk0ODY4Y2M2YjhmOGMwZWJkYTJmNjFlZDQyZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzMwOWM4ZDBjZmU3ZGNmMzBmYjU0MjFhMGYxZjg4NGEwYzY0MjNkOTY3MTM2ZWNlYTQyYmE4MTkzODM5YjE2NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzc1NzcxMmM1YjMxZDkwOTFjY2NhMDNhZTA5N2I3NGMzYWJkNTVhNWJmYmQxZWI2ZDE4ZGI0MzEzMmMxZmQ3YyJ9"
         }
       ]
@@ -132,11 +136,11 @@
     },
     {
       "id": "claim_23799b20095848a4b1ef0310205f2e6d",
-      "statement": "Panel moderation can hide, show again, keep (clearing reports) or delete a comment; blocking hides the member's published comments with hidden_by block and unblocking restores only those, and block, unblock and show-again take a per-member lock so a blocked member's comment is never shown again.",
+      "statement": "Panel moderation can hide, show again, keep (clearing reports) or delete a comment; blocking hides the member's published comments with hidden_by block and unblocking restores only those, and block, unblock and show-again take a per-member lock so a blocked member's comment is never shown again; unblock first holds the member row and does nothing for a deleted member.",
       "evidence": [
         {
-          "resource": "repo://src/lib/comments/store.ts#L364-L469",
-          "version": "repo-lines-v1:sha256:e0116ea810382fd4f49d645511b759cb78e2d4102fc1c1b474a10671061f6553:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNWUxYTcxYzJiY2VhMTI2YTEyYjBkNGZlNTNlMDg3NWMxMTYyYTBlYjIyYjgxMTE4YWJkZDY0NDRhYzkxMWM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNmY5MzgyMTU1MDA4NTY2YzU5YTg2YTJlOGM2OTc5MGI0ZWM0Mzk3YWZkY2UyMDhhZDE1NTk4NDU5MjcyZTA4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3ZTFjM2VmODEyNTMyNjVkN2M3NjBlZGI1NjhiNjZkNjJiZDAxNWMxNTJlN2NmNzE0ZjI2ZjY1NjVhMzNhNThkIn0"
+          "resource": "repo://src/lib/comments/store.ts#L365-L472",
+          "version": "repo-lines-v1:sha256:7508d69167f72d09744011ae29127fa5137d753461f0d5dcfd031020a5fb8a32:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNWUxYTcxYzJiY2VhMTI2YTEyYjBkNGZlNTNlMDg3NWMxMTYyYTBlYjIyYjgxMTE4YWJkZDY0NDRhYzkxMWM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNmY5MzgyMTU1MDA4NTY2YzU5YTg2YTJlOGM2OTc5MGI0ZWM0Mzk3YWZkY2UyMDhhZDE1NTk4NDU5MjcyZTA4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3ZTFjM2VmODEyNTMyNjVkN2M3NjBlZGI1NjhiNjZkNjJiZDAxNWMxNTJlN2NmNzE0ZjI2ZjY1NjVhMzNhNThkIn0"
         }
       ]
     },
@@ -145,18 +149,60 @@
       "statement": "guidePublishedInPayload, which checks that a quest guide exists and is published, is exported from the comments HTTP module and reused by the step-notes API.",
       "evidence": [
         {
-          "resource": "repo://src/lib/comments/http.ts#L93-L109",
+          "resource": "repo://src/lib/comments/http.ts#L101-L117",
           "version": "repo-lines-v1:sha256:4869e04f9c191d4003be142aa34893289d38bd88ea03f0431415c73c8ddba16d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzN2UyOGQ5YWIxNzY5ODZiMWQ2ZDAxYjE4ZTQzMTViYmRhYjYxODkwNjEzNjEwMGY1NWMzMGEzYmY4ODMwZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkODA0MmQ5Y2RmOTcxY2JmYjk1YjgxZGJjZDA5MmIwODc4MTZjNTU0YWY0ZjViNmMwODNkMTk5NzY3ZDY2YjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3ZjE0NDUwNGE0NzdlMzEyMjE1YjA1NzMyZDdkNzVkMGJhYTZjMmY0YzkxOWZhOWQ4ZDgyMTUyZmQzMWZlNzkifQ"
         },
         {
           "resource": "repo://src/lib/members/notes-http.ts",
-          "version": "repo-file-v1:sha256:08f91b52da630085cf9b182be08ec67e9ccde146427c856df3fefff8a726262b"
+          "version": "repo-file-v1:sha256:9cbaedc4cb51b522801976533f42dab4b4cb5eae2ba11cade0d93263fc6578e4"
+        }
+      ]
+    },
+    {
+      "id": "claim_d5b61a3e5c0c4d619a57c3ad6eaf08d2",
+      "statement": "GET /api/comentarios/miembro returns the thread as a signed-in member sees it (own, editable and reported comments, author signature and canWrite) with private, no-store, answering 404 with accounts off, 400 invalid_guide and 401 without a session.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/api/comentarios/miembro/route.ts",
+          "version": "repo-file-v1:sha256:9d9202e69986ec92fe65ef1cc705f7e05fd75c53a042ac4955ced4328f53bc0b"
+        },
+        {
+          "resource": "repo://src/lib/comments/http.ts#L159-L187",
+          "version": "repo-lines-v1:sha256:332871127a604a4a298de70e681d04419ccee683ac451ba2a5495e6b21d53c3e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5NGNhZWU0OGRiOThjZmM3NzM4NTE3MzgzYTAwMWM0ZTFjM2JjYjdhNDgwNjgxMGE4MmMzZjllYTk4OWEyNTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3OTA3NmI3MzNlNTY2ZjQ1NTgwNDdmMGFiMjUxMThlODQ4MDFlMDA0MjZmODRlODE4NjdkNzU1OGQ0MDUyMWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fbd6694d842345b89933bdf590035dae",
+      "statement": "The comments island reads the member thread for a member and the public thread otherwise; when it cannot tell within 3 seconds it tries the member thread and falls back to the public one, and a 401 from the member thread also falls back and marks the viewer as not a member.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/comments/CommentsIsland.tsx#L500-L520",
+          "version": "repo-lines-v1:sha256:3aa81e5506091819177dfb43c6a06a77f6130c03b22d34e04f6a8978f544fd0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkZTk0MTIxNDM5ZjZmYTA1NGZhYmIyMWI1Yzk2M2UwM2E0YjAwNDg2NjAwMGU0MzUxMzFjNjQwNTgxNTIzY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhYjdhZWI3NWQ3MzY2YjA0YWIyYTM1NWU3ZWRjM2QzMGMwY2M0MjkxYWFmNWUxZTg1NDQ0NjZlZmRkMzM4M2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhNjRkZjFjMTBmMDE0OGUxNWUxMDY5YzlmOWJlZTgzYjE2Y2EwZGY1YTBiYWYxMTc1ZTk0YzJhMmQxZmJhNGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjNGExOTkxM2IyNTQyYjU1MDA4M2ZiMTcwMTc3NDcyMzg5MDZlNGE0MGU2MDMwMTc5NTA4Mjg1N2RkMmM3NDAifQ"
+        },
+        {
+          "resource": "repo://src/components/game/comments/thread.ts#L1-L59",
+          "version": "repo-lines-v1:sha256:e95e3cbb78ebe33ae719320cd70287a8ef40d1f4ab9bf824b779f2ad456ace11:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhNDgzNmM4M2U4NjFiZDU0OWE3NDA4N2UzZGI3YmFhNWNlMzhhMzkxMzcyNTMzMTY1NGZlNTVmYzdkYWNiYzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/comments-thread.test.ts",
+          "version": "repo-file-v1:sha256:e0289e3d0ebc83f7419449e587cac880af2e3036ecee611b83b4d43e66c0d8ea"
+        }
+      ]
+    },
+    {
+      "id": "claim_0abe369ace8449a7ab5b99486f030850",
+      "statement": "Comment writes from the island (publish, edit, delete, report) are sent with fetch keepalive so they survive the tab closing right after the click.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/game/comments/call.ts#L1-L25",
+          "version": "repo-lines-v1:sha256:e2ebb2c0190bc1d1bdebcb736f83215e956605f501ca60d63e5d24e3b2ae3ba3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlOTgyMjE4YjAzNWVmZmUzNTZiMzJkZWEzNGY1ZjlhYzQxMDg2YTNkNTVkNzVhNWUzM2M1YjJlNjYwMzdkMjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-18T11:00:27.605Z"
+    "at": "2026-12-23T11:00:26.233Z"
   }
 }

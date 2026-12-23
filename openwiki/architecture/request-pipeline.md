@@ -8,8 +8,12 @@ sources:
     resource: repo://next.config.ts
   - id: openwiki-source-5070cf9485858a3914a90ea6
     resource: repo://src/app/(frontend)/%5Bslug%5D/data.ts
+  - id: openwiki-source-81c70ed5cb0cd392226621d6
+    resource: repo://src/app/(frontend)/%5Bslug%5D/objetos/page.tsx
   - id: openwiki-source-cb49e3c4d1015b8673e71275
     resource: repo://src/app/(frontend)/%5Bslug%5D/page.tsx
+  - id: openwiki-source-f99876ac34bb51e955600bc0
+    resource: repo://src/app/(frontend)/%5Bslug%5D/paso/%5Bn%5D/page.tsx
   - id: openwiki-source-14ca87abed0f0ffc69067570
     resource: repo://src/app/(frontend)/%5Bslug%5D/redirect-data.ts
   - id: openwiki-source-04ac5a05fe6bcbe380470ddf
@@ -40,8 +44,6 @@ sources:
     resource: repo://src/app/(frontend)/index-route.ts
   - id: openwiki-source-7a2845694b67f1018000b585
     resource: repo://src/app/(frontend)/layout.tsx
-  - id: openwiki-source-0c3a96ff44c53e57263a3bdf
-    resource: repo://src/app/(frontend)/no-existe/page.tsx
   - id: openwiki-source-0b11f7aeb08259454875cab7
     resource: repo://src/app/(frontend)/planificador/page.tsx
   - id: openwiki-source-8d77221a74d4c947e2508af0
@@ -64,16 +66,20 @@ sources:
     resource: repo://src/app/(payload)/api/%5B...slug%5D/route.ts
   - id: openwiki-source-1cc46ad4e4240a3b361caf82
     resource: repo://src/app/(payload)/api/graphql/route.ts
+  - id: openwiki-source-365a288e787778862b0f084f
+    resource: repo://src/app/global-error.tsx
+  - id: openwiki-source-3061e3a8e501d4b8bc05c253
+    resource: repo://src/app/global-not-found.tsx
   - id: openwiki-source-92e7194e47ea5652f723471b
     resource: repo://src/app/robots.ts
-  - id: openwiki-source-90182fdeabeb5c115ecbd1e9
-    resource: repo://src/app/sitemap.ts
+  - id: openwiki-source-d80d8d03b9143a8012a80fbd
+    resource: repo://src/app/sitemap.xml/route.ts
   - id: openwiki-source-c74463529d89880b13383ea1
     resource: repo://src/collections/Checklists.ts
+  - id: openwiki-source-ca3f3b5cc2631860f09b58c0
+    resource: repo://src/collections/rest-limits.ts
   - id: openwiki-source-4563c6781f32461806ff9616
     resource: repo://src/collections/SubAreas.ts
-  - id: openwiki-source-3565ad21d65bf23ebb27b148
-    resource: repo://src/endpoints/checklist-details.ts
   - id: openwiki-source-1e1f10541d2f60e6ad8364a8
     resource: repo://src/endpoints/checklist-poster-progress.ts
   - id: openwiki-source-e6259e232b376ac021274244
@@ -86,6 +92,8 @@ sources:
     resource: repo://src/instrumentation.ts
   - id: openwiki-source-9f27f890e8ed62d0c9064556
     resource: repo://src/lib/checklists/poster-progress-url.ts
+  - id: openwiki-source-4b33b77992f54d4a635629f5
+    resource: repo://src/lib/checklists/step-response.ts
   - id: openwiki-source-2ce84534e6026072681beb8b
     resource: repo://src/lib/dev-gate/robots.ts
   - id: openwiki-source-5439148ebc92dee697c9d9aa
@@ -94,12 +102,18 @@ sources:
     resource: repo://src/lib/guides/slug.ts
   - id: openwiki-source-b8d4f279e5701176cf6805d4
     resource: repo://src/lib/redirects/known-slugs.ts
+  - id: openwiki-source-adfb85d7e3a0787cb2bbed03
+    resource: repo://src/lib/redirects/slug-snapshot.ts
   - id: openwiki-source-a02ad5732395a77e7898a0c9
     resource: repo://src/lib/site/canonical-host.ts
   - id: openwiki-source-dca604e662a0d79c401fba6f
     resource: repo://src/lib/site/csp.ts
   - id: openwiki-source-01f990e0303471b855257171
     resource: repo://src/lib/site/data-cache.ts
+  - id: openwiki-source-2637012080c19560cf6fc4aa
+    resource: repo://src/lib/site/edge-cache.ts
+  - id: openwiki-source-3adf5daf916797fac221f9d0
+    resource: repo://src/lib/site/panel-host.ts
   - id: openwiki-source-069b818e16fe64dcbe2eebbc
     resource: repo://src/lib/site/public-image-headers.ts
   - id: openwiki-source-7f135c28b19dea5b6aa48c68
@@ -112,10 +126,10 @@ sources:
     resource: repo://tests/unit/blocked-crawlers-proxy.test.ts
   - id: openwiki-source-486ad82a8c55c43af9a04fc7
     resource: repo://tests/unit/next-compression.test.ts
-generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-21T11:00:22.980Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Request pipeline
@@ -128,16 +142,19 @@ request
        │                       blocked crawler → 403; /api/media/file/* → 301 to R2 domain;
        │                       bare domain → 301 to www; legacy URL → 301/307 or 410;
        │                       changed slug → 308 to its new address;
-       │                       unknown address → rewrite to /no-existe (uncached 404);
+       │                       unknown address → rewrite to /_not-found (uncached 404);
        │                       dev and panel host: adds X-Robots-Tag noindex;
        │                       site host: strips and expires the panel session cookie;
        │                       documents: adds the blocking CSP
        ├─ src/app/robots.ts               /robots.txt, computed per request
-       ├─ src/app/sitemap.ts              /sitemap.xml, computed per request, cached data
+       ├─ src/app/sitemap.xml/route.ts    /sitemap.xml, computed per request, cached data
+       ├─ src/app/global-not-found.tsx    the 404 of unknown addresses, inside the site layout
+       ├─ src/app/global-error.tsx        last resort when the site layout itself fails
        ├─ src/app/(frontend)/…            public site (server components, ISR)
        │    ├─ [[...inicio]]              home page
        │    ├─ [slug]                     quest guide, achievement page, Dofus guide,
        │    │                               standalone page or checklist; else slug redirect or 404
+       │    ├─ [slug]/paso/[n], [slug]/objetos  a checklist step and its item totals, without JavaScript
        │    ├─ metalogros/[[...ruta]]     metalogros index
        │    ├─ guias-dofus/[[...ruta]]    Dofus guides index
        │    ├─ checklists/[[...ruta]]     checklists index
@@ -147,13 +164,14 @@ request
        │    ├─ ads.txt                    /ads.txt, from the «Publicidad» global
        │    ├─ error.tsx                  error page inside the site shell
        │    ├─ slug-conocido              does /<slug> exist? (proxy only)
-       │    ├─ no-existe                  dynamic 404 target of unknown addresses
        │    ├─ api/auth/[...all]          Better Auth for member accounts (dynamic, no-store)
        │    ├─ api/me                     who is signed in, for the header (dynamic, no-store)
        │    ├─ api/progress               the member's saved progress (dynamic, no-store)
        │    ├─ api/personajes, api/cuenta/*  character, account image, export, deletion
        │    ├─ api/comentarios            quest guide comments (dynamic, no-store)
        │    ├─ api/correo/webhook         Resend bounces and complaints
+       │    ├─ api/pasos, api/objetos     checklist step and item-total HTML fragments
+       │    ├─ api/directo                whether Torre is live, for the footer
        │    ├─ entrar, cuenta             member screens (dynamic, noindex, 404 when off)
        │    └─ vista-previa               /vista-previa?slug= entry, /vista-previa/<slug> draft page
        └─ src/app/(payload)/…             Payload, generated files
@@ -161,7 +179,6 @@ request
             ├─ api/[...slug]              REST + custom endpoints (/api/health, /api/ready,
             │                               /api/search/guides, /api/dofusdb-values,
             │                               /api/game-data/refresh, /api/panel-search,
-            │                               /api/checklists/:slug/details,
             │                               /api/checklists/poster-progress,
             │                               /api/subareas/:id/zone-background)
             ├─ api/graphql                GraphQL POST
@@ -176,13 +193,13 @@ errors → src/instrumentation.ts → Sentry (server only, when configured)
 It first works out which host the request reached (`hostRouting`), then tries six answers in order and passes the request on when none applies:
 
 1. **Blocked crawlers.** A request whose `User-Agent` matches one of `BLOCKED_CRAWLERS` (`src/lib/dev-gate/robots.ts`: AhrefsBot, Amazonbot, GPTBot, SemrushBot, Bytespider, DotBot and PetalBot, case-insensitive) gets an empty 403 with `Cache-Control: private, no-store`, on every path except `/robots.txt`. `robots.txt` already disallows them, but only crawlers that read it obey it. A request without a user agent passes, because Railway's CDN revalidates pages that way (see [Redirects, sitemap and robots.txt](../operations/redirects-and-seo.md)).
-2. **Panel host.** Only with `PANEL_URL` set (production): `routeByHost` (`src/lib/site/panel-host.ts`) answers on the panel host only what came through Cloudflare, serves there only the panel, its API, the preview, `/_next` and static files, and sends everything else to the site (308); on the site host it sends `/admin` and `/vista-previa` to the panel (308) and answers 404 to Payload's auth routes (`/api/users/…` and GraphQL). See [Panel host](../operations/panel-host.md).
+2. **Panel host.** Only with `PANEL_URL` set (production): `routeByHost` (`src/lib/site/panel-host.ts`) answers on the panel host only what came through Cloudflare, serves there only the panel, its API, the preview, `/_next` and static files, and sends everything else to the site (308); on the site host it sends `/admin` and `/vista-previa` to the panel (308) and answers 404 to Payload's REST API and GraphQL (its auth routes `/api/users/…` included), keeping only the `/api` routes the pages use (`siteServesApi`: the site's own API routes, `/api/health`, `/api/ready`, the search index, the poster progress and `/api/media/file/`). See [Panel host](../operations/panel-host.md).
 3. **Media files.** With `MEDIA_BASE_URL` set, a `GET` or `HEAD` for `/api/media/file/<name>` gets a 301 to the same file on the R2 domain (`mediaFileRedirect` in `src/lib/media/file-redirect.ts`), so neither Payload nor the database sees it. Writes and deletes through the Payload API pass untouched (see [Media storage](../media/storage.md)).
 4. **Canonical host.** `canonicalHostRedirect` (`src/lib/site/canonical-host.ts`) answers a 301 to the same path and query on `www` when the request reached the bare domain (`torrentearcano.com`) and the public origin (`NEXT_PUBLIC_SITE_URL`) is on `www`. Behind Railway's proxy the public host arrives in `X-Forwarded-Host`, otherwise in `Host` (`requestHost`, which the panel host routing uses too). The path is appended to the origin, never resolved against it, so `//other.com` cannot change the host. An origin without `www` (dev, tests) never redirects.
 5. **Legacy URLs.** `lookupLegacyUrl` (`src/lib/redirects/table.ts`) looks the path up in a `Map` built once from `src/lib/redirects/legacy-urls.json`. A hit answers before Next renders anything: a 301 (or 307 for a section still being rewritten) to the new page on the public origin (`siteUrl`, falling back to the request's origin), without the old query string, or a 410 with a short Spanish HTML page (`gonePage`) in the visitor's mode and theme: the `ta-theme` cookie when it names a free theme (`isFreeTheme`), otherwise Amakna, because the 410 does not know whether the visitor has Premium. See [Redirects, sitemap and robots](../operations/redirects-and-seo.md).
-6. **Unknown addresses.** `/[slug]` is ISR, so Next would store an entry on disk for every invented address it renders, a 404 included. `classifyPath` (`src/lib/redirects/known-slugs.ts`) sorts the path: `pass` for the home page, the indexes, the own routes (`/api`, `/admin`, `/_next`, the preview, `/sistema`, `/buscar`, `/og`, the member account routes `/entrar`, `/cuenta`, `/premium` and `/compacto`, the saved guides `/guardadas`, the Dofus planner `/planificador` and the checklist group invitation `/grupo`, each with any subpath; `/sin-conexion` counts as an index, without subpaths), `robots.txt`, the sitemap, the generated icons, an existing file in `public/` and any path ending in a slash; `lookup` for `/<slug>` and `/<slug>/og` with a valid, unreserved slug; `missing` for everything else (`/zz.php`, `/a/b/c`, `/checklists/x`). A `missing` path is rewritten to `/no-existe`. For `lookup` the proxy asks its own server, `http://127.0.0.1:<PORT>/slug-conocido?slug=…` with a two-second timeout and the `x-slug-lookup` header from `lookupToken` (a hash of `PAYLOAD_SECRET`), and rewrites to `/no-existe` only when the answer is `known: false`. When the answer carries `to` (a slug Torre changed, followed to the end of its chain) and the request is `/<slug>` itself, the proxy answers a 308 to `/<to>` on the public origin: the `/[slug]` route is ISR, and its first visit used to send the `Location` header twice when the page itself redirected. Any error or timeout passes the request on, so a failed lookup never takes a page down.
+6. **Unknown addresses.** `/[slug]` is ISR, so Next would store an entry on disk for every invented address it renders, a 404 included. `classifyPath` (`src/lib/redirects/known-slugs.ts`) sorts the path: `pass` for the home page, `robots.txt`, `ads.txt`, the sitemap, the generated icons, any path ending in a slash, an existing file in `public/`, and the own routes listed in `OWN_ROUTES` with only the subpaths each one has (everything under `/api`, `/admin` and `/_next`; one segment under `/vista-previa`, `/compacto` and `/grupo`; the named screens under `/entrar` and `/cuenta`; nothing under the indexes, `/premium`, `/guardadas`, `/sin-conexion`, `/planificador`, `/buscar`, `/sistema`, `/og` and `/slug-conocido`); `lookup` for `/<slug>`, `/<slug>/og`, `/<slug>/paso/<n>` and `/<slug>/objetos` with a valid, unreserved slug; `missing` for everything else (`/zz.php`, `/a/b/c`, `/checklists/x`, `/cuenta/x`). A `missing` path is rewritten to `NOT_FOUND_PATH` (`/_not-found`), which `src/app/global-not-found.tsx` renders. For `lookup` the proxy first asks the in-memory copy of the slug list (`snapshotAnswer`, below) and, without one, its own server, `http://127.0.0.1:<PORT>/slug-conocido?slug=…` with a two-second timeout and the `x-slug-lookup` header from `lookupToken` (a hash of `PAYLOAD_SECRET`); it rewrites to `/_not-found` only when the answer is `known: false`. When the answer carries `to` (a slug Torre changed, followed to the end of its chain) and the request is `/<slug>` itself, the proxy answers a 308 to `/<to>` on the public origin: the `/[slug]` route is ISR, and its first visit used to send the `Location` header twice when the page itself redirected. Any error or timeout passes the request on, so a failed lookup never takes a page down.
 
-On top of whichever response it returns, when `isDevEnvironment(process.env)` is true or the request reached the panel host it adds `X-Robots-Tag: noindex, nofollow`, redirects and 410s included. On the site host a request carrying the panel's `payload-token` cookie reaches the app without it (`forwarded`, also on the `/no-existe` rewrite) and the response expires it. Dev is public, with no basic auth. Details are in [Dev environment gate](../operations/dev-gate.md).
+On top of whichever response it returns, when `isDevEnvironment(process.env)` is true or the request reached the panel host it adds `X-Robots-Tag: noindex, nofollow`, redirects and 410s included. On the site host a request carrying the panel's `payload-token` cookie reaches the app without it (`forwarded`, also on the 404 rewrite) and the response expires it. Dev is public, with no basic auth. Details are in [Dev environment gate](../operations/dev-gate.md).
 
 Last, a response that is neither a redirect nor the crawler 403 gets the blocking `Content-Security-Policy` header when `carriesCsp` says its path is a document (pages, the panel and the preview, but not `/api`, `/_next`, share images or files). The policy is built per request by `contentSecurityPolicy(process.env, pathname)` because it carries `UMAMI_HOST` and the Sentry report endpoint, read at run time, because only the `/entrar` screens get Turnstile in `script-src`, and because `ADS_ENABLED` opens `https:` only on the paths that may carry ads; setting a header in the proxy does not make ISR pages dynamic. The other security headers come from `next.config.ts`. See [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md).
 
@@ -192,7 +209,9 @@ It never asks for credentials and never queries the database itself.
 
 `/slug-conocido` (`src/app/(frontend)/slug-conocido/route.ts`) answers only a request carrying the right `x-slug-lookup` header (anything else gets a bare 404) with `{ known, to? }` (`answerLookup`) and `Cache-Control: no-store`. It reads `loadSlugLookup` (`site-data.ts`): `readSlugLookup` lists the published slugs of the five collections with a page (quest guides, achievement pages, Dofus guides, standalone pages and checklists, «En preparación» included, because those redirect to Squarespace) plus the changed-slug redirects as old/new pairs, through `unstable_cache` under every page tag and the `redirects` tag. A page that publishes an old address wins over its redirect row, and a chain that loops is known but has no target, so the page answers 404. `loadLiveSlug` reads the same cached lookup to send Torre's links straight to the final page (see [Published-title links](../frontend/title-links.md)). So a lookup touches the database only after a save expires the list.
 
-`/no-existe` (`src/app/(frontend)/no-existe/page.tsx`) is `force-dynamic` and calls `notFound()`: the 404 renders with the site layout and is stored neither on disk nor in the CDN, however many different addresses are requested. Both segments are in `RESERVED_SLUGS`.
+The proxy does not call that route on every request. `src/lib/redirects/slug-snapshot.ts` keeps the indexed list in `globalThis` (the proxy and the routes run in one process but are compiled apart, so a module variable would be two copies); `/slug-conocido` fills it each time it answers, `snapshotAnswer` answers from it for `SNAPSHOT_MAX_AGE_MS` (one minute), and a save in the panel drops it (`dropSlugSnapshot`, from the revalidation hooks) and keeps it empty for `SNAPSHOT_HOLD_MS` (one minute), because the expired tag only applies once the save's request ends.
+
+`src/app/global-not-found.tsx` (enabled by `experimental.globalNotFound` in `next.config.ts`) is `force-dynamic` and renders the site's `NotFound` inside the frontend layout, with the 404 title from `notFoundStrings`: the 404 is a full document rendered on the server, so it shows without JavaScript, and it is stored neither on disk nor in the CDN, however many different addresses are requested. A `notFound()` thrown by a page still renders `(frontend)/not-found.tsx`.
 
 ## 2. Route groups
 
@@ -214,24 +233,25 @@ The group holds:
 - `/premium`, the public Premium page: ISR like the indexes (an optional catch-all with no static params), regenerated daily or when the site settings change, and never reads the session (see [Premium entitlements and billing](../members/premium-and-billing.md));
 - `/sin-conexion`, the page the service worker serves offline when the requested page has no saved copy: ISR, `noindex`, with no member data (see [Saved guides and offline copies](../members/saved-guides-and-offline.md));
 - `/buscar`, the search results page that works without JavaScript (see [Site header, footer and search](../frontend/site-shell-and-search.md));
+- `/<slug>/paso/<n>` and `/<slug>/objetos`, one step of a checklist and its item totals as plain pages for visitors without JavaScript: `force-dynamic`, `noindex, follow`, 404 when the slug is not a published checklist. The checklist island loads the same content as HTML fragments from `/api/pasos/<slug>/<stepId>` and `/api/objetos/<slug>`, which the CDN keeps for a day (`checklistFragmentResponse` in `src/lib/checklists/step-response.ts`); see [Checklist page](../checklists/checklist-page.md);
 - `/og` and `/[slug]/og`, the route handlers that draw the share cards (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md));
 - the preview: `/vista-previa?slug=…` (`vista-previa/route.ts`) answers 400 for a bad slug and 401 without a Payload session, finds the document for the panel user and redirects to `/vista-previa/<slug>`. That page is `force-dynamic` and renders the same `SlugContent` with `previewSource` (`vista-previa/[slug]/preview-data.ts`), which reads the latest draft for the session's user without the cache, plus the server-rendered `PreviewBar` under the header with a button back to `/<slug>`. Without a session it answers 404. A draft therefore never reaches a page the CDN stores. See [Guide authoring](../cms/guide-authoring.md);
 - the `/sistema` component catalog outside production;
-- the member API routes under `src/app/(frontend)/api/`: `/api/auth/*` (Better Auth), `/api/me`, `/api/progress`, `/api/personajes`, `/api/cuenta/avatar`, `/api/cuenta/exportar`, `/api/cuenta/borrar`, `/api/comentarios`, and the Premium routes `/api/notas`, `/api/guardadas` (with `/api/guardadas/<id>` and `/api/guardadas/<id>/visto`), `/api/equipo`, `/api/planificador` and the checklist group routes under `/api/grupos`. Their static `api` folder wins over Payload's catch-all `(payload)/api/[...slug]`, so Payload's REST API does not change. The core three (`/api/auth/*`, `/api/me`, `/api/progress`) are `force-dynamic`, answer 404 unless `MEMBERS_ENABLED=1`, and send `Cache-Control: private, no-store` on every response, a 500 included, because they carry session cookies or member data; the newer routes follow the same rules. `/api/correo/webhook` is Resend's webhook and answers 404 without its secret. Public pages never read the session: the header asks `/api/me` with `fetch` after load (see [Member accounts and sign-in](../members/accounts-and-auth.md), [Member screens and account APIs](../members/member-screens.md), [Quest guide comments and moderation](../members/quest-comments.md) and [Account progress sync](../members/progress-sync.md));
+- the member API routes under `src/app/(frontend)/api/`: `/api/auth/*` (Better Auth), `/api/me`, `/api/progress`, `/api/personajes`, `/api/cuenta/avatar`, `/api/cuenta/exportar`, `/api/cuenta/borrar`, `/api/comentarios`, and the Premium routes `/api/notas`, `/api/guardadas` (with `/api/guardadas/<id>` and `/api/guardadas/<id>/visto`), `/api/equipo`, `/api/planificador` and the checklist group routes under `/api/grupos`. Their static `api` folder wins over Payload's catch-all `(payload)/api/[...slug]`, so Payload's REST API does not change. The core three (`/api/auth/*`, `/api/me`, `/api/progress`) are `force-dynamic`, answer 404 unless `MEMBERS_ENABLED=1`, and send `Cache-Control: private, no-store` on every response, a 500 included, because they carry session cookies or member data; the newer routes follow the same rules. `/api/correo/webhook` is Resend's webhook and answers 404 without its secret, and `/api/directo` tells the footer whether Torre is live, from the same one-minute cache as the home page. Public pages never read the session: the header asks `/api/me` with `fetch` after load (see [Member accounts and sign-in](../members/accounts-and-auth.md), [Member screens and account APIs](../members/member-screens.md), [Quest guide comments and moderation](../members/quest-comments.md) and [Account progress sync](../members/progress-sync.md));
 - the member screens `/entrar/*` and `/cuenta/*`, and the Premium pages `/compacto/<slug>`, `/guardadas` and `/planificador`, and the group invitation `/grupo/<código>`: `force-dynamic`, `noindex`, 404 while accounts are off, and the only pages that read the session (see [Checklist groups](../members/checklist-groups.md), [Member screens and account APIs](../members/member-screens.md), [Compact mode and the in-game overlay](../frontend/compact-mode-and-overlay.md), [Saved guides and offline copies](../members/saved-guides-and-offline.md) and [Dofus planner](../members/dofus-planner.md));
-- `error.tsx`, a client error boundary that renders `ErrorView` (`src/app/(frontend)/ErrorView.tsx`) inside the header and footer: the page title, a sentence, a «retry» button that calls `reset` and a full-load link to the home page, styled like the 404. It has no state or effects, because Next loads it on every page. There is no `global-error.tsx`: it pushed the guide pages past their 150 KB JavaScript budget (see [Performance budgets](../testing/performance-budgets.md)).
+- `error.tsx`, a client error boundary that renders `ErrorView` (`src/app/(frontend)/ErrorView.tsx`) inside the header and footer: the page title, which takes focus on mount, a sentence, a «retry» button that calls `reset` and a full-load link to the home page, styled like the 404. When the browser reports it is offline (`useSyncExternalStore` over the `online` and `offline` events) it says so and links to the saved guides instead of the home page. `src/app/global-error.tsx` is the last resort when the site layout itself fails: a client component with its own `<html>`, the Amakna colors inline (the site's stylesheet, fonts and mode script do not load without the layout), `noindex`, and a button that reloads the page, because `reset` would repaint the same broken layout.
 
-Top-level routes win over `/[slug]`, so their segments (`admin`, `api`, `sistema`, `vista-previa`, `metalogros`, `guias-dofus`, `checklists`, `buscar`, `og`, `slug-conocido`, `no-existe`) are listed in `RESERVED_SLUGS` in `src/lib/guides/slug.ts`, together with the member pages `entrar`, `cuenta`, `premium` and `compacto`, the saved guides `guardadas` and the offline page `sin-conexion`, the Dofus planner `planificador` and the checklist group invitation `grupo`. The panel rejects them as slugs and the page returns 404 before querying. A new top-level route adds its segment there.
+Top-level routes win over `/[slug]`, so their segments (`admin`, `api`, `sistema`, `vista-previa`, `metalogros`, `guias-dofus`, `checklists`, `buscar`, `og`, `slug-conocido`) are listed in `RESERVED_SLUGS` in `src/lib/guides/slug.ts`, together with the member pages `entrar`, `cuenta`, `premium` and `compacto`, the saved guides `guardadas` and the offline page `sin-conexion`, the Dofus planner `planificador` and the checklist group invitation `grupo`. The panel rejects them as slugs and the page returns 404 before querying. A new top-level route adds its segment there.
 
 AGENTS.md defines the conventions: server components by default, data fetched on the server through Payload's local API, and client islands only where interaction requires them.
 
-**`src/app/(payload)/`** is generated by Payload and must not be hand-edited (each file carries a "generated automatically" header). The layout wraps Payload's `RootLayout` with the admin import map and a server function handler. The catch-all `api/[...slug]/route.ts` exports Payload's REST handlers for every method; `api/graphql/route.ts` handles GraphQL POSTs.
+**`src/app/(payload)/`** is generated by Payload and must not be hand-edited (each file carries a "generated automatically" header). The layout wraps Payload's `RootLayout` with the admin import map and a server function handler. The catch-all `api/[...slug]/route.ts` exports Payload's REST handlers for every method; `api/graphql/route.ts` handles GraphQL POSTs. Every collection goes through `withRestLimits` (`src/collections/rest-limits.ts`) and the config sets `maxDepth: 3`: an anonymous REST read gets depth 1 by default and never more than 2, and a capped `limit` (100 unless the collection sets its own), so nobody outside the panel can pull a whole collection with its relations in one request.
 
 ## 3. robots.txt and sitemap.xml
 
-`src/app/robots.ts` is marked `force-dynamic` so it is computed per request: the environment is only known when the container starts, not at build time. It returns `robotsFor(process.env)`, which disallows everything in dev and, elsewhere, allows everything except `/admin`, `/entrar` and `/cuenta` to every crawler, disallows the whole site to the crawlers in `BLOCKED_CRAWLERS`, and points to `<public origin>/sitemap.xml`.
+`src/app/robots.ts` is marked `force-dynamic` so it is computed per request: the environment is only known when the container starts, not at build time. It returns `robotsFor(process.env)`, which disallows everything in dev and, elsewhere, allows everything except `/admin` to every crawler, disallows the whole site to the crawlers in `BLOCKED_CRAWLERS`, and points to `<public origin>/sitemap.xml`.
 
-`src/app/sitemap.ts` is `force-dynamic` too, because the build has no database. Its data read (`readSitemapData`) goes through `unstable_cache` with the `guide-pages`, `achievement-pages`, `dofus-guides`, `checklists`, `pages` and `sitemap` tags. Every published change expires `sitemap`, even one that touches only its own page, because the sitemap carries each page's date; what changes outside the panel shows within the one-day data cache. See [Redirects, sitemap and robots](../operations/redirects-and-seo.md).
+`/sitemap.xml` is a route handler, `src/app/sitemap.xml/route.ts`, `force-dynamic` too, because the build has no database. Its data read goes through `unstable_cache` with the `guide-pages`, `achievement-pages`, `dofus-guides`, `checklists`, `pages` and `sitemap` tags; it adds `/premium`, a public page with no document in the panel, and answers with `SITEMAP_CACHE_CONTROL` (`src/lib/site/edge-cache.ts`: the CDN keeps it an hour). Every published change expires `sitemap`, even one that touches only its own page, because the sitemap carries each page's date; what changes outside the panel shows within the one-day data cache. See [Redirects, sitemap and robots](../operations/redirects-and-seo.md).
 
 ## 4. Custom endpoints
 
@@ -247,18 +267,15 @@ Endpoints listed in the Payload config's `endpoints` array are mounted under `/a
 | `GET /api/panel-search?q=` | `src/endpoints/panel-search.ts` | The search of the panel menu (Ctrl K); panel accounts only. See [Admin panel](../cms/admin-panel.md) |
 | `POST /api/game-data/refresh` | `src/endpoints/game-data-refresh.ts` | The panel's «Traer ahora»: starts a full DofusDB refresh in the server process; admins only. See [DofusDB game data refresh](../data/dofusdb-refresh.md) |
 
-A collection can mount its own endpoints under its slug. The `subareas` collection mounts `POST /api/subareas/:id/zone-background` (`src/endpoints/zone-background.ts`), the panel's «Traer fondo de DofusDB» button, admins only; see [Zone background](../frontend/zone-background.md). The `checklists` collection mounts two:
-
-- `GET /api/checklists/:slug/details` (`src/endpoints/checklist-details.ts`): the quest givers, coordinates and objectives the checklist island loads after the page paints. See [Checklist page](../checklists/checklist-page.md).
-- `GET /api/checklists/poster-progress` (`src/endpoints/checklist-poster-progress.ts`): what the progress engine of each poster on `/checklists` needs, for every published checklist. It reads as a visitor through `unstable_cache` under the `checklists`, `checklist-poster` and `data:checklists` tags (`POSTER_PROGRESS_TAGS`), returns plain JSON and lets the browser keep it for five minutes. The index island requests it only when the browser has saved progress. See [Checklists index](../checklists/checklists-index.md).
+A collection can mount its own endpoints under its slug. The `subareas` collection mounts `POST /api/subareas/:id/zone-background` (`src/endpoints/zone-background.ts`), the panel's «Traer fondo de DofusDB» button, admins only; see [Zone background](../frontend/zone-background.md). The `checklists` collection mounts one, `GET /api/checklists/poster-progress` (`src/endpoints/checklist-poster-progress.ts`): what the progress engine of each poster on `/checklists` needs, for every published checklist. It reads as a visitor through `unstable_cache` under the `checklists`, `checklist-poster` and `data:checklists` tags (`POSTER_PROGRESS_TAGS`), returns plain JSON with `Cache-Control: public, max-age=300, stale-while-revalidate=3600`. The index island requests it only when the browser has saved progress. See [Checklists index](../checklists/checklists-index.md). The checklist page no longer loads its details from an endpoint: quest givers, coordinates and objectives come with the page.
 
 New endpoints belong in `src/endpoints/` and get added to the config's array or to their collection.
 
-The JSON endpoints (the search index and both checklist endpoints) return plain `Response.json` and let Next compress them like any response. Up to Next 16.4.5 route handler headers were stored as arrays and Next's `compression` middleware skipped them, so these endpoints gzipped their own bodies; 16.4.6 fixed it, the hand-made gzip is gone, and a `Content-Encoding` set by the handler would now be dropped. `tests/unit/next-compression.test.ts` runs Next's own compression and `sendResponse` against a route handler response and fails if a future Next version stops compressing it.
+The JSON endpoints (the search index and the poster progress) return plain `Response.json` and let Next compress them like any response. Up to Next 16.4.5 route handler headers were stored as arrays and Next's `compression` middleware skipped them, so these endpoints gzipped their own bodies; 16.4.6 fixed it, the hand-made gzip is gone, and a `Content-Encoding` set by the handler would now be dropped. `tests/unit/next-compression.test.ts` runs Next's own compression and `sendResponse` against a route handler response and fails if a future Next version stops compressing it.
 
 ## 5. Error capture
 
-`src/instrumentation.ts` is Next's instrumentation hook. `register()` runs only when `NEXT_RUNTIME` is `nodejs`; it imports the Sentry options builder dynamically and calls `Sentry.init` only when options are returned. `onRequestError` is wired to `Sentry.captureRequestError`, which covers errors from server components, route handlers and the proxy, and does nothing when Sentry was not initialized. There is no browser SDK and no edge runtime. See [Error monitoring with Sentry](../operations/error-monitoring.md).
+`src/instrumentation.ts` is Next's instrumentation hook. `register()` runs only when `NEXT_RUNTIME` is `nodejs`; it imports the Sentry options builder dynamically and calls `Sentry.init` only when options are returned, then runs `assertSafeBoot` (`src/lib/site/boot-checks.ts`), which logs the problem and exits with code 1 when the production configuration is unsafe, and schedules one purge of the CDN's HTML (`scheduleCdnPurge`), because a purge scheduled or being retried by the previous process died with it (see [Cache revalidation on publish](cache-revalidation.md)). `onRequestError` is wired to `Sentry.captureRequestError`, which covers errors from server components, route handlers and the proxy, and does nothing when Sentry was not initialized. There is no browser SDK and no edge runtime. See [Error monitoring with Sentry](../operations/error-monitoring.md).
 
 ## Build-level settings that affect requests
 
@@ -269,7 +286,8 @@ The JSON endpoints (the search index and both checklist endpoints) return plain 
 - `devIndicators: false`, so the Next indicator bubble does not cover the panel in development screenshots.
 - `distDir` from `NEXT_DIST_DIR` (default `.next`), so the E2E analytics server can run on a copy of the build (see [Configuration](configuration.md)).
 - `poweredByHeader: false`, so no response says `X-Powered-By` (neither Next's nor the one `withPayload` adds).
-- `headers` returns `securityHeaders()` (`src/lib/site/security-headers.ts`: `nosniff` on every path, HSTS, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` outside `/_next/static`) and `publicImageHeaders` (`src/lib/site/public-image-headers.ts`), which gives `/img/*` from `public/` `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`, so the browser and the CDN keep them for a day (see [Media storage](../media/storage.md) and [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md)).
+- `experimental.globalNotFound: true`, so unknown addresses render `src/app/global-not-found.tsx` (see above).
+- `headers` returns `securityHeaders()` (`src/lib/site/security-headers.ts`: `nosniff` on every path, HSTS, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` outside `/_next/static`) and `publicImageHeaders` (`src/lib/site/public-image-headers.ts`), which gives `/img/*` from `public/` `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`, so the browser and the CDN keep them for a day, and `searchPageHeaders` (`src/lib/site/edge-cache.ts`), which lets the CDN keep `/buscar` for five minutes (see [Media storage](../media/storage.md) and [Security headers and Content-Security-Policy](../operations/security-headers-and-csp.md)).
 - `experimental.clientTraceMetadata` is deleted after `withSentryConfig`, so pages do not ship `sentry-trace` and `baggage` meta tags that would only serve a browser SDK and expose the DSN key.
 
 ## Related pages

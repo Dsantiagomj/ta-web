@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1c35af59dfff3262891b46cb331519f8d38a3d37f1db3326376c779a6cfc2243",
+  "pageVersion": "sha256:cc46d8ab09449689f906379f6160267a290dc684b4721cbe511c28f211e35de8",
   "claims": [
     {
       "id": "claim_c0ef47c0e85e4c61baed75dc10d7a3f7",
       "statement": "A souls checklist stores no rows: readSouls reads its soulsQuest's stages, the monsters of its bring objectives, their subareas and the dungeons whose bosses include them, as a visitor.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/queries.ts#L359-L440",
-          "version": "repo-lines-v1:sha256:34d715f3e4ef5633854ad27df00627c5b725096316e4f704e61a2a3934b9c36d:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxMWE1OGUwMTliN2RlNDlhMDdiMDJjNmY2OGRlODk5YTFkMjBkYjc2ZmM0ZmNkNjY1YmJkNDU3YmYyMjM4ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2NjgzNTJmNjhiZTY4MGFkZjBmZjYwZWIwNGRiNmNkMTQyNjM4NjUxNmYwNzc1ZDhhZDQ3ZmYxNzU2M2ZmYTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1MzJiYzRmMzA3ZDI2YTA3NjQ4NzEwNmJmOWM3Njg0NzE5NjhiMjEwMWUyMDAyNGVhNzNkOWFkNDNjMmZiMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3YWU2MTEwMDM5M2EwNjliYmY0MDhkZGY5NzUxODlkODkzZWFiYzRlMTE0ZDVmYjhkNDZiZjJhMTQ0NTE0NTAifQ"
+          "resource": "repo://src/lib/checklists/queries.ts#L539-L636",
+          "version": "repo-lines-v1:sha256:3c5b8d55b6931533f10e24b1ec640c3b47183a546915f38b1958ed3d465ac6db:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzNDU3OWMwOGFjMTcxODc3ZjhmZGQ4ZTRjZDkzMTE5ZGJjYTMwMTQ5YzMwMDI4OThjOWNkMDdlZjhjMzlmZWQifQ"
         }
       ]
     },
@@ -205,10 +205,30 @@
           "version": "repo-lines-v1:sha256:a9568fc4fab397f4bbb58965523a02a1a773bbde60adcc78a3f12de2a38e86c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_5ccc268b84a940f6947b097257bffae6",
+      "statement": "readCaptures reads the souls a steps checklist's steps capture through the first souls checklist by order, as a visitor, limited to those monsters and run through soulsView, so they carry the Ocre list's name, level and image; it reads nothing when no step captures a soul or there is no souls checklist, and links the Ocre only when it is published.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/checklists/queries.ts#L637-L676",
+          "version": "repo-lines-v1:sha256:85d9dadfee5d63304b5ed6ab6562c96177b1d0f8ec88bc93d73556f3014b11a9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjYTM0NzY0OWIwZGJiZTM2OTE0YzJjMzg1ZmE5MzIwNGFjMDI4NjBmNzJmZjNiYTZkYzlkYzI1Mzk4YjRlZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a5744cb918d8421284a24c38e79a04df",
+      "statement": "soulStone picks the smallest of the five soul stones whose capture level covers the soul's level, and the gigantic one when the soul has no level.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/checklists/soul-stones.ts#L1-L22",
+          "version": "repo-lines-v1:sha256:211a8d237fbb2dd42972eb7c951dbef16d13790dc7bd7896203823729c228c1d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhMTgzOTU2MjE5NTMzNGE1MDU2NDQ2MDM2MzgzOGY4ZmNiODZiZDliYmZjZTc5MzZjZDcxMjI1ZGIzYzhlMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-21T11:00:22.980Z"
+    "at": "2026-12-23T11:00:26.233Z"
   }
 }

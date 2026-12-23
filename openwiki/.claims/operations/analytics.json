@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:63ded6bf45643b4c620fa0b54659d08ae4aeb17c453581b71f7b65326ce86330",
+  "pageVersion": "sha256:2a110682e8f9dd58f4bf1cdfa628d665614d00cd5a303e737529ed49f7c9f60f",
   "claims": [
     {
       "id": "claim_f3d462ee00ed47e58163c0a043b32bae",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://src/lib/analytics/umami.ts#L30-L44",
-          "version": "repo-lines-v1:sha256:2a9a62673269e61c61f3f4e939e51f5e49c588d6fd9f76f290fb711a48a9e59d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjNTgxMzlkYzFlNzIxMWM1YmViZGQ2NzBiNTVhZDI4N2UyYzY1ZDA1MGI3OTEyM2Q1NzQwZWI1OTdkNmFkOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:c33c27274738231692711058f3d730d11a8eecc6d44f44f92b87c6a0e75e2dcb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjNTgxMzlkYzFlNzIxMWM1YmViZGQ2NzBiNTVhZDI4N2UyYzY1ZDA1MGI3OTEyM2Q1NzQwZWI1OTdkNmFkOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/unit/umami.test.ts#L145-L257",
@@ -67,7 +67,7 @@
       "statement": "Only the production Railway environment declares UMAMI_HOST and UMAMI_WEBSITE_ID, as preserved secrets.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L141-L142",
+          "resource": "repo://.railway/railway.ts#L148-L149",
           "version": "repo-lines-v1:sha256:3fcbd3b53b13142354a935590e1eef4afc0fa165e03ffd6ed0416bd599e415c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTM1MmM0N2M0MTkxZjY4MTY0NjhkYjljOWRiMTIxMjJhYzkzOGViODhjNWIxNTFlMzAwYjJkZGRhMzJjZTFjMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWJiOTVkNjIyMjhlMzFkNDViMTc0YTQxYWM5ZDAzMWFlNDM3MzVkMzU5OWY2ZGRlZDkwNmZhNWJlZGZkOWJlMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTcyYWIyMDI3NWE3MmEzYWYxOGVkNWEyODcyYzc2MGM2NWM4ODQ3YWNhOGVjZTMzMzk3MmJhM2VlYzgxMzRlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzgyNDNlMDE0NmI2N2E5NjBjZGEzYjI0MzVmZDFlZmE1MDRkNDhhNDc2NjYxYzMyYTRlNWI5ZDc2NjI1ZDM4OSJ9"
         }
       ]
@@ -183,6 +183,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-15T11:00:29.735Z"
+    "at": "2026-12-23T11:00:26.233Z"
   }
 }

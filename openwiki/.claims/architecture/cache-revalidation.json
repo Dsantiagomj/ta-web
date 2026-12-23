@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a523a98e6b2fb3324616177b27e47b434d29d6543e623494e208058b19f32d90",
+  "pageVersion": "sha256:8db07bed930ec632da4c954daaed7a072070a07c5efbd936532c178b70617d27",
   "claims": [
     {
       "id": "claim_0afb31c62a2144dbb3f099027e579f1d",
       "statement": "Each page's cached read carries a per-document docTag (collection:slug) and a per-collection dataTag, while the collection tags such as guide-pages mark only the lists shown on every page, so expiring a list re-renders pages from their cached data without querying Postgres.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/data.ts#L62-L71",
-          "version": "repo-lines-v1:sha256:e9d42b85470548b0a7a43fe7342275ab92a12617ee72d3bddd558f1c9ed599ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjM2MxZDA5OGQ4YjQ3MmNlM2NkNTYzZTgzN2Y3ZmY0YmE2MGZlZDAwYTljNzJiM2M5NGE0ZmYzZmFiYTEyOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNDg5NTAyYmI2ODQyNTNlOGViZWYyZGIyMWIwMzE1MmQ4OGNmZDg4NWQxZDg3Y2MwYjAyMGI3ZjE1MGMyN2MifQ"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/data.ts#L67-L76",
+          "version": "repo-lines-v1:sha256:e9d42b85470548b0a7a43fe7342275ab92a12617ee72d3bddd558f1c9ed599ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4OWMwNzBkZmRkNWI0N2MyMzIyZjUwYjQwMTYyNjVhZTAyOTFhYTA1ZmRjYWZjMjdkMmVlYTdkOTY0ZDIxYWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNDg5NTAyYmI2ODQyNTNlOGViZWYyZGIyMWIwMzE1MmQ4OGNmZDg4NWQxZDg3Y2MwYjAyMGI3ZjE1MGMyN2MifQ"
         },
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L44-L49",
+          "resource": "repo://src/collections/revalidate-guides.ts#L47-L52",
           "version": "repo-lines-v1:sha256:d784731f1e6733ecdb361c46accf76f6e5d5f212c07732a325b686ddaba2d42a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGNiMGUzNjg5NDgxODMwZDliYWEyZWEwOWE3OGM5YjBlMmMyNDA3NGNhNjE5MmU2NmRiZWNiZDliODkxNDc4MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTdiYzNhYjEyNDJiMWZhNzg2ZDUwYTA4MzEyM2ZjMTE3MzhhNzc3Yzk4NDk3YzI0MTA3NDhiMmU4NTAzY2QyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWVjOGEwZGExYTQ0ZDY0ZTliMDQ2NGRiYWJmZTk0MDU1NGFkYzc2NzBiNjQ5ZmRmNzY1MTZjMzE1NDQ3MWEyYSJ9"
         },
         {
@@ -53,7 +53,7 @@
           "version": "repo-lines-v1:sha256:48a78fa6ce06273e33d7fac6d802408cfd27a22ddf50093a0e5d2882fc640c7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3OWMxZTk0N2U1YTVkYzIwMmQ0MGZmZDE3NmFkOGI2OWM3M2JhMDQ2YTAwZGM3MTU5NTkwY2QzYTE2YjAxZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5ODk1MmE1ZjhjOWM2NmRjODk4M2NkNTA3YjIzYTViZGIzMGUzODc2NDA1NGM1MTZhOTY2NThlMjhmM2JhNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwYmI0MDRiMTEzMzE5NTg0YjYyMzk3YWYxNjg3ZDI0MmZmNTNmNThiNDhjMmY4ZDRhMDhkOGYyN2Q3NzI2MzQifQ"
         },
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L169-L173",
+          "resource": "repo://src/collections/revalidate-guides.ts#L172-L176",
           "version": "repo-lines-v1:sha256:7a2fd39534956879aa9532d7c245691463e2ac6d89aa5a00c3e789081b250486:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjQ5MjUzNzM0MDkwNjQzN2I2NzkxNDcwM2NlMWFiNDc3NzFhM2JmZTZjYWJlNGI2YzNmZDcxNDZiNzM2N2Q3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY0ZWQwYzdjMGJmNjkwYjVkZmMzZDFlMWYyMGQzYjkyMzIzMmEwODcyOTFjZmU3ZmU5YjUyMjBiYmQ4ZGUxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzE3MTI2OTM2MzI4Y2FmMzVmNDBiMDEwZTc5MDNjM2U2ZGI5ODkxMWJlNDEyNWY1YjE5MGViM2Y3MGVkZTU1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGI2OGUxNjYyYzljYzg0NWYxNjAxMWViNTcyMDU2YzE0ZDA0MTZmOWUxZTA4NDZhMTRiMDFiMWM1N2VlMjFhMSJ9"
         }
       ]
@@ -74,15 +74,15 @@
     },
     {
       "id": "claim_d5832b4b0f7c4e9ab0b8d0404f98167b",
-      "statement": "pagesShowingGuide finds the guide of the previous quest in the same DofusDB achievement, the guides of quests that require the guide's quest, and the achievement pages whose quest rows hold the quest or a requiring quest or whose prerequisites link the guide.",
+      "statement": "pagesShowingGuide finds the guide of the previous quest in the same DofusDB achievement, the guides of quests that require the guide's quest or share its achievement row, and the achievement pages whose quest rows hold the quest or a requiring quest or whose prerequisites link the guide.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-dependents.ts#L80-L137",
-          "version": "repo-lines-v1:sha256:a77fffeff74bd1f2acb2ccc14b9a07254beafe0822121546f1803fef55b446a7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2ZjBjZDU2OTNkNzVmM2VhOGQ3YjJiZjIyZjVmNmM5MmE0NzliYTlkYjJkZTA2ODgyZTExNjQyNTEzYjM2MjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4OWIwNjhiZTdlOGM4OGI0ZWYxMWRiNDJkOTllMWJkNjg0YzMwMjhhMjBlODk5YjM4NjU3NDNjMWQyNzg1ZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkNmI1NzkwN2EyZTE1ODU4NjYzOTVmNDJkM2JhYmRjY2RhOWQwMzFkMjg4NzhiMTFmZmU0NWU4MjIyOTViYjcifQ"
+          "resource": "repo://src/collections/revalidate-dependents.ts#L81-L162",
+          "version": "repo-lines-v1:sha256:ae67ffc21fb71789eb2e3b62c68f0ded288a4a2b20e5fcd12e3e98341d185552:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2ZjBjZDU2OTNkNzVmM2VhOGQ3YjJiZjIyZjVmNmM5MmE0NzliYTlkYjJkZTA2ODgyZTExNjQyNTEzYjM2MjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4OWIwNjhiZTdlOGM4OGI0ZWYxMWRiNDJkOTllMWJkNjg0YzMwMjhhMjBlODk5YjM4NjU3NDNjMWQyNzg1ZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkNmI1NzkwN2EyZTE1ODU4NjYzOTVmNDJkM2JhYmRjY2RhOWQwMzFkMjg4NzhiMTFmZmU0NWU4MjIyOTViYjcifQ"
         },
         {
-          "resource": "repo://tests/integration/cache-dependents.test.ts#L111-L135",
-          "version": "repo-lines-v1:sha256:5dbbecd87d06eb5ceef4935ef99bf8484890845e92270c7afde16d76720836f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNTM1N2MzMGRmMWJhNTEzYWMzZTE3ZjBkNDNlYzY0NjI1Njk0OGFmYjFjZmM4ZDM1YWEwNmJmNzdjZjI1NzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkYTMwMWUyNzA2YTIwNzY1OWZjZjdjOWMyMmJiOWVjMmJiYmU4ZTZkYTFjNmVlZTk0YzdiMjVjYzhmODRlYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3MTExY2FkMGY4NDVmM2Y4ZmY3NTdhZDVhMjU1NGIxZjlkYWU1MzcwYjg5ODUwYzA5MWUxY2Q3Y2I2NTNhNmMifQ"
+          "resource": "repo://tests/integration/cache-dependents.test.ts#L115-L139",
+          "version": "repo-lines-v1:sha256:5dbbecd87d06eb5ceef4935ef99bf8484890845e92270c7afde16d76720836f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNTM1N2MzMGRmMWJhNTEzYWMzZTE3ZjBkNDNlYzY0NjI1Njk0OGFmYjFjZmM4ZDM1YWEwNmJmNzdjZjI1NzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkYTMwMWUyNzA2YTIwNzY1OWZjZjdjOWMyMmJiOWVjMmJiYmU4ZTZkYTFjNmVlZTk0YzdiMjVjYzhmODRlYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyYTNkYzhkNDA1NTg4OWRmYTlkNTk3MzFlMTFiYzIwNTU1NWVlMDc1ODg5ZmQzMjMxODQxYjUyMWJlZTMxYzIifQ"
         }
       ]
     },
@@ -91,11 +91,11 @@
       "statement": "The dependents lookups call payload.find without req, outside the save transaction, because a failing query inside the transaction would abort it in Postgres and lose the save.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-dependents.ts#L19-L22",
+          "resource": "repo://src/collections/revalidate-dependents.ts#L20-L23",
           "version": "repo-lines-v1:sha256:e204b56497de05ef204a9fe719d67a9a615ce024e1dd123d204f9291d661341d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTAxZWFkOTM2YTIyODFkNTNkY2MwNjRiN2UyYTJhYjBkNTNiOTJlZjNlZjdiMzRiNjY4NjczMDA3ODk1Yzg2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg0NTdhZjBmNDM3MGUxMDc0ODJlYjM3ZDgwYjA0ZDY4MDMyZjljN2NjMTMwOGUxZmZjZjBhZDA1YTZhYjAwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjY1MWM2ODJmMmM1ZGE2MDk5OGE5MDhmNmQwZmJlNGZiN2ZhZDNjODNiMGYxYTI5NGUwMTNiOWRiZjc1NmQwMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmFhZmIwNDFmZDQ5NTdmYmRlOTkyZDNkNTQ5ZmJmZDBlZDZkMDY1NTUyM2QwYzk0ODExMGI0OTExZmM2NmQ2MyJ9"
         },
         {
-          "resource": "repo://src/collections/revalidate-dependents.ts#L51-L66",
+          "resource": "repo://src/collections/revalidate-dependents.ts#L52-L67",
           "version": "repo-lines-v1:sha256:8cf331937fa686ad2f504a08fc1e31dfea8cf781eef3717c097f170cc38801bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5ZGRmN2FmZDU1ODI1ZWEyZDY4MjUxMmZhY2IxOWU1ODYxMTcyMWI0ZjllZWU3NGE2OWE0NTllYzJkODUzOWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiMTI3YzY1M2MzZWFlNTU0Y2U4NmYwOWQyMWYzNjNiYzRiMzQ2MDJhNTgwOTVjYWI5MjE1NTdlYzdkMjJmOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0MzVlNDAxYWY0MDA0MzMwMjhhNzlkMDZmNWRkNTE1YjlmMjY0YWFhOTU0NThjOGQyMDI5NzVmOTVjMDM2MzgifQ"
         }
       ]
@@ -105,15 +105,15 @@
       "statement": "An achievement page's shared change expires its metalogro's pages and its quests' guides, and a metalogro looks up its pages and their guides only when _status, name or slug changed.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-dependents.ts#L139-L168",
+          "resource": "repo://src/collections/revalidate-dependents.ts#L164-L193",
           "version": "repo-lines-v1:sha256:f598c5fee522ccd6a8d9850262268aef4ac85c634dc28f25488eb2cafb9082cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwZmE5YzEwNTRkODI1ODdhOTEyMTA5MGJkMmYwNTRlY2U2MzM1Nzc5ZThiNGMxZmVjZjFiOGRjMjJlOGQxYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjNWNmNTliMjNiMzBhZGZjZjU3MjAwMTBmN2Y3YWFlMzE0ODFkMWEzOTVhNmVmZDFjZWZlMjA4YmJiYzUxNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L282-L297",
+          "resource": "repo://src/collections/revalidate-guides.ts#L284-L299",
           "version": "repo-lines-v1:sha256:8f13140ca4ffe97443c3b04ce5f5dad918d607845e26ecd01757ff9968060a43:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4ZjY0M2I4OGI3YzRkOTZlYjFkNTM3MDYzMDk1YzJkYmRjMWJmZjY4OGExNWYxNzQ1OTc3N2FiMDkzNmNiYjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMjYxMzRjOWFhMGMwOTg5ZGYxMTFhMTVjNGRmNDYwODQ5NDVlMGI1YTJmNjIyZWY5YjRhNzZjMjVmNTMxZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiNzY1ZTRlNDY4N2QzYTg4NjQ3OWM2ZjM1ZWZjMTY0ZWFjNTdiYzljZTg2OTcxMWE4Nzc1YmRhZjRkNjM1YjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5ZjQ5ZjFkMjNhZGIyYzc5MGQ1YWQ5ZTk1Njg1ODU5MGU3Y2M4ZjQ2MzgwYTgxYTE5OGE5YzcxOTMwZWVlZGYifQ"
         },
         {
-          "resource": "repo://tests/integration/cache-dependents.test.ts#L136-L169",
+          "resource": "repo://tests/integration/cache-dependents.test.ts#L155-L188",
           "version": "repo-lines-v1:sha256:d30634e77e02f7fad62eaeda64b61421251cb1b5ad17f646b2fb040f9d6f1c21:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNGQ5ZTM0ZjE3MTE1OGYxY2Y5MTgwZDRiNDE2YzMzYTE0NmI4ZTM2NjVjMjM5NDJjOTg0NDA1MTQ0ZTNkODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDE3OGNjMzZiMmMyZDRiNmY5ZmY1OWY0Nzk0M2UzNDJhMzY3ZmU5YzVlMGY3Y2ExMzc1ZjA1NzM2MzZkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -123,11 +123,11 @@
       "statement": "Dofus guides and checklists are not traced: a shared change of a guide or achievement page expires their whole dataTag, and their own shared changes expire every Dofus guide's and checklist's data plus the list tags only when a list field changed.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L194-L211",
+          "resource": "repo://src/collections/revalidate-guides.ts#L197-L214",
           "version": "repo-lines-v1:sha256:7da805c7c48bc18f871bf5d3fa4c42158bd54907c3349b64f7820a4afd9c87a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NjI4OGZhZjc3Y2VjZmQwZjZjMGE4YzhiYTEyNjVlYmVmMTU3OTA2ZjE2MzAxZjdmNGExNjEyMTRhYmVhNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2MTI2NGIyMWZiMzk5ZTUxMjM2YjU1MDMyMTAwOWU5YTVkNDBjMDRkYzM3NGFkZDM3MGE3MTNiZjRhODBhZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyMzE1OWEzNDJmNWJjODYyZDM2Y2QyZmMzNWU3ZjQ2ZGIxYTUxMmNlY2EzODExODhiODgzNGRiZDA4NWU4YmYifQ"
         },
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L316-L390",
+          "resource": "repo://src/collections/revalidate-guides.ts#L318-L392",
           "version": "repo-lines-v1:sha256:50fab2e3c05656464466b54849a0c09a6b73934067d1a8eb0afcc75331cb4702:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhY2IwN2NmMjE0OGNkMjk3NmQyYmQzMDRiODk4NWIyNzIzMmFjM2I3YmUwZTc4MjI3ZjFmMjgwODRiNjhiZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NTZjMDQ1ODAzZTg1OTQ3YTZmOTcwYTVmODZhODU0MDEzNjhiNWI0NTUxZmM4MTllNjY1YjdmYTQ0NWNjZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5MmUyODJhNzE4MmMyNmEwN2E0OTVlNjk5Y2ZiMGE2NGE5MTlkNDA1OTMxOGU0OTA0ZTIzZDEwZDQ0NmU5NjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmMWY5NWQxODE5NGZkODBlZWVjNWM2MjUxMTZjNDI5NzFhNzA5MDJlNzBkMzdhY2E3Mzk2ZDdlZWExZGI3YzQifQ"
         }
       ]
@@ -137,7 +137,7 @@
       "statement": "A standalone page saved as a draft expires nothing, an own-field change expires only its page and the sitemap, and a new title or unpublishing expires the standalone pages and their list.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L392-L405",
+          "resource": "repo://src/collections/revalidate-guides.ts#L394-L407",
           "version": "repo-lines-v1:sha256:97a2aa4ffb5f06ba740788d820cc94f729e3c007e58af2c229999952ccc29397:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkOWI0Mzk1MTk4Y2JjYzgxNmI3YzliNzk3YTQxNDg4ZDRjZWMzMjQwMTY0NDIzMmY1MWYyMGZhODk4MjU4MzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxZDRiYjZkNDY5YzE4YTAyMzBlZDdlOTFmZTg2NmE1NTgwMmZmNzdmMGM4ZWFiMjczNjcyODAyNTdmZDdkYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1Y2NlNDRmM2UwNmM4YzdkOWZlN2YzZmNjMzg5YzgyNWIyOWIwYmZjMDUxZWJlMzBiOGE2YzA2ZGZiNjk0NGMifQ"
         },
         {
@@ -151,11 +151,11 @@
       "statement": "Media keeps whole-tag expiry: changing or deleting a file expires every guide, achievement page, Dofus guide, checklist and standalone page, and creating one expires nothing.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L161-L167",
+          "resource": "repo://src/collections/revalidate-guides.ts#L164-L170",
           "version": "repo-lines-v1:sha256:8c5454b974025f99f0c44787e56eb792e2160f30d613004f8bc138878b48ccf8:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzQwYzMyZTAwNWJjNjE5ZGJhMzhkY2UyZmZkOTUxYjhlNzI2ZGViZjE3ODA0MjgwMDhkMDQ2ZGYyYjA5ZjAzOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGIyOTEzNmZkNzg4MDI0ZTQ4YjE4ZWE5NDVhMzBiYjY0Y2MyZWYyOGJkZTkzNDc5MTFlNzJlOTc2ZGQyNWE5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzg1YTZmMGQyMTA5YmE5NDlmYjg3YmZkNzVjMTU5NzkyOTRlNjE3MTExY2YyZjJhODdiMDY5MmYwODNlZGU1OCJ9"
         },
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L215-L226",
+          "resource": "repo://src/collections/revalidate-guides.ts#L218-L229",
           "version": "repo-lines-v1:sha256:7837191ccaf5d8dcffa878ab7bb726a797f68ea7e28033c421e69ad83fca02c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1ZTg4MWJjMDlkYzg4NjMyZGFmYzRiZTdhNTE4ZTg1NjdhYTY2ZjVlNmQyZTM1YTg0Mjk2ZGExOWJlOWIzOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyMzE1OWEzNDJmNWJjODYyZDM2Y2QyZmMzNWU3ZjQ2ZGIxYTUxMmNlY2EzODExODhiODgzNGRiZDA4NWU4YmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiMDM1YzNiOTdjYzdjZTQ0MzczZjYzYTVkZGY4MmFlNTkyNzZkZThlM2IyODYzMGRhM2VmODk3ZWEzZjczNDYifQ"
         }
       ]
@@ -165,8 +165,8 @@
       "statement": "expire calls revalidateTag with expire 0 and ignores only the static generation store missing invariant raised outside a Next request.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L26-L42",
-          "version": "repo-lines-v1:sha256:759aa10c28ada9afd3558f55617fe098d7417b53b765cabe86798cb47ca213c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzZDQyM2IyNTE2MjFjYzcwNzhmNWQ4YTAxY2UzNzIwN2MyZmZkOTI4NjkzYzJmMjkzZTRmOTdmOGIyOGZkZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyNTlkNTNhZjljMDBjNTlkOWZkNGU1ZWFiNjVjYzI2ODU3ZDJkZjBiMjA0ZTFiNzU0OTI1NDk3N2Q5OTE5MzgifQ"
+          "resource": "repo://src/collections/revalidate-guides.ts#L27-L45",
+          "version": "repo-lines-v1:sha256:3156c144f9be1a83d61493abb892e0a84d5d8a7868283528a587462e450ece86:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzZDQyM2IyNTE2MjFjYzcwNzhmNWQ4YTAxY2UzNzIwN2MyZmZkOTI4NjkzYzJmMjkzZTRmOTdmOGIyOGZkZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyNTlkNTNhZjljMDBjNTlkOWZkNGU1ZWFiNjVjYzI2ODU3ZDJkZjBiMjA0ZTFiNzU0OTI1NDk3N2Q5OTE5MzgifQ"
         }
       ]
     },
@@ -175,11 +175,11 @@
       "statement": "After revalidateTag succeeds, every expiry schedules a purge of Railway's CDN HTML through scheduleCdnPurge; an expiry ignored outside a Next request schedules nothing.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L32-L42",
-          "version": "repo-lines-v1:sha256:c505071a524242dff98b1a6e07eaf8bcb5ed03563e9dc95d19e1f55aeab8013a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5ZTg1YWMyMDg2Njg4YTg4YjE3ZmExNDkyYmY1NjI4ZmQyMWUyODJjYmM1ZDA3ZWNmZTk3N2M5YWRlM2E2ZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyMzllMmYxMDViZmRkZWRjYThhZWQ5ZDQxNWRjOGM5NjRmYWYyMmQwMzBjZGMwOTQ0YzNjNGIwYWIzNGQyM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyNTlkNTNhZjljMDBjNTlkOWZkNGU1ZWFiNjVjYzI2ODU3ZDJkZjBiMjA0ZTFiNzU0OTI1NDk3N2Q5OTE5MzgifQ"
+          "resource": "repo://src/collections/revalidate-guides.ts#L34-L45",
+          "version": "repo-lines-v1:sha256:d67f57a18bc97004af29db92b0e80c4a2df2d029559a81a452275fe2106de9fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5ZTg1YWMyMDg2Njg4YTg4YjE3ZmExNDkyYmY1NjI4ZmQyMWUyODJjYmM1ZDA3ZWNmZTk3N2M5YWRlM2E2ZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyMzllMmYxMDViZmRkZWRjYThhZWQ5ZDQxNWRjOGM5NjRmYWYyMmQwMzBjZGMwOTQ0YzNjNGIwYWIzNGQyM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyNTlkNTNhZjljMDBjNTlkOWZkNGU1ZWFiNjVjYzI2ODU3ZDJkZjBiMjA0ZTFiNzU0OTI1NDk3N2Q5OTE5MzgifQ"
         },
         {
-          "resource": "repo://src/lib/site/cdn-purge.ts#L167-L173",
+          "resource": "repo://src/lib/site/cdn-purge.ts#L169-L175",
           "version": "repo-lines-v1:sha256:ea75929551cb4eacaa18db9fc55d39e0910025d5df59414164922491babebd63:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY0ZjI4ZGMwZTAyZDk1M2Q5YzE0MGIyMjNiYWFhZDJmZTRiMWRjODkxNDQ0OTY2YmI1NThkYTU1ODE5ZTYxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
@@ -189,12 +189,12 @@
       "statement": "Consecutive saves share one CDN purge: each save pushes it to 30 seconds after it, a burst never pushes it more than five minutes past its first save, and when the maximum fires before the last save waited its 30 seconds another purge is scheduled behind it.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/cdn-purge.ts#L136-L164",
+          "resource": "repo://src/lib/site/cdn-purge.ts#L138-L166",
           "version": "repo-lines-v1:sha256:2f6e374e00b95a16195aa0f5b759368e90a178089e4a6ec17e3c8f864b23266e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5ZWNlODg4OGU3MDE2NWEzMDM0NmYxZjk5ZDBlYzc2ZDMzZDRiNGZhYTkyOThhM2JiZWFiOTRiZGQ0YmIyMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4ZDM5MzQ3ZjQ3MDVkNGY5NmQ3N2RhNGRmN2MzZGUwZDVmYWQ3NTA0ZDNiOGI0OGQ5MTI0MzI3NGRlMGVmM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhNTc0ZTZhY2RhNDAzYzFiMjFjYWQzNTMxMTgyN2IxZDhmMDg4MjM3ZWMzNmEzZThiZjNlYmUzMzUwMzZmYzkifQ"
         },
         {
-          "resource": "repo://src/lib/site/cdn-purge.ts#L25-L32",
-          "version": "repo-lines-v1:sha256:627c79710936fbc15c454400ca34e63a16cef2a063f1575ed52537ed45539ba5:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDYyZjgxZGRjZGVmNGM0MTcwNDcwMThhZmUxMmM3MTdiMDI2MjcyYjMzMDNmMzI2OGU2OWNjMzdlZWI3MDEwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjNlOWNlMDRlZmJiZGU1MzY1ZTMxNjU1MGE0ZTlhMmJlMWNlYTYyZjE3YjYzMTE2OTM2MDI1ZWU2NDRiMDE1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODYzODg1ZjJiNTJjM2EwYmNmMTM4YjUxNDBmM2JlZTIzMzc0MDk0ZWNiNDk3N2Y1NzNmMTc3MWFhNjhjOGFmOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTY4ZTE4NzEzMDMyNmJlYTFjMGE5OTVkMWUzZGI1YWY3NjdmYWMzNWYyZTlhOTE5NDM1NDYwZDc2ZGVjMTEzZCJ9"
+          "resource": "repo://src/lib/site/cdn-purge.ts#L27-L34",
+          "version": "repo-lines-v1:sha256:627c79710936fbc15c454400ca34e63a16cef2a063f1575ed52537ed45539ba5:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDYyZjgxZGRjZGVmNGM0MTcwNDcwMThhZmUxMmM3MTdiMDI2MjcyYjMzMDNmMzI2OGU2OWNjMzdlZWI3MDEwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjNlOWNlMDRlZmJiZGU1MzY1ZTMxNjU1MGE0ZTlhMmJlMWNlYTYyZjE3YjYzMTE2OTM2MDI1ZWU2NDRiMDE1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTE3MWJjNGYzZTI0NWI2YTMzNjE1MTRjNDQ3ZDhhYTIwMWM4ZTk0NGU1ZDE1ODk0N2IzNGVhYzE2OTI0MDIzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTY4ZTE4NzEzMDMyNmJlYTFjMGE5OTVkMWUzZGI1YWY3NjdmYWMzNWYyZTlhOTE5NDM1NDYwZDc2ZGVjMTEzZCJ9"
         },
         {
           "resource": "repo://tests/unit/cdn-purge.test.ts#L69-L124",
@@ -207,11 +207,11 @@
       "statement": "The purge is a purgeServiceCache GraphQL mutation to Railway with scope HTML, the service's RAILWAY_SERVICE_ID and RAILWAY_ENVIRONMENT_ID and CDN_PURGE_TOKEN as Project-Access-Token, and nothing is called when any of the three is missing.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/cdn-purge.ts#L34-L54",
+          "resource": "repo://src/lib/site/cdn-purge.ts#L36-L56",
           "version": "repo-lines-v1:sha256:d87357018ce7776800e3bd0b7f82e97a3166c74335e7ec7a029713a6c9a35033:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMjk0YWVhMjQ5NmNhMjFkMzEyZjQ0OTBiYzBiNGNlMTk3NDhlNTI4YWE1NDIyMGNkODZhMjZlMTQ0MjE2ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmZTBhMDBjYjM5ZTg2ZDUwYWUzM2U1NjMyZWVmN2RjZjgxYjA2MGNmZTBjOWZmNjY0NTc2OWE2YzQzZWY1NTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyZDJlYWQyYzEyYjRmY2UzMjJmZDQ3NDk2Nzc4NzEyYmE0OGE2MDhhY2E3NTU0ZDQwYWEwZjU4MGYyZDFlZTkifQ"
         },
         {
-          "resource": "repo://src/lib/site/cdn-purge.ts#L95-L111",
+          "resource": "repo://src/lib/site/cdn-purge.ts#L97-L113",
           "version": "repo-lines-v1:sha256:621d3369654eab87bccf3185d7f55ee1a1de1360e2361e778a742b02faeb15c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjNTMxNTVjMWZlYzMyYzhhY2ExNDNhMTQ1NTNlZDMzMTk2ZjExNWU1ZjU5ZmM5NjUyMTViNjc0N2QzODhkZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MzU1MmFiNTcxNDk0YjM5OWIxODE5OTYyMmRiZTNiMzgyNmViNjFmY2QxZjc0Y2ZiMTJhYmNmODhlNGY3MjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhNmMyOTYyMDM4MGIwNDMzM2I3Y2UwODU5ZmQ1MTVjOWU3YjA1MGUzNDExZDRmZDUxODRkZmVmYTI5NzdmODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxMzYyYWM2Yjg4NDJhZGMzZWUwNzQwYWRjNzc5ZWExNTlhMWY4ZDkwZTRmNDJhZDNlNjllMDQ4N2M5MDdhNDIifQ"
         },
         {
@@ -225,11 +225,11 @@
       "statement": "A failed CDN purge is reported to Sentry with the cdn-purge-failed fingerprint without throwing and is retried once a minute later.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/cdn-purge.ts#L63-L70",
+          "resource": "repo://src/lib/site/cdn-purge.ts#L65-L72",
           "version": "repo-lines-v1:sha256:133bc38b15b300d3cfc9b3ea98591999422a0794c5d6c80fe68c6b7d2887ecce:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGVhOTE4ODBkNWVjOTQyMjJiMmI3NmRiMmNlNzFmN2RhMWE2MTg4NzIwMzkwYmE3YWEyYTNkZmY5MmE5MWRkZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTYzNjc5ZDBjYTQyNTIwMTI3MGFiZmJjMWQ0YWJmNDBmZTAyMmU0NmRhOTJiYzBjNmQwOTg0ODE4ZTNlZjkyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGU3YWVjNDcyODU5OWE5ZTQ4NTk3MTMzNmJjYzNhOTkzYTc3MjFjMzgxMTI0NGY4NTJiNzhhY2YwZjk0MTI5NCJ9"
         },
         {
-          "resource": "repo://src/lib/site/cdn-purge.ts#L84-L134",
+          "resource": "repo://src/lib/site/cdn-purge.ts#L86-L136",
           "version": "repo-lines-v1:sha256:1487e4a03c4e6c430e47867637928e858621b12d01c296e9775e2e498aec9e2f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiN2RmZWQ2NjUxMjgxYjk0OGFhOWE1ZmZiMzM0Y2I5ZTQ0MDVjOTEwY2UxYzBiODJhNGMwMjQ0ZDczOTk0NGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiNzk5ODY2YmY3YzFlZDAwZWQwNDYwYTFlZWU3Y2I5OWU4NDkyZTcwZmJjZTcwNGI4YmRlNjhmZGRlYTc4ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1NDg5NmZhMzQ1ZTIwNjUwODU2ODU2ZWJjYTY5OGVhOGM2ZTAzZDcwMDhlODhmOTcyYWFhYjFiMTA3NWRkY2YifQ"
         },
         {
@@ -243,11 +243,11 @@
       "statement": "Public pages export revalidate = 86400 and production's Railway CDN keeps their HTML with a one-day default TTL, with CDN_PURGE_TOKEN declared with preserve() on the web service.",
       "evidence": [
         {
-          "resource": "repo://.railway/railway.ts#L146-L148",
+          "resource": "repo://.railway/railway.ts#L153-L155",
           "version": "repo-lines-v1:sha256:bd878da2a98b056f5371ba286bd303b5889b577e74f93daa2da7f73f84e409e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTcyOWMzYjUyM2Y5YTM1ZDMxOWVhZDBmZWIyZjEwMjIzOTFiMWM3ZGY3NzQ5Mjg1OThkMjJmMThkNjk5ZmM0MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI2ZDdjNTQ2M2ZkM2ViMzlmMTJkYTljOTU3NzdhNWFkNTQ5NDUxMzNhZDYyNDQ2Y2I4OTZlZGFmNTM5YzUxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzgyNDNlMDE0NmI2N2E5NjBjZGEzYjI0MzVmZDFlZmE1MDRkNDhhNDc2NjYxYzMyYTRlNWI5ZDc2NjI1ZDM4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzI3MmFlODFiZGQ4MGU3NzNhNDg2Y2FlMTcwNjg0NzdiOGRjMTc1MDgzNjAyMThlZGQ3NmY3ODQ0ZjZjYWE4NiJ9"
         },
         {
-          "resource": "repo://.railway/railway.ts#L76-L76",
+          "resource": "repo://.railway/railway.ts#L78-L78",
           "version": "repo-lines-v1:sha256:23b87ce65efae58704cbc1ae1227ce1b1a8bf1d230bff245f3a8f82392a0d540:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjNiODdjZTY1ZWZhZTU4NzA0Y2JjMWFlMTIyN2NlMWIxYThiZjFkMjMwYmZmMjQ1ZjNhOGY4MjM5MmEwZDU0MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjNiODdjZTY1ZWZhZTU4NzA0Y2JjMWFlMTIyN2NlMWIxYThiZjFkMjMwYmZmMjQ1ZjNhOGY4MjM5MmEwZDU0MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjUyNWNlZDkzODhjMzM0NmJlODExZTYzMWE2MWQ2ZDMzNzViMTNlZjliZDRmYWE2NDI0MTFlMzNhY2Y3NjI4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDA4NTZjYjQwODg2Y2I0YjQ1ZmYxMWZjMDI0OWZjZDA1Y2RlZmE5YjE5MGU5ZDQyZDdiNGRlMDExNTlmY2FiNyJ9"
         },
         {
@@ -261,7 +261,7 @@
       "statement": "Saving the «Publicidad» global expires the ads tag through revalidateAds.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L95-L98",
+          "resource": "repo://src/collections/revalidate-guides.ts#L98-L101",
           "version": "repo-lines-v1:sha256:3a9dc7632b3200178aa703ee52b353f4d44ae16eba3c0f81f3a5f50c30bf8db6:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjczMWZkYmRlZDFlY2Q2OTBmNTM5ZTFhYzljY2NjYjY4YTY1YzdlN2I5ZDg5MmJmZWMyZTBhY2MwYmI1NDA5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTBiOWM2ZjM0YjBhMWI2NGU3ZjA2NzZmMTBiMGZjNmUwNDg1MGRjMGFjMDA1MDFiNDU2OTdmYzE0NDMyNTY4NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGRhYjlhZjdjMTVkNTJmYTc1YjkyYzc2Mjc2YzM1ZTMwZDcyMDZmMzc0MDdiNDg2ZDhkZDIyYWY2ZDY3ZmJhOSJ9"
         },
         {
@@ -269,10 +269,56 @@
           "version": "repo-lines-v1:sha256:8dfeea3121bd8e45a3803d0d7e8a8ad2dbfd8b855c46c3b472bf2e6fa7c65a02:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjFkMTY5YjVhYzEzNjY5MTExMTY2YTAwOTE2Yjg3NDM4NWViYTlhNTA1YzQxM2IzMmZkMzYwNGY4MDcwY2Y5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzFmOTc3OThjNGQ4YTE0MmRmNjVmM2UzMjQ2YTE3ZTkwMjY0MmFkODc4MjhlNmNjNWE4YzA0NGNkN2RhY2YxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGFlMTJjMWViYjgxYmEwMDI5OTc5YmI4MGI1ZWJkOGZhNWUyYjYxMGRmM2Y5MDliZWI4YTllNjliZGNhMjRmZiJ9"
         }
       ]
+    },
+    {
+      "id": "claim_4a7d2319d53f470fae7fdce99d32e1c9",
+      "statement": "Expiring one of the slug lookup tags also drops the proxy's in-memory slug snapshot through dropSlugSnapshot.",
+      "evidence": [
+        {
+          "resource": "repo://src/collections/revalidate-guides.ts#L27-L45",
+          "version": "repo-lines-v1:sha256:3156c144f9be1a83d61493abb892e0a84d5d8a7868283528a587462e450ece86:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzZDQyM2IyNTE2MjFjYzcwNzhmNWQ4YTAxY2UzNzIwN2MyZmZkOTI4NjkzYzJmMjkzZTRmOTdmOGIyOGZkZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyNTlkNTNhZjljMDBjNTlkOWZkNGU1ZWFiNjVjYzI2ODU3ZDJkZjBiMjA0ZTFiNzU0OTI1NDk3N2Q5OTE5MzgifQ"
+        },
+        {
+          "resource": "repo://src/lib/redirects/cache.ts#L22-L25",
+          "version": "repo-lines-v1:sha256:d0fff01b55c83ab193e7313ebf5da9199c05b65ea70874f414a1de171aca23c0:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzkwNmU2OWMxNTEwODMzNjJjNDk1NzViNTI3NDRmZWM3MzZhNDQwMmVkNGFlMGZkYWE3Njc1YWU2MDE1NThlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODlhMDgwMjZkOGRlYTg4NTQwODQ2YjY5MDYyNWMzMDAzYzllYzYxNjJkNzRkZWZhMGVhNDYzYzE1ZTc1MDhmNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDE5MmVhNGEyYjYzNDA2NjJkMDdiYTU3MDBkNmQyZmQyODdjZGVlMDQ1YWI0YWY2NTI4ZjhhMDUwNDAzMmY5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWUxOWZlMjdhMzhkOWY3ZmY4YWRiY2VjYTZmNGU1YmZhMGY0NjZjMGE5ZTlhZWIyNWQ5MjhmOWY3NTFiNjM3MiJ9"
+        },
+        {
+          "resource": "repo://src/lib/redirects/slug-snapshot.ts#L9-L22",
+          "version": "repo-lines-v1:sha256:b49ebf5377baa086fb86c0fc2c61e28c6ed870d4934f78d65d2e48af069f113f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiNTAyYWFmZWYxYjBjYTBjNGIzZTAyZjI5MDU2ZjE2OWNhZDA2YzAxYjA1YjJkN2MyYTM1YTM5MmQxYmE0YTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNjg1NmE2MTU2NWUzNjFjZjQwMWU5MWViNzhjOGFkZGQ1Yjc1MDA3MGI4MDkzN2M1MmFmOTAxYjk0ODc4ZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmNzJlN2E5ZDkyMzc0NjdiNjA3ZjgxOWU3ZGMwODk4NDdlNGI2MmY2ZTRiNThjNjE5NTIxNjM2ZDU4OWVhYTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7095d0bf6b4e46a78221e07ebbe23fbe",
+      "statement": "Every server start schedules one CDN purge from instrumentation's register, because a pending purge or retry lives only in its process.",
+      "evidence": [
+        {
+          "resource": "repo://src/instrumentation.ts#L30-L33",
+          "version": "repo-lines-v1:sha256:9bc5bbdc6fe7e6d56256aed7db569c13d4b354546aeb26f25e447c98e8bd721d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzAxNWRhYzhkY2ZkZTNiNTg2YzcwZjdkZGZhZGZhMGYxOTRhNTMyZThkYjVlM2FlMmUxNTEzOWRkNDgyNmFiNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODYyZGI5YjQ2NzA1MzFjMmE5NjVhYzZiYmUyMWJmNGU2M2VjZDZiY2FmOTRmNGE1YWMxZTJhODY4MjM0YWIzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmI1ZjYwOWU5YjI1YzQ0ZmQ2NmQ2ZGI4Njg1OTljNGUyYzQ2ODU2OTVhMTcwODgwZGMwZjljN2FmMmMyYjA4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWRhZWFiYjBlNzBiMzQyOGY2ZDRkM2ZlMTg1YjViN2UyNmViMzJjNDBlZWM5MTJkYWE5MzQzOTBjZTE4N2Y2NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_64ccc28971d847dbb048b944abfea053",
+      "statement": "The sitemap is kept by the CDN for an hour, /buscar for five minutes through next.config headers, and the search index JSON for five minutes plus five of stale-while-revalidate, because Railway's purge only covers HTML.",
+      "evidence": [
+        {
+          "resource": "repo://next.config.ts#L34-L34",
+          "version": "repo-lines-v1:sha256:c1fc20ead17efc928f0d3ee0248e6a73480723297138e44853e92944131c3918:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzFmYzIwZWFkMTdlZmM5MjhmMGQzZWUwMjQ4ZTZhNzM0ODA3MjMyOTcxMzhlNDQ4NTNlOTI5NDQxMzFjMzkxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzFmYzIwZWFkMTdlZmM5MjhmMGQzZWUwMjQ4ZTZhNzM0ODA3MjMyOTcxMzhlNDQ4NTNlOTI5NDQxMzFjMzkxOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2IyMmIwMmI1ZGJmZWFiOGE1MzljZGVhMGI0YjIyYjA1ZDBhYjc5YmFjM2NiYWE2NjM0NGFmZTBkNTE1ZjYyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGE3NTk1YjA1Nzc0ZjVjMzg1NzIwMDZkZDBiY2E1NTIzM2U4OTdmMmVjYjgxMjdjMjg0NDcyODUyODRlZmFhOSJ9"
+        },
+        {
+          "resource": "repo://src/endpoints/search-index.ts#L8-L23",
+          "version": "repo-lines-v1:sha256:1976056630376ccbb4e9deab593bd327247612da6b5f873d64990db1beaed754:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMjFkYTQ3NjUxNGZjZDUzZGRkOGM2OTEzNTllYTNjYmMyNjUxYzM3MjRkY2MyYzZiNzE3ZWZmNzc1YTFkNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhYWYzOTZiNDVmNDA2ZTZlZDNhYjJhNWFkZjA0MWZlMWNlODU4OTA4NThjZGU2NmNhZTVjM2UzNDc5NGYxMjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4ZmZmYTNkY2M5OGZmODY4N2U3YjM3MjJiZWNhZmY5ZDg5NGI0N2EzNWE0YWZhZGY0NWIyOTY3Y2I0ZTA4ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5ZmY0ZWIzZDMzZDIwYWY2YTVkYjc4MTE3ZTk1YTU0YTQxYWIxY2NiNDllMWUzMzliZjNjNzQwMTAxYjBmMzMifQ"
+        },
+        {
+          "resource": "repo://src/lib/site/edge-cache.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:44a4d47e1bc4167147bccf200ffb23236aa37437e359b4871ee6d06957acff61:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjOTg2MTQ5ZTFmZDg0Nzg3NmE0YTI3ZmI2NTYyMzg1Mjg5NDY1ZTgxOGYzZmYwOWNjZDdhZmU1ZDMzNWE0YWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-15T11:00:29.735Z"
+    "at": "2026-12-23T11:00:26.233Z"
   }
 }

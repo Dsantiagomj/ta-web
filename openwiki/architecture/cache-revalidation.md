@@ -6,6 +6,8 @@ tags: [caching, revalidation, payload, nextjs, isr]
 sources:
   - id: openwiki-source-d60a6f0f1e9b6eab797ff859
     resource: repo://.railway/railway.ts
+  - id: openwiki-source-50a18d054b596a7ed0eeffb0
+    resource: repo://next.config.ts
   - id: openwiki-source-5070cf9485858a3914a90ea6
     resource: repo://src/app/(frontend)/%5Bslug%5D/data.ts
   - id: openwiki-source-cb49e3c4d1015b8673e71275
@@ -16,12 +18,22 @@ sources:
     resource: repo://src/collections/revalidate-dependents.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
+  - id: openwiki-source-def7d1eb211fec2407ad644c
+    resource: repo://src/endpoints/search-index.ts
   - id: openwiki-source-d7081acbf69d07325e52281b
     resource: repo://src/globals/Ads.ts
+  - id: openwiki-source-2dcb4ef15a24888e2bf6e8b3
+    resource: repo://src/instrumentation.ts
+  - id: openwiki-source-5b8e10db0e9c77418822b1a4
+    resource: repo://src/lib/redirects/cache.ts
+  - id: openwiki-source-adfb85d7e3a0787cb2bbed03
+    resource: repo://src/lib/redirects/slug-snapshot.ts
   - id: openwiki-source-0f1fe37abb9a05d37158df2b
     resource: repo://src/lib/site/cdn-purge.ts
   - id: openwiki-source-0fa0f0f5e78cf27e39bf0e1c
     resource: repo://src/lib/site/doc-tag.ts
+  - id: openwiki-source-2637012080c19560cf6fc4aa
+    resource: repo://src/lib/site/edge-cache.ts
   - id: openwiki-source-94af8b2504fe0807df781931
     resource: repo://tests/integration/cache-dependents.test.ts
   - id: openwiki-source-2fcf072a4347fe9108d516d5
@@ -30,10 +42,10 @@ sources:
     resource: repo://tests/unit/cdn-purge.test.ts
   - id: openwiki-source-b1b1ea133706af1135d07339
     resource: repo://tests/unit/public-change.test.ts
-generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Cache revalidation on publish
@@ -68,7 +80,7 @@ Public pages are stored once and served from cache (ISR plus `unstable_cache`, s
 
 For a shared change the collection's `shared` callback looks up which pages show the document (`src/collections/revalidate-dependents.ts`) and expires their `docTag`s:
 
-- `pagesShowingGuide` (quest guide): the guide itself, the guide of the quest just before it in its DofusDB achievement (its «Siguiente misión» card), the guides of quests that require it, the achievement pages whose quest rows contain its quest or a quest that requires it, and the achievement pages that link the guide in their prerequisites.
+- `pagesShowingGuide` (quest guide): the guide itself, the guide of the quest just before it in its DofusDB achievement (its «Siguiente misión» card), the guides of quests that require it, the guides of the other quests in the same achievement row (`questsInSameRow`: when one guide explains a whole row the game asks for together, those guides read it through `readSharedQuests`), the achievement pages whose quest rows contain its quest or a quest that requires it, and the achievement pages that link the guide in their prerequisites.
 - `pagesShowingAchievementPage`: the guides of its quests (breadcrumb and «Misión 2 de 3») and every achievement page of its metalogro (the group list).
 - `pagesShowingGroup` (metalogro): its achievement pages and the guides of their quests, looked up only when `_status`, `name` or `slug` changed.
 
@@ -90,7 +102,7 @@ The lookups run with `payload.find` without passing `req`, so they run outside t
 
 Collections without this classification keep whole-tag expiry: changing or deleting a `media` file expires every guide, achievement page, Dofus guide, checklist and standalone page (a new upload shows nowhere yet, so it expires nothing); a Torre correction saved in the panel and the «Traer ahora» refresh expire all game-data pages through `revalidateGameData`; redirects and site copy expire their own tags, and the «Publicidad» global expires `ADS_TAG` (`ads`) through `revalidateAds` (see [Advertising](../operations/advertising.md)).
 
-Every expiry goes through `expire(tag)`, which calls `revalidateTag(tag, { expire: 0 })` and ignores only Next's «static generation store missing» invariant, raised when a script, the import or a test writes outside a Next request. Writes made outside the server cannot expire anything and show within the one-day data cache or at the next deploy.
+Every expiry goes through `expire(tag)`, which calls `revalidateTag(tag, { expire: 0 })` and ignores only Next's «static generation store missing» invariant, raised when a script, the import or a test writes outside a Next request. When the tag is one of `SLUG_LOOKUP_TAGS` (the lists the address lookup reads), `expire` also drops the proxy's in-memory slug snapshot with `dropSlugSnapshot` (see [Request pipeline](request-pipeline.md)). Writes made outside the server cannot expire anything and show within the one-day data cache or at the next deploy.
 
 ## Purging Railway's CDN
 
@@ -104,6 +116,9 @@ Railway cannot purge one page, only all the HTML of a service (scripts, styles a
 - Without `CDN_PURGE_TOKEN` or either Railway id (locally, in dev, in CI and in scripts) nothing is called. Only production has a CDN; the token is a production project token, declared with `preserve()` in `.railway/railway.ts`, and must be in Railway before the code that uses it deploys.
 - A failed purge (HTTP error, a GraphQL error, no confirmation, a network failure) is reported to Sentry with the fingerprint `cdn-purge-failed` and the tag `area: cdn-purge`, without the token, and retried once `CDN_PURGE_RETRY_MS` (one minute) later. Reporting never throws, so the unawaited purge leaves no unhandled rejection. If the retry fails too, the change shows at the next save, the next deploy or within a day.
 - The timers are `unref`'d, so a pending purge never keeps a process alive.
+- A pending purge or retry lives only in its process, so `register` in `src/instrumentation.ts` calls `scheduleCdnPurge()` once on every start: a deploy or a crash between a save and its purge leaves no stale pages.
+
+Some dynamic responses that are the same for everyone carry a short CDN lifetime instead of relying on the purge, because Railway documents the purge as HTML-only (`src/lib/site/edge-cache.ts`): `/sitemap.xml` is kept an hour (`s-maxage=3600`), `/buscar` five minutes (set in `next.config.ts` through `searchPageHeaders`), the search index JSON five minutes with five more of `stale-while-revalidate` (`SEARCH_INDEX_CACHE_CONTROL` in `src/endpoints/search-index.ts`), and the public comment thread one minute (see [Quest guide comments](../members/quest-comments.md)).
 
 ## Tests
 

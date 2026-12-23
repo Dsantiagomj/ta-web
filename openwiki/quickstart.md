@@ -16,6 +16,8 @@ sources:
     resource: repo://scripts/db-dev.ts
   - id: openwiki-source-b086b6b1802f507b0e5a4c8f
     resource: repo://scripts/dungeon-notes.ts
+  - id: openwiki-source-b93a596b572b2dc48a8b7bb3
+    resource: repo://scripts/import/import-checklist-captures.ts
   - id: openwiki-source-9e87f9929ce6181cecc80fe9
     resource: repo://scripts/import/import-guides.ts
   - id: openwiki-source-fd0bec8778f0f03626754905
@@ -52,12 +54,18 @@ sources:
     resource: repo://src/app/(frontend)/guias-dofus/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-be63b47a28a2e8db31b2a5e2
     resource: repo://src/app/(frontend)/metalogros/%5B%5B...ruta%5D%5D/page.tsx
+  - id: openwiki-source-280e1af53644023b19557c17
+    resource: repo://src/app/(frontend)/not-found.tsx
   - id: openwiki-source-0b11f7aeb08259454875cab7
     resource: repo://src/app/(frontend)/planificador/page.tsx
   - id: openwiki-source-8d77221a74d4c947e2508af0
     resource: repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx
   - id: openwiki-source-c8b5f64889dc78057a8be334
     resource: repo://src/app/(frontend)/sin-conexion/%5B%5B...ruta%5D%5D/page.tsx
+  - id: openwiki-source-365a288e787778862b0f084f
+    resource: repo://src/app/global-error.tsx
+  - id: openwiki-source-3061e3a8e501d4b8bc05c253
+    resource: repo://src/app/global-not-found.tsx
   - id: openwiki-source-7a2723ea85824e431ff5eb54
     resource: repo://src/collections/QuestGuides.ts
   - id: openwiki-source-47d09a9f7525a846c6ab8325
@@ -94,10 +102,10 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
-generated: { by: "claude-code", at: "2026-12-20T11:00:22.970Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-21T11:00:22.980Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Quickstart
@@ -138,7 +146,7 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Change how a published guide renders at `/<slug>`, its breadcrumb, header, steps or next quest card, or the draft preview at `/vista-previa/<slug>` | [Public quest guide page](frontend/guide-page.md) |
 | Change which cached pages a panel save expires: the per-document and data cache tags, the none/own/shared change rule, the lookups of the pages that show a document, or the CDN purge that makes a publish show in under a minute | [Cache revalidation on publish](architecture/cache-revalidation.md) |
 | Change a quest guide's reward fields (XP, kamas, items, level tiers, other rewards), how the header picks between them and DofusDB, or run the reward maintenance scripts (`pnpm guides:rewards`, `guides:rewards-dofusdb`, `guides:reward-typos`, `guides:shown-items`) | [Quest guide rewards](data/guide-rewards.md) |
-| Add or change a standalone page (emotes, how-tos, legal pages), how `/<slug>` renders it or sends it to Squarespace, or import them (`pnpm import:pages`) | [Standalone pages](pages/standalone-pages.md) |
+| Add or change a standalone page (emotes, how-tos, legal pages), how `/<slug>` renders it or sends it to Squarespace, import them (`pnpm import:pages`), or change the 404 and error pages | [Standalone pages](pages/standalone-pages.md) |
 | Change the class or dungeon pages in the panel (builds, «Sale en el menú»), the menu's class and dungeon lists, or import them (`pnpm import:section-pages`) | [Class and dungeon pages](pages/class-and-dungeon-pages.md) |
 | Change the site name, description, share image, footer, social links, the home and index copy or the menu sections and featured Dofus Torre edits in «Ajustes del sitio», «Portada e índices» and «Navegación», or seed them (`pnpm seed:site-copy`) | [Site settings, index texts and navigation](cms/site-copy.md) |
 | Change the achievement collections (DofusDB achievements, achievement pages and their paths («Vías»), metalogros, dungeons), the visual route editor of an achievement's quests, their fill from DofusDB and panel notes, or the shared root slug space | [Achievement data model](achievements/achievement-data.md) |
@@ -148,7 +156,7 @@ Node 24 (≥ 24.22.1) and pnpm 11. No Docker. Details in [Local development](wor
 | Change how a Dofus guide renders at `/<slug>` (header, Necesitarás, achievements and quests, video, previous and next) | [Dofus guide page](dofus-guides/dofus-guide-page.md) |
 | Change the `/guias-dofus` index, its search and filters, or the Dofus in the header menu | [Dofus guides index and menu](dofus-guides/dofus-guides-index.md) |
 | Change the checklists collection (steps or souls kind), its steps, their sections and their identifiers, or import Torre's checklists (`pnpm import:checklists`) | [Checklist data and import](checklists/checklist-data.md) |
-| Change the level 1 to 200 progression checklist or how it is anchored to DofusDB quests (`pnpm import:checklist-progresion`) | [Progression checklist import](data/progression-checklist-import.md) |
+| Change the level 1 to 200 progression checklist, how it is anchored to DofusDB quests (`pnpm import:checklist-progresion`) or the Ocre souls captured in its steps (`pnpm import:checklist-captures`) | [Progression checklist import](data/progression-checklist-import.md) |
 | Change how a steps checklist renders at `/<slug>`: the route lines inside each quest, «Objetos», its island and details | [Checklist page](checklists/checklist-page.md) |
 | Change the souls checklist (the Ocre): souls derived from a quest and its monsters, stages, regions, the level search and its island | [Souls checklist (Ocre)](checklists/souls-checklist.md) |
 | Change the `/checklists` posters, their art (`pnpm import:checklist-cards`), the «???» teaser, the poster progress or the menu entries | [Checklists index](checklists/checklists-index.md) |

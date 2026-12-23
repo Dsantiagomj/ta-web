@@ -85,7 +85,7 @@ sources:
 generated: { by: "claude-code", at: "2026-12-15T11:00:29.735Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-15T11:00:29.735Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Admin panel for editors

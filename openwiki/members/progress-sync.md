@@ -10,12 +10,16 @@ sources:
     resource: repo://src/components/progress-sync/ImportDialog.tsx
   - id: openwiki-source-eb770d7e6a663089ebeaab11
     resource: repo://src/components/progress-sync/openImport.tsx
+  - id: openwiki-source-7b84bed9921ce13073986ad4
+    resource: repo://src/components/progress-sync/prepareSignOut.tsx
   - id: openwiki-source-0ebfb54fe4d367f0fc663c82
     resource: repo://src/components/site/AccountButton.tsx
   - id: openwiki-source-2ea517e9d3f56474fd174fe0
     resource: repo://src/lib/checklists/progress/merge.ts
   - id: openwiki-source-061aa56473c897f733632192
     resource: repo://src/lib/members/auth.ts
+  - id: openwiki-source-edca5f0ad6cf28742ccce075
+    resource: repo://src/lib/members/gone.ts
   - id: openwiki-source-f2e464bcebd581e2e8c68943
     resource: repo://src/lib/members/profiles.ts
   - id: openwiki-source-be7025e282742e7c1dcc0033
@@ -26,6 +30,8 @@ sources:
     resource: repo://src/lib/members/progress.ts
   - id: openwiki-source-0d30456024aefaadb609beee
     resource: repo://src/lib/members/schema.ts
+  - id: openwiki-source-4681e029674bd3ce07fd51bd
+    resource: repo://src/lib/progress-sync/account-traces.ts
   - id: openwiki-source-1065f3f5c014f9982196acf9
     resource: repo://src/lib/progress-sync/entries.ts
   - id: openwiki-source-dbe24ef8f25fc28eacdbd06d
@@ -48,10 +54,10 @@ sources:
     resource: repo://src/lib/progress-sync/transport.ts
   - id: openwiki-source-50a7629935f98d2467da444d
     resource: repo://tests/integration/member-progress-imports.test.ts
-generated: { by: "claude-code", at: "2026-12-21T11:00:22.980Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-21T11:00:22.980Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Account progress sync
@@ -93,6 +99,8 @@ Each character has its own progress (see [Characters](characters.md)). Without P
 | POST with `import`: the batch is the member's, for this profile, not undone and under 30 days old | 400 `invalid_import` |
 | POST: new keys fit under the profile row cap | 413 `profile_full` |
 
+A failure inside any of these handlers goes through `replyToFailure` (`src/lib/members/gone.ts`): an account or character deleted during the request answers 401, like the next request will, and anything else is a 500 reported to Sentry.
+
 The rate limit reuses Better Auth's `member_rate_limit` table with the key `progress:<member>`, counted in one upsert statement so concurrent requests cannot race.
 
 - **GET** `?since=<ms>&profile=<uuid>` returns `{ profile, now, entries }`: every entry of the profile, or only those with `at` greater than `since`, tombstones included, ordered by `at`.
@@ -104,7 +112,8 @@ The rate limit reuses Better Auth's `member_rate_limit` table with the key `prog
 
 Every upload of a browser's progress into an account goes into an import batch that the member can undo for 30 days from `/cuenta/personaje` (see [Characters](characters.md#cuentapersonaje)). `src/lib/members/progress-imports.ts` owns the batches, stored in `member_progress_import` and `member_progress_import_row` (see [Database and migrations](../data/database.md)):
 
-- **POST** `/api/progress/imports` `{ profile? }` starts a batch on that character (the default without one) and answers 201 `{ id, profile }`; the character must be the member's (404) and writable (403 `profile_read_only`). `createImport` takes a per-member advisory lock, deletes batches older than 30 days, and keeps at most 10 batches with rows and 10 empty ones per member, skipping a batch another request is filling or undoing (`FOR UPDATE SKIP LOCKED`).
+- **POST** `/api/progress/imports` `{ profile? }` starts a batch on that character (the default without one) and answers 201 `{ id, profile }`; the character must be the member's (404) and writable (403 `profile_read_only`). `createImport` holds the member row and then the character (`holdMember`, the lock order of `src/lib/members/locks.ts`, throwing `MemberGoneError` if the account was deleted meanwhile), takes a per-member advisory lock, deletes batches older than 30 days, and keeps at most 10 batches with rows and 10 empty ones per member, skipping a batch another request is filling or undoing (`FOR UPDATE SKIP LOCKED`).
+- Expired batches of every account are also swept by `sweepExpiredImports`, which a progress GET or POST schedules after its response (`runAfterResponse`): at most once an hour per process, even when it fails, with the same 30-day cutoff as undo, skipping batches another transaction has locked. There is no scheduled job, so without any sync they wait for the next one.
 - **GET** `/api/progress/imports` lists the member's batches of the last 30 days that changed something, newest first, with the character's name, `createdAt`, `undoneAt` and `changed`.
 - **POST** `/api/progress/imports/:id/undo` answers 404 for a batch that is not the member's or is over 30 days old, 409 `already_undone`, 403 `profile_read_only` when the character no longer saves, and otherwise 200 `{ restored, kept, now }`.
 
@@ -114,7 +123,7 @@ On the client, `src/lib/progress-sync/imports.ts` wraps these routes (`startImpo
 
 ## The client syncer
 
-Nothing here loads for visitors. `AccountButton` exists only with a session (see [Member accounts and sign-in](accounts-and-auth.md#header-account-button)) and imports `startProgressSync` when it mounts; the syncer, the import dialog and their CSS are separate chunks so guide pages stay under the 150 KB budget.
+Nothing here loads for visitors. `AccountButton` exists only with a session (see [Member accounts and sign-in](accounts-and-auth.md#header-account-button)) and imports `startProgressSync` when it mounts; the syncer, the import dialog and their CSS are separate chunks so guide pages stay under the 155 KB budget.
 
 `createSync` (`src/lib/progress-sync/sync.ts`) keeps three localStorage keys: the queue `ta-web:progress-queue` (latest entry per key), the state `ta-web:progress-sync` (bound profile, `capturedAt`, `retryAt`, import flags, `importTarget` and `importId`) and a fallback lock `ta-web:progress-sync-lock`.
 
@@ -151,14 +160,15 @@ The browser holds one character's progress at a time in `ta-web:progress`. `swit
 
 ## Sign-out
 
-`beforeSignOut` runs before the sign-out request, because a shared computer must not keep the last member's progress:
+`beforeSignOut` runs before the sign-out request, because a shared computer must not keep the last member's progress. The header's «Cerrar sesión» and the Privacidad tab's «Cerrar sesión en todos» both reach it through `prepareSignOut` (`src/components/progress-sync/prepareSignOut.tsx`), which loads the sign-out dialog only when it has to ask and, if the sign-out code fails to load, still signs out after forgetting the account traces:
 
 1. With the import still `pending`, it signs out without clearing: that progress was never in the account.
 2. With `leftOut`, it asks whether to import the rest, discard it, or cancel the sign-out. Importing the rest starts an undoable import batch first (reused by a retry of the same sign-out); with an expired session or a read-only character it signs out without sending or clearing, and if the batch cannot start it stays signed in.
 3. It captures unsent marks and flushes, up to three rounds, until the queue is empty.
-4. Only with an empty queue does it stop the syncer and remove the progress, queue, state, lock and `ta-web:character` keys, then hand any stash in `ta-web:progress-guest` back to `ta-web:progress`, since it never belonged to the account. If the send fails for network, server or rate-limit reasons, it returns `false` and the button stays signed in. If the session had already expired (401), it signs out without clearing, so progress that exists only here is not lost.
+4. Only with an empty queue does it stop the syncer and remove the progress, queue, state, lock, `ta-web:character` and recent-characters keys, then hand any stash in `ta-web:progress-guest` back to `ta-web:progress`, since it never belonged to the account. If the send fails for network, server or rate-limit reasons, it returns `false` and the button stays signed in. If the session had already expired (401), it signs out without clearing progress, so progress that exists only here is not lost.
+5. Whenever the member does sign out, even with an expired session, `forgetAccountTraces` (`src/lib/progress-sync/account-traces.ts`) also removes what the account leaves besides progress: the resume record, the «Encima del juego» keys (`ta-encima…`), the email waiting for verification in `sessionStorage` and this device's offline guides. It never throws, so blocked storage does not block the sign-out.
 
-`clearLocalProgress` is the other exit: after the account is deleted it stops the syncer and removes the same keys without sending anything, because there is no account left to send to and the next person on the browser must not see the deleted account's progress (see [Member screens](member-screens.md#data-export-and-deletion)).
+`clearLocalProgress` is the other exit: after the account is deleted it stops the syncer and removes the same keys without sending anything, plus the planner state of the account's characters (`ta-web:planner:<id>` for the characters in `ta-web:character`, the bound one and those `/api/me` still lists, never the loose key or another account's) and the account traces, because there is no account left to send to and the next person on the browser must not see the deleted account's progress (see [Member screens](member-screens.md#data-export-and-deletion)).
 
 ## Tests
 

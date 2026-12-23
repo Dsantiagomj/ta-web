@@ -42,6 +42,8 @@ sources:
     resource: repo://src/lib/site-copy/navigation.ts
   - id: openwiki-source-0541138ab33ba7b069dd2d9c
     resource: repo://tests/e2e/guias-dofus.spec.ts
+  - id: openwiki-source-aa30c412faf864bf6cc7181a
+    resource: repo://tests/integration/dofus-guide-queries.test.ts
   - id: openwiki-source-030fff9a24dad34718a579b7
     resource: repo://tests/unit/dofus-index-cards.test.tsx
   - id: openwiki-source-349bba9237ee8f6bb526add4
@@ -50,10 +52,10 @@ sources:
     resource: repo://tests/unit/dofus-index-view.test.ts
   - id: openwiki-source-b9fc2eac8ee9b162727decdc
     resource: repo://tests/unit/dofus-nav.test.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Dofus guides index and menu
@@ -83,7 +85,7 @@ A published card carries `data-tilt` and a `dcard__foil` layer, a holographic sh
 
 ### Quest progress on the cards
 
-The page also reads `readDofusQuestRows` (`src/lib/dofus-guides/queries.ts`) inside the same cached read: for each published Dofus, its quest rows as the progress counts them (`partQuestRows`), each row the DofusDB IDs of its quests, so a row of alternatives counts as done with any of them. `dofusIndexView` writes them on each published card's cell as `data-q` (`questRowsAttr`: rows separated by spaces, alternatives by commas, `"10 11,12"`); a Dofus in preparation gets none. The HTML is the same for everyone. For a Premium member the quest-done island, which the account menu loads only with Premium, appends a `dcard__done` bar and percentage to each card with `data-q` and fills it from the member's done quests (see [Checklist progress](../checklists/progress.md#quest-done-outside-a-checklist)). `readDofusQuestRows` is separate from `readDofusList` because the header menu reads the list on every page and only the index needs the rows; it reads without `select` on the Dofus guides and achievement pages, because Payload returns `hasMany` relationships inside arrays empty when `select` is set.
+The page also reads `readDofusQuestRows` (`src/lib/dofus-guides/queries.ts`) inside the same cached read: for each published Dofus, its quest rows as the progress counts them (`partQuestRows`), each row the DofusDB IDs of its quests, so a row of alternatives counts as done with any of them, while quests an achievement asks for together (`readSharedQuests`) count as one row each, once, even when a single guide explains them all. `dofusIndexView` writes them on each published card's cell as `data-q` (`questRowsAttr`: rows separated by spaces, alternatives by commas, `"10 11,12"`); a Dofus in preparation gets none. The HTML is the same for everyone. For a Premium member the quest-done island, which the account menu loads only with Premium, appends a `dcard__done` bar and percentage to each card with `data-q` and fills it from the member's done quests (see [Checklist progress](../checklists/progress.md#quest-done-outside-a-checklist)). `readDofusQuestRows` is separate from `readDofusList` because the header menu reads the list on every page and only the index needs the rows; it reads without `select` on the Dofus guides and achievement pages, because Payload returns `hasMany` relationships inside arrays empty when `select` is set.
 
 ## Search and filters
 

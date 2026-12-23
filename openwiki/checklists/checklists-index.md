@@ -56,10 +56,10 @@ sources:
     resource: repo://tests/e2e/checklists-index.spec.ts
   - id: openwiki-source-bf0358ac0653930e90e96da5
     resource: repo://tests/unit/checklist-poster-progress-endpoint.test.ts
-generated: { by: "claude-code", at: "2026-12-21T11:00:22.980Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-21T11:00:22.980Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Checklists index
@@ -116,7 +116,7 @@ The last poster is the teaser from the `checklists-index` global (`src/globals/C
 
 Each model also carries the `name` the menu shows for that checklist and its `egg` (its Dofus guide's egg, or the first crown egg for the rush), added by `withCardData` from the same `checklistEntries`, because the first-sign-in import dialog lists checklists without the posters (see [Progress sync](../members/progress-sync.md)). A model with no menu entry stays as is, and one without an egg gets no `egg` field. The cache key changed to `checklist-poster-models-2` when the name was added (UX-14), so entries cached without it are not reused.
 
-`readPosterModels` (`src/lib/checklists/poster-models.ts`) builds them from `readPublishedChecklist`, the same cached read as the checklist page, so it repeats no work. The endpoint itself caches under the `checklists` tag, sends the JSON plain for Next to compress, and lets the browser keep it for five minutes. `posterPct` (`src/lib/checklists/poster-progress.ts`) computes the percentage with `checklistModel` and `progressPct` for steps and `soulsPct` for souls (see [Checklist progress engine](progress.md)).
+`readPosterModels` (`src/lib/checklists/poster-models.ts`) builds them from `readPublishedChecklist`, the same cached read as the checklist page, so it repeats no work. The endpoint itself caches under the `checklists` tag, sends the JSON plain for Next to compress, and lets the browser keep it for five minutes, with an hour of `stale-while-revalidate`. `posterPct` (`src/lib/checklists/poster-progress.ts`) computes the percentage with `checklistModel` and `progressPct` for steps and `soulsPct` for souls (see [Checklist progress engine](progress.md)).
 
 ## Card art import
 

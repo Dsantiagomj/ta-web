@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d8aedd8f295140d98cc885fab9ed873b7264d4f931320c3a4e83413f4b1be336",
+  "pageVersion": "sha256:433270fbe79432abe5c6aff346d1c09b594e951f6de2ce30dd82c94e85bc2efd",
   "claims": [
     {
       "id": "claim_e97b7faae96347829651241253151df3",
       "statement": "pnpm import:checklist-progresion reads the progression route from docs/research/checklist-progresion-1-200.md and the step numbering from docs/research/checklist-progresion-numeracion.json by default, refuses remote or production databases without their flags, and writes nothing without --apply.",
       "evidence": [
         {
-          "resource": "repo://package.json#L38-L38",
-          "version": "repo-lines-v1:sha256:77af08e6ab470c36090c0d122ec0c91d5c04646bdda7a2766675811fa1e22d2c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhZjA4ZTZhYjQ3MGMzNjA5MGMwZDEyMmVjMGM5MWQ1YzA0NjQ2YmRkYTdhMjc2NjY3NTgxMWZhMWUyMmQyYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhZjA4ZTZhYjQ3MGMzNjA5MGMwZDEyMmVjMGM5MWQ1YzA0NjQ2YmRkYTdhMjc2NjY3NTgxMWZhMWUyMmQyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2M0ZTU5ZjdjYzk4M2I3NzEwZDViMzZkZDVkNDc0YTc1NGE1YTc5MzBhODFhZDkwYTkzMGE0ZTRiMDdjZThhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODc3OGI1ZTc2N2JkMjE3OGVmODhjNTk1NGYyNmQyYjI1ZDI0ZDBhZTBkMWE5ZWFiZWFiMWQzZTc5NjFiMzVkYSJ9"
+          "resource": "repo://package.json#L40-L40",
+          "version": "repo-lines-v1:sha256:77af08e6ab470c36090c0d122ec0c91d5c04646bdda7a2766675811fa1e22d2c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhZjA4ZTZhYjQ3MGMzNjA5MGMwZDEyMmVjMGM5MWQ1YzA0NjQ2YmRkYTdhMjc2NjY3NTgxMWZhMWUyMmQyYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhZjA4ZTZhYjQ3MGMzNjA5MGMwZDEyMmVjMGM5MWQ1YzA0NjQ2YmRkYTdhMjc2NjY3NTgxMWZhMWUyMmQyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTZmNzFlOGEzOWRlMTgyZjJkZDNjMDJmM2NkZjE2MGU2MWRmNmQ0YzdiMjFhOWFkMTY3NzFjMmZhMWZjY2MyMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODc3OGI1ZTc2N2JkMjE3OGVmODhjNTk1NGYyNmQyYjI1ZDI0ZDBhZTBkMWE5ZWFiZWFiMWQzZTc5NjFiMzVkYSJ9"
         },
         {
           "resource": "repo://scripts/import/import-checklist-progression.ts#L1-L17",
@@ -16,7 +16,7 @@
         },
         {
           "resource": "repo://scripts/import/import-checklist-progression.ts#L42-L70",
-          "version": "repo-lines-v1:sha256:c159cecffb66b193d3062c26241e1794a862a898af070d28a17eafb885b7f15f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiNDJmN2NkMmQ5YzA4OWYxZjhhNGYyYTY2ZDVhNjcyYjhiOTllMzZkZjdjYzNhOTQ3NDc4YjUxNWVmYmNhM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmNzY4YjJjZmI3YjM4MWE4ZWEzMDYyMTgxMDQ2NWVlNGM4MmZjNDNiNGVkMzdlNGMyNDM2ZGM0NWU2ODdmMDYifQ"
+          "version": "repo-lines-v1:sha256:c159cecffb66b193d3062c26241e1794a862a898af070d28a17eafb885b7f15f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiOThkYTFhYmIzYmM3NzAyN2YyMmY1OTI1OTY5Mjg3OTMzY2JlMDQ2MjlkYWI3Y2UwZjNhYzc2YTQ4YTZmNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmNzY4YjJjZmI3YjM4MWE4ZWEzMDYyMTgxMDQ2NWVlNGM4MmZjNDNiNGVkMzdlNGMyNDM2ZGM0NWU2ODdmMDYifQ"
         }
       ]
     },
@@ -181,10 +181,78 @@
           "version": "repo-lines-v1:sha256:1a8e812e0c7457f8bc7a8220f571ccd14a7aa6b032fb1503d9a4a8890de845d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ODMyZTZhM2E4YThkOWYzZGI2MzEwZWYzNzJkNzI5M2NiYzU1ZjAxZDBiY2ZiNTc0MjlhNTcyOThhYjg4ZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkNjE5MDk0NGZiZDMyOGRkZGRiY2FkOGUwZmE3NDkxZDliNDdjYjFhZjhhZDc3YmU2MWVkNDAwYmI3ZTkyYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjZjEwNzdjZTkxZThiODg5MTE5ZWE0ZDA0NDYzODc5MzUxOGRjOWVmNTQ4NjNlZGFlYjdjNWEyZTdiODUzMmYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_0e27623789794bd8a7cbd420c4881fb1",
+      "statement": "pnpm import:checklist-captures runs scripts/import/import-checklist-captures.ts, which refuses remote or production databases without their flags and writes nothing without --apply; loadCaptures refuses a missing checklist or one with unpublished changes, writes the route change and the souls in one published save, and the script exits 1 listing the problems when there are any.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L39-L39",
+          "version": "repo-lines-v1:sha256:8b8e430f89e07b36e6674e4ad523ace2a6e45ba0e62e37ea567a99919c5357ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI4ZTQzMGY4OWUwN2IzNmU2Njc0ZTRhZDUyM2FjZTJhNmU0NWJhMGU2MmUzN2VhNTY3YTk5OTE5YzUzNTdhZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI4ZTQzMGY4OWUwN2IzNmU2Njc0ZTRhZDUyM2FjZTJhNmU0NWJhMGU2MmUzN2VhNTY3YTk5OTE5YzUzNTdhZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2M0ZTU5ZjdjYzk4M2I3NzEwZDViMzZkZDVkNDc0YTc1NGE1YTc5MzBhODFhZDkwYTkzMGE0ZTRiMDdjZThhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmM2MGEyMGI4YTgyMmVlYzBkYzE4MmQyNzBiMmQwYjYwNjkyMmIxY2VhYzliNTBjMzU5N2M4OWY1NmE1ZjY3MiJ9"
+        },
+        {
+          "resource": "repo://scripts/import/checklists/load-captures.ts#L19-L76",
+          "version": "repo-lines-v1:sha256:45a3358444f7b5f95180937f1af1a1bd2d3dd230529408618ab7feaa2d2ca900:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhZDMzNjdkZDAwMGFlMThjNDRlMGM0MDM0MWNiMDQ3MGI0MTQyMmJiMmNjYzYxMTVmYjE3NDNhMDUxYmIyNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0M2VjOTJiZTkzYTA2YzAxOGQzYTdhNGMxNjFkOWNhOWJmNzZlNDZhN2E2MjNiMjJjYjBjMDk4MmRmNTE4MDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://scripts/import/import-checklist-captures.ts#L1-L44",
+          "version": "repo-lines-v1:sha256:955f258af3c8c94f56d66c992fdba999bfa5924f47bf7967257f657fae8131d3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwNTJhOTUwMzA0YTE3NTNiM2JlMDdlNDQ1MDZhNTViNmI5ZGUwZWQ1ZjVlNmQ4MGRiMzFhNzk3ZDdkMDQ1YmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/integration/checklist-page-queries.test.ts#L279-L329",
+          "version": "repo-lines-v1:sha256:dd41a2d5177ab8972d5b6e49a102230d97f78a8fbf99fb0128dc46b711596281:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMzYyODRkYWEwYWMyMzk3NjNiZDA1YTA0NWZlYTEzNmEzNzM4NGNhMjllNGEzN2Y5Y2M2ODNjZTM3OWViNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NzVlOTRhOTA0YWM0OWIzMTU0ZDQ2NzJhNjZlODYyOWI4NmRhYzc0ZTNlMjkzN2JlNjkyN2FlM2RhMTFjNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2YThiMDBmYTc4ZjNkMGUzM2VjZjQ1YjM0MDI2MDFiYjQxYjlkNDU0N2EyYjQ1Zjc2ODEwY2ZiNTZiZWNlNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiM2I5MDlhNmM0MzQ2YTFjMGI2ZjczNGE3ODA3ZmY4ZDRjNmFjNjljYjc1YTg5NjBiZjJiMTc0YmFkYWU5OTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_22416d5a78a0429e9075b975fd73272e",
+      "statement": "planRoute reorders the stored progression steps 26 to 40 by their legacyNumber keys so the Kwoknan comes before the Ocre dungeons, changes only four step texts and one zone, keeps everything else each step carries, does nothing when already applied, leaves a zone Torre changed, and reports a problem when the block is in neither order or a text no longer matches.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/checklists/progression-route.ts#L1-L105",
+          "version": "repo-lines-v1:sha256:90826596079394661d9f6c4aac3800ac5b97418e7e18b399f6e2cf11f88dc24f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4ZWU1ZjRiM2UxZjBhM2JlMGRiYzBkYzFkMjU2NDMzOTY0MGVlZmEwNDM0NTA3YjlhMjdjZDhmNGFhNzkxOTM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/unit/import-checklist-route.test.ts#L26-L81",
+          "version": "repo-lines-v1:sha256:a5b8a032ebeb48a444c464410dd7d19cc9e53cffd3a89480b90896191ff94a3b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczOWQ5MmY2MGU1NjAyMTg3ZWQ3ZTZkYzg2ZGI2ZjhhYWRjZWJlZWJlMDBkYjM2MjQwOTQyODUwZDMyMmQ3MmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiMjM5YmUxYzljOTk2ZjFiYmFmZjgwYTY4ZGIwMTJiZWRmNTM1MWVkZDAzMGU4ZjRjODVjYTk2ZDkyMWEwMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f6e371b2c1544b2aab02b91f9463272f",
+      "statement": "planCaptures fills each PROGRESSION_CAPTURES step with its bosses' Payload IDs only when the step still contains the expected text and every boss is stored, keeps steps that already have souls, and asks no soul before the Kwoknan step 34 or after the Ocre is handed in.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/checklists/progression-captures.ts#L1-L103",
+          "version": "repo-lines-v1:sha256:90a163cb870009397e517048f56c3f6ff16e0c28f95eb533e1e95f7c603d1997:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzZWYyYTAxNTcxNTBjYTZjOTNiMzExMDZiNWRhODRiMTRhMGFiMDlkOWVkZWE2NGE0YmY4OWQ3NzkwMjI2ZmFjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/unit/import-checklist-captures.test.ts#L24-L109",
+          "version": "repo-lines-v1:sha256:baf2fee5a7b16c42245f8e2e43394f3bbb91708af44719b63fc58a13f049835a:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzZjhkZmZkMDdlOTNkNjlhYWJjNzgyZGQxYTkyZWFkZjlhNDZjNGE1ODliMjIxMTdhNzNlYzM3ZjAwYTUxOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0YzBhOTdlN2VmNjc4YzZiYThmMzE4NmU0NjNjNWMxMDkwOWU5YjBmNDk2ZDc2MjMxMDA4OGNlYWMzMjY3ZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7b086d0bfde440adb0c80b0a1b7df58c",
+      "statement": "loadChecklists compares steps without their captures and, when it rewrites the steps, carries over the souls each stored step already has by stepId, so a checklist rerun never erases them.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/import/checklists/load.ts#L137-L163",
+          "version": "repo-lines-v1:sha256:c7f312471619e33ec07a2a76076937752efeaa6da709c778c47e96f4b5a4991e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZTM3Njc0MzkyMTIxNzg5NTZlMDFhNDkwMWFhNTJkN2RjMTZjZjBhMzQ3MzYzN2E5NjNmMjM0OWQxMmYwNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhZjBkNjI5YTAxMmQ4NzRhMzhkNzYwOWQ2NzI3NDg3MzM4NTUyZWNlNGY3MTg5NWEyM2E4ODA1YjY0Y2I3NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5YjQzOWQ3ZGVmNWJkZDQ1ODBlMDNlZGIzMWNhZjhmYzhhMTIwZjJhNjA1NGM2ZTQ0ZGEzMDQ5MmYxN2MzMmUifQ"
+        },
+        {
+          "resource": "repo://scripts/import/checklists/load.ts#L716-L718",
+          "version": "repo-lines-v1:sha256:15c98b9ac256c2cf53175ad8f7ed5784f11d5880326fc648c6f97be8de05c070:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2I3ZDcyYzBmOTEyYzkxNzIzYTQyMGMxNzE0M2U3MDk4NDUzMDA3MzEzNmY5OTA3OGRiOWU2ZWMxZmJmN2JhZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWJlNTc3MTk3YTUyNDA5NzQ1YjI1ZDIyYjcxOGVlMWE0NTA2ZjI5OTI4NDFjNWUyYmI3NjRmMWNmODk1NDU1YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjViZDM4ZGU0ZTZmYjRiYjI3NzJiYmE5ZTRmMTc4NTRiYWE0YTNmNzRjNzUyMGRhMTBlOTZmYTg1YzgwZmMyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmQ2ZTlkYWRiN2JiNDVjNDU0OTQwZDE3M2YwMTI2ZWQwMTI1MWIwNzMyNWYxY2FmMDdkYTgwYzY3NTYyNTdkZiJ9"
+        },
+        {
+          "resource": "repo://scripts/import/checklists/load.ts#L772-L772",
+          "version": "repo-lines-v1:sha256:1ad483f654ab4d036a3a8fa218b46856c66f4d2698f8f43b34d58d0c7bbe22c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWFkNDgzZjY1NGFiNGQwMzZhM2E4ZmEyMThiNDY4NTZjNjZmNGQyNjk4ZjhmNDNiMzRkNThkMGM3YmJlMjJjMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWFkNDgzZjY1NGFiNGQwMzZhM2E4ZmEyMThiNDY4NTZjNjZmNGQyNjk4ZjhmNDNiMzRkNThkMGM3YmJlMjJjMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDE3MjZmNDE4MjNlZmJiYzcxMjExNzVmYjAxNWVjYWYwMTc4MTQ4YjU4OTJhY2NmMjUwMTkwM2JiYWM5ZGY0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmE5ZGIxOTMyNjJjNmEyZDQ2ZjMxNGRhZDdjYTZhZGQ3NDM5NmMwZjVmYmRjN2NmZjk4ZTQxNDJlMjc5ZTcyMiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-01T11:09:53.569Z"
+    "at": "2026-12-23T11:00:26.233Z"
   }
 }

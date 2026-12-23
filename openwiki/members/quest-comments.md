@@ -4,6 +4,8 @@ title: Quest guide comments and moderation
 description: Member comments at the end of quest guides, the /api/comentarios API with its rules, limits and check order, automatic hiding after three reports, the lazily loaded island and its closed-beta reveal, and the panel's moderation queue with member blocking.
 tags: [members, comments, moderation, api, payload-admin]
 sources:
+  - id: openwiki-source-4f7998a2b83ba389858e871b
+    resource: repo://src/app/(frontend)/api/comentarios/miembro/route.ts
   - id: openwiki-source-eec436a9dcb7734a62bf153f
     resource: repo://src/collections/editorial-access.ts
   - id: openwiki-source-c46dfd6e94656494b7d9df7b
@@ -16,8 +18,14 @@ sources:
     resource: repo://src/components/admin/comments/moderation.ts
   - id: openwiki-source-a9f8450a5d65f62dca59f0c3
     resource: repo://src/components/game/comments/beta-reveal.ts
+  - id: openwiki-source-124014ac55853479eb854df7
+    resource: repo://src/components/game/comments/call.ts
+  - id: openwiki-source-7e4ac065f9073e6db906318c
+    resource: repo://src/components/game/comments/CommentsIsland.tsx
   - id: openwiki-source-a64a6f33d44864940b91cc8b
     resource: repo://src/components/game/comments/CommentsSection.tsx
+  - id: openwiki-source-63862d03660087d7fce77c81
+    resource: repo://src/components/game/comments/thread.ts
   - id: openwiki-source-2c139f34b50dd107e988159d
     resource: repo://src/components/game/PageEnhancements.tsx
   - id: openwiki-source-0d7f0440de5916ec086fbcfe
@@ -32,10 +40,12 @@ sources:
     resource: repo://src/lib/members/schema.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
     resource: repo://src/payload.config.ts
-generated: { by: "claude-code", at: "2026-12-18T11:00:27.605Z" }
+  - id: openwiki-source-92a85480fe567edbd36461e0
+    resource: repo://tests/unit/comments-thread.test.ts
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Quest guide comments and moderation
@@ -47,7 +57,7 @@ guide page (ISR) ── CommentsSection: title + empty mount ──┐
                                                            │ near the section (800px)
 PageEnhancements ── import() CommentsIsland ── portal ─────┘
         │                    │
-        │ beta: /api/me first │ GET/POST/PATCH/DELETE
+        │ beta: getMe first   │ GET/POST/PATCH/DELETE
         ▼                    ▼
   reveal only with      /api/comentarios ── http.ts ── store.ts ── member_comment, _report, _block
   a session                                                 ▲
@@ -77,9 +87,10 @@ A comment is signed with the author's default character (its name and class head
 
 ## API
 
-`src/lib/comments/http.ts` handles `/api/comentarios`. Every response is `private, no-store`, and writes check, cheapest first: accounts on (404), same-site `Origin` (403), session (401), JSON content type and an 8 KiB body (415, 413), the body with no unknown keys (400), then the database work.
+`src/lib/comments/http.ts` handles `/api/comentarios`. Every response except the public thread is `private, no-store`, and writes check, cheapest first: accounts on (404), same-site `Origin` (403), session (401), JSON content type and an 8 KiB body (415, 413), the body with no unknown keys (400), then the database work. Failures go through `replyToFailure`, so a member deleted mid-request gets 401 (see [Member accounts and sign-in](accounts-and-auth.md)).
 
-- **`GET /api/comentarios?guide=<id>&before=<cursor>`** is public when accounts are open: a page of published comments plus what the viewer may do. A signed-in viewer gets `canWrite` (false when blocked) and their author signature; each comment says whether it is the viewer's own, still editable, or already reported by them. In the closed beta it answers 404 without a session.
+- **`GET /api/comentarios?guide=<id>&before=<cursor>`** is the public thread, the same for everyone: a page of published comments with `viewer: { signedIn: false }`. It never reads the session, so the CDN can keep it with `public, max-age=0, s-maxage=60`. That minute is the longest a hidden, deleted or blocked comment still reaches visitors; the header has no `stale-while-revalidate` or `stale-if-error`, which would stretch it. It answers 404 unless accounts are fully open (`membersMode` is `on`): the closed beta has no public thread.
+- **`GET /api/comentarios/miembro?guide=<id>&before=<cursor>`** (`handleMemberCommentsGet`, a `force-dynamic` route) is the same thread as a signed-in member sees it, `private, no-store`: `canWrite` (false when blocked), their author signature, and per comment whether it is their own, still editable, or already reported by them. It answers 404 with accounts off, 400 `invalid_guide`, and 401 without a session.
 - **`POST /api/comentarios`** `{ guideId, body }` publishes. After validation it refuses blocked members (403 `blocked`), takes the hourly limit before asking Payload anything (so invented ids cannot cause unbounded queries), checks that the guide exists and is published (404 `unknown_guide`; `guidePublishedInPayload` is shared with the step-notes API, see [Step notes](step-notes.md)) and answers 201 with the comment.
 - **`PATCH /api/comentarios/[id]`** `{ body }` edits the author's own published comment inside the window (409 `edit_window_closed` after it).
 - **`DELETE /api/comentarios/[id]`** deletes the author's own comment (204, or 404).
@@ -87,9 +98,11 @@ A comment is signed with the author's default character (its name and class head
 
 ## The guide island
 
-`CommentsSection` (`src/components/game/comments/CommentsSection.tsx`) renders at the end of a quest guide only the title, a subtitle and an empty mount with the guide id; with accounts off it renders nothing. `PageEnhancements` loads `CommentsIsland` with `import()` when an `IntersectionObserver` sees the section within 800px, and paints it through a portal (see [Design system components](../frontend/design-system-components.md) and [Guide page](../frontend/guide-page.md#comments)). The island uses only React and `fetch`, without `src/components/ui/` or `react-dom/client`, because guide pages sit near the 150 KB JavaScript budget.
+`CommentsSection` (`src/components/game/comments/CommentsSection.tsx`) renders at the end of a quest guide only the title, a subtitle and an empty mount with the guide id; with accounts off it renders nothing. `PageEnhancements` loads `CommentsIsland` with `import()` when an `IntersectionObserver` sees the section within 800px, and paints it through a portal (see [Design system components](../frontend/design-system-components.md) and [Guide page](../frontend/guide-page.md#comments)). The island uses only React and `fetch`, without `src/components/ui/` or `react-dom/client`, because guide pages sit near the 155 KB JavaScript budget.
 
-In the closed beta the section arrives `hidden` in the ISR HTML, so visitors and crawlers see nothing. `beta-reveal.ts` asks `/api/me` and unhides the section only for a signed-in member, as `AccountSlot` does for the account button; without a session, on error or offline it stays hidden.
+In the closed beta the section arrives `hidden` in the ISR HTML, so visitors and crawlers see nothing. `beta-reveal.ts` asks the page's shared session lookup (`getMe` in `src/lib/site/me.ts`, the one `AccountSlot` uses) and unhides the section only for a signed-in member; without a session, on error or offline it stays hidden.
+
+`thread.ts` chooses which thread the island reads. `isMember` asks `getMe`, or answers "not a member" at once when no cookie hints at a session (`MAY_HAVE_SESSION`), and gives up after `WAIT_MS` (3 s, the same cap as ads) with "unknown". `requestThread` reads the member thread for a member; for an unknown viewer it tries the member thread within the same 3 s and falls back to the public thread, which the CDN serves even if the app does not answer. A 401 from the member thread (a session that ended) also falls back and marks the viewer as not a member. The island keeps the answer in a ref, so later pages do not ask again. `call.ts` sends writes (publish, edit, delete, report) with `keepalive`, so closing the tab right after a click still delivers them.
 
 The island lists comments, shows ages that refresh every minute, offers a «…» menu per comment (edit within the window, delete, report) that closes with Escape, an outside click or focus leaving, and reports through a native `<dialog>` with the reason as radios.
 
@@ -100,17 +113,17 @@ The island lists comments, shows ages that refresh every minute, offers a «…�
 - Tabs are links: **Reportados** (comments with active reports, or auto-hidden and not yet reviewed), **Ocultos** and **Todos**, newest first.
 - Row actions: hide, show again, «Está bien, dejarlo» (keep, which clears the reports) and delete. The first three mark the existing reports as reviewed.
 - **Block** stops a member from commenting and hides their published comments with `hidden_by = block`. **Unblock** lets them comment again and shows the comments the block hid; those hidden by reports or a moderator stay hidden. Neither changes anything when repeated. While the author is blocked, nothing of theirs can be shown again, and the row offers «Desbloquear» instead of «Bloquear» and no «Volver a mostrar».
-- Block, unblock and show again take a per-member lock inside the transaction, so a «show again» that races a block cannot publish a blocked member's comment.
+- Block, unblock and show again take a per-member lock inside the transaction, so a «show again» that races a block cannot publish a blocked member's comment. Unblock first locks the member row (`holdMember`, in the order `src/lib/members/locks.ts` sets) and does nothing if the member is gone.
 
 The actions are server actions (`actions.ts`). A server action is a POST anyone can send by hand, so each call re-reads the panel user from Payload's cookie and `moderation.ts` re-checks the right to moderate. A member session opens nothing here, because members are not Payload users. `src/lib/admin/comments-queue.ts` holds the pure functions for each row's label and buttons and for updating the list after an action, so leaving rows animate out.
 
 ## Account data
 
-The account export includes the member's comments (hidden ones too) and the reports they filed, never who reported theirs. Deleting the account removes comments, reports and the block row by cascade, plus the member's comment and report rate-limit counters (see [Member screens](member-screens.md#data-export-and-deletion)).
+The account export includes the member's comments (hidden ones too) and the reports they filed, never who reported theirs. Deleting the account removes comments, reports and the block row by cascade, plus the member's comment, edit and report rate-limit counters (see [Member screens](member-screens.md#data-export-and-deletion)).
 
 ## Tests
 
-- Unit: `comment-rules`, `comments-section`, `comments-island-logic`, `comments-view`, `comments-queue-overlap`, `comment-actions`, `admin-comments-queue`.
+- Unit: `comment-rules`, `comments-section`, `comments-island-logic`, `comments-thread`, `comments-view`, `comments-queue-overlap`, `comment-actions`, `admin-comments-queue`.
 - Integration, against Postgres: `member-comments`, `member-comments-http`, `comment-moderators`.
 - E2E: `cuentas-comentarios.spec.ts` (the `cuentas` project) and `panel-comentarios.spec.ts`.
 

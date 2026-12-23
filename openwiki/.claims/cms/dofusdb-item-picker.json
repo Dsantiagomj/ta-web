@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5fd61adb0b189e8b259f4b98c5e96701fc1cd16226be6179728b2fb639073392",
+  "pageVersion": "sha256:d55f0316b42f87bf2d40a89b887f5c8b2fe33499e7b7317c03a234c88aef5344",
   "claims": [
     {
       "id": "claim_3b80b5a81b984d2bad6cd723aaa832bb",
@@ -11,7 +11,7 @@
           "version": "repo-lines-v1:sha256:3bba81d250b2fda6f86ebb668d71d678116135ea783f675fe9df85effb718007:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2JiYTgxZDI1MGIyZmRhNmY4NmViYjY2OGQ3MWQ2NzgxMTYxMzVlYTc4M2Y2NzVmZTlkZjg1ZWZmYjcxODAwNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2JiYTgxZDI1MGIyZmRhNmY4NmViYjY2OGQ3MWQ2NzgxMTYxMzVlYTc4M2Y2NzVmZTlkZjg1ZWZmYjcxODAwNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTliOGJkNDE0MzMyNDdlY2IyZjI2OWI3YTE1ZDE3YTRjNjIwZWM2NTQ2NGM0OGE0NzM2ZmE5OTJkNzc0YjRiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDg4NDc2NmI5NjMwYzcwYTNmMmU3ZTc5YWE2ZDI0ZjAxMmJkYWU5MjQ4YmMzYjc5OGJkM2E3NDU2MWVjNDc4MiJ9"
         },
         {
-          "resource": "repo://src/collections/Checklists.ts#L220-L220",
+          "resource": "repo://src/collections/Checklists.ts#L219-L219",
           "version": "repo-lines-v1:sha256:da62ff176a7da742e9e78ef8c32fb18977d1821a10cd6296d99fc7f11e6fe8c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGE2MmZmMTc2YTdkYTc0MmU5ZTc4ZWY4YzMyZmIxODk3N2QxODIxYTEwY2Q2Mjk2ZDk5ZmM3ZjExZTZmZThjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGE2MmZmMTc2YTdkYTc0MmU5ZTc4ZWY4YzMyZmIxODk3N2QxODIxYTEwY2Q2Mjk2ZDk5ZmM3ZjExZTZmZThjMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGYzZWU0MGZhN2QzOThhOGNmZDJmOTE4MWZmYWNmMzYyNjVjM2RhNWU5NTM1NmQ3YjA3NTllZGFkMGUzYTA0NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODg5OGViYWYzNmMwNTUyOGRiYjAxZGY0YTE2ODgwYTRhN2QwZWM2MTI2YzFkYjY2MjU2YzJlOTU4OWE1ODc3YiJ9"
         },
         {
@@ -121,7 +121,7 @@
       "statement": "The search and import endpoints are registered in the Payload config next to the other site endpoints.",
       "evidence": [
         {
-          "resource": "repo://src/payload.config.ts#L145-L158",
+          "resource": "repo://src/payload.config.ts#L153-L166",
           "version": "repo-lines-v1:sha256:5adff313dc76e330c5a10503b803d09c42d408969d4cb32b49e7587ab58ca5f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiOTc5Njc3MmRjOGQ4NmEzYjhlNmIwNzkyNTYyYmZmOGE0ODBkODg5MDk4MmJkMmE3ZjE0MWYzMGUyN2IyNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NGQ4YzA3MzQyOTg5MzEwMTU3NmQ4OGQ5OTEyN2U4OWQ2ODkxZDNiMTdlODlkZjAyZWM5YWU3MDcwNWQ4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5MjhjN2NjMTNjMTg1MDk2ODg2MjM5ZmJhYzFkNTEzZWU3MDI3YjQyNjlmZDBjY2EyMWE5ZjRlMmM2NjI3OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3NWQwZTY5MmJiNzc2NDkwYjNiZDk1OWIwNjg3MDg5N2RkZDM1ZjI0ZTE0OTVjZWVkOWI1NjA0MWIwMTQxY2IifQ"
         }
       ]
@@ -145,14 +145,14 @@
       "statement": "An end-to-end test drives the real panel picker: searching by name, picking with the keyboard, a failed save, DofusDB being down, Esc to close and the narrow-your-search note.",
       "evidence": [
         {
-          "resource": "repo://tests/e2e/panel-objetos.spec.ts#L58-L160",
-          "version": "repo-lines-v1:sha256:fa79d7fdb388774efccf7c5fb614a9a691e240b247a93596a6601533b420d20d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1YTE0NTBlMmUzM2EyNGRlNjE4Y2I2OGQzNWUzODk0MDhlNmE0ZDc0YTc3MmU1NzljMjRiMzAxZDYzZWU2NWUyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZTI2NzQ5NjYyYTQ4MTY5NGY4MmUyNWM4ZTc5OTE0OGNjY2FlYzY5MTI2MmE3MmQ5Yjg3NGJkNWZlYWQ1MjE2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://tests/e2e/panel-objetos.spec.ts#L58-L169",
+          "version": "repo-lines-v1:sha256:7a284bfba6cb95e2e0a292aea6c46fe158cc3cecc8b02ea32e712e1a627119d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1YTE0NTBlMmUzM2EyNGRlNjE4Y2I2OGQzNWUzODk0MDhlNmE0ZDc0YTc3MmU1NzljMjRiMzAxZDYzZWU2NWUyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZTI2NzQ5NjYyYTQ4MTY5NGY4MmUyNWM4ZTc5OTE0OGNjY2FlYzY5MTI2MmE3MmQ5Yjg3NGJkNWZlYWQ1MjE2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-15T11:00:29.735Z"
+    "at": "2026-12-23T11:00:26.233Z"
   }
 }

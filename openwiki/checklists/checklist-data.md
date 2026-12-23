@@ -50,10 +50,10 @@ sources:
     resource: repo://tests/unit/checklists-collection.test.ts
   - id: openwiki-source-7b3622645d9508310c14db47
     resource: repo://tests/unit/next-config.test.ts
-generated: { by: "claude-code", at: "2026-12-22T11:00:25.915Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-22T11:00:25.915Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Checklist data and import
@@ -93,7 +93,7 @@ The form is arranged for Torre (S4 of the panel writing work): `name` on top and
 
 Access follows the editorial rules: visitors read published documents, panel users read everything and create and update. Deleting uses `adminOrNotImported('importSnapshot')`: an admin deletes any checklist, an editor only one the import did not create (see [Admin panel](../cms/admin-panel.md)). The collection sets `disableDuplicate: true`, because a copy would carry the same step identifiers and two checklists would share progress.
 
-The collection mounts `GET /api/checklists/:slug/details` and `GET /api/checklists/poster-progress`, and expires cached pages through `checklistsRevalidation`: a draft save expires nothing; a published change only to fields its own page shows (the steps, `completedBy`, prerequisites, kind, ambience, the souls fields, `importSnapshot`, `contentUpdatedAt`) expires that checklist's page, the sitemap and the index posters' progress; any other published change, publishing, unpublishing or deleting expires the data of every checklist and Dofus guide (a Dofus guide links its checklist), the posters' progress and the sitemap, plus the checklist lists when a field they read changed (see [Cache revalidation on publish](../architecture/cache-revalidation.md)). A checklist of some 200 steps is larger than Next's default 1 MB Server Action body, so `next.config.ts` raises `experimental.serverActions.bodySizeLimit` to 10 MB for the panel's saves (`/admin` sits behind Cloudflare Access). When a published checklist changes its slug, `trackSlugMove` and `applySlugMove` add a redirect from the old address (see [Redirects, sitemap and robots](../operations/redirects-and-seo.md)). A hidden `contentUpdatedAt` date, set by `trackContentDate` when a panel user publishes a content change, gives the checklist's «Actualizado el» date (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
+The collection mounts `GET /api/checklists/poster-progress`, and expires cached pages through `checklistsRevalidation`: a draft save expires nothing; a published change only to fields its own page shows (the steps, `completedBy`, prerequisites, kind, ambience, the souls fields, `importSnapshot`, `contentUpdatedAt`) expires that checklist's page, the sitemap and the index posters' progress; any other published change, publishing, unpublishing or deleting expires the data of every checklist and Dofus guide (a Dofus guide links its checklist), the posters' progress and the sitemap, plus the checklist lists when a field they read changed (see [Cache revalidation on publish](../architecture/cache-revalidation.md)). A checklist of some 200 steps is larger than Next's default 1 MB Server Action body, so `next.config.ts` raises `experimental.serverActions.bodySizeLimit` to 10 MB for the panel's saves (`/admin` sits behind Cloudflare Access). When a published checklist changes its slug, `trackSlugMove` and `applySlugMove` add a redirect from the old address (see [Redirects, sitemap and robots](../operations/redirects-and-seo.md)). A hidden `contentUpdatedAt` date, set by `trackContentDate` when a panel user publishes a content change, gives the checklist's «Actualizado el» date (see [Share cards, JSON-LD and update dates](../operations/share-cards-and-structured-data.md)).
 
 ### Steps
 
@@ -102,7 +102,7 @@ A step's fields sit in five unnamed tabs (`placeInTabs` in `src/collections/fiel
 | Tab | Fields |
 |---|---|
 | «Texto» | `section`, `zone`, `segments`, `note` |
-| «Misiones» | `quests`, `achievements`, `bosses`, `dofus` |
+| «Misiones» | `quests`, `achievements`, `bosses`, `captures`, `dofus` |
 | «Necesitarás» | `needs` |
 | «Relación con otros pasos» | a `PanelNote` explaining quests that go on in another step, `closes`, `updates` |
 | «Imágenes» | `banner`, `icon`, `figure` |
@@ -126,6 +126,7 @@ Above the tabs, «Así se verá» (`StepPreview`, a `ui` field that saves nothin
   - `countsInTotal`, and `reusable` («Se conserva»: the totals take the largest quantity instead of the sum);
   - the `quests` that need it.
   The import never drops a row: what does not match an item stays as text.
+- **`captures`** («Almas para el Ocre»): the bosses whose soul is captured in this step for the Dofus Ocre, set by hand rather than deduced from `bosses`, because many steps name a dungeon that is cleared in another one. The step shows the soul stone it needs (`src/lib/checklists/soul-stones.ts`) and a box that also ticks the soul in the Ocre checklist; a monster the Ocre does not ask for is not shown. It has no migration of its own: Payload stores it in `checklists_rels.monsters_id`, which `bosses` already uses, told apart by its path. `pnpm import:checklist-captures` fills it on the progression checklist (see [Progression checklist import](../data/progression-checklist-import.md)).
 - **`dofus`** («Dofus que da»): the Dofus guides of the Dofus the step gives. Together they are the checklist's Dofus road (the rush gives 26; one of its steps gives two).
 - **Art**: a `figure` (an NPC or an image, with an optional `name` that falls back to the NPC's name or the image's alt text, and a role), `bosses`, an `icon` and a `banner`.
 - **`legacyNumber`**: hidden, the step's number in the old checklist, for the progress migration.
@@ -196,7 +197,7 @@ A new ported checklist is created as a draft in «En preparación», so Torre re
 
 Only with `--apply` does it write.
 
-**Reruns keep Torre's edits.** Each write stores what the import wrote per field in `importSnapshot`. On a rerun a field is rewritten only when its stored value still equals the snapshot; a field Torre changed is left alone and reported. The fields depend on the entry: a ported checklist with steps writes name, description, order, Dofus guide, Squarespace link, prerequisites, steps, `completedBy` and `legacy`; a souls checklist the entry fields plus kind, quest and `legacy`; a link entry only the entry fields. Step zones are tracked separately per stepId, so a new zone reaches a step even when Torre edited other fields of the steps, while a zone he changed stays. A rerun with no changes writes nothing. The catalog's `ambience` (`forest` for the Silvestre, `snow` for the Hielos) is written only when the checklist is created; after that the field is Torre's. If Torre has a draft in progress, the change goes to his draft and is not published. A step keeps its stepId through reimports via its `legacyNumber`, and the resolve segments, step references and optional quests are written with those stepIds.
+**Reruns keep Torre's edits.** Each write stores what the import wrote per field in `importSnapshot`. On a rerun a field is rewritten only when its stored value still equals the snapshot; a field Torre changed is left alone and reported. The fields depend on the entry: a ported checklist with steps writes name, description, order, Dofus guide, Squarespace link, prerequisites, steps, `completedBy` and `legacy`; a souls checklist the entry fields plus kind, quest and `legacy`; a link entry only the entry fields. Step zones are tracked separately per stepId, so a new zone reaches a step even when Torre edited other fields of the steps, while a zone he changed stays. Steps are compared and rewritten without their `captures`, which this import does not bring: a rewritten step keeps the souls it already had (`keepCaptures`). A rerun with no changes writes nothing. The catalog's `ambience` (`forest` for the Silvestre, `snow` for the Hielos) is written only when the checklist is created; after that the field is Torre's. If Torre has a draft in progress, the change goes to his draft and is not published. A step keeps its stepId through reimports via its `legacyNumber`, and the resolve segments, step references and optional quests are written with those stepIds.
 
 The card art of each entry is imported by a separate command, `pnpm import:checklist-cards` (see [Checklists index](checklists-index.md)).
 

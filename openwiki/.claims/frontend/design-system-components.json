@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:200d265da92f702fc21fe3f61175e2ea03ae2e347046619a007f63839b687249",
+  "pageVersion": "sha256:10b920eb70b9eb07714b5bde32af07f16e03c06a09427781a550ab689ceb7541",
   "claims": [
     {
       "id": "claim_6299139e25f242d498d2e198fe5b22d6",
@@ -11,8 +11,8 @@
           "version": "repo-lines-v1:sha256:099ccdcb2203ba4ea6b7f48c1b0b9da72a94bda23898da9cf734372a2b3be638:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYTcxNzg2NzRlMTdmMWY1MjExNTNlMWUxN2MwZDc1YWM0ODgyZTVlNDZmMTMyZTVmMzQ5NjI1NjZhMDMwZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2ZWJiZWYzYjM4MDVhNjExMmQ1MmQ1M2QyNzVhMjYyYTEyMDMwMDc2MTg5NTliMDM5NDFiMzkzNWYzNDBmNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2NTY4OTliYjZjMDEwNzZkYmYxMzRkZDdiZjY2OWU3MzI5NzQ1NDgwYTEyMDhlMzg1ZjQzMjk1MzUyYTVkNzAifQ"
         },
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L231-L320",
-          "version": "repo-lines-v1:sha256:851aa12a4c09438e9dddc29db58a4d37b54f8837c277a9eff923e8422595cdc4:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlZWJiMjdiNjcxNTZkYzc2ODc5Yzc4NDcxYTMzNmYxMGNiYTBkNGVkMGU4OWMxZjdkMWU2MDkwMGUwMDZmMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMDJjMTcyODNiNGU3MWQ0MTc4MzZlMzg5MGQzY2QwZTU5YTk3OTVjNGMzYzI0NjA0NDgwZGI0YjY1NDdlMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L237-L330",
+          "version": "repo-lines-v1:sha256:84a5ce0360d014afea69380db710e6927d5b79b8cfa708956a09acda9bc46f30:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlZWJiMjdiNjcxNTZkYzc2ODc5Yzc4NDcxYTMzNmYxMGNiYTBkNGVkMGU4OWMxZjdkMWU2MDkwMGUwMDZmMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMDJjMTcyODNiNGU3MWQ0MTc4MzZlMzg5MGQzY2QwZTU5YTk3OTVjNGMzYzI0NjA0NDgwZGI0YjY1NDdlMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         },
         {
           "resource": "repo://src/app/(frontend)/sistema/page.tsx#L1-L10",
@@ -133,16 +133,20 @@
       "statement": "PageEnhancements is the only client island of these components; it turns every [data-copy] element into a focusable button named from data-copy-label and handles clicks with one delegated document listener.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L185-L253",
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L100-L100",
+          "version": "repo-lines-v1:sha256:e8ca09153e8f290a290b9bac3ea425dd37b1b9d66bbf427196d4d31d56afd857:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZThjYTA5MTUzZThmMjkwYTI5MGI5YmFjM2VhNDI1ZGQzN2IxYjlkNjZiYmY0MjcxOTZkNGQzMWQ1NmFmZDg1NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZThjYTA5MTUzZThmMjkwYTI5MGI5YmFjM2VhNDI1ZGQzN2IxYjlkNjZiYmY0MjcxOTZkNGQzMWQ1NmFmZDg1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjg4YTI0NTljYzA5ZjhhNWQ3NzRiZDhmODA2MmY3NmUzM2E3NzNmYTFmYjhiNGQyNjVlODI4YzkyMDRkMDE5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWNmYjUzZmM3OTU0MTdhZDcxYTQ2ZjNkMDUyMmI3Mjk1MjExMDkyMWRiNzlkYjVlNzk4YWZmZjJjNmRhNDEzYyJ9"
+        },
+        {
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L181-L249",
           "version": "repo-lines-v1:sha256:37df3d102fcd81a8d20b61646da96f0fb3af4ed519de05d16db41fef63c537c7:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiMDg3M2QxMTg5ZGFhNTRjYTMyNmEwNGUwMDlmNjUyNDRkODI4ZGUyOTBiMzk4NjhjZDVmOTY3MGNiMmM1OWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhYzlkZmU3ODlkMDQ0YjBhMzMwMGVhNDRjMGFkMDExN2Y5OTYzMmFmMWEwNTM2N2VhMTI0OTQyMDZlYzM1MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmYzk4YjZlMmM2NTg4NTE2MWQwMDRmNjNmODk5NzUxNDIwMGQ5ZmRiYzg3MmM3N2UyMWYwOGM5MTM2MDEzZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2M2QxYmVhYWVhMmRhZTE5NmYzMmYzY2NlYmM1YzU4MDg3ODQwNDVhZGRlMTJiMjdlMDA2NDVlYTQ1YjE0ZjYifQ"
         },
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L28-L35",
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L29-L36",
           "version": "repo-lines-v1:sha256:f0a9e465759c73afbd91e8b7e65e733e52326c827d411978ccb70874b65a0550:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcyYTQyOTM4MmIyZTE0NzE4ZTBlMzdiMDU3MGE4YTE3MDI5OTFmY2Q4NDk4Y2Q4NDA2MGE4YmY0ZjA1MDE3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjk3ZDAyNGNiZjBmODFiYzEzNDc2NmNiYzJkZjdjMTk2NmUyYTQzY2QxMjA5ZjlkYzQzZWE1MDRiMzA0M2U4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTI1MjlmNzFhZmZjNGI1N2FlMTgyOGVmZThhNGFlYWQxNmFhYWI3YTJlNDQ1YzNjMjRhMjRmMzlhMzZmMTE0ZSJ9"
         },
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L99-L104",
-          "version": "repo-lines-v1:sha256:8add2d9a2f3f418fbe7786752f511d6c9733589662c77a5481ac8bd26fe65847:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRiNDYxZWI2MTI1YTMyYmE1ZGE4NjNiMjVmYzg0ZWE4MjFhMzhiMzBkNTQ0MGQxZTQ0ZjhlZWMxNDI4YWFkZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjg4YTI0NTljYzA5ZjhhNWQ3NzRiZDhmODA2MmY3NmUzM2E3NzNmYTFmYjhiNGQyNjVlODI4YzkyMDRkMDE5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWNmYjUzZmM3OTU0MTdhZDcxYTQ2ZjNkMDUyMmI3Mjk1MjExMDkyMWRiNzlkYjVlNzk4YWZmZjJjNmRhNDEzYyJ9"
+          "resource": "repo://src/components/game/copy-buttons.ts#L1-L12",
+          "version": "repo-lines-v1:sha256:bba335fe1475b38a0a8077d7a908565dfb877a527c0eb3e7846555875524fa5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -151,11 +155,11 @@
       "statement": "Copying writes the data-copy value to the clipboard on click or on Enter or Space, shows 'Copiado: {value}' in a role=status toast and marks the element data-copied for 1.6 seconds, or shows the element's data-copy-failed message or 'Escribe {command} en el chat' when the clipboard write fails.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L106-L117",
-          "version": "repo-lines-v1:sha256:be454783b878a0e9316c69f47420fb56151aa7cec24aaf6c9a4129ceaed7f2ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlOTdiNWEzNTRkNzkwYWI4NzY4YWQ2YTUxZDc3ZjYxOGQwZDMwNzE0NzJmMGQ5NTM2NmRhMThlMDExNzlhM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0N2UwNDM4ZDZkOTQyNDA5ZjgwYzhhMWVmYTY3OWM0YTU3ZmIzNDQzMWIwZmY5YTNmMzhiYjNjMTM0ZTU4YTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1MGU3MmMzMDk1YzZkN2FmYmU0OWY2NGQ4ZTdjMzVjM2FhNTRiMzllYjljZjVmODExZDFjMGM0ZTAwM2JmODIifQ"
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L102-L113",
+          "version": "repo-lines-v1:sha256:be454783b878a0e9316c69f47420fb56151aa7cec24aaf6c9a4129ceaed7f2ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlOTdiNWEzNTRkNzkwYWI4NzY4YWQ2YTUxZDc3ZjYxOGQwZDMwNzE0NzJmMGQ5NTM2NmRhMThlMDExNzlhM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MWMyNTI4ODAwMjZlMjQ4ZDc3NDFjMjM0ZWY5Mzk3YTdhOTIzZTRhYTdhZGFiZTE3YTE2ZjdiYTBmZDIyYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1MGU3MmMzMDk1YzZkN2FmYmU0OWY2NGQ4ZTdjMzVjM2FhNTRiMzllYjljZjVmODExZDFjMGM0ZTAwM2JmODIifQ"
         },
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L198-L234",
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L194-L230",
           "version": "repo-lines-v1:sha256:e8063e6e60bf58f568094d56a29b2689baaa522161084ef18e8d5155bea38500:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0ZWVmMjU5YWQxZjBiZTIyMTU0ZGRjNWQyYzllNzc1OTQ4ZjQxODJhNmE1Zjg5NjVlMDg1NzA5ZWI3YmYzZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiMGZkMjg1MTM2ZmNhZmRmYWNiMGI2YzU0OTNkN2FiMTBmMzVjMjJkNzg4NjBhNjE3ZTI3Yjg4ODk1MzgyMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxZTkwNzYzNmVhNGY1N2E0MmI3ZjE4ZTYzNzkzNDRiYTdmYWJiZGM0OTk4MjMyOTE3OWFmZmRiM2RhZTNjYTgifQ"
         },
         {
@@ -169,11 +173,11 @@
       "statement": "A click without modifier keys on a video facade link inserts a youtube-nocookie iframe after it and focuses it, making the link inert so it stays under the player; with a modifier key the link behaves normally.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L119-L131",
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L115-L127",
           "version": "repo-lines-v1:sha256:5b5c85b42f3d09dd653e83b98b3561fdcec3709d115604d2cac713b0c488fd47:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyOGQ1ZGE0NDBkNDUwZjQ3NzQwMWZlZWVjYzg3NDExNDI5NDNjMjFiOTMwNmYxMTkxZDA5NDAwN2FjODg2NGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0YjlhMGIxNmI5OTEwYmFhNWQwYTRkY2FmZjhhNjBjNDI5NjMzYmYyYWUzY2JhY2M4MjAyOTA3NTgwZDEwY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmZTU0NTJjZjIwMWQ1M2M2ZTYzOWU4MGE2YzEzZmMwZjFmYWRjOTA5NGVhMjM0NmVjMmFmNGI1MDYyZDJjZjkifQ"
         },
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L204-L211",
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L200-L207",
           "version": "repo-lines-v1:sha256:5a1f667a2fa649e39e2f074ad6a11bc9f3adab967b9547f24ba7200d907a14e2:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTg0ZTZlMDMzYmJhNDhjZTI3NTY0OTZkN2Y2MDFkN2U3ZmFhMDAxNmViYmFmNmIwMGIwM2Q4NzYwOWI3ZWUwMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI2MmY2MGQ4NTkwYTU3OWNmNDZmOGQ2NzM3OGM0YzU3MmI5NjJjZWNjZGI5MGM3YTVmN2I0MmI5NjA3ODJhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWI5YzhiYjJhNThhZDIyOGI2ZTRmYTZmMjU4ODI5ZGE2YzBmZmU3MDI2NzcxYWQ0YjM4MDk0MTk4N2Q2ZTU3MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDUxZDhmZTk4YWQ2OGYxY2MxODkyNjZmZWQ5MmUyYzQwYjdhZmVkNDcyZWUyZTdhZjQ3ZDBhOWZmYWVlYWE1ZCJ9"
         }
       ]
@@ -183,15 +187,15 @@
       "statement": "A click without modifier keys on a figure link opens a native dialog with showModal that copies the nearest data-theme and data-mode, shows the image with its caption and a Cerrar button, closes on Escape, the button or a click on the dialog itself, and returns focus to the opening link.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L133-L150",
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L129-L146",
           "version": "repo-lines-v1:sha256:097171dc4619cea9d443bdcd24e159cfe452981d61b7a1f9c1a78aed06e391ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwYjVjNzJlZGFmYWEzZDYzNmVmZWFmM2UwMmFiMDkyNjQ4YTVjZDFjY2QzOGQ2OTdmMDFkOGJlNTUxYjAyYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3MjdkNjA2NjQ5ZDMwNGEyNDcxMDRhN2MwMDZhZDE5NjRiMWNkYjk4ZjRkNmM4YmU4ZmQyM2I2NTgxZTM1NDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMGNkNTUxYTNiMTM5MGI3MzVjYjE0OTVhMzdjMGZkYWM4NzA3OWU1MmRjZjljZmQ2ZDY0YmQwZGY3NWIxZmEifQ"
         },
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L264-L313",
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L260-L309",
           "version": "repo-lines-v1:sha256:9a384835813530abfdfe4062074f6b845db418294286a156b90bc048c0ea73fd:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5MTlhYWQ0ZDU3OTJlOGY4YTEzNmQxMDIzN2Y4ZWE5Y2U1NWIwZTM4NjM5ZmE4YjQ2MDc1MjFiZmQxNDEwNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ZDMxMTI1ZGQ2YTdiOGQyOGJiODQ4MjFiMDJhZjAzM2M1OGRkNTgwYTE0NzEzYzI2ODkzYTkwNzhjNjY1NTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkN2M2OGIyNzU2M2FjYmU4MjA2YTEzMDhjMWFmZDdhZDAyYjljNmI3MzA2MzQ2N2RiYzE1ZmMxODg5OTJhMGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzZDI0Yjc0YWNmYjBkNzAxNjc0NTU5NTIzMzVkMDY0ZTQ1MjM5MjI5ZTY5NGE5YmUwZDg3YTk4MTk0YWYyNzcifQ"
         },
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L85-L88",
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L86-L89",
           "version": "repo-lines-v1:sha256:33c861fb37a7e217609771a710ace7ab526eb4571b593414c30d522d8b004e3c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODI3NmRlZTJiMTdjNGJiNDY5NjcwNmMyNmIxZGM2MjVkNjZlNzI2NTYwOTVjNDYyOTIwZmNkNjFmNjQ3NGFjNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGEwNmEzZmI3ODMwNDIyNDkxNTM4YmZiMzVhMDkwZDMwZWE4YzM4MjlhMzc4NGI4Y2MyMzEwMTFmZDU4NWY3NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2Q3YzY4YjI3NTYzYWNiZTgyMDZhMTMwOGMxYWZkN2FkMDJiOWM2YjczMDYzNDY3ZGJjMTVmYzE4ODk5MmEwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjg2ZDZmNjc4ZTAyMjdlOGE4ZTQwODdjZGY1NDNjYTY3ZmQ5MzEzYjIzOTE2ZWEwNGNlYjU5NjQzYTIwM2Q2ZiJ9"
         }
       ]
@@ -281,8 +285,8 @@
           "version": "repo-lines-v1:sha256:5df0369ca065962ca7fdf2d8584830d1b1b46b6fc461dcee0adeee0ae568b3ba:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmNkODkwNTU4NjgwYmU3OGQxOTJmNGJlZTlkNGJhYWM3YjQzMWQ5MTQwMWUxMmFhZGQwNzViYWJjYWNjODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/components/game/game-icons.ts#L34-L43",
-          "version": "repo-lines-v1:sha256:cee7f40587c565603b58305df3a6182eb4bca1a05db047a1e6b8b53ffb5ede46:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYjhiNjQ3ZTE1Y2RkYmFhZDgzNTUxZTQ2OTU1ZTI2ZTAxNDFlMDVlYjY0MzYyZjk1MGUyMzQzMzlhY2ZmMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxZjI5ZTQ0NDBmMTJkOWU2ZWFiNTlkZjdkMDQ0Zjc5NjVhZTZiYTM4OWVlOGE3NDJiMGM5NzlkY2I2MGIzNTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0NDZkZjQ0ZWI1NzUyYjRjNTc4OTE3NTU1OGY3MWViMjcyNjYyZTg3NTViNWU3YWNiOTA3YjRmMDdkNTJmMjMifQ"
+          "resource": "repo://src/components/game/game-icons.ts#L38-L47",
+          "version": "repo-lines-v1:sha256:d6937a39040abbb50a518e9b94900da73a5b189e0c41f6d7b2924ea4722f551f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhMzIwMmM5NzIxNzM0ZjdlMWM0OGEwOWY1MmU0YzhlZjk3ZjAwY2I2YzU1ZGJlZDRlZWUzMzdjMTNlNDM0YzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzMWYzNDJhNDIxY2RmNmEyZmNiNDQ2YzFmZWE0YWI2NzgwYzQ1MTIyYzFmZGVhMDdmNDY1YTZlYzY3OGEyNDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzZGUyYmQyMjhjZmJjYjhiZjNhYTRiNGUyNjVkOGQxYzI4NGYxNTZlNWZkMmVkYmZkZmRmN2VkZjRkMmJiMTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyNTIxOTBmOWY4MTY3ODllZmVmMDBkN2M0MDcxZmEwZjhjMjhhYmVmOGI2ZDliMjJiNjg4MDQ5NjFhZTJmMjEifQ"
         },
         {
           "resource": "repo://src/components/ui/icon-size.ts#L1-L9",
@@ -290,7 +294,7 @@
         },
         {
           "resource": "repo://tests/unit/game-components.test.tsx#L491-L514",
-          "version": "repo-lines-v1:sha256:ca4ee5cd772acc632f35bbb79485020dead09880db1459c3578a6fba6d3a36ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYmZjYzQwMjA3NmFkYzM5NzQ4ZmRmYjgyNWE5NGUxYWEyZmU5ZTU3NWE4ZjgzZDZhMDMxYmZiZjU5NTAzYTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmZWRmMDBkZDY0YzUyMzAyZDQzN2JjZGJlNDNhMmYxNTc1MjgyOTM0MDk3MGQwM2M3OWE4YWQ2ODliZDE4NGEifQ"
+          "version": "repo-lines-v1:sha256:4603a0723c351121f20b9ee6ca0f3a1c34134353eac7e9cd6c4a3eeb7d507f94:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmZjMwYTRkMjQ0ODBiZmI5Y2FhMDBkMDUxZTdiNjEwMTRiNGFhOWQ1NjdmMzRkNjcyNmUyYTY4M2FhZjU0YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5MzgwZTVkMDNlZTg1YmM5NTk0NjBkZDI2NmVmZTJkOTdhNjdlNWQ4YzhlOTAxMjRkODkwYWU0ZTM3ZGQ4ODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkMmQ2YTEwOTk1Y2I1OTczNjJhMTk1ZTc4MWFjYTYwZGY2YTNmZjFiODExYWJkNDUzYjhhODE2N2Q0OTU0MzkifQ"
         }
       ]
     },
@@ -395,11 +399,11 @@
       "statement": "The rewards bag is a disclosure whose state lives in its button's aria-expanded: the island toggles it on click and closes it on a click outside, when focus leaves it, or on Escape, returning focus to the button.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L152-L172",
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L148-L168",
           "version": "repo-lines-v1:sha256:4e81c26a9cefa7f7618c42fae16fe7ae0c4648841c8862fed67624f4b4506263:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2Y2ZmNTQ5Njk1NjU3Y2FlOGNmNDc0YTE2MzllZTIwZmJlYTBlYWUyMzRkMDcyZGZiMmQ1ODRlMDM0YjIwMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2MjIwZDFjOTgyNmFiYTNiYzc2MTRjOWQ4MDMyZDY3MDU1M2ZhZmI1ZmE5ZWQyZmU0MzZhMGRlZDQ3YjgzYjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlOTBiY2E1NDgzNWM5NTE0NGU5NTNmNzlkYjZiZWJhYTI4MGIxZGY2MmNlZWM0ZmY4YzkyNzk2OWNhZGU1NzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1OWZmMzVlMzQ1YzhjOTRiODgwYTMxMGNkZGUwZmM1MzMwM2RkZTgxYWJiZDRjYzZiZTdmZjExOWFlOTc1NjMifQ"
         },
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L185-L253",
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L181-L249",
           "version": "repo-lines-v1:sha256:37df3d102fcd81a8d20b61646da96f0fb3af4ed519de05d16db41fef63c537c7:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiMDg3M2QxMTg5ZGFhNTRjYTMyNmEwNGUwMDlmNjUyNDRkODI4ZGUyOTBiMzk4NjhjZDVmOTY3MGNiMmM1OWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhYzlkZmU3ODlkMDQ0YjBhMzMwMGVhNDRjMGFkMDExN2Y5OTYzMmFmMWEwNTM2N2VhMTI0OTQyMDZlYzM1MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmYzk4YjZlMmM2NTg4NTE2MWQwMDRmNjNmODk5NzUxNDIwMGQ5ZmRiYzg3MmM3N2UyMWYwOGM5MTM2MDEzZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2M2QxYmVhYWVhMmRhZTE5NmYzMmYzY2NlYmM1YzU4MDg3ODQwNDVhZGRlMTJiMjdlMDA2NDVlYTQ1YjE0ZjYifQ"
         }
       ]
@@ -565,11 +569,11 @@
       "statement": "From 64rem PageEnhancements opens every details[data-sheet] fold of the achievement sheet and ignores clicks on their summary, re-applying it when the width crosses 64rem.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L174-L190",
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L170-L186",
           "version": "repo-lines-v1:sha256:aed21bd36a62cb12a50a99e10719a6b4d193ebaf220d7bbe834d845713da5feb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4OTliNDFhNzJmMDI2MThkZDM1OGJkZTQzZWM1YWU5MDc4NmJiNjc0ZWEyOTkxMDdlY2NkYWViMWY2NThlMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNjI2NjMwMGQ1NWIwYjZmNjVkM2Y3NmU4YWFiNjJhMDE5OWU4ZjUwMzk4OTc5OTFiMGJkY2FlODQwYWUyZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwZTRkMzc4NjcwZTIzY2Q4OTVjNzdlMDcyMTAyOWQwYWI2YWI1NDQ5YThlMWE0NjBjM2I5N2Q1OGFmMmY0NTQifQ"
         },
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L249-L253",
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L245-L249",
           "version": "repo-lines-v1:sha256:42c0fb69efe472b1127ff936693a70812bd9b4e6c1f8ec5990304330af6a710f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzk2NWM5ZDY2M2QxODBmYzRhY2IxNGI4OTQ5YThhNzVhYjE5NzE0YTU0OTIxYzFkZDc3ZDdjZjdlMTY2OTk2OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFjOWRmZTc4OWQwNDRiMGEzMzAwZWE0NGMwYWQwMTE3Zjk5NjMyYWYxYTA1MzY3ZWExMjQ5NDIwNmVjMzUzOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODAzNjc5MTVkNmNjNjUyYWQzYTY2NzA5MTE5ZDA3YzA1NGQxMDViMTQ3YzViZTZlNTlmOGNlZjMxZTMzNTQ2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTYzZDFiZWFhZWEyZGFlMTk2ZjMyZjNjY2ViYzVjNTgwODc4NDA0NWFkZGUxMmIyN2UwMDY0NWVhNDViMTRmNiJ9"
         }
       ]
@@ -579,7 +583,7 @@
       "statement": "QuestFacts exports PrerequisiteRows, RewardRows and hasRewards, which the achievement page's side sheet reuses instead of rendering QuestFacts.",
       "evidence": [
         {
-          "resource": "repo://src/components/achievement/AchievementParts.tsx#L249-L301",
+          "resource": "repo://src/components/achievement/AchievementParts.tsx#L250-L302",
           "version": "repo-lines-v1:sha256:56f867c9f1bf408c66c2554d2f9fe624683d43cccc8d1da5d68081e5109d656e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzAwNDg0N2UwNGQ4ODQxMmY5NGVhYjZiMDU2NDlkNjJiMDQyM2QwNDliYjRiMzI3YTgxNjMxNmQ2NDQzY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3ZWNhNDgwMTY3MDliODJlZThkYWQwYjhkZTdiOWMwN2RlZjM2NjkzZGU4NjYzMWIzOGNkYTFhM2ZjNTZkZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhM2IyMjQyZWI5M2NkYWI3M2FmNzMzMTY0NjE3ZWViNTZiZDM0MjFmYWVhY2U0ZmEzYzE4ODVkYjhkZDdmYzgifQ"
         },
         {
@@ -699,8 +703,8 @@
           "version": "repo-lines-v1:sha256:e56477e1dd699a6ea5276cdfc19e228a89a6ab4f136363bf2c21abc39cb05ec4:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU2NDc3ZTFkZDY5OWE2ZWE1Mjc2Y2RmYzE5ZTIyOGE4OWE2YWI0ZjEzNjM2M2JmMmMyMWFiYzM5Y2IwNWVjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU2NDc3ZTFkZDY5OWE2ZWE1Mjc2Y2RmYzE5ZTIyOGE4OWE2YWI0ZjEzNjM2M2JmMmMyMWFiYzM5Y2IwNWVjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzk1Mjk0NGFlNzIxYzVjODVhYTE2YjRmZDQ1YzEwNzU5NmU5MTRkODRmZDJhZTIwMWEyZjUyNTdlYTQxMWY4YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2EyMzcwN2M5NDAxNGM3Y2Y0ODE1YTg0NjYwMWYyMGRhZjY4NjhmZjFhYmZjZjE3Y2MzYmYwNTc1YTNiNWQwOSJ9"
         },
         {
-          "resource": "repo://src/lib/dofus-guides/page.ts#L27-L27",
-          "version": "repo-lines-v1:sha256:bdc7bfedd3ce1dd423ffcc7866c8a7e259da6d4d58118bced8078114ca4e6c01:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRjN2JmZWRkM2NlMWRkNDIzZmZjYzc4NjZjOGE3ZTI1OWRhNmQ0ZDU4MTE4YmNlZDgwNzgxMTRjYTRlNmMwMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRjN2JmZWRkM2NlMWRkNDIzZmZjYzc4NjZjOGE3ZTI1OWRhNmQ0ZDU4MTE4YmNlZDgwNzgxMTRjYTRlNmMwMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmQ4OTg1MDA4NjQ5ZmEzN2QyYzc4ODE2MTEyN2ZjOTUxMTc5MzU0ZWQ3NGI4ZDU2OGNiMDc5YTc4ZGE2ZjMxZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2Y4NGEzYjQ1NWQ3ODYwMjE0YzI2YjlkZmZjNDc0YTU2MTMzZWRmZDg5NWNiMDE3ZWE3MTdlOWM3OWU2NWM0YSJ9"
+          "resource": "repo://src/lib/dofus-guides/page.ts#L31-L31",
+          "version": "repo-lines-v1:sha256:603dc6bbc03b8cc912c3a7839ce4b8c17c760a80d49cf6e5ddb650afdbfac1e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAzZGM2YmJjMDNiOGNjOTEyYzNhNzgzOWNlNGI4YzE3Yzc2MGE4MGQ0OWNmNmU1ZGRiNjUwYWZkYmZhYzFlMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAzZGM2YmJjMDNiOGNjOTEyYzNhNzgzOWNlNGI4YzE3Yzc2MGE4MGQ0OWNmNmU1ZGRiNjUwYWZkYmZhYzFlMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzFiMWU5NmVmNTc4NGYwMzE0YzM1NTU2NDdjNGMyZDVlYTNlYjE0N2FlZGJmNDcxMGFjZmYyNzU2MjBkYzNiNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWUwYTBjYWE0OWU4YjFmMjNkMTU3MWI3MWQ2YjJlZmUzNjNhNjdiMDQ3ZGRmYWI0YzVhNmJmNTc4YTI0YmZhMSJ9"
         },
         {
           "resource": "repo://src/lib/guides/rich-links.ts#L1-L61",
@@ -855,11 +859,11 @@
       "statement": "PageEnhancements loads CommentsIsland with import() only once the [data-comments] mount comes within 800px of the viewport and portals it into the mount; when the beta hides the section, it first runs beta-reveal and watches only if a member is signed in.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L266-L272",
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L262-L268",
           "version": "repo-lines-v1:sha256:ce2a3a148562a73d2bbb845f43d809093fac736e2300622e871bcb6ee212c0c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTcyMTZlOGU5YzBhMWE2OGQwNmMyZmJhYTVmZDIxMzk0ODJiOGVmZDBhMTkzMTViOTE1ZTZjY2U4NDlkODlkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdiOGMxMDg1Zjk1YTFhZmFiZTVkMTUyYWQ1OGRiOWRjMjYzMzZjMTIxOGUyYjg0MGFlN2FkODI2YTBkNTc0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTRmOTc4ZWU0ZmU0YmViODYxMzkxYjZkZTgyOGFiMjQ5MjFjNTUyZTg4ODZhNTY1MDcyYWI2OWFkMjQyMzFlOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTI0OWYyZTBiYTEzOGRlY2RkMWNkOTFjNTkyYzljNzMzNjdhNTljZWJjZjllMWNlYTE3NjI4NWIwZjc3NTUyZCJ9"
         },
         {
-          "resource": "repo://src/components/game/PageEnhancements.tsx#L42-L83",
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L43-L84",
           "version": "repo-lines-v1:sha256:31c707a1208307e8bf2071d7e27a3b2f77df660f98dbe31bd38160bddcbf60be:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkY2IwNGE5ZjJlYjJkYjAwNGNmYWIxODg4YTVkMDg0YmViYzJiZWUzMWRiODcxZDY1YmE2MmY3YTI2OTU0MGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ODllYTg2MGZhYjg1YWYzODNmNDE4MzQzMjQ0ZjE3ODMwZTI2ZjBmOTY1NzVlNzEwYjdjMTliNjgzN2QwNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkZjU3NDdlNTNkYmNiMTcwZTA4MDdlZTk4ZjExZThiZjU1OGNmZWE1M2IxMmUxOGM4MzBjZDZkMDI5OWNiY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwN2E5MTkxMjEzOGZhYWIxODBkMGJiMzMxM2E2ZGNhZmFiMjEzY2MxMDBlYjgzYjgwMmI4NjNjMjE0MjJkYzIifQ"
         }
       ]
@@ -883,8 +887,8 @@
       "statement": "The Copiado toast sits above a fixed bottom ad by adding --ads-bottom, which the ads loader writes on html with the anchor ad's height, to its bottom offset.",
       "evidence": [
         {
-          "resource": "repo://src/lib/ads/ads.ts#L80-L106",
-          "version": "repo-lines-v1:sha256:03e8b939edc7886cfac9933a2427ff1b92c23aa6efb2864c9bf413e8b6e5c771:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3YmNmYTgzNzRmYjIzNTk2ZDI0NDgyY2QxNTM1ZGFlNDQyZWJiYjhhYzIxZmE5Njc2NTM5MDU4OGY5OTY0MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxOTMxNmE0NmFmNjRiMDFkYzgyYTEzNjNmZDk0ODVkYWJlODk1YTE4ZDY3NDE5MDRhMTEwNWNkYzBiYzU2MGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/ads/ads.ts#L84-L111",
+          "version": "repo-lines-v1:sha256:23dc482b6254818dd636b32b0abb06d34ea12828c932c1a7328b4e6812681e8c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3YmNmYTgzNzRmYjIzNTk2ZDI0NDgyY2QxNTM1ZGFlNDQyZWJiYjhhYzIxZmE5Njc2NTM5MDU4OGY5OTY0MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmNzMzZjYwMTI0ZDM2ZDhlODQyNTBmNDhiMTJmMjc0MzJkYTA0ODkxY2NiMGI3OTc5ZGE2NTEwZjI2MTFkMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/styles/globals.css#L170-L177",
@@ -907,8 +911,8 @@
       "statement": "QuestDoneControl renders the same markup for everyone: a disabled «Marcar como hecha» button with data-qdone that the Premium island enables, and a details lock with the same label that explains what Premium gives; html[data-premium] decides with CSS which one shows.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/QuestDone.tsx#L1-L64",
-          "version": "repo-lines-v1:sha256:9ee0959c1d64c44aeb93ed2a3ab20b813c2a63fa643e5928c4ea03c15b16c53d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjODkzNjQwMjBlZGQ5M2ZkMWZmZjZmNTM4MmMyODM2NjdlYjNlOWM4ODExYWMxMzQxYmM5NjMxMzZlMDdjNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5ODIzZDM5NGY4NjQyMTk1NjJjMjEwZWMxMDhkY2M5NTY3Nzc5YTYzZmY3YjdiNzg5NTUwNjc5MThlMjQ2MjEifQ"
+          "resource": "repo://src/components/game/QuestDone.tsx#L1-L73",
+          "version": "repo-lines-v1:sha256:4c913446c475ffa7aacb135196418fe9f150fc8af9850db98560d33abd18f0d5:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjODkzNjQwMjBlZGQ5M2ZkMWZmZjZmNTM4MmMyODM2NjdlYjNlOWM4ODExYWMxMzQxYmM5NjMxMzZlMDdjNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyMjZkNDc0OGY4MjI5NzU2NGYyYzU4OWQ1NTMxODI5MTRlODY0MWZlN2NjOGViNDc1YWI5OGNlNWZjYjA0YmUifQ"
         },
         {
           "resource": "repo://src/components/game/game.css#L2087-L2101",
@@ -939,22 +943,74 @@
       "statement": "QuestEnd renders the guide's closing card section#fin with the done button, an empty data-notes-add slot, a lock line with Ver Premium and the next quest card; QuestDock is the phone bar with Marcar hecha and Ir al final starting with data-off; html[data-premium] shows the Premium parts and hides the locks, and the reverse without it.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/QuestDone.tsx#L56-L118",
-          "version": "repo-lines-v1:sha256:577197ebff3b052744bf2f9dd92868cf60c0204c8da63b48bf59050aeb26071b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4ODMzZTI4Zjk4OTYwNThkZWY5MTc5MWM1YTZkNWJmNGMxMjM1MThmZGU2MjEwOWMwZDFjMDVhMzNjNzI4ZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzMTU2MmY0NTVjYTY4NGM5ODQwYmUzZTBjZTJlOTYzNzNiZmIxZjBjOTJhYzI5N2Q0ZWZmZTZjZmI1NzRhOTcifQ"
+          "resource": "repo://src/components/game/QuestDone.tsx#L65-L127",
+          "version": "repo-lines-v1:sha256:d4fcc57a25a56f6688a39213d50b8c6a3c513446075f23c594a9d6817b893de7:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4ODMzZTI4Zjk4OTYwNThkZWY5MTc5MWM1YTZkNWJmNGMxMjM1MThmZGU2MjEwOWMwZDFjMDVhMzNjNzI4ZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzMTU2MmY0NTVjYTY4NGM5ODQwYmUzZTBjZTJlOTYzNzNiZmIxZjBjOTJhYzI5N2Q0ZWZmZTZjZmI1NzRhOTcifQ"
         },
         {
           "resource": "repo://src/components/game/game.css#L2087-L2101",
           "version": "repo-lines-v1:sha256:110d60525268388e5edb209b218d07334229693d020ebdae7045dc92ef131618:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjYzAwYmExOTZhMzFjZDYzYTU4N2E2YTc0ZDFjYWJmNjQwNWViNDZmNGU1MzVkNzJjY2U5OTE4MzdjOGIzZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwNTFhN2JiYWRhZTIyZTE2NTljNTYyYzc5OTkwYWQzNzQyYmY0NDRhMjdkMGNlZDMzZjUwYWY1Mzg4ZDQ2YjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwN2MzYWRmMDc4Yzk2YzIzZmU1YWQxNWY3ODA3ZDE0MWI2NjVlMTdlMGY1NmQ0MmRmZjkyZjkyMGQ4NmQwOTkifQ"
         },
         {
-          "resource": "repo://src/components/game/game.css#L2413-L2450",
-          "version": "repo-lines-v1:sha256:bac8d805e016e6a8263cab4e4ea6897d8b33e9aa658af8c90cb4e20baf1ae633:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2MTNmYzQ3YTA0NDJkYWFhNGNjMjliODRiYjI4YThiN2IwNDNkZWM3MTQ4OTY0NjQxMDljNDlmOWUzOWMwMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTUxYTYzODg3NTU2MjgxZWIyODNiNWJiYzZiODM2OTVjMmJkMjdkZWRlZTFhZGQ2MWU5ZWM2NTFmZDQ5MjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmOGU2OTUxNjM0ZTgwNjE5ZGVkNmFlYzkxZDcyYmM0OWNlYTIzYzhhMzY3M2JjYzE3MmMyYjQxMjhlZTc4NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwNGFlZTFlOTY5MTYwMWJiOTNjMDliODliNzE4MDI0ZWFkNzI3ODJjZWQwZmM2ZmQ5YjA3ZTY1YmQwMGM4Y2MifQ"
+          "resource": "repo://src/components/game/game.css#L2419-L2456",
+          "version": "repo-lines-v1:sha256:884e580b24a78f04fe19c6013b7448ef15b5a45b29098347a7ba6ec76dffaa65:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0MTlhZWY1NTA3NTMwMDU3NWY3NGFiYmQ5YWRmMzVhNjMwZTU2MTZjYjY0OGI4ZTIwZDZkNGQ1NDJhZWUxY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2YzA1ODdmZDE3ZTkyN2FhMmZjZDg3NTBmZjdmMzc4NTY1M2I0Y2EyMDlmZTAzMDQ1Y2VlMDAxMzAzY2MzN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlMTQwYjRhYmEyYjk0N2Y4YWUxYjIwMWZmNmE3YTUyYTYxYzgxYWM2NjY0MmFmNjlmYzFmMjYwMzBmNjJlOWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_12f8506d10934c288e249a7e56cbe42a",
+      "statement": "Skeleton wraps a loading page shape with aria-busy and one visually hidden «Cargando…» status, fading in after a 150 ms pause, while each Bone is an aria-hidden block in --color-raised that pulses in opacity; PlannerSkeleton is /planificador's loading.tsx main and AccountTabsFrame paints AccountPanelSkeleton while an account tab is pending.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/planificador/loading.tsx#L1-L6",
+          "version": "repo-lines-v1:sha256:05fa5d6b802714bce7ce8537eeb8ff23b70d00e81261349590cc330484ea3b22:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODk1MjEyZjk0OWUxNDg4MTQ1NTBlNTllM2ZhMWIzNmQ0ZWY1NjJmYzczOGUyNzgzNjZiNjM0NjBjMmVmOWYwOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/components/members/AccountTabsFrame.tsx#L16-L20",
+          "version": "repo-lines-v1:sha256:4bf1849ac5be652a17aa1a73e99fdd89e7e6430000956c6d6e7c99bd269596b7:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWY4MzI4NTZhOGRhNmJhZDkwN2I3NzVhN2JjYTUzMzc1NTNhNTE1OGY4MmQxMjI0NzRjZTc2ODViYzZjYTk5MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQ3OTI1NWFlZTJkZjY1Yzg2MDM2ZWRiOWJkZjVjNmRmNDUwN2VlNTg4NmMzYmZlZmNmZjc5ZThkOTAwYWU4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGY4NGMwN2QzMTU0ZTY4MTQxMWNhYWUzMGM2YmNiZTIxNjUxNzdkMjY1NTA5ZjlhYWE0MDIxMzAxMmY1YjU5YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTNkMjRiNzRhY2ZiMGQ3MDE2NzQ1NTk1MjMzNWQwNjRlNDUyMzkyMjllNjk0YTliZTBkODdhOTgxOTRhZjI3NyJ9"
+        },
+        {
+          "resource": "repo://src/components/ui/PageSkeletons.tsx#L1-L60",
+          "version": "repo-lines-v1:sha256:35a3d74b35088baf2e3fb0aae6ccef4d0aab7168076573babaa090472a8956e9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjNDc5NGZkMmQwMGU2OTc4ZGM1ZTQzZWMyZTk0Mzc3MmY0MzNlM2M0Yzg4OWE1YzM5YTVkZjYxYTI0NjVkN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/ui/Skeleton.tsx#L1-L39",
+          "version": "repo-lines-v1:sha256:92917861da575c3f5733868a4d32df398143b825dc7b4953c54fa71a2a5ad2c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3Y2U2MjRmYzU2NzRlZGVlN2ViYjc4OWFlMGZlZWI0NTc0MzIwMDRlOWIyOTRiNzY0MzljMmIzNDU3YzlmNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/ui/ui.css#L290-L316",
+          "version": "repo-lines-v1:sha256:669478c363b00261ca7bc4705eca4747059323c33bfdc049c73369e1f6100137:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkYzYxYjBhYTA4ZDM3ZmNlYjU4MTg3OTljZjMxOTViYjI4MGJlYTQ4YzA4NjUzMThmN2ZlYTU3ZmU3NzQ4ZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/page-skeletons.test.tsx#L18-L33",
+          "version": "repo-lines-v1:sha256:8eec3e15d5848af7eef664f25d6141ca3ed12ae3dd2138a9d96000e9584480ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYzdhMTNjMDU4ZmJjNzJmZGQ3YzViZDQ5N2RiMGVlZmExMGM1NjY0M2Q4YmY0MjA2MGU2YTc3NDYzYTAzMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkY2EzYTNkOTczZWE5ZDEzNDAwZTQ0YjNhZGZiNDBkMjE2NDAwODFhNTQyNDRjYWZhYWM1OWZhMjIyMzg0YjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczNzY3YWZjZGFiYmM3NjRlNTI4ZGI5MGNjN2MyNjYyYTA1MGU5YWMwMDJmOTRkNmExYzZmMzY1ODY1OGU0NTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_495e83015e7a40dd9371d97193a6517b",
+      "statement": "copyButtons turns [data-copy] elements into focusable buttons named from data-copy-label; PageEnhancements runs it on the document and the checklist step and totals loaders run it on what they insert, while copying stays a delegated click handler.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/checklist/step-loader.ts#L63-L63",
+          "version": "repo-lines-v1:sha256:884e04b08189cd2c882de5ed23c645320bedb991dbc6bbc5e9c24cebe2c74de0:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODg0ZTA0YjA4MTg5Y2QyYzg4MmRlNWVkMjNjNjQ1MzIwYmVkYjk5MWRiYzZiYmM1ZTljMjRjZWJlMmM3NGRlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODg0ZTA0YjA4MTg5Y2QyYzg4MmRlNWVkMjNjNjQ1MzIwYmVkYjk5MWRiYzZiYmM1ZTljMjRjZWJlMmM3NGRlMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTZhMzhlNzNiMmM3NzdkNzk2OGM4Yjk1MDFlYjBhYmE2MTY4MmE1Y2EyZDYxYjk5NWE2NDkxZjQwNjkxYTU0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2M5MGRmNTc4YjhiNjI5ZGM1OTYwYmY1NmU2YmYyMzBjYTljODRhZjYxZTVhMzU4ZjRjNDQ0MGU2ZjYwMzhhMSJ9"
+        },
+        {
+          "resource": "repo://src/components/checklist/totals-loader.ts#L50-L50",
+          "version": "repo-lines-v1:sha256:b3e54bfec4657e6a7ae361c9c13516f70d2031a4c4e1c9dc2459bbf068f4c53c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjNlNTRiZmVjNDY1N2U2YTdhZTM2MWM5YzEzNTE2ZjcwZDIwMzFhNGM0ZTFjOWRjMjQ1OWJiZjA2OGY0YzUzYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjNlNTRiZmVjNDY1N2U2YTdhZTM2MWM5YzEzNTE2ZjcwZDIwMzFhNGM0ZTFjOWRjMjQ1OWJiZjA2OGY0YzUzYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjVkMjQ4NzM2MmU5ODNmYWViY2I2ZGM3MTAxYmNiMDcyODc2MmRhNDBkMGM4NTk1MmQ1NTRiZjZjNWIzMWIzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjA3NDAwYmZkZTg3MTgxNTVjNWEzODFmMGIyMGQwODI2MDE4ZmFjOTFhYjkzMjAzZWM1MGQxMjg4NTlkMTdjMyJ9"
+        },
+        {
+          "resource": "repo://src/components/game/PageEnhancements.tsx#L100-L100",
+          "version": "repo-lines-v1:sha256:e8ca09153e8f290a290b9bac3ea425dd37b1b9d66bbf427196d4d31d56afd857:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZThjYTA5MTUzZThmMjkwYTI5MGI5YmFjM2VhNDI1ZGQzN2IxYjlkNjZiYmY0MjcxOTZkNGQzMWQ1NmFmZDg1NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZThjYTA5MTUzZThmMjkwYTI5MGI5YmFjM2VhNDI1ZGQzN2IxYjlkNjZiYmY0MjcxOTZkNGQzMWQ1NmFmZDg1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjg4YTI0NTljYzA5ZjhhNWQ3NzRiZDhmODA2MmY3NmUzM2E3NzNmYTFmYjhiNGQyNjVlODI4YzkyMDRkMDE5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWNmYjUzZmM3OTU0MTdhZDcxYTQ2ZjNkMDUyMmI3Mjk1MjExMDkyMWRiNzlkYjVlNzk4YWZmZjJjNmRhNDEzYyJ9"
+        },
+        {
+          "resource": "repo://src/components/game/copy-buttons.ts#L1-L12",
+          "version": "repo-lines-v1:sha256:bba335fe1475b38a0a8077d7a908565dfb877a527c0eb3e7846555875524fa5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-20T11:00:22.970Z"
+    "at": "2026-12-23T11:00:26.233Z"
   }
 }

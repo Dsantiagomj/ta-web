@@ -1,18 +1,26 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b5bb9d310a59f7fcdb5b48ca38cc9ac18d12628c54522af6de16d41d6b8dedd3",
+  "pageVersion": "sha256:a8db12691cbfddb77cd58a57e6dcffd01c424a36e194179e134cbdb62bd4dc51",
   "claims": [
     {
       "id": "claim_491ead30b2eb476e9e26ffe386e8479b",
-      "statement": "/planificador is force-dynamic, noindex and 404 with member accounts off; a member with current Premium gets the planner data read on the server and the island, while visitors, free and lapsed members get the same cards inert, a PremiumLock line and a ghost route without the data or the island.",
+      "statement": "/planificador is force-dynamic, noindex and 404 with member accounts off, checked in its layout before the loading skeleton starts the response; a member with current Premium gets the planner data read on the server and the island, while visitors, free and lapsed members get the same cards inert, a PremiumLock line and a ghost route without the data or the island.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/planificador/page.tsx#L26-L94",
-          "version": "repo-lines-v1:sha256:2c3f9488c298c3aeb967ff047ddce127ed463b07685f62f179b6e85e23c69c3e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZDZjYWM3MzI0Y2ZiYjFhNjY1Nzg5OWQ5OThjYTcwNjRlN2YzZjhjMGRlYmJkMmUzY2Q3NDY1ZDRkMDcwN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmYTYwMDcwZGE5YzY5NWY4Mzg2MmFmZmM3MTYwNDE0M2E1YmEzMDY4Nzk1ZmJhNGUzZTVlOTU4YTMzM2I5MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/planificador/layout.tsx#L1-L12",
+          "version": "repo-lines-v1:sha256:fac37c5443daf1aa0fc93d11e69402d7dee8f85dc8c61876173d0ad5a21c2511:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDdhMTRiZTkxODNhMTMwYTI4NmQxOWYzOTc4ODhkMDliZjNjOTE4MGI0ZWZlYTIzNTE0NTg2YTZkMjAxZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/components/planner/PlannerBoot.tsx#L9-L22",
-          "version": "repo-lines-v1:sha256:3bc457c38834fbd143444b43cd9b12707710405c4cdfb2abfe4c1fe3f755f369:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4M2JmZTU3NDgzODdmNWU1YmRlMmM1NzhhMTE2MDYxOTkxMzk2NWJiZjQ0N2JiZWU1NWMwNmNmOThlOTI3MWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/planificador/loading.tsx#L1-L6",
+          "version": "repo-lines-v1:sha256:05fa5d6b802714bce7ce8537eeb8ff23b70d00e81261349590cc330484ea3b22:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODk1MjEyZjk0OWUxNDg4MTQ1NTBlNTllM2ZhMWIzNmQ0ZWY1NjJmYzczOGUyNzgzNjZiNjM0NjBjMmVmOWYwOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/app/(frontend)/planificador/page.tsx#L25-L95",
+          "version": "repo-lines-v1:sha256:0ead48ad4a8d9fbacde63ee9586de522e65995fa8fbda2a3e30b460460e6b1bb:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZDZjYWM3MzI0Y2ZiYjFhNjY1Nzg5OWQ5OThjYTcwNjRlN2YzZjhjMGRlYmJkMmUzY2Q3NDY1ZDRkMDcwN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmYTYwMDcwZGE5YzY5NWY4Mzg2MmFmZmM3MTYwNDE0M2E1YmEzMDY4Nzk1ZmJhNGUzZTVlOTU4YTMzM2I5MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/planner/PlannerBoot.tsx#L9-L29",
+          "version": "repo-lines-v1:sha256:ced44c3c2c24c30e08c0799373f9cceeca3e4a77ad9d67d503a822d68b9b0b98:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4M2JmZTU3NDgzODdmNWU1YmRlMmM1NzhhMTE2MDYxOTkxMzk2NWJiZjQ0N2JiZWU1NWMwNmNmOThlOTI3MWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/components/planner/PlannerCards.tsx#L1-L40",
@@ -43,12 +51,12 @@
       "statement": "buildPlannerData reads as a visitor the published Dofus guides with their eggs, quest rows and the dungeons their own «Necesitarás» asks for, every quest in them and its prerequisites one query per chain level, their published guides with the dungeons and items their «Necesitarás» names, keyed by DofusDB ID; readPlannerData caches it under the Dofus guide, quest guide and achievement page tags.",
       "evidence": [
         {
-          "resource": "repo://src/lib/planner/queries.ts#L116-L190",
-          "version": "repo-lines-v1:sha256:a4690bd711fcf4bb644bc5a731d1680a1039a9d7bf767482171004f24261c1bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlYTFmMTAyOWFlNzlhOGMyMmY1MjJhYmJjYmMxZWNkYzhlYmJkNjU4ZjNiYzE2NDYyMGNmZTBlODUyODAwMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0YzdhZmU1ODA3YTcwZjc1MzVlOWE3OTIxYjRjN2Q1YWUwMzExZWM4N2Y3MDMyNmFjNmJhNjA3YmU4ZmIzYTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4NWY2YjBiYWJiNWJjZDA4OTQzMDE5MzA2OTAxZTA0NWMwNmM0ZjZmYmRjN2E2OWFkYTVkZTRhNDUzMmNlNTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllNzRlYjRlYjM2MDQ5OGQ5ZjEwOGYxYjAwNTZkNGJmZTRjZjYwYmU3NDk1NjhiOGVhM2FlMzI0MTc4MTM2ODIifQ"
+          "resource": "repo://src/lib/planner/queries.ts#L116-L205",
+          "version": "repo-lines-v1:sha256:3dfae11a9ec87c2c45153a1641fb04c5895d849ffba8ecf9c3c0eb1425a9ab79:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlYTFmMTAyOWFlNzlhOGMyMmY1MjJhYmJjYmMxZWNkYzhlYmJkNjU4ZjNiYzE2NDYyMGNmZTBlODUyODAwMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0YzdhZmU1ODA3YTcwZjc1MzVlOWE3OTIxYjRjN2Q1YWUwMzExZWM4N2Y3MDMyNmFjNmJhNjA3YmU4ZmIzYTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4NWY2YjBiYWJiNWJjZDA4OTQzMDE5MzA2OTAxZTA0NWMwNmM0ZjZmYmRjN2E2OWFkYTVkZTRhNDUzMmNlNTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllNzRlYjRlYjM2MDQ5OGQ5ZjEwOGYxYjAwNTZkNGJmZTRjZjYwYmU3NDk1NjhiOGVhM2FlMzI0MTc4MTM2ODIifQ"
         },
         {
-          "resource": "repo://src/lib/planner/queries.ts#L262-L383",
-          "version": "repo-lines-v1:sha256:f1ebbcc085e7ba8f33c9c7793cc649293ce0d40b623deb2c446d68ba52f73251:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MDJjNDE0YjU0Y2Y4NmRmYjRmOTBkZmU3ZDdiZGJmYTY2NmI3ZGRkZDMyZjEyODZmMjMwYTViNTMyNDE4MThhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmYWZiYTA1MjdjMzk1M2M0YjZlMGU1YjU3MzliYTgzNjEyZjgwNTNiY2RjOTQ2NjczMDE5M2NkMWQ1OTBiNDA4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1MDNjY2U4YjM5Yjg5MzU5NTBkYjhmN2E3MTc4MmQxYmY1ZmI2ZTg3MjFmOTM2NDI0ZjMyYzY5OGM3YWE4YmM3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/lib/planner/queries.ts#L277-L398",
+          "version": "repo-lines-v1:sha256:1968569e939e584b9187051b9e5190179e99c9b424d0362c48d1d8d53c2214ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MDJjNDE0YjU0Y2Y4NmRmYjRmOTBkZmU3ZDdiZGJmYTY2NmI3ZGRkZDMyZjEyODZmMjMwYTViNTMyNDE4MThhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmYWZiYTA1MjdjMzk1M2M0YjZlMGU1YjU3MzliYTgzNjEyZjgwNTNiY2RjOTQ2NjczMDE5M2NkMWQ1OTBiNDA4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1MDNjY2U4YjM5Yjg5MzU5NTBkYjhmN2E3MTc4MmQxYmY1ZmI2ZTg3MjFmOTM2NDI0ZjMyYzY5OGM3YWE4YmM3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://src/lib/planner/types.ts#L1-L97",
@@ -75,16 +83,16 @@
       "statement": "The planner island stores the picked Dofus, the dungeon runs marked done, the «Antes de empezar» dungeons done and the items owned per character under ta-web:planner:<id>, adds a published Dofus from ?dofus= and removes the parameter, and shows on each card how many rows are left.",
       "evidence": [
         {
-          "resource": "repo://src/components/planner/planner-island.ts#L1240-L1250",
-          "version": "repo-lines-v1:sha256:004f10e60bae5bfd7d709e3c2737c3dc284ad3669a9068de023f776b525ea594:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhNDQ5OWEyMmVmNzY4ZTJlZDY2ZDdhMWZmMDEwM2UzM2NlM2M1Y2NmM2FjZmNhYzI5OWY4NGQ2NjhlYzVhNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NmVhZmQxM2FlMjBlMjM2NGU5MjNjY2JkMGFkNGQ2ODNkZDlhNjNjZjIzZjk5OGJjZGY2ZGZhZTIwZTI3M2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyZWExZmM0NzRkOWRlMjUyYTQyNzBkNWY1ZTUyNjk1ZjNkMTgzNWM0NDAzMDAyOGI4YjJkODBmNDdmZTQ3N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkNjgxMWYyM2Q2MDlkMjFhODQ4ZTQyOWEwZTk3MzNkYTdlMDEzZTRkMTIyZWVmYWJlYmVjNDlkZDEyYzllYjIifQ"
+          "resource": "repo://src/components/planner/planner-island.ts#L1336-L1346",
+          "version": "repo-lines-v1:sha256:197a659bf193b949d6b8d7ca3d7aff18fe2d8167ea2925102c5c8d7bb8dafe34:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkMmI5OTVhNjIxMWRiM2U3NjgwMzRlNzkzMDFjMmI4NzM0ZDM5OTRhZTE2MzE4NDJjYjFmMTM2MmMxZTJmZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwOTFjM2FhODYwMmJjZTM1MGE3YTJkYzFhMDZjNzIxNTM3MDE4NmJhYjY0NmEwN2QzY2RmZmYyYzQ4MTc0NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyZWExZmM0NzRkOWRlMjUyYTQyNzBkNWY1ZTUyNjk1ZjNkMTgzNWM0NDAzMDAyOGI4YjJkODBmNDdmZTQ3N2QifQ"
         },
         {
-          "resource": "repo://src/components/planner/planner-island.ts#L160-L240",
-          "version": "repo-lines-v1:sha256:e2b640179d848f99baeea0e45f6084141fb26e564efd6ef89da73ac76126f97e:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2OWY1ZWEyYmYxYWU1YTkzYzE4Y2ViZTgzZmNiMzdhZGE3MDI1MTJiNzUwMzBiMDI2MTk0ZGRiMjY4ZTRjOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhZmU0N2FkNDYyZWE3OWJkNDY2OWI5ODg3YmM1MWEyNzFiNGNlYjA2ZDRjYWUzYzBlYmQ2Zjc4NzU0YjczM2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkMmJmOWZlMWQ5NGQ5OTBmNDYzMjIyMjIzNTcwYzMyMjE3M2FjNjNkNmI5Njk4NGZjYzU5MWNiODJlNmM4YTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4OGIyOWRmNzYwMjRhYzVjOGRlMGU1MTY3ZTU5ZDVhMTU3YWZmNmE3NTEzYTU4NmJkOGNjZTRkNjcyOTg1OWMifQ"
+          "resource": "repo://src/components/planner/planner-island.ts#L176-L295",
+          "version": "repo-lines-v1:sha256:044f877d3d4c899dfdedbfe99d4443340485f1bbbc1a4c13295ad18dd5cfbfae:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkYmVkNjlkNTc5YTgwZmUyNGFiZTI5NTFkYjYwY2RmMzBlNWM4YWNkNzZlMTNiNzBkNTNmNmU0N2QwY2VkODZkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4MjM2NWYxYWQ2NjMzMGE3NzM2OGVjNGMxNWMwMWQyNTcyMWFmMTgzMDdlMzIwY2M5ZjJmMmE4N2E4ZGU4NWI5In0"
         },
         {
-          "resource": "repo://src/lib/planner/client/logic.ts#L1-L72",
-          "version": "repo-lines-v1:sha256:b136911f3b7f5f5e13b320661814950b89ad2f27a0f9964244178a1115fc6d17:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjOWU0ZjFkY2FmOGMyYWE5NjFjODU0N2Y4Mzg3MGZkMDg3YTNkMTJkMTlhZTc0NDM1MjQ4ZDUxNjY0ZjAzYzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2YWUxNWVlNmMxYzRkNjc1ZjlkNWEyMDYxOTljMTk3ZmYyYzRhNzBhNGIyZmU1MmY3MmRmNDcwZmVmNzE3ODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4MmE5MjQyOTg3YmNiMDhjZmE3N2U0MjUyNGFkMjRmODUxOWYyNzliODQ5MGMzNjZiYzY0OTM5NmY2ZjY2ODAifQ"
+          "resource": "repo://src/lib/planner/client/logic.ts#L1-L142",
+          "version": "repo-lines-v1:sha256:d736ed9b91951fa38eed64616a830b8a91dcdddb469571646d9f160295a8b230:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYzllNGYxZGNhZjhjMmFhOTYxYzg1NDdmODM4NzBmZDA4N2EzZDEyZDE5YWU3NDQzNTI0OGQ1MTY2NGYwM2MwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkNmFlMTVlZTZjMWM0ZDY3NWY5ZDVhMjA2MTk5YzE5N2ZmMmM0YTcwYTRiMmZlNTJmNzJkZjQ3MGZlZjcxNzg3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhODJhOTI0Mjk4N2JjYjA4Y2ZhNzdlNDI1MjRhZDI0Zjg1MTlmMjc5Yjg0OTBjMzY2YmM2NDkzOTZmNmY2NjgwIn0"
         }
       ]
     },
@@ -93,16 +101,16 @@
       "statement": "Marking a quest in the planner writes the shared ta-web:progress through markQuest with an undo toast, is disabled for a read-only active character, and the route recomputes on progress writes, storage events and character switches.",
       "evidence": [
         {
-          "resource": "repo://src/components/planner/planner-island.ts#L1-L20",
-          "version": "repo-lines-v1:sha256:d4406d337ee2f72aea738e2c809f145e200f0e05bb1b715a6912902c36ed4a27:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2Zjg0ZmQyMzY5MzNlN2MwOGMxYWVhYzJiOWM0MzAwNmYzZWExOGRiNWUzN2NjY2M1MGViYWQ5ZWU4ODQ0YWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MjAwOTY0YTk3ODYzNTUyMmIyYWIwOTBjNjUwNjVkOGVmOGU4NWM0NzMwYmIyZWIwNDYwZDM0YzY3N2RkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5NjQ0MjY0ZWFlMTBjZDdhNzViNzIwOWE1NTdkY2Y1M2ZjMmRkZmRhMTRiZDE5ZTY1OTVkYzQ0M2ZiNjk1OWYifQ"
+          "resource": "repo://src/components/planner/planner-island.ts#L1-L23",
+          "version": "repo-lines-v1:sha256:1da695009be9c54be08b9a034b3c40f1a971a00691cb398baf01e9912cc4428e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2Zjg0ZmQyMzY5MzNlN2MwOGMxYWVhYzJiOWM0MzAwNmYzZWExOGRiNWUzN2NjY2M1MGViYWQ5ZWU4ODQ0YWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MjAwOTY0YTk3ODYzNTUyMmIyYWIwOTBjNjUwNjVkOGVmOGU4NWM0NzMwYmIyZWIwNDYwZDM0YzY3N2RkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5NjQ0MjY0ZWFlMTBjZDdhNzViNzIwOWE1NTdkY2Y1M2ZjMmRkZmRhMTRiZDE5ZTY1OTVkYzQ0M2ZiNjk1OWYifQ"
         },
         {
-          "resource": "repo://src/components/planner/planner-island.ts#L1226-L1260",
-          "version": "repo-lines-v1:sha256:b3a3a18c10062c16465eec05b1f1120479d2f73501e3bb2dc6a5e780231500fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMGU3Y2VkNzYxOWM4YjYyZTZhNjZmNmM2NGJlYTQyMDZiZDRjMzcwZWI5ODFkMWVmNTA0NjUyYjhmZjhhMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhYmYzZDk3ZjViZTg5NDhkYWYxYWEzOTk4NmU0YjU3ZjY2YTBmOWM3ODgxMGIzZmRkOGVhZjZkYWY4NWJkNGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxYWI2OGNiZWY0YTc3ZjJkZjU4YmNmOWRiMDY1MmIxMjYzODhhMTM1MTE3YzhkNzRlMmFjNjI1YTcwNGFhNGUifQ"
-        },
-        {
-          "resource": "repo://src/components/planner/planner-island.ts#L955-L975",
+          "resource": "repo://src/components/planner/planner-island.ts#L1010-L1030",
           "version": "repo-lines-v1:sha256:6e2d8373e27de619f2d30b43ed5063eb928f0c309b14981bb59da92bf7821df8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNzQzOTE0OGFlODhkYWU4NWIyMTA2MGU2NTU2YTE2NWRhODFlZjIyYTIyYzI0MTNlNTIzMDNkNTAwNjdlOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxN2YyNjhhZmU0YTg2MTI1NDE4YzFiN2Y5YTc2YmNmZTFhMzUxY2QwZWUwODI5ZWNiNzNhYTA5ZTk5N2E3ZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyZmFhYmU1MmZlNjExNWQ4NWZjNTEwZThkY2QwZjc2ZTQwNWViNzRmZWFmNDk4OWNmOGM2MjI0YzcyODFiNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkM2RmZmViN2NhZDBhZjUwN2EyZTVkMzY5NGQ2MGEzODlmYmM1YzE4NjVmZjFkZjgzYmZhMDRiYzBhOTkzNDUifQ"
+        },
+        {
+          "resource": "repo://src/components/planner/planner-island.ts#L1311-L1356",
+          "version": "repo-lines-v1:sha256:d87a7d70f7aa223b71576faca88be50de29fb5abcd5025e07363311a0e80c50d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMGU3Y2VkNzYxOWM4YjYyZTZhNjZmNmM2NGJlYTQyMDZiZDRjMzcwZWI5ODFkMWVmNTA0NjUyYjhmZjhhMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhYmYzZDk3ZjViZTg5NDhkYWYxYWEzOTk4NmU0YjU3ZjY2YTBmOWM3ODgxMGIzZmRkOGVhZjZkYWY4NWJkNGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxYWI2OGNiZWY0YTc3ZjJkZjU4YmNmOWRiMDY1MmIxMjYzODhhMTM1MTE3YzhkNzRlMmFjNjI1YTcwNGFhNGUifQ"
         }
       ]
     },
@@ -123,8 +131,8 @@
           "version": "repo-lines-v1:sha256:e1dd2e80bafe52742c1b7b7b6cf01f7607afcf56c75d24f2bb072337289a7a4c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGE4NTJlN2FiNWQ3ZDYyNTZhNDYyMDg3ZjI0ZGUzMjU0ZjQwOWViZmE0MGFlNjBhMzQzOTYyOWIwZjgyMzgxMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGU3NGQ2OWZhNDE3MTJlZDUwNjE0OTYyN2MwNDk5ZDVmYTk0ODJiOTEyMWE1NWYxZDIwNjFhNzI5ZTQwOTM4ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDZmYjFlYTMwYjEwMDJjMDM0MzkwNjZiZWVkNmEzYzI0ZDNiYjEwOTkxNTMyNjE0MDZiNmQ4OTg4NzNiNThlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzM3ZjhiYWU5MjRmYmQ3YzgxZDViZjNkMzFkYWU4MjUyMTMxMjA2OWFhZWM0MzZmYjk4NTA4NTgwMmRiMjk3ZiJ9"
         },
         {
-          "resource": "repo://src/lib/redirects/known-slugs.ts#L109-L112",
-          "version": "repo-lines-v1:sha256:d13b9330655b3b8164dbe16fdb1be64fcbc9fd70ad7ab2a684398166a587657a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYwYzk2ZmJjNmIyNmFkOTAwMWU1ZjhiNTc5MWVkOTUwYzdlNjcyMTllNDNiNjk1NjQ5YmZkZjc5NDU4Y2I5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGU3NGQ2OWZhNDE3MTJlZDUwNjE0OTYyN2MwNDk5ZDVmYTk0ODJiOTEyMWE1NWYxZDIwNjFhNzI5ZTQwOTM4ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTRkYTAwNGE2MjBhNTRlNTNkOTg2YjJlODEyNzkzNTJiY2FhMTZjZGQxMmQzMzYyMWJjZGI3NDUwNzExNGQ0NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2MwYzZmY2Q5ODk5NTI5OTUwOWE3MWYwNDk2ZDQwOTNiYWYyYWNlYmM5ZTVhNjM4ODA2YTk1ZDNiZjZiMWQyMyJ9"
+          "resource": "repo://src/lib/redirects/known-slugs.ts#L133-L136",
+          "version": "repo-lines-v1:sha256:31ba1be9c24ab83a664e899761e362f7c1f37778baebab79a26dc608863350ff:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWYxM2U0NDNmM2Y0YTA4NTM5ZDM1ZGFkODViNGM2YzExNzcwODk3MjVlMzQyOThlNGViY2VlMWE3OGQ3MTRhZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWIzNDM3MjMwNzEyYmFhMDBiMDNiY2U4NzM5NjdhNDY0NjcwOGFhOWJlNGQwNTdiZDU1NzQ0NjkxYWI3ZjkyYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTg0NDUxZTBmZDkwYWUxNzk1MjFlYjcyYWRjNTI3ZmU4OTBkNGVhMzMxOTBlNmRhMWY2YjUyYmQ3MDVhMzAzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDhlYmQ4YzU2ZDQ1MzM4ZWNjNzVhNzc0ZmEwMGZkZGZlZGE3ZGQyNGYzNzhmMjUzMDRlM2EzYWQ5ZTM1MTIwYiJ9"
         }
       ]
     },
@@ -147,12 +155,12 @@
       "statement": "When «Antes de empezar» dungeons are pending the route opens with that extra stop, whose done marks are stored in the planner state rather than quest progress.",
       "evidence": [
         {
-          "resource": "repo://src/components/planner/planner-island.ts#L1-L16",
-          "version": "repo-lines-v1:sha256:6cc2aea9bc4dcffde73a51c5f2551b94b3877c8636a524d0331d0c4fd3a4fe5a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2Zjg0ZmQyMzY5MzNlN2MwOGMxYWVhYzJiOWM0MzAwNmYzZWExOGRiNWUzN2NjY2M1MGViYWQ5ZWU4ODQ0YWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwYzFmNmJkNWQwMGU3YWMxODI3OTgyYzY5YjNkODkxZThjZjI1ZGUzNzc5MmQ2NjQ0M2JmN2IwYjIxOWY0NzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzMDkyODE5MGI1MTk0ZjM4MWE1MTM5M2UxMWMzZGNmODM0MWUzNWEyMDdkMjVkMDg4NDg0NTc0ZWRlZjEwNDUifQ"
+          "resource": "repo://src/components/planner/planner-island.ts#L1-L19",
+          "version": "repo-lines-v1:sha256:383be2fad3ece4d43ef275fb5d943d26c2ccf46674fee1fec447415546c2ba3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2Zjg0ZmQyMzY5MzNlN2MwOGMxYWVhYzJiOWM0MzAwNmYzZWExOGRiNWUzN2NjY2M1MGViYWQ5ZWU4ODQ0YWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwYzFmNmJkNWQwMGU3YWMxODI3OTgyYzY5YjNkODkxZThjZjI1ZGUzNzc5MmQ2NjQ0M2JmN2IwYjIxOWY0NzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxODVkZDU5NmE4YjIzMDBiOWJjZTllOTk3ZWJiZGI5MTMxMjEyZGM5M2ExYWFlZWE5OWVhZTQwOTM4YmVhYzcifQ"
         },
         {
-          "resource": "repo://src/components/planner/planner-island.ts#L545-L640",
-          "version": "repo-lines-v1:sha256:6e939e17121adda45f672d4f79d82b7f038dc3a1f2f7b9a974f7d6ce13fab09a:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NDA3NGRjZjJmMWQ1MGQzYzU3NDNmMDg0OTVmZGJmM2I1NzU4YmIwYjdlMjU4NGY1NTE3NmE2YTZkOTlhYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MzNkMGVhOWVjZjJmMzljOWE1MDQwNzM5NWVlNDExNzJmZTY4MmM5Yzg4NWEzNTA4Zjc1YmRlZTE1MWVmZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiZjM5YTg3MjM2NzBlYjBhMWFmYmExMzZhMTkwYTM3MjczNzZjMmJmZDAxMWYwZmVhMjEzNTc1NWI0ZjhkNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3YmFkODczZmY2Mzg0ZGUyMTRlMzFmNWUxMzFkZWJmOTBmNGY5MzIyOGE0NjE0NGE0ZmIzNTU2YWE1ODcwZmYifQ"
+          "resource": "repo://src/components/planner/planner-island.ts#L600-L695",
+          "version": "repo-lines-v1:sha256:ddec4fec86fb5d5a188aa9c0f912e931b7e34ddac03a9020bc8d52828dd2a609:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwMWYxYTI0Yjc3NTE2OTc2N2RiMWM4OWYxMGY4YzYzNGNkZTljMTJiZmY4MjM2OTQ0NTgwNWQ2NDMwZmNkOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5MmJiZjU5ZDc4YmRjMjAwNDFlOWFlODVlNjU2NzBiODJlMTNlY2JiZDQ5MTNhMWVlM2MxZGZlNDBlMjY0ZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MWY5MzdkYTdmYTE0MzkxY2NkOTVjN2E5ZWY3OTliZTkyNDVjMDE5MWU0NDEwMTY0NWYyZjUyMTU4YWY2ZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4NjViMGM1ZjBlMDYxMjEyMjhjMmNiNTUzMWFjMTM5YWZlMDI0YTg3NzZmYzNmOGMyZGMwYjBkZGRiNWVlY2EifQ"
         }
       ]
     },
@@ -175,8 +183,8 @@
       "statement": "Each quest's planner needs come from guideItemNeeds over its guide, where an item the quest keeps through a bring objective is spent and other equipment only has to be held, and the data carries one items record per item with its icon without the original.",
       "evidence": [
         {
-          "resource": "repo://src/lib/planner/queries.ts#L262-L310",
-          "version": "repo-lines-v1:sha256:a1047a642ce7cf42429815c3b4f62460e88ecc5570d00ed239d50aa2d61537f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2NDBmNjFjMjNjZGY0Y2EyMmMwNWNhM2U2YzUwOTE2NTJmZGI4YzI0N2I4ZjdmMWYyMTlkMDRmZmZmODc0YjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwM2NjZThiMzliODkzNTk1MGRiOGY3YTcxNzgyZDFiZjVmYjZlODcyMWY5MzY0MjRmMzJjNjk4YzdhYThiYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1MWM5MWRiZTMzZDNmYzRmMDMxNDBkYjZlN2NmYzk0OTI4YmQwZDUyOTQ5MzQ4NzA4ZTdlNWNmYmUwNGE0MDAifQ"
+          "resource": "repo://src/lib/planner/queries.ts#L277-L325",
+          "version": "repo-lines-v1:sha256:a1047a642ce7cf42429815c3b4f62460e88ecc5570d00ed239d50aa2d61537f9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMmM0MTRiNTRjZjg2ZGZiNGY5MGRmZTdkN2JkYmZhNjY2YjdkZGRkMzJmMTI4NmYyMzBhNWI1MzI0MTgxOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2NDBmNjFjMjNjZGY0Y2EyMmMwNWNhM2U2YzUwOTE2NTJmZGI4YzI0N2I4ZjdmMWYyMTlkMDRmZmZmODc0YjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwM2NjZThiMzliODkzNTk1MGRiOGY3YTcxNzgyZDFiZjVmYjZlODcyMWY5MzY0MjRmMzJjNjk4YzdhYThiYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkMGNlMjQ0N2JlYzY3NGI5Zjk4YzJiOTM1MmJjMjFkMzc5NjkxOWVkOTU0MWM1ZmVjZTEyNzRmN2RhYTZjNmQifQ"
         },
         {
           "resource": "repo://src/lib/planner/types.ts#L26-L57",
@@ -189,20 +197,20 @@
       "statement": "The planner island shows «Tu ruta» and «Lista de compras» as two views under the cards, opens the list with ?vista=compras and keeps that parameter in sync, groups the list by stop or alphabetically, and copies the missing items with «Copiar lo que falta».",
       "evidence": [
         {
-          "resource": "repo://src/components/planner/planner-island.ts#L1052-L1075",
-          "version": "repo-lines-v1:sha256:a90b43bb5729a3228c94c43804a2501fc3ac163763f253e37f11a23a6712169b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmY2VhMDZjNTY2MDg5YWE4YTUxNmM5MjYyMDk5YTdmODM0MmY1Mjc2NGJhYjA4MDQxMmM5OTk5NWFmZDI3NWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjZmE5MDRkN2UwZDIwYzRkZjU3MTJlNDVhNTBhYzI5ODU0ZmI5NTM4ODRkNmI4MGEyYzEyYzZiZWZlMzVlNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkYTgzMDdkZjg2ZGM2NDNlYWYxNWRjNDhlNjE3ODRmODEwODk4ZWQ3YzczNmE3MjhkZmE5YWM5NGE1YWIwMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzNzhmMjg2N2RhNTgxYzhkOGVkYTJiODIzODkyZGJhMTI2ZmNmMWZjOWU3ODRmNmIwYjcyOGRiNWYyN2E5MjcifQ"
-        },
-        {
           "resource": "repo://src/components/planner/planner-island.ts#L11-L13",
-          "version": "repo-lines-v1:sha256:5404f50a25d0280616d3e8ff1838feebb3b5fc0803723a6026eed11866d5eb95:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY4ZDVmZGFhOWRmODdiOWYwODk0MWJlMjY5YzY3Y2ZiZWJiMzU0MTcwMWVjMWNiNjgzNmYwMjFhYzA2ZDI2ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDVkOTE1ODlmYTgyOTAxZDk4YzA0NDM0NmI4MzdmNmU0YWFjOWU3NWUxOGIwYjY1NGNjYzRlZTQ5NjhkZjZmOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzUzNjNlODU5NjNiNmE0ZjcwMDQyYTdkOGY5NTRhYzUyNjRhN2NiZGYwYjgwNmRjMTU4MjcyNDQ5ZDBhZTNhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmNiZDVhNmNkM2FhY2RmMTY3NjQ3Y2E5N2IxYTI5M2I1OTIzMWRkNWM5MDkwNjdhZGY1YmM2ZGI1ZDA1YWU1OSJ9"
+          "version": "repo-lines-v1:sha256:5404f50a25d0280616d3e8ff1838feebb3b5fc0803723a6026eed11866d5eb95:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY4ZDVmZGFhOWRmODdiOWYwODk0MWJlMjY5YzY3Y2ZiZWJiMzU0MTcwMWVjMWNiNjgzNmYwMjFhYzA2ZDI2ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDVkOTE1ODlmYTgyOTAxZDk4YzA0NDM0NmI4MzdmNmU0YWFjOWU3NWUxOGIwYjY1NGNjYzRlZTQ5NjhkZjZmOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzUzNjNlODU5NjNiNmE0ZjcwMDQyYTdkOGY5NTRhYzUyNjRhN2NiZGYwYjgwNmRjMTU4MjcyNDQ5ZDBhZTNhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTMzNGMwNDg1NjI4MzdiYzdlMjI4MmU3OTc1OTlkMzFkZDBmYmNkNGY2Y2I2OWE4MDQ4NjU5YTQzNzU4ZDU5ZiJ9"
         },
         {
-          "resource": "repo://src/components/planner/planner-island.ts#L764-L830",
-          "version": "repo-lines-v1:sha256:a7143cacab43ac210e88d6542ce565622a37a3009cbc2f7ec1429f980f8f5399:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NGY1M2Q3Mzg1ZGUwMmMyNjJjMTgyMTMzYzAzZjc0YzYwZWM5NjA5MDVlNjM2NDMyNWU3YWEzMmE3MDc5MDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2ODAxM2VhZmZkYjIxZGE0ZWFhNTI4NTYzMmI2MjY3ZTllZDNiZGQ0ZjdiNDQ3ODJiMzZjYWY2NDk2N2E4MTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiZjM5YTg3MjM2NzBlYjBhMWFmYmExMzZhMTkwYTM3MjczNzZjMmJmZDAxMWYwZmVhMjEzNTc1NWI0ZjhkNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhOTU1ZGZmMTExZGE2YzRkMTcwNGEyYTUwZDM2OTNmOWFjNzRiZmFjZWM0MGUxNDQ4ZDc0NmM1NWU2YjNhNDYifQ"
+          "resource": "repo://src/components/planner/planner-island.ts#L1105-L1128",
+          "version": "repo-lines-v1:sha256:f1867227c82efdb11816fab28b0cf3154f15025aaa01d55e3efddcf63dea6629:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkOGNjMDBiMjhkZTVkMGI2ZDlhOGZiYTBlZjdlNTk0YmFlMmM4ZDQ5NWFlZWE3N2FjNmM1ZjU1MmIyMDdlMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmM2JiNmQ5ODA1NTk1M2E0N2ZlMjQ2ZDczNzkwYWUzYTY5M2ZkYjkyYzg4ZTMzZDlkMDdjNWZlN2IwNjE5NGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2M2IxYjI1ODUwNGVjYjFhNzI4ODExZDZkMmE4NDZmZDdmYmYwZGEwODU3M2E5OTBmNjY5Mjk5MGRlNGYxNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkZTE5YTAyY2ViZjZmNTk5N2MwODhjNTY5OTEyNjY5YTU0MzE1MjZhMWUxMmVlMzI5NzQ2YjE3ZDFkNTZhYzMifQ"
+        },
+        {
+          "resource": "repo://src/components/planner/planner-island.ts#L819-L885",
+          "version": "repo-lines-v1:sha256:a010bbbc0ca4088969de9128a13838d7cd914f534c56314d40e4c3024fb1c524:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZTkzYTBkNmMzNzE1NGM2OGExMjJiYjkyM2I1NGY2NmVlNWNiODM0NDliOWViNGIyZDQxMjg4MGJiY2NjMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhZGQ2MDgyOTIzOGM2NTcwN2YzZDFlNGY2YjAzNjcyMzFkN2E0YjlkMDdmMmUxYjUwMGI0NmMzMjQ5ZjNlM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4ZjJmNjljYzhmNGQxY2YyYTllZTYwNWQyOWI1YmExMDRmMjlmNzhiYTdjYmZjNTQxZjdjZmE4NDBhZGRkZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2MGYyMWZkM2E4MzNjMWVhOWI1MTZiMDgzYjg0MmJiNWZjZmMyNzkwYTU5OTRmODJhYTYyNGI2OGIxODI3NGYifQ"
         },
         {
           "resource": "repo://tests/e2e/cuentas-planificador.spec.ts#L105-L221",
-          "version": "repo-lines-v1:sha256:92dea39f9e85ca6b38be806f2ff8e12f1a38d36d394f1c7aeb986105f8090444:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwZTgyOTBkYjRhYjNhZTEzMWIzNjQ0NWJmY2IzNWEzN2M0NmU2NzE5YjE1NTg4YWI2ODg1NjRhMWQxYzMyOTE1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiMzhjZjM3YTU4YTNlMjY1NjVlNWZiNDBlMjE0ZjBhNzA4ZDlhMTE4Yjk1NmU4NWU5NGIwZmNmZjI5NGZiZWJmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhZmJiNmRhM2QwYWUzNWE4ZjUyODU1ZGQyMTI2ZGY4MTI3MjM2Y2EzMDZlMTNlN2ZlM2I5MjMyMzBhOTY2MGMwIn0"
+          "version": "repo-lines-v1:sha256:d16afd2d22f909a71d5f7951bb519a21ae9bf443a321c8abca18de1a43bb09dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MDg5NTMzZGIyYTIzNDRiOTM3ZDZjNjlhZmEyODUwOGIwOTc4ZjFkZmM0NDA2ODVkOWQ1NGJmMGRhNmRmNDVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlYjdjNmJjMWYxZDVjYzY2YzFhNjg2MjcyZjBhMGUwMmIxZTA1NzBhM2QzYzA1ZjUwMGQzZDczMzQ2ZTcxMzRlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4MTk5ZTIzNDA4M2MyZGJhMDEyZWU5NzBjZTk5MjJhZmIxN2MyODIxNzkyODFiNjA0MTFhMmZlNzc5NzZhNDdlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxMjY3NmVmY2QwYTlkZGQ1MjI0N2ZiMzVkNGMxOGFiNGM5MTY2NGQyYzU5MjAyYjZkOTQzMjczZmE2MjJlNzY0In0"
         }
       ]
     },
@@ -211,7 +219,7 @@
       "statement": "Without current Premium the planner page shows the PremiumLock in place of the hint, before the inert cards (UX-15).",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/planificador/page.tsx#L60-L76",
+          "resource": "repo://src/app/(frontend)/planificador/page.tsx#L61-L77",
           "version": "repo-lines-v1:sha256:60bf496f8c3d13f204173cbd887cb4665d9713a6caa6213e5221296eba366644:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmODY0MzMyZTk3MjhlYTdkYjNkNDVhOTIwZTczZGNhNDFmOGEzNzQ4MWYxOTdiOTUwZDgyYzk2NjYwYzZhNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjYTM2YTkwYzExYjc1ZjZmM2E4MzQ1OTg0OGI3Y2IxN2IxOTJkZGQxYmVjYWMxNTY3MjNjODA2ZmQ5Njk5MWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjNzZmNTMzODQ5ZWFkZmUyN2JiNDYyNzE0MDgwMDNmY2MzMzdhNTNjNGI3YzBiMTU4ZGU1ZmQ3ZTMwZjE2YTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlNDFiYzg4NzEwMGM5Mjk2NjA4NGMxZTU4OGE3NTg2YTM1ZGU1M2E5YjE1OThlMGNmNzg1MWE4ZmZiMTczZGMifQ"
         },
         {
@@ -225,22 +233,76 @@
       "statement": "With two or more characters the planner hides its own «whose progress» line and starts the checklists' startCharacterUi with the «Tus Dofus» heading block as host, refreshing it on every reread and destroying it with the island (UX-16).",
       "evidence": [
         {
-          "resource": "repo://src/components/planner/planner-island.ts#L1217-L1230",
+          "resource": "repo://src/components/planner/planner-island.ts#L1302-L1315",
           "version": "repo-lines-v1:sha256:093a483e72194913821232f065decb56225a611401d846507192b0d82d044c63:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiYjUwYmNiNjVmYjU0MTc0ZTgwNmEwMDU5MzdjNjg0NmIwMmIyNDAzYjdjMmE2ZjNiMDRhYTc2ZjI2ZThiMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkNjY4YjhhYmVmMGMyMGQyZWM0YjU4YTM4ZTExYmQ0OGJkZGRkZmVlZGQzMjJmY2ZlNjU0NGYyNDI3MzdkODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMjdkNjMwMjI2MDMxYjA5YTA3YzZjMzk4YWI0OTFjMTVhN2ZkMmE3YWMzNmFjODZhODIyNGJhNjMzYTAyN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0Y2E5M2Y5NzY4YTVhNzdlOTUzMDJjNTAwMTgwMjViYmJmZjg0NjI4MWUwNDMzNmIxMDM4YzVjZjNiMTU2NTUifQ"
         },
         {
-          "resource": "repo://src/components/planner/planner-island.ts#L1270-L1276",
-          "version": "repo-lines-v1:sha256:6329f150d7d6998f8745c60b43ce4b039f7c9603cd193c55404e608ad914694b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmE0OWNjZDdhNmZhMzM2MDg4MDAzY2VkNWViODA3ZTFiMTBkNTA5MmYxZTg0Mzg3NGI3MzM2YmM2ZWFmMmI1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWYwMDgzOTM4MTBmN2M1YjhjNjQzZGY5ZWE0MjljODE3ZjMyMTI2ZjcyZDM3YTMyN2VmNDgzMTFkM2YwNTYyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDkyMzE4MmJjMjFjMmMxMDFjN2FjZTEzZTQxOWZlN2ZiODZkYTVhMmU2MjhmYTRiZjg5MGU4NTMxNDY2ZTU4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGY3MzlhMDZjMWNiYjEyNDRlMzM2M2QzOGJjZjlmYTUwY2U4NGZlZDM5OWMyMTkzYTNjN2YwOGQ1OTkxOGIyYSJ9"
+          "resource": "repo://src/components/planner/planner-island.ts#L1366-L1373",
+          "version": "repo-lines-v1:sha256:ee5a4d3d161c6bafc5a8d75b22a5a15e2c996243a8264be7e2a991ecb37da091:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmE0OWNjZDdhNmZhMzM2MDg4MDAzY2VkNWViODA3ZTFiMTBkNTA5MmYxZTg0Mzg3NGI3MzM2YmM2ZWFmMmI1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWYwMDgzOTM4MTBmN2M1YjhjNjQzZGY5ZWE0MjljODE3ZjMyMTI2ZjcyZDM3YTMyN2VmNDgzMTFkM2YwNTYyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDkyMzE4MmJjMjFjMmMxMDFjN2FjZTEzZTQxOWZlN2ZiODZkYTVhMmU2MjhmYTRiZjg5MGU4NTMxNDY2ZTU4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGY3MzlhMDZjMWNiYjEyNDRlMzM2M2QzOGJjZjlmYTUwY2U4NGZlZDM5OWMyMTkzYTNjN2YwOGQ1OTkxOGIyYSJ9"
         },
         {
-          "resource": "repo://src/components/planner/planner-island.ts#L229-L240",
+          "resource": "repo://src/components/planner/planner-island.ts#L284-L295",
           "version": "repo-lines-v1:sha256:d18cb1b9119cd7d166bfe02e036defbc54fff5ae1937630cf7a730f01912c900:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NDQxMDBkYWVhMjJhZmU5ZDZiYTgwZTVkOWYyYjM4MmVhMGU2ZTg0OTJjYjFjOGFlMGE0NTllMWFiOWE5YzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyNTBhMTJmZDY5ZGU2YTlhZDFlMzVkZTYwY2I0M2IwYWJiZTA5ZmJlY2IyMjY0NGQwMDY3MGZjNDhiNmE3MDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyMzY1ZjFhZDY2MzMwYTc3MzY4ZWM0YzE1YzAxZDI1NzIxYWYxODMwN2UzMjBjYzlmMmYyYTg3YThkZTg1YjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_af5a81d25c1843d5b563d94ab4911cde",
+      "statement": "Until the active character is known the planner records this visit's changes against their first value, and when the character arrives and is one of the page's own characters it applies those changes to that character's state and restores the loose key; another account's character or a later switch carries nothing over.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/planner/planner-island.ts#L1316-L1331",
+          "version": "repo-lines-v1:sha256:f872994cb9dcc9010e840cc49bc95020b83e0f86286374ed8cd3520f1423f557:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NzYxMzg2NDBjZDFlNDNjMzNmNTdlNGQwODE3MWM2NDcxNzkzNjIyZTFjZGI1Y2U2ZmJlYzlmYTBkYjc1NDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkZTIwNTMxMjU5MWIxOGQ2NmM0NTI0YWFiODM5YmY3ZGEwMGE3MjNiMjVkODc4ODhjMDJlMGM3YTE5YjM3NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzZGJhMjM0ZDllMzIzZjgwNzQwMzM1MzA1YzNkNWE0ZTgyYjUyMDYwMjE4YzYyMjM4OWY5NjgyNTgwMmNiMTQifQ"
+        },
+        {
+          "resource": "repo://src/components/planner/planner-island.ts#L156-L260",
+          "version": "repo-lines-v1:sha256:a40ffe66d133b52a69cf9d22d4c12874ddcc9da55909a1dd425264b058e2878d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MGYxZTZlMTY2YWY2ZGQ4NGQ2ZDRmNDI1ZGM1NWJjNTg3YWYyYTY2OTdlY2U1NGI4YjBkZDA5OWY2M2Q1NzEwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzZjJiYTdiNDg0NWU4ZjEyZDNiODQ5ZWJmMTI0MzJhYjVkOGFhODFiM2UzZjUyMzY4Y2MyYjkzNTM1N2I4ZDliIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyOGFlYTcxMzM1YzA1MzY3MGI5NTI1ZmI2ZTc2NmE2Njk4YjgwOTU1MWFkODVjOWJlMjg4OTdlNjZlYTU1NDBjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlOWU2NTY4NmZmZWZhZDVlY2ZlYTVlOThjMjk5NDA2NTI2NWNhMzU0NzA0MmEyM2UxYmM3MDkwNmM1YzI0M2YzIn0"
+        },
+        {
+          "resource": "repo://src/lib/planner/client/logic.ts#L72-L142",
+          "version": "repo-lines-v1:sha256:8ff9b44216a96e8ea3158d166ba8e9e58185c404ff278c24fc72cccbd2cdeb2f:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwNjg1OTc4NjhlN2NkY2U1MTFjZmYwNTY2MGY3M2UwMzRkZTRhY2IzZDlkMWM3OTMwMTU5Nzg0NTllYTI2MDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2YWUxNWVlNmMxYzRkNjc1ZjlkNWEyMDYxOTljMTk3ZmYyYzRhNzBhNGIyZmU1MmY3MmRmNDcwZmVmNzE3ODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmMzg0YTVlOWU3NTQ0ZDgyNzQyNGExOGM5ODY1NTdiMzdmMDU0NjU0MTU5NDkzZWNiODcxMjlhMzE1MTcyZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4MmE5MjQyOTg3YmNiMDhjZmE3N2U0MjUyNGFkMjRmODUxOWYyNzliODQ5MGMzNjZiYzY0OTM5NmY2ZjY2ODAifQ"
+        },
+        {
+          "resource": "repo://tests/unit/planner-island.test.ts#L747-L876",
+          "version": "repo-lines-v1:sha256:dbf315c4b417056bb5713ac04a9d0eab53ea67c840efdef9559dd58b59c5f1ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkZDJhMDIyOWRlN2Y0MzdiYmE3YmNiMGQ4ODE4MWNkYjUzMDJlZjFlZTg5ZmRhMmE3NDBkZDRiYzg3MTk3MWY1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0YWE5OWM3OGNjOTRjYjkzZDc2YjMxNzQ5MjUyNjY5OGYwMjNiZDFlZDNjMzM4NTE2MGM5MGFjYzkxNTBlNjRhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNjhmYzRkM2Y3ZjM3ODE1NTQ4NWNlODhlMWMxYmE2MmEyMzJiNDliYWNhMjIwOGI1OWY3NmFkNDI1M2U4ZDRiIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_1b6f907228db4d89a449215abab0b568",
+      "statement": "«Copiar lo que falta» waits up to 4 seconds for the page's character when it is still due, handing the clipboard a ClipboardItem built from the promised text so Safari accepts the write inside the click.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/planner/planner-island.ts#L1170-L1205",
+          "version": "repo-lines-v1:sha256:7911daff615405ab4196394aa6d5e3c8bc7dc4a1d8403dcdafd476ad8e19f59c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3NWIwN2MzN2EwZTQyNGI0OTEwZDA4ZjNjZGU3NzBkZGU2MzRiZWE1N2IzZjc1NGEzMTUzNjgyMWI1YzVmMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2YzEzNzdiNWMwYjBlNTYzMzZkZDYxZTY0Yjc1MGJiYTMzM2FmM2NjYTNjYjdhOTNjNWEzY2FjMzFjNmY0YWQifQ"
+        },
+        {
+          "resource": "repo://src/components/planner/planner-island.ts#L84-L86",
+          "version": "repo-lines-v1:sha256:8322b2b3e24f82146a985c4b7949e9a3bc074a99c68cc7e56a9313d2bf77add9:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTdiMjBlYWQ3YmQ3MTg5ZDJmZWEyZTM1NThhY2U3YTdjMWYxNWFhZjRhZjU5NTRhNzJkODc5NDcyNjA3NjdhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTJiMTgwZDgyYmVlYjhmZDZiNzBkZjgyODhmNjI4Yjg1ZDRjNjllY2Q1MjZmZjI5MzUxZDEyOGUxZDNiNzg5MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWUwOTlhMzZkZDUyNTJmZTNiNDRlNzJjYWRhZWJjNDA1N2VjMTBlZDEzZTI5ZTYwOWI5Mjc0MWYxNGFlMWY2YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzM5YWE3MjE3OGQxMWU1Mzc4M2MxM2QxODhkYmY1MzI1YzY5NGRkZWM1ZDk1YmUxNzBiODkwODAxZTI0NTRmYSJ9"
+        },
+        {
+          "resource": "repo://tests/unit/planner-island.test.ts#L877-L959",
+          "version": "repo-lines-v1:sha256:252d19fb0a4936b5b9ae1d02506017e98a09d1aa246725ac3ef0e388245e3166:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0NjM3M2IyMjkzYmM0MmE4NDkzODI1YzYxOGUzZGM4NzM1YTkyNjliMGIxZTM0NTA3MzA3NWZlYTgzNWQyYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0NmZiNGQ2NWI3Njc0MmE2NTcwZTM5OWUxZGI0Yzg2YjI1ZjFiMDdkYmYyM2U5MDIzNjQ5ODAxN2FiMGU1OGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c26e3c6ce3004419bb121c4e50141271",
+      "statement": "A planner quest whose guide is another quest's (shared quests with oneGuide) links to that guide's slug.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/planner/queries.ts#L168-L186",
+          "version": "repo-lines-v1:sha256:9a8a262f60308332f3a353239028a5c1f0fc16c829b107e7339d89589ece7be8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YmIwMDEyMDNhNjgzMmZiMmQ5MmE2NjY0MTVlMTY3ZDBkNGU5OWJiOWY3ZTU3ZDVkNWUyOGRkMjYxODFiMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkNGIwYzNmZjM4NmYzMzJjOTZjMDYxZThiODViNzViNTA3N2E0YzhmZjBkODUyMDJjMjA2YmNmOTYzMmQyMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmZjhmMTdlNTY5ZWY3NWE5YzQ5ZDE5YzNhOWRhNjA1MTIzYzk3OThkOTE5ZGJlOTg2NjdkNTRkOTE5MzAyMjAifQ"
+        },
+        {
+          "resource": "repo://src/lib/planner/queries.ts#L326-L330",
+          "version": "repo-lines-v1:sha256:e9bbef88716b34753d4a5fae7435133ff6ccf273275357a599ce72341fdbc2af:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDllZGIyZTk2NGYwZDA3N2NmYzE4NjE0ODg3MDBiYjMxMjU4MmRhMmU2MTY1OWFlODJhODkzYjM0YmNiOWU2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY0NWUwMzg1ZmVhNDljYjczYjRmNzQzMjAzMDk2M2NjYzA1OTA1MmVlZTBhOTcxYzc4NmZiODcwMWY4Nzk1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGY1NjdjZjE3ZWMyZjc5NDAwYjQyMDJhZGM1MTE1ZTVjMjMwNzdmYTQ1MzQ5NjkyODFmNzc0OTc5NmQyN2QwMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzlhYmVkYmQ4ZTMwZTNkN2QwZjkzZjc0ODk4MjQ2ODczZjA4YjVkMWYxMTMyNTc4YWE0ZmZjNjY3M2Y0ZjFmYiJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-21T11:00:22.980Z"
+    "at": "2026-12-23T11:00:26.233Z"
   }
 }

@@ -26,6 +26,8 @@ sources:
     resource: repo://src/lib/site/site-links.ts
   - id: openwiki-source-e8f899e04122bc971bcfbf9a
     resource: repo://src/lib/site/title-links.ts
+  - id: openwiki-source-ce6e1de3d43d697256891714
+    resource: repo://tests/unit/checklist-helpers.test.ts
   - id: openwiki-source-33601ec446dd211ab19be3a6
     resource: repo://tests/unit/links-audit.test.ts
   - id: openwiki-source-540e2e36b2ce880eb3ccb2db
@@ -34,10 +36,10 @@ sources:
     resource: repo://tests/unit/site-links.test.ts
   - id: openwiki-source-d06948302d69517a1c352582
     resource: repo://tests/unit/title-links.test.ts
-generated: { by: "claude-code", at: "2026-12-08T11:00:21.553Z" }
+generated: { by: "claude-code", at: "2026-12-23T11:00:26.233Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-18T11:00:27.605Z
+    at: 2026-12-23T11:00:26.233Z
 ---
 
 # Published-title links and links audit
@@ -52,6 +54,7 @@ Torre writes the names of other pages in free text: a prerequisite row «La fata
 - **What counts.** Quest guides (`/<slug>`, kind `quest`), achievement pages (`achievement`) and the rest of the index's content, Dofus guides, checklists and standalone pages (`page`). Only links that stay on the site (starting with `/`) count, so a checklist in preparation whose card points at Squarespace is ignored, and metalogros are left out because they are anchors of `/metalogros` with zone names. When two pages share a title, the first added wins: the quest guide, then the achievement, then the rest.
 - **`exact(text, { except })`**: the page whose title is the whole text.
 - **`find(text, { except, singles })`**: every title that appears whole inside the text, without splitting words or overlapping. It tries runs of words from the longest (at most 14 words) down to two words, so the longest title wins, and returns them left to right with their positions in the original text. A one-word title is only matched with `singles`, and only when every other word around it is a framing word («logro», «misión», «en curso», «completar», «terminado», articles and «o», «y»), as in «Logro: Angorafobia»; elsewhere a single word would give false links.
+- **`checklist(text)`**: the checklist whose name is the whole text, even when another page has the same title (the first on-site checklist row of the index with that key). Checklist mentions use it for a name the text introduces as a checklist.
 - **`inline(text, options)`**: the text split into segments with an `href` on each title, or `undefined` when it names none.
 - **`kindOf(href)`**: whether a link leads to a quest guide, an achievement or another page, so a prerequisite gets the quest icon only when it names a quest guide.
 - **`except`**: the page being rendered. A page never links itself, but its own title still takes its words, so it is not matched as shorter titles either.
@@ -74,7 +77,7 @@ Both return the same object where nothing changes.
 - **Quest guide header** (`questHeaderProps`): prerequisites through `prerequisiteLink` when DofusDB does not know the quest; a Necesitarás note that is a whole title links to it, and one without a quantity links the titles it names; reward items and reward notes named like a page link to it (see [Public quest guide page](guide-page.md)).
 - **Achievement page**: quest cards Torre left unlinked take the quest guide with their title (`linkCardTitles`, only a quest guide, never an achievement or Dofus guide with the same name), «Necesitarás en total» notes and prerequisites follow the same rules (see [Achievement page](../achievements/achievement-page.md)).
 - **Dofus guide**: quest rows, the sheet's prerequisites and notes, and reward items (see [Dofus guide page](../dofus-guides/dofus-guide-page.md)).
-- **Checklists**: a mentioned name without its own link falls back to the published page with that title (`src/lib/checklists/mentions.ts`, see [Checklist page](../checklists/checklist-page.md)).
+- **Checklists**: a mentioned name without its own link falls back to the published page with that title, or, when the text introduces it as a checklist (or it follows one in a list), to the checklist with that name through `checklist` (`src/lib/checklists/mentions.ts`, see [Checklist page](../checklists/checklist-page.md)).
 
 ## Links to Torre's own site
 
