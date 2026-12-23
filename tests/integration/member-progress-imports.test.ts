@@ -5,7 +5,7 @@ import { testUtils } from 'better-auth/plugins'
 import type { Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { createMemberAuth } from '@/lib/members/auth'
+import { createMemberAuth, settleMemberBackgroundTasks } from '@/lib/members/auth'
 import { writeEntries } from '@/lib/members/progress'
 import { createProfile, ensureDefaultProfile } from '@/lib/members/profiles'
 import { MAX_IMPORTS_PER_MEMBER } from '@/lib/members/progress-imports'
@@ -27,6 +27,12 @@ import {
 } from '@/lib/members/schema'
 
 import { startPayload } from './payload'
+
+const captureException = vi.hoisted(() => vi.fn())
+vi.mock('@sentry/nextjs', async (original) => ({
+  ...(await original<typeof import('@sentry/nextjs')>()),
+  captureException,
+}))
 
 // UX-02. Una importación es un lote: lo que cambia se apunta con su estado anterior y «Deshacer
 // la importación» lo devuelve durante 30 días, sin tocar lo que cambió después.
@@ -722,5 +728,117 @@ describe('deshacer la importación', () => {
       .from(memberProgressImport)
       .where(and(eq(memberProgressImport.id, importId)))
     expect(batches).toEqual([])
+  })
+})
+
+// Vencidas ya no se pueden deshacer: se borran para todas las cuentas tras responder a una
+// sincronización, como mucho una vez por hora. Cada prueba adelanta el reloj más de una hora
+// desde la anterior, así que su primera sincronización siempre limpia.
+describe('las importaciones vencidas', () => {
+  const HOUR = 60 * 60 * 1000
+  const ids = async (memberId: string) =>
+    (
+      await payload.db.drizzle
+        .select({ id: memberProgressImport.id })
+        .from(memberProgressImport)
+        .where(eq(memberProgressImport.memberId, memberId))
+    ).map((row) => row.id)
+  const batch = async (owner: { id: string; main: string }, createdAt: number) => {
+    const [row] = await payload.db.drizzle
+      .insert(memberProgressImport)
+      .values({ memberId: owner.id, profileId: owner.main, createdAt: new Date(createdAt) })
+      .returning({ id: memberProgressImport.id })
+    return row!.id
+  }
+  const at = async <T>(time: number, run: () => Promise<T>): Promise<T> => {
+    clock = time
+    try {
+      const result = await run()
+      await settleMemberBackgroundTasks()
+      return result
+    } finally {
+      clock = NOW
+    }
+  }
+
+  it('sincronizar borra las de más de 30 días de cualquier cuenta, con sus filas, y nada más', async () => {
+    const other = await newMember()
+    const { body } = await begin(other.headers)
+    await push(other.headers, { entries: [quest('901', NOW)], import: body.id })
+    const later = NOW + 30 * DAY + 1
+    // Justo en el límite todavía se puede deshacer: se queda.
+    const live = await batch(other, later - 30 * DAY)
+    const progress = await rowsOf(other.main)
+
+    const me = await newMember()
+    const response = await at(later, () => push(me.headers, { entries: [quest('902', NOW)] }))
+
+    expect(response.status).toBe(200)
+    expect(await ids(other.id)).toEqual([live])
+    expect(await snapshot(body.id!)).toEqual({})
+    expect(await rowsOf(other.main)).toEqual(progress)
+    expect(progress).toHaveProperty('901')
+  })
+
+  it('leer el progreso también limpia, y dos veces en la misma hora solo una', async () => {
+    const me = await newMember()
+    const start = NOW + 40 * DAY
+    const read = () => handleProgressGet(request('/api/progress', me.headers), deps())
+    await batch(me, start - 31 * DAY)
+    expect((await at(start, read)).status).toBe(200)
+    expect(await ids(me.id)).toEqual([])
+
+    const next = await batch(me, start - 31 * DAY)
+    await at(start + HOUR - 1, read)
+    expect(await ids(me.id)).toEqual([next])
+    await at(start + HOUR, read)
+    expect(await ids(me.id)).toEqual([])
+  })
+
+  it('un lote que se está deshaciendo se salta, sin esperar por él', async () => {
+    const me = await newMember()
+    const start = NOW + 50 * DAY
+    const busy = await batch(me, start - 31 * DAY)
+    await payload.db.drizzle.transaction(async (tx) => {
+      await tx
+        .select()
+        .from(memberProgressImport)
+        .where(eq(memberProgressImport.id, busy))
+        .for('no key update')
+      await at(start, () => push(me.headers, { entries: [quest('903', NOW)] }))
+    })
+    expect(await ids(me.id)).toEqual([busy])
+  })
+
+  it('si la limpieza falla, la sincronización responde igual, se apunta y la siguiente lo repite', async () => {
+    const me = await newMember()
+    const start = NOW + 60 * DAY
+    await batch(me, start - 31 * DAY)
+    captureException.mockClear()
+    const failure = new Error('sin base')
+    const broken = new Proxy(payload.db.drizzle, {
+      get(target, key) {
+        if (key === 'delete') {
+          return () => {
+            throw failure
+          }
+        }
+        const value = Reflect.get(target, key) as unknown
+        return typeof value === 'function' ? (value as () => unknown).bind(target) : value
+      },
+    })
+    const response = await at(start, () =>
+      handleProgressPost(
+        request('/api/progress', me.headers, 'POST', { entries: [quest('904', NOW)] }),
+        { ...deps(), db: broken },
+      ),
+    )
+    expect(response.status).toBe(200)
+    expect(await rowsOf(me.main)).toHaveProperty('904')
+    expect(captureException).toHaveBeenCalledExactlyOnceWith(failure)
+    expect(await ids(me.id)).toHaveLength(1)
+
+    await at(start + 1, () => push(me.headers, { entries: [quest('905', NOW)] }))
+    expect(await ids(me.id)).toEqual([])
   })
 })

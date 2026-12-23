@@ -1,8 +1,10 @@
 // Las importaciones de progreso como lotes que se pueden deshacer (UX-02; AGENTS.md, Members and
 // progress). Empezar una crea el lote; `writeEntries` (progress.ts) apunta en él cómo estaba
 // cada fila que cambia; deshacerla devuelve esas filas, con la hora de ahora para que ganen en
-// los navegadores, salvo las que alguien cambió después del lote. Se guardan 30 días.
-import { and, desc, eq, gte, inArray, ne, sql } from '@payloadcms/db-postgres/drizzle'
+// los navegadores, salvo las que alguien cambió después del lote. Se pueden deshacer durante 30
+// días; después los borra `sweepExpiredImports`, tras responder a una sincronización de cualquier
+// miembro. Sin nadie que sincronice esperan a la siguiente: no hay tarea programada.
+import { and, desc, eq, gte, inArray, lt, ne, sql } from '@payloadcms/db-postgres/drizzle'
 
 import {
   memberProfile,
@@ -12,7 +14,8 @@ import {
 } from './schema'
 import type { Drizzle } from './viewer'
 
-const DAY_MS = 24 * 60 * 60 * 1000
+const HOUR_MS = 60 * 60 * 1000
+const DAY_MS = 24 * HOUR_MS
 /** Cuánto tiempo se puede deshacer una importación. */
 export const IMPORT_TTL_MS = 30 * DAY_MS
 
@@ -23,6 +26,36 @@ export const IMPORT_TTL_MS = 30 * DAY_MS
 export const MAX_IMPORTS_PER_MEMBER = 10
 
 const cutoff = (now: number) => new Date(now - IMPORT_TTL_MS)
+
+/** Cuándo limpió este proceso por última vez; `null` si aún no lo hizo o si falló. */
+let sweptAt: number | null = null
+
+/**
+ * Borra los lotes vencidos de todas las cuentas, con sus filas; `member_progress` no se toca.
+ * Como mucho una vez por hora en cada proceso: las demás llamadas no van a la base. El corte es
+ * el de `undoImport`, así que ninguno que aún se pueda deshacer se va. Los que otra transacción
+ * tiene bloqueados se saltan, sin esperar por ellos, y se los lleva la siguiente limpieza.
+ */
+export async function sweepExpiredImports(db: Drizzle, now: number): Promise<void> {
+  if (sweptAt !== null && Math.abs(now - sweptAt) < HOUR_MS) return
+  // Antes de esperar a la base: dos sincronizaciones a la vez limpian una sola vez.
+  sweptAt = now
+  try {
+    await db.delete(memberProgressImport).where(
+      inArray(
+        memberProgressImport.id,
+        db
+          .select({ id: memberProgressImport.id })
+          .from(memberProgressImport)
+          .where(lt(memberProgressImport.createdAt, cutoff(now)))
+          .for('update', { skipLocked: true }),
+      ),
+    )
+  } catch (error) {
+    sweptAt = null
+    throw error
+  }
+}
 
 /**
  * Empieza una importación en ese personaje (ya comprobado que es del miembro y que guarda).
