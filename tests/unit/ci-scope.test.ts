@@ -25,6 +25,7 @@ describe('ciScope', () => {
     [['scripts/dungeon-notes.ts', 'scripts/payload-script.ts']],
     [['scripts/hooks/gga-review.sh', 'tests/unit/gga-review-hook.test.ts']],
     [['scripts/review-release.ts', 'scripts/review-release-plan.ts']],
+    [['scripts/changelog.ts', 'scripts/changelog-plan.ts', 'scripts/changelog-prs.ts']],
     [['scripts/redirects/build-stub-redirects.ts', 'scripts/redirects/stub-map.ts']],
     [['scripts/backfill-guides.ts', 'scripts/media-sizes.ts', 'scripts/build-icons.ts']],
     [['scripts/backfill-shown-items.ts']],

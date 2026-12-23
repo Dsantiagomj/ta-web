@@ -4,6 +4,8 @@
 // patrones de .gga y lo parte en tandas que caben en un prompt. Cada tanda la revisa
 // `claude --print` (Fable salvo RELEASE_REVIEW_MODEL) sobre un worktree de origin/main, con
 // herramientas de solo lectura. El informe va fuera del repo, junto a los worktrees.
+// También avisa, sin fallar por ello, si a CHANGELOG.md le falta la sección del release o
+// algún PR (pnpm changelog).
 //
 // Variables: RELEASE_REVIEW_MODEL (fable), RELEASE_REVIEW_JOBS (3 tandas a la vez),
 // RELEASE_REVIEW_TIMEOUT_MINUTES (20 por tanda), RELEASE_REVIEW_BATCH_CHARS (120000
@@ -13,6 +15,8 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 import { mapWithConcurrency } from '../src/lib/concurrency.ts'
+import { releaseWarnings } from './changelog-plan.ts'
+import { mergedPullRequests } from './changelog-prs.ts'
 import {
   buildReviewPrompt,
   parseGgaPatterns,
@@ -91,10 +95,12 @@ git(['fetch', 'origin', 'main', '--tags'])
 const sha = git(['rev-parse', 'origin/main^{commit}']).trim()
 const shortSha = git(['rev-parse', '--short', sha]).trim()
 
+const lastTag = () => git(['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', sha]).trim()
+
 let since = args.since
 if (!since) {
   try {
-    since = git(['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', sha]).trim()
+    since = lastTag()
   } catch {
     console.error(
       'No hay ningún tag de release (v*) en origin/main. Indica el inicio con --since <ref>.',
@@ -116,6 +122,19 @@ if (sinceSha === sha) {
   console.log(`origin/main (${shortSha}) es ${since}: no hay nada que revisar.`)
   process.exit(0)
 }
+
+/** Lo que le falta a CHANGELOG.md. Sin gh o sin red no se sabe, y eso también se dice. */
+function changelogWarnings(): string[] {
+  try {
+    const tag = lastTag()
+    return releaseWarnings(git(['show', `${sha}:CHANGELOG.md`]), tag, mergedPullRequests(tag, sha))
+  } catch (error) {
+    return [`No pude comprobar CHANGELOG.md: ${(error as Error).message}`]
+  }
+}
+const warnings = changelogWarnings()
+const printWarnings = () => warnings.forEach((warning) => console.warn(`Aviso: ${warning}`))
+printWarnings()
 
 // Los patrones y las reglas, tal como están en lo que se va a publicar.
 const patterns = parseGgaPatterns(git(['show', `${sha}:.gga`]))
@@ -301,4 +320,6 @@ writeFileSync(paths.report, renderReport({ range, model, results }))
 const { passed, failed, errored } = summarize(results)
 console.log(`\nInforme: ${paths.report}`)
 console.log(`Tandas: ${passed} aprobadas, ${failed} con fallos, ${errored} con error.`)
+// Otra vez al final: los del principio quedan lejos después de tantas tandas.
+printWarnings()
 process.exit(failed + errored > 0 ? 1 : 0)
