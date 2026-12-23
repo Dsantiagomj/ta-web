@@ -107,10 +107,16 @@ test('en la guía de la misión, la fila bajo «Hecha» marca para el otro perso
   )
 
   // «Deshacer» lo desmarca en la cuenta, y recargar lo confirma.
+  const undone = page.waitForResponse(
+    (response) =>
+      response.url().endsWith('/api/progress') && response.request().method() === 'POST',
+  )
   await page.locator('.tm-toast').getByRole('button', { name: 'Deshacer' }).click()
   await expect(
     group.getByRole('button', { name: 'Kiwi: sin hacer. Marcar como hecha' }),
   ).toBeVisible()
+  // La fila cambia antes de que conteste el servidor: se recarga cuando ya lo guardó.
+  expect((await undone).ok()).toBe(true)
   await page.reload()
   await expect(
     group.getByRole('button', { name: 'Kiwi: sin hacer. Marcar como hecha' }),

@@ -99,6 +99,8 @@ async function post(profile: string, entries: SyncEntry[]): Promise<Outcome> {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ profile, entries }),
       cache: 'no-store',
+      // La página ya cambió: cambiar de página nada más pulsar no debe cortar la escritura.
+      keepalive: true,
     })
     if (response.ok) return 'ok'
     if (response.status === 403) {
