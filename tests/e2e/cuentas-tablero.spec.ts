@@ -290,7 +290,9 @@ for (const [name, url] of [
     playwright,
     browser,
   }) => {
-    const { context, page } = await signedInBrowser(playwright, browser)
+    const { context, page } = await signedInBrowser(playwright, browser, {
+      serviceWorkers: 'block',
+    })
     const cdp = await context.newCDPSession(page)
     await cdp.send('Network.setCacheDisabled', { cacheDisabled: true })
     await page.goto(url, { waitUntil: 'networkidle' })
@@ -328,10 +330,11 @@ test('la página del tablero añade 20 KB como mucho a una página con sesión',
   await publish(playwright, browser, kiwi, { ref: QUEST })
   const { context, page } = await signedInBrowser(playwright, browser, {
     character: { name: 'Lin', server: 'Hell Mina', gender: 'f', breedId: 4 },
+    serviceWorkers: 'block',
   })
   await page.setViewportSize({ width: 1440, height: 900 })
-  const cdp = await context.newCDPSession(page)
-  await cdp.send('Network.setCacheDisabled', { cacheDisabled: true })
+  // Interceptar apaga la caché: si no, el código común de la segunda página cuenta como 0 KB.
+  await page.route('**/*.js', (route) => route.continue())
   await page.goto('/novedades', { waitUntil: 'networkidle' })
   await expect(page.locator('.acct-av').first()).toBeVisible()
   const without = await scriptKb(page)
@@ -341,6 +344,7 @@ test('la página del tablero añade 20 KB como mucho a una página con sesión',
   const board = await scriptKb(page)
 
   expect(without).toBeGreaterThan(100)
+  expect(board).toBeGreaterThan(without)
   expect(board - without).toBeLessThanOrEqual(20)
   await context.close()
 })
