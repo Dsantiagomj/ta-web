@@ -45,7 +45,7 @@ import {
   postPhase,
   type Target,
 } from './rules'
-import { mutedWith } from './store'
+import { allowed, mutedWith, readable } from './store'
 
 type Tx = Parameters<Parameters<Drizzle['transaction']>[0]>[0]
 type Clock = () => number
@@ -56,6 +56,8 @@ export type Refusal =
   | 'blocked'
   | 'premium_required'
   | 'character_required'
+  /** Ya escribe en esa conversación con otro de sus personajes. */
+  | 'character_fixed'
   | 'server_required'
   | 'level_required'
   | 'too_many_open'
@@ -94,19 +96,26 @@ async function characterOf(tx: Tx, memberId: string, profileId: string | undefin
   return profile ?? null
 }
 
-/** El nivel dicho en el tablero se queda con el personaje: se pide una vez y se puede corregir. */
+/**
+ * El nivel dicho en el tablero se queda con el personaje: se pide una vez y se puede corregir.
+ * También en uno de solo lectura (sin Premium, los que no son el primero): con él se responde, y
+ * el nivel no es progreso.
+ */
 async function keepLevel(tx: Tx, profileId: string, level: number | undefined) {
   if (level === undefined) return
   await tx.update(memberProfile).set({ level }).where(eq(memberProfile.id, profileId))
 }
 
-/** Por qué no puede tener abierto otro anuncio, o `null` si puede. `except` es el que se reabre. */
+/**
+ * Por qué no puede tener a la vista otro anuncio, o `null` si puede. `reopened` es uno suyo que
+ * vuelve; completo, no ocupa sitio entre los abiertos.
+ */
 async function crowded(
   tx: Tx,
   memberId: string,
   wanted: Target & { server: string },
   now: number,
-  except?: string,
+  reopened?: { id: string; full: boolean },
 ): Promise<Outcome | null> {
   const posts = await tx
     .select({
@@ -124,11 +133,12 @@ async function crowded(
         gt(memberPost.expiresAt, new Date(now)),
       ),
     )
-  const others = posts.filter((post) => post.id !== except)
+  const others = posts.filter((post) => post.id !== reopened?.id)
   const same = others.find(
     (post) => post.kind === wanted.kind && post.ref === wanted.ref && post.server === wanted.server,
   )
   if (same) return no('already_posted', same.id)
+  if (reopened?.full) return null
   return others.filter((post) => post.status === 'open').length >= MAX_OPEN_POSTS
     ? no('too_many_open')
     : null
@@ -241,7 +251,8 @@ export function changePost(
     if (!mine) return no('not_found')
     const { post, phase, now } = mine
     const target = { kind: post.targetKind as Target['kind'], ref: post.targetRef }
-    const room = () => crowded(tx, memberId, { ...target, server: post.server }, now, post.id)
+    const room = (full: boolean) =>
+      crowded(tx, memberId, { ...target, server: post.server }, now, { id: post.id, full })
     const save = async (set: Partial<typeof memberPost.$inferInsert>) => {
       await tx.update(memberPost).set(set).where(eq(memberPost.id, post.id))
       return done(post.id)
@@ -250,7 +261,7 @@ export function changePost(
     // Lo único que se puede con un anuncio caducado, y lo único que pide Premium.
     if (change.action === 'renew') {
       if (!(await premiumOf(tx, memberId, new Date(now)))) return no('premium_required')
-      const refused = phase === 'live' ? null : await room()
+      const refused = phase === 'live' ? null : await room(post.status === 'full')
       return refused ?? save({ expiresAt: new Date(now + POST_TTL_MS) })
     }
     if (phase === 'closed') return no('closed')
@@ -262,7 +273,7 @@ export function changePost(
       const needed = Math.max(post.needed, joined + 1)
       if (needed > MAX_NEEDED) return no('full')
       if (post.status === 'open') return done(post.id)
-      return (await room()) ?? save({ status: 'open', needed })
+      return (await room(false)) ?? save({ status: 'open', needed })
     }
 
     if (!isUuid(change.personId)) return no('not_found')
@@ -330,6 +341,9 @@ export function sendMessage(
     // Caducado, para quien no estaba ya no existe (store.ts, `readPost`).
     if (phase === 'closed') return no(me ? 'closed' : 'not_found')
     let profileId = me?.profileId
+    if (profileId && message.profileId && message.profileId !== profileId) {
+      return no('character_fixed')
+    }
     if (!profileId) {
       if (post.status === 'full') return no('full')
       const profile = await characterOf(tx, memberId, message.profileId)
@@ -356,7 +370,8 @@ export function sendMessage(
 
 /**
  * Marca la conversación como leída hasta un momento: el del último mensaje que se vio, para que
- * lo que llegó entre leer y marcar siga sin leer. Nunca vuelve atrás ni pasa de ahora.
+ * lo que llegó entre leer y marcar siga sin leer. Nunca vuelve atrás ni pasa de ahora. Una que ya
+ * no puede leer responde como una inventada (`false`).
  */
 export async function markRead(
   db: Drizzle,
@@ -370,7 +385,17 @@ export async function markRead(
   const changed = await db
     .update(memberPostPerson)
     .set({ lastReadAt: sql`greatest(${memberPostPerson.lastReadAt}, ${at}::timestamptz)` })
-    .where(and(eq(memberPostPerson.postId, postId), eq(memberPostPerson.memberId, memberId)))
+    .where(
+      and(
+        eq(memberPostPerson.postId, postId),
+        eq(memberPostPerson.memberId, memberId),
+        sql`exists (select 1 from ${memberPost} where ${and(
+          eq(memberPost.id, memberPostPerson.postId),
+          allowed(memberId),
+          readable(now),
+        )})`,
+      ),
+    )
     .returning({ postId: memberPostPerson.postId })
   return changed.length > 0
 }

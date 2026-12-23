@@ -120,6 +120,7 @@ type Card = {
 type Answer = {
   status: number
   error?: string
+  id?: string
   post?: Card & string
   conversation?: null | {
     messages: { body: string; createdAt: string; author: { name: string; level: number | null } }[]
@@ -426,6 +427,12 @@ describe('lo que hace su autor', () => {
       status: 409,
       error: 'too_many_open',
     })
+    // Uno completo sigue completo al renovarlo: no ocupa sitio.
+    await db().update(memberPost).set({ status: 'full' }).where(eq(memberPost.id, old.id))
+    expect(await change(lin, old.id, { action: 'renew' })).toMatchObject({
+      status: 200,
+      post: { state: 'full' },
+    })
   })
 
   it('a los 7 días de caducar ya no existe; antes, solo se renueva', async () => {
@@ -556,9 +563,16 @@ describe('responder', () => {
       error: 'character_required',
     })
     await say(kiwi, post.id, { profileId: second!.id })
-    const { conversation } = await say(kiwi, post.id, { profileId: kiwi.profile, level: 60 })
-    expect(conversation?.messages.map((one) => one.author.name)).toEqual(['Kiwi dos', 'Kiwi dos'])
-    // El nivel es del personaje con el que escribe.
+    // El nivel de uno no acaba en otro.
+    expect(await say(kiwi, post.id, { profileId: kiwi.profile, level: 60 })).toMatchObject({
+      status: 409,
+      error: 'character_fixed',
+    })
+    const { conversation } = await say(kiwi, post.id, { profileId: second!.id, level: undefined })
+    expect(conversation?.messages.map((one) => one.author)).toMatchObject([
+      { name: 'Kiwi dos', level: 190 },
+      { name: 'Kiwi dos', level: 190 },
+    ])
     expect(await levelOf(kiwi)).toBeNull()
   })
 
@@ -649,6 +663,24 @@ describe('responder', () => {
     expect(await say(kiwi, post.id)).toMatchObject({ status: 429, retryAfter: '3600' })
     clock = () => now + BOARD_LIMITS.message.windowMs
     expect((await say(kiwi, post.id)).status).toBe(201)
+  })
+})
+
+describe('lo escrito, escrito está', () => {
+  it('si releerlo falla, responde que salió bien: repetirlo lo mandaría dos veces', async () => {
+    const [lin, kiwi] = [await premium(), await board.person('Kiwi')]
+    const post = await board.post(lin)
+    const broken = deps({ places: () => Promise.reject(new Error('sin sitios')) })
+    const answer = await answerOf(
+      await handleBoardMessage(
+        await request('POST', kiwi, { body: 'Me apunto', level: 190 }),
+        post.id,
+        broken,
+      ),
+    )
+    expect(answer).toMatchObject({ status: 201, id: post.id })
+    expect(await messagesIn(post.id)).toHaveLength(1)
+    expect(captureException).toHaveBeenCalledOnce()
   })
 })
 
@@ -781,6 +813,14 @@ describe('marcar como leído', () => {
     for (const id of [post.id, randomUUID(), 'x']) {
       expect((await seen(stranger, id, now)).status).toBe(404)
     }
+    // Ni quien estaba, si ya no lo puede leer: el mismo 404 que da leerlo.
+    const kiwi = await board.person('Kiwi')
+    const hidden = await board.post(lin, { hiddenBy: 'moderator' })
+    const gone = await expired(lin, 7)
+    for (const id of [hidden.id, gone.id]) expect((await seen(lin, id, now)).status).toBe(404)
+    await say(kiwi, post.id)
+    await mute(lin, kiwi)
+    expect((await seen(kiwi, post.id, now)).status).toBe(404)
     for (const until of ['', 'ayer', '1969-01-01']) {
       expect((await seen(lin, post.id, until)).status).toBe(400)
     }
@@ -806,7 +846,7 @@ describe('borrar y limpiar', () => {
     'con %s reportado deja de existir para todos, pero espera a su revisión',
     async (what) => {
       const [lin, kiwi] = [await premium(), await board.person('Kiwi')]
-      const post = await board.post(lin)
+      const post = await board.post(lin, { targetRef: NIDAS })
       const message = await board.message(post.id, lin, 'Algo feo')
       await board.message(post.id, kiwi, 'Hola')
       await report(post.id, kiwi, what === 'un mensaje' ? { messageId: message.id } : {})
@@ -815,7 +855,7 @@ describe('borrar y limpiar', () => {
       for (const who of [lin, kiwi]) expect((await read(who, post.id)).status).toBe(404)
       expect((await remove(lin, post.id)).status).toBe(404)
       // Ya no ocupa su sitio.
-      expect((await publish(lin, { ref: post.targetRef })).error).not.toBe('already_posted')
+      expect((await publish(lin)).status).toBe(201)
     },
   )
 

@@ -126,6 +126,7 @@ describe('tablas de miembros', () => {
       'gender? text',
       'id uuid',
       'is_default boolean',
+      'level? integer',
       'member_id text',
       'name text',
       'server? text',
