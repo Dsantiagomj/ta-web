@@ -124,6 +124,9 @@ type Answer = {
   post?: Card & string
   conversation?: null | {
     messages: { body: string; createdAt: string; author: { name: string; level: number | null } }[]
+    joined: { at: string }[]
+    left: string[]
+    removed: boolean
   }
   retryAfter: string | null
 }
@@ -489,6 +492,104 @@ describe('lo que hace su autor', () => {
     expect((await peopleIn(post.id)).filter((person) => person.joinedAt)).toEqual([])
   })
 
+  it('quita del grupo sin bloquear: libera la plaza, y con el anuncio abierto sigue escribiendo', async () => {
+    const [lin, kiwi, tormo] = [
+      await premium(),
+      await board.person('Kiwi'),
+      await board.person('Tormo'),
+    ]
+    const post = await board.post(lin, { needed: 2 })
+    for (const who of [kiwi, tormo]) await say(who, post.id)
+    const act = (action: string, who: Person) =>
+      change(lin, post.id, { action, personId: who.profile })
+    await act('join', kiwi)
+    expect((await read(kiwi, post.id)).conversation).toMatchObject({ left: [], removed: false })
+
+    const at = Date.now() + 60_000
+    clock = () => at
+    expect(await act('remove', kiwi)).toMatchObject({
+      status: 200,
+      post: { state: 'open', needed: 2, missing: 2, joined: [] },
+      conversation: { joined: [], left: [new Date(at).toISOString()], removed: false },
+    })
+    // Repetirlo no cambia nada, tampoco la hora.
+    clock = () => at + 60_000
+    expect(await act('remove', kiwi)).toMatchObject({
+      status: 200,
+      conversation: { left: [new Date(at).toISOString()] },
+    })
+    // Conserva la conversación; los demás ven que el grupo cambió, no quién salió.
+    const mine = await read(kiwi, post.id)
+    expect(mine.conversation).toMatchObject({ removed: true })
+    expect(mine.conversation!.messages).toHaveLength(2)
+    const other = await read(tormo, post.id)
+    expect(other.conversation).toMatchObject({
+      left: [new Date(at).toISOString()],
+      removed: false,
+    })
+    expect((await say(kiwi, post.id)).status).toBe(201)
+    // Y puede volver.
+    expect(await act('join', kiwi)).toMatchObject({ post: { missing: 1 } })
+    expect((await read(kiwi, post.id)).conversation).toMatchObject({
+      left: [new Date(at).toISOString()],
+      removed: false,
+    })
+  })
+
+  it('un grupo completo sigue completo al quitar a alguien, que lee pero ya no escribe', async () => {
+    const [lin, kiwi, tormo] = [
+      await premium(),
+      await board.person('Kiwi'),
+      await board.person('Tormo'),
+    ]
+    const post = await board.post(lin, { needed: 1 })
+    for (const who of [kiwi, tormo]) await say(who, post.id)
+    const act = (action: string, who: Person) =>
+      change(lin, post.id, { action, personId: who.profile })
+    expect(await act('join', kiwi)).toMatchObject({ post: { state: 'full' } })
+    expect(await act('remove', kiwi)).toMatchObject({
+      status: 200,
+      post: { state: 'full', missing: 1, joined: [] },
+    })
+    expect(await say(kiwi, post.id)).toMatchObject({ status: 409, error: 'full' })
+    expect((await read(kiwi, post.id)).conversation).toMatchObject({ removed: true })
+    // Quien respondió y nunca estuvo en el grupo sigue hablando, como antes.
+    expect((await say(tormo, post.id)).status).toBe(201)
+    // Abierto otra vez con la misma plaza, vuelve a escribir.
+    expect(await change(lin, post.id, { action: 'reopen' })).toMatchObject({
+      post: { state: 'open', needed: 1, missing: 1 },
+    })
+    expect((await say(kiwi, post.id)).status).toBe(201)
+  })
+
+  it('solo su autor quita a alguien, nunca a sí mismo ni a quien no está; caducado, a nadie', async () => {
+    const [lin, kiwi, tormo] = [
+      await premium(),
+      await board.person('Kiwi'),
+      await board.person('Tormo'),
+    ]
+    const post = await board.post(lin)
+    for (const who of [kiwi, tormo]) await say(who, post.id)
+    await change(lin, post.id, { action: 'join', personId: kiwi.profile })
+    const drop = (who: Person, personId: string) =>
+      change(who, post.id, { action: 'remove', personId })
+    // Ni otro de la conversación ni quien va en el grupo.
+    expect((await drop(tormo, kiwi.profile)).status).toBe(404)
+    expect((await drop(kiwi, kiwi.profile)).status).toBe(404)
+    const stranger = await board.person('Extraño')
+    for (const personId of [lin.profile, stranger.profile, kiwi.id, 'x']) {
+      expect((await drop(lin, personId)).status).toBe(404)
+    }
+    // Respondió, pero no iba: no hay nada que quitar ni que contar.
+    expect(await drop(lin, tormo.profile)).toMatchObject({
+      status: 200,
+      conversation: { left: [], joined: [{}] },
+    })
+    clock = () => post.expiresAt.getTime()
+    expect(await drop(lin, kiwi.profile)).toMatchObject({ status: 409, error: 'closed' })
+    expect((await peopleIn(post.id)).filter((person) => person.joinedAt)).toHaveLength(1)
+  })
+
   it('un grupo de 8 no se vuelve a abrir, y abrir otro respeta el tope de 5', async () => {
     const lin = await premium()
     const group = await board.post(lin, { needed: 7, status: 'full' })
@@ -516,6 +617,7 @@ describe('lo que hace su autor', () => {
   it.each([
     [{ action: 'delete' }],
     [{ action: 'join' }],
+    [{ action: 'remove' }],
     [{ action: 'full', personId: 'x' }],
     [{}],
   ])('rechaza %o', async (body) => {
@@ -752,6 +854,40 @@ describe('a la vez', () => {
       await vi.waitFor(async () => expect(await waiting()).toBe(1))
     })
     expect(await late!).toMatchObject({ status: 409, error: 'full' })
+  })
+
+  it('quitar y sumar a la misma persona: queda dentro o fuera, sin errores ni plazas perdidas', async () => {
+    for (let round = 0; round < 4; round++) {
+      const [lin, kiwi] = [await premium(), await board.person('Kiwi')]
+      const post = await board.post(lin)
+      await say(kiwi, post.id)
+      const act = (action: string) => change(lin, post.id, { action, personId: kiwi.profile })
+      await act('join')
+      const both = await Promise.all([act('remove'), act('join')])
+      expect(both.map((one) => one.status)).toEqual([200, 200])
+      const { post: card, conversation } = await read(lin, post.id)
+      const [him] = (await peopleIn(post.id)).filter((person) => person.memberId === kiwi.id)
+      expect(card!.missing).toBe(him!.joinedAt ? 2 : 3)
+      expect(conversation!.joined).toHaveLength(him!.joinedAt ? 1 : 0)
+    }
+  })
+
+  it('un mensaje de alguien a quien están quitando de un grupo completo no entra', async () => {
+    const [lin, kiwi] = [await premium(), await board.person('Kiwi')]
+    const post = await board.post(lin, { needed: 1 })
+    await say(kiwi, post.id)
+    await change(lin, post.id, { action: 'join', personId: kiwi.profile })
+    let removal: Promise<Answer>
+    let late: Promise<Answer>
+    await holding(post.id, async () => {
+      removal = change(lin, post.id, { action: 'remove', personId: kiwi.profile })
+      await vi.waitFor(async () => expect(await waiting()).toBe(1))
+      late = say(kiwi, post.id)
+      await vi.waitFor(async () => expect(await waiting()).toBe(2))
+    })
+    expect((await removal!).status).toBe(200)
+    expect(await late!).toMatchObject({ status: 409, error: 'full' })
+    expect(await messagesIn(post.id)).toHaveLength(1)
   })
 
   it('una cuenta que se borra mientras le responden, responde o publica: sin errores ni restos', async () => {

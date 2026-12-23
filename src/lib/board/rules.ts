@@ -26,7 +26,7 @@ export const MAX_LEVEL = 200
 /** Los límites de peticiones de un miembro (`takeLimit`). */
 export const BOARD_LIMITS = {
   publish: { max: 5, windowMs: DAY },
-  /** Renovar, completar, sumar a alguien, borrar, bloquear y marcar como leído. */
+  /** Renovar, completar, sumar o quitar a alguien, borrar, bloquear y marcar como leído. */
   edit: { max: 60, windowMs: 60_000 },
   message: { max: 30, windowMs: HOUR },
   report: REPORT_LIMIT,

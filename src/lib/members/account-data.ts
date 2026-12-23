@@ -120,7 +120,13 @@ export type AccountExport = {
       createdAt: Iso
       expiresAt: Iso
     }[]
-    conversations: { postId: string; profileId: string; joinedAt: Iso | null; lastReadAt: Iso }[]
+    conversations: {
+      postId: string
+      profileId: string
+      joinedAt: Iso | null
+      leftAt: Iso | null
+      lastReadAt: Iso
+    }[]
     messages: { id: string; postId: string; body: string; hidden: boolean; createdAt: Iso }[]
     reports: { postId: string; messageId: string | null; reason: string; createdAt: Iso }[]
     blocked: { name: string | null; createdAt: Iso }[]
@@ -317,6 +323,7 @@ export async function exportAccountData(
       conversations: board.conversations.map((row) => ({
         ...row,
         joinedAt: row.joinedAt ? iso(row.joinedAt) : null,
+        leftAt: row.leftAt ? iso(row.leftAt) : null,
         lastReadAt: iso(row.lastReadAt),
       })),
       messages: board.messages.map((row) => ({ ...row, createdAt: iso(row.createdAt) })),

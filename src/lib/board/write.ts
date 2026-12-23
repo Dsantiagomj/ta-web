@@ -45,7 +45,7 @@ import {
   postPhase,
   type Target,
 } from './rules'
-import { allowed, mutedWith, readable } from './store'
+import { allowed, mutedWith, readable, wasRemoved } from './store'
 
 type Tx = Parameters<Parameters<Drizzle['transaction']>[0]>[0]
 type Clock = () => number
@@ -215,8 +215,8 @@ async function joinedCount(tx: Tx, postId: string): Promise<number> {
 
 export type PostChange =
   | { action: 'renew' | 'full' | 'reopen' }
-  /** Suma al grupo a alguien que respondió, por el id de su personaje. */
-  | { action: 'join'; personId: string }
+  /** Suma al grupo a alguien que respondió, o lo quita, por el id de su personaje. */
+  | { action: 'join' | 'remove'; personId: string }
 
 /**
  * El cerrojo de un anuncio, solo. Quién puede verlo se pregunta después, en otra consulta: la que
@@ -243,7 +243,7 @@ async function lockOwnPost(tx: Tx, memberId: string, postId: string, clock: Cloc
   return post && phase && phase !== 'gone' ? { post, phase, now } : null
 }
 
-/** El autor renueva su anuncio, lo da por completo, lo vuelve a abrir o suma a alguien. */
+/** El autor renueva su anuncio, lo da por completo, lo vuelve a abrir, y suma o quita a alguien. */
 export function changePost(
   db: Drizzle,
   memberId: string,
@@ -275,7 +275,7 @@ export function changePost(
     if (change.action === 'full') return save({ status: 'full' })
 
     const joined = await joinedCount(tx, post.id)
-    if (change.action !== 'join') {
+    if (!('personId' in change)) {
       // Volver a abrir. Con todas las plazas ocupadas se abre una más, si cabe en un grupo.
       const needed = Math.max(post.needed, joined + 1)
       if (needed > MAX_NEEDED) return no('full')
@@ -296,18 +296,20 @@ export function changePost(
         ),
       )
     if (!person || person.memberId === memberId) return no('not_found')
-    if (person.joinedAt) return done(post.id)
-    if (joined >= post.needed) return no('full')
-    const added = await tx
+    const joining = change.action === 'join'
+    if (Boolean(person.joinedAt) === joining) return done(post.id)
+    if (joining && joined >= post.needed) return no('full')
+    const changed = await tx
       .update(memberPostPerson)
-      .set({ joinedAt: new Date(now) })
+      .set(joining ? { joinedAt: new Date(now) } : { joinedAt: null, leftAt: new Date(now) })
       .where(
         and(eq(memberPostPerson.postId, post.id), eq(memberPostPerson.memberId, person.memberId)),
       )
       .returning({ memberId: memberPostPerson.memberId })
     // Borró su cuenta entre medias.
-    if (added.length === 0) return no('not_found')
-    return joined + 1 === post.needed ? save({ status: 'full' }) : done(post.id)
+    if (changed.length === 0) return no('not_found')
+    // Quitar a alguien de un grupo completo no lo abre: eso lo decide su autor.
+    return joining && joined + 1 === post.needed ? save({ status: 'full' }) : done(post.id)
   })
 }
 
@@ -316,7 +318,8 @@ export type NewMessage = { profileId?: string; level?: number; body: string }
 /**
  * Escribe en la conversación de un anuncio. La primera vez es responder: entra en la conversación
  * con el personaje que elija, que pasa a decir su nivel. A un anuncio completo ya no entra nadie,
- * pero quienes están siguen hablando; caducado, está cerrado para todos.
+ * pero quienes están siguen hablando, menos quien el autor quitó del grupo; caducado, está cerrado
+ * para todos.
  */
 export function sendMessage(
   db: Drizzle,
@@ -337,7 +340,7 @@ export function sendMessage(
     const phase = post && postPhase(post.expiresAt, now)
     if (!post || !phase || phase === 'gone') return no('not_found')
     const [me] = await tx
-      .select({ profileId: memberPostPerson.profileId })
+      .select({ profileId: memberPostPerson.profileId, removed: wasRemoved })
       .from(memberPostPerson)
       .where(and(eq(memberPostPerson.postId, post.id), eq(memberPostPerson.memberId, memberId)))
     // Caducado, para quien no estaba ya no existe (store.ts, `readPost`).
@@ -346,8 +349,8 @@ export function sendMessage(
     if (profileId && message.profileId !== undefined && message.profileId !== profileId) {
       return no('character_fixed')
     }
+    if (post.status === 'full' && (!me || me.removed)) return no('full')
     if (!profileId) {
-      if (post.status === 'full') return no('full')
       const profile = await characterOf(tx, memberId, message.profileId)
       if (!profile) return no('character_required')
       if ((message.level ?? profile.level) === null) return no('level_required')

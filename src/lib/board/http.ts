@@ -324,14 +324,16 @@ export function handleBoardPublish(request: Request, deps: BoardDeps = {}): Prom
 const CHANGES = ['renew', 'full', 'reopen'] as const
 
 function parseChange({ action, personId }: Record<string, unknown>): PostChange | null {
-  if (action === 'join') return typeof personId === 'string' ? { action, personId } : null
+  if (action === 'join' || action === 'remove')
+    return typeof personId === 'string' ? { action, personId } : null
   const known = CHANGES.find((one) => one === action)
   return known && personId === undefined ? { action: known } : null
 }
 
 /**
- * PATCH /api/tablero/[id] `{ action }`, solo su autor: `renew` (con Premium), `full`, `reopen` y
- * `join` con `personId`, el personaje de alguien que respondió.
+ * PATCH /api/tablero/[id] `{ action }`, solo su autor: `renew` (con Premium), `full`, `reopen`,
+ * y `join` y `remove` con `personId`, el personaje de alguien que respondió: lo suma al grupo o lo
+ * quita sin bloquearlo.
  */
 export function handleBoardChange(
   request: Request,
