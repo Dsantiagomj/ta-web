@@ -10,6 +10,10 @@ import * as Sentry from '@sentry/nextjs'
 
 export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return
+  // Un error 5xx nunca se guarda en la CDN, aunque la ruta tenga su caché en next.config
+  // (src/lib/site/error-cache.ts). Lo primero: vale para cualquier respuesta del proceso.
+  const { neverCacheErrors } = await import('./lib/site/error-cache')
+  neverCacheErrors()
   // Import dinámico: la puerta de dev usa node:crypto y no debe entrar en otro runtime.
   const { sentryServerOptions } = await import('./lib/monitoring/sentry')
   const options = sentryServerOptions(process.env)

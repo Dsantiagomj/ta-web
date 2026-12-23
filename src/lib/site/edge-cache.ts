@@ -7,8 +7,8 @@
 export const SITEMAP_CACHE_CONTROL = 'public, max-age=0, s-maxage=3600'
 
 /**
- * /buscar es HTML: publicar lo vacía. Cinco minutos porque una página no elige sus cabeceras
- * según cómo acabe: van en next.config, y un error 500 también las lleva.
+ * /buscar es HTML: publicar lo vacía. Va en next.config porque una página dinámica no elige sus
+ * cabeceras; si la página falla, ./error-cache.ts la cambia por no-store.
  */
 export const SEARCH_PAGE_CACHE_CONTROL = 'public, max-age=0, s-maxage=300'
 
