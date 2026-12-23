@@ -18,14 +18,14 @@ import {
   type GrantActor,
 } from '@/lib/members/grants'
 
-import { listHref, readListState } from './path'
+import { cleanText, listHref, readListState } from './path'
 
 type Notice = 'granted' | 'revoked' | 'blocked' | 'unblocked' | GrantError['code']
 type Drizzle = Parameters<typeof grantPremium>[0]
 
 const text = (data: FormData, key: string) => {
   const value = data.get(key)
-  return typeof value === 'string' ? value : ''
+  return typeof value === 'string' ? cleanText(value) : ''
 }
 
 /** Hace el cambio con el usuario del panel de esta petición y vuelve a la misma lista con un aviso. */

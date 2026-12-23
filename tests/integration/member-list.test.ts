@@ -40,10 +40,15 @@ async function newMember(name: string, createdAt = at(-10 * DAY)) {
   return id
 }
 
-const right = (memberId: string, status: EntitlementStatus, end: Date | null, plan = 'beta') =>
+const right = (
+  memberId: string,
+  status: EntitlementStatus,
+  end: Date | null,
+  more: { plan?: string; createdAt?: Date } = {},
+) =>
   db()
     .insert(memberEntitlement)
-    .values({ memberId, source: 'manual', plan, status, currentPeriodEnd: end })
+    .values({ memberId, source: 'manual', plan: 'beta', status, currentPeriodEnd: end, ...more })
 
 const list = (options: Partial<Parameters<typeof listMembers>[2]> = {}) =>
   listMembers(db(), admin, { now: NOW, ...options })
@@ -193,8 +198,9 @@ describe('Premium', () => {
 
   it('cada derecho dice de dónde viene, su plan y si da acceso ahora', async () => {
     const id = await newMember('Ana')
-    await right(id, 'active', at(DAY), 'navidad-2026')
-    await right(id, 'revoked', at(DAY))
+    // Con su fecha de alta: salen del más viejo al más nuevo.
+    await right(id, 'active', at(DAY), { plan: 'navidad-2026', createdAt: at(-2 * DAY) })
+    await right(id, 'revoked', at(DAY), { createdAt: at(-DAY) })
     const [found] = (await list()).members
     expect(found!.entitlements).toEqual([
       expect.objectContaining({ source: 'manual', plan: 'navidad-2026', active: true }),

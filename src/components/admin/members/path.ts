@@ -30,11 +30,14 @@ export type ListState = {
 const keyOf = <Key extends string>(map: Record<Key, string>, value: string, fallback: Key): Key =>
   (Object.keys(map) as Key[]).find((key) => value !== '' && map[key] === value) ?? fallback
 
+/** El texto que llega de fuera, sin el carácter nulo: Postgres no lo admite y daría un error 500. */
+export const cleanText = (value: string) => value.replaceAll('\0', '')
+
 /** Lee la lista de la dirección o de un formulario; lo que no se conoce vale como lo de siempre. */
 export function readListState(read: (key: string) => string): ListState {
   const page = Number(read('pag'))
   return {
-    query: read('q').trim(),
+    query: cleanText(read('q')).trim(),
     filter: keyOf<MemberFilter>({ all: '', ...FILTERS }, read('ver'), 'all'),
     sort: keyOf(SORTS, read('orden'), 'newest'),
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
