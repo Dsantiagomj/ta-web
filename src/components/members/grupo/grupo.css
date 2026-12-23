@@ -306,14 +306,3 @@
     padding-top: 1.5rem;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .gp-card {
-    animation: none;
-  }
-
-  .gp-opt__tick,
-  .gp-b {
-    transition: none;
-  }
-}

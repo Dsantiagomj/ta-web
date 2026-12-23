@@ -228,8 +228,8 @@ html:not([data-premium]) .mt-who {
 }
 .combo__list {
   transition:
-    opacity 150ms var(--ease-in),
-    display 150ms allow-discrete;
+    opacity var(--duration-exit) var(--ease-in),
+    display var(--duration-exit) allow-discrete;
 }
 .combo__list:not([hidden]) {
   transition-duration: var(--duration-base);
@@ -771,7 +771,7 @@ html:active-view-transition-type(metalogros)::view-transition-group(*) {
   animation-timing-function: var(--ease-out);
 }
 html:active-view-transition-type(metalogros)::view-transition-old(vd-panel) {
-  animation: vd-out 150ms var(--ease-in) both;
+  animation: vd-out var(--duration-exit) var(--ease-in) both;
 }
 @keyframes vd-out {
   to {
@@ -960,18 +960,18 @@ html:active-view-transition-type(metalogros)::view-transition-old(vd-panel) {
   transition:
     border-color var(--duration-fast) var(--ease-standard),
     background-color var(--duration-fast) var(--ease-standard),
-    transform 150ms var(--ease-out),
+    transform var(--duration-exit) var(--ease-out),
     scale var(--duration-press) var(--ease-out);
 }
 .vd-tile[data-tilt]:active {
   scale: 0.98;
 }
 .vd-tile[data-tilt] .zart img {
-  transition: transform 150ms var(--ease-out);
+  transition: transform var(--duration-exit) var(--ease-out);
 }
 .vd-tile[data-tilt].is-tilted .zart :is(img, .well) {
   transform: translateZ(1.75rem) scale(1.06);
-  transition-duration: 300ms;
+  transition-duration: var(--duration-slow);
 }
 .vd-tile__foil {
   position: absolute;
@@ -1002,16 +1002,6 @@ html:active-view-transition-type(metalogros)::view-transition-old(vd-panel) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vd-tile[data-tilt],
-  .vd-tile[data-tilt] .zart img,
-  .vd-tile__foil,
-  .arow,
-  .arow__n,
-  .zmore__s,
-  .zmore__chev,
-  .zmore::details-content {
-    transition: none;
-  }
   .vd-tile[data-tilt]:active {
     scale: none;
   }

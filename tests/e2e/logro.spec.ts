@@ -186,11 +186,17 @@ test.describe('página de logro', () => {
       page
         .getByRole('region', { name: 'Necesitarás en total' })
         .locator('details')
-        .evaluate((details) => getComputedStyle(details, '::details-content').transitionDuration)
+        .evaluate((details) =>
+          Math.max(
+            ...getComputedStyle(details, '::details-content')
+              .transitionDuration.split(',')
+              .map((time) => parseFloat(time)),
+          ),
+        )
     await page.goto(url)
-    expect(await duration()).not.toMatch(/^0s(, 0s)*$/)
+    expect(await duration()).toBeGreaterThan(0.1)
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    expect(await duration()).toMatch(/^0s(, 0s)*$/)
+    expect(await duration()).toBeLessThanOrEqual(0.00001)
   })
 
   test('Necesitarás en total: Objetos, Combates y mazmorras, y Otros en una línea debajo', async ({

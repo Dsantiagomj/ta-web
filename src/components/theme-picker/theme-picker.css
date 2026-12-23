@@ -320,14 +320,6 @@ html.vt-tema::view-transition-new(root) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tp-btn,
-  .tp-gear,
-  .tp-pop,
-  .tp-opt,
-  .tp-sw {
-    transition: none;
-  }
-
   .tp-btn:active,
   .tp-opt:active .tp-sw {
     transform: none;

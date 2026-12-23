@@ -183,12 +183,6 @@ html:active-view-transition-type(personajes)::view-transition-new(*):only-child 
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mb-ro__tip {
-    transition-duration: 0.01ms;
-  }
-}
-
 /* UX-02: las importaciones que se pueden deshacer, bajo los personajes. */
 .mb-imports {
   display: grid;

@@ -402,9 +402,3 @@
     transform: none;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .ck-who {
-    animation: none;
-  }
-}

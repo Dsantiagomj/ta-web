@@ -559,18 +559,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cmt,
-  .cmt-gate,
-  .cmt-compose,
-  .cmt__edit,
-  .cmt__confirm {
-    animation: none;
-  }
-
-  .cmt,
-  .cmt-menu__list,
-  .cmt-report,
-  .cmt-report::backdrop {
-    transition-duration: 0.01ms;
+  .cmt {
+    animation-delay: 0s;
   }
 }

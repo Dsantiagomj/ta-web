@@ -961,21 +961,3 @@ html[data-js] .ck-row.gr-row {
     z-index: calc(var(--z-menu) + 1);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .gr-panel,
-  .gr-pop,
-  .gr-scrim,
-  .gr-m,
-  .gr-ask,
-  .gr-dh {
-    animation: none;
-  }
-
-  .gr-count__bar::after,
-  .gr-mini::after,
-  .gr-btn__c,
-  .gr-b {
-    transition: none;
-  }
-}

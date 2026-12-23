@@ -689,11 +689,3 @@ html.ov-doc .toast {
   background: transparent;
   color: var(--color-ink);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .ov *,
-  .enc-open {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}

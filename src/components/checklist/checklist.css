@@ -181,15 +181,6 @@
   }
 }
 
-/* Con movimiento reducido, el estado final sin moverse: apagado o encendido, quieto. */
-@media (prefers-reduced-motion: reduce) {
-  .ck .ck-egg:not(.ck-egg--road)::before,
-  .ck .ck-egg:not(.ck-egg--road) img {
-    animation: none !important;
-    transition: none;
-  }
-}
-
 @media (min-width: 36rem) {
   .ck-head {
     grid-template-columns: 4.75rem minmax(0, 1fr);
@@ -1913,15 +1904,6 @@ a.ck-q__t:focus-visible {
   height: 1rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ck *,
-  .ck-sheet,
-  .ck-sheet * {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
 /* ---------- el progreso (prototipo A): lo pinta la isla; sin JavaScript no sale ---------- */
 
 html:not([data-js]) .ck-js {
@@ -2368,13 +2350,6 @@ html[data-js] .ck-row {
 
   100% {
     transform: scale(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ck-q[data-just]::after,
-  .ck-q[data-just] .ck-q__ck {
-    animation: none;
   }
 }
 
@@ -3610,16 +3585,6 @@ html[data-js] .sl-soul:not([data-owned]) .sl-soul__img img {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sl-lock {
-    animation: none;
-  }
-
-  .sl-cnt__b {
-    transition: none;
-  }
-}
-
 /* Con «Ocultar las que tengo», el alma que se tiene se va: se encoge y se desvanece. */
 .sl-soul[data-leave] {
   animation: sl-leave 240ms var(--ease-in) forwards;
@@ -3868,8 +3833,8 @@ html[data-js] .sl-soul:not([data-owned]) .sl-soul__img img {
   filter: grayscale(1) drop-shadow(0 2px 0.25rem rgb(0 0 0 / 0.35));
   opacity: 0.6;
   transition:
-    filter 600ms var(--ease-out),
-    opacity 600ms var(--ease-out);
+    filter var(--duration-art) var(--ease-out),
+    opacity var(--duration-art) var(--ease-out);
 }
 
 .ck-rh[data-lit] .ck-rh__e::before {
@@ -3997,8 +3962,8 @@ html[data-js] [data-road-hero]:not([data-road-ready]) :is(.ck-egg--road, .ck-hea
   filter: grayscale(1);
   opacity: 0.6;
   transition:
-    filter 600ms var(--ease-out),
-    opacity 600ms var(--ease-out);
+    filter var(--duration-art) var(--ease-out),
+    opacity var(--duration-art) var(--ease-out);
 }
 
 /* En el modo claro, gris al 60 % casi desaparecía sobre la ventana crema: el huevo pendiente
@@ -4051,21 +4016,6 @@ html[data-js] [data-road-hero]:not([data-road-ready]) :is(.ck-egg--road, .ck-hea
   .ck-road__egg {
     width: 2.125rem;
     height: 2.125rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ck-rh__e::before,
-  .ck-rh__e img,
-  .ck-road__egg img,
-  html[data-js] [data-road-hero] :is(.ck-egg--road, .ck-head__road) {
-    transition: none;
-  }
-
-  .ck-rh[data-enter] .ck-rh__e img,
-  .ck-rh[data-flash] .ck-rh__e img,
-  .ck-road__stop[data-flash] .ck-road__egg img {
-    animation: none;
   }
 }
 

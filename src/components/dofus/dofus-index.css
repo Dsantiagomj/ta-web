@@ -235,7 +235,7 @@ a.dcard {
   transition:
     border-color var(--duration-fast) var(--ease-standard),
     background-color var(--duration-fast) var(--ease-standard),
-    transform 150ms var(--ease-out),
+    transform var(--duration-exit) var(--ease-out),
     scale var(--duration-press) var(--ease-out);
 }
 a.dcard:active {
@@ -254,7 +254,7 @@ a.dcard:active {
     0 1.125rem 1.75rem -0.5rem rgb(0 0 0 / 0.55);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 300ms var(--ease-standard);
+  transition: opacity var(--duration-slow) var(--ease-standard);
 }
 [data-mode='light'] .dcard::after {
   box-shadow:
@@ -398,7 +398,7 @@ a.dcard:active {
     var(--fx, 50%) var(--fy, 50%),
     var(--fx, 50%) var(--fy, 50%);
   pointer-events: none;
-  transition: opacity 300ms var(--ease-standard);
+  transition: opacity var(--duration-slow) var(--ease-standard);
 }
 /* Sobre una tarjeta clara una banda blanca no se ve: solo el color del Dofus. */
 [data-mode='light'] .dcard__foil {
@@ -439,7 +439,7 @@ a.dcard.is-tilted .dcard__foil {
   }
   .dcard__art img {
     transform: scale(1.04);
-    transition: transform 600ms var(--ease-out);
+    transition: transform var(--duration-art) var(--ease-out);
   }
   a.dcard:hover .dcard__art img {
     transform: none;
@@ -447,7 +447,7 @@ a.dcard.is-tilted .dcard__foil {
   /* Inclinada, el huevo se adelanta un poco: se mueve contra la tarjeta. */
   a.dcard.is-tilted .dcard__art img {
     transform: translateZ(1.75rem) scale(1.06);
-    transition-duration: 300ms;
+    transition-duration: var(--duration-slow);
   }
 }
 
@@ -465,7 +465,7 @@ html:active-view-transition-type(guias-dofus)::view-transition-group(*.dcard) {
   animation-timing-function: var(--ease-out);
 }
 html:active-view-transition-type(guias-dofus)::view-transition-old(*.dcard):only-child {
-  animation: dg-card-out 150ms var(--ease-in) both;
+  animation: dg-card-out var(--duration-exit) var(--ease-in) both;
 }
 html:active-view-transition-type(guias-dofus)::view-transition-new(*.dcard):only-child {
   animation: dg-card-in var(--duration-base) var(--ease-out) 60ms both;
@@ -484,15 +484,6 @@ html:active-view-transition-type(guias-dofus)::view-transition-new(*.dcard):only
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dg-seg__ind,
-  .dg-pill,
-  .dcard,
-  a.dcard,
-  .dcard::after,
-  .dcard__art img,
-  .dcard__foil {
-    transition: none;
-  }
   .dg-pill:active {
     transform: none;
   }

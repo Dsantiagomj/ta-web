@@ -83,6 +83,8 @@
     }
   }
 
+  /* La única regla de movimiento reducido (DESIGN.md, Motion). Los componentes no la repiten:
+     solo quitan lo que no es duración, como un tamaño al pulsar o una espera de adorno. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -92,6 +94,11 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+
+    /* Aparte: un navegador que no conoce el pseudoelemento descarta la regla entera. */
+    *::details-content {
+      transition-duration: 0.01ms !important;
     }
   }
 
@@ -105,6 +112,13 @@
     display: inline-block;
     width: 0.2em;
     overflow: hidden;
+  }
+}
+
+/* El aro que gira de «Guardar» y «Descargando» (la guía y el panel de usuario). */
+@keyframes sv-spin {
+  to {
+    transform: rotate(1turn);
   }
 }
 
@@ -148,7 +162,7 @@ html:active-view-transition-type(pagina)::view-transition-new(root) {
 
 html:active-view-transition-type(pagina)::view-transition-old(root) {
   z-index: 1;
-  animation: page-out 160ms var(--ease-in) both;
+  animation: page-out var(--duration-fast) var(--ease-in) both;
 }
 
 html:active-view-transition-type(pagina)::view-transition-new(root) {
