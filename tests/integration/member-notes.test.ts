@@ -295,16 +295,22 @@ describe('/api/notas: validación', () => {
     expect(rows[0]?.total).toBe(0)
   })
 
-  it('el `profile` de una página abierta antes del cambio no se mira: cada quien, sus notas', async () => {
+  it('una página abierta antes del cambio lee, pero no guarda ni borra: no enseña la nota entera', async () => {
     const mine = await newMember('premium')
     const theirs = await newMember('premium')
     await put(theirs.headers, note(STEP_A, 'ajena'))
+    await put(mine.headers, note(STEP_A, 'de Kiwi\n\nde Lin'))
 
-    const write = await put(mine.headers, note(STEP_B, 'mía', { profile: theirs.profile }))
+    for (const profile of [mine.profile, theirs.profile]) {
+      for (const text of ['de Lin, cambiada', '']) {
+        const write = await put(mine.headers, note(STEP_A, text, { profile }))
+        expect(write.status).toBe(400)
+        expect(await write.json()).toEqual({ error: 'invalid_body' })
+      }
+    }
+
     const read = await get(mine.headers, `?guide=${GUIDE}&profile=${theirs.profile}`)
-
-    expect(write.status).toBe(200)
-    expect((await read.json()).notes).toEqual({ [STEP_B]: 'mía' })
+    expect((await read.json()).notes).toEqual({ [STEP_A]: 'de Kiwi\n\nde Lin' })
     expect((await get(theirs.headers).then((r) => r.json())).notes).toEqual({ [STEP_A]: 'ajena' })
   })
 })
@@ -321,10 +327,8 @@ describe('/api/notas: sin Premium vigente', () => {
     expect(await read.json()).toMatchObject({ notes: {}, canWrite: false })
   })
 
-  it('Premium vencido sigue leyendo sus notas, con canWrite false, y no escribe en ningún personaje', async () => {
+  it('Premium vencido sigue leyendo sus notas, con canWrite false, y no escribe', async () => {
     const who = await newMember('premium')
-    const second = await createProfile(who.id, { name: 'Segunda' }, payload.db.drizzle)
-    if (!second.ok) throw new Error('No creó el segundo personaje')
     await put(who.headers, note(STEP_A, 'de antes'))
     await payload.db.drizzle
       .update(memberEntitlement)
@@ -333,7 +337,7 @@ describe('/api/notas: sin Premium vigente', () => {
 
     const read = await get(who.headers)
     const first = await put(who.headers, note(STEP_A, 'nueva'))
-    const other = await put(who.headers, note(STEP_B, 'x', { profile: second.profile.id }))
+    const other = await put(who.headers, note(STEP_B, 'x'))
     const erase = await put(who.headers, note(STEP_A, ''))
 
     expect(await read.json()).toMatchObject({ notes: { [STEP_A]: 'de antes' }, canWrite: false })

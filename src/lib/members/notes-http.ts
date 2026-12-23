@@ -4,8 +4,10 @@
 // límite de peticiones (429), tipo y tamaño del cuerpo (415, 413), cuerpo (400), Premium (403),
 // guía publicada (404) y, al guardar, el tope de notas de la cuenta (413 `notes_full`).
 // Leer vale con o sin Premium (quien lo dejó sigue viendo sus notas, S4); escribir pide Premium
-// (S8). Una página abierta antes de que fueran de la cuenta aún manda `profile`: se admite y no se
-// mira. Ninguna respuesta se guarda en una caché.
+// (S8). Una página abierta antes de que fueran de la cuenta manda `profile` en el PUT: 400, como
+// cualquier clave de más. Solo enseña las notas de un personaje, y guardar desde ella pisaría sin
+// avisar lo que la nota de la cuenta tenga de otro; con el error conserva lo escrito y hay que
+// recargarla. Ninguna respuesta se guarda en una caché.
 import { captureException } from '@sentry/nextjs'
 
 import { guidePublishedInPayload } from '@/lib/comments/http'
@@ -35,7 +37,7 @@ export type NotesDeps = {
 const NO_STORE = 'private, no-store'
 /** 500 caracteres de 4 bytes y las comillas del JSON caben en 8 KiB. */
 const MAX_BODY_BYTES = 8 * 1024
-const PUT_KEYS = ['guide', 'step', 'text', 'profile']
+const PUT_KEYS = ['guide', 'step', 'text']
 
 function reply(status: number, body?: unknown, extra: Record<string, string> = {}): Response {
   const headers = { 'Cache-Control': NO_STORE, ...extra }
