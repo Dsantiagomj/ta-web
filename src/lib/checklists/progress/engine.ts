@@ -15,6 +15,7 @@
 // paso que lo cierra. Una madre cuya hija para en el paso espera en el objetivo donde empieza
 // la hija (PARENT de silvestre-checklist).
 import type { ChecklistIslandData } from '../page'
+import { markQuest } from './quest-done'
 import { forget, ownedParts, PREREQUISITE_PART, type Progress, type QuestEntry } from './store'
 
 type Kind = 'mandatory' | 'optional' | 'take'
@@ -552,6 +553,111 @@ export function setStep(
   }
   // Los demás pasos que se marcaron solos con esas misiones vuelven a pendiente ya, no al recargar.
   return markFinishedSteps(next, m, now)
+}
+
+/** Lo que hay que desmarcar antes: un paso (su número) o una misión, con el paso donde se desmarca. */
+export type StepRemedy = { step: number } | { quest: number; in?: number }
+
+/** Por qué un paso hecho no se puede desmarcar y qué hacer. */
+export interface StepBlock {
+  /** Otro paso terminó sus misiones, otra misión hecha las pide o una hecha vale por su fila genérica. */
+  why: { step: number } | { need: number } | { any: number }
+  undo: StepRemedy
+  /** Desmarcado eso: el paso se desmarca con ello, ya se puede desmarcar, o aún queda otra cosa. */
+  then: 'undone' | 'free' | 'more'
+  /** El paso lleva una sola obligatoria. */
+  single: boolean
+}
+
+/**
+ * Dónde se desmarca una misión terminada: en su fila, si aquí se puede, o con el paso que la
+ * terminó (el que cierra una parada no lleva su fila); si no es de esta checklist, fuera. La que
+ * terminó sola el juego, con la última de las suyas.
+ */
+function remediesFor(p: Progress, m: ChecklistModel, id: number): StepRemedy[] {
+  const entry = p.quests[id]
+  if (!finishedEntry(m, id, entry)) {
+    const alone = aloneBy(p, m, id)
+    return alone === null ? [] : remediesFor(p, m, alone)
+  }
+  const row = m.steps.findIndex(
+    (step, index) =>
+      step.quests.some((quest) => quest.id === id && quest.kind !== 'take') &&
+      !questState(p, m, index, id).lock,
+  )
+  const own = entry.by?.s && isSelf(m, entry.by.c) ? m.index.get(entry.by.s) : undefined
+  const undo: StepRemedy[] = []
+  if (row >= 0) undo.push({ quest: id, in: row + 1 })
+  if (own !== undefined) undo.push({ step: own + 1 })
+  return undo.length ? undo : [{ quest: id }]
+}
+
+const applyRemedy = (p: Progress, m: ChecklistModel, undo: StepRemedy, now: number) =>
+  'step' in undo
+    ? setStep(p, m, undo.step - 1, false, now)
+    : undo.in === undefined
+      ? markFinishedSteps(markQuest(p, undo.quest, false, now), m, now)
+      : setQuest(p, m, undo.in - 1, undo.quest, false, now)
+
+/**
+ * Lo que impide desmarcar el paso (setStep devuelve el mismo progreso), o null si se puede. Lo
+ * que aconseja está probado sobre el progreso: primero lo que basta por sí solo; si hacen falta
+ * varias cosas, una que se pueda desmarcar ya, y al volver a intentarlo sale la siguiente.
+ */
+export function stepBlock(
+  p: Progress,
+  m: ChecklistModel,
+  index: number,
+  now: number,
+  seen: readonly number[] = [],
+): StepBlock | null {
+  if (!stepDone(p, m, index) || setStep(p, m, index, false, now) !== p) return null
+  const quests = mandatory(m.steps[index])
+  const finished = (id: number) => finishedEntry(m, id, p.quests[id]) || aloneBy(p, m, id) !== null
+  const needing = (id: number) =>
+    (m.requiredBy.get(id) ?? []).filter(finished).map((need) => ({ why: { need }, id: need }))
+  const causes: { why: StepBlock['why']; id: number }[] = quests.flatMap(({ id }) => {
+    const by = p.quests[id]?.by
+    const other = by?.s && isSelf(m, by.c) ? m.index.get(by.s) : undefined
+    const members = m.anyOf.get(id) ?? []
+    return [
+      ...(other !== undefined && other !== index && finishedEntry(m, id, p.quests[id])
+        ? [{ why: { step: other + 1 }, id }]
+        : []),
+      ...needing(id),
+      ...members.filter(finished).map((any) => ({ why: { any }, id: any })),
+      ...members.flatMap(needing),
+    ]
+  })
+  let first: StepBlock | null = null
+  const options = causes.flatMap(({ why, id }) => {
+    const undo = remediesFor(p, m, id)
+    // Lo de otro paso, con el paso; si solo se marcó allí la misión, con ella.
+    if ('step' in why) undo.reverse()
+    return undo.map((remedy) => ({ why, undo: remedy }))
+  })
+  for (const { why, undo: wanted } of options) {
+    let undo = wanted
+    let after = applyRemedy(p, m, undo, now)
+    if (after === p && 'step' in undo && ![...seen, index].includes(undo.step - 1)) {
+      // Ese paso tampoco se puede desmarcar: antes va lo que lo impide a él.
+      const inner = stepBlock(p, m, undo.step - 1, now, [...seen, index])
+      if (!inner) continue
+      undo = inner.undo
+      after = applyRemedy(p, m, undo, now)
+    }
+    // Una misión que seguiría saliendo hecha (la pide otra, terminada) no es la que va antes.
+    if (after === p || ('quest' in undo && questFinished(after, m, undo.quest))) continue
+    const then = !stepDone(after, m, index)
+      ? 'undone'
+      : setStep(after, m, index, false, now) !== after
+        ? 'free'
+        : 'more'
+    const block: StepBlock = { why, undo, then, single: quests.length === 1 }
+    if (then !== 'more') return block
+    first ??= block
+  }
+  return first
 }
 
 export function setQuest(

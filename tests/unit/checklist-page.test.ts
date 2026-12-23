@@ -1503,8 +1503,21 @@ describe('checklistView: lo que la isla ya no puede leer de los pasos cerrados',
         },
       ),
     )
-    // La 2 pide la 1, y la 4 termina sola la 2; la 1 y la 3 no dan por hecha a ninguna.
-    expect(island.names).toEqual({ 1002: 'Misión 2', 1004: 'Misión 4' })
+    // La 2 pide la 1, la 3 vale por su fila genérica y la 4 termina sola la 2; la 1, por ninguna.
+    expect(island.names).toEqual({ 1002: 'Misión 2', 1003: 'Misión 3', 1004: 'Misión 4' })
+  })
+
+  it('el nombre de las que impiden desmarcar un paso: las de varios pasos y las de una fila genérica', () => {
+    const { island } = checklistView(
+      data([
+        step('a', { quests: [row(1), row(2)] }),
+        step('b', { quests: [row(2), row(3)] }),
+        step('c', {
+          quests: [row(4, { label: 'Misión de clase', alternatives: [quest(5, 'Misión 5')] })],
+        }),
+      ]),
+    )
+    expect(island.names).toEqual({ 1002: 'Misión 2', 1004: 'Misión 4', 1005: 'Misión 5' })
   })
 
   it('qué pasos piden cada objeto, también los que no cuentan en Objetos', () => {

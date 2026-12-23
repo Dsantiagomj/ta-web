@@ -2666,6 +2666,8 @@ html[data-js] .ck-slot:not([data-owned], [data-used]) .ck-slot__w img {
   box-shadow: var(--shadow-float);
   font-size: var(--text-sm);
   font-weight: 600;
+  /* Que el número de un paso no se quede solo en la última línea */
+  text-wrap: pretty;
   transform: translateX(-50%);
 }
 

@@ -15,6 +15,7 @@ import {
   setQuest,
   setStep,
   partUsed,
+  stepBlock,
   stepDone,
   stepsDone,
   type QuestState,
@@ -84,11 +85,13 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
   // El 0 son los prerrequisitos: su parte de lo conseguido es «#pre».
   const stepIdOf = (n: number) => (n === 0 ? PREREQUISITE_PART : m.steps[n - 1]?.id)
   // Las hijas que faltan son de su mismo paso, que está en la página; las que dan por hecha a otra
-  // pueden ser de uno que aún no se abrió: su nombre viene en los datos.
-  const nameOf = (id: number) =>
+  // y las que impiden desmarcar un paso pueden ser de uno que aún no se abrió: su nombre viene en
+  // los datos.
+  const questName = (id: number) =>
     data.names?.[id] ??
     document.querySelector<HTMLElement>(`.ck-q[data-q="${id}"]`)?.dataset.qName ??
-    String(id)
+    null
+  const nameOf = (id: number) => questName(id) ?? String(id)
   const { show: toast, hide: hideToast, clear: clearToast } = createToast()
   // «Progreso de [personaje]» con varios personajes (PREM-1).
   const who = startCharacterUi({ onUnhandled: () => toast(s.character.signIn) })
@@ -407,14 +410,15 @@ export function startProgress(data: ChecklistIslandData, { pick, refilter }: Opt
 
   /**
    * Marca o desmarca el paso. Uno con sus misiones hechas donde aquí no se deshacen no se puede
-   * desmarcar (setStep): su casilla vuelve a como estaba y el aviso dice por qué.
+   * desmarcar (setStep): su casilla vuelve a como estaba y el aviso dice por qué y qué desmarcar.
    */
   function toggleStep(index: number, on: boolean) {
     const next = setStep(progress, m, index, on, Date.now())
-    if (next !== progress || on || !stepDone(progress, m, index)) return save(next)
+    const block = next === progress && !on ? stepBlock(progress, m, index, Date.now()) : null
+    if (!block) return save(next)
     if (refuse()) return
     render()
-    toast(s.stepStays(index + 1))
+    toast(s.stepBlocked(index + 1, block, questName))
   }
 
   function completeStep(n: number) {

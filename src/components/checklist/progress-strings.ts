@@ -2,6 +2,8 @@
 // seguridad y el reinicio), aparte de island-strings.ts: los usa progress-ui.ts, que la isla
 // carga con import(), y la página. Así no viajan con la isla a las demás páginas de /<slug>.
 
+import type { StepBlock } from '@/lib/checklists/progress/engine'
+
 /** Los días del calendario entre dos fechas, en la zona horaria de quien lee. */
 export function calendarDaysBetween(from: Date, to: Date): number {
   const day = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
@@ -14,6 +16,37 @@ const plural = (count: number, one: string, many: string) => `${count} ${count =
 const names = (list: string[]) => {
   const quoted = list.map((name) => `«${name}»`)
   return quoted.length > 1 ? `${quoted.slice(0, -1).join(', ')} y ${quoted.at(-1)}` : quoted[0]
+}
+
+/**
+ * «No puedes desmarcar el paso 1: sus misiones también cuentan para el paso 3. Desmarca antes el
+ * paso 3.» `nameOf` da null con una misión que no sale en la página.
+ */
+function stepBlocked(n: number, block: StepBlock, nameOf: (id: number) => string | null): string {
+  const { why, undo, single } = block
+  const cause = 'need' in why ? why.need : 'any' in why ? why.any : null
+  const quest = (id: number) => {
+    const name = nameOf(id)
+    return name ? `«${name}»` : 'otra misión'
+  }
+  // La terminó un paso que no lleva su fila: se dice cuál, que es el que hay que desmarcar.
+  const where = 'step' in undo ? ` en el paso ${undo.step}` : ''
+  const reason =
+    'step' in why
+      ? `${single ? 'su misión también cuenta' : 'sus misiones también cuentan'} para el paso ${why.step}`
+      : 'need' in why
+        ? `${quest(why.need)} ya está hecha${where} y necesita ${single ? 'la de este paso' : 'estas misiones'}`
+        : `${quest(why.any)} ya está hecha${where} y cuenta para este paso`
+  const target =
+    'step' in undo
+      ? `el paso ${undo.step}`
+      : (undo.quest === cause ? 'esa misión' : quest(undo.quest)) +
+        (undo.in === undefined ? ' en su guía' : undo.in === n ? '' : ` en el paso ${undo.in}`)
+  const advice =
+    block.then === 'undone'
+      ? `Desmarca ${target} y este también se desmarcará.`
+      : `Desmarca antes ${target}.`
+  return `No puedes desmarcar el paso ${n}: ${reason}. ${advice}`
 }
 
 export const progressStrings = {
@@ -29,9 +62,8 @@ export const progressStrings = {
   stepDone: (n: number) => `Paso ${n} hecho`,
   complete: (n: number) => `Completar paso ${n}`,
   uncomplete: (n: number) => `Desmarcar paso ${n}`,
-  /** Al desmarcar un paso cuyas misiones no se pueden deshacer en él. */
-  stepStays: (n: number) =>
-    `El paso ${n} sigue hecho: sus misiones están hechas en otro paso o dependen de otra misión hecha.`,
+  /** Al desmarcar un paso que no se puede: por qué y qué desmarcar antes (`stepBlock` del motor). */
+  stepBlocked,
   questHowto:
     'Pulsa una misión para darla por hecha. Su nombre abre su guía de Torrente Arcano, con adónde ir y qué hacer.',
   markQuest: (name: string) => `Marcar «${name}» como hecha`,

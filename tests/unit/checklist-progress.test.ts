@@ -13,6 +13,7 @@ import {
   setPrereq,
   setQuest,
   setStep,
+  stepBlock,
   stepDone,
   stepsDone,
 } from '@/lib/checklists/progress/engine'
@@ -28,6 +29,7 @@ import {
 import { mergeProgress } from '@/lib/checklists/progress/merge'
 import { markQuest } from '@/lib/checklists/progress/quest-done'
 import type { ChecklistIslandData } from '@/lib/checklists/page'
+import { progressStrings } from '@/components/checklist/progress-strings'
 
 // El motor del progreso: lo marcado en la checklist, guardado en ta-web:progress y compartido
 // por todas las checklists. Las misiones van por su ID de DofusDB y los pasos por su stepId.
@@ -307,6 +309,138 @@ describe('marcar pasos', () => {
 
 // Lo terminado en otra checklist (el Silvestre) ya estaba terminado al abrir esta: ningún clic
 // de aquí completa el paso, así que se marca al cargar.
+// Por qué no se desmarca un paso y qué desmarcar antes: cada consejo se sigue con el motor.
+describe('el aviso de un paso que no se puede desmarcar', () => {
+  const build = (
+    quests: ChecklistIslandData['steps'][number][2][],
+    extra: Partial<ChecklistIslandData> = {},
+  ) =>
+    checklistModel({
+      ...data,
+      steps: quests.map((list, at) => [`p${at + 1}`, at + 1, list]),
+      closes: [],
+      weights: quests.map(() => [1, []]),
+      objectives: {},
+      prereqs: {},
+      parents: {},
+      ...extra,
+    })
+  const NAMES: Record<number, string> = { 50: 'Sangre fría', 51: 'El rey y yo', 52: 'La última' }
+  const text = (p: Progress, m: ReturnType<typeof build>, index: number) => {
+    const block = stepBlock(p, m, index, NOW)
+    return block && progressStrings.stepBlocked(index + 1, block, (id) => NAMES[id] ?? null)
+  }
+
+  it('sin nada que lo impida, o sin marcar, no hay aviso', () => {
+    const m = build([[[50, 'mandatory']]])
+    expect(stepBlock(emptyProgress(), m, 0, NOW)).toBeNull()
+    expect(stepBlock(setStep(emptyProgress(), m, 0, true, NOW), m, 0, NOW)).toBeNull()
+  })
+
+  it('sus misiones las terminó otro paso: manda a ese paso, y después se puede', () => {
+    const shared = [50, 51].map((id): [number, 'mandatory'] => [id, 'mandatory'])
+    const m = build([shared, [], [...shared, [52, 'mandatory']]])
+    let p = setStep(emptyProgress(), m, 2, true, NOW)
+    expect(text(p, m, 0)).toBe(
+      'No puedes desmarcar el paso 1: sus misiones también cuentan para el paso 3. Desmarca antes el paso 3.',
+    )
+    p = setStep(p, m, 2, false, NOW + 1)
+    expect(stepDone(p, m, 0)).toBe(true)
+    expect(stepBlock(p, m, 0, NOW)).toBeNull()
+    expect(stepDone(setStep(p, m, 0, false, NOW + 2), m, 0)).toBe(false)
+  })
+
+  it('el paso que se marcó solo se desmarca con el otro, y lo dice', () => {
+    const m = build([[[50, 'mandatory']], [[50, 'mandatory']]])
+    let p: Progress = {
+      ...emptyProgress(),
+      quests: { 50: { o: 'done', by: { c: 7, s: 'p2' }, at: 1 } },
+      steps: { p2: { done: true, at: 1 } },
+    }
+    p = markFinishedSteps(p, m, NOW)
+    expect(text(p, m, 0)).toBe(
+      'No puedes desmarcar el paso 1: su misión también cuenta para el paso 2. Desmarca el paso 2 y este también se desmarcará.',
+    )
+    expect(stepDone(setStep(p, m, 1, false, NOW + 1), m, 0)).toBe(false)
+  })
+
+  it('la misión se marcó suelta en otro paso sin terminar: manda a la misión', () => {
+    const m = build([
+      [[50, 'mandatory']],
+      [
+        [50, 'mandatory'],
+        [52, 'mandatory'],
+      ],
+    ])
+    let p = setQuest(emptyProgress(), m, 1, 50, true, NOW)
+    expect(stepDone(p, m, 1)).toBe(false)
+    expect(text(p, m, 0)).toBe(
+      'No puedes desmarcar el paso 1: su misión también cuenta para el paso 2. Desmarca antes «Sangre fría» en el paso 2.',
+    )
+    p = setQuest(p, m, 1, 50, false, NOW + 1)
+    expect(stepDone(setStep(p, m, 0, false, NOW + 2), m, 0)).toBe(false)
+  })
+
+  it('otra misión hecha pide las suyas: manda a esa misión, con su paso, y después se puede', () => {
+    const m = build(
+      [
+        [
+          [50, 'mandatory'],
+          [52, 'mandatory'],
+        ],
+        [[51, 'mandatory']],
+      ],
+      { prereqs: { 51: [50, 52] } },
+    )
+    let p = setQuest(emptyProgress(), m, 1, 51, true, NOW)
+    expect(text(p, m, 0)).toBe(
+      'No puedes desmarcar el paso 1: «El rey y yo» ya está hecha y necesita estas misiones. Desmarca antes esa misión en el paso 2.',
+    )
+    p = setQuest(p, m, 1, 51, false, NOW + 1)
+    expect(stepBlock(p, m, 0, NOW)).toBeNull()
+    expect(stepDone(setStep(p, m, 0, false, NOW + 2), m, 0)).toBe(false)
+  })
+
+  it('con una cadena de misiones manda a la última, la única que lo deja libre', () => {
+    const m = build([[[50, 'mandatory']], [[51, 'mandatory']], [[52, 'mandatory']]], {
+      prereqs: { 51: [50], 52: [50, 51] },
+    })
+    const p = setStep(setStep(emptyProgress(), m, 1, true, NOW), m, 2, true, NOW)
+    expect(stepBlock(p, m, 0, NOW)).toMatchObject({ undo: { quest: 52, in: 3 }, then: 'more' })
+    const next = setQuest(p, m, 2, 52, false, NOW + 1)
+    expect(stepBlock(next, m, 0, NOW)).toMatchObject({ undo: { quest: 51, in: 2 }, then: 'free' })
+  })
+
+  it('la misión que las pide la terminó un paso que la cierra: manda a ese paso', () => {
+    const m = build([[[50, 'mandatory']], [[51, 'mandatory', 1]], []], {
+      closes: [['p3', ['p2']]],
+      objectives: { 51: 3 },
+      prereqs: { 51: [50] },
+    })
+    let p = setStep(emptyProgress(), m, 2, true, NOW)
+    // Su fila, en el paso 2, está bloqueada: desmarcarla ahí no se puede
+    expect(setQuest(p, m, 1, 51, false, NOW)).toBe(p)
+    expect(text(p, m, 0)).toBe(
+      'No puedes desmarcar el paso 1: «El rey y yo» ya está hecha en el paso 3 y necesita la de este paso. Desmarca antes el paso 3.',
+    )
+    p = setStep(p, m, 2, false, NOW + 1)
+    expect(stepDone(setStep(p, m, 0, false, NOW + 2), m, 0)).toBe(false)
+  })
+
+  it('una fila genérica hecha con una misión de fuera manda a su guía', () => {
+    const m = build([[[-1, 'mandatory']]], { anyOf: [[-1, [51, 99]]] })
+    const by = (id: number) => markFinishedSteps(markQuest(emptyProgress(), id, true, 1), m, NOW)
+    expect(text(by(51), m, 0)).toBe(
+      'No puedes desmarcar el paso 1: «El rey y yo» ya está hecha y cuenta para este paso. Desmarca esa misión en su guía y este también se desmarcará.',
+    )
+    // Sin su nombre en la página
+    expect(text(by(99), m, 0)).toBe(
+      'No puedes desmarcar el paso 1: otra misión ya está hecha y cuenta para este paso. Desmarca esa misión en su guía y este también se desmarcará.',
+    )
+    expect(stepDone(markFinishedSteps(markQuest(by(51), 51, false, 2), m, NOW), m, 0)).toBe(false)
+  })
+})
+
 describe('pasos con todo terminado en otra parte', () => {
   const elsewhere = (ids: number[]) => ({
     ...emptyProgress(),
