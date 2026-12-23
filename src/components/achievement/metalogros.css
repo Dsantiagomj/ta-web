@@ -52,6 +52,55 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Los logros de cada personaje (Premium). Aquí, solo lo que se ve antes de que llegue su isla:
+   la línea del candado y el sitio de «Progreso de», para que el buscador no salte. Lo demás va en
+   metalogros-progress.css, que solo se baja con Premium. */
+.mt-lock {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin-top: 0.875rem;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.mt-lock__i {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.125rem;
+  color: var(--color-accent-2);
+}
+.mt-lock__i svg {
+  width: 100%;
+  height: 100%;
+}
+.mt-lock a {
+  color: var(--color-accent-2);
+  font-weight: 700;
+}
+html[data-premium] .mt-lock,
+html:not([data-premium]) .mt-who {
+  display: none;
+}
+.mt-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+}
+/* Con un solo personaje no hay selector: solo la cuenta, en una línea. */
+.mt-who[data-solo] {
+  min-height: 0;
+}
+@media (max-width: 39.99rem) {
+  .mt-who:not([data-solo]) {
+    min-height: 4.375rem;
+  }
+}
+
 /* ---------- piezas comunes ---------- */
 .idx mark {
   background: color-mix(in srgb, var(--color-accent) 22%, transparent);
