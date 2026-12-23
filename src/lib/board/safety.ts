@@ -5,7 +5,7 @@
 import { and, desc, eq, inArray, isNull, sql } from '@payloadcms/db-postgres/drizzle'
 
 import { AUTO_HIDE_REPORTS, type ReportReason } from '@/lib/comments/rules'
-import { countsSince, reporterOldEnough } from '@/lib/comments/store'
+import { blockedByPanel, countsSince, reporterOldEnough } from '@/lib/comments/store'
 import { MemberGoneError } from '@/lib/members/gone'
 import { holdMember } from '@/lib/members/locks'
 import { isUuid } from '@/lib/members/page-cursor'
@@ -21,7 +21,8 @@ import {
 import type { Drizzle } from '@/lib/members/viewer'
 
 import { postPhase } from './rules'
-import { allowed, messageAllowed, personColumns, toPerson, type BoardPerson } from './store'
+import { personColumns, toPerson, type BoardPerson } from './store'
+import { lockPost } from './write'
 
 type Tx = Parameters<Parameters<Drizzle['transaction']>[0]>[0]
 
@@ -48,9 +49,10 @@ async function counted(tx: Tx, postId: string, messageId: string | undefined): P
 export type NewReport = { postId: string; messageId?: string; reason: ReportReason }
 
 /**
- * Reporta un anuncio, o un mensaje de su conversación, que quien reporta puede ver: un anuncio sin
- * caducar lo ve cualquiera; uno caducado y los mensajes, solo su gente. Con las reglas de los
- * comentarios: uno por persona, y con el tercero que cuenta se oculta hasta que el panel lo mire.
+ * Reporta un anuncio, o un mensaje de su conversación: un anuncio sin caducar, cualquiera; uno
+ * caducado y los mensajes, solo su gente. Un bloqueo entre los dos no lo impide: si no, bastaría con
+ * bloquear a alguien para que no reporte lo que ya leyó. Con las reglas de los comentarios: uno por
+ * persona, y con el tercero que cuenta se oculta hasta que el panel lo mire.
  */
 export function report(
   db: Drizzle,
@@ -64,11 +66,17 @@ export function report(
   return db.transaction(async (tx) => {
     if (!(await holdMember(tx, memberId))) throw new MemberGoneError()
     // Con su cerrojo: dos reportes a la vez no se saltan el tercero, y borrarlo espera.
+    await lockPost(tx, postId)
     const [post] = await tx
       .select({ author: memberPost.memberId, expiresAt: memberPost.expiresAt })
       .from(memberPost)
-      .where(and(eq(memberPost.id, postId), allowed(memberId)))
-      .for('update')
+      .where(
+        and(
+          eq(memberPost.id, postId),
+          isNull(memberPost.hiddenBy),
+          sql`not ${blockedByPanel(memberPost.memberId)}`,
+        ),
+      )
     const now = clock()
     const phase = post && postPhase(post.expiresAt, now)
     if (!post || phase === 'gone') return 'not_found'
@@ -88,9 +96,12 @@ export function report(
           and(
             eq(memberPostMessage.id, messageId),
             eq(memberPostMessage.postId, postId),
-            messageAllowed(memberId),
+            isNull(memberPostMessage.hiddenBy),
+            sql`not ${blockedByPanel(memberPostMessage.memberId)}`,
           ),
         )
+        // Si su autor está borrando la cuenta, espera aquí y ya no lo encuentra.
+        .for('key share')
       if (!message) return 'not_found'
       author = message.author
     }
@@ -135,7 +146,12 @@ export function mutePerson(
     await tx
       .insert(memberMute)
       .values({ memberId, mutedId: person.memberId, profileId, createdAt: new Date(now) })
-      .onConflictDoNothing()
+      // Ya bloqueada: se queda el personaje por el que se hizo, salvo que ya no exista.
+      .onConflictDoUpdate({
+        target: [memberMute.memberId, memberMute.mutedId],
+        set: { profileId },
+        setWhere: isNull(memberMute.profileId),
+      })
     const pair = [memberId, person.memberId]
     // Con el cerrojo de los anuncios de los dos: si uno sumaba al otro, ya se ve; si va a hacerlo,
     // encontrará el bloqueo.
