@@ -5,6 +5,7 @@ import { MODES } from '../../src/lib/theme/theme.ts'
 import { seedCards } from './seed/checklist-cards.ts'
 import { seedChecklists } from './seed/checklists.ts'
 import { indexChecklists as cl } from './seed/checklists-index.ts'
+import { seedDofus } from './seed/dofus-guides.ts'
 import { seedGuide } from './seed/guides.ts'
 
 // El índice /checklists y las checklists del menú, sobre las que siembra scripts/seed-e2e.ts
@@ -102,18 +103,23 @@ test.describe('índice de las checklists', () => {
     page,
   }) => {
     await page.goto('/checklists')
-    const hielos = page.getByRole('link', { name: new RegExp(seedCards.hielosGuide.name) })
-    await expect(hielos).toHaveAttribute(
-      'style',
-      new RegExp(`--egg:${seedCards.hielosGuide.color}`),
-    )
-    const egg = hielos.locator('.poster__egg img')
+    const ocre = page.getByRole('link', { name: new RegExp(cl.legacy.name) })
+    await expect(ocre).toHaveAttribute('style', new RegExp(`--egg:${seedDofus.ocre.color}`))
+    const egg = ocre.locator('.poster__egg img')
     await egg.scrollIntoViewIfNeeded()
     await expect
       .poll(() => egg.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth))
       .toBeGreaterThan(0)
     const nebuloso = page.getByRole('link', { name: new RegExp(cl.published.name) })
     await expect(nebuloso).toHaveAttribute('style', new RegExp(`--egg:${seedCards.nebulosoColor}`))
+  })
+
+  test('con la guía de su Dofus en borrador, el cartel va sin huevo ni color', async ({ page }) => {
+    await page.goto('/checklists')
+    const hielos = page.getByRole('link', { name: new RegExp(seedCards.hielosGuide.name) })
+    await expect(hielos).toBeVisible()
+    await expect(hielos.locator('.poster__egg')).toHaveCount(0)
+    expect((await hielos.getAttribute('style')) ?? '').not.toContain(seedCards.hielosGuide.color)
   })
 
   test('una Publicada lleva a su página, que responde', async ({ page }) => {
