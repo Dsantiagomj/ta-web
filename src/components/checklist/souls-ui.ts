@@ -724,10 +724,13 @@ export function startSouls(data: SoulsIslandData): () => void {
     )
       return
     const read = (key: string) => safeStorage.getItem(key)
-    // Si no cabe, no pasó nada: se intentará otra vez. Si se guarda, la vista se entera.
-    updateProgress(progressStorage, (current) =>
-      migrateSouls(current, { keys, read, now: Date.now() }),
-    )
+    const now = Date.now()
+    const bring = (current: Progress) => migrateSouls(current, { keys, read, now })
+    // Si se guarda, la vista se entera. Si no cabe, se ve igual y va en la copia de seguridad; la
+    // próxima visita lo intenta otra vez.
+    if (updateProgress(progressStorage, bring)) return
+    live.show(bring)
+    render()
   }
 
   return () => {

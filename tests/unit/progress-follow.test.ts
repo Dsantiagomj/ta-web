@@ -226,6 +226,16 @@ describe('con el almacenamiento lleno o bloqueado', () => {
       writeCharacters(localStorage, { v: 1, active: id, list: [character] })
     }
 
+    it('lo que solo se enseña tampoco pasa a él', () => {
+      active('lin')
+      const { view } = follow()
+      view.show(soul(62))
+      expect(view.refresh()).toBe(false)
+      active('kiwi')
+      expect(view.refresh()).toBe(true)
+      expect(view.progress.souls).toEqual({})
+    })
+
     it('al cambiar a otro que tiene guardado lo mismo, no pasa a él', () => {
       active('lin')
       updateProgress(localStorage, soul(60))

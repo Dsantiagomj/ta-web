@@ -119,6 +119,33 @@ describe('una checklist de pasos', () => {
     expect(pressed(11)).toBe('true')
   })
 
+  it('la copia de seguridad lleva lo antiguo que no cabe al traerlo', async () => {
+    ui.destroy()
+    localStorage.setItem('silvestre:questObjective', JSON.stringify({ 11: 1 }))
+    document.body.insertAdjacentHTML('beforeend', '<button data-ck-download></button>')
+    const setItem = localStorage.setItem.bind(localStorage)
+    const full = vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+      if (key === PROGRESS_KEY) throw new DOMException('lleno', 'QuotaExceededError')
+      setItem(key, value)
+    })
+    const files: Blob[] = []
+    const make = vi.spyOn(URL, 'createObjectURL').mockImplementation((file) => {
+      files.push(file as Blob)
+      return 'blob:copia'
+    })
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    try {
+      const one = { ...data, objectives: { 11: 1 } }
+      ui = startProgress(one, { pick: vi.fn(), refilter })
+      await vi.waitFor(() => expect(pressed(11)).toBe('true'))
+      document.querySelector<HTMLElement>('[data-ck-download]')!.click()
+      expect(Object.keys(parseBackup(await files[0]!.text())!.quests)).toEqual(['11'])
+      expect(localStorage.getItem(PROGRESS_KEY)).toBeNull()
+    } finally {
+      for (const spy of [full, make, click]) spy.mockRestore()
+    }
+  })
+
   it('la copia de seguridad lleva lo que otra pestaña guardó', async () => {
     document.body.insertAdjacentHTML('beforeend', '<button data-ck-download></button>')
     otherTab((p) => markQuest(p, 900, true, 5))

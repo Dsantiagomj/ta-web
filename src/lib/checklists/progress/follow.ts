@@ -46,7 +46,10 @@ export interface ProgressView {
    * tal cual es no cambiar nada. `false` si el navegador no dejó leer lo guardado o escribirlo.
    */
   update(change: (current: Progress) => Progress): boolean
-  /** Cambia lo que se ve sin guardarlo: lo deducido con un personaje que no guarda. */
+  /**
+   * Cambia lo que se ve sin guardarlo ni enviarlo: lo deducido con un personaje que no guarda, o lo
+   * antiguo que no cabe al traerlo. Entra con el siguiente `update` que quepa.
+   */
   show(change: (current: Progress) => Progress): void
   stop(): void
 }
@@ -110,7 +113,10 @@ export function followProgress(
       return saved
     },
     show(change) {
-      progress = change(progress)
+      const next = change(progress)
+      if (next === progress) return
+      progress = next
+      unsavedOf ??= { id: active() }
     },
     stop,
   }
