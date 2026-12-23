@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import {
+  localPageReader,
   readAllDocs,
   restPageReader,
   type DocsPage,
@@ -100,5 +101,22 @@ describe('restPageReader', () => {
       restPageReader('https://www.test', 'checklists', [], async () => new Response('', { status }))
     await expect(at(404)(1)).rejects.toThrow(/404.*--database/s)
     await expect(at(500)(1)).rejects.toThrow(/500/)
+  })
+})
+
+describe('localPageReader', () => {
+  it('lee la página con el acceso de un visitante: sin borradores que darían redirecciones falsas', async () => {
+    const answer = { docs: [doc(1)], totalDocs: 1, hasNextPage: false }
+    const find = vi.fn(async () => answer)
+    expect(await localPageReader({ find }, 'quest-guides', ['slug'])(2)).toBe(answer)
+    expect(find).toHaveBeenCalledExactlyOnceWith({
+      collection: 'quest-guides',
+      page: 2,
+      limit: 100,
+      depth: 0,
+      sort: 'id',
+      select: { slug: true },
+      overrideAccess: false,
+    })
   })
 })
