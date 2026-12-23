@@ -31,7 +31,7 @@ import { sendMemberEmail, type MemberEmail } from './email'
 import { membersMode } from './flags'
 import { member, memberTables } from './schema'
 import { freeSessionLimit, trimFreeSessions } from './session-limit'
-import { emailSignUpOpen, memberSignUpCap, memberSignUpIpCap } from './sign-up-cap'
+import { memberSignUpCap } from './sign-up-cap'
 import {
   memberAccountLinking,
   memberSocialProviders,
@@ -481,7 +481,7 @@ function memberDatabaseHooks(
   env: Env,
   testers: BetaTesters,
   devices: ReturnType<typeof memberDevices>,
-  ipCap: ReturnType<typeof memberSignUpIpCap>,
+  signUpCap: ReturnType<typeof memberSignUpCap>,
 ) {
   return {
     user: {
@@ -555,10 +555,8 @@ function memberDatabaseHooks(
           account: { userId: string; providerId: string },
           context: GenericEndpointContext | null,
         ) => ((await allowAccountCreate(account, context)) ? undefined : false),
-        // Las cuentas con correo y clave gastan el tope diario de su IP (sign-up-cap.ts).
-        after: async (account: { providerId: string }, context: GenericEndpointContext | null) => {
-          await ipCap.afterAccountCreate(account, context)
-        },
+        // La cuenta con correo y clave ya existe: su cupo del día queda gastado (sign-up-cap.ts).
+        after: async (account: { providerId: string }) => signUpCap.afterAccountCreate(account),
       },
     },
   } satisfies BetterAuthOptions['databaseHooks']
@@ -573,14 +571,16 @@ export function createMemberAuth<Plugins extends BetterAuthPlugin[] = []>(
   }: { env: Env; plugins?: Plugins; testers?: BetaTesters },
 ) {
   const devices = memberDevices(db, env)
-  const ipCap = memberSignUpIpCap(db, env)
-  const guards = [memberSignUpCap(() => emailSignUpOpen(db, env)), ipCap.plugin, devices.plugin]
-  return betterAuth({
+  const signUpCap = memberSignUpCap(db, env)
+  const guards = [signUpCap.plugin, devices.plugin]
+  const auth = betterAuth({
     ...memberAuthOptions(env, testers),
     database: drizzleAdapter(db, { provider: 'pg', schema: memberTables }),
-    databaseHooks: memberDatabaseHooks(db, env, testers, devices, ipCap),
+    databaseHooks: memberDatabaseHooks(db, env, testers, devices, signUpCap),
     plugins: [...memberAuthPlugins(env, testers, guards), ...(plugins ?? [])] as unknown as Plugins,
   })
+  auth.handler = signUpCap.handler(auth.handler)
+  return auth
 }
 
 type MemberAuth = ReturnType<typeof createMemberAuth<[]>>
