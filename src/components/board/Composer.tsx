@@ -75,7 +75,13 @@ export function Composer({
   }
 
   return (
-    <form className="tb-say" ref={form} onSubmit={submit} noValidate>
+    <form
+      className="tb-say"
+      data-first={first ? '' : undefined}
+      ref={form}
+      onSubmit={submit}
+      noValidate
+    >
       {first && (
         <div className="tb-two">
           <WhoFields

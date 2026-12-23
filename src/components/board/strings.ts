@@ -7,6 +7,13 @@ export const boardStrings = {
   cancel: 'Cancelar',
   open: { form: 'Nuevo anuncio', post: 'Anuncio', inside: 'Conversación' },
   publish: 'Publicar anuncio',
+  /** Del panel a la página del tablero, y cómo se llama allí la vuelta. */
+  grow: 'Ver en grande',
+  all: 'Ver todos los anuncios',
+  backTo: {
+    step: (step: number, checklist: string) => `Volver al paso ${step} de ${checklist}`,
+    guide: (name: string) => `Volver a ${name}`,
+  },
   tabs: {
     label: 'Qué anuncios ver',
     here: { step: 'Este paso', guide: 'Esta misión' },

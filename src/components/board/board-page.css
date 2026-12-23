@@ -350,7 +350,7 @@ body:has(.tb-page) .kofi-dock {
     clip-path: inset(50%);
   }
 
-  .tb-page[data-detail] .tb-hero p {
+  .tb-page[data-detail] .tb-hero > :not(h1) {
     display: none;
   }
 
