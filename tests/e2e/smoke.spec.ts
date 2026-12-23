@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { expectImageLoaded } from './images'
 import { expectSecurityHeaders } from './security-headers'
 
 // El interruptor de modo vive en «Apariencia» (el engranaje de la cabecera): se abre antes.
@@ -72,10 +73,10 @@ test.describe('portada', () => {
       )
     }
     for (const egg of await eggs.all()) {
+      await expectImageLoaded(egg)
       expect(await egg.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/\.avif$/)
       await expect(egg).toHaveAttribute('width', '28')
       await expect(egg).toHaveAttribute('height', '28')
-      expect(await egg.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
     }
     await expect(toggle).toHaveAttribute('title', /Dofus Ébano/)
 

@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { MODES } from '../../src/lib/theme/theme.ts'
 import { frame } from './frame.ts'
+import { expectImageLoaded } from './images.ts'
 import { visualLines } from './meta-lines.ts'
 import { expectNeedsColumns } from './needs-layout.ts'
 import { draftGuide, E2E_PANEL_USER, seedGuide } from './seed/guides.ts'
@@ -48,9 +49,7 @@ test.describe('página de guía', () => {
     // chincheta en una línea bajo el subtítulo.
     const giver = header.locator('figure.giver')
     await expect(giver.locator('img')).toHaveAttribute('alt', '')
-    expect(
-      await giver.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth),
-    ).toBeGreaterThan(0)
+    await expectImageLoaded(giver.locator('img'))
     await expect(giver).not.toContainText(seedGuide.start.npc)
     const start = header.locator('.qhead__start')
     await expect(start).toHaveText(`Empieza con ${seedGuide.start.npc} [7,-19]`)
@@ -393,9 +392,7 @@ test.describe('página de guía', () => {
     await expect(card).toContainText(
       `Nivel ${seedGuide.level}. Te la da ${seedGuide.start.npc} [7,-19] al terminar esta.`,
     )
-    expect(
-      await card.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth),
-    ).toBeGreaterThan(0)
+    await expectImageLoaded(card.locator('img'))
 
     // La siguiente de Seis pies bajo tierra solo tiene un borrador: no hay tarjeta.
     await page.goto(url)
