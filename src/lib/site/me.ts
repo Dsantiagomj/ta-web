@@ -44,6 +44,8 @@ export type Me =
        * ningún navegador vuelve a ofrecerlo solo (progress-sync/start.ts).
        */
       importOffered: boolean
+      /** El tablero de anuncios, si está encendido: en cuántas conversaciones falta algo por leer. */
+      board?: { unread: number }
     }
 
 /**

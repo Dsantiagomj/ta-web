@@ -128,6 +128,8 @@ export default defineRailway((ctx) => {
       MEMBERS_ENABLED: preserve(),
       MEMBERS_BETA: preserve(),
       MEMBERS_BETA_EMAILS: preserve(),
+      // El tablero de anuncios (src/lib/board/flag.ts): 1 lo enciende. Vacía, no existe.
+      BOARD_ENABLED: preserve(),
       // El tope diario de altas con correo y contraseña (src/lib/members/sign-up-cap.ts). Vacía,
       // vale 50.
       MEMBERS_EMAIL_SIGNUPS_PER_DAY: preserve(),

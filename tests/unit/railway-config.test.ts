@@ -130,6 +130,7 @@ describe.each(['dev', 'production'])('servicio web en %s', (environment) => {
       'MEMBERS_ENABLED',
       'MEMBERS_BETA',
       'MEMBERS_BETA_EMAILS',
+      'BOARD_ENABLED',
       // El tope diario de altas con correo (src/lib/members/sign-up-cap.ts). Existe en
       // producción: sin declararla, un apply la borraría y el tope volvería a 50.
       'MEMBERS_EMAIL_SIGNUPS_PER_DAY',
