@@ -221,6 +221,39 @@ test('con Premium, las mazmorras que pide la guía del Dofus van antes de empeza
   await context.close()
 })
 
+// El personaje llega con /api/me, que puede tardar más que el primer clic: en un navegador que
+// aún no lo conoce, lo marcado antes tiene que quedarse en el personaje.
+test('lo que se marca antes de que llegue el personaje se le queda guardado', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  let answer = () => {}
+  const held = new Promise<void>((resolve) => (answer = resolve))
+  await page.route('**/api/me', async (route) => {
+    await held
+    await route.continue()
+  })
+
+  await page.goto(`${PLANNER}?dofus=${seedDofus.dofawa.slug}`)
+  const plan = route(page)
+  const who = page.getByText(`Progreso de ${DEFAULT_CHARACTER.name}`)
+  await plan.getByRole('button', { name: `Marcar «Mazmorra ${DUNGEON}» como hecha` }).click()
+  await expect(plan.getByText('Mazmorras hechas (1)')).toBeVisible()
+  await expect(who).toBeHidden()
+
+  answer()
+  await expect(who).toBeVisible()
+  await expect(plan.getByText('Mazmorras hechas (1)')).toBeVisible()
+  await expect(plan.getByText('Mazmorras de tus Dofus')).toHaveCount(0)
+
+  await page.reload()
+  await expect(who).toBeVisible()
+  await expect(plan.getByText('Mazmorras hechas (1)')).toBeVisible()
+  await context.close()
+})
+
 test('con cuenta gratis, las tarjetas sin pulsar, el candado y sin datos', async ({
   playwright,
   browser,

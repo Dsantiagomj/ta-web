@@ -11,12 +11,19 @@ import { startPlanner } from './planner-island'
  * y deja el hueco donde dibuja la ruta. Solo existe en la página de Premium: a los demás no les
  * llega ni el componente ni los datos.
  */
-export function PlannerBoot({ data }: { data: PlannerData }) {
+export function PlannerBoot({
+  data,
+  characters,
+}: {
+  data: PlannerData
+  /** Los personajes de quien pidió la página (sus ids). */
+  characters: string[]
+}) {
   const out = useRef<HTMLDivElement>(null)
   // Sincroniza con el DOM fuera de React: la isla pinta la ruta y escucha el progreso.
   useEffect(() => {
     const root = out.current?.closest<HTMLElement>('[data-plan-root]')
-    return root ? startPlanner(root, data) : undefined
-  }, [data])
+    return root ? startPlanner(root, data, characters) : undefined
+  }, [data, characters])
   return <div ref={out} data-plan-out="" />
 }

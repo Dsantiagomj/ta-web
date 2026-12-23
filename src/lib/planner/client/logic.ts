@@ -54,6 +54,76 @@ export function parseState(text: string | null): PlannerState {
   }
 }
 
+// ---------- lo cambiado antes de conocer al personaje ----------
+
+/** Cómo estaba algo al tocarlo por primera vez en la visita y cómo queda ahora. */
+type Change<T> = { from: T | null; to: T }
+
+/** Lo que el miembro cambió en esta visita, por campo de `PlannerState` y clave. */
+export type VisitChanges = {
+  picks: Map<string, Change<boolean>>
+  runs: Map<string, Change<boolean>>
+  dungeons: Map<string, Change<boolean>>
+  owned: Map<string, Change<number>>
+}
+
+const LISTS = ['picks', 'runs', 'dungeons'] as const
+
+export const noChanges = (): VisitChanges => ({
+  picks: new Map(),
+  runs: new Map(),
+  dungeons: new Map(),
+  owned: new Map(),
+})
+
+/** Apunta un cambio; el que deja las cosas como estaban al empezar deja de contar. */
+function note<T>(changes: Map<string, Change<T>>, key: string, from: T, to: T): void {
+  const known = changes.get(key)
+  const first = known ? known.from : from
+  if (first === to) changes.delete(key)
+  else changes.set(key, { from: first, to })
+}
+
+/** Apunta en `changes` lo que va de `before` a `after`. */
+export function noteChanges(changes: VisitChanges, before: PlannerState, after: PlannerState) {
+  for (const field of LISTS) {
+    for (const key of new Set([...before[field], ...after[field]])) {
+      const was = before[field].includes(key)
+      const is = after[field].includes(key)
+      if (was !== is) note(changes[field], key, was, is)
+    }
+  }
+  for (const id of new Set([...Object.keys(before.owned), ...Object.keys(after.owned)])) {
+    const was = before.owned[id] ?? 0
+    const is = after.owned[id] ?? 0
+    if (was !== is) note(changes.owned, id, was, is)
+  }
+}
+
+/**
+ * El Dofus de `?dofus=`, elegido al llegar y no por un clic: se apunta sin un «antes», así que
+ * quitarlo cuenta como cambio aunque el personaje ya lo tuviera elegido.
+ */
+export function noteArrival(changes: VisitChanges, slug: string): void {
+  changes.picks.set(slug, { from: null, to: true })
+}
+
+/** Lo guardado con esos cambios encima; lo que no se tocó queda como estaba. */
+export function applyChanges(state: PlannerState, changes: VisitChanges): PlannerState {
+  const next = { ...state, owned: { ...state.owned } }
+  for (const field of LISTS) {
+    for (const [key, { to }] of changes[field]) {
+      if (next[field].includes(key) === to) continue
+      next[field] = to ? [...next[field], key] : next[field].filter((item) => item !== key)
+    }
+  }
+  for (const [id, { to }] of changes.owned) {
+    if (to > 0) next.owned[id] = to
+    else delete next.owned[id]
+  }
+  return next
+}
+
 /** `?dofus=<slug>`: lo añade a los elegidos si es de una guía publicada y aún no está. */
 export function mergePicks(picks: string[], slug: string | null, known: string[]): string[] {
   if (!slug || picks.includes(slug) || !known.includes(slug)) return picks

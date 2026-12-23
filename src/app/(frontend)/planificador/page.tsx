@@ -1,7 +1,6 @@
 import config from '@payload-config'
 import type { Metadata } from 'next'
 import { unstable_cache } from 'next/cache'
-import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 
@@ -19,7 +18,7 @@ import { DOFUS_GUIDES_REVALIDATE, DOFUS_GUIDES_TAG } from '@/lib/dofus-guides/ca
 import { dofusIndexView } from '@/lib/dofus-guides/index-view'
 import { readDofusList } from '@/lib/dofus-guides/queries'
 import { membersEnabled } from '@/lib/members/flags'
-import { getViewer } from '@/lib/members/viewer'
+import { currentAccount } from '@/lib/members/require-member'
 import { plannerStrings as s } from '@/lib/planner/client/strings'
 import { readPlannerData } from '@/lib/planner/queries'
 
@@ -48,8 +47,10 @@ const readCards = unstable_cache(
 
 export default async function PlannerPage() {
   if (!membersEnabled(process.env)) notFound()
-  const viewer = await getViewer(await headers())
-  const premium = viewer.signedIn && viewer.premium
+  const account = await currentAccount()
+  const premium = account.signedIn && account.premium
+  // La isla solo pasa lo tocado antes de conocer al personaje a uno de esta cuenta.
+  const characters = account.signedIn ? account.profiles.map((profile) => profile.id) : []
   const [cards, data] = await Promise.all([readCards(), premium ? readPlannerData() : null])
   return (
     <main id="contenido" className="dg-index plan" data-plan-root="" {...pageSection('dofus')}>
@@ -80,7 +81,7 @@ export default async function PlannerPage() {
           </h2>
         </div>
         {data ? (
-          <PlannerBoot data={data} />
+          <PlannerBoot data={data} characters={characters} />
         ) : (
           <ol className="plan-ghost" aria-hidden="true">
             <li />
