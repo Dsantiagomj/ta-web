@@ -37,6 +37,17 @@ function read(): string | null {
   }
 }
 
+/** Lo guardado, o `null` si no hay nada o no se entiende. */
+function parse(saved: string | null): WayBack | null {
+  try {
+    const way = JSON.parse(saved ?? 'null') as WayBack | null
+    const whole = [way?.href, way?.label, way?.place].every((part) => typeof part === 'string')
+    return whole && pathOf(way!.href) ? way : null
+  } catch {
+    return null
+  }
+}
+
 export function saveWay(way: WayBack) {
   try {
     window.sessionStorage.setItem(KEY, JSON.stringify(way))
@@ -55,9 +66,8 @@ export function forgetWay() {
 
 /** En el tablero, apunta lo que se está viendo, para que el panel vuelva con ello. */
 export function keepView({ mine, post, form, para }: BoardView) {
-  const saved = read()
-  if (!saved) return
-  const way = JSON.parse(saved) as WayBack
+  const way = parse(read())
+  if (!way) return
   // Un anuncio de otro sitio no cabe en el panel de este.
   const fits = mine || para === way.place
   saveWay({ ...way, mine, post: fits ? post : '', form: para === way.place && form })
@@ -67,10 +77,8 @@ const never = () => () => {}
 
 /** En el tablero, el sitio al que se vuelve; `null` si no se vino de uno. */
 export function useWay(): WayBack | null {
-  const saved = useSyncExternalStore(never, read, () => null)
-  if (!saved) return null
-  const way = JSON.parse(saved) as WayBack
-  return pathOf(way.href) === cameFrom() ? way : null
+  const way = parse(useSyncExternalStore(never, read, () => null))
+  return way && pathOf(way.href) === cameFrom() ? way : null
 }
 
 /** Si esta página puede ser a la que se vuelve: lo demás se baja solo entonces (come-back.ts). */
@@ -81,9 +89,11 @@ export const hasWay = () => read() !== null
  * las flechas del navegador. Solo vale una vez.
  */
 export function takeWay(restored = false): WayBack | null {
-  const saved = read()
-  if (!saved) return null
-  const way = JSON.parse(saved) as WayBack
+  const way = parse(read())
+  if (!way) {
+    forgetWay()
+    return null
+  }
   if (pathOf(way.href) !== window.location.pathname) return null
   forgetWay()
   const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
