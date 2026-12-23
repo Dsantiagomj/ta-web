@@ -147,7 +147,7 @@ function notCaptured(storage: SyncStorage, until = Infinity): SyncEntry[] {
  */
 export function captureUnsent(storage: SyncStorage): SyncEntry[] {
   const unsent = notCaptured(storage)
-  if (!enqueue(storage, unsent, newest)) return unsent
+  if (!enqueue(storage, unsent)) return unsent
   markCaptured(storage, unsent)
   return []
 }
@@ -268,7 +268,7 @@ export function createSync(deps: SyncDeps): Sync {
     if (entries.length === 0) unnoted = undefined
   }
   /** Guarda aparte lo que no cupo en la cola, con lo que ya hubiera del mismo personaje. */
-  const keep = (entries: SyncEntry[], pick = latest) => {
+  const keep = (entries: SyncEntry[], pick = newest) => {
     const { profile } = readState(storage)
     if (unsavedOf !== profile) hold([])
     hold(pick([...unsaved, ...entries]))
@@ -287,9 +287,9 @@ export function createSync(deps: SyncDeps): Sync {
    */
   const enqueueAll = (entries: SyncEntry[]) => {
     const state = readState(storage)
-    if (!unnoted || state.importId === unnoted) return enqueue(storage, entries)
+    if (!unnoted || state.importId === unnoted) return enqueue(storage, entries, latest)
     if (state.importId || !writeState(storage, { ...state, importId: unnoted })) return false
-    if (enqueue(storage, entries)) return true
+    if (enqueue(storage, entries, latest)) return true
     writeState(storage, state)
     return false
   }
@@ -306,7 +306,7 @@ export function createSync(deps: SyncDeps): Sync {
     const all = [...before, ...entries]
     if (!enqueueAll(all)) {
       unmarkCaptured(storage, entries)
-      return keep(entries)
+      return keep(entries, latest)
     }
     markCaptured(storage, [...unsaved, ...entries])
     hold([])
@@ -394,7 +394,7 @@ export function createSync(deps: SyncDeps): Sync {
       importId?: string
     } = {},
   ): Promise<FlushResult> {
-    keep(options.extra ?? [], newest)
+    keep(options.extra ?? [])
     if (options.importId && unsaved.length > 0) unnoted = options.importId
     if (stopped) return 'stopped'
     const turn = await withTurn(options.wait === true, async (): Promise<FlushResult> => {
@@ -503,7 +503,7 @@ export function createSync(deps: SyncDeps): Sync {
       win?.addEventListener('online', onOnline)
       // Lo marcado sin sincronizador (sin red al cargar, sesión caducada) entra en la cola; lo
       // que quedó en la cola de otra visita sale ya; luego se trae todo lo del servidor.
-      keep([...left, ...captureUnsent(storage)], newest)
+      keep([...left, ...captureUnsent(storage)])
       void flush().then(() => pull())
     },
     stop() {
