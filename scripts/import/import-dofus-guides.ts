@@ -25,6 +25,7 @@ import { ImageDownloadError, mediaByUrl } from './media-by-url'
 import { createHtmlToLexical } from './rich-text'
 import { releaseDom } from './squarespace/dom'
 import { createImageFetcher } from './squarespace/fetch-image'
+import { noticeStalePagesOnExit } from '../stale-pages-notice'
 
 const SITE = 'https://www.torrentearcano.com'
 
@@ -54,6 +55,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 
 /** El HTML de la página de un Dofus: de la carpeta dada o de la web de Torre. */

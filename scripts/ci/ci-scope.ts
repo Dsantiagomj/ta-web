@@ -32,7 +32,7 @@ const OFFLINE: RegExp[] = [
   /^scripts\/redirects\//,
   /^scripts\/legacy-links\//,
   /^scripts\/links-audit\//,
-  /^scripts\/(review-release|review-release-plan|backfill-guides|backfill-shown-items|backfill-guide-rewards|fix-reward-typos|prefer-dofusdb-rewards|backfill-summary-text|seed-site-copy|refresh-game-data|dungeon-notes|links-legacy|links-audit|url-map|payload-script|media-sizes|zone-backgrounds|fix-lost-letter-slugs|fix-alignment-numbers)\.ts$/,
+  /^scripts\/(review-release|review-release-plan|backfill-guides|backfill-shown-items|backfill-guide-rewards|fix-reward-typos|prefer-dofusdb-rewards|backfill-summary-text|seed-site-copy|refresh-game-data|dungeon-notes|links-legacy|links-audit|url-map|payload-script|media-sizes|zone-backgrounds|fix-lost-letter-slugs|fix-alignment-numbers|stale-pages-notice)\.ts$/,
   /^scripts\/alignment\//,
   /^scripts\/slugs\//,
   /^scripts\/build-[\w-]+\.ts$/,

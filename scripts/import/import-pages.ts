@@ -24,6 +24,7 @@ import { loadSitePages } from './pages/load'
 import { createHtmlToLexical } from './rich-text'
 import { releaseDom } from './squarespace/dom'
 import { createImageFetcher } from './squarespace/fetch-image'
+import { noticeStalePagesOnExit } from '../stale-pages-notice'
 
 const USAGE = 'Uso: pnpm import:pages [--from <carpeta>] [--apply] [--remote] [--production]'
 
@@ -40,6 +41,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 
 /** El HTML de la página de Squarespace de un slug, o null si no la hay. */

@@ -19,6 +19,7 @@ import { createImageFetcher } from './squarespace/fetch-image'
 import { parsePage } from './squarespace/parse-page'
 import { parseQuestMatches } from './squarespace/quest-matches'
 import { GUIDE_SLUGS, toQuestGuide } from './squarespace/to-quest-guide'
+import { noticeStalePagesOnExit } from '../stale-pages-notice'
 
 const started = Date.now()
 const seconds = () => ((Date.now() - started) / 1000).toFixed(1)
@@ -37,6 +38,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 const slugs = requested.length ? requested : [...GUIDE_SLUGS]
 

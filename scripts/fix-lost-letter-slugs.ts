@@ -15,6 +15,7 @@ import { databaseScriptRefusal } from '@/lib/db/script-guard'
 
 import { runPayloadScript } from './payload-script'
 import { fixLostLetterSlugs, lostLetterReport } from './slugs/lost-letter-slugs'
+import { noticeStalePagesOnExit } from './stale-pages-notice'
 
 const args = process.argv.slice(2)
 // Antes de arrancar Payload: un entorno equivocado no llega a conectarse.
@@ -23,6 +24,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 const onlyIndex = args.indexOf('--only')
 const only = onlyIndex === -1 ? undefined : (args[onlyIndex + 1] ?? '').split(',').filter(Boolean)

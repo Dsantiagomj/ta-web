@@ -20,6 +20,7 @@ import { deltaReport, loadDelta } from './delta/load-delta'
 import { compareInventories } from './inventory/read'
 import { runPayloadScript } from '../payload-script'
 import { createImageFetcher } from './squarespace/fetch-image'
+import { noticeStalePagesOnExit } from '../stale-pages-notice'
 
 const USAGE =
   'Uso: pnpm import:delta --from <inventario nuevo> --previous <inventario anterior> ' +
@@ -43,6 +44,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 
 await runPayloadScript(

@@ -16,6 +16,7 @@ import { databaseScriptRefusal } from '@/lib/db/script-guard'
 import { fixRewardTypos, rewardTyposReport } from '@/lib/guides/reward-typos'
 
 import { runPayloadScript } from './payload-script'
+import { noticeStalePagesOnExit } from './stale-pages-notice'
 
 const args = process.argv.slice(2)
 // Antes de arrancar Payload: un entorno equivocado no llega a conectarse.
@@ -24,6 +25,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 
 await runPayloadScript(

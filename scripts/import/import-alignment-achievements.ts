@@ -20,6 +20,7 @@ import { readAchievementPages } from './achievements/read-pages'
 import { proseMedia, squarespacePageReader } from './achievements/squarespace-source'
 import { releaseDom } from './squarespace/dom'
 import { parsePage } from './squarespace/parse-page'
+import { noticeStalePagesOnExit } from '../stale-pages-notice'
 
 const USAGE =
   'Uso: pnpm achievements:alineamiento [--from <carpeta>] [--apply] [--remote] [--production]'
@@ -39,6 +40,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 const pageHtml = squarespacePageReader(from)
 

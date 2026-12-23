@@ -25,12 +25,14 @@ import { startGameDataRefresh } from '@/lib/game-data/refresh-runs'
 import { scriptErrorReporter } from '@/lib/monitoring/script-errors'
 
 import { runPayloadScript } from './payload-script'
+import { noticeStalePagesOnExit } from './stale-pages-notice'
 
 // Antes de arrancar Payload: un valor mal escrito falla en el acto.
 const concurrency = writeConcurrencyFromEnv(process.env)
 const trigger = triggerFromArgs(process.argv.slice(2))
 const started = Date.now()
 const log = (message: string) => console.log(message)
+noticeStalePagesOnExit()
 
 await runPayloadScript(
   () => getPayload({ config }),

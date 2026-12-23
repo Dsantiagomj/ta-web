@@ -17,6 +17,7 @@ import { databaseScriptRefusal } from '@/lib/db/script-guard'
 import { backfillFightLists } from '@/lib/guides/backfill-fights'
 
 import { restoreClosings } from './import/restore-closings'
+import { noticeStalePagesOnExit } from './stale-pages-notice'
 
 const args = process.argv.slice(2)
 const dir = args.find((arg) => !arg.startsWith('--'))
@@ -32,6 +33,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 const log = (message: string) => console.log(message)
 

@@ -16,6 +16,7 @@ import { databaseScriptRefusal } from '@/lib/db/script-guard'
 import { checklistArt } from './checklists/art'
 import { loadChecklistCards, TEASER_ART, type CardImportEntry } from './checklists/cards'
 import { CHECKLIST_CATALOG } from './checklists/catalog'
+import { noticeStalePagesOnExit } from '../stale-pages-notice'
 
 const USAGE =
   'Uso: pnpm import:checklist-cards --from <silvestre-checklist> [--apply] [--remote] [--production]'
@@ -33,6 +34,7 @@ if (refusal) {
   console.error(refusal)
   process.exit(1)
 }
+noticeStalePagesOnExit()
 const apply = args.includes('--apply')
 
 const entries: CardImportEntry[] = CHECKLIST_CATALOG.flatMap((entry) =>
