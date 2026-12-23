@@ -1,6 +1,11 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { checkReady, pingPool, readyEndpoint } from '@/endpoints/ready'
+import { checkReady, pingPool } from '@/lib/deploy/readiness'
+
+const getPayload = vi.fn()
+
+vi.mock('payload', () => ({ getPayload: () => getPayload() }))
+vi.mock('@payload-config', () => ({ default: {} }))
 
 const info = { version: '1.2.3', commit: 'abc123' }
 
@@ -134,9 +139,37 @@ describe('pingPool', () => {
   })
 })
 
-describe('readyEndpoint', () => {
-  it('se monta en GET /ready, junto a /health', () => {
-    expect(readyEndpoint.path).toBe('/ready')
-    expect(readyEndpoint.method).toBe('get')
+describe('GET /api/ready', () => {
+  afterEach(() => {
+    getPayload.mockReset()
+    vi.restoreAllMocks()
+  })
+
+  it('responde 200 si Payload está en marcha y su base contesta', async () => {
+    const client = { query: vi.fn().mockResolvedValue(undefined), release: vi.fn() }
+    getPayload.mockResolvedValue({ db: { pool: { connect: () => Promise.resolve(client) } } })
+    const { GET, dynamic } = await import('@/app/(frontend)/api/ready/route')
+
+    const response = await GET()
+
+    expect(dynamic).toBe('force-dynamic')
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({ status: 'ok', db: 'ok' })
+    expect(client.query).toHaveBeenCalledWith('select 1')
+  })
+
+  // Con la base caída al arrancar, Payload no se inicia: también es «la base no contesta».
+  it('responde 503 sin detalles si Payload no se inicia, y deja el error en el registro', async () => {
+    const failure = new Error('connect ECONNREFUSED postgres://secreto')
+    getPayload.mockRejectedValue(failure)
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { GET } = await import('@/app/(frontend)/api/ready/route')
+
+    const response = await GET()
+
+    expect(response.status).toBe(503)
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
+    expect(await response.json()).toEqual({ status: 'error', db: 'error' })
+    expect(log).toHaveBeenCalledWith(expect.any(String), failure)
   })
 })

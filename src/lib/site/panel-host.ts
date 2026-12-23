@@ -122,6 +122,7 @@ const SITE_API_ROUTES = [
   'equipo',
   'grupos',
   'guardadas',
+  'health',
   'me',
   'notas',
   'objetos',
@@ -129,16 +130,12 @@ const SITE_API_ROUTES = [
   'personajes',
   'planificador',
   'progress',
+  'ready',
   'tablero',
 ].map((segment) => `/api/${segment}`)
 
-/** Los endpoints de Payload que llaman las páginas y los monitores, tal cual. */
-const SITE_PAYLOAD_ENDPOINTS = [
-  '/api/health',
-  '/api/ready',
-  GUIDE_SEARCH_INDEX_URL,
-  POSTER_PROGRESS_URL,
-]
+/** Los endpoints de Payload que llaman las páginas, tal cual. */
+const SITE_PAYLOAD_ENDPOINTS = [GUIDE_SEARCH_INDEX_URL, POSTER_PROGRESS_URL]
 
 /** Los archivos de la biblioteca: con MEDIA_BASE_URL, el proxy responde 301 al dominio de R2. */
 const MEDIA_FILE_PREFIX = '/api/media/file/'

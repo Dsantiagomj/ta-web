@@ -1,22 +1,46 @@
-import type { PayloadRequest } from 'payload'
-import { describe, expect, it } from 'vitest'
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { checkLiveness, healthEndpoint, resolveCommit, resolveVersion } from '@/endpoints/health'
+import { checkLiveness, resolveCommit, resolveVersion } from '@/lib/deploy/liveness'
 
-// Un payload cuya base revienta en cuanto alguien la toca: el pool, una consulta o
-// cualquier otro miembro del adaptador.
-function payloadWithForbiddenDb() {
-  const touched: PropertyKey[] = []
-  const db = new Proxy(
-    {},
-    {
-      get(_target, key) {
-        touched.push(key)
-        throw new Error(`/api/health tocó payload.db.${String(key)}`)
-      },
-    },
-  )
-  return { payload: { db }, touched }
+const ROOT = process.cwd()
+const ROUTE = 'src/app/(frontend)/api/health/route.ts'
+
+/** Lo que importa un archivo, también con import() y require(), sin los imports de solo tipo. */
+function runtimeSpecifiers(file: string): string[] {
+  if (file.endsWith('.json')) return []
+  const source = readFileSync(file, 'utf8')
+  return [
+    ...source.matchAll(/^\s*(?:import|export)\s+(?!type\b)[^'"]*?from\s+['"]([^'"]+)['"]/gm),
+    ...source.matchAll(/^\s*import\s+['"]([^'"]+)['"]/gm),
+    ...source.matchAll(/\b(?:import|require)\(\s*['"]([^'"]+)['"]/g),
+  ].map((match) => match[1]!)
+}
+
+/** Los archivos y paquetes que carga la ruta, también de forma indirecta. */
+function loadedBy(entry: string): string[] {
+  const seen = new Set<string>()
+  const visit = (file: string) => {
+    if (seen.has(file)) return
+    seen.add(file)
+    for (const specifier of runtimeSpecifiers(join(ROOT, file))) {
+      const base = specifier.startsWith('@/')
+        ? join(ROOT, 'src', specifier.slice(2))
+        : specifier.startsWith('.')
+          ? join(ROOT, dirname(file), specifier)
+          : null
+      const found =
+        base &&
+        [base, ...['.ts', '.tsx', '/index.ts'].map((ext) => base + ext)].find(
+          (path) => existsSync(path) && /\.\w+$/.test(path),
+        )
+      if (found) visit(relative(ROOT, found))
+      else seen.add(specifier)
+    }
+  }
+  visit(entry)
+  return [...seen].sort()
 }
 
 describe('checkLiveness', () => {
@@ -29,22 +53,33 @@ describe('checkLiveness', () => {
   })
 })
 
-describe('healthEndpoint', () => {
-  // La salvaguarda del corte del 2026-11-13: los monitores llaman a /api/health cada
-  // pocos minutos, y si toca la base Neon nunca escala a cero y agota la cuota.
-  it('nunca toca la base de datos', async () => {
-    const { payload, touched } = payloadWithForbiddenDb()
+describe('GET /api/health', () => {
+  afterEach(() => vi.unstubAllEnvs())
 
-    const response = await healthEndpoint.handler({ payload } as unknown as PayloadRequest)
-
-    expect(touched).toEqual([])
-    expect(response.status).toBe(200)
-    expect(await response.json()).toMatchObject({ status: 'ok' })
+  // Con la base caída al arrancar, Payload no se inicia y todo lo que pasa por él da 500: la
+  // comprobación de vida no puede cargarlo. Y si consultara la base, cada monitor la tendría
+  // despierta (el corte del 2026-11-13). La lista es cerrada: algo nuevo aquí se piensa antes.
+  it('no carga Payload, su configuración ni la base', () => {
+    expect(loadedBy(ROUTE)).toEqual([
+      'package.json',
+      ROUTE,
+      'src/lib/deploy/commit.ts',
+      'src/lib/deploy/liveness.ts',
+    ])
   })
 
-  it('se monta en GET /health', () => {
-    expect(healthEndpoint.path).toBe('/health')
-    expect(healthEndpoint.method).toBe('get')
+  it('responde con la versión y el commit desplegados, sin guardarse', async () => {
+    vi.stubEnv('APP_VERSION', '1.2.3')
+    vi.stubEnv('RAILWAY_GIT_COMMIT_SHA', 'abc123')
+    const { GET, dynamic } = await import('@/app/(frontend)/api/health/route')
+
+    const response = GET()
+
+    // Nunca generada en el build: diría la versión y el commit de entonces.
+    expect(dynamic).toBe('force-dynamic')
+    expect(response.status).toBe(200)
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
+    expect(await response.json()).toEqual({ status: 'ok', version: '1.2.3', commit: 'abc123' })
   })
 })
 

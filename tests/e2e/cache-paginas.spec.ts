@@ -87,6 +87,14 @@ test.describe('cabeceras de caché', () => {
     expect(response.headers()['x-nextjs-cache']).toBeUndefined()
   })
 
+  // Payload responde 404 a un POST que no conoce; una ruta propia, 405. Si volvieran a pasar por
+  // la ruta comodín de Payload, darían 500 cuando el servidor arranca sin base.
+  for (const path of ['/api/health', '/api/ready']) {
+    test(`${path} la responde su propia ruta, no la de Payload`, async ({ request }) => {
+      expect((await request.post(path)).status()).toBe(405)
+    })
+  }
+
   // Dinámicas en la web, guardadas en la CDN un rato (SA-14): iguales para todos, con o sin
   // las cookies de un miembro.
   for (const { path, value } of [
