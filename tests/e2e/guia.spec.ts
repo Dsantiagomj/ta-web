@@ -539,6 +539,8 @@ test.describe('página de guía', () => {
     await expect(shots).toHaveCount(4)
     const tall = page.locator('#paso-4 .figs__tall img')
     await expect(tall).toHaveCount(1)
+    // Su ancho sale del archivo: mientras viene de camino mide 0.
+    await expectImageLoaded(tall)
     const box = (await tall.boundingBox())!
     const figure = (await page.locator('#paso-4 .figs__tall').boundingBox())!
     // A 1440px, dos por fila: la alta es la segunda de la segunda fila, al lado de la tercera.
@@ -590,6 +592,8 @@ test.describe('página de guía', () => {
     // Las coordenadas del paso son la primera salida: no se repiten como chincheta.
     await expect(step.locator('.coord')).toHaveCount(seedGuide.exits.length)
     await expect(step.locator('.qstep__body > p .coord')).toHaveCount(0)
+    // La alta toma el ancho del archivo: mientras viene de camino mide 0.
+    await expectImageLoaded(cells.nth(1).locator('img'))
 
     const boxes = async () =>
       Promise.all(
