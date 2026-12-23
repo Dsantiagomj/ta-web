@@ -1,0 +1,303 @@
+// @vitest-environment happy-dom
+import { act, type ReactNode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { PanelNavClient } from '@/components/admin/panel-nav/PanelNavClient'
+import { createBackup } from '@/components/checklist/progress-shared'
+import { savedStep, saveStep } from '@/components/game/overlay/read-guide'
+import { takeGrown } from '@/components/game/overlay/shot-window'
+import { useWindowTools } from '@/components/game/overlay/window-parts'
+import { NoticeClose } from '@/components/home/NoticeClose'
+import { recalledEmail, rememberEmail } from '@/components/members/entrar/pending-email'
+import { readCharacters, writeCharacters } from '@/lib/checklists/progress/character'
+import { noteRecent, readRecent } from '@/lib/checklists/progress/character-list'
+import { pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
+import { migrateSouls } from '@/lib/checklists/progress/souls'
+import { emptyProgress, readProgress, writeProgress } from '@/lib/checklists/progress/store'
+import { readDevice, writeDevice } from '@/lib/offline/device'
+import { readSaved, writeSaved } from '@/lib/planner/client/sync'
+import { readGuest, stashGuest } from '@/lib/progress-sync/guest'
+import { enqueue, readQueue, readState, writeState } from '@/lib/progress-sync/queue'
+import { createSync } from '@/lib/progress-sync/sync'
+import { readResume, writeResume } from '@/lib/resume/record'
+import { saveModePreference } from '@/lib/theme/mode-client'
+import { modeScript } from '@/lib/theme/mode-script'
+import { changeTheme } from '@/lib/theme/theme-client'
+
+// SA-43. Lo que la web guarda en el navegador de cada lector: el nombre de cada clave y su texto,
+// letra por letra. Cambiar cualquiera de los dos pierde lo que alguien ya tiene guardado, así que
+// esta prueba no se adapta a un cambio: si falla, lo que está mal es el cambio.
+
+vi.mock('@payloadcms/ui', () => ({
+  useConfig: () => ({ config: { routes: { admin: '/admin' } } }),
+}))
+vi.mock('next/navigation', () => ({ usePathname: () => '/admin' }))
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+const storage = window.localStorage
+/** Todo lo guardado, tal cual. */
+const all = (area: Storage = storage) =>
+  Object.fromEntries(Object.keys(area).map((key) => [key, area.getItem(key)]))
+
+let clean: (() => void)[] = []
+function mount(node: ReactNode): HTMLElement {
+  const host = document.createElement('div')
+  document.body.append(host)
+  const root = createRoot(host)
+  act(() => root.render(node))
+  clean.push(() => {
+    act(() => root.unmount())
+    host.remove()
+  })
+  return host
+}
+const click = (host: HTMLElement) =>
+  act(async () => host.querySelector<HTMLElement>('button')?.click())
+
+beforeEach(() => {
+  storage.clear()
+  window.sessionStorage.clear()
+})
+afterEach(() => {
+  for (const run of clean) run()
+  clean = []
+  vi.restoreAllMocks()
+})
+
+const PROGRESS =
+  '{"v":1,"quests":{"12":{"o":"done","by":{"c":7,"s":"p1"},"at":10},"13":{"o":2,"at":11}},' +
+  '"steps":{"p1":{"done":true,"at":10,"auto":true}},"prereqs":{"7:nivel":12},' +
+  '"owned":{"99#p1":13},"souls":{"62":14},"soulCounts":{"62":3},"migrated":{"nebuloso":15},' +
+  '"gone":{"quests":{"14":16},"steps":{},"prereqs":{},"owned":{},"souls":{}}}'
+
+describe('el progreso', () => {
+  it('ta-web:progress', () => {
+    storage.setItem('ta-web:progress', PROGRESS)
+    const progress = readProgress(storage)
+    expect(progress).toEqual(JSON.parse(PROGRESS))
+    storage.clear()
+    writeProgress(storage, progress)
+    expect(all()).toEqual({ 'ta-web:progress': PROGRESS })
+  })
+
+  it('ta-web:progress vacío', () => {
+    writeProgress(storage, emptyProgress())
+    expect(all()).toEqual({
+      'ta-web:progress':
+        '{"v":1,"quests":{},"steps":{},"prereqs":{},"owned":{},"souls":{},"migrated":{}}',
+    })
+  })
+
+  it('ta-web:progress-guest: el mismo formato que el progreso', () => {
+    storage.setItem('ta-web:progress', PROGRESS)
+    stashGuest(storage)
+    expect(storage.getItem('ta-web:progress-guest')).toBe(PROGRESS)
+    expect(storage.getItem('ta-web:progress')).toBe(
+      '{"v":1,"quests":{},"steps":{},"prereqs":{},"owned":{},"souls":{},"migrated":{"nebuloso":15}}',
+    )
+    expect(readGuest(storage)).toEqual(JSON.parse(PROGRESS))
+  })
+
+  it('ta-web:progress-queue', () => {
+    const entry = { kind: 'soul', key: '62', at: 10 } as const
+    enqueue(storage, [entry])
+    expect(all()).toEqual({
+      'ta-web:progress-queue': '{"v":1,"e":[{"kind":"soul","key":"62","at":10}]}',
+    })
+    expect(readQueue(storage)).toEqual([entry])
+  })
+
+  it('ta-web:progress-sync', () => {
+    const state = {
+      v: 1,
+      profile: 'p',
+      retryAt: 1,
+      capturedAt: 2,
+      declined: true,
+      leftOut: true,
+      importTarget: 'q',
+      importId: 'i',
+    } as const
+    writeState(storage, state)
+    expect(all()).toEqual({
+      'ta-web:progress-sync':
+        '{"v":1,"profile":"p","retryAt":1,"capturedAt":2,"declined":true,"leftOut":true,"importTarget":"q","importId":"i"}',
+    })
+    expect(readState(storage)).toEqual(state)
+    writeState(storage, { v: 1, pending: true })
+    expect(storage.getItem('ta-web:progress-sync')).toBe('{"v":1,"pending":true}')
+    expect(readState(storage)).toEqual({ v: 1, pending: true })
+  })
+
+  it('ta-web:progress-sync-lock, mientras se envía sin Web Locks', async () => {
+    const seen: (string | null)[] = []
+    enqueue(storage, [{ kind: 'soul', key: '62', at: 10 }])
+    const sync = createSync({
+      storage,
+      locks: null,
+      tabId: 't',
+      now: () => 1000,
+      fetch: async () => {
+        seen.push(storage.getItem('ta-web:progress-sync-lock'))
+        return new Response('{"stored":1,"skipped":0,"now":1}')
+      },
+    })
+    await sync.flush()
+    expect(seen).toEqual(['{"id":"t","until":21000}'])
+    expect(storage.getItem('ta-web:progress-sync-lock')).toBeNull()
+  })
+
+  it('ta-web:backup-at', () => {
+    vi.useFakeTimers({ now: 1_700_000_000_000 })
+    clean.push(() => vi.useRealTimers())
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    createBackup({ get: emptyProgress, save: () => {}, toast: () => {} }).download()
+    expect(all()).toEqual({ 'ta-web:backup-at': '1700000000000' })
+  })
+})
+
+describe('la cuenta', () => {
+  const list = [{ id: 'p', name: 'Lin', server: 'Tylezia', head: '/c.webp', readOnly: false }]
+
+  it('ta-web:character', () => {
+    writeCharacters(storage, { v: 1, active: 'p', list })
+    expect(all()).toEqual({
+      'ta-web:character':
+        '{"v":1,"active":"p","list":[{"id":"p","name":"Lin","server":"Tylezia","head":"/c.webp","readOnly":false}]}',
+    })
+    expect(readCharacters(storage)).toEqual({ v: 1, active: 'p', list })
+    writeCharacters(storage, null)
+    expect(all()).toEqual({})
+  })
+
+  it('ta-web:recent-characters', () => {
+    noteRecent(storage, 'q', 'p')
+    expect(all()).toEqual({ 'ta-web:recent-characters': '["q","p"]' })
+    expect(readRecent(storage)).toEqual(['q', 'p'])
+  })
+
+  it('ta-web:planner:<personaje>', () => {
+    const text =
+      '{"picks":["ocre"],"runs":["1+2@7"],"owned":{"9":3},"dungeons":["4"],' +
+      '"at":{"pick:ocre":5,"run:1+2@7":6,"owned:9":7,"dungeon:4":8},"unsent":["owned:9"]}'
+    storage.setItem('ta-web:planner:p', text)
+    const saved = readSaved(storage, 'p')
+    storage.clear()
+    writeSaved(storage, 'p', saved)
+    expect(all()).toEqual({ 'ta-web:planner:p': text })
+  })
+
+  it('ta-web:resume', () => {
+    const entry = {
+      kind: 'guide',
+      path: '/una-guia',
+      title: 'Una guía',
+      n: 2,
+      total: 5,
+      step: 'Habla',
+      at: 9,
+    } as const
+    writeResume(storage, 'p', entry)
+    writeResume(storage, null, entry)
+    const text = JSON.stringify(entry)
+    expect(all()).toEqual({ 'ta-web:resume': `{"v":1,"by":{"p":${text},"-":${text}}}` })
+    expect(readResume(storage, 'p')).toEqual(entry)
+  })
+
+  it('ta-web:offline', () => {
+    const text =
+      '{"on":false,"shell":{"at":1,"assets":["/a.js"]},"guides":{"7":{"slug":"g","title":"G","at":2,"assets":[]}}}'
+    storage.setItem('ta-web:offline', text)
+    const device = readDevice(storage)
+    storage.clear()
+    writeDevice(storage, device)
+    expect(all()).toEqual({ 'ta-web:offline': text })
+  })
+
+  it('ta-web:entrar-correo, solo en esta pestaña', () => {
+    rememberEmail('lin@example.com')
+    expect(all()).toEqual({})
+    expect(all(window.sessionStorage)).toEqual({ 'ta-web:entrar-correo': 'lin@example.com' })
+    expect(recalledEmail()).toBe('lin@example.com')
+  })
+})
+
+describe('lo escogido en este navegador', () => {
+  it('ta-theme y ta-mode, y el script del <head> los lee', () => {
+    changeTheme('bonta')
+    saveModePreference('light')
+    expect(all()).toEqual({ 'ta-theme': 'bonta', 'ta-mode': 'light' })
+    expect(modeScript).toContain("pick('ta-mode'")
+    expect(modeScript).toContain("pick('ta-theme'")
+  })
+
+  it('ta-web:notice-closed, y el script del <head> lo lee', async () => {
+    const host = mount(
+      <NoticeClose id="abc1" endsAt={null} label="Cerrar">
+        x
+      </NoticeClose>,
+    )
+    await click(host)
+    expect(all()).toEqual({ 'ta-web:notice-closed': 'abc1' })
+    expect(modeScript).toContain("localStorage.getItem('ta-web:notice-closed')")
+  })
+
+  it('ta-encima:<guía>', () => {
+    saveStep(() => storage, 'una-guia', 3)
+    expect(all()).toEqual({ 'ta-encima:una-guia': '3' })
+    expect(savedStep(() => storage, 'una-guia', 5)).toBe(3)
+  })
+
+  it('ta-encima:tamano', async () => {
+    function Size() {
+      const { size, changeSize } = useWindowTools(window, '')
+      return <button onClick={changeSize}>{size}</button>
+    }
+    storage.setItem('ta-encima:tamano', '1')
+    const host = mount(<Size />)
+    expect(host.textContent).toBe('1')
+    await click(host)
+    await click(host)
+    expect(all()).toEqual({ 'ta-encima:tamano': '3' })
+  })
+
+  it('ta-encima-agrandada: se lee una vez y se quita', () => {
+    storage.setItem('ta-encima-agrandada', '1')
+    expect(takeGrown(window)).toBe(true)
+    expect(all()).toEqual({})
+    expect(takeGrown(window)).toBe(false)
+  })
+
+  it('ta-panel-nav-folds', async () => {
+    storage.setItem('ta-panel-nav-folds', '{"otro":true}')
+    const fold = { type: 'fold', id: 'juego', label: 'Juego', icon: 'game', items: [] }
+    const model = { main: [{ id: 'm', nodes: [fold] }], footer: [] }
+    const host = mount(
+      <PanelNavClient model={model as unknown as Parameters<typeof PanelNavClient>[0]['model']} />,
+    )
+    await click(host)
+    expect(all()).toEqual({ 'ta-panel-nav-folds': '{"otro":true,"juego":true}' })
+  })
+})
+
+describe('lo de silvestre-checklist: se lee, nunca se escribe', () => {
+  it('las claves que cuentan, por su nombre', () => {
+    const own = ['done', 'questPos', 'questObjective', 'prereqs', 'owned'].map((k) => `mia:${k}`)
+    for (const key of [...own, 'dofus_mia_clean_v1', 'dofus-checklists:shared']) {
+      expect(pendingLegacy([key], 'mia', {}), key).toBe(true)
+    }
+    for (const name of ['silvestre', 'hielos', 'global', 'nebuloso', 'todos']) {
+      expect(pendingLegacy([`${name}:questObjective`], 'mia', {}), name).toBe(true)
+      expect(pendingLegacy([`${name}:owned`], 'mia', {}), name).toBe(true)
+      expect(pendingLegacy([`${name}:done`], 'mia', {}), name).toBe(false)
+    }
+  })
+
+  it('cosecha:done', () => {
+    storage.setItem('cosecha:done', '[62,63]')
+    const input = { keys: ['cosecha:done'], read: (key: string) => storage.getItem(key), now: 5 }
+    expect(migrateSouls(emptyProgress(), input).souls).toEqual({ 62: 5, 63: 5 })
+    expect(all()).toEqual({ 'cosecha:done': '[62,63]' })
+  })
+})
