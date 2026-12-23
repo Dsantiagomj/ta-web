@@ -4,7 +4,8 @@ import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { publish, removePublished } from './fixtures/cuentas-tablero'
 
 // Pedir entrar en un grupo del tablero (C1): quien lee lo pide con un botón, queda pendiente, y el
-// autor lo suma desde la tarjeta de su anuncio.
+// autor lo suma desde la tarjeta de su anuncio. Va en un servidor que no usan las otras pruebas del
+// tablero, porque corren a la vez y cuentan los anuncios.
 
 const QUEST = '1976'
 test.afterEach(({ playwright }) => removePublished(playwright))
@@ -14,11 +15,11 @@ test('se pide entrar con un botón, y el autor suma desde su anuncio', async ({
   browser,
 }) => {
   test.setTimeout(90_000)
-  const kiwi = { name: 'Kiwi', server: 'Brial', gender: 'm', breedId: 8 }
+  const kiwi = { name: 'Kiwi', server: 'Dakal', gender: 'm', breedId: 8 }
   const post = { ref: QUEST, needed: 1, body: 'A las nueve.' }
   const { id, cookie } = await publish(playwright, browser, kiwi, post)
   const nara = await signedInBrowser(playwright, browser, {
-    character: { name: 'Nara', server: 'Brial', gender: 'f', breedId: 4 },
+    character: { name: 'Nara', server: 'Dakal', gender: 'f', breedId: 4 },
   })
   await nara.page.goto(`/tablero?anuncio=${id}`)
   const seen = nara.page.locator('.tb-panes__r')
