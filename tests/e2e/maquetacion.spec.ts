@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
+import { GUIDE_SEARCH_INDEX_URL, type SearchIndex } from '../../src/lib/search/guide-index.ts'
 import { formatDefects, lintLayout, type LayoutDefect } from './layout-lint.ts'
+import { publishedPaths, type PublishedPaths } from './published-paths.ts'
 import { seedAchievement } from './seed/achievements.ts'
 import { indexChecklists } from './seed/checklists-index.ts'
 import { seedChecklists } from './seed/checklists.ts'
@@ -15,10 +17,11 @@ import { seedPages } from './seed/pages.ts'
 // Prerrequisitos y Objetos; en el Ocre, la página de almas.
 //
 // En local, sobre la base sembrada, con las vistas previas del Silvestre y del Ocre. Con
-// SMOKE_BASE_URL, contra un despliegue: busca lo publicado por la API de Payload y solo lee.
+// SMOKE_BASE_URL, contra un despliegue: busca lo publicado en el índice de la búsqueda y solo lee.
 // Allí no entra en el panel salvo que se pida (LAYOUT_LINT_PANEL_LOGIN=1, con
 // LAYOUT_LINT_PANEL_EMAIL y LAYOUT_LINT_PANEL_PASSWORD): iniciar sesión escribe la sesión de la
-// cuenta, y al acabar la cierra. LAYOUT_LINT_PATHS añade rutas separadas por comas.
+// cuenta, y al acabar la cierra; pide un sitio con el panel en su mismo host (dev, no
+// producción). LAYOUT_LINT_PATHS añade rutas separadas por comas.
 
 const WIDTHS = [390, 768, 1024, 1440, 2560] as const
 const remote = Boolean(process.env.SMOKE_BASE_URL?.trim())
@@ -38,43 +41,43 @@ test.describe.configure({ mode: 'parallel' })
 
 test.use({ reducedMotion: 'reduce' })
 
-type Checklist = { slug: string; kind: 'steps' | 'souls' }
-
-/** El slug del primero publicado de una colección, por la API pública de Payload. */
-async function firstPublished(page: Page, collection: string, where: string) {
-  const response = await page.request.get(
-    `/api/${collection}?${where}&limit=1&depth=0&select[slug]=true`,
-  )
-  expect(response.ok(), `/api/${collection}`).toBe(true)
-  const { docs } = (await response.json()) as { docs: { slug: string }[] }
-  expect(docs.length, `algo publicado en ${collection}`).toBeGreaterThan(0)
-  return `/${docs[0]!.slug}`
+/** Lo publicado en un sitio desplegado, del índice público de la búsqueda. */
+async function readPublished(page: Page): Promise<PublishedPaths> {
+  const response = await page.request.get(GUIDE_SEARCH_INDEX_URL)
+  expect(response.ok(), GUIDE_SEARCH_INDEX_URL).toBe(true)
+  return publishedPaths((await response.json()) as SearchIndex)
 }
 
-async function publishedChecklists(page: Page): Promise<Checklist[]> {
-  if (!remote) return [{ slug: seedChecklists.nebuloso.slug, kind: 'steps' }]
-  const response = await page.request.get(
-    '/api/checklists?where[state][equals]=published&limit=100&depth=0&select[slug]=true&select[kind]=true',
-  )
-  expect(response.ok()).toBe(true)
-  const { docs } = (await response.json()) as { docs: Checklist[] }
-  return docs.map(({ slug, kind }) => ({ slug, kind: kind ?? 'steps' }))
+/** La primera página publicada de un tipo. */
+async function firstPublished(page: Page, type: Exclude<keyof PublishedPaths, 'checklists'>) {
+  const path = (await readPublished(page))[type]
+  expect(path, `algo publicado: ${type}`).toBeTruthy()
+  return path!
+}
+
+async function publishedChecklists(page: Page): Promise<string[]> {
+  if (!remote) return [`/${seedChecklists.nebuloso.slug}`]
+  const { checklists } = await readPublished(page)
+  expect(checklists.length, 'alguna checklist publicada').toBeGreaterThan(0)
+  return checklists
 }
 
 /** Las que solo se ven en la vista previa del panel: borradores o fichas En preparación. */
-async function previewChecklists(page: Page): Promise<Checklist[]> {
+async function previewChecklists(page: Page): Promise<string[]> {
   if (!remote) {
-    return [
-      { slug: seedChecklists.silvestre.slug, kind: 'steps' },
-      { slug: indexChecklists.legacy.slug, kind: 'souls' },
-    ]
+    return [seedChecklists.silvestre.slug, indexChecklists.legacy.slug]
   }
+  // Con la sesión del panel ya abierta: a una cuenta del panel la API no le corta la lista.
   const response = await page.request.get(
-    '/api/checklists?where[state][not_equals]=published&limit=100&depth=0&select[slug]=true&select[kind]=true',
+    '/api/checklists?where[state][not_equals]=published&limit=100&depth=0&select[slug]=true',
   )
   expect(response.ok()).toBe(true)
-  const { docs } = (await response.json()) as { docs: Checklist[] }
-  return docs.map(({ slug, kind }) => ({ slug, kind: kind ?? 'steps' }))
+  const { docs, totalDocs } = (await response.json()) as {
+    docs: { slug: string }[]
+    totalDocs: number
+  }
+  expect(docs, 'todas las checklists sin publicar').toHaveLength(totalDocs)
+  return docs.map(({ slug }) => slug)
 }
 
 const pages: { name: string; path: (page: Page) => Promise<string> }[] = [
@@ -82,23 +85,17 @@ const pages: { name: string; path: (page: Page) => Promise<string> }[] = [
   {
     name: 'una guía de misión',
     path: (page) =>
-      remote
-        ? firstPublished(page, 'quest-guides', 'where[_status][equals]=published')
-        : Promise.resolve(`/${seedGuide.slug}`),
+      remote ? firstPublished(page, 'guide') : Promise.resolve(`/${seedGuide.slug}`),
   },
   {
     name: 'una guía de Dofus',
     path: (page) =>
-      remote
-        ? firstPublished(page, 'dofus-guides', 'where[state][equals]=published')
-        : Promise.resolve(`/${seedDofus.ocre.slug}`),
+      remote ? firstPublished(page, 'dofus') : Promise.resolve(`/${seedDofus.ocre.slug}`),
   },
   {
     name: 'una página de logro',
     path: (page) =>
-      remote
-        ? firstPublished(page, 'achievement-pages', 'where[state][equals]=published')
-        : Promise.resolve(`/${seedAchievement.slug}`),
+      remote ? firstPublished(page, 'achievement') : Promise.resolve(`/${seedAchievement.slug}`),
   },
   // Un logro sin misiones (Alineamiento): «Lo que pide el logro» en lugar de las misiones. Solo
   // en local: un sitio desplegado no lo tiene hasta que se crean sus páginas.
@@ -117,9 +114,7 @@ const pages: { name: string; path: (page: Page) => Promise<string> }[] = [
   {
     name: 'una página suelta',
     path: (page) =>
-      remote
-        ? firstPublished(page, 'pages', 'where[state][equals]=published')
-        : Promise.resolve(`/${seedPages.emote.slug}`),
+      remote ? firstPublished(page, 'page') : Promise.resolve(`/${seedPages.emote.slug}`),
   },
   { name: 'los metalogros', path: async () => '/metalogros' },
   { name: 'el índice de checklists', path: async () => '/checklists' },
@@ -170,10 +165,10 @@ const label = (where: string, defects: LayoutDefect[]) =>
  * La checklist que ya está abierta. La de pasos, entera: la página, cada paso abierto y las
  * pestañas.
  */
-async function lintOpenChecklist(page: Page, { slug, kind }: Checklist) {
-  const path = `/${slug}`
+async function lintOpenChecklist(page: Page, path: string) {
   const found = label(path, await lintLayout(page))
-  if (kind === 'souls') {
+  // La de almas se conoce por sus casillas.
+  if (await page.locator('[data-sl-own]').count()) {
     // Por región también: otra lista al lado y sus almas por mazmorra y subzona.
     await page.getByRole('button', { name: 'Por región' }).click()
     await expect(page.getByRole('navigation', { name: 'Regiones', exact: true })).toBeVisible()
@@ -223,9 +218,9 @@ test.describe('maquetación', () => {
       test.setTimeout(10 * 60_000)
       await page.setViewportSize(viewport(width))
       const defects: LayoutDefect[] = []
-      for (const checklist of await publishedChecklists(page)) {
-        await open(page, `/${checklist.slug}`)
-        defects.push(...(await lintOpenChecklist(page, checklist)))
+      for (const path of await publishedChecklists(page)) {
+        await open(page, path)
+        defects.push(...(await lintOpenChecklist(page, path)))
       }
       expect(defects, formatDefects(defects)).toEqual([])
     })
@@ -245,17 +240,17 @@ test.describe('maquetación', () => {
     expect(login.ok()).toBe(true)
     try {
       const defects: LayoutDefect[] = []
-      for (const checklist of await previewChecklists(page)) {
+      for (const slug of await previewChecklists(page)) {
         for (const width of WIDTHS) {
           await page.setViewportSize(viewport(width))
-          await page.goto(`/vista-previa?slug=${checklist.slug}`)
+          await page.goto(`/vista-previa?slug=${slug}`)
           // En esta web y en la checklist: una ficha En preparación sin sesión lleva a
           // Squarespace, cuya dirección también lleva el slug.
           const landed = new URL(page.url())
           expect(landed.origin).toBe(new URL(baseURL!).origin)
-          expect(landed.pathname).toBe(`/vista-previa/${checklist.slug}`)
+          expect(landed.pathname).toBe(`/vista-previa/${slug}`)
           await ready(page)
-          defects.push(...label(`${width}px`, await lintOpenChecklist(page, checklist)))
+          defects.push(...label(`${width}px`, await lintOpenChecklist(page, `/${slug}`)))
         }
       }
       expect(defects, formatDefects(defects)).toEqual([])
