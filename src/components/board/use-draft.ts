@@ -27,10 +27,19 @@ function save(drafts: Drafts) {
   }
 }
 
+/** Lo guardado encima de lo vacío; un campo que no es de su clase no vale. Los opcionales son texto. */
+function restored<T extends object>(saved: unknown, empty: T): T {
+  const kinds = empty as Record<string, unknown>
+  const good = Object.entries(saved ?? {}).filter(
+    ([field, value]) => typeof value === typeof (kinds[field] ?? ''),
+  )
+  return { ...empty, ...Object.fromEntries(good) }
+}
+
 export type Draft<T> = [T, change: (patch: Partial<T>) => void, clear: () => void]
 
 export function useDraft<T extends object>(key: string, empty: T): Draft<T> {
-  const [draft, setDraft] = useState(() => (all()[key] as T | undefined) ?? empty)
+  const [draft, setDraft] = useState(() => restored(all()[key], empty))
   return [
     draft,
     (patch) => {

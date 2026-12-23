@@ -225,13 +225,30 @@ describe('la vuelta', () => {
     },
   )
 
-  it('con los borradores estropeados, el formulario sale vacío y se puede escribir', async () => {
-    sessionStorage.setItem('ta-web:tablero-borradores', 'null')
+  const draft = (value: unknown) => JSON.stringify({ [`form:${PLACE.href}`]: value })
+  it.each(['null', draft(5), draft({}), draft({ body: 7, needed: 'x', level: 200 })])(
+    'con los borradores estropeados (%s), el formulario se puede usar',
+    async (value) => {
+      sessionStorage.setItem('ta-web:tablero-borradores', value)
+      answers.set('GET /api/tablero?', json({ posts: [], next: null, place: PLACE }))
+      await mount(checklist, { premium: true })
+      await openPanel()
+      await until(() => expect(panel()!.querySelector('textarea')).not.toBeNull())
+      expect(panel()!.querySelector('textarea')!.value).toBe('')
+      expect(panel()!.querySelector('output')!.textContent).toBe('3')
+      await type(panel()!.querySelector('textarea')!, 'Esta noche')
+      expect(sessionStorage.getItem('ta-web:tablero-borradores')).toContain('Esta noche')
+    },
+  )
+
+  it('un borrador bueno sale entero', async () => {
+    const good = { body: 'Esta noche', needed: 2, level: '150' }
+    sessionStorage.setItem('ta-web:tablero-borradores', draft(good))
     answers.set('GET /api/tablero?', json({ posts: [], next: null, place: PLACE }))
     await mount(checklist, { premium: true })
     await openPanel()
-    await until(() => expect(panel()!.querySelector('textarea')).not.toBeNull())
-    await type(panel()!.querySelector('textarea')!, 'Esta noche')
-    expect(sessionStorage.getItem('ta-web:tablero-borradores')).toContain('Esta noche')
+    await until(() => expect(panel()!.querySelector('textarea')?.value).toBe('Esta noche'))
+    expect(panel()!.querySelector('output')!.textContent).toBe('2')
+    expect(panel()!.querySelector<HTMLInputElement>('.tb-input--n')!.value).toBe('150')
   })
 })

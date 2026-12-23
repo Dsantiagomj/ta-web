@@ -379,10 +379,10 @@ export function Thread(props: ThreadProps) {
     const cut = cuts.current
     const query = new URLSearchParams({ before: from })
     const { status, data } = await call<PostDetail>(`${url}?${query}`)
+    if (cut !== cuts.current) return setOlder('idle')
     if (status !== 200 || !data?.conversation) return setOlder('error')
     setOlder('idle')
     const { messages, before } = data.conversation
-    if (cut !== cuts.current) return
     // Van encima de lo que haya ahora: entretanto pudo llegar un mensaje o cambiar el anuncio.
     setLoaded((old) => {
       if (!old || typeof old !== 'object') return old
