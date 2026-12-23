@@ -4,14 +4,13 @@ import { getPayload } from 'payload'
 import { cache } from 'react'
 
 import { hydrateAchievement, readAchievement } from '@/lib/achievements/published'
-import { readChecklistDetails } from '@/lib/checklists/queries'
+import { readChecklist, readChecklistDetails } from '@/lib/checklists/queries'
 import { hydrateDofus, readDofus } from '@/lib/dofus-guides/published'
 import { readGuide } from '@/lib/guides/published'
 import { readPage } from '@/lib/pages/published'
 import { SITE_URL } from '@/lib/site/origin'
 import type { User } from '@/payload-types'
 
-import { readChecklistPage } from '../../[slug]/checklist-data'
 import type { SlugSource } from '../../[slug]/slug-source'
 
 // Lo que lee la vista previa de un borrador: el último, también En preparación, sin caché y
@@ -59,7 +58,7 @@ export const previewSource: SlugSource = {
   ),
   checklist: cache(async (slug) =>
     asUser(async (user) => {
-      const stored = await readChecklistPage(slug, { preview: { user } })
+      const stored = await readChecklist(await getPayload({ config }), slug, { preview: { user } })
       return stored && { ...stored, siteUrl: SITE_URL, preview: true }
     }),
   ),

@@ -1,15 +1,18 @@
 // Lo publicado de una checklist, en caché con la etiqueta de las checklists (./cache.ts): la
-// misma lectura para su página (src/app/(frontend)/[slug]/checklist-data.ts) y para lo que pide
+// misma lectura para su página (src/app/(frontend)/[slug]/slug-source.ts) y para lo que pide
 // el porcentaje de los carteles del índice (src/endpoints/checklist-poster-progress.ts). La
 // configuración de Payload se carga dentro de la función: importarla arriba haría un ciclo con
 // las colecciones, que montan ese endpoint.
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
+import { cache } from 'react'
 
 import { warnNearCacheLimit } from '../site/cache-size'
 import { dataTag, docTag } from '../site/doc-tag'
+import { SITE_URL } from '../site/origin'
 
 import { CHECKLISTS_REVALIDATE } from './cache'
+import type { ChecklistData } from './page'
 import { readChecklist, readChecklistDetails } from './queries'
 
 // Con la etiqueta de la propia checklist y la de los datos de todas (src/lib/site/doc-tag.ts).
@@ -58,3 +61,18 @@ export const readPublishedDetails = (slug: string) =>
       revalidate: CHECKLISTS_REVALIDATE,
     },
   )()
+
+/**
+ * La checklist publicada del slug, una vez por petición, también En preparación (la página
+ * manda esas a la checklist de Squarespace). Nunca lee la petición: el borrador sale de
+ * vista-previa/[slug]/preview-data.ts.
+ */
+export const loadChecklist = cache(
+  async (slug: string): Promise<(ChecklistData & { preview: boolean }) | null> => {
+    const stored = await readPublishedChecklist(slug)
+    return stored && { ...stored, siteUrl: SITE_URL, preview: false }
+  },
+)
+
+/** Quién da cada misión de la checklist y dónde está cada objetivo, una vez por petición. */
+export const loadChecklistDetails = cache(readPublishedDetails)
