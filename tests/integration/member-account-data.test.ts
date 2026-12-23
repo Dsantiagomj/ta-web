@@ -548,7 +548,7 @@ describe('POST /api/cuenta/exportar', () => {
     expect(response.headers.get('cache-control')).toBe('private, no-store')
 
     const data = (await response.json()) as ExportedData
-    expect(data.version).toBe(4)
+    expect(data.version).toBe(5)
     expect(data.comments).toEqual([])
     expect(data.commentReports).toEqual([])
     expect(data.devices).toEqual([])
@@ -622,6 +622,7 @@ describe('POST /api/cuenta/exportar', () => {
       'groups',
       'linkedProviders',
       'member',
+      'notes',
       'profiles',
       'savedGuides',
       'sessions',
@@ -652,7 +653,6 @@ describe('POST /api/cuenta/exportar', () => {
       'id',
       'isDefault',
       'name',
-      'notes',
       'progress',
       'server',
     ])

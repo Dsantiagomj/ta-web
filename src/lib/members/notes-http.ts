@@ -1,10 +1,11 @@
 // Los manejadores de GET y PUT /api/notas (PREM-12): las notas personales de los pasos de una
-// guía. Mismo orden de comprobaciones que progress-http.ts, de la más barata a la más cara:
-// cuentas encendidas (404), Origin en el PUT (403), sesión (401), límite de peticiones (429),
-// tipo y tamaño del cuerpo (415, 413), cuerpo (400), perfil del miembro (404), Premium (403),
-// guía publicada (404) y, al guardar, el tope de notas del personaje (413 `notes_full`).
+// guía, de la cuenta y no de un personaje. Mismo orden de comprobaciones que progress-http.ts, de
+// la más barata a la más cara: cuentas encendidas (404), Origin en el PUT (403), sesión (401),
+// límite de peticiones (429), tipo y tamaño del cuerpo (415, 413), cuerpo (400), Premium (403),
+// guía publicada (404) y, al guardar, el tope de notas de la cuenta (413 `notes_full`).
 // Leer vale con o sin Premium (quien lo dejó sigue viendo sus notas, S4); escribir pide Premium
-// en cualquier personaje (S8). Ninguna respuesta se guarda en una caché.
+// (S8). Una página abierta antes del cambio aún manda `profile`: el GET no lo mira, y el PUT solo
+// reemplaza el texto de ese personaje (`writeNote`). Ninguna respuesta se guarda en una caché.
 import { captureException } from '@sentry/nextjs'
 
 import { guidePublishedInPayload } from '@/lib/comments/http'
@@ -13,8 +14,7 @@ import { readTextLimited } from '@/lib/http/body'
 
 import { memberAuthOptions } from './auth'
 import { membersEnabled } from './flags'
-import { MAX_NOTES_PER_PROFILE, isStepKey, parseNoteText, readNotes, writeNote } from './notes'
-import { profileOf } from './profiles'
+import { MAX_NOTES_PER_ACCOUNT, isStepKey, parseNoteText, readNotes, writeNote } from './notes'
 import { RATE_LIMIT_WINDOW_MS, takeRateLimit } from './progress'
 import { getViewer, memberDb, type Drizzle, type ViewerDeps } from './viewer'
 
@@ -28,7 +28,7 @@ export type NotesDeps = {
   env?: Env
   /** Si la guía existe y está publicada; por defecto pregunta a Payload. */
   guidePublished?: (guideId: number) => Promise<boolean>
-  /** El tope de notas por personaje; solo las pruebas lo bajan. */
+  /** El tope de notas por cuenta; solo las pruebas lo bajan. */
   noteLimit?: number
 }
 
@@ -78,19 +78,13 @@ export async function handleNotesGet(request: Request, deps: NotesDeps = {}): Pr
     const params = new URL(request.url).searchParams
     const guide = parseGuideId(params.get('guide'))
     if (guide === null) return reply(400, { error: 'invalid_guide' })
-    const requested = params.get('profile') ?? undefined
-    if (requested !== undefined && !UUID.test(requested)) {
-      return reply(400, { error: 'invalid_profile' })
-    }
 
     const db = deps.db ?? (await memberDb())
     const who = await memberOf(request, { ...deps, env }, db, now)
     if (who instanceof Response) return who
-    const profile = await profileOf(who.memberId, requested, db)
-    if (!profile) return reply(404)
 
-    const notes = await readNotes(db, profile.id, guide)
-    return reply(200, { profile: profile.id, guide, notes, canWrite: who.premium })
+    const notes = await readNotes(db, who.memberId, guide)
+    return reply(200, { guide, notes, canWrite: who.premium })
   } catch (error) {
     captureException(error)
     return reply(500)
@@ -124,13 +118,8 @@ export async function handleNotesPut(request: Request, deps: NotesDeps = {}): Pr
     if (Object.keys(body).some((key) => !PUT_KEYS.includes(key))) {
       return reply(400, { error: 'invalid_body' })
     }
-    const {
-      guide: rawGuide,
-      step,
-      text: rawText,
-      profile: requested,
-    } = body as Record<string, unknown>
-    if (requested !== undefined && (typeof requested !== 'string' || !UUID.test(requested))) {
+    const { guide: rawGuide, step, text: rawText, profile } = body as Record<string, unknown>
+    if (profile !== undefined && (typeof profile !== 'string' || !UUID.test(profile))) {
       return reply(400, { error: 'invalid_profile' })
     }
     const guide = parseGuideId(rawGuide)
@@ -139,18 +128,19 @@ export async function handleNotesPut(request: Request, deps: NotesDeps = {}): Pr
     const text = parseNoteText(rawText)
     if (text === null) return reply(400, { error: 'invalid_text' })
 
-    const profile = await profileOf(who.memberId, requested, db)
-    if (!profile) return reply(404)
-    // Sin Premium vigente no se escribe en ningún personaje, tampoco el primero (S8).
+    // Sin Premium vigente las notas solo se leen (S8).
     if (!who.premium) return reply(403, { error: 'premium_required' })
     if (!(await (deps.guidePublished ?? guidePublishedInPayload)(guide))) {
       return reply(404, { error: 'unknown_guide' })
     }
 
-    const limit = deps.noteLimit ?? MAX_NOTES_PER_PROFILE
-    const { full } = await writeNote(db, profile.id, guide, step, text, new Date(now), limit)
-    if (full) return reply(413, { error: 'notes_full', limit })
-    return reply(200, { step, text })
+    const limit = deps.noteLimit ?? MAX_NOTES_PER_ACCOUNT
+    const saved = await writeNote(db, who.memberId, guide, step, text, new Date(now), {
+      profile: profile?.toLowerCase(),
+      limit,
+    })
+    if (saved.full) return reply(413, { error: 'notes_full', limit })
+    return reply(200, { step, text: saved.text })
   } catch (error) {
     captureException(error)
     return reply(500)

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   GUIDE_NOTE_KEY,
-  MAX_NOTES_PER_PROFILE,
+  MAX_NOTES_PER_ACCOUNT,
   NOTE_MAX,
   isStepKey,
   parseNoteText,
@@ -85,8 +85,8 @@ describe('isStepKey', () => {
   })
 })
 
-describe('tope por personaje', () => {
+describe('tope por cuenta', () => {
   it('son 5000 notas', () => {
-    expect(MAX_NOTES_PER_PROFILE).toBe(5000)
+    expect(MAX_NOTES_PER_ACCOUNT).toBe(5000)
   })
 })

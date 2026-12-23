@@ -76,6 +76,7 @@ import * as migration_20261219_180922_member_groups from './20261219_180922_memb
 import * as migration_20261220_175006_member_import_offer from './20261220_175006_member_import_offer';
 import * as migration_20261220_184541_member_progress_import from './20261220_184541_member_progress_import';
 import * as migration_20261221_140755_necesitaras_grupo_recursos from './20261221_140755_necesitaras_grupo_recursos';
+import * as migration_20261223_024321_member_note from './20261223_024321_member_note';
 
 export const migrations = [
   {
@@ -466,6 +467,11 @@ export const migrations = [
   {
     up: migration_20261221_140755_necesitaras_grupo_recursos.up,
     down: migration_20261221_140755_necesitaras_grupo_recursos.down,
-    name: '20261221_140755_necesitaras_grupo_recursos'
+    name: '20261221_140755_necesitaras_grupo_recursos',
+  },
+  {
+    up: migration_20261223_024321_member_note.up,
+    down: migration_20261223_024321_member_note.down,
+    name: '20261223_024321_member_note'
   },
 ];
