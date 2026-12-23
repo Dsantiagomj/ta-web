@@ -613,6 +613,15 @@ describe('«Encima del juego» en la checklist, misión a misión', () => {
       expect(inWindow('[role="status"].ovm__wait')!.textContent).toBe(c.stepLoading)
     })
 
+    it('si ya se sabe que cambió con la página abierta, al llegar a él no se vuelve a pedir', async () => {
+      await open()
+      await act(async () => void (rowOf(2).dataset.ckLoad = 'stale'))
+      asked = []
+      for (let i = 0; i < 4; i++) await press('ArrowRight')
+      expect(asked).toEqual([])
+      expect(inWindow('[role="alert"].ovm__wait')!.textContent).toBe(c.stepFailed + c.retry)
+    })
+
     it('sin nadie en la página que lo pida, no se queda esperando', async () => {
       document.removeEventListener(STEP_REQUEST, onAsk)
       await open()
