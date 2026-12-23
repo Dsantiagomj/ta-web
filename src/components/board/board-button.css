@@ -1,0 +1,179 @@
+/* El botón del tablero en un paso y en una guía (DESIGN.md, Notice board). Llega con BoardSlots.tsx,
+   solo con sesión. Las cabezas, el hueco y el punto los usa también el panel (board.css). */
+
+.tb-face {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border: 1.5px solid var(--color-line);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, var(--color-raised), var(--color-well) 70%);
+  color: var(--color-ink-2);
+  font: 700 var(--text-sm) / 1 var(--font-ui);
+}
+
+.tb-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.tb-face--md {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.tb-face--sm {
+  width: 2rem;
+  height: 2rem;
+}
+
+.tb-face--xs {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.tb-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-accent-2);
+}
+
+.tb-open {
+  /* Lo que hay detrás de las cabezas: separa una de otra. */
+  --tb-under: var(--color-surface);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem 0 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--tb-under);
+  color: var(--color-ink);
+  font: 700 var(--text-sm) / 1.15 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  animation: tb-in var(--duration-base) var(--ease-out);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.tb-open:hover {
+  --tb-under: var(--color-raised);
+}
+
+.tb-open:active {
+  transform: scale(0.97);
+}
+
+.tb-open[aria-busy] {
+  cursor: progress;
+}
+
+.tb-open[aria-expanded='true'] {
+  border-color: var(--color-accent);
+}
+
+.tb-open:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.tb-open > img {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+}
+
+.tb-stack {
+  display: inline-flex;
+  flex: none;
+}
+
+.tb-stack .tb-face {
+  width: 1.75rem;
+  height: 1.75rem;
+  box-shadow: 0 0 0 2px var(--tb-under);
+}
+
+.tb-stack .tb-face + .tb-face {
+  margin-left: -0.625rem;
+}
+
+/* En la guía es una píldora más de la fila de «Actualizada», como «Guardar». El dedo tiene 44px. */
+.qhead .tb-open {
+  --tb-under: var(--color-raised);
+  min-height: 2rem;
+  margin-block: -0.1875rem;
+  padding: 0 0.875rem 0 0.4375rem;
+  border-color: transparent;
+}
+
+.qhead .tb-open:hover {
+  --tb-under: var(--color-line);
+}
+
+.qhead .tb-open[aria-expanded='true'] {
+  border-color: var(--color-accent);
+}
+
+.qhead .tb-open::after {
+  position: absolute;
+  inset: -0.375rem 0;
+  content: '';
+}
+
+.qhead .tb-stack .tb-face {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Con el botón, la fila puede ocupar varias líneas: sus píldoras no se tocan. */
+.qhead__updrow:has(.tb-open) {
+  row-gap: 0.875rem;
+}
+
+@media (pointer: coarse) {
+  .qhead .tb-open {
+    min-height: 2.25rem;
+  }
+}
+
+/* En un paso va al final de la cabecera; con sitio, arriba a la derecha, en la línea del título: no
+   baja el texto ni una línea. */
+.ck-dh__board > .tb-open {
+  justify-self: start;
+}
+
+.ck-dh__main {
+  position: relative;
+}
+
+@container (min-width: 30rem) {
+  .ck-dh__board > .tb-open {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  .ck-dh__title:has(~ .ck-dh__board > .tb-open) {
+    min-height: 2.75rem;
+    padding-right: 14rem;
+  }
+}
+
+@keyframes tb-in {
+  from {
+    opacity: 0;
+  }
+}

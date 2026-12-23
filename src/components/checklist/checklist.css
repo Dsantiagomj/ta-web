@@ -890,6 +890,11 @@ html[data-js] .ck-step[data-open] .ck-step__scroll {
   margin: 0;
 }
 
+/* El hueco del tablero no ocupa caja: vacío, no deja ni el espacio entre filas. */
+.ck-dh__board {
+  display: contents;
+}
+
 .ck-dh__fn {
   margin: 0;
   color: var(--color-ink-2);

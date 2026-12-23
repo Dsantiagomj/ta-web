@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { GuideSteps } from '@/components/game/GuideBody'
 import { QuestHeader } from '@/components/game/QuestHeader'
@@ -14,6 +14,8 @@ import type { QuestHeaderData } from '@/lib/guides/page'
 // hueco; el botón de la cuenta lo llena con Premium. Sin cuenta, gratis o con el Premium
 // terminado no hay botón. La ventana lee los pasos de la propia guía completa.
 vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync: vi.fn() }))
+// «Guardar» comparte la fila: sin fingirlo, su `import()` podía llegar con la prueba ya terminada.
+vi.mock('@/components/offline/SaveGuide', () => ({ SaveGuidePortal: () => null }))
 vi.mock('@/components/game/quest-done-island', () => ({ startQuestDone: vi.fn() }))
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -56,7 +58,24 @@ describe('el hueco de «Encima del juego» en la cabecera', () => {
   })
 })
 
+describe('el hueco del tablero (C1) en la cabecera', () => {
+  it('va vacío, con el slug de la guía, y solo si se pide', () => {
+    const header = (board?: { slug: string }) =>
+      renderToStaticMarkup(
+        <QuestHeader title="Un hierro" data={data} save={{ id: 7 }} board={board} />,
+      )
+    expect(header({ slug: 'un-hierro' })).toMatch(
+      /<span[^>]*data-board-guide="un-hierro"[^>]*><\/span>/,
+    )
+    expect(header({ slug: 'un-hierro' })).not.toContain('Buscar gente')
+    expect(header()).not.toContain('data-board-guide')
+  })
+})
+
 describe('quién recibe el botón', () => {
+  // En frío, su primer `import()` podía tardar más que lo que espera la prueba.
+  beforeAll(() => import('@/components/game/overlay/OverlayPortal'))
+
   let root: Root
   beforeEach(() => {
     document.body.innerHTML = renderToStaticMarkup(

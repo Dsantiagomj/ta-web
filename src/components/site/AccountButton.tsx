@@ -145,6 +145,9 @@ export function AccountButton({ member }: { member: Member }) {
   // «Encima del juego» en la guía (PREM-5) y en la checklist (checklist-encima): solo con
   // Premium, y su trozo baja solo si la página tiene el hueco. Como `save`, se busca en cada ruta.
   const [gameOverlay, setGameOverlay] = useState<{ path: string; node: ReactNode } | null>(null)
+  // «Buscar gente» en los pasos y en las guías (C1): su trozo baja solo con el tablero encendido y
+  // si la página tiene el hueco. Como `save`, se busca en cada ruta.
+  const [board, setBoard] = useState<{ path: string; node: ReactNode } | null>(null)
   // Avisos de guías (PREM-13): Torre cambió una guía guardada después de la última visita.
   const [updated, setUpdated] = useState(false)
   // «Seguir donde ibas» (PREM-8): lo último del personaje activo, leído al abrir el menú.
@@ -259,6 +262,24 @@ export function AccountButton({ member }: { member: Member }) {
           <m.ChecklistOverlayPortal slot={slot} title={title} />
         )
       setGameOverlay({ path: pathname, node })
+    })
+    return () => {
+      alive = false
+    }
+  }, [pathname, member])
+
+  // Sincroniza con el DOM de la página: busca los huecos del tablero, en los pasos de una checklist o
+  // en la cabecera de una guía, y baja su trozo. Apagado, /api/me no trae `board` y no se baja nada.
+  useEffect(() => {
+    const { board } = member
+    if (!board || !document.querySelector('[data-board-checklist], [data-board-guide]')) {
+      return
+    }
+    let alive = true
+    void import('@/components/board/BoardSlots').then((m) => {
+      if (!alive) return
+      const node = <m.BoardSlots premium={isPremium(member)} unread={board.unread > 0} />
+      setBoard({ path: pathname, node })
     })
     return () => {
       alive = false
@@ -504,6 +525,7 @@ export function AccountButton({ member }: { member: Member }) {
       )}
       {save?.path === pathname && save.node}
       {gameOverlay?.path === pathname && gameOverlay.node}
+      {board?.path === pathname && board.node}
     </div>
   )
 }

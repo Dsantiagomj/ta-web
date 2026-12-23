@@ -69,6 +69,12 @@ describe('StepDetail: la línea de Torre en la ruta de la misión', () => {
   })
 })
 
+it('el paso deja vacío el hueco del tablero (C1), con su stepId, igual para todos', () => {
+  const html = renderToStaticMarkup(<StepDetail step={step(route(0))} last={1} />)
+  expect(html).toMatch(/<span[^>]*data-board-step="a"[^>]*><\/span>/)
+  expect(html).not.toContain('Buscar gente')
+})
+
 describe('StepDetail: lo que trae el Silvestre', () => {
   it('varias líneas en una misión, cada una delante de su objetivo', () => {
     const quest = route(0)
