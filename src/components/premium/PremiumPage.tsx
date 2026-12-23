@@ -7,85 +7,6 @@ import { PREMIUM_PROFILE_LIMIT } from '@/lib/members/client/character'
 import './premium-page.css'
 import { premiumStrings as s } from './premium-strings'
 
-type Row = { name: string; hint?: string; free: string; premium?: string }
-
-// Las dos primeras columnas son números o palabras; el resto, una marca en Premium.
-const rows = (devices: number): Row[] => [
-  {
-    name: 'Personajes',
-    hint: 'Cada uno con su propio progreso.',
-    free: '1',
-    premium: `Hasta ${PREMIUM_PROFILE_LIMIT}`,
-  },
-  {
-    name: 'Dispositivos a la vez',
-    hint: 'Computador, celular, tablet…',
-    free: String(devices),
-    premium: 'Todos',
-  },
-  { name: 'Anuncios', free: 'Sí', premium: 'Ninguno' },
-  {
-    name: 'Misiones hechas en toda la web',
-    hint: 'Marca una misión en su guía y sale hecha en las checklists, los logros y las guías de Dofus.',
-    free: '—',
-  },
-  {
-    name: 'Seguir donde ibas',
-    hint: 'Desde el menú de tu cuenta, vuelve a la guía o checklist que dejaste, en el paso exacto.',
-    free: '—',
-  },
-  {
-    name: 'Mi equipo',
-    hint: 'El progreso de todos tus personajes cruzado: qué misiones les faltan a unos y ya hizo otro.',
-    free: '—',
-  },
-  {
-    name: 'Planificador de Dofus',
-    hint: 'Elige un Dofus y ve solo lo que le falta a tu personaje, en orden y agrupado por zona.',
-    free: '—',
-  },
-  {
-    name: 'Lista de compras',
-    hint: 'Suma lo que necesitas para las misiones que te faltan y lo vas tachando mientras lo consigues.',
-    free: '—',
-  },
-  {
-    name: 'Notas en los pasos',
-    hint: 'Tus propias notas en cualquier paso de una guía, solo para ti.',
-    free: '—',
-  },
-  {
-    name: 'Avisos de guías',
-    hint: 'Te avisamos cuando Torre publica o actualiza una guía que sigues.',
-    free: '—',
-  },
-  {
-    name: 'Guías sin conexión',
-    hint: 'Las guías que guardes se leen sin internet, en el celular o en una segunda pantalla.',
-    free: '—',
-  },
-  {
-    name: 'Guía encima del juego',
-    hint: 'Los pasos, lo que necesitas y las coordenadas en una ventana que flota sobre Dofus.',
-    free: '—',
-  },
-  {
-    name: 'Archimonstruos',
-    hint: 'Qué archimonstruos tiene cada personaje en sus piedras de alma, ordenados por zona.',
-    free: '—',
-  },
-  {
-    name: 'Checklists en grupo',
-    hint: 'Una checklist compartida con tu grupo, con el progreso de cada uno.',
-    free: '—',
-  },
-  {
-    name: 'Temas Premium',
-    hint: 'Bonta, Brâkmar y Ocre para la web, además de Amakna y Arcano.',
-    free: '—',
-  },
-]
-
 function Tick({ label }: { label?: string }) {
   return (
     <svg
@@ -150,7 +71,7 @@ export function PremiumPage({
                 {s.compare.premium}
               </span>
             </div>
-            {rows(freeDevices).map((row) => (
+            {s.compare.rows(freeDevices, PREMIUM_PROFILE_LIMIT).map((row) => (
               <div className="pr__row" role="row" key={row.name}>
                 <span role="rowheader">
                   <strong>{row.name}</strong>
@@ -183,7 +104,7 @@ export function PremiumPage({
 
         <section className="pr__note pr__sec" role="note" aria-labelledby="dev-t">
           <strong id="dev-t">{s.devices.title(freeDevices)}</strong>
-          <p>{s.devices.text}</p>
+          <p>{s.devices.text(freeDevices)}</p>
         </section>
 
         <section className="pr__sec" aria-labelledby="free-t">
