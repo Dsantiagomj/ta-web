@@ -71,6 +71,8 @@ const island: ChecklistIslandData = {
   prereqs: { 11: [10] },
   parents: { 20: [[1, [21]]] },
   checklists: { 7: 'Dofus Nebuloso', nebuloso: 'Dofus Nebuloso' },
+  names: {},
+  items: [],
   legacyIds: { nebuloso: 7 },
 }
 

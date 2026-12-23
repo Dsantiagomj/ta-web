@@ -183,14 +183,14 @@ describe('StepDetail: lo que trae el Silvestre', () => {
 describe('lo que cierra un paso en la lista', () => {
   /** El texto de la línea de lo que cierra, sin etiquetas, o null si no la hay. */
   const relLine = (view: StepView) => {
-    const html = renderToStaticMarkup(<StepList steps={[view]} />)
+    const html = renderToStaticMarkup(<StepList slug="dofus-nebuloso" steps={[view]} />)
     const line = html.match(/<span class="ck-row__rel">(.*?)<\/span><\/span><\/a>/)
     return line ? line[1].replace(/<[^>]+>/g, '') : null
   }
 
   it('va en una línea de texto bajo el nombre, sin píldoras', () => {
     const view = { ...step(route(0)), closes: [72, 73, 85, 86] }
-    const html = renderToStaticMarkup(<StepList steps={[view]} />)
+    const html = renderToStaticMarkup(<StepList slug="dofus-nebuloso" steps={[view]} />)
     expect(relLine(view)).toBe('Cierra 72, 73, 85 y 86')
     expect(html).not.toContain('ck-tag')
     expect(html).toContain('<span class="ck-row__done">')
@@ -203,7 +203,7 @@ describe('lo que cierra un paso en la lista', () => {
   it('dónde se cierra va primero y en su color, en la misma línea', () => {
     const view = { ...step(route(0)), closedBy: 94, closes: [82] }
     expect(relLine(view)).toBe('Se cierra en el 94 · cierra el 82')
-    expect(renderToStaticMarkup(<StepList steps={[view]} />)).toContain(
+    expect(renderToStaticMarkup(<StepList slug="dofus-nebuloso" steps={[view]} />)).toContain(
       '<span class="ck-row__stop">Se cierra en el 94</span>',
     )
   })
@@ -238,7 +238,7 @@ describe('la zona del paso', () => {
   const withZone = { ...step(route(0)), zone: 'Anutropía' }
 
   it('va bajo el nombre en la lista y en el banner del paso', () => {
-    expect(renderToStaticMarkup(<StepList steps={[withZone]} />)).toContain(
+    expect(renderToStaticMarkup(<StepList slug="dofus-nebuloso" steps={[withZone]} />)).toContain(
       '<span class="ck-row__z">Anutropía</span>',
     )
     expect(renderToStaticMarkup(<StepDetail step={withZone} last={1} />)).toContain(
@@ -247,7 +247,7 @@ describe('la zona del paso', () => {
   })
 
   it('sin zona no se pinta nada', () => {
-    const list = renderToStaticMarkup(<StepList steps={[step(route(0))]} />)
+    const list = renderToStaticMarkup(<StepList slug="dofus-nebuloso" steps={[step(route(0))]} />)
     expect(list).not.toContain('ck-row__z')
   })
 })
@@ -261,7 +261,7 @@ describe('los tramos de la lista', () => {
   })
 
   it('sin tramos, la lista es la de siempre: una sola, «Pasos», sin títulos', () => {
-    const html = renderToStaticMarkup(<StepList steps={[at(1), at(2)]} />)
+    const html = renderToStaticMarkup(<StepList slug="dofus-nebuloso" steps={[at(1), at(2)]} />)
     expect(html).toContain('<ol class="ck-rows" role="list" aria-label="Pasos">')
     expect(html).not.toContain('ck-tramo')
     expect(html.match(/<ol /g)).toHaveLength(1)
@@ -270,6 +270,7 @@ describe('los tramos de la lista', () => {
   it('cada tramo con su título, su entrada y su lista; los pasos de antes, sin título', () => {
     const html = renderToStaticMarkup(
       <StepList
+        slug="dofus-nebuloso"
         steps={[
           at(1),
           at(2, { section: { title: 'Nivel 1 a 20 · Incarnam' } }),
@@ -343,7 +344,9 @@ describe('el progreso en el paso', () => {
   })
 
   it('cada paso de la lista lleva su casilla', () => {
-    const html = renderToStaticMarkup(<StepList steps={[step(plain('mandatory'))]} />)
+    const html = renderToStaticMarkup(
+      <StepList slug="dofus-nebuloso" steps={[step(plain('mandatory'))]} />,
+    )
     expect(html).toContain('data-step-check="1"')
     expect(html).toContain('aria-label="Paso 1 hecho"')
   })
@@ -352,7 +355,7 @@ describe('el progreso en el paso', () => {
 describe('el progreso antes de que llegue su código', () => {
   it('las casillas y botones del progreso salen desactivados: la isla los activa al cargarlo', () => {
     const quest: QuestRowView = { dofusId: 7, name: 'Otra', kind: 'mandatory' }
-    const list = renderToStaticMarkup(<StepList steps={[step(quest)]} />)
+    const list = renderToStaticMarkup(<StepList slug="dofus-nebuloso" steps={[step(quest)]} />)
     expect(list).toMatch(
       /<input type="checkbox" class="checkbox ck-js"[^>]*data-step-check="1"[^>]*disabled=""/,
     )

@@ -7,7 +7,15 @@ import type { ChecklistIslandData } from '@/lib/checklists/page'
 // La isla llega con import() después de pintar: quien escribe en el buscador antes de que
 // llegue no puede quedarse con la lista entera y el texto escrito encima.
 
-const data = { slug: 'checklist-nebuloso', version: '1' } as ChecklistIslandData
+const data = {
+  slug: 'checklist-nebuloso',
+  version: '1',
+  steps: [
+    ['a', null, []],
+    ['b', null, []],
+    ['c', null, []],
+  ],
+} as unknown as ChecklistIslandData
 
 const page = (query: string) => {
   document.body.innerHTML = `

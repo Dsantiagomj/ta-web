@@ -114,6 +114,8 @@ export function posterPct(progress: Progress, model: PosterProgressModel): numbe
     prereqs: model.prereqs,
     parents: {},
     checklists: {},
+    names: {},
+    items: [],
     legacyIds: {},
   }
   return progressPct(progress, checklistModel(island))

@@ -213,7 +213,13 @@ export async function SlugContent({
   if (checklist.checklist.kind === 'souls') {
     return <SoulsView data={await titled(slug, checklist)} preview={checklist.preview} />
   }
-  return <ChecklistView data={await titled(slug, checklist)} preview={checklist.preview} />
+  return (
+    <ChecklistView
+      data={await titled(slug, checklist)}
+      details={await source.checklistDetails(slug)}
+      preview={checklist.preview}
+    />
+  )
 }
 
 /**

@@ -21,6 +21,7 @@ import {
 } from '@/components/game/overlay/strings'
 import { AccountButton } from '@/components/site/AccountButton'
 import type { ChecklistView, QuestRowView, StepView } from '@/lib/checklists/page'
+import { STEP_REQUEST } from '@/lib/checklists/step-url'
 import type { GuideStep, RichTextState } from '@/lib/guides/page'
 
 // «Encima del juego» en las checklists, misión a misión (checklist-encima S1-S5): una misión a la
@@ -82,9 +83,15 @@ const steps: StepView[] = [
 ]
 
 /** La página de la checklist como la pinta el servidor: la lista de pasos y cada paso. */
-const pageHtml = () =>
-  renderToStaticMarkup(<StepList steps={steps} />) +
-  steps.map((one) => renderToStaticMarkup(<StepDetail step={one} last={steps.length} />)).join('')
+const pageHtml = (loaded = steps.map((one) => one.n)) =>
+  renderToStaticMarkup(<StepList steps={steps} slug="dofus-nebuloso" />) +
+  steps
+    .filter((one) => loaded.includes(one.n))
+    .map(stepHtml)
+    .join('')
+
+const stepHtml = (one: StepView) =>
+  renderToStaticMarkup(<StepDetail step={one} last={steps.length} />)
 
 const paragraph = (value: string) =>
   ({
@@ -241,11 +248,26 @@ describe('lo que la ventana lee de la checklist', () => {
     lock.hidden = false
     lock.textContent = 'Hecha en el paso 9'
     rows[3]!.querySelector<HTMLButtonElement>('[data-q-hit]')!.removeAttribute('data-ck-wait')
-    document.querySelector('[data-complete="2"]')!.setAttribute('aria-pressed', 'true')
+    document.querySelector('.ck-row[data-n="2"]')!.setAttribute('data-done', '')
     const read = readChecklist(document)
     expect(read[0]!.quests[0]!.state).toBe('done')
     expect(read[0]!.quests[3]).toMatchObject({ lock: 'Hecha en el paso 9', locked: true })
     expect(read[1]!.done).toBe(true)
+  })
+})
+
+describe('los pasos que la página todavía no lleva', () => {
+  it('están en la lista, sin misiones y por cargar; su fila dice si vienen o fallaron', () => {
+    document.body.innerHTML = pageHtml([1])
+    const row = document.querySelector<HTMLElement>('.ck-row[data-n="2"]')!
+    row.dataset.done = ''
+    expect(readChecklist(document).map((one) => [one.n, one.label, one.load, one.done])).toEqual([
+      [1, 'El rey y yo', 'ready', false],
+      [2, 'Segundo paso', 'loading', true],
+      [3, 'Sin misiones', 'loading', false],
+    ])
+    row.dataset.ckLoad = 'error'
+    expect(readChecklist(document)[1]!.load).toBe('error')
   })
 })
 
@@ -476,6 +498,109 @@ describe('«Encima del juego» en la checklist, misión a misión', () => {
     await act(async () => main().click())
     expect(inWindow('.ov__toast')!.textContent).toBe(c.notMarked)
     expect(title()).toBe('Sangre fría')
+  })
+
+  describe('con los demás pasos sin cargar', () => {
+    let asked: number[]
+    const onAsk = (event: Event) => {
+      const n = (event as CustomEvent<number>).detail
+      asked.push(n)
+      document.querySelector<HTMLElement>(`.ck-row[data-n="${n}"]`)!.dataset.ckLoad = 'loading'
+    }
+    const rowOf = (n: number) => document.querySelector<HTMLElement>(`.ck-row[data-n="${n}"]`)!
+    /** El paso llega a la página, como lo coloca step-loader.ts. */
+    const arrive = (n: number, prepare?: (article: HTMLElement) => void) =>
+      act(async () => {
+        const box = document.createElement('div')
+        box.innerHTML = stepHtml(steps[n - 1]!)
+        for (const node of box.querySelectorAll<HTMLButtonElement>('[data-ck-wait]')) {
+          node.disabled = false
+          node.removeAttribute('data-ck-wait')
+        }
+        const article = box.firstElementChild as HTMLElement
+        prepare?.(article)
+        document.body.append(article)
+        delete rowOf(n).dataset.ckLoad
+      })
+    const press = (key: string) =>
+      act(async () => {
+        pip.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+      })
+
+    beforeEach(() => {
+      asked = []
+      stopIsland()
+      document.body.innerHTML = pageHtml([1])
+      document.body.append(host)
+      stopIsland = fakeIsland()
+      document.addEventListener(STEP_REQUEST, onAsk)
+    })
+    afterEach(() => document.removeEventListener(STEP_REQUEST, onAsk))
+
+    it('pide ya el siguiente al que se ve, para pasar sin esperar', async () => {
+      await open()
+      expect(title()).toBe('Sangre fría')
+      expect(asked).toEqual([2])
+    })
+
+    it('al pasar a uno que no está, lo dice, y al llegar abre su primera misión pendiente', async () => {
+      await open()
+      for (let i = 0; i < 4; i++) await press('ArrowRight')
+      expect(inWindow('.ov__where')!.textContent).toBe(c.where(2, 3))
+      expect(inWindow('.ovm__step summary')!.textContent).toContain('Segundo paso')
+      expect(inWindow('[role="status"].ovm__wait')!.textContent).toBe(c.stepLoading)
+      expect(main().disabled).toBe(true)
+      expect(inWindow('.ovm__none')).toBeNull()
+      await arrive(2)
+      await vi.waitFor(() => expect(title()).toBe('La forja'))
+      expect(inWindow('.ovm__step')!.textContent).toContain('Habla con el rey del paso 2.')
+      expect(main().disabled).toBe(false)
+      expect(here()).toEqual({ rows: ['2'], quests: ['21'] })
+      expect(asked).toEqual([2, 3])
+    })
+
+    it('hacia atrás, abre la última misión del paso que llega', async () => {
+      document.querySelector('.ck-row[data-n="2"]')!.setAttribute('aria-current', 'true')
+      document.querySelector('.ck-step[data-step="1"]')!.remove()
+      await open()
+      await arrive(2)
+      await vi.waitFor(() => expect(title()).toBe('La forja'))
+      await press('ArrowLeft')
+      expect(asked).toContain(1)
+      await arrive(1)
+      await vi.waitFor(() => expect(title()).toBe('El último hierro'))
+    })
+
+    it('si no llega, lo dice con «Reintentar»', async () => {
+      await open()
+      for (let i = 0; i < 4; i++) await press('ArrowRight')
+      await act(async () => void (rowOf(2).dataset.ckLoad = 'error'))
+      await vi.waitFor(() =>
+        expect(inWindow('[role="alert"].ovm__wait')!.textContent).toContain(c.stepFailed),
+      )
+      asked = []
+      await act(async () => inWindow('.ovm__retry')!.click())
+      expect(asked).toEqual([2])
+      await vi.waitFor(() => expect(inWindow('[role="alert"].ovm__wait')).toBeNull())
+    })
+
+    it('si falló al pedirlo por adelantado, al llegar a él se vuelve a pedir', async () => {
+      await open()
+      await act(async () => void (rowOf(2).dataset.ckLoad = 'error'))
+      asked = []
+      for (let i = 0; i < 4; i++) await press('ArrowRight')
+      expect(asked).toEqual([2])
+      expect(inWindow('[role="status"].ovm__wait')!.textContent).toBe(c.stepLoading)
+    })
+
+    it('sin nadie en la página que lo pida, no se queda esperando', async () => {
+      document.removeEventListener(STEP_REQUEST, onAsk)
+      await open()
+      for (let i = 0; i < 4; i++) await press('ArrowRight')
+      await vi.waitFor(() =>
+        expect(inWindow('[role="alert"].ovm__wait')!.textContent).toContain(c.stepFailed),
+      )
+    })
   })
 
   it('al cerrarla se quitan las marcas de la página', async () => {

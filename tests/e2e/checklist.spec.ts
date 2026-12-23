@@ -25,7 +25,7 @@ async function axe(page: Page) {
   return results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target) }))
 }
 
-const step = (page: Page, n: number) => page.locator(`#paso-${n}`)
+const step = (page: Page, n: number) => page.locator(`article#paso-${n}`)
 
 // El paso abierto entra con un fundido: axe mide el contraste cuando ya ha terminado.
 const settled = (page: Page) =>
@@ -166,7 +166,7 @@ test.describe('página de una checklist', () => {
         'Logro "El pozo del loco", misión 5: Las arenas del tiempo. ' +
         '<mark class="hl hl--stop">Avanza hasta tener que pasar la mazmorra de Vórtex.</mark> ' +
         '<mark class="hl hl--resolve">Pasa la mazmorra y termina las etapas 22 y 23.</mark>'
-      document.querySelector('#paso-1 .ck-dh__main')!.append(p)
+      document.querySelector('article#paso-1 .ck-dh__main')!.append(p)
       let out = -Infinity
       for (let width = 180; width <= 420; width++) {
         p.style.width = `${width}px`
@@ -213,7 +213,7 @@ test.describe('página de una checklist', () => {
               h2.insertAdjacentHTML('beforebegin', '<span class="well" aria-hidden="true"></span>')
             }
           }, title)
-        const defects = await lintLayout(page, '#paso-1 .ck-dh__title')
+        const defects = await lintLayout(page, 'article#paso-1 .ck-dh__title')
         expect(defects, `${width}px, «${title}»:\n${formatDefects(defects)}`).toEqual([])
       }
       await page.goto('about:blank')
@@ -247,7 +247,7 @@ test.describe('página de una checklist', () => {
     }
   })
 
-  test('el paso que para: su rojo, los objetivos de la misión con la línea y las coordenadas que llegan después', async ({
+  test('el paso que para: su rojo, los objetivos de la misión con la línea y sus coordenadas', async ({
     page,
   }) => {
     await page.goto(url)
@@ -266,7 +266,7 @@ test.describe('página de una checklist', () => {
     await expect(route.nth(stopObjective)).toHaveText(neb.steps.stop)
     await expect(route.nth(stopObjective + 1)).toContainText('Muestra de sangre')
 
-    // Los detalles: quién la da y las coordenadas, como chips que copian /travel.
+    // Quién la da y las coordenadas, como chips que copian /travel.
     const quest = second.locator('.ck-q').first()
     await expect(quest.locator('[data-ck-npc]')).toHaveText(neb.stopQuest.npc)
     await expect(
@@ -480,13 +480,16 @@ test.describe('página de una checklist', () => {
     }
   })
 
-  test('sin JavaScript se ven todos los pasos y las tres partes, y no sale el buscador', async ({
+  test('sin JavaScript se ven el primer paso y las tres partes, cada paso enlaza su página, y no sale el buscador', async ({
     browser,
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const page = await context.newPage()
     await page.goto(url)
-    for (const n of [1, 2, 3]) await expect(step(page, n)).toBeVisible()
+    await expect(step(page, 1)).toBeVisible()
+    await expect(page.locator('.ck-hold')).toBeHidden()
+    const rows = page.getByRole('list', { name: 'Pasos' })
+    await expect(rows.getByRole('link', { name: /^2/ })).toHaveAttribute('href', `${url}/paso/2`)
     await expect(page.locator('#ck-p-pre')).toBeVisible()
     await expect(page.locator('#ck-p-obj')).toBeVisible()
     // Ni el del Diario ni el de Objetos
@@ -508,22 +511,6 @@ test.describe('página de una checklist', () => {
       expect(await axe(page)).toEqual([])
     })
   }
-})
-
-test.describe('API de detalles de una checklist', () => {
-  test('JSON público que el navegador guarda cinco minutos', async ({ request }) => {
-    const response = await request.get(`/api/checklists/${neb.slug}/details`)
-    expect(response.status()).toBe(200)
-    expect(response.headers()['cache-control']).toMatch(/^public, max-age=300\b/)
-    const body = await response.json()
-    expect(body.q[neb.stopQuest.dofusId][0]).toBe(neb.stopQuest.npc)
-    expect(body.q[neb.stopQuest.dofusId][3]).toHaveLength(neb.stopQuest.objectives.length)
-  })
-
-  test('404 para una checklist que no existe', async ({ request }) => {
-    const response = await request.get('/api/checklists/no-existe/details')
-    expect(response.status()).toBe(404)
-  })
 })
 
 test('una checklist En preparación lleva a la de Squarespace', async ({ request }) => {

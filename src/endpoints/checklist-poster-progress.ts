@@ -12,7 +12,6 @@ import { withCardData, type PosterProgressModel } from '../lib/checklists/poster
 import { POSTER_PROGRESS_PATH } from '../lib/checklists/poster-progress-url'
 import { readChecklists } from '../lib/checklists/queries'
 import { dataTag } from '../lib/site/doc-tag'
-import { CHECKLIST_DETAILS_CACHE_CONTROL } from './checklist-details'
 
 // GET /api/checklists/poster-progress: lo que pide el motor del porcentaje de cada cartel del
 // índice /checklists, de cada checklist Publicada (src/lib/checklists/poster-models.ts), con el
@@ -22,9 +21,11 @@ import { CHECKLIST_DETAILS_CACHE_CONTROL } from './checklist-details'
 // ruta. Se lee como un visitante, en caché con la etiqueta de las checklists, y el navegador lo
 // guarda cinco minutos.
 
+const CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600'
+
 /** La respuesta, en JSON tal cual: la comprime Next (ver searchIndexResponse). */
 export function posterProgressResponse(models: PosterProgressModel[]): Response {
-  return Response.json(models, { headers: { 'Cache-Control': CHECKLIST_DETAILS_CACHE_CONTROL } })
+  return Response.json(models, { headers: { 'Cache-Control': CACHE_CONTROL } })
 }
 
 /**

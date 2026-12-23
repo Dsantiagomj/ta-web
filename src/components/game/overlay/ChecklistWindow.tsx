@@ -4,13 +4,14 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 
 import type { OverlayKind } from './open-window'
 import {
-  firstPending,
   loadQuestGuide,
   nextInStep,
   nextStep,
   readChecklist,
   readPct,
   readStepHtml,
+  requestStep,
+  settle,
   startAt,
   type ChecklistQuest,
   type ChecklistStep,
@@ -38,11 +39,17 @@ const pageHit = (n: number, id: string) =>
     `.ck-q[data-q-step="${n}"][data-q="${id}"] [data-q-hit]`,
   )
 
-/** El paso abierto en la página, para abrir la ventana en él. */
+/** El paso elegido en la página, para abrir la ventana en él. */
 function openStep() {
-  const open = document.querySelector<HTMLElement>('.ck-step[data-open]')
-  return open ? Number(open.dataset.step) : null
+  const row = document.querySelector<HTMLElement>('.ck-row[aria-current="true"]')
+  return row ? Number(row.dataset.n) : null
 }
+
+/** El índice de la misión; en un paso que no llegó, el primero. */
+const questIndex = (at: OverlayPosition) => (typeof at.quest === 'number' ? at.quest : 0)
+
+const questAt = (step: ChecklistStep | undefined, at: OverlayPosition) =>
+  step?.quests[questIndex(at)]
 
 /**
  * La checklist y la posición de la ventana, y lo que hace con la página: la vuelve a leer cada
@@ -60,11 +67,17 @@ function useChecklist(say: (text: string) => void) {
     setAt(next)
   }
 
-  // Lo que la isla pinta (misiones hechas, candados, el PNJ, el porcentaje) llega a la ventana.
+  // Lo que la isla pinta (misiones hechas, candados, el porcentaje) y los pasos que llegan van a
+  // la ventana.
   useEffect(() => {
     const reread = () => {
-      setSteps(readChecklist(document))
+      const read = readChecklist(document)
+      setSteps(read)
       setPct(readPct(document))
+      const settled = settle(read, atRef.current)
+      if (settled === atRef.current) return
+      atRef.current = settled
+      setAt(settled)
     }
     const watch = new MutationObserver(reread)
     watch.observe(document.body, {
@@ -72,15 +85,31 @@ function useChecklist(say: (text: string) => void) {
       childList: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ['data-state', 'aria-pressed', 'disabled', 'hidden', 'aria-valuenow'],
+      attributeFilter: [
+        'data-state',
+        'data-done',
+        'data-ck-load',
+        'aria-pressed',
+        'disabled',
+        'hidden',
+        'aria-valuenow',
+      ],
     })
     return () => watch.disconnect()
   }, [])
 
+  // Pide a la isla de la página el paso que se ve y, cuando ya está, el siguiente.
+  const here = steps[at.step]
+  const wanted = here?.load === 'ready' ? steps[at.step + 1]?.n : here?.n
+  // También al llegar a él: si falló cuando se pidió por adelantado, se vuelve a pedir.
+  useEffect(() => {
+    if (wanted) requestStep(document, wanted)
+  }, [wanted, at.step])
+
   // Dónde está la ventana, marcado en la página: el paso en la lista y la misión en su paso.
   useEffect(() => {
     const step = steps[at.step]
-    const quest = step?.quests[at.quest]
+    const quest = questAt(step, at)
     const rows = document.querySelectorAll<HTMLElement>('.ck-row[data-n], .ck-q[data-q]')
     for (const row of rows) {
       const here = row.matches('.ck-row')
@@ -96,17 +125,17 @@ function useChecklist(say: (text: string) => void) {
 
   function go(next: OverlayPosition) {
     if (!steps[next.step]) return
-    place(next)
+    place(settle(steps, next))
   }
 
   /** A la misión de al lado; de la última de un paso, a la primera del siguiente. */
   function move(delta: 1 | -1) {
     const count = Math.max(1, steps[at.step]?.quests.length ?? 1)
-    const quest = at.quest + delta
+    const quest = questIndex(at) + delta
     if (quest >= 0 && quest < count) return go({ step: at.step, quest })
     const step = at.step + delta
     if (!steps[step]) return
-    go({ step, quest: delta < 0 ? Math.max(0, steps[step].quests.length - 1) : 0 })
+    go({ step, quest: delta < 0 ? 'last' : 0 })
   }
 
   /** Completa el paso en la página, si el motor no lo hizo ya, y sigue al próximo pendiente. */
@@ -123,7 +152,7 @@ function useChecklist(say: (text: string) => void) {
     const next = nextStep(read, from.step)
     if (next < 0) return say(c.allDone)
     say(c.stepDone(n, read[next]!.n))
-    place({ step: next, quest: firstPending(read[next]!) })
+    place(settle(read, { step: next, quest: 'pending' }))
   }
 
   /** A la siguiente pendiente del paso o, si ya no queda ninguna por marcar, al próximo paso. */
@@ -131,7 +160,7 @@ function useChecklist(say: (text: string) => void) {
     const read = readChecklist(document)
     const step = read[from.step]
     if (!step) return
-    const quest = nextInStep(step, from.quest)
+    const quest = nextInStep(step, questIndex(from))
     if (quest < 0) return finishStep(from)
     setSteps(read)
     place({ step: from.step, quest })
@@ -140,8 +169,8 @@ function useChecklist(say: (text: string) => void) {
   /** El botón grande: marca o desmarca, sigue sin marcar, o completa el paso sin misiones. */
   function act() {
     const step = steps[at.step]
-    if (!step) return
-    const quest = step.quests[at.quest]
+    if (step?.load !== 'ready') return
+    const quest = questAt(step, at)
     if (!quest) return finishStep(at)
     if (quest.mark !== 'quest') return advance(at)
     const hit = pageHit(step.n, quest.id)
@@ -150,7 +179,7 @@ function useChecklist(say: (text: string) => void) {
     hit.click()
     const read = readChecklist(document)
     setSteps(read)
-    const now = read[at.step]?.quests[at.quest]
+    const now = questAt(read[at.step], at)
     // La página no la marcó: un personaje de solo lectura, o lo guardado no se pudo cambiar.
     if (!now || (now.state === 'done') === was) return say(c.notMarked)
     if (was) return
@@ -161,6 +190,29 @@ function useChecklist(say: (text: string) => void) {
   }
 
   return { steps, at, pct, go, move, act }
+}
+
+/** El paso que se ve todavía no está en la página: viene de camino, o no llegó. */
+function StepWait({ step }: { step: ChecklistStep }) {
+  if (step.load === 'loading') {
+    return (
+      <p className="ovm__wait" role="status">
+        {c.stepLoading}
+      </p>
+    )
+  }
+  return (
+    <div className="ovm__wait" role="alert">
+      <p>{c.stepFailed}</p>
+      <button
+        type="button"
+        className="ov__prev ovm__retry"
+        onClick={() => requestStep(document, step.n)}
+      >
+        {c.retry}
+      </button>
+    </div>
+  )
 }
 
 /** La guía de cada misión, pedida una vez mientras la ventana está abierta. */
@@ -189,22 +241,25 @@ function MainButton({
   onAct: () => void
 }) {
   const done = quest?.mark === 'quest' && quest.state === 'done'
-  const label = !quest
-    ? c.completeStep(step.n)
-    : quest.mark === 'stop'
-      ? c.reached
-      : quest.mark === 'take'
-        ? c.nextQuest
-        : done
-          ? c.undo
-          : c.markDone
+  const label =
+    step.load !== 'ready'
+      ? c.markDone
+      : !quest
+        ? c.completeStep(step.n)
+        : quest.mark === 'stop'
+          ? c.reached
+          : quest.mark === 'take'
+            ? c.nextQuest
+            : done
+              ? c.undo
+              : c.markDone
   return (
     <button
       type="button"
       className="ov__next ovm__main"
       data-done={done ? '' : undefined}
       aria-pressed={quest?.mark === 'quest' ? done : undefined}
-      disabled={quest ? quest.locked : step.done}
+      disabled={step.load !== 'ready' || (quest ? quest.locked : step.done)}
       onClick={onAct}
     >
       {label}
@@ -326,7 +381,13 @@ export function ChecklistWindow({
   const [back, setBack] = useState(false)
   if (at !== shown) {
     setShown(at)
-    setBack(at.step < shown.step || (at.step === shown.step && at.quest < shown.quest))
+    // Al llegar el paso, su misión se fija: la dirección es la que traía.
+    const arrived = at.step === shown.step && typeof shown.quest !== 'number'
+    if (!arrived) {
+      setBack(
+        at.step < shown.step || (at.step === shown.step && questIndex(at) < questIndex(shown)),
+      )
+    }
   }
   const bodyRef = useRef<HTMLDivElement>(null)
 
@@ -338,11 +399,16 @@ export function ChecklistWindow({
   const step = steps[at.step]
   // El texto del paso solo cambia con el paso: se lee al cambiar de paso, no con cada cambio.
   const stepN = step?.n
-  const stepHtml = useMemo(() => (stepN ? readStepHtml(document, stepN) : ''), [stepN])
+  const ready = step?.load === 'ready'
+  const stepHtml = useMemo(
+    () => (stepN && ready ? readStepHtml(document, stepN) : ''),
+    [stepN, ready],
+  )
   if (!step) return null
-  const quest = step.quests[at.quest]
-  const first = at.step === 0 && at.quest === 0
-  const end = at.step === steps.length - 1 && at.quest >= step.quests.length - 1
+  const index = questIndex(at)
+  const quest = step.quests[index]
+  const first = at.step === 0 && index === 0
+  const end = at.step === steps.length - 1 && index >= step.quests.length - 1
 
   return (
     <div className="ov ovm-doc" data-size={tools.size} onClick={tools.onClick}>
@@ -375,18 +441,20 @@ export function ChecklistWindow({
           </summary>
           <div className="ovm__text" dangerouslySetInnerHTML={{ __html: stepHtml }} />
         </details>
-        {step.quests.length > 0 ? (
+        {!ready ? (
+          <StepWait step={step} />
+        ) : step.quests.length > 0 ? (
           <>
             <ol className="ovm__dots" role="list" aria-label={c.dots}>
-              {step.quests.map((one, index) => (
+              {step.quests.map((one, i) => (
                 <li key={one.id}>
                   <button
                     type="button"
                     className="ovm__dot"
                     data-done={one.state === 'done' ? '' : undefined}
-                    aria-current={index === at.quest ? 'step' : undefined}
+                    aria-current={i === index ? 'step' : undefined}
                     aria-label={c.dot(one.name, one.state === 'done')}
-                    onClick={() => checklist.go({ step: at.step, quest: index })}
+                    onClick={() => checklist.go({ step: at.step, quest: i })}
                   />
                 </li>
               ))}
@@ -395,7 +463,7 @@ export function ChecklistWindow({
               <QuestCard
                 key={`${step.n}:${quest.id}`}
                 quest={quest}
-                index={at.quest}
+                index={index}
                 total={step.quests.length}
                 back={back}
                 onBig={tools.showBig}

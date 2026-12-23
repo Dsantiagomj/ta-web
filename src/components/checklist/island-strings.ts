@@ -7,7 +7,6 @@ export const checklistIslandStrings = {
   searchEmpty: (query: string) => `Ningún paso tiene «${query}».`,
   searchFound: (count: number) => plural(count, 'paso', 'pasos'),
   step: (n: number) => `Paso ${n}`,
-  loadFailed: 'No se pudieron cargar las coordenadas. Recarga la página para intentarlo otra vez.',
-  /** Como el chip de coordenadas de las guías (src/components/game/strings.ts). */
-  copyCoordinates: (coordinates: string, command: string) => `${coordinates}, copiar ${command}`,
+  stepLoading: (n: number) => `Cargando el paso ${n}…`,
+  stepFailed: (n: number) => `No se pudo cargar el paso ${n}. Revisa tu conexión y reinténtalo.`,
 }

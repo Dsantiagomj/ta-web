@@ -4,6 +4,8 @@
 // botones de la página, y así valen los candados, «Deshacer», los personajes de solo lectura y
 // la sincronización de la cuenta, igual que en la página.
 
+import { STEP_REQUEST } from '@/lib/checklists/step-url'
+
 import { absolutize, readGuide, type OverlayStep } from './read-guide'
 
 /** Lo que pintó la isla en la fila (`data-state`): hecha, esperando a sus hijas, a medias o no. */
@@ -43,15 +45,23 @@ export interface ChecklistStep {
   n: number
   label: string
   zone: string
-  /** Marcado en la página (su «Completar paso» pulsado). */
+  /** Marcado en la página. */
   done: boolean
+  /**
+   * La página solo lleva los pasos que ya se abrieron (step-loader.ts): el resto está en la lista,
+   * con sus misiones por llegar.
+   */
+  load: 'ready' | 'loading' | 'error'
   quests: ChecklistQuest[]
 }
 
-/** Dónde está la ventana: el índice del paso y el de la misión dentro de él. */
+/**
+ * Dónde está la ventana: el índice del paso y el de la misión dentro de él. En un paso que
+ * todavía no llegó puede ser su primera pendiente o la última: `settle` la fija cuando llega.
+ */
 export interface OverlayPosition {
   step: number
-  quest: number
+  quest: number | 'pending' | 'last'
 }
 
 const text = (node: Element | null | undefined) => node?.textContent?.trim() ?? ''
@@ -80,23 +90,37 @@ function readQuest(row: HTMLElement): ChecklistQuest {
   }
 }
 
-/** El nombre del paso, sin el «Paso 3» que su título lleva para los lectores de pantalla. */
-function stepLabel(article: Element) {
-  const title = article.querySelector('.ck-dh__t')?.cloneNode(true) as Element | undefined
-  for (const hidden of title?.querySelectorAll('.sr-only') ?? []) hidden.remove()
-  return text(title)
+/** Los pasos salen de la lista, que los lleva todos; las misiones, de cada paso que ya llegó. */
+export function readChecklist(root: ParentNode): ChecklistStep[] {
+  const articles = new Map(
+    [...root.querySelectorAll<HTMLElement>('.ck-step[data-step]')].map((article) => [
+      article.dataset.step,
+      article,
+    ]),
+  )
+  return [...root.querySelectorAll<HTMLElement>('.ck-row[data-n]')].map((row) => {
+    const article = articles.get(row.dataset.n)
+    return {
+      n: Number(row.dataset.n),
+      label: text(row.querySelector('.ck-row__t')),
+      zone: text(row.querySelector('.ck-row__z')),
+      done: row.hasAttribute('data-done'),
+      load: article ? 'ready' : row.dataset.ckLoad === 'error' ? 'error' : 'loading',
+      quests: [...(article?.querySelectorAll<HTMLElement>('.ck-q[data-q]') ?? [])].map(readQuest),
+    }
+  })
 }
 
-export function readChecklist(root: ParentNode): ChecklistStep[] {
-  return [...root.querySelectorAll<HTMLElement>('.ck-step[data-step]')]
-    .map((article) => ({
-      n: Number(article.dataset.step),
-      label: stepLabel(article),
-      zone: text(article.querySelector('.ck-dh__zone')),
-      done: article.querySelector('[data-complete]')?.getAttribute('aria-pressed') === 'true',
-      quests: [...article.querySelectorAll<HTMLElement>('.ck-q[data-q]')].map(readQuest),
-    }))
-    .sort((a, b) => a.n - b.n)
+/**
+ * Pide el paso n a la isla de la checklist (step-loader.ts), que marca su fila en cuanto lo oye.
+ * Si no la marca, no hay isla que lo traiga: queda como fallido.
+ */
+export function requestStep(root: Document, n: number) {
+  const row = root.querySelector<HTMLElement>(`.ck-row[data-n="${n}"]`)
+  if (!row || row.dataset.ckLoad === 'loading') return
+  if (root.querySelector(`.ck-step[data-step="${n}"]`)) return
+  root.dispatchEvent(new CustomEvent(STEP_REQUEST, { detail: n }))
+  row.dataset.ckLoad ??= 'error'
 }
 
 /** El porcentaje de la checklist que pintó la isla en su barra, de 0 a 100. */
@@ -117,7 +141,8 @@ export function readStepHtml(root: ParentNode, n: number) {
     box.append(node.cloneNode(true))
   }
   // Los enlaces a otro paso de la misma página no llevan a nada desde la ventana: su texto.
-  for (const link of box.querySelectorAll('a[href^="#"]')) link.replaceWith(...link.childNodes)
+  for (const link of box.querySelectorAll('a[data-pick], a[href^="#"]'))
+    link.replaceWith(...link.childNodes)
   absolutize(box)
   return box.innerHTML.trim()
 }
@@ -152,8 +177,16 @@ export function firstPending(step: ChecklistStep): number {
   )
 }
 
+/** La posición con su misión fijada, si el paso ya llegó. */
+export function settle(steps: ChecklistStep[], at: OverlayPosition): OverlayPosition {
+  const step = steps[at.step]
+  if (typeof at.quest === 'number' || step?.load !== 'ready') return at
+  const quest = at.quest === 'last' ? Math.max(0, step.quests.length - 1) : firstPending(step)
+  return { step: at.step, quest }
+}
+
 /**
- * Dónde abre la ventana: en el paso abierto en la página (el número de `.ck-step[data-open]`),
+ * Dónde abre la ventana: en el paso elegido en la página (el número de su fila `aria-current`),
  * o si no en el primero sin hacer; en su primera misión pendiente.
  */
 export function startAt(steps: ChecklistStep[], open: number | null): OverlayPosition {
@@ -163,7 +196,7 @@ export function startAt(steps: ChecklistStep[], open: number | null): OverlayPos
       0,
       steps.findIndex((one) => !one.done),
     )
-  return { step, quest: steps[step] ? firstPending(steps[step]) : 0 }
+  return settle(steps, { step, quest: 'pending' })
 }
 
 /**

@@ -18,18 +18,19 @@ type Context = { params: Promise<{ slug: string; stepId: string }> }
 
 export async function GET(request: Request, { params }: Context): Promise<Response> {
   const { slug, stepId } = await params
-  const draft = wantsPreview(request.url) && (await previewUser()) !== null
+  const preview = wantsPreview(request.url)
+  const draft = preview && (await previewUser()) !== null
   const found = await loadChecklistStep(
     slug,
     draft ? previewSource : publishedSource,
     (step) => step.stepId === stepId,
   )
-  if (!found) return checklistFragmentResponse(null, draft)
+  if (!found) return checklistFragmentResponse(null, preview)
   // Next no deja importar react-dom/server arriba en el árbol del servidor; aquí no hay página
   // que hidratar, solo un trozo de HTML.
   const { renderToStaticMarkup } = await import('react-dom/server')
   const html = renderToStaticMarkup(
     <StepDetail step={found.step} last={found.last} details={found.details} />,
   )
-  return checklistFragmentResponse(html, draft)
+  return checklistFragmentResponse(html, preview)
 }

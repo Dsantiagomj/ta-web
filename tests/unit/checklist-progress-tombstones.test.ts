@@ -77,6 +77,8 @@ const data: ChecklistIslandData = {
   prereqs: { 11: [10] },
   parents: {},
   checklists: {},
+  names: {},
+  items: [],
   legacyIds: {},
 }
 const model = checklistModel(data)

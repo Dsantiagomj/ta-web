@@ -1328,7 +1328,7 @@ describe('checklistView: lo que recibe la isla', () => {
     step('c', { legacyNumber: 3, segments: [{ kind: 'resolve', text: 'Se resuelve aquí.' }] }),
   ]
 
-  it('solo la estructura y lo que necesita el progreso, nunca los textos', () => {
+  it('solo la estructura y lo que necesita el progreso; de los textos, los nombres de los candados', () => {
     const { island } = checklistView(
       data(
         steps(),
@@ -1387,6 +1387,8 @@ describe('checklistView: lo que recibe la isla', () => {
       parents: { 1005: [[0, [1006]]] },
       checklists: { '7': 'Dofus Nebuloso', nebuloso: 'Dofus Nebuloso', '8': 'Dofus de los Hielos' },
       legacyIds: { nebuloso: 7 },
+      names: { 1006: 'Otra' },
+      items: [],
     })
     expect(JSON.stringify(island)).not.toContain('Sangre fría')
   })
@@ -1469,6 +1471,68 @@ describe('checklistView: lo que recibe la isla', () => {
   it('sin nivel de Torre, el de DofusDB', () => {
     const { island } = checklistView(data(steps(), {}, { questGraph: graph }))
     expect(island.weights[0]).toEqual([200, [200, 0]])
+  })
+})
+
+// Los pasos cerrados no están en la página (SA-55): lo que el progreso leía de ellos va en los
+// datos de la isla.
+describe('checklistView: lo que la isla ya no puede leer de los pasos cerrados', () => {
+  const node = (dofusId: number, prerequisites: number[] = []) => ({
+    dofusId,
+    levelMin: 100,
+    startCriterion: null,
+    objectives: [],
+    prerequisites,
+  })
+  const row = (id: number, extra: object = {}) => ({
+    quest: quest(id, `Misión ${id}`),
+    kind: 'mandatory',
+    ...extra,
+  })
+
+  it('el nombre de cada misión que puede dar por hecha a otra, como lo enseña su fila', () => {
+    const { island } = checklistView(
+      data(
+        [
+          step('a', { quests: [row(1), row(2)] }),
+          step('b', { quests: [row(3, { label: 'La tercera' }), row(4)] }),
+        ],
+        { completedBy: [{ quest: quest(2, 'Misión 2'), by: [quest(4, 'Misión 4')] }] } as never,
+        {
+          questGraph: { 1: node(1001), 2: node(1002, [1001]), 3: node(1003), 4: node(1004) },
+        },
+      ),
+    )
+    // La 2 pide la 1, y la 4 termina sola la 2; la 1 y la 3 no dan por hecha a ninguna.
+    expect(island.names).toEqual({ 1002: 'Misión 2', 1004: 'Misión 4' })
+  })
+
+  it('qué pasos piden cada objeto, también los que no cuentan en Objetos', () => {
+    const need = (id: number, extra: object = {}) => ({
+      item: item(id, `Objeto ${id}`),
+      quantity: 1,
+      category: 'resource',
+      ...extra,
+    })
+    const { island } = checklistView(
+      data(
+        [
+          step('a', { needs: [need(1), need(2, { countsInTotal: false })] }),
+          step('b', { needs: [need(1), need(1, { countsInTotal: false })] }),
+          step('c', { needs: [need(1, { countsInTotal: false })] }),
+        ],
+        {
+          prerequisites: {
+            groups: [{ title: 'x', rows: [{ key: 'l1', text: 'X' }] }],
+            needs: [need(1, { prerequisite: 'l1' })],
+          },
+        } as never,
+      ),
+    )
+    expect(island.items).toEqual([
+      ['5001', [0, 1, 2], ['l1'], [3]],
+      ['5002', [], [], [1]],
+    ])
   })
 })
 

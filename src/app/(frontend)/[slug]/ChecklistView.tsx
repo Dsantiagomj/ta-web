@@ -9,16 +9,22 @@ import {
   ProgressStrip,
   StepDetail,
   StepList,
+  StepPlaceholder,
   StepSheet,
   Totals,
 } from '@/components/checklist/ChecklistParts'
+import { earlyPickScript } from '@/components/checklist/early-pick'
 import { PageEnhancements } from '@/components/game/PageEnhancements'
 import { Ambience } from '@/components/site/Ambience'
 import { checklistAmbience } from '@/components/site/ambience-data'
 import { Breadcrumb } from '@/components/site/Breadcrumb'
 import { pageSection } from '@/components/site/nav'
+import type { ChecklistDetails } from '@/lib/checklists/details'
 import { checklistView, type ChecklistData } from '@/lib/checklists/page'
+import { contentStamp } from '@/lib/checklists/stamp'
+import { stepPagePath } from '@/lib/checklists/step-url'
 import { checklistPageStrings as s } from '@/lib/checklists/strings'
+import { deployedCommit } from '@/lib/deploy/commit'
 
 import { LivePreviewRefresh } from './LivePreviewRefresh'
 
@@ -26,15 +32,26 @@ import { LivePreviewRefresh } from './LivePreviewRefresh'
  * La checklist de un Dofus (prototipo A, tmp/mockups/checklist-a): las migas, la cabecera
  * con el huevo y la ventana con sus tres partes: el Diario (la lista de pasos y, al lado, el
  * paso abierto; en el móvil se abre en una hoja), Prerrequisitos y Objetos. Todo se pinta en
- * el servidor; sin JavaScript se ve todo, una parte detrás de otra.
+ * el servidor, pero la página solo lleva el primer paso: con todos pesaba más de 10 MB en las
+ * largas (SA-55). Los demás los pide la isla al abrirlos (api/pasos) o, sin JavaScript, son una
+ * página cada uno (/<slug>/paso/<n>).
  *
- * Dos islas: la de la checklist (pestañas, elegir paso, buscar, las coordenadas, que carga
- * después, y el progreso guardado en el navegador) y la de las guías (copiar nombres y
- * coordenadas).
+ * Dos islas: la de la checklist (pestañas, elegir paso, buscar y el progreso guardado en el
+ * navegador) y la de las guías (copiar nombres y coordenadas).
  */
-export function ChecklistView({ data, preview }: { data: ChecklistData; preview: boolean }) {
+export function ChecklistView({
+  data,
+  details,
+  preview,
+}: {
+  data: ChecklistData
+  /** Quién da cada misión y dónde está cada objetivo. */
+  details: ChecklistDetails | null
+  preview: boolean
+}) {
   const view = checklistView(data)
-  const last = view.steps.length
+  const [first] = view.steps
+  const stamp = contentStamp(deployedCommit(process.env), view.steps, details)
   return (
     <div className="[--color-section:var(--color-sec-checklists)]" style={eggStyle(view.color)}>
       {/* Dentro, para que herede el color del Dofus (--egg). */}
@@ -48,11 +65,17 @@ export function ChecklistView({ data, preview }: { data: ChecklistData; preview:
           <div className="ck-panel" id="ck-p-diario" data-panel="diario" data-active="">
             <h2 className="sr-only">{s.tabs.diary}</h2>
             <div className="ck-diary">
-              <StepList steps={view.steps} />
+              <StepList steps={view.steps} slug={view.slug} />
               <div className="ck-detail" data-ck-pane>
-                {view.steps.map((step) => (
-                  <StepDetail key={step.stepId} step={step} last={last} />
-                ))}
+                {first && (
+                  <StepDetail
+                    step={first}
+                    last={view.steps.length}
+                    details={details}
+                    hrefOf={(n) => stepPagePath(view.slug, n)}
+                  />
+                )}
+                <StepPlaceholder />
               </div>
             </div>
           </div>
@@ -71,7 +94,8 @@ export function ChecklistView({ data, preview }: { data: ChecklistData; preview:
       </main>
       <StepSheet />
       <ProgressDialogs />
-      <ChecklistIsland data={view.island} />
+      <script dangerouslySetInnerHTML={{ __html: earlyPickScript }} />
+      <ChecklistIsland data={{ ...view.island, stamp }} />
       <PageEnhancements />
       {preview && <LivePreviewRefresh />}
     </div>

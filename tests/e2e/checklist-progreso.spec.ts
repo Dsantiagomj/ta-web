@@ -16,7 +16,7 @@ const neb = seedChecklists.nebuloso
 const url = `/${neb.slug}`
 const KEY = 'ta-web:progress'
 
-const step = (page: Page, n: number) => page.locator(`#paso-${n}`)
+const step = (page: Page, n: number) => page.locator(`article#paso-${n}`)
 const quest = (page: Page, n: number, name: string) =>
   step(page, n).locator('.ck-q', { has: page.locator('.ck-q__t', { hasText: name }) })
 const questButton = (page: Page, n: number, name: string) =>

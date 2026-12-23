@@ -82,6 +82,8 @@ const data: ChecklistIslandData = {
   prereqs: { 11: [10] },
   parents: { 30: [[2, [31]]] },
   checklists: { '8': 'Dofus de los Hielos', hielos: 'Dofus de los Hielos' },
+  names: {},
+  items: [],
   legacyIds: { hielos: 8 },
 }
 const model = checklistModel(data)

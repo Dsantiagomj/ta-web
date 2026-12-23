@@ -67,7 +67,7 @@ describe('proxy en el host del sitio, con PANEL_URL', () => {
 
   it('la API de las páginas sigue llegando a la app', async () => {
     withPanel()
-    for (const path of ['/api/search/guides', '/api/checklists/nebuloso/details', '/api/me']) {
+    for (const path of ['/api/search/guides', '/api/pasos/nebuloso/a1', '/api/me']) {
       const response = await proxy(from('www.torrentearcano.com', path))
 
       expect(response.headers.get('x-middleware-next'), path).toBe('1')

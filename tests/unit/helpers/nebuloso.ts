@@ -97,5 +97,7 @@ export function islandData(checklist: ChecklistDraft): ChecklistIslandData {
     parents: fixture.parent,
     checklists: {},
     legacyIds: {},
+    names: {},
+    items: [],
   }
 }

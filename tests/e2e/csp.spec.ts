@@ -137,7 +137,9 @@ test.describe('el uso normal del sitio no deja violaciones', () => {
     const response = await visit(page, `/${seedChecklists.nebuloso.slug}`)
     expect(response.headers()[CSP]).toBeDefined()
     const button = page
-      .locator('#paso-1 .ck-q', { has: page.locator('.ck-q__t', { hasText: seedGuide.title }) })
+      .locator('article#paso-1 .ck-q', {
+        has: page.locator('.ck-q__t', { hasText: seedGuide.title }),
+      })
       .locator('[data-q-hit]')
     await button.click()
     await expect(button).toHaveAttribute('aria-pressed', 'true')

@@ -51,7 +51,7 @@ test.describe('migración del progreso de silvestre-checklist', () => {
     await expect(stepBox(page, 2)).toBeChecked()
     await expect(stepBox(page, 3)).not.toBeChecked()
     await expect(
-      page.locator('#paso-1').getByRole('checkbox', { name: `Ya tengo ${neb.labels.kama}` }),
+      page.locator('article#paso-1').getByRole('checkbox', { name: `Ya tengo ${neb.labels.kama}` }),
     ).toBeChecked()
     await page.getByRole('tab', { name: /Prerrequisitos/ }).click()
     await expect(
@@ -85,7 +85,7 @@ test.describe('migración del progreso de silvestre-checklist', () => {
     })
     await page.goto(url)
     const giver = page
-      .locator('#paso-1 .ck-q')
+      .locator('article#paso-1 .ck-q')
       .filter({ has: page.locator('.ck-q__t', { hasText: seedGuide.title }) })
     await expect(giver.locator('[data-ck-lock]')).toHaveText(
       `Hecha en la checklist del ${seedChecklists.hielos.name}`,

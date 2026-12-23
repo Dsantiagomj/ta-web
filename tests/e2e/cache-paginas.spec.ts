@@ -2,7 +2,6 @@ import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 
-import { seedChecklists } from './seed/checklists'
 import { indexChecklists } from './seed/checklists-index'
 import { draftGuide, E2E_PANEL_USER_6, seedGuide } from './seed/guides'
 import { seedRedirect } from './seed/redirects'
@@ -137,28 +136,6 @@ test.describe('el borrador no entra en una página guardada', () => {
     expect(response.status()).toBe(404)
     expect(response.headers()['cache-control']).toMatch(/no-store/)
     expect(await response.text()).not.toContain(draftGuide.body)
-  })
-
-  test('los detalles de una checklist en borrador: solo con sesión y ?vista-previa=1, y privados', async ({
-    request,
-  }) => {
-    const details = `/api/checklists/${indexChecklists.draft.slug}/details`
-    // Sin sesión nunca hay datos de un borrador, pida lo que pida.
-    expect((await request.get(details)).status()).toBe(404)
-    expect((await request.get(`${details}?vista-previa=1`)).status()).toBe(404)
-
-    await login(request)
-    // Con sesión, pero sin pedir la vista previa: lo publicado, que no existe.
-    expect((await request.get(details)).status()).toBe(404)
-    const preview = await request.get(`${details}?vista-previa=1`)
-    expect(preview.status()).toBe(200)
-    expect(preview.headers()['cache-control']).toBe('private, no-store')
-  })
-
-  test('los detalles de una checklist publicada siguen siendo públicos', async ({ request }) => {
-    const response = await request.get(`/api/checklists/${seedChecklists.nebuloso.slug}/details`)
-    expect(response.status()).toBe(200)
-    expect(response.headers()['cache-control']).toMatch(/^public, max-age=300\b/)
   })
 })
 

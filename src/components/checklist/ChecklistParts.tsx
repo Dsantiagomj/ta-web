@@ -1,3 +1,4 @@
+import { Bone } from '@/components/ui/Skeleton'
 import { UpdatedDate } from '@/components/ui/UpdatedDate'
 import { Fragment, type CSSProperties } from 'react'
 
@@ -21,11 +22,12 @@ import type {
   TextPart,
   TotalRowView,
 } from '@/lib/checklists/page'
-import type { ChecklistDetails } from '@/lib/checklists/details-url'
+import type { ChecklistDetails } from '@/lib/checklists/details'
 import type { MentionPart } from '@/lib/checklists/mentions'
 import { stepSections } from '@/lib/checklists/page'
 import { questPlaces, type QuestPlaces } from '@/lib/checklists/places'
 import { PREREQUISITE_PART } from '@/lib/checklists/progress/store'
+import { stepPagePath } from '@/lib/checklists/step-url'
 import { checklistPageStrings as s } from '@/lib/checklists/strings'
 import { formatAmount } from '@/lib/guides/display'
 import { fold } from '@/lib/text/fold'
@@ -295,9 +297,15 @@ function ClosesLine({ step }: { step: StepView }) {
 }
 
 /** La fila de un paso en la lista: su casilla, su número, su nombre y su zona. */
-function StepRow({ step }: { step: StepView }) {
+function StepRow({ step, slug }: { step: StepView; slug: string }) {
   return (
-    <li className="ck-row" data-n={step.n} data-search={step.search}>
+    <li
+      className="ck-row"
+      // El destino de #paso-N mientras ese paso no está en la página; el primero sí está.
+      {...(step.n > 1 && { id: `paso-${step.n}` })}
+      data-n={step.n}
+      data-search={step.search}
+    >
       <input
         type="checkbox"
         className="checkbox ck-js"
@@ -306,7 +314,7 @@ function StepRow({ step }: { step: StepView }) {
         data-ck-wait
         aria-label={p.stepDone(step.n)}
       />
-      <a className="ck-row__b" href={`#paso-${step.n}`} data-pick={step.n}>
+      <a className="ck-row__b" href={stepPagePath(slug, step.n)} rel="nofollow" data-pick={step.n}>
         <span className="ck-row__n">{step.n}</span>
         <span className="ck-row__x">
           <span className="ck-row__t">{step.label}</span>
@@ -322,8 +330,9 @@ function StepRow({ step }: { step: StepView }) {
  * Los pasos de la lista, en sus tramos («Nivel 1 a 20 · Incarnam»): cada tramo con su título y
  * su lista. Sin tramos, la lista de siempre. La numeración es la de toda la checklist.
  */
-function StepRows({ steps }: { steps: StepView[] }) {
-  const rows = (list: StepView[]) => list.map((step) => <StepRow key={step.stepId} step={step} />)
+function StepRows({ steps, slug }: { steps: StepView[]; slug: string }) {
+  const rows = (list: StepView[]) =>
+    list.map((step) => <StepRow key={step.stepId} step={step} slug={slug} />)
   return stepSections(steps).map(({ section, steps: list }) => {
     if (!section) {
       return (
@@ -347,8 +356,11 @@ function StepRows({ steps }: { steps: StepView[] }) {
   })
 }
 
-/** La lista de pasos del Diario: cada uno enlaza su paso, que la isla abre al lado. */
-export function StepList({ steps }: { steps: StepView[] }) {
+/**
+ * La lista de pasos del Diario: cada uno enlaza su página, para quien navega sin JavaScript; con
+ * ella, la isla lo abre al lado.
+ */
+export function StepList({ steps, slug }: { steps: StepView[]; slug: string }) {
   return (
     <div className="ck-list">
       <div className="ck-seg ck-filter ck-js" role="group" aria-label={p.filterLabel}>
@@ -370,7 +382,7 @@ export function StepList({ steps }: { steps: StepView[] }) {
         ))}
       </div>
       <p className="sr-only" role="status" data-ck-status />
-      <StepRows steps={steps} />
+      <StepRows steps={steps} slug={slug} />
       <p className="ck-empty" data-ck-empty hidden />
     </div>
   )
@@ -676,7 +688,42 @@ function NeedGroups({
 }
 
 /**
- * Un paso entero. Sin JavaScript se ven todos, uno detrás de otro; con ella, el elegido.
+ * El esqueleto del paso que llega del servidor al abrirlo, con su forma (DESIGN.md, Components:
+ * Skeleton), y el aviso si no llega. Lo enseña la isla o, antes de que llegue ella, el CSS con
+ * #paso-N en la dirección: si la isla no llega nunca, deja de latir y sale `stepLate`.
+ */
+export function StepPlaceholder() {
+  return (
+    <div className="ck-hold" data-ck-placeholder>
+      <p className="sr-only" role="status" data-ck-placeholder-status />
+      <div className="ck-hold__bones" aria-hidden="true">
+        <div className="ck-dh">
+          <Bone className="ck-hold__ban" />
+          <div className="ck-hold__lines">
+            <Bone className="ck-hold__t" />
+            <Bone className="ck-hold__p" />
+            <Bone className="ck-hold__p" />
+            <Bone className="ck-hold__p ck-hold__p--end" />
+          </div>
+        </div>
+        <Bone className="ck-hold__h" />
+        <Bone className="ck-hold__q" />
+        <Bone className="ck-hold__q" />
+        <Bone className="ck-hold__q" />
+      </div>
+      <p className="ck-hold__late">{s.stepLate}</p>
+      <div className="ck-hold__fail">
+        <p role="alert" data-ck-placeholder-alert />
+        <button type="button" className="ck-btn" data-ck-retry>
+          {s.retry}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Un paso entero. La página lleva el primero; los demás llegan a la isla al abrirlos.
  * `details`: quién da cada misión y dónde está cada cosa. `hrefOf`: a dónde llevan sus enlaces a
  * otros pasos.
  */

@@ -149,6 +149,8 @@ export function silvestreIsland({ id, legacy, draft, objTotal }: Silvestre): Che
     ),
     parents: data.PARENT,
     checklists: {},
+    names: {},
+    items: [],
     legacyIds: {},
   }
 }
