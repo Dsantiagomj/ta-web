@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { hasCharacter, PREMIUM_PROFILE_LIMIT } from '@/lib/members/client/character'
 
@@ -34,6 +34,8 @@ export function PersonajesList({
   const [notice, setNotice] = useState('')
   const addRef = useRef<HTMLButtonElement>(null)
   const fullRef = useRef<HTMLDivElement>(null)
+  // Solo se mueve el foco tras crear uno, no al pintar la página ni al cancelar.
+  const moveFocus = useRef(false)
   const id = useId()
   const created = hasCharacter(characters)
   const full = characters.length >= PREMIUM_PROFILE_LIMIT
@@ -42,13 +44,20 @@ export function PersonajesList({
     character !== null && writableId !== null && character.id !== writableId
   const writable = characters.find((c) => c.id === writableId)
 
+  // Sincroniza el foco con el DOM al cerrar el formulario. El botón se vuelve a mostrar: el foco
+  // vuelve a él, no se pierde con el formulario. Si era el último que cabía, en su sitio está el
+  // aviso del tope.
+  useEffect(() => {
+    if (adding || !moveFocus.current) return
+    moveFocus.current = false
+    ;(addRef.current ?? fullRef.current)?.focus()
+  }, [adding])
+
   function added(next: Character) {
+    moveFocus.current = true
     setCharacters((all) => [...all, next])
     setAdding(false)
     setNotice(s.addedNotice)
-    // El botón se vuelve a mostrar: el foco vuelve a él, no se pierde con el formulario. Si era
-    // el último que cabía, en su sitio está el aviso del tope.
-    requestAnimationFrame(() => (addRef.current ?? fullRef.current)?.focus())
   }
 
   return (
