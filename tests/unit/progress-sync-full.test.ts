@@ -35,16 +35,24 @@ const limited = (full: Set<string>) => ({
 })
 type Limited = ReturnType<typeof limited>
 
+type Sent = { entries: SyncEntry[]; profile?: string; import?: string }
+
 /** La cuenta: de cada clave guarda lo más reciente, o no contesta si está `down`. */
 function server(initial: SyncEntry[] = []) {
   const stored = new Map(initial.map((entry) => [entry.key, entry]))
-  const net = { down: false }
+  const net: {
+    down: boolean
+    /** Otra respuesta a un envío, antes de guardarlo. */
+    answer?: (body: Sent) => Response | undefined
+  } = { down: false }
   const fetch: FetchLike = async (url, init) => {
     if (net.down) throw new TypeError('Failed to fetch')
     if (url.endsWith('/imports')) return Response.json({ id: 'imp-1', profile: 'p' })
     if (init?.method !== 'POST') return Response.json({ now: 1000, entries: [...stored.values()] })
-    const { entries } = JSON.parse(String(init.body)) as { entries: SyncEntry[] }
-    for (const entry of entries) {
+    const body = JSON.parse(String(init.body)) as Sent
+    const answer = net.answer?.(body)
+    if (answer) return answer
+    for (const entry of body.entries) {
       if (entry.at >= (stored.get(entry.key)?.at ?? 0)) stored.set(entry.key, entry)
     }
     return Response.json({ now: 1000 })
@@ -192,6 +200,56 @@ describe('con el navegador lleno', () => {
       writeProgress(storage, undoTo(readProgress(storage), emptyProgress(), 500))
       expect(await sync.flush({ wait: true })).toBe('ok')
       expect(account.entry('1203')).toMatchObject({ at: 500, removed: true })
+    })
+
+    // El candado de Web Locks contesta más tarde, y al cerrar la página ya no hay más tarde.
+    const never = { request: () => new Promise(() => {}) } as unknown as LockManager
+    const closing = async (more = {}) => {
+      state(more)
+      const storage = limited(new Set([PROGRESS_KEY, QUEUE_KEY]))
+      const account = server()
+      const sync = createSync({ storage, fetch: account.fetch, locks: never })
+      sync.start()
+      const view = followProgress(storage, () => {}, { keepUnsaved: true })
+      onTestFinished(() => (sync.stop(), view.stop()))
+      view.update((p) => done('1203', 100, p))
+      return account
+    }
+
+    it.each(['pagehide', 'visibilitychange'])(
+      'al cerrar la página sale en ese momento, sin esperar turno: %s',
+      async (event) => {
+        const account = await closing()
+        vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+        onTestFinished(() => void vi.restoreAllMocks())
+        ;(event === 'pagehide' ? window : document).dispatchEvent(new Event(event))
+        expect(account.entry('1203')).toMatchObject({ at: 100 })
+      },
+    )
+
+    it('si otra pestaña cambia de personaje mientras sale, el reenvío va al de antes', async () => {
+      const account = await closing({ importId: 'imp-1' })
+      const bodies: Sent[] = []
+      account.net.answer = (body) => {
+        bodies.push(body)
+        if (!body.import) return undefined
+        state({ profile: 'otro', importId: 'imp-2' })
+        return Response.json({ error: 'invalid_import' }, { status: 400 })
+      }
+      window.dispatchEvent(new Event('pagehide'))
+      await settle()
+      expect(bodies).toEqual([
+        expect.objectContaining({ profile: 'p', import: 'imp-1' }),
+        expect.objectContaining({ profile: 'p' }),
+      ])
+      expect(bodies[1].import).toBeUndefined()
+      expect(readState(localStorage)).toMatchObject({ profile: 'otro', importId: 'imp-2' })
+    })
+
+    it('si el servidor pidió esperar, al cerrar no insiste', async () => {
+      const account = await closing({ retryAt: Date.now() + 60_000 })
+      window.dispatchEvent(new Event('pagehide'))
+      expect(account.keys()).toEqual([])
     })
 
     it('con el reloj hacia atrás, cerrar sesión deja en la cuenta lo último que se marcó', async () => {
