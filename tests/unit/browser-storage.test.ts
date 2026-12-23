@@ -1,6 +1,10 @@
 // @vitest-environment happy-dom
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import * as keys from '@/lib/browser-storage/keys'
 import {
   jsonText,
   localStore,
@@ -96,5 +100,42 @@ describe('una clave con su formato', () => {
     localStorage.removeItem('lista')
     expect(readKey(localStorage, list)).toEqual([])
     expect(readKey(null, list)).toEqual([])
+  })
+})
+
+describe('fuera de src/lib/browser-storage', () => {
+  /**
+   * Los que aún lo tocan. mode-script.ts es un texto que corre en el <head>, antes que ningún
+   * módulo: no puede importar nada. AccountButton.tsx tiene su propia lectura protegida hasta que
+   * entre el tablero de anuncios, que también cambia ese archivo.
+   */
+  const ALLOWED = ['src/lib/theme/mode-script.ts', 'src/components/site/AccountButton.tsx']
+  const files = readdirSync('src', { recursive: true, encoding: 'utf8' })
+    .map((file) => join('src', file))
+    .filter((file) => /\.tsx?$/.test(file) && !file.startsWith('src/lib/browser-storage/'))
+  /** El código sin comentarios: explicar localStorage sí se puede. */
+  const code = (file: string) =>
+    readFileSync(file, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/^\s*\/\/.*$/gm, '')
+
+  it('nadie toca localStorage ni sessionStorage', () => {
+    const touching = files.filter((file) => /\b(local|session)Storage\b(?!`)/.test(code(file)))
+    expect(touching.sort()).toEqual([...ALLOWED].sort())
+  })
+
+  it('nadie escribe a mano el nombre de una clave', () => {
+    const names = Object.values(keys).filter((value) => typeof value === 'string')
+    const written = files.filter((file) => {
+      const text = code(file)
+      return names.some((name) => text.includes(`'${name}'`) || text.includes(`"${name}"`))
+    })
+    // El nombre de la ventana (open-window.ts) y el del candado (sync.ts) no son de ninguna clave;
+    // la política de cookies los enumera para el lector.
+    expect(written.sort()).toEqual([
+      'src/components/game/overlay/open-window.ts',
+      'src/lib/legal-texts/content.ts',
+      'src/lib/progress-sync/sync.ts',
+    ])
   })
 })
