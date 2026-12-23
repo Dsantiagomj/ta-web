@@ -84,6 +84,8 @@ test('sin Premium, una línea con «Ver Premium», y la isla no se baja', async 
   const lock = page.locator('.mt-lock')
   await expect(lock).toHaveText(`${LOCK} Ver Premium`)
   await expect(lock.getByRole('link', { name: 'Ver Premium' })).toHaveAttribute('href', '/premium')
+  // El candado va en trazo: sin su estilo sale relleno de negro.
+  await expect(lock.locator('svg')).toHaveCSS('fill', 'none')
   // La cuenta ya está lista: lo de Premium habría llegado.
   await expect(page.locator('html[data-premium]')).toHaveCount(0)
   await page.waitForLoadState('networkidle')
