@@ -427,6 +427,57 @@ test.describe('progreso de una checklist', () => {
     ).toBeVisible()
   })
 
+  test('lo marcado en una pestaña se ve en la otra, y ninguna pisa lo de la otra', async ({
+    page,
+    context,
+  }) => {
+    const other = await context.newPage()
+    await page.goto(url)
+    await other.goto(url)
+    await expect(questButton(page, 1, seedGuide.title)).toBeEnabled()
+    await expect(questButton(other, 1, seedGuide.title)).toBeEnabled()
+
+    await questButton(page, 1, seedGuide.title).click()
+    await expect(questButton(other, 1, seedGuide.title)).toHaveAttribute('aria-pressed', 'true')
+    await expect(stepBox(other, 1)).toBeChecked()
+    await expect(pct(other)).toHaveText(await pct(page).innerText())
+
+    // La segunda marca otra cosa: en la primera salen las dos.
+    await other.getByRole('tab', { name: /Prerrequisitos/ }).click()
+    const prereq = '[data-pre-check]'
+    await other.locator(prereq).first().check()
+    await expect(page.locator(prereq).first()).toBeChecked()
+    const saved = await stored(page)
+    expect(Object.keys(saved.quests)).toContain('1976')
+    expect(Object.keys(saved.prereqs)).toHaveLength(1)
+    await expect(questButton(page, 1, seedGuide.title)).toHaveAttribute('aria-pressed', 'true')
+    await other.close()
+  })
+
+  test('marcar no borra lo que otra pestaña guardó sin que esta se enterara', async ({
+    page,
+    context,
+  }) => {
+    // Como en Firefox al volver con «atrás»: la página revive y el aviso de la otra no le llega.
+    await page.addInitScript(() => {
+      window.addEventListener('storage', (event) => event.stopImmediatePropagation())
+    })
+    const other = await context.newPage()
+    await page.goto(url)
+    await other.goto(url)
+    await questButton(other, 1, seedGuide.title).click()
+    await expect(questButton(other, 1, seedGuide.title)).toHaveAttribute('aria-pressed', 'true')
+    await expect(questButton(page, 1, seedGuide.title)).toHaveAttribute('aria-pressed', 'false')
+
+    await page.getByRole('tab', { name: /Prerrequisitos/ }).click()
+    await page.locator('[data-pre-check]').first().check()
+    const saved = await stored(page)
+    expect(Object.keys(saved.quests)).toContain('1976')
+    expect(Object.keys(saved.prereqs)).toHaveLength(1)
+    await expect(questButton(page, 1, seedGuide.title)).toHaveAttribute('aria-pressed', 'true')
+    await other.close()
+  })
+
   test('si el navegador no deja guardar, la checklist sigue funcionando', async ({ page }) => {
     await page.addInitScript(() => {
       Storage.prototype.setItem = () => {

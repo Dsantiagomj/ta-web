@@ -202,6 +202,24 @@ describe('startPlanner', () => {
     expect(out().querySelectorAll('.plan-row')).toHaveLength(2)
   })
 
+  it('marcar no borra lo que otra pestaña guardó, aunque su aviso no haya llegado', () => {
+    mount()
+    card('esmeralda').click()
+    const other = markQuest(readProgress(localStorage), 4, true, 1)
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(other))
+    out().querySelector<HTMLButtonElement>('[data-plan-done="1"]')!.click()
+    expect(Object.keys(readProgress(localStorage).quests).sort()).toEqual(['1', '4'])
+  })
+
+  it('al volver con atrás enseña lo que otra página marcó', () => {
+    mount()
+    card('esmeralda').click()
+    const other = markQuest(readProgress(localStorage), 1, true, 1)
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(other))
+    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }))
+    expect(note('esmeralda')).toBe('Te faltan 1 de 2')
+  })
+
   it('«Desmarcar» deshace una hecha desde «Ya hechas»', () => {
     writeProgress(localStorage, markQuest(readProgress(localStorage), 1, true, 1))
     mount()

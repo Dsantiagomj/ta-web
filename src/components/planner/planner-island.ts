@@ -1059,6 +1059,8 @@ export function startPlanner(
 
   /** Guarda el progreso con la misión marcada o no; false si no se pudo. */
   const mark = (id: number, on: boolean) => {
+    // Otra pestaña pudo guardar sin que esta lo sepa: se parte de lo guardado, no de lo pintado.
+    progress = readProgress(storage)
     const next = markQuest(progress, id, on, Date.now())
     if (next === progress) return true
     if (!writeProgress(storage, next)) {
@@ -1389,6 +1391,11 @@ export function startPlanner(
     }
   }
   window.addEventListener('storage', onStorage)
+  // Una página que vuelve de la caché de «atrás» no recibió los avisos de las demás.
+  const onPageShow = (event: PageTransitionEvent) => {
+    if (event.persisted) reread()
+  }
+  window.addEventListener('pageshow', onPageShow)
   // La petición de cambiar de personaje la atiende el menú de la cuenta; cuando termina, el
   // progreso y los personajes ya cambiaron y llegan por las vías de arriba. Esto solo recalcula
   // por si no hubo cambio visible.
@@ -1412,6 +1419,7 @@ export function startPlanner(
     tablist.remove()
     for (const name of ['role', 'id', 'aria-labelledby', 'data-enter']) mount.removeAttribute(name)
     window.removeEventListener('storage', onStorage)
+    window.removeEventListener('pageshow', onPageShow)
     window.removeEventListener(PICK_CHARACTER_EVENT, onPick)
     switcher?.destroy()
     clearTimeout(timer)

@@ -1,0 +1,121 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { startProgress, type ProgressUi } from '@/components/checklist/progress-ui'
+import type { ChecklistIslandData } from '@/lib/checklists/page'
+import { markQuest } from '@/lib/checklists/progress/quest-done'
+import { setSoul } from '@/lib/checklists/progress/souls'
+import { PROGRESS_KEY, readProgress, type Progress } from '@/lib/checklists/progress/store'
+
+// Una checklist de pasos abierta mientras otra pestaña guarda: la siguiente marca parte
+// siempre de lo que hay guardado, así que no borra lo que llegó mientras tanto.
+
+const saved = () => readProgress(localStorage)
+/** Lo que guarda otra pestaña, cuando su aviso aún no llegó (o la página estaba dormida). */
+const otherTab = (change: (p: Progress) => Progress) =>
+  localStorage.setItem(PROGRESS_KEY, JSON.stringify(change(saved())))
+/** Lo que un lector ya tiene guardado hoy, con todo lo que se puede guardar. */
+const TODAY: Progress = {
+  v: 1,
+  quests: { 11: { o: 'done', by: { c: 1, s: 'a' }, at: 10 }, 900: { o: 3, by: { c: 7 }, at: 11 } },
+  steps: {
+    a: { done: true, at: 10 },
+    z: { done: true, at: 12, auto: true },
+    y: { done: false, at: 13 },
+  },
+  prereqs: { '7:nivel': 14 },
+  owned: { '17994#pre': 15, 'x:Un texto#a': 16 },
+  souls: { 62: 17, 500: 18 },
+  soulCounts: { 62: 5 },
+  migrated: { nebuloso: 19 },
+  gone: { quests: { 901: 20 }, steps: {}, prereqs: {}, owned: { 44: 21 }, souls: { 501: 22 } },
+}
+const toast = () => document.querySelector<HTMLElement>('[data-ck-toast]')!
+
+describe('una checklist de pasos', () => {
+  const data: ChecklistIslandData = {
+    checklistId: 1,
+    slug: 'lista',
+    version: '1',
+    steps: [
+      ['a', null, [[11, 'mandatory']]],
+      ['b', null, [[12, 'mandatory']]],
+    ],
+    closes: [],
+    prerequisites: ['nivel'],
+    compositeKeys: [],
+    optionalDoneBy: [],
+    anyOf: [],
+    completedBy: [],
+    legacy: undefined,
+    weights: [],
+    objectives: {},
+    prereqs: {},
+    parents: {},
+    checklists: {},
+    legacyIds: {},
+    names: {},
+    items: [],
+  }
+  const quest = (id: number) =>
+    document.querySelector<HTMLButtonElement>(`[data-q="${id}"] button`)!
+  const pressed = (id: number) => quest(id).getAttribute('aria-pressed')
+  let ui: ProgressUi
+
+  beforeEach(() => {
+    localStorage.clear()
+    document.body.innerHTML = `
+      <div class="ck-q" data-q="11" data-q-step="1"><button data-q-hit data-name="Once"></button></div>
+      <div class="ck-q" data-q="12" data-q-step="2"><button data-q-hit data-name="Doce"></button></div>
+      <input type="checkbox" data-pre-check="nivel">
+      <p data-ck-toast hidden></p>`
+    ui = startProgress(data, { pick: vi.fn(), refilter: vi.fn() })
+  })
+  afterEach(() => ui.destroy())
+
+  it('lo que un lector ya tiene se queda igual: abrir no lo toca y marcar solo añade lo suyo', () => {
+    ui.destroy()
+    const text = JSON.stringify(TODAY)
+    localStorage.setItem(PROGRESS_KEY, text)
+    ui = startProgress(data, { pick: vi.fn(), refilter: vi.fn() })
+    expect(localStorage.getItem(PROGRESS_KEY)).toBe(text)
+    quest(12).click()
+    const { quests, steps, ...rest } = JSON.parse(localStorage.getItem(PROGRESS_KEY)!)
+    const { 12: mine, ...others } = quests
+    const { b, ...before } = steps
+    expect([mine.o, b.done]).toEqual(['done', true])
+    expect({ ...rest, quests: others, steps: before }).toEqual(TODAY)
+  })
+
+  it('marcar no borra lo que otra pestaña guardó, aunque su aviso no haya llegado', () => {
+    otherTab((p) => setSoul(markQuest(p, 11, true, 1), 62, true, 1))
+    quest(12).click()
+    expect(Object.keys(saved().quests).sort()).toEqual(['11', '12'])
+    expect(saved().souls).toEqual({ 62: 1 })
+    // Y lo de la otra pestaña queda pintado, con su paso.
+    expect(pressed(11)).toBe('true')
+    expect(saved().steps.a?.done).toBe(true)
+  })
+
+  it('«Deshacer» quita lo marcado aquí y deja lo de la otra pestaña', () => {
+    otherTab((p) => markQuest(p, 11, true, 1))
+    quest(12).click()
+    toast().querySelector('button')!.click()
+    expect(Object.keys(saved().quests)).toEqual(['11'])
+    expect(pressed(12)).toBe('false')
+  })
+
+  it('«Deshacer» no hace nada si otra pestaña cambió algo después', () => {
+    quest(12).click()
+    otherTab((p) => markQuest(p, 11, true, 1))
+    toast().querySelector('button')!.click()
+    expect(Object.keys(saved().quests).sort()).toEqual(['11', '12'])
+    expect(pressed(11)).toBe('true')
+  })
+
+  it('al volver con atrás enseña lo que cambió mientras la página dormía', () => {
+    otherTab((p) => markQuest(p, 11, true, 1))
+    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }))
+    expect(pressed(11)).toBe('true')
+  })
+})
