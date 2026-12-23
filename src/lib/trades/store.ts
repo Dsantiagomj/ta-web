@@ -215,6 +215,9 @@ function rankPeople(
     : sql`case when gets > 0 and gives > 0 then 200000000 + least(gets, gives) * 10000 + gets + gives
         when gets > 0 then 100000000 + gets * 10000
         else gives * 10000 end`
+  const fits = soul
+    ? sql`offers_soul`
+    : sql`gets > 0 and ${viewer.premium ? sql`gives > 0` : sql`true`}`
   return rowsOf<Ranked>(
     db,
     sql`with listed as materialized (${listed(viewer, now)}),
@@ -241,7 +244,7 @@ function rankPeople(
       ),
       ranked as (
         select id, seen_at, ${rank} as rank,
-          (count(*) filter (where gets > 0 and ${viewer.premium ? sql`gives > 0` : sql`true`}) over ())::int as fits
+          (count(*) filter (where ${fits}) over ())::int as fits
         from matched
       )
       select id, seen_at, rank, fits from ranked
@@ -310,7 +313,8 @@ async function describe(
 
 /**
  * Una página de gente con la que cambiar. `fits` es cuánta encaja en total: en los dos sentidos con
- * Premium, y sin él, quien tiene algo que falta. Con `soul`, cada persona dice cuántas ofrece.
+ * Premium, y sin él, quien tiene algo que falta. Con `soul`, toda la que ofrece esa alma, y cada
+ * persona dice cuántas. Sale de las filas de la página: vale en la primera, que es la que lo pide.
  */
 export async function matchPeople(
   db: Drizzle,
