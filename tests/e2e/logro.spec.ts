@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 
 import { MODES } from '../../src/lib/theme/theme.ts'
 import { frame } from './frame.ts'
+import { expectImageLoaded } from './images.ts'
 import { seedAchievement as logro } from './seed/achievements.ts'
 import { outsidePrerequisite, seedGuide } from './seed/guides.ts'
 
@@ -237,11 +238,7 @@ test.describe('página de logro', () => {
       'src',
       /\/api\/media\/file\//,
     )
-    expect(
-      await task('Mazmorra Kumijo')
-        .locator('img')
-        .evaluate((img: HTMLImageElement) => img.naturalWidth),
-    ).toBeGreaterThan(0)
+    await expectImageLoaded(task('Mazmorra Kumijo').locator('img'))
     await expect(task('Mazmorras nivel 200').locator('img')).toHaveAttribute(
       'src',
       '/img/game/jefes/crunchidor.webp',
