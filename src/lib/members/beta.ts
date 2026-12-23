@@ -2,7 +2,7 @@
 // (`MEMBERS_BETA_EMAILS` más la del panel, beta-testers.ts) se registran, entran y reciben correo. El
 // rechazo es el mismo exista o no una cuenta con ese correo: nada aquí delata a un miembro
 // (docs/legacy/security.md, «Beta allowlist» y «Account enumeration»).
-import type { BetterAuthPlugin } from 'better-auth'
+import type { BetterAuthPlugin, GenericEndpointContext } from 'better-auth'
 import { APIError, createAuthMiddleware, isAPIError } from 'better-auth/api'
 import { buildSyntheticUserOutput, parseUserOutput } from 'better-auth/db'
 
@@ -62,6 +62,30 @@ export async function allowSessionCreate(
 }
 
 /**
+ * El cuerpo con el que Better Auth responde a un registro cuyo correo ya existe: `token: null` y
+ * un usuario inventado, igual que el de un registro nuevo.
+ */
+export function syntheticSignUp(
+  { options, generateId }: Pick<GenericEndpointContext['context'], 'options' | 'generateId'>,
+  { name, email, image }: { name: string; email: string; image?: unknown },
+) {
+  const now = new Date()
+  const synthetic = buildSyntheticUserOutput(options, {
+    id: generateId({ model: 'user' }) || crypto.randomUUID(),
+    name,
+    email: email.toLowerCase(),
+    emailVerified: false,
+    image: typeof image === 'string' ? image : null,
+    createdAt: now,
+    updatedAt: now,
+  })
+  return {
+    token: null,
+    user: parseUserOutput(options, synthetic as Parameters<typeof parseUserOutput>[1]),
+  }
+}
+
+/**
  * La beta como complemento de Better Auth:
  * - Entrar con un correo fuera de la lista se corta antes de mirar si existe, con el mismo 401
  *   de una clave que no vale, tenga o no cuenta.
@@ -114,23 +138,7 @@ export function memberBeta(env: Env, testers: BetaTesters = NO_PANEL_TESTERS): B
             // Mismo trabajo que el registro de un correo que ya existe, para el mismo tiempo; y
             // aquí `haveIBeenPwned` rechaza las claves filtradas como en cualquier registro.
             await ctx.context.password.hash(password)
-            const now = new Date()
-            const synthetic = buildSyntheticUserOutput(ctx.context.options, {
-              id: ctx.context.generateId({ model: 'user' }) || crypto.randomUUID(),
-              name,
-              email: email.toLowerCase(),
-              emailVerified: false,
-              image: typeof image === 'string' ? image : null,
-              createdAt: now,
-              updatedAt: now,
-            })
-            return ctx.json({
-              token: null,
-              user: parseUserOutput(
-                ctx.context.options,
-                synthetic as Parameters<typeof parseUserOutput>[1],
-              ),
-            })
+            return ctx.json(syntheticSignUp(ctx.context, { name, email, image }))
           }),
         },
       ],

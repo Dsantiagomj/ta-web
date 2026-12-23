@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { DEVICE_COOKIE } from '@/lib/members/devices'
 
 import {
+  BREACHED_PASSWORD,
   SECRET,
   authFor,
   cookieFrom,
@@ -234,6 +235,69 @@ describe('el límite de cuentas por dispositivo', () => {
     expect(inList.status).toBe(403)
     expect(outOfList.status).toBe(403)
     expect(await outOfList.json()).toEqual(await inList.json())
+  })
+
+  it('cuenta un registro por correo, cree o no la cuenta, y repetirlo no suma', async () => {
+    const existing = freshEmail()
+    expect((await signUp(auth, existing)).status).toBe(200)
+    const inBeta = authFor(payload, { MEMBERS_ENABLED: '1', MEMBERS_BETA_EMAILS: freshEmail() })
+    const cases = [
+      [auth, freshEmail()],
+      [auth, existing],
+      [inBeta, freshEmail()],
+    ] as const
+
+    for (const [server, email] of cases) {
+      const device = withDevice(freshDevice())
+      const statuses = []
+      for (let i = 0; i < 2; i++) {
+        statuses.push((await signUp(server, email, undefined, device)).status)
+      }
+      for (let i = 0; i < 3; i++) {
+        statuses.push((await signUp(auth, freshEmail(), undefined, device)).status)
+      }
+      expect(statuses).toEqual([200, 200, 200, 200, 403])
+    }
+  })
+
+  it('repetir un correo registrado aquí hace más de 30 días vuelve a contar uno', async () => {
+    const id = freshDevice()
+    const device = withDevice(id)
+    const old = freshEmail()
+    expect((await signUp(auth, old, undefined, device)).status).toBe(200)
+    await payload.db.drizzle.execute(sql`
+      UPDATE member_device SET created_at = now() - interval '31 days'
+      WHERE device_hash = ${hashOf(id)}`)
+
+    const statuses = []
+    for (const email of [old, freshEmail(), freshEmail(), freshEmail()]) {
+      statuses.push((await signUp(auth, email, undefined, device)).status)
+    }
+    expect(statuses).toEqual([200, 200, 200, 403])
+  })
+
+  it('a Google solo le cuentan las cuentas creadas en ese navegador', async () => {
+    const id = freshDevice()
+    const existing = freshEmail()
+    expect((await signUp(auth, existing)).status).toBe(200)
+    await signUp(auth, existing, undefined, withDevice(id))
+    await signUp(auth, freshEmail(), undefined, withDevice(id))
+    await signUp(auth, freshEmail(), undefined, withDevice(id))
+    expect((await signUp(auth, freshEmail(), undefined, withDevice(id))).status).toBe(403)
+
+    const email = freshEmail()
+    const user = { id: `g-${email}`, email, verified: true }
+    const response = await oauthCallback(auth, network, 'google', user, { device: id })
+    expect(redirectOf(response)?.pathname).toBe('/cuenta')
+    expect(await memberCount(email)).toBe(1)
+  })
+
+  it('un registro que falla no cuenta', async () => {
+    const id = freshDevice()
+    for (let i = 0; i < 3; i++) {
+      expect((await signUp(auth, freshEmail(), BREACHED_PASSWORD, withDevice(id))).status).toBe(400)
+    }
+    expect((await signUp(auth, freshEmail(), undefined, withDevice(id))).status).toBe(200)
   })
 
   it('Google no crea una cuenta nueva desde un navegador lleno y vuelve con el motivo', async () => {

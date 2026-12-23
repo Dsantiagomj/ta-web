@@ -4,13 +4,14 @@
 // secreto de Better Auth, nunca los valores. Sin huella del navegador: borrar las cookies o una
 // ventana privada se lo salta, y no se pretende más. Es un freno para quien abre cuentas de más
 // para tener más personajes, y el panel ve el resto (/admin/dispositivos).
-import { createHmac, randomBytes } from 'node:crypto'
+import { createHmac, randomBytes, randomUUID } from 'node:crypto'
 
-import { and, count, eq, gt, sql } from '@payloadcms/db-postgres/drizzle'
+import { and, count, eq, gt, lte, sql } from '@payloadcms/db-postgres/drizzle'
 import type { BetterAuthPlugin, GenericEndpointContext } from 'better-auth'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
 
-import { memberDevice } from './schema'
+import { member, memberDevice, memberRateLimit } from './schema'
+import type { SettleAttempt, SignUpAttempt, SignUpAttempts } from './sign-up-attempt'
 import type { Drizzle } from './viewer'
 
 type Env = Record<string, string | undefined>
@@ -37,8 +38,8 @@ export function signUpsPerDevice(env: Env): number {
   return Number(raw)
 }
 
-/** HMAC-SHA256 en base64url; `kind` separa los ids de dispositivo de las IP. */
-export function deviceHmac(secret: string, kind: 'device' | 'ip', value: string): string {
+/** HMAC-SHA256 en base64url; `kind` separa los ids de dispositivo, las IP y los correos. */
+export function deviceHmac(secret: string, kind: 'device' | 'ip' | 'email', value: string): string {
   return createHmac('sha256', secret).update(`${kind}:${value}`).digest('base64url')
 }
 
@@ -79,7 +80,7 @@ export function deviceIdFor(ctx: RequestContext): string | undefined {
   return id
 }
 
-/** Los registros de las últimas 30 jornadas desde un dispositivo. */
+/** Las cuentas creadas en las últimas 30 jornadas desde un dispositivo. */
 export async function deviceSignUps(
   db: Drizzle,
   deviceHash: string,
@@ -88,14 +89,61 @@ export async function deviceSignUps(
   const [row] = await db
     .select({ total: count() })
     .from(memberDevice)
+    .where(createdFrom(deviceHash, now))
+  return row?.total ?? 0
+}
+
+const createdFrom = (deviceHash: string, now: number) =>
+  and(
+    eq(memberDevice.deviceHash, deviceHash),
+    eq(memberDevice.signedUp, true),
+    gt(memberDevice.createdAt, new Date(now - DEVICE_WINDOW_DAYS * DAY_MS)),
+  )
+
+/**
+ * Los registros con correo de esas jornadas que respondieron bien sin crear cuenta, uno por
+ * correo: ya estaba registrado o está fuera de la beta (`noteSignUp`).
+ */
+async function otherSignUps(db: Drizzle, deviceHash: string, now = Date.now()): Promise<number> {
+  const [row] = await db
+    .select({ total: count() })
+    .from(memberRateLimit)
     .where(
       and(
-        eq(memberDevice.deviceHash, deviceHash),
-        eq(memberDevice.signedUp, true),
-        gt(memberDevice.createdAt, new Date(now - DEVICE_WINDOW_DAYS * DAY_MS)),
+        sql`starts_with(${memberRateLimit.key}, ${deviceKey(deviceHash)})`,
+        gt(memberRateLimit.lastRequest, now),
       ),
     )
   return row?.total ?? 0
+}
+
+const deviceKey = (deviceHash: string, emailHash = '') => `signup-device:${deviceHash}:${emailHash}`
+
+/**
+ * Apunta un registro que respondió bien sin crear cuenta. Uno por correo, aunque se repita, y
+ * ninguno si ese correo ya se registró desde este mismo dispositivo: ya cuenta en `member_device`.
+ */
+async function noteSignUp(
+  db: Drizzle,
+  { hash, emailHash, email }: NonNullable<SignUpAttempt['device']>,
+  now = Date.now(),
+) {
+  const [own] = await db
+    .select({ id: memberDevice.memberId })
+    .from(memberDevice)
+    .innerJoin(member, eq(member.id, memberDevice.memberId))
+    .where(and(createdFrom(hash, now), eq(member.email, email)))
+  if (own) return
+  // `last_request` es el fin del plazo, como en los demás contadores del registro.
+  const lastRequest = now + DEVICE_WINDOW_DAYS * DAY_MS
+  await db
+    .insert(memberRateLimit)
+    .values({ id: randomUUID(), key: deviceKey(hash, emailHash), count: 1, lastRequest })
+    .onConflictDoUpdate({
+      target: memberRateLimit.key,
+      set: { lastRequest },
+      setWhere: lte(memberRateLimit.lastRequest, now),
+    })
 }
 
 export interface DeviceVisit {
@@ -125,14 +173,17 @@ const errorName = (error: unknown) => (error instanceof Error ? error.name : 'Er
 
 /**
  * Lo que auth.ts engancha a Better Auth. `full` dice si un dispositivo ya llegó al límite; si
- * la base falla, deja pasar (el registro sigue con Turnstile y el límite por IP).
+ * la base falla, deja pasar (el registro sigue con Turnstile y el límite por IP). Al registro con
+ * correo le cuentan todos los suyos; a Google y Discord, solo las cuentas creadas.
  */
-export function memberDevices(db: Drizzle, env: Env) {
+export function memberDevices(db: Drizzle, env: Env, attempts: SignUpAttempts) {
   const limit = signUpsPerDevice(env)
 
-  async function full(secret: string, id: string): Promise<boolean> {
+  async function full(secret: string, id: string, withEmail = false): Promise<boolean> {
     try {
-      return (await deviceSignUps(db, deviceHmac(secret, 'device', id))) >= limit
+      const hash = deviceHmac(secret, 'device', id)
+      const others = withEmail ? await otherSignUps(db, hash) : 0
+      return others + (await deviceSignUps(db, hash)) >= limit
     } catch (error) {
       console.error(`No se pudo leer el límite del dispositivo (${errorName(error)})`)
       return false
@@ -184,14 +235,22 @@ export function memberDevices(db: Drizzle, env: Env) {
         {
           matcher: (context) => context.path === '/sign-up/email',
           handler: createAuthMiddleware(async (ctx) => {
-            const id = deviceIdFrom(header(ctx, 'cookie'))
-            if (!id) {
-              const fresh = deviceIdFor(ctx)
-              if (fresh) giveCookie(ctx, fresh)
-              return
-            }
-            if (await full(ctx.context.secret, id)) {
+            const { secret } = ctx.context
+            const known = deviceIdFrom(header(ctx, 'cookie'))
+            if (known && (await full(secret, known, true))) {
               throw APIError.from('FORBIDDEN', DEVICE_SIGN_UP_LIMIT)
+            }
+            const id = known ?? deviceIdFor(ctx)
+            if (!id) return
+            if (!known) giveCookie(ctx, id)
+            const attempt = attempts.current()
+            const given = (ctx.body as { email?: unknown } | undefined)?.email
+            if (!attempt || typeof given !== 'string') return
+            const email = given.toLowerCase()
+            attempt.device = {
+              hash: deviceHmac(secret, 'device', id),
+              emailHash: deviceHmac(secret, 'email', email),
+              email,
             }
           }),
         },
@@ -213,8 +272,24 @@ export function memberDevices(db: Drizzle, env: Env) {
     },
   }
 
+  /** Un registro cuenta para el dispositivo cree o no la cuenta; si dio error, no. */
+  const settle: SettleAttempt = async ({ device, accountCreated }, accepted) => {
+    if (!device || !accepted) return
+    try {
+      // Con la cuenta creada cuenta su fila de `member_device`; sobra lo apuntado antes.
+      if (accountCreated) {
+        const key = deviceKey(device.hash, device.emailHash)
+        await db.delete(memberRateLimit).where(eq(memberRateLimit.key, key))
+      } else await noteSignUp(db, device)
+    } catch (error) {
+      // Contar el dispositivo nunca tumba un registro.
+      console.error(`No se pudo contar el registro del dispositivo (${errorName(error)})`)
+    }
+  }
+
   return {
     plugin,
+    settle,
     /**
      * El alta por Google o Discord desde un navegador lleno no crea al miembro. Lanza: el
      * callback de Better Auth convierte el código en `?error=DEVICE_SIGN_UP_LIMIT` de la URL de

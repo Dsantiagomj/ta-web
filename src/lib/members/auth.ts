@@ -31,6 +31,7 @@ import { sendMemberEmail, type MemberEmail } from './email'
 import { membersMode } from './flags'
 import { member, memberTables } from './schema'
 import { freeSessionLimit, trimFreeSessions } from './session-limit'
+import { memberSignUpAtomic, signUpAttempts } from './sign-up-attempt'
 import { memberSignUpCap } from './sign-up-cap'
 import {
   memberAccountLinking,
@@ -483,7 +484,7 @@ function memberDatabaseHooks(
   env: Env,
   testers: BetaTesters,
   devices: ReturnType<typeof memberDevices>,
-  signUpCap: ReturnType<typeof memberSignUpCap>,
+  signUpAtomic: ReturnType<typeof memberSignUpAtomic>,
 ) {
   return {
     user: {
@@ -501,6 +502,7 @@ function memberDatabaseHooks(
           await devices.checkUserCreate(context)
         },
         after: async (user: { id: string }, context: GenericEndpointContext | null) => {
+          signUpAtomic.afterUserCreate(user, context)
           await devices.afterUserCreate(user, context)
         },
       },
@@ -557,8 +559,8 @@ function memberDatabaseHooks(
           account: { userId: string; providerId: string },
           context: GenericEndpointContext | null,
         ) => ((await allowAccountCreate(account, context)) ? undefined : false),
-        // La cuenta con correo y clave ya existe: su cupo del día queda gastado (sign-up-cap.ts).
-        after: async (account: { providerId: string }) => signUpCap.afterAccountCreate(account),
+        // El registro está completo (sign-up-attempt.ts).
+        after: async () => signUpAtomic.afterAccountCreate(),
       },
     },
   } satisfies BetterAuthOptions['databaseHooks']
@@ -572,16 +574,22 @@ export function createMemberAuth<Plugins extends BetterAuthPlugin[] = []>(
     testers = betaTestersFromDb(db),
   }: { env: Env; plugins?: Plugins; testers?: BetaTesters },
 ) {
-  const devices = memberDevices(db, env)
-  const signUpCap = memberSignUpCap(db, env)
-  const guards = [signUpCap.plugin, devices.plugin]
+  const attempts = signUpAttempts()
+  const signUpAtomic = memberSignUpAtomic(db, attempts)
+  const signUpCap = memberSignUpCap(db, env, attempts)
+  const devices = memberDevices(db, env, attempts)
+  const guards = [signUpCap.plugin, devices.plugin, signUpAtomic.plugin]
   const auth = betterAuth({
     ...memberAuthOptions(env, testers),
     database: drizzleAdapter(db, { provider: 'pg', schema: memberTables }),
-    databaseHooks: memberDatabaseHooks(db, env, testers, devices, signUpCap),
+    databaseHooks: memberDatabaseHooks(db, env, testers, devices, signUpAtomic),
     plugins: [...memberAuthPlugins(env, testers, guards), ...(plugins ?? [])] as unknown as Plugins,
   })
-  auth.handler = signUpCap.handler(auth.handler)
+  auth.handler = attempts.handler(auth.handler, [
+    signUpAtomic.settle,
+    signUpCap.settle,
+    devices.settle,
+  ])
   return auth
 }
 
