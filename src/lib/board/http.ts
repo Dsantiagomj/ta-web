@@ -474,7 +474,10 @@ export function handleBoardMute(
   })
 }
 
-/** DELETE /api/tablero/bloqueos/[personId]: deshace ese bloqueo; responde igual si no lo había. */
+/**
+ * DELETE /api/tablero/bloqueos/[personId]: deshace ese bloqueo, por el personaje o por el `id` de la
+ * lista, que sirve también si lo borraron; responde igual si no lo había.
+ */
 export function handleBoardUnmute(
   request: Request,
   personId: string,

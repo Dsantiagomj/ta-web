@@ -54,6 +54,19 @@ describe('BlockedCard', () => {
     expect(host.querySelector('ul')).toBeNull()
   })
 
+  it('quien borró el personaje sale sin nombre, y también se desbloquea', async () => {
+    act(() => root.unmount())
+    root = createRoot(host)
+    act(() => root.render(<BlockedCard people={[{ ...people[1]!, name: null }]} />))
+    expect(names()).toEqual(['Un personaje borrado'])
+    fetched.mockImplementation(async () => new Response(null, { status: 204 }))
+    await unblock('un personaje borrado')
+    expect(fetched.mock.calls[0]![0]).toBe('/api/tablero/bloqueos/nara')
+    expect(host.querySelector('[role="status"]')?.textContent).toBe(
+      'Desbloqueaste a un personaje borrado.',
+    )
+  })
+
   it('si falla, sigue bloqueada y lo dice', async () => {
     fetched.mockImplementation(async () => new Response('{}', { status: 500 }))
     await unblock('Kiwi')

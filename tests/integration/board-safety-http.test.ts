@@ -100,7 +100,7 @@ type Answer = {
     joined: { person: { name: string } }[]
     removed: boolean
   }
-  people?: { person: { id: string; name: string }; at: string }[]
+  people?: { id: string; person: { id: string; name: string } | null; at: string }[]
 }
 async function answerOf(response: Response): Promise<Answer> {
   const text = await response.text()
@@ -466,6 +466,43 @@ describe('bloquear a alguien', () => {
     expect(await mutes(lin)).toMatchObject([{ person: { name: 'Kiwi' } }])
     await unmute(lin, kiwi.profile)
     expect(await db().select().from(memberMute).where(eq(memberMute.memberId, lin.id))).toEqual([])
+  })
+
+  it('si borra el personaje por el que se bloqueó, sigue en la lista sin nombre y se puede quitar', async () => {
+    const [lin, kiwi, nox] = await Promise.all([
+      board.person('Lin'),
+      board.person('Kiwi'),
+      board.person('Nox'),
+    ])
+    await db()
+      .insert(memberProfile)
+      .values({ memberId: kiwi.id, name: 'Otro de Kiwi', breedId: 2, gender: 'm' })
+    await mute(lin, kiwi.profile)
+    await mute(lin, nox.profile)
+    await mute(nox, kiwi.profile)
+    const [, before] = (await mutes(lin))!
+    await db().delete(memberProfile).where(eq(memberProfile.id, kiwi.profile))
+
+    const list = (await mutes(lin))!
+    expect(list.map(({ person }) => person?.name ?? null)).toEqual(['Nox', null])
+    // El mismo de antes: una página ya abierta lo quita igual.
+    expect(list[1]).toEqual({ ...before, person: null })
+    // Ni la cuenta ni otro personaje suyo, ni algo que diga que es la misma persona que bloqueó Nox.
+    expect(JSON.stringify(list)).not.toContain(kiwi.id)
+    expect(JSON.stringify(list)).not.toContain('Otro de Kiwi')
+    const [other] = (await mutes(nox))!
+    expect(other!.id).not.toBe(list[1]!.id)
+
+    // Solo lo quita quien lo puso, y solo ese.
+    expect((await unmute(kiwi, list[1]!.id)).status).toBe(204)
+    expect((await unmute(nox, list[1]!.id)).status).toBe(204)
+    expect(await mutes(lin)).toHaveLength(2)
+    expect((await unmute(lin, list[1]!.id)).status).toBe(204)
+    expect(await mutes(lin)).toEqual([list[0]])
+    expect(await mutes(nox)).toEqual([other])
+    // Con el personaje vivo, también vale.
+    await unmute(lin, list[0]!.id)
+    expect(await mutes(lin)).toEqual([])
   })
 
   it('a uno mismo no, y a un id inventado tampoco', async () => {

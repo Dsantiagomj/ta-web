@@ -10,7 +10,14 @@ import { privacidadStrings } from './strings'
 
 const s = privacidadStrings.blocked
 
-export type BlockedPerson = { id: string; name: string; head: string | null; since: string }
+export type BlockedPerson = {
+  /** El del bloqueo: sirve aunque el personaje ya no exista. */
+  id: string
+  /** `null` si esa persona borró el personaje. */
+  name: string | null
+  head: string | null
+  since: string
+}
 
 /**
  * A quién bloqueó en el tablero de anuncios, y deshacerlo. La página solo la pone si hay alguien;
@@ -49,11 +56,11 @@ export function BlockedCard({ people }: { people: BlockedPerson[] }) {
                 {row.head ? (
                   <StaticImg src={row.head} width={64} height={64} />
                 ) : (
-                  row.name.slice(0, 1).toUpperCase()
+                  (row.name?.slice(0, 1).toUpperCase() ?? '?')
                 )}
               </LineIcon>
               <span className="mb-session__main">
-                <strong>{row.name}</strong>
+                <strong>{row.name ?? s.deleted}</strong>
                 <span>{s.since(row.since)}</span>
               </span>
               <button
