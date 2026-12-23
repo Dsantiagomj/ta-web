@@ -46,7 +46,7 @@ export function readText(
 /**
  * El `localStorage` buscado en cada uso, para lo que vive mientras la página esté abierta. Leer y
  * escribir lanzan si el navegador no deja: el progreso lo necesita, porque «no se pudo leer» no
- * puede pasar por «no hay nada» (`openProgress`, `writeProgress`).
+ * puede pasar por «no hay nada» (`followProgress`, `updateProgress`).
  */
 export const pageStorage: Pick<StorageLike, 'getItem' | 'setItem'> = {
   getItem: (key) => window.localStorage.getItem(key),

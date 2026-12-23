@@ -2,9 +2,9 @@
 // `start.ts` solo cuando /api/me dice que hay sesión, así que con las cuentas apagadas o sin
 // sesión este código no se descarga.
 //
-// - Las escrituras se apuntan solas: las islas guardan `ta-web:progress` con `writeProgress` y
-//   este módulo escucha ese guardado (`onProgressWrite`, en el almacén), saca lo que cambió y lo
-//   deja en la cola (queue.ts), en localStorage. Se envía con un retraso (debounce) y, sin él, al ocultar la
+// - Las escrituras se apuntan solas: todo guardado de `ta-web:progress` pasa por su almacén y
+//   este módulo lo escucha (`onProgressWrite`), saca lo que cambió y lo deja en la cola
+//   (queue.ts), en localStorage. Se envía con un retraso (debounce) y, sin él, al ocultar la
 //   pestaña (`visibilitychange`) o cerrarla (`pagehide`).
 // - Sin red, o con el servidor caído, la cola se queda y se reintenta con espera creciente y
 //   al volver la red. Con un 429 se espera lo que diga `Retry-After`; con un 401 se deja de
@@ -23,9 +23,9 @@ import {
 } from '@/lib/browser-storage/storage'
 import { mergeProgress } from '@/lib/checklists/progress/merge'
 import {
+  commitProgress,
   onProgressWrite,
   parseProgress,
-  commitProgress,
   readProgress,
   updateProgress,
 } from '@/lib/checklists/progress/store'

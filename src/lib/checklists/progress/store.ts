@@ -227,37 +227,6 @@ const progressKey: StoredKey<Progress> = { name: PROGRESS_KEY, ...progressFormat
 export const readProgress = (storage: Pick<ProgressStorage, 'getItem'>): Progress =>
   readKey(storage, progressKey)
 
-/**
- * El progreso de una isla abierta. Otra pestaña puede guardar sin que esta se entere a tiempo (la
- * página dormía en la caché de «atrás»): quien va a cambiar algo pide antes `changed()` y parte de
- * ahí; si no, su copia vieja borraría lo que guardó la otra. Una lectura que falla no es «no hay
- * nada»: solo se escribe encima de lo que aquí se leyó.
- */
-export function openProgress(storage: ProgressStorage) {
-  /** Lo último leído o escrito aquí; `undefined` si aún no se pudo leer. */
-  let seen: string | null | undefined
-  const text = () => readText(storage, PROGRESS_KEY)
-  /** Lo guardado, si ya no es lo último que se leyó o escribió aquí. */
-  const changed = (): Progress | undefined => {
-    const now = text()
-    if (now === undefined || now === seen) return undefined
-    seen = now
-    return parseProgress(now)
-  }
-  return {
-    /** Lo guardado al abrir; vacío si no se pudo leer. */
-    initial: changed() ?? emptyProgress(),
-    changed,
-    /** `writeProgress`, solo si lo guardado sigue siendo lo que se leyó; false si no. */
-    write(progress: Progress): boolean {
-      if (seen === undefined || text() !== seen) return false
-      if (!writeProgress(storage, progress)) return false
-      seen = progressKey.text(progress)
-      return true
-    },
-  }
-}
-
 type ProgressWriteListener = (
   before: string | null,
   after: string,
