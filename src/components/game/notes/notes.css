@@ -54,10 +54,6 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-.nt__h b {
-  color: var(--color-ink-2);
-  font-weight: 700;
-}
 .nt__txt {
   margin: 0;
   color: var(--color-ink);
@@ -180,10 +176,12 @@
   color: var(--color-ink-2);
   cursor: help;
 }
-.nt__ro button:hover,
-.nt__ro button:focus-visible {
+.nt__ro button:hover {
   background: var(--color-chip);
-  outline: none;
+}
+.nt__ro button:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 0.1875rem;
 }
 .nt__ro button svg {
   width: 1rem;
@@ -253,7 +251,7 @@
   outline-offset: 0.1875rem;
 }
 /* La nota de un paso: una línea fina bajo su texto, con el lápiz, la nota y sus acciones. El
-   encabezado («Tu nota · Lin») queda para el lector de pantalla. */
+   encabezado («Tu nota») queda para el lector de pantalla. */
 .nt__line {
   display: flex;
   flex-wrap: wrap;

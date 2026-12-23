@@ -3,10 +3,11 @@
 // Las notas en los pasos (PREM-12; DESIGN.md, Quest notes). La guía es ISR y no sabe quién la
 // lee: solo deja `data-step` en cada paso y un hueco `[data-notes]` oculto bajo la cabecera.
 // Esta isla la monta el menú de la cuenta (`AccountButton`), que solo existe con sesión, así que
-// quien no ha entrado nunca baja este módulo. Pide las notas del personaje activo y pinta un
-// hueco al final de cada paso (con el lápiz junto a su texto) y otro para la guía: bajo la
-// cabecera si ya tiene nota, y si no, «Dejar una nota para la próxima vez» en la tarjeta del final
-// (`[data-notes-add]`). Sin Premium no hay nada aquí: el único mensaje es el del final de la guía.
+// quien no ha entrado nunca baja este módulo. Pide las notas de la cuenta, las mismas con
+// cualquier personaje, y pinta un hueco al final de cada paso (con el lápiz junto a su texto) y
+// otro para la guía: bajo la cabecera si ya tiene nota, y si no, «Dejar una nota para la próxima
+// vez» en la tarjeta del final (`[data-notes-add]`). Sin Premium no hay nada aquí: el único
+// mensaje es el del final de la guía.
 // Con el Premium terminado, las notas se leen con un candado y no se cambian.
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -56,25 +57,8 @@ const LockIcon = () => (
   </Icon>
 )
 
-/** El personaje activo, como lo tiene el menú de la cuenta; sin él, el principal de la cuenta. */
-export interface NotesCharacter {
-  id: string
-  name: string
-}
-
-export function NotesIsland({
-  guideId,
-  mount,
-  character,
-}: {
-  guideId: number
-  mount: HTMLElement
-  character?: NotesCharacter
-}) {
-  const profile = character?.id
-  // La respuesta va con el personaje que la pidió: al cambiar, la del anterior deja de valer.
-  const [loaded, setLoaded] = useState<{ profile?: string; reply: NotesReply | null } | null>(null)
-  const reply = loaded && loaded.profile === profile ? loaded.reply : null
+export function NotesIsland({ guideId, mount }: { guideId: number; mount: HTMLElement }) {
+  const [reply, setReply] = useState<NotesReply | null>(null)
   // Un hueco por paso con clave estable; se cuelgan al final del paso en el efecto de abajo.
   const [slots] = useState(() =>
     [...document.querySelectorAll<HTMLElement>('li[data-step]')]
@@ -95,19 +79,17 @@ export function NotesIsland({
     }
   }, [slots])
 
-  // Las notas del personaje activo: al cambiar de personaje, las suyas.
+  // Las notas de la cuenta en esta guía.
   useEffect(() => {
     const controller = new AbortController()
-    const query = new URLSearchParams({ guide: String(guideId) })
-    if (profile) query.set('profile', profile)
-    fetch(`/api/notas?${query}`, { cache: 'no-store', signal: controller.signal })
+    fetch(`/api/notas?guide=${guideId}`, { cache: 'no-store', signal: controller.signal })
       .then((response) => (response.ok ? response.json() : null))
-      .then((value: unknown) => setLoaded({ profile, reply: parseNotesReply(value) }))
+      .then((value: unknown) => setReply(parseNotesReply(value)))
       .catch(() => {
         // Sin red o con la sesión caducada, la guía se queda como la ve todo el mundo.
       })
     return () => controller.abort()
-  }, [guideId, profile])
+  }, [guideId])
 
   const guideText = reply?.notes[GUIDE_NOTE_KEY]
   const slot = reply ? guideSlot(reply) : null
@@ -142,18 +124,18 @@ export function NotesIsland({
         headers: { 'Content-Type': 'application/json' },
         // Recargar o cerrar la página justo después de «Guardar» no corta la petición.
         keepalive: true,
-        body: JSON.stringify({ guide: guideId, step, text, ...(profile && { profile }) }),
+        body: JSON.stringify({ guide: guideId, step, text }),
       })
       if (response.status === 413) return 'full'
       if (!response.ok) return 'failed'
       const saved = (await response.json()) as { text?: unknown }
       const kept = typeof saved.text === 'string' ? saved.text : text.trim()
-      setLoaded((current) => {
-        if (!current?.reply || current.profile !== profile) return current
-        const notes = { ...current.reply.notes }
+      setReply((current) => {
+        if (!current) return current
+        const notes = { ...current.notes }
         if (kept) notes[step] = kept
         else delete notes[step]
-        return { profile, reply: { ...current.reply, notes } }
+        return { ...current, notes }
       })
       return 'ok'
     } catch {
@@ -163,11 +145,10 @@ export function NotesIsland({
 
   const noteFor = (key: string) => (
     <NoteSlot
-      key={`${profile ?? ''}:${key}`}
+      key={key}
       stepKey={key}
       text={reply.notes[key]}
       canWrite={reply.canWrite}
-      who={character?.name}
       onSave={(text) => save(key, text)}
     />
   )
@@ -185,13 +166,11 @@ function NoteSlot({
   stepKey,
   text,
   canWrite,
-  who,
   onSave,
 }: {
   stepKey: string
   text: string | undefined
   canWrite: boolean
-  who: string | undefined
   onSave: (text: string) => Promise<SaveResult>
 }) {
   const isGuide = stepKey === GUIDE_NOTE_KEY
@@ -221,15 +200,7 @@ function NoteSlot({
   const heading = (
     <>
       <PenIcon />
-      <span>
-        {where}
-        {who && (
-          <>
-            {' · '}
-            <b>{who}</b>
-          </>
-        )}
-      </span>
+      <span>{where}</span>
     </>
   )
 

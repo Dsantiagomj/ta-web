@@ -136,8 +136,6 @@ export function AccountButton({ member }: { member: Member }) {
   // Lo que la sincronización pinta en la página: el diálogo de importar y su aviso (PROG-6).
   const [overlay, setOverlay] = useState<ReactNode>(null)
   const [characters, setCharacters] = useState<Characters | null>(null)
-  // Ya se sabe qué personaje está activo: antes, las notas pedirían las de otro.
-  const [synced, setSynced] = useState(false)
   // Las notas de la guía abierta (PREM-12): su módulo solo baja si la página tiene el hueco.
   const [notes, setNotes] = useState<{ Island: typeof NotesIsland; mount: HTMLElement } | null>(
     null,
@@ -168,10 +166,7 @@ export function AccountButton({ member }: { member: Member }) {
   useEffect(() => {
     void import('@/lib/progress-sync/start')
       .then((m) => m.startProgressSync(member, setOverlay))
-      .then(() => {
-        setCharacters(readCharacters(safeLocalStorage()))
-        setSynced(true)
-      })
+      .then(() => setCharacters(readCharacters(safeLocalStorage())))
     // Las guías sin conexión (PREM-14): con Premium baja las copias; sin él, borra las que queden.
     if (member.plan === 'premium' || hasOfflineState()) {
       void import('@/lib/offline/start').then((m) => m.startOffline(member))
@@ -532,12 +527,11 @@ export function AccountButton({ member }: { member: Member }) {
         </div>
       )}
       {overlay}
-      {notes && synced && notes.mount.isConnected && (
+      {notes && notes.mount.isConnected && (
         <notes.Island
           key={pathname}
           guideId={Number(notes.mount.dataset.notes)}
           mount={notes.mount}
-          character={activeCharacter(characters)}
         />
       )}
       {notice && (

@@ -14,6 +14,6 @@ export const notesStrings = {
   readOnly: 'Sin Premium puedes leer tus notas, pero no cambiarlas.',
   readOnlyLabel: 'Bloqueado: sin Premium puedes leer tus notas, pero no cambiarlas.',
   failed: 'No se pudo guardar la nota. Inténtalo de nuevo.',
-  full: 'Este personaje ya tiene demasiadas notas. Borra alguna para añadir otra.',
+  full: 'Ya tienes demasiadas notas. Borra alguna para añadir otra.',
   count: (used: number, max: number) => `${used} / ${max}`,
 } as const

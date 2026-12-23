@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { ORIGIN } from './fixtures/cuentas-api'
+import { ORIGIN, newClient } from './fixtures/cuentas-api'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium, lapsePremium } from './fixtures/cuentas-premium'
 import { seedGuide } from './seed/guides'
@@ -68,7 +68,7 @@ test('con Premium: la nota de un paso se guarda, sigue al volver y se borra; sin
   await page.goto(GUIDE)
 
   await firstStep(page).getByRole('button', { name: 'Añadir nota' }).click()
-  const field = firstStep(page).getByLabel('Tu nota · Lin')
+  const field = firstStep(page).getByLabel('Tu nota')
   await expect(field).toBeFocused()
   await field.fill('Emmy está en la segunda planta.')
   await firstStep(page).getByRole('button', { name: 'Guardar' }).click()
@@ -84,7 +84,7 @@ test('con Premium: la nota de un paso se guarda, sigue al volver y se borra; sin
 
   // Premium terminado: la nota se sigue leyendo, con su candado, y no se cambia.
   await firstStep(page).getByRole('button', { name: 'Añadir nota' }).click()
-  await firstStep(page).getByLabel('Tu nota · Lin').fill('Llevar pociones.')
+  await firstStep(page).getByLabel('Tu nota').fill('Llevar pociones.')
   await firstStep(page).getByRole('button', { name: 'Guardar' }).click()
   // «Editar» sale cuando el servidor ya la guardó. El texto no basta: también está en el campo
   // donde se escribe, y quitar el Premium antes de que llegue la petición la rechaza (403).
@@ -112,7 +112,7 @@ test('cerrar la pestaña justo después de «Guardar» o «Borrar» no pierde el
   await grantPremium(email)
   await page.goto(GUIDE)
   await firstStep(page).getByRole('button', { name: 'Añadir nota' }).click()
-  await firstStep(page).getByLabel('Tu nota · Lin').fill('Emmy está en la segunda planta.')
+  await firstStep(page).getByLabel('Tu nota').fill('Emmy está en la segunda planta.')
   await firstStep(page).getByRole('button', { name: 'Guardar' }).click()
   await page.close()
 
@@ -136,5 +136,47 @@ test('cerrar la pestaña justo después de «Guardar» o «Borrar» no pierde el
       return firstStep(last).getByRole('button', { name: 'Añadir nota' }).count()
     })
     .toBe(1)
+  await context.close()
+})
+
+test('la nota es de la cuenta: con otro personaje es la misma, y se cambia igual', async ({
+  playwright,
+  browser,
+}) => {
+  const { context, page, email, cookie } = await signedInBrowser(playwright, browser)
+  await grantPremium(email)
+  const owner = await newClient(playwright, { cookie })
+  const created = await owner.post('/api/personajes', {
+    data: { name: 'Kiwi', server: 'Draconiros', gender: 'm', breedId: 9 },
+  })
+  await owner.dispose()
+  expect(created.status()).toBe(201)
+
+  await page.goto(GUIDE)
+  await firstStep(page).getByRole('button', { name: 'Añadir nota' }).click()
+  await firstStep(page).getByLabel('Tu nota').fill('Escrita con Lin.')
+  await firstStep(page).getByRole('button', { name: 'Guardar' }).click()
+  await expect(firstStep(page).getByRole('button', { name: 'Editar' })).toBeVisible()
+
+  // Se cambia a Kiwi en el menú de la cuenta, sin salir de la guía: la nota sigue y no se vuelve a
+  // pedir.
+  const asked: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('/api/notas')) asked.push(request.url())
+  })
+  const menu = page.locator('.acct-menu')
+  await page.locator('.acct-btn').click()
+  await menu.locator('.acct-now').click()
+  await menu.getByRole('radio', { name: /Kiwi/ }).click()
+  await expect(page.locator('.acct-toast')).toContainText('Kiwi')
+  await expect(firstStep(page)).toContainText('Escrita con Lin.')
+  await firstStep(page).getByRole('button', { name: 'Editar' }).click()
+  expect(asked).toEqual([])
+  await firstStep(page).getByLabel('Tu nota').fill('Cambiada con Kiwi.')
+  await firstStep(page).getByRole('button', { name: 'Guardar' }).click()
+  await expect(firstStep(page).getByRole('button', { name: 'Editar' })).toBeVisible()
+  await page.reload()
+  await expect(firstStep(page)).toContainText('Cambiada con Kiwi.')
+  await expect(firstStep(page)).not.toContainText('Escrita con Lin.')
   await context.close()
 })
