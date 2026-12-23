@@ -470,12 +470,13 @@ describe('copias de la base', () => {
 
     // Corre el script con apt-get, pg_dump y curl falsos, que anotan sus argumentos. `earlier`
     // son copias que ya estaban en el volumen, por días de antigüedad; `stored`, las que ya
-    // están en R2.
+    // están en R2. `codes` es lo que contesta R2 a cada intento de subida (el último se repite):
+    // un código HTTP, o `000` si se corta sin respuesta.
     function run(
       env: Record<string, string | undefined>,
       fail: {
         dump?: boolean
-        upload?: boolean
+        codes?: string[]
         install?: boolean
         firstHead?: boolean
         find?: boolean
@@ -499,6 +500,7 @@ describe('copias de la base', () => {
         chmodSync(path.join(bin, name), 0o755)
       }
       if (fail.find) stub('find', 'exit 1')
+      stub('sleep', `echo "sleep $*" >> "${log}"`)
       stub('apt-get', `echo "apt-get $*" >> "${log}"\nexit ${fail.install ? 100 : 0}`)
       stub(
         'pg_dump',
@@ -519,7 +521,9 @@ describe('copias de la base', () => {
             ? `case "$*" in *" -I "*) if [ -e "${root}/asked" ]; then printf 200; exit 0; fi; touch "${root}/asked"; printf 000; exit 28;; esac`
             : '',
           `case "$*" in *" -I "*) case "$*" in ${[...stored.map((days) => `*${dumpFrom(days)}*`), '*nunca*'].join('|')}) printf 200;; *) printf 404;; esac; exit 0;; esac`,
-          fail.upload ? 'case "$*" in *aws-sigv4*) exit 22;; esac' : '',
+          `case "$*" in *aws-sigv4*) echo x >> "${root}/tries"; set -- ${(fail.codes ?? ['200']).join(' ')}`,
+          `n=$(wc -l < "${root}/tries"); while [ "$n" -gt 1 ] && [ "$#" -gt 1 ]; do shift; n=$((n - 1)); done`,
+          'printf "$1"; [ "$1" != 000 ] || exit 28;; esac',
           'exit 0',
         ].join('\n'),
       )
@@ -542,6 +546,9 @@ describe('copias de la base', () => {
         .filter((call) => call.includes('/cron/db-backup/'))
         .map((call) => JSON.parse(/\[--data\] \[(.*?)\]/.exec(call)?.[1] ?? 'null'))
 
+    const statuses = (calls: string[]) =>
+      checkIns(calls).map((checkIn: { status: string }) => checkIn.status)
+
     it('vuelca, sube la copia a R2 y avisa a Sentry de que salió bien', () => {
       const { status, stderr, calls, files } = run(ENV)
 
@@ -556,19 +563,22 @@ describe('copias de la base', () => {
       expect(upload).toMatch(/\[(-T|--upload-file)\] \[[^\]]*\/backups\/ta-web-/)
       // El aviso va al endpoint de crons de Sentry que sale del DSN, con la agenda del cron:
       // Sentry crea el monitor con la primera llamada y avisa si un día no llega ninguna.
+      // El primero dice que la corrida empezó: si se cuelga, el monitor también lo avisa.
       const checkIn = calls.find((call) => call.includes('/cron/db-backup/'))
       expect(checkIn).toContain('[https://o42.ingest.us.sentry.io/api/4567/cron/db-backup/abc123/]')
-      expect(checkIns(calls)).toEqual([
-        expect.objectContaining({
-          status: 'ok',
-          environment: 'production',
-          monitor_config: expect.objectContaining({
-            schedule: { type: 'crontab', value: '30 5 * * *' },
-            timezone: 'UTC',
+      expect(checkIns(calls)).toEqual(
+        ['in_progress', 'ok'].map((status) =>
+          expect.objectContaining({
+            status,
+            environment: 'production',
+            monitor_config: expect.objectContaining({
+              schedule: { type: 'crontab', value: '30 5 * * *' },
+              timezone: 'UTC',
+            }),
           }),
-        }),
-      ])
-      // Sube después de volcar, y avisa al final.
+        ),
+      )
+      // Vuelca antes de nada, avisa de que está en marcha, sube y avisa al final.
       const order = calls.map((call) =>
         call.startsWith('pg_dump')
           ? 'dump'
@@ -578,7 +588,12 @@ describe('copias de la base', () => {
               ? 'checkin'
               : 'other',
       )
-      expect(order.filter((step) => step !== 'other')).toEqual(['dump', 'upload', 'checkin'])
+      expect(order.filter((step) => step !== 'other')).toEqual([
+        'dump',
+        'checkin',
+        'upload',
+        'checkin',
+      ])
     })
 
     it('si pg_dump falla, no sube nada, no deja el .part y avisa a Sentry del error', () => {
@@ -587,15 +602,15 @@ describe('copias de la base', () => {
       expect(status).not.toBe(0)
       expect(files).toEqual([])
       expect(calls.some((call) => call.includes('--aws-sigv4'))).toBe(false)
-      expect(checkIns(calls)).toEqual([expect.objectContaining({ status: 'error' })])
+      expect(statuses(calls)).toEqual(['in_progress', 'error'])
     })
 
     it('si la subida falla, se queda la copia del volumen y avisa a Sentry del error', () => {
-      const { status, calls, files } = run(ENV, { upload: true })
+      const { status, calls, files } = run(ENV, { codes: ['503'] })
 
       expect(status).not.toBe(0)
       expect(files).toHaveLength(1)
-      expect(checkIns(calls)).toEqual([expect.objectContaining({ status: 'error' })])
+      expect(statuses(calls)).toEqual(['in_progress', 'error'])
     })
 
     it('sin las variables de R2 guarda la copia del volumen y avisa a Sentry del error', () => {
@@ -605,7 +620,7 @@ describe('copias de la base', () => {
       expect(files).toHaveLength(1)
       expect(files[0]).toMatch(/\.dump$/)
       expect(calls.some((call) => call.includes('--aws-sigv4'))).toBe(false)
-      expect(checkIns(calls)).toEqual([expect.objectContaining({ status: 'error' })])
+      expect(statuses(calls)).toEqual(['in_progress', 'error'])
     })
 
     it('si no se puede instalar curl, la copia del volumen ya está hecha', () => {
@@ -624,7 +639,7 @@ describe('copias de la base', () => {
       expect(status).not.toBe(0)
       expect(files).toEqual([dumpFrom(1)])
       expect(uploaded(calls)).toEqual([dumpFrom(1)])
-      expect(checkIns(calls)).toEqual([expect.objectContaining({ status: 'error' })])
+      expect(statuses(calls)).toEqual(['in_progress', 'error'])
     })
 
     it('sube la copia de hoy aunque no se puedan listar las anteriores', () => {
@@ -639,7 +654,7 @@ describe('copias de la base', () => {
 
       expect(status, stderr).toBe(0)
       expect(uploaded(calls)).toEqual([expect.not.stringMatching(dumpFrom(2)), dumpFrom(2)])
-      expect(checkIns(calls)).toEqual([expect.objectContaining({ status: 'ok' })])
+      expect(statuses(calls)).toEqual(['in_progress', 'ok'])
     })
 
     // En R2 cada copia dura 30 días desde que llega: subir una vieja alargaría la vida de los
@@ -653,17 +668,59 @@ describe('copias de la base', () => {
 
     // El candado de R2 rechaza subir otra vez una copia que ya está.
     it('no da error si la copia ya estaba en R2 y la pregunta no obtuvo respuesta', () => {
-      const { status, stderr, calls } = run(ENV, { firstHead: true, upload: true })
+      const { status, stderr, calls } = run(ENV, { firstHead: true, codes: ['403'] })
 
       expect(status, stderr).toBe(0)
-      expect(checkIns(calls)).toEqual([expect.objectContaining({ status: 'ok' })])
+      expect(statuses(calls)).toEqual(['in_progress', 'ok'])
     })
 
-    it('reintenta la subida y corta la que se queda parada', () => {
+    it('corta la subida que se queda parada', () => {
       const upload = run(ENV).calls.find(isUpload)
 
-      expect(upload).toContain('[--retry] [5] [--retry-all-errors]')
       expect(upload).toMatch(/\[--speed-limit\] \[\d+\] \[--speed-time\] \[\d+\]/)
+    })
+
+    // `100` es lo último que se lee de una subida que se corta tras el «Expect: 100-continue».
+    it.each(['000', '100', '408', '429', '500', '503'])(
+      'reintenta la subida tras un fallo pasajero (%s), esperando cada vez más',
+      (code) => {
+        const { status, stderr, calls } = run(ENV, { codes: [code, code, '200'] })
+
+        expect(status, stderr).toBe(0)
+        expect(calls.filter(isUpload)).toHaveLength(3)
+        expect(calls.filter((call) => call.startsWith('sleep'))).toEqual(['sleep 1', 'sleep 2'])
+        expect(statuses(calls)).toEqual(['in_progress', 'ok'])
+      },
+    )
+
+    it('deja de reintentar a la sexta subida fallida', () => {
+      const { status, calls } = run(ENV, { codes: ['503'] })
+
+      expect(status).not.toBe(0)
+      expect(calls.filter(isUpload)).toHaveLength(6)
+    })
+
+    // Repetir un rechazo no lo arregla: cada intento vuelve a subir la copia entera.
+    it.each(['301', '400', '403', '409', '412'])(
+      'no repite la subida que R2 rechaza (%s)',
+      (code) => {
+        const { status, stderr, calls } = run(ENV, { codes: [code] })
+
+        expect(status).not.toBe(0)
+        expect(calls.filter(isUpload)).toHaveLength(1)
+        expect(stderr).toContain(`R2 respondió ${code}`)
+        expect(statuses(calls)).toEqual(['in_progress', 'error'])
+      },
+    )
+
+    // «En marcha» más tiempo que `max_runtime` ya es un aviso: el plazo cubre el peor caso, tres
+    // copias con sus preguntas (dos por copia, de hasta cuatro intentos de un minuto) y su subida.
+    it('el monitor espera a la corrida más larga antes de darla por colgada', () => {
+      const { calls } = run(ENV)
+      const upload = Number(/end=\$\(\(\$\(date \+%s\) \+ (\d+)\)\)/.exec(DB_BACKUP_SCRIPT)?.[1])
+      const longest = 3 * (upload / 60 + 2 * 4)
+
+      expect(checkIns(calls)[0].monitor_config.max_runtime).toBeGreaterThan(longest)
     })
   })
 

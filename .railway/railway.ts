@@ -207,7 +207,7 @@ export default defineRailway((ctx) => {
   // Copias de la base: en Hobby, Railway no copia los volúmenes (las copias son del plan
   // Pro). Cada día a las 05:30 UTC esta tarea guarda un pg_dump de la base en su propio
   // volumen, se queda con las 14 más nuevas y sube cada una a un bucket de R2 fuera de
-  // Railway; al terminar avisa a un monitor de crons de Sentry (DB_BACKUP_SCRIPT, abajo). La
+  // Railway; al empezar a subir y al terminar avisa a un monitor de crons de Sentry (DB_BACKUP_SCRIPT, abajo). La
   // imagen oficial de Postgres 17 trae el pg_dump de la versión de la base. Restaurar:
   // docs/legacy/infra.md («Database backups»).
   // 5000 MB, el tamaño que Railway le dio al crearlo: sin él, cada `railway config plan`
@@ -249,12 +249,14 @@ const DB_BACKUP_CRON = '30 5 * * *'
  *   seguidos, no llega ninguna copia nueva y no se borra ninguna de las buenas.
  * - Sube a R2 (S3 con firma SigV4 de curl) la copia de hoy y las de menos de tres días que
  *   no llegaron. Las más viejas no: en R2 cada una dura 30 días desde que llega, y la
- *   política de privacidad promete un máximo. Una subida que falla se reintenta, y una parada
- *   un minuto se corta. Si aun así falla, la del volumen queda y lo intentan las dos corridas
- *   siguientes.
- * - Al salir avisa a Sentry: `ok` si todo salió bien, `error` si algo falló. Si la tarea ni
- *   arranca (o no llega a instalar curl), el monitor da la corrida por perdida a los 60
- *   minutos y Sentry avisa igual. La primera llamada crea el monitor con esta configuración.
+ *   política de privacidad promete un máximo. Una subida que falla por algo pasajero se
+ *   reintenta, y una parada un minuto se corta. Si aun así falla, la del volumen queda y lo
+ *   intentan las dos corridas siguientes.
+ * - Avisa a Sentry dos veces: `in_progress` tras volcar y, al salir, `ok` si todo salió bien o
+ *   `error` si algo falló. Si la tarea ni arranca (o no llega a instalar curl), el monitor da
+ *   la corrida por perdida a los 60 minutos; si se corta a medias, por colgada a los 120 del
+ *   primer aviso, más de lo que tarda la corrida más larga. Sentry avisa en los dos casos. La
+ *   primera llamada crea el monitor con esta configuración.
  */
 export const DB_BACKUP_SCRIPT = [
   'set -eu',
@@ -267,7 +269,7 @@ export const DB_BACKUP_SCRIPT = [
   // DSN (https://<clave>@<host>/<proyecto>).
   'checkin() { [ -n "${SENTRY_DSN:-}" ] || return 0; k=${SENTRY_DSN#*://}; k=${k%%@*}; h=${SENTRY_DSN#*@}; ' +
     'net && curl -fsS -m 30 --retry 3 -o /dev/null -X POST -H "Content-Type: application/json" ' +
-    `--data "{\\"status\\":\\"$1\\",\\"environment\\":\\"production\\",\\"monitor_config\\":{\\"schedule\\":{\\"type\\":\\"crontab\\",\\"value\\":\\"${DB_BACKUP_CRON}\\"},\\"checkin_margin\\":60,\\"max_runtime\\":60,\\"timezone\\":\\"UTC\\",\\"failure_issue_threshold\\":1,\\"recovery_threshold\\":1}}" ` +
+    `--data "{\\"status\\":\\"$1\\",\\"environment\\":\\"production\\",\\"monitor_config\\":{\\"schedule\\":{\\"type\\":\\"crontab\\",\\"value\\":\\"${DB_BACKUP_CRON}\\"},\\"checkin_margin\\":60,\\"max_runtime\\":120,\\"timezone\\":\\"UTC\\",\\"failure_issue_threshold\\":1,\\"recovery_threshold\\":1}}" ` +
     '"https://${h%%/*}/api/${h##*/}/cron/db-backup/$k/" || echo "No se pudo avisar a Sentry" >&2; }',
   'finish() { rc=$?; rm -f "$f.part"; if [ "$rc" -eq 0 ]; then checkin ok; else checkin error; fi; exit "$rc"; }',
   'trap finish EXIT',
@@ -277,15 +279,26 @@ export const DB_BACKUP_SCRIPT = [
   'bad=0; today=',
   'if pg_dump "$DATABASE_URL" -Fc --no-owner --no-privileges -f "$f.part"; then mv "$f.part" "$f"; today=$f; else echo "No se pudo volcar la base" >&2; bad=1; fi',
   'ls -lh /backups',
+  'checkin in_progress',
   '[ -n "${BACKUP_S3_ENDPOINT:-}" ] && [ -n "${BACKUP_S3_BUCKET:-}" ] && [ -n "${BACKUP_S3_ACCESS_KEY_ID:-}" ] && [ -n "${BACKUP_S3_SECRET_ACCESS_KEY:-}" ] || { echo "Faltan las variables BACKUP_S3_* del bucket de R2" >&2; exit 1; }',
   'net',
   'r2() { curl -sS --connect-timeout 30 --aws-sigv4 aws:amz:auto:s3 --user "$BACKUP_S3_ACCESS_KEY_ID:$BACKUP_S3_SECRET_ACCESS_KEY" "$@"; }',
   // Si no se sabe si una copia está en R2, se sube: el candado del bucket no deja pisarla. Por
   // eso, tras una subida fallida se vuelve a preguntar: puede que ya estuviera.
   'stored() { [ "$(r2 -I -m 60 --retry 3 -o /dev/null -w "%{http_code}" "$1")" = 200 ]; }',
-  'send() { r2 -f -m 1800 --speed-limit 1000 --speed-time 60 --retry 5 --retry-all-errors --retry-max-time 1800 -T "$1" "$2" && echo "En R2: ${1##*/}"; }',
-  // La de hoy primero, y por su nombre: sube aunque no se puedan listar las anteriores. La primera que falla corta la corrida: si R2 no responde, las demás
-  // tampoco subirían.
+  // Un rechazo de R2 (3xx o 4xx: sin permiso, o el candado de una copia que ya estaba) no se
+  // repite, porque cada intento sube la copia entera. Lo pasajero (sin respuesta, 408, 429 o
+  // 5xx), hasta seis veces y media hora en total: por eso no vale el --retry de curl, que con
+  // --retry-all-errors no distingue uno de otro.
+  'send() { n=0; w=1; end=$(($(date +%s) + 1800)); while :; do ' +
+    'if c=$(r2 -m "$((end - $(date +%s)))" --speed-limit 1000 --speed-time 60 -o /dev/null -w "%{http_code}" -T "$1" "$2"); then ' +
+    'case "$c" in 2??) echo "En R2: ${1##*/}"; return 0;; esac; fi; ' +
+    'echo "R2 respondió ${c:-000} a ${1##*/}" >&2; ' +
+    'case "$c" in 408|429) ;; [34]??) return 1;; esac; ' +
+    'n=$((n + 1)); [ "$n" -lt 6 ] && [ "$(($(date +%s) + w + 60))" -lt "$end" ] || return 1; ' +
+    'sleep "$w"; w=$((w * 2)); done; }',
+  // La de hoy primero, y por su nombre: sube aunque no se puedan listar las anteriores. La
+  // primera que falla corta la corrida: si R2 no responde, las demás tampoco subirían.
   'for d in $today $(find /backups -name "ta-web-*.dump" ! -name "${f##*/}" -mtime -3 | sort -r); do u=$BACKUP_S3_ENDPOINT/$BACKUP_S3_BUCKET/${d##*/}; stored "$u" || send "$d" "$u" || stored "$u"; done',
   'exit "$bad"',
 ].join('; ')
