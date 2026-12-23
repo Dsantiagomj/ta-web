@@ -9,6 +9,9 @@ import { AccountButton } from '@/components/site/AccountButton'
 // vigila que se pida, sin que corra de verdad.
 const startProgressSync = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync }))
+// Los trozos de Premium que esta prueba no mira: sin esto, llegaban al acabar y la rompían.
+vi.mock('@/components/game/team-island', () => ({ startTeam: vi.fn() }))
+vi.mock('@/components/game/quest-done-island', () => ({ startQuestDone: vi.fn() }))
 // PROG-7: lo que corre antes de salir (enviar y borrar el progreso del navegador).
 const beforeSignOut = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/progress-sync/signout', () => ({ beforeSignOut }))

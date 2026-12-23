@@ -15,6 +15,10 @@ import {
 // prueba es progress-sync-switch.test.ts); aquí se mira qué pide el botón y qué dice.
 const startProgressSync = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/progress-sync/start', () => ({ startProgressSync }))
+// Los trozos de Premium que esta prueba no mira: sin esto, llegaban al acabar y la rompían.
+vi.mock('@/components/game/resume-island', () => ({ startResume: vi.fn() }))
+vi.mock('@/components/game/team-island', () => ({ startTeam: vi.fn() }))
+vi.mock('@/components/game/quest-done-island', () => ({ startQuestDone: vi.fn() }))
 const switchCharacter = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/progress-sync/switch', () => ({ switchCharacter }))
 // Con Premium el botón arranca las guías sin conexión, que aquí no se miran: sin esto su módulo

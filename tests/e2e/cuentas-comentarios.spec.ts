@@ -17,8 +17,11 @@ async function open(page: Page, path = GUIDE) {
   await page.goto(path)
   await section(page).scrollIntoViewIfNeeded()
   await expect(section(page).getByRole('heading', { level: 2, name: 'Comentarios' })).toBeVisible()
-  // La isla puede no haber llegado aún: que no diga «Cargando» no basta.
-  await expect(section(page).locator('.cmts-island')).toHaveAttribute('aria-busy', 'false')
+  // La isla puede no haber llegado aún: que no diga «Cargando» no basta. Si la web no contesta por
+  // el miembro, espera dos veces 3 s antes de leer los públicos.
+  await expect(section(page).locator('.cmts-island')).toHaveAttribute('aria-busy', 'false', {
+    timeout: 15_000,
+  })
 }
 
 /** Axe mide el color con la opacidad del momento: se espera a que acaben las animaciones. */

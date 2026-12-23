@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
+import { STATE_KEY } from '../../src/lib/progress-sync/queue'
 import { signedInBrowser } from './fixtures/cuentas-personaje'
 import { grantPremium } from './fixtures/cuentas-premium'
 import { indexChecklists } from './seed/checklists-index'
@@ -20,6 +21,12 @@ async function openOcre(page: Page, account: { email: string; password: string }
   await expect(page).toHaveURL(new RegExp(`/vista-previa/${ocre.slug}(#.*)?$`))
   // La isla está lista cuando suelta las casillas.
   await expect(page.locator('[data-sl-own]').first()).toBeEnabled()
+  // Lo marcado antes de que la cuenta se ate a este navegador se ofrece para importar, y ese
+  // diálogo tapa la página.
+  await page.waitForFunction(
+    (key) => JSON.parse(localStorage.getItem(key) ?? '{}').profile,
+    STATE_KEY,
+  )
 }
 
 // Cada alma sale en las dos vistas (por etapa y por región): se mira la que se ve.
