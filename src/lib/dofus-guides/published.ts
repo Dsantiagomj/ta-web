@@ -2,10 +2,11 @@ import { cache } from 'react'
 
 import { cachedDoc, sitePayload } from '@/lib/site/cached-read'
 import { SITE_URL } from '@/lib/site/origin'
+import type { PreviewOptions } from '@/lib/site/read-access'
 import { restoreMaps, storeMaps } from '@/lib/site/stored-maps'
 
 import type { DofusGuideData } from './page'
-import { readDofusGuide, type ReadDofusGuideOptions } from './queries'
+import { readDofusGuide } from './queries'
 
 const MAPS = [
   'achievements',
@@ -17,7 +18,7 @@ const MAPS = [
   'noteItems',
 ] as const
 
-export async function readDofus(slug: string, options?: ReadDofusGuideOptions) {
+export async function readDofus(slug: string, options?: PreviewOptions) {
   const data = await readDofusGuide(await sitePayload(), slug, options)
   return data && storeMaps(data, MAPS)
 }

@@ -3,7 +3,7 @@ import type { Payload } from 'payload'
 import { readNoteItems, readSharedQuests } from '@/lib/achievements/queries'
 import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
 import { isGuideSlug } from '@/lib/guides/slug'
-import type { User } from '@/payload-types'
+import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access'
 
 import { dofusEgg } from './egg'
 import {
@@ -19,13 +19,6 @@ import {
   type PartDoc,
   type QuestGuideDoc,
 } from './page'
-
-export interface ReadDofusGuideOptions {
-  /** Con un usuario del panel: el último borrador, también En preparación. */
-  preview?: { user: User }
-}
-
-type Access = { draft: boolean; overrideAccess: false; user?: User }
 
 const relationId = (value: unknown): number | null =>
   typeof value === 'number'
@@ -66,7 +59,7 @@ function partIds(parts: readonly PartDoc[]) {
 export async function readDofusQuestRows(payload: Payload): Promise<Map<number, number[][]>> {
   // Sin select: con él, Payload devuelve vacías las relaciones hasMany de dentro de un array
   // (las misiones de una fila del logro, las guías de una fila de Torre). Con depth 0 son IDs.
-  const visitor = { depth: 0, pagination: false, draft: false, overrideAccess: false } as const
+  const visitor = { depth: 0, pagination: false, ...VISITOR } as const
   const { docs } = await payload.find({
     collection: 'dofus-guides',
     where: { state: { equals: 'published' } },
@@ -162,8 +155,7 @@ export async function readDofusList(payload: Payload): Promise<DofusListDoc[]> {
     },
     depth: 2,
     pagination: false,
-    draft: false,
-    overrideAccess: false,
+    ...VISITOR,
   })
   const linked = docs.map((doc) => partIds((doc.parts ?? []) as PartDoc[]))
   const ids = [...new Set(linked.flatMap((part) => part.achievements))]
@@ -177,8 +169,7 @@ export async function readDofusList(payload: Payload): Promise<DofusListDoc[]> {
             select: { slug: true },
             depth: 0,
             pagination: false,
-            draft: false,
-            overrideAccess: false,
+            ...VISITOR,
           })
         ).docs.map((doc) => doc.id)
       : [],
@@ -191,8 +182,7 @@ export async function readDofusList(payload: Payload): Promise<DofusListDoc[]> {
           select: { quests: true },
           depth: 0,
           pagination: false,
-          draft: false,
-          overrideAccess: false,
+          ...VISITOR,
         })
       ).docs
     : []
@@ -226,12 +216,10 @@ export async function readDofusList(payload: Payload): Promise<DofusListDoc[]> {
 export async function readDofusGuide(
   payload: Payload,
   slug: string,
-  { preview }: ReadDofusGuideOptions = {},
+  { preview }: PreviewOptions = {},
 ): Promise<Omit<DofusGuideData, 'siteUrl'> | null> {
   if (!isGuideSlug(slug)) return null
-  const access: Access = preview
-    ? { draft: true, user: preview.user, overrideAccess: false }
-    : { draft: false, overrideAccess: false }
+  const access = readAccess(preview)
   const { docs } = await payload.find({
     collection: 'dofus-guides',
     where: {
@@ -256,7 +244,6 @@ export async function readDofusGuide(
 
   const ids = partIds(guide.parts ?? [])
   // Lo enlazado siempre como lo ve un visitante: un logro o una guía sin publicar no sale.
-  const visitor = { draft: false, overrideAccess: false } as const
   const [achievementDocs, guideDocs, list, dungeonBosses, checklists, noteItems] =
     await Promise.all([
       ids.achievements.length
@@ -277,7 +264,7 @@ export async function readDofusGuide(
             },
             depth: 2,
             pagination: false,
-            ...visitor,
+            ...VISITOR,
           })
         : { docs: [] },
       ids.guides.length
@@ -296,7 +283,7 @@ export async function readDofusGuide(
             },
             depth: 1,
             pagination: false,
-            ...visitor,
+            ...VISITOR,
           })
         : { docs: [] },
       readDofusList(payload),
@@ -311,7 +298,7 @@ export async function readDofusGuide(
         limit: 1,
         depth: 0,
         pagination: false,
-        ...visitor,
+        ...VISITOR,
       }),
       // Los objetos que nombran las líneas de Recompensas: salen como objetos en la ficha.
       readNoteItems(payload, dofusRewardNames(guide.rewards)),
@@ -339,7 +326,7 @@ export async function readDofusGuide(
           select: { slug: true, quest: true },
           depth: 0,
           pagination: false,
-          ...visitor,
+          ...VISITOR,
         })
       : { docs: [] },
     readSharedQuests(payload, [...new Set([...questIds, ...linkedQuests])]),
@@ -370,7 +357,7 @@ export async function readDofusGuide(
           select: { dofusId: true, renderRight: true, correction: true },
           depth: 1,
           pagination: false,
-          ...visitor,
+          ...VISITOR,
         })
       ).docs
     : []

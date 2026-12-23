@@ -2,15 +2,16 @@ import { cache } from 'react'
 
 import { cachedDoc, sitePayload } from '@/lib/site/cached-read'
 import { SITE_URL } from '@/lib/site/origin'
+import type { PreviewOptions } from '@/lib/site/read-access'
 import { restoreMaps, storeMaps } from '@/lib/site/stored-maps'
 
 import type { AchievementPageData } from './page'
-import { readAchievementPage, type ReadAchievementOptions } from './queries'
+import { readAchievementPage } from './queries'
 
 // Los PNJ, los objetos de las notas y los jefes de las mazmorras.
 const MAPS = ['givers', 'noteItems', 'dungeonBosses'] as const
 
-export async function readAchievement(slug: string, options?: ReadAchievementOptions) {
+export async function readAchievement(slug: string, options?: PreviewOptions) {
   const data = await readAchievementPage(await sitePayload(), slug, options)
   return data && storeMaps(data, MAPS)
 }
