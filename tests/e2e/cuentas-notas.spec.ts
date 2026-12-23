@@ -180,3 +180,116 @@ test('la nota es de la cuenta: con otro personaje es la misma, y se cambia igual
   await expect(firstStep(page)).not.toContainText('Escrita con Lin.')
   await context.close()
 })
+
+/**
+ * Los lápices que pisan algo que se lee o se pulsa (texto, capturas, chips, enlaces) en cualquier
+ * paso, y los pasos cuya caja cambia al quitar las notas de la página.
+ */
+const pencilTrouble = (page: Page) =>
+  page.evaluate(() => {
+    const steps = [...document.querySelectorAll<HTMLElement>('li.qstep')]
+    const content = steps.flatMap((step, index) => {
+      const body = step.querySelector('.qstep__body')!
+      const rects = [
+        ...body.querySelectorAll('img, iframe, video, a, button, .callout, .torre'),
+      ].flatMap((el) =>
+        [...el.getClientRects()].map((rect) => ({
+          rect,
+          what: `paso ${index + 1}, ${el.tagName}`,
+        })),
+      )
+      const texts = document.createTreeWalker(body, NodeFilter.SHOW_TEXT)
+      while (texts.nextNode()) {
+        if (!texts.currentNode.textContent?.trim()) continue
+        const range = document.createRange()
+        range.selectNodeContents(texts.currentNode)
+        for (const rect of range.getClientRects())
+          rects.push({ rect, what: `paso ${index + 1}, «${range.toString().slice(0, 30)}»` })
+      }
+      return rects.filter(({ rect }) => rect.width > 0 && rect.height > 0)
+    })
+    const pencils = [...document.querySelectorAll('.nt__pen')]
+    const over = pencils.flatMap((pencil, index) => {
+      const pen = pencil.getBoundingClientRect()
+      const outside = pen.left < 0 || pen.right > document.documentElement.clientWidth
+      return [
+        ...(outside ? [`lápiz ${index + 1}: fuera de la pantalla`] : []),
+        ...content
+          .filter(
+            ({ rect }) =>
+              rect.left < pen.right - 0.5 &&
+              rect.right > pen.left + 0.5 &&
+              rect.top < pen.bottom - 0.5 &&
+              rect.bottom > pen.top + 0.5,
+          )
+          .map(({ what }) => `lápiz ${index + 1} sobre ${what}`),
+      ]
+    })
+    const boxes = () => steps.map((step) => [step.offsetTop, step.offsetHeight].join())
+    const withNotes = boxes()
+    const slots = [...document.querySelectorAll<HTMLElement>('li.qstep > .nt')]
+    for (const slot of slots) slot.style.display = 'none'
+    const without = boxes()
+    for (const slot of slots) slot.style.removeProperty('display')
+    return {
+      pencils: pencils.length === steps.length,
+      over: [...new Set(over)],
+      moved: withNotes.filter((box, index) => box !== without[index]),
+    }
+  })
+
+const LONG =
+  'Vas a empezar hablando con el primero que veas junto a la puerta y, cuando termine de contarte lo suyo, tendrás que volver por donde viniste para recoger lo que dejaste en la entrada de la mina.'
+
+for (const path of [GUIDE, `/compacto/${seedGuide.slug}`]) {
+  test(`el lápiz no pisa el texto ni las capturas de ningún paso, ni los mueve: ${path}`, async ({
+    playwright,
+    browser,
+  }) => {
+    const { context, page, email } = await signedInBrowser(playwright, browser)
+    await grantPremium(email)
+    // Se mide la página quieta: sin animaciones, tampoco la de desplegar las capturas.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto(path)
+    await expect(firstStep(page).getByRole('button', { name: 'Añadir nota' })).toBeVisible()
+    // Las capturas de la compacta van plegadas: abiertas es cuando pueden estorbar.
+    await page.evaluate(() => {
+      for (const fold of document.querySelectorAll<HTMLDetailsElement>('.qstep details'))
+        fold.open = true
+    })
+    await page.addStyleTag({
+      content: '*, *::before, *::after { animation: none !important; transition: none !important }',
+    })
+
+    // Como están (una línea, capturas, un aviso, posiciones al final); con el primer párrafo largo; y
+    // con el paso empezando por lo que sea que lleve debajo del texto (captura, aviso, consejo).
+    const shapes = {
+      'como están': () => {},
+      'texto largo': (text: string) => {
+        for (const p of document.querySelectorAll('.qstep__body > p:first-child'))
+          p.textContent = text
+      },
+      'solo una línea': () => {
+        for (const body of document.querySelectorAll('.qstep__body'))
+          if (body.children.length > 1 && body.querySelector('p:first-child'))
+            body.firstElementChild!.textContent = 'Vas a empezar'
+      },
+      'sin texto delante': () => {
+        for (const body of document.querySelectorAll('.qstep__body'))
+          if (body.children.length > 1) body.firstElementChild!.remove()
+      },
+    }
+    for (const [shape, apply] of Object.entries(shapes)) {
+      await page.evaluate(apply, LONG)
+      for (const width of [320, 390, 600, 700, 768, 820, 900, 1024, 1280, 1920]) {
+        await page.setViewportSize({ width, height: 900 })
+        expect(await pencilTrouble(page), `${shape}, a ${width} px`).toEqual({
+          pencils: true,
+          over: [],
+          moved: [],
+        })
+      }
+    }
+    await context.close()
+  })
+}

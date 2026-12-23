@@ -208,35 +208,62 @@
 .nt__ro:focus-within .nt__tip {
   opacity: 1;
 }
-/* El lápiz de un paso (propuesta D): tranquilo, junto al texto del paso, a la derecha de su medida
-   de lectura. Un botón redondo sin borde, que se ilumina al pasar o enfocar. Los pasos son el
-   marco de su posición. */
+/* El lápiz de un paso (propuesta D): tranquilo, un botón redondo sin borde que se ilumina al pasar
+   o enfocar. Vive en aire que el paso ya tiene, así que ni pisa nada ni mueve nada al aparecer: su
+   hueco cubre el paso sin ocupar sitio ni recibir clics. */
 .qstep {
   position: relative;
 }
-.nt:has(> .nt__pen) {
-  margin-top: 0;
+.qstep:first-child {
+  --step-top: 1.75rem;
 }
+.nt:has(> .nt__pen) {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  container: nota / inline-size;
+  pointer-events: none;
+}
+/* Sin sitio a la derecha del texto, abajo a la derecha, en el margen inferior del paso (2rem). */
 .nt__pen {
   position: absolute;
-  top: 1.5rem;
-  left: min(calc(100% - 2.25rem), calc(var(--measure) + 0.25rem));
+  right: 0;
+  bottom: 0;
   display: grid;
   place-items: center;
   width: 2.25rem;
-  height: 2.25rem;
+  height: 2rem;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-muted);
+  font: inherit;
   cursor: pointer;
+  pointer-events: auto;
   transition:
     background-color 160ms var(--ease-standard),
     color 160ms var(--ease-standard);
 }
-.qstep:not(:first-child) .nt__pen {
-  top: 1.75rem;
+/* Lo que se toca crece hacia abajo, al aire del paso siguiente, y no sobre lo último del paso. */
+.nt__pen.hit-target::after {
+  top: 0;
+  transform: none;
+}
+/* La compacta tiene la mitad de aire: siempre abajo, a caballo de la línea que separa los pasos. */
+.quest--compact .nt__pen {
+  bottom: -0.875rem;
+  height: 1.75rem;
+}
+/* Con sitio y un texto al que ir pegado, junto a su primera línea, pasada la medida de lectura. */
+@container nota (min-width: calc(75ch + 2.5rem)) {
+  .quest:not(.quest--compact) .qstep:has(> .qstep__body > :is(p, ul, ol):first-child) .nt__pen {
+    top: calc(var(--step-top, 2rem) - 0.25rem);
+    right: auto;
+    bottom: auto;
+    left: calc(var(--measure) + 0.25rem);
+    height: 2.25rem;
+  }
 }
 .nt__pen svg {
   width: 1.0625rem;
@@ -248,7 +275,7 @@
 }
 .nt__pen:focus-visible {
   outline: 2px solid var(--color-ink);
-  outline-offset: 0.1875rem;
+  outline-offset: -2px;
 }
 /* La nota de un paso: una línea fina bajo su texto, con el lápiz, la nota y sus acciones. El
    encabezado («Tu nota») queda para el lector de pantalla. */
