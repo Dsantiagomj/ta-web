@@ -1,20 +1,21 @@
 // Los destinos y los sitios del tablero, leídos de Payload como los ve un visitante: solo lo
 // publicado, con lo que Torre corrigió y sin lo que ocultó. Una lectura para todos, en caché.
-import { unstable_cache } from 'next/cache'
 import type { Payload } from 'payload'
 
-import { CHECKLIST_POSTER_TAG, CHECKLISTS_REVALIDATE, CHECKLISTS_TAG } from '@/lib/checklists/cache'
+import { CHECKLIST_POSTER_TAG, CHECKLISTS_TAG } from '@/lib/checklists/cache'
 import { shown } from '@/lib/checklists/relations'
 import { corrected, hiddenByTorre } from '@/lib/game-data/correction'
 import { mediaImageAsset } from '@/lib/media/image-asset'
 import { warnNearCacheLimit } from '@/lib/site/cache-size'
+import { cachedList } from '@/lib/site/cached-read'
 import { dataTag } from '@/lib/site/doc-tag'
+import { VISITOR } from '@/lib/site/read-access'
 import type { ImageAsset } from '@/components/ui/types'
 import type { Media, Monster } from '@/payload-types'
 
 import { buildPlaces, type BoardPlaces, type PlacesSource } from './places'
 
-const visitor = { depth: 1, draft: false, pagination: false, overrideAccess: false } as const
+const visitor = { ...VISITOR, depth: 1, pagination: false } as const
 
 /** Sin el original, que solo usa el visor y pesa en el JSON. */
 function small(media: unknown): ImageAsset | undefined {
@@ -94,25 +95,17 @@ export async function readPlacesSource(payload: Payload): Promise<PlacesSource> 
  * Los sitios del tablero, en la caché de datos con las etiquetas que caducan al guardar una
  * checklist, una guía de misión o un dato del juego (src/collections/revalidate-guides.ts).
  */
-export const readPlaces: () => Promise<BoardPlaces> = unstable_cache(
-  async () => {
-    const [{ getPayload }, { default: config }] = await Promise.all([
-      import('payload'),
-      import('@payload-config'),
-    ])
-    return warnNearCacheLimit(
+export const readPlaces: () => Promise<BoardPlaces> = cachedList(
+  'board-places',
+  [CHECKLISTS_TAG, CHECKLIST_POSTER_TAG, dataTag('checklists')],
+  async (payload) =>
+    warnNearCacheLimit(
       {
         area: 'tablero',
         slug: 'sitios',
         label: 'La lista de sitios del tablero',
         trimIn: 'src/lib/board/places-cache.ts',
       },
-      buildPlaces(await readPlacesSource(await getPayload({ config }))),
-    )
-  },
-  ['board-places'],
-  {
-    tags: [CHECKLISTS_TAG, CHECKLIST_POSTER_TAG, dataTag('checklists')],
-    revalidate: CHECKLISTS_REVALIDATE,
-  },
+      buildPlaces(await readPlacesSource(payload)),
+    ),
 )
