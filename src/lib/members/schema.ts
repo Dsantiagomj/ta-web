@@ -422,7 +422,7 @@ export const memberImportOffer = pgTable('member_import_offer', {
 // UX-02: cada importación de progreso es un lote. La primera vez que el lote cambia una fila de
 // `member_progress`, se guarda cómo estaba antes (`prev_*`; sin fila, todo `null`) y con qué hora
 // la dejó el lote (`new_at`). «Deshacer la importación» devuelve a su estado anterior las filas
-// que siguen con esa hora; las que cambiaron después se quedan. Se guardan 30 días.
+// que siguen con esa hora; las que cambiaron después se quedan. Se pueden deshacer 30 días y después se borran.
 export const memberProgressImport = pgTable(
   'member_progress_import',
   {

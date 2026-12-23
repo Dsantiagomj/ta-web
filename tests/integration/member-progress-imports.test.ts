@@ -810,7 +810,7 @@ describe('las importaciones vencidas', () => {
     expect(await ids(me.id)).toEqual([busy])
   })
 
-  it('si la limpieza falla, la sincronización responde igual, se apunta y la siguiente lo repite', async () => {
+  it('si la limpieza falla, la sincronización responde igual, se apunta y se repite a la hora, no en cada una', async () => {
     const me = await newMember()
     const start = NOW + 60 * DAY
     await batch(me, start - 31 * DAY)
@@ -838,7 +838,9 @@ describe('las importaciones vencidas', () => {
     expect(captureException).toHaveBeenCalledExactlyOnceWith(failure)
     expect(await ids(me.id)).toHaveLength(1)
 
-    await at(start + 1, () => push(me.headers, { entries: [quest('905', NOW)] }))
+    await at(start + HOUR - 1, () => push(me.headers, { entries: [quest('905', NOW)] }))
+    expect(await ids(me.id)).toHaveLength(1)
+    await at(start + HOUR, () => push(me.headers, { entries: [quest('906', NOW)] }))
     expect(await ids(me.id)).toEqual([])
   })
 })

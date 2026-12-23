@@ -27,12 +27,13 @@ export const MAX_IMPORTS_PER_MEMBER = 10
 
 const cutoff = (now: number) => new Date(now - IMPORT_TTL_MS)
 
-/** Cuándo limpió este proceso por última vez; `null` si aún no lo hizo o si falló. */
+/** Cuándo empezó este proceso su última limpieza; `null` si aún no hizo ninguna. */
 let sweptAt: number | null = null
 
 /**
  * Borra los lotes vencidos de todas las cuentas, con sus filas; `member_progress` no se toca.
- * Como mucho una vez por hora en cada proceso: las demás llamadas no van a la base. El corte es
+ * Como mucho una vez por hora en cada proceso, también si falla, para no repetir un borrado que
+ * no sale (ni su aviso) en cada sincronización: las demás llamadas no van a la base. El corte es
  * el de `undoImport`, así que ninguno que aún se pueda deshacer se va. Los que otra transacción
  * tiene bloqueados se saltan, sin esperar por ellos, y se los lleva la siguiente limpieza.
  */
@@ -40,21 +41,16 @@ export async function sweepExpiredImports(db: Drizzle, now: number): Promise<voi
   if (sweptAt !== null && Math.abs(now - sweptAt) < HOUR_MS) return
   // Antes de esperar a la base: dos sincronizaciones a la vez limpian una sola vez.
   sweptAt = now
-  try {
-    await db.delete(memberProgressImport).where(
-      inArray(
-        memberProgressImport.id,
-        db
-          .select({ id: memberProgressImport.id })
-          .from(memberProgressImport)
-          .where(lt(memberProgressImport.createdAt, cutoff(now)))
-          .for('update', { skipLocked: true }),
-      ),
-    )
-  } catch (error) {
-    sweptAt = null
-    throw error
-  }
+  await db.delete(memberProgressImport).where(
+    inArray(
+      memberProgressImport.id,
+      db
+        .select({ id: memberProgressImport.id })
+        .from(memberProgressImport)
+        .where(lt(memberProgressImport.createdAt, cutoff(now)))
+        .for('update', { skipLocked: true }),
+    ),
+  )
 }
 
 /**
